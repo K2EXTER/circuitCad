@@ -2055,6 +2055,31 @@ fn write_foundation_examples() {
     save(&s, "proto_basics");
 }
 
+/// Generates the two circuits of the AC basics lessons (`lessons/ac_basics.rs`): ac_sine (V1 SIN 10 V peak 50 Hz with R1 1k on AC,
+/// beside V2 5 V DC with R2 1k on DC, to compare the heat) and ac_phase (V1 SIN 1 V 1 kHz, R1 1k IN->OUT, C1 159n OUT->GND, whose
+/// reactance at 1 kHz is 1k): `cargo test -p app write_ac_basics_examples -- --ignored`
+#[test]
+#[ignore]
+fn write_ac_basics_examples() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let save = |s: &sch_core::Schematic, name: &str| std::fs::write(root.join(format!("{name}.schjson")), serde_json::to_string_pretty(s).unwrap()).unwrap();
+    let mut s = sch_core::Schematic::default();
+    foundation_source(&mut s, 0, "SIN(0 10 50)", "AC", None);
+    foundation_resistor(&mut s, 20, "1k", "AC", "GND", None);
+    foundation_source(&mut s, 44, "5", "DC", None);
+    foundation_resistor(&mut s, 64, "1k", "DC", "GND", None);
+    save(&s, "ac_sine");
+
+    let mut s = sch_core::Schematic::default();
+    foundation_source(&mut s, 0, "SIN(0 1 1k)", "IN", None);
+    foundation_resistor(&mut s, 20, "1k", "IN", "OUT", None);
+    let c = s.add(Kind::Capacitor, (36, 0), 1);
+    s.components[c].value = "159n".into();
+    label(&mut s, c, "1", "OUT");
+    label(&mut s, c, "2", "GND");
+    save(&s, "ac_phase");
+}
+
 /// Generates docs/examples/crystal_response.schjson: the 16 MHz crystal in a 50 ohm line (V1 -> Y1 -> R1 to GND), for the
 /// crystal lesson and its AC test: `cargo test -p app write_crystal_example -- --ignored`
 #[test]

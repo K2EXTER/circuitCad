@@ -78,7 +78,7 @@
 
 ## 土台のパスと試作の道 (2026-11-28)
 調査 `reports/電気回路の学習カリキュラム調査.md` (工業高校・高専・大学の入門・独学の本・Arduino の教材・誤概念の研究を比べた) の優先度 A の 4 つ。
-- **土台: 電圧・電流と回路の法則** (`foundation`、`PATHS` の先頭、`FIRST_PATH_ID`): はじめに 1・2 (`intro_ohm`・`intro_read`、部品の素顔のパスと共有) → はじめに 3「電流は減らない、電池は電圧を保つ」(`basics_current`) → はじめに 4「切れた所にも電圧がある、遠くの変化も効く」(`basics_open`) → キルヒホッフ (`kirchhoff`) → テブナン (`thevenin`)。新しい 4 本は `schematic/lessons/foundation.rs`、各手順に予想の問い (`predict.rs`) を付け、選択肢に研究で多い思い込みを入れた。電位 (電圧) を先に見せる教え方に一番強い証拠がある (Burde & Wilhelm 2020) ので、問いは電流より電圧の見方を問う。
+- **土台: 電圧・電流と回路の法則** (`foundation`、`PATHS` の先頭、`FIRST_PATH_ID`): はじめに 1・2 (`intro_ohm`・`intro_read`、部品の素顔のパスと共有) → はじめに 3「電流は減らない、電池は電圧を保つ」(`basics_current`) → はじめに 4「切れた所にも電圧がある、遠くの変化も効く」(`basics_open`) → キルヒホッフ (`kirchhoff`) → テブナン (`thevenin`) → 交流の基礎 1「正弦波・周期・実効値」(`ac_sine`) → 交流の基礎 2「位相のずれとインピーダンス」(`ac_phase`)。交流の 2 本 (`schematic/lessons/ac_basics.rs`、調査の B1、2026-11-29) は共有の項目 `I_AC_SINE`・`I_AC_PHASE` で、電源のパスの `rectifier` の前 (整流は `ac_sine` を要る) と信号のパスの `rc_lowpass` の前にも置いた。実効値は「同じ抵抗を同じだけ温める直流」で予想させる (山の電圧と同じ直流は 2 倍温める)。新しい 4 本は `schematic/lessons/foundation.rs`、各手順に予想の問い (`predict.rs`) を付け、選択肢に研究で多い思い込みを入れた。電位 (電圧) を先に見せる教え方に一番強い証拠がある (Burde & Wilhelm 2020) ので、問いは電流より電圧の見方を問う。
 - **試作の道: ブレッドボードと Arduino** (`proto`、2 本目): 試作のレッスン 7 本 (`proto_lessons.rs`、`docs/code-notes/app/proto/lessons.md`) と PWM のレッスン。1. ブレッドボード・テスター → 2. 点滅・オシロ・押しボタン (ブロック) → 3. ボリューム・PWM → 4. コードだけで書く。Arduino の Starter Kit と Adafruit の順 (LED → ボタン → ボリューム → PWM)。
 - Arduino 互換ボードのパスの目標の文の「マイコンの中身はシミュレーションできない」を、今の機能に合わせて直した。
 

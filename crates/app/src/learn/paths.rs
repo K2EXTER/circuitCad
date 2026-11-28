@@ -54,6 +54,9 @@ pub(super) const I_PHASE_MARGIN: Item = lesson("phase_margin", "位相余裕 (�
 pub(super) const I_INTRO_OHM: Item = lesson("intro_ohm", "はじめに 1: 電圧・電流・抵抗 (オームの法則)", "電圧を上げると電流が増え、抵抗を大きくすると電流が減る。I = V ÷ R", Some("電池と抵抗 1 本で、テスタの電圧レンジ・電流レンジを使い、計算と測定を比べます (電流は電池 1.5V 以下で)"));
 pub(super) const I_INTRO_READ: Item = lesson("intro_read", "はじめに 2: 回路図の読み方と、値の書き方", "ラベルは線の代わり、GND は 0V の基準、値は 4.7k・100n・1Meg のように書く (M は 1/1000 なので注意)", Some("手元の抵抗のカラーコードと、値の表記 (4k7、472 など) を読みます"));
 
+pub(super) const I_AC_SINE: Item = lesson("ac_sine", "交流の基礎 1: 正弦波・周期・実効値", "周期と周波数 (50Hz は 20ms)、最大値と p-p、実効値は 同じだけ温める直流の電圧 (正弦波は 最大値 ÷ √2)。コンセントの 100V は実効値", Some("低い電圧の交流 (信号発生器) をオシロで見て周期を読み、テスタの交流のレンジが 山 ÷ √2 を示すことを確かめます (コンセントは使いません)"));
+pub(super) const I_AC_PHASE: Item = lesson("ac_phase", "交流の基礎 2: 位相のずれとインピーダンス", "コンデンサの電圧は遅れて出る (位相)。リアクタンス Xc = 1 ÷ (2π f C)、R と合わせたインピーダンス Z = √(R² + Xc²)", Some("2 チャンネルのオシロで、RC の入力とコンデンサの電圧の山の高さと時刻の差を読み、周波数を変えて比べます"));
+
 pub const PATHS: &[LearningPath] = &[FOUNDATION_PATH, PROTO_PATH, POWER_PATH, ARDUINO_PATH, MEGA_PATH, BOARD_PATH, SWITCH_PATH, BATTERY_PATH, SIGNAL_PATH, PARTS_PATH, REPAIR_PATH];
 
 pub(super) const fn proto(id: &'static str, title: &'static str, about: &'static str, real: Option<&'static str>) -> Item {
@@ -128,6 +131,11 @@ pub(super) const FOUNDATION_PATH: LearningPath = LearningPath {
                 Item { requires: Some(&["kirchhoff"]), ..lesson("thevenin", "テブナンの定理 (電池 1 つと抵抗 1 本にまとめる)", "開放電圧と短絡電流から、等価な電池の電圧と抵抗を求める。外から見れば、回路は電池 1 つと抵抗 1 本", Some("負荷を外した電圧と、抵抗で制限された回路の短絡電流を測り、等価な抵抗を計算します")) },
             ],
         },
+        Stage {
+            name: "4. 交流の基礎",
+            about: "+ と − を行き来する電圧。周期・周波数・実効値と、コンデンサで生まれる波のずれ (位相) とインピーダンス",
+            items: &[Item { requires: Some(&["thevenin"]), ..I_AC_SINE }, Item { requires: Some(&["ac_sine"]), ..I_AC_PHASE }],
+        },
     ],
 };
 
@@ -179,7 +187,8 @@ pub(super) const POWER_PATH: LearningPath = LearningPath {
             about: "ダイオード・コンデンサ・ツェナー・トランジスタ。電圧を整え、ならし、一定にし、電流を増やす部品の働きです",
             items: &[
                 Item { requires: Some(&["led"]), ..lesson("diode_curve", "ダイオードの特性", "約 0.7V (ショットキーは約 0.2〜0.3V) で流れ始め、そのあとは電圧がほとんど増えない", Some("ダイオードの順方向電圧を、シリコンとショットキーで測り、温めて変化を見ます")) },
-                Item { requires: Some(&["diode_curve"]), ..lesson("rectifier", "交流を直流にする (整流・平滑・リップル)", "整流・平滑コンデンサ・リップルの大きさ。シミュレーションは商用電圧 (100V) を使いますが、実機では使いません", Some("実機は低電圧の交流 (小さなトランスの出力など) だけで行い、オシロ (またはテスタの交流レンジ) でリップルを測って、容量を変えて比べます。商用電源 (100V) の配線は、危険なので行いません")) },
+                Item { requires: Some(&["led"]), ..I_AC_SINE },
+                Item { requires: Some(&["diode_curve", "ac_sine"]), ..lesson("rectifier", "交流を直流にする (整流・平滑・リップル)", "整流・平滑コンデンサ・リップルの大きさ。シミュレーションは商用電圧 (100V) を使いますが、実機では使いません", Some("実機は低電圧の交流 (小さなトランスの出力など) だけで行い、オシロ (またはテスタの交流レンジ) でリップルを測って、容量を変えて比べます。商用電源 (100V) の配線は、危険なので行いません")) },
                 Item { requires: Some(&["rectifier"]), ..I_ELECTROLYTIC_LIFE },
                 Item { build: true, requires: Some(&["diode_curve", "divider"]), ..lesson("zener", "ツェナーで電圧を一定にする", "もっとも簡単な安定化。入力が変わっても動きにくいが、負荷が重いと崩れる。自分で作るチャレンジつき", Some("ツェナーと抵抗で 5.1V を作り、負荷と入力を変えて電圧の変化を測ります")) },
                 Item { requires: Some(&["led"]), ..I_BJT_SWITCH },
@@ -525,6 +534,7 @@ pub(super) const SIGNAL_PATH: LearningPath = LearningPath {
             name: "1. フィルタ",
             about: "抵抗とコンデンサで高い周波数を弱める。コイルを足すと、行き過ぎて揺れる。その山を、極と零で読む",
             items: &[
+                Item { requires: Some(&[]), ..I_AC_PHASE },
                 Item { build: true, requires: Some(&[]), ..I_RC_LOWPASS },
                 Item { requires: Some(&["rc_lowpass"]), ..I_RLC },
                 Item { requires: Some(&["rc_lowpass"]), ..I_HIERARCHY },

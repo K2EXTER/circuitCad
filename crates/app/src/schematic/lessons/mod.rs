@@ -49,6 +49,7 @@ struct Lesson {
     steps: &'static [Step],
 }
 
+mod ac_basics;
 mod analog;
 mod basics;
 mod conditions;
@@ -72,6 +73,8 @@ pub(super) use predict::{for_step as prediction_for_step, PREDICTIONS};
 
 #[cfg(test)]
 pub(super) use conditions::{dc_fresh_for_test, value_between_for_test, value_of};
+#[cfg(test)]
+pub(super) use ac_basics::{heat_ratio, peak_lag, settled_peak};
 
 const LESSONS: &[Lesson] = &[
     basics::DIVIDER,
@@ -172,6 +175,8 @@ const LESSONS: &[Lesson] = &[
     foundation::OPEN_VOLTAGE,
     foundation::KIRCHHOFF,
     foundation::THEVENIN,
+    ac_basics::AC_SINE,
+    ac_basics::AC_PHASE,
 ];
 
 impl SchEditor {

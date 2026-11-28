@@ -1577,7 +1577,7 @@ fn value_hints_use_the_unit_of_the_part_and_say_when_a_range_is_wanted() {
 }
 
 /// What the learner does on the step a question is asked on: (lesson, step, part, new value).
-const PREDICTION_ACTIONS: [(&str, usize, &str, &str); 18] = [
+const PREDICTION_ACTIONS: [(&str, usize, &str, &str); 21] = [
     ("divider", 1, "R2", "30k"),
     ("led", 1, "R1", "100"),
     ("zener", 1, "R2", "100"),
@@ -1596,6 +1596,9 @@ const PREDICTION_ACTIONS: [(&str, usize, &str, &str); 18] = [
     ("kirchhoff", 2, "V1", "12"),
     ("thevenin", 1, "RL", "1G"),
     ("thevenin", 2, "RL", "0.001"),
+    ("ac_sine", 1, "V2", "10"),
+    ("ac_phase", 1, "C1", "1.59u"),
+    ("ac_phase", 2, "C1", "15.9n"),
 ];
 
 /// The analysis a question's number comes from (the DC operating point unless the lesson is about another one).
@@ -1603,7 +1606,7 @@ fn run_for_prediction(e: &mut SchEditor, lesson: &str) {
     match lesson {
         "phase_margin" | "rc_lowpass" => e.run_ac(),
         "noise" => e.run_noise(),
-        "rlc" => e.run_tran(),
+        "rlc" | "ac_sine" | "ac_phase" => e.run_tran(),
         _ => e.run_dc(),
     }
 }
@@ -3175,4 +3178,43 @@ fn the_thevenin_lesson_waits_for_the_equivalent_to_match() {
     e.run_dc();
     e.update_lesson();
     assert_eq!(progress(&e), 4);
+}
+
+/// The AC basics lessons: the sine heats R1 as half of the same peak in DC and as much as peak / sqrt(2); R and C at 1 kHz with Xc = R
+/// give 0.71 of the input 45 degrees late, and C ten times either way moves OUT to 0.1 V or to about 1 V.
+#[test]
+fn the_ac_basics_lessons_tick_and_their_numbers_hold() {
+    use super::lessons::{heat_ratio, peak_lag, settled_peak};
+    let walk = |id: &str, changes: &[(&str, &str)], check: &dyn Fn(usize, &SchEditor)| {
+        let idx = lesson_ids().iter().position(|l| *l == id).unwrap();
+        let mut e = SchEditor::default();
+        e.start_lesson(idx);
+        e.update_lesson();
+        assert_eq!(progress(&e), 0, "{id}");
+        e.run_tran();
+        e.update_lesson();
+        assert_eq!(progress(&e), 1, "{id}: {}", e.status);
+        check(0, &e);
+        for (k, (refdes, v)) in changes.iter().enumerate() {
+            set_value(&mut e, refdes, v);
+            e.run_tran();
+            e.update_lesson();
+            assert_eq!(progress(&e), k + 2, "{id}: step {}", k + 1);
+            check(k + 1, &e);
+        }
+    };
+    walk("ac_sine", &[("V2", "10"), ("V2", "7.07")], &|k, e| {
+        let r = heat_ratio(e).unwrap();
+        let want = [0.5, 2.0, 1.0][k];
+        assert!((r - want).abs() < 0.02 * want, "step {k}: {r}");
+    });
+    walk("ac_phase", &[("C1", "1.59u"), ("C1", "15.9n")], &|k, e| {
+        let p = settled_peak(e, "V(OUT)").unwrap();
+        let want = [0.707, 0.0995, 0.995][k];
+        assert!((p - want).abs() < 0.02 * want, "step {k}: {p}");
+        // the lag of the peak, as a part of the 1 ms period: 45, 84 and 5.7 degrees
+        let deg = peak_lag(e, 1e-3).unwrap() / 1e-3 * 360.0;
+        let want = [45.0, 84.3, 5.7][k];
+        assert!((deg - want).abs() < 4.0, "step {k}: {deg} degrees");
+    });
 }

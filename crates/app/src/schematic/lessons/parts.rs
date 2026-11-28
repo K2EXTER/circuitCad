@@ -1368,6 +1368,8 @@ pub(super) const SLEW_RATE: Lesson = Lesson {
 /// The traces a part lesson wants on the graph of its first run of an analysis (see `SchEditor::apply_lesson_traces`); empty = the editor's own choice.
 pub(super) fn preferred_signals(lesson: &str, analysis: &str) -> &'static [&'static str] {
     match (lesson, analysis) {
+        ("ac_sine", "tran") => &["V(AC)", "V(DC)"],
+        ("ac_phase", "tran") => &["V(IN)", "V(OUT)"],
         ("capacitor", "tran") => &["V(CA)", "I(C1)", "V(CB)"],
         ("inductor" | "relay_basics", "tran") => &["I(L1)", "I(L2)"],
         ("transformer_basics", "tran") => &["V(IN)", "V(OUT)"],
