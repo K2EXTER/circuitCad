@@ -357,7 +357,7 @@ pub fn build_sheet_svg(title: &str, s: &sch_core::Schematic, l: &StripLayout, st
     }
     let h = y + M;
     let mut out = String::new();
-    let _ = writeln!(out, r#"<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{h:.1}mm" viewBox="0 0 {W} {h:.1}" font-family="sans-serif">"#);
+    let _ = writeln!(out, r#"<svg xmlns="http://www.w3.org/2000/svg" {} width="{W}mm" height="{h:.1}mm" viewBox="0 0 {W} {h:.1}" font-family="sans-serif">"#, sch_core::strip_print::INKSCAPE_NS);
     let _ = writeln!(out, r#"<rect x="0" y="0" width="{W}" height="{h:.1}" fill="white"/>"#);
     let _ = writeln!(out, r#"<text x="{M}" y="{:.1}" font-size="4.5">{} — 組む順と通電</text>"#, M + 2.0, esc(title));
     for (i, t) in ["区画を 1 つずつ組み、そのたびに電源を入れて確かめます。付けたら □ に印を付けます。", "電源を入れる前に、テスターの抵抗レンジで電源の線と GND がショートしていないことを確かめ、電流を制限できる電源で入れます。"].iter().enumerate() {

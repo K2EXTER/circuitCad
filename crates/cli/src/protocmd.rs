@@ -86,7 +86,7 @@ impl Session {
                 "copper" | "bottom" => sch_core::strip_print::Face::Copper,
                 other => return Err(format!("face={other}: parts or copper")),
             };
-            std::fs::write(f, sch_core::strip_print::strip_svg(&l, face, perf, "ccad")).map_err(|e| format!("{f}: {e}"))?;
+            std::fs::write(f, sch_core::strip_print::strip_print_svg(&self.sch, &l, face, perf, "ccad")).map_err(|e| format!("{f}: {e}"))?;
             answer["svg"] = json!(f);
         }
         Ok(obj(answer))

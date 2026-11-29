@@ -5,7 +5,7 @@
 use super::*;
 use sch_core::mount::{shopping, Mount};
 use sch_core::perfboard::{links_along_pins, lock_first, perf_layout_around, perf_layout_with, perf_route_left, without_wires, LockWhy};
-use sch_core::strip_print::{perf_wires, strip_svg, Face};
+use sch_core::strip_print::{perf_wires, strip_print_svg, Face};
 use sch_core::strip_edit::{bare_near, cut_toggled, picked_moved, picked_turned, parts_touching_box, link_end_moved, part_moved, part_turned, parts_aligned, parts_in_box, sections_followed, synced, wires_in_boxes_removed, with_bare, with_link, with_wire, without_bare, without_link, StripAlign};
 use sch_core::stripboard::{hole_name, net_at, strip_check, strip_layout_with, strip_rules, strip_unjoined, At, StripLayout, StripOptions};
 
@@ -1816,7 +1816,7 @@ impl BreadboardView {
         let mut written = vec![];
         for (face, tag) in [(Face::Parts, "表"), (Face::Copper, "裏")] {
             let file = base.with_file_name(format!("{}_{tag}.svg", base.file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default()));
-            if let Err(e) = std::fs::write(&file, strip_svg(l, face, perf, &title)) {
+            if let Err(e) = std::fs::write(&file, strip_print_svg(&sch.sch, l, face, perf, &title)) {
                 sch.status = format!("印刷用の図を保存できませんでした: {e}。保存先のフォルダに書き込めるか確認してください");
                 return;
             }
