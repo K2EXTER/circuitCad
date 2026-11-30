@@ -410,9 +410,10 @@ impl RegulatorInput {
             _ => return Err("電流制限は 1 行に「入出力の差 [V] 電流 [A]」、1 行か 2 行で入れてください (例: 10 2.2)".into()),
         };
         let noise = match numbers("雑音", &self.noise)?.as_slice() {
-            [d] => fit::regulator::Noise::Density { density: *d },
-            [rms, fl, fh] => fit::regulator::Noise::Rms { rms: *rms, f_low: *fl, f_high: *fh },
-            _ => return Err("雑音は「50u 10 100k」(rms [V] と 帯域の下・上 [Hz]) か、密度 1 つ (3u = 3 µV/√Hz) で入れてください".into()),
+            [] => None,
+            [d] => Some(fit::regulator::Noise::Density { density: *d }),
+            [rms, fl, fh] => Some(fit::regulator::Noise::Rms { rms: *rms, f_low: *fl, f_high: *fh }),
+            _ => return Err("雑音は「50u 10 100k」(rms [V] と 帯域の下・上 [Hz]) か、密度 1 つ (3u = 3 µV/√Hz) で入れてください (データシートに無ければ空)".into()),
         };
         let json = serde_json::json!({"part": part, "name": part_lib::diode::model_name(part), "source": source});
         let s = fit::RegulatorSpec {
@@ -803,7 +804,7 @@ impl PartForm {
             if adj {
                 row(ui, "リップル除去を測った出力電圧 [V]", "表の条件の出力電圧 (LM317 は 10 V)", vec![(&mut r.rr_vout, "10", 60.0)]);
             }
-            row(ui, "出力雑音", "「rms [V] 帯域の下 上 [Hz]」(50u 10 100k) か、密度 1 つ (3u = 3 µV/√Hz)", vec![(&mut r.noise, "50u 10 100k", 160.0)]);
+            row(ui, "出力雑音", "「rms [V] 帯域の下 上 [Hz]」(50u 10 100k) か、密度 1 つ (3u = 3 µV/√Hz)。データシートに無ければ空 (雑音なしで作る)", vec![(&mut r.noise, "50u 10 100k", 160.0)]);
         });
         ui.horizontal(|ui| {
             if ui.button(i18n::tr("モデルを作る")).on_hover_text(i18n::tr("入れた値をひな形に入れてモデルを作ります")).clicked() {

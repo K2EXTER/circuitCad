@@ -1,0 +1,117 @@
+{
+  "name": "XC6206P332MR",
+  "category": "レギュレータ",
+  "description": "XC6206P332MR 低消費電流 CMOS LDO 3.3V 200mA (SOT-23, ピン1=GND 2=VOUT 3=VIN。マーキング 662K の定番)。ドロップアウト約 0.25 V (100 mA)、短絡すると約 100 mA に絞るフォールドバックの電流制限。データシートの typ から作った等価モデル (グラウンド電流 1 µA、ライン・ロード・レギュレーション、電流制限、リップル除去)",
+  "prefix": "U",
+  "footprint_name": "SOT-23",
+  "pins": [
+    {
+      "number": "3",
+      "name": "VIN",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "VOUT",
+      "side": "right"
+    },
+    {
+      "number": "1",
+      "name": "GND",
+      "side": "bottom"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -0.95,
+        "y": 0.95,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.8
+      },
+      {
+        "pin": "2",
+        "x": 0.95,
+        "y": 0.95,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.8
+      },
+      {
+        "pin": "3",
+        "x": 0.0,
+        "y": -0.95,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.8
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "XC6206P332MR",
+    "text": ".subckt XC6206P332MR in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input, fitted to the data sheet's ripple rejection graph\nErh rhi 0 in gnd 1\nCrh0 rhi rh0 2.62112e-07\nRrh0 rh0 0 1k\nCrh1 rhi rh1 5.04594e-08\nRrh1 rh1 0 1k\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.066 0.066 vout (data sheet: 3.234 to 3.366 V)\nBtgt t0 gnd V=3.3+0.00100111*(V(lf,gnd)-4.3)+0.000648895*(V(in,gnd)-4.3)+V(vt,gnd)+3.3*(9.69231e-05*(min(temp,25)--40)+-9.33333e-05*(max(temp,25)-25)+-0.00611333)+0.0169353*V(rh0)+0.183336*V(rh1)\nEn tgt t0 nz gnd 0\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-0-2.45*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.05\nBlim cl gnd V=limit(0.45+-0.166667*(V(in,gnd)-V(out,gnd)-1.2),0.1,0.45)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.05*V(uc,gnd)\n* output through the load regulation's resistance; the output current comes from the input (both ways, as the earlier\n* bundled models did: a dead or reversed input then leaves the output near 0 V)\nEo o gnd c2 gnd 1\nVs o os DC 0\nRo os out 0.05\nBin in gnd I=I(Vs)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=1e-06*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends XC6206P332MR",
+    "pins": [
+      "3",
+      "1",
+      "2"
+    ],
+    "params": {
+      "vout": 3.3,
+      "dropout": 2.5
+    },
+    "limits": [
+      "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Torex XC6206 シリーズ データシート ETR03005-009 の ELECTRICAL CHARACTERISTICS と 3.3 V の行 (VIN = 4.3 V、IOUT = 30 mA)。データシートとの比べは docs/models/regulators.md。",
+      "再現しているもの: 出力 3.3 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 0.001 mA (入力が数 V 以上で)、電流制限 (入出力の差が大きいほど減る: 差 1.2 V で 450 mA、3.3 V 以上で 100 mA)、リップル除去 41.3 dB (100 Hz。高い周波数では、データシートのグラフに合わせて下がる: 1 kHz で 23 dB、10 kHz で 14 dB)、出力雑音は入れていない (データシートに値が無い)。",
+      "データシートの表に無い値: 代表特性の図は 3.0 V 品 (XC6206P302) のものだけなので、形をそれから借りた: ロード・レギュレーションは図 (1) の 25 ℃ で 200 mA に約 10 mV 下がるのを読んだ (表は max 60 mV だけ)。電流制限は図 (2) の VIN = 3.3〜6 V の曲線 (差 1.2 V で約 450 mA、出力が下がるほど減り、短絡で約 100 mA。表の ISHORT typ 100 mA と合う)。リップル除去の周波数特性は図 (11) の IOUT = 10 mA から読んだ点。温度は図 (6)。",
+      "出力電圧の部品ごとの違い (3.234〜3.366 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+      "温度による出力電圧の変化 (Torex XC6206 の図 (6) (XC6206P302、IOUT 1〜100 mA の 4 本) を 3.0 V に対する割合にした: −40 ℃ で 2.964 V、25 ℃ で 2.983 V、85 ℃ で約 2.966 V): -40〜85 ℃ で 25 ℃ から -0.63〜+0.00 %。温度を設定した解析・温度スイープ・自己発熱で効きます (27 ℃ でデータシートの 25 ℃ の値)。",
+      "扱わないもの: 出力電圧以外の温度による変化、熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性、出力に電流を押し込まれたとき (実物は吸い込めないが、このモデルは出力抵抗を通して吸い込む)。",
+      "最終の確認は、メーカーの公式モデルで行ってください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Torex XC6206 シリーズ データシート ETR03005-009 の ELECTRICAL CHARACTERISTICS と Electrical Characteristics Chart の 3.3 V の行。VIN = VOUT + 1 V、IOUT = 30 mA"
+    }
+  },
+  "ratings": {
+    "v_max": 6,
+    "i_max": 0.2,
+    "rows": [
+      {
+        "name": "出力電圧",
+        "value": "3.3V ±2%"
+      },
+      {
+        "name": "ドロップアウト電圧",
+        "value": "0.25V (代表)",
+        "condition": "IO = 100mA"
+      },
+      {
+        "name": "短絡電流",
+        "value": "100mA (代表)",
+        "condition": "VOUT = 0V"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CIN",
+      "kind": "C",
+      "value": "1u",
+      "pin": "3",
+      "to": "GND"
+    },
+    {
+      "name": "COUT",
+      "kind": "C",
+      "value": "1u",
+      "pin": "2",
+      "to": "GND",
+      "note": "セラミック 1µF 以上"
+    }
+  ]
+}

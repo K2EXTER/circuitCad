@@ -81,7 +81,9 @@ pub struct RegulatorSpec {
     pub rr_f: f64,
     #[serde(default)]
     pub rr_vout: Option<f64>,
-    pub noise: Noise,
+    /// None: the data sheet gives no noise (the Torex XC6206's): the model then has none, and its notes say so.
+    #[serde(default)]
+    pub noise: Option<Noise>,
     /// The output (adjustable: the reference) against the temperature (M8); none: the same at every temperature.
     #[serde(default)]
     pub temp: Option<super::TempCurve>,
@@ -175,7 +177,7 @@ pub fn regulator_model(p: &RegulatorSpec) -> String {
     }
     // at DC the input reaches the output by the line regulation; above ~1 Hz only by the ripple rejection
     let k_dc = p.line - k_rr;
-    let density = p.noise.density();
+    let density = p.noise.as_ref().map_or(0.0, Noise::density);
     let ro = p.rout;
     let [LimitAt { diff: d1, amps: i1 }, LimitAt { diff: d2, amps: i2 }] = p.ilim;
     let slope = if d2 != d1 { (i2 - i1) / (d2 - d1) } else { 0.0 };
@@ -281,7 +283,19 @@ pub fn regulator_model(p: &RegulatorSpec) -> String {
 /// What the model is made from and what it leaves out (`sim.limits`).
 pub fn regulator_limits(p: &RegulatorSpec) -> Vec<String> {
     let adj = p.adjustable;
-    let density = p.noise.density();
+    // a limit that falls as the difference grows (a foldback, or a protection of the pass transistor): say the two points
+    let (lo, hi) = (&p.ilim[0], &p.ilim[1]);
+    let amps = |a: f64| if a < 1.0 { format!("{} mA", g(a * 1e3, 3)) } else { format!("{} A", g(a, 3)) };
+    let fold = if (hi.diff - lo.diff) * (hi.amps - lo.amps) < 0.0 {
+        let (near, far) = if lo.diff < hi.diff { (lo, hi) } else { (hi, lo) };
+        format!("入出力の差が大きいほど減る: 差 {} V で {}、{} V 以上で {}", g(near.diff, 3), amps(near.amps), g(far.diff, 3), amps(far.amps))
+    } else {
+        "入出力の差で変わる".into()
+    };
+    let noise = match &p.noise {
+        Some(n) => format!("出力雑音 {} nV/√Hz (平ら)", g(n.density() * 1e9, 6)),
+        None => "出力雑音は入れていない (データシートに値が無い)".into(),
+    };
     let out = if adj { format!("基準 {} V (OUT − ADJ)、ADJ の電流 {} µA", repr(p.vout), g(p.iadj * 1e6, 6)) } else { format!("出力 {} V", repr(p.vout)) };
     let at10 = match (adj, p.rr_vout) {
         (true, Some(v)) => format!("、出力 {} V の設定で", g(v, 6)),
@@ -290,7 +304,7 @@ pub fn regulator_limits(p: &RegulatorSpec) -> Vec<String> {
     let mut rows = vec![
         format!("データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: {}。データシートとの比べは docs/models/regulators.md。", p.cite),
         format!(
-            "再現しているもの: {out}、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、{}電流制限 (入出力の差で変わる)、リップル除去 {} dB ({} Hz{at10}。{})、出力雑音 {} nV/√Hz (平ら)。",
+            "再現しているもの: {out}、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、{}電流制限 ({fold})、リップル除去 {} dB ({} Hz{at10}。{})、{noise}。",
             if adj { String::new() } else { format!("グラウンド電流 {} mA (入力が数 V 以上で)、", g(p.iq * 1e3, 6)) },
             g(p.rr, 6),
             g(p.rr_f, 6),
@@ -302,7 +316,6 @@ pub fn regulator_limits(p: &RegulatorSpec) -> Vec<String> {
                 ),
                 None => "どの周波数でも同じとした".to_string(),
             },
-            g(density * 1e9, 6)
         ),
     ];
     if !p.from_figures.is_empty() {
@@ -374,7 +387,7 @@ pub fn check_regulator(p: &RegulatorSpec) -> Result<(), String> {
     if p.vdo0 < 0.0 || p.rdo < 0.0 || p.iq < 0.0 || p.rr <= 0.0 {
         return Err("ドロップアウト・グラウンド電流は 0 以上、リップル除去は dB の正の数にしてください".into());
     }
-    if let Noise::Rms { f_low, f_high, .. } = p.noise
+    if let Some(Noise::Rms { f_low, f_high, .. }) = p.noise
         && f_high <= f_low
     {
         return Err("雑音の帯域は、上の周波数を下の周波数より大きくしてください".into());

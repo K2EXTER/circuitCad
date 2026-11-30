@@ -698,6 +698,7 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("ULN2803A_DIP-18", include_str!("../examples/ULN2803A_DIP-18.part.json")),
     ("LM7812_TO-220", include_str!("../examples/LM7812_TO-220.part.json")),
     ("MCP1700-3302_SOT-23", include_str!("../examples/MCP1700-3302_SOT-23.part.json")),
+    ("XC6206P332MR_SOT-23", include_str!("../examples/XC6206P332MR_SOT-23.part.json")),
     ("NE5532_SOIC-8", include_str!("../examples/NE5532_SOIC-8.part.json")),
     ("PN2222A_TO-92", include_str!("../examples/PN2222A_TO-92.part.json")),
     ("S8050_SOT-23", include_str!("../examples/S8050_SOT-23.part.json")),

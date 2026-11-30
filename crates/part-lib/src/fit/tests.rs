@@ -133,7 +133,7 @@ fn the_templates_give_the_bundled_op_amps_and_regulators_exactly() {
         let back = edit::edit_part(part, f).unwrap();
         assert!(same_but_the_last_digit(&back, part), "{}: writing the model back changes the file", f.part);
     }
-    assert_eq!(n, 20, "7 op amps (ADA4522-1 since 2026-11-23), 9 regulators (LM317L), the TL431, the REF5025, the LT3045 and the TPS62933 (P6)");
+    assert_eq!(n, 21, "7 op amps (ADA4522-1 since 2026-11-23), 10 regulators (LM317L, XC6206P332MR), the TL431, the REF5025, the LT3045 and the TPS62933 (P6)");
 }
 
 #[test]

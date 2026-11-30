@@ -112,6 +112,17 @@ fn ripple_rows() -> Vec<Row> {
             tol: Some(6.0),
         });
     }
+    for (f, ds) in [(1e3, 23.3), (5e3, 15.8)] {
+        rows.push(Row {
+            part: "XC6206P332MR",
+            item: "リップル除去 (高い周波数)",
+            ds: [None, Some(ds), None],
+            unit: "dB",
+            at: if f < 2e3 { "図 (11) (3.0 V 品、IOUT = 10 mA)、1 kHz" } else { "図 (11)、5 kHz" },
+            measure: Box::new(move || ripple_db(fixed("XC6206P332MR", ("VIN", "GND", "VOUT"), 3.3, 4.3, 0.01), 4.3, f)),
+            tol: Some(3.0),
+        });
+    }
     rows
 }
 
@@ -142,8 +153,8 @@ fn temp_rows() -> Vec<Row> {
     }
     // read off graphs: the change in percent of the output from 25 °C
     let pct = |a: f64, b: f64| (b / a - 1.0) * 100.0;
-    for (part, t, ds, at) in [("L78L05", 125.0, -0.59, "図 6-1 (新しいチップ、IO = 1 mA)、125 ℃"), ("L78L05", -55.0, -0.48, "図 6-1、−55 ℃"), ("MCP1700-3302", 125.0, -0.59, "図 2-10・2-11 の 125 ℃ (2.8 V と 5.0 V の平均の割合)"), ("MCP1700-3302", -40.0, -0.28, "図 2-10・2-11 の −40 ℃")] {
-        let (pins, vo, vin, i0) = if part == "L78L05" { (("IN", "GND", "OUT"), 5.0, 10.0, 1e-3) } else { (("VIN", "GND", "VOUT"), 3.3, 4.3, 100e-6) };
+    for (part, t, ds, at) in [("L78L05", 125.0, -0.59, "図 6-1 (新しいチップ、IO = 1 mA)、125 ℃"), ("L78L05", -55.0, -0.48, "図 6-1、−55 ℃"), ("MCP1700-3302", 125.0, -0.59, "図 2-10・2-11 の 125 ℃ (2.8 V と 5.0 V の平均の割合)"), ("MCP1700-3302", -40.0, -0.28, "図 2-10・2-11 の −40 ℃"), ("XC6206P332MR", 85.0, -0.56, "図 (6) (3.0 V 品、IOUT 1〜100 mA) の 85 ℃"), ("XC6206P332MR", -40.0, -0.63, "図 (6) の −40 ℃")] {
+        let (pins, vo, vin, i0) = if part == "L78L05" { (("IN", "GND", "OUT"), 5.0, 10.0, 1e-3) } else { (("VIN", "GND", "VOUT"), 3.3, 4.3, if part == "XC6206P332MR" { 0.03 } else { 100e-6 }) };
         rows.push(Row {
             part,
             item: if t > 25.0 { "出力の変化 (高温)" } else { "出力の変化 (低温)" },
@@ -456,6 +467,7 @@ fn source(part: &str) -> &'static str {
         "LM7805" | "LM7809" | "LM7812" => "onsemi MC7800 シリーズ データシート MC7800/D Rev. 29 の MC78xxC の表 (MC7805C・MC7809C・MC7812C)。25 °C",
         "L78L05" => "TI UA78L データシート SLVS010X (2023-06 改訂) の 6.7 節 (UA78L05、新しいチップ)。VI = 10 V、IO = 40 mA",
         "AMS1117-3.3" | "AMS1117-5.0" => "Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS。25 °C",
+        "XC6206P332MR" => "Torex XC6206 シリーズ データシート ETR03005-009 の ELECTRICAL CHARACTERISTICS と 3.3 V の行 (Electrical Characteristics Chart)。VIN = 4.3 V、IOUT = 30 mA、25 °C。代表特性の図は 3.0 V 品",
         "MCP1700-3302" => "Microchip MCP1700 データシート DS20001826C の DC CHARACTERISTICS。VIN = VR + 1 V、ILOAD = 100 µA",
         "LM317L" => "TI LM317L データシート SLCS144G (2026-08 改訂) の 5.6 節 (新しいチップ CSO:RFB の値がある行はそれ)。VIN − VOUT = 5 V、IOUT = 40 mA。R1 = 240 Ω (OUT−ADJ)、R2 = 720 Ω (ADJ−GND) で出力約 5 V",
         "LM317" => "TI LM317 データシート SLVS044Z (2025-04 改訂) の 6.6 節。VIN − VOUT = 5 V、IOUT = 10 mA。R1 = 240 Ω (OUT−ADJ)、R2 = 720 Ω (ADJ−GND) で出力約 5 V",
@@ -530,21 +542,23 @@ struct Fixed {
     ripple: (f64, f64, f64, f64),
     /// current limit: (input, output held at, typ A, text)
     limit: (f64, f64, f64, &'static str),
-    /// output noise: (f low, f high, load, typ uV rms, text)
-    noise: (f64, f64, f64, f64, &'static str),
+    /// output noise: (f low, f high, load, typ uV rms, text); None: the data sheet gives none
+    noise: Option<(f64, f64, f64, f64, &'static str)>,
     /// the output's min and max at 25 C (part to part)
     vrange: (f64, f64),
 }
 
 fn fixed_parts() -> Vec<Fixed> {
     vec![
-        Fixed { part: "LM7805", pins: ("IN", "GND", "OUT"), vout: 5.0, vin0: 10.0, i0: 0.5, line: (7.5, 20.0, 1.0, 0.5, "7.5 V ≤ VIN ≤ 20 V、1.0 A"), load: (0.005, 1.0, 1.3, "5 mA ≤ IO ≤ 1.0 A"), iq_ma: 3.2, dropout: (1.0, 2.0), ripple: (13.0, 0.5, 120.0, 83.0), limit: (35.0, 0.0, 0.6, "短絡電流 (VIN = 35 V)"), noise: (10.0, 100e3, 0.5, 50.0, "10 µV/VO × 5 V、10 Hz〜100 kHz"), vrange: (4.8, 5.2) },
-        Fixed { part: "LM7809", pins: ("IN", "GND", "OUT"), vout: 9.0, vin0: 15.0, i0: 0.5, line: (11.0, 26.0, 0.5, 6.2, "11 V ≤ VIN ≤ 26 V"), load: (0.005, 1.5, 1.5, "5 mA ≤ IO ≤ 1.5 A"), iq_ma: 3.4, dropout: (1.0, 2.0), ripple: (16.5, 0.5, 120.0, 61.0), limit: (35.0, 0.0, 0.2, "短絡電流 (VIN = 35 V)"), noise: (10.0, 100e3, 0.5, 90.0, "10 µV/VO × 9 V、10 Hz〜100 kHz"), vrange: (8.65, 9.35) },
-        Fixed { part: "LM7812", pins: ("IN", "GND", "OUT"), vout: 12.0, vin0: 19.0, i0: 0.5, line: (14.5, 30.0, 0.5, 3.8, "14.5 V ≤ VIN ≤ 30 V"), load: (0.005, 1.5, 8.1, "5 mA ≤ IO ≤ 1.5 A"), iq_ma: 3.4, dropout: (1.0, 2.0), ripple: (20.0, 0.5, 120.0, 60.0), limit: (35.0, 0.0, 0.2, "短絡電流 (VIN = 35 V)"), noise: (10.0, 100e3, 0.5, 120.0, "10 µV/VO × 12 V、10 Hz〜100 kHz"), vrange: (11.5, 12.5) },
-        Fixed { part: "L78L05", pins: ("IN", "GND", "OUT"), vout: 5.0, vin0: 10.0, i0: 0.04, line: (7.0, 20.0, 0.04, 32.0, "VI = 7〜20 V"), load: (0.001, 0.04, 8.0, "IO = 1〜40 mA"), iq_ma: 3.53, dropout: (0.04, 1.7), ripple: (13.0, 0.04, 120.0, 55.0), limit: (10.0, 0.0, 0.13, "電流制限 (表に無い。図 6-19 の 25 °C を読んだ)"), noise: (10.0, 100e3, 0.04, 125.0, "10 Hz〜100 kHz"), vrange: (4.95, 5.15) },
-        Fixed { part: "AMS1117-3.3", pins: ("IN", "GND", "OUT"), vout: 3.3, vin0: 4.8, i0: 0.0, line: (4.8, 15.3, 0.0, 0.5, "1.5 V ≤ VIN − VOUT ≤ 12 V"), load: (0.0, 0.8, 3.0, "VIN = 4.75 V、0 ≤ IOUT ≤ 0.8 A"), iq_ma: 5.0, dropout: (0.8, 1.1), ripple: (6.3, 1.0, 120.0, 72.0), limit: (4.8, 3.25, 1.1, "電流制限 (VIN − VOUT = 1.5 V)"), noise: (10.0, 10e3, 0.0, 99.0, "0.003 % × 3.3 V、10 Hz〜10 kHz"), vrange: (3.251, 3.349) },
-        Fixed { part: "AMS1117-5.0", pins: ("IN", "GND", "OUT"), vout: 5.0, vin0: 6.5, i0: 0.0, line: (6.5, 17.0, 0.0, 0.5, "1.5 V ≤ VIN − VOUT ≤ 12 V"), load: (0.0, 0.8, 5.0, "VIN = 6.5 V、0 ≤ IOUT ≤ 0.8 A"), iq_ma: 5.0, dropout: (0.8, 1.1), ripple: (6.5, 1.0, 120.0, 68.0), limit: (6.5, 4.95, 1.1, "電流制限 (VIN − VOUT = 1.5 V)"), noise: (10.0, 10e3, 0.0, 150.0, "0.003 % × 5 V、10 Hz〜10 kHz"), vrange: (4.925, 5.075) },
-        Fixed { part: "MCP1700-3302", pins: ("VIN", "GND", "VOUT"), vout: 3.3, vin0: 4.3, i0: 100e-6, line: (4.3, 6.0, 100e-6, 0.0075 * 3.3 * 1.7 * 1e3, "(VR + 1) V ≤ VIN ≤ 6 V。表は ±0.75 %/V (mV に直した)"), load: (100e-6, 0.25, 33.0, "IL = 0.1〜250 mA、±1.0 % (mV に直した)"), iq_ma: 1.6e-3, dropout: (0.25, 0.178), ripple: (4.3, 0.05, 100.0, 44.0), limit: (4.3, 0.0, 0.408, "短絡電流 (VIN = VR + 1 V)"), noise: (999.0, 1001.0, 0.1, 3.0 * std::f64::consts::SQRT_2, "1 kHz の密度 3 µV/√Hz (IL = 100 mA) を 999〜1001 Hz の rms に直した"), vrange: (3.3 * 0.98, 3.3 * 1.02) },
+        Fixed { part: "LM7805", pins: ("IN", "GND", "OUT"), vout: 5.0, vin0: 10.0, i0: 0.5, line: (7.5, 20.0, 1.0, 0.5, "7.5 V ≤ VIN ≤ 20 V、1.0 A"), load: (0.005, 1.0, 1.3, "5 mA ≤ IO ≤ 1.0 A"), iq_ma: 3.2, dropout: (1.0, 2.0), ripple: (13.0, 0.5, 120.0, 83.0), limit: (35.0, 0.0, 0.6, "短絡電流 (VIN = 35 V)"), noise: Some((10.0, 100e3, 0.5, 50.0, "10 µV/VO × 5 V、10 Hz〜100 kHz")), vrange: (4.8, 5.2) },
+        Fixed { part: "LM7809", pins: ("IN", "GND", "OUT"), vout: 9.0, vin0: 15.0, i0: 0.5, line: (11.0, 26.0, 0.5, 6.2, "11 V ≤ VIN ≤ 26 V"), load: (0.005, 1.5, 1.5, "5 mA ≤ IO ≤ 1.5 A"), iq_ma: 3.4, dropout: (1.0, 2.0), ripple: (16.5, 0.5, 120.0, 61.0), limit: (35.0, 0.0, 0.2, "短絡電流 (VIN = 35 V)"), noise: Some((10.0, 100e3, 0.5, 90.0, "10 µV/VO × 9 V、10 Hz〜100 kHz")), vrange: (8.65, 9.35) },
+        Fixed { part: "LM7812", pins: ("IN", "GND", "OUT"), vout: 12.0, vin0: 19.0, i0: 0.5, line: (14.5, 30.0, 0.5, 3.8, "14.5 V ≤ VIN ≤ 30 V"), load: (0.005, 1.5, 8.1, "5 mA ≤ IO ≤ 1.5 A"), iq_ma: 3.4, dropout: (1.0, 2.0), ripple: (20.0, 0.5, 120.0, 60.0), limit: (35.0, 0.0, 0.2, "短絡電流 (VIN = 35 V)"), noise: Some((10.0, 100e3, 0.5, 120.0, "10 µV/VO × 12 V、10 Hz〜100 kHz")), vrange: (11.5, 12.5) },
+        Fixed { part: "L78L05", pins: ("IN", "GND", "OUT"), vout: 5.0, vin0: 10.0, i0: 0.04, line: (7.0, 20.0, 0.04, 32.0, "VI = 7〜20 V"), load: (0.001, 0.04, 8.0, "IO = 1〜40 mA"), iq_ma: 3.53, dropout: (0.04, 1.7), ripple: (13.0, 0.04, 120.0, 55.0), limit: (10.0, 0.0, 0.13, "電流制限 (表に無い。図 6-19 の 25 °C を読んだ)"), noise: Some((10.0, 100e3, 0.04, 125.0, "10 Hz〜100 kHz")), vrange: (4.95, 5.15) },
+        Fixed { part: "AMS1117-3.3", pins: ("IN", "GND", "OUT"), vout: 3.3, vin0: 4.8, i0: 0.0, line: (4.8, 15.3, 0.0, 0.5, "1.5 V ≤ VIN − VOUT ≤ 12 V"), load: (0.0, 0.8, 3.0, "VIN = 4.75 V、0 ≤ IOUT ≤ 0.8 A"), iq_ma: 5.0, dropout: (0.8, 1.1), ripple: (6.3, 1.0, 120.0, 72.0), limit: (4.8, 3.25, 1.1, "電流制限 (VIN − VOUT = 1.5 V)"), noise: Some((10.0, 10e3, 0.0, 99.0, "0.003 % × 3.3 V、10 Hz〜10 kHz")), vrange: (3.251, 3.349) },
+        Fixed { part: "AMS1117-5.0", pins: ("IN", "GND", "OUT"), vout: 5.0, vin0: 6.5, i0: 0.0, line: (6.5, 17.0, 0.0, 0.5, "1.5 V ≤ VIN − VOUT ≤ 12 V"), load: (0.0, 0.8, 5.0, "VIN = 6.5 V、0 ≤ IOUT ≤ 0.8 A"), iq_ma: 5.0, dropout: (0.8, 1.1), ripple: (6.5, 1.0, 120.0, 68.0), limit: (6.5, 4.95, 1.1, "電流制限 (VIN − VOUT = 1.5 V)"), noise: Some((10.0, 10e3, 0.0, 150.0, "0.003 % × 5 V、10 Hz〜10 kHz")), vrange: (4.925, 5.075) },
+        Fixed { part: "MCP1700-3302", pins: ("VIN", "GND", "VOUT"), vout: 3.3, vin0: 4.3, i0: 100e-6, line: (4.3, 6.0, 100e-6, 0.0075 * 3.3 * 1.7 * 1e3, "(VR + 1) V ≤ VIN ≤ 6 V。表は ±0.75 %/V (mV に直した)"), load: (100e-6, 0.25, 33.0, "IL = 0.1〜250 mA、±1.0 % (mV に直した)"), iq_ma: 1.6e-3, dropout: (0.25, 0.178), ripple: (4.3, 0.05, 100.0, 44.0), limit: (4.3, 0.0, 0.408, "短絡電流 (VIN = VR + 1 V)"), noise: Some((999.0, 1001.0, 0.1, 3.0 * std::f64::consts::SQRT_2, "1 kHz の密度 3 µV/√Hz (IL = 100 mA) を 999〜1001 Hz の rms に直した")), vrange: (3.3 * 0.98, 3.3 * 1.02) },
+        // XC6206P332MR: the table's 3.3 V row (VIN = 4.3 V, IOUT = 30 mA); its figures are the 3.0 V part's (XC6206P302)
+        Fixed { part: "XC6206P332MR", pins: ("VIN", "GND", "VOUT"), vout: 3.3, vin0: 4.3, i0: 0.03, line: (4.3, 6.0, 0.03, 0.0005 * 3.3 * 1.7 * 1e3, "VOUT + 1 V ≤ VIN ≤ 6 V、IOUT = 30 mA。表は 0.05 %/V (mV に直した)"), load: (0.001, 0.1, 4.95, "IOUT = 1〜100 mA。表は max 60 mV だけ、typ は図 (1) (3.0 V 品、25 °C) から読んだ"), iq_ma: 1.0e-3, dropout: (0.1, 0.25), ripple: (4.3, 0.01, 100.0, 41.3), limit: (4.3, 0.0, 0.1, "短絡電流 ISHORT (VOUT = VSS、VIN = 4.3 V)"), noise: None, vrange: (3.3 * 0.98, 3.3 * 1.02) },
     ]
 }
 
@@ -578,8 +592,12 @@ fn linear_rows() -> Vec<Row> {
             unit: "mA",
             at: "IB・IQ (入力の電流 − 負荷の電流)",
             measure: Box::new(move || {
-                let a = run(&format!("{}dc probe=I(VI)\n", fixed(part, pins, vo, vin0, i0)));
-                (-probe(answers(&a, "dc")[0], "I(VI)") - i0) * 1e3
+                // less the load's own current (V(OUT) / RL): with 30 mA in the load (the XC6206's table), the output a few mV
+                // below the nominal would otherwise hide a 1 µA ground current
+                let a = run(&format!("{}dc probe=I(VI),V(OUT)\n", fixed(part, pins, vo, vin0, i0)));
+                let d = answers(&a, "dc")[0];
+                let il = if i0 > 0.0 { probe(d, "V(OUT)") / (vo / i0) } else { 0.0 };
+                (-probe(d, "I(VI)") - il) * 1e3
             }),
             tol: Some(0.05 * iq_ma),
         });
@@ -606,16 +624,29 @@ fn linear_rows() -> Vec<Row> {
             tol: Some(3.0),
         });
         rows.push(Row { part, item: "電流制限", ds: [None, Some(limit.2), None], unit: "A", at: limit.3, measure: Box::new(move || into_held_output(fixed(part, pins, vo, limit.0, 0.0), limit.1)), tol: Some(0.1 * limit.2) });
-        rows.push(Row {
-            part,
-            item: "出力雑音",
-            ds: [None, Some(noise.3), None],
-            unit: "µVrms",
-            at: noise.4,
-            measure: Box::new(move || noise_rms(fixed(part, pins, vo, vin0, noise.2), noise.0, noise.1) * 1e6),
-            tol: Some(0.2 * noise.3),
-        });
+        if let Some(noise) = noise {
+            rows.push(Row {
+                part,
+                item: "出力雑音",
+                ds: [None, Some(noise.3), None],
+                unit: "µVrms",
+                at: noise.4,
+                measure: Box::new(move || noise_rms(fixed(part, pins, vo, vin0, noise.2), noise.0, noise.1) * 1e6),
+                tol: Some(0.2 * noise.3),
+            });
+        }
     }
+    // the XC6206's foldback: its peak before the output falls (the short is the fixed parts' row)
+    let xc = ("XC6206P332MR", ("VIN", "GND", "VOUT"));
+    rows.push(Row {
+        part: xc.0,
+        item: "電流制限 (山)",
+        ds: [Some(0.2), Some(0.45), None],
+        unit: "A",
+        at: "IOUTMAX (表は min 200 mA)。typ は図 (2) の 3.0 V 品の山 (差 1.2 V で約 450 mA)。入力 4.3 V、出力を 3.1 V に押さえた",
+        measure: Box::new(move || into_held_output(fixed(xc.0, xc.1, 3.3, 4.3, 0.0), 3.1)),
+        tol: Some(0.045),
+    });
     // the adjustable one
     let p = "LM317";
     rows.push(Row {

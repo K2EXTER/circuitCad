@@ -2754,8 +2754,8 @@
         "datasheet": "— / 3.530 / — mA",
         "target": "3.530 mA",
         "condition": "IB・IQ (入力の電流 − 負荷の電流)",
-        "model": "3.464 mA",
-        "diff": "-0.0659 mA",
+        "model": "3.530 mA",
+        "diff": "-0.0003 mA",
         "tested": true
       },
       {
@@ -3415,8 +3415,8 @@
         "datasheet": "— / 3.200 / — mA",
         "target": "3.200 mA",
         "condition": "IB・IQ (入力の電流 − 負荷の電流)",
-        "model": "3.134 mA",
-        "diff": "-0.0656 mA",
+        "model": "3.200 mA",
+        "diff": "-0.0003 mA",
         "tested": true
       },
       {
@@ -3503,8 +3503,8 @@
         "datasheet": "— / 3.400 / — mA",
         "target": "3.400 mA",
         "condition": "IB・IQ (入力の電流 − 負荷の電流)",
-        "model": "3.372 mA",
-        "diff": "-0.0279 mA",
+        "model": "3.400 mA",
+        "diff": "-0.0000 mA",
         "tested": true
       },
       {
@@ -3591,8 +3591,8 @@
         "datasheet": "— / 3.400 / — mA",
         "target": "3.400 mA",
         "condition": "IB・IQ (入力の電流 − 負荷の電流)",
-        "model": "3.287 mA",
-        "diff": "-0.1129 mA",
+        "model": "3.400 mA",
+        "diff": "+0.0000 mA",
         "tested": true
       },
       {
@@ -5847,6 +5847,121 @@
         "condition": "C: 表の typ",
         "model": "25.001 pF",
         "diff": "+0.0007 pF",
+        "tested": true
+      }
+    ]
+  },
+  "XC6206P332MR": {
+    "fingerprint": "cc13e53a2b9f7f59",
+    "source": "Torex XC6206 シリーズ データシート ETR03005-009 の ELECTRICAL CHARACTERISTICS と 3.3 V の行 (Electrical Characteristics Chart)。VIN = 4.3 V、IOUT = 30 mA、25 °C。代表特性の図は 3.0 V 品",
+    "date": "2026-11-11",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "3.234 / 3.300 / 3.366 V",
+        "target": "3.300 V",
+        "condition": "VO (25 °C)",
+        "model": "3.299 V",
+        "diff": "-0.0015 V",
+        "tested": true
+      },
+      {
+        "item": "ライン・レギュレーション",
+        "datasheet": "— / 2.805 / — mV",
+        "target": "2.805 mV",
+        "condition": "VOUT + 1 V ≤ VIN ≤ 6 V、IOUT = 30 mA。表は 0.05 %/V (mV に直した)",
+        "model": "2.804 mV",
+        "diff": "-0.0013 mV",
+        "tested": true
+      },
+      {
+        "item": "ロード・レギュレーション",
+        "datasheet": "— / 4.950 / — mV",
+        "target": "4.950 mV",
+        "condition": "IOUT = 1〜100 mA。表は max 60 mV だけ、typ は図 (1) (3.0 V 品、25 °C) から読んだ",
+        "model": "4.942 mV",
+        "diff": "-0.0076 mV",
+        "tested": true
+      },
+      {
+        "item": "グラウンド電流",
+        "datasheet": "— / 0.0010 / — mA",
+        "target": "0.0010 mA",
+        "condition": "IB・IQ (入力の電流 − 負荷の電流)",
+        "model": "0.0010 mA",
+        "diff": "-0.0000 mA",
+        "tested": true
+      },
+      {
+        "item": "ドロップアウト",
+        "datasheet": "— / 0.2500 / — V",
+        "target": "0.2500 V",
+        "condition": "VI − VO (入力を、公称の出力 + ドロップアウト − 0.3 V に下げた所)",
+        "model": "0.2494 V",
+        "diff": "-0.0006 V",
+        "tested": true
+      },
+      {
+        "item": "リップル除去",
+        "datasheet": "— / 41.300 / — dB",
+        "target": "41.300 dB",
+        "condition": "RR (表の条件の周波数。120 Hz か 100 Hz)",
+        "model": "41.303 dB",
+        "diff": "+0.0034 dB",
+        "tested": true
+      },
+      {
+        "item": "電流制限",
+        "datasheet": "— / 0.1000 / — A",
+        "target": "0.1000 A",
+        "condition": "短絡電流 ISHORT (VOUT = VSS、VIN = 4.3 V)",
+        "model": "0.1008 A",
+        "diff": "+0.0008 A",
+        "tested": true
+      },
+      {
+        "item": "電流制限 (山)",
+        "datasheet": "0.2000 / 0.4500 / — A",
+        "target": "0.4500 A",
+        "condition": "IOUTMAX (表は min 200 mA)。typ は図 (2) の 3.0 V 品の山 (差 1.2 V で約 450 mA)。入力 4.3 V、出力を 3.1 V に押さえた",
+        "model": "0.4507 A",
+        "diff": "+0.0007 A",
+        "tested": true
+      },
+      {
+        "item": "出力の変化 (高温)",
+        "datasheet": "— / -0.5600 / — %",
+        "target": "-0.5600 %",
+        "condition": "図 (6) (3.0 V 品、IOUT 1〜100 mA) の 85 ℃",
+        "model": "-0.5599 %",
+        "diff": "+0.0001 %",
+        "tested": true
+      },
+      {
+        "item": "出力の変化 (低温)",
+        "datasheet": "— / -0.6300 / — %",
+        "target": "-0.6300 %",
+        "condition": "図 (6) の −40 ℃",
+        "model": "-0.6299 %",
+        "diff": "+0.0001 %",
+        "tested": true
+      },
+      {
+        "item": "リップル除去 (高い周波数)",
+        "datasheet": "— / 23.300 / — dB",
+        "target": "23.300 dB",
+        "condition": "図 (11) (3.0 V 品、IOUT = 10 mA)、1 kHz",
+        "model": "23.444 dB",
+        "diff": "+0.1445 dB",
+        "tested": true
+      },
+      {
+        "item": "リップル除去 (高い周波数)",
+        "datasheet": "— / 15.800 / — dB",
+        "target": "15.800 dB",
+        "condition": "図 (11)、5 kHz",
+        "model": "15.343 dB",
+        "diff": "-0.4572 dB",
         "tested": true
       }
     ]
