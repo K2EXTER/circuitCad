@@ -1660,6 +1660,166 @@
       }
     ]
   },
+  "BC337": {
+    "fingerprint": "681d9e7724cf18b7",
+    "source": "onsemi BC337/BC337-25/BC337-40 データシート (BC337/D Rev. 8, 2013-11)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "hFE (1 mA)",
+        "datasheet": "— / 72.920 / —",
+        "target": "72.920",
+        "condition": "VCE = 1 V。typ は図 3の相対値 × 1 (図の hFE そのもの (25 °C))。min / max は表",
+        "model": "73.311",
+        "diff": "+0.3909",
+        "tested": true
+      },
+      {
+        "item": "hFE (10 mA)",
+        "datasheet": "— / 126.8 / —",
+        "target": "126.8",
+        "condition": "VCE = 1 V。typ は図 3の相対値 × 1 (図の hFE そのもの (25 °C))。min / max は表",
+        "model": "137.2",
+        "diff": "+10.376",
+        "tested": true
+      },
+      {
+        "item": "hFE (100 mA)",
+        "datasheet": "100.0 / 165.7 / 630.0",
+        "target": "165.7",
+        "condition": "VCE = 1 V。typ は図 3の相対値 × 1 (図の hFE そのもの (25 °C))。min / max は表",
+        "model": "160.6",
+        "diff": "-5.074",
+        "tested": true
+      },
+      {
+        "item": "hFE (200 mA)",
+        "datasheet": "— / 154.6 / —",
+        "target": "154.6",
+        "condition": "VCE = 1 V。typ は図 3の相対値 × 1 (図の hFE そのもの (25 °C))。min / max は表",
+        "model": "134.9",
+        "diff": "-19.706",
+        "tested": true
+      },
+      {
+        "item": "hFE (500 mA)",
+        "datasheet": "— / 96.730 / —",
+        "target": "96.730",
+        "condition": "VCE = 1 V。typ は図 3の相対値 × 1 (図の hFE そのもの (25 °C))。min / max は表",
+        "model": "87.828",
+        "diff": "-8.902",
+        "tested": true
+      },
+      {
+        "item": "VBE (1 mA)",
+        "datasheet": "— / 0.6354 / — V",
+        "target": "0.6354 V",
+        "condition": "VCE = 1 V、図 5 (グラフから読んだ)",
+        "model": "0.6310 V",
+        "diff": "-0.0044 V",
+        "tested": true
+      },
+      {
+        "item": "VBE (10 mA)",
+        "datasheet": "— / 0.6866 / — V",
+        "target": "0.6866 V",
+        "condition": "VCE = 1 V、図 5 (グラフから読んだ)",
+        "model": "0.6935 V",
+        "diff": "+0.0069 V",
+        "tested": true
+      },
+      {
+        "item": "VBE (100 mA)",
+        "datasheet": "— / 0.7795 / — V",
+        "target": "0.7795 V",
+        "condition": "VCE = 1 V、図 5 (グラフから読んだ)",
+        "model": "0.7770 V",
+        "diff": "-0.0025 V",
+        "tested": true
+      },
+      {
+        "item": "VBE (300 mA)",
+        "datasheet": "— / 0.8509 / — V",
+        "target": "0.8509 V",
+        "condition": "VCE = 1 V、図 5 (グラフから読んだ)",
+        "model": "0.8467 V",
+        "diff": "-0.0042 V",
+        "tested": true
+      },
+      {
+        "item": "VBE(sat) (10 mA)",
+        "datasheet": "— / 0.7041 / — V",
+        "target": "0.7041 V",
+        "condition": "IC/IB = 10。typ は図 5、min / max は表",
+        "model": "0.7092 V",
+        "diff": "+0.0051 V",
+        "tested": true
+      },
+      {
+        "item": "VBE(sat) (100 mA)",
+        "datasheet": "— / 0.8055 / — V",
+        "target": "0.8055 V",
+        "condition": "IC/IB = 10。typ は図 5、min / max は表",
+        "model": "0.7971 V",
+        "diff": "-0.0084 V",
+        "tested": true
+      },
+      {
+        "item": "VBE(sat) (500 mA)",
+        "datasheet": "— / 0.9236 / — V",
+        "target": "0.9236 V",
+        "condition": "IC/IB = 10。typ は図 5、min / max は表",
+        "model": "0.9343 V",
+        "diff": "+0.0107 V",
+        "tested": true
+      },
+      {
+        "item": "VCE(sat) (100 mA)",
+        "datasheet": "— / 0.0505 / — V",
+        "target": "0.0505 V",
+        "condition": "IC/IB = 10。typ は図 5、max は表",
+        "model": "0.0563 V",
+        "diff": "+0.0058 V",
+        "tested": true
+      },
+      {
+        "item": "VCE(sat) (300 mA)",
+        "datasheet": "— / 0.1053 / — V",
+        "target": "0.1053 V",
+        "condition": "IC/IB = 10。typ は図 5、max は表",
+        "model": "0.1069 V",
+        "diff": "+0.0016 V",
+        "tested": true
+      },
+      {
+        "item": "VCE(sat) (500 mA)",
+        "datasheet": "— / 0.1574 / 0.7000 V",
+        "target": "0.1574 V",
+        "condition": "IC/IB = 10。typ は図 5、max は表",
+        "model": "0.1527 V",
+        "diff": "-0.0047 V",
+        "tested": true
+      },
+      {
+        "item": "Cobo (10 V)",
+        "datasheet": "— / 4.220 / — pF",
+        "target": "4.220 pF",
+        "condition": "VCB = 10 V、IE = 0。typ は図 7、max は表",
+        "model": "4.615 pF",
+        "diff": "+0.3949 pF",
+        "tested": true
+      },
+      {
+        "item": "Cibo (1 V)",
+        "datasheet": "— / 25.740 / — pF",
+        "target": "25.740 pF",
+        "condition": "VEB = 1 V、IC = 0。typ は図 7、max は表",
+        "model": "25.786 pF",
+        "diff": "+0.0463 pF",
+        "tested": true
+      }
+    ]
+  },
   "BC547": {
     "fingerprint": "a1bb85681e4cb6e0",
     "source": "onsemi BC546B/BC547A,B,C/BC548B,C データシート (BC546/D Rev. 8, 2021-08)。BC547B、25 °C",
@@ -2283,6 +2443,101 @@
         "condition": "|VGS| = 10 V、|ID| = 0.22 A、Figure 3 (オン抵抗の温度変化)",
         "model": "1.826",
         "diff": "-0.0071",
+        "tested": true
+      }
+    ]
+  },
+  "DB107": {
+    "fingerprint": "b8eb0902357ff3be",
+    "source": "Diodes Inc. DB101〜DB107 データシート (DS21211 Rev. 5-3)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "順方向電圧 (1 素子、0.02 A)",
+        "datasheet": "— / 0.6467 / — V",
+        "target": "0.6467 V",
+        "condition": "図 2 の 25 °C (グラフから読んだ)、AC1 → +",
+        "model": "0.6444 V",
+        "diff": "-0.0023 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (1 素子、0.1 A)",
+        "datasheet": "— / 0.7442 / — V",
+        "target": "0.7442 V",
+        "condition": "図 2 の 25 °C (グラフから読んだ)、AC1 → +",
+        "model": "0.7515 V",
+        "diff": "+0.0073 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (1 素子、0.5 A)",
+        "datasheet": "— / 0.8656 / — V",
+        "target": "0.8656 V",
+        "condition": "図 2 の 25 °C (グラフから読んだ)、AC1 → +",
+        "model": "0.8676 V",
+        "diff": "+0.0020 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (1 素子、1 A)",
+        "datasheet": "— / 0.9297 / — V",
+        "target": "0.9297 V",
+        "condition": "図 2 の 25 °C (グラフから読んだ)、AC1 → +",
+        "model": "0.9269 V",
+        "diff": "-0.0028 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (1 素子、5 A)",
+        "datasheet": "— / 1.147 / — V",
+        "target": "1.147 V",
+        "condition": "図 2 の 25 °C (グラフから読んだ)、AC1 → +",
+        "model": "1.144 V",
+        "diff": "-0.0028 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (表、1 素子、1 A)",
+        "datasheet": "— / — / 1.100 V",
+        "target": "max 1.100 V",
+        "condition": "VF: 表の max (1 素子あたり)",
+        "model": "0.9269 V",
+        "diff": "-0.1731 V",
+        "tested": false
+      },
+      {
+        "item": "ブリッジの電圧の落ち (1 A)",
+        "datasheet": "— / 1.859 / — V",
+        "target": "1.859 V",
+        "condition": "AC1 → + → (負荷を短絡) → - → AC2 の 2 素子。図 2 の 1 A の 2 倍",
+        "model": "1.854 V",
+        "diff": "-0.0056 V",
+        "tested": true
+      }
+    ]
+  },
+  "IRF3205": {
+    "fingerprint": "41347c448c26bef6",
+    "source": "Infineon IRF3205PbF データシート (Rev. 2.1, 2026-07-21)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "RDS(on) (100 °C ÷ 25 °C)",
+        "datasheet": "— / 1.512 / —",
+        "target": "1.512",
+        "condition": "|VGS| = 10 V、|ID| = 107 A、Fig. 4 (オン抵抗の温度変化)",
+        "model": "1.521",
+        "diff": "+0.0089",
+        "tested": true
+      },
+      {
+        "item": "RDS(on) (150 °C ÷ 25 °C)",
+        "datasheet": "— / 1.967 / —",
+        "target": "1.967",
+        "condition": "|VGS| = 10 V、|ID| = 107 A、Fig. 4 (オン抵抗の温度変化)",
+        "model": "1.968",
+        "diff": "+0.0011",
         "tested": true
       }
     ]

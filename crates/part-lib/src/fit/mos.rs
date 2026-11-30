@@ -6,6 +6,9 @@ use super::num::{brentq, g, levenberg_marquardt};
 use super::{LAST_WORD, Out, Row, amps, row};
 use serde::Deserialize;
 
+/// Below this a fitted series resistance RD / RS is left out (ohm).
+const NO_R: f64 = 1e-4;
+
 #[derive(Clone, Debug, Deserialize)]
 pub struct MosSpec {
     #[serde(flatten)]
@@ -333,6 +336,9 @@ fn fit_transfer(p: &MosSpec, tr: &Transfer) -> Result<(Out, Chan), String> {
     let rmin = p.rds.iter().map(|r| r[2]).fold(f64::INFINITY, f64::min);
     let x = levenberg_marquardt(&res, &[(2.0 * s * s).log10(), (rmin / 3.0).log10(), vto0, (rmin / 3.0).log10()]);
     let (kp, rd, vto, rs) = (e(x[0]), e(x[1]), x[2], e(x[3]));
+    // a series resistance the fit drives towards zero is none: IRF3205's RS came out 2.8e-8 ohm, a conductance the
+    // simulator cannot solve with (its body diode answered 87 MV). 0.1 mohm is far below any on resistance read
+    let (rd, rs) = (if rd < NO_R { 0.0 } else { rd }, if rs < NO_R { 0.0 } else { rs });
     let Caps { ciss, crss, .. } = p.caps;
     let (kind, sign) = if p.pch { ("PMOS", -1.0) } else { ("NMOS", 1.0) };
     let text = format!(".model {} {kind}(VTO={} KP={} RD={} RS={} CGS={} CGD={})", p.common.name, g(sign * vto, 4), g(kp, 4), g(if rd < 1e-9 { 0.0 } else { rd }, 4), g(if rs < 1e-9 { 0.0 } else { rs }, 4), g(ciss - crss, 4), g(crss, 4));

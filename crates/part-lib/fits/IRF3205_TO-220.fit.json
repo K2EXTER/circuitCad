@@ -1,0 +1,70 @@
+{
+  "kind": "mos",
+  "part": "IRF3205_TO-220",
+  "name": "IRF3205",
+  "pch": false,
+  "read": "2026-11-30",
+  "source": "Infineon IRF3205PbF データシート (Rev. 2.1, 2026-07-21)",
+  "url": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf3205-datasheet-en.pdf",
+  "description": "N チャネル パワーMOSFET 55V 110A (TO-220, ピン1=G 2=D 3=S)。オン抵抗 8mΩ 以下 (10V)。10V 駆動 (5V のマイコンから直には向かない)。データシート (Infineon) の代表特性から作った等価モデル (レベル1 + 直列抵抗、ボディダイオードつき)",
+  "vth_range": [2.0, 4.0, 0.00025],
+  "transfer": {
+    "at": "図 3 (伝達特性の代表特性、VDS = 25 V) の 25 °C",
+    "vds": 25.0,
+    "points": [
+      [4.5, 9.6],
+      [4.75, 18.8],
+      [5.0, 33.5],
+      [5.25, 50.0],
+      [5.5, 69.0],
+      [5.8, 94.0]
+    ]
+  },
+  "rds": [
+    [10.0, 33.2, 0.00602],
+    [10.0, 82.3, 0.00608],
+    [4.5, 2.33, 0.0429]
+  ],
+  "caps": {
+    "ciss": 3.247e-09,
+    "coss": 7.81e-10,
+    "crss": 2.11e-10
+  },
+  "body_diode": {
+    "at": "図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C",
+    "points": [
+      [0.44, 0.69],
+      [0.85, 0.707],
+      [1.6, 0.73],
+      [3.0, 0.751],
+      [5.7, 0.776],
+      [10.5, 0.815],
+      [19.4, 0.859],
+      [34.2, 0.929],
+      [57.1, 1.02],
+      [85.8, 1.134]
+    ]
+  },
+  "remarks": [
+    "the table gives VGS(th) min 2.0 / max 4.0 V and RDS(on) max 8.0 mohm (10 V, 62 A) only; the typical values are the graphs'. The graphs are pictures: the axes were placed on the grid lines found with `ds grid` (the thick ones are the decades or the labelled lines) and read with `ds trace` with `xt=` / `yt=` (`follow=` along one curve)",
+    "transfer: Figure 3 (VDS = 25 V), the 25 C curve (the steeper one) from 4.5 V to 5.8 V. The two curves cross near 6 V / 105 A and lie close above it, where following one in the picture jumps between them; those points are left out",
+    "rds: Figure 1 (25 C) in its linear part: the top bundle (8 to 15 V, which lie on each other there) at 0.2 V and 0.5 V (33.2 A, 82.3 A: 6.0 and 6.1 mohm) taken as VGS = 10 V; the 4.5 V curve at 0.1 V (2.33 A: 43 mohm)",
+    "caps: the table's Ciss 3247, Coss 781, Crss 211 pF typ (VGS = 0, VDS = 25 V, 1 MHz)",
+    "body_diode: Figure 7, the 25 C curve (the right one), 0.44 to 86 A; the table's VSD max 1.3 V at 62 A",
+    "rds_temp: Figure 4 (VGS = 10 V, ID = 107 A), read at the labelled temperatures (the curve is 1.0 at 25 C)"
+  ],
+  "rds_temp": {
+    "at": "Fig. 4 (Normalized On-Resistance vs. Temperature、VGS = 10 V、ID = 107 A。目盛りは格子の線から、曲線は絵から読んだ)",
+    "vgs": 10.0,
+    "id": 107.0,
+    "points": [
+      [-40.0, 0.698],
+      [0.0, 0.858],
+      [50.0, 1.157],
+      [75.0, 1.33],
+      [100.0, 1.512],
+      [125.0, 1.738],
+      [150.0, 1.967]
+    ]
+  }
+}

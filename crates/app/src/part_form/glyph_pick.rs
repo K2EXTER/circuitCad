@@ -13,6 +13,7 @@ pub const GLYPH_CHOICES: &[(&str, &str, &str)] = &[
     ("schottky", "ショットキーダイオード", "棒の両端が S 形。ピン名 A K"),
     ("zener", "ツェナーダイオード", "棒の両端が Z 形。ピン名 A K"),
     ("tvs", "TVS ダイオード", "ピン名 A K"),
+    ("bridge", "ブリッジダイオード", "ピン名 AC1 AC2 + - (AC1 は左・AC2 は右・+ は上・- は下)"),
     ("led", "LED", "ピン名 A K"),
     ("photodiode", "フォトダイオード", "ピン名 A K (光は L)"),
     ("npn", "NPN トランジスタ", "ピン名 B C E (左・上・下に1本ずつ)"),

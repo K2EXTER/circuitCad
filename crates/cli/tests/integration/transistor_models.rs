@@ -80,7 +80,7 @@ struct Bjt {
 
 const GEOMETRIC_MEAN: &str = "表の min と max の幾何平均。データシートに typ は無い";
 
-static BJTS: [Bjt; 13] = [
+static BJTS: [Bjt; 14] = [
     Bjt {
         part: "2N3904",
         pnp: false,
@@ -146,6 +146,24 @@ static BJTS: [Bjt; 13] = [
         vce_sat: &[(10e-3, Some(0.0712), None), (50e-3, Some(0.1766), None), (70e-3, Some(0.2248), None)],
         cobo: Some((10.0, 2.37, Some(6.0))),
         cibo: Some((1.0, 9.15, None)),
+        steep_from: None,
+    },
+    // BC337: the 800 mA small-signal NPN; Figure 3 is hFE itself at VCE = 1 V (the table has min and max only)
+    Bjt {
+        part: "BC337",
+        pnp: false,
+        figs: ("図 3", "図 5", "図 7"),
+        peak: 1.0,
+        peak_basis: "図の hFE そのもの (25 °C)",
+        vce: 1.0,
+        hfe_norm: &[(0.1e-3, 36.08), (0.2e-3, 45.17), (0.5e-3, 60.1), (1e-3, 72.92), (2e-3, 87.46), (5e-3, 109.2), (10e-3, 126.8), (20e-3, 143.5), (50e-3, 160.0), (100e-3, 165.7), (200e-3, 154.6), (300e-3, 136.1), (500e-3, 96.73)],
+        // 300 mA (the table's min 60) is left out: the fit is 16 % low there, between the 200 and 500 mA rows (its note says so)
+        hfe_rows: &[(1e-3, None, None), (10e-3, None, None), (100e-3, Some(100.0), Some(630.0)), (200e-3, None, None), (500e-3, None, None)],
+        vbe_on: &[(1e-3, 0.6354), (10e-3, 0.6866), (100e-3, 0.7795), (300e-3, 0.8509)],
+        vbe_sat: &[(10e-3, 0.7041, None, None), (100e-3, 0.8055, None, None), (500e-3, 0.9236, None, None)],
+        vce_sat: &[(100e-3, Some(0.0505), None), (300e-3, Some(0.1053), None), (500e-3, Some(0.1574), Some(0.7))],
+        cobo: Some((10.0, 4.22, None)),
+        cibo: Some((1.0, 25.74, None)),
         steep_from: None,
     },
     // MMBT3904 / MMBT3906: the SOT-23 versions of the 2N3904 / 2N3906, with their own data sheets; hFE itself at VCE = 1 V
@@ -473,6 +491,7 @@ fn source(part: &str) -> &'static str {
         "TIP120" | "TIP125" => "onsemi TIP120〜TIP127 データシート (TIP120/D Rev. 10, 2024-06)。25 °C",
         "BD139" => "onsemi BD135G/BD137G/BD139G データシート (BD135/D Rev. 18, 2024-06)。25 °C",
         "BD140" => "onsemi BD136/BD138/BD140 データシート (BD136/D Rev. 2, 2024-05)。25 °C",
+        "IRF3205" => "Infineon IRF3205PbF データシート (Rev. 2.1, 2026-07-21)。25 °C",
         "IRF540N" => "Infineon IRF540NPbF データシート (Rev. 2.1, 2026-07-24)。25 °C",
         "IRFZ44N" => "Infineon IRFZ44NPbF データシート (Rev. 2.1, 2026-08-11)。25 °C",
         "IRLZ44N" => "International Rectifier IRLZ44NPbF データシート (PD-94831, 2003-11-11)。25 °C",
@@ -481,6 +500,7 @@ fn source(part: &str) -> &'static str {
         "IRLML6401" => "Infineon (IR) IRLML6401PbF データシート (2014-04-28 版)。25 °C",
         "IRLB8721" => "International Rectifier IRLB8721PbF データシート (PD-97390, 2009-04)。25 °C",
         "BC547" => "onsemi BC546B/BC547A,B,C/BC548B,C データシート (BC546/D Rev. 8, 2021-08)。BC547B、25 °C",
+        "BC337" => "onsemi BC337/BC337-25/BC337-40 データシート (BC337/D Rev. 8, 2013-11)。25 °C",
         "BC557" => "onsemi BC556B/BC557A,B,C/BC558B データシート (BC556B/D Rev. 3, 2007-03)。BC557B、25 °C",
         "MMBT3904" => "onsemi MMBT3904L データシート (MMBT3904LT1/D Rev. 15, 2026-09)。25 °C",
         "MMBT3906" => "onsemi MMBT3906L データシート (MMBT3906LT1/D Rev. 15, 2026-09)。25 °C",
@@ -611,6 +631,8 @@ net CO Q1.C RC.1
         Power { part: "IRF540N", sign: 1.0, vth: (2.0, 4.0), rmax: 0.044, on: (10.0, 16.0, 0.0395), diode: Some(((0.5, 0.7116), 1.2)) },
         Power { part: "IRFZ44N", sign: 1.0, vth: (2.0, 4.0), rmax: 0.0175, on: (10.0, 25.0, 0.0141), diode: Some(((0.5, 0.7179), 1.3)) },
         Power { part: "IRLZ44N", sign: 1.0, vth: (1.0, 2.0), rmax: 0.022, on: (10.0, 25.0, 0.0165), diode: None },
+        // IRF3205: RDS(on) typ 6.06 mohm read off Fig 1 (between 33 and 82 A), the table's max 8.0 mohm at 62 A
+        Power { part: "IRF3205", sign: 1.0, vth: (2.0, 4.0), rmax: 0.008, on: (10.0, 62.0, 0.00606), diode: Some(((0.5, 0.693), 1.3)) },
         Power { part: "IRF9540N", sign: -1.0, vth: (2.0, 4.0), rmax: 0.117, on: (10.0, 11.0, 0.1128), diode: Some(((0.5, 0.7224), 1.6)) },
     ];
     for Power { part, sign: s, vth: (lo, hi), rmax, on: (vgs, id, rtyp), diode } in power {
@@ -674,11 +696,12 @@ net CO Q1.C RC.1
     }
     // every MOSFET: the on resistance's rise with the junction temperature (the data sheets' normalized RDS(on) against Tj, at
     // its own gate voltage and current), the series resistances' TC1 / TC2 fitted to it. A P channel with negative signs
-    let hot: [(&'static str, f64, f64, f64, &'static str, [(f64, f64); 2]); 11] = [
+    let hot: [(&'static str, f64, f64, f64, &'static str, [(f64, f64); 2]); 12] = [
         ("2N7000", 10.0, 0.5, 1.0, "Figure 3", [(100.0, 1.535), (125.0, 1.735)]),
         ("BSS138", 10.0, 0.22, 1.0, "Figure 3", [(100.0, 1.484), (150.0, 1.833)]),
         ("AO3400A", 10.0, 5.7, 1.0, "Figure 4", [(100.0, 1.405), (125.0, 1.550)]),
         ("AO3401A", 4.5, 3.5, -1.0, "Figure 4", [(100.0, 1.396), (125.0, 1.538)]),
+        ("IRF3205", 10.0, 107.0, 1.0, "Fig. 4", [(100.0, 1.512), (150.0, 1.967)]),
         ("IRF540N", 10.0, 33.0, 1.0, "Fig. 4", [(100.0, 1.766), (150.0, 2.485)]),
         ("IRFZ44N", 10.0, 49.0, 1.0, "Fig. 4", [(100.0, 1.572), (150.0, 2.095)]),
         ("IRLZ44N", 10.0, 41.0, 1.0, "Fig 4", [(100.0, 1.534), (150.0, 1.981)]),

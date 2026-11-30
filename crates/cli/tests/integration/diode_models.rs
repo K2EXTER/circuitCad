@@ -1,4 +1,4 @@
-//! The bundled diode models (1N4148, 1N4001, 1N4007, 1N5817, 1N5819, SS14, SS34, SS36, the LEDs WP7113SGD, SYD, QBC/D, SRC/DU, ID, 1N5408, 1N5822, UF4007, BAT54, the zeners 1N4728A,
+//! The bundled diode models (1N4148, the bridge DB107, 1N4001, 1N4007, 1N5817, 1N5819, SS14, SS34, SS36, the LEDs WP7113SGD, SYD, QBC/D, SRC/DU, ID, 1N5408, 1N5822, UF4007, BAT54, the zeners 1N4728A,
 //! 1N4733A, 1N4742A and the photodiode BPW34) measured the way their data sheets measure them, next to the data sheets' numbers
 //! (docs/model-policy.md, section 5). Runs the commands of `ccad` on small test circuits (`common::ccad`), like `regulator_models.rs`.
 //!
@@ -96,8 +96,35 @@ const VISHAY_SS1X: &str = "Vishay SS12〜SS16 データシート (Document Numbe
 const KINGBRIGHT_WP7113: &str = "Kingbright WP7113SGD・WP7113SYD・WP7113QBC/D・WP7113SRC/DU・WP7113ID データシート。Ta = 25 °C";
 const VISHAY_SS3X: &str = "Vishay SS32〜SS36 データシート (Document Number 88751, Revision 23-Apr-2020)。25 °C";
 
+/// The voltage between two pins of a part (`from` to `to`) carrying `i` amps from a current source into `from`.
+fn v_between(part: &str, from: &str, to: &str, i: f64) -> f64 {
+    let a = run(&format!("new
+add {part} as=D1
+add I {i} as=IF
+net A IF.+ D1.{from}
+net GND IF.- D1.{to}
+dc probe=V(A)
+"));
+    answer(&a, "dc")["probes"]["V(A)"].as_f64().unwrap()
+}
+
+/// A bridge rectifier's whole drop: `i` amps into AC1 and out of AC2, with + and - joined (the load, shorted), so the current
+/// goes AC1 -> + through one element and - -> AC2 through another.
+fn bridge_drop(part: &str, i: f64) -> f64 {
+    let a = run(&format!("new
+add {part} as=D1
+add I {i} as=IF
+net A IF.+ D1.AC1
+net GND IF.- D1.AC2
+net L D1.+ D1.-
+dc probe=V(A)
+"));
+    answer(&a, "dc")["probes"]["V(A)"].as_f64().unwrap()
+}
+
 fn source(part: &str) -> &'static str {
     match part {
+        "DB107" => "Diodes Inc. DB101〜DB107 データシート (DS21211 Rev. 5-3)。25 °C",
         "1N4148" => VISHAY_4148,
         "1N5817" | "1N5819" => ONSEMI_581X,
         "SS14" => VISHAY_SS1X,
@@ -248,6 +275,13 @@ fn rows() -> Vec<Row> {
             tol: Some(0.15 * cfig),
         });
     }
+    // DB107 (bridge): one element (AC1 to +) along Figure 2, the table's VF max per element, and the bridge's whole drop
+    // (AC1 to AC2 through two elements: twice the element's VF)
+    for (i, typ) in [(0.02, 0.6467), (0.1, 0.7442), (0.5, 0.8656), (1.0, 0.9297), (5.0, 1.1472)] {
+        v.push(Row { part: "DB107", item: format!("順方向電圧 (1 素子、{i} A)"), ds: [None, Some(typ), None], unit: "V", at: "図 2 の 25 °C (グラフから読んだ)、AC1 → +".into(), measure: Box::new(move || v_between("DB107", "AC1", "+", i)), tol: Some(0.02) });
+    }
+    v.push(Row { part: "DB107", item: "順方向電圧 (表、1 素子、1 A)".into(), ds: [None, None, Some(1.1)], unit: "V", at: "VF: 表の max (1 素子あたり)".into(), measure: Box::new(|| v_between("DB107", "AC1", "+", 1.0)), tol: None });
+    v.push(Row { part: "DB107", item: "ブリッジの電圧の落ち (1 A)".into(), ds: [None, Some(2.0 * 0.9297), None], unit: "V", at: "AC1 → + → (負荷を短絡) → - → AC2 の 2 素子。図 2 の 1 A の 2 倍".into(), measure: Box::new(|| bridge_drop("DB107", 1.0)), tol: Some(0.04) });
     for (i, typ, max) in [(0.1e-3, 0.22, 0.24), (1e-3, 0.29, 0.32), (10e-3, 0.35, 0.4), (30e-3, 0.41, 0.5), (100e-3, 0.52, 0.8)] {
         v.push(Row { part: "BAT54", item: format!("順方向電圧 ({} mA)", i * 1e3), ds: [None, Some(typ), Some(max)], unit: "V", at: "VF: 表の typ と max".into(), measure: Box::new(move || vf("BAT54", i)), tol: Some(0.015) });
     }

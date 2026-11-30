@@ -148,10 +148,10 @@ pub struct Issue {
 }
 
 /// Glyphs that draw a standard body (diode, transistor ...) inside the box; the pins keep their box positions.
-pub const BODY_GLYPHS: [&str; 36] = [
+pub const BODY_GLYPHS: [&str; 37] = [
     "diode", "zener", "schottky", "tvs", "led", "npn", "pnp", "nmos", "pmos", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "ac3p", "crystal", "comparator", "motor", "buzzer", "regulator",
     "gate_and", "gate_or", "gate_not", "gate_nand", "gate_nor", "gate_xor", "gate_schmitt", "gate_buffer", "ff_d", "counter", "shift_reg",
-    "switch_push", "switch_spdt", "seg7",
+    "switch_push", "switch_spdt", "seg7", "bridge",
     // "box" = the plain box with the pin names, whatever the name and pins suggest
     "box",
 ];
@@ -603,6 +603,7 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("2N3904_TO-92", include_str!("../examples/2N3904_TO-92.part.json")),
     ("2N3906_TO-92", include_str!("../examples/2N3906_TO-92.part.json")),
     ("BC547_TO-92", include_str!("../examples/BC547_TO-92.part.json")),
+    ("BC337_TO-92", include_str!("../examples/BC337_TO-92.part.json")),
     ("BC557_TO-92", include_str!("../examples/BC557_TO-92.part.json")),
     ("BC556B_TO-92", include_str!("../examples/BC556B_TO-92.part.json")),
     ("1N4001_DO-41", include_str!("../examples/1N4001_DO-41.part.json")),
@@ -631,6 +632,7 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("IP2332_ESOP-8", include_str!("../examples/IP2332_ESOP-8.part.json")),
     ("MCP73831_SOT-23-5", include_str!("../examples/MCP73831_SOT-23-5.part.json")),
     ("1N4007_DO-41", include_str!("../examples/1N4007_DO-41.part.json")),
+    ("DB107_DIP-4", include_str!("../examples/DB107_DIP-4.part.json")),
     ("1N4728A_DO-41", include_str!("../examples/1N4728A_DO-41.part.json")),
     ("1N5817_DO-41", include_str!("../examples/1N5817_DO-41.part.json")),
     ("74HC595_SOIC-16", include_str!("../examples/74HC595_SOIC-16.part.json")),
@@ -730,6 +732,7 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("TRANS_230V-12V_5VA", include_str!("../examples/TRANS_230V-12V_5VA.part.json")),
     ("LM7809_TO-220", include_str!("../examples/LM7809_TO-220.part.json")),
     ("TL431_SOT-23", include_str!("../examples/TL431_SOT-23.part.json")),
+    ("IRF3205_TO-220", include_str!("../examples/IRF3205_TO-220.part.json")),
     ("IRF540N_TO-220", include_str!("../examples/IRF540N_TO-220.part.json")),
     ("IRFZ44N_TO-220", include_str!("../examples/IRFZ44N_TO-220.part.json")),
     ("IRF9540N_TO-220", include_str!("../examples/IRF9540N_TO-220.part.json")),

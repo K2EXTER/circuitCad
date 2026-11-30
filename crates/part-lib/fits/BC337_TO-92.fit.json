@@ -1,0 +1,92 @@
+{
+  "kind": "bjt",
+  "part": "BC337_TO-92",
+  "name": "BC337",
+  "pnp": false,
+  "read": "2026-11-30",
+  "source": "onsemi BC337/BC337-25/BC337-40 データシート (BC337/D Rev. 8, 2013-11)",
+  "url": "https://www.farnell.com/datasheets/1789499.pdf",
+  "description": "NPN 汎用トランジスタ 45V 800mA (TO-92, ピン1=C 2=B 3=E)。BC547 より大きな電流 (リレー・モーター・LED の列) を流せる。2N3904 とピン配置が違うので注意。データシート (onsemi) の代表特性から作った等価モデル",
+  "figs": {
+    "hfe": "図 3",
+    "on": "図 5",
+    "cap": "図 7"
+  },
+  "hfe_absolute": true,
+  "hfe_peak": 1.0,
+  "hfe_note": "表の hFE は min・max だけ (100 mA、1 V で BC337 は 100〜630、-25 は 160〜400、-40 は 250〜630) なので、図 3 (VCE = 1 V、25 °C) の hFE をそのまま使いました (100 mA で 166)。実物の hFE は、ランクと個体で大きく違います。",
+  "hfe_vce": 1.0,
+  "hfe_norm": [
+    [0.0001, 36.08],
+    [0.0002, 45.17],
+    [0.0005, 60.1],
+    [0.001, 72.92],
+    [0.002, 87.46],
+    [0.005, 109.2],
+    [0.01, 126.8],
+    [0.02, 143.5],
+    [0.05, 160.0],
+    [0.1, 165.7],
+    [0.2, 154.6],
+    [0.3, 136.1],
+    [0.5, 96.73]
+  ],
+  "on_vce": 1.0,
+  "vbe_on": [
+    [0.001, 0.6354],
+    [0.002, 0.6475],
+    [0.005, 0.6692],
+    [0.01, 0.6866],
+    [0.02, 0.7084],
+    [0.05, 0.7457],
+    [0.1, 0.7795],
+    [0.2, 0.8209],
+    [0.3, 0.8509],
+    [0.5, 0.8916]
+  ],
+  "vbe_sat": [
+    [0.001, 0.6486],
+    [0.005, 0.6865],
+    [0.01, 0.7041],
+    [0.02, 0.7282],
+    [0.05, 0.7683],
+    [0.1, 0.8055],
+    [0.2, 0.8506],
+    [0.3, 0.8813],
+    [0.5, 0.9236]
+  ],
+  "vce_sat": [
+    [0.01, 0.0444],
+    [0.05, 0.044],
+    [0.1, 0.0505],
+    [0.2, 0.0772],
+    [0.3, 0.1053],
+    [0.5, 0.1574]
+  ],
+  "cibo": [
+    [0.2, 3.185e-11],
+    [0.5, 2.915e-11],
+    [1.0, 2.574e-11],
+    [2.0, 2.188e-11]
+  ],
+  "cobo": [
+    [0.2, 1.031e-11],
+    [0.5, 9.191e-12],
+    [1.0, 7.935e-12],
+    [2.0, 6.747e-12],
+    [5.0, 5.067e-12],
+    [10.0, 4.215e-12],
+    [20.0, 3.863e-12],
+    [40.0, 3.683e-12]
+  ],
+  "ft_typ": 210000000.0,
+  "vaf": [100.0, "データシートに出力の特性 (hoe や出力特性の図) が無いので、BC547 と同じく仮に 100 V としました (出力抵抗はこの値で決まります)"],
+  "remarks": [
+    "the data sheet is no longer on onsemi's site (the part is obsolete); this copy of BC337/D Rev. 8 is the one Farnell hosts",
+    "read with `cargo run -p datasheet --example ds -- trace ... strokes` (the curves' vector lines in the PDF) and checked against the rendered page 3",
+    "hfe_norm: Figure 3 (hFE itself, VCE = 1 V, TJ = 25 C), 0.1 to 500 mA (the rated 800 mA is past the curve's steep fall: 71.8 at 700 mA, 49.5 at 1 A). The grade of the curve is not given; at 100 mA it is 166, inside BC337 (100 to 630) and BC337-25 (160 to 400)",
+    "vbe_on, vbe_sat, vce_sat: Figure 5 (IC/IB = 10; VBE(on) at VCE = 1 V). VCE(sat) is flat at 44 mV from 1 to 50 mA (the low-current points below 10 mA are left out: they are the same). The table's VCE(sat) max 0.7 V at 500 mA / 50 mA and VBE(on) max 1.2 V at 300 mA are maxima",
+    "cibo, cobo: Figure 7 (Cib to 5 V, Cob to 45 V). The table's Cob typ is 15 pF at VCB = 10 V but the curve shows 4.2 pF there; the curve is used (both are typical values of the same data sheet)",
+    "ft_typ: the table's fT typ 210 MHz (IC = 10 mA, VCE = 5 V)"
+  ]
+}

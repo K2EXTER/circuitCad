@@ -12,9 +12,9 @@ type P = (f32, f32);
 /// Which body a part gets: the `glyph` of the part when it names one, else a guess from the part
 /// name and pin names (so parts installed before the glyphs existed look right too).
 pub fn body_glyph(sym: &CustomSymbol) -> Option<&'static str> {
-    const KNOWN: [&str; 22] = [
+    const KNOWN: [&str; 23] = [
         "diode", "zener", "schottky", "npn", "pnp", "nmos", "pmos", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "led", "tvs", "ac3p", "crystal", "comparator", "motor", "buzzer",
-        "switch_push", "switch_spdt",
+        "switch_push", "switch_spdt", "bridge",
     ];
     if let Some(g) = KNOWN.iter().find(|g| **g == sym.glyph) {
         return Some(g);
@@ -509,6 +509,32 @@ fn body_full(glyph: &str, l: &SymLayout) -> Option<Vec<Sh>> {
             v.push(L(bus, a.1, bus, c.1 + 1.0));
             v.push(L(n.0, n.1, n.0, c.1 + 1.0));
             v.push(L(n.0, c.1 + 1.0, bus, c.1 + 1.0));
+            Some(v)
+        }
+        "bridge" => {
+            // a bridge rectifier: four diodes on the sides of a diamond, the AC leads at its left and right corners, + at
+            // the top (the two cathodes meet there) and - at the bottom (the two anodes)
+            let (ac1, ac2, plus, minus) = (pt(find(l, &["AC1", "~1"])?), pt(find(l, &["AC2", "~2"])?), pt(find(l, &["+"])?), pt(find(l, &["-"])?));
+            let r = 2.0f32;
+            let (w, e, n, s) = ((-r, 0.0), (r, 0.0), (0.0, -r), (0.0, r));
+            let mut v = vec![L(ac1.0, ac1.1, w.0, w.1), L(ac2.0, ac2.1, e.0, e.1), L(plus.0, plus.1, n.0, n.1), L(minus.0, minus.1, s.0, s.1)];
+            // anode -> cathode: each AC corner up to +, - up to each AC corner
+            for (a, k) in [(w, n), (e, n), (s, w), (s, e)] {
+                let len = ((k.0 - a.0).powi(2) + (k.1 - a.1).powi(2)).sqrt();
+                let u = ((k.0 - a.0) / len, (k.1 - a.1) / len);
+                let q = (-u.1, u.0);
+                let m = ((a.0 + k.0) / 2.0, (a.1 + k.1) / 2.0);
+                let (d, h) = (0.35f32, 0.4f32);
+                let (b0, b1) = ((m.0 - u.0 * d, m.1 - u.1 * d), (m.0 + u.0 * d, m.1 + u.1 * d));
+                v.extend([
+                    L(a.0, a.1, b0.0, b0.1),
+                    L(b1.0, b1.1, k.0, k.1),
+                    L(b0.0 + q.0 * h, b0.1 + q.1 * h, b0.0 - q.0 * h, b0.1 - q.1 * h),
+                    L(b0.0 + q.0 * h, b0.1 + q.1 * h, b1.0, b1.1),
+                    L(b0.0 - q.0 * h, b0.1 - q.1 * h, b1.0, b1.1),
+                    L(b1.0 + q.0 * h, b1.1 + q.1 * h, b1.0 - q.0 * h, b1.1 - q.1 * h),
+                ]);
+            }
             Some(v)
         }
         "motor" => {

@@ -1,0 +1,41 @@
+{
+  "kind": "diode",
+  "part": "DB107_DIP-4",
+  "name": "DB107",
+  "read": "2026-11-30",
+  "source": "Diodes Inc. DB101〜DB107 データシート (DS21211 Rev. 5-3)",
+  "url": "https://www.diodes.com/assets/Datasheets/ds21211.pdf",
+  "description": "ブリッジダイオード 1000V 1A (DIP-4。足の + と - の列、~ ~ の列)。交流を直流にする全波整流。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+  "bridge": true,
+  "forward": {
+    "at": "図 2 (1 素子の順方向の代表特性、25 °C、パルス)",
+    "points": [
+      [0.01, 0.6062],
+      [0.02, 0.6467],
+      [0.05, 0.7009],
+      [0.1, 0.7442],
+      [0.2, 0.7946],
+      [0.5, 0.8656],
+      [1.0, 0.9297],
+      [2.0, 1.0069],
+      [5.0, 1.1472],
+      [10.0, 1.328]
+    ]
+  },
+  "breakdown": {
+    "v": 1100.0,
+    "i": 1e-05,
+    "note": "降伏はデータシートに無いので、定格の 1000 V の 1.1 倍に仮に置いた (電流は表の IR の最大 10 µA)"
+  },
+  "capacitance": {
+    "at": "データシートに容量の図・表が無いので入れていません (容量 0)"
+  },
+  "remarks": [
+    "the data sheet marks DB101-DB107 NOT RECOMMENDED FOR NEW DESIGNS (DF005M-DF10M instead); DB107 is still the common DIP bridge of the shops",
+    "forward: Figure 2 (per element, TJ = 25 C, 300 us pulses), read with `cargo run -p datasheet --example ds -- trace ... strokes rows` (the curve's vector line). The table's VF max is 1.1 V at 1 A per element; the curve gives 0.93 V",
+    "breakdown: none in the data sheet; BV is put at 1.1 x the rated 1000 V so that the rated voltage is still below the knee",
+    "reverse current: Figure 3 (25 C) is 0.23 uA at 100 % of the rated voltage (the axis reads '(mA)' in the text layer: the Symbol font's 'm' is the mu; the table's IR max is 10 uA). Compared only",
+    "the footprint: DIP-4 on the 0.1 inch grid, 5.08 mm along a row (the data sheet's M is 5.15 typ) and 7.62 mm between the rows (the leads' C is 8.13 to 9.40 over their outsides); + and - in one row, the two AC leads in the other, pin 1 = +",
+    "no capacitance and no trr in the data sheet"
+  ]
+}

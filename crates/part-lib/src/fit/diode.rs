@@ -25,6 +25,10 @@ pub struct DiodeSpec {
     /// A zener's breakdown (then `BV`/`IBV`/`NBV` come from here, not from `breakdown`).
     #[serde(default)]
     pub zener: Option<Zener>,
+    /// A bridge rectifier (DB107): the readings are of one element, and the model is a `.subckt NAME ac1 ac2 p n` of
+    /// four such diodes (the AC pins to + through two, - to the AC pins through the other two).
+    #[serde(default)]
+    pub bridge: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -289,6 +293,18 @@ pub fn fit(p: &DiodeSpec) -> Result<Out, String> {
             }
             + "自己発熱。耐圧や定格電流を超えても壊れません。",
     );
+    if p.bridge {
+        let name = &p.common.name;
+        let element = text.replacen(&format!(".model {name} "), ".model DE ", 1);
+        text = format!(".subckt {name} ac1 ac2 p n
+D1 ac1 p DE
+D2 ac2 p DE
+D3 n ac1 DE
+D4 n ac2 DE
+{element}
+.ends {name}");
+        limits.insert(1, "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。".into());
+    }
     limits.push(LAST_WORD.into());
     if is > p.breakdown.i {
         notes.push(format!("IS が {}A になり、表の逆電流の max {}A より大きくなりました。逆向きの漏れ電流が実物より大きく出ます (注記に書きます)", crate::passive::eng(is), crate::passive::eng(p.breakdown.i)));

@@ -17,6 +17,7 @@
 | | BC547 | TO-92 | Ebers-Moll | ピン1=C 2=B 3=E (2N3904 と逆) |
 | | BC557 | TO-92 | Ebers-Moll | BC547 と対の PNP (B ランク、hFE typ 290)。ピン1=C 2=B 3=E (2N3906 と逆)。データシートとの比べは docs/models/transistors.md |
 | | BC556B | TO-92 | Ebers-Moll | BC557B と同じ特性 (同じデータシートの B ランク) で VCEO 65 V、fT 280 MHz。ピン1=C 2=B 3=E |
+| | BC337 | TO-92 | Ebers-Moll | NPN 45 V・800 mA (BC547 は 100 mA)。リレー・モーター・LED の列を直に。hFE は図 3 の typ (100 mA で 166)。ピン1=C 2=B 3=E。データシートとの比べは docs/models/transistors.md |
 | 整流・ショットキー・スイッチング | 1N4001 / 1N5819 / 1N4148 | DO-41 / DO-35 | ダイオード | 帯の側がカソード K |
 | ツェナー | 1N4733A (5.1V) | DO-41 | 降伏電圧つきダイオード | |
 | オペアンプ | LM358 / TL072 / MCP6002 | SOIC-8 | マクロモデル | チャネル1のみ記号化 |
@@ -70,6 +71,7 @@
 | | IRLZ44N | TO-220 | レベル1 NMOS | ピン1=G 2=D 3=S。5V 駆動のパワーMOSFET |
 | | IRLB8721 | TO-220 | MOSFET (サブ回路) | ピン1=G 2=D 3=S。30 V 62 A のロジックレベル (4.5 V で 13 mΩ、10 V で 6.5 mΩ)。マイコンでモーター・LED テープを動かすのに。ボディダイオードつき |
 | ダイオード (追加) | 1N4007 | DO-41 | ダイオード | 1000V 1A |
+| | DB107 | DIP-4 | ダイオード 4 個の .subckt | ブリッジダイオード 1000V 1A (全波整流)。ピン1=+ 2=- 3・4=~ (+ と - が同じ列)。記号はひし形 (glyph `bridge`)。データシートとの比べは docs/models/diodes.md |
 | | 1N5817 / SS14 | DO-41 / SMA | ダイオード | ショットキー。SS14 は ピン1=K 2=A |
 | LED | WP7113SGD / WP7113SYD / WP7113QBC/D | 5 mm (LED_5mm) | ダイオード | Kingbright の 5 mm LED、緑 (2.2 V)・黄 (2.0 V)・青 (3.3 V)、20 mA のとき。最大電流 25 / 30 / 30 mA、逆電圧 5 V。ピン K・A (平らな側が K)。VF の温度係数 (−2・−2・−3 mV/℃) も入れてある。データシートとの比べは docs/models/diodes.md。電流制限の抵抗は (電源 − VF) ÷ 電流 |
 | | WP7113SRC/DU / WP7113ID | 5 mm (LED_5mm) | ダイオード | 赤。SRC/DU は高輝度 (GaAlAs、透明レンズ、1300 mcd typ、1.85 V @ 20 mA)、ID は昔ながらの赤 (GaAsP/GaP、拡散レンズ、50 mcd typ、1.9 V @ 10 mA。表は 10 mA で測ってある)。最大電流 30 mA、逆電圧 5 V。ID の IF-VF の曲線はなだらかで、モデルの N が 3 くらいになる |
@@ -103,6 +105,7 @@
 | | TPS62933 | SOT583 | データシートの動作モデル | 同期整流の降圧 DC-DC 3.8〜30 V・3 A (TI)。ピン1=RT 2=EN 3=VIN 4=GND 5=SW 6=BST 7=SS 8=FB。実際にスイッチを入り切りし (RT 開放で 500 kHz)、出力 = 0.8 V × (1 + RFBT ÷ RFBB)、CSS でソフトスタート、軽い負荷は PFM。BST と SW の間に 0.1 µF が要る (無いと出力が出ない)。時間刻みは 1 周期の 1/50 以下 |
 | | LT3045 | MSOP-12 (放熱パッド) | データシートの等価モデル | 超低雑音 LDO (ADI)。出力 = 100 µA × RSET。IN 1〜3、EN/UV 4、PG 5、ILIM 6、PGFB 7、SET 8、GND 9 (と放熱パッド)、OUTS 10、OUT 11〜12。CSET で雑音が 0.8 µVrms に、ILIM の抵抗で電流制限 (150 mA·kΩ ÷ R)、PG と速い起動。ランドはデータシートの推奨図 |
 | パワーMOSFET (追加) | IRF540N / IRFZ44N | TO-220 | レベル1 NMOS + ボディダイオード | 10V 駆動。ピン1=G 2=D 3=S |
+| | IRF3205 | TO-220 | レベル1 NMOS + ボディダイオード | 55 V・110 A、オン抵抗 8 mΩ 以下 (10 V)。10V 駆動 (5 V のマイコンから直には向かない)。ピン1=G 2=D 3=S。データシートとの比べは docs/models/transistors.md |
 | | IRF9540N | TO-220 | レベル1 PMOS + ボディダイオード | ハイサイドスイッチ用 |
 | パワートランジスタ (追加) | TIP120 / TIP125 | TO-220 | ダーリントン (NPN / PNP) | 60V 5A。ピン1=B 2=C 3=E。VBE は約 1.4V |
 | | BD139 / BD140 | TO-126 | Ebers-Moll (NPN / PNP) | 80V 1.5A。ピン1=E 2=C 3=B |
