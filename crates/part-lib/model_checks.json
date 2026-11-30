@@ -5467,6 +5467,58 @@
       }
     ]
   },
+  "ULN2003A": {
+    "fingerprint": "16bc4149da814b25",
+    "source": "TI ULN2003A データシート (SLRS027T, 2025-03)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "VCE(sat) (100 mA)",
+        "datasheet": "— / 0.9000 / 1.100 V",
+        "target": "0.9000 V",
+        "condition": "入力電流 250 µA (表の typ・max)",
+        "model": "0.8879 V",
+        "diff": "-0.0121 V",
+        "tested": true
+      },
+      {
+        "item": "VCE(sat) (200 mA)",
+        "datasheet": "— / 1.000 / 1.300 V",
+        "target": "1.000 V",
+        "condition": "入力電流 350 µA (表の typ・max)",
+        "model": "0.9752 V",
+        "diff": "-0.0248 V",
+        "tested": true
+      },
+      {
+        "item": "VCE(sat) (350 mA)",
+        "datasheet": "— / 1.200 / 1.600 V",
+        "target": "1.200 V",
+        "condition": "入力電流 500 µA (表の typ・max)",
+        "model": "1.119 V",
+        "diff": "-0.0805 V",
+        "tested": true
+      },
+      {
+        "item": "入力電流 (3.85 V)",
+        "datasheet": "— / 0.9300 / 1.350 mA",
+        "target": "0.9300 mA",
+        "condition": "VI = 3.85 V、出力は開放 (表の typ・max)",
+        "model": "0.9141 mA",
+        "diff": "-0.0159 mA",
+        "tested": true
+      },
+      {
+        "item": "クランプの VF (350 mA)",
+        "datasheet": "— / 1.700 / 2.000 V",
+        "target": "1.700 V",
+        "condition": "出力 → COM (表の typ・max)",
+        "model": "1.688 V",
+        "diff": "-0.0119 V",
+        "tested": true
+      }
+    ]
+  },
   "WP7113ID": {
     "fingerprint": "4a9f5a8f76a377f1",
     "source": "Kingbright WP7113SGD・WP7113SYD・WP7113QBC/D・WP7113SRC/DU・WP7113ID データシート。Ta = 25 °C",

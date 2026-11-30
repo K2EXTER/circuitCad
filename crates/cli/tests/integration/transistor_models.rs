@@ -488,6 +488,7 @@ fn source(part: &str) -> &'static str {
         "PN2222A" => "Fairchild PN2222A データシート (Rev. 1.1.0, 2014-07) の表、MMBT2222A/PZT2222A (Rev. 1.1.0) の代表特性。25 °C",
         "S8050" => "JCET S8050 データシート (版 D、2014-10)。25 °C",
         "S8550" => "JCET S8550 データシート (版 B、2012-01)。25 °C",
+        "ULN2003A" => "TI ULN2003A データシート (SLRS027T, 2025-03)。25 °C",
         "TIP120" | "TIP125" => "onsemi TIP120〜TIP127 データシート (TIP120/D Rev. 10, 2024-06)。25 °C",
         "BD139" => "onsemi BD135G/BD137G/BD139G データシート (BD135/D Rev. 18, 2024-06)。25 °C",
         "BD140" => "onsemi BD136/BD138/BD140 データシート (BD136/D Rev. 2, 2024-05)。25 °C",
@@ -738,7 +739,37 @@ net CO Q1.C RC.1
         });
     }
     v.push(Row { part: "PC817", item: "VCE(sat)".into(), ds: [None, Some(0.1), Some(0.2)], unit: "V", at: "IF = 20 mA、IC = 1 mA (表)".into(), measure: Box::new(|| coupler_sat(20e-3, 1e-3)), tol: Some(0.03) });
+    // ULN2003A (channel 1): VCE(sat) at the table's input and collector currents (test circuit 6-5; Figure 5-1 is fitted and
+    // the model sits 0.07 to 0.14 V low there), the input current at 3.85 V with the output open (6-4), the clamp diode (6-8)
+    for (ii, ic, typ, max) in [(250e-6, 0.1, 0.9, 1.1), (350e-6, 0.2, 1.0, 1.3), (500e-6, 0.35, 1.2, 1.6)] {
+        v.push(Row {
+            part: "ULN2003A",
+            item: format!("VCE(sat) ({} mA)", ic * 1e3),
+            ds: [None, Some(typ), Some(max)],
+            unit: "V",
+            at: format!("入力電流 {} µA (表の typ・max)", ii * 1e6),
+            measure: Box::new(move || uln_sat(ii, ic)),
+            tol: Some(0.15),
+        });
+    }
+    v.push(Row { part: "ULN2003A", item: "入力電流 (3.85 V)".into(), ds: [None, Some(0.93), Some(1.35)], unit: "mA", at: "VI = 3.85 V、出力は開放 (表の typ・max)".into(), measure: Box::new(|| uln_input(3.85) * 1e3), tol: Some(0.1) });
+    v.push(Row { part: "ULN2003A", item: "クランプの VF (350 mA)".into(), ds: [None, Some(1.7), Some(2.0)], unit: "V", at: "出力 → COM (表の typ・max)".into(), measure: Box::new(|| uln_clamp(0.35)), tol: Some(0.05) });
     v
+}
+
+/// VCE of the ULN2003A's channel 1 with `ii` pushed into its input and `ic` into its output (E grounded).
+fn uln_sat(ii: f64, ic: f64) -> f64 {
+    probes(&format!("new\nadd ULN2003A as=U1\nadd I {ii} as=II\nadd I {ic} as=IC\nnet IN II.+ U1.IN1\nnet OUT IC.+ U1.OUT1\nnet GND II.- IC.- U1.E U1.COM\n"), &["V(OUT)"])[0]
+}
+
+/// The current (A) into the ULN2003A's input 1 at `vi` volts, its output open.
+fn uln_input(vi: f64) -> f64 {
+    probes(&format!("new\nadd ULN2003A as=U1\nadd V {vi} as=VI\nnet IN VI.+ U1.IN1\nnet GND VI.- U1.E U1.COM\n"), &["I(VI)"])[0].abs()
+}
+
+/// The ULN2003A's clamp diode: the voltage from output 1 to COM carrying `i` (the input open, E with COM).
+fn uln_clamp(i: f64) -> f64 {
+    probes(&format!("new\nadd ULN2003A as=U1\nadd I {i} as=IF\nnet OUT IF.+ U1.OUT1\nnet GND IF.- U1.COM U1.E\n"), &["V(OUT)"])[0]
 }
 
 /// (IC, VF) of the PC817 with `i_f` into its LED and `vce` across its output.

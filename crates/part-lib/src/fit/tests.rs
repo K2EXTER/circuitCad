@@ -159,7 +159,13 @@ fn each_reading_has_a_row_and_the_rows_stay_near_the_readings() {
                     + d.zener.as_ref().map_or(0, |z| 2 * z.zz.len() - 1 + usize::from(z.zzt_typ.is_some()) + z.leak.len() + z.leak.iter().filter(|p| p[1] >= 1e-6).count())
             }
             Spec::Bjt(b) => b.hfe_norm.len() + b.vbe_on.len() + b.vbe_sat.len() + b.vce_sat.len() + b.cibo.len() + b.cobo.len(),
-            Spec::Darlington(d) => d.hfe.len() + d.vbe_on.len() + d.vbe_sat.len() + d.vce_sat.len() + if d.cib.len() >= 2 && d.cob.len() >= 2 { d.cib.len() + d.cob.len() } else { 0 },
+            Spec::Darlington(d) => {
+                d.hfe.len() + d.vbe_on.len() + d.vbe_sat.len() + d.vce_sat.len() + if d.cib.len() >= 2 && d.cob.len() >= 2 { d.cib.len() + d.cob.len() } else { 0 }
+                    // a driver array: the saturation at fixed input currents, the input's voltage, the clamp diode (compared only)
+                    + d.sat_ib.len()
+                    + d.input.len()
+                    + d.array.as_ref().map_or(0, |a| usize::from(a.clamp_vf.is_some()))
+            }
             Spec::Photodiode(p) => p.light_points.len() + usize::from(p.isc.is_some()) + 1 + usize::from(p.voc_tc.is_some()) + 1 + p.capacitance.len(),
             Spec::Optocoupler(o) => o.led.len() + usize::from(o.led_typ.is_some()) + o.output.len() + o.ctr_curve.len() + 1,
             Spec::Mos(m) => {
@@ -182,8 +188,10 @@ fn each_reading_has_a_row_and_the_rows_stay_near_the_readings() {
             Spec::Relay(_) => 2,
         };
         assert_eq!(f.rows.len(), n, "{}", f.part);
-        // a reading the model's form cannot follow is said in a note (with its condition); the others stay near
-        for r in f.rows.iter().filter(|r| !r.compare_only && !f.notes.iter().any(|n| n.contains(&r.at) && n.starts_with(&r.item))) {
+        // a reading the model's form cannot follow is said in a note (with its condition, or for a Darlington one note per item
+        // with how many points: "VCE(sat) が 26 点で …"); the others stay near
+        let said = |r: &super::Row| f.notes.iter().any(|n| n.starts_with(&r.item) && (n.contains(&r.at) || (matches!(s, Spec::Darlington(_)) && n.contains(" 点で "))));
+        for r in f.rows.iter().filter(|r| !r.compare_only && !said(r)) {
             // voltages to 35 mV (a Schottky's hot curve is the loosest; twice that for a Darlington's two junctions), the rest to 25 %
             let volts = if matches!(s, Spec::Darlington(_)) { 0.07 } else { 0.035 };
             let ok = if r.unit == "V" { (r.model - r.datasheet).abs() < volts } else { r.error_pct().abs() < 25.0 };

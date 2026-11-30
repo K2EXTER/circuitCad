@@ -741,6 +741,7 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("IRLB8721_TO-220", include_str!("../examples/IRLB8721_TO-220.part.json")),
     ("TIP120_TO-220", include_str!("../examples/TIP120_TO-220.part.json")),
     ("TIP125_TO-220", include_str!("../examples/TIP125_TO-220.part.json")),
+    ("ULN2003A_DIP-16", include_str!("../examples/ULN2003A_DIP-16.part.json")),
     ("BD139_TO-126", include_str!("../examples/BD139_TO-126.part.json")),
     ("BD140_TO-126", include_str!("../examples/BD140_TO-126.part.json")),
     ("1N5822_DO-201AD", include_str!("../examples/1N5822_DO-201AD.part.json")),

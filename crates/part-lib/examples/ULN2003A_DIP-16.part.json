@@ -1,0 +1,163 @@
+{
+  "name": "ULN2003A",
+  "category": "トランジスタ",
+  "description": "7 回路のダーリントン・ドライバ 50V 500mA (DIP-16)。マイコンの 3.3〜5V の出力で、リレー・ステッピングモーター・LED などを吸い込みで駆動。各出力に COM へのクランプダイオード。データシート (TI) の代表特性から作った等価モデル",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "IN1",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "IN2",
+      "side": "left"
+    },
+    {
+      "number": "3",
+      "name": "IN3",
+      "side": "left"
+    },
+    {
+      "number": "4",
+      "name": "IN4",
+      "side": "left"
+    },
+    {
+      "number": "5",
+      "name": "IN5",
+      "side": "left"
+    },
+    {
+      "number": "6",
+      "name": "IN6",
+      "side": "left"
+    },
+    {
+      "number": "7",
+      "name": "IN7",
+      "side": "left"
+    },
+    {
+      "number": "16",
+      "name": "OUT1",
+      "side": "right"
+    },
+    {
+      "number": "15",
+      "name": "OUT2",
+      "side": "right"
+    },
+    {
+      "number": "14",
+      "name": "OUT3",
+      "side": "right"
+    },
+    {
+      "number": "13",
+      "name": "OUT4",
+      "side": "right"
+    },
+    {
+      "number": "12",
+      "name": "OUT5",
+      "side": "right"
+    },
+    {
+      "number": "11",
+      "name": "OUT6",
+      "side": "right"
+    },
+    {
+      "number": "10",
+      "name": "OUT7",
+      "side": "right"
+    },
+    {
+      "number": "8",
+      "name": "E",
+      "side": "bottom"
+    },
+    {
+      "number": "9",
+      "name": "COM",
+      "side": "top"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "ULN2003A",
+    "text": ".subckt ULN2003A i1 i2 i3 i4 i5 i6 i7 o1 o2 o3 o4 o5 o6 o7 e com\nRB1 i1 b1 2700\nQA1 o1 b1 n1 QD\nQB1 o1 n1 e QP\nRX1 b1 n1 7200\nRY1 n1 e 3000\nDP1 e o1 DD\nDC1 o1 com DCL\nDI1 e i1 DD\nRB2 i2 b2 2700\nQA2 o2 b2 n2 QD\nQB2 o2 n2 e QP\nRX2 b2 n2 7200\nRY2 n2 e 3000\nDP2 e o2 DD\nDC2 o2 com DCL\nDI2 e i2 DD\nRB3 i3 b3 2700\nQA3 o3 b3 n3 QD\nQB3 o3 n3 e QP\nRX3 b3 n3 7200\nRY3 n3 e 3000\nDP3 e o3 DD\nDC3 o3 com DCL\nDI3 e i3 DD\nRB4 i4 b4 2700\nQA4 o4 b4 n4 QD\nQB4 o4 n4 e QP\nRX4 b4 n4 7200\nRY4 n4 e 3000\nDP4 e o4 DD\nDC4 o4 com DCL\nDI4 e i4 DD\nRB5 i5 b5 2700\nQA5 o5 b5 n5 QD\nQB5 o5 n5 e QP\nRX5 b5 n5 7200\nRY5 n5 e 3000\nDP5 e o5 DD\nDC5 o5 com DCL\nDI5 e i5 DD\nRB6 i6 b6 2700\nQA6 o6 b6 n6 QD\nQB6 o6 n6 e QP\nRX6 b6 n6 7200\nRY6 n6 e 3000\nDP6 e o6 DD\nDC6 o6 com DCL\nDI6 e i6 DD\nRB7 i7 b7 2700\nQA7 o7 b7 n7 QD\nQB7 o7 n7 e QP\nRX7 b7 n7 7200\nRY7 n7 e 3000\nDP7 e o7 DD\nDC7 o7 com DCL\nDI7 e i7 DD\n.model QD NPN(IS=3.572e-15 BF=82.7 VAF=100 IKF=0.09997 ISE=3.41e-09 NE=3.000 BR=1.833 RB=98.21 RE=1.151 RC=36.46)\n.model QP NPN(IS=3.572e-14 BF=82.7 VAF=100 IKF=0.9997 ISE=3.41e-08 NE=3.000 BR=1.833 RB=9.821 RE=0.1151 RC=3.646)\n.model DD D(IS=1e-09 N=1.5 RS=0.05)\n.model DCL D(IS=1e-10 N=1.8 RS=1.9)\n.ends ULN2003A",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "16",
+      "15",
+      "14",
+      "13",
+      "12",
+      "11",
+      "10",
+      "8",
+      "9"
+    ],
+    "limits": [
+      "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: TI ULN2003A データシート (SLRS027T, 2025-03)。データシートとの比べは docs/models/transistors.md。",
+      "ダーリントン接続 (入力の抵抗 2700Ω、駆動の Q1、出力の Q2、内蔵の抵抗 7200Ω・3000Ω。データシートのブロック図の値) を 1 つの回路として解き、図 5-1 (入力電流 250・350・500 µA での VCE(sat)) と 図 5-6 (入力電流と入力電圧、出力は開放、25 °C) に、出力の Q2 の IS・BF・ISE・NE・IKF・BR・RB・RE・RC を当てはめました (hFE の図は無いので、増幅率は飽和の曲線が立ち上がる所から決まります)。駆動の Q1 は同じ作りで 10 分の 1 の大きさと仮定しました (データシートに無い)。",
+      "7 回路が 1 つのパッケージに入っています (入力 i1〜i7、出力 o1〜o7、共通のエミッタ E、COM)。どの回路も同じモデルです。各出力から COM へのクランプダイオード: 表の typ 1.7 V (IF = 350 mA) の 1 点しか無いので、IS と N を仮に置き、RS でその点に合わせました。入力と出力には E からの寄生ダイオードもあります。",
+      "容量: データシートに無いので入れていません。速さ: データシートに無いので TF は入れていません。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、仮に 100 V としました。コレクタとエミッタの間のダイオード: データシートに特性が無い寄生のダイオード (電流を流す用途には使わない、とデータシート)。TIP120 と同じ一般的な値を仮に置きました。",
+      "飽和電圧: 図 5-1 (入力電流 250・350・500 µA での VCE(sat)) の飽和している所 (1.6 V 未満) で、モデルはデータシートより -0.03〜+0.16 V です。入力電流が足りなくなって飽和が抜ける所 (曲線が急に立つ所) は、ゆるやかにしか上がりません (最大 -0.33 V)。入力電流に余裕を持たせて使ってください。",
+      "扱わないもの: 蓄積時間 (TR)、温度によるパラメータの変化はシミュレータの標準の式、二次降伏、耐圧・定格電流・許容損失を超えても壊れません。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI ULN2003A データシート (SLRS027T, 2025-03)"
+    }
+  },
+  "ratings": {
+    "v_max": 50,
+    "i_max": 0.5,
+    "t_max": 150.0,
+    "theta_ja": 66.7,
+    "rows": [
+      {
+        "name": "出力の電流 (1 回路)",
+        "value": "500mA (最大)",
+        "condition": "同時に何回路も流すと減る (図 5-4)"
+      },
+      {
+        "name": "入力の電圧",
+        "value": "30V (最大)",
+        "condition": "VI"
+      },
+      {
+        "name": "E の電流 (全部の回路の合計)",
+        "value": "2.5A (最大)",
+        "condition": "同時に流す回路の合計"
+      },
+      {
+        "name": "クランプの逆電圧",
+        "value": "50V (最大)",
+        "condition": "VR"
+      }
+    ]
+  },
+  "datasheet": "https://www.ti.com/lit/ds/symlink/uln2003a.pdf"
+}
