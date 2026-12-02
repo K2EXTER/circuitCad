@@ -1010,6 +1010,42 @@ fn is_original_without_units(file: &Path, bundled: &str) -> bool {
     old == flat
 }
 
+/// Key recorded in `.bundled` for each version of a bundled part that was offered: the fingerprint of its whole text.
+fn offered_key(name: &str, text: &str) -> String {
+    format!("{name}+as-{}", model_checks::fingerprint(text))
+}
+
+/// Any change to a bundled part (a refit model, a corrected note) reaches the copies that were never edited: a copy whose
+/// text is one of the versions offered before is replaced by the current one. A version is offered once, so an older
+/// program run after a newer one does not put its older text back, and a copy the user edited is never touched. A library
+/// from before these keys records the current version without reading any file.
+fn replace_unedited_copies(dir: &Path, done: &mut std::collections::BTreeSet<String>) -> std::io::Result<()> {
+    let mut offered: std::collections::HashMap<&str, Vec<&str>> = Default::default();
+    for key in done.iter() {
+        if let Some((name, fp)) = key.split_once("+as-") {
+            offered.entry(name).or_default().push(fp);
+        }
+    }
+    let mut new_keys = Vec::new();
+    for (name, text) in EXAMPLES {
+        let key = offered_key(name, text);
+        if done.contains(&key) {
+            continue;
+        }
+        if let Some(earlier) = offered.get(name) {
+            let file = dir.join(format!("{name}{FILE_SUFFIX}"));
+            if let Ok(on_disk) = std::fs::read_to_string(&file)
+                && earlier.contains(&model_checks::fingerprint(&on_disk).as_str())
+            {
+                std::fs::write(&file, text)?;
+            }
+        }
+        new_keys.push(key);
+    }
+    done.extend(new_keys);
+    Ok(())
+}
+
 /// Copy bundled parts the user has not been given yet. A `.bundled` file in the library records
 /// what was installed, so parts the user deleted stay deleted and edited parts are never touched.
 /// (Exception: an old bundled version that was never modified is upgraded, e.g. to gain a category.)
@@ -1159,6 +1195,7 @@ pub fn install_examples(dir: &Path) -> std::io::Result<()> {
         }
         done.insert(key);
     }
+    replace_unedited_copies(dir, &mut done)?;
     if done.len() != before || !marker.exists() {
         std::fs::write(&marker, done.into_iter().collect::<Vec<_>>().join("\n"))?;
     }

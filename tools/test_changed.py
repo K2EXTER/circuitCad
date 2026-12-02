@@ -108,7 +108,10 @@ def with_dependents(picked, deps):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    # test output carries Japanese and symbols such as µ that the Windows console's cp932 cannot write
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
+    ap =argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--base", default="origin/main", help="compare with this commit (default origin/main)")
     ap.add_argument("--list", action="store_true", help="only print the crates and why")
     ap.add_argument("--no-clippy", action="store_true", help="skip clippy")

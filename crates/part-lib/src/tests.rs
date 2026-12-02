@@ -127,6 +127,35 @@ fn deleted_and_edited_parts_are_left_alone_but_new_ones_arrive() {
 }
 
 #[test]
+fn a_changed_bundled_part_replaces_only_unedited_copies() {
+    let dir = std::env::temp_dir().join(format!("circuitcad_lib_as_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    install_examples(&dir).unwrap();
+    let marker = dir.join(".bundled");
+    let current = |n: &str| EXAMPLES.iter().find(|(m, _)| *m == n).unwrap().1;
+    // an earlier program installed both parts with a different text (a model before its refit); the user then edited one
+    let older = |n: &str| current(n).replace("\"description\"", "\"description_old\": 1, \"description\"");
+    let (plain, edited) = ("XC6206P332MR_SOT-23", "MCP1700-3302_SOT-23");
+    let mut lines: Vec<String> = std::fs::read_to_string(&marker).unwrap().lines()
+        .filter(|l| !l.starts_with(&format!("{plain}+as-")) && !l.starts_with(&format!("{edited}+as-"))).map(String::from).collect();
+    for n in [plain, edited] {
+        std::fs::write(dir.join(format!("{n}{FILE_SUFFIX}")), older(n)).unwrap();
+        lines.push(crate::offered_key(n, &older(n)));
+    }
+    std::fs::write(dir.join(format!("{edited}{FILE_SUFFIX}")), older(edited).replace("\"description_old\": 1", "\"description_old\": 2")).unwrap();
+    std::fs::write(&marker, lines.join("\n")).unwrap();
+
+    install_examples(&dir).unwrap();
+    assert_eq!(std::fs::read_to_string(dir.join(format!("{plain}{FILE_SUFFIX}"))).unwrap(), current(plain), "an unedited copy gets the current text");
+    assert!(std::fs::read_to_string(dir.join(format!("{edited}{FILE_SUFFIX}"))).unwrap().contains("\"description_old\": 2"), "an edited copy is kept");
+    // the current version is now recorded as offered: putting the older text back is not undone again
+    std::fs::write(dir.join(format!("{plain}{FILE_SUFFIX}")), older(plain)).unwrap();
+    install_examples(&dir).unwrap();
+    assert_eq!(std::fs::read_to_string(dir.join(format!("{plain}{FILE_SUFFIX}"))).unwrap(), older(plain), "each version is offered once");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn an_existing_library_gets_the_new_parts_and_the_old_lm358_is_upgraded() {
     let dir = std::env::temp_dir().join(format!("circuitcad_lib_upg_{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
