@@ -74,18 +74,20 @@ impl BreadboardView {
 }
 
 /// The way a part goes onto a board built by hand (L12), as a box to choose from: 自動 (from the footprint) and the choices that fit
-/// the part (`MountChoice::fits`). Shown in the part's properties and in the prototype panel's list of parts.
+/// the part (`MountChoice::fits`). Shown only in the prototype panel's list of parts, beside the part's holes (not in the schematic's
+/// properties: it is about the board built by hand, and its result is seen there).
 pub fn mount_choice_ui(ui: &mut egui::Ui, c: &mut sch_core::Component, id: impl std::hash::Hash + std::fmt::Debug) {
     use sch_core::mount::{mount_of, MountChoice};
     let leads = c.pins().len();
     let fits: Vec<MountChoice> = MountChoice::ALL.into_iter().filter(|m| m.fits(c, leads)).collect();
     let auto = mount_of(c, leads).describe();
-    // a part with nothing to choose (straight in already, no other way) shows nothing
-    if c.mount.is_none() && c.adapter.is_none() && auto.is_empty() && fits.iter().all(|m| *m == MountChoice::Direct) {
+    // an adapter board with the pad of each pin can be chosen for any part of three pins or more: a SOT-23 on a DIP 6 one, and also a
+    // part whose footprint says otherwise (a regulator on a board of its own, a SOP bought for a DIP footprint)
+    let on_adapter = leads >= 3;
+    // a part with nothing to choose (two leads straight in already, no other way) shows nothing
+    if !on_adapter && c.mount.is_none() && c.adapter.is_none() && auto.is_empty() && fits.iter().all(|m| *m == MountChoice::Direct) {
         return;
     }
-    // an adapter board with the pad of each pin can be chosen for a part that goes on one by its footprint (a SOT-23 on a DIP 6 one)
-    let on_adapter = matches!(mount_of(c, leads), sch_core::mount::Mount::Adapter { .. }) && leads >= 3;
     // a word for the automatic way (the sentence in the hover text: a long one in the box widened the left panel)
     use sch_core::mount::Mount;
     let short = match mount_of(c, leads) {

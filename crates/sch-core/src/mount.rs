@@ -160,8 +160,8 @@ pub fn back_size(c: &Component) -> Option<&'static str> {
 const CHIP_SIZES: [&str; 14] = ["0201", "0402", "0603", "0805", "1206", "1210", "1812", "2010", "2512", "SOD-", "SMA", "SMB", "SMC", "MELF"];
 /// Packages with their leads on two sides (or four, opened out to two rows on the adapter).
 const TWO_ROW: [&str; 15] = ["SOIC", "SOP", "ESOP", "SSOP", "TSSOP", "MSOP", "QSOP", "HSOP", "SO-", "QFN", "DFN", "QFP", "TQFP", "LQFP", "LGA"];
-/// Small packages put on a one-row adapter.
-const ONE_ROW: [&str; 5] = ["SOT-", "SC-70", "SC70", "XTAL", "SOT"];
+/// Small packages put on a one-row adapter (a DPAK or D2PAK regulator too: its leads and its tab on pads of a one-row board).
+const ONE_ROW: [&str; 9] = ["SOT-", "SC-70", "SC70", "XTAL", "SOT", "TO-252", "TO-263", "DPAK", "D2PAK"];
 
 /// Words in a footprint's name that make it a module's (a small board of its own with pins).
 const MODULES: [&str; 11] = ["ARDUINO", "NANO", "PICO", "ESP", "MODULE", "DEVKIT", "WEMOS", "TEENSY", "XIAO", "STM32", "BLUEPILL"];
@@ -404,7 +404,7 @@ mod tests {
     /// One row per footprint: how it goes on and where its leads sit.
     #[test]
     fn mounts_from_footprints() {
-        let cases: [(Kind, &str, usize, Mount); 16] = [
+        let cases: [(Kind, &str, usize, Mount); 18] = [
             (Kind::Resistor, "R_0805", 2, Mount::Leaded),
             (Kind::Resistor, "R_Axial_10.16", 2, Mount::Direct),
             (Kind::Custom, "XTAL_3225", 2, Mount::Adapter { package: "XTAL_3225".into(), pins: 2, width: 0, pads: vec![] }),
@@ -417,6 +417,8 @@ mod tests {
             (Kind::Custom, "SOT-23-5_P0.95", 5, Mount::Adapter { package: "SOT-23-5".into(), pins: 5, width: 0, pads: vec![] }),
             (Kind::Custom, "SOT-223", 3, Mount::Adapter { package: "SOT-223".into(), pins: 3, width: 0, pads: vec![] }),
             (Kind::Custom, "TO-220-3", 3, Mount::Direct),
+            (Kind::Custom, "TO-252", 3, Mount::Adapter { package: "TO-252".into(), pins: 3, width: 0, pads: vec![] }),
+            (Kind::Custom, "D2PAK", 3, Mount::Adapter { package: "D2PAK".into(), pins: 3, width: 0, pads: vec![] }),
             // modules in female headers: the rows from the footprint, else by the module
             (Kind::Custom, "ARDUINO_NANO_DIP30", 30, Mount::Module { name: "Arduino Nano".into(), pins: 30, width: 6 }),
             (Kind::Custom, "RPI_PICO_DIP40", 40, Mount::Module { name: "Rpi Pico".into(), pins: 40, width: 7 }),

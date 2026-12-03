@@ -609,6 +609,85 @@ pub fn cut_toggled(l: &StripLayout, at: At) -> StripLayout {
     grown(out)
 }
 
+/// Each lead's place on a chip or a row of leads by its way on, from pin 1's corner (as the layouts put them, `perfboard::shape`):
+/// a socket or a two-row adapter down the left column and up the right one its width apart, else one row.
+fn mount_frame(m: &crate::mount::Mount, pins: &[(String, String)]) -> Vec<(String, (i32, i32))> {
+    let (places, slot) = m.slots(pins);
+    let places = places.max(pins.len()).max(slot.iter().map(|p| p + 1).max().unwrap_or(0));
+    let half = places.div_ceil(2);
+    pins.iter()
+        .zip(slot)
+        .map(|((pin, _), p)| {
+            let at = match m.width() {
+                Some(_) if p < half => (p as i32, 0),
+                Some(w) => ((places - 1 - p) as i32, w as i32),
+                None => (0, p as i32),
+            };
+            (pin.clone(), at)
+        })
+        .collect()
+}
+
+/// A chip whose way on changed in the schematic (an adapter of another width, its pins on other pads): its leads where the new way
+/// on puts them, turned as the saved ones were and from the same pin 1. None when the saved leads do not follow the old way on (laid
+/// by hand some other way), a lead would leave the board's corner or come up where another part's lead or a wire is.
+fn refit(l: &StripLayout, p: &StripPart, new: &crate::mount::Mount, pins: &[(String, String)]) -> Option<Vec<(String, At)>> {
+    let old_pins: Vec<(String, String)> = p.leads.iter().map(|(pin, _)| (pin.clone(), String::new())).collect();
+    let old = mount_frame(&p.mount, &old_pins);
+    let at = |pin: &str| p.leads.iter().find(|x| x.0 == pin).map(|x| (x.1 .0 as i32, x.1 .1 as i32));
+    // the four turns, and the same seen from the other face (a layout that counts a chip's pins the other way round)
+    let turns: [fn((i32, i32)) -> (i32, i32); 8] =
+        [|(r, c)| (r, c), |(r, c)| (c, -r), |(r, c)| (-r, -c), |(r, c)| (-c, r), |(r, c)| (c, r), |(r, c)| (r, -c), |(r, c)| (-c, -r), |(r, c)| (-r, c)];
+    let (first, first_at) = old.first()?;
+    let held = at(first)?;
+    let turn = turns.into_iter().find(|t| {
+        let t0 = t(*first_at);
+        let off = (held.0 - t0.0, held.1 - t0.1);
+        old.iter().all(|(pin, f)| at(pin) == Some((t(*f).0 + off.0, t(*f).1 + off.1)))
+    })?;
+    let t0 = turn(*first_at);
+    let off = (held.0 - t0.0, held.1 - t0.1);
+    let leads: Vec<(String, At)> = mount_frame(new, pins)
+        .into_iter()
+        .map(|(pin, f)| {
+            let (r, c) = turn(f);
+            let (r, c) = (r + off.0, c + off.1);
+            (r >= 0 && c >= 0).then(|| (pin, (r as u16, c as u16)))
+        })
+        .collect::<Option<_>>()?;
+    let mut others = l.clone();
+    others.parts.retain(|x| x.refdes != p.refdes);
+    let taken = holes_up(&others);
+    leads.iter().all(|(_, h)| !taken.contains(h)).then_some(leads)
+}
+
+/// The saved layout with each chip whose way on changed in the schematic put on its new way where it was (`refit`); one that cannot
+/// be is taken off, and the sync lays it out again as a part new to the board.
+fn with_ways_on(s: &Schematic, saved: &StripLayout) -> StripLayout {
+    use crate::breadboard::Look;
+    let c = crate::breadboard::read(s);
+    let mut out = saved.clone();
+    for (refdes, look, pins) in &c.on {
+        let (Some(new), Some(k)) = (c.mounts.get(refdes), out.parts.iter().position(|p| &p.refdes == refdes)) else { continue };
+        let p = &out.parts[k];
+        if *look == Look::TwoLead || p.look == Look::TwoLead || p.mount == *new {
+            continue;
+        }
+        match refit(&out, p, new, pins) {
+            Some(leads) => {
+                let p = &mut out.parts[k];
+                p.leads = leads;
+                p.mount = new.clone();
+                p.look = if new.width().is_some() { Look::Dip } else if new.one_row() { Look::Row } else { p.look };
+            }
+            None => {
+                out.parts.remove(k);
+            }
+        }
+    }
+    if out == *saved { out } else { grown(out) }
+}
+
 /// The saved layout when the schematic has the same parts on the board (with the same pins) and off it as the layout, each part's
 /// way on brought up to date (a chip the layout put on the copper side stays there); None when a part came or went.
 fn same_parts(s: &Schematic, saved: &StripLayout) -> Option<StripLayout> {
@@ -676,6 +755,8 @@ fn untinned_over_new(before: &StripLayout, out: &mut StripLayout) {
 }
 
 fn synced_parts(s: &Schematic, saved: &StripLayout, opt: StripOptions) -> StripLayout {
+    // a chip put on another way (an adapter of another width or with other pads): its leads moved to where that puts them
+    let saved = &with_ways_on(s, saved);
     // the same parts with the same pins and the same parts off the board (a hand edit of the layout, nothing new in the schematic):
     // the saved layout as it is, the ways on from the schematic, without making the automatic layout (a perfboard's takes up to
     // 1.5 s, and it was made after every wire drawn by hand)
@@ -1072,6 +1153,40 @@ mod tests {
         assert_eq!(one.bare[0], (a, b));
     }
 
+    /// A chip on a saved board put on another way in the schematic (an adapter of another width, its pins on other pads): its leads
+    /// move to where that puts them, from the same pin 1 and turned as before, not only its label. Before, the holes stayed the old
+    /// socket's.
+    #[test]
+    fn a_saved_board_follows_a_chips_new_adapter() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+        let s: Schematic = serde_json::from_str(&std::fs::read_to_string(dir.join("ne555_blinker.schjson")).unwrap()).unwrap();
+        let saved = plain_perfboard(&s);
+        let u1 = |l: &StripLayout| l.parts.iter().find(|p| p.refdes == "U1").unwrap().clone();
+        let at = |p: &StripPart, pin: &str| p.leads.iter().find(|x| x.0 == pin).unwrap().1;
+        let before = u1(&saved);
+        // plain_perfboard lays a DIP with its rows three apart down the board (pin 1 top left, pin 8 three rows under it)
+        assert_eq!((at(&before, "8").0 - at(&before, "1").0, at(&before, "8").1), (3, at(&before, "1").1));
+        let with = |spec: crate::mount::AdapterSpec| {
+            let mut t = s.clone();
+            t.components.iter_mut().find(|c| c.refdes == "U1").unwrap().adapter = Some(spec);
+            synced(&t, &saved, StripOptions::default())
+        };
+        // 0.2 inch wide: pin 8 two rows under pin 1, pin 1 where it was
+        let l = with(crate::mount::AdapterSpec { pins: 8, width: 2, pads: vec![] });
+        let u = u1(&l);
+        assert!(matches!(u.mount, crate::mount::Mount::Adapter { width: 2, .. }), "{:?}", u.mount);
+        assert_eq!(at(&u, "1"), at(&before, "1"));
+        assert_eq!((at(&u, "8").0 - at(&u, "1").0, at(&u, "4").1 - at(&u, "1").1), (2, 3));
+        // a 10-pin adapter with pads 5 and 10 left empty: pin 5 on pad 6 (across from pad 5), the empty pads take their holes
+        let l = with(crate::mount::AdapterSpec { pins: 10, width: 3, pads: vec![1, 2, 3, 4, 6, 7, 8, 9] });
+        let u = u1(&l);
+        assert_eq!(at(&u, "1"), at(&before, "1"));
+        assert_eq!(at(&u, "pad5"), (at(&u, "1").0, at(&u, "1").1 + 4));
+        assert_eq!(at(&u, "pad10"), (at(&u, "1").0 + 3, at(&u, "1").1));
+        assert_eq!(at(&u, "5"), (at(&u, "1").0 + 3, at(&u, "1").1 + 4));
+        assert_eq!(l.parts.iter().filter(|p| p.refdes != "U1").collect::<Vec<_>>(), saved.parts.iter().filter(|p| p.refdes != "U1").collect::<Vec<_>>(), "the rest stays");
+    }
+
     /// A part added to the schematic lands right of the saved board (its strips cut off from the board's, and the wires its nets need
     /// drawn), the moved parts stay where they were, a part taken out goes.
     #[test]
@@ -1239,3 +1354,4 @@ mod tests {
         assert_eq!(all.bare, vec![((11, 11), (14, 14))]);
     }
 }
+
