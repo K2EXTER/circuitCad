@@ -118,6 +118,10 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
   mount REF auto|direct|leaded|wired|lands
                                         how a part goes onto a board built by hand (wired: a chip with leads soldered on; lands:
                                         a chip on the copper side across two holes)
+  mount REF adapter=DIP<n>|SIP<n> [width=HOLES] [pads=P1,P2,...]
+                                        the part on an adapter board: two rows width holes apart (DIP; 3 when not given) or one
+                                        row (SIP), pin 1's pad first in pads= (DIP numbering; e.g. a SOT-23 on a DIP6 adapter:
+                                        adapter=DIP6 width=2 pads=1,3,5); the pads with no pin stay empty
   pins [export=FILE.h] [check=FILE.ino]   the signals on the microcontroller board's pins (a part's pins or a header's pin names D13, A0,
                                         GPIO2): listed, written as a C header for Arduino (#define PIN_X 13), or a firmware's pin constants
                                         checked against the schematic (findings: a constant on another pin than the schematic has)

@@ -81,9 +81,11 @@ pub fn mount_choice_ui(ui: &mut egui::Ui, c: &mut sch_core::Component, id: impl 
     let fits: Vec<MountChoice> = MountChoice::ALL.into_iter().filter(|m| m.fits(c, leads)).collect();
     let auto = mount_of(c, leads).describe();
     // a part with nothing to choose (straight in already, no other way) shows nothing
-    if c.mount.is_none() && auto.is_empty() && fits.iter().all(|m| *m == MountChoice::Direct) {
+    if c.mount.is_none() && c.adapter.is_none() && auto.is_empty() && fits.iter().all(|m| *m == MountChoice::Direct) {
         return;
     }
+    // an adapter board with the pad of each pin can be chosen for a part that goes on one by its footprint (a SOT-23 on a DIP 6 one)
+    let on_adapter = matches!(mount_of(c, leads), sch_core::mount::Mount::Adapter { .. }) && leads >= 3;
     // a word for the automatic way (the sentence in the hover text: a long one in the box widened the left panel)
     use sch_core::mount::Mount;
     let short = match mount_of(c, leads) {
@@ -97,12 +99,18 @@ pub fn mount_choice_ui(ui: &mut egui::Ui, c: &mut sch_core::Component, id: impl 
     };
     let auto_label = i18n::trf!("自動 ({})", i18n::tr(short));
     let auto_tip = if auto.is_empty() { i18n::tr("フットプリントから: そのまま差します").to_string() } else { i18n::trf!("フットプリントから: {}", i18n::tr_dyn(&auto)) };
-    let shown = match c.mount {
-        None => auto_label.clone(),
-        Some(m) => i18n::tr(m.label()).to_string(),
+    let adapter_label = i18n::tr("変換基板 (パッドを指定)");
+    let shown = match (&c.adapter, c.mount) {
+        (Some(_), _) => adapter_label.to_string(),
+        (None, None) => auto_label.clone(),
+        (None, Some(m)) => i18n::tr(m.label()).to_string(),
     };
-    egui::ComboBox::from_id_salt(id).selected_text(shown).width(180.0).show_ui(ui, |ui| {
-        ui.selectable_value(&mut c.mount, None, auto_label).on_hover_text(&auto_tip);
+    let salt = format!("{id:?}");
+    egui::ComboBox::from_id_salt(&salt).selected_text(shown).width(180.0).show_ui(ui, |ui| {
+        if ui.selectable_label(c.mount.is_none() && c.adapter.is_none(), auto_label).on_hover_text(&auto_tip).clicked() {
+            c.mount = None;
+            c.adapter = None;
+        }
         for m in &fits {
             let tip = match m {
                 MountChoice::Direct => "ソケットや変換基板を使わず、部品をそのまま基板にはんだ付けします",
@@ -110,7 +118,56 @@ pub fn mount_choice_ui(ui: &mut egui::Ui, c: &mut sch_core::Component, id: impl 
                 MountChoice::Wired => "チップ部品の両端にリード線 (すずめっき線) をはんだ付けし、リード部品のように 2 つの穴に差します。部品表はチップ部品のままです",
                 MountChoice::Lands => "チップ部品を裏 (はんだの面) で、隣り合う 2 つの穴のランドにまたがせて直接はんだ付けします (1206・0805)",
             };
-            ui.selectable_value(&mut c.mount, Some(*m), i18n::tr(m.label())).on_hover_text(i18n::tr(tip));
+            if ui.selectable_label(c.adapter.is_none() && c.mount == Some(*m), i18n::tr(m.label())).on_hover_text(i18n::tr(tip)).clicked() {
+                c.mount = Some(*m);
+                c.adapter = None;
+            }
+        }
+        if (on_adapter || c.adapter.is_some())
+            && ui
+                .selectable_label(c.adapter.is_some(), adapter_label)
+                .on_hover_text(i18n::tr("変換基板のピン数・列の間隔と、部品のピンが載るパッドの番号を指定します (例: SOT-23 を SOT-23-6 → DIP 6 の変換基板のパッド 1・3・5 に)。ピンの無いパッドは空きのピンとして穴を使います"))
+                .clicked()
+            && c.adapter.is_none()
+        {
+            let pins = (leads as u16 + leads as u16 % 2).max(2);
+            c.adapter = Some(sch_core::mount::AdapterSpec { pins, width: 3, pads: vec![] });
+            c.mount = None;
         }
     }).response.on_hover_text(i18n::tr("試作 (ブレッドボード・ストリップ基板・ユニバーサル基板) で、この部品をどう付けるか。自動はフットプリントから決めます (DIP の IC はソケット、SOP は変換基板、チップ部品は同じ値のリード部品)。組み立て表と買う物の一覧に出ます"));
+    adapter_ui(ui, c, leads, &salt);
+}
+
+/// The adapter board chosen with its pads (`Component::adapter`): its pins, its rows apart and the pad of each pin, and why it does
+/// not fit when it does not.
+fn adapter_ui(ui: &mut egui::Ui, c: &mut sch_core::Component, leads: usize, salt: &str) {
+    let Some(a) = c.adapter.as_mut() else { return };
+    ui.horizontal(|ui| {
+        let mut two_rows = a.width > 0;
+        ui.add(egui::DragValue::new(&mut a.pins).range(2..=64).prefix(i18n::tr("ピン ").to_string())).on_hover_text(i18n::tr("変換基板のピン数 (DIP 6 なら 6)"));
+        if ui.checkbox(&mut two_rows, i18n::tr("2 列")).on_hover_text(i18n::tr("ピンが 2 列 (DIP) の変換基板。外すと 1 列 (SIP)")).changed() {
+            a.width = if two_rows { 3 } else { 0 };
+        }
+        if a.width > 0 {
+            ui.add(egui::DragValue::new(&mut a.width).range(1..=20).suffix(i18n::tr(" 穴").to_string())).on_hover_text(i18n::tr("2 列の間の穴の数 (2 = 0.2 インチ幅、3 = 0.3 インチ幅)"));
+        }
+    });
+    // the pads as typed (kept apart so that "1,3," can be typed on the way to "1,3,5")
+    let id = egui::Id::new(("adapter_pads", salt));
+    let joined = a.pads.iter().map(|p| p.to_string()).collect::<Vec<_>>().join(",");
+    let mut text: String = ui.data_mut(|d| d.get_temp::<(String, String)>(id)).filter(|(was, _)| *was == joined).map_or(joined.clone(), |(_, t)| t);
+    let r = ui
+        .add(egui::TextEdit::singleline(&mut text).hint_text(i18n::tr("パッド (例 1,3,5)")).desired_width(120.0))
+        .on_hover_text(i18n::tr("部品のピン 1 から順に、載るパッドの番号をカンマで区切って書きます (パッドの番号は DIP と同じで、1 列目を下へ、2 列目を上へ)。空ならピン n をパッド n に"));
+    if r.changed() {
+        let parsed: Option<Vec<u16>> = text.split(',').map(str::trim).filter(|t| !t.is_empty()).map(|t| t.parse().ok()).collect();
+        if let Some(p) = parsed {
+            a.pads = p;
+        }
+    }
+    let joined = a.pads.iter().map(|p| p.to_string()).collect::<Vec<_>>().join(",");
+    ui.data_mut(|d| d.insert_temp(id, (joined, text)));
+    if let Some(why) = a.problem(leads) {
+        ui.small(egui::RichText::new(i18n::trf!("この指定は使えません ({}): 自動の付け方で並べます", i18n::tr_dyn(&why))).color(crate::theme::warn()));
+    }
 }

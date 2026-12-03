@@ -59,9 +59,51 @@ impl MountChoice {
     }
 }
 
-/// How the part goes onto a board built by hand: the person's choice (`Component::mount`) where it fits the part, else from the
-/// footprint (`mount_of`).
+/// An adapter board chosen by the person (`Component::adapter`, `mount D1 adapter=DIP6 width=2 pads=1,3,5`): its pins, its rows
+/// apart in holes (0: one row) and the pad each chip pin sits on (`Mount::Adapter`'s `pads`; empty: pin n on pad n).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AdapterSpec {
+    pub pins: u16,
+    pub width: u16,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pads: Vec<u16>,
+}
+
+impl AdapterSpec {
+    /// Why this adapter does not fit a part of `leads` pins (None: it fits): the pads within the adapter, one for each pin, none twice.
+    pub fn problem(&self, leads: usize) -> Option<String> {
+        if self.pins < 2 || (self.width > 0 && self.pins % 2 == 1) {
+            return Some(format!("変換基板のピン数 {} が合いません (2 列なら偶数)", self.pins));
+        }
+        if (self.pins as usize) < leads {
+            return Some(format!("変換基板のピン数 {} が部品のピン数 {leads} より少ない", self.pins));
+        }
+        if self.pads.is_empty() {
+            return None;
+        }
+        if self.pads.len() != leads {
+            return Some(format!("パッドの番号が {} 個です。部品のピン 1〜{leads} の順に {leads} 個書いてください", self.pads.len()));
+        }
+        if let Some(p) = self.pads.iter().find(|p| **p == 0 || **p > self.pins) {
+            return Some(format!("パッド {p} は変換基板のパッド 1〜{} にありません", self.pins));
+        }
+        let mut seen = self.pads.clone();
+        seen.sort_unstable();
+        seen.dedup();
+        (seen.len() != self.pads.len()).then(|| "同じパッドに 2 つのピンは載りません".to_string())
+    }
+}
+
+/// How the part goes onto a board built by hand: the person's choice (`Component::adapter`, `Component::mount`) where it fits the
+/// part, else from the footprint (`mount_of`).
 pub fn mount_for(c: &Component, leads: usize) -> Mount {
+    if let Some(a) = c.adapter.as_ref().filter(|a| a.problem(leads).is_none()) {
+        let package = match mount_of(c, leads) {
+            Mount::Adapter { package, .. } => package,
+            _ => c.footprint.split('_').next().unwrap_or_default().to_string(),
+        };
+        return Mount::Adapter { package, pins: a.pins, width: a.width, pads: a.pads.clone() };
+    }
     match c.mount.filter(|m| m.fits(c, leads)) {
         None => mount_of(c, leads),
         Some(MountChoice::Direct) => Mount::Direct,
@@ -84,8 +126,17 @@ pub enum Mount {
     /// person's choice, `MountChoice::Wired`): on the parts list it stays the chip.
     Wired,
     /// A surface-mount part soldered on an adapter board of `pins` pins: two rows `width` holes apart like a DIP, or one row (a SIP)
-    /// when `width` is 0. Its pins go into turned-pin socket strips.
-    Adapter { package: String, pins: u16, width: u16 },
+    /// when `width` is 0. Its pins go into turned-pin socket strips. `pads`: the adapter's pad each chip pin sits on (the chip's
+    /// pin n on `pads[n - 1]`, counted as a DIP's pins), when they differ from the pin numbers (a 3-lead SOT-23 on pads 1, 3 and 5
+    /// of a SOT-23-6 → DIP 6 adapter, `AdapterSpec`); empty: pin n on pad n. The pads no pin sits on are pins of the adapter with no
+    /// net (`Mount::empty_pads`).
+    Adapter {
+        package: String,
+        pins: u16,
+        width: u16,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pads: Vec<u16>,
+    },
     /// A module (an Arduino Nano, a Raspberry Pi Pico) with pins of its own in two rows `width` holes apart: it goes into female pin
     /// headers soldered to the board (1×`pins / 2` each), so it comes out again and is not heated.
     Module { name: String, pins: u16, width: u16 },
@@ -169,7 +220,7 @@ pub fn mount_of(c: &Component, leads: usize) -> Mount {
             return Mount::Direct;
         }
         let leaded_twin = matches!(c.kind, Kind::Resistor | Kind::Capacitor | Kind::Inductor | Kind::Diode | Kind::Led) || matches!(name.as_str(), "R" | "C" | "L" | "LED" | "D" | "CP");
-        return if leaded_twin { Mount::Leaded } else { Mount::Adapter { package: fp.split('_').take(2).collect::<Vec<_>>().join("_"), pins: 2, width: 0 } };
+        return if leaded_twin { Mount::Leaded } else { Mount::Adapter { package: fp.split('_').take(2).collect::<Vec<_>>().join("_"), pins: 2, width: 0, pads: vec![] } };
     }
     // a module: its footprint names a module and its pins as DIP<n> (ARDUINO_NANO_DIP30; a display's SEG7_0.56_DIP10 is not one)
     if let Some(pins) = up.split('_').skip(1).find_map(|t| t.strip_prefix("DIP")?.parse::<u16>().ok()).filter(|_| MODULES.iter().any(|m| up.contains(m))) {
@@ -197,12 +248,12 @@ pub fn mount_of(c: &Component, leads: usize) -> Mount {
         } else {
             6
         };
-        return Mount::Adapter { package: name, pins, width };
+        return Mount::Adapter { package: name, pins, width, pads: vec![] };
     }
     if ONE_ROW.iter().any(|t| name.starts_with(t)) {
         let pins = if name.starts_with("XTAL") { (leads as u16).max(4) } else { one_row_pins(&name, leads) };
         let package = if name.starts_with("XTAL") { fp.split('_').take(2).collect::<Vec<_>>().join("_") } else { name };
-        return Mount::Adapter { package, pins, width: 0 };
+        return Mount::Adapter { package, pins, width: 0, pads: vec![] };
     }
     Mount::Direct
 }
@@ -230,10 +281,31 @@ impl Mount {
             Mount::Socket { pins, .. } | Mount::Adapter { pins, .. } | Mount::Module { pins, .. } => *pins as usize,
             _ => 0,
         };
-        let numbers: Option<Vec<usize>> = leads.iter().map(|(p, _)| p.parse::<usize>().ok().filter(|n| *n >= 1 && *n <= places)).collect();
+        let numbers: Option<Vec<usize>> = match self {
+            // a chip pin by the pad it sits on (by its place in the list when it is not a number); an empty pad by its own number
+            Mount::Adapter { pads, .. } if !pads.is_empty() => leads
+                .iter()
+                .enumerate()
+                .map(|(i, (p, _))| match p.strip_prefix(EMPTY_PAD) {
+                    Some(n) => n.parse::<usize>().ok(),
+                    None => pads.get(p.parse::<usize>().map_or(i, |n| n.wrapping_sub(1))).map(|n| *n as usize),
+                })
+                .map(|n| n.filter(|n| *n >= 1 && *n <= places))
+                .collect(),
+            _ => leads.iter().map(|(p, _)| p.parse::<usize>().ok().filter(|n| *n >= 1 && *n <= places)).collect(),
+        };
         match numbers {
             Some(v) if places >= leads.len() && places > 0 => (places, v.into_iter().map(|n| n - 1).collect()),
             _ => (leads.len(), (0..leads.len()).collect()),
+        }
+    }
+
+    /// The adapter's pads no chip pin sits on, when the pads are given (`pads`): pins of the adapter with no net, which still take
+    /// their holes (`breadboard::read` adds them as the part's leads `pad<n>`).
+    pub fn empty_pads(&self) -> Vec<u16> {
+        match self {
+            Mount::Adapter { pins, pads, .. } if !pads.is_empty() => (1..=*pins).filter(|n| !pads.contains(n)).collect(),
+            _ => vec![],
         }
     }
 
@@ -244,13 +316,37 @@ impl Mount {
             Mount::Socket { pins, width } => format!("丸ピン IC ソケット {pins} ピン ({}) に差す", inches(*width)),
             Mount::Leaded => "同じ値のリード部品で組む".into(),
             Mount::Wired => "チップの両端にリード線 (すずめっき線) をはんだ付けして、穴に差す".into(),
-            Mount::Adapter { package, pins, width: 0 } if *pins <= 2 => format!("{package} を 2 ピンの変換基板に載せる"),
-            Mount::Adapter { package, pins, width: 0 } => format!("{package} を {pins} ピンの SIP 変換基板に載せ、丸ピンの連結ソケット 1×{pins} に差す"),
-            Mount::Adapter { package, pins, width } => format!("{package} を DIP {pins} ピン ({}) の変換基板に載せ、丸ピンの連結ソケット 1×{} を 2 本に差す", inches(*width), pins / 2),
+            Mount::Adapter { package, pins, width: 0, .. } if *pins <= 2 => format!("{package} を 2 ピンの変換基板に載せる"),
+            Mount::Adapter { package, pins, width: 0, pads } => {
+                format!("{package} を {pins} ピンの SIP 変換基板{}に載せ、丸ピンの連結ソケット 1×{pins} に差す{}", on_pads(pads), self.empty_note())
+            }
+            Mount::Adapter { package, pins, width, pads } => {
+                format!("{package} を DIP {pins} ピン ({}) の変換基板{}に載せ、丸ピンの連結ソケット 1×{} を 2 本に差す{}", inches(*width), on_pads(pads), pins / 2, self.empty_note())
+            }
             Mount::Module { name, pins, width } => format!("{name} を、基板にはんだ付けしたメスのピンヘッダ 1×{} 2 本 ({}) に差す", pins / 2, inches(*width)),
             Mount::Back { size } => format!("{size} のチップ部品を、裏 (はんだの面) で隣り合う 2 つの穴にまたがせてはんだ付けする"),
         }
     }
+}
+
+impl Mount {
+    /// " (パッド 2・4・6 は空き)" for the pads no pin sits on.
+    fn empty_note(&self) -> String {
+        let e = self.empty_pads();
+        if e.is_empty() { String::new() } else { format!(" (パッド {} は空き)", dots(&e)) }
+    }
+}
+
+/// The name of a lead that stands for an adapter's pad with no chip pin on it (`pad4`): no net, but it takes its hole.
+pub const EMPTY_PAD: &str = "pad";
+
+/// "のパッド 1・3・5" when the pads are given.
+fn on_pads(pads: &[u16]) -> String {
+    if pads.is_empty() { String::new() } else { format!("のパッド {} ", dots(pads)) }
+}
+
+fn dots(v: &[u16]) -> String {
+    v.iter().map(|n| n.to_string()).collect::<Vec<_>>().join("・")
 }
 
 /// A row spacing in holes as inches (3 → 0.3 インチ幅).
@@ -277,7 +373,7 @@ pub fn shopping(parts: &[(String, Mount)]) -> Vec<(String, usize, Vec<String>)> 
             Mount::Leaded => add("リード部品に替える (チップ部品の代わり)".into(), 1, r),
             Mount::Wired => add("チップにリード線を付ける (すずめっき線 2 本ずつ)".into(), 1, r),
             Mount::Module { pins, .. } => add(format!("メスのピンヘッダ 1×{}", pins / 2), 2, r),
-            Mount::Adapter { package, pins, width } => {
+            Mount::Adapter { package, pins, width, .. } => {
                 if *pins <= 2 {
                     add(format!("{package} の 2 ピン変換基板"), 1, r);
                 } else if *width == 0 {
@@ -311,15 +407,15 @@ mod tests {
         let cases: [(Kind, &str, usize, Mount); 16] = [
             (Kind::Resistor, "R_0805", 2, Mount::Leaded),
             (Kind::Resistor, "R_Axial_10.16", 2, Mount::Direct),
-            (Kind::Custom, "XTAL_3225", 2, Mount::Adapter { package: "XTAL_3225".into(), pins: 2, width: 0 }),
-            (Kind::Custom, "XTAL_3225", 4, Mount::Adapter { package: "XTAL_3225".into(), pins: 4, width: 0 }),
+            (Kind::Custom, "XTAL_3225", 2, Mount::Adapter { package: "XTAL_3225".into(), pins: 2, width: 0, pads: vec![] }),
+            (Kind::Custom, "XTAL_3225", 4, Mount::Adapter { package: "XTAL_3225".into(), pins: 4, width: 0, pads: vec![] }),
             (Kind::Custom, "DIP-14_W7.62", 14, Mount::Socket { pins: 14, width: 3 }),
             (Kind::Custom, "DIP-40_W15.24", 40, Mount::Socket { pins: 40, width: 6 }),
-            (Kind::Custom, "SOIC-8_P1.27", 8, Mount::Adapter { package: "SOIC-8".into(), pins: 8, width: 3 }),
-            (Kind::Custom, "QFN-16_4x4_EP", 12, Mount::Adapter { package: "QFN-16".into(), pins: 16, width: 3 }),
-            (Kind::Custom, "TQFP-32_7x7_P0.8", 32, Mount::Adapter { package: "TQFP-32".into(), pins: 32, width: 6 }),
-            (Kind::Custom, "SOT-23-5_P0.95", 5, Mount::Adapter { package: "SOT-23-5".into(), pins: 5, width: 0 }),
-            (Kind::Custom, "SOT-223", 3, Mount::Adapter { package: "SOT-223".into(), pins: 3, width: 0 }),
+            (Kind::Custom, "SOIC-8_P1.27", 8, Mount::Adapter { package: "SOIC-8".into(), pins: 8, width: 3, pads: vec![] }),
+            (Kind::Custom, "QFN-16_4x4_EP", 12, Mount::Adapter { package: "QFN-16".into(), pins: 16, width: 3, pads: vec![] }),
+            (Kind::Custom, "TQFP-32_7x7_P0.8", 32, Mount::Adapter { package: "TQFP-32".into(), pins: 32, width: 6, pads: vec![] }),
+            (Kind::Custom, "SOT-23-5_P0.95", 5, Mount::Adapter { package: "SOT-23-5".into(), pins: 5, width: 0, pads: vec![] }),
+            (Kind::Custom, "SOT-223", 3, Mount::Adapter { package: "SOT-223".into(), pins: 3, width: 0, pads: vec![] }),
             (Kind::Custom, "TO-220-3", 3, Mount::Direct),
             // modules in female headers: the rows from the footprint, else by the module
             (Kind::Custom, "ARDUINO_NANO_DIP30", 30, Mount::Module { name: "Arduino Nano".into(), pins: 30, width: 6 }),
@@ -331,16 +427,16 @@ mod tests {
             assert_eq!(mount_of(&part(kind, fp), leads), want, "{fp}");
         }
         // the default footprint of a basic part counts: an NPN is a SOT-23
-        assert_eq!(mount_of(&part(Kind::Npn, ""), 3), Mount::Adapter { package: "SOT-23".into(), pins: 3, width: 0 });
+        assert_eq!(mount_of(&part(Kind::Npn, ""), 3), Mount::Adapter { package: "SOT-23".into(), pins: 3, width: 0, pads: vec![] });
     }
 
     #[test]
     fn leads_sit_by_their_pin_numbers() {
         let pins = |v: &[&str]| v.iter().map(|p| (p.to_string(), String::new())).collect::<Vec<_>>();
-        let qfn = Mount::Adapter { package: "QFN-16".into(), pins: 16, width: 3 };
+        let qfn = Mount::Adapter { package: "QFN-16".into(), pins: 16, width: 3, pads: vec![] };
         assert_eq!(qfn.slots(&pins(&["1", "2", "13", "15"])), (16, vec![0, 1, 12, 14]));
         // names that are not numbers: in their order
-        assert_eq!(Mount::Adapter { package: "SOT-23".into(), pins: 3, width: 0 }.slots(&pins(&["C", "B", "E"])), (3, vec![0, 1, 2]));
+        assert_eq!(Mount::Adapter { package: "SOT-23".into(), pins: 3, width: 0, pads: vec![] }.slots(&pins(&["C", "B", "E"])), (3, vec![0, 1, 2]));
         assert_eq!(Mount::Direct.slots(&pins(&["1", "5"])), (2, vec![0, 1]));
         let list = shopping(&[("U1".into(), qfn.clone()), ("U2".into(), qfn), ("R1".into(), Mount::Leaded)]);
         assert_eq!(list[0], ("QFN-16 → DIP 16 ピン (0.3 インチ幅) の変換基板".into(), 2, vec!["U1".into(), "U2".into()]));
@@ -348,5 +444,52 @@ mod tests {
         let nano = Mount::Module { name: "Arduino Nano".into(), pins: 30, width: 6 };
         assert_eq!(shopping(&[("U1".into(), nano.clone())]), [("メスのピンヘッダ 1×15".to_string(), 2, vec!["U1".to_string()])]);
         assert!(nano.describe().contains("メスのピンヘッダ 1×15 2 本 (0.6 インチ幅)"), "{}", nano.describe());
+    }
+
+    /// An adapter chosen with the pad of each pin: each lead at its pad's place (DIP numbering), the empty pads named, the line to
+    /// read; a pad list that does not fit leaves the part to its footprint.
+    #[test]
+    fn leads_sit_on_their_chosen_pads() {
+        let pins = |v: &[&str]| v.iter().map(|p| (p.to_string(), String::new())).collect::<Vec<_>>();
+        let sot = Mount::Adapter { package: "SOT-23".into(), pins: 6, width: 2, pads: vec![1, 3, 5] };
+        assert_eq!(sot.empty_pads(), [2, 4, 6]);
+        assert_eq!(sot.slots(&pins(&["1", "2", "3", "pad2", "pad4", "pad6"])), (6, vec![0, 2, 4, 1, 3, 5]));
+        // pins that are not numbers: by their place in the list
+        assert_eq!(sot.slots(&pins(&["A", "B", "C"])), (6, vec![0, 2, 4]));
+        assert_eq!(sot.width(), Some(2));
+        assert_eq!(sot.describe(), "SOT-23 を DIP 6 ピン (0.2 インチ幅) の変換基板のパッド 1・3・5 に載せ、丸ピンの連結ソケット 1×3 を 2 本に差す (パッド 2・4・6 は空き)");
+        let ldo = Mount::Adapter { package: "SOT-23-5".into(), pins: 6, width: 2, pads: vec![1, 2, 3, 4, 6] };
+        assert_eq!(ldo.slots(&pins(&["1", "2", "3", "4", "5", "pad5"])), (6, vec![0, 1, 2, 3, 5, 4]));
+        // the part: the chosen adapter wins over the footprint's; one that does not fit does not
+        let mut d = part(Kind::Custom, "SOT-23");
+        d.adapter = Some(AdapterSpec { pins: 6, width: 2, pads: vec![1, 3, 5] });
+        assert_eq!(mount_for(&d, 3), sot);
+        for (spec, why) in [
+            (AdapterSpec { pins: 6, width: 2, pads: vec![1, 3] }, "2 個"),
+            (AdapterSpec { pins: 6, width: 2, pads: vec![1, 3, 7] }, "パッド 7"),
+            (AdapterSpec { pins: 6, width: 2, pads: vec![1, 3, 3] }, "同じパッド"),
+            (AdapterSpec { pins: 5, width: 2, pads: vec![] }, "偶数"),
+            (AdapterSpec { pins: 2, width: 0, pads: vec![] }, "少ない"),
+        ] {
+            assert!(spec.problem(3).is_some_and(|p| p.contains(why)), "{spec:?}: {:?}", spec.problem(3));
+            d.adapter = Some(spec);
+            assert_eq!(mount_for(&d, 3), mount_of(&d, 3));
+        }
+    }
+
+    /// Files saved before the pads: an adapter without them loads as before, and one with no pads is saved as before.
+    #[test]
+    fn an_adapter_saved_before_the_pads_loads() {
+        let old: Mount = serde_json::from_str(r#"{"Adapter":{"package":"SOT-23","pins":3,"width":0}}"#).unwrap();
+        assert_eq!(old, Mount::Adapter { package: "SOT-23".into(), pins: 3, width: 0, pads: vec![] });
+        assert_eq!(serde_json::to_string(&old).unwrap(), r#"{"Adapter":{"package":"SOT-23","pins":3,"width":0}}"#);
+        let new = Mount::Adapter { package: "SOT-23".into(), pins: 6, width: 2, pads: vec![1, 3, 5] };
+        assert_eq!(serde_json::from_str::<Mount>(&serde_json::to_string(&new).unwrap()).unwrap(), new);
+        // a part saved before has no adapter
+        let mut s = crate::Schematic::default();
+        s.add(Kind::Resistor, (0, 0), 0);
+        let json = serde_json::to_string(&s).unwrap();
+        assert!(!json.contains("adapter"));
+        assert_eq!(serde_json::from_str::<crate::Schematic>(&json).unwrap().components[0].adapter, None);
     }
 }

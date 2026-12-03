@@ -1947,6 +1947,50 @@ mount V1 wired
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A SOT-23 on pads 1, 3, 5 of a DIP 6 adapter (`mount D1 adapter=DIP6 width=2 pads=1,3,5`): its pins in the DIP's holes by
+/// their pads, the empty pads as leads with no net that still take their holes, the adapter on the list to get; a pad list that
+/// does not fit is refused, and `auto` takes the adapter off.
+#[test]
+fn a_part_on_a_two_row_adapter_by_its_pads() {
+    let script = "new
+add V 5 as=V1
+add R 1k as=R1
+add BAV199 as=D1
+net VCC V1.+ D1.K
+net A R1.2 D1.MID
+net GND V1.- D1.A R1.1
+mount D1 adapter=DIP6 width=2 pads=1,3,5
+proto perf
+proto strip
+mount D1 auto
+";
+    let (a, _) = run(script);
+    let mounts: Vec<&Value> = a.iter().filter(|v| v["cmd"] == "mount").collect();
+    assert_eq!(mounts[0]["mount"], "adapter", "{a:?}");
+    assert_eq!(mounts[0]["adapter"], serde_json::json!({"pins": 6, "width": 2, "pads": [1, 3, 5]}));
+    assert_eq!(mounts[0]["how"], "SOT-23 を DIP 6 ピン (0.2 インチ幅) の変換基板のパッド 1・3・5 に載せ、丸ピンの連結ソケット 1×3 を 2 本に差す (パッド 2・4・6 は空き)");
+    for p in a.iter().filter(|v| v["cmd"] == "proto") {
+        assert_eq!(p["problems"].as_array().unwrap().len(), 0, "{p}");
+        let d1 = p["parts"].as_array().unwrap().iter().find(|x| x["part"] == "D1").unwrap();
+        let leads: Vec<&str> = d1["leads"].as_array().unwrap().iter().map(|l| l["pin"].as_str().unwrap()).collect();
+        assert_eq!(leads.len(), 6, "{d1}");
+        for pad in ["pad2", "pad4", "pad6"] {
+            assert!(leads.contains(&pad), "{d1}");
+        }
+        assert!(p["get"].to_string().contains("SOT-23 → DIP 6 ピン (0.2 インチ幅) の変換基板"), "{}", p["get"]);
+    }
+    assert_eq!(mounts[1]["mount"], "auto");
+    assert!(mounts[1].get("adapter").is_none() && mounts[1]["how"].as_str().unwrap().contains("SIP"), "{:?}", mounts[1]);
+    // a pad list that does not fit the part (the run stops at the refused line)
+    let head = script.split("mount D1").next().unwrap();
+    for (line, why) in [("adapter=DIP6 width=2 pads=1,3", "パッドの番号が 2 個"), ("adapter=DIP6 pads=1,3,7", "パッド 7"), ("adapter=QFN6", "DIP<n>")] {
+        let (a, _) = run(&format!("{head}mount D1 {line}
+"));
+        let m = a.iter().find(|v| v["cmd"] == "mount").unwrap();
+        assert!(m["error"].as_str().unwrap().contains(why), "{line}: {m}");
+    }
+}
+
 /// The same pins as a Zephyr overlay and a chip's pins as FPGA constraints; the firmware checked and the file written are kept, and
 /// the ERC says when the firmware drives another pin and when the pins change after writing.
 #[test]

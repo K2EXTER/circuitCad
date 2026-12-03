@@ -322,7 +322,10 @@ pub(crate) fn read(s: &Schematic) -> Circuit {
             _ if pins.len().is_multiple_of(2) => Look::Dip,
             _ => Look::Row,
         };
-        mounts.insert(c.refdes.clone(), crate::mount::mount_for(c, pins.len()));
+        let mount = crate::mount::mount_for(c, pins.len());
+        // an adapter's pads with no chip pin on them: its pins with no net, which still take their holes
+        pins.extend(mount.empty_pads().into_iter().map(|n| (format!("{}{n}", crate::mount::EMPTY_PAD), String::new())));
+        mounts.insert(c.refdes.clone(), mount);
         on.push((c.refdes.clone(), look, pins));
     }
     for n in &nets {

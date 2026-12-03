@@ -206,7 +206,7 @@ mod mount_tests {
         let s = sample("tp5100_charger");
         let l = crate::test_layouts::strip(&s);
         let u1 = l.parts.iter().find(|p| p.refdes == "U1").unwrap();
-        assert_eq!(u1.mount, Mount::Adapter { package: "QFN-16".into(), pins: 16, width: 3 });
+        assert_eq!(u1.mount, Mount::Adapter { package: "QFN-16".into(), pins: 16, width: 3, pads: vec![] });
         assert_eq!(u1.look, Look::Dip);
         assert_eq!(at(&l, "U1", "15").0, at(&l, "U1", "2").0);
         // (either way round: the layout may turn a chip half a turn)

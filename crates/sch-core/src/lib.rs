@@ -290,6 +290,10 @@ pub struct Component {
     /// footprint (`mount::mount_of`). See `mount::mount_for`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mount: Option<mount::MountChoice>,
+    /// An adapter board chosen by the person, with the pad each pin sits on (a 3-lead SOT-23 on pads 1, 3, 5 of a DIP 6 adapter); it
+    /// wins over `mount`. See `mount::mount_for`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub adapter: Option<mount::AdapterSpec>,
     /// A pin header drawn in two columns (the odd pins on the left, the even ones on the right: `header2_pins`), set when its rows
     /// are chosen as two. A header of before (one column, even with a 2-row footprint) keeps its pins where they were.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -709,6 +713,7 @@ impl Schematic {
             sub: None,
             shops: Default::default(),
             mount: None,
+            adapter: None,
             two_columns: false,
         });
         self.components.len() - 1
@@ -830,6 +835,7 @@ impl Schematic {
             sub: None,
             shops: Default::default(),
             mount: None,
+            adapter: None,
             two_columns: false,
         });
         self.components.len() - 1
