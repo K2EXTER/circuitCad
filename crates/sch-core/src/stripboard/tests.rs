@@ -800,3 +800,19 @@ fn a_perfboard_layout_is_the_same_however_busy_the_computer_is() {
     });
     assert!(busy.iter().all(|l| *l == busy[0]));
 }
+
+/// An insulated wire on the copper side ends on a lead's pad, soldered there (as a bare wire does): not two things in one hole. One
+/// on the parts' side in the same hole still is.
+#[test]
+fn a_wire_on_the_copper_side_may_end_on_a_lead() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let s: Schematic = serde_json::from_str(&std::fs::read_to_string(dir.join("ne555_blinker.schjson")).unwrap()).unwrap();
+    let mut l = crate::strip_edit::plain_perfboard(&s);
+    let u = l.parts.iter().find(|p| p.refdes == "U1").unwrap();
+    let (a, b) = (u.leads.iter().find(|x| x.0 == "4").unwrap().1, u.leads.iter().find(|x| x.0 == "8").unwrap().1);
+    let two = |l: &StripLayout| strip_check(&s, l).into_iter().filter(|p| p.contains("2 つが入っています")).collect::<Vec<_>>();
+    l.links.push(Link { back: true, ..Link::new(a, b, "VCC") });
+    assert!(two(&l).is_empty(), "{:?}", two(&l));
+    l.links.push(Link::new(a, (a.0, a.1 + 20), "VCC"));
+    assert_eq!(two(&l).len(), 1, "{:?}", two(&l));
+}

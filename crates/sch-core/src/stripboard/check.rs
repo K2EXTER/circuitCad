@@ -54,9 +54,15 @@ pub fn strip_check(s: &Schematic, l: &StripLayout) -> Vec<String> {
     // net there shows as the nets joined, below)
     let backs: BTreeSet<&str> = l.parts.iter().filter(|p| matches!(p.mount, Mount::Back { .. })).map(|p| p.refdes.as_str()).collect();
     let on_back = |who: &str| who.split_once('.').is_some_and(|(r, _)| backs.contains(r));
+    // an insulated wire on the copper side is soldered onto the pad of the hole it ends at (a lead's, another wire's), as a bare
+    // wire there is: it does not go through the hole, so it shares it with anything (a lead of another net shows as the nets joined)
+    let back_links: BTreeSet<String> = l.links.iter().enumerate().filter(|(_, k)| k.back).map(|(k, _)| format!("link{k}")).collect();
     for (at, who) in l.used() {
         if l.cuts.contains(&at) {
             problems.push(format!("{who} が切った穴 {} にあります", hole_name(at)));
+        }
+        if back_links.contains(&who) {
+            continue;
         }
         if let Some(other) = seen.insert(at, who.clone())
             && !(other.starts_with("link") && who.starts_with("link") && other == who)
