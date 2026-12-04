@@ -594,6 +594,86 @@ fn a_part_dragged_on_the_stripboard_stays_and_is_checked() {
     assert_eq!(app.breadboard.strip_shown(&app.sch), auto);
 }
 
+/// A chip on the copper side of the perfboard is moved there, seen from below: dragged by one of its ends two holes to the right
+/// of the picture, it goes two holes to the left on the board (the picture is the board turned over), and stays on the copper side.
+#[test]
+fn a_chip_on_the_copper_side_is_dragged_from_below() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let mut app = App::default();
+    app.sch.load_path(root.join("ne555_blinker.schjson"));
+    app.mode = Mode::Proto;
+    app.breadboard.kind = BoardKind::Perfboard;
+    // a board laid by the fixed rule with R1 on the copper side (each part on rows of its own, a free row between)
+    let mut board = sch_core::strip_edit::plain_perfboard(&app.sch.sch);
+    board.cols += 4;
+    let r1 = board.parts.iter_mut().find(|p| p.refdes == "R1").unwrap();
+    r1.mount = sch_core::mount::Mount::Back { size: "0805".into() };
+    let r1 = r1.clone();
+    app.sch.stripboard = Some(board);
+    app.breadboard.strip.back = true;
+    let ctx = egui::Context::default();
+    let mut f = eframe::Frame::_new_kittest();
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.0, 900.0));
+    let mut run = |app: &mut App, events: Vec<egui::Event>| {
+        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| eframe::App::ui(app, ui, &mut f));
+        out.textures_delta.clear();
+    };
+    run(&mut app, vec![]);
+    let (origin, pitch) = app.breadboard.strip.drawn.expect("the copper side was drawn");
+    let last = app.sch.stripboard.as_ref().unwrap().cols - 1;
+    let hole = |a: sch_core::stripboard::At| origin + Vec2::new((last - a.1) as f32, a.0 as f32) * pitch;
+    let button = |pos: Pos2, pressed: bool| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    let at = hole(r1.leads[0].1);
+    run(&mut app, vec![egui::Event::PointerMoved(at)]);
+    run(&mut app, vec![button(at, true)]);
+    let to = at + Vec2::new(pitch * 2.0, 0.0);
+    run(&mut app, vec![egui::Event::PointerMoved(to)]);
+    run(&mut app, vec![egui::Event::PointerMoved(to)]);
+    run(&mut app, vec![button(to, false)]);
+    let saved = app.sch.stripboard.clone().unwrap();
+    let moved = saved.parts.iter().find(|p| p.refdes == "R1").unwrap();
+    assert_eq!(moved.leads[0].1, (r1.leads[0].1 .0, r1.leads[0].1 .1 - 2), "two holes left on the board");
+    assert!(matches!(moved.mount, sch_core::mount::Mount::Back { .. }), "still on the copper side");
+}
+
+/// The swap tool on the perfboard: the 555's pin 3 dragged onto its pin 7 trades their nets in the schematic, and the wire that
+/// ended at pin 3 is gone from the board (to be wired again).
+#[test]
+fn a_pin_dragged_onto_another_trades_their_nets() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let mut app = App::default();
+    app.sch.load_path(root.join("ne555_blinker.schjson"));
+    app.mode = Mode::Proto;
+    app.breadboard.kind = BoardKind::Perfboard;
+    app.breadboard.strip.tool = strip_view::StripTool::Swap;
+    let mut board = sch_core::strip_edit::plain_perfboard(&app.sch.sch);
+    let u = board.parts.iter().find(|p| p.refdes == "U1").unwrap().clone();
+    let at = |pin: &str| u.leads.iter().find(|x| x.0 == pin).unwrap().1;
+    board.links.push(sch_core::stripboard::Link::new(at("3"), (at("3").0 + 1, at("3").1), "X"));
+    app.sch.stripboard = Some(board);
+    let net = |s: &sch_core::Schematic, pin: &str| sch_core::extract(&s.flat()).into_iter().find(|n| n.pins.iter().any(|x| x.refdes == "U1" && x.pin == pin)).map(|n| n.name);
+    let (n3, n7) = (net(&app.sch.sch, "3"), net(&app.sch.sch, "7"));
+    let ctx = egui::Context::default();
+    let mut f = eframe::Frame::_new_kittest();
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.0, 900.0));
+    let mut run = |app: &mut App, events: Vec<egui::Event>| {
+        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ui| eframe::App::ui(app, ui, &mut f));
+        out.textures_delta.clear();
+    };
+    run(&mut app, vec![]);
+    let (origin, pitch) = app.breadboard.strip.drawn.expect("the board was drawn");
+    let hole = |a: sch_core::stripboard::At| origin + Vec2::new(a.1 as f32, a.0 as f32) * pitch;
+    let button = |pos: Pos2, pressed: bool| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+    let (from, to) = (hole(at("3")), hole(at("7")));
+    run(&mut app, vec![egui::Event::PointerMoved(from)]);
+    run(&mut app, vec![button(from, true)]);
+    run(&mut app, vec![egui::Event::PointerMoved(from + (to - from) * 0.5)]);
+    run(&mut app, vec![egui::Event::PointerMoved(to)]);
+    run(&mut app, vec![button(to, false)]);
+    assert_eq!((net(&app.sch.sch, "3"), net(&app.sch.sch, "7")), (n7, n3), "the nets traded in the schematic");
+    assert!(app.sch.stripboard.as_ref().unwrap().links.is_empty(), "the wire at pin 3 is gone");
+}
+
 /// On the perfboard, L locks the picked part (kept with the sheet, the padlock's mark in the list); laid out again round it, the
 /// locked part stays in the same holes, the lock kept, the board as the schematic joins it. "自動配置" places the parts round it
 /// and leaves the wires off (the nets shown as lines to join), and "自動配線" wires them, a wire drawn by hand kept.

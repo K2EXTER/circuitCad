@@ -135,6 +135,44 @@ pub fn without_bare(l: &StripLayout, k: usize) -> StripLayout {
     grown(out)
 }
 
+/// The nets of two pins of one part traded on a perfboard (a microcontroller's two GPIOs, two channels of a driver), so that the wiring
+/// is easier: in the schematic the wire ends and net labels on the two pins' tips change places (`Schematic::apply_pin_trades`, the
+/// same as a trade made on the PCB), and on the board every wire touching either pin's hole is taken away (an insulated wire ending
+/// there, a bare wire ending at it or running over it), so that the lines to join show what is to be wired again. The leads stay in
+/// their holes. An error says why nothing was changed: the same pin, a pin not on the board or an adapter's empty pad, the same net
+/// on both, a part copied from a child sheet (one drawing for all the copies).
+pub fn pins_swapped(s: &Schematic, l: &StripLayout, refdes: &str, a: &str, b: &str) -> Result<(Schematic, StripLayout), String> {
+    if a == b {
+        return Err("同じピンです。入れ替える相手のピンへドラッグしてください".into());
+    }
+    let p = l.parts.iter().find(|p| p.refdes == refdes).ok_or_else(|| format!("{refdes} が基板にありません"))?;
+    let hole = |pin: &str| p.leads.iter().find(|x| x.0 == pin).map(|x| x.1);
+    let (Some(ha), Some(hb)) = (hole(a), hole(b)) else { return Err(format!("{refdes} のピン {a} と {b} の両方が基板にありません")) };
+    if [a, b].iter().any(|x| x.starts_with(crate::mount::EMPTY_PAD)) {
+        return Err("変換基板の空きのパッドは、部品のピンではないので入れ替えられません".into());
+    }
+    let nets = extract(&s.flat());
+    let net_of = |pin: &str| nets.iter().find(|n| n.pins.iter().any(|x| x.refdes == refdes && x.pin == pin)).map(|n| n.name.clone());
+    if net_of(a).is_some() && net_of(a) == net_of(b) {
+        return Err(format!("{refdes} のピン {a} と {b} は同じネット ({}) です。入れ替えても変わりません", net_of(a).unwrap_or_default()));
+    }
+    let mut out = s.clone();
+    let trade = BTreeMap::from([(refdes.to_string(), BTreeMap::from([(a.to_string(), b.to_string()), (b.to_string(), a.to_string())]))]);
+    let done = out.apply_pin_trades(&trade)?;
+    if done.parts.is_empty() {
+        return Err(if done.copies.is_empty() {
+            format!("{refdes} が回路図にありません")
+        } else {
+            format!("{refdes} は子シートの写しの部品です。1 枚のシートがすべての写しを描くので、ピンは入れ替えられません")
+        });
+    }
+    let touches = |x: At, y: At| crate::stripboard::bare_holes(x, y).iter().any(|h| *h == ha || *h == hb);
+    let mut m = l.clone();
+    m.links.retain(|k| if k.tinned && !k.back { !touches(k.a, k.b) } else { ![k.a, k.b].iter().any(|h| *h == ha || *h == hb) });
+    m.bare.retain(|(x, y)| !touches(*x, *y));
+    Ok((out, m))
+}
+
 /// Part `refdes` moved `dr` rows and `dc` columns; None when it is not there or would leave the board at the top or the left.
 pub fn part_moved(l: &StripLayout, refdes: &str, dr: i32, dc: i32) -> Option<StripLayout> {
     let mut out = l.clone();
@@ -1151,6 +1189,39 @@ mod tests {
         assert_eq!(all.bare[0], ((a.0, a.1 + 1), (b.0, b.1 + 1)));
         let one = area_moved(&m, a, a, 0, 1).unwrap();
         assert_eq!(one.bare[0], (a, b));
+    }
+
+    /// Two pins of the 555 traded on the perfboard (OUT and DIS): the schematic's nets follow (each pin now on the other's net, the
+    /// rest the same), the wires touching either pin's hole are gone and the others stay; the same pin, the same net and an
+    /// adapter's empty pad are refused.
+    #[test]
+    fn two_pins_of_a_part_trade_their_nets() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+        let s: Schematic = serde_json::from_str(&std::fs::read_to_string(dir.join("ne555_blinker.schjson")).unwrap()).unwrap();
+        let net = |s: &Schematic, pin: &str| extract(&s.flat()).into_iter().find(|n| n.pins.iter().any(|x| x.refdes == "U1" && x.pin == pin)).map(|n| n.name);
+        let (out3, dis7) = (net(&s, "3"), net(&s, "7"));
+        assert_ne!(out3, dis7);
+        let mut l = plain_perfboard(&s);
+        let u = l.parts.iter().find(|p| p.refdes == "U1").unwrap().clone();
+        let at = |pin: &str| u.leads.iter().find(|x| x.0 == pin).unwrap().1;
+        let (h3, h7) = (at("3"), at("7"));
+        // an insulated wire ending at pin 3, a bare wire running over pin 7's hole, and a wire elsewhere
+        l.links.push(Link::new(h3, (h3.0 + 1, h3.1), "X"));
+        l.bare.push(((h7.0, h7.1 - 1), (h7.0, h7.1 + 1)));
+        let far = (l.rows - 1, l.cols - 1);
+        l.links.push(Link::new(far, (far.0, far.1 - 2), "Y"));
+        let (t, m) = pins_swapped(&s, &l, "U1", "3", "7").unwrap();
+        assert_eq!((net(&t, "3"), net(&t, "7")), (dis7.clone(), out3.clone()), "each pin on the other's net");
+        assert_eq!(net(&t, "1"), net(&s, "1"), "the other pins as they were");
+        assert_eq!(m.links, vec![Link::new(far, (far.0, far.1 - 2), "Y")], "the wire at pin 3 gone, the far one kept");
+        assert!(m.bare.is_empty(), "the bare wire over pin 7 gone");
+        assert_eq!(m.parts, l.parts, "the leads stay in their holes");
+        assert!(pins_swapped(&s, &l, "U1", "3", "3").is_err());
+        let same = ["2", "6"];
+        if net(&s, same[0]) == net(&s, same[1]) {
+            assert!(pins_swapped(&s, &l, "U1", same[0], same[1]).unwrap_err().contains("同じネット"));
+        }
+        assert!(pins_swapped(&s, &l, "U9", "1", "2").is_err());
     }
 
     /// A chip on a saved board put on another way in the schematic (an adapter of another width, its pins on other pads): its leads

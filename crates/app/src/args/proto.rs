@@ -70,6 +70,7 @@ fn proto_tab(app: &mut App, a: &Args) {
             "erase" => T::Erase,
             "link" => T::Link,
             "cut" => T::Cut,
+            "swap" => T::Swap,
             _ => T::Move,
         };
     }

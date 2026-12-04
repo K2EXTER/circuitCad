@@ -39,6 +39,9 @@ pub enum StripTool {
     Meter,
     /// The scope's probe on the hole clicked.
     Scope,
+    /// Drag a pin of a part onto another pin of the same part: their nets trade places, in the schematic too, and the wires on the
+    /// two pins are taken away to be wired again (perfboard, `strip_edit::pins_swapped`).
+    Swap,
 }
 
 /// What is being dragged.
@@ -53,6 +56,8 @@ pub(super) enum StripDrag {
     /// A section's box (perfboard) by its name, from the hole the press was on to the one the pointer is on: let go, the box stays
     /// there and the others are packed round it (`perf_layout_around`).
     Section { k: usize, from: At, now: At },
+    /// A pin of part `refdes` dragged with the swap tool from its hole, its net's name shown beside the pointer.
+    Pin { refdes: String, pin: String, from: At, net: String },
 }
 
 /// What a layout made on another thread (`StripState::around`) is for.
@@ -656,15 +661,17 @@ impl BreadboardView {
                 (StripTool::Link, "線を引く", "穴をクリックして、つなぐ先の穴をクリックすると、被覆線を足します (W)。表から見ているときは部品の面に、裏から見ているときは銅の面に通します (裏の線は、すずめっき線の上を越えられます)。右クリックか Esc でやめます"),
                 (StripTool::Cut, "帯を切る", "穴をクリックすると、そこで銅の帯を切ります。切った穴をもう一度クリックすると、元に戻します"),
                 (StripTool::Bare, "すずめっき線", "被覆の無いすずめっき線を手で足します。裏から見ているときは銅の面に、表から見ているときは部品の面に通します (ストリップ基板は表だけ)。穴をクリックして、同じ行・同じ列か、ななめ 45° の穴をクリックします (45° なら途中の穴の真ん中を通ります)。同じ面のほかのななめの線と穴と穴の間で交わる線は引けません (裸の線どうしが触れてショートするため)。線の両端と、途中で部品の足や同じ面の別の線に重なる穴がつながります。消すのは「消す」の道具で。右クリックか Esc で引きかけをやめます"),
+                (StripTool::Swap, "ピン交換", "部品のピンを、同じ部品の別のピンへドラッグすると、2 本のピンのネットを入れ替えます (マイコンの GPIO どうし、ドライバのチャンネルどうしなど、配線しやすい方へ)。回路図の線の端とラベルも入れ替わります。2 本のピンに付いていた線は消えるので、つなぐ線を見て引き直します (「自動配線」でも)。基板は元に戻すで、回路図は回路図のタブの元に戻すで戻せます"),
                 (StripTool::Erase, "消す", "クリックした線を消します。表から見ているときは表の線 (被覆線・すずめっき線)、裏から見ているときは裏の線とすずめっき線 (手で引いたもの) です。消える線は、カーソルを当てると赤く光ります。元に戻す (Ctrl+Z) で戻せます"),
                 (StripTool::Meter, "テスター", "1 回目のクリックで赤い棒、2 回目で黒い棒を穴に当てます (裏から見た絵でも)。レンジは 電圧・電流・抵抗 から選びます。銅の帯・すずめっき線・表の線でつながったとおりの回路を測るので、帯の切り忘れやはんだのブリッジも、そのとおりに読めます"),
                 (StripTool::Scope, "オシロ", "探り針を穴に当てると、そのネットの電圧の時間の変化が左に出ます (電源を入れて動かしているときは、動いている波形)"),
             ];
             // the stripboard cuts its strips; the perfboard (no strips) has bare wires drawn by hand
-            let tools: Vec<_> = tools.into_iter().filter(|(t, ..)| !((*t == StripTool::Bare && strip && self.strip.back) || (*t == StripTool::Cut && !strip))).collect();
-            // two bands: the tools that change the board, and the ones that measure it (six in one band were cut short)
+            let tools: Vec<_> = tools.into_iter().filter(|(t, ..)| !((*t == StripTool::Bare && strip && self.strip.back) || (*t == StripTool::Cut && !strip) || (*t == StripTool::Swap && strip))).collect();
+            // two bands: the tools that draw and take away wires, and the others (the pins' swap, the meter, the scope: five in one band
+            // were cut short)
             let probe = |t: &StripTool| matches!(t, StripTool::Meter | StripTool::Scope);
-            let (measure, edit): (Vec<_>, Vec<_>) = tools.into_iter().partition(|(t, ..)| probe(t));
+            let (measure, edit): (Vec<_>, Vec<_>) = tools.into_iter().partition(|(t, ..)| probe(t) || *t == StripTool::Swap);
             for band in [edit, measure] {
                 let items: Vec<(&str, Option<&str>)> = band
                     .iter()
@@ -797,6 +804,7 @@ impl BreadboardView {
             StripTool::Erase => "消す線をクリックします (表では表の線、裏ではすずめっき線)。消える線は赤く光ります / Ctrl+Z で戻せます",
             StripTool::Meter => "穴をクリックして赤い棒、もう一度で黒い棒 (裏からも当てられます)",
             StripTool::Scope => "探り針を当てる穴をクリックします (裏からも当てられます)",
+            StripTool::Swap => "部品のピンを、同じ部品の別のピンへドラッグすると、ネットを入れ替えます (回路図も)。2 本のピンの線は消えます / Ctrl+Z で基板を戻す",
         }
     }
 
@@ -1061,7 +1069,7 @@ impl BreadboardView {
         // what the tool does, on one line at the top (the breadboard's place for it)
         // (one line: from below it says first that the picture is the other way round)
         let legend = match self.strip.tool {
-            StripTool::Move if back => i18n::tr("裏 (はんだの面) から見た絵です。左右が逆で、表の左の端がここでは右の端です。穴にカーソルを置くと、つながる穴と線が光ります。部品と表の線は表で直します (F)").to_string(),
+            StripTool::Move if back => i18n::tr("裏 (はんだの面) から見た絵です。左右が逆で、表の左の端がここでは右の端です。穴にカーソルを置くと、つながる穴と線が光ります。裏のチップは端をドラッグして動かせます。表の部品と表の線は表で直します (F)").to_string(),
             _ if back => format!("{} {}", i18n::tr("裏 (はんだの面、左右が逆):"), i18n::tr(self.strip_legend())),
             _ => i18n::tr(self.strip_legend()).to_string(),
         };
@@ -1104,8 +1112,11 @@ impl BreadboardView {
                 painter.line_segment([p + Vec2::new(-d, d), p + Vec2::new(d, -d)], s);
             }
         } else {
+            // the bare wires on the copper side, seen through the board: faint and dashed, told at a glance from the tinned wires on
+            // top (bright, edged in dark, over the parts)
+            let under = Stroke::new(pitch * 0.13, Color32::from_gray(125).gamma_multiply(0.85));
             for (a, b) in perf_wires(&l) {
-                painter.line_segment([to(a), to(b)], Stroke::new(pitch * 0.18, WIRE));
+                painter.extend(egui::Shape::dashed_line(&[to(a), to(b)], under, pitch * 0.3, pitch * 0.2));
             }
         }
         // the insulated wires on the copper side, seen through the board (faint, under the parts)
@@ -1208,7 +1219,11 @@ impl BreadboardView {
         }
         // (a tinned wire bare and thinner; the wires on the copper side are drawn faint under the parts)
         for k in l.links.iter().filter(|k| !k.back) {
-            let (c, w) = if k.tinned { (WIRE, pitch * 0.12) } else { (net_colour(&k.net), pitch * 0.16) };
+            let (c, w) = if k.tinned { (WIRE, pitch * 0.14) } else { (net_colour(&k.net), pitch * 0.16) };
+            if k.tinned {
+                // a dark edge round the bright metal: it stands out from the faint copper-side wires under it
+                painter.line_segment([to(k.a), to(k.b)], Stroke::new(w + pitch * 0.08, Color32::from_gray(40)));
+            }
             painter.line_segment([to(k.a), to(k.b)], Stroke::new(w, c));
             for e in [k.a, k.b] {
                 painter.circle_filled(to(e), pitch * 0.17, c);
@@ -1332,6 +1347,25 @@ impl BreadboardView {
                 if h != a {
                     bare_preview(&painter, with_wire(&sch.sch, &l, a, h, false, true).is_ok(), to(a), to(h), pitch);
                 }
+            }
+        }
+        // a pin being dragged with the swap tool: the part's other pins ringed (where it can go), a line to the pointer and the net's
+        // name beside it
+        if let Some(StripDrag::Pin { refdes, pin, from, net }) = &self.strip.drag
+            && let Some(p) = l.parts.iter().find(|p| &p.refdes == refdes)
+        {
+            for (q, at) in p.leads.iter().filter(|(q, _)| q != pin && !q.starts_with(sch_core::mount::EMPTY_PAD)) {
+                let _ = q;
+                painter.circle_stroke(to(*at), pitch * 0.36, Stroke::new(1.5, PICK.gamma_multiply(0.7)));
+            }
+            if let Some(ptr) = response.hover_pos().or(ui.ctx().pointer_latest_pos()) {
+                painter.line_segment([to(*from), ptr], Stroke::new(pitch * 0.12, net_colour(net)));
+                painter.circle_stroke(to(*from), pitch * 0.36, Stroke::new(2.0, PICK));
+                let label = format!("{} {}: {}", refdes, pin, net);
+                let galley = painter.layout_no_wrap(label, egui::FontId::proportional((pitch * 0.55).clamp(10.0, 14.0)), Color32::WHITE);
+                let tag = Rect::from_min_size(ptr + Vec2::new(12.0, -galley.size().y - 6.0), galley.size() + Vec2::new(8.0, 4.0));
+                painter.rect_filled(tag, 3.0, Color32::from_black_alpha(200));
+                painter.galley(tag.min + Vec2::new(4.0, 2.0), galley, Color32::WHITE);
             }
         }
         // the mounting holes' corners: kept free (a grey disc on each hole, the hole itself in the middle of its 3 × 3)
@@ -1711,6 +1745,33 @@ impl BreadboardView {
             }
         }
         let mut edit: Option<StripLayout> = None;
+        // a chip on this side (on the copper, across two pads) dragged by one of its ends with the move tool: it moves here, where it
+        // is seen and soldered (the parts on top are moved on the parts' side). `hole_at` gives the layout's holes, so the move is
+        // the layout's own (left and right come out right on the board).
+        if tool == StripTool::Move
+            && response.drag_started_by(egui::PointerButton::Primary)
+            && let Some(h) = response.ctx.input(|i| i.pointer.press_origin()).or(response.interact_pointer_pos()).and_then(hole_at)
+            && let Some(p) = l.parts.iter().find(|p| matches!(p.mount, Mount::Back { .. }) && p.leads.iter().any(|(_, a)| *a == h))
+        {
+            self.picked = Some(p.refdes.clone());
+            self.strip.drag = Some(StripDrag::Part { refdes: p.refdes.clone(), from: h });
+        }
+        if let Some(StripDrag::Part { refdes, from }) = self.strip.drag.clone() {
+            let now = response.interact_pointer_pos().or(response.ctx.pointer_latest_pos()).and_then(hole_at);
+            let moved = now.and_then(|h| part_moved(l, &refdes, h.0 as i32 - from.0 as i32, h.1 as i32 - from.1 as i32));
+            // where it would go, until let go
+            if let Some(p) = moved.as_ref().and_then(|m| m.parts.iter().find(|p| p.refdes == refdes)) {
+                let pts: Vec<Pos2> = p.leads.iter().map(|(_, a)| to(*a)).collect();
+                painter.rect_stroke(Rect::from_points(&pts).expand(pitch * 0.45), 3.0, Stroke::new(2.0, PICK), egui::StrokeKind::Outside);
+            }
+            if response.drag_stopped() || !response.ctx.input(|i| i.pointer.any_down()) {
+                self.strip.drag = None;
+                if let Some(m) = moved.filter(|m| m != l) {
+                    edit = Some(if perf { sections_followed(&sch.sch, l, m) } else { m });
+                    sch.status = i18n::trf!("裏のチップ {} を動かしました (元に戻すで戻せます)", refdes);
+                }
+            }
+        }
         if response.clicked()
             && let Some(p) = response.interact_pointer_pos()
             && let Some(h) = hole_at(p)
@@ -1890,11 +1951,41 @@ impl BreadboardView {
                 StripDrag::Select { from: h, now: h, touching: false }
             });
         }
+        // the swap tool: a press on a part's pin (not a chip on the copper side, not an adapter's empty pad) takes the pin's net along
+        if tool == StripTool::Swap
+            && left
+            && let Some(h) = ui.input(|i| i.pointer.press_origin()).or(response.interact_pointer_pos()).and_then(hole_near)
+            && let Some((p, pin)) = l.parts.iter().filter(|p| !matches!(p.mount, Mount::Back { .. })).find_map(|p| p.leads.iter().find(|x| x.1 == h).map(|x| (p, x.0.clone())))
+            && !pin.starts_with(sch_core::mount::EMPTY_PAD)
+        {
+            self.strip.frozen = Some((origin, pitch));
+            let net = net_at(&sch.sch, l, h).unwrap_or_else(|| i18n::tr("(つながり無し)").to_string());
+            self.picked = Some(p.refdes.clone());
+            self.strip.drag = Some(StripDrag::Pin { refdes: p.refdes.clone(), pin, from: h, net });
+        }
         if let Some(d) = self.strip.drag.clone()
             && let Some(h) = response.interact_pointer_pos().or(ui.ctx().pointer_latest_pos()).and_then(hole_near)
         {
             let delta = |from: At| (h.0 as i32 - from.0 as i32, h.1 as i32 - from.1 as i32);
             let changed = match &d {
+                StripDrag::Pin { refdes, pin, .. } => {
+                    // let go on another pin of the same part: the two nets trade places (schematic and board)
+                    let target = l.parts.iter().find(|p| &p.refdes == refdes).and_then(|p| p.leads.iter().find(|x| x.1 == h)).map(|x| x.0.clone());
+                    if response.drag_stopped()
+                        && let Some(other) = target.filter(|o| o != pin)
+                    {
+                        match sch_core::strip_edit::pins_swapped(&sch.sch, l, refdes, pin, &other) {
+                            Ok((s, m)) => {
+                                sch.sch = s;
+                                sch.status = i18n::trf!("{} のピン {} と {} のネットを入れ替えました (回路図も)。2 本のピンの線は消したので、つなぐ線を見て引き直してください。基板は Ctrl+Z、回路図は回路図のタブの元に戻すで戻せます", refdes, pin, other);
+                                self.strip_set(sch, Some(m.clone()));
+                                *l = m;
+                            }
+                            Err(e) => sch.status = i18n::tr_dyn(&e).to_string(),
+                        }
+                    }
+                    None
+                }
                 StripDrag::LinkEnd { k, end } => Some(link_end_moved(&sch.sch, l, *k, *end, h)),
                 StripDrag::Part { refdes, from } => {
                     let (dr, dc) = delta(*from);
@@ -1961,7 +2052,7 @@ impl BreadboardView {
             && let Some(h) = hole_at(p)
         {
             match tool {
-                StripTool::Erase => {}
+                StripTool::Erase | StripTool::Swap => {}
                 StripTool::Move => {
                     self.strip.picked_link = link_end_at(l, p).map(|(k, _)| k).or_else(|| {
                         // a click on a link's middle picks it too

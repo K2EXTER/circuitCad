@@ -49,7 +49,7 @@ IC は基板に直接はんだ付けせず、丸ピンのソケットに差し�
 基板の外 (電源・電池・信号源)	Off the board (supply, battery, signal source)
 シミュレーション専用 (置かない・線なし)	Simulation only (not placed, no wires)
 回路図で「シミュレーション専用」にした部品 (測る相手や、別の基板に載る部品の代わり) は、この基板には置かず、線も引きません。電源を入れて動かすときは、同じ名前のネット (つないだ端子) につながっているものとして計算します	Parts set to "Simulation only" in the schematic (things being measured, or stand-ins for parts on another board) are not placed on this board and get no wires. When you power it and run it, they are computed as connected to the nets of the same name (the terminals they connect to).
-裏 (はんだの面) から見た絵です。左右が逆で、表の左の端がここでは右の端です。穴にカーソルを置くと、つながる穴と線が光ります。部品と表の線は表で直します (F)	This is the view from the bottom (solder side). Left and right are mirrored: the left edge of the top is the right edge here. Hover over a hole to highlight the holes and wires connected to it. Fix parts and top wires on the top (F).
+裏 (はんだの面) から見た絵です。左右が逆で、表の左の端がここでは右の端です。穴にカーソルを置くと、つながる穴と線が光ります。裏のチップは端をドラッグして動かせます。表の部品と表の線は表で直します (F)	This is the view from the bottom (solder side). Left and right are mirrored: the left edge of the top is the right edge here. Hover over a hole to highlight the holes and wires connected to it. Drag a chip on this side by one of its ends to move it. Fix the parts and wires on top on the top (F).
 裏 (はんだの面、左右が逆):	Bottom (solder side, mirrored):
 {}: ネット {} (つながる穴 {} 個)	{}: net {} ({} connected holes)
 表の線の端	Top wire end
