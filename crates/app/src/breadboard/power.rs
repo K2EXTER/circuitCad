@@ -74,10 +74,10 @@ impl BreadboardView {
             let built = sch.board_circuit(&nets, self.temp_c).map(|c| self.broken.iter().fold(c, |c, (r, f)| sim_core::with_fault(&c, r, *f).unwrap_or(c)));
             match built {
                 Ok(c) => {
-                    let leds: Vec<String> = sch.sch.components.iter().filter(|c| c.kind == sch_core::Kind::Led).map(|c| c.refdes.clone()).collect();
+                    let leds: Vec<String> = sch.sch.all_parts().filter(|c| c.kind == sch_core::Kind::Led).map(|c| c.refdes.clone()).collect();
                     // the knobs: the DC voltage sources off the board (a bench supply, the light or the signal on a sensor's input)
                     // and the potentiometers on the board
-                    let kind_of = |r: &str| sch.sch.components.iter().find(|c| c.refdes == r).map(|c| c.kind);
+                    let kind_of = |r: &str| sch.sch.part(r).map(|c| c.kind);
                     let mut knobs: Vec<String> = l.off().into_iter().filter(|r| kind_of(r) == Some(sch_core::Kind::VSource)).collect();
                     knobs.extend(l.on().into_iter().map(|(r, _)| r).filter(|r| kind_of(r) == Some(sch_core::Kind::Pot)));
                     let mut lv = Live::start(c, &leds, sch.live_switches(), &knobs);
@@ -150,7 +150,7 @@ impl BreadboardView {
                     let snap = lv.snapshot()?;
                     snap.elements.iter().filter(|e| element_of(&e.name, &b.refdes)).max_by(|x, y| x.power.total_cmp(&y.power)).map(|e| e.name.clone())
                 });
-                let fault = el.as_ref().and_then(|n| sch.sch.components.iter().find(|c| c.refdes == b.refdes).and_then(|comp| lv.element(n).and_then(|e| sim_core::burn_failure(comp, e))));
+                let fault = el.as_ref().and_then(|n| sch.sch.part(&b.refdes).and_then(|comp| lv.element(n).and_then(|e| sim_core::burn_failure(comp, e))));
                 if let (Some(n), Some(f)) = (el, fault) {
                     self.broken.push((n, f));
                     self.restart = true;
@@ -286,7 +286,7 @@ pub(super) fn draw_running(painter: &egui::Painter, sch: &SchEditor, l: &Layout,
             painter.galley(tag.center() - galley.size() / 2.0, galley, Color32::WHITE);
             continue;
         }
-        let model = sch.sch.components.iter().find(|c| c.refdes == p.refdes).and_then(|c| c.custom.as_ref()).map(|c| c.name.to_ascii_uppercase()).unwrap_or_default();
+        let model = sch.sch.part(&p.refdes).and_then(|c| c.custom.as_ref()).map(|c| c.name.to_ascii_uppercase()).unwrap_or_default();
         if model.contains("MOTOR")
             && let Some(krpm) = volt(p, "SPD")
         {
@@ -351,7 +351,7 @@ pub(super) fn pin_volts(p: &sch_core::breadboard::Placed, pin: &str, nets: &Boar
 
 /// A library buzzer (its model's name says so).
 pub(super) fn is_buzzer(sch: &SchEditor, refdes: &str) -> bool {
-    sch.sch.components.iter().find(|c| c.refdes == refdes).and_then(|c| c.custom.as_ref()).is_some_and(|c| c.name.to_ascii_uppercase().contains("BUZZER"))
+    sch.sch.part(refdes).and_then(|c| c.custom.as_ref()).is_some_and(|c| c.name.to_ascii_uppercase().contains("BUZZER"))
 }
 
 /// Each buzzer on the board and the voltage of its first lead (+) above its second (−) now.

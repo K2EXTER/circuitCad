@@ -955,7 +955,7 @@ impl BreadboardView {
                             ui.small(egui::RichText::new(i18n::tr_dyn(&how)).color(NOTE));
                         }
                         // the way on, chosen part by part (L12): the layout is made again with it
-                        if let Some(c) = sch.sch.components.iter_mut().find(|c| c.refdes == p.refdes) {
+                        if let Some(c) = sch.sch.part_mut(&p.refdes) {
                             let before = (c.mount, c.adapter.clone());
                             crate::breadboard::mount_choice_ui(ui, c, ("strip_mount", &p.refdes));
                             if (c.mount, c.adapter.clone()) != before && sch.stripboard.is_some() {
@@ -1174,7 +1174,7 @@ impl BreadboardView {
                 }
                 _ if p.leads.len() == 2 => {
                     // a two-lead part as the real one (bands, the cathode's mark, an LED's dome, a capacitor's disc or can)
-                    let comp = sch.sch.components.iter().find(|c| c.refdes == p.refdes);
+                    let comp = sch.sch.part(&p.refdes);
                     let (a, b) = super::looks::ends(&p.leads).unwrap_or((p.leads[0].1, p.leads[1].1));
                     let body = super::looks::draw_two_lead(&painter, to(a), to(b), comp, pitch, Stroke::new(1.0, Color32::from_gray(60)));
                     painter.text(body.right_center() + Vec2::new(3.0, 0.0), egui::Align2::LEFT_CENTER, &p.refdes, font.clone(), Color32::from_gray(20));
@@ -1398,7 +1398,7 @@ impl BreadboardView {
         let burnt = |r: &str| issues.iter().any(|x| x.refdes == r && x.level == sim_core::RatingLevel::Over);
         for p in &l.parts {
             let rect = strip_part_rect(p, &to, pitch);
-            let led = sch.sch.components.iter().any(|c| c.refdes == p.refdes && c.kind == sch_core::Kind::Led);
+            let led = sch.sch.part(&p.refdes).is_some_and(|c| c.kind == sch_core::Kind::Led);
             let current = match (running, &self.board) {
                 (Some(lv), _) => lv.current(&p.refdes),
                 (None, Some(Board { dc: Ok((c, _)), .. })) => c.iter().find(|(n, _)| *n == p.refdes).map(|(_, i)| *i),

@@ -308,12 +308,12 @@ impl BreadboardView {
             let knob = self.live.as_ref().filter(|_| self.powered).and_then(|v| v.knob_index(&o.refdes).map(|k| v.knobs[k].value));
             let value = match knob {
                 Some(v) => format!("{} V", sim_core::format_value(v)),
-                None => sch.sch.components.iter().find(|c| c.refdes == o.refdes).map(|c| c.value.clone()).unwrap_or_default(),
+                None => sch.sch.part(&o.refdes).map(|c| c.value.clone()).unwrap_or_default(),
             };
             painter.text(center - Vec2::new(0.0, 0.4 * pitch), egui::Align2::CENTER_CENTER, &o.refdes, font.clone(), Color32::WHITE);
             painter.text(center + Vec2::new(0.0, 0.5 * pitch), egui::Align2::CENTER_CENTER, short(&value, 10), small.clone(), Color32::from_gray(200));
             // a pin by its name where the part has one (D22 of a Mega beside the board), else its number (+, -)
-            let part = sch.sch.components.iter().find(|c| c.refdes == o.refdes);
+            let part = sch.sch.part(&o.refdes);
             for (i, (pin, net, h)) in o.pins.iter().enumerate() {
                 let from = off_pin(&l, k, i, origin, pitch);
                 draw_wire(&painter, from, to(*h), wire_colour(net, &l), pitch);
@@ -355,7 +355,7 @@ impl BreadboardView {
             _ => vec![],
         };
         let issues = self.issues();
-        for p in l.parts.iter().filter(|p| sch.sch.components.iter().any(|c| c.refdes == p.refdes && c.kind == sch_core::Kind::Led)) {
+        for p in l.parts.iter().filter(|p| sch.sch.part(&p.refdes).is_some_and(|c| c.kind == sch_core::Kind::Led)) {
             let i = currents.iter().find(|(n, _)| *n == p.refdes).map_or(0.0, |(_, i)| *i);
             // the eye sees an LED bright at a few mA: the glow follows the square root of the current (1 at 20 mA)
             let glow = (i.max(0.0) / 0.02).sqrt().clamp(0.0, 1.3) as f32;
@@ -368,7 +368,7 @@ impl BreadboardView {
         }
         for p in &l.parts {
             let lit = self.picked.as_deref() == Some(p.refdes.as_str()) || self.chosen.contains(&p.refdes) || focus.as_deref() == Some(p.refdes.as_str()) || self.drag.as_ref().is_some_and(|d| d.refdes == p.refdes);
-            let comp = sch.sch.components.iter().find(|c| c.refdes == p.refdes);
+            let comp = sch.sch.part(&p.refdes);
             // a potentiometer turned while it runs shows its knob where it is now
             let turned = comp.filter(|c| c.kind == sch_core::Kind::Pot).and_then(|c| {
                 let lv = running?;

@@ -39,6 +39,21 @@ impl Schematic {
         self.sheets.len().max(1)
     }
 
+    /// The part `refdes` on any sheet (the one being edited first, then the parked ones), not the copies inside sheet symbols.
+    pub fn part(&self, refdes: &str) -> Option<&Component> {
+        self.all_parts().find(|c| c.refdes == refdes)
+    }
+
+    /// The parts of every sheet (the one being edited first), not the copies inside sheet symbols.
+    pub fn all_parts(&self) -> impl Iterator<Item = &Component> {
+        self.components.iter().chain(self.sheets.iter().flat_map(|s| s.components.iter()))
+    }
+
+    /// `part`, to change it where it lives.
+    pub fn part_mut(&mut self, refdes: &str) -> Option<&mut Component> {
+        self.components.iter_mut().chain(self.sheets.iter_mut().flat_map(|s| s.components.iter_mut())).find(|c| c.refdes == refdes)
+    }
+
     /// The name of sheet `k`; a place (slot) of the flat sheet beyond the sheets is a copy of a child sheet: "child (instance)".
     pub fn sheet_name(&self, k: usize) -> String {
         if k >= self.sheets.len().max(1) {
@@ -168,6 +183,20 @@ mod tests {
         assert_eq!(s.components.len(), 1);
         assert_eq!(s.components[0].refdes, "R1");
         assert_eq!(s.flat().components.len(), 2);
+    }
+
+    /// The prototype tab draws a part as the real one from its value: a part on a sheet not being edited is found too (a resistor
+    /// there lost its colour bands whenever another sheet was open).
+    #[test]
+    fn a_part_is_found_on_any_sheet() {
+        let mut s = two_sheets();
+        assert_eq!(s.part("R1").map(|c| c.kind), Some(Kind::Resistor), "R1 is on the parked sheet");
+        assert!(s.part("R2").is_some());
+        assert!(s.part("R3").is_none());
+        s.part_mut("R1").unwrap().value = "4.7k".into();
+        s.switch_sheet(0);
+        assert_eq!(s.components[0].value, "4.7k", "changed where it lives");
+        assert_eq!(s.all_parts().count(), 2);
     }
 
     #[test]
