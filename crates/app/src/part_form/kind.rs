@@ -263,7 +263,13 @@ impl PartForm {
         // the symbol the part is drawn with (an opened part with the automatic symbol is a MOSFET by its name and pins)
         let glyph = self.glyph_now();
         match self.ptype? {
-            PartType::Ic => None,
+            // a new IC says what it is by its row of "作る部品"
+            PartType::Ic => match self.row_id? {
+                "opamp" => by_name("オペアンプ"),
+                "reg" | "vref" | "setldo" | "buck" => by_name("レギュレータ"),
+                "ic" => None,
+                _ => by_name("そのほか"),
+            },
             PartType::Transistor => by_name(if matches!(glyph.as_str(), "nmos" | "pmos") { "MOSFET" } else { "トランジスタ" }),
             PartType::Diode => by_name(if glyph == "zener" { "ツェナー" } else { "ダイオード" }),
             PartType::Capacitor if self.pas_polar => by_name("電解コンデンサ"),

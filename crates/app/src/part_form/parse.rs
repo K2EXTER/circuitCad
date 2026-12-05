@@ -247,7 +247,8 @@ impl PartForm {
                 .ok_or_else(|| format!("{label}「{t}」を、0 より大きい数で入力してください (例: 40 / 1.5 / 500m)"))
         };
         let mut rows = vec![];
-        for (n, line) in self.rt_rows.lines().enumerate().filter(|(_, l)| !l.trim().is_empty()) {
+        // (a row of the table with nothing typed yet is " |  | ": no row at all)
+        for (n, line) in self.rt_rows.lines().enumerate().filter(|(_, l)| l.split('|').any(|p| !p.trim().is_empty())) {
             let parts: Vec<&str> = line.split('|').map(str::trim).collect();
             if parts.len() < 2 || parts[0].is_empty() {
                 return Err(format!("データシートの情報 {}行目: 「項目 | 値 | 条件」の形式で入力してください (条件は省略できます。例: 順方向電圧 | 0.9V | IF = 1A)", n + 1));

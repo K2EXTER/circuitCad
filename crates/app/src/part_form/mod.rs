@@ -299,6 +299,10 @@ pub struct PartForm {
     pub rt_life_t: String,
     /// Which checklist of what to look up the form offers (index into `CHECKLISTS`).
     pub rt_kind: usize,
+    /// The rows of the ratings table added by hand and the ones removed (`ratings.rs` `ITEMS` ids): a row shows when it
+    /// holds a value, was added, or the kind of part starts with it and it was not removed.
+    rt_added: Vec<&'static str>,
+    rt_removed: Vec<&'static str>,
     /// The charger template section and what it said last.
     pub tpl: ChargerTemplate,
     pub tpl_message: String,
@@ -511,6 +515,8 @@ impl Default for PartForm {
             rt_life_h: String::new(),
             rt_life_t: "105".into(),
             rt_kind: 0,
+            rt_added: vec![],
+            rt_removed: vec![],
             tpl: ChargerTemplate::default(),
             tpl_message: String::new(),
             spice_message: None,
@@ -541,6 +547,7 @@ impl Default for PartForm {
 }
 
 mod checklist;
+mod ratings;
 mod datasheet_view;
 mod graph_reader;
 mod mosfet;

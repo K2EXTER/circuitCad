@@ -265,10 +265,8 @@ impl PartForm {
             if let Some(k) = decided {
                 self.rt_kind = k;
             }
-            ui.horizontal(|ui| {
-                if decided.is_some() {
-                    ui.label(i18n::trf!("調べる項目: {}", i18n::tr(CHECKLISTS[self.rt_kind.min(CHECKLISTS.len() - 1)].0))).on_hover_text(i18n::tr("上で選んだ部品の種類に合わせた項目です。変えるときは、いちばん上の「部品の種類」を選び直します"));
-                } else {
+            if decided.is_none() {
+                ui.horizontal(|ui| {
                     ui.label(if self.ptype == Some(PartType::Ic) { i18n::tr("どの IC?") } else { i18n::tr("部品の種類") });
                     egui::ComboBox::from_id_salt("rt_kind").selected_text(i18n::tr(CHECKLISTS[self.rt_kind.min(CHECKLISTS.len() - 1)].0)).show_ui(ui, |ui| {
                         for (k, (name, _, _)) in CHECKLISTS.iter().enumerate() {
@@ -278,45 +276,12 @@ impl PartForm {
                             }
                             ui.selectable_value(&mut self.rt_kind, k, i18n::tr(name));
                         }
-                    }).response.on_hover_text(i18n::tr("選ぶと、その種類で調べるとよい項目が出ます"));
-                }
-            if ui.button(i18n::tr("チェックリストを入れる")).on_hover_text(i18n::tr("下の「そのほかの情報」に、調べる項目を並べます。データシートを見て、値を書き込んでください (すでに書いた行は、そのまま残ります)")).clicked() {
-                self.rt_rows = merge_checklist(&self.rt_rows, self.rt_kind);
+                    }).response.on_hover_text(i18n::tr("選ぶと、その種類の部品に要る行が並び、「＋ 項目を足す」に調べるとよい項目が出ます"));
+                });
+                // the rows carry general names here, so what they stand for is said once
+                ui.label(egui::RichText::new(i18n::tr(CHECKLISTS[self.rt_kind.min(CHECKLISTS.len() - 1)].1)).weak());
             }
-            });
-            ui.label(egui::RichText::new(i18n::tr(CHECKLISTS[self.rt_kind.min(CHECKLISTS.len() - 1)].1)).weak());
-            egui::Grid::new("part_ratings_grid").num_columns(3).show(ui, |ui| {
-                ui.label(i18n::tr("最大電圧 [V]")).on_hover_text(i18n::tr("部品にかけてよい最大の電圧。ダイオードなら逆耐圧 (VRRM)、トランジスタなら Vce の最大 (VCEO)、MOSFET なら Vds の最大"));
-                ui.add(egui::TextEdit::singleline(&mut self.rt_v).desired_width(80.0).min_size(egui::vec2(80.0, 0.0))).on_hover_text(i18n::tr("例: 40 / 1000"));
-                self.pick_button(ui, datasheet_view::Target::MaxV, "PDFから選ぶ");
-                ui.end_row();
-                ui.label(i18n::tr("最大電流 [A]")).on_hover_text(i18n::tr("流してよい最大の連続電流 (ダイオードなら平均順電流 IF、トランジスタなら Ic の最大)"));
-                ui.add(egui::TextEdit::singleline(&mut self.rt_i).desired_width(80.0).min_size(egui::vec2(80.0, 0.0))).on_hover_text(i18n::tr("例: 1 / 200m"));
-                self.pick_button(ui, datasheet_view::Target::MaxI, "PDFから選ぶ");
-                ui.end_row();
-                ui.label(i18n::tr("最大電力 [W]")).on_hover_text(i18n::tr("部品が熱にしてよい最大の電力 (許容損失 Ptot)。周囲温度が高いと下がります。データシートの条件を確認します"));
-                ui.add(egui::TextEdit::singleline(&mut self.rt_p).desired_width(80.0).min_size(egui::vec2(80.0, 0.0))).on_hover_text(i18n::tr("例: 0.5 / 625m / 1"));
-                self.pick_button(ui, datasheet_view::Target::MaxP, "PDFから選ぶ");
-                ui.end_row();
-                ui.label(i18n::tr("最高温度 [℃]")).on_hover_text(i18n::tr("部品の中が達してよい最高の温度。半導体は接合部の温度 Tj の最大 (多くは 125〜175 ℃)、抵抗は抵抗体の上限 (チップ抵抗は多くが 155 ℃)。自己発熱の計算のあと、この温度と比べて余裕を出します"));
-                ui.add(egui::TextEdit::singleline(&mut self.rt_t).desired_width(80.0).min_size(egui::vec2(80.0, 0.0))).on_hover_text(i18n::tr("例: 150 / 155"));
-                ui.end_row();
-                ui.label(i18n::tr("電力を下げ始める温度 [℃]")).on_hover_text(i18n::tr("データシートの「定格電力の低減曲線」で、まわりの温度がこれを超えると最大電力が下がり始め、最高温度で 0 になります (チップ抵抗は多くが 70 ℃、トランジスタは 25 ℃)"));
-                ui.add(egui::TextEdit::singleline(&mut self.rt_derate).desired_width(80.0).min_size(egui::vec2(80.0, 0.0))).on_hover_text(i18n::tr("例: 70 / 25"));
-                ui.end_row();
-                ui.label(i18n::tr("熱抵抗 θjc [K/W]")).on_hover_text(i18n::tr("接合部 (部品の中) からケース (パッケージの外側、放熱タブ) までの熱抵抗。データシートの「Thermal Resistance, Junction to Case」(RθJC)。基板の銅や放熱板は、ケースから先の熱の道にしか効かないので、自己発熱の計算はこの分を残して銅と放熱板を足します。空けると θ の 1 割ほどの目安"));
-                ui.add(egui::TextEdit::singleline(&mut self.rt_jc).desired_width(80.0).min_size(egui::vec2(80.0, 0.0))).on_hover_text(i18n::tr("例: 12 (SOT-223) / 3 (TO-220)"));
-                ui.end_row();
-                ui.label(i18n::tr("熱抵抗 θja [K/W]")).on_hover_text(i18n::tr("接合部 (部品の中) から空気までの熱抵抗。データシートの「Thermal Resistance, Junction to Ambient」(RθJA)。最小のパッド (リード部品は空中) で測った値を入れます。自己発熱の計算で、回路図の部品の θ を空にしたとき、この値を使います (基板の銅の効きは、基板から足します)。大きい基板 (JEDEC 2s2p・1 in² の銅) の値は、ここに入れません"));
-                ui.add(egui::TextEdit::singleline(&mut self.rt_ja).desired_width(80.0).min_size(egui::vec2(80.0, 0.0))).on_hover_text(i18n::tr("例: 200 (TO-92) / 62 (TO-220)"));
-                ui.end_row();
-                // a crystal's figure: only on a crystal, a part that has it, or a part whose kind is still open
-                if self.glyph_now() == "crystal" || !self.rt_load.trim().is_empty() || self.ptype.is_none() {
-                ui.label(i18n::tr("負荷容量 CL [pF] (水晶)")).on_hover_text(i18n::tr("水晶のデータシートの「Load Capacitance」(CL)。水晶の部品だけに入れます。ERC が、水晶の両端から GND へのコンデンサ 2 個 (と浮遊容量 約 5pF) がこの値になっているかを見ます"));
-                ui.add(egui::TextEdit::singleline(&mut self.rt_load).desired_width(80.0).min_size(egui::vec2(80.0, 0.0))).on_hover_text(i18n::tr("例: 18 / 12 / 8"));
-                ui.end_row();
-                }
-            });
+            self.ratings_table(ui);
             if self.sheet.has_doc() {
                 if ui
                     .button(i18n::tr("PDF の熱の表から読む"))
@@ -331,37 +296,6 @@ impl PartForm {
             }
             self.companions_ui(ui);
             self.zth_ui(ui);
-            // only where it belongs: an electrolytic / tantalum capacitor, a part that already has such figures, or
-            // a part whose kind was not chosen
-            let filled = !self.rt_ripple.trim().is_empty() || !self.rt_life_h.trim().is_empty();
-            let polar = self.pas_polar || filled;
-            if polar || self.ptype.is_none() {
-            egui::CollapsingHeader::new(i18n::tr("電解コンデンサの項目 (リップル電流と寿命)")).id_salt("rt_electrolytic").default_open(polar).show(ui, |ui| {
-                crate::icons::help_small(ui, "リップル電流・寿命の入れ方", "入れると、過渡解析の結果に、このコンデンサに流れたリップル電流が定格を超えていないか、推定寿命がどれくらいかが出ます。データシートの「定格リップル電流」「寿命 (耐久性)」「リップル電流の周波数補正係数」の表から写します");
-                egui::Grid::new("rt_electrolytic_grid").num_columns(2).show(ui, |ui| {
-                    ui.label(i18n::tr("定格リップル電流 [A rms]")).on_hover_text(i18n::tr("コンデンサに流してよい、交流分の実効値 (データシートの Rated Ripple Current)。mA rms で書いてあるときは 540m のように入れます。最高温度 (105℃ など) での値です"));
-                    ui.horizontal(|ui| {
-                        ui.add(egui::TextEdit::singleline(&mut self.rt_ripple).desired_width(80.0).min_size(egui::vec2(80.0, 0.0)).hint_text("540m")).on_hover_text(i18n::tr("例: 540m / 1.2。データシートの表の、容量と電圧に合う行の値"));
-                        ui.label(i18n::tr("周波数"));
-                        ui.add(egui::TextEdit::singleline(&mut self.rt_ripple_f).desired_width(60.0).min_size(egui::vec2(60.0, 0.0))).on_hover_text(i18n::tr("その値が決められている周波数。データシートの表の見出しにあります (たいてい 100kHz。120Hz のこともあります)"));
-                    });
-                    ui.end_row();
-                    ui.label(i18n::tr("周波数の補正係数")).on_hover_text(i18n::tr("リップル電流の定格に掛ける係数の表 (Multiplier for Ripple Current)。低い周波数ほど、流してよい電流が小さくなります。1行に「周波数 係数」"));
-                    ui.add(egui::TextEdit::multiline(&mut self.rt_ripple_table).desired_rows(4).desired_width(160.0).hint_text("120 0.55\n1k 0.77\n10k 0.94\n100k 1.0")).on_hover_text(i18n::tr("例: 120 0.55 / 1k 0.77 / 10k 0.94 / 100k 1.0。容量の範囲ごとに表が分かれているときは、この部品の容量の行を入れます。空のときは、周波数によらず定格のままです"));
-                    ui.end_row();
-                    ui.label(i18n::tr("寿命 [時間]")).on_hover_text(i18n::tr("定格電圧・定格リップル電流・最高温度で使ったときの寿命 (Endurance)。ケースの大きさで違うことがあります (例: 6000 / 10000)"));
-                    ui.horizontal(|ui| {
-                        ui.add(egui::TextEdit::singleline(&mut self.rt_life_h).desired_width(80.0).min_size(egui::vec2(80.0, 0.0)).hint_text("6000")).on_hover_text(i18n::tr("例: 6000 / 10000"));
-                        ui.label(i18n::tr("温度 [℃]"));
-                        ui.add(egui::TextEdit::singleline(&mut self.rt_life_t).desired_width(50.0).min_size(egui::vec2(50.0, 0.0))).on_hover_text(i18n::tr("その寿命が決められている温度。最高使用温度 (105 など)"));
-                    });
-                    ui.end_row();
-                });
-            });
-            }
-            crate::icons::help_label(ui, "そのほかの情報", "そのほかの情報 (1行に1つ。「項目 | 値 | 条件」。値が空の行は、まだ調べていない項目として残ります)");
-            ui.add(egui::TextEdit::multiline(&mut self.rt_rows).desired_rows(5).desired_width(f32::INFINITY).hint_text(i18n::tr(example_line(self.rt_kind))))
-                .on_hover_text(i18n::tr("定格・代表値を、データシートのまま書き写します。条件 (電流や温度) も一緒に書くと、あとで比べやすくなります。部品の一覧でポインタを置いたときに出ます"));
             let (max_given, rows_given, rows_open) = self.ratings_progress();
             let summary = format!("入力済み: 最大定格 {max_given} / 3 項目、そのほかの情報 {rows_given} 行{}", if rows_open > 0 { format!(" (まだ調べていない項目 {rows_open} 行)") } else { String::new() });
             if max_given == 0 && rows_given == 0 {

@@ -766,8 +766,65 @@ mod passive_form_tests {
         let c = PartForm::for_type("connector");
         let k = c.checklist_for_type().unwrap();
         assert_eq!(CHECKLISTS[k].0, "コネクタ");
-        assert!(example_line(k).starts_with("定格電流"));
-        assert!(example_line(PartForm::for_type("diode").checklist_for_type().unwrap()).starts_with("順方向電圧"));
+        assert_eq!(CHECKLISTS[k].2[0].0, "定格電流 (1ピンあたり)");
+        // a new IC tells its list by the row of "作る部品"
+        let list = |id: &str| PartForm::for_type(id).checklist_for_type().map(|k| CHECKLISTS[k].0);
+        assert_eq!(list("opamp"), Some("オペアンプ"));
+        assert!(list("reg").unwrap().starts_with("レギュレータ"));
+        assert_eq!(list("ic"), None);
+    }
+
+    /// The ratings table starts with the rows the kind of part needs, a row with a value always shows, and rows can
+    /// be added and removed (a removed row loses its value).
+    #[test]
+    fn the_ratings_table_starts_with_the_rows_of_the_kind() {
+        let shown = |f: &PartForm| ratings::ITEMS.iter().filter(|it| f.rt_shows(it.id)).map(|it| it.id).collect::<Vec<_>>();
+        assert_eq!(shown(&PartForm::for_type("nmos")), ["max_v", "max_i", "max_p", "max_t", "theta_ja"]);
+        assert_eq!(shown(&PartForm::for_type("r_chip")), ["max_v", "max_p", "max_t", "derate"]);
+        assert_eq!(shown(&PartForm::for_type("conn1")), ["max_v", "max_i"]);
+        assert_eq!(shown(&PartForm::for_type("electrolytic")), ["max_v", "max_t", "ripple", "life"]);
+        assert_eq!(shown(&PartForm::for_type("crystal")), ["load"]);
+        assert_eq!(shown(&PartForm::for_type("opamp")), ["max_v", "max_t"]);
+        // the names follow the part's data sheet
+        let m = PartForm::for_type("nmos");
+        assert_eq!(m.rt_label(&ratings::ITEMS[0]), "最大電圧 VDS [V]");
+        assert_eq!(PartForm::for_type("r_chip").rt_label(&ratings::ITEMS[2]), "定格電力 [W]");
+        assert_eq!(PartForm::default().rt_label(&ratings::ITEMS[0]), "最大電圧 [V]");
+        // add, remove, and a value keeps its row
+        let mut c = PartForm::for_type("conn1");
+        c.rt_add("theta_ja");
+        assert_eq!(shown(&c), ["max_v", "max_i", "theta_ja"]);
+        c.rt_i = "3".into();
+        c.rt_remove("max_i");
+        assert!(c.rt_i.is_empty());
+        assert_eq!(shown(&c), ["max_v", "theta_ja"]);
+        c.rt_add("max_i");
+        assert_eq!(shown(&c), ["max_v", "max_i", "theta_ja"]);
+        c.rt_p = "1".into();
+        assert!(c.rt_shows("max_p"));
+        // every row of every item has a place and says what reads it
+        for it in ratings::ITEMS {
+            assert!(!it.tip.is_empty() && !it.used.is_empty() && !it.example.is_empty(), "{}", it.id);
+        }
+    }
+
+    /// The free rows go to cells and back unchanged, a space at the end of a cell stays while typing, and a row with
+    /// nothing typed is no row when the part is made.
+    #[test]
+    fn the_free_rows_of_the_ratings_round_trip() {
+        let text = "順方向電圧 Vf | 0.9V | IF = 1A
+漏れ電流 |  | ※電気的特性";
+        let rows = ratings::split_rows(text);
+        assert_eq!(rows[0], ["順方向電圧 Vf", "0.9V", "IF = 1A"]);
+        assert_eq!(rows[1], ["漏れ電流", "", "※電気的特性"]);
+        assert_eq!(ratings::join_rows(&rows), text);
+        assert_eq!(ratings::split_rows("名前 | 1 | IF ")[0][2], "IF ");
+        assert_eq!(ratings::split_rows("名前だけ")[0], ["名前だけ", "", ""]);
+        let mut f = PartForm::for_type("diode");
+        f.name = "TEST".into();
+        f.rt_rows = ratings::join_rows(&[["順方向電圧".into(), "0.9V".into(), String::new()], [String::new(), String::new(), String::new()]]);
+        let d = f.to_def().unwrap();
+        assert_eq!(d.ratings.as_ref().unwrap().rows.len(), 1);
     }
 
     /// The leaded-part helper turns the 1N4007's drawing into a hole, pad, pitch and body, and the result is a valid part.
