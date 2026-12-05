@@ -1330,3 +1330,16 @@ fn an_opened_part_knows_its_kind() {
     assert_eq!(open("1N4148").ptype, Some(PartType::Diode));
     assert_eq!(open("2N7000").ptype, Some(PartType::Transistor));
 }
+
+/// Every preset gives a part with no errors once it has a name, and the form names that preset back.
+#[test]
+fn every_preset_starts_from_a_valid_part_and_is_named_back() {
+    for p in kind::PRESETS {
+        let mut f = PartForm::default();
+        f.apply_preset(p.id);
+        assert_eq!(f.preset_now(), Some(p.id));
+        f.name = format!("{}X", f.name);
+        let d = f.to_def().unwrap_or_else(|e| panic!("{}: {e}", p.id));
+        assert!(!d.has_errors(), "{}: {:?}", p.id, d.validate().iter().map(|i| &i.message).collect::<Vec<_>>());
+    }
+}

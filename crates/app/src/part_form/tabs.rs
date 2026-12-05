@@ -1,38 +1,74 @@
 use super::*;
 
-/// The IC's easy-make boxes: (id, the name on its button, what it makes and from what). `quick_ic` shows one at a time.
-const IC_QUICK: &[(&str, &str, &str)] = &[
-    ("opamp_box", "オペアンプ", "オペアンプのモデルを、データシートの表の値 (利得・GBW・スルーレート・オフセットなど) から作ります"),
-    ("reg_box", "3 端子レギュレータ", "固定・可変の 3 端子レギュレータ (78xx・LM317・LDO) のモデルを、表の値から作ります"),
-    ("vref_box", "電圧基準", "NR・TEMP ピンつきの電圧基準 (REF50xx など) のモデルを、表の値から作ります"),
-    ("setldo_box", "SET ピンの LDO", "SET ピンの電流で出力を決める LDO (LT3045 など) のモデルを、表の値から作ります"),
-    ("buck_box", "降圧 DC-DC", "スイッチ内蔵の降圧 DC-DC (TPS62933 など) のモデルを、表の値から作ります"),
-    ("opto_box", "フォトカプラ", "フォトカプラ (PC817 など) のモデルを、データシートのグラフから作ります"),
-    ("relay_box", "リレー", "コイル 1 つ・接点 1 つのリレーのモデルを、表の値から作ります"),
-    ("xtal_box", "水晶・発振子", "水晶・セラミック発振子のモデルを、表の値から作ります (記号の形が「水晶」になります)"),
-    ("tpl_charger", "充電 IC", "リチウムイオン充電 IC の「外から見た動き」のモデルとピンを、データシートの数字から作ります。市販の SPICE モデルが無い IC に使えます"),
-    ("tpl_logic", "ロジック IC", "入力と、出力ごとの論理式から、ロジック IC (ゲートの組み合わせ) のピンとモデルを作ります。真理値表がその場で出ます"),
+/// A template that makes the model (and, for some, the pins) from data sheet figures: the name on its button, what it
+/// makes and from what, and the symbols it suits ("ic" = a part drawn as a box). The templates do not belong to a kind
+/// of part: the ones that suit the symbol are offered first and the rest are in "ほかのひな形" (`quick_ui`).
+struct Template {
+    id: &'static str,
+    label: &'static str,
+    tip: &'static str,
+    suits: &'static [&'static str],
+    /// The preset (`kind.rs` `PRESETS`) whose symbol and pin names the template reads (a MOSFET's G・D・S); "" = any pins.
+    needs: &'static str,
+}
+
+const TEMPLATES: &[Template] = &[
+    Template { id: "passive", label: "コンデンサ・抵抗・コイル", tip: "コンデンサ・抵抗・コイルを、データシートの数値 (値・ESR・ESL・DCR など) から作ります。名前・値・説明・ピン・形も入ります", suits: &["capacitor", "electrolytic", "resistor", "inductor", ""], needs: "" },
+    Template { id: "ntc_box", label: "NTC サーミスタ", tip: "温度で抵抗が変わる NTC サーミスタのモデルを、R25 と B 定数から作ります", suits: &["resistor"], needs: "" },
+    Template { id: "diode", label: "ダイオード", tip: "ダイオード (整流・スイッチング・ショットキー・LED) のモデルを、データシートの数値から作ります", suits: &["diode", "schottky", "led"], needs: "diode" },
+    Template { id: "tvs_box", label: "TVS ダイオード", tip: "サージ・静電気を吸収する TVS ダイオードのモデルを、表の値から作ります", suits: &["tvs", "diode", "schottky", "zener"], needs: "diode" },
+    Template { id: "photodiode", label: "フォトダイオード", tip: "フォトダイオードのモデルを、データシートの表の値から作ります", suits: &["photodiode"], needs: "" },
+    Template { id: "mosfet", label: "MOSFET", tip: "MOSFET のモデルを、データシートの表の値 (VGS(th)・RDS(on)・容量) から作ります", suits: &["nmos", "pmos"], needs: "nmos" },
+    Template { id: "bjt", label: "トランジスタ", tip: "バイポーラトランジスタのモデルを、データシートのグラフの点から作ります", suits: &["npn", "pnp"], needs: "npn" },
+    Template { id: "darl_box", label: "ダーリントン", tip: "ダーリントン (TIP120 など、2 個入り) のモデルを、データシートのグラフから作ります", suits: &["npn", "pnp"], needs: "npn" },
+    Template { id: "opamp_box", label: "オペアンプ", tip: "オペアンプのモデルを、データシートの表の値 (利得・GBW・スルーレート・オフセットなど) から作ります", suits: &["opamp", "comparator", "ic"], needs: "" },
+    Template { id: "reg_box", label: "3 端子レギュレータ", tip: "固定・可変の 3 端子レギュレータ (78xx・LM317・LDO) のモデルを、表の値から作ります", suits: &["regulator", "ic"], needs: "" },
+    Template { id: "vref_box", label: "電圧基準", tip: "NR・TEMP ピンつきの電圧基準 (REF50xx など) のモデルを、表の値から作ります", suits: &["regulator", "shunt_reg", "ic"], needs: "" },
+    Template { id: "setldo_box", label: "SET ピンの LDO", tip: "SET ピンの電流で出力を決める LDO (LT3045 など) のモデルを、表の値から作ります", suits: &["regulator", "ic"], needs: "" },
+    Template { id: "buck_box", label: "降圧 DC-DC", tip: "スイッチ内蔵の降圧 DC-DC (TPS62933 など) のモデルを、表の値から作ります", suits: &["regulator", "ic"], needs: "" },
+    Template { id: "opto_box", label: "フォトカプラ", tip: "フォトカプラ (PC817 など) のモデルを、データシートのグラフから作ります", suits: &["ic"], needs: "" },
+    Template { id: "relay_box", label: "リレー", tip: "コイル 1 つ・接点 1 つのリレーのモデルを、表の値から作ります", suits: &["ic"], needs: "" },
+    Template { id: "xtal_box", label: "水晶・発振子", tip: "水晶・セラミック発振子のモデルを、表の値から作ります (記号の形が「水晶」になります)", suits: &["crystal", "ic"], needs: "" },
+    Template { id: "tpl_charger", label: "充電 IC", tip: "リチウムイオン充電 IC の「外から見た動き」のモデルとピンを、データシートの数字から作ります。市販の SPICE モデルが無い IC に使えます", suits: &["ic"], needs: "" },
+    Template { id: "tpl_logic", label: "ロジック IC", tip: "入力と、出力ごとの論理式から、ロジック IC (ゲートの組み合わせ) のピンとモデルを作ります。真理値表がその場で出ます", suits: &["ic"], needs: "" },
 ];
 
+/// The template a new part of this symbol starts with open (the one made for it).
+fn template_of(glyph: &str) -> Option<&'static str> {
+    Some(match glyph {
+        "capacitor" | "electrolytic" | "resistor" | "inductor" => "passive",
+        "diode" | "schottky" | "led" => "diode",
+        "tvs" => "tvs_box",
+        "photodiode" => "photodiode",
+        "nmos" | "pmos" => "mosfet",
+        "npn" | "pnp" => "bjt",
+        "opamp" => "opamp_box",
+        "regulator" => "reg_box",
+        "crystal" => "xtal_box",
+        _ => return None,
+    })
+}
+
 impl PartForm {
-    /// `Some(true)` once for the model box the draft filled (it opens to show what went in), else `None`.
-    fn open_box(&mut self, id: &str) -> Option<bool> {
-        self.model_box.take_if(|b| *b == id).map(|_| true)
+    /// Shows the template of this id (for scripts and screenshots); an unknown id changes nothing.
+    pub fn show_template(&mut self, id: &str) {
+        if let Some(t) = TEMPLATES.iter().find(|t| t.id == id) {
+            self.quick = Some(t.id);
+        }
     }
 
-    /// The IC's easy-make boxes, one at a time: a row of buttons names them all and the chosen one shows below (ten
-    /// folded headings in a column pushed the ratings off the screen). A click on the chosen one puts it away.
-    fn quick_ic(&mut self, ui: &mut egui::Ui, glyph: &str) {
+    /// The templates, one at a time: a row of buttons names the ones that suit the part's symbol, "ほかのひな形" lists
+    /// the rest, and the chosen one shows below. A click on the chosen one puts it away. `symbol` is the symbol the
+    /// part is drawn with ("ic" for a box of an IC, "" when nothing is known yet).
+    fn quick_ui(&mut self, ui: &mut egui::Ui, glyph: &str) {
         // the draft opens the box it filled
-        if let Some(id) = self.model_box.filter(|id| IC_QUICK.iter().any(|q| q.0 == *id)) {
+        if let Some(id) = self.model_box.take() {
             self.quick = Some(id);
-            self.model_box = None;
         }
-        let by_shape = match glyph {
-            "opamp" => Some("opamp_box"),
-            "regulator" => Some("reg_box"),
-            "crystal" => Some("xtal_box"),
-            _ => None,
+        let symbol = match glyph {
+            "" | "box" if self.ptype == Some(PartType::Ic) => "ic",
+            g if g.starts_with("gate_") || matches!(g, "ff_d" | "counter" | "shift_reg" | "seg7") => "ic",
+            g => g,
         };
         let made = [
             ("opamp_box", self.opamp.result.is_some()),
@@ -43,44 +79,82 @@ impl PartForm {
             ("opto_box", self.opto.result.is_some()),
             ("relay_box", self.relay.result.is_some()),
             ("xtal_box", self.xtal.result.is_some()),
+            ("tvs_box", self.tvs.result.is_some()),
+            ("ntc_box", self.ntc.result.is_some()),
+            ("darl_box", self.darl.result.is_some()),
             ("tpl_logic", !self.logic.message.is_empty()),
         ]
         .iter()
         .find(|m| m.1)
         .map(|m| m.0);
-        // an opened part keeps its boxes shut (its model is made already): only a new part's symbol opens one
-        let by_shape = by_shape.filter(|_| self.editing().is_none());
+        // an opened part keeps its templates shut (its model is made already, and the fields start from an example, not
+        // from the part): only a new part's symbol opens one
+        let by_shape = template_of(glyph).filter(|_| self.editing().is_none());
         let cur = self.quick.or(made).or(by_shape).filter(|id| !id.is_empty());
         ui.horizontal(|ui| {
             crate::widgets::section_heading(ui, "かんたん作成");
-            crate::icons::help(ui, "データシートの表やグラフの値を入れると、ピンとシミュレーションのモデルを作ります。作る部品を選ぶと、入力欄が下に出ます (もう一度押すと閉じます)。ここに無い IC は、定格 → ② シミュレーション → ③ ピン → ④ 部品の形 の順に入れます");
+            crate::icons::help(ui, "データシートの表やグラフの値を入れると、シミュレーションのモデル (ひな形によってはピンも) を作ります。並んでいるのは、いまの記号の形に合うひな形です。押すと入力欄が下に出て、もう一度押すと閉じます。欄の初めの値は例です。ひな形の無い部品は、定格 → ② シミュレーション → ③ ピン → ④ 部品の形 の順に入れます");
         });
+        let mut pick = None;
         ui.horizontal_wrapped(|ui| {
-            for (id, label, tip) in IC_QUICK {
-                let on = cur == Some(*id);
-                if ui.add(egui::Button::new(i18n::tr(label)).selected(on)).on_hover_text(i18n::tr(tip)).clicked() {
-                    self.quick = Some(if on { "" } else { id });
+            // the ones that suit the symbol, and the chosen one wherever it comes from
+            for t in TEMPLATES.iter().filter(|t| t.suits.contains(&symbol) || cur == Some(t.id)) {
+                let on = cur == Some(t.id);
+                if ui.add(egui::Button::new(i18n::tr(t.label)).selected(on)).on_hover_text(i18n::tr(t.tip)).clicked() {
+                    pick = Some(if on { "" } else { t.id });
                 }
             }
+            ui.menu_button(i18n::tr("ほかのひな形…"), |ui| {
+                for t in TEMPLATES.iter().filter(|t| !t.suits.contains(&symbol)) {
+                    if ui.button(i18n::tr(t.label)).on_hover_text(i18n::tr(t.tip)).clicked() {
+                        pick = Some(t.id);
+                        ui.close();
+                    }
+                }
+            })
+            .response
+            .on_hover_text(i18n::tr("いまの記号の形に合うもの以外の、全部のひな形です。ひな形は記号やパッケージとは別に選べます"));
         });
-        match cur {
-            Some("opamp_box") => self.opamp_ui(ui),
-            Some("reg_box") => self.regulator_ui(ui),
-            Some("vref_box") => self.reference_ui(ui),
-            Some("setldo_box") => self.setldo_ui(ui),
-            Some("buck_box") => self.buck_ui(ui),
-            Some("opto_box") => self.opto_ui(ui),
-            Some("relay_box") => self.relay_ui(ui),
-            Some("xtal_box") if glyph == "crystal" => self.crystal_ui(ui),
-            Some("xtal_box") => {
+        if let Some(id) = pick {
+            self.quick = Some(id);
+        }
+        let Some(t) = cur.and_then(|id| TEMPLATES.iter().find(|t| t.id == id)) else { return };
+        // a template that reads the pins by name (a MOSFET's G・D・S) on a part drawn as something else: offer its preset
+        if !t.needs.is_empty() && !t.suits.contains(&symbol) {
+            let preset = super::kind::PRESETS.iter().find(|p| p.id == t.needs).map_or("", |p| p.label);
+            ui.horizontal_wrapped(|ui| {
+                ui.colored_label(crate::theme::warn(), i18n::trf!("このひな形は「{preset}」の記号とピンの名前を使います"));
+                if ui.button(i18n::trf!("プリセット「{preset}」を入れる")).on_hover_text(i18n::tr("記号・ピン・パッケージ・本体が、そのプリセットの初期値に置き換わります (名前や定格はそのまま)")).clicked() {
+                    self.apply_preset(t.needs);
+                }
+            });
+        }
+        match t.id {
+            "passive" => self.passive_ui(ui),
+            "ntc_box" => self.ntc_ui(ui),
+            "diode" => self.diode_ui(ui),
+            "tvs_box" => self.tvs_ui(ui),
+            "photodiode" => self.photodiode_ui(ui),
+            "mosfet" => self.mosfet_ui(ui),
+            "bjt" => self.bjt_ui(ui),
+            "darl_box" => self.darlington_ui(ui),
+            "opamp_box" => self.opamp_ui(ui),
+            "reg_box" => self.regulator_ui(ui),
+            "vref_box" => self.reference_ui(ui),
+            "setldo_box" => self.setldo_ui(ui),
+            "buck_box" => self.buck_ui(ui),
+            "opto_box" => self.opto_ui(ui),
+            "relay_box" => self.relay_ui(ui),
+            "xtal_box" if glyph == "crystal" => self.crystal_ui(ui),
+            "xtal_box" => {
                 if ui.button(i18n::tr("記号を水晶にして始める")).on_hover_text(i18n::tr("記号の形を水晶にし、ピンを X1・GND・X2・GND の 4 つにします (2 端子のものは、③ ピンで 2 つに)。入力欄がここに出ます")).clicked() {
                     self.glyph = "crystal".into();
                     self.prefix = "Y".into();
                     self.pins_text = "1 X1\n2 GND\n3 X2\n4 GND".into();
                 }
             }
-            Some("tpl_charger") => self.template_ui(ui),
-            Some("tpl_logic") => self.logic_ui(ui),
+            "tpl_charger" => self.template_ui(ui),
+            "tpl_logic" => self.logic_ui(ui),
             _ => {}
         }
     }
@@ -90,8 +164,9 @@ impl PartForm {
     /// the charger template, and the other kinds just get the fields.
     pub(super) fn tab_basic(&mut self, ui: &mut egui::Ui) {
         self.kind_bar(ui);
+        // a little air under the kind bars, no line (the tab row's line is just above)
         if self.editing().is_none() {
-            ui.separator();
+            ui.add_space(6.0);
         }
         let glyph = self.glyph_now();
         let glyph = glyph.as_str();
@@ -139,69 +214,10 @@ impl PartForm {
         });
         self.sheet_record_ui(ui);
         self.sheet_candidates(ui);
-        let mosfet = self.ptype == Some(PartType::Transistor) && matches!(glyph, "nmos" | "pmos");
-        let bjt = self.ptype == Some(PartType::Transistor) && matches!(glyph, "npn" | "pnp");
-        let mut remake = true;
-        if editing && (passive || diode || mosfet || bjt) {
-            ui.add_space(6.0);
-            ui.horizontal(|ui| {
-                crate::widgets::section_heading(ui, "かんたん作成");
-                let on = self.quick == Some("discrete");
-                if ui.add(egui::Button::new(i18n::tr("データシートの値から作り直す")).selected(on)).on_hover_text(i18n::tr("この部品のモデルを、データシートの値から作り直す入力欄を出します。欄の初めの値は例で、この部品の値ではありません")).clicked() {
-                    self.quick = (!on).then_some("discrete");
-                }
-            });
-            remake = self.quick == Some("discrete");
-        }
-        if remake && (passive || diode || mosfet || bjt) {
-            ui.add_space(6.0);
-            ui.separator();
-            if diode && glyph == "photodiode" {
-                self.photodiode_ui(ui);
-            } else if diode && glyph == "tvs" {
-                crate::widgets::section_heading(ui, "かんたん作成: TVS ダイオードを表の値からつくる");
-                self.tvs_ui(ui);
-            } else if diode {
-                self.diode_ui(ui);
-                ui.add_space(4.0);
-                egui::CollapsingHeader::new(i18n::tr("TVS ダイオード (サージ・静電気の吸収) のモデルを表の値から作る")).id_salt("tvs_box").default_open(self.tvs.result.is_some()).show(ui, |ui| self.tvs_ui(ui));
-            }
-            if mosfet {
-                self.mosfet_ui(ui);
-            }
-            if bjt {
-                self.bjt_ui(ui);
-                ui.add_space(4.0);
-                let open = self.open_box("darl_box");
-                egui::CollapsingHeader::new(i18n::tr("ダーリントン (TIP120 など、2 個入り) のモデルをデータシートのグラフから作る")).id_salt("darl_box").default_open(self.darl.result.is_some()).open(open).show(ui, |ui| self.darlington_ui(ui));
-            }
-            if passive {
-                self.passive_ui(ui);
-                if self.ptype == Some(PartType::Resistor) {
-                    ui.add_space(4.0);
-                    egui::CollapsingHeader::new(i18n::tr("NTC サーミスタ (温度で抵抗が変わる) のモデルを R25 と B 定数から作る")).id_salt("ntc_box").default_open(self.ntc.result.is_some()).show(ui, |ui| self.ntc_ui(ui));
-                }
-            }
-        }
-        // a crystal: its own box whatever kind of part was chosen (an IC has it among its easy-make boxes)
-        if glyph == "crystal" && self.ptype != Some(PartType::Ic) {
-            ui.add_space(6.0);
-            crate::widgets::section_heading(ui, "かんたん作成: 水晶・セラミック発振子を表の値からつくる");
-            self.crystal_ui(ui);
-        }
-
         ui.add_space(6.0);
-        match self.ptype {
-            Some(PartType::Ic) => self.quick_ic(ui, glyph),
-            Some(PartType::Transistor | PartType::Diode | PartType::Connector) if !diode => {
-                self.order_guide(ui, "入力の順番:");
-            }
-            Some(_) => {}
-            None => {
-                crate::widgets::section_heading(ui, "かんたん作成");
-                ui.small(i18n::tr("上の「部品の種類」を選ぶと、その種類の入力欄が出ます"));
-                self.passive_ui(ui);
-            }
+        self.quick_ui(ui, glyph);
+        if !editing && matches!(self.ptype, Some(PartType::Ic | PartType::Transistor | PartType::Diode | PartType::Connector)) {
+            self.order_guide(ui, "ひな形を使わないときの順番:");
         }
         // the data sheet's figures come after the name and the easy-make box: the same order for every kind of part
         ui.add_space(8.0);

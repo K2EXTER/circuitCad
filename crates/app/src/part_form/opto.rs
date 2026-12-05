@@ -431,7 +431,6 @@ impl PartForm {
 
     pub(super) fn photodiode_ui(&mut self, ui: &mut egui::Ui) {
         use super::graph_reader::Dest;
-        crate::widgets::section_heading(ui, "かんたん作成: フォトダイオードをデータシートの表からつくる");
         crate::icons::help_small(ui, "光電流・開放電圧・暗電流・容量からモデルを作ります", "同梱の BPW34 と同じ作り方です。光の強さはシミュレーション専用のピン IRRAD (1 V = 1 mW/cm²) で与えます。ピンは A・K と IRRAD (か L) の名前で探します。IRRAD のピンが無ければ、「② シミュレーション」に入れるときに「③ ピン」へシミュレーション専用のピンとして足します (基板には出ません)");
         egui::CollapsingHeader::new(i18n::tr("考え方: どの値を使う? (はじめての人はここから)")).id_salt("pd_howto").show(ui, |ui| {
             for t in [

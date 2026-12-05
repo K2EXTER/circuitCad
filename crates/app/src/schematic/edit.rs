@@ -23,6 +23,13 @@ impl SchEditor {
         }
     }
 
+    /// Shows a template of the open form's "かんたん作成" (`--form-template <id>`, an id of `tabs.rs` `TEMPLATES`).
+    pub fn set_form_template(&mut self, id: &str) {
+        if let Some(f) = self.form.as_mut() {
+            f.show_template(id);
+        }
+    }
+
     /// Opens a library part in the part form (`--edit-part <name>`, as its 編集 button does).
     pub fn edit_part_in_form(&mut self, name: &str) {
         if let Some(d) = self.library.iter().find(|d| d.name.eq_ignore_ascii_case(name)).cloned() {

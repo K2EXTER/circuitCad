@@ -99,22 +99,17 @@ impl PartForm {
         Ok(format!("ピンとモデルを作りました{tail}。このあと、パッケージを選び (0603 など)、定格 (耐圧など) をデータシートから入れて保存します"))
     }
 
-    /// The chip part section. With a kind chosen at the top (capacitor, resistor, coil) it is shown open under its own
-    /// heading and the kind is fixed; with no kind chosen it is a folded section with its own kind selector.
+    /// The chip part template. On a part whose preset is a capacitor, resistor or coil the kind is that one; on any
+    /// other part it has its own kind selector.
     pub(super) fn passive_ui(&mut self, ui: &mut egui::Ui) {
-        if self.ptype.is_some() {
-            ui.label(egui::RichText::new(i18n::trf!("かんたん作成: {}をデータシートの数値からつくる", self.pas_kind.label())).strong());
-            self.passive_body(ui);
-        } else {
-            egui::CollapsingHeader::new(i18n::tr("チップ部品 (コンデンサ・抵抗・コイル) を、データシートの数値からつくる")).id_salt("pas_section").default_open(!self.glyph.is_empty()).show(ui, |ui| {
-                ui.horizontal(|ui| {
-                    for k in [PassiveKind::Capacitor, PassiveKind::Resistor, PassiveKind::Inductor] {
-                        ui.selectable_value(&mut self.pas_kind, k, i18n::tr(k.label()));
-                    }
-                });
-                self.passive_body(ui);
+        if !matches!(self.ptype, Some(PartType::Capacitor | PartType::Resistor | PartType::Inductor)) {
+            ui.horizontal(|ui| {
+                for k in [PassiveKind::Capacitor, PassiveKind::Resistor, PassiveKind::Inductor] {
+                    ui.selectable_value(&mut self.pas_kind, k, i18n::tr(k.label()));
+                }
             });
         }
+        self.passive_body(ui);
     }
 
     fn passive_body(&mut self, ui: &mut egui::Ui) {

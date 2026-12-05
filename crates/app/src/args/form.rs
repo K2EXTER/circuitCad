@@ -14,6 +14,9 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     if let Some(t) = a.val("--form-tab") {
         app.sch.set_form_tab(t);
     }
+    if let Some(t) = a.val("--form-template") {
+        app.sch.set_form_template(t);
+    }
     if a.has("--form-pad-edit") {
         app.sch.form_pad_edit(a.after("--form-pad-edit"));
     }

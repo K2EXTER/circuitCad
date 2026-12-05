@@ -120,7 +120,7 @@ pub struct PartForm {
     pub(super) extra_rows: Vec<padtable::ExtraRow>,
     pub(super) extra_rows_of: Option<String>,
     /// A kind clicked after the form was filled in, waiting for the answer to "overwrite?".
-    pub(super) pending_type: Option<PartType>,
+    pub(super) pending_type: Option<&'static str>,
     pub name: String,
     pub category: String,
     pub prefix: String,

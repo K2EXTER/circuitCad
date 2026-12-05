@@ -316,7 +316,6 @@ impl PartForm {
 
     pub(super) fn bjt_ui(&mut self, ui: &mut egui::Ui) {
         use super::graph_reader::Dest;
-        crate::widgets::section_heading(ui, "かんたん作成: トランジスタをデータシートのグラフからつくる");
         crate::icons::help_small(ui, "グラフの点からモデルを作ります", "データシートの代表特性のグラフ (hFE・ベースの電圧・飽和電圧・容量) の点と fT から、同梱のトランジスタと同じ作り方 (Gummel-Poon) でモデルを作り、読んだ点とのずれを並べます");
         egui::CollapsingHeader::new(i18n::tr("考え方: どのグラフを読む? (はじめての人はここから)")).id_salt("bjt_howto").show(ui, |ui| {
             for t in [

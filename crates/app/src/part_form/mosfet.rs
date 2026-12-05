@@ -194,7 +194,6 @@ impl PartForm {
     }
 
     pub(super) fn mosfet_ui(&mut self, ui: &mut egui::Ui) {
-        crate::widgets::section_heading(ui, "かんたん作成: MOSFET をデータシートの表からつくる");
         crate::icons::help_small(ui, "表の typ の値からモデルを作ります", "データシートの「電気的特性」の表の typ の値 (しきい値・オン抵抗・容量) から、同梱の MOSFET と同じ作り方 (レベル1 + 直列抵抗) でモデルを作り、表の値とのずれを並べます");
         egui::CollapsingHeader::new(i18n::tr("考え方: どの値を使う? (はじめての人はここから)")).id_salt("mos_howto").show(ui, |ui| {
             for t in [

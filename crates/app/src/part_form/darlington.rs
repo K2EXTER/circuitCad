@@ -169,7 +169,6 @@ impl PartForm {
 
     pub(super) fn darlington_ui(&mut self, ui: &mut egui::Ui) {
         use super::graph_reader::Dest;
-        crate::widgets::section_heading(ui, "かんたん作成: ダーリントンをデータシートのグラフからつくる");
         crate::icons::help_small(ui, "2 個つないだトランジスタを 1 つの回路として当てはめます", "TIP120 のような、トランジスタ 2 個と抵抗 2 本が 1 つに入った部品です。データシートの「2 個合わせた」hFE と電圧の図の点から、同梱の TIP120 と同じ作り方でモデルを作り、読んだ点とのずれを並べます");
         egui::CollapsingHeader::new(i18n::tr("考え方: どの図を読む? (はじめての人はここから)")).id_salt("darl_howto").show(ui, |ui| {
             for t in [
