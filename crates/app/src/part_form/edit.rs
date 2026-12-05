@@ -118,7 +118,58 @@ impl PartForm {
                 f.rt_life_t = num(l.temp_c);
             }
         }
+        f.kind_from_part();
         f
+    }
+
+    /// The symbol's shape as the form's choices see it: the one chosen, else (a part opened with the automatic shape)
+    /// the one its name and pins give, so that an LM358 is an op-amp here too.
+    pub(super) fn glyph_now(&self) -> String {
+        match &self.orig {
+            Some(o) if self.glyph.is_empty() => o.symbol().inferred_glyph().to_string(),
+            _ => self.glyph.clone(),
+        }
+    }
+
+    /// The kind of an opened part, from its symbol and the letter of its number: the form then offers that kind's
+    /// easy-make box and list of ratings (it showed a diode's list for an op-amp). Nothing of the part changes.
+    fn kind_from_part(&mut self) {
+        let g = self.glyph_now();
+        let by_prefix = match self.prefix.trim().to_ascii_uppercase().as_str() {
+            "U" | "IC" => Some(PartType::Ic),
+            "Q" => Some(PartType::Transistor),
+            "D" => Some(PartType::Diode),
+            "C" => Some(PartType::Capacitor),
+            "R" => Some(PartType::Resistor),
+            "L" => Some(PartType::Inductor),
+            "J" | "P" | "CN" => Some(PartType::Connector),
+            _ => None,
+        };
+        self.ptype = match g.as_str() {
+            "npn" | "pnp" | "nmos" | "pmos" => Some(PartType::Transistor),
+            "diode" | "zener" | "schottky" | "led" | "tvs" | "photodiode" => Some(PartType::Diode),
+            "capacitor" | "electrolytic" => Some(PartType::Capacitor),
+            "resistor" => Some(PartType::Resistor),
+            "inductor" => Some(PartType::Inductor),
+            _ => by_prefix,
+        };
+        match self.ptype {
+            Some(PartType::Capacitor) => {
+                self.pas_kind = PassiveKind::Capacitor;
+                self.pas_polar = g == "electrolytic";
+            }
+            Some(PartType::Resistor) => self.pas_kind = PassiveKind::Resistor,
+            Some(PartType::Inductor) => self.pas_kind = PassiveKind::Inductor,
+            Some(PartType::Ic) => {
+                let head = match g.as_str() {
+                    "opamp" | "comparator" => "オペアンプ",
+                    "regulator" | "shunt_reg" => "レギュレータ",
+                    _ => "そのほか",
+                };
+                self.rt_kind = CHECKLISTS.iter().position(|c| c.0.starts_with(head)).unwrap_or(0);
+            }
+            _ => {}
+        }
     }
 
     /// The part this form was opened from (None = a new part).

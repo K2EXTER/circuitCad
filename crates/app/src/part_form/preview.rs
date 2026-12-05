@@ -2,12 +2,13 @@ use super::*;
 
 impl PartForm {
     /// The right-hand side: the symbol and the footprint drawn to scale, what is wrong, and the save button.
-    pub(super) fn preview_pane(&mut self, ui: &mut egui::Ui, built: &Result<PartDef, String>) -> Option<PartDef> {
+    /// The right column: the symbol, the footprint and what `validate` says about the part.
+    pub(super) fn preview_pane(&mut self, ui: &mut egui::Ui, built: &Result<PartDef, String>) {
         let def = match built {
             Ok(d) => d,
             Err(e) => {
                 ui.colored_label(crate::theme::error(), i18n::tr_dyn(e));
-                return None;
+                return;
             }
         };
         crate::widgets::section_heading(ui, "回路図の記号");
@@ -21,12 +22,10 @@ impl PartForm {
         }
         let issues: Vec<Issue> = def.validate();
         // what stops the save, then what is only worth a look, each under its own small heading; an "error" here only
-        // means "cannot be saved yet" (a blank form starts with some), so it is worded as a to-do
+        // means "cannot be saved yet" (a blank form starts with some), so it is worded as a to-do. The list takes the
+        // rest of the column: the save button is in the bar under both columns and no longer moves with it
         ui.add_space(4.0);
-        if issues.is_empty() {
-            ui.colored_label(crate::theme::ok(), i18n::tr("✔ 問題は見つかりません"));
-        }
-        egui::ScrollArea::vertical().id_salt("part_form_issues").max_height(130.0).auto_shrink([false, true]).show(ui, |ui| {
+        egui::ScrollArea::vertical().id_salt("part_form_issues").auto_shrink([false, false]).show(ui, |ui| {
             for (error, head, color) in [(true, "保存の前に直すこと", crate::theme::error()), (false, "注意", crate::theme::warn())] {
                 let lines: Vec<&Issue> = issues.iter().filter(|i| i.error == error).collect();
                 if lines.is_empty() {
@@ -41,20 +40,51 @@ impl PartForm {
                 }
             }
         });
-        let ok = !def.has_errors();
-        let replaces = self.editing() == Some(def.name.as_str());
-        let (label, tip) = if replaces {
-            ("保存して上書き", "「{}」をこの内容で書き換えます。すでに回路図に置いた部品は、そのままです (新しく置く部品から変わります)。名前を変えて押すと、別の部品として追加します。エラーが残っていると押せません")
-        } else {
-            ("保存してライブラリに追加", "この部品をライブラリに保存して、すぐに回路図で使えるようにします。エラーが残っていると押せません")
-        };
-        if let Some(n) = self.editing().filter(|_| !replaces) {
-            ui.small(i18n::trf!("「{n}」から名前を変えたので、別の部品として追加します (元の部品は残ります)"));
-        }
-        if crate::widgets::primary_button_wide(ui, (!ok).then_some("エラーが残っています。上の赤い行を直すと押せます"), label).on_hover_text(i18n::tr(tip).replace("{}", &def.name)).clicked() {
-            return Some(def.clone());
-        }
-        None
+    }
+
+    /// The bar under both columns: how many notes there are (the lines are in the right column) and the save button,
+    /// always in the same place. Returns the finished part when save is pressed.
+    pub(super) fn save_bar(&mut self, ui: &mut egui::Ui, built: &Result<PartDef, String>) -> Option<PartDef> {
+        let mut saved = None;
+        ui.horizontal(|ui| {
+            let def = match built {
+                Ok(d) => d,
+                Err(_) => {
+                    ui.colored_label(crate::theme::error(), i18n::tr("入力に誤りがあります (右の赤い行)"));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        crate::widgets::unless(ui, Some("入力に誤りがあります。右の赤い行を直すと押せます"), egui::Button::new(i18n::tr("保存してライブラリに追加")));
+                    });
+                    return;
+                }
+            };
+            let issues: Vec<Issue> = def.validate();
+            let (errors, notes) = (issues.iter().filter(|i| i.error).count(), issues.iter().filter(|i| !i.error).count());
+            if errors > 0 {
+                ui.colored_label(crate::theme::error(), i18n::trf!("保存の前に直すこと {errors} 件"));
+            }
+            if notes > 0 {
+                ui.colored_label(crate::theme::warn(), i18n::trf!("注意 {notes} 件"));
+            }
+            if issues.is_empty() {
+                ui.colored_label(crate::theme::ok(), i18n::tr("✔ 問題は見つかりません"));
+            }
+            let replaces = self.editing() == Some(def.name.as_str());
+            let (label, tip) = if replaces {
+                ("保存して上書き", "「{}」をこの内容で書き換えます。すでに回路図に置いた部品は、そのままです (新しく置く部品から変わります)。名前を変えて押すと、別の部品として追加します")
+            } else {
+                ("保存してライブラリに追加", "この部品をライブラリに保存して、すぐに回路図で使えるようにします")
+            };
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let why_not = (errors > 0).then_some("直すことが残っています。右の赤い行を直すと押せます");
+                if crate::widgets::primary_button(ui, why_not, label).on_hover_text(i18n::tr(tip).replace("{}", &def.name)).clicked() {
+                    saved = Some(def.clone());
+                }
+                if let Some(n) = self.editing().filter(|_| !replaces) {
+                    ui.small(i18n::trf!("「{n}」とは別の部品として追加します")).on_hover_text(i18n::tr("名前を変えたので、元の部品は残り、新しい部品が増えます"));
+                }
+            });
+        });
+        saved
     }
 }
 

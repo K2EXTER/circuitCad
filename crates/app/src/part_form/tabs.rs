@@ -1,18 +1,88 @@
 use super::*;
 
+/// The IC's easy-make boxes: (id, the name on its button, what it makes and from what). `quick_ic` shows one at a time.
+const IC_QUICK: &[(&str, &str, &str)] = &[
+    ("opamp_box", "オペアンプ", "オペアンプのモデルを、データシートの表の値 (利得・GBW・スルーレート・オフセットなど) から作ります"),
+    ("reg_box", "3 端子レギュレータ", "固定・可変の 3 端子レギュレータ (78xx・LM317・LDO) のモデルを、表の値から作ります"),
+    ("vref_box", "電圧基準", "NR・TEMP ピンつきの電圧基準 (REF50xx など) のモデルを、表の値から作ります"),
+    ("setldo_box", "SET ピンの LDO", "SET ピンの電流で出力を決める LDO (LT3045 など) のモデルを、表の値から作ります"),
+    ("buck_box", "降圧 DC-DC", "スイッチ内蔵の降圧 DC-DC (TPS62933 など) のモデルを、表の値から作ります"),
+    ("opto_box", "フォトカプラ", "フォトカプラ (PC817 など) のモデルを、データシートのグラフから作ります"),
+    ("relay_box", "リレー", "コイル 1 つ・接点 1 つのリレーのモデルを、表の値から作ります"),
+    ("xtal_box", "水晶・発振子", "水晶・セラミック発振子のモデルを、表の値から作ります (記号の形が「水晶」になります)"),
+    ("tpl_charger", "充電 IC", "リチウムイオン充電 IC の「外から見た動き」のモデルとピンを、データシートの数字から作ります。市販の SPICE モデルが無い IC に使えます"),
+    ("tpl_logic", "ロジック IC", "入力と、出力ごとの論理式から、ロジック IC (ゲートの組み合わせ) のピンとモデルを作ります。真理値表がその場で出ます"),
+];
+
 impl PartForm {
     /// `Some(true)` once for the model box the draft filled (it opens to show what went in), else `None`.
     fn open_box(&mut self, id: &str) -> Option<bool> {
         self.model_box.take_if(|b| *b == id).map(|_| true)
     }
 
-    /// The voltage reference, SET-pin LDO (`refldo.rs`) and buck converter (`buck_form.rs`) boxes, open when made.
-    fn refldo_boxes(&mut self, ui: &mut egui::Ui) {
-        let (vref, setldo) = (self.open_box("vref_box"), self.open_box("setldo_box"));
-        egui::CollapsingHeader::new(i18n::tr("電圧基準 (REF50xx など、NR・TEMP ピンつき) のモデルを表の値から作る")).id_salt("vref_box").default_open(self.vref.result.is_some()).open(vref).show(ui, |ui| self.reference_ui(ui));
-        egui::CollapsingHeader::new(i18n::tr("SET ピンの電流で出力を決める LDO (LT3045 など) のモデルを表の値から作る")).id_salt("setldo_box").default_open(self.setldo.result.is_some()).open(setldo).show(ui, |ui| self.setldo_ui(ui));
-        let buck = self.open_box("buck_box");
-        egui::CollapsingHeader::new(i18n::tr("スイッチ内蔵の降圧 DC-DC (TPS62933 など) のモデルを表の値から作る")).id_salt("buck_box").default_open(self.buck.result.is_some()).open(buck).show(ui, |ui| self.buck_ui(ui));
+    /// The IC's easy-make boxes, one at a time: a row of buttons names them all and the chosen one shows below (ten
+    /// folded headings in a column pushed the ratings off the screen). A click on the chosen one puts it away.
+    fn quick_ic(&mut self, ui: &mut egui::Ui, glyph: &str) {
+        // the draft opens the box it filled
+        if let Some(id) = self.model_box.filter(|id| IC_QUICK.iter().any(|q| q.0 == *id)) {
+            self.quick = Some(id);
+            self.model_box = None;
+        }
+        let by_shape = match glyph {
+            "opamp" => Some("opamp_box"),
+            "regulator" => Some("reg_box"),
+            "crystal" => Some("xtal_box"),
+            _ => None,
+        };
+        let made = [
+            ("opamp_box", self.opamp.result.is_some()),
+            ("reg_box", self.reg.result.is_some()),
+            ("vref_box", self.vref.result.is_some()),
+            ("setldo_box", self.setldo.result.is_some()),
+            ("buck_box", self.buck.result.is_some()),
+            ("opto_box", self.opto.result.is_some()),
+            ("relay_box", self.relay.result.is_some()),
+            ("xtal_box", self.xtal.result.is_some()),
+            ("tpl_logic", !self.logic.message.is_empty()),
+        ]
+        .iter()
+        .find(|m| m.1)
+        .map(|m| m.0);
+        // an opened part keeps its boxes shut (its model is made already): only a new part's symbol opens one
+        let by_shape = by_shape.filter(|_| self.editing().is_none());
+        let cur = self.quick.or(made).or(by_shape).filter(|id| !id.is_empty());
+        ui.horizontal(|ui| {
+            crate::widgets::section_heading(ui, "かんたん作成");
+            crate::icons::help(ui, "データシートの表やグラフの値を入れると、ピンとシミュレーションのモデルを作ります。作る部品を選ぶと、入力欄が下に出ます (もう一度押すと閉じます)。ここに無い IC は、定格 → ② シミュレーション → ③ ピン → ④ 部品の形 の順に入れます");
+        });
+        ui.horizontal_wrapped(|ui| {
+            for (id, label, tip) in IC_QUICK {
+                let on = cur == Some(*id);
+                if ui.add(egui::Button::new(i18n::tr(label)).selected(on)).on_hover_text(i18n::tr(tip)).clicked() {
+                    self.quick = Some(if on { "" } else { id });
+                }
+            }
+        });
+        match cur {
+            Some("opamp_box") => self.opamp_ui(ui),
+            Some("reg_box") => self.regulator_ui(ui),
+            Some("vref_box") => self.reference_ui(ui),
+            Some("setldo_box") => self.setldo_ui(ui),
+            Some("buck_box") => self.buck_ui(ui),
+            Some("opto_box") => self.opto_ui(ui),
+            Some("relay_box") => self.relay_ui(ui),
+            Some("xtal_box") if glyph == "crystal" => self.crystal_ui(ui),
+            Some("xtal_box") => {
+                if ui.button(i18n::tr("記号を水晶にして始める")).on_hover_text(i18n::tr("記号の形を水晶にし、ピンを X1・GND・X2・GND の 4 つにします (2 端子のものは、③ ピンで 2 つに)。入力欄がここに出ます")).clicked() {
+                    self.glyph = "crystal".into();
+                    self.prefix = "Y".into();
+                    self.pins_text = "1 X1\n2 GND\n3 X2\n4 GND".into();
+                }
+            }
+            Some("tpl_charger") => self.template_ui(ui),
+            Some("tpl_logic") => self.logic_ui(ui),
+            _ => {}
+        }
     }
 
     /// The ① basic information tab. What is offered depends on the kind chosen at the top: a capacitor, resistor or
@@ -20,12 +90,17 @@ impl PartForm {
     /// the charger template, and the other kinds just get the fields.
     pub(super) fn tab_basic(&mut self, ui: &mut egui::Ui) {
         self.kind_bar(ui);
-        ui.separator();
+        if self.editing().is_none() {
+            ui.separator();
+        }
+        let glyph = self.glyph_now();
+        let glyph = glyph.as_str();
         let passive = matches!(self.ptype, Some(PartType::Capacitor | PartType::Resistor | PartType::Inductor));
-        let diode = self.ptype == Some(PartType::Diode) && self.glyph != "zener";
-        if passive {
+        let diode = self.ptype == Some(PartType::Diode) && glyph != "zener";
+        let editing = self.editing().is_some();
+        if !editing && passive {
             crate::icons::help_small(ui, "名前・値・説明は自動で入ります", "下の「部品を作る」を押すと、名前・値・説明が自動で入ります。直してもかまいません");
-        } else if diode {
+        } else if !editing && diode {
             crate::icons::help_small(ui, "部品名はモデルの名前にも使います", "部品名は、モデルの名前にも使います。先に入れてください (例: 1N4007)");
         }
         // the fields take the width of the column (the label column is about 150 px), not egui's narrow default
@@ -64,14 +139,26 @@ impl PartForm {
         });
         self.sheet_record_ui(ui);
         self.sheet_candidates(ui);
-        let mosfet = self.ptype == Some(PartType::Transistor) && matches!(self.glyph.as_str(), "nmos" | "pmos");
-        let bjt = self.ptype == Some(PartType::Transistor) && matches!(self.glyph.as_str(), "npn" | "pnp");
-        if passive || diode || mosfet || bjt {
+        let mosfet = self.ptype == Some(PartType::Transistor) && matches!(glyph, "nmos" | "pmos");
+        let bjt = self.ptype == Some(PartType::Transistor) && matches!(glyph, "npn" | "pnp");
+        let mut remake = true;
+        if editing && (passive || diode || mosfet || bjt) {
+            ui.add_space(6.0);
+            ui.horizontal(|ui| {
+                crate::widgets::section_heading(ui, "かんたん作成");
+                let on = self.quick == Some("discrete");
+                if ui.add(egui::Button::new(i18n::tr("データシートの値から作り直す")).selected(on)).on_hover_text(i18n::tr("この部品のモデルを、データシートの値から作り直す入力欄を出します。欄の初めの値は例で、この部品の値ではありません")).clicked() {
+                    self.quick = (!on).then_some("discrete");
+                }
+            });
+            remake = self.quick == Some("discrete");
+        }
+        if remake && (passive || diode || mosfet || bjt) {
             ui.add_space(6.0);
             ui.separator();
-            if diode && self.glyph == "photodiode" {
+            if diode && glyph == "photodiode" {
                 self.photodiode_ui(ui);
-            } else if diode && self.glyph == "tvs" {
+            } else if diode && glyph == "tvs" {
                 crate::widgets::section_heading(ui, "かんたん作成: TVS ダイオードを表の値からつくる");
                 self.tvs_ui(ui);
             } else if diode {
@@ -96,8 +183,8 @@ impl PartForm {
                 }
             }
         }
-        // a crystal: its own box whatever kind of part was chosen
-        if self.glyph == "crystal" {
+        // a crystal: its own box whatever kind of part was chosen (an IC has it among its easy-make boxes)
+        if glyph == "crystal" && self.ptype != Some(PartType::Ic) {
             ui.add_space(6.0);
             crate::widgets::section_heading(ui, "かんたん作成: 水晶・セラミック発振子を表の値からつくる");
             self.crystal_ui(ui);
@@ -105,58 +192,25 @@ impl PartForm {
 
         ui.add_space(6.0);
         match self.ptype {
-            Some(PartType::Ic) => {
-                ui.label(egui::RichText::new(i18n::tr("かんたん作成 (ひな形)")).strong());
-                // the op-amp and regulator boxes open by themselves for those symbols; for another IC they wait closed
-                match self.glyph.as_str() {
-                    "opamp" => self.opamp_ui(ui),
-                    "regulator" => {
-                        self.regulator_ui(ui);
-                        self.refldo_boxes(ui);
-                    }
-                    _ => {
-                        let (opamp, opto, reg) = (self.open_box("opamp_box"), self.open_box("opto_box"), self.open_box("reg_box"));
-                        egui::CollapsingHeader::new(i18n::tr("オペアンプのモデルをデータシートの値から作る")).id_salt("opamp_box").open(opamp).show(ui, |ui| self.opamp_ui(ui));
-                        egui::CollapsingHeader::new(i18n::tr("3 端子レギュレータのモデルをデータシートの値から作る")).id_salt("reg_box").open(reg).show(ui, |ui| self.regulator_ui(ui));
-                        egui::CollapsingHeader::new(i18n::tr("フォトカプラ (PC817 など) のモデルをデータシートのグラフから作る")).id_salt("opto_box").default_open(self.opto.result.is_some()).open(opto).show(ui, |ui| self.opto_ui(ui));
-                        self.refldo_boxes(ui);
-                        let relay = self.open_box("relay_box");
-                        egui::CollapsingHeader::new(i18n::tr("リレー (コイル 1 つ・接点 1 つ) のモデルを表の値から作る")).id_salt("relay_box").default_open(self.relay.result.is_some()).open(relay).show(ui, |ui| self.relay_ui(ui));
-                        if self.glyph != "crystal" {
-                            egui::CollapsingHeader::new(i18n::tr("水晶・セラミック発振子のモデルを表の値から作る (記号の形を「水晶」に)")).id_salt("xtal_box").default_open(self.xtal.result.is_some()).show(ui, |ui| {
-                                if ui.button(i18n::tr("記号を水晶にして始める")).on_hover_text(i18n::tr("記号の形を水晶にし、ピンを X1・GND・X2・GND の 4 つにします (2 端子のものは、③ ピンで 2 つにします)")).clicked() {
-                                    self.glyph = "crystal".into();
-                                    self.prefix = "Y".into();
-                                    self.pins_text = "1 X1
-2 GND
-3 X2
-4 GND".into();
-                                }
-                            });
-                        }
-                    }
-                }
-                self.template_ui(ui);
-                self.logic_ui(ui);
-                self.order_guide(ui, "ほかの IC の入力の順番:");
-            }
+            Some(PartType::Ic) => self.quick_ic(ui, glyph),
             Some(PartType::Transistor | PartType::Diode | PartType::Connector) if !diode => {
                 self.order_guide(ui, "入力の順番:");
             }
             Some(_) => {}
             None => {
-                ui.label(egui::RichText::new(i18n::tr("かんたん作成 (テンプレート)")).strong());
-                crate::icons::help_small(ui, "種類で入力欄が変わります", "上の「部品の種類」を選ぶと、その種類に合わせた入力欄に変わります。チップ部品や充電IC は、データシートの数字を入れるだけで、下の欄を自動で埋められます");
+                crate::widgets::section_heading(ui, "かんたん作成");
+                ui.small(i18n::tr("上の「部品の種類」を選ぶと、その種類の入力欄が出ます"));
                 self.passive_ui(ui);
-                self.template_ui(ui);
             }
         }
         // the data sheet's figures come after the name and the easy-make box: the same order for every kind of part
         ui.add_space(8.0);
         ui.separator();
-        egui::CollapsingHeader::new(egui::RichText::new(i18n::tr("データシートの数字 (定格)")).strong()).id_salt("ratings_section").default_open(true).show(ui, |ui| {
-            self.tab_ratings(ui);
+        ui.horizontal(|ui| {
+            crate::widgets::section_heading(ui, "データシートの数字 (定格)");
+            crate::icons::help(ui, "部品を追加するときは、メーカーのデータシートを開いて調べます。見る表は 2 つです: 「絶対最大定格 (Absolute Maximum Ratings)」 = 超えると壊れる値、「電気的特性 (Electrical Characteristics)」 = 動作中の代表的な値。調べて入れておくと、回路のシミュレーション結果と比べて、超えそうなときに警告できます");
         });
+        self.tab_ratings(ui);
     }
 
     /// "What to fill in next": the order of the tabs as links that open them, in a box (like the sections of ④) so that
@@ -180,7 +234,6 @@ impl PartForm {
 
     /// The data sheet's ratings, the last part of the first tab.
     pub(super) fn tab_ratings(&mut self, ui: &mut egui::Ui) {
-            crate::icons::help_label(ui, "データシートの調べ方", "部品を追加するときは、メーカーのデータシートを開いて調べます。見る表は 2 つです: 「絶対最大定格 (Absolute Maximum Ratings)」 = 超えると壊れる値、「電気的特性 (Electrical Characteristics)」 = 動作中の代表的な値。調べて入れておくと、回路のシミュレーション結果と比べて、超えそうなときに警告できます");
             // the kind chosen at the top decides which items to look up; only an IC (op-amp, regulator ...) or no choice
             // at all leaves the question open
             let decided = self.checklist_for_type();
@@ -202,10 +255,10 @@ impl PartForm {
                         }
                     }).response.on_hover_text(i18n::tr("選ぶと、その種類で調べるとよい項目が出ます"));
                 }
-            });
-            if crate::widgets::primary_button_wide(ui, None, "調べる項目のチェックリストを入れる").on_hover_text(i18n::tr("下の「そのほかの情報」に、調べる項目を並べます。データシートを見て、値を書き込んでください (すでに書いた行は、そのまま残ります)")).clicked() {
+            if ui.button(i18n::tr("チェックリストを入れる")).on_hover_text(i18n::tr("下の「そのほかの情報」に、調べる項目を並べます。データシートを見て、値を書き込んでください (すでに書いた行は、そのまま残ります)")).clicked() {
                 self.rt_rows = merge_checklist(&self.rt_rows, self.rt_kind);
             }
+            });
             ui.label(egui::RichText::new(i18n::tr(CHECKLISTS[self.rt_kind.min(CHECKLISTS.len() - 1)].1)).weak());
             egui::Grid::new("part_ratings_grid").num_columns(3).show(ui, |ui| {
                 ui.label(i18n::tr("最大電圧 [V]")).on_hover_text(i18n::tr("部品にかけてよい最大の電圧。ダイオードなら逆耐圧 (VRRM)、トランジスタなら Vce の最大 (VCEO)、MOSFET なら Vds の最大"));
@@ -232,9 +285,12 @@ impl PartForm {
                 ui.label(i18n::tr("熱抵抗 θja [K/W]")).on_hover_text(i18n::tr("接合部 (部品の中) から空気までの熱抵抗。データシートの「Thermal Resistance, Junction to Ambient」(RθJA)。最小のパッド (リード部品は空中) で測った値を入れます。自己発熱の計算で、回路図の部品の θ を空にしたとき、この値を使います (基板の銅の効きは、基板から足します)。大きい基板 (JEDEC 2s2p・1 in² の銅) の値は、ここに入れません"));
                 ui.add(egui::TextEdit::singleline(&mut self.rt_ja).desired_width(80.0).min_size(egui::vec2(80.0, 0.0))).on_hover_text(i18n::tr("例: 200 (TO-92) / 62 (TO-220)"));
                 ui.end_row();
+                // a crystal's figure: only on a crystal, a part that has it, or a part whose kind is still open
+                if self.glyph_now() == "crystal" || !self.rt_load.trim().is_empty() || self.ptype.is_none() {
                 ui.label(i18n::tr("負荷容量 CL [pF] (水晶)")).on_hover_text(i18n::tr("水晶のデータシートの「Load Capacitance」(CL)。水晶の部品だけに入れます。ERC が、水晶の両端から GND へのコンデンサ 2 個 (と浮遊容量 約 5pF) がこの値になっているかを見ます"));
                 ui.add(egui::TextEdit::singleline(&mut self.rt_load).desired_width(80.0).min_size(egui::vec2(80.0, 0.0))).on_hover_text(i18n::tr("例: 18 / 12 / 8"));
                 ui.end_row();
+                }
             });
             if self.sheet.has_doc() {
                 if ui
@@ -284,12 +340,12 @@ impl PartForm {
             let (max_given, rows_given, rows_open) = self.ratings_progress();
             let summary = format!("入力済み: 最大定格 {max_given} / 3 項目、そのほかの情報 {rows_given} 行{}", if rows_open > 0 { format!(" (まだ調べていない項目 {rows_open} 行)") } else { String::new() });
             if max_given == 0 && rows_given == 0 {
-                ui.colored_label(crate::theme::warn(), i18n::tr("データシートの情報が空です。空のまま保存もできますが、定格のチェックと「部品選びのヒント」が使えません。データシートを開いて、調べてみましょう"));
+                ui.colored_label(crate::theme::warn(), i18n::tr("定格がまだ空です")).on_hover_text(i18n::tr("空のまま保存もできますが、定格のチェックと「部品選びのヒント」が使えません。データシートを開いて、調べてみましょう"));
             } else {
                 ui.label(i18n::tr_dyn(&summary));
             }
             if self.datasheet.trim().is_empty() && (max_given > 0 || rows_given > 0) {
-                ui.colored_label(crate::theme::warn(), i18n::tr("データシートの URL が空です。調べた元を残しておくと、あとで見返せます (上の「データシートURL」)"));
+                ui.colored_label(crate::theme::warn(), i18n::tr("データシートの URL が空です")).on_hover_text(i18n::tr("調べた元を残しておくと、あとで見返せます (上の「データシートURL」)"));
             }
     }
 

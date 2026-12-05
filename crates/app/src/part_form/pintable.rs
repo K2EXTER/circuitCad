@@ -252,10 +252,7 @@ impl PartForm {
         let n = rows.len();
         let numbers: Vec<String> = rows.iter().map(|r| r.number.clone()).collect();
         ui.horizontal_wrapped(|ui| {
-            crate::icons::help_label(ui, "ピン", "1行が1本のピンです。番号はパッケージのパッドの番号 (データシートのピン番号)、名前は回路図に出る名前です。向きは記号のどちらの辺に出すかで、「自動」なら前半が左、後半が右になります。NC は未接続のピンです");
-            if !roles.is_empty() {
-                ui.small(i18n::tr("「モデルの端子」は、貼った SPICE モデルの端子が、どのピンにあたるかです (選ばないピンは、シミュレーションではどこにもつながりません)"));
-            }
+            crate::icons::help_label(ui, "ピン", "1行が1本のピンです。番号はパッケージのパッドの番号 (データシートのピン番号)、名前は回路図に出る名前です。向きは記号のどちらの辺に出すかで、「自動」なら前半が左、後半が右になります。NC は未接続のピンです。「モデルの端子」は、貼った SPICE モデルの端子が、どのピンにあたるかです (選ばないピンは、シミュレーションではどこにもつながりません)");
         });
         egui::Grid::new("pin_table").num_columns(if roles.is_empty() { 8 } else { 9 }).spacing([8.0, 4.0]).striped(true).show(ui, |ui| {
             ui.small("");

@@ -241,6 +241,9 @@ pub struct PartForm {
     pub pd: opto::PhotodiodeInput,
     /// A model box the draft filled, to open once (its id: "opamp_box", "opto_box", "darl_box").
     model_box: Option<&'static str>,
+    /// The IC's easy-make box shown (`tabs.rs` `IC_QUICK`): None = the one the part's symbol or a made model suggests,
+    /// Some("") = put away by a click.
+    quick: Option<&'static str>,
     /// The logic IC box: inputs and one Boolean expression per output (`logic.rs`).
     pub logic: logic::LogicInput,
     /// The leaded-part helper of the package tab: lead diameter, body length / diameter (axial) or lead spacing (radial), in mm as typed.
@@ -458,6 +461,7 @@ impl Default for PartForm {
             coil_lineup: Default::default(),
             darl: Default::default(),
             model_box: None,
+            quick: None,
             opto: Default::default(),
             pd: Default::default(),
             logic: Default::default(),
@@ -634,13 +638,15 @@ impl PartForm {
                 });
             });
         });
-        ui.separator();
+        // no separator here: the tab row draws its own line (two lines sat 8 px apart)
+        ui.add_space(4.0);
         self.sheet.message(ui);
         self.pick_message(ui);
         // the two columns fill the window's height (a fixed height left the bottom of a long tab cut off above
         // empty space when the window was taller, and hid more of it when the window was shorter)
+        // the save bar first, at the bottom of the window: the columns take what is left above it
+        let saved = egui::Panel::bottom("part_form_save").resizable(false).show(ui, |ui| self.save_bar(ui, &built)).inner;
         let h = (ui.available_height() - 4.0).max(280.0);
-        let mut saved = None;
         ui.horizontal_top(|ui| {
             let right_w = 370.0;
             // the window may be dragged wider; the form keeps to a width where nothing stretches across the screen
@@ -660,7 +666,7 @@ impl PartForm {
             ui.separator();
             ui.allocate_ui_with_layout(Vec2::new(right_w, h), egui::Layout::top_down(egui::Align::Min), |ui| {
                 ui.set_width(right_w);
-                saved = self.preview_pane(ui, &built);
+                self.preview_pane(ui, &built);
             });
         });
         saved

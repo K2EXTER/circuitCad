@@ -349,7 +349,6 @@ impl PartForm {
 
     pub(super) fn opto_ui(&mut self, ui: &mut egui::Ui) {
         use super::graph_reader::Dest;
-        crate::widgets::section_heading(ui, "かんたん作成: フォトカプラをデータシートのグラフからつくる");
         crate::icons::help_small(ui, "LED と出力のトランジスタの点からモデルを作ります", "PC817 のような、LED とフォトトランジスタが 1 つに入った部品です。LED の順方向の図・出力の図の点と、表の CTR・飽和電圧・カットオフ周波数から、同梱の PC817 と同じ作り方でモデルを作り、読んだ点とのずれを並べます。ピンは A・K (LED) と C・E (出力) の名前で探します");
         egui::CollapsingHeader::new(i18n::tr("考え方: どの図を読む? (はじめての人はここから)")).id_salt("opto_howto").show(ui, |ui| {
             for t in [

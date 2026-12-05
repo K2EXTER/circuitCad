@@ -62,7 +62,7 @@ KiCad の回路図 (.kicad_sch) ではありません。KiCad 6 以降で保存�
 glyph (コンデンサ・抵抗・コイルの記号) は、左右に 1 本ずつの 2 ピンの部品だけに使えます	glyph (the capacitor/resistor/inductor symbol) can only be used for 2-pin parts with one pin on each side
 glyph「{}」は capacitor / electrolytic / resistor / inductor / {} のどれかにしてください	glyph "{}" must be one of capacitor / electrolytic / resistor / inductor / {}
 ピン {} ({}) に対応するパッドがパッケージにありません	The package has no pad for pin {} ({})
-パッド {} は記号のピンに対応していません (サーマルパッド等なら問題ありません)	Pad {} does not match any symbol pin (fine if it is a thermal pad or similar)
+パッド {} は記号のピンにありません (放熱パッドや使わないピンなら、このままで)	Pad {} is not among the symbol's pins (fine for a thermal pad or an unused pin)
 sim.pins の {p} が記号のピンにありません	{p} in sim.pins is not a symbol pin
 sim.element (D, Q, M, J など) が必要です	sim.element (D, Q, M, J, etc.) is required
 sim.text に .model {} がありません	sim.text has no .model {}

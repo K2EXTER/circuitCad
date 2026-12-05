@@ -284,10 +284,10 @@ impl PartDef {
                         err(format!("ピン {} ({}) に対応するパッドがパッケージにありません", p.number, p.name));
                     }
                 }
-                for pad in &fp.pads {
-                    if !self.pins.iter().any(|p| p.number == pad.pin) {
-                        warns.push(format!("パッド {} は記号のピンに対応していません (サーマルパッド等なら問題ありません)", pad.pin));
-                    }
+                // one line for all of them (an 8-pin package with one op-amp drawn gave three lines)
+                let loose: Vec<&str> = fp.pads.iter().filter(|pad| !self.pins.iter().any(|p| p.number == pad.pin)).map(|pad| pad.pin.as_str()).collect();
+                if !loose.is_empty() {
+                    warns.push(format!("パッド {} は記号のピンにありません (放熱パッドや使わないピンなら、このままで)", loose.join("・")));
                 }
             }
         }

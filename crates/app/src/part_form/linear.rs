@@ -593,7 +593,6 @@ impl PartForm {
     }
 
     pub(super) fn opamp_ui(&mut self, ui: &mut egui::Ui) {
-        crate::widgets::section_heading(ui, "かんたん作成: オペアンプをデータシートの表からつくる");
         crate::icons::help_small(ui, "表の typ の値からモデルを作ります", "データシートの「電気的特性」の表の typ の値を、同梱のオペアンプ (LM358・TL072 など) と同じひな形に入れてモデルを作ります。データシートとどれだけ合うかは、同梱の部品で確かめてあります (docs/models/opamps.md)");
         egui::CollapsingHeader::new(i18n::tr("考え方: どの値を使う? (はじめての人はここから)")).id_salt("opamp_howto").show(ui, |ui| {
             for t in [
@@ -688,7 +687,6 @@ impl PartForm {
     }
 
     pub(super) fn regulator_ui(&mut self, ui: &mut egui::Ui) {
-        crate::widgets::section_heading(ui, "かんたん作成: 3 端子レギュレータをデータシートの表からつくる");
         crate::icons::help_small(ui, "表の typ の値からモデルを作ります", "データシートの表の typ の値を、同梱のレギュレータ (78xx・AMS1117・LM317 など) と同じひな形に入れてモデルを作ります。表の行の名前は会社ごとにまちまちなので、値はデータシートを見ながら入れます (PDF の数字はクリックで拾えます)");
         egui::CollapsingHeader::new(i18n::tr("考え方: どの値を使う? (はじめての人はここから)")).id_salt("reg_howto").show(ui, |ui| {
             for t in [

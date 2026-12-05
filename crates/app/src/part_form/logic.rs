@@ -404,9 +404,7 @@ C = A & B".into();
     }
 
     pub(super) fn logic_ui(&mut self, ui: &mut egui::Ui) {
-        // open once something was made (so the result shows), closed at first like the other templates
-        let open = !self.logic.message.is_empty();
-        egui::CollapsingHeader::new(i18n::tr("論理式からピンとモデルを作る (ロジック IC)")).id_salt("tpl_logic").default_open(open).show(ui, |ui| {
+        {
             ui.horizontal_wrapped(|ui| {
                 ui.label(i18n::tr("例から始める:"));
                 let examples = [
@@ -481,9 +479,7 @@ C = A & B".into();
                     ui.small(i18n::tr_dyn(&self.logic.message));
                 }
             });
-        })
-        .header_response
-        .on_hover_text(i18n::tr("入力と、出力ごとの論理式を書くだけで、ロジック IC (ゲートの組み合わせ) の部品を作ります。真理値表が自動で出るので、式が合っているか確かめられます"));
+        }
     }
 }
 

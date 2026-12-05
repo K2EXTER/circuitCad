@@ -1311,3 +1311,22 @@ fn a_draft_takes_the_pin_drawing_when_the_table_differs() {
     assert!(f.pin_ref.is_none());
     assert!(done.iter().any(|l| l.contains("ピン配置の図")), "{done:?}");
 }
+
+/// An opened part knows its kind, so the form offers that kind's ratings list and easy-make box (an LM358 showed a
+/// diode's list): from the symbol the part is drawn with, else from the letter of its number.
+#[test]
+fn an_opened_part_knows_its_kind() {
+    let open = |want: &str| {
+        let (_, text) = part_lib::EXAMPLES.iter().find(|(_, t)| serde_json::from_str::<PartDef>(t).is_ok_and(|d| d.name == want)).unwrap_or_else(|| panic!("no {want}"));
+        PartForm::from_def(&serde_json::from_str(text).unwrap())
+    };
+    let f = open("LM358");
+    assert_eq!(f.ptype, Some(PartType::Ic));
+    assert_eq!(f.glyph_now(), "opamp");
+    assert!(CHECKLISTS[f.rt_kind].0.starts_with("オペアンプ"));
+    let f = open("CE_100u_16V");
+    assert_eq!(f.ptype, Some(PartType::Capacitor));
+    assert!(f.pas_polar);
+    assert_eq!(open("1N4148").ptype, Some(PartType::Diode));
+    assert_eq!(open("2N7000").ptype, Some(PartType::Transistor));
+}
