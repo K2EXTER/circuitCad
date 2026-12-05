@@ -244,6 +244,9 @@ pub struct PartForm {
     /// The IC's easy-make box shown (`tabs.rs` `IC_QUICK`): None = the one the part's symbol or a made model suggests,
     /// Some("") = put away by a click.
     quick: Option<&'static str>,
+    /// The row of "作る部品" chosen (`kind.rs` `ROWS`) and what is typed in its search box.
+    row_id: Option<&'static str>,
+    row_search: String,
     /// The logic IC box: inputs and one Boolean expression per output (`logic.rs`).
     pub logic: logic::LogicInput,
     /// The leaded-part helper of the package tab: lead diameter, body length / diameter (axial) or lead spacing (radial), in mm as typed.
@@ -462,6 +465,8 @@ impl Default for PartForm {
             darl: Default::default(),
             model_box: None,
             quick: None,
+            row_id: None,
+            row_search: String::new(),
             opto: Default::default(),
             pd: Default::default(),
             logic: Default::default(),

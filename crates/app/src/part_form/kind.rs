@@ -6,41 +6,105 @@ use super::*;
 pub(super) struct Preset {
     pub id: &'static str,
     pub label: &'static str,
-    /// The heading it is listed under.
-    pub group: &'static str,
     pub tip: &'static str,
     pub kind: PartType,
 }
 
 pub(super) const PRESETS: &[Preset] = &[
-    Preset { id: "ic", label: "IC", group: "IC", kind: PartType::Ic, tip: "オペアンプ・レギュレータ・マイコンなど。足が2列に並ぶ (SOIC・DIP) 形を例に、ピン・パッケージ・本体の外形が入ります。QFN や放熱パッドは「④ 部品の形」で選びます" },
-    Preset { id: "npn", label: "NPN トランジスタ", group: "トランジスタ", kind: PartType::Transistor, tip: "ベース電流でコレクタ→エミッタの電流を制御する。負荷を GND 側で切り替える。足が1列の形 (TO-92 など) を例に入ります" },
-    Preset { id: "pnp", label: "PNP トランジスタ", group: "トランジスタ", kind: PartType::Transistor, tip: "NPN と電流の向きが逆。電源側で切り替える" },
-    Preset { id: "nmos", label: "Nch MOSFET", group: "トランジスタ", kind: PartType::Transistor, tip: "ゲート電圧で制御。大電流のスイッチに向く" },
-    Preset { id: "pmos", label: "Pch MOSFET", group: "トランジスタ", kind: PartType::Transistor, tip: "N チャネルと極性が逆。電源側で切り替える" },
-    Preset { id: "diode", label: "整流・スイッチングダイオード", group: "ダイオード", kind: PartType::Diode, tip: "電流を一方向に流す。足が2本の形 (DO-35 など) を例に入り、カソードの棒も付きます" },
-    Preset { id: "schottky", label: "ショットキーダイオード", group: "ダイオード", kind: PartType::Diode, tip: "順方向の電圧降下が小さい。棒の両端が S 形の記号" },
-    Preset { id: "zener", label: "ツェナーダイオード", group: "ダイオード", kind: PartType::Diode, tip: "逆向きで電圧を一定に保つ。棒の両端が Z 形の記号" },
-    Preset { id: "ceramic", label: "積層セラミックコンデンサ", group: "コンデンサ", kind: PartType::Capacitor, tip: "チップ部品。小さくて高い周波数に強い。極性なし。電圧がかかると容量が減ります" },
-    Preset { id: "electrolytic", label: "電解コンデンサ", group: "コンデンサ", kind: PartType::Capacitor, tip: "リード付きの円筒形。容量が大きく、電源の平滑に使う。極性があり、ESR は大きめ" },
-    Preset { id: "tantalum", label: "タンタルコンデンサ", group: "コンデンサ", kind: PartType::Capacitor, tip: "小さくて容量が大きい。極性があり、耐圧に余裕を見ないと壊れます" },
-    Preset { id: "film", label: "フィルムコンデンサ", group: "コンデンサ", kind: PartType::Capacitor, tip: "リード付きの箱形。極性なし。ESR・ESL が小さく、容量が安定します" },
-    Preset { id: "r_chip", label: "チップ抵抗", group: "抵抗・コイル", kind: PartType::Resistor, tip: "面実装の小さい抵抗 (0603・0805 など)" },
-    Preset { id: "r_lead", label: "リード付き抵抗", group: "抵抗・コイル", kind: PartType::Resistor, tip: "足を基板の穴に通す抵抗" },
-    Preset { id: "l_chip", label: "チップコイル", group: "抵抗・コイル", kind: PartType::Inductor, tip: "面実装のチップインダクタ" },
-    Preset { id: "l_lead", label: "リード付きコイル", group: "抵抗・コイル", kind: PartType::Inductor, tip: "足を基板の穴に通すコイル" },
-    Preset { id: "conn1", label: "コネクタ 1列 (ピンヘッダ)", group: "コネクタ", kind: PartType::Connector, tip: "ピンが1列に並ぶヘッダ・端子台。番号は端から 1, 2, 3 …" },
-    Preset { id: "conn2", label: "コネクタ 2列 (2×N ヘッダ)", group: "コネクタ", kind: PartType::Connector, tip: "ピンが2列に並ぶヘッダ・ボックスヘッダ (書き込み用の 2×3・2×5、Raspberry Pi の 2×20 など)。番号は 1 2 / 3 4 / … と、2つの列をまたいで振ります" },
+    Preset { id: "ic", label: "IC", kind: PartType::Ic, tip: "オペアンプ・レギュレータ・マイコンなど。足が2列に並ぶ (SOIC・DIP) 形を例に、ピン・パッケージ・本体の外形が入ります。QFN や放熱パッドは「④ 部品の形」で選びます" },
+    Preset { id: "npn", label: "NPN トランジスタ", kind: PartType::Transistor, tip: "ベース電流でコレクタ→エミッタの電流を制御する。負荷を GND 側で切り替える。足が1列の形 (TO-92 など) を例に入ります" },
+    Preset { id: "pnp", label: "PNP トランジスタ", kind: PartType::Transistor, tip: "NPN と電流の向きが逆。電源側で切り替える" },
+    Preset { id: "nmos", label: "Nch MOSFET", kind: PartType::Transistor, tip: "ゲート電圧で制御。大電流のスイッチに向く" },
+    Preset { id: "pmos", label: "Pch MOSFET", kind: PartType::Transistor, tip: "N チャネルと極性が逆。電源側で切り替える" },
+    Preset { id: "diode", label: "整流・スイッチングダイオード", kind: PartType::Diode, tip: "電流を一方向に流す。足が2本の形 (DO-35 など) を例に入り、カソードの棒も付きます" },
+    Preset { id: "schottky", label: "ショットキーダイオード", kind: PartType::Diode, tip: "順方向の電圧降下が小さい。棒の両端が S 形の記号" },
+    Preset { id: "zener", label: "ツェナーダイオード", kind: PartType::Diode, tip: "逆向きで電圧を一定に保つ。棒の両端が Z 形の記号" },
+    Preset { id: "led", label: "LED", kind: PartType::Diode, tip: "光るダイオード。記号に光の矢印が付きます" },
+    Preset { id: "tvs", label: "TVS ダイオード", kind: PartType::Diode, tip: "サージ・静電気を吸収する保護用のダイオード" },
+    Preset { id: "photodiode", label: "フォトダイオード", kind: PartType::Diode, tip: "光を受けて電流を流すダイオード" },
+    Preset { id: "ceramic", label: "積層セラミックコンデンサ", kind: PartType::Capacitor, tip: "チップ部品。小さくて高い周波数に強い。極性なし。電圧がかかると容量が減ります" },
+    Preset { id: "electrolytic", label: "電解コンデンサ", kind: PartType::Capacitor, tip: "リード付きの円筒形。容量が大きく、電源の平滑に使う。極性があり、ESR は大きめ" },
+    Preset { id: "tantalum", label: "タンタルコンデンサ", kind: PartType::Capacitor, tip: "小さくて容量が大きい。極性があり、耐圧に余裕を見ないと壊れます" },
+    Preset { id: "film", label: "フィルムコンデンサ", kind: PartType::Capacitor, tip: "リード付きの箱形。極性なし。ESR・ESL が小さく、容量が安定します" },
+    Preset { id: "r_chip", label: "チップ抵抗", kind: PartType::Resistor, tip: "面実装の小さい抵抗 (0603・0805 など)" },
+    Preset { id: "r_lead", label: "リード付き抵抗", kind: PartType::Resistor, tip: "足を基板の穴に通す抵抗" },
+    Preset { id: "l_chip", label: "チップコイル", kind: PartType::Inductor, tip: "面実装のチップインダクタ" },
+    Preset { id: "l_lead", label: "リード付きコイル", kind: PartType::Inductor, tip: "足を基板の穴に通すコイル" },
+    Preset { id: "crystal", label: "水晶・発振子", kind: PartType::Ic, tip: "水晶・セラミック発振子。記号の形が水晶になり、ピンは X1・GND・X2・GND の 4 つ (2 端子のものは「③ ピン」で 2 つに)" },
+    Preset { id: "conn1", label: "コネクタ 1列 (ピンヘッダ)", kind: PartType::Connector, tip: "ピンが1列に並ぶヘッダ・端子台。番号は端から 1, 2, 3 …" },
+    Preset { id: "conn2", label: "コネクタ 2列 (2×N ヘッダ)", kind: PartType::Connector, tip: "ピンが2列に並ぶヘッダ・ボックスヘッダ (書き込み用の 2×3・2×5、Raspberry Pi の 2×20 など)。番号は 1 2 / 3 4 / … と、2つの列をまたいで振ります" },
+];
+
+/// One row of "作る部品": what a new part starts from. A row is a preset (the symbol, pins, package and body) and the
+/// template that makes the model from data sheet figures (`tabs.rs` `TEMPLATES`), either of which may be missing
+/// (`template` "" = none). The two tables stay apart because they do not pair one to one: the MOSFET template serves
+/// Nch and Pch, an opened part uses a template without a preset.
+pub(super) struct Row {
+    pub id: &'static str,
+    pub label: &'static str,
+    pub group: &'static str,
+    pub preset: &'static str,
+    pub template: &'static str,
+}
+
+const fn row(id: &'static str, label: &'static str, group: &'static str, preset: &'static str, template: &'static str) -> Row {
+    Row { id, label, group, preset, template }
+}
+
+pub(super) const ROWS: &[Row] = &[
+    row("opamp", "オペアンプ", "IC", "ic", "opamp_box"),
+    row("reg", "3 端子レギュレータ", "IC", "ic", "reg_box"),
+    row("vref", "電圧基準", "IC", "ic", "vref_box"),
+    row("setldo", "SET ピンの LDO", "IC", "ic", "setldo_box"),
+    row("buck", "降圧 DC-DC", "IC", "ic", "buck_box"),
+    row("charger", "充電 IC", "IC", "ic", "tpl_charger"),
+    row("logic", "ロジック IC", "IC", "ic", "tpl_logic"),
+    row("ic", "そのほかの IC", "IC", "ic", ""),
+    row("nmos", "Nch MOSFET", "トランジスタ", "nmos", "mosfet"),
+    row("pmos", "Pch MOSFET", "トランジスタ", "pmos", "mosfet"),
+    row("npn", "NPN トランジスタ", "トランジスタ", "npn", "bjt"),
+    row("pnp", "PNP トランジスタ", "トランジスタ", "pnp", "bjt"),
+    row("darlington", "ダーリントン", "トランジスタ", "npn", "darl_box"),
+    row("diode", "整流・スイッチングダイオード", "ダイオード", "diode", "diode"),
+    row("schottky", "ショットキーダイオード", "ダイオード", "schottky", "diode"),
+    row("zener", "ツェナーダイオード", "ダイオード", "zener", ""),
+    row("led", "LED", "ダイオード", "led", "diode"),
+    row("tvs", "TVS ダイオード", "ダイオード", "tvs", "tvs_box"),
+    row("photodiode", "フォトダイオード", "ダイオード", "photodiode", "photodiode"),
+    row("ceramic", "積層セラミックコンデンサ", "コンデンサ", "ceramic", "passive"),
+    row("electrolytic", "電解コンデンサ", "コンデンサ", "electrolytic", "passive"),
+    row("tantalum", "タンタルコンデンサ", "コンデンサ", "tantalum", "passive"),
+    row("film", "フィルムコンデンサ", "コンデンサ", "film", "passive"),
+    row("r_chip", "チップ抵抗", "抵抗・コイル", "r_chip", "passive"),
+    row("r_lead", "リード付き抵抗", "抵抗・コイル", "r_lead", "passive"),
+    row("ntc", "NTC サーミスタ", "抵抗・コイル", "r_chip", "ntc_box"),
+    row("l_chip", "チップコイル", "抵抗・コイル", "l_chip", "passive"),
+    row("l_lead", "リード付きコイル", "抵抗・コイル", "l_lead", "passive"),
+    row("crystal", "水晶・発振子", "そのほか", "crystal", "xtal_box"),
+    row("relay", "リレー", "そのほか", "ic", "relay_box"),
+    row("opto", "フォトカプラ", "そのほか", "ic", "opto_box"),
+    row("conn1", "コネクタ 1列 (ピンヘッダ)", "そのほか", "conn1", ""),
+    row("conn2", "コネクタ 2列 (2×N ヘッダ)", "そのほか", "conn2", ""),
 ];
 
 impl PartForm {
+    /// The row of "作る部品" the form stands on: the one chosen, else (a form started from a script) the first row
+    /// of its preset and template.
+    pub(super) fn row_now(&self) -> Option<&'static Row> {
+        if let Some(r) = self.row_id.and_then(|id| ROWS.iter().find(|r| r.id == id)) {
+            return Some(r);
+        }
+        let preset = self.preset_now()?;
+        ROWS.iter().find(|r| r.preset == preset && r.id == preset).or_else(|| ROWS.iter().find(|r| r.preset == preset))
+    }
+
     /// The preset the form's kind of part answers to (None = none chosen, or a part that is none of them).
     pub(super) fn preset_now(&self) -> Option<&'static str> {
         let leaded = self.ptype_sub == "leaded";
         Some(match self.ptype? {
-            PartType::Ic => "ic",
+            PartType::Ic => if self.glyph == "crystal" { "crystal" } else { "ic" },
             PartType::Transistor => ["npn", "pnp", "nmos", "pmos"].into_iter().find(|g| *g == self.glyph)?,
-            PartType::Diode => ["schottky", "zener"].into_iter().find(|g| *g == self.glyph).unwrap_or("diode"),
+            PartType::Diode => ["schottky", "zener", "led", "tvs", "photodiode"].into_iter().find(|g| *g == self.glyph).unwrap_or("diode"),
             PartType::Capacitor => ["ceramic", "electrolytic", "tantalum", "film"].into_iter().find(|g| *g == self.ptype_sub)?,
             PartType::Resistor => if leaded { "r_lead" } else { "r_chip" },
             PartType::Inductor => if leaded { "l_lead" } else { "l_chip" },
@@ -62,6 +126,11 @@ impl PartForm {
     /// change between two presets of the same kind does, keeping what was typed.
     fn apply_variant(&mut self, p: &Preset) {
         match p.kind {
+            PartType::Ic if p.id == "crystal" => {
+                self.glyph = "crystal".into();
+                self.prefix = "Y".into();
+                self.pins_text = "1 X1\n2 GND\n3 X2\n4 GND".into();
+            }
             PartType::Ic => {}
             PartType::Transistor => self.set_transistor(p.id),
             PartType::Diode => self.glyph = p.id.into(),
@@ -71,60 +140,94 @@ impl PartForm {
         }
     }
 
-    /// The first choice of a new part, in one row: a preset fills the symbol, pins, package and body with a starting
-    /// point (two rows of buttons were on screen all the time for a choice made once).
+    /// The first choice of a new part, in one row: what to make. A row of the list fills the symbol, pins, package and
+    /// body with a starting point and opens the template that makes the model, when it has one (the preset and the
+    /// template were two choices side by side, each of which then asked for the other).
     pub(super) fn kind_bar(&mut self, ui: &mut egui::Ui) {
-        // an opened part keeps what it has: the presets only give a new part its starting values
+        // an opened part keeps what it has: the rows only give a new part its starting values
         if self.editing().is_some() {
             return;
         }
         if self.type_base.is_none() {
             self.type_base = Some(if self.ptype.is_some() { self.fingerprint() } else { PartForm::default().fingerprint() });
         }
-        let now = self.preset_now();
+        let now = self.row_now().map(|r| r.id);
         let mut chosen = None;
         ui.horizontal(|ui| {
-            crate::icons::help_label(ui, "種類のプリセット", "部品の種類ごとの初期値です。選ぶと、記号・ピン・パッケージ・本体・部品番号の頭文字に、その種類の例が入ります。入れたあとは、どれも自由に変えられます (記号は下の「記号の形」、ピンは「③ ピン」、形は「④ 部品の形」)。モデルを作るひな形 (かんたん作成) は、これとは別に選べます。どれでもない部品は、選ばずにそのまま入れます");
-            let shown = now.and_then(|id| PRESETS.iter().find(|p| p.id == id)).map_or(i18n::tr("選ぶ…").to_string(), |p| i18n::tr(p.label).to_string());
-            egui::ComboBox::from_id_salt("part_preset").selected_text(shown).width(260.0).height(520.0).show_ui(ui, |ui| {
+            crate::icons::help_label(ui, "作る部品", "作る部品を選ぶと、記号・ピン・パッケージ・本体・部品番号の頭文字に、その部品の例が入ります。データシートの値からモデルを作る「かんたん作成」のある部品は、その入力欄も下に出ます。入れたあとは、どれも自由に変えられます (記号は下の「記号の形」、ピンは「③ ピン」、形は「④ 部品の形」)。一覧に無い部品は、いちばん近いものを選ぶか、選ばずにそのまま入れます");
+            let shown = now.and_then(|id| ROWS.iter().find(|r| r.id == id)).map_or(i18n::tr("選ぶ…").to_string(), |r| i18n::tr(r.label).to_string());
+            egui::ComboBox::from_id_salt("part_row").selected_text(shown).width(280.0).height(560.0).show_ui(ui, |ui| {
+                ui.add(egui::TextEdit::singleline(&mut self.row_search).hint_text(i18n::tr("探す (例: MOSFET、コンデンサ)")).desired_width(f32::INFINITY))
+                    .on_hover_text(i18n::tr("名前の一部を入れると、一覧を絞ります"));
+                let find = self.row_search.trim().to_lowercase();
                 let mut group = "";
-                for p in PRESETS {
-                    if p.group != group {
-                        group = p.group;
+                for r in ROWS {
+                    let label = i18n::tr(r.label);
+                    if !find.is_empty() && !label.to_lowercase().contains(&find) && !i18n::tr(r.group).to_lowercase().contains(&find) {
+                        continue;
+                    }
+                    if r.group != group {
+                        group = r.group;
                         ui.label(egui::RichText::new(i18n::tr(group)).small().weak());
                     }
-                    if ui.selectable_label(now == Some(p.id), i18n::tr(p.label)).on_hover_text(i18n::tr(p.tip)).clicked() {
-                        chosen = Some(p);
+                    let tip = PRESETS.iter().find(|p| p.id == r.preset).map_or("", |p| p.tip);
+                    let made = super::tabs::template_tip(r.template);
+                    let resp = ui.selectable_label(now == Some(r.id), label).on_hover_text(i18n::tr(tip));
+                    let resp = if made.is_empty() { resp } else { resp.on_hover_text(i18n::trf!("かんたん作成: {}", i18n::tr(made))) };
+                    if resp.clicked() {
+                        chosen = Some(r);
                     }
                 }
             });
         });
-        if let Some(p) = chosen {
-            // nothing typed since the last preset: the new one is still only a starting point, so it needs no question
+        if let Some(r) = chosen {
+            self.row_search.clear();
+            let Some(p) = PRESETS.iter().find(|p| p.id == r.preset) else { return };
+            // nothing typed since the last choice: the new one is still only a starting point, so it needs no question
             let untouched = self.type_base.as_deref() == Some(self.fingerprint().as_str());
-            if self.ptype == Some(p.kind) && !matches!(p.kind, PartType::Ic) {
+            if self.preset_now() == Some(p.id) {
+                // the same symbol, pins and package: only the template changes
+                self.stand_on(r);
+            } else if self.ptype == Some(p.kind) && !matches!(p.kind, PartType::Ic) {
                 self.apply_variant(p);
                 if untouched {
                     self.type_base = Some(self.fingerprint());
                 }
+                self.stand_on(r);
             } else if untouched {
                 self.apply_preset(p.id);
+                self.stand_on(r);
             } else {
-                self.pending_type = Some(p.id);
+                self.pending_type = Some(r.id);
             }
         }
-        if let Some(id) = self.pending_type {
-            let name = PRESETS.iter().find(|p| p.id == id).map_or("", |p| p.label);
+        if let Some(r) = self.pending_type.and_then(|id| ROWS.iter().find(|r| r.id == id)) {
+            let name = r.label;
             ui.horizontal_wrapped(|ui| {
                 ui.colored_label(crate::theme::warn(), i18n::trf!("「{name}」にすると、入力したピン表・パッケージ・本体などが、その初期値に置き換わります。"));
-                if ui.button(i18n::tr("置き換える")).on_hover_text(i18n::tr("入力した内容を捨てて、選んだプリセットの初期値にします")).clicked() {
-                    self.apply_preset(id);
+                if ui.button(i18n::tr("置き換える")).on_hover_text(i18n::tr("入力した内容を捨てて、選んだ部品の初期値にします")).clicked() {
+                    self.apply_preset(r.preset);
+                    self.stand_on(r);
                     self.pending_type = None;
                 }
                 if ui.button(i18n::tr("やめる")).on_hover_text(i18n::tr("いまの入力をそのまま残します")).clicked() {
                     self.pending_type = None;
                 }
             });
+        }
+    }
+
+    /// The form now stands on this row: its name shows at the top and its template (or none) below.
+    fn stand_on(&mut self, r: &'static Row) {
+        self.row_id = Some(r.id);
+        self.quick = Some(r.template);
+    }
+
+    /// A new form on the row of this id, as a click on it gives (for tests and scripts).
+    pub fn start_row(&mut self, id: &str) {
+        if let Some(r) = ROWS.iter().find(|r| r.id == id) {
+            self.apply_preset(r.preset);
+            self.stand_on(r);
         }
     }
 
@@ -174,6 +277,11 @@ impl PartForm {
         let mut f = PartForm::default();
         // a kind of capacitor by its own name ("chip" is the small ceramic one)
         let name = if name == "chip" { "ceramic" } else { name };
+        // a row of "作る部品" by its id ("opamp", "ntc", "relay" …): what a click on it gives
+        if ROWS.iter().any(|r| r.id == name) {
+            f.start_row(name);
+            return f;
+        }
         if let Some(k) = ["ceramic", "electrolytic", "tantalum", "film"].into_iter().find(|k| *k == name) {
             f.set_capacitor(k);
             return f;

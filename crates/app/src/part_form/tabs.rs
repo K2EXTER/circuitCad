@@ -33,6 +33,11 @@ const TEMPLATES: &[Template] = &[
     Template { id: "tpl_logic", label: "ロジック IC", tip: "入力と、出力ごとの論理式から、ロジック IC (ゲートの組み合わせ) のピンとモデルを作ります。真理値表がその場で出ます", suits: &["ic"], needs: "" },
 ];
 
+/// What the template of this id makes, for the hover text of a row of "作る部品" ("" = no such template).
+pub(super) fn template_tip(id: &str) -> &'static str {
+    TEMPLATES.iter().find(|t| t.id == id).map_or("", |t| t.tip)
+}
+
 /// The template a new part of this symbol starts with open (the one made for it).
 fn template_of(glyph: &str) -> Option<&'static str> {
     Some(match glyph {
@@ -57,9 +62,9 @@ impl PartForm {
         }
     }
 
-    /// The templates, one at a time: a row of buttons names the ones that suit the part's symbol, "ほかのひな形" lists
-    /// the rest, and the chosen one shows below. A click on the chosen one puts it away. `symbol` is the symbol the
-    /// part is drawn with ("ic" for a box of an IC, "" when nothing is known yet).
+    /// The template in use, one at a time: the row of "作る部品" chose it (`kind.rs` `ROWS`), "変える…" lists all of them
+    /// (the ones that suit the part's symbol first) and "閉じる" puts it away. `symbol` is the symbol the part is drawn
+    /// with ("ic" for a box of an IC, "" when nothing is known yet).
     fn quick_ui(&mut self, ui: &mut egui::Ui, glyph: &str) {
         // the draft opens the box it filled
         if let Some(id) = self.model_box.take() {
@@ -91,29 +96,33 @@ impl PartForm {
         // from the part): only a new part's symbol opens one
         let by_shape = template_of(glyph).filter(|_| self.editing().is_none());
         let cur = self.quick.or(made).or(by_shape).filter(|id| !id.is_empty());
+        // one row: the template in use, a menu to change it (the ones that suit the symbol first) and a button to put it away
+        let mut pick = None;
         ui.horizontal(|ui| {
             crate::widgets::section_heading(ui, "かんたん作成");
-            crate::icons::help(ui, "データシートの表やグラフの値を入れると、シミュレーションのモデル (ひな形によってはピンも) を作ります。並んでいるのは、いまの記号の形に合うひな形です。押すと入力欄が下に出て、もう一度押すと閉じます。欄の初めの値は例です。ひな形の無い部品は、定格 → ② シミュレーション → ③ ピン → ④ 部品の形 の順に入れます");
-        });
-        let mut pick = None;
-        ui.horizontal_wrapped(|ui| {
-            // the ones that suit the symbol, and the chosen one wherever it comes from
-            for t in TEMPLATES.iter().filter(|t| t.suits.contains(&symbol) || cur == Some(t.id)) {
-                let on = cur == Some(t.id);
-                if ui.add(egui::Button::new(i18n::tr(t.label)).selected(on)).on_hover_text(i18n::tr(t.tip)).clicked() {
-                    pick = Some(if on { "" } else { t.id });
+            crate::icons::help(ui, "データシートの表やグラフの値を入れると、シミュレーションのモデル (ひな形によってはピンも) を作ります。ひな形は「作る部品」で決まりますが、ここで別のものに変えられます (記号やパッケージはそのまま)。欄の初めの値は例です。ひな形の無い部品は、定格 → ② シミュレーション → ③ ピン → ④ 部品の形 の順に入れます");
+            let name = cur.and_then(|id| TEMPLATES.iter().find(|t| t.id == id)).map_or(i18n::tr("なし").to_string(), |t| i18n::tr(t.label).to_string());
+            ui.label(i18n::trf!("ひな形: {name}"));
+            ui.menu_button(if cur.is_some() { i18n::tr("変える…") } else { i18n::tr("選ぶ…") }, |ui| {
+                let (suits, others): (Vec<&Template>, Vec<&Template>) = TEMPLATES.iter().partition(|t| t.suits.contains(&symbol));
+                if !suits.is_empty() {
+                    ui.label(egui::RichText::new(i18n::tr("いまの記号に合うもの")).small().weak());
                 }
-            }
-            ui.menu_button(i18n::tr("ほかのひな形…"), |ui| {
-                for t in TEMPLATES.iter().filter(|t| !t.suits.contains(&symbol)) {
-                    if ui.button(i18n::tr(t.label)).on_hover_text(i18n::tr(t.tip)).clicked() {
+                for (n, t) in suits.iter().chain(&others).enumerate() {
+                    if n == suits.len() && !suits.is_empty() {
+                        ui.separator();
+                    }
+                    if ui.add(egui::Button::new(i18n::tr(t.label)).selected(cur == Some(t.id))).on_hover_text(i18n::tr(t.tip)).clicked() {
                         pick = Some(t.id);
                         ui.close();
                     }
                 }
             })
             .response
-            .on_hover_text(i18n::tr("いまの記号の形に合うもの以外の、全部のひな形です。ひな形は記号やパッケージとは別に選べます"));
+            .on_hover_text(i18n::tr("全部のひな形から選びます。ひな形は、記号やパッケージとは別に選べます"));
+            if cur.is_some() && ui.button(i18n::tr("閉じる")).on_hover_text(i18n::tr("ひな形の入力欄をしまいます。入れた値は残ります")).clicked() {
+                pick = Some("");
+            }
         });
         if let Some(id) = pick {
             self.quick = Some(id);

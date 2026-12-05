@@ -1343,3 +1343,27 @@ fn every_preset_starts_from_a_valid_part_and_is_named_back() {
         assert!(!d.has_errors(), "{}: {:?}", p.id, d.validate().iter().map(|i| &i.message).collect::<Vec<_>>());
     }
 }
+
+/// Each row of "作る部品" names a preset and a template that exist, starts a part without errors and is the row the
+/// form then stands on, with its template open.
+#[test]
+fn every_row_of_the_part_list_starts_a_valid_part() {
+    let mut ids = std::collections::HashSet::new();
+    for r in kind::ROWS {
+        assert!(ids.insert(r.id), "{}: twice", r.id);
+        assert!(kind::PRESETS.iter().any(|p| p.id == r.preset), "{}: no preset {}", r.id, r.preset);
+        assert!(r.template.is_empty() || !tabs::template_tip(r.template).is_empty(), "{}: no template {}", r.id, r.template);
+        let mut f = PartForm::default();
+        f.start_row(r.id);
+        assert_eq!(f.row_now().map(|n| n.id), Some(r.id));
+        assert_eq!(f.preset_now(), Some(r.preset));
+        assert_eq!(f.quick, Some(r.template));
+        f.name = format!("{}X", f.name);
+        let d = f.to_def().unwrap_or_else(|e| panic!("{}: {e}", r.id));
+        assert!(!d.has_errors(), "{}: {:?}", r.id, d.validate().iter().map(|i| &i.message).collect::<Vec<_>>());
+    }
+    // every preset can be reached from the list
+    for p in kind::PRESETS {
+        assert!(kind::ROWS.iter().any(|r| r.preset == p.id), "{}: in no row", p.id);
+    }
+}
