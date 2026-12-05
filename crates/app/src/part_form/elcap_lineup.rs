@@ -16,6 +16,8 @@ pub struct LineupInput {
     pub filter: String,
     pub picked: BTreeSet<String>,
     pub message: Option<(bool, String)>,
+    /// A surface-mount series' lands by case, read from the sheet's land table (`datasheet::case_land`).
+    pub lands: Vec<elcap::SmdRule>,
 }
 
 fn row_of(r: &datasheet::lineup::ElcapRow) -> elcap::Row {
@@ -49,9 +51,11 @@ impl PartForm {
             return;
         };
         let mut rows: Vec<elcap::Row> = ds.electrolytic_rows().iter().map(row_of).collect();
+        let lands = elcap::smd_rules(&ds.case_lands().iter().map(|c| elcap::SmdCase { code: c.code.clone(), d: c.d, l: c.l, a: c.a, b: c.b, c: c.c, base: c.base }).collect::<Vec<_>>());
         let l = &mut self.lineup;
         l.picked.clear();
         l.series = elcap::Series::for_table(&rows, (0..ds.page_count().min(2)).flat_map(|p| ds.words(p).iter().map(|w| w.text.as_str())));
+        l.lands = lands;
         // a table without part numbers (Rubycon's): a plain name from the values, to be renamed in the form
         elcap::name_rows(l.series.as_ref(), &mut rows);
         l.message = Some(if rows.is_empty() {
@@ -69,6 +73,15 @@ impl PartForm {
                 }
                 None => m += "。このシリーズの共通の表 (寿命・リード・周波数補正) は同梱に無いので、1 行ずつフォームに入れて作ります",
             }
+            if !l.lands.is_empty() {
+                m += &format!("。面実装の推奨ランドの表 ({} ケース: {}) も読みました。フォームに入れる行のランドになります", l.lands.len(), l.lands.iter().map(|c| c.code.as_str()).collect::<Vec<_>>().join("・"));
+                if let Some(s) = &l.series {
+                    let bad = elcap::smd_mismatches(s, &l.lands);
+                    if !bad.is_empty() {
+                        m += &format!("。同梱のシリーズの表と違うケースがあります (データシートが新しい版かもしれません): {}", bad.join("、"));
+                    }
+                }
+            }
             (true, m)
         });
         l.rows = rows;
@@ -85,17 +98,28 @@ impl PartForm {
             self.pas_esr = passive::eng(if z > xc { (z * z - xc * xc).sqrt() } else { z });
         }
         self.height = r.l_mm;
-        self.lineup.message = Some((
-            true,
-            format!(
-                "{} をフォームに入れました (容量 {} µF・{} V・φ{} × {} mm)。「ピンとモデルを作る」のあと、パッケージ (リードの間隔) と定格 (耐圧・リップル電流) を入れて保存します",
-                r.part,
-                shown(r.cap_uf),
-                shown(r.volts),
-                shown(r.d_mm),
-                shown(r.l_mm)
-            ),
-        ));
+        let mut m = format!("{} をフォームに入れました (容量 {} µF・{} V・φ{} × {} mm)", r.part, shown(r.cap_uf), shown(r.volts), shown(r.d_mm), shown(r.l_mm));
+        // a surface-mount case: the maker's lands as two pads (centres a + b apart), the base plate (or the round can) as
+        // the body with the + by pin 1
+        match elcap::smd_case(&self.lineup.lands, r.d_mm, r.l_mm).cloned() {
+            Some(c) => {
+                self.fp_preset.clear();
+                (self.pkg, self.tht, self.pitch, self.len, self.width) = (PkgKind::Chip2, false, c.a + c.b, c.b, c.c);
+                let (w, round) = if c.base > 0.0 { (c.base, false) } else { (r.d_mm, true) };
+                (self.body_on, self.body_circle, self.body_w, self.body_h, self.body_x, self.body_y) = (true, round, w, w, 0.0, 0.0);
+                (self.body_mark, self.body_pin) = (pcb_core::body::BodyMark::Plus, "1".into());
+                self.body_fit = None;
+                m += &format!(
+                    "。パッドはデータシートの推奨ランド (ケース {}: ランドの間 {}・長さ {}・幅 {} mm) にしました。1 番ピンが + です。「ピンとモデルを作る」のあと、定格 (耐圧・リップル電流) を入れて保存します",
+                    c.code,
+                    shown(c.a),
+                    shown(c.b),
+                    shown(c.c)
+                );
+            }
+            None => m += "。「ピンとモデルを作る」のあと、パッケージ (リードの間隔) と定格 (耐圧・リップル電流) を入れて保存します",
+        }
+        self.lineup.message = Some((true, m));
     }
 
     /// The checked rows made with the series' tables and handed to the editor to save.
@@ -234,5 +258,25 @@ mod tests {
         assert_eq!(f.batch.len(), 2, "{:?}", f.lineup.message);
         let bundled = part_lib::EXAMPLES.iter().find(|e| e.0 == "UHE1H471MPD").unwrap().1;
         assert_eq!(part_lib::elcap::to_text(&f.batch[1]), bundled.replace("\r\n", "\n"));
+    }
+
+    /// Panasonic FK (skipped without ABA0000C1181.pdf in microohm-meter/): the land table read with the rows, and a row put
+    /// into the form gets its case's lands (D: 1.8 apart, 3.2 long, 1.6 wide) and the 6.6 mm base plate with the +.
+    #[test]
+    fn fk_row_gets_the_sheets_lands() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../microohm-meter/ABA0000C1181.pdf");
+        if !path.exists() {
+            return;
+        }
+        let mut f = PartForm::default();
+        f.sheet.load(&path);
+        f.lineup_read();
+        assert_eq!(f.lineup.lands.len(), 10, "{:?}", f.lineup.message);
+        assert!(f.lineup.message.as_ref().is_some_and(|m| m.1.contains("推奨ランドの表 (10 ケース") && !m.1.contains("違うケース")), "{:?}", f.lineup.message);
+        f.lineup_fill("EEEFK1C101P");
+        assert!(f.pkg == PkgKind::Chip2 && !f.tht && f.fp_preset.is_empty(), "{:?}", f.lineup.message);
+        assert_eq!((f.pitch, f.len, f.width), (5.0, 3.2, 1.6));
+        assert!(f.body_on && !f.body_circle && f.body_w == 6.6 && f.body_mark == pcb_core::body::BodyMark::Plus);
+        assert!(f.lineup.message.as_ref().is_some_and(|m| m.1.contains("ケース D:")), "{:?}", f.lineup.message);
     }
 }

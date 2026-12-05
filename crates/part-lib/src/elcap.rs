@@ -180,8 +180,7 @@ impl Series {
     }
 
     fn smd_case(&self, d: f64, l: f64) -> Option<&SmdRule> {
-        let within = |x: f64, lo: Option<f64>, hi: Option<f64>| lo.is_none_or(|lo| x >= lo - 1e-9) && hi.is_none_or(|hi| x <= hi + 1e-9);
-        self.smd.iter().find(|r| (r.d - d).abs() < 1e-6 && within(l, r.l_min, r.l_max))
+        smd_case(&self.smd, d, l)
     }
 
     fn lead(&self, d: f64, l: f64) -> Option<(f64, f64)> {
@@ -261,11 +260,17 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
         Some(c) => {
             let x = c.a / 2.0 + c.b / 2.0;
             let pad = |pin: &str, x: f64| json!({"pin": pin, "x": x, "y": 0.0, "shape": "rect", "w": c.b, "h": c.c, "drill": null, "slot": 0.0, "slot_v": false});
+            // the base plate's square, or the round can where the table did not say the plate
+            let (body, plate) = if c.base > 0.0 {
+                (json!({"shape": "rect", "w": c.base, "h": c.base, "x": 0.0, "y": 0.0, "mark": "plus", "mark_pin": "1"}), format!("台座 {} mm 角、", g(c.base)))
+            } else {
+                (json!({"shape": "circle", "w": r.d_mm, "h": 0.0, "x": 0.0, "y": 0.0, "mark": "plus", "mark_pin": "1"}), String::new())
+            };
             (
                 vec![pad("1", -x), pad("2", x)],
                 format!("CP_Elec_{}x{}_{}", g(r.d_mm), g(r.l_mm), s.maker),
-                json!({"shape": "rect", "w": c.base, "h": c.base, "x": 0.0, "y": 0.0, "mark": "plus", "mark_pin": "1"}),
-                format!("本体 φ{} × {} mm (台座 {} mm 角、ケース記号 {})", g(r.d_mm), g(r.l_mm), g(c.base), c.code),
+                body,
+                format!("本体 φ{} × {} mm ({plate}ケース記号 {})", g(r.d_mm), g(r.l_mm), c.code),
                 "1 番ピンが + (本体の上面の黒い印の側が −)".to_string(),
                 format!("ランドはメーカーの推奨 (ランドの間 {} mm・長さ {} mm・幅 {} mm)。", g(c.a), g(c.b), g(c.c)),
             )
@@ -417,6 +422,68 @@ pub fn leakage_mismatches<'a>(s: &Series, rows: &'a [Row]) -> Vec<&'a Row> {
     rows.iter().filter(|r| s.formula_for(r.volts) && r.leak_ua.is_some_and(|l| (l - s.leakage(r.cap_uf, r.volts)).abs() > 0.06 + 0.001 * l)).collect()
 }
 
+/// One case of a data sheet's land table as read (`datasheet::case_land`), mm: its code, diameter, length if known, the
+/// lands' gap `a`, length `b` and width `c`, and the base plate's side if the dimensions table says.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SmdCase {
+    pub code: String,
+    pub d: f64,
+    pub l: Option<f64>,
+    pub a: f64,
+    pub b: f64,
+    pub c: f64,
+    pub base: Option<f64>,
+}
+
+/// The cases made into the series' rules (`Series::smd`). Cases of one diameter (D 6.3 × 5.8 and D8 6.3 × 7.7) are told
+/// apart by their length: the bound between two lengths is the middle, between a known one and an unknown one 0.5 mm off
+/// the known toward the unknown (the table lists them short to long). An unknown base plate is 0 (`make` draws the round
+/// body instead).
+pub fn smd_rules(cases: &[SmdCase]) -> Vec<SmdRule> {
+    let mut out: Vec<SmdRule> = cases.iter().map(|c| SmdRule { d: c.d, code: c.code.clone(), a: c.a, b: c.b, c: c.c, base: c.base.unwrap_or(0.0), ..Default::default() }).collect();
+    for i in 0..cases.len() {
+        let Some(j) = (i + 1..cases.len()).find(|&j| (cases[j].d - cases[i].d).abs() < 1e-6) else { continue };
+        let bound = match (cases[i].l, cases[j].l) {
+            (Some(x), Some(y)) if y > x => (x + y) / 2.0,
+            (Some(_), Some(_)) => continue,
+            (Some(x), None) => x + 0.5,
+            (None, Some(y)) => y - 0.5,
+            (None, None) => continue,
+        };
+        out[i].l_max = Some(bound);
+        out[j].l_min = Some(bound);
+    }
+    out
+}
+
+/// The case of a can `d` × `l` mm among `rules`.
+pub fn smd_case(rules: &[SmdRule], d: f64, l: f64) -> Option<&SmdRule> {
+    let within = |x: f64, lo: Option<f64>, hi: Option<f64>| lo.is_none_or(|lo| x >= lo - 1e-9) && hi.is_none_or(|hi| x <= hi + 1e-9);
+    rules.iter().find(|r| (r.d - d).abs() < 1e-6 && within(l, r.l_min, r.l_max))
+}
+
+/// The cases whose lands (or base plate) in the series' table differ from the data sheet's (`smd_rules` of the read
+/// table), or are not in it: "D8: a 1.8 → 2.0" — a typo in the hand-written table, or a newer sheet.
+pub fn smd_mismatches(s: &Series, read: &[SmdRule]) -> Vec<String> {
+    let mut out = vec![];
+    for r in &s.smd {
+        let Some(x) = read.iter().find(|x| x.code == r.code) else {
+            out.push(format!("{}: データシートの表にありません", r.code));
+            continue;
+        };
+        let mut diffs = vec![];
+        for (name, mine, theirs) in [("φ", r.d, x.d), ("a", r.a, x.a), ("b", r.b, x.b), ("c", r.c, x.c), ("台座", r.base, x.base)] {
+            if theirs > 0.0 && (mine - theirs).abs() > 1e-6 {
+                diffs.push(format!("{name} {} → {}", g(mine), g(theirs)));
+            }
+        }
+        if !diffs.is_empty() {
+            out.push(format!("{}: {}", r.code, diffs.join("・")));
+        }
+    }
+    out
+}
+
 const BUNDLED: &[&str] = &[include_str!("../elcaps/UHE.elcap.json"), include_str!("../elcaps/ZLJ.elcap.json"), include_str!("../elcaps/UVR.elcap.json"), include_str!("../elcaps/UPW.elcap.json"), include_str!("../elcaps/FK.elcap.json")];
 
 #[cfg(test)]
@@ -522,6 +589,30 @@ mod tests {
         assert_eq!((s.smd_case(6.3, 7.7).map(|c| c.code.as_str()), s.smd_case(8.0, 10.2).map(|c| c.code.as_str())), (Some("D8"), Some("F")));
         assert!(Series::for_part("EEVFK1E102Q").is_some_and(|x| x.series == "FK"));
         assert!(s.bundle.iter().all(|b| crate::EXAMPLES.iter().any(|e| e.0 == b)), "every bundled FK part is in EXAMPLES");
+    }
+
+    /// A data sheet's land table made into rules: cases of one diameter split by length (the middle of two known lengths,
+    /// 0.5 mm off a known one), the same case codes as the hand-written FK table for its rows; a case without a base plate
+    /// is drawn round; a hand-written value that differs from the sheet's is named.
+    #[test]
+    fn a_read_land_table_makes_the_rules() {
+        let case = |code: &str, d: f64, l: Option<f64>, a: f64, base: Option<f64>| SmdCase { code: code.into(), d, l, a, b: 3.2, c: 1.6, base };
+        let rules = smd_rules(&[case("C", 5.0, Some(5.8), 1.5, Some(5.3)), case("D", 6.3, Some(5.8), 1.8, None), case("D8", 6.3, Some(7.7), 1.8, None), case("E", 8.0, None, 2.2, None), case("F", 8.0, Some(10.2), 3.1, None)]);
+        let bounds: Vec<_> = rules.iter().map(|r| (r.code.as_str(), r.l_min, r.l_max)).collect();
+        assert_eq!(bounds, vec![("C", None, None), ("D", None, Some(6.75)), ("D8", Some(6.75), None), ("E", None, Some(9.7)), ("F", Some(9.7), None)]);
+        let s = Series { smd: rules.clone(), ..Series::named("FK").unwrap() };
+        assert_eq!((s.smd_case(6.3, 5.8).map(|c| c.code.as_str()), s.smd_case(6.3, 7.7).map(|c| c.code.as_str()), s.smd_case(8.0, 6.2).map(|c| c.code.as_str())), (Some("D"), Some("D8"), Some("E")));
+        let r = Row { impedance: vec![(20.0, 100e3, 0.36)], ..row("X", 100.0, 16.0, (6.3, 5.8), (0.36, 0.0), 240.0) };
+        let p = make(&s, &r).unwrap();
+        assert!(p.description.contains("ケース記号 D)") && !p.description.contains("台座"), "{}", p.description);
+        // the bundled FK table against the sheet's: the same, then one value changed
+        let fk = Series::named("FK").unwrap();
+        let read: Vec<SmdRule> = fk.smd.clone();
+        assert!(smd_mismatches(&fk, &read).is_empty());
+        let mut read = read;
+        read[3].a = 2.0;
+        read.retain(|r| r.code != "K16");
+        assert_eq!(smd_mismatches(&fk, &read), vec!["D8: a 1.8 → 2".to_string(), "K16: データシートの表にありません".to_string()]);
     }
 
     #[test]

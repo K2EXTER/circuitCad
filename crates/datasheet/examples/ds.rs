@@ -117,6 +117,12 @@ fn main() -> Result<(), String> {
                 println!("p.{} {:?} pins {} pad {:.2}x{:.2} pitch {:?} row {:?} quad {} ep {:?}", l.page + 1, l.family, l.pins, l.pad_l, l.pad_w, l.pitch, l.row, l.quad, l.ep);
             }
         }
+        "caselands" => {
+            // ds caselands FILE: a surface-mount electrolytic capacitor's lands by case (`case_land`)
+            for c in ds.case_lands() {
+                println!("p.{} {} ø{} L {:?}: a {} b {} c {} base {:?}", c.page + 1, c.code, c.d, c.l, c.a, c.b, c.c, c.base);
+            }
+        }
         "conds" => {
             // ds conds FILE: the table's conditions each kind of graph's curve is picked by (`curve_conditions`)
             use datasheet::figures::Curve;

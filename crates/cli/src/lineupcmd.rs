@@ -29,6 +29,11 @@ pub fn elcap_row(r: &datasheet::lineup::ElcapRow) -> elcap::Row {
 }
 
 /// An inductor's row read off the PDF as the part maker takes it.
+/// One case of the sheet's land table (`datasheet::case_land`) as the series' rules take it.
+pub fn smd_case(c: &datasheet::case_land::CaseLand) -> elcap::SmdCase {
+    elcap::SmdCase { code: c.code.clone(), d: c.d, l: c.l, a: c.a, b: c.b, c: c.c, base: c.base }
+}
+
 pub fn coil_row(r: &datasheet::lineup::InductorRow) -> coil::Row {
     coil::Row { part: r.part.clone(), l_uh: r.l_uh, tol_pct: r.tol_pct, dcr_ohm: r.dcr_ohm, dcr_max: r.dcr_max, i_rms: r.i_rms, i_sat: r.i_sat, srf_hz: r.srf_hz, q: r.q, q_hz: r.q_hz }
 }
@@ -99,7 +104,7 @@ impl crate::session::Session {
             }
             return Err(format!("{file}: 型番ごとの行の表 (電解コンデンサは容量・大きさ・型番、コイルはインダクタンスと型番の列) が見つかりませんでした。文字の無い PDF や、列が崩れる PDF は読めません"));
         }
-        let series = match opt(&kv, "series") {
+        let mut series = match opt(&kv, "series") {
             // a file, or the name of a bundled series ("ZLJ")
             Some(p) => match elcap::Series::named(p) {
                 Some(s) => Some(s),
@@ -117,10 +122,25 @@ impl crate::session::Session {
             })
             .collect();
         let mut out = json!({"rows": rows.len(), "series": series.as_ref().map(|s| format!("{} {}", s.maker, s.series))});
-        if let Some(s) = &series {
+        // a surface-mount series' lands by case, from the sheet's table: put into a series that has none (a new series'
+        // file needs no `smd`), else checked against its hand-written one
+        let lands = elcap::smd_rules(&ds.case_lands().iter().map(smd_case).collect::<Vec<_>>());
+        if !lands.is_empty() {
+            out["lands"] = json!(lands.iter().map(|c| json!({"code": c.code, "d": c.d, "l_min": c.l_min, "l_max": c.l_max, "a": c.a, "b": c.b, "c": c.c, "base": c.base})).collect::<Vec<_>>());
+        }
+        if let Some(s) = &mut series {
             let bad: Vec<_> = elcap::leakage_mismatches(s, &rows).iter().map(|r| r.part.clone()).collect();
             if !bad.is_empty() {
                 out["leakage_mismatch"] = json!(bad);
+            }
+            if s.smd.is_empty() && s.leads.is_empty() && !lands.is_empty() {
+                s.smd = lands.clone();
+                out["lands_from"] = json!("pdf");
+            } else if !s.smd.is_empty() && !lands.is_empty() {
+                let bad = elcap::smd_mismatches(s, &lands);
+                if !bad.is_empty() {
+                    out["lands_mismatch"] = json!(bad);
+                }
             }
         }
         let Some(pick) = opt(&kv, "pick") else {
@@ -268,6 +288,15 @@ mod real_pdf {
         assert_eq!(rows.iter().find(|r| r.part == "EEEFK1E330UR").map(|r| r.cap_uf), Some(33.0));
         for b in &s.bundle {
             assert!(rows.iter().any(|r| &r.part == b), "{b} in the table");
+        }
+        // the land table of page 2 is the hand-written one of FK.elcap.json, and a series without it makes the same parts
+        let lands = elcap::smd_rules(&ds.case_lands().iter().map(smd_case).collect::<Vec<_>>());
+        assert_eq!((lands.len(), elcap::smd_mismatches(&s, &lands)), (10, vec![]));
+        let read = elcap::Series { smd: lands, ..s.clone() };
+        for b in &s.bundle {
+            let r = rows.iter().find(|r| &r.part == b).unwrap();
+            let (mine, theirs) = (elcap::make(&s, r).unwrap(), elcap::make(&read, r).unwrap());
+            assert_eq!((elcap::to_text(&mine), mine.description), (elcap::to_text(&theirs), theirs.description), "{b}");
         }
     }
 
