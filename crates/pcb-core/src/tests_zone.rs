@@ -270,9 +270,10 @@ fn a_later_pour_of_another_net_cuts_the_earlier_one_with_a_gap() {
             assert!(!inside_polygon(&b.zones[1].outline(), *p), "{p:?} is inside the other pour");
         }
     }
-    // a gap of the clearance remains between the two coppers
+    // a gap of the clearance remains between the two coppers (less the chords of the rounded corner, whose middles the
+    // minimum-width opening may leave a vertex on)
     let gap = |p: &Point| ((12.0 - p.x).max(0.0).max(p.x - 30.0)).hypot((8.0 - p.y).max(0.0).max(p.y - 25.0));
-    assert!(fill_a.iter().all(|s| s.outer.iter().all(|p| gap(p) > 0.5 - 1e-3)), "{fill_a:?}");
+    assert!(fill_a.iter().all(|s| s.outer.iter().all(|p| gap(p) > 0.5 - crate::zonefill::CURVE_TOLERANCE - 1e-3)), "{fill_a:?}");
     // bringing A to the front turns it around: A keeps its whole rectangle, B gives way
     let at = b.move_zone(0, true);
     assert_eq!(at, 1);
@@ -333,4 +334,35 @@ fn merged_fills_join_overlapping_and_touching_pours_of_one_net() {
     assert_eq!(top.len(), 1, "one piece: {top:?}");
     let area = crate::geom::signed_area(&top[0].outer).abs();
     assert!((area - 25.0 * 10.0).abs() < 2.0, "5..30 x 5..15, not counted twice where they overlap: {area}");
+}
+
+/// A pour round a fine-pitch row (0.5 mm pitch, 0.3 mm pads, 0.2 mm clearance): its edge along the row is straight, the
+/// tips that poked in between the rounded corners of each pad's clearance are gone (the neighbours' clearances bridged,
+/// the minimum width); a pad of the pour's net in the row still has its way in, and nothing comes into the clearance.
+#[test]
+fn a_pour_along_a_fine_pitch_row_has_a_straight_edge() {
+    let mut b = board();
+    let (y, c, half_h) = (15.0, 0.2, 0.75);
+    for k in 0..9 {
+        let mut p = Pad::new(Point::new(15.0 + 0.5 * k as f64, y), PadShape::default_round(0.3, 1.5), None, Side::Top);
+        p.refdes = "U1".into();
+        p.net = if k == 6 { "GND".into() } else { format!("S{k}") };
+        b.pads.push(p);
+    }
+    let mut z = Zone::new("GND", Side::Top, rect(10.0, 10.0, 25.0, 20.0));
+    z.clearance = c;
+    b.zones.push(z);
+    let conn = drc::connectivity(&b);
+    let fill = crate::zonefill::zone_fill(&b, &b.zones[0], &conn);
+    // below the signal pads 0 to 5 (away from the GND pad), no point of the pour's edge comes nearer than the clearance
+    // from the pads' ends, and none goes in between them
+    let edge = y - half_h - c;
+    let pts: Vec<Point> = fill.iter().flat_map(|s| s.outer.iter().chain(s.holes.iter().flatten()).copied()).collect();
+    for p in pts.iter().filter(|p| p.x > 15.0 && p.x < 17.4 && p.y < y) {
+        assert!(p.y <= edge + 1e-3, "{p:?} pokes in between the pads (edge {edge})");
+    }
+    // the GND pad (x = 18) is reached from below: the pour is there just under its end
+    let under = Point::new(18.0, y - half_h - 0.05);
+    assert!(fill.iter().any(|s| crate::geom::inside_polygon(&s.outer, under) && !s.holes.iter().any(|h| crate::geom::inside_polygon(h, under))), "the way to the GND pad");
+    assert!(drc::check(&b).is_empty(), "{:?}", drc::check(&b));
 }

@@ -671,6 +671,8 @@ fn a_pour_of_another_net_keeps_its_clearance_from_the_fillets_and_follows_their_
     // cut round the pad and the track only, the pour's corner between them came too close to the fillet
     let mut bare = f.board.clone();
     bare.pour_cuts.clear();
+    // (without the minimum width, whose opening rounds that corner away from the fillet)
+    bare.rules.min_track_width = 0.0;
     let old = crate::zonefill::zone_fill(&bare, &bare.zones[0], &conn);
     let near_old = old.iter().flat_map(|s| s.outer.iter().chain(s.holes.iter().flatten())).map(|&p| to_patch(p)).fold(f64::MAX, f64::min);
     assert!(near_old < c - 0.02, "{near_old}");

@@ -11,6 +11,8 @@ use crate::shape::Shape;
 use i_overlay::core::fill_rule::FillRule;
 use i_overlay::core::overlay_rule::OverlayRule;
 use i_overlay::float::single::SingleFloatOverlay;
+use i_overlay::mesh::float::outline::offset::OutlineOffset;
+use i_overlay::mesh::float::style::{LineJoin, OutlineStyle};
 use i_triangle::float::triangulatable::Triangulatable;
 use std::f64::consts::PI;
 
@@ -645,6 +647,7 @@ fn raw_fill_uncached(board: &Board, zone: &Zone, conn: &Connectivity) -> Vec<Fil
             }
         }
     }
+    cuts.extend(row_bridges(board, side, c, |j| !same(conn.pad_net(j))));
     // the finish's copper (teardrops, fillets) of other nets, grown by the clearance: the polygon and a disc swept along its edges,
     // so the pour follows its curves at the same distance
     for pc in board.pour_cuts.iter().filter(|pc| pc.side == side && pc.outline.len() >= 3 && !same(pc.net.as_deref())) {
@@ -718,9 +721,10 @@ fn raw_fill_uncached(board: &Board, zone: &Zone, conn: &Connectivity) -> Vec<Fil
     }
     let inside = if n >= 3 { subject.overlay(&ccw(&board.outline), OverlayRule::Intersect, FillRule::NonZero) } else { vec![subject] };
     let mut out = vec![];
+    let rho = board.rules.min_track_width / 2.0;
     for shape in inside {
         let cut = if cuts.is_empty() { vec![shape] } else { shape.overlay(&cuts, OverlayRule::Difference, FillRule::NonZero) };
-        for s in cut {
+        for s in opened(cut, rho) {
             let mut it = s.into_iter();
             let Some(outer) = it.next() else { continue };
             let outer = to_points(&outer);
@@ -731,6 +735,70 @@ fn raw_fill_uncached(board: &Board, zone: &Zone, conn: &Connectivity) -> Vec<Fil
         }
     }
     out
+}
+
+/// The clearances of neighbouring pads in a row (one part's pads of one size side by side, both cut out of the pour, with
+/// nothing of the part between them) whose clearances overlap, bridged into one rounded rectangle: the pour's edge along a
+/// fine-pitch row is then straight, where it would go in and out between the rounded corners of each pad's clearance. What
+/// it takes is only the tips between two clearances, too thin for copper. A pad of the pour's net in the row is not cut, so
+/// its two neighbours are not bridged and the pour still reaches it.
+fn row_bridges(board: &Board, side: Side, c: f64, cut: impl Fn(usize) -> bool) -> Vec<Path> {
+    let mut by_part: std::collections::HashMap<&str, Vec<usize>> = std::collections::HashMap::new();
+    for (j, p) in board.pads.iter().enumerate() {
+        if !p.refdes.is_empty() && (p.drill.is_some() || p.side == side) {
+            by_part.entry(p.refdes.as_str()).or_default().push(j);
+        }
+    }
+    let mut out = vec![];
+    for pads in by_part.values() {
+        for (k, &i) in pads.iter().enumerate() {
+            for &j in &pads[k + 1..] {
+                let (a, b) = (&board.pads[i], &board.pads[j]);
+                if a.shape != b.shape || !cut(i) || !cut(j) {
+                    continue;
+                }
+                let (w, h) = a.shape.size();
+                let (dx, dy) = ((b.pos.x - a.pos.x).abs(), (b.pos.y - a.pos.y).abs());
+                // side by side along x or y, their clearances overlapping
+                let along_x = dy < 1e-6 && dx - w < 2.0 * c;
+                let along_y = dx < 1e-6 && dy - h < 2.0 * c;
+                if !(along_x || along_y) {
+                    continue;
+                }
+                // nothing of the part between them (a pad of the pour's net there keeps the way to it)
+                let (lo, hi) = (Point::new(a.pos.x.min(b.pos.x), a.pos.y.min(b.pos.y)), Point::new(a.pos.x.max(b.pos.x), a.pos.y.max(b.pos.y)));
+                let between = pads.iter().any(|&m| m != i && m != j && {
+                    let q = board.pads[m].pos;
+                    q.x >= lo.x - 1e-6 && q.x <= hi.x + 1e-6 && q.y >= lo.y - 1e-6 && q.y <= hi.y + 1e-6
+                });
+                if between {
+                    continue;
+                }
+                let r = a.shape.corner_radius().min(w.min(h) / 2.0);
+                let mid = Point::new((a.pos.x + b.pos.x) / 2.0, (a.pos.y + b.pos.y) / 2.0);
+                out.push(rounded_rect(mid, (dx + w) / 2.0 - r, (dy + h) / 2.0 - r, r + c));
+            }
+        }
+    }
+    out
+}
+
+/// The pour without what is narrower than `2 rho` (KiCad's "minimum width" of a zone): shrunk by `rho`, then grown back by
+/// it. The tips that poke into the notches between the clearances of a row of fine-pitch pads, and slivers the fab could not
+/// make, go; what is left follows the clearances with corners of radius `rho`. Taken together with the pour before (the
+/// offsets are rounded to a grid), so it never reaches into the clearance.
+fn opened(shapes: Vec<Vec<Path>>, rho: f64) -> Vec<Vec<Path>> {
+    if rho <= 1e-6 || shapes.is_empty() {
+        return shapes;
+    }
+    let join = LineJoin::Round(0.1);
+    let thin = shapes.outline(&OutlineStyle::new(-rho).line_join(join.clone()));
+    if thin.is_empty() {
+        return vec![];
+    }
+    let grown: Vec<Path> = thin.outline(&OutlineStyle::new(rho).line_join(join)).into_iter().flatten().collect();
+    let before: Vec<Path> = shapes.into_iter().flatten().collect();
+    grown.overlay(&before, OverlayRule::Intersect, FillRule::NonZero)
 }
 
 /// True when a pad, via or track end of the zone's net lies inside the pour piece `shape`.
@@ -853,6 +921,7 @@ pub fn geometry_key(board: &Board) -> u64 {
         pt(&mut h, *p);
     }
     f(&mut h, board.rules.edge_clearance);
+    f(&mut h, board.rules.min_track_width);
     h.finish() ^ cuts_key(&board.pour_cuts)
 }
 

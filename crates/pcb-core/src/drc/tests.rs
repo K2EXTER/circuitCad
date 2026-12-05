@@ -159,12 +159,15 @@ mod drc_tests {
         let conn = connectivity(&b);
         assert_eq!(crate::zonefill::zone_fill(&b, &b.zones[0], &conn).len(), 1);
         assert!(zone_checks(&b).is_empty(), "{:?}", zone_checks(&b));
-        // a pour that is only a thin strip is a sliver
+        // a pour that is only a thin strip: narrower than the minimum track width, the fill leaves it out (its minimum
+        // width); without that rule it is a sliver
         let mut b = board();
         let mut strip_pad = Pad::new(Point::new(10.0, 5.06), PadShape::Rect { w: 0.08, h: 0.08 }, None, Side::Top);
         strip_pad.net = "GND".into();
         b.pads.push(strip_pad); // a pad of the net keeps the strip (a pour that touches nothing of its net is left out)
         b.zones.push(z(5.0, 5.0, 25.0, 5.12));
+        assert!(crate::zonefill::zone_fill(&b, &b.zones[0], &connectivity(&b)).is_empty());
+        b.rules.min_track_width = 0.0;
         let v = zone_checks(&b);
         assert!(v.iter().any(|x| x.message.contains("スリバー")), "{v:?}");
     }
