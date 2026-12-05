@@ -45,18 +45,25 @@ fn rounded_corners_give_the_drc_more_room_diagonally() {
 
 #[test]
 fn the_pour_keeps_clear_round_the_corner_not_square() {
-    // the clearance outline of a sharp rectangle is rounded at its corners (radius = the clearance): no point of it is further
-    // than the clearance from the pad
+    // the clearance outline of a rectangle is rounded at its corners (radius r + c, at most `CLEARANCE_CORNER`): no point of
+    // it is nearer than the clearance to the pad, the straight sides (between the arcs' ends) are at it, and a corner is further off only
+    // by what the smaller radius takes ((√2 − 1) × (r + c − R) on the diagonal)
     let pos = Point::new(5.0, 5.0);
-    for shape in [PadShape::Rect { w: 2.0, h: 1.0 }, PadShape::RoundRect { w: 2.0, h: 1.0, r: ROUNDRECT_DEFAULT }] {
-        let path = zonefill::pad_path(pos, shape, 0.2);
+    let c = 0.2;
+    for (shape, big) in [(PadShape::Rect { w: 2.0, h: 1.0 }, 0.2f64), (PadShape::RoundRect { w: 2.0, h: 1.0, r: ROUNDRECT_DEFAULT }, 0.45)] {
+        let path = zonefill::pad_path(pos, shape, c);
         assert!(path.len() > 4, "{shape:?}: {}", path.len());
         let r = shape.corner_radius();
+        let excess = (2f64.sqrt() - 1.0) * (big - big.min(zonefill::CLEARANCE_CORNER));
+        let mut nearest = f64::MAX;
         for q in &path {
             let (dx, dy) = ((q[0] - pos.x).abs() - (1.0 - r), (q[1] - pos.y).abs() - (0.5 - r));
             let d = dx.max(0.0).hypot(dy.max(0.0)) - r;
-            assert!((d - 0.2).abs() < 1e-9, "{shape:?}: {q:?} is {d} from the pad");
+            assert!(d >= c - 1e-9 && d <= c + excess + 1e-9, "{shape:?}: {q:?} is {d} from the pad");
+            nearest = nearest.min(d);
         }
+        // (the vertices are on the corners' arcs: a sharp pad's, of radius c, are all at the clearance)
+        assert!(big > zonefill::CLEARANCE_CORNER || (nearest - c).abs() < 1e-9, "{shape:?}: {nearest}");
     }
     // the pad itself (no clearance) of a sharp rectangle is still its 4 corners
     assert_eq!(zonefill::pad_path(pos, PadShape::Rect { w: 2.0, h: 1.0 }, 0.0).len(), 4);

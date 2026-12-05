@@ -43,6 +43,10 @@ impl FillShape {
     }
 }
 
+/// The largest corner radius (mm) of the clearance round a rectangular pad: the pads' own limit
+/// ([`ROUNDRECT_MAX_RADIUS`]), so the pour's corners round a pad look like the pad's.
+pub const CLEARANCE_CORNER: f64 = ROUNDRECT_MAX_RADIUS;
+
 /// How many straight pieces a full circle of radius `r` needs to stay within `CURVE_TOLERANCE`.
 pub fn circle_steps(r: f64) -> usize {
     if r <= CURVE_TOLERANCE {
@@ -103,12 +107,13 @@ pub(crate) fn rounded_rect(c: Point, hw: f64, hh: f64, r: f64) -> Path {
 pub(crate) fn pad_path(pos: Point, shape: PadShape, c: f64) -> Path {
     match shape {
         PadShape::Circle { d } => circle(pos, d / 2.0 + c),
-        // the clearance round a rectangle is the rectangle swept by a disc: its corners are rounded too (a sharp corner would
-        // keep √2 times the clearance there)
+        // the clearance round a rectangle: the rectangle grown by `c`, its corners rounded too (a sharp corner would keep √2
+        // times the clearance there), at most by `CLEARANCE_CORNER` (the rectangle swept by a disc, radius r + c, looked too
+        // round beside the pads' own corners; a smaller radius only keeps the pour a little further off)
         PadShape::Rect { .. } | PadShape::RoundRect { .. } => {
             let (w, h) = shape.size();
-            let r = shape.corner_radius();
-            rounded_rect(pos, w / 2.0 - r, h / 2.0 - r, r + c)
+            let r = (shape.corner_radius() + c).min(CLEARANCE_CORNER.max(shape.corner_radius()));
+            rounded_rect(pos, w / 2.0 + c - r, h / 2.0 + c - r, r)
         }
         PadShape::Oval { w, h } => {
             let r = w.min(h) / 2.0;
@@ -774,9 +779,9 @@ fn row_bridges(board: &Board, side: Side, c: f64, cut: impl Fn(usize) -> bool) -
                 if between {
                     continue;
                 }
-                let r = a.shape.corner_radius().min(w.min(h) / 2.0);
+                let r = (a.shape.corner_radius().min(w.min(h) / 2.0) + c).min(CLEARANCE_CORNER.max(a.shape.corner_radius()));
                 let mid = Point::new((a.pos.x + b.pos.x) / 2.0, (a.pos.y + b.pos.y) / 2.0);
-                out.push(rounded_rect(mid, (dx + w) / 2.0 - r, (dy + h) / 2.0 - r, r + c));
+                out.push(rounded_rect(mid, (dx + w) / 2.0 + c - r, (dy + h) / 2.0 + c - r, r));
             }
         }
     }
