@@ -52,6 +52,11 @@ h2{font-size:24px;margin:0 0 20px}
 .spot p{margin:0 0 10px}
 .spot ul{margin:0;padding-left:1.2em;color:var(--sub);font-size:15px}
 @media (max-width:720px){.spot{grid-template-columns:1fr;gap:14px}.spot:nth-child(even) .pic{order:0}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--sub);font-weight:600}
+td:first-child{font-weight:700;white-space:nowrap}
+@media (max-width:720px){td:first-child{white-space:normal}}
 details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 10px}
 summary{cursor:pointer;padding:12px 18px;font-weight:700;list-style-position:outside}
 summary small{font-weight:400;color:var(--sub);margin-left:8px}
@@ -74,405 +79,136 @@ a{color:var(--accent)}
 <div class="lang"><a href="en/">English</a> | <strong>日本語</strong></div>
 
 <header>
-  <h1>回路図を描いて、動かして、<br>基板にして、発注データまで。</h1>
-  <p class="lead">circuitCad は、回路図・SPICEシミュレーション・ブレッドボードでの試作・基板設計・Gerber出力・届いた基板の電源投入までを1本にまとめた、<strong>初学者向けの回路CAD</strong>です。「学ぶ → 実験する → 基板を発注する → 動かす」を、ソフトを乗り換えずにつなげます。画面は日本語と英語に対応しています。</p>
+  <h1>回路図を描いて、動かして、<br>基板にして、届いた基板に電源を入れるまで。</h1>
+  <p class="lead">回路図・シミュレーション・ブレッドボード・基板・実機を、<strong>電子回路を学ぶための無料のアプリ</strong> 1本で。</p>
   <div class="btns">
-    <a class="btn main" href="https://github.com/K2EXTER/circuitCad/releases/latest">⬇ ダウンロード (Windows / Linux)</a>
-    <a class="btn sub" href="try/" title="インストール無しで、サンプルの回路の電圧を見たり、デジタル回路をスイッチで動かしたりできます。スマホでも開けます">▶ ブラウザで試す (試作・約 3 MB)</a>
+    <a class="btn main" href="https://github.com/K2EXTER/circuitCad/releases/latest">⬇ Windows 版をダウンロード</a>
+    <a class="btn sub" href="try/" title="インストール無しで、サンプルの回路の電圧を見たり、デジタル回路をスイッチで動かしたりできます。スマホでも開けます">▶ ブラウザで試す</a>
     <a class="btn sub" href="first-board.html">はじめての1枚 (通し解説)</a>
-    <a class="btn sub" href="https://github.com/K2EXTER/circuitCad">ソースコード (GitHub)</a>
+    <a class="btn sub" href="https://github.com/K2EXTER/circuitCad">GitHub</a>
   </div>
-  <p class="note">アルファ版・無料・インストール不要。zip を展開して circuitCad.exe を起動するだけです。<br>署名がないため、Windows の SmartScreen が警告を出すことがあります。「詳細情報 → 実行」で起動できます。</p>
+  <p class="note">アルファ版・無料・ソース公開。zip を展開して circuitCad.exe を起動します (SmartScreen が出たら「詳細情報 → 実行」)。</p>
   <img class="hero" src="images/demo-live.gif" alt="ボリュームで LED の明るさを変える回路を、DC 解析、ブレッドボードで動かす、基板の自動配線と DRC、3D、実機の電源投入まで操作する約80秒の録画" width="960">
 </header>
 
 <section>
-  <h2>こんな人に</h2>
-  <ul>
-    <li>電子工作や回路の勉強を始めたばかりで、KiCad や LTspice は入り口が高いと感じている人</li>
-    <li>回路図を描くだけでなく、<strong>動かして確かめたい</strong>人</li>
-    <li>「なぜその値なのか」を、計算の手順つきで知りたい人</li>
-    <li>自分で設計した基板を、<strong>発注するところまで</strong>やってみたい人</li>
-  </ul>
-</section>
-
-<section>
-  <h2>1本でつながる</h2>
-  <div class="flow"><span>回路図</span><i>→</i><span>シミュレーション</span><i>→</i><span>試作 (ブレッドボード)</span><i>→</i><span>基板</span><i>→</i><span>Gerber・BOM</span><i>→</i><span>実機</span></div>
-  <p class="note" style="text-align:center">画面も、作る順に「回路図・試作・基板・実機」の 4 つのタブに分かれています。</p>
-</section>
-
-<section>
-  <h2>初学者のための作り</h2>
-  <div class="grid">
-    <div class="card"><h3>迷わない画面</h3><p>ボタンにポインタを置くと説明が出て、配線ミスや定格オーバーは「原因と直し方」つきで知らせます。日本語と英語を切り替えられます。</p></div>
-    <div class="card"><h3>学びながら進める</h3><p>学習パス9本、手順つきレッスン90本以上、基板のレッスン8本、判定つきの「作ってみよう」10本。結果を予想する問いも出ます。</p></div>
-    <div class="card"><h3>ブレッドボードで試す</h3><p>回路図の部品を差す穴を自動で並べ、電源を入れると差したとおりに動きます。LED が光り、ブザーが鳴り、定格を超えると焦げます。</p></div>
-    <div class="card"><h3>Arduino も動く</h3><p>Nano・Mega・ATtiny85 のスケッチを回路と一緒に動かせます。コードのほか、ブロックを積んでも書けます。</p></div>
-    <div class="card"><h3>壊して学べる</h3><p>部品やピンを断線・ショートさせて、影響をシミュレーションで比べられます。基板に故障を仕込んで直す練習もできます。</p></div>
-    <div class="card"><h3>見ながら理解する</h3><p>電圧は配線の色、電流は矢印で、回路図の上にそのまま重ねて表示。AC・過渡・ノイズ・位相余裕などの解析も備えています。</p></div>
-    <div class="card"><h3>発注まで行ける</h3><p>自動配線・DRC・3D表示から、JLCPCB / PCBWay / OSH Park のルールに合わせた発注前チェックと Gerber 出力まで。</p></div>
-    <div class="card"><h3>届いた基板を動かす</h3><p>組み立て → 電源投入 → 測る → 合否 → 修理 を順に案内。最初の電源投入では、正常なら流れる電流と電流制限の値を出します。</p></div>
-    <div class="card"><h3>部品とサンプル付き</h3><p>260部品以上 (メーカーの実物の抵抗・コンデンサ・LED・MOSFET など) と130本以上のサンプル回路を同梱。KiCad と LTspice の回路図も取り込めます。</p></div>
+  <h2>作る順に、1本で</h2>
+  <div class="flow"><span>回路図</span><i>→</i><span>シミュレーション</span><i>→</i><span>ブレッドボード</span><i>→</i><span>基板</span><i>→</i><span>発注</span><i>→</i><span>実機</span></div>
+  <div class="grid" style="margin-top:28px">
+    <div class="card"><h3>動きが見える</h3><p>電圧は配線の色、電流は矢印で、描いた回路図の上に出ます。</p></div>
+    <div class="card"><h3>ブレッドボードで試す</h3><p>部品をブレッドボード・ストリップ基板・ユニバーサル基板に並べ、回路図と照合し、電源を入れると動きます。</p></div>
+    <div class="card"><h3>Arduino も動く</h3><p>スケッチはコードでもブロックでも書けて、回路と一緒に動きます。</p></div>
+    <div class="card"><h3>基板を発注する</h3><p>配線・DRC・3D、JLCPCB / PCBWay / OSH Park のルールでの発注前チェック、Gerber。</p></div>
+    <div class="card"><h3>安全に電源を入れる</h3><p>はんだ付けの順、最初の電源投入の電流制限、測定、修理。</p></div>
+    <div class="card"><h3>学びながら進める</h3><p>予想してから確かめるレッスンと、直し方つきのエラー。</p></div>
   </div>
 </section>
 
 <section>
-  <h2>特長の紹介</h2>
+  <h2>特長</h2>
 
   <div class="spot">
     <div class="pic"><img src="images/spot/schematic-dc.png" alt="直列レギュレータの回路図。配線が電圧で色分けされ、電流の矢印と値が重なっている" loading="lazy"></div>
     <div>
-      <h3>結果が、回路図の上に出る</h3>
-      <p>解析を実行すると、電圧は配線の色と数字で、電流は矢印で、描いた回路図にそのまま重なります。別の窓のグラフと見比べる必要がありません。</p>
-      <ul>
-        <li>部品の値をスライダーで動かすと、「自動で再計算」で結果がすぐ変わる</li>
-        <li>抵抗や IC の発熱・LED の電流など、定格を超えそうな所を警告</li>
-        <li>結果は ngspice と比べて確かめています (<a href="https://github.com/K2EXTER/circuitCad/blob/main/docs/accuracy.md">精度のページ</a>)</li>
-      </ul>
+      <h3>結果が回路図の上に出る</h3>
+      <p>部品の値を動かすと、電圧と電流がついてきます。定格を超えそうな部品には印が付きます。</p>
     </div>
   </div>
 
   <div class="spot">
     <div class="pic"><img src="images/spot/prototype.png" alt="試作のタブ。ブレッドボードに抵抗・LED・ボリューム・トランジスタが差してあり、電源を入れて LED が光っている" loading="lazy"></div>
     <div>
-      <h3>ブレッドボードに差して、電源を入れる<span class="tag">alpha.12 から</span></h3>
-      <p>「試作」のタブは、回路図の部品をブレッドボードのどの穴に差すかを自動で並べます。電源を入れると、差したとおりの回路が動きます。</p>
-      <ul>
-        <li>つながっている穴が光り、部品やジャンパー線はドラッグで差し替え。回路図と違う差し方は赤い丸で知らせる</li>
-        <li>電源の電圧・周りの温度・ボリュームを、動かしたままつまみで変えられる。スイッチと押しボタンはクリック</li>
-        <li>ブザーはスピーカーから鳴り、定格を超えた部品は焦げて回路の中でも壊れる</li>
-        <li>テスター (直流の電圧) とオシロ (電圧の時間の変化) の道具つき</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="spot">
-    <div class="pic"><img src="images/spot/blocks.png" alt="Arduino Nano のスケッチの窓。押しボタンで LED を点ける「もし」や「くり返す」のブロックと、それと同じ Arduino のコードが左右に並んでいる" loading="lazy"></div>
-    <div>
-      <h3>Arduino のスケッチを、ブロックでも書ける<span class="tag">alpha.13 から</span></h3>
-      <p>Arduino Nano・Mega・ATtiny85 にスケッチを書くと、電源を入れたときに回路と一緒に動きます。文字のコードのほか、ブロックを積んでも書けます。</p>
-      <ul>
-        <li>ブロックの名前をドラッグして並べると、そのまま Arduino のコードになる。コードを書き換えるとブロックも変わる</li>
-        <li>電源を入れると、今動いているブロックが光る。押しボタンを押すと LED が点き、シリアルモニタに回数が出る</li>
-        <li>arduino-cli があれば、コンパイルしたマイコンの命令そのものを 1 クロックずつ動かせる (ライブラリ・割り込みも)</li>
-        <li>ストリップ基板・ユニバーサル基板の並べ方 (帯を切る穴・すずめっき線・裏から見た絵) でも、同じように電源を入れて動かせる</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="spot">
-    <div class="pic"><img src="images/spot/lesson.png" alt="レッスンの窓。手順の前に「R2 だけを 30k にすると MID の電圧はどうなるか」と予測を聞いている" loading="lazy"></div>
-    <div>
-      <h3>予想してから、確かめる</h3>
-      <p>レッスンは、手順を読む前に「どうなると思うか」を聞きます。予想してから解析すると、当たっても外れても、なぜそうなるかが残ります。</p>
-      <ul>
-        <li>オームの法則から、安定化電源・Arduino 互換ボード・スイッチング負荷・電池・信号・部品・修理まで、学習パス9本</li>
-        <li>デジタル回路は、スイッチをクリックしながら High / Low の色と真理値表で確かめる</li>
-        <li>各レッスンに「実物との違い (モデルの限界)」と「実機で確かめよう」(12V 以下の実験) つき</li>
-        <li>「作ってみよう」は目標だけを示し、自分で作った回路をシミュレーションで判定</li>
-        <li>用語集 (読み・別名で引ける) と、レッスンの用語からの呼び出し</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="spot">
-    <div class="pic"><img src="images/spot/requirements-table.png" alt="設計の要件の表。ネットの役割ごとに線幅・間隔・電流と理由が並んでいる" loading="lazy"></div>
-    <div>
-      <h3>「こう作りたい」を表に書くと、基板で点検される</h3>
-      <p>回路図に、ネットの役割 (大電流・スイッチング・アナログ信号など)、線幅と電流、近くに置く部品、離す部品、配線の道筋で測る値を、理由と一緒に書いておけます。</p>
-      <ul>
-        <li>基板に取り込むと、ネットクラス・自動配置・自動配線・点検に使われる</li>
-        <li>行ごとの結果 (満たした / まだ) が、回路図と基板の両方に出る</li>
-        <li>承知した例外も、理由つきで残せる</li>
-      </ul>
+      <h3>差して、電源を入れる</h3>
+      <p>回路図と違う差し方には赤い丸。電源を入れると LED が光り、ブザーが鳴り、定格を超えた部品は焦げます。</p>
     </div>
   </div>
 
   <div class="spot">
     <div class="pic"><img src="images/spot/order.png" alt="発注の準備の窓。発注先の選択と、発注前のチェックの項目が並んでいる" loading="lazy"></div>
     <div>
-      <h3>発注の前に、もう一度確かめる</h3>
-      <p>「発注の準備」は、発注先を選んで、その店のルールで基板を見直し、製造データを書き出すところまでを順に案内します。</p>
-      <ul>
-        <li>JLCPCB / PCBWay / OSH Park のルールに合わせた点検 (線幅・間隔・穴・シルク・マスク)</li>
-        <li>基板の外の部品、未配線、電流に対して細い配線、サーマルビアの不足などを、直し方つきで指摘</li>
-        <li>出来上がりのプレビュー、Gerber・ドリル・BOM・部品位置の書き出し、注文の手順</li>
-      </ul>
+      <h3>発注の前に確かめる</h3>
+      <p>発注先のルール・未配線・電流に対して細い配線を、直し方つきで指摘。そのあと製造データと注文の手順。</p>
     </div>
   </div>
 
   <div class="spot">
     <div class="pic"><img src="images/spot/bench.png" alt="実機のタブ。電源投入の手順と、正常なら流れる電流の範囲・電流制限に入れる値が並び、基板の配置図で電源をつなぐ所が光っている" loading="lazy"></div>
     <div>
-      <h3>届いた基板に、安全に電源を入れる<span class="tag">alpha.12 から</span></h3>
-      <p>「実機」のタブは、届いた基板を <strong>組み立て → 電源投入 → 測る → 合否 → 修理</strong> の順に案内します。手順ごとに、基板の配置図で付ける部品や測る点が光ります。</p>
-      <ul>
-        <li>回路図から「正常なら流れる電流」の範囲と、電源の電流制限に入れる値を出す</li>
-        <li>測った電流が多い・少ないときに、疑う所を並べる</li>
-        <li>背の低い部品からのはんだ付けの順と向きの印を、印刷用の組み立て表に</li>
-      </ul>
+      <h3>届いた基板を立ち上げる</h3>
+      <p>組み立て → 電源投入 → 測る → 合否 → 修理。手順ごとに、付ける部品や測る点が配置図で光ります。</p>
     </div>
   </div>
-
-  <div class="spot">
-    <div class="pic"><img src="images/spot/view3d.png" alt="基板の3D表示。部品が載った緑の基板を斜めから見ている" loading="lazy"></div>
-    <div>
-      <h3>3D で見て、ケースに収まるか確かめる</h3>
-      <p>部品の高さとはんだマスクの色まで、出来上がりを立体で確かめられます。ケースの高さを入れると、入らない部品が赤くなります。</p>
-      <ul>
-        <li>GPU で描くなめらかな面と陰影。<strong>STEP の書き出し</strong> (曲面・部品ごとの組み立て)</li>
-        <li>ケースの STEP を重ねて、ぶつかる部品を出す。DXF の書き出しと読み込み</li>
-        <li>メーカーの STEP ファイルを部品の形として取り込み</li>
-        <li>複数の基板を 1 つのプロジェクトに入れて、3D で重ねる</li>
-        <li>回路図・基板・3D で、選んだ部品とネットが連動して光る</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section id="features">
-  <h2>機能の一覧</h2>
-  <p class="intro">分野ごとにまとめています。見出しを押すと開きます。</p>
-
-  <details open>
-    <summary>回路図<small>描く・点検する</small></summary>
-    <ul>
-      <li>部品の配置と配線 (部品を動かすと配線が付いてくる)、Undo / Redo、コピーと貼り付け</li>
-      <li>複数のシート、<strong>階層設計</strong> (同じ回路を記号にして何回も使う)、バス (<code>D[0..7]</code>)</li>
-      <li><strong>ERC</strong> (配線ミスの点検)。指摘には原因と直し方がつき、意図した未接続には NC の印。描きかけの範囲は点検から外せる</li>
-      <li>スニペット (選んだ部分を保存して再利用)、クイック追加 (名前で探して置く)</li>
-      <li>図枠 (タイトル・版・日付・作者・メモ)、SVG と PDF への書き出し</li>
-      <li>電源は値に応じて、直流 / 交流 (正弦波) / パルスの記号で描き分け</li>
-    </ul>
-  </details>
-
-  <details>
-    <summary>シミュレーション<small>解析の種類</small></summary>
-    <ul>
-      <li>DC 動作点、過渡 (波形の曲がり具合で時間刻みを自動で細かく)、AC (ボード線図)、DC スイープ</li>
-      <li>ノイズ、極と零、<strong>根軌跡</strong>、ループゲイン (位相余裕・ゲイン余裕・<strong>ナイキスト線図・ニコルス線図</strong>)、ネットから見たインピーダンス、ひずみ率 (THD)・スペクトル<span class="tag">一部 alpha.12 から</span></li>
-      <li>同相除去比 (CMRR)・電源除去比 (PSRR)、感度 (部品を1つずつ ±1 % 動かす)、<strong>電池の持ち時間</strong></li>
-      <li>部品の自己発熱 (θjc と放熱板、周りの温度を振る最悪ケース、短いパルスの温度) と、温度の時間変化</li>
-      <li>デジタル回路 (ゲート・フリップフロップ・カウンタ・シフトレジスタ。伝搬遅延とセットアップ / ホールドの点検)。過渡解析の波形に<strong>デジタル表示</strong> (High / Low の帯とバス)</li>
-      <li>コンデンサの直流バイアス (動作電圧で減る容量)、ESR / ESL、電池の内部抵抗と放電</li>
-      <li>メーカーの SPICE モデル (一部の書き方) と、ngspice 向けのネットリストの書き出し</li>
-      <li>シミュレーションの前提 (モデルが仮定していること) を一覧で表示</li>
-    </ul>
-  </details>
-
-  <details>
-    <summary>実験・波形・故障<small>確かめる・壊してみる</small></summary>
-    <ul>
-      <li>部品値のスライダーと「自動で再計算」、温度の影響</li>
-      <li>部品の誤差のばらつき (モンテカルロ。合格率と Cpk) と最悪ケース、効いている部品の順位</li>
-      <li>故障診断: 動かない回路で測った電圧から、原因の候補を並べる</li>
-      <li>部品の値を振るパラメータスイープ (波形やカットオフを重ねて比べる)</li>
-      <li><strong>故障シミュレーション</strong>: 部品やピンの断線・ショート・逆向き・値の変化と、壊れが広がっていく様子</li>
-      <li>波形の測定カーソル、ステップ応答の指標 (立ち上がり・行き過ぎ・整定時間)、電源の効率</li>
-      <li>定格のチェック (発熱・電流・電圧の余裕) と、スペック表 (目標と結果、実測の欄)</li>
-    </ul>
-  </details>
-
-  <details>
-    <summary>試作と実機<small>ブレッドボード・ストリップ基板・Arduino・届いた基板</small></summary>
-    <ul>
-      <li><strong>試作</strong>: 回路図の部品をブレッドボードに自動で並べ、つながっている穴を光らせる。ドラッグで差し替え、回路図と違う差し方を赤い丸と一覧で<span class="tag">alpha.12 から</span></li>
-      <li>電源を入れると差したとおりの回路が動く。LED・スイッチ・押しボタン・ボリューム・ブザー (音が出る)・DC モーター。定格を超えた部品は焦げて壊れる</li>
-      <li>電源の電圧・周りの温度・ボリュームを動かしたまま変える。テスターとオシロ</li>
-      <li><strong>ストリップ基板・ユニバーサル基板</strong>: 部品の並べ方、帯を切る穴、すずめっき線、裏 (はんだの面) から見た絵、区画ごとに組む順と通電、印刷用の図。電源を入れて動かし、テスターとオシロも当てられる<span class="tag">alpha.13 から</span></li>
-      <li><strong>Arduino</strong>: Nano・Mega・ATtiny85 のスケッチを回路と一緒に動かす (シリアルモニタ・サーボ・I²C の温湿度センサー)。コードかブロックで書ける。arduino-cli があれば、マイコンの命令そのものを動かす<span class="tag">alpha.13 から</span></li>
-      <li><strong>実機</strong>: 組み立て → 電源投入 → 測る → 合否 → 修理 の手順。手順ごとに基板の配置図で部品や測る点が光る</li>
-      <li>最初の電源投入のガイド (正常なら流れる電流の範囲・電流制限の値・多い / 少ないときに疑う所)、組み立て表 (はんだ付けの順と向きの印、印刷用の SVG)</li>
-    </ul>
-  </details>
-
-  <details>
-    <summary>学習<small>レッスン・チャレンジ・用語集</small></summary>
-    <ul>
-      <li>学習パス9本 (安定化電源・Arduino 互換ボード・Mega 互換ボード・基板の作法・スイッチング負荷・電池で動く機器・信号・部品・修理)。進み具合が残る</li>
-      <li>手順つきレッスン90本以上 (部品を1つずつ知る「素顔」のレッスン、修理のレッスンを含む)、予想を聞く問い</li>
-      <li>デジタル回路を動かしながら見るモード: スイッチをクリック、High / Low の色、真理値表、1 クロックずつ進める、ゲートの遅れを引き延ばしてグリッチを見る</li>
-      <li>基板のレッスン8本 (配線の電圧降下、発注前の直し、差動ペア、故障を探して直す練習など)</li>
-      <li>「作ってみよう」10本: 目標だけを示し、作った回路をシミュレーションで判定。ヒントと答えの回路つき</li>
-      <li><strong>値の決め方</strong>: LED の抵抗・分圧・フィルタ・レギュレータ・トランジスタや MOSFET のスイッチ・降圧 / 昇圧・オペアンプ・放熱 (要る銅の面積と放熱板) などを、計算の手順・注意点・壊れ方つきで</li>
-      <li><strong>フィルタの設計</strong>: バターワース・ベッセル・チェビシェフのローパス・ハイパス・バンドパスの部品を決めて回路図に置き、AC 解析で目標と比べる</li>
-      <li>用語集・索引、操作ガイド (F1)、実機で組み立てて測る手順と、測った値とシミュレーションの比べ方</li>
-    </ul>
-  </details>
-
-  <details>
-    <summary>基板: 配置と配線<small>取り込みから配線まで</small></summary>
-    <ul>
-      <li>回路図から取り込み、回路図との差分の表示、ピンの入れ替えを回路図へ戻す</li>
-      <li><strong>自動配置</strong> (つながりの強い部品をまとめる、IC のまわりにバイパスコンデンサと水晶を寄せる、ロックした部品はそのまま)、整列、部品番号の振り直し</li>
-      <li><strong>自動配線</strong>、押しのけ配線、45° / 直角 / 自由の曲げ方、パッドへの垂直な出入り</li>
-      <li>差動ペア、長さ合わせ (蛇行)、配線後に近くの部品を動かして引き直す</li>
-      <li>2 / 4 / 6 / 8 層 (内層に配線とベタ)、ネットクラス (線幅・間隔・ビア・使う層)</li>
-      <li><strong>複数の基板</strong>を 1 つのプロジェクトに。基板どうしのつなぎの照合、全体の部品表、全体のシミュレーション</li>
-      <li>基板のスニペット (部品を配線・ビアごと別の基板へ)</li>
-    </ul>
-  </details>
-
-  <details>
-    <summary>基板: 銅・仕上げ・シルク<small>形を整える</small></summary>
-    <ul>
-      <li>ベタ (銅箔ゾーン): クリアランス、サーマルリリーフ、孤立した銅の除去、優先順位、図形の編集</li>
-      <li>GND ベタを一押しで、ビアの縫い付け (重なりに並べる / 縁に沿って柵にする)、サーマルビア</li>
-      <li>配線の仕上げ: 角の丸め、太さの段差のなだらか化、涙型、パッドの首、分かれ目の補正</li>
-      <li>禁止領域 (配線・ビア・ベタ・部品を層ごとに)</li>
-      <li>シルクの文字・部品番号の大きさと向き・線の太さを、発注先の下限を守って手で直す。部品番号は重なりをよけて配置</li>
-      <li>テストポイント、フィデューシャル、寸法線、距離を測る道具</li>
-    </ul>
-  </details>
-
-  <details>
-    <summary>基板: 点検<small>DRC と、電気の目で見る点検</small></summary>
-    <ul>
-      <li>DRC (間隔・線幅・穴・基板端・ショート・未配線・ベタのかけら・鋭角・シルク)、<strong>作業しながらの点検</strong> (別のスレッドで、違反の印を画面に)</li>
-      <li>配線の太さを電流から点検、配線の電圧降下 (結果をシミュレーションに戻せる)</li>
-      <li>IC の電源ピンのバイパスコンデンサ、サーマルビア、配線のインピーダンス (断面の電界ソルバ)</li>
-      <li>ネットの一覧 (クラス・層ごとの長さ・遠回り・ビア・線幅・電流と推奨の線幅)、設計の要件の行ごとの結果</li>
-      <li><strong>基板の熱の地図</strong>: 銅・ビア・対流・放射から温度を解き、回路図の自己発熱に戻す。時間の変化、3D の温度の色、閉じたケースの中の温度</li>
-      <li>修理の練習: 動く基板に故障を1つ仕込み、症状から探して直す</li>
-    </ul>
-  </details>
-
-  <details>
-    <summary>発注・製造データ<small>注文まで</small></summary>
-    <ul>
-      <li>発注先 (JLCPCB / PCBWay / OSH Park) のルールに合わせる、発注前チェック</li>
-      <li>出来上がりのプレビュー、Gerber・Excellon ドリル・BOM・部品位置 (CPL) の書き出しと、注文の手順</li>
-      <li>部品ごとの店の型番 (DigiKey・秋月・LCSC) と、購入リスト</li>
-    </ul>
-  </details>
-
-  <details>
-    <summary>ファイル・ほかのソフト<small>取り込みと書き出し</small></summary>
-    <ul>
-      <li>KiCad: シンボル (<code>.kicad_sym</code>・旧形式 <code>.lib</code>)、フットプリント (<code>.kicad_mod</code>)、<strong>回路図 (<code>.kicad_sch</code>) を開く</strong></li>
-      <li><strong>LTspice の回路図 (<code>.asc</code>) を開く</strong> (記号・<code>.param</code>・解析の設定も)</li>
-      <li>Ultra Librarian・SnapEDA の zip (シンボル・フットプリント・STEP を自動で拾う)</li>
-      <li>DXF (書き出しと、ケースの図面からの読み込み)、<strong>STEP の書き出し</strong>、基板の SVG、回路図の SVG / PDF、SPICE ネットリスト</li>
-      <li>自動保存と、落ちたあとの復旧</li>
-    </ul>
-  </details>
-
-  <details>
-    <summary>部品とデータシート<small>部品を作る・モデルを合わせる</small></summary>
-    <ul>
-      <li>260部品以上。KOA・ROHM・Vishay・Yageo・Panasonic のチップ抵抗、Murata の積層セラミック、Panasonic・Nichicon・Rubycon の電解コンデンサ、Bourns のパワーインダクタ、Kingbright の LED、Infineon の MOSFET など。値違いはシリーズにまとめ、値はドラムで選ぶ</li>
-      <li>同梱のモデルはデータシートの表とグラフから作り、どのデータシートから作ったかと表の値とのずれを画面で見られる</li>
-      <li><strong>データシートから下書き</strong>: パッケージ・ピンの表・寸法表・推奨パッド・絶対最大定格・熱の値を PDF から読む。「グラフから読む」で図の曲線をたどる。画像だけの PDF は Windows の文字認識で</li>
-      <li>かんたん作成: MOSFET・トランジスタ・ダーリントン・フォトカプラ・オペアンプ・3 端子レギュレータ・NTC・水晶・TVS・論理式のロジック IC。電圧違いの型番もまとめて</li>
-      <li>ピンの電気的な種類 (入力・出力・電源・NC) で、ERC が出力どうしのつながりや何も駆動しない入力を見つける。推奨の周辺部品も置ける</li>
-    </ul>
-  </details>
-
-  <details>
-    <summary>画面なしで使う <code>ccad</code><small>スクリプト・AI・自動化</small></summary>
-    <ul>
-      <li>1行1コマンドのスクリプトで、回路を作る・ERC・解析・基板・製造データの書き出しまで実行</li>
-      <li>答えは1行1個の JSON。<strong>MCP サーバー</strong>にもなるので、AI エージェントが回路を組んで確かめられる</li>
-      <li>使い方は <a href="https://github.com/K2EXTER/circuitCad/blob/main/docs/cli.md">docs/cli.md</a></li>
-    </ul>
-  </details>
-
-  <details>
-    <summary>画面と言語<small>使いやすさ</small></summary>
-    <ul>
-      <li><strong>日本語と英語</strong>の画面 (「設定」→「Language / 言語」)。メニュー・説明・レッスン・用語集まで切り替わる<span class="tag">alpha.11 から</span></li>
-      <li>ボタンと入力欄のホバー説明、画面下のヒントと豆知識、ツールのアイコン表示</li>
-      <li>Windows 版と Linux 版 (Linux は WSL2 で確かめたのみ)</li>
-    </ul>
-  </details>
 </section>
 
 <section>
-  <h2>画面</h2>
-  <div class="shots">
-    <figure><img src="images/schematic-dc.png" alt="直列レギュレータの回路図に電圧と電流を重ねた画面" loading="lazy"><figcaption>回路図の上に電圧(色)と電流(矢印)を重ねて表示</figcaption></figure>
-    <figure><img src="images/prototype.png" alt="ブレッドボードに差して電源を入れ、LED が光っている試作のタブ" loading="lazy"><figcaption>試作: ブレッドボードに差して動かす</figcaption></figure>
-    <figure><img src="images/bench.png" alt="最初の電源投入の手順と正常な電流の範囲を出した実機のタブ" loading="lazy"><figcaption>実機: 届いた基板の電源投入</figcaption></figure>
-    <figure><img src="images/waveform.png" alt="過渡解析の波形" loading="lazy"><figcaption>波形の測定カーソルとステップ応答の指標</figcaption></figure>
-    <figure><img src="images/board.png" alt="基板エディタ" loading="lazy"><figcaption>基板の配置・配線・DRC</figcaption></figure>
-    <figure><img src="images/bode.png" alt="ボード線図" loading="lazy"><figcaption>AC解析のボード線図</figcaption></figure>
-    <figure><img src="images/mixed-signal-waveform.png" alt="総合デモの過渡解析。555の出力を割ったカウンタの波形" loading="lazy"><figcaption>総合デモ(部品41個)の過渡解析。基板つきで同梱</figcaption></figure>
-    <figure><img src="images/requirements-board.png" alt="近くに置く組の枠と離す距離の線が出た基板エディタ" loading="lazy"><figcaption>「設計の要件」を基板に取り込んで点検</figcaption></figure>
-    <figure><img src="images/en/lesson.png" alt="英語の画面のレッスン。予測の問いが出ている" loading="lazy"><figcaption>英語の画面 (レッスンと予測の問い)</figcaption></figure>
-    <figure><img src="images/guide.png" alt="操作ガイドの窓" loading="lazy"><figcaption>操作ガイド (F1)</figcaption></figure>
-  </div>
+  <h2>実物で確かめた</h2>
+  <p class="intro">circuitCad で設計し、JLCPCB に発注して手はんだで組んだ小さな評価基板を測りました。</p>
+  <table>
+    <tr><th></th><th>予想</th><th>実測</th></tr>
+    <tr><td>3.3 V の出力</td><td>3.299 V</td><td>3.319 V (規格の範囲内)</td></tr>
+    <tr><td>RC フィルタの −3 dB</td><td>699 Hz (部品の許容差で 647〜758 Hz)</td><td>約 691 Hz</td></tr>
+    <tr><td>ダイオードの順方向電圧</td><td></td><td>モデルより 8〜23 mV 高い (直し中)</td></tr>
+  </table>
+  <p class="note">シミュレーションは CI で ngspice とも比べています (<a href="https://github.com/K2EXTER/circuitCad/blob/main/docs/accuracy.md">精度のページ</a>)。測定器を自作する <a href="https://github.com/K2EXTER/ladder-lab">Ladder Lab</a> で実際に使っています。</p>
+</section>
+
+<section>
+  <h2>ほかにできること</h2>
+  <details>
+    <summary>解析</summary>
+    <ul>
+      <li>DC 動作点、過渡 (ロジックアナライザのような表示も)、AC、DC スイープ、パラメータスイープ、FFT / THD</li>
+      <li>ループゲイン、極と零、根軌跡、CMRR / PSRR、インピーダンス、ノイズ</li>
+      <li>モンテカルロと最悪ケース、感度、温度、自己発熱、基板の熱の地図</li>
+      <li>電池の持ち時間、故障シミュレーション、測った電圧からの故障診断、定格のチェック</li>
+    </ul>
+  </details>
+  <details>
+    <summary>基板とファイル</summary>
+    <ul>
+      <li>自動配置、自動配線、押しのけ配線、差動ペア、2〜8 層、1 つのプロジェクトに複数の基板</li>
+      <li>ベタ、ビアの縫い付け、作業しながらの DRC、電流からの線幅、インピーダンス</li>
+      <li>Gerber・ドリル・BOM・部品位置・STEP・DXF。KiCad と LTspice の取り込み</li>
+    </ul>
+  </details>
+  <details>
+    <summary>部品・学習・スクリプト</summary>
+    <ul>
+      <li>260 部品以上 (モデルはデータシートに合わせて作成)。PDF のデータシートから部品の下書き</li>
+      <li>学習パス 9 本、レッスン 90 本以上、「作ってみよう」、用語集</li>
+      <li><code>ccad</code>: スクリプトと AI エージェント向けのコマンド・MCP サーバー (<a href="https://github.com/K2EXTER/circuitCad/blob/main/docs/cli.md">使い方</a>)</li>
+    </ul>
+  </details>
+  <p class="note">全部の一覧: <a href="https://github.com/K2EXTER/circuitCad/blob/main/docs/features.md">docs/features.md</a></p>
 </section>
 
 <section>
   <h2>3ステップで試す</h2>
   <ol>
-    <li><a href="https://github.com/K2EXTER/circuitCad/releases/latest">リリースページ</a>から zip をダウンロードして展開し、circuitCad.exe を起動します。</li>
-    <li>起動時のカードの「最初のレッスンを始める」を押します。最初はオームの法則で、手順どおりに押すとシミュレーション結果が回路図に重なって出ます。</li>
-    <li>慣れたら「学ぶ → 学習パス」で、安定化電源づくりに進みます。できあがった回路を先に見たいときは「ファイル → サンプル回路を開く」から。</li>
+    <li><a href="https://github.com/K2EXTER/circuitCad/releases/latest">ダウンロード</a>して展開し、circuitCad.exe を起動します。</li>
+    <li>起動時のカードの「最初のレッスンを始める」を押します。</li>
+    <li>慣れたら <strong>学ぶ → 学習パス</strong> へ。発注までを 1 つの回路で通して見るなら <a href="first-board.html">はじめての1枚</a>。</li>
   </ol>
-  <p>回路図から基板の発注、届いた基板の電源投入までを 1 つの回路で通して見たいときは、<a href="first-board.html"><strong>はじめての1枚 (通し解説)</strong></a> をどうぞ。</p>
 </section>
 
 <section>
-  <h2>既知の課題</h2>
-  <div class="warn">
-    <strong>アルファ版です。</strong>発注の前には、必ずご自身で確認してください。安全にかかわる設計 (医療・車載・高電圧・リチウム電池の充電器など) の根拠には使わないでください。
-  </div>
+  <h2>制限</h2>
   <ul>
-    <li><strong>動作環境:</strong> 確認は Windows 10 / 11 が中心です。Linux 版は WSL2 (Ubuntu、GPU なし) で確かめただけで、macOS 版はまだありません (CI でビルドとテストは通っていますが、起動した人はいません)。</li>
-    <li><strong>基板は、届いたところまで確かめました。</strong> このソフトの Gerber・ドリルのデータで発注した基板が届き、パターンに不備はありませんでした。部品を載せて動かす確認はまだです。</li>
-    <li><strong>シミュレーションのモデルは単純化しています。</strong> 同梱のサンプルでは ngspice と合っていますが、実物との一致はまだ測っていません (<a href="https://github.com/K2EXTER/circuitCad/blob/main/docs/accuracy.md">精度のページ</a>)。メーカーの SPICE モデルは一部の書き方しか読めません。</li>
-    <li><strong>画面 (UI) は、改善の途中です。</strong> いちばん力を入れて直している所で、配置・言葉づかい・アイコン、回路図と基板と各窓で見た目と操作をそろえることを、版ごとに進めています。ただ、まだ完全ではありません。文字や項目が多くて詰まったパネル、ほかと見た目がそろっていない画面、手数の多い操作が残っています。分かりにくかった所を教えてもらえると、とても助かります。</li>
-    <li><strong>英語の画面は新しく</strong>、AI の助けで日本語から訳したものです。言い回しのおかしな所や、日本語のまま出る文が残っているかもしれません。</li>
-    <li><strong>データシートの絵の文字認識は Windows だけ</strong>です。メーカーの SPICE モデルは再配布できないため同梱していません。</li>
-    <li><strong>成熟したソフトと比べて足りないもの:</strong> 記号は四角い箱 (記号・フットプリントを絵で描く編集画面がない)、KiCad の基板・EAGLE の読み込み、面付け、明るい画面、ショートカットの変更。</li>
-    <li>1人と AI で作っているので、返事や修正に時間がかかることがあります。</li>
+    <li><strong>いまは Windows が中心です。</strong> Linux 版は WSL2 で確かめただけ、macOS は起動した人がいません。</li>
+    <li><strong>実物の基板は 1 枚 (2 層・部品 18 個) だけです。</strong> 初めての発注は少量で。</li>
+    <li><strong>モデルは簡易です。</strong> 必ずデータシートで確かめてください。安全にかかわる設計には使わないでください。</li>
+    <li><strong>画面と文章は直している途中です。</strong> 分かりにくかった所を教えてください。</li>
   </ul>
 </section>
 
 <section>
-  <h2>今後の展望</h2>
-  <p class="intro">だいたいこの順に進めます。初学者のつまずきを減らすものが先です。</p>
-  <div class="two">
-    <div>
-      <h3>次に</h3>
-      <ul>
-        <li><strong>画面 (UI) の改善:</strong> 画面の文字を減らし、パネルを分かりやすくし、どこでも同じ見た目と操作にそろえる。初学者がつまずいた所から直す</li>
-        <li><strong>評価基板:</strong> 小さな基板 (LDO・RC フィルタ・ダイオード) を作って測り、シミュレーションと比べて、モデルがどこまで合うかを示す</li>
-        <li>試作のタブの続き (使える部品を増やす、ブレッドボードの絵と操作の仕上げ)</li>
-        <li>3D の部品を実物の形に近づける。ケースの設計の続き (ねじ柱・コネクタの穴あけ位置)</li>
-        <li>店の型番を、店のページで確かめながら増やす</li>
-        <li>使ってみて困ったことの修正 (報告をお待ちしています)</li>
-      </ul>
-    </div>
-    <div>
-      <h3>その先</h3>
-      <ul>
-        <li>タイミングの点検の続き</li>
-        <li>記号を絵で描く編集画面</li>
-        <li>部品の型番 (MPN)・実装しない (DNP) の欄、製造用の図面、部品表に在庫と値段</li>
-        <li>明るい画面、ショートカットの変更</li>
-      </ul>
-    </div>
-  </div>
-  <p class="note">候補の一覧は <a href="https://github.com/K2EXTER/circuitCad/blob/main/docs/candidates.md">docs/candidates.md</a> にあります。要望や不具合は <a href="https://github.com/K2EXTER/circuitCad/issues">Issues</a> へどうぞ。</p>
-</section>
-
-<section>
-  <h2>読みもの</h2>
-  <ul>
-    <li><a href="first-board.html">はじめての1枚: 回路図からブレッドボード、基板の発注、電源投入までの通し解説</a></li>
-    <li><a href="https://zenn.dev/k2exter/articles/d54c59e62156c3">Claude Codeで1週間・約5万行: 初学者向けの回路CAD「circuitCad」をRustで作った記録 (Zenn)</a></li>
-    <li><a href="https://github.com/K2EXTER/circuitCad#readme">README (機能の詳細)</a></li>
-    <li><a href="https://github.com/K2EXTER/circuitCad/blob/main/docs/beginner-walkthrough.md">はじめてのウォークスルー</a></li>
-    <li><a href="https://github.com/K2EXTER/circuitCad/blob/main/docs/competitor-comparison.md">ほかの電気 CAD との機能の比較</a></li>
-  </ul>
+  <h2>作り方</h2>
+  <p>コードと英語の文章のほとんどは Claude (Claude Code) が書いています。プログラミングの経験のない作者が、動かして確かめ、何を作るかを決めています (<a href="https://zenn.dev/k2exter/articles/d54c59e62156c3">Zenn の記事</a>)。次に作るものは <a href="https://github.com/K2EXTER/circuitCad/blob/main/docs/candidates.md">docs/candidates.md</a>。要望や不具合は <a href="https://github.com/K2EXTER/circuitCad/issues">Issues</a> へどうぞ。</p>
 </section>
 
 <footer>
   circuitCad — AGPL-3.0-or-later ・ 無料でソースが読めます<br>
-  <a href="https://github.com/K2EXTER/circuitCad">GitHub</a> ・ <a href="https://github.com/K2EXTER/circuitCad/releases">リリース</a> ・ <a href="en/">English</a> ・ <a href="https://github.com/K2EXTER/circuitCad/issues">質問・不具合</a>
+  <a href="https://github.com/K2EXTER/circuitCad">GitHub</a> ・ <a href="https://github.com/K2EXTER/circuitCad/releases">リリース</a> ・ <a href="https://github.com/K2EXTER/circuitCad/issues">質問・不具合</a> ・ <a href="en/">English</a>
 </footer>
 
 </div>
