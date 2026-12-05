@@ -430,7 +430,8 @@ impl Session {
     pub(super) fn board_roundpads(&mut self, rest: &[String]) -> Res {
         // board roundpads [r=0.25]: the app's 「パッドの角を丸める」: the sharp rectangular surface-mount pads get corners of r x the
         // shorter side (0 to 0.5), which the DRC, the pours and the Gerber files then use. Without r, KiCad's and IPC-7351's
-        // default: 25 % of the shorter side, at most 0.25 mm (pads rounded before that limit are brought down to it)
+        // default: 25 % of the shorter side, at most 0.25 mm (pads rounded before that limit are brought down to it), and the
+        // through-hole squares (pin 1) 0.1 mm
         let (_, kv) = options(rest);
         let r = match opt(&kv, "r") {
             None => None,

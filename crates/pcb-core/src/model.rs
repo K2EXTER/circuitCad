@@ -86,6 +86,9 @@ pub const ROUNDRECT_DEFAULT: f64 = 0.25;
 /// The largest corner radius (mm) of the default rounding: IPC-7351C and KiCad's footprint library round 25 % of the shorter
 /// side but never more than 0.25 mm, so a big pad keeps most of its flat edges (and the room for a track's fillets).
 pub const ROUNDRECT_MAX_RADIUS: f64 = 0.25;
+/// The corner radius (mm) of a through-hole pad's square (pin 1): small, so it stays a square beside the round pads. TI's
+/// land patterns round such a square by 0.05 mm (J0014A's "(R.002) TYP"); 0.1 mm is a little more, still far from round.
+pub const THT_CORNER_RADIUS: f64 = 0.1;
 
 impl PadShape {
     /// Bounding box size (w, h).
@@ -130,13 +133,24 @@ impl PadShape {
         matches!(self, PadShape::Rect { .. } | PadShape::RoundRect { .. })
     }
 
-    /// A surface-mount pad as the built-in footprints make it: a sharp rectangle gets corners of the default ratio (KiCad's
-    /// and IPC-7351's); other shapes, and every pad with a hole (whose square pad marks pin 1), are kept.
-    pub fn smd_default(self, drill: Option<f64>) -> PadShape {
+    /// A pad as the built-in footprints make it: a sharp rectangle without a hole gets corners of the default ratio
+    /// (KiCad's and IPC-7351's); one with a hole (the square that marks pin 1) gets the small ones of
+    /// [`THT_CORNER_RADIUS`], so it still reads as a square; other shapes are kept.
+    pub fn default_corners(self, drill: Option<f64>) -> PadShape {
         match self {
             PadShape::Rect { w, h } if drill.is_none() => PadShape::default_round(w, h),
+            PadShape::Rect { w, h } => PadShape::tht_round(w, h),
             s => s,
         }
+    }
+
+    /// A `w` x `h` rectangle of a through-hole pad with corners of [`THT_CORNER_RADIUS`] (a smaller ratio of a bigger pad).
+    pub fn tht_round(w: f64, h: f64) -> PadShape {
+        let short = w.min(h);
+        if short <= 0.0 {
+            return PadShape::Rect { w, h };
+        }
+        PadShape::RoundRect { w, h, r: (THT_CORNER_RADIUS / short).min(ROUNDRECT_DEFAULT) }
     }
 
     /// A `w` x `h` rectangle with the default corners: 25 % of the shorter side, at most [`ROUNDRECT_MAX_RADIUS`] (the ratio
@@ -845,8 +859,16 @@ pub struct Board {
 
 /// The shape [`Board::round_smd_pads`] gives `p`, or `None` when it is left as it is.
 fn rounded(p: &Pad, ratio: Option<f64>) -> Option<PadShape> {
-    if p.drill.is_some() || p.mask_open != 0.0 {
+    if p.mask_open != 0.0 {
         return None;
+    }
+    // a through-hole square (pin 1): only the default's small corners
+    if p.drill.is_some() {
+        let new = match (p.shape, ratio) {
+            (PadShape::Rect { w, h }, None) => PadShape::tht_round(w, h),
+            _ => return None,
+        };
+        return (new != p.shape).then_some(new);
     }
     let new = match (p.shape, ratio) {
         (PadShape::Rect { w, h }, Some(r)) => PadShape::RoundRect { w, h, r: r.clamp(0.0, 0.5) },

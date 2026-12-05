@@ -113,7 +113,7 @@ pub struct HoleSpec {
 }
 
 fn fp_pad(pin: String, x: f64, y: f64, shape: PadShape, drill: Option<f64>) -> FpPad {
-    FpPad { pin, pos: Point::new(x, y), shape: shape.smd_default(drill), drill, slot: 0.0, slot_v: false }
+    FpPad { pin, pos: Point::new(x, y), shape: shape.default_corners(drill), drill, slot: 0.0, slot_v: false }
 }
 
 fn positive(name: &str, v: f64) -> Result<(), String> {
@@ -241,9 +241,12 @@ impl PackageSpec {
                 for p in pads {
                     positive("w", p.w)?;
                     let shape = p.pad_shape()?;
-                    // an explicit pad keeps the shape it names ("rect" stays sharp)
+                    // an explicit pad keeps the shape it names ("rect" stays sharp), except a through-hole square, whose
+                    // corners are only a pin 1 mark: rounded a little like the built-in ones
                     let mut pad = fp_pad(p.pin.clone(), p.x, p.y, shape, p.drill);
-                    pad.shape = shape;
+                    if p.drill.is_none() {
+                        pad.shape = shape;
+                    }
                     check_slot(&p.pin, p.drill, p.slot)?;
                     pad.slot = p.slot;
                     pad.slot_v = p.slot_v;
@@ -315,7 +318,7 @@ mod tests {
         assert_eq!(pos(&fp, "2"), (2.54, 0.0));
         assert_eq!(pos(&fp, "3"), (0.0, -2.54));
         assert_eq!(pos(&fp, "10"), (2.54, -4.0 * 2.54));
-        assert!(matches!(fp.pads[0].shape, PadShape::Rect { .. }) && matches!(fp.pads[1].shape, PadShape::Circle { .. }));
+        assert!(fp.pads[0].shape == PadShape::tht_round(1.7, 1.7) && matches!(fp.pads[1].shape, PadShape::Circle { .. }));
         let j = r#"{"type":"double_row","pins":6,"pitch":2.54,"row_spacing":2.54,"pad_d":1.7,"drill":1.0}"#;
         assert!(matches!(serde_json::from_str::<PackageSpec>(j).unwrap(), PackageSpec::DoubleRow { pins: 6, .. }));
         assert!(PackageSpec::DoubleRow { pins: 5, pitch: 2.54, row_spacing: 2.54, pad_d: 1.7, drill: 1.0 }.build("x").is_err());

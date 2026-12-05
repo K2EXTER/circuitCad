@@ -89,9 +89,10 @@ fn the_gerber_writes_a_macro_and_reads_back_rounded() {
 fn built_in_smd_pads_are_rounded_and_explicit_ones_keep_their_shape() {
     let fp = footprints::get("R_0805").unwrap();
     assert!(fp.pads.iter().all(|p| p.shape == PadShape::default_round(p.shape.size().0, p.shape.size().1)), "{:?}", fp.pads);
-    // a pin header keeps the square pin 1 (it has a hole)
+    // a pin header's square pin 1 (it has a hole) gets only small corners: 0.1 mm, still a square
     let hdr = footprints::get("PinHeader_1x3").unwrap();
-    assert!(matches!(hdr.pads[0].shape, PadShape::Rect { .. }));
+    assert_eq!(hdr.pads[0].shape, PadShape::tht_round(1.7, 1.7));
+    assert!((hdr.pads[0].shape.corner_radius() - THT_CORNER_RADIUS).abs() < 1e-12);
     let pad = |shape: &str, r: f64| PadSpec { pin: "1".into(), x: 0.0, y: 0.0, shape: shape.into(), w: 1.0, h: 0.6, r, drill: None, slot: 0.0, slot_v: false };
     let build = |p: PadSpec| PackageSpec::Explicit { pads: vec![p], holes: vec![] }.build("x").unwrap().pads[0].shape;
     assert_eq!(build(pad("rect", 0.0)), PadShape::Rect { w: 1.0, h: 0.6 });
@@ -99,6 +100,8 @@ fn built_in_smd_pads_are_rounded_and_explicit_ones_keep_their_shape() {
     assert_eq!(build(pad("roundrect", 0.1)), PadShape::RoundRect { w: 1.0, h: 0.6, r: 0.1 });
     // the JSON of a pad without corners has no `r`
     assert!(!serde_json::to_string(&pad("rect", 0.0)).unwrap().contains("\"r\""));
+    // an explicit through-hole square is rounded like the built-in one (its corners are only the pin 1 mark)
+    assert_eq!(build(PadSpec { drill: Some(0.8), w: 1.6, h: 1.6, ..pad("rect", 0.0) }), PadShape::tht_round(1.6, 1.6));
 }
 
 #[test]
@@ -109,9 +112,12 @@ fn rounding_a_board_leaves_holes_and_fiducials_alone() {
     let mut fid = Pad::new(Point::new(2.0, 2.0), PadShape::Rect { w: 1.0, h: 1.0 }, None, Side::Top);
     fid.mask_open = 2.0;
     b.pads.push(fid);
+    // the through-hole square gets the small corners only with the default; a fiducial is kept
+    assert_eq!(b.round_smd_pads(Some(0.25)), 1);
+    assert!(matches!(b.pads[1].shape, PadShape::Rect { .. }));
     assert_eq!(b.round_smd_pads(None), 1);
-    assert!(matches!(b.pads[0].shape, PadShape::RoundRect { .. }));
-    assert!(matches!(b.pads[1].shape, PadShape::Rect { .. }) && matches!(b.pads[2].shape, PadShape::Rect { .. }));
+    assert_eq!(b.pads[0].shape, PadShape::default_round(1.0, 0.6));
+    assert!(b.pads[1].shape == PadShape::tht_round(1.7, 1.7) && matches!(b.pads[2].shape, PadShape::Rect { .. }));
     assert_eq!(b.round_smd_pads(None), 0);
     assert_eq!(b.pads_to_round(), 0);
 }
