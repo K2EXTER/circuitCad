@@ -223,6 +223,9 @@ impl Device<'_> for Collector {
         for g in run.glyphs() {
             let t = props.transform * g.transform();
             let p = t * Point::ZERO;
+            if slanted(t * Point::new(1.0, 0.0) - p) {
+                continue;
+            }
             // the glyph space is 1/1000 of the font size
             let unit = ((t * Point::new(0.0, 1.0)) - p).hypot() * 1000.0;
             let adv = match &**g {
@@ -256,6 +259,17 @@ impl Device<'_> for Collector {
     fn pop_clip(&mut self) {}
     fn pop_transparency_group(&mut self) {}
     fn draw_image(&mut self, _: Image<'_, '_>, _: ImageDrawProps<'_>) {}
+}
+
+/// A glyph set at a slant (its baseline 10° or more from across or up and down): the letters of a watermark written
+/// corner to corner over the page ("NOT RECOMMENDED FOR NEW DESIGNS" over MPS's MP1584). Not text of the page: each of
+/// its letters would be a word of its own among the page's words (a stray "E" in a table, "IG" beside a label).
+fn slanted(dir: hayro::kurbo::Vec2) -> bool {
+    if dir.hypot() == 0.0 {
+        return false;
+    }
+    let deg = dir.y.atan2(dir.x).to_degrees().rem_euclid(90.0);
+    deg.min(90.0 - deg) >= 10.0
 }
 
 /// The words of a page: those printed as text, and those drawn with glyphs that have no Unicode (their letters are
@@ -421,4 +435,32 @@ pub(crate) fn unit_after(words: &[Word], at: &Word) -> Option<String> {
         .min_by(|a, b| a.rect.x0.total_cmp(&b.rect.x0))
         .filter(|w| crate::value::is_unit_word(&w.text))
         .map(|w| w.text.trim_matches(['(', ')', '[', ']']).to_string())
+}
+
+/// MPS's MP1584 data sheet (`microohm-meter/MP1584EN-LF-Z.pdf`, on the author's PC; skipped elsewhere) has "NOT RECOMMENDED
+/// FOR NEW DESIGNS" written corner to corner over each page: its letters are not words of the page (a stray "E" after
+/// "Recommended Operating Conditions", "IG" among the ratings), and the page's own text is all there.
+#[cfg(test)]
+mod watermark {
+    #[test]
+    fn a_slanted_watermark_is_left_out_of_the_words() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../microohm-meter/MP1584EN-LF-Z.pdf");
+        let Ok(ds) = crate::Datasheet::open_file(&path) else { return };
+        let words = ds.words(1);
+        let lone: Vec<&str> = words.iter().map(|w| w.text.as_str()).filter(|t| t.chars().count() <= 2 && t.chars().all(|c| c.is_ascii_uppercase())).collect();
+        assert!(lone.iter().all(|t| ["SW", "EN", "FB"].contains(t)), "{lone:?}");
+        for t in ["ABSOLUTE", "SOIC8E", "Thermal", "θJA"] {
+            assert!(words.iter().any(|w| w.text == t), "{t}");
+        }
+    }
+
+    #[test]
+    fn only_glyphs_set_at_a_slant_are_dropped() {
+        use hayro::kurbo::Vec2;
+        assert!(!super::slanted(Vec2::new(1.0, 0.0)));
+        assert!(!super::slanted(Vec2::new(0.0, -1.0)), "an axis title written upward stays");
+        assert!(!super::slanted(Vec2::new(-1.0, 0.05)));
+        assert!(super::slanted(Vec2::new(1.0, -1.0)), "45°");
+        assert!(super::slanted(Vec2::new(1.0, 0.3)));
+    }
 }

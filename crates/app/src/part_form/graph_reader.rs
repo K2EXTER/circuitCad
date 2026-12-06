@@ -1,8 +1,11 @@
 //! "グラフから点を読む" in the data sheet window (M10, step 2): the person clicks the tick labels of both axes (or a
 //! grid line and types its value), then clicks on the curve; the points come out as numbers, to copy (lines or
 //! the `.fit.json` form) or to put into the form's field that asked for them. In 「曲線をたどる」 one click on a curve
-//! follows it to its ends and spreads points along it (`datasheet::graph::trace_curve`). The arithmetic is
-//! `datasheet::graph`.
+//! follows it to its ends and spreads points along it (`datasheet::graph::trace_curve`; with 「薄い線」 a light grey curve,
+//! `trace_pale`). 「名前で選ぶ」 takes the curve a label in the figure names, or a note's marker under it
+//! (`datasheet::pick::by_label`); 「表の値に寄せる」 moves the read curve onto a value of the table (a figure of the max
+//! curve set to the typ, `datasheet::graph::shifted`). A tick off the line of the others is told (`Axis::misplaced`). The
+//! arithmetic is `datasheet::graph`.
 
 use datasheet::graph::{Axis, Graph, Tick, tick_value};
 use eframe::egui::{self, Color32};
@@ -195,6 +198,30 @@ pub struct GraphOut {
 /// Units the axis labels may be printed in: a label "10" on a "mA" axis is 0.01 A.
 const SCALES: &[(&str, f64)] = &[("そのまま", 1.0), ("m (1/1000)", 1e-3), ("µ (1/100万)", 1e-6), ("n (1/10億)", 1e-9), ("p (1/1兆)", 1e-12), ("k (1000 倍)", 1e3)];
 
+/// 「表の値に寄せる」 as the person sets it: in the points' order (after 「縦軸の値を先に書く」), which column moves, the
+/// other column's value where the table gives one, and the table's value there.
+#[derive(Default)]
+struct ShiftInput {
+    on: bool,
+    /// Move the first column (else the second).
+    first: bool,
+    at: String,
+    to: String,
+    /// Multiply instead of adding the difference.
+    times: bool,
+}
+
+impl ShiftInput {
+    /// The shift, None when it is off, or why the numbers cannot be read.
+    fn shift(&self) -> Result<Option<datasheet::graph::Shift>, String> {
+        if !self.on {
+            return Ok(None);
+        }
+        let num = |t: &str, what: &str| tick_value(t).ok_or_else(|| format!("表の値に寄せる: {what}「{t}」が数字として読めません"));
+        Ok(Some(datasheet::graph::Shift { across: self.first, at: num(&self.at, "相手の列の値")?, to: num(&self.to, "表の値")?, times: self.times }))
+    }
+}
+
 /// One axis as the person sets it: tick positions with the label text as typed or clicked.
 #[derive(Default)]
 struct AxisInput {
@@ -244,6 +271,13 @@ pub struct GraphReader {
     /// The curves found on the graph when no label told which one the field wants (`datasheet::pick::Pick::Several`),
     /// drawn in colours for the person to click one.
     candidates: Vec<Vec<(f32, f32)>>,
+    /// A click in 「曲線をたどる」 follows a pale curve in its own colour (`datasheet::graph::trace_pale`).
+    pub pale: bool,
+    /// The label typed for 「名前で選ぶ」, and the request the window answers (`datasheet::pick::by_label`).
+    label: String,
+    pub want_label: Option<String>,
+    /// 「表の値に寄せる」.
+    shift: ShiftInput,
     msg: Option<(bool, String)>,
     out: Option<GraphOut>,
 }
@@ -263,9 +297,37 @@ impl GraphReader {
             trace_n: 12,
             traced: vec![],
             candidates: vec![],
+            pale: false,
+            label: String::new(),
+            want_label: None,
+            shift: ShiftInput::default(),
             msg: None,
             out: None,
         }
+    }
+
+    /// The plot's box (page points) from the ticks of both axes, when both are set.
+    pub fn plot(&self) -> Option<datasheet::Rect> {
+        let (x, y) = (self.x.axis().ok()?, self.y.axis().ok()?);
+        let span = |a: &Axis| a.ticks.iter().fold((f32::MAX, f32::MIN), |m, t| (m.0.min(t.at), m.1.max(t.at)));
+        let ((x0, x1), (y0, y1)) = (span(&x), span(&y));
+        Some(datasheet::Rect { x0, y0, x1, y1 })
+    }
+
+    /// Asks for the curve named `text` (「名前で選ぶ」, also from the screenshot flags).
+    pub fn ask_label(&mut self, text: &str) {
+        self.label = text.to_string();
+        self.want_label = Some(text.to_string());
+    }
+
+    /// Turns on 「表の値に寄せる」: the first (or second) column moved so that at `at` of the other it is `to`.
+    pub fn set_shift(&mut self, first: bool, at: &str, to: &str) {
+        self.shift = ShiftInput { on: true, first, at: at.into(), to: to.into(), times: false };
+    }
+
+    /// The curve asked for by name could not be found: why, in red.
+    pub fn fail(&mut self, text: String) {
+        self.msg = Some((false, text));
     }
 
     /// The graph as far as it is set (axes that are not ready are left empty).
@@ -284,7 +346,10 @@ impl GraphReader {
         let (sx, sy) = (self.x.scale(), self.y.scale());
         let mut v: Vec<(f64, f64)> = g.values().unwrap_or_default().into_iter().map(|(a, b)| if self.swap { (b * sy, a * sx) } else { (a * sx, b * sy) }).collect();
         v.sort_by(|a, b| a.0.total_cmp(&b.0));
-        Ok(v)
+        match self.shift.shift()? {
+            Some(s) => datasheet::graph::shifted(&v, s).map_err(|e| format!("表の値に寄せる: {e}")),
+            None => Ok(v),
+        }
     }
 
     /// Both axes are set (two readable ticks each).
@@ -538,10 +603,17 @@ impl GraphReader {
             if let Some(i) = remove {
                 axis.ticks.remove(i);
             }
-            if !axis.ticks.is_empty()
-                && let Err(e) = axis.axis()
-            {
-                ui.colored_label(crate::theme::warn(), e);
+            match axis.axis() {
+                Err(e) if !axis.ticks.is_empty() => {
+                    ui.colored_label(crate::theme::warn(), e);
+                }
+                // a label taken for the wrong tick (a number of the graph beside, the other axis's "0")
+                Ok(a) => {
+                    for v in a.misplaced() {
+                        ui.colored_label(crate::theme::warn(), i18n::trf!("目盛り {} の位置が、ほかの目盛りの並びと合いません。隣の図の数字や別の軸の数字を取っていないか確かめてください", short(v)));
+                    }
+                }
+                Err(_) => {}
             }
         }
         ui.separator();
@@ -563,6 +635,37 @@ impl GraphReader {
             ui.add(egui::DragValue::new(&mut self.trace_n).range(3..=60)).on_hover_text(i18n::tr("1 本の曲線から取る点の数。曲線の長さに沿って同じ間隔で並べます (急な所にも点が入ります)"));
             if !self.traced.is_empty() && ui.small_button(i18n::tr("最後の曲線を消す")).on_hover_text(i18n::tr("最後にたどった曲線と、その点を消します")).clicked() {
                 self.remove_last_trace();
+            }
+            ui.checkbox(&mut self.pale, i18n::tr("薄い線")).on_hover_text(i18n::tr("薄い灰色や淡い色の曲線をたどります (ふつうは黒か濃い色の線だけを曲線として扱います)。クリックした所のいちばん近い線の色を覚え、その色だけをたどるので、色の違う格子や隣の曲線には移りません。名前で選ぶときにも使います"));
+        });
+        ui.horizontal_wrapped(|ui| {
+            ui.label(i18n::tr("名前で選ぶ"));
+            ui.add(egui::TextEdit::singleline(&mut self.label).desired_width(110.0).hint_text("25°C")).on_hover_text(i18n::tr("読みたい曲線の名前を、図の中の文字のとおりに入れます (25°C、IL = 500mA、(2) など。空白は無視します)。図の下の注にある文字なら (「(2) Tj = 25 °C; typical」の 25°C)、その番号 (2) が付いた曲線を取ります"));
+            let why_not = if !self.has_axes() {
+                Some("先に横軸と縦軸の目盛りを 2 つずつ入れてください")
+            } else if self.label.trim().is_empty() {
+                Some("左の欄に曲線の名前を入れてください")
+            } else {
+                None
+            };
+            if crate::widgets::unless(ui, why_not, egui::Button::new(i18n::tr("その曲線を取る"))).on_hover_text(i18n::tr("名前の文字のそばの曲線 (引き出し線があればその先の曲線、凡例なら同じ色の曲線) を端までたどって点を取ります。先に横軸と縦軸の目盛りを入れてください")).clicked() {
+                self.want_label = Some(self.label.clone());
+            }
+        });
+        ui.horizontal_wrapped(|ui| {
+            ui.checkbox(&mut self.shift.on, i18n::tr("表の値に寄せる")).on_hover_text(i18n::tr("図が最大値 (max) の曲線しかないときなどに、読んだ曲線を表の 1 点 (typ) に合わせて全体をずらします。例: BT136 のオンの電圧の図は max なので、IT = 5 A で VT = 1.4 V (表の typ) に寄せる"));
+            if self.shift.on {
+                egui::ComboBox::from_id_salt("graph_shift_col").selected_text(if self.shift.first { i18n::tr("1 列目を") } else { i18n::tr("2 列目を") }).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut self.shift.first, true, i18n::tr("1 列目を"));
+                    ui.selectable_value(&mut self.shift.first, false, i18n::tr("2 列目を"));
+                })
+                .response
+                .on_hover_text(i18n::tr("下の点の一覧の、どちらの列の値をずらすか。もう一方の列の値で場所を決めます"));
+                ui.label(i18n::tr("相手の列が"));
+                ui.add(egui::TextEdit::singleline(&mut self.shift.at).desired_width(56.0)).on_hover_text(i18n::tr("表の値の条件 (BT136 なら IT = 5)。点の一覧と同じ単位で入れます"));
+                ui.label(i18n::tr("の所で"));
+                ui.add(egui::TextEdit::singleline(&mut self.shift.to).desired_width(56.0)).on_hover_text(i18n::tr("表の値 (BT136 なら VT typ = 1.4)"));
+                ui.checkbox(&mut self.shift.times, i18n::tr("掛け算で")).on_hover_text(i18n::tr("差を足す代わりに、比を掛けて寄せます (容量・利得のように、値に比例してずれるもの)"));
             }
         });
         ui.checkbox(&mut self.swap, i18n::tr("縦軸の値を先に書く")).on_hover_text(i18n::tr("ダイオードの順方向特性は横軸が電圧・縦軸が電流ですが、入れる欄は「電流 電圧」の順です。そのときは入れます"));
@@ -622,6 +725,33 @@ fn json_number(v: f64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_max_curve_is_moved_onto_the_tables_value_and_a_wrong_tick_is_told() {
+        // the same diode graph, read as a max curve; the table's typ: 0.7 V at 100 mA (the second column at 0.1 A)
+        let mut g = GraphReader::new(2, Some(Dest::DiodeForward));
+        g.click((99.0, 600.0), Some(("0.4", (100.0, 600.0))));
+        g.click((501.0, 600.0), Some(("1.2", (500.0, 600.0))));
+        g.click((40.0, 401.0), Some(("1", (40.0, 400.0))));
+        g.click((40.0, 99.0), Some(("1000", (40.0, 100.0))));
+        g.y.scale = 1;
+        g.click((300.0, 200.0), None);
+        g.click((200.0, 300.0), None);
+        let p = g.plot().unwrap();
+        assert_eq!((p.x0, p.x1, p.y0, p.y1), (100.0, 500.0, 100.0, 400.0));
+        g.shift = ShiftInput { on: true, first: false, at: "0.1".into(), to: "0.7".into(), times: false };
+        let v = g.values().unwrap();
+        // the voltages (second column) 0.1 V lower: 0.5 V at 10 mA, 0.7 V at 100 mA
+        assert!((v[0].1 - 0.5).abs() < 1e-9 && (v[1].1 - 0.7).abs() < 1e-9, "{v:?}");
+        g.shift.at = "5".into();
+        assert!(g.values().unwrap_err().contains("範囲"));
+        g.shift.to = "x".into();
+        assert!(g.values().unwrap_err().contains("数字"));
+        // a "0.8" taken 50 points right of its place (300): off the line the 0.4, 1.0 and 1.2 make
+        g.x.ticks.push((350.0, "0.8".into()));
+        g.x.ticks.push((400.0, "1.0".into()));
+        assert_eq!(g.x.axis().unwrap().misplaced(), vec![0.8]);
+    }
 
     #[test]
     fn clicking_labels_then_the_curve_gives_the_points_in_the_forms_order() {

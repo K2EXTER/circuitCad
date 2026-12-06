@@ -14,6 +14,10 @@
 //!     cargo run -p datasheet --example ds -- render FILE.pdf PAGE OUT.png [scale=2] [box=x0,y0,x1,y1]
 //!     cargo run -p datasheet --example ds -- trace  FILE.pdf PAGE box=x0,y0,x1,y1 x=L1,L2 y=L1,L2 [xlog] [ylog] [rows] [abs] [keepthin] at=V1,V2,...
 //!     cargo run -p datasheet --example ds -- trace  FILE.pdf PAGE box=.. x=.. y=.. follow=X:Y [n=12]   follow one curve
+//!     cargo run -p datasheet --example ds -- trace  FILE.pdf PAGE box=.. x=.. y=.. label="25°C" [pale]  the curve a label (or a note's marker) names
+//!         (trace) ... colour=RRGGBB | pale       keep to one colour (a pale grey curve); shiftx=AT:TO | shifty=AT:TO [times]  onto a table's value
+//!     cargo run -p datasheet --example ds -- colours FILE.pdf PAGE box=x0,y0,x1,y1   the colours drawn in a plot (for colour=)
+//!     cargo run -p datasheet --example ds -- svg    FILE.svg [box=x0,y0,x1,y1] x=L1,L2 y=L1,L2 [xlog] [ylog] [at=..] [rows]   a chart saved as SVG
 //!     cargo run -p datasheet --example ds -- grid   FILE.pdf PAGE box=x0,y0,x1,y1   the grid lines (for labels that are pictures:
 //!                                                                                  then trace with xt=V@X,.. yt=V@Y,..)
 //!
@@ -48,6 +52,9 @@ fn main() -> Result<(), String> {
     let (Some(cmd), Some(file)) = (args.first(), args.get(1)) else {
         return Err("ds text|table|labels|render|trace FILE.pdf ... (crates/datasheet/examples/ds.rs)".into());
     };
+    if cmd == "svg" {
+        return svg(&args, file);
+    }
     let ds = Datasheet::open_file(std::path::Path::new(file))?;
     // `ocr=1`: pages without text (a scanned PDF) are read by the OCR of Windows
     ds.set_ocr(args.iter().any(|a| a == "ocr=1"));
@@ -403,6 +410,61 @@ fn main() -> Result<(), String> {
             let scale: f32 = arg(&args, "scale").and_then(|s| s.parse().ok()).unwrap_or(4.0);
             let img = ds.render(p, scale)?;
             let k = img.width as f32 / ds.page_size(p).map_or(1.0, |s| s.0);
+            // a tick off the line of the others, or off the grid's lines: a label taken for the wrong tick
+            let plot = Rect {
+                x0: g.x.ticks.iter().map(|t| t.at).fold(f32::MAX, f32::min),
+                x1: g.x.ticks.iter().map(|t| t.at).fold(f32::MIN, f32::max),
+                y0: g.y.ticks.iter().map(|t| t.at).fold(f32::MAX, f32::min),
+                y1: g.y.ticks.iter().map(|t| t.at).fold(f32::MIN, f32::max),
+            };
+            for (name, axis, vertical) in [("x", &g.x, true), ("y", &g.y, false)] {
+                for v in axis.misplaced() {
+                    eprintln!("warning: {name} tick {v} is off the line the other ticks make");
+                }
+                for (v, d) in axis.off_grid(&datasheet::graph::grid_lines(&img, k, plot, vertical)) {
+                    eprintln!("warning: {name} tick {v} is {d:.1} pt from the nearest grid line");
+                }
+            }
+            // the colour to keep to: colour=RRGGBB, or `pale` (the colour of the line at the seed, however light)
+            let colour = match arg(&args, "colour") {
+                Some(h) if h.len() == 6 => {
+                    let c = |i: usize| u8::from_str_radix(&h[i..i + 2], 16).map_err(|_| format!("colour={h}: RRGGBB in hex"));
+                    Some(datasheet::graph::Colour::Near([c(0)?, c(2)?, c(4)?]))
+                }
+                Some(h) => return Err(format!("colour={h}: RRGGBB in hex")),
+                None => None,
+            };
+            let pale = args.iter().any(|a| a == "pale");
+            // shiftx=AT:TO / shifty=AT:TO (with `times`): the curve moved onto a table's value
+            let shift = [("shiftx", true), ("shifty", false)].into_iter().find_map(|(key, across)| {
+                let (at, to) = arg(&args, key)?.split_once(':')?;
+                Some(datasheet::graph::Shift { across, at: datasheet::graph::tick_value(at)?, to: datasheet::graph::tick_value(to)?, times: args.iter().any(|a| a == "times") })
+            });
+            let n: usize = arg(&args, "n").and_then(|s| s.parse().ok()).unwrap_or(12);
+            let print_path = |path: &[(f32, f32)]| -> Result<(), String> {
+                println!("# traced {} steps, page x {:.1} .. {:.1}", path.len(), path[0].0, path[path.len() - 1].0);
+                let vals: Vec<(f64, f64)> = datasheet::graph::spread_along(path, n).into_iter().filter_map(|(x, y)| g.value_at(x, y)).collect();
+                let vals = match shift {
+                    Some(s) => {
+                        println!("# moved: {s:?}");
+                        datasheet::graph::shifted(&vals, s)?
+                    }
+                    None => vals,
+                };
+                for (a, b) in vals {
+                    println!("{a:.5}	{b:.5}");
+                }
+                Ok(())
+            };
+            // label=TEXT: the curve that label names (in the plot, or a note's marker), `pale` for light curves
+            if let Some(l) = arg(&args, "label") {
+                // with the words the figure draws (read by the OCR: BT136's "(1)" … "(3)" are lines, not text)
+                let mut words = ds.words(p).to_vec();
+                words.extend(ds.drawn_words_at(p, bx, 4.0));
+                let (path, by) = datasheet::pick::by_label(&img, k, &words, plot, l, pale)?;
+                println!("# by \"{by}\"");
+                return print_path(&path);
+            }
             // `rows`: at= is a value of the vertical axis, and the answer the horizontal values (a forward voltage at a current)
             let rows = args.iter().any(|a| a == "rows");
             // `strokes`: the curves the page draws inside the box as vectors (stroked lines and filled outlines, exact, no
@@ -437,18 +499,15 @@ fn main() -> Result<(), String> {
                 let (fx, fy) = (datasheet::graph::tick_value(fx).ok_or("follow: X")?, datasheet::graph::tick_value(fy).ok_or("follow: Y")?);
                 let seed = (g.x.position(fx).ok_or("follow: X off the axis")?, g.y.position(fy).ok_or("follow: Y off the axis")?);
                 let skip: Vec<Rect> = ds.words(p).iter().map(|w| w.rect).collect();
-                let path = datasheet::graph::trace_curve(&img, k, seed, &skip);
+                let path = match (colour, pale) {
+                    (Some(c), _) => datasheet::graph::trace_curve_of(&img, k, seed, &skip, c),
+                    (None, true) => datasheet::graph::trace_pale(&img, k, seed, &skip),
+                    (None, false) => datasheet::graph::trace_curve(&img, k, seed, &skip),
+                };
                 if path.is_empty() {
                     return Err("no curve within 6 points of follow=".into());
                 }
-                let n: usize = arg(&args, "n").and_then(|s| s.parse().ok()).unwrap_or(12);
-                println!("# traced {} steps, page x {:.1} .. {:.1}", path.len(), path[0].0, path[path.len() - 1].0);
-                for (x, y) in datasheet::graph::spread_along(&path, n) {
-                    if let Some((a, b)) = g.value_at(x, y) {
-                        println!("{a:.5}	{b:.5}");
-                    }
-                }
-                return Ok(());
+                return print_path(&path);
             }
             for v in arg(&args, "at").unwrap_or("").split(',').filter_map(datasheet::graph::tick_value) {
                 if rows {
@@ -458,13 +517,26 @@ fn main() -> Result<(), String> {
                     continue;
                 }
                 let skip: Vec<Rect> = ds.words(p).iter().map(|w| w.rect).collect();
-                let vals = if args.iter().any(|a| a == "keepthin") {
+                let vals = if let Some(c) = colour {
+                    let x = g.x.position(v).ok_or("at= off the axis")?;
+                    datasheet::graph::curve_crossings_of(&img, k, x, top - 1.0, bottom + 1.0, &skip, c).into_iter().filter_map(|y| g.y.value(y)).collect()
+                } else if args.iter().any(|a| a == "keepthin") {
                     g.curve_values_keep_thin(&img, k, v, top - 1.0, bottom + 1.0, &skip)
                 } else {
                     g.curve_values(&img, k, v, top - 1.0, bottom + 1.0, &skip)
                 };
                 println!("{v}\t{}", vals.iter().map(|x| format!("{x:.5}")).collect::<Vec<_>>().join("\t"));
             }
+        }
+        "colours" => {
+            let p = page()?;
+            let b = rect(arg(&args, "box")).ok_or("colours needs box=x0,y0,x1,y1 (the plot)")?;
+            let img = ds.render(p, 4.0)?;
+            let k = img.width as f32 / ds.page_size(p).map_or(1.0, |s| s.0);
+            for (c, n) in datasheet::graph::curve_colours(&img, k, b) {
+                println!("{:02x}{:02x}{:02x}	{n}", c[0], c[1], c[2]);
+            }
+            println!("(trace ... follow=X:Y colour=RRGGBB, or `pale`)");
         }
         "grid" => {
             let p = page()?;
@@ -478,6 +550,49 @@ fn main() -> Result<(), String> {
             println!("(* = thick: usually the decades or the labelled lines)");
         }
         other => return Err(format!("unknown command {other}")),
+    }
+    Ok(())
+}
+
+/// `svg`: a chart saved as SVG (a maker's product page), read like `trace ... strokes`: the axes from the tick labels named
+/// in x= and y=, then every curve's colour and ends, and with at= its values there (with `rows`, at= is a vertical value).
+fn svg(args: &[String], file: &str) -> Result<(), String> {
+    let text = std::fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
+    let page = datasheet::svg::read(&text)?;
+    let b = rect(arg(args, "box")).unwrap_or_else(|| page.extent());
+    let labels: Vec<_> = number_labels(&page.words).into_iter().filter(|l| inside(&Some(b), l.1, l.2)).collect();
+    let axis = |key: &str, horizontal: bool| -> Result<Axis, String> {
+        let mut ticks = vec![];
+        for t in arg(args, key).unwrap_or("").split(',').filter(|s| !s.is_empty()) {
+            let same = labels.iter().filter(|l| l.0 == t);
+            let l = if horizontal { same.max_by(|a, b| a.2.total_cmp(&b.2)) } else { same.min_by(|a, b| a.1.total_cmp(&b.1)) };
+            let l = l.ok_or_else(|| format!("no label '{t}' (labels: {})", labels.iter().map(|l| l.0.as_str()).collect::<Vec<_>>().join(" ")))?;
+            ticks.push(Tick { at: if horizontal { l.1 } else { l.2 }, value: datasheet::graph::tick_value(t).ok_or("label")? });
+        }
+        let a = Axis { log: args.iter().any(|a| a == if horizontal { "xlog" } else { "ylog" }), ticks };
+        for v in a.misplaced() {
+            eprintln!("warning: {key} tick {v} is off the line the other ticks make");
+        }
+        a.problem().map_or(Ok(a.clone()), |e| Err(format!("{key} axis: {e}")))
+    };
+    let g = Graph { page: 0, x: axis("x", true)?, y: axis("y", false)?, points: vec![] };
+    let rows = args.iter().any(|a| a == "rows");
+    let ats: Vec<f64> = arg(args, "at").unwrap_or("").split(',').filter_map(datasheet::graph::tick_value).collect();
+    for (n, c) in datasheet::graph::vector_curves(&page.strokes(), &[], b).iter().enumerate() {
+        let vals: Vec<(f64, f64)> = c.points.iter().filter_map(|q| g.value_at(q.0, q.1)).collect();
+        let (first, last) = (vals.first().copied().unwrap_or_default(), vals.last().copied().unwrap_or_default());
+        println!("# curve {n}: {} {} points, {}, from {:.4}:{:.4} to {:.4}:{:.4}", page.colour_of(c).unwrap_or("?"), vals.len(), if c.dashed { "dashed" } else { "solid" }, first.0, first.1, last.0, last.1);
+        if ats.is_empty() {
+            continue;
+        }
+        let out: Vec<String> = ats
+            .iter()
+            .map(|&v| {
+                let hit = if rows { g.y.position(v).and_then(|y| c.x_at(y)).and_then(|x| g.x.value(x)) } else { g.x.position(v).and_then(|x| c.y_at(x)).and_then(|y| g.y.value(y)) };
+                format!("{v}:{}", hit.map_or("-".to_string(), |h| format!("{h:.4}")))
+            })
+            .collect();
+        println!("{}", out.join(" "));
     }
     Ok(())
 }

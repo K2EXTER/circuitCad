@@ -356,7 +356,8 @@ impl SheetView {
 
     /// Reads a graph for a screenshot (`--form-graph "page|x=0.2,0.8|y=1.0E-04,1.0E+00|pts=0.55:1e-3,0.62:1e-2"`, page
     /// from 1): the labels are clicked where they are printed (the last one on the page with that text), the points
-    /// are placed at their values. `trace=0.5:1.26e-3` follows the curve through that point (「曲線をたどる」).
+    /// are placed at their values. `trace=0.5:1.26e-3` follows the curve through that point (「曲線をたどる」); `label=25`
+    /// takes the curve a label names (「名前で選ぶ」), `pale=1` and `shift=1:5:1.4` set 「薄い線」 and 「表の値に寄せる」, `fresh=1` first puts the ticks read on opening away.
     pub fn graph_for_screenshot(&mut self, spec: &str) {
         let mut parts = spec.split('|');
         let page = parts.next().and_then(|p| p.trim().parse::<usize>().ok()).unwrap_or(1).saturating_sub(1);
@@ -387,6 +388,16 @@ impl SheetView {
                         {
                             let path = d.trace_at(x, y);
                             g.add_trace(path);
+                        }
+                    }
+                    // label=25°C (「名前で選ぶ」), pale=1 (「薄い線」), shift=1:5:1.4 (the first column moved: 1.4 at 5 of the second)
+                    // fresh=1: the ticks read on opening put away (a figure whose axes were read wrong)
+                    "fresh" => g = GraphReader::new(g.page, Some(Dest::DiodeForward)),
+                    "label" => g.ask_label(item),
+                    "pale" => g.pale = item == "1",
+                    "shift" => {
+                        if let [col, at, to] = item.split(':').collect::<Vec<_>>()[..] {
+                            g.set_shift(col == "1", at, to);
                         }
                     }
                     "pts" => {
@@ -708,6 +719,21 @@ impl SheetView {
             });
             if !keep || !keep_open {
                 d.graph = None;
+            }
+        }
+        // 「名前で選ぶ」: the curve the typed label names
+        if let Some(d) = self.doc.as_mut()
+            && let Some((text, pale, plot)) = d.graph.as_mut().and_then(|g| g.want_label.take().map(|t| (t, g.pale, g.plot())))
+        {
+            let found = match plot {
+                Some(plot) => d.curve_by_label(&text, plot, pale),
+                None => Err(i18n::tr("先に横軸と縦軸の目盛りを 2 つずつ入れてください").to_string()),
+            };
+            if let Some(g) = d.graph.as_mut() {
+                match found {
+                    Ok((path, by)) => g.auto_trace(path, &by),
+                    Err(e) => g.fail(e),
+                }
             }
         }
         // the window that checks the pins read from the rectangle
@@ -1076,9 +1102,32 @@ impl Opened {
             let Some(k) = self.ds.page_size(self.page).map(|s| img.width as f32 / s.0) else { return vec![] };
             self.snap = Some((self.page, img, k));
         }
+        let pale = self.graph.as_ref().is_some_and(|g| g.pale);
         let Some((_, img, k)) = self.snap.as_ref() else { return vec![] };
         let skip: Vec<Rect> = self.ds.words(self.page).iter().map(|w| w.rect).collect();
-        datasheet::graph::trace_curve(img, *k, (x, y), &skip)
+        if pale { datasheet::graph::trace_pale(img, *k, (x, y), &skip) } else { datasheet::graph::trace_curve(img, *k, (x, y), &skip) }
+    }
+
+    /// The curve of the plot `plot` that the label `text` names (`datasheet::pick::by_label`, on the same picture as
+    /// [`Self::curve_near`]); when the page's text has no such label, with the words the figure draws, read by the OCR
+    /// (BT136's "(1)" … "(3)" are lines).
+    fn curve_by_label(&mut self, text: &str, plot: Rect, pale: bool) -> Result<(Vec<(f32, f32)>, String), String> {
+        if self.snap.as_ref().is_none_or(|s| s.0 != self.page) {
+            let img = self.ds.render(self.page, 4.0)?;
+            let k = img.width as f32 / self.ds.page_size(self.page).map_or(1.0, |s| s.0);
+            self.snap = Some((self.page, img, k));
+        }
+        let Some((_, img, k)) = self.snap.as_ref() else { return Err(String::new()) };
+        let words = self.ds.words(self.page).to_vec();
+        match datasheet::pick::by_label(img, *k, &words, plot, text, pale) {
+            Ok(found) => Ok(found),
+            Err(first) => {
+                let around = Rect { x0: plot.x0 - 80.0, y0: plot.y0 - 60.0, x1: plot.x1 + 200.0, y1: plot.y1 + 160.0 };
+                let mut more = words;
+                more.extend(self.ds.drawn_words_at(self.page, around, 4.0));
+                datasheet::pick::by_label(img, *k, &more, plot, text, pale).map_err(|_| first)
+            }
+        }
     }
 
     /// The reading guide (Q10): one step at a time, what to look at and why, and its heading searched in this PDF.

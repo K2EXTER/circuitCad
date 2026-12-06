@@ -71,6 +71,114 @@ impl Axis {
     }
 }
 
+impl Axis {
+    /// The ticks off the line the others make (their values): with three ticks or more on an axis that is evenly linear or
+    /// logarithmic, one whose position is 3 points (and 3 % of the axis) or more from where the others put its value. A
+    /// label taken for the wrong tick (a number of the graph beside it, a "0" of the other axis) shows here. Empty when
+    /// the ticks are not even among themselves either (1, 2, 5, 10 placed evenly: nothing to judge by).
+    pub fn misplaced(&self) -> Vec<f64> {
+        let t = self.sorted();
+        if t.len() < 3 || self.problem().is_some() {
+            return vec![];
+        }
+        let m = |v: f64| if self.log { v.log10() } else { v };
+        let span = (t[t.len() - 1].at - t[0].at).abs() as f64;
+        // the line at = a + b·m(value) through the ticks but `skip`, and how far its own ticks are from it
+        let fit = |skip: usize| {
+            let pts: Vec<(f64, f64)> = t.iter().enumerate().filter(|(i, _)| *i != skip).map(|(_, k)| (m(k.value), k.at as f64)).collect();
+            let n = pts.len() as f64;
+            let (sx, sy) = pts.iter().fold((0.0, 0.0), |s, p| (s.0 + p.0, s.1 + p.1));
+            let (mx, my) = (sx / n, sy / n);
+            let sxx: f64 = pts.iter().map(|p| (p.0 - mx).powi(2)).sum();
+            let b = if sxx > 0.0 { pts.iter().map(|p| (p.0 - mx) * (p.1 - my)).sum::<f64>() / sxx } else { 0.0 };
+            let a = my - b * mx;
+            let worst = pts.iter().map(|p| (a + b * p.0 - p.1).abs()).fold(0.0, f64::max);
+            (a, b, worst)
+        };
+        let mut out = vec![];
+        for (i, k) in t.iter().enumerate() {
+            // (with three ticks, the other two always make a line: the third is judged only against the spacing of more)
+            if t.len() < 4 && i != 0 && i != t.len() - 1 {
+                continue;
+            }
+            let (a, b, worst) = fit(i);
+            let off = (a + b * m(k.value) - k.at as f64).abs();
+            if worst <= 1.0 + 0.01 * span && off >= 3.0f64.max(0.03 * span) {
+                out.push(k.value);
+            }
+        }
+        out
+    }
+
+    /// The ticks that sit on none of the grid's lines (`lines`, from [`grid_lines`]: centres in page points), with how far
+    /// the nearest line is: more than 2 points. A graph's labels are printed on its grid lines, so a label off them is
+    /// another number, or the tick was clicked beside it. Empty without a grid (fewer than three lines); a tick outside
+    /// the lines found (the frame's edge, when the frame was not found as a line) is not judged.
+    pub fn off_grid(&self, lines: &[(f32, f32)]) -> Vec<(f64, f32)> {
+        if lines.len() < 3 {
+            return vec![];
+        }
+        let (lo, hi) = lines.iter().fold((f32::MAX, f32::MIN), |m, l| (m.0.min(l.0), m.1.max(l.0)));
+        self.ticks.iter().filter(|k| k.at >= lo - 2.0 && k.at <= hi + 2.0).filter_map(|k| {
+            let d = lines.iter().map(|l| (l.0 - k.at).abs()).fold(f32::MAX, f32::min);
+            (d > 2.0).then_some((k.value, d))
+        }).collect()
+    }
+}
+
+/// Moving a read curve onto a value of the table: a figure that draws only the max curve (BT136's on-state voltage) set
+/// to the table's typ. `across`: move it sideways so that at the vertical value `at` it is at the horizontal value `to`
+/// (VT typ at IT); else up or down, so that at the horizontal value `at` it is at the vertical value `to`. `times`:
+/// multiply instead of adding the difference (a gain, a capacitance).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Shift {
+    pub across: bool,
+    pub at: f64,
+    pub to: f64,
+    pub times: bool,
+}
+
+/// The curve's value at `at` along one coordinate (`by` 0: the horizontal, 1: the vertical) read off the other, between
+/// its two nearest points; on a log scale when all the points of `by` are positive and span more than a decade.
+fn value_on(points: &[(f64, f64)], by: usize, at: f64) -> Result<f64, String> {
+    let get = |p: &(f64, f64), i: usize| if i == 0 { p.0 } else { p.1 };
+    let mut p: Vec<(f64, f64)> = points.to_vec();
+    p.sort_by(|a, b| get(a, by).total_cmp(&get(b, by)));
+    let (lo, hi) = (p.first().map(|q| get(q, by)), p.last().map(|q| get(q, by)));
+    let (Some(lo), Some(hi)) = (lo, hi) else { return Err("曲線の点がありません".into()) };
+    if p.len() < 2 || at < lo || at > hi {
+        return Err(format!("{} が曲線の範囲 ({}〜{}) の外です。曲線のある所の値を入れてください", short(at), short(lo), short(hi)));
+    }
+    let log = lo > 0.0 && hi / lo > 10.0;
+    let m = |v: f64| if log { v.ln() } else { v };
+    let w = p.windows(2).find(|w| get(&w[1], by) >= at).unwrap_or(&p[p.len() - 2..]);
+    let (a, b) = (m(get(&w[0], by)), m(get(&w[1], by)));
+    let f = if b > a { (m(at) - a) / (b - a) } else { 0.0 };
+    let o = 1 - by;
+    Ok(get(&w[0], o) + f * (get(&w[1], o) - get(&w[0], o)))
+}
+
+/// A number for a message: 4 significant digits, no trailing zeros.
+fn short(v: f64) -> String {
+    if v == 0.0 {
+        return "0".into();
+    }
+    let digits = (3 - v.abs().log10().floor() as i32).clamp(0, 12) as usize;
+    let t = format!("{v:.digits$}");
+    if t.contains('.') { t.trim_end_matches('0').trim_end_matches('.').to_string() } else { t }
+}
+
+/// The points moved by `s` ([`Shift`]), or why they cannot be.
+pub fn shifted(points: &[(f64, f64)], s: Shift) -> Result<Vec<(f64, f64)>, String> {
+    let (by, moved) = if s.across { (1, 0) } else { (0, 1) };
+    let now = value_on(points, by, s.at)?;
+    if s.times && now == 0.0 {
+        return Err("曲線の値が 0 の所では掛け算で寄せられません".into());
+    }
+    let f = |v: f64| if s.times { v * s.to / now } else { v + s.to - now };
+    Ok(points.iter().map(|&(x, y)| if moved == 0 { (f(x), y) } else { (x, f(y)) }).collect())
+}
+
 /// A graph on one page: its two axes and the points picked on it (page points).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Graph {
@@ -137,6 +245,9 @@ fn ink(img: &crate::PageImage, x: i64, y: i64) -> bool {
 pub enum Colour {
     Any,
     Like([u8; 3]),
+    /// Pixels near this colour even when it is too pale to be [`ink`]: a light grey curve (Lite-On's LTV-817 draws
+    /// its curves in grey 126), told from the grid by its colour.
+    Near([u8; 3]),
 }
 
 fn rgb(img: &crate::PageImage, x: i64, y: i64) -> [i32; 3] {
@@ -151,16 +262,78 @@ fn chroma(c: [i32; 3]) -> i32 {
 /// [`ink`] of the colour asked for: a black (grey-ish) curve takes no strongly coloured pixel, a coloured one only
 /// pixels near its colour.
 fn ink_of(img: &crate::PageImage, x: i64, y: i64, colour: Colour) -> bool {
+    if let Colour::Near(t) = colour {
+        return near_colour(img, x, y, t);
+    }
     if !ink(img, x, y) {
         return false;
     }
     match colour {
         Colour::Any => true,
+        Colour::Near(_) => unreachable!(),
         Colour::Like(t) => {
             let (t, p) = ([t[0] as i32, t[1] as i32, t[2] as i32], rgb(img, x, y));
             if chroma(t) < 60 { chroma(p) < 90 } else { chroma(p) > 60 && (0..3).map(|i| (p[i] - t[i]).abs()).sum::<i32>() < 220 }
         }
     }
+}
+
+fn lum(c: [i32; 3]) -> i32 {
+    (299 * c[0] + 587 * c[1] + 114 * c[2]) / 1000
+}
+
+/// Not paper: anything darker than the white (or the faint tint) a page is printed on.
+fn not_paper(c: [i32; 3]) -> bool {
+    lum(c) < 235 || chroma(c) > 40
+}
+
+/// The pixel is of colour `t` ([`Colour::Near`]): not paper, and within 54 of it (the sum over red, green and blue: greys 20 apart are two curves).
+fn near_colour(img: &crate::PageImage, x: i64, y: i64, t: [u8; 3]) -> bool {
+    if x < 0 || y < 0 || x as usize >= img.width || y as usize >= img.height {
+        return false;
+    }
+    let p = rgb(img, x, y);
+    not_paper(p) && (0..3).map(|i| (p[i] - t[i] as i32).abs()).sum::<i32>() < 54
+}
+
+/// The colour of the line nearest to page point `seed` in its column (within 6 points above or below), even a pale one:
+/// the darkest pixel of the line's core there. None when there is only paper.
+pub fn colour_near(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32)) -> Option<[u8; 3]> {
+    let (cx, cy, reach) = ((seed.0 * px_per_pt).round() as i64, (seed.1 * px_per_pt).round() as i64, (6.0 * px_per_pt) as i64);
+    let inside = |x: i64, y: i64| x >= 0 && y >= 0 && (x as usize) < img.width && (y as usize) < img.height;
+    let y = (0..=reach).flat_map(|d| [cy - d, cy + d]).find(|&y| inside(cx, y) && not_paper(rgb(img, cx, y)))?;
+    let core = (-1..=1).flat_map(|dx| (-1..=1).map(move |dy| (cx + dx, y + dy))).filter(|&(x, y)| inside(x, y)).map(|(x, y)| rgb(img, x, y)).min_by_key(|c| lum(*c) - chroma(*c))?;
+    Some([core[0] as u8, core[1] as u8, core[2] as u8])
+}
+
+/// The colours drawn inside `area` (page points) and how many pixels of each, the most first: a graph's curves, grid and
+/// labels, to choose a curve's colour for [`trace_curve_of`] ("808080": a pale grey curve). Colours within 48 of each other
+/// (in each of red, green and blue) count as one; paper is left out, and so are colours with fewer than 0.2 % of the
+/// pixels drawn.
+pub fn curve_colours(img: &crate::PageImage, px_per_pt: f32, area: crate::Rect) -> Vec<([u8; 3], usize)> {
+    let (x0, y0) = ((area.x0 * px_per_pt).max(0.0) as usize, (area.y0 * px_per_pt).max(0.0) as usize);
+    let (x1, y1) = (((area.x1 * px_per_pt) as usize).min(img.width), ((area.y1 * px_per_pt) as usize).min(img.height));
+    // (sum of the colours, count) of each group, by its first colour
+    let mut groups: Vec<([i32; 3], [i64; 3], usize)> = vec![];
+    for y in y0..y1 {
+        for x in x0..x1 {
+            let c = rgb(img, x as i64, y as i64);
+            if !not_paper(c) {
+                continue;
+            }
+            match groups.iter_mut().find(|g| (0..3).all(|i| (g.0[i] - c[i]).abs() < 48)) {
+                Some(g) => {
+                    (0..3).for_each(|i| g.1[i] += c[i] as i64);
+                    g.2 += 1;
+                }
+                None => groups.push((c, [c[0] as i64, c[1] as i64, c[2] as i64], 1)),
+            }
+        }
+    }
+    let total: usize = groups.iter().map(|g| g.2).sum();
+    let mut out: Vec<([u8; 3], usize)> = groups.into_iter().filter(|g| g.2 * 500 >= total).map(|g| (g.1.map(|s| (s / g.2 as i64) as u8), g.2)).collect();
+    out.sort_by(|a, b| b.1.cmp(&a.1));
+    out
 }
 
 /// Where curves cross the vertical line at page x (points), between page y0 and y1: the centre (page points) of
@@ -176,6 +349,11 @@ pub fn curve_crossings(img: &crate::PageImage, px_per_pt: f32, x: f32, y0: f32, 
 /// (JCET's hFE curves) and whose minor grid is dotted. The solid grid lines then come back too, at their ticks' values.
 pub fn curve_crossings_keep_thin(img: &crate::PageImage, px_per_pt: f32, x: f32, y0: f32, y1: f32, skip: &[crate::Rect]) -> Vec<f32> {
     crossings(img, px_per_pt, x, y0, y1, skip, false, true, Colour::Any, true).1.iter().map(|r| (r.0 + r.1) / 2.0).collect()
+}
+
+/// [`curve_crossings`] of one colour only ([`Colour::Near`] for a pale curve).
+pub fn curve_crossings_of(img: &crate::PageImage, px_per_pt: f32, x: f32, y0: f32, y1: f32, skip: &[crate::Rect], colour: Colour) -> Vec<f32> {
+    crossings(img, px_per_pt, x, y0, y1, skip, false, false, colour, true).1.iter().map(|r| (r.0 + r.1) / 2.0).collect()
 }
 
 /// [`curve_crossings`] along the horizontal line at page y, between page x0 and x1: where the curves are at that
@@ -254,9 +432,28 @@ fn crossings(img: &crate::PageImage, px_per_pt: f32, at: f32, from: f32, to: f32
 /// colour (the graph's frame). Empty when there is no curve near the seed. A curve that turns back (two heights at one
 /// x on the same curve) is followed only up to the turn.
 pub fn trace_curve(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip: &[crate::Rect]) -> Vec<(f32, f32)> {
-    let (sx, found) = crossings(img, px_per_pt, seed.0, seed.1 - 6.0, seed.1 + 6.0, skip, false, false, Colour::Any, true);
+    trace_with(img, px_per_pt, seed, skip, Colour::Any)
+}
+
+/// [`trace_curve`] keeping to `colour` from the start: [`Colour::Near`] follows a pale curve that [`trace_curve`] does not
+/// see (light grey, or a light colour), the grid told apart by its colour.
+pub fn trace_curve_of(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip: &[crate::Rect], colour: Colour) -> Vec<(f32, f32)> {
+    trace_with(img, px_per_pt, seed, skip, colour)
+}
+
+/// [`trace_curve_of`] in the colour of the line nearest to the seed ([`colour_near`]), however pale: one click on a light
+/// grey curve.
+pub fn trace_pale(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip: &[crate::Rect]) -> Vec<(f32, f32)> {
+    match colour_near(img, px_per_pt, seed) {
+        Some(c) => trace_with(img, px_per_pt, seed, skip, Colour::Near(c)),
+        None => vec![],
+    }
+}
+
+fn trace_with(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip: &[crate::Rect], given: Colour) -> Vec<(f32, f32)> {
+    let (sx, found) = crossings(img, px_per_pt, seed.0, seed.1 - 6.0, seed.1 + 6.0, skip, false, false, given, true);
     let Some(sy) = found.into_iter().map(|r| (r.0 + r.1) / 2.0).min_by(|a, b| (a - seed.1).abs().total_cmp(&(b - seed.1).abs())) else { return vec![] };
-    let colour = colour_at(img, px_per_pt, sx, sy);
+    let colour = if given == Colour::Any { colour_at(img, px_per_pt, sx, sy) } else { given };
     let mut left = follow(img, px_per_pt, (sx, sy), -1.0, skip, colour);
     left.reverse();
     left.push((sx, sy));
@@ -862,5 +1059,84 @@ mod vector_tests {
         let c = vector_curves(&[curve], &[], area);
         assert_eq!(c.len(), 1);
         assert_eq!(c[0].points, vec![(30.0, 90.0), (40.0, 70.0), (50.0, 50.0)]);
+    }
+}
+
+#[cfg(test)]
+mod reading_tests {
+    use super::*;
+
+    /// A white picture of `w` × `h` points at 1 pixel per point, with `draw` putting grey levels or colours.
+    fn picture(w: usize, h: usize, draw: impl Fn(&mut dyn FnMut(usize, usize, [u8; 3]))) -> crate::PageImage {
+        let mut rgba = vec![255u8; w * h * 4];
+        draw(&mut |x, y, c| {
+            let i = (y * w + x) * 4;
+            rgba[i..i + 3].copy_from_slice(&c);
+        });
+        crate::PageImage { width: w, height: h, rgba }
+    }
+
+    /// A pale grey curve (grey 126, as Lite-On draws them) beside a lighter grid line and a black curve: the plain trace
+    /// does not see it, the pale one follows it end to end and keeps off the grid and the black curve.
+    #[test]
+    fn a_pale_curve_is_followed_in_its_own_grey() {
+        let img = picture(200, 120, |put| {
+            for x in 10..190 {
+                put(x, 60, [200, 200, 200]);
+                // the pale curve y = 100 - x / 3 (2 px thick), and a black one 20 below it
+                let y = 100 - x / 3;
+                for d in 0..2 {
+                    put(x, y + d, [126, 126, 126]);
+                    if y + 20 + d < 120 {
+                        put(x, y + 20 + d, [0, 0, 0]);
+                    }
+                }
+            }
+        });
+        let seed = (100.0, 67.0);
+        assert!(trace_curve(&img, 1.0, seed, &[]).iter().all(|p| (p.1 - (100.0 - p.0 / 3.0 + 20.5)).abs() < 2.0), "the plain trace takes the black curve or nothing");
+        let c = colour_near(&img, 1.0, seed).unwrap();
+        assert_eq!(c, [126, 126, 126]);
+        let path = trace_pale(&img, 1.0, seed, &[]);
+        assert!(path.first().unwrap().0 < 15.0 && path.last().unwrap().0 > 185.0, "{:?} .. {:?}", path.first(), path.last());
+        assert!(path.iter().all(|p| (p.1 - (100.0 - (p.0 as i32 / 3) as f32 + 0.5)).abs() < 1.5), "off the pale curve");
+        // the colours drawn: the grey of the grid, the pale curve and the black one are told apart
+        let colours = curve_colours(&img, 1.0, crate::Rect { x0: 0.0, y0: 0.0, x1: 200.0, y1: 120.0 });
+        assert_eq!(colours.len(), 3, "{colours:?}");
+        assert!(colours.iter().any(|c| c.0 == [126, 126, 126]));
+    }
+
+    #[test]
+    fn a_tick_off_the_others_line_and_off_the_grid_is_told() {
+        let axis = |ticks: &[(f32, f64)], log| Axis { log, ticks: ticks.iter().map(|&(at, value)| Tick { at, value }).collect() };
+        // 0 .. 10 every 40 points, but the "6" taken from the graph beside (at 300 instead of 340)
+        let a = axis(&[(100.0, 0.0), (180.0, 2.0), (260.0, 4.0), (300.0, 6.0), (420.0, 8.0)], false);
+        // (the 8 is no help either: with the 6 wrong, only the 6 is off the line the others make)
+        assert_eq!(a.misplaced(), vec![6.0]);
+        assert!(axis(&[(100.0, 0.0), (180.0, 2.0), (260.0, 4.0), (340.0, 6.0)], false).misplaced().is_empty());
+        // a log axis: 1, 10, 100, 1000 every 50 points, all in place; and 1, 2, 5, 10 placed evenly is not judged
+        assert!(axis(&[(0.0, 1.0), (50.0, 10.0), (100.0, 100.0), (150.0, 1000.0)], true).misplaced().is_empty());
+        assert!(axis(&[(0.0, 1.0), (100.0, 2.0), (200.0, 5.0), (300.0, 10.0)], true).misplaced().is_empty());
+        // the grid lines every 80 points: the 6 at 300 sits on none
+        let lines: Vec<(f32, f32)> = (0..5).map(|k| (100.0 + 80.0 * k as f32, 0.5)).collect();
+        assert_eq!(a.off_grid(&lines), vec![(6.0, 40.0)]);
+        assert!(a.off_grid(&[]).is_empty());
+    }
+
+    #[test]
+    fn a_max_curve_is_moved_onto_the_tables_typ() {
+        // VT max against IT: 1.3 V at 1 A, 1.65 V at 5 A, 2.2 V at 20 A (x volts, y amps); the table's typ is 1.4 V at 5 A
+        let max = [(1.3, 1.0), (1.65, 5.0), (2.2, 20.0)];
+        let typ = shifted(&max, Shift { across: true, at: 5.0, to: 1.4, times: false }).unwrap();
+        assert!(typ.iter().zip(&max).all(|(t, m)| (t.0 - (m.0 - 0.25)).abs() < 1e-12 && t.1 == m.1), "{typ:?}");
+        // at 10 A, between the points on the log of the current: a third of the way from 5 A to 20 A is not halfway
+        let mid = shifted(&max, Shift { across: true, at: 10.0, to: 2.0, times: false }).unwrap();
+        assert!((mid[1].0 - (1.65 + 2.0 - (1.65 + 0.5 * 0.55))).abs() < 1e-9, "{mid:?}");
+        // a capacitance scaled to the table's value at 10 V
+        let c = shifted(&[(1.0, 100.0), (10.0, 40.0)], Shift { across: false, at: 10.0, to: 30.0, times: true }).unwrap();
+        assert!((c[0].1 - 75.0).abs() < 1e-9 && (c[1].1 - 30.0).abs() < 1e-9, "{c:?}");
+        assert_eq!(shifted(&max, Shift { across: true, at: 50.0, to: 1.0, times: false }).unwrap_err(), "50 が曲線の範囲 (1〜20) の外です。曲線のある所の値を入れてください");
+        assert_eq!(short(0.774323199), "0.7743");
+        assert_eq!(short(1234.6), "1235");
     }
 }

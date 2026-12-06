@@ -274,25 +274,7 @@ pub fn pick_with(img: &crate::PageImage, px_per_pt: f32, words: &[Word], axes: &
         None => wanted(curve, names, t),
     };
     let names_a_curve = |t: &str| conditioned(t).is_some() || names_a_curve(t);
-    let skip: Vec<Rect> = words.iter().map(|w| w.rect).collect();
-    // every curve: crossed by a few vertical lines through the plot, each followed to its ends
-    let mut traces: Vec<Vec<(f32, f32)>> = vec![];
-    for f in [0.2, 0.4, 0.6, 0.8] {
-        let x = b.x0 + f * (b.x1 - b.x0);
-        for y in crate::graph::curve_crossings(img, px_per_pt, x, b.y0 + 1.0, b.y1 - 1.0, &skip) {
-            if traces.iter().any(|t| t.iter().any(|p| (p.0 - x).abs() < 0.6 && (p.1 - y).abs() < 1.5)) {
-                continue;
-            }
-            let path: Vec<(f32, f32)> = crate::graph::trace_curve(img, px_per_pt, (x, y), &skip).into_iter().filter(|p| p.0 >= b.x0 - 1.0 && p.0 <= b.x1 + 1.0 && p.1 >= b.y0 - 1.0 && p.1 <= b.y1 + 1.0).collect();
-            let path = smooth_part(&path);
-            if path.len() >= 2 && !traces.iter().any(|t| same(t, &path)) {
-                traces.push(path);
-            }
-        }
-    }
-    // a curve broken where it crosses a black grid line (Vishay's 1N5400) is put back together; then only curves, not
-    // short marks (an arrow, a bit of a label)
-    let mut traces: Vec<Vec<(f32, f32)>> = joined(traces).into_iter().filter(|p| p.last().zip(p.first()).map_or(0.0, |(l, f)| l.0 - f.0) > 0.15 * (b.x1 - b.x0)).collect();
+    let mut traces = all_traces(img, px_per_pt, words, b, crate::graph::Colour::Any);
     // the labels in the plot (and a little around it) that name the wanted curve, the most telling kind first
     let mut labels: Vec<(u8, String, Rect)> = lines_in(words, around).into_iter().filter_map(|(t, r)| wanted(&t).map(|k| (k, t, r))).collect();
     labels.sort_by_key(|l| l.0);
@@ -355,6 +337,212 @@ pub fn pick_with(img: &crate::PageImage, px_per_pt: f32, words: &[Word], axes: &
         }
     }
     if all.is_empty() { Pick::None } else { Pick::Several(all) }
+}
+
+/// Every curve in the plot `b`: crossed by a few vertical lines through it, each followed to its ends (in `colour` only,
+/// unless it is `Colour::Any`). A curve broken where it crosses a black grid line (Vishay's 1N5400) is put back together;
+/// then only curves, not short marks (an arrow, a bit of a label).
+fn all_traces(img: &crate::PageImage, px_per_pt: f32, words: &[Word], b: Rect, colour: crate::graph::Colour) -> Vec<Vec<(f32, f32)>> {
+    let skip: Vec<Rect> = words.iter().map(|w| w.rect).collect();
+    let mut traces: Vec<Vec<(f32, f32)>> = vec![];
+    for f in [0.2, 0.4, 0.6, 0.8] {
+        let x = b.x0 + f * (b.x1 - b.x0);
+        for y in crate::graph::curve_crossings_of(img, px_per_pt, x, b.y0 + 1.0, b.y1 - 1.0, &skip, colour) {
+            if traces.iter().any(|t| t.iter().any(|p| (p.0 - x).abs() < 0.6 && (p.1 - y).abs() < 1.5)) {
+                continue;
+            }
+            let path: Vec<(f32, f32)> = crate::graph::trace_curve_of(img, px_per_pt, (x, y), &skip, colour).into_iter().filter(|p| p.0 >= b.x0 - 1.0 && p.0 <= b.x1 + 1.0 && p.1 >= b.y0 - 1.0 && p.1 <= b.y1 + 1.0).collect();
+            let path = smooth_part(&path);
+            if path.len() >= 2 && !traces.iter().any(|t| same(t, &path)) {
+                traces.push(path);
+            }
+        }
+    }
+    joined(traces).into_iter().filter(|p| p.last().zip(p.first()).map_or(0.0, |(l, f)| l.0 - f.0) > 0.15 * (b.x1 - b.x0)).collect()
+}
+
+/// The text without spaces, for matching what a person types to a label ("Tj = 25 °C" to "25°C").
+fn squeezed(t: &str) -> String {
+    normalize(t).chars().filter(|c| !c.is_whitespace()).collect()
+}
+
+/// The marker of a note under a figure: "(1)" of "(1) Tj = 150 °C; typical values", or "1:" / "1." at the start.
+fn note_marker(line: &str) -> Option<String> {
+    let t = squeezed(line);
+    if let Some(rest) = t.strip_prefix('(') {
+        let n: String = rest.chars().take_while(|c| c.is_ascii_alphanumeric()).collect();
+        return (!n.is_empty() && n.len() <= 2 && rest[n.len()..].starts_with(')')).then_some(n);
+    }
+    let n: String = t.chars().take_while(|c| c.is_ascii_digit()).collect();
+    (!n.is_empty() && n.len() <= 2 && (t[n.len()..].starts_with(':') || t[n.len()..].starts_with('.'))).then_some(n)
+}
+
+/// The curve of plot `b` that the label `query` names (a person types "25°C", "IL = 500mA", "(2)" or a word of the note
+/// under the figure): the curve nearest to a label in the plot that has the text (spaces aside); else, when a note around
+/// the figure has it ("(2) Tj = 25 °C; typical values" under BT136's Fig 10), the curve nearest to its marker "(2)" in the
+/// plot; else the curve in the colour of the line beside the label (a legend). `pale`: the curves are light ([`crate::
+/// graph::trace_pale`]); their colour is that of the line nearest to the label. Returns the curve and the label taken by,
+/// or why none was found, in words for the person.
+pub fn by_label(img: &crate::PageImage, px_per_pt: f32, words: &[Word], b: Rect, query: &str, pale: bool) -> Result<(Vec<(f32, f32)>, String), String> {
+    let q = squeezed(query);
+    if q.is_empty() {
+        return Err("曲線の名前 (図の中の文字: 25°C など) を入れてください".into());
+    }
+    let around = Rect { x0: b.x0 - 5.0, y0: b.y0 - 5.0, x1: b.x1 + 5.0, y1: b.y1 + 5.0 };
+    let in_plot = lines_in(words, around);
+    // the text as a whole number: "25°C" is not in "125°C", "1" not in "10"
+    let has = |t: &str| {
+        let t = squeezed(t);
+        t.match_indices(&q).any(|(i, _)| {
+            let before = t[..i].chars().last();
+            let after = t[i + q.len()..].chars().next();
+            let digit = |c: Option<char>| c.is_some_and(|c| c.is_ascii_digit() || c == '.');
+            !(q.starts_with(|c: char| c.is_ascii_digit()) && (digit(before) || before == Some('-'))) && !(q.ends_with(|c: char| c.is_ascii_digit()) && digit(after))
+        })
+    };
+    let mut labels: Vec<(String, Rect)> = in_plot.iter().filter(|(t, _)| has(t)).cloned().collect();
+    // the labels the page shows first: a PDF may keep an older figure's text under the picture that covers it (Lite-On's
+    // LTV-817), and that text is not where the printed labels are
+    labels.sort_by_key(|l| !visible(img, px_per_pt, l.1));
+    if labels.is_empty() {
+        // a note around the figure (below it, or beside it) that has the text, and its marker in the plot
+        let notes = Rect { x0: b.x0 - 80.0, y0: b.y0 - 60.0, x1: b.x1 + 200.0, y1: b.y1 + 160.0 };
+        let markers: Vec<String> = lines_in(words, notes).iter().filter(|(t, r)| has(t) && !(r.x0 >= around.x0 && r.x1 <= around.x1 && r.y0 >= around.y0 && r.y1 <= around.y1)).filter_map(|(t, _)| note_marker(t)).collect();
+        for m in &markers {
+            let want = [format!("({m})"), m.clone()];
+            labels.extend(in_plot.iter().filter(|(t, _)| want.contains(&squeezed(t))).cloned());
+        }
+        if labels.is_empty() {
+            return Err(if markers.is_empty() {
+                format!("「{query}」と書かれた文字が、図の中にも図のまわりの注にもありません。図の中の文字のとおりに入れてください")
+            } else {
+                format!("注の ({}) は見つかりましたが、図の中にその番号がありません", markers.join(")・("))
+            });
+        }
+    }
+    // a label with a leader line to its curve (Lite-On's "TA = 25oC" beside the plot, a thin black line to the third curve):
+    // the curve where the leader ends, in its own colour (pale or not) when it differs from the leader's
+    for l in &labels {
+        let Some((start, end, leader)) = leader_end(img, px_per_pt, l.1) else { continue };
+        let skip: Vec<Rect> = words.iter().map(|w| w.rect).collect();
+        let path = match curve_colour_beside(img, px_per_pt, (start, end), leader) {
+            Some((c, at)) => crate::graph::trace_curve_of(img, px_per_pt, at, &skip, crate::graph::Colour::Near(c)),
+            // a curve in the leader's own colour: the curve through the end, of those that run across the plot
+            None => all_traces(img, px_per_pt, words, b, crate::graph::Colour::Any).into_iter().map(|t| (distance(Rect { x0: end.0, y0: end.1, x1: end.0, y1: end.1 }, &t), t)).filter(|(d, _)| *d < 4.0).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, t)| t).unwrap_or_default(),
+        };
+        let path: Vec<(f32, f32)> = path.into_iter().filter(|p| p.0 >= b.x0 - 1.0 && p.0 <= b.x1 + 1.0 && p.1 >= b.y0 - 1.0 && p.1 <= b.y1 + 1.0).collect();
+        if path.len() >= 2 {
+            return Ok((path, l.0.clone()));
+        }
+    }
+    let colour = if pale {
+        // the colour of the line nearest to the first label: below it, then above it
+        let r = labels[0].1;
+        let c = [(r.y1 + 3.0), (r.y0 - 3.0)].into_iter().find_map(|y| crate::graph::colour_near(img, px_per_pt, ((r.x0 + r.x1) / 2.0, y)));
+        match c {
+            Some(c) => crate::graph::Colour::Near(c),
+            None => return Err(format!("「{}」のそばに線が見つかりません", labels[0].0)),
+        }
+    } else {
+        crate::graph::Colour::Any
+    };
+    let traces = all_traces(img, px_per_pt, words, b, colour);
+    let best = labels.iter().flat_map(|l| traces.iter().map(move |t| (distance(l.1, t), t, &l.0))).min_by(|a, b| a.0.total_cmp(&b.0));
+    if let Some((d, t, by)) = best
+        && d < 25.0
+    {
+        return Ok((t.clone(), by.clone()));
+    }
+    for l in &labels {
+        if let Some(path) = by_colour(img, px_per_pt, b, l.1) {
+            return Ok((path, l.0.clone()));
+        }
+    }
+    Err(format!("「{}」は図の中にありますが、そのそば (25 pt 以内) に曲線が見つかりません。曲線を 1 回クリックしてたどってください", labels[0].0))
+}
+
+/// Text that shows on the page: near-black pixels (letters) in its box. Text kept under a picture does not.
+fn visible(img: &crate::PageImage, k: f32, r: Rect) -> bool {
+    let (x0, y0, x1, y1) = ((r.x0 * k) as i64, (r.y0 * k) as i64, (r.x1 * k) as i64, (r.y1 * k) as i64);
+    let dark = (y0..=y1).flat_map(|y| (x0..=x1).map(move |x| (x, y))).filter(|&(x, y)| pixel_at(img, x, y).is_some_and(|c| lum(c) < 50)).count();
+    dark as i64 * 50 >= (x1 - x0 + 1) * (y1 - y0 + 1)
+}
+
+/// A leader line drawn from a label (a thin straight line of ink starting within 4 points of its right or left edge, 8
+/// points long or more): where it starts and ends, in page points, and its colour. None without one.
+fn leader_end(img: &crate::PageImage, k: f32, label: Rect) -> Option<((f32, f32), (f32, f32), [u8; 3])> {
+    let ink = |x: i64, y: i64| pixel_at(img, x, y).is_some_and(|c| lum(c) < 110);
+    let (y0, y1) = ((label.y0 * k) as i64, (label.y1 * k) as i64);
+    for right in [true, false] {
+        // the ink nearest to the label's edge, outside it
+        let xs: Vec<i64> = if right { ((label.x1 * k) as i64 + 1..=((label.x1 + 4.0) * k) as i64).collect() } else { (((label.x0 - 4.0) * k) as i64..(label.x0 * k) as i64).rev().collect() };
+        let Some(start) = xs.iter().find_map(|&x| (y0..=y1).find(|&y| ink(x, y)).map(|y| (x, y))) else { continue };
+        // the longest straight run of ink from there going away from the label (gaps of 2 pixels allowed)
+        let ray = |a: f32| {
+            let (dx, dy) = (a.cos(), a.sin());
+            let (mut t, mut last, mut gap) = (0.0f32, 0.0f32, 0.0f32);
+            while gap <= 2.0 && t < 400.0 * k {
+                t += 0.5;
+                // (a pixel to either side too: a ray at a whole half degree drifts off a line at another slope)
+                let (x, y) = (start.0 + (dx * t).round() as i64, start.1 + (dy * t).round() as i64);
+                if [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)].iter().any(|(a, b)| ink(x + a, y + b)) {
+                    (last, gap) = (t, 0.0);
+                } else {
+                    gap += 0.5;
+                }
+            }
+            last
+        };
+        let best = (0..720).map(|d| (d as f32 / 2.0).to_radians()).filter(|a| (a.cos() > 0.1) == right && a.cos().abs() > 0.1).map(|a| (ray(a), a)).max_by(|a, b| a.0.total_cmp(&b.0))?;
+        if best.0 < 8.0 * k {
+            continue;
+        }
+        let end = (start.0 as f32 + best.1.cos() * best.0, start.1 as f32 + best.1.sin() * best.0);
+        let colour = pixel_at(img, start.0, start.1)?;
+        return Some(((start.0 as f32 / k, start.1 as f32 / k), (end.0 / k, end.1 / k), colour));
+    }
+    None
+}
+
+/// The pixel at (x, y), None outside the picture.
+fn pixel_at(img: &crate::PageImage, x: i64, y: i64) -> Option<[u8; 3]> {
+    (x >= 0 && y >= 0).then(|| pixel(img, x as usize, y as usize)).flatten()
+}
+
+fn lum(c: [u8; 3]) -> i32 {
+    (299 * c[0] as i32 + 587 * c[1] as i32 + 114 * c[2] as i32) / 1000
+}
+
+/// The colour of a curve beside the end of a leader line (`line`: its start and end, page points; within 4 points of the
+/// end) that is not the leader's colour, and where it is: the curve a leader ends on, however pale. The leader's own
+/// pixels (within 1.5 points of it, its paler edges too) are not taken. None when there is only the leader and paper.
+fn curve_colour_beside(img: &crate::PageImage, k: f32, line: ((f32, f32), (f32, f32)), leader: [u8; 3]) -> Option<([u8; 3], (f32, f32))> {
+    let (s, at) = line;
+    let (cx, cy, r) = ((at.0 * k) as i64, (at.1 * k) as i64, (4.0 * k) as i64);
+    let on_leader = |x: i64, y: i64| {
+        let p = (x as f32 / k, y as f32 / k);
+        let (dx, dy) = (at.0 - s.0, at.1 - s.1);
+        let t = (((p.0 - s.0) * dx + (p.1 - s.1) * dy) / (dx * dx + dy * dy).max(1e-6)).clamp(0.0, 1.0);
+        ((p.0 - s.0 - t * dx).powi(2) + (p.1 - s.1 - t * dy).powi(2)).sqrt() < 1.5
+    };
+    let far = |c: [u8; 3]| c.iter().zip(leader).map(|(a, b)| (*a as i32 - b as i32).abs()).sum::<i32>() > 60;
+    let mut best: Option<(i64, [u8; 3], (i64, i64))> = None;
+    for dy in -r..=r {
+        for dx in -r..=r {
+            let Some(c) = pixel_at(img, cx + dx, cy + dy) else { continue };
+            if lum(c) >= 235 || !far(c) || on_leader(cx + dx, cy + dy) {
+                continue;
+            }
+            let d = dx * dx + dy * dy;
+            if best.is_none_or(|b| d < b.0) {
+                best = Some((d, c, (cx + dx, cy + dy)));
+            }
+        }
+    }
+    // the darkest pixel around the one found: the curve's core, not its edge
+    let (_, _, (x, y)) = best?;
+    let core = (-2..=2).flat_map(|dx| (-2..=2).map(move |dy| (x + dx, y + dy))).filter(|&(x, y)| !on_leader(x, y)).filter_map(|(x, y)| pixel_at(img, x, y).filter(|c| lum(*c) < 235 && far(*c)).map(|c| (c, (x, y)))).min_by_key(|(c, _)| lum(*c))?;
+    Some((core.0, (core.1.0 as f32 / k, core.1.1 as f32 / k)))
 }
 
 /// The colour of a legend's line sample just left of (or else right of) a label: the mean of its coloured pixels (not
@@ -422,6 +610,79 @@ fn by_colour(img: &crate::PageImage, k: f32, b: Rect, label: Rect) -> Option<Vec
 mod tests {
     use super::*;
     use crate::axes::ReadAxis;
+
+    /// A label beside the plot with a thin black leader line to its curve, the curves in two greys (pale, as Lite-On
+    /// draws them): the leader is followed to the lower curve, which is taken in its own grey; the upper one, nearer to
+    /// the label, is not.
+    #[test]
+    fn a_leader_line_takes_its_label_to_the_curve_it_ends_on() {
+        let k = 2.0f32;
+        let (w, h) = ((200.0 * k) as usize, (120.0 * k) as usize);
+        let mut rgba = vec![255u8; w * h * 4];
+        let mut put = |x: f32, y: f32, c: u8| {
+            let (px, py) = ((x * k) as usize, (y * k) as usize);
+            if px < w && py < h {
+                let i = (py * w + px) * 4;
+                rgba[i..i + 3].copy_from_slice(&[c, c, c]);
+            }
+        };
+        let mut x = 20.0f32;
+        while x <= 180.0 {
+            for d in [0.0, 0.5] {
+                put(x, 30.0 + 0.3 * (x - 20.0) + d, 150);
+                put(x, 70.0 + 0.3 * (x - 20.0) + d, 100);
+            }
+            x += 0.1;
+        }
+        // the label's letters, and its leader from (62, 22) to (120, 100) on the lower curve
+        for px in 42..58 {
+            for py in 18..22 {
+                put(px as f32, py as f32, 0);
+            }
+        }
+        let mut t = 0.0f32;
+        while t <= 1.0 {
+            put(62.0 + 58.0 * t, 22.0 + 78.0 * t, 0);
+            t += 0.002;
+        }
+        let img = crate::PageImage { width: w, height: h, rgba };
+        let words = vec![Word::for_test("25°C", 40.0, 16.0, 60.0, 24.0)];
+        let plot = Rect { x0: 20.0, y0: 10.0, x1: 180.0, y1: 115.0 };
+        let (path, by) = by_label(&img, k, &words, plot, "25°C", true).unwrap();
+        assert_eq!(by, "25°C");
+        assert!(path.len() > 100 && path.iter().all(|p| (p.1 - (70.25 + 0.3 * (p.0 - 20.0))).abs() < 1.5), "{:?} .. {:?}", path.first(), path.last());
+    }
+
+    /// Curves named by a person: by the label printed on one, by a note under the figure through its marker "(2)", and
+    /// not when the text is nowhere or nowhere near a curve.
+    #[test]
+    fn a_curve_is_taken_by_the_label_a_person_types() {
+        // two falling curves: y = 30 + 0.3 (x − 20) and y = 70 + 0.3 (x − 20)
+        let img = page(&[(30.0, 0.3), (70.0, 0.3)]);
+        let plot = Rect { x0: 20.0, y0: 10.0, x1: 180.0, y1: 110.0 };
+        let w = Word::for_test;
+        let words = vec![
+            w("Tj", 120.0, 46.0, 128.0, 53.0),
+            w("=", 129.0, 46.0, 133.0, 53.0),
+            w("125°C", 134.0, 46.0, 154.0, 53.0),
+            w("(2)", 140.0, 87.0, 150.0, 94.0),
+            w("(2)", 30.0, 140.0, 40.0, 147.0),
+            w("Tj=25°C", 42.0, 140.0, 70.0, 147.0),
+            w("typ", 72.0, 140.0, 84.0, 147.0),
+        ];
+        let (path, by) = by_label(&img, 2.0, &words, plot, "tj = 125 °C", false).unwrap();
+        assert_eq!(by, "Tj = 125°C");
+        assert!(path.iter().all(|p| (p.1 - (30.5 + 0.3 * (p.0 - 20.0))).abs() < 1.5), "{:?}", &path[..3]);
+        // "25°C" is only in the note under the figure: its marker (2) is printed on the lower curve
+        let (path, by) = by_label(&img, 2.0, &words, plot, "25°C", false).unwrap();
+        assert_eq!(by, "(2)");
+        assert!(path.iter().all(|p| (p.1 - (70.5 + 0.3 * (p.0 - 20.0))).abs() < 1.5), "{:?}", &path[..3]);
+        assert!(by_label(&img, 2.0, &words, plot, "85°C", false).unwrap_err().contains("ありません"));
+        assert!(by_label(&img, 2.0, &words, plot, " ", false).is_err());
+        assert_eq!(note_marker("(12) Tj = 25 °C"), Some("12".into()));
+        assert_eq!(note_marker("1: typical"), Some("1".into()));
+        assert_eq!(note_marker("10 V"), None);
+    }
 
     /// A 200 x 120 point page at 2 pixels per point with straight black curves y = a + s x across a plot from x 20 to
     /// 180 and y 10 to 110.

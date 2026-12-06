@@ -524,3 +524,15 @@
 - 表の読み (`spec_table`): 見出し「最小値・標準値・最大値」(TI の日本語版)。min と max のある行の「±0.37」を typ に (`plus_minus_typ`)。typ だけの見出しの表 (「標準値 単位」、TI の 5.11 節の応答時間) は 1 つの列として読む。単位に V/mV・V/µV・V/V・dB (電圧利得)。
 - 部品のフォーム: ツェナーとコンパレータの「PDF の表から読む」(`docs/code-notes/app/partform.md`)。ツェナーの VF が特性の表に無いとき (Vishay は定格の表に「Forward voltage (max.) IF = 200 mA VF 1.2 V」) は絶対最大定格の読み (`absmax`) の VF と同じページの IF。
 - `ds lineup FILE` はツェナーの行も出す。
+
+## 段階58: 薄い線・名前で曲線・目盛りの取り違え・透かし・SVG の図・表の値に寄せる (2026-12-06)
+同梱部品 (LTV-817・BT136・MP1584・村田の製品ページ) を作るとき、目で読んだり Python で絵を調べたりした所を道具にした。
+- 薄い線 (`graph::Colour::Near`・`colour_near`・`trace_pale`・`trace_curve_of`・`curve_crossings_of`): 今までの「インク」は黒か濃い色だけで、Lite-On の灰色 126 の曲線は見えなかった。クリックした所のいちばん近い線の色 (芯の一番濃い画素) を覚え、その色から 54 以内 (赤緑青の差の和) だけをたどる。灰色が 20 違えば別の曲線 (75 では隣の曲線の縁に移った)。`curve_colours` は図に描かれた色と画素の数 (`ds colours`)。
+- 名前で曲線 (`pick::by_label`): 図の中の文字 (空白は無視、数字は数として: 「25°C」は「125°C」に入らない) のそばの曲線。図のまわりの注 (「(2) Tj = 25 °C; typical」) にあれば、その番号 (2) の付いた曲線。名前から引き出し線が出ていれば (右か左の端から 4 pt 以内に始まる 8 pt 以上のまっすぐな線)、その先の曲線を、引き出し線と違う色で (`leader_end`・`curve_colour_beside`)。凡例なら同じ色の曲線 (前からの `by_colour`)。絵の下に古い文字が残っている PDF (LTV-817) は、見えている文字 (黒い画素のある箱) を先に。全部の曲線をたどる部分は `all_traces` に分けた (`pick_with` も使う)。フォームの窓は、ページの文字で見つからなければ OCR の文字を足してもう一度 (BT136 の図 10 の (1)〜(3) は線)。LTV-817 の図 4 で 25 °C は 1 mA で 1.08 V (前に目で読んだ値)、BT136 の図 10 の「25」は注の (3)。
+- 目盛りの取り違え (`Axis::misplaced`・`off_grid`): 目盛りが 3 つ以上で、1 つを除いた残りが 1 本の直線 (対数なら対数) に並ぶとき、除いたものが 3 pt (と軸の 3 %) 以上ずれていれば知らせる (1・2・5・10 を等間隔のような、もともと並ばない軸は判定しない。3 つのときは両端だけ)。格子の線 (`grid_lines`) が 3 本以上あれば、その範囲の目盛りで線から 2 pt 以上離れたもの。フォームの窓は `misplaced` を軸の下に、`ds trace` は両方を warning に。
+- 透かし (`text.rs` の `slanted`): 字の基線が横・縦から 10° 以上傾いた字は語にしない。MPS の MP1584 の「NOT RECOMMENDED FOR NEW DESIGNS」が 1 字ずつの語 (表の後ろの「E」、「IG」) になっていた。縦書きの軸の名前は残る。
+- SVG の図 (`svg.rs`): メーカーの製品ページの図をブラウザで SVG に保存したもの。`text` (`tspan` も、`text-anchor`、傾いた字は無視)・`path` (M L H V C S Q T A Z、相対も。曲線は 8 つに分ける)・`polyline`・`polygon`・`line` と `transform` (translate・scale・matrix・rotate)、線の色は属性か `style`。線を引かない形 (塗りだけ) は線にしない。字は `Word`、線は `vector_curves` に渡せる `Stroke` になるので、PDF のベクトルの図と同じに読める。`ds svg FILE.svg x=.. y=.. at=..` は曲線ごとに色と値。
+- 表の値に寄せる (`graph::Shift`・`shifted`): 図が max の曲線だけのとき、表の typ の 1 点に合わせて全体をずらす (足すか掛ける)。横に動かすなら縦の値の所で (BT136: IT = 5 A で VT = 1.4 V)、点の間は相手の値が 10 倍以上に広がっていれば対数で補う。フォームの窓の「表の値に寄せる」(点の一覧の 1 列目か 2 列目)、`ds trace ... shiftx=5:1.4`。
+- `ds`: `trace ... label=TEXT [pale]`、`follow=... pale | colour=RRGGBB`、`at=... colour=`、`colours`、`svg`。フォームの窓のスクリーンショット用に `--form-graph` の `fresh=1`・`label=`・`pale=1`・`shift=1:AT:TO`。
+- 残り: 曲線どうしが近づく所 (LTV-817 の上の方) で薄い線のたどりが止まる。BT136 のように目盛りの数字が絵の図は、目盛りを手で入れる (`xt=`・`yt=`、窓では目盛りの線をクリック)。
+
