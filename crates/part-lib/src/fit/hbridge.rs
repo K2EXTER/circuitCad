@@ -32,11 +32,17 @@ pub struct Bridge {
     pub sense: Option<String>,
 }
 
-/// The switches: MOSFETs (on-resistances, Ω) or bipolar ([[A, V], [A, V]] saturation voltages, the upper and the lower).
+/// The switches: MOSFETs (on-resistances, Ω, and the body diode's forward voltage at a current, [A, V], when the table gives
+/// one: TB6612FNG's "regenerative diode" 1 V at 1 A) or bipolar ([[A, V], [A, V]] saturation voltages, the upper and the lower).
 #[derive(Clone, Debug, Deserialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
 pub enum Switches {
-    Mos { rds_hs: f64, rds_ls: f64 },
+    Mos {
+        rds_hs: f64,
+        rds_ls: f64,
+        #[serde(default)]
+        body: Option<[f64; 2]>,
+    },
     Bipolar { hs: [[f64; 2]; 2], ls: [[f64; 2]; 2] },
 }
 
@@ -65,7 +71,8 @@ pub struct HBridgeSpec {
     pub cite: String,
     #[serde(default)]
     pub from_figures: String,
-    /// The subcircuit's pins in the part's order (lowercase names).
+    /// The subcircuit's pins in the part's order (lowercase names). A name given twice or more is one node with several pins
+    /// (TB6612FNG's two AO1 pins, three VM pins): the later ones are tied to the first inside.
     pub pins: Vec<String>,
     /// The motor supply and ground pins.
     pub vm: String,
@@ -124,11 +131,38 @@ fn drive(b: &Bridge, rows: &[LogicRow], k: usize, level: char) -> String {
     if terms.is_empty() { "0".into() } else { terms.join("+") }
 }
 
+/// The body diode's IS (N 1.2, RS 0.05 Ω) through its forward voltage `v` at `i`; the generic one without.
+fn body_is(body: Option<[f64; 2]>) -> f64 {
+    body.map_or(1e-12, |[i, v]| i / ((v - 0.05 * i) / (1.2 * 0.025_85)).exp())
+}
+
+/// The subcircuit's port names: each pin's name, a repeated one numbered ("ao1", "ao1_2"), and the ties of the repeats to the
+/// first.
+fn ports(pins: &[String]) -> (Vec<String>, Vec<String>) {
+    let (mut names, mut ties) = (vec![], vec![]);
+    for (i, pin) in pins.iter().enumerate() {
+        let k = pins[..i].iter().filter(|q| *q == pin).count();
+        if k == 0 {
+            names.push(pin.clone());
+        } else {
+            let port = format!("{pin}_{}", k + 1);
+            ties.push(format!("Rtie_{port} {port} {pin} 1m"));
+            names.push(port);
+        }
+    }
+    (names, ties)
+}
+
 /// The `.subckt`.
 pub fn hbridge_model(p: &HBridgeSpec) -> String {
     let n = &p.common.name;
     let (vm, gnd) = (&p.vm, &p.gnd);
-    let mut l = vec![format!(".subckt {n} {}", p.pins.join(" "))];
+    let (names, ties) = ports(&p.pins);
+    let mut l = vec![format!(".subckt {n} {}", names.join(" "))];
+    if !ties.is_empty() {
+        l.push("* pins of the same name: one node".into());
+        l.extend(ties);
+    }
     // the enable of everything: UVLO and the enable pin
     let mut on = vec![];
     if let Some([r, f]) = p.uvlo {
@@ -220,14 +254,16 @@ pub fn hbridge_model(p: &HBridgeSpec) -> String {
     }
     // pins the model does not use (charge pump, internal supply, fault flag): held by a high resistance
     let used: Vec<&String> = p.bridges.iter().flat_map(|b| [&b.out1, &b.out2].into_iter().chain(b.inputs.values()).chain(b.sense.iter())).chain([&p.vm, &p.gnd]).chain(p.vcc.iter()).chain(p.enable.iter().map(|e| &e.pin)).collect();
-    for pin in p.pins.iter().filter(|q| !used.contains(q)) {
+    let mut unused: Vec<&String> = p.pins.iter().filter(|q| !used.contains(q)).collect();
+    unused.dedup();
+    for pin in unused {
         l.push(format!("Rnc_{pin} {pin} {gnd} 1G"));
     }
     match &p.switches {
-        Switches::Mos { rds_hs, rds_ls } => l.extend([
+        Switches::Mos { rds_hs, rds_ls, body } => l.extend([
             format!(".model SWHS SW(RON={} ROFF=1e10 VT=0.5 VW=0.1)", g(*rds_hs, 6)),
             format!(".model SWLS SW(RON={} ROFF=1e10 VT=0.5 VW=0.1)", g(*rds_ls, 6)),
-            ".model DBODY D(IS=1e-12 N=1.2 RS=0.05)".into(),
+            format!(".model DBODY D(IS={} N=1.2 RS=0.05)", g(body_is(*body), 4)),
         ]),
         Switches::Bipolar { hs, ls } => {
             let ((ih, rh), (il, rl)) = (diode_through(*hs), diode_through(*ls));
@@ -245,10 +281,11 @@ pub fn hbridge_model(p: &HBridgeSpec) -> String {
 /// The notes: what the model is made from and what it leaves out.
 pub fn hbridge_limits(p: &HBridgeSpec) -> Vec<String> {
     let sw = match &p.switches {
-        Switches::Mos { rds_hs, rds_ls } => format!(
-            "スイッチは MOSFET (オン抵抗 上 {}・下 {}) とボディダイオード",
+        Switches::Mos { rds_hs, rds_ls, body } => format!(
+            "スイッチは MOSFET (オン抵抗 上 {}・下 {}) とボディダイオード{}",
             super::reference::ohm_text(*rds_hs),
-            super::reference::ohm_text(*rds_ls)
+            super::reference::ohm_text(*rds_ls),
+            body.map(|[i, v]| format!(" ({} A で {} V)", g(i, 3), g(v, 3))).unwrap_or_default()
         ),
         Switches::Bipolar { hs, ls } => format!(
             "スイッチはバイポーラ (飽和電圧 上 {} V ({} A)・{} V ({} A)、下 {} V ({} A)・{} V ({} A))。中にダイオードは無いので、モーターの両端から電源と GND へ外にダイオードを付けてください (無いと、切った瞬間に電圧が大きく跳ねます)",
@@ -320,7 +357,8 @@ pub fn check_hbridge(p: &HBridgeSpec) -> Result<(), String> {
         }
     }
     match &p.switches {
-        Switches::Mos { rds_hs, rds_ls } if !(*rds_hs > 0.0 && *rds_ls > 0.0) => return Err("オン抵抗は 0 より大きい数にしてください".into()),
+        Switches::Mos { rds_hs, rds_ls, .. } if !(*rds_hs > 0.0 && *rds_ls > 0.0) => return Err("オン抵抗は 0 より大きい数にしてください".into()),
+        Switches::Mos { body: Some([i, v]), .. } if !(*i > 0.0 && *v > 0.05 * i) => return Err("ボディダイオードの順電圧は、電流と電圧を 0 より大きく入れてください".into()),
         Switches::Bipolar { hs, ls } => {
             for s in [hs, ls] {
                 if !(s[0][0] > 0.0 && s[1][0] > s[0][0] && s[1][1] > s[0][1]) || diode_through(*s).1 < 0.0 {
@@ -336,6 +374,9 @@ pub fn check_hbridge(p: &HBridgeSpec) -> Result<(), String> {
 pub(super) fn fit_hbridge(p: &HBridgeSpec) -> Result<Out, String> {
     check_hbridge(p)?;
     let mut rows = vec![];
+    if let Switches::Mos { body: Some([i, v]), .. } = &p.switches {
+        rows.push(super::row("ボディダイオードの順電圧", format!("{} A", g(*i, 3)), *v, 1.2 * 0.025_85 * (i / body_is(Some([*i, *v]))).ln() + 0.05 * i, "V"));
+    }
     if let Switches::Bipolar { hs, ls } = &p.switches {
         for (name, pts) in [("上側の飽和電圧", hs), ("下側の飽和電圧", ls)] {
             let (is, r) = diode_through(*pts);

@@ -133,7 +133,7 @@ fn the_templates_give_the_bundled_op_amps_and_regulators_exactly() {
         let back = edit::edit_part(part, f).unwrap();
         assert!(same_but_the_last_digit(&back, part), "{}: writing the model back changes the file", f.part);
     }
-    assert_eq!(n, 28, "7 op amps (ADA4522-1 since 2026-11-23), 11 regulators (LM317L, XC6206P332MR, HT7333-A), the TL431, the REF5025, the LT3045, the bucks TPS62933 (P6), LM2596-ADJ and MP1584EN, the motor drivers DRV8833 and L298N, the BT136-600E and the MOC3021M");
+    assert_eq!(n, 29, "7 op amps (ADA4522-1 since 2026-11-23), 11 regulators (LM317L, XC6206P332MR, HT7333-A), the TL431, the REF5025, the LT3045, the bucks TPS62933 (P6), LM2596-ADJ and MP1584EN, the motor drivers DRV8833, L298N and TB6612FNG, the BT136-600E and the MOC3021M");
 }
 
 #[test]
@@ -182,7 +182,10 @@ fn each_reading_has_a_row_and_the_rows_stay_near_the_readings() {
             Spec::Buck(b) => if b.fsw.rt.len() >= 2 { b.fsw.rt.len() } else { 0 },
             Spec::BuckVm(_) => 2,
             // the bipolar switches' two saturation points, upper and lower
-            Spec::HBridge(h) => if matches!(h.switches, super::hbridge::Switches::Bipolar { .. }) { 4 } else { 0 },
+            Spec::HBridge(h) => match h.switches {
+                super::hbridge::Switches::Bipolar { .. } => 4,
+                super::hbridge::Switches::Mos { body, .. } => usize::from(body.is_some()),
+            },
             // the on-state's points and the LED's
             Spec::Triac(t) => t.on_state.len() + t.led.as_ref().map_or(0, |l| l.vf.len()),
             // the template's own response times and VOL at the data sheet's conditions (comparator_models.rs measures them)

@@ -8707,6 +8707,49 @@
       }
     ]
   },
+  "TB6612FNG": {
+    "fingerprint": "fc885592c58fefc9",
+    "source": "東芝 TB6612FNG データシート (2026-05-13 版) の電気的特性の表 (Ta = 25 °C、Vcc = 3 V、VM = 5 V の typ) と H-SW の制御の表",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "出力の飽和電圧 Vsat(U+L)",
+        "datasheet": "0.500 V",
+        "target": "0.500 V",
+        "condition": "VM = 5 V、IO = 1 A (電気的特性)",
+        "model": "0.500 V",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "出力の飽和電圧 Vsat(U+L)",
+        "datasheet": "0.150 V",
+        "target": "0.150 V",
+        "condition": "VM = 5 V、IO = 0.3 A (電気的特性)",
+        "model": "0.150 V",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "Vcc の電流 ICC",
+        "datasheet": "1.100 mA",
+        "target": "1.100 mA",
+        "condition": "Vcc = 3 V、STBY = Vcc (電気的特性)",
+        "model": "1.095 mA",
+        "diff": "-0.5 %",
+        "tested": true
+      },
+      {
+        "item": "待機の VM の電流 IM(STB)",
+        "datasheet": "1.000 µA",
+        "target": "1.000 µA",
+        "condition": "VM = 5 V、STBY = 0 V (最大)",
+        "model": "1.001 µA",
+        "diff": "+0.1 %",
+        "tested": true
+      }
+    ]
+  },
   "TIP120": {
     "fingerprint": "d894061b1887c85b",
     "source": "onsemi TIP120〜TIP127 データシート (TIP120/D Rev. 10, 2024-06)。25 °C",

@@ -1,0 +1,131 @@
+{
+  "kind": "hbridge",
+  "part": "TB6612FNG_SSOP-24",
+  "name": "TB6612FNG",
+  "read": "2026-12-06",
+  "source": "東芝 TB6612FNG データシート (2026-05-13 版) の電気的特性の表 (Ta = 25 °C、Vcc = 3 V、VM = 5 V の typ) と H-SW の制御の表",
+  "url": "https://toshiba.semicon-storage.com/info/TB6612FNG_datasheet_en_20141001.pdf?did=10660&prodName=TB6612FNG",
+  "description": "デュアル H ブリッジのモータードライバ 1.2A×2 (ピーク 3.2A)・VM 2.5〜13.5V・ロジック 2.7〜5.5V (SSOP24)。DC モーター 2 個を、マイコンの IN1・IN2 (向き) と PWM (速さ) で正転・逆転・ブレーキ・空転。STBY を Low でスタンバイ。Arduino の小さいロボットのモジュールの定番。データシートの typ と真理値表から作った動作モデル",
+  "cite": "東芝 TB6612FNG データシート",
+  "from_figures": "上と下のオン抵抗は表の Vsat(U+L) (上と下の合計 0.5 V / 1 A) を半分ずつ。VM の動作中の電流は表に無く (スタンバイの 1 µA max だけ)、1 µA にした",
+  "pins": [
+    "ao1",
+    "ao1",
+    "pgnd1",
+    "pgnd1",
+    "ao2",
+    "ao2",
+    "bo2",
+    "bo2",
+    "pgnd2",
+    "pgnd2",
+    "bo1",
+    "bo1",
+    "vm",
+    "vm",
+    "pwmb",
+    "bin2",
+    "bin1",
+    "gnd",
+    "stby",
+    "vcc",
+    "ain1",
+    "ain2",
+    "pwma",
+    "vm"
+  ],
+  "vm": "vm",
+  "gnd": "gnd",
+  "vcc": "vcc",
+  "i_vcc": 0.0011,
+  "iq": 1e-06,
+  "i_off": 1e-06,
+  "threshold": 1.5,
+  "pulldown": 200000.0,
+  "enable": {
+    "pin": "stby",
+    "active_high": true
+  },
+  "bridges": [
+    {
+      "name": "a",
+      "out1": "ao1",
+      "out2": "ao2",
+      "inputs": {
+        "in1": "ain1",
+        "in2": "ain2",
+        "pwm": "pwma"
+      },
+      "sense": "pgnd1"
+    },
+    {
+      "name": "b",
+      "out1": "bo1",
+      "out2": "bo2",
+      "inputs": {
+        "in1": "bin1",
+        "in2": "bin2",
+        "pwm": "pwmb"
+      },
+      "sense": "pgnd2"
+    }
+  ],
+  "logic": [
+    {
+      "when": {
+        "in1": 1,
+        "in2": 1
+      },
+      "out": "LL"
+    },
+    {
+      "when": {
+        "in1": 0,
+        "in2": 1,
+        "pwm": 1
+      },
+      "out": "LH"
+    },
+    {
+      "when": {
+        "in1": 0,
+        "in2": 1,
+        "pwm": 0
+      },
+      "out": "LL"
+    },
+    {
+      "when": {
+        "in1": 1,
+        "in2": 0,
+        "pwm": 1
+      },
+      "out": "HL"
+    },
+    {
+      "when": {
+        "in1": 1,
+        "in2": 0,
+        "pwm": 0
+      },
+      "out": "LL"
+    }
+  ],
+  "switches": {
+    "type": "mos",
+    "rds_hs": 0.25,
+    "rds_ls": 0.25,
+    "body": [
+      1.0,
+      1.0
+    ]
+  },
+  "remarks": [
+    "電気的特性: ICC 1.1 mA (Vcc 3 V、STBY = Vcc)・1.5 mA (Vcc 5.5 V)、スタンバイは ICC・IM とも 1 µA max",
+    "入力 (IN1・IN2・PWM・STBY): VIH Vcc×0.7・VIL Vcc×0.3 (しきい値は Vcc 3 V の真ん中 1.5 V)、VIN 3 V で 15 µA (中の 200 kΩ のプルダウン)",
+    "Vsat(U+L) 0.5 V (IO 1 A)・0.15 V (IO 0.3 A)、Vcc = VM = 5 V: 上と下の合計 0.5 Ω",
+    "回生ダイオード VF(U)・VF(L) 1 V (IF 1 A)",
+    "H-SW の制御: IN1 IN2 = H H → ショートブレーキ、L H で PWM = H → 逆転 (OUT1 L・OUT2 H)、H L で PWM = H → 正転、PWM = L → ショートブレーキ、L L → 空転 (Z)、STBY = L → スタンバイ (Z)",
+    "低電圧の検出 UVLD 1.9 V・復帰 UVLC 2.2 V は Vcc の設計の目標だけ (モデルに入れない)。デッドタイム 50 ns・230 ns、過熱の停止 175 °C"
+  ]
+}

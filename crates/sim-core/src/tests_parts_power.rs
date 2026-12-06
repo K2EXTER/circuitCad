@@ -581,6 +581,45 @@ fn the_motor_drivers_follow_their_truth_tables() {
     assert!(runs[5].abs() < 1e-3, "EN low: {}", runs[5]);
 }
 
+/// The TB6612FNG's control table (bridge A, a 10 Ohm + 1 mH motor on 6 V, Vcc 3.3 V): IN1 = H, IN2 = L forward and the
+/// other way round reverse; a 20 kHz PWM at half duty brakes (both low sides) between the pulses, so the motor's current
+/// keeps about half the full one (its time constant is 95 us); IN1 = IN2 = L lets go (Z) and STBY low stops it.
+#[test]
+fn the_tb6612_follows_its_control_table() {
+    let tb = part("TB6612FNG");
+    // (in1, in2, pwm: None = high, Some = 20 kHz at half duty, stby)
+    let cases: [(f64, f64, bool, f64); 5] = [(3.3, 0.0, false, 3.3), (0.0, 3.3, false, 3.3), (3.3, 0.0, true, 3.3), (0.0, 0.0, false, 3.3), (3.3, 0.0, false, 0.0)];
+    let runs = par_map(&cases, |&(in1, in2, pwm, stby)| {
+        let mut c = Circuit::new();
+        vs(&mut c, "VM", "vm", "0", 6.0);
+        vs(&mut c, "VCC", "vcc", "0", 3.3);
+        vs(&mut c, "VI1", "in1", "0", in1);
+        vs(&mut c, "VI2", "in2", "0", in2);
+        vs(&mut c, "VSB", "stby", "0", stby);
+        let p = c.node("pwm");
+        let wave = if pwm { Waveform::Pulse { v1: 0.0, v2: 3.3, td: 0.0, tr: 0.1e-6, tf: 0.1e-6, pw: 24.9e-6, per: 50e-6 } } else { Waveform::Dc(3.3) };
+        c.add(Element::VSource { name: "VPWM".into(), p, n: 0, wave, ac: None });
+        let nets = [
+            ("1", "o1"), ("2", "o1"), ("3", "0"), ("4", "0"), ("5", "o2"), ("6", "o2"), ("7", "b2"), ("8", "b2"), ("9", "0"), ("10", "0"), ("11", "b1"), ("12", "b1"),
+            ("13", "vm"), ("14", "vm"), ("15", "0"), ("16", "0"), ("17", "0"), ("18", "0"), ("19", "stby"), ("20", "vcc"), ("21", "in1"), ("22", "in2"), ("23", "pwm"), ("24", "vm"),
+        ];
+        place(&mut c, &tb, "U1", &nets);
+        res(&mut c, "RM", "o1", "m", 10.0);
+        let (a, b) = (c.node("m"), c.node("o2"));
+        c.add(Element::Inductor { name: "LM".into(), a, b, l: 1e-3 });
+        let t = transient(&c, &TranSettings { tstop: 1e-3, tstep: 200e-9, uic: true }).unwrap();
+        let i = t.signal("I(LM)").unwrap();
+        let k: Vec<usize> = (0..t.time.len()).filter(|&k| t.time[k] >= 0.8e-3).collect();
+        k.windows(2).map(|w| i.values[w[0]] * (t.time[w[1]] - t.time[w[0]])).sum::<f64>() / (t.time[k[k.len() - 1]] - t.time[k[0]])
+    });
+    // 6 V over 10 Ohm and the two switches' 0.5 Ohm
+    let full = 6.0 / 10.5;
+    assert!((runs[0] - full).abs() < 0.01, "forward: {}", runs[0]);
+    assert!((runs[1] + full).abs() < 0.01, "reverse: {}", runs[1]);
+    assert!((runs[2] - full / 2.0).abs() < 0.03, "PWM with brake between: {}", runs[2]);
+    assert!(runs[3].abs() < 1e-3 && runs[4].abs() < 1e-3, "stop {}, standby {}", runs[3], runs[4]);
+}
+
 /// The triac and its coupler: a MOC3021M (17 mA in its LED from 2 to 32 ms) fires a BT136-600E that lights a 100 Ohm lamp on
 /// 100 V AC; the lamp's current runs both ways while the LED is on and stops at the zero crossing after it goes off (40 ms).
 /// A BT136 alone on 12 V DC with a 1 ms gate pulse: it holds 120 mA after the pulse, and lets 1.2 mA go (below IH and IL).
