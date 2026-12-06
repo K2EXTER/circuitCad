@@ -12,9 +12,9 @@ type P = (f32, f32);
 /// Which body a part gets: the `glyph` of the part when it names one, else a guess from the part
 /// name and pin names (so parts installed before the glyphs existed look right too).
 pub fn body_glyph(sym: &CustomSymbol) -> Option<&'static str> {
-    const KNOWN: [&str; 23] = [
+    const KNOWN: [&str; 24] = [
         "diode", "zener", "schottky", "npn", "pnp", "nmos", "pmos", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "led", "tvs", "ac3p", "crystal", "comparator", "motor", "buzzer",
-        "switch_push", "switch_spdt", "bridge",
+        "switch_push", "switch_spdt", "bridge", "cmchoke",
     ];
     if let Some(g) = KNOWN.iter().find(|g| **g == sym.glyph) {
         return Some(g);
@@ -400,6 +400,36 @@ fn body_full(glyph: &str, l: &SymLayout) -> Option<Vec<Sh>> {
             // iron core: two lines between the windings
             v.push(L(-0.15, -1.3, -0.15, 1.3));
             v.push(L(0.15, -1.3, 0.15, 1.3));
+            Some(v)
+        }
+        "cmchoke" => {
+            // a common-mode choke: two windings one above the other on one core (two lines between them), each from its
+            // left lead A1 / B1 to its right lead A2 / B2, with the dots at A1 and B1 (the windings' same-direction ends)
+            let (a1, a2, b1, b2) = (pt(find(l, &["A1"])?), pt(find(l, &["A2"])?), pt(find(l, &["B1"])?), pt(find(l, &["B2"])?));
+            // the windings end one grid step inside the lead tips (the leads are one step long)
+            let (x0, x1) = (a1.0 + 1.0, a2.0 - 1.0);
+            let mut v = vec![];
+            // `out`: away from the core (up for the upper winding); the bumps face the core, the dots sit outside
+            for (left, right, y, out) in [(a1, a2, a1.1.min(b1.1), -1.0f32), (b1, b2, a1.1.max(b1.1), 1.0)] {
+                v.push(L(left.0, left.1, x0, left.1));
+                v.push(L(right.0, right.1, x1, right.1));
+                let n = 4;
+                let r = (x1 - x0) / (2.0 * n as f32);
+                for i in 0..n {
+                    let cx = x0 + r * (2 * i + 1) as f32;
+                    let m = 10;
+                    for j in 0..m {
+                        let (t0, t1) = (std::f32::consts::PI * j as f32 / m as f32, std::f32::consts::PI * (j + 1) as f32 / m as f32);
+                        v.push(L(cx - r * t0.cos(), y - out * r * t0.sin(), cx - r * t1.cos(), y - out * r * t1.sin()));
+                    }
+                }
+                // the dot over the winding's left end, on the side away from the core (the pin number sits further out, over
+                // the lead)
+                v.push(C(x0 + 0.2, y + out * 0.3, 0.1));
+            }
+            let mid = (a1.1 + b1.1) / 2.0;
+            v.push(L(x0, mid - 0.15, x1, mid - 0.15));
+            v.push(L(x0, mid + 0.15, x1, mid + 0.15));
             Some(v)
         }
         "crystal" => {

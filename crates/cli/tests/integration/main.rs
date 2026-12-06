@@ -6,6 +6,7 @@ mod checks;
 mod common;
 mod comparator_models;
 mod diode_models;
+mod emi_models;
 mod form_models;
 mod mcp;
 mod opamp_models;

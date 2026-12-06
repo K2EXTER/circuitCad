@@ -1,0 +1,48 @@
+{
+  "kind": "cmchoke",
+  "part": "744232090",
+  "name": "WE744232090",
+  "read": "2026-12-06",
+  "source": "Würth Elektronik 744232090 データシート (WE-CNSW、改版 006.002、2021-02-10)",
+  "url": "https://www.we-online.com/components/products/datasheet/744232090.pdf",
+  "description": "Würth Elektronik WE-CNSW 信号用コモンモードチョーク 1206 (3216)。USB・CAN などの差動の信号線に (100MHz で約 90Ω、定格 370mA、直流抵抗 0.3Ω 以下、50V)。ピン 1-2 と 4-3 が巻線。データシートの曲線から作った等価モデル",
+  "rdc": 0.3,
+  "i_rated": 0.37,
+  "cm": {
+    "at": "データシートのインピーダンスの図 (コモンモード)",
+    "sections": 2,
+    "points": [
+      [1, 1.5167],
+      [2, 2.6864],
+      [5, 5.7241],
+      [10, 10.4085],
+      [20, 19.8818],
+      [50, 48.606],
+      [100, 90.83],
+      [200, 146.14],
+      [300, 181.45],
+      [500, 221.93],
+      [700, 278.07]
+    ]
+  },
+  "dm": {
+    "at": "データシートのインピーダンスの図 (ディファレンシャルモード、破線)",
+    "sections": 1,
+    "points": [
+      [5, 0.6615],
+      [10, 0.9081],
+      [20, 1.4874],
+      [50, 3.3178],
+      [100, 6.069],
+      [200, 12.23],
+      [300, 17.21],
+      [500, 30.37],
+      [700, 43.44]
+    ]
+  },
+  "remarks": [
+    "read with `ds trace microohm-meter/744232090.pdf <page> box=40,55,390,390 x=1,10,100,1000 y=1,10,100,1000,10000 xlog ylog strokes`",
+    "table: L 0.111 uH typ (no test frequency given, so not compared), IR 370 mA, RDC 0.3 ohm max, 50 V",
+    "pins: windings 4-3 and 1-2, the dots at 4 and 1 (p.1's schematic)"
+  ]
+}

@@ -108,10 +108,18 @@ impl SchEditor {
                 let r = rot_f((x, y), rot);
                 self.to_screen(rect, (pos.0 as f32 + r.0, pos.1 as f32 + r.1))
             };
+            let choke = super::glyphs::body_glyph(sym) == Some("cmchoke");
             for p in &l.pins {
                 let (mx, my) = ((p.tip.0 + p.edge.0) as f32 / 2.0, (p.tip.1 + p.edge.1) as f32 / 2.0);
                 let off = if matches!(p.side, PinSide::Left | PinSide::Right) { (0.0, -0.45) } else { (0.45, 0.0) };
-                self.pin_number(painter, tr(mx + off.0, my + off.1), &p.number);
+                if choke {
+                    // a choke's leads are one step long and its windings start right after them: the number goes over the
+                    // middle of the lead, on the side away from the core (above the upper winding, below the lower one)
+                    let (x, y) = (p.tip.0 as f32 - 0.5 * (p.tip.0 as f32).signum(), p.tip.1 as f32);
+                    self.pin_number(painter, tr(x, y + 0.45 * if y < 0.0 { -1.0 } else { 1.0 }), &p.number);
+                } else {
+                    self.pin_number(painter, tr(mx + off.0, my + off.1), &p.number);
+                }
             }
             return;
         }

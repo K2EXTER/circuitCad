@@ -2104,6 +2104,56 @@ fn write_crystal_example() {
     std::fs::write(root.join("crystal_response.schjson"), serde_json::to_string_pretty(&s).unwrap()).unwrap();
 }
 
+/// Generates docs/examples/emi_filter.schjson: three noise filters side by side, each fed by 1 V AC through its own
+/// resistors. A ferrite bead FB1 (BLM18AG601SN1) between 50 ohm and 50 ohm; a common-mode choke L1 (DLW21SN900SQ2) with
+/// both lines side by side (the noise on both wires together, 25 ohm in and out); the same choke L2 carrying a signal out
+/// on one line and back on the other (50 ohm on the line, 50 ohm load):
+/// `cargo test -p app write_emi_example -- --ignored`
+#[test]
+#[ignore]
+fn write_emi_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let part = |name: &str| part_lib::EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<part_lib::PartDef>(t).unwrap()).find(|d| d.name == name).unwrap();
+    let (bead, choke) = (part("BLM18AG601SN1"), part("DLW21SN900SQ2"));
+    let mut s = sch_core::Schematic::default();
+    let resistor = |s: &mut sch_core::Schematic, at: (i32, i32), value: &str, a: &str, b: &str| {
+        let r = s.add(Kind::Resistor, at, 0);
+        s.components[r].value = value.into();
+        label(s, r, "1", a);
+        label(s, r, "2", b);
+    };
+    let source = |s: &mut sch_core::Schematic, at: (i32, i32), plus: &str, minus: &str| {
+        let v = s.add(Kind::VSource, at, 0);
+        s.components[v].value = "0 AC 1".into();
+        label(s, v, "+", plus);
+        label(s, v, "-", minus);
+    };
+    // the bead
+    source(&mut s, (0, 0), "SRC1", "GND");
+    resistor(&mut s, (14, 0), "50", "SRC1", "BIN");
+    let fb = s.add_custom(bead.symbol(), &bead.default_value(), &bead.footprint_name(), (30, 0), 0);
+    label(&mut s, fb, "1", "BIN");
+    label(&mut s, fb, "2", "BOUT");
+    resistor(&mut s, (46, 0), "50", "BOUT", "GND");
+    // the choke, common mode: both lines in, both out
+    source(&mut s, (0, 20), "SRC2", "GND");
+    resistor(&mut s, (14, 20), "25", "SRC2", "CMIN");
+    let l1 = s.add_custom(choke.symbol(), &choke.default_value(), &choke.footprint_name(), (32, 20), 0);
+    for (pin, net) in [("1", "CMIN"), ("4", "CMIN"), ("2", "CMOUT"), ("3", "CMOUT")] {
+        label(&mut s, l1, pin, net);
+    }
+    resistor(&mut s, (50, 20), "25", "CMOUT", "GND");
+    // the choke, differential: out on line A through the load, back on line B
+    source(&mut s, (0, 40), "SRC3", "DNIN");
+    resistor(&mut s, (14, 40), "50", "SRC3", "DPIN");
+    let l2 = s.add_custom(choke.symbol(), &choke.default_value(), &choke.footprint_name(), (32, 40), 0);
+    for (pin, net) in [("1", "DPIN"), ("4", "DNIN"), ("2", "DPOUT"), ("3", "GND")] {
+        label(&mut s, l2, pin, net);
+    }
+    resistor(&mut s, (50, 40), "50", "DPOUT", "GND");
+    std::fs::write(root.join("emi_filter.schjson"), serde_json::to_string_pretty(&s).unwrap()).unwrap();
+}
+
 /// Generates docs/examples/reset_circuit.schjson: the auto-reset of an Arduino board. V1 = 5 V supply, V2 = the DTR line of
 /// the USB-serial adapter (high, then low for good at 1 ms), R1 = 10k pull-up of RESET, C1 = 100n coupling DTR to RESET:
 /// `cargo test -p app write_reset_example -- --ignored`

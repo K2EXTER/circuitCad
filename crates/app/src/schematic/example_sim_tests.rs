@@ -1453,3 +1453,23 @@ fn a_cut_outside_the_loop_is_said_on_top_and_hints_follow_the_analysis() {
     e.analyze_psrr();
     assert!(e.hint().starts_with("電源除去比:"), "{}", e.hint());
 }
+
+/// The noise-filter sample (a ferrite bead, a common-mode choke in common mode and the same choke carrying a signal): at
+/// 100 MHz the bead (600 ohm there) leaves a seventh of the 0.5 V the two 50 ohm would give, the choke takes the common
+/// noise down to under half and lets the signal through all but untouched; at 1 MHz all three pass.
+#[test]
+fn the_emi_filter_sample_stops_the_common_noise_and_passes_the_signal() {
+    let sch = example_schematics().into_iter().find(|(n, _)| n == "emi_filter.schjson").unwrap().1;
+    let ac = ac_analysis(&from_schematic(&sch).unwrap(), &AcSettings { fstart: 1e6, fstop: 1e9, sweep: AcSweep::Decade(10) }).unwrap();
+    let at = |sig: &str, hz: f64| {
+        let i = ac.freq.iter().position(|&f| f >= hz * 0.999).unwrap();
+        ac.signal(sig).unwrap().mag()[i]
+    };
+    let (bead, common, signal) = (at("V(BOUT)", 1e8), at("V(CMOUT)", 1e8), at("V(DPOUT)", 1e8));
+    assert!((0.06..0.08).contains(&bead), "bead at 100 MHz: {bead}");
+    assert!((0.18..0.26).contains(&common), "common mode at 100 MHz: {common}");
+    assert!(signal > 0.49, "signal at 100 MHz: {signal}");
+    for sig in ["V(BOUT)", "V(CMOUT)", "V(DPOUT)"] {
+        assert!(at(sig, 1e6) > 0.45, "{sig} at 1 MHz: {}", at(sig, 1e6));
+    }
+}

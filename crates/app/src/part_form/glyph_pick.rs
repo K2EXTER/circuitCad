@@ -36,6 +36,7 @@ pub const GLYPH_CHOICES: &[(&str, &str, &str)] = &[
     ("shift_reg", "シフトレジスタ (箱の中に記号)", "シフトレジスタ IC。箱とピン名はそのまま、中央にクロックの三角と矢印を描きます"),
     ("shunt_reg", "シャントレギュレータ (TL431形)", "ピン名 CATHODE REF ANODE"),
     ("transformer", "トランス", "ピン名 P1 P2 S1 S2"),
+    ("cmchoke", "コモンモードチョーク", "ピン名 A1 A2 (1 つめの巻線) と B1 B2 (2 つめ)。点は A1 と B1 の側"),
     ("battery", "電池", "ピン名 + -"),
     ("crystal", "水晶振動子", "ピン名 X1 X2 (2端子なら 1 2)"),
     ("ldr", "光センサ (LDR)", "ピン名 A B (光は L)"),

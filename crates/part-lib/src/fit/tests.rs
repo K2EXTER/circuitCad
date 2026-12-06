@@ -187,6 +187,9 @@ fn each_reading_has_a_row_and_the_rows_stay_near_the_readings() {
             Spec::Tvs(_) => 3,
             Spec::Zener(z) => 2 + usize::from(z.zzk.is_some()) + usize::from(z.vf.is_some()) + usize::from(z.ir.is_some()),
             Spec::Relay(_) => 2,
+            // each point of the curves, and the table's value (compared only)
+            Spec::Bead(b) => b.impedance.points.len() + b.impedance.r.len() + usize::from(b.z_table.is_some()),
+            Spec::CmChoke(c) => c.cm.points.len() + c.cm.r.len() + c.dm.points.len() + c.dm.r.len() + usize::from(c.z_table.is_some()) + usize::from(c.l_table.is_some()),
         };
         assert_eq!(f.rows.len(), n, "{}", f.part);
         // a reading the model's form cannot follow is said in a note (with its condition, or for a Darlington one note per item

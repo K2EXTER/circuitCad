@@ -1,0 +1,49 @@
+{
+  "kind": "cmchoke",
+  "part": "DLW21SN900SQ2",
+  "name": "DLW21SN900SQ2",
+  "read": "2026-12-06",
+  "source": "Murata DLW21SN900SQ2 仕様書 JEFL243C-0003X-01 (EFLC0003) と製品ページの S パラメータ",
+  "url": "https://www.murata.com/en-us/products/productdetail?partno=DLW21SN900SQ2%23",
+  "description": "Murata 信号用コモンモードチョーク 90Ω (100MHz) 0805 (2012)。USB 2.0 などの差動の信号線に (定格 330mA、直流抵抗 0.35Ω 以下、50V)。差動の信号はほとんど通し、2 本にそろって乗るノイズだけを止める。ピン 1-2 と 4-3 が巻線。データシートの曲線から作った等価モデル",
+  "rdc": 0.35,
+  "i_rated": 0.33,
+  "z_table": {
+    "value": 90,
+    "f": 100000000.0,
+    "note": "表の 90 Ω ±25 % (100 MHz)"
+  },
+  "cm": {
+    "at": "仕様書 p.5 のコモンモードのインピーダンスの図",
+    "sections": 1,
+    "points": [
+      [1, 1.0887],
+      [3, 3.1485],
+      [10, 10.3141],
+      [30, 30.094],
+      [100, 97.3071],
+      [200, 194.85],
+      [300, 291.46],
+      [500, 444.02],
+      [700, 551.34],
+      [950, 653.82]
+    ]
+  },
+  "dm": {
+    "at": "製品ページの Sdd21 (差動の通過、100 Ω の 2 つのポートの間)",
+    "s21_ref": 100,
+    "sections": 1,
+    "points": [
+      [300, -0.133],
+      [500, -0.27],
+      [1000, -0.788],
+      [2000, -1.894],
+      [3000, -2.745]
+    ]
+  },
+  "remarks": [
+    "cm: `cargo run -p datasheet --example ds -- trace microohm-meter/murata-EFLC0003.pdf 5 box=75,128,470,350 x=1,10,100,1000 y=0.1,1,10,100,1000,10000 xlog ylog strokes` (curve 7)",
+    "dm: the differential curve in the PDF is a picture; the product page's Sdd21 table (dB) is used from 300 MHz (below it the loss is under 0.1 dB, the size of the reading's own error)",
+    "pins: windings 1-2 and 4-3, the dots at 1 and 4 (p.2's equivalent circuit)"
+  ]
+}

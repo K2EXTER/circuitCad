@@ -13,6 +13,7 @@ pub mod comparator;
 mod darlington;
 mod diode;
 mod edit;
+pub mod emi;
 mod mos;
 pub mod num;
 pub mod opamp;
@@ -28,6 +29,7 @@ pub use comparator::ComparatorSpec;
 pub use darlington::DarlingtonSpec;
 pub use diode::DiodeSpec;
 pub use edit::write_part;
+pub use emi::{BeadSpec, CmChokeSpec};
 pub use mos::{Caps, MosSpec};
 pub use opamp::OpampSpec;
 pub use opto::{OptocouplerSpec, PhotodiodeSpec};
@@ -40,7 +42,8 @@ use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 /// What was read off one part's data sheet. `kind` picks the model: "diode", "bjt", "mos", "darlington", "photodiode",
-/// "optocoupler", "opamp", "comparator", "regulator", "shunt", "reference", "setldo", "buck", "ntc", "crystal", "tvs", "zener" (a zener from its table alone; one from its typical curves is a "diode") or "relay".
+/// "optocoupler", "opamp", "comparator", "regulator", "shunt", "reference", "setldo", "buck", "ntc", "crystal", "tvs", "zener" (a zener from its table alone; one from its typical curves is a "diode"), "relay", "bead" (a ferrite bead) or
+/// "cmchoke" (a common-mode choke).
 #[derive(Clone, Debug, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum Spec {
@@ -62,6 +65,8 @@ pub enum Spec {
     Tvs(simple::TvsSpec),
     Zener(simple::ZenerSpec),
     Relay(simple::RelaySpec),
+    Bead(emi::BeadSpec),
+    CmChoke(emi::CmChokeSpec),
 }
 
 /// The simulator's temperature at which the models hold their data sheets' typ values (the data sheets say 25 °C; the
@@ -166,12 +171,14 @@ impl Spec {
             Spec::Tvs(s) => &s.common,
             Spec::Zener(s) => &s.common,
             Spec::Relay(s) => &s.common,
+            Spec::Bead(s) => &s.common,
+            Spec::CmChoke(s) => &s.common,
         }
     }
 
     pub fn load(path: &Path) -> Result<Spec, String> {
         let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
-        serde_json::from_str(&text).map_err(|e| format!("{}: {e} (kind は diode / bjt / mos / darlington / photodiode / optocoupler / opamp / comparator / regulator / shunt / reference / setldo / ntc / crystal / tvs / relay。形は crates/part-lib/fits/ の例を見てください)", path.display()))
+        serde_json::from_str(&text).map_err(|e| format!("{}: {e} (kind は diode / bjt / mos / darlington / photodiode / optocoupler / opamp / comparator / regulator / shunt / reference / setldo / ntc / crystal / tvs / zener / relay / bead / cmchoke。形は crates/part-lib/fits/ の例を見てください)", path.display()))
     }
 }
 
@@ -255,6 +262,8 @@ pub fn fit(spec: &Spec) -> Result<Fitted, String> {
         Spec::Tvs(s) => simple::fit_tvs(s)?,
         Spec::Zener(s) => simple::fit_zener(s)?,
         Spec::Relay(s) => simple::fit_relay(s)?,
+        Spec::Bead(s) => emi::fit_bead(s)?,
+        Spec::CmChoke(s) => emi::fit_cmchoke(s)?,
     };
     let (description, params) = match spec {
         Spec::Opamp(s) => (opamp::description(s), vec![("gbw".into(), s.gbw), ("gain_dc".into(), 10f64.powf(s.aol_db / 20.0).round())]),

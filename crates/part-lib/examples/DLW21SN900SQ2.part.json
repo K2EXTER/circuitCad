@@ -1,0 +1,133 @@
+{
+  "name": "DLW21SN900SQ2",
+  "category": "ノイズ対策",
+  "description": "Murata 信号用コモンモードチョーク 90Ω (100MHz) 0805 (2012)。USB 2.0 などの差動の信号線に (定格 330mA、直流抵抗 0.35Ω 以下、50V)。差動の信号はほとんど通し、2 本にそろって乗るノイズだけを止める。ピン 1-2 と 4-3 が巻線。データシートの曲線から作った等価モデル",
+  "prefix": "L",
+  "value": "90Ω",
+  "glyph": "cmchoke",
+  "pins": [
+    {
+      "number": "1",
+      "name": "A1",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "A2",
+      "side": "right"
+    },
+    {
+      "number": "4",
+      "name": "B1",
+      "side": "left"
+    },
+    {
+      "number": "3",
+      "name": "B2",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -0.85,
+        "y": -0.4,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.4
+      },
+      {
+        "pin": "2",
+        "x": 0.85,
+        "y": -0.4,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.4
+      },
+      {
+        "pin": "3",
+        "x": 0.85,
+        "y": 0.4,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.4
+      },
+      {
+        "pin": "4",
+        "x": -0.85,
+        "y": 0.4,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.4
+      }
+    ]
+  },
+  "footprint_name": "CMC_0805_Murata_DLW21",
+  "height": 1.2,
+  "body": {
+    "shape": "rect",
+    "w": 2.0,
+    "h": 1.2
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "DLW21SN900SQ2",
+    "text": ".subckt DLW21SN900SQ2 a1 a2 b1 b2\nRa a1 an0 0.35\nLla1 an0 an1 3.5581e-09\nRla1 an0 an1 52.466\nCla1 an0 an1 1e-15\nLwa1 an1 a2 1.611e-07\nRwa1 an1 a2 1710.2\nCwa1 an1 a2 1e-15\nRb b1 bn0 0.35\nLlb1 bn0 bn1 3.5581e-09\nRlb1 bn0 bn1 52.466\nClb1 bn0 bn1 1e-15\nLwb1 bn1 b2 1.611e-07\nRwb1 bn1 b2 1710.2\nCwb1 bn1 b2 1e-15\nK1 Lwa1 Lwb1 0.9999\n.ends DLW21SN900SQ2",
+    "pins": [
+      "1",
+      "2",
+      "4",
+      "3"
+    ],
+    "limits": [
+      "等価回路: 各線に直流抵抗 350 mΩ、漏れの段 (3.56 nH‖52.5 Ω‖1 fF)、結合した巻線 (161 nH‖1.71 kΩ‖1 fF、結合係数 k = 0.9999) を直列。コモンモード (1 MHz〜950 MHz) とディファレンシャルモード (300 MHz〜3 GHz) の曲線に合わせたものです。",
+      "電流によるコアの飽和 (定格電流 330 mA)は入っていません。とくにディファレンシャルモードの電流が大きいと、実物のコモンモードのインピーダンスは下がります。",
+      "2 つの巻線の間の容量は入っていないので、高い周波数でのモードの変換 (ディファレンシャルからコモンへ) は再現しません。",
+      "直流抵抗はデータシートの最大値です。温度による変化は入っていません。曲線の範囲の外は等価回路の外挿で、確かめていません。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Murata DLW21SN900SQ2 仕様書 JEFL243C-0003X-01 (EFLC0003) と製品ページの S パラメータ"
+    }
+  },
+  "ratings": {
+    "v_max": 50,
+    "i_max": 0.33,
+    "rows": [
+      {
+        "name": "コモンモードのインピーダンス",
+        "value": "90 Ω",
+        "condition": "100 MHz、±25 %"
+      },
+      {
+        "name": "直流抵抗",
+        "value": "0.35 Ω 以下",
+        "condition": "1 巻線"
+      },
+      {
+        "name": "定格電流",
+        "value": "330 mA",
+        "condition": ""
+      },
+      {
+        "name": "定格電圧",
+        "value": "50 V DC",
+        "condition": ""
+      },
+      {
+        "name": "絶縁抵抗",
+        "value": "10 MΩ 以上",
+        "condition": ""
+      },
+      {
+        "name": "使える温度",
+        "value": "−40〜85 ℃",
+        "condition": ""
+      }
+    ]
+  },
+  "datasheet": "https://www.murata.com/en-us/products/productdetail?partno=DLW21SN900SQ2%23"
+}

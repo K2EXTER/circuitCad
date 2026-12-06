@@ -148,10 +148,10 @@ pub struct Issue {
 }
 
 /// Glyphs that draw a standard body (diode, transistor ...) inside the box; the pins keep their box positions.
-pub const BODY_GLYPHS: [&str; 37] = [
+pub const BODY_GLYPHS: [&str; 38] = [
     "diode", "zener", "schottky", "tvs", "led", "npn", "pnp", "nmos", "pmos", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "ac3p", "crystal", "comparator", "motor", "buzzer", "regulator",
     "gate_and", "gate_or", "gate_not", "gate_nand", "gate_nor", "gate_xor", "gate_schmitt", "gate_buffer", "ff_d", "counter", "shift_reg",
-    "switch_push", "switch_spdt", "seg7", "bridge",
+    "switch_push", "switch_spdt", "seg7", "bridge", "cmchoke",
     // "box" = the plain box with the pin names, whatever the name and pins suggest
     "box",
 ];
@@ -792,6 +792,11 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("PC817_DIP-4", include_str!("../examples/PC817_DIP-4.part.json")),
     ("LTV-817_DIP-4", include_str!("../examples/LTV-817_DIP-4.part.json")),
     ("4N35_DIP-6", include_str!("../examples/4N35_DIP-6.part.json")),
+    ("BLM18PG221SN1", include_str!("../examples/BLM18PG221SN1.part.json")),
+    ("BLM18AG601SN1", include_str!("../examples/BLM18AG601SN1.part.json")),
+    ("DLW21SN900SQ2", include_str!("../examples/DLW21SN900SQ2.part.json")),
+    ("744232090", include_str!("../examples/744232090.part.json")),
+    ("744821110", include_str!("../examples/744821110.part.json")),
     ("FUSE_1A", include_str!("../examples/FUSE_1A.part.json")),
     ("MF-MSMF150_24X", include_str!("../examples/MF-MSMF150_24X.part.json")),
     ("BUZZER_5V", include_str!("../examples/BUZZER_5V.part.json")),

@@ -1,0 +1,134 @@
+{
+  "name": "744821110",
+  "category": "ノイズ対策",
+  "description": "Würth Elektronik WE-CMB XS 電源用コモンモードチョーク 10mH (リード付き、トロイダル)。AC 電源の入口のノイズフィルタに (定格 0.7A (70℃)、直流抵抗 350mΩ 以下、250V AC)。ピン 1-4 と 2-3 が巻線。データシートの曲線から作った等価モデル",
+  "prefix": "L",
+  "value": "10mH",
+  "glyph": "cmchoke",
+  "pins": [
+    {
+      "number": "1",
+      "name": "A1",
+      "side": "left"
+    },
+    {
+      "number": "4",
+      "name": "A2",
+      "side": "right"
+    },
+    {
+      "number": "2",
+      "name": "B1",
+      "side": "left"
+    },
+    {
+      "number": "3",
+      "name": "B2",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -5.0,
+        "y": -2.25,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 2.0,
+        "drill": 1.1
+      },
+      {
+        "pin": "2",
+        "x": 5.0,
+        "y": -2.25,
+        "shape": "circle",
+        "w": 2.0,
+        "drill": 1.1
+      },
+      {
+        "pin": "3",
+        "x": 5.0,
+        "y": 2.25,
+        "shape": "circle",
+        "w": 2.0,
+        "drill": 1.1
+      },
+      {
+        "pin": "4",
+        "x": -5.0,
+        "y": 2.25,
+        "shape": "circle",
+        "w": 2.0,
+        "drill": 1.1
+      }
+    ]
+  },
+  "footprint_name": "CMC_THT_Wurth_WE-CMB-XS",
+  "height": 18.0,
+  "body": {
+    "shape": "rect",
+    "w": 15.5,
+    "h": 8.0
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "WE744821110",
+    "text": ".subckt WE744821110 a1 a2 b1 b2\nRa a1 an0 0.35\nLwa1 an0 a2 0.010903\nRwa1 an0 a2 89176\nCwa1 an0 a2 1.0001e-11\nRb b1 bn0 0.35\nLwb1 bn0 b2 0.010903\nRwb1 bn0 b2 89176\nCwb1 bn0 b2 1.0001e-11\nRx a1 b1 4235.4\nK1 Lwa1 Lwb1 0.996359\n.ends WE744821110",
+    "pins": [
+      "1",
+      "4",
+      "2",
+      "3"
+    ],
+    "limits": [
+      "等価回路: 各線に直流抵抗 350 mΩ と結合した巻線 (10.9 mH‖89.2 kΩ‖10 pF、結合係数 k = 0.99636。漏れインダクタンスは 1 線あたり 39.7 µH)、線の間 (a1–b1) に 4.24 kΩ。コモンモード (3 kHz〜15 MHz) とディファレンシャルモード (3 kHz〜5 MHz) の曲線に合わせたものです。",
+      "電流によるコアの飽和 (定格電流 700 mA)は入っていません。とくにディファレンシャルモードの電流が大きいと、実物のコモンモードのインピーダンスは下がります。",
+      "巻線の容量は各巻線に並列の 1 つだけ (コモンモードの曲線に合わせた値) なので、ディファレンシャルモードの共振の周波数と高さはデータシートと合いません。高い周波数でのモードの変換 (ディファレンシャルからコモンへ) も再現しません。",
+      "直流抵抗はデータシートの最大値です。温度による変化は入っていません。曲線の範囲の外は等価回路の外挿で、確かめていません。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Würth Elektronik 744821110 データシート (WE-CMB XS、改版 004.000、2023-07-03)"
+    }
+  },
+  "ratings": {
+    "v_max": 250,
+    "i_max": 0.7,
+    "rows": [
+      {
+        "name": "インダクタンス",
+        "value": "10 mH ±30 %",
+        "condition": "10 kHz、0.1 mA"
+      },
+      {
+        "name": "直流抵抗",
+        "value": "350 mΩ 以下",
+        "condition": "20 ℃、1 巻線"
+      },
+      {
+        "name": "定格電流",
+        "value": "0.7 A",
+        "condition": "70 ℃"
+      },
+      {
+        "name": "定格電圧",
+        "value": "250 V AC",
+        "condition": "50 Hz"
+      },
+      {
+        "name": "絶縁の試験電圧",
+        "value": "1500 V AC",
+        "condition": "50 Hz、5 mA、2 秒"
+      },
+      {
+        "name": "使える温度",
+        "value": "−40〜125 ℃",
+        "condition": "温度上昇 55 K 以下"
+      }
+    ]
+  },
+  "datasheet": "https://www.we-online.com/components/products/datasheet/744821110.pdf"
+}

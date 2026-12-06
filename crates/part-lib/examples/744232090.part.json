@@ -1,0 +1,133 @@
+{
+  "name": "744232090",
+  "category": "ノイズ対策",
+  "description": "Würth Elektronik WE-CNSW 信号用コモンモードチョーク 1206 (3216)。USB・CAN などの差動の信号線に (100MHz で約 90Ω、定格 370mA、直流抵抗 0.3Ω 以下、50V)。ピン 1-2 と 4-3 が巻線。データシートの曲線から作った等価モデル",
+  "prefix": "L",
+  "value": "90Ω",
+  "glyph": "cmchoke",
+  "pins": [
+    {
+      "number": "4",
+      "name": "A1",
+      "side": "left"
+    },
+    {
+      "number": "3",
+      "name": "A2",
+      "side": "right"
+    },
+    {
+      "number": "1",
+      "name": "B1",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "B2",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -1.35,
+        "y": 0.5,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "2",
+        "x": 1.35,
+        "y": 0.5,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "3",
+        "x": 1.35,
+        "y": -0.5,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "4",
+        "x": -1.35,
+        "y": -0.5,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      }
+    ]
+  },
+  "footprint_name": "CMC_1206_Wurth_WE-CNSW",
+  "height": 1.8,
+  "body": {
+    "shape": "rect",
+    "w": 3.2,
+    "h": 1.6
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "WE744232090",
+    "text": ".subckt WE744232090 a1 a2 b1 b2\nRa a1 an0 0.3\nLla1 an0 an1 4.9277e-09\nRla1 an0 an1 87.014\nCla1 an0 an1 1e-15\nLwa1 an1 an2 1.4978e-07\nRwa1 an1 an2 520.94\nCwa1 an1 an2 1e-15\nLwa2 an2 a2 8.7197e-08\nRwa2 an2 a2 3.376\nCwa2 an2 a2 1.6828e-10\nRb b1 bn0 0.3\nLlb1 bn0 bn1 4.9277e-09\nRlb1 bn0 bn1 87.014\nClb1 bn0 bn1 1e-15\nLwb1 bn1 bn2 1.4978e-07\nRwb1 bn1 bn2 520.94\nCwb1 bn1 bn2 1e-15\nLwb2 bn2 b2 8.7197e-08\nRwb2 bn2 b2 3.376\nCwb2 bn2 b2 1.6828e-10\nK1 Lwa1 Lwb1 0.9999\nK2 Lwa2 Lwb2 0.9999\n.ends WE744232090",
+    "pins": [
+      "4",
+      "3",
+      "1",
+      "2"
+    ],
+    "limits": [
+      "等価回路: 各線に直流抵抗 300 mΩ、漏れの段 (4.93 nH‖87 Ω‖1 fF)、結合した巻線 (150 nH‖521 Ω‖1 fF、87.2 nH‖3.38 Ω‖168 pF、結合係数 k = 0.9999) を直列。コモンモード (1 MHz〜700 MHz) とディファレンシャルモード (5 MHz〜700 MHz) の曲線に合わせたものです。",
+      "電流によるコアの飽和 (定格電流 370 mA)は入っていません。とくにディファレンシャルモードの電流が大きいと、実物のコモンモードのインピーダンスは下がります。",
+      "2 つの巻線の間の容量は入っていないので、高い周波数でのモードの変換 (ディファレンシャルからコモンへ) は再現しません。",
+      "直流抵抗はデータシートの最大値です。温度による変化は入っていません。曲線の範囲の外は等価回路の外挿で、確かめていません。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Würth Elektronik 744232090 データシート (WE-CNSW、改版 006.002、2021-02-10)"
+    }
+  },
+  "ratings": {
+    "v_max": 50,
+    "i_max": 0.37,
+    "rows": [
+      {
+        "name": "インダクタンス",
+        "value": "0.111 µH",
+        "condition": "typ"
+      },
+      {
+        "name": "直流抵抗",
+        "value": "0.3 Ω 以下",
+        "condition": "20 ℃、1 巻線"
+      },
+      {
+        "name": "定格電流",
+        "value": "370 mA",
+        "condition": "温度上昇 40 K"
+      },
+      {
+        "name": "定格電圧",
+        "value": "50 V",
+        "condition": ""
+      },
+      {
+        "name": "絶縁の試験電圧",
+        "value": "125 V DC",
+        "condition": ""
+      },
+      {
+        "name": "使える温度",
+        "value": "−40〜125 ℃",
+        "condition": "自己の温度上昇を含める"
+      }
+    ]
+  },
+  "datasheet": "https://www.we-online.com/components/products/datasheet/744232090.pdf"
+}
