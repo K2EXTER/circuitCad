@@ -1,0 +1,33 @@
+{
+  "kind": "opamp",
+  "part": "NJM4558_DIP-8",
+  "name": "NJM4558",
+  "read": "2026-12-06",
+  "source": "新日本無線 NJM4558/4559 データシート (Ver.2013-11-05)",
+  "url": "https://akizukidenshi.com/goodsaffix/NJM4558_NJM4559_J.pdf",
+  "cite": "新日本無線 NJM4558/4559 の電気的特性の表と特性例",
+  "about": "デュアルオペアンプ (DIP-8、ピン 1=OUT A 2=−IN A 3=+IN A 4=V− 5=+IN B 6=−IN B 7=OUT B 8=V+)。日本の入門書・オーディオの定番。電源 ±4〜±18 V (両電源)、入力は電源から 1 V ほど内側まで。",
+  "aol_db": 100.0,
+  "gbw": 3000000.0,
+  "sr": 1000000.0,
+  "vos": 0.0005,
+  "vos_max": 0.006,
+  "ib": -2.5e-08,
+  "ib_max": 5e-07,
+  "iq": 0.00175,
+  "iq_max": 0.00285,
+  "rin": "5Meg",
+  "hu": 1.0,
+  "hl": 1.0,
+  "isc": 0.025,
+  "en": 1e-08,
+  "ro": 50.0,
+  "remarks": [
+    "the table at V+/V- = +-15 V, 25 C: VIO 0.5 typ 6 max mV, IB 25 typ 500 max nA (PNP inputs, so out of the pins), RIN 5 M typ, AV 100 dB typ (the gain figure is flat at 110 dB), SR 1 V/us, GB 3 MHz",
+    "iq: ICC 3.5 typ 5.7 max mA for the device (two amplifiers)",
+    "hu, hl: VOM1 +-14 V typ at RL = 10 k (+-13 V at 2 k)",
+    "isc: not in the table; the swing-against-load figure gives about 12 Vpp at 250 ohm, 24 mA, taken as 25 mA",
+    "en: the noise figure (RS = 50 ohm, AV = 60 dB) is 10 nV/rtHz from 300 Hz up",
+    "ro: not in the data sheet, the other bundled op amps' 50 ohm"
+  ]
+}

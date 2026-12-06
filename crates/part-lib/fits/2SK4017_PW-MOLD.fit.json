@@ -1,0 +1,63 @@
+{
+  "kind": "mos",
+  "part": "2SK4017_PW-MOLD",
+  "name": "2SK4017",
+  "pch": false,
+  "read": "2026-12-06",
+  "source": "東芝 2SK4017 データシート (2009-09-29)",
+  "url": "https://akizukidenshi.com/goodsaffix/2SK4017.pdf",
+  "description": "Nチャネル パワー MOSFET 60V 5A (PW-Mold のリード品、ピン1=G 2=D 3=S、放熱板は D)。4 V で駆動でき、マイコンからリレー・モーター・LED を入れ切りする秋月の定番。データシート (東芝) の代表特性から作った等価モデル",
+  "vth": [2.1, 0.001],
+  "vth_range": [1.3, 2.5, 0.001],
+  "transfer": {
+    "at": "ID − VDS の図 (VDS = 10 V の所) の VGS = 2.8・3・3.3 V と、ID − VGS の図 (VDS = 10 V) の 25 °C",
+    "vds": 10.0,
+    "points": [
+      [2.5, 0.3],
+      [2.8, 1.2],
+      [3.0, 2.25],
+      [3.3, 4.7],
+      [3.6, 8.0]
+    ]
+  },
+  "body_diode": {
+    "at": "IDR − VDS の図の VGS = 0 V",
+    "points": [
+      [0.1, 0.66],
+      [1.0, 0.74],
+      [3.0, 0.86],
+      [10.0, 1.14]
+    ]
+  },
+  "rds": [
+    [10.0, 2.5, 0.07],
+    [4.0, 2.5, 0.09]
+  ],
+  "caps": {
+    "ciss": 7.3e-10,
+    "coss": 9.5e-11,
+    "crss": 6e-11
+  },
+  "gfs": [6.0, 10.0, 2.5],
+  "rds_temp": {
+    "at": "RDS(on) − Tc の図 (VGS = 10 V、ID = 2.5 A)",
+    "vgs": 10.0,
+    "id": 2.5,
+    "points": [
+      [50.0, 1.14],
+      [75.0, 1.3],
+      [100.0, 1.45],
+      [125.0, 1.65],
+      [150.0, 1.89]
+    ]
+  },
+  "remarks": [
+    "the copy Akizuki Denshi hosts of Toshiba's Japanese 2SK4017 data sheet (2009-09-29); the graphs read by eye on the rendered pages (2 px/pt)",
+    "vth: page 4, Vth - Tc (VDS = 10 V, ID = 1 mA) at 25 C, 2.1 V; the table gives only 1.3 to 2.5 V",
+    "transfer: page 3, ID - VDS (right, to 10 V) at VDS = 10 V: 1.2 A at VGS = 2.8, 2.25 A at 3, 4.7 A at 3.3; ID - VGS (VDS = 10 V), the 25 C curve: 0.3 A at 2.5 V, 8 A at 3.6 V",
+    "rds: the table's RDS(on) typ 0.07 ohm (VGS = 10 V, 2.5 A) and 0.09 ohm (4 V, 2.5 A); the RDS(on) - ID figure draws 0.065 and 0.09",
+    "caps: the table's Ciss 730, Coss 95, Crss 60 pF typ (VDS = 10 V, VGS = 0, 1 MHz)",
+    "body_diode: page 4, IDR - VDS, the VGS = 0 V curve; the table gives only VDSF max -1.7 V at 5 A",
+    "rds_temp: page 4, RDS(on) - Tc, the VGS = 10 V, ID = 2.5 A curve: 0.063 ohm at 25 C"
+  ]
+}

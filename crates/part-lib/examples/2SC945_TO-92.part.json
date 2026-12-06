@@ -1,0 +1,97 @@
+{
+  "name": "2SC945K",
+  "category": "トランジスタ",
+  "description": "NPN 汎用トランジスタ 50V 150mA、K ランク (hFE 300〜600) (TO-92, ピン1=E 2=C 3=B)。秋月の定番 (2SC945L-K-T92)。2SA733 とコンプリメンタリ。ピン配置は 2SC1815 と同じで、2N3904・BC547 とは違う。データシート (UTC) の表と代表特性から作った等価モデル",
+  "prefix": "Q",
+  "footprint_name": "TO-92_inline",
+  "pins": [
+    {
+      "number": "3",
+      "name": "B",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "C",
+      "side": "top"
+    },
+    {
+      "number": "1",
+      "name": "E",
+      "side": "bottom"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.54,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "2",
+        "x": 0,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "3",
+        "x": 2.54,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      }
+    ]
+  },
+  "sim": {
+    "kind": "model",
+    "element": "Q",
+    "name": "2SC945K",
+    "text": ".model 2SC945K NPN(IS=4.182e-13 BF=1679 NF=1.157 VAF=200 IKF=0.08605 ISE=2.944e-15 NE=1.238 BR=0.5 RB=0.6835 RE=0 RC=1.714 CJC=6.667e-12 VJC=0.5 MJC=0.38 TF=8.377e-10)",
+    "pins": [
+      "2",
+      "3",
+      "1"
+    ],
+    "limits": [
+      "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: UTC 2SC945 データシート (QW-R201-005.E、2020)。データシートとの比べは docs/models/transistors.md。",
+      "直流: DC Current Gain の図 (形) と表の K ランク (高さ) (hFE の電流による変化。相対値)・Base-Emitter on Voltage・Saturation Voltage の図 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。DC Current Gain の図 (VCE = 6 V) はランクの書いていない 1 本 (平らな所で 215) なので、形だけを使い、高さは秋月の売る K ランク (300〜600) の真ん中あたり 420 に置きました。表の hFE は全ランクで 90〜600 (1 mA) です。実物の hFE は、ランクと個体で大きく違います。",
+      "容量: Collector Output Capacitance の図 の Cobo に CJC を決めました。Cib (エミッタ側) はデータシートに無いので入れていません (小さい電流で速く出ます)。速さ: fT の typ 190 MHz から TF を決めました。Early 電圧 VAF 200 V は、Static Characteristics の図の線が VCE 1〜16 V で平らで、傾きが読めないので仮定。",
+      "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "UTC 2SC945 データシート (QW-R201-005.E、2020)"
+    }
+  },
+  "ratings": {
+    "v_max": 50,
+    "i_max": 0.15,
+    "p_max": 0.75,
+    "t_max": 125,
+    "rows": [
+      {
+        "name": "VCEO",
+        "value": "50V"
+      },
+      {
+        "name": "IC",
+        "value": "150mA"
+      },
+      {
+        "name": "hFE",
+        "value": "300〜600 (K ランク)"
+      }
+    ]
+  },
+  "datasheet": "https://akizukidenshi.com/goodsaffix/2SC945.pdf"
+}

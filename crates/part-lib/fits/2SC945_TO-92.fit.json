@@ -1,0 +1,63 @@
+{
+  "kind": "bjt",
+  "part": "2SC945_TO-92",
+  "name": "2SC945K",
+  "pnp": false,
+  "read": "2026-12-06",
+  "source": "UTC 2SC945 データシート (QW-R201-005.E、2020)",
+  "url": "https://akizukidenshi.com/goodsaffix/2SC945.pdf",
+  "description": "NPN 汎用トランジスタ 50V 150mA、K ランク (hFE 300〜600) (TO-92, ピン1=E 2=C 3=B)。秋月の定番 (2SC945L-K-T92)。2SA733 とコンプリメンタリ。ピン配置は 2SC1815 と同じで、2N3904・BC547 とは違う。データシート (UTC) の表と代表特性から作った等価モデル",
+  "figs": {
+    "hfe": "DC Current Gain の図 (形) と表の K ランク (高さ)",
+    "on": "Base-Emitter on Voltage・Saturation Voltage の図",
+    "cap": "Collector Output Capacitance の図"
+  },
+  "hfe_peak": 420.0,
+  "hfe_note": "DC Current Gain の図 (VCE = 6 V) はランクの書いていない 1 本 (平らな所で 215) なので、形だけを使い、高さは秋月の売る K ランク (300〜600) の真ん中あたり 420 に置きました。表の hFE は全ランクで 90〜600 (1 mA) です。実物の hFE は、ランクと個体で大きく違います。",
+  "hfe_vce": 6.0,
+  "fit_nf": true,
+  "hfe_norm": [
+    [0.0001, 1.0],
+    [0.001, 1.0],
+    [0.01, 1.0],
+    [0.02, 1.0],
+    [0.05, 0.89],
+    [0.1, 0.66],
+    [0.15, 0.51]
+  ],
+  "on_vce": 6.0,
+  "vbe_on": [
+    [0.0001, 0.582],
+    [0.001, 0.656],
+    [0.01, 0.73],
+    [0.1, 0.804]
+  ],
+  "vbe_sat": [
+    [0.0001, 0.556],
+    [0.001, 0.628],
+    [0.01, 0.709],
+    [0.1, 0.822]
+  ],
+  "vce_sat": [
+    [0.01, 0.194],
+    [0.03, 0.247],
+    [0.1, 0.385]
+  ],
+  "cibo": [],
+  "cobo": [
+    [1.0, 4.4e-12],
+    [10.0, 2.1e-12],
+    [50.0, 1.15e-12]
+  ],
+  "ft_typ": 190000000.0,
+  "vaf": [200.0, "Static Characteristics の図の線が VCE 1〜16 V で平らで、傾きが読めないので仮定"],
+  "remarks": [
+    "the copy Akizuki Denshi hosts of UTC's 2SC945 data sheet; Akizuki sells the K rank (2SC945L-K-T92). The graphs are coarse drawings, read by eye on the rendered page (2 px/pt) from the decade lines",
+    "hfe_norm: page 3, DC Current Gain (VCE = 6 V): flat at 215 from 0.1 to about 20 mA, 191 at 50 mA, 141 at 100 mA, 110 at 150 mA",
+    "vbe_on: page 3, Base-Emitter on Voltage (VCE = 6 V): a straight line, 0.582 V at 0.1 mA to 0.804 V at 100 mA (74 mV a decade, so NF is fitted)",
+    "vbe_sat: page 3, Saturation Voltage (IC = 10 IB), the VBE(sat) curve",
+    "vce_sat: page 3, Saturation Voltage (IC = 10 IB), the VCE(sat) curve at 10, 30, 100 mA (below 10 mA it flattens at about 0.13 V, which a model's RC cannot follow). The table's VCE(sat) is 0.1 V typ, 0.3 V max at 100 mA: the curve is the max side",
+    "cobo: page 3, Collector Output Capacitance (f = 1 MHz): 4.4 pF at 1 V, 2.1 at 10 V (the table: 2.0 typ), 1.15 at 50 V",
+    "ft_typ: the table's fT typ 190 MHz (VCE = 10 V, IC = 50 mA); the figure (VCE = 6 V) peaks near 390 MHz at 10 mA, compared only"
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "name": "2SK4017",
+  "category": "MOSFET",
+  "description": "Nチャネル パワー MOSFET 60V 5A (PW-Mold のリード品、ピン1=G 2=D 3=S、放熱板は D)。4 V で駆動でき、マイコンからリレー・モーター・LED を入れ切りする秋月の定番。データシート (東芝) の代表特性から作った等価モデル",
+  "prefix": "Q",
+  "footprint_name": "PW-Mold_2SK4017",
+  "pins": [
+    {
+      "number": "1",
+      "name": "G",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "D",
+      "side": "top"
+    },
+    {
+      "number": "3",
+      "name": "S",
+      "side": "bottom"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.3,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.9
+      },
+      {
+        "pin": "2",
+        "x": 0,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.9
+      },
+      {
+        "pin": "3",
+        "x": 2.3,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.9
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "element": "M",
+    "name": "2SK4017",
+    "text": ".subckt 2SK4017 d g s\nRD1 d di 0.01891 TC1=0.005013 TC2=1.885e-05\nRS1 si s 0.03437 TC1=0.005013 TC2=1.885e-05\nM1 di g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=2.278 KP=12.4 CGS=6.7e-10 CGD=6e-11)\n.model DBODY D(IS=6.337e-13 N=0.980 RS=0.0371)\n.ends 2SK4017",
+    "pins": [
+      "2",
+      "1",
+      "3"
+    ],
+    "limits": [
+      "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: 東芝 2SK4017 データシート (2009-09-29)。データシートとの比べは docs/models/transistors.md。",
+      "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、ID − VDS の図 (VDS = 10 V の所) の VGS = 2.8・3・3.3 V と、ID − VGS の図 (VDS = 10 V) の 25 °C (5 点) とオン抵抗 RDS(on) (2 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+      "ボディダイオード: IDR − VDS の図の VGS = 0 V の 4 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+      "温度: RDS(on) − Tc の図 (VGS = 10 V、ID = 2.5 A) の 5 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00501/°C、TC2 = 1.89e-05/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+      "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "東芝 2SK4017 データシート (2009-09-29)"
+    }
+  },
+  "ratings": {
+    "v_max": 60,
+    "i_max": 5,
+    "p_max": 20,
+    "t_max": 150,
+    "theta_ja": 125,
+    "theta_jc": 6.25,
+    "rows": [
+      {
+        "name": "VDSS",
+        "value": "60V"
+      },
+      {
+        "name": "ID",
+        "value": "5A (パルス 20A)"
+      },
+      {
+        "name": "VGSS",
+        "value": "±20V"
+      },
+      {
+        "name": "PD",
+        "value": "20W (Tc=25°C)、外気だけでは θ 125°C/W"
+      }
+    ]
+  },
+  "datasheet": "https://akizukidenshi.com/goodsaffix/2SK4017.pdf"
+}

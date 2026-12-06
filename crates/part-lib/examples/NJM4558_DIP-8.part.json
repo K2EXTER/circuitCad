@@ -1,0 +1,118 @@
+{
+  "name": "NJM4558",
+  "category": "オペアンプ",
+  "description": "デュアルオペアンプ (DIP-8、ピン 1=OUT A 2=−IN A 3=+IN A 4=V− 5=+IN B 6=−IN B 7=OUT B 8=V+)。日本の入門書・オーディオの定番。電源 ±4〜±18 V (両電源)、入力は電源から 1 V ほど内側まで。開ループ利得 100 dB、GBW 3 MHz、スルーレート 1 V/µs、電源電流 1.75 mA/回路。データシートから作った等価モデル",
+  "datasheet": "https://akizukidenshi.com/goodsaffix/NJM4558_NJM4559_J.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-8_W7.62",
+  "pins": [
+    {
+      "number": "3",
+      "name": "IN+",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "IN-",
+      "side": "left"
+    },
+    {
+      "number": "1",
+      "name": "OUT",
+      "side": "right"
+    },
+    {
+      "number": "8",
+      "name": "V+",
+      "side": "top"
+    },
+    {
+      "number": "4",
+      "name": "V-",
+      "side": "bottom"
+    },
+    {
+      "number": "5",
+      "name": "IN+",
+      "side": "left",
+      "unit": 1
+    },
+    {
+      "number": "6",
+      "name": "IN-",
+      "side": "left",
+      "unit": 1
+    },
+    {
+      "number": "7",
+      "name": "OUT",
+      "side": "right",
+      "unit": 1
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "NJM4558",
+    "text": ".subckt NJM4558 inp inn out vp vn\n* input: offset (data sheet typ), voltage noise, bias currents (+ = into the pin), resistance\nVos inp i1 DC 0.0005\n* spread Vos -0.006 0.006 offset (data sheet: max 6 mV either way)\nEn i1 i2 nz 0 2.45617\nRnz nz 0 1k\nIbp inp vn DC -2.5e-08\nIbn inn vn DC -2.5e-08\n* spread Ibp -2.5e-08 -5e-07 ib+ (data sheet: typ 25 nA, max 500 nA; no min, so from typ)\n* spread Ibn -2.5e-08 -5e-07 ib- (data sheet: typ 25 nA, max 500 nA; no min, so from typ)\nRin inp inn 5Meg\n* gain stage: gm into Cp || Rp; the current is limited to SR * Cp (slew rate)\nBgm 0 n0 I=limit(0.0188496*V(i2,inn),-0.001,0.001)\nRp n0 0 5.30516e+06\nCp n0 0 1e-09\n* output swing: clamped hu below vp and hl above vn\nEu u 0 vp 0 1\nVhu u uh DC 1\nEx1 x1 0 n0 uh 1000\nD1 x1 y1 DLIM\nRy1 y1 0 1k\nEy1 y1k 0 y1 0 0.001\nEc1 n1 0 n0 y1k 1\nEl l 0 vn 0 1\nVtop u ut DC -0.5\nDtop n0 ut DLIM\nVbot l lb DC 0.5\nDbot lb n0 DLIM\nVhl lh l DC 1\nEx2 x2 0 lh n1 1000\nD2 x2 y2 DLIM\nRy2 y2 0 1k\nEy2 y2k 0 0 y2 0.001\nEc2 n 0 n1 y2k 1\n* output: ro, current limited to the short-circuit current, taken from vp (source) and returned to vn (sink)\nBsrc vp out I=limit((V(n)-V(out))/50,-0.025,0.025)*step(limit((V(n)-V(out))/50,-0.025,0.025),1u)\nBsnk out vn I=-limit((V(n)-V(out))/50,-0.025,0.025)*step(-limit((V(n)-V(out))/50,-0.025,0.025),1u)\n* quiescent current of one amplifier\nIq vp vn DC 0.00175\n* spread Iq 0.00175 0.00285 iq (data sheet: typ 1.75 mA, max 2.85 mA; no min, so from typ)\n.model DLIM D(IS=1e-12 N=1)\n.ends NJM4558",
+    "pins": [
+      "3",
+      "2",
+      "1",
+      "8",
+      "4"
+    ],
+    "units": [
+      [
+        "3",
+        "2",
+        "1",
+        "8",
+        "4"
+      ],
+      [
+        "5",
+        "6",
+        "7",
+        "8",
+        "4"
+      ]
+    ],
+    "params": {
+      "gbw": 3000000.0,
+      "gain_dc": 100000.0
+    },
+    "limits": [
+      "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: 新日本無線 NJM4558/4559 の電気的特性の表と特性例。データシートとの比べは docs/models/opamps.md。",
+      "再現しているもの: 開ループ利得 100 dB、GBW 3 MHz、スルーレート 1 V/µs、電源電流 1.75 mA/回路、入力オフセット 500 µV、入力バイアス電流 25 nA、出力の振れ幅 (電源から 1 V / 1 V)、出力の短絡電流 25 mA、1 kHz の入力換算雑音 10 nV/√Hz。部品ごとの違い (オフセット ±6 mV、バイアス電流 25 nA〜500 nA (入力ごと)、電源電流 1.75 mA〜2.85 mA。データシートの max、min が無いものは typ から) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+      "扱わないもの: 入力できる電圧の範囲 (超えたときの動き)、CMRR と PSRR、1/f 雑音 (低い周波数でも 1 kHz と同じ雑音)、温度による変化、電源電圧による GBW の変化、チャネルどうしの影響 (デュアル・クワッドは、同じモデルをチャネル (ユニット) ごとに置きます)。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。",
+      "電源ピンをつながないと、出力は 0V に張り付きます。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "新日本無線 NJM4558/4559 データシート (Ver.2013-11-05)"
+    }
+  },
+  "ratings": {
+    "v_max": 36,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "±4〜±18V"
+      },
+      {
+        "name": "消費電力",
+        "value": "500mW (D タイプ)"
+      }
+    ]
+  }
+}

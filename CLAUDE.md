@@ -89,6 +89,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 ## ドキュメント・サンプル
 - `docs/code-notes/` コードの詳細メモ。`sim-core.md` `pcb-core.md` `app.md` は目次で、話題ごとのファイル(`sim-core/` `pcb-core/` `app/`)に分けてある。ほかに `samples.md` `cli.md` `part-lib.md` `crates.md`
 - `docs/features.md` 実装済みの機能の一覧(使う人から見た「何ができるか・どこから使うか」、タブの順。候補を選ぶ前に「もうあるか」をここで確かめる)
+- `docs/part-coverage.md` 同梱部品の過不足(初学者の定番と突き合わせ、足りない部品と優先度。足したら行を消す)
 - `docs/candidates.md` 機能の候補と優先順位(次に何を作るかの一覧。着手したら該当行を消す)
 - `docs/competitor-comparison.md` 他の電気CADとの機能比較 / `docs/quality-bench.md` 配置・配線の質を前後で比べる道具(配置・自動配線を変えたら、前後で回して `problems` が 0 のままか確かめる) / `tools/sim_compare.py` シミュレータの答え・波形・速さを前後で比べる道具(sim-core を変えたら前後で回す。`.claude/skills/sim-compare`)
 - `docs/routing-guidelines.md` 配線の考え方 / `docs/learning-path.md` 学習パス / `docs/board-editor.md` 基板の使い方 / `docs/library.md` 部品ライブラリ / `docs/part-format.md` 部品JSON形式

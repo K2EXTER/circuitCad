@@ -1,0 +1,52 @@
+{
+  "kind": "optocoupler",
+  "part": "TLP785_DIP-4",
+  "name": "TLP785",
+  "read": "2026-12-06",
+  "source": "東芝 TLP785,TLP785F データシート (2012-02-20)",
+  "url": "https://akizukidenshi.com/goodsaffix/tlp785.pdf",
+  "description": "フォトカプラ TLP785 (DIP-4。1=アノード 2=カソード 3=エミッタ 4=コレクタ、PC817 と同じ並び)。入力の LED の電流に比例した電流を、出力のトランジスタに流す (電流伝達率 CTR、ここでは約 220%)。入力と出力は電気的に絶縁される。秋月で売れている GB ランク (CTR 100〜600%)。データシート (東芝) の代表特性から作った等価モデルで、CTR はランクと個体で大きく違います",
+  "led": [
+    [0.0001, 0.934],
+    [0.001, 1.031],
+    [0.01, 1.143],
+    [0.03, 1.25],
+    [0.05, 1.33]
+  ],
+  "led_at": "IF − VF の図 (Ta = 25 °C)",
+  "led_typ": [0.01, 1.15],
+  "led_cap": 3e-11,
+  "led_vr": 5.0,
+  "output": [
+    [0.002, 3.0, 0.0033],
+    [0.002, 7.0, 0.0034],
+    [0.005, 3.0, 0.0109],
+    [0.005, 7.0, 0.0115],
+    [0.01, 3.0, 0.0251],
+    [0.01, 5.0, 0.0262]
+  ],
+  "output_at": "IC − VCE の図 (0〜10 V、Ta = 25 °C) の IF = 2・5・10 mA の線の平らな所",
+  "ctr_curve": [
+    [0.0005, 65.0],
+    [0.001, 100.0],
+    [0.002, 140.0],
+    [0.005, 200.0],
+    [0.015, 240.0],
+    [0.05, 125.0]
+  ],
+  "ctr_curve_at": "IC/IF − IF の図 (VCE = 5 V)",
+  "ctr_curve_note": "IC − VCE の図と同じ個体の曲線で 5〜10 mA では合うが、このモデルの CTR は IF によらない 1 つの値なので、1 mA より小さい IF と 15 mA の山は合わない",
+  "ctr_range": [100.0, 600.0],
+  "ctr_note": "表の CTR は IF = 5 mA・VCE = 5 V で GB ランクが 100〜600% (ランクなしは 50〜600%)",
+  "bf": [200.0, "仮の値。外から見えるのは CTR = K × BF だけ"],
+  "vce_sat": [0.2, 0.001, 0.0002],
+  "fc": [117000.0, "表の立ち上がり時間 typ 2 µs と立ち下がり時間 typ 3 µs (VCC = 10 V、IC = 2 mA、RL = 1.9 kΩ) の立ち上がりから fc ≈ 0.35 / 3 µs (速い方の 2 µs は負荷の抵抗の分を含まないので遅い方)"],
+  "leaves_out": "暗電流 (表の ICEO は typ 10 nA、24 V)、温度による CTR の変化、CTR の IF による変化 (IC/IF − IF の図の山の形)、入力と出力の間の容量、絶縁耐圧 (5000 Vrms)",
+  "remarks": [
+    "the copy Akizuki Denshi hosts of Toshiba's Japanese TLP785 data sheet (2012-02-20); the graphs (all typical, as page 13 says) read by eye on the rendered pages (2 px/pt) from the grid lines",
+    "led: page 13, IF - VF (25 C); the table's VF typ 1.15 V at 10 mA (1.0 to 1.3)",
+    "output: page 14, IC - VCE (0 to 10 V): 3.3 mA at IF = 2 mA, 10.9 to 11.5 mA at 5 mA, 25 mA at 10 mA (about 220 %). The IC - IF figure agrees at 5 mA through its IC/IF curve (204 %)",
+    "vce_sat: the table's VCE(sat) typ 0.2 V at IC = 0.2 mA, IF = 1 mA",
+    "fc: no cutoff frequency in the data sheet; from the switching times"
+  ]
+}
