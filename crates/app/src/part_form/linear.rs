@@ -329,7 +329,8 @@ impl OpampInput {
 
 /// The temperatures written in a table row's conditions ("TA = 125°C", "−40°C +125°C", "25 °C").
 pub(super) fn temperatures(conditions: &str) -> Vec<f64> {
-    let t = conditions.replace('\u{2212}', "-").replace(" °C", "°C");
+    // (TI's Japanese tables write "℃" as one letter and a range with "～": "TA = -40℃～+85℃")
+    let t = conditions.replace('\u{2212}', "-").replace('℃', "°C").replace('～', " ").replace(" °C", "°C");
     t.match_indices("°C")
         .filter_map(|(i, _)| {
             let head = &t[..i];
@@ -927,6 +928,7 @@ mod tests {
         assert_eq!(temperatures("−40°C +125°C"), vec![-40.0, 125.0]);
         assert_eq!(temperatures("TA = 25 °C, VS = 5 V"), vec![25.0]);
         assert!(temperatures("RL = 10 kΩ").is_empty());
+        assert_eq!(temperatures("VS = 5～36V、TA = -40℃～+85℃"), vec![-40.0, 85.0]);
     }
 
     #[test]

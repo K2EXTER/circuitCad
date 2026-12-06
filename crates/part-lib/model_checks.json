@@ -369,6 +369,162 @@
       }
     ]
   },
+  "1N4730A": {
+    "fingerprint": "6528af39d31276c2",
+    "source": "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "ツェナー電圧 (64 mA)",
+        "datasheet": "3.705 / 3.900 / 4.095 V",
+        "target": "3.900 V",
+        "condition": "VZ: 表の公称 (±5 %) と試験電流 IZT1",
+        "model": "3.900 V",
+        "diff": "+0.0000 V",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZT (64 mA)",
+        "datasheet": "— / 9.000 / — Ω",
+        "target": "9.000 Ω",
+        "condition": "表の typ (1 kHz)",
+        "model": "9.002 Ω",
+        "diff": "+0.0018 Ω",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZK (1 mA)",
+        "datasheet": "— / — / 400.0 Ω",
+        "target": "max 400.0 Ω",
+        "condition": "表の max (IZT2)",
+        "model": "400.1 Ω",
+        "diff": "+0.0925 Ω",
+        "tested": false
+      },
+      {
+        "item": "順方向電圧 (200 mA)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 絶対最大定格の表の max",
+        "model": "1.200 V",
+        "diff": "+0.0004 V",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (1 V)",
+        "datasheet": "— / — / 50.000 µA",
+        "target": "max 50.000 µA",
+        "condition": "IR: 表の max",
+        "model": "67.808 µA",
+        "diff": "+17.808 µA",
+        "tested": false
+      }
+    ]
+  },
+  "1N4731A": {
+    "fingerprint": "0e714b91a59d5449",
+    "source": "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "ツェナー電圧 (58 mA)",
+        "datasheet": "4.085 / 4.300 / 4.515 V",
+        "target": "4.300 V",
+        "condition": "VZ: 表の公称 (±5 %) と試験電流 IZT1",
+        "model": "4.300 V",
+        "diff": "+0.0000 V",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZT (58 mA)",
+        "datasheet": "— / 9.000 / — Ω",
+        "target": "9.000 Ω",
+        "condition": "表の typ (1 kHz)",
+        "model": "9.003 Ω",
+        "diff": "+0.0034 Ω",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZK (1 mA)",
+        "datasheet": "— / — / 400.0 Ω",
+        "target": "max 400.0 Ω",
+        "condition": "表の max (IZT2)",
+        "model": "400.2 Ω",
+        "diff": "+0.2145 Ω",
+        "tested": false
+      },
+      {
+        "item": "順方向電圧 (200 mA)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 絶対最大定格の表の max",
+        "model": "1.200 V",
+        "diff": "-0.0000 V",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (1 V)",
+        "datasheet": "— / — / 10.000 µA",
+        "target": "max 10.000 µA",
+        "condition": "IR: 表の max",
+        "model": "19.879 µA",
+        "diff": "+9.879 µA",
+        "tested": false
+      }
+    ]
+  },
+  "1N4732A": {
+    "fingerprint": "338dae4c1d915230",
+    "source": "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "ツェナー電圧 (53 mA)",
+        "datasheet": "4.465 / 4.700 / 4.935 V",
+        "target": "4.700 V",
+        "condition": "VZ: 表の公称 (±5 %) と試験電流 IZT1",
+        "model": "4.700 V",
+        "diff": "-0.0000 V",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZT (53 mA)",
+        "datasheet": "— / 8.000 / — Ω",
+        "target": "8.000 Ω",
+        "condition": "表の typ (1 kHz)",
+        "model": "8.004 Ω",
+        "diff": "+0.0038 Ω",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZK (1 mA)",
+        "datasheet": "— / — / 500.0 Ω",
+        "target": "max 500.0 Ω",
+        "condition": "表の max (IZT2)",
+        "model": "424.2 Ω",
+        "diff": "-75.801 Ω",
+        "tested": false
+      },
+      {
+        "item": "順方向電圧 (200 mA)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 絶対最大定格の表の max",
+        "model": "1.201 V",
+        "diff": "+0.0007 V",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (1 V)",
+        "datasheet": "— / — / 10.000 µA",
+        "target": "max 10.000 µA",
+        "condition": "IR: 表の max",
+        "model": "8.632 µA",
+        "diff": "-1.368 µA",
+        "tested": false
+      }
+    ]
+  },
   "1N4733A": {
     "fingerprint": "eab4cd31ee3c0110",
     "source": "onsemi 1N4728A Series (1N4728A/D Rev. 2, 2002-01) と Vishay 1N4728A〜1N4761A (Document Number 85816, Rev. 2.7, 2024-11) のデータシート。25 °C",
@@ -457,6 +613,370 @@
       }
     ]
   },
+  "1N4734A": {
+    "fingerprint": "dbe24f270faabc7c",
+    "source": "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "ツェナー電圧 (45 mA)",
+        "datasheet": "5.320 / 5.600 / 5.880 V",
+        "target": "5.600 V",
+        "condition": "VZ: 表の公称 (±5 %) と試験電流 IZT1",
+        "model": "5.600 V",
+        "diff": "-0.0000 V",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZT (45 mA)",
+        "datasheet": "— / 5.000 / — Ω",
+        "target": "5.000 Ω",
+        "condition": "表の typ (1 kHz)",
+        "model": "5.002 Ω",
+        "diff": "+0.0024 Ω",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZK (1 mA)",
+        "datasheet": "— / — / 600.0 Ω",
+        "target": "max 600.0 Ω",
+        "condition": "表の max (IZT2)",
+        "model": "225.1 Ω",
+        "diff": "-374.9 Ω",
+        "tested": false
+      },
+      {
+        "item": "順方向電圧 (200 mA)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 絶対最大定格の表の max",
+        "model": "1.201 V",
+        "diff": "+0.0007 V",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (2 V)",
+        "datasheet": "— / — / 10.000 µA",
+        "target": "max 10.000 µA",
+        "condition": "IR: 表の max",
+        "model": "0.0051 µA",
+        "diff": "-9.995 µA",
+        "tested": false
+      }
+    ]
+  },
+  "1N4735A": {
+    "fingerprint": "49bf2daa4f051a1c",
+    "source": "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "ツェナー電圧 (41 mA)",
+        "datasheet": "5.890 / 6.200 / 6.510 V",
+        "target": "6.200 V",
+        "condition": "VZ: 表の公称 (±5 %) と試験電流 IZT1",
+        "model": "6.200 V",
+        "diff": "-0.0000 V",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZT (41 mA)",
+        "datasheet": "— / 2.000 / — Ω",
+        "target": "2.000 Ω",
+        "condition": "表の typ (1 kHz)",
+        "model": "2.001 Ω",
+        "diff": "+0.0011 Ω",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZK (1 mA)",
+        "datasheet": "— / — / 700.0 Ω",
+        "target": "max 700.0 Ω",
+        "condition": "表の max (IZT2)",
+        "model": "82.046 Ω",
+        "diff": "-618.0 Ω",
+        "tested": false
+      },
+      {
+        "item": "順方向電圧 (200 mA)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 絶対最大定格の表の max",
+        "model": "1.201 V",
+        "diff": "+0.0007 V",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (3 V)",
+        "datasheet": "— / — / 10.000 µA",
+        "target": "max 10.000 µA",
+        "condition": "IR: 表の max",
+        "model": "0.0000 µA",
+        "diff": "-10.000 µA",
+        "tested": false
+      }
+    ]
+  },
+  "1N4736A": {
+    "fingerprint": "b8080ca740f55442",
+    "source": "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "ツェナー電圧 (37 mA)",
+        "datasheet": "6.460 / 6.800 / 7.140 V",
+        "target": "6.800 V",
+        "condition": "VZ: 表の公称 (±5 %) と試験電流 IZT1",
+        "model": "6.800 V",
+        "diff": "-0.0000 V",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZT (37 mA)",
+        "datasheet": "— / 3.500 / — Ω",
+        "target": "3.500 Ω",
+        "condition": "表の typ (1 kHz)",
+        "model": "3.502 Ω",
+        "diff": "+0.0017 Ω",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZK (1 mA)",
+        "datasheet": "— / — / 700.0 Ω",
+        "target": "max 700.0 Ω",
+        "condition": "表の max (IZT2)",
+        "model": "129.6 Ω",
+        "diff": "-570.4 Ω",
+        "tested": false
+      },
+      {
+        "item": "順方向電圧 (200 mA)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 絶対最大定格の表の max",
+        "model": "1.201 V",
+        "diff": "+0.0007 V",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (4 V)",
+        "datasheet": "— / — / 10.000 µA",
+        "target": "max 10.000 µA",
+        "condition": "IR: 表の max",
+        "model": "0.0000 µA",
+        "diff": "-10.000 µA",
+        "tested": false
+      }
+    ]
+  },
+  "1N4737A": {
+    "fingerprint": "33af3c93a93088c1",
+    "source": "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "ツェナー電圧 (34 mA)",
+        "datasheet": "7.125 / 7.500 / 7.875 V",
+        "target": "7.500 V",
+        "condition": "VZ: 表の公称 (±5 %) と試験電流 IZT1",
+        "model": "7.500 V",
+        "diff": "+0.0000 V",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZT (34 mA)",
+        "datasheet": "— / 4.000 / — Ω",
+        "target": "4.000 Ω",
+        "condition": "表の typ (1 kHz)",
+        "model": "4.002 Ω",
+        "diff": "+0.0024 Ω",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZK (0.5 mA)",
+        "datasheet": "— / — / 700.0 Ω",
+        "target": "max 700.0 Ω",
+        "condition": "表の max (IZT2)",
+        "model": "272.2 Ω",
+        "diff": "-427.8 Ω",
+        "tested": false
+      },
+      {
+        "item": "順方向電圧 (200 mA)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 絶対最大定格の表の max",
+        "model": "1.201 V",
+        "diff": "+0.0007 V",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (5 V)",
+        "datasheet": "— / — / 10.000 µA",
+        "target": "max 10.000 µA",
+        "condition": "IR: 表の max",
+        "model": "0.0004 µA",
+        "diff": "-10.000 µA",
+        "tested": false
+      }
+    ]
+  },
+  "1N4738A": {
+    "fingerprint": "9e237012eed71eb9",
+    "source": "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "ツェナー電圧 (31 mA)",
+        "datasheet": "7.790 / 8.200 / 8.610 V",
+        "target": "8.200 V",
+        "condition": "VZ: 表の公称 (±5 %) と試験電流 IZT1",
+        "model": "8.200 V",
+        "diff": "-0.0000 V",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZT (31 mA)",
+        "datasheet": "— / 4.500 / — Ω",
+        "target": "4.500 Ω",
+        "condition": "表の typ (1 kHz)",
+        "model": "4.502 Ω",
+        "diff": "+0.0023 Ω",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZK (0.5 mA)",
+        "datasheet": "— / — / 700.0 Ω",
+        "target": "max 700.0 Ω",
+        "condition": "表の max (IZT2)",
+        "model": "279.1 Ω",
+        "diff": "-420.9 Ω",
+        "tested": false
+      },
+      {
+        "item": "順方向電圧 (200 mA)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 絶対最大定格の表の max",
+        "model": "1.201 V",
+        "diff": "+0.0007 V",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (6 V)",
+        "datasheet": "— / — / 10.000 µA",
+        "target": "max 10.000 µA",
+        "condition": "IR: 表の max",
+        "model": "0.0044 µA",
+        "diff": "-9.996 µA",
+        "tested": false
+      }
+    ]
+  },
+  "1N4739A": {
+    "fingerprint": "3c29ca8d0641127b",
+    "source": "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "ツェナー電圧 (28 mA)",
+        "datasheet": "8.645 / 9.100 / 9.555 V",
+        "target": "9.100 V",
+        "condition": "VZ: 表の公称 (±5 %) と試験電流 IZT1",
+        "model": "9.100 V",
+        "diff": "-0.0000 V",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZT (28 mA)",
+        "datasheet": "— / 5.000 / — Ω",
+        "target": "5.000 Ω",
+        "condition": "表の typ (1 kHz)",
+        "model": "5.002 Ω",
+        "diff": "+0.0023 Ω",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZK (0.5 mA)",
+        "datasheet": "— / — / 700.0 Ω",
+        "target": "max 700.0 Ω",
+        "condition": "表の max (IZT2)",
+        "model": "280.1 Ω",
+        "diff": "-419.9 Ω",
+        "tested": false
+      },
+      {
+        "item": "順方向電圧 (200 mA)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 絶対最大定格の表の max",
+        "model": "1.201 V",
+        "diff": "+0.0007 V",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (7 V)",
+        "datasheet": "— / — / 10.000 µA",
+        "target": "max 10.000 µA",
+        "condition": "IR: 表の max",
+        "model": "0.0086 µA",
+        "diff": "-9.991 µA",
+        "tested": false
+      }
+    ]
+  },
+  "1N4740A": {
+    "fingerprint": "ea65141a1bc62a76",
+    "source": "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "ツェナー電圧 (25 mA)",
+        "datasheet": "9.500 / 10.000 / 10.500 V",
+        "target": "10.000 V",
+        "condition": "VZ: 表の公称 (±5 %) と試験電流 IZT1",
+        "model": "10.000 V",
+        "diff": "-0.0000 V",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZT (25 mA)",
+        "datasheet": "— / 7.000 / — Ω",
+        "target": "7.000 Ω",
+        "condition": "表の typ (1 kHz)",
+        "model": "7.003 Ω",
+        "diff": "+0.0034 Ω",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZK (0.25 mA)",
+        "datasheet": "— / — / 700.0 Ω",
+        "target": "max 700.0 Ω",
+        "condition": "表の max (IZT2)",
+        "model": "700.3 Ω",
+        "diff": "+0.3421 Ω",
+        "tested": false
+      },
+      {
+        "item": "順方向電圧 (200 mA)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 絶対最大定格の表の max",
+        "model": "1.201 V",
+        "diff": "+0.0007 V",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (7.6 V)",
+        "datasheet": "— / — / 10.000 µA",
+        "target": "max 10.000 µA",
+        "condition": "IR: 表の max",
+        "model": "0.0278 µA",
+        "diff": "-9.972 µA",
+        "tested": false
+      }
+    ]
+  },
   "1N4742A": {
     "fingerprint": "1d7b7efcc023ad1e",
     "source": "onsemi 1N4728A Series (1N4728A/D Rev. 2, 2002-01) と Vishay 1N4728A〜1N4761A (Document Number 85816, Rev. 2.7, 2024-11) のデータシート。25 °C",
@@ -533,6 +1053,214 @@
         "model": "97.830 pF",
         "diff": "+1.830 pF",
         "tested": true
+      }
+    ]
+  },
+  "1N4744A": {
+    "fingerprint": "308e9e65d0649a3f",
+    "source": "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "ツェナー電圧 (17 mA)",
+        "datasheet": "14.250 / 15.000 / 15.750 V",
+        "target": "15.000 V",
+        "condition": "VZ: 表の公称 (±5 %) と試験電流 IZT1",
+        "model": "15.000 V",
+        "diff": "+0.0003 V",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZT (17 mA)",
+        "datasheet": "— / 14.000 / — Ω",
+        "target": "14.000 Ω",
+        "condition": "表の typ (1 kHz)",
+        "model": "14.005 Ω",
+        "diff": "+0.0053 Ω",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZK (0.25 mA)",
+        "datasheet": "— / — / 700.0 Ω",
+        "target": "max 700.0 Ω",
+        "condition": "表の max (IZT2)",
+        "model": "730.7 Ω",
+        "diff": "+30.655 Ω",
+        "tested": false
+      },
+      {
+        "item": "順方向電圧 (200 mA)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 絶対最大定格の表の max",
+        "model": "1.200 V",
+        "diff": "+0.0002 V",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (11.4 V)",
+        "datasheet": "— / — / 5.000 µA",
+        "target": "max 5.000 µA",
+        "condition": "IR: 表の max",
+        "model": "0.0001 µA",
+        "diff": "-5.000 µA",
+        "tested": false
+      }
+    ]
+  },
+  "1N4746A": {
+    "fingerprint": "a426ca1c9df9f471",
+    "source": "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "ツェナー電圧 (14 mA)",
+        "datasheet": "17.100 / 18.000 / 18.900 V",
+        "target": "18.000 V",
+        "condition": "VZ: 表の公称 (±5 %) と試験電流 IZT1",
+        "model": "18.000 V",
+        "diff": "+0.0003 V",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZT (14 mA)",
+        "datasheet": "— / 20.000 / — Ω",
+        "target": "20.000 Ω",
+        "condition": "表の typ (1 kHz)",
+        "model": "20.009 Ω",
+        "diff": "+0.0091 Ω",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZK (0.25 mA)",
+        "datasheet": "— / — / 750.0 Ω",
+        "target": "max 750.0 Ω",
+        "condition": "表の max (IZT2)",
+        "model": "938.5 Ω",
+        "diff": "+188.5 Ω",
+        "tested": false
+      },
+      {
+        "item": "順方向電圧 (200 mA)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 絶対最大定格の表の max",
+        "model": "1.200 V",
+        "diff": "+0.0002 V",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (13.7 V)",
+        "datasheet": "— / — / 5.000 µA",
+        "target": "max 5.000 µA",
+        "condition": "IR: 表の max",
+        "model": "0.0002 µA",
+        "diff": "-5.000 µA",
+        "tested": false
+      }
+    ]
+  },
+  "1N4747A": {
+    "fingerprint": "364e8b29132bd48d",
+    "source": "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "ツェナー電圧 (12.5 mA)",
+        "datasheet": "19.000 / 20.000 / 21.000 V",
+        "target": "20.000 V",
+        "condition": "VZ: 表の公称 (±5 %) と試験電流 IZT1",
+        "model": "20.000 V",
+        "diff": "+0.0004 V",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZT (12.5 mA)",
+        "datasheet": "— / 22.000 / — Ω",
+        "target": "22.000 Ω",
+        "condition": "表の typ (1 kHz)",
+        "model": "22.009 Ω",
+        "diff": "+0.0089 Ω",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZK (0.25 mA)",
+        "datasheet": "— / — / 750.0 Ω",
+        "target": "max 750.0 Ω",
+        "condition": "表の max (IZT2)",
+        "model": "938.3 Ω",
+        "diff": "+188.3 Ω",
+        "tested": false
+      },
+      {
+        "item": "順方向電圧 (200 mA)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 絶対最大定格の表の max",
+        "model": "1.200 V",
+        "diff": "+0.0002 V",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (15.2 V)",
+        "datasheet": "— / — / 5.000 µA",
+        "target": "max 5.000 µA",
+        "condition": "IR: 表の max",
+        "model": "0.0000 µA",
+        "diff": "-5.000 µA",
+        "tested": false
+      }
+    ]
+  },
+  "1N4749A": {
+    "fingerprint": "243763207b5f40e9",
+    "source": "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "ツェナー電圧 (10.5 mA)",
+        "datasheet": "22.800 / 24.000 / 25.200 V",
+        "target": "24.000 V",
+        "condition": "VZ: 表の公称 (±5 %) と試験電流 IZT1",
+        "model": "24.000 V",
+        "diff": "-0.0003 V",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZT (10.5 mA)",
+        "datasheet": "— / 25.000 / — Ω",
+        "target": "25.000 Ω",
+        "condition": "表の typ (1 kHz)",
+        "model": "25.012 Ω",
+        "diff": "+0.0116 Ω",
+        "tested": true
+      },
+      {
+        "item": "動抵抗 ZZK (0.25 mA)",
+        "datasheet": "— / — / 750.0 Ω",
+        "target": "max 750.0 Ω",
+        "condition": "表の max (IZT2)",
+        "model": "914.8 Ω",
+        "diff": "+164.8 Ω",
+        "tested": false
+      },
+      {
+        "item": "順方向電圧 (200 mA)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 絶対最大定格の表の max",
+        "model": "1.200 V",
+        "diff": "+0.0002 V",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (18.2 V)",
+        "datasheet": "— / — / 5.000 µA",
+        "target": "max 5.000 µA",
+        "condition": "IR: 表の max",
+        "model": "0.0000 µA",
+        "diff": "-5.000 µA",
+        "tested": false
       }
     ]
   },
@@ -2814,6 +3542,94 @@
       }
     ]
   },
+  "LM2903B": {
+    "fingerprint": "4b07644a4d421df5",
+    "source": "TI LMx93x・LM2903x データシート (JAJSIA8AH、2025-04 改訂) の 5.6 節 (LM2903B) と 5.7 節。VS = 5 V、25 °C",
+    "date": "2026-11-18",
+    "rows": [
+      {
+        "item": "応答時間 (出力 High → Low)",
+        "datasheet": "— / 1.000 / — µs",
+        "target": "1.000 µs",
+        "condition": "100 mV の入力のステップ、5 mV のオーバードライブ (切り替わり点から)。5.1 kΩ で 5 V に引き上げ、15 pF、出力が 1.4 V を越えるまで。表は向きを分けない",
+        "model": "1.020 µs",
+        "diff": "+0.020 µs",
+        "tested": true
+      },
+      {
+        "item": "応答時間 (出力 Low → High)",
+        "datasheet": "— / 1.000 / — µs",
+        "target": "1.000 µs",
+        "condition": "100 mV の入力のステップ、5 mV のオーバードライブ (切り替わり点から)。5.1 kΩ で 5 V に引き上げ、15 pF、出力が 1.4 V を越えるまで。表は向きを分けない",
+        "model": "1.119 µs",
+        "diff": "+0.119 µs",
+        "tested": true
+      },
+      {
+        "item": "応答時間 TTL (出力 High → Low)",
+        "datasheet": "— / 0.300 / — µs",
+        "target": "0.300 µs",
+        "condition": "TTL の入力 (0 ↔ 3 V、基準 1.4 V)。5.1 kΩ で 5 V に引き上げ、15 pF、出力が 1.4 V を越えるまで。表は向きを分けない",
+        "model": "0.311 µs",
+        "diff": "+0.011 µs",
+        "tested": true
+      },
+      {
+        "item": "応答時間 TTL (出力 Low → High)",
+        "datasheet": "— / 0.300 / — µs",
+        "target": "0.300 µs",
+        "condition": "TTL の入力 (0 ↔ 3 V、基準 1.4 V)。5.1 kΩ で 5 V に引き上げ、15 pF、出力が 1.4 V を越えるまで。表は向きを分けない",
+        "model": "0.351 µs",
+        "diff": "+0.051 µs",
+        "tested": true
+      },
+      {
+        "item": "Low の出力電圧 (4 mA)",
+        "datasheet": "— / 0.110 / 0.400 V",
+        "target": "0.110 V",
+        "condition": "VOL: IOL = 4 mA (表)",
+        "model": "0.110 V",
+        "diff": "+0.000 V",
+        "tested": true
+      },
+      {
+        "item": "Low の出力電流 (1.5 V)",
+        "datasheet": "6.000 / 21.0 / — mA",
+        "target": "21.0 mA",
+        "condition": "IOL: VOL = 1.5 V (表)",
+        "model": "20.8 mA",
+        "diff": "-0.217 mA",
+        "tested": true
+      },
+      {
+        "item": "入力オフセット",
+        "datasheet": "— / 0.370 / 2.500 mV",
+        "target": "0.370 mV",
+        "condition": "VIO: 出力が 2.5 V を越える IN+ − IN− (表)",
+        "model": "0.402 mV",
+        "diff": "+0.032 mV",
+        "tested": true
+      },
+      {
+        "item": "入力バイアス電流",
+        "datasheet": "— / 3.500 / 25.0 nA",
+        "target": "3.500 nA",
+        "condition": "IIB: ピンから出る向き (表)",
+        "model": "3.499 nA",
+        "diff": "-0.001 nA",
+        "tested": true
+      },
+      {
+        "item": "電源電流 (1 回路)",
+        "datasheet": "— / 200 / 300 µA",
+        "target": "200 µA",
+        "condition": "ICC: 無負荷、表の全部の回路の値を回路の数で割った",
+        "model": "200 µA",
+        "diff": "+0.000 µA",
+        "tested": true
+      }
+    ]
+  },
   "LM317": {
     "fingerprint": "324c6305dde91866",
     "source": "TI LM317 データシート SLVS044Z (2025-04 改訂) の 6.6 節。VIN − VOUT = 5 V、IOUT = 10 mA。R1 = 240 Ω (OUT−ADJ)、R2 = 720 Ω (ADJ−GND) で出力約 5 V",
@@ -3373,6 +4189,94 @@
         "target": "225 µA",
         "condition": "ICC: 無負荷、表の全部の回路の値を回路の数で割った",
         "model": "225 µA",
+        "diff": "+0.000 µA",
+        "tested": true
+      }
+    ]
+  },
+  "LM393B": {
+    "fingerprint": "1c93c53f41c1d9ad",
+    "source": "TI LMx93x・LM2903x データシート (JAJSIA8AH、2025-04 改訂) の 5.5 節 (LM393B) と 5.7 節。VS = 5 V、25 °C",
+    "date": "2026-11-18",
+    "rows": [
+      {
+        "item": "応答時間 (出力 High → Low)",
+        "datasheet": "— / 1.000 / — µs",
+        "target": "1.000 µs",
+        "condition": "100 mV の入力のステップ、5 mV のオーバードライブ (切り替わり点から)。5.1 kΩ で 5 V に引き上げ、15 pF、出力が 1.4 V を越えるまで。表は向きを分けない",
+        "model": "1.020 µs",
+        "diff": "+0.020 µs",
+        "tested": true
+      },
+      {
+        "item": "応答時間 (出力 Low → High)",
+        "datasheet": "— / 1.000 / — µs",
+        "target": "1.000 µs",
+        "condition": "100 mV の入力のステップ、5 mV のオーバードライブ (切り替わり点から)。5.1 kΩ で 5 V に引き上げ、15 pF、出力が 1.4 V を越えるまで。表は向きを分けない",
+        "model": "1.119 µs",
+        "diff": "+0.119 µs",
+        "tested": true
+      },
+      {
+        "item": "応答時間 TTL (出力 High → Low)",
+        "datasheet": "— / 0.300 / — µs",
+        "target": "0.300 µs",
+        "condition": "TTL の入力 (0 ↔ 3 V、基準 1.4 V)。5.1 kΩ で 5 V に引き上げ、15 pF、出力が 1.4 V を越えるまで。表は向きを分けない",
+        "model": "0.311 µs",
+        "diff": "+0.011 µs",
+        "tested": true
+      },
+      {
+        "item": "応答時間 TTL (出力 Low → High)",
+        "datasheet": "— / 0.300 / — µs",
+        "target": "0.300 µs",
+        "condition": "TTL の入力 (0 ↔ 3 V、基準 1.4 V)。5.1 kΩ で 5 V に引き上げ、15 pF、出力が 1.4 V を越えるまで。表は向きを分けない",
+        "model": "0.351 µs",
+        "diff": "+0.051 µs",
+        "tested": true
+      },
+      {
+        "item": "Low の出力電圧 (4 mA)",
+        "datasheet": "— / 0.110 / 0.400 V",
+        "target": "0.110 V",
+        "condition": "VOL: IOL = 4 mA (表)",
+        "model": "0.110 V",
+        "diff": "+0.000 V",
+        "tested": true
+      },
+      {
+        "item": "Low の出力電流 (1.5 V)",
+        "datasheet": "6.000 / 21.0 / — mA",
+        "target": "21.0 mA",
+        "condition": "IOL: VOL = 1.5 V (表)",
+        "model": "20.8 mA",
+        "diff": "-0.217 mA",
+        "tested": true
+      },
+      {
+        "item": "入力オフセット",
+        "datasheet": "— / 0.370 / 2.500 mV",
+        "target": "0.370 mV",
+        "condition": "VIO: 出力が 2.5 V を越える IN+ − IN− (表)",
+        "model": "0.402 mV",
+        "diff": "+0.032 mV",
+        "tested": true
+      },
+      {
+        "item": "入力バイアス電流",
+        "datasheet": "— / 3.500 / 25.0 nA",
+        "target": "3.500 nA",
+        "condition": "IIB: ピンから出る向き (表)",
+        "model": "3.499 nA",
+        "diff": "-0.001 nA",
+        "tested": true
+      },
+      {
+        "item": "電源電流 (1 回路)",
+        "datasheet": "— / 200 / 300 µA",
+        "target": "200 µA",
+        "condition": "ICC: 無負荷、表の全部の回路の値を回路の数で割った",
+        "model": "200 µA",
         "diff": "+0.000 µA",
         "tested": true
       }

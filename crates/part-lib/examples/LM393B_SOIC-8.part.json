@@ -1,0 +1,122 @@
+{
+  "name": "LM393B",
+  "category": "コンパレータ",
+  "description": "デュアルコンパレータ (SOIC-8、チャネル 1 を記号に)。LM393・LM2903 の次世代の「B」版で、オフセットが小さく (typ 0.37 mV)、電源電流が少なく、応答が速い。オープンコレクタ出力なのでプルアップ抵抗が要ります (IN− が IN+ より高いとき Low)。電源 2〜36 V、周囲温度 −40〜85 ℃。応答時間 1 µs (5 mV のオーバードライブ)・300 ns (大きい入力)、電源電流 200 µA/回路。データシートから作った等価モデル",
+  "prefix": "U",
+  "footprint_name": "SOIC-8_P1.27",
+  "pins": [
+    {
+      "number": "3",
+      "name": "IN+",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "IN-",
+      "side": "left"
+    },
+    {
+      "number": "1",
+      "name": "OUT",
+      "side": "right"
+    },
+    {
+      "number": "8",
+      "name": "VCC",
+      "side": "top"
+    },
+    {
+      "number": "4",
+      "name": "GND",
+      "side": "bottom"
+    },
+    {
+      "number": "5",
+      "name": "IN+",
+      "side": "left",
+      "unit": 1
+    },
+    {
+      "number": "6",
+      "name": "IN-",
+      "side": "left",
+      "unit": 1
+    },
+    {
+      "number": "7",
+      "name": "OUT",
+      "side": "right",
+      "unit": 1
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "LM393B",
+    "text": ".subckt LM393B inp inn out vcc gnd\n* input: offset (data sheet typ), bias currents (+ = into the pin)\nVos inp i1 DC 0.00037\n* spread Vos -0.0025 0.0025 offset (data sheet: max 2.5 mV either way)\nIbp inp gnd DC -3.5e-09\nIbn inn gnd DC -3.5e-09\n* spread Ibp -3.5e-09 -2.5e-08 ib+ (data sheet: typ 3.5 nA, max 25 nA; no min, so from typ)\n* spread Ibn -3.5e-09 -2.5e-08 ib- (data sheet: typ 3.5 nA, max 25 nA; no min, so from typ)\n* decision: gm into Cp || Rp (the response time to a small overdrive; Rp gives the gain), the current limited (a large step),\n* the node clamped to +-1 V\nBgm 0 n0 I=limit(0.190682*(V(inn,i1)),-0.00317804,0.00317804)\nRp n0 0 1.04887e+06\nCp n0 0 1e-09\nBcl n0 0 I=1000*(max(V(n0)-1,0)+min(V(n0)+1,0))\n* output: open collector, sinking when IN- is above IN+; tanh gives the table's VOL at its current, at most the sink current\nBout out gnd I=0.021*limit((V(n0)+0.05)/0.1,0,1)*tanh(V(out,gnd)/0.570447)\nRlk out gnd 5e+10\n* quiescent current of one comparator\nIq vcc gnd DC 0.0002\n* spread Iq 0.0002 0.0003 iq (data sheet: typ 200 uA, max 300 uA; no min, so from typ)\n.ends LM393B",
+    "pins": [
+      "3",
+      "2",
+      "1",
+      "8",
+      "4"
+    ],
+    "units": [
+      [
+        "3",
+        "2",
+        "1",
+        "8",
+        "4"
+      ],
+      [
+        "5",
+        "6",
+        "7",
+        "8",
+        "4"
+      ]
+    ],
+    "limits": [
+      "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: TI LM393 データシート (JAJSIA8AH、2025-04 改訂) の 5.5 節 (LM393B) と 5.7 節。データシートとの比べは docs/models/comparators.md。",
+      "再現しているもの: 応答時間 (5 mV のオーバードライブで 1 µs、大きい入力で 300 ns。出力を 5.1 kΩ で 5 V に引き上げ、1.4 V を越えるまで)、入力オフセット 370 µV、入力バイアス電流 3.5 nA、利得 200 V/mV、出力の Low 電圧 110 mV (4 mA のとき)、最大の吸い込み電流 21 mA、電源電流 200 µA/回路。部品ごとの違い (オフセット ±2.5 mV、電源電流 〜300 µA) は、ばらつき・最悪ケースの解析でだけ入ります。",
+      "出力はオープンコレクタです。High にするにはプルアップ抵抗が要ります (IN− が IN+ より高いとき Low)。入力の同相範囲は 0 V〜(電源 − 1.5 V) で、超えたときの動きは扱いません。ヒステリシスはありません (要るなら外の抵抗で正帰還をかけます)。温度による変化、電源電圧による応答時間の変化、チャネルどうしの影響も扱いません (2 つ目以降のチャネルは、同じモデルをチャネル (ユニット) ごとに置きます)。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。",
+      "電源ピンをつながないと、電源電流が流れないだけで、比べる動きは変わりません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LMx93x・LM2903x データシート (JAJSIA8AH、2025-04 改訂。英語版 SLCS005)"
+    }
+  },
+  "ratings": {
+    "v_max": 38.0,
+    "t_max": 150.0,
+    "theta_ja": 148.5,
+    "rows": [
+      {
+        "name": "応答時間",
+        "value": "1 µs (5 mV のオーバードライブ)・0.3 µs (TTL)",
+        "condition": "5.1 kΩ で 5 V に引き上げ"
+      },
+      {
+        "name": "出力の吸い込み電流",
+        "value": "6 mA (min)・21 mA (typ)",
+        "condition": "VOL = 1.5 V"
+      },
+      {
+        "name": "周囲温度",
+        "value": "−40〜85 ℃",
+        "condition": "推奨動作条件"
+      }
+    ]
+  },
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm393.pdf"
+}

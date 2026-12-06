@@ -1,6 +1,6 @@
 //! Values of the electrical characteristics table (M10, step 3): the row of a symbol (`VGS(th)`, `RDS(ON)`, `Ciss`,
 //! `VF` …) read as min / typ / max, its unit and its test conditions, so the part form can offer them for its
-//! fields. The table is found by its header line (`Min Typ Max`, `最小 標準 最大`); a symbol's row runs down to
+//! fields. The table is found by its header line (`Min Typ Max`, `最小 標準 最大`, TI's Japanese `最小値 標準値 最大値`); a symbol's row runs down to
 //! the next symbol in the same column (one symbol often has several lines: RDS(ON) at three gate voltages).
 //! Nothing is guessed when the header is not found. GUI-independent.
 
@@ -212,12 +212,12 @@ fn headers(words: &[Word]) -> Vec<Header> {
     };
     let mut out = vec![];
     // the line is found by its max (every table has one); min must be on it, typ may be
-    for w in words.iter().filter(|w| is(w, &["max", "maximum", "最大"])) {
+    for w in words.iter().filter(|w| is(w, &["max", "maximum", "最大", "最大値"])) {
         let y = centre(&w.rect).1;
         let same = |names: &[&str]| words.iter().filter(|o| (centre(&o.rect).1 - y).abs() < 4.0 && is(o, names)).map(|o| centre(&o.rect).0).min_by(|a, b| (a - centre(&w.rect).0).abs().total_cmp(&(b - centre(&w.rect).0).abs()));
-        let Some(min) = same(&["min", "minimum", "最小"]).filter(|m| *m < centre(&w.rect).0) else { continue };
+        let Some(min) = same(&["min", "minimum", "最小", "最小値"]).filter(|m| *m < centre(&w.rect).0) else { continue };
         let max = centre(&w.rect).0;
-        let typ = same(&["typ", "typical", "標準", "代表値"]).filter(|t| min < *t && *t < max);
+        let typ = same(&["typ", "typical", "標準", "標準値", "代表値"]).filter(|t| min < *t && *t < max);
         // the other headings on the line, or on the line above when the header takes two ("Parameter Symbol Unit
         // Conditions" over "Limits" over "Min. Typ. Max.", ROHM's Japanese data sheets): up to 12 points above
         let on_line = |o: &Word| (centre(&o.rect).1 - y).abs() < 4.0;
@@ -232,7 +232,7 @@ fn headers(words: &[Word]) -> Vec<Header> {
             out.push(Header { y, min, typ, max, unit, conditions, symbol, cond_end: min, groups: vec![] });
         }
     }
-    let mins: Vec<(f32, f32)> = words.iter().filter(|w| is(w, &["min", "minimum", "最小"])).map(|w| centre(&w.rect)).collect();
+    let mins: Vec<(f32, f32)> = words.iter().filter(|w| is(w, &["min", "minimum", "最小", "最小値"])).map(|w| centre(&w.rect)).collect();
     for h in &mut out {
         h.cond_end = mins.iter().filter(|(_, y)| (y - h.y).abs() < 4.0).map(|&(x, _)| x).fold(h.min, f32::min);
         // the groups: each max of the line with the nearest min left of it and a typ between
@@ -241,8 +241,8 @@ fn headers(words: &[Word]) -> Vec<Header> {
             v.sort_by(f32::total_cmp);
             v
         };
-        let (lo, mid) = (on(&["min", "minimum", "最小"]), on(&["typ", "typical", "標準", "代表値"]));
-        for max in on(&["max", "maximum", "最大"]) {
+        let (lo, mid) = (on(&["min", "minimum", "最小", "最小値"]), on(&["typ", "typical", "標準", "標準値", "代表値"]));
+        for max in on(&["max", "maximum", "最大", "最大値"]) {
             let Some(min) = lo.iter().copied().filter(|m| *m < max).fold(None, |a: Option<f32>, m| Some(a.map_or(m, |a| a.max(m)))) else { continue };
             let typ = mid.iter().copied().find(|t| min < *t && *t < max);
             h.groups.push(Group { min, typ, max, labels: vec![] });
@@ -257,6 +257,20 @@ fn headers(words: &[Word]) -> Vec<Header> {
             }
         }
     }
+    // a table of typical values only: "Typ" and "Unit" on a line without min and max (TI's switching characteristics of
+    // the LM393: "パラメータ テスト条件 標準値 単位"); its min and max columns are put either side, where no value stands
+    for w in words.iter().filter(|w| is(w, &["typ", "typical", "標準", "標準値"])) {
+        let (x, y) = centre(&w.rect);
+        let on_line = |o: &Word| (centre(&o.rect).1 - y).abs() < 4.0;
+        if out.iter().any(|h| (h.y - y).abs() < 4.0) || words.iter().any(|o| on_line(o) && is(o, &["min", "minimum", "最小", "最小値", "max", "maximum", "最大", "最大値"])) {
+            continue;
+        }
+        let Some(unit) = words.iter().filter(|o| on_line(o) && is(o, &["units", "unit", "単位"])).map(|o| centre(&o.rect).0).find(|u| *u > x) else { continue };
+        let cond = |o: &Word| normalize(&o.text).contains("condition") || o.text.contains("条件");
+        let conditions = words.iter().filter(|o| on_line(o) && cond(o)).map(|o| o.rect.x0).fold(None, |a: Option<f32>, x| Some(a.map_or(x, |a| a.min(x))));
+        let (min, max) = (x - 30.0, x + 30.0);
+        out.push(Header { y, min, typ: Some(x), max, unit: Some(unit), conditions, symbol: None, cond_end: min, groups: vec![Group { min, typ: Some(x), max, labels: vec![] }] });
+    }
     out.sort_by(|a, b| a.y.total_cmp(&b.y));
     out
 }
@@ -268,6 +282,14 @@ fn number(t: &str) -> Option<f64> {
         return None;
     }
     t.parse::<f64>().ok()
+}
+
+/// A typical value printed "±0.37" between a min and a max (TI's LM393B offset: −2.5 ±0.37 2.5) is its size; a "±"
+/// without both limits stays unread (LM358's short-circuit current "±40 ±60").
+fn plus_minus_typ(h: &Header, line: &[&Word], v: &mut [Option<f64>; 3]) {
+    if let (Some(_), None, Some(_)) = (v[0], v[1], v[2]) {
+        v[1] = line.iter().filter(|w| column(h, centre(&w.rect).0) == Some(1)).find_map(|w| number(w.text.trim().strip_prefix('±')?));
+    }
 }
 
 /// The words of one printed line (centre within 3 points of `y`), left to right.
@@ -451,6 +473,7 @@ fn find_case(page: usize, words: &[Word], symbol: &str, case: bool, by_name: boo
                         rect = Some(rect.map_or(w.rect, |r| Rect { x0: r.x0.min(w.rect.x0), y0: r.y0.min(w.rect.y0), x1: r.x1.max(w.rect.x1), y1: r.y1.max(w.rect.y1) }));
                     }
                 }
+                plus_minus_typ(h, &line, &mut v);
                 let conditions = conditions_near(words, h, left, y, (top, end), &symbols, symbol_on_right);
                 let unit = unit_near(words, &band, h, y);
                 out.push(SpecValue { page, symbol: symbol_text(&body, s), conditions, min: v[0], typ: v[1], max: v[2], unit, rect: rect.unwrap_or(s.rect) });
@@ -479,6 +502,7 @@ fn find_case(page: usize, words: &[Word], symbol: &str, case: bool, by_name: boo
                         rect = Some(rect.map_or(w.rect, |r| Rect { x0: r.x0.min(w.rect.x0), y0: r.y0.min(w.rect.y0), x1: r.x1.max(w.rect.x1), y1: r.y1.max(w.rect.y1) }));
                     }
                 }
+                plus_minus_typ(h, &line, &mut v);
                 // the conditions of this line or the nearest above it within the row (not the line of the next name)
                 let conditions = conditions_near(words, h, left, y, (top, y + 3.0), &symbols, true);
                 let unit = unit_near(words, &band, h, y);
@@ -660,7 +684,9 @@ fn unit_near(words: &[Word], band: &[&&Word], h: &Header, y: f32) -> Option<Stri
     let ux = h.unit?;
     // a unit with a prefix, or a percentage ("%/V", "%VO", "%/W": a regulator's line and load regulation)
     // (and a unit per volt of output: onsemi's 78xx noise "µV/VO", its µ printed apart as "V/VO")
-    let is_unit = |w: &Word| (centre(&w.rect).0 - ux).abs() < 20.0 && (prefix(&w.text).is_some() || w.text.trim().starts_with('%') || w.text.contains("/VO") || w.text.trim() == "×VO");
+    // (and a gain: an amplifier's or a comparator's "V/mV", "V/µV", "dB")
+    let gain = |t: &str| matches!(t.trim().to_lowercase().as_str(), "v/mv" | "v/µv" | "v/μv" | "v/v" | "db");
+    let is_unit = |w: &Word| (centre(&w.rect).0 - ux).abs() < 20.0 && (prefix(&w.text).is_some() || w.text.trim().starts_with('%') || w.text.contains("/VO") || w.text.trim() == "×VO" || gain(&w.text));
     let no_values = |c: f32| !words.iter().any(|o| (centre(&o.rect).1 - c).abs() < 3.0 && number(&o.text).is_some() && column(h, centre(&o.rect).0).is_some());
     let above = words.iter().filter(|w| is_unit(w) && centre(&w.rect).1 < y && y - centre(&w.rect).1 < 14.0 && no_values(centre(&w.rect).1));
     let nearest = |c: &mut dyn Iterator<Item = &Word>| c.min_by(|a, b| (centre(&a.rect).1 - y).abs().total_cmp(&(centre(&b.rect).1 - y).abs())).map(|w| w.text.trim().to_string());

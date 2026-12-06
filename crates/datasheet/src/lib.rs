@@ -338,6 +338,15 @@ impl Datasheet {
     /// `spec_values` for the part number `part`: where the tables print the grades over their columns and `part` is of one of
     /// them, only that grade's columns and tables (`spec_table::find_for`); otherwise as `spec_values`.
     pub fn spec_values_for(&self, symbol: &str, part: &str) -> Vec<spec_table::SpecValue> {
+        // one table per part number, each under its own heading (TI's LM393 family: "電気的特性 LM393B" on page 6,
+        // "LM2903B のスイッチング特性" on page 7): the rows of those pages
+        let pages = self.part_table_pages(part);
+        if !pages.is_empty() {
+            let own: Vec<spec_table::SpecValue> = self.spec_values(symbol).into_iter().filter(|v| pages.contains(&v.page)).collect();
+            if !own.is_empty() {
+                return own;
+            }
+        }
         if self.grade_of(part).is_none() {
             return self.spec_values(symbol);
         }
@@ -346,6 +355,41 @@ impl Datasheet {
             return found;
         }
         (0..self.page_count()).flat_map(|p| spec_table::find_by_name_for(p, self.words(p), symbol, Some(part))).collect()
+    }
+
+    /// The pages whose table heading ("Electrical Characteristics", "Switching Characteristics", 電気的特性, スイッチング特性)
+    /// names `part` as a word of its own ("LM393" in "LM193、LM293、LM393 の電気的特性", not in "LM393B"). From 0.
+    pub fn part_table_pages(&self, part: &str) -> Vec<usize> {
+        let part = part.trim();
+        if part.is_empty() {
+            return vec![];
+        }
+        let mut out = vec![];
+        for p in 0..self.page_count() {
+            let mut ws: Vec<&Word> = self.words(p).iter().collect();
+            ws.sort_by(|a, b| (a.rect.y0 + a.rect.y1).total_cmp(&(b.rect.y0 + b.rect.y1)));
+            let mut line: Vec<&Word> = vec![];
+            let mut found = false;
+            let check = |line: &[&Word]| {
+                let text: String = line.iter().map(|w| w.text.as_str()).collect::<Vec<_>>().join(" ");
+                let low = text.to_lowercase();
+                let heading = ["電気的特性", "スイッチング特性", "electrical characteristics", "switching characteristics"].iter().any(|h| low.contains(h));
+                heading && text.split(|c: char| c.is_whitespace() || ",、，()（）:：「」".contains(c)).any(|t| t.eq_ignore_ascii_case(part))
+            };
+            for w in ws {
+                let y = (w.rect.y0 + w.rect.y1) / 2.0;
+                if line.last().is_some_and(|l| ((l.rect.y0 + l.rect.y1) / 2.0 - y).abs() > 3.0) {
+                    found |= check(&line);
+                    line.clear();
+                }
+                line.push(w);
+            }
+            found |= check(&line);
+            if found {
+                out.push(p);
+            }
+        }
+        out
     }
 
     /// The conditions the table's rows give for the quantity a graph of `curve` shows (the PSRR's "IL = 500mA", the
@@ -488,6 +532,11 @@ impl Datasheet {
     /// The aluminium electrolytic capacitors of the lineup tables (`lineup::electrolytic`).
     pub fn electrolytic_rows(&self) -> Vec<lineup::ElcapRow> {
         lineup::electrolytic(&self.lineups())
+    }
+
+    /// The zener diodes of the lineup tables (`lineup::zener`).
+    pub fn zener_rows(&self) -> Vec<lineup::ZenerRow> {
+        lineup::zener(&self.lineups())
     }
 
     /// The thermal resistances of every page (`thermal::read`): the thermal table's rows and the power deratings.

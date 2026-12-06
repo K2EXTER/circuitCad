@@ -609,6 +609,20 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("1N4001_DO-41", include_str!("../examples/1N4001_DO-41.part.json")),
     ("1N5819_DO-41", include_str!("../examples/1N5819_DO-41.part.json")),
     ("1N4733A_DO-41", include_str!("../examples/1N4733A_DO-41.part.json")),
+    ("1N4730A_DO-41", include_str!("../examples/1N4730A_DO-41.part.json")),
+    ("1N4731A_DO-41", include_str!("../examples/1N4731A_DO-41.part.json")),
+    ("1N4732A_DO-41", include_str!("../examples/1N4732A_DO-41.part.json")),
+    ("1N4734A_DO-41", include_str!("../examples/1N4734A_DO-41.part.json")),
+    ("1N4735A_DO-41", include_str!("../examples/1N4735A_DO-41.part.json")),
+    ("1N4736A_DO-41", include_str!("../examples/1N4736A_DO-41.part.json")),
+    ("1N4737A_DO-41", include_str!("../examples/1N4737A_DO-41.part.json")),
+    ("1N4738A_DO-41", include_str!("../examples/1N4738A_DO-41.part.json")),
+    ("1N4739A_DO-41", include_str!("../examples/1N4739A_DO-41.part.json")),
+    ("1N4740A_DO-41", include_str!("../examples/1N4740A_DO-41.part.json")),
+    ("1N4744A_DO-41", include_str!("../examples/1N4744A_DO-41.part.json")),
+    ("1N4746A_DO-41", include_str!("../examples/1N4746A_DO-41.part.json")),
+    ("1N4747A_DO-41", include_str!("../examples/1N4747A_DO-41.part.json")),
+    ("1N4749A_DO-41", include_str!("../examples/1N4749A_DO-41.part.json")),
     ("LM7805_TO-220", include_str!("../examples/LM7805_TO-220.part.json")),
     ("L78L05_TO-92", include_str!("../examples/L78L05_TO-92.part.json")),
     ("AMS1117-3.3_SOT-223", include_str!("../examples/AMS1117-3.3_SOT-223.part.json")),
@@ -695,6 +709,8 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("LM339_SOIC-14", include_str!("../examples/LM339_SOIC-14.part.json")),
     ("LM139_SOIC-14", include_str!("../examples/LM139_SOIC-14.part.json")),
     ("LM393_SOIC-8", include_str!("../examples/LM393_SOIC-8.part.json")),
+    ("LM393B_SOIC-8", include_str!("../examples/LM393B_SOIC-8.part.json")),
+    ("LM2903B_SOIC-8", include_str!("../examples/LM2903B_SOIC-8.part.json")),
     ("ULN2803A_DIP-18", include_str!("../examples/ULN2803A_DIP-18.part.json")),
     ("LM7812_TO-220", include_str!("../examples/LM7812_TO-220.part.json")),
     ("MCP1700-3302_SOT-23", include_str!("../examples/MCP1700-3302_SOT-23.part.json")),
@@ -1221,6 +1237,7 @@ pub mod series;
 pub mod templates;
 pub mod thru_hole;
 pub mod variants;
+pub mod zener;
 
 #[cfg(test)]
 mod tests;

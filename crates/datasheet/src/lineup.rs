@@ -583,6 +583,157 @@ pub fn electrolytic(tables: &[Lineup]) -> Vec<ElcapRow> {
     out
 }
 
+/// One zener diode of a lineup table (Vishay 1N4728A to 1N4761A: VZ, IZT1, IZT2, IR at VR, ZZT, ZZK, the surge and
+/// the regulator currents). Volts, amperes and ohms.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ZenerRow {
+    pub page: usize,
+    pub part: String,
+    /// The nominal zener voltage (the middle of min and max when the table has no nominal column).
+    pub vz: f64,
+    /// The test current of VZ and ZZT.
+    pub izt: Option<f64>,
+    /// The knee's test current, of ZZK (Vishay's IZT2, onsemi's IZK).
+    pub izk: Option<f64>,
+    pub zzt: Option<f64>,
+    /// The table's ZZT is typical (Vishay), else a maximum (onsemi, Diodes).
+    pub zzt_typ: bool,
+    pub zzk: Option<f64>,
+    /// The reverse leakage (max) at VR.
+    pub ir: Option<f64>,
+    pub vr: Option<f64>,
+    /// The most current that keeps within the power rating (IZM).
+    pub izm: Option<f64>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum ZRole {
+    /// (which of min, nom, max: −1, 0, 1)
+    Vz(i8),
+    Izt,
+    Izk,
+    Zzt,
+    Zzk,
+    Ir,
+    Vr,
+    Izm,
+    Other,
+}
+
+/// A zener table's column: the first symbol of its header that is not a condition ("ZZT at IZT1": ZZT), and the
+/// divisor of its unit (a header without one takes the usual unit of the symbol: mA for the currents, µA for IR).
+fn zener_role(header: &str) -> (ZRole, f64) {
+    let low = crate::text::normalize(header).to_lowercase();
+    if low.contains("surge") {
+        return (ZRole::Other, 1.0);
+    }
+    let raw: Vec<&str> = low.split_whitespace().collect();
+    let words: Vec<String> = raw.iter().map(|w| w.trim_matches(|c: char| !(c.is_alphanumeric() || c == 'µ' || c == 'μ' || c == 'ω')).to_string()).collect();
+    let mut role = ZRole::Other;
+    // the word after "at" or "@" is a condition ("ZZT at IZT1", "IR @ VR", "@IZT")
+    let mut after_at = false;
+    let mut cond = None;
+    for (w, raw) in words.iter().zip(&raw) {
+        if w == "at" || *raw == "@" {
+            after_at = true;
+            continue;
+        }
+        if raw.starts_with('@') {
+            after_at = true;
+        }
+        let r = match w.as_str() {
+            "vz" => ZRole::Vz(0),
+            "izt" | "izt1" => ZRole::Izt,
+            "izk" | "izt2" => ZRole::Izk,
+            "zzt" | "zz" => ZRole::Zzt,
+            "zzk" => ZRole::Zzk,
+            "ir" | "irm" => ZRole::Ir,
+            "vr" => ZRole::Vr,
+            "izm" => ZRole::Izm,
+            _ => {
+                after_at = false;
+                continue;
+            }
+        };
+        if !after_at {
+            role = r;
+            break;
+        }
+        // a header that is only the condition ("@ IZT mA" over onsemi's test currents) is that symbol's column
+        cond.get_or_insert(r);
+        after_at = false;
+    }
+    if role == ZRole::Other && let Some(r) = cond {
+        role = r;
+    }
+    let has = |u: &str| words.iter().any(|w| w == u);
+    if let ZRole::Vz(_) = role {
+        role = ZRole::Vz(if has("min") { -1 } else if has("max") && !has("nom") { 1 } else { 0 });
+    }
+    // the divisor of the unit (mA: 1000), so the volts and amperes come out as the table prints them ("0.0045")
+    let per = if has("ma") {
+        1e3
+    } else if has("µa") || has("μa") || has("ua") {
+        1e6
+    } else if has("na") {
+        1e9
+    } else if has("a") || has("v") || has("volts") || has("ω") || has("ohm") || has("ohms") {
+        1.0
+    } else {
+        match role {
+            ZRole::Izt | ZRole::Izk | ZRole::Izm => 1e3,
+            ZRole::Ir => 1e6,
+            _ => 1.0,
+        }
+    };
+    (role, per)
+}
+
+/// The zener diodes of the lineup tables: rows with a VZ column. A column whose header is only "Min", "Nom" or "Max"
+/// is VZ's when it stands right of a VZ column (onsemi's three columns under one "VZ (Volts)").
+pub fn zener(tables: &[Lineup]) -> Vec<ZenerRow> {
+    let mut out = vec![];
+    for t in tables {
+        let mut cols: Vec<(ZRole, f64)> = t.headers.iter().map(|h| zener_role(h)).collect();
+        for i in 1..cols.len() {
+            let h = crate::text::normalize(&t.headers[i]).to_lowercase();
+            let w = h.trim().trim_end_matches('.');
+            if cols[i].0 == ZRole::Other && matches!(cols[i - 1].0, ZRole::Vz(_)) && matches!(w, "min" | "nom" | "max" | "typ") {
+                cols[i] = (ZRole::Vz(match w { "min" => -1, "max" => 1, _ => 0 }), cols[i - 1].1);
+            }
+        }
+        if !cols.iter().any(|c| matches!(c.0, ZRole::Vz(_))) {
+            continue;
+        }
+        let zzt_typ = t.headers.iter().zip(&cols).any(|(h, c)| c.0 == ZRole::Zzt && crate::text::normalize(h).to_lowercase().split_whitespace().any(|w| w.trim_matches('.') == "typ"));
+        for r in &t.rows {
+            let mut row = ZenerRow { page: t.page, part: r.part.clone(), vz: f64::NAN, izt: None, izk: None, zzt: None, zzt_typ, zzk: None, ir: None, vr: None, izm: None };
+            let (mut nom, mut lo, mut hi) = (None, None, None);
+            for (i, (role, k)) in cols.iter().enumerate() {
+                let Some(v) = number(&r.cells[i]) else { continue };
+                let v = v / k;
+                match role {
+                    ZRole::Vz(0) => nom = nom.or(Some(v)),
+                    ZRole::Vz(-1) => lo = Some(v),
+                    ZRole::Vz(_) => hi = Some(v),
+                    ZRole::Izt => row.izt = row.izt.or(Some(v)),
+                    ZRole::Izk => row.izk = Some(v),
+                    ZRole::Zzt => row.zzt = Some(v),
+                    ZRole::Zzk => row.zzk = Some(v),
+                    ZRole::Ir => row.ir = row.ir.or(Some(v)),
+                    ZRole::Vr => row.vr = Some(v),
+                    ZRole::Izm => row.izm = Some(v),
+                    ZRole::Other => {}
+                }
+            }
+            let Some(vz) = nom.or(lo.zip(hi).map(|(a, b)| (a + b) / 2.0)) else { continue };
+            row.vz = vz;
+            out.push(row);
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -658,6 +809,27 @@ mod tests {
         assert_eq!(volts_of_part("ABC"), None);
     }
 
+    /// A zener table's columns by the first symbol of the header that is not a condition: Vishay's headers as the lineup
+    /// reads them, and onsemi's and Diodes' ways ("@ IZT", three columns under one "VZ (Volts)").
+    #[test]
+    fn zener_columns_by_their_symbols() {
+        let vishay = ["PART NUMBER", "ZENER VOLTAGE RANGE (1) VZ at IZT1 V NOM.", "TEST IZT1 mA", "CURRENT IZT2 mA", "REVERSE CURRENT IR at μA MAX.", "LEAKAGE VR V", "DYNAMIC RESISTANCE f = 1 ZZT at IZT1 Ω TYP.", "kHz ZZK at IZT2 MAX.", "SURGE CURRENT (3) IR mA", "REGULATOR CURRENT (2) IZM mA MAX."];
+        let roles: Vec<(ZRole, f64)> = vishay.iter().map(|h| zener_role(h)).collect();
+        use ZRole::*;
+        assert_eq!(roles, vec![(Other, 1.0), (Vz(0), 1.0), (Izt, 1e3), (Izk, 1e3), (Ir, 1e6), (Vr, 1.0), (Zzt, 1.0), (Zzk, 1.0), (Other, 1.0), (Izm, 1e3)]);
+        assert_eq!(zener_role("ZZK @ IZK Ω"), (Zzk, 1.0));
+        assert_eq!(zener_role("IR @ VR μA"), (Ir, 1e6));
+        assert_eq!(zener_role("Zener Voltage VZ (Volts) Min"), (Vz(-1), 1.0));
+        // onsemi: "VZ (Volts)" over Min, Nom, Max; the row's VZ is the nominal one
+        let t = Lineup {
+            page: 0,
+            headers: ["Device", "VZ (Volts) Min", "Nom", "Max", "@ IZT mA", "ZZT @ IZT Ω"].map(String::from).to_vec(),
+            rows: vec![LineupRow { part: "1N4733A".into(), cells: ["1N4733A", "4.85", "5.1", "5.36", "49", "7"].map(String::from).to_vec(), group: String::new(), mark: String::new() }],
+        };
+        let z = zener(&[t]);
+        assert_eq!((z[0].vz, z[0].izt, z[0].zzt, z[0].zzt_typ), (5.1, Some(0.049), Some(7.0), false));
+    }
+
     #[test]
     fn temperatures_and_frequencies_in_headers() {
         assert_eq!(temperature_in("－10℃/ 100kHz"), Some(-10.0));
@@ -670,6 +842,19 @@ mod tests {
 
 #[cfg(test)]
 mod real_pdf {
+    /// Vishay 1N4728A to 1N4761A (1n4728a.pdf, document 85816; skipped without the file in microohm-meter/): every row,
+    /// the knee's current from the IZT2 column, the surge current's "IR" column left out.
+    #[test]
+    fn vishay_1n47xx_zeners() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../microohm-meter/1n4728a.pdf");
+        let Ok(ds) = crate::Datasheet::open_file(&path) else { return };
+        let rows = ds.zener_rows();
+        assert_eq!(rows.len(), 34);
+        let r = rows.iter().find(|r| r.part == "1N4735A").unwrap();
+        assert_eq!((r.vz, r.izt, r.izk, r.zzt, r.zzt_typ, r.zzk), (6.2, Some(0.041), Some(0.001), Some(2.0), true, Some(700.0)));
+        assert_eq!((r.ir, r.vr, r.izm), (Some(10e-6), Some(3.0), Some(0.146)));
+    }
+
     /// Nichicon UHE (e-uhe.pdf, CAT.8100M; skipped without the file in microohm-meter/): every row of its six pages.
     #[test]
     fn nichicon_uhe() {

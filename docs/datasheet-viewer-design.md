@@ -517,3 +517,10 @@
 - 外形の表「Size code  øD  L  A, B  H …」から、ケースごとの長さ (「5.8±0.3」の前) と台座 (「A,」「B」の 2 語を 1 列に)。行の間の公差の行 (「+0.15」「ー0.20」) は飛ばす。シートで最初の外形の表 (標準品) を使う。
 - 手元の FK の PDF (ABA0000C1181) の 10 ケースは同梱の `FK.elcap.json` と同じ。ほかの手元の PDF (UHE・ZLJ・74HC14・LM393・SRN6045) では何も拾わない。
 - `ds caselands FILE`。
+
+## 段階57: ツェナーの一覧の表・部品ごとの表・typ だけの表 (2026-12-06、候補 Q1 の続き)
+- `lineup::zener` (`Datasheet::zener_rows`): 「1 行 = 1 型番」のツェナーの表。見出しは、条件でない最初の記号で役を決める (`zener_role`: VZ・IZT (IZT1)・IZK (IZT2)・ZZT・ZZK・IR・VR・IZM。「at」「@」の後の語は条件。「@ IZT mA」のように条件だけの見出しはその記号。surge は使わない)。単位は見出しの mA・µA・nA で割る (掛けると 0.0045000000000000005 になる)。VZ の隣の Min・Nom・Max の列は VZ の列。VZ は公称、無ければ min と max の真ん中。ZZT の見出しに TYP があれば `zzt_typ`。Vishay 1N4728A〜1N4761A の 34 行 (テスト `real_pdf::vishay_1n47xx_zeners`)。
+- 部品ごとの表のページ (`Datasheet::part_table_pages`): 「電気的特性」「Electrical Characteristics」(スイッチング特性も) の見出しの行に、部品名が 1 つの語として出るページ (空白と `,、()（）:：「」` で切る: 「LM393B の電気的特性」は LM393 のページではない)。`spec_values_for` は、そのページがあればその行を先に返す (前は等級の判定だけで、LM2903B が LM393 の行を取っていた)。
+- 表の読み (`spec_table`): 見出し「最小値・標準値・最大値」(TI の日本語版)。min と max のある行の「±0.37」を typ に (`plus_minus_typ`)。typ だけの見出しの表 (「標準値 単位」、TI の 5.11 節の応答時間) は 1 つの列として読む。単位に V/mV・V/µV・V/V・dB (電圧利得)。
+- 部品のフォーム: ツェナーとコンパレータの「PDF の表から読む」(`docs/code-notes/app/partform.md`)。ツェナーの VF が特性の表に無いとき (Vishay は定格の表に「Forward voltage (max.) IF = 200 mA VF 1.2 V」) は絶対最大定格の読み (`absmax`) の VF と同じページの IF。
+- `ds lineup FILE` はツェナーの行も出す。

@@ -1,5 +1,5 @@
 //! The bundled diode models (1N4148, the bridge DB107, 1N4001, 1N4007, 1N5817, 1N5819, SS14, SS34, SS36, the LEDs WP7113SGD, SYD, QBC/D, SRC/DU, ID, 1N5408, 1N5822, UF4007, BAT54, the zeners 1N4728A,
-//! 1N4733A, 1N4742A and the photodiode BPW34) measured the way their data sheets measure them, next to the data sheets' numbers
+//! 1N4733A, 1N4742A, the zeners made from Vishay's table (`ccad lineup`, `zeners/1N47xxA.zener.json`) and the photodiode BPW34) measured the way their data sheets measure them, next to the data sheets' numbers
 //! (docs/model-policy.md, section 5). Runs the commands of `ccad` on small test circuits (`common::ccad`), like `regulator_models.rs`.
 //!
 //! `diode_models_match_their_data_sheets` fails when a model leaves its data sheet by more than the row's tolerance.
@@ -90,6 +90,7 @@ const VISHAY_5400: &str = "Vishay 1N5400〜1N5408 データシート (Document N
 const VISHAY_5820: &str = "Vishay 1N5820〜1N5822 データシート (Document Number 88526, Revision 05-Apr-2019)。25 °C";
 const VISHAY_UF400X: &str = "Vishay UF4001〜UF4007 データシート (Document Number 88755, Revision 06-Apr-2020)。25 °C";
 const ONSEMI_BAT54: &str = "onsemi BAT54L データシート (BAT54LT1/D Rev. 18, 2024-11)。25 °C";
+const VISHAY_47XX: &str = "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C";
 const ZENER_47XX: &str = "onsemi 1N4728A Series (1N4728A/D Rev. 2, 2002-01) と Vishay 1N4728A〜1N4761A (Document Number 85816, Rev. 2.7, 2024-11) のデータシート。25 °C";
 const VISHAY_BPW34: &str = "Vishay BPW34, BPW34S データシート (Document Number 81521, Rev. 2.1, 2011-08)。25 °C、光は 950 nm";
 const VISHAY_SS1X: &str = "Vishay SS12〜SS16 データシート (Document Number 88746, Revision 23-Apr-2020)。25 °C";
@@ -135,10 +136,31 @@ fn source(part: &str) -> &'static str {
         "UF4007" => VISHAY_UF400X,
         "BAT54" => ONSEMI_BAT54,
         "1N4728A" | "1N4733A" | "1N4742A" => ZENER_47XX,
+        p if TABLE_ZENERS.iter().any(|z| z.0 == p) => VISHAY_47XX,
         "BPW34" => VISHAY_BPW34,
         _ => ONSEMI_400X,
     }
 }
+
+/// The zeners made from Vishay's table (document 85816, page 2): part, VZ nom (V), IZT1 (mA), IZT2 (mA), IR max (µA),
+/// VR (V), ZZT typ (Ω), ZZK max (Ω).
+#[allow(clippy::type_complexity)]
+const TABLE_ZENERS: &[(&str, f64, f64, f64, f64, f64, f64, f64)] = &[
+    ("1N4730A", 3.9, 64.0, 1.0, 50.0, 1.0, 9.0, 400.0),
+    ("1N4731A", 4.3, 58.0, 1.0, 10.0, 1.0, 9.0, 400.0),
+    ("1N4732A", 4.7, 53.0, 1.0, 10.0, 1.0, 8.0, 500.0),
+    ("1N4734A", 5.6, 45.0, 1.0, 10.0, 2.0, 5.0, 600.0),
+    ("1N4735A", 6.2, 41.0, 1.0, 10.0, 3.0, 2.0, 700.0),
+    ("1N4736A", 6.8, 37.0, 1.0, 10.0, 4.0, 3.5, 700.0),
+    ("1N4737A", 7.5, 34.0, 0.5, 10.0, 5.0, 4.0, 700.0),
+    ("1N4738A", 8.2, 31.0, 0.5, 10.0, 6.0, 4.5, 700.0),
+    ("1N4739A", 9.1, 28.0, 0.5, 10.0, 7.0, 5.0, 700.0),
+    ("1N4740A", 10.0, 25.0, 0.25, 10.0, 7.6, 7.0, 700.0),
+    ("1N4744A", 15.0, 17.0, 0.25, 5.0, 11.4, 14.0, 700.0),
+    ("1N4746A", 18.0, 14.0, 0.25, 5.0, 13.7, 20.0, 750.0),
+    ("1N4747A", 20.0, 12.5, 0.25, 5.0, 15.2, 22.0, 750.0),
+    ("1N4749A", 24.0, 10.5, 0.25, 5.0, 18.2, 25.0, 750.0),
+];
 
 fn rows() -> Vec<Row> {
     let mut v = vec![];
@@ -330,6 +352,15 @@ fn rows() -> Vec<Row> {
         v.push(Row { part, item: "動抵抗 ZZK (1 mA)".into(), ds: [None, None, Some(zzk)], unit: "Ω", at: "表の max".into(), measure: Box::new(move || zz(part, 1e-3)), tol: None });
         v.push(Row { part, item: format!("逆電流 ({vr} V)"), ds: [None, None, Some(irmax)], unit: "µA", at: "IR: 表の max".into(), measure: Box::new(move || ir(part, vr) * 1e6), tol: None });
         v.push(Row { part, item: "接合容量 (0 V)".into(), ds: [None, Some(c0), None], unit: "pF", at: "onsemi の図 9 (グラフから読んだ。降伏の裾の電流があるので 1 kΩ 越しに測る)".into(), measure: Box::new(move || cap_r(part, 0.0, c0 * 1e-12, 1e3) * 1e12), tol: Some(0.15 * c0) });
+    }
+    // the zeners made from Vishay's table alone: VZ at IZT, ZZT (typ), ZZK at IZK (max), VF at 200 mA (max), IR at VR (max)
+    for &(part, vnom, izt, izk, irmax, vr, zzt, zzk) in TABLE_ZENERS {
+        let (izt, izk) = (izt * 1e-3, izk * 1e-3);
+        v.push(Row { part, item: format!("ツェナー電圧 ({} mA)", izt * 1e3), ds: [Some(vnom * 0.95), Some(vnom), Some(vnom * 1.05)], unit: "V", at: "VZ: 表の公称 (±5 %) と試験電流 IZT1".into(), measure: Box::new(move || vz(part, izt)), tol: Some(0.01 * vnom) });
+        v.push(Row { part, item: format!("動抵抗 ZZT ({} mA)", izt * 1e3), ds: [None, Some(zzt), None], unit: "Ω", at: "表の typ (1 kHz)".into(), measure: Box::new(move || zz(part, izt)), tol: Some(0.1 * zzt) });
+        v.push(Row { part, item: format!("動抵抗 ZZK ({} mA)", izk * 1e3), ds: [None, None, Some(zzk)], unit: "Ω", at: "表の max (IZT2)".into(), measure: Box::new(move || zz(part, izk)), tol: None });
+        v.push(Row { part, item: "順方向電圧 (200 mA)".into(), ds: [None, None, Some(1.2)], unit: "V", at: "VF: 絶対最大定格の表の max".into(), measure: Box::new(move || vf(part, 0.2)), tol: Some(0.02) });
+        v.push(Row { part, item: format!("逆電流 ({vr} V)"), ds: [None, None, Some(irmax)], unit: "µA", at: "IR: 表の max".into(), measure: Box::new(move || ir(part, vr) * 1e6), tol: None });
     }
     // BPW34: the light current, the short-circuit current, the open-circuit voltage, the dark current, the capacitance (the table)
     v.push(Row { part: "BPW34", item: "光電流 Ira (1 mW/cm²)".into(), ds: [Some(40.0), Some(50.0), None], unit: "µA", at: "VR = 5 V (表。図 3 は光の強さに比例)".into(), measure: Box::new(|| lit("BPW34", 1.0, 5.0) * 1e6), tol: Some(5.0) });

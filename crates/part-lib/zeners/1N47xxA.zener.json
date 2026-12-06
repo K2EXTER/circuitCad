@@ -1,0 +1,23 @@
+{
+  "maker": "Vishay",
+  "series": "1N4728A〜1N4761A",
+  "part_prefix": "1N47",
+  "datasheet": "https://www.vishay.com/docs/85816/1n4728a.pdf",
+  "source": "Vishay 1N4728A〜1N4761A データシート (Document Number 85816, Rev. 2.7, 2024-11)",
+  "checked": "2026-12-06",
+  "power_w": 1.3,
+  "power_note": "リードの本体から 4 mm の所を周囲の温度に保ったとき",
+  "theta_ja": 110,
+  "vf": [1.2, 0.2],
+  "tol_pct": 5,
+  "tj_max": 175,
+  "package": "DO-41",
+  "footprint": "D_DO-41_P10.16",
+  "pitch": 10.16,
+  "pad": 2.0,
+  "drill": 1.0,
+  "bundle": [
+    "1N4730A", "1N4731A", "1N4732A", "1N4734A", "1N4735A", "1N4736A", "1N4737A",
+    "1N4738A", "1N4739A", "1N4740A", "1N4744A", "1N4746A", "1N4747A", "1N4749A"
+  ]
+}

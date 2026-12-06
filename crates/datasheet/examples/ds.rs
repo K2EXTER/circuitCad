@@ -170,6 +170,9 @@ fn main() -> Result<(), String> {
             for r in datasheet::lineup::electrolytic(&tables).iter().take(12) {
                 println!("{} {}µF {:?}V {}x{} tanδ {:?} Z {:?} ripple {:?} A", r.part, r.cap_uf, r.volts, r.d_mm, r.l_mm, r.tan_d, r.impedance, r.ripple_a);
             }
+            for r in datasheet::lineup::zener(&tables).iter().take(40) {
+                println!("{} VZ {} IZT {:?} ZZT {:?}{} ZZK {:?} IZK {:?} IR {:?} VR {:?} IZM {:?}", r.part, r.vz, r.izt, r.zzt, if r.zzt_typ { " typ" } else { "" }, r.zzk, r.izk, r.ir, r.vr, r.izm);
+            }
         }
         "rev" => {
             // ds rev FILE: the revision and date, and the table values a part keeps

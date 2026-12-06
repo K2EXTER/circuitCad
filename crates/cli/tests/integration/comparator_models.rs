@@ -1,11 +1,11 @@
-//! The bundled comparator models (LM393, LM339) measured the way their data sheets measure them, next to the data sheets'
+//! The bundled comparator models (LM393, LM339, LM393B, LM2903B) measured the way their data sheets measure them, next to the data sheets'
 //! numbers (docs/model-policy.md, section 5). Runs the commands of `ccad` on small test circuits (`common::ccad`).
 //!
 //! `comparator_models_match_their_data_sheets` fails when a model leaves its data sheet by more than the row's tolerance.
 //! `cargo test -p cli --test integration -- --ignored write_comparator_model_report` writes `docs/models/comparators.md`
 //! and the tables shown next to the parts (`crates/part-lib/model_checks.json`).
-//! The models are written by `ccad fit` from the typ values in `crates/part-lib/fits/LM393_SOIC-8.fit.json` and
-//! `LM339_SOIC-14.fit.json` (`part_lib::fit::comparator`).
+//! The models are written by `ccad fit` from the typ values in `crates/part-lib/fits/LM393_SOIC-8.fit.json`,
+//! `LM339_SOIC-14.fit.json`, `LM393B_SOIC-8.fit.json` and `LM2903B_SOIC-8.fit.json` (`part_lib::fit::comparator`).
 
 use super::checks;
 
@@ -27,8 +27,29 @@ fn powered(part: &str, reference: f64) -> String {
     format!("new\nadd {part} as=U1\nadd V 5 as=VCC\nadd V {reference} as=VR\nnet VDD VCC.+ U1.VCC\nnet REF VR.+ U1.IN-\nnet GND VCC.- VR.- U1.GND\n")
 }
 
-/// The input offset the model carries (typ): the response times are measured with the overdrive from the real threshold.
-const VOS: f64 = 2e-3;
+/// What each bundled comparator's table gives (VCC = 5 V, 25 °C).
+struct Table {
+    part: &'static str,
+    /// The input offset the model carries (typ, V): the response times are measured with the overdrive from the real threshold.
+    vos: f64,
+    vos_max: f64,
+    /// The input bias current, typ and max (nA)
+    ib: (f64, f64),
+    /// The response time to a 5 mV overdrive (µs)
+    t_od: f64,
+    /// VOL typ at 4 mA (V), IOL typ at 1.5 V (mA)
+    vol: f64,
+    iol: Option<f64>,
+    /// ICC typ / max of one comparator (µA)
+    iq: (f64, f64),
+}
+
+const TABLES: [Table; 4] = [
+    Table { part: "LM393", vos: 2e-3, vos_max: 5e-3, ib: (25.0, 250.0), t_od: 1.3, vol: 0.13, iol: None, iq: (225.0, 500.0) },
+    Table { part: "LM339", vos: 2e-3, vos_max: 5e-3, ib: (25.0, 250.0), t_od: 1.3, vol: 0.15, iol: Some(16.0), iq: (200.0, 500.0) },
+    Table { part: "LM393B", vos: 0.37e-3, vos_max: 2.5e-3, ib: (3.5, 25.0), t_od: 1.0, vol: 0.11, iol: Some(21.0), iq: (200.0, 300.0) },
+    Table { part: "LM2903B", vos: 0.37e-3, vos_max: 2.5e-3, ib: (3.5, 25.0), t_od: 1.0, vol: 0.11, iol: Some(21.0), iq: (200.0, 300.0) },
+];
 
 /// The response time (µs) from IN+ stepping `from` → `to` (IN- at `reference`) to the output crossing 1.4 V, pulled up to
 /// 5 V through 5.1 kΩ with 15 pF (TI's test circuit).
@@ -87,31 +108,32 @@ struct Row {
 fn source(part: &str) -> &'static str {
     match part {
         "LM393" => "TI LMx93x・LM2903x データシート (JAJSIA8AH、2025-04 改訂) の 5.8 節 (LM393) と 5.11 節。VCC = 5 V、25 °C",
+        "LM393B" => "TI LMx93x・LM2903x データシート (JAJSIA8AH、2025-04 改訂) の 5.5 節 (LM393B) と 5.7 節。VS = 5 V、25 °C",
+        "LM2903B" => "TI LMx93x・LM2903x データシート (JAJSIA8AH、2025-04 改訂) の 5.6 節 (LM2903B) と 5.7 節。VS = 5 V、25 °C",
         _ => "TI LM139/LM239/LM339/LM2901 データシート (SLCS006Z、2025-05 改訂) の 6.10 節 (LM339) と 6.14 節。VCC = 5 V、25 °C",
     }
 }
 
 fn rows() -> Vec<Row> {
     let mut v = vec![];
-    // (part, VOL typ at 4 mA, IOL typ at 1.5 V, ICC typ / max of one comparator in µA)
-    let parts: [(&'static str, f64, Option<f64>, (f64, f64)); 2] = [("LM393", 0.13, None, (225.0, 500.0)), ("LM339", 0.15, Some(16.0), (200.0, 500.0))];
-    for (part, vol_typ, iol_typ, (iq, iq_max)) in parts {
+    for t in &TABLES {
+        let Table { part, vos, vos_max, ib, t_od, vol: vol_typ, iol: iol_typ, iq: (iq, iq_max) } = *t;
         let r = 0.5;
-        let th = r + VOS;
+        let th = r + vos;
         let timing = "5.1 kΩ で 5 V に引き上げ、15 pF、出力が 1.4 V を越えるまで";
         for (item, from, to, rf, typ) in [
-            ("応答時間 (出力 High → Low)", th + 0.095, th - 0.005, r, 1.3),
-            ("応答時間 (出力 Low → High)", th - 0.095, th + 0.005, r, 1.3),
+            ("応答時間 (出力 High → Low)", th + 0.095, th - 0.005, r, t_od),
+            ("応答時間 (出力 Low → High)", th - 0.095, th + 0.005, r, t_od),
             ("応答時間 TTL (出力 High → Low)", 3.0, 0.0, 1.4, 0.3),
             ("応答時間 TTL (出力 Low → High)", 0.0, 3.0, 1.4, 0.3),
         ] {
-            let what = if typ > 1.0 { "100 mV の入力のステップ、5 mV のオーバードライブ (切り替わり点から)" } else { "TTL の入力 (0 ↔ 3 V、基準 1.4 V)" };
+            let what = if typ > 0.5 { "100 mV の入力のステップ、5 mV のオーバードライブ (切り替わり点から)" } else { "TTL の入力 (0 ↔ 3 V、基準 1.4 V)" };
             v.push(Row { part, item: item.into(), ds: [None, Some(typ), None], unit: "µs", at: format!("{what}。{timing}。表は向きを分けない"), measure: Box::new(move || response(part, from, to, rf)), tol: Some(0.2 * typ) });
         }
         v.push(Row { part, item: "Low の出力電圧 (4 mA)".into(), ds: [None, Some(vol_typ), Some(0.4)], unit: "V", at: "VOL: IOL = 4 mA (表)".into(), measure: Box::new(move || vol(part, 4e-3)), tol: Some(0.01) });
         v.push(Row { part, item: "Low の出力電流 (1.5 V)".into(), ds: [Some(6.0), iol_typ, None], unit: "mA", at: format!("IOL: VOL = 1.5 V (表{})", if iol_typ.is_none() { "は min だけ。モデルは LM339 の typ 16 mA" } else { "" }), measure: Box::new(move || iol(part, 1.5)), tol: iol_typ.map(|t| 0.1 * t) });
-        v.push(Row { part, item: "入力オフセット".into(), ds: [None, Some(2.0), Some(5.0)], unit: "mV", at: "VIO: 出力が 2.5 V を越える IN+ − IN− (表)".into(), measure: Box::new(move || threshold(part)), tol: Some(0.2) });
-        v.push(Row { part, item: "入力バイアス電流".into(), ds: [None, Some(25.0), Some(250.0)], unit: "nA", at: "IIB: ピンから出る向き (表)".into(), measure: Box::new(move || input_and_supply(part).0), tol: Some(1.0) });
+        v.push(Row { part, item: "入力オフセット".into(), ds: [None, Some(vos * 1e3), Some(vos_max * 1e3)], unit: "mV", at: "VIO: 出力が 2.5 V を越える IN+ − IN− (表)".into(), measure: Box::new(move || threshold(part)), tol: Some(0.1 * vos * 1e3) });
+        v.push(Row { part, item: "入力バイアス電流".into(), ds: [None, Some(ib.0), Some(ib.1)], unit: "nA", at: "IIB: ピンから出る向き (表)".into(), measure: Box::new(move || input_and_supply(part).0), tol: Some(0.04 * ib.0) });
         v.push(Row { part, item: "電源電流 (1 回路)".into(), ds: [None, Some(iq), Some(iq_max)], unit: "µA", at: "ICC: 無負荷、表の全部の回路の値を回路の数で割った".into(), measure: Box::new(move || input_and_supply(part).1), tol: Some(0.05 * iq) });
     }
     v
@@ -181,7 +203,7 @@ fn write_comparator_model_report() {
          `crates/cli/tests/integration/comparator_models.rs` が作る表(`cargo test -p cli --test integration -- --ignored write_comparator_model_report`)。\
          方針は `docs/model-policy.md`、モデルを作るのは `ccad fit`(`kind: comparator`、データシートの typ の値は `crates/part-lib/fits/` にある)。\n\n\
          - モデルの値は、データシートの条件に近い回路で circuitCad のシミュレータが測ったもの (VCC = 5 V)。\n\
-         - 応答時間は、表は向きを分けないので、出力が下がる向きと上がる向きの両方を並べた。オーバードライブは、モデルのオフセット 2 mV を足した本当の切り替わり点から測る。\n\
+         - 応答時間は、表は向きを分けないので、出力が下がる向きと上がる向きの両方を並べた。オーバードライブは、モデルのオフセット (2 mV、B 版は 0.37 mV) を足した本当の切り替わり点から測る。\n\
          - 「差」はモデル − typ(typ が無い行は max)。合格の幅はテストの各行(応答時間は ±20 %)。\n{body}"
     );
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/models/comparators.md");

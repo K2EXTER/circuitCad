@@ -65,6 +65,13 @@ impl SchEditor {
         }
     }
 
+    /// The open new-part form's name (`--form-name`: the part number a data sheet's table is read for).
+    pub fn name_form(&mut self, name: &str) {
+        if let Some(f) = self.form.as_mut() {
+            f.name = name.to_string();
+        }
+    }
+
     /// Searches the data sheet window of the open new-part form (`--form-find <text>`).
     /// The data sheet window's reading guide at step `k` (from 1; `--form-guide`, Q10).
     pub fn guide_in_form_pdf(&mut self, k: usize) {
@@ -235,14 +242,14 @@ impl SchEditor {
                 }
                 "darlington" => f.darlington_example_and_fit(),
                 // the thermistor (--new-part resistor), crystal and TVS (--new-part diode) boxes, the model put into ②
-                "ntc" | "crystal" | "tvs" | "tvs-pdf" | "relay" | "zener" | "comparator" => {
+                "ntc" | "crystal" | "tvs" | "tvs-pdf" | "relay" | "zener" | "comparator" | "zener-pdf" | "comparator-pdf" => {
                     use crate::part_form::simple_kinds::Simple;
                     let k = match what {
                         "ntc" => Simple::Ntc,
                         "crystal" => Simple::Crystal,
                         "relay" => Simple::Relay,
-                        "zener" => Simple::Zener,
-                        "comparator" => Simple::Comparator,
+                        "zener" | "zener-pdf" => Simple::Zener,
+                        "comparator" | "comparator-pdf" => Simple::Comparator,
                         _ => Simple::Tvs,
                     };
                     match what {
@@ -259,6 +266,8 @@ impl SchEditor {
                     }
                     if what == "tvs-pdf" {
                         f.tvs_from_pdf_and_make();
+                    } else if what.ends_with("-pdf") {
+                        f.simple_from_pdf_and_make(k);
                     } else {
                         f.simple_example_and_make(k);
                     }

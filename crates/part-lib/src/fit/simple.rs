@@ -246,6 +246,9 @@ pub struct ZenerSpec {
     /// The capacitance at 0 V (F).
     #[serde(default)]
     pub cj: Option<f64>,
+    /// The table's ZZT is typical (Vishay), else a maximum (onsemi, Diodes). Said in the model's notes only.
+    #[serde(default)]
+    pub zzt_typ: bool,
 }
 
 pub(super) fn fit_zener(s: &ZenerSpec) -> Result<Out, String> {
@@ -257,19 +260,29 @@ pub(super) fn fit_zener(s: &ZenerSpec) -> Result<Out, String> {
     }
     let mut notes = vec![];
     // the breakdown: V = BV + NBV·VT·ln(I / IBV) + RS·I, so the dynamic resistance is NBV·VT / I + RS
+    // a knee the slope cannot reach exactly: ZZK is then a bound (the table's maximum) the model stays under
+    let mut knee_bound = false;
     let (nbvt, rs) = match s.zzk {
         Some((zzk, izk)) => {
             if !(zzk > s.zzt && izk > 0.0 && izk < s.izt) {
                 return Err("膝の動抵抗 ZZK は ZZT より大きく、その電流 IZK は IZT より小さいはずです (表の値と単位を確かめてください)".into());
             }
             let nbvt = (zzk - s.zzt) / (1.0 / izk - 1.0 / s.izt);
-            let rs = s.zzt - nbvt / s.izt;
-            if rs > 0.0 {
+            // a series resistance that is rounding's leftover (1N4740A: 9e-16 Ω) is none: a resistance that small makes
+            // the simulator's matrix singular
+            let rs = Some(s.zzt - nbvt / s.izt).filter(|r| r.abs() > 1e-6 * s.zzt).unwrap_or(0.0);
+            if rs >= 0.0 {
                 (nbvt, rs)
             } else {
-                // one slope cannot be both: the middle of the two on the data sheet's logarithmic scale, no series resistance
-                notes.push("降伏の傾きが 1 つ (NBV) の形では、膝の動抵抗 ZZK と試験電流の動抵抗 ZZT を同時には合わせきれないので、2 つの中ほどに合わせました (表の値はどちらも最大値です)".into());
-                ((0.5 * ((zzk * izk).ln() + (s.zzt * s.izt).ln())).exp(), 0.0)
+                // one slope cannot be both: the test current's ZZT (where the part is used), and the knee below the table's
+                // ZZK, which is a maximum (an earlier version took the middle of the two and missed ZZT by up to +190 %)
+                knee_bound = true;
+                notes.push(format!(
+                    "降伏の傾きが 1 つ (NBV) の形では、膝の動抵抗 ZZK と試験電流の動抵抗 ZZT を同時には合わせきれないので、ZZT{} に合わせ、ZZK (表の最大値) は超えない側にしました (モデルの膝の動抵抗 {} Ω)",
+                    if s.zzt_typ { " (表の代表値)" } else { "" },
+                    g(s.zzt * s.izt / izk, 3)
+                ));
+                (s.zzt * s.izt, 0.0)
             }
         }
         None => {
@@ -307,7 +320,8 @@ pub(super) fn fit_zener(s: &ZenerSpec) -> Result<Out, String> {
     let zz = |i: f64| nbvt / i + rs;
     let mut rows = vec![row("VZ", format!("IZT = {}", amps(s.izt)), s.vz, bv + rs * s.izt, "V"), row("ZZT", format!("IZT = {}", amps(s.izt)), s.zzt, zz(s.izt), "Ω")];
     if let Some((zzk, izk)) = s.zzk {
-        rows.push(row("ZZK", format!("IZK = {}", amps(izk)), zzk, zz(izk), "Ω"));
+        let r = row("ZZK", format!("IZK = {}", amps(izk)), zzk, zz(izk), "Ω");
+        rows.push(Row { compare_only: knee_bound && zz(izk) <= zzk, ..r });
     }
     if let Some((vf, i_f)) = s.vf {
         rows.push(row("VF", format!("IF = {}", amps(i_f)), vf, n * VT * (i_f / IS + 1.0).ln() + rs * i_f, "V"));
@@ -321,7 +335,11 @@ pub(super) fn fit_zener(s: &ZenerSpec) -> Result<Out, String> {
     }
     let limits = vec![
         format!("表の値だけから作ったツェナーダイオードのモデルです (VZ = {} V を IZT = {} で、降伏の傾き NBV = {}、直列抵抗 {} Ω)。", g(s.vz, 4), amps(s.izt), g(nbvt / VT, 3), g(rs, 3)),
-        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。".into(),
+        if s.zzt_typ {
+            "動抵抗 ZZT は表の代表値 (typ)、ZZK は最大値です。膝の近く (小さい電流) では、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。".into()
+        } else {
+            "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。".into()
+        },
         "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。".into(),
         LAST_WORD.into(),
     ];
@@ -487,16 +505,17 @@ mod tests {
     }
 
     /// 1N4733A's table (5.1 V at 49 mA, ZZT 7 Ω, ZZK 550 Ω at 1 mA, VF 1.2 V at 200 mA, IR 10 µA at 1 V): the zener
-    /// voltage is the table's; one slope cannot hold both dynamic resistances, so each lands within a third and a note
-    /// says so. A part whose two resistances one slope can hold (with a series resistance) gets both.
+    /// voltage is the table's; one slope cannot hold both dynamic resistances, so it holds ZZT and stays under ZZK (a
+    /// maximum), and a note says so. A part whose two resistances one slope can hold (with a series resistance) gets both.
     #[test]
     fn a_zener_from_its_table_holds_the_voltage_and_says_what_it_cannot() {
-        let s = ZenerSpec { common: common("Z5V1"), vz: 5.1, izt: 49e-3, zzt: 7.0, zzk: Some((550.0, 1e-3)), vf: Some((1.2, 0.2)), ir: Some((10e-6, 1.0)), cj: None };
+        let s = ZenerSpec { common: common("Z5V1"), vz: 5.1, izt: 49e-3, zzt: 7.0, zzk: Some((550.0, 1e-3)), vf: Some((1.2, 0.2)), ir: Some((10e-6, 1.0)), cj: None, zzt_typ: false };
         let f = fit(&Spec::Zener(s.clone())).unwrap();
         assert_eq!(f.rows.len(), 5);
         assert!(f.rows[0].error_pct().abs() < 0.1 && f.rows[3].error_pct().abs() < 1.0, "{:?}", f.rows);
-        assert!(f.rows[1].error_pct().abs() < 35.0 && f.rows[2].error_pct().abs() < 35.0, "{:?}", f.rows);
-        assert!(f.notes.iter().any(|n| n.contains("中ほど")), "{:?}", f.notes);
+        assert!(f.rows[1].error_pct().abs() < 1.0, "{:?}", f.rows);
+        assert!(f.rows[2].compare_only && f.rows[2].model < 550.0 && f.rows[2].model > 300.0, "{:?}", f.rows);
+        assert!(f.notes.iter().any(|n| n.contains("超えない側")), "{:?}", f.notes);
         assert!(f.text.starts_with(".subckt Z5V1 a k") && f.text.contains("BV=5.1 "), "{}", f.text);
         // ZZT 20 Ω at 5 mA, ZZK 60 Ω at 1 mA: NBV·VT = 50 mV, RS = 10 Ω
         let small = ZenerSpec { izt: 5e-3, zzt: 20.0, zzk: Some((60.0, 1e-3)), vf: Some((0.9, 10e-3)), ..s.clone() };

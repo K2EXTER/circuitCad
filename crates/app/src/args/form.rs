@@ -26,6 +26,10 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     if let Some(f) = a.val("--form-pdf") {
         app.sch.load_pdf_into_form(std::path::Path::new(f));
     }
+    // --form-name <part number>: the form's name (the row or the table a data sheet is read for)
+    if let Some(n) = a.val("--form-name") {
+        app.sch.name_form(n);
+    }
     if let Some(t) = a.val("--form-find") {
         app.sch.find_in_form_pdf(t);
     }
@@ -110,9 +114,9 @@ pub(super) fn apply(app: &mut App, a: &Args) {
         app.sch.lineup_in_form(a.after("--form-lineup").unwrap_or(""));
     }
     // --form-opto-example (--new-part ic) / --form-photodiode-example (--new-part diode) / --form-darlington-example (--new-part npn) /
-    // --form-ntc-example (--new-part resistor) / --form-crystal-example / --form-tvs-example (--new-part diode) / --form-zener-example (--new-part zener) / --form-comparator-example (--new-part comparator) / --form-tvs-pdf (its table) / --form-relay-example (--new-part ic) /
+    // --form-ntc-example (--new-part resistor) / --form-crystal-example / --form-tvs-example (--new-part diode) / --form-zener-example (--new-part zener) / --form-comparator-example (--new-part comparator) / --form-tvs-pdf, --form-zener-pdf, --form-comparator-pdf (their tables) / --form-relay-example (--new-part ic) /
     // --form-reference-example / --form-setldo-example / --form-buck-example (--new-part ic: the REF5025, LT3045 or TPS62933 example with its pins)
-    for (flag, what) in [("--form-opto-example", "opto"), ("--form-photodiode-example", "photodiode"), ("--form-darlington-example", "darlington"), ("--form-ntc-example", "ntc"), ("--form-crystal-example", "crystal"), ("--form-tvs-example", "tvs"), ("--form-zener-example", "zener"), ("--form-comparator-example", "comparator"), ("--form-tvs-pdf", "tvs-pdf"), ("--form-relay-example", "relay"), ("--form-reference-example", "reference"), ("--form-setldo-example", "setldo"), ("--form-buck-example", "buck")] {
+    for (flag, what) in [("--form-opto-example", "opto"), ("--form-photodiode-example", "photodiode"), ("--form-darlington-example", "darlington"), ("--form-ntc-example", "ntc"), ("--form-crystal-example", "crystal"), ("--form-tvs-example", "tvs"), ("--form-zener-example", "zener"), ("--form-comparator-example", "comparator"), ("--form-tvs-pdf", "tvs-pdf"), ("--form-zener-pdf", "zener-pdf"), ("--form-comparator-pdf", "comparator-pdf"), ("--form-relay-example", "relay"), ("--form-reference-example", "reference"), ("--form-setldo-example", "setldo"), ("--form-buck-example", "buck")] {
         if a.has(flag) {
             app.sch.linear_in_form(what);
         }

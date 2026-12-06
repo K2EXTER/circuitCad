@@ -1,11 +1,12 @@
 //! `lineup FILE.pdf [series=FILE.elcap.json] [pick=PN,PN|bundle|all] [write] [dir=DIR]`: the lineup table of an
 //! aluminium electrolytic capacitor's data sheet (`datasheet::lineup`), and the parts made from its rows with the series'
-//! tables (`part_lib::elcap`); a power inductor's table when there is no capacitor's (`part_lib::coil`). Without `pick`
+//! tables (`part_lib::elcap`); a power inductor's table when there is no capacitor's (`part_lib::coil`), else a zener
+//! diode's (`part_lib::zener`). Without `pick`
 //! it lists the rows; `write` puts the picked parts into `DIR` (default: the session's library) and loads them.
 
 use crate::Res;
 use crate::session::{obj, opt, options};
-use part_lib::{coil, elcap};
+use part_lib::{coil, elcap, zener};
 use serde_json::json;
 use std::path::PathBuf;
 
@@ -38,7 +39,65 @@ pub fn coil_row(r: &datasheet::lineup::InductorRow) -> coil::Row {
     coil::Row { part: r.part.clone(), l_uh: r.l_uh, tol_pct: r.tol_pct, dcr_ohm: r.dcr_ohm, dcr_max: r.dcr_max, i_rms: r.i_rms, i_sat: r.i_sat, srf_hz: r.srf_hz, q: r.q, q_hz: r.q_hz }
 }
 
+/// A zener diode's row read off the PDF as the part maker takes it.
+pub fn zener_row(r: &datasheet::lineup::ZenerRow) -> zener::Row {
+    zener::Row { part: r.part.clone(), vz: r.vz, izt: r.izt, izk: r.izk, zzt: r.zzt, zzt_typ: r.zzt_typ, zzk: r.zzk, ir: r.ir, vr: r.vr, izm: r.izm }
+}
+
 impl crate::session::Session {
+    /// `lineup` for a zener diode's table: the rows, or the picked parts made with the series' table (`zeners/`).
+    fn lineup_zeners(&mut self, rows: Vec<zener::Row>, words: &[String], kv: &[(String, String)]) -> Res {
+        let series = match opt(kv, "series") {
+            Some(p) => Some(zener::Series::load(&PathBuf::from(p))?),
+            None => rows.iter().find_map(|r| zener::Series::for_part(&r.part)),
+        };
+        let mut out = json!({"kind": "zener", "rows": rows.len(), "series": series.as_ref().map(|s| format!("{} {}", s.maker, s.series))});
+        let Some(pick) = opt(kv, "pick") else {
+            let listed: Vec<_> = rows.iter().map(|r| json!({"part": r.part, "vz": r.vz, "izt": r.izt, "zzt": r.zzt, "zzt_typ": r.zzt_typ, "zzk": r.zzk, "izk": r.izk, "ir": r.ir, "vr": r.vr, "izm": r.izm})).collect();
+            out["list"] = json!(listed);
+            return Ok(obj(out));
+        };
+        let s = series.ok_or("ツェナーのシリーズの表 (series=FILE.zener.json) がありません。同梱は crates/part-lib/zeners/ を見本に作ってください")?;
+        let names: Vec<String> = match pick {
+            "bundle" => s.bundle.clone(),
+            "all" => rows.iter().map(|r| r.part.clone()).collect(),
+            list => list.split(',').map(|p| p.trim().to_string()).filter(|p| !p.is_empty()).collect(),
+        };
+        let dir = opt(kv, "dir").map(PathBuf::from).unwrap_or_else(|| self.lib_dir.clone());
+        let write = words.iter().any(|w| w.eq_ignore_ascii_case("write"));
+        let (mut made, mut errors) = (vec![], vec![]);
+        for n in &names {
+            let Some(r) = rows.iter().find(|r| r.part.eq_ignore_ascii_case(n)) else {
+                errors.push(format!("{n}: 表にありません"));
+                continue;
+            };
+            match zener::make(&s, r).and_then(|p| Ok((zener::fitted(&s, r)?, p))) {
+                Ok((f, p)) => {
+                    let gaps: Vec<_> = f.rows.iter().map(|x| json!({"item": x.item, "at": x.at, "datasheet": x.datasheet, "model": x.model, "error_pct": x.error_pct(), "compare_only": x.compare_only})).collect();
+                    let mut m = json!({"part": p.name, "model": p.sim.as_ref().map(|m| m.text.clone()), "rows": gaps, "notes": f.notes});
+                    if write {
+                        let path = zener::write(&dir, &s, &p)?;
+                        m["written"] = json!(path.display().to_string());
+                        if dir == self.lib_dir {
+                            let lib = std::sync::Arc::make_mut(&mut self.lib);
+                            match lib.iter_mut().find(|x| x.name == p.name) {
+                                Some(x) => *x = p,
+                                None => lib.push(p),
+                            }
+                        }
+                    }
+                    made.push(m);
+                }
+                Err(e) => errors.push(e),
+            }
+        }
+        out["made"] = json!(made);
+        if !errors.is_empty() {
+            out["errors"] = json!(errors);
+        }
+        Ok(obj(out))
+    }
+
     /// `lineup` for a power inductor's table: the rows, or the picked parts made with the bundled series (`coils/`).
     fn lineup_coils(&mut self, rows: Vec<coil::Row>, words: &[String], kv: &[(String, String)]) -> Res {
         let series = match opt(kv, "series") {
@@ -102,7 +161,11 @@ impl crate::session::Session {
             if !coils.is_empty() {
                 return self.lineup_coils(coils, &words, &kv);
             }
-            return Err(format!("{file}: 型番ごとの行の表 (電解コンデンサは容量・大きさ・型番、コイルはインダクタンスと型番の列) が見つかりませんでした。文字の無い PDF や、列が崩れる PDF は読めません"));
+            let zeners: Vec<zener::Row> = ds.zener_rows().iter().map(zener_row).collect();
+            if !zeners.is_empty() {
+                return self.lineup_zeners(zeners, &words, &kv);
+            }
+            return Err(format!("{file}: 型番ごとの行の表 (電解コンデンサは容量・大きさ・型番、コイルはインダクタンスと型番、ツェナーは VZ と型番の列) が見つかりませんでした。文字の無い PDF や、列が崩れる PDF は読めません"));
         }
         let mut series = match opt(&kv, "series") {
             // a file, or the name of a bundled series ("ZLJ")
