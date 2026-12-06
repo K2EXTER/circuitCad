@@ -151,6 +151,7 @@ fn avr_board(b: sim_core::sketch::Board) -> &'static avr_sim::BoardDef {
     match b {
         sim_core::sketch::Board::Nano => &avr_sim::NANO,
         sim_core::sketch::Board::Mega => &avr_sim::MEGA,
+        sim_core::sketch::Board::Uno => &avr_sim::UNO,
         sim_core::sketch::Board::Tiny85 => &avr_sim::TINY85,
     }
 }
@@ -983,6 +984,29 @@ void loop() {{ delay(100); }}"));
         assert_eq!(lit.len(), 4, "every LED lit in turn: {lit:?}");
         let serial = &live.mcus[0].machine.as_ref().unwrap().serial;
         assert!(serial.lines().count() >= 1, "{serial}");
+    }
+
+    /// The Uno sample: the Uno stays beside the breadboard like the Mega, and the sketch fades the LEDs on D3, D5, D6 in turn.
+    #[test]
+    fn the_uno_fades_its_leds_in_turn() {
+        let e = sample("arduino_uno.schjson");
+        let l = sch_core::breadboard::auto_layout(&e.sch);
+        let beside = l.off_board.iter().find(|o| o.refdes == "U1").expect("the Uno beside the board");
+        // D3, D5, D6, A0, 5V, GND: 6 of its 32 pins
+        assert_eq!(beside.pins.len(), 6, "{:?}", beside.pins);
+        let mut live = with_sketch(&e);
+        assert!(live.error.is_none(), "{:?}", live.error);
+        assert_eq!(live.mcus[0].board, sim_core::sketch::Board::Uno);
+        let mut lit = std::collections::BTreeSet::new();
+        for _ in 0..60 {
+            live.advance(0.05);
+            for d in ["D1", "D2", "D3"] {
+                if live.current(d).unwrap_or(0.0) > 2e-3 {
+                    lit.insert(d);
+                }
+            }
+        }
+        assert_eq!(lit.len(), 3, "every LED lit in turn: {lit:?}");
     }
 
     /// The SHT31 sample (W5 ⑤): avr-sim's test firmware reading the sensor over I2C (tests/firmware/sht3x.ino: "t=… rh=…" every

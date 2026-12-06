@@ -66,6 +66,11 @@
 - Mega はブレッドボードに差さらない: `breadboard::is_board_beside` (モデルが `BOARDS_BESIDE`) で、ボードの外に置き、ほかの部品とつながるピンだけジャンパー線 (86 本全部は引かない)。5V・3V3 のピンのネットはレールの電源になる。外の箱はピンの数だけ高く (`canvas.rs` の `off_box`・`off_pin`)、ピンは名前で出す (D22・A8。電源の + − は今までどおり)。
 - サンプル `arduino_mega` (D22・D24・D26・D28 の LED と A8 のボリューム、流れる光)。試験 `the_mega_runs_a_light_along_its_leds` (`live.rs`: 外の箱のピンが 7 本、4 つの LED が順に点く)。
 
+## Arduino Uno (2026-12-06)
+
+- 部品 `ARDUINO_UNO` (32 ピン、Mega と同じ形のモデル)。`sim_core::sketch::Board::Uno` (FQBN `arduino:avr:uno`、A0 は 14、アナログは 6 本、I²C と PWM は Nano と同じ)、`avr_sim::UNO`。`BOARDS_BESIDE` に足したので、試作のタブではボードの横に置く。
+- サンプル `arduino_uno`、試験 `the_uno_fades_its_leds_in_turn`。
+
 ## 本物のマイコンの命令で動かす (W5 (b)、2026-11-26、`crates/avr-sim`・`sch-core/firmware.rs` の `compile_sketch`)
 
 - 板ごとの選択「本物のマイコンの命令で動かす (arduino-cli)」。回路図のシートの設定 `sketch_real` (部品番号の集まり、`tolerance.rs`。ファイルの `"sketch_real"`。CLI の `EXTRA_KEYS` にも) に入れる。

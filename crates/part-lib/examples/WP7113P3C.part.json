@@ -1,0 +1,106 @@
+{
+  "name": "WP7113P3C",
+  "category": "センサ",
+  "description": "フォトトランジスタ 5 mm (透明レンズ、940 nm) WP7113P3C。光が当たるとコレクタからエミッタへ電流が流れる (1 mW/cm² で 2.5 mA typ、光の強さに比例)。ピン C=コレクタ (短い足、平らな側) E=エミッタ + 光量ピン。IRRAD ピンに電圧源をつなぎ、1V = 1mW/cm² として光の強さを与える。Arduino ではコレクタを抵抗で 5 V に引き、コレクタの電圧を analogRead で読む。データシート (Kingbright) の代表特性から作った等価モデル",
+  "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/WP7113P3C.pdf",
+  "prefix": "Q",
+  "pins": [
+    {
+      "number": "C",
+      "name": "C",
+      "side": "top"
+    },
+    {
+      "number": "E",
+      "name": "E",
+      "side": "bottom"
+    },
+    {
+      "number": "L",
+      "name": "IRRAD",
+      "side": "left",
+      "sim_only": true
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "C",
+        "x": 0.0,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.9
+      },
+      {
+        "pin": "E",
+        "x": 2.54,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.9
+      }
+    ]
+  },
+  "footprint_name": "LED_5mm",
+  "height": 8.6,
+  "body": {
+    "shape": "circle",
+    "w": 5.9,
+    "h": 0.0,
+    "mark": "bar",
+    "mark_pin": "C"
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "WP7113P3C",
+    "text": "* IRRAD pin: 1 V = 1 mW/cm2 (940 nm). The photocurrent 5.34e-06 A per mW/cm2 flows from C into the base, the transistor multiplies it\n* (Kingbright WP7113P3C: Collector Current vs. Irradiance and vs. Collector-Emitter Voltage, Ta = 25 C)\n.subckt WP7113P3C c e l\nRl l 0 100Meg\nBph c b I=5.34e-06*max(V(l),0)\nQ1 c b e QPT\n.model QPT NPN(IS=1e-14 BF=400 VAF=30 RC=100 BR=1 CJC=1e-11 CJE=5e-12)\n.ends WP7113P3C",
+    "pins": [
+      "C",
+      "E",
+      "L"
+    ],
+    "limits": [
+      "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Kingbright WP7113P3C データシート (2025)。",
+      "光電流をトランジスタのベースに入れる形です。コレクタ電流は光の強さに比例し (図の 0.02〜5 mW/cm² で傾き 1)、1 mW/cm² で 2.5 mA (VCE = 5 V、表の typ)。0.25・0.5・1 mW/cm² の IC − VCE の図に ±10 % ほどで合わせました。",
+      "扱わないもの: 波長による感度の違い (940 nm の光として)、温度による感度の変化 (図では 0 °C で 0.9 倍・85 °C で 1.3 倍)、応答の速さの詳しい形 (容量は仮の値)。暗電流は表の最大 100 nA より小さく出ます。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Kingbright WP7113P3C データシート (2025)"
+    }
+  },
+  "ratings": {
+    "v_max": 30.0,
+    "p_max": 0.1,
+    "t_max": 85.0,
+    "rows": [
+      {
+        "name": "VCEO",
+        "value": "30 V"
+      },
+      {
+        "name": "VECO",
+        "value": "5 V"
+      },
+      {
+        "name": "光電流 I(ON)",
+        "value": "2.5 mA (typ)・0.5 mA (min)",
+        "condition": "VCE = 5 V、Ee = 1 mW/cm²、940 nm"
+      },
+      {
+        "name": "暗電流 ICEO",
+        "value": "100 nA 以下",
+        "condition": "VCE = 10 V"
+      },
+      {
+        "name": "応答時間",
+        "value": "15 µs (立ち上がり・立ち下がり)",
+        "condition": "VCE = 5 V、IC = 1 mA、RL = 1 kΩ"
+      }
+    ]
+  }
+}

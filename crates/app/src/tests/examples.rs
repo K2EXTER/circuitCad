@@ -4550,6 +4550,74 @@ fn write_arduino_mega_example() {
     std::fs::write(root.join("arduino_mega.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
 }
 
+/// The sketch of the Uno sample: the LEDs on D3, D5, D6 (PWM pins) brighten and dim in turn, the pace set by the knob on A0.
+const ARDUINO_UNO_SKETCH: &str = "// D3・D5・D6 の LED を順に、だんだん明るく・暗くします (analogWrite)。A0 のボリュームで速さが変わります
+const int leds[3] = {3, 5, 6};
+
+void setup() {
+  Serial.begin(9600);
+  for (int k = 0; k < 3; k++) {
+    pinMode(leds[k], OUTPUT);
+  }
+}
+
+void loop() {
+  for (int k = 0; k < 3; k++) {
+    int wait = map(analogRead(A0), 0, 1023, 2, 20);
+    for (int b = 0; b <= 255; b += 15) {
+      analogWrite(leds[k], b);
+      delay(wait);
+    }
+    for (int b = 255; b >= 0; b -= 15) {
+      analogWrite(leds[k], b);
+      delay(wait);
+    }
+  }
+  Serial.println(analogRead(A0));
+}
+";
+
+/// The Arduino Uno sample: three LEDs (330 ohm each) on D3, D5, D6 fading in turn, their pace set by the potentiometer on A0.
+/// The Uno stays beside the breadboard, wired to it like the Mega. `cargo test -p app write_arduino_uno_example -- --ignored`
+#[test]
+#[ignore]
+fn write_arduino_uno_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let uno = library_part("ARDUINO_UNO");
+    let mut s = sch_core::Schematic::default();
+    let u = s.add_custom(uno.symbol(), &uno.default_value(), &uno.footprint_name(), (20, 0), 0);
+    let number = |name: &str| uno.pins.iter().find(|p| p.name == name).map(|p| p.number.clone()).unwrap();
+    let label_pin = |s: &mut sch_core::Schematic, idx: usize, pin: &str, text: &str| {
+        let (_, pt) = s.components[idx].pins().into_iter().find(|(n, _)| n == pin).unwrap();
+        let end = (pt.0 + 3 * (pt.0 - s.components[idx].pos.0).signum(), pt.1);
+        s.wires.push(sch_core::Wire { a: pt, b: end });
+        s.labels.push(sch_core::Label { pos: end, text: text.into() });
+    };
+    label_pin(&mut s, u, &number("GND"), "GND");
+    label_pin(&mut s, u, &number("5V"), "5V");
+    for (k, pin) in ["D3", "D5", "D6"].into_iter().enumerate() {
+        let (out, a) = (format!("L{k}"), format!("A{k}"));
+        label_pin(&mut s, u, &number(pin), &out);
+        let r = s.add(Kind::Resistor, (90, -20 + 20 * k as i32), 1);
+        s.components[r].value = "330".into();
+        super::label_pin(&mut s, r, "1", &out);
+        super::label_pin(&mut s, r, "2", &a);
+        let d = s.add(Kind::Led, (110, -20 + 20 * k as i32), 1);
+        super::label_pin(&mut s, d, "A", &a);
+        super::label_pin(&mut s, d, "K", "GND");
+    }
+    let vr = s.add(Kind::Pot, (-30, 0), 1);
+    s.components[vr].value = "10k POS=30".into();
+    super::label_pin(&mut s, vr, "1", "5V");
+    super::label_pin(&mut s, vr, "2", "KNOB");
+    super::label_pin(&mut s, vr, "3", "GND");
+    label_pin(&mut s, u, &number("A0"), "KNOB");
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { sketches: [(s.components[u].refdes.clone(), ARDUINO_UNO_SKETCH.to_string())].into_iter().collect(), ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("arduino_uno.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
 /// The sketch of the SHT31 sample: the temperature and humidity read over I2C every second, the LED on D13 lit from 28 degrees.
 pub const ARDUINO_SHT31_SKETCH: &str = "// SHT31 (I2C、アドレス 0x44) で温度と湿度を測って、シリアルモニタに出します。
 // 28 ℃ 以上で D13 の LED を点けます (ファンを回す代わり)。試作のタブの「周りの温度」「周りの湿度」で変わります

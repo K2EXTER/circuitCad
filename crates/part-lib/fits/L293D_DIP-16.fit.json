@@ -1,0 +1,118 @@
+{
+  "kind": "hbridge",
+  "part": "L293D_DIP-16",
+  "name": "L293D",
+  "read": "2026-12-06",
+  "source": "TI L293, L293D データシート SLRS008D (2016-01) の 6.5 Electrical Characteristics の typ と 6.3",
+  "url": "https://www.ti.com/lit/ds/symlink/l293.pdf",
+  "description": "4 回路のハーフ H ブリッジ (DC モーター 2 個かステッピングモーター 1 個) 600mA・36V (DIP-16)。Arduino の定番のモータードライバ。EN12 (データシートの 1,2EN) が High の間、1Y・2Y は 1A・2A の通り (High で VCC2 側、Low で GND 側) に動く。出力に電源と GND へのクランプダイオード入り。スイッチがバイポーラなので、上で約 1.4V・下で約 1.2V 落ちる。ロジックの電源 VCC1 (5V) とモーターの電源 VCC2 (4.5〜36V) は別。データシート (TI) の typ と真理値表から作った動作モデル",
+  "cite": "TI L293, L293D データシート SLRS008D",
+  "pins": [
+    "en12",
+    "a1",
+    "y1",
+    "gnd",
+    "gnd",
+    "y2",
+    "a2",
+    "vcc2",
+    "en34",
+    "a3",
+    "y3",
+    "gnd",
+    "gnd",
+    "y4",
+    "a4",
+    "vcc1"
+  ],
+  "vm": "vcc2",
+  "gnd": "gnd",
+  "vcc": "vcc1",
+  "i_vcc": 0.035,
+  "iq": 0.014,
+  "i_off": 0.002,
+  "threshold": 1.9,
+  "bridges": [
+    {
+      "name": "a",
+      "out1": "y1",
+      "out2": "y2",
+      "inputs": {
+        "en": "en12",
+        "in1": "a1",
+        "in2": "a2"
+      }
+    },
+    {
+      "name": "b",
+      "out1": "y3",
+      "out2": "y4",
+      "inputs": {
+        "en": "en34",
+        "in1": "a3",
+        "in2": "a4"
+      }
+    }
+  ],
+  "logic": [
+    {
+      "when": {
+        "en": 1,
+        "in1": 0,
+        "in2": 0
+      },
+      "out": "LL"
+    },
+    {
+      "when": {
+        "en": 1,
+        "in1": 0,
+        "in2": 1
+      },
+      "out": "LH"
+    },
+    {
+      "when": {
+        "en": 1,
+        "in1": 1,
+        "in2": 0
+      },
+      "out": "HL"
+    },
+    {
+      "when": {
+        "en": 1,
+        "in1": 1,
+        "in2": 1
+      },
+      "out": "HH"
+    }
+  ],
+  "switches": {
+    "type": "bipolar",
+    "hs": [
+      [
+        0.6,
+        1.4
+      ]
+    ],
+    "ls": [
+      [
+        0.6,
+        1.2
+      ]
+    ],
+    "clamp": [
+      0.6,
+      1.3
+    ]
+  },
+  "remarks": [
+    "6.5: VOH = VCC2 - 1.4 V typ and VOL 1.2 V typ, at 0.6 A for the L293D (at 1 A for the L293, the same typ): one point each side, taken as a Darlington's two junctions (N = 2)",
+    "6.5: VOKH = VCC2 + 1.3 V and VOKL 1.3 V at 0.6 A (L293D only): the clamp diodes to VCC2 and GND",
+    "6.3: VIH 2.3 V min, VIL 1.5 V max: the threshold is 1.9 V between. Inputs and EN take a few uA, no pull-down",
+    "6.5: ICC1 (VCC1) 35 mA with all outputs low, 13 with them high, 8 at high impedance: the model takes 35 mA. ICC2 (VCC2) 14 mA all high, 2 mA low or high impedance: the model takes 14 mA enabled, 2 mA off",
+    "the four half bridges as two bridges: 1Y, 2Y follow 1A, 2A while 1,2EN is high (3Y, 4Y with 3,4EN); EN low leaves the outputs off (high impedance)",
+    "GND pins 4, 5, 12, 13 are the heat sink too: the repeated gnd ports tied inside"
+  ]
+}

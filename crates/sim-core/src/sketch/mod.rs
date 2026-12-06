@@ -24,18 +24,21 @@ pub enum Board {
     Nano,
     /// Arduino Mega 2560 (ATmega2560): D0..D53, A0..A15.
     Mega,
+    /// Arduino Uno (ATmega328P like the Nano): D0..D13, A0..A5.
+    Uno,
     /// ATtiny85 as ATTinyCore numbers it: 0..5 are PB0..PB5; A0..A3 are other names of 5, 2, 4, 3 (W5 ③).
     Tiny85,
 }
 
 impl Board {
-    pub const ALL: [Board; 3] = [Board::Nano, Board::Mega, Board::Tiny85];
+    pub const ALL: [Board; 4] = [Board::Nano, Board::Mega, Board::Uno, Board::Tiny85];
 
     /// The part's model in the library (`ARDUINO_NANO`).
     pub fn model(self) -> &'static str {
         match self {
             Board::Nano => "ARDUINO_NANO",
             Board::Mega => "ARDUINO_MEGA",
+            Board::Uno => "ARDUINO_UNO",
             Board::Tiny85 => "ATTINY85",
         }
     }
@@ -49,6 +52,7 @@ impl Board {
         match self {
             Board::Nano => "arduino:avr:nano",
             Board::Mega => "arduino:avr:mega",
+            Board::Uno => "arduino:avr:uno",
             // ATTinyCore (its board package is added to arduino-cli), 8 MHz from the chip's own oscillator
             Board::Tiny85 => "ATTinyCore:avr:attinyx5:chip=85,clock=8internal",
         }
@@ -57,7 +61,7 @@ impl Board {
     /// The number of the first analog pin (the ATtiny85 has none of its own: past its 6 pins).
     pub fn a0(self) -> u8 {
         match self {
-            Board::Nano => 14,
+            Board::Nano | Board::Uno => 14,
             Board::Mega => 54,
             Board::Tiny85 => 6,
         }
@@ -67,6 +71,7 @@ impl Board {
     pub fn analog_pins(self) -> u8 {
         match self {
             Board::Nano => 8,
+            Board::Uno => 6,
             Board::Mega => 16,
             Board::Tiny85 => 4,
         }
@@ -117,7 +122,7 @@ impl Board {
     /// The pins of the I2C bus (Wire): SDA and SCL (A4 and A5 on the Nano, D20 and D21 on the Mega).
     pub fn i2c_pins(self) -> (u8, u8) {
         match self {
-            Board::Nano => (18, 19),
+            Board::Nano | Board::Uno => (18, 19),
             Board::Mega => (20, 21),
             // the USI (no TWI: avr-sim's I2C parts do not answer it)
             Board::Tiny85 => (0, 2),
@@ -127,7 +132,7 @@ impl Board {
     /// The pins `analogWrite` gives pulses on (the others go High from 128).
     pub fn pwm_pins(self) -> &'static [u8] {
         match self {
-            Board::Nano => &[3, 5, 6, 9, 10, 11],
+            Board::Nano | Board::Uno => &[3, 5, 6, 9, 10, 11],
             Board::Mega => &[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 44, 45, 46],
             Board::Tiny85 => &[0, 1, 4],
         }
@@ -136,7 +141,7 @@ impl Board {
     /// The frequency of `analogWrite`'s pulses on a pin: timer 0 (Nano D5, D6; Mega D4, D13) runs twice as fast as the others.
     pub fn pwm_hz(self, pin: u8) -> f64 {
         let fast = match self {
-            Board::Nano => pin == 5 || pin == 6,
+            Board::Nano | Board::Uno => pin == 5 || pin == 6,
             Board::Mega => pin == 4 || pin == 13,
             Board::Tiny85 => false,
         };

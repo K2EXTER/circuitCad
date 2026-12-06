@@ -1,0 +1,154 @@
+{
+  "kind": "mos",
+  "part": "IRF520_TO-220",
+  "name": "IRF520",
+  "pch": false,
+  "read": "2026-12-06",
+  "source": "Vishay IRF520 データシート (S21-0819-Rev. C, 2021-08-02)",
+  "url": "https://www.vishay.com/docs/91017/irf520.pdf",
+  "description": "N チャネル パワーMOSFET 100V 9.2A (TO-220, ピン1=G 2=D 3=S)。Arduino 公式のスターターキットの MOSFET。10V 駆動 (5V ではオン抵抗が大きい)。データシート (Vishay) の代表特性から作った等価モデル (レベル1 + 直列抵抗、ボディダイオードつき)",
+  "vth_range": [
+    2.0,
+    4.0,
+    0.00025
+  ],
+  "transfer": {
+    "at": "Fig. 3 (伝達特性の代表特性、VDS = 50 V) の 25 °C",
+    "vds": 50.0,
+    "points": [
+      [
+        4.25,
+        0.712
+      ],
+      [
+        4.5,
+        1.142
+      ],
+      [
+        4.75,
+        1.664
+      ],
+      [
+        5.0,
+        2.252
+      ],
+      [
+        5.5,
+        3.585
+      ],
+      [
+        6.0,
+        5.42
+      ],
+      [
+        6.5,
+        7.07
+      ],
+      [
+        7.0,
+        8.76
+      ],
+      [
+        8.0,
+        12.3
+      ],
+      [
+        9.0,
+        15.8
+      ]
+    ]
+  },
+  "rds": [
+    [
+      10.0,
+      1.38,
+      0.217
+    ],
+    [
+      5.0,
+      0.768,
+      0.39
+    ]
+  ],
+  "caps": {
+    "ciss": 3.6e-10,
+    "coss": 1.5e-10,
+    "crss": 3.4e-11
+  },
+  "body_diode": {
+    "at": "Fig. 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C",
+    "points": [
+      [
+        0.15,
+        0.679
+      ],
+      [
+        0.3,
+        0.704
+      ],
+      [
+        0.5,
+        0.727
+      ],
+      [
+        1.0,
+        0.762
+      ],
+      [
+        2.0,
+        0.819
+      ],
+      [
+        3.0,
+        0.862
+      ],
+      [
+        5.0,
+        0.943
+      ],
+      [
+        8.0,
+        1.05
+      ]
+    ]
+  },
+  "rds_temp": {
+    "at": "Fig. 4 (Normalized On-Resistance vs. Temperature、VGS = 10 V、ID = 9.2 A)",
+    "vgs": 10.0,
+    "id": 9.2,
+    "points": [
+      [
+        50.0,
+        1.172
+      ],
+      [
+        75.0,
+        1.358
+      ],
+      [
+        100.0,
+        1.585
+      ],
+      [
+        125.0,
+        1.828
+      ],
+      [
+        150.0,
+        2.094
+      ],
+      [
+        175.0,
+        2.372
+      ]
+    ]
+  },
+  "remarks": [
+    "the table gives VGS(th) min 2.0 / max 4.0 V and RDS(on) max 0.27 ohm (10 V, 5.5 A) only; the typical values are the graphs', read from the rendered pages (2 px/pt) on the grid lines found in the picture",
+    "transfer: Fig. 3 (VDS = 50 V), the 25 C curve (the steeper one; it crosses the 175 C one near 5.3 V)",
+    "rds: Fig. 1 (25 C) at VDS = 0.3 V: the eight curves in order (15, 10, 8, 7, 6, 5.5, 5, 4.5 V); the 10 V one 1.38 A (0.217 ohm), the 5 V one 0.768 A (0.39 ohm)",
+    "caps: the table's Ciss 360, Coss 150, Crss 34 pF typ (VGS = 0, VDS = 25 V, 1 MHz)",
+    "body_diode: Fig. 7, the 25 C curve (the right one); the table's VSD max 1.8 V at 9.2 A",
+    "rds_temp: Fig. 4, relative to 25 C"
+  ]
+}

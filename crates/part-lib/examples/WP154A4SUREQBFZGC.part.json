@@ -1,0 +1,91 @@
+{
+  "name": "WP154A4SUREQBFZGC",
+  "category": "LED",
+  "description": "RGB LED 5 mm (カソード共通、透明レンズ) WP154A4SUREQBFZGC。赤 (AlGaInP) 1.9 V・青 (InGaN) 3.3 V・緑 (InGaN) 3.3 V (20 mA、typ)。ピン 1=赤 2=カソード (共通、一番長い足) 3=青 4=緑。Arduino の 3 つの PWM のピンから抵抗を 1 本ずつ通して、色を混ぜる。最大電流 赤・青 30 mA、緑 25 mA。データシート (Kingbright) の代表特性から作った等価モデル",
+  "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/WP154A4SUREQBFZGC.pdf",
+  "prefix": "D",
+  "pins": [
+    {
+      "number": "1",
+      "name": "R",
+      "side": "left"
+    },
+    {
+      "number": "3",
+      "name": "B",
+      "side": "left"
+    },
+    {
+      "number": "4",
+      "name": "G",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "K",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "single_row",
+    "pins": 4,
+    "pitch": 1.27,
+    "pad_d": 1.15,
+    "drill": 0.9
+  },
+  "footprint_name": "LED_5mm_RGB_P1.27",
+  "height": 8.6,
+  "body": {
+    "shape": "circle",
+    "w": 5.9,
+    "h": 0.0,
+    "mark": "bar",
+    "mark_pin": "2"
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "WP154A4SUREQBFZGC",
+    "text": "* three LEDs with their cathodes together (Kingbright WP154A4SUREQBFZGC): each fitted to its Forward Current vs. Forward\n* Voltage curve (Ta = 25 C, 2 to 30 mA; green to 20 mA), the table's TC of VF (red -1.9, blue and green -3 mV/C) for 85 C\n.subckt WP154A4SUREQBFZGC r k b g\nDR r k RGB_R\nDB b k RGB_B\nDG g k RGB_G\n.model RGB_R D(IS=8.57e-20 N=1.804 RS=1.638 BV=5 IBV=1e-05 EG=2.373 XTI=2)\n.model RGB_B D(IS=1.52e-12 N=4.815 RS=18.82 BV=5 IBV=5e-05 EG=3.705 XTI=2)\n.model RGB_G D(IS=7.352e-14 N=4.208 RS=21.58 BV=5 IBV=5e-05 EG=3.639 XTI=2)\n.ends WP154A4SUREQBFZGC",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "limits": [
+      "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Kingbright WP154A4SUREQBFZGC データシート (DSAJ8687 Rev V.11A、2025-03)。",
+      "3 色それぞれのダイオードを、Forward Current vs. Forward Voltage の図 (25 °C、2〜30 mA、緑は 20 mA まで) に ±0.7 % で合わせました。85 °C は表の VF の温度係数 (赤 −1.9、青・緑 −3 mV/℃) から。",
+      "扱わないもの: 光の明るさと色 (電流だけ)、容量、逆回復。逆電圧の降伏は絶対最大定格の 5 V に置きました。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Kingbright WP154A4SUREQBFZGC データシート (DSAJ8687 Rev V.11A)"
+    }
+  },
+  "ratings": {
+    "v_max": 5.0,
+    "i_max": 0.03,
+    "p_max": 0.12,
+    "t_max": 115.0,
+    "rows": [
+      {
+        "name": "順方向電圧",
+        "value": "赤 1.9 V・青 3.3 V・緑 3.3 V (typ)",
+        "condition": "IF = 20 mA"
+      },
+      {
+        "name": "最大電流",
+        "value": "赤 30・青 30・緑 25 mA"
+      },
+      {
+        "name": "許容損失",
+        "value": "赤 75・青 120・緑 102.5 mW"
+      },
+      {
+        "name": "熱抵抗 θJA",
+        "value": "赤 340・青 190・緑 280 ℃/W",
+        "condition": "FR4 の基板、パッド 16 mm² 以上"
+      }
+    ]
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "name": "L293D",
+  "category": "モータードライバ",
+  "description": "4 回路のハーフ H ブリッジ (DC モーター 2 個かステッピングモーター 1 個) 600mA・36V (DIP-16)。Arduino の定番のモータードライバ。EN12 (データシートの 1,2EN) が High の間、1Y・2Y は 1A・2A の通り (High で VCC2 側、Low で GND 側) に動く。出力に電源と GND へのクランプダイオード入り。スイッチがバイポーラなので、上で約 1.4V・下で約 1.2V 落ちる。ロジックの電源 VCC1 (5V) とモーターの電源 VCC2 (4.5〜36V) は別。データシート (TI) の typ と真理値表から作った動作モデル",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "EN12",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "1A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "2A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "EN34",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "3A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "4A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "1Y",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "2Y",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "3Y",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "14",
+      "name": "4Y",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "16",
+      "name": "VCC1",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "VCC2",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "5",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "12",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "13",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "L293D",
+    "text": ".subckt L293D en12 a1 y1 gnd gnd_2 y2 a2 vcc2 en34 a3 y3 gnd_3 gnd_4 y4 a4 vcc1\n* pins of the same name: one node\nRtie_gnd_2 gnd_2 gnd 1m\nRtie_gnd_3 gnd_3 gnd 1m\nRtie_gnd_4 gnd_4 gnd 1m\n* the logic inputs: high above 1.9 V\nBl_a1 l_a1 gnd V=step(V(a1,gnd)-1.9,0.05)\nRa1 a1 gnd 1e+09\nBl_a2 l_a2 gnd V=step(V(a2,gnd)-1.9,0.05)\nRa2 a2 gnd 1e+09\nBl_a3 l_a3 gnd V=step(V(a3,gnd)-1.9,0.05)\nRa3 a3 gnd 1e+09\nBl_a4 l_a4 gnd V=step(V(a4,gnd)-1.9,0.05)\nRa4 a4 gnd 1e+09\nBl_en12 l_en12 gnd V=step(V(en12,gnd)-1.9,0.05)\nRen12 en12 gnd 1e+09\nBl_en34 l_en34 gnd V=step(V(en34,gnd)-1.9,0.05)\nRen34 en34 gnd 1e+09\nBon on gnd V=1\n* supply current: 14 mA running, 2e+03 uA disabled\nBq vcc2 gnd I=(0.002+0.012*V(on,gnd))*tanh(V(vcc2,gnd))\n* the logic supply vcc1: 35 mA\nBqc vcc1 gnd I=0.035*tanh(V(vcc1,gnd))\n* bridge a: y1 and y2\nBha0 ha0 gnd V=V(on,gnd)*min(V(l_en12)*V(l_a1)*(1-V(l_a2))+V(l_en12)*V(l_a1)*V(l_a2),1)\nBwa0 wa0 gnd V=V(on,gnd)*min(V(l_en12)*(1-V(l_a1))*(1-V(l_a2))+V(l_en12)*(1-V(l_a1))*V(l_a2),1)\nBha1 ha1 gnd V=V(on,gnd)*min(V(l_en12)*(1-V(l_a1))*V(l_a2)+V(l_en12)*V(l_a1)*V(l_a2),1)\nBwa1 wa1 gnd V=V(on,gnd)*min(V(l_en12)*(1-V(l_a1))*(1-V(l_a2))+V(l_en12)*V(l_a1)*(1-V(l_a2)),1)\nBgha0 gha0 gnd V=V(ha0,gnd)\nBgla0 gla0 gnd V=V(wa0,gnd)\nDha0 vcc2 haa0 DSATH\nSha0 haa0 y1 gha0 gnd SWB\nSla0 y1 laa0 gla0 gnd SWB\nDla0 laa0 gnd DSATL\nDcha0 y1 vcc2 DCLAMP\nDcla0 gnd y1 DCLAMP\nBgha1 gha1 gnd V=V(ha1,gnd)\nBgla1 gla1 gnd V=V(wa1,gnd)\nDha1 vcc2 haa1 DSATH\nSha1 haa1 y2 gha1 gnd SWB\nSla1 y2 laa1 gla1 gnd SWB\nDla1 laa1 gnd DSATL\nDcha1 y2 vcc2 DCLAMP\nDcla1 gnd y2 DCLAMP\n* bridge b: y3 and y4\nBhb0 hb0 gnd V=V(on,gnd)*min(V(l_en34)*V(l_a3)*(1-V(l_a4))+V(l_en34)*V(l_a3)*V(l_a4),1)\nBwb0 wb0 gnd V=V(on,gnd)*min(V(l_en34)*(1-V(l_a3))*(1-V(l_a4))+V(l_en34)*(1-V(l_a3))*V(l_a4),1)\nBhb1 hb1 gnd V=V(on,gnd)*min(V(l_en34)*(1-V(l_a3))*V(l_a4)+V(l_en34)*V(l_a3)*V(l_a4),1)\nBwb1 wb1 gnd V=V(on,gnd)*min(V(l_en34)*(1-V(l_a3))*(1-V(l_a4))+V(l_en34)*V(l_a3)*(1-V(l_a4)),1)\nBghb0 ghb0 gnd V=V(hb0,gnd)\nBglb0 glb0 gnd V=V(wb0,gnd)\nDhb0 vcc2 hab0 DSATH\nShb0 hab0 y3 ghb0 gnd SWB\nSlb0 y3 lab0 glb0 gnd SWB\nDlb0 lab0 gnd DSATL\nDchb0 y3 vcc2 DCLAMP\nDclb0 gnd y3 DCLAMP\nBghb1 ghb1 gnd V=V(hb1,gnd)\nBglb1 glb1 gnd V=V(wb1,gnd)\nDhb1 vcc2 hab1 DSATH\nShb1 hab1 y4 ghb1 gnd SWB\nSlb1 y4 lab1 glb1 gnd SWB\nDlb1 lab1 gnd DSATL\nDchb1 y4 vcc2 DCLAMP\nDclb1 gnd y4 DCLAMP\n.model SWB SW(RON=0.001 ROFF=1e10 VT=0.5 VW=0.1)\n.model DSATH D(IS=1.042e-12 N=2 RS=0)\n.model DSATL D(IS=4.987e-11 N=2 RS=0)\n.model DCLAMP D(IS=9.944e-19 N=1.2 RS=0.05)\n.ends L293D",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI L293, L293D データシート SLRS008D の表の typ と真理値表から作った動作モデルです。入力の論理 (しきい値 1.9 V) で、出力ごとに上か下のスイッチを入れます (どの行にも無い組み合わせは両方とも切って Z)。スイッチはバイポーラ (飽和電圧 上 1.4 V (0.6 A)、下 1.2 V (0.6 A))。表の typ が 1 点だけの側は、ダーリントンの接合 2 つ分の落ち方 (電流が 10 分の 1 で約 0.12 V 下がる) と仮定しました。出力から電源と GND へのクランプダイオードが中にあります (0.6 A で 1.3 V)。",
+      "扱わないもの: 入力から出力までの遅れとデッドタイム、切り替わりの時間と切り替え損失、過電流・過熱の保護 (電流は制限されません)、FAULT の出力、チャージポンプ、温度による変化。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI L293, L293D データシート SLRS008D (2016-01) の 6.5 Electrical Characteristics の typ と 6.3"
+    }
+  },
+  "ratings": {
+    "v_max": 36,
+    "i_max": 0.6,
+    "t_max": 150,
+    "theta_ja": 36.4,
+    "rows": [
+      {
+        "name": "VCC1・VCC2",
+        "value": "36V (最大)"
+      },
+      {
+        "name": "出力電流",
+        "value": "600mA (連続)・1.2A (100 µs 以下)"
+      },
+      {
+        "name": "入力の電圧",
+        "value": "7V (最大)"
+      },
+      {
+        "name": "出力の電圧降下",
+        "value": "上 1.4V・下 1.2V (600mA、typ)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVCC1",
+      "kind": "C",
+      "value": "100n",
+      "pin": "16",
+      "to": "GND",
+      "note": "VCC1 (ロジックの電源) と GND の間に 100nF"
+    },
+    {
+      "name": "CVCC2",
+      "kind": "C",
+      "value": "100n",
+      "pin": "8",
+      "to": "GND",
+      "note": "VCC2 (モーターの電源) と GND の間に 100nF"
+    }
+  ],
+  "datasheet": "https://www.ti.com/lit/ds/symlink/l293.pdf"
+}

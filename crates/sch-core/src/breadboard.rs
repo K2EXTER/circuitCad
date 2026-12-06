@@ -154,7 +154,7 @@ impl Problem {
 }
 
 /// The models of the boards too big for a breadboard (an Arduino Mega): they stay beside it, wired to it.
-const BOARDS_BESIDE: &[&str] = &["ARDUINO_MEGA"];
+const BOARDS_BESIDE: &[&str] = &["ARDUINO_MEGA", "ARDUINO_UNO"];
 
 /// A board that stays beside the breadboard (`BOARDS_BESIDE`), or a pin header of two rows (its pins 1 2 / 3 4 ... cannot straddle
 /// the groove as a chip's, and two rows 2.54 mm apart would short each pair on one column): only its pins that are used get a wire.

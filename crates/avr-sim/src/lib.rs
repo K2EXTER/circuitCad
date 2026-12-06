@@ -313,6 +313,22 @@ pub static NANO: BoardDef = BoardDef {
     ],
 };
 
+/// Arduino Uno (ATmega328P, 16 MHz, 5 V): the Nano's chip with A0..A5 only (its package has no ADC6 and ADC7).
+pub static UNO: BoardDef = BoardDef {
+    name: "Arduino Uno",
+    mcu: "atmega328p",
+    freq: 16_000_000,
+    vcc: 5.0,
+    a0: 14,
+    adc_of: &[],
+    soft_tx: None,
+    ports: &[
+        p('D', 0), p('D', 1), p('D', 2), p('D', 3), p('D', 4), p('D', 5), p('D', 6), p('D', 7),
+        p('B', 0), p('B', 1), p('B', 2), p('B', 3), p('B', 4), p('B', 5),
+        p('C', 0), p('C', 1), p('C', 2), p('C', 3), p('C', 4), p('C', 5),
+    ],
+};
+
 /// Arduino Mega 2560 (ATmega2560, 16 MHz, 5 V): D0..D53, A0..A15 (Arduino's pins_arduino.h of the mega variant).
 pub static MEGA: BoardDef = BoardDef {
     name: "Arduino Mega 2560",

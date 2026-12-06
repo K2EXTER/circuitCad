@@ -31,7 +31,7 @@
   - `read_elf`: ELF32 の読み込み用のセグメントを、置く番地へ。0x810000 からは EEPROM、0x800000 からの RAM は捨てる。
   - `Avr`: `run_to`・`ports`・`set_pin`・`set_adc`・`send`・`take_events`・`take_serial`・`stopped`。
   - `Board::send_text`: シリアルモニタの文を待ち行列に入れ、1 ms ごとに 8 バイト (`BYTES_PER_STEP`) ずつチップに渡す (simavr の UART は 64 バイトしか持たない)。
-  - `BoardDef` (ボード: チップの名前・クロック・電源と、Arduino のピン番号 → ポートとビットの表・A0 の番号): `NANO` (D0〜D13・A0〜A7。A6・A7 は ADC だけ) と `MEGA` (D0〜D53・A0〜A15。表は Arduino の pins_arduino.h の mega のとおり)。
+  - `BoardDef` (ボード: チップの名前・クロック・電源と、Arduino のピン番号 → ポートとビットの表・A0 の番号): `NANO` (D0〜D13・A0〜A7。A6・A7 は ADC だけ) と `MEGA` (D0〜D53・A0〜A15。表は Arduino の pins_arduino.h の mega のとおり)、`UNO` (2026-12-06。チップは Nano と同じ ATmega328P で D0〜D13・A0〜A5)。
   - `Board::advance(t, volts)` (`Board::new(&NANO か &MEGA, image)`):
     1. 入力のピンに、回路の電圧 (電源の半分より上で High) を入れる。A0〜A7 は ADC にも入れる。
     2. `t` まで回す。

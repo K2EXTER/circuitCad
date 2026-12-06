@@ -1,0 +1,91 @@
+{
+  "kind": "diode",
+  "part": "WP7113QWC-D",
+  "name": "WP7113QWC_D",
+  "read": "2026-12-06",
+  "source": "Kingbright WP7113QWC/D データシート (2025)",
+  "url": "https://www.kingbrightusa.com/images/catalog/SPEC/WP7113QWC-D.pdf",
+  "description": "白色 LED 5 mm (T-1 3/4、InGaN、拡散レンズ) WP7113QWC/D。VF 3.3 V typ / 4.0 V max (20 mA)、最大電流 30 mA。5 V から点けるときの抵抗は (5 − 3.3) ÷ 電流 (10 mA なら 170 Ω)。データシート (Kingbright) の代表特性から作った等価モデル",
+  "forward": {
+    "at": "Forward Current vs. Forward Voltage の図 (Ta = 25 °C)",
+    "points": [
+      [
+        0.002,
+        2.668
+      ],
+      [
+        0.005,
+        2.808
+      ],
+      [
+        0.01,
+        3.005
+      ],
+      [
+        0.015,
+        3.155
+      ],
+      [
+        0.02,
+        3.301
+      ],
+      [
+        0.025,
+        3.404
+      ],
+      [
+        0.03,
+        3.508
+      ]
+    ]
+  },
+  "hot": {
+    "temp": 85.0,
+    "points": [
+      [
+        0.002,
+        2.488
+      ],
+      [
+        0.005,
+        2.628
+      ],
+      [
+        0.01,
+        2.825
+      ],
+      [
+        0.015,
+        2.975
+      ],
+      [
+        0.02,
+        3.121
+      ],
+      [
+        0.025,
+        3.224
+      ],
+      [
+        0.03,
+        3.328
+      ]
+    ],
+    "at": "表の VF の温度係数 (-3 mV/°C、IF = 20 mA) を 25 °C の曲線全体にかけた 85 °C の点"
+  },
+  "breakdown": {
+    "v": 5.0,
+    "i": 4.9999999999999996e-05,
+    "note": "降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 50 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)"
+  },
+  "capacitance": {
+    "at": "データシートに容量が無いので入れない",
+    "points": []
+  },
+  "no_recovery": "逆回復は扱いません (データシートに trr は無い)。",
+  "remarks": [
+    "the forward curve read from the rendered page 3 (2 px/pt): the axes on the plot's frame (2.0 to 4.0 V, 0 to 50 mA) and the black curve on rows at each current; below 2 mA it lies on the axis and is left out",
+    "the table: VF 3.3 V typ / 4.0 V max at 20 mA (the curve 3.30 V), IR max 50 uA at 5 V, capacitance 100 pF typ (no condition given; not modelled)",
+    "hot: no curve at another temperature; the table's TC of VF (-3 mV/C at 20 mA, -10 to 85 C) applied to the whole 25 C curve at 85 C"
+  ]
+}

@@ -33,7 +33,9 @@ pub struct Bridge {
 }
 
 /// The switches: MOSFETs (on-resistances, Ω, and the body diode's forward voltage at a current, [A, V], when the table gives
-/// one: TB6612FNG's "regenerative diode" 1 V at 1 A) or bipolar ([[A, V], [A, V]] saturation voltages, the upper and the lower).
+/// one: TB6612FNG's "regenerative diode" 1 V at 1 A) or bipolar ([[A, V], [A, V]] saturation voltages, the upper and the lower;
+/// one point when the table gives one typ (L293D): the drop of a Darlington's two junctions, N = 2 through it). `clamp`: the
+/// output clamp diodes to VM and to GND of a bipolar driver (L293D's VOK, [A, V]); without them they are left outside (L298).
 #[derive(Clone, Debug, Deserialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
 pub enum Switches {
@@ -43,7 +45,12 @@ pub enum Switches {
         #[serde(default)]
         body: Option<[f64; 2]>,
     },
-    Bipolar { hs: [[f64; 2]; 2], ls: [[f64; 2]; 2] },
+    Bipolar {
+        hs: Vec<[f64; 2]>,
+        ls: Vec<[f64; 2]>,
+        #[serde(default)]
+        clamp: Option<[f64; 2]>,
+    },
 }
 
 /// An enable pin that turns every switch off (`active_high`: on while it is high).
@@ -110,6 +117,23 @@ fn diode_through(points: [[f64; 2]; 2]) -> (f64, f64) {
     let vt = 0.025_85;
     let r = ((v2 - v1) - vt * (i2 / i1).ln()) / (i2 - i1);
     (i1 / ((v1 - r * i1) / vt).exp(), r)
+}
+
+/// A saturation voltage's diode (IS, N, RS): through two points with N = 1, or through one with N = 2 and no resistance.
+fn sat_diode(points: &[[f64; 2]]) -> (f64, f64, f64) {
+    match points {
+        [a, b] => {
+            let (is, r) = diode_through([*a, *b]);
+            (is, 1.0, r)
+        }
+        [[i, v], ..] => (i / (v / (2.0 * 0.025_85)).exp(), 2.0, 0.0),
+        [] => (1e-14, 1.0, 0.0),
+    }
+}
+
+/// The saturation voltage of `sat_diode` at `i`.
+fn sat_at((is, n, r): (f64, f64, f64), i: f64) -> f64 {
+    n * 0.025_85 * (i / is).ln() + r * i
 }
 
 /// The condition of one row on bridge `b`: the product of its inputs' levels.
@@ -243,11 +267,15 @@ pub fn hbridge_model(p: &HBridgeSpec) -> String {
                     l.push(format!("Dh{x}{k} {out} {vm} DBODY"));
                     l.push(format!("Dl{x}{k} {ret} {out} DBODY"));
                 }
-                Switches::Bipolar { .. } => {
+                Switches::Bipolar { clamp, .. } => {
                     l.push(format!("Dh{x}{k} {vm} ha{x}{k} DSATH"));
                     l.push(format!("Sh{x}{k} ha{x}{k} {out} gh{x}{k} {gnd} SWB"));
                     l.push(format!("Sl{x}{k} {out} la{x}{k} gl{x}{k} {gnd} SWB"));
                     l.push(format!("Dl{x}{k} la{x}{k} {ret} DSATL"));
+                    if clamp.is_some() {
+                        l.push(format!("Dch{x}{k} {out} {vm} DCLAMP"));
+                        l.push(format!("Dcl{x}{k} {ret} {out} DCLAMP"));
+                    }
                 }
             }
         }
@@ -265,13 +293,16 @@ pub fn hbridge_model(p: &HBridgeSpec) -> String {
             format!(".model SWLS SW(RON={} ROFF=1e10 VT=0.5 VW=0.1)", g(*rds_ls, 6)),
             format!(".model DBODY D(IS={} N=1.2 RS=0.05)", g(body_is(*body), 4)),
         ]),
-        Switches::Bipolar { hs, ls } => {
-            let ((ih, rh), (il, rl)) = (diode_through(*hs), diode_through(*ls));
+        Switches::Bipolar { hs, ls, clamp } => {
+            let ((ih, nh, rh), (il, nl, rl)) = (sat_diode(hs), sat_diode(ls));
             l.extend([
                 ".model SWB SW(RON=0.001 ROFF=1e10 VT=0.5 VW=0.1)".into(),
-                format!(".model DSATH D(IS={} N=1 RS={})", g(ih, 4), g(rh, 6)),
-                format!(".model DSATL D(IS={} N=1 RS={})", g(il, 4), g(rl, 6)),
+                format!(".model DSATH D(IS={} N={} RS={})", g(ih, 4), g(nh, 3), g(rh, 6)),
+                format!(".model DSATL D(IS={} N={} RS={})", g(il, 4), g(nl, 3), g(rl, 6)),
             ]);
+            if clamp.is_some() {
+                l.push(format!(".model DCLAMP D(IS={} N=1.2 RS=0.05)", g(body_is(*clamp), 4)));
+            }
         }
     }
     l.push(format!(".ends {n}"));
@@ -287,17 +318,15 @@ pub fn hbridge_limits(p: &HBridgeSpec) -> Vec<String> {
             super::reference::ohm_text(*rds_ls),
             body.map(|[i, v]| format!(" ({} A で {} V)", g(i, 3), g(v, 3))).unwrap_or_default()
         ),
-        Switches::Bipolar { hs, ls } => format!(
-            "スイッチはバイポーラ (飽和電圧 上 {} V ({} A)・{} V ({} A)、下 {} V ({} A)・{} V ({} A))。中にダイオードは無いので、モーターの両端から電源と GND へ外にダイオードを付けてください (無いと、切った瞬間に電圧が大きく跳ねます)",
-            g(hs[0][1], 3),
-            g(hs[0][0], 3),
-            g(hs[1][1], 3),
-            g(hs[1][0], 3),
-            g(ls[0][1], 3),
-            g(ls[0][0], 3),
-            g(ls[1][1], 3),
-            g(ls[1][0], 3)
-        ),
+        Switches::Bipolar { hs, ls, clamp } => {
+            let pts = |s: &[[f64; 2]]| s.iter().map(|[i, v]| format!("{} V ({} A)", g(*v, 3), g(*i, 3))).collect::<Vec<_>>().join("・");
+            let one = if hs.len() == 1 || ls.len() == 1 { "。表の typ が 1 点だけの側は、ダーリントンの接合 2 つ分の落ち方 (電流が 10 分の 1 で約 0.12 V 下がる) と仮定しました" } else { "" };
+            let diodes = match clamp {
+                Some([i, v]) => format!("。出力から電源と GND へのクランプダイオードが中にあります ({} A で {} V)", g(*i, 3), g(*v, 3)),
+                None => "。中にダイオードは無いので、モーターの両端から電源と GND へ外にダイオードを付けてください (無いと、切った瞬間に電圧が大きく跳ねます)".into(),
+            };
+            format!("スイッチはバイポーラ (飽和電圧 上 {}、下 {}){one}{diodes}", pts(hs), pts(ls))
+        }
     };
     let mut v = vec![format!(
         "{} の表の typ と真理値表から作った動作モデルです。入力の論理 (しきい値 {} V) で、出力ごとに上か下のスイッチを入れます (どの行にも無い組み合わせは両方とも切って Z)。{sw}。",
@@ -359,11 +388,21 @@ pub fn check_hbridge(p: &HBridgeSpec) -> Result<(), String> {
     match &p.switches {
         Switches::Mos { rds_hs, rds_ls, .. } if !(*rds_hs > 0.0 && *rds_ls > 0.0) => return Err("オン抵抗は 0 より大きい数にしてください".into()),
         Switches::Mos { body: Some([i, v]), .. } if !(*i > 0.0 && *v > 0.05 * i) => return Err("ボディダイオードの順電圧は、電流と電圧を 0 より大きく入れてください".into()),
-        Switches::Bipolar { hs, ls } => {
+        Switches::Bipolar { hs, ls, clamp } => {
             for s in [hs, ls] {
-                if !(s[0][0] > 0.0 && s[1][0] > s[0][0] && s[1][1] > s[0][1]) || diode_through(*s).1 < 0.0 {
-                    return Err("飽和電圧は、電流の小さい点から大きい点の順に 2 つ、電圧が増えるように入れてください".into());
+                let ok = match s.as_slice() {
+                    [[i, v]] => *i > 0.0 && *v > 0.0,
+                    [a, b] => a[0] > 0.0 && b[0] > a[0] && b[1] > a[1] && diode_through([*a, *b]).1 >= 0.0,
+                    _ => false,
+                };
+                if !ok {
+                    return Err("飽和電圧は、1 点か、電流の小さい点から大きい点の順に 2 つ、電圧が増えるように入れてください".into());
                 }
+            }
+            if let Some([i, v]) = clamp
+                && !(*i > 0.0 && *v > 0.05 * i)
+            {
+                return Err("クランプダイオードの順電圧は、電流と電圧を 0 より大きく入れてください".into());
             }
         }
         _ => {}
@@ -377,12 +416,15 @@ pub(super) fn fit_hbridge(p: &HBridgeSpec) -> Result<Out, String> {
     if let Switches::Mos { body: Some([i, v]), .. } = &p.switches {
         rows.push(super::row("ボディダイオードの順電圧", format!("{} A", g(*i, 3)), *v, 1.2 * 0.025_85 * (i / body_is(Some([*i, *v]))).ln() + 0.05 * i, "V"));
     }
-    if let Switches::Bipolar { hs, ls } = &p.switches {
+    if let Switches::Bipolar { hs, ls, clamp } = &p.switches {
         for (name, pts) in [("上側の飽和電圧", hs), ("下側の飽和電圧", ls)] {
-            let (is, r) = diode_through(*pts);
+            let d = sat_diode(pts);
             for [i, v] in pts {
-                rows.push(super::row(name, format!("{} A", g(*i, 3)), *v, 0.025_85 * (i / is).ln() + r * i, "V"));
+                rows.push(super::row(name, format!("{} A", g(*i, 3)), *v, sat_at(d, *i), "V"));
             }
+        }
+        if let Some([i, v]) = clamp {
+            rows.push(super::row("クランプダイオードの順電圧", format!("{} A", g(*i, 3)), *v, 1.2 * 0.025_85 * (i / body_is(Some([*i, *v]))).ln() + 0.05 * i, "V"));
         }
     }
     Ok((hbridge_model(p), hbridge_limits(p), rows, vec![]))

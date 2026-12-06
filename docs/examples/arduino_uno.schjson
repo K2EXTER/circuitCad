@@ -1,0 +1,699 @@
+{
+  "components": [
+    {
+      "custom": {
+        "name": "ARDUINO_UNO",
+        "pins": [
+          {
+            "name": "SCL",
+            "number": "1",
+            "side": "right"
+          },
+          {
+            "name": "SDA",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "name": "AREF",
+            "number": "3",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "4",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D13",
+            "number": "5",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D12",
+            "number": "6",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D11",
+            "number": "7",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D10",
+            "number": "8",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D9",
+            "number": "9",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D8",
+            "number": "10",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D7",
+            "number": "11",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D6",
+            "number": "12",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D5",
+            "number": "13",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D4",
+            "number": "14",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D3",
+            "number": "15",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D2",
+            "number": "16",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D1",
+            "number": "17",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D0",
+            "number": "18",
+            "side": "right"
+          },
+          {
+            "kind": "nc",
+            "name": "NC",
+            "number": "19",
+            "side": "left"
+          },
+          {
+            "name": "IOREF",
+            "number": "20",
+            "side": "left"
+          },
+          {
+            "name": "RESET",
+            "number": "21",
+            "side": "left"
+          },
+          {
+            "kind": "power_out",
+            "name": "3V3",
+            "number": "22",
+            "side": "left"
+          },
+          {
+            "kind": "power_out",
+            "name": "5V",
+            "number": "23",
+            "side": "left"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "24",
+            "side": "left"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "25",
+            "side": "left"
+          },
+          {
+            "name": "VIN",
+            "number": "26",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "A0",
+            "number": "27",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "A1",
+            "number": "28",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "A2",
+            "number": "29",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "A3",
+            "number": "30",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "A4",
+            "number": "31",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "A5",
+            "number": "32",
+            "side": "left"
+          }
+        ],
+        "prefix": "U",
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "ピンごとに、スケッチ (またはマイコンの本物の命令) が決める電源と抵抗を入れただけのモデルです。出力は 25Ω の向こうの 0 V か 5 V (PWM はパルス)、入力は 1 GΩ、INPUT_PULLUP は 35 kΩ で 5 V に引きます。",
+            "扱わないもの: 3V3・AREF・IOREF・VIN・RESET のピン、ピンの電流の上限 (40 mA) の点検。circuitCad の読み方 (本物の命令でない方) では、命令にかかる時間・割り込み・ライブラリも扱いません。"
+          ],
+          "name": "ARDUINO_UNO",
+          "origin": {
+            "kind": "generic",
+            "source": "Arduino Uno のピン配置と、ATmega328P の出力抵抗・プルアップの代表値"
+          },
+          "params": {},
+          "pins": [
+            "18",
+            "17",
+            "16",
+            "15",
+            "14",
+            "13",
+            "12",
+            "11",
+            "10",
+            "9",
+            "8",
+            "7",
+            "6",
+            "5",
+            "27",
+            "28",
+            "29",
+            "30",
+            "31",
+            "32",
+            "23",
+            "4",
+            "24",
+            "25",
+            "2",
+            "1"
+          ],
+          "text": ".subckt ARDUINO_UNO d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 a0 a1 a2 a3 a4 a5 v5 gnd gnd1 gnd2 sda scl\n* Arduino Uno for the sketch beside the circuit, as the Nano's model: each of D0..D13 and A0..A5 is a source behind a\n* resistor that the sketch (or the real chip, avr-sim) sets: an output 0 or 5 V behind 25 ohm, an input 1 Gohm, INPUT_PULLUP 5 V\n* behind 35 kohm. SDA and SCL are the same pins as A4 and A5 on the board. 5V is the USB supply behind 0.2 ohm; the board\n* itself takes about 50 mA.\nVpD0 sd0 gnd DC 0\nRpD0 sd0 d0 1G\nVpD1 sd1 gnd DC 0\nRpD1 sd1 d1 1G\nVpD2 sd2 gnd DC 0\nRpD2 sd2 d2 1G\nVpD3 sd3 gnd DC 0\nRpD3 sd3 d3 1G\nVpD4 sd4 gnd DC 0\nRpD4 sd4 d4 1G\nVpD5 sd5 gnd DC 0\nRpD5 sd5 d5 1G\nVpD6 sd6 gnd DC 0\nRpD6 sd6 d6 1G\nVpD7 sd7 gnd DC 0\nRpD7 sd7 d7 1G\nVpD8 sd8 gnd DC 0\nRpD8 sd8 d8 1G\nVpD9 sd9 gnd DC 0\nRpD9 sd9 d9 1G\nVpD10 sd10 gnd DC 0\nRpD10 sd10 d10 1G\nVpD11 sd11 gnd DC 0\nRpD11 sd11 d11 1G\nVpD12 sd12 gnd DC 0\nRpD12 sd12 d12 1G\nVpD13 sd13 gnd DC 0\nRpD13 sd13 d13 1G\nVpA0 sa0 gnd DC 0\nRpA0 sa0 a0 1G\nVpA1 sa1 gnd DC 0\nRpA1 sa1 a1 1G\nVpA2 sa2 gnd DC 0\nRpA2 sa2 a2 1G\nVpA3 sa3 gnd DC 0\nRpA3 sa3 a3 1G\nVpA4 sa4 gnd DC 0\nRpA4 sa4 a4 1G\nVpA5 sa5 gnd DC 0\nRpA5 sa5 a5 1G\nRsda a4 sda 0.01\nRscl a5 scl 0.01\nVusb usb gnd DC 5\nRusb usb v5 0.2\nRq v5 gnd 100\nRg1 gnd gnd1 0.01\nRg2 gnd gnd2 0.01\n.ends ARDUINO_UNO"
+        }
+      },
+      "footprint": "ARDUINO_UNO_HEADERS",
+      "kind": "Custom",
+      "pos": [
+        20,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "ARDUINO_UNO"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        90,
+        -20
+      ],
+      "refdes": "R1",
+      "rot": 1,
+      "value": "330"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        110,
+        -20
+      ],
+      "refdes": "D1",
+      "rot": 1,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        90,
+        0
+      ],
+      "refdes": "R2",
+      "rot": 1,
+      "value": "330"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        110,
+        0
+      ],
+      "refdes": "D2",
+      "rot": 1,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        90,
+        20
+      ],
+      "refdes": "R3",
+      "rot": 1,
+      "value": "330"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        110,
+        20
+      ],
+      "refdes": "D3",
+      "rot": 1,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "Pot_1x3_P2.54",
+      "kind": "Pot",
+      "pos": [
+        -30,
+        0
+      ],
+      "refdes": "VR1",
+      "rot": 1,
+      "value": "10k POS=30"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        27,
+        -11
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        13,
+        -5
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        27,
+        11
+      ],
+      "text": "L0"
+    },
+    {
+      "pos": [
+        90,
+        -25
+      ],
+      "text": "L0"
+    },
+    {
+      "pos": [
+        90,
+        -15
+      ],
+      "text": "A0"
+    },
+    {
+      "pos": [
+        110,
+        -25
+      ],
+      "text": "A0"
+    },
+    {
+      "pos": [
+        110,
+        -15
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        27,
+        7
+      ],
+      "text": "L1"
+    },
+    {
+      "pos": [
+        90,
+        -5
+      ],
+      "text": "L1"
+    },
+    {
+      "pos": [
+        90,
+        5
+      ],
+      "text": "A1"
+    },
+    {
+      "pos": [
+        110,
+        -5
+      ],
+      "text": "A1"
+    },
+    {
+      "pos": [
+        110,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        27,
+        5
+      ],
+      "text": "L2"
+    },
+    {
+      "pos": [
+        90,
+        15
+      ],
+      "text": "L2"
+    },
+    {
+      "pos": [
+        90,
+        25
+      ],
+      "text": "A2"
+    },
+    {
+      "pos": [
+        110,
+        15
+      ],
+      "text": "A2"
+    },
+    {
+      "pos": [
+        110,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -30,
+        -5
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        -25,
+        0
+      ],
+      "text": "KNOB"
+    },
+    {
+      "pos": [
+        -30,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        13,
+        3
+      ],
+      "text": "KNOB"
+    }
+  ],
+  "layout_version": 1,
+  "sketches": {
+    "U1": "// D3・D5・D6 の LED を順に、だんだん明るく・暗くします (analogWrite)。A0 のボリュームで速さが変わります\nconst int leds[3] = {3, 5, 6};\n\nvoid setup() {\n  Serial.begin(9600);\n  for (int k = 0; k < 3; k++) {\n    pinMode(leds[k], OUTPUT);\n  }\n}\n\nvoid loop() {\n  for (int k = 0; k < 3; k++) {\n    int wait = map(analogRead(A0), 0, 1023, 2, 20);\n    for (int b = 0; b <= 255; b += 15) {\n      analogWrite(leds[k], b);\n      delay(wait);\n    }\n    for (int b = 255; b >= 0; b -= 15) {\n      analogWrite(leds[k], b);\n      delay(wait);\n    }\n  }\n  Serial.println(analogRead(A0));\n}\n"
+  },
+  "wires": [
+    {
+      "a": [
+        24,
+        -11
+      ],
+      "b": [
+        27,
+        -11
+      ]
+    },
+    {
+      "a": [
+        16,
+        -5
+      ],
+      "b": [
+        13,
+        -5
+      ]
+    },
+    {
+      "a": [
+        24,
+        11
+      ],
+      "b": [
+        27,
+        11
+      ]
+    },
+    {
+      "a": [
+        90,
+        -22
+      ],
+      "b": [
+        90,
+        -25
+      ]
+    },
+    {
+      "a": [
+        90,
+        -18
+      ],
+      "b": [
+        90,
+        -15
+      ]
+    },
+    {
+      "a": [
+        110,
+        -22
+      ],
+      "b": [
+        110,
+        -25
+      ]
+    },
+    {
+      "a": [
+        110,
+        -18
+      ],
+      "b": [
+        110,
+        -15
+      ]
+    },
+    {
+      "a": [
+        24,
+        7
+      ],
+      "b": [
+        27,
+        7
+      ]
+    },
+    {
+      "a": [
+        90,
+        -2
+      ],
+      "b": [
+        90,
+        -5
+      ]
+    },
+    {
+      "a": [
+        90,
+        2
+      ],
+      "b": [
+        90,
+        5
+      ]
+    },
+    {
+      "a": [
+        110,
+        -2
+      ],
+      "b": [
+        110,
+        -5
+      ]
+    },
+    {
+      "a": [
+        110,
+        2
+      ],
+      "b": [
+        110,
+        5
+      ]
+    },
+    {
+      "a": [
+        24,
+        5
+      ],
+      "b": [
+        27,
+        5
+      ]
+    },
+    {
+      "a": [
+        90,
+        18
+      ],
+      "b": [
+        90,
+        15
+      ]
+    },
+    {
+      "a": [
+        90,
+        22
+      ],
+      "b": [
+        90,
+        25
+      ]
+    },
+    {
+      "a": [
+        110,
+        18
+      ],
+      "b": [
+        110,
+        15
+      ]
+    },
+    {
+      "a": [
+        110,
+        22
+      ],
+      "b": [
+        110,
+        25
+      ]
+    },
+    {
+      "a": [
+        -30,
+        -2
+      ],
+      "b": [
+        -30,
+        -5
+      ]
+    },
+    {
+      "a": [
+        -28,
+        0
+      ],
+      "b": [
+        -25,
+        0
+      ]
+    },
+    {
+      "a": [
+        -30,
+        2
+      ],
+      "b": [
+        -30,
+        5
+      ]
+    },
+    {
+      "a": [
+        16,
+        3
+      ],
+      "b": [
+        13,
+        3
+      ]
+    }
+  ]
+}

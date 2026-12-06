@@ -1,0 +1,539 @@
+{
+  "name": "ARDUINO_UNO",
+  "category": "マイコン",
+  "description": "Arduino Uno 互換のマイコンボード (ATmega328P、5 V、USB 給電)。D0〜D13・A0〜A5 (SDA・SCL は A4・A5 と同じピン)。公式のスターターキットのボード。ブレッドボードには差さらないので、試作のタブではボードの外に置いてジャンパー線でつなぐ。試作のタブでスケッチを書くと、電源を入れたときに回路と一緒に動く (「本物の命令で動かす」で arduino-cli のコンパイルと ATmega328P の命令)。基板のフットプリントのヘッダの位置は Mega と同じ並べ方の概算 (発注前チェックが警告する)",
+  "prefix": "U",
+  "value": "ARDUINO_UNO",
+  "footprint_name": "ARDUINO_UNO_HEADERS",
+  "height": 15.0,
+  "land_unverified": true,
+  "pins": [
+    {
+      "number": "1",
+      "name": "SCL",
+      "side": "right"
+    },
+    {
+      "number": "2",
+      "name": "SDA",
+      "side": "right"
+    },
+    {
+      "number": "3",
+      "name": "AREF",
+      "side": "right"
+    },
+    {
+      "number": "4",
+      "name": "GND",
+      "side": "right",
+      "kind": "power_in"
+    },
+    {
+      "number": "5",
+      "name": "D13",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "6",
+      "name": "D12",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "7",
+      "name": "D11",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "8",
+      "name": "D10",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "9",
+      "name": "D9",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "10",
+      "name": "D8",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "11",
+      "name": "D7",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "12",
+      "name": "D6",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "13",
+      "name": "D5",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "14",
+      "name": "D4",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "15",
+      "name": "D3",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "16",
+      "name": "D2",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "17",
+      "name": "D1",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "18",
+      "name": "D0",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "19",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "20",
+      "name": "IOREF",
+      "side": "left"
+    },
+    {
+      "number": "21",
+      "name": "RESET",
+      "side": "left"
+    },
+    {
+      "number": "22",
+      "name": "3V3",
+      "side": "left",
+      "kind": "power_out"
+    },
+    {
+      "number": "23",
+      "name": "5V",
+      "side": "left",
+      "kind": "power_out"
+    },
+    {
+      "number": "24",
+      "name": "GND",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "25",
+      "name": "GND",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "26",
+      "name": "VIN",
+      "side": "left"
+    },
+    {
+      "number": "27",
+      "name": "A0",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "28",
+      "name": "A1",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "29",
+      "name": "A2",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "30",
+      "name": "A3",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "31",
+      "name": "A4",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "32",
+      "name": "A5",
+      "side": "left",
+      "kind": "bidir"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": 27.94,
+        "y": 50.8,
+        "shape": "rect",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "2",
+        "x": 30.48,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "3",
+        "x": 33.02,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "4",
+        "x": 35.56,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "5",
+        "x": 38.1,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "6",
+        "x": 40.64,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "7",
+        "x": 43.18,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "8",
+        "x": 45.72,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "9",
+        "x": 48.26,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "10",
+        "x": 50.8,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "11",
+        "x": 54.864,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "12",
+        "x": 57.404,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "13",
+        "x": 59.944,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "14",
+        "x": 62.484,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "15",
+        "x": 65.024,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "16",
+        "x": 67.564,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "17",
+        "x": 70.104,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "18",
+        "x": 72.644,
+        "y": 50.8,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "19",
+        "x": 27.94,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "20",
+        "x": 30.48,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "21",
+        "x": 33.02,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "22",
+        "x": 35.56,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "23",
+        "x": 38.1,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "24",
+        "x": 40.64,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "25",
+        "x": 43.18,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "26",
+        "x": 45.72,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "27",
+        "x": 49.784,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "28",
+        "x": 52.324,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "29",
+        "x": 54.864,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "30",
+        "x": 57.404,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "31",
+        "x": 59.944,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "32",
+        "x": 62.484,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      }
+    ]
+  },
+  "body": {
+    "shape": "rect",
+    "w": 68.6,
+    "h": 53.3,
+    "mark": "dot",
+    "mark_pin": "1"
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "ARDUINO_UNO",
+    "text": ".subckt ARDUINO_UNO d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 a0 a1 a2 a3 a4 a5 v5 gnd gnd1 gnd2 sda scl\n* Arduino Uno for the sketch beside the circuit, as the Nano's model: each of D0..D13 and A0..A5 is a source behind a\n* resistor that the sketch (or the real chip, avr-sim) sets: an output 0 or 5 V behind 25 ohm, an input 1 Gohm, INPUT_PULLUP 5 V\n* behind 35 kohm. SDA and SCL are the same pins as A4 and A5 on the board. 5V is the USB supply behind 0.2 ohm; the board\n* itself takes about 50 mA.\nVpD0 sd0 gnd DC 0\nRpD0 sd0 d0 1G\nVpD1 sd1 gnd DC 0\nRpD1 sd1 d1 1G\nVpD2 sd2 gnd DC 0\nRpD2 sd2 d2 1G\nVpD3 sd3 gnd DC 0\nRpD3 sd3 d3 1G\nVpD4 sd4 gnd DC 0\nRpD4 sd4 d4 1G\nVpD5 sd5 gnd DC 0\nRpD5 sd5 d5 1G\nVpD6 sd6 gnd DC 0\nRpD6 sd6 d6 1G\nVpD7 sd7 gnd DC 0\nRpD7 sd7 d7 1G\nVpD8 sd8 gnd DC 0\nRpD8 sd8 d8 1G\nVpD9 sd9 gnd DC 0\nRpD9 sd9 d9 1G\nVpD10 sd10 gnd DC 0\nRpD10 sd10 d10 1G\nVpD11 sd11 gnd DC 0\nRpD11 sd11 d11 1G\nVpD12 sd12 gnd DC 0\nRpD12 sd12 d12 1G\nVpD13 sd13 gnd DC 0\nRpD13 sd13 d13 1G\nVpA0 sa0 gnd DC 0\nRpA0 sa0 a0 1G\nVpA1 sa1 gnd DC 0\nRpA1 sa1 a1 1G\nVpA2 sa2 gnd DC 0\nRpA2 sa2 a2 1G\nVpA3 sa3 gnd DC 0\nRpA3 sa3 a3 1G\nVpA4 sa4 gnd DC 0\nRpA4 sa4 a4 1G\nVpA5 sa5 gnd DC 0\nRpA5 sa5 a5 1G\nRsda a4 sda 0.01\nRscl a5 scl 0.01\nVusb usb gnd DC 5\nRusb usb v5 0.2\nRq v5 gnd 100\nRg1 gnd gnd1 0.01\nRg2 gnd gnd2 0.01\n.ends ARDUINO_UNO",
+    "pins": [
+      "18",
+      "17",
+      "16",
+      "15",
+      "14",
+      "13",
+      "12",
+      "11",
+      "10",
+      "9",
+      "8",
+      "7",
+      "6",
+      "5",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "23",
+      "4",
+      "24",
+      "25",
+      "2",
+      "1"
+    ],
+    "limits": [
+      "ピンごとに、スケッチ (またはマイコンの本物の命令) が決める電源と抵抗を入れただけのモデルです。出力は 25Ω の向こうの 0 V か 5 V (PWM はパルス)、入力は 1 GΩ、INPUT_PULLUP は 35 kΩ で 5 V に引きます。",
+      "扱わないもの: 3V3・AREF・IOREF・VIN・RESET のピン、ピンの電流の上限 (40 mA) の点検。circuitCad の読み方 (本物の命令でない方) では、命令にかかる時間・割り込み・ライブラリも扱いません。"
+    ],
+    "origin": {
+      "kind": "generic",
+      "source": "Arduino Uno のピン配置と、ATmega328P の出力抵抗・プルアップの代表値"
+    }
+  }
+}

@@ -133,7 +133,7 @@ fn the_templates_give_the_bundled_op_amps_and_regulators_exactly() {
         let back = edit::edit_part(part, f).unwrap();
         assert!(same_but_the_last_digit(&back, part), "{}: writing the model back changes the file", f.part);
     }
-    assert_eq!(n, 36, "the MC34063A, the ICL7660, the LM386, 9 op amps (ADA4522-1 since 2026-11-23, LM2904 and NJM4558 since 2026-12-06), 13 regulators (LM317L, XC6206P332MR, HT7333-A, the negative MC7905 and LM337), the TL431, the REF5025, the LT3045, the bucks TPS62933 (P6), LM2596-ADJ and MP1584EN, the motor drivers DRV8833, L298N and TB6612FNG, the BT136-600E and the MOC3021M");
+    assert_eq!(n, 37, "the MC34063A, the ICL7660, the LM386, 9 op amps (ADA4522-1 since 2026-11-23, LM2904 and NJM4558 since 2026-12-06), 13 regulators (LM317L, XC6206P332MR, HT7333-A, the negative MC7905 and LM337), the TL431, the REF5025, the LT3045, the bucks TPS62933 (P6), LM2596-ADJ and MP1584EN, the motor drivers DRV8833, L298N, TB6612FNG and L293D, the BT136-600E and the MOC3021M");
 }
 
 #[test]
@@ -187,9 +187,9 @@ fn each_reading_has_a_row_and_the_rows_stay_near_the_readings() {
             Spec::ChargePump(c) => c.rout.len() + 1 + c.fosc_cosc.len() + 1,
             // the two gains, the supply current, the input resistance, and the supply rejection (compared only)
             Spec::AudioAmp(a) => 4 + usize::from(a.psrr.is_some()),
-            // the bipolar switches' two saturation points, upper and lower
-            Spec::HBridge(h) => match h.switches {
-                super::hbridge::Switches::Bipolar { .. } => 4,
+            // the bipolar switches' saturation points, upper and lower, and the clamp diodes
+            Spec::HBridge(h) => match &h.switches {
+                super::hbridge::Switches::Bipolar { hs, ls, clamp } => hs.len() + ls.len() + usize::from(clamp.is_some()),
                 super::hbridge::Switches::Mos { body, .. } => usize::from(body.is_some()),
             },
             // the on-state's points and the LED's
