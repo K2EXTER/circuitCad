@@ -72,12 +72,21 @@ pub struct BuckSpec {
     pub uvlo: [f64; 2],
     #[serde(default)]
     pub en: Option<EnPin>,
-    /// On-resistances (Ω).
+    /// On-resistances (Ω); the low side's is not used with `catch_diode`.
     pub rds_hs: f64,
+    #[serde(default)]
     pub rds_ls: f64,
-    /// The high side's peak current limit and the low side's valley current limit (A).
+    /// The high side's peak current limit and the low side's valley current limit (A; not used with `catch_diode`).
     pub ihs_limit: f64,
+    #[serde(default)]
     pub ils_limit: f64,
+    /// No low-side switch: a Schottky diode outside from GND to SW carries the inductor's current while the high side is off
+    /// (MP1584).
+    #[serde(default)]
+    pub catch_diode: bool,
+    /// The error amplifier's output is a COMP pin with the compensation outside (MP1584): no internal Rc, Cc, and no loop point.
+    #[serde(default)]
+    pub comp_pin: bool,
     /// The minimum peak current at light load (A): with it the part runs PFM at light load (the low side turns off when its
     /// current reverses); without it, forced continuous conduction.
     #[serde(default)]
@@ -100,7 +109,8 @@ pub struct BuckSpec {
     pub gcs: f64,
     pub comp_offset: f64,
     pub slope: f64,
-    pub loop_point: LoopPoint,
+    #[serde(default)]
+    pub loop_point: Option<LoopPoint>,
     /// The high side's gate charge (C), drawn from the bootstrap capacitor at each turn-on (and so from VIN through the internal
     /// 5 V): not in the data sheet.
     #[serde(default = "default_qg")]
@@ -127,19 +137,19 @@ pub fn rt_law(points: &[[f64; 2]]) -> Option<(f64, f64)> {
 }
 
 /// The internal compensation from the loop point: the series Rc for the bandwidth (the crossover of a current-mode loop into
-/// the output capacitor, fc = (Vref / Vout) gm Rc Gcs / (2π Cout)) and Cc for a zero at a quarter of it.
-pub fn compensation(p: &BuckSpec) -> (f64, f64) {
-    let l = &p.loop_point;
+/// the output capacitor, fc = (Vref / Vout) gm Rc Gcs / (2π Cout)) and Cc for a zero at a quarter of it. None with a COMP pin.
+pub fn compensation(p: &BuckSpec) -> Option<(f64, f64)> {
+    let l = p.loop_point.as_ref().filter(|_| !p.comp_pin)?;
     let rc = 2.0 * std::f64::consts::PI * l.cout * l.bw * (l.vout / p.vref) / (p.gm * p.gcs);
     let cc = 1.0 / (2.0 * std::f64::consts::PI * rc * l.bw / 4.0);
-    (rc, cc)
+    Some((rc, cc))
 }
 
 fn khz(f: f64) -> String {
     if f >= 1e3 { format!("{} MHz", g(f / 1e3, 3)) } else { format!("{} kHz", g(f, 3)) }
 }
 
-/// The `.subckt` (pins: vin gnd sw bst fb [en] [rt] [ss]).
+/// The `.subckt` (pins: vin gnd sw bst fb [en] [rt] [ss] [comp]).
 pub fn buck_model(p: &BuckSpec) -> String {
     let n = &p.common.name;
     let mut pins = "vin gnd sw bst fb".to_string();
@@ -153,7 +163,10 @@ pub fn buck_model(p: &BuckSpec) -> String {
     if p.iss.is_some() {
         pins += " ss";
     }
-    let (rc, cc) = compensation(p);
+    if p.comp_pin {
+        pins += " comp";
+    }
+    let comp = compensation(p);
     let vhi = p.comp_offset + p.ihs_limit / p.gcs + 0.3;
     let mut l = vec![format!(".subckt {n} {pins}")];
     // supply, UVLO and EN: hysteresis by a delayed copy of the state
@@ -265,17 +278,26 @@ pub fn buck_model(p: &BuckSpec) -> String {
     }
     l.push(format!("Bref ref gnd V=min({}+V(vt,gnd),V({ss_node},gnd))", g(p.vref, 6)));
     // error amplifier and compensation
-    l.push(format!(
-        "* error amplifier: {} uA/V into COMP, the internal compensation {} + {} (set for the data sheet's loop: {} at Vout {} V, Cout {} uF)",
-        g(p.gm * 1e6, 4),
-        super::reference::ohm_text(rc),
-        cap_text(cc),
-        khz(p.loop_point.bw / 1e3),
-        g(p.loop_point.vout, 4),
-        g(p.loop_point.cout * 1e6, 4)
-    ));
-    l.push(format!("Bea gnd comp I=limit({}*(V(ref,gnd)-V(fb,gnd)),-100u,100u)", g(p.gm, 6)));
-    l.extend([format!("Rc comp cz {}", g(rc, 6)), format!("Cc cz gnd {}", g(cc, 6)), "Rcl comp gnd 100Meg".into()]);
+    match (comp, &p.loop_point) {
+        (Some((rc, cc)), Some(lp)) => {
+            l.push(format!(
+                "* error amplifier: {} uA/V into COMP, the internal compensation {} + {} (set for the data sheet's loop: {} at Vout {} V, Cout {} uF)",
+                g(p.gm * 1e6, 4),
+                super::reference::ohm_text(rc),
+                cap_text(cc),
+                khz(lp.bw / 1e3),
+                g(lp.vout, 4),
+                g(lp.cout * 1e6, 4)
+            ));
+            l.push(format!("Bea gnd comp I=limit({}*(V(ref,gnd)-V(fb,gnd)),-100u,100u)", g(p.gm, 6)));
+            l.extend([format!("Rc comp cz {}", g(rc, 6)), format!("Cc cz gnd {}", g(cc, 6)), "Rcl comp gnd 100Meg".into()]);
+        }
+        _ => {
+            l.push(format!("* error amplifier: {} uA/V into the COMP pin (the compensation is outside)", g(p.gm * 1e6, 4)));
+            l.push(format!("Bea gnd comp I=limit({}*(V(ref,gnd)-V(fb,gnd)),-100u,100u)", g(p.gm, 6)));
+            l.push("Rcl comp gnd 100Meg".into());
+        }
+    }
     l.push(format!("Bcl comp gnd I=10*(max(V(comp,gnd)-{},0)+min(V(comp,gnd),0))+(1-V(on,gnd))*V(comp,gnd)*1m", g(vhi, 6)));
     l.push("Rfb fb gnd 100Meg".into());
     // the current command and the latch
@@ -297,10 +319,12 @@ pub fn buck_model(p: &BuckSpec) -> String {
     if let Some(o) = p.ovp {
         gate += &format!("*step({}-V(fb,gnd),0.005)", g(o * p.vref, 6));
     }
-    gate += &format!("*step({}-I(Vls),0.05)", g(p.ils_limit, 6));
+    if !p.catch_diode {
+        gate += &format!("*step({}-I(Vls),0.05)", g(p.ils_limit, 6));
+    }
     l.push(format!(
-        "* the high side: set at the start of each cycle (not while the low side's current is above its limit {} A{}{}), reset when its current plus the slope compensation ({} A a cycle) reaches the command, after the minimum on time {} ns, or at the maximum duty (minimum off time {} ns)",
-        g(p.ils_limit, 4),
+        "* the high side: set at the start of each cycle ({}{}{}), reset when its current plus the slope compensation ({} A a cycle) reaches the command, after the minimum on time {} ns, or at the maximum duty (minimum off time {} ns)",
+        if p.catch_diode { "while on".to_string() } else { format!("not while the low side's current is above its limit {} A", g(p.ils_limit, 4)) },
         if p.ipeak_min.is_some() { ", nor while COMP asks for nothing: PFM" } else { "" },
         if p.ovp.is_some() { ", nor above the OVP" } else { "" },
         g(p.slope, 4),
@@ -315,6 +339,20 @@ pub fn buck_model(p: &BuckSpec) -> String {
     l.push("Bq1 gnd q I=1m*(V(set,gnd)*(1-V(rst,gnd))*(1-V(q,gnd))-V(rst,gnd)*V(q,gnd))".into());
     l.extend(["Cq q gnd 20p".into(), "Rq q gnd 1G".into()]);
     // the low side
+    if p.catch_diode {
+        l.push(format!("* the switch ({}): no low side, the catch diode outside carries the inductor's current; Vhs carries the switch's current", super::reference::ohm_text(p.rds_hs)));
+        l.extend([
+            "Vhs vin hsi DC 0".into(),
+            "Shs hsi sw gate sw SWHS".into(),
+            "Dhs sw vin DBODY".into(),
+            format!(".model SWHS SW(RON={} ROFF=1e7 VT=2.5 VW=0.5)", g(p.rds_hs, 6)),
+            ".model SWDRV SW(RON=10 ROFF=1e9 VT=0.5 VW=0.1)".into(),
+            ".model DBODY D(IS=1e-12 N=1.2 RS=0.05)".into(),
+            ".model DBST D(IS=1e-12 N=1 RS=2)".into(),
+            format!(".ends {n}"),
+        ]);
+        return l.join("\n");
+    }
     let lg = if p.ipeak_min.is_some() {
         l.push("* the low side: on while the high side is off, until its current reverses (armed again by the high side)".into());
         l.push("Bzc gnd zc I=1m*(V(q,gnd)*(1-V(zc,gnd))-(1-V(q,gnd))*step(-I(Vls)-0.02,0.01)*V(zc,gnd))".into());
@@ -349,63 +387,91 @@ fn cap_text(c: f64) -> String {
 
 /// The notes: what the model is made from and what it leaves out.
 pub fn buck_limits(p: &BuckSpec) -> Vec<String> {
-    let (rc, cc) = compensation(p);
+    let switches = if p.catch_diode {
+        format!("スイッチのオン抵抗 {}、電流制限 {} A", super::reference::ohm_text(p.rds_hs), g(p.ihs_limit, 3))
+    } else {
+        format!(
+            "オン抵抗 {} と {}、電流制限 ピーク {} A・谷 {} A",
+            super::reference::ohm_text(p.rds_hs),
+            super::reference::ohm_text(p.rds_ls),
+            g(p.ihs_limit, 3),
+            g(p.ils_limit, 3)
+        )
+    };
     let mut v = vec![format!(
-        "{} の表の typ から作った、実際にスイッチを入り切りする動作モデルです (基準電圧 {} V、オン抵抗 {} と {}、電流制限 ピーク {} A・谷 {} A、最小オン時間 {} ns・最小オフ時間 {} ns)。デューティ比、コイルのリップル電流、出力のリップル、スイッチの導通損失が波形に出ます。",
+        "{} の表の typ から作った、実際にスイッチを入り切りする動作モデルです (基準電圧 {} V、{switches}、最小オン時間 {} ns・最小オフ時間 {} ns)。デューティ比、コイルのリップル電流、出力のリップル、スイッチの導通損失が波形に出ます。{}",
         p.cite,
         g(p.vref, 4),
-        super::reference::ohm_text(p.rds_hs),
-        super::reference::ohm_text(p.rds_ls),
-        g(p.ihs_limit, 3),
-        g(p.ils_limit, 3),
         g(p.ton_min * 1e9, 3),
-        g(p.toff_min * 1e9, 3)
+        g(p.toff_min * 1e9, 3),
+        if p.catch_diode { "下側のスイッチは無く、外のショットキーダイオードがスイッチの切れている間のコイルの電流を流します (軽い負荷では電流が途切れる不連続モード)。" } else { "" }
     )];
     if !p.from_figures.is_empty() {
         v.push(format!("表に無い値は図から: {}。", p.from_figures));
     }
-    v.push(format!(
-        "制御はピーク電流モードです。内部の補償 (誤差アンプ {} µA/V・{} と {}・電流の指令 {} A/V・スロープ補償 1 周期 {} A) はデータシートに無いので、データシートのループの図 (出力 {} V・実効の出力容量 {} µF で帯域 {}{}) に合わせて決めました。ほかの出力電圧やコンデンサでは、帯域は出力電圧と容量に反比例して変わります。",
-        g(p.gm * 1e6, 3),
-        super::reference::ohm_text(rc),
-        cap_text(cc),
-        g(p.gcs, 3),
-        g(p.slope, 3),
-        g(p.loop_point.vout, 3),
-        g(p.loop_point.cout * 1e6, 3),
-        khz(p.loop_point.bw / 1e3),
-        p.loop_point.pm.map(|m| format!("・位相余裕 {} 度", g(m, 3))).unwrap_or_default()
-    ));
-    let mode = if p.ipeak_min.is_some() {
+    match (compensation(p), &p.loop_point) {
+        (Some((rc, cc)), Some(lp)) => v.push(format!(
+            "制御はピーク電流モードです。内部の補償 (誤差アンプ {} µA/V・{} と {}・電流の指令 {} A/V・スロープ補償 1 周期 {} A) はデータシートに無いので、データシートのループの図 (出力 {} V・実効の出力容量 {} µF で帯域 {}{}) に合わせて決めました。ほかの出力電圧やコンデンサでは、帯域は出力電圧と容量に反比例して変わります。",
+            g(p.gm * 1e6, 3),
+            super::reference::ohm_text(rc),
+            cap_text(cc),
+            g(p.gcs, 3),
+            g(p.slope, 3),
+            g(lp.vout, 3),
+            g(lp.cout * 1e6, 3),
+            khz(lp.bw / 1e3),
+            lp.pm.map(|m| format!("・位相余裕 {} 度", g(m, 3))).unwrap_or_default()
+        )),
+        _ => v.push(format!(
+            "制御はピーク電流モードで、誤差アンプ (表の {} µA/V) の出力が COMP ピンです。補償の抵抗とコンデンサは COMP と GND の間に外に付けます (データシートの設計例の値で、ループの帯域と位相余裕が実物どおりになります)。電流の指令は表の {} A/V、スロープ補償 1 周期 {} A は表に無いので仮の値です。",
+            g(p.gm * 1e6, 3),
+            g(p.gcs, 3),
+            g(p.slope, 3)
+        )),
+    }
+    let mode = if p.catch_diode {
+        "軽い負荷では、COMP が下がると要らない周期を飛ばします (パルススキップ)".to_string()
+    } else if p.ipeak_min.is_some() {
         format!("軽い負荷では PFM (コイルの電流が逆になると下側のスイッチを切り、ピークは少なくとも {} A、要らない周期は飛ばす) で、周波数が下がります", g(p.ipeak_min.unwrap_or(0.0), 3))
     } else {
         "軽い負荷でも周波数を保つ連続モード (FCCM) です".into()
     };
     v.push(format!("{mode}。"));
     v.push(format!("上側のスイッチのゲートの電荷 ({} nC、データシートに無いので仮の値) を入るたびに BST から取り、内部の 5 V を通して VIN から補います。", g(p.qg * 1e9, 3)));
-    v.push("扱わないもの: スイッチの切り替わりの時間と切り替え損失、下側のゲートを動かす電流、デッドタイム、周波数の拡散 (spread spectrum)、最小オン時間・オフ時間での周波数の折り返し (その代わり、そこでデューティが止まります)、過熱保護、出力の短絡でのヒカップ、温度による変化。".into());
+    v.push(format!(
+        "扱わないもの: スイッチの切り替わりの時間と切り替え損失、{}周波数の拡散 (spread spectrum)、最小オン時間・オフ時間での周波数の折り返し (その代わり、そこでデューティが止まります)、過熱保護、出力の短絡でのヒカップ、温度による変化。",
+        if p.catch_diode { "" } else { "下側のゲートを動かす電流、デッドタイム、" }
+    ));
     v.push("BST と SW の間に 0.1 µF のコンデンサを付けないと、上側のスイッチが入らず出力が出ません (実物と同じ)。".into());
+    if p.catch_diode {
+        v.push("キャッチダイオード (ショットキー) は GND から SW へ外に付けてください (無いとスイッチが切れた瞬間に SW が大きく負に振れます)。".into());
+    }
     v.push("時間刻みは 1 周期の 1/50 以下 (500 kHz なら 40 ns) にしてください。粗いと、スイッチの切り替わりの位置がずれて出力の平均がずれます。計算に時間がかかるので、見る時間はソフトスタートが終わるまで (数 ms) から始めましょう。".into());
     v
 }
 
 /// Values the template cannot use, with what to fix.
 pub fn check_buck(p: &BuckSpec) -> Result<(), String> {
-    for (what, v) in [
+    let mut must = vec![
         ("基準電圧", p.vref),
         ("上側のオン抵抗", p.rds_hs),
-        ("下側のオン抵抗", p.rds_ls),
         ("上側の電流制限", p.ihs_limit),
-        ("下側の電流制限", p.ils_limit),
         ("周波数 (RT 開放)", p.fsw.open),
         ("最小オン時間", p.ton_min),
         ("最小オフ時間", p.toff_min),
         ("誤差アンプの gm", p.gm),
         ("電流の指令の傾き", p.gcs),
-        ("ループの図の出力電圧", p.loop_point.vout),
-        ("ループの図の出力容量", p.loop_point.cout),
-        ("ループの図の帯域", p.loop_point.bw),
-    ] {
+    ];
+    if !p.catch_diode {
+        must.extend([("下側のオン抵抗", p.rds_ls), ("下側の電流制限", p.ils_limit)]);
+    }
+    if !p.comp_pin {
+        let Some(lp) = &p.loop_point else {
+            return Err("内部で補償する部品には、ループの図 (出力電圧・出力容量・帯域) を入れてください (COMP ピンがあるなら comp_pin)".into());
+        };
+        must.extend([("ループの図の出力電圧", lp.vout), ("ループの図の出力容量", lp.cout), ("ループの図の帯域", lp.bw)]);
+    }
+    for (what, v) in must {
         if !(v.is_finite() && v > 0.0) {
             return Err(format!("{what}は 0 より大きい数にしてください"));
         }

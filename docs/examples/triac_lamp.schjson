@@ -1,0 +1,612 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "20u",
+    "tran_stop": "60m",
+    "tran_uic": true
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "PULSE(0 5 2m 1u 1u 30m 100m)"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        15,
+        -10
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "220"
+    },
+    {
+      "custom": {
+        "name": "MOC3021M",
+        "pins": [
+          {
+            "kind": "passive",
+            "name": "A",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "K",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "kind": "nc",
+            "name": "NC",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "MT2",
+            "number": "6",
+            "side": "right"
+          },
+          {
+            "kind": "nc",
+            "name": "NC",
+            "number": "5",
+            "side": "right"
+          },
+          {
+            "kind": "passive",
+            "name": "MT1",
+            "number": "4",
+            "side": "right"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "i_max": 0.06,
+          "rows": [
+            {
+              "name": "オフ電圧 VDRM",
+              "value": "400V"
+            },
+            {
+              "name": "LED の電流 IF",
+              "value": "60mA (連続、最大定格)"
+            },
+            {
+              "condition": "主端子 3V",
+              "name": "点く LED の電流 IFT",
+              "value": "15mA (最大)"
+            },
+            {
+              "condition": "100µs、120pps",
+              "name": "ピークの繰り返しサージ電流 ITSM",
+              "value": "1A"
+            },
+            {
+              "condition": "1 分",
+              "name": "絶縁耐圧",
+              "value": "4170Vrms"
+            }
+          ],
+          "v_max": 400.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "onsemi MOC3023M/D の電気的特性の表 の表の typ から作ったフォトトライアックの動作モデルです。MT2 と MT1 の間はスイッチと両向きのダイオードで、オンの電圧は 1.8 V (0.1 A)・2.94 V (0.6 A) を通ります。",
+            "表に無い値: LED の順電圧は図 2 の 25 °C の曲線の 1・10・100 mA (表の typ は 10 mA で 1.15 V)。オンの電圧の 0.6 A の点は図 3 の 2.94 V (目で読んだ)。点く LED の電流は表に max の 15 mA しか無いので 10 mA と仮に置いた (実物はそれ以下のどこかで点く。設計は 15 mA 以上で)。",
+            "LED の電流が 10 mA を越えると点きます。",
+            "点いたあとは、トリガーを外しても電流が保持電流 IH 0.1 mA より大きい間はオンのまま (交流ではゼロを横切るところで消えます)。点いてすぐは、電流が一度ラッチング電流 IL 0.1 mA を越えるまで、トリガーを外すと消えます。",
+            "扱わないもの: 耐圧 400 V を越えたときのブレークオーバー、dV/dt や転流での誤点弧、点くまでの遅れと切り替わりの時間、温度による変化。誘導性の負荷にはスナバ (抵抗とコンデンサ) を付けてください。"
+          ],
+          "name": "MOC3021M",
+          "origin": {
+            "kind": "equivalent",
+            "source": "onsemi MOC3010M〜MOC3023M データシート MOC3023M/D の電気的特性の表 (TA = 25 °C の typ) と図 2・図 3"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "text": ".subckt MOC3021M a k nc mt1 sub mt2\n* main terminals: a switch (off: 4e+10 ohm) and the on-state diodes both ways\nVt mt2 ta DC 0\nSt ta tb s mt1 SWT\nDp tb mt1 DON\nDn mt1 tb DON\n* the LED: triggers past 10 mA\nVled a la DC 0\nDled la k DLED\nBtr tr mt1 V=step(I(Vled)-0.01,0.0005)\n* on while triggered; off when the current falls below IH 0.1 mA (below IL 0.1 mA until it has once passed IL)\nBrs rs mt1 V=min(step(0.0001-abs(I(Vt)),1e-05)+(1-V(lt,mt1))*step(0.0001-abs(I(Vt)),1e-05),1)\nBs mt1 s I=1m*(V(tr,mt1)*(1-V(s,mt1))-(1-V(tr,mt1))*V(rs,mt1)*V(s,mt1))\nCs s mt1 20p\nRs s mt1 1G\nBl mt1 lt I=1m*(V(s,mt1)*step(abs(I(Vt))-0.0001,1e-05)*(1-V(lt,mt1))-(1-V(s,mt1))*V(lt,mt1))\nCl lt mt1 20p\nRl lt mt1 1G\nRnc_nc nc mt1 1G\nRnc_sub sub mt1 1G\n.model SWT SW(RON=0.001 ROFF=4e+10 VT=0.5 VW=0.1)\n.model DON D(IS=2.716e-28 N=1 RS=2.18737)\n.model DLED D(IS=2.814e-14 N=1.699 RS=3.20988)\n.ends MOC3021M"
+        }
+      },
+      "footprint": "DIP-6_W7.62",
+      "kind": "Custom",
+      "pos": [
+        40,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "MOC3021M"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        65,
+        -15
+      ],
+      "refdes": "R2",
+      "rot": 1,
+      "value": "360"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        65,
+        15
+      ],
+      "refdes": "R3",
+      "rot": 1,
+      "value": "330"
+    },
+    {
+      "custom": {
+        "glyph": "triac",
+        "name": "BT136-600E",
+        "pins": [
+          {
+            "kind": "passive",
+            "name": "MT2",
+            "number": "2",
+            "side": "top"
+          },
+          {
+            "kind": "input",
+            "name": "G",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "MT1",
+            "number": "1",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "Q",
+        "ratings": {
+          "i_max": 4.0,
+          "rows": [
+            {
+              "name": "繰り返しピークのオフ電圧 VDRM",
+              "value": "600V"
+            },
+            {
+              "condition": "全波、放熱板 107 °C 以下",
+              "name": "実効のオン電流 IT(RMS)",
+              "value": "4A"
+            },
+            {
+              "condition": "T2+G+・T2+G−・T2−G−・T2−G+",
+              "name": "ゲートトリガ電流 IGT",
+              "value": "2.5・4・5・11mA (代表)、10・10・10・25mA (最大)"
+            },
+            {
+              "name": "保持電流 IH",
+              "value": "2.2mA (代表)、15mA (最大)"
+            },
+            {
+              "condition": "IT = 5A",
+              "name": "オン電圧 VT",
+              "value": "1.4V (代表)、1.7V (最大)"
+            },
+            {
+              "name": "熱抵抗 Rth(j-mb)",
+              "value": "3K/W (全波)"
+            }
+          ],
+          "v_max": 600.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "WeEn BT136-600E データシートの表 6 の表の typ から作ったトライアックの動作モデルです。MT2 と MT1 の間はスイッチと両向きのダイオードで、オンの電圧は 1.22 V (2 A)・1.4 V (5 A) を通ります。",
+            "表に無い値: オンの電圧の 2 A の点は図 10 の 25 °C max の曲線の読み 1.52 V から、表の 5 A の max と typ の差 0.3 V を引いた 1.22 V。25 °C の漏れ電流は表に無い (125 °C で 0.1 mA) ので、オフのときは 1 GΩ とした。",
+            "ゲートの電流が象限ごとの IGT (T2+ G+ 2.5 mA・T2+ G− 4 mA・T2− G− 5 mA・T2− G+ 11 mA) を越えると点きます。ゲートは MT1 との間の両向きのダイオード (IGT で 0.7 V)。",
+            "点いたあとは、トリガーを外しても電流が保持電流 IH 2.2 mA より大きい間はオンのまま (交流ではゼロを横切るところで消えます)。点いてすぐは、電流が一度ラッチング電流 IL 3 mA を越えるまで、トリガーを外すと消えます。",
+            "扱わないもの: 耐圧 600 V を越えたときのブレークオーバー、dV/dt や転流での誤点弧、点くまでの遅れと切り替わりの時間、温度による変化。誘導性の負荷にはスナバ (抵抗とコンデンサ) を付けてください。"
+          ],
+          "name": "BT136-600E",
+          "origin": {
+            "kind": "equivalent",
+            "source": "WeEn BT136-600E データシート (2018-03-14) の表 6 (Tj = 25 °C の typ) と図 10"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3"
+          ],
+          "text": ".subckt BT136-600E mt1 mt2 g\n* main terminals: a switch (off: 1e+09 ohm) and the on-state diodes both ways\nVt mt2 ta DC 0\nSt ta tb s mt1 SWT\nDp tb mt1 DON\nDn mt1 tb DON\n* the gate: 0.7 V at IGT; triggers past IGT in its quadrant (2.5, 4, 5, 11 mA in T2+ G+, T2+ G-, T2- G-, T2- G+)\nVg g gx DC 0\nDg1 gx mt1 DG\nDg2 mt1 gx DG\nBtr tr mt1 V=min(step(V(mt2,mt1),0.1)*(step(I(Vg)-0.0025,0.000125)+step(-I(Vg)-0.004,0.0002))+step(-V(mt2,mt1),0.1)*(step(-I(Vg)-0.005,0.00025)+step(I(Vg)-0.011,0.00055)),1)\n* on while triggered; off when the current falls below IH 2.2 mA (below IL 3 mA until it has once passed IL)\nBrs rs mt1 V=min(step(0.0022-abs(I(Vt)),0.00022)+(1-V(lt,mt1))*step(0.003-abs(I(Vt)),0.0003),1)\nBs mt1 s I=1m*(V(tr,mt1)*(1-V(s,mt1))-(1-V(tr,mt1))*V(rs,mt1)*V(s,mt1))\nCs s mt1 20p\nRs s mt1 1G\nBl mt1 lt I=1m*(V(s,mt1)*step(abs(I(Vt))-0.003,0.0003)*(1-V(lt,mt1))-(1-V(s,mt1))*V(lt,mt1))\nCl lt mt1 20p\nRl lt mt1 1G\n.model SWT SW(RON=0.001 ROFF=1e+09 VT=0.5 VW=0.1)\n.model DON D(IS=3.59e-19 N=1 RS=0.0521046)\n.model DG D(IS=4.341e-15 N=1)\n.ends BT136-600E"
+        }
+      },
+      "footprint": "TO-220-3",
+      "kind": "Custom",
+      "pos": [
+        85,
+        0
+      ],
+      "refdes": "Q1",
+      "rot": 0,
+      "value": "BT136-600E"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        100,
+        -20
+      ],
+      "refdes": "R4",
+      "rot": 1,
+      "value": "100"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        120,
+        0
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "value": "SIN(0 141 50)"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        0,
+        -5
+      ],
+      "text": "PIN"
+    },
+    {
+      "pos": [
+        0,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        10,
+        -10
+      ],
+      "text": "PIN"
+    },
+    {
+      "pos": [
+        20,
+        -10
+      ],
+      "text": "LED"
+    },
+    {
+      "pos": [
+        33,
+        -2
+      ],
+      "text": "LED"
+    },
+    {
+      "pos": [
+        33,
+        0
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        47,
+        2
+      ],
+      "text": "GATE"
+    },
+    {
+      "pos": [
+        47,
+        -2
+      ],
+      "text": "DRV"
+    },
+    {
+      "pos": [
+        65,
+        -20
+      ],
+      "text": "T2"
+    },
+    {
+      "pos": [
+        65,
+        -10
+      ],
+      "text": "DRV"
+    },
+    {
+      "pos": [
+        65,
+        10
+      ],
+      "text": "GATE"
+    },
+    {
+      "pos": [
+        65,
+        20
+      ],
+      "text": "N"
+    },
+    {
+      "pos": [
+        85,
+        7
+      ],
+      "text": "N"
+    },
+    {
+      "pos": [
+        85,
+        -7
+      ],
+      "text": "T2"
+    },
+    {
+      "pos": [
+        78,
+        0
+      ],
+      "text": "GATE"
+    },
+    {
+      "pos": [
+        100,
+        -25
+      ],
+      "text": "AC"
+    },
+    {
+      "pos": [
+        100,
+        -15
+      ],
+      "text": "T2"
+    },
+    {
+      "pos": [
+        120,
+        -5
+      ],
+      "text": "AC"
+    },
+    {
+      "pos": [
+        120,
+        5
+      ],
+      "text": "N"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        0,
+        -2
+      ],
+      "b": [
+        0,
+        -5
+      ]
+    },
+    {
+      "a": [
+        0,
+        2
+      ],
+      "b": [
+        0,
+        5
+      ]
+    },
+    {
+      "a": [
+        13,
+        -10
+      ],
+      "b": [
+        10,
+        -10
+      ]
+    },
+    {
+      "a": [
+        17,
+        -10
+      ],
+      "b": [
+        20,
+        -10
+      ]
+    },
+    {
+      "a": [
+        36,
+        -2
+      ],
+      "b": [
+        33,
+        -2
+      ]
+    },
+    {
+      "a": [
+        36,
+        0
+      ],
+      "b": [
+        33,
+        0
+      ]
+    },
+    {
+      "a": [
+        44,
+        2
+      ],
+      "b": [
+        47,
+        2
+      ]
+    },
+    {
+      "a": [
+        44,
+        -2
+      ],
+      "b": [
+        47,
+        -2
+      ]
+    },
+    {
+      "a": [
+        65,
+        -17
+      ],
+      "b": [
+        65,
+        -20
+      ]
+    },
+    {
+      "a": [
+        65,
+        -13
+      ],
+      "b": [
+        65,
+        -10
+      ]
+    },
+    {
+      "a": [
+        65,
+        13
+      ],
+      "b": [
+        65,
+        10
+      ]
+    },
+    {
+      "a": [
+        65,
+        17
+      ],
+      "b": [
+        65,
+        20
+      ]
+    },
+    {
+      "a": [
+        85,
+        4
+      ],
+      "b": [
+        85,
+        7
+      ]
+    },
+    {
+      "a": [
+        85,
+        -4
+      ],
+      "b": [
+        85,
+        -7
+      ]
+    },
+    {
+      "a": [
+        81,
+        0
+      ],
+      "b": [
+        78,
+        0
+      ]
+    },
+    {
+      "a": [
+        100,
+        -22
+      ],
+      "b": [
+        100,
+        -25
+      ]
+    },
+    {
+      "a": [
+        100,
+        -18
+      ],
+      "b": [
+        100,
+        -15
+      ]
+    },
+    {
+      "a": [
+        120,
+        -2
+      ],
+      "b": [
+        120,
+        -5
+      ]
+    },
+    {
+      "a": [
+        120,
+        2
+      ],
+      "b": [
+        120,
+        5
+      ]
+    }
+  ]
+}

@@ -1,0 +1,999 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "20n",
+    "tran_stop": "2.5m",
+    "tran_uic": true
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "12"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "C1",
+            "note": "データシートの図 4: 入力に 10µF 50V",
+            "pin": "7",
+            "to": "GND",
+            "value": "10u"
+          },
+          {
+            "kind": "C",
+            "name": "C4",
+            "note": "BST と SW の間に 100nF",
+            "pin": "8",
+            "to": "1",
+            "value": "100n"
+          },
+          {
+            "kind": "R",
+            "name": "R4",
+            "note": "FREQ の抵抗。100kΩ で 900kHz",
+            "pin": "6",
+            "to": "GND",
+            "value": "100k"
+          }
+        ],
+        "name": "MP1584EN",
+        "pins": [
+          {
+            "kind": "power_in",
+            "name": "VIN",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "EN",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "FREQ",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "BST",
+            "number": "8",
+            "side": "right"
+          },
+          {
+            "kind": "power_out",
+            "name": "SW",
+            "number": "1",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "FB",
+            "number": "4",
+            "side": "right"
+          },
+          {
+            "kind": "passive",
+            "name": "COMP",
+            "number": "3",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "5",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "i_max": 3.0,
+          "rows": [
+            {
+              "name": "入力電圧",
+              "value": "4.5〜28V (最大定格 30V)"
+            },
+            {
+              "name": "帰還電圧",
+              "value": "0.8V (0.776〜0.824V)"
+            },
+            {
+              "name": "スイッチングの周波数",
+              "value": "100kHz〜1.5MHz (FREQ の抵抗で。100kΩ で 900kHz)"
+            },
+            {
+              "name": "電流制限",
+              "value": "4.7A (代表)、4.0A (最小)"
+            },
+            {
+              "name": "BST と SW の間",
+              "value": "6V (最大定格)"
+            }
+          ],
+          "v_max": 28.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "MPS MP1584 データシート Rev. 1.0 の電気的特性の表 の表の typ から作った、実際にスイッチを入り切りする動作モデルです (基準電圧 0.8 V、スイッチのオン抵抗 0.15 Ω、電流制限 4.7 A、最小オン時間 100 ns・最小オフ時間 100 ns)。デューティ比、コイルのリップル電流、出力のリップル、スイッチの導通損失が波形に出ます。下側のスイッチは無く、外のショットキーダイオードがスイッチの切れている間のコイルの電流を流します (軽い負荷では電流が途切れる不連続モード)。",
+            "表に無い値は図から: 周波数の RT の点は式 RFREQ (kΩ) = 180000 / f (kHz)^1.1 から (表の 100 kΩ で 900 kHz と合う)。FREQ を開放したときの周波数はデータシートに無いので、300 kΩ を越えたら 335 kHz とした。EN を浮かせると動く (データシート) ので、中の引き上げは 1 µA と仮に置いた。スロープ補償 1 周期 0.5 A は表に無いので仮の値。",
+            "制御はピーク電流モードで、誤差アンプ (表の 60 µA/V) の出力が COMP ピンです。補償の抵抗とコンデンサは COMP と GND の間に外に付けます (データシートの設計例の値で、ループの帯域と位相余裕が実物どおりになります)。電流の指令は表の 9 A/V、スロープ補償 1 周期 0.5 A は表に無いので仮の値です。",
+            "軽い負荷では、COMP が下がると要らない周期を飛ばします (パルススキップ)。",
+            "上側のスイッチのゲートの電荷 (5 nC、データシートに無いので仮の値) を入るたびに BST から取り、内部の 5 V を通して VIN から補います。",
+            "扱わないもの: スイッチの切り替わりの時間と切り替え損失、周波数の拡散 (spread spectrum)、最小オン時間・オフ時間での周波数の折り返し (その代わり、そこでデューティが止まります)、過熱保護、出力の短絡でのヒカップ、温度による変化。",
+            "BST と SW の間に 0.1 µF のコンデンサを付けないと、上側のスイッチが入らず出力が出ません (実物と同じ)。",
+            "キャッチダイオード (ショットキー) は GND から SW へ外に付けてください (無いとスイッチが切れた瞬間に SW が大きく負に振れます)。",
+            "時間刻みは 1 周期の 1/50 以下 (500 kHz なら 40 ns) にしてください。粗いと、スイッチの切り替わりの位置がずれて出力の平均がずれます。計算に時間がかかるので、見る時間はソフトスタートが終わるまで (数 ms) から始めましょう。"
+          ],
+          "name": "MP1584EN",
+          "origin": {
+            "kind": "equivalent",
+            "source": "MPS MP1584 データシート Rev. 1.0 (2011-08-08) の電気的特性の表 (VIN = 12 V、TA = 25 °C の typ) と周波数の式"
+          },
+          "params": {},
+          "pins": [
+            "7",
+            "5",
+            "1",
+            "8",
+            "4",
+            "2",
+            "6",
+            "3"
+          ],
+          "text": ".subckt MP1584EN vin gnd sw bst fb en rt comp\n* VIN under-voltage lockout (3 V rising, 2.65 V falling)\nBuv uv gnd V=step(V(vin,gnd)-3,0.02)+(1-step(V(vin,gnd)-3,0.02))*step(V(vin,gnd)-2.65,0.02)*V(uvd,gnd)\nRuv uv uvd 1k\nCuv uvd gnd 10p\n* EN: 1.5 V rising, 1.2 V falling; pulled up by 1 uA (and 0 uA more while on), so a floating EN turns the part on\nBeo eo gnd V=step(V(en,gnd)-1.5,0.005)+(1-step(V(en,gnd)-1.5,0.005))*step(V(en,gnd)-1.2,0.005)*V(eod,gnd)\nReo eo eod 1k\nCeo eod gnd 10p\nBen gnd en I=(1e-06+0*V(eo,gnd))*limit((5-V(en,gnd))*2,0,1)*step(V(vin,gnd)-2,0.1)\nRen en gnd 1G\nBon on gnd V=V(uv,gnd)*V(eo,gnd)\n* supply current: 100 uA switching aside, 12 uA shut down (the gate drive's current is not counted)\nBq vin gnd I=(1.2e-05+8.8e-05*V(on,gnd))*tanh(V(vin,gnd))\n* internal 5 V (from VIN) charging the bootstrap capacitor through a diode while SW is low; the high side needs BST - SW > 2.5 V\nBvcc vc0 gnd V=limit(V(vin,gnd)-0.2,0,5)\nVvcc vc0 vcc DC 0\nBvm vin gnd I=I(Vvcc)\nDbst vcc bst DBST\nRbst bst sw 1Meg\nBbok bok gnd V=step(V(bst,sw)-2.5,0.2)\n* the high side's gate (5 nC at 4.4 V): the driver joins it to BST (on) or to SW (off) through 2 Ohm; without a bootstrap capacitor BST does not ride up with SW and the gate cannot hold the switch on\nBqn qn gnd V=1-V(q,gnd)\nSgu bst gate q gnd SWDRV\nSgd gate sw qn gnd SWDRV\nCgate gate sw 1.13636e-09\nRgate gate sw 1Meg\n* RT: 10 uA out of the pin, its voltage read as the resistance (kOhm); fsw = 59918.6 x RT^-0.909119 kHz through the table's points, 335 kHz open (> 300 kOhm), 335 kHz tied to GND (< 1 kOhm)\nBrt gnd rt I=10u*limit((3.2-V(rt,gnd))*5,0,1)\nRrtl rt gnd 1G\nBfs fs gnd V=if(V(rt,gnd)*100<1,335.4,if(V(rt,gnd)*100>300,335.4,59918.6*pwr(max(V(rt,gnd)*100,1),-0.909119)))\n* the clock: a ramp from 0 to 1 over each cycle\nBr r gnd V=time*V(fs,gnd)*1e3-floor(time*V(fs,gnd)*1e3)\n* internal soft start: the reference rises to 0.8 V in 1.5 ms\nBss gnd ssi I=1n*533.333*V(on,gnd)*limit((3-V(ssi,gnd))*5,0,1)\nCssi ssi gnd 1n\nBssd ssi gnd I=(1-V(on,gnd))*V(ssi,gnd)/1k\nRssl ssi gnd 1G\n* the reference's difference from part to part (0 V; the variation analyses move it over the data sheet's range)\nVtol vt gnd DC 0\n* spread Vtol -0.024 0.024 vout (data sheet: FB 0.776 to 0.824 V)\nBref ref gnd V=min(0.8+V(vt,gnd),V(ssi,gnd))\n* error amplifier: 60 uA/V into the COMP pin (the compensation is outside)\nBea gnd comp I=limit(6e-05*(V(ref,gnd)-V(fb,gnd)),-100u,100u)\nRcl comp gnd 100Meg\nBcl comp gnd I=10*(max(V(comp,gnd)-1.72222,0)+min(V(comp,gnd),0))+(1-V(on,gnd))*V(comp,gnd)*1m\nRfb fb gnd 100Meg\n* the peak current command: 9 A per volt of COMP above 0.9 V, from 0 A up to the high side's limit 4.7 A\nBic ic gnd V=limit((V(comp,gnd)-0.9)*9,0,4.7)\n* the high side: set at the start of each cycle (while on, nor while COMP asks for nothing: PFM), reset when its current plus the slope compensation (0.5 A a cycle) reaches the command, after the minimum on time 100 ns, or at the maximum duty (minimum off time 100 ns)\nBset set gnd V=(1-step(V(r,gnd)-max(1e-07*V(fs,gnd)*1e3,0.03),0.002))*V(on,gnd)*V(bok,gnd)*step(V(comp,gnd)-0.9,0.01)\nBrst rst gnd V=max(step(I(Vhs)+0.5*V(r,gnd)-V(ic,gnd),0.01)*step(V(r,gnd)-max(1e-07*V(fs,gnd)*1e3,0.03),0.01),max(step(V(r,gnd)-(1-1e-07*V(fs,gnd)*1e3),0.01),1-V(on,gnd)*V(bok,gnd)))\nBq1 gnd q I=1m*(V(set,gnd)*(1-V(rst,gnd))*(1-V(q,gnd))-V(rst,gnd)*V(q,gnd))\nCq q gnd 20p\nRq q gnd 1G\n* the switch (0.15 Ω): no low side, the catch diode outside carries the inductor's current; Vhs carries the switch's current\nVhs vin hsi DC 0\nShs hsi sw gate sw SWHS\nDhs sw vin DBODY\n.model SWHS SW(RON=0.15 ROFF=1e7 VT=2.5 VW=0.5)\n.model SWDRV SW(RON=10 ROFF=1e9 VT=0.5 VW=0.1)\n.model DBODY D(IS=1e-12 N=1.2 RS=0.05)\n.model DBST D(IS=1e-12 N=1 RS=2)\n.ends MP1584EN"
+        }
+      },
+      "footprint": "SOIC-8-1EP",
+      "kind": "Custom",
+      "pos": [
+        45,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "MP1584EN"
+    },
+    {
+      "custom": {
+        "glyph": "schottky",
+        "name": "1N5819",
+        "pins": [
+          {
+            "name": "K",
+            "number": "K",
+            "side": "right"
+          },
+          {
+            "name": "A",
+            "number": "A",
+            "side": "left"
+          }
+        ],
+        "prefix": "D",
+        "ratings": {
+          "i_max": 1.0,
+          "rows": [
+            {
+              "condition": "IF = 1A",
+              "name": "順方向電圧",
+              "value": "0.6V (最大)"
+            }
+          ],
+          "v_max": 40.0
+        },
+        "sim": {
+          "element": "D",
+          "kind": "model",
+          "limits": [
+            "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi 1N5817〜1N5819 データシート (1N5817/D Rev. 11, 2021-08)。データシートとの比べは docs/models/diodes.md。",
+            "順方向: 図 7 (順方向電圧の代表特性。1N5817〜1N5819 で共通) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+            "接合容量: データシートに容量の値もグラフも無いので、入れていません (実物にはあり、高い周波数で効きます)。",
+            "降伏: 降伏はデータシートに無いので、非繰り返しの最大逆電圧 VRSM 48 V に置いた (電流は表の IR の最大 1 mA)。",
+            "温度: 同じ図の 100 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.0〜1.3 mV 下がります。",
+            "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い。データシートにも trr は無い)。",
+            "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "1N5819",
+          "origin": {
+            "kind": "equivalent",
+            "source": "onsemi 1N5817〜1N5819 データシート (1N5817/D Rev. 11, 2021-08)"
+          },
+          "params": {},
+          "pins": [
+            "A",
+            "K"
+          ],
+          "text": ".model 1N5819 D(IS=4.885e-06 N=1.064 RS=0.0815 BV=48 IBV=0.001 EG=0.584 XTI=2)"
+        }
+      },
+      "footprint": "D_DO-41_P10.16",
+      "kind": "Custom",
+      "pos": [
+        75,
+        20
+      ],
+      "refdes": "D1",
+      "rot": 3,
+      "value": "1N5819"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        15,
+        0
+      ],
+      "refdes": "C1",
+      "rot": 1,
+      "value": "10u"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        25,
+        -15
+      ],
+      "refdes": "R1",
+      "rot": 1,
+      "value": "100k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        25,
+        15
+      ],
+      "refdes": "R2",
+      "rot": 1,
+      "value": "24.9k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        30,
+        35
+      ],
+      "refdes": "R3",
+      "rot": 1,
+      "value": "100k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        65,
+        -20
+      ],
+      "refdes": "C2",
+      "rot": 1,
+      "value": "100n"
+    },
+    {
+      "custom": null,
+      "footprint": "L_0805",
+      "kind": "Inductor",
+      "pos": [
+        90,
+        0
+      ],
+      "refdes": "L1",
+      "rot": 0,
+      "value": "15u"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        110,
+        15
+      ],
+      "refdes": "C3",
+      "rot": 1,
+      "value": "22u"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        125,
+        0
+      ],
+      "refdes": "R4",
+      "rot": 1,
+      "value": "210k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        125,
+        20
+      ],
+      "refdes": "R5",
+      "rot": 1,
+      "value": "40.2k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        60,
+        35
+      ],
+      "refdes": "C4",
+      "rot": 1,
+      "value": "150p"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        60,
+        50
+      ],
+      "refdes": "R6",
+      "rot": 1,
+      "value": "100k"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "ISource",
+      "pos": [
+        140,
+        10
+      ],
+      "refdes": "I1",
+      "rot": 1,
+      "sim_only": true,
+      "value": "1"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        0,
+        -5
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        0,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        52,
+        -1
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        38,
+        0
+      ],
+      "text": "EN"
+    },
+    {
+      "pos": [
+        52,
+        3
+      ],
+      "text": "COMP"
+    },
+    {
+      "pos": [
+        52,
+        1
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        45,
+        9
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        38,
+        2
+      ],
+      "text": "FREQ"
+    },
+    {
+      "pos": [
+        38,
+        -2
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        52,
+        -3
+      ],
+      "text": "BST"
+    },
+    {
+      "pos": [
+        75,
+        15
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        75,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        15,
+        -5
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        15,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        25,
+        -20
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        25,
+        -10
+      ],
+      "text": "EN"
+    },
+    {
+      "pos": [
+        25,
+        10
+      ],
+      "text": "EN"
+    },
+    {
+      "pos": [
+        25,
+        20
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        30,
+        30
+      ],
+      "text": "FREQ"
+    },
+    {
+      "pos": [
+        30,
+        40
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        65,
+        -25
+      ],
+      "text": "BST"
+    },
+    {
+      "pos": [
+        65,
+        -15
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        85,
+        0
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        95,
+        0
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        110,
+        10
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        110,
+        20
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        125,
+        -5
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        125,
+        5
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        125,
+        15
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        125,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        60,
+        30
+      ],
+      "text": "COMP"
+    },
+    {
+      "pos": [
+        60,
+        40
+      ],
+      "text": "CZ"
+    },
+    {
+      "pos": [
+        60,
+        45
+      ],
+      "text": "CZ"
+    },
+    {
+      "pos": [
+        60,
+        55
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        135,
+        10
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        145,
+        10
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        0,
+        -2
+      ],
+      "b": [
+        0,
+        -5
+      ]
+    },
+    {
+      "a": [
+        0,
+        2
+      ],
+      "b": [
+        0,
+        5
+      ]
+    },
+    {
+      "a": [
+        49,
+        -1
+      ],
+      "b": [
+        52,
+        -1
+      ]
+    },
+    {
+      "a": [
+        41,
+        0
+      ],
+      "b": [
+        38,
+        0
+      ]
+    },
+    {
+      "a": [
+        49,
+        3
+      ],
+      "b": [
+        52,
+        3
+      ]
+    },
+    {
+      "a": [
+        49,
+        1
+      ],
+      "b": [
+        52,
+        1
+      ]
+    },
+    {
+      "a": [
+        45,
+        6
+      ],
+      "b": [
+        45,
+        9
+      ]
+    },
+    {
+      "a": [
+        41,
+        2
+      ],
+      "b": [
+        38,
+        2
+      ]
+    },
+    {
+      "a": [
+        41,
+        -2
+      ],
+      "b": [
+        38,
+        -2
+      ]
+    },
+    {
+      "a": [
+        49,
+        -3
+      ],
+      "b": [
+        52,
+        -3
+      ]
+    },
+    {
+      "a": [
+        75,
+        18
+      ],
+      "b": [
+        75,
+        15
+      ]
+    },
+    {
+      "a": [
+        75,
+        22
+      ],
+      "b": [
+        75,
+        25
+      ]
+    },
+    {
+      "a": [
+        15,
+        -2
+      ],
+      "b": [
+        15,
+        -5
+      ]
+    },
+    {
+      "a": [
+        15,
+        2
+      ],
+      "b": [
+        15,
+        5
+      ]
+    },
+    {
+      "a": [
+        25,
+        -17
+      ],
+      "b": [
+        25,
+        -20
+      ]
+    },
+    {
+      "a": [
+        25,
+        -13
+      ],
+      "b": [
+        25,
+        -10
+      ]
+    },
+    {
+      "a": [
+        25,
+        13
+      ],
+      "b": [
+        25,
+        10
+      ]
+    },
+    {
+      "a": [
+        25,
+        17
+      ],
+      "b": [
+        25,
+        20
+      ]
+    },
+    {
+      "a": [
+        30,
+        33
+      ],
+      "b": [
+        30,
+        30
+      ]
+    },
+    {
+      "a": [
+        30,
+        37
+      ],
+      "b": [
+        30,
+        40
+      ]
+    },
+    {
+      "a": [
+        65,
+        -22
+      ],
+      "b": [
+        65,
+        -25
+      ]
+    },
+    {
+      "a": [
+        65,
+        -18
+      ],
+      "b": [
+        65,
+        -15
+      ]
+    },
+    {
+      "a": [
+        88,
+        0
+      ],
+      "b": [
+        85,
+        0
+      ]
+    },
+    {
+      "a": [
+        92,
+        0
+      ],
+      "b": [
+        95,
+        0
+      ]
+    },
+    {
+      "a": [
+        110,
+        13
+      ],
+      "b": [
+        110,
+        10
+      ]
+    },
+    {
+      "a": [
+        110,
+        17
+      ],
+      "b": [
+        110,
+        20
+      ]
+    },
+    {
+      "a": [
+        125,
+        -2
+      ],
+      "b": [
+        125,
+        -5
+      ]
+    },
+    {
+      "a": [
+        125,
+        2
+      ],
+      "b": [
+        125,
+        5
+      ]
+    },
+    {
+      "a": [
+        125,
+        18
+      ],
+      "b": [
+        125,
+        15
+      ]
+    },
+    {
+      "a": [
+        125,
+        22
+      ],
+      "b": [
+        125,
+        25
+      ]
+    },
+    {
+      "a": [
+        60,
+        33
+      ],
+      "b": [
+        60,
+        30
+      ]
+    },
+    {
+      "a": [
+        60,
+        37
+      ],
+      "b": [
+        60,
+        40
+      ]
+    },
+    {
+      "a": [
+        60,
+        48
+      ],
+      "b": [
+        60,
+        45
+      ]
+    },
+    {
+      "a": [
+        60,
+        52
+      ],
+      "b": [
+        60,
+        55
+      ]
+    },
+    {
+      "a": [
+        138,
+        10
+      ],
+      "b": [
+        135,
+        10
+      ]
+    },
+    {
+      "a": [
+        142,
+        10
+      ],
+      "b": [
+        145,
+        10
+      ]
+    }
+  ]
+}

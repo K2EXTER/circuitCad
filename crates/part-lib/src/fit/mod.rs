@@ -9,11 +9,13 @@
 
 mod bjt;
 pub mod buck;
+pub mod buck_vm;
 pub mod comparator;
 mod darlington;
 mod diode;
 mod edit;
 pub mod emi;
+pub mod hbridge;
 mod mos;
 pub mod num;
 pub mod opamp;
@@ -22,14 +24,18 @@ pub mod reference;
 pub mod regulator;
 pub mod setldo;
 pub mod simple;
+pub mod triac;
 
 pub use bjt::BjtSpec;
 pub use buck::BuckSpec;
+pub use buck_vm::BuckVmSpec;
 pub use comparator::ComparatorSpec;
 pub use darlington::DarlingtonSpec;
 pub use diode::DiodeSpec;
 pub use edit::write_part;
 pub use emi::{BeadSpec, CmChokeSpec};
+pub use hbridge::HBridgeSpec;
+pub use triac::TriacSpec;
 pub use mos::{Caps, MosSpec};
 pub use opamp::OpampSpec;
 pub use opto::{OptocouplerSpec, PhotodiodeSpec};
@@ -42,7 +48,7 @@ use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 /// What was read off one part's data sheet. `kind` picks the model: "diode", "bjt", "mos", "darlington", "photodiode",
-/// "optocoupler", "opamp", "comparator", "regulator", "shunt", "reference", "setldo", "buck", "ntc", "crystal", "tvs", "zener" (a zener from its table alone; one from its typical curves is a "diode"), "relay", "bead" (a ferrite bead) or
+/// "optocoupler", "opamp", "comparator", "regulator", "shunt", "reference", "setldo", "buck", "buckvm" (a voltage-mode buck with a catch diode), "hbridge" (a motor driver), "triac" (a triac or a phototriac coupler), "ntc", "crystal", "tvs", "zener" (a zener from its table alone; one from its typical curves is a "diode"), "relay", "bead" (a ferrite bead) or
 /// "cmchoke" (a common-mode choke).
 #[derive(Clone, Debug, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
@@ -60,6 +66,9 @@ pub enum Spec {
     Reference(reference::ReferenceSpec),
     SetLdo(setldo::SetLdoSpec),
     Buck(buck::BuckSpec),
+    BuckVm(buck_vm::BuckVmSpec),
+    HBridge(hbridge::HBridgeSpec),
+    Triac(triac::TriacSpec),
     Ntc(simple::NtcSpec),
     Crystal(simple::CrystalSpec),
     Tvs(simple::TvsSpec),
@@ -166,6 +175,9 @@ impl Spec {
             Spec::Reference(s) => &s.common,
             Spec::SetLdo(s) => &s.common,
             Spec::Buck(s) => &s.common,
+            Spec::BuckVm(s) => &s.common,
+            Spec::HBridge(s) => &s.common,
+            Spec::Triac(s) => &s.common,
             Spec::Ntc(s) => &s.common,
             Spec::Crystal(s) => &s.common,
             Spec::Tvs(s) => &s.common,
@@ -178,7 +190,7 @@ impl Spec {
 
     pub fn load(path: &Path) -> Result<Spec, String> {
         let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
-        serde_json::from_str(&text).map_err(|e| format!("{}: {e} (kind は diode / bjt / mos / darlington / photodiode / optocoupler / opamp / comparator / regulator / shunt / reference / setldo / ntc / crystal / tvs / zener / relay / bead / cmchoke。形は crates/part-lib/fits/ の例を見てください)", path.display()))
+        serde_json::from_str(&text).map_err(|e| format!("{}: {e} (kind は diode / bjt / mos / darlington / photodiode / optocoupler / opamp / comparator / regulator / shunt / reference / setldo / buck / buckvm / hbridge / triac / ntc / crystal / tvs / zener / relay / bead / cmchoke。形は crates/part-lib/fits/ の例を見てください)", path.display()))
     }
 }
 
@@ -257,6 +269,9 @@ pub fn fit(spec: &Spec) -> Result<Fitted, String> {
         Spec::Reference(s) => reference::fit_reference(s)?,
         Spec::SetLdo(s) => setldo::fit_setldo(s)?,
         Spec::Buck(s) => buck::fit_buck(s)?,
+        Spec::BuckVm(s) => buck_vm::fit_buck_vm(s)?,
+        Spec::HBridge(s) => hbridge::fit_hbridge(s)?,
+        Spec::Triac(s) => triac::fit_triac(s)?,
         Spec::Ntc(s) => simple::fit_ntc(s)?,
         Spec::Crystal(s) => simple::fit_crystal(s)?,
         Spec::Tvs(s) => simple::fit_tvs(s)?,

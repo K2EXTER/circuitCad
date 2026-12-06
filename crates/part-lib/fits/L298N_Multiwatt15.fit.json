@@ -1,0 +1,123 @@
+{
+  "kind": "hbridge",
+  "part": "L298N_Multiwatt15",
+  "name": "L298N",
+  "read": "2026-12-06",
+  "source": "ST L298 データシート DS0218 Rev 5 の表 5 (VS = 42 V、VSS = 5 V、Tj = 25 °C の typ) と表 3",
+  "url": "https://www.st.com/resource/en/datasheet/l298.pdf",
+  "description": "デュアル H ブリッジのモータードライバ 2A×2・46V (Multiwatt15、立てて付けるリード部品)。赤い「L298N モジュール」の IC で、DC モーター 2 個かステッピングモーター 1 個を IN と EN の信号で動かします。スイッチがバイポーラなので、出力で 1 A あたり合わせて約 2.5 V 落ちて熱くなります。中にダイオードは無く、外に 8 本要ります。データシートの typ と真理値表から作った動作モデル",
+  "cite": "ST L298 データシート DS0218 Rev 5",
+  "pins": [
+    "sense_a",
+    "out1",
+    "out2",
+    "vs",
+    "in1",
+    "ena",
+    "in2",
+    "gnd",
+    "vss",
+    "in3",
+    "enb",
+    "in4",
+    "out3",
+    "out4",
+    "sense_b"
+  ],
+  "vm": "vs",
+  "gnd": "gnd",
+  "vcc": "vss",
+  "i_vcc": 0.024,
+  "iq": 0.013,
+  "i_off": 0.013,
+  "threshold": 1.9,
+  "bridges": [
+    {
+      "name": "a",
+      "out1": "out1",
+      "out2": "out2",
+      "inputs": {
+        "en": "ena",
+        "in1": "in1",
+        "in2": "in2"
+      },
+      "sense": "sense_a"
+    },
+    {
+      "name": "b",
+      "out1": "out3",
+      "out2": "out4",
+      "inputs": {
+        "en": "enb",
+        "in1": "in3",
+        "in2": "in4"
+      },
+      "sense": "sense_b"
+    }
+  ],
+  "logic": [
+    {
+      "when": {
+        "en": 1,
+        "in1": 1,
+        "in2": 0
+      },
+      "out": "HL"
+    },
+    {
+      "when": {
+        "en": 1,
+        "in1": 0,
+        "in2": 1
+      },
+      "out": "LH"
+    },
+    {
+      "when": {
+        "en": 1,
+        "in1": 0,
+        "in2": 0
+      },
+      "out": "LL"
+    },
+    {
+      "when": {
+        "en": 1,
+        "in1": 1,
+        "in2": 1
+      },
+      "out": "HH"
+    }
+  ],
+  "switches": {
+    "type": "bipolar",
+    "hs": [
+      [
+        1.0,
+        1.35
+      ],
+      [
+        2.0,
+        2.0
+      ]
+    ],
+    "ls": [
+      [
+        1.0,
+        1.2
+      ],
+      [
+        2.0,
+        1.7
+      ]
+    ]
+  },
+  "remarks": [
+    "表 5: VCEsat(H) 1.35 V (1 A)・2 V (2 A)、VCEsat(L) 1.2 V (1 A)・1.7 V (2 A)",
+    "入力と EN: ViL 1.5 V max・ViH 2.3 V min。しきい値はその真ん中の 1.9 V。プルダウンは無い (入力の電流 30 µA)",
+    "IS (VS、pin 4): Ven = H・Vi = L で 13 mA (Vi = H で 50 mA、Ven = L で 4 mA)。モデルは 13 mA に固定",
+    "ISS (VSS、pin 9): Ven = H・Vi = L で 24 mA。モデルは 24 mA に固定",
+    "図 6 (真理値表): Ven = H で C = H・D = L が正転、C = L・D = H が逆転、C = D が急停止 (両方 H も両方 L も)。Ven = L で空転",
+    "パッドは Multiwatt15 V の G = 1.27 mm の並びで、奇数と偶数のピンを 2.54 mm ずらした 2 列"
+  ]
+}

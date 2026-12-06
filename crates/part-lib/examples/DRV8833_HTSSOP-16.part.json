@@ -1,0 +1,328 @@
+{
+  "name": "DRV8833",
+  "category": "モータードライバ",
+  "description": "デュアル H ブリッジのモータードライバ 1.5A×2・2.7〜10.8V (HTSSOP-16、裏の放熱パッドは GND)。DC モーター 2 個かステッピングモーター 1 個を、マイコンの 2 本ずつの信号で正転・逆転・ブレーキ・空転。小さいロボットのモジュールの定番。データシートの typ と真理値表から作った動作モデル",
+  "prefix": "U",
+  "footprint_name": "HTSSOP-16_PowerPAD",
+  "pins": [
+    {
+      "number": "16",
+      "name": "AIN1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "AIN2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "BIN1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "BIN2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "1",
+      "name": "nSLEEP",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "AOUT1",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "4",
+      "name": "AOUT2",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "BOUT1",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "BOUT2",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "nFAULT",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "12",
+      "name": "VM",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "11",
+      "name": "VCP",
+      "side": "top",
+      "kind": "passive"
+    },
+    {
+      "number": "14",
+      "name": "VINT",
+      "side": "top",
+      "kind": "passive"
+    },
+    {
+      "number": "13",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "3",
+      "name": "AISEN",
+      "side": "bottom",
+      "kind": "passive"
+    },
+    {
+      "number": "6",
+      "name": "BISEN",
+      "side": "bottom",
+      "kind": "passive"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.9,
+        "y": -2.275,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "2",
+        "x": -2.9,
+        "y": -1.625,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "3",
+        "x": -2.9,
+        "y": -0.975,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "4",
+        "x": -2.9,
+        "y": -0.325,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "5",
+        "x": -2.9,
+        "y": 0.325,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "6",
+        "x": -2.9,
+        "y": 0.975,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "7",
+        "x": -2.9,
+        "y": 1.625,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "8",
+        "x": -2.9,
+        "y": 2.275,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "9",
+        "x": 2.9,
+        "y": 2.275,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "10",
+        "x": 2.9,
+        "y": 1.625,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "11",
+        "x": 2.9,
+        "y": 0.975,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "12",
+        "x": 2.9,
+        "y": 0.325,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "13",
+        "x": 2.9,
+        "y": -0.325,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "14",
+        "x": 2.9,
+        "y": -0.975,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "15",
+        "x": 2.9,
+        "y": -1.625,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "16",
+        "x": 2.9,
+        "y": -2.275,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "13",
+        "x": 0.0,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 2.46,
+        "h": 3.4
+      }
+    ]
+  },
+  "height": 1.2,
+  "sim": {
+    "kind": "subckt",
+    "name": "DRV8833",
+    "text": ".subckt DRV8833 nsleep aout1 aisen aout2 bout2 bisen bout1 nfault bin1 bin2 vcp vm gnd vint ain2 ain1\n* vm under-voltage lockout (2.69 V rising, 2.6 V falling)\nBuv uv gnd V=step(V(vm,gnd)-2.69,0.02)+(1-step(V(vm,gnd)-2.69,0.02))*step(V(vm,gnd)-2.6,0.02)*V(uvd,gnd)\nRuv uv uvd 1k\nCuv uvd gnd 10p\n* the logic inputs: high above 1.35 V, pulled down inside through 150 kΩ\nBl_ain1 l_ain1 gnd V=step(V(ain1,gnd)-1.35,0.05)\nRain1 ain1 gnd 150000\nBl_ain2 l_ain2 gnd V=step(V(ain2,gnd)-1.35,0.05)\nRain2 ain2 gnd 150000\nBl_bin1 l_bin1 gnd V=step(V(bin1,gnd)-1.35,0.05)\nRbin1 bin1 gnd 150000\nBl_bin2 l_bin2 gnd V=step(V(bin2,gnd)-1.35,0.05)\nRbin2 bin2 gnd 150000\n* nsleep: every switch off while it is low\nRnsleep nsleep gnd 500000\nBon on gnd V=V(uv,gnd)*step(V(nsleep,gnd)-1.5,0.05)\n* supply current: 1.7 mA running, 1.6 uA disabled\nBq vm gnd I=(1.6e-06+0.0016984*V(on,gnd))*tanh(V(vm,gnd))\n* current chopping: a 50 kHz clock; past the blanking 3.75 us, the sense pin above 0.2 V holds both low sides on until the next cycle\nBck ck gnd V=time*50000-floor(time*50000)\n* bridge a: aout1 and aout2, low sides to aisen\nBha0 ha0 gnd V=V(on,gnd)*min(V(l_ain1)*(1-V(l_ain2)),1)\nBwa0 wa0 gnd V=V(on,gnd)*min((1-V(l_ain1))*V(l_ain2)+V(l_ain1)*V(l_ain2),1)\nBha1 ha1 gnd V=V(on,gnd)*min((1-V(l_ain1))*V(l_ain2),1)\nBwa1 wa1 gnd V=V(on,gnd)*min(V(l_ain1)*(1-V(l_ain2))+V(l_ain1)*V(l_ain2),1)\nBcsa csa gnd V=step(V(aisen,gnd)-0.2,0.005)*step(V(ck,gnd)-0.1875,0.002)*min(V(ha0,gnd)+V(ha1,gnd),1)\nBcra cra gnd V=1-step(V(ck,gnd)-0.01,0.002)\nBca gnd ca I=1m*(V(csa,gnd)*(1-V(ca,gnd))-V(cra,gnd)*V(ca,gnd))\nCca ca gnd 20p\nRca ca gnd 1G\nBgha0 gha0 gnd V=V(ha0,gnd)*(1-V(ca,gnd))\nBgla0 gla0 gnd V=max(V(wa0,gnd),V(ca,gnd))\nSha0 vm aout1 gha0 gnd SWHS\nSla0 aout1 aisen gla0 gnd SWLS\nDha0 aout1 vm DBODY\nDla0 aisen aout1 DBODY\nBgha1 gha1 gnd V=V(ha1,gnd)*(1-V(ca,gnd))\nBgla1 gla1 gnd V=max(V(wa1,gnd),V(ca,gnd))\nSha1 vm aout2 gha1 gnd SWHS\nSla1 aout2 aisen gla1 gnd SWLS\nDha1 aout2 vm DBODY\nDla1 aisen aout2 DBODY\n* bridge b: bout1 and bout2, low sides to bisen\nBhb0 hb0 gnd V=V(on,gnd)*min(V(l_bin1)*(1-V(l_bin2)),1)\nBwb0 wb0 gnd V=V(on,gnd)*min((1-V(l_bin1))*V(l_bin2)+V(l_bin1)*V(l_bin2),1)\nBhb1 hb1 gnd V=V(on,gnd)*min((1-V(l_bin1))*V(l_bin2),1)\nBwb1 wb1 gnd V=V(on,gnd)*min(V(l_bin1)*(1-V(l_bin2))+V(l_bin1)*V(l_bin2),1)\nBcsb csb gnd V=step(V(bisen,gnd)-0.2,0.005)*step(V(ck,gnd)-0.1875,0.002)*min(V(hb0,gnd)+V(hb1,gnd),1)\nBcrb crb gnd V=1-step(V(ck,gnd)-0.01,0.002)\nBcb gnd cb I=1m*(V(csb,gnd)*(1-V(cb,gnd))-V(crb,gnd)*V(cb,gnd))\nCcb cb gnd 20p\nRcb cb gnd 1G\nBghb0 ghb0 gnd V=V(hb0,gnd)*(1-V(cb,gnd))\nBglb0 glb0 gnd V=max(V(wb0,gnd),V(cb,gnd))\nShb0 vm bout1 ghb0 gnd SWHS\nSlb0 bout1 bisen glb0 gnd SWLS\nDhb0 bout1 vm DBODY\nDlb0 bisen bout1 DBODY\nBghb1 ghb1 gnd V=V(hb1,gnd)*(1-V(cb,gnd))\nBglb1 glb1 gnd V=max(V(wb1,gnd),V(cb,gnd))\nShb1 vm bout2 ghb1 gnd SWHS\nSlb1 bout2 bisen glb1 gnd SWLS\nDhb1 bout2 vm DBODY\nDlb1 bisen bout2 DBODY\nRnc_nfault nfault gnd 1G\nRnc_vcp vcp gnd 1G\nRnc_vint vint gnd 1G\n.model SWHS SW(RON=0.2 ROFF=1e10 VT=0.5 VW=0.1)\n.model SWLS SW(RON=0.16 ROFF=1e10 VT=0.5 VW=0.1)\n.model DBODY D(IS=1e-12 N=1.2 RS=0.05)\n.ends DRV8833",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI DRV8833 データシート SLVSAR1E の表の typ と真理値表から作った動作モデルです。入力の論理 (しきい値 1.35 V) で、出力ごとに上か下のスイッチを入れます (どの行にも無い組み合わせは両方とも切って Z)。スイッチは MOSFET (オン抵抗 上 0.2 Ω・下 0.16 Ω) とボディダイオード。",
+      "NSLEEP がLowの間はすべてのスイッチを切ります (しきい値 1.5 V)。電源 VM が 2.6 V より下では止まります (戻るのは 2.69 V)。電流のチョッピング: センスのピンが 0.2 V を越えると、次の 50 kHz の周期まで両方の下側を入れてコイルの電流を回します (ブランキング 3.75 µs)。",
+      "扱わないもの: 入力から出力までの遅れとデッドタイム、切り替わりの時間と切り替え損失、過電流・過熱の保護 (電流は制限されません)、FAULT の出力、チャージポンプ、温度による変化。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI DRV8833 データシート SLVSAR1E (2015-07 改訂) の 7.5 節の表 (TA = 25 °C の typ) と表 2・表 3"
+    }
+  },
+  "ratings": {
+    "v_max": 10.8,
+    "i_max": 1.5,
+    "rows": [
+      {
+        "name": "モーターの電源 VM",
+        "value": "2.7〜10.8V (最大定格 11.8V)"
+      },
+      {
+        "name": "出力電流",
+        "value": "1.5A (1 ブリッジ、実効)、ピーク 2A"
+      },
+      {
+        "name": "オン抵抗",
+        "value": "上 200mΩ・下 160mΩ (代表)"
+      },
+      {
+        "name": "過電流の保護",
+        "value": "3.3A (代表) で止めて 1.35ms 後に戻る"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVM",
+      "kind": "C",
+      "value": "10u",
+      "pin": "12",
+      "to": "GND",
+      "note": "データシートの図 10 は VM に 10µF"
+    },
+    {
+      "name": "CVINT",
+      "kind": "C",
+      "value": "2.2u",
+      "pin": "14",
+      "to": "GND",
+      "note": "内部の電源の 2.2µF 6.3V"
+    },
+    {
+      "name": "CVCP",
+      "kind": "C",
+      "value": "10n",
+      "pin": "11",
+      "to": "12",
+      "note": "チャージポンプの 0.01µF 16V を VCP と VM の間に"
+    }
+  ],
+  "datasheet": "https://www.ti.com/lit/ds/symlink/drv8833.pdf"
+}

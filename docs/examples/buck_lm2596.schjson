@@ -1,0 +1,670 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "100n",
+    "tran_stop": "1.5m",
+    "tran_uic": true
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "12"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        15,
+        0
+      ],
+      "refdes": "C1",
+      "rot": 1,
+      "value": "470u"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CIN",
+            "note": "電解。データシートの図 9-13 は 470µF 50V",
+            "pin": "1",
+            "to": "GND",
+            "value": "470u"
+          }
+        ],
+        "name": "LM2596-ADJ",
+        "pins": [
+          {
+            "name": "VIN",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "ON/OFF",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "name": "OUTPUT",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "name": "FB",
+            "number": "4",
+            "side": "right"
+          },
+          {
+            "name": "GND",
+            "number": "3",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "i_max": 3.0,
+          "rows": [
+            {
+              "name": "入力電圧",
+              "value": "4.5〜40V (最大定格 45V)"
+            },
+            {
+              "name": "帰還電圧",
+              "value": "1.23V (1.193〜1.267V)"
+            },
+            {
+              "name": "スイッチング周波数",
+              "value": "150kHz"
+            },
+            {
+              "name": "スイッチの電流制限",
+              "value": "4.5A (代表)"
+            }
+          ],
+          "v_max": 40.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "TI LM2596 データシート SNVS124G の 7.8・7.9 節 の表の typ から作った、実際にスイッチを入り切りする動作モデルです (基準電圧 1.23 V、150 kHz、スイッチの飽和電圧 0.82 V (0.5 A)・1.16 V (3 A)、電流制限 4.5 A)。デューティ比、コイルのリップル電流、外のダイオードの導通 (軽い負荷では電流の途切れる不連続モード)、出力のリップル、スイッチの導通損失が波形に出ます。",
+            "表に無い値は図から: スイッチの飽和電圧の 0.5 A の点は図 7-4 (25 °C、絵なので目で読んだ) の 0.82 V、3 A は表の 1.16 V。内部の補償は無いので、図 9-11・9-12 の設計例 (20 V から 5 V、32 µH・220 µF・ESR 50 mΩ) で帯域 20 kHz と仮に置いた。",
+            "制御は電圧モード (時計ののこぎり波と誤差アンプの出力を比べる) です。内部の補償はデータシートに無いので、誤差アンプ 1000 µA/V・13.33 kΩ と 6.29 nF (零点は出力の LC の共振 1.9 kHz)・のこぎり波 1 V と仮に置き、データシートの設計例 (20 V から 5 V・2 A、32 µH・220 µF・ESR 0.05 Ω) で帯域 20 kHz (位相余裕 50 度) になるようにしました。入力電圧で帯域が変わり (入力に比例)、ESR の小さいセラミックの出力コンデンサでは位相が足りず発振しやすいのは、実物の電圧モードと同じです。",
+            "ON/OFF ピンが 1.3 V より高いと止まり (80 µA)、開放か GND で動きます。ソフトスタートは無いので、電源を入れた直後はデューティ 100 % でコイルの電流が電流制限まで上がり、出力が少し行き過ぎます (実物も同じ)。",
+            "扱わないもの: スイッチの切り替わりの時間と切り替え損失、ベースを動かす電流、電流制限が続いたときに周波数を下げる 2 段めの保護、過熱保護、温度による変化。キャッチダイオード (ショットキー) は外に付けてください (無いとスイッチが切れた瞬間に OUTPUT が大きく負に振れます)。",
+            "時間刻みは 1 周期の 1/50 以下 (150 kHz なら 133 ns) にしてください。粗いと、スイッチの切り替わりの位置がずれて出力の平均がずれます。"
+          ],
+          "name": "LM2596-ADJ",
+          "origin": {
+            "kind": "equivalent",
+            "source": "TI LM2596 データシート SNVS124G (2023-03 改訂) の 7.8・7.9 節 (TJ = 25 °C の typ)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "text": ".subckt LM2596-ADJ vin out gnd fb onoff\n* ON/OFF: on below 1.3 V; pulled low inside through 500 kΩ (an open pin runs the part); no switching below 4.5 V in\nRonf onoff gnd 500000\nBon on gnd V=step(1.3-V(onoff,gnd),0.02)*step(V(vin,gnd)-4.5,0.05)\n* supply current: 5 mA running, 80 uA turned off (the switch's base drive is not counted)\nBq vin gnd I=(8e-05+0.00492*V(on,gnd))*tanh(V(vin,gnd))\n* the clock: a ramp from 0 to 1 V over each cycle of 150 kHz\nBr r gnd V=time*150000-floor(time*150000)\n* the reference's difference from part to part (0 V; the variation analyses move it over the data sheet's range)\nVtol vt gnd DC 0\n* spread Vtol -0.037 0.037 vout (data sheet: FB 1.193 to 1.267 V)\nBref ref gnd V=1.23+V(vt,gnd)\n* error amplifier: 1000 uA/V into COMP and the internal compensation 13.33 kΩ + 6.29 nF (set for a crossover at 20 kHz with 20 V to 5 V, 32 uH, 220 uF, ESR 0.05 Ω)\nBea gnd comp I=limit(0.001*(V(ref,gnd)-V(fb,gnd)),-200u,200u)\nRc comp cz 13334.8\nCc cz gnd 6.29216e-09\nRcl comp gnd 100Meg\nBcl comp gnd I=10*(max(V(comp,gnd)-1.1,0)+min(V(comp,gnd),0))+(1-V(on,gnd))*V(comp,gnd)*1m\nRfb fb gnd 100Meg\n* the switch: set at the start of each cycle, reset when the ramp passes COMP (100 % duty when COMP is above the ramp) or its current reaches the limit 4.5 A\nBset set gnd V=(1-step(V(r,gnd)-0.02,0.002))*V(on,gnd)\nBrst rst gnd V=max(step(1*V(r,gnd)-V(comp,gnd),0.005)*step(V(r,gnd)-0.02,0.002),max(step(I(Vsw)-4.5,0.05),1-V(on,gnd)))\nBq1 gnd q I=1m*(V(set,gnd)*(1-V(rst,gnd))*(1-V(q,gnd))-V(rst,gnd)*V(q,gnd))\nCq q gnd 20p\nRq q gnd 1G\n* the Darlington switch: a diode's drop and 0.1175 Ω in series (0.82 V at 0.5 A, 1.16 V at 3 A); the catch diode is outside\nVsw vin swa DC 0\nDsat swa swb DSAT\nSsw swb out q gnd SWQ\n.model DSAT D(IS=8.116e-14 N=1 RS=0.117473)\n.model SWQ SW(RON=0.001 ROFF=1e8 VT=0.5 VW=0.1)\n.ends LM2596-ADJ"
+        }
+      },
+      "footprint": "TO-263-5",
+      "kind": "Custom",
+      "pos": [
+        40,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "LM2596-ADJ"
+    },
+    {
+      "custom": {
+        "glyph": "schottky",
+        "name": "1N5822",
+        "pins": [
+          {
+            "name": "K",
+            "number": "K",
+            "side": "right"
+          },
+          {
+            "name": "A",
+            "number": "A",
+            "side": "left"
+          }
+        ],
+        "prefix": "D",
+        "ratings": {
+          "i_max": 3.0,
+          "p_max": 2.0,
+          "rows": [
+            {
+              "condition": "IF = 3A",
+              "name": "順方向電圧",
+              "value": "0.525V (最大)"
+            }
+          ],
+          "v_max": 40.0
+        },
+        "sim": {
+          "element": "D",
+          "kind": "model",
+          "limits": [
+            "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay 1N5820〜1N5822 データシート (Document Number 88526, Revision 05-Apr-2019)。データシートとの比べは docs/models/diodes.md。",
+            "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 10 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+            "接合容量: 図 5 (接合容量の代表特性)。逆電圧で小さくなります。",
+            "降伏: 降伏はデータシートに無いので、非繰り返しの最大逆電圧 VRSM 48 V に置いた (電流は表の IR の最大 2 mA)。",
+            "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.7〜1.4 mV 下がります。",
+            "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い。データシートにも trr は無い)。",
+            "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "1N5822",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Vishay 1N5820〜1N5822 データシート (Document Number 88526, Revision 05-Apr-2019)"
+          },
+          "params": {},
+          "pins": [
+            "A",
+            "K"
+          ],
+          "text": ".model 1N5822 D(IS=6.172e-05 N=1.488 RS=0.01798 BV=48 IBV=0.002 EG=0.623 XTI=2 CJO=6.142e-10 VJ=1.2 M=0.58)"
+        }
+      },
+      "footprint": "D_DO-201AD_P15.24",
+      "kind": "Custom",
+      "pos": [
+        62,
+        18
+      ],
+      "refdes": "D1",
+      "rot": 3,
+      "value": "1N5822"
+    },
+    {
+      "custom": null,
+      "footprint": "L_0805",
+      "kind": "Inductor",
+      "pos": [
+        75,
+        0
+      ],
+      "refdes": "L1",
+      "rot": 0,
+      "value": "33u"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        95,
+        0
+      ],
+      "refdes": "C2",
+      "rot": 1,
+      "value": "220u"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        95,
+        20
+      ],
+      "refdes": "R1",
+      "rot": 1,
+      "value": "50m"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        110,
+        0
+      ],
+      "refdes": "R2",
+      "rot": 1,
+      "value": "3.07k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        110,
+        20
+      ],
+      "refdes": "R3",
+      "rot": 1,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "ISource",
+      "pos": [
+        125,
+        0
+      ],
+      "refdes": "I1",
+      "rot": 1,
+      "sim_only": true,
+      "value": "2"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        0,
+        -5
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        0,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        15,
+        -5
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        15,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        33,
+        -1
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        47,
+        -1
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        40,
+        7
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        47,
+        1
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        33,
+        1
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        62,
+        13
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        62,
+        23
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        70,
+        0
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        80,
+        0
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        95,
+        -5
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        95,
+        5
+      ],
+      "text": "ESR"
+    },
+    {
+      "pos": [
+        95,
+        15
+      ],
+      "text": "ESR"
+    },
+    {
+      "pos": [
+        95,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        110,
+        -5
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        110,
+        5
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        110,
+        15
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        110,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        120,
+        0
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        130,
+        0
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        0,
+        -2
+      ],
+      "b": [
+        0,
+        -5
+      ]
+    },
+    {
+      "a": [
+        0,
+        2
+      ],
+      "b": [
+        0,
+        5
+      ]
+    },
+    {
+      "a": [
+        15,
+        -2
+      ],
+      "b": [
+        15,
+        -5
+      ]
+    },
+    {
+      "a": [
+        15,
+        2
+      ],
+      "b": [
+        15,
+        5
+      ]
+    },
+    {
+      "a": [
+        36,
+        -1
+      ],
+      "b": [
+        33,
+        -1
+      ]
+    },
+    {
+      "a": [
+        44,
+        -1
+      ],
+      "b": [
+        47,
+        -1
+      ]
+    },
+    {
+      "a": [
+        40,
+        4
+      ],
+      "b": [
+        40,
+        7
+      ]
+    },
+    {
+      "a": [
+        44,
+        1
+      ],
+      "b": [
+        47,
+        1
+      ]
+    },
+    {
+      "a": [
+        36,
+        1
+      ],
+      "b": [
+        33,
+        1
+      ]
+    },
+    {
+      "a": [
+        62,
+        16
+      ],
+      "b": [
+        62,
+        13
+      ]
+    },
+    {
+      "a": [
+        62,
+        20
+      ],
+      "b": [
+        62,
+        23
+      ]
+    },
+    {
+      "a": [
+        73,
+        0
+      ],
+      "b": [
+        70,
+        0
+      ]
+    },
+    {
+      "a": [
+        77,
+        0
+      ],
+      "b": [
+        80,
+        0
+      ]
+    },
+    {
+      "a": [
+        95,
+        -2
+      ],
+      "b": [
+        95,
+        -5
+      ]
+    },
+    {
+      "a": [
+        95,
+        2
+      ],
+      "b": [
+        95,
+        5
+      ]
+    },
+    {
+      "a": [
+        95,
+        18
+      ],
+      "b": [
+        95,
+        15
+      ]
+    },
+    {
+      "a": [
+        95,
+        22
+      ],
+      "b": [
+        95,
+        25
+      ]
+    },
+    {
+      "a": [
+        110,
+        -2
+      ],
+      "b": [
+        110,
+        -5
+      ]
+    },
+    {
+      "a": [
+        110,
+        2
+      ],
+      "b": [
+        110,
+        5
+      ]
+    },
+    {
+      "a": [
+        110,
+        18
+      ],
+      "b": [
+        110,
+        15
+      ]
+    },
+    {
+      "a": [
+        110,
+        22
+      ],
+      "b": [
+        110,
+        25
+      ]
+    },
+    {
+      "a": [
+        123,
+        0
+      ],
+      "b": [
+        120,
+        0
+      ]
+    },
+    {
+      "a": [
+        127,
+        0
+      ],
+      "b": [
+        130,
+        0
+      ]
+    }
+  ]
+}

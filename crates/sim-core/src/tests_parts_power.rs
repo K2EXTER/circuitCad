@@ -467,6 +467,158 @@ fn the_tps62933_steps_twelve_volts_down_to_five() {
     assert!(worst < 3.5, "without CBST: {worst}");
 }
 
+/// MPS MP1584EN (peak current mode, a catch diode, the compensation outside on COMP; the data sheet's 5 V design of figure 4:
+/// 15 uH, 22 uF, 210 k and 40.2 k, COMP 100 k + 150 pF, FREQ 100 k = 900 kHz, a 1N5819) from 12 V into 5 Ohm: the internal soft
+/// start brings the reference up over 1.5 ms, so the output is 0.8 V x 0.25 / 1.5 x 6.22 = 0.83 V at 0.25 ms (the whole start takes
+/// half a minute to compute); EN at GND keeps the switch off.
+#[test]
+fn the_mp1584_starts_up_on_its_soft_start() {
+    let (def, diode) = (part("MP1584EN"), part("1N5819"));
+    let build = |en: bool| {
+        let mut c = Circuit::new();
+        vs(&mut c, "V1", "in", "0", 12.0);
+        place(&mut c, &def, "U1", &[("7", "in"), ("5", "0"), ("1", "sw"), ("8", "bst"), ("4", "fb"), ("2", "en"), ("6", "fq"), ("3", "comp")]);
+        place(&mut c, &diode, "D1", &[("K", "sw"), ("A", "0")]);
+        for (n, a, b, f) in [("C4", "bst", "sw", 0.1e-6), ("C2", "out", "0", 22e-6), ("C3", "comp", "cz", 150e-12)] {
+            let (a, b) = (c.node(a), c.node(b));
+            c.add(Element::Capacitor { name: n.into(), a, b, c: f });
+        }
+        let (a, b) = (c.node("sw"), c.node("out"));
+        c.add(Element::Inductor { name: "L1".into(), a, b, l: 15e-6 });
+        for (n, a, b, r) in [("R1", "out", "fb", 210e3), ("R2", "fb", "0", 40.2e3), ("R3", "cz", "0", 100e3), ("R4", "fq", "0", 100e3), ("R6", "en", "0", 24.9e3), ("RL", "out", "0", 5.0)] {
+            res(&mut c, n, a, b, r);
+        }
+        if en {
+            res(&mut c, "R5", "in", "en", 100e3);
+        }
+        c
+    };
+    let runs = par_map(&[true, false], |&en| transient(&build(en), &TranSettings { tstop: if en { 0.25e-3 } else { 0.05e-3 }, tstep: 20e-9, uic: true }).unwrap());
+    let out = runs[0].signal("V(out)").unwrap();
+    let last = *out.values.last().unwrap();
+    assert!((last - 0.8 * 0.25 / 1.5 * (1.0 + 210.0 / 40.2)).abs() < 0.15, "on the soft start at 0.25 ms: {last}");
+    // EN at GND: the switch never turns on (SW stays far below VIN; the bootstrap capacitor's first charge through the inductor
+    // lifts it a few volts at the start)
+    let off = runs[1].signal("V(sw)").unwrap().values.iter().cloned().fold(f64::MIN, f64::max);
+    assert!(off < 6.0, "EN at GND: {off}");
+}
+
+/// TI LM2596-ADJ (voltage-mode buck with a catch diode, the data sheet's design example of figures 9-11 and 9-12: 32 uH, 220 uF with
+/// 50 mOhm of ESR, a 1N5822): 20 V to 5 V at 2 A. No soft start: the inductor's current rises to the 4.5 A limit and the output
+/// settles at 1.23 V x (1 + 3.07 k / 1 k) within 0.6 ms; 150 kHz; ON/OFF pulled above 1.3 V keeps the output at 0.
+#[test]
+fn the_lm2596_steps_twenty_volts_down_to_five() {
+    let (def, diode) = (part("LM2596-ADJ"), part("1N5822"));
+    let build = |off: bool| {
+        let mut c = Circuit::new();
+        vs(&mut c, "V1", "in", "0", 20.0);
+        vs(&mut c, "VOFF", "onoff", "0", if off { 5.0 } else { 0.0 });
+        place(&mut c, &def, "U1", &[("1", "in"), ("2", "sw"), ("3", "0"), ("4", "fb"), ("5", "onoff")]);
+        place(&mut c, &diode, "D1", &[("K", "sw"), ("A", "0")]);
+        let (a, b) = (c.node("out"), c.node("esr"));
+        c.add(Element::Capacitor { name: "COUT".into(), a, b, c: 220e-6 });
+        res(&mut c, "RESR", "esr", "0", 0.05);
+        let (a, b) = (c.node("sw"), c.node("out"));
+        c.add(Element::Inductor { name: "L1".into(), a, b, l: 32e-6 });
+        res(&mut c, "R2", "out", "fb", 3.07e3);
+        res(&mut c, "R1", "fb", "0", 1e3);
+        res(&mut c, "RL", "out", "0", 2.5);
+        c
+    };
+    let runs = par_map(&[false, true], |&off| transient(&build(off), &TranSettings { tstop: if off { 0.1e-3 } else { 0.8e-3 }, tstep: 100e-9, uic: true }).unwrap());
+    let t = &runs[0];
+    let (out, sw, il) = (t.signal("V(out)").unwrap(), t.signal("V(sw)").unwrap(), t.signal("I(L1)").unwrap());
+    let peak = il.values.iter().cloned().fold(f64::MIN, f64::max);
+    assert!((4.3..4.8).contains(&peak), "the start-up current stops at the limit: {peak}");
+    let k: Vec<usize> = (0..t.time.len()).filter(|&k| t.time[k] >= 0.6e-3).collect();
+    let area: f64 = k.windows(2).map(|w| out.values[w[0]] * (t.time[w[1]] - t.time[w[0]])).sum();
+    let vo = area / (t.time[k[k.len() - 1]] - t.time[k[0]]);
+    assert!((vo - 1.23 * 4.07).abs() < 0.05, "5 V: {vo}");
+    let edges = k.windows(2).filter(|w| sw.values[w[0]] < 10.0 && sw.values[w[1]] >= 10.0).count();
+    assert!((edges as f64 / 0.2e-3 - 150e3).abs() < 10e3, "{edges} edges in 0.2 ms");
+    let worst = runs[1].signal("V(out)").unwrap().values.iter().cloned().fold(f64::MIN, f64::max);
+    assert!(worst < 0.1, "turned off: {worst}");
+}
+
+/// The motor drivers' truth tables, enables and protections: the DRV8833 runs a 4 Ω, 1 mH motor from 6 V forward and back
+/// (its current held near 1 A by the chopping, 0.2 V on a 0.2 Ω sense resistor), stops in sleep and below its UVLO; the
+/// L298N drives a 10 Ω motor from 12 V with its 2.5 V of drops, and lets go with EN low.
+#[test]
+fn the_motor_drivers_follow_their_truth_tables() {
+    let (drv, l298) = (part("DRV8833"), part("L298N"));
+    // (DRV8833?, VM, in1, in2, enable) -> the motor's current at the end
+    let cases: [(bool, f64, f64, f64, f64); 6] =
+        [(true, 6.0, 3.3, 0.0, 3.3), (true, 6.0, 0.0, 3.3, 3.3), (true, 6.0, 3.3, 0.0, 0.0), (true, 2.5, 3.3, 0.0, 3.3), (false, 12.0, 5.0, 0.0, 5.0), (false, 12.0, 5.0, 0.0, 0.0)];
+    let runs = par_map(&cases, |&(is_drv, vm, in1, in2, en)| {
+        let mut c = Circuit::new();
+        vs(&mut c, "VM", "vm", "0", vm);
+        vs(&mut c, "VI1", "in1", "0", in1);
+        vs(&mut c, "VI2", "in2", "0", in2);
+        vs(&mut c, "VEN", "en", "0", en);
+        if is_drv {
+            let nets = [("1", "en"), ("2", "o1"), ("3", "s"), ("4", "o2"), ("5", "b2"), ("6", "0"), ("7", "b1"), ("8", "f"), ("9", "0"), ("10", "0"), ("11", "cp"), ("12", "vm"), ("13", "0"), ("14", "vint"), ("15", "in2"), ("16", "in1")];
+            place(&mut c, &drv, "U1", &nets);
+            res(&mut c, "RS", "s", "0", 0.2);
+            res(&mut c, "RM", "o1", "m", 4.0);
+        } else {
+            let nets = [("1", "0"), ("2", "o1"), ("3", "o2"), ("4", "vm"), ("5", "in1"), ("6", "en"), ("7", "in2"), ("8", "0"), ("9", "en"), ("10", "0"), ("11", "0"), ("12", "0"), ("13", "b1"), ("14", "b2"), ("15", "0")];
+            place(&mut c, &l298, "U1", &nets);
+            res(&mut c, "RM", "o1", "m", 10.0);
+        }
+        let (a, b) = (c.node("m"), c.node("o2"));
+        c.add(Element::Inductor { name: "LM".into(), a, b, l: 1e-3 });
+        let t = transient(&c, &TranSettings { tstop: 1e-3, tstep: 200e-9, uic: true }).unwrap();
+        let i = t.signal("I(LM)").unwrap();
+        // the mean over the last 0.2 ms (ten cycles of the chopping)
+        let k: Vec<usize> = (0..t.time.len()).filter(|&k| t.time[k] >= 0.8e-3).collect();
+        k.windows(2).map(|w| i.values[w[0]] * (t.time[w[1]] - t.time[w[0]])).sum::<f64>() / (t.time[k[k.len() - 1]] - t.time[k[0]])
+    });
+    // without the chopping 6 V / 4.36 Ω would be 1.38 A
+    assert!((0.85..1.05).contains(&runs[0]), "forward, chopped near 1 A: {}", runs[0]);
+    assert!((-1.05..-0.85).contains(&runs[1]), "reverse: {}", runs[1]);
+    assert!(runs[2].abs() < 1e-3 && runs[3].abs() < 1e-3, "sleep {}, under-voltage {}", runs[2], runs[3]);
+    assert!((runs[4] - (12.0 - 1.35 - 1.2) / 10.0).abs() < 0.03, "the L298N's drops: {}", runs[4]);
+    assert!(runs[5].abs() < 1e-3, "EN low: {}", runs[5]);
+}
+
+/// The triac and its coupler: a MOC3021M (17 mA in its LED from 2 to 32 ms) fires a BT136-600E that lights a 100 Ohm lamp on
+/// 100 V AC; the lamp's current runs both ways while the LED is on and stops at the zero crossing after it goes off (40 ms).
+/// A BT136 alone on 12 V DC with a 1 ms gate pulse: it holds 120 mA after the pulse, and lets 1.2 mA go (below IH and IL).
+#[test]
+fn the_triac_fires_on_its_coupler_and_holds_until_the_zero_crossing() {
+    let (bt, moc) = (part("BT136-600E"), part("MOC3021M"));
+    let mut c = Circuit::new();
+    let (ac, led) = (c.node("ac"), c.node("p"));
+    c.add(Element::VSource { name: "VAC".into(), p: ac, n: 0, wave: Waveform::Sin { vo: 0.0, va: 141.0, freq: 50.0, td: 0.0, theta: 0.0, phase: 0.0 }, ac: None });
+    c.add(Element::VSource { name: "VLED".into(), p: led, n: 0, wave: Waveform::Pulse { v1: 0.0, v2: 5.0, td: 2e-3, tr: 1e-6, tf: 1e-6, pw: 30e-3, per: 1.0 }, ac: None });
+    res(&mut c, "RLED", "p", "la", 220.0);
+    res(&mut c, "RL", "ac", "t2", 100.0);
+    res(&mut c, "RG", "t2", "g6", 360.0);
+    res(&mut c, "RGK", "g", "0", 330.0);
+    place(&mut c, &bt, "Q1", &[("1", "0"), ("2", "t2"), ("3", "g")]);
+    place(&mut c, &moc, "U1", &[("1", "la"), ("2", "0"), ("3", "nc3"), ("4", "g"), ("5", "nc5"), ("6", "g6")]);
+    let t = transient(&c, &TranSettings { tstop: 60e-3, tstep: 20e-6, uic: true }).unwrap();
+    let i = t.signal("I(RL)").unwrap();
+    let peak = |a: f64, b: f64, f: fn(f64, f64) -> f64, z: f64| (0..t.time.len()).filter(|&k| t.time[k] >= a && t.time[k] < b).map(|k| i.values[k]).fold(z, f);
+    assert!(peak(2e-3, 32e-3, f64::max, f64::MIN) > 1.3 && peak(2e-3, 32e-3, f64::min, f64::MAX) < -1.3, "both ways while the LED is on");
+    assert!(peak(32e-3, 39e-3, f64::min, f64::MAX) < -0.5, "still on after the LED goes off, until the zero crossing");
+    assert!(peak(41e-3, 60e-3, f64::max, f64::MIN).abs() < 1e-3 && peak(41e-3, 60e-3, f64::min, f64::MAX).abs() < 1e-3, "off after it");
+    // the gate pulse on DC: held at 120 mA, let go at 1.2 mA
+    let held = par_map(&[100.0, 10e3], |&rl| {
+        let mut c = Circuit::new();
+        vs(&mut c, "V1", "v", "0", 12.0);
+        let g = c.node("gp");
+        c.add(Element::VSource { name: "VG".into(), p: g, n: 0, wave: Waveform::Pulse { v1: 0.0, v2: 5.0, td: 1e-3, tr: 1e-6, tf: 1e-6, pw: 1e-3, per: 1.0 }, ac: None });
+        res(&mut c, "RG", "gp", "g", 330.0);
+        res(&mut c, "RL", "v", "t2", rl);
+        place(&mut c, &bt, "Q1", &[("1", "0"), ("2", "t2"), ("3", "g")]);
+        let t = transient(&c, &TranSettings { tstop: 5e-3, tstep: 10e-6, uic: true }).unwrap();
+        *t.signal("I(RL)").unwrap().values.last().unwrap()
+    });
+    assert!((held[0] - (12.0 - 1.0) / 100.0).abs() < 0.01, "held: {}", held[0]);
+    assert!(held[1].abs() < 1e-5, "let go: {}", held[1]);
+}
+
 /// The TDK CGA NP0 capacitors in an AC analysis (1 A of AC into the part: the voltage is |Z|) against the |Z| of TDK's product
 /// pages (the "Download data as CSV" of the Impedance graph, 2026-11): a tenth of the self-resonance, the CSV's lowest point and
 /// twice it (the 10 pF's CSV ends at 1.5 times). The models' ESR and ESL were fitted to the curve up to three times the

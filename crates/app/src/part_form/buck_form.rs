@@ -77,9 +77,11 @@ impl BuckInput {
             (Some(a), None) => show(a),
             _ => String::new(),
         };
-        let l = &s.loop_point;
-        let mut lp = vec![l.vout, l.cout, l.bw];
-        lp.extend(l.pm);
+        let mut lp = vec![];
+        if let Some(l) = &s.loop_point {
+            lp.extend([l.vout, l.cout, l.bw]);
+            lp.extend(l.pm);
+        }
         BuckInput {
             vref: show(s.vref),
             vref_range: s.vref_range.map(|r| join(&r)).unwrap_or_default(),

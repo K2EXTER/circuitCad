@@ -1,0 +1,99 @@
+{
+  "name": "2SC1815GR",
+  "category": "トランジスタ",
+  "description": "NPN 汎用トランジスタ 50V 150mA、GR ランク (hFE 200〜400) (TO-92, ピン1=E 2=C 3=B)。日本の入門書・キットの定番で、2SA1015 とコンプリメンタリ。2N3904・BC337 とピン配置が違うので注意。データシート (東芝) の表と代表特性から作った等価モデル",
+  "prefix": "Q",
+  "footprint_name": "TO-92_inline",
+  "pins": [
+    {
+      "number": "3",
+      "name": "B",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "C",
+      "side": "top"
+    },
+    {
+      "number": "1",
+      "name": "E",
+      "side": "bottom"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.54,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "2",
+        "x": 0,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "3",
+        "x": 2.54,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      }
+    ]
+  },
+  "sim": {
+    "kind": "model",
+    "element": "Q",
+    "name": "2SC1815GR",
+    "text": ".model 2SC1815GR NPN(IS=1.091e-13 BF=510.2 NF=1.040 VAF=240 IKF=0.2849 ISE=2.912e-15 NE=1.200 BR=27.92 RB=12.52 RE=0.2342 RC=0.4672 CJC=7.819e-12 VJC=0.7 MJC=0.5 TF=3.979e-10)",
+    "pins": [
+      "2",
+      "3",
+      "1"
+    ],
+    "limits": [
+      "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: 東芝 2SC1815 データシート (2007-11-01)。データシートとの比べは docs/models/transistors.md。",
+      "直流: hFE − IC の図 (形) と h パラメータ − IC の図 (GR の高さ) (hFE の電流による変化。相対値)・IB − VBE・VCE(sat) − IC・VBE(sat) − IC の図 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。hFE − IC の図 (VCE = 6 V、25 °C) はランクの書いていない 1 本 (2 mA で 139、Y ランクの高さ) なので、形だけを使い、高さは h パラメータ − IC の図の GR の hfe (2 mA で 307) に置きました。表の hFE は GR で 200〜400 (2 mA)、150 mA の hFE(2) は全ランクで typ 100 です。実物の hFE は、ランクと個体で大きく違います。",
+      "容量: 表の Cob の 1 点 (2 pF、VCB = 10 V) から、電圧による変化はよくある形 (VJC 0.7 V、MJC 0.5) で CJC を決めました。Cib (エミッタ側) はデータシートに無いので入れていません (小さい電流で速く出ます)。速さ: fT の typ 400 MHz から TF を決めました。Early 電圧 VAF 240 V は、h パラメータ − IC の図の GR の hoe (1 mA、VCE = 12 V で 3.9 µS) から。",
+      "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "東芝 2SC1815 データシート (2007-11-01)"
+    }
+  },
+  "ratings": {
+    "v_max": 50,
+    "i_max": 0.15,
+    "p_max": 0.4,
+    "rows": [
+      {
+        "name": "電流増幅率 hFE",
+        "value": "200〜400 (GR)",
+        "condition": "IC = 2mA, VCE = 6V"
+      },
+      {
+        "name": "コレクタ飽和電圧",
+        "value": "0.1V (標準)、0.25V (最大)",
+        "condition": "IC = 100mA, IB = 10mA"
+      },
+      {
+        "name": "トランジション周波数",
+        "value": "80MHz (最小)",
+        "condition": "IC = 1mA, VCE = 10V"
+      }
+    ]
+  },
+  "datasheet": "https://akizukidenshi.com/goodsaffix/2sc1815-gr.pdf"
+}

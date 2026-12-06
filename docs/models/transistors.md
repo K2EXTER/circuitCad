@@ -123,6 +123,28 @@
 | Cobo (10 V) | — / 4.220 / — pF | VCB = 10 V、IE = 0。typ は図 7、max は表 | 4.615 pF | +0.3949 pF |
 | Cibo (1 V) | — / 25.740 / — pF | VEB = 1 V、IC = 0。typ は図 7、max は表 | 25.786 pF | +0.0463 pF |
 
+## 2SC1815GR
+
+データシート: 東芝 2SC1815 データシート (2007-11-01)。GR ランク、25 °C
+
+| 項目 | データシート (min / typ / max) | 条件・図や表 | モデル | 差 |
+|---|---|---|---|---|
+| hFE (0.1 mA) | — / 308.8 / — | VCE = 6 V。typ はhFE − IC の図の相対値 × 307 (h パラメータ − IC の図の GR の hfe (2 mA))。min / max は表 | 278.7 | -30.179 |
+| hFE (2 mA) | 200.0 / 307.2 / 400.0 | VCE = 6 V。typ はhFE − IC の図の相対値 × 307 (h パラメータ − IC の図の GR の hfe (2 mA))。min / max は表 | 327.0 | +19.816 |
+| hFE (10 mA) | — / 308.5 / — | VCE = 6 V。typ はhFE − IC の図の相対値 × 307 (h パラメータ − IC の図の GR の hfe (2 mA))。min / max は表 | 343.1 | +34.526 |
+| hFE (100 mA) | — / 309.1 / — | VCE = 6 V。typ はhFE − IC の図の相対値 × 307 (h パラメータ − IC の図の GR の hfe (2 mA))。min / max は表 | 290.7 | -18.401 |
+| hFE (150 mA) | — / 268.9 / — | VCE = 6 V。typ はhFE − IC の図の相対値 × 307 (h パラメータ − IC の図の GR の hfe (2 mA))。min / max は表 | 262.2 | -6.721 |
+| VBE (1.39 mA) | — / 0.6272 / — V | VCE = 6 V、IB − VBE・VCE(sat) − IC・VBE(sat) − IC の図 (グラフから読んだ) | 0.6258 V | -0.0014 V |
+| VBE (14 mA) | — / 0.6911 / — V | VCE = 6 V、IB − VBE・VCE(sat) − IC・VBE(sat) − IC の図 (グラフから読んだ) | 0.6925 V | +0.0014 V |
+| VBE (42 mA) | — / 0.7367 / — V | VCE = 6 V、IB − VBE・VCE(sat) − IC・VBE(sat) − IC の図 (グラフから読んだ) | 0.7321 V | -0.0046 V |
+| VBE (130 mA) | — / 0.7930 / — V | VCE = 6 V、IB − VBE・VCE(sat) − IC・VBE(sat) − IC の図 (グラフから読んだ) | 0.7940 V | +0.0010 V |
+| VBE(sat) (10 mA) | — / 0.7369 / — V | IC/IB = 10。typ はIB − VBE・VCE(sat) − IC・VBE(sat) − IC の図、min / max は表 | 0.7295 V | -0.0074 V |
+| VBE(sat) (100 mA) | — / 0.9480 / 1.000 V | IC/IB = 10。typ はIB − VBE・VCE(sat) − IC・VBE(sat) − IC の図、min / max は表 | 0.9323 V | -0.0157 V |
+| VCE(sat) (10 mA) | — / 0.0418 / — V | IC/IB = 10。typ はIB − VBE・VCE(sat) − IC・VBE(sat) − IC の図、max は表 | 0.0450 V | +0.0032 V |
+| VCE(sat) (100 mA) | — / 0.1202 / 0.2500 V | IC/IB = 10。typ はIB − VBE・VCE(sat) − IC・VBE(sat) − IC の図、max は表 | 0.1180 V | -0.0022 V |
+| VCE(sat) (150 mA) | — / 0.1569 / — V | IC/IB = 10。typ はIB − VBE・VCE(sat) − IC・VBE(sat) − IC の図、max は表 | 0.1567 V | -0.0002 V |
+| Cobo (10 V) | — / 2.000 / 3.500 pF | VCB = 10 V、IE = 0。typ は表、max は表 | 2.000 pF | +0.0002 pF |
+
 ## MMBT3904
 
 データシート: onsemi MMBT3904L データシート (MMBT3904LT1/D Rev. 15, 2026-09)。25 °C

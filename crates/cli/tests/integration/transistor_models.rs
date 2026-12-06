@@ -80,7 +80,7 @@ struct Bjt {
 
 const GEOMETRIC_MEAN: &str = "表の min と max の幾何平均。データシートに typ は無い";
 
-static BJTS: [Bjt; 14] = [
+static BJTS: [Bjt; 15] = [
     Bjt {
         part: "2N3904",
         pnp: false,
@@ -164,6 +164,23 @@ static BJTS: [Bjt; 14] = [
         vce_sat: &[(100e-3, Some(0.0505), None), (300e-3, Some(0.1053), None), (500e-3, Some(0.1574), Some(0.7))],
         cobo: Some((10.0, 4.22, None)),
         cibo: Some((1.0, 25.74, None)),
+        steep_from: None,
+    },
+    // 2SC1815GR: Toshiba's flat hFE curve (VCE = 6 V, an unranked sample of 139) raised to the GR line of the h parameters (307 at 2 mA)
+    Bjt {
+        part: "2SC1815GR",
+        pnp: false,
+        figs: ("hFE − IC の図", "IB − VBE・VCE(sat) − IC・VBE(sat) − IC の図", "表"),
+        peak: 307.0,
+        peak_basis: "h パラメータ − IC の図の GR の hfe (2 mA)",
+        vce: 6.0,
+        hfe_norm: &[(0.1e-3, 1.006), (0.3e-3, 1.003), (1e-3, 1.0), (3e-3, 1.001), (10e-3, 1.005), (30e-3, 1.016), (50e-3, 1.02), (70e-3, 1.021), (100e-3, 1.007), (120e-3, 0.972), (150e-3, 0.876)],
+        hfe_rows: &[(0.1e-3, None, None), (2e-3, Some(200.0), Some(400.0)), (10e-3, None, None), (100e-3, None, None), (150e-3, None, None)],
+        vbe_on: &[(1.39e-3, 0.6272), (14e-3, 0.6911), (42e-3, 0.7367), (130e-3, 0.793)],
+        vbe_sat: &[(10e-3, 0.7369, None, None), (100e-3, 0.948, None, Some(1.0))],
+        vce_sat: &[(10e-3, Some(0.0418), None), (100e-3, Some(0.1202), Some(0.25)), (150e-3, Some(0.1569), None)],
+        cobo: Some((10.0, 2.0, Some(3.5))),
+        cibo: None,
         steep_from: None,
     },
     // MMBT3904 / MMBT3906: the SOT-23 versions of the 2N3904 / 2N3906, with their own data sheets; hFE itself at VCE = 1 V
@@ -502,6 +519,7 @@ fn source(part: &str) -> &'static str {
         "IRLB8721" => "International Rectifier IRLB8721PbF データシート (PD-97390, 2009-04)。25 °C",
         "BC547" => "onsemi BC546B/BC547A,B,C/BC548B,C データシート (BC546/D Rev. 8, 2021-08)。BC547B、25 °C",
         "BC337" => "onsemi BC337/BC337-25/BC337-40 データシート (BC337/D Rev. 8, 2013-11)。25 °C",
+        "2SC1815GR" => "東芝 2SC1815 データシート (2007-11-01)。GR ランク、25 °C",
         "BC557" => "onsemi BC556B/BC557A,B,C/BC558B データシート (BC556B/D Rev. 3, 2007-03)。BC557B、25 °C",
         "MMBT3904" => "onsemi MMBT3904L データシート (MMBT3904LT1/D Rev. 15, 2026-09)。25 °C",
         "MMBT3906" => "onsemi MMBT3906L データシート (MMBT3906LT1/D Rev. 15, 2026-09)。25 °C",
@@ -547,7 +565,8 @@ fn rows() -> Vec<Row> {
             v.push(Row { part, item: format!("VCE(sat) ({} mA)", ic * 1e3), ds: [None, typ, max], unit: "V", at: format!("IC/IB = 10。typ は{fon}、max は表"), measure: Box::new(move || t.sat(ic).1), tol: typ.map(|_| 0.03) });
         }
         let s = t.sign();
-        let (Some(cobo), Some(cibo)) = (t.cobo, t.cibo) else { continue };
+        // Cobo alone (2SC1815: the table's Cob, no Cib)
+        let Some(cobo) = t.cobo else { continue };
         v.push(Row {
             part,
             item: format!("Cobo ({} V)", cobo.0),
@@ -562,6 +581,7 @@ net EM Q1.E RE.1
 "), cobo.0 * s, 2e-12) * 1e12),
             tol: Some((0.1 * cobo.1).max(0.3)),
         });
+        let Some(cibo) = t.cibo else { continue };
         v.push(Row {
             part,
             item: format!("Cibo ({} V)", cibo.0),

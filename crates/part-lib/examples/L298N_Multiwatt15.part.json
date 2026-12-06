@@ -1,0 +1,315 @@
+{
+  "name": "L298N",
+  "category": "モータードライバ",
+  "description": "デュアル H ブリッジのモータードライバ 2A×2・46V (Multiwatt15、立てて付けるリード部品)。赤い「L298N モジュール」の IC で、DC モーター 2 個かステッピングモーター 1 個を IN と EN の信号で動かします。スイッチがバイポーラなので、出力で 1 A あたり合わせて約 2.5 V 落ちて熱くなります。中にダイオードは無く、外に 8 本要ります。データシートの typ と真理値表から作った動作モデル",
+  "prefix": "U",
+  "footprint_name": "Multiwatt15_Vertical",
+  "pins": [
+    {
+      "number": "5",
+      "name": "IN1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "IN2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "ENA",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "IN3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "IN4",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "ENB",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "OUT1",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "OUT2",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "13",
+      "name": "OUT3",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "14",
+      "name": "OUT4",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "4",
+      "name": "VS",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "VSS",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "1",
+      "name": "SENSE_A",
+      "side": "bottom",
+      "kind": "passive"
+    },
+    {
+      "number": "15",
+      "name": "SENSE_B",
+      "side": "bottom",
+      "kind": "passive"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -8.89,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.1
+      },
+      {
+        "pin": "2",
+        "x": -7.62,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.1
+      },
+      {
+        "pin": "3",
+        "x": -6.35,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.1
+      },
+      {
+        "pin": "4",
+        "x": -5.08,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.1
+      },
+      {
+        "pin": "5",
+        "x": -3.81,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.1
+      },
+      {
+        "pin": "6",
+        "x": -2.54,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.1
+      },
+      {
+        "pin": "7",
+        "x": -1.27,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.1
+      },
+      {
+        "pin": "8",
+        "x": 0.0,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.1
+      },
+      {
+        "pin": "9",
+        "x": 1.27,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.1
+      },
+      {
+        "pin": "10",
+        "x": 2.54,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.1
+      },
+      {
+        "pin": "11",
+        "x": 3.81,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.1
+      },
+      {
+        "pin": "12",
+        "x": 5.08,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.1
+      },
+      {
+        "pin": "13",
+        "x": 6.35,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.1
+      },
+      {
+        "pin": "14",
+        "x": 7.62,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.1
+      },
+      {
+        "pin": "15",
+        "x": 8.89,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.1
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "L298N",
+    "text": ".subckt L298N sense_a out1 out2 vs in1 ena in2 gnd vss in3 enb in4 out3 out4 sense_b\n* the logic inputs: high above 1.9 V\nBl_ena l_ena gnd V=step(V(ena,gnd)-1.9,0.05)\nRena ena gnd 1e+09\nBl_enb l_enb gnd V=step(V(enb,gnd)-1.9,0.05)\nRenb enb gnd 1e+09\nBl_in1 l_in1 gnd V=step(V(in1,gnd)-1.9,0.05)\nRin1 in1 gnd 1e+09\nBl_in2 l_in2 gnd V=step(V(in2,gnd)-1.9,0.05)\nRin2 in2 gnd 1e+09\nBl_in3 l_in3 gnd V=step(V(in3,gnd)-1.9,0.05)\nRin3 in3 gnd 1e+09\nBl_in4 l_in4 gnd V=step(V(in4,gnd)-1.9,0.05)\nRin4 in4 gnd 1e+09\nBon on gnd V=1\n* supply current: 13 mA running, 1.3e+04 uA disabled\nBq vs gnd I=(0.013+0*V(on,gnd))*tanh(V(vs,gnd))\n* the logic supply vss: 24 mA\nBqc vss gnd I=0.024*tanh(V(vss,gnd))\n* bridge a: out1 and out2, low sides to sense_a\nBha0 ha0 gnd V=V(on,gnd)*min(V(l_ena)*V(l_in1)*(1-V(l_in2))+V(l_ena)*V(l_in1)*V(l_in2),1)\nBwa0 wa0 gnd V=V(on,gnd)*min(V(l_ena)*(1-V(l_in1))*V(l_in2)+V(l_ena)*(1-V(l_in1))*(1-V(l_in2)),1)\nBha1 ha1 gnd V=V(on,gnd)*min(V(l_ena)*(1-V(l_in1))*V(l_in2)+V(l_ena)*V(l_in1)*V(l_in2),1)\nBwa1 wa1 gnd V=V(on,gnd)*min(V(l_ena)*V(l_in1)*(1-V(l_in2))+V(l_ena)*(1-V(l_in1))*(1-V(l_in2)),1)\nBgha0 gha0 gnd V=V(ha0,gnd)\nBgla0 gla0 gnd V=V(wa0,gnd)\nDha0 vs haa0 DSATH\nSha0 haa0 out1 gha0 gnd SWB\nSla0 out1 laa0 gla0 gnd SWB\nDla0 laa0 sense_a DSATL\nBgha1 gha1 gnd V=V(ha1,gnd)\nBgla1 gla1 gnd V=V(wa1,gnd)\nDha1 vs haa1 DSATH\nSha1 haa1 out2 gha1 gnd SWB\nSla1 out2 laa1 gla1 gnd SWB\nDla1 laa1 sense_a DSATL\n* bridge b: out3 and out4, low sides to sense_b\nBhb0 hb0 gnd V=V(on,gnd)*min(V(l_enb)*V(l_in3)*(1-V(l_in4))+V(l_enb)*V(l_in3)*V(l_in4),1)\nBwb0 wb0 gnd V=V(on,gnd)*min(V(l_enb)*(1-V(l_in3))*V(l_in4)+V(l_enb)*(1-V(l_in3))*(1-V(l_in4)),1)\nBhb1 hb1 gnd V=V(on,gnd)*min(V(l_enb)*(1-V(l_in3))*V(l_in4)+V(l_enb)*V(l_in3)*V(l_in4),1)\nBwb1 wb1 gnd V=V(on,gnd)*min(V(l_enb)*V(l_in3)*(1-V(l_in4))+V(l_enb)*(1-V(l_in3))*(1-V(l_in4)),1)\nBghb0 ghb0 gnd V=V(hb0,gnd)\nBglb0 glb0 gnd V=V(wb0,gnd)\nDhb0 vs hab0 DSATH\nShb0 hab0 out3 ghb0 gnd SWB\nSlb0 out3 lab0 glb0 gnd SWB\nDlb0 lab0 sense_b DSATL\nBghb1 ghb1 gnd V=V(hb1,gnd)\nBglb1 glb1 gnd V=V(wb1,gnd)\nDhb1 vs hab1 DSATH\nShb1 hab1 out4 ghb1 gnd SWB\nSlb1 out4 lab1 glb1 gnd SWB\nDlb1 lab1 sense_b DSATL\n.model SWB SW(RON=0.001 ROFF=1e10 VT=0.5 VW=0.1)\n.model DSATH D(IS=8.681e-13 N=1 RS=0.632082)\n.model DSATL D(IS=8.681e-13 N=1 RS=0.482082)\n.ends L298N",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15"
+    ],
+    "limits": [
+      "ST L298 データシート DS0218 Rev 5 の表の typ と真理値表から作った動作モデルです。入力の論理 (しきい値 1.9 V) で、出力ごとに上か下のスイッチを入れます (どの行にも無い組み合わせは両方とも切って Z)。スイッチはバイポーラ (飽和電圧 上 1.35 V (1 A)・2 V (2 A)、下 1.2 V (1 A)・1.7 V (2 A))。中にダイオードは無いので、モーターの両端から電源と GND へ外にダイオードを付けてください (無いと、切った瞬間に電圧が大きく跳ねます)。",
+      "扱わないもの: 入力から出力までの遅れとデッドタイム、切り替わりの時間と切り替え損失、過電流・過熱の保護 (電流は制限されません)、FAULT の出力、チャージポンプ、温度による変化。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "ST L298 データシート DS0218 Rev 5 の表 5 (VS = 42 V、VSS = 5 V、Tj = 25 °C の typ) と表 3"
+    }
+  },
+  "ratings": {
+    "v_max": 46,
+    "i_max": 2,
+    "p_max": 25,
+    "rows": [
+      {
+        "name": "モーターの電源 VS",
+        "value": "VIH + 2.5V 〜 46V (最大定格 50V)"
+      },
+      {
+        "name": "ロジックの電源 VSS",
+        "value": "4.5〜7V"
+      },
+      {
+        "name": "出力電流",
+        "value": "2A (1 ブリッジ、直流)、ピーク 3A"
+      },
+      {
+        "name": "出力の電圧降下",
+        "value": "上 1.35V・下 1.2V (1A、代表)"
+      },
+      {
+        "name": "許容損失",
+        "value": "25W (ケース 75 °C)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVS",
+      "kind": "C",
+      "value": "100n",
+      "pin": "4",
+      "to": "GND",
+      "note": "データシートの表 3: VS と GND の間に誘導の無い 100nF"
+    },
+    {
+      "name": "CVSS",
+      "kind": "C",
+      "value": "100n",
+      "pin": "9",
+      "to": "GND",
+      "note": "VSS と GND の間に 100nF"
+    }
+  ],
+  "datasheet": "https://www.st.com/resource/en/datasheet/l298.pdf"
+}

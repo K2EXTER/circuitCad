@@ -12,9 +12,9 @@ type P = (f32, f32);
 /// Which body a part gets: the `glyph` of the part when it names one, else a guess from the part
 /// name and pin names (so parts installed before the glyphs existed look right too).
 pub fn body_glyph(sym: &CustomSymbol) -> Option<&'static str> {
-    const KNOWN: [&str; 24] = [
+    const KNOWN: [&str; 25] = [
         "diode", "zener", "schottky", "npn", "pnp", "nmos", "pmos", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "led", "tvs", "ac3p", "crystal", "comparator", "motor", "buzzer",
-        "switch_push", "switch_spdt", "bridge", "cmchoke",
+        "switch_push", "switch_spdt", "bridge", "cmchoke", "triac",
     ];
     if let Some(g) = KNOWN.iter().find(|g| **g == sym.glyph) {
         return Some(g);
@@ -376,6 +376,24 @@ fn body_full(glyph: &str, l: &SymLayout) -> Option<Vec<Sh>> {
                 L(r.0, r.1, -1.2, r.1),
                 L(-1.2, r.1, -1.2, -0.6),
                 L(-1.2, -0.6, -0.6, -0.6),
+            ])
+        }
+        "triac" => {
+            // a triac: two diodes head to tail between the bars of MT2 (top) and MT1 (bottom), the gate from the left into
+            // the MT1 side
+            let (m2, gt, m1) = (pt(find(l, &["MT2", "T2", "A2"])?), pt(find(l, &["G", "GATE"])?), pt(find(l, &["MT1", "T1", "A1"])?));
+            Some(vec![
+                L(m2.0, m2.1, 0.0, -0.6),
+                L(m1.0, m1.1, 0.0, 0.6),
+                L(-0.7, -0.6, 0.7, -0.6),
+                L(-0.7, 0.6, 0.7, 0.6),
+                L(-0.7, -0.6, -0.35, 0.6),
+                L(0.0, -0.6, -0.35, 0.6),
+                L(0.0, 0.6, 0.35, -0.6),
+                L(0.7, 0.6, 0.35, -0.6),
+                L(gt.0, gt.1, -1.2, gt.1),
+                L(-1.2, gt.1, -1.2, 1.0),
+                L(-1.2, 1.0, -0.6, 0.6),
             ])
         }
         "transformer" => {

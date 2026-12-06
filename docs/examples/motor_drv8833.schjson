@@ -1,0 +1,893 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "200n",
+    "tran_stop": "6m",
+    "tran_uic": true
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "6"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        15,
+        0
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "value": "3.3"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        30,
+        0
+      ],
+      "refdes": "V3",
+      "rot": 0,
+      "value": "PULSE(0 3.3 0 1u 1u 3m 6m)"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        45,
+        0
+      ],
+      "refdes": "V4",
+      "rot": 0,
+      "value": "PULSE(0 3.3 2m 1u 1u 3m 6m)"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CVM",
+            "note": "データシートの図 10 は VM に 10µF",
+            "pin": "12",
+            "to": "GND",
+            "value": "10u"
+          },
+          {
+            "kind": "C",
+            "name": "CVINT",
+            "note": "内部の電源の 2.2µF 6.3V",
+            "pin": "14",
+            "to": "GND",
+            "value": "2.2u"
+          },
+          {
+            "kind": "C",
+            "name": "CVCP",
+            "note": "チャージポンプの 0.01µF 16V を VCP と VM の間に",
+            "pin": "11",
+            "to": "12",
+            "value": "10n"
+          }
+        ],
+        "name": "DRV8833",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "AIN1",
+            "number": "16",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "AIN2",
+            "number": "15",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "BIN1",
+            "number": "9",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "BIN2",
+            "number": "10",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "nSLEEP",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "kind": "output",
+            "name": "AOUT1",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "kind": "output",
+            "name": "AOUT2",
+            "number": "4",
+            "side": "right"
+          },
+          {
+            "kind": "output",
+            "name": "BOUT1",
+            "number": "7",
+            "side": "right"
+          },
+          {
+            "kind": "output",
+            "name": "BOUT2",
+            "number": "5",
+            "side": "right"
+          },
+          {
+            "kind": "open_drain",
+            "name": "nFAULT",
+            "number": "8",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VM",
+            "number": "12",
+            "side": "top"
+          },
+          {
+            "kind": "passive",
+            "name": "VCP",
+            "number": "11",
+            "side": "top"
+          },
+          {
+            "kind": "passive",
+            "name": "VINT",
+            "number": "14",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "13",
+            "side": "bottom"
+          },
+          {
+            "kind": "passive",
+            "name": "AISEN",
+            "number": "3",
+            "side": "bottom"
+          },
+          {
+            "kind": "passive",
+            "name": "BISEN",
+            "number": "6",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "i_max": 1.5,
+          "rows": [
+            {
+              "name": "モーターの電源 VM",
+              "value": "2.7〜10.8V (最大定格 11.8V)"
+            },
+            {
+              "name": "出力電流",
+              "value": "1.5A (1 ブリッジ、実効)、ピーク 2A"
+            },
+            {
+              "name": "オン抵抗",
+              "value": "上 200mΩ・下 160mΩ (代表)"
+            },
+            {
+              "name": "過電流の保護",
+              "value": "3.3A (代表) で止めて 1.35ms 後に戻る"
+            }
+          ],
+          "v_max": 10.8
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "TI DRV8833 データシート SLVSAR1E の表の typ と真理値表から作った動作モデルです。入力の論理 (しきい値 1.35 V) で、出力ごとに上か下のスイッチを入れます (どの行にも無い組み合わせは両方とも切って Z)。スイッチは MOSFET (オン抵抗 上 0.2 Ω・下 0.16 Ω) とボディダイオード。",
+            "NSLEEP がLowの間はすべてのスイッチを切ります (しきい値 1.5 V)。電源 VM が 2.6 V より下では止まります (戻るのは 2.69 V)。電流のチョッピング: センスのピンが 0.2 V を越えると、次の 50 kHz の周期まで両方の下側を入れてコイルの電流を回します (ブランキング 3.75 µs)。",
+            "扱わないもの: 入力から出力までの遅れとデッドタイム、切り替わりの時間と切り替え損失、過電流・過熱の保護 (電流は制限されません)、FAULT の出力、チャージポンプ、温度による変化。"
+          ],
+          "name": "DRV8833",
+          "origin": {
+            "kind": "equivalent",
+            "source": "TI DRV8833 データシート SLVSAR1E (2015-07 改訂) の 7.5 節の表 (TA = 25 °C の typ) と表 2・表 3"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16"
+          ],
+          "text": ".subckt DRV8833 nsleep aout1 aisen aout2 bout2 bisen bout1 nfault bin1 bin2 vcp vm gnd vint ain2 ain1\n* vm under-voltage lockout (2.69 V rising, 2.6 V falling)\nBuv uv gnd V=step(V(vm,gnd)-2.69,0.02)+(1-step(V(vm,gnd)-2.69,0.02))*step(V(vm,gnd)-2.6,0.02)*V(uvd,gnd)\nRuv uv uvd 1k\nCuv uvd gnd 10p\n* the logic inputs: high above 1.35 V, pulled down inside through 150 kΩ\nBl_ain1 l_ain1 gnd V=step(V(ain1,gnd)-1.35,0.05)\nRain1 ain1 gnd 150000\nBl_ain2 l_ain2 gnd V=step(V(ain2,gnd)-1.35,0.05)\nRain2 ain2 gnd 150000\nBl_bin1 l_bin1 gnd V=step(V(bin1,gnd)-1.35,0.05)\nRbin1 bin1 gnd 150000\nBl_bin2 l_bin2 gnd V=step(V(bin2,gnd)-1.35,0.05)\nRbin2 bin2 gnd 150000\n* nsleep: every switch off while it is low\nRnsleep nsleep gnd 500000\nBon on gnd V=V(uv,gnd)*step(V(nsleep,gnd)-1.5,0.05)\n* supply current: 1.7 mA running, 1.6 uA disabled\nBq vm gnd I=(1.6e-06+0.0016984*V(on,gnd))*tanh(V(vm,gnd))\n* current chopping: a 50 kHz clock; past the blanking 3.75 us, the sense pin above 0.2 V holds both low sides on until the next cycle\nBck ck gnd V=time*50000-floor(time*50000)\n* bridge a: aout1 and aout2, low sides to aisen\nBha0 ha0 gnd V=V(on,gnd)*min(V(l_ain1)*(1-V(l_ain2)),1)\nBwa0 wa0 gnd V=V(on,gnd)*min((1-V(l_ain1))*V(l_ain2)+V(l_ain1)*V(l_ain2),1)\nBha1 ha1 gnd V=V(on,gnd)*min((1-V(l_ain1))*V(l_ain2),1)\nBwa1 wa1 gnd V=V(on,gnd)*min(V(l_ain1)*(1-V(l_ain2))+V(l_ain1)*V(l_ain2),1)\nBcsa csa gnd V=step(V(aisen,gnd)-0.2,0.005)*step(V(ck,gnd)-0.1875,0.002)*min(V(ha0,gnd)+V(ha1,gnd),1)\nBcra cra gnd V=1-step(V(ck,gnd)-0.01,0.002)\nBca gnd ca I=1m*(V(csa,gnd)*(1-V(ca,gnd))-V(cra,gnd)*V(ca,gnd))\nCca ca gnd 20p\nRca ca gnd 1G\nBgha0 gha0 gnd V=V(ha0,gnd)*(1-V(ca,gnd))\nBgla0 gla0 gnd V=max(V(wa0,gnd),V(ca,gnd))\nSha0 vm aout1 gha0 gnd SWHS\nSla0 aout1 aisen gla0 gnd SWLS\nDha0 aout1 vm DBODY\nDla0 aisen aout1 DBODY\nBgha1 gha1 gnd V=V(ha1,gnd)*(1-V(ca,gnd))\nBgla1 gla1 gnd V=max(V(wa1,gnd),V(ca,gnd))\nSha1 vm aout2 gha1 gnd SWHS\nSla1 aout2 aisen gla1 gnd SWLS\nDha1 aout2 vm DBODY\nDla1 aisen aout2 DBODY\n* bridge b: bout1 and bout2, low sides to bisen\nBhb0 hb0 gnd V=V(on,gnd)*min(V(l_bin1)*(1-V(l_bin2)),1)\nBwb0 wb0 gnd V=V(on,gnd)*min((1-V(l_bin1))*V(l_bin2)+V(l_bin1)*V(l_bin2),1)\nBhb1 hb1 gnd V=V(on,gnd)*min((1-V(l_bin1))*V(l_bin2),1)\nBwb1 wb1 gnd V=V(on,gnd)*min(V(l_bin1)*(1-V(l_bin2))+V(l_bin1)*V(l_bin2),1)\nBcsb csb gnd V=step(V(bisen,gnd)-0.2,0.005)*step(V(ck,gnd)-0.1875,0.002)*min(V(hb0,gnd)+V(hb1,gnd),1)\nBcrb crb gnd V=1-step(V(ck,gnd)-0.01,0.002)\nBcb gnd cb I=1m*(V(csb,gnd)*(1-V(cb,gnd))-V(crb,gnd)*V(cb,gnd))\nCcb cb gnd 20p\nRcb cb gnd 1G\nBghb0 ghb0 gnd V=V(hb0,gnd)*(1-V(cb,gnd))\nBglb0 glb0 gnd V=max(V(wb0,gnd),V(cb,gnd))\nShb0 vm bout1 ghb0 gnd SWHS\nSlb0 bout1 bisen glb0 gnd SWLS\nDhb0 bout1 vm DBODY\nDlb0 bisen bout1 DBODY\nBghb1 ghb1 gnd V=V(hb1,gnd)*(1-V(cb,gnd))\nBglb1 glb1 gnd V=max(V(wb1,gnd),V(cb,gnd))\nShb1 vm bout2 ghb1 gnd SWHS\nSlb1 bout2 bisen glb1 gnd SWLS\nDhb1 bout2 vm DBODY\nDlb1 bisen bout2 DBODY\nRnc_nfault nfault gnd 1G\nRnc_vcp vcp gnd 1G\nRnc_vint vint gnd 1G\n.model SWHS SW(RON=0.2 ROFF=1e10 VT=0.5 VW=0.1)\n.model SWLS SW(RON=0.16 ROFF=1e10 VT=0.5 VW=0.1)\n.model DBODY D(IS=1e-12 N=1.2 RS=0.05)\n.ends DRV8833"
+        }
+      },
+      "footprint": "HTSSOP-16_PowerPAD",
+      "kind": "Custom",
+      "pos": [
+        85,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "DRV8833"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        110,
+        30
+      ],
+      "refdes": "C1",
+      "rot": 1,
+      "value": "10u"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        125,
+        30
+      ],
+      "refdes": "C2",
+      "rot": 1,
+      "value": "2.2u"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        140,
+        30
+      ],
+      "refdes": "C3",
+      "rot": 1,
+      "value": "10n"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        85,
+        35
+      ],
+      "refdes": "R1",
+      "rot": 1,
+      "value": "0.2"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        125,
+        -10
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "4"
+    },
+    {
+      "custom": null,
+      "footprint": "L_0805",
+      "kind": "Inductor",
+      "pos": [
+        145,
+        -10
+      ],
+      "refdes": "L1",
+      "rot": 0,
+      "value": "1m"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        0,
+        -5
+      ],
+      "text": "VM"
+    },
+    {
+      "pos": [
+        0,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        15,
+        -5
+      ],
+      "text": "3V3"
+    },
+    {
+      "pos": [
+        15,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        30,
+        -5
+      ],
+      "text": "AIN1"
+    },
+    {
+      "pos": [
+        30,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        45,
+        -5
+      ],
+      "text": "AIN2"
+    },
+    {
+      "pos": [
+        45,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        77,
+        4
+      ],
+      "text": "3V3"
+    },
+    {
+      "pos": [
+        93,
+        -4
+      ],
+      "text": "OUT1"
+    },
+    {
+      "pos": [
+        85,
+        10
+      ],
+      "text": "SENSE"
+    },
+    {
+      "pos": [
+        93,
+        -2
+      ],
+      "text": "OUT2"
+    },
+    {
+      "pos": [
+        87,
+        10
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        77,
+        0
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        77,
+        2
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        85,
+        -10
+      ],
+      "text": "VCP"
+    },
+    {
+      "pos": [
+        83,
+        -10
+      ],
+      "text": "VM"
+    },
+    {
+      "pos": [
+        83,
+        10
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        87,
+        -10
+      ],
+      "text": "VINT"
+    },
+    {
+      "pos": [
+        77,
+        -2
+      ],
+      "text": "AIN2"
+    },
+    {
+      "pos": [
+        77,
+        -4
+      ],
+      "text": "AIN1"
+    },
+    {
+      "pos": [
+        110,
+        25
+      ],
+      "text": "VM"
+    },
+    {
+      "pos": [
+        110,
+        35
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        125,
+        25
+      ],
+      "text": "VINT"
+    },
+    {
+      "pos": [
+        125,
+        35
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        140,
+        25
+      ],
+      "text": "VCP"
+    },
+    {
+      "pos": [
+        140,
+        35
+      ],
+      "text": "VM"
+    },
+    {
+      "pos": [
+        85,
+        30
+      ],
+      "text": "SENSE"
+    },
+    {
+      "pos": [
+        85,
+        40
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        120,
+        -10
+      ],
+      "text": "OUT1"
+    },
+    {
+      "pos": [
+        130,
+        -10
+      ],
+      "text": "M"
+    },
+    {
+      "pos": [
+        140,
+        -10
+      ],
+      "text": "M"
+    },
+    {
+      "pos": [
+        150,
+        -10
+      ],
+      "text": "OUT2"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        0,
+        -2
+      ],
+      "b": [
+        0,
+        -5
+      ]
+    },
+    {
+      "a": [
+        0,
+        2
+      ],
+      "b": [
+        0,
+        5
+      ]
+    },
+    {
+      "a": [
+        15,
+        -2
+      ],
+      "b": [
+        15,
+        -5
+      ]
+    },
+    {
+      "a": [
+        15,
+        2
+      ],
+      "b": [
+        15,
+        5
+      ]
+    },
+    {
+      "a": [
+        30,
+        -2
+      ],
+      "b": [
+        30,
+        -5
+      ]
+    },
+    {
+      "a": [
+        30,
+        2
+      ],
+      "b": [
+        30,
+        5
+      ]
+    },
+    {
+      "a": [
+        45,
+        -2
+      ],
+      "b": [
+        45,
+        -5
+      ]
+    },
+    {
+      "a": [
+        45,
+        2
+      ],
+      "b": [
+        45,
+        5
+      ]
+    },
+    {
+      "a": [
+        80,
+        4
+      ],
+      "b": [
+        77,
+        4
+      ]
+    },
+    {
+      "a": [
+        90,
+        -4
+      ],
+      "b": [
+        93,
+        -4
+      ]
+    },
+    {
+      "a": [
+        85,
+        7
+      ],
+      "b": [
+        85,
+        10
+      ]
+    },
+    {
+      "a": [
+        90,
+        -2
+      ],
+      "b": [
+        93,
+        -2
+      ]
+    },
+    {
+      "a": [
+        87,
+        7
+      ],
+      "b": [
+        87,
+        10
+      ]
+    },
+    {
+      "a": [
+        80,
+        0
+      ],
+      "b": [
+        77,
+        0
+      ]
+    },
+    {
+      "a": [
+        80,
+        2
+      ],
+      "b": [
+        77,
+        2
+      ]
+    },
+    {
+      "a": [
+        85,
+        -7
+      ],
+      "b": [
+        85,
+        -10
+      ]
+    },
+    {
+      "a": [
+        83,
+        -7
+      ],
+      "b": [
+        83,
+        -10
+      ]
+    },
+    {
+      "a": [
+        83,
+        7
+      ],
+      "b": [
+        83,
+        10
+      ]
+    },
+    {
+      "a": [
+        87,
+        -7
+      ],
+      "b": [
+        87,
+        -10
+      ]
+    },
+    {
+      "a": [
+        80,
+        -2
+      ],
+      "b": [
+        77,
+        -2
+      ]
+    },
+    {
+      "a": [
+        80,
+        -4
+      ],
+      "b": [
+        77,
+        -4
+      ]
+    },
+    {
+      "a": [
+        110,
+        28
+      ],
+      "b": [
+        110,
+        25
+      ]
+    },
+    {
+      "a": [
+        110,
+        32
+      ],
+      "b": [
+        110,
+        35
+      ]
+    },
+    {
+      "a": [
+        125,
+        28
+      ],
+      "b": [
+        125,
+        25
+      ]
+    },
+    {
+      "a": [
+        125,
+        32
+      ],
+      "b": [
+        125,
+        35
+      ]
+    },
+    {
+      "a": [
+        140,
+        28
+      ],
+      "b": [
+        140,
+        25
+      ]
+    },
+    {
+      "a": [
+        140,
+        32
+      ],
+      "b": [
+        140,
+        35
+      ]
+    },
+    {
+      "a": [
+        85,
+        33
+      ],
+      "b": [
+        85,
+        30
+      ]
+    },
+    {
+      "a": [
+        85,
+        37
+      ],
+      "b": [
+        85,
+        40
+      ]
+    },
+    {
+      "a": [
+        123,
+        -10
+      ],
+      "b": [
+        120,
+        -10
+      ]
+    },
+    {
+      "a": [
+        127,
+        -10
+      ],
+      "b": [
+        130,
+        -10
+      ]
+    },
+    {
+      "a": [
+        143,
+        -10
+      ],
+      "b": [
+        140,
+        -10
+      ]
+    },
+    {
+      "a": [
+        147,
+        -10
+      ],
+      "b": [
+        150,
+        -10
+      ]
+    }
+  ]
+}

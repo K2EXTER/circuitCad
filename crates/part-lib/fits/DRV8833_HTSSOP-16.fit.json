@@ -1,0 +1,106 @@
+{
+  "kind": "hbridge",
+  "part": "DRV8833_HTSSOP-16",
+  "name": "DRV8833",
+  "read": "2026-12-06",
+  "source": "TI DRV8833 データシート SLVSAR1E (2015-07 改訂) の 7.5 節の表 (TA = 25 °C の typ) と表 2・表 3",
+  "url": "https://www.ti.com/lit/ds/symlink/drv8833.pdf",
+  "description": "デュアル H ブリッジのモータードライバ 1.5A×2・2.7〜10.8V (HTSSOP-16、裏の放熱パッドは GND)。DC モーター 2 個かステッピングモーター 1 個を、マイコンの 2 本ずつの信号で正転・逆転・ブレーキ・空転。小さいロボットのモジュールの定番。データシートの typ と真理値表から作った動作モデル",
+  "cite": "TI DRV8833 データシート SLVSAR1E",
+  "pins": [
+    "nsleep",
+    "aout1",
+    "aisen",
+    "aout2",
+    "bout2",
+    "bisen",
+    "bout1",
+    "nfault",
+    "bin1",
+    "bin2",
+    "vcp",
+    "vm",
+    "gnd",
+    "vint",
+    "ain2",
+    "ain1"
+  ],
+  "vm": "vm",
+  "gnd": "gnd",
+  "iq": 0.0017,
+  "i_off": 1.6e-06,
+  "uvlo": [
+    2.69,
+    2.6
+  ],
+  "threshold": 1.35,
+  "pulldown": 150000.0,
+  "enable": {
+    "pin": "nsleep",
+    "active_high": true,
+    "threshold": 1.5
+  },
+  "enable_pulldown": 500000.0,
+  "bridges": [
+    {
+      "name": "a",
+      "out1": "aout1",
+      "out2": "aout2",
+      "inputs": {
+        "in1": "ain1",
+        "in2": "ain2"
+      },
+      "sense": "aisen"
+    },
+    {
+      "name": "b",
+      "out1": "bout1",
+      "out2": "bout2",
+      "inputs": {
+        "in1": "bin1",
+        "in2": "bin2"
+      },
+      "sense": "bisen"
+    }
+  ],
+  "logic": [
+    {
+      "when": {
+        "in1": 1,
+        "in2": 0
+      },
+      "out": "HL"
+    },
+    {
+      "when": {
+        "in1": 0,
+        "in2": 1
+      },
+      "out": "LH"
+    },
+    {
+      "when": {
+        "in1": 1,
+        "in2": 1
+      },
+      "out": "LL"
+    }
+  ],
+  "switches": {
+    "type": "mos",
+    "rds_hs": 0.2,
+    "rds_ls": 0.16
+  },
+  "chop": {
+    "vtrip": 0.2,
+    "fpwm": 50000.0,
+    "blank": 3.75e-06
+  },
+  "remarks": [
+    "表 7.5: IVM 1.7 mA (VM 5 V、入力すべて 0)、IVMQ 1.6 µA (スリープ)、VUVLO 2.6 V (下がるとき)、ヒステリシス 90 mV",
+    "入力 VIL 0.7 V・VIH 2.0 V (nSLEEP は 0.5 V・2.5 V)、プルダウン 150 kΩ (nSLEEP は 500 kΩ)。しきい値はその真ん中",
+    "RDS(ON) 上 200 mΩ・下 160 mΩ (VM 5 V、IO 500 mA、25 °C)",
+    "表 2 (xIN1 xIN2 → xOUT1 xOUT2): 0 0 → Z Z (空転)、0 1 → L H (逆転)、1 0 → H L (正転)、1 1 → L L (ブレーキ)",
+    "電流の制御: xISEN が 200 mV を越えると、次の 50 kHz の周期まで両方の下側を入れる (遅い減衰)。ブランキング 3.75 µs"
+  ]
+}

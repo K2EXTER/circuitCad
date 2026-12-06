@@ -4028,6 +4028,226 @@ fn write_buck_tps62933_example() {
     std::fs::write(root.join("buck_tps62933.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
 }
 
+/// Generates docs/examples/buck_lm2596.schjson: the TI LM2596-ADJ, the buck of the cheap step-down modules, from 12 V to 5 V at 2 A
+/// (a current source as the load) with the data sheet's parts: 33 uH, 220 uF (its 50 mOhm of ESR drawn as a resistor), a 1N5822
+/// catch diode, R2 3.07 k and R1 1 k (1.23 V x 4.07 = 5.0 V), ON/OFF tied to GND. The sheet opens with 1.5 ms of transient at a
+/// 100 ns step (a sixty-sixth of a cycle): `cargo test -p app write_buck_lm2596_example -- --ignored`
+#[test]
+#[ignore]
+fn write_buck_lm2596_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let find = |n: &str| {
+        let (_, t) = part_lib::EXAMPLES.iter().find(|(k, _)| *k == n).unwrap_or_else(|| panic!("{n}"));
+        serde_json::from_str::<part_lib::PartDef>(t).unwrap()
+    };
+    let mut s = sch_core::Schematic::default();
+    let v1 = s.add(Kind::VSource, (0, 0), 0);
+    s.components[v1].value = "12".into();
+    label(&mut s, v1, "+", "VIN");
+    label(&mut s, v1, "-", "GND");
+    let cin = s.add(Kind::Capacitor, (15, 0), 1);
+    s.components[cin].value = "470u".into();
+    label(&mut s, cin, "1", "VIN");
+    label(&mut s, cin, "2", "GND");
+    let ic = find("LM2596S-ADJ_TO-263-5");
+    let u = s.add_custom(ic.symbol(), &ic.default_value(), &ic.footprint_name(), (40, 0), 0);
+    for (pin, net) in [("1", "VIN"), ("2", "SW"), ("3", "GND"), ("4", "FB"), ("5", "GND")] {
+        label(&mut s, u, pin, net);
+    }
+    let d = find("1N5822_DO-201AD");
+    let d1 = s.add_custom(d.symbol(), &d.default_value(), &d.footprint_name(), (62, 18), 3);
+    label(&mut s, d1, "K", "SW");
+    label(&mut s, d1, "A", "GND");
+    let l1 = s.add(Kind::Inductor, (75, 0), 0);
+    s.components[l1].value = "33u".into();
+    label(&mut s, l1, "1", "SW");
+    label(&mut s, l1, "2", "OUT");
+    let cout = s.add(Kind::Capacitor, (95, 0), 1);
+    s.components[cout].value = "220u".into();
+    label(&mut s, cout, "1", "OUT");
+    label(&mut s, cout, "2", "ESR");
+    let esr = s.add(Kind::Resistor, (95, 20), 1);
+    s.components[esr].value = "50m".into();
+    label(&mut s, esr, "1", "ESR");
+    label(&mut s, esr, "2", "GND");
+    let r2 = s.add(Kind::Resistor, (110, 0), 1);
+    s.components[r2].value = "3.07k".into();
+    label(&mut s, r2, "1", "OUT");
+    label(&mut s, r2, "2", "FB");
+    let r1 = s.add(Kind::Resistor, (110, 20), 1);
+    s.components[r1].value = "1k".into();
+    label(&mut s, r1, "1", "FB");
+    label(&mut s, r1, "2", "GND");
+    let load = s.add(Kind::ISource, (125, 0), 1);
+    s.components[load].value = "2".into();
+    label(&mut s, load, "-", "OUT");
+    label(&mut s, load, "+", "GND");
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "1.5m".into(), tran_step: "100n".into(), tran_uic: true, ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("buck_lm2596.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
+/// Generates docs/examples/motor_drv8833.schjson: a DC motor (4 Ohm and 1 mH) on the TI DRV8833's bridge A from 6 V, driven
+/// forward (0 to 2 ms), braked (2 to 3 ms, both inputs high), reversed (3 to 5 ms) and let coast (5 to 6 ms) by two PULSE
+/// sources. AISEN goes to GND through 0.2 Ohm, so the chopping holds the current near 1 A (6 V / 4.36 Ohm would be 1.4 A). The
+/// data sheet's capacitors on VM, VINT and VCP. 6 ms of transient at 200 ns:
+/// `cargo test -p app write_motor_drv8833_example -- --ignored`
+#[test]
+#[ignore]
+fn write_motor_drv8833_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let find = |n: &str| {
+        let (_, t) = part_lib::EXAMPLES.iter().find(|(k, _)| *k == n).unwrap_or_else(|| panic!("{n}"));
+        serde_json::from_str::<part_lib::PartDef>(t).unwrap()
+    };
+    let mut s = sch_core::Schematic::default();
+    for (x, value, net) in [(0, "6", "VM"), (15, "3.3", "3V3"), (30, "PULSE(0 3.3 0 1u 1u 3m 6m)", "AIN1"), (45, "PULSE(0 3.3 2m 1u 1u 3m 6m)", "AIN2")] {
+        let v = s.add(Kind::VSource, (x, 0), 0);
+        s.components[v].value = value.into();
+        label(&mut s, v, "+", net);
+        label(&mut s, v, "-", "GND");
+    }
+    let ic = find("DRV8833_HTSSOP-16");
+    let u = s.add_custom(ic.symbol(), &ic.default_value(), &ic.footprint_name(), (85, 0), 0);
+    let nets = [("1", "3V3"), ("2", "OUT1"), ("3", "SENSE"), ("4", "OUT2"), ("6", "GND"), ("9", "GND"), ("10", "GND"), ("11", "VCP"), ("12", "VM"), ("13", "GND"), ("14", "VINT"), ("15", "AIN2"), ("16", "AIN1")];
+    for (pin, net) in nets {
+        label(&mut s, u, pin, net);
+    }
+    for (x, y, value, a, b) in [(110, 30, "10u", "VM", "GND"), (125, 30, "2.2u", "VINT", "GND"), (140, 30, "10n", "VCP", "VM")] {
+        let c = s.add(Kind::Capacitor, (x, y), 1);
+        s.components[c].value = value.into();
+        label(&mut s, c, "1", a);
+        label(&mut s, c, "2", b);
+    }
+    let rs = s.add(Kind::Resistor, (85, 35), 1);
+    s.components[rs].value = "0.2".into();
+    label(&mut s, rs, "1", "SENSE");
+    label(&mut s, rs, "2", "GND");
+    let rm = s.add(Kind::Resistor, (125, -10), 0);
+    s.components[rm].value = "4".into();
+    label(&mut s, rm, "1", "OUT1");
+    label(&mut s, rm, "2", "M");
+    let lm = s.add(Kind::Inductor, (145, -10), 0);
+    s.components[lm].value = "1m".into();
+    label(&mut s, lm, "1", "M");
+    label(&mut s, lm, "2", "OUT2");
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "6m".into(), tran_step: "200n".into(), tran_uic: true, ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("motor_drv8833.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
+/// Generates docs/examples/triac_lamp.schjson: a 100 Ohm lamp on 100 V AC (141 V peak, 50 Hz) switched by a BT136-600E, whose
+/// gate a MOC3021M fires through 360 Ohm from MT2 (the data sheet's basic driver circuit, 330 Ohm from the gate to MT1). The LED
+/// gets 17 mA through 220 Ohm from a 5 V pulse from 2 to 32 ms (a microcontroller's pin). The AC side has its own reference (N),
+/// apart from the LED's GND. 60 ms of transient at 20 us:
+/// `cargo test -p app write_triac_lamp_example -- --ignored`
+#[test]
+#[ignore]
+fn write_triac_lamp_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let find = |n: &str| {
+        let (_, t) = part_lib::EXAMPLES.iter().find(|(k, _)| *k == n).unwrap_or_else(|| panic!("{n}"));
+        serde_json::from_str::<part_lib::PartDef>(t).unwrap()
+    };
+    let mut s = sch_core::Schematic::default();
+    let vled = s.add(Kind::VSource, (0, 0), 0);
+    s.components[vled].value = "PULSE(0 5 2m 1u 1u 30m 100m)".into();
+    label(&mut s, vled, "+", "PIN");
+    label(&mut s, vled, "-", "GND");
+    let rled = s.add(Kind::Resistor, (15, -10), 0);
+    s.components[rled].value = "220".into();
+    label(&mut s, rled, "1", "PIN");
+    label(&mut s, rled, "2", "LED");
+    let opto = find("MOC3021M_DIP-6");
+    let u = s.add_custom(opto.symbol(), &opto.default_value(), &opto.footprint_name(), (40, 0), 0);
+    for (pin, net) in [("1", "LED"), ("2", "GND"), ("4", "GATE"), ("6", "DRV")] {
+        label(&mut s, u, pin, net);
+    }
+    let rg = s.add(Kind::Resistor, (65, -15), 1);
+    s.components[rg].value = "360".into();
+    label(&mut s, rg, "1", "T2");
+    label(&mut s, rg, "2", "DRV");
+    let rgk = s.add(Kind::Resistor, (65, 15), 1);
+    s.components[rgk].value = "330".into();
+    label(&mut s, rgk, "1", "GATE");
+    label(&mut s, rgk, "2", "N");
+    let triac = find("BT136-600E_TO-220");
+    let q = s.add_custom(triac.symbol(), &triac.default_value(), &triac.footprint_name(), (85, 0), 0);
+    for (pin, net) in [("1", "N"), ("2", "T2"), ("3", "GATE")] {
+        label(&mut s, q, pin, net);
+    }
+    let lamp = s.add(Kind::Resistor, (100, -20), 1);
+    s.components[lamp].value = "100".into();
+    label(&mut s, lamp, "1", "AC");
+    label(&mut s, lamp, "2", "T2");
+    let vac = s.add(Kind::VSource, (120, 0), 0);
+    s.components[vac].value = "SIN(0 141 50)".into();
+    label(&mut s, vac, "+", "AC");
+    label(&mut s, vac, "-", "N");
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "60m".into(), tran_step: "20u".into(), tran_uic: true, ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("triac_lamp.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
+/// Generates docs/examples/buck_mp1584.schjson: the MPS MP1584EN, the buck of the small cheap step-down modules, as the data
+/// sheet's figure 4 (5 V): 12 V in, EN from the divider 100 k / 24.9 k (on above about 7.5 V), FREQ 100 k (900 kHz), BST 100 nF,
+/// a 1N5819 catch diode, 15 uH, 22 uF, R1 210 k and R2 40.2 k (0.8 V x 6.22 = 5 V), COMP 100 k + 150 pF; a 1 A current source as the load. The
+/// sheet opens with 2.5 ms of transient at 20 ns (a fiftieth of a cycle): `cargo test -p app write_buck_mp1584_example -- --ignored`
+#[test]
+#[ignore]
+fn write_buck_mp1584_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let find = |n: &str| {
+        let (_, t) = part_lib::EXAMPLES.iter().find(|(k, _)| *k == n).unwrap_or_else(|| panic!("{n}"));
+        serde_json::from_str::<part_lib::PartDef>(t).unwrap()
+    };
+    let mut s = sch_core::Schematic::default();
+    let v1 = s.add(Kind::VSource, (0, 0), 0);
+    s.components[v1].value = "12".into();
+    label(&mut s, v1, "+", "VIN");
+    label(&mut s, v1, "-", "GND");
+    let ic = find("MP1584EN_SOIC-8EP");
+    let u = s.add_custom(ic.symbol(), &ic.default_value(), &ic.footprint_name(), (45, 0), 0);
+    for (pin, net) in [("1", "SW"), ("2", "EN"), ("3", "COMP"), ("4", "FB"), ("5", "GND"), ("6", "FREQ"), ("7", "VIN"), ("8", "BST")] {
+        label(&mut s, u, pin, net);
+    }
+    let d = find("1N5819_DO-41");
+    let d1 = s.add_custom(d.symbol(), &d.default_value(), &d.footprint_name(), (75, 20), 3);
+    label(&mut s, d1, "K", "SW");
+    label(&mut s, d1, "A", "GND");
+    let parts: [(Kind, (i32, i32), &str, &str, &str); 11] = [
+        (Kind::Capacitor, (15, 0), "10u", "VIN", "GND"),
+        (Kind::Resistor, (25, -15), "100k", "VIN", "EN"),
+        (Kind::Resistor, (25, 15), "24.9k", "EN", "GND"),
+        (Kind::Resistor, (30, 35), "100k", "FREQ", "GND"),
+        (Kind::Capacitor, (65, -20), "100n", "BST", "SW"),
+        (Kind::Inductor, (90, 0), "15u", "SW", "OUT"),
+        (Kind::Capacitor, (110, 15), "22u", "OUT", "GND"),
+        (Kind::Resistor, (125, 0), "210k", "OUT", "FB"),
+        (Kind::Resistor, (125, 20), "40.2k", "FB", "GND"),
+        (Kind::Capacitor, (60, 35), "150p", "COMP", "CZ"),
+        (Kind::Resistor, (60, 50), "100k", "CZ", "GND"),
+    ];
+    for (kind, at, value, a, b) in parts {
+        let rot = if kind == Kind::Inductor { 0 } else { 1 };
+        let k = s.add(kind, at, rot);
+        s.components[k].value = value.into();
+        label(&mut s, k, "1", a);
+        label(&mut s, k, "2", b);
+    }
+    let load = s.add(Kind::ISource, (140, 10), 1);
+    s.components[load].value = "1".into();
+    label(&mut s, load, "-", "OUT");
+    label(&mut s, load, "+", "GND");
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "2.5m".into(), tran_step: "20n".into(), tran_uic: true, ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("buck_mp1584.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
 /// The sketch of the Arduino pot sample: the knob on A0 sets the LED on D9 (analogWrite), and the reading goes to the serial monitor.
 pub const ARDUINO_POT_SKETCH: &str = "// A0 につないだボリュームを読んで、D9 の LED の明るさにします
 void setup() {

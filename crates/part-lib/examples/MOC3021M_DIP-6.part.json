@@ -1,0 +1,108 @@
+{
+  "name": "MOC3021M",
+  "category": "トライアック",
+  "description": "フォトトライアックカプラ 400V (DIP-6、ピン1=A 2=K 4・6=主端子、3・5 はつながない)。マイコンの LED の電流でトライアック (BT136 など) のゲートを動かし、交流 100V の側と電気的に分けます。ゼロクロスの無い (いつでも点く) 型。データシートの typ から作った動作モデル",
+  "prefix": "U",
+  "footprint_name": "DIP-6_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "A",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "K",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "6",
+      "name": "MT2",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "5",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "4",
+      "name": "MT1",
+      "side": "right",
+      "kind": "passive"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 6,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "MOC3021M",
+    "text": ".subckt MOC3021M a k nc mt1 sub mt2\n* main terminals: a switch (off: 4e+10 ohm) and the on-state diodes both ways\nVt mt2 ta DC 0\nSt ta tb s mt1 SWT\nDp tb mt1 DON\nDn mt1 tb DON\n* the LED: triggers past 10 mA\nVled a la DC 0\nDled la k DLED\nBtr tr mt1 V=step(I(Vled)-0.01,0.0005)\n* on while triggered; off when the current falls below IH 0.1 mA (below IL 0.1 mA until it has once passed IL)\nBrs rs mt1 V=min(step(0.0001-abs(I(Vt)),1e-05)+(1-V(lt,mt1))*step(0.0001-abs(I(Vt)),1e-05),1)\nBs mt1 s I=1m*(V(tr,mt1)*(1-V(s,mt1))-(1-V(tr,mt1))*V(rs,mt1)*V(s,mt1))\nCs s mt1 20p\nRs s mt1 1G\nBl mt1 lt I=1m*(V(s,mt1)*step(abs(I(Vt))-0.0001,1e-05)*(1-V(lt,mt1))-(1-V(s,mt1))*V(lt,mt1))\nCl lt mt1 20p\nRl lt mt1 1G\nRnc_nc nc mt1 1G\nRnc_sub sub mt1 1G\n.model SWT SW(RON=0.001 ROFF=4e+10 VT=0.5 VW=0.1)\n.model DON D(IS=2.716e-28 N=1 RS=2.18737)\n.model DLED D(IS=2.814e-14 N=1.699 RS=3.20988)\n.ends MOC3021M",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "limits": [
+      "onsemi MOC3023M/D の電気的特性の表 の表の typ から作ったフォトトライアックの動作モデルです。MT2 と MT1 の間はスイッチと両向きのダイオードで、オンの電圧は 1.8 V (0.1 A)・2.94 V (0.6 A) を通ります。",
+      "表に無い値: LED の順電圧は図 2 の 25 °C の曲線の 1・10・100 mA (表の typ は 10 mA で 1.15 V)。オンの電圧の 0.6 A の点は図 3 の 2.94 V (目で読んだ)。点く LED の電流は表に max の 15 mA しか無いので 10 mA と仮に置いた (実物はそれ以下のどこかで点く。設計は 15 mA 以上で)。",
+      "LED の電流が 10 mA を越えると点きます。",
+      "点いたあとは、トリガーを外しても電流が保持電流 IH 0.1 mA より大きい間はオンのまま (交流ではゼロを横切るところで消えます)。点いてすぐは、電流が一度ラッチング電流 IL 0.1 mA を越えるまで、トリガーを外すと消えます。",
+      "扱わないもの: 耐圧 400 V を越えたときのブレークオーバー、dV/dt や転流での誤点弧、点くまでの遅れと切り替わりの時間、温度による変化。誘導性の負荷にはスナバ (抵抗とコンデンサ) を付けてください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "onsemi MOC3010M〜MOC3023M データシート MOC3023M/D の電気的特性の表 (TA = 25 °C の typ) と図 2・図 3"
+    }
+  },
+  "ratings": {
+    "v_max": 400,
+    "i_max": 0.06,
+    "rows": [
+      {
+        "name": "オフ電圧 VDRM",
+        "value": "400V"
+      },
+      {
+        "name": "LED の電流 IF",
+        "value": "60mA (連続、最大定格)"
+      },
+      {
+        "name": "点く LED の電流 IFT",
+        "value": "15mA (最大)",
+        "condition": "主端子 3V"
+      },
+      {
+        "name": "ピークの繰り返しサージ電流 ITSM",
+        "value": "1A",
+        "condition": "100µs、120pps"
+      },
+      {
+        "name": "絶縁耐圧",
+        "value": "4170Vrms",
+        "condition": "1 分"
+      }
+    ]
+  },
+  "datasheet": "https://www.onsemi.com/download/data-sheet/pdf/moc3023m-d.pdf"
+}

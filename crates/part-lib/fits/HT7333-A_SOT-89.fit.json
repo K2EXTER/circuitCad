@@ -1,0 +1,36 @@
+{
+  "kind": "regulator",
+  "part": "HT7333-A_SOT-89",
+  "name": "HT7333-A",
+  "read": "2026-12-06",
+  "url": "https://www.holtek.com/webapi/116711/HT73xxv180.pdf",
+  "source": "Holtek HT73xx シリーズ データシート Rev. 1.80 (2019-03-19) の HT7333 の表。VIN = 4.3 V、IOUT = 40 mA",
+  "cite": "Holtek HT73xx データシート Rev. 1.80 の HT7333, +3.3V Output Type の表 (VIN = 4.3 V、IOUT = 40 mA、25 °C)",
+  "from_figures": "このデータシートには代表特性の図も、電流制限・リップル除去・雑音の値も無いので、電流制限は表の「最大出力電流 250 mA 以上」の少し上の 300 mA (入出力の差によらない)、リップル除去は同じ種類の小さい CMOS の LDO (MCP1700 44 dB、XC6206 41 dB) くらいの 40 dB (100 Hz) と仮に置いた。実物のこの 2 つは、メーカーの値が無いので確かめていない",
+  "vout": 3.3,
+  "vrange": [3.201, 3.399],
+  "vin0": 4.3,
+  "iout0": 0.04,
+  "line": 0.0066,
+  "rout": 0.5696,
+  "vdo0": 0.0,
+  "rdo": 2.25,
+  "iq": 3.5e-6,
+  "ilim": [
+    {"diff": 1.0, "amps": 0.3},
+    {"diff": 4.3, "amps": 0.3}
+  ],
+  "rr": 40.0,
+  "rr_f": 100.0,
+  "remarks": [
+    "the data sheet on Holtek's site (webapi/116711/HT73xxv180.pdf): 8 pages, the tables of the 1.8 to 5.0 V types and no characteristic curves",
+    "vrange: the table's 3.201 to 3.399 V (+-3 %)",
+    "line = 0.2e-2 * 3.3 (table typ 0.2 %/V, 4.3 V <= VIN <= 12 V)",
+    "rout = 0.045 / 0.079 (table typ 45 mV over 1 to 80 mA)",
+    "rdo = 0.090 / 0.040 (table VDROP typ 90 mV at 40 mA, measured where VOUT is 2 % low)",
+    "iq: table ISS typ 3.5 uA, no load",
+    "ilim, rr: not in the data sheet (assumed; the from_figures text says so). The table's IOUT(MAX) is a min of 250 mA with VOUT >= 2.97 V",
+    "temperature: the table gives +-0.7 mV/C without a sign, so no temperature curve",
+    "noise: not in the data sheet"
+  ]
+}

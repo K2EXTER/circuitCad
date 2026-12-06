@@ -1,0 +1,90 @@
+{
+  "name": "BT136-600E",
+  "category": "トライアック",
+  "description": "トライアック 600V・4A (TO-220AB、ピン1=MT1 2=MT2 3=G、放熱板は MT2)。交流 100V の電球・ヒーター・モーターを、ゲートに数 mA 流して入り切りします。ゲートの感度の高い E 品 (IGT 10mA 以下) で、4 つの象限すべてで点きます。データシートの typ から作った動作モデル",
+  "prefix": "Q",
+  "glyph": "triac",
+  "footprint_name": "TO-220-3",
+  "pins": [
+    {
+      "number": "2",
+      "name": "MT2",
+      "side": "top",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "G",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "1",
+      "name": "MT1",
+      "side": "bottom",
+      "kind": "passive"
+    }
+  ],
+  "package": {
+    "type": "single_row",
+    "pins": 3,
+    "pitch": 2.54,
+    "pad_d": 2.0,
+    "drill": 1.1
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "BT136-600E",
+    "text": ".subckt BT136-600E mt1 mt2 g\n* main terminals: a switch (off: 1e+09 ohm) and the on-state diodes both ways\nVt mt2 ta DC 0\nSt ta tb s mt1 SWT\nDp tb mt1 DON\nDn mt1 tb DON\n* the gate: 0.7 V at IGT; triggers past IGT in its quadrant (2.5, 4, 5, 11 mA in T2+ G+, T2+ G-, T2- G-, T2- G+)\nVg g gx DC 0\nDg1 gx mt1 DG\nDg2 mt1 gx DG\nBtr tr mt1 V=min(step(V(mt2,mt1),0.1)*(step(I(Vg)-0.0025,0.000125)+step(-I(Vg)-0.004,0.0002))+step(-V(mt2,mt1),0.1)*(step(-I(Vg)-0.005,0.00025)+step(I(Vg)-0.011,0.00055)),1)\n* on while triggered; off when the current falls below IH 2.2 mA (below IL 3 mA until it has once passed IL)\nBrs rs mt1 V=min(step(0.0022-abs(I(Vt)),0.00022)+(1-V(lt,mt1))*step(0.003-abs(I(Vt)),0.0003),1)\nBs mt1 s I=1m*(V(tr,mt1)*(1-V(s,mt1))-(1-V(tr,mt1))*V(rs,mt1)*V(s,mt1))\nCs s mt1 20p\nRs s mt1 1G\nBl mt1 lt I=1m*(V(s,mt1)*step(abs(I(Vt))-0.003,0.0003)*(1-V(lt,mt1))-(1-V(s,mt1))*V(lt,mt1))\nCl lt mt1 20p\nRl lt mt1 1G\n.model SWT SW(RON=0.001 ROFF=1e+09 VT=0.5 VW=0.1)\n.model DON D(IS=3.59e-19 N=1 RS=0.0521046)\n.model DG D(IS=4.341e-15 N=1)\n.ends BT136-600E",
+    "pins": [
+      "1",
+      "2",
+      "3"
+    ],
+    "limits": [
+      "WeEn BT136-600E データシートの表 6 の表の typ から作ったトライアックの動作モデルです。MT2 と MT1 の間はスイッチと両向きのダイオードで、オンの電圧は 1.22 V (2 A)・1.4 V (5 A) を通ります。",
+      "表に無い値: オンの電圧の 2 A の点は図 10 の 25 °C max の曲線の読み 1.52 V から、表の 5 A の max と typ の差 0.3 V を引いた 1.22 V。25 °C の漏れ電流は表に無い (125 °C で 0.1 mA) ので、オフのときは 1 GΩ とした。",
+      "ゲートの電流が象限ごとの IGT (T2+ G+ 2.5 mA・T2+ G− 4 mA・T2− G− 5 mA・T2− G+ 11 mA) を越えると点きます。ゲートは MT1 との間の両向きのダイオード (IGT で 0.7 V)。",
+      "点いたあとは、トリガーを外しても電流が保持電流 IH 2.2 mA より大きい間はオンのまま (交流ではゼロを横切るところで消えます)。点いてすぐは、電流が一度ラッチング電流 IL 3 mA を越えるまで、トリガーを外すと消えます。",
+      "扱わないもの: 耐圧 600 V を越えたときのブレークオーバー、dV/dt や転流での誤点弧、点くまでの遅れと切り替わりの時間、温度による変化。誘導性の負荷にはスナバ (抵抗とコンデンサ) を付けてください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "WeEn BT136-600E データシート (2018-03-14) の表 6 (Tj = 25 °C の typ) と図 10"
+    }
+  },
+  "ratings": {
+    "v_max": 600,
+    "i_max": 4,
+    "rows": [
+      {
+        "name": "繰り返しピークのオフ電圧 VDRM",
+        "value": "600V"
+      },
+      {
+        "name": "実効のオン電流 IT(RMS)",
+        "value": "4A",
+        "condition": "全波、放熱板 107 °C 以下"
+      },
+      {
+        "name": "ゲートトリガ電流 IGT",
+        "value": "2.5・4・5・11mA (代表)、10・10・10・25mA (最大)",
+        "condition": "T2+G+・T2+G−・T2−G−・T2−G+"
+      },
+      {
+        "name": "保持電流 IH",
+        "value": "2.2mA (代表)、15mA (最大)"
+      },
+      {
+        "name": "オン電圧 VT",
+        "value": "1.4V (代表)、1.7V (最大)",
+        "condition": "IT = 5A"
+      },
+      {
+        "name": "熱抵抗 Rth(j-mb)",
+        "value": "3K/W (全波)"
+      }
+    ]
+  },
+  "datasheet": "https://www.ween-semi.com/sites/default/files/2018-03/bt136-600e.pdf"
+}

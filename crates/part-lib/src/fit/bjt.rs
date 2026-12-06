@@ -217,8 +217,9 @@ pub fn fit(b: &BjtSpec) -> Result<Out, String> {
     if b.hfe_norm.len() < 3 || b.vbe_on.len() < 2 || b.vbe_sat.len() < 2 || b.vce_sat.len() < 2 {
         return Err("点が足りません。hFE の曲線は 3 点以上、VBE・VBE(sat)・VCE(sat) は 2 点以上読んでください".into());
     }
-    if b.cibo.len() == 1 || b.cobo.len() == 1 || b.cibo.is_empty() != b.cobo.is_empty() {
-        return Err("容量の点が足りません。Cibo と Cobo を、逆電圧を変えて 2 点以上ずつ読んでください (データシートに無ければ、両方とも空に)".into());
+    // Cobo alone may be one point (the table's Cob, 2SC1815): its grading is then the usual one; Cibo, when given, needs a curve
+    if b.cibo.len() == 1 || (!b.cibo.is_empty() && b.cobo.is_empty()) {
+        return Err("容量の点が足りません。Cibo は逆電圧を変えて 2 点以上、Cobo は 1 点以上読んでください (データシートに無ければ空に)".into());
     }
     let vaf = vaf_of(b)?;
     // no fT in the data sheet (BD139): no TF, and the limits say so
@@ -250,13 +251,15 @@ pub fn fit(b: &BjtSpec) -> Result<Out, String> {
         return Err("当てはめが収まりませんでした。点の読み (電流の単位 A、電圧 V) を確かめてください".into());
     }
     let p = unpack(&x, vaf);
-    let caps = if b.cibo.is_empty() {
-        String::new()
-    } else {
+    let mut caps = String::new();
+    if !b.cibo.is_empty() {
         let (cje, vje, mje) = fit_cap(&b.cibo, 10);
+        caps += &format!(" CJE={} VJE={} MJE={}", g(cje, 4), g(vje, 6), g(mje, 6));
+    }
+    if !b.cobo.is_empty() {
         let (cjc, vjc, mjc) = fit_cap(&b.cobo, 10);
-        format!(" CJE={} VJE={} MJE={} CJC={} VJC={} MJC={}", g(cje, 4), g(vje, 6), g(mje, 6), g(cjc, 4), g(vjc, 6), g(mjc, 6))
-    };
+        caps += &format!(" CJC={} VJC={} MJC={}", g(cjc, 4), g(vjc, 6), g(mjc, 6));
+    }
     let tf = ft.map(|f| format!(" TF={}", g(1.0 / (2.0 * std::f64::consts::PI * f), 4))).unwrap_or_default();
     let kind = if b.pnp { "PNP" } else { "NPN" };
     let text = format!(
@@ -287,8 +290,12 @@ pub fn fit(b: &BjtSpec) -> Result<Out, String> {
     let limits = vec![
         format!("データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: {}。データシートとの比べは docs/models/transistors.md。", b.common.source),
         format!("直流: {} (hFE の電流による変化{})・{} (VBE、VBE(sat)、VCE(sat)) に、IS・BF{}・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。{}", b.figs.hfe, if b.hfe_absolute { "" } else { "。相対値" }, b.figs.on, if b.fit_nf { "・NF (VBE の傾き)" } else { "" }, b.hfe_note),
-        if b.cibo.is_empty() {
+        if b.cobo.is_empty() {
             format!("容量: データシートに容量の値もグラフも無いので、入れていません (速いスイッチングや高い周波数では、実物より速く出ます)。速さ: {speed}。{early}")
+        } else if b.cibo.is_empty() {
+            let [v, c] = b.cobo[0];
+            let one = if b.cobo.len() == 1 { format!("表の Cob の 1 点 ({} pF、VCB = {} V) から、電圧による変化はよくある形 (VJC 0.7 V、MJC 0.5) で", g(c * 1e12, 4), g(v, 4)) } else { format!("{} の Cobo に", b.figs.cap) };
+            format!("容量: {one} CJC を決めました。Cib (エミッタ側) はデータシートに無いので入れていません (小さい電流で速く出ます)。速さ: {speed}。{early}")
         } else {
             format!("容量: {} の Cibo・Cobo に CJE・CJC を当てはめました。速さ: {speed}。{early}", b.figs.cap)
         },

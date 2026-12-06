@@ -1,0 +1,62 @@
+{
+  "kind": "triac",
+  "part": "MOC3021M_DIP-6",
+  "name": "MOC3021M",
+  "read": "2026-12-06",
+  "source": "onsemi MOC3010M〜MOC3023M データシート MOC3023M/D の電気的特性の表 (TA = 25 °C の typ) と図 2・図 3",
+  "url": "https://www.onsemi.com/download/data-sheet/pdf/moc3023m-d.pdf",
+  "description": "フォトトライアックカプラ 400V (DIP-6、ピン1=A 2=K 4・6=主端子、3・5 はつながない)。マイコンの LED の電流でトライアック (BT136 など) のゲートを動かし、交流 100V の側と電気的に分けます。ゼロクロスの無い (いつでも点く) 型。データシートの typ から作った動作モデル",
+  "cite": "onsemi MOC3023M/D の電気的特性の表",
+  "from_figures": "LED の順電圧は図 2 の 25 °C の曲線の 1・10・100 mA (表の typ は 10 mA で 1.15 V)。オンの電圧の 0.6 A の点は図 3 の 2.94 V (目で読んだ)。点く LED の電流は表に max の 15 mA しか無いので 10 mA と仮に置いた (実物はそれ以下のどこかで点く。設計は 15 mA 以上で)",
+  "pins": [
+    "a",
+    "k",
+    "nc",
+    "mt1",
+    "sub",
+    "mt2"
+  ],
+  "mt1": "mt1",
+  "mt2": "mt2",
+  "on_state": [
+    [
+      0.1,
+      1.8
+    ],
+    [
+      0.6,
+      2.94
+    ]
+  ],
+  "ih": 0.0001,
+  "led": {
+    "anode": "a",
+    "cathode": "k",
+    "vf": [
+      [
+        0.001,
+        1.07
+      ],
+      [
+        0.01,
+        1.2
+      ],
+      [
+        0.1,
+        1.59
+      ]
+    ],
+    "ift": 0.01
+  },
+  "idrm": [
+    400,
+    1e-08
+  ],
+  "vdrm": 400,
+  "remarks": [
+    "表: VF typ 1.15 V (IF = 10 mA)、IDRM typ 10 nA (定格の VDRM)、VTM typ 1.8 V (ITM = 100 mA)、IH typ 100 µA",
+    "IFT は MOC3021M で max 15 mA だけ (typ は無い)",
+    "図 2 (25 °C): 1 mA で 1.07 V、10 mA で 1.2 V、100 mA で 1.59 V",
+    "図 3: 200 mA で 2.0 V、400 mA で 2.44 V、600 mA で 2.94 V"
+  ]
+}

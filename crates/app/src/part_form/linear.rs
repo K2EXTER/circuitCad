@@ -425,6 +425,7 @@ impl RegulatorInput {
             vout,
             vrange,
             vin0: opt("試験の入力電圧", &self.vin0)?,
+            iout0: None,
             line: regulation("ライン・レギュレーション", &self.line, vout, true)?,
             rout: regulation("ロード・レギュレーション", &self.load, vout, false)?,
             vdo0: value("ドロップアウト", &self.vdo0)?,

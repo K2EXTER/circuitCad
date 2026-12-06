@@ -1,0 +1,218 @@
+{
+  "name": "MP1584EN",
+  "category": "レギュレータ",
+  "description": "降圧 DC-DC コンバータ 3A・28V・周波数 100kHz〜1.5MHz (SOIC-8 の裏に放熱パッド、ピン1=SW 2=EN 3=COMP 4=FB 5=GND 6=FREQ 7=VIN 8=BST)。ネットで売られている小さい降圧モジュールの定番。スイッチは上側だけで、外にショットキーダイオードが要ります。補償は COMP ピンに外付け、周波数は FREQ の抵抗で決めます。出力 = 0.8V × (1 + R1/R2)。データシートの typ から作った、スイッチを入り切りする動作モデル",
+  "prefix": "U",
+  "footprint_name": "SOIC-8-1EP",
+  "pins": [
+    {
+      "number": "7",
+      "name": "VIN",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "EN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "FREQ",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "8",
+      "name": "BST",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "1",
+      "name": "SW",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "4",
+      "name": "FB",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "COMP",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "5",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.7,
+        "y": -1.905,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 0.61
+      },
+      {
+        "pin": "2",
+        "x": -2.7,
+        "y": -0.635,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 0.61
+      },
+      {
+        "pin": "3",
+        "x": -2.7,
+        "y": 0.635,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 0.61
+      },
+      {
+        "pin": "4",
+        "x": -2.7,
+        "y": 1.905,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 0.61
+      },
+      {
+        "pin": "5",
+        "x": 2.7,
+        "y": 1.905,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 0.61
+      },
+      {
+        "pin": "6",
+        "x": 2.7,
+        "y": 0.635,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 0.61
+      },
+      {
+        "pin": "7",
+        "x": 2.7,
+        "y": -0.635,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 0.61
+      },
+      {
+        "pin": "8",
+        "x": 2.7,
+        "y": -1.905,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 0.61
+      },
+      {
+        "pin": "5",
+        "x": 0.0,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 2.62,
+        "h": 3.51
+      }
+    ]
+  },
+  "height": 1.7,
+  "sim": {
+    "kind": "subckt",
+    "name": "MP1584EN",
+    "text": ".subckt MP1584EN vin gnd sw bst fb en rt comp\n* VIN under-voltage lockout (3 V rising, 2.65 V falling)\nBuv uv gnd V=step(V(vin,gnd)-3,0.02)+(1-step(V(vin,gnd)-3,0.02))*step(V(vin,gnd)-2.65,0.02)*V(uvd,gnd)\nRuv uv uvd 1k\nCuv uvd gnd 10p\n* EN: 1.5 V rising, 1.2 V falling; pulled up by 1 uA (and 0 uA more while on), so a floating EN turns the part on\nBeo eo gnd V=step(V(en,gnd)-1.5,0.005)+(1-step(V(en,gnd)-1.5,0.005))*step(V(en,gnd)-1.2,0.005)*V(eod,gnd)\nReo eo eod 1k\nCeo eod gnd 10p\nBen gnd en I=(1e-06+0*V(eo,gnd))*limit((5-V(en,gnd))*2,0,1)*step(V(vin,gnd)-2,0.1)\nRen en gnd 1G\nBon on gnd V=V(uv,gnd)*V(eo,gnd)\n* supply current: 100 uA switching aside, 12 uA shut down (the gate drive's current is not counted)\nBq vin gnd I=(1.2e-05+8.8e-05*V(on,gnd))*tanh(V(vin,gnd))\n* internal 5 V (from VIN) charging the bootstrap capacitor through a diode while SW is low; the high side needs BST - SW > 2.5 V\nBvcc vc0 gnd V=limit(V(vin,gnd)-0.2,0,5)\nVvcc vc0 vcc DC 0\nBvm vin gnd I=I(Vvcc)\nDbst vcc bst DBST\nRbst bst sw 1Meg\nBbok bok gnd V=step(V(bst,sw)-2.5,0.2)\n* the high side's gate (5 nC at 4.4 V): the driver joins it to BST (on) or to SW (off) through 2 Ohm; without a bootstrap capacitor BST does not ride up with SW and the gate cannot hold the switch on\nBqn qn gnd V=1-V(q,gnd)\nSgu bst gate q gnd SWDRV\nSgd gate sw qn gnd SWDRV\nCgate gate sw 1.13636e-09\nRgate gate sw 1Meg\n* RT: 10 uA out of the pin, its voltage read as the resistance (kOhm); fsw = 59918.6 x RT^-0.909119 kHz through the table's points, 335 kHz open (> 300 kOhm), 335 kHz tied to GND (< 1 kOhm)\nBrt gnd rt I=10u*limit((3.2-V(rt,gnd))*5,0,1)\nRrtl rt gnd 1G\nBfs fs gnd V=if(V(rt,gnd)*100<1,335.4,if(V(rt,gnd)*100>300,335.4,59918.6*pwr(max(V(rt,gnd)*100,1),-0.909119)))\n* the clock: a ramp from 0 to 1 over each cycle\nBr r gnd V=time*V(fs,gnd)*1e3-floor(time*V(fs,gnd)*1e3)\n* internal soft start: the reference rises to 0.8 V in 1.5 ms\nBss gnd ssi I=1n*533.333*V(on,gnd)*limit((3-V(ssi,gnd))*5,0,1)\nCssi ssi gnd 1n\nBssd ssi gnd I=(1-V(on,gnd))*V(ssi,gnd)/1k\nRssl ssi gnd 1G\n* the reference's difference from part to part (0 V; the variation analyses move it over the data sheet's range)\nVtol vt gnd DC 0\n* spread Vtol -0.024 0.024 vout (data sheet: FB 0.776 to 0.824 V)\nBref ref gnd V=min(0.8+V(vt,gnd),V(ssi,gnd))\n* error amplifier: 60 uA/V into the COMP pin (the compensation is outside)\nBea gnd comp I=limit(6e-05*(V(ref,gnd)-V(fb,gnd)),-100u,100u)\nRcl comp gnd 100Meg\nBcl comp gnd I=10*(max(V(comp,gnd)-1.72222,0)+min(V(comp,gnd),0))+(1-V(on,gnd))*V(comp,gnd)*1m\nRfb fb gnd 100Meg\n* the peak current command: 9 A per volt of COMP above 0.9 V, from 0 A up to the high side's limit 4.7 A\nBic ic gnd V=limit((V(comp,gnd)-0.9)*9,0,4.7)\n* the high side: set at the start of each cycle (while on, nor while COMP asks for nothing: PFM), reset when its current plus the slope compensation (0.5 A a cycle) reaches the command, after the minimum on time 100 ns, or at the maximum duty (minimum off time 100 ns)\nBset set gnd V=(1-step(V(r,gnd)-max(1e-07*V(fs,gnd)*1e3,0.03),0.002))*V(on,gnd)*V(bok,gnd)*step(V(comp,gnd)-0.9,0.01)\nBrst rst gnd V=max(step(I(Vhs)+0.5*V(r,gnd)-V(ic,gnd),0.01)*step(V(r,gnd)-max(1e-07*V(fs,gnd)*1e3,0.03),0.01),max(step(V(r,gnd)-(1-1e-07*V(fs,gnd)*1e3),0.01),1-V(on,gnd)*V(bok,gnd)))\nBq1 gnd q I=1m*(V(set,gnd)*(1-V(rst,gnd))*(1-V(q,gnd))-V(rst,gnd)*V(q,gnd))\nCq q gnd 20p\nRq q gnd 1G\n* the switch (0.15 Ω): no low side, the catch diode outside carries the inductor's current; Vhs carries the switch's current\nVhs vin hsi DC 0\nShs hsi sw gate sw SWHS\nDhs sw vin DBODY\n.model SWHS SW(RON=0.15 ROFF=1e7 VT=2.5 VW=0.5)\n.model SWDRV SW(RON=10 ROFF=1e9 VT=0.5 VW=0.1)\n.model DBODY D(IS=1e-12 N=1.2 RS=0.05)\n.model DBST D(IS=1e-12 N=1 RS=2)\n.ends MP1584EN",
+    "pins": [
+      "7",
+      "5",
+      "1",
+      "8",
+      "4",
+      "2",
+      "6",
+      "3"
+    ],
+    "limits": [
+      "MPS MP1584 データシート Rev. 1.0 の電気的特性の表 の表の typ から作った、実際にスイッチを入り切りする動作モデルです (基準電圧 0.8 V、スイッチのオン抵抗 0.15 Ω、電流制限 4.7 A、最小オン時間 100 ns・最小オフ時間 100 ns)。デューティ比、コイルのリップル電流、出力のリップル、スイッチの導通損失が波形に出ます。下側のスイッチは無く、外のショットキーダイオードがスイッチの切れている間のコイルの電流を流します (軽い負荷では電流が途切れる不連続モード)。",
+      "表に無い値は図から: 周波数の RT の点は式 RFREQ (kΩ) = 180000 / f (kHz)^1.1 から (表の 100 kΩ で 900 kHz と合う)。FREQ を開放したときの周波数はデータシートに無いので、300 kΩ を越えたら 335 kHz とした。EN を浮かせると動く (データシート) ので、中の引き上げは 1 µA と仮に置いた。スロープ補償 1 周期 0.5 A は表に無いので仮の値。",
+      "制御はピーク電流モードで、誤差アンプ (表の 60 µA/V) の出力が COMP ピンです。補償の抵抗とコンデンサは COMP と GND の間に外に付けます (データシートの設計例の値で、ループの帯域と位相余裕が実物どおりになります)。電流の指令は表の 9 A/V、スロープ補償 1 周期 0.5 A は表に無いので仮の値です。",
+      "軽い負荷では、COMP が下がると要らない周期を飛ばします (パルススキップ)。",
+      "上側のスイッチのゲートの電荷 (5 nC、データシートに無いので仮の値) を入るたびに BST から取り、内部の 5 V を通して VIN から補います。",
+      "扱わないもの: スイッチの切り替わりの時間と切り替え損失、周波数の拡散 (spread spectrum)、最小オン時間・オフ時間での周波数の折り返し (その代わり、そこでデューティが止まります)、過熱保護、出力の短絡でのヒカップ、温度による変化。",
+      "BST と SW の間に 0.1 µF のコンデンサを付けないと、上側のスイッチが入らず出力が出ません (実物と同じ)。",
+      "キャッチダイオード (ショットキー) は GND から SW へ外に付けてください (無いとスイッチが切れた瞬間に SW が大きく負に振れます)。",
+      "時間刻みは 1 周期の 1/50 以下 (500 kHz なら 40 ns) にしてください。粗いと、スイッチの切り替わりの位置がずれて出力の平均がずれます。計算に時間がかかるので、見る時間はソフトスタートが終わるまで (数 ms) から始めましょう。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "MPS MP1584 データシート Rev. 1.0 (2011-08-08) の電気的特性の表 (VIN = 12 V、TA = 25 °C の typ) と周波数の式"
+    }
+  },
+  "ratings": {
+    "v_max": 28,
+    "i_max": 3,
+    "rows": [
+      {
+        "name": "入力電圧",
+        "value": "4.5〜28V (最大定格 30V)"
+      },
+      {
+        "name": "帰還電圧",
+        "value": "0.8V (0.776〜0.824V)"
+      },
+      {
+        "name": "スイッチングの周波数",
+        "value": "100kHz〜1.5MHz (FREQ の抵抗で。100kΩ で 900kHz)"
+      },
+      {
+        "name": "電流制限",
+        "value": "4.7A (代表)、4.0A (最小)"
+      },
+      {
+        "name": "BST と SW の間",
+        "value": "6V (最大定格)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "C1",
+      "kind": "C",
+      "value": "10u",
+      "pin": "7",
+      "to": "GND",
+      "note": "データシートの図 4: 入力に 10µF 50V"
+    },
+    {
+      "name": "C4",
+      "kind": "C",
+      "value": "100n",
+      "pin": "8",
+      "to": "1",
+      "note": "BST と SW の間に 100nF"
+    },
+    {
+      "name": "R4",
+      "kind": "R",
+      "value": "100k",
+      "pin": "6",
+      "to": "GND",
+      "note": "FREQ の抵抗。100kΩ で 900kHz"
+    }
+  ],
+  "datasheet": "https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP1584EN/document_id/204/"
+}

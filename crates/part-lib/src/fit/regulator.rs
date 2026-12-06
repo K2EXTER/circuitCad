@@ -57,6 +57,10 @@ pub struct RegulatorSpec {
     /// The data sheet's test input (V); none: 6.25 V.
     #[serde(default)]
     pub vin0: Option<f64>,
+    /// The load of the table's output voltage (A; HT7333: 40 mA): the output is `vout` there, `rout` × this higher at no load.
+    /// None: `vout` is the output without a load.
+    #[serde(default)]
+    pub iout0: Option<f64>,
     /// Line regulation dVout/dVin (V/V).
     pub line: f64,
     /// Load regulation as a resistance (Ω).
@@ -213,7 +217,7 @@ pub fn regulator_model(p: &RegulatorSpec) -> String {
     l.extend([
         format!(
             "Btgt t0 {r} V={}+{}*(V(lf,{r})-{})+{}*(V(in,{r})-{}){}",
-            g(p.vout, 6),
+            g(p.vout + ro * p.iout0.unwrap_or(0.0), 6),
             g(k_dc, 6),
             g(vin0, 6),
             g(k_rr, 6),
@@ -296,7 +300,7 @@ pub fn regulator_limits(p: &RegulatorSpec) -> Vec<String> {
         Some(n) => format!("出力雑音 {} nV/√Hz (平ら)", g(n.density() * 1e9, 6)),
         None => "出力雑音は入れていない (データシートに値が無い)".into(),
     };
-    let out = if adj { format!("基準 {} V (OUT − ADJ)、ADJ の電流 {} µA", repr(p.vout), g(p.iadj * 1e6, 6)) } else { format!("出力 {} V", repr(p.vout)) };
+    let out = if adj { format!("基準 {} V (OUT − ADJ)、ADJ の電流 {} µA", repr(p.vout), g(p.iadj * 1e6, 6)) } else { format!("出力 {} V{}", repr(p.vout), p.iout0.map(|i| format!(" (負荷 {} mA で)", g(i * 1e3, 6))).unwrap_or_default()) };
     let at10 = match (adj, p.rr_vout) {
         (true, Some(v)) => format!("、出力 {} V の設定で", g(v, 6)),
         _ => String::new(),

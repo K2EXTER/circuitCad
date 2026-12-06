@@ -2717,6 +2717,148 @@
       }
     ]
   },
+  "2SC1815GR": {
+    "fingerprint": "6ba9fac6286832f9",
+    "source": "東芝 2SC1815 データシート (2007-11-01)。GR ランク、25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "hFE (0.1 mA)",
+        "datasheet": "— / 308.8 / —",
+        "target": "308.8",
+        "condition": "VCE = 6 V。typ はhFE − IC の図の相対値 × 307 (h パラメータ − IC の図の GR の hfe (2 mA))。min / max は表",
+        "model": "278.7",
+        "diff": "-30.179",
+        "tested": true
+      },
+      {
+        "item": "hFE (2 mA)",
+        "datasheet": "200.0 / 307.2 / 400.0",
+        "target": "307.2",
+        "condition": "VCE = 6 V。typ はhFE − IC の図の相対値 × 307 (h パラメータ − IC の図の GR の hfe (2 mA))。min / max は表",
+        "model": "327.0",
+        "diff": "+19.816",
+        "tested": true
+      },
+      {
+        "item": "hFE (10 mA)",
+        "datasheet": "— / 308.5 / —",
+        "target": "308.5",
+        "condition": "VCE = 6 V。typ はhFE − IC の図の相対値 × 307 (h パラメータ − IC の図の GR の hfe (2 mA))。min / max は表",
+        "model": "343.1",
+        "diff": "+34.526",
+        "tested": true
+      },
+      {
+        "item": "hFE (100 mA)",
+        "datasheet": "— / 309.1 / —",
+        "target": "309.1",
+        "condition": "VCE = 6 V。typ はhFE − IC の図の相対値 × 307 (h パラメータ − IC の図の GR の hfe (2 mA))。min / max は表",
+        "model": "290.7",
+        "diff": "-18.401",
+        "tested": true
+      },
+      {
+        "item": "hFE (150 mA)",
+        "datasheet": "— / 268.9 / —",
+        "target": "268.9",
+        "condition": "VCE = 6 V。typ はhFE − IC の図の相対値 × 307 (h パラメータ − IC の図の GR の hfe (2 mA))。min / max は表",
+        "model": "262.2",
+        "diff": "-6.721",
+        "tested": true
+      },
+      {
+        "item": "VBE (1.39 mA)",
+        "datasheet": "— / 0.6272 / — V",
+        "target": "0.6272 V",
+        "condition": "VCE = 6 V、IB − VBE・VCE(sat) − IC・VBE(sat) − IC の図 (グラフから読んだ)",
+        "model": "0.6258 V",
+        "diff": "-0.0014 V",
+        "tested": true
+      },
+      {
+        "item": "VBE (14 mA)",
+        "datasheet": "— / 0.6911 / — V",
+        "target": "0.6911 V",
+        "condition": "VCE = 6 V、IB − VBE・VCE(sat) − IC・VBE(sat) − IC の図 (グラフから読んだ)",
+        "model": "0.6925 V",
+        "diff": "+0.0014 V",
+        "tested": true
+      },
+      {
+        "item": "VBE (42 mA)",
+        "datasheet": "— / 0.7367 / — V",
+        "target": "0.7367 V",
+        "condition": "VCE = 6 V、IB − VBE・VCE(sat) − IC・VBE(sat) − IC の図 (グラフから読んだ)",
+        "model": "0.7321 V",
+        "diff": "-0.0046 V",
+        "tested": true
+      },
+      {
+        "item": "VBE (130 mA)",
+        "datasheet": "— / 0.7930 / — V",
+        "target": "0.7930 V",
+        "condition": "VCE = 6 V、IB − VBE・VCE(sat) − IC・VBE(sat) − IC の図 (グラフから読んだ)",
+        "model": "0.7940 V",
+        "diff": "+0.0010 V",
+        "tested": true
+      },
+      {
+        "item": "VBE(sat) (10 mA)",
+        "datasheet": "— / 0.7369 / — V",
+        "target": "0.7369 V",
+        "condition": "IC/IB = 10。typ はIB − VBE・VCE(sat) − IC・VBE(sat) − IC の図、min / max は表",
+        "model": "0.7295 V",
+        "diff": "-0.0074 V",
+        "tested": true
+      },
+      {
+        "item": "VBE(sat) (100 mA)",
+        "datasheet": "— / 0.9480 / 1.000 V",
+        "target": "0.9480 V",
+        "condition": "IC/IB = 10。typ はIB − VBE・VCE(sat) − IC・VBE(sat) − IC の図、min / max は表",
+        "model": "0.9323 V",
+        "diff": "-0.0157 V",
+        "tested": true
+      },
+      {
+        "item": "VCE(sat) (10 mA)",
+        "datasheet": "— / 0.0418 / — V",
+        "target": "0.0418 V",
+        "condition": "IC/IB = 10。typ はIB − VBE・VCE(sat) − IC・VBE(sat) − IC の図、max は表",
+        "model": "0.0450 V",
+        "diff": "+0.0032 V",
+        "tested": true
+      },
+      {
+        "item": "VCE(sat) (100 mA)",
+        "datasheet": "— / 0.1202 / 0.2500 V",
+        "target": "0.1202 V",
+        "condition": "IC/IB = 10。typ はIB − VBE・VCE(sat) − IC・VBE(sat) − IC の図、max は表",
+        "model": "0.1180 V",
+        "diff": "-0.0022 V",
+        "tested": true
+      },
+      {
+        "item": "VCE(sat) (150 mA)",
+        "datasheet": "— / 0.1569 / — V",
+        "target": "0.1569 V",
+        "condition": "IC/IB = 10。typ はIB − VBE・VCE(sat) − IC・VBE(sat) − IC の図、max は表",
+        "model": "0.1567 V",
+        "diff": "-0.0002 V",
+        "tested": true
+      },
+      {
+        "item": "Cobo (10 V)",
+        "datasheet": "— / 2.000 / 3.500 pF",
+        "target": "2.000 pF",
+        "condition": "VCB = 10 V、IE = 0。typ は表、max は表",
+        "model": "2.000 pF",
+        "diff": "+0.0002 pF",
+        "tested": true
+      }
+    ]
+  },
   "4N35": {
     "fingerprint": "72d3da99262a285a",
     "source": "onsemi 4N35 データシート (4N35/D, Rev. P0, September 2022)。25 °C",
@@ -5186,6 +5328,40 @@
       }
     ]
   },
+  "BT136-600E": {
+    "fingerprint": "69b45f6bcc17e618",
+    "source": "WeEn BT136-600E データシート (2018-03-14) の表 6 (Tj = 25 °C の typ) と図 10",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "オンの電圧 VT",
+        "datasheet": "1.400 V",
+        "target": "1.400 V",
+        "condition": "IT = 5 A (表 6)",
+        "model": "1.406 V",
+        "diff": "+0.4 %",
+        "tested": true
+      },
+      {
+        "item": "オンの電圧 VT",
+        "datasheet": "1.220 V",
+        "target": "1.220 V",
+        "condition": "IT = 2 A (図 10 の 25 °C max から)",
+        "model": "1.223 V",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "ゲートトリガ電圧 VGT",
+        "datasheet": "0.700 V",
+        "target": "0.700 V",
+        "condition": "IG = IGT 2.5 mA (表 6)",
+        "model": "0.700 V",
+        "diff": "+0.1 %",
+        "tested": true
+      }
+    ]
+  },
   "DB107": {
     "fingerprint": "b8eb0902357ff3be",
     "source": "Diodes Inc. DB101〜DB107 データシート (DS21211 Rev. 5-3)。25 °C",
@@ -5407,6 +5583,49 @@
       }
     ]
   },
+  "DRV8833": {
+    "fingerprint": "3fd53c3360923645",
+    "source": "TI DRV8833 データシート SLVSAR1E (2015-07 改訂) の 7.5 節の表 (TA = 25 °C の typ) と表 2・表 3",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "上側のオン抵抗 RDS(ON)",
+        "datasheet": "200 mΩ",
+        "target": "200 mΩ",
+        "condition": "VM = 5 V、IO = 500 mA (表 7.5)",
+        "model": "200 mΩ",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "下側のオン抵抗 RDS(ON)",
+        "datasheet": "160 mΩ",
+        "target": "160 mΩ",
+        "condition": "VM = 5 V、IO = 500 mA (表 7.5)",
+        "model": "160 mΩ",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "動作中の電源電流 IVM",
+        "datasheet": "1.700 mA",
+        "target": "1.700 mA",
+        "condition": "VM = 5 V、入力 0 V (表 7.5)",
+        "model": "1.700 mA",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "スリープの電源電流 IVMQ",
+        "datasheet": "1.600 µA",
+        "target": "1.600 µA",
+        "condition": "VM = 5 V、nSLEEP = 0 V (表 7.5)",
+        "model": "1.601 µA",
+        "diff": "+0.1 %",
+        "tested": true
+      }
+    ]
+  },
   "FR107": {
     "fingerprint": "3bc8586e7d6d0357",
     "source": "EIC FR101〜FR107-STR データシート (Rev. 03, October 29, 2020)。25 °C",
@@ -5474,6 +5693,76 @@
         "model": "50.033 pF",
         "diff": "+0.0334 pF",
         "tested": true
+      }
+    ]
+  },
+  "HT7333-A": {
+    "fingerprint": "f4522f09ff3b3e5e",
+    "source": "Holtek HT73xx データシート Rev. 1.80 (2019-03-19) の HT7333 の表。VIN = 4.3 V、IOUT = 40 mA、25 °C",
+    "date": "2026-11-11",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "3.201 / 3.300 / 3.399 V",
+        "target": "3.300 V",
+        "condition": "VO (25 °C)",
+        "model": "3.300 V",
+        "diff": "-0.0000 V",
+        "tested": true
+      },
+      {
+        "item": "ライン・レギュレーション",
+        "datasheet": "— / 50.820 / — mV",
+        "target": "50.820 mV",
+        "condition": "4.3 V ≤ VIN ≤ 12 V、IOUT = 40 mA。表は 0.2 %/V (mV に直した)",
+        "model": "50.472 mV",
+        "diff": "-0.3484 mV",
+        "tested": true
+      },
+      {
+        "item": "ロード・レギュレーション",
+        "datasheet": "— / 45.000 / — mV",
+        "target": "45.000 mV",
+        "condition": "1 mA ≤ IOUT ≤ 80 mA",
+        "model": "44.684 mV",
+        "diff": "-0.3158 mV",
+        "tested": true
+      },
+      {
+        "item": "グラウンド電流",
+        "datasheet": "— / 0.0035 / — mA",
+        "target": "0.0035 mA",
+        "condition": "IB・IQ (入力の電流 − 負荷の電流)",
+        "model": "0.0034 mA",
+        "diff": "-0.0001 mA",
+        "tested": true
+      },
+      {
+        "item": "ドロップアウト",
+        "datasheet": "— / 0.0900 / — V",
+        "target": "0.0900 V",
+        "condition": "VI − VO (入力を、公称の出力 + ドロップアウト − 0.3 V に下げた所)",
+        "model": "0.0893 V",
+        "diff": "-0.0007 V",
+        "tested": true
+      },
+      {
+        "item": "リップル除去",
+        "datasheet": "— / 40.000 / — dB",
+        "target": "40.000 dB",
+        "condition": "RR (データシートに無い。モデルの仮の値で、比べるだけ)",
+        "model": "40.060 dB",
+        "diff": "+0.0600 dB",
+        "tested": false
+      },
+      {
+        "item": "電流制限",
+        "datasheet": "— / 0.3000 / — A",
+        "target": "0.3000 A",
+        "condition": "短絡電流 (データシートに無い。モデルの仮の値で、比べるだけ。表は最大出力電流 250 mA 以上)",
+        "model": "0.3008 A",
+        "diff": "+0.0008 A",
+        "tested": false
       }
     ]
   },
@@ -5673,6 +5962,67 @@
         "condition": "|VGS| = 10 V、|ID| = 41 A、Fig 4 (オン抵抗の温度変化)",
         "model": "1.982",
         "diff": "+0.0008",
+        "tested": true
+      }
+    ]
+  },
+  "L298N": {
+    "fingerprint": "810f8659585f29bb",
+    "source": "ST L298 データシート DS0218 Rev 5 の表 5 (VS = 42 V、VSS = 5 V、Tj = 25 °C の typ) と表 3",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "上側の飽和電圧 VCEsat(H)",
+        "datasheet": "1.350 V",
+        "target": "1.350 V",
+        "condition": "IL = 1 A (表 5)",
+        "model": "1.351 V",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "上側の飽和電圧 VCEsat(H)",
+        "datasheet": "2.000 V",
+        "target": "2.000 V",
+        "condition": "IL = 2 A (表 5)",
+        "model": "2.002 V",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "下側の飽和電圧 VCEsat(L)",
+        "datasheet": "1.200 V",
+        "target": "1.200 V",
+        "condition": "IL = 1 A (表 5)",
+        "model": "1.201 V",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "下側の飽和電圧 VCEsat(L)",
+        "datasheet": "1.700 V",
+        "target": "1.700 V",
+        "condition": "IL = 2 A (表 5)",
+        "model": "1.702 V",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "VS の電流 IS",
+        "datasheet": "13.0 mA",
+        "target": "13.0 mA",
+        "condition": "Ven = H、Vi = L (表 5)",
+        "model": "13.0 mA",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "VSS の電流 ISS",
+        "datasheet": "24.0 mA",
+        "target": "24.0 mA",
+        "condition": "Ven = H、Vi = L (表 5)",
+        "model": "24.0 mA",
+        "diff": "-0.0 %",
         "tested": true
       }
     ]
@@ -7570,6 +7920,67 @@
         "condition": "VEB = 0.5 V、IC = 0。typ は図 3、max は表",
         "model": "5.011 pF",
         "diff": "+0.1007 pF",
+        "tested": true
+      }
+    ]
+  },
+  "MOC3021M": {
+    "fingerprint": "0f4ba907e049d6e9",
+    "source": "onsemi MOC3010M〜MOC3023M データシート MOC3023M/D の電気的特性の表 (TA = 25 °C の typ) と図 2・図 3",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "オンの電圧 VTM",
+        "datasheet": "1.800 V",
+        "target": "1.800 V",
+        "condition": "ITM = 100 mA (表)",
+        "model": "1.801 V",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "オンの電圧 VTM",
+        "datasheet": "2.940 V",
+        "target": "2.940 V",
+        "condition": "ITM = 600 mA (図 3)",
+        "model": "2.942 V",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "LED の順電圧 VF",
+        "datasheet": "1.070 V",
+        "target": "1.070 V",
+        "condition": "IF = 1 mA (図 2)",
+        "model": "1.071 V",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "LED の順電圧 VF",
+        "datasheet": "1.200 V",
+        "target": "1.200 V",
+        "condition": "IF = 10 mA (図 2)",
+        "model": "1.201 V",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "LED の順電圧 VF",
+        "datasheet": "1.150 V",
+        "target": "1.150 V",
+        "condition": "IF = 10 mA (表の typ)",
+        "model": "1.201 V",
+        "diff": "+4.4 %",
+        "tested": false
+      },
+      {
+        "item": "LED の順電圧 VF",
+        "datasheet": "1.590 V",
+        "target": "1.590 V",
+        "condition": "IF = 100 mA (図 2)",
+        "model": "1.591 V",
+        "diff": "+0.1 %",
         "tested": true
       }
     ]

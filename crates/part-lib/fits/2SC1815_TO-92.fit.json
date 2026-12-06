@@ -1,0 +1,71 @@
+{
+  "kind": "bjt",
+  "part": "2SC1815_TO-92",
+  "name": "2SC1815GR",
+  "pnp": false,
+  "read": "2026-12-06",
+  "source": "東芝 2SC1815 データシート (2007-11-01)",
+  "url": "https://akizukidenshi.com/goodsaffix/2sc1815-gr.pdf",
+  "description": "NPN 汎用トランジスタ 50V 150mA、GR ランク (hFE 200〜400) (TO-92, ピン1=E 2=C 3=B)。日本の入門書・キットの定番で、2SA1015 とコンプリメンタリ。2N3904・BC337 とピン配置が違うので注意。データシート (東芝) の表と代表特性から作った等価モデル",
+  "figs": {
+    "hfe": "hFE − IC の図 (形) と h パラメータ − IC の図 (GR の高さ)",
+    "on": "IB − VBE・VCE(sat) − IC・VBE(sat) − IC の図",
+    "cap": "表の Cob"
+  },
+  "hfe_peak": 307.0,
+  "hfe_note": "hFE − IC の図 (VCE = 6 V、25 °C) はランクの書いていない 1 本 (2 mA で 139、Y ランクの高さ) なので、形だけを使い、高さは h パラメータ − IC の図の GR の hfe (2 mA で 307) に置きました。表の hFE は GR で 200〜400 (2 mA)、150 mA の hFE(2) は全ランクで typ 100 です。実物の hFE は、ランクと個体で大きく違います。",
+  "hfe_vce": 6.0,
+  "fit_nf": true,
+  "hfe_norm": [
+    [0.0001, 1.006],
+    [0.0003, 1.003],
+    [0.001, 1.0],
+    [0.003, 1.001],
+    [0.01, 1.005],
+    [0.03, 1.016],
+    [0.05, 1.02],
+    [0.07, 1.021],
+    [0.1, 1.007],
+    [0.12, 0.972],
+    [0.15, 0.876]
+  ],
+  "on_vce": 6.0,
+  "vbe_on": [
+    [0.00139, 0.6272],
+    [0.00417, 0.6545],
+    [0.014, 0.6911],
+    [0.042, 0.7367],
+    [0.13, 0.793]
+  ],
+  "vbe_sat": [
+    [0.001, 0.6341],
+    [0.003, 0.6751],
+    [0.01, 0.7369],
+    [0.03, 0.8116],
+    [0.1, 0.948],
+    [0.15, 1.0064]
+  ],
+  "vce_sat": [
+    [0.01, 0.0418],
+    [0.03, 0.0594],
+    [0.05, 0.078],
+    [0.1, 0.1202],
+    [0.15, 0.1569]
+  ],
+  "cibo": [],
+  "cobo": [
+    [10.0, 2.0e-12]
+  ],
+  "ft_typ": 400000000.0,
+  "vaf": [240.0, "h パラメータ − IC の図の GR の hoe (1 mA、VCE = 12 V で 3.9 µS) から"],
+  "remarks": [
+    "the copy Akizuki Denshi hosts of Toshiba's Japanese 2SC1815 data sheet (2007-11-01 revision); read with `cargo run -p datasheet --example ds -- trace ... strokes` (the vector lines of the graphs) and checked against the rendered pages",
+    "hfe_norm: page 2, hFE - IC, the solid 25 C curve (VCE = 6 V), divided by its 139.06 at 2 mA. Toshiba draws it flat (139 from 0.1 to 70 mA) and falling above (122 at 150 mA); the table's hFE(0.1 mA)/hFE(2 mA) is 0.95 typ",
+    "hfe_peak: page 3, h parameters - IC (VCE = 12 V, 25 C), the GR hfe line: 298 at 1 mA, 307 at 2 mA (O 117, Y 171, BL 437 at 1 mA)",
+    "vbe_on: page 2, IB - VBE (VCE = 6 V), the 25 C curve at IB = 10, 30, 100, 300, 1000 uA, turned into IC with the hFE curve's own 139 (133 at 1 mA of base; 13.9 mA written 14). The curve is steep at its bottom (38 mV a decade from 1 to 10 uA, as with no diode), so the points below 10 uA are left out",
+    "vce_sat, vbe_sat: page 2 (IC/IB = 10); VCE(sat) the middle (25 C) of the three curves (100 C is the top one). The table's VCE(sat) 0.1 V typ at 100 mA; the curve 0.12 V",
+    "cobo: the table's Cob typ 2.0 pF (VCB = 10 V); no Cib in the data sheet",
+    "ft_typ: page 2, fT - IC (VCE = 10 V): 141 MHz at 1 mA, 401 at 10 mA, 542 at 50 mA. TF is set from 400 MHz (the curve at 10 mA, as the other parts' tables give it); the table's fT is only a min, 80 MHz at 1 mA",
+    "vaf: page 3, the GR hoe line at 1 mA (3.93 uS, VCE = 12 V): 1 mA / 3.93 uS - 12 V = 242 V"
+  ]
+}

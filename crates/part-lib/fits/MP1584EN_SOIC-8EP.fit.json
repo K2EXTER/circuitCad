@@ -1,0 +1,70 @@
+{
+  "kind": "buck",
+  "part": "MP1584EN_SOIC-8EP",
+  "name": "MP1584EN",
+  "read": "2026-12-06",
+  "source": "MPS MP1584 データシート Rev. 1.0 (2011-08-08) の電気的特性の表 (VIN = 12 V、TA = 25 °C の typ) と周波数の式",
+  "url": "https://www.monolithicpower.com/en/documentview/productdocument/index/version/2/document_type/Datasheet/lang/en/sku/MP1584EN/document_id/204/",
+  "description": "降圧 DC-DC コンバータ 3A・28V・周波数 100kHz〜1.5MHz (SOIC-8 の裏に放熱パッド、ピン1=SW 2=EN 3=COMP 4=FB 5=GND 6=FREQ 7=VIN 8=BST)。ネットで売られている小さい降圧モジュールの定番。スイッチは上側だけで、外にショットキーダイオードが要ります。補償は COMP ピンに外付け、周波数は FREQ の抵抗で決めます。出力 = 0.8V × (1 + R1/R2)。データシートの typ から作った、スイッチを入り切りする動作モデル",
+  "cite": "MPS MP1584 データシート Rev. 1.0 の電気的特性の表",
+  "from_figures": "周波数の RT の点は式 RFREQ (kΩ) = 180000 / f (kHz)^1.1 から (表の 100 kΩ で 900 kHz と合う)。FREQ を開放したときの周波数はデータシートに無いので、300 kΩ を越えたら 335 kHz とした。EN を浮かせると動く (データシート) ので、中の引き上げは 1 µA と仮に置いた。スロープ補償 1 周期 0.5 A は表に無いので仮の値",
+  "vref": 0.8,
+  "vref_range": [
+    0.776,
+    0.824
+  ],
+  "iq": 0.0001,
+  "i_shdn": 1.2e-05,
+  "uvlo": [
+    3.0,
+    2.65
+  ],
+  "en": {
+    "rise": 1.5,
+    "fall": 1.2,
+    "ip": 1e-06,
+    "ih": 0.0
+  },
+  "rds_hs": 0.15,
+  "ihs_limit": 4.7,
+  "catch_diode": true,
+  "comp_pin": true,
+  "ipeak_min": 0.0,
+  "tss": 0.0015,
+  "fsw": {
+    "rt": [
+      [
+        60,
+        1448.8
+      ],
+      [
+        100,
+        910.6
+      ],
+      [
+        200,
+        484.9
+      ],
+      [
+        300,
+        335.4
+      ]
+    ],
+    "open": 335.4,
+    "open_above": 300
+  },
+  "ton_min": 1e-07,
+  "toff_min": 1e-07,
+  "gm": 6e-05,
+  "gcs": 9.0,
+  "comp_offset": 0.9,
+  "slope": 0.5,
+  "remarks": [
+    "表: VFB 0.8 V (0.776〜0.824 V)、上側の RDS(ON) 150 mΩ (VBST − VSW = 5 V)、電流制限 4.7 A typ (4.0 A min)、COMP から電流の変換 GCS 9 A/V",
+    "誤差アンプ: 電圧利得 200 V/V、gm 60 µA/V (40〜80)。COMP は 0.9 V から 2.0 V の間に止められる (動作の節)",
+    "UVLO 3.0 V、ヒステリシス 0.35 V。ソフトスタート 1.5 ms。発振 900 kHz (RFREQ = 100 kΩ)",
+    "停止の電流 12 µA (EN = 0 V)、静止の電流 100 µA (VFB = 0.9 V)。最小オン時間・オフ時間 100 ns",
+    "EN 1.5 V で入り、ヒステリシス 300 mV",
+    "このデータシートには「新しい設計には勧めない」の透かしがある (後継は MP2338 系)。ネットの降圧モジュールでは今も定番"
+  ]
+}

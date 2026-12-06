@@ -1,0 +1,124 @@
+//! The bundled triac (BT136-600E) and phototriac coupler (MOC3021M) measured at their data sheets' conditions, next to the
+//! tables' typ values and the points read off their figures (docs/model-policy.md, section 5). The models are built from the
+//! fit files (`crates/part-lib/fits/<part>.fit.json`, `kind: triac`) by `ccad fit` (`part_lib::fit::triac`).
+//!
+//! `triac_models_match_their_data_sheets` fails when a model leaves a value by more than 5 %.
+//! `cargo test -p cli --test integration -- --ignored write_triac_model_report` writes `docs/models/triacs.md` and the tables
+//! shown next to the parts (`crates/part-lib/model_checks.json`).
+
+use super::checks;
+use super::common::{Flags, ccad};
+use serde_json::Value;
+
+#[derive(Clone, Copy)]
+enum What {
+    /// The on-state voltage (V) with `amps` from MT2 to MT1, triggered.
+    On(f64),
+    /// The gate's voltage (V) at `amps` into it (BT136).
+    Gate(f64),
+    /// The LED's forward voltage (V) at `amps` (MOC3021M).
+    Led(f64),
+}
+
+struct Row {
+    part: &'static str,
+    item: &'static str,
+    at: &'static str,
+    what: What,
+    datasheet: f64,
+    /// Checked (5 %); otherwise shown only
+    tested: bool,
+}
+
+/// The operating point's voltage of `probe`. ccad's current source pulls its current in at its − pin and pushes it out of its + pin.
+fn measure(r: &Row) -> f64 {
+    let c = match (r.part, r.what) {
+        ("BT136-600E", What::On(i)) => format!("add BT136-600E as=Q1\nadd I {i} as=IM\nadd I 20m as=IG\nnet A Q1.MT2 IM.+\nnet G Q1.G IG.+\nnet GND Q1.MT1 IM.- IG.-\n"),
+        ("BT136-600E", What::Gate(i)) => format!("add BT136-600E as=Q1\nadd I {i} as=IG\nadd R 1k as=RL\nnet A Q1.MT2 RL.1\nnet G Q1.G IG.+\nnet GND Q1.MT1 IG.- RL.2\n"),
+        ("MOC3021M", What::On(i)) => format!("add MOC3021M as=U1\nadd I {i} as=IM\nadd I 20m as=IF\nnet A U1.MT2 IM.+\nnet L U1.A IF.+\nnet GND U1.MT1 IM.- IF.- U1.K\n"),
+        ("MOC3021M", What::Led(i)) => format!("add MOC3021M as=U1\nadd I {i} as=IF\nnet L U1.A IF.+\nnet GND U1.K IF.- U1.MT1 U1.MT2\n"),
+        _ => unreachable!(),
+    };
+    let probe = match r.what {
+        What::On(_) => "V(A)",
+        What::Gate(_) => "V(G)",
+        What::Led(_) => "V(L)",
+    };
+    let a = ccad(&format!("new\n{c}dc probe={probe}\n"), Flags::default()).0;
+    let v: &Value = a.iter().find(|v| v["cmd"] == "dc").unwrap_or_else(|| panic!("no dc answer: {a:?}"));
+    assert_eq!(v["ok"], true, "dc failed: {v}");
+    v["probes"][probe].as_f64().unwrap()
+}
+
+fn rows() -> Vec<Row> {
+    let r = |part, item, at, what, datasheet, tested| Row { part, item, at, what, datasheet, tested };
+    vec![
+        r("BT136-600E", "オンの電圧 VT", "IT = 5 A (表 6)", What::On(5.0), 1.4, true),
+        r("BT136-600E", "オンの電圧 VT", "IT = 2 A (図 10 の 25 °C max から)", What::On(2.0), 1.22, true),
+        r("BT136-600E", "ゲートトリガ電圧 VGT", "IG = IGT 2.5 mA (表 6)", What::Gate(2.5e-3), 0.7, true),
+        r("MOC3021M", "オンの電圧 VTM", "ITM = 100 mA (表)", What::On(0.1), 1.8, true),
+        r("MOC3021M", "オンの電圧 VTM", "ITM = 600 mA (図 3)", What::On(0.6), 2.94, true),
+        r("MOC3021M", "LED の順電圧 VF", "IF = 1 mA (図 2)", What::Led(1e-3), 1.07, true),
+        r("MOC3021M", "LED の順電圧 VF", "IF = 10 mA (図 2)", What::Led(10e-3), 1.2, true),
+        r("MOC3021M", "LED の順電圧 VF", "IF = 10 mA (表の typ)", What::Led(10e-3), 1.15, false),
+        r("MOC3021M", "LED の順電圧 VF", "IF = 100 mA (図 2)", What::Led(0.1), 1.59, true),
+    ]
+}
+
+fn pct(model: f64, ds: f64) -> String {
+    format!("{:+.1} %", (model / ds - 1.0) * 100.0)
+}
+
+#[test]
+fn triac_models_match_their_data_sheets() {
+    let rows = rows();
+    let values = checks::par_map(&rows, measure);
+    let bad: Vec<String> = rows
+        .iter()
+        .zip(&values)
+        .filter(|(r, m)| r.tested && (*m / r.datasheet - 1.0).abs() > 0.05)
+        .map(|(r, m)| format!("{} {} {}: model {m} V, data sheet {}", r.part, r.item, r.at, r.datasheet))
+        .collect();
+    assert!(bad.is_empty(), "models left their data sheets (docs/models/triacs.md):\n{}", bad.join("\n"));
+}
+
+#[test]
+#[ignore]
+fn write_triac_model_report() {
+    let rows = rows();
+    let values = checks::par_map(&rows, measure);
+    let mut body = String::new();
+    let mut tables: Vec<(String, String, Vec<part_lib::model_checks::CheckRow>)> = vec![];
+    for (r, m) in rows.iter().zip(values) {
+        if tables.last().is_none_or(|t| t.0 != r.part) {
+            let file = part_lib::EXAMPLES.iter().find(|(_, t)| serde_json::from_str::<part_lib::PartDef>(t).is_ok_and(|d| d.name == r.part)).unwrap().0;
+            let fit: Value = serde_json::from_str(&std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../part-lib/fits/{file}.fit.json"))).unwrap()).unwrap();
+            let source = fit["source"].as_str().unwrap_or_default().to_string();
+            body += &format!("\n## {}\n\nデータシート: {source}\n\n| 項目 | 条件・図や表 | データシート | モデル | 差 |\n|---|---|---|---|---|\n", r.part);
+            tables.push((r.part.to_string(), source, vec![]));
+        }
+        let mark = if r.tested { "" } else { " (比べるだけ)" };
+        body += &format!("| {}{mark} | {} | {:.3} V | {m:.3} V | {} |\n", r.item, r.at, r.datasheet, pct(m, r.datasheet));
+        tables.last_mut().unwrap().2.push(part_lib::model_checks::CheckRow {
+            item: r.item.into(),
+            datasheet: format!("{:.3} V", r.datasheet),
+            target: format!("{:.3} V", r.datasheet),
+            condition: r.at.into(),
+            model: format!("{m:.3} V"),
+            diff: pct(m, r.datasheet),
+            tested: r.tested,
+        });
+    }
+    checks::write(tables, "2026-12-06");
+    let text = format!(
+        "# 同梱のトライアックとフォトトライアックカプラのモデルとデータシートの比べ\n\n\
+         `crates/cli/tests/integration/triac_models.rs` が作る表(`cargo test -p cli --test integration -- --ignored write_triac_model_report`)。\
+         方針は `docs/model-policy.md`、モデルを作るのは `ccad fit`(`kind: triac`、読みは `crates/part-lib/fits/` にある)。\n\n\
+         - モデルの値は、ゲートに 20 mA (MOC3021M は LED に 20 mA) 流して点けたまま、MT2 から MT1 へ電流を流して circuitCad の動作点で測った電圧。\n\
+         - 合格の幅は ±5 %。図と表で値の違うものは、図に合わせ、表の値は比べるだけ。\n\
+         - 点く・消える (トリガー・保持電流・交流のゼロで消える) は `crates/sim-core/src/tests_parts_power.rs` が過渡解析で確かめる。\n{body}"
+    );
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/models/triacs.md");
+    std::fs::write(&path, text).unwrap();
+    println!("{body}");
+}

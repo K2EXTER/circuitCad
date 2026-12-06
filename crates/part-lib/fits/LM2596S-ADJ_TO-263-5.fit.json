@@ -1,0 +1,32 @@
+{
+  "kind": "buckvm",
+  "part": "LM2596S-ADJ_TO-263-5",
+  "name": "LM2596-ADJ",
+  "read": "2026-12-06",
+  "source": "TI LM2596 データシート SNVS124G (2023-03 改訂) の 7.8・7.9 節 (TJ = 25 °C の typ)",
+  "url": "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
+  "description": "降圧 DC-DC コンバータ 3A・150kHz、出力を抵抗で決める ADJ 版 (TO-263-5, ピン1=VIN 2=OUTPUT 3=GND (タブも) 4=FEEDBACK 5=ON/OFF)。ネットで売られている降圧モジュールの定番。スイッチはダーリントンで、外にショットキーダイオードが要ります。出力 = 1.23V × (1 + R2/R1)。データシートの typ から作った、スイッチを入り切りする動作モデル",
+  "cite": "TI LM2596 データシート SNVS124G の 7.8・7.9 節",
+  "from_figures": "スイッチの飽和電圧の 0.5 A の点は図 7-4 (25 °C、絵なので目で読んだ) の 0.82 V、3 A は表の 1.16 V。内部の補償は無いので、図 9-11・9-12 の設計例 (20 V から 5 V、32 µH・220 µF・ESR 50 mΩ) で帯域 20 kHz と仮に置いた",
+  "vref": 1.23,
+  "vref_range": [1.193, 1.267],
+  "iq": 0.005,
+  "i_stby": 8e-05,
+  "vin_min": 4.5,
+  "on_off": {"threshold": 1.3, "pull": 500000.0},
+  "vsat": [[0.5, 0.82], [3.0, 1.16]],
+  "icl": 4.5,
+  "fsw": 150.0,
+  "gm": 0.001,
+  "vramp": 1.0,
+  "loop_point": {"vin": 20.0, "vout": 5.0, "l": 3.2e-05, "cout": 0.00022, "esr": 0.05, "iload": 2.0, "bw": 20000.0},
+  "remarks": [
+    "VFB 1.23 V typ, 1.193 to 1.267 V at 25 C (7.8, VIN 4.5 to 40 V, ILOAD 0.2 to 3 A)",
+    "fO 150 kHz typ (127 to 173); VSAT 1.16 V typ at 3 A; ICL 4.5 A typ (3.6 to 6.9); max duty 100 %",
+    "IQ 5 mA typ (switch off, FB at 12 V); ISTBY 80 uA typ (ON/OFF at 5 V)",
+    "ON/OFF threshold 1.3 V typ (low runs the part; open runs it); input current 5 uA at 2.5 V, so 500 kOhm to GND",
+    "vin_min: the recommended 4.5 V (figure 7-9 is a picture); the part has no UVLO in the table",
+    "gm, vramp and the crossover are not in the data sheet: assumed; Rc and Cc follow from them (fit/buck_vm.rs compensation)",
+    "no soft start in the LM2596 (the SD/SS pin of the absolute maximum table belongs to another version)"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "kind": "triac",
+  "part": "BT136-600E_TO-220",
+  "name": "BT136-600E",
+  "read": "2026-12-06",
+  "source": "WeEn BT136-600E データシート (2018-03-14) の表 6 (Tj = 25 °C の typ) と図 10",
+  "url": "https://www.ween-semi.com/sites/default/files/2018-03/bt136-600e.pdf",
+  "description": "トライアック 600V・4A (TO-220AB、ピン1=MT1 2=MT2 3=G、放熱板は MT2)。交流 100V の電球・ヒーター・モーターを、ゲートに数 mA 流して入り切りします。ゲートの感度の高い E 品 (IGT 10mA 以下) で、4 つの象限すべてで点きます。データシートの typ から作った動作モデル",
+  "cite": "WeEn BT136-600E データシートの表 6",
+  "from_figures": "オンの電圧の 2 A の点は図 10 の 25 °C max の曲線の読み 1.52 V から、表の 5 A の max と typ の差 0.3 V を引いた 1.22 V。25 °C の漏れ電流は表に無い (125 °C で 0.1 mA) ので、オフのときは 1 GΩ とした",
+  "pins": [
+    "mt1",
+    "mt2",
+    "g"
+  ],
+  "mt1": "mt1",
+  "mt2": "mt2",
+  "on_state": [
+    [
+      2.0,
+      1.22
+    ],
+    [
+      5.0,
+      1.4
+    ]
+  ],
+  "ih": 0.0022,
+  "il": 0.003,
+  "gate": {
+    "pin": "g",
+    "igt": [
+      0.0025,
+      0.004,
+      0.005,
+      0.011
+    ],
+    "vgt": 0.7
+  },
+  "vdrm": 600,
+  "remarks": [
+    "表 6: IGT typ 2.5 mA (T2+ G+)・4 mA (T2+ G−)・5 mA (T2− G−)・11 mA (T2− G+)、VD = 12 V、IT = 0.1 A",
+    "IL typ 3 mA (T2+ G+)・10 mA (T2+ G−)・2.5 mA (T2− G−)・4 mA (T2− G+)。モデルは象限によらず T2+ G+ の 3 mA",
+    "IH typ 2.2 mA、VT typ 1.4 V (IT = 5 A)・max 1.7 V、VGT typ 0.7 V",
+    "図 10 の曲線 (3) (25 °C max) は 2 A で 1.52 V (目で読んだ)。表の max と typ の差 0.3 V を引いて 1.22 V"
+  ]
+}

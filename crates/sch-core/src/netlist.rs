@@ -609,7 +609,11 @@ fn erc_all(s: &Schematic) -> Vec<Problem> {
             let Some(name) = sym.pins.iter().find(|p| p.number == pin).map(|p| p.name.to_ascii_uppercase()) else { continue };
             let is_gnd = ["GND", "VSS", "V-", "VEE"].iter().any(|n| name == *n);
             // by name, or a supply input by its kind (AVDD, VBAT, VS …) that is not a ground
-            let is_vcc = ["VCC", "VDD", "V+", "VIN"].iter().any(|n| name.starts_with(n)) || (!is_gnd && sym.pins.iter().find(|p| p.number == pin).is_some_and(|p| p.kind == Some(PinKind::PowerIn)) && !name.contains("GND"));
+            // a kind the part gives wins over the name (DRV8833's VINT is its regulator's output, not a VIN)
+            let is_vcc = match sym.pins.iter().find(|p| p.number == pin).and_then(|p| p.kind) {
+                Some(k) => k == PinKind::PowerIn && !is_gnd && !name.contains("GND"),
+                None => ["VCC", "VDD", "V+", "VIN"].iter().any(|n| name.starts_with(n)),
+            };
             let Some(ni) = net_index(&c.refdes, &pin) else { continue };
             if nets[ni].pins.len() < 2 {
                 continue; // already reported as an unconnected pin
