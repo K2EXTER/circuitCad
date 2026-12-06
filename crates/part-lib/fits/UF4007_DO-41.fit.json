@@ -46,7 +46,7 @@
   "remarks": [
     "read with `cargo run -p datasheet --example ds -- trace` (forward: `rows`; the y labels with `yt=` by hand, as two of them overlap others in the box) and checked against the rendered page 3",
     "forward: Figure 4 (UF4005 to UF4007) has four curves, 150, 125, 100 and 25 C left to right; the rightmost is used. The labels' arrows cross the curves near 0.1 to 0.5 A and were left out by their place",
-    "the table: VF max 1.7 V at 1 A for UF4004 to UF4007 (the curve: 1.40 V), CJ typ 17 pF at 4 V (the curve: 16.5 pF), IR max 10 uA at 25 C, trr max 75 ns",
+    "the table: VF max 1.7 V at 1 A for UF4005 to UF4007 (the curve: 1.40 V), CJ typ 17 pF at 4 V (the curve: 16.5 pF), IR max 10 uA at 25 C, trr max 75 ns",
     "the fit gives N = 5.1 (a warning): the curve rises 0.76 V from 15 mA to 1 A, more than N = 2 with a series resistance can follow (93 mV off at 0.2 A); the readings were checked again on the page",
     "breakdown: no VRSM is given; VRRM 1000 V is used"
   ]

@@ -1,4 +1,4 @@
-//! The bundled diode models (1N4148, the bridge DB107, 1N4001, 1N4007, 1N5817, 1N5819, SS14, SS34, SS36, the LEDs WP7113SGD, SYD, QBC/D, SRC/DU, ID, 1N5408, 1N5822, UF4007, BAT54, the zeners 1N4728A,
+//! The bundled diode models (1N4148, the bridge DB107, 1N4001, 1N4007, 1N5817, 1N5819, SS14, SS34, SS36, the LEDs WP7113SGD, SYD, QBC/D, SRC/DU, ID, 1N5408, 1N5822, UF4007, BAT54, the voltage siblings 1N4002 to 1N4006 and 1N5401 to 1N5404, UF4004, FR107, BAT85S, BAT43, the zeners 1N4728A,
 //! 1N4733A, 1N4742A, the zeners made from Vishay's table (`ccad lineup`, `zeners/1N47xxA.zener.json`) and the photodiode BPW34) measured the way their data sheets measure them, next to the data sheets' numbers
 //! (docs/model-policy.md, section 5). Runs the commands of `ccad` on small test circuits (`common::ccad`), like `regulator_models.rs`.
 //!
@@ -90,6 +90,9 @@ const VISHAY_5400: &str = "Vishay 1N5400〜1N5408 データシート (Document N
 const VISHAY_5820: &str = "Vishay 1N5820〜1N5822 データシート (Document Number 88526, Revision 05-Apr-2019)。25 °C";
 const VISHAY_UF400X: &str = "Vishay UF4001〜UF4007 データシート (Document Number 88755, Revision 06-Apr-2020)。25 °C";
 const ONSEMI_BAT54: &str = "onsemi BAT54L データシート (BAT54LT1/D Rev. 18, 2024-11)。25 °C";
+const VISHAY_BAT85S: &str = "Vishay BAT85S データシート (Document Number 85513, Rev. 2.2, 07-Nov-2024)。25 °C";
+const VISHAY_BAT4X: &str = "Vishay BAT42・BAT43 データシート (Document Number 85660, Rev. 2.2, 12-May-2025)。25 °C";
+const EIC_FR10X: &str = "EIC FR101〜FR107-STR データシート (Rev. 03, October 29, 2020)。25 °C";
 const VISHAY_47XX: &str = "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C";
 const ZENER_47XX: &str = "onsemi 1N4728A Series (1N4728A/D Rev. 2, 2002-01) と Vishay 1N4728A〜1N4761A (Document Number 85816, Rev. 2.7, 2024-11) のデータシート。25 °C";
 const VISHAY_BPW34: &str = "Vishay BPW34, BPW34S データシート (Document Number 81521, Rev. 2.1, 2011-08)。25 °C、光は 950 nm";
@@ -131,10 +134,13 @@ fn source(part: &str) -> &'static str {
         "SS14" => VISHAY_SS1X,
         "SS34" | "SS36" => VISHAY_SS3X,
         "WP7113SGD" | "WP7113SYD" | "WP7113QBC-D" | "WP7113SRC-DU" | "WP7113ID" => KINGBRIGHT_WP7113,
-        "1N5408" => VISHAY_5400,
+        "1N5408" | "1N5401" | "1N5402" | "1N5403" | "1N5404" => VISHAY_5400,
         "1N5822" => VISHAY_5820,
-        "UF4007" => VISHAY_UF400X,
+        "UF4007" | "UF4004" => VISHAY_UF400X,
         "BAT54" => ONSEMI_BAT54,
+        "BAT85S" => VISHAY_BAT85S,
+        "BAT43" => VISHAY_BAT4X,
+        "FR107" => EIC_FR10X,
         "1N4728A" | "1N4733A" | "1N4742A" => ZENER_47XX,
         p if TABLE_ZENERS.iter().any(|z| z.0 == p) => VISHAY_47XX,
         "BPW34" => VISHAY_BPW34,
@@ -178,8 +184,8 @@ fn rows() -> Vec<Row> {
     }
     v.push(Row { part: "1N4148", item: "接合容量 (0 V)".into(), ds: [None, None, Some(4.0)], unit: "pF", at: "CD: VR = 0 V、f = 1 MHz (max だけ)".into(), measure: Box::new(|| cap("1N4148", 0.0, 4e-12) * 1e12), tol: Some(0.2) });
     v.push(Row { part: "1N4148", item: "逆電流 (20 V)".into(), ds: [None, None, Some(25.0)], unit: "nA", at: "IR: VR = 20 V (max だけ。図 3 の typ は約 15 nA)".into(), measure: Box::new(|| ir("1N4148", 20.0) * 1e9), tol: None });
-    // 1N4001 / 1N4007: Figure 1 at 25 C, the table's VF typ, Figure 3
-    for part in ["1N4001", "1N4007"] {
+    // 1N4001 to 1N4007: Figure 1 at 25 C, the table's VF typ, Figure 3 (one data sheet, the same fit; only the voltages differ)
+    for (part, rated) in [("1N4001", 50.0), ("1N4002", 100.0), ("1N4003", 200.0), ("1N4004", 400.0), ("1N4005", 600.0), ("1N4006", 800.0), ("1N4007", 1000.0)] {
         for (i, typ) in [(0.2, 0.824), (0.5, 0.871), (1.0, 0.916), (2.0, 0.983), (4.0, 1.072)] {
             v.push(Row {
                 part,
@@ -193,8 +199,7 @@ fn rows() -> Vec<Row> {
         }
         v.push(Row { part, item: "順方向電圧 (表、1 A)".into(), ds: [None, Some(0.93), Some(1.1)], unit: "V", at: "VF: IF = 1 A、TJ = 25 °C (表。図 1 の 0.916 V とは 1.5% 違う)".into(), measure: Box::new(move || vf(part, 1.0)), tol: Some(0.03) });
         // up to the rated voltage (the 1N4001's 50 V; beyond it the model breaks down)
-        let points: &[(f64, f64)] = if part == "1N4001" { &[(1.0, 15.0), (4.0, 9.1), (10.0, 5.92), (30.0, 3.76)] } else { &[(1.0, 15.0), (4.0, 9.1), (10.0, 5.92), (30.0, 3.76), (150.0, 2.35)] };
-        for &(vr, typ) in points {
+        for (vr, typ) in [(1.0, 15.0), (4.0, 9.1), (10.0, 5.92), (30.0, 3.76), (150.0, 2.35)].into_iter().filter(|p| p.0 < rated) {
             v.push(Row {
                 part,
                 item: format!("接合容量 ({vr} V)"),
@@ -205,7 +210,6 @@ fn rows() -> Vec<Row> {
                 tol: Some(0.15 * typ),
             });
         }
-        let rated = if part == "1N4001" { 50.0 } else { 1000.0 };
         v.push(Row { part, item: format!("逆電流 ({rated} V)"), ds: [None, Some(0.05), Some(10.0)], unit: "µA", at: "IR: 定格の直流電圧、TJ = 25 °C".into(), measure: Box::new(move || ir(part, rated) * 1e6), tol: None });
     }
     // 1N5817 / 1N5819: Figure 7 at 25 C (shared by 1N5817 to 1N5819), the table's VF max, IR max (no capacitance in the data
@@ -276,11 +280,17 @@ fn rows() -> Vec<Row> {
     // (part, forward points, the table's max, (VR, the figure's C, the table's typ C), figure, tolerance of VF, the capacitance
     // measured through this resistance)
     #[allow(clippy::type_complexity)]
-    let graphs: [(&'static str, &[(f64, f64)], (f64, f64), (f64, f64, f64), &'static str, f64, f64); 3] = [
+    let graphs: [(&'static str, &[(f64, f64)], (f64, f64), (f64, f64, f64), &'static str, f64, f64); 8] = [
         ("1N5408", &[(0.5, 0.7385), (1.0, 0.7767), (3.0, 0.8619), (10.0, 1.0127)], (3.0, 1.2), (4.0, 30.62, 30.0), "図 3", 0.03, 100e3),
+        // 1N5401 to 1N5404: the 1N5408's fit with their own voltages (one data sheet)
+        ("1N5401", &[(0.5, 0.7385), (1.0, 0.7767), (3.0, 0.8619), (10.0, 1.0127)], (3.0, 1.2), (4.0, 30.62, 30.0), "図 3", 0.03, 100e3),
+        ("1N5402", &[(0.5, 0.7385), (1.0, 0.7767), (3.0, 0.8619), (10.0, 1.0127)], (3.0, 1.2), (4.0, 30.62, 30.0), "図 3", 0.03, 100e3),
+        ("1N5403", &[(0.5, 0.7385), (1.0, 0.7767), (3.0, 0.8619), (10.0, 1.0127)], (3.0, 1.2), (4.0, 30.62, 30.0), "図 3", 0.03, 100e3),
+        ("1N5404", &[(0.5, 0.7385), (1.0, 0.7767), (3.0, 0.8619), (10.0, 1.0127)], (3.0, 1.2), (4.0, 30.62, 30.0), "図 3", 0.03, 100e3),
         ("1N5822", &[(0.1, 0.2771), (1.0, 0.3934), (3.0, 0.4735), (10.0, 0.6336)], (3.0, 0.525), (5.0, 234.6, 0.0), "図 3", 0.03, 1e3),
         // UF4007: the fit's N is 5 and its 1 A point is 49 mV low (said in the fit's notes)
         ("UF4007", &[(0.05, 0.7619), (0.2, 0.9767), (0.5, 1.1748), (1.0, 1.3991)], (1.0, 1.7), (4.0, 16.49, 17.0), "図 4", 0.05, 1e3),
+        ("UF4004", &[(0.05, 0.6798), (0.2, 0.7751), (0.5, 0.8567), (1.0, 0.9449), (2.0, 1.0476)], (1.0, 1.0), (4.0, 16.49, 17.0), "図 3", 0.02, 1e3),
     ];
     for (part, points, (imax, vmax), (vr, cfig, ctab), fig, vtol, cr) in graphs {
         for &(i, typ) in points {
@@ -308,6 +318,30 @@ fn rows() -> Vec<Row> {
         v.push(Row { part: "BAT54", item: format!("順方向電圧 ({} mA)", i * 1e3), ds: [None, Some(typ), Some(max)], unit: "V", at: "VF: 表の typ と max".into(), measure: Box::new(move || vf("BAT54", i)), tol: Some(0.015) });
     }
     v.push(Row { part: "BAT54", item: "全容量 (1 V)".into(), ds: [None, Some(7.6), Some(10.0)], unit: "pF", at: "CT: VR = 1 V、f = 1 MHz (表。図 4 は 8.1 pF)".into(), measure: Box::new(|| cap("BAT54", 1.0, 7.6e-12) * 1e12), tol: Some(1.2) });
+    // FR107: Figure 4 at 25 C (to 2 A; the fit leaves out 5 and 10 A), the table's VF max; no capacitance figure, the table's CJ
+    for (i, typ) in [(0.05, 0.6753), (0.2, 0.7876), (0.5, 0.8867), (1.0, 0.9911), (2.0, 1.1241)] {
+        v.push(Row { part: "FR107", item: format!("順方向電圧 ({i} A)"), ds: [None, Some(typ), None], unit: "V", at: "図 4 の 25 °C (グラフから読んだ)".into(), measure: Box::new(move || vf("FR107", i)), tol: Some(0.03) });
+    }
+    v.push(Row { part: "FR107", item: "順方向電圧 (表、1 A)".into(), ds: [None, None, Some(1.3)], unit: "V", at: "VF: 表の max (パルスで測る)".into(), measure: Box::new(|| vf("FR107", 1.0)), tol: None });
+    v.push(Row { part: "FR107", item: "接合容量 (4 V)".into(), ds: [None, Some(50.0), None], unit: "pF", at: "CJ: 表の typ (1 MHz。図は無い)".into(), measure: Box::new(|| cap_r("FR107", 4.0, 50e-12, 1e3) * 1e12), tol: Some(7.5) });
+    // BAT85S: Figure 1 at 25 C against the table's max, Figure 4 against the table's max; BAT43: Figure 2 at 25 C against the
+    // table's range and max (above 50 mA the model leaves the curve: said in the fit), Figure 4 against the table's typ
+    for (i, typ, max) in [(0.1e-3, 0.2063, 0.24), (1e-3, 0.2697, 0.32), (10e-3, 0.3495, 0.4), (30e-3, 0.4193, 0.5), (100e-3, 0.5871, 0.8)] {
+        v.push(Row { part: "BAT85S", item: format!("順方向電圧 ({} mA)", i * 1e3), ds: [None, Some(typ), Some(max)], unit: "V", at: "図 1 の 25 °C (グラフから読んだ) と表の max".into(), measure: Box::new(move || vf("BAT85S", i)), tol: Some(0.015) });
+    }
+    v.push(Row { part: "BAT85S", item: "容量 (1 V)".into(), ds: [None, Some(7.94), Some(10.0)], unit: "pF", at: "図 4 (グラフから読んだ) と表の CD の max (f = 1 MHz)".into(), measure: Box::new(|| cap("BAT85S", 1.0, 7.94e-12) * 1e12), tol: Some(1.2) });
+    for (i, min, typ, max, tol) in [(2e-3, Some(0.26), 0.27, 0.33, Some(0.015)), (15e-3, None, 0.371, 0.45, Some(0.015)), (50e-3, None, 0.5319, 0.0, Some(0.02)), (200e-3, None, 0.8278, 1.0, None)] {
+        v.push(Row {
+            part: "BAT43",
+            item: format!("順方向電圧 ({} mA)", i * 1e3),
+            ds: [min, Some(typ), if max > 0.0 { Some(max) } else { None }],
+            unit: "V",
+            at: if tol.is_some() { "図 2 の 25 °C (グラフから読んだ) と表".into() } else { "図 2 の 25 °C と表の max (50 mA より上は曲線が曲がり、モデルは高く出る。報告だけ)".into() },
+            measure: Box::new(move || vf("BAT43", i)),
+            tol,
+        });
+    }
+    v.push(Row { part: "BAT43", item: "容量 (1 V)".into(), ds: [None, Some(6.65), None], unit: "pF", at: "図 4 (グラフから読んだ)。表の CD は typ 7 pF (f = 1 MHz)".into(), measure: Box::new(|| cap("BAT43", 1.0, 6.65e-12) * 1e12), tol: Some(1.0) });
     v.push(Row { part: "SS14", item: "逆電流 (40 V)".into(), ds: [None, None, Some(0.2)], unit: "mA", at: "IR: 定格の直流電圧、TA = 25 °C (表の max。モデルは IS の分しか流れない)".into(), measure: Box::new(|| ir("SS14", 40.0) * 1e3), tol: None });
     // zeners: the table's VZ (min / nom / max at IZT), the rise of VZ from 1 mA (onsemi Figure 7's dynamic resistance
     // integrated), Zz at 5 mA (Figure 7), the table's ZZT and ZZK max, IR max, the capacitance at 0 V (Figure 9)

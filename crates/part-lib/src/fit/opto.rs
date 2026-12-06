@@ -128,7 +128,10 @@ pub struct OptocouplerSpec {
     pub ctr_curve: Vec<[f64; 2]>,
     #[serde(default)]
     pub ctr_curve_at: String,
-    /// The CTR range of the table (%), its condition, and the ranks.
+    /// Why the CTR figure is compared only, in words; empty: another sample (a higher rank).
+    #[serde(default)]
+    pub ctr_curve_note: String,
+    /// The CTR range of the table (%), its condition, and the ranks; a max of 0 when the table gives only a min (4N35).
     pub ctr_range: [f64; 2],
     pub ctr_note: String,
     /// The output transistor's current gain (not seen from outside; CTR = K × BF) and why.
@@ -236,7 +239,16 @@ pub fn fit_optocoupler(p: &OptocouplerSpec) -> Result<Out, String> {
         format!("データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: {}。データシートとの比べは docs/models/transistors.md。", p.common.source),
         format!("入力の LED: {} を読んだ {} 点に、IS・N・RS を当てはめました。端子間容量 {}F。", p.led_at, p.led.len(), crate::passive::eng(p.led_cap)),
         format!("出力: LED の電流の K 倍をトランジスタのベースに流します。{} に K と Early 電圧 VAF ({} V) を合わせ、電流伝達率 CTR は IF = 5mA・VCE = 5V で約 {:.0}% です。内部のトランジスタの hFE は外から見えないので BF = {} と置きました ({})。", p.output_at, g(vaf, 3), ctr5, g(bf, 4), p.bf.1),
-        format!("CTR の個体差: {}。実物は表の {:.0}〜{:.0}% のどこかで、このモデルは 1 つの値です。{}", p.ctr_note, p.ctr_range[0], p.ctr_range[1], if p.ctr_curve.is_empty() { String::new() } else { format!("{} の CTR は別の個体 (高いランク) の曲線で、比べるだけにしました。", p.ctr_curve_at) }),
+        format!(
+            "CTR の個体差: {}。実物は表の {} のどこかで、このモデルは 1 つの値です。{}",
+            p.ctr_note,
+            if p.ctr_range[1] > 0.0 { format!("{:.0}〜{:.0}%", p.ctr_range[0], p.ctr_range[1]) } else { format!("{:.0}% 以上", p.ctr_range[0]) },
+            match (p.ctr_curve.is_empty(), p.ctr_curve_note.is_empty()) {
+                (true, _) => String::new(),
+                (false, true) => format!("{} の CTR は別の個体 (高いランク) の曲線で、比べるだけにしました。", p.ctr_curve_at),
+                (false, false) => format!("{} の CTR は比べるだけにしました ({})。", p.ctr_curve_at, p.ctr_curve_note),
+            }
+        ),
         format!("飽和: 表の VCE(sat) {} V に、逆方向の電流増幅率 BR を合わせました。応答: {} の {} kHz から、通過時間 TF を決めました (立ち上がり・立ち下がりは数 µs)。", g(vs_v, 3), p.fc.1, g(p.fc.0 / 1e3, 3)),
         format!("扱わないもの: {}。入力と出力の絶縁は、回路図では GND を分けることで表します。", p.leaves_out),
         LAST_WORD.into(),

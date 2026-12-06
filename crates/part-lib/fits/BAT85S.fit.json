@@ -1,0 +1,62 @@
+{
+  "kind": "diode",
+  "part": "BAT85S",
+  "name": "BAT85S",
+  "read": "2026-12-06",
+  "source": "Vishay BAT85S データシート (Document Number 85513, Rev. 2.2, 07-Nov-2024)",
+  "url": "https://www.vishay.com/docs/85513/bat85s.pdf",
+  "description": "小信号ショットキーダイオード 30V 200mA (DO-35、帯の側がカソード K)。BAT85 のいまの名前。順方向電圧が低いので、逆流の防止・クランプ・電池の切り替えに。データシート (Vishay) の代表特性から作った等価モデル",
+  "forward": {
+    "at": "図 1 (順方向の代表特性) の 25 °C",
+    "points": [
+      [1e-05, 0.1444],
+      [3e-05, 0.174],
+      [0.0001, 0.2063],
+      [0.0003, 0.2359],
+      [0.001, 0.2697],
+      [0.003, 0.3032],
+      [0.01, 0.3495],
+      [0.03, 0.4193],
+      [0.1, 0.5871]
+    ]
+  },
+  "hot": {
+    "temp": 125.0,
+    "points": [
+      [0.0001, 0.0547],
+      [0.0003, 0.0883],
+      [0.001, 0.1311],
+      [0.003, 0.1761],
+      [0.01, 0.24]
+    ]
+  },
+  "breakdown": {
+    "v": 30.0,
+    "i": 1e-05,
+    "note": "降伏はデータシートに無いので、逆電圧の最大 VR 30 V に置いた (電流 10 µA。表の IR は 25 V で max 2 µA)"
+  },
+  "capacitance": {
+    "at": "図 4 (容量の代表特性。表の CD は 1 V で max 10 pF)",
+    "points": [
+      [0.1, 1.171e-11],
+      [0.25, 1.065e-11],
+      [0.5, 9.368e-12],
+      [1, 7.94e-12],
+      [2, 6.397e-12],
+      [3, 5.56e-12],
+      [5, 4.665e-12],
+      [10, 3.892e-12],
+      [15, 3.548e-12],
+      [20, 3.324e-12],
+      [25, 3.167e-12]
+    ]
+  },
+  "no_recovery": "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い。データシートの trr は max 5 ns (IF = IR = 10 mA) で、その多くは容量の充放電です)。",
+  "remarks": [
+    "read with `cargo run -p datasheet --example ds -- trace microohm-meter/bat85s.pdf 2 box=60,105,255,262 x=0,0.1,0.2,0.3,0.4,0.5,0.6 y=0.001,0.01,0.1,1,10,100 ylog strokes rows at=...` (the curves as the page draws them) and checked against the rendered page 2",
+    "forward: Figure 1 has four curves, 125, 75, 25 and -50 C left to right (green, orange, blue, red); the blue 25 C one from 10 uA to 100 mA, the green 125 C one from 0.1 to 10 mA",
+    "the table: VF max 240 / 320 / 400 / 500 / 800 mV at 0.1 / 1 / 10 / 30 / 100 mA (the curve: 206 / 270 / 350 / 419 / 587 mV), IR max 2 uA at 25 V, CD max 10 pF at 1 V (the curve: 7.9 pF), trr max 5 ns",
+    "capacitance: Figure 4 (linear axes), 0.1 to 25 V",
+    "breakdown: the table has no V(BR); VR 30 V is used"
+  ]
+}

@@ -1,4 +1,4 @@
-//! The bundled transistor models (2N3904, 2N3906, BC547, PN2222A, 2N7000, BSS138, AO3400A, AO3401A, the power and Darlington parts added since, and the optocoupler PC817) measured the way their data sheets measure them, next to the data
+//! The bundled transistor models (2N3904, 2N3906, BC547, PN2222A, 2N7000, BSS138, AO3400A, AO3401A, the power and Darlington parts added since, and the optocouplers PC817, LTV-817 and 4N35) measured the way their data sheets measure them, next to the data
 //! sheets' numbers (docs/model-policy.md, section 5). Runs the commands of `ccad` on small test circuits (`common::ccad`).
 //!
 //! `transistor_models_match_their_data_sheets` fails when a model leaves its data sheet by more than the row's tolerance.
@@ -508,6 +508,8 @@ fn source(part: &str) -> &'static str {
         "2N7000" => "onsemi 2N7000/2N7002/NDS7002A データシート (NDS7002A/D Rev. 11, 2025-03)。25 °C",
         "BSS138" => "onsemi BSS138 データシート (BSS138/D Rev. 7, 2024-04)。25 °C",
         "PC817" => "Sharp PC817X シリーズ データシート (Sheet No. D2-A03101EN)。25 °C",
+        "LTV-817" => "Lite-On LTV-8X7 シリーズ データシート (Spec No. DS-70-96-0016, Rev. U)。25 °C",
+        "4N35" => "onsemi 4N35 データシート (4N35/D, Rev. P0, September 2022)。25 °C",
         "AO3401A" => "Alpha & Omega AO3401A データシート (Rev. 3.1, 2023-12)。25 °C",
         _ => "Alpha & Omega AO3400A データシート (Rev. 3.1, 2023-07)。25 °C",
     }
@@ -726,7 +728,7 @@ net CO Q1.C RC.1
     }
     // PC817: the LED (Figure 7 and the table), the output current on the flat part (Figure 8; the table's 2.5 to 30 mA at
     // IF = 5 mA is the spread of the ranks), VCE(sat) (the table)
-    v.push(Row { part: "PC817", item: "LED の VF (20 mA)".into(), ds: [None, Some(1.2), Some(1.4)], unit: "V", at: "表の typ・max (図 7 の 25 °C は 1.25 V)".into(), measure: Box::new(|| coupler(5e-3 * 4.0, 5.0).1), tol: Some(0.07) });
+    v.push(Row { part: "PC817", item: "LED の VF (20 mA)".into(), ds: [None, Some(1.2), Some(1.4)], unit: "V", at: "表の typ・max (図 7 の 25 °C は 1.25 V)".into(), measure: Box::new(|| coupler("PC817", 5e-3 * 4.0, 5.0).1), tol: Some(0.07) });
     for (i_f, typ, min_max) in [(5e-3, 5.29, Some((2.5, 30.0))), (10e-3, 12.37, None), (20e-3, 25.1, None)] {
         v.push(Row {
             part: "PC817",
@@ -734,11 +736,32 @@ net CO Q1.C RC.1
             ds: [min_max.map(|m| m.0), Some(typ), min_max.map(|m| m.1)],
             unit: "mA",
             at: format!("VCE = 5 V。typ は図 8{}", if min_max.is_some() { "、min・max は表 (ランクの幅)" } else { "" }),
-            measure: Box::new(move || coupler(i_f, 5.0).0 * 1e3),
+            measure: Box::new(move || coupler("PC817", i_f, 5.0).0 * 1e3),
             tol: Some(0.15 * typ),
         });
     }
-    v.push(Row { part: "PC817", item: "VCE(sat)".into(), ds: [None, Some(0.1), Some(0.2)], unit: "V", at: "IF = 20 mA、IC = 1 mA (表)".into(), measure: Box::new(|| coupler_sat(20e-3, 1e-3)), tol: Some(0.03) });
+    v.push(Row { part: "PC817", item: "VCE(sat)".into(), ds: [None, Some(0.1), Some(0.2)], unit: "V", at: "IF = 20 mA、IC = 1 mA (表)".into(), measure: Box::new(|| coupler_sat("PC817", 20e-3, 1e-3)), tol: Some(0.03) });
+    // LTV-817: the LED (Figure 4 and the table), the output current at VCE = 5 V (Figure 6, a high-CTR sample; the table's
+    // 2.5 to 30 mA at IF = 5 mA is the spread of the ranks), VCE(sat) (the table)
+    v.push(Row { part: "LTV-817", item: "LED の VF (20 mA)".into(), ds: [None, Some(1.2), Some(1.4)], unit: "V", at: "表の typ・max (図 4 の 25 °C は 1.25 V)".into(), measure: Box::new(|| coupler("LTV-817", 20e-3, 5.0).1), tol: Some(0.07) });
+    v.push(Row {
+        part: "LTV-817",
+        item: "IC (IF = 5 mA)".into(),
+        ds: [Some(2.5), Some(15.88), Some(30.0)],
+        unit: "mA",
+        at: "VCE = 5 V。typ は図 6 (CTR 318% の個体)、min・max は表 (ランクの幅)".into(),
+        measure: Box::new(|| coupler("LTV-817", 5e-3, 5.0).0 * 1e3),
+        tol: Some(0.15 * 15.88),
+    });
+    v.push(Row { part: "LTV-817", item: "VCE(sat)".into(), ds: [None, Some(0.1), None], unit: "V", at: "IF = 20 mA、IC = 1 mA (表の typ)".into(), measure: Box::new(|| coupler_sat("LTV-817", 20e-3, 1e-3)), tol: Some(0.03) });
+    // 4N35: the LED (Figure 1 and the table), the output current at VCE = 5 V (Figure 7) and the table's CTR min at VCE = 10 V,
+    // VCE(sat) (Figure 8 at 25 C and the table's max). One CTR for all IF: 5 mA sits 11 % high, 20 mA 9 % low
+    v.push(Row { part: "4N35", item: "LED の VF (10 mA)".into(), ds: [None, Some(1.2), Some(1.5)], unit: "V", at: "表の typ・max (図 1 の 25 °C は 1.19 V)".into(), measure: Box::new(|| coupler("4N35", 10e-3, 5.0).1), tol: Some(0.03) });
+    for (i_f, typ) in [(5e-3, 6.342), (10e-3, 14.68), (20e-3, 31.04)] {
+        v.push(Row { part: "4N35", item: format!("IC (IF = {} mA)", i_f * 1e3), ds: [None, Some(typ), None], unit: "mA", at: "VCE = 5 V。図 7 (グラフから読んだ)".into(), measure: Box::new(move || coupler("4N35", i_f, 5.0).0 * 1e3), tol: Some(0.15 * typ) });
+    }
+    v.push(Row { part: "4N35", item: "IC (IF = 10 mA、VCE = 10 V)".into(), ds: [Some(10.0), None, None], unit: "mA", at: "表の CTR の min 100% (max は無い)".into(), measure: Box::new(|| coupler("4N35", 10e-3, 10.0).0 * 1e3), tol: None });
+    v.push(Row { part: "4N35", item: "VCE(sat)".into(), ds: [None, Some(0.043), Some(0.3)], unit: "V", at: "IF = 10 mA、IC = 0.5 mA (図 8 の 25 °C と表の max)".into(), measure: Box::new(|| coupler_sat("4N35", 10e-3, 0.5e-3)), tol: Some(0.02) });
     // ULN2003A (channel 1): VCE(sat) at the table's input and collector currents (test circuit 6-5; Figure 5-1 is fitted and
     // the model sits 0.07 to 0.14 V low there), the input current at 3.85 V with the output open (6-4), the clamp diode (6-8)
     for (ii, ic, typ, max) in [(250e-6, 0.1, 0.9, 1.1), (350e-6, 0.2, 1.0, 1.3), (500e-6, 0.35, 1.2, 1.6)] {
@@ -772,28 +795,28 @@ fn uln_clamp(i: f64) -> f64 {
     probes(&format!("new\nadd ULN2003A as=U1\nadd I {i} as=IF\nnet OUT IF.+ U1.OUT1\nnet GND IF.- U1.COM U1.E\n"), &["V(OUT)"])[0]
 }
 
-/// (IC, VF) of the PC817 with `i_f` into its LED and `vce` across its output.
-fn coupler(i_f: f64, vce: f64) -> (f64, f64) {
+/// (IC, VF) of an optocoupler (pins A, K, E, C) with `i_f` into its LED and `vce` across its output.
+fn coupler(part: &str, i_f: f64, vce: f64) -> (f64, f64) {
     let p = probes(&format!("new
-add PC817 as=U1
+add {part} as=U1
 add I {i_f} as=IF
 add V {vce} as=VC
-net A IF.+ U1.1
-net C VC.+ U1.4
-net GND IF.- U1.2 U1.3 VC.-
+net A IF.+ U1.A
+net C VC.+ U1.C
+net GND IF.- U1.K U1.E VC.-
 "), &["I(VC)", "V(A)"]);
     (p[0].abs(), p[1])
 }
 
-/// The PC817's VCE with `i_f` into its LED and `ic` forced into its collector.
-fn coupler_sat(i_f: f64, ic: f64) -> f64 {
+/// An optocoupler's VCE (pins A, K, E, C) with `i_f` into its LED and `ic` forced into its collector.
+fn coupler_sat(part: &str, i_f: f64, ic: f64) -> f64 {
     probes(&format!("new
-add PC817 as=U1
+add {part} as=U1
 add I {i_f} as=IF
 add I {ic} as=IC
-net A IF.+ U1.1
-net C IC.+ U1.4
-net GND IF.- IC.- U1.2 U1.3
+net A IF.+ U1.A
+net C IC.+ U1.C
+net GND IF.- IC.- U1.K U1.E
 "), &["V(C)"])[0]
 }
 

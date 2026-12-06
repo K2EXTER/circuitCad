@@ -1,0 +1,68 @@
+{
+  "kind": "optocoupler",
+  "part": "4N35_DIP-6",
+  "name": "4N35",
+  "read": "2026-12-06",
+  "source": "onsemi 4N35 データシート (4N35/D, Rev. P0, September 2022)",
+  "url": "https://www.onsemi.com/download/data-sheet/pdf/4n35-d.pdf",
+  "description": "フォトカプラ 4N35 (DIP-6。1=アノード 2=カソード 3=空き 4=エミッタ 5=コレクタ 6=ベース)。入力の LED の電流に比例した電流を、出力のトランジスタに流す (電流伝達率 CTR、ここでは約 140%)。入力と出力は電気的に絶縁される。データシート (onsemi) の代表特性から作った等価モデルで、ベースのピン 6 はモデルに入っていません (ふつうは開放のまま)。CTR は個体で違い、表は 100% 以上だけを保証します",
+  "led": [
+    [0.001, 1.073],
+    [0.002, 1.1049],
+    [0.005, 1.1506],
+    [0.01, 1.1928],
+    [0.02, 1.2492],
+    [0.05, 1.3675]
+  ],
+  "led_at": "図 1 (LED の順方向電流と電圧) の 25 °C",
+  "led_typ": [0.01, 1.2],
+  "led_cap": 3e-11,
+  "led_vr": 6.0,
+  "output": [
+    [0.005, 3.0, 0.0062448],
+    [0.005, 5.0, 0.0063422],
+    [0.005, 7.0, 0.0064392],
+    [0.005, 9.0, 0.0065301000000000005],
+    [0.01, 3.0, 0.0143827],
+    [0.01, 5.0, 0.014675200000000001],
+    [0.01, 7.0, 0.0149192],
+    [0.01, 9.0, 0.0151876],
+    [0.02, 4.0, 0.0306005],
+    [0.02, 6.0, 0.0314284],
+    [0.02, 8.0, 0.0322122]
+  ],
+  "output_at": "図 7 (コレクタ電流と VCE、25 °C) の IF = 5・10・20 mA の線の平らな所 (VCE 3〜9 V。20 mA は 4 V から)",
+  "ctr_curve": [
+    [0.0005, 35.68],
+    [0.001, 60.38],
+    [0.002, 89.41],
+    [0.005, 127.3],
+    [0.01, 149.9],
+    [0.02, 165.5],
+    [0.03, 170.4],
+    [0.05, 148.5]
+  ],
+  "ctr_curve_at": "図 2 (CTR と IF、VCE = 5 V)",
+  "ctr_curve_note": "図 7 と同じ個体の曲線で 5〜10 mA では合うが、このモデルの CTR は IF によらない 1 つの値なので、小さい IF と 30 mA の山は合わない",
+  "ctr_range": [100.0, 0.0],
+  "ctr_note": "表の CTR は IF = 10 mA・VCE = 10 V で min 100% (max は無い)",
+  "bf": [
+    200.0,
+    "仮の値。外から見えるのは CTR = K × BF だけ"
+  ],
+  "vce_sat": [0.043, 0.01, 0.0005],
+  "fc": [
+    35000.0,
+    "表のターンオン時間 typ 10 µs (IC = 2 mA、VCC = 10 V、RL = 100 Ω) を立ち上がりと見た fc ≈ 0.35 / 10 µs"
+  ],
+  "leaves_out": "ベースのピン 6 (開放として。RBE をつないだ速さと CTR の変化は図 4・5・10・11)、暗電流 (表の ICEO は max 50 nA)、温度による CTR の変化 (図 3)、CTR の IF による変化 (図 2 の山の形)、入力と出力の間の容量 (表の CISO 0.2 pF)、絶縁耐圧 (5000 VACrms)",
+  "remarks": [
+    "the data sheet is marked Product Preview (Rev. P0); its tables and figures are used as typical values",
+    "led: Figure 1, the 25 C curve (the middle of five: 100, 85, 25, 0, -55 C from the left), read with `ds trace microohm-meter/4n35-d.pdf 4 box=80,90,300,250 x=0.5,1.0,1.5,2.0 y=1,10,100 ylog strokes rows at=1,2,5,10,20,50`. The table's VF typ is 1.20 V at 10 mA, the figure 1.193 V",
+    "output: Figure 7 with `ds trace microohm-meter/4n35-d.pdf 5 box=85,85,295,240 x=0,1,...,10 y=0,10,...,60 strokes at=...`; the 30 mA curve still rises at 10 V and is left out. CTR at VCE 5 V: 127 % at 5 mA, 147 % at 10 mA, 155 % at 20 mA",
+    "ctr_curve: Figure 2 with `ds trace ... 4 box=325,88,545,250 x=0.1,1,10,100 y=0,20,...,200 xlog strokes`; it agrees with Figure 7 (127 / 150 % at 5 / 10 mA)",
+    "vce_sat: Figure 8 at 25 C (0.043 V at IF = 10 mA, IC = 0.5 mA; the table's max is 0.3 V)",
+    "speed: the table gives ton 10 us, toff 9 us typ (IC = 2 mA, RL = 100 ohm); Figure 9 (IF = 10 mA, about 15 mA out) shows tR about 2 us and tF about 1.5 us at 100 ohm. The slower table value is used",
+    "ratings: IF 50 mA, VR 6 V, VCEO 80 V, PD 200 mW total (LED 70 mW, detector 150 mW), TOPR -55 to +110 C"
+  ]
+}

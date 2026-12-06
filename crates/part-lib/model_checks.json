@@ -105,6 +105,572 @@
       }
     ]
   },
+  "1N4002": {
+    "fingerprint": "4a2dc3d4f333da51",
+    "source": "onsemi 1N4001〜1N4007 データシート (1N4001/D Rev. 18, 2024-06)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "順方向電圧 (0.2 A)",
+        "datasheet": "— / 0.8240 / — V",
+        "target": "0.8240 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.8233 V",
+        "diff": "-0.0007 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (0.5 A)",
+        "datasheet": "— / 0.8710 / — V",
+        "target": "0.8710 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.8718 V",
+        "diff": "+0.0008 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (1 A)",
+        "datasheet": "— / 0.9160 / — V",
+        "target": "0.9160 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.9174 V",
+        "diff": "+0.0014 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (2 A)",
+        "datasheet": "— / 0.9830 / — V",
+        "target": "0.9830 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.9791 V",
+        "diff": "-0.0039 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (4 A)",
+        "datasheet": "— / 1.072 / — V",
+        "target": "1.072 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "1.073 V",
+        "diff": "+0.0010 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (表、1 A)",
+        "datasheet": "— / 0.9300 / 1.100 V",
+        "target": "0.9300 V",
+        "condition": "VF: IF = 1 A、TJ = 25 °C (表。図 1 の 0.916 V とは 1.5% 違う)",
+        "model": "0.9174 V",
+        "diff": "-0.0126 V",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (1 V)",
+        "datasheet": "— / 15.000 / — pF",
+        "target": "15.000 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "14.869 pF",
+        "diff": "-0.1310 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (4 V)",
+        "datasheet": "— / 9.100 / — pF",
+        "target": "9.100 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "8.901 pF",
+        "diff": "-0.1992 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (10 V)",
+        "datasheet": "— / 5.920 / — pF",
+        "target": "5.920 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "6.262 pF",
+        "diff": "+0.3422 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (30 V)",
+        "datasheet": "— / 3.760 / — pF",
+        "target": "3.760 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "4.090 pF",
+        "diff": "+0.3304 pF",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (100 V)",
+        "datasheet": "— / 0.0500 / 10.000 µA",
+        "target": "0.0500 µA",
+        "condition": "IR: 定格の直流電圧、TJ = 25 °C",
+        "model": "0.0010 µA",
+        "diff": "-0.0490 µA",
+        "tested": false
+      }
+    ]
+  },
+  "1N4003": {
+    "fingerprint": "50bc358b1eb1fcf7",
+    "source": "onsemi 1N4001〜1N4007 データシート (1N4001/D Rev. 18, 2024-06)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "順方向電圧 (0.2 A)",
+        "datasheet": "— / 0.8240 / — V",
+        "target": "0.8240 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.8233 V",
+        "diff": "-0.0007 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (0.5 A)",
+        "datasheet": "— / 0.8710 / — V",
+        "target": "0.8710 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.8718 V",
+        "diff": "+0.0008 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (1 A)",
+        "datasheet": "— / 0.9160 / — V",
+        "target": "0.9160 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.9174 V",
+        "diff": "+0.0014 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (2 A)",
+        "datasheet": "— / 0.9830 / — V",
+        "target": "0.9830 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.9791 V",
+        "diff": "-0.0039 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (4 A)",
+        "datasheet": "— / 1.072 / — V",
+        "target": "1.072 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "1.073 V",
+        "diff": "+0.0010 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (表、1 A)",
+        "datasheet": "— / 0.9300 / 1.100 V",
+        "target": "0.9300 V",
+        "condition": "VF: IF = 1 A、TJ = 25 °C (表。図 1 の 0.916 V とは 1.5% 違う)",
+        "model": "0.9174 V",
+        "diff": "-0.0126 V",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (1 V)",
+        "datasheet": "— / 15.000 / — pF",
+        "target": "15.000 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "14.869 pF",
+        "diff": "-0.1310 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (4 V)",
+        "datasheet": "— / 9.100 / — pF",
+        "target": "9.100 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "8.901 pF",
+        "diff": "-0.1992 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (10 V)",
+        "datasheet": "— / 5.920 / — pF",
+        "target": "5.920 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "6.262 pF",
+        "diff": "+0.3422 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (30 V)",
+        "datasheet": "— / 3.760 / — pF",
+        "target": "3.760 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "4.090 pF",
+        "diff": "+0.3304 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (150 V)",
+        "datasheet": "— / 2.350 / — pF",
+        "target": "2.350 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "2.186 pF",
+        "diff": "-0.1641 pF",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (200 V)",
+        "datasheet": "— / 0.0500 / 10.000 µA",
+        "target": "0.0500 µA",
+        "condition": "IR: 定格の直流電圧、TJ = 25 °C",
+        "model": "0.0011 µA",
+        "diff": "-0.0489 µA",
+        "tested": false
+      }
+    ]
+  },
+  "1N4004": {
+    "fingerprint": "f448362bd3e544c6",
+    "source": "onsemi 1N4001〜1N4007 データシート (1N4001/D Rev. 18, 2024-06)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "順方向電圧 (0.2 A)",
+        "datasheet": "— / 0.8240 / — V",
+        "target": "0.8240 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.8233 V",
+        "diff": "-0.0007 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (0.5 A)",
+        "datasheet": "— / 0.8710 / — V",
+        "target": "0.8710 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.8718 V",
+        "diff": "+0.0008 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (1 A)",
+        "datasheet": "— / 0.9160 / — V",
+        "target": "0.9160 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.9174 V",
+        "diff": "+0.0014 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (2 A)",
+        "datasheet": "— / 0.9830 / — V",
+        "target": "0.9830 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.9791 V",
+        "diff": "-0.0039 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (4 A)",
+        "datasheet": "— / 1.072 / — V",
+        "target": "1.072 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "1.073 V",
+        "diff": "+0.0010 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (表、1 A)",
+        "datasheet": "— / 0.9300 / 1.100 V",
+        "target": "0.9300 V",
+        "condition": "VF: IF = 1 A、TJ = 25 °C (表。図 1 の 0.916 V とは 1.5% 違う)",
+        "model": "0.9174 V",
+        "diff": "-0.0126 V",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (1 V)",
+        "datasheet": "— / 15.000 / — pF",
+        "target": "15.000 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "14.869 pF",
+        "diff": "-0.1310 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (4 V)",
+        "datasheet": "— / 9.100 / — pF",
+        "target": "9.100 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "8.901 pF",
+        "diff": "-0.1992 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (10 V)",
+        "datasheet": "— / 5.920 / — pF",
+        "target": "5.920 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "6.262 pF",
+        "diff": "+0.3422 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (30 V)",
+        "datasheet": "— / 3.760 / — pF",
+        "target": "3.760 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "4.090 pF",
+        "diff": "+0.3304 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (150 V)",
+        "datasheet": "— / 2.350 / — pF",
+        "target": "2.350 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "2.186 pF",
+        "diff": "-0.1641 pF",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (400 V)",
+        "datasheet": "— / 0.0500 / 10.000 µA",
+        "target": "0.0500 µA",
+        "condition": "IR: 定格の直流電圧、TJ = 25 °C",
+        "model": "0.0013 µA",
+        "diff": "-0.0487 µA",
+        "tested": false
+      }
+    ]
+  },
+  "1N4005": {
+    "fingerprint": "e5932cde827e1f98",
+    "source": "onsemi 1N4001〜1N4007 データシート (1N4001/D Rev. 18, 2024-06)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "順方向電圧 (0.2 A)",
+        "datasheet": "— / 0.8240 / — V",
+        "target": "0.8240 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.8233 V",
+        "diff": "-0.0007 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (0.5 A)",
+        "datasheet": "— / 0.8710 / — V",
+        "target": "0.8710 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.8718 V",
+        "diff": "+0.0008 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (1 A)",
+        "datasheet": "— / 0.9160 / — V",
+        "target": "0.9160 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.9174 V",
+        "diff": "+0.0014 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (2 A)",
+        "datasheet": "— / 0.9830 / — V",
+        "target": "0.9830 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.9791 V",
+        "diff": "-0.0039 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (4 A)",
+        "datasheet": "— / 1.072 / — V",
+        "target": "1.072 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "1.073 V",
+        "diff": "+0.0010 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (表、1 A)",
+        "datasheet": "— / 0.9300 / 1.100 V",
+        "target": "0.9300 V",
+        "condition": "VF: IF = 1 A、TJ = 25 °C (表。図 1 の 0.916 V とは 1.5% 違う)",
+        "model": "0.9174 V",
+        "diff": "-0.0126 V",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (1 V)",
+        "datasheet": "— / 15.000 / — pF",
+        "target": "15.000 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "14.869 pF",
+        "diff": "-0.1310 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (4 V)",
+        "datasheet": "— / 9.100 / — pF",
+        "target": "9.100 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "8.901 pF",
+        "diff": "-0.1992 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (10 V)",
+        "datasheet": "— / 5.920 / — pF",
+        "target": "5.920 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "6.262 pF",
+        "diff": "+0.3422 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (30 V)",
+        "datasheet": "— / 3.760 / — pF",
+        "target": "3.760 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "4.090 pF",
+        "diff": "+0.3304 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (150 V)",
+        "datasheet": "— / 2.350 / — pF",
+        "target": "2.350 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "2.186 pF",
+        "diff": "-0.1641 pF",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (600 V)",
+        "datasheet": "— / 0.0500 / 10.000 µA",
+        "target": "0.0500 µA",
+        "condition": "IR: 定格の直流電圧、TJ = 25 °C",
+        "model": "0.0015 µA",
+        "diff": "-0.0485 µA",
+        "tested": false
+      }
+    ]
+  },
+  "1N4006": {
+    "fingerprint": "fb53c816e2eed115",
+    "source": "onsemi 1N4001〜1N4007 データシート (1N4001/D Rev. 18, 2024-06)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "順方向電圧 (0.2 A)",
+        "datasheet": "— / 0.8240 / — V",
+        "target": "0.8240 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.8233 V",
+        "diff": "-0.0007 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (0.5 A)",
+        "datasheet": "— / 0.8710 / — V",
+        "target": "0.8710 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.8718 V",
+        "diff": "+0.0008 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (1 A)",
+        "datasheet": "— / 0.9160 / — V",
+        "target": "0.9160 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.9174 V",
+        "diff": "+0.0014 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (2 A)",
+        "datasheet": "— / 0.9830 / — V",
+        "target": "0.9830 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "0.9791 V",
+        "diff": "-0.0039 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (4 A)",
+        "datasheet": "— / 1.072 / — V",
+        "target": "1.072 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ)",
+        "model": "1.073 V",
+        "diff": "+0.0010 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (表、1 A)",
+        "datasheet": "— / 0.9300 / 1.100 V",
+        "target": "0.9300 V",
+        "condition": "VF: IF = 1 A、TJ = 25 °C (表。図 1 の 0.916 V とは 1.5% 違う)",
+        "model": "0.9174 V",
+        "diff": "-0.0126 V",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (1 V)",
+        "datasheet": "— / 15.000 / — pF",
+        "target": "15.000 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "14.869 pF",
+        "diff": "-0.1310 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (4 V)",
+        "datasheet": "— / 9.100 / — pF",
+        "target": "9.100 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "8.901 pF",
+        "diff": "-0.1992 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (10 V)",
+        "datasheet": "— / 5.920 / — pF",
+        "target": "5.920 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "6.262 pF",
+        "diff": "+0.3422 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (30 V)",
+        "datasheet": "— / 3.760 / — pF",
+        "target": "3.760 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "4.090 pF",
+        "diff": "+0.3304 pF",
+        "tested": true
+      },
+      {
+        "item": "接合容量 (150 V)",
+        "datasheet": "— / 2.350 / — pF",
+        "target": "2.350 pF",
+        "condition": "図 3 (容量の代表特性、グラフから読んだ)",
+        "model": "2.186 pF",
+        "diff": "-0.1641 pF",
+        "tested": true
+      },
+      {
+        "item": "逆電流 (800 V)",
+        "datasheet": "— / 0.0500 / 10.000 µA",
+        "target": "0.0500 µA",
+        "condition": "IR: 定格の直流電圧、TJ = 25 °C",
+        "model": "0.0017 µA",
+        "diff": "-0.0483 µA",
+        "tested": false
+      }
+    ]
+  },
   "1N4007": {
     "fingerprint": "e6d72f900916a4f4",
     "source": "onsemi 1N4001〜1N4007 データシート (1N4001/D Rev. 18, 2024-06)。25 °C",
@@ -1264,6 +1830,250 @@
       }
     ]
   },
+  "1N5401": {
+    "fingerprint": "74d3c39e97fee88c",
+    "source": "Vishay 1N5400〜1N5408 データシート (Document Number 88516, Revision 19-Dec-2025)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "順方向電圧 (0.5 A)",
+        "datasheet": "— / 0.7385 / — V",
+        "target": "0.7385 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "0.7422 V",
+        "diff": "+0.0037 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (1 A)",
+        "datasheet": "— / 0.7767 / — V",
+        "target": "0.7767 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "0.7836 V",
+        "diff": "+0.0069 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (3 A)",
+        "datasheet": "— / 0.8619 / — V",
+        "target": "0.8619 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "0.8646 V",
+        "diff": "+0.0027 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (10 A)",
+        "datasheet": "— / 1.013 / — V",
+        "target": "1.013 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "1.016 V",
+        "diff": "+0.0028 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (表、3 A)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 表の max (パルスで測る)",
+        "model": "0.8646 V",
+        "diff": "-0.3354 V",
+        "tested": false
+      },
+      {
+        "item": "接合容量 (4 V)",
+        "datasheet": "— / 30.620 / — pF",
+        "target": "30.620 pF",
+        "condition": "容量の図 (グラフから読んだ)。表の typ は 30 pF",
+        "model": "30.393 pF",
+        "diff": "-0.2274 pF",
+        "tested": true
+      }
+    ]
+  },
+  "1N5402": {
+    "fingerprint": "1b7c1a0a23b98b00",
+    "source": "Vishay 1N5400〜1N5408 データシート (Document Number 88516, Revision 19-Dec-2025)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "順方向電圧 (0.5 A)",
+        "datasheet": "— / 0.7385 / — V",
+        "target": "0.7385 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "0.7422 V",
+        "diff": "+0.0037 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (1 A)",
+        "datasheet": "— / 0.7767 / — V",
+        "target": "0.7767 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "0.7836 V",
+        "diff": "+0.0069 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (3 A)",
+        "datasheet": "— / 0.8619 / — V",
+        "target": "0.8619 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "0.8646 V",
+        "diff": "+0.0027 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (10 A)",
+        "datasheet": "— / 1.013 / — V",
+        "target": "1.013 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "1.016 V",
+        "diff": "+0.0028 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (表、3 A)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 表の max (パルスで測る)",
+        "model": "0.8646 V",
+        "diff": "-0.3354 V",
+        "tested": false
+      },
+      {
+        "item": "接合容量 (4 V)",
+        "datasheet": "— / 30.620 / — pF",
+        "target": "30.620 pF",
+        "condition": "容量の図 (グラフから読んだ)。表の typ は 30 pF",
+        "model": "30.393 pF",
+        "diff": "-0.2274 pF",
+        "tested": true
+      }
+    ]
+  },
+  "1N5403": {
+    "fingerprint": "ea7a961d6fcb5660",
+    "source": "Vishay 1N5400〜1N5408 データシート (Document Number 88516, Revision 19-Dec-2025)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "順方向電圧 (0.5 A)",
+        "datasheet": "— / 0.7385 / — V",
+        "target": "0.7385 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "0.7422 V",
+        "diff": "+0.0037 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (1 A)",
+        "datasheet": "— / 0.7767 / — V",
+        "target": "0.7767 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "0.7836 V",
+        "diff": "+0.0069 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (3 A)",
+        "datasheet": "— / 0.8619 / — V",
+        "target": "0.8619 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "0.8646 V",
+        "diff": "+0.0027 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (10 A)",
+        "datasheet": "— / 1.013 / — V",
+        "target": "1.013 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "1.016 V",
+        "diff": "+0.0028 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (表、3 A)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 表の max (パルスで測る)",
+        "model": "0.8646 V",
+        "diff": "-0.3354 V",
+        "tested": false
+      },
+      {
+        "item": "接合容量 (4 V)",
+        "datasheet": "— / 30.620 / — pF",
+        "target": "30.620 pF",
+        "condition": "容量の図 (グラフから読んだ)。表の typ は 30 pF",
+        "model": "30.393 pF",
+        "diff": "-0.2274 pF",
+        "tested": true
+      }
+    ]
+  },
+  "1N5404": {
+    "fingerprint": "b6869256ec3bae04",
+    "source": "Vishay 1N5400〜1N5408 データシート (Document Number 88516, Revision 19-Dec-2025)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "順方向電圧 (0.5 A)",
+        "datasheet": "— / 0.7385 / — V",
+        "target": "0.7385 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "0.7422 V",
+        "diff": "+0.0037 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (1 A)",
+        "datasheet": "— / 0.7767 / — V",
+        "target": "0.7767 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "0.7836 V",
+        "diff": "+0.0069 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (3 A)",
+        "datasheet": "— / 0.8619 / — V",
+        "target": "0.8619 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "0.8646 V",
+        "diff": "+0.0027 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (10 A)",
+        "datasheet": "— / 1.013 / — V",
+        "target": "1.013 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "1.016 V",
+        "diff": "+0.0028 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (表、3 A)",
+        "datasheet": "— / — / 1.200 V",
+        "target": "max 1.200 V",
+        "condition": "VF: 表の max (パルスで測る)",
+        "model": "0.8646 V",
+        "diff": "-0.3354 V",
+        "tested": false
+      },
+      {
+        "item": "接合容量 (4 V)",
+        "datasheet": "— / 30.620 / — pF",
+        "target": "30.620 pF",
+        "condition": "容量の図 (グラフから読んだ)。表の typ は 30 pF",
+        "model": "30.393 pF",
+        "diff": "-0.2274 pF",
+        "tested": true
+      }
+    ]
+  },
   "1N5408": {
     "fingerprint": "ed4c3cbbdc2563e5",
     "source": "Vishay 1N5400〜1N5408 データシート (Document Number 88516, Revision 19-Dec-2025)。25 °C",
@@ -1907,6 +2717,67 @@
       }
     ]
   },
+  "4N35": {
+    "fingerprint": "72d3da99262a285a",
+    "source": "onsemi 4N35 データシート (4N35/D, Rev. P0, September 2022)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "LED の VF (10 mA)",
+        "datasheet": "— / 1.200 / 1.500 V",
+        "target": "1.200 V",
+        "condition": "表の typ・max (図 1 の 25 °C は 1.19 V)",
+        "model": "1.193 V",
+        "diff": "-0.0069 V",
+        "tested": true
+      },
+      {
+        "item": "IC (IF = 5 mA)",
+        "datasheet": "— / 6.342 / — mA",
+        "target": "6.342 mA",
+        "condition": "VCE = 5 V。図 7 (グラフから読んだ)",
+        "model": "7.066 mA",
+        "diff": "+0.7243 mA",
+        "tested": true
+      },
+      {
+        "item": "IC (IF = 10 mA)",
+        "datasheet": "— / 14.680 / — mA",
+        "target": "14.680 mA",
+        "condition": "VCE = 5 V。図 7 (グラフから読んだ)",
+        "model": "14.130 mA",
+        "diff": "-0.5498 mA",
+        "tested": true
+      },
+      {
+        "item": "IC (IF = 20 mA)",
+        "datasheet": "— / 31.040 / — mA",
+        "target": "31.040 mA",
+        "condition": "VCE = 5 V。図 7 (グラフから読んだ)",
+        "model": "28.256 mA",
+        "diff": "-2.784 mA",
+        "tested": true
+      },
+      {
+        "item": "IC (IF = 10 mA、VCE = 10 V)",
+        "datasheet": "10.000 / — / — mA",
+        "target": "—",
+        "condition": "表の CTR の min 100% (max は無い)",
+        "model": "14.762 mA",
+        "diff": "—",
+        "tested": false
+      },
+      {
+        "item": "VCE(sat)",
+        "datasheet": "— / 0.0430 / 0.3000 V",
+        "target": "0.0430 V",
+        "condition": "IF = 10 mA、IC = 0.5 mA (図 8 の 25 °C と表の max)",
+        "model": "0.0431 V",
+        "diff": "+0.0001 V",
+        "tested": true
+      }
+    ]
+  },
   "ADA4522-1": {
     "fingerprint": "f96613c9bbba1f8a",
     "source": "Analog Devices ADA4522 Rev. I (2025-03)",
@@ -2327,6 +3198,58 @@
       }
     ]
   },
+  "BAT43": {
+    "fingerprint": "3232ceab8060438f",
+    "source": "Vishay BAT42・BAT43 データシート (Document Number 85660, Rev. 2.2, 12-May-2025)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "順方向電圧 (2 mA)",
+        "datasheet": "0.2600 / 0.2700 / 0.3300 V",
+        "target": "0.2700 V",
+        "condition": "図 2 の 25 °C (グラフから読んだ) と表",
+        "model": "0.2700 V",
+        "diff": "-0.0000 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (15 mA)",
+        "datasheet": "— / 0.3710 / 0.4500 V",
+        "target": "0.3710 V",
+        "condition": "図 2 の 25 °C (グラフから読んだ) と表",
+        "model": "0.3706 V",
+        "diff": "-0.0004 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (50 mA)",
+        "datasheet": "— / 0.5319 / — V",
+        "target": "0.5319 V",
+        "condition": "図 2 の 25 °C (グラフから読んだ) と表",
+        "model": "0.5319 V",
+        "diff": "-0.0000 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (200 mA)",
+        "datasheet": "— / 0.8278 / 1.000 V",
+        "target": "0.8278 V",
+        "condition": "図 2 の 25 °C と表の max (50 mA より上は曲線が曲がり、モデルは高く出る。報告だけ)",
+        "model": "1.125 V",
+        "diff": "+0.2970 V",
+        "tested": false
+      },
+      {
+        "item": "容量 (1 V)",
+        "datasheet": "— / 6.650 / — pF",
+        "target": "6.650 pF",
+        "condition": "図 4 (グラフから読んだ)。表の CD は typ 7 pF (f = 1 MHz)",
+        "model": "6.389 pF",
+        "diff": "-0.2611 pF",
+        "tested": true
+      }
+    ]
+  },
   "BAT54": {
     "fingerprint": "f2c61bc24448228c",
     "source": "onsemi BAT54L データシート (BAT54LT1/D Rev. 18, 2024-11)。25 °C",
@@ -2384,6 +3307,67 @@
         "condition": "CT: VR = 1 V、f = 1 MHz (表。図 4 は 8.1 pF)",
         "model": "7.484 pF",
         "diff": "-0.1162 pF",
+        "tested": true
+      }
+    ]
+  },
+  "BAT85S": {
+    "fingerprint": "6e3982aea69e46bd",
+    "source": "Vishay BAT85S データシート (Document Number 85513, Rev. 2.2, 07-Nov-2024)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "順方向電圧 (0.1 mA)",
+        "datasheet": "— / 0.2063 / 0.2400 V",
+        "target": "0.2063 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ) と表の max",
+        "model": "0.2063 V",
+        "diff": "+0.0000 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (1 mA)",
+        "datasheet": "— / 0.2697 / 0.3200 V",
+        "target": "0.2697 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ) と表の max",
+        "model": "0.2701 V",
+        "diff": "+0.0004 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (10 mA)",
+        "datasheet": "— / 0.3495 / 0.4000 V",
+        "target": "0.3495 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ) と表の max",
+        "model": "0.3497 V",
+        "diff": "+0.0002 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (30 mA)",
+        "datasheet": "— / 0.4193 / 0.5000 V",
+        "target": "0.4193 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ) と表の max",
+        "model": "0.4183 V",
+        "diff": "-0.0010 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (100 mA)",
+        "datasheet": "— / 0.5871 / 0.8000 V",
+        "target": "0.5871 V",
+        "condition": "図 1 の 25 °C (グラフから読んだ) と表の max",
+        "model": "0.5874 V",
+        "diff": "+0.0003 V",
+        "tested": true
+      },
+      {
+        "item": "容量 (1 V)",
+        "datasheet": "— / 7.940 / 10.000 pF",
+        "target": "7.940 pF",
+        "condition": "図 4 (グラフから読んだ) と表の CD の max (f = 1 MHz)",
+        "model": "7.773 pF",
+        "diff": "-0.1666 pF",
         "tested": true
       }
     ]
@@ -3241,6 +4225,76 @@
         "condition": "AC1 → + → (負荷を短絡) → - → AC2 の 2 素子。図 2 の 1 A の 2 倍",
         "model": "1.854 V",
         "diff": "-0.0056 V",
+        "tested": true
+      }
+    ]
+  },
+  "FR107": {
+    "fingerprint": "3bc8586e7d6d0357",
+    "source": "EIC FR101〜FR107-STR データシート (Rev. 03, October 29, 2020)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "順方向電圧 (0.05 A)",
+        "datasheet": "— / 0.6753 / — V",
+        "target": "0.6753 V",
+        "condition": "図 4 の 25 °C (グラフから読んだ)",
+        "model": "0.6812 V",
+        "diff": "+0.0059 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (0.2 A)",
+        "datasheet": "— / 0.7876 / — V",
+        "target": "0.7876 V",
+        "condition": "図 4 の 25 °C (グラフから読んだ)",
+        "model": "0.7907 V",
+        "diff": "+0.0031 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (0.5 A)",
+        "datasheet": "— / 0.8867 / — V",
+        "target": "0.8867 V",
+        "condition": "図 4 の 25 °C (グラフから読んだ)",
+        "model": "0.8833 V",
+        "diff": "-0.0034 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (1 A)",
+        "datasheet": "— / 0.9911 / — V",
+        "target": "0.9911 V",
+        "condition": "図 4 の 25 °C (グラフから読んだ)",
+        "model": "0.9811 V",
+        "diff": "-0.0100 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (2 A)",
+        "datasheet": "— / 1.124 / — V",
+        "target": "1.124 V",
+        "condition": "図 4 の 25 °C (グラフから読んだ)",
+        "model": "1.129 V",
+        "diff": "+0.0053 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (表、1 A)",
+        "datasheet": "— / — / 1.300 V",
+        "target": "max 1.300 V",
+        "condition": "VF: 表の max (パルスで測る)",
+        "model": "0.9811 V",
+        "diff": "-0.3189 V",
+        "tested": false
+      },
+      {
+        "item": "接合容量 (4 V)",
+        "datasheet": "— / 50.000 / — pF",
+        "target": "50.000 pF",
+        "condition": "CJ: 表の typ (1 MHz。図は無い)",
+        "model": "50.033 pF",
+        "diff": "+0.0334 pF",
         "tested": true
       }
     ]
@@ -4684,6 +5738,40 @@
         "condition": "図 5-7、85 ℃",
         "model": "0.1230 %",
         "diff": "+0.0030 %",
+        "tested": true
+      }
+    ]
+  },
+  "LTV-817": {
+    "fingerprint": "291837503178fb71",
+    "source": "Lite-On LTV-8X7 シリーズ データシート (Spec No. DS-70-96-0016, Rev. U)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "LED の VF (20 mA)",
+        "datasheet": "— / 1.200 / 1.400 V",
+        "target": "1.200 V",
+        "condition": "表の typ・max (図 4 の 25 °C は 1.25 V)",
+        "model": "1.253 V",
+        "diff": "+0.0526 V",
+        "tested": true
+      },
+      {
+        "item": "IC (IF = 5 mA)",
+        "datasheet": "2.500 / 15.880 / 30.000 mA",
+        "target": "15.880 mA",
+        "condition": "VCE = 5 V。typ は図 6 (CTR 318% の個体)、min・max は表 (ランクの幅)",
+        "model": "16.424 mA",
+        "diff": "+0.5436 mA",
+        "tested": true
+      },
+      {
+        "item": "VCE(sat)",
+        "datasheet": "— / 0.1000 / — V",
+        "target": "0.1000 V",
+        "condition": "IF = 20 mA、IC = 1 mA (表の typ)",
+        "model": "0.1001 V",
+        "diff": "+0.0001 V",
         "tested": true
       }
     ]
@@ -6306,6 +7394,76 @@
         "condition": "図 6-1、−55 ℃",
         "model": "-0.9599 %",
         "diff": "+0.0001 %",
+        "tested": true
+      }
+    ]
+  },
+  "UF4004": {
+    "fingerprint": "a11c9f794cd0d567",
+    "source": "Vishay UF4001〜UF4007 データシート (Document Number 88755, Revision 06-Apr-2020)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "順方向電圧 (0.05 A)",
+        "datasheet": "— / 0.6798 / — V",
+        "target": "0.6798 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "0.6817 V",
+        "diff": "+0.0019 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (0.2 A)",
+        "datasheet": "— / 0.7751 / — V",
+        "target": "0.7751 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "0.7791 V",
+        "diff": "+0.0040 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (0.5 A)",
+        "datasheet": "— / 0.8567 / — V",
+        "target": "0.8567 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "0.8578 V",
+        "diff": "+0.0011 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (1 A)",
+        "datasheet": "— / 0.9449 / — V",
+        "target": "0.9449 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "0.9367 V",
+        "diff": "-0.0082 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (2 A)",
+        "datasheet": "— / 1.048 / — V",
+        "target": "1.048 V",
+        "condition": "図 3 の 25 °C (グラフから読んだ)",
+        "model": "1.051 V",
+        "diff": "+0.0037 V",
+        "tested": true
+      },
+      {
+        "item": "順方向電圧 (表、1 A)",
+        "datasheet": "— / — / 1.000 V",
+        "target": "max 1.000 V",
+        "condition": "VF: 表の max (パルスで測る)",
+        "model": "0.9367 V",
+        "diff": "-0.0633 V",
+        "tested": false
+      },
+      {
+        "item": "接合容量 (4 V)",
+        "datasheet": "— / 16.490 / — pF",
+        "target": "16.490 pF",
+        "condition": "容量の図 (グラフから読んだ)。表の typ は 17 pF",
+        "model": "16.330 pF",
+        "diff": "-0.1595 pF",
         "tested": true
       }
     ]

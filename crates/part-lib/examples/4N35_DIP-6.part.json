@@ -1,0 +1,110 @@
+{
+  "name": "4N35",
+  "category": "センサ",
+  "description": "フォトカプラ 4N35 (DIP-6。1=アノード 2=カソード 3=空き 4=エミッタ 5=コレクタ 6=ベース)。入力の LED の電流に比例した電流を、出力のトランジスタに流す (電流伝達率 CTR、ここでは約 140%)。入力と出力は電気的に絶縁される。データシート (onsemi) の代表特性から作った等価モデルで、ベースのピン 6 はモデルに入っていません (ふつうは開放のまま)。CTR は個体で違い、表は 100% 以上だけを保証します",
+  "datasheet": "https://www.onsemi.com/download/data-sheet/pdf/4n35-d.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-6_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "A",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "K",
+      "side": "left"
+    },
+    {
+      "number": "3",
+      "name": "NC",
+      "side": "left"
+    },
+    {
+      "number": "4",
+      "name": "E",
+      "side": "right"
+    },
+    {
+      "number": "5",
+      "name": "C",
+      "side": "right"
+    },
+    {
+      "number": "6",
+      "name": "B",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 6,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "4N35",
+    "text": ".subckt 4N35 a k e c\n* input LED; the output transistor's base gets K times the LED current (CTR = K x BF x (1 + VCE/VAF))\nVsen a an DC 0\nDled an k DLED\nBb e b I=0.006795*I(Vsen)\nQo c b e QPT\n.model DLED D(IS=6.76e-15 N=1.609 RS=2.688 BV=6 IBV=1e-05 CJO=3e-11 VJ=0.7 M=0.5)\n.model QPT NPN(IS=1e-14 BF=200 BR=2.049 VAF=107.6 TF=2.274e-08)\n.ends 4N35",
+    "pins": [
+      "1",
+      "2",
+      "4",
+      "5"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "onsemi 4N35 データシート (4N35/D, Rev. P0, September 2022)"
+    },
+    "limits": [
+      "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi 4N35 データシート (4N35/D, Rev. P0, September 2022)。データシートとの比べは docs/models/transistors.md。",
+      "入力の LED: 図 1 (LED の順方向電流と電圧) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました。端子間容量 30pF。",
+      "出力: LED の電流の K 倍をトランジスタのベースに流します。図 7 (コレクタ電流と VCE、25 °C) の IF = 5・10・20 mA の線の平らな所 (VCE 3〜9 V。20 mA は 4 V から) に K と Early 電圧 VAF (108 V) を合わせ、電流伝達率 CTR は IF = 5mA・VCE = 5V で約 141% です。内部のトランジスタの hFE は外から見えないので BF = 200 と置きました (仮の値。外から見えるのは CTR = K × BF だけ)。",
+      "CTR の個体差: 表の CTR は IF = 10 mA・VCE = 10 V で min 100% (max は無い)。実物は表の 100% 以上 のどこかで、このモデルは 1 つの値です。図 2 (CTR と IF、VCE = 5 V) の CTR は比べるだけにしました (図 7 と同じ個体の曲線で 5〜10 mA では合うが、このモデルの CTR は IF によらない 1 つの値なので、小さい IF と 30 mA の山は合わない)。",
+      "飽和: 表の VCE(sat) 0.043 V に、逆方向の電流増幅率 BR を合わせました。応答: 表のターンオン時間 typ 10 µs (IC = 2 mA、VCC = 10 V、RL = 100 Ω) を立ち上がりと見た fc ≈ 0.35 / 10 µs の 35 kHz から、通過時間 TF を決めました (立ち上がり・立ち下がりは数 µs)。",
+      "扱わないもの: ベースのピン 6 (開放として。RBE をつないだ速さと CTR の変化は図 4・5・10・11)、暗電流 (表の ICEO は max 50 nA)、温度による CTR の変化 (図 3)、CTR の IF による変化 (図 2 の山の形)、入力と出力の間の容量 (表の CISO 0.2 pF)、絶縁耐圧 (5000 VACrms)。入力と出力の絶縁は、回路図では GND を分けることで表します。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ]
+  },
+  "ratings": {
+    "v_max": 80,
+    "i_max": 0.05,
+    "p_max": 0.2,
+    "t_max": 110,
+    "rows": [
+      {
+        "name": "電流伝達率 CTR",
+        "value": "100% (最小)",
+        "condition": "IF = 10mA, VCE = 10V"
+      },
+      {
+        "name": "順方向電圧 VF",
+        "value": "1.2V (代表)、1.5V (最大)",
+        "condition": "IF = 10mA"
+      },
+      {
+        "name": "コレクタ-エミッタ間電圧 VCEO",
+        "value": "80V (最大)"
+      },
+      {
+        "name": "飽和電圧 VCE(sat)",
+        "value": "0.3V (最大)",
+        "condition": "IF = 10mA, IC = 0.5mA"
+      },
+      {
+        "name": "ターンオン・ターンオフ時間",
+        "value": "10µs・9µs (代表)",
+        "condition": "IC = 2mA, VCC = 10V, RL = 100Ω"
+      },
+      {
+        "name": "絶縁耐圧",
+        "value": "5000Vrms",
+        "condition": "1 分"
+      }
+    ]
+  }
+}

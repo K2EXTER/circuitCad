@@ -1,0 +1,61 @@
+{
+  "kind": "optocoupler",
+  "part": "LTV-817_DIP-4",
+  "name": "LTV-817",
+  "read": "2026-12-06",
+  "source": "Lite-On LTV-8X7 シリーズ データシート (Spec No. DS-70-96-0016, Rev. U)",
+  "url": "https://www.tme.eu/Document/e5b4af2b19ab34bc5c7ad5f0378d6a5b/LTV-8X7%20series%20Rev.U.pdf",
+  "description": "フォトカプラ LTV-817 (DIP-4。1=アノード 2=カソード 3=エミッタ 4=コレクタ。PC817 と同じ並び)。入力の LED の電流に比例した電流を、出力のトランジスタに流す (電流伝達率 CTR、ここでは約 310%)。入力と出力は電気的に絶縁される。データシート (Lite-On) の代表特性から作った等価モデルで、CTR はランクと個体で 50〜600% と大きく違います",
+  "led": [
+    [0.0005, 1.0508],
+    [0.001, 1.0801],
+    [0.002, 1.1108],
+    [0.005, 1.1548],
+    [0.02, 1.2537],
+    [0.05, 1.3698]
+  ],
+  "led_at": "図 4 (順方向電流と電圧) の 25 °C",
+  "led_typ": [0.02, 1.2],
+  "led_cap": 3e-11,
+  "led_vr": 6.0,
+  "output": [
+    [0.005, 3.0, 0.01517],
+    [0.005, 4.0, 0.015460000000000002],
+    [0.005, 5.0, 0.015880000000000002],
+    [0.005, 6.0, 0.016300000000000002],
+    [0.005, 7.0, 0.01668],
+    [0.005, 8.0, 0.01717],
+    [0.01, 3.0, 0.03434],
+    [0.01, 4.0, 0.035500000000000004]
+  ],
+  "output_at": "図 6 (コレクタ電流とコレクタ-エミッタ間電圧、25 °C) の IF = 5 mA (VCE 3〜8 V) と 10 mA (3〜4 V。その先は許容損失の線の外) の線",
+  "ctr_curve": [
+    [0.0005, 44.0],
+    [0.001, 88.0],
+    [0.002, 162.0],
+    [0.005, 312.0],
+    [0.01, 346.0],
+    [0.02, 259.0]
+  ],
+  "ctr_curve_at": "図 5 (IF = 5 mA で 1 とした CTR と IF、VCE = 5 V) に、図 6 の IF = 5 mA・VCE = 5 V の 318% を掛けた",
+  "ctr_curve_note": "図 5 の形は CTR が IF で変わることを表すが、このモデルの CTR は IF によらない 1 つの値なので、小さい IF では合わない",
+  "ctr_range": [50.0, 600.0],
+  "ctr_note": "表の CTR は IF = 5 mA・VCE = 5 V で 50〜600% (IC 2.5〜30 mA)。ランクで分けて売られます (LTV-817A 80〜160% など)",
+  "bf": [
+    200.0,
+    "仮の値。外から見えるのは CTR = K × BF だけ"
+  ],
+  "vce_sat": [0.1, 0.02, 0.001],
+  "fc": [
+    80000.0,
+    "表のカットオフ周波数 (VCC = 5 V、IC = 2 mA、RL = 100 Ω、−3 dB)"
+  ],
+  "leaves_out": "暗電流 (表の ICEO は max 100 nA)、温度による CTR の変化 (図 7。25 °C から 100 °C で約 45% 下がる)、CTR の IF による変化 (図 5 の山の形。1 mA では図 6 の約半分)、入力と出力の間の容量 (表の Cf 0.6 pF)、絶縁耐圧",
+  "remarks": [
+    "the figures of page 11 (Figures 4 to 6) are pictures drawn over older vector figures (their text, with other axes, is still in the page): `ds trace ... strokes` reads the hidden ones. They were read from the rendered page instead (`ds render ... scale=8` and a column or row of pixels at each value; the curves are told apart by their grey), the axes placed by the visible labels and checked on the grid lines",
+    "led: Figure 4, the 25 C curve (the middle of five: 115, 75, 25, 0, -55 C left to right), 0.5 to 50 mA; the table's VF typ 1.2 V at 20 mA (the curve: 1.25 V)",
+    "output: Figure 6 at 25 C, IF = 5 mA from 3 to 8 V and 10 mA at 3 and 4 V (beyond, the curve is cut by the Pc max line); IF = 1 mA gives about 1.5 mA (CTR 155 %), twice Figure 5's ratio at 1 mA, so the two figures disagree below 5 mA",
+    "ctr_curve: Figure 5's solid line (VCE = 5 V), normalized at IF = 5 mA, times Figure 6's 318 % at 5 mA and 5 V; compared only",
+    "vce_sat: the table's typ 0.1 V at IF = 20 mA, IC = 1 mA; fc: the table's typ 80 kHz; led_cap: the table's Ct typ 30 pF; led_vr: the absolute maximum VR 6 V"
+  ]
+}

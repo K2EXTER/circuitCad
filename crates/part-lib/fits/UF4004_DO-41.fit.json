@@ -1,0 +1,51 @@
+{
+  "kind": "diode",
+  "part": "UF4004_DO-41",
+  "name": "UF4004",
+  "read": "2026-12-06",
+  "source": "Vishay UF4001〜UF4007 データシート (Document Number 88755, Revision 06-Apr-2020)",
+  "url": "https://www.vishay.com/docs/88755/uf4001.pdf",
+  "description": "ファストリカバリ整流ダイオード 400V 1A (DO-41, 帯の側がカソード K)。スイッチング電源の整流に (逆回復 max 50ns)。データシート (Vishay) の代表特性から作った等価モデル",
+  "forward": {
+    "at": "図 3 (順方向の代表特性。UF4001〜UF4004) の 25 °C",
+    "points": [
+      [0.02, 0.6258],
+      [0.05, 0.6798],
+      [0.1, 0.7262],
+      [0.2, 0.7751],
+      [0.5, 0.8567],
+      [1.0, 0.9449],
+      [2.0, 1.0476]
+    ]
+  },
+  "breakdown": {
+    "v": 400.0,
+    "i": 1e-05,
+    "note": "降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 400 V に置いた (電流は表の IR の最大 10 µA)"
+  },
+  "capacitance": {
+    "at": "図 7 (接合容量の代表特性)",
+    "points": [
+      [0.2, 2.732e-11],
+      [0.5, 2.435e-11],
+      [1.0, 2.189e-11],
+      [2.0, 1.968e-11],
+      [4.0, 1.649e-11],
+      [10.0, 1.264e-11],
+      [20.0, 1.026e-11],
+      [50.0, 7.63e-12]
+    ]
+  },
+  "recovery": {
+    "trr": 5e-08,
+    "if": 0.5,
+    "ir": 1.0,
+    "note": "表の trr の最大 50 ns (UF4001〜UF4004。IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"
+  },
+  "remarks": [
+    "read with `cargo run -p datasheet --example ds -- trace microohm-meter/uf4001.pdf 3 box=55,100,250,252 x=0.2,0.6,1.0,1.4 y=0.01,0.1,1,10 ylog strokes rows at=...` (the curves as the page draws them) and checked against the rendered page 3",
+    "forward: Figure 3 (UF4001 to UF4004) has four curves, 150, 125, 100 and 25 C left to right; the rightmost is used, 20 mA to 2 A",
+    "the table: VF max 1.0 V at 1 A for UF4001 to UF4004 (the curve: 0.94 V), CJ typ 17 pF at 4 V (Figure 7, the same for all), IR max 10 uA at 25 C, trr max 50 ns",
+    "breakdown: no VRSM is given; VRRM 400 V is used"
+  ]
+}

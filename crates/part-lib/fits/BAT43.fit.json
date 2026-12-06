@@ -1,0 +1,59 @@
+{
+  "kind": "diode",
+  "part": "BAT43",
+  "name": "BAT43",
+  "read": "2026-12-06",
+  "source": "Vishay BAT42・BAT43 データシート (Document Number 85660, Rev. 2.2, 12-May-2025)",
+  "url": "https://www.vishay.com/docs/85660/bat42.pdf",
+  "description": "小信号ショットキーダイオード 30V 200mA (DO-35、帯の側がカソード K)。順方向電圧が低いので、逆流の防止・クランプ・検波に。データシート (Vishay) の代表特性から作った等価モデル",
+  "forward": {
+    "at": "図 2 (順方向の代表特性。BAT42 と BAT43 で共通) の 25 °C、0.1〜50 mA (それより上は曲線が折れ曲がるので使わない。モデルは 100 mA で 0.71 V (図 0.69 V)、200 mA で 1.10 V で、図の 0.83 V・表の max 1.0 V より大きい)",
+    "points": [
+      [0.0001, 0.1851],
+      [0.0003, 0.2136],
+      [0.001, 0.2483],
+      [0.002, 0.27],
+      [0.005, 0.3051],
+      [0.01, 0.3415],
+      [0.02, 0.396],
+      [0.05, 0.5319]
+    ]
+  },
+  "hot": {
+    "temp": 75.0,
+    "points": [
+      [0.0001, 0.1049],
+      [0.0003, 0.1364],
+      [0.001, 0.1736],
+      [0.003, 0.2141],
+      [0.01, 0.2865]
+    ]
+  },
+  "breakdown": {
+    "v": 30.0,
+    "i": 0.0001,
+    "note": "表の V(BR) の min 30 V (IR = 100 µA)"
+  },
+  "capacitance": {
+    "at": "図 4 (容量の代表特性。表の CD は 1 V で typ 7 pF)",
+    "points": [
+      [0.5, 8.141e-12],
+      [1, 6.65e-12],
+      [2, 5.14e-12],
+      [3, 4.351e-12],
+      [5, 3.521e-12],
+      [10, 2.825e-12],
+      [15, 2.555e-12],
+      [20, 2.387e-12],
+      [30, 2.268e-12]
+    ]
+  },
+  "no_recovery": "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い。データシートの trr は max 5 ns (IF = IR = 10 mA) で、その多くは容量の充放電です)。",
+  "remarks": [
+    "read with `cargo run -p datasheet --example ds -- trace microohm-meter/bat42.pdf 2 box=60,540,255,700 x=0,0.2,0.4,0.6,0.8,1.0 y=0.01,0.1,1,10,100,1000 ylog strokes rows at=...` and checked against the rendered page 2",
+    "forward: Figure 2 has two curves, 75 C (orange, left) and 25 C (blue, right), for both BAT42 and BAT43; 25 C from 0.1 to 50 mA, 75 C from 0.1 to 10 mA. The 25 C curve bends up above 20 mA and down again near 200 mA (0.53 V at 50 mA, 0.69 V at 100 mA, 0.83 V at 200 mA): IS, N and RS follow it within 0.3 % up to 50 mA, and the points above it pulled the whole fit off by up to 15 % (at 20 uA), so they are left out. Below 0.1 mA the curve is steeper than a junction (20 uA: 0.146 V)",
+    "the table: BAT43 VF 260 to 330 mV at 2 mA (the curve: 270 mV), max 450 mV at 15 mA (the curve: 371 mV), max 1000 mV at 200 mA (the curve: 828 mV), IR max 0.5 uA at 25 V, CD typ 7 pF at 1 V (the curve: 6.65 pF), trr max 5 ns",
+    "capacitance: Figure 4, its y labels placed by hand (`yt=10@546.9,8@573.5,6@600.2,4@626.8,2@653.5,0@680.1`, the box also holds 'f = 1 MHz'), 0.5 to 30 V",
+    "breakdown: the table's V(BR) min 30 V at 100 uA"
+  ]
+}

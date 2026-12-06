@@ -1,0 +1,94 @@
+{
+  "name": "LTV-817",
+  "category": "センサ",
+  "description": "フォトカプラ LTV-817 (DIP-4。1=アノード 2=カソード 3=エミッタ 4=コレクタ。PC817 と同じ並び)。入力の LED の電流に比例した電流を、出力のトランジスタに流す (電流伝達率 CTR、ここでは約 310%)。入力と出力は電気的に絶縁される。データシート (Lite-On) の代表特性から作った等価モデルで、CTR はランクと個体で 50〜600% と大きく違います",
+  "datasheet": "https://www.tme.eu/Document/e5b4af2b19ab34bc5c7ad5f0378d6a5b/LTV-8X7%20series%20Rev.U.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-4_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "A",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "K",
+      "side": "left"
+    },
+    {
+      "number": "3",
+      "name": "E",
+      "side": "right"
+    },
+    {
+      "number": "4",
+      "name": "C",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 4,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "LTV-817",
+    "text": ".subckt LTV-817 a k e c\n* input LED; the output transistor's base gets K times the LED current (CTR = K x BF x (1 + VCE/VAF))\nVsen a an DC 0\nDled an k DLED\nBb e b I=0.01582*I(Vsen)\nQo c b e QPT\n.model DLED D(IS=2.949e-15 N=1.569 RS=2.682 BV=6 IBV=1e-05 CJO=3e-11 VJ=0.7 M=0.5)\n.model QPT NPN(IS=1e-14 BF=200 BR=0.09041 VAF=112 TF=9.947e-09)\n.ends LTV-817",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "limits": [
+      "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Lite-On LTV-8X7 シリーズ データシート (Spec No. DS-70-96-0016, Rev. U)。データシートとの比べは docs/models/transistors.md。",
+      "入力の LED: 図 4 (順方向電流と電圧) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました。端子間容量 30pF。",
+      "出力: LED の電流の K 倍をトランジスタのベースに流します。図 6 (コレクタ電流とコレクタ-エミッタ間電圧、25 °C) の IF = 5 mA (VCE 3〜8 V) と 10 mA (3〜4 V。その先は許容損失の線の外) の線 に K と Early 電圧 VAF (112 V) を合わせ、電流伝達率 CTR は IF = 5mA・VCE = 5V で約 329% です。内部のトランジスタの hFE は外から見えないので BF = 200 と置きました (仮の値。外から見えるのは CTR = K × BF だけ)。",
+      "CTR の個体差: 表の CTR は IF = 5 mA・VCE = 5 V で 50〜600% (IC 2.5〜30 mA)。ランクで分けて売られます (LTV-817A 80〜160% など)。実物は表の 50〜600% のどこかで、このモデルは 1 つの値です。図 5 (IF = 5 mA で 1 とした CTR と IF、VCE = 5 V) に、図 6 の IF = 5 mA・VCE = 5 V の 318% を掛けた の CTR は比べるだけにしました (図 5 の形は CTR が IF で変わることを表すが、このモデルの CTR は IF によらない 1 つの値なので、小さい IF では合わない)。",
+      "飽和: 表の VCE(sat) 0.1 V に、逆方向の電流増幅率 BR を合わせました。応答: 表のカットオフ周波数 (VCC = 5 V、IC = 2 mA、RL = 100 Ω、−3 dB) の 80 kHz から、通過時間 TF を決めました (立ち上がり・立ち下がりは数 µs)。",
+      "扱わないもの: 暗電流 (表の ICEO は max 100 nA)、温度による CTR の変化 (図 7。25 °C から 100 °C で約 45% 下がる)、CTR の IF による変化 (図 5 の山の形。1 mA では図 6 の約半分)、入力と出力の間の容量 (表の Cf 0.6 pF)、絶縁耐圧。入力と出力の絶縁は、回路図では GND を分けることで表します。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Lite-On LTV-8X7 シリーズ データシート (Spec No. DS-70-96-0016, Rev. U)"
+    }
+  },
+  "ratings": {
+    "v_max": 35,
+    "i_max": 0.05,
+    "p_max": 0.15,
+    "t_max": 125,
+    "rows": [
+      {
+        "name": "電流伝達率 CTR",
+        "value": "50〜600%",
+        "condition": "IF = 5mA, VCE = 5V"
+      },
+      {
+        "name": "順方向電圧 VF",
+        "value": "1.2V (代表)、1.4V (最大)",
+        "condition": "IF = 20mA"
+      },
+      {
+        "name": "コレクタ-エミッタ間電圧 VCEO",
+        "value": "35V (最大)"
+      },
+      {
+        "name": "入力の順電流 IF",
+        "value": "50mA (最大)"
+      },
+      {
+        "name": "コレクタ損失",
+        "value": "150mW",
+        "condition": "図 2、25 °C"
+      }
+    ]
+  }
+}

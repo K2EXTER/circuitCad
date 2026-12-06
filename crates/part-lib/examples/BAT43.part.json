@@ -1,0 +1,109 @@
+{
+  "name": "BAT43",
+  "category": "ショットキー",
+  "description": "小信号ショットキーダイオード 30V 200mA (DO-35、帯の側がカソード K)。順方向電圧が低いので、逆流の防止・クランプ・検波に。データシート (Vishay) の代表特性から作った等価モデル",
+  "prefix": "D",
+  "footprint_name": "D_DO-35_P7.62",
+  "pins": [
+    {
+      "number": "K",
+      "name": "K",
+      "side": "right"
+    },
+    {
+      "number": "A",
+      "name": "A",
+      "side": "left"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "K",
+        "x": -3.81,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 0.9
+      },
+      {
+        "pin": "A",
+        "x": 3.81,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.8,
+        "drill": 0.9
+      }
+    ]
+  },
+  "sim": {
+    "kind": "model",
+    "element": "D",
+    "name": "BAT43",
+    "text": ".model BAT43 D(IS=8.302e-08 N=1.006 RS=3.712 BV=30 IBV=0.0001 EG=0.637 XTI=2 CJO=1.44e-11 VJ=0.1 M=0.34)",
+    "pins": [
+      "A",
+      "K"
+    ],
+    "params": {
+      "vf_typ": 0.27,
+      "vr_max": 30,
+      "if_max": 0.2
+    },
+    "origin": {
+      "kind": "equivalent",
+      "source": "Vishay BAT42・BAT43 データシート (Document Number 85660, Rev. 2.2, 12-May-2025)"
+    },
+    "limits": [
+      "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay BAT42・BAT43 データシート (Document Number 85660, Rev. 2.2, 12-May-2025)。データシートとの比べは docs/models/diodes.md。",
+      "順方向: 図 2 (順方向の代表特性。BAT42 と BAT43 で共通) の 25 °C、0.1〜50 mA (それより上は曲線が折れ曲がるので使わない。モデルは 100 mA で 0.71 V (図 0.69 V)、200 mA で 1.10 V で、図の 0.83 V・表の max 1.0 V より大きい) を読んだ 8 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+      "接合容量: 図 4 (容量の代表特性。表の CD は 1 V で typ 7 pF)。逆電圧で小さくなります。",
+      "降伏: 表の V(BR) の min 30 V (IR = 100 µA)。",
+      "温度: 同じ図の 75 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.3〜1.7 mV 下がります。",
+      "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い。データシートの trr は max 5 ns (IF = IR = 10 mA) で、その多くは容量の充放電です)。",
+      "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ]
+  },
+  "ratings": {
+    "v_max": 30,
+    "i_max": 0.2,
+    "p_max": 0.2,
+    "t_max": 125,
+    "theta_ja": 300,
+    "rows": [
+      {
+        "name": "順方向電圧",
+        "value": "260〜330mV",
+        "condition": "IF = 2mA"
+      },
+      {
+        "name": "順方向電圧",
+        "value": "450mV (最大)",
+        "condition": "IF = 15mA"
+      },
+      {
+        "name": "順方向電圧",
+        "value": "1V (最大)",
+        "condition": "IF = 200mA"
+      },
+      {
+        "name": "逆電流",
+        "value": "0.5µA (最大)",
+        "condition": "VR = 25V"
+      },
+      {
+        "name": "容量",
+        "value": "7pF",
+        "condition": "VR = 1V"
+      },
+      {
+        "name": "逆回復時間",
+        "value": "5ns (最大)"
+      }
+    ]
+  },
+  "datasheet": "https://www.vishay.com/docs/85660/bat42.pdf"
+}
