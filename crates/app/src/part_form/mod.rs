@@ -349,6 +349,8 @@ pub struct PartForm {
     pub buck: buck_form::BuckInput,
     pub xtal: simple_kinds::CrystalInput,
     pub tvs: simple_kinds::TvsInput,
+    pub zener: simple_kinds::ZenerInput,
+    pub cmp: simple_kinds::ComparatorInput,
     /// The library part being edited (None = a new part), see `edit.rs`.
     pub orig: Option<PartDef>,
     /// Keep the package of `orig` as it is (a pad list written by hand): the dimensions of the package tab do not describe it.
@@ -538,6 +540,8 @@ impl Default for PartForm {
             buck: Default::default(),
             xtal: Default::default(),
             tvs: Default::default(),
+            zener: Default::default(),
+            cmp: Default::default(),
             orig: None,
             keep_package: false,
             pad_edit: None,

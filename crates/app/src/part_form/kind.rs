@@ -12,6 +12,7 @@ pub(super) struct Preset {
 
 pub(super) const PRESETS: &[Preset] = &[
     Preset { id: "ic", label: "IC", kind: PartType::Ic, tip: "オペアンプ・レギュレータ・マイコンなど。足が2列に並ぶ (SOIC・DIP) 形を例に、ピン・パッケージ・本体の外形が入ります。QFN や放熱パッドは「④ 部品の形」で選びます" },
+    Preset { id: "comparator", label: "コンパレータ", kind: PartType::Ic, tip: "2 つの電圧を比べて High / Low を出す IC。記号は三角形に段の印、ピンは 2 回路入りの 8 ピン (LM393 と同じ並び: 1 回路めを記号に、2 回路めはユニット B)" },
     Preset { id: "npn", label: "NPN トランジスタ", kind: PartType::Transistor, tip: "ベース電流でコレクタ→エミッタの電流を制御する。負荷を GND 側で切り替える。足が1列の形 (TO-92 など) を例に入ります" },
     Preset { id: "pnp", label: "PNP トランジスタ", kind: PartType::Transistor, tip: "NPN と電流の向きが逆。電源側で切り替える" },
     Preset { id: "nmos", label: "Nch MOSFET", kind: PartType::Transistor, tip: "ゲート電圧で制御。大電流のスイッチに向く" },
@@ -58,6 +59,7 @@ pub(super) const ROWS: &[Row] = &[
     row("setldo", "SET ピンの LDO", "IC", "ic", "setldo_box"),
     row("buck", "降圧 DC-DC", "IC", "ic", "buck_box"),
     row("charger", "充電 IC", "IC", "ic", "tpl_charger"),
+    row("comparator", "コンパレータ", "IC", "comparator", "cmp_box"),
     row("logic", "ロジック IC", "IC", "ic", "tpl_logic"),
     row("ic", "そのほかの IC", "IC", "ic", ""),
     row("nmos", "Nch MOSFET", "トランジスタ", "nmos", "mosfet"),
@@ -67,7 +69,7 @@ pub(super) const ROWS: &[Row] = &[
     row("darlington", "ダーリントン", "トランジスタ", "npn", "darl_box"),
     row("diode", "整流・スイッチングダイオード", "ダイオード", "diode", "diode"),
     row("schottky", "ショットキーダイオード", "ダイオード", "schottky", "diode"),
-    row("zener", "ツェナーダイオード", "ダイオード", "zener", ""),
+    row("zener", "ツェナーダイオード", "ダイオード", "zener", "zener_box"),
     row("led", "LED", "ダイオード", "led", "diode"),
     row("tvs", "TVS ダイオード", "ダイオード", "tvs", "tvs_box"),
     row("photodiode", "フォトダイオード", "ダイオード", "photodiode", "photodiode"),
@@ -102,7 +104,11 @@ impl PartForm {
     pub(super) fn preset_now(&self) -> Option<&'static str> {
         let leaded = self.ptype_sub == "leaded";
         Some(match self.ptype? {
-            PartType::Ic => if self.glyph == "crystal" { "crystal" } else { "ic" },
+            PartType::Ic => match self.glyph.as_str() {
+                "crystal" => "crystal",
+                "comparator" => "comparator",
+                _ => "ic",
+            },
             PartType::Transistor => ["npn", "pnp", "nmos", "pmos"].into_iter().find(|g| *g == self.glyph)?,
             PartType::Diode => ["schottky", "zener", "led", "tvs", "photodiode"].into_iter().find(|g| *g == self.glyph).unwrap_or("diode"),
             PartType::Capacitor => ["ceramic", "electrolytic", "tantalum", "film"].into_iter().find(|g| *g == self.ptype_sub)?,
@@ -130,6 +136,11 @@ impl PartForm {
                 self.glyph = "crystal".into();
                 self.prefix = "Y".into();
                 self.pins_text = "1 X1\n2 GND\n3 X2\n4 GND".into();
+            }
+            PartType::Ic if p.id == "comparator" => {
+                self.glyph = "comparator".into();
+                self.pins_text = "3 IN+ left\n2 IN- left\n1 OUT right\n8 VCC top\n4 GND bottom\n5 IN+ left unit=B\n6 IN- left unit=B\n7 OUT right unit=B".into();
+                self.fit_body();
             }
             PartType::Ic => {}
             PartType::Transistor => self.set_transistor(p.id),

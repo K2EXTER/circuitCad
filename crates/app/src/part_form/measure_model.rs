@@ -127,7 +127,7 @@ impl PartForm {
     /// diode's forward points, a MOSFET's RDS(on), a reference's PSRR, a buck's frequency …) and the op amp's and regulator's
     /// measured tables.
     pub fn report_rows(&self) -> Vec<ReportRow> {
-        let fitted: [(&'static str, Option<&Result<Fitted, String>>); 15] = [
+        let fitted: [(&'static str, Option<&Result<Fitted, String>>); 17] = [
             ("ダイオード", self.dio_result.as_ref()),
             ("MOSFET", self.mos.result.as_ref()),
             ("トランジスタ", self.bjt.result.as_ref()),
@@ -142,6 +142,8 @@ impl PartForm {
             ("NTC", self.ntc.result.as_ref()),
             ("水晶", self.xtal.result.as_ref()),
             ("TVS", self.tvs.result.as_ref()),
+            ("ツェナー", self.zener.result.as_ref()),
+            ("コンパレータ", self.cmp.result.as_ref()),
             ("リレー", self.relay.result.as_ref()),
         ];
         let mut out = vec![];

@@ -32,6 +32,7 @@ pub use mos::{Caps, MosSpec};
 pub use opamp::OpampSpec;
 pub use opto::{OptocouplerSpec, PhotodiodeSpec};
 pub use reference::ReferenceSpec;
+pub use simple::ZenerSpec;
 pub use regulator::{RegulatorSpec, ShuntSpec};
 pub use setldo::SetLdoSpec;
 pub use simple::{CrystalSpec, NtcSpec, RelaySpec, TvsSpec, ntc_b_from_table};
@@ -39,7 +40,7 @@ use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 /// What was read off one part's data sheet. `kind` picks the model: "diode", "bjt", "mos", "darlington", "photodiode",
-/// "optocoupler", "opamp", "comparator", "regulator", "shunt", "reference", "setldo", "buck", "ntc", "crystal", "tvs" or "relay".
+/// "optocoupler", "opamp", "comparator", "regulator", "shunt", "reference", "setldo", "buck", "ntc", "crystal", "tvs", "zener" (a zener from its table alone; one from its typical curves is a "diode") or "relay".
 #[derive(Clone, Debug, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum Spec {
@@ -59,6 +60,7 @@ pub enum Spec {
     Ntc(simple::NtcSpec),
     Crystal(simple::CrystalSpec),
     Tvs(simple::TvsSpec),
+    Zener(simple::ZenerSpec),
     Relay(simple::RelaySpec),
 }
 
@@ -162,6 +164,7 @@ impl Spec {
             Spec::Ntc(s) => &s.common,
             Spec::Crystal(s) => &s.common,
             Spec::Tvs(s) => &s.common,
+            Spec::Zener(s) => &s.common,
             Spec::Relay(s) => &s.common,
         }
     }
@@ -250,6 +253,7 @@ pub fn fit(spec: &Spec) -> Result<Fitted, String> {
         Spec::Ntc(s) => simple::fit_ntc(s)?,
         Spec::Crystal(s) => simple::fit_crystal(s)?,
         Spec::Tvs(s) => simple::fit_tvs(s)?,
+        Spec::Zener(s) => simple::fit_zener(s)?,
         Spec::Relay(s) => simple::fit_relay(s)?,
     };
     let (description, params) = match spec {

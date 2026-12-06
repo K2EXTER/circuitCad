@@ -222,6 +222,112 @@ pub(super) fn fit_tvs(s: &TvsSpec) -> Result<Out, String> {
     Ok((text, limits, rows, notes))
 }
 
+/// A zener diode from its table alone (no typical curves): the zener voltage at the test current, the dynamic
+/// resistance there and at the knee, the forward voltage and the leakage. The bundled zeners are made from their typical
+/// curves instead (`diode::Zener`): this one is for a part whose data sheet has only the table.
+#[derive(Clone, Debug, Deserialize)]
+pub struct ZenerSpec {
+    #[serde(flatten)]
+    pub common: super::Common,
+    /// The nominal zener voltage VZ (V) at the test current IZT (A).
+    pub vz: f64,
+    pub izt: f64,
+    /// The dynamic resistance ZZT at IZT (Ω).
+    pub zzt: f64,
+    /// The knee's dynamic resistance ZZK (Ω) at IZK (A).
+    #[serde(default)]
+    pub zzk: Option<(f64, f64)>,
+    /// The forward voltage VF (V) at IF (A).
+    #[serde(default)]
+    pub vf: Option<(f64, f64)>,
+    /// The reverse leakage IR (A) at VR (V), below the knee. Compared only.
+    #[serde(default)]
+    pub ir: Option<(f64, f64)>,
+    /// The capacitance at 0 V (F).
+    #[serde(default)]
+    pub cj: Option<f64>,
+}
+
+pub(super) fn fit_zener(s: &ZenerSpec) -> Result<Out, String> {
+    if !(s.vz > 0.0 && s.izt > 0.0 && s.zzt > 0.0) {
+        return Err("ツェナー電圧 VZ・試験電流 IZT・動抵抗 ZZT を、0 より大きい数で入れてください".into());
+    }
+    if s.zzt * s.izt >= s.vz {
+        return Err("動抵抗 ZZT × 試験電流 IZT がツェナー電圧より大きくなっています。単位を確かめてください (IZT は 49m、ZZT は 7 のように)".into());
+    }
+    let mut notes = vec![];
+    // the breakdown: V = BV + NBV·VT·ln(I / IBV) + RS·I, so the dynamic resistance is NBV·VT / I + RS
+    let (nbvt, rs) = match s.zzk {
+        Some((zzk, izk)) => {
+            if !(zzk > s.zzt && izk > 0.0 && izk < s.izt) {
+                return Err("膝の動抵抗 ZZK は ZZT より大きく、その電流 IZK は IZT より小さいはずです (表の値と単位を確かめてください)".into());
+            }
+            let nbvt = (zzk - s.zzt) / (1.0 / izk - 1.0 / s.izt);
+            let rs = s.zzt - nbvt / s.izt;
+            if rs > 0.0 {
+                (nbvt, rs)
+            } else {
+                // one slope cannot be both: the middle of the two on the data sheet's logarithmic scale, no series resistance
+                notes.push("降伏の傾きが 1 つ (NBV) の形では、膝の動抵抗 ZZK と試験電流の動抵抗 ZZT を同時には合わせきれないので、2 つの中ほどに合わせました (表の値はどちらも最大値です)".into());
+                ((0.5 * ((zzk * izk).ln() + (s.zzt * s.izt).ln())).exp(), 0.0)
+            }
+        }
+        None => {
+            notes.push("膝の動抵抗 ZZK が無いので、動抵抗は電流に反比例する形 (直列抵抗 0) にしました".into());
+            (s.zzt * s.izt, 0.0)
+        }
+    };
+    // the series resistance is the forward side's too: no more than leaves the junction its share of the table's VF
+    let (nbvt, rs) = match s.vf {
+        Some((vf, i_f)) if i_f > 0.0 && rs * i_f > vf - 0.8 * VT * (i_f / IS + 1.0).ln() => {
+            let most = ((vf - 0.8 * VT * (i_f / IS + 1.0).ln()) / i_f).max(0.0);
+            notes.push(format!("動抵抗から決めた直列抵抗 {} Ω では、順方向電圧 {} V ({}) を超えるので、{} Ω にしました (膝の動抵抗 ZZK が表より小さくなります)", g(rs, 3), g(vf, 3), amps(i_f), g(most, 3)));
+            ((s.zzt - most) * s.izt, most)
+        }
+        _ => (nbvt, rs),
+    };
+    let bv = s.vz - rs * s.izt;
+    // the forward side: the table's VF at IF with the saturation current of a silicon junction, else an ideal junction
+    let n = match s.vf {
+        Some((vf, i_f)) => {
+            if !(vf > 0.0 && i_f > 0.0) {
+                return Err("順方向電圧 VF とその電流 IF を、0 より大きい数で入れてください".into());
+            }
+            let n = (vf - rs * i_f) / (VT * (i_f / IS + 1.0).ln());
+            if !(0.8..=3.0).contains(&n) {
+                notes.push(format!("順方向電圧 {} V ({}) は、シリコンのダイオードとしては{}です。モデルの順方向は N = {} にしました", g(vf, 3), amps(i_f), if n < 0.8 { "低め" } else { "高め" }, g(n.clamp(0.8, 3.0), 3)));
+            }
+            n.clamp(0.8, 3.0)
+        }
+        None => 1.0,
+    };
+    let cj = s.cj.filter(|c| *c > 0.0).map_or(String::new(), |c| format!(" CJO={} VJ=0.7 M=0.33", g(c, 4)));
+    let name = &s.common.name;
+    let text = format!(".subckt {name} a k\nD1 a k {name}_D\n.model {name}_D D(IS={} N={} RS={} BV={} IBV={} NBV={}{cj})\n.ends {name}", g(IS, 3), g(n, 4), g(rs, 4), g(bv, 5), g(s.izt, 4), g(nbvt / VT, 4));
+    let zz = |i: f64| nbvt / i + rs;
+    let mut rows = vec![row("VZ", format!("IZT = {}", amps(s.izt)), s.vz, bv + rs * s.izt, "V"), row("ZZT", format!("IZT = {}", amps(s.izt)), s.zzt, zz(s.izt), "Ω")];
+    if let Some((zzk, izk)) = s.zzk {
+        rows.push(row("ZZK", format!("IZK = {}", amps(izk)), zzk, zz(izk), "Ω"));
+    }
+    if let Some((vf, i_f)) = s.vf {
+        rows.push(row("VF", format!("IF = {}", amps(i_f)), vf, n * VT * (i_f / IS + 1.0).ln() + rs * i_f, "V"));
+    }
+    if let Some((ir, vr)) = s.ir {
+        // below the knee: the breakdown's exponential tail (compared only: a table's IR is a maximum)
+        rows.push(Row { compare_only: true, ..row("IR", format!("VR = {} V", g(vr, 3)), ir, (s.izt * ((vr - bv) / nbvt).exp()).max(IS), "A") });
+    }
+    for r in rows.iter().filter(|r| !r.compare_only && r.error_pct().abs() > 25.0) {
+        notes.push(format!("{} が {} で {:+.0}% ずれています", r.item, r.at, r.error_pct()));
+    }
+    let limits = vec![
+        format!("表の値だけから作ったツェナーダイオードのモデルです (VZ = {} V を IZT = {} で、降伏の傾き NBV = {}、直列抵抗 {} Ω)。", g(s.vz, 4), amps(s.izt), g(nbvt / VT, 3), g(rs, 3)),
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。".into(),
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。".into(),
+        LAST_WORD.into(),
+    ];
+    Ok((text, limits, rows, notes))
+}
+
 /// A relay with one coil and one contact: a changeover (COM, NO, NC) or a make contact (COM, NO).
 #[derive(Clone, Debug, Deserialize)]
 pub struct RelaySpec {
@@ -378,5 +484,34 @@ mod tests {
             assert_eq!(f.text.lines().filter(|l| l.starts_with('D')).count(), if bi { 2 } else { 1 }, "{}", f.text);
         }
         assert!(fit(&Spec::Tvs(TvsSpec { vc: 6.0, ..s })).is_err());
+    }
+
+    /// 1N4733A's table (5.1 V at 49 mA, ZZT 7 Ω, ZZK 550 Ω at 1 mA, VF 1.2 V at 200 mA, IR 10 µA at 1 V): the zener
+    /// voltage is the table's; one slope cannot hold both dynamic resistances, so each lands within a third and a note
+    /// says so. A part whose two resistances one slope can hold (with a series resistance) gets both.
+    #[test]
+    fn a_zener_from_its_table_holds_the_voltage_and_says_what_it_cannot() {
+        let s = ZenerSpec { common: common("Z5V1"), vz: 5.1, izt: 49e-3, zzt: 7.0, zzk: Some((550.0, 1e-3)), vf: Some((1.2, 0.2)), ir: Some((10e-6, 1.0)), cj: None };
+        let f = fit(&Spec::Zener(s.clone())).unwrap();
+        assert_eq!(f.rows.len(), 5);
+        assert!(f.rows[0].error_pct().abs() < 0.1 && f.rows[3].error_pct().abs() < 1.0, "{:?}", f.rows);
+        assert!(f.rows[1].error_pct().abs() < 35.0 && f.rows[2].error_pct().abs() < 35.0, "{:?}", f.rows);
+        assert!(f.notes.iter().any(|n| n.contains("中ほど")), "{:?}", f.notes);
+        assert!(f.text.starts_with(".subckt Z5V1 a k") && f.text.contains("BV=5.1 "), "{}", f.text);
+        // ZZT 20 Ω at 5 mA, ZZK 60 Ω at 1 mA: NBV·VT = 50 mV, RS = 10 Ω
+        let small = ZenerSpec { izt: 5e-3, zzt: 20.0, zzk: Some((60.0, 1e-3)), vf: Some((0.9, 10e-3)), ..s.clone() };
+        let f = fit(&Spec::Zener(small.clone())).unwrap();
+        assert!(f.rows.iter().filter(|r| !r.compare_only).all(|r| r.error_pct().abs() < 1.0), "{:?}", f.rows);
+        assert!(f.text.contains("RS=10 "), "{}", f.text);
+        // a forward voltage that this series resistance would pass: the forward voltage wins, and a note says so
+        let f = fit(&Spec::Zener(ZenerSpec { vf: Some((1.2, 0.2)), ..small })).unwrap();
+        assert!(f.rows[0].error_pct().abs() < 0.1 && f.rows[1].error_pct().abs() < 1.0 && f.rows[3].error_pct().abs() < 1.0, "{:?}", f.rows);
+        assert!(f.notes.iter().any(|n| n.contains("順方向電圧")), "{:?}", f.notes);
+        // without the knee and the forward voltage it still makes one, and says what it took
+        let f = fit(&Spec::Zener(ZenerSpec { zzk: None, vf: None, ir: None, ..s.clone() })).unwrap();
+        assert_eq!(f.rows.len(), 2);
+        assert!(f.notes.iter().any(|n| n.contains("ZZK")));
+        assert!(fit(&Spec::Zener(ZenerSpec { izt: 49.0, ..s.clone() })).unwrap_err().contains("単位"));
+        assert!(fit(&Spec::Zener(ZenerSpec { zzk: Some((5.0, 1e-3)), ..s })).is_err());
     }
 }

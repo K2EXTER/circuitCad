@@ -235,12 +235,14 @@ impl SchEditor {
                 }
                 "darlington" => f.darlington_example_and_fit(),
                 // the thermistor (--new-part resistor), crystal and TVS (--new-part diode) boxes, the model put into ②
-                "ntc" | "crystal" | "tvs" | "tvs-pdf" | "relay" => {
+                "ntc" | "crystal" | "tvs" | "tvs-pdf" | "relay" | "zener" | "comparator" => {
                     use crate::part_form::simple_kinds::Simple;
                     let k = match what {
                         "ntc" => Simple::Ntc,
                         "crystal" => Simple::Crystal,
                         "relay" => Simple::Relay,
+                        "zener" => Simple::Zener,
+                        "comparator" => Simple::Comparator,
                         _ => Simple::Tvs,
                     };
                     match what {
