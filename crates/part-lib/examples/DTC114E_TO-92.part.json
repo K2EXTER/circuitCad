@@ -1,0 +1,103 @@
+{
+  "name": "DTC114E",
+  "category": "トランジスタ",
+  "description": "抵抗入りトランジスタ (デジタルトランジスタ) NPN 50V 100mA、R1 = R2 = 10kΩ (TO-92, ピン1=GND 2=OUT 3=IN。秋月の DTC114EL)。入力にマイコンの出力を直接つなげ、外に抵抗が要らない。入力 3V 以上で ON、0.5V 以下で OFF。データシート (ROHM、同じ型の TO-92 は UTC) の表と図から作った等価モデル",
+  "prefix": "Q",
+  "footprint_name": "TO-92_inline",
+  "pins": [
+    {
+      "number": "3",
+      "name": "IN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "OUT",
+      "side": "top",
+      "kind": "passive"
+    },
+    {
+      "number": "1",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "passive"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.54,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "2",
+        "x": 0,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "3",
+        "x": 2.54,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "DTC114E",
+    "text": ".subckt DTC114E o i g\n* built-in bias resistors: R1 from the input to the base, R2 from the base to GND.\n* The table gives 10 kohm typ (7 to 13 kohm, R2/R1 0.8 to 1.2); the typical curves (Fig.2, Fig.3)\n* only agree with each other with R1 7.3 kohm and R2 8.2 kohm, so the model uses those.\nR1 i b 7.26k\nR2 b g 8.23k\n* the built-in transistor fitted to Fig.2 (OFF) and Fig.3 (IO vs II) together; RC from VO(on), TF from fT 250 MHz\nQ1 o b g QDTC\n.model QDTC NPN(IS=9.66e-15 BF=332 ISE=1.06e-16 NE=3.97 IKF=0.19 BR=1 RC=3 TF=6.4e-10 CJC=3e-12 CJE=5e-12 VAF=100)\n.ends DTC114E",
+    "pins": [
+      "2",
+      "3",
+      "1"
+    ],
+    "limits": [
+      "ROHM DTC114E series (Rev.005) の図と表 (25 °C) から作った等価モデルです。",
+      "中の抵抗は表の typ では R1 = R2 = 10 kΩ ですが、図 2 (OFF のときの出力電流) と図 3 (入力電流ごとの出力電流) は 10 kΩ では両方に合いません。図に合う R1 = 7.3 kΩ・R2 = 8.2 kΩ (表の範囲 7〜13 kΩ・比 0.8〜1.2 の中) にしました。入力の電流は表の typ で計算するより 3 割ほど多く出ます。",
+      "中のトランジスタは図 2 と図 3 にまとめて合わせました。図 3 は ±5 %、図 2 は ±28 % (図 2 の曲線は傾きが図 3 と合わないため)。",
+      "表の「DC current gain」は出力電流 ÷ 入力電流で、入力電流の一部は R2 に流れるので、中のトランジスタの増幅率より小さく見えます (5 mA で 30 以上)。",
+      "扱わないもの: 温度による変化、入力の負の電圧での保護、中の容量の詳しい値 (fT 250 MHz から TF だけ)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "ROHM DTC114E series データシート (20240909 Rev.005)"
+    }
+  },
+  "ratings": {
+    "v_max": 50,
+    "i_max": 0.1,
+    "p_max": 0.625,
+    "t_max": 150,
+    "rows": [
+      {
+        "name": "VCC",
+        "value": "50V"
+      },
+      {
+        "name": "IO",
+        "value": "50mA (中のトランジスタは 100mA)"
+      },
+      {
+        "name": "VIN",
+        "value": "−10〜+40V"
+      },
+      {
+        "name": "R1・R2",
+        "value": "10kΩ (7〜13kΩ)"
+      }
+    ]
+  },
+  "datasheet": "https://fscdn.rohm.com/en/products/databook/datasheet/discrete/transistor/digital/dtc114ee3-e.pdf"
+}

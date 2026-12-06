@@ -1,0 +1,126 @@
+{
+  "name": "MP4104",
+  "category": "トランジスタ",
+  "description": "NPN ダーリントン・トランジスタ 4 個入り 100V 4A (SIP-10, ピン1・10=E 2・4・6・8=B 3・5・7・9=C)。モーター・ソレノイド・ランプを 4 回路まとめて吸い込みで駆動。各回路にコレクタとエミッタの間のダイオード。データシート (東芝) の代表特性から作った等価モデル",
+  "prefix": "Q",
+  "footprint_name": "SIP-10_P2.54",
+  "pins": [
+    {
+      "number": "2",
+      "name": "B1",
+      "side": "left"
+    },
+    {
+      "number": "4",
+      "name": "B2",
+      "side": "left"
+    },
+    {
+      "number": "6",
+      "name": "B3",
+      "side": "left"
+    },
+    {
+      "number": "8",
+      "name": "B4",
+      "side": "left"
+    },
+    {
+      "number": "3",
+      "name": "C1",
+      "side": "right"
+    },
+    {
+      "number": "5",
+      "name": "C2",
+      "side": "right"
+    },
+    {
+      "number": "7",
+      "name": "C3",
+      "side": "right"
+    },
+    {
+      "number": "9",
+      "name": "C4",
+      "side": "right"
+    },
+    {
+      "number": "1",
+      "name": "E",
+      "side": "bottom"
+    },
+    {
+      "number": "10",
+      "name": "E",
+      "side": "bottom"
+    }
+  ],
+  "package": {
+    "type": "single_row",
+    "pins": 10,
+    "pitch": 2.54,
+    "pad_d": 1.6,
+    "drill": 0.8
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "MP4104",
+    "text": ".subckt MP4104 i1 i2 i3 i4 o1 o2 o3 o4 e e_2\nRe_2 e e_2 1m\nQA1 o1 i1 n1 QD\nQB1 o1 n1 e QP\nRX1 i1 n1 4500\nRY1 n1 e 300\nDP1 e o1 DD\nQA2 o2 i2 n2 QD\nQB2 o2 n2 e QP\nRX2 i2 n2 4500\nRY2 n2 e 300\nDP2 e o2 DD\nQA3 o3 i3 n3 QD\nQB3 o3 n3 e QP\nRX3 i3 n3 4500\nRY3 n3 e 300\nDP3 e o3 DD\nQA4 o4 i4 n4 QD\nQB4 o4 n4 e QP\nRX4 i4 n4 4500\nRY4 n4 e 300\nDP4 e o4 DD\n.model QD NPN(IS=4.661e-13 BF=1845 VAF=100 IKF=0.008309 ISE=1.798e-17 NE=1.200 BR=1.429 RB=15.84 RE=0.3884 RC=2.84 TF=2.653e-09)\n.model QP NPN(IS=4.661e-12 BF=1845 VAF=100 IKF=0.08309 ISE=1.798e-16 NE=1.200 BR=1.429 RB=1.584 RE=0.03884 RC=0.284 TF=2.653e-09)\n.model DD D(IS=1e-09 N=1.5 RS=0.05)\n.ends MP4104",
+    "pins": [
+      "2",
+      "4",
+      "6",
+      "8",
+      "3",
+      "5",
+      "7",
+      "9",
+      "1",
+      "10"
+    ],
+    "limits": [
+      "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: 東芝 MP4104 データシート (2006-10-26)。データシートとの比べは docs/models/transistors.md。",
+      "ダーリントン接続 (駆動の Q1、出力の Q2、内蔵の抵抗 R1 = 4500Ω・R2 = 300Ω。データシートの図の値) を 1 つの回路として解き、hFE – IC (VCE = 2 V) (2 個合わせた hFE)・IC – VBE (VCE = 2 V)、VCE(sat) – IC・VBE(sat) – IC (IC/IB = 500) (VBE、VBE(sat)、VCE(sat)) に、出力の Q2 の IS・BF・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。駆動の Q1 は同じ作りで 10 分の 1 の大きさと仮定しました (データシートに無い)。",
+      "4 回路が 1 つのパッケージに入っています (ベース i1〜i4、コレクタ o1〜o4、共通のエミッタ E)。どの回路も同じモデルです。COM へのクランプダイオードは無く、各回路のコレクタとエミッタの間のダイオードだけです。",
+      "容量: データシートに無いので入れていません。速さ: fT 60 MHz (表の fT の typ 60 MHz (VCE = 2 V、IC = 0.5 A)) から TF を決めました。Early 電圧 VAF 100 V は、IC – VCE の図の傾きは IB を決めたときの曲線で、ダーリントンの 2 段の効果が混じるので、仮に 100 V としました。コレクタとエミッタの間のダイオード: データシートに特性が無いので、TIP120 と同じ一般的な値を仮に置きました。",
+      "扱わないもの: 蓄積時間 (TR)、温度によるパラメータの変化はシミュレータの標準の式、二次降伏、耐圧・定格電流・許容損失を超えても壊れません。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "東芝 MP4104 データシート (2006-10-26)"
+    }
+  },
+  "ratings": {
+    "v_max": 100,
+    "i_max": 4,
+    "p_max": 2.0,
+    "t_max": 150,
+    "rows": [
+      {
+        "name": "VCEO",
+        "value": "100V"
+      },
+      {
+        "name": "IC (1 回路)",
+        "value": "4A (DC)・6A (パルス)"
+      },
+      {
+        "name": "IB",
+        "value": "0.5A"
+      },
+      {
+        "name": "許容損失",
+        "value": "2W (1 回路)・4W (4 回路の合計)",
+        "condition": "Ta = 25 °C"
+      },
+      {
+        "name": "熱抵抗 (接合–外気)",
+        "value": "31.3°C/W",
+        "condition": "4 回路動作"
+      }
+    ]
+  },
+  "datasheet": "https://toshiba.semicon-storage.com/info/docget.jsp?did=19451&prodName=MP4104"
+}

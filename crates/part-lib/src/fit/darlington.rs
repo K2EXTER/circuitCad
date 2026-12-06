@@ -6,7 +6,8 @@
 //!
 //! A driver array (ULN2003A) is read the way its data sheet gives it: an input resistor `rb` in front of the pair, the
 //! saturation voltage at fixed input currents (`sat_ib`), the input current against the input voltage with the output
-//! open (`input`), no hFE curve; `array` writes the channels with their clamp diodes to COM into one `.subckt`.
+//! open (`input`), no hFE curve; `array` writes the channels with their clamp diodes to COM into one `.subckt` (without `clamp`: separate
+//! Darlington chips in one package sharing the emitter, MP4104).
 
 use super::bjt::{P, ev};
 use super::num::{g, nelder_mead, ohms};
@@ -73,11 +74,17 @@ pub struct DarlingtonSpec {
 #[derive(Clone, Debug, Deserialize)]
 pub struct Array {
     pub channels: usize,
-    /// The clamp diode's `.model` parameters and where they come from.
-    pub clamp: (String, String),
+    /// The clamp diode's `.model` parameters and where they come from. None: separate chips in one package (MP4104),
+    /// no clamp, no COM pin and no substrate diode at the inputs; only the pair's own collector-emitter diode.
+    #[serde(default)]
+    pub clamp: Option<(String, String)>,
     /// The table's typical clamp forward voltage: (IF A, VF V), compared only.
     #[serde(default)]
     pub clamp_vf: Option<[f64; 2]>,
+    /// Pins of the common emitter (MP4104: 1 and 10). From the second on each is a port `e_2`, `e_3` … tied to `e`
+    /// by 1 mΩ inside, so either pin may be the one wired. 0 or 1: one `e`.
+    #[serde(default)]
+    pub e_pins: usize,
 }
 
 /// The pair's largest gain read: the hFE curve's top, or for a driver array the largest IC / II of its saturation points
@@ -321,9 +328,9 @@ pub fn fit(d: &DarlingtonSpec) -> Result<Out, String> {
         return Err("sat_ib は [IC A, 入力電流 A, VCE V]、input は [入力電圧 V, 入力電流 A] を 0 より大きい数で書いてください".into());
     }
     if let Some(a) = &d.array
-        && !(1..=16).contains(&a.channels)
+        && (!(1..=16).contains(&a.channels) || a.e_pins > 4)
     {
-        return Err("array の channels (回路の数) は 1〜16 にしてください".into());
+        return Err("array の channels (回路の数) は 1〜16、e_pins (エミッタのピンの数) は 4 までにしてください".into());
     }
     if !(d.r1 > 0.0 && d.r2 > 0.0 && d.area >= 1.0) {
         return Err("内蔵の抵抗 r1・r2 (Ω) と、大きさの比 area (1 以上) を入れてください".into());
@@ -379,7 +386,11 @@ pub fn fit(d: &DarlingtonSpec) -> Result<Out, String> {
         // the input's substrate diode e -> ik (the data sheet's block diagram)
         let ins: Vec<String> = (1..=a.channels).map(|k| format!("i{k}")).collect();
         let outs: Vec<String> = (1..=a.channels).map(|k| format!("o{k}")).collect();
-        let mut lines = vec![format!(".subckt {name} {} {} e com", ins.join(" "), outs.join(" "))];
+        let com = if a.clamp.is_some() { " com" } else { "" };
+        let more_e: Vec<String> = (2..=a.e_pins).map(|k| format!("e_{k}")).collect();
+        let more = more_e.iter().map(|e| format!(" {e}")).collect::<String>();
+        let mut lines = vec![format!(".subckt {name} {} {} e{more}{com}", ins.join(" "), outs.join(" "))];
+        lines.extend(more_e.iter().map(|e| format!("R{e} e {e} 1m")));
         for k in 1..=a.channels {
             let b = if d.rb.is_some() { format!("b{k}") } else { format!("i{k}") };
             if let Some(rb) = d.rb {
@@ -391,11 +402,16 @@ pub fn fit(d: &DarlingtonSpec) -> Result<Out, String> {
                 format!("RX{k} {b} n{k} {}", g(d.r1, 4)),
                 format!("RY{k} n{k} e {}", g(d.r2, 4)),
                 format!("DP{k} e o{k} DD"),
-                format!("DC{k} o{k} com DCL"),
-                format!("DI{k} e i{k} DD"),
             ]);
+            if a.clamp.is_some() {
+                lines.extend([format!("DC{k} o{k} com DCL"), format!("DI{k} e i{k} DD")]);
+            }
         }
-        lines.extend([card("QD", &q1, d.area), card("QP", &q2, 1.0), format!(".model DD D({})", d.diode.0), format!(".model DCL D({})", a.clamp.0), format!(".ends {name}")]);
+        lines.extend([card("QD", &q1, d.area), card("QP", &q2, 1.0), format!(".model DD D({})", d.diode.0)]);
+        if let Some(c) = &a.clamp {
+            lines.push(format!(".model DCL D({})", c.0));
+        }
+        lines.push(format!(".ends {name}"));
         lines.join("\n")
     } else {
         let (rb_line, b) = match d.rb {
@@ -447,10 +463,16 @@ pub fn fit(d: &DarlingtonSpec) -> Result<Out, String> {
     if let Some(a) = &d.array {
         limits.insert(
             2,
-            format!(
-                "{} 回路が 1 つのパッケージに入っています (入力 i1〜i{}、出力 o1〜o{}、共通のエミッタ E、COM)。どの回路も同じモデルです。各出力から COM へのクランプダイオード: {}。入力と出力には E からの寄生ダイオードもあります。",
-                a.channels, a.channels, a.channels, a.clamp.1
-            ),
+            match &a.clamp {
+                Some(c) => format!(
+                    "{} 回路が 1 つのパッケージに入っています (入力 i1〜i{}、出力 o1〜o{}、共通のエミッタ E、COM)。どの回路も同じモデルです。各出力から COM へのクランプダイオード: {}。入力と出力には E からの寄生ダイオードもあります。",
+                    a.channels, a.channels, a.channels, c.1
+                ),
+                None => format!(
+                    "{} 回路が 1 つのパッケージに入っています (ベース i1〜i{}、コレクタ o1〜o{}、共通のエミッタ E)。どの回路も同じモデルです。COM へのクランプダイオードは無く、各回路のコレクタとエミッタの間のダイオードだけです。",
+                    a.channels, a.channels, a.channels
+                ),
+            },
         );
     }
     let mut rows: Vec<Row> = vec![];
@@ -474,7 +496,7 @@ pub fn fit(d: &DarlingtonSpec) -> Result<Out, String> {
         let m = open_input(&q1, &q2, d.r1, d.r2, *ii, None).map_or(f64::NAN, |(vb, _)| vb + ii * d.rb.unwrap_or(0.0));
         rows.push(row("入力電圧", format!("入力電流 {} (出力は開放)", amps(*ii)), *vi, m, "V"));
     }
-    if let Some(Array { clamp_vf: Some([i, v]), clamp, .. }) = &d.array {
+    if let Some(Array { clamp_vf: Some([i, v]), clamp: Some(clamp), .. }) = &d.array {
         let p = super::card_params(&format!(".model X D({})", clamp.0), None).unwrap_or_default();
         let (is, n, rs) = (p.get("IS").copied().unwrap_or(1e-14), p.get("N").copied().unwrap_or(1.0), p.get("RS").copied().unwrap_or(0.0));
         let mut r = row("クランプ VF", format!("IF = {}", amps(*i)), *v, n * crate::diode::VT * (i / is + 1.0).ln() + i * rs, "V");

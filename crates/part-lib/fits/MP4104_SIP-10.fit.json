@@ -1,0 +1,139 @@
+{
+  "kind": "darlington",
+  "part": "MP4104_SIP-10",
+  "name": "MP4104",
+  "pnp": false,
+  "read": "2026-12-06",
+  "source": "東芝 MP4104 データシート (2006-10-26)",
+  "url": "https://toshiba.semicon-storage.com/info/docget.jsp?did=19451&prodName=MP4104",
+  "description": "NPN ダーリントン・トランジスタ 4 個入り 100V 4A (SIP-10, ピン1・10=E 2・4・6・8=B 3・5・7・9=C)。モーター・ソレノイド・ランプを 4 回路まとめて吸い込みで駆動。各回路にコレクタとエミッタの間のダイオード。データシート (東芝) の代表特性から作った等価モデル",
+  "r1": 4500.0,
+  "r2": 300.0,
+  "area": 10.0,
+  "figs": {
+    "hfe": "hFE – IC (VCE = 2 V)",
+    "on": "IC – VBE (VCE = 2 V)、VCE(sat) – IC・VBE(sat) – IC (IC/IB = 500)",
+    "cap": "—"
+  },
+  "hfe_vce": 2.0,
+  "on_vce": 2.0,
+  "sat_ratio": 500.0,
+  "ft": [
+    60000000.0,
+    "表の fT の typ 60 MHz (VCE = 2 V、IC = 0.5 A)"
+  ],
+  "vaf": [
+    100.0,
+    "IC – VCE の図の傾きは IB を決めたときの曲線で、ダーリントンの 2 段の効果が混じるので、仮に 100 V としました"
+  ],
+  "diode": [
+    "IS=1e-09 N=1.5 RS=0.05",
+    "データシートに特性が無いので、TIP120 と同じ一般的な値を仮に置きました"
+  ],
+  "hfe": [
+    [
+      0.1,
+      785
+    ],
+    [
+      0.3,
+      2291
+    ],
+    [
+      0.5,
+      3979
+    ],
+    [
+      0.7,
+      5115
+    ],
+    [
+      1.0,
+      7207
+    ],
+    [
+      1.5,
+      9110
+    ],
+    [
+      2.0,
+      9988
+    ],
+    [
+      3.0,
+      6200
+    ]
+  ],
+  "vbe_on": [
+    [
+      0.25,
+      1.269
+    ],
+    [
+      0.5,
+      1.312
+    ],
+    [
+      1.0,
+      1.409
+    ],
+    [
+      2.0,
+      1.588
+    ],
+    [
+      3.0,
+      1.759
+    ],
+    [
+      4.0,
+      1.916
+    ]
+  ],
+  "vbe_sat": [
+    [
+      0.3,
+      1.346
+    ],
+    [
+      1.0,
+      1.51
+    ],
+    [
+      2.0,
+      1.671
+    ],
+    [
+      3.0,
+      1.822
+    ]
+  ],
+  "vce_sat": [
+    [
+      0.2,
+      0.718
+    ],
+    [
+      1.0,
+      0.911
+    ],
+    [
+      2.0,
+      1.084
+    ],
+    [
+      3.0,
+      1.289
+    ]
+  ],
+  "array": {
+    "channels": 4,
+    "e_pins": 2
+  },
+  "remarks": [
+    "the equivalent circuit on page 1: four Darlington pairs, R1 about 4.5 kohm and R2 about 300 ohm, a diode from E to each collector, the emitters common (pins 1 and 10). Separate chips: no clamp to a COM pin and no substrate diode",
+    "hfe, vbe_on, vce_sat, vbe_sat: page 3, the 25 C (middle) curves read from the rendered page (2 px/pt) away from the grid lines. Points where the three temperatures cross (hFE at 4 A, VCE(sat) at 0.5 and 4 A, IC-VBE at 1.5 A) and the dashed (pulsed) parts are left out",
+    "the table: hFE 2000 min at 1.5 A and 1000 min at 3 A, VCE(sat) 1.5 V max and VBE(sat) 2.0 V max at 1.5 A / 3 mA, fT 60 MHz typ, Cob 30 pF typ (one point, not modelled)",
+    "area (the driver ten times smaller), VAF and the diode are assumptions (not in the data sheet), said in the limits"
+  ]
+}
