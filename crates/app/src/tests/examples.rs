@@ -4088,6 +4088,231 @@ fn write_buck_lm2596_example() {
     std::fs::write(root.join("buck_lm2596.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
 }
 
+/// Generates docs/examples/boost_mc34063.schjson and invert_mc34063.schjson: the MC34063A as a boost from 5 V to 12 V at 100 mA
+/// (CT 1 nF, 150 uH, RSC 0.47 Ohm, 180 Ohm to the driver, a 1N5819, 100 uF, R2 8.66 k and R1 1 k: 1.25 V x 9.66 = 12.1 V,
+/// sized with the data sheet's formulas) and as the data sheet's voltage-inverting converter (figure 8: 5 V to -12 V at
+/// 100 mA, CT 1500 pF, 88 uH, RSC 0.24 Ohm, R1 953, R2 8.2 k, the IC's GND on the output; 100 uF for the 1000 uF so it
+/// settles sooner). Both sheets open with 10 ms of transient at a 250 ns step:
+/// `cargo test -p app write_mc34063_examples -- --ignored`
+#[test]
+#[ignore]
+fn write_mc34063_examples() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let find = |n: &str| {
+        let (_, t) = part_lib::EXAMPLES.iter().find(|(k, _)| *k == n).unwrap_or_else(|| panic!("{n}"));
+        serde_json::from_str::<part_lib::PartDef>(t).unwrap()
+    };
+    let (ic, d) = (find("MC34063A_DIP-8"), find("1N5819_DO-41"));
+    let passive = |s: &mut sch_core::Schematic, kind: Kind, at: (i32, i32), value: &str, a: &str, b: &str| {
+        let i = s.add(kind, at, 1);
+        s.components[i].value = value.into();
+        let (p1, p2) = if kind == Kind::VSource { ("+", "-") } else { ("1", "2") };
+        label(s, i, p1, a);
+        label(s, i, p2, b);
+    };
+    for invert in [false, true] {
+        let mut s = sch_core::Schematic::default();
+        passive(&mut s, Kind::VSource, (0, 0), "5", "VIN", "GND");
+        passive(&mut s, Kind::Capacitor, (15, 0), "100u", "VIN", "GND");
+        passive(&mut s, Kind::Resistor, (30, -20), if invert { "0.24" } else { "0.47" }, "VIN", "IPK");
+        let u = s.add_custom(ic.symbol(), &ic.default_value(), &ic.footprint_name(), (60, 0), 0);
+        let low = if invert { "OUT" } else { "GND" };
+        let pins: [(&str, &str); 8] = if invert {
+            [("1", "IPK"), ("2", "SW"), ("3", "CT"), ("4", "OUT"), ("5", "FB"), ("6", "VIN"), ("7", "IPK"), ("8", "IPK")]
+        } else {
+            [("1", "SW"), ("2", "GND"), ("3", "CT"), ("4", "GND"), ("5", "FB"), ("6", "VIN"), ("7", "IPK"), ("8", "DRV")]
+        };
+        for (pin, net) in pins {
+            label(&mut s, u, pin, net);
+        }
+        passive(&mut s, Kind::Capacitor, (40, 25), if invert { "1.5n" } else { "1n" }, "CT", low);
+        let d1 = s.add_custom(d.symbol(), &d.default_value(), &d.footprint_name(), (90, 0), if invert { 1 } else { 0 });
+        if invert {
+            label(&mut s, d1, "K", "SW");
+            label(&mut s, d1, "A", "OUT");
+            passive(&mut s, Kind::Inductor, (85, 25), "88u", "SW", "GND");
+            passive(&mut s, Kind::Resistor, (125, 0), "953", "FB", "OUT");
+            passive(&mut s, Kind::Resistor, (125, -25), "8.2k", "GND", "FB");
+        } else {
+            label(&mut s, d1, "A", "SW");
+            label(&mut s, d1, "K", "OUT");
+            passive(&mut s, Kind::Resistor, (45, -40), "180", "IPK", "DRV");
+            passive(&mut s, Kind::Inductor, (75, -25), "150u", "IPK", "SW");
+            passive(&mut s, Kind::Resistor, (125, 0), "8.66k", "OUT", "FB");
+            passive(&mut s, Kind::Resistor, (125, 25), "1k", "FB", "GND");
+        }
+        passive(&mut s, Kind::Capacitor, (110, 0), "100u", if invert { "GND" } else { "OUT" }, if invert { "OUT" } else { "GND" });
+        passive(&mut s, Kind::Resistor, (140, 0), "120", "OUT", "GND");
+        let mut v = serde_json::to_value(&s).unwrap();
+        let settings = crate::schematic::SheetSettings { tran_stop: "10m".into(), tran_step: "250n".into(), tran_uic: true, ..Default::default() };
+        crate::schematic::with_settings(&mut v, &settings);
+        let name = if invert { "invert_mc34063.schjson" } else { "boost_mc34063.schjson" };
+        std::fs::write(root.join(name), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+    }
+}
+
+/// Generates docs/examples/jfet_amp.schjson: the MMBF5457 JFET as a common-source amplifier with self bias (no divider:
+/// the gate held at 0 V by 1 M, the source raised by its drain current through 680 ohm and bypassed by 100 uF), 4.7 k from
+/// 12 V to the drain, 10 mV of 1 kHz in through 1 uF. 10 ms of transient at 10 us:
+/// `cargo test -p app write_jfet_amp_example -- --ignored`
+#[test]
+#[ignore]
+fn write_jfet_amp_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let (_, t) = part_lib::EXAMPLES.iter().find(|(k, _)| *k == "MMBF5457_SOT-23").unwrap();
+    let q: part_lib::PartDef = serde_json::from_str(t).unwrap();
+    let mut s = sch_core::Schematic::default();
+    let two = |s: &mut sch_core::Schematic, kind: Kind, at: (i32, i32), value: &str, a: &str, b: &str| {
+        let i = s.add(kind, at, 1);
+        s.components[i].value = value.into();
+        let (p1, p2) = if matches!(kind, Kind::VSource) { ("+", "-") } else { ("1", "2") };
+        label(s, i, p1, a);
+        label(s, i, p2, b);
+    };
+    two(&mut s, Kind::VSource, (0, 0), "12", "VDD", "GND");
+    two(&mut s, Kind::VSource, (15, 15), "SIN(0 0.01 1k) AC 1", "SIG", "GND");
+    two(&mut s, Kind::Capacitor, (30, 0), "1u", "SIG", "G");
+    two(&mut s, Kind::Resistor, (40, 20), "1Meg", "G", "GND");
+    let u = s.add_custom(q.symbol(), &q.default_value(), &q.footprint_name(), (55, 0), 0);
+    for (pin, net) in [("1", "D"), ("2", "S"), ("3", "G")] {
+        label(&mut s, u, pin, net);
+    }
+    two(&mut s, Kind::Resistor, (65, -20), "4.7k", "VDD", "D");
+    two(&mut s, Kind::Resistor, (65, 20), "680", "S", "GND");
+    two(&mut s, Kind::Capacitor, (75, 20), "100u", "S", "GND");
+    two(&mut s, Kind::Capacitor, (85, -5), "1u", "D", "OUT");
+    two(&mut s, Kind::Resistor, (95, 10), "100k", "OUT", "GND");
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "10m".into(), tran_step: "10u".into(), ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("jfet_amp.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
+/// Generates docs/examples/charge_pump_icl7660.schjson: the ICL7660 making -5 V from +5 V as the data sheet's figure 11
+/// draws it (C1 10 uF from CAP+ to CAP-, C2 10 uF from GND to VOUT), loaded with 470 ohm (about 10 mA), LV and OSC open.
+/// 20 ms of transient at 2 us: `cargo test -p app write_charge_pump_example -- --ignored`
+#[test]
+#[ignore]
+fn write_charge_pump_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let (_, t) = part_lib::EXAMPLES.iter().find(|(k, _)| *k == "ICL7660_DIP-8").unwrap();
+    let ic: part_lib::PartDef = serde_json::from_str(t).unwrap();
+    let mut s = sch_core::Schematic::default();
+    let two = |s: &mut sch_core::Schematic, kind: Kind, at: (i32, i32), value: &str, a: &str, b: &str| {
+        let i = s.add(kind, at, 1);
+        s.components[i].value = value.into();
+        let (p1, p2) = if matches!(kind, Kind::VSource) { ("+", "-") } else { ("1", "2") };
+        label(s, i, p1, a);
+        label(s, i, p2, b);
+    };
+    two(&mut s, Kind::VSource, (0, 0), "5", "VCC", "GND");
+    let u = s.add_custom(ic.symbol(), &ic.default_value(), &ic.footprint_name(), (40, 0), 0);
+    for (pin, net) in [("2", "CAP+"), ("3", "GND"), ("4", "CAP-"), ("5", "VNEG"), ("8", "VCC")] {
+        label(&mut s, u, pin, net);
+    }
+    two(&mut s, Kind::Capacitor, (15, 25), "10u", "CAP+", "CAP-");
+    two(&mut s, Kind::Capacitor, (65, 25), "10u", "GND", "VNEG");
+    two(&mut s, Kind::Resistor, (80, 25), "470", "GND", "VNEG");
+    // LV open above 3.5 V (the data sheet: tying it to GND there can latch up) and OSC open for its own 10 kHz
+    let refdes = s.components[u].refdes.clone();
+    s.no_connects.extend([(refdes.clone(), "6".to_string()), (refdes, "7".to_string())]);
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "20m".into(), tran_step: "2u".into(), ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("charge_pump_icl7660.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
+/// Generates docs/examples/dual_supply.schjson: plus and minus 5 V for an op amp from two 9 V batteries in series (the middle
+/// is GND), the LM7805 on the plus side and the MC7905 on the minus side with the data sheets' capacitors (330 nF and 100 nF;
+/// 2.2 uF and 1 uF), and a TL072 inverting 1 V of 1 kHz by -3 (10 k and 30 k): its output swings both ways, to -3 V and +3 V,
+/// which a single supply could not do. 5 ms of transient at 5 us:
+/// `cargo test -p app write_dual_supply_example -- --ignored`
+#[test]
+#[ignore]
+fn write_dual_supply_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let find = |n: &str| {
+        let (_, t) = part_lib::EXAMPLES.iter().find(|(k, _)| *k == n).unwrap_or_else(|| panic!("{n}"));
+        serde_json::from_str::<part_lib::PartDef>(t).unwrap()
+    };
+    let mut s = sch_core::Schematic::default();
+    let two = |s: &mut sch_core::Schematic, kind: Kind, at: (i32, i32), value: &str, a: &str, b: &str| {
+        let i = s.add(kind, at, 1);
+        s.components[i].value = value.into();
+        let (p1, p2) = if matches!(kind, Kind::VSource) { ("+", "-") } else { ("1", "2") };
+        label(s, i, p1, a);
+        label(s, i, p2, b);
+    };
+    two(&mut s, Kind::VSource, (0, -20), "9", "BATP", "GND");
+    two(&mut s, Kind::VSource, (0, 20), "9", "GND", "BATN");
+    let pos = find("LM7805_TO-220");
+    let u1 = s.add_custom(pos.symbol(), &pos.default_value(), &pos.footprint_name(), (35, -20), 0);
+    for (pin, net) in [("1", "BATP"), ("2", "GND"), ("3", "VP")] {
+        label(&mut s, u1, pin, net);
+    }
+    let neg = find("MC7905_TO-220");
+    let u2 = s.add_custom(neg.symbol(), &neg.default_value(), &neg.footprint_name(), (35, 25), 0);
+    for (pin, net) in [("1", "GND"), ("2", "BATN"), ("3", "VN")] {
+        label(&mut s, u2, pin, net);
+    }
+    for (x, y, value, a, b) in [(20, -5, "330n", "BATP", "GND"), (50, -5, "100n", "VP", "GND"), (20, 40, "2.2u", "GND", "BATN"), (50, 40, "1u", "GND", "VN")] {
+        two(&mut s, Kind::Capacitor, (x, y), value, a, b);
+    }
+    two(&mut s, Kind::VSource, (70, 30), "SIN(0 1 1k)", "SIG", "GND");
+    two(&mut s, Kind::Resistor, (85, 0), "10k", "SIG", "INM");
+    let amp = find("TL072_SOIC-8");
+    let u3 = s.add_custom(amp.symbol(), &amp.default_value(), &amp.footprint_name(), (110, 0), 0);
+    for (pin, net) in [("1", "OUT"), ("2", "INM"), ("3", "GND"), ("4", "VN"), ("8", "VP")] {
+        label(&mut s, u3, pin, net);
+    }
+    two(&mut s, Kind::Resistor, (110, -25), "30k", "INM", "OUT");
+    two(&mut s, Kind::Resistor, (135, 15), "10k", "OUT", "GND");
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "5m".into(), tran_step: "5u".into(), ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("dual_supply.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
+/// Generates docs/examples/audio_lm386.schjson: the LM386 as the data sheet's figure 9-1 draws it (gain 20) on 6 V, a 440 Hz
+/// sine of 50 mV in through 10 uF, the output through 250 uF into an 8 Ohm speaker (a resistor), the 10 Ohm + 47 nF from the
+/// output to GND that keeps it stable, 10 uF on the bypass pin, and pins 1 and 8 brought out to a 10 uF that is not connected
+/// to pin 8 (joining it gives the gain of 200). The sheet opens with 30 ms of transient at a 5 us step:
+/// `cargo test -p app write_lm386_example -- --ignored`
+#[test]
+#[ignore]
+fn write_lm386_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let (_, t) = part_lib::EXAMPLES.iter().find(|(k, _)| *k == "LM386N-1_DIP-8").unwrap();
+    let ic: part_lib::PartDef = serde_json::from_str(t).unwrap();
+    let mut s = sch_core::Schematic::default();
+    let two = |s: &mut sch_core::Schematic, kind: Kind, at: (i32, i32), value: &str, a: &str, b: &str| {
+        let i = s.add(kind, at, 1);
+        s.components[i].value = value.into();
+        let (p1, p2) = if matches!(kind, Kind::VSource) { ("+", "-") } else { ("1", "2") };
+        label(s, i, p1, a);
+        label(s, i, p2, b);
+    };
+    two(&mut s, Kind::VSource, (0, 0), "6", "VS", "GND");
+    two(&mut s, Kind::VSource, (15, 0), "SIN(0 0.05 440) AC 1", "SRC", "GND");
+    two(&mut s, Kind::Capacitor, (30, -15), "10u", "SRC", "IN");
+    two(&mut s, Kind::Resistor, (30, 15), "10k", "IN", "GND");
+    let u = s.add_custom(ic.symbol(), &ic.default_value(), &ic.footprint_name(), (60, 0), 0);
+    for (pin, net) in [("1", "G1"), ("2", "GND"), ("3", "IN"), ("4", "GND"), ("5", "OUT"), ("6", "VS"), ("7", "BYP"), ("8", "G8")] {
+        label(&mut s, u, pin, net);
+    }
+    two(&mut s, Kind::Capacitor, (40, 35), "10u", "BYP", "GND");
+    two(&mut s, Kind::Capacitor, (55, 35), "10u", "G1", "NC");
+    two(&mut s, Kind::Capacitor, (80, 30), "100n", "VS", "GND");
+    two(&mut s, Kind::Resistor, (95, 15), "10", "OUT", "ZB");
+    two(&mut s, Kind::Capacitor, (95, 35), "47n", "ZB", "GND");
+    two(&mut s, Kind::Capacitor, (110, -15), "250u", "OUT", "SPK");
+    two(&mut s, Kind::Resistor, (125, 0), "8", "SPK", "GND");
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "30m".into(), tran_step: "5u".into(), ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("audio_lm386.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
 /// Generates docs/examples/motor_drv8833.schjson: a DC motor (4 Ohm and 1 mH) on the TI DRV8833's bridge A from 6 V, driven
 /// forward (0 to 2 ms), braked (2 to 3 ms, both inputs high), reversed (3 to 5 ms) and let coast (5 to 6 ms) by two PULSE
 /// sources. AISEN goes to GND through 0.2 Ohm, so the chopping holds the current near 1 A (6 V / 4.36 Ohm would be 1.4 A). The

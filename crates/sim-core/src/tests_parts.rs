@@ -95,6 +95,30 @@ fn the_p_channel_mosfet_is_a_high_side_switch() {
     assert!(run(5.0) < 1e-3, "off");
 }
 
+/// The MMBF5457 JFET has the data sheet's typical IDSS (3 mA at VDS 15 V), 100 uA at VGS -2.5 V, is off past its
+/// pinch-off, and its gate conducts when driven forward (the junction the J element alone does not have).
+#[test]
+fn the_jfet_has_its_idss_and_pinch_off_and_a_gate_junction() {
+    let def = part("MMBF5457");
+    let run = |vg: f64, rg: f64| {
+        let mut c = Circuit::new();
+        vs(&mut c, "Vdd", "vdd", "0", 15.0);
+        vs(&mut c, "Vg", "vg", "0", vg);
+        res(&mut c, "Rg", "vg", "g", rg);
+        res(&mut c, "Rd", "vdd", "d", 10.0);
+        place(&mut c, &def, "Q1", &[("1", "d"), ("2", "0"), ("3", "g")]);
+        let r = dc_op(&c).unwrap();
+        ((15.0 - v(&r, "d")) / 10.0, v(&r, "g"))
+    };
+    let (idss, _) = run(0.0, 1.0);
+    assert!((idss - 3e-3).abs() < 0.05e-3, "IDSS {idss}");
+    let (i, _) = run(-2.5, 1.0);
+    assert!((i - 100e-6).abs() < 5e-6, "at -2.5 V: {i}");
+    assert!(run(-3.5, 1.0).0 < 1e-8, "pinched off");
+    let (_, vg) = run(5.0, 10e3);
+    assert!((0.4..0.8).contains(&vg), "the gate junction holds the gate at {vg} V");
+}
+
 #[test]
 fn bipolar_parts_have_their_stated_gain_and_pinout() {
     // (part, pin of C, pin of B, pin of E, the range of hFE from the model)

@@ -1,0 +1,135 @@
+{
+  "name": "ICL7660",
+  "category": "電源IC",
+  "description": "電源の +V から −V を作るチャージポンプ 1.5〜10V・出力抵抗 55Ω (DIP-8, ピン1=NC 2=CAP+ 3=GND 4=CAP− 5=VOUT 6=LV 7=OSC 8=V+)。コンデンサ 2 つ (CAP+ と CAP− の間・GND と VOUT の間に 10µF) だけで、5V から約 −5V (数十 mA まで) を作る。オペアンプのマイナスの電源などに。データシートの値から作った、スイッチを入り切りする動作モデル",
+  "prefix": "U",
+  "footprint_name": "DIP-8_W7.62",
+  "pins": [
+    {
+      "number": "8",
+      "name": "V+",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "CAP+",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "4",
+      "name": "CAP-",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "7",
+      "name": "OSC",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "6",
+      "name": "LV",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "5",
+      "name": "VOUT",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "1",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "3",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "ICL7660",
+    "text": ".subckt ICL7660 capp gnd capm vout lv osc vp\n* supply current 170 uA at 5 V, in proportion to the supply\nBq vp gnd I=3.4e-05*V(vp,gnd)\n* LV (the regulator inside bypassed) is not modelled\nRlv lv gnd 10Meg\n* the oscillator: 12 pF inside and the OSC pin's capacitance between V+/3 and 2V+/3; the pump at 5 kHz with nothing on OSC\nCint osc gnd 1.20301e-11\nBosc gnd osc I=4.01003e-08*V(vp,gnd)*(2*V(st,gnd)-1)\nRosc osc gnd 1G\nBst gnd st I=1m*(step(V(vp,gnd)/3-V(osc,gnd),0.002)*(1-V(st,gnd))-step(V(osc,gnd)-2*V(vp,gnd)/3,0.002)*V(st,gnd))+0.4m*(V(st,gnd)-0.5)*V(st,gnd)*(1-V(st,gnd))\nCst st gnd 20p\nRst st gnd 1G\n* the switches: 3.115 Ω + 14.65 Ω / (V+ - 0.934 V) each (6.718 Ω at 5 V); S1 V+ to CAP+ and S3 CAP- to GND while the latch is set, S2 CAP+ to GND and S4 CAP- to VOUT while not\nBs1 vp capp I=V(vp,capp)*(max(V(vp,gnd)-0.93375,0)/(3.11505*max(V(vp,gnd)-0.93375,0)+14.6517))*V(st,gnd)\nBs3 capm gnd I=V(capm,gnd)*(max(V(vp,gnd)-0.93375,0)/(3.11505*max(V(vp,gnd)-0.93375,0)+14.6517))*V(st,gnd)\nBs2 capp gnd I=V(capp,gnd)*(max(V(vp,gnd)-0.93375,0)/(3.11505*max(V(vp,gnd)-0.93375,0)+14.6517))*(1-V(st,gnd))\nBs4 capm vout I=V(capm,vout)*(max(V(vp,gnd)-0.93375,0)/(3.11505*max(V(vp,gnd)-0.93375,0)+14.6517))*(1-V(st,gnd))\nRcp capp gnd 100Meg\nRcm capm gnd 100Meg\nRvo vout gnd 100Meg\n.ends ICL7660",
+    "pins": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "Renesas ICL7660 データシート FN3072 の電気的特性 の値から作った、実際にスイッチを入り切りする動作モデルです (発振 10 kHz、ポンプはその半分の 5 kHz)。CAP+ と CAP− の間のコンデンサ (C1) を、V+ と GND の間で充電し、GND と VOUT の間へつなぎ替えるので、VOUT は −V+ に近づきます。出力の抵抗・リップル・コンデンサの大きさの効き目は回路から出ます。",
+      "表に無い値は図から: 出力抵抗と電源電圧は図 2 (1.5 V で 230 Ω、2 V 140、3 V 83、4 V 65、5 V 55、6 V 50、8 V 46。目で)、OSC のコンデンサと周波数は図 5 (10 pF で 5.5 kHz、30 pF 2.8 kHz、100 pF 1 kHz、1000 pF 110 Hz、10000 pF 14 Hz。目で)。",
+      "スイッチ 4 つの抵抗は 1 つ 3.115 Ω + 14.65 Ω ÷ (V+ − 0.934 V) (5 V で 6.718 Ω)。データシートの出力抵抗と電源電圧の図 (10 µF で測ったもの) に合わせました。OSC ピンのコンデンサは中の 12 pF に足され、周波数を下げます。",
+      "扱わないもの: LV ピン (中のレギュレータを使わない設定) の効き目、OSC ピンを外のクロックで動かすとき (実物は外のクロックの半分の周波数でポンプしますが、このモデルは同じ周波数になります)、VOUT が GND より上がったときのラッチアップ、温度による変化。",
+      "時間刻みは 1 周期の 1/100 以下 (5 kHz なら 2 µs) にしてください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Renesas (Intersil) ICL7660, ICL7660A データシート FN3072 Rev.7.00 (2010-10-05) の電気的特性 (V+ = 5 V・25 °C の typ) と図 2・5"
+    }
+  },
+  "ratings": {
+    "v_max": 10.5,
+    "rows": [
+      {
+        "name": "電源電圧 V+",
+        "value": "1.5〜10V (3.5V 以下は LV を GND に)"
+      },
+      {
+        "name": "出力抵抗",
+        "value": "55Ω (5V・20mA、最大 100Ω)"
+      },
+      {
+        "name": "発振",
+        "value": "10kHz (OSC 開放。ポンプは 5kHz)"
+      },
+      {
+        "name": "電源電流",
+        "value": "170µA (5V・無負荷、最大 500µA)"
+      },
+      {
+        "name": "許容損失",
+        "value": "50°C から 5.5mW/°C で下げる"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "C1",
+      "kind": "C",
+      "value": "10u",
+      "pin": "2",
+      "to": "4",
+      "note": "ポンプのコンデンサ (CAP+ が +)"
+    },
+    {
+      "name": "C2",
+      "kind": "C",
+      "value": "10u",
+      "pin": "3",
+      "to": "5",
+      "note": "出力のコンデンサ (GND が +、VOUT が −)"
+    }
+  ],
+  "datasheet": "https://www.renesas.com/us/en/document/dst/icl7660-datasheet"
+}

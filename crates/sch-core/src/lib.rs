@@ -1294,7 +1294,7 @@ impl CustomSymbol {
             "crystal" if on(PinSide::Left) == 1 && on(PinSide::Right) == 1 && (self.pins.len() == 2 || (self.pins.len() == 4 && on(PinSide::Bottom) == 2)) => Some((0, 1)),
             // a common-mode choke: two leads a side, the windings 4 wide between leads one grid step long
             "cmchoke" if self.pins.len() == 4 && on(PinSide::Left) == 2 && on(PinSide::Right) == 2 => Some((1, 1)),
-            "npn" | "pnp" | "nmos" | "pmos" if self.pins.len() == 3 && on(PinSide::Left) == 1 && on(PinSide::Top) == 1 && on(PinSide::Bottom) == 1 => Some((0, 0)),
+            "npn" | "pnp" | "nmos" | "pmos" | "njf" | "pjf" if self.pins.len() == 3 && on(PinSide::Left) == 1 && on(PinSide::Top) == 1 && on(PinSide::Bottom) == 1 => Some((0, 0)),
             _ => None,
         }
     }

@@ -29,9 +29,18 @@ pub fn to_spice(s: &Schematic, title: &str) -> String {
 pub fn to_spice_for(s: &Schematic, title: &str, dialect: Dialect) -> String {
     let s = &*s.flat();
     let mut pin_node: HashMap<(String, String), String> = HashMap::new();
+    // two nets the characters turn into one name (CAP+ and CAP- both CAP_) get a number each after the first
+    let mut used: BTreeSet<String> = BTreeSet::new();
     for n in extract(s) {
+        let base = node(&n.name);
+        let mut name = base.clone();
+        let mut k = 2;
+        while base != "0" && !used.insert(name.to_ascii_lowercase()) {
+            name = format!("{base}_{k}");
+            k += 1;
+        }
         for p in &n.pins {
-            pin_node.insert((p.refdes.clone(), p.pin.clone()), node(&n.name));
+            pin_node.insert((p.refdes.clone(), p.pin.clone()), name.clone());
         }
     }
     let nd = |r: &str, p: &str| pin_node.get(&(r.to_string(), p.to_string())).cloned().unwrap_or_else(|| format!("NC_{r}_{p}"));

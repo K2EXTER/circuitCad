@@ -227,6 +227,20 @@ fn spice_deck() {
     assert!(d.contains("R2 ") && d.trim_end().ends_with(".end"));
 }
 
+/// Two nets whose names turn into one SPICE name (CAP+ and CAP-) stay two nodes in the deck.
+#[test]
+fn spice_keeps_nets_apart_that_spell_the_same() {
+    let mut s = Schematic::default();
+    let r = s.add(Kind::Resistor, (0, 0), 0);
+    let p = s.components[r].pins();
+    s.labels.push(Label { pos: p[0].1, text: "CAP+".into() });
+    s.labels.push(Label { pos: p[1].1, text: "CAP-".into() });
+    let d = to_spice(&s, "two");
+    let line = d.lines().find(|l| l.starts_with("R1 ")).unwrap();
+    let w: Vec<&str> = line.split_whitespace().collect();
+    assert_ne!(w[1], w[2], "{line}");
+}
+
 fn opamp() -> CustomSymbol {
     let pin = |n: &str, name: &str, side| SymPin { unit: 0, number: n.into(), name: name.into(), side, sim_only: false, gap: 0, kind: None };
     CustomSymbol {

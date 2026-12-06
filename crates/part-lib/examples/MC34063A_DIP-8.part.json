@@ -1,0 +1,138 @@
+{
+  "name": "MC34063A",
+  "category": "レギュレータ",
+  "description": "DC-DC コンバータの制御 IC 3〜40V・スイッチ 1.5A・100kHz まで (DIP-8, ピン1=SC スイッチのコレクタ 2=SE スイッチのエミッタ 3=CT タイミングのコンデンサ 4=GND 5=FB 比べる入力 6=VCC 7=Ipk 電流の検出 8=DC ドライバのコレクタ)。昇圧・降圧・反転 (負電圧) のどれにも組める定番。CT のコンデンサで周波数、FB の分圧で出力の電圧 (1.25V で比べる)、VCC と Ipk の間の抵抗で電流制限 (0.3V)。データシートの値から作った、スイッチを入り切りする動作モデル",
+  "prefix": "U",
+  "footprint_name": "DIP-8_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "SC",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "SE",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "8",
+      "name": "DC",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "5",
+      "name": "FB",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "CT",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "7",
+      "name": "IPK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "MC34063A",
+    "text": ".subckt MC34063A sc se ct gnd fb vcc ipk dc\n* supply current 2.46 mA\nBq vcc gnd I=0.00246*tanh(V(vcc,gnd))\n* the oscillator: CT charged by 35 uA and discharged by 220 uA between 0.75 V and 1.665 V (33 kHz with 1 nF)\nBst gnd st I=1m*(step(0.75-V(ct,gnd),0.002)*(1-V(st,gnd))-step(V(ct,gnd)-1.66503,0.002)*V(st,gnd))\nCst st gnd 20p\nRst st gnd 1G\n* the current limit: VCC - Ipk above 0.3 V charges CT fast and ends the on-time\nBct gnd ct I=V(st,gnd)*(3.5e-05+2m*step(V(vcc,ipk)-0.3,0.005))-(1-V(st,gnd))*0.00022\nRct ct gnd 1G\nRipk vcc ipk 100Meg\n* the reference's difference from part to part (0 V; the variation analyses move it over the data sheet's range)\nVtol vt gnd DC 0\n* spread Vtol -0.025 0.025 vout (data sheet: 1.225 to 1.275 V)\n* the comparator: the switch may turn on while CT charges if FB is below 1.25 V; held on to the end of the charge\nBset set gnd V=V(st,gnd)*step(1.25+V(vt,gnd)-V(fb,gnd),0.002)\nBq1 gnd q I=1m*(V(set,gnd)*(1-V(q,gnd))-(1-V(st,gnd))*V(q,gnd))\nCq q gnd 20p\nRq q gnd 1G\nRfb fb gnd 100Meg\n* the driver's base: 2 mA from VCC while the latch is set, up to 0.176 V below VCC\nBdrv vcc b2 I=0.002*V(q,gnd)\nBcl hc gnd V=V(vcc,gnd)--0.199022\nDcl b2 hc DCL\nRb2 b2 b1 10k\nQ2 dc b2 b1 QDRV\nQ1 sc b1 se QSW\nRbe b1 se 100\n.model DCL D(IS=1e-09 N=1)\n.model QSW NPN(IS=2.689e-12 BF=75 BR=22.61 RC=0.425)\n.model QDRV NPN(IS=1.345e-13 BF=75 BR=22.61 RC=16.38)\n.ends MC34063A",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "TI MC34063A データシート SLLS636N の 7.5〜7.8 節 の値から作った、実際にスイッチを入り切りする動作モデルです (比べる電圧 1.25 V、CT の充電 35 µA・放電 220 µA、電流制限の検出 0.3 V)。昇圧・降圧・反転 (負電圧) のどの回路に組んでも、デューティ、コイルの電流、出力のリップルが波形に出ます。",
+      "表に無い値は図から: エミッタ接地・ダーリントンの 0.2 A の点は図 3 (25 °C) の 0.11 V と 0.77 V、エミッタフォロワは図 2 の 1.39 V (0.2 A)・1.53 V (1 A)、電源電流は図 4 の 2.46 mA (VCC 5 V、表は最大 4 mA だけ)。CT の下のしきい値 0.75 V、ドライバのベースの電流 2 mA とドライバの大きさ (出力のトランジスタの 1/20) はデータシートに無いので仮に置いた。",
+      "制御はデータシートの図のとおり、CT が充電している間に FB が 1.25 V より低ければスイッチを入れ、充電の終わりまで入れたままにします (誤差アンプは無く、出力のリップルで入り切りします)。Ipk の電圧 (VCC − Ipk) が 0.3 V を越えると CT を急いで充電して、その周期のオンを早く終えます。",
+      "スイッチはデータシートのブロック図のとおり、出力のトランジスタ (SC・SE) とドライバ (DC) の 2 つです。DC を SC につなぐ (ダーリントン)、DC を抵抗で VCC へ (エミッタ接地)、DC と SC を VCC へ (エミッタフォロワ、降圧) のつなぎ方で、それぞれの飽和電圧になります。",
+      "扱わないもの: スイッチの切り替わりの時間と蓄積時間 (データシートの注の 2 µs)、電源電圧が低いときの止まり方、比べる電圧の入力のバイアス電流、温度による変化。",
+      "時間刻みは 1 周期の 1/200 以下 (33 kHz なら 152 ns) にしてください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI MC33063A/MC34063A データシート SLLS636N (2015-01 改訂) の 7.5〜7.8 節 (25 °C の typ) と図 2〜4"
+    }
+  },
+  "ratings": {
+    "v_max": 40,
+    "i_max": 1.5,
+    "rows": [
+      {
+        "name": "電源電圧 VCC",
+        "value": "3〜40V"
+      },
+      {
+        "name": "スイッチの電流",
+        "value": "1.5A (ピーク、最大定格)"
+      },
+      {
+        "name": "周波数",
+        "value": "100kHz まで (CT 1nF で 33kHz)"
+      },
+      {
+        "name": "比べる電圧",
+        "value": "1.25V (1.225〜1.275V)"
+      },
+      {
+        "name": "電流制限の検出",
+        "value": "VCC − Ipk = 0.3V"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CT",
+      "kind": "C",
+      "value": "1n",
+      "pin": "3",
+      "to": "GND",
+      "note": "タイミングのコンデンサ。1nF で約 33kHz"
+    },
+    {
+      "name": "CIN",
+      "kind": "C",
+      "value": "100u",
+      "pin": "6",
+      "to": "GND",
+      "note": "入力のコンデンサ (応用回路は 100µF)"
+    }
+  ],
+  "datasheet": "https://www.ti.com/lit/ds/symlink/mc34063a.pdf"
+}

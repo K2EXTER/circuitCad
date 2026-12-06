@@ -7,6 +7,7 @@
 //! are series references (`reference`) and SET-pin LDOs (`setldo`, P6).
 //! Details: `docs/code-notes/part-lib.md`.
 
+pub mod audioamp;
 mod bjt;
 pub mod buck;
 pub mod buck_vm;
@@ -15,6 +16,8 @@ mod darlington;
 mod diode;
 mod edit;
 pub mod emi;
+pub mod chargepump;
+pub mod gated;
 pub mod hbridge;
 mod mos;
 pub mod num;
@@ -26,6 +29,7 @@ pub mod setldo;
 pub mod simple;
 pub mod triac;
 
+pub use audioamp::AudioAmpSpec;
 pub use bjt::BjtSpec;
 pub use buck::BuckSpec;
 pub use buck_vm::BuckVmSpec;
@@ -34,6 +38,8 @@ pub use darlington::DarlingtonSpec;
 pub use diode::DiodeSpec;
 pub use edit::write_part;
 pub use emi::{BeadSpec, CmChokeSpec};
+pub use chargepump::ChargePumpSpec;
+pub use gated::GatedSpec;
 pub use hbridge::HBridgeSpec;
 pub use triac::TriacSpec;
 pub use mos::{Caps, MosSpec};
@@ -48,7 +54,7 @@ use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 /// What was read off one part's data sheet. `kind` picks the model: "diode", "bjt", "mos", "darlington", "photodiode",
-/// "optocoupler", "opamp", "comparator", "regulator", "shunt", "reference", "setldo", "buck", "buckvm" (a voltage-mode buck with a catch diode), "hbridge" (a motor driver), "triac" (a triac or a phototriac coupler), "ntc", "crystal", "tvs", "zener" (a zener from its table alone; one from its typical curves is a "diode"), "relay", "bead" (a ferrite bead) or
+/// "optocoupler", "opamp", "comparator", "audioamp" (an audio power amplifier, LM386), "regulator", "shunt", "reference", "setldo", "buck", "buckvm" (a voltage-mode buck with a catch diode), "gated" (a gated-oscillator DC-DC controller, MC34063A), "chargepump" (a switched-capacitor converter, ICL7660), "hbridge" (a motor driver), "triac" (a triac or a phototriac coupler), "ntc", "crystal", "tvs", "zener" (a zener from its table alone; one from its typical curves is a "diode"), "relay", "bead" (a ferrite bead) or
 /// "cmchoke" (a common-mode choke).
 #[derive(Clone, Debug, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
@@ -61,12 +67,15 @@ pub enum Spec {
     Optocoupler(opto::OptocouplerSpec),
     Opamp(opamp::OpampSpec),
     Comparator(comparator::ComparatorSpec),
+    AudioAmp(audioamp::AudioAmpSpec),
     Regulator(regulator::RegulatorSpec),
     Shunt(regulator::ShuntSpec),
     Reference(reference::ReferenceSpec),
     SetLdo(setldo::SetLdoSpec),
     Buck(buck::BuckSpec),
     BuckVm(buck_vm::BuckVmSpec),
+    Gated(gated::GatedSpec),
+    ChargePump(chargepump::ChargePumpSpec),
     HBridge(hbridge::HBridgeSpec),
     Triac(triac::TriacSpec),
     Ntc(simple::NtcSpec),
@@ -170,12 +179,15 @@ impl Spec {
             Spec::Optocoupler(s) => &s.common,
             Spec::Opamp(s) => &s.common,
             Spec::Comparator(s) => &s.common,
+            Spec::AudioAmp(s) => &s.common,
             Spec::Regulator(s) => &s.common,
             Spec::Shunt(s) => &s.common,
             Spec::Reference(s) => &s.common,
             Spec::SetLdo(s) => &s.common,
             Spec::Buck(s) => &s.common,
             Spec::BuckVm(s) => &s.common,
+            Spec::Gated(s) => &s.common,
+            Spec::ChargePump(s) => &s.common,
             Spec::HBridge(s) => &s.common,
             Spec::Triac(s) => &s.common,
             Spec::Ntc(s) => &s.common,
@@ -190,7 +202,7 @@ impl Spec {
 
     pub fn load(path: &Path) -> Result<Spec, String> {
         let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
-        serde_json::from_str(&text).map_err(|e| format!("{}: {e} (kind は diode / bjt / mos / darlington / photodiode / optocoupler / opamp / comparator / regulator / shunt / reference / setldo / buck / buckvm / hbridge / triac / ntc / crystal / tvs / zener / relay / bead / cmchoke。形は crates/part-lib/fits/ の例を見てください)", path.display()))
+        serde_json::from_str(&text).map_err(|e| format!("{}: {e} (kind は diode / bjt / mos / darlington / photodiode / optocoupler / opamp / comparator / audioamp / regulator / shunt / reference / setldo / buck / buckvm / gated / chargepump / hbridge / triac / ntc / crystal / tvs / zener / relay / bead / cmchoke。形は crates/part-lib/fits/ の例を見てください)", path.display()))
     }
 }
 
@@ -264,12 +276,15 @@ pub fn fit(spec: &Spec) -> Result<Fitted, String> {
         Spec::Optocoupler(s) => opto::fit_optocoupler(s)?,
         Spec::Opamp(s) => opamp::fit(s)?,
         Spec::Comparator(s) => comparator::fit(s)?,
+        Spec::AudioAmp(s) => audioamp::fit_audioamp(s)?,
         Spec::Regulator(s) => regulator::fit_regulator(s)?,
         Spec::Shunt(s) => regulator::fit_shunt(s)?,
         Spec::Reference(s) => reference::fit_reference(s)?,
         Spec::SetLdo(s) => setldo::fit_setldo(s)?,
         Spec::Buck(s) => buck::fit_buck(s)?,
         Spec::BuckVm(s) => buck_vm::fit_buck_vm(s)?,
+        Spec::Gated(s) => gated::fit_gated(s)?,
+        Spec::ChargePump(s) => chargepump::fit_chargepump(s)?,
         Spec::HBridge(s) => hbridge::fit_hbridge(s)?,
         Spec::Triac(s) => triac::fit_triac(s)?,
         Spec::Ntc(s) => simple::fit_ntc(s)?,

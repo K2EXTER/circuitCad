@@ -1,0 +1,93 @@
+{
+  "name": "LM337",
+  "category": "レギュレータ",
+  "description": "LM337 三端子の負の可変レギュレータ −1.2〜−37V 1.5A (TO-220, ピン1=ADJ 2=IN (放熱板も) 3=OUT)。LM317 の負の版で、出力 = −1.25V × (1 + R2 ÷ R1) (R1 は OUT と ADJ の間、R2 は ADJ と GND の間)。データシートの typ から作った等価モデル",
+  "prefix": "U",
+  "footprint_name": "TO-220-3",
+  "pins": [
+    {
+      "number": "2",
+      "name": "IN",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "3",
+      "name": "OUT",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "1",
+      "name": "ADJ",
+      "side": "bottom",
+      "kind": "input"
+    }
+  ],
+  "package": {
+    "type": "single_row",
+    "pins": 3,
+    "pitch": 2.54,
+    "pad_d": 2.0,
+    "drill": 1.1
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "LM337",
+    "text": ".subckt LM337_P in adj out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa adj in adj 1\nRlf lfa lf 1.59Meg\nClf lf adj 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz adj 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt adj DC 0\n* spread Vtol.X1 -0.037 0.037 vref (data sheet: 1.213 to 1.287 V)\nBtgt t0 adj V=1.25+0*(V(lf,adj)-6.25)+0.000125*(V(in,adj)-6.25)+V(vt,adj)\nEn tgt t0 nz adj 92.1526\n* the ceiling the input leaves (the dropout)\nBdo ind adj V=V(in,adj)-1.6-0.397483*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 adj tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 adj 1k\nEy1 y1 adj yh1 adj 0.001\nEc1 c1 adj tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u adj V=(V(c1,adj)-V(out,adj))/0.00251678\nBlim cl adj V=limit(2.2+-0.072*(V(in,adj)-V(out,adj)-15),0.4,2.2)\nEx2 xh2 adj u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 adj 1k\nEy2 y2 adj yh2 adj 0.001\nEc2 uc adj u y2 1\nBc2 c2 adj V=V(out,adj)+0.00251678*V(uc,adj)\n* output through the load regulation's resistance; the output current comes from the input (both ways, as the earlier\n* bundled models did: a dead or reversed input then leaves the output near 0 V)\nEo o adj c2 adj 1\nVs o os DC 0\nRo os out 0.00251678\nBin in adj I=I(Vs)\n* adjustment pin current (out of ADJ)\nIadj in adj DC 6.5e-05\n* spread Iadj.X1 6.5e-05 0.0001 iadj (data sheet: typ 65 uA, max 100 uA; no min, so from typ)\n.model DREG D(IS=1e-12 N=1)\n.ends LM337_P\n.subckt LM337 in adj out\n* a negative regulator: the positive LM337_P with every voltage and current turned over around adj\nBmi xi adj V=-V(in,adj)\nVsi xi mi DC 0\nBin adj in I=I(Vsi)\nBmo xo adj V=-V(mo,adj)\nVso out xo DC 0\nBml mo adj I=I(Vso)\nX1 mi adj mo LM337_P\n.ends LM337",
+    "pins": [
+      "2",
+      "1",
+      "3"
+    ],
+    "limits": [
+      "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: TI LM337 データシート SLVS047L の 7.5 節。データシートとの比べは docs/models/regulators.md。",
+      "負の電圧のレギュレータです。正のレギュレータのモデルを、GND (ADJ) を中心に電圧と電流を全部裏返して使っています (入力・出力の電圧と、IN から出ていく電流、GND (ADJ) に入る電流が負の向き)。",
+      "再現しているもの: 基準 1.25 V (OUT − ADJ)、ADJ の電流 65 µA、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、電流制限 (入出力の差が大きいほど減る: 差 15 V で 2.2 A、40 V 以上で 400 mA)、リップル除去 60 dB (120 Hz、出力 10 V の設定で。どの周波数でも同じとした)、出力雑音 375.188 nV/√Hz (平ら)。",
+      "データシートの表に無い値: ドロップアウトは表にも図にも無いので、LM317 と同じ 1.6 V + 0.4 Ω × 電流 と仮に置いた。電流制限は表のピーク電流 2.2 A (差 15 V 以下) と 0.4 A (差 40 V) を直線でつないだ。",
+      "部品ごとの違い (基準電圧 1.213〜1.287 V はデータシートの min と max、ADJ の電流 65〜100 µA は typ〜max。min は無い) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+      "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性、出力に電流を押し込まれたとき (実物は吸い込めないが、このモデルは出力抵抗を通して吸い込む)、最小負荷電流 (2.5 mA)。",
+      "最終の確認は、メーカーの公式モデルで行ってください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LM237/LM337 データシート SLVS047L (2015-01 改訂) の 7.5 節 (|VI − VO| = 5 V、IO = 0.5 A、TJ = 25 °C の typ)"
+    }
+  },
+  "ratings": {
+    "v_max": 40,
+    "i_max": 1.5,
+    "rows": [
+      {
+        "name": "基準電圧 (OUT − ADJ)",
+        "value": "−1.25V (−1.213〜−1.287V)"
+      },
+      {
+        "name": "入出力の差",
+        "value": "−3〜−40V"
+      },
+      {
+        "name": "最小の負荷電流",
+        "value": "2.5mA (代表)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CI",
+      "kind": "C",
+      "value": "1u",
+      "pin": "2",
+      "to": "GND",
+      "note": "データシートの試験は入力に 0.1µF・出力に 1µF"
+    },
+    {
+      "name": "CO",
+      "kind": "C",
+      "value": "1u",
+      "pin": "3",
+      "to": "GND"
+    }
+  ],
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm337.pdf"
+}

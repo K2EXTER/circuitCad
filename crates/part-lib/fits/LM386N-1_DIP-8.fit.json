@@ -1,0 +1,38 @@
+{
+  "kind": "audioamp",
+  "part": "LM386N-1_DIP-8",
+  "name": "LM386",
+  "read": "2026-12-06",
+  "source": "TI LM386 データシート SNAS545D (2023-08 改訂) の 6.5 節 (VS = 6 V の typ)、8.3・9.2 節の中の抵抗、図 6-1・6-3",
+  "url": "https://www.ti.com/lit/ds/symlink/lm386.pdf",
+  "description": "小さいスピーカーを鳴らすオーディオアンプ 4〜12V・0.3W (8Ω、6V) (DIP-8, ピン1=GAIN 2=−IN 3=+IN 4=GND 5=VOUT 6=VS 7=BYPASS 8=GAIN)。ゲインは 20 倍で、ピン 1 と 8 の間に 10µF を付けると 200 倍。出力は電源の半分のあたりにいるので、スピーカーへは 250µF ほどのコンデンサで。出力と GND の間に 10Ω と 0.05µF の直列 (発振止め) を付けるのがデータシートの回路。データシートの中の回路の形で作った動作モデル",
+  "cite": "TI LM386 データシート SNAS545D の 6.5 節",
+  "from_figures": "出力の振れは図 6-3 (無負荷で電源 − 1.6 V の振幅、8 Ω・4 Ω では約 0.4 A で頭打ち) から、電源電流の傾きは図 6-1 (4 V で 3.5 mA、12 V で 4.7 mA) から。中の抵抗 15 kΩ・1.35 kΩ・150 Ω は 8.3・9.2 節の文から",
+  "rf": 15000.0,
+  "rg1": 1350.0,
+  "rg2": 150.0,
+  "rbias": 15000.0,
+  "rin": 50000.0,
+  "ib": 2.5e-07,
+  "iq": 0.004,
+  "vs0": 6.0,
+  "iq_slope": 0.00015,
+  "bw": 300000.0,
+  "gain_db": 26.0,
+  "gain_max_db": 46.0,
+  "headroom": 0.8,
+  "rout": 0.8,
+  "ilim": 0.42,
+  "psrr": [
+    50.0,
+    1e-05
+  ],
+  "remarks": [
+    "IQ 4 mA typ (VS 6 V, VIN 0); AV 26 dB (pins 1, 8 open) and 46 dB (10 uF from 1 to 8) at 1 kHz; BW 300 kHz (pins 1, 8 open); RIN 50 kOhm; IBIAS 250 nA (6.5)",
+    "PSRR 50 dB (1 kHz, CBYPASS 10 uF, referred to output) (6.5): compared only",
+    "POUT 325 mW typ (6 V, 8 Ohm, THD 10 %) (6.5)",
+    "internal 1.35 kOhm between pins 1 and 8 (8.3); 15 kOhm from pin 1 to 5 (9.2.1.2.1); 150 Ohm from the gain 200 = 2 x 15 k / 150",
+    "figure 6-3 (picture, read by eye): 6 V no load 4.4 Vpp, 8 Ohm 4.0 Vpp, 4 Ohm 3.0 Vpp; 12 V: 10 Vpp, 8 Ohm 6.7 Vpp, 4 Ohm 3.6 Vpp: about 0.42 A peak at most",
+    "figure 6-1 (picture): 3.5 mA at 4 V, 4.7 mA at 12 V"
+  ]
+}

@@ -501,9 +501,18 @@ fn moving_source_warning(circuit: &Circuit) -> Option<String> {
 
 pub(crate) fn floating_warnings(circuit: &Circuit) -> Vec<String> {
     let mut w = circuit.warnings.clone();
+    // a net that only a part's pin outside its model is on (an NC pin, the 4N35's base) touches nothing: nothing to say
+    let mut touched = vec![false; circuit.names.len()];
+    for e in &circuit.elements {
+        for n in e.nodes() {
+            if let Some(t) = touched.get_mut(n) {
+                *t = true;
+            }
+        }
+    }
     for i in floating_nodes(circuit) {
         // a node inside a part ("U1.comp", "C1.esr") is the model's business: the learner cannot wire it
-        if circuit.names[i].contains('.') {
+        if circuit.names[i].contains('.') || !touched[i] {
             continue;
         }
         w.push(format!("ノード {} にGNDへのDC経路がありません (0Vとして扱います)", circuit.names[i]));

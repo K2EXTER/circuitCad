@@ -20,6 +20,8 @@ pub const GLYPH_CHOICES: &[(&str, &str, &str)] = &[
     ("pnp", "PNP トランジスタ", "ピン名 B C E (左・上・下に1本ずつ)"),
     ("nmos", "Nch MOSFET", "ピン名 G D S (左・上・下に1本ずつ)"),
     ("pmos", "Pch MOSFET", "ピン名 G D S (左・上・下に1本ずつ)"),
+    ("njf", "Nch JFET", "ピン名 G D S (左・上・下に1本ずつ)"),
+    ("pjf", "Pch JFET", "ピン名 G D S (左・上・下に1本ずつ)"),
     ("opamp", "オペアンプ (三角形)", "ピン名 IN+ IN- OUT (電源は上下)"),
     ("comparator", "コンパレータ (三角形+段の印)", "ピン名 IN+ IN- OUT (電源は上下)"),
     ("regulator", "3端子レギュレータ (箱+DC記号)", "ピンの形は箱のまま。ピン名 IN OUT GND なら自動でもこの記号になります"),

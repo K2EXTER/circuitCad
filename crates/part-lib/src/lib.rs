@@ -148,8 +148,8 @@ pub struct Issue {
 }
 
 /// Glyphs that draw a standard body (diode, transistor ...) inside the box; the pins keep their box positions.
-pub const BODY_GLYPHS: [&str; 39] = [
-    "diode", "zener", "schottky", "tvs", "led", "npn", "pnp", "nmos", "pmos", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "ac3p", "crystal", "comparator", "motor", "buzzer", "regulator",
+pub const BODY_GLYPHS: [&str; 41] = [
+    "diode", "zener", "schottky", "tvs", "led", "npn", "pnp", "nmos", "pmos", "njf", "pjf", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "ac3p", "crystal", "comparator", "motor", "buzzer", "regulator",
     "gate_and", "gate_or", "gate_not", "gate_nand", "gate_nor", "gate_xor", "gate_schmitt", "gate_buffer", "ff_d", "counter", "shift_reg",
     "switch_push", "switch_spdt", "seg7", "bridge", "cmchoke", "triac",
     // "box" = the plain box with the pin names, whatever the name and pins suggest
@@ -725,6 +725,12 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("MP1584EN_SOIC-8EP", include_str!("../examples/MP1584EN_SOIC-8EP.part.json")),
     ("DRV8833_HTSSOP-16", include_str!("../examples/DRV8833_HTSSOP-16.part.json")),
     ("TB6612FNG_SSOP-24", include_str!("../examples/TB6612FNG_SSOP-24.part.json")),
+    ("MC34063A_DIP-8", include_str!("../examples/MC34063A_DIP-8.part.json")),
+    ("ICL7660_DIP-8", include_str!("../examples/ICL7660_DIP-8.part.json")),
+    ("MMBF5457_SOT-23", include_str!("../examples/MMBF5457_SOT-23.part.json")),
+    ("LM386N-1_DIP-8", include_str!("../examples/LM386N-1_DIP-8.part.json")),
+    ("MC7905_TO-220", include_str!("../examples/MC7905_TO-220.part.json")),
+    ("LM337_TO-220", include_str!("../examples/LM337_TO-220.part.json")),
     ("L298N_Multiwatt15", include_str!("../examples/L298N_Multiwatt15.part.json")),
     ("BT136-600E_TO-220", include_str!("../examples/BT136-600E_TO-220.part.json")),
     ("MOC3021M_DIP-6", include_str!("../examples/MOC3021M_DIP-6.part.json")),

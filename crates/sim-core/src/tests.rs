@@ -257,9 +257,11 @@ fn floating_node_is_reported() {
     r(&mut c, "R1", "in", "0", 1000.0);
     let (a, b) = (c.node("a"), c.node("b"));
     c.add(Element::Capacitor { name: "C1".into(), a, b, c: 1e-6 });
+    // a net only a pin outside a part's model is on (an NC pin) touches no element: not reported
+    c.node("nc");
     let res = dc_op(&c).unwrap();
     assert!(res.warnings.iter().any(|w| w.contains('a')));
-    assert_eq!(res.warnings.len(), 2);
+    assert_eq!(res.warnings.len(), 2, "{:?}", res.warnings);
 }
 
 // ---------------------------------------------------------------- schematic level

@@ -540,6 +540,81 @@ fn the_lm2596_steps_twenty_volts_down_to_five() {
     assert!(worst < 0.1, "turned off: {worst}");
 }
 
+/// The MC34063A in its data sheet's voltage-inverting converter (figure 8: 5 V in, CT 1500 pF, 88 uH, RSC 0.24 Ohm, R1 953,
+/// R2 8.2 k, a 1N5819; the IC's GND on the output): -12 V at 100 mA (the output capacitor 33 uF, not 1000, to settle
+/// sooner). And its switch in the Darlington connection with FB low (the switch on while CT charges): 1.0 V at 1 A.
+#[test]
+fn the_mc34063a_inverts_five_volts_to_minus_twelve() {
+    let (mc, diode) = (part("MC34063A"), part("1N5819"));
+    let runs = par_map(&[false, true], |&darlington| {
+        let mut c = Circuit::new();
+        if darlington {
+            vs(&mut c, "V1", "vcc", "0", 5.0);
+            vs(&mut c, "V2", "vl", "0", 10.0);
+            place(&mut c, &mc, "U1", &[("1", "c"), ("2", "0"), ("3", "ct"), ("4", "0"), ("5", "0"), ("6", "vcc"), ("7", "vcc"), ("8", "c")]);
+            res(&mut c, "RL", "vl", "c", 9.0);
+            let (a, b) = (c.node("ct"), 0);
+            c.add(Element::Capacitor { name: "CT".into(), a, b, c: 1e-9 });
+            return transient(&c, &TranSettings { tstop: 0.2e-3, tstep: 50e-9, uic: true }).unwrap();
+        }
+        vs(&mut c, "V1", "in", "0", 5.0);
+        res(&mut c, "RSC", "in", "ipk", 0.24);
+        place(&mut c, &mc, "U1", &[("1", "ipk"), ("2", "e"), ("3", "ct"), ("4", "out"), ("5", "fb"), ("6", "in"), ("7", "ipk"), ("8", "ipk")]);
+        place(&mut c, &diode, "D1", &[("K", "e"), ("A", "out")]);
+        let (a, b) = (c.node("ct"), c.node("out"));
+        c.add(Element::Capacitor { name: "CT".into(), a, b, c: 1.5e-9 });
+        let a = c.node("e");
+        c.add(Element::Inductor { name: "L1".into(), a, b: 0, l: 88e-6 });
+        let a = c.node("out");
+        c.add(Element::Capacitor { name: "COUT".into(), a, b: 0, c: 33e-6 });
+        res(&mut c, "R1", "fb", "out", 953.0);
+        res(&mut c, "R2", "fb", "0", 8.2e3);
+        res(&mut c, "RL", "out", "0", 120.0);
+        transient(&c, &TranSettings { tstop: 4e-3, tstep: 250e-9, uic: true }).unwrap()
+    });
+    let t = &runs[0];
+    let out = t.signal("V(out)").unwrap();
+    let k: Vec<usize> = (0..t.time.len()).filter(|&k| t.time[k] >= 3e-3).collect();
+    let vo = k.windows(2).map(|w| out.values[w[0]] * (t.time[w[1]] - t.time[w[0]])).sum::<f64>() / (t.time[k[k.len() - 1]] - t.time[k[0]]);
+    assert!((vo + 1.25 * (1.0 + 8.2e3 / 953.0)).abs() < 0.3, "-12 V: {vo}");
+    // the Darlington switch: the lowest collector voltage while on, at the current it carries
+    let t = &runs[1];
+    let (vc, i) = (t.signal("V(c)").unwrap(), t.signal("I(RL)").unwrap());
+    let k = (0..t.time.len()).filter(|&k| t.time[k] > 0.05e-3).min_by(|&a, &b| vc.values[a].total_cmp(&vc.values[b])).unwrap();
+    assert!((vc.values[k] - 1.0).abs() < 0.05 && (i.values[k].abs() - 1.0).abs() < 0.05, "{} V at {} A", vc.values[k], i.values[k]);
+}
+
+/// The LM386 on 6 V into an 8 Ohm speaker through 250 uF (the data sheet's figure 9-1, the bypass pin on 10 uF): a 10 mV, 1 kHz
+/// sine comes out 20 times larger (26 dB; the model's 21), 200 times with 10 uF between pins 1 and 8, and a 0.3 V one clips
+/// at about 4 V peak to peak (figure 6-3: 4.0 V on 8 Ohm at 6 V).
+#[test]
+fn the_lm386_drives_a_speaker() {
+    let amp = part("LM386");
+    let runs = par_map(&[(0.01, false), (0.001, true), (0.3, false)], |&(va, bypass)| {
+        let mut c = Circuit::new();
+        vs(&mut c, "VS", "vs", "0", 6.0);
+        let i = c.node("in");
+        c.add(Element::VSource { name: "VI".into(), p: i, n: 0, wave: Waveform::Sin { vo: 0.0, va, freq: 1e3, td: 0.0, theta: 0.0, phase: 0.0 }, ac: None });
+        place(&mut c, &amp, "U1", &[("1", "g1"), ("2", "0"), ("3", "in"), ("4", "0"), ("5", "out"), ("6", "vs"), ("7", "byp"), ("8", if bypass { "g8" } else { "nc8" })]);
+        for (name, a, b, f) in [("CB", "byp", "0", 10e-6), ("CO", "out", "spk", 250e-6), ("CG", "g1", "g8", 10e-6)] {
+            let (a, b) = (c.node(a), c.node(b));
+            c.add(Element::Capacitor { name: name.into(), a, b, c: f });
+        }
+        res(&mut c, "RL", "spk", "0", 8.0);
+        res(&mut c, "RX", "g8", "0", 1e9);
+        let t = transient(&c, &TranSettings { tstop: 60e-3, tstep: 10e-6, uic: false }).unwrap();
+        // at pin 5: on the speaker the coupling capacitor's own ripple (0.28 A for half a millisecond on 250 uF) adds to a clipped wave
+        let v = t.signal("V(out)").unwrap();
+        let last: Vec<f64> = (0..t.time.len()).filter(|&k| t.time[k] >= 55e-3).map(|k| v.values[k]).collect();
+        let (lo, hi) = last.iter().fold((f64::MAX, f64::MIN), |(a, b), &x| (a.min(x), b.max(x)));
+        (hi - lo) / (2.0 * va)
+    });
+    assert!((runs[0] - 21.0).abs() < 1.0, "gain 20: {}", runs[0]);
+    assert!((runs[1] - 201.0).abs() < 10.0, "gain 200: {}", runs[1]);
+    let pp = runs[2] * 0.6;
+    assert!((3.6..4.4).contains(&pp), "clipped: {pp} V peak to peak");
+}
+
 /// The motor drivers' truth tables, enables and protections: the DRV8833 runs a 4 Ω, 1 mH motor from 6 V forward and back
 /// (its current held near 1 A by the chopping, 0.2 V on a 0.2 Ω sense resistor), stops in sleep and below its UVLO; the
 /// L298N drives a 10 Ω motor from 12 V with its 2.5 V of drops, and lets go with EN low.
@@ -769,6 +844,56 @@ fn the_wurth_coil_loses_inductance_as_its_data_sheet_shows() {
         let l = l_at(bias);
         assert!((l / want - 1.0).abs() < 0.02, "{bias} A: {l} H, want {want}");
     }
+}
+
+/// The ICL7660 makes -5 V from +5 V with two 10 uF: with 250 ohm on the output, the drop gives an output resistance near the
+/// data sheet's 55 ohm, and the pump runs at half the oscillator's 10 kHz; 100 pF on OSC slows the oscillator to about 1 kHz.
+#[test]
+fn the_icl7660_pumps_minus_five_volts() {
+    let pump = part("ICL7660");
+    let runs = par_map(&[0.0f64, 100e-12], |&cosc| {
+        let mut c = Circuit::new();
+        vs(&mut c, "VS", "vp", "0", 5.0);
+        place(&mut c, &pump, "U1", &[("2", "cp"), ("3", "0"), ("4", "cm"), ("5", "vo"), ("6", "lv"), ("7", "osc"), ("8", "vp")]);
+        for (name, a, b, f) in [("C1", "cp", "cm", 10e-6), ("C2", "0", "vo", 10e-6), ("CO", "osc", "0", cosc.max(1e-18))] {
+            let (a, b) = (c.node(a), c.node(b));
+            c.add(Element::Capacitor { name: name.into(), a, b, c: f });
+        }
+        res(&mut c, "RL", "vo", "0", 250.0);
+        let tstop = if cosc > 0.0 { 12e-3 } else { 10e-3 };
+        let t = transient(&c, &TranSettings { tstop, tstep: 2e-6, uic: false }).unwrap();
+        let (vo, cm) = (t.signal("V(vo)").unwrap(), t.signal("V(cm)").unwrap());
+        let late: Vec<usize> = (0..t.time.len()).filter(|&k| t.time[k] >= tstop - 4e-3).collect();
+        let mean = late.iter().map(|&k| vo.values[k]).sum::<f64>() / late.len() as f64;
+        // the pump's cycles: CAP- going up through -2 V
+        let ups = late.windows(2).filter(|w| cm.values[w[0]] < -2.0 && cm.values[w[1]] >= -2.0).count();
+        (mean, ups as f64 / 4e-3)
+    });
+    let (vo, f) = runs[0];
+    let ro = 250.0 * (-5.0 / vo - 1.0);
+    assert!((45.0..70.0).contains(&ro), "output resistance {ro} ohm ({vo} V)");
+    assert!((4e3..6e3).contains(&f), "pump {f} Hz");
+    let f100 = runs[1].1;
+    assert!((350.0..650.0).contains(&f100), "pump with 100 pF {f100} Hz");
+}
+
+/// The negative regulators: the MC7905 gives -5 V from -10 V, the LM337 -1.25 V x (1 + 720/240) = -5 V (and 65 uA of
+/// ADJ current through 720 ohm).
+#[test]
+fn the_negative_regulators_give_minus_five_volts() {
+    let (fixed, adj) = (part("MC7905"), part("LM337"));
+    let mut c = Circuit::new();
+    vs(&mut c, "Vin", "in", "0", -10.0);
+    place(&mut c, &fixed, "U1", &[("1", "0"), ("2", "in"), ("3", "o1")]);
+    res(&mut c, "RL1", "o1", "0", 100.0);
+    place(&mut c, &adj, "U2", &[("1", "a"), ("2", "in"), ("3", "o2")]);
+    res(&mut c, "R1", "o2", "a", 240.0);
+    res(&mut c, "R2", "a", "0", 720.0);
+    res(&mut c, "RL2", "o2", "0", 100.0);
+    let r = dc_op(&c).unwrap();
+    let (o1, o2) = (v(&r, "o1"), v(&r, "o2"));
+    assert!((o1 + 5.0).abs() < 0.05, "MC7905: {o1}");
+    assert!((o2 + 5.05).abs() < 0.05, "LM337: {o2}");
 }
 
 #[test]

@@ -12,8 +12,8 @@ type P = (f32, f32);
 /// Which body a part gets: the `glyph` of the part when it names one, else a guess from the part
 /// name and pin names (so parts installed before the glyphs existed look right too).
 pub fn body_glyph(sym: &CustomSymbol) -> Option<&'static str> {
-    const KNOWN: [&str; 25] = [
-        "diode", "zener", "schottky", "npn", "pnp", "nmos", "pmos", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "led", "tvs", "ac3p", "crystal", "comparator", "motor", "buzzer",
+    const KNOWN: [&str; 27] = [
+        "diode", "zener", "schottky", "npn", "pnp", "nmos", "pmos", "njf", "pjf", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "led", "tvs", "ac3p", "crystal", "comparator", "motor", "buzzer",
         "switch_push", "switch_spdt", "bridge", "cmchoke", "triac",
     ];
     if let Some(g) = KNOWN.iter().find(|g| **g == sym.glyph) {
@@ -328,6 +328,27 @@ fn body_full(glyph: &str, l: &SymLayout) -> Option<Vec<Sh>> {
                 v.extend(arrow_head((-0.4, 0.0), (-1.0, 0.0)));
             } else {
                 v.extend(arrow_head((-0.05, 0.0), (1.0, 0.0)));
+            }
+            Some(v)
+        }
+        "njf" | "pjf" => {
+            // a junction FET: one unbroken channel bar, drain and source off its ends, the gate straight into its middle
+            // with the arrow into the channel for N, out of it for P
+            let (g, d, s) = (pt(find(l, &["G"])?), pt(find(l, &["D"])?), pt(find(l, &["S"])?));
+            let k = if d.1 < s.1 { 1.0 } else { -1.0 };
+            let mut v = vec![
+                L(g.0, g.1, -0.9, 0.0),
+                L(-0.9, 0.0, -0.4, 0.0),
+                L(-0.4, -1.0, -0.4, 1.0),
+                L(-0.4, -0.8 * k, 0.0, -0.8 * k),
+                L(0.0, -0.8 * k, d.0, d.1),
+                L(-0.4, 0.8 * k, 0.0, 0.8 * k),
+                L(0.0, 0.8 * k, s.0, s.1),
+            ];
+            if glyph == "njf" {
+                v.extend(arrow_head((-0.4, 0.0), (1.0, 0.0)));
+            } else {
+                v.extend(arrow_head((-0.85, 0.0), (-1.0, 0.0)));
             }
             Some(v)
         }

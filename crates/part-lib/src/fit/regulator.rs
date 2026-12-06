@@ -49,6 +49,9 @@ pub struct RegulatorSpec {
     /// Adjustable (LM317: pins in adj out, `vout` is the reference OUT − ADJ) or fixed (in gnd out).
     #[serde(default)]
     pub adjustable: bool,
+    /// A negative regulator (79xx, LM337): the positive model turned over around GND (ADJ), `vout` given as a magnitude.
+    #[serde(default)]
+    pub negative: bool,
     /// Output (V; adjustable: the reference).
     pub vout: f64,
     /// Output min and max at 25 °C, part to part (V), for the variation analyses.
@@ -361,7 +364,41 @@ pub fn regulator_limits(p: &RegulatorSpec) -> Vec<String> {
 
 pub(super) fn fit_regulator(p: &RegulatorSpec) -> Result<Out, String> {
     check_regulator(p)?;
+    if p.negative {
+        let mut limits = regulator_limits(p);
+        limits.insert(1, "負の電圧のレギュレータです。正のレギュレータのモデルを、GND (ADJ) を中心に電圧と電流を全部裏返して使っています (入力・出力の電圧と、IN から出ていく電流、GND (ADJ) に入る電流が負の向き)。".into());
+        return Ok((negative_model(p), limits, vec![], vec![]));
+    }
     Ok((regulator_model(p), regulator_limits(p), vec![], vec![]))
+}
+
+/// A negative regulator: the positive model (`{name}_P`) between mirrored nodes. Every voltage is turned over around the reference
+/// pin (GND, or ADJ) and every current with it: the input is fed -V(in) and the current it draws leaves the IN pin; the output pin
+/// is -V(out of the model) and its load current is drawn from the model's output.
+pub fn negative_model(p: &RegulatorSpec) -> String {
+    let n = p.common.name.clone();
+    let inner = RegulatorSpec { common: super::Common { name: format!("{n}_P"), ..p.common.clone() }, ..p.clone() };
+    let r = if p.adjustable { "adj" } else { "gnd" };
+    // the variation analyses look for a spread's element under the instance: the inner model's are under X1
+    let mut l: Vec<String> = regulator_model(&inner).lines().map(|l| l.strip_prefix("* spread ").map_or_else(|| l.to_string(), |s| {
+        // a nested instance's elements are named with the instance as a suffix (Vtol.X1)
+        let (el, rest) = s.split_once(' ').unwrap_or((s, ""));
+        format!("* spread {el}.X1 {rest}")
+    })).collect();
+    l.push(format!(".subckt {n} in {r} out"));
+    l.push(format!("* a negative regulator: the positive {n}_P with every voltage and current turned over around {r}"));
+    l.extend([
+        format!("Bmi xi {r} V=-V(in,{r})"),
+        "Vsi xi mi DC 0".into(),
+        format!("Bin {r} in I=I(Vsi)"),
+        format!("Bmo xo {r} V=-V(mo,{r})"),
+        "Vso out xo DC 0".into(),
+        format!("Bml mo {r} I=I(Vso)"),
+        format!("X1 mi {r} mo {n}_P"),
+    ]);
+    l.push(format!(".ends {n}"));
+    l.join("
+")
 }
 
 /// The part's `sim.params` the model sets (only those the part already has are written): the output (or the

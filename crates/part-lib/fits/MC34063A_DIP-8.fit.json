@@ -1,0 +1,68 @@
+{
+  "kind": "gated",
+  "part": "MC34063A_DIP-8",
+  "name": "MC34063A",
+  "read": "2026-12-06",
+  "source": "TI MC33063A/MC34063A データシート SLLS636N (2015-01 改訂) の 7.5〜7.8 節 (25 °C の typ) と図 2〜4",
+  "url": "https://www.ti.com/lit/ds/symlink/mc34063a.pdf",
+  "description": "DC-DC コンバータの制御 IC 3〜40V・スイッチ 1.5A・100kHz まで (DIP-8, ピン1=SC スイッチのコレクタ 2=SE スイッチのエミッタ 3=CT タイミングのコンデンサ 4=GND 5=FB 比べる入力 6=VCC 7=Ipk 電流の検出 8=DC ドライバのコレクタ)。昇圧・降圧・反転 (負電圧) のどれにも組める定番。CT のコンデンサで周波数、FB の分圧で出力の電圧 (1.25V で比べる)、VCC と Ipk の間の抵抗で電流制限 (0.3V)。データシートの値から作った、スイッチを入り切りする動作モデル",
+  "cite": "TI MC34063A データシート SLLS636N の 7.5〜7.8 節",
+  "from_figures": "エミッタ接地・ダーリントンの 0.2 A の点は図 3 (25 °C) の 0.11 V と 0.77 V、エミッタフォロワは図 2 の 1.39 V (0.2 A)・1.53 V (1 A)、電源電流は図 4 の 2.46 mA (VCC 5 V、表は最大 4 mA だけ)。CT の下のしきい値 0.75 V、ドライバのベースの電流 2 mA とドライバの大きさ (出力のトランジスタの 1/20) はデータシートに無いので仮に置いた",
+  "vref": 1.25,
+  "vref_range": [
+    1.225,
+    1.275
+  ],
+  "ichg": 3.5e-05,
+  "idis": 0.00022,
+  "fosc": 33.0,
+  "ct": 1e-09,
+  "v_low": 0.75,
+  "vipk": 0.3,
+  "iq": 0.00246,
+  "hfe": 75.0,
+  "idrive": 0.002,
+  "rbe": 100.0,
+  "forced_beta": 20.0,
+  "ce_sat": [
+    [
+      0.2,
+      0.11
+    ],
+    [
+      1.0,
+      0.45
+    ]
+  ],
+  "darlington_sat": [
+    [
+      0.2,
+      0.77
+    ],
+    [
+      1.0,
+      1.0
+    ]
+  ],
+  "follower_sat": [
+    [
+      0.2,
+      1.39
+    ],
+    [
+      1.0,
+      1.53
+    ]
+  ],
+  "driver_size": 0.05,
+  "remarks": [
+    "fosc 33 kHz typ (24 to 42) with CT 1 nF, pin 5 at 0 V; Ichg 35 uA, Idischg 220 uA typ (7.5)",
+    "VIpk 300 mV typ (250 to 350) (7.5)",
+    "VCE(sat) 1.0 V typ at 1 A Darlington (pins 1 and 8 tied); 0.45 V typ at 1 A, 82 Ohm from pin 8 to VCC, forced beta about 20 (7.6); hFE 75 typ at 1 A, VCE 5 V",
+    "Vth 1.25 V typ, 1.225 to 1.275 at 25 C (7.7); IIB -20 nA typ (not modelled)",
+    "ICC 4 mA max (7.8); figure 4 (standby, CT 1 nF): 2.46 mA at 5 V, 2.53 at 12 V, 2.59 at 20 V (ds trace)",
+    "figure 3 (ds trace): Darlington 0.769 V at 0.2 A, 1.057 at 1 A; forced beta 20: 0.111 at 0.2 A, 0.497 at 1 A (the table's 0.45 is used)",
+    "figure 2 emitter follower (ds trace): 1.39 V at 0.2 A, 1.53 V at 1 A",
+    "the swing of CT follows from fosc, Ichg and Idischg (0.915 V); its lower end 0.75 V is assumed"
+  ]
+}

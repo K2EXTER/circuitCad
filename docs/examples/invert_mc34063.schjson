@@ -1,0 +1,803 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "250n",
+    "tran_stop": "10m",
+    "tran_uic": true
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 1,
+      "value": "5"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        15,
+        0
+      ],
+      "refdes": "C1",
+      "rot": 1,
+      "value": "100u"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        30,
+        -20
+      ],
+      "refdes": "R1",
+      "rot": 1,
+      "value": "0.24"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CT",
+            "note": "タイミングのコンデンサ。1nF で約 33kHz",
+            "pin": "3",
+            "to": "GND",
+            "value": "1n"
+          },
+          {
+            "kind": "C",
+            "name": "CIN",
+            "note": "入力のコンデンサ (応用回路は 100µF)",
+            "pin": "6",
+            "to": "GND",
+            "value": "100u"
+          }
+        ],
+        "name": "MC34063A",
+        "pins": [
+          {
+            "kind": "passive",
+            "name": "SC",
+            "number": "1",
+            "side": "right"
+          },
+          {
+            "kind": "passive",
+            "name": "SE",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "kind": "passive",
+            "name": "DC",
+            "number": "8",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "FB",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "CT",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "IPK",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "power_in",
+            "name": "VCC",
+            "number": "6",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "4",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "i_max": 1.5,
+          "rows": [
+            {
+              "name": "電源電圧 VCC",
+              "value": "3〜40V"
+            },
+            {
+              "name": "スイッチの電流",
+              "value": "1.5A (ピーク、最大定格)"
+            },
+            {
+              "name": "周波数",
+              "value": "100kHz まで (CT 1nF で 33kHz)"
+            },
+            {
+              "name": "比べる電圧",
+              "value": "1.25V (1.225〜1.275V)"
+            },
+            {
+              "name": "電流制限の検出",
+              "value": "VCC − Ipk = 0.3V"
+            }
+          ],
+          "v_max": 40.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "TI MC34063A データシート SLLS636N の 7.5〜7.8 節 の値から作った、実際にスイッチを入り切りする動作モデルです (比べる電圧 1.25 V、CT の充電 35 µA・放電 220 µA、電流制限の検出 0.3 V)。昇圧・降圧・反転 (負電圧) のどの回路に組んでも、デューティ、コイルの電流、出力のリップルが波形に出ます。",
+            "表に無い値は図から: エミッタ接地・ダーリントンの 0.2 A の点は図 3 (25 °C) の 0.11 V と 0.77 V、エミッタフォロワは図 2 の 1.39 V (0.2 A)・1.53 V (1 A)、電源電流は図 4 の 2.46 mA (VCC 5 V、表は最大 4 mA だけ)。CT の下のしきい値 0.75 V、ドライバのベースの電流 2 mA とドライバの大きさ (出力のトランジスタの 1/20) はデータシートに無いので仮に置いた。",
+            "制御はデータシートの図のとおり、CT が充電している間に FB が 1.25 V より低ければスイッチを入れ、充電の終わりまで入れたままにします (誤差アンプは無く、出力のリップルで入り切りします)。Ipk の電圧 (VCC − Ipk) が 0.3 V を越えると CT を急いで充電して、その周期のオンを早く終えます。",
+            "スイッチはデータシートのブロック図のとおり、出力のトランジスタ (SC・SE) とドライバ (DC) の 2 つです。DC を SC につなぐ (ダーリントン)、DC を抵抗で VCC へ (エミッタ接地)、DC と SC を VCC へ (エミッタフォロワ、降圧) のつなぎ方で、それぞれの飽和電圧になります。",
+            "扱わないもの: スイッチの切り替わりの時間と蓄積時間 (データシートの注の 2 µs)、電源電圧が低いときの止まり方、比べる電圧の入力のバイアス電流、温度による変化。",
+            "時間刻みは 1 周期の 1/200 以下 (33 kHz なら 152 ns) にしてください。"
+          ],
+          "name": "MC34063A",
+          "origin": {
+            "kind": "equivalent",
+            "source": "TI MC33063A/MC34063A データシート SLLS636N (2015-01 改訂) の 7.5〜7.8 節 (25 °C の typ) と図 2〜4"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "text": ".subckt MC34063A sc se ct gnd fb vcc ipk dc\n* supply current 2.46 mA\nBq vcc gnd I=0.00246*tanh(V(vcc,gnd))\n* the oscillator: CT charged by 35 uA and discharged by 220 uA between 0.75 V and 1.665 V (33 kHz with 1 nF)\nBst gnd st I=1m*(step(0.75-V(ct,gnd),0.002)*(1-V(st,gnd))-step(V(ct,gnd)-1.66503,0.002)*V(st,gnd))\nCst st gnd 20p\nRst st gnd 1G\n* the current limit: VCC - Ipk above 0.3 V charges CT fast and ends the on-time\nBct gnd ct I=V(st,gnd)*(3.5e-05+2m*step(V(vcc,ipk)-0.3,0.005))-(1-V(st,gnd))*0.00022\nRct ct gnd 1G\nRipk vcc ipk 100Meg\n* the reference's difference from part to part (0 V; the variation analyses move it over the data sheet's range)\nVtol vt gnd DC 0\n* spread Vtol -0.025 0.025 vout (data sheet: 1.225 to 1.275 V)\n* the comparator: the switch may turn on while CT charges if FB is below 1.25 V; held on to the end of the charge\nBset set gnd V=V(st,gnd)*step(1.25+V(vt,gnd)-V(fb,gnd),0.002)\nBq1 gnd q I=1m*(V(set,gnd)*(1-V(q,gnd))-(1-V(st,gnd))*V(q,gnd))\nCq q gnd 20p\nRq q gnd 1G\nRfb fb gnd 100Meg\n* the driver's base: 2 mA from VCC while the latch is set, up to 0.176 V below VCC\nBdrv vcc b2 I=0.002*V(q,gnd)\nBcl hc gnd V=V(vcc,gnd)--0.199022\nDcl b2 hc DCL\nRb2 b2 b1 10k\nQ2 dc b2 b1 QDRV\nQ1 sc b1 se QSW\nRbe b1 se 100\n.model DCL D(IS=1e-09 N=1)\n.model QSW NPN(IS=2.689e-12 BF=75 BR=22.61 RC=0.425)\n.model QDRV NPN(IS=1.345e-13 BF=75 BR=22.61 RC=16.38)\n.ends MC34063A"
+        }
+      },
+      "footprint": "DIP-8_W7.62",
+      "kind": "Custom",
+      "pos": [
+        60,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "MC34063A"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        40,
+        25
+      ],
+      "refdes": "C2",
+      "rot": 1,
+      "value": "1.5n"
+    },
+    {
+      "custom": {
+        "glyph": "schottky",
+        "name": "1N5819",
+        "pins": [
+          {
+            "name": "K",
+            "number": "K",
+            "side": "right"
+          },
+          {
+            "name": "A",
+            "number": "A",
+            "side": "left"
+          }
+        ],
+        "prefix": "D",
+        "ratings": {
+          "i_max": 1.0,
+          "rows": [
+            {
+              "condition": "IF = 1A",
+              "name": "順方向電圧",
+              "value": "0.6V (最大)"
+            }
+          ],
+          "v_max": 40.0
+        },
+        "sim": {
+          "element": "D",
+          "kind": "model",
+          "limits": [
+            "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi 1N5817〜1N5819 データシート (1N5817/D Rev. 11, 2021-08)。データシートとの比べは docs/models/diodes.md。",
+            "順方向: 図 7 (順方向電圧の代表特性。1N5817〜1N5819 で共通) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+            "接合容量: データシートに容量の値もグラフも無いので、入れていません (実物にはあり、高い周波数で効きます)。",
+            "降伏: 降伏はデータシートに無いので、非繰り返しの最大逆電圧 VRSM 48 V に置いた (電流は表の IR の最大 1 mA)。",
+            "温度: 同じ図の 100 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.0〜1.3 mV 下がります。",
+            "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い。データシートにも trr は無い)。",
+            "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "1N5819",
+          "origin": {
+            "kind": "equivalent",
+            "source": "onsemi 1N5817〜1N5819 データシート (1N5817/D Rev. 11, 2021-08)"
+          },
+          "params": {},
+          "pins": [
+            "A",
+            "K"
+          ],
+          "text": ".model 1N5819 D(IS=4.885e-06 N=1.064 RS=0.0815 BV=48 IBV=0.001 EG=0.584 XTI=2)"
+        }
+      },
+      "footprint": "D_DO-41_P10.16",
+      "kind": "Custom",
+      "pos": [
+        90,
+        0
+      ],
+      "refdes": "D1",
+      "rot": 1,
+      "value": "1N5819"
+    },
+    {
+      "custom": null,
+      "footprint": "L_0805",
+      "kind": "Inductor",
+      "pos": [
+        85,
+        25
+      ],
+      "refdes": "L1",
+      "rot": 1,
+      "value": "88u"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        125,
+        0
+      ],
+      "refdes": "R2",
+      "rot": 1,
+      "value": "953"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        125,
+        -25
+      ],
+      "refdes": "R3",
+      "rot": 1,
+      "value": "8.2k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        110,
+        0
+      ],
+      "refdes": "C3",
+      "rot": 1,
+      "value": "100u"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        140,
+        0
+      ],
+      "refdes": "R4",
+      "rot": 1,
+      "value": "120"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        5,
+        0
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        -5,
+        0
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        15,
+        -5
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        15,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        30,
+        -25
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        30,
+        -15
+      ],
+      "text": "IPK"
+    },
+    {
+      "pos": [
+        67,
+        -2
+      ],
+      "text": "IPK"
+    },
+    {
+      "pos": [
+        67,
+        0
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        53,
+        0
+      ],
+      "text": "CT"
+    },
+    {
+      "pos": [
+        60,
+        8
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        53,
+        -2
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        60,
+        -8
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        53,
+        2
+      ],
+      "text": "IPK"
+    },
+    {
+      "pos": [
+        67,
+        2
+      ],
+      "text": "IPK"
+    },
+    {
+      "pos": [
+        40,
+        20
+      ],
+      "text": "CT"
+    },
+    {
+      "pos": [
+        40,
+        30
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        90,
+        5
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        90,
+        -5
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        85,
+        20
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        85,
+        30
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        125,
+        -5
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        125,
+        5
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        125,
+        -30
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        125,
+        -20
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        110,
+        -5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        110,
+        5
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        140,
+        -5
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        140,
+        5
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        2,
+        0
+      ],
+      "b": [
+        5,
+        0
+      ]
+    },
+    {
+      "a": [
+        -2,
+        0
+      ],
+      "b": [
+        -5,
+        0
+      ]
+    },
+    {
+      "a": [
+        15,
+        -2
+      ],
+      "b": [
+        15,
+        -5
+      ]
+    },
+    {
+      "a": [
+        15,
+        2
+      ],
+      "b": [
+        15,
+        5
+      ]
+    },
+    {
+      "a": [
+        30,
+        -22
+      ],
+      "b": [
+        30,
+        -25
+      ]
+    },
+    {
+      "a": [
+        30,
+        -18
+      ],
+      "b": [
+        30,
+        -15
+      ]
+    },
+    {
+      "a": [
+        64,
+        -2
+      ],
+      "b": [
+        67,
+        -2
+      ]
+    },
+    {
+      "a": [
+        64,
+        0
+      ],
+      "b": [
+        67,
+        0
+      ]
+    },
+    {
+      "a": [
+        56,
+        0
+      ],
+      "b": [
+        53,
+        0
+      ]
+    },
+    {
+      "a": [
+        60,
+        5
+      ],
+      "b": [
+        60,
+        8
+      ]
+    },
+    {
+      "a": [
+        56,
+        -2
+      ],
+      "b": [
+        53,
+        -2
+      ]
+    },
+    {
+      "a": [
+        60,
+        -5
+      ],
+      "b": [
+        60,
+        -8
+      ]
+    },
+    {
+      "a": [
+        56,
+        2
+      ],
+      "b": [
+        53,
+        2
+      ]
+    },
+    {
+      "a": [
+        64,
+        2
+      ],
+      "b": [
+        67,
+        2
+      ]
+    },
+    {
+      "a": [
+        40,
+        23
+      ],
+      "b": [
+        40,
+        20
+      ]
+    },
+    {
+      "a": [
+        40,
+        27
+      ],
+      "b": [
+        40,
+        30
+      ]
+    },
+    {
+      "a": [
+        90,
+        2
+      ],
+      "b": [
+        90,
+        5
+      ]
+    },
+    {
+      "a": [
+        90,
+        -2
+      ],
+      "b": [
+        90,
+        -5
+      ]
+    },
+    {
+      "a": [
+        85,
+        23
+      ],
+      "b": [
+        85,
+        20
+      ]
+    },
+    {
+      "a": [
+        85,
+        27
+      ],
+      "b": [
+        85,
+        30
+      ]
+    },
+    {
+      "a": [
+        125,
+        -2
+      ],
+      "b": [
+        125,
+        -5
+      ]
+    },
+    {
+      "a": [
+        125,
+        2
+      ],
+      "b": [
+        125,
+        5
+      ]
+    },
+    {
+      "a": [
+        125,
+        -27
+      ],
+      "b": [
+        125,
+        -30
+      ]
+    },
+    {
+      "a": [
+        125,
+        -23
+      ],
+      "b": [
+        125,
+        -20
+      ]
+    },
+    {
+      "a": [
+        110,
+        -2
+      ],
+      "b": [
+        110,
+        -5
+      ]
+    },
+    {
+      "a": [
+        110,
+        2
+      ],
+      "b": [
+        110,
+        5
+      ]
+    },
+    {
+      "a": [
+        140,
+        -2
+      ],
+      "b": [
+        140,
+        -5
+      ]
+    },
+    {
+      "a": [
+        140,
+        2
+      ],
+      "b": [
+        140,
+        5
+      ]
+    }
+  ]
+}

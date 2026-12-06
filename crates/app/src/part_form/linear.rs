@@ -422,6 +422,7 @@ impl RegulatorInput {
             cite: source.into(),
             from_figures: String::new(),
             adjustable: self.adjustable,
+            negative: false,
             vout,
             vrange,
             vin0: opt("試験の入力電圧", &self.vin0)?,

@@ -1,0 +1,97 @@
+{
+  "name": "MC7905",
+  "category": "レギュレータ",
+  "description": "MC7905 (7905) 三端子の負のレギュレータ −5V 1A (TO-220, ピン1=GND 2=IN (放熱板も) 3=OUT。7805 とピンの並びが違う)。−7〜−25V の入力から −5V を作ります。オペアンプの両電源の負の側に。データシートの typ から作った等価モデル",
+  "prefix": "U",
+  "footprint_name": "TO-220-3",
+  "pins": [
+    {
+      "number": "2",
+      "name": "IN",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "3",
+      "name": "OUT",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "1",
+      "name": "GND",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "single_row",
+    "pins": 3,
+    "pitch": 2.54,
+    "pad_d": 2.0,
+    "drill": 1.1
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "MC7905",
+    "text": ".subckt MC7905_P in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol.X1 -0.2 0.2 vout (data sheet: 4.8 to 5.2 V)\nBtgt t0 gnd V=5+7.26611e-05*(V(lf,gnd)-10)+0.000316228*(V(in,gnd)-10)+V(vt,gnd)\nEn tgt t0 nz gnd 31.07\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-1-0.292642*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.00735786\nBlim cl gnd V=limit(2.1+-0.0857143*(V(in,gnd)-V(out,gnd)-9),0.3,2.1)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.00735786*V(uc,gnd)\n* output through the load regulation's resistance; the output current comes from the input (both ways, as the earlier\n* bundled models did: a dead or reversed input then leaves the output near 0 V)\nEo o gnd c2 gnd 1\nVs o os DC 0\nRo os out 0.00735786\nBin in gnd I=I(Vs)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=0.0043*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends MC7905_P\n.subckt MC7905 in gnd out\n* a negative regulator: the positive MC7905_P with every voltage and current turned over around gnd\nBmi xi gnd V=-V(in,gnd)\nVsi xi mi DC 0\nBin gnd in I=I(Vsi)\nBmo xo gnd V=-V(mo,gnd)\nVso out xo DC 0\nBml mo gnd I=I(Vso)\nX1 mi gnd mo MC7905_P\n.ends MC7905",
+    "pins": [
+      "2",
+      "1",
+      "3"
+    ],
+    "limits": [
+      "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MC7900 シリーズ データシート (MC7900/D) の MC7905B・MC7905C の表。データシートとの比べは docs/models/regulators.md。",
+      "負の電圧のレギュレータです。正のレギュレータのモデルを、GND (ADJ) を中心に電圧と電流を全部裏返して使っています (入力・出力の電圧と、IN から出ていく電流、GND (ADJ) に入る電流が負の向き)。",
+      "再現しているもの: 出力 5.0 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 4.3 mA (入力が数 V 以上で)、電流制限 (入出力の差が大きいほど減る: 差 9 V で 2.1 A、30 V 以上で 300 mA)、リップル除去 70 dB (120 Hz。どの周波数でも同じとした)、出力雑音 126.497 nV/√Hz (平ら)。",
+      "データシートの表に無い値: ドロップアウトは表の 1.3 V (1 A) を 1.0 V + 0.3 Ω × 電流 と分けた (分け方は仮)。電流制限は図 3 (25 °C) の 2.1 A (入出力の差 9 V) と 0.3 A (30 V) を直線でつないだ。",
+      "出力電圧の部品ごとの違い (4.8〜5.2 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+      "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性、出力に電流を押し込まれたとき (実物は吸い込めないが、このモデルは出力抵抗を通して吸い込む)。",
+      "最終の確認は、メーカーの公式モデルで行ってください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "onsemi MC7900 シリーズ データシート MC7900/D の MC7905B・MC7905C の表 (VI = −10 V、IO = 500 mA、TJ = 25 °C の typ) と図 3"
+    }
+  },
+  "ratings": {
+    "v_max": 35,
+    "i_max": 1.5,
+    "theta_ja": 65,
+    "theta_jc": 5,
+    "rows": [
+      {
+        "name": "出力電圧",
+        "value": "−5V ±4%"
+      },
+      {
+        "name": "入力電圧",
+        "value": "−7〜−35V (最大定格 −35V)"
+      },
+      {
+        "name": "ドロップアウト電圧",
+        "value": "1.3V (代表)",
+        "condition": "IO = 1A"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CI",
+      "kind": "C",
+      "value": "330n",
+      "pin": "2",
+      "to": "GND",
+      "note": "データシートの応用回路は入力に 0.33µF"
+    },
+    {
+      "name": "CO",
+      "kind": "C",
+      "value": "1u",
+      "pin": "3",
+      "to": "GND",
+      "note": "データシートの応用回路は出力に 1µF"
+    }
+  ],
+  "datasheet": "https://www.onsemi.com/pdf/datasheet/mc7900-d.pdf"
+}

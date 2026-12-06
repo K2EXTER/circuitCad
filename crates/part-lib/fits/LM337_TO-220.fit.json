@@ -1,0 +1,52 @@
+{
+  "kind": "regulator",
+  "part": "LM337_TO-220",
+  "name": "LM337",
+  "read": "2026-12-06",
+  "negative": true,
+  "adjustable": true,
+  "source": "TI LM237/LM337 データシート SLVS047L (2015-01 改訂) の 7.5 節 (|VI − VO| = 5 V、IO = 0.5 A、TJ = 25 °C の typ)",
+  "url": "https://www.ti.com/lit/ds/symlink/lm337.pdf",
+  "description": "LM337 三端子の負の可変レギュレータ −1.2〜−37V 1.5A (TO-220, ピン1=ADJ 2=IN (放熱板も) 3=OUT)。LM317 の負の版で、出力 = −1.25V × (1 + R2 ÷ R1) (R1 は OUT と ADJ の間、R2 は ADJ と GND の間)。データシートの typ から作った等価モデル",
+  "cite": "TI LM337 データシート SLVS047L の 7.5 節",
+  "from_figures": "ドロップアウトは表にも図にも無いので、LM317 と同じ 1.6 V + 0.4 Ω × 電流 と仮に置いた。電流制限は表のピーク電流 2.2 A (差 15 V 以下) と 0.4 A (差 40 V) を直線でつないだ",
+  "vout": 1.25,
+  "vrange": [
+    1.213,
+    1.287
+  ],
+  "line": 0.000125,
+  "rout": 0.002516778523489933,
+  "vdo0": 1.6,
+  "rdo": 0.4,
+  "iadj": 6.5e-05,
+  "iadj_max": 0.0001,
+  "min_load": 0.0025,
+  "ilim": [
+    {
+      "diff": 15.0,
+      "amps": 2.2
+    },
+    {
+      "diff": 40.0,
+      "amps": 0.4
+    }
+  ],
+  "rr": 60.0,
+  "rr_f": 120.0,
+  "rr_vout": 10.0,
+  "noise": {
+    "rms": 3.75e-05,
+    "f_low": 10.0,
+    "f_high": 10000.0
+  },
+  "remarks": [
+    "line = 0.01e-2 * 1.25 (0.01 %/V)",
+    "rout = 0.003 * 1.25 / 1.49 (0.3 %, |VO| >= 5 V, 10 mA to 1.5 A)",
+    "noise = 1.25 * 0.003e-2 (10 Hz to 10 kHz)",
+    "RR 60 dB (VO −10 V, 120 Hz, no CADJ); 77 dB with CADJ 10 uF",
+    "IADJ 65 uA typ, 100 max; minimum load 2.5 mA typ (|VI − VO| <= 40 V)",
+    "Vref −1.25 V typ (−1.213 to −1.287) at 25 C",
+    "the model is the positive template turned over (negative: true); vout is a magnitude"
+  ]
+}

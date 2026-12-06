@@ -1,0 +1,50 @@
+{
+  "kind": "regulator",
+  "part": "MC7905_TO-220",
+  "name": "MC7905",
+  "read": "2026-12-06",
+  "negative": true,
+  "source": "onsemi MC7900 シリーズ データシート MC7900/D の MC7905B・MC7905C の表 (VI = −10 V、IO = 500 mA、TJ = 25 °C の typ) と図 3",
+  "url": "https://www.onsemi.com/pdf/datasheet/mc7900-d.pdf",
+  "description": "MC7905 (7905) 三端子の負のレギュレータ −5V 1A (TO-220, ピン1=GND 2=IN (放熱板も) 3=OUT。7805 とピンの並びが違う)。−7〜−25V の入力から −5V を作ります。オペアンプの両電源の負の側に。データシートの typ から作った等価モデル",
+  "cite": "onsemi MC7900 シリーズ データシート (MC7900/D) の MC7905B・MC7905C の表",
+  "from_figures": "ドロップアウトは表の 1.3 V (1 A) を 1.0 V + 0.3 Ω × 電流 と分けた (分け方は仮)。電流制限は図 3 (25 °C) の 2.1 A (入出力の差 9 V) と 0.3 A (30 V) を直線でつないだ",
+  "vout": 5.0,
+  "vrange": [
+    4.8,
+    5.2
+  ],
+  "vin0": 10.0,
+  "line": 0.0003888888888888889,
+  "rout": 0.007357859531772575,
+  "vdo0": 1.0,
+  "rdo": 0.3,
+  "iq": 0.0043,
+  "ilim": [
+    {
+      "diff": 9.0,
+      "amps": 2.1
+    },
+    {
+      "diff": 30.0,
+      "amps": 0.3
+    }
+  ],
+  "rr": 70.0,
+  "rr_f": 120.0,
+  "noise": {
+    "rms": 4e-05,
+    "f_low": 10.0,
+    "f_high": 100000.0
+  },
+  "remarks": [
+    "VO −5.0 V typ (−4.8 to −5.2) at 25 C",
+    "line = 7.0 mV / 18 V (−7 to −25 V, IO 100 mA)",
+    "rout = 11 mV / 1.495 A (5 mA to 1.5 A)",
+    "IIB 4.3 mA typ",
+    "Vn 40 uV (10 Hz to 100 kHz); RR 70 dB (IO 20 mA, 120 Hz)",
+    "dropout 1.3 V typ at 1 A",
+    "figure 3 (picture): 1.25 A at 3 V, 2.1 A at 7 to 9 V, 0.3 A at 30 V",
+    "the model is the positive template turned over (negative: true); vout is a magnitude"
+  ]
+}
