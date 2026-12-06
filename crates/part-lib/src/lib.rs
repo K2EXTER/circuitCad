@@ -1105,10 +1105,21 @@ fn replace_unedited_copies(dir: &Path, done: &mut std::collections::BTreeSet<Str
     Ok(())
 }
 
+/// Whether `dir` is this crate's `examples/` folder, where the bundled parts are written by hand and by `ccad fit`.
+fn is_source_folder(dir: &Path) -> bool {
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples");
+    matches!((dir.canonicalize(), source.canonicalize()), (Ok(a), Ok(b)) if a == b)
+}
+
 /// Copy bundled parts the user has not been given yet. A `.bundled` file in the library records
 /// what was installed, so parts the user deleted stay deleted and edited parts are never touched.
 /// (Exception: an old bundled version that was never modified is upgraded, e.g. to gain a category.)
 pub fn install_examples(dir: &Path) -> std::io::Result<()> {
+    // the bundled parts' own source folder (`ccad --lib crates/part-lib/examples`) is not a user library: installing into it
+    // rewrote 75 parts with older upgrade paths and left a `.bundled` file (2026-12-06)
+    if is_source_folder(dir) {
+        return Ok(());
+    }
     std::fs::create_dir_all(dir)?;
     let marker = dir.join(".bundled");
     let mut done: std::collections::BTreeSet<String> =

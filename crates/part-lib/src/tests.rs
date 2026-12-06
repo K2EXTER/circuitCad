@@ -1161,3 +1161,12 @@ fn bundled_template_bodies_and_old_copies_get_them_once() {
     assert!(kept.model3d.is_none() && kept.description == "my own words", "an edited copy stays as it is");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// `ccad --lib crates/part-lib/examples` reads the bundled parts where they are written; it must not install into them
+/// (that rewrote 75 parts with older upgrade paths and left a `.bundled` file).
+#[test]
+fn the_source_folder_is_not_installed_into() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("examples");
+    install_examples(&dir).unwrap();
+    assert!(!dir.join(".bundled").exists(), "nothing was installed into the source folder");
+}
