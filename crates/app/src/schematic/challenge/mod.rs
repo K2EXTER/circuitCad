@@ -128,6 +128,11 @@ pub fn challenge_exists(id: &str) -> bool {
     challenge(id).is_some()
 }
 
+/// The title of a challenge.
+pub fn challenge_title(id: &str) -> Option<&'static str> {
+    challenge(id).map(|c| c.title)
+}
+
 /// The id of the challenge of a lesson, if it has one.
 pub fn challenge_of_lesson(lesson: &str) -> Option<&'static str> {
     CHALLENGES.iter().find(|c| c.lesson == lesson).map(|c| c.id)

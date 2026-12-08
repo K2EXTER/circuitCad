@@ -115,13 +115,18 @@ impl SchEditor {
         match self.panel_tab {
             PanelTab::Draw => self.panel_tools(ui),
             PanelTab::Analyze => {
-                // a filter over the names and descriptions of the analyses (both languages)
-                ui.add(
-                    egui::TextEdit::singleline(&mut self.analysis_filter)
-                        .hint_text(i18n::tr("解析を探す (例: 安定・雑音・温度)"))
-                        .desired_width(f32::INFINITY),
-                )
-                .on_hover_text(i18n::tr("解析の名前と説明から探します。空にすると全部に戻ります"));
+                // a filter over the names and descriptions of the analyses (both languages), and the guide by what is made
+                ui.horizontal(|ui| {
+                    if ui.button(i18n::tr("何を作る?")).on_hover_text(i18n::tr("作るもの (電源・アンプ・センサー …) を選ぶと、確かめる解析を順に並べ、関連のレッスンとチャレンジを出します")).clicked() {
+                        self.guide_request = true;
+                    }
+                    ui.add(
+                        egui::TextEdit::singleline(&mut self.analysis_filter)
+                            .hint_text(i18n::tr("解析を探す (例: 安定・雑音・温度)"))
+                            .desired_width(f32::INFINITY),
+                    )
+                    .on_hover_text(i18n::tr("解析の名前と説明から探します。空にすると全部に戻ります"));
+                });
             }
         }
     }
@@ -490,6 +495,28 @@ impl SchEditor {
                 true
             }
             None => false,
+        }
+    }
+
+    /// Whether a check of the guide ("何を作る?") has a result: an analysis, or one of the guide's other windows in use.
+    pub fn check_done(&self, key: &str) -> bool {
+        match key {
+            "adcmeasure" => !self.sch.adc_measures.is_empty(),
+            "live_logic" => self.live_logic.is_some(),
+            "timelog" => !self.bench.logs.is_empty(),
+            k => self.analysis_has_result(k),
+        }
+    }
+
+    /// Opens a check of the guide: its analysis section, or its window.
+    pub fn open_check(&mut self, key: &str) {
+        match key {
+            "adcmeasure" => self.open_adc_measures(),
+            "live_logic" => self.start_live_logic(),
+            "timelog" => self.open_time_log(),
+            k => {
+                self.open_analysis_section(k);
+            }
         }
     }
 

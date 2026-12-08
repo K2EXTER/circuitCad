@@ -125,6 +125,8 @@ impl App {
             flow_dots: p.flow_dots,
             flow_speed: p.flow_speed,
             panel_light: p.panel_light,
+            cat: p.cat.clone(),
+            cat_muted: p.cat_muted.clone(),
             ..Prefs::load(&file)
         }
         .save(&file);
@@ -158,6 +160,20 @@ fn look_tab(ui: &mut egui::Ui, p: &mut Prefs, restart_note: bool) {
         crate::widgets::unless_ui(ui, (!p.show_hints).then_some("「ヒントを出す」を入れると選べます"), |ui| {
             ui.checkbox(&mut p.show_tips, i18n::tr("豆知識を出す")).on_hover_text(i18n::tr("画面下の右に、12 秒ごとに入れ替わる豆知識を表示します。慣れてきて気が散るときは切ります"));
         });
+    });
+    ui.end_row();
+    ui.label(i18n::tr("猫"));
+    ui.vertical(|ui| {
+        ui.horizontal(|ui| {
+            for (k, name, tip) in crate::cat::MODES {
+                if ui.selectable_label(p.cat == k, i18n::tr(name)).on_hover_text(i18n::tr(tip)).clicked() {
+                    p.cat = k.to_string();
+                }
+            }
+        });
+        if !p.cat_muted.is_empty() && ui.button(i18n::trf!("「もう言わない」にした話を戻す ({})", p.cat_muted.len())).on_hover_text(i18n::tr("猫に「もう言わない」と言った話を、また言うようにします")).clicked() {
+            p.cat_muted.clear();
+        }
     });
     ui.end_row();
     ui.label(i18n::tr("ツール"));

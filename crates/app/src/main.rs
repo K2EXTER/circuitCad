@@ -21,6 +21,8 @@ mod bench_guide;
 mod ds_reading;
 mod bench_tab;
 mod bench_io;
+mod cat;
+mod guide;
 mod breadboard;
 mod power_on_guide;
 mod proto_lessons;
@@ -115,6 +117,9 @@ struct App {
     bench_tab: bench_tab::BenchTab,
     /// The real serial monitor and the meter (`bench_io.rs`).
     bench_io: bench_io::BenchIo,
+    /// "何を作る?" (`guide.rs`) and the cat at the bottom right (`cat.rs`).
+    guide: guide::GuideWindow,
+    cat: cat::Cat,
     /// The prototype tab ("試作"): the breadboard view.
     breadboard: breadboard::BreadboardView,
     /// `--screenshot <file>`: (file, frames left before the capture); the app closes after saving.
@@ -330,7 +335,7 @@ impl App {
 
 impl Default for App {
     fn default() -> Self {
-        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
+        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
     }
 }
 
@@ -904,6 +909,31 @@ impl eframe::App for App {
         self.bench_io.follow_load(self.sch.firmware_flash_port().as_deref());
         self.bench_io.window(ui.ctx());
         self.take_meter_readings();
+        if std::mem::take(&mut self.sch.guide_request) {
+            self.guide.show_for(&self.sch.sch);
+        }
+        match self.guide.window(ui.ctx(), &self.sch, &self.progress) {
+            Some(guide::GuideAction::Open(k)) => {
+                self.mode = Mode::Schematic;
+                self.sch.open_check(k);
+            }
+            Some(guide::GuideAction::Lesson(id)) => {
+                if self.confirm_unsaved_one(true, "レッスンを始めると、いまの回路図は閉じます。")
+                    && let Some(i) = schematic::lesson_ids().iter().position(|l| *l == id)
+                {
+                    self.mode = Mode::Schematic;
+                    self.sch.start_lesson(i);
+                }
+            }
+            Some(guide::GuideAction::Challenge(id)) => {
+                if self.confirm_unsaved_one(true, "チャレンジを始めると、いまの回路図は閉じます。") {
+                    self.mode = Mode::Schematic;
+                    self.sch.start_challenge(id, 0);
+                }
+            }
+            None => {}
+        }
+        self.cat_frame(ui.ctx());
         self.sch.wizard_window(ui.ctx());
         self.sch.requirements_window(ui.ctx());
         self.sch.title_block_window(ui.ctx());

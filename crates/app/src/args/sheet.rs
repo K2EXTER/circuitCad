@@ -26,6 +26,25 @@ pub(super) fn imports(app: &mut App, a: &Args) {
             Err(e) => eprintln!("--time-log {f}: {e}"),
         }
     }
+    // `--guide [power,mcu]`: "何を作る?" with those kinds picked (none: guessed from the schematic); `--cat-menu`: the cat's
+    // menu open; `--cat talk|click|off`: the cat's mode for this run; `--guide-step N`: that page of the guide (0 the first check)
+    if a.has("--guide") {
+        let ids: Vec<&str> = a.after("--guide").map(|v| v.split(',').collect()).unwrap_or_default();
+        app.guide.open_with(&ids);
+        if let Some(n) = a.val("--guide-step").and_then(|v| v.parse().ok()) {
+            app.guide.go_to(n);
+        }
+    }
+    if a.has("--cat-menu") {
+        app.cat.open_menu = true;
+    }
+    if let Some(m) = a.val("--cat") {
+        app.prefs.cat = m.to_string();
+    }
+    // `--cat-quiet`: as if the greeting was made before (for screenshots of the cat asleep)
+    if a.has("--cat-quiet") {
+        app.prefs.cat_seen.push("hello".into());
+    }
     if let Some(p) = a.file(".kicad_sch") {
         app.sch.load_kicad_sch(p.into(), false);
         tidy(app, a);

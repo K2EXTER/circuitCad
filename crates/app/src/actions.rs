@@ -49,6 +49,7 @@ pub enum Act {
     FlowDots,
     SerialMonitor,
     Meter,
+    Guide,
 }
 
 pub struct Action {
@@ -97,6 +98,7 @@ pub const ACTIONS: &[Action] = &[
     a(Act::Erc, "erc", "ERC (回路の点検)", "つなぎ忘れ・ショート・電源のないピンを探す", "点検", "", S),
     a(Act::Drc, "drc", "DRC (基板の点検)", "間隔・線幅・つながりを点検", "点検", "", B),
     a(Act::Help, "help", "操作ガイド", "キーと操作の一覧", "ヘルプ", "F1", Both),
+    a(Act::Guide, "guide", "何を作る? (確かめる順の案内)", "作るもの (電源・アンプ・センサー …) を選ぶと、確かめる解析を順に並べ、関連のレッスンとチャレンジを出す", "ヘルプ", "", Both),
     a(Act::Glossary, "glossary", "用語集", "電子回路とこのソフトの言葉を引く", "ヘルプ", "", Both),
     a(Act::FlowDots, "flow_dots", "電流の動く点を出す・消す", "DC の結果と試作のタブで、電線の上を電流の向きに動く点 (速さは電流の大きさ)", "表示", "", Both),
     a(Act::Settings, "settings", "設定", "言語・画面の大きさ・色・ホイール・自動保存", "設定", "", Both),

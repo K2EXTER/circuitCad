@@ -354,6 +354,8 @@ pub struct SchEditor {
     fw_run: Option<firmware_ui::FirmwareRun>,
     /// "シリアルモニタ" was pressed in "ビルドと書き込み": the App opens the real monitor on this port (`bench_io.rs`).
     pub open_monitor: Option<String>,
+    /// "何を作る?" was pressed in the analysis tab: the App opens the guide (`guide.rs`).
+    pub guide_request: bool,
     /// Another analysis running on another thread (`run_job`).
     job: Option<running::Job>,
     /// Repair practice with the virtual meter (the "修理の道" lessons): the hidden fault and the readings.
@@ -869,6 +871,7 @@ impl Default for SchEditor {
             tran_ask: None,
             fw_run: None,
             open_monitor: None,
+            guide_request: false,
             job: None,
             repair: None,
             live_logic: None,
@@ -961,7 +964,7 @@ pub use challenge::challenge_exists;
 pub use spec_table::{take_specs, with_specs, SpecItem};
 pub use bench_data::{allowance, judge, parse_reading, take_bench, with_bench, Agree, BenchData};
 pub use tolerance::{take_settings, with_settings, SheetSettings};
-pub use challenge::{challenge_of_lesson, progress_key as challenge_progress_key};
+pub use challenge::{challenge_of_lesson, challenge_title, progress_key as challenge_progress_key};
 pub use lessons::{lesson_ids, lesson_texts, lesson_titles};
 use symbols::{boxes_overlap, comp_extents, extents, rot_f, sheet_box, sym_extents, OVERLAP_MSG};
 mod symbols;

@@ -172,6 +172,7 @@ impl App {
             }
             Act::Help => self.help.show(if sch_mode { help::HelpTab::Schematic } else { help::HelpTab::Board }),
             Act::Glossary => self.glossary.open_at(""),
+            Act::Guide => self.guide.show_for(&self.sch.sch),
             Act::PowerOn => self.power_on.open_for(&self.sch),
             Act::SerialMonitor => self.bench_io.show(None),
             Act::Meter => self.bench_io.meter_open = true,

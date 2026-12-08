@@ -292,6 +292,11 @@ impl SchEditor {
         self.status = format!("レッスン「{}」を始めました。右の案内に沿って操作してみましょう", lesson.title);
     }
 
+    /// A lesson or a challenge is running (its own circuit is on the sheet).
+    pub fn in_lesson(&self) -> bool {
+        self.lesson.is_some() || self.challenge.is_some()
+    }
+
     /// The id of the running lesson once every step is ticked (for the progress record).
     pub fn finished_lesson(&self) -> Option<&'static str> {
         let a = self.lesson.as_ref()?;
