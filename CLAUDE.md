@@ -57,7 +57,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 ## app (`crates/app/src`) — 詳細: `docs/code-notes/app.md`(目次。ファイル一覧は `app/files.md`)
 | ファイル | 内容 |
 |---|---|
-| `main.rs` / `prefs.rs` / `settings_window.rs` / `icons.rs` | `App`・メニュー / 設定の保存 / 設定の窓 / ツールのアイコン |
+| `main.rs` / `toolbar.rs` / `prefs.rs` / `settings_window.rs` / `icons.rs` | `App`・メニュー / 上の列 (保存・元に戻す・全体・▶ 計算) / 設定の保存 / 設定の窓 / ツールのアイコン |
 | `args/` `files.rs` `autosave.rs` `screenshot.rs` `startup.rs` `tips.rs` | 起動引数 / 保存・未保存の確認 / 自動保存と復旧 / 画面保存 / クラッシュログ・フォント / 豆知識 `TIPS` |
 | `plot.rs` `logic_plot.rs` / `part_form/` | 波形描画・デジタル表示 (High/Low の帯とバス) / 部品作成フォーム(`parse` 入力→部品 / `tabs` `kind` `chip` `template` `thru` `diode` 種類ごとの入力 / `pintable` `padtable` `pin_import` ピンとパッド / `symedit` 記号のピン配置をドラッグで / `step3d` / `datasheet_view` `pdf_*` データシートの窓 / `graph_reader` グラフから点を読む / `mosfet` MOSFET を表の値から / `bjt` トランジスタをグラフの点から / `darlington` ダーリントン / `opto` フォトカプラ・フォトダイオード / `table_fill` その 3 つを電気的特性の表から / `reg_fill` レギュレータを表から / `elcap_lineup` 電解コンデンサを型番の一覧の表から / `coil_lineup` パワーインダクタを同じく / `linear` オペアンプ・レギュレータを表の typ から / `refldo` 電圧基準・SET ピンの LDO を表の typ から / `buck_form` 降圧 DC-DC を表の typ から / `logic` ロジック IC を論理式から / `draft` データシートから下書き / `drawing_pick` 切り出した図の縮尺合わせ / `checklist` `ratings` 定格の表 (行を足す・消す) / `trial` `vendor` `zchart` `preview`) |
 | `glossary.rs` | 用語集(`TERMS` に語を足す) |

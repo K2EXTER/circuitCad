@@ -227,20 +227,7 @@ impl SchEditor {
                 }
             }
         });
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 0.0;
-            // an edit not yet written to the history (mid-drag, just made) can be undone too
-            let can_undo = !self.undo.is_empty() || self.sch != self.committed;
-            let half = egui::CornerRadius { nw: 4, sw: 4, ne: 0, se: 0 };
-            let other = egui::CornerRadius { nw: 0, sw: 0, ne: 4, se: 4 };
-            let width = ui.available_width() / 2.0;
-            if crate::icons::segment_button(ui, crate::icons::Icon::Undo, "元に戻す", "Ctrl+Z", false, can_undo, "直前の操作を取り消します (Ctrl+Z)", width, half).clicked() {
-                self.undo();
-            }
-            if crate::icons::segment_button(ui, crate::icons::Icon::Redo, "やり直し", "Ctrl+Y", false, !self.redo.is_empty(), "取り消した操作をやり直します (Ctrl+Y)", width, other).clicked() {
-                self.redo();
-            }
-        });
+        // undo and redo are on the toolbar at the top (`toolbar.rs`)
         if self.lit(crate::widgets::primary_button_wide(ui, None, "クイック追加 (A)"), "クイック追加 (A)").on_hover_text(i18n::tr("部品の名前を打って探し、↑↓と Enter で置く部品にします。回路図の上で A キーを押しても開きます。お気に入りと最近使った部品が先頭に出ます")).clicked() {
             self.open_quick_add();
         }

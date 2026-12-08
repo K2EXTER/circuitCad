@@ -605,7 +605,7 @@ impl Default for BoardEditor {
             copper_cache: Default::default(),
             silk_cache: Default::default(),
             preview_cache: Default::default(),
-            status: "基板パターン: 「回路図から取り込み」で部品を配置します".into(),
+            status: "基板: 「回路図から取り込み」で部品を配置します".into(),
             help_request: None,
             post_layout_request: None,
             currents_request: None,

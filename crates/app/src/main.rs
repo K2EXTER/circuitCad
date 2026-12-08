@@ -45,6 +45,7 @@ mod source_form;
 mod startup;
 mod theme;
 mod tips;
+mod toolbar;
 mod canvas_theme;
 mod actions;
 mod app_actions;
@@ -478,7 +479,7 @@ impl eframe::App for App {
                 ui.selectable_value(&mut self.mode, Mode::Proto, i18n::tr("試作"))
                     .on_hover_text(i18n::tr("ブレッドボードで組む画面。回路図の部品を、どの穴に差すかを並べます。つながっている穴が光り、差し替えもできます。回路図と違うつなぎ方は知らせます"));
                 let stale = !self.board_ed.schematic_diff(&self.sch).is_empty();
-                let board_tab = format!("{}{}{}", i18n::tr("基板パターン"), unsaved(self.board_ed.dirty()), if stale { " ⚠" } else { "" });
+                let board_tab = format!("{}{}{}", i18n::tr("基板"), unsaved(self.board_ed.dirty()), if stale { " ⚠" } else { "" });
                 let board_tab = if stale { egui::RichText::new(board_tab).color(crate::theme::warn()) } else { egui::RichText::new(board_tab) };
                 ui.selectable_value(&mut self.mode, Mode::Board, board_tab)
                     .on_hover_text(if stale { i18n::tr("⚠ 回路図と基板が合っていません。基板の画面で「回路図から取り込み」を押すと反映されます (詳しくは基板の左パネル)") } else { i18n::tr("基板の画面。回路図から部品を取り込んで、配置・配線します。• は保存していない変更があるしるしです") });
@@ -619,6 +620,34 @@ impl eframe::App for App {
                         }
                     }
                 });
+                ui.menu_button(i18n::tr("編集"), |ui| {
+                    if ui.add(egui::Button::new(i18n::tr("操作を探す…")).shortcut_text(crate::actions::action(crate::actions::Act::Palette).key)).on_hover_text(i18n::tr("名前や、したいことの言葉で、メニュー・解析・ツール・用語を探して実行します。キーも書いてあるので、使ううちに覚えられます")).clicked() {
+                        self.run_act(crate::actions::Act::Palette);
+                        ui.close();
+                    }
+                    if ui.add(egui::Button::new(i18n::tr("部品・ネットを探す…")).shortcut_text(crate::actions::action(crate::actions::Act::Find).key)).on_hover_text(i18n::tr("部品番号 (R1) やネットの名前 (VCC) で探して、回路図のその場所へ移ります")).clicked() {
+                        self.run_act(crate::actions::Act::Find);
+                        ui.close();
+                    }
+                    ui.separator();
+                    if ui.button(i18n::tr("元に戻す (Ctrl+Z)")).on_hover_text(i18n::tr("直前の操作を取り消します")).clicked() {
+                        if sch_mode { self.sch.undo() } else { self.board_ed.undo() }
+                    }
+                    if ui.button(i18n::tr("やり直し (Ctrl+Y)")).on_hover_text(i18n::tr("取り消した操作をやり直します")).clicked() {
+                        if sch_mode { self.sch.redo() } else { self.board_ed.redo() }
+                    }
+                    ui.separator();
+                    if ui.button(i18n::tr("回路図を整える")).on_hover_text(i18n::tr(crate::actions::action(crate::actions::Act::Tidy).desc)).clicked() {
+                        self.mode = Mode::Schematic;
+                        self.run_act(crate::actions::Act::Tidy);
+                        ui.close();
+                    }
+                    if ui.button(i18n::tr("設計の要件 (表)…")).on_hover_text(i18n::tr("ネットの役割・線幅・電流、近くに置く部品の組、離しておくものを、設計全体の表で書きます。基板に取り込むと、ネットクラス・自動配置・距離のチェックに使われます。回路図・基板のどちらからでも開けます")).clicked() {
+                        self.mode = Mode::Schematic;
+                        self.sch.open_requirements();
+                        ui.close();
+                    }
+                });
                 ui.menu_button(i18n::tr("学ぶ"), |ui| {
                     if ui.button(i18n::tr("学習パス (地図) を開く…")).on_hover_text(i18n::tr("学習パスの窓を開きます。パス (部品の素顔・安定化電源・Arduino 互換ボードなど) を切り替えて、レッスンの関係を樹形図の「学習の地図」で見られます。どこまで進んだかも残ります")).clicked() {
                         self.learn.open = true;
@@ -754,49 +783,6 @@ impl eframe::App for App {
                         }
                     });
                 });
-                ui.menu_button(i18n::tr("編集"), |ui| {
-                    if ui.add(egui::Button::new(i18n::tr("操作を探す…")).shortcut_text(crate::actions::action(crate::actions::Act::Palette).key)).on_hover_text(i18n::tr("名前や、したいことの言葉で、メニュー・解析・ツール・用語を探して実行します。キーも書いてあるので、使ううちに覚えられます")).clicked() {
-                        self.run_act(crate::actions::Act::Palette);
-                        ui.close();
-                    }
-                    if ui.add(egui::Button::new(i18n::tr("部品・ネットを探す…")).shortcut_text(crate::actions::action(crate::actions::Act::Find).key)).on_hover_text(i18n::tr("部品番号 (R1) やネットの名前 (VCC) で探して、回路図のその場所へ移ります")).clicked() {
-                        self.run_act(crate::actions::Act::Find);
-                        ui.close();
-                    }
-                    ui.separator();
-                    if ui.button(i18n::tr("元に戻す (Ctrl+Z)")).on_hover_text(i18n::tr("直前の操作を取り消します")).clicked() {
-                        if sch_mode { self.sch.undo() } else { self.board_ed.undo() }
-                    }
-                    if ui.button(i18n::tr("やり直し (Ctrl+Y)")).on_hover_text(i18n::tr("取り消した操作をやり直します")).clicked() {
-                        if sch_mode { self.sch.redo() } else { self.board_ed.redo() }
-                    }
-                    ui.separator();
-                    if ui.button(i18n::tr("回路図を整える")).on_hover_text(i18n::tr(crate::actions::action(crate::actions::Act::Tidy).desc)).clicked() {
-                        self.mode = Mode::Schematic;
-                        self.run_act(crate::actions::Act::Tidy);
-                        ui.close();
-                    }
-                    if ui.button(i18n::tr("設計の要件 (表)…")).on_hover_text(i18n::tr("ネットの役割・線幅・電流、近くに置く部品の組、離しておくものを、設計全体の表で書きます。基板に取り込むと、ネットクラス・自動配置・距離のチェックに使われます。回路図・基板のどちらからでも開けます")).clicked() {
-                        self.mode = Mode::Schematic;
-                        self.sch.open_requirements();
-                        ui.close();
-                    }
-                });
-                ui.menu_button(i18n::tr("ヘルプ"), |ui| {
-                    for (t, name, tip) in [
-                        (help::HelpTab::Schematic, "回路図の操作", "部品の置き方・配線・選択・キー操作"),
-                        (help::HelpTab::Waveform, "波形の操作", "ズーム・測定カーソル・信号の選び方"),
-                        (help::HelpTab::Board, "基板の操作", "配置・配線・ビア・層の切り替え"),
-                        (help::HelpTab::View3d, "3D表示の操作", "回す・動かす・拡大"),
-                    ] {
-                        if ui.button(name).on_hover_text(tip).clicked() {
-                            self.help.show(t);
-                            ui.close();
-                        }
-                    }
-                    ui.separator();
-                    ui.label(i18n::tr("F1 キーでも開けます"));
-                });
                 ui.menu_button(i18n::tr("設定"), |ui| {
                     if ui.button(i18n::tr("設定…")).on_hover_text(i18n::tr("言語・画面の大きさ・ヒント・ホイール・自動保存・図枠の作者・基板のグリッドなど、次の起動にも残る設定の窓を開きます")).clicked() {
                         self.open_settings();
@@ -823,6 +809,22 @@ impl eframe::App for App {
                         }
                     });
                 });
+                ui.menu_button(i18n::tr("ヘルプ"), |ui| {
+                    for (t, name, tip) in [
+                        (help::HelpTab::Schematic, "回路図の操作", "部品の置き方・配線・選択・キー操作"),
+                        (help::HelpTab::Waveform, "波形の操作", "ズーム・測定カーソル・信号の選び方"),
+                        (help::HelpTab::Board, "基板の操作", "配置・配線・ビア・層の切り替え"),
+                        (help::HelpTab::View3d, "3D表示の操作", "回す・動かす・拡大"),
+                    ] {
+                        if ui.button(name).on_hover_text(tip).clicked() {
+                            self.help.show(t);
+                            ui.close();
+                        }
+                    }
+                    ui.separator();
+                    ui.label(i18n::tr("F1 キーでも開けます"));
+                });
+                self.top_toolbar(ui);
             });
         });
         self.settings_window(ui.ctx());

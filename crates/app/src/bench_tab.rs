@@ -228,7 +228,7 @@ impl BenchTab {
     fn assemble_ui(&mut self, ui: &mut egui::Ui, board: &Board, action: &mut Option<BenchAction>) {
         if self.order.is_empty() {
             ui.label(spaced("基板にまだ部品がありません。基板の画面で「回路図から取り込み」をして、配置すると、ここに付ける順の部品の一覧が出ます。").color(NOTE));
-            if ui.button(i18n::tr("基板の画面へ")).on_hover_text(i18n::tr("基板パターンの画面に切り替えます")).clicked() {
+            if ui.button(i18n::tr("基板の画面へ")).on_hover_text(i18n::tr("基板の画面に切り替えます")).clicked() {
                 *action = Some(BenchAction::ToBoard);
             }
         } else {

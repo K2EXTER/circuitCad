@@ -72,6 +72,11 @@ impl SchEditor {
         self.saved_tol = self.sheet_settings();
     }
 
+    /// Is there a step to undo (an edit not yet written to the history, mid-drag or just made, counts) / to redo?
+    pub fn can_undo_redo(&self) -> (bool, bool) {
+        (!self.undo.is_empty() || self.sch != self.committed, !self.redo.is_empty())
+    }
+
     pub fn undo(&mut self) {
         self.commit_history();
         if let Some(prev) = self.undo.pop() {

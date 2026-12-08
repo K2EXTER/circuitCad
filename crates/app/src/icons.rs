@@ -115,6 +115,8 @@ pub enum Icon {
     PackY,
     /// In the order of the pins they are wired to: a chip with lines down to three parts.
     NetOrder,
+    /// A floppy disk: save (the picture every program uses for it).
+    Save,
 }
 
 /// Draw `icon` inside `r` (a square) with `c`.
@@ -516,6 +518,12 @@ pub fn paint(p: &egui::Painter, r: Rect, icon: Icon, c: Color32) {
                 p.line_segment([q(x, 0.32), q(x, 0.62)], Stroke::new(1.0, c));
                 p.rect(Rect::from_min_max(q(x - 0.08, 0.62), q(x + 0.08, 0.92)), 1.0, c.gamma_multiply(0.45), Stroke::new(1.0, c), egui::StrokeKind::Inside);
             }
+        }
+        Icon::Save => {
+            // the disk's outline with a cut corner, the shutter at the top and the label at the bottom
+            p.line(vec![q(0.14, 0.14), q(0.72, 0.14), q(0.86, 0.28), q(0.86, 0.86), q(0.14, 0.86), q(0.14, 0.14)], s);
+            p.rect_filled(Rect::from_min_max(q(0.3, 0.14), q(0.64, 0.38)), 0.0, c);
+            p.rect_stroke(Rect::from_min_max(q(0.26, 0.56), q(0.74, 0.86)), 0.0, Stroke::new(1.2, c), egui::StrokeKind::Inside);
         }
         Icon::Undo | Icon::Redo => {
             let f = if icon == Icon::Undo { 1.0 } else { -1.0 };

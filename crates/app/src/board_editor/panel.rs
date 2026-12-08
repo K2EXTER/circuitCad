@@ -361,18 +361,7 @@ impl BoardEditor {
                 }
             });
             self.selection_panel(ui);
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 0.0;
-                let half = egui::CornerRadius { nw: 4, sw: 4, ne: 0, se: 0 };
-                let other = egui::CornerRadius { nw: 0, sw: 0, ne: 4, se: 4 };
-                let width = ui.available_width() / 2.0;
-                if crate::icons::segment_button(ui, Icon::Undo, "元に戻す", "Ctrl+Z", false, !self.undo.is_empty(), "直前の操作を取り消します (Ctrl+Z)", width, half).clicked() {
-                    self.undo();
-                }
-                if crate::icons::segment_button(ui, Icon::Redo, "やり直し", "Ctrl+Y", false, !self.redo.is_empty(), "取り消した操作をやり直します (Ctrl+Y)", width, other).clicked() {
-                    self.redo();
-                }
-            });
+            // undo and redo are on the toolbar at the top (`toolbar.rs`)
             // folded at first (rarely changed); the grid, which is, stays in sight on the band
             let title = i18n::trf!("作業の設定 (グリッド {:.2} mm)", self.grid);
             crate::widgets::section_header(ui, egui::Id::new("board_sec_作業"), false, &title, "作業する層・配線のドラッグ・範囲選択・延長線トラッキング・グリッドなど、基板を描くときの設定です", |ui| {

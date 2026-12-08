@@ -44,6 +44,11 @@ impl BoardEditor {
         self.redo = redo;
     }
 
+    /// Is there a step to undo / to redo?
+    pub fn can_undo_redo(&self) -> (bool, bool) {
+        (!self.undo.is_empty(), !self.redo.is_empty())
+    }
+
     pub fn undo(&mut self) {
         if let Some(prev) = self.undo.pop() {
             self.redo.push(std::mem::replace(&mut self.board, prev));
