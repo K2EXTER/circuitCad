@@ -1,6 +1,6 @@
 # 画面の作りを他のソフトと比べる (2026-12-08、下書き)
 
-「良い UI」を決める材料として、使う人が慣れているソフト (KiCad・Altium Designer・EasyEDA・LTspice・Tinkercad Circuits) の作りと今の画面を比べ、**合わせる所**と**あえて変える所**を分ける。あわせて、各ソフトの**使いにくいと言われている所**を集め、同じ失敗をしないための決まりにする。決まったものは `docs/code-notes/app/ui-rules.md` に「割り付け」「文章」の節として移し、この下書きは消す。
+「良い UI」を決める材料として、使う人が慣れているソフト (KiCad・Altium Designer・EasyEDA・LTspice・Tinkercad Circuits。図を描くソフトの定番として AutoCAD も) の作りと今の画面を比べ、**合わせる所**と**あえて変える所**を分ける。あわせて、各ソフトの**使いにくいと言われている所**を集め、同じ失敗をしないための決まりにする。決まったものは `docs/code-notes/app/ui-rules.md` に「割り付け」「文章」の節として移し、この下書きは消す。
 
 出どころ (詳しくは末尾):
 - KiCad 9・Altium Designer・EasyEDA Pro は公式の説明でキーを確かめた。※ は既定として広く知られているが、今回は表の行を確かめられなかったもの。
@@ -19,6 +19,17 @@
 | 解析を走らせる | (外の SPICE の窓) | (別の解析の窓) | 上の ▶ がいつも見えている | 右上の「シミュレーション開始」がいつも見えている | 左のパネルの「解析」のタブの中。**いつも見えている走らせるボタンは無い** (F5 はある) |
 | 元に戻す・やり直し | 上の道具の列 | 上の段 | 上の道具の列 | 上の道具の列 | 左のパネル |
 | 下の段 | メッセージと座標・ズーム・格子 | 状態の行 | 座標 | なし | 3 種の文 (結果のメッセージ・豆知識・ヒント) を 2 行。回路図には座標が無い (基板にはある) |
+
+### AutoCAD 2023 (電気 CAD ではないが、図を描くソフトの定番。2026-12-08 に使う人の画面の写しで見た)
+| 所 | AutoCAD | circuitCad との比べ |
+|---|---|---|
+| 題名の行の左 | 小さな絵だけの列 (新規・開く・保存・名前を付けて保存・印刷・元に戻す・やり直し)。「クイック アクセス」 | **同じ考え**: どのソフトでも同じ絵の物だけを絵だけにして、いつも見える所に置く。こちらはメニューの行に置いた |
+| 上の段 | メニューの代わりにリボン (Home・Insert・Annotate… のタブ) が 3 段ほどの高さ。描く道具 (Line・Circle・Move・Copy・Trim…) もここ。たたんで細くする設定がある | **ここはまねしない**: 描く道具は左のパネルに残し、上は 1 行 (6. の a・b)。リボンの高さは図の場所を削る |
+| 道具の見た目 | 細い線の絵 + 言葉 (「Move」「Copy」)。大きい物は絵の下に言葉 | 「全体」「▶ 計算」に文字を付けたのと同じ。描く道具も絵 + 言葉のまま |
+| 道具のまとまり | まとまりの名前を下に付ける (Draw ▾・Modify ▾・Annotation ▾・Layers ▾…)。▾ で隠れた道具が出る | **借りられる**: 左のパネルの道具の並びに「描く」「直す」「書き込む」のようなまとまりの名前を付ける (下の 5. の 7) |
+| 押せない時 | 図面を開いていない時は、リボン全体が薄い | 同じ (押せない物は薄く、こちらはホバーに理由) |
+| 開いている図面 | リボンの下に図面のタブ (Start・＋) | こちらのタブは図面ではなく作業の段階 (回路図 → 試作 → 基板 → 実機)。意味が違うので形も分ける |
+| 初めの画面 | 左に「Open…」「New」と学ぶ・助けのリンク。右に最近のファイルを**縮小図つきのカード**で並べる (並べ方は一覧と札で切り替え) | **借りられる**: ようこそのカードに、最近開いた回路図・基板を縮小図で並べる (下の 5. の 8) |
 
 ## 2. キー
 
@@ -92,6 +103,8 @@
 4. **キーのぶつかりを直す**: M = 動かす・Ctrl+Shift+M = 測る (KiCad)。層は PgUp/PgDn も効くように。L・F・B は下の「決めてほしいこと」に。
 5. **今使えるキーだけの一覧** (Altium の Shift+F1 の形): 配線の途中・部品を置く途中に、その場で使えるキーを出す。
 6. 回路図の下の段にも座標とズームを出す (基板と同じ)。
+7. **左のパネルの道具にまとまりの名前** (AutoCAD のリボンの Draw・Modify の形): 絵と言葉が並ぶだけだと、どれが同じ種類か分かりにくい。
+8. **初めの画面に最近のファイルを縮小図で** (AutoCAD の Start の形): 続きの作業にすぐ戻れる。
 
 ### あえて変える (初学者向けで、他のソフトに無いもの)
 - 基板の左の「手順 (上から順に)」。KiCad・Altium は道具が並ぶだけで順番を教えない。順番を教えるのはこのソフトの強みなので残す。
@@ -168,4 +181,5 @@
 - Altium の声: [G2](https://www.g2.com/products/altium-develop)・[Capterra](https://capterra.com/p/175058/Altium-Designer/reviews/)
 - EasyEDA の声: [EasyEDA forum「Everything wrong with EasyEDA」](https://easyeda.com/forum/topic/Everything-wrong-with-EasyEDA-aka-LCEDA-124b0d348cfa4e39828a3db7f7065e2d)・[G2 の EasyEDA のレビュー](https://www.g2.com/survey_responses/easyeda-review-4807941)
 - Tinkercad の声: [Norwegian Creations](https://www.norwegiancreations.com/2018/11/a-first-impression-of-tinkercad-circuits/)・[Arduino forum (Wokwi との比べ)](https://forum.arduino.cc/t/virtual-online-arduino-and-esp32-simulator-wokwi-arduino-simulator-features/698481/3)・[KAIST VirtualWire](https://make.kaist.ac.kr/files/2021/Lee_VirtualWire_TEI21.pdf)
+- AutoCAD 2023: 使う人が撮った起動の画面 (Start) の写し (2026-12-08)。キーと使いにくい所は調べていない
 - 全体: [EEVblog「All EDAs have an horrible and unfriendly interface」](https://www.eevblog.com/forum/eda/altium-circuit-studio-vs-diptrace/)
