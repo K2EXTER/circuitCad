@@ -74,6 +74,17 @@ mod properties;
 
 impl SchEditor {
     pub fn side_panel(&mut self, ui: &mut egui::Ui) {
+        // the tabs and the tools (the drawing tab) or the search (the analysis tab) stay at the top: only the part lists, the selected
+        // part's settings and the analyses scroll between them and the checks at the bottom
+        egui::Panel::top("sch_panel_head").show_separator_line(false).frame(egui::Frame::NONE.inner_margin(egui::Margin { left: 0, right: 0, top: 0, bottom: 6 })).resizable(false).show(ui, |ui| {
+            // as wide as the scrolling part under it (which leaves room for its scroll bar), so the edges line up
+            let bar = ui.spacing().scroll.allocated_width() + 18.0;
+            let w = (ui.available_width() - bar).max(100.0);
+            ui.allocate_ui_with_layout(egui::vec2(w, 0.0), egui::Layout::top_down_justified(egui::Align::Min), |ui| {
+                ui.set_max_width(w);
+                self.side_panel_head(ui);
+            });
+        });
         // the drawing tab's checks stay at the bottom, in sight however long the lists above grow
         if self.panel_tab == PanelTab::Draw {
             egui::Panel::bottom("sch_draw_checks").frame(egui::Frame::NONE.inner_margin(egui::Margin { left: 0, right: 0, top: 6, bottom: 0 })).resizable(false).show(ui, |ui| {
@@ -94,23 +105,14 @@ impl SchEditor {
         });
     }
 
-    pub(super) fn side_panel_body(&mut self, ui: &mut egui::Ui) {
-        self.poll_fault_scan(ui.ctx());
+    /// The fixed top of the panel: the 作図 / 解析 tabs, then the drawing tools and quick add, or the search over the analyses.
+    fn side_panel_head(&mut self, ui: &mut egui::Ui) {
         crate::widgets::tab_bar(ui, &mut self.panel_tab, &[
             (PanelTab::Draw, "作図", "部品を置く、配線する、部品の値を変える、配線ミスを点検する (ERC)"),
             (PanelTab::Analyze, "解析", "シミュレーションを実行して、電圧・波形・周波数特性・ノイズ・温度やばらつきの影響を見る"),
         ]);
         match self.panel_tab {
-            PanelTab::Draw => {
-                self.panel_tools(ui);
-                // the selected part's settings sit right under quick add, above the long part lists
-                ui.spacing_mut().item_spacing.y = 5.0;
-                if !self.selected_part_band(ui, false) {
-                    self.panel_properties(ui);
-                }
-                self.panel_parts(ui);
-                self.panel_forms(ui);
-            }
+            PanelTab::Draw => self.panel_tools(ui),
             PanelTab::Analyze => {
                 // a filter over the names and descriptions of the analyses (both languages)
                 ui.add(
@@ -119,6 +121,24 @@ impl SchEditor {
                         .desired_width(f32::INFINITY),
                 )
                 .on_hover_text(i18n::tr("解析の名前と説明から探します。空にすると全部に戻ります"));
+            }
+        }
+    }
+
+    /// The scrolling middle of the panel (under `side_panel_head`).
+    pub(super) fn side_panel_body(&mut self, ui: &mut egui::Ui) {
+        self.poll_fault_scan(ui.ctx());
+        match self.panel_tab {
+            PanelTab::Draw => {
+                // the selected part's settings come first, above the long part lists
+                ui.spacing_mut().item_spacing.y = 5.0;
+                if !self.selected_part_band(ui, false) {
+                    self.panel_properties(ui);
+                }
+                self.panel_parts(ui);
+                self.panel_forms(ui);
+            }
+            PanelTab::Analyze => {
                 // the board carried over: what is in the analyses, and the way back to the ideal wiring
                 if !self.wiring.is_empty() {
                     ui.horizontal(|ui| {

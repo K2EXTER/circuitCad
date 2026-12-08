@@ -80,6 +80,17 @@ impl BoardEditor {
     }
 
     pub fn side_panel(&mut self, ui: &mut egui::Ui, sch: &SchEditor) {
+        // the 手順 / 手で描く tabs stay at the top (as the schematic's 作図 / 解析); what is under them scrolls
+        egui::Panel::top("board_panel_head").frame(egui::Frame::NONE.inner_margin(egui::Margin { left: 0, right: 0, top: 0, bottom: 6 })).resizable(false).show(ui, |ui| {
+            crate::widgets::tab_bar(
+                ui,
+                &mut self.panel_tab,
+                &[
+                    (PanelTab::Steps, "手順", "回路図の取り込みから、配置・配線・確認と発注まで、上から順に進めます"),
+                    (PanelTab::Draw, "手で描く", "ツールで基板に自分で描き込みます。作業する層・グリッド・層構成もここです"),
+                ],
+            );
+        });
         egui::ScrollArea::vertical().show(ui, |ui| {
             // icon-only buttons are packed side by side; with labels they stay one per line
             let wrap = crate::icons::icon_only();
@@ -89,14 +100,6 @@ impl BoardEditor {
                 self.step_open = Some(Step::Check);
                 self.step_gen += 1;
             }
-            crate::widgets::tab_bar(
-                ui,
-                &mut self.panel_tab,
-                &[
-                    (PanelTab::Steps, "手順", "回路図の取り込みから、配置・配線・確認と発注まで、上から順に進めます"),
-                    (PanelTab::Draw, "手で描く", "ツールで基板に自分で描き込みます。作業する層・グリッド・層構成もここです"),
-                ],
-            );
             // in the steps the selection comes first; in the drawing tab it comes under the tool bars and the tool's settings, so the
             // bars stay where they are when something is picked (a text or a silk line just put down is picked)
             if self.panel_tab == PanelTab::Steps {

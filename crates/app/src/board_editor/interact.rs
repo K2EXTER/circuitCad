@@ -206,6 +206,13 @@ impl BoardEditor {
                 self.note_at = at;
                 self.vmenu = at.and_then(|w| self.zone_edit_target(w));
                 self.net_menu = if self.vmenu.is_none() { at.and_then(|w| self.net_under(w)) } else { None };
+                // with something selected (and not on a corner of the selected pour) the right click lets the selection go, as Esc:
+                // the menu of the spot (a note, the net) comes with nothing selected
+                if self.vmenu.is_none() && (self.selected.is_some() || !self.multi.is_empty()) {
+                    self.note_at = None;
+                    self.net_menu = None;
+                    self.leave_tool();
+                }
             }
             if self.tool == Tool::Select && self.vmenu.is_some() {
                 resp.context_menu(|ui| self.zone_edit_menu(ui));

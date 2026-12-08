@@ -219,9 +219,18 @@ impl SchEditor {
             if self.leave_tool() {
                 return;
             }
+            let on_part = self.comp_at(g);
+            // in the Select tool with something selected, a right click off the parts lets the selection go (as Esc); the menu of the
+            // spot (a note, the net) comes with nothing selected
+            if on_part.is_none() && (self.selected.is_some() || !self.multi.is_empty()) {
+                self.selected = None;
+                self.multi.clear();
+                self.status = "選択を解除しました".into();
+                return;
+            }
             // in the Select tool, right-clicking a part opens its settings window
             if matches!(self.tool, Tool::Select)
-                && let Some(i) = self.comp_at(g)
+                && let Some(i) = on_part
                 && let Some(pos) = resp.interact_pointer_pos()
             {
                 self.multi.clear();
