@@ -41,9 +41,21 @@ pub fn highlight() -> Color32 {
 
 /// A grey of the panel ground at the dark-theme level `g` (26 = the panel, 38 = a band, 75 = a border), mirrored on the light panels,
 /// so bands and borders keep their steps from the ground in both.
+///
+/// On the dark panels the levels are raised a step above the canvas and take its slight blue (`docs/ui-comparison.md`, 5. の 12,
+/// after AutoCAD): the canvas (`canvas_theme::DARK`, #1e2024) is the darkest ground, the panels, the top line and the status line one
+/// step lighter, so the tools and the drawing part by brightness without a line. The wells (level 15) land on the canvas's ground.
 pub fn gray(g: u8) -> Color32 {
-    if is_light() { Color32::from_gray((268 - g as i32).clamp(0, 255) as u8) } else { Color32::from_gray(g) }
+    if is_light() {
+        return Color32::from_gray((268 - g as i32).clamp(0, 255) as u8);
+    }
+    let l = g as i32 + PANEL_LIFT;
+    let c = |d: i32| (l + d).clamp(0, 255) as u8;
+    Color32::from_rgb(c(-1), c(1), c(6))
 }
+
+/// How far the dark panels' greys sit above the plain levels of `gray` (26 + 18: the panel #2b2d32 over the canvas #1e2024).
+const PANEL_LIFT: i32 = 18;
 
 /// The accent (selected tab or tool, focus, the main action).
 pub const ACCENT: Color32 = Color32::from_rgb(26, 90, 130);
@@ -102,6 +114,10 @@ pub fn apply(style: &mut egui::Style) {
     v.extreme_bg_color = if is_light() { Color32::WHITE } else { gray(15) };
     v.faint_bg_color = gray(38);
     v.window_stroke = egui::Stroke::new(1.0, gray(70));
+    // the faint text (tips, notes under a control) keeps 4.5:1 on the raised dark panel (egui's own blend gave 4.15:1 there)
+    if !is_light() {
+        v.weak_text_color = Some(Color32::from_gray(160));
+    }
     v.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0, if is_light() { Color32::from_gray(35) } else { Color32::from_gray(205) });
     v.hyperlink_color = info();
     v.window_corner_radius = egui::CornerRadius::same(8);
