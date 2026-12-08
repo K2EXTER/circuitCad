@@ -71,6 +71,19 @@ enum Mode {
     Bench,
 }
 
+/// The colour of a screen's tab when chosen, and the faint tint of the tab strip while that screen is open: blue for the
+/// schematic, teal for the breadboard, copper for the board, violet for the bench. Dark enough for white text (above 6:1), and
+/// apart from the red, amber and green that carry a meaning (`theme`).
+fn tab_colors(mode: Mode) -> (egui::Color32, egui::Color32) {
+    let fill = match mode {
+        Mode::Schematic => egui::Color32::from_rgb(24, 82, 120),
+        Mode::Proto => egui::Color32::from_rgb(18, 98, 92),
+        Mode::Board => egui::Color32::from_rgb(132, 72, 30),
+        Mode::Bench => egui::Color32::from_rgb(92, 62, 132),
+    };
+    (fill, crate::theme::gray(15).lerp_to_gamma(fill, 0.3))
+}
+
 struct App {
     show_hints: bool,
     mode: Mode,
@@ -476,18 +489,27 @@ impl eframe::App for App {
             egui::MenuBar::new().ui(ui, |ui| {
                 // a small dot = not saved; ⚠ (orange) = the board does not match the schematic
                 let unsaved = |dirty: bool| if dirty { " •" } else { "" };
-                let sch_tab = format!("{}{}", i18n::tr("回路図"), unsaved(self.sch.dirty()));
-                ui.selectable_value(&mut self.mode, Mode::Schematic, sch_tab)
-                    .on_hover_text(if self.sch.dirty() { i18n::tr("回路図の画面。• は保存していない変更があるしるしです") } else { i18n::tr("回路図の画面。部品を置いて配線し、シミュレーションします") });
-                ui.selectable_value(&mut self.mode, Mode::Proto, i18n::tr("試作"))
-                    .on_hover_text(i18n::tr("ブレッドボードで組む画面。回路図の部品を、どの穴に差すかを並べます。つながっている穴が光り、差し替えもできます。回路図と違うつなぎ方は知らせます"));
-                let stale = !self.board_ed.schematic_diff(&self.sch).is_empty();
-                let board_tab = format!("{}{}{}", i18n::tr("基板"), unsaved(self.board_ed.dirty()), if stale { " ⚠" } else { "" });
-                let board_tab = if stale { egui::RichText::new(board_tab).color(crate::theme::warn()) } else { egui::RichText::new(board_tab) };
-                ui.selectable_value(&mut self.mode, Mode::Board, board_tab)
-                    .on_hover_text(if stale { i18n::tr("⚠ 回路図と基板が合っていません。基板の画面で「回路図から取り込み」を押すと反映されます (詳しくは基板の左パネル)") } else { i18n::tr("基板の画面。回路図から部品を取り込んで、配置・配線します。• は保存していない変更があるしるしです") });
-                ui.selectable_value(&mut self.mode, Mode::Bench, i18n::tr("実機"))
-                    .on_hover_text(i18n::tr("届いた基板を組み立てて動かす画面。組み立て → 電源投入 → 測る → 合否 → 修理 の手順が左に、基板の配置図が真ん中に出て、手順ごとに付ける部品や測る点が光ります"));
+                // the four tabs as one switch in a sunken strip, apart from the menus (one of them is always chosen); each screen has
+                // its own colour, on the chosen tab and as a faint tint of the strip, so a glance tells which screen is open. The app's
+                // own button padding inside it, as the menu line draws its items tight
+                let (fill, tint) = tab_colors(self.mode);
+                egui::Frame::new().fill(tint).stroke(egui::Stroke::new(1.0, crate::theme::gray(48))).corner_radius(6).inner_margin(2).show(ui, |ui| {
+                    ui.set_style(ui.ctx().style_of(ui.ctx().theme()));
+                    ui.spacing_mut().item_spacing.x = 2.0;
+                    ui.visuals_mut().selection.bg_fill = fill;
+                    let sch_tab = format!("{}{}", i18n::tr("回路図"), unsaved(self.sch.dirty()));
+                    ui.selectable_value(&mut self.mode, Mode::Schematic, sch_tab)
+                        .on_hover_text(if self.sch.dirty() { i18n::tr("回路図の画面。• は保存していない変更があるしるしです") } else { i18n::tr("回路図の画面。部品を置いて配線し、シミュレーションします") });
+                    ui.selectable_value(&mut self.mode, Mode::Proto, i18n::tr("試作"))
+                        .on_hover_text(i18n::tr("ブレッドボードで組む画面。回路図の部品を、どの穴に差すかを並べます。つながっている穴が光り、差し替えもできます。回路図と違うつなぎ方は知らせます"));
+                    let stale = !self.board_ed.schematic_diff(&self.sch).is_empty();
+                    let board_tab = format!("{}{}{}", i18n::tr("基板"), unsaved(self.board_ed.dirty()), if stale { " ⚠" } else { "" });
+                    let board_tab = if stale && self.mode != Mode::Board { egui::RichText::new(board_tab).color(crate::theme::warn()) } else { egui::RichText::new(board_tab) };
+                    ui.selectable_value(&mut self.mode, Mode::Board, board_tab)
+                        .on_hover_text(if stale { i18n::tr("⚠ 回路図と基板が合っていません。基板の画面で「回路図から取り込み」を押すと反映されます (詳しくは基板の左パネル)") } else { i18n::tr("基板の画面。回路図から部品を取り込んで、配置・配線します。• は保存していない変更があるしるしです") });
+                    ui.selectable_value(&mut self.mode, Mode::Bench, i18n::tr("実機"))
+                        .on_hover_text(i18n::tr("届いた基板を組み立てて動かす画面。組み立て → 電源投入 → 測る → 合否 → 修理 の手順が左に、基板の配置図が真ん中に出て、手順ごとに付ける部品や測る点が光ります"));
+                });
                 // a project of several boards: which one is in the editors
                 if self.system.names.len() > 1 {
                     let mut k = self.system.active;
