@@ -11,6 +11,11 @@ impl SchEditor {
         self.battery_job(false);
     }
 
+    /// `run_battery` on another thread, as the button does (command line `--battery --bg`).
+    pub fn start_battery(&mut self) {
+        self.battery_job(true);
+    }
+
     /// The transient run and the battery's life: on another thread from the button (`run_job`). The transient result is shown
     /// in the viewer too.
     fn battery_job(&mut self, background: bool) {
@@ -88,7 +93,7 @@ impl SchEditor {
             }
         });
         if ui.button(i18n::tr("過渡解析を実行して、持ち時間を出す")).on_hover_text(i18n::tr("過渡解析の欄の時間で過渡解析を実行し、区間の電池の平均電流から、何時間・何日もつかを出します。止まる条件があれば、電池の残量を減らしながら DC 動作点を解いて、条件を割る残量を探します")).clicked() {
-            self.battery_job(true);
+            self.start_battery();
         }
         let Some(view) = &self.bat.view else { return };
         let list = match view {

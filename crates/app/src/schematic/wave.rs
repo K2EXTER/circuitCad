@@ -15,6 +15,8 @@ impl SchEditor {
             WaveMode::Param => self.param.is_some(),
             WaveMode::Fault => self.fault_ui.wave.is_some(),
             WaveMode::Locus => self.locus.is_some(),
+            WaveMode::Inrush => self.inrush.open && matches!(self.inrush.view, Some(Ok(_))),
+            WaveMode::HeatTran => self.heat.tran_open && matches!(self.heat.tran, Some(Ok(_))),
         }
     }
 
@@ -31,6 +33,8 @@ impl SchEditor {
             WaveMode::Param => self.param_wave_panel(ui),
             WaveMode::Fault => self.fault_wave_panel(ui),
             WaveMode::Locus => self.locus_wave_panel(ui),
+            WaveMode::Inrush => self.inrush_wave_panel(ui),
+            WaveMode::HeatTran => self.heat_tran_wave_panel(ui),
         }
     }
 

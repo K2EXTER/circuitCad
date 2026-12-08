@@ -19,6 +19,7 @@ mod poweroncmd;
 mod batterycmd;
 mod budgetcmd;
 mod inrushcmd;
+mod misusecmd;
 mod breadboardcmd;
 mod protocmd;
 mod pinscmd;

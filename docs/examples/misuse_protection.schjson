@@ -1,0 +1,683 @@
+{
+  "components": [
+    {
+      "refdes": "V1",
+      "kind": "VSource",
+      "value": "12",
+      "pos": [
+        0,
+        0
+      ],
+      "rot": 0,
+      "footprint": "PinHeader_1x2_PM",
+      "custom": null
+    },
+    {
+      "refdes": "F1",
+      "kind": "Custom",
+      "value": "FUSE_1A",
+      "pos": [
+        12,
+        -8
+      ],
+      "rot": 0,
+      "footprint": "Fuse_5x20_P22.5",
+      "custom": {
+        "name": "FUSE_1A",
+        "prefix": "F",
+        "pins": [
+          {
+            "number": "1",
+            "name": "1",
+            "side": "left"
+          },
+          {
+            "number": "2",
+            "name": "2",
+            "side": "right"
+          }
+        ],
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "FUSE_1A",
+          "text": ".subckt FUSE_1A a b\n* heat X (volts) is built up by I^2 and leaks away; the fuse opens when X reaches 0.95 and stays open (from X = 0.9 a latch current pushes X far above)\nVs a m DC 0\nRf m n 0.15\nBq 0 x I=I(Vs)*I(Vs)+100*limit((V(x)-0.9)*1000,0,1)\nCx x 0 0.5\nRl x 0 0.4\nBc c 0 V=1-V(x)\nRc c 0 1Meg\nS1 n b c 0 SWF\n.model SWF SW(RON=1m ROFF=1G VT=0.05 VW=0.02)\n.ends FUSE_1A",
+          "pins": [
+            "1",
+            "2"
+          ],
+          "params": {},
+          "limits": [
+            "ヒューズを「電流の 2 乗で熱がたまり、熱は一定の割合で逃げ、たまった熱が決まった値に達したら切れる」という簡単な式で表しています。定格 1A は切れず、約 1.5A 以上で切れ、10A では約 5ms で切れます。実物の特性 (メーカーの時間-電流曲線) とは、桁は合っていても、細かくは違います。",
+            "一度切れたら元に戻りません (このモデルでは、切れたあとは電流が流れないまま、切れた状態を保ちます)。実物のヒューズは、切れるとき、アーク (火花) が出て、電圧が高いと切れ切らないことがあります。遮断容量・定格電圧は、モデルでは見ません。",
+            "冷えているときの抵抗を 0.15Ω としています。実物の 1A のヒューズは、0.1〜0.3Ω ほどで、電流が流れると少し上がります (電圧降下と発熱の原因)。"
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "簡単な式で表した概算"
+          }
+        },
+        "ratings": {
+          "v_max": 250.0,
+          "i_max": 1.0,
+          "rows": [
+            {
+              "name": "定格電流",
+              "value": "1A",
+              "condition": "連続"
+            },
+            {
+              "name": "溶断特性",
+              "value": "速断形 (F)",
+              "condition": "2 倍の電流で数百 ms〜数 s"
+            },
+            {
+              "name": "遮断容量",
+              "value": "35A 以上",
+              "condition": "250V AC"
+            }
+          ]
+        },
+        "glyph": "resistor"
+      }
+    },
+    {
+      "refdes": "D1",
+      "kind": "Custom",
+      "value": "1N5819",
+      "pos": [
+        24,
+        -8
+      ],
+      "rot": 0,
+      "footprint": "D_DO-41_P10.16",
+      "custom": {
+        "name": "1N5819",
+        "prefix": "D",
+        "pins": [
+          {
+            "number": "K",
+            "name": "K",
+            "side": "right"
+          },
+          {
+            "number": "A",
+            "name": "A",
+            "side": "left"
+          }
+        ],
+        "sim": {
+          "kind": "model",
+          "element": "D",
+          "name": "1N5819",
+          "text": ".model 1N5819 D(IS=4.885e-06 N=1.064 RS=0.0815 BV=48 IBV=0.001 EG=0.584 XTI=2)",
+          "pins": [
+            "A",
+            "K"
+          ],
+          "params": {},
+          "limits": [
+            "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi 1N5817〜1N5819 データシート (1N5817/D Rev. 11, 2021-08)。データシートとの比べは docs/models/diodes.md。",
+            "順方向: 図 7 (順方向電圧の代表特性。1N5817〜1N5819 で共通) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+            "接合容量: データシートに容量の値もグラフも無いので、入れていません (実物にはあり、高い周波数で効きます)。",
+            "降伏: 降伏はデータシートに無いので、非繰り返しの最大逆電圧 VRSM 48 V に置いた (電流は表の IR の最大 1 mA)。",
+            "温度: 同じ図の 100 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.0〜1.3 mV 下がります。",
+            "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い。データシートにも trr は無い)。",
+            "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "origin": {
+            "kind": "equivalent",
+            "source": "onsemi 1N5817〜1N5819 データシート (1N5817/D Rev. 11, 2021-08)"
+          }
+        },
+        "ratings": {
+          "v_max": 40.0,
+          "i_max": 1.0,
+          "rows": [
+            {
+              "name": "順方向電圧",
+              "value": "0.6V (最大)",
+              "condition": "IF = 1A"
+            }
+          ]
+        },
+        "glyph": "schottky"
+      }
+    },
+    {
+      "refdes": "C1",
+      "kind": "Capacitor",
+      "value": "330n",
+      "pos": [
+        34,
+        4
+      ],
+      "rot": 1,
+      "footprint": "C_0805",
+      "custom": null
+    },
+    {
+      "refdes": "U1",
+      "kind": "Custom",
+      "value": "LM7805",
+      "pos": [
+        46,
+        -4
+      ],
+      "rot": 0,
+      "footprint": "TO-220-3",
+      "custom": {
+        "name": "LM7805",
+        "prefix": "U",
+        "pins": [
+          {
+            "number": "1",
+            "name": "IN",
+            "side": "left"
+          },
+          {
+            "number": "3",
+            "name": "OUT",
+            "side": "right"
+          },
+          {
+            "number": "2",
+            "name": "GND",
+            "side": "bottom"
+          }
+        ],
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "LM7805",
+          "text": ".subckt LM7805 in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.2 0.2 vout (data sheet: 4.8 to 5.2 V)\nBtgt t0 gnd V=5+-3.07946e-05*(V(lf,gnd)-10)+7.07946e-05*(V(in,gnd)-10)+V(vt,gnd)+5*(-6e-05*(temp-0)+0.00162)\nEn tgt t0 nz gnd 38.8375\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-1.6-0.398693*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.00130653\nBlim cl gnd V=limit(2.2+-0.064*(V(in,gnd)-V(out,gnd)-10),0.6,2.2)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.00130653*V(uc,gnd)\n* output through the load regulation's resistance; the output current comes from the input (both ways, as the earlier\n* bundled models did: a dead or reversed input then leaves the output near 0 V)\nEo o gnd c2 gnd 1\nVs o os DC 0\nRo os out 0.00130653\nBin in gnd I=I(Vs)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=0.0032*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends LM7805",
+          "pins": [
+            "1",
+            "2",
+            "3"
+          ],
+          "params": {
+            "dropout": 2.0,
+            "vout": 5.0
+          },
+          "limits": [
+            "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MC7800 シリーズ データシート (MC7800/D Rev. 29) の MC78xxC の表 (MC7805C)。データシートとの比べは docs/models/regulators.md。",
+            "再現しているもの: 出力 5.0 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 3.2 mA (入力が数 V 以上で)、電流制限 (入出力の差が大きいほど減る: 差 10 V で 2.2 A、35 V 以上で 600 mA)、リップル除去 83 dB (120 Hz。どの周波数でも同じとした)、出力雑音 158.122 nV/√Hz (平ら)。",
+            "データシートの表に無い値: ドロップアウトは、表の 2.0 V (1 A) と図 14 (25 °C、負荷電流ごとの曲線) から 1.6 V + 0.4 Ω × 電流 とした。電流制限は、表の「ピーク電流 2.2 A」と「入力 35 V の短絡電流 0.6 A」を、入出力の差 10 V と 35 V で直線につないだ (図の曲線は直線ではない)。",
+            "出力電圧の部品ごとの違い (4.8〜5.2 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+            "温度による出力電圧の変化 (onsemi MC7800/D の表の TCVO −0.3 mV/℃ (出力電圧の平均の温度係数、0〜125 ℃) を直線に): 0〜125 ℃ で 25 ℃ から -0.60〜+0.15 %。温度を設定した解析・温度スイープ・自己発熱で効きます (27 ℃ でデータシートの 25 ℃ の値)。",
+            "扱わないもの: 出力電圧以外の温度による変化、熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性、出力に電流を押し込まれたとき (実物は吸い込めないが、このモデルは出力抵抗を通して吸い込む)。",
+            "最終の確認は、メーカーの公式モデルで行ってください。"
+          ],
+          "origin": {
+            "kind": "equivalent",
+            "source": "onsemi MC7800 シリーズ データシート MC7800/D Rev. 29 の MC78xxC の表 (MC7805C・MC7809C・MC7812C)。25 °C"
+          }
+        },
+        "ratings": {
+          "v_max": 35.0,
+          "i_max": 1.5,
+          "rows": [
+            {
+              "name": "出力電圧",
+              "value": "5V ±4%"
+            },
+            {
+              "name": "ドロップアウト電圧",
+              "value": "2V (代表)",
+              "condition": "IO = 1A"
+            },
+            {
+              "name": "熱抵抗 (接合部-周囲)",
+              "value": "50℃/W",
+              "condition": "TO-220"
+            }
+          ]
+        },
+        "glyph": "regulator",
+        "companions": [
+          {
+            "name": "CI",
+            "kind": "C",
+            "value": "330n",
+            "pin": "1",
+            "to": "GND",
+            "note": "レギュレータが電源のフィルタから離れているとき"
+          },
+          {
+            "name": "CO",
+            "kind": "C",
+            "value": "100n",
+            "pin": "3",
+            "to": "GND"
+          }
+        ]
+      }
+    },
+    {
+      "refdes": "C2",
+      "kind": "Capacitor",
+      "value": "100n",
+      "pos": [
+        60,
+        4
+      ],
+      "rot": 1,
+      "footprint": "C_0805",
+      "custom": null
+    },
+    {
+      "refdes": "R1",
+      "kind": "Resistor",
+      "value": "1k",
+      "pos": [
+        70,
+        4
+      ],
+      "rot": 1,
+      "footprint": "R_0805",
+      "custom": null
+    },
+    {
+      "refdes": "D2",
+      "kind": "Led",
+      "value": "LED",
+      "pos": [
+        70,
+        16
+      ],
+      "rot": 1,
+      "footprint": "LED_0805",
+      "custom": null
+    },
+    {
+      "refdes": "R2",
+      "kind": "Resistor",
+      "value": "470",
+      "pos": [
+        82,
+        -4
+      ],
+      "rot": 0,
+      "footprint": "R_0805",
+      "custom": null
+    },
+    {
+      "refdes": "J1",
+      "kind": {
+        "Header": 2
+      },
+      "value": "Conn",
+      "pos": [
+        96,
+        -4
+      ],
+      "rot": 0,
+      "footprint": "PinHeader_1x2",
+      "custom": null
+    }
+  ],
+  "wires": [
+    {
+      "a": [
+        0,
+        -2
+      ],
+      "b": [
+        0,
+        -5
+      ]
+    },
+    {
+      "a": [
+        0,
+        2
+      ],
+      "b": [
+        0,
+        5
+      ]
+    },
+    {
+      "a": [
+        10,
+        -8
+      ],
+      "b": [
+        7,
+        -8
+      ]
+    },
+    {
+      "a": [
+        14,
+        -8
+      ],
+      "b": [
+        17,
+        -8
+      ]
+    },
+    {
+      "a": [
+        22,
+        -8
+      ],
+      "b": [
+        19,
+        -8
+      ]
+    },
+    {
+      "a": [
+        26,
+        -8
+      ],
+      "b": [
+        29,
+        -8
+      ]
+    },
+    {
+      "a": [
+        34,
+        2
+      ],
+      "b": [
+        34,
+        -1
+      ]
+    },
+    {
+      "a": [
+        34,
+        6
+      ],
+      "b": [
+        34,
+        9
+      ]
+    },
+    {
+      "a": [
+        42,
+        -4
+      ],
+      "b": [
+        39,
+        -4
+      ]
+    },
+    {
+      "a": [
+        46,
+        0
+      ],
+      "b": [
+        46,
+        3
+      ]
+    },
+    {
+      "a": [
+        50,
+        -4
+      ],
+      "b": [
+        53,
+        -4
+      ]
+    },
+    {
+      "a": [
+        60,
+        2
+      ],
+      "b": [
+        60,
+        -1
+      ]
+    },
+    {
+      "a": [
+        60,
+        6
+      ],
+      "b": [
+        60,
+        9
+      ]
+    },
+    {
+      "a": [
+        70,
+        2
+      ],
+      "b": [
+        70,
+        -1
+      ]
+    },
+    {
+      "a": [
+        70,
+        6
+      ],
+      "b": [
+        70,
+        9
+      ]
+    },
+    {
+      "a": [
+        70,
+        14
+      ],
+      "b": [
+        70,
+        11
+      ]
+    },
+    {
+      "a": [
+        70,
+        18
+      ],
+      "b": [
+        70,
+        21
+      ]
+    },
+    {
+      "a": [
+        80,
+        -4
+      ],
+      "b": [
+        77,
+        -4
+      ]
+    },
+    {
+      "a": [
+        84,
+        -4
+      ],
+      "b": [
+        87,
+        -4
+      ]
+    },
+    {
+      "a": [
+        98,
+        -4
+      ],
+      "b": [
+        101,
+        -4
+      ]
+    },
+    {
+      "a": [
+        98,
+        -2
+      ],
+      "b": [
+        101,
+        -2
+      ]
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        0,
+        -5
+      ],
+      "text": "VIN_RAW"
+    },
+    {
+      "pos": [
+        0,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        7,
+        -8
+      ],
+      "text": "VIN_RAW"
+    },
+    {
+      "pos": [
+        17,
+        -8
+      ],
+      "text": "VF"
+    },
+    {
+      "pos": [
+        19,
+        -8
+      ],
+      "text": "VF"
+    },
+    {
+      "pos": [
+        29,
+        -8
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        34,
+        -1
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        34,
+        9
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        39,
+        -4
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        46,
+        3
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        53,
+        -4
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        -1
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        9
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        70,
+        -1
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        70,
+        9
+      ],
+      "text": "LEDA"
+    },
+    {
+      "pos": [
+        70,
+        11
+      ],
+      "text": "LEDA"
+    },
+    {
+      "pos": [
+        70,
+        21
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        77,
+        -4
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        87,
+        -4
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        101,
+        -4
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        101,
+        -2
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1
+}

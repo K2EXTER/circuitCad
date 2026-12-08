@@ -33,6 +33,8 @@ pub struct PartPeak {
     pub peak: f64,
     /// Its rated current (A), from its data.
     pub rated: Option<f64>,
+    /// Its largest pin current at each time of the run (A, the same times as `Inrush::wave`), for the plot.
+    pub wave: Vec<f64>,
 }
 
 impl PartPeak {
@@ -85,7 +87,7 @@ impl Inrush {
 }
 
 /// The supplies of the sheet: (refdes, DC volts) of the voltage sources whose − is ground.
-fn supplies(sch: &Schematic, c: &Circuit) -> Vec<(String, f64)> {
+pub(crate) fn supplies(sch: &Schematic, c: &Circuit) -> Vec<(String, f64)> {
     let nets = extract(sch);
     let net_of = |r: &str, pin: &str| nets.iter().find(|n| n.pins.iter().any(|p| p.refdes == r && p.pin == pin)).map(|n| n.name.clone());
     sch.components
@@ -102,7 +104,7 @@ fn supplies(sch: &Schematic, c: &Circuit) -> Vec<(String, f64)> {
 }
 
 /// The circuit with each supply behind `r_source` and rising from 0 V.
-fn switched_on(c: &Circuit, list: &[(String, f64)], r_source: f64) -> Circuit {
+pub(crate) fn switched_on(c: &Circuit, list: &[(String, f64)], r_source: f64) -> Circuit {
     let mut on = c.clone();
     for (name, v) in list {
         let Some(k) = on.elements.iter().position(|e| matches!(e, Element::VSource { name: n, .. } if n == name)) else { continue };
@@ -142,6 +144,11 @@ pub fn inrush(sch: &Schematic, c: &Circuit, s: &InrushSettings) -> Result<Vec<In
         }
     }
     let peak_of = |part: &str| -> f64 { per_part.get(part).map_or(0.0, |m| m.iter().filter(|(node, _)| **node != 0).flat_map(|(_, v)| v.iter()).fold(0.0f64, |a, x| a.max(x.abs()))) };
+    // at each time, the largest current through any of the part's pins
+    let wave_of = |part: &str| -> Vec<f64> {
+        let Some(m) = per_part.get(part) else { return vec![0.0; n] };
+        (0..n).map(|k| m.iter().filter(|(node, _)| **node != 0).fold(0.0f64, |a, (_, v)| a.max(v[k].abs()))).collect()
+    };
     let rated = |part: &str| sch.components.iter().find(|x| x.refdes == part).and_then(|x| x.custom.as_ref()).and_then(|y| y.ratings.as_ref()).and_then(|r| r.i_max).filter(|i| *i > 0.0);
 
     let mut out = vec![];
@@ -163,7 +170,7 @@ pub fn inrush(sch: &Schematic, c: &Circuit, s: &InrushSettings) -> Result<Vec<In
         let mut parts: Vec<PartPeak> = per_part
             .keys()
             .filter(|p| *p != name && sch.components.iter().any(|x| x.refdes == **p))
-            .map(|p| PartPeak { part: p.clone(), peak: peak_of(p), rated: rated(p) })
+            .map(|p| PartPeak { part: p.clone(), peak: peak_of(p), rated: rated(p), wave: wave_of(p) })
             .filter(|p| p.peak >= 0.05 * peak)
             .collect();
         parts.sort_by(|a, b| b.peak.total_cmp(&a.peak));

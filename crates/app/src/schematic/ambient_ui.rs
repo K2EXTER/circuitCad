@@ -8,6 +8,14 @@ impl SchEditor {
         self.ambient_compute().and_then(|f| f())
     }
 
+    /// `run_ambient_sweep` on another thread, as the button does (command line `--ambient-sweep … --bg`).
+    pub fn start_ambient_sweep(&mut self) {
+        match self.ambient_compute() {
+            Ok(f) => self.run_job(true, "周囲の温度を振る", f, |s, v| s.heat.amb_view = Some(v)),
+            Err(e) => self.heat.amb_view = Some(Err(e)),
+        }
+    }
+
     /// Reads the boxes and finds the heaters; what it returns solves the sweep (on another thread from the button).
     fn ambient_compute(&mut self) -> Result<impl FnOnce() -> Result<sim_core::AmbientSweep, String> + Send + 'static, String> {
         let num = |s: &str, what: &str| s.trim().parse::<f64>().ok().filter(|x| x.is_finite()).ok_or_else(|| i18n::trf!("{} を数値 (℃) で入力してください", what));
@@ -31,10 +39,7 @@ impl SchEditor {
             }
             ui.label("℃");
             if ui.button(i18n::tr("周囲の温度を振る")).on_hover_text(i18n::tr("例: −20 〜 85 ℃ を 5 K 刻み。製品の使う温度の範囲 (民生 0〜70 ℃、産業 −40〜85 ℃ など) にします")).clicked() {
-                match self.ambient_compute() {
-                    Ok(f) => self.run_job(true, "周囲の温度を振る", f, |s, v| s.heat.amb_view = Some(v)),
-                    Err(e) => self.heat.amb_view = Some(Err(e)),
-                }
+                self.start_ambient_sweep();
             }
         });
         let Some(view) = &self.heat.amb_view else { return };

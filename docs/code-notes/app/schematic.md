@@ -76,7 +76,7 @@ IC の電源ピン (VCC/VDD/V+/VIN) のネットは、電圧源・ヘッダ、�
 解析タブの折りたたみ「自己発熱 (部品の温度上昇)」(`panel_selfheat`)。周囲の温度(`heat.ambient`)を決めて「自己発熱を計算」で `run_self_heat`(`sim_core::self_heat`)。結果 `heat.view` の表は、電力・上昇・値の変化・熱抵抗・係数。熱抵抗と係数の欄はそのまま `Component.theta`/`tc_ppm` に書く(回路図の履歴に入る。計算はボタンで再実行)。温まって動いたネットも上位8個。DC が収束しない回路は計算できない(エラーを赤で表示)。
 
 ### schematic/selfheat_tran.rs — 温度の時間変化
-「自己発熱」の下のブロック(`panel_heat_tran`)。部品(`heat.tran_parts`、コンマ区切り)・時間(`heat.tran_stop`)・結合(`heat.tran_links`、`A:B:K/W`)を入れて「温度の変化を計算」で `run_heat_tran`(`sim_core::heat_tran`)。結果 `heat.tran` の表は、電力の最大・上昇の最大・熱抵抗・熱容量・定常なら。熱抵抗と熱容量の欄は `Component.theta`/`cth` に書く。各部品の上昇の曲線(`draw_rise_chart`)と、温まって動いた電圧(`HeatTran::moved`)も出す。結合は回路図に保存されない(入力欄だけ)。過渡解析を回すので、大きい回路では時間がかかる(画面は固まる)。
+「自己発熱」の下のブロック(`panel_heat_tran`)。部品(`heat.tran_parts`、コンマ区切り)・時間(`heat.tran_stop`)・結合(`heat.tran_links`、`A:B:K/W`)を入れて「温度の変化を計算」で `run_heat_tran`(`sim_core::heat_tran`)。結果 `heat.tran` は `set_heat_tran` で受け、下の波形の窓 (`WaveMode::HeatTran`、`heat_tran_wave_panel`。2026-12-08 に左のパネルから移した) に出す: 左に表 (電力の最大・上昇の最大・熱抵抗・熱容量・定常なら・上限。熱抵抗と熱容量の欄は `Component.theta`/`cth` に、上限は `t_max` に書く)・注意・「3D の温度の色」の行・温まって動いた電圧 (`HeatTran::moved`)、右に部品の中の温度 (℃ = 周囲 + 上昇) の曲線 (`plot::draw_group`、拡大・測定カーソル)。上限に近づいた・超えた部品は上限を同じ色の薄い横の線で。3D を「時刻」で塗るとき、時刻はグラフの測定カーソル A と同じ (スライダーとどちらで動かしても)。左のパネルには入力・ボタンと部品ごとの最高温度の 1 行だけ。窓の × で閉じ (`heat.tran_open`)、欄の「グラフと表を下の窓で見る」で戻す。結合は回路図に保存されない(入力欄だけ)。過渡解析を回すので、大きい回路では時間がかかる(画面は固まる)。
 
 ### schematic/erc_skip.rs — 描きかけの範囲
 `Schematic.erc_skip`(最小角・最大角の組)の中にある ERC の指摘は `sch_core::erc` が捨てる(画面・CLI・チャレンジ判定とも共通。場所のない指摘=GNDなしなどは残る)。ERC ボタンの下の「選択を描きかけにする」で、選択物を囲む範囲(2マス余白)を足す。灰色の枠で表示(`draw_problems`)、×で外す。ファイルに保存され、Undo の対象。

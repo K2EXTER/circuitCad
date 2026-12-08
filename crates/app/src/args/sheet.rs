@@ -148,10 +148,21 @@ fn windows(app: &mut App, a: &Args) {
     if a.has("--wizard") {
         app.sch.open_wizard(a.num("--wizard").unwrap_or(0));
     }
-    // `--battery`: the battery life of the sheet with its saved settings ("電池の持ち時間")
+    // `--battery`: the battery life of the sheet with its saved settings ("電池の持ち時間"); with `--bg` on another thread, as
+    // the buttons run it (so is `--inrush`, `--heattran` and `--ambient-sweep`)
     if a.has("--battery") {
-        app.sch.run_battery();
+        if a.has("--bg") { app.sch.start_battery() } else { app.sch.run_battery() }
         app.sch.open_analysis_section("battery");
+    }
+    // `--misuse`: "使う人の誤り", the usual mistakes of the sheet
+    if a.has("--misuse") {
+        if a.has("--bg") { app.sch.start_misuse() } else { app.sch.run_misuse() }
+        app.sch.open_analysis_section("misuse");
+    }
+    // `--inrush`: "突入電流" with the section's boxes
+    if a.has("--inrush") {
+        if a.has("--bg") { app.sch.start_inrush() } else { app.sch.run_inrush() }
+        app.sch.open_analysis_section("inrush");
     }
     section(app, a);
 }
@@ -166,7 +177,12 @@ pub(super) fn heat(app: &mut App, a: &Args) {
     if let Some([parts, stop]) = a.vals("--heattran") {
         app.sch.heat.tran_parts = parts.to_string();
         app.sch.heat.tran_stop = stop.to_string();
-        app.sch.heat.tran = Some(app.sch.run_heat_tran());
+        if a.has("--bg") {
+            app.sch.start_heat_tran();
+        } else {
+            let v = app.sch.run_heat_tran();
+            app.sch.set_heat_tran(v);
+        }
     }
     // --heat-paint peak|SECONDS: the 3D view's heat colours from that run (its peaks, or the moment), with `--3d-heat`
     if let Some(p) = a.val("--heat-paint") {
@@ -176,7 +192,11 @@ pub(super) fn heat(app: &mut App, a: &Args) {
     // --ambient-sweep FROM TO STEP: "周囲の温度を振る" worked out
     if let Some([from, to, step]) = a.vals("--ambient-sweep") {
         (app.sch.heat.amb_from, app.sch.heat.amb_to, app.sch.heat.amb_step) = (from.to_string(), to.to_string(), step.to_string());
-        app.sch.heat.amb_view = Some(app.sch.run_ambient_sweep());
+        if a.has("--bg") {
+            app.sch.start_ambient_sweep();
+        } else {
+            app.sch.heat.amb_view = Some(app.sch.run_ambient_sweep());
+        }
     }
     // --selfheat: the "自己発熱" result worked out
     if a.has("--selfheat") {

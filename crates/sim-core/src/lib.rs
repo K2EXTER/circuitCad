@@ -6,6 +6,7 @@
 #![allow(clippy::field_reassign_with_default)]
 
 mod ac;
+pub mod misuse;
 pub mod system;
 pub mod model_meas;
 mod zth;

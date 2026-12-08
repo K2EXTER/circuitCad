@@ -325,6 +325,8 @@ pub(crate) struct HeatUi {
     pub(super) tran_links: String,
     /// The links the text box was last made from or written to (when the schematic holds others, a file was opened or an undo happened: the text follows).
     pub(super) tran_links_seen: Vec<(String, String, f64)>,
+    /// The waveform viewer shows the temperature-over-time answer (closed with its ×, opened again from the section).
+    pub(super) tran_open: bool,
     /// "周囲の温度を振る": from, to, step (°C) and the last result.
     pub(crate) amb_from: String,
     pub(crate) amb_to: String,
@@ -346,6 +348,7 @@ impl Default for HeatUi {
             tran_stop: "0.6".into(),
             tran_links: String::new(),
             tran_links_seen: vec![],
+            tran_open: false,
             amb_from: "-20".into(),
             amb_to: "85".into(),
             amb_step: "5".into(),

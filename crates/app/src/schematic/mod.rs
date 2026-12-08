@@ -394,6 +394,8 @@ pub struct SchEditor {
     budget: Option<Result<Vec<sim_core::budget::Rail>, String>>,
     /// "突入電流": the boxes and the last answer. (`inrush.rs`)
     inrush: inrush::InrushUi,
+    /// "使う人の誤り": the mistakes listed, the voltage of "too high" and the last answer. (`misuse_ui.rs`)
+    misuse: misuse_ui::MisuseUi,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -408,6 +410,10 @@ enum WaveMode {
     Param,
     Fault,
     Locus,
+    /// "突入電流" (`inrush.rs`).
+    Inrush,
+    /// "温度の時間変化" (`selfheat_tran.rs`).
+    HeatTran,
 }
 
 /// A finished DC sweep: transfer curves with the signals to draw.
@@ -933,6 +939,7 @@ impl Default for SchEditor {
             bat: Default::default(),
             budget: None,
             inrush: Default::default(),
+            misuse: Default::default(),
         }
     }
 }
@@ -1026,6 +1033,7 @@ mod battery;
 mod budget;
 mod roles_ui;
 mod inrush;
+mod misuse_ui;
 mod for_bench;
 mod requirements;
 mod wizard;
