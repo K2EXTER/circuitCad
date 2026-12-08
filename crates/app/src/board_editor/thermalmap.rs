@@ -47,6 +47,10 @@ pub struct ThermalView {
     pub pairs: Vec<pcb_core::thermal::HotPair>,
     /// A "離す" requirement to add to the schematic's design spec (the App takes it).
     apart_request: Option<design_spec::KeepApart>,
+    /// "熱起電力" (N5): the two sense nets of a µV measurement and the pair of metals (`pcb_core::thermal_emf::SEEBECK_PAIRS`).
+    pub emf_a: String,
+    pub emf_b: String,
+    pub emf_metal: usize,
 }
 
 /// What the board is painted with (`BoardEditor::shown_heat`): the grid, each layer's temperatures (°C, `NaN` off the board), the air,
@@ -362,6 +366,7 @@ impl BoardEditor {
                             ui.end_row();
                         }
                     });
+                    emf_ui(ui, &self.board, m, &mut self.thermal.emf_a, &mut self.thermal.emf_b, &mut self.thermal.emf_metal);
                     // parts that warm each other: a "離す" requirement, one click away
                     if !self.thermal.pairs.is_empty() {
                         ui.separator();
@@ -495,6 +500,67 @@ impl BoardEditor {
 }
 
 /// A time for people: "0.5 秒", "40 秒", "3.2 分".
+/// "熱起電力 (µV を測る線)" (N5): pick the two sense nets of a µV measurement; each part on both, the temperature difference of its
+/// pads on the two nets on this map, and the EMF that makes (`pcb_core::thermal_emf`).
+fn emf_ui(ui: &mut egui::Ui, board: &Board, m: &ThermalMap, a: &mut String, b: &mut String, metal: &mut usize) {
+    use pcb_core::thermal_emf::{thermal_emf, SEEBECK_PAIRS};
+    ui.separator();
+    ui.label(egui::RichText::new(i18n::tr("熱起電力 (µV を測る線)")).strong()).on_hover_text(i18n::tr(
+        "違う金属の接点 (銅とはんだ・部品のリード) に温度差があると、1 K あたり数 µV の電圧が出ます。µV を測る回路 (ミリオームメーターの検出の線・熱電対・精密なブリッジ) では、これが信号に足されます。測る 2 本の線のネットを選ぶと、両方につながった部品ごとに、2 本の側のパッドの温度差と、出る電圧を見積もります",
+    ));
+    let mut nets: Vec<&str> = board.pads.iter().map(|p| p.net.as_str()).filter(|n| !n.is_empty()).collect();
+    nets.sort();
+    nets.dedup();
+    ui.horizontal_wrapped(|ui| {
+        for (k, which) in [(0, &mut *a), (1, &mut *b)] {
+            let shown = if which.is_empty() { i18n::tr("ネットを選ぶ").to_string() } else { which.clone() };
+            egui::ComboBox::from_id_salt(("emf_net", k)).selected_text(shown).height(300.0).show_ui(ui, |ui| {
+                for n in &nets {
+                    ui.selectable_value(which, n.to_string(), *n);
+                }
+            })
+            .response
+            .on_hover_text(if k == 0 { i18n::tr("測る線の 1 本目のネット (例: 電流検出の抵抗の + 側の検出の線)") } else { i18n::tr("測る線の 2 本目のネット (例: - 側の検出の線)") });
+        }
+        egui::ComboBox::from_id_salt("emf_metal").selected_text(i18n::tr(SEEBECK_PAIRS[(*metal).min(SEEBECK_PAIRS.len() - 1)].0)).show_ui(ui, |ui| {
+            for (k, (name, sv, tip)) in SEEBECK_PAIRS.iter().enumerate() {
+                ui.selectable_value(metal, k, i18n::trf!("{} ({:.0} µV/K)", i18n::tr(name), sv * 1e6)).on_hover_text(i18n::tr(tip));
+            }
+        })
+        .response
+        .on_hover_text(i18n::tr("接点の金属の組み合わせ (ゼーベック係数)"));
+    });
+    if a.is_empty() || b.is_empty() {
+        return;
+    }
+    match thermal_emf(board, m, a, b, SEEBECK_PAIRS[(*metal).min(SEEBECK_PAIRS.len() - 1)].1) {
+        Err(e) => {
+            ui.colored_label(crate::theme::warn(), i18n::tr_dyn(&e));
+        }
+        Ok(c) => {
+            egui::Grid::new("emf_grid").num_columns(4).striped(true).spacing([12.0, 2.0]).show(ui, |ui| {
+                for h in ["部品", "1 本目の側", "2 本目の側", "熱起電力"] {
+                    ui.label(egui::RichText::new(i18n::tr(h)).small().strong());
+                }
+                ui.end_row();
+                for p in &c.parts {
+                    ui.label(&p.refdes);
+                    ui.label(format!("{:.2} ℃", p.t_a));
+                    ui.label(format!("{:.2} ℃", p.t_b));
+                    ui.label(format!("{:+.2} µV", p.emf * 1e6));
+                    ui.end_row();
+                }
+            });
+            let big = c.worst > 1e-6;
+            let col = if big { crate::theme::warn() } else { crate::theme::ok() };
+            ui.colored_label(col, i18n::trf!("合わせて最大 {:.2} µV (向きによっては打ち消し合います)", c.worst * 1e6)).on_hover_text(i18n::tr("部品ごとの熱起電力の大きさの和です。符号は金属と、ループを回る向きで決まるので、実際は打ち消し合って小さくなることもあります"));
+            if big {
+                ui.label(egui::RichText::new(i18n::tr("・減らすには: 熱い部品を、2 本の線の両方から同じ距離にするか遠ざける。検出の 2 点を同じ金属・同じ温度にする (並べて置く・同じ銅の面に)。電流の向きを反転して 2 回測り、平均する (熱起電力は向きで変わらないので消えます)")).small().color(crate::learn::NOTE));
+            }
+        }
+    }
+}
+
 fn fmt_time(t: f64) -> String {
     if t < 1.0 {
         format!("{:.0} ms", t * 1e3)

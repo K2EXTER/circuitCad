@@ -352,6 +352,8 @@ pub struct SchEditor {
     tran_ask: Option<tran_estimate::TranEstimate>,
     /// The firmware's build or load running, or the last one (`firmware_ui`).
     fw_run: Option<firmware_ui::FirmwareRun>,
+    /// "シリアルモニタ" was pressed in "ビルドと書き込み": the App opens the real monitor on this port (`bench_io.rs`).
+    pub open_monitor: Option<String>,
     /// Another analysis running on another thread (`run_job`).
     job: Option<running::Job>,
     /// Repair practice with the virtual meter (the "修理の道" lessons): the hidden fault and the readings.
@@ -866,6 +868,7 @@ impl Default for SchEditor {
             tran_speed: None,
             tran_ask: None,
             fw_run: None,
+            open_monitor: None,
             job: None,
             repair: None,
             live_logic: None,

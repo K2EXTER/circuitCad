@@ -20,6 +20,12 @@ impl SchEditor {
         self.path.as_ref().and_then(|p| p.parent()).map(|p| p.to_path_buf()).unwrap_or_else(|| std::path::PathBuf::from("."))
     }
 
+    /// The serial port being loaded now (an Arduino's load through its port), so the serial monitor lets go of it.
+    pub fn firmware_flash_port(&self) -> Option<String> {
+        let r = self.fw_run.as_ref().filter(|_| self.firmware_running())?;
+        (r.what.contains("書き込み") && Toolchain::parse(&self.sch.firmware.toolchain) == Some(Toolchain::Arduino)).then(|| self.sch.firmware.port.clone()).filter(|p| !p.trim().is_empty())
+    }
+
     /// Whether a build or load is going on now.
     pub(super) fn firmware_running(&self) -> bool {
         self.fw_run.as_ref().is_some_and(|r| r.run.done.lock().unwrap().is_none())
@@ -67,7 +73,7 @@ impl SchEditor {
                         .on_hover_text(i18n::tr("ボードの FQBN。UNO は arduino:avr:uno、Mega は arduino:avr:mega、Nano は arduino:avr:nano。arduino-cli board list で、つないだボードのものが分かります"));
                     ui.end_row();
                     ui.label(i18n::tr("ポート"));
-                    ui.add(egui::TextEdit::singleline(&mut fw.port).hint_text("COM3")).on_hover_text(i18n::tr("書き込むシリアルポート (Windows は COM3 など、デバイスマネージャーの「ポート」で分かります)"));
+                    crate::bench_io::port_picker(ui, "fw_port", &mut fw.port).on_hover_text(i18n::tr("書き込むシリアルポート (Windows は COM3 など)。▼ で、いまつながっているポートから選べます"));
                     ui.end_row();
                 }
                 Some(Toolchain::Pico) => {
@@ -125,6 +131,9 @@ impl SchEditor {
             }
             if crate::widgets::unless(ui, why_flash_only.as_deref(), egui::Button::new(i18n::tr("書き込みだけ"))).on_hover_text(lines(&flash)).clicked() {
                 start = Some(("ファームの書き込み", false, true));
+            }
+            if ui.button(i18n::tr("シリアルモニタ")).on_hover_text(i18n::tr("書き込んだボードの Serial.print の出力を見ます (上のポートにつなぎます)。書き込むあいだはポートを空け、終わったらつなぎ直します")).clicked() {
+                self.open_monitor = Some(self.sch.firmware.port.clone());
             }
         });
         if let Some((what, b, f)) = start {

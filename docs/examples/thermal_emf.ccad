@@ -1,0 +1,32 @@
+# Thermal EMF (candidate N5): a 0.1 ohm current shunt RS1 (feeding RL) read by a meter on J1 (the two sense nets VIN and SNS), with a 33 ohm
+# resistor RH (0.76 W) beside the VIN end of the shunt. RH warms RS1's VIN pad more than its SNS pad; at each pad the copper meets the
+# solder, so the difference of temperature makes a few µV, which a milliohm meter would read as part of the shunt's voltage.
+# The board's "熱の地図" window, "熱起電力 (µV を測る線)" with VIN and SNS, shows about 2-3 µV (a finer grid gives a little more); RH centred over the shunt (board move RH 30 5)
+# gives about 0.4 µV (both ends warm alike). Build: cargo run -p cli -- docs/examples/thermal_emf.ccad, then put the two files it saves in target/ into one project:
+# python -c "import json;r=lambda f:json.load(open(f,encoding='utf-8'));json.dump({'version':1,'schematic':r('target/thermal_emf.schjson'),'board':r('target/thermal_emf.pcbjson')},open('docs/examples/thermal_emf.ccproj','w',encoding='utf-8'),ensure_ascii=False,indent=1)"
+new
+add V 5 as=V1
+add R 33 as=RH
+add R 0.1 as=RS1
+add R 470 as=RL
+add HEADER2 as=J1
+footprint RH R_2512
+footprint RS1 R_2512
+footprint RL R_2512
+net VIN V1.+ RH.1 RS1.1 J1.1
+net SNS RS1.2 RL.1 J1.2
+net GND V1.- RH.2 RL.2
+erc
+heat
+board new 60 30
+board import
+board move V1 6 15 rot=1
+board move RH 18 8 rot=1
+board move RS1 30 15
+board move RL 44 15 rot=1
+board move J1 30 25 rot=1
+board route
+board heatmap cell=1 emf=VIN,SNS
+tidy
+save target/thermal_emf.schjson
+board save target/thermal_emf.pcbjson

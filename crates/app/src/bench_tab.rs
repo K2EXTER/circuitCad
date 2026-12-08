@@ -60,7 +60,7 @@ impl Step {
 }
 
 /// What the tab asks the app to do (it owns the editors and the other windows).
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum BenchAction {
     ToBoard,
     /// Show the schematic with this analysis section open ("" = just the schematic).
@@ -75,6 +75,12 @@ pub enum BenchAction {
     SaveSheet,
     /// Save the full-size print to try the parts on (`pcb_core::print_check`, X4).
     SavePrintCheck,
+    /// Open the real serial monitor (`bench_io.rs`).
+    Monitor,
+    /// Open the meter's setup.
+    MeterSetup,
+    /// Read the meter into this net's "実測".
+    ReadMeter(String),
 }
 
 #[derive(Default)]
@@ -159,6 +165,11 @@ impl BenchTab {
     }
 
     /// Writes the printable assembly sheet (`pcb_core::assembly_sheet`) where the person picks; returns the message for the status line.
+    /// The "実測" box of `net` shows the stored reading again (after a reading came from the meter).
+    pub fn forget_typed(&mut self, net: &str) {
+        self.typed.remove(net);
+    }
+
     pub fn save_sheet(&self, board: &Board) -> Option<String> {
         let name = format!("{}-assembly.svg", if board.name.is_empty() { "board" } else { &board.name });
         let p = rfd::FileDialog::new().add_filter("SVG", &["svg"]).set_file_name(name).save_file()?;
@@ -309,6 +320,14 @@ impl BenchTab {
                 sch.open_time_log();
             }
         });
+        ui.horizontal(|ui| {
+            if ui.button(i18n::tr("計器の設定…")).on_hover_text(i18n::tr("USB や LAN でつないだ DMM (SCPI の DMM・自作の DMM) から、表の「読む」で値を直接入れる設定")).clicked() {
+                *action = Some(BenchAction::MeterSetup);
+            }
+            if ui.button(i18n::tr("シリアルモニタ…")).on_hover_text(i18n::tr("USB でつないだボードの Serial.print の出力を見て、文字を送ります")).clicked() {
+                *action = Some(BenchAction::Monitor);
+            }
+        });
         let (spec_nets, _) = sch.spec_points();
         if sch.bench_voltages().is_none() && !self.dc_asked {
             self.dc_asked = true;
@@ -373,8 +392,17 @@ impl BenchTab {
                         // the reading, the difference and whether it agrees
                         let (pred, range) = running.iter().find(|(n, ..)| n == net).map_or((*volts, None), |(_, mean, lo, hi)| (*mean, Some((*lo, *hi))));
                         let reading = sch.dc_reading(net).cloned();
-                        let text = self.typed.entry(net.clone()).or_insert_with(|| reading.as_ref().map_or(String::new(), |r| if r.uncert > 0.0 { format!("{} ±{}", sim_core::format_value(r.volts), sim_core::format_value(r.uncert)) } else { sim_core::format_value(r.volts) }));
-                        let edit = ui.add(egui::TextEdit::singleline(text).desired_width(120.0).hint_text("—"));
+                        let text = self.typed.entry(net.clone()).or_insert_with(|| reading.as_ref().map_or(String::new(), |r| crate::bench_io::reading_text(r.volts, Some(r.uncert))));
+                        let (edit, read) = ui
+                            .horizontal(|ui| {
+                                let e = ui.add(egui::TextEdit::singleline(text).desired_width(120.0).hint_text("—"));
+                                let r = ui.small_button(i18n::tr("読む")).on_hover_text(i18n::tr("つないだ計器 (DMM) から値を読んで、ここに入れます。計器は「計器の設定…」で選びます")).clicked();
+                                (e, r)
+                            })
+                            .inner;
+                        if read {
+                            *action = Some(BenchAction::ReadMeter(net.clone()));
+                        }
                         if edit.changed() {
                             match text.trim() {
                                 "" => set.push((net.clone(), None)),

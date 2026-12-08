@@ -16,7 +16,7 @@ cargo run -p cli -- script.ccad   # 画面なしで実行 (docs/cli.md)
 cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj を開ける: args/mod.rs apply_args)
 ```
 
-## クレート (依存: app → pcb-core, sch-core, sim-core, avr-sim, part-lib, datasheet / web → sch-core, sim-core, i18n) — 詳細: `docs/code-notes/crates.md`
+## クレート (依存: app → pcb-core, sch-core, sim-core, avr-sim, bench-io, part-lib, datasheet / web → sch-core, sim-core, i18n) — 詳細: `docs/code-notes/crates.md`
 
 | クレート | 役割 |
 |---|---|
@@ -27,6 +27,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 | `part-lib` | 部品JSON(`*.part.json`)、`examples/` が同梱部品。メーカーのシリーズ(値ごとの部品に展開。`series.rs`、`series/*.series.json`)。1 冊の型番違い(電圧・パッケージ)を版ごとの部品に展開する `variants.rs`。電解コンデンサを型番の一覧の表とシリーズの共通の表(`elcaps/*.elcap.json`)から作る `elcap.rs`(`ccad lineup`)、パワーインダクタを同じく(`coils/*.coil.json`)作る `coil.rs`、ツェナーダイオードを同じく(`zeners/*.zener.json`)作る `zener.rs`。KiCad の記号・フットプリント・回路図の取り込み(`kicad*.rs`)、LTspice の回路図の取り込み(`ltspice*.rs`)、データシートの読み(`fits/*.fit.json`)から等価モデルを当てはめる `fit/`(`ccad fit`。電圧基準 `reference.rs`・SET ピンの LDO `setldo.rs`・同期整流の降圧 `buck.rs`・ダイオード整流の電圧モードの降圧 `buck_vm.rs`・ゲートつき発振の DC-DC (MC34063A) `gated.rs`・チャージポンプ (ICL7660) `chargepump.rs`・オーディオアンプ (LM386) `audioamp.rs`・モータードライバ (H ブリッジ) `hbridge.rs`・トライアックとフォトトライアック `triac.rs` のひな形も。フェライトビーズとコモンモードチョークはインピーダンスの曲線から `emi.rs`)、置いた部品の写しをライブラリの今の版にする `placed.rs`(`ccad libsync`)、部品を 1 ファイル (`.ccpart`) で渡す `bundle.rs`、チップ部品・ダイオード・リード付き部品の計算、メーカーのSPICEモデルzipの索引 |
 | `datasheet` | データシート(PDF)の表示・検索・見出し・型番の候補・表からのピン突き合わせ・丸ごとの下書き `draft.rs`(パッケージ名・ピンの表・寸法表)・ピン配置の図 `pin_diagram.rs`・推奨ランドパターン `land.rs`・面実装の電解コンデンサのケースごとのランド `case_land.rs`・絶対最大定格 `absmax.rs`・グラフの軸と点と曲線の読み `graph.rs`(PDF の線・塗った輪郭から曲線を読む `vector_curves` も)・図の見出しと何のグラフか `figures.rs`・目盛りを図の数字から `axes.rs`・欄の曲線を選んでたどる `pick.rs`・絵の文字を Windows の OCR で `ocr.rs`・電気的特性の表の値 `spec_table.rs`・熱抵抗 (θJA・θJC・低減の行) `thermal.rs`・型番の一覧の表 (1 行 = 1 型番。電解コンデンサの値) `lineup.rs`・データシートの版と表の値の比べ `revision.rs`・製品ページの図を SVG で `svg.rs`・Unicode の無い字形の文字を OCR から決める `glyphs.rs`・推奨のコンデンサ (CIN = 1µF) `companions.rs`・番号の無いトランジスタ・MOSFET のピン (文・図の E・B・C や G・D・S の並び・よくある並び) `lead_pins.rs`・コマンドラインで調べる `examples/ds.rs`(`docs/datasheet-viewer-design.md`) |
 | `avr-sim` | 本物の AVR マイコンの命令 (W5 (b))。simavr (`simavr/`、GPL。写すのは `tools/vendor_simavr.py`) を包み、arduino-cli の ELF を回路と一緒に動かす `Board::advance` (ボードの表 `NANO`・`MEGA`・`TINY85`)。I²C の相手の部品 (SHT3x) は `c/i2c_parts.c`。試作のタブの「本物のマイコンの命令で動かす」。`docs/code-notes/avr-sim.md` |
+| `bench-io` | 実機とケーブルで話す: シリアルポートの一覧と接続・LAN の SCPI・行から計器の値を読む (N4)。画面は `app/bench_io.rs` (シリアルモニタ・計器から読む)。`docs/code-notes/app/bench-tab.md` |
 | `i18n` | 英語の画面。日本語の文を鍵にした表 `en/*.tsv`、`tr` / `trf!` / `tr_dyn`、`tools/i18n.py`(包む・未訳の一覧)。`docs/code-notes/i18n.md` |
 | `app` | egui のGUI。回路図エディタ・基板エディタ・波形表示 |
 | `web` | ブラウザ版 (B9。学習の部分だけ。`crates/web` で `trunk serve`)。サンプル `samples.rs`・回路図の絵と DC の色 `view.rs`・狭い画面の割り付け `app.rs`。`docs/code-notes/web.md`。フォントは `tools/web_font_subset.py` で絞る |
@@ -47,7 +48,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 - モデル `model.rs`(層は `Side`、`NetClass`、`Rules`)/ フットプリント `footprints.rs` `package.rs` `parts.rs` `land.rs`(寸法表からガルウィングのランド) / 回路図取込 `netlist.rs`
 - `drc/`(clearance・connectivity・path・pour・decoupling・thermal・silk・acute・area・slit・patch・geo …)/ `current.rs` `irdrop.rs` `nettable.rs`(ネットの一覧) `keepout.rs`(禁止領域) `impedance.rs`(式) `tline.rs`(伝送線路として扱う長さの点検。遅れと立ち上がり時間の 1/6)`fieldsolve/`(断面の電界ソルバ。4分木のメッシュ `quad.rs`) `diffpair.rs` `requirements.rs`
 - 配置: `autoplace/`(order・blocks・ics・finish) `align.rs` `connectors.rs` `orient.rs` `swap.rs` `nudge.rs`(配線後に近くの部品を動かして引き直す)`renumber.rs`(部品番号を位置順に振り直す)`snippet.rs`(配置・配線のスニペット)`replicas.rs`(繰り返し構造の検出)
-- 熱: `heat_copper.rs`(ピンにつながった銅から部品の θ を見積もる。回路図に反映で自己発熱へ)`thermal.rs`(基板の熱の地図: 升目の熱伝導と自然対流・放射。画面は `board_editor/thermalmap.rs`)`case_heat.rs`(閉じたケースに入れたときの中の温度)
+- 熱: `heat_copper.rs`(ピンにつながった銅から部品の θ を見積もる。回路図に反映で自己発熱へ)`thermal.rs`(基板の熱の地図: 升目の熱伝導と自然対流・放射。画面は `board_editor/thermalmap.rs`)`thermal_emf.rs`(µV を測る 2 本の線の熱起電力。熱の地図の窓)`case_heat.rs`(閉じたケースに入れたときの中の温度)
 - 銅・形: `zonefill.rs`(ベタの銅)`copper.rs`(配線後に足す銅)`groundpour.rs`(GNDベタ)`stitch.rs`(ビアの縫い付け)`fiducial.rs`(フィデューシャル)`outline.rs` `shape.rs` `geom.rs` `pinlabels.rs`
 - 配線: `autoroute.rs` `shove.rs` `ratsnest.rs` `reroute.rs` `merge.rs` `breakout.rs` `bridge.rs` `trunk.rs` `slot.rs` `padentry.rs` `meander.rs` `smooth.rs` `quality.rs`
 - 3D・ケース: `shape_script.rs`(本体のひな形を SolidCraft の台本に。`ccad shape`。基板を SolidCraft で開く・絵)`case_shape.rs`(ケースそのものを SolidCraft で)`stack.rs`(複数の基板を 3D で重ねる・ぶつかり・置き方)`body.rs` `model3d.rs` `step.rs` `step_out.rs`(STEP の書き出し。銅とシルクの薄い立体は `step_layers.rs`)`mesh_io.rs`(OBJ の読み書き) `mesh.rs` `case.rs` `dxf.rs` `dxf_in.rs` `case_model.rs`(ケースの STEP を重ねてぶつかりを見る) `dimension.rs`(寸法線) / 絵と図: `svg.rs` `picture.rs`
@@ -65,6 +66,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 | `multiboard.rs` | 複数の基板 (E5): プロジェクトの基板の切り替え・足す・外す、「基板どうしのつなぎ」の窓(`project.rs` の `System`、形式 2) |
 | `learn/`(`paths` パスの中身 / `window` 窓とウェルカムカード)`proto_lessons.rs`(試作のレッスン: 試作のタブの状態で手順を判定。状態は `breadboard/lesson_state.rs`)`measure_guide.rs` `bench_guide.rs` `help.rs` `project.rs` | 学習パス / 試作のレッスン / 組み立てて測る窓 / 実機作業の窓 / 操作ガイド(操作の説明はここ) / `.ccproj` |
 | `breadboard/` | 試作のタブ(`Mode::Proto`。回路図をブレッドボードに差す穴の絵・ドラッグで差し替え・回路図との照合・電源を入れて動かす `live.rs`・Arduino のスケッチ `sketch_ui.rs` (色分け・整形 `code_edit.rs`・ブロックで書く `blocks_ui.rs`、ブロックとコードの行き来は `sim-core/sketch/blocks.rs`)(実行は `sim-core/sketch/`)・ストリップ基板とユニバーサル基板の並べ方 `strip_view.rs`・組む順と各段の通電の窓 `build_steps.rs`(並べ方と照合は `sch-core/stripboard/`)。データと自動の並べ方は `sch-core/breadboard.rs`。`docs/code-notes/app/breadboard.md` が目次、話題ごとに `app/proto/`) |
+| `bench_io.rs` | シリアルモニタ (実機) と計器から読む (N4。つなぐ部分は `crates/bench-io`、設定は `bench_io.json`) |
 | `bench_tab.rs` | 実機のタブ(`Mode::Bench`。組み立て → 電源投入 → 測る → 合否 → 修理 の手順と、光る基板の配置図。`docs/code-notes/app/bench-tab.md`) |
 | `theme.rs` `widgets.rs` | 色・余白・ボタン・窓の位置の決まり(`docs/code-notes/app/ui-rules.md`) |
 | `canvas_theme.rs` `actions.rs` `app_actions.rs` | 回路図のキャンバスの色の役の表 (暗い地 / 紙・使う人の色) / 操作とキーの表と Ctrl+K のパレット / 窓全体のキーとパレットの中身 |

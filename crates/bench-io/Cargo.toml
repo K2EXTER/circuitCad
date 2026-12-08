@@ -1,0 +1,10 @@
+[package]
+name = "bench-io"
+version = "0.1.0"
+edition = "2024"
+description = "circuitCad: talking to the bench: serial ports (a board's serial monitor, a DMM that sends its readings) and SCPI instruments over serial or LAN"
+license = "AGPL-3.0-or-later"
+repository = "https://github.com/K2EXTER/circuitCad"
+
+[dependencies]
+serialport = { version = "4.10.1", default-features = false }

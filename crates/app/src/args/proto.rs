@@ -1,5 +1,5 @@
 //! The hands-on tabs: `--bench ID` (a learning item's checklist), `--proto [R1]` (the prototype tab), `--bench-tab [step]` and
-//! `--power-on [mA]`.
+//! `--power-on [mA]`, and the real bench over a cable: `--serial-monitor [PORT]`, `--meter [ADDR]` and `--meter-read NET`.
 
 use super::*;
 use crate::breadboard::{BoardKind, MeterRange, StripTool, Tool};
@@ -19,6 +19,27 @@ pub(super) fn apply(app: &mut App, a: &Args) {
         if let Some(s) = a.val("--bench-tab").and_then(crate::bench_tab::Step::from_key) {
             app.bench_tab.step = s;
         }
+    }
+    // `--serial-monitor [PORT]`: the real serial monitor, connected to PORT ("COM5", "tcp:127.0.0.1:5025"); `--baud N` its speed
+    if a.has("--serial-monitor") {
+        if let Some(b) = a.val("--baud").and_then(|b| b.parse().ok()) {
+            app.bench_io.baud = b;
+        }
+        app.bench_io.show(a.after("--serial-monitor"));
+    }
+    // `--meter [ADDR]`: the meter's setup, with that address; `--meter-query Q` its question
+    if a.has("--meter") {
+        app.bench_io.meter_open = true;
+        if let Some(addr) = a.after("--meter") {
+            app.bench_io.meter_addr = addr.to_string();
+        }
+    }
+    if let Some(q) = a.val("--meter-query") {
+        app.bench_io.meter_query = q.to_string();
+    }
+    // `--meter-read NET`: reads the meter into NET's "実測" of the bench tab (as the row's 読む button)
+    if let Some(net) = a.val("--meter-read") {
+        app.bench_action(crate::bench_tab::BenchAction::ReadMeter(net.to_string()));
     }
     // `--power-on [mA]`: the first power-on guide for the opened schematic, with a reading typed in
     if a.has("--power-on") {

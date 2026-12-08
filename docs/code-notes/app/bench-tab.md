@@ -48,7 +48,15 @@
 
 ## これから足すもの (候補)
 
-B7 (写真と比べる)・N4 (計測器とつなぐ)・L2 (DMM の値を並べる) は測る・合否の手順に入れる。
+B7 (写真と比べる)・L2 (DMM の値を並べる) は測る・合否の手順に入れる。
+
+## 計器から読む・シリアルモニタ (N4、2026-12-08、`bench_io.rs`)
+- `App.bench_io: BenchIo` が持つ (回路図ではなくこのパソコンのポートの設定なので、設定は `settings.json` の隣の `bench_io.json`。`BenchIo::load`・つないだ・読んだときに `save`)。つなぐ部分は `crates/bench-io`。
+- **シリアルモニタ (実機)** の窓 (`window`、App が毎フレーム呼ぶ。`poll` は窓を閉じていても来た文字を取り込む): ポート (`port_picker`: 欄と ▼ の一覧。一覧はシステムに聞くのが遅いので 2 秒ごと、egui の一時データに)・速さ (`BAUDS`)・つなぐ / 切る・時刻 (つないでからの秒 `[  12.345]` を行の頭に。パソコンの時計の時刻は時差の扱いが要るのでやめた)・クリア・保存。本文は試作のスケッチと同じ端末の見た目 (`breadboard::sketch_ui::terminal_text`、窓では高さいっぱい `fill`)。残すのは 20 万字まで。送る欄は Enter で送り、↑ / ↓ で前に送った行、改行は LF・CR+LF・CR・なし。
+- **書き込みとポートの取り合い**: 「ビルドと書き込み」の Arduino の書き込みが走っている間 (`SchEditor::firmware_flash_port`)、モニタが同じポートにつないでいれば `follow_load` が切り (`paused`)、終わったら 0.3 秒待ってつなぎ直す。計器の接続も同じポートなら閉じる。「ビルドと書き込み」の「シリアルモニタ」ボタン (`SchEditor.open_monitor` → App が `show(port)`) と、ポートの欄の ▼ の一覧も同じ `port_picker`。
+- **計器から読む** の窓 (`meter_ui`): ひな形 (`bench_io::PRESETS`: SCPI の DMM の電圧・電流、Ladder Lab の DMM の `meas 10` の `value=`・`sd=`、送ってくる機器)・つなぐ先・速さ・命令・値の欄・揺れの欄・「試しに読む」。`read_meter` はモニタが同じ所 (同じポートと速さ、同じ LAN の宛先) につないでいればその接続で読み (やりとりがモニタに出る)、違えば計器の接続を開いて残す (シリアルで開いた直後は 1.5 秒待つ。Arduino は開くとリセットされる)。答えは最大 3 秒待つ (画面はその間止まる。候補 N4 の残り)。読むのは、問いを送ったあとに来た行だけ。
+- 「測る」の表の行ごとの「読む」→ `BenchAction::ReadMeter(net)` → App が `read_meter` して `set_dc_reading` (揺れがあれば ± に)。表の欄は `forget_typed` で読み直し、値は計器の桁を全部 (`reading_text`。`sim_core::format_value` は 3 桁に丸めるので使わない)。読めなければ状態の行に理由を出し、計器の窓を開く。
+- 起動引数 `--serial-monitor [PORT] [--baud N]`・`--meter [ADDR] [--meter-query Q]`・`--meter-read NET`。試験 `monitor_and_meter_over_a_socket` (LAN の計器の代わりにテストの中のソケット)。撮るときは、`127.0.0.1:5025` で `MEAS:VOLT:DC?` に答える小さな Python のサーバーで確かめた。
 
 ## 測った値を入れる (L2 の ①②、2026-11-19)
 

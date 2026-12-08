@@ -47,6 +47,8 @@ pub enum Act {
     Calc,
     Tidy,
     FlowDots,
+    SerialMonitor,
+    Meter,
 }
 
 pub struct Action {
@@ -98,6 +100,8 @@ pub const ACTIONS: &[Action] = &[
     a(Act::Glossary, "glossary", "用語集", "電子回路とこのソフトの言葉を引く", "ヘルプ", "", Both),
     a(Act::FlowDots, "flow_dots", "電流の動く点を出す・消す", "DC の結果と試作のタブで、電線の上を電流の向きに動く点 (速さは電流の大きさ)", "表示", "", Both),
     a(Act::Settings, "settings", "設定", "言語・画面の大きさ・色・ホイール・自動保存", "設定", "", Both),
+    a(Act::SerialMonitor, "serial_monitor", "シリアルモニタ (実機)", "USB でつないだボード・計器と文字をやりとりする (Serial.print の出力を見る・文字を送る)", "実機", "", S),
+    a(Act::Meter, "meter", "計器から読む", "DMM などの計器 (SCPI・自作の DMM) の値を読み、実機のタブの「実測」に入れる設定", "実機", "", S),
     a(Act::PowerOn, "power_on", "最初の電源投入のガイド", "組んだ基板の電流制限の値と、正常なら流れる電流の範囲", "学ぶ", "", S),
     a(Act::Calc, "calc", "値の決め方 (計算ツール)", "LED の抵抗・分圧・フィルタなどの値を計算", "学ぶ", "", S),
 ];

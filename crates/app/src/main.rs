@@ -20,6 +20,7 @@ mod link;
 mod bench_guide;
 mod ds_reading;
 mod bench_tab;
+mod bench_io;
 mod breadboard;
 mod power_on_guide;
 mod proto_lessons;
@@ -112,6 +113,8 @@ struct App {
     power_on: power_on_guide::PowerOnGuide,
     /// The bench tab ("実機"): its steps and the parts ticked as fitted.
     bench_tab: bench_tab::BenchTab,
+    /// The real serial monitor and the meter (`bench_io.rs`).
+    bench_io: bench_io::BenchIo,
     /// The prototype tab ("試作"): the breadboard view.
     breadboard: breadboard::BreadboardView,
     /// `--screenshot <file>`: (file, frames left before the capture); the app closes after saving.
@@ -244,6 +247,20 @@ impl App {
             B::BoardRepairLesson => self.start_board_lesson(7),
             B::Guide(id) => self.bench.show_guide(id),
             B::MeasureGuide => self.measure.open = true,
+            B::Monitor => self.bench_io.show(None),
+            B::MeterSetup => self.bench_io.meter_open = true,
+            B::ReadMeter(net) => match self.bench_io.read_meter() {
+                Ok((v, sd)) => {
+                    self.sch.set_dc_reading(&net, Some((v, sd.unwrap_or(0.0))));
+                    self.bench_tab.forget_typed(&net);
+                    self.sch.status = i18n::trf!("{} を計器から読みました: {}V", net, bench_io::reading_text(v, sd));
+                }
+                Err(e) => {
+                    self.sch.status = i18n::trf!("計器から読めませんでした: {}", e);
+                    self.bench_io.meter_open = true;
+                    self.bench_io.last = Some(Err(e));
+                }
+            },
             B::SaveSheet => {
                 if let Some(msg) = self.bench_tab.save_sheet(&self.board_ed.board) {
                     self.sch.status = msg;
@@ -287,7 +304,7 @@ impl App {
 
 impl Default for App {
     fn default() -> Self {
-        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
+        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
     }
 }
 
@@ -855,6 +872,11 @@ impl eframe::App for App {
         self.settings_window(ui.ctx());
         self.sch.settings_window(ui.ctx());
         self.sch.tran_ask_window(ui.ctx());
+        if let Some(port) = self.sch.open_monitor.take() {
+            self.bench_io.show(Some(&port));
+        }
+        self.bench_io.follow_load(self.sch.firmware_flash_port().as_deref());
+        self.bench_io.window(ui.ctx());
         self.sch.wizard_window(ui.ctx());
         self.sch.requirements_window(ui.ctx());
         self.sch.title_block_window(ui.ctx());
@@ -1037,6 +1059,7 @@ fn main() -> eframe::Result {
             }
             let mut app = App::default();
             app.progress = learn::Progress::load(&learn::Progress::default_file());
+            app.bench_io = bench_io::BenchIo::load(bench_io::BenchIo::default_file());
             let prefs = prefs::Prefs::load(&prefs::Prefs::default_file());
             app.apply_prefs(&cc.egui_ctx, &prefs);
             app.smooth_edges_running = smooth_edges;

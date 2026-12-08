@@ -431,7 +431,7 @@ impl Session {
 
     /// `board heatmap [temp=27] [standing] [alt=M] [cell=MM]`: the board's temperature map (H7) from the schematic's self-heating powers.
     pub(super) fn board_heatmap(&mut self, rest: &[String]) -> Res {
-        let usage = "board heatmap [temp=27] [guess=NET=V,...] [standing] [alt=M] [cell=MM] [case=W,D,TOP,BOTTOM[,WALL][,alu]] [tran=SECONDS [power=circuit [repeat=1]]]   (case = the board in a closed case: inside width and depth, the room above and below the board, the wall (2 mm) in mm, ABS resin or alu (anodised aluminium); the case's air and walls warm by the heat, and the board sits in that; tran = also the board warming up from the moment the parts are switched on: its heat capacity, time constant and each part's temperature at some moments; power=circuit drives it with each part's power over time from the last 'heattran' run (parts it did not run keep their steady power), repeat=1 repeats that run's power with its length as the period (a PWM) instead of holding its last value; the board's temperature on a grid from the parts' self-heating power: copper spreads the heat, both faces give it to the air by natural convection and radiation; standing = the board on an edge, alt = height above the sea in metres, cell = grid pitch in mm, 0.5 by default)";
+        let usage = "board heatmap [temp=27] [guess=NET=V,...] [standing] [alt=M] [cell=MM] [case=W,D,TOP,BOTTOM[,WALL][,alu]] [tran=SECONDS [power=circuit [repeat=1]]] [emf=NET_A,NET_B [metal=solder|kovar|manganin]]   (emf = the thermal EMF of a µV measurement's two sense nets: each part on both nets, the temperature of its pads on each and the voltage that makes; case = the board in a closed case: inside width and depth, the room above and below the board, the wall (2 mm) in mm, ABS resin or alu (anodised aluminium); the case's air and walls warm by the heat, and the board sits in that; tran = also the board warming up from the moment the parts are switched on: its heat capacity, time constant and each part's temperature at some moments; power=circuit drives it with each part's power over time from the last 'heattran' run (parts it did not run keep their steady power), repeat=1 repeats that run's power with its length as the period (a PWM) instead of holding its last value; the board's temperature on a grid from the parts' self-heating power: copper spreads the heat, both faces give it to the air by natural convection and radiation; standing = the board on an edge, alt = height above the sea in metres, cell = grid pitch in mm, 0.5 by default)";
         let (pos, kv) = options(rest);
         let num = |k: &str, d: f64| opt(&kv, k).map_or(Ok(d), |s| sim_core::parse_value(s).filter(|x| x.is_finite()).ok_or_else(|| format!("{k}={s} is not a number
 {usage}")));
@@ -534,6 +534,21 @@ impl Session {
             let found = if hot.len() >= 2 { pcb_core::thermal::hot_pairs(board, &hot, copper, &spec)? } else { vec![] };
             (map, found)
         };
+        // N5: the thermal EMF of the two sense nets of a µV measurement, on this map
+        let emf = match opt(&kv, "emf") {
+            None => Value::Null,
+            Some(nets) => {
+                let (a, b) = nets.split_once(',').ok_or_else(|| format!("emf={nets}: two nets with a comma (emf=SENSE_P,SENSE_N)
+{usage}"))?;
+                let metal = opt(&kv, "metal").unwrap_or("solder");
+                let k = ["solder", "kovar", "manganin"].iter().position(|m| m.eq_ignore_ascii_case(metal)).ok_or_else(|| format!("metal={metal}: solder, kovar or manganin
+{usage}"))?;
+                let sv = pcb_core::thermal_emf::SEEBECK_PAIRS[k].1;
+                let c = pcb_core::thermal_emf::thermal_emf(board, &m, a.trim(), b.trim(), sv)?;
+                json!({"net_a": c.net_a, "net_b": c.net_b, "seebeck_uv_per_k": sv * 1e6, "worst_uv": c.worst * 1e6,
+                    "parts": c.parts.iter().map(|p| json!({"part": p.refdes, "t_a_c": p.t_a, "t_b_c": p.t_b, "emf_uv": p.emf * 1e6})).collect::<Vec<Value>>()})
+            }
+        };
         let pairs: Vec<Value> = found
             .iter()
             .map(|p| json!({"a": p.a, "b": p.b, "dist_mm": p.dist_mm, "a_from_b_k": p.a_from_b, "b_from_a_k": p.b_from_a, "rise_a_k": p.rise_a, "rise_b_k": p.rise_b, "suggest_mm": p.suggest_mm}))
@@ -569,8 +584,8 @@ impl Session {
             None => Value::Null,
         };
         let case_out = case_air.as_ref().map(|a| json!({"power_w": a.power, "air_c": a.air_c, "wall_c": a.wall_c, "board_ambient_c": a.board_ambient_c, "r_air_k_per_w": a.r_air, "r_wall_k_per_w": a.r_wall, "r_out_k_per_w": a.r_out, "h_in_w_m2k": a.h_in, "h_out_w_m2k": a.h_out, "heat_capacity_j_per_k": a.cth, "time_constant_s": a.tau}));
-        Ok(obj(json!({"case": case_out, "warm_up": warm_up, "hottest_c": t, "hottest_at": [at.x, at.y], "ambient_c": m.ambient_c, "h_top_w_m2k": m.h_top, "h_bottom_w_m2k": m.h_bottom, "cell_mm": m.grid.d, "cells": m.grid.w * m.grid.h, "layers": m.layers.len(), "rounds": m.rounds, "ms": t0.elapsed().as_secs_f64() * 1e3, "parts": parts, "hot_pairs": pairs,
-            "note": "A guide (about ±20-30 %): natural convection and radiation from both faces, no forced air or neighbours' shading. junction_c is the part's inside, through θjc to the copper under its pads and through its body to the air; self_heat_c is the schematic's self-heating with θ alone, to compare. hot_pairs: parts that get at least 3 K and 15 % of their rise from each other through the board, with suggest_mm, a distance (pad centre to centre) where that falls to half (a guide from the board's heat spreading length); 'req apart NAME a=A b=B min=MM' keeps them apart as a requirement."})))
+        Ok(obj(json!({"case": case_out, "warm_up": warm_up, "hottest_c": t, "hottest_at": [at.x, at.y], "ambient_c": m.ambient_c, "h_top_w_m2k": m.h_top, "h_bottom_w_m2k": m.h_bottom, "cell_mm": m.grid.d, "cells": m.grid.w * m.grid.h, "layers": m.layers.len(), "rounds": m.rounds, "ms": t0.elapsed().as_secs_f64() * 1e3, "parts": parts, "hot_pairs": pairs, "thermal_emf": emf,
+            "note": "thermal_emf (emf=A,B): each part on both nets, the mean temperature of its pads on each and seebeck × the difference; worst_uv adds their sizes (their signs depend on the metals and the way round the loop). A guide (about ±20-30 %): natural convection and radiation from both faces, no forced air or neighbours' shading. junction_c is the part's inside, through θjc to the copper under its pads and through its body to the air; self_heat_c is the schematic's self-heating with θ alone, to compare. hot_pairs: parts that get at least 3 K and 15 % of their rise from each other through the board, with suggest_mm, a distance (pad centre to centre) where that falls to half (a guide from the board's heat spreading length); 'req apart NAME a=A b=B min=MM' keeps them apart as a requirement."})))
     }
 
     pub(super) fn board_check(&mut self, rest: &[String]) -> Res {

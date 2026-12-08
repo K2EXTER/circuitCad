@@ -556,7 +556,6 @@ const TERMINAL_LINES: usize = 500;
 /// pressed.
 fn terminal(ui: &mut egui::Ui, refdes: &str, serial: &str, baud: u32, height: f32) -> bool {
     const BG: Color32 = Color32::from_rgb(12, 12, 12);
-    const FG: Color32 = Color32::from_rgb(204, 230, 204);
     const DIM: Color32 = Color32::from_rgb(120, 130, 120);
     let mut clear = false;
     egui::Frame::NONE.fill(BG).stroke(egui::Stroke::new(1.0, Color32::from_gray(70))).corner_radius(4.0).inner_margin(6.0).show(ui, |ui| {
@@ -572,21 +571,35 @@ fn terminal(ui: &mut egui::Ui, refdes: &str, serial: &str, baud: u32, height: f3
             });
         });
         ui.add_space(2.0);
-        // the last lines (an egui label of many thousand lines would be slow)
-        let lines: Vec<&str> = serial.lines().collect();
-        let mut shown = lines[lines.len().saturating_sub(TERMINAL_LINES)..].join("\n");
-        if serial.ends_with('\n') && !shown.is_empty() {
-            shown.push('\n');
-        }
+        terminal_text(ui, &format!("serial_{refdes}"), serial, height, true, false);
+    });
+    clear
+}
+
+/// The text of a serial monitor in the terminal's colours (light on black): the last lines (scrolled back with the wheel; it follows
+/// the newest) and, with `cursor`, a blinking block where the next character goes. Shared by the sketch's monitor and the real one
+/// (`bench_io.rs`).
+/// `fill` takes the whole `height` even with few lines (a window); otherwise it grows with the text up to it.
+pub(crate) fn terminal_text(ui: &mut egui::Ui, id: &str, serial: &str, height: f32, cursor: bool, fill: bool) {
+    const BG: Color32 = Color32::from_rgb(12, 12, 12);
+    const FG: Color32 = Color32::from_rgb(204, 230, 204);
+    // the last lines (an egui label of many thousand lines would be slow)
+    let lines: Vec<&str> = serial.lines().collect();
+    let mut shown = lines[lines.len().saturating_sub(TERMINAL_LINES)..].join("\n");
+    if serial.ends_with('\n') && !shown.is_empty() {
+        shown.push('\n');
+    }
+    if cursor {
         // the cursor, on for half a second, off for half
         let on = (ui.input(|i| i.time) * 2.0) as i64 % 2 == 0;
         shown.push(if on { '█' } else { ' ' });
         ui.ctx().request_repaint_after(std::time::Duration::from_millis(250));
-        egui::ScrollArea::vertical().id_salt(("serial", refdes)).max_height(height).stick_to_bottom(true).auto_shrink([false, true]).show(ui, |ui| {
+    }
+    egui::Frame::NONE.fill(BG).show(ui, |ui| {
+        egui::ScrollArea::vertical().id_salt(("serial", id)).max_height(height).min_scrolled_height(if fill { height } else { 0.0 }).stick_to_bottom(true).auto_shrink([false, !fill]).show(ui, |ui| {
             ui.add(egui::Label::new(egui::RichText::new(shown).monospace().color(FG)).wrap());
         });
     });
-    clear
 }
 
 /// The blocks as code, its first line (the "made from blocks" comment) in the UI language.

@@ -23,6 +23,7 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 serde_json = "1.0.151"
 sim-core = { version = "0.1.0", path = "../sim-core" }
 avr-sim = { version = "0.1.0", path = "../avr-sim" }
+bench-io = { version = "0.1.0", path = "../bench-io" }
 ttf-parser = "0.25.1"
 
 [build-dependencies]

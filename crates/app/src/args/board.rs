@@ -148,6 +148,11 @@ fn thermal_map(app: &mut App, a: &Args) {
     }
     app.sch.heat.view = Some(run);
     app.board_ed.run_thermal_map(sources);
+    // --emf NET_A NET_B: the window's "熱起電力" with those two sense nets
+    if let Some(j) = a.pos("--emf") {
+        app.board_ed.thermal.emf_a = a.get(j + 1).unwrap_or_default().to_string();
+        app.board_ed.thermal.emf_b = a.get(j + 2).unwrap_or_default().to_string();
+    }
     // --thermal-tran SECONDS [FRAME]: the board warming up, that frame (0..7) on the board
     if let Some(j) = a.pos("--thermal-tran")
         && let Some(t) = a.get(j + 1).and_then(|t| t.parse::<f64>().ok())
