@@ -117,9 +117,18 @@ pub fn running_line(ui: &mut egui::Ui, r: &Running) -> bool {
     ui.spinner();
     let pct = r.fraction.map(|f| format!(" ({:.0} %)", f * 100.0)).unwrap_or_default();
     ui.label(i18n::trf!("{}を計算中… {:.0} 秒{pct}", i18n::tr(r.what), r.seconds));
+    if let Some(left) = time_left(r) {
+        ui.label(i18n::trf!("あと約 {}", super::tran_estimate::secs_text(left))).on_hover_text(i18n::tr("ここまでの進み方からの目安です。波形が速く変わる所では、刻みが細かくなって遅れます"));
+    }
     let clicked = ui.small_button(i18n::tr("止める (Esc)")).on_hover_text(i18n::tr("計算を途中でやめます。前の結果は、そのまま残ります")).clicked();
     ui.ctx().request_repaint_after(std::time::Duration::from_millis(200));
     clicked || ui.input(|i| i.key_pressed(egui::Key::Escape))
+}
+
+/// The seconds left, from how far it has got so far: once it has run 2 s and gone 2 %, so the first steps do not mislead.
+fn time_left(r: &Running) -> Option<f64> {
+    let f = r.fraction?;
+    (r.seconds >= 2.0 && (0.02..1.0).contains(&f)).then(|| r.seconds * (1.0 - f) / f)
 }
 
 #[cfg(test)]

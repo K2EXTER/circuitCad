@@ -5,39 +5,52 @@ use super::*;
 use sim_core::battery::{battery_life, batteries, hours_text, BatteryCondition};
 
 impl SchEditor {
-    /// The circuit of another schematic (a battery at less charge), built as the analyses build this one.
-    fn circuit_like(&self, s: &sch_core::Schematic) -> Result<sim_core::Circuit, String> {
-        let temp = self.temp_c.trim().parse::<f64>().unwrap_or(T_NOM_C);
-        let c = sim_core::from_schematic_with_layout(s, &self.wiring, &self.couplings).map_err(|errs| errs.iter().map(|e| e.to_string()).collect::<Vec<_>>().join(" / "))?;
-        Ok(c.at_temperature(temp))
+    /// Runs the transient analysis with the boxes of its section, then works out the battery life from it (at once: the command
+    /// line, the tests).
+    pub fn run_battery(&mut self) {
+        self.battery_job(false);
     }
 
-    /// Runs the transient analysis with the boxes of its section, then works out the battery life from it.
-    pub fn run_battery(&mut self) {
-        self.run_tran();
-        let tr = match self.tran.as_ref().map(|t| &t.outcome) {
-            Some(Ok(t)) => t.clone(),
-            Some(Err(e)) => {
-                self.bat.view = Some(Err(format!("過渡解析に失敗しました: {}", e.first().cloned().unwrap_or_default())));
-                return;
-            }
-            None => {
-                self.bat.view = Some(Err("過渡解析の終了時間を数値で入れてください (例: 300m)".into()));
-                return;
-            }
+    /// The transient run and the battery's life: on another thread from the button (`run_job`). The transient result is shown
+    /// in the viewer too.
+    fn battery_job(&mut self, background: bool) {
+        let Some((tstop, tstep)) = self.tran_times() else {
+            self.bat.view = Some(Err("過渡解析の終了時間を数値で入れてください (例: 300m)".into()));
+            return;
         };
         let time = |s: &str| if s.trim().is_empty() { Ok(0.0) } else { parse_value(s).filter(|t| *t >= 0.0).ok_or(format!("区間の時間「{s}」を、0 以上の数 (秒) で入れてください (例: 100m)")) };
-        let result = (|| {
+        let inputs = (|| {
             let (from, to) = (time(&self.bat.from)?, time(&self.bat.to)?);
             let v_min = if self.bat.node.trim().is_empty() { 0.0 } else { parse_value(&self.bat.vmin).ok_or("止まる条件の電圧を数で入れてください (例: 3.2)")? };
-            let cond = BatteryCondition { node: self.bat.node.trim().to_string(), v_min };
-            battery_life(&self.sch, &tr, from, to, &cond, &|s| self.circuit_like(s))
+            Ok::<_, String>((from, to, BatteryCondition { node: self.bat.node.trim().to_string(), v_min }))
         })();
-        self.status = match &result {
-            Ok(v) => format!("電池の持ち時間: {}", v.iter().map(|b| format!("{} {}", b.battery.refdes, hours_text(b.hours))).collect::<Vec<_>>().join("、")),
-            Err(e) => format!("電池の持ち時間を出せませんでした: {e}"),
+        let circuit = self.sim_circuit();
+        let settings = TranSettings { tstop, tstep, uic: self.tran_uic };
+        // the circuit of the schematic at less charge, built as the analyses build this one
+        let (sch, wiring, couplings) = (self.sch.clone(), self.wiring.clone(), self.couplings.clone());
+        let temp = self.temp_c.trim().parse::<f64>().unwrap_or(T_NOM_C);
+        let compute = move || {
+            let tran = circuit.and_then(|c| transient(&c, &settings).map_err(|e| vec![e.to_string()]));
+            let life = match &tran {
+                Ok(tr) => inputs.and_then(|(from, to, cond)| {
+                    let build = |s: &sch_core::Schematic| {
+                        let c = sim_core::from_schematic_with_layout(s, &wiring, &couplings).map_err(|errs| errs.iter().map(|e| e.to_string()).collect::<Vec<_>>().join(" / "))?;
+                        Ok(c.at_temperature(temp))
+                    };
+                    battery_life(&sch, tr, from, to, &cond, &build)
+                }),
+                Err(e) => Err(format!("過渡解析に失敗しました: {}", e.first().cloned().unwrap_or_default())),
+            };
+            (tran, life)
         };
-        self.bat.view = Some(result);
+        self.run_job(background, "電池の持ち時間", compute, move |s, (tran, result)| {
+            s.finish_tran(tstop, tran);
+            s.status = match &result {
+                Ok(v) => format!("電池の持ち時間: {}", v.iter().map(|b| format!("{} {}", b.battery.refdes, hours_text(b.hours))).collect::<Vec<_>>().join("、")),
+                Err(e) => format!("電池の持ち時間を出せませんでした: {e}"),
+            };
+            s.bat.view = Some(result);
+        });
     }
 
     pub(super) fn panel_battery(&mut self, ui: &mut egui::Ui) {
@@ -75,7 +88,7 @@ impl SchEditor {
             }
         });
         if ui.button(i18n::tr("過渡解析を実行して、持ち時間を出す")).on_hover_text(i18n::tr("過渡解析の欄の時間で過渡解析を実行し、区間の電池の平均電流から、何時間・何日もつかを出します。止まる条件があれば、電池の残量を減らしながら DC 動作点を解いて、条件を割る残量を探します")).clicked() {
-            self.run_battery();
+            self.battery_job(true);
         }
         let Some(view) = &self.bat.view else { return };
         let list = match view {

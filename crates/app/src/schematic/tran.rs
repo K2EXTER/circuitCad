@@ -27,6 +27,12 @@ impl SchEditor {
     /// The transient analysis from the screen (its button, F5, "10 倍の長さで"): solved on another thread, so the window keeps
     /// drawing; the status line shows the time, how far it is and "止める (Esc)" (`running`). In the tests it is solved at once.
     pub(super) fn start_tran(&mut self) {
+        self.start_tran_as(tran_estimate::TranStart::Ask);
+    }
+
+    /// `start_tran`, asking first when the run looks long (`TranStart::Ask`, `tran_estimate`) or keeping only the watched signals.
+    pub(super) fn start_tran_as(&mut self, how: tran_estimate::TranStart) {
+        use tran_estimate::TranStart;
         self.last_run = LastRun::Tran;
         if cfg!(test) {
             self.run_tran();
@@ -43,6 +49,17 @@ impl SchEditor {
                 return;
             }
         };
+        let nodes = circuit.names.len();
+        if how == TranStart::Ask {
+            let e = tran_estimate::estimate(self.tran_speed.as_ref(), tstop, tstep, Some(nodes), nodes + circuit.elements.len());
+            if e.is_long() {
+                self.tran_ask = Some(e);
+                return;
+            }
+        }
+        // "見ている信号だけ": those picked in the viewer, or the nets' voltages when none is
+        let watched = self.watched_signals();
+        let reduced = how == TranStart::Watched;
         // a run already going is stopped: the new one is for the circuit as it is now
         self.stop_tran_job();
         let watch = std::sync::Arc::new(sim_core::TranWatch::default());
@@ -50,14 +67,17 @@ impl SchEditor {
         let (w, settings, options) = (watch.clone(), TranSettings { tstop, tstep, uic: self.tran_uic }, sim_core::options());
         std::thread::spawn(move || {
             sim_core::set_options(options);
-            let out = sim_core::TranRun::start(&circuit, &settings, None).and_then(|mut run| {
+            let keep = |n: &str| if watched.is_empty() { n.starts_with("V(") && !n.contains('.') } else { watched.iter().any(|w| w == n) };
+            let keep: Option<&dyn Fn(&str) -> bool> = if reduced { Some(&keep) } else { None };
+            let out = sim_core::TranRun::start(&circuit, &settings, keep).and_then(|mut run| {
                 run.watch(w);
                 run.advance_to(settings.tstop)?;
                 Ok(run.finish())
             });
             let _ = tx.send(out.map_err(|e| vec![e.to_string()]));
         });
-        self.tran_job = Some(TranJob { watch, rx, started: std::time::Instant::now(), tstop });
+        let nominal = (tstop / tstep).max(1.0) + 1.0;
+        self.tran_job = Some(TranJob { watch, rx, started: std::time::Instant::now(), tstop, nominal, nodes, reduced });
         // the status line's left shows the run itself ("〈what〉を計算中…", `running`)
         self.status.clear();
     }
@@ -68,8 +88,15 @@ impl SchEditor {
         match job.rx.try_recv() {
             Ok(outcome) => {
                 let tstop = job.tstop;
+                let (nodes, nominal, secs, reduced) = (job.nodes, job.nominal, job.started.elapsed().as_secs_f64(), job.reduced);
                 self.tran_job = None;
+                if let Ok(r) = &outcome {
+                    self.note_tran_speed(r, nodes, nominal, secs, reduced);
+                }
                 self.finish_tran(tstop, outcome);
+                if reduced && self.tran.as_ref().is_some_and(|v| v.outcome.is_ok()) {
+                    self.status = i18n::trf!("{}。見ている信号だけを残しました", self.status);
+                }
             }
             Err(std::sync::mpsc::TryRecvError::Empty) => ctx.request_repaint_after(std::time::Duration::from_millis(100)),
             Err(std::sync::mpsc::TryRecvError::Disconnected) => self.tran_job = None,
@@ -130,15 +157,43 @@ impl SchEditor {
             self.status = "終了時間を数値で入力してください (例: 10m)。刻みは空欄なら自動で、入れるなら数値で (例: 10u)".into();
             return;
         };
+        let started = std::time::Instant::now();
         let outcome = match self.sim_circuit() {
             Err(errs) => Err(errs),
-            Ok(c) => transient(&c, &TranSettings { tstop, tstep, uic: self.tran_uic }).map_err(|e| vec![e.to_string()]),
+            Ok(c) => {
+                let out = transient(&c, &TranSettings { tstop, tstep, uic: self.tran_uic }).map_err(|e| vec![e.to_string()]);
+                if let Ok(r) = &out {
+                    self.note_tran_speed(r, c.names.len(), (tstop / tstep).max(1.0) + 1.0, started.elapsed().as_secs_f64(), false);
+                }
+                out
+            }
         };
         self.finish_tran(tstop, outcome);
     }
 
+    /// Keeps how fast a finished run was, for the next estimate (`tran_estimate`). A run keeping fewer signals keeps the count of
+    /// the last full one.
+    fn note_tran_speed(&mut self, r: &sim_core::TranResult, nodes: usize, nominal: f64, secs: f64, reduced: bool) {
+        if r.time.len() < 2 {
+            return;
+        }
+        let points = r.time.len() as f64;
+        let signals = match (&self.tran_speed, reduced) {
+            (Some(sp), true) => sp.signals,
+            _ => r.signals.len(),
+        };
+        self.tran_speed = Some(tran_estimate::TranSpeed { nodes, ratio: points / nominal, secs_per_point: secs / points, signals });
+    }
+
+    /// Fills the transient boxes and starts the run as the button does, asking first when it looks long (command line
+    /// `--tran-ask stop step`).
+    pub fn start_tran_asking(&mut self, tstop: &str, tstep: &str) {
+        self.set_tran_settings(tstop, tstep);
+        self.start_tran();
+    }
+
     /// Shows a transient result: the traces picked, the status, the capacitors' ripple, the viewer.
-    fn finish_tran(&mut self, tstop: f64, outcome: Result<sim_core::TranResult, Vec<String>>) {
+    pub(super) fn finish_tran(&mut self, tstop: f64, outcome: Result<sim_core::TranResult, Vec<String>>) {
         let mut selected = BTreeSet::new();
         if let Ok(r) = &outcome {
             for sg in r.signals.iter().filter(|s| s.unit == "V" && !s.name.contains('.')).take(4) {

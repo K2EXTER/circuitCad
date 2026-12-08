@@ -87,6 +87,11 @@ impl SchEditor {
     }
 
     pub(crate) fn run_heat_tran(&mut self) -> Result<HeatTranView, String> {
+        self.heat_tran_compute().and_then(|f| f())
+    }
+
+    /// Reads the boxes and builds the thermal nodes; what it returns solves the run (on another thread from the button).
+    fn heat_tran_compute(&mut self) -> Result<impl FnOnce() -> Result<HeatTranView, String> + Send + 'static, String> {
         let ambient: f64 = self.heat.ambient.trim().parse().ok().filter(|t: &f64| *t > -273.0 && *t < 1000.0).ok_or("周囲の温度を数値(℃)で入力してください (例: 27)")?;
         let tstop = sim_core::parse_value(self.heat.tran_stop.trim()).filter(|t| *t > 0.0 && t.is_finite()).ok_or("時間を、0 より大きい数で入力してください (例: 0.6 や 600m。秒)")?;
         let refs: Vec<String> = self.heat.tran_parts.split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect();
@@ -100,10 +105,13 @@ impl SchEditor {
         let c = sim_core::from_schematic_with_layout(&self.sch, &self.wiring, &self.couplings).map_err(|e| e.first().map(|x| x.to_string()).unwrap_or_default())?;
         let mut nodes = sim_core::thermal_nodes_from_schematic(&self.sch, &c, &refs, &self.copper_g())?;
         let links = self.tran_nodes_on_board(&c, &mut nodes, links, ambient)?;
-        let r = sim_core::heat_tran(&c, &nodes, &links, ambient, &sim_core::TranSettings { tstop, tstep: sim_core::auto_tstep(tstop), uic: false }).map_err(|e| e.to_string())?;
-        let (moved_at, moved) = r.moved(6);
-        let checks = sim_core::check_peak_temperatures(&self.sch, &r.parts, ambient);
-        Ok(HeatTranView { ambient, tstop, time: r.time.clone(), parts: r.parts.clone(), moved_at, moved, checks })
+        let sch = self.sch.clone();
+        Ok(move || {
+            let r = sim_core::heat_tran(&c, &nodes, &links, ambient, &sim_core::TranSettings { tstop, tstep: sim_core::auto_tstep(tstop), uic: false }).map_err(|e| e.to_string())?;
+            let (moved_at, moved) = r.moved(6);
+            let checks = sim_core::check_peak_temperatures(&sch, &r.parts, ambient);
+            Ok(HeatTranView { ambient, tstop, time: r.time.clone(), parts: r.parts.clone(), moved_at, moved, checks })
+        })
     }
 
     pub(super) fn panel_heat_tran(&mut self, ui: &mut egui::Ui) {
@@ -140,7 +148,10 @@ impl SchEditor {
             .on_hover_text(i18n::tr("過渡解析を実行して、各部品の電力から温度の上がり方を出します。温度係数のある抵抗と半導体は、温まった温度で値・モデルを決め直して計算し直します"))
             .clicked()
         {
-            self.heat.tran = Some(self.run_heat_tran());
+            match self.heat_tran_compute() {
+                Ok(f) => self.run_job(true, "温度の時間変化", f, |s, v| s.heat.tran = Some(v)),
+                Err(e) => self.heat.tran = Some(Err(e)),
+            }
             if let Some(Err(e)) = &self.heat.tran {
                 self.status = format!("温度の変化の計算に失敗: {e}");
             }

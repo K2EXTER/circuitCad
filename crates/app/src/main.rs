@@ -854,6 +854,7 @@ impl eframe::App for App {
         });
         self.settings_window(ui.ctx());
         self.sch.settings_window(ui.ctx());
+        self.sch.tran_ask_window(ui.ctx());
         self.sch.wizard_window(ui.ctx());
         self.sch.requirements_window(ui.ctx());
         self.sch.title_block_window(ui.ctx());

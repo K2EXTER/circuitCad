@@ -69,6 +69,10 @@ pub(super) fn tran(app: &mut App, a: &Args) {
     if a.has("--digital") {
         app.sch.show_digital();
     }
+    // `--tran-ask stop step`: then the button's run with those times, which asks first when the run above says it would be long
+    if let Some([stop, step]) = a.vals("--tran-ask") {
+        app.sch.start_tran_asking(stop, step);
+    }
 }
 
 /// `f0 f1 ppd` at `from` (an analysis' own frequency range, when given): into the AC settings.

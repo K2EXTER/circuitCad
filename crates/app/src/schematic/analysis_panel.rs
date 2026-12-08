@@ -55,6 +55,7 @@ impl SchEditor {
         if self.lit(crate::widgets::primary_button_wide(ui, None, "過渡解析を実行"), "過渡解析を実行").on_hover_text(i18n::tr("時間とともに電圧・電流がどう変わるかを計算し、オシロスコープのように波形を表示します。充放電や発振、パルスの応答を見るのに使います")).clicked() {
             self.start_tran();
         }
+        self.tran_estimate_line(ui);
     }
 
     pub(super) fn panel_ac(&mut self, ui: &mut egui::Ui) {

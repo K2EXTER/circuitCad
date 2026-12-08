@@ -18,18 +18,31 @@ impl Default for InrushUi {
 }
 
 impl SchEditor {
+    #[cfg(test)]
     pub fn run_inrush(&mut self) {
-        let result = (|| {
+        self.inrush_job(false);
+    }
+
+    /// The transient runs of each supply: on another thread from the button (`run_job`), at once from the command line.
+    fn inrush_job(&mut self, background: bool) {
+        let ready = (|| {
             let r_source = parse_value(&self.inrush.r_source).filter(|r| *r >= 0.0).ok_or("電源の抵抗を 0 以上の数 (Ω) で入れてください (例: 0.1)")?;
             let tstop = parse_value(&self.inrush.tstop).filter(|t| *t > 0.0).ok_or("見る時間を 0 より大きい数 (秒) で入れてください (例: 20m)")?;
             let c = self.sim_circuit().map_err(|e| e.join(" / "))?;
-            inrush(&self.sch, &c, &InrushSettings { r_source, tstop }).map(|v| (v, r_source))
+            Ok::<_, String>((r_source, tstop, c))
         })();
-        self.status = match &result {
-            Ok((v, _)) => format!("突入電流: {}", v.iter().map(|x| format!("{} ピーク {}A", x.source, sim_core::format_value(x.peak))).collect::<Vec<_>>().join("、")),
-            Err(e) => format!("突入電流を出せませんでした: {e}"),
+        let sch = self.sch.clone();
+        let compute = move || {
+            let (r_source, tstop, c) = ready?;
+            inrush(&sch, &c, &InrushSettings { r_source, tstop }).map(|v| (v, r_source))
         };
-        self.inrush.view = Some(result);
+        self.run_job(background, "突入電流", compute, |s, result| {
+            s.status = match &result {
+                Ok((v, _)) => format!("突入電流: {}", v.iter().map(|x| format!("{} ピーク {}A", x.source, sim_core::format_value(x.peak))).collect::<Vec<_>>().join("、")),
+                Err(e) => format!("突入電流を出せませんでした: {e}"),
+            };
+            s.inrush.view = Some(result);
+        });
     }
 
     pub(super) fn panel_inrush(&mut self, ui: &mut egui::Ui) {
@@ -42,7 +55,7 @@ impl SchEditor {
             ui.label("s");
         });
         if ui.button(i18n::tr("電源を入れて、突入電流を見る")).on_hover_text(i18n::tr("コンデンサが空の状態で電源を入れる過渡解析をして、電源から流れる電流のピーク・I²t (ヒューズや接点を温める量)・続く時間と、通り道の部品の電流を、部品の定格と比べます")).clicked() {
-            self.run_inrush();
+            self.inrush_job(true);
         }
         let Some(view) = &self.inrush.view else { return };
         let (list, r_source) = match view {

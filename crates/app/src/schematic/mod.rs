@@ -347,6 +347,9 @@ pub struct SchEditor {
     diag: troubleshoot::DiagState,
     /// The transient analysis running on another thread (`start_tran`).
     tran_job: Option<TranJob>,
+    /// How fast the last transient run was, for the next estimate, and the question before a long run (`tran_estimate`).
+    tran_speed: Option<tran_estimate::TranSpeed>,
+    tran_ask: Option<tran_estimate::TranEstimate>,
     /// The firmware's build or load running, or the last one (`firmware_ui`).
     fw_run: Option<firmware_ui::FirmwareRun>,
     /// Another analysis running on another thread (`run_job`).
@@ -498,6 +501,11 @@ struct TranJob {
     rx: std::sync::mpsc::Receiver<Result<sim_core::TranResult, Vec<String>>>,
     started: std::time::Instant,
     tstop: f64,
+    /// The points "end / step" and the circuit's nodes, for the speed it shows (`tran_estimate`).
+    nominal: f64,
+    nodes: usize,
+    /// Only some signals kept ("見ている信号だけ残して解く").
+    reduced: bool,
 }
 
 struct TranView {
@@ -849,6 +857,8 @@ impl Default for SchEditor {
             bench_ui: Default::default(),
             diag: Default::default(),
             tran_job: None,
+            tran_speed: None,
+            tran_ask: None,
             fw_run: None,
             job: None,
             repair: None,
@@ -973,6 +983,7 @@ mod troubleshoot;
 mod repair_practice;
 mod live_logic;
 mod tran;
+mod tran_estimate;
 pub mod running;
 mod firmware_ui;
 mod dc;
