@@ -9,25 +9,35 @@ use crate::actions::{self, Act};
 use crate::icons::{self, Icon};
 
 impl App {
-    /// The toolbar, after the menus on the same line. On the prototype and bench tabs (their own undo is in their panels)
-    /// it shows nothing for now.
+    /// The toolbar, after the menus on the same line, the same on every tab: save, undo and redo in one place. The proto and
+    /// bench tabs save the schematic's file (their layouts and readings are kept in it); the proto tab undoes the stripboard's
+    /// and perfboard's edits (the breadboard keeps no history), the bench tab has nothing to undo.
     pub(super) fn top_toolbar(&mut self, ui: &mut egui::Ui) {
         let on_sch = self.mode == Mode::Schematic;
-        if !on_sch && self.mode != Mode::Board {
-            return;
-        }
         ui.separator();
-        let (can_undo, can_redo) = if on_sch { self.sch.can_undo_redo() } else { self.board_ed.can_undo_redo() };
-        if icons::icon_square(ui, Icon::Save, "保存", true, &tip(Act::Save, None)).clicked() {
+        let (can, none_why) = match self.mode {
+            Mode::Schematic => (self.sch.can_undo_redo(), None),
+            Mode::Board => (self.board_ed.can_undo_redo(), None),
+            Mode::Proto => match self.breadboard.proto_can_undo_redo(&self.sch) {
+                Ok(c) => (c, None),
+                Err(why) => ((false, false), Some(why)),
+            },
+            Mode::Bench => ((false, false), Some("実機のタブには、取り消す操作がありません (測った値は回路図の仕様の表に入ります)")),
+        };
+        let (can_undo, can_redo) = can;
+        let save_tip = if matches!(self.mode, Mode::Proto | Mode::Bench) { format!("{}
+{}", tip(Act::Save, None), i18n::tr("このタブの並べ方・測った値は、回路図のファイルに入ります")) } else { tip(Act::Save, None) };
+        if icons::icon_square(ui, Icon::Save, "保存", true, &save_tip).clicked() {
             self.run_act(Act::Save);
         }
-        if icons::icon_square(ui, Icon::Undo, "元に戻す", can_undo, &tip(Act::Undo, (!can_undo).then_some("取り消す操作がありません"))).clicked() {
+        if icons::icon_square(ui, Icon::Undo, "元に戻す", can_undo, &tip(Act::Undo, (!can_undo).then_some(none_why.unwrap_or("取り消す操作がありません")))).clicked() {
             self.run_act(Act::Undo);
         }
-        if icons::icon_square(ui, Icon::Redo, "やり直し", can_redo, &tip(Act::Redo, (!can_redo).then_some("やり直す操作がありません"))).clicked() {
+        if icons::icon_square(ui, Icon::Redo, "やり直し", can_redo, &tip(Act::Redo, (!can_redo).then_some(none_why.unwrap_or("やり直す操作がありません")))).clicked() {
             self.run_act(Act::Redo);
         }
-        if ui.button(i18n::tr("全体")).on_hover_text(tip(Act::Fit, None)).clicked() {
+        // the whole picture: the bench tab's board fits itself
+        if self.mode != Mode::Bench && ui.button(i18n::tr("全体")).on_hover_text(tip(Act::Fit, None)).clicked() {
             self.run_act(Act::Fit);
         }
         if on_sch {

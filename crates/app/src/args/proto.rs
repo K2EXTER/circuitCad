@@ -62,6 +62,21 @@ fn proto_tab(app: &mut App, a: &Args) {
     }
     // `--proto-back`: the stripboard or perfboard seen from below (the copper side)
     bb.strip.back = a.has("--proto-back");
+    // `--proto-hide parts,top,tinned,bare,under`: those layers of the stripboard or perfboard hidden (the "表示" row)
+    if let Some(list) = a.val("--proto-hide") {
+        bb.strip.open_layers = true;
+        let h = &mut bb.strip.hidden;
+        for w in list.split(',') {
+            match w.trim() {
+                "parts" => h.parts = true,
+                "top" => h.top = true,
+                "tinned" => h.tinned = true,
+                "bare" => h.bare = true,
+                "under" => h.under = true,
+                _ => {}
+            }
+        }
+    }
     // `--proto-tool bare|erase|link|cut`: the stripboard or perfboard's tool
     if let Some(t) = a.val("--proto-tool") {
         use crate::breadboard::StripTool as T;

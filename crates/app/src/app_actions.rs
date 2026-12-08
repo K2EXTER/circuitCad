@@ -178,6 +178,17 @@ impl App {
                 crate::flow_dots::set_on(!crate::flow_dots::on());
                 self.sch.status = if crate::flow_dots::on() { "電流の動く点を出します".into() } else { "電流の動く点を消しました".into() };
             }
+            // the proto tab's own history (the stripboard's and perfboard's edits) and view; the bench tab has none
+            Act::Undo | Act::Redo if matches!(self.mode, Mode::Proto | Mode::Bench) => {
+                if self.mode == Mode::Proto {
+                    self.breadboard.proto_undo(&mut self.sch, act == Act::Undo);
+                }
+            }
+            Act::Fit if matches!(self.mode, Mode::Proto | Mode::Bench) => {
+                if self.mode == Mode::Proto {
+                    self.breadboard.proto_fit();
+                }
+            }
             Act::Calc => {
                 self.mode = Mode::Schematic;
                 self.sch.open_wizard(0);

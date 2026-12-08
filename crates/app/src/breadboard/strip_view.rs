@@ -117,6 +117,10 @@ pub struct StripState {
     back_net: Option<(u64, At, Option<String>)>,
     /// The meter's probes go on the first supply's wires once the board is laid out (the start argument `--proto-meter`).
     pub probe_supply: bool,
+    /// The layers hidden from view ("表示" row: the parts and each kind of wire), on both sides of the board.
+    pub hidden: StripHidden,
+    /// Open the "表示" box on the next frame (the start argument `--proto-hide`).
+    pub open_layers: bool,
     /// The meter's probes and the scope's (holes of the layout shown).
     red: Option<At>,
     black: Option<At>,
@@ -125,6 +129,29 @@ pub struct StripState {
     hole_nets: Option<(u64, StripLayout, std::collections::BTreeMap<At, String>)>,
     /// The checks of the layout shown, by the schematic's edit count and the layout (`strip_checks`).
     checks: Option<(u64, StripLayout, StripChecks)>,
+}
+
+/// The layers of the stripboard / perfboard view the person has hidden, to see one kind of wire alone (as a board editor's
+/// layers): a hidden wire is neither drawn nor taken by the eraser. All shown at first; kept while the app runs.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct StripHidden {
+    /// The parts (their bodies on the parts' side, their outlines and the chips on the copper side).
+    pub parts: bool,
+    /// The insulated wires on the parts' side.
+    pub top: bool,
+    /// The tinned wires on the parts' side.
+    pub tinned: bool,
+    /// The bare wires on the copper side (perfboard).
+    pub bare: bool,
+    /// The insulated wires on the copper side.
+    pub under: bool,
+}
+
+impl StripHidden {
+    /// Whether link `k` is hidden.
+    fn link(&self, k: &sch_core::stripboard::Link) -> bool {
+        if k.back { self.under } else if k.tinned { self.tinned } else { self.top }
+    }
 }
 
 /// The checks of a layout against the schematic: worked out again only when either changes (on a big perfboard they took about
@@ -235,6 +262,28 @@ impl BreadboardView {
     }
 
     /// Undo (`back`) or redo the last hand edit of the stripboard / perfboard.
+    /// For the top bar: whether the proto tab's picture can undo / redo now, or why it has no undo (the breadboard keeps no
+    /// history of its moves).
+    pub(crate) fn proto_can_undo_redo(&mut self, sch: &SchEditor) -> Result<(bool, bool), &'static str> {
+        if self.kind == BoardKind::Breadboard {
+            return Err("ブレッドボードの差し替えは、元に戻せません (ストリップ基板・ユニバーサル基板は戻せます)");
+        }
+        self.strip_history_check(sch);
+        Ok((!self.strip.undo.is_empty(), !self.strip.redo.is_empty()))
+    }
+
+    /// The top bar's undo (`back`) or redo on the proto tab: the stripboard's or perfboard's edits.
+    pub(crate) fn proto_undo(&mut self, sch: &mut SchEditor, back: bool) {
+        if self.kind != BoardKind::Breadboard {
+            self.strip_undo(sch, back);
+        }
+    }
+
+    /// The top bar's "全体" on the proto tab: the picture back to the whole board.
+    pub(crate) fn proto_fit(&mut self) {
+        *self.view() = super::zoom::ZoomPan::default();
+    }
+
     pub(super) fn strip_undo(&mut self, sch: &mut SchEditor, back: bool) {
         self.strip_history_check(sch);
         let (from, to) = if back { (&mut self.strip.undo, &mut self.strip.redo) } else { (&mut self.strip.redo, &mut self.strip.undo) };
@@ -689,15 +738,8 @@ impl BreadboardView {
                 }
             }
         }
+        // (undo and redo are on the top bar, as on every tab)
         self.strip_history_check(sch);
-        ui.horizontal_wrapped(|ui| {
-            if crate::icons::icon_button_key(ui, crate::icons::Icon::Undo, "元に戻す", "Ctrl+Z", false, !self.strip.undo.is_empty(), "手で動かした・線を引いた・帯を切った・並べ直した操作を 1 つ取り消します (Ctrl+Z)").clicked() {
-                self.strip_undo(sch, true);
-            }
-            if crate::icons::icon_button_key(ui, crate::icons::Icon::Redo, "やり直し", "Ctrl+Y", false, !self.strip.redo.is_empty(), "取り消した操作をもう一度します (Ctrl+Y)").clicked() {
-                self.strip_undo(sch, false);
-            }
-        });
         if !strip {
             // the perfboard: placing and wiring apart
             let busy = self.strip.around.is_some();
@@ -790,6 +832,74 @@ impl BreadboardView {
             });
             self.strip_lock_hints_ui(ui, l);
         }
+    }
+
+    /// The "表示" box floating over the board (top right), as the board tab's "表示とロック": an eye, the wire's look and the name
+    /// for the parts and each kind of wire this board has, and an eye for all of them. Folded at first, to one line that says how
+    /// many are hidden.
+    fn strip_layers_overlay(&mut self, ui: &egui::Ui, rect: Rect, strip: bool) {
+        use crate::icons::{fold_header, fold_remember_width, icon_switch, Icon};
+        let id = egui::Id::new("strip_view_box_fold");
+        if std::mem::take(&mut self.strip.open_layers) {
+            ui.ctx().data_mut(|d| d.insert_persisted(id, true));
+        }
+        let h = &mut self.strip.hidden;
+        let rows: [(&mut bool, &str, Color32, bool, &str); 5] = [
+            (&mut h.parts, "部品", Color32::from_rgb(230, 205, 160), true, "部品の絵を表示します。隠すと線だけが見え、線の通り道を追いやすくなります"),
+            (&mut h.top, "表の被覆線", Color32::from_rgb(220, 60, 60), true, "部品の面に通す被覆線を表示します (色はネットの色)"),
+            (&mut h.tinned, "表のすずめっき線", WIRE, true, "部品の面に通す、被覆の無いすずめっき線を表示します"),
+            (&mut h.bare, "裏のすずめっき線", Color32::from_gray(125), !strip, "銅の面 (裏) のすずめっき線を表示します。表から見ているときは点線で透けて見えます"),
+            (&mut h.under, "裏の被覆線", Color32::from_rgb(120, 60, 60), true, "銅の面 (裏) に這わせる被覆線を表示します"),
+        ];
+        let rows: Vec<_> = rows.into_iter().filter(|r| r.3).collect();
+        let hidden = rows.iter().filter(|r| *r.0).count();
+        let pos = rect.right_top() + Vec2::new(-14.0, 46.0);
+        egui::Area::new(egui::Id::new("strip_layer_overlay")).order(egui::Order::Foreground).pivot(egui::Align2::RIGHT_TOP).fixed_pos(pos).show(ui.ctx(), |ui| {
+            egui::Frame::NONE.fill(Color32::from_rgba_unmultiplied(238, 242, 246, 150)).stroke(Stroke::new(1.0, Color32::from_white_alpha(70))).corner_radius(6.0).inner_margin(egui::Margin::same(6)).show(ui, |ui| {
+                // dark text on the whitish glass
+                ui.visuals_mut().override_text_color = Some(Color32::from_rgb(25, 35, 45));
+                let open = fold_header(ui, id, "表示", false, "クリックでたたみます / ひらきます。部品と線の種類ごとの目で、画面に出すかを切り替えます (基板の層のように。表と裏のどちらから見ても同じ)。隠した線は「消す」でも消えません。明るい四角が「オン」(見えている) です");
+                if !open && hidden > 0 {
+                    let w = ui.min_rect().width();
+                    ui.scope(|ui| {
+                        ui.set_max_width(w);
+                        ui.add(egui::Label::new(egui::RichText::new(i18n::trf!("{hidden} 個を隠し中")).small().color(Color32::from_rgb(170, 90, 0))).wrap())
+                            .on_hover_text(i18n::tr("隠している部品や線があります。開くと、どれかが分かります"));
+                    });
+                }
+                if !open {
+                    return;
+                }
+                let w = ui.scope(|ui| {
+                    let mut rows = rows;
+                    // the switch for all of them: lit only when everything is shown
+                    let mut all = hidden == 0;
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 4.0;
+                        if icon_switch(ui, Icon::Eye, Icon::EyeOff, &mut all, "下の部品と線を、まとめて出す / 隠す。全部が出ているときだけ明るくなります").changed() {
+                            for r in rows.iter_mut() {
+                                *r.0 = !all;
+                            }
+                        }
+                        ui.label(i18n::tr("すべて"));
+                    });
+                    for (hidden, name, colour, _, tip) in rows {
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 4.0;
+                            let mut shown = !*hidden;
+                            if icon_switch(ui, Icon::Eye, Icon::EyeOff, &mut shown, tip).changed() {
+                                *hidden = !shown;
+                            }
+                            // the wire's own look, as the board's layer colour
+                            let (r, _) = ui.allocate_exact_size(Vec2::new(14.0, 12.0), egui::Sense::hover());
+                            ui.painter().line_segment([r.left_center(), r.right_center()], Stroke::new(4.0, colour));
+                            ui.label(i18n::tr(name));
+                        });
+                    }
+                }).response.rect.width();
+                fold_remember_width(ui, id, w);
+            });
+        });
     }
 
     /// What the tool does, on one line at the top of the board (as the breadboard has it).
@@ -1063,6 +1173,7 @@ impl BreadboardView {
         }
         let (pitch, origin) = self.view().apply(rect, pitch, origin);
         let painter = painter.with_clip_rect(rect);
+        self.strip_layers_overlay(ui, rect, self.kind == BoardKind::Stripboard);
         if response.hovered() && self.strip.drag.is_none() && !ui.ctx().egui_wants_keyboard_input() && ui.input(|i| i.key_pressed(egui::Key::F) && i.modifiers.is_none()) {
             self.strip_flip(!back);
         }
@@ -1115,12 +1226,12 @@ impl BreadboardView {
             // the bare wires on the copper side, seen through the board: faint and dashed, told at a glance from the tinned wires on
             // top (bright, edged in dark, over the parts)
             let under = Stroke::new(pitch * 0.13, Color32::from_gray(125).gamma_multiply(0.85));
-            for (a, b) in perf_wires(&l) {
+            for (a, b) in perf_wires(&l).into_iter().filter(|_| !self.strip.hidden.bare) {
                 painter.extend(egui::Shape::dashed_line(&[to(a), to(b)], under, pitch * 0.3, pitch * 0.2));
             }
         }
         // the insulated wires on the copper side, seen through the board (faint, under the parts)
-        for k in l.links.iter().filter(|k| k.back) {
+        for k in l.links.iter().filter(|k| k.back && !self.strip.hidden.under) {
             painter.line_segment([to(k.a), to(k.b)], Stroke::new(pitch * 0.12, net_colour(&k.net).gamma_multiply(0.45)));
         }
         // the home strips' names, and the row letters and column numbers
@@ -1133,7 +1244,7 @@ impl BreadboardView {
             painter.text(to((0, c)) - Vec2::new(0.0, pitch * 1.0), egui::Align2::CENTER_BOTTOM, format!("{}", c + 1), font.clone(), Color32::from_gray(150));
         }
         // the parts
-        for p in &l.parts {
+        for p in l.parts.iter().filter(|_| !self.strip.hidden.parts) {
             let pts: Vec<Pos2> = p.leads.iter().map(|(_, a)| to(*a)).collect();
             if pts.is_empty() {
                 continue;
@@ -1212,13 +1323,13 @@ impl BreadboardView {
         }
         // the links over the parts (one along a chip's pins marked orange beneath), and the supplies off the board
         if !strip {
-            for (k, _) in links_along_pins(&l) {
+            for (k, _) in links_along_pins(&l).into_iter().filter(|(k, _)| !self.strip.hidden.link(&l.links[*k])) {
                 let w = &l.links[k];
                 painter.line_segment([to(w.a), to(w.b)], Stroke::new(pitch * 0.42, crate::theme::warn().gamma_multiply(0.7)));
             }
         }
         // (a tinned wire bare and thinner; the wires on the copper side are drawn faint under the parts)
-        for k in l.links.iter().filter(|k| !k.back) {
+        for k in l.links.iter().filter(|k| !k.back && !self.strip.hidden.link(k)) {
             let (c, w) = if k.tinned { (WIRE, pitch * 0.14) } else { (net_colour(&k.net), pitch * 0.16) };
             if k.tinned {
                 // a dark edge round the bright metal: it stands out from the faint copper-side wires under it
@@ -1328,7 +1439,7 @@ impl BreadboardView {
             painter.rect_stroke(r, 0.0, Stroke::new(1.2, line), egui::StrokeKind::Inside);
         }
         if self.strip.tool == StripTool::Erase
-            && let Some(w) = response.hover_pos().and_then(|p| erase_target(&l, p, origin, pitch))
+            && let Some(w) = response.hover_pos().and_then(|p| erase_target(&l, &self.strip.hidden, p, origin, pitch))
         {
             let (a, b) = match w {
                 Wire::Link(k) => (l.links[k].a, l.links[k].b),
@@ -1568,7 +1679,7 @@ impl BreadboardView {
                 painter.circle_filled(to((r, c)), pitch * 0.13, Color32::from_gray(70));
             }
         }
-        let wires = if strip { vec![] } else { perf_wires(l) };
+        let wires = if strip || self.strip.hidden.bare { vec![] } else { perf_wires(l) };
         for (a, b) in &wires {
             painter.line_segment([to(*a), to(*b)], Stroke::new(pitch * 0.22, WIRE));
         }
@@ -1590,7 +1701,7 @@ impl BreadboardView {
         }
         // the parts above, faint: a frame round a chip's pins (a line between a two-lead part's), the name in the middle
         let faint = Color32::from_black_alpha(120);
-        for p in &l.parts {
+        for p in l.parts.iter().filter(|_| !self.strip.hidden.parts) {
             let pts: Vec<Pos2> = p.leads.iter().map(|(_, a)| to(*a)).collect();
             if pts.is_empty() {
                 continue;
@@ -1617,18 +1728,18 @@ impl BreadboardView {
             painter.circle_filled(to(*a), pitch * 0.24, solder);
             painter.circle_stroke(to(*a), pitch * 0.24, Stroke::new(1.0, Color32::from_gray(90)));
         }
-        for k in &l.links {
+        for k in l.links.iter().filter(|k| !self.strip.hidden.link(k)) {
             for e in [k.a, k.b] {
                 painter.circle_filled(to(e), pitch * 0.1, net_colour(&k.net));
             }
         }
         // the insulated wires on this side: the net's colour with a light middle (told from the bare wires)
-        for k in l.links.iter().filter(|k| k.back) {
+        for k in l.links.iter().filter(|k| k.back && !self.strip.hidden.under) {
             painter.line_segment([to(k.a), to(k.b)], Stroke::new(pitch * 0.18, net_colour(&k.net)));
             painter.line_segment([to(k.a), to(k.b)], Stroke::new(pitch * 0.05, Color32::from_gray(235)));
         }
         // the chips on this side: a body across their two pads, the metal ends on the pads
-        for p in l.parts.iter().filter(|p| matches!(p.mount, Mount::Back { .. })) {
+        for p in l.parts.iter().filter(|p| matches!(p.mount, Mount::Back { .. }) && !self.strip.hidden.parts) {
             let ends: Vec<Pos2> = p.leads.iter().map(|(_, a)| to(*a)).collect();
             if ends.len() != 2 {
                 continue;
@@ -1818,7 +1929,7 @@ impl BreadboardView {
             l.links.iter().position(|k| {
                 let (a, b) = (to(k.a), to(k.b));
                 let t = ((p - a).dot(b - a) / (b - a).length_sq().max(1.0)).clamp(0.0, 1.0);
-                k.back && (a + (b - a) * t).distance(p) < pitch * 0.35
+                k.back && !self.strip.hidden.under && (a + (b - a) * t).distance(p) < pitch * 0.35
             })
         };
         let mut took_link = false;
@@ -1833,7 +1944,7 @@ impl BreadboardView {
             }
         }
         // then the bare wire drawn by hand nearest the pointer
-        if tool == StripTool::Erase && perf && !took_link {
+        if tool == StripTool::Erase && perf && !took_link && !self.strip.hidden.bare {
             let o = to((0, l.cols.saturating_sub(1)));
             let near = |p: Pos2| {
                 let v = (p - o) / pitch;
@@ -2035,7 +2146,7 @@ impl BreadboardView {
         // clicks
         if tool == StripTool::Erase
             && response.clicked()
-            && let Some(w) = response.interact_pointer_pos().and_then(|p| erase_target(l, p, origin, pitch))
+            && let Some(w) = response.interact_pointer_pos().and_then(|p| erase_target(l, &self.strip.hidden, p, origin, pitch))
         {
             let (m, said) = match w {
                 Wire::Link(k) => (without_link(l, k), i18n::tr("表の線を 1 本消しました (元に戻すで戻せます)")),
@@ -2243,13 +2354,41 @@ enum Wire {
 
 /// The wire under the point `p` of the parts' side (the board drawn from `origin`, `pitch` a hole): a link along it (within a
 /// third of a hole), else a bare wire drawn by hand.
-fn erase_target(l: &StripLayout, p: Pos2, origin: Pos2, pitch: f32) -> Option<Wire> {
+fn erase_target(l: &StripLayout, hidden: &StripHidden, p: Pos2, origin: Pos2, pitch: f32) -> Option<Wire> {
     let to = |a: At| origin + Vec2::new(a.1 as f32, a.0 as f32) * pitch;
     let link = l.links.iter().position(|k| {
         let (a, b) = (to(k.a), to(k.b));
         let t = ((p - a).dot(b - a) / (b - a).length_sq().max(1.0)).clamp(0.0, 1.0);
-        !k.back && (a + (b - a) * t).distance(p) < pitch * 0.35
+        !k.back && !hidden.link(k) && (a + (b - a) * t).distance(p) < pitch * 0.35
     });
     let v = (p - origin) / pitch;
-    link.map(Wire::Link).or_else(|| bare_near(l, (v.y, v.x), 0.35).map(Wire::Bare))
+    link.map(Wire::Link).or_else(|| bare_near(l, (v.y, v.x), 0.35).filter(|_| !hidden.bare).map(Wire::Bare))
+}
+
+#[cfg(test)]
+mod layer_tests {
+    use super::*;
+    use sch_core::stripboard::Link;
+
+    #[test]
+    fn a_hidden_wire_is_not_taken_by_the_eraser() {
+        let mut l = StripLayout { rows: 5, cols: 10, perf: true, ..Default::default() };
+        l.links.push(Link::new((1, 1), (1, 8), "N1"));
+        l.bare.push(((3, 1), (3, 8)));
+        let (origin, pitch) = (Pos2::ZERO, 10.0);
+        let on_link = Pos2::new(45.0, 10.0);
+        let on_bare = Pos2::new(45.0, 30.0);
+        let shown = StripHidden::default();
+        assert!(matches!(erase_target(&l, &shown, on_link, origin, pitch), Some(Wire::Link(0))));
+        assert!(matches!(erase_target(&l, &shown, on_bare, origin, pitch), Some(Wire::Bare(0))));
+        let hidden = StripHidden { top: true, bare: true, ..Default::default() };
+        assert!(erase_target(&l, &hidden, on_link, origin, pitch).is_none());
+        assert!(erase_target(&l, &hidden, on_bare, origin, pitch).is_none());
+        // the kind decides: a tinned wire on top follows "表のすずめっき線", one on the copper side "裏の被覆線"
+        let tinned = Link { tinned: true, ..Link::new((0, 0), (0, 1), "N") };
+        let under = Link { back: true, ..Link::new((0, 0), (0, 1), "N") };
+        assert!(!StripHidden { top: true, ..Default::default() }.link(&tinned));
+        assert!(StripHidden { tinned: true, ..Default::default() }.link(&tinned));
+        assert!(StripHidden { under: true, ..Default::default() }.link(&under));
+    }
 }
