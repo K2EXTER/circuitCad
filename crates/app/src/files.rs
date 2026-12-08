@@ -28,6 +28,21 @@ impl App {
         self.sch.dirty() || self.board_ed.dirty() || self.system_dirty
     }
 
+    /// The window's title, as most Windows programs write it: `*name.schjson - circuitCad` (`*` = changes not saved). The name is the
+    /// project's when one is open, else the file of the tab shown (the board's on the board tab), else 無題.
+    pub(super) fn update_window_title(&mut self, ctx: &egui::Context) {
+        let path = self.project.as_ref().or(if self.mode == Mode::Board { self.board_ed.path.as_ref() } else { self.sch.path.as_ref() });
+        let name = match path.and_then(|p| p.file_name()) {
+            Some(n) => n.to_string_lossy().into_owned(),
+            None => i18n::tr("無題").to_string(),
+        };
+        let title = format!("{}{name} - circuitCad", if self.dirty() { "*" } else { "" });
+        if title != self.window_title {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
+            self.window_title = title;
+        }
+    }
+
     /// Before the work is thrown away (open, new, close): when something is unsaved, ask. True = go on.
     pub(super) fn confirm_unsaved(&mut self, what: &str) -> bool {
         if !self.dirty() {

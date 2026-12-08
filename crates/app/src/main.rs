@@ -114,6 +114,8 @@ struct App {
     histories: std::collections::HashMap<String, multiboard::Histories>,
     /// Set once the user agreed to close (or a script closes the window), so the unsaved-changes question is not asked again.
     closing_ok: bool,
+    /// The window's title as last sent (the file's name and the unsaved mark: window_title), sent again only when it changes.
+    window_title: String,
     /// The first-launch welcome card is up (only when started with no arguments and no lesson finished yet).
     welcome: bool,
     /// A copy of unsaved work left by an earlier run (asked about at start-up), and when the copy was last written.
@@ -272,7 +274,7 @@ impl App {
 
 impl Default for App {
     fn default() -> Self {
-        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
+        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
     }
 }
 
@@ -294,6 +296,7 @@ impl eframe::App for App {
         if ui.ctx().input(|i| i.viewport().close_requested()) && (self.closing_ok || !self.dirty()) {
             autosave::clear(&autosave::default_dir());
         }
+        self.update_window_title(ui.ctx());
         self.tick_autosave(ui.ctx());
         self.recovery_window(ui.ctx());
         // the switches of the requirements' frames and of the sheet colours survive a restart
