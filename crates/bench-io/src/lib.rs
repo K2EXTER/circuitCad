@@ -7,7 +7,7 @@
 
 use std::io::{Read, Write};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, TryRecvError};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -109,6 +109,8 @@ pub struct Link {
     /// Text that came in while `read_value` waited (`poll` still gives it to the monitor).
     pending: String,
     closed: Option<Option<String>>,
+    /// A question is waiting for its answer (`ask`): `poll` leaves the incoming text to `answer`.
+    asking: bool,
 }
 
 /// The two halves of a connection: what to read from and what to write to.
@@ -184,7 +186,7 @@ impl Link {
                 }
             }
         });
-        Link { endpoint, writer, rx, stop, pending: String::new(), closed: None }
+        Link { endpoint, writer, rx, stop, pending: String::new(), closed: None, asking: false }
     }
 
     pub fn endpoint(&self) -> &Endpoint {
@@ -199,7 +201,7 @@ impl Link {
     /// What came in since the last call (text as it came), and whether the connection ended (with the reason).
     pub fn poll(&mut self) -> (String, Option<Option<String>>) {
         let mut s = std::mem::take(&mut self.pending);
-        while let Ok(ev) = self.rx.try_recv() {
+        while !self.asking && let Ok(ev) = self.rx.try_recv() {
             match ev {
                 Event::Data(d) => s.push_str(&d),
                 Event::Closed(why) => self.closed = Some(why),
@@ -214,48 +216,98 @@ impl Link {
         self.read(&MeterSetup { query: query.into(), field: field.clone(), sd: None }, timeout).map(|(v, _)| v)
     }
 
-    /// `read_value` with the meter's setup: the value, and its spread when the setup names one.
+    /// `read_value` with the meter's setup: the value, and its spread when the setup names one. Waits for the answer; `ask` and
+    /// `answer` do the same without waiting (a window drawn every frame).
     pub fn read(&mut self, m: &MeterSetup, timeout: Duration) -> Result<(f64, Option<f64>), String> {
-        let (query, field) = (m.query.as_str(), &m.field);
-        // what came before the question is not its answer
-        let (old, _) = self.poll();
-        self.pending.push_str(&old);
-        let mut lb = LineBuffer::default();
-        if !query.trim().is_empty() {
-            self.send(&format!("{}\n", query.trim()))?;
-        }
-        let end = Instant::now() + timeout;
-        let mut seen: Vec<String> = vec![];
+        let mut a = self.ask(m, timeout)?;
         loop {
-            let left = end.saturating_duration_since(Instant::now());
-            if left.is_zero() {
-                let last = seen.last().map(|l| format!(" (最後の行: {l})")).unwrap_or_default();
-                return Err(format!("{} から {:.1} 秒、数の入った答えが来ませんでした{last}。命令 (例: MEAS:VOLT:DC?)・速さ・改行の設定を確かめてください", self.endpoint.text(), timeout.as_secs_f64()));
-            }
-            match self.rx.recv_timeout(left) {
-                Ok(Event::Data(d)) => {
-                    self.pending.push_str(&d);
-                    for line in lb.push(&d) {
-                        match read_field(&line, field) {
-                            Got::Value(v) => return Ok((v, m.sd.as_ref().and_then(|f| reading(&line, f)).map(f64::abs))),
-                            Got::Over => return Err(format!("レンジを超えています ({line})。レンジを上げるか、測る点を確かめてください")),
-                            Got::Nothing => {}
-                        }
-                        if line.trim_start().starts_with("error") || line.contains("-113") || line.contains("Undefined header") {
-                            return Err(format!("機器が命令を受け付けませんでした: {line}"));
-                        }
-                        seen.push(line);
-                    }
-                }
-                Ok(Event::Closed(why)) => {
-                    self.closed = Some(why.clone());
-                    return Err(why.unwrap_or_else(|| "接続が閉じました".into()));
-                }
-                Err(RecvTimeoutError::Timeout) => {}
-                Err(RecvTimeoutError::Disconnected) => return Err("接続が閉じました".into()),
+            if let Some(r) = self.answer(&mut a, timeout) {
+                return r;
             }
         }
     }
+
+    /// Sends the setup's question (nothing for a meter that sends by itself); the answer is looked for by `answer`. Until it is
+    /// settled, `poll` gives only what `answer` has seen (so the monitor still shows the exchange, and does not take the answer).
+    pub fn ask(&mut self, m: &MeterSetup, timeout: Duration) -> Result<Asking, String> {
+        // what came before the question is not its answer
+        let (old, _) = self.poll();
+        self.pending.push_str(&old);
+        if !m.query.trim().is_empty() {
+            self.send(&format!("{}\n", m.query.trim()))?;
+        }
+        self.asking = true;
+        Ok(Asking { setup: m.clone(), lines: LineBuffer::default(), end: Instant::now() + timeout, timeout, seen: vec![] })
+    }
+
+    /// Looks at what has come for the question `a`, waiting up to `wait` (zero: only what is there): the reading or why not, once
+    /// it is settled; `None` while the answer may still come.
+    pub fn answer(&mut self, a: &mut Asking, wait: Duration) -> Option<Result<(f64, Option<f64>), String>> {
+        let r = self.answer_inner(a, wait);
+        if r.is_some() {
+            self.asking = false;
+        }
+        r
+    }
+
+    fn answer_inner(&mut self, a: &mut Asking, wait: Duration) -> Option<Result<(f64, Option<f64>), String>> {
+        let until = (Instant::now() + wait).min(a.end);
+        loop {
+            let left = until.saturating_duration_since(Instant::now());
+            let ev = if left.is_zero() {
+                match self.rx.try_recv() {
+                    Ok(e) => Some(e),
+                    Err(TryRecvError::Empty) => None,
+                    Err(TryRecvError::Disconnected) => return Some(Err("接続が閉じました".into())),
+                }
+            } else {
+                match self.rx.recv_timeout(left) {
+                    Ok(e) => Some(e),
+                    Err(RecvTimeoutError::Timeout) => None,
+                    Err(RecvTimeoutError::Disconnected) => return Some(Err("接続が閉じました".into())),
+                }
+            };
+            match ev {
+                Some(Event::Data(d)) => {
+                    self.pending.push_str(&d);
+                    for line in a.lines.push(&d) {
+                        match read_field(&line, &a.setup.field) {
+                            Got::Value(v) => return Some(Ok((v, a.setup.sd.as_ref().and_then(|f| reading(&line, f)).map(f64::abs)))),
+                            Got::Over => return Some(Err(format!("レンジを超えています ({line})。レンジを上げるか、測る点を確かめてください"))),
+                            Got::Nothing => {}
+                        }
+                        if line.trim_start().starts_with("error") || line.contains("-113") || line.contains("Undefined header") {
+                            return Some(Err(format!("機器が命令を受け付けませんでした: {line}")));
+                        }
+                        a.seen.push(line);
+                    }
+                }
+                Some(Event::Closed(why)) => {
+                    self.closed = Some(why.clone());
+                    return Some(Err(why.unwrap_or_else(|| "接続が閉じました".into())));
+                }
+                None if Instant::now() >= a.end => {
+                    let last = a.seen.last().map(|l| format!(" (最後の行: {l})")).unwrap_or_default();
+                    return Some(Err(format!(
+                        "{} から {:.1} 秒、数の入った答えが来ませんでした{last}。命令 (例: MEAS:VOLT:DC?)・速さ・改行の設定を確かめてください",
+                        self.endpoint.text(),
+                        a.timeout.as_secs_f64()
+                    )));
+                }
+                None => return None,
+            }
+        }
+    }
+}
+
+/// A question sent to a meter, waiting for its answer (`Link::ask`, `Link::answer`).
+pub struct Asking {
+    setup: MeterSetup,
+    lines: LineBuffer,
+    end: Instant,
+    timeout: Duration,
+    /// The lines that came and were not the answer (the last is told when none comes).
+    seen: Vec<String>,
 }
 
 impl Drop for Link {

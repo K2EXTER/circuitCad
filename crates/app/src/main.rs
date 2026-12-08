@@ -249,18 +249,10 @@ impl App {
             B::MeasureGuide => self.measure.open = true,
             B::Monitor => self.bench_io.show(None),
             B::MeterSetup => self.bench_io.meter_open = true,
-            B::ReadMeter(net) => match self.bench_io.read_meter() {
-                Ok((v, sd)) => {
-                    self.sch.set_dc_reading(&net, Some((v, sd.unwrap_or(0.0))));
-                    self.bench_tab.forget_typed(&net);
-                    self.sch.status = i18n::trf!("{} を計器から読みました: {}V", net, bench_io::reading_text(v, sd));
-                }
-                Err(e) => {
-                    self.sch.status = i18n::trf!("計器から読めませんでした: {}", e);
-                    self.bench_io.meter_open = true;
-                    self.bench_io.last = Some(Err(e));
-                }
-            },
+            B::ReadMeter(net) => {
+                self.bench_io.start_read(bench_io::ReadFor::Net(net.clone()));
+                self.sch.status = i18n::trf!("{} を計器から読んでいます…", net);
+            }
             B::SaveSheet => {
                 if let Some(msg) = self.bench_tab.save_sheet(&self.board_ed.board) {
                     self.sch.status = msg;
@@ -269,6 +261,40 @@ impl App {
             B::SavePrintCheck => {
                 self.board_ed.export_print_check(pcb_core::Side::Top);
                 self.sch.status = self.board_ed.status.clone();
+            }
+        }
+    }
+
+    /// The meter's readings that are settled go where they were asked for: a row's "実測", the setup's "試しに読む", the log; a
+    /// log asked to start is named here (the sheet knows its logs). Every frame.
+    fn take_meter_readings(&mut self) {
+        if std::mem::take(&mut self.bench_io.log_start_asked) {
+            let name = self.sch.free_log_name(&i18n::tr("計器の記録"));
+            self.sch.status = i18n::trf!("計器を {} 秒ごとに読んで「{}」に記録します (時間の記録の窓)", self.bench_io.log_every, name);
+            self.bench_io.start_logging(name);
+        }
+        for (what, r) in self.bench_io.take_done() {
+            match (what, r) {
+                (bench_io::ReadFor::Net(net), Ok((v, sd))) => {
+                    self.sch.set_dc_reading(&net, Some((v, sd.unwrap_or(0.0))));
+                    self.bench_tab.forget_typed(&net);
+                    self.sch.status = i18n::trf!("{} を計器から読みました: {}V", net, bench_io::reading_text(v, sd));
+                }
+                (bench_io::ReadFor::Try, r) => self.bench_io.last = Some(r),
+                (bench_io::ReadFor::Log, Ok((v, sd))) => {
+                    if let Some(lg) = &self.bench_io.logging {
+                        let with_sd = !self.bench_io.meter_sd.trim().is_empty();
+                        self.sch.log_meter_reading(&lg.name, v, sd, with_sd);
+                    }
+                }
+                (what, Err(e)) => {
+                    // a log keeps going past a reading that failed (counted in the meter's window)
+                    if what != bench_io::ReadFor::Log {
+                        self.sch.status = i18n::trf!("計器から読めませんでした: {}", e);
+                        self.bench_io.meter_open = true;
+                    }
+                    self.bench_io.last = Some(Err(e));
+                }
             }
         }
     }
@@ -877,6 +903,7 @@ impl eframe::App for App {
         }
         self.bench_io.follow_load(self.sch.firmware_flash_port().as_deref());
         self.bench_io.window(ui.ctx());
+        self.take_meter_readings();
         self.sch.wizard_window(ui.ctx());
         self.sch.requirements_window(ui.ctx());
         self.sch.title_block_window(ui.ctx());

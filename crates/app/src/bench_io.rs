@@ -6,7 +6,7 @@
 //!
 //! A board being loaded ("ビルドと書き込み") needs its port: the monitor lets go of it while the tool runs and takes it back after.
 
-use bench_io::{Endpoint, Field, Link, MeterSetup, PortInfo};
+use bench_io::{Asking, Endpoint, Field, Link, MeterSetup, PortInfo};
 use eframe::egui;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -78,7 +78,45 @@ pub struct BenchIo {
     meter_link: Option<Link>,
     /// The last reading of the setup's "試しに読む": the value and its spread, or why not.
     pub last: Option<Result<(f64, Option<f64>), String>>,
+    /// The reading under way (the screen goes on drawing while it waits).
+    job: Option<MeterJob>,
+    /// Readings that are settled, for the App to take (`take_done`).
+    done: Vec<(ReadFor, Result<(f64, Option<f64>), String>)>,
+    /// Reading again and again into "時間の記録": every this many seconds.
+    pub log_every: f64,
+    pub logging: Option<Logging>,
+    /// "記録を始める" was pressed: the App names the log and calls `start_logging`.
+    pub log_start_asked: bool,
     file: Option<PathBuf>,
+}
+
+/// Who a reading is for.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ReadFor {
+    /// The setup's "試しに読む".
+    Try,
+    /// The bench tab's row of this net.
+    Net(String),
+    /// The log being taken.
+    Log,
+}
+
+/// A reading under way: the question is sent at `ask_at` (a serial board restarts when its port opens), then its answer awaited.
+struct MeterJob {
+    what: ReadFor,
+    /// Through the monitor's connection (the same port), not the meter's own.
+    via_monitor: bool,
+    ask_at: Instant,
+    asking: Option<Asking>,
+}
+
+/// Readings taken again and again into a log of "時間の記録".
+pub struct Logging {
+    /// The log's name in the sheet.
+    pub name: String,
+    next: Instant,
+    pub count: usize,
+    pub failed: usize,
 }
 
 impl Default for BenchIo {
@@ -106,6 +144,11 @@ impl Default for BenchIo {
             meter_sd: String::new(),
             meter_link: None,
             last: None,
+            job: None,
+            done: vec![],
+            log_every: 10.0,
+            logging: None,
+            log_start_asked: false,
             file: None,
         }
     }
@@ -132,6 +175,7 @@ impl BenchIo {
             meter_query: s("meter_query").unwrap_or(d.meter_query.clone()),
             meter_field: s("meter_field").unwrap_or_default(),
             meter_sd: s("meter_sd").unwrap_or_default(),
+            log_every: json.as_ref().and_then(|v| v.get("log_every")).and_then(|x| x.as_f64()).filter(|x| (0.2..=86400.0).contains(x)).unwrap_or(d.log_every),
             file: Some(file),
             ..d
         }
@@ -140,7 +184,7 @@ impl BenchIo {
     fn save(&self) {
         let Some(f) = &self.file else { return };
         let json = serde_json::json!({ "version": 1, "port": self.port, "baud": self.baud, "ending": self.ending.key(), "stamps": self.stamps,
-            "meter_addr": self.meter_addr, "meter_baud": self.meter_baud, "meter_query": self.meter_query, "meter_field": self.meter_field, "meter_sd": self.meter_sd });
+            "meter_addr": self.meter_addr, "meter_baud": self.meter_baud, "meter_query": self.meter_query, "meter_field": self.meter_field, "meter_sd": self.meter_sd, "log_every": self.log_every });
         let _ = f.parent().map_or(Ok(()), std::fs::create_dir_all).and_then(|_| std::fs::write(f, serde_json::to_string_pretty(&json).unwrap_or_default()));
     }
 
@@ -195,6 +239,7 @@ impl BenchIo {
 
     /// Takes in what came (every frame, whether the window shows or not, so nothing piles up in the cable).
     pub fn poll(&mut self) {
+        self.step_meter();
         let Some(l) = self.link.as_mut() else { return };
         let (got, closed) = l.poll();
         self.take_in(&got);
@@ -257,46 +302,143 @@ impl BenchIo {
         }
     }
 
-    fn setup(&self) -> MeterSetup {
+    fn setup_of(&self) -> MeterSetup {
         MeterSetup { query: self.meter_query.clone(), field: Field::parse(&self.meter_field), sd: (!self.meter_sd.trim().is_empty()).then(|| Field::parse(&self.meter_sd)) }
     }
 
-    /// Reads the meter once: through the monitor when it is connected to the same port (the monitor shows the exchange), otherwise
-    /// over the meter's own connection (kept open for the next reading). Waits for the answer (up to 3 seconds).
-    pub fn read_meter(&mut self) -> Result<(f64, Option<f64>), String> {
-        let want = Endpoint::parse(&self.meter_addr, self.meter_baud)?;
-        let setup = self.setup();
-        let r = if self.link.as_ref().is_some_and(|l| same_place(l.endpoint(), &want)) {
-            let r = self.link.as_mut().unwrap().read(&setup, READ_TIMEOUT);
-            self.poll();
-            r
-        } else {
-            if self.meter_link.as_ref().is_none_or(|l| l.endpoint() != &want) {
-                self.meter_link = Some(Link::open(&want)?);
-                // a board on USB restarts when its port opens: give it a moment before the question
-                if matches!(want, Endpoint::Serial { .. }) {
-                    std::thread::sleep(Duration::from_millis(1500));
-                }
+    /// Starts a reading for `what`: through the monitor when it is connected to the same port (the monitor shows the exchange),
+    /// otherwise over the meter's own connection (kept open for the next reading). The answer is looked for every frame
+    /// (`step_meter`) and comes out of `take_done`; nothing waits. A reading asked while another is under way is refused (a log's
+    /// turn is only put off).
+    pub fn start_read(&mut self, what: ReadFor) {
+        if self.job.is_some() {
+            if what != ReadFor::Log {
+                self.done.push((what, Err("前の読みが終わっていません。少し待ってからもう一度押してください".into())));
             }
-            let r = self.meter_link.as_mut().unwrap().read(&setup, READ_TIMEOUT);
-            if r.is_err() {
-                self.meter_link = None;
-            }
-            r
+            return;
+        }
+        let want = match Endpoint::parse(&self.meter_addr, self.meter_baud) {
+            Ok(e) => e,
+            Err(e) => return self.done.push((what, Err(e))),
         };
         self.save();
-        r
+        let now = Instant::now();
+        if self.link.as_ref().is_some_and(|l| same_place(l.endpoint(), &want)) {
+            self.job = Some(MeterJob { what, via_monitor: true, ask_at: now, asking: None });
+            return;
+        }
+        let mut ask_at = now;
+        if self.meter_link.as_ref().is_none_or(|l| l.endpoint() != &want) {
+            match Link::open(&want) {
+                Ok(l) => self.meter_link = Some(l),
+                Err(e) => return self.done.push((what, Err(e))),
+            }
+            // a board on USB restarts when its port opens, and an instrument may greet a new connection: give it a moment
+            // before the question (what came by then is not its answer)
+            ask_at += Duration::from_millis(if matches!(want, Endpoint::Serial { .. }) { 1500 } else { 300 });
+        }
+        self.job = Some(MeterJob { what, via_monitor: false, ask_at, asking: None });
+    }
+
+    /// A reading is under way (for whom).
+    pub fn reading(&self) -> Option<&ReadFor> {
+        self.job.as_ref().map(|j| &j.what)
+    }
+
+    /// The readings settled since the last call.
+    pub fn take_done(&mut self) -> Vec<(ReadFor, Result<(f64, Option<f64>), String>)> {
+        std::mem::take(&mut self.done)
+    }
+
+    /// Starts reading into the log `name` every `log_every` seconds (the first at once).
+    pub fn start_logging(&mut self, name: String) {
+        self.logging = Some(Logging { name, next: Instant::now(), count: 0, failed: 0 });
+    }
+
+    pub fn stop_logging(&mut self) {
+        self.logging = None;
+    }
+
+    /// Moves the reading under way on (asks when it is time, looks for the answer), and starts the log's next reading when due.
+    fn step_meter(&mut self) {
+        if let Some(lg) = &mut self.logging
+            && self.job.is_none()
+            && Instant::now() >= lg.next
+        {
+            let every = Duration::from_secs_f64(self.log_every.max(0.2));
+            lg.next += every;
+            // fallen behind (a slow meter, a sleeping computer): the next one from now, not a burst
+            if lg.next < Instant::now() {
+                lg.next = Instant::now() + every;
+            }
+            self.start_read(ReadFor::Log);
+        }
+        let setup = self.setup_of();
+        let Some(job) = &mut self.job else { return };
+        let link = if job.via_monitor { self.link.as_mut() } else { self.meter_link.as_mut() };
+        let Some(link) = link else {
+            let job = self.job.take().expect("there is one");
+            self.done.push((job.what, Err("計器の接続が切れました (書き込みのためにポートを空けたか、ケーブルが抜けました)".into())));
+            return;
+        };
+        let result = match &mut job.asking {
+            None if Instant::now() < job.ask_at => None,
+            None => match link.ask(&setup, READ_TIMEOUT) {
+                Ok(a) => {
+                    job.asking = Some(a);
+                    None
+                }
+                Err(e) => Some(Err(e)),
+            },
+            Some(a) => link.answer(a, Duration::ZERO),
+        };
+        if let Some(r) = result {
+            let job = self.job.take().expect("there is one");
+            if r.is_err() && !job.via_monitor {
+                self.meter_link = None;
+            }
+            if job.what == ReadFor::Log
+                && let Some(lg) = &mut self.logging
+            {
+                if r.is_ok() {
+                    lg.count += 1;
+                } else {
+                    lg.failed += 1;
+                }
+            }
+            self.done.push((job.what, r));
+        }
+    }
+
+    /// Reads the meter once and waits for it (up to 3 seconds; the tests). The window uses `start_read`.
+    #[cfg(test)]
+    pub fn read_meter(&mut self) -> Result<(f64, Option<f64>), String> {
+        self.start_read(ReadFor::Try);
+        let end = Instant::now() + READ_TIMEOUT + Duration::from_secs(2);
+        while Instant::now() < end {
+            self.poll();
+            if let Some(k) = self.done.iter().position(|d| d.0 == ReadFor::Try) {
+                return self.done.remove(k).1;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        self.job = None;
+        Err("計器から答えが来ませんでした".into())
     }
 
     /// The window (drawn every frame by the App).
     pub fn window(&mut self, ctx: &egui::Context) {
         self.poll();
-        if self.link.is_some() {
+        if self.job.is_some() {
+            ctx.request_repaint_after(Duration::from_millis(30));
+        } else if self.link.is_some() {
             ctx.request_repaint_after(Duration::from_millis(100));
+        } else if let Some(lg) = &self.logging {
+            ctx.request_repaint_after(lg.next.saturating_duration_since(Instant::now()).max(Duration::from_millis(30)));
         }
         if self.meter_open {
             let mut open = true;
-            egui::Window::new(i18n::tr("計器から読む")).open(&mut open).default_pos([460.0, 80.0]).default_width(440.0).resizable(false).show(ctx, |ui| self.meter_ui(ui));
+            egui::Window::new(i18n::tr("計器から読む")).open(&mut open).default_pos([1200.0, 520.0]).default_width(440.0).resizable(false).show(ctx, |ui| self.meter_ui(ui));
             self.meter_open &= open;
         }
         if !self.open {
@@ -456,8 +598,11 @@ impl BenchIo {
             ui.end_row();
         });
         ui.horizontal(|ui| {
-            if ui.button(i18n::tr("試しに読む")).on_hover_text(i18n::tr("計器に聞いて、答えを 1 回読みます (3 秒まで待ちます)")).clicked() {
-                self.last = Some(self.read_meter());
+            if ui.button(i18n::tr("試しに読む")).on_hover_text(i18n::tr("計器に聞いて、答えを 1 回読みます (3 秒まで待ちます。待つあいだも画面は動きます)")).clicked() {
+                self.start_read(ReadFor::Try);
+            }
+            if self.reading() == Some(&ReadFor::Try) {
+                ui.spinner();
             }
             match &self.last {
                 Some(Ok((v, sd))) => {
@@ -469,6 +614,30 @@ impl BenchIo {
                 None => {}
             }
         });
+        ui.separator();
+        ui.horizontal(|ui| {
+            ui.label(i18n::tr("記録"));
+            let why = self.logging.is_some().then_some("記録のあいだは変えられません。止めてから変えてください");
+            crate::widgets::unless_ui(ui, why, |ui| {
+                ui.add(egui::DragValue::new(&mut self.log_every).range(0.2..=86400.0).speed(0.5).suffix(i18n::tr(" 秒ごと")))
+                    .on_hover_text(i18n::tr("何秒ごとに読むか。計器が 1 回に掛ける時間 (Ladder Lab の DMM の meas 10 は約 1 秒) より長く"));
+            });
+            if self.logging.is_none() {
+                if ui.button(i18n::tr("記録を始める")).on_hover_text(i18n::tr("計器を決まった間隔で読み続け、「時間の記録」の新しい記録に 1 行ずつ足します (平均・揺れ・ドリフト・温度係数)。窓を閉じても続きます")).clicked() {
+                    self.log_start_asked = true;
+                    self.save();
+                }
+            } else if ui.button(i18n::tr("記録を止める")).on_hover_text(i18n::tr("読み続けるのをやめます。それまでの行は「時間の記録」に残ります")).clicked() {
+                self.stop_logging();
+            }
+        });
+        if let Some(lg) = &self.logging {
+            let mut t = i18n::trf!("「{}」に {} 行", lg.name, lg.count).to_string();
+            if lg.failed > 0 {
+                t += &i18n::trf!(" (読めなかった回 {})", lg.failed);
+            }
+            ui.label(egui::RichText::new(t).small().color(crate::theme::ok()));
+        }
     }
 }
 
@@ -596,6 +765,24 @@ mod tests {
         assert_eq!(reading_text(4.982, Some(0.0003)), "4.982 ±0.00030");
         assert_eq!(reading_text(1.2345678, Some(0.0000123)), "1.2345678 ±0.000012");
         assert_eq!(crate::schematic::parse_reading("1.2345678 ±0.000012").map(|r| r.0), Some(1.2345678));
+        // a reading does not wait: it is under way, and its answer comes out on a later frame; a log reads again and again
+        io.start_read(ReadFor::Net("5V".into()));
+        assert_eq!(io.reading(), Some(&ReadFor::Net("5V".into())));
+        io.log_every = 0.2;
+        io.start_logging("計器の記録".into());
+        let mut got: Vec<(ReadFor, Result<(f64, Option<f64>), String>)> = vec![];
+        for _ in 0..200 {
+            io.poll();
+            got.extend(io.take_done());
+            if got.iter().filter(|g| g.0 == ReadFor::Log).count() >= 2 {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(matches!(&got[0], (ReadFor::Net(n), Ok((v, _))) if n == "5V" && (v - 4.982).abs() < 1e-9), "{got:?}");
+        assert!(got.iter().filter(|g| g.0 == ReadFor::Log && g.1.is_ok()).count() >= 2, "{got:?}");
+        assert_eq!(io.logging.as_ref().map(|l| l.count), Some(2));
+        io.stop_logging();
         // the settings come back
         let back = BenchIo::load(file.clone());
         assert_eq!((back.port.as_str(), back.meter_addr.as_str()), (io.port.as_str(), io.meter_addr.as_str()));

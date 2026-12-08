@@ -61,6 +61,40 @@ impl SchEditor {
         Ok(i18n::trf!("「{}」に {} 行を足しました (全部で {} 行)", e.name, more.t.len(), e.log.t.len()).to_string())
     }
 
+    /// `base`, or `base 2`, `base 3` … : a name no log has yet.
+    pub fn free_log_name(&self, base: &str) -> String {
+        let taken = |n: &str| self.bench.logs.iter().any(|l| l.name == n);
+        if !taken(base) {
+            return base.to_string();
+        }
+        (2..).map(|k| format!("{base} {k}")).find(|n| !taken(n)).expect("some number is free")
+    }
+
+    /// Adds a meter's reading, taken now, to the log `name` (made at the first reading, with a column for the spread when the
+    /// meter gives one): the meter's "記録を始める" (`bench_io.rs`). The log's start is the computer's clock (UTC seconds), so a
+    /// log added on later by "続けて足す" goes to its own time.
+    pub fn log_meter_reading(&mut self, name: &str, v: f64, sd: Option<f64>, with_sd: bool) {
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64());
+        let k = match self.bench.logs.iter().position(|l| l.name == name) {
+            Some(k) => k,
+            None => {
+                let names: Vec<String> = if with_sd { vec![i18n::tr("値").into(), i18n::tr("揺れ (sd)").into()] } else { vec![i18n::tr("値").into()] };
+                let cols = vec![vec![]; names.len()];
+                let log = sim_core::timelog::TimeLog { names, t: vec![], cols, start: Some(now) };
+                self.bench.logs.push(LogEntry { name: name.to_string(), log, show: 0, temp: None, net: None });
+                self.time_log_ui.pick = self.bench.logs.len() - 1;
+                self.time_log_ui.open = true;
+                self.bench.logs.len() - 1
+            }
+        };
+        let log = &mut self.bench.logs[k].log;
+        log.t.push(now - log.start.unwrap_or(now));
+        log.cols[0].push(v);
+        if let Some(c) = log.cols.get_mut(1) {
+            c.push(sd.unwrap_or(0.0));
+        }
+    }
+
     pub(super) fn time_log_window(&mut self, ctx: &egui::Context) {
         if !self.time_log_ui.open {
             return;
@@ -268,5 +302,25 @@ mod tests {
         bench_data::with_bench(&mut sheet, &e.bench);
         let back = bench_data::take_bench(&mut sheet);
         assert_eq!(back.logs[0].log.start, Some(36000.0), "the first row's clock time is kept for the next one");
+    }
+
+    /// A meter's readings go into a log of their own (a free name), with the spread as its second column.
+    #[test]
+    fn a_meters_readings_make_a_log() {
+        let mut e = SchEditor::default();
+        e.add_time_log("計器の記録", "time,reading
+10:00:00,1.0
+10:10:00,1.1
+").unwrap();
+        let name = e.free_log_name("計器の記録");
+        assert_eq!(name, "計器の記録 2");
+        e.log_meter_reading(&name, 1.25, Some(0.001), true);
+        e.log_meter_reading(&name, 1.26, None, true);
+        let l = &e.bench.logs[1].log;
+        assert_eq!((l.t.len(), l.cols.len()), (2, 2));
+        assert_eq!(l.cols[0], [1.25, 1.26]);
+        assert_eq!(l.cols[1], [0.001, 0.0]);
+        assert!(l.t[1] >= l.t[0] && l.start.is_some());
+        assert_eq!(stats(l, None)[0].n, 2);
     }
 }

@@ -1,5 +1,5 @@
 //! The hands-on tabs: `--bench ID` (a learning item's checklist), `--proto [R1]` (the prototype tab), `--bench-tab [step]` and
-//! `--power-on [mA]`, and the real bench over a cable: `--serial-monitor [PORT]`, `--meter [ADDR]` and `--meter-read NET`.
+//! `--power-on [mA]`, and the real bench over a cable: `--serial-monitor [PORT]`, `--meter [ADDR]`, `--meter-read NET` and `--meter-log SECONDS`.
 
 use super::*;
 use crate::breadboard::{BoardKind, MeterRange, StripTool, Tool};
@@ -37,9 +37,21 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     if let Some(q) = a.val("--meter-query") {
         app.bench_io.meter_query = q.to_string();
     }
+    // `--meter-log SECONDS`: starts reading the meter into a new log of "時間の記録" every SECONDS (as "記録を始める")
+    if let Some(sec) = a.val("--meter-log").and_then(|v| v.parse::<f64>().ok()) {
+        app.bench_io.log_every = sec.clamp(0.2, 86400.0);
+        app.bench_io.log_start_asked = true;
+    }
     // `--meter-read NET`: reads the meter into NET's "実測" of the bench tab (as the row's 読む button)
     if let Some(net) = a.val("--meter-read") {
         app.bench_action(crate::bench_tab::BenchAction::ReadMeter(net.to_string()));
+        // wait here for the answer (the screen is not drawn yet)
+        let end = std::time::Instant::now() + std::time::Duration::from_secs(6);
+        while app.bench_io.reading().is_some() && std::time::Instant::now() < end {
+            app.bench_io.poll();
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        app.take_meter_readings();
     }
     // `--power-on [mA]`: the first power-on guide for the opened schematic, with a reading typed in
     if a.has("--power-on") {
