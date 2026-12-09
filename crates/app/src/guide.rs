@@ -277,6 +277,9 @@ pub const FIRST_LESSON: &[(&str, &str)] = &[
     ("adcmeasure", "adc_input"),
 ];
 
+/// Height of a page between the separators (a check, or the lessons, which scroll inside it), so the arrows stay put.
+const PAGE_HEIGHT: f32 = 240.0;
+
 fn glyph(c: &Component) -> &str {
     c.custom.as_ref().map_or("", |s| if s.glyph.is_empty() { s.inferred_glyph() } else { s.glyph.as_str() })
 }
@@ -423,11 +426,16 @@ impl GuideWindow {
                 Some(i) => {
                     self.steps_bar(ui, &list, sch);
                     ui.separator();
-                    if let Some((key, why, m)) = list.get(i) {
-                        act = act.take().or(self.check_page(ui, key, why, m, sch, progress));
-                    } else {
-                        act = act.take().or(self.learn_page(ui, progress));
-                    }
+                    // one height for every page too, so the arrows below do not move up and down
+                    ui.vertical(|ui| {
+                        ui.set_min_height(PAGE_HEIGHT);
+                        ui.set_max_height(PAGE_HEIGHT);
+                        if let Some((key, why, m)) = list.get(i) {
+                            act = act.take().or(self.check_page(ui, key, why, m, sch, progress));
+                        } else {
+                            act = act.take().or(self.learn_page(ui, progress));
+                        }
+                    });
                     ui.separator();
                     self.arrows(ui, i, list.len());
                 }
@@ -597,7 +605,7 @@ impl GuideWindow {
         }
         ui.add_space(4.0);
         ui.heading(i18n::tr("関連のレッスンとチャレンジ"));
-        egui::ScrollArea::vertical().max_height(300.0).auto_shrink([false, true]).show(ui, |ui| {
+        egui::ScrollArea::vertical().max_height(ui.available_height()).auto_shrink([false, false]).show(ui, |ui| {
             let learned = lessons.iter().filter(|l| progress.is_done(l)).count();
             ui.strong(i18n::trf!("レッスン ({} / {} 済み)", learned, lessons.len()));
             ui.label(egui::RichText::new(i18n::tr("体験しておくと、回路の決め方と解析の見方が分かります。始めると、いまの回路図は閉じます (保存していなければ、先に聞きます)")).small().weak());
