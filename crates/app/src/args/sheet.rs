@@ -26,12 +26,12 @@ pub(super) fn imports(app: &mut App, a: &Args) {
             Err(e) => eprintln!("--time-log {f}: {e}"),
         }
     }
-    // `--guide [power,mcu]`: "何を作る?" with those kinds picked (none: guessed from the schematic); `--cat-menu`: the cat's
-    // menu open; `--cat talk|click|off`: the cat's mode for this run; `--guide-step N`: that page of the guide (0 the first check)
-    if a.has("--guide") {
-        let ids: Vec<&str> = a.after("--guide").map(|v| v.split(',').collect()).unwrap_or_default();
+    // `--make [power,mcu]`: "何を作る?" with those kinds picked (none: guessed from the schematic); `--cat-menu`: the cat's
+    // menu open; `--cat talk|click|off`: the cat's mode for this run; `--make-step N`: that page of the guide (0 the first check)
+    if a.has("--make") {
+        let ids: Vec<&str> = a.after("--make").map(|v| v.split(',').collect()).unwrap_or_default();
         app.guide.open_with(&ids);
-        if let Some(n) = a.val("--guide-step").and_then(|v| v.parse().ok()) {
+        if let Some(n) = a.val("--make-step").and_then(|v| v.parse().ok()) {
             app.guide.go_to(n);
         }
     }

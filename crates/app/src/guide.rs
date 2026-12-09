@@ -362,7 +362,7 @@ impl GuideWindow {
         }
     }
 
-    /// Opens the window with these kinds picked (empty: guessed from the schematic when it is drawn; `--guide`).
+    /// Opens the window with these kinds picked (empty: guessed from the schematic when it is drawn; `--make`).
     pub fn open_with(&mut self, ids: &[&str]) {
         self.open = true;
         self.picked = ids.iter().filter_map(|i| make(i)).map(|m| m.id).collect();
@@ -371,7 +371,7 @@ impl GuideWindow {
         self.jump_next = !self.picked.is_empty();
     }
 
-    /// Shows page `n` (0 the first check; past the checks, the lessons) instead of the first open one (`--guide-step`).
+    /// Shows page `n` (0 the first check; past the checks, the lessons) instead of the first open one (`--make-step`).
     pub fn go_to(&mut self, n: usize) {
         self.step = Some(n);
         self.jump_next = false;

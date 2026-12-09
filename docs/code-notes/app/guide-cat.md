@@ -5,7 +5,7 @@
 - 確かめる鍵は `ANALYSIS_SECTIONS` のほかに `adcmeasure` (ADC で測る量の表)・`live_logic` (動かしながら見る)・`timelog` (時間の記録)。済んだかは `SchEditor::check_done`、開くのは `SchEditor::open_check`。
 - 選んだ種類の確かめる順は `checklist` でまとめる (同じ解析は最初に出た種類の所に 1 回)。`FIRST_LESSON` は解析ごとの「初めてならこのレッスン」(済んだレッスンなら出さない)。
 - 見当 (`seen_in`): 部品の記号の種類 (`inferred_glyph`: regulator・shunt_reg・crystal・ldr・photodiode・motor・battery・buzzer・gate_*) と名前の言葉 (78・317・LDO・555・ATMEGA・ESP32・LM35・RELAY …)、プログラムできる部品 (`programming`)、LED。外れたら押して外す。
-- 窓を開くのは解析のタブの「何を作る?」(`guide_request`)・Ctrl+K の「何を作る?」・猫。レッスンとチャレンジは、保存していない変更があれば先に聞いてから始める (`confirm_unsaved_one`)。起動引数 `--guide [power,mcu]` (無ければ見当)・`--guide-step N` (そのページ)。
+- 窓を開くのは解析のタブの「何を作る?」(`guide_request`)・Ctrl+K の「何を作る?」・猫。レッスンとチャレンジは、保存していない変更があれば先に聞いてから始める (`confirm_unsaved_one`)。起動引数 `--make [power,mcu]` (無ければ見当)・`--make-step N` (そのページ。`--guide` は前からある操作ガイドの引数)。
 - 窓はページで進む (`GuideWindow::step`): `None` が作るものを選ぶページ (2 列のボタン。押すとその 1 種で次へ、Ctrl か Shift を押しながらは合わせて選ぶ・外す (`click_make`) で「次へ ▶」。回路図からの見当で選んであるときもそのまま「次へ」)、`Some(i)` が i 番目の確かめ (`check_page`)、`Some(checks の数)` が関連のレッスンとチャレンジ (`learn_page`)。上の行 (`steps_bar`) に選んだ種類と「選び直す」、確かめごとの点 (● いま・✓ 済み・○ まだ、押すと飛ぶ) と ☆ (レッスンのページ)。下に ◀ 戻る・次へ ▶ (`arrows`)、ポインタが窓の上なら ← → でも (文字の入力中は除く)。「次へ」と、選んである状態で開き直したとき (猫・Ctrl+K) は結果の無い最初の確かめへ (`first_open_step`)。幅は 600 で固定 (ページで矢印が動かない)。試験 `the_guide_goes_page_by_page`。
 
 ## 猫 (`cat.rs`)
