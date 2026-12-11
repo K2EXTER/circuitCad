@@ -104,17 +104,21 @@ pub(crate) fn copper_fingerprint(b: &Board) -> f64 {
 }
 
 impl BoardEditor {
-    /// "熱": the board's heat map and the thermal vias.
+    /// "熱": the board's heat map, the noise map and the thermal vias.
     pub(super) fn panel_heat(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             crate::widgets::section_heading(ui, "熱");
-            crate::icons::help(ui, "部品の熱が基板のどこをどれだけ温めるかを調べます。熱の地図は回路図の「自己発熱」の電力から、銅 (ベタ・配線・ビア) が熱を広げ、表と裏の面から空気へ逃げる様子を計算します。部品どうしが近すぎるときの「離す」候補、電源を入れてからの時間の変化も出ます");
+            crate::icons::help(ui, "部品の熱が基板のどこをどれだけ温めるか、スイッチングの電流の磁界がどこまで届くかを調べます。熱の地図は回路図の「自己発熱」の電力から、銅 (ベタ・配線・ビア) が熱を広げ、表と裏の面から空気へ逃げる様子を計算します。部品どうしが近すぎるときの「離す」候補、電源を入れてからの時間の変化も出ます");
         });
-        let bar = crate::widgets::segment_row(ui, &[("熱の地図…", None)]);
+        let bar = crate::widgets::segment_row(ui, &[("熱の地図…", None), ("ノイズの地図…", None)]);
         if bar[0].clicked() {
             self.open_thermal_view();
         }
+        if bar[1].clicked() {
+            self.open_noise_view();
+        }
         bar[0].clone().on_hover_text(i18n::tr("回路図の自己発熱の電力から、基板のどこが何 ℃ になるかを計算して、サーマルカメラのような色で重ねます。ベタやビアで熱がどう広がるかが分かります"));
+        bar[1].clone().on_hover_text(i18n::tr("回路図の過渡解析の電流が配線を流れて作る磁界 (スイッチングの雑音) を、基板の上の高さで計算して色で重ねます。電流の輪の大きさ・GND のベタ・ベタの切れ目 (スリット) の効きが分かります"));
         let lacking = self.thermal_lacking();
         if lacking > 0
             && ui

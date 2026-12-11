@@ -50,7 +50,7 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     // the heat runs (`--selfheat`, `--heattran PARTS TSTOP`, `--heat-paint` ...): the 3D view's heat colours (`--3d-heat`) use them
     sheet::heat(app, a);
     sheet::section(app, a);
-    if ["--drc", "--finish", "--3d", "--order", "--export", "--ir", "--select-track", "--net-window", "--nets", "--field", "--thermal-map"].iter().any(|f| a.has(f)) {
+    if ["--drc", "--finish", "--3d", "--order", "--export", "--ir", "--select-track", "--net-window", "--nets", "--field", "--thermal-map", "--noise-map"].iter().any(|f| a.has(f)) {
         app.mode = Mode::Board;
         board::apply(app, a);
     }

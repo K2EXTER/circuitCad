@@ -50,6 +50,7 @@ pub mod case_heat;
 pub mod gerber_view;
 pub mod model;
 pub mod model3d;
+pub mod noisemap;
 pub mod nudge;
 pub mod breakout;
 pub mod breakage;

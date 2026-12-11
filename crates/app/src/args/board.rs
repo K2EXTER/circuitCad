@@ -86,6 +86,7 @@ pub(super) fn apply(app: &mut App, a: &Args) {
         }
     }
     thermal_map(app, a);
+    noise_map(app, a);
     if a.has("--3d") {
         view3d(app, a);
     }
@@ -131,6 +132,21 @@ pub(super) fn apply(app: &mut App, a: &Args) {
             Err(e) => format!("書き出し失敗: {e}"),
         };
     }
+}
+
+/// `--noise-map [LIMIT_DB]`: the "ノイズの地図" window worked out from the schematic's transient run (run first when there is none), its
+/// colours over the board; with a level, the reach is measured to it.
+fn noise_map(app: &mut App, a: &Args) {
+    if !a.has("--noise-map") {
+        return;
+    }
+    if let Some(l) = a.val("--noise-map").and_then(|v| v.parse::<f64>().ok()) {
+        app.board_ed.noise.fixed_limit = true;
+        app.board_ed.noise.limit = l;
+    }
+    app.board_ed.open_noise_view();
+    let input = app.sch.noise_currents();
+    app.board_ed.run_noise_map(input);
 }
 
 /// `--thermal-map [standing]`: the "熱の地図" window worked out from the schematic's self-heating, its colours over the board.

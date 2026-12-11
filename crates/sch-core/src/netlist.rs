@@ -588,6 +588,14 @@ fn erc_all(s: &Schematic) -> Vec<Problem> {
         })
     };
 
+    // a supply through a coil (an input filter, a ferrite bead): the other end of an inductor is a supply
+    let fed_through_coil = |ni: usize| {
+        nets[ni].pins.iter().any(|p| {
+            comp(&p.refdes).is_some_and(|c| c.kind == Kind::Inductor)
+                && net_index(&p.refdes, if p.pin == "1" { "2" } else { "1" }).is_some_and(|oi| oi != ni && driven_by_source(oi))
+        })
+    };
+
     // an LED straight across a supply burns out: it needs a resistor in series
     for c in s.components.iter().filter(|c| c.kind == Kind::Led) {
         let (Some(a), Some(k)) = (net_index(&c.refdes, "A"), net_index(&c.refdes, "K")) else { continue };
@@ -618,7 +626,7 @@ fn erc_all(s: &Schematic) -> Vec<Problem> {
             if nets[ni].pins.len() < 2 {
                 continue; // already reported as an unconnected pin
             }
-            if is_vcc && !driven_by_source(ni) && !fed_by_output(ni, &c.refdes) && !fed_through_switch(ni, &c.refdes) {
+            if is_vcc && !driven_by_source(ni) && !fed_by_output(ni, &c.refdes) && !fed_through_switch(ni, &c.refdes) && !fed_through_coil(ni) {
                 out.push(Problem::new(
                     Warning,
                     format!("{} の電源ピン {} ({}) が電源につながっていません", c.refdes, pin, name),

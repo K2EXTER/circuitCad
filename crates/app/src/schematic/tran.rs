@@ -152,6 +152,25 @@ impl SchEditor {
         Some((tstop, tstep))
     }
 
+    /// The currents of the last transient run for the board's noise map: what each part puts into each net over the second half
+    /// of the run (past the start-up); runs it first when there is none yet.
+    pub(crate) fn noise_currents(&mut self) -> Result<pcb_core::noisemap::NoiseInput, String> {
+        if self.tran.as_ref().is_none_or(|t| t.signature != self.signature()) {
+            self.run_tran();
+        }
+        let Some(t) = &self.tran else { return Err("過渡解析を実行できませんでした".into()) };
+        let tr = match &t.outcome {
+            Ok(tr) => tr,
+            Err(e) => return Err(format!("過渡解析が失敗しました: {} (回路図の「過渡解析」で原因を確かめてください)", e.first().cloned().unwrap_or_default())),
+        };
+        let c = self.sim_circuit().map_err(|e| e.first().cloned().unwrap_or_default())?;
+        let (dt, parts) = sim_core::part_net_currents_tran(&c, tr, 0.5, 0);
+        if parts.is_empty() {
+            return Err("過渡解析に電流の流れる部品がありません".into());
+        }
+        Ok(pcb_core::noisemap::NoiseInput { dt, parts: parts.into_iter().map(|(refdes, net, i)| pcb_core::noisemap::PartCurrent { refdes, net, i }).collect() })
+    }
+
     pub(super) fn run_tran(&mut self) {
         let Some((tstop, tstep)) = self.tran_times() else {
             self.status = "終了時間を数値で入力してください (例: 10m)。刻みは空欄なら自動で、入れるなら数値で (例: 10u)".into();

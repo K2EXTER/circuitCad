@@ -734,6 +734,28 @@ fn board_stackup_takes_the_layers_one_by_one() {
     assert_eq!(tables[3]["table"], false);
 }
 
+/// `board noisemap`: the buck converter's samples. With a GND plane under it the field at 1 A/m or more covers a fraction of what the board
+/// without one does; the slit in the plane under VIN makes the return go round it, and VIN's field reaches farther.
+#[test]
+fn board_noisemap_sees_the_plane_and_the_slit() {
+    let map = |file: &str| {
+        let path = format!("{}/../../docs/examples/{file}", env!("CARGO_MANIFEST_DIR"));
+        let (a, ok) = run(&format!("open {path}\nerc\ntran 1m 0.1u probe=V(VOUT)\nboard noisemap limit=120\n"));
+        assert!(ok, "{a:?}");
+        assert_eq!(a[1]["warnings"], 0, "the input coil feeds U1's VIN: {}", a[1]);
+        a.last().unwrap().clone()
+    };
+    let (plane, slit) = (map("buck_noise_plane.ccproj"), map("buck_noise_slit.ccproj"));
+    let vin = |m: &Value| m["nets"].as_array().unwrap().iter().find(|n| n["net"] == "VIN").unwrap()["range_mm"].as_f64().unwrap();
+    assert!(plane["slits"].as_array().unwrap().is_empty(), "{plane}");
+    let s = &slit["slits"][0];
+    assert_eq!(s["net"], "VIN");
+    assert!(s["detour_mm"].as_f64().unwrap() > 20.0, "{s}");
+    assert!(vin(&slit) > vin(&plane) + 2.0, "{} {}", vin(&slit), vin(&plane));
+    assert!(slit["area_mm2"].as_f64().unwrap() > plane["area_mm2"].as_f64().unwrap(), "{slit} {plane}");
+    assert_eq!(plane["quiet_nets"][0]["net"], "FB");
+}
+
 /// The answer is the field solver's, with εeff, the delay and the closed forms beside it; the finished shape and the mask count, and
 /// ground copper beside the track lowers it. `method=formula` gives the closed forms alone.
 #[test]

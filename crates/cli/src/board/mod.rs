@@ -15,6 +15,7 @@ mod checks;
 mod practice;
 mod output;
 mod silk;
+mod noise;
 
 const DEFAULT_SIZE: (f64, f64) = (60.0, 40.0);
 
@@ -75,6 +76,7 @@ impl Session {
             "currents" => self.board_currents(rest),
             "postlayout" => self.board_postlayout(rest),
             "heatmap" => self.board_heatmap(rest),
+            "noisemap" => self.board_noisemap(rest),
             "save" => self.board_save(rest),
             "open" => self.board_open(rest),
             "check" => self.board_check(rest),
