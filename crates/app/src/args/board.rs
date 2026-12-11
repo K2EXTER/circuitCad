@@ -134,8 +134,8 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     }
 }
 
-/// `--noise-map [LIMIT_DB]`: the "ノイズの地図" window worked out from the schematic's transient run (run first when there is none), its
-/// colours over the board; with a level, the reach is measured to it.
+/// `--noise-map [LIMIT_DB] [--noise-field e]`: the "ノイズの地図" window worked out from the schematic's transient run (run first when
+/// there is none), its colours over the board; with a level, the reach is measured to it; `--noise-field e` for the electric field.
 fn noise_map(app: &mut App, a: &Args) {
     if !a.has("--noise-map") {
         return;
@@ -144,8 +144,15 @@ fn noise_map(app: &mut App, a: &Args) {
         app.board_ed.noise.fixed_limit = true;
         app.board_ed.noise.limit = l;
     }
+    // --noise-field e: the electric field (the level above is then in dBµV/m)
+    if a.val("--noise-field") == Some("e") {
+        app.board_ed.noise.electric = true;
+        if let Some(l) = a.val("--noise-map").and_then(|v| v.parse::<f64>().ok()) {
+            (app.board_ed.noise.limit_e, app.board_ed.noise.limit) = (l, 120.0);
+        }
+    }
     app.board_ed.open_noise_view();
-    let input = app.sch.noise_currents();
+    let input = app.sch.noise_inputs();
     app.board_ed.run_noise_map(input);
 }
 

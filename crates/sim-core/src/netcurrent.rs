@@ -117,9 +117,31 @@ impl NetStat {
 /// 65536): (`dt`, [(part, net, samples)]). Ground is named `GND`; the nodes
 /// inside a model are left out, and a part's figures with nothing above 1 µA. For the board's noise map (`pcb_core::noisemap`).
 pub fn part_net_currents_tran(c: &Circuit, tr: &TranResult, from_frac: f64, samples: usize) -> (f64, Vec<(String, String, Vec<f64>)>) {
+    let Some((dt, at)) = resample_at(tr, from_frac, samples) else { return (0.0, vec![]) };
+    let (n, samples) = (tr.time.len(), at.len());
+    let mut parts: std::collections::BTreeMap<(String, usize), Vec<f64>> = Default::default();
+    for e in &c.elements {
+        let Some(sig) = tr.signal(&format!("I({})", e.name())) else { continue };
+        let part = group_of(e.name()).to_string();
+        for (k, &(j, f)) in at.iter().enumerate() {
+            let v = sig.values[j] + (sig.values[(j + 1).min(n - 1)] - sig.values[j]) * f;
+            terminals(e, v, None, None, |node, i| parts.entry((part.clone(), node)).or_insert_with(|| vec![0.0; samples])[k] += i);
+        }
+    }
+    let out = parts
+        .into_iter()
+        .filter(|((_, node), i)| (*node == 0 || visible(&c.names[*node])) && i.iter().any(|v| v.abs() > 1e-6))
+        .map(|((part, node), i)| (part, if node == 0 { "GND".to_string() } else { c.names[node].clone() }, i))
+        .collect();
+    (dt, out)
+}
+
+/// The uniform times a stretch of a transient run is resampled at (after `from_frac` of its length; `samples` 0 = as many as the
+/// run's typical step gives, 1024 to 65536): the step, and for each time the run's sample at or before it and the fraction to the next.
+fn resample_at(tr: &TranResult, from_frac: f64, samples: usize) -> Option<(f64, Vec<(usize, f64)>)> {
     let n = tr.time.len();
     if n < 2 {
-        return (0.0, vec![]);
+        return None;
     }
     let t_end = tr.time[n - 1];
     let t0 = tr.time[0] + from_frac.clamp(0.0, 0.95) * (t_end - tr.time[0]);
@@ -134,10 +156,9 @@ pub fn part_net_currents_tran(c: &Circuit, tr: &TranResult, from_frac: f64, samp
     };
     let dt = (t_end - t0) / (samples - 1) as f64;
     if !(dt > 0.0) {
-        return (0.0, vec![]);
+        return None;
     }
-    // the run's sample at or before each uniform time, and the fraction to the next
-    let at: Vec<(usize, f64)> = (0..samples)
+    let at = (0..samples)
         .map(|k| {
             let t = t0 + k as f64 * dt;
             let j = tr.time.partition_point(|&x| x <= t).clamp(1, n - 1) - 1;
@@ -145,19 +166,20 @@ pub fn part_net_currents_tran(c: &Circuit, tr: &TranResult, from_frac: f64, samp
             (j, if span > 0.0 { ((t - tr.time[j]) / span).clamp(0.0, 1.0) } else { 0.0 })
         })
         .collect();
-    let mut parts: std::collections::BTreeMap<(String, usize), Vec<f64>> = Default::default();
-    for e in &c.elements {
-        let Some(sig) = tr.signal(&format!("I({})", e.name())) else { continue };
-        let part = group_of(e.name()).to_string();
-        for (k, &(j, f)) in at.iter().enumerate() {
-            let v = sig.values[j] + (sig.values[(j + 1).min(n - 1)] - sig.values[j]) * f;
-            terminals(e, v, None, None, |node, i| parts.entry((part.clone(), node)).or_insert_with(|| vec![0.0; samples])[k] += i);
-        }
-    }
-    let out = parts
-        .into_iter()
-        .filter(|((_, node), i)| (*node == 0 || visible(&c.names[*node])) && i.iter().any(|v| v.abs() > 1e-6))
-        .map(|((part, node), i)| (part, if node == 0 { "GND".to_string() } else { c.names[node].clone() }, i))
+    Some((dt, at))
+}
+
+/// Each net's voltage over time (V to ground), resampled like `part_net_currents_tran`: (`dt`, [(net, samples)]). The nodes inside a
+/// model are left out. For the board's electric noise map (`pcb_core::efield`).
+pub fn net_voltages_tran(c: &Circuit, tr: &TranResult, from_frac: f64, samples: usize) -> (f64, Vec<(String, Vec<f64>)>) {
+    let Some((dt, at)) = resample_at(tr, from_frac, samples) else { return (0.0, vec![]) };
+    let n = tr.time.len();
+    let out = (1..c.names.len())
+        .filter(|&k| visible(&c.names[k]))
+        .filter_map(|k| {
+            let sig = tr.signal(&format!("V({})", c.names[k]))?;
+            Some((c.names[k].clone(), at.iter().map(|&(j, f)| sig.values[j] + (sig.values[(j + 1).min(n - 1)] - sig.values[j]) * f).collect()))
+        })
         .collect();
     (dt, out)
 }

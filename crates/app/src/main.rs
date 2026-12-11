@@ -204,7 +204,7 @@ impl App {
             self.board_ed.run_thermal_map(sources);
         }
         if self.board_ed.take_noise_request() {
-            let input = self.sch.noise_currents();
+            let input = self.sch.noise_inputs();
             self.board_ed.run_noise_map(input);
         }
         if self.board_ed.take_thermal_tran_request() {

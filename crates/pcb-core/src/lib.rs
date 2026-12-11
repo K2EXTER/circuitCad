@@ -51,6 +51,7 @@ pub mod gerber_view;
 pub mod model;
 pub mod model3d;
 pub mod noisemap;
+pub mod efield;
 pub mod nudge;
 pub mod breakout;
 pub mod breakage;

@@ -145,7 +145,7 @@ struct Piece {
 }
 
 /// A current per frequency bin (A, complex: re, im).
-type Phasors = Vec<(f64, f64)>;
+pub(crate) type Phasors = Vec<(f64, f64)>;
 
 /// Most cells of a map (the cell grows on big boards).
 const MAX_CELLS: f64 = 8000.0;
@@ -162,42 +162,10 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
     if board.outline.len() < 3 {
         return Err("基板の外形がありません".into());
     }
-    // --- the spectrum of each pad's current: a Hann window, the bins in the band
-    let nfft = n.next_power_of_two();
-    let df = 1.0 / (nfft as f64 * input.dt);
-    let k_lo = ((spec.f_lo / df).ceil() as usize).max(1);
-    let k_hi = ((spec.f_hi / df).floor() as usize).min(nfft / 2 - 1);
-    if k_lo > k_hi {
-        return Err(format!("この帯 ({} 〜 {} Hz) には、過渡解析の長さと刻みで決まる周波数の点がありません (間隔 {df:.3e} Hz・上限 {:.3e} Hz)。過渡解析を長く (低い帯) か、刻みを細かく (高い帯) してください", spec.f_lo, spec.f_hi, 0.5 / input.dt));
-    }
-    let spectra: Vec<Vec<(f64, f64)>> = input
-        .parts
-        .iter()
-        .map(|p| {
-            let len = p.i.len();
-            let mean = p.i.iter().sum::<f64>() / len as f64;
-            let mut re: Vec<f64> = vec![0.0; nfft];
-            let mut im = vec![0.0; nfft];
-            for (k, v) in p.i.iter().enumerate() {
-                let w = 0.5 - 0.5 * (2.0 * std::f64::consts::PI * k as f64 / (len.max(2) - 1) as f64).cos();
-                re[k] = (v - mean) * w;
-            }
-            fft(&mut re, &mut im);
-            // one-sided peak amplitude (Hann: coherent gain 1/2), as an RMS phasor (÷√2), the power spread of the window (ENBW 1.5)
-            let scale = 4.0 / len as f64 / std::f64::consts::SQRT_2 / 1.5f64.sqrt();
-            (k_lo..=k_hi).map(|k| (re[k] * scale, im[k] * scale)).collect()
-        })
-        .collect();
-    // the strongest bins over all the parts
-    let mut power: Vec<(usize, f64)> = (0..=k_hi - k_lo).map(|b| (b, spectra.iter().map(|s| s[b].0 * s[b].0 + s[b].1 * s[b].1).sum::<f64>())).collect();
-    power.sort_by(|a, b| b.1.total_cmp(&a.1));
-    let top = power.first().map_or(0.0, |p| p.1);
-    if !(top > 0.0) {
-        return Err("この帯に、流れる電流の変化がありません (直流だけか、帯の外)".into());
-    }
-    let bins: Vec<usize> = power.iter().take(spec.max_bins.max(1)).filter(|p| p.1 > 1e-8 * top).map(|p| p.0).collect();
-    let freqs: Vec<f64> = bins.iter().map(|b| (k_lo + b) as f64 * df).collect();
-    let nb = bins.len();
+    // --- the spectrum of each part's current: the strongest bins in the band
+    let series: Vec<&[f64]> = input.parts.iter().map(|p| p.i.as_slice()).collect();
+    let (freqs, spectra) = band_spectra(&series, input.dt, spec.f_lo, spec.f_hi, spec.max_bins, "流れる電流")?;
+    let nb = freqs.len();
 
     // --- the pads' currents per bin, then each piece of copper's
     let conn = crate::drc::connectivity(board);
@@ -224,9 +192,9 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
         let share = 1.0 / pads.len() as f64;
         for q in pads {
             let e = pad_i[k].entry((q.refdes.clone(), q.pin.clone())).or_insert_with(|| vec![(0.0, 0.0); nb]);
-            for (j, &b) in bins.iter().enumerate() {
-                e[j].0 += s[b].0 * share;
-                e[j].1 += s[b].1 * share;
+            for (j, c) in s.iter().enumerate() {
+                e[j].0 += c.0 * share;
+                e[j].1 += c.1 * share;
             }
         }
     }
@@ -444,10 +412,7 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
     sources.sort_by(|a, b| b.peak_db.total_cmp(&a.peak_db));
     // nets that pick noise up: sense / analog classes, and feedback / reference names
     let mut victims = vec![];
-    let quiet = |net: &str| {
-        let u = net.to_ascii_uppercase();
-        board.net_classes.iter().any(|c| matches!(c.role, Role::Sense | Role::Analog) && c.nets.iter().any(|n| n == net)) || ["FB", "SENSE", "REF", "AIN", "ADC"].iter().any(|w| u.contains(w))
-    };
+    let quiet = |net: &str| quiet_net(board, net);
     let cell_db = |p: Point| -> Option<f64> {
         let (i, j) = (((p.x - bx0) / d).floor(), ((p.y - by0) / d).floor());
         (i >= 0.0 && j >= 0.0 && (i as usize) < w && (j as usize) < h).then(|| db[j as usize * w + i as usize]).filter(|v| v.is_finite())
@@ -477,6 +442,54 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
     }
     victims.sort_by(|a, b| b.db.total_cmp(&a.db));
     Ok(NoiseMap { x0: bx0, y0: by0, d, w, h, db, max_db, at, limit_db: limit, area_mm2, sources, slits, victims, freqs })
+}
+
+/// A net that picks noise up easily: of a sense or analog class, or named as a feedback, sense, reference or ADC input (FB, SENSE, REF,
+/// AIN, ADC in the name).
+pub(crate) fn quiet_net(board: &Board, net: &str) -> bool {
+    let u = net.to_ascii_uppercase();
+    board.net_classes.iter().any(|c| matches!(c.role, Role::Sense | Role::Analog) && c.nets.iter().any(|n| n == net)) || ["FB", "SENSE", "REF", "AIN", "ADC"].iter().any(|w| u.contains(w))
+}
+
+/// The spectrum of each series (sampled every `dt`, its mean taken off, a Hann window) at the bins of the band that are strongest over
+/// all of them together (at most `max_bins`): the frequencies, and per series an RMS phasor per bin. `what` names the quantity in the
+/// message when the band has nothing ("流れる電流").
+pub(crate) fn band_spectra(series: &[&[f64]], dt: f64, f_lo: f64, f_hi: f64, max_bins: usize, what: &str) -> Result<(Vec<f64>, Vec<Phasors>), String> {
+    let n = series.iter().map(|s| s.len()).max().unwrap_or(0);
+    let nfft = n.next_power_of_two().max(2);
+    let df = 1.0 / (nfft as f64 * dt);
+    let k_lo = ((f_lo / df).ceil() as usize).max(1);
+    let k_hi = ((f_hi / df).floor() as usize).min(nfft / 2 - 1);
+    if k_lo > k_hi {
+        return Err(format!("この帯 ({f_lo} 〜 {f_hi} Hz) には、過渡解析の長さと刻みで決まる周波数の点がありません (間隔 {df:.3e} Hz・上限 {:.3e} Hz)。過渡解析を長く (低い帯) か、刻みを細かく (高い帯) してください", 0.5 / dt));
+    }
+    let full: Vec<Phasors> = series
+        .iter()
+        .map(|x| {
+            let len = x.len();
+            let mean = x.iter().sum::<f64>() / len.max(1) as f64;
+            let mut re: Vec<f64> = vec![0.0; nfft];
+            let mut im = vec![0.0; nfft];
+            for (k, v) in x.iter().enumerate() {
+                let w = 0.5 - 0.5 * (2.0 * std::f64::consts::PI * k as f64 / (len.max(2) - 1) as f64).cos();
+                re[k] = (v - mean) * w;
+            }
+            fft(&mut re, &mut im);
+            // one-sided peak amplitude (Hann: coherent gain 1/2), as an RMS phasor (÷√2), the power spread of the window (ENBW 1.5)
+            let scale = 4.0 / len.max(1) as f64 / std::f64::consts::SQRT_2 / 1.5f64.sqrt();
+            (k_lo..=k_hi).map(|k| (re[k] * scale, im[k] * scale)).collect()
+        })
+        .collect();
+    let mut power: Vec<(usize, f64)> = (0..=k_hi - k_lo).map(|b| (b, full.iter().map(|s| s[b].0 * s[b].0 + s[b].1 * s[b].1).sum::<f64>())).collect();
+    power.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let top = power.first().map_or(0.0, |p| p.1);
+    if !(top > 0.0) {
+        return Err(format!("この帯に、{what}の変化がありません (直流だけか、帯の外)"));
+    }
+    let bins: Vec<usize> = power.iter().take(max_bins.max(1)).filter(|p| p.1 > 1e-8 * top).map(|p| p.0).collect();
+    let freqs = bins.iter().map(|b| (k_lo + b) as f64 * df).collect();
+    let picked = full.iter().map(|s| bins.iter().map(|&b| s[b]).collect()).collect();
+    Ok((freqs, picked))
 }
 
 /// The field (A/mm per A) of a straight piece of current at `o`: Biot-Savart for a finite line, kept finite inside the copper.
@@ -652,7 +665,7 @@ impl Ord for Node {
 }
 
 /// In-place radix-2 FFT (the length a power of two).
-fn fft(re: &mut [f64], im: &mut [f64]) {
+pub(crate) fn fft(re: &mut [f64], im: &mut [f64]) {
     let n = re.len();
     let mut j = 0;
     for i in 1..n {

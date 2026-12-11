@@ -152,9 +152,9 @@ impl SchEditor {
         Some((tstop, tstep))
     }
 
-    /// The currents of the last transient run for the board's noise map: what each part puts into each net over the second half
-    /// of the run (past the start-up); runs it first when there is none yet.
-    pub(crate) fn noise_currents(&mut self) -> Result<pcb_core::noisemap::NoiseInput, String> {
+    /// The currents and voltages of the last transient run for the board's noise maps: what each part puts into each net, and each
+    /// net's voltage, over the second half of the run (past the start-up); runs it first when there is none or the schematic changed.
+    pub(crate) fn noise_inputs(&mut self) -> Result<(pcb_core::noisemap::NoiseInput, pcb_core::efield::EInput), String> {
         if self.tran.as_ref().is_none_or(|t| t.signature != self.signature()) {
             self.run_tran();
         }
@@ -168,7 +168,11 @@ impl SchEditor {
         if parts.is_empty() {
             return Err("過渡解析に電流の流れる部品がありません".into());
         }
-        Ok(pcb_core::noisemap::NoiseInput { dt, parts: parts.into_iter().map(|(refdes, net, i)| pcb_core::noisemap::PartCurrent { refdes, net, i }).collect() })
+        let (dv, nets) = sim_core::net_voltages_tran(&c, tr, 0.5, 0);
+        Ok((
+            pcb_core::noisemap::NoiseInput { dt, parts: parts.into_iter().map(|(refdes, net, i)| pcb_core::noisemap::PartCurrent { refdes, net, i }).collect() },
+            pcb_core::efield::EInput { dt: dv, nets: nets.into_iter().map(|(net, v)| pcb_core::efield::NetVoltage { net, v }).collect() },
+        ))
     }
 
     pub(super) fn run_tran(&mut self) {

@@ -756,6 +756,25 @@ fn board_noisemap_sees_the_plane_and_the_slit() {
     assert_eq!(plane["quiet_nets"][0]["net"], "FB");
 }
 
+/// `board noisemap field=e`: widening the buck converter's SW copper (as for its heat) spreads its electric field and couples it into FB
+/// several times more.
+#[test]
+fn board_noisemap_electric_sees_the_switch_copper() {
+    let map = |file: &str| {
+        let path = format!("{}/../../docs/examples/{file}", env!("CARGO_MANIFEST_DIR"));
+        let (a, ok) = run(&format!("open {path}\ntran 1m 0.1u probe=V(VOUT)\nboard noisemap field=e limit=150\n"));
+        assert!(ok, "{a:?}");
+        a.last().unwrap().clone()
+    };
+    let (plane, wide) = (map("buck_noise_plane.ccproj"), map("buck_noise_sw_pour.ccproj"));
+    assert_eq!(plane["field"], "electric");
+    let sw = |m: &Value| m["nets"].as_array().unwrap().iter().find(|n| n["net"] == "SW").unwrap()["copper_mm2"].as_f64().unwrap();
+    assert!(sw(&wide) > 4.0 * sw(&plane), "{} {}", sw(&wide), sw(&plane));
+    let fb = |m: &Value| m["couplings"].as_array().unwrap().iter().find(|c| c["from"] == "SW" && c["to"] == "FB").unwrap()["pf"].as_f64().unwrap();
+    assert!(fb(&wide) > 3.0 * fb(&plane), "{} {}", fb(&wide), fb(&plane));
+    assert!(wide["area_mm2"].as_f64().unwrap() > 2.0 * plane["area_mm2"].as_f64().unwrap(), "{wide} {plane}");
+}
+
 /// The answer is the field solver's, with εeff, the delay and the closed forms beside it; the finished shape and the mask count, and
 /// ground copper beside the track lowers it. `method=formula` gives the closed forms alone.
 #[test]

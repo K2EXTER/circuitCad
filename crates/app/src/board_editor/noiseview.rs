@@ -1,9 +1,11 @@
-//! The "ノイズの地図" window: the magnetic field the switching currents make near the board (`pcb_core::noisemap`), from the
-//! schematic's transient run, coloured over the board with a line where it reaches the chosen level, the nets that make it with how far it
-//! reaches, the tracks crossing a slit in the plane under them, and the quiet nets in it. The App hands the currents over when the window
-//! asks for them (`take_noise_request`, `run_noise_map`).
+//! The "ノイズの地図" window: the magnetic field the switching currents make near the board (`pcb_core::noisemap`), or the electric field
+//! of the copper whose voltage swings (`pcb_core::efield`), from the schematic's transient run, coloured over the board with a line where
+//! it reaches the chosen level. Magnetic: the nets that make it with how far it reaches, the tracks crossing a slit in the plane under
+//! them, the quiet nets in it. Electric: the swinging nets with their copper area, and the capacitance and noise current from them into
+//! the quiet nets. The App hands the currents and voltages over when the window asks for them (`take_noise_request`, `run_noise_map`).
 
 use super::*;
+use pcb_core::efield::{EFieldMap, EInput};
 use pcb_core::noisemap::{NoiseInput, NoiseMap, NoiseSpec};
 
 /// The bands to choose from: (name, low Hz, high Hz, what it is).
@@ -19,10 +21,14 @@ pub struct NoiseView {
     pub overlay: bool,
     pub band: usize,
     pub spec: NoiseSpec,
-    /// Measure the reach to `limit` (dBµA/m) instead of 20 dB under the strongest field.
+    /// The electric field instead of the magnetic one.
+    pub electric: bool,
+    /// Measure the reach to `limit` (dBµA/m) or `limit_e` (dBµV/m) instead of 20 dB under the strongest field.
     pub fixed_limit: bool,
     pub limit: f64,
+    pub limit_e: f64,
     pub result: Option<Result<NoiseMap, String>>,
+    pub result_e: Option<Result<EFieldMap, String>>,
     request: bool,
     texture: Option<egui::TextureHandle>,
     pub took_ms: f64,
@@ -30,7 +36,7 @@ pub struct NoiseView {
 
 impl Default for NoiseView {
     fn default() -> Self {
-        Self { open: false, overlay: true, band: 0, spec: NoiseSpec::default(), fixed_limit: false, limit: 120.0, result: None, request: false, texture: None, took_ms: 0.0 }
+        Self { open: false, overlay: true, band: 0, spec: NoiseSpec::default(), electric: false, fixed_limit: false, limit: 120.0, limit_e: 150.0, result: None, result_e: None, request: false, texture: None, took_ms: 0.0 }
     }
 }
 
@@ -39,42 +45,59 @@ impl BoardEditor {
         self.noise.open = true;
     }
 
-    /// Whether the window asked for a map (the App then takes the currents from the schematic's transient run).
+    /// Whether the window asked for a map (the App then takes the currents and voltages from the schematic's transient run).
     pub(crate) fn take_noise_request(&mut self) -> bool {
         std::mem::take(&mut self.noise.request)
     }
 
-    /// The map with these currents (or why there are none).
-    pub(crate) fn run_noise_map(&mut self, input: Result<NoiseInput, String>) {
+    /// The map of the chosen field with these currents and voltages (or why there are none).
+    pub(crate) fn run_noise_map(&mut self, input: Result<(NoiseInput, EInput), String>) {
         let t0 = std::time::Instant::now();
         self.noise.texture = None;
         let (lo, hi) = (BANDS[self.noise.band].1, BANDS[self.noise.band].2);
-        let spec = NoiseSpec { f_lo: lo, f_hi: hi, limit_db: self.noise.fixed_limit.then_some(self.noise.limit), ..self.noise.spec };
-        self.noise.result = Some(input.and_then(|i| pcb_core::noisemap::noise_map(&self.board, &i, &spec)));
+        let limit = if self.noise.electric { self.noise.limit_e } else { self.noise.limit };
+        let spec = NoiseSpec { f_lo: lo, f_hi: hi, limit_db: self.noise.fixed_limit.then_some(limit), ..self.noise.spec };
+        if self.noise.electric {
+            self.noise.result_e = Some(input.and_then(|(_, v)| pcb_core::efield::efield_map(&self.board, &v, &spec)));
+        } else {
+            self.noise.result = Some(input.and_then(|(i, _)| pcb_core::noisemap::noise_map(&self.board, &i, &spec)));
+        }
         self.noise.took_ms = t0.elapsed().as_secs_f64() * 1000.0;
         self.noise.overlay = true;
     }
 
-    /// The map over the board (after the copper), with the line where it reaches the level and the slits.
+    /// What the board is painted with: the shown field's map.
+    fn shown_noise(&self) -> Option<Shown> {
+        if self.noise.electric {
+            let Some(Ok(m)) = &self.noise.result_e else { return None };
+            let marks = m.couplings.iter().take(3).map(|c| (c.at, format!("{} ← {}", c.to, c.from))).collect();
+            Some(Shown { x0: m.x0, y0: m.y0, d: m.d, w: m.w, h: m.h, db: m.db.clone(), max_db: m.max_db, limit_db: m.limit_db, unit: "dBµV/m", electric: true, marks })
+        } else {
+            let Some(Ok(m)) = &self.noise.result else { return None };
+            let marks = m.slits.iter().map(|s| (s.at, i18n::tr("スリット").to_string())).collect();
+            Some(Shown { x0: m.x0, y0: m.y0, d: m.d, w: m.w, h: m.h, db: m.db.clone(), max_db: m.max_db, limit_db: m.limit_db, unit: "dBµA/m", electric: false, marks })
+        }
+    }
+
+    /// The map over the board (after the copper), with the line where it reaches the level and the marks (slits, couplings).
     pub(super) fn draw_noise(&mut self, painter: &egui::Painter, rect: Rect) {
         if !self.noise.overlay || !self.noise.open {
             return;
         }
-        let Some(Ok(m)) = &self.noise.result else { return };
+        let Some(m) = self.shown_noise() else { return };
         // colours from 40 dB under the strongest to the strongest
         let (lo, hi) = (m.max_db - 40.0, m.max_db);
         if self.noise.texture.is_none() {
             let mut img = egui::ColorImage::new([m.w, m.h], vec![Color32::TRANSPARENT; m.w * m.h]);
             for (c, v) in m.db.iter().enumerate() {
                 if v.is_finite() && *v > lo {
-                    let [r, g, b] = noise_color((v - lo) / (hi - lo));
+                    let [r, g, b] = noise_color((v - lo) / (hi - lo), m.electric);
                     let (i, j) = (c % m.w, m.h - 1 - c / m.w);
                     img.pixels[j * m.w + i] = Color32::from_rgba_unmultiplied(r, g, b, 160);
                 }
             }
             self.noise.texture = Some(painter.ctx().load_texture("noise_map", img, egui::TextureOptions::LINEAR));
         }
-        let Some(Ok(m)) = &self.noise.result else { return };
         let Some(tex) = &self.noise.texture else { return };
         let a = self.to_screen(rect, Point::new(m.x0, m.y0 + m.h as f64 * m.d));
         let b = self.to_screen(rect, Point::new(m.x0 + m.w as f64 * m.d, m.y0));
@@ -97,21 +120,24 @@ impl BoardEditor {
             }
         }
         let font = crate::theme::canvas_font(painter, 13.0);
-        for s in &m.slits {
-            let p = self.to_screen(rect, s.at);
-            painter.circle_stroke(p, 9.0, egui::Stroke::new(2.0, Color32::from_rgb(255, 80, 200)));
-            painter.text(p + egui::vec2(11.0, -11.0), egui::Align2::LEFT_BOTTOM, i18n::tr("スリット"), font.clone(), Color32::from_rgb(255, 80, 200));
+        // magenta on the blues, mint green on the purples
+        let mark = if m.electric { Color32::from_rgb(90, 255, 170) } else { Color32::from_rgb(255, 80, 200) };
+        for (at, text) in &m.marks {
+            let p = self.to_screen(rect, *at);
+            painter.circle_stroke(p, 9.0, egui::Stroke::new(2.0, mark));
+            painter.text(p + egui::vec2(11.0, -11.0), egui::Align2::LEFT_BOTTOM, text, font.clone(), mark);
         }
         // the scale, at the canvas's bottom left
         let bar = Rect::from_min_size(Pos2::new(rect.left() + 56.0, rect.bottom() - 34.0), egui::vec2(160.0, 10.0));
         for k in 0..32 {
-            let [r, g, b] = noise_color(k as f64 / 31.0);
+            let [r, g, b] = noise_color(k as f64 / 31.0, m.electric);
             let x0 = bar.left() + bar.width() * k as f32 / 32.0;
             painter.rect_filled(Rect::from_min_size(Pos2::new(x0, bar.top()), egui::vec2(bar.width() / 32.0 + 0.5, bar.height())), 0.0, Color32::from_rgb(r, g, b));
         }
         painter.text(Pos2::new(bar.left(), bar.top() - 2.0), egui::Align2::LEFT_BOTTOM, format!("{lo:.0}"), font.clone(), Color32::WHITE);
-        painter.text(Pos2::new(bar.right(), bar.top() - 2.0), egui::Align2::RIGHT_BOTTOM, format!("{hi:.0} dBµA/m"), font.clone(), Color32::WHITE);
-        painter.text(Pos2::new(bar.right() + 8.0, bar.center().y), egui::Align2::LEFT_CENTER, i18n::trf!("ノイズの地図 (磁界)・黄色い線 = {:.0} dBµA/m", m.limit_db), font, Color32::WHITE);
+        painter.text(Pos2::new(bar.right(), bar.top() - 2.0), egui::Align2::RIGHT_BOTTOM, format!("{hi:.0} {}", m.unit), font.clone(), Color32::WHITE);
+        let label = if m.electric { i18n::trf!("ノイズの地図 (電界)・黄色い線 = {:.0} dBµV/m", m.limit_db) } else { i18n::trf!("ノイズの地図 (磁界)・黄色い線 = {:.0} dBµA/m", m.limit_db) };
+        painter.text(Pos2::new(bar.right() + 8.0, bar.center().y), egui::Align2::LEFT_CENTER, label, font, Color32::WHITE);
     }
 
     pub fn noise_window(&mut self, ctx: &egui::Context) {
@@ -119,8 +145,24 @@ impl BoardEditor {
             return;
         }
         let mut open = true;
-        egui::Window::new(i18n::tr("ノイズの地図 (磁界)")).id(egui::Id::new("noise_window")).open(&mut open).default_width(500.0).default_pos([(ctx.content_rect().right() - 540.0).max(420.0), 120.0]).show(ctx, |ui| {
-            ui.label(egui::RichText::new(i18n::tr("回路図の過渡解析の電流が、基板の配線を流れて作る磁界を、基板の上の高さで計算します。電流の輪が大きいほど、磁界は強く遠くまで届きます。隣の層のベタ (GND) は配線の真下に戻りの電流を流して輪を小さくし、ベタの切れ目 (スリット) をまたぐと戻りの電流が回り道をして輪が大きくなります")).small());
+        egui::Window::new(i18n::tr("ノイズの地図")).id(egui::Id::new("noise_window")).open(&mut open).default_width(500.0).default_pos([(ctx.content_rect().right() - 540.0).max(420.0), 120.0]).show(ctx, |ui| {
+            let bar = crate::widgets::segment_bar(ui, &[("磁界 (電流の輪)", None), ("電界 (電圧の変わる銅)", None)], Some(self.noise.electric as usize));
+            if bar[0].clicked() && self.noise.electric {
+                self.noise.electric = false;
+                self.noise.texture = None;
+            }
+            if bar[1].clicked() && !self.noise.electric {
+                self.noise.electric = true;
+                self.noise.texture = None;
+            }
+            bar[0].clone().on_hover_text(i18n::tr("電流が速く変わる所 (スイッチ・ダイオード・入力のコンデンサの輪) の磁界。近くのコイル・配線の輪に雑音の電圧を作ります"));
+            bar[1].clone().on_hover_text(i18n::tr("電圧が速く変わる銅 (スイッチの出力・ヒートシンクのタブ) の電界。近くのインピーダンスの高い線 (帰還・アナログの入力) に、容量を通して雑音の電流を入れます"));
+            let about = if self.noise.electric {
+                "回路図の過渡解析のネットの電圧で、電圧の変わる銅が作る電界を、基板の上の高さで計算します。銅を小さく分け、GND の銅とベタは 0 V として電荷を解くので、ベタは電界を止め、間の GND の線は盾になります。雑音を拾いやすいネット (帰還・基準・アナログ) へは、結合の容量 (pF) と入る雑音の電流も出します"
+            } else {
+                "回路図の過渡解析の電流が、基板の配線を流れて作る磁界を、基板の上の高さで計算します。電流の輪が大きいほど、磁界は強く遠くまで届きます。隣の層のベタ (GND) は配線の真下に戻りの電流を流して輪を小さくし、ベタの切れ目 (スリット) をまたぐと戻りの電流が回り道をして輪が大きくなります"
+            };
+            ui.label(egui::RichText::new(i18n::tr_dyn(about)).small());
             ui.horizontal(|ui| {
                 ui.label(i18n::tr("帯"));
                 egui::ComboBox::from_id_salt("noise_band").selected_text(BANDS[self.noise.band].0).show_ui(ui, |ui| {
@@ -130,22 +172,31 @@ impl BoardEditor {
                 });
                 ui.label(i18n::tr("高さ"));
                 ui.add(egui::DragValue::new(&mut self.noise.spec.height_mm).range(0.5..=50.0).speed(0.1).suffix(" mm"))
-                    .on_hover_text(i18n::tr("基板の面から測る高さ。近くで測る磁界のプローブを、基板の上に持つ高さです。近いほど配線 1 本ずつの形が、遠いほど電流の輪の大きさが効きます"));
-                ui.checkbox(&mut self.noise.spec.bottom, i18n::tr("裏面の側")).on_hover_text(i18n::tr("基板の裏面の下で計算します。ベタの層は、その向こうの配線の磁界を隠します"));
+                    .on_hover_text(i18n::tr("基板の面から測る高さ。近くで測るプローブを、基板の上に持つ高さです。近いほど配線 1 本ずつの形が、遠いほど電流の輪や銅の広さが効きます"));
+                ui.checkbox(&mut self.noise.spec.bottom, i18n::tr("裏面の側")).on_hover_text(i18n::tr("基板の裏面の下で計算します。ベタの層は、その向こうの配線の磁界や電界を隠します"));
             });
             ui.horizontal(|ui| {
                 ui.checkbox(&mut self.noise.fixed_limit, i18n::tr("届く範囲の目安"))
                     .on_hover_text(i18n::tr("黄色い線と「届く範囲」を、この強さで測ります。違う基板や配置を比べるときは、同じ値にします。切ると、いちばん強い所より 20 dB 弱い所までを範囲にします"));
                 let why_not = (!self.noise.fixed_limit).then_some("左のチェックを入れると、自分で決めた強さで測れます");
-                crate::widgets::unless(ui, why_not, egui::DragValue::new(&mut self.noise.limit).range(40.0..=200.0).speed(0.5).suffix(" dBµA/m"))
-                    .on_hover_text(i18n::tr("120 dBµA/m は 1 A/m"));
+                if self.noise.electric {
+                    crate::widgets::unless(ui, why_not, egui::DragValue::new(&mut self.noise.limit_e).range(60.0..=240.0).speed(0.5).suffix(" dBµV/m"))
+                        .on_hover_text(i18n::tr("120 dBµV/m は 1 V/m、160 dBµV/m は 100 V/m"));
+                } else {
+                    crate::widgets::unless(ui, why_not, egui::DragValue::new(&mut self.noise.limit).range(40.0..=200.0).speed(0.5).suffix(" dBµA/m"))
+                        .on_hover_text(i18n::tr("120 dBµA/m は 1 A/m"));
+                }
             });
             ui.horizontal(|ui| {
-                if ui.button(i18n::tr("計算する")).on_hover_text(i18n::tr("回路図の最後の過渡解析の、後ろ半分 (立ち上がりのあと) の電流を使います。まだなら回路図の「過渡解析」をスイッチングの周期が何十回か入る長さで実行してください")).clicked() {
+                if ui.button(i18n::tr("計算する")).on_hover_text(i18n::tr("回路図の最後の過渡解析の、後ろ半分 (立ち上がりのあと) の電流と電圧を使います。無いか回路図が変わっていれば先に実行します。過渡解析の長さは、スイッチングの周期が何十回か入るようにしてください")).clicked() {
                     self.noise.request = true;
                 }
-                ui.checkbox(&mut self.noise.overlay, i18n::tr("基板に重ねる")).on_hover_text(i18n::tr("磁界の強さを色で、届く範囲を黄色い線で基板に重ねます"));
+                ui.checkbox(&mut self.noise.overlay, i18n::tr("基板に重ねる")).on_hover_text(i18n::tr("強さを色で、届く範囲を黄色い線で基板に重ねます"));
             });
+            if self.noise.electric {
+                self.efield_results(ui);
+                return;
+            }
             match &self.noise.result {
                 None => {
                     ui.label(egui::RichText::new(i18n::tr("「計算する」を押すと、回路図の過渡解析の電流から地図を作ります")).weak());
@@ -231,18 +282,109 @@ impl BoardEditor {
             self.noise.open = false;
         }
     }
+
+    /// The electric map's answers: the swinging nets and the couplings into the quiet nets.
+    fn efield_results(&mut self, ui: &mut egui::Ui) {
+        match &self.noise.result_e {
+            None => {
+                ui.label(egui::RichText::new(i18n::tr("「計算する」を押すと、回路図の過渡解析の電圧から地図を作ります")).weak());
+            }
+            Some(Err(e)) => {
+                ui.colored_label(crate::theme::error(), e.as_str());
+            }
+            Some(Ok(m)) => {
+                let (flo, fhi) = (m.freqs.iter().cloned().fold(f64::INFINITY, f64::min), m.freqs.iter().cloned().fold(0.0, f64::max));
+                ui.label(i18n::trf!(
+                    "いちばん強い所: {:.0} dBµV/m ({:.1}, {:.1} mm)・{:.0} dBµV/m 以上の面積 {:.0} mm²・周波数 {} 〜 {} の {} 本・銅を {:.1} mm の {} 個に分けて {:.0} ms",
+                    m.max_db,
+                    m.at.x,
+                    m.at.y,
+                    m.limit_db,
+                    m.area_mm2,
+                    fmt_hz(flo),
+                    fmt_hz(fhi),
+                    m.freqs.len(),
+                    m.patch_mm,
+                    m.patches,
+                    self.noise.took_ms
+                ));
+                let mut go: Option<Point> = None;
+                ui.add_space(4.0);
+                ui.strong(i18n::tr("電界を作るネット"));
+                egui::Grid::new("efield_nets").striped(true).show(ui, |ui| {
+                    for h in ["ネット", "強さ", "届く範囲", "電圧", "銅の広さ", ""] {
+                        ui.label(egui::RichText::new(i18n::tr_dyn(h)).small());
+                    }
+                    ui.end_row();
+                    for s in &m.sources {
+                        ui.label(&s.net).on_hover_text(i18n::tr_dyn(&s.hint));
+                        ui.label(format!("{:.0} dB", s.peak_db));
+                        ui.label(format!("{:.1} mm", s.range_mm)).on_hover_text(i18n::tr("このネットの銅から、電界が目安の強さ以上のまま届くいちばん遠い距離"));
+                        ui.label(format!("{}V", sim_core::format_value(s.volts))).on_hover_text(i18n::tr("帯の中の電圧の実効値"));
+                        ui.label(format!("{:.0} mm²", s.copper_mm2)).on_hover_text(i18n::tr("このネットの銅 (パッド・配線・ベタ) の広さ。表と裏の合計"));
+                        if ui.small_button(i18n::tr("見る")).on_hover_text(i18n::tr("いちばん強い所へ移ります")).clicked() {
+                            go = Some(s.at);
+                        }
+                        ui.end_row();
+                    }
+                });
+                if let Some(s) = m.sources.first() {
+                    ui.label(egui::RichText::new(i18n::trf!("{}: {}", s.net, i18n::tr_dyn(&s.hint))).small());
+                }
+                if !m.couplings.is_empty() {
+                    ui.add_space(4.0);
+                    ui.strong(i18n::tr("雑音を拾いやすいネットへの結合"));
+                    for c in &m.couplings {
+                        ui.horizontal(|ui| {
+                            ui.label(i18n::trf!("{} → {}: {:.3} pF・雑音電流 {}A", c.from, c.to, c.pf, sim_core::format_value(c.amps))).on_hover_text(i18n::tr_dyn(&c.hint));
+                            if ui.small_button(i18n::tr("見る")).on_hover_text(i18n::tr("いちばん多く入る所へ移ります")).clicked() {
+                                go = Some(c.at);
+                            }
+                        });
+                    }
+                    if let Some(c) = m.couplings.first() {
+                        ui.label(egui::RichText::new(i18n::tr_dyn(&c.hint)).small());
+                    }
+                }
+                ui.label(egui::RichText::new(i18n::tr("目安です: 回路の GND を遠くの 0 V とし、基板の FR-4 は層の間の誘電率として入れています。部品の本体・ヒートシンク・ケース・ケーブルは入りません。同じ回路で配置や銅の形を変えたときの比べに使います")).small().weak());
+                if let Some(p) = go {
+                    self.pan = Vec2::new(p.x as f32, p.y as f32);
+                    self.zoom = self.zoom.max(12.0);
+                }
+            }
+        }
+    }
+}
+
+/// The map shown on the board, from either field.
+struct Shown {
+    x0: f64,
+    y0: f64,
+    d: f64,
+    w: usize,
+    h: usize,
+    db: Vec<f64>,
+    max_db: f64,
+    limit_db: f64,
+    unit: &'static str,
+    electric: bool,
+    /// Marks with their names: the slits, or where the strongest couplings land.
+    marks: Vec<(Point, String)>,
 }
 
 /// The line where the field reaches the level: yellow, against the blues of the map.
 const LINE: Color32 = Color32::from_rgb(255, 214, 40);
 
-/// The map's colours, 0 (weak) to 1 (strong): navy, blue, cyan, pale mint. Cold colours, so the map is not taken for the heat map's
-/// black-red-yellow; the lightness rises all the way, so it reads in grey and for every colour vision too.
-fn noise_color(f: f64) -> [u8; 3] {
-    const STOPS: [(f64, [f64; 3]); 4] = [(0.0, [18.0, 24.0, 82.0]), (0.4, [36.0, 96.0, 214.0]), (0.75, [40.0, 196.0, 228.0]), (1.0, [210.0, 255.0, 236.0])];
+/// The map's colours, 0 (weak) to 1 (strong). Magnetic: navy, blue, cyan, pale mint; electric: deep purple, violet, lilac, pale
+/// lavender. Cold colours both, so neither is taken for the heat map's black-red-yellow, and apart from each other in a picture; the
+/// lightness rises all the way, so they read in grey and for every colour vision too.
+fn noise_color(f: f64, electric: bool) -> [u8; 3] {
+    const H: [(f64, [f64; 3]); 4] = [(0.0, [18.0, 24.0, 82.0]), (0.4, [36.0, 96.0, 214.0]), (0.75, [40.0, 196.0, 228.0]), (1.0, [210.0, 255.0, 236.0])];
+    const E: [(f64, [f64; 3]); 4] = [(0.0, [38.0, 14.0, 66.0]), (0.4, [118.0, 46.0, 192.0]), (0.75, [190.0, 124.0, 242.0]), (1.0, [246.0, 226.0, 255.0])];
+    let stops = if electric { &E } else { &H };
     let f = f.clamp(0.0, 1.0);
-    let k = STOPS.windows(2).position(|w| f <= w[1].0).unwrap_or(STOPS.len() - 2);
-    let ((f0, a), (f1, b)) = (STOPS[k], STOPS[k + 1]);
+    let k = stops.windows(2).position(|w| f <= w[1].0).unwrap_or(stops.len() - 2);
+    let ((f0, a), (f1, b)) = (stops[k], stops[k + 1]);
     let t = ((f - f0) / (f1 - f0)).clamp(0.0, 1.0);
     [0, 1, 2].map(|i| (a[i] + (b[i] - a[i]) * t).round() as u8)
 }
