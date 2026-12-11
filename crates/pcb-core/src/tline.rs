@@ -10,7 +10,6 @@
 
 use crate::drc::{CopperGraph, PadRef};
 use crate::fieldsolve::{Section, Solved};
-use crate::impedance::Kind;
 use crate::model::{Board, Point, Role, Side};
 
 /// The rise time (ns) assumed for a signal net whose class gives none: the fast edge of a modern microcontroller's pin (an STM32 or
@@ -74,7 +73,8 @@ pub fn rise_of(board: &Board, net: &str) -> Option<(f64, RiseFrom)> {
 
 /// The one-way delay (ps/mm) of a track of `width` on `side` (the field solver; the same question again is answered from memory).
 pub fn delay_ps_mm(board: &Board, side: Side, width: f64) -> f64 {
-    match crate::fieldsolve::solve(&board.stackup, &Section::single(Kind::of(side), width.max(0.01))) {
+    let (kind, s) = board.stackup_on(side);
+    match crate::fieldsolve::solve(&s, &Section::single(kind, width.max(0.01))) {
         Solved::Single(m) => m.delay_ps_mm,
         Solved::Pair { odd, .. } => odd.delay_ps_mm,
     }

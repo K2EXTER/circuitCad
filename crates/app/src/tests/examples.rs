@@ -52,6 +52,31 @@ fn write_example_board() {
     std::fs::write(root.join("rlc_board.pcbjson"), serde_json::to_string_pretty(&*b).unwrap()).unwrap();
 }
 
+/// Generates docs/examples/six_layer_stackup.pcbjson, a six-layer board with a layer table (`pcb_core::layerstack`): ground pours on
+/// In1 and In4, a 50 ohm track on the top and one on In2 (between In1, next to it, and In4, past In3: off the middle), each as wide
+/// as the field solver says for its layer. `cargo test -p app write_stackup_board -- --ignored`
+#[test]
+#[ignore]
+fn write_stackup_board() {
+    use pcb_core::Zone;
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let mut b = pcb_core::Board::new("six_layer_stackup", 40.0, 25.0);
+    b.inner_layers = 4;
+    b.layer_stack = Some(pcb_core::layerstack::LayerStack::typical(6));
+    for side in [Side::Inner(1), Side::Inner(4)] {
+        // (no net: a pour of a net that touches nothing of it would be dropped as an island)
+        b.zones.push(Zone::new("", side, vec![Point::new(1.0, 1.0), Point::new(39.0, 1.0), Point::new(39.0, 24.0), Point::new(1.0, 24.0)]));
+    }
+    for (side, y) in [(Side::Top, 8.0), (Side::Inner(2), 17.0)] {
+        let (kind, s) = b.stackup_on(side);
+        let w = pcb_core::fieldsolve::width_for(&s, &pcb_core::fieldsolve::Section::single(kind, 0.0), 50.0).unwrap();
+        let w = (w * 1000.0).round() / 1000.0;
+        println!("{side:?}: {w} mm for 50 ohm");
+        b.tracks.push(Track { side, a: Point::new(5.0, y), b: Point::new(35.0, y), width: w });
+    }
+    std::fs::write(root.join("six_layer_stackup.pcbjson"), serde_json::to_string_pretty(&b).unwrap()).unwrap();
+}
+
 /// Writes docs/examples/divider_tolerance.schjson: `cargo test -p app write_divider_example -- --ignored`
 #[test]
 #[ignore]

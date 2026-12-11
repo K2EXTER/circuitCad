@@ -35,6 +35,10 @@ impl BoardEditor {
         }
         self.checkpoint();
         self.board.inner_layers = inner;
+        // a layer table follows the count (the usual stack of that many layers: the old one does not fit)
+        if self.board.layer_stack.is_some() {
+            self.board.layer_stack = Some(pcb_core::layerstack::LayerStack::typical(total.max(2)));
+        }
         if used(self.side) {
             self.side = Side::Top;
         }

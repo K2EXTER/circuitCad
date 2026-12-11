@@ -61,14 +61,15 @@ pub(super) fn width_for_z(ctx: &egui::Context, s: &Stackup, kind: Kind, target: 
 }
 
 /// The layer-stack fields (the left panel's "層構成" and the window's). True when one changed.
-pub(super) fn stackup_fields(ui: &mut egui::Ui, s: &mut Stackup) -> bool {
+/// With a layer table (`table`) the εr, the distances and the copper come from it: only the etch and the mask are asked here.
+pub(super) fn stackup_fields(ui: &mut egui::Ui, s: &mut Stackup, table: bool) -> bool {
     let before = *s;
-    ui.horizontal_wrapped(|ui| {
+    if !table { ui.horizontal_wrapped(|ui| {
         ui.add(egui::DragValue::new(&mut s.er).speed(0.05).range(2.0..=12.0).prefix(i18n::tr("誘電率 "))).on_hover_text(i18n::tr("基板の材料の比誘電率。FR-4 は 4.2〜4.6 ほどで、材料と周波数で変わります"));
         ui.add(egui::DragValue::new(&mut s.height).speed(0.01).range(0.05..=3.0).prefix(i18n::tr("外層から基準面まで ")).suffix(" mm")).on_hover_text(i18n::tr("外層の配線から、その下の銅 (2層基板なら反対の面、4層基板なら隣の内層のベタ) までの距離。2層の 1.6 mm 基板なら約 1.53 mm、4層基板なら 0.1〜0.2 mm ほどです"));
         ui.add(egui::DragValue::new(&mut s.plane_gap).speed(0.01).range(0.1..=3.0).prefix(i18n::tr("内層の上下のベタの間 ")).suffix(" mm")).on_hover_text(i18n::tr("内層の配線を上下から挟む2枚のベタの間の距離 (ストリップライン)"));
         ui.add(egui::DragValue::new(&mut s.copper_um).speed(1.0).range(9.0..=140.0).prefix(i18n::tr("銅箔 ")).suffix(" µm")).on_hover_text(i18n::tr("仕上がりの銅箔の厚さ。1 oz = 35 µm。外層は、めっきを含めた厚さです"));
-    });
+    }); }
     ui.horizontal_wrapped(|ui| {
         ui.add(egui::DragValue::new(&mut s.etch_um).speed(1.0).range(0.0..=100.0).prefix(i18n::tr("エッチングで上が細る ")).suffix(" µm")).on_hover_text(i18n::tr("エッチング (銅を溶かして配線を作る工程) では、銅の上の面が下の面より細く、断面が台形になります。上の辺が下の辺より何 µm 細いか (両側の合計)。1 oz で 25 µm ほどが目安です。描いた線幅は下の辺の幅です。0 なら長方形で計算します"));
         ui.add(egui::DragValue::new(&mut s.mask_um).speed(1.0).range(0.0..=60.0).prefix(i18n::tr("レジスト (基板の上) ")).suffix(" µm")).on_hover_text(i18n::tr("ソルダーレジスト (基板の緑などの膜) の、配線のない所の厚さ。20 µm ほどが目安です。0 ならレジストなしで計算します。外層だけに効きます"));
@@ -88,13 +89,15 @@ pub struct FieldView {
     pub coplanar: bool,
     pub gap: f64,
     pub target: f64,
+    /// The copper layer asked about when the board has a layer table (its planes and materials come from the table).
+    pub layer: Side,
     pending: Option<(String, std::sync::mpsc::Receiver<FieldMap>)>,
     picture: Option<(String, egui::TextureHandle, Picture)>,
 }
 
 impl Default for FieldView {
     fn default() -> Self {
-        Self { open: false, inner: false, width: 0.3, pair: false, space: 0.2, coplanar: false, gap: 0.2, target: 50.0, pending: None, picture: None }
+        Self { open: false, inner: false, width: 0.3, pair: false, space: 0.2, coplanar: false, gap: 0.2, target: 50.0, layer: Side::Top, pending: None, picture: None }
     }
 }
 
@@ -108,9 +111,9 @@ struct Picture {
 }
 
 impl FieldView {
-    fn section(&self) -> Section {
+    fn section(&self, kind: Option<Kind>) -> Section {
         Section {
-            kind: if self.inner { Kind::Stripline } else { Kind::Microstrip },
+            kind: kind.unwrap_or(if self.inner { Kind::Stripline } else { Kind::Microstrip }),
             width: self.width,
             space: self.pair.then_some(self.space),
             ground_gap: self.coplanar.then_some(self.gap),
@@ -125,6 +128,7 @@ impl BoardEditor {
         f.open = true;
         f.width = (width * 1000.0).round() / 1000.0;
         f.inner = matches!(side, Side::Inner(_));
+        f.layer = side;
     }
 
     pub fn field_window(&mut self, ctx: &egui::Context) {
@@ -134,10 +138,25 @@ impl BoardEditor {
         let mut open = true;
         egui::Window::new(i18n::tr("断面と電界 (インピーダンス)")).id(egui::Id::new("field_window")).open(&mut open).default_width(640.0).default_pos([420.0, 120.0]).show(ctx, |ui| {
             ui.small(i18n::tr("配線の断面のまわりの電界を、断面を細かい格子に分けて解き (電界ソルバ)、特性インピーダンスを求めます。銅はエッチング後の台形、外層はレジストをかぶった、仕上がりの形で解きます"));
+            let table = self.board.layer_table().is_some();
+            let layers = self.board.copper_layers();
             let fv = &mut self.field_view;
+            if !layers.contains(&fv.layer) {
+                fv.layer = Side::Top;
+            }
             ui.horizontal_wrapped(|ui| {
-                ui.radio_value(&mut fv.inner, false, i18n::tr("外層")).on_hover_text(i18n::tr("表面・裏面の配線。下の銅 (基準面) との間に基板、上は空気とレジスト (マイクロストリップ)"));
-                ui.radio_value(&mut fv.inner, true, i18n::tr("内層")).on_hover_text(i18n::tr("4層以上の基板の内側の配線。上下を2枚のベタに挟まれ、まわりは全部基板 (ストリップライン)"));
+                if table {
+                    egui::ComboBox::from_id_salt("field_layer").selected_text(fv.layer.label()).show_ui(ui, |ui| {
+                        for l in &layers {
+                            ui.selectable_value(&mut fv.layer, *l, l.label());
+                        }
+                    })
+                    .response
+                    .on_hover_text(i18n::tr("配線の層。基準のベタと間の材料は、層構成の表から決まります (外層はいちばん近いベタの上、内層は上下のいちばん近いベタの間。間に信号の層があっても、その先のベタまで)"));
+                } else {
+                    ui.radio_value(&mut fv.inner, false, i18n::tr("外層")).on_hover_text(i18n::tr("表面・裏面の配線。下の銅 (基準面) との間に基板、上は空気とレジスト (マイクロストリップ)"));
+                    ui.radio_value(&mut fv.inner, true, i18n::tr("内層")).on_hover_text(i18n::tr("4層以上の基板の内側の配線。上下を2枚のベタに挟まれ、まわりは全部基板 (ストリップライン)"));
+                }
                 ui.separator();
                 ui.add(egui::DragValue::new(&mut fv.width).speed(0.005).range(0.03..=10.0).prefix(i18n::tr("線幅 ")).suffix(" mm")).on_hover_text(i18n::tr("描いた配線の幅 (銅の下の辺)"));
                 ui.checkbox(&mut fv.pair, i18n::tr("差動ペア")).on_hover_text(i18n::tr("同じ幅の2本を並べ、逆向きの信号を流す (USB・LVDS など)。差動インピーダンスを出します"));
@@ -149,15 +168,29 @@ impl BoardEditor {
                     ui.add(egui::DragValue::new(&mut fv.gap).speed(0.005).range(0.05..=10.0).prefix(i18n::tr("すき間 ")).suffix(" mm")).on_hover_text(i18n::tr("配線の縁から、横の GND の銅までの距離"));
                 }
             });
-            let sec = fv.section();
-            let mut s = self.board.stackup;
+            let (kind, mut s) = if table { self.board.stackup_on(self.field_view.layer) } else { (Kind::of(Side::Top), self.board.stackup) };
+            let sec = self.field_view.section(table.then_some(kind));
+            let before = s;
             egui::CollapsingHeader::new(i18n::tr("層構成 (この基板の値)")).id_salt("field_stackup").default_open(false).show(ui, |ui| {
-                ui.small(i18n::tr("左パネルの「層構成 (層数・材料)」と同じ値です。ここで変えると基板の値も変わります。発注先の公式ページの積層構成に合わせてください"));
-                stackup_fields(ui, &mut s);
+                if table {
+                    ui.small(i18n::tr("誘電率・層の間隔・銅箔は、左パネルの「層構成 (層数・材料)」の層ごとの表から。ここではエッチングとレジストだけを変えられます"));
+                    ui.small(match kind {
+                        Kind::Microstrip => i18n::trf!("この層: 基準のベタまで {:.3} mm、誘電率 {:.2}、銅箔 {:.1} µm", s.height, s.er, s.copper_um),
+                        Kind::Stripline => i18n::trf!("この層: 上下のベタの間 {:.3} mm (下のベタから配線まで {:.3} mm)、誘電率 下 {:.2}・上 {:.2}、銅箔 {:.1} µm", s.plane_gap, s.strip_bottom(), s.er, s.er_up(), s.copper_um),
+                    });
+                } else {
+                    ui.small(i18n::tr("左パネルの「層構成 (層数・材料)」と同じ値です。ここで変えると基板の値も変わります。発注先の公式ページの積層構成に合わせてください"));
+                }
+                stackup_fields(ui, &mut s, table);
             });
-            if s != self.board.stackup {
+            if s != before {
                 self.checkpoint_once();
-                self.board.stackup = s;
+                if table {
+                    let b = &mut self.board.stackup;
+                    (b.etch_um, b.mask_um, b.mask_top_um, b.mask_er) = (s.etch_um, s.mask_um, s.mask_top_um, s.mask_er);
+                } else {
+                    self.board.stackup = s;
+                }
             }
             ui.separator();
             // --- the answer (asked on a thread; the closed forms meanwhile)

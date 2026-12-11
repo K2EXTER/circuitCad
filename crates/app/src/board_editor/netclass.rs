@@ -4,16 +4,38 @@ use super::*;
 use pcb_core::NetClass;
 
 impl BoardEditor {
-    /// The layer stack the impedance is worked out from (`Board.stackup`).
+    /// The layer stack the impedance is worked out from (`Board.stackup`, and the layer table `Board.layer_stack`).
     pub(super) fn panel_stackup(&mut self, ui: &mut egui::Ui) {
-        crate::widgets::section_header(ui, egui::Id::new("board_sec_層構"), false, "層構成 (層数・材料)", "基板の層の数と、材料・層の間隔 (誘電率・層の間隔・銅箔)。インピーダンスの目安に使います", |ui| {
+        let id = egui::Id::new("board_sec_層構");
+        if std::mem::take(&mut self.open_stackup) {
+            let mut st = egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, false);
+            st.set_open(true);
+            st.store(ui.ctx());
+        }
+        crate::widgets::section_header(ui, id, false, "層構成 (層数・材料)", "基板の層の数と、材料・層の間隔 (誘電率・層の間隔・銅箔)。インピーダンスと熱の地図に使います", |ui| {
             self.layer_count_ui(ui);
             ui.separator();
-            ui.small(i18n::tr("基板の材料と、層の間隔です。配線の太さから特性インピーダンスを求める (電界ソルバ) のに使います。初期値は、ふつうの厚さ 1.6 mm の2層基板の値です。発注先の公式ページにある積層構成 (層の間隔・誘電率・銅箔・レジストの厚さ) に直すと、近づきます"));
             let total = self.board.inner_layers as usize + 2;
+            let mut on = self.board.layer_stack.is_some();
+            if ui
+                .checkbox(&mut on, i18n::tr("層ごとに入れる (発注先の積層構成)"))
+                .on_hover_text(i18n::tr("銅箔の層ごとの厚さとベタ (基準面) か、層の間の材料 (コア・プリプレグ) ごとの厚さと誘電率を、発注先の積層構成の表のとおりに入れます。内層の配線が上下のベタの真ん中にない (オフセット)、上と下で材料が違う、外層と隣のベタの間が薄い、などがインピーダンスと熱の地図に入ります。入れはじめは、その層数のよくある 1.6 mm の例です"))
+                .changed()
+            {
+                self.checkpoint_once();
+                self.board.layer_stack = on.then(|| pcb_core::layerstack::LayerStack::typical(total));
+            }
+            if self.board.layer_stack.is_some() {
+                self.layer_table_ui(ui);
+            } else {
+                ui.small(i18n::tr("基板の材料と、層の間隔です。配線の太さから特性インピーダンスを求める (電界ソルバ) のに使います。初期値は、ふつうの厚さ 1.6 mm の2層基板の値です。発注先の公式ページにある積層構成 (層の間隔・誘電率・銅箔・レジストの厚さ) に直すと、近づきます"));
+            }
+            let table = self.board.layer_table().is_some();
             let mut s = self.board.stackup;
-            super::fieldview::stackup_fields(ui, &mut s);
-            match super::fieldview::width_for_z(ui.ctx(), &s, pcb_core::impedance::Kind::Microstrip, 50.0) {
+            super::fieldview::stackup_fields(ui, &mut s, table);
+            let (kind, outer) = self.board.stackup_on(Side::Top);
+            let outer = if table { pcb_core::impedance::Stackup { etch_um: s.etch_um, mask_um: s.mask_um, mask_top_um: s.mask_top_um, mask_er: s.mask_er, ..outer } } else { s };
+            match super::fieldview::width_for_z(ui.ctx(), &outer, kind, 50.0) {
                 Some(Some(w)) => {
                     ui.small(i18n::trf!("この構成で、外層の 50 Ω は、線幅 約 {w:.3} mm です (電界ソルバ)"));
                 }
@@ -30,14 +52,16 @@ impl BoardEditor {
             if ui.button(i18n::tr("断面と電界を見る")).on_hover_text(i18n::tr("配線の断面のまわりの電界を絵で見て、線幅・差動ペア・横の GND からインピーダンス・遅延を求める窓を開きます")).clicked() {
                 self.field_view.open = true;
             }
-            ui.horizontal(|ui| {
-                if ui.button(i18n::tr("この層数の目安を入れる")).on_hover_text(i18n::tr("2層なら、1.6 mm の基板の裏の銅までの距離 (1.53 mm)。4層以上なら、外層と隣のベタの間が薄い (0.2 mm) 例を入れます。層の間隔は発注先ごとに違うので、あくまで例です。公式ページの値に直してください")).clicked() {
-                    s.height = if total > 2 { 0.2 } else { pcb_core::impedance::Stackup::default().height };
-                }
-                if ui.button(i18n::tr("初期値に戻す")).on_hover_text(i18n::tr("ふつうの 1.6 mm・2層基板の値に戻します")).clicked() {
-                    s = pcb_core::impedance::Stackup::default();
-                }
-            });
+            if !table {
+                ui.horizontal(|ui| {
+                    if ui.button(i18n::tr("この層数の目安を入れる")).on_hover_text(i18n::tr("2層なら、1.6 mm の基板の裏の銅までの距離 (1.53 mm)。4層以上なら、外層と隣のベタの間が薄い (0.2 mm) 例を入れます。層の間隔は発注先ごとに違うので、あくまで例です。公式ページの値に直してください")).clicked() {
+                        s.height = if total > 2 { 0.2 } else { pcb_core::impedance::Stackup::default().height };
+                    }
+                    if ui.button(i18n::tr("初期値に戻す")).on_hover_text(i18n::tr("ふつうの 1.6 mm・2層基板の値に戻します")).clicked() {
+                        s = pcb_core::impedance::Stackup::default();
+                    }
+                });
+            }
             if s != self.board.stackup {
                 self.checkpoint_once();
                 self.board.stackup = s;

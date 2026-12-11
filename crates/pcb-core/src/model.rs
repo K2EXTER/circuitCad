@@ -808,6 +808,9 @@ pub struct Board {
     /// What the impedance of a track depends on besides its width (not written when it is the default).
     #[serde(default, skip_serializing_if = "is_default_stackup")]
     pub stackup: crate::impedance::Stackup,
+    /// The layer stack layer by layer (copper, planes, cores and prepregs: `layerstack`); `None` for the simple `stackup`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub layer_stack: Option<crate::layerstack::LayerStack>,
     /// Parts (by reference designator) that were fixed in place: the editor does not move, turn or flip them.
     #[serde(default)]
     pub locked_parts: Vec<String>,
@@ -979,6 +982,7 @@ impl Board {
             notes: vec![],
             measures: vec![],
             stackup: Default::default(),
+            layer_stack: None,
             locked_parts: vec![],
             inner_layers: 0,
             diff_pairs: vec![],

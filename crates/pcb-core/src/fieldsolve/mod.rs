@@ -102,7 +102,7 @@ static MEMO: std::sync::Mutex<Option<std::collections::HashMap<Vec<u64>, Solved>
 fn memo_key(s: &Stackup, sec: &Section) -> Vec<u64> {
     let f = |x: f64| x.to_bits();
     vec![
-        f(s.er), f(s.height), f(s.plane_gap), f(s.copper_um), f(s.etch_um), f(s.mask_um), f(s.mask_top_um), f(s.mask_er),
+        f(s.er), f(s.height), f(s.plane_gap), f(s.copper_um), f(s.etch_um), f(s.mask_um), f(s.mask_top_um), f(s.mask_er), f(s.strip_below), f(s.er_above),
         sec.kind as u64, f(sec.width), sec.space.map_or(u64::MAX, f), sec.ground_gap.map_or(u64::MAX, f),
     ]
 }
@@ -387,8 +387,13 @@ fn shapes(s: &Stackup, sec: &Section, bigger: Option<(f64, f64)>) -> Shapes {
         }
         Kind::Stripline => {
             let b = ymax;
-            ty0 = (b - t) / 2.0;
+            ty0 = Stackup { plane_gap: b, ..*s }.strip_bottom();
             eps.push((Rect::new(0.0, xmax, 0.0, b), s.er));
+            // off the middle, a nearer plane is a finer feature; another material above the track (the prepreg around it)
+            feats.extend([ty0, b - ty0 - t].into_iter().filter(|x| *x > 1e-6));
+            if s.er_up() != s.er {
+                eps.push((Rect::new(0.0, xmax, ty0, b), s.er_up()));
+            }
         }
     }
     copper.push((etched(x0, x1, ty0, ty0 + t), 1.0));
@@ -614,5 +619,26 @@ mod tests {
         let j = m.ys.iter().position(|y| (*y - 1.53).abs() < 1e-9).unwrap();
         assert!((m.v[j * nx] - 1.0).abs() < 1e-6, "the middle of the track: {}", m.v[j * nx]);
         assert!(m.v.iter().all(|v| (-1e-9..=1.0 + 1e-9).contains(v)));
+    }
+
+    #[test]
+    fn a_track_off_the_middle_and_a_prepreg_above_it() {
+        let s = Stackup { er: 4.6, plane_gap: 0.6, copper_um: 17.5, etch_um: 0.0, ..Default::default() };
+        let w = 0.15;
+        let mid = single_ended(&s, Kind::Stripline, w);
+        let half = (0.6 - 0.0175) / 2.0;
+        // the middle given as a distance is the same section
+        let named = single_ended(&Stackup { strip_below: half, ..s }, Kind::Stripline, w);
+        assert!(close(named, mid, 1e-3), "{named} {mid}");
+        // nearer the plane under it: more capacitance, less impedance; the closed form within 10 %
+        let off = Stackup { strip_below: 0.12, ..s };
+        let z_off = single_ended(&off, Kind::Stripline, w);
+        let formula = crate::impedance::single_ended(&off, Kind::Stripline, w);
+        assert!(z_off < 0.95 * mid, "{z_off} {mid}");
+        assert!(close(formula, z_off, 0.1), "formula {formula}, solver {z_off}");
+        // a lower εr above the track: between the two materials' answers
+        let mixed = single_ended(&Stackup { er_above: 3.6, ..off }, Kind::Stripline, w);
+        let all_low = single_ended(&Stackup { er: 3.6, ..off }, Kind::Stripline, w);
+        assert!(mixed > z_off && mixed < all_low, "{z_off} < {mixed} < {all_low}");
     }
 }

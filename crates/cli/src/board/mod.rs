@@ -56,6 +56,7 @@ impl Session {
             "layers" => self.board_layers(rest),
             "move" => self.board_move(rest),
             "impedance" => self.board_impedance(rest),
+            "stackup" => self.board_stackup(rest),
             "class" => self.board_class(rest),
             "break" => self.board_break(rest),
             "health" => self.board_health(rest),

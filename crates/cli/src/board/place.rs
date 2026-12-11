@@ -139,7 +139,11 @@ impl Session {
             return Err(format!("{total} layers would drop {lost} track(s)/zone(s) on the inner layers that go away: remove them first"));
         }
         board.inner_layers = inner;
-        Ok(obj(json!({"layers": total})))
+        // a layer table follows the count (the usual stack of that many layers)
+        if board.layer_stack.is_some() {
+            board.layer_stack = Some(pcb_core::layerstack::LayerStack::typical(total));
+        }
+        Ok(obj(json!({"layers": total, "layer_table_reset": board.layer_stack.is_some()})))
     }
 
     pub(super) fn board_move(&mut self, rest: &[String]) -> Res {

@@ -36,6 +36,81 @@ impl Session {
         Ok(obj(json!({"nets": list, "count": rows.len(), "open": rows.iter().map(|r| r.open).sum::<usize>()})))
     }
 
+    pub(super) fn board_stackup(&mut self, rest: &[String]) -> Res {
+        // the layer table (`pcb_core::layerstack`): each copper layer's thickness and plane, each insulating layer's thickness, εr, kind
+        //   board stackup                                  -> the table and what a track on each layer runs over (its 50 ohm width)
+        //   board stackup typical | off                    -> the usual 1.6 mm stack of this many layers / no table (the simple stack-up)
+        //   board stackup copper=LAYER [um=17.5] [plane=on|off]
+        //   board stackup gap=N [mm=0.2] [er=4.4] [kind=core|prepreg]   (N from 1: between the N-th and the next copper layer)
+        let usage = "board stackup [typical|off] | copper=LAYER [um=] [plane=on|off] | gap=N [mm=] [er=] [kind=core|prepreg]";
+        let (words, kv) = options(rest);
+        let board = self.board_mut()?;
+        let total = board.inner_layers as usize + 2;
+        match words.first().map(|w| w.as_str()) {
+            Some("typical") => board.layer_stack = Some(pcb_core::layerstack::LayerStack::typical(total)),
+            Some("off") => board.layer_stack = None,
+            Some(_) => return Err(usage.into()),
+            None => {}
+        }
+        let positive = |k: &str, v: &str| v.parse::<f64>().ok().filter(|x| x.is_finite() && *x > 0.0).ok_or_else(|| format!("{k}={v}: a number above 0 is expected"));
+        if let Some(l) = opt(&kv, "copper") {
+            let side = pcb_core::model::Side::from_key(l).filter(|s| board.copper_layers().contains(s)).ok_or_else(|| format!("copper={l}: a copper layer of this board (top, inner1 ..., bottom)"))?;
+            let i = pcb_core::layerstack::layer_index(side, board.inner_layers);
+            let t = board.layer_stack.get_or_insert_with(|| pcb_core::layerstack::LayerStack::typical(total));
+            if let Some(v) = opt(&kv, "um") {
+                t.copper[i].um = positive("um", v)?;
+            }
+            match opt(&kv, "plane") {
+                Some("on" | "1" | "yes") => t.copper[i].plane = true,
+                Some("off" | "0" | "no") => t.copper[i].plane = false,
+                Some(o) => return Err(format!("plane={o}: use on or off")),
+                None => {}
+            }
+        } else if let Some(g) = opt(&kv, "gap") {
+            let n = g.parse::<usize>().ok().filter(|n| (1..total).contains(n)).ok_or_else(|| format!("gap={g}: 1 to {} (the insulating layers from the top)", total - 1))?;
+            let t = board.layer_stack.get_or_insert_with(|| pcb_core::layerstack::LayerStack::typical(total));
+            let d = &mut t.dielectric[n - 1];
+            if let Some(v) = opt(&kv, "mm") {
+                d.mm = positive("mm", v)?;
+            }
+            if let Some(v) = opt(&kv, "er") {
+                d.er = v.parse::<f64>().ok().filter(|x| x.is_finite() && *x >= 1.0).ok_or_else(|| format!("er={v}: a permittivity of 1 or more"))?;
+            }
+            match opt(&kv, "kind") {
+                Some("core") => d.prepreg = false,
+                Some("prepreg") => d.prepreg = true,
+                Some(o) => return Err(format!("kind={o}: use core or prepreg")),
+                None => {}
+            }
+        }
+        let Some(t) = board.layer_table().cloned() else {
+            let s = board.stackup;
+            let stale = board.layer_stack.as_ref().map(|t| t.copper.len());
+            return Ok(obj(json!({"table": false, "stale_table_layers": stale, "stackup": {"er": s.er, "height": s.height, "gap": s.plane_gap, "copper_um": s.copper_um}})));
+        };
+        let layers: Vec<Value> = board
+            .copper_layers()
+            .iter()
+            .enumerate()
+            .map(|(i, side)| {
+                let c = t.copper[i];
+                let mut o = json!({"layer": side.key(), "um": c.um, "plane": c.plane});
+                if let Some((kind, s)) = t.stackup_for(&board.stackup, i) {
+                    let w = pcb_core::fieldsolve::width_for(&s, &pcb_core::fieldsolve::Section::single(kind, 0.0), 50.0);
+                    o["track"] = match kind {
+                        pcb_core::impedance::Kind::Microstrip => json!({"kind": "microstrip", "height_mm": s.height, "er": s.er, "width_50_ohm": w}),
+                        pcb_core::impedance::Kind::Stripline => {
+                            json!({"kind": "stripline", "planes_apart_mm": s.plane_gap, "above_lower_plane_mm": s.strip_bottom(), "er_below": s.er, "er_above": s.er_up(), "width_50_ohm": w})
+                        }
+                    };
+                }
+                o
+            })
+            .collect();
+        let gaps: Vec<Value> = t.dielectric.iter().enumerate().map(|(n, d)| json!({"gap": n + 1, "mm": d.mm, "er": d.er, "kind": if d.prepreg { "prepreg" } else { "core" }})).collect();
+        Ok(obj(json!({"table": true, "total_mm": t.total_mm(), "layers": layers, "gaps": gaps})))
+    }
+
     pub(super) fn board_impedance(&mut self, rest: &[String]) -> Res {
         // the impedance of a track and the width for a wanted one, from the field solver (the finished copper, the mask):
         //   board impedance [er=4.5] [height=1.53] [gap=0.36] [copper=35] [etch=25] [mask=20] [mask_top=10] [mask_er=3.8]
@@ -69,10 +144,16 @@ impl Session {
                 *field = v;
             }
         }
-        let kind = match opt(&kv, "layer") {
-            Some("inner") => pcb_core::impedance::Kind::Stripline,
-            Some("outer") | None => pcb_core::impedance::Kind::Microstrip,
-            Some(o) => return Err(format!("layer={o}: use outer or inner")),
+        // the layer: outer / inner, or one by name (top, inner1 ... bottom); with a layer table its planes and materials come from it
+        let side = match opt(&kv, "layer") {
+            Some("outer") | None => pcb_core::model::Side::Top,
+            Some("inner") => pcb_core::model::Side::Inner(1),
+            Some(o) => pcb_core::model::Side::from_key(o).filter(|s| board.copper_layers().contains(s) || board.layer_table().is_none()).ok_or_else(|| format!("layer={o}: use outer, inner or a copper layer of this board (top, inner1 ..., bottom)"))?,
+        };
+        let (kind, s) = if board.layer_table().is_some() && board.copper_layers().contains(&side) {
+            board.stackup_on(side)
+        } else {
+            (pcb_core::impedance::Kind::of(side), board.stackup)
         };
         let field = match opt(&kv, "method") {
             Some("field") | None => true,
@@ -83,12 +164,11 @@ impl Session {
         if ground_gap.is_some() && !field {
             return Err("ground_gap= needs method=field: the closed forms have no ground beside the track".into());
         }
-        let s = board.stackup;
         let sec = fs::Section { kind, width: 0.0, space: None, ground_gap };
         let round = |x: f64| (x * 1000.0).round() / 1000.0;
         let (width, space, target, diff) = (get("width")?, get("space")?, get("target")?, get("diff")?);
         let mut out = json!({"layer": kind.label(), "method": if field { "field" } else { "formula" },
-            "stackup": {"er": s.er, "height": s.height, "gap": s.plane_gap, "copper_um": s.copper_um, "etch_um": s.etch_um, "mask_um": s.mask_um, "mask_top_um": s.mask_top_um, "mask_er": s.mask_er}});
+            "stackup": {"er": s.er, "height": s.height, "gap": s.plane_gap, "copper_um": s.copper_um, "etch_um": s.etch_um, "mask_um": s.mask_um, "mask_top_um": s.mask_top_um, "mask_er": s.mask_er, "track_above_plane_mm": (kind == pcb_core::impedance::Kind::Stripline).then(|| s.strip_bottom()), "er_above": s.er_up()}, "from_layer_table": board.layer_table().is_some()});
         let m = out.as_object_mut().unwrap();
         if let Some(g) = ground_gap {
             m.insert("ground_gap".into(), json!(g));

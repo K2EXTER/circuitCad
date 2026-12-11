@@ -29,11 +29,28 @@ pub struct Stackup {
     pub mask_um: f64,
     pub mask_top_um: f64,
     pub mask_er: f64,
+    /// An inner layer's track off the middle (from the layer table, `layerstack`): the distance (mm) from the plane under it to the
+    /// track's bottom; 0 for the middle.
+    pub strip_below: f64,
+    /// εr of the material above an inner layer's track (the prepreg around it, when it differs from the core under it); 0 for `er`.
+    pub er_above: f64,
+}
+
+impl Stackup {
+    /// Where an inner layer's track starts (mm above the plane under it): `strip_below`, or the middle.
+    pub fn strip_bottom(&self) -> f64 {
+        let t = self.copper_um / 1000.0;
+        if self.strip_below > 0.0 { self.strip_below.min((self.plane_gap - t).max(0.0)) } else { (self.plane_gap - t).max(0.0) / 2.0 }
+    }
+    /// εr above an inner layer's track.
+    pub fn er_up(&self) -> f64 {
+        if self.er_above > 0.0 { self.er_above } else { self.er }
+    }
 }
 
 impl Default for Stackup {
     fn default() -> Self {
-        Self { er: 4.5, height: 1.53, plane_gap: 0.36, copper_um: 35.0, etch_um: 25.0, mask_um: 20.0, mask_top_um: 10.0, mask_er: 3.8 }
+        Self { er: 4.5, height: 1.53, plane_gap: 0.36, copper_um: 35.0, etch_um: 25.0, mask_um: 20.0, mask_top_um: 10.0, mask_er: 3.8, strip_below: 0.0, er_above: 0.0 }
     }
 }
 
@@ -82,8 +99,14 @@ pub fn single_ended(s: &Stackup, kind: Kind, width: f64) -> f64 {
             }
         }
         Kind::Stripline => {
-            let b = s.plane_gap;
-            60.0 / s.er.sqrt() * (4.0 * b / (0.67 * std::f64::consts::PI * (0.8 * width + t))).ln()
+            // off the middle: two symmetric striplines (each plane as far as the track is from it) in parallel (Cohn), the εr the
+            // mean of the two sides by thickness
+            let below = s.strip_bottom();
+            let above = (s.plane_gap - t - below).max(1e-4);
+            let er = (s.er * below + s.er_up() * above) / (below + above).max(1e-9);
+            let z = |b: f64| 60.0 / er.sqrt() * (4.0 * b / (0.67 * std::f64::consts::PI * (0.8 * width + t))).ln();
+            let (z1, z2) = (z(2.0 * below.max(1e-4) + t), z(2.0 * above + t));
+            2.0 * z1 * z2 / (z1 + z2)
         }
     }
 }
@@ -172,7 +195,8 @@ pub fn check_targets(board: &Board, tolerance: f64) -> Vec<ImpedanceIssue> {
                 if crate::current::is_excepted(board, net, i) {
                     continue;
                 }
-                let z = crate::fieldsolve::single_ended(&board.stackup, Kind::of(t.side), t.width);
+                let (kind, s) = board.stackup_on(t.side);
+                let z = crate::fieldsolve::single_ended(&s, kind, t.width);
                 if (z - target).abs() / target > tolerance && worst.is_none_or(|w| (z - target).abs() > (w.0 - target).abs()) {
                     worst = Some((z, t.width, t.a));
                 }

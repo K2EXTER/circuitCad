@@ -190,7 +190,8 @@ fn bbox(b: &Board) -> BBox {
 fn validate(b: &Board) {
     let bb = bbox(b);
     let files = export::fab_files(b);
-    assert_eq!(files.len(), 9);
+    // one Gerber per inner layer besides the two-layer set
+    assert_eq!(files.len(), 9 + b.inner_layers as usize, "{:?}", files.iter().map(|f| &f.0).collect::<Vec<_>>());
     let mut flashes = 0;
     for (name, data) in &files {
         if name.ends_with(".DRL") {

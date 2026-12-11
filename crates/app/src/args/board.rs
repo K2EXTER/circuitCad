@@ -53,6 +53,10 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     if a.has("--board-view-open") {
         app.board_ed.open_view_box = true;
     }
+    // --stackup: the panel's "層構成 (層数・材料)" unfolded (the layer table when the board has one)
+    if a.has("--stackup") {
+        app.board_ed.open_stackup_section();
+    }
     // --select-board text:N | label:R1 | silk:N | R1 | R1,R2,R3: something on the board picked (its settings in the panel), or several
     // parts (the align buttons)
     if let Some(w) = a.val("--select-board") {
@@ -111,6 +115,12 @@ pub(super) fn apply(app: &mut App, a: &Args) {
                 f.coplanar = true;
                 f.width = 1.0;
                 f.gap = 0.2;
+            }
+            // a copper layer by name (top, inner2 ...): the layer asked about when the board has a layer table
+            Some(k) if pcb_core::Side::from_key(k).is_some() => {
+                let side = pcb_core::Side::from_key(k).unwrap();
+                f.layer = side;
+                f.inner = side.is_inner();
             }
             _ => {}
         }

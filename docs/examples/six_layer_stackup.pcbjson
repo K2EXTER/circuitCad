@@ -1,0 +1,223 @@
+{
+  "name": "six_layer_stackup",
+  "outline": [
+    {
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "x": 40.0,
+      "y": 0.0
+    },
+    {
+      "x": 40.0,
+      "y": 25.0
+    },
+    {
+      "x": 0.0,
+      "y": 25.0
+    }
+  ],
+  "tracks": [
+    {
+      "side": "Top",
+      "a": {
+        "x": 5.0,
+        "y": 8.0
+      },
+      "b": {
+        "x": 35.0,
+        "y": 8.0
+      },
+      "width": 0.343
+    },
+    {
+      "side": {
+        "Inner": 2
+      },
+      "a": {
+        "x": 5.0,
+        "y": 17.0
+      },
+      "b": {
+        "x": 35.0,
+        "y": 17.0
+      },
+      "width": 0.401
+    }
+  ],
+  "pads": [],
+  "vias": [],
+  "holes": [],
+  "silk": [],
+  "parts": [],
+  "texts": [],
+  "zones": [
+    {
+      "net": "",
+      "side": {
+        "Inner": 1
+      },
+      "shapes": [
+        {
+          "shape": {
+            "verts": [
+              {
+                "p": {
+                  "x": 1.0,
+                  "y": 1.0
+                }
+              },
+              {
+                "p": {
+                  "x": 39.0,
+                  "y": 1.0
+                }
+              },
+              {
+                "p": {
+                  "x": 39.0,
+                  "y": 24.0
+                }
+              },
+              {
+                "p": {
+                  "x": 1.0,
+                  "y": 24.0
+                }
+              }
+            ]
+          },
+          "op": "Add"
+        }
+      ],
+      "clearance": 0.3,
+      "thermal": true,
+      "thermal_gap": 0.3,
+      "spoke_width": 0.3,
+      "remove_islands": false
+    },
+    {
+      "net": "",
+      "side": {
+        "Inner": 4
+      },
+      "shapes": [
+        {
+          "shape": {
+            "verts": [
+              {
+                "p": {
+                  "x": 1.0,
+                  "y": 1.0
+                }
+              },
+              {
+                "p": {
+                  "x": 39.0,
+                  "y": 1.0
+                }
+              },
+              {
+                "p": {
+                  "x": 39.0,
+                  "y": 24.0
+                }
+              },
+              {
+                "p": {
+                  "x": 1.0,
+                  "y": 24.0
+                }
+              }
+            ]
+          },
+          "op": "Add"
+        }
+      ],
+      "clearance": 0.3,
+      "thermal": true,
+      "thermal_gap": 0.3,
+      "spoke_width": 0.3,
+      "remove_islands": false
+    }
+  ],
+  "footprints": [],
+  "net_currents": {},
+  "layer_stack": {
+    "copper": [
+      {
+        "um": 35.0,
+        "plane": false
+      },
+      {
+        "um": 17.5,
+        "plane": true
+      },
+      {
+        "um": 17.5,
+        "plane": false
+      },
+      {
+        "um": 17.5,
+        "plane": false
+      },
+      {
+        "um": 17.5,
+        "plane": true
+      },
+      {
+        "um": 35.0,
+        "plane": false
+      }
+    ],
+    "dielectric": [
+      {
+        "mm": 0.2,
+        "er": 4.4,
+        "prepreg": true
+      },
+      {
+        "mm": 0.35333333333333333,
+        "er": 4.6,
+        "prepreg": false
+      },
+      {
+        "mm": 0.35333333333333333,
+        "er": 4.4,
+        "prepreg": true
+      },
+      {
+        "mm": 0.35333333333333333,
+        "er": 4.6,
+        "prepreg": false
+      },
+      {
+        "mm": 0.2,
+        "er": 4.4,
+        "prepreg": true
+      }
+    ]
+  },
+  "locked_parts": [],
+  "inner_layers": 4,
+  "diff_pairs": [],
+  "finish": {
+    "corners": true,
+    "radius": 0.5,
+    "tapers": true,
+    "forks": true,
+    "slots": false
+  },
+  "rules": {
+    "min_track_width": 0.15,
+    "min_clearance": 0.15,
+    "edge_clearance": 0.3,
+    "min_drill": 0.3,
+    "min_annular_ring": 0.13,
+    "mask_expansion": 0.05,
+    "outline_width": 0.1,
+    "min_silk_width": 0.15,
+    "min_silk_text": 0.8
+  }
+}

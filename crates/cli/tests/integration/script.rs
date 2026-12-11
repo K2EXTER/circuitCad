@@ -714,6 +714,26 @@ fn board_impedance_goes_both_ways() {
     assert!(a.iter().any(|v| v["ok"] == false), "{a:?}");
 }
 
+/// `board stackup`: the layer table of a six-layer board, an inner track off the middle of its planes, a plane added next to it (a
+/// narrower 50 ohm track), a thinner prepreg under the top layer, and back to the simple stack-up.
+#[test]
+fn board_stackup_takes_the_layers_one_by_one() {
+    let (a, ok) = run("board new 40 30\nboard layers 6\nboard stackup typical\nboard impedance layer=inner2 target=50\nboard stackup copper=inner3 plane=on\nboard impedance layer=inner2 target=50\nboard stackup gap=1 mm=0.1 er=4.2\nboard stackup off\n");
+    assert!(ok, "{a:?}");
+    let tables: Vec<&Value> = a.iter().filter(|v| v["cmd"] == "board" && v.get("table").is_some()).collect();
+    let t = tables[0];
+    assert!((t["total_mm"].as_f64().unwrap() - 1.6).abs() < 0.03, "{t}");
+    let in2 = &t["layers"][2]["track"];
+    assert_eq!(in2["kind"], "stripline");
+    let (gap, low) = (in2["planes_apart_mm"].as_f64().unwrap(), in2["above_lower_plane_mm"].as_f64().unwrap());
+    assert!(low > 0.6 * gap, "In2 sits near In1, far from In4: {in2}");
+    let widths: Vec<f64> = a.iter().filter(|v| v["cmd"] == "board" && v["from_layer_table"] == true).map(|v| v["width"].as_f64().unwrap()).collect();
+    assert!(widths[1] < widths[0] - 0.01, "In3 a plane: nearer, narrower: {widths:?}");
+    let top = &tables[2]["layers"][0]["track"];
+    assert!((top["height_mm"].as_f64().unwrap() - 0.1).abs() < 1e-9 && (top["er"].as_f64().unwrap() - 4.2).abs() < 1e-9, "{top}");
+    assert_eq!(tables[3]["table"], false);
+}
+
 /// The answer is the field solver's, with εeff, the delay and the closed forms beside it; the finished shape and the mask count, and
 /// ground copper beside the track lowers it. `method=formula` gives the closed forms alone.
 #[test]
