@@ -45,6 +45,7 @@ pub mod timelog;
 pub mod battery;
 pub mod budget;
 pub mod inrush;
+pub mod tran_ratings;
 pub mod meter;
 pub mod audio;
 pub mod sketch;

@@ -535,6 +535,8 @@ struct TranView {
     power: [String; 4],
     /// Ripple current and life of the electrolytic capacitors that give data sheet figures.
     parts: Vec<sim_core::RippleReport>,
+    /// Parts past (or near) a rating for a moment: a kickback, a chattering contact (`sim_core::tran_ratings`).
+    peaks: Vec<sim_core::tran_ratings::PeakIssue>,
     /// The schematic this result was computed from.
     signature: String,
     /// The digital view (logic lanes and buses, `logic_plot`) instead of the analog curves; the supply its thresholds are taken

@@ -237,6 +237,33 @@ impl SchEditor {
                         }
                     });
                 }
+                // a switch's contact in a transient run: when it closes and opens, and how it bounces (sch_core::contact)
+                if let Some((kind, _)) = sim_core::live_logic::switch_of(c) {
+                    let (closes, opens) = if kind == sim_core::live_logic::InputKind::Slide { ("B へ", "A へ戻る") } else { ("閉じる", "開く") };
+                    part_heading(ui, "接点の動き (過渡解析)", "過渡解析の間に、接点を決めた時刻に動かします。本物の接点は、閉じたときも開いたときも 1 ms ほどばたつきます (チャタリング)。コイルを切る接点がばたつくと、そのたびに逆起電力のはね上がりが出ます。リレーの接点も、この押しボタンで代わりに描けます。ほかの解析 (DC動作点・AC など) は、離した状態のままです");
+                    let mut on = c.contact.is_some();
+                    if ui.checkbox(&mut on, i18n::tr("過渡解析で接点を動かす")).on_hover_text(i18n::tr("チェックを付けると、過渡解析で下の時刻に接点が動きます。外すと、ずっと離したまま (開いたまま) です")).changed() {
+                        c.contact = on.then(sch_core::contact::ContactMotion::default);
+                    }
+                    if let Some(m) = c.contact.as_mut() {
+                        egui::Grid::new(("contact", i)).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+                            let ms = |ui: &mut egui::Ui, label: &str, v: &mut f64, tip: &str| {
+                                ui.label(i18n::tr_dyn(label));
+                                let mut x = *v * 1e3;
+                                if ui.add(egui::DragValue::new(&mut x).speed(0.05).range(0.0..=1e6).suffix(" ms")).on_hover_text(i18n::tr_dyn(tip)).changed() {
+                                    *v = x * 1e-3;
+                                }
+                                ui.end_row();
+                            };
+                            ms(ui, closes, &mut m.at, "接点が動く時刻 (過渡解析の始まりから)");
+                            ms(ui, opens, &mut m.release, "接点が元に戻る時刻。0 なら戻りません");
+                            ui.label(i18n::tr("ばたつく回数"));
+                            ui.add(egui::DragValue::new(&mut m.bounces).range(0..=20)).on_hover_text(i18n::tr("動いたあと、元の側に戻ってはまた動く回数。小さいスイッチやリレーで数回、0 ならばたつきません"));
+                            ui.end_row();
+                            ms(ui, "ばたつく時間", &mut m.span, "ばたつきが続く時間。多くの接点で 0.5〜5 ms。1 回ごとに短くなります");
+                        });
+                    }
+                }
                 // the pins this part does not use: marked, ERC stops asking about them
                 if !c.kind.is_power_symbol() && c.sub.is_none() && (c.custom.is_some() || c.kind.pins().len() >= 3) {
                     let pins: Vec<(String, String)> = match &c.custom {

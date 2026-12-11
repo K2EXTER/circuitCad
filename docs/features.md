@@ -47,6 +47,8 @@
 - **設計レビュー** (ERC と一緒に): 推奨の部品 (レギュレータのコンデンサ・リセットのプルアップ) が無い・小さすぎる、水晶の負荷容量と両端のコンデンサが合わない、IC の出力ピンに直接の LED、電源の入口に逆接続・静電気の保護が無い (情報)
 - **設計の要件の表**: ネットの役割・太さ・電流、近くに置く組、離す組、配線の道筋の測定、承知した例外。基板の配置・配線・点検に使われる ― 左パネル下「設計の要件の表…」・「編集」
 - **定格のチェック**: 解析の結果から、部品の発熱・LED の電流などの超過を警告
+- **一瞬だけの定格の超え (過渡解析)**: 過渡解析の波形の各時刻で、トランジスタの Vce・Vds とダイオードの逆電圧を最大定格と、電流を定格と、LED の逆電圧・小さいチップコンデンサの電圧と、IC の各ピンをその時の電源と GND (GND − 0.5 V 〜 電源 + 0.5 V) と比べる。コイルの逆起電力や接点のばたつきのはね上がりで、最初の時刻と回数。波形の窓の上の「一瞬だけ定格を超える部品」、「見る」でその瞬間に拡大。CLI は `tran` の `peaks`
+- **接点の動き (チャタリング)**: 押しボタン・スライドスイッチの部品の「接点の動き (過渡解析)」で、閉じる・開く時刻と、そのたびにばたつく回数と時間を入れると、過渡解析で接点が動いて跳ねる (リレーの接点の代わりにも)。CLI は `contact`。サンプル「接点のばたつきとコイルの逆起電力で IC が壊れる」
 
 ### 解析 (解析タブ)
 - **DC動作点 (電圧・電流)**: 結果を回路図に重ねる (電圧は線の色、電流は矢印)、結果の表、実測との差
@@ -253,7 +255,7 @@
 
 1 行 1 コマンドのスクリプト、答えは JSON。`ccad mcp` で MCP サーバー。命令の詳しい書き方は `docs/cli.md`。
 
-- 回路: `new`・`open`・`save`・`import_kicad`・`import_ltspice`・`sheet`・`add`・`value`・`simonly`・`shop`・`footprint`・`pinnames`・`net`・`nc`・`companions`・`remove`・`list`・`parts`・`part`・`lib`・`project`
+- 回路: `new`・`open`・`save`・`import_kicad`・`import_ltspice`・`sheet`・`add`・`value`・`simonly`・`contact`・`shop`・`footprint`・`pinnames`・`net`・`nc`・`companions`・`remove`・`list`・`parts`・`part`・`lib`・`project`
 - 点検: `erc`・`coverage`・`req`・`spec`
 - 解析: `dc`・`tran`・`ac`・`noise`・`sweep`・`sens`・`zout`・`psrr`・`cmrr`・`loopgain`・`pz`・`nyquist`・`locus`・`worst`・`mc`・`thd`・`diagnose`・`poweron`・`battery`・`budget`・`inrush`
 - 熱: `heat`・`heattran`・`heatsweep`・`thermal`

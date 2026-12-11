@@ -208,6 +208,11 @@ impl SchEditor {
         // the capacitors' ripple current and life, from the second half of the run
         let ambient = self.temp_c.trim().parse::<f64>().ok().filter(|v| *v > -273.0 && *v < 1000.0).unwrap_or(T_NOM_C);
         let parts = outcome.as_ref().map(|r| sim_core::ripple_reports(&self.with_library_ratings(), r, ambient)).unwrap_or_default();
+        // the moments a part goes past its rating (the circuit again, for which nodes each part's pins are on)
+        let peaks = match (&outcome, self.sim_circuit()) {
+            (Ok(r), Ok(c)) => sim_core::tran_ratings::check_peaks(&self.with_library_ratings(), &c, r),
+            _ => vec![],
+        };
         let ghost = self.tran.as_ref().and_then(|v| v.ghost.clone());
         let power = self.tran.as_ref().map(|v| v.power.clone()).unwrap_or_default();
         // the digital view stays as it was (or opens by itself for a circuit with logic parts)
@@ -219,6 +224,7 @@ impl SchEditor {
             ghost,
             power,
             parts,
+            peaks,
             outcome,
             selected,
             plot: PlotState::new(tstop),
@@ -245,7 +251,7 @@ impl SchEditor {
         let mut start_probe = false;
         let mut open_help = false;
         let mut longer = false;
-        let TranView { outcome, selected, plot: st, spectrum, spec_t0, spec_t1, spec_plot, spec_cache, thd_f0, ghost, power, parts, logic, logic_vcc, logic_radix, .. } = view;
+        let TranView { outcome, selected, plot: st, spectrum, spec_t0, spec_t1, spec_plot, spec_cache, thd_f0, ghost, power, parts, peaks, logic, logic_vcc, logic_radix, .. } = view;
         ui.horizontal(|ui| {
             ui.label(egui::RichText::new(i18n::tr("過渡解析の波形")).strong().color(crate::theme::info()));
             if crate::widgets::close_x(ui, "波形") {
@@ -328,6 +334,9 @@ impl SchEditor {
                             longer = true;
                         }
                     });
+                }
+                if !peaks.is_empty() {
+                    peak_lines(ui, peaks, st, selected);
                 }
                 if !parts.is_empty() {
                     // open at first only when a part is past or near its rating: all-green lines are not worth the plot's height
@@ -770,6 +779,31 @@ impl SchEditor {
             self.tran = None;
         }
     }
+}
+
+/// The moments a part goes past its rating (a kickback, a chattering contact): one line each, "見る" puts the waveform on it.
+fn peak_lines(ui: &mut egui::Ui, peaks: &[sim_core::tran_ratings::PeakIssue], st: &mut PlotState, selected: &mut BTreeSet<String>) {
+    let over = peaks.iter().filter(|p| p.level == sim_core::RatingLevel::Over).count();
+    let title = if over > 0 { i18n::trf!("⚠ 一瞬だけ定格を超える部品 ({over})") } else { i18n::tr("⚠ 一瞬だけ定格に近づく部品").to_string() };
+    egui::CollapsingHeader::new(egui::RichText::new(title).color(if over > 0 { crate::theme::error() } else { crate::theme::warn() })).id_salt("tran_peaks").default_open(true).show(ui, |ui| {
+        for p in peaks {
+            ui.horizontal_wrapped(|ui| {
+                let color = if p.level == sim_core::RatingLevel::Over { crate::theme::error() } else { crate::theme::warn() };
+                if ui.small_button(i18n::tr("見る")).on_hover_text(i18n::tr("波形をいちばん大きい瞬間に拡大し、測定カーソル A を置き、その電圧を波形に出します")).clicked() {
+                    let span = (st.full_x.1 - st.full_x.0).max(1e-12);
+                    let w = (span * 0.02).max(1e-9);
+                    st.x = ((p.t_peak - w).max(st.full_x.0), (p.t_peak + 4.0 * w).min(st.full_x.1));
+                    st.cursors[0] = Some(p.t_peak);
+                    st.auto_y = [true; 2];
+                    if let Some(sg) = &p.signal {
+                        selected.insert(sg.clone());
+                    }
+                }
+                ui.colored_label(color, i18n::tr_dyn(&p.message)).on_hover_text(i18n::tr_dyn(&p.hint));
+            });
+        }
+        crate::icons::help_small(ui, "一瞬だけの定格の超え", "過渡解析の波形の各時刻で、トランジスタの Vce・Vds とダイオードの逆電圧を最大定格と、電流を定格と、IC のピンをその時の電源と GND と比べます (多くの IC は GND − 0.5 V 〜 電源 + 0.5 V)。コイルを切った瞬間の逆起電力や、接点のばたつき (チャタリング) のたびのはね上がりは、DC動作点の定格のチェックには出ません。回数は、限度を超えた別々の回数です。接点のばたつきは、押しボタン・スライドスイッチの「接点の動き」で入れられます");
+    });
 }
 
 /// The timing violations as marks for the digital view: each time, with what happened.

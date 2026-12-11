@@ -3,6 +3,7 @@
 
 mod netlist;
 pub mod flow;
+pub mod contact;
 mod ngspice;
 mod ngspice_digital;
 mod backannotate;
@@ -298,6 +299,9 @@ pub struct Component {
     /// are chosen as two. A header of before (one column, even with a 2-row footprint) keeps its pins where they were.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub two_columns: bool,
+    /// How a switch's contact moves in a transient run (closes, opens, bounces): `contact.rs`. `None`: it stays at rest.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub contact: Option<contact::ContactMotion>,
 }
 
 impl Component {
@@ -715,6 +719,7 @@ impl Schematic {
             mount: None,
             adapter: None,
             two_columns: false,
+            contact: None,
         });
         self.components.len() - 1
     }
@@ -837,6 +842,7 @@ impl Schematic {
             mount: None,
             adapter: None,
             two_columns: false,
+            contact: None,
         });
         self.components.len() - 1
     }

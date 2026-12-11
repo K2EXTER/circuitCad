@@ -188,6 +188,21 @@ fn supply_current(dc: &DcResult, list: &[(String, f64)]) -> f64 {
     list.iter().filter_map(|(s, _)| dc.element(s)).map(|e| e.current.abs()).sum()
 }
 
+/// Whether an IC's pin takes its supply: `Some(true)` the positive one (VCC, VDD, V+, VIN, a regulator's IN, or a pin marked as a
+/// supply input), `Some(false)` ground (GND, VSS, V−, VEE), `None` any other pin.
+pub(crate) fn supply_pin(p: &sch_core::SymPin) -> Option<bool> {
+    let name = p.name.to_ascii_uppercase();
+    if ["GND", "VSS", "V-", "VEE"].iter().any(|n| name == *n) || name.contains("GND") {
+        return Some(false);
+    }
+    let vcc = match p.kind {
+        Some(k) => k == PinKind::PowerIn,
+        // (a regulator's input is often just "IN")
+        None => ["VCC", "VDD", "V+", "VIN"].iter().any(|n| name.starts_with(n)) || name == "IN",
+    };
+    vcc.then_some(true)
+}
+
 /// Each IC's supply against its largest supply voltage (`v_max` of a part that is not a transistor), and a supply pin driven below
 /// ground: what `check_ratings` does not see.
 pub fn supply_pin_issues(flat: &Schematic, dc: &DcResult) -> Vec<RatingIssue> {
@@ -203,13 +218,8 @@ pub fn supply_pin_issues(flat: &Schematic, dc: &DcResult) -> Vec<RatingIssue> {
         }
         let (mut vcc, mut gnd) = (vec![], vec![]);
         for p in &sym.pins {
-            let name = p.name.to_ascii_uppercase();
-            let is_gnd = ["GND", "VSS", "V-", "VEE"].iter().any(|n| name == *n) || name.contains("GND");
-            let is_vcc = match p.kind {
-                Some(k) => k == PinKind::PowerIn && !is_gnd,
-                // (a regulator's input is often just "IN")
-                None => ["VCC", "VDD", "V+", "VIN"].iter().any(|n| name.starts_with(n)) || name == "IN",
-            };
+            let role = supply_pin(p);
+            let (is_gnd, is_vcc) = (role == Some(false), role == Some(true));
             let Some(v) = net_of(&c.refdes, &p.number).and_then(|n| if n == "GND" { Some(0.0) } else { dc.voltage(&n) }) else { continue };
             if is_gnd {
                 gnd.push(v);

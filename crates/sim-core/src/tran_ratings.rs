@@ -1,0 +1,291 @@
+//! Ratings against the peaks of a transient run: what a coil's kickback or a chattering contact does for a few microseconds and the
+//! DC check (`ratings::check_ratings`) never sees. A transistor's Vce / Vds and a diode's reverse voltage against the data sheet's
+//! maximum, their peak current against the rated one, an LED's reverse voltage, a small chip capacitor's voltage, and every pin of an
+//! IC against its supply: the usual absolute maximum of a logic IC is −0.5 V to VCC + 0.5 V, past which the protection diodes inside
+//! carry the current (latch-up, or the pin burns). Each finding says when it first happened and how many times.
+
+use crate::circuit::{Circuit, Element};
+use crate::ratings::RatingLevel;
+use crate::tran::TranResult;
+use sch_core::{extract, Kind, Schematic};
+
+/// How far past its supply rails an IC pin may go (V): the absolute maximum of most logic ICs and microcontrollers.
+pub const PIN_MARGIN: f64 = 0.5;
+
+/// One part past (or near) a rating at some moment of the run.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PeakIssue {
+    pub refdes: String,
+    pub level: RatingLevel,
+    pub message: String,
+    pub hint: String,
+    /// When it first went past the limit (or reached its peak, for a caution), seconds.
+    pub t: f64,
+    /// When it was largest (s): what "見る" shows, and the figure in the message.
+    pub t_peak: f64,
+    /// How many separate times it went past the limit (a chattering contact: once per bounce).
+    pub count: usize,
+    /// The voltage signal to look at (`V(net)`), when there is one.
+    pub signal: Option<String>,
+}
+
+/// The peak of `v` (its largest value), when it happened, and how many separate times it went above `limit` (with the first time).
+fn peak_and_runs(time: &[f64], v: &[f64], limit: f64) -> (f64, f64, usize, Option<f64>) {
+    let (mut peak, mut t_peak, mut runs, mut first) = (f64::NEG_INFINITY, 0.0, 0, None);
+    let mut above = false;
+    for (t, x) in time.iter().zip(v) {
+        if *x > peak {
+            (peak, t_peak) = (*x, *t);
+        }
+        let now = *x > limit;
+        if now && !above {
+            runs += 1;
+            first.get_or_insert(*t);
+        }
+        above = now;
+    }
+    (peak, t_peak, runs, first)
+}
+
+/// A value for the messages: "−1150" rather than "-1.15k" next to a "V".
+fn fmt(v: f64) -> String {
+    if v.abs() >= 1000.0 { format!("{v:.0}") } else { crate::format_value(v) }
+}
+
+fn times(n: usize) -> String {
+    if n > 1 { format!(" ({n} 回)") } else { String::new() }
+}
+
+const KICKBACK_HINT: &str = "コイル (リレー・ソレノイド・モーター) の電流を切った瞬間の逆起電力か、接点のばたつき (チャタリング) で切れるたびのはね上がりです。コイルにフライバックダイオード (カソードを + 側に) を並べるか、TVS・RC スナバで抑えます。ばたつくたびに繰り返すので、1 回なら耐えても回数で壊れます。";
+
+pub fn check_peaks(sch: &Schematic, c: &Circuit, tr: &TranResult) -> Vec<PeakIssue> {
+    let flat = sch.flat();
+    let n = tr.time.len();
+    if n < 2 {
+        return vec![];
+    }
+    let zeros = vec![0.0; n];
+    let node_v = |i: usize| -> Option<&[f64]> {
+        if i == 0 {
+            return Some(&zeros);
+        }
+        tr.signal(&format!("V({})", c.names.get(i)?)).map(|s| s.values.as_slice())
+    };
+    let nets = extract(&flat);
+    let net_of = |r: &str, pin: &str| nets.iter().find(|n| n.pins.iter().any(|p| p.refdes == r && p.pin == pin)).map(|n| n.name.clone());
+    // the voltage to look at for node `i`: its own, or for a node inside a part's model (`Q1.di`) the part's pin net that swings
+    // the most (the drain the kickback lands on)
+    let signal_of = |i: usize| -> Option<String> {
+        let name = c.names.get(i).filter(|_| i != 0)?;
+        let Some((part, _)) = name.split_once('.') else { return Some(format!("V({name})")) };
+        nets.iter()
+            .filter(|n| n.name != "GND" && n.pins.iter().any(|p| p.refdes == part))
+            .filter_map(|n| tr.signal(&format!("V({})", n.name)).map(|s| (s.values.iter().fold(0.0f64, |m, x| m.max(x.abs())), s.name.clone())))
+            .max_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|x| x.1)
+    };
+    let diff = |a: &[f64], b: &[f64]| -> Vec<f64> { a.iter().zip(b).map(|(x, y)| x - y).collect() };
+    let element = |name: &str| c.elements.iter().find(|e| e.name() == name);
+    let mut out = vec![];
+    // `first`: when it first went past the limit; the message says when that was and when it was largest, if they differ
+    let mut push = |refdes: &str, level, mut message: String, hint: &str, first: Option<f64>, t_peak: f64, count: usize, signal: Option<String>| {
+        let t = first.unwrap_or(t_peak);
+        if count > 1 && (t_peak - t).abs() > 1e-12 {
+            message += &format!("。最初は {}s、いちばん大きいのは {}s", crate::format_value(t), crate::format_value(t_peak));
+        } else {
+            message += &format!("。{}s", crate::format_value(t_peak));
+        }
+        out.push(PeakIssue { refdes: refdes.to_string(), level, message, hint: hint.to_string(), t, t_peak, count, signal });
+    };
+
+    for comp in &flat.components {
+        let r = comp.refdes.as_str();
+        let ratings = comp.custom.as_ref().and_then(|s| s.ratings.as_ref());
+        // a transistor's or a diode's voltage and current against the data sheet
+        if let Some(rt) = ratings {
+            let mut names = crate::ratings::main_element_names(r).to_vec();
+            names.push(format!("{r}.D1"));
+            if let Some(e) = names.iter().find_map(|n| element(n)) {
+                let pair = |x: usize, y: usize| Some((node_v(x)?, node_v(y)?));
+                let across: Option<(Vec<f64>, &str, usize)> = match e {
+                    Element::Mosfet { d, s, .. } => pair(*d, *s).map(|(a, b)| (diff(a, b).iter().map(|x| x.abs()).collect(), "Vds", *d)),
+                    Element::Bjt { c: col, e: emi, .. } => pair(*col, *emi).map(|(a, b)| (diff(a, b).iter().map(|x| x.abs()).collect(), "Vce", *col)),
+                    Element::Diode { a, k, .. } => pair(*k, *a).map(|(vk, va)| (diff(vk, va), "逆電圧", *k)),
+                    _ => None,
+                };
+                if let (Some((v, what, node)), Some(vmax)) = (across, rt.v_max.filter(|m| *m > 0.0)) {
+                    let (peak, t_peak, runs, first) = peak_and_runs(&tr.time, &v, vmax);
+                    if peak > vmax {
+                        push(r, RatingLevel::Over, format!("{r} の {what} が一瞬 {} V になり、最大定格 {} V を超えています{}", fmt(peak), fmt(vmax), times(runs)), KICKBACK_HINT, first, t_peak, runs, signal_of(node));
+                    } else if peak > 0.8 * vmax {
+                        push(r, RatingLevel::Caution, format!("{r} の {what} が一瞬 {} V になり、最大定格 {} V の {:.0}% です (余裕が少ないです)", fmt(peak), fmt(vmax), peak / vmax * 100.0), "電圧には、最大定格の 8 割以下に収まるように余裕をとります。はね上がりを抑える (フライバックダイオード・TVS・スナバ) か、耐圧の大きい部品を選びます。", None, t_peak, 1, signal_of(node));
+                    }
+                }
+                if let (Some(sig), Some(imax)) = (tr.signal(&format!("I({})", e.name())), rt.i_max.filter(|m| *m > 0.0)) {
+                    let i: Vec<f64> = sig.values.iter().map(|x| x.abs()).collect();
+                    let (peak, t_peak, runs, first) = peak_and_runs(&tr.time, &i, imax);
+                    if peak > 4.0 * imax {
+                        push(r, RatingLevel::Over, format!("{r} の電流が一瞬 {}A になり、定格 {}A の {:.0} 倍です{}", fmt(peak), fmt(imax), peak / imax, times(runs)), "定格の電流は流し続けられる値です。一瞬だけなら、データシートのパルスの定格 (IDM・IFSM など) まで流せます。それも超えるなら、電流を制限する抵抗を入れるか、大きい部品にします。", first, t_peak, runs, None);
+                    } else if peak > imax {
+                        push(r, RatingLevel::Caution, format!("{r} の電流が一瞬 {}A になり、定格 {}A を超えます{}", fmt(peak), fmt(imax), times(runs)), "定格の電流は流し続けられる値です。一瞬だけなら、データシートのパルスの定格 (IDM・IFSM など) と、その長さで確かめます。", first, t_peak, runs, None);
+                    }
+                }
+            }
+        }
+        match comp.kind {
+            Kind::Led => {
+                if let Some(Element::Diode { a, k, .. }) = element(r)
+                    && let (Some(vk), Some(va)) = (node_v(*k), node_v(*a))
+                {
+                    let (peak, t_peak, runs, first) = peak_and_runs(&tr.time, &diff(vk, va), 5.0);
+                    if peak > 5.0 {
+                        push(r, RatingLevel::Over, format!("{r} (LED) に逆向きに一瞬 {} V かかります。LED の逆耐圧は 5 V 程度です{}", fmt(peak), times(runs)), "LED に逆向きの保護ダイオードを並べるか、はね上がりの元 (コイルを切る所) を抑えます。", first, t_peak, runs, signal_of(*k));
+                    }
+                }
+            }
+            Kind::Capacitor if comp.footprint_name().to_ascii_uppercase().starts_with("C_0") => {
+                if let Some(Element::Capacitor { a, b, .. }) = element(r)
+                    && let (Some(va), Some(vb)) = (node_v(*a), node_v(*b))
+                {
+                    let v: Vec<f64> = diff(va, vb).iter().map(|x| x.abs()).collect();
+                    let (peak, t_peak, runs, first) = peak_and_runs(&tr.time, &v, 25.0);
+                    if peak > 16.0 {
+                        let over = peak > 25.0;
+                        push(r, if over { RatingLevel::Over } else { RatingLevel::Caution }, format!("{r} に一瞬 {} V かかります。小さいチップコンデンサの耐圧は 16〜50 V 程度が多いです{}", fmt(peak), times(runs)), "かかる電圧の 2 倍ほどの耐圧がある品を選ぶか、はね上がりを抑えます。", first.filter(|_| over), t_peak, runs.max(1), signal_of(*a));
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    // every pin of an IC against its supply rails at the same moment
+    let wave_of = |net: &str| -> Option<(Vec<f64>, Option<String>)> {
+        let i = c.find_node(net)?;
+        node_v(i).map(|v| (v.to_vec(), signal_of(i)))
+    };
+    for comp in flat.components.iter().filter(|x| x.kind == Kind::Custom) {
+        let Some(sym) = &comp.custom else { continue };
+        let element = sym.sim.as_ref().map(|m| m.element.to_ascii_uppercase()).unwrap_or_default();
+        if matches!(element.as_str(), "Q" | "M" | "J" | "D") {
+            continue;
+        }
+        let (mut vcc, mut gnd, mut others) = (vec![], vec![], vec![]);
+        for p in &sym.pins {
+            let Some(net) = net_of(&comp.refdes, &p.number) else { continue };
+            let Some((v, sig)) = wave_of(&net) else { continue };
+            match crate::misuse::supply_pin(p) {
+                Some(true) => vcc.push(v),
+                Some(false) => gnd.push(v),
+                None if p.kind != Some(sch_core::PinKind::Nc) && p.kind != Some(sch_core::PinKind::Passive) => others.push((p.name.clone(), v, sig)),
+                None => {}
+            }
+        }
+        if vcc.is_empty() || gnd.is_empty() {
+            continue;
+        }
+        // the rails at each moment: the highest supply pin, the lowest ground pin
+        let hi: Vec<f64> = (0..n).map(|k| vcc.iter().map(|v| v[k]).fold(f64::NEG_INFINITY, f64::max)).collect();
+        let lo: Vec<f64> = (0..n).map(|k| gnd.iter().map(|v| v[k]).fold(f64::INFINITY, f64::min)).collect();
+        // each pin past a rail: how far, its voltage then, when, how many times, which way
+        struct PastRail {
+            excess: f64,
+            pin: String,
+            v: f64,
+            t_peak: f64,
+            runs: usize,
+            first: Option<f64>,
+            sig: Option<String>,
+            up: bool,
+        }
+        let mut worst: Vec<PastRail> = vec![];
+        for (pin, v, sig) in &others {
+            let above: Vec<f64> = (0..n).map(|k| v[k] - hi[k]).collect();
+            let below: Vec<f64> = (0..n).map(|k| lo[k] - v[k]).collect();
+            for (excess, up) in [(above, true), (below, false)] {
+                let (peak, t_peak, runs, first) = peak_and_runs(&tr.time, &excess, PIN_MARGIN);
+                if peak > PIN_MARGIN {
+                    let k = tr.time.iter().position(|t| *t == t_peak).unwrap_or(0);
+                    worst.push(PastRail { excess: peak, pin: pin.clone(), v: v[k], t_peak, runs, first, sig: sig.clone(), up });
+                }
+            }
+        }
+        worst.sort_by(|a, b| b.excess.total_cmp(&a.excess));
+        let pins = worst.len();
+        if let Some(PastRail { excess, pin, v, t_peak, runs, first, sig, up }) = worst.into_iter().next() {
+            let more = if pins > 1 { format!(" (ほかに {} 本)", pins - 1) } else { String::new() };
+            let side = if up { format!("電源より {} V 高い", fmt(excess)) } else { format!("GND より {} V 低い", fmt(excess)) };
+            push(
+                &comp.refdes,
+                RatingLevel::Over,
+                format!("{} の {pin} ピンが一瞬 {} V ({side}) になります。多くの IC のピンは GND − 0.5 V 〜 電源 + 0.5 V までです{}{more}", comp.refdes, fmt(v), times(runs)),
+                &format!("ピンの中の保護ダイオードに電流が流れ込み、IC が壊れる・ラッチアップする・誤動作する原因です。はね上がりの元 (コイルを切る所) にフライバックダイオードを入れ、ピンの前に直列の抵抗 (1〜10 kΩ) と、電源・GND へのクランプのダイオードか TVS を入れます。保護ダイオードに流せる電流はデータシートの「入力クランプ電流」(74HC で ±20 mA) です。{}", if up { "" } else { "マイナスの電圧は、コイルの電流を切ったときの逆起電力によく出ます。" }),
+                first,
+                t_peak,
+                runs,
+                sig,
+            );
+        }
+    }
+    out.sort_by(|a, b| b.level.cmp(&a.level).then(a.t.total_cmp(&b.t)));
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn peaks_and_runs_count_each_time_past_the_limit() {
+        let t = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
+        let v = [0.0, 5.0, 0.0, 7.0, 6.0, 0.0, 1.0];
+        let (peak, t_peak, runs, first) = peak_and_runs(&t, &v, 4.0);
+        assert_eq!((peak, t_peak, runs, first), (7.0, 3.0, 2, Some(1.0)));
+        assert_eq!(peak_and_runs(&t, &v, 10.0).2, 0);
+    }
+
+    fn run(s: &Schematic, tstop: f64) -> Vec<PeakIssue> {
+        let c = crate::from_schematic(s).unwrap();
+        let tr = crate::transient(&c, &crate::TranSettings { tstop, tstep: crate::auto_tstep(tstop), uic: false }).unwrap();
+        check_peaks(s, &c, &tr)
+    }
+
+    #[test]
+    fn a_coil_switched_off_without_a_diode_breaks_the_mosfet() {
+        // 12 V, a 100 mH coil, a 2N7000 (60 V) switching it off at 4 ms: the drain flies far above 60 V
+        let s: Schematic = serde_json::from_str(include_str!("../../../docs/examples/flyback_coil.schjson")).unwrap();
+        let found = run(&s, 8e-3);
+        let q = found.iter().find(|i| i.refdes == "Q1" && i.message.contains("Vds")).unwrap_or_else(|| panic!("{found:#?}"));
+        assert_eq!(q.level, RatingLevel::Over);
+        assert!(q.t > 3.9e-3 && q.t < 4.5e-3, "{q:?}");
+        assert_eq!(q.signal.as_deref(), Some("V(DRAIN)"));
+    }
+
+    #[test]
+    fn a_chattering_contact_kicks_an_ic_input_until_a_diode_is_added() {
+        // the sample: a bouncing contact switches a 100 mH coil; a 74HC04 reads it through 15 k / 10 k
+        let mut s: Schematic = serde_json::from_str(include_str!("../../../docs/examples/chatter_kickback.schjson")).unwrap();
+        let found = run(&s, 10e-3);
+        let u = found.iter().find(|i| i.refdes == "U1").unwrap_or_else(|| panic!("{found:#?}"));
+        assert_eq!(u.level, RatingLevel::Over);
+        assert!(u.message.contains("1A") && u.message.contains("GND より"), "{u:?}");
+        assert_eq!(u.signal.as_deref(), Some("V(IN)"));
+        // the contact opens 4 times while it bounces shut, and once more (then bounces) when it is let go
+        assert!(u.count >= 5, "{u:?}");
+        assert!(u.t > 1e-3 && u.t < 2e-3, "the first kick is in the first bounce: {u:?}");
+        assert!(u.t_peak > 6e-3 && u.t_peak < 6.1e-3, "the largest is when it is let go, with the full current: {u:?}");
+        assert!(u.message.contains("最初は"), "{u:?}");
+        // a diode across the coil (cathode on COIL) holds COIL at about −0.8 V: IN stays above GND − 0.5 V
+        let d = s.add(Kind::Diode, (200, 0), 0);
+        s.components[d].value = "1N4007".into();
+        let pins = s.components[d].pins();
+        for (pin, net) in [("A", "GND"), ("K", "COIL")] {
+            let (_, pt) = pins.iter().find(|(n, _)| n == pin).unwrap().clone();
+            let end = (pt.0, pt.1 + 3);
+            s.wires.push(sch_core::Wire { a: pt, b: end });
+            s.labels.push(sch_core::Label { pos: end, text: net.into() });
+        }
+        let found = run(&s, 10e-3);
+        assert!(found.iter().all(|i| i.refdes != "U1"), "{found:#?}");
+    }
+}

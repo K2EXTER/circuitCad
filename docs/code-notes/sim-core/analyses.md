@@ -141,6 +141,17 @@ DC 動作点から、電源のレールごとの予算を木の順 (親が先) �
 - サンプル `misuse_protection.schjson` (12 V → ヒューズ 1 A → 1N5819 → LM7805 → 5 V、LED、470 Ω を通して J1。生成は `write_misuse_example`): 3 つの誤りとも安全、VIN のショートでヒューズが 0.45 ms で切れ、D1 を短絡すると逆接続で LM7805 の IN に逆電圧 (テスト `misuse::tests`)。
 - 残り: コネクタの差し違い (ピンの入れ替え)、電源がコネクタから来る基板 (電圧源が無い) の逆接続・過電圧。NE555 などのモデルは逆の電源で中のダイオードが流す大電流を持たないので、電流は小さく出る (逆電圧の指摘で見つける)。
 
+## tran_ratings.rs (一瞬だけの定格の超え) と接点のばたつき (2026-12-11)
+
+DC の `check_ratings` に出ない、コイルの逆起電力や接点のばたつき (チャタリング) のはね上がりを、過渡解析の波形の各時刻で見る `check_peaks(sch, circuit, tran) -> Vec<PeakIssue>` (`refdes`・`level`・`message`・`hint`・最初に超えた時刻 `t`・いちばん大きい時刻 `t_peak` (「見る」はここ)・別々に超えた回数 `count`・見る信号 `signal`)。
+- 回路 (`Circuit`) は素子の端子の節を知るために要る (過渡の結果はネットの電圧と素子の電流だけ)。節 0 は 0 V、記録していない節 (見ている信号だけ残して解いた) の部品は飛ばす。
+- 定格 (`PartRatings`) のある部品: 主の素子 (`ratings::main_element_names` と `REF.D1`) が MOSFET なら |Vd − Vs|、BJT なら |Vc − Ve|、ダイオードなら逆電圧 Vk − Va を `v_max` と (超えたら Over、8 割で Caution)。電流のピークを `i_max` と (4 倍で Over、超えたら Caution: 一瞬ならパルスの定格まで流せるので)。LED の逆電圧 5 V、`C_0…` のチップコンデンサ 16 V / 25 V は DC と同じ目安。
+- IC (トランジスタ・ダイオードの部品でない `Custom`) のピン: 電源と GND のピンは `misuse::supply_pin` (名前と `PinKind::PowerIn`。`supply_pin_issues` と共有) で決め、各時刻の電源 = 電源のピンのいちばん高い電圧、GND = GND のピンのいちばん低い電圧。ほかのピン (NC・受動を除く) が GND − 0.5 V より下か電源 + 0.5 V より上に行ったら (`PIN_MARGIN`)、その部品のいちばんひどいピンを 1 行 (ほかの本数を添える)。モデルの入力には保護ダイオードが無いので、実物ならクランプされる電圧がそのまま出る: 電圧の大きさより「保護ダイオードに電流が流れ込む」ことを知らせる。
+- 回数は、限度を下から上に越えた回数 (`peak_and_runs`)。信号は、部品のモデルの中の節 (`Q1.di`) なら、その部品のピンのネットでいちばん振れるもの (ドレイン)。1000 V 以上は「−1150」と書く。
+- 接点の動き `sch_core::contact::ContactMotion` (`Component.contact`: 閉じる時刻 `at`・開く時刻 `release` (0 = 開かない)・ばたつく回数 `bounces`・時間 `span`)。`steps()` は 0/1 の PWL の角 (縁 `EDGE` = 0.1 µs)。動いたあと、ばたつき k 回目は (n + 1 − k) に比例した長さで、その 30 %〜70 % の間だけ元の側に戻る。ばたつきは次の動きの前 (間の 8 割) に収める。`from_schematic` の `move_contacts` が、部品のモデルの位置の電源 (`live_logic::switch_of`: `SW_PUSH` の `Vpress`、`SW_SLIDE` の `Vpos`) をこの PWL にする。時刻 0 は 0 V なので、DC・AC などは離した状態のまま。
+- 画面は過渡解析の波形の窓の上の「一瞬だけ定格を超える部品」(`schematic/tran.rs` の `peak_lines`。`TranView.peaks` は `finish_tran` で回路を作り直して求める。「見る」でその時刻のあたりに拡大・測定カーソル A・その電圧を表示)。接点の欄は部品の設定 (`panel/properties.rs`、押しボタンとスライドスイッチだけ)。CLI は `tran` の `peaks` と `contact`。
+- サンプル `chatter_kickback.schjson` (生成 `write_chatter_kickback_example`): 12 V → SW1 (1 ms で閉じ 6 ms で開き、4 回ばたつく) → L1 100 mH + R1 100 Ω、COIL を 15k / 10k で 74HC04 の 1A に。ダイオードが無いと、開くたびにコイルの電流が分圧の 25 kΩ に流れて COIL が約 −2.9 kV、IN が約 −1150 V、9 回。1N4007 をコイルに並べると消える (テスト `tran_ratings::tests`)。`flyback_coil` (2N7000、60 V) の Vds の超えも同じテストで見る。
+
 ## meter.rs (テスターの電流・抵抗のレンジ、2026-11-19、候補 B6 ③)
 
 ブレッドボードのテスターが使う。`resistance(circuit, red, black) -> Option<Ω>` は、モデルの外の電圧源を 0 A の電流源 (開放) に、電流源を 0 に替え、100 MΩ の入力抵抗と、黒 → 赤へ 100 µA (`OHM_TEST_A`) の電流源を足して DC を解き、2 V (`OHM_OPEN_V`) 未満なら V ÷ I、以上なら None (OL)。`current(circuit, red, black) -> Amps` は 2 本の棒の間に 0.1 Ω (`AMMETER_OHM`) を足して DC を解いた電流 (赤 → 黒)、同じネットは `SameNet`、10 A (`FUSE_A`) 超は `FuseBlown`。テスト `meter::tests`。

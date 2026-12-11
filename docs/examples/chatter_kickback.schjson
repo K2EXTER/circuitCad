@@ -1,0 +1,589 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "1u",
+    "tran_stop": "10m",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "12"
+    },
+    {
+      "contact": {
+        "at": 0.001,
+        "bounces": 4,
+        "release": 0.006,
+        "span": 0.001
+      },
+      "custom": {
+        "glyph": "switch_push",
+        "name": "SW_PUSH",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "SW",
+        "ratings": {
+          "i_max": 0.05,
+          "rows": [
+            {
+              "condition": "DC (6mm 角のタクトスイッチの代表値)",
+              "name": "定格",
+              "value": "12V 50mA"
+            }
+          ],
+          "v_max": 12.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "押していないときは 1GΩ、押したときは 0.05Ω の理想のスイッチです。実物は、押した瞬間と離した瞬間に接点が何度も跳ねて (チャタリング、数 ms)、ロジック IC には何回も押したように見えることがあります。このモデルは、そのままでは跳ねません。部品の「接点の動き (過渡解析)」で、押す・離す時刻とばたつく回数を入れると、過渡解析で跳ねます。",
+            "ふつうの解析 (DC・過渡など) では、離したまま (開いた状態) で計算します。押した状態を調べるには、回路図の「デジタル回路を動かす」か、部品の「接点の動き (過渡解析)」を使います。"
+          ],
+          "name": "SW_PUSH",
+          "origin": {
+            "kind": "generic",
+            "source": "学習用の理想のスイッチ (6mm 角のタクトスイッチの足の位置)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt SW_PUSH 1 2\n* pressed while Vpress is 1 V (0 V = released): the live logic view of the schematic sets it while the button is held down\nS1 1 2 press 0 SWPUSH\nVpress press 0 0\n.model SWPUSH SW(RON=0.05 ROFF=1G VT=0.5 VW=0.1)\n.ends SW_PUSH"
+        }
+      },
+      "footprint": "SW_Tactile_6x6",
+      "kind": "Custom",
+      "pos": [
+        14,
+        0
+      ],
+      "refdes": "SW1",
+      "rot": 0,
+      "value": "SW_PUSH"
+    },
+    {
+      "custom": null,
+      "footprint": "L_0805",
+      "kind": "Inductor",
+      "pos": [
+        30,
+        0
+      ],
+      "refdes": "L1",
+      "rot": 1,
+      "value": "100m"
+    },
+    {
+      "custom": null,
+      "footprint": "R_2512",
+      "kind": "Resistor",
+      "pos": [
+        42,
+        0
+      ],
+      "refdes": "R1",
+      "rot": 1,
+      "value": "100"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        54,
+        0
+      ],
+      "refdes": "R2",
+      "rot": 1,
+      "value": "15k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        66,
+        0
+      ],
+      "refdes": "R3",
+      "rot": 1,
+      "value": "10k"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        78,
+        0
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "value": "5"
+    },
+    {
+      "custom": {
+        "glyph": "gate_not",
+        "name": "74HC04",
+        "pins": [
+          {
+            "name": "1A",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "1Y",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "name": "2A",
+            "number": "3",
+            "side": "left",
+            "unit": 1
+          },
+          {
+            "name": "2Y",
+            "number": "4",
+            "side": "right",
+            "unit": 1
+          },
+          {
+            "name": "3A",
+            "number": "5",
+            "side": "left",
+            "unit": 2
+          },
+          {
+            "name": "3Y",
+            "number": "6",
+            "side": "right",
+            "unit": 2
+          },
+          {
+            "name": "GND",
+            "number": "7",
+            "side": "bottom"
+          },
+          {
+            "name": "4Y",
+            "number": "8",
+            "side": "right",
+            "unit": 3
+          },
+          {
+            "name": "4A",
+            "number": "9",
+            "side": "left",
+            "unit": 3
+          },
+          {
+            "name": "5Y",
+            "number": "10",
+            "side": "right",
+            "unit": 4
+          },
+          {
+            "name": "5A",
+            "number": "11",
+            "side": "left",
+            "unit": 4
+          },
+          {
+            "name": "6Y",
+            "number": "12",
+            "side": "right",
+            "unit": 5
+          },
+          {
+            "name": "6A",
+            "number": "13",
+            "side": "left",
+            "unit": 5
+          },
+          {
+            "name": "VCC",
+            "number": "14",
+            "side": "top"
+          }
+        ],
+        "prefix": "U",
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "ゲートを「デジタルセル」(行列の外で評価する素子) で表したモデルです。入力のしきい値は電源電圧の半分、出力は電源の2つのピンの電圧まで振れ、約 60Ω の抵抗を通してつながります。ゲートどうしだけをつなぐ配線は、回路の方程式に入りません (波形には電圧が出ます)。",
+            "扱わないもの: 入力容量、電源電流、ホールド/セットアップ時間。伝搬遅延 9ns は、TI のデータシート (SCLS078H) の 4.5V・25℃・負荷 50pF の代表値です (データシートでも立ち上がりと立ち下がりは同じ値。電源電圧や温度による変化は含みません)。出力は約 60Ω を通るので、つないだ先の容量の分だけさらに遅れます。",
+            "使わない入力は、GND か電源につないでください (つながないと、Low として扱います)。"
+          ],
+          "name": "74HC04",
+          "origin": {
+            "kind": "generic",
+            "source": "ロジックの動作モデル (しきい値は電源の半分、出力は約 60 Ω、遅れは 5 V・25 °C の代表値)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14"
+          ],
+          "text": "* 74HC04 behavioural model: digital cells (Y lines), evaluated outside the circuit equations; the levels follow the supply pins, the outputs have 60 ohm. Propagation delay 9 ns (TI data sheet SCLS078H, 25 C, 4.5 V, 50 pF typical; the same rising and falling).\n.subckt 74HC04 a1 y1 a2 y2 a3 y3 gnd y4 a4 y5 a5 y6 a6 vcc\nY1 inv y1 0 gnd vcc 60 0.5 0 0 0 td=9n a1\nY2 inv y2 0 gnd vcc 60 0.5 0 0 0 td=9n a2\nY3 inv y3 0 gnd vcc 60 0.5 0 0 0 td=9n a3\nY4 inv y4 0 gnd vcc 60 0.5 0 0 0 td=9n a4\nY5 inv y5 0 gnd vcc 60 0.5 0 0 0 td=9n a5\nY6 inv y6 0 gnd vcc 60 0.5 0 0 0 td=9n a6\n.ends 74HC04"
+        }
+      },
+      "footprint": "DIP-14_W7.62",
+      "kind": "Custom",
+      "pos": [
+        100,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "74HC04"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        0,
+        -5
+      ],
+      "text": "V12"
+    },
+    {
+      "pos": [
+        0,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        7,
+        0
+      ],
+      "text": "V12"
+    },
+    {
+      "pos": [
+        21,
+        0
+      ],
+      "text": "COIL"
+    },
+    {
+      "pos": [
+        30,
+        -5
+      ],
+      "text": "COIL"
+    },
+    {
+      "pos": [
+        30,
+        5
+      ],
+      "text": "WIND"
+    },
+    {
+      "pos": [
+        42,
+        -5
+      ],
+      "text": "WIND"
+    },
+    {
+      "pos": [
+        42,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        54,
+        -5
+      ],
+      "text": "COIL"
+    },
+    {
+      "pos": [
+        54,
+        5
+      ],
+      "text": "IN"
+    },
+    {
+      "pos": [
+        66,
+        -5
+      ],
+      "text": "IN"
+    },
+    {
+      "pos": [
+        66,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        78,
+        -5
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        78,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        93,
+        0
+      ],
+      "text": "IN"
+    },
+    {
+      "pos": [
+        107,
+        0
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        100,
+        -7
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        100,
+        7
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        0,
+        -2
+      ],
+      "b": [
+        0,
+        -5
+      ]
+    },
+    {
+      "a": [
+        0,
+        2
+      ],
+      "b": [
+        0,
+        5
+      ]
+    },
+    {
+      "a": [
+        10,
+        0
+      ],
+      "b": [
+        7,
+        0
+      ]
+    },
+    {
+      "a": [
+        18,
+        0
+      ],
+      "b": [
+        21,
+        0
+      ]
+    },
+    {
+      "a": [
+        30,
+        -2
+      ],
+      "b": [
+        30,
+        -5
+      ]
+    },
+    {
+      "a": [
+        30,
+        2
+      ],
+      "b": [
+        30,
+        5
+      ]
+    },
+    {
+      "a": [
+        42,
+        -2
+      ],
+      "b": [
+        42,
+        -5
+      ]
+    },
+    {
+      "a": [
+        42,
+        2
+      ],
+      "b": [
+        42,
+        5
+      ]
+    },
+    {
+      "a": [
+        54,
+        -2
+      ],
+      "b": [
+        54,
+        -5
+      ]
+    },
+    {
+      "a": [
+        54,
+        2
+      ],
+      "b": [
+        54,
+        5
+      ]
+    },
+    {
+      "a": [
+        66,
+        -2
+      ],
+      "b": [
+        66,
+        -5
+      ]
+    },
+    {
+      "a": [
+        66,
+        2
+      ],
+      "b": [
+        66,
+        5
+      ]
+    },
+    {
+      "a": [
+        78,
+        -2
+      ],
+      "b": [
+        78,
+        -5
+      ]
+    },
+    {
+      "a": [
+        78,
+        2
+      ],
+      "b": [
+        78,
+        5
+      ]
+    },
+    {
+      "a": [
+        96,
+        0
+      ],
+      "b": [
+        93,
+        0
+      ]
+    },
+    {
+      "a": [
+        104,
+        0
+      ],
+      "b": [
+        107,
+        0
+      ]
+    },
+    {
+      "a": [
+        100,
+        -4
+      ],
+      "b": [
+        100,
+        -7
+      ]
+    },
+    {
+      "a": [
+        100,
+        4
+      ],
+      "b": [
+        100,
+        7
+      ]
+    }
+  ]
+}

@@ -2691,6 +2691,64 @@ fn write_tl431_example() {
     std::fs::write(root.join("tl431_reference.schjson"), serde_json::to_string_pretty(&s).unwrap()).unwrap();
 }
 
+/// Generates docs/examples/chatter_kickback.schjson: a 12 V solenoid (L1 100 mH + R1 100 ohm winding) switched by a contact SW1 that
+/// closes at 1 ms and opens at 6 ms, bouncing 4 times within 1 ms each time (`Component::contact`, a relay's contact drawn as a push
+/// button). Its state is read by a 5 V 74HC04 (U1) through a 15 k / 10 k divider (12 V → 4.8 V on IN). No flyback diode: each time
+/// the contact opens, the coil drives COIL to about −3 kV (its current into the 25 k of the divider) and IN to about −1.2 kV, far below
+/// U1's GND − 0.5 V; the learner adds a 1N4007 across the coil (cathode on COIL). The sheet opens with 10 ms of transient:
+/// `cargo test -p app write_chatter_kickback_example -- --ignored`
+#[test]
+#[ignore]
+fn write_chatter_kickback_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let find = |n: &str| {
+        let (_, t) = part_lib::EXAMPLES.iter().find(|(k, _)| *k == n).unwrap_or_else(|| panic!("{n}"));
+        serde_json::from_str::<part_lib::PartDef>(t).unwrap()
+    };
+    let mut s = sch_core::Schematic::default();
+    let v1 = s.add(Kind::VSource, (0, 0), 0);
+    s.components[v1].value = "12".into();
+    label(&mut s, v1, "+", "V12");
+    label(&mut s, v1, "-", "GND");
+    let sw = find("SW_PUSH");
+    let sw1 = s.add_custom(sw.symbol(), &sw.default_value(), &sw.footprint_name(), (14, 0), 0);
+    s.components[sw1].contact = Some(sch_core::contact::ContactMotion { at: 1e-3, release: 6e-3, bounces: 4, span: 1e-3 });
+    label(&mut s, sw1, "1", "V12");
+    label(&mut s, sw1, "2", "COIL");
+    let l1 = s.add(Kind::Inductor, (30, 0), 1);
+    s.components[l1].value = "100m".into();
+    label(&mut s, l1, "1", "COIL");
+    label(&mut s, l1, "2", "WIND");
+    let r1 = s.add(Kind::Resistor, (42, 0), 1);
+    s.components[r1].value = "100".into();
+    s.components[r1].footprint = "R_2512".into();
+    label(&mut s, r1, "1", "WIND");
+    label(&mut s, r1, "2", "GND");
+    let r2 = s.add(Kind::Resistor, (54, 0), 1);
+    s.components[r2].value = "15k".into();
+    label(&mut s, r2, "1", "COIL");
+    label(&mut s, r2, "2", "IN");
+    let r3 = s.add(Kind::Resistor, (66, 0), 1);
+    s.components[r3].value = "10k".into();
+    label(&mut s, r3, "1", "IN");
+    label(&mut s, r3, "2", "GND");
+    let v2 = s.add(Kind::VSource, (78, 0), 0);
+    s.components[v2].value = "5".into();
+    label(&mut s, v2, "+", "VCC");
+    label(&mut s, v2, "-", "GND");
+    let ic = find("74HC04_DIP-14");
+    let pin = |name: &str| ic.pins.iter().find(|p| p.name == name).unwrap().number.clone();
+    let u1 = s.add_custom(ic.symbol(), &ic.default_value(), &ic.footprint_name(), (100, 0), 0);
+    label(&mut s, u1, &pin("1A"), "IN");
+    label(&mut s, u1, &pin("1Y"), "OUT");
+    label(&mut s, u1, &pin("VCC"), "VCC");
+    label(&mut s, u1, &pin("GND"), "GND");
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "10m".into(), tran_step: "1u".into(), ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("chatter_kickback.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
 /// Generates docs/examples/flyback_coil.schjson: a relay coil (L1 100 mH + R1 100 ohm) switched on the low side by a 2N7000 (Q1) from
 /// 12 V (V1); the gate is driven by a 5 V pin (V2, on at 1 ms for 3 ms). No flyback diode yet: the learner adds one (anode on DRAIN,
 /// cathode on VCC): `cargo test -p app write_flyback_example -- --ignored`

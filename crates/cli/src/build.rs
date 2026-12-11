@@ -444,6 +444,35 @@ impl Session {
         Ok(obj(json!({"ref": c.refdes, "sim_only": on})))
     }
 
+    /// `contact REF [at=1m] [release=6m] [bounces=4] [span=1m]` / `contact REF off`: how a switch's contact moves in a transient run
+    /// (`sch_core::contact`). Without keys it shows (or starts from the default of) the motion.
+    pub fn contact(&mut self, args: &[String]) -> Res {
+        let usage = "contact REF [at=1m] [release=6m] [bounces=4] [span=1m]   (`contact REF off`: the contact stays at rest; a push button or a slide switch)";
+        let (r, rest) = args.split_first().ok_or(usage)?;
+        let c = self.sch.components.iter_mut().find(|c| !c.kind.is_power_symbol() && c.refdes.eq_ignore_ascii_case(r)).ok_or_else(|| format!("no part {r}"))?;
+        if sim_core::live_logic::switch_of(c).is_none() {
+            return Err(format!("{} is not a switch whose contact can move (a push button SW_PUSH or a slide switch SW_SLIDE)", c.refdes));
+        }
+        if rest.first().is_some_and(|w| w.eq_ignore_ascii_case("off")) {
+            c.contact = None;
+            return Ok(obj(json!({"ref": c.refdes, "contact": Value::Null})));
+        }
+        let mut m = c.contact.clone().unwrap_or_default();
+        for a in rest {
+            let (k, v) = a.split_once('=').ok_or(usage)?;
+            let num = || sim_core::parse_value(v).ok_or_else(|| format!("{k}: not a number: {v}"));
+            match k {
+                "at" => m.at = num()?,
+                "release" => m.release = num()?,
+                "span" => m.span = num()?,
+                "bounces" => m.bounces = v.parse().map_err(|_| format!("bounces: not a whole number: {v}"))?,
+                _ => return Err(usage.into()),
+            }
+        }
+        c.contact = Some(m.clone());
+        Ok(obj(json!({"ref": c.refdes, "contact": {"at_s": m.at, "release_s": m.release, "bounces": m.bounces, "span_s": m.span}})))
+    }
+
     /// `footprint REF NAME` / `footprint REF -`: the PCB footprint of a plain part (a resistor, capacitor, diode ...), for example
     /// `R_0805_Reflow`. `-` goes back to the kind's default. A library part brings its own footprint, so it is refused.
     pub fn footprint(&mut self, args: &[String]) -> Res {
@@ -1255,7 +1284,12 @@ thermal link=Q1:RS1:150[,A:B:K/W...]   (a heat resistance between two parts thro
             })
             .collect();
         let (ratings, notes) = self.tran_notes(&r);
-        let mut answer = json!({"circuit_ok": circuit_ok, "points": n, "tstop": tstop, "signals": sigs, "signals_not_shown": chosen.len().saturating_sub(cap), "models": self.model_gaps(), "ratings": ratings, "post_layout": self.post_layout && self.board.is_some(), "warnings": r.warnings.iter().cloned().chain(gate).chain(notes).chain(restricted_note).collect::<Vec<_>>()});
+        // the moments a part goes past its rating: a coil's kickback, a chattering contact (`sim_core::tran_ratings`)
+        let peaks: Vec<Value> = sim_core::tran_ratings::check_peaks(&self.sch, &c, &r)
+            .into_iter()
+            .map(|p| json!({"ref": p.refdes, "level": if p.level == sim_core::RatingLevel::Over { "over" } else { "caution" }, "message": p.message, "hint": p.hint, "first_at_s": p.t, "peak_at_s": p.t_peak, "count": p.count, "signal": p.signal}))
+            .collect();
+        let mut answer = json!({"circuit_ok": circuit_ok, "points": n, "tstop": tstop, "signals": sigs, "signals_not_shown": chosen.len().saturating_sub(cap), "models": self.model_gaps(), "ratings": ratings, "peaks": peaks, "post_layout": self.post_layout && self.board.is_some(), "warnings": r.warnings.iter().cloned().chain(gate).chain(notes).chain(restricted_note).collect::<Vec<_>>()});
         if !r.timing.violations.is_empty() || r.timing.tightest.is_some() {
             let kind = |k: sim_core::TimingKind| match k {
                 sim_core::TimingKind::Setup => "setup",

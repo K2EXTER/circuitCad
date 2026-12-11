@@ -27,6 +27,10 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
   nc REF.PIN [REF.PIN ...] [remove=1]    pins left unconnected on purpose (an unused output, a pin the data sheet says to leave open): ERC does not ask about them; no pins = the list
   pinnames REF NAME1,NAME2,...          the names of the pins of a pin header (F+,F-,SA,SB,GND): written beside its symbol and, with `board pinlabels`, on the silk (`-` clears)
   simonly REF [off]                     the part is only for the simulation (a test source, a stand-in for the device under test): it is left off the board and the bill of materials
+  contact REF [at=1m] [release=6m] [bounces=4] [span=1m] | contact REF off
+                                        a push button's or slide switch's contact moves in `tran`: closes at `at`, opens at `release` (0 = stays),
+                                        bouncing `bounces` times within `span` each time (chatter); `tran` then lists the moments a part goes past
+                                        its rating in `peaks` (a coil's kickback on a transistor, an IC pin below GND - 0.5 V or above VCC + 0.5 V)
   net NAME REF.PIN [REF.PIN ...]        connect pins by name; REF.PIN is the pin number or its name (any case; one part of a dual-use name like REFP1/AIN6 is enough)
                                         (GND pins of a part that share a name are all connected)
                                         The net named GND is the 0 V reference: every circuit needs one.
@@ -412,6 +416,7 @@ impl Session {
             "add" => self.add(args),
             "value" => self.set_value(args),
             "simonly" => self.sim_only(args),
+            "contact" => self.contact(args),
             "shop" => self.shop(args),
             "footprint" => self.footprint(args),
             "pinnames" => self.pin_names(args),

@@ -345,5 +345,22 @@ fn build(s: &Schematic, fault: Option<&PinFaultSpec>, wiring: &[WiringR], coupli
             }
         }
     }
+    move_contacts(s, &mut c);
     if errors.is_empty() { Ok(c) } else { Err(errors) }
+}
+
+/// The switches whose contact moves in a transient run (`Component::contact`): the source inside the model that holds the position
+/// follows the motion (0 V at rest at the start, so the DC point and the other analyses see the switch as it rests).
+fn move_contacts(s: &Schematic, c: &mut Circuit) {
+    for comp in s.components.iter() {
+        let Some(m) = &comp.contact else { continue };
+        let Some((_, source)) = crate::live_logic::switch_of(comp) else { continue };
+        for e in &mut c.elements {
+            if let crate::Element::VSource { name, wave, .. } = e
+                && *name == source
+            {
+                *wave = crate::waveform::Waveform::Pwl(m.steps());
+            }
+        }
+    }
 }
