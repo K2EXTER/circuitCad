@@ -9,7 +9,7 @@
 //! shown next to the parts (`crates/part-lib/model_checks.json`).
 
 use super::checks;
-use super::common::{Flags, ccad};
+use super::common::{Flags, ccad, session_after};
 use part_lib::isodcdc::{Row, Series};
 use serde_json::Value;
 
@@ -40,12 +40,14 @@ struct Measured {
     v100: f64,
     iin10: f64,
     iin100: f64,
+    /// The output's and the input's ripple (p-p) across the data sheet's test circuit, for the report.
+    ripple: Option<(f64, f64)>,
 }
 
 fn measure_all(rows: &[&Row]) -> Vec<Measured> {
     let points: Vec<(&Row, f64)> = rows.iter().flat_map(|r| [0.1, 1.0].map(|s| (*r, s))).collect();
     let got = checks::par_map(&points, |(r, s)| measure(r, *s));
-    got.chunks(2).map(|c| Measured { v10: c[0].0, v100: c[1].0, iin10: c[0].1, iin100: c[1].1 }).collect()
+    got.chunks(2).map(|c| Measured { v10: c[0].0, v100: c[1].0, iin10: c[0].1, iin100: c[1].1, ripple: None }).collect()
 }
 
 /// The table's rows next to the measurements: (item, condition, data sheet's typ, model, unit, tested).
@@ -62,6 +64,12 @@ fn compare(s: &Series, r: &Row, m: &Measured) -> Vec<(String, String, f64, f64, 
     ];
     if let Some(e10) = curve10 {
         rows.push(("効率".into(), format!("10 % の負荷 ({})", model.curve), e10, eff(m.v10, 0.1, m.iin10), "%", false));
+    }
+    if let Some((out, inp)) = m.ripple {
+        let tested = RIPPLE_TESTED.contains(&r.part.as_str());
+        let in_ma = s.inputs.iter().find(|i| i.nominal == r.vin).map_or(0.0, |i| i.reflected_ripple_ma);
+        rows.push(("出力のリップル".into(), "定格の負荷、1 µF + 10 µF (0.1 Ω)".into(), r.ripple_typ, out * 1e3, "mVp-p", tested));
+        rows.push(("入力に戻るリップル".into(), "定格の負荷".into(), in_ma, inp * 1e3, "mAp-p", tested));
     }
     rows
 }
@@ -99,6 +107,48 @@ fn an_unloaded_mej2_rises_and_its_output_follows_the_input() {
     assert!((0.95..=1.2).contains(&per), "line regulation {per} %/%");
 }
 
+/// The output's ripple (V p-p, across +VOUT and its return, or the positive half of a dual one) and the input current's
+/// (A p-p) across the data sheet's ripple test circuit (1 uF ceramic and 10 uF with 0.1 ohm on each output) at full load,
+/// over the last third of 600 us (the start's offset gone).
+fn ripple(r: &Row) -> (f64, f64) {
+    let i = r.iout_ma * 1e-3;
+    let caps = |tag: &str, p: &str, n: &str| {
+        format!("add C 1u as=C1{tag}\nadd C 10u as=C2{tag}\nadd R 0.1 as=RE{tag}\nnet T{tag} C2{tag}.2 RE{tag}.1\nnet {p} C1{tag}.1 C2{tag}.1\nnet {n} C1{tag}.2 RE{tag}.2\n")
+    };
+    let load = if r.dual {
+        format!("add I {i} as=IP\nadd I {i} as=IN\nnet OUTP U1.+VOUT IP.-\nnet COM U1.0V IP.+ IN.-\nnet OUTN U1.-VOUT IN.+\n{}{}", caps("P", "OUTP", "COM"), caps("N", "COM", "OUTN"))
+    } else {
+        format!("add I {i} as=IL\nnet OUTP U1.+VOUT IL.-\nnet COM U1.-VOUT IL.+\n{}", caps("", "OUTP", "COM"))
+    };
+    let script = format!("new\nadd {} as=U1\nadd V {} as=V1\nnet VIN V1.+ U1.+VIN\nnet GND V1.- U1.-VIN\n{load}tran 600u 0.1u\n", r.part, r.vin);
+    let session = session_after(&script);
+    let tr = session.last_tran.as_ref().expect("the transient");
+    let wave = |n: &str| &tr.signals.iter().find(|s| s.name.eq_ignore_ascii_case(n)).unwrap_or_else(|| panic!("no {n} in {:?}", tr.signals.iter().map(|s| &s.name).collect::<Vec<_>>())).values;
+    let pp = |v: Vec<f64>| {
+        let late: Vec<f64> = tr.time.iter().zip(&v).filter(|(t, _)| **t > 400e-6).map(|(_, v)| *v).collect();
+        late.iter().cloned().fold(f64::MIN, f64::max) - late.iter().cloned().fold(f64::MAX, f64::min)
+    };
+    let out: Vec<f64> = wave("V(OUTP)").iter().zip(wave("V(COM)")).map(|(a, b)| a - b).collect();
+    (pp(out), pp(wave("I(V1)").clone()))
+}
+
+/// The parts whose ripple a test checks: each input voltage's family and a dual one.
+const RIPPLE_TESTED: [&str; 4] = ["MEJ2S0509SC", "MEJ2S0303SC", "MEJ2S1215SC", "MEJ2D0512SC"];
+
+/// The switching ripple across the data sheet's test circuit at full load: the table's typ on the output (mV p-p) and the
+/// series' reflected ripple on the input (mA p-p), for each input voltage's family and a dual one.
+#[test]
+fn mej2_ripple_is_the_data_sheets_across_its_test_circuit() {
+    let s = mej2();
+    for part in RIPPLE_TESTED {
+        let r = s.rows.iter().find(|r| r.part == part).unwrap();
+        let in_ma = s.inputs.iter().find(|i| i.nominal == r.vin).unwrap().reflected_ripple_ma;
+        let (out, inp) = ripple(r);
+        assert!((out * 1e3 / r.ripple_typ - 1.0).abs() < 0.05, "{part}: output ripple {out} V p-p, the table's {} mV", r.ripple_typ);
+        assert!((inp * 1e3 / in_ma - 1.0).abs() < 0.05, "{part}: input ripple {inp} A p-p, the data sheet's {in_ma} mA");
+    }
+}
+
 fn show(v: f64) -> String {
     if v.abs() >= 100.0 { format!("{v:.0}") } else if v.abs() >= 10.0 { format!("{v:.1}") } else { format!("{v:.3}") }
 }
@@ -108,7 +158,11 @@ fn show(v: f64) -> String {
 fn write_isodcdc_model_report() {
     let s = mej2();
     let rows = s.bundle_rows();
-    let measured = measure_all(&rows);
+    let mut measured = measure_all(&rows);
+    let ripples = checks::par_map(&rows, |r| ripple(r));
+    for (m, rp) in measured.iter_mut().zip(ripples) {
+        m.ripple = Some(rp);
+    }
     let mut body = String::new();
     let mut tables = vec![];
     for (r, m) in rows.iter().zip(&measured) {
@@ -137,7 +191,7 @@ fn write_isodcdc_model_report() {
          方針は `docs/model-policy.md`、モデルを作るのは `ccad fit crates/part-lib/isodcdc/MEJ2.isodcdc.json pick=bundle write dir=crates/part-lib/examples`(`part_lib::isodcdc`)。\n\n\
          - モデルの値は、公称の入力電圧で、各出力から定格の 10・100 % の電流を引いたときに circuitCad のシミュレータが測ったもの。\n\
          - 出力電圧の「データシート」は、許容範囲の図の中央 (全負荷)。表の入力電流は、表の効率の typ とわずかに合わないので比べるだけ。\n\
-         - 合格の幅は ±3 % (出力電圧・負荷変動・全負荷の効率)。\n{body}"
+         - 合格の幅は ±3 % (出力電圧・負荷変動・全負荷の効率)。リップルはデータシートの測り方 (出力に 1 µF のセラミックと 10 µF・ESR 0.1 Ω) で過渡解析の 400〜600 µs の p-p を測り、4 品番を ±5 % で試す。\n{body}"
     );
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/models/isodcdc.md");
     std::fs::write(&path, text).unwrap();

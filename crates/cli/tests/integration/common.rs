@@ -57,3 +57,19 @@ pub fn ccad(script: &str, flags: Flags) -> (Vec<Value>, bool) {
     }
     (answers.into_iter().map(Value::Object).collect(), !failed)
 }
+
+/// The session after running `script` on the shared library, for a test that reads what a command keeps (the last transient's
+/// whole waveforms, which the answers only sample).
+pub fn session_after(script: &str) -> cli::session::Session {
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            let (dir, lib, errors) = shared_library();
+            let mut session = cli::session::Session::with_library(dir.clone(), lib.clone(), errors.clone());
+            let (_, failed) = cli::runner::run_script(&mut session, script, false);
+            assert!(!failed, "the script failed: {script}");
+            session
+        })
+        .join()
+        .unwrap_or_else(|e| std::panic::resume_unwind(e))
+    })
+}

@@ -1,7 +1,7 @@
 {
   "name": "MEJ2S1505SC",
   "category": "絶縁DC-DC",
-  "description": "Murata MEJ2S1505SC 絶縁型 DC-DC コンバータ 15V → 5V 400mA (2W、SIP-7、ピン1=+VIN 2=−VIN 5=−VOUT 7=+VOUT)。入力と出力が 5.2kVDC で絶縁されていて、出力は入力と別の GND になる。安定化なし: 出力は入力に比例し (1 %/%)、負荷で 8.5 % 下がる。負荷が 10 % より軽いと出力が上がり、無負荷で 2 倍近くになるので、10 % 以上の負荷をつなぐ (出力のコンデンサは 10µF まで)。MEJ2 シリーズのデータシートの表と図から作った、スイッチングを平均した等価モデル",
+  "description": "Murata MEJ2S1505SC 絶縁型 DC-DC コンバータ 15V → 5V 400mA (2W、SIP-7、ピン1=+VIN 2=−VIN 5=−VOUT 7=+VOUT)。入力と出力が 5.2kVDC で絶縁されていて、出力は入力と別の GND になる。安定化なし: 出力は入力に比例し (1 %/%)、負荷で 8.5 % 下がる。負荷が 10 % より軽いと出力が上がり、無負荷で 2 倍近くになるので、10 % 以上の負荷をつなぐ (出力のコンデンサは 10µF まで)。MEJ2 シリーズのデータシートの表と図から作った、スイッチングを平均した等価モデル (リップルは正弦波で足してある)",
   "datasheet": "https://www.murata.com/en-global/products/productdetail?partno=MEJ2S1505SC",
   "prefix": "PS",
   "value": null,
@@ -86,7 +86,7 @@
     "kind": "subckt",
     "element": "",
     "name": "MEJ2S1505SC",
-    "text": ".subckt MEJ2S1505SC vinp vinm voutm voutp\n* unregulated isolated DC-DC (Murata MEJ2): the output follows the input (1 %/%), 4.875 V at 400 mA at the nominal 15 V\n* main path: 5.31711 V behind 1.15556 ohm; light load: 10 V behind 294.414 ohm (the output rises below 10 % load); neither sinks\nBo voutm voutp I=(max((max(V(vinp,vinm),0)/15)*5.31711-V(voutp,voutm),0)/1.15556+max((max(V(vinp,vinm),0)/15)*10-V(voutp,voutm),0)/294.414)\n* input: the output's power and the losses 2 W x (0.153483 + 0.131857 x + 0.0227148 x^2), x the load's share (from the efficiency figure, MEJ2S15 の青)\nBi vinp vinm I=(V(voutp,voutm)*(max((max(V(vinp,vinm),0)/15)*5.31711-V(voutp,voutm),0)/1.15556+max((max(V(vinp,vinm),0)/15)*10-V(voutp,voutm),0)/294.414)+2*(0.153483*(max(V(vinp,vinm),0)/15)*(max(V(vinp,vinm),0)/15)+0.131857*((max((max(V(vinp,vinm),0)/15)*5.31711-V(voutp,voutm),0)/1.15556+max((max(V(vinp,vinm),0)/15)*10-V(voutp,voutm),0)/294.414)/0.4)+0.0227148*((max((max(V(vinp,vinm),0)/15)*5.31711-V(voutp,voutm),0)/1.15556+max((max(V(vinp,vinm),0)/15)*10-V(voutp,voutm),0)/294.414)/0.4)*((max((max(V(vinp,vinm),0)/15)*5.31711-V(voutp,voutm),0)/1.15556+max((max(V(vinp,vinm),0)/15)*10-V(voutp,voutm),0)/294.414)/0.4)))/max(V(vinp,vinm),1.5)\n* the barrier: 4 pF and 1e+09 ohm\nCiso vinm voutm 4p\nRiso vinm voutm 1e+09\n.ends MEJ2S1505SC\n",
+    "text": ".subckt MEJ2S1505SC vinp vinm voutm voutp\n* unregulated isolated DC-DC (Murata MEJ2): the output follows the input (1 %/%), 4.875 V at 400 mA at the nominal 15 V\n* main path: 5.31711 V behind 1.15556 ohm; light load: 10 V behind 294.414 ohm (the output rises below 10 % load); neither sinks\n* ripple: 90000 Hz (2 x the switching), 0.140373 A peak at full load into 1 uF of its own (assumed): 44 mVp-p across the data sheet's 1 uF + 10 uF (0.1 ohm) at full load; the input draws 0.0129594 A peak at full load\nBo voutm voutp I=(max((max(V(vinp,vinm),0)/15)*5.31711-V(voutp,voutm),0)/1.15556+max((max(V(vinp,vinm),0)/15)*10-V(voutp,voutm),0)/294.414)\nBr voutm voutp I=0.140373*min((max((max(V(vinp,vinm),0)/15)*5.31711-V(voutp,voutm),0)/1.15556+max((max(V(vinp,vinm),0)/15)*10-V(voutp,voutm),0)/294.414)/0.4,1.5)*sin(565487*time)\nCo voutp voutm 1u\n* input: the output's power and the losses 2 W x (0.153483 + 0.131857 x + 0.0227148 x^2), x the load's share (from the efficiency figure, MEJ2S15 の青)\nBi vinp vinm I=(V(voutp,voutm)*(max((max(V(vinp,vinm),0)/15)*5.31711-V(voutp,voutm),0)/1.15556+max((max(V(vinp,vinm),0)/15)*10-V(voutp,voutm),0)/294.414)+2*(0.153483*(max(V(vinp,vinm),0)/15)*(max(V(vinp,vinm),0)/15)+0.131857*((max((max(V(vinp,vinm),0)/15)*5.31711-V(voutp,voutm),0)/1.15556+max((max(V(vinp,vinm),0)/15)*10-V(voutp,voutm),0)/294.414)/0.4)+0.0227148*((max((max(V(vinp,vinm),0)/15)*5.31711-V(voutp,voutm),0)/1.15556+max((max(V(vinp,vinm),0)/15)*10-V(voutp,voutm),0)/294.414)/0.4)*((max((max(V(vinp,vinm),0)/15)*5.31711-V(voutp,voutm),0)/1.15556+max((max(V(vinp,vinm),0)/15)*10-V(voutp,voutm),0)/294.414)/0.4)))/max(V(vinp,vinm),1.5)\nBri vinp vinm I=0.0129594*min(((max((max(V(vinp,vinm),0)/15)*5.31711-V(voutp,voutm),0)/1.15556+max((max(V(vinp,vinm),0)/15)*10-V(voutp,voutm),0)/294.414)/0.4),1.5)*sin(565487*time)\n* the barrier: 4 pF and 1e+09 ohm\nCiso vinm voutm 4p\nRiso vinm voutm 1e+09\n.ends MEJ2S1505SC\n",
     "pins": [
       "1",
       "2",
@@ -95,12 +95,13 @@
     ],
     "params": {},
     "limits": [
-      "データシートの表と図の値から作った、スイッチングを平均した等価モデルです (メーカーのモデルではありません)。出典: Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023)。",
+      "データシートの表と図の値から作った、スイッチングを平均した等価モデルにリップルを足したものです (メーカーのモデルではありません)。出典: Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023)。",
       "出力: 全負荷で許容範囲の図 (許容範囲の図 All Other Variants) の中央の 4.875 V、10 % の負荷でその負荷変動 typ 8.5 % 上。入力の電圧に比例します (線間変動 1 %/%)。",
       "軽い負荷: 10 % を切ると出力が上がり、無負荷で 2 倍に近づきます (応用の注意 (Minimum load): 10 % 未満で出力が上がり、5 % を切ると典型で 2 倍近くになる)。",
       "入力: 出力の電力に損失を足した電力を取ります。損失は効率の図の MEJ2S15 の青 の形を表の typ 76 % に合わせて 2 次式にしたものです (表との差は最大 0.6 %)。",
       "絶縁: 入力と出力の間は 4 pF と 1 GΩ だけです (絶縁の破壊・耐圧はモデルにありません)。",
-      "モデルにないもの: スイッチング (45 kHz) のリップル (typ 44 mVp-p、データシートの測り方で)・入力に戻るリップル (typ 22 mA)・起動の遅れ (typ 1.33 µs)・温度・短絡の保護 (出力の電流に上限がありません)。"
+      "リップル: スイッチング (45 kHz) の 2 倍の 90 kHz の正弦波の電流を出力に流し (負荷の電流に比例)、データシートの測り方 (出力に 1 µF のセラミックと 10 µF・ESR 0.1 Ω のタンタル、定格の負荷) で typ 44 mVp-p になる大きさにしました。モジュールの中の出力のコンデンサ 1 µF は仮定です (データシートに無い)。入力からは定格の負荷で typ 22 mAp-p を取ります。過渡解析の刻みは 1 µs 以下に。実物の細いスパイク (20 MHz まで) はありません。",
+      "モデルにないもの: 起動の遅れ (typ 1.33 µs)・温度・短絡の保護 (出力の電流に上限がありません)・絶縁を通る共通のノイズ。"
     ],
     "origin": {
       "kind": "equivalent",

@@ -14,6 +14,7 @@
   "line_reg": 1.0,
   "min_load_pct": 10,
   "light_load": {"rise": 2.0, "frac": 0.04, "from": "応用の注意 (Minimum load): 10 % 未満で出力が上がり、5 % を切ると典型で 2 倍近くになる"},
+  "ripple": {"harmonic": 2, "c1_uf": 1, "c2_uf": 10, "esr2": 0.1, "cint_uf": 1, "from": "出力に 1 µF のセラミックと 10 µF・ESR 0.1 Ω のタンタル、定格の負荷"},
   "max_cap_uf": 10,
   "t_min": -40,
   "t_max": 85,

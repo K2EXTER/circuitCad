@@ -4360,7 +4360,8 @@ fn write_charge_pump_example() {
 
 /// Generates docs/examples/isolated_dcdc_mej2.schjson: the Murata MEJ2S0509SC making an isolated 9 V from 5 V. The output's
 /// return is its own net ISO0, not GND (the module's barrier: 4 pF and 1 GOhm), 4.7 uF on each side and 220 ohm (42 mA, about a
-/// fifth of the rated 222 mA; a 2512 part for its 0.4 W) on the output. 1 ms of transient from zero at 1 us: `cargo test -p app write_isolated_dcdc_example -- --ignored`
+/// fifth of the rated 222 mA; a 2512 part for its 0.4 W) on the output. 1 ms of transient from zero at 0.2 us (the model's
+/// 90 kHz ripple needs steps well under its 11 us period): `cargo test -p app write_isolated_dcdc_example -- --ignored`
 #[test]
 #[ignore]
 fn write_isolated_dcdc_example() {
@@ -4386,7 +4387,7 @@ fn write_isolated_dcdc_example() {
     // about 0.4 W: a 2512 (1 W) part
     s.components.last_mut().unwrap().footprint = "R_2512".into();
     let mut v = serde_json::to_value(&s).unwrap();
-    let settings = crate::schematic::SheetSettings { tran_stop: "1m".into(), tran_step: "1u".into(), tran_uic: true, ..Default::default() };
+    let settings = crate::schematic::SheetSettings { tran_stop: "1m".into(), tran_step: "0.2u".into(), tran_uic: true, ..Default::default() };
     crate::schematic::with_settings(&mut v, &settings);
     std::fs::write(root.join("isolated_dcdc_mej2.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
 }

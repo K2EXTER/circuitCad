@@ -9,7 +9,10 @@
 //! source behind a large resistance lifts the output towards twice its value as the data sheet's application note says
 //! (the transformer's leakage spikes peak-charging an unloaded output). Neither path sinks current. The input draws the
 //! output's power plus the losses, a quadratic in the load fitted to the efficiency figure's line whose full-load value is
-//! nearest the row's typ (its shape scaled to that typ). The barrier is the data sheet's 4 pF and 1 GΩ. Details:
+//! nearest the row's typ (its shape scaled to that typ). The switching ripple is a sine current at twice the switching
+//! frequency into the output (in proportion to its current) across an assumed 1 uF of the module's own, sized to give the
+//! row's typ across the data sheet's test circuit, and one drawn from the input at the series' reflected ripple. The
+//! barrier is the data sheet's 4 pF and 1 GΩ. Details:
 //! `docs/code-notes/part-lib.md`.
 
 use crate::PartDef;
@@ -52,6 +55,18 @@ pub struct Curve {
     pub points: Vec<Option<f64>>,
 }
 
+/// The switching ripple: the data sheet's test circuit on the output (`c1_uf` ceramic, `c2_uf` with `esr2` ohm), the rectifier's
+/// pulses at `harmonic` times the switching frequency, and the module's own output capacitance (`cint_uf`, assumed).
+#[derive(Clone, Debug, Deserialize)]
+pub struct Ripple {
+    pub harmonic: f64,
+    pub c1_uf: f64,
+    pub c2_uf: f64,
+    pub esr2: f64,
+    pub cint_uf: f64,
+    pub from: String,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 pub struct LightLoad {
     /// The output's rise with no load (times its nominal voltage).
@@ -81,6 +96,7 @@ pub struct Series {
     pub line_reg: f64,
     pub min_load_pct: f64,
     pub light_load: LightLoad,
+    pub ripple: Ripple,
     pub max_cap_uf: f64,
     pub t_min: f64,
     pub t_max: f64,
@@ -139,6 +155,10 @@ pub struct Model {
     /// The efficiency line the losses come from ("MEJ2S05 の黒") and its points scaled to the row's typ: (load %, %).
     pub curve: String,
     pub eff: Vec<(f64, f64)>,
+    /// The ripple's frequency (Hz), the peak of the output's ripple current at full load (A, per output) and of the input's.
+    pub f_ripple: f64,
+    pub ripple_out: f64,
+    pub ripple_in: f64,
 }
 
 impl Model {
@@ -247,7 +267,7 @@ pub fn model(s: &Series, r: &Row) -> Result<Model, String> {
         return Err(err("効率の線の点が 3 つより少ない"));
     }
     // losses / pr at each point, least squares in l0 + l1 x + l2 x²
-    let mut m = Model { e, r: rr, ep, rp, ir, pr, l: [0.0; 3], v100, v10, curve: format!("{fig} の{}", curve.line), eff: eff.clone() };
+    let mut m = Model { e, r: rr, ep, rp, ir, pr, l: [0.0; 3], v100, v10, curve: format!("{fig} の{}", curve.line), eff: eff.clone(), f_ripple: 0.0, ripple_out: 0.0, ripple_in: 0.0 };
     let (mut a, mut b) = ([[0.0; 3]; 3], [0.0; 3]);
     for &(l, eta) in &eff {
         let x = l / 100.0;
@@ -262,7 +282,37 @@ pub fn model(s: &Series, r: &Row) -> Result<Model, String> {
         }
     }
     m.l = solve3(a, b).ok_or_else(|| err("効率の点から損失の式が決まりません"))?;
+    ripple(s, r, &mut m)?;
     Ok(m)
+}
+
+/// The ripple's sources. The output's: a sine current that gives the row's typ (p-p) across the data sheet's test circuit at
+/// full load, in parallel with the module's own capacitance, the load and both paths' resistances. The input's: a sine of
+/// the same phase that, with the input current the output's ripple voltage moves (through the output's power and the
+/// losses), gives the series' reflected ripple (p-p).
+fn ripple(s: &Series, r: &Row, m: &mut Model) -> Result<(), String> {
+    let vn = s.input(r)?.nominal;
+    let outputs = if r.dual { 2.0 } else { 1.0 };
+    m.f_ripple = s.ripple.harmonic * s.fsw_hz;
+    let w = 2.0 * std::f64::consts::PI * m.f_ripple;
+    let (rq, xq) = (s.ripple.esr2, -1.0 / (w * s.ripple.c2_uf * 1e-6));
+    let d = rq * rq + xq * xq;
+    // the output's admittance at the ripple's frequency, and the voltage per ampere of ripple current (Z = 1 / Y)
+    let (gy, by) = (m.ir / m.v100 + 1.0 / m.r + 1.0 / m.rp + rq / d, w * (s.ripple.c1_uf + s.ripple.cint_uf) * 1e-6 - xq / d);
+    let y2 = gy * gy + by * by;
+    let (zr, zi) = (gy / y2, -by / y2);
+    m.ripple_out = r.ripple_typ * 1e-3 / 2.0 / y2.sqrt().recip();
+    // the input current per volt of the output's ripple, at full load
+    let i = m.ir;
+    let di = -(1.0 / m.r + 1.0 / m.rp);
+    let k = (outputs * (i + m.v100 * di) + m.pr * (m.l[1] + 2.0 * m.l[2]) * di / m.ir) / vn;
+    let (a, b) = (k * m.ripple_out * zr, k * m.ripple_out * zi);
+    let target = s.input(r)?.reflected_ripple_ma * 1e-3 / 2.0;
+    if target < b.abs() {
+        return Err(format!("{}: 入力に戻るリップル {} mA が、出力のリップルの分より小さく、合わせられません", r.part, g(target * 2e3)));
+    }
+    m.ripple_in = -a + (target * target - b * b).sqrt();
+    Ok(())
 }
 
 /// Gaussian elimination of a 3 x 3 system.
@@ -310,13 +360,40 @@ pub fn subckt(s: &Series, r: &Row, m: &Model) -> Result<String, String> {
         g(vn)
     );
     t += &format!("* main path: {} V behind {} ohm; light load: {} V behind {} ohm (the output rises below {} % load); neither sinks\n", g(m.e), g(m.r), g(m.ep), g(m.rp), g(s.min_load_pct));
+    let w = format!("{}*time", g(2.0 * std::f64::consts::PI * m.f_ripple));
+    // the rectifier's pulses as a sine current into the output, in proportion to the output's current, and the module's own
+    // capacitance across it
+    let ripple = |p: &str, n: &str, tag: &str| {
+        format!(
+            "Br{tag} {n} {p} I={}*min({}/{},1.5)*sin({w})\nCo{tag} {p} {n} {}u\n",
+            g(m.ripple_out),
+            out(p, n),
+            g(m.ir),
+            g(s.ripple.cint_uf)
+        )
+    };
+    t += &format!(
+        "* ripple: {} Hz ({} x the switching), {} A peak at full load into {} uF of its own (assumed): {} mVp-p across the data sheet's {} uF + {} uF ({} ohm) at full load; the input draws {} A peak at full load\n",
+        g(m.f_ripple),
+        g(s.ripple.harmonic),
+        g((m.ripple_out * 1e6).round() / 1e6),
+        g(s.ripple.cint_uf),
+        g(r.ripple_typ),
+        g(s.ripple.c1_uf),
+        g(s.ripple.c2_uf),
+        g(s.ripple.esr2),
+        g(m.ripple_in)
+    );
     let (io, pout) = if r.dual {
         t += &format!("Bop com voutp I={}\n", out("voutp", "com"));
         t += &format!("Bon voutm com I={}\n", out("com", "voutm"));
+        t += &ripple("voutp", "com", "p");
+        t += &ripple("com", "voutm", "n");
         t += "Rcom com voutm 1G\n";
         (format!("({}+{})", out("voutp", "com"), out("com", "voutm")), format!("(V(voutp,com)*{}+V(com,voutm)*{})", out("voutp", "com"), out("com", "voutm")))
     } else {
         t += &format!("Bo voutm voutp I={}\n", out("voutp", "voutm"));
+        t += &ripple("voutp", "voutm", "");
         (out("voutp", "voutm"), format!("V(voutp,voutm)*{}", out("voutp", "voutm")))
     };
     let outputs = if r.dual { 2.0 } else { 1.0 };
@@ -337,6 +414,7 @@ pub fn subckt(s: &Series, r: &Row, m: &Model) -> Result<String, String> {
         g(m.l[2]),
         g(vn * 0.1)
     );
+    t += &format!("Bri vinp vinm I={}*min({x},1.5)*sin({w})\n", g(m.ripple_in));
     t += &format!("* the barrier: {} pF and {} ohm\nCiso vinm voutm {}p\nRiso vinm voutm {}\n", g(s.iso_pf), g(s.iso_ohm), g(s.iso_pf), g(s.iso_ohm));
     t += &format!(".ends {name}\n");
     Ok(t)
@@ -381,7 +459,7 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
     let checks = checks(s, r, &m)?;
     let worst = checks.iter().filter(|c| c.5).map(|c| ((c.3 / c.2 - 1.0) * 100.0).abs()).fold(0.0, f64::max);
     let desc = format!(
-        "{maker} {part} 絶縁型 DC-DC コンバータ {vin}V → {pm}{vout}V {pm}{io}mA ({pw}W、SIP-7、ピン1=+VIN 2=−VIN 5=−VOUT {pin6}7=+VOUT)。入力と出力が {iso}kVDC で絶縁されていて、出力は入力と別の GND になる。安定化なし: 出力は入力に比例し (1 %/%)、負荷で {lr} % 下がる。負荷が {min} % より軽いと出力が上がり、無負荷で 2 倍近くになるので、{min} % 以上の負荷をつなぐ (出力のコンデンサは {cap}µF まで)。{series} シリーズのデータシートの表と図から作った、スイッチングを平均した等価モデル",
+        "{maker} {part} 絶縁型 DC-DC コンバータ {vin}V → {pm}{vout}V {pm}{io}mA ({pw}W、SIP-7、ピン1=+VIN 2=−VIN 5=−VOUT {pin6}7=+VOUT)。入力と出力が {iso}kVDC で絶縁されていて、出力は入力と別の GND になる。安定化なし: 出力は入力に比例し (1 %/%)、負荷で {lr} % 下がる。負荷が {min} % より軽いと出力が上がり、無負荷で 2 倍近くになるので、{min} % 以上の負荷をつなぐ (出力のコンデンサは {cap}µF まで)。{series} シリーズのデータシートの表と図から作った、スイッチングを平均した等価モデル (リップルは正弦波で足してある)",
         maker = s.maker,
         part = r.part,
         vin = g(r.vin),
@@ -396,7 +474,7 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
         series = s.series,
     );
     let mut limits = vec![
-        format!("データシートの表と図の値から作った、スイッチングを平均した等価モデルです (メーカーのモデルではありません)。出典: {}。", s.source),
+        format!("データシートの表と図の値から作った、スイッチングを平均した等価モデルにリップルを足したものです (メーカーのモデルではありません)。出典: {}。", s.source),
         format!(
             "出力: 全負荷で許容範囲の図 ({}) の中央の {} V、10 % の負荷でその負荷変動 typ {} % 上。入力の電圧に比例します (線間変動 {} %/%)。",
             s.envelope(r)?.from,
@@ -408,12 +486,16 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
         format!("入力: 出力の電力に損失を足した電力を取ります。損失は効率の図の {} の形を表の typ {} % に合わせて 2 次式にしたものです (表との差は最大 {:.1} %)。", m.curve, g(r.eff_typ), worst),
         format!("絶縁: 入力と出力の間は {} pF と {} GΩ だけです (絶縁の破壊・耐圧はモデルにありません)。", g(s.iso_pf), g(s.iso_ohm / 1e9)),
         format!(
-            "モデルにないもの: スイッチング ({} kHz) のリップル (typ {} mVp-p、データシートの測り方で)・入力に戻るリップル (typ {} mA)・起動の遅れ (typ {} µs)・温度・短絡の保護 (出力の電流に上限がありません)。",
+            "リップル: スイッチング ({} kHz) の {} 倍の {} kHz の正弦波の電流を出力に流し (負荷の電流に比例)、データシートの測り方 ({}) で typ {} mVp-p になる大きさにしました。モジュールの中の出力のコンデンサ {} µF は仮定です (データシートに無い)。入力からは定格の負荷で typ {} mAp-p を取ります。過渡解析の刻みは 1 µs 以下に。実物の細いスパイク (20 MHz まで) はありません。",
             g(s.fsw_hz / 1000.0),
+            g(s.ripple.harmonic),
+            g(m.f_ripple / 1000.0),
+            s.ripple.from,
             g(r.ripple_typ),
-            g(inp.reflected_ripple_ma),
-            g(r.startup_us)
+            g(s.ripple.cint_uf),
+            g(inp.reflected_ripple_ma)
         ),
+        format!("モデルにないもの: 起動の遅れ (typ {} µs)・温度・短絡の保護 (出力の電流に上限がありません)・絶縁を通る共通のノイズ。", g(r.startup_us)),
     ];
     if r.dual {
         limits.push("2 つの出力は同じ形で、互いの影響 (クロスレギュレーション) はありません。".into());

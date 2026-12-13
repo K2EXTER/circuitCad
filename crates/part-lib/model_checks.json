@@ -7650,7 +7650,7 @@
     ]
   },
   "MEJ2D0503SC": {
-    "fingerprint": "f9786920c42aba40",
+    "fingerprint": "5f8c6ce3df6a9964",
     "source": "Murata MEJ2D0503SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -7698,11 +7698,29 @@
         "model": "31.3 %",
         "diff": "+0.098 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 26.0 / — mVp-p",
+        "target": "26.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "26.3 mVp-p",
+        "diff": "+0.287 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 60.0 / — mAp-p",
+        "target": "60.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "60.7 mAp-p",
+        "diff": "+0.693 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2D0505SC": {
-    "fingerprint": "4537eea6b43cb044",
+    "fingerprint": "788da44769c818c6",
     "source": "Murata MEJ2D0505SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -7750,11 +7768,29 @@
         "model": "37.2 %",
         "diff": "+0.195 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 34.0 / — mVp-p",
+        "target": "34.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "34.3 mVp-p",
+        "diff": "+0.282 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 60.0 / — mAp-p",
+        "target": "60.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "60.5 mAp-p",
+        "diff": "+0.549 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2D0509SC": {
-    "fingerprint": "33b92fbd487d375b",
+    "fingerprint": "94740925af966410",
     "source": "Murata MEJ2D0509SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -7802,11 +7838,29 @@
         "model": "38.7 %",
         "diff": "+0.088 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 27.0 / — mVp-p",
+        "target": "27.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "27.1 mVp-p",
+        "diff": "+0.145 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 60.0 / — mAp-p",
+        "target": "60.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "60.3 mAp-p",
+        "diff": "+0.257 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2D0512SC": {
-    "fingerprint": "5e0e582bc4dccbdb",
+    "fingerprint": "639641f257d8b4f2",
     "source": "Murata MEJ2D0512SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -7854,11 +7908,29 @@
         "model": "37.7 %",
         "diff": "+0.195 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 27.0 / — mVp-p",
+        "target": "27.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "27.3 mVp-p",
+        "diff": "+0.293 mVp-p",
+        "tested": true
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 60.0 / — mAp-p",
+        "target": "60.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "60.4 mAp-p",
+        "diff": "+0.382 mAp-p",
+        "tested": true
       }
     ]
   },
   "MEJ2D0515SC": {
-    "fingerprint": "34bdfbe0b4a6466e",
+    "fingerprint": "fdc70b121b69e7d9",
     "source": "Murata MEJ2D0515SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -7906,11 +7978,29 @@
         "model": "38.2 %",
         "diff": "+0.088 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 20.0 / — mVp-p",
+        "target": "20.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "20.9 mVp-p",
+        "diff": "+0.895 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 60.0 / — mAp-p",
+        "target": "60.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "60.4 mAp-p",
+        "diff": "+0.367 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2D1205SC": {
-    "fingerprint": "d93c8a44dc2631cf",
+    "fingerprint": "2b2633f7d811e786",
     "source": "Murata MEJ2D1205SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -7958,11 +8048,29 @@
         "model": "41.3 %",
         "diff": "-0.003 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 32.0 / — mVp-p",
+        "target": "32.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "32.3 mVp-p",
+        "diff": "+0.259 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 22.0 / — mAp-p",
+        "target": "22.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "22.2 mAp-p",
+        "diff": "+0.208 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2D1209SC": {
-    "fingerprint": "5cd4de31046e2014",
+    "fingerprint": "72c132c76889d0e1",
     "source": "Murata MEJ2D1209SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8010,11 +8118,29 @@
         "model": "38.5 %",
         "diff": "-0.208 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 27.0 / — mVp-p",
+        "target": "27.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "27.1 mVp-p",
+        "diff": "+0.142 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 22.0 / — mAp-p",
+        "target": "22.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "22.1 mAp-p",
+        "diff": "+0.111 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2D1212SC": {
-    "fingerprint": "c27888b22149558d",
+    "fingerprint": "b1118da0e9921939",
     "source": "Murata MEJ2D1212SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8062,11 +8188,29 @@
         "model": "38.5 %",
         "diff": "-0.208 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 27.0 / — mVp-p",
+        "target": "27.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "27.4 mVp-p",
+        "diff": "+0.356 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 22.0 / — mAp-p",
+        "target": "22.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "22.1 mAp-p",
+        "diff": "+0.140 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2D1215SC": {
-    "fingerprint": "9287d106e8209446",
+    "fingerprint": "7b524dd21d4ba171",
     "source": "Murata MEJ2D1215SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8114,11 +8258,29 @@
         "model": "39.0 %",
         "diff": "-0.210 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 24.0 / — mVp-p",
+        "target": "24.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "24.9 mVp-p",
+        "diff": "+0.917 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 22.0 / — mAp-p",
+        "target": "22.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "22.2 mAp-p",
+        "diff": "+0.185 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2D1505SC": {
-    "fingerprint": "90602500afd49723",
+    "fingerprint": "5cd838682e1aa5df",
     "source": "Murata MEJ2D1505SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8166,11 +8328,29 @@
         "model": "39.6 %",
         "diff": "+0.200 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 37.0 / — mVp-p",
+        "target": "37.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "37.4 mVp-p",
+        "diff": "+0.364 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 22.0 / — mAp-p",
+        "target": "22.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "22.2 mAp-p",
+        "diff": "+0.239 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2D1509SC": {
-    "fingerprint": "dc2f41b5f69da142",
+    "fingerprint": "2b5874f581811e87",
     "source": "Murata MEJ2D1509SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8218,11 +8398,29 @@
         "model": "37.9 %",
         "diff": "+0.044 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 26.0 / — mVp-p",
+        "target": "26.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "26.1 mVp-p",
+        "diff": "+0.129 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 22.0 / — mAp-p",
+        "target": "22.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "22.1 mAp-p",
+        "diff": "+0.099 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2D1515SC": {
-    "fingerprint": "5dca8080b5c3a744",
+    "fingerprint": "174d49aa34b31aeb",
     "source": "Murata MEJ2D1515SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8270,11 +8468,29 @@
         "model": "36.0 %",
         "diff": "-0.191 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 23.0 / — mVp-p",
+        "target": "23.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "23.8 mVp-p",
+        "diff": "+0.751 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 22.0 / — mAp-p",
+        "target": "22.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "22.1 mAp-p",
+        "diff": "+0.147 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2S0303SC": {
-    "fingerprint": "37ef9c86b61d8b75",
+    "fingerprint": "40357056c1bd13dd",
     "source": "Murata MEJ2S0303SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8322,11 +8538,29 @@
         "model": "40.8 %",
         "diff": "+0.205 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 38.0 / — mVp-p",
+        "target": "38.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "38.7 mVp-p",
+        "diff": "+0.749 mVp-p",
+        "tested": true
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 100 / — mAp-p",
+        "target": "100 mAp-p",
+        "condition": "定格の負荷",
+        "model": "102 mAp-p",
+        "diff": "+1.532 mAp-p",
+        "tested": true
       }
     ]
   },
   "MEJ2S0305SC": {
-    "fingerprint": "475bcdb7dc059e0b",
+    "fingerprint": "8b520c5c62b70421",
     "source": "Murata MEJ2S0305SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8374,11 +8608,29 @@
         "model": "39.1 %",
         "diff": "-0.189 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 50.0 / — mVp-p",
+        "target": "50.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "50.5 mVp-p",
+        "diff": "+0.485 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 100 / — mAp-p",
+        "target": "100 mAp-p",
+        "condition": "定格の負荷",
+        "model": "101 mAp-p",
+        "diff": "+0.903 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2S0503SC": {
-    "fingerprint": "8e649b5f81a964b4",
+    "fingerprint": "2d471f6a5175c247",
     "source": "Murata MEJ2S0503SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8426,11 +8678,29 @@
         "model": "34.7 %",
         "diff": "-0.364 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 40.0 / — mVp-p",
+        "target": "40.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "40.8 mVp-p",
+        "diff": "+0.842 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 60.0 / — mAp-p",
+        "target": "60.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "61.5 mAp-p",
+        "diff": "+1.526 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2S0505SC": {
-    "fingerprint": "04d4181563fbce31",
+    "fingerprint": "df88749862c22b83",
     "source": "Murata MEJ2S0505SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8478,11 +8748,29 @@
         "model": "37.1 %",
         "diff": "-0.580 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 43.0 / — mVp-p",
+        "target": "43.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "43.5 mVp-p",
+        "diff": "+0.469 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 60.0 / — mAp-p",
+        "target": "60.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "60.8 mAp-p",
+        "diff": "+0.754 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2S0509SC": {
-    "fingerprint": "6675ca9f2ddc45c3",
+    "fingerprint": "18285bc102f23aa5",
     "source": "Murata MEJ2S0509SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8530,11 +8818,29 @@
         "model": "38.9 %",
         "diff": "+0.082 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 36.0 / — mVp-p",
+        "target": "36.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "36.2 mVp-p",
+        "diff": "+0.154 mVp-p",
+        "tested": true
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 60.0 / — mAp-p",
+        "target": "60.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "60.2 mAp-p",
+        "diff": "+0.227 mAp-p",
+        "tested": true
       }
     ]
   },
   "MEJ2S0512SC": {
-    "fingerprint": "bb0a590751e03e2d",
+    "fingerprint": "525861c68c6df30c",
     "source": "Murata MEJ2S0512SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8582,11 +8888,29 @@
         "model": "38.4 %",
         "diff": "+0.081 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 40.0 / — mVp-p",
+        "target": "40.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "40.2 mVp-p",
+        "diff": "+0.232 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 60.0 / — mAp-p",
+        "target": "60.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "60.2 mAp-p",
+        "diff": "+0.243 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2S0515SC": {
-    "fingerprint": "29ec463cf63bf588",
+    "fingerprint": "f63c1949f3de93ae",
     "source": "Murata MEJ2S0515SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8634,11 +8958,29 @@
         "model": "39.4 %",
         "diff": "+0.083 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 34.0 / — mVp-p",
+        "target": "34.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "34.4 mVp-p",
+        "diff": "+0.383 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 60.0 / — mAp-p",
+        "target": "60.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "60.2 mAp-p",
+        "diff": "+0.244 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2S1203SC": {
-    "fingerprint": "892a1d99848bf568",
+    "fingerprint": "6a5d01f2dbab8f6a",
     "source": "Murata MEJ2S1203SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8677,11 +9019,29 @@
         "model": "223 mA",
         "diff": "+15.6 mA",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 43.0 / — mVp-p",
+        "target": "43.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "44.0 mVp-p",
+        "diff": "+0.954 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 22.0 / — mAp-p",
+        "target": "22.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "22.8 mAp-p",
+        "diff": "+0.760 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2S1205SC": {
-    "fingerprint": "a40ad33462ba6341",
+    "fingerprint": "9112f112b4d8cf31",
     "source": "Murata MEJ2S1205SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8729,11 +9089,29 @@
         "model": "41.1 %",
         "diff": "+0.262 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 43.0 / — mVp-p",
+        "target": "43.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "43.5 mVp-p",
+        "diff": "+0.486 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 22.0 / — mAp-p",
+        "target": "22.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "22.3 mAp-p",
+        "diff": "+0.313 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2S1209SC": {
-    "fingerprint": "52361d6ff9749ff5",
+    "fingerprint": "5b3c9e6904a9e03a",
     "source": "Murata MEJ2S1209SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8781,11 +9159,29 @@
         "model": "38.2 %",
         "diff": "+0.123 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 35.0 / — mVp-p",
+        "target": "35.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "35.2 mVp-p",
+        "diff": "+0.158 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 22.0 / — mAp-p",
+        "target": "22.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "22.1 mAp-p",
+        "diff": "+0.096 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2S1212SC": {
-    "fingerprint": "4b4d1bc0726e3629",
+    "fingerprint": "efae583302ee9f30",
     "source": "Murata MEJ2S1212SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8833,11 +9229,29 @@
         "model": "38.7 %",
         "diff": "+0.124 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 35.0 / — mVp-p",
+        "target": "35.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "35.2 mVp-p",
+        "diff": "+0.151 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 22.0 / — mAp-p",
+        "target": "22.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "22.1 mAp-p",
+        "diff": "+0.083 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2S1215SC": {
-    "fingerprint": "ae7e7f8ba51999e6",
+    "fingerprint": "6dbeb2b0b6dca606",
     "source": "Murata MEJ2S1215SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8885,11 +9299,29 @@
         "model": "38.7 %",
         "diff": "+0.124 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 32.0 / — mVp-p",
+        "target": "32.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "32.3 mVp-p",
+        "diff": "+0.349 mVp-p",
+        "tested": true
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 22.0 / — mAp-p",
+        "target": "22.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "22.1 mAp-p",
+        "diff": "+0.084 mAp-p",
+        "tested": true
       }
     ]
   },
   "MEJ2S1505SC": {
-    "fingerprint": "6a46eed143d6b401",
+    "fingerprint": "90ed0d8b42bd2b6e",
     "source": "Murata MEJ2S1505SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8937,11 +9369,29 @@
         "model": "38.8 %",
         "diff": "+0.249 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 44.0 / — mVp-p",
+        "target": "44.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "44.5 mVp-p",
+        "diff": "+0.489 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 22.0 / — mAp-p",
+        "target": "22.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "22.3 mAp-p",
+        "diff": "+0.257 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2S1509SC": {
-    "fingerprint": "cde1843da1ca7920",
+    "fingerprint": "40cd9eb0ca518ddb",
     "source": "Murata MEJ2S1509SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -8989,11 +9439,29 @@
         "model": "36.3 %",
         "diff": "+0.237 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 35.0 / — mVp-p",
+        "target": "35.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "35.2 mVp-p",
+        "diff": "+0.167 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 22.0 / — mAp-p",
+        "target": "22.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "22.1 mAp-p",
+        "diff": "+0.097 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2S1512SC": {
-    "fingerprint": "e051a28638dd3357",
+    "fingerprint": "6954c1ff51d54119",
     "source": "Murata MEJ2S1512SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -9041,11 +9509,29 @@
         "model": "37.6 %",
         "diff": "+0.012 %",
         "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 38.0 / — mVp-p",
+        "target": "38.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "38.2 mVp-p",
+        "diff": "+0.183 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 22.0 / — mAp-p",
+        "target": "22.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "22.1 mAp-p",
+        "diff": "+0.091 mAp-p",
+        "tested": false
       }
     ]
   },
   "MEJ2S1515SC": {
-    "fingerprint": "a87f490d104886df",
+    "fingerprint": "43837c25ae6ae6ef",
     "source": "Murata MEJ2S1515SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
     "date": "2026-12-13",
     "rows": [
@@ -9092,6 +9578,24 @@
         "condition": "10 % の負荷 (MEJ2S15 の黒)",
         "model": "36.3 %",
         "diff": "+0.237 %",
+        "tested": false
+      },
+      {
+        "item": "出力のリップル",
+        "datasheet": "— / 36.0 / — mVp-p",
+        "target": "36.0 mVp-p",
+        "condition": "定格の負荷、1 µF + 10 µF (0.1 Ω)",
+        "model": "36.4 mVp-p",
+        "diff": "+0.419 mVp-p",
+        "tested": false
+      },
+      {
+        "item": "入力に戻るリップル",
+        "datasheet": "— / 22.0 / — mAp-p",
+        "target": "22.0 mAp-p",
+        "condition": "定格の負荷",
+        "model": "22.1 mAp-p",
+        "diff": "+0.097 mAp-p",
         "tested": false
       }
     ]
