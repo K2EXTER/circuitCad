@@ -7649,6 +7649,1453 @@
       }
     ]
   },
+  "MEJ2D0503SC": {
+    "fingerprint": "f9786920c42aba40",
+    "source": "Murata MEJ2D0503SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 3.217 / — V",
+        "target": "3.217 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "3.217 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 8.500 / — %",
+        "target": "8.500 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "8.500 %",
+        "diff": "-0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 71.0 / — %",
+        "target": "71.0 %",
+        "condition": "定格の負荷",
+        "model": "71.0 %",
+        "diff": "-0.015 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 535 / — mA",
+        "target": "535 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "549 mA",
+        "diff": "+14.4 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 31.2 / — %",
+        "target": "31.2 %",
+        "condition": "10 % の負荷 (MEJ2D05 の青)",
+        "model": "31.3 %",
+        "diff": "+0.098 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2D0505SC": {
+    "fingerprint": "4537eea6b43cb044",
+    "source": "Murata MEJ2D0505SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 4.875 / — V",
+        "target": "4.875 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "4.875 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 7.500 / — %",
+        "target": "7.500 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "7.500 %",
+        "diff": "+0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 76.0 / — %",
+        "target": "76.0 %",
+        "condition": "定格の負荷",
+        "model": "76.0 %",
+        "diff": "-0.046 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 508 / — mA",
+        "target": "508 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "513 mA",
+        "diff": "+5.466 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 37.0 / — %",
+        "target": "37.0 %",
+        "condition": "10 % の負荷 (MEJ2D05 の赤)",
+        "model": "37.2 %",
+        "diff": "+0.195 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2D0509SC": {
+    "fingerprint": "33b92fbd487d375b",
+    "source": "Murata MEJ2D0509SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 8.775 / — V",
+        "target": "8.775 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "8.775 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 6.500 / — %",
+        "target": "6.500 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "6.500 %",
+        "diff": "-0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 79.0 / — %",
+        "target": "79.0 %",
+        "condition": "定格の負荷",
+        "model": "79.0 %",
+        "diff": "-0.013 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 510 / — mA",
+        "target": "510 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "493 mA",
+        "diff": "-16.7 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 38.6 / — %",
+        "target": "38.6 %",
+        "condition": "10 % の負荷 (MEJ2D05 の黒)",
+        "model": "38.7 %",
+        "diff": "+0.088 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2D0512SC": {
+    "fingerprint": "5e0e582bc4dccbdb",
+    "source": "Murata MEJ2D0512SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 11.7 / — V",
+        "target": "11.7 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "11.7 V",
+        "diff": "+0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 5.000 / — %",
+        "target": "5.000 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "5.000 %",
+        "diff": "-0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 77.0 / — %",
+        "target": "77.0 %",
+        "condition": "定格の負荷",
+        "model": "77.0 %",
+        "diff": "-0.045 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 504 / — mA",
+        "target": "504 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "505 mA",
+        "diff": "+0.761 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 37.5 / — %",
+        "target": "37.5 %",
+        "condition": "10 % の負荷 (MEJ2D05 の赤)",
+        "model": "37.7 %",
+        "diff": "+0.195 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2D0515SC": {
+    "fingerprint": "34bdfbe0b4a6466e",
+    "source": "Murata MEJ2D0515SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 14.5 / — V",
+        "target": "14.5 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "14.5 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 7.000 / — %",
+        "target": "7.000 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "7.000 %",
+        "diff": "+0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 78.0 / — %",
+        "target": "78.0 %",
+        "condition": "定格の負荷",
+        "model": "78.0 %",
+        "diff": "-0.013 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 492 / — mA",
+        "target": "492 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "497 mA",
+        "diff": "+5.430 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 38.2 / — %",
+        "target": "38.2 %",
+        "condition": "10 % の負荷 (MEJ2D05 の黒)",
+        "model": "38.2 %",
+        "diff": "+0.088 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2D1205SC": {
+    "fingerprint": "d93c8a44dc2631cf",
+    "source": "Murata MEJ2D1205SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 4.875 / — V",
+        "target": "4.875 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "4.875 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 7.000 / — %",
+        "target": "7.000 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "7.000 %",
+        "diff": "-0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 79.0 / — %",
+        "target": "79.0 %",
+        "condition": "定格の負荷",
+        "model": "79.0 %",
+        "diff": "-0.002 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 212 / — mA",
+        "target": "212 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "206 mA",
+        "diff": "-6.297 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 41.3 / — %",
+        "target": "41.3 %",
+        "condition": "10 % の負荷 (MEJ2D12 の赤)",
+        "model": "41.3 %",
+        "diff": "-0.003 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2D1209SC": {
+    "fingerprint": "5cd4de31046e2014",
+    "source": "Murata MEJ2D1209SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 8.775 / — V",
+        "target": "8.775 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "8.775 V",
+        "diff": "+0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 5.500 / — %",
+        "target": "5.500 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "5.500 %",
+        "diff": "-0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 81.0 / — %",
+        "target": "81.0 %",
+        "condition": "定格の負荷",
+        "model": "80.9 %",
+        "diff": "-0.052 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 206 / — mA",
+        "target": "206 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "201 mA",
+        "diff": "-5.454 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 38.7 / — %",
+        "target": "38.7 %",
+        "condition": "10 % の負荷 (MEJ2D12 の黒)",
+        "model": "38.5 %",
+        "diff": "-0.208 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2D1212SC": {
+    "fingerprint": "c27888b22149558d",
+    "source": "Murata MEJ2D1212SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 11.7 / — V",
+        "target": "11.7 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "11.7 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 5.500 / — %",
+        "target": "5.500 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "5.500 %",
+        "diff": "+0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 81.0 / — %",
+        "target": "81.0 %",
+        "condition": "定格の負荷",
+        "model": "80.9 %",
+        "diff": "-0.052 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 208 / — mA",
+        "target": "208 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "200 mA",
+        "diff": "-8.056 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 38.7 / — %",
+        "target": "38.7 %",
+        "condition": "10 % の負荷 (MEJ2D12 の黒)",
+        "model": "38.5 %",
+        "diff": "-0.208 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2D1215SC": {
+    "fingerprint": "9287d106e8209446",
+    "source": "Murata MEJ2D1215SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 14.6 / — V",
+        "target": "14.6 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "14.6 V",
+        "diff": "+0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 6.000 / — %",
+        "target": "6.000 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "6.000 %",
+        "diff": "-0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 82.0 / — %",
+        "target": "82.0 %",
+        "condition": "定格の負荷",
+        "model": "81.9 %",
+        "diff": "-0.053 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 203 / — mA",
+        "target": "203 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "199 mA",
+        "diff": "-3.708 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 39.2 / — %",
+        "target": "39.2 %",
+        "condition": "10 % の負荷 (MEJ2D12 の黒)",
+        "model": "39.0 %",
+        "diff": "-0.210 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2D1505SC": {
+    "fingerprint": "90602500afd49723",
+    "source": "Murata MEJ2D1505SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 4.875 / — V",
+        "target": "4.875 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "4.875 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 7.000 / — %",
+        "target": "7.000 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "7.000 %",
+        "diff": "-0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 78.0 / — %",
+        "target": "78.0 %",
+        "condition": "定格の負荷",
+        "model": "78.0 %",
+        "diff": "-0.009 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 170 / — mA",
+        "target": "170 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "167 mA",
+        "diff": "-3.314 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 39.4 / — %",
+        "target": "39.4 %",
+        "condition": "10 % の負荷 (MEJ2D15 の青)",
+        "model": "39.6 %",
+        "diff": "+0.200 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2D1509SC": {
+    "fingerprint": "dc2f41b5f69da142",
+    "source": "Murata MEJ2D1509SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 8.775 / — V",
+        "target": "8.775 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "8.775 V",
+        "diff": "+0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 5.500 / — %",
+        "target": "5.500 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "5.500 %",
+        "diff": "-0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 80.0 / — %",
+        "target": "80.0 %",
+        "condition": "定格の負荷",
+        "model": "80.0 %",
+        "diff": "+0.048 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 163 / — mA",
+        "target": "163 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "162 mA",
+        "diff": "-0.761 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 37.8 / — %",
+        "target": "37.8 %",
+        "condition": "10 % の負荷 (MEJ2D15 の赤)",
+        "model": "37.9 %",
+        "diff": "+0.044 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2D1515SC": {
+    "fingerprint": "5dca8080b5c3a744",
+    "source": "Murata MEJ2D1515SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 14.6 / — V",
+        "target": "14.6 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "14.6 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 5.500 / — %",
+        "target": "5.500 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "5.500 %",
+        "diff": "+0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 79.0 / — %",
+        "target": "79.0 %",
+        "condition": "定格の負荷",
+        "model": "78.9 %",
+        "diff": "-0.064 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 167 / — mA",
+        "target": "167 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "166 mA",
+        "diff": "-1.487 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 36.2 / — %",
+        "target": "36.2 %",
+        "condition": "10 % の負荷 (MEJ2D15 の黒)",
+        "model": "36.0 %",
+        "diff": "-0.191 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2S0303SC": {
+    "fingerprint": "37ef9c86b61d8b75",
+    "source": "Murata MEJ2S0303SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 3.052 / — V",
+        "target": "3.052 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "3.052 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 14.0 / — %",
+        "target": "14.0 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "14.0 %",
+        "diff": "+0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 70.0 / — %",
+        "target": "70.0 %",
+        "condition": "定格の負荷",
+        "model": "70.0 %",
+        "diff": "-0.012 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 756 / — mA",
+        "target": "756 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "801 mA",
+        "diff": "+44.9 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 40.6 / — %",
+        "target": "40.6 %",
+        "condition": "10 % の負荷 (MEJ2S03 の青)",
+        "model": "40.8 %",
+        "diff": "+0.205 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2S0305SC": {
+    "fingerprint": "475bcdb7dc059e0b",
+    "source": "Murata MEJ2S0305SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 4.875 / — V",
+        "target": "4.875 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "4.875 V",
+        "diff": "+0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 13.0 / — %",
+        "target": "13.0 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "13.0 %",
+        "diff": "+0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 74.0 / — %",
+        "target": "74.0 %",
+        "condition": "定格の負荷",
+        "model": "74.0 %",
+        "diff": "-0.008 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 784 / — mA",
+        "target": "784 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "799 mA",
+        "diff": "+14.6 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 39.3 / — %",
+        "target": "39.3 %",
+        "condition": "10 % の負荷 (MEJ2S03 の赤)",
+        "model": "39.1 %",
+        "diff": "-0.189 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2S0503SC": {
+    "fingerprint": "8e649b5f81a964b4",
+    "source": "Murata MEJ2S0503SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 3.217 / — V",
+        "target": "3.217 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "3.217 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 10.0 / — %",
+        "target": "10.0 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "10.000 %",
+        "diff": "-0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 70.0 / — %",
+        "target": "70.0 %",
+        "condition": "定格の負荷",
+        "model": "70.0 %",
+        "diff": "-0.038 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 528 / — mA",
+        "target": "528 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "557 mA",
+        "diff": "+29.4 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 35.1 / — %",
+        "target": "35.1 %",
+        "condition": "10 % の負荷 (MEJ2S05 の青)",
+        "model": "34.7 %",
+        "diff": "-0.364 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2S0505SC": {
+    "fingerprint": "04d4181563fbce31",
+    "source": "Murata MEJ2S0505SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 4.875 / — V",
+        "target": "4.875 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "4.875 V",
+        "diff": "+0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 8.500 / — %",
+        "target": "8.500 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "8.500 %",
+        "diff": "+0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 75.0 / — %",
+        "target": "75.0 %",
+        "condition": "定格の負荷",
+        "model": "74.9 %",
+        "diff": "-0.065 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 503 / — mA",
+        "target": "503 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "520 mA",
+        "diff": "+17.4 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 37.7 / — %",
+        "target": "37.7 %",
+        "condition": "10 % の負荷 (MEJ2S05 の赤)",
+        "model": "37.1 %",
+        "diff": "-0.580 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2S0509SC": {
+    "fingerprint": "6675ca9f2ddc45c3",
+    "source": "Murata MEJ2S0509SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 8.775 / — V",
+        "target": "8.775 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "8.775 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 8.000 / — %",
+        "target": "8.000 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "8.000 %",
+        "diff": "-0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 78.0 / — %",
+        "target": "78.0 %",
+        "condition": "定格の負荷",
+        "model": "78.0 %",
+        "diff": "-0.015 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 505 / — mA",
+        "target": "505 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "500 mA",
+        "diff": "-5.404 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 38.8 / — %",
+        "target": "38.8 %",
+        "condition": "10 % の負荷 (MEJ2S05 の黒)",
+        "model": "38.9 %",
+        "diff": "+0.082 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2S0512SC": {
+    "fingerprint": "bb0a590751e03e2d",
+    "source": "Murata MEJ2S0512SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 11.7 / — V",
+        "target": "11.7 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "11.7 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 8.000 / — %",
+        "target": "8.000 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "8.000 %",
+        "diff": "+0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 77.0 / — %",
+        "target": "77.0 %",
+        "condition": "定格の負荷",
+        "model": "77.0 %",
+        "diff": "-0.015 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 495 / — mA",
+        "target": "495 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "508 mA",
+        "diff": "+12.6 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 38.3 / — %",
+        "target": "38.3 %",
+        "condition": "10 % の負荷 (MEJ2S05 の黒)",
+        "model": "38.4 %",
+        "diff": "+0.081 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2S0515SC": {
+    "fingerprint": "29ec463cf63bf588",
+    "source": "Murata MEJ2S0515SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 14.6 / — V",
+        "target": "14.6 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "14.6 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 7.000 / — %",
+        "target": "7.000 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "7.000 %",
+        "diff": "+0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 79.0 / — %",
+        "target": "79.0 %",
+        "condition": "定格の負荷",
+        "model": "79.0 %",
+        "diff": "-0.015 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 488 / — mA",
+        "target": "488 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "493 mA",
+        "diff": "+4.527 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 39.3 / — %",
+        "target": "39.3 %",
+        "condition": "10 % の負荷 (MEJ2S05 の黒)",
+        "model": "39.4 %",
+        "diff": "+0.083 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2S1203SC": {
+    "fingerprint": "892a1d99848bf568",
+    "source": "Murata MEJ2S1203SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 3.217 / — V",
+        "target": "3.217 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "3.217 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 9.500 / — %",
+        "target": "9.500 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "9.500 %",
+        "diff": "+0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 73.0 / — %",
+        "target": "73.0 %",
+        "condition": "定格の負荷",
+        "model": "73.0 %",
+        "diff": "-0.004 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 207 / — mA",
+        "target": "207 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "223 mA",
+        "diff": "+15.6 mA",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2S1205SC": {
+    "fingerprint": "a40ad33462ba6341",
+    "source": "Murata MEJ2S1205SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 4.875 / — V",
+        "target": "4.875 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "4.875 V",
+        "diff": "+0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 8.000 / — %",
+        "target": "8.000 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "8.000 %",
+        "diff": "-0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 78.0 / — %",
+        "target": "78.0 %",
+        "condition": "定格の負荷",
+        "model": "78.0 %",
+        "diff": "-0.014 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 214 / — mA",
+        "target": "214 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "208 mA",
+        "diff": "-5.628 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 40.8 / — %",
+        "target": "40.8 %",
+        "condition": "10 % の負荷 (MEJ2S12 の赤)",
+        "model": "41.1 %",
+        "diff": "+0.262 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2S1209SC": {
+    "fingerprint": "52361d6ff9749ff5",
+    "source": "Murata MEJ2S1209SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 8.775 / — V",
+        "target": "8.775 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "8.775 V",
+        "diff": "+0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 7.000 / — %",
+        "target": "7.000 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "7.000 %",
+        "diff": "-0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 79.0 / — %",
+        "target": "79.0 %",
+        "condition": "定格の負荷",
+        "model": "79.0 %",
+        "diff": "-0.050 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 205 / — mA",
+        "target": "205 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "206 mA",
+        "diff": "+0.619 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 38.1 / — %",
+        "target": "38.1 %",
+        "condition": "10 % の負荷 (MEJ2S12 の黒)",
+        "model": "38.2 %",
+        "diff": "+0.123 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2S1212SC": {
+    "fingerprint": "4b4d1bc0726e3629",
+    "source": "Murata MEJ2S1212SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 11.7 / — V",
+        "target": "11.7 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "11.7 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 6.500 / — %",
+        "target": "6.500 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "6.500 %",
+        "diff": "+0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 80.0 / — %",
+        "target": "80.0 %",
+        "condition": "定格の負荷",
+        "model": "80.0 %",
+        "diff": "-0.050 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 207 / — mA",
+        "target": "207 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "204 mA",
+        "diff": "-3.342 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 38.6 / — %",
+        "target": "38.6 %",
+        "condition": "10 % の負荷 (MEJ2S12 の黒)",
+        "model": "38.7 %",
+        "diff": "+0.124 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2S1215SC": {
+    "fingerprint": "ae7e7f8ba51999e6",
+    "source": "Murata MEJ2S1215SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 14.6 / — V",
+        "target": "14.6 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "14.6 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 7.000 / — %",
+        "target": "7.000 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "7.000 %",
+        "diff": "+0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 80.0 / — %",
+        "target": "80.0 %",
+        "condition": "定格の負荷",
+        "model": "79.9 %",
+        "diff": "-0.050 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 205 / — mA",
+        "target": "205 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "203 mA",
+        "diff": "-2.256 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 38.6 / — %",
+        "target": "38.6 %",
+        "condition": "10 % の負荷 (MEJ2S12 の黒)",
+        "model": "38.7 %",
+        "diff": "+0.124 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2S1505SC": {
+    "fingerprint": "6a46eed143d6b401",
+    "source": "Murata MEJ2S1505SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 4.875 / — V",
+        "target": "4.875 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "4.875 V",
+        "diff": "+0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 8.500 / — %",
+        "target": "8.500 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "8.500 %",
+        "diff": "+0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 76.0 / — %",
+        "target": "76.0 %",
+        "condition": "定格の負荷",
+        "model": "76.0 %",
+        "diff": "-0.009 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 171 / — mA",
+        "target": "171 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "171 mA",
+        "diff": "+0.074 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 38.5 / — %",
+        "target": "38.5 %",
+        "condition": "10 % の負荷 (MEJ2S15 の青)",
+        "model": "38.8 %",
+        "diff": "+0.249 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2S1509SC": {
+    "fingerprint": "cde1843da1ca7920",
+    "source": "Murata MEJ2S1509SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 8.775 / — V",
+        "target": "8.775 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "8.775 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 6.500 / — %",
+        "target": "6.500 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "6.500 %",
+        "diff": "+0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 78.0 / — %",
+        "target": "78.0 %",
+        "condition": "定格の負荷",
+        "model": "78.0 %",
+        "diff": "+0.001 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 165 / — mA",
+        "target": "165 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "166 mA",
+        "diff": "+1.498 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 36.1 / — %",
+        "target": "36.1 %",
+        "condition": "10 % の負荷 (MEJ2S15 の黒)",
+        "model": "36.3 %",
+        "diff": "+0.237 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2S1512SC": {
+    "fingerprint": "e051a28638dd3357",
+    "source": "Murata MEJ2S1512SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 11.7 / — V",
+        "target": "11.7 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "11.7 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 6.500 / — %",
+        "target": "6.500 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "6.500 %",
+        "diff": "+0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 79.0 / — %",
+        "target": "79.0 %",
+        "condition": "定格の負荷",
+        "model": "79.0 %",
+        "diff": "-0.012 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 164 / — mA",
+        "target": "164 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "165 mA",
+        "diff": "+0.910 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 37.6 / — %",
+        "target": "37.6 %",
+        "condition": "10 % の負荷 (MEJ2S15 の緑)",
+        "model": "37.6 %",
+        "diff": "+0.012 %",
+        "tested": false
+      }
+    ]
+  },
+  "MEJ2S1515SC": {
+    "fingerprint": "a87f490d104886df",
+    "source": "Murata MEJ2S1515SC (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023))",
+    "date": "2026-12-13",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "— / 14.6 / — V",
+        "target": "14.6 V",
+        "condition": "定格の負荷 (許容範囲の図の中央)",
+        "model": "14.6 V",
+        "diff": "-0.000 V",
+        "tested": true
+      },
+      {
+        "item": "負荷変動",
+        "datasheet": "— / 7.000 / — %",
+        "target": "7.000 %",
+        "condition": "10 → 100 % の負荷",
+        "model": "7.000 %",
+        "diff": "+0.000 %",
+        "tested": true
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 78.0 / — %",
+        "target": "78.0 %",
+        "condition": "定格の負荷",
+        "model": "78.0 %",
+        "diff": "+0.001 %",
+        "tested": true
+      },
+      {
+        "item": "入力電流",
+        "datasheet": "— / 166 / — mA",
+        "target": "166 mA",
+        "condition": "定格の負荷 (表の値。効率の typ とわずかに合わない)",
+        "model": "166 mA",
+        "diff": "+0.248 mA",
+        "tested": false
+      },
+      {
+        "item": "効率",
+        "datasheet": "— / 36.1 / — %",
+        "target": "36.1 %",
+        "condition": "10 % の負荷 (MEJ2S15 の黒)",
+        "model": "36.3 %",
+        "diff": "+0.237 %",
+        "tested": false
+      }
+    ]
+  },
   "MMBT3904": {
     "fingerprint": "27295b9dbec786c6",
     "source": "onsemi MMBT3904L データシート (MMBT3904LT1/D Rev. 15, 2026-09)。25 °C",

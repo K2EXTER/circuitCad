@@ -8,6 +8,7 @@ mod comparator_models;
 mod diode_models;
 mod emi_models;
 mod form_models;
+mod isodcdc_models;
 mod mcp;
 mod motor_models;
 mod opamp_models;

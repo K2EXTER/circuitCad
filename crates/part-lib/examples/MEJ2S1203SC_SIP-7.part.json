@@ -1,0 +1,165 @@
+{
+  "name": "MEJ2S1203SC",
+  "category": "絶縁DC-DC",
+  "description": "Murata MEJ2S1203SC 絶縁型 DC-DC コンバータ 12V → 3.3V 606mA (2W、SIP-7、ピン1=+VIN 2=−VIN 5=−VOUT 7=+VOUT)。入力と出力が 5.2kVDC で絶縁されていて、出力は入力と別の GND になる。安定化なし: 出力は入力に比例し (1 %/%)、負荷で 9.5 % 下がる。負荷が 10 % より軽いと出力が上がり、無負荷で 2 倍近くになるので、10 % 以上の負荷をつなぐ (出力のコンデンサは 10µF まで)。MEJ2 シリーズのデータシートの表と図から作った、スイッチングを平均した等価モデル",
+  "datasheet": "https://www.murata.com/en-global/products/productdetail?partno=MEJ2S1203SC",
+  "prefix": "PS",
+  "value": null,
+  "pins": [
+    {
+      "number": "1",
+      "name": "+VIN",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "-VIN",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "7",
+      "name": "+VOUT",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "5",
+      "name": "-VOUT",
+      "side": "right",
+      "kind": "passive"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": 0.0,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "2",
+        "x": 2.54,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "5",
+        "x": 10.16,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "7",
+        "x": 15.24,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0,
+        "slot": 0.0,
+        "slot_v": false
+      }
+    ],
+    "holes": []
+  },
+  "footprint_name": "Murata_SIP-7_S",
+  "sim": {
+    "kind": "subckt",
+    "element": "",
+    "name": "MEJ2S1203SC",
+    "text": ".subckt MEJ2S1203SC vinp vinm voutm voutp\n* unregulated isolated DC-DC (Murata MEJ2): the output follows the input (1 %/%), 3.2175 V at 606 mA at the nominal 12 V\n* main path: 3.54363 V behind 0.562923 ohm; light load: 6.6 V behind 126.932 ohm (the output rises below 10 % load); neither sinks\nBo voutm voutp I=(max((max(V(vinp,vinm),0)/12)*3.54363-V(voutp,voutm),0)/0.562923+max((max(V(vinp,vinm),0)/12)*6.6-V(voutp,voutm),0)/126.932)\n* input: the output's power and the losses 1.9998 W x (0.150392 + 0.131078 x + 0.0792219 x^2), x the load's share (from the efficiency figure, MEJ2S12 の青)\nBi vinp vinm I=(V(voutp,voutm)*(max((max(V(vinp,vinm),0)/12)*3.54363-V(voutp,voutm),0)/0.562923+max((max(V(vinp,vinm),0)/12)*6.6-V(voutp,voutm),0)/126.932)+1.9998*(0.150392*(max(V(vinp,vinm),0)/12)*(max(V(vinp,vinm),0)/12)+0.131078*((max((max(V(vinp,vinm),0)/12)*3.54363-V(voutp,voutm),0)/0.562923+max((max(V(vinp,vinm),0)/12)*6.6-V(voutp,voutm),0)/126.932)/0.606)+0.0792219*((max((max(V(vinp,vinm),0)/12)*3.54363-V(voutp,voutm),0)/0.562923+max((max(V(vinp,vinm),0)/12)*6.6-V(voutp,voutm),0)/126.932)/0.606)*((max((max(V(vinp,vinm),0)/12)*3.54363-V(voutp,voutm),0)/0.562923+max((max(V(vinp,vinm),0)/12)*6.6-V(voutp,voutm),0)/126.932)/0.606)))/max(V(vinp,vinm),1.2)\n* the barrier: 4 pF and 1e+09 ohm\nCiso vinm voutm 4p\nRiso vinm voutm 1e+09\n.ends MEJ2S1203SC\n",
+    "pins": [
+      "1",
+      "2",
+      "5",
+      "7"
+    ],
+    "params": {},
+    "limits": [
+      "データシートの表と図の値から作った、スイッチングを平均した等価モデルです (メーカーのモデルではありません)。出典: Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023)。",
+      "出力: 全負荷で許容範囲の図 (許容範囲の図 All Other Variants) の中央の 3.218 V、10 % の負荷でその負荷変動 typ 9.5 % 上。入力の電圧に比例します (線間変動 1 %/%)。",
+      "軽い負荷: 10 % を切ると出力が上がり、無負荷で 2 倍に近づきます (応用の注意 (Minimum load): 10 % 未満で出力が上がり、5 % を切ると典型で 2 倍近くになる)。",
+      "入力: 出力の電力に損失を足した電力を取ります。損失は効率の図の MEJ2S12 の青 の形を表の typ 73 % に合わせて 2 次式にしたものです (表との差は最大 0.2 %)。",
+      "絶縁: 入力と出力の間は 4 pF と 1 GΩ だけです (絶縁の破壊・耐圧はモデルにありません)。",
+      "モデルにないもの: スイッチング (45 kHz) のリップル (typ 43 mVp-p、データシートの測り方で)・入力に戻るリップル (typ 22 mA)・起動の遅れ (typ 0.73 µs)・温度・短絡の保護 (出力の電流に上限がありません)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Murata MEJ2 のデータシート (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023)) のセレクションガイド・許容範囲の図・効率の図 (MEJ2S12 の青)"
+    }
+  },
+  "ratings": {
+    "t_max": 130.0,
+    "theta_ja": 46.0,
+    "rows": [
+      {
+        "name": "入力電圧",
+        "value": "10.8〜13.2V (最大定格 15V)"
+      },
+      {
+        "name": "出力",
+        "value": "3.3V 606mA (2W)",
+        "condition": "-40〜85 °C"
+      },
+      {
+        "name": "効率",
+        "value": "73 % (最小 70 %)",
+        "condition": "定格の負荷"
+      },
+      {
+        "name": "負荷変動",
+        "value": "9.5 % (最大 11 %)",
+        "condition": "10 → 100 % の負荷"
+      },
+      {
+        "name": "リップルとノイズ",
+        "value": "43 mVp-p (最大 60)"
+      },
+      {
+        "name": "最小の負荷",
+        "value": "定格の 10 %"
+      },
+      {
+        "name": "出力のコンデンサ",
+        "value": "10µF まで"
+      },
+      {
+        "name": "絶縁",
+        "value": "5200VDC 1 秒・連続 2400V・4pF"
+      },
+      {
+        "name": "入力のヒューズ",
+        "value": "750mA (遅断)"
+      },
+      {
+        "name": "起動時間",
+        "value": "0.73 µs",
+        "condition": "出力 10µF"
+      },
+      {
+        "name": "ケースの温度上昇",
+        "value": "33 °C",
+        "condition": "定格の負荷・自然空冷"
+      }
+    ]
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "name": "MEJ2D0505SC",
+  "category": "絶縁DC-DC",
+  "description": "Murata MEJ2D0505SC 絶縁型 DC-DC コンバータ 5V → ±5V ±200mA (2W、SIP-7、ピン1=+VIN 2=−VIN 5=−VOUT 6=0V 7=+VOUT)。入力と出力が 5.2kVDC で絶縁されていて、出力は入力と別の GND になる。安定化なし: 出力は入力に比例し (1 %/%)、負荷で 7.5 % 下がる。負荷が 10 % より軽いと出力が上がり、無負荷で 2 倍近くになるので、10 % 以上の負荷をつなぐ (出力のコンデンサは 10µF まで)。MEJ2 シリーズのデータシートの表と図から作った、スイッチングを平均した等価モデル",
+  "datasheet": "https://www.murata.com/en-global/products/productdetail?partno=MEJ2D0505SC",
+  "prefix": "PS",
+  "value": null,
+  "pins": [
+    {
+      "number": "1",
+      "name": "+VIN",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "-VIN",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "7",
+      "name": "+VOUT",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "6",
+      "name": "0V",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "5",
+      "name": "-VOUT",
+      "side": "right",
+      "kind": "power_out"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": 0.0,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "2",
+        "x": 2.54,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "5",
+        "x": 10.16,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "6",
+        "x": 12.7,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "7",
+        "x": 15.24,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0,
+        "slot": 0.0,
+        "slot_v": false
+      }
+    ],
+    "holes": []
+  },
+  "footprint_name": "Murata_SIP-7_D",
+  "sim": {
+    "kind": "subckt",
+    "element": "",
+    "name": "MEJ2D0505SC",
+    "text": ".subckt MEJ2D0505SC vinp vinm voutm com voutp\n* unregulated isolated DC-DC (Murata MEJ2): the output follows the input (1 %/%), 4.875 V at 200 mA at the nominal 5 V\n* main path: 5.26508 V behind 2.03821 ohm; light load: 10 V behind 594.922 ohm (the output rises below 10 % load); neither sinks\nBop com voutp I=(max((max(V(vinp,vinm),0)/5)*5.26508-V(voutp,com),0)/2.03821+max((max(V(vinp,vinm),0)/5)*10-V(voutp,com),0)/594.922)\nBon voutm com I=(max((max(V(vinp,vinm),0)/5)*5.26508-V(com,voutm),0)/2.03821+max((max(V(vinp,vinm),0)/5)*10-V(com,voutm),0)/594.922)\nRcom com voutm 1G\n* input: the output's power and the losses 2 W x (0.166158 + 0.103491 x + 0.0390167 x^2), x the load's share (from the efficiency figure, MEJ2D05 の赤)\nBi vinp vinm I=((V(voutp,com)*(max((max(V(vinp,vinm),0)/5)*5.26508-V(voutp,com),0)/2.03821+max((max(V(vinp,vinm),0)/5)*10-V(voutp,com),0)/594.922)+V(com,voutm)*(max((max(V(vinp,vinm),0)/5)*5.26508-V(com,voutm),0)/2.03821+max((max(V(vinp,vinm),0)/5)*10-V(com,voutm),0)/594.922))+2*(0.166158*(max(V(vinp,vinm),0)/5)*(max(V(vinp,vinm),0)/5)+0.103491*(((max((max(V(vinp,vinm),0)/5)*5.26508-V(voutp,com),0)/2.03821+max((max(V(vinp,vinm),0)/5)*10-V(voutp,com),0)/594.922)+(max((max(V(vinp,vinm),0)/5)*5.26508-V(com,voutm),0)/2.03821+max((max(V(vinp,vinm),0)/5)*10-V(com,voutm),0)/594.922))/0.4)+0.0390167*(((max((max(V(vinp,vinm),0)/5)*5.26508-V(voutp,com),0)/2.03821+max((max(V(vinp,vinm),0)/5)*10-V(voutp,com),0)/594.922)+(max((max(V(vinp,vinm),0)/5)*5.26508-V(com,voutm),0)/2.03821+max((max(V(vinp,vinm),0)/5)*10-V(com,voutm),0)/594.922))/0.4)*(((max((max(V(vinp,vinm),0)/5)*5.26508-V(voutp,com),0)/2.03821+max((max(V(vinp,vinm),0)/5)*10-V(voutp,com),0)/594.922)+(max((max(V(vinp,vinm),0)/5)*5.26508-V(com,voutm),0)/2.03821+max((max(V(vinp,vinm),0)/5)*10-V(com,voutm),0)/594.922))/0.4)))/max(V(vinp,vinm),0.5)\n* the barrier: 4 pF and 1e+09 ohm\nCiso vinm voutm 4p\nRiso vinm voutm 1e+09\n.ends MEJ2D0505SC\n",
+    "pins": [
+      "1",
+      "2",
+      "5",
+      "6",
+      "7"
+    ],
+    "params": {},
+    "limits": [
+      "データシートの表と図の値から作った、スイッチングを平均した等価モデルです (メーカーのモデルではありません)。出典: Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023)。",
+      "出力: 全負荷で許容範囲の図 (許容範囲の図 All Other Variants) の中央の 4.875 V、10 % の負荷でその負荷変動 typ 7.5 % 上。入力の電圧に比例します (線間変動 1 %/%)。",
+      "軽い負荷: 10 % を切ると出力が上がり、無負荷で 2 倍に近づきます (応用の注意 (Minimum load): 10 % 未満で出力が上がり、5 % を切ると典型で 2 倍近くになる)。",
+      "入力: 出力の電力に損失を足した電力を取ります。損失は効率の図の MEJ2D05 の赤 の形を表の typ 76 % に合わせて 2 次式にしたものです (表との差は最大 0.5 %)。",
+      "絶縁: 入力と出力の間は 4 pF と 1 GΩ だけです (絶縁の破壊・耐圧はモデルにありません)。",
+      "モデルにないもの: スイッチング (45 kHz) のリップル (typ 34 mVp-p、データシートの測り方で)・入力に戻るリップル (typ 60 mA)・起動の遅れ (typ 1.79 µs)・温度・短絡の保護 (出力の電流に上限がありません)。",
+      "2 つの出力は同じ形で、互いの影響 (クロスレギュレーション) はありません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Murata MEJ2 のデータシート (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023)) のセレクションガイド・許容範囲の図・効率の図 (MEJ2D05 の赤)"
+    }
+  },
+  "ratings": {
+    "t_max": 130.0,
+    "theta_ja": 53.0,
+    "rows": [
+      {
+        "name": "入力電圧",
+        "value": "4.5〜5.5V (最大定格 7V)"
+      },
+      {
+        "name": "出力",
+        "value": "±5V ±200mA (2W)",
+        "condition": "-40〜85 °C"
+      },
+      {
+        "name": "効率",
+        "value": "76 % (最小 72 %)",
+        "condition": "定格の負荷"
+      },
+      {
+        "name": "負荷変動",
+        "value": "7.5 % (最大 9 %)",
+        "condition": "10 → 100 % の負荷"
+      },
+      {
+        "name": "リップルとノイズ",
+        "value": "34 mVp-p (最大 50)"
+      },
+      {
+        "name": "最小の負荷",
+        "value": "定格の 10 %"
+      },
+      {
+        "name": "出力のコンデンサ",
+        "value": "10µF まで"
+      },
+      {
+        "name": "絶縁",
+        "value": "5200VDC 1 秒・連続 2400V・4pF"
+      },
+      {
+        "name": "入力のヒューズ",
+        "value": "2A (遅断)"
+      },
+      {
+        "name": "起動時間",
+        "value": "1.79 µs",
+        "condition": "出力 10µF"
+      },
+      {
+        "name": "ケースの温度上昇",
+        "value": "33 °C",
+        "condition": "定格の負荷・自然空冷"
+      }
+    ]
+  }
+}

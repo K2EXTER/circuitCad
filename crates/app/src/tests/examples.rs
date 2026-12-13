@@ -4358,6 +4358,39 @@ fn write_charge_pump_example() {
     std::fs::write(root.join("charge_pump_icl7660.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
 }
 
+/// Generates docs/examples/isolated_dcdc_mej2.schjson: the Murata MEJ2S0509SC making an isolated 9 V from 5 V. The output's
+/// return is its own net ISO0, not GND (the module's barrier: 4 pF and 1 GOhm), 4.7 uF on each side and 220 ohm (42 mA, about a
+/// fifth of the rated 222 mA; a 2512 part for its 0.4 W) on the output. 1 ms of transient from zero at 1 us: `cargo test -p app write_isolated_dcdc_example -- --ignored`
+#[test]
+#[ignore]
+fn write_isolated_dcdc_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let (_, t) = part_lib::EXAMPLES.iter().find(|(k, _)| *k == "MEJ2S0509SC_SIP-7").unwrap();
+    let module: part_lib::PartDef = serde_json::from_str(t).unwrap();
+    let mut s = sch_core::Schematic::default();
+    let two = |s: &mut sch_core::Schematic, kind: Kind, at: (i32, i32), value: &str, a: &str, b: &str| {
+        let i = s.add(kind, at, 1);
+        s.components[i].value = value.into();
+        let (p1, p2) = if matches!(kind, Kind::VSource) { ("+", "-") } else { ("1", "2") };
+        label(s, i, p1, a);
+        label(s, i, p2, b);
+    };
+    two(&mut s, Kind::VSource, (0, 0), "5", "VCC", "GND");
+    two(&mut s, Kind::Capacitor, (20, 25), "4.7u", "VCC", "GND");
+    let u = s.add_custom(module.symbol(), &module.default_value(), &module.footprint_name(), (45, 0), 0);
+    for (pin, net) in [("1", "VCC"), ("2", "GND"), ("7", "V9"), ("5", "ISO0")] {
+        label(&mut s, u, pin, net);
+    }
+    two(&mut s, Kind::Capacitor, (75, 25), "4.7u", "V9", "ISO0");
+    two(&mut s, Kind::Resistor, (90, 25), "220", "V9", "ISO0");
+    // about 0.4 W: a 2512 (1 W) part
+    s.components.last_mut().unwrap().footprint = "R_2512".into();
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "1m".into(), tran_step: "1u".into(), tran_uic: true, ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("isolated_dcdc_mej2.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
 /// Generates docs/examples/dual_supply.schjson: plus and minus 5 V for an op amp from two 9 V batteries in series (the middle
 /// is GND), the LM7805 on the plus side and the MC7905 on the minus side with the data sheets' capacitors (330 nF and 100 nF;
 /// 2.2 uF and 1 uF), and a TL072 inverting 1 V of 1 kHz by -3 (10 k and 30 k): its output swings both ways, to -3 V and +3 V,

@@ -726,6 +726,34 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("DRV8833_HTSSOP-16", include_str!("../examples/DRV8833_HTSSOP-16.part.json")),
     ("TB6612FNG_SSOP-24", include_str!("../examples/TB6612FNG_SSOP-24.part.json")),
     ("MC34063A_DIP-8", include_str!("../examples/MC34063A_DIP-8.part.json")),
+    ("MEJ2D0503SC_SIP-7", include_str!("../examples/MEJ2D0503SC_SIP-7.part.json")),
+    ("MEJ2D0505SC_SIP-7", include_str!("../examples/MEJ2D0505SC_SIP-7.part.json")),
+    ("MEJ2D0509SC_SIP-7", include_str!("../examples/MEJ2D0509SC_SIP-7.part.json")),
+    ("MEJ2D0512SC_SIP-7", include_str!("../examples/MEJ2D0512SC_SIP-7.part.json")),
+    ("MEJ2D0515SC_SIP-7", include_str!("../examples/MEJ2D0515SC_SIP-7.part.json")),
+    ("MEJ2D1205SC_SIP-7", include_str!("../examples/MEJ2D1205SC_SIP-7.part.json")),
+    ("MEJ2D1209SC_SIP-7", include_str!("../examples/MEJ2D1209SC_SIP-7.part.json")),
+    ("MEJ2D1212SC_SIP-7", include_str!("../examples/MEJ2D1212SC_SIP-7.part.json")),
+    ("MEJ2D1215SC_SIP-7", include_str!("../examples/MEJ2D1215SC_SIP-7.part.json")),
+    ("MEJ2D1505SC_SIP-7", include_str!("../examples/MEJ2D1505SC_SIP-7.part.json")),
+    ("MEJ2D1509SC_SIP-7", include_str!("../examples/MEJ2D1509SC_SIP-7.part.json")),
+    ("MEJ2D1515SC_SIP-7", include_str!("../examples/MEJ2D1515SC_SIP-7.part.json")),
+    ("MEJ2S0303SC_SIP-7", include_str!("../examples/MEJ2S0303SC_SIP-7.part.json")),
+    ("MEJ2S0305SC_SIP-7", include_str!("../examples/MEJ2S0305SC_SIP-7.part.json")),
+    ("MEJ2S0503SC_SIP-7", include_str!("../examples/MEJ2S0503SC_SIP-7.part.json")),
+    ("MEJ2S0505SC_SIP-7", include_str!("../examples/MEJ2S0505SC_SIP-7.part.json")),
+    ("MEJ2S0509SC_SIP-7", include_str!("../examples/MEJ2S0509SC_SIP-7.part.json")),
+    ("MEJ2S0512SC_SIP-7", include_str!("../examples/MEJ2S0512SC_SIP-7.part.json")),
+    ("MEJ2S0515SC_SIP-7", include_str!("../examples/MEJ2S0515SC_SIP-7.part.json")),
+    ("MEJ2S1203SC_SIP-7", include_str!("../examples/MEJ2S1203SC_SIP-7.part.json")),
+    ("MEJ2S1205SC_SIP-7", include_str!("../examples/MEJ2S1205SC_SIP-7.part.json")),
+    ("MEJ2S1209SC_SIP-7", include_str!("../examples/MEJ2S1209SC_SIP-7.part.json")),
+    ("MEJ2S1212SC_SIP-7", include_str!("../examples/MEJ2S1212SC_SIP-7.part.json")),
+    ("MEJ2S1215SC_SIP-7", include_str!("../examples/MEJ2S1215SC_SIP-7.part.json")),
+    ("MEJ2S1505SC_SIP-7", include_str!("../examples/MEJ2S1505SC_SIP-7.part.json")),
+    ("MEJ2S1509SC_SIP-7", include_str!("../examples/MEJ2S1509SC_SIP-7.part.json")),
+    ("MEJ2S1512SC_SIP-7", include_str!("../examples/MEJ2S1512SC_SIP-7.part.json")),
+    ("MEJ2S1515SC_SIP-7", include_str!("../examples/MEJ2S1515SC_SIP-7.part.json")),
     ("ICL7660_DIP-8", include_str!("../examples/ICL7660_DIP-8.part.json")),
     ("MMBF5457_SOT-23", include_str!("../examples/MMBF5457_SOT-23.part.json")),
     ("LM2904_DIP-8", include_str!("../examples/LM2904_DIP-8.part.json")),
@@ -1282,6 +1310,7 @@ pub mod bundle;
 pub mod coil;
 pub mod diode;
 pub mod elcap;
+pub mod isodcdc;
 pub mod fit;
 pub mod kicad;
 pub mod kicad_import;
