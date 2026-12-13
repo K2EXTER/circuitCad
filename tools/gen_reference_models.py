@@ -35,6 +35,7 @@ ADR = dict(
     i_cap=10e-3,  # output current capacity (sourcing 10 mA, sinking 10 mA)
     rrr_db=90.0,  # ripple rejection at 1 kHz, typ
     en=41.3e-9,  # output noise density at 1 kHz, typ
+    pp_lf=1.25e-6,  # 0.1 Hz to 10 Hz, peak-to-peak, typ
 )
 
 
@@ -59,6 +60,8 @@ def adr4525():
         f"Rr h gnd {g(r_r)}",
         "* output noise (density at 1 kHz): a 1 k resistor's noise, scaled",
         "Rnz nz gnd 1k",
+        # the 1/f corner that makes 6.6 x the RMS from 0.1 to 10 Hz the data sheet's peak-to-peak
+        f"* flicker Rnz {((p['pp_lf'] / 6.6 / p['en']) ** 2 - 9.9) / math.log(100):.3g}",
         "* the reference: line regulation from 5 V in; below the dropout it follows the input",
         f"Bref r gnd V=min({g(p['vout'])}*(1+{g(p['line_ppm_v'] * 1e-6)}*(V(vin,gnd)-5))+V(vt,gnd),V(vin,gnd)-{g(p['dropout'])})+V(h,gnd)",
         "* the output's difference from part to part (0 V; the variation analyses move it over the B grade's initial accuracy)",

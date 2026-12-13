@@ -164,3 +164,46 @@ fn sources_are_described_and_ranked() {
     assert!((sum - 1.0).abs() < 1e-12);
     assert!(top.name == "R1" && (share - 0.9).abs() < 1e-9, "{} {share}", top.name);
 }
+
+#[test]
+fn a_flicker_line_gives_a_models_noise_its_low_frequency_rise() {
+    // a model whose output noise is a 1 k resistor's, with a 1/f corner at 10 Hz
+    let mut c = Circuit::new();
+    let out = c.node("out");
+    crate::spice_in::add_subckt_instance(&mut c, "U1", "NZ", ".subckt NZ o\nRnz o 0 1k\n* flicker Rnz 10\n.ends", &[out]).unwrap();
+    assert!(c.warnings.is_empty(), "{:?}", c.warnings);
+    let r = noise_analysis(&c, &settings(0.01, 1e4, "out", None)).unwrap();
+    let white = 4.0 * KB * 300.0 * 1e3;
+    let at = |f: f64| r.out_psd[r.freq.iter().position(|x| (x / f - 1.0).abs() < 1e-6).unwrap()];
+    assert!((at(10.0) / (2.0 * white) - 1.0).abs() < 1e-6, "twice the power at the corner");
+    assert!((at(0.1) / (101.0 * white) - 1.0).abs() < 1e-6);
+    assert!((at(1e4) / white - 1.0).abs() < 2e-3);
+    // 0.1 to 10 Hz: white · (9.9 + 10 · ln 100), peak-to-peak 6.6 times its RMS
+    let want = (white * (9.9 + 10.0 * 100f64.ln())).sqrt() * PP_PER_RMS;
+    assert!((r.out_pp_lf.unwrap() / want - 1.0).abs() < 1e-3, "{:?} {want}", r.out_pp_lf);
+    // a sweep that starts above 0.1 Hz has no peak-to-peak; a line naming a missing element is a warning
+    assert!(noise_analysis(&c, &settings(1.0, 1e4, "out", None)).unwrap().out_pp_lf.is_none());
+    let mut c = Circuit::new();
+    let out = c.node("out");
+    crate::spice_in::add_subckt_instance(&mut c, "U1", "NZ", ".subckt NZ o\nRnz o 0 1k\n* flicker Rx 10\n.ends", &[out]).unwrap();
+    assert_eq!(c.warnings.len(), 1);
+}
+
+#[test]
+fn kf_gives_a_diode_one_over_f_noise() {
+    // a diode at 1 mA from a current source: its 1/f current noise KF·I^AF/f across the diode's own resistance
+    let mut c = Circuit::new();
+    let a = c.node("a");
+    c.add(Element::ISource { name: "I1".into(), from: 0, to: a, wave: crate::waveform::Waveform::Dc(1e-3), ac: None });
+    let m = crate::spice_in::parse_model(".model DX D(IS=1e-14 KF=1e-16 AF=1)").unwrap().1;
+    let crate::spice_in::Model::Diode(dm) = m else { panic!() };
+    c.add(Element::Diode { name: "D1".into(), a, k: 0, model: dm });
+    let r = noise_analysis(&c, &settings(1.0, 1e4, "a", None)).unwrap();
+    let fl = r.contribution("D1.fl").unwrap();
+    // falls as 1/f: 100 times less power 2 decades up
+    assert!((fl.psd[0] / fl.psd[100] / 100.0 - 1.0).abs() < 1e-6);
+    let shot = r.contribution("D1").unwrap();
+    // at 1 Hz, KF·I/f = 1e-19 against 2qI = 3.2e-22: the 1/f part is about 300 times the shot noise
+    assert!(fl.psd[0] / shot.psd[0] > 200.0 && fl.psd[0] / shot.psd[0] < 400.0, "{}", fl.psd[0] / shot.psd[0]);
+    assert_eq!(describe_source("D1.fl").kind, NoiseKind::Flicker);
+}

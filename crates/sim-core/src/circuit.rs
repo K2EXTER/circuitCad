@@ -32,6 +32,9 @@ pub struct DiodeModel {
     /// LTspice's piecewise-linear diode (`D(Ron= Roff= Vfwd= ...)`), used instead of the exponential junction when the card
     /// gives `Vfwd` or `Ron`.
     pub ideal: Option<IdealDiode>,
+    /// Flicker (1/f) noise, SPICE `KF` and `AF`: a current noise `KF · |I|^AF / f` (A²/Hz) beside the shot noise. 0 = none.
+    pub kf: f64,
+    pub af: f64,
 }
 
 /// `I(v) = v/roff + soft(v - vfwd)/ron - soft(-v - vrev)/rrev`, where `soft(x) = (x + sqrt(x^2 + eps^2)) / 2` (a rounded ramp).
@@ -61,7 +64,7 @@ impl DiodeModel {
 
 impl Default for DiodeModel {
     fn default() -> Self {
-        Self { is: 1e-14, n: 1.0, rs: 0.0, bv: f64::INFINITY, ibv: 1e-3, nbv: 0.0, cj0: 0.0, vj: 1.0, m: 0.5, fc: 0.5, tt: 0.0, isr: 0.0, nr: 2.0, eg: 1.11, xti: 3.0, ideal: None }
+        Self { is: 1e-14, n: 1.0, rs: 0.0, bv: f64::INFINITY, ibv: 1e-3, nbv: 0.0, cj0: 0.0, vj: 1.0, m: 0.5, fc: 0.5, tt: 0.0, isr: 0.0, nr: 2.0, eg: 1.11, xti: 3.0, ideal: None, kf: 0.0, af: 1.0 }
     }
 }
 
@@ -86,11 +89,14 @@ pub struct MosModel {
     /// voltage is mostly these. 0 = none.
     pub rd: f64,
     pub rs: f64,
+    /// Flicker (1/f) noise, SPICE `KF` and `AF`: a current noise `KF · |I|^AF / f` (A²/Hz) of the drain current, beside the channel's thermal noise. 0 = none.
+    pub kf: f64,
+    pub af: f64,
 }
 
 impl Default for MosModel {
     fn default() -> Self {
-        Self { kp: 2e-5, vto: 1.0, lambda: 0.0, pmos: false, cgs: 0.0, cgd: 0.0, cgso: 0.0, cgdo: 0.0, jfet: false, rd: 0.0, rs: 0.0 }
+        Self { kp: 2e-5, vto: 1.0, lambda: 0.0, pmos: false, cgs: 0.0, cgd: 0.0, cgso: 0.0, cgdo: 0.0, jfet: false, rd: 0.0, rs: 0.0, kf: 0.0, af: 1.0 }
     }
 }
 
@@ -135,6 +141,9 @@ pub struct BjtModel {
     pub xti: f64,
     pub xtb: f64,
     pub pnp: bool,
+    /// Flicker (1/f) noise, SPICE `KF` and `AF`: a current noise `KF · |I|^AF / f` (A²/Hz) of the base current, beside its shot noise. 0 = none.
+    pub kf: f64,
+    pub af: f64,
 }
 
 impl BjtModel {
@@ -146,7 +155,7 @@ impl BjtModel {
 
 impl Default for BjtModel {
     fn default() -> Self {
-        Self { is: 1e-16, bf: 100.0, br: 1.0, nf: 1.0, nr: 1.0, rb: 0.0, rc: 0.0, re: 0.0, vaf: f64::INFINITY, var: f64::INFINITY, cje: 0.0, vje: 0.75, mje: 0.33, cjc: 0.0, vjc: 0.75, mjc: 0.33, fc: 0.5, tf: 0.0, tr: 0.0, ise: 0.0, ne: 1.5, isc: 0.0, nc: 2.0, ikf: f64::INFINITY, ikr: f64::INFINITY, eg: 1.11, xti: 3.0, xtb: 1.5, pnp: false }
+        Self { is: 1e-16, bf: 100.0, br: 1.0, nf: 1.0, nr: 1.0, rb: 0.0, rc: 0.0, re: 0.0, vaf: f64::INFINITY, var: f64::INFINITY, cje: 0.0, vje: 0.75, mje: 0.33, cjc: 0.0, vjc: 0.75, mjc: 0.33, fc: 0.5, tf: 0.0, tr: 0.0, ise: 0.0, ne: 1.5, isc: 0.0, nc: 2.0, ikf: f64::INFINITY, ikr: f64::INFINITY, eg: 1.11, xti: 3.0, xtb: 1.5, pnp: false, kf: 0.0, af: 1.0 }
     }
 }
 
@@ -393,6 +402,9 @@ pub struct Circuit {
     /// regulator's output voltage), from `* spread` lines in a part model. Only the variation analyses use them; every other
     /// analysis takes the model's value.
     pub spreads: Vec<Spread>,
+    /// Resistors whose noise rises as 1/f below a corner frequency (Hz), from `* flicker` lines in a part model: the noise of an
+    /// IC's model (a resistor's noise, scaled) then has the data sheet's low-frequency rise. By element name.
+    pub flickers: Vec<(String, f64)>,
 }
 
 /// One figure of a part model that differs from part to part: the element that carries it and the range of its value.
@@ -422,7 +434,7 @@ impl Default for Circuit {
 
 impl Circuit {
     pub fn new() -> Self {
-        Self { names: vec!["GND".into()], index: HashMap::new(), elements: vec![], warnings: vec![], initial: vec![], tempcos: vec![], saturations: vec![], sat_curves: vec![], nodesets: vec![], spreads: vec![] }
+        Self { names: vec!["GND".into()], index: HashMap::new(), elements: vec![], warnings: vec![], initial: vec![], tempcos: vec![], saturations: vec![], sat_curves: vec![], nodesets: vec![], spreads: vec![], flickers: vec![] }
     }
 
     /// The index of an existing node (`0` and `GND` are ground), without adding one.

@@ -1,0 +1,21 @@
+# 電圧基準の雑音のサンプル: ADR4525 (2.5 V) の出力 REF と、その後ろに RC のフィルタ (1 kΩ・100 µF、1.6 Hz) を付けた FLT
+#  - 10 Hz〜100 kHz の白色の雑音はフィルタでほとんど消える
+#  - RL (25 kΩ、100 µA) は負荷
+#  - 0.1〜10 Hz の 1/f 雑音 (データシートの 1.25 µVp-p) は、フィルタの角より低い所が残る
+new
+add ADR4525 as=U1
+add V 5 as=V1
+add C 1u as=C1
+add R 1k as=R1
+add C 100u as=C2
+add R 25k as=RL
+net VIN V1.+ U1.VIN
+net REF U1.VOUT C1.1 R1.1 RL.1
+net FLT R1.2 C2.1
+net GND V1.- U1.GND C1.2 C2.2 RL.2
+# 8 ピン (TP) は工場の試験用でつながない (データシート)
+nc U1.8
+noise REF 0.1 100k ppd=20
+noise FLT 0.1 100k ppd=20
+tidy
+save docs/examples/reference_noise.schjson

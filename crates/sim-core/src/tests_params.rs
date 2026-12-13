@@ -113,5 +113,5 @@ fn model_cards_read_the_new_parameters() {
     assert_eq!((q.ise, q.ne, q.isc, q.nc, q.ikf, q.ikr, q.eg, q.xti, q.xtb), (1e-12, 1.4, 2e-12, 1.9, 0.1, 0.05, 1.12, 3.2, 1.2));
     let d = match &m["d1"] { spice_in::Model::Diode(d) => d.clone(), _ => panic!() };
     assert_eq!((d.isr, d.nr, d.eg, d.xti), (3e-12, 1.8, 0.69, 2.0));
-    assert!(ignored_model_params(".model Q1 NPN(ISE=1p IKF=0.1 NK=0.5 KF=1f)").iter().all(|(_, p)| p == &vec!["NK".to_string(), "KF".to_string()]));
+    assert!(ignored_model_params(".model Q1 NPN(ISE=1p IKF=0.1 NK=0.5 KF=1f)").iter().all(|(_, p)| p == &vec!["NK".to_string()]));
 }

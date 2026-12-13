@@ -183,6 +183,8 @@ pub fn parse_model(line: &str) -> Result<(String, Model), String> {
                         revepsilon: get("REVEPSILON", 0.0).max(1e-3),
                     }
                 }),
+                kf: get("KF", 0.0).max(0.0),
+                af: p.get("AF").copied().filter(|v| *v > 0.0).unwrap_or(1.0),
             }),
         )),
         t @ ("NMOS" | "PMOS") => Ok((
@@ -199,6 +201,8 @@ pub fn parse_model(line: &str) -> Result<(String, Model), String> {
                 jfet: false,
                 rd: get("RD", 0.0),
                 rs: get("RS", 0.0),
+                kf: get("KF", 0.0).max(0.0),
+                af: p.get("AF").copied().filter(|v| *v > 0.0).unwrap_or(1.0),
             }),
         )),
         t @ ("NPN" | "PNP" | "LPNP") => Ok((
@@ -233,6 +237,8 @@ pub fn parse_model(line: &str) -> Result<(String, Model), String> {
                 xti: get("XTI", 3.0),
                 xtb: get("XTB", 1.5),
                 pnp: t != "NPN",
+                kf: get("KF", 0.0).max(0.0),
+                af: p.get("AF").copied().filter(|v| *v > 0.0).unwrap_or(1.0),
             }),
         )),
         // junction FET (level 1): the same square law as the MOSFET with kp = 2*beta; the pinch-off is always negative in
@@ -251,6 +257,8 @@ pub fn parse_model(line: &str) -> Result<(String, Model), String> {
                 jfet: true,
                 rd: get("RD", 0.0),
                 rs: get("RS", 0.0),
+                kf: get("KF", 0.0).max(0.0),
+                af: p.get("AF").copied().filter(|v| *v > 0.0).unwrap_or(1.0),
             }),
         )),
         // a power MOSFET (ngspice / LTspice VDMOS): the square law with the whole-device Kp and the series resistances RD / RS;
@@ -269,6 +277,8 @@ pub fn parse_model(line: &str) -> Result<(String, Model), String> {
                 jfet: false,
                 rd: get("RD", 0.0),
                 rs: get("RS", 0.0),
+                kf: get("KF", 0.0).max(0.0),
+                af: p.get("AF").copied().filter(|v| *v > 0.0).unwrap_or(1.0),
             }),
         )),
         "SW" => {
@@ -366,10 +376,10 @@ pub fn ignored_model_params(text: &str) -> Vec<(String, Vec<String>)> {
             }
         };
         let used: &[&str] = match ty.as_str() {
-            "D" => &["IS", "N", "RS", "BV", "IBV", "NBV", "CJO", "CJ0", "CJ", "VJ", "M", "FC", "TT", "ISR", "NR", "EG", "XTI"],
-            "NPN" | "PNP" | "LPNP" => &["IS", "BF", "BR", "NF", "NR", "RB", "RC", "RE", "VAF", "VA", "VAR", "VB", "CJE", "VJE", "PE", "MJE", "ME", "CJC", "VJC", "PC", "MJC", "MC", "FC", "TF", "TR", "ISE", "C2", "NE", "ISC", "C4", "NC", "IKF", "IK", "IKR", "EG", "XTI", "XTB"],
-            "NMOS" | "PMOS" => &["KP", "VTO", "LAMBDA", "CGS", "CGD", "CGSO", "CGDO", "RD", "RS"],
-            "NJF" | "PJF" => &["BETA", "VTO", "LAMBDA", "CGS", "CGD", "RD", "RS"],
+            "D" => &["IS", "N", "RS", "BV", "IBV", "NBV", "CJO", "CJ0", "CJ", "VJ", "M", "FC", "TT", "ISR", "NR", "EG", "XTI", "KF", "AF"],
+            "NPN" | "PNP" | "LPNP" => &["IS", "BF", "BR", "NF", "NR", "RB", "RC", "RE", "VAF", "VA", "VAR", "VB", "CJE", "VJE", "PE", "MJE", "ME", "CJC", "VJC", "PC", "MJC", "MC", "FC", "TF", "TR", "ISE", "C2", "NE", "ISC", "C4", "NC", "IKF", "IK", "IKR", "EG", "XTI", "XTB", "KF", "AF"],
+            "NMOS" | "PMOS" => &["KP", "VTO", "LAMBDA", "CGS", "CGD", "CGSO", "CGDO", "RD", "RS", "KF", "AF"],
+            "NJF" | "PJF" => &["BETA", "VTO", "LAMBDA", "CGS", "CGD", "RD", "RS", "KF", "AF"],
             "SW" | "VSWITCH" => &["RON", "ROFF", "VT", "VW", "VH", "VON", "VOFF"],
             _ => continue,
         };
@@ -431,7 +441,38 @@ pub fn add_subckt_instance(c: &mut Circuit, inst: &str, sub_name: &str, text: &s
         add_flat_subckt(c, inst, sub_name, text, nodes)?;
     }
     add_spreads(c, inst, text);
+    add_flickers(c, inst, text);
     Ok(())
+}
+
+/// The `* flicker <resistor> <corner>` lines of a model: below the corner frequency the resistor's noise rises as 1/f (its density
+/// is the white one times √(1 + corner / f)). A model's noise is a resistor's noise scaled, so this gives it the data sheet's
+/// low-frequency rise. A comment to every other SPICE program (docs/part-format.md).
+pub fn parse_flickers(text: &str) -> Vec<(String, f64)> {
+    text.lines()
+        .filter_map(|l| {
+            let rest = l.trim().strip_prefix('*')?.trim_start().strip_prefix("flicker")?;
+            let t: Vec<&str> = rest.split_whitespace().collect();
+            if !rest.starts_with(char::is_whitespace) || t.len() < 2 {
+                return None;
+            }
+            Some((t[0].to_string(), parse_value(t[1]).filter(|f| *f > 0.0)?))
+        })
+        .collect()
+}
+
+fn add_flickers(c: &mut Circuit, inst: &str, text: &str) {
+    for (el, fc) in parse_flickers(text) {
+        let element = format!("{inst}.{el}");
+        match c.elements.iter().find(|e| e.name().eq_ignore_ascii_case(&element)) {
+            Some(e @ Element::Resistor { .. }) => {
+                let name = e.name().to_string();
+                c.flickers.push((name, fc));
+            }
+            Some(_) => c.warnings.push(format!("{inst}: モデルの「* flicker {el}」は抵抗ではありません。1/f 雑音は抵抗の雑音にだけ付けられます")),
+            None => c.warnings.push(format!("{inst}: モデルの「* flicker {el}」の素子 {el} がモデルの中にありません")),
+        }
+    }
 }
 
 /// The `* spread <element> <min> <max> <what> [note]` lines of a model: how far one of its figures differs from part to part

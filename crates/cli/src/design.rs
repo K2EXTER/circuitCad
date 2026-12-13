@@ -632,6 +632,9 @@ impl Session {
         if let Some(x) = r.in_rms {
             o["in_rms"] = json!(x);
         }
+        if let Some(x) = r.out_pp_lf {
+            o["pp_0p1_10hz_v"] = json!(x);
+        }
         Ok(obj(o))
     }
 

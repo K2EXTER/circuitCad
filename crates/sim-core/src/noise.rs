@@ -6,6 +6,9 @@
 //!
 //! Modelled sources: resistor thermal `4kT/R`; diode shot `2q|Id|` and series-resistance thermal;
 //! BJT collector/base shot `2q|Ic|`, `2q|Ib|`; MOSFET channel thermal `4kT max(2/3 gm, gds)`.
+//! Flicker (1/f) noise: SPICE `KF·|I|^AF/f` of the diode current, the BJT's base current and the MOSFET's drain current
+//! (the level-1 form, without Cox·L²), as `name.fl`; and a part model's resistors named in `* flicker` lines, whose noise is
+//! `4kT/R · (1 + fc/f)` (the model's noise rises below the data sheet's corner).
 //! Capacitors, inductors and controlled sources are noiseless.
 
 use crate::dc::{bjt_qbc, bjt_qbe};
@@ -51,6 +54,8 @@ pub struct NoiseResult {
     pub in_psd: Option<Vec<f64>>,
     pub out_rms: f64,
     pub in_rms: Option<f64>,
+    /// Peak-to-peak output noise from 0.1 to 10 Hz (6.6 × its RMS, as data sheets give it), when the sweep covers that band.
+    pub out_pp_lf: Option<f64>,
     pub warnings: Vec<String>,
 }
 
@@ -65,6 +70,38 @@ impl NoiseResult {
     pub fn contribution(&self, name: &str) -> Option<&NoiseContribution> {
         self.contributions.iter().find(|c| c.name == name)
     }
+}
+
+/// Data sheets' peak-to-peak noise from its RMS: ±3.3σ, which Gaussian noise stays inside 99.9 % of the time.
+pub const PP_PER_RMS: f64 = 6.6;
+
+/// The noise in a band (V or A RMS) from a PSD swept past both ends of it: the sweep cut at `lo` and `hi` (power-law between the
+/// points, as `integrate_psd`). `None` when the sweep does not cover the band.
+pub fn band_rms(freq: &[f64], psd: &[f64], lo: f64, hi: f64) -> Option<f64> {
+    let (first, last) = (*freq.first()?, *freq.last()?);
+    if freq.len() < 2 || first > lo * 1.0001 || last < hi * 0.9999 {
+        return None;
+    }
+    let at = |f: f64| -> f64 {
+        let k = freq.partition_point(|x| *x < f).clamp(1, freq.len() - 1);
+        let (f0, f1, s0, s1) = (freq[k - 1], freq[k], psd[k - 1], psd[k]);
+        if s0 > 0.0 && s1 > 0.0 && f0 > 0.0 && f1 > f0 {
+            s0 * (s1 / s0).powf((f / f0).ln() / (f1 / f0).ln())
+        } else {
+            s0
+        }
+    };
+    let mut fs = vec![lo];
+    let mut ps = vec![at(lo)];
+    for (f, p) in freq.iter().zip(psd) {
+        if *f > lo && *f < hi {
+            fs.push(*f);
+            ps.push(*p);
+        }
+    }
+    fs.push(hi);
+    ps.push(at(hi));
+    Some(integrate_psd(&fs, &ps).sqrt())
 }
 
 /// Integral of a PSD over the sweep, interpolating each segment as a power law in f
@@ -95,8 +132,9 @@ struct Src {
     /// Noise current flows from `p` to `n`.
     p: usize,
     n: usize,
-    /// PSD in A^2/Hz.
+    /// PSD in A^2/Hz: `s + sf / f`.
     s: f64,
+    sf: f64,
 }
 
 fn node_index(c: &Circuit, name: &str) -> Result<usize, SimError> {
@@ -153,42 +191,54 @@ pub fn noise_analysis(circuit: &Circuit, st: &NoiseSettings) -> Result<NoiseResu
     let mut srcs: Vec<Src> = vec![];
     for e in &cm.ce {
         match e {
-            Ce::R { name, a, b, g } => srcs.push(Src { name: name.clone(), p: *a, n: *b, s: kt4 * g }),
+            Ce::R { name, a, b, g } => {
+                let fc = circuit.flickers.iter().find(|(n, _)| n.eq_ignore_ascii_case(name)).map_or(0.0, |f| f.1);
+                srcs.push(Src { name: name.clone(), p: *a, n: *b, s: kt4 * g, sf: kt4 * g * fc })
+            }
             Ce::D { name, a, ai, k, rs, is, nvt, bv, ibv, nbvt, slot, dm, .. } => {
                 let lim = op.vj[*slot];
                 let mut id = is * (exp_safe(lim / nvt) - 1.0) + crate::dc::diode_recomb(dm, lim).0;
                 if bv.is_finite() {
                     id -= ibv * exp_safe(-(lim + bv) / nbvt);
                 }
-                srcs.push(Src { name: name.clone(), p: *ai, n: *k, s: 2.0 * Q_E * id.abs() });
+                srcs.push(Src { name: name.clone(), p: *ai, n: *k, s: 2.0 * Q_E * id.abs(), sf: 0.0 });
+                if dm.kf > 0.0 {
+                    srcs.push(Src { name: format!("{name}.fl"), p: *ai, n: *k, s: 0.0, sf: dm.kf * id.abs().powf(dm.af) });
+                }
                 if *rs > 0.0 {
-                    srcs.push(Src { name: format!("{name}.rs"), p: *a, n: *ai, s: kt4 / rs });
+                    srcs.push(Src { name: format!("{name}.rs"), p: *a, n: *ai, s: kt4 / rs, sf: 0.0 });
                 }
             }
             Ce::Q { name, c, b, bi, e, ci, ei, m, slot, .. } => {
                 let q = bjt_eval(m, op.vj[*slot], op.vj[*slot + 1]);
-                srcs.push(Src { name: format!("{name}.ic"), p: *ci, n: *ei, s: 2.0 * Q_E * q.ic.abs() });
-                srcs.push(Src { name: format!("{name}.ib"), p: *bi, n: *ei, s: 2.0 * Q_E * q.ib.abs() });
+                srcs.push(Src { name: format!("{name}.ic"), p: *ci, n: *ei, s: 2.0 * Q_E * q.ic.abs(), sf: 0.0 });
+                srcs.push(Src { name: format!("{name}.ib"), p: *bi, n: *ei, s: 2.0 * Q_E * q.ib.abs(), sf: 0.0 });
+                if m.kf > 0.0 {
+                    srcs.push(Src { name: format!("{name}.fl"), p: *bi, n: *ei, s: 0.0, sf: m.kf * q.ib.abs().powf(m.af) });
+                }
                 if m.rb > 0.0 {
-                    srcs.push(Src { name: format!("{name}.rb"), p: *b, n: *bi, s: kt4 / m.rb });
+                    srcs.push(Src { name: format!("{name}.rb"), p: *b, n: *bi, s: kt4 / m.rb, sf: 0.0 });
                 }
                 if m.rc > 0.0 {
-                    srcs.push(Src { name: format!("{name}.rc"), p: *c, n: *ci, s: kt4 / m.rc });
+                    srcs.push(Src { name: format!("{name}.rc"), p: *c, n: *ci, s: kt4 / m.rc, sf: 0.0 });
                 }
                 if m.re > 0.0 {
-                    srcs.push(Src { name: format!("{name}.re"), p: *e, n: *ei, s: kt4 / m.re });
+                    srcs.push(Src { name: format!("{name}.re"), p: *e, n: *ei, s: kt4 / m.re, sf: 0.0 });
                 }
             }
             Ce::M { name, d, g, s, m } => {
                 let pol = if m.pmos { -1.0 } else { 1.0 };
                 let (vgs, vds) = (v(&op.x, *g) - v(&op.x, *s), v(&op.x, *d) - v(&op.x, *s));
-                let (_, gm, gds) = mos_eval(m, pol * vgs, pol * vds);
+                let (id, gm, gds) = mos_eval(m, pol * vgs, pol * vds);
                 let g_n = (2.0 / 3.0 * gm.abs()).max(gds.abs());
-                srcs.push(Src { name: name.clone(), p: *d, n: *s, s: kt4 * g_n });
+                srcs.push(Src { name: name.clone(), p: *d, n: *s, s: kt4 * g_n, sf: 0.0 });
+                if m.kf > 0.0 {
+                    srcs.push(Src { name: format!("{name}.fl"), p: *d, n: *s, s: 0.0, sf: m.kf * id.abs().powf(m.af) });
+                }
             }
             Ce::S { name, a, b, cp, cn, m } => {
                 let g = m.eval(v(&op.x, *cp) - v(&op.x, *cn)).0;
-                srcs.push(Src { name: name.clone(), p: *a, n: *b, s: kt4 * g });
+                srcs.push(Src { name: name.clone(), p: *a, n: *b, s: kt4 * g, sf: 0.0 });
             }
             Ce::C { .. } | Ce::Cq { .. } | Ce::L { .. } | Ce::K { .. } | Ce::Seq { .. } | Ce::Cell { .. } | Ce::V { .. } | Ce::I { .. } | Ce::E { .. } | Ce::G { .. } | Ce::B { .. } => {}
         }
@@ -266,7 +316,7 @@ pub fn noise_analysis(circuit: &Circuit, st: &NoiseSettings) -> Result<NoiseResu
         for (s, c) in srcs.iter().zip(contributions.iter_mut()) {
             // current p -> n through the source: b[p] -= i, b[n] += i
             let h = yn(s.n) - yn(s.p);
-            let p = h.abs().powi(2) * s.s;
+            let p = h.abs().powi(2) * (s.s + s.sf / f);
             c.psd.push(p);
             total += p;
         }
@@ -292,7 +342,8 @@ pub fn noise_analysis(circuit: &Circuit, st: &NoiseSettings) -> Result<NoiseResu
     } else {
         (None, None, None)
     };
-    Ok(NoiseResult { freq: freqs, out_psd, contributions, gain, in_psd, out_rms, in_rms, warnings })
+    let out_pp_lf = band_rms(&freqs, &out_psd, 0.1, 10.0).map(|r| r * PP_PER_RMS);
+    Ok(NoiseResult { freq: freqs, out_psd, contributions, gain, in_psd, out_rms, in_rms, out_pp_lf, warnings })
 }
 
 /// Name of the element a noise source belongs to ("Q1.ic" -> "Q1").
@@ -304,6 +355,8 @@ pub fn source_element(name: &str) -> &str {
 pub enum NoiseKind {
     Thermal,
     Shot,
+    /// 1/f: grows towards low frequencies.
+    Flicker,
 }
 
 /// What a noise source is, in words a beginner can use.
@@ -322,6 +375,23 @@ pub fn describe_source(name: &str) -> SourceInfo {
     let last = name.rsplit('.').next().unwrap_or(name);
     let suffix = if name.contains('.') { last.to_ascii_lowercase() } else { String::new() };
     match suffix.as_str() {
+        "fl" => {
+            return SourceInfo {
+                kind: NoiseKind::Flicker,
+                title: "1/f 雑音 (ゆらぎの雑音)",
+                why: "半導体の中の欠陥に電子が出入りして、電流がゆっくり揺らぎます。周波数が低いほど大きく (密度は 1/√f)、数 Hz〜1 kHz で白色雑音を上回ります。大きさはモデルの KF・AF (KF·I^AF/f)。",
+                remedy: "電流を小さくするか、1/f 雑音の小さい品種 (データシートの 1/f の角の周波数が低いもの・0.1〜10 Hz の雑音が小さいもの) を選びます。チョッパ安定化のオペアンプは 1/f 雑音がほとんどありません。",
+            }
+        }
+        // a part model's own noise (its data sheet's density on a 1 k resistor's noise, scaled: `Rnz`, `Rnzi`, `Rnz1`)
+        s if name.contains('.') && s.starts_with("rnz") => {
+            return SourceInfo {
+                kind: NoiseKind::Thermal,
+                title: "部品のモデルの雑音",
+                why: "IC の中の雑音を、データシートの雑音の密度 (nV/√Hz) どおりにモデルに入れたものです。データシートに 0.1〜10 Hz の雑音があるモデルは、低い周波数で 1/f に上がります。",
+                remedy: "雑音の小さい品種を選びます。LDO・電圧基準なら、雑音を下げるピン (NR・SET) のコンデンサを大きくすると減る品種が多くあります。",
+            }
+        }
         "ic" => {
             return SourceInfo {
                 kind: NoiseKind::Shot,

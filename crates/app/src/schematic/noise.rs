@@ -163,11 +163,12 @@ impl SchEditor {
         let Some(view) = self.noise.as_mut() else { return };
         let mut close = false;
         ui.horizontal(|ui| {
-            crate::widgets::heading_inline(ui, "ノイズ解析 (熱雑音・ショット雑音)");
+            crate::widgets::heading_inline(ui, "ノイズ解析 (熱雑音・ショット雑音・1/f 雑音)");
             if crate::widgets::close_x(ui, "ノイズ解析の表示") {
                 close = true;
             }
         });
+        let mut from_lf = false;
         let NoiseView { outcome, selected, plot: st, .. } = view;
         match outcome {
             Err(msgs) => {
@@ -187,6 +188,17 @@ impl SchEditor {
                     ui.vertical(|ui| {
                         ui.set_width(270.0);
                         ui.label(i18n::trf!("出力合計: {}", eng(res.out_rms, "V rms")));
+                        match res.out_pp_lf {
+                            Some(pp) => {
+                                ui.label(i18n::trf!("0.1〜10 Hz: {}", eng(pp, "Vp-p")))
+                                    .on_hover_text(i18n::tr("データシートの「0.1 Hz〜10 Hz の雑音」と同じ測り方: この帯の実効値の 6.6 倍 (雑音がこの幅に収まっている時間が 99.9 %)。低ノイズの電源・電圧基準で効く、1/f 雑音の大きさです"));
+                            }
+                            None => {
+                                if ui.small_button(i18n::tr("0.1〜10 Hz の雑音も出す")).on_hover_text(i18n::tr("開始の周波数を 0.1 Hz にして計算し直します。データシートの「0.1 Hz〜10 Hz の雑音 (µVp-p)」と比べられます")).clicked() {
+                                    from_lf = true;
+                                }
+                            }
+                        }
                         if let Some(r) = res.in_rms {
                             ui.label(i18n::trf!("入力換算: {}", eng(r, "rms"))).on_hover_text(i18n::tr("出力のノイズを回路の利得で割って入力側に直した値。入力信号がこれより小さいと、ノイズに埋もれます"));
                         }
@@ -219,7 +231,11 @@ impl SchEditor {
                                 let resp = ui.checkbox(&mut on, text);
                                 if share.is_some() {
                                     let info = describe_source(name);
-                                    let kind = if info.kind == NoiseKind::Shot { "ショット雑音" } else { "熱雑音" };
+                                    let kind = match info.kind {
+                                        NoiseKind::Shot => "ショット雑音",
+                                        NoiseKind::Flicker => "1/f 雑音",
+                                        NoiseKind::Thermal => "熱雑音",
+                                    };
                                     let msg = format!("{} [{kind}]\n{}\n対策: {}", info.title, info.why, info.remedy);
                                     resp.clone().on_hover_text(msg);
                                 }
@@ -264,6 +280,10 @@ impl SchEditor {
         }
         if close {
             self.noise = None;
+        }
+        if from_lf {
+            self.ac_fstart = "0.1".into();
+            self.run_noise();
         }
     }
 }

@@ -309,6 +309,18 @@ fn adr_ldo_rows() -> Vec<Row> {
             tol: Some(8.0),
         },
         Row {
+            part: "ADR4525",
+            item: "出力雑音 (0.1〜10 Hz)",
+            ds: [None, Some(1.25), None],
+            unit: "µVp-p",
+            at: "eN p-p、0.1 Hz〜10 Hz",
+            measure: Box::new(|| {
+                let a = run(&format!("{}noise OUT 0.1 10 ppd=20\n", adr(5.0, 0.0)));
+                answers(&a, "noise")[0]["pp_0p1_10hz_v"].as_f64().unwrap() * 1e6
+            }),
+            tol: Some(5.0),
+        },
+        Row {
             part: "LP5907-4.5",
             item: "出力電圧",
             ds: [Some(4.41), Some(4.5), Some(4.59)],
