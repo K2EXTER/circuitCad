@@ -49,7 +49,7 @@ impl SchEditor {
             ui.add(egui::TextEdit::singleline(&mut self.tran_tstep).hint_text(i18n::tr("自動")).desired_width(56.0)).on_hover_text(i18n::tr("計算の最大の時間刻み。空欄なら自動で、終了時間の 1/1000 になります (波形の変化が速い所では、自動でもっと細かくします)。波形が角ばって見えるときは、小さい値を入れます"));
         });
         ui.horizontal(|ui| {
-            ui.checkbox(&mut self.tran_uic, i18n::tr("ゼロ状態から")).on_hover_text(i18n::tr("コンデンサの電圧などを 0 の状態から始めます。電源を入れた直後の立ち上がりを見たいときに使います"));
+            ui.checkbox(&mut self.tran_uic, i18n::tr("ゼロ状態から")).on_hover_text(i18n::tr("コンデンサの電圧などを 0 の状態から始めます。電源を入れた直後の立ち上がりを見たいときに使います。値に IC= を書いたコンデンサは、その電圧から始めます"));
         });
 
         if self.lit(crate::widgets::primary_button_wide(ui, None, "過渡解析を実行"), "過渡解析を実行").on_hover_text(i18n::tr("時間とともに電圧・電流がどう変わるかを計算し、オシロスコープのように波形を表示します。充放電や発振、パルスの応答を見るのに使います")).clicked() {

@@ -33,7 +33,8 @@ pub struct TranSettings {
     pub tstop: f64,
     /// Largest time step (and the output spacing away from source corners).
     pub tstep: f64,
-    /// Start with every capacitor/inductor at zero instead of from the DC operating point.
+    /// Start with every capacitor/inductor at zero instead of from the DC operating point (a capacitor with `IC=` at that
+    /// voltage, as SPICE).
     pub uic: bool,
 }
 
@@ -145,6 +146,59 @@ fn start_point(circuit: &Circuit, cm: &crate::dc::Compiled) -> Result<(Vec<f64>,
         // as SPICE does without UIC.
         Err(SimError::Singular) => solve_op(cm, &order).map(|(att, _)| (att.x, att.vj)),
         Err(e) => Err(e),
+    }
+}
+
+/// The start of a run with `uic`: every node at zero, as SPICE's UIC, except that a capacitor with `IC=` starts charged to it
+/// (SPICE keeps those too). A capacitor's state is the difference of its two node voltages, so its nodes are set: from the
+/// end that is already fixed (ground, or a node set by another capacitor) to the other, a capacitor whose ends are both
+/// free taking its second end at 0 V. One whose two ends were already fixed to another difference (a loop of capacitors
+/// that disagree) keeps the first value and is reported.
+fn uic_initial_voltages(circuit: &Circuit, x: &mut [f64], warnings: &mut Vec<String>) {
+    let caps: Vec<(&str, usize, usize, f64)> = circuit
+        .elements
+        .iter()
+        .filter_map(|e| match e {
+            crate::Element::Capacitor { name, a, b, .. } => circuit.initial.iter().find(|(n, _)| n == name).map(|(_, v)| (name.as_str(), *a, *b, *v)),
+            _ => None,
+        })
+        .collect();
+    if caps.is_empty() {
+        return;
+    }
+    let mut fixed = std::collections::HashSet::from([0usize]);
+    let mut done = vec![false; caps.len()];
+    let volt = |x: &[f64], n: usize| if n == 0 { 0.0 } else { x[n - 1] };
+    loop {
+        let mut progress = false;
+        for (i, &(_, a, b, v)) in caps.iter().enumerate() {
+            if done[i] || (!fixed.contains(&a) && !fixed.contains(&b)) {
+                continue;
+            }
+            done[i] = true;
+            progress = true;
+            match (fixed.contains(&a), fixed.contains(&b)) {
+                (true, false) => x[b - 1] = volt(x, a) - v,
+                (false, true) => x[a - 1] = volt(x, b) + v,
+                _ => {}
+            }
+            fixed.extend([a, b]);
+        }
+        if !progress {
+            // a group of capacitors not tied to any fixed node: its first capacitor's second end is taken as 0 V
+            match done.iter().position(|d| !d) {
+                Some(i) => {
+                    fixed.insert(caps[i].2);
+                }
+                None => break,
+            }
+        }
+    }
+    for &(name, a, b, v) in &caps {
+        let got = volt(x, a) - volt(x, b);
+        if (got - v).abs() > 1e-9 * v.abs().max(1.0) {
+            warnings.push(format!("{name}: 初期電圧 IC={v} を置けませんでした (ほかのコンデンサの IC= と輪になって食い違っています)。{got:.4} V から始めました"));
+        }
     }
 }
 
@@ -411,7 +465,9 @@ impl TranRun {
 
         // initial point
         let (mut x, vj) = if s.uic {
-            (vec![0.0; cm.n_unknowns], cm.zero_junction_state())
+            let mut x = vec![0.0; cm.n_unknowns];
+            uic_initial_voltages(circuit, &mut x, &mut warnings);
+            (x, cm.zero_junction_state())
         } else {
             match start_point(circuit, &cm) {
                 // a relaxation oscillator built from switches (the NE555) can have an operating point after all: its timing

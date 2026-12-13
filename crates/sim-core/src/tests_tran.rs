@@ -203,6 +203,47 @@ fn a_capacitor_starts_at_its_initial_voltage() {
 }
 
 #[test]
+fn uic_keeps_a_capacitors_initial_voltage_as_spice_does() {
+    // V1 5 V → R1 1k → a, C1 a–0 1 µF IC=2; C2 a–b 1 µF IC=0.5 with R2 1k b–0 (a chain from a grounded capacitor),
+    // C3 c–d IC=1 with resistors to ground (a capacitor with neither end fixed)
+    let mut c = Circuit::new();
+    src(&mut c, "V1", "in", "0", "5");
+    res(&mut c, "R1", "in", "a", 1e3);
+    cap(&mut c, "C1", "a", "0", 1e-6);
+    cap(&mut c, "C2", "a", "b", 1e-6);
+    res(&mut c, "R2", "b", "0", 1e3);
+    cap(&mut c, "C3", "c", "d", 1e-6);
+    res(&mut c, "R3", "c", "0", 1e3);
+    res(&mut c, "R4", "d", "0", 1e3);
+    c.set_initial_voltage("C1", 2.0);
+    c.set_initial_voltage("C2", 0.5);
+    c.set_initial_voltage("C3", 1.0);
+    let r = transient(&c, &settings(3e-3, 10e-6, true)).unwrap();
+    let v = |n: &str| r.signal(n).unwrap().values[0];
+    assert!((v("V(a)") - 2.0).abs() < 1e-9, "{}", v("V(a)"));
+    assert!((v("V(a)") - v("V(b)") - 0.5).abs() < 1e-9, "{}", v("V(b)"));
+    assert!((v("V(c)") - v("V(d)") - 1.0).abs() < 1e-9);
+    assert!(r.warnings.is_empty(), "{:?}", r.warnings);
+    // a node with no IC= still starts at zero, as SPICE's UIC (the supply's node is fixed by its source at once)
+    let k = r.time.iter().position(|t| *t >= 0.5e-3).unwrap();
+    let va = r.signal("V(a)").unwrap().values[k];
+    assert!(va > 2.0 && va < 5.0, "charges up from IC=2 toward 5 V: {va}");
+}
+
+#[test]
+fn uic_reports_a_loop_of_capacitors_that_disagree() {
+    let mut c = Circuit::new();
+    src(&mut c, "V1", "in", "0", "1");
+    res(&mut c, "R1", "in", "a", 1e3);
+    cap(&mut c, "C1", "a", "0", 1e-6);
+    cap(&mut c, "C2", "a", "0", 1e-6);
+    c.set_initial_voltage("C1", 2.0);
+    c.set_initial_voltage("C2", 3.0);
+    let r = transient(&c, &settings(1e-4, 10e-6, true)).unwrap();
+    assert!(r.warnings.iter().any(|w| w.contains("C2") && w.contains("IC=3")), "{:?}", r.warnings);
+}
+
+#[test]
 fn ic_in_a_schematic_value_and_in_a_subcircuit_line_is_read() {
     let sub = ".subckt BAT p n\nC1 p n 10u IC=3.7\n.ends BAT";
     let mut c = Circuit::new();
