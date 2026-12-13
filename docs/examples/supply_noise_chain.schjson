@@ -1,0 +1,1321 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "40n",
+    "tran_stop": "2m",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        2,
+        36
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "12"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        2,
+        -6
+      ],
+      "refdes": "C1",
+      "rot": 1,
+      "value": "10u"
+    },
+    {
+      "custom": {
+        "name": "TPS62933",
+        "pins": [
+          {
+            "kind": "power_in",
+            "name": "VIN",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "EN",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "RT",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "SS",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "4",
+            "side": "bottom"
+          },
+          {
+            "kind": "passive",
+            "name": "BST",
+            "number": "6",
+            "side": "right"
+          },
+          {
+            "kind": "power_out",
+            "name": "SW",
+            "number": "5",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "FB",
+            "number": "8",
+            "side": "right"
+          }
+        ],
+        "prefix": "U",
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "TI TPS6293x データシート SLUSEA4D の 8.5 節・9.3 節 (RT・EN・SS・PFM) の表の typ から作った、実際にスイッチを入り切りする動作モデルです (基準電圧 0.8 V、オン抵抗 0.076 Ω と 0.032 Ω、電流制限 ピーク 5 A・谷 3.8 A、最小オン時間 70 ns・最小オフ時間 140 ns)。デューティ比、コイルのリップル電流、出力のリップル、スイッチの導通損失が波形に出ます。",
+            "表に無い値は図から: ループは図 10-7 (24 V から 5 V・3 A、6.8 µH・44 µF で帯域 49.4 kHz・位相余裕 57 度)、PFM の最小ピーク電流は表 (0.75 A)。",
+            "制御はピーク電流モードです。内部の補償 (誤差アンプ 300 µA/V・71.13 kΩ と 181 pF・電流の指令 4 A/V・スロープ補償 1 周期 1.5 A) はデータシートに無いので、データシートのループの図 (出力 5 V・実効の出力容量 44 µF で帯域 49.4 kHz・位相余裕 57 度) に合わせて決めました。ほかの出力電圧やコンデンサでは、帯域は出力電圧と容量に反比例して変わります。",
+            "軽い負荷では PFM (コイルの電流が逆になると下側のスイッチを切り、ピークは少なくとも 0.75 A、要らない周期は飛ばす) で、周波数が下がります。",
+            "上側のスイッチのゲートの電荷 (5 nC、データシートに無いので仮の値) を入るたびに BST から取り、内部の 5 V を通して VIN から補います。",
+            "扱わないもの: スイッチの切り替わりの時間と切り替え損失、下側のゲートを動かす電流、デッドタイム、周波数の拡散 (spread spectrum)、最小オン時間・オフ時間での周波数の折り返し (その代わり、そこでデューティが止まります)、過熱保護、出力の短絡でのヒカップ、温度による変化。",
+            "BST と SW の間に 0.1 µF のコンデンサを付けないと、上側のスイッチが入らず出力が出ません (実物と同じ)。",
+            "時間刻みは 1 周期の 1/50 以下 (500 kHz なら 40 ns) にしてください。粗いと、スイッチの切り替わりの位置がずれて出力の平均がずれます。計算に時間がかかるので、見る時間はソフトスタートが終わるまで (数 ms) から始めましょう。"
+          ],
+          "name": "TPS62933",
+          "origin": {
+            "kind": "equivalent",
+            "source": "TI TPS6293x データシート SLUSEA4D (2022-08 改訂) の 8.5 節 (電気的特性、TJ = 25 °C の typ)"
+          },
+          "params": {},
+          "pins": [
+            "3",
+            "4",
+            "5",
+            "6",
+            "8",
+            "2",
+            "1",
+            "7"
+          ],
+          "text": ".subckt TPS62933 vin gnd sw bst fb en rt ss\n* VIN under-voltage lockout (3.6 V rising, 3.3 V falling)\nBuv uv gnd V=step(V(vin,gnd)-3.6,0.02)+(1-step(V(vin,gnd)-3.6,0.02))*step(V(vin,gnd)-3.3,0.02)*V(uvd,gnd)\nRuv uv uvd 1k\nCuv uvd gnd 10p\n* EN: 1.21 V rising, 1.17 V falling; pulled up by 0.7 uA (and 1.4 uA more while on), so a floating EN turns the part on\nBeo eo gnd V=step(V(en,gnd)-1.21,0.005)+(1-step(V(en,gnd)-1.21,0.005))*step(V(en,gnd)-1.17,0.005)*V(eod,gnd)\nReo eo eod 1k\nCeo eod gnd 10p\nBen gnd en I=(7e-07+1.4e-06*V(eo,gnd))*limit((5-V(en,gnd))*2,0,1)*step(V(vin,gnd)-2,0.1)\nRen en gnd 1G\nBon on gnd V=V(uv,gnd)*V(eo,gnd)\n* supply current: 12 uA switching aside, 2 uA shut down (the gate drive's current is not counted)\nBq vin gnd I=(2e-06+1e-05*V(on,gnd))*tanh(V(vin,gnd))\n* internal 5 V (from VIN) charging the bootstrap capacitor through a diode while SW is low; the high side needs BST - SW > 2.5 V\nBvcc vc0 gnd V=limit(V(vin,gnd)-0.2,0,5)\nVvcc vc0 vcc DC 0\nBvm vin gnd I=I(Vvcc)\nDbst vcc bst DBST\nRbst bst sw 1Meg\nBbok bok gnd V=step(V(bst,sw)-2.5,0.2)\n* the high side's gate (5 nC at 4.4 V): the driver joins it to BST (on) or to SW (off) through 2 Ohm; without a bootstrap capacitor BST does not ride up with SW and the gate cannot hold the switch on\nBqn qn gnd V=1-V(q,gnd)\nSgu bst gate q gnd SWDRV\nSgd gate sw qn gnd SWDRV\nCgate gate sw 1.13636e-09\nRgate gate sw 1Meg\n* RT: 10 uA out of the pin, its voltage read as the resistance (kOhm); fsw = 16268.5 x RT^-0.927563 kHz through the table's points, 500 kHz open (> 280 kOhm), 1.2 MHz tied to GND (< 1 kOhm)\nBrt gnd rt I=10u*limit((3.2-V(rt,gnd))*5,0,1)\nRrtl rt gnd 1G\nBfs fs gnd V=if(V(rt,gnd)*100<1,1200,if(V(rt,gnd)*100>280,500,16268.5*pwr(max(V(rt,gnd)*100,1),-0.927563)))\n* the clock: a ramp from 0 to 1 over each cycle\nBr r gnd V=time*V(fs,gnd)*1e3-floor(time*V(fs,gnd)*1e3)\n* SS: 5.5 uA into the soft-start capacitor; the reference is the lower of 0.8 V and SS\nBss gnd ss I=5.5e-06*V(on,gnd)*limit((3-V(ss,gnd))*5,0,1)\nBssd ss gnd I=(1-V(on,gnd))*V(ss,gnd)/1k\nRssl ss gnd 1G\n* the reference's difference from part to part (0 V; the variation analyses move it over the data sheet's range)\nVtol vt gnd DC 0\n* spread Vtol -0.008 0.008 vout (data sheet: FB 0.792 to 0.808 V)\nBref ref gnd V=min(0.8+V(vt,gnd),V(ss,gnd))\n* error amplifier: 300 uA/V into COMP, the internal compensation 71.13 kΩ + 181 pF (set for the data sheet's loop: 49.4 kHz at Vout 5 V, Cout 44 uF)\nBea gnd comp I=limit(0.0003*(V(ref,gnd)-V(fb,gnd)),-100u,100u)\nRc comp cz 71130.9\nCc cz gnd 1.81174e-10\nRcl comp gnd 100Meg\nBcl comp gnd I=10*(max(V(comp,gnd)-2.05,0)+min(V(comp,gnd),0))+(1-V(on,gnd))*V(comp,gnd)*1m\nRfb fb gnd 100Meg\n* the peak current command: 4 A per volt of COMP above 0.5 V, from 0.75 A up to the high side's limit 5 A\nBic ic gnd V=limit((V(comp,gnd)-0.5)*4,0.75,5)\n* the high side: set at the start of each cycle (not while the low side's current is above its limit 3.8 A, nor while COMP asks for nothing: PFM, nor above the OVP), reset when its current plus the slope compensation (1.5 A a cycle) reaches the command, after the minimum on time 70 ns, or at the maximum duty (minimum off time 140 ns)\nBset set gnd V=(1-step(V(r,gnd)-max(7e-08*V(fs,gnd)*1e3,0.03),0.002))*V(on,gnd)*V(bok,gnd)*step(V(comp,gnd)-0.5,0.01)*step(0.92-V(fb,gnd),0.005)*step(3.8-I(Vls),0.05)\nBrst rst gnd V=max(step(I(Vhs)+1.5*V(r,gnd)-V(ic,gnd),0.01)*step(V(r,gnd)-max(7e-08*V(fs,gnd)*1e3,0.03),0.01),max(step(V(r,gnd)-(1-1.4e-07*V(fs,gnd)*1e3),0.01),1-V(on,gnd)*V(bok,gnd)))\nBq1 gnd q I=1m*(V(set,gnd)*(1-V(rst,gnd))*(1-V(q,gnd))-V(rst,gnd)*V(q,gnd))\nCq q gnd 20p\nRq q gnd 1G\n* the low side: on while the high side is off, until its current reverses (armed again by the high side)\nBzc gnd zc I=1m*(V(q,gnd)*(1-V(zc,gnd))-(1-V(q,gnd))*step(-I(Vls)-0.02,0.01)*V(zc,gnd))\nCzc zc gnd 20p\nRzc zc gnd 1G\nBlg lg gnd V=V(on,gnd)*(1-V(q,gnd))*V(zc,gnd)\n* the switches (0.076 Ω and 0.032 Ω) with their body diodes; Vhs and Vls carry the inductor's current\nVhs vin hsi DC 0\nShs hsi sw gate sw SWHS\nVls gnd lsi DC 0\nSls lsi sw lg gnd SWLS\nDhs sw vin DBODY\nDls gnd sw DBODY\n.model SWHS SW(RON=0.076 ROFF=1e7 VT=2.5 VW=0.5)\n.model SWDRV SW(RON=10 ROFF=1e9 VT=0.5 VW=0.1)\n.model SWLS SW(RON=0.032 ROFF=1e7 VT=0.5 VW=0.1)\n.model DBODY D(IS=1e-12 N=1.2 RS=0.05)\n.model DBST D(IS=1e-12 N=1 RS=2)\n.ends TPS62933"
+        }
+      },
+      "footprint": "SOT-583-8_1.6x2.1mm_P0.5mm",
+      "kind": "Custom",
+      "pos": [
+        50,
+        -2
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "TPS62933"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        40,
+        6
+      ],
+      "refdes": "C2",
+      "rot": 1,
+      "value": "6.8n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        50,
+        -10
+      ],
+      "refdes": "C3",
+      "rot": 0,
+      "value": "100n"
+    },
+    {
+      "custom": null,
+      "footprint": "L_0805",
+      "kind": "Inductor",
+      "pos": [
+        20,
+        -3
+      ],
+      "refdes": "L1",
+      "rot": 2,
+      "value": "6.8u"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        7,
+        8
+      ],
+      "refdes": "C4",
+      "rot": 1,
+      "value": "44u IC=5"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        20,
+        4
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "52.5k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        25,
+        9
+      ],
+      "refdes": "R2",
+      "rot": 1,
+      "value": "10k"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "ISource",
+      "pos": [
+        2,
+        5
+      ],
+      "refdes": "I1",
+      "rot": 2,
+      "sim_only": true,
+      "value": "1"
+    },
+    {
+      "custom": null,
+      "footprint": "L_0805",
+      "kind": "Inductor",
+      "pos": [
+        20,
+        18
+      ],
+      "refdes": "L2",
+      "rot": 0,
+      "value": "10u"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        30,
+        23
+      ],
+      "refdes": "C5",
+      "rot": 1,
+      "value": "22u IC=5"
+    },
+    {
+      "custom": {
+        "name": "LT3045",
+        "pins": [
+          {
+            "kind": "power_in",
+            "name": "IN",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "EN/UV",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "ILIM",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "9",
+            "side": "bottom"
+          },
+          {
+            "kind": "power_out",
+            "name": "OUT",
+            "number": "11",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "OUTS",
+            "number": "10",
+            "side": "right"
+          },
+          {
+            "kind": "passive",
+            "name": "SET",
+            "number": "8",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "PGFB",
+            "number": "7",
+            "side": "right"
+          },
+          {
+            "kind": "open_drain",
+            "name": "PG",
+            "number": "5",
+            "side": "right"
+          }
+        ],
+        "prefix": "U",
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: ADI LT3045 データシート Rev. D の電気的特性と、ピンの説明・応用の情報 (ILIM・PGFB・速い起動)。",
+            "再現しているもの: SET ピンの電流 100 µA (出力 = 電流 × RSET、起動は RSET と CSET の時定数)、出力のオフセット (VOUT − VSET) 0 V、ロード・レギュレーション 0.2 mΩ、ドロップアウト (0.21 V + 0.1 Ω × 電流)、内部の電流制限 (12 V の差で 0.7 A、20 V で 0.33 A。差が大きいと下げる)、電源電流 (2.2 mA + 出力電流の 2 %、停止中 0.3 µA)、最小の入力 1.78 V、PSRR (120 Hz で 117 dB、10 kHz で 90 dB、100 kHz で 77 dB、1 MHz で 76 dB、10 MHz で 53 dB)、雑音 (増幅器 2.53 nV/√Hz、SET の電流 19 pA/√Hz。どちらも平らとした)。",
+            "ピン: EN/UV (1.24 V で入る。ヒステリシスは扱わない)、PG (PGFB が 300 mV より下の間は低く引く。その間は SET に 1.9 mA 多く流して速く起動する)、ILIM (出力電流の 1/500 を流し出す。GND との抵抗で 0.3 V になると電流を制限: 150 mA·kΩ ÷ 抵抗)。",
+            "データシートの表に無い値: ドロップアウトは図 G14 (25 ℃ で 400 mA まで約 210 mV、表の 500 mA の 260 mV に合わせて 0.21 V + 0.1 Ω × 電流)、電源電流の出力電流による増え方は図 G16 (25 ℃、500 mA で約 12.5 mA、出力電流の 2 %)。PSRR は 120 Hz が CSET 4.7 µF、ほかは 0.47 µF の値で、CSET による違いは入れていない。",
+            "部品ごとの違い (SET の電流 99〜101 µA・オフセット -1〜1 mV、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+            "温度による変化: SET の電流 (-55〜150 ℃ で 25 ℃ から -0.12〜+0.13 %。出力も同じ割合で動く。図 G01 (VIN = 2 V、IL = 1 mA、VOUT = 1.3 V) の線をベクトルから読んだ 11 点)、電源電流 (-50〜150 ℃ で 25 ℃ から -7.75〜+24.86 %。図 G10 (VIN = 2 V、IL = 10 µA、RSET = 13 kΩ) の線をベクトルから読んだ 10 点 (25 ℃ で 2.17 mA、表は 2.2 mA))。27 ℃ では表の typ のままです。",
+            "扱わないもの: ほかの温度による変化 (ドロップアウト・電流制限など) と熱による停止、1/f 雑音、逆の電圧の保護、出力のコンデンサによる安定性と負荷の急変の応答、EN/UV と PGFB のヒステリシス、ドロップアウトや電流制限の間も速い起動が続くこと (実物は止める)。",
+            "最終の確認は、メーカーの公式モデルで行ってください。"
+          ],
+          "name": "LT3045",
+          "origin": {
+            "kind": "equivalent",
+            "source": "ADI LT3045 データシート Rev. D の電気的特性 (TA = 25 °C、VIN = 2 V、ILOAD = 1 mA、VOUT = 1.3 V。雑音と PSRR は ILOAD = 500 mA、COUT = 10 µF)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "9",
+            "11",
+            "10",
+            "8",
+            "4",
+            "5",
+            "7",
+            "6"
+          ],
+          "text": ".subckt LT3045 in gnd out outs set en pg pgfb ilim\n* on: the input above its minimum (UVLO) and EN/UV above its threshold\nBon on gnd V=step(V(in,gnd)-1.78,0.05)*step(V(en,gnd)-1.24,0.01)\nRen en gnd 100Meg\n* the SET current (into the user's RSET and CSET)\n* the SET current's difference from part to part (0 V read as amps; the variation analyses move it between the data sheet's min and max)\nVsd isd gnd DC 0\n* spread Vsd -1e-06 1e-06 iset (data sheet: 99 to 101 uA)\n* (with its change with the temperature, 0 at 27 C)\nBset in set I=V(on,gnd)*(0.0001+V(isd,gnd)+0.0001*(3.82e-05*(min(temp,-50)--55)+3.39e-05*(limit(temp,-50,-40)--50)+2.13333e-05*(limit(temp,-40,-25)--40)+9.56e-06*(limit(temp,-25,0)--25)+3.44e-06*(limit(temp,0,25)-0)+2.16e-06*(limit(temp,25,50)-25)+3.64e-06*(limit(temp,50,75)-50)+1.228e-05*(limit(temp,75,100)-75)+1.936e-05*(limit(temp,100,125)-100)+1.556e-05*(max(temp,125)-125)+-0.00117932)+5e-10*(V(in,gnd)-2))\nRnzi nzi gnd 1k\nGni gnd set nzi gnd 0.0046605\n* fast start-up: more current into SET while PGFB is below the power-good threshold\nBfs in set I=V(on,gnd)*0.0019*step(0.3-V(pgfb,gnd),0.005)\n* line regulation through a slow path (the data sheet's DC figure)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input (order 1, order 2), fitted to the data sheet's PSRR\nErh rh 0 in gnd 1\nCrh0_1 rh rx0_1 3.19922e-09\nRrh0_1 rx0_1 0 1k\nErh0_1 rh0_1 0 rx0_1 0 1\nCrh1_1 rh rx1_1 5.46607e-11\nRrh1_1 rx1_1 0 1k\nErh1_1 rh1_1 0 rx1_1 0 1\nCrh1_2 rh1_1 rx1_2 5.46607e-11\nRrh1_2 rx1_2 0 1k\nErh1_2 rh1_2 0 rx1_2 0 1\n* the offset VOUT - VSET from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVvos vos gnd DC 0\n* spread Vvos -0.001 0.001 offset (data sheet: -1 to 1 mV)\n* the buffer's target: SET, its offset, the line regulation and the ripple, with the buffer's own noise\nBtgt t0 gnd V=V(set,gnd)+V(vos,gnd)+-8.58555e-07*(V(lf,gnd)-2)+1.35856e-06*(V(in,gnd)-2)+0.000158994*V(rh0_1)+0.00227953*V(rh1_2)\nRnz nz gnd 1k\nEn tgt t0 nz gnd 0.621399\n* OUTS senses the output (a large resistor to OUT keeps it defined if left open)\nRouts outs out 1Meg\n* the pass device: what the buffer asks for (the load regulation), no more than the dropout and the internal current\n* limit (folding back at large input - output differences) allow, cut back when ILIM reaches its threshold; only from IN to OUT\nBpass in op I=V(on,gnd)*max(min(min((V(tgt,gnd)-V(outs,gnd))/0.0002,(V(in,gnd)-V(out,gnd)-0.21)/0.1),limit(0.7+-0.04625*(V(in,gnd)-V(out,gnd)-12),0.33,0.7)),0)*limit(1+(0.3-V(ilim,gnd))*1000,0,1)\nVs op out DC 0\n* ILIM sources the output current / 500 (a current monitor)\nBil in ilim I=I(Vs)/500\n* quiescent current: grows with the output current and with the temperature; a little in shutdown\nBq in gnd I=V(on,gnd)*(0.0022*(1+(0.0004612*(min(temp,-40)--50)+0.000799467*(limit(temp,-40,-25)--40)+0.00108852*(limit(temp,-25,0)--25)+0.0013468*(limit(temp,0,25)-0)+0.001642*(limit(temp,25,50)-25)+0.00186336*(limit(temp,50,75)-50)+0.00204236*(limit(temp,75,100)-75)+0.00214564*(limit(temp,100,125)-100)+0.00225084*(max(temp,125)-125)+-0.080771))+0.02*I(Vs))+3e-07*tanh(V(in,gnd)/2)\n* PG: open collector, low while PGFB is below the threshold (and the part is on); PGFB itself draws next to nothing\nBpg pg gnd I=V(on,gnd)*step(0.3-V(pgfb,gnd),0.005)*V(pg,gnd)/300\nRpgfb pgfb gnd 1G\n.ends LT3045"
+        }
+      },
+      "footprint": "MSOP-12-1EP_3x4mm_P0.65mm",
+      "kind": "Custom",
+      "pos": [
+        50,
+        20
+      ],
+      "refdes": "U2",
+      "rot": 0,
+      "value": "LT3045"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        67,
+        25
+      ],
+      "refdes": "R3",
+      "rot": 1,
+      "value": "33.2k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        72,
+        25
+      ],
+      "refdes": "C6",
+      "rot": 1,
+      "value": "4.7u IC=3.32"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        57,
+        21
+      ],
+      "refdes": "C7",
+      "rot": 1,
+      "value": "10u IC=3.32"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        62,
+        21
+      ],
+      "refdes": "RL",
+      "rot": 1,
+      "value": "330"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        50,
+        11
+      ],
+      "refdes": "R4",
+      "rot": 0,
+      "value": "100k"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        2,
+        34
+      ],
+      "refdes": "#PWR01",
+      "rot": 0,
+      "value": "VIN"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        2,
+        38
+      ],
+      "refdes": "#PWR02",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        2,
+        -8
+      ],
+      "refdes": "#PWR03",
+      "rot": 0,
+      "value": "VIN"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        2,
+        -4
+      ],
+      "refdes": "#PWR04",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        46,
+        -5
+      ],
+      "refdes": "#PWR05",
+      "rot": 0,
+      "value": "VIN"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        50,
+        4
+      ],
+      "refdes": "#PWR06",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        40,
+        8
+      ],
+      "refdes": "#PWR07",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        7,
+        10
+      ],
+      "refdes": "#PWR08",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        25,
+        11
+      ],
+      "refdes": "#PWR09",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        2,
+        7
+      ],
+      "refdes": "#PWR10",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        30,
+        25
+      ],
+      "refdes": "#PWR11",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        50,
+        27
+      ],
+      "refdes": "#PWR12",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        67,
+        27
+      ],
+      "refdes": "#PWR13",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        72,
+        27
+      ],
+      "refdes": "#PWR14",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        57,
+        23
+      ],
+      "refdes": "#PWR15",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        62,
+        23
+      ],
+      "refdes": "#PWR16",
+      "rot": 0,
+      "value": "GND"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        44,
+        1
+      ],
+      "text": "SS"
+    },
+    {
+      "pos": [
+        49,
+        -7
+      ],
+      "text": "BST"
+    },
+    {
+      "pos": [
+        49,
+        12
+      ],
+      "text": "PG"
+    },
+    {
+      "pos": [
+        57,
+        18
+      ],
+      "text": "SET"
+    },
+    {
+      "pos": [
+        27,
+        9
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        23,
+        -6
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        58,
+        19
+      ],
+      "text": "V3"
+    },
+    {
+      "pos": [
+        46,
+        28
+      ],
+      "text": "LIN"
+    },
+    {
+      "pos": [
+        13,
+        4
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        46,
+        22
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "no_connects": [
+    [
+      "U1",
+      "1"
+    ],
+    [
+      "U1",
+      "2"
+    ]
+  ],
+  "wires": [
+    {
+      "a": [
+        40,
+        4
+      ],
+      "b": [
+        43,
+        4
+      ]
+    },
+    {
+      "a": [
+        43,
+        4
+      ],
+      "b": [
+        43,
+        1
+      ]
+    },
+    {
+      "a": [
+        43,
+        1
+      ],
+      "b": [
+        44,
+        1
+      ]
+    },
+    {
+      "a": [
+        44,
+        1
+      ],
+      "b": [
+        46,
+        1
+      ]
+    },
+    {
+      "a": [
+        48,
+        -10
+      ],
+      "b": [
+        48,
+        -7
+      ]
+    },
+    {
+      "a": [
+        54,
+        -7
+      ],
+      "b": [
+        54,
+        -4
+      ]
+    },
+    {
+      "a": [
+        48,
+        -7
+      ],
+      "b": [
+        49,
+        -7
+      ]
+    },
+    {
+      "a": [
+        49,
+        -7
+      ],
+      "b": [
+        54,
+        -7
+      ]
+    },
+    {
+      "a": [
+        54,
+        24
+      ],
+      "b": [
+        55,
+        24
+      ]
+    },
+    {
+      "a": [
+        55,
+        24
+      ],
+      "b": [
+        55,
+        12
+      ]
+    },
+    {
+      "a": [
+        48,
+        12
+      ],
+      "b": [
+        48,
+        11
+      ]
+    },
+    {
+      "a": [
+        55,
+        12
+      ],
+      "b": [
+        49,
+        12
+      ]
+    },
+    {
+      "a": [
+        49,
+        12
+      ],
+      "b": [
+        48,
+        12
+      ]
+    },
+    {
+      "a": [
+        67,
+        23
+      ],
+      "b": [
+        67,
+        18
+      ]
+    },
+    {
+      "a": [
+        56,
+        18
+      ],
+      "b": [
+        56,
+        20
+      ]
+    },
+    {
+      "a": [
+        56,
+        20
+      ],
+      "b": [
+        54,
+        20
+      ]
+    },
+    {
+      "a": [
+        67,
+        23
+      ],
+      "b": [
+        72,
+        23
+      ]
+    },
+    {
+      "a": [
+        67,
+        18
+      ],
+      "b": [
+        57,
+        18
+      ]
+    },
+    {
+      "a": [
+        57,
+        18
+      ],
+      "b": [
+        56,
+        18
+      ]
+    },
+    {
+      "a": [
+        22,
+        4
+      ],
+      "b": [
+        23,
+        4
+      ]
+    },
+    {
+      "a": [
+        23,
+        4
+      ],
+      "b": [
+        23,
+        7
+      ]
+    },
+    {
+      "a": [
+        23,
+        7
+      ],
+      "b": [
+        25,
+        7
+      ]
+    },
+    {
+      "a": [
+        54,
+        0
+      ],
+      "b": [
+        54,
+        9
+      ]
+    },
+    {
+      "a": [
+        26,
+        9
+      ],
+      "b": [
+        26,
+        7
+      ]
+    },
+    {
+      "a": [
+        26,
+        7
+      ],
+      "b": [
+        25,
+        7
+      ]
+    },
+    {
+      "a": [
+        54,
+        9
+      ],
+      "b": [
+        27,
+        9
+      ]
+    },
+    {
+      "a": [
+        27,
+        9
+      ],
+      "b": [
+        26,
+        9
+      ]
+    },
+    {
+      "a": [
+        22,
+        -3
+      ],
+      "b": [
+        22,
+        -6
+      ]
+    },
+    {
+      "a": [
+        52,
+        -6
+      ],
+      "b": [
+        52,
+        -8
+      ]
+    },
+    {
+      "a": [
+        52,
+        -8
+      ],
+      "b": [
+        52,
+        -10
+      ]
+    },
+    {
+      "a": [
+        54,
+        -2
+      ],
+      "b": [
+        55,
+        -2
+      ]
+    },
+    {
+      "a": [
+        55,
+        -2
+      ],
+      "b": [
+        55,
+        -8
+      ]
+    },
+    {
+      "a": [
+        55,
+        -8
+      ],
+      "b": [
+        52,
+        -8
+      ]
+    },
+    {
+      "a": [
+        22,
+        -6
+      ],
+      "b": [
+        23,
+        -6
+      ]
+    },
+    {
+      "a": [
+        23,
+        -6
+      ],
+      "b": [
+        52,
+        -6
+      ]
+    },
+    {
+      "a": [
+        52,
+        11
+      ],
+      "b": [
+        54,
+        11
+      ]
+    },
+    {
+      "a": [
+        54,
+        11
+      ],
+      "b": [
+        54,
+        16
+      ]
+    },
+    {
+      "a": [
+        54,
+        16
+      ],
+      "b": [
+        54,
+        18
+      ]
+    },
+    {
+      "a": [
+        54,
+        18
+      ],
+      "b": [
+        54,
+        19
+      ]
+    },
+    {
+      "a": [
+        54,
+        19
+      ],
+      "b": [
+        57,
+        19
+      ]
+    },
+    {
+      "a": [
+        57,
+        19
+      ],
+      "b": [
+        58,
+        19
+      ]
+    },
+    {
+      "a": [
+        58,
+        19
+      ],
+      "b": [
+        62,
+        19
+      ]
+    },
+    {
+      "a": [
+        22,
+        18
+      ],
+      "b": [
+        26,
+        18
+      ]
+    },
+    {
+      "a": [
+        26,
+        18
+      ],
+      "b": [
+        26,
+        21
+      ]
+    },
+    {
+      "a": [
+        26,
+        21
+      ],
+      "b": [
+        30,
+        21
+      ]
+    },
+    {
+      "a": [
+        30,
+        21
+      ],
+      "b": [
+        38,
+        21
+      ]
+    },
+    {
+      "a": [
+        38,
+        21
+      ],
+      "b": [
+        38,
+        20
+      ]
+    },
+    {
+      "a": [
+        46,
+        18
+      ],
+      "b": [
+        46,
+        20
+      ]
+    },
+    {
+      "a": [
+        38,
+        20
+      ],
+      "b": [
+        45,
+        20
+      ]
+    },
+    {
+      "a": [
+        45,
+        20
+      ],
+      "b": [
+        46,
+        20
+      ]
+    },
+    {
+      "a": [
+        54,
+        22
+      ],
+      "b": [
+        56,
+        22
+      ]
+    },
+    {
+      "a": [
+        56,
+        22
+      ],
+      "b": [
+        56,
+        28
+      ]
+    },
+    {
+      "a": [
+        45,
+        28
+      ],
+      "b": [
+        45,
+        20
+      ]
+    },
+    {
+      "a": [
+        56,
+        28
+      ],
+      "b": [
+        46,
+        28
+      ]
+    },
+    {
+      "a": [
+        46,
+        28
+      ],
+      "b": [
+        45,
+        28
+      ]
+    },
+    {
+      "a": [
+        2,
+        3
+      ],
+      "b": [
+        4,
+        3
+      ]
+    },
+    {
+      "a": [
+        4,
+        3
+      ],
+      "b": [
+        4,
+        6
+      ]
+    },
+    {
+      "a": [
+        4,
+        6
+      ],
+      "b": [
+        7,
+        6
+      ]
+    },
+    {
+      "a": [
+        7,
+        6
+      ],
+      "b": [
+        12,
+        6
+      ]
+    },
+    {
+      "a": [
+        12,
+        6
+      ],
+      "b": [
+        12,
+        4
+      ]
+    },
+    {
+      "a": [
+        18,
+        -3
+      ],
+      "b": [
+        18,
+        4
+      ]
+    },
+    {
+      "a": [
+        18,
+        4
+      ],
+      "b": [
+        18,
+        18
+      ]
+    },
+    {
+      "a": [
+        12,
+        4
+      ],
+      "b": [
+        13,
+        4
+      ]
+    },
+    {
+      "a": [
+        13,
+        4
+      ],
+      "b": [
+        18,
+        4
+      ]
+    }
+  ]
+}

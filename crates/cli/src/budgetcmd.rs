@@ -1,5 +1,6 @@
 //! `budget`: the power budget of the sheet's supply rails at the DC point (`sim_core::budget`): per rail what feeds it, its current and
 //! loads, the rated current, how much more it could give and what stops it, and a regulator's heat, temperature and efficiency.
+//! `supplynoise`: the noise budget of the supply chain into a load (`sim_core::supplynoise`).
 
 use crate::session::{obj, opt, options, Session};
 use crate::Res;
@@ -30,5 +31,39 @@ impl Session {
             })
             .collect();
         Ok(obj(json!({"rails": rows})))
+    }
+
+    /// `supplynoise LOAD [band=10-1Meg] [temp=27]`: from the last `tran`.
+    pub fn supplynoise(&mut self, args: &[String]) -> Res {
+        let (pos, kv) = options(args);
+        let usage = "supplynoise LOAD [band=10-1Meg] [temp=27]: the noise budget of the supply chain into the net LOAD (source → DC-DC → filter → LDO), from the last 'tran' (run it with every net recorded, long enough for the second half to be settled: a few hundred switching periods)";
+        let load = pos.first().ok_or(usage)?;
+        let (f_lo, f_hi) = match opt(&kv, "band") {
+            Some(b) => {
+                let (a, z) = b.split_once('-').ok_or(format!("band={b}: write it as 10-1Meg"))?;
+                let v = |x: &str| sim_core::parse_value(x).ok_or(format!("band={b}: '{x}' is not a frequency"));
+                (v(a)?, v(z)?)
+            }
+            None => (10.0, 1e6),
+        };
+        let temp = match opt(&kv, "temp") {
+            Some(t) => t.parse::<f64>().map_err(|_| format!("temp={t}: °C"))?,
+            None => 27.0,
+        };
+        let tr = self.last_tran.clone().ok_or("supplynoise: run 'tran' first (the ripple is read from its waveforms)")?;
+        let c = self.circuit()?;
+        let b = sim_core::supplynoise::supply_noise(&self.sch, &c, &tr, load, f_lo, f_hi, temp)?;
+        let hops: Vec<Value> = b
+            .hops
+            .iter()
+            .map(|h| {
+                json!({
+                    "net": h.net, "stage": h.stage.label(), "volts": h.volts, "ripple_rms_v": h.ripple_rms, "line_v": h.line, "pp_v": h.pp,
+                    "noise_rms_v": h.noise_rms, "noise_top": h.noise_top, "total_rms_v": h.total_rms, "atten_db": h.atten_db,
+                    "peaking": h.peaking.map(|(f, g)| json!({"hz": f, "db": g})), "hint": h.hint,
+                })
+            })
+            .collect();
+        Ok(obj(json!({"load": b.load, "band_hz": [b.f_lo, b.f_hi], "fsw_hz": b.fsw, "hops": hops, "verdict": b.verdict, "notes": b.notes})))
     }
 }

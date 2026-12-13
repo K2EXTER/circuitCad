@@ -396,6 +396,8 @@ pub struct SchEditor {
     bat: battery::BatteryInputs,
     /// "電源の予算表": the rails of the last run, as a tree. (`budget.rs`)
     budget: Option<Result<Vec<sim_core::budget::Rail>, String>>,
+    /// "電源の雑音の予算": the supply chain into a load, its ripple and noise. (`supply_noise_ui.rs`)
+    supply_noise: supply_noise_ui::SupplyNoiseView,
     /// "突入電流": the boxes and the last answer. (`inrush.rs`)
     inrush: inrush::InrushUi,
     /// "使う人の誤り": the mistakes listed, the voltage of "too high" and the last answer. (`misuse_ui.rs`)
@@ -946,6 +948,7 @@ impl Default for SchEditor {
             heat: Default::default(),
             bat: Default::default(),
             budget: None,
+            supply_noise: supply_noise_ui::SupplyNoiseView::new(),
             inrush: Default::default(),
             misuse: Default::default(),
         }
@@ -1039,6 +1042,7 @@ mod audio_ui;
 mod power_on;
 mod battery;
 mod budget;
+mod supply_noise_ui;
 mod roles_ui;
 mod inrush;
 mod misuse_ui;

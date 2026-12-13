@@ -310,6 +310,14 @@ fn analyses(app: &mut App, a: &Args) {
         app.sch.set_cmrr_settings(dash(plus), dash(minus), out);
         app.sch.analyze_cmrr();
     }
+    // --supply-noise <load net> [band 0..2]  (the noise budget of the supply chain; runs the transient first when there is none)
+    if let Some(i) = a.pos("--supply-noise")
+        && let Some(load) = a.get(i + 1)
+    {
+        app.sch.set_supply_noise(load, a.get(i + 2).and_then(|b| b.parse().ok()).unwrap_or(1));
+        app.sch.run_supply_noise();
+        app.sch.show_analysis_section("supplynoise");
+    }
     // --psrr <supply source or -> <node>  (uses the --ac frequency range)
     if let Some([src, out]) = a.vals("--psrr") {
         app.sch.set_psrr_settings(dash(src), out);

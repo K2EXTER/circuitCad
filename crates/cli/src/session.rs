@@ -449,6 +449,7 @@ impl Session {
             "poweron" => self.poweron(args),
             "battery" => self.battery(args),
             "budget" => self.budget(args),
+            "supplynoise" => self.supplynoise(args),
             "inrush" => self.inrush(args),
             "misuse" => self.misuse(args),
             "breadboard" => self.breadboard(args),

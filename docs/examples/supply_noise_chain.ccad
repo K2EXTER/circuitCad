@@ -1,0 +1,28 @@
+# 電源の雑音の予算のサンプル: 12 V → 降圧 DC-DC (TPS62933、500 kHz) で 5 V → LC のフィルタ (L2 10 µH・C5 22 µF) → 低雑音の LDO (LT3045) で 3.3 V
+#  - 解析のタブの「電源の雑音の予算」で、負荷 V3 までの段ごとのリップルと雑音を見る (過渡解析 2 ms を先に実行する)
+#  - LC は 500 kHz のリップルを 60 dB 以上下げるが、共振 (約 11 kHz) で持ち上げている → ダンピングの練習
+#  - 負荷の所では、リップルより LDO 自身の雑音 (SET の 4.7 µF で決まる) が決め手
+#  - コンデンサは IC= で充電した状態から始める (起動を待たずに、落ち着いた所を見る)
+# Build: cargo run -p cli -- docs/examples/supply_noise_chain.ccad, then set "analysis": {"tran_stop": "2m", "tran_step": "40n", "tran_uic": false}
+# in the .schjson (uic off: the run starts from the operating point with the IC= values, which uic ignores; 40 ns: the converter's
+# model sets its switch in a 70 ns window of each period, which a longer step can miss)
+open docs/examples/buck_tps62933.schjson
+value C4 "44u IC=5"
+add L 10u as=L2
+add C "22u IC=5" as=C5
+add LT3045 as=U2
+add R 33.2k as=R3
+add C "4.7u IC=3.32" as=C6
+add C "10u IC=3.32" as=C7
+add R 330 as=RL
+add R 100k as=R4
+net OUT L2.1
+# PGFB を IN につなぐ: GND のままだと「電源が来ていない」と見て SET に大きな電流を流し続ける (速い起動の働き)
+net LIN L2.2 C5.1 U2.IN U2.4 U2.PGFB
+net SET U2.SET R3.1 C6.1
+net V3 U2.OUT U2.OUTS C7.1 RL.1 R4.2
+# PG (パワーグッド) はオープンコレクタ: 100 kΩ で V3 へ引き上げる
+net PG U2.PG R4.1
+net GND C5.2 R3.2 C6.2 C7.2 RL.2 U2.GND U2.ILIM
+tidy
+save docs/examples/supply_noise_chain.schjson

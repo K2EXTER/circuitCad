@@ -813,6 +813,27 @@ fn noise_of_an_rc_filter_is_the_kt_over_c_value_and_names_the_resistor() {
 }
 
 #[test]
+fn supplynoise_follows_the_chain_and_reads_what_the_filter_takes_off() {
+    // a 5 V supply with 0.1 V of 100 kHz on it, then 10 ohm and 10 uF (159 Hz): the RC takes about 36 dB off the 100 kHz line
+    let sheet = "new\nadd V \"SIN(5 0.1 100k)\" as=V1\nadd R 10 as=R1\nadd C 10u as=C1\nadd R 1k as=RL\nnet IN V1.+ R1.1\nnet OUT R1.2 C1.1 RL.1\nnet GND V1.- C1.2 RL.2\n";
+    // before a tran the command says what to run first
+    let (a, _) = run(&format!("{sheet}supplynoise OUT\n"));
+    let first = last(&a, "supplynoise");
+    assert_eq!(first["ok"], false, "{first}");
+    assert!(first["error"].as_str().unwrap().contains("tran"), "{first}");
+    let (a, ok) = run(&format!("{sheet}tran 1m 0.5u\nsupplynoise OUT band=10-1Meg\n"));
+    assert!(ok, "{a:?}");
+    let n = last(&a, "supplynoise");
+    assert_eq!(n["ok"], true, "{n}");
+    let hops = n["hops"].as_array().unwrap();
+    assert_eq!(hops.iter().map(|h| h["net"].as_str().unwrap()).collect::<Vec<_>>(), ["IN", "OUT"], "{n}");
+    assert!(hops[1]["stage"].as_str().unwrap().contains("R1"), "{n}");
+    let att = hops[1]["atten_db"].as_f64().unwrap();
+    assert!((att - 36.0).abs() < 2.0, "{att}");
+    assert!((n["fsw_hz"].as_f64().unwrap() - 100e3).abs() < 2e3, "{n}");
+}
+
+#[test]
 fn zout_of_a_divider_with_a_capacitor_is_the_parallel_resistance_and_falls_with_frequency() {
     // the source is off: OUT sees R1 || R2 (500 ohm) at low frequency and the 1 uF below that above 3 kHz
     let (a, ok) = run("new
