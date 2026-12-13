@@ -450,6 +450,7 @@ impl Session {
             "battery" => self.battery(args),
             "budget" => self.budget(args),
             "supplynoise" => self.supplynoise(args),
+            "filterres" => self.filterres(args),
             "inrush" => self.inrush(args),
             "misuse" => self.misuse(args),
             "breadboard" => self.breadboard(args),

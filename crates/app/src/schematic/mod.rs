@@ -398,6 +398,8 @@ pub struct SchEditor {
     budget: Option<Result<Vec<sim_core::budget::Rail>, String>>,
     /// "電源の雑音の予算": the supply chain into a load, its ripple and noise. (`supply_noise_ui.rs`)
     supply_noise: supply_noise_ui::SupplyNoiseView,
+    /// "フィルタの共振の点検": the LC filters' peaks, dampings and Middlebrook's condition. (`filter_res_ui.rs`)
+    filter_res: filter_res_ui::FilterResUi,
     /// "突入電流": the boxes and the last answer. (`inrush.rs`)
     inrush: inrush::InrushUi,
     /// "使う人の誤り": the mistakes listed, the voltage of "too high" and the last answer. (`misuse_ui.rs`)
@@ -418,6 +420,8 @@ enum WaveMode {
     Locus,
     /// "突入電流" (`inrush.rs`).
     Inrush,
+    /// "フィルタの共振の点検" (`filter_res_ui.rs`).
+    FilterRes,
     /// "温度の時間変化" (`selfheat_tran.rs`).
     HeatTran,
 }
@@ -949,6 +953,7 @@ impl Default for SchEditor {
             bat: Default::default(),
             budget: None,
             supply_noise: supply_noise_ui::SupplyNoiseView::new(),
+            filter_res: Default::default(),
             inrush: Default::default(),
             misuse: Default::default(),
         }
@@ -1043,6 +1048,7 @@ mod power_on;
 mod battery;
 mod budget;
 mod supply_noise_ui;
+mod filter_res_ui;
 mod roles_ui;
 mod inrush;
 mod misuse_ui;

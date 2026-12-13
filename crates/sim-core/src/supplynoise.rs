@@ -84,12 +84,12 @@ pub struct SupplyNoise {
     pub notes: Vec<String>,
 }
 
-fn pin_name(c: &Component, number: &str) -> String {
+pub(crate) fn pin_name(c: &Component, number: &str) -> String {
     c.custom.as_ref().and_then(|s| s.pins.iter().find(|p| p.number == number)).map_or(number.to_string(), |p| p.name.to_ascii_uppercase())
 }
 
 /// A two-pin part that passes DC from one side to the other (so a filter or a drop in the supply line), not a capacitor.
-fn series_part(c: &Component) -> bool {
+pub(crate) fn series_part(c: &Component) -> bool {
     match c.kind {
         Kind::Resistor | Kind::Inductor | Kind::Diode => true,
         Kind::Custom => c.custom.as_ref().is_some_and(|s| s.pins.len() == 2 && matches!(s.prefix.to_ascii_uppercase().as_str(), "L" | "FB" | "R" | "D" | "F" | "FL")),
@@ -97,8 +97,18 @@ fn series_part(c: &Component) -> bool {
     }
 }
 
-fn capacitor(c: &Component) -> bool {
+pub(crate) fn capacitor(c: &Component) -> bool {
     c.kind == Kind::Capacitor || c.custom.as_ref().is_some_and(|s| s.pins.len() == 2 && s.prefix.eq_ignore_ascii_case("C"))
+}
+
+/// A switching converter, by its pin names: (its SW pin, its input pin), pin numbers.
+pub(crate) fn dcdc_pins(c: &Component) -> Option<(String, String)> {
+    if c.kind != Kind::Custom {
+        return None;
+    }
+    let pins = c.pins();
+    let find = |names: &[&str]| pins.iter().find(|(p, _)| names.contains(&pin_name(c, p).as_str())).map(|(p, _)| p.clone());
+    Some((find(&["SW", "LX", "SW1"])?, find(&["VIN", "IN", "PVIN", "VCC"])?))
 }
 
 /// The chain from a voltage source to `load` (source first). Errors in words when the net is unknown or no source is reached.
@@ -128,8 +138,7 @@ pub fn supply_chain(sch: &Schematic, load: &str) -> Result<Vec<(String, Stage)>,
             }
             Kind::Custom => {
                 // a switching converter first: its SW pin may be marked as a power output, which would make it a regulator
-                let find = |names: &[&str]| pins.iter().find(|(p, _)| names.contains(&pin_name(c, p).as_str())).and_then(|(p, _)| net_of(&c.refdes, p));
-                if let (Some(sw), Some(vin)) = (find(&["SW", "LX", "SW1"]), find(&["VIN", "IN", "PVIN", "VCC"])) {
+                if let Some((sw, vin)) = dcdc_pins(c).and_then(|(sw, vin)| Some((net_of(&c.refdes, &sw)?, net_of(&c.refdes, &vin)?))) {
                     ups.push((sw, vin, Stage::DcDc { part: c.refdes.clone(), coil: None }));
                 } else if let Some((i, o)) = regulator_pins(c) {
                     if let (Some(i), Some(o)) = (net_of(&c.refdes, &i), net_of(&c.refdes, &o)) {
@@ -334,7 +343,7 @@ pub fn supply_noise(sch: &Schematic, circuit: &Circuit, tran: &TranResult, load:
                     None => "このフィルタの効きは、前のネットにスイッチングの線が無いので測れません".to_string(),
                 };
                 if let Some((f, g)) = peaking {
-                    h += &format!("。ただし {} で {g:.0} dB 持ち上げています (LC の共振)。電解コンデンサ (ESR のある) を並べるか、コイルに抵抗を並べてダンピングします", eng(f, "Hz"));
+                    h += &format!("。ただし {} で {g:.0} dB 持ち上げています (LC の共振)。電解コンデンサ (ESR のある) を並べるか、コイルに抵抗を並べてダンピングします (値は「フィルタの共振の点検」で)", eng(f, "Hz"));
                 }
                 h
             }
@@ -380,11 +389,11 @@ pub fn supply_noise(sch: &Schematic, circuit: &Circuit, tran: &TranResult, load:
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
     /// A sheet from parts and the nets they join, as `(ref, pin 1 or 2, net)`; every pin gets a label of its net.
-    fn sheet(parts: &[(&str, Kind, &str)], joins: &[(&str, &str, &str)]) -> Schematic {
+    pub(crate) fn sheet(parts: &[(&str, Kind, &str)], joins: &[(&str, &str, &str)]) -> Schematic {
         let mut s = Schematic::default();
         for (k, (r, kind, v)) in parts.iter().enumerate() {
             s.add(*kind, ((k as i32) * 20, 0), 0);

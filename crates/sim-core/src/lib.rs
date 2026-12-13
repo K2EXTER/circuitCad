@@ -45,6 +45,7 @@ pub mod timelog;
 pub mod battery;
 pub mod budget;
 pub mod supplynoise;
+pub mod filterres;
 pub mod inrush;
 pub mod tran_ratings;
 pub mod meter;

@@ -1,0 +1,22 @@
+# フィルタの共振の点検のサンプル: 12 V → 入力のフィルタ (L2 10 µH・C1 10 µF の MLCC) → 降圧 DC-DC (TPS62933、500 kHz) → 5 V 1 A
+#  - 解析のタブの「フィルタの共振の点検」で、L2 と C1 の共振 (約 16 kHz) の山の高さ・Q と、ダンピングの案を見る
+#  - DC-DC の入力は負性抵抗 (−Vin²/Pin ≈ −28 Ω): 損失の小さい LC は出力インピーダンスの山 (約 29 Ω) がそれを超え、Middlebrook の条件を満たさない。
+#    過渡解析では VIN が 10〜14 V で揺れ続ける (DC-DC の制御とフィルタの発振)
+#  - 案の電解コンデンサ (約 40 µF、ESR 約 0.6 Ω) を C1 に並べると、山が下がって条件を満たし、VIN は 12.0 V に落ち着く
+#  - コンデンサは IC= で充電した状態から始める (起動を待たずに、落ち着いた所を見る)
+# Build: cargo run -p cli -- docs/examples/input_filter_middlebrook.ccad, then set "analysis": {"tran_stop": "2m", "tran_step": "40n", "tran_uic": false}
+# in the .schjson (as supply_noise_chain: uic off so the run starts from the operating point with the IC= values)
+open docs/examples/buck_tps62933.schjson
+remove V1
+add V 12 as=V1
+add L "10u DCR=30m" as=L2
+value C1 "10u ESR=5m IC=12"
+value C4 "44u IC=5"
+value C2 "6.8n IC=3"
+net VS V1.+ L2.1
+net VIN L2.2
+net GND V1.-
+tidy
+save docs/examples/input_filter_middlebrook.schjson
+tran 2m 40n probe=V(VIN),V(OUT)
+filterres

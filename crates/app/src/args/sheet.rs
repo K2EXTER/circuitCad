@@ -318,6 +318,11 @@ fn analyses(app: &mut App, a: &Args) {
         app.sch.run_supply_noise();
         app.sch.show_analysis_section("supplynoise");
     }
+    // --filter-res  (the resonance check of the supply filters; runs the transient first when there is a DC-DC)
+    if a.pos("--filter-res").is_some() {
+        app.sch.run_filter_res();
+        app.sch.show_analysis_section("filterres");
+    }
     // --psrr <supply source or -> <node>  (uses the --ac frequency range)
     if let Some([src, out]) = a.vals("--psrr") {
         app.sch.set_psrr_settings(dash(src), out);

@@ -813,6 +813,24 @@ fn noise_of_an_rc_filter_is_the_kt_over_c_value_and_names_the_resistor() {
 }
 
 #[test]
+fn filterres_finds_the_lc_peak_and_a_damping_that_takes_it_down() {
+    // 5 V → 10 µH (30 mΩ) → 22 µF (5 mΩ) with a 100 Ω load: f0 = 10.7 kHz, Z0 = 0.67 Ω, Q ≈ 0.67 / 0.035 ≈ 19
+    let sheet = "new\nadd V 5 as=V1\nadd L \"10u DCR=30m\" as=L1\nadd C \"22u ESR=5m\" as=C1\nadd R 100 as=RL\nnet IN V1.+ L1.1\nnet OUT L1.2 C1.1 RL.1\nnet GND V1.- C1.2 RL.2\n";
+    let (a, ok) = run(&format!("{sheet}filterres\n"));
+    assert!(ok, "{a:?}");
+    let r = last(&a, "filterres");
+    let f = &r["filters"][0];
+    assert_eq!((f["part"].as_str(), f["input"].as_str(), f["output"].as_str()), (Some("L1"), Some("IN"), Some("OUT")), "{r}");
+    assert!((f["f0_hz"].as_f64().unwrap() / 10.73e3 - 1.0).abs() < 0.02, "{f}");
+    let q = f["q"].as_f64().unwrap();
+    assert!(q > 15.0 && q < 23.0, "{f}");
+    assert_eq!(f["rings"], true);
+    assert!(f["damping"][0]["peak_db"].as_f64().unwrap() < 5.0, "{f}");
+    // no DC-DC after it: no Middlebrook
+    assert!(f["middlebrook"].is_null(), "{f}");
+}
+
+#[test]
 fn supplynoise_follows_the_chain_and_reads_what_the_filter_takes_off() {
     // a 5 V supply with 0.1 V of 100 kHz on it, then 10 ohm and 10 uF (159 Hz): the RC takes about 36 dB off the 100 kHz line
     let sheet = "new\nadd V \"SIN(5 0.1 100k)\" as=V1\nadd R 10 as=R1\nadd C 10u as=C1\nadd R 1k as=RL\nnet IN V1.+ R1.1\nnet OUT R1.2 C1.1 RL.1\nnet GND V1.- C1.2 RL.2\n";

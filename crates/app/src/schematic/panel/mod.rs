@@ -16,6 +16,7 @@ const ANALYSIS_SECTIONS: &[(&str, &str, &str)] = &[
     ("cmrr", "同相除去比 (CMRR)", "差動アンプ・計装アンプが、2 つの入力の差 (欲しい信号) を、2 つに共通の揺れ (ハム・雑音) よりどれだけ大きく増幅するかを、周波数ごとに見ます。+ 入力と − 入力の信号源を選ぶだけで、回路図は書き換えません。抵抗の誤差でどこまで悪くなるかも出します"),
     ("noise", "ノイズ解析", "熱雑音・ショット雑音が出力にどれだけ出るかを見ます。周波数範囲・点数は AC解析の欄を共用。入力電源を指定すると入力換算も表示"),
     ("supplynoise", "電源の雑音の予算 (DC-DC → フィルタ → LDO)", "電源から負荷までの鎖 (DC-DC → LC やビーズのフィルタ → LDO) で、スイッチングのリップルが段ごとにどれだけ下がり、LDO などの部品の雑音と合わせて負荷の所の雑音がいくつになるかを表にします。どの段が決め手か、フィルタが共振で持ち上げていないかも出ます"),
+    ("filterres", "フィルタの共振の点検 (LC・ビーズ)", "電源の線のコイル・フェライトビーズとコンデンサ (LC のフィルタ) が、共振でかえって雑音を持ち上げていないかを見ます。山の高さ・周波数・Q と、抑えるダンピング (電解コンデンサの ESR・コイルに並べる抵抗) の値を回路で試して出します。DC-DC の入力のフィルタは、発振しないための Middlebrook の条件も"),
     ("impedance", "インピーダンス (ネットから見た値)", "あるネットから回路の中を見たインピーダンスを、周波数ごとに求めます。電源ラインの出力インピーダンスとバイパスコンデンサの効き (山と谷)、アンプの出力・入力インピーダンスが分かります。周波数範囲・点数は AC解析の欄を共用"),
     ("variation", "温度とばらつき", "温度を変える、部品の値を許容差の範囲でランダムに変えて何度も計算する、などで、ずれる範囲を調べます。縦棒が高いところほど、よく出る値です。「感度」は、どの部品が結果を決めているかを効く順に並べます"),
     ("budget", "電源の予算表 (あと何 mA)", "電源のレールごとに、流れている電流と定格、あと何 mA つなげるか、レギュレータの発熱と効率を、つながりの順 (電池 → 5V → 3.3V) の表で見ます。電源の容量不足を、動かす前に見つけます"),
@@ -41,7 +42,7 @@ pub fn analysis_sections() -> &'static [(&'static str, &'static str, &'static st
 const ANALYSIS_GROUPS: &[(&str, &str, &[&str])] = &[
     ("基本", "まずここから。電圧・電流 (DC)、時間の変化 (過渡)、周波数の特性 (AC) を見ます", &["dc", "tran", "ac"]),
     ("値を振って調べる", "入力・部品の値・温度・ばらつきを変えて、結果がどれだけ動くかを見ます", &["sweep", "param", "variation"]),
-    ("周波数と安定性", "帰還が安定か、電源の揺れや雑音がどれだけ出るか、ネットのインピーダンスを、周波数ごとに見ます", &["loopgain", "polezero", "rootlocus", "psrr", "cmrr", "noise", "supplynoise", "impedance"]),
+    ("周波数と安定性", "帰還が安定か、電源の揺れや雑音がどれだけ出るか、ネットのインピーダンスを、周波数ごとに見ます", &["loopgain", "polezero", "rootlocus", "psrr", "cmrr", "noise", "supplynoise", "filterres", "impedance"]),
     ("確かめる", "目標の値に合っているか、部品が熱くならないか、計算が何を前提にしているかを確かめます", &["spec", "budget", "inrush", "misuse", "battery", "selfheat", "coverage"]),
     ("壊れたとき", "実物が動かないときの原因探しと、部品が壊れたら回路がどうなるかの練習です", &["diagnose", "fault"]),
 ];
@@ -62,6 +63,7 @@ fn analysis_icon(key: &str) -> Option<crate::icons::Icon> {
         "psrr" => Icon::Ripple,
         "cmrr" => Icon::DiffAmp,
         "noise" | "supplynoise" => Icon::Noise,
+        "filterres" => Icon::Bode,
         "impedance" => Icon::Valley,
         "spec" => Icon::Checklist,
         "selfheat" => Icon::Thermo,
@@ -433,6 +435,7 @@ impl SchEditor {
                 "battery" => self.panel_battery(ui),
                 "budget" => self.panel_budget(ui),
                 "supplynoise" => self.panel_supply_noise(ui),
+                "filterres" => self.panel_filter_res(ui),
                 "inrush" => self.panel_inrush(ui),
                 "misuse" => self.panel_misuse(ui),
                 "selfheat" => {
@@ -544,6 +547,7 @@ impl SchEditor {
             "battery" => self.bat.view.is_some(),
             "budget" => self.budget.is_some(),
             "supplynoise" => self.supply_noise.has_result(),
+            "filterres" => self.filter_res.has_result(),
             "inrush" => self.inrush.view.is_some(),
             "misuse" => self.misuse.view.is_some(),
             _ => false,

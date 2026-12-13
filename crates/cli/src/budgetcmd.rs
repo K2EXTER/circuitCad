@@ -1,6 +1,7 @@
 //! `budget`: the power budget of the sheet's supply rails at the DC point (`sim_core::budget`): per rail what feeds it, its current and
 //! loads, the rated current, how much more it could give and what stops it, and a regulator's heat, temperature and efficiency.
 //! `supplynoise`: the noise budget of the supply chain into a load (`sim_core::supplynoise`).
+//! `filterres`: the resonance check of the supply filters (`sim_core::filterres`).
 
 use crate::session::{obj, opt, options, Session};
 use crate::Res;
@@ -65,5 +66,29 @@ impl Session {
             })
             .collect();
         Ok(obj(json!({"load": b.load, "band_hz": [b.f_lo, b.f_hi], "fsw_hz": b.fsw, "hops": hops, "verdict": b.verdict, "notes": b.notes})))
+    }
+
+    /// `filterres`: every LC or bead filter's peak, its dampings and (with the last `tran`) Middlebrook's condition.
+    pub fn filterres(&mut self, _args: &[String]) -> Res {
+        let c = self.circuit()?;
+        let r = sim_core::filterres::filter_resonance(&self.sch, &c, self.last_tran.as_ref())?;
+        let checks: Vec<Value> = r
+            .checks
+            .iter()
+            .map(|k| {
+                json!({
+                    "part": k.filter.part, "input": k.filter.input, "output": k.filter.output, "caps": k.filter.caps, "feeds": k.filter.feeds,
+                    "f0_hz": k.f0, "peak_db": k.peak_db, "q": k.q, "z0_ohm": k.z0, "l_h": k.l, "c_f": k.c, "zout_peak_ohm": k.zout_peak,
+                    "gain_at_10f0_db": k.hf_db, "rings": k.rings(),
+                    "damping": k.damping.iter().map(|d| json!({"add": d.label, "r_ohm": d.r, "c_f": d.c, "peak_db": d.peak_db, "zout_peak_ohm": d.zout_peak, "gain_at_10f0_db": d.hf_db})).collect::<Vec<_>>(),
+                    "middlebrook": k.middlebrook.as_ref().map(|m| json!({
+                        "converter": m.converter, "vin_v": m.vin, "pin_w": m.pin, "rin_ohm": m.rin, "margin_db": m.margin_db,
+                        "damped_margin_db": m.damped_margin_db, "c_needed_f": m.c_needed,
+                    })),
+                    "summary": k.summary, "hint": k.hint,
+                })
+            })
+            .collect();
+        Ok(obj(json!({"filters": checks, "notes": r.notes})))
     }
 }
