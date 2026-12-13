@@ -21,6 +21,7 @@
   "hl": 1.4,
   "isc": 0.026,
   "en": 3.7e-08,
+  "noise_lf": {"pp": 9.24e-06, "from": "5.9 節の表の Input voltage noise 1.4 µVrms (0.1〜10 Hz、TL07xC) × 6.6。1 kHz の 37 nV/√Hz が 10 kHz で 21 nV/√Hz に下がるとおり、1/f の上がりが 1 kHz まで残る"},
   "ro": 100.0,
   "pm": 56.0,
   "vos_drift": 1.8e-05

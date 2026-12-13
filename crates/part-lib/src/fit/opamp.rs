@@ -101,7 +101,9 @@ pub fn model(p: &OpampSpec) -> String {
     let rp = 10f64.powf(p.aol_db / 20.0) / gm;
     let imax = p.sr * cp;
     // the noise of a 1 kΩ resistor, scaled to the data sheet's input voltage noise at 1 kHz
-    let en_gain = p.en / (K4T * 1e3).sqrt();
+    // the table's density is at 1 kHz: with a 1/f rise the white part under it is lower
+    let (en_white, corner) = p.noise_lf.as_ref().map(|n| n.at_spot(p.en, 1e3)).unwrap_or((p.en, None));
+    let en_gain = en_white / (K4T * 1e3).sqrt();
     let mut l: Vec<String> = vec![
         format!(".subckt {n} inp inn out vp vn"),
         "* input: offset (data sheet typ), voltage noise, bias currents (+ = into the pin), resistance".into(),
@@ -123,7 +125,7 @@ pub fn model(p: &OpampSpec) -> String {
         }
     }
     l.push("Rnz nz 0 1k".into());
-    if let Some(fc) = p.noise_lf.as_ref().and_then(|n| n.corner(p.en)) {
+    if let Some(fc) = corner {
         l.push(format!("* flicker Rnz {}", g(fc, 3)));
     }
     l.extend([
@@ -225,7 +227,7 @@ pub fn limits(p: &OpampSpec) -> Vec<String> {
             ),
             None => String::new(),
         },
-        p.noise_lf.as_ref().map(|n| n.note(p.en)).unwrap_or_default(),
+        p.noise_lf.as_ref().map(|n| n.note_with(n.at_spot(p.en, 1e3))).unwrap_or_default(),
         format!(
             "扱わないもの: 入力できる電圧の範囲 (超えたときの動き)、CMRR と PSRR、{}{}、電源電圧による GBW の変化、{}チャネルどうしの影響 (デュアル・クワッドは、同じモデルをチャネル (ユニット) ごとに置きます)。",
             if p.noise_lf.is_some() { "" } else { "1/f 雑音 (低い周波数でも 1 kHz と同じ雑音)、" },

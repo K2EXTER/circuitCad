@@ -21,6 +21,7 @@
   "hl": 0.01,
   "isc": 0.023,
   "en": 2.8e-08,
+  "noise_lf": {"pp": 6.1e-06, "from": "表の Input Noise Voltage 6.1 µVp-p (f = 0.1〜10 Hz)"},
   "ro": 50.0,
   "vos_drift": 2e-06
 }

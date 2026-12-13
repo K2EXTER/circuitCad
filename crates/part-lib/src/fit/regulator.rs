@@ -75,6 +75,20 @@ impl LowFreqNoise {
         let fc = ((rms / density).powi(2) - (self.f_high - self.f_low)) / (self.f_high / self.f_low).ln();
         (density > 0.0 && fc > 0.0).then_some(fc)
     }
+    /// The white density and the corner that keep the density at `f0` (Hz) at `spot` (V/√Hz) and give `pp` over the
+    /// band: an op amp's table gives its noise at 1 kHz, where the 1/f rise may still show. Solves
+    /// d² (1 + fc / f0) = spot² and d² (f_high − f_low + fc ln(f_high / f_low)) = (pp / 6.6)². When no corner keeps
+    /// both (the rise would have to be steeper than 1/f), the spot is taken as white and only `pp` is met.
+    pub fn at_spot(&self, spot: f64, f0: f64) -> (f64, Option<f64>) {
+        let (b, m) = (self.f_high - self.f_low, (self.f_high / self.f_low).ln());
+        let r = (self.pp / 6.6 / spot).powi(2);
+        let fc = (r - b) / (m - r / f0);
+        if spot > 0.0 && fc.is_finite() && fc > 0.0 && m > r / f0 {
+            return (spot / (1.0 + fc / f0).sqrt(), Some(fc));
+        }
+        (spot, self.corner(spot))
+    }
+
     /// The note: what the model gives over the band.
     pub fn note(&self, density: f64) -> String {
         self.note_with((density, self.corner(density)))

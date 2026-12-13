@@ -65,6 +65,10 @@ enum Item {
     Short,
     /// Input voltage noise density at 1 kHz, follower (V/√Hz).
     Noise1k,
+    /// Input voltage noise density at a low frequency (Hz), where the 1/f rise shows (V/√Hz).
+    NoiseAt { hz: f64 },
+    /// Input voltage noise over 0.1 to 10 Hz, peak-to-peak (6.6 × rms), follower (V).
+    NoiseLf,
 }
 
 struct Row {
@@ -121,6 +125,7 @@ const TL072: &[Row] = &[
     Row { item: Item::Supply, supply: s(30.0, true), min: None, typ: Some(1.4e-3), max: Some(2.5e-3), at: "5.8 IQ: 1 回路あたり、VO = 0 V、無負荷" },
     Row { item: Item::SwingHigh { rl: 10e3 }, supply: s(30.0, true), min: None, typ: Some(1.5), max: Some(3.0), at: "5.8 VOM: RL = 10 kΩ で ±13.5 V typ、±12 V min(電源からの距離に直した)" },
     Row { item: Item::Noise1k, supply: s(30.0, true), min: None, typ: Some(37e-9), max: None, at: "5.9 eN: f = 1 kHz(NS・PS と M 以外)" },
+    Row { item: Item::NoiseLf, supply: s(30.0, true), min: None, typ: Some(1.4e-6 * 6.6), max: None, at: "5.9 EN: f = 0.1〜10 Hz、1.4 µVrms(NS・PS と M 以外)× 6.6" },
 ];
 
 /// NE5532: TI SLOS075K (revised Dec 2025), 5.5 and 5.6.
@@ -133,6 +138,7 @@ const NE5532: &[Row] = &[
     Row { item: Item::Supply, supply: s(30.0, true), min: None, typ: Some(3e-3), max: Some(8e-3), at: "5.5 ICC: 2 回路で 6 / 16 mA を 2 で割った値" },
     Row { item: Item::Short, supply: s(30.0, true), min: None, typ: Some(38e-3), max: None, at: "5.5 IOS" },
     Row { item: Item::Noise1k, supply: s(30.0, true), min: None, typ: Some(5e-9), max: None, at: "5.6 Vn: f = 1 kHz" },
+    Row { item: Item::NoiseAt { hz: 10.0 }, supply: s(30.0, true), min: None, typ: Some(16e-9), max: None, at: "図 5-1: f = 10 Hz で 16 nV/√Hz(図から)" },
 ];
 
 /// MCP6001 / MCP6002: Microchip DS20001733L, DC and AC electrical specifications.
@@ -148,6 +154,7 @@ const MCP600X: &[Row] = &[
     Row { item: Item::SwingLow { rl: 10e3, to_rail: false }, supply: s(5.5, false), min: None, typ: None, max: Some(25e-3), at: "DC: VOL(VSS + 25 mV)" },
     Row { item: Item::Short, supply: s(5.5, false), min: None, typ: Some(23e-3), max: None, at: "DC: ISC、VDD = 5.5 V" },
     Row { item: Item::Noise1k, supply: s(5.5, false), min: None, typ: Some(28e-9), max: None, at: "AC: eni、f = 1 kHz" },
+    Row { item: Item::NoiseLf, supply: s(5.5, false), min: None, typ: Some(6.1e-6), max: None, at: "AC: Eni、f = 0.1〜10 Hz" },
 ];
 
 /// ADA4522-1: Analog Devices ADA4522-1/ADA4522-2/ADA4522-4 Rev. I, Table 2 (VSY = 5 V, VCM = VSY/2, 25 °C). Read 2026-11-23.
@@ -368,6 +375,24 @@ noise OUT 100 10k ppd=10 input=VI
 ".into());
             answer(&a, "noise")["per_decade"].as_array()?.iter().find(|p| (p["hz"].as_f64().unwrap() - 1000.0).abs() < 1.0)?["in_per_rthz"].as_f64()
         }
+        Item::NoiseAt { hz } => {
+            let a = go(format!("add V 0 as=VI
+net IN VI.+ U1.IN+
+net REF VI.-
+net OUT U1.OUT U1.IN-
+noise OUT {} {} ppd=10 input=VI
+", hz / 10.0, hz * 10.0));
+            answer(&a, "noise")["per_decade"].as_array()?.iter().find(|p| (p["hz"].as_f64().unwrap() / hz - 1.0).abs() < 1e-3)?["in_per_rthz"].as_f64()
+        }
+        Item::NoiseLf => {
+            let a = go("add V 0 as=VI
+net IN VI.+ U1.IN+
+net REF VI.-
+net OUT U1.OUT U1.IN-
+noise OUT 0.1 10 ppd=20 input=VI
+".into());
+            answer(&a, "noise")["pp_0p1_10hz_v"].as_f64()
+        }
     }
 }
 
@@ -384,6 +409,8 @@ fn item_name(i: &Item) -> &'static str {
         Item::SwingLow { .. } => "出力の振れ幅(負の電源から)",
         Item::Short => "出力の短絡電流",
         Item::Noise1k => "入力換算の雑音(1 kHz)",
+        Item::NoiseAt { .. } => "入力換算の雑音(低い周波数)",
+        Item::NoiseLf => "入力換算の雑音(0.1〜10 Hz の p-p)",
     }
 }
 
@@ -419,7 +446,8 @@ fn show(i: &Item, v: f64) -> String {
         Item::Slew { .. } => format!("{v:.2} V/µs"),
         Item::Offset | Item::SwingHigh { .. } | Item::SwingLow { .. } => eng(v, "V"),
         Item::Bias | Item::Supply | Item::Short => eng(v, "A"),
-        Item::Noise1k => eng(v, "V/√Hz"),
+        Item::Noise1k | Item::NoiseAt { .. } => eng(v, "V/√Hz"),
+        Item::NoiseLf => eng(v, "Vp-p"),
     }
 }
 
@@ -473,6 +501,9 @@ fn tolerance(row: &Row) -> Option<Check> {
         Item::PhaseMargin => row.typ.map(|t| Check::Abs(t, 5.0)),
         Item::Gbw => row.typ.map(|t| Check::Rel(t, 0.10)),
         Item::Slew { .. } | Item::Noise1k => row.typ.map(|t| Check::Rel(t, 0.20)),
+        // the model's 1/f corner is set from these, so they hold tightly; a density read off a graph, less
+        Item::NoiseLf => row.typ.map(|t| Check::Rel(t, 0.05)),
+        Item::NoiseAt { .. } => row.typ.map(|t| Check::Rel(t, 0.20)),
         // below 10 pA the simulator's own node conductances (1 pS) are of the same size
         Item::Bias => row.typ.filter(|t| *t >= 10e-12).map(|t| Check::Rel(t, 0.10)),
         Item::Offset | Item::Supply | Item::Short => row.typ.map(|t| Check::Rel(t, 0.10)),
@@ -538,7 +569,7 @@ fn write_opamp_model_report() {
          - 「差」は typ と比べた差(typ が無い行は max と)。開ループ利得と位相余裕は dB・度の差。\n\
          - モデルは 1 回路だけ。電源電流は 1 回路あたりに直したデータシートの値と比べる。\n\
          - モデルはデータシートの typ に合わせて作った(2026-11-11)。typ が無い項目(MCP600x のオフセット)は 0。\n\
-         - 合格の幅(`opamp_models_match_their_data_sheets`): 開ループ利得 ±1 dB、位相余裕 ±5°、GBW・オフセット・バイアス電流・電源電流・短絡電流 ±10%、スルーレートと雑音 ±20%、出力の振れ幅は typ(無ければ max)以下。\n\
+         - 合格の幅(`opamp_models_match_their_data_sheets`): 開ループ利得 ±1 dB、位相余裕 ±5°、GBW・オフセット・バイアス電流・電源電流・短絡電流 ±10%、スルーレートと雑音 ±20%、0.1〜10 Hz の雑音 ±5%(モデルの 1/f の角をこれで決めるので)、出力の振れ幅は typ(無ければ max)以下。\n\
          - pA 以下の電流は、シミュレータが各ノードに置く小さなコンダクタンス(1 pS)の分が混ざるので、正確でない(MCP600x のバイアス電流。10 pA 未満は判定しない)。\n\
          - 入力オフセット電圧の行のモデルの値には、有限の利得による小さな差(出力 ÷ 開ループ利得)も入っている。\n{body}"
     );

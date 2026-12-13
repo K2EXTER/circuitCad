@@ -7438,7 +7438,7 @@
     ]
   },
   "MCP6001": {
-    "fingerprint": "9f2bec85de7e64a9",
+    "fingerprint": "47990b5ce5eb9977",
     "source": "Microchip DS20001733L",
     "date": "2026-11-11",
     "rows": [
@@ -7537,14 +7537,23 @@
         "datasheet": "— / 28 nV/√Hz / —",
         "target": "28 nV/√Hz",
         "condition": "AC: eni、f = 1 kHz",
-        "model": "28 nV/√Hz",
+        "model": "27.999 nV/√Hz",
+        "diff": "0%",
+        "tested": true
+      },
+      {
+        "item": "入力換算の雑音(0.1〜10 Hz の p-p)",
+        "datasheet": "— / 6.100 µVp-p / —",
+        "target": "6.100 µVp-p",
+        "condition": "AC: Eni、f = 0.1〜10 Hz",
+        "model": "6.099 µVp-p",
         "diff": "0%",
         "tested": true
       }
     ]
   },
   "MCP6002": {
-    "fingerprint": "6bfae502256c35c9",
+    "fingerprint": "c9f3e97cc6b95fb3",
     "source": "Microchip DS20001733L",
     "date": "2026-11-11",
     "rows": [
@@ -7643,7 +7652,16 @@
         "datasheet": "— / 28 nV/√Hz / —",
         "target": "28 nV/√Hz",
         "condition": "AC: eni、f = 1 kHz",
-        "model": "28 nV/√Hz",
+        "model": "27.999 nV/√Hz",
+        "diff": "0%",
+        "tested": true
+      },
+      {
+        "item": "入力換算の雑音(0.1〜10 Hz の p-p)",
+        "datasheet": "— / 6.100 µVp-p / —",
+        "target": "6.100 µVp-p",
+        "condition": "AC: Eni、f = 0.1〜10 Hz",
+        "model": "6.099 µVp-p",
         "diff": "0%",
         "tested": true
       }
@@ -9946,7 +9964,7 @@
     ]
   },
   "NE5532": {
-    "fingerprint": "576b0f49e8b24684",
+    "fingerprint": "79696e23528127c5",
     "source": "TI SLOS075K(2025-12 改訂)",
     "date": "2026-11-11",
     "rows": [
@@ -10018,7 +10036,16 @@
         "datasheet": "— / 5 nV/√Hz / —",
         "target": "5 nV/√Hz",
         "condition": "5.6 Vn: f = 1 kHz",
-        "model": "5 nV/√Hz",
+        "model": "5.001 nV/√Hz",
+        "diff": "0%",
+        "tested": true
+      },
+      {
+        "item": "入力換算の雑音(低い周波数)",
+        "datasheet": "— / 16 nV/√Hz / —",
+        "target": "16 nV/√Hz",
+        "condition": "図 5-1: f = 10 Hz で 16 nV/√Hz(図から)",
+        "model": "16.007 nV/√Hz",
         "diff": "0%",
         "tested": true
       }
@@ -10833,7 +10860,7 @@
     ]
   },
   "TL072": {
-    "fingerprint": "6718646ad20b0005",
+    "fingerprint": "aa87eb6294cc2964",
     "source": "TI SLOS080W(2025-07 改訂)",
     "date": "2026-11-11",
     "rows": [
@@ -10915,6 +10942,15 @@
         "target": "37 nV/√Hz",
         "condition": "5.9 eN: f = 1 kHz(NS・PS と M 以外)",
         "model": "37 nV/√Hz",
+        "diff": "0%",
+        "tested": true
+      },
+      {
+        "item": "入力換算の雑音(0.1〜10 Hz の p-p)",
+        "datasheet": "— / 9.240 µVp-p / —",
+        "target": "9.240 µVp-p",
+        "condition": "5.9 EN: f = 0.1〜10 Hz、1.4 µVrms(NS・PS と M 以外)× 6.6",
+        "model": "9.240 µVp-p",
         "diff": "0%",
         "tested": true
       }
