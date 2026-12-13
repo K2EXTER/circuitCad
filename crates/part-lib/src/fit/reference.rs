@@ -72,6 +72,9 @@ pub struct ReferenceSpec {
     pub psrr: Vec<[f64; 2]>,
     /// Output noise without a capacitor on NR (taken as flat).
     pub noise: Noise,
+    /// The 0.1 to 10 Hz noise (peak-to-peak), for the 1/f corner (O1).
+    #[serde(default)]
+    pub noise_lf: Option<super::regulator::LowFreqNoise>,
     #[serde(default)]
     pub nr: Option<NrPin>,
     #[serde(default)]
@@ -233,7 +236,7 @@ pub fn reference_model(p: &ReferenceSpec) -> String {
     ]);
     let (hp, hp_sum) = sh.lines("vin", "gnd");
     l.extend(hp);
-    let density = p.noise.density();
+    let (density, corner) = p.noise.with_low_freq(p.noise_lf.as_ref());
     let temp = p.temp.as_ref().map(|c| format!("*(1+{})", c.expr())).unwrap_or_default();
     let ripple = format!("+{}*(V(lf,gnd)-{})+{}*(V(vin,gnd)-{}){hp_sum}", g(k_dc, 6), g(vin0, 6), g(sh.k_lo, 6), g(vin0, 6));
     let vt = if p.vrange.is_some() { "+V(vt,gnd)" } else { "" };
@@ -251,6 +254,11 @@ pub fn reference_model(p: &ReferenceSpec) -> String {
             let r_bg = (K4T * nr.r_bg).sqrt() * gain;
             let bg = ((1.0 - nr.noise_left.powi(2)) * density * density - r_bg * r_bg).max(0.0).sqrt() / gain;
             l.extend(["Rnz1 nz1 gnd 1k".into(), "Rnz2 nz2 gnd 1k".into()]);
+            // r_bg's thermal noise stays flat, so the two sources that rise carry the whole 1/f part
+            let share = (density * density - r_bg * r_bg) / (density * density);
+            if let Some(fc) = corner.map(|fc| fc / share) {
+                l.extend([format!("* flicker Rnz1 {}", g(fc, 3)), format!("* flicker Rnz2 {}", g(fc, 3))]);
+            }
             l.extend([
                 format!("* the bandgap ({} V){}, with its noise", g(nr.vbg, 6), if p.temp.is_some() { " and its temperature curve" } else { "" }),
                 format!("Bbg bg0 gnd V={}{temp}", g(nr.vbg, 6)),
@@ -267,6 +275,9 @@ pub fn reference_model(p: &ReferenceSpec) -> String {
         }
         None => {
             l.extend(["Rnz nz gnd 1k".into(), format!("* the output{}, the line regulation and the ripple, with the noise", if p.temp.is_some() { " (and its temperature curve)" } else { "" })]);
+            if let Some(fc) = corner {
+                l.push(format!("* flicker Rnz {}", g(fc, 3)));
+            }
             l.push(target(format!("{}{temp}", g(p.vout, 6))));
             l.push(format!("En tgt t0 nz gnd {}", nz(density)));
         }
@@ -302,11 +313,11 @@ pub fn reference_model(p: &ReferenceSpec) -> String {
 /// What the model is made from and what it leaves out (`sim.limits`).
 pub fn reference_limits(p: &ReferenceSpec) -> Vec<String> {
     let sh = psrr_shape(&p.psrr);
-    let density = p.noise.density();
+    let (density, corner) = p.noise.with_low_freq(p.noise_lf.as_ref());
     let mut rows = vec![
         format!("データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: {}。", p.cite),
         format!(
-            "再現しているもの: 出力 {} V、ライン・レギュレーション {} ppm/V、ロード・レギュレーション (吐き出し {} ppm/mA・吸い込み {} ppm/mA)、電源電流 {} µA、ドロップアウト ({} V + {} Ω × 電流)、短絡電流 (吐き出し {} mA・吸い込み {} mA)、PSRR ({})、出力雑音 {} nV/√Hz (平ら)。",
+            "再現しているもの: 出力 {} V、ライン・レギュレーション {} ppm/V、ロード・レギュレーション (吐き出し {} ppm/mA・吸い込み {} ppm/mA)、電源電流 {} µA、ドロップアウト ({} V + {} Ω × 電流)、短絡電流 (吐き出し {} mA・吸い込み {} mA)、PSRR ({})、出力雑音 {} nV/√Hz ({})。",
             g(p.vout, 6),
             g(p.line_ppm_v, 6),
             g(p.load_src_ppm_ma, 6),
@@ -325,7 +336,8 @@ pub fn reference_limits(p: &ReferenceSpec) -> Vec<String> {
             } else {
                 format!("{:.0} dB、どの周波数でも同じとした", sh.rejection(p.psrr[0][0]))
             },
-            g(density * 1e9, 4)
+            g(density * 1e9, 4),
+            if corner.is_some() { "白色の部分。低い周波数で 1/f に上がる" } else { "平ら" }
         ),
     ];
     if let Some(nr) = &p.nr {
@@ -367,9 +379,13 @@ pub fn reference_limits(p: &ReferenceSpec) -> Vec<String> {
             (hi - lo) * 1e6 / (c.points[c.points.len() - 1][0] - c.points[0][0])
         ));
     }
+    if let Some(n) = &p.noise_lf {
+        rows.push(n.note_with(p.noise.with_low_freq(Some(n))));
+    }
     rows.push(format!(
-        "扱わないもの: {}熱ヒステリシスと長期のドリフト、0.1〜10 Hz の 1/f 雑音、起動の時間、負荷や入力が急に変わったときの応答、出力の容量による安定性、出力電圧以外の温度による変化。",
-        if p.temp.is_some() { "" } else { "温度による変化、" }
+        "扱わないもの: {}熱ヒステリシスと長期のドリフト、{}起動の時間、負荷や入力が急に変わったときの応答、出力の容量による安定性、出力電圧以外の温度による変化。",
+        if p.temp.is_some() { "" } else { "温度による変化、" },
+        if p.noise_lf.is_some() { "" } else { "0.1〜10 Hz の 1/f 雑音、" }
     ));
     rows.push("最終の確認は、メーカーの公式モデルで行ってください。".into());
     rows

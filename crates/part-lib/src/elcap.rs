@@ -374,13 +374,13 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
             "kind": "subckt",
             "element": "",
             "name": r.part,
-            "text": format!(".subckt {p} 1 2\nResr 1 n_c {esr_m}m\nC1 n_c 2 {value}\n.ends", p = r.part),
+            "text": spread_text(&format!(".subckt {p} 1 2\nResr 1 n_c {esr_m}m\nC1 n_c 2 {value}\n.ends", p = r.part), r.cap_uf, s.tolerance_pct, leak, r.volts),
             "pins": ["1", "2"],
             "params": {},
             "limits": [
                 esr_note,
                 "ESL (リードと巻き取りのインダクタンス) はデータシートに無いので入れていません。数百 kHz より上では実物と違います。",
-                format!("容量の許容差 (±{} %)、温度による容量の変化、漏れ電流 ({leak_text}) は入れていません。", g(s.tolerance_pct)),
+                spread_note(s.tolerance_pct, &leak_text, leak, r.volts),
                 "逆電圧と定格を超える電圧は、シミュレーションでは止まりません。極性と定格電圧を守ってください。過渡解析のあと、波形の「部品の定格 (リップル電流・寿命)」で、リップル電流と推定寿命を確かめられます。"
             ],
             "origin": {"kind": "equivalent", "source": format!("{} {} series の{}の容量と{from}", s.maker, s.series, s.source)}
@@ -394,6 +394,46 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
         "glyph": "electrolytic"
     });
     serde_json::from_value(part).map_err(|e| err(&e.to_string()))
+}
+
+/// The resistance standing for the leakage: the rated voltage over the data sheet's maximum leakage current (ohm).
+fn leak_ohms(leak_ua: f64, volts: f64) -> f64 {
+    volts / (leak_ua * 1e-6)
+}
+
+/// The model with the capacitance's tolerance and the leakage as part-to-part spreads (`* spread`, the variation and
+/// worst-case analyses only): the capacitor between its tolerance's ends, and a leakage resistor across it that is open
+/// (1 TΩ) normally and goes down to the rated voltage over the maximum leakage current.
+pub fn spread_text(text: &str, cap_uf: f64, tol_pct: f64, leak_ua: Option<f64>, volts: f64) -> String {
+    let body = text.trim_end_matches(".ends").trim_end_matches('\n');
+    let t = tol_pct / 100.0;
+    let mut l = vec![
+        body.to_string(),
+        format!("* spread C1 {}u {}u 容量 (data sheet: ±{} %)", g(cap_uf * (1.0 - t)), g(cap_uf * (1.0 + t)), g(tol_pct)),
+    ];
+    if let Some(i) = leak_ua.filter(|i| *i > 0.0) {
+        l.push("Rleak n_c 2 1T".into());
+        l.push(format!("* spread Rleak {} 1T 漏れ電流 (data sheet: up to {} uA at {} V)", g(leak_ohms(i, volts)), g(i), g(volts)));
+    }
+    l.push(".ends".into());
+    l.join("\n")
+}
+
+/// The note for the spreads `spread_text` adds.
+pub fn spread_note(tol_pct: f64, leak_text: &str, leak_ua: Option<f64>, volts: f64) -> String {
+    let leak = match leak_ua.filter(|i| *i > 0.0) {
+        Some(i) => format!(
+            "と漏れ電流 ({leak_text}、{} V で最大 {} µA。{} の抵抗にした最大の値で、電圧に比例します。実物はふつうこれよりずっと小さく、電圧をかけ続けると減ります)",
+            g(volts),
+            g(i),
+            crate::passive::eng(leak_ohms(i, volts)).replace("Meg", "M") + "Ω"
+        ),
+        None => String::new(),
+    };
+    format!(
+        "容量の許容差 (±{} %){leak} は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の容量で、漏れはありません)。温度による容量の変化はデータシートに無いので入れていません。",
+        g(tol_pct)
+    )
 }
 
 /// The part's file text, as the bundled parts are written (pretty JSON and a newline).
@@ -497,6 +537,54 @@ mod tests {
     /// A row of the table: part, µF, V, (φD, L), (Z at 20 °C, Z at −10 °C), ripple mA.
     fn row(part: &str, cap: f64, v: f64, (d, l): (f64, f64), (z, zc): (f64, f64), ripple_ma: f64) -> Row {
         Row { part: part.into(), cap_uf: cap, volts: v, d_mm: d, l_mm: l, impedance: vec![(20.0, 100e3, z), (-10.0, 100e3, zc)], ripple_a: ripple_ma / 1000.0, ripple_freq_hz: 100e3, ripple_temp_c: 105.0, leak_ua: Some(0.01 * cap * v), tan_d: None, page: None, mark: String::new() }
+    }
+
+    /// Rewrites the bundled electrolytics' models in place with the spreads (`spread_text`, `spread_note`), from what each
+    /// file already says: the capacitance (`value`), the rated voltage (`ratings.v_max`), the tolerance and the leakage
+    /// formula of its note, or the table's leakage (`漏れ電流` row, "… µA 以下") where there is one. Only the model's text and
+    /// that note change: `cargo test -p part-lib refresh_bundled_electrolytics -- --ignored`
+    #[test]
+    #[ignore]
+    fn refresh_bundled_electrolytics() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("examples");
+        let num = |t: &str| -> f64 { t.trim().parse().unwrap_or_else(|_| panic!("not a number: {t:?}")) };
+        let mut done = 0;
+        for e in std::fs::read_dir(&dir).unwrap() {
+            let path = e.unwrap().path();
+            let text = std::fs::read_to_string(&path).unwrap();
+            let v: serde_json::Value = serde_json::from_str(&text).unwrap();
+            let is_note = |x: &&str| x.starts_with("容量の許容差 (±") && x.ends_with(") は入れていません。") && x.contains("、温度による容量の変化、漏れ電流 (");
+            let Some(old_note) = v["sim"]["limits"].as_array().and_then(|l| l.iter().filter_map(|x| x.as_str()).find(is_note)) else { continue };
+            let tol = num(old_note.trim_start_matches("容量の許容差 (±").split(" %)").next().unwrap());
+            let leak_text = old_note.split("漏れ電流 (").nth(1).unwrap().trim_end_matches(") は入れていません。").to_string();
+            let value = v["value"].as_str().unwrap();
+            let cap_uf = match value.strip_suffix('u') {
+                Some(n) => num(n),
+                None => panic!("{}: value {value}", path.display()),
+            };
+            let volts = v["ratings"]["v_max"].as_f64().unwrap();
+            let from_table = v["ratings"]["rows"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|r| r["name"] == "漏れ電流")
+                .find_map(|r| r["value"].as_str()?.split_once(" µA 以下").map(|(n, _)| num(n)));
+            let leak = from_table.or_else(|| {
+                let (k, rest) = leak_text.split_once(" CV")?;
+                let min = rest.strip_prefix(" か ").and_then(|r| r.split_once(" µA")).map_or(0.0, |(m, _)| num(m));
+                Some((num(k) * cap_uf * volts).max(min))
+            });
+            let old_model = v["sim"]["text"].as_str().unwrap();
+            let new_model = spread_text(old_model, cap_uf, tol, leak, volts);
+            let new_note = spread_note(tol, &leak_text, leak, volts);
+            let esc = |s: &str| serde_json::to_string(s).unwrap();
+            assert_eq!(text.matches(&esc(old_model)).count(), 1, "{}", path.display());
+            let out = text.replace(&esc(old_model), &esc(&new_model)).replace(&esc(old_note), &esc(&new_note));
+            std::fs::write(&path, out).unwrap();
+            done += 1;
+        }
+        assert!(done > 0);
+        eprintln!("{done} electrolytics");
     }
 
     /// The bundled UHE parts are what `make` writes from their rows of the data sheet's table.

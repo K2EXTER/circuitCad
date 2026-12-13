@@ -50,6 +50,9 @@ pub struct OpampSpec {
     pub isc: f64,
     /// Input voltage noise at 1 kHz (V/√Hz).
     pub en: f64,
+    /// The input-referred 0.1 to 10 Hz noise (peak-to-peak), for the 1/f corner (O1).
+    #[serde(default)]
+    pub noise_lf: Option<super::regulator::LowFreqNoise>,
     /// Open-loop output resistance (Ω).
     pub ro: f64,
     /// Phase margin (degrees), when the data sheet gives one: a second pole is added for it.
@@ -120,6 +123,9 @@ pub fn model(p: &OpampSpec) -> String {
         }
     }
     l.push("Rnz nz 0 1k".into());
+    if let Some(fc) = p.noise_lf.as_ref().and_then(|n| n.corner(p.en)) {
+        l.push(format!("* flicker Rnz {}", g(fc, 3)));
+    }
     l.extend([
         format!("Ibp inp vn DC {}", g(p.ib, 6)),
         format!("Ibn inn vn DC {}", g(p.ib, 6)),
@@ -219,8 +225,10 @@ pub fn limits(p: &OpampSpec) -> Vec<String> {
             ),
             None => String::new(),
         },
+        p.noise_lf.as_ref().map(|n| n.note(p.en)).unwrap_or_default(),
         format!(
-            "扱わないもの: 入力できる電圧の範囲 (超えたときの動き)、CMRR と PSRR、1/f 雑音 (低い周波数でも 1 kHz と同じ雑音)、{}、電源電圧による GBW の変化、{}チャネルどうしの影響 (デュアル・クワッドは、同じモデルをチャネル (ユニット) ごとに置きます)。",
+            "扱わないもの: 入力できる電圧の範囲 (超えたときの動き)、CMRR と PSRR、{}{}、電源電圧による GBW の変化、{}チャネルどうしの影響 (デュアル・クワッドは、同じモデルをチャネル (ユニット) ごとに置きます)。",
+            if p.noise_lf.is_some() { "" } else { "1/f 雑音 (低い周波数でも 1 kHz と同じ雑音)、" },
             if p.vos_drift.is_some() { "オフセット以外の温度による変化" } else { "温度による変化" },
             if p.ib_max.is_none() { "バイアス電流のばらつき (データシートに max が無いので typ の値で固定)、" } else { "" }
         ),

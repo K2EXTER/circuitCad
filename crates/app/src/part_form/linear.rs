@@ -28,6 +28,9 @@ pub struct OpampInput {
     pub hl: String,
     pub isc: String,
     pub en: String,
+    /// The 0.1 to 10 Hz noise (V p-p, empty: none) and where the example's value was read (kept while the box is unchanged).
+    pub noise_lf: String,
+    pub noise_lf_from: String,
     pub ro: String,
     pub pm: String,
     pub found: Vec<(bool, String)>,
@@ -180,6 +183,7 @@ impl OpampInput {
             hl: value("出力の振れ幅 (下)", &self.hl)?,
             isc: value("短絡電流", &self.isc)?,
             en: value("雑音", &self.en)?,
+            noise_lf: low_freq_noise(&self.noise_lf, &self.noise_lf_from)?,
             ro: if self.ro.trim().is_empty() { 50.0 } else { value("出力抵抗", &self.ro)? },
             pm: opt("位相余裕", &self.pm)?,
         };
@@ -210,6 +214,8 @@ impl OpampInput {
             hl: show(s.hl),
             isc: show(s.isc),
             en: show(s.en),
+            noise_lf: s.noise_lf.as_ref().map(|n| show(n.pp)).unwrap_or_default(),
+            noise_lf_from: s.noise_lf.as_ref().map(|n| n.from.clone()).unwrap_or_default(),
             ro: show(s.ro),
             pm: s.pm.map(|v| fit::num::g(v, 6)).unwrap_or_default(),
             ..Default::default()
@@ -380,6 +386,16 @@ fn rr_curve_of(text: &str) -> Result<Vec<[f64; 2]>, String> {
 }
 
 /// The temperature box: "°C percent" a line, 2 or more lines, lowest first; empty: none.
+/// The 0.1 to 10 Hz noise box (V p-p, empty: none), with where its value came from (empty: the form).
+pub(super) fn low_freq_noise(pp: &str, from: &str) -> Result<Option<fit::regulator::LowFreqNoise>, String> {
+    let Some(pp) = opt("0.1〜10 Hz の雑音", pp)? else { return Ok(None) };
+    if pp <= 0.0 {
+        return Err("0.1〜10 Hz の雑音は正の値 (V p-p) にしてください (例: 3u)".into());
+    }
+    let from = if from.is_empty() { "部品作成フォームで入れた値".to_string() } else { from.to_string() };
+    Ok(Some(fit::regulator::LowFreqNoise { pp, f_low: 0.1, f_high: 10.0, from }))
+}
+
 pub(super) fn temp_curve(text: &str) -> Result<Option<fit::TempCurve>, String> {
     let how = "温度は 1 行に「温度 [℃] 25 ℃ からの変化 [%]」で、低い温度から 2 行以上入れてください (例: 0 0.15 と 125 -0.6)";
     let rows: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
@@ -645,6 +661,11 @@ impl PartForm {
             row(ui, "出力の振れ幅 上・下 [V]", "出力が正の電源から・負の電源から、どこまで近づけるか", vec![(&mut o.hu, "1.4"), (&mut o.hl, "5m")]);
             row(ui, "短絡電流 [A]", "出力を短絡したときに流れる電流", vec![(&mut o.isc, "40m")]);
             row(ui, "雑音 (1 kHz) [V/√Hz]", "入力換算の電圧雑音密度。n は 10 億分の 1 (40n = 40 nV/√Hz)", vec![(&mut o.en, "40n")]);
+            let before = o.noise_lf.clone();
+            row(ui, "0.1〜10 Hz の雑音 [Vp-p]", "入力換算の 0.1〜10 Hz の peak-to-peak (表の「0.1 Hz to 10 Hz」。3u = 3 µVp-p)。入れると、雑音が低い周波数で 1/f に上がる形になります (空でも可)", vec![(&mut o.noise_lf, "")]);
+            if o.noise_lf != before {
+                o.noise_lf_from.clear();
+            }
             row(ui, "入力抵抗・出力抵抗 [Ω]", "空なら 1e12 と 50 Ω。表に無いことが多い値です", vec![(&mut o.rin, "2Meg"), (&mut o.ro, "50")]);
             row(ui, "位相余裕 [°]", "表にあれば。入れると、その位相余裕になる 2 つ目の極を足します (空でも可)", vec![(&mut o.pm, "")]);
         });

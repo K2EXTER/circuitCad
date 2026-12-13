@@ -203,6 +203,14 @@ gspice` にあるときだけ実行され、無ければ何もせず通る)。�
 - フォトトランジスタ WP7113P3C: 光の電流 `Bph c b I=5.34e-6*max(V(l),0)` と NPN (BF 400・VAF 30)。光量のピン L は `sim_only`。曲線は図を目で読んだので約 5 %。
 - Arduino Uno (`ARDUINO_UNO`): Mega の部品から作った 32 ピン (D0〜D13・A0〜A5・5V・GND×3・SDA・SCL)。SDA・SCL は中で A4・A5 に 0.01 Ω。フットプリントは概算 (`land_unverified`)。
 
+## モデルの限界を埋めた (2026-12-14)
+
+- **レギュレータの出力は吸い込まない** (`fit/regulator.rs`、13 個): 出力の抵抗を `Bro os out I=max(V(os,out),0)/ro` にして、パスの素子は電流を出すだけ。外から押し込まれた電流は `Rsink` 100 kΩ (`SINK_OHMS`、帰還の抵抗と漏れの代わり) で上がる (LM7805 に 6 V から 10 Ω で押すと出力 6.0 V・60 µA。前は出力の抵抗で吸い込み 5 V に止めた)。`Rsink` の電流は入力から取らない (`Bin` から引く。グラウンド電流の表の値に帰還の分は入っているため。引かないと MCP1700 の 1.6 µA が 35 µA になった)。出力から入力への寄生ダイオード `Dback out in DREG`: 入力を逆につなぐと出力が負に引かれる (チャレンジ「draw_psu」の逆接続の判定が使う。前は両向きの出力でたまたまそうなっていた)。サンプルの波形は前後で同じ (`sim_compare`)。
+- **電解コンデンサの許容差と漏れ** (`elcap.rs` の `spread_text`・`spread_note`、78 個): `* spread C1 下 上 容量` と、`Rleak n_c 2 1T` + `* spread Rleak (定格電圧 ÷ 最大の漏れ電流) 1T 漏れ電流`。ふだんの解析は公称の容量で漏れなし、ばらつき・最悪ケースで動く (UVR1C102MPD で 10 kΩ を通して 16 V: 最悪 14.5 V)。漏れは最大の値を電圧に比例する抵抗にしたもの。温度による容量の変化はデータシートに無いので入れない。同梱のファイルは `refresh_bundled_electrolytics` (無視される試験) で、ファイルの値・定格・注記の式から書き直した (表の PDF が無くても作り直せる)。
+- **パワーインダクタの許容差** (`coil.rs` の `spread_text`・`tolerance_note`、11 個): `* spread L1 下 上 インダクタンス`。書き直しは `refresh_bundled_inductors`。
+- **積層セラミックの許容差** (24 個、手で書いたファイルに文字を足した): 普通の容量は `* spread C1`。DC バイアスの電荷の式の品は `Q=C0*(1+V(tol,2))*(…)` と `Vtol tol 2 DC 0` + `* spread Vtol -t t 容量` (電荷の式の素子は値を置き換えられないので、式から読む 0 V の電源を振る)。温度による変化 (X5R・X7R・X8L の曲線) は品ごとのデータ (村田の Electrical Characteristics Data・TDK の CSV) を取り直さないと無いので残り。
+- **0.1〜10 Hz の雑音** (`fit::regulator::LowFreqNoise`、`noise_lf`。電圧基準 `reference.rs` とオペアンプ `opamp.rs` のひな形、部品作成フォームの欄): peak-to-peak から 1/f の角を決め `* flicker` を付ける (`corner`: (pp / 6.6)² = d² (帯 + fc ln(上/下)))。雑音が帯の rms で与えてあり、その帯も 1/f で持ち上がるときは、2 つの値が両方合うように白色の密度と角を一緒に解く (`Noise::with_low_freq`)。電圧基準の NR の形では `r_bg` の熱雑音は上がらないので、その分だけ角を上げる。REF5025: 表の 3 µVpp/V × 2.5 V = 7.5 µVp-p と 10 Hz〜1 kHz の 2.25 µVrms から、白色 62 nV/√Hz・角 71 Hz (シミュレータで 7.50 µVp-p、試験 `the_ref5025_holds_two_and_a_half_volts_and_its_pins_work`)。ADA4522-1 はチョッパで、表の 117 nVp-p は平らな 5.8 nV/√Hz で 120 nVp-p になるので角なし (注記に)。ほかのオペアンプ・LDO はデータシートが手元に無いので残り (候補 O1)。
+
 ## 絶縁型 DC-DC モジュール (`isodcdc.rs`、2026-12-13)
 
 村田 MEJ2 (2 W・5.2 kVDC 絶縁・安定化なし) の 28 品番。セレクションガイドの行と、シリーズで共通の値 (入力の範囲・最大定格・ヒューズ、出力の許容範囲の図、効率の図の線、絶縁の 4 pF と 1 GΩ、最小の負荷 10 %) を `crates/part-lib/isodcdc/MEJ2.isodcdc.json` に書き、`ccad fit crates/part-lib/isodcdc/MEJ2.isodcdc.json pick=bundle write dir=crates/part-lib/examples` で部品のファイル (`<型番>_SIP-7.part.json`) を丸ごと書く (ツェナーの `zener.rs` と同じ形。`pick=型番,…` で一部、`pick` なしで全部の行の比べだけ)。データシートは KDC_MEJ2_M01 (chipdip の写し、2026-12-13 に取得)。

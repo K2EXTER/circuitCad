@@ -27,6 +27,79 @@ impl Noise {
             Noise::Density { density } => density,
         }
     }
+
+    /// The white density and the 1/f corner with the low-frequency noise `lf` too. An rms over a band that the 1/f part
+    /// also lifts is solved together with `lf`, so that both data sheet figures hold: rms² = d² (band + fc ln(f_high / f_low))
+    /// for each. A density is the white level as it is.
+    pub fn with_low_freq(&self, lf: Option<&LowFreqNoise>) -> (f64, Option<f64>) {
+        let Some(lf) = lf else { return (self.density(), None) };
+        if let Noise::Rms { rms, f_low, f_high } = *self {
+            let (a, l) = (f_high - f_low, (f_high / f_low).ln());
+            let (b, m) = (lf.f_high - lf.f_low, (lf.f_high / lf.f_low).ln());
+            let r = (rms / (lf.pp / 6.6)).powi(2);
+            let fc = (a - r * b) / (r * m - l);
+            if fc.is_finite() && fc > 0.0 {
+                return ((rms * rms / (a + fc * l)).sqrt(), Some(fc));
+            }
+            return (self.density(), None);
+        }
+        (self.density(), lf.corner(self.density()))
+    }
+}
+
+/// The data sheet's low-frequency noise, peak-to-peak over a band (0.1 to 10 Hz): it sets the 1/f corner of the model's
+/// noise (`* flicker`), so that 6.6 times its rms over the band (what the noise analysis reports as `out_pp_lf`) is `pp`.
+#[derive(Clone, Debug, Deserialize)]
+pub struct LowFreqNoise {
+    /// Peak-to-peak (V), at the model's output (an op amp's: referred to its input).
+    pub pp: f64,
+    #[serde(default = "LowFreqNoise::default_low")]
+    pub f_low: f64,
+    #[serde(default = "LowFreqNoise::default_high")]
+    pub f_high: f64,
+    /// Where in the data sheet.
+    pub from: String,
+}
+
+impl LowFreqNoise {
+    fn default_low() -> f64 {
+        0.1
+    }
+    fn default_high() -> f64 {
+        10.0
+    }
+    /// The 1/f corner (Hz) that makes a white density `density` (V/√Hz) rising as √(1 + fc/f) give `pp` over the band:
+    /// (pp / 6.6)² = density² (f_high − f_low + fc ln(f_high / f_low)). None when the white noise alone is already as large.
+    pub fn corner(&self, density: f64) -> Option<f64> {
+        let rms = self.pp / 6.6;
+        let fc = ((rms / density).powi(2) - (self.f_high - self.f_low)) / (self.f_high / self.f_low).ln();
+        (density > 0.0 && fc > 0.0).then_some(fc)
+    }
+    /// The note: what the model gives over the band.
+    pub fn note(&self, density: f64) -> String {
+        self.note_with((density, self.corner(density)))
+    }
+
+    /// The note for a white density and a corner already found (`Noise::with_low_freq`).
+    pub fn note_with(&self, (_, corner): (f64, Option<f64>)) -> String {
+        match corner {
+            Some(fc) => format!(
+                "{}〜{} Hz の雑音 {} p-p ({}): 雑音が {} Hz より下で 1/f に上がる形にして合わせました (ノイズ解析の「0.1〜10 Hz」で見られます)。",
+                super::num::g(self.f_low, 3),
+                super::num::g(self.f_high, 3),
+                super::super::passive::eng(self.pp).replace('u', "µ") + "V",
+                self.from,
+                super::num::g(fc, 3)
+            ),
+            None => format!(
+                "{}〜{} Hz の雑音 {} p-p ({}) は、平らな雑音だけでほぼ同じになるので、1/f の上がりは入れていません。",
+                super::num::g(self.f_low, 3),
+                super::num::g(self.f_high, 3),
+                super::super::passive::eng(self.pp).replace('u', "µ") + "V",
+                self.from
+            ),
+        }
+    }
 }
 
 /// The current limit at two input − output differences (V, A), joined by a straight line.
@@ -259,12 +332,18 @@ pub fn regulator_model(p: &RegulatorSpec) -> String {
     l.extend(clamp("2", "u", "cl", "uc"));
     l.extend([
         format!("Bc2 c2 {r} V=V(out,{r})+{}*V(uc,{r})", g(ro, 6)),
-        "* output through the load regulation's resistance; the output current comes from the input (both ways, as the earlier".into(),
-        "* bundled models did: a dead or reversed input then leaves the output near 0 V)".into(),
+        "* output through the load regulation's resistance, one way only: the pass element sources the output's current from the".into(),
+        format!("* input but cannot sink it (a current pushed into the output raises it, through {} kohm to the reference: the", g(SINK_OHMS / 1e3, 6)),
+        "* feedback's and the pass element's leakage); the diode below carries a dead or reversed input".into(),
         format!("Eo o {r} c2 {r} 1"),
         "Vs o os DC 0".into(),
-        format!("Ro os out {}", g(ro, 6)),
-        format!("Bin in {r} I=I(Vs)"),
+        format!("Bro os out I=max(V(os,out),0)/{}", g(ro, 6)),
+        format!("Rsink out {r} {}", g(SINK_OHMS, 6)),
+        "* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down".into(),
+        "Dback out in DREG".into(),
+        // the input supplies what the pass element sends out, less the sink resistor's own current (the data sheet's ground
+        // current already holds the feedback's)
+        format!("Bin in {r} I=max(I(Vs)-max(V(out,{r}),0)/{},0)", g(SINK_OHMS, 6)),
     ]);
     if adj {
         l.extend([
@@ -286,6 +365,11 @@ pub fn regulator_model(p: &RegulatorSpec) -> String {
     l.extend([".model DREG D(IS=1e-12 N=1)".into(), format!(".ends {n}")]);
     l.join("\n")
 }
+
+/// The resistance a regulator's output sinks through when a current is pushed into it (its pass element is off): the
+/// feedback divider and leakage. Large enough to look open next to any load, small enough that an unloaded output is not left
+/// floating.
+const SINK_OHMS: f64 = 100e3;
 
 /// What the model is made from and what it leaves out (`sim.limits`).
 pub fn regulator_limits(p: &RegulatorSpec) -> Vec<String> {
@@ -350,7 +434,11 @@ pub fn regulator_limits(p: &RegulatorSpec) -> Vec<String> {
         ));
     }
     rows.push(format!(
-        "扱わないもの: {}{}熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性、出力に電流を押し込まれたとき (実物は吸い込めないが、このモデルは出力抵抗を通して吸い込む){}。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は {} kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        g(SINK_OHMS / 1e3, 6)
+    ));
+    rows.push(format!(
+        "扱わないもの: {}{}熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性{}。",
         if p.vrange.is_some() { "" } else { "出力電圧の誤差 (出力はちょうど公称値)、" },
         if p.temp.is_some() { "出力電圧以外の温度による変化、" } else { "温度による変化と" },
         match (adj, p.min_load) {

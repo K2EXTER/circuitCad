@@ -22,6 +22,10 @@
   "hl": 0.015,
   "isc": 0.022,
   "en": 5.8e-09,
+  "noise_lf": {
+    "pp": 1.17e-07,
+    "from": "表の Peak-to-Peak Voltage Noise 117 nV p-p、0.1〜10 Hz。チョッパなので 1/f は無い"
+  },
   "ro": 20.0,
   "pm": 64.0
 }

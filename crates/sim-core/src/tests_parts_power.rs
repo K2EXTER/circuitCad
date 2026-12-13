@@ -298,7 +298,7 @@ fn supply_and_ref_currents_spread_up_to_their_data_sheet_max() {
 
 /// TI REF5025 (the reference template, P6): 2.5 V from 5 V, 20 ppm/mA under load, the TEMP pin at 575 mV + 2.64 mV/°C, the
 /// data sheet's trim circuit (figure 8-5: a 10 k pot over VOUT and 2 k, 1 M into TRIM/NR) moving the output by tens of mV, the
-/// short-circuit current, and a 1 µF on NR halving the output noise.
+/// short-circuit current, a 1 µF on NR halving the output noise, and the 0.1 to 10 Hz noise.
 #[test]
 fn the_ref5025_holds_two_and_a_half_volts_and_its_pins_work() {
     let def = part("REF5025");
@@ -348,6 +348,10 @@ fn the_ref5025_holds_two_and_a_half_volts_and_its_pins_work() {
     })));
     assert!((plain - 2.25e-6).abs() < 0.1e-6, "noise {plain}");
     assert!(filtered / plain > 0.45 && filtered / plain < 0.65, "1 uF on NR: {filtered} of {plain}");
+    // 0.1 to 10 Hz: the table's 3 uVpp/V (7.5 uVp-p), from the 1/f corner the two figures give together (O1)
+    let st = NoiseSettings { sweep: AcSettings { fstart: 0.1, fstop: 10.0, sweep: AcSweep::Decade(20) }, output: "out".into(), output_ref: None, input: None, temp_c: 26.85 };
+    let pp = noise_analysis(&build(1e9, None), &st).unwrap().out_pp_lf.unwrap();
+    assert!((pp / 7.5e-6 - 1.0).abs() < 0.03, "0.1 to 10 Hz: {pp} V p-p");
 }
 
 /// ADI LT3045 (the SET-pin LDO template, P6): 100 uA into RSET sets the output, the dropout at 500 mA, the internal current limit

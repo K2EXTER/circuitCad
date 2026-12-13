@@ -57,6 +57,10 @@
     "f_low": 10.0,
     "f_high": 1000.0
   },
+  "noise_lf": {
+    "pp": 7.5e-06,
+    "from": "表の Low Frequency noise 3 µVpp/V × 2.5 V (REF50xxI, 6.5)"
+  },
   "nr": {
     "vbg": 1.2,
     "r_bg": 10000.0,

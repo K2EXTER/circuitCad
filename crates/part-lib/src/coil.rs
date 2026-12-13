@@ -144,7 +144,7 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
     if r.dcr_max {
         limits.push("DCR はデータシートの最大値です。実物はこれより少し小さいことが多いです。".into());
     }
-    limits.push(format!("インダクタンスの許容差{}は入れていません。定格電流と飽和電流は、過渡解析のあと「部品の定格」で電流と比べます。", if t.rp.is_some() { "" } else { "、周波数による損失 (コアの損失)" }));
+    limits.push(tolerance_note(r.tol_pct, t.rp.is_none()));
     let mut rows = vec![];
     if let Some(dcr) = r.dcr_ohm {
         rows.push(json!({"name": "DCR", "value": format!("{} mΩ{}", g(dcr * 1000.0), if r.dcr_max { " 以下" } else { "" }), "condition": if r.dcr_max { "最大" } else { "typ" }}));
@@ -182,7 +182,7 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
             "kind": "subckt",
             "element": "",
             "name": made.sim_name,
-            "text": made.sim_text,
+            "text": r.tol_pct.map_or_else(|| made.sim_text.clone(), |tol| spread_text(&made.sim_text, l, tol)),
             "pins": made.sim_pins,
             "params": {},
             "limits": limits,
@@ -195,6 +195,21 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
         "glyph": "inductor"
     });
     serde_json::from_value(part).map_err(|e| err(&e.to_string()))
+}
+
+/// The model with the inductance's tolerance as a part-to-part spread of `L1` (`* spread`, the variation and worst-case
+/// analyses only).
+pub fn spread_text(text: &str, l_h: f64, tol_pct: f64) -> String {
+    let body = text.trim_end_matches('\n').trim_end_matches(".ends").trim_end_matches('\n');
+    let t = tol_pct / 100.0;
+    format!("{body}\n* spread L1 {} {} インダクタンス (data sheet: ±{} %)\n.ends", passive::eng(l_h * (1.0 - t)), passive::eng(l_h * (1.0 + t)), g(tol_pct))
+}
+
+/// The note on the tolerance (and, without a Q, the core's losses).
+pub fn tolerance_note(tol_pct: Option<f64>, no_core_loss: bool) -> String {
+    let tol = tol_pct.map(|t| format!("インダクタンスの許容差 (±{} %) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の値)。", g(t))).unwrap_or_else(|| "インダクタンスの許容差は入れていません (表に無い)。".into());
+    let core = if no_core_loss { "周波数による損失 (コアの損失) は入れていません。" } else { "" };
+    format!("{tol}{core}定格電流と飽和電流は、過渡解析のあと「部品の定格」で電流と比べます。")
 }
 
 /// The part's file text, as the bundled parts are written (pretty JSON and a newline).
@@ -210,6 +225,33 @@ mod tests {
 
     fn row() -> Row {
         Row { part: "SRN6045-100M".into(), l_uh: 10.0, tol_pct: Some(20.0), dcr_ohm: Some(0.0586), dcr_max: true, i_rms: Some(2.5), i_sat: Some(3.0), srf_hz: Some(15e6), q: Some(17.0), q_hz: Some(2.52e6) }
+    }
+
+    /// Rewrites the bundled power inductors' models in place with the tolerance's spread (`spread_text`, `tolerance_note`),
+    /// from what each file says: the inductance (`value`) and the tolerance in its description (" ±20 %"). Only the model's
+    /// text and that note change: `cargo test -p part-lib refresh_bundled_inductors -- --ignored`
+    #[test]
+    #[ignore]
+    fn refresh_bundled_inductors() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("examples");
+        let mut done = 0;
+        for e in std::fs::read_dir(&dir).unwrap() {
+            let path = e.unwrap().path();
+            let text = std::fs::read_to_string(&path).unwrap();
+            let v: serde_json::Value = serde_json::from_str(&text).unwrap();
+            let is_note = |x: &&str| x.starts_with("インダクタンスの許容差") && x.contains("は入れていません。定格電流と飽和電流は");
+            let Some(old_note) = v["sim"]["limits"].as_array().and_then(|l| l.iter().filter_map(|x| x.as_str()).find(is_note)) else { continue };
+            let desc = v["description"].as_str().unwrap();
+            let tol: f64 = desc.split(" ±").nth(1).and_then(|t| t.split(" %").next()).unwrap().parse().unwrap();
+            let l_h = v["value"].as_str().unwrap().strip_suffix('u').unwrap().parse::<f64>().unwrap() * 1e-6;
+            let old_model = v["sim"]["text"].as_str().unwrap();
+            let esc = |s: &str| serde_json::to_string(s).unwrap();
+            let new_note = tolerance_note(Some(tol), old_note.contains("コアの損失"));
+            let out = text.replace(&esc(old_model), &esc(&spread_text(old_model, l_h, tol))).replace(&esc(old_note), &esc(&new_note));
+            std::fs::write(&path, out).unwrap();
+            done += 1;
+        }
+        eprintln!("{done} inductors");
     }
 
     /// Bourns SRN6045-100M: the model carries the DCR, the saturation and the winding's capacitance, the ratings the

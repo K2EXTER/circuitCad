@@ -93,7 +93,7 @@
             "1",
             "2"
           ],
-          "text": ".subckt GRM188R61C106MA73 1 2\nResr 1 n_esr 5.02m\nLesl n_esr n_c 680p\nC1 n_c 2 Q=10u*(0.06*V(n_c,2)+0.94*3.84*atan(V(n_c,2)/3.84))\n.ends"
+          "text": ".subckt GRM188R61C106MA73 1 2\nResr 1 n_esr 5.02m\nLesl n_esr n_c 680p\nC1 n_c 2 Q=10u*(1+V(tol,2))*(0.06*V(n_c,2)+0.94*3.84*atan(V(n_c,2)/3.84))\nVtol tol 2 DC 0\n* spread Vtol -0.2 0.2 容量 (data sheet: ±20 %)\n.ends"
         }
       },
       "footprint": "C_0603_Murata_B",
@@ -175,7 +175,7 @@
             "1",
             "2"
           ],
-          "text": ".subckt GRM188R61C106MA73 1 2\nResr 1 n_esr 5.02m\nLesl n_esr n_c 680p\nC1 n_c 2 Q=10u*(0.06*V(n_c,2)+0.94*3.84*atan(V(n_c,2)/3.84))\n.ends"
+          "text": ".subckt GRM188R61C106MA73 1 2\nResr 1 n_esr 5.02m\nLesl n_esr n_c 680p\nC1 n_c 2 Q=10u*(1+V(tol,2))*(0.06*V(n_c,2)+0.94*3.84*atan(V(n_c,2)/3.84))\nVtol tol 2 DC 0\n* spread Vtol -0.2 0.2 容量 (data sheet: ±20 %)\n.ends"
         }
       },
       "footprint": "C_0603_Murata_B",

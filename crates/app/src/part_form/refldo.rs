@@ -116,6 +116,9 @@ pub struct ReferenceInput {
     pub isc: String,
     pub psrr: String,
     pub noise: String,
+    /// The 0.1 to 10 Hz noise (V p-p, empty: none) and where the example's value was read (kept while the box is unchanged).
+    pub noise_lf: String,
+    pub noise_lf_from: String,
     /// "vbg r_bg r_pin noise_left" (the NR・TRIM pin), empty: none.
     pub nr: String,
     /// "V at 25 °C, V/°C, Ω" (the TEMP pin), empty: none.
@@ -142,6 +145,8 @@ impl ReferenceInput {
             isc: join(&[s.isc_src, s.isc_snk]),
             psrr: psrr_text(&s.psrr),
             noise: noise_text(&s.noise),
+            noise_lf: s.noise_lf.as_ref().map(|n| show(n.pp)).unwrap_or_default(),
+            noise_lf_from: s.noise_lf.as_ref().map(|n| n.from.clone()).unwrap_or_default(),
             nr: s.nr.as_ref().map(|n| join(&[n.vbg, n.r_bg, n.r_pin, n.noise_left])).unwrap_or_default(),
             temp_pin: s.temp_pin.as_ref().map(|t| join(&[t.v25, t.slope, t.r_out])).unwrap_or_default(),
             temp: s.temp.as_ref().map(temp_text).unwrap_or_default(),
@@ -188,6 +193,7 @@ impl ReferenceInput {
             isc_snk,
             psrr: psrr_of(&self.psrr)?,
             noise: noise_of("出力雑音", &self.noise)?,
+            noise_lf: super::linear::low_freq_noise(&self.noise_lf, &self.noise_lf_from)?,
             nr,
             temp_pin,
             temp,
@@ -501,6 +507,11 @@ impl PartForm {
             changed |= Self::refldo_row(ui, "短絡電流 [A]: 吐き出し 吸い込み", "出力を GND や電源につないだときの電流", vec![(&mut r.isc, "25m 20m", 130.0)]);
             changed |= Self::refldo_lines(ui, "PSRR: Hz dB", "1 行に「周波数 [Hz] 除去 [dB]」。1 行なら全部の周波数で同じ、2 行以上なら周波数特性をその点に合わせます", &mut r.psrr, "100 140\n10k 85");
             changed |= Self::refldo_row(ui, "出力雑音", "「rms [V] 帯域の下 上 [Hz]」(2.25u 10 1k) か、密度 1 つ (70n = 70 nV/√Hz)。NR にコンデンサを付けないときの値", vec![(&mut r.noise, "2.25u 10 1k", 130.0)]);
+            let lf = Self::refldo_row(ui, "0.1〜10 Hz の雑音 [Vp-p]", "出力の 0.1〜10 Hz の peak-to-peak (表の「Low frequency noise」。REF50xx は 3 µVpp/V × 出力 = 7.5u)。入れると、雑音が低い周波数で 1/f に上がる形になり、上の出力雑音の帯域の値とも合うように白色の部分を決めます (空でも可)", vec![(&mut r.noise_lf, "7.5u", 60.0)]);
+            if lf {
+                r.noise_lf_from.clear();
+            }
+            changed |= lf;
             changed |= Self::refldo_row(ui, "NR・TRIM ピン (空でも可)", "「バンドギャップの電圧 そこから増幅器までの抵抗 ピンまでの抵抗 大きなコンデンサで残る雑音の割合」。REF50xx は 1.2 10k 1k 0.5 (ブロック図と、1 µF で雑音が半分の文)", vec![(&mut r.nr, "1.2 10k 1k 0.5", 130.0)]);
             changed |= Self::refldo_row(ui, "TEMP ピン (空でも可)", "「25 ℃ の電圧 1 ℃ あたりの変化 出力抵抗」。REF50xx は 0.575 2.64m 60k", vec![(&mut r.temp_pin, "0.575 2.64m 60k", 130.0)]);
             let t = Self::refldo_lines(ui, "温度: ℃ 変化 [%]", "出力の温度による変化。1 行に「温度 [℃] 25 ℃ からの変化 [%]」を、低い温度から 2 行以上 (図の「Output Voltage vs Temperature」から)。空なら温度で変わりません", &mut r.temp, "-40 0.011\n125 0.010");
