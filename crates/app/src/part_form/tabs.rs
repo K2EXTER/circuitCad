@@ -30,6 +30,7 @@ const TEMPLATES: &[Template] = &[
     Template { id: "buck_box", label: "降圧 DC-DC", tip: "スイッチ内蔵の降圧 DC-DC (TPS62933 など) のモデルを、表の値から作ります", suits: &["regulator", "ic"], needs: "" },
     Template { id: "opto_box", label: "フォトカプラ", tip: "フォトカプラ (PC817 など) のモデルを、データシートのグラフから作ります", suits: &["ic"], needs: "" },
     Template { id: "relay_box", label: "リレー", tip: "コイル 1 つ・接点 1 つのリレーのモデルを、表の値から作ります", suits: &["ic"], needs: "" },
+    Template { id: "emi_box", label: "ビーズ・チョーク", tip: "フェライトビーズ・コモンモードチョークのモデルを、インピーダンスの曲線 (製品ページの図の SVG から読める) から作ります。値違いをシリーズの表にしてまとめて作れます", suits: &["inductor", "cmchoke"], needs: "" },
     Template { id: "xtal_box", label: "水晶・発振子", tip: "水晶・セラミック発振子のモデルを、表の値から作ります (記号の形が「水晶」になります)", suits: &["crystal", "ic"], needs: "" },
     Template { id: "tpl_charger", label: "充電 IC", tip: "リチウムイオン充電 IC の「外から見た動き」のモデルとピンを、データシートの数字から作ります。市販の SPICE モデルが無い IC に使えます", suits: &["ic"], needs: "" },
     Template { id: "tpl_logic", label: "ロジック IC", tip: "入力と、出力ごとの論理式から、ロジック IC (ゲートの組み合わせ) のピンとモデルを作ります。真理値表がその場で出ます", suits: &["ic"], needs: "" },
@@ -87,6 +88,7 @@ impl PartForm {
             ("buck_box", self.buck.result.is_some()),
             ("opto_box", self.opto.result.is_some()),
             ("relay_box", self.relay.result.is_some()),
+            ("emi_box", self.emi.result.is_some() || self.emi.series.is_some()),
             ("xtal_box", self.xtal.result.is_some()),
             ("tvs_box", self.tvs.result.is_some()),
             ("zener_box", self.zener.result.is_some()),
@@ -162,6 +164,7 @@ impl PartForm {
             "buck_box" => self.buck_ui(ui),
             "opto_box" => self.opto_ui(ui),
             "relay_box" => self.relay_ui(ui),
+            "emi_box" => self.emi_ui(ui),
             "xtal_box" if glyph == "crystal" => self.crystal_ui(ui),
             "xtal_box" => {
                 if ui.button(i18n::tr("記号を水晶にして始める")).on_hover_text(i18n::tr("記号の形を水晶にし、ピンを X1・GND・X2・GND の 4 つにします (2 端子のものは、③ ピンで 2 つに)。入力欄がここに出ます")).clicked() {

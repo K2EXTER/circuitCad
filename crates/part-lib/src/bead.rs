@@ -154,6 +154,68 @@ impl Series {
 /// The part of a bundled bead's part number: the model fitted to its curves.
 pub fn make(part: &str) -> Result<PartDef, String> {
     let (s, r) = Series::find(part).ok_or_else(|| format!("{part}: 同梱のビーズのシリーズ (BLM18PG・BLM18AG) にありません"))?;
+    make_in(&s, &r)
+}
+
+impl Series {
+    /// A series read from a `*.bead.json` the person keeps (the same form as the bundled ones).
+    pub fn from_text(text: &str) -> Result<Series, String> {
+        let s: Series = serde_json::from_str(text).map_err(|e| format!("シリーズの表 (*.bead.json) として読めません: {e}"))?;
+        for r in &s.rows {
+            if r.zc.len() != s.freqs_mhz.len() || r.rc.len() != s.freqs_mhz.len() {
+                return Err(format!("{}: 曲線の点の数 (|Z| {}・R {}) が周波数の数 {} と違います", r.part, r.zc.len(), r.rc.len(), s.freqs_mhz.len()));
+            }
+        }
+        Ok(s)
+    }
+
+    /// The text of the series as the bundled files write it: one row per line.
+    pub fn to_text(&self) -> String {
+        let mut head = self.clone();
+        head.rows.clear();
+        let mut t = serde_json::to_string_pretty(&head).unwrap_or_default();
+        // "rows": [] at the end, the rows written one per line in its place
+        if let Some(i) = t.rfind("\"rows\": []") {
+            t.truncate(i);
+            let rows: Vec<String> = self.rows.iter().map(|r| format!("    {}", serde_json::to_string(r).unwrap_or_default())).collect();
+            t += &format!("\"rows\": [\n{}\n  ]\n}}\n", rows.join(",\n"));
+        }
+        t
+    }
+
+    /// A row from curves read at other frequencies: |Z| and R at the series' frequencies, straight between the given points
+    /// on the log axis (frequencies outside them leave the row out: the series' span must be inside the curves).
+    pub fn row_from_curves(&self, part: &str, z100: f64, tol: &str, rdc: f64, i85: Option<f64>, i125: Option<f64>, z: &[(f64, f64)], r: &[(f64, f64)]) -> Result<Row, String> {
+        let at = |pts: &[(f64, f64)], f: f64| -> Option<f64> {
+            if let Some(p) = pts.iter().find(|p| (p.0 / f - 1.0).abs() < 1e-3) {
+                return Some(p.1);
+            }
+            pts.windows(2).find(|w| w[0].0 <= f && f <= w[1].0).map(|w| w[0].1 + (f.ln() - w[0].0.ln()) / (w[1].0.ln() - w[0].0.ln()) * (w[1].1 - w[0].1))
+        };
+        let mut zc = vec![];
+        let mut rc = vec![];
+        for f in self.freqs_mhz.iter().map(|f| f * 1e6) {
+            let miss = || format!("{part}: 曲線が {} MHz に届きません (シリーズの表は {}〜{} MHz で読みます)", g(f / 1e6), g(self.freqs_mhz[0]), g(*self.freqs_mhz.last().unwrap_or(&0.0)));
+            zc.push(at(z, f).ok_or_else(miss)?);
+            rc.push(at(r, f).ok_or_else(miss)?);
+        }
+        Ok(Row { part: part.into(), z: z100, tol: tol.into(), rdc, i85, i125, zc: zc.iter().map(|v| round4(*v)).collect(), rc: rc.iter().map(|v| round4(*v)).collect() })
+    }
+}
+
+/// Four significant figures (the readings are not closer than that).
+fn round4(v: f64) -> f64 {
+    if v == 0.0 {
+        return 0.0;
+    }
+    let k = 10f64.powi(3 - v.abs().log10().floor() as i32);
+    (v * k).round() / k
+}
+
+/// The part of a row of a series: the model fitted to its curves.
+pub fn make_in(s: &Series, r: &Row) -> Result<PartDef, String> {
+    let r = r.clone();
+    let part = r.part.clone();
     let spec = s.spec(&r);
     let f = crate::fit::fit(&crate::fit::Spec::Bead(spec.clone()))?;
     let mut rows = vec![

@@ -241,6 +241,12 @@ impl SchEditor {
                     f.photodiode_example_and_make();
                 }
                 "darlington" => f.darlington_example_and_fit(),
+                "bead" | "choke" => {
+                    f.emi_example_and_make(what == "choke");
+                    if let Err(e) = f.emi_apply() {
+                        eprintln!("not applied: {e}");
+                    }
+                }
                 // the thermistor (--new-part resistor), crystal and TVS (--new-part diode) boxes, the model put into ②
                 "ntc" | "crystal" | "tvs" | "tvs-pdf" | "relay" | "zener" | "comparator" | "zener-pdf" | "comparator-pdf" => {
                     use crate::part_form::simple_kinds::Simple;

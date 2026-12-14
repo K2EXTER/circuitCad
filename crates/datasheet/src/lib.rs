@@ -27,6 +27,7 @@ pub mod pin_list;
 pub mod lead_pins;
 pub mod revision;
 pub mod svg;
+pub mod zf_chart;
 mod glyphs;
 mod headings;
 mod pin_table;

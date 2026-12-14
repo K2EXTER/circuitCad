@@ -82,6 +82,8 @@ pub(super) const ROWS: &[Row] = &[
     row("ntc", "NTC サーミスタ", "抵抗・コイル", "r_chip", "ntc_box"),
     row("l_chip", "チップコイル", "抵抗・コイル", "l_chip", "passive"),
     row("l_lead", "リード付きコイル", "抵抗・コイル", "l_lead", "passive"),
+    row("bead", "フェライトビーズ", "抵抗・コイル", "l_chip", "emi_box"),
+    row("cmchoke", "コモンモードチョーク", "抵抗・コイル", "l_chip", "emi_box"),
     row("crystal", "水晶・発振子", "そのほか", "crystal", "xtal_box"),
     row("relay", "リレー", "そのほか", "ic", "relay_box"),
     row("opto", "フォトカプラ", "そのほか", "ic", "opto_box"),

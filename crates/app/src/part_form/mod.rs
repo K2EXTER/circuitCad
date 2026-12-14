@@ -342,6 +342,7 @@ pub struct PartForm {
     /// The boxes of the thermistor, crystal and TVS sections (`simple_kinds.rs`).
     pub ntc: simple_kinds::NtcInput,
     pub relay: simple_kinds::RelayInput,
+    pub emi: emi_form::EmiInput,
     /// The boxes of the voltage reference and SET-pin LDO sections (`refldo.rs`).
     pub vref: refldo::ReferenceInput,
     pub setldo: refldo::SetLdoInput,
@@ -535,6 +536,7 @@ impl Default for PartForm {
             batch: vec![],
             ntc: Default::default(),
             relay: Default::default(),
+            emi: Default::default(),
             vref: Default::default(),
             setldo: Default::default(),
             buck: Default::default(),
@@ -566,6 +568,7 @@ mod companion_fill;
 mod reg_fill;
 mod elcap_lineup;
 mod coil_lineup;
+pub mod emi_form;
 pub mod simple_kinds;
 pub mod refldo;
 pub mod buck_form;

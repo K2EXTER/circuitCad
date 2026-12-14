@@ -115,8 +115,9 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     }
     // --form-opto-example (--new-part ic) / --form-photodiode-example (--new-part diode) / --form-darlington-example (--new-part npn) /
     // --form-ntc-example (--new-part resistor) / --form-crystal-example / --form-tvs-example (--new-part diode) / --form-zener-example (--new-part zener) / --form-comparator-example (--new-part comparator) / --form-tvs-pdf, --form-zener-pdf, --form-comparator-pdf (their tables) / --form-relay-example (--new-part ic) /
+    // --form-bead-example / --form-choke-example (--new-part l_chip: BLM18PG221SN1 or DLW21SN900SQ2 from their curves, put into ②) /
     // --form-reference-example / --form-setldo-example / --form-buck-example (--new-part ic: the REF5025, LT3045 or TPS62933 example with its pins)
-    for (flag, what) in [("--form-opto-example", "opto"), ("--form-photodiode-example", "photodiode"), ("--form-darlington-example", "darlington"), ("--form-ntc-example", "ntc"), ("--form-crystal-example", "crystal"), ("--form-tvs-example", "tvs"), ("--form-zener-example", "zener"), ("--form-comparator-example", "comparator"), ("--form-tvs-pdf", "tvs-pdf"), ("--form-zener-pdf", "zener-pdf"), ("--form-comparator-pdf", "comparator-pdf"), ("--form-relay-example", "relay"), ("--form-reference-example", "reference"), ("--form-setldo-example", "setldo"), ("--form-buck-example", "buck")] {
+    for (flag, what) in [("--form-opto-example", "opto"), ("--form-photodiode-example", "photodiode"), ("--form-darlington-example", "darlington"), ("--form-ntc-example", "ntc"), ("--form-crystal-example", "crystal"), ("--form-tvs-example", "tvs"), ("--form-zener-example", "zener"), ("--form-comparator-example", "comparator"), ("--form-tvs-pdf", "tvs-pdf"), ("--form-zener-pdf", "zener-pdf"), ("--form-comparator-pdf", "comparator-pdf"), ("--form-relay-example", "relay"), ("--form-reference-example", "reference"), ("--form-setldo-example", "setldo"), ("--form-buck-example", "buck"), ("--form-bead-example", "bead"), ("--form-choke-example", "choke")] {
         if a.has(flag) {
             app.sch.linear_in_form(what);
         }
