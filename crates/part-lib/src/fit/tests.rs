@@ -247,3 +247,19 @@ fn a_last_digit_apart_is_the_same_text_but_a_changed_word_or_value_is_not() {
     assert!(!same_but_the_last_digit("C 7.6e-08", "C 7.7e-08"));
     assert!(!same_but_the_last_digit("Elf lfa gnd in gnd 1", "Elf lfa gnd out gnd 1"));
 }
+
+/// A regulator's noise density graph: the fit finds the 1/f corner and the low-pass of points made from a known shape, and
+/// the white level that keeps the table's rms over its band.
+#[test]
+fn a_noise_density_graph_gives_the_corner_and_the_fall() {
+    let known = regulator::NoiseShape { corner: 1000.0, lowpass: Some((10f64.powf(5.5), 1.0)), white: 30e-9 };
+    let points = [10.0, 100.0, 1e3, 1e4, 1e5, 3e5, 1e6].map(|f| [f, known.white * known.gain(f)]).to_vec();
+    let s = regulator::NoiseCurve { points, from: String::new() }.fit();
+    assert!((s.corner / 1000.0 - 1.0).abs() < 0.01, "{s:?}");
+    let (f0, q) = s.lowpass.unwrap();
+    assert!((f0 / 10f64.powf(5.5) - 1.0).abs() < 0.01 && (q - 1.0).abs() < 0.01, "{s:?}");
+    assert!((s.white / 30e-9 - 1.0).abs() < 1e-6, "{s:?}");
+    // flat and unfiltered over a band: the rms is the density times the root of the band
+    let flat = regulator::NoiseShape { corner: 0.0, lowpass: None, white: 1.0 };
+    assert!((flat.band(10.0, 100e3) / (100e3f64 - 10.0).sqrt() - 1.0).abs() < 1e-3);
+}

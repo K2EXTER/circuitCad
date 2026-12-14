@@ -3500,7 +3500,7 @@
     ]
   },
   "ADP7102ARDZ-5.0-R7": {
-    "fingerprint": "6f0e4bb087dbd0f5",
+    "fingerprint": "88fd5af8aa9cb55a",
     "source": "ADI ADP7102 データシート Rev. E の表 1。VIN = VOUT + 1 V、IOUT = 10 mA、CIN = COUT = 1 µF、25 °C",
     "date": "2026-11-11",
     "rows": [
@@ -3590,8 +3590,8 @@
         "datasheet": "— / 15.000 / — µVrms",
         "target": "15.000 µVrms",
         "condition": "10 Hz〜100 kHz、IOUT = 10 mA",
-        "model": "14.999 µVrms",
-        "diff": "-0.0008 µVrms",
+        "model": "14.995 µVrms",
+        "diff": "-0.0054 µVrms",
         "tested": true
       },
       {
@@ -3633,7 +3633,7 @@
     ]
   },
   "ADP7104ARDZ-3.3-R7": {
-    "fingerprint": "d75da98577b7c22f",
+    "fingerprint": "6ecd5b31638379c8",
     "source": "ADI ADP7104 データシート Rev. L の表 1。VIN = VOUT + 1 V、IOUT = 10 mA、CIN = COUT = 1 µF、25 °C",
     "date": "2026-11-11",
     "rows": [
@@ -3723,8 +3723,8 @@
         "datasheet": "— / 15.000 / — µVrms",
         "target": "15.000 µVrms",
         "condition": "10 Hz〜100 kHz、IOUT = 10 mA",
-        "model": "14.999 µVrms",
-        "diff": "-0.0006 µVrms",
+        "model": "14.995 µVrms",
+        "diff": "-0.0052 µVrms",
         "tested": true
       },
       {
@@ -3746,6 +3746,42 @@
         "tested": true
       },
       {
+        "item": "雑音の密度 (100 Hz)",
+        "datasheet": "— / 135.0 / — nV/√Hz",
+        "target": "135.0 nV/√Hz",
+        "condition": "図 49 (ILOAD = 10 mA)",
+        "model": "120.3 nV/√Hz",
+        "diff": "-14.667 nV/√Hz",
+        "tested": true
+      },
+      {
+        "item": "雑音の密度 (1 kHz)",
+        "datasheet": "— / 85.000 / — nV/√Hz",
+        "target": "85.000 nV/√Hz",
+        "condition": "図 49 (ILOAD = 10 mA)",
+        "model": "69.711 nV/√Hz",
+        "diff": "-15.289 nV/√Hz",
+        "tested": true
+      },
+      {
+        "item": "雑音の密度 (10 kHz)",
+        "datasheet": "— / 65.000 / — nV/√Hz",
+        "target": "65.000 nV/√Hz",
+        "condition": "図 49 (ILOAD = 10 mA)",
+        "model": "61.338 nV/√Hz",
+        "diff": "-3.662 nV/√Hz",
+        "tested": true
+      },
+      {
+        "item": "雑音の密度 (100 kHz)",
+        "datasheet": "— / 36.000 / — nV/√Hz",
+        "target": "36.000 nV/√Hz",
+        "condition": "図 49 (ILOAD = 10 mA)",
+        "model": "28.535 nV/√Hz",
+        "diff": "-7.465 nV/√Hz",
+        "tested": true
+      },
+      {
         "item": "温度による変化 (低温)",
         "datasheet": "— / -0.7500 / — %",
         "target": "-0.7500 %",
@@ -3757,7 +3793,7 @@
     ]
   },
   "ADP7118ARDZ-3.3": {
-    "fingerprint": "c3d6207bfbfb4b3e",
+    "fingerprint": "46ebe9ab3a2719f6",
     "source": "ADI ADP7118 データシート Rev. H の表 1 (VOUT = 5 V の条件の値)。VIN = VOUT + 1 V、IOUT = 10 mA、25 °C",
     "date": "2026-11-11",
     "rows": [
@@ -3829,8 +3865,8 @@
         "datasheet": "— / 11.000 / — µVrms",
         "target": "11.000 µVrms",
         "condition": "10 Hz〜100 kHz、IOUT = 10 mA",
-        "model": "10.986 µVrms",
-        "diff": "-0.0140 µVrms",
+        "model": "10.990 µVrms",
+        "diff": "-0.0097 µVrms",
         "tested": true
       },
       {
@@ -3854,7 +3890,7 @@
     ]
   },
   "ADP7142ARDZ-5.0": {
-    "fingerprint": "52a10c105ea0c917",
+    "fingerprint": "ec564cdd34eb3f05",
     "source": "ADI ADP7142 データシート Rev. K の表 1。VIN = VOUT + 1 V、IOUT = 10 mA、CIN = COUT = 2.2 µF、25 °C",
     "date": "2026-11-11",
     "rows": [
@@ -3944,8 +3980,8 @@
         "datasheet": "— / 11.000 / — µVrms",
         "target": "11.000 µVrms",
         "condition": "10 Hz〜100 kHz、IOUT = 10 mA",
-        "model": "10.966 µVrms",
-        "diff": "-0.0336 µVrms",
+        "model": "10.976 µVrms",
+        "diff": "-0.0243 µVrms",
         "tested": true
       },
       {
@@ -3955,6 +3991,42 @@
         "condition": "tSTART-UP、EN の立ち上がりから VOUT = 90 % まで (表は VOUT = 5 V の値)",
         "model": "380.8 µs",
         "diff": "+0.8118 µs",
+        "tested": true
+      },
+      {
+        "item": "雑音の密度 (100 Hz)",
+        "datasheet": "— / 232.0 / — nV/√Hz",
+        "target": "232.0 nV/√Hz",
+        "condition": "図 33 (ILOAD = 10 mA)",
+        "model": "199.0 nV/√Hz",
+        "diff": "-33.044 nV/√Hz",
+        "tested": true
+      },
+      {
+        "item": "雑音の密度 (1 kHz)",
+        "datasheet": "— / 78.800 / — nV/√Hz",
+        "target": "78.800 nV/√Hz",
+        "condition": "図 33 (ILOAD = 10 mA)",
+        "model": "68.841 nV/√Hz",
+        "diff": "-9.959 nV/√Hz",
+        "tested": true
+      },
+      {
+        "item": "雑音の密度 (10 kHz)",
+        "datasheet": "— / 36.000 / — nV/√Hz",
+        "target": "36.000 nV/√Hz",
+        "condition": "図 33 (ILOAD = 10 mA)",
+        "model": "35.410 nV/√Hz",
+        "diff": "-0.5902 nV/√Hz",
+        "tested": true
+      },
+      {
+        "item": "雑音の密度 (100 kHz)",
+        "datasheet": "— / 33.200 / — nV/√Hz",
+        "target": "33.200 nV/√Hz",
+        "condition": "図 33 (ILOAD = 10 mA)",
+        "model": "29.145 nV/√Hz",
+        "diff": "-4.055 nV/√Hz",
         "tested": true
       },
       {

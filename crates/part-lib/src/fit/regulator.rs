@@ -190,6 +190,101 @@ pub struct RegulatorSpec {
     /// ADP7104): EN, a soft start, PG. None: the three-pin model, as the bundled 78xx and kin.
     #[serde(default)]
     pub sense: Option<SensePins>,
+    /// The output noise's density against frequency, read off the data sheet's graph: the noise then rises as 1/f
+    /// below a corner and falls above the loop's bandwidth (`NoiseCurve::fit`), at the height that keeps `noise`'s rms.
+    /// None: flat.
+    #[serde(default)]
+    pub noise_curve: Option<NoiseCurve>,
+}
+
+/// Points of the data sheet's noise density graph (Hz, V/√Hz), at the output the part is made for.
+#[derive(Clone, Debug, Deserialize)]
+pub struct NoiseCurve {
+    pub points: Vec<[f64; 2]>,
+    /// Where in the data sheet.
+    pub from: String,
+}
+
+/// The noise's shape: density(f) = white · √(1 + corner / f) · |a second-order low-pass at `f0` with `q`|.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct NoiseShape {
+    /// The 1/f corner (Hz); 0: none.
+    pub corner: f64,
+    /// The low-pass's frequency (Hz) and Q; None: no fall within the graph.
+    pub lowpass: Option<(f64, f64)>,
+    /// The white density (V/√Hz) that fits the graph's points (before the table's rms sets the height).
+    pub white: f64,
+}
+
+impl NoiseShape {
+    /// The shape alone (1 where it is white and flat).
+    pub fn gain(&self, f: f64) -> f64 {
+        let mut w = 1.0 + self.corner / f;
+        if let Some((f0, q)) = self.lowpass {
+            let x = f / f0;
+            w /= (1.0 - x * x).powi(2) + (x / q).powi(2);
+        }
+        w.sqrt()
+    }
+    /// √∫ gain² df over the band (a log-spaced sum).
+    pub fn band(&self, f_low: f64, f_high: f64) -> f64 {
+        let n = 2000;
+        let mut s = 0.0;
+        for k in 0..n {
+            let f1 = f_low * (f_high / f_low).powf(k as f64 / n as f64);
+            let f2 = f_low * (f_high / f_low).powf((k + 1) as f64 / n as f64);
+            s += self.gain((f1 * f2).sqrt()).powi(2) * (f2 - f1);
+        }
+        s.sqrt()
+    }
+}
+
+impl NoiseCurve {
+    /// The corner, the low-pass and the white level that fit the points best on a log scale (a search over a grid: the
+    /// corner 1 Hz to 1 MHz or none, the low-pass 1 kHz to 10 MHz or none, Q 0.2 to 3).
+    pub fn fit(&self) -> NoiseShape {
+        let pts: Vec<(f64, f64)> = self.points.iter().filter(|q| q[0] > 0.0 && q[1] > 0.0).map(|q| (q[0], q[1].ln())).collect();
+        let n = pts.len().max(1) as f64;
+        // the logs of the two factors at each point, worked out once: the search then only adds them
+        let corners: Vec<f64> = std::iter::once(0.0).chain((0..=120).map(|k| 10f64.powf(k as f64 / 20.0))).collect();
+        let qs = [0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.707, 0.8, 0.9, 1.0, 1.1, 1.2, 1.4, 1.6, 1.8, 2.0, 2.5, 3.0];
+        let mut lowpasses = vec![None];
+        for k in 120..=280 {
+            lowpasses.extend(qs.iter().map(|&q| Some((10f64.powf(k as f64 / 40.0), q))));
+        }
+        let log_of = |s: NoiseShape| -> Vec<f64> { pts.iter().map(|&(f, _)| s.gain(f).ln()).collect() };
+        let rise: Vec<Vec<f64>> = corners.iter().map(|&corner| log_of(NoiseShape { corner, lowpass: None, white: 1.0 })).collect();
+        let fall: Vec<Vec<f64>> = lowpasses.iter().map(|&lowpass| log_of(NoiseShape { corner: 0.0, lowpass, white: 1.0 })).collect();
+        let (mut best, mut at) = (f64::INFINITY, (0, 0, 0.0));
+        for (a, ra) in rise.iter().enumerate() {
+            for (b, fb) in fall.iter().enumerate() {
+                let (mut s, mut s2) = (0.0, 0.0);
+                for (k, &(_, lv)) in pts.iter().enumerate() {
+                    let r = lv - ra[k] - fb[k];
+                    s += r;
+                    s2 += r * r;
+                }
+                let e = s2 - s * s / n;
+                if e < best - 1e-12 {
+                    (best, at) = (e, (a, b, s / n));
+                }
+            }
+        }
+        NoiseShape { corner: corners[at.0], lowpass: lowpasses[at.1], white: at.2.exp() }
+    }
+}
+
+/// The white density and the shape of a regulator's noise: the graph's shape, at the height that keeps the table's rms
+/// over its band (or the table's density as the white level); flat without a graph.
+pub fn noise_shape(p: &RegulatorSpec) -> Option<(f64, Option<NoiseShape>)> {
+    let n = p.noise.as_ref()?;
+    let Some(c) = &p.noise_curve else { return Some((n.density(), None)) };
+    let s = c.fit();
+    let d = match *n {
+        Noise::Rms { rms, f_low, f_high } => rms / s.band(f_low, f_high),
+        Noise::Density { density } => density,
+    };
+    Some((d, Some(s)))
 }
 
 /// An LDO that holds its SENSE/ADJ pin at `vout` (ADI's ADP71xx): wired to OUT it is a fixed regulator, through a divider it
@@ -330,7 +425,7 @@ pub fn regulator_model(p: &RegulatorSpec) -> String {
     }
     // at DC the input reaches the output by the line regulation; above ~1 Hz only by the ripple rejection
     let k_dc = p.line - k_rr;
-    let density = p.noise.as_ref().map_or(0.0, Noise::density);
+    let (density, nshape) = noise_shape(p).unwrap_or((0.0, None));
     let ro = p.rout;
     let [LimitAt { diff: d1, amps: i1 }, LimitAt { diff: d2, amps: i2 }] = p.ilim;
     let slope = if d2 != d1 { (i2 - i1) / (d2 - d1) } else { 0.0 };
@@ -355,6 +450,25 @@ pub fn regulator_model(p: &RegulatorSpec) -> String {
         "* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled".into(),
         format!("Rnz nz {r} 1k"),
     ]);
+    let mut nz = "nz";
+    if let Some(s) = &nshape {
+        l.push("* its shape, fitted to the data sheet's noise density graph: rising as 1/f below a corner, falling above the loop's bandwidth".into());
+        if s.corner > 0.0 {
+            l.push(format!("* flicker Rnz {}", g(s.corner, 4)));
+        }
+        if let Some((f0, q)) = s.lowpass {
+            // a series R-L-C driven by a copy of the noise; the resistor a controlled source, so that it adds no noise
+            let c = 1e-9;
+            let ind = 1.0 / ((2.0 * std::f64::consts::PI * f0).powi(2) * c);
+            l.extend([
+                format!("Enf nf1 {r} nz {r} 1"),
+                format!("Bnf nf1 nf2 I=V(nf1,nf2)/{}", g((ind / c).sqrt() / q, 6)),
+                format!("Lnf nf2 nf3 {}", g(ind, 6)),
+                format!("Cnf nf3 {r} {}", g(c, 6)),
+            ]);
+            nz = "nf3";
+        }
+    }
     if let Some([lo, hi]) = p.vrange {
         // the data sheet's min and max of the output (part to part), for the variation analyses; 0 V otherwise
         l.extend([
@@ -374,7 +488,7 @@ pub fn regulator_model(p: &RegulatorSpec) -> String {
             if p.vrange.is_some() { format!("+V(vt,{r})") } else { String::new() }
         ) + &p.temp.as_ref().map(|c| format!("+{}*{}", g(p.vout, 6), c.expr())).unwrap_or_default()
             + &shape.as_ref().map(|sh| sh.terms.iter().enumerate().map(|(k, t)| format!("+{}*V(rh{k})", g(t.0, 6))).collect::<String>()).unwrap_or_default(),
-        format!("En tgt t0 nz {r} {}", g(density / (K4T * 1e3).sqrt(), 6)),
+        format!("En tgt t0 {nz} {r} {}", g(density / (K4T * 1e3).sqrt(), 6)),
     ]);
     // the ceiling the input leaves: in − dropout (the dropout grows with the output current; the output resistance already
     // drops ro × I, the dropout's own part is the rest)
@@ -510,9 +624,18 @@ pub fn regulator_limits(p: &RegulatorSpec) -> Vec<String> {
     } else {
         "入出力の差で変わる".into()
     };
-    let noise = match &p.noise {
-        Some(n) => format!("出力雑音 {} nV/√Hz (平ら)", g(n.density() * 1e9, 6)),
-        None => "出力雑音は入れていない (データシートに値が無い)".into(),
+    let noise = match (&p.noise, noise_shape(p)) {
+        (Some(_), Some((d, Some(s)))) => format!(
+            "出力雑音 {} nV/√Hz (データシートの雑音の密度の図の形に合わせた: {}{}。高さは表の rms に合わせた)",
+            g(d * 1e9, 3),
+            if s.corner > 0.0 { format!("{:.0} Hz より下で 1/f に上がり", s.corner) } else { "低い周波数で平ら".into() },
+            match s.lowpass {
+                Some((f0, q)) => format!("、{:.0} kHz の辺りから下がる (2 次、Q {})", f0 / 1e3, g(q, 2)),
+                None => String::new(),
+            }
+        ),
+        (Some(n), _) => format!("出力雑音 {} nV/√Hz (平ら)", g(n.density() * 1e9, 6)),
+        (None, _) => "出力雑音は入れていない (データシートに値が無い)".into(),
     };
     let out = if adj { format!("基準 {} V (OUT − ADJ)、ADJ の電流 {} µA", repr(p.vout), g(p.iadj * 1e6, 6)) } else { format!("出力 {} V{}", repr(p.vout), p.iout0.map(|i| format!(" (負荷 {} mA で)", g(i * 1e3, 6))).unwrap_or_default()) };
     let at10 = match (adj, p.rr_vout) {
@@ -682,6 +805,11 @@ pub fn check_regulator(p: &RegulatorSpec) -> Result<(), String> {
     }
     if p.vdo0 < 0.0 || p.rdo < 0.0 || p.iq < 0.0 || p.rr <= 0.0 {
         return Err("ドロップアウト・グラウンド電流は 0 以上、リップル除去は dB の正の数にしてください".into());
+    }
+    if let Some(c) = &p.noise_curve
+        && (c.points.len() < 4 || c.points.iter().any(|q| q[0] <= 0.0 || q[1] <= 0.0) || p.noise.is_none())
+    {
+        return Err("雑音の密度の図の点は、正の周波数と密度で 4 つ以上にし、表の雑音 (noise) も入れてください".into());
     }
     if let Some(Noise::Rms { f_low, f_high, .. }) = p.noise
         && f_high <= f_low

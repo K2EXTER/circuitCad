@@ -606,6 +606,27 @@ fn adp_rows() -> Vec<Row> {
             });
         }
     }
+    // the noise density's shape (the graphs' points; the model's height is the table's rms, 10 to 13 % under the graphs')
+    for (part, vo, vin, pts, at) in [
+        ("ADP7142ARDZ-5.0", 5.0, 6.0, [232.0, 78.8, 36.0, 33.2], "図 33 (ILOAD = 10 mA)"),
+        ("ADP7104ARDZ-3.3-R7", 3.3, 4.3, [135.0, 85.0, 65.0, 36.0], "図 49 (ILOAD = 10 mA)"),
+    ] {
+        for (k, hz) in [1e2, 1e3, 1e4, 1e5].into_iter().enumerate() {
+            rows.push(Row {
+                part,
+                item: ["雑音の密度 (100 Hz)", "雑音の密度 (1 kHz)", "雑音の密度 (10 kHz)", "雑音の密度 (100 kHz)"][k],
+                ds: [None, Some(pts[k]), None],
+                unit: "nV/√Hz",
+                at,
+                measure: Box::new(move || {
+                    let a = run(&format!("{}noise OUT 10 100k ppd=10\n", adp(part, vin, vo / 0.01, None, None)));
+                    let p = answers(&a, "noise")[0]["per_decade"].as_array().unwrap().iter().find(|p| (p["hz"].as_f64().unwrap() / hz - 1.0).abs() < 0.01).unwrap()["out_v_per_rthz"].as_f64().unwrap();
+                    p * 1e9
+                }),
+                tol: Some(0.25 * pts[k]),
+            });
+        }
+    }
     // the output against the temperature (the figures' points, in percent from 25 C)
     for (part, vo, vin, t, pct, at) in [
         ("ADP7142ARDZ-5.0", 5.0, 6.0, -40.0, -0.31, "図 6 (VOUT = 5 V) の −40 ℃、25 ℃ から"),
