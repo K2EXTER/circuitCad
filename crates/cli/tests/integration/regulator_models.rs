@@ -606,6 +606,27 @@ fn adp_rows() -> Vec<Row> {
             });
         }
     }
+    // the output against the temperature (the figures' points, in percent from 25 C)
+    for (part, vo, vin, t, pct, at) in [
+        ("ADP7142ARDZ-5.0", 5.0, 6.0, -40.0, -0.31, "図 6 (VOUT = 5 V) の −40 ℃、25 ℃ から"),
+        ("ADP7142ARDZ-5.0", 5.0, 6.0, 125.0, -0.10, "図 6 の 125 ℃"),
+        ("ADP7118ARDZ-3.3", 3.3, 4.3, 125.0, -0.32, "ADP7142 の図 16 (VOUT = 3.3 V) の 125 ℃"),
+        ("ADP7102ARDZ-5.0-R7", 5.0, 6.0, -5.0, -0.64, "図 15 (VOUT = 5 V) の −5 ℃ (ADP7104 の図 15 と平均)"),
+        ("ADP7104ARDZ-3.3-R7", 3.3, 4.3, -40.0, -0.75, "図 5 (VOUT = 3.3 V) の −40 ℃ (ADP7102 の図 5 と平均)"),
+    ] {
+        rows.push(Row {
+            part,
+            item: if t < 25.0 { "温度による変化 (低温)" } else { "温度による変化 (高温)" },
+            ds: [None, Some(pct), None],
+            unit: "%",
+            at,
+            measure: Box::new(move || {
+                let s = adp(part, vin, vo / 0.01, None, None);
+                (vout_at(s.clone(), t) / vout_at(s, 25.0) - 1.0) * 100.0
+            }),
+            tol: Some(0.03),
+        });
+    }
     // the fixed output set higher through SENSE (ADP7142) and the adjustable one's ADJ (ADP7102)
     rows.push(Row {
         part: "ADP7142ARDZ-5.0",
