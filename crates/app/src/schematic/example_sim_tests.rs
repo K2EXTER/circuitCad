@@ -1520,6 +1520,23 @@ fn the_inductor_sizes_sample_saturates_the_small_one_first() {
     }
 }
 
+/// The ceramic DC bias sample: three Murata 1 uF 50 V parts charged to 12 V through 1k. The corner of each RC is the
+/// capacitance left at 12 V, read off their Electrical Characteristics Data: the 0402 X5R keeps about 20 % (-81 % at
+/// 12.5 V), the 0805 X5R 60 %, the 1206 X7R 95 %, so the corners are near 800, 265 and 168 Hz.
+#[test]
+fn the_mlcc_case_sizes_sample_loses_the_most_in_the_smallest_case() {
+    let sch = example_schematics().into_iter().find(|(n, _)| n == "mlcc_case_sizes.schjson").unwrap().1;
+    let r = ac_analysis(&from_schematic(&sch).unwrap(), &AcSettings { fstart: 10.0, fstop: 100e3, sweep: AcSweep::Decade(40) }).unwrap();
+    let corner = |n: usize| {
+        let m = r.signal(&format!("V(C{n})")).unwrap().mag();
+        r.freq[m.iter().position(|&x| x < m[0] / std::f64::consts::SQRT_2).unwrap()]
+    };
+    let f: Vec<f64> = (1..=3).map(corner).collect();
+    for (got, want) in f.iter().zip([800.0, 265.0, 168.0]) {
+        assert!((got / want - 1.0).abs() < 0.2, "corners {f:?}");
+    }
+}
+
 /// "回路図で選ぶ" in the supply noise budget: a click on the LDO's output makes it the load and works the budget out; the
 /// mark of the pick shows only while the budget's section is open, and a noise pick's mark leaves with its section too.
 #[test]

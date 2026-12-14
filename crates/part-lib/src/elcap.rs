@@ -58,6 +58,10 @@ pub struct Series {
     pub bundle: Vec<String>,
     /// What the series' part numbers start with, when it is not the series' name (Panasonic FK: "EEEFK", "EEVFK").
     pub part_prefixes: Vec<String>,
+    /// The table's rows bundled as parts made when the library is read (`bundled_parts`): every case of each rated voltage's
+    /// E6 capacitances, and the `bundle` rows. Written by `ccad lineup FILE.pdf store=FILE.elcap.json` (`store_rows`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub rows: Vec<Row>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -109,8 +113,9 @@ pub struct SmdRule {
     pub base: f64,
 }
 
-/// One row of the lineup table.
-#[derive(Clone, Debug, Default, PartialEq)]
+/// One row of the lineup table (also as the series' file keeps it in `Series::rows`).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Row {
     pub part: String,
     pub cap_uf: f64,
@@ -125,10 +130,12 @@ pub struct Row {
     /// The table's leakage current, to check the series' formula against.
     pub leak_ua: Option<f64>,
     /// tan δ (120 Hz), the ESR's source where the table has no impedance.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub tan_d: Option<f64>,
     /// The data sheet's page (from 0), for the description.
     pub page: Option<usize>,
     /// The mark printed in the row, which picks an option of the part number (`Series::marks`).
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub mark: String,
 }
 
@@ -522,6 +529,51 @@ pub fn smd_mismatches(s: &Series, read: &[SmdRule]) -> Vec<String> {
         }
     }
     out
+}
+
+/// Is the capacitance (µF) one of the E6 values (1, 1.5, 2.2, 3.3, 4.7, 6.8 times a power of ten)?
+pub fn is_e6(cap_uf: f64) -> bool {
+    if cap_uf.is_nan() || cap_uf <= 0.0 {
+        return false;
+    }
+    let m = cap_uf / 10f64.powf((cap_uf.log10() + 1e-9).floor());
+    [1.0, 1.5, 2.2, 3.3, 4.7, 6.8, 10.0].iter().any(|x| (m / x - 1.0).abs() < 1e-6)
+}
+
+/// The rows a series keeps: the E6 capacitances in every case, and the bundled part numbers whatever their value.
+pub fn rows_to_store<'a>(s: &Series, rows: &'a [Row]) -> Vec<&'a Row> {
+    rows.iter().filter(|r| !r.part.is_empty() && (is_e6(r.cap_uf) || s.bundle.iter().any(|b| b.eq_ignore_ascii_case(&r.part)))).collect()
+}
+
+/// Put `rows` into the series' file as its `rows`, one row a line (in place of the rows it had), leaving the rest of the file as it
+/// was written. Returns how many were stored.
+pub fn store_rows(path: &Path, rows: &[&Row]) -> Result<usize, String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut v: serde_json::Value = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+    let head = match text.find("\n  \"rows\": [") {
+        // the rows are written last: cut them off with the comma before them
+        Some(at) => text[..at].trim_end_matches(',').to_string(),
+        None => text.trim_end().trim_end_matches('}').trim_end().to_string(),
+    };
+    let mut lines = vec![];
+    for r in rows {
+        lines.push(format!("    {}", serde_json::to_string(r).map_err(|e| e.to_string())?));
+    }
+    let out = format!("{head},\n  \"rows\": [\n{}\n  ]\n}}\n", lines.join(",\n"));
+    // the file must read back the same, with the new rows
+    let back: serde_json::Value = serde_json::from_str(&out).map_err(|e| format!("{}: 書いた表が読めません: {e}", path.display()))?;
+    v["rows"] = serde_json::to_value(rows).map_err(|e| e.to_string())?;
+    if back != v {
+        return Err(format!("{}: 表の行のほかの欄が変わってしまうので書きませんでした", path.display()));
+    }
+    std::fs::write(path, out).map_err(|e| format!("{}: {e}", path.display()))?;
+    Ok(rows.len())
+}
+
+/// Every part of the bundled series' stored rows, made once (a row that cannot be made is left out; the tests see there is none).
+pub fn bundled_parts() -> &'static [PartDef] {
+    static PARTS: std::sync::OnceLock<Vec<PartDef>> = std::sync::OnceLock::new();
+    PARTS.get_or_init(|| Series::bundled().iter().flat_map(|s| s.rows.iter().filter_map(move |r| make(s, r).ok())).collect())
 }
 
 const BUNDLED: &[&str] = &[include_str!("../elcaps/UHE.elcap.json"), include_str!("../elcaps/ZLJ.elcap.json"), include_str!("../elcaps/UVR.elcap.json"), include_str!("../elcaps/UPW.elcap.json"), include_str!("../elcaps/FK.elcap.json")];

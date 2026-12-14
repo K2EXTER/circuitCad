@@ -132,6 +132,12 @@ impl Series {
     }
 }
 
+/// Every row of the bundled series' tables as a part (±10 %, the K part number), made once when the library is read.
+pub fn bundled_parts() -> &'static [PartDef] {
+    static PARTS: std::sync::OnceLock<Vec<PartDef>> = std::sync::OnceLock::new();
+    PARTS.get_or_init(|| Series::bundled().iter().flat_map(|s| s.rows().into_iter().filter_map(move |r| make_row(s, &s.part_number(&r, 'K'), &r, 10.0).ok())).collect())
+}
+
 /// The capacitance's code in pF: two figures and the number of zeros (22 µF → "226", 3.3 µF → "335").
 pub fn cap_code(uf: f64) -> String {
     let pf = (uf * 1e6).round();
@@ -156,8 +162,13 @@ fn pct(x: f64) -> String {
 
 /// The part for a part number of the series.
 pub fn make(s: &Series, part: &str) -> Result<PartDef, String> {
+    let (r, tol) = s.find(part).ok_or_else(|| format!("{part}: {} の表にありません (容量・ケース・定格電圧と、K か M の許容差を確かめてください)", s.series))?;
+    make_row(s, part, &r, tol)
+}
+
+/// The part for a row of the table under its part number (`tol` %).
+fn make_row(s: &Series, part: &str, r: &Row, tol: f64) -> Result<PartDef, String> {
     let err = |what: &str| format!("{part}: {what}");
-    let (r, tol) = s.find(part).ok_or_else(|| err(&format!("{} の表にありません (容量・ケース・定格電圧と、K か M の許容差を確かめてください)", s.series)))?;
     let c = s.case(&r.case).ok_or_else(|| err(&format!("ケース {} の大きさとランドが、シリーズの表 (cases) にありません", r.case)))?;
     let name = part.trim().to_ascii_uppercase();
     let value = format!("{}u", g(r.cap_uf));

@@ -158,7 +158,7 @@ impl crate::session::Session {
 
     pub fn lineup(&mut self, args: &[String]) -> Res {
         let (words, kv) = options(args);
-        let usage = "lineup FILE.pdf [series=FILE.elcap.json|NAME] [pick=PN,PN|bundle|all] [write] [dir=DIR]";
+        let usage = "lineup FILE.pdf [series=FILE.elcap.json|NAME] [pick=PN,PN|bundle|all] [write] [dir=DIR] [store=FILE.elcap.json]";
         let file = words.iter().find(|w| !w.eq_ignore_ascii_case("write")).ok_or(usage)?;
         let ds = datasheet::Datasheet::open_file(&PathBuf::from(file.as_str()))?;
         let mut rows: Vec<elcap::Row> = ds.electrolytic_rows().iter().map(elcap_row).collect();
@@ -212,8 +212,20 @@ impl crate::session::Session {
                 }
             }
         }
+        // the E6 rows (every case) and the bundled ones kept in the series' file, made into parts when the library is read
+        if let Some(path) = opt(&kv, "store") {
+            let s = series.as_ref().ok_or("シリーズの表 (series=…) が分からないので、行を書く先が決まりません")?;
+            let keep = elcap::rows_to_store(s, &rows);
+            let bad: Vec<String> = keep.iter().filter_map(|r| elcap::make(s, r).err()).collect();
+            if !bad.is_empty() {
+                return Err(format!("部品にできない行があるので書きませんでした: {}", bad.join(" / ")));
+            }
+            out["stored"] = json!(elcap::store_rows(&PathBuf::from(path), &keep)?);
+        }
         let Some(pick) = opt(&kv, "pick") else {
-            out["list"] = json!(listed);
+            if opt(&kv, "store").is_none() {
+                out["list"] = json!(listed);
+            }
             return Ok(obj(out));
         };
         let s = series.ok_or("シリーズの表 (series=FILE.elcap.json) がありません。同梱は crates/part-lib/elcaps/ を見本に作ってください")?;

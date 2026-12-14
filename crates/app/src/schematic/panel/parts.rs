@@ -121,10 +121,17 @@ impl SchEditor {
         }
         // a series (one part per value) counts as one part and shows as one row: the chosen value's part, else its default value's
         let chosen_series = self.place_lib.and_then(|k| self.library.get(k)).and_then(|d| part_lib::series::member(&d.name)).map(|(x, _)| x.series.clone());
+        let chosen_family = self.place_lib.and_then(|k| self.library.get(k)).and_then(|d| part_lib::capfamily::member(&d.name)).map(|(x, _)| x.series.clone());
         let reps: Vec<usize> = part_lib::series::bundled()
             .iter()
             .zip(&index.series_defaults)
             .filter_map(|(s, &default)| if chosen_series.as_deref() == Some(s.series.as_str()) { self.place_lib } else { default })
+            .chain(
+                part_lib::capfamily::bundled()
+                    .iter()
+                    .zip(&index.family_defaults)
+                    .filter_map(|(f, &default)| if chosen_family.as_deref() == Some(f.series.as_str()) { self.place_lib } else { default }),
+            )
             .collect();
         let library_count = index.plain_count + reps.len();
         let library_title = crate::widgets::count_title(ui, "ライブラリ部品", library_count);
@@ -175,7 +182,10 @@ impl SchEditor {
                         return Some((0, i));
                     }
                     let pins = d.pins.iter().map(|p| p.name.as_str()).collect::<Vec<_>>().join(" ");
-                    let series = part_lib::series::member(&d.name).map(|(s, _)| format!("{} {} {}", s.series, s.maker, s.quality.join(" "))).unwrap_or_default();
+                    let series = part_lib::series::member(&d.name)
+                        .map(|(s, _)| format!("{} {} {}", s.series, s.maker, s.quality.join(" ")))
+                        .or_else(|| part_lib::capfamily::member(&d.name).map(|(f, _)| format!("{} {} {} {}", f.series, f.maker, f.kind, f.feature)))
+                        .unwrap_or_default();
                     match_rank(&f, &d.name, &[cat_of(i), pins.as_str(), d.footprint_name().as_str(), series.as_str()], &d.description).map(|r| (r, i))
                 })
                 .collect();
@@ -206,9 +216,10 @@ impl SchEditor {
                     let color = if selected { ui.visuals().selection.stroke.color } else { ui.visuals().text_color() };
                     super::symbols::paint_lines_preview(ui.painter(), rect, &super::symbol_lines(&d.symbol()), color);
                     // a series' row: its name and the value now chosen; the value is changed on the card below
-                    let (label, hover) = match part_lib::series::member(&d.name) {
-                        Some((s, v)) => (format!("{} {} … {}{mark}", s.series, s.size, part_lib::series::ohms_text(v)).replace("  ", " "), series_hover(s)),
-                        None => (format!("{}{mark}", d.name), lib_hover(d)),
+                    let (label, hover) = match (part_lib::series::member(&d.name), part_lib::capfamily::member(&d.name)) {
+                        (Some((s, v)), _) => (format!("{} {} … {}{mark}", s.series, s.size, part_lib::series::ohms_text(v)).replace("  ", " "), series_hover(s)),
+                        (None, Some((f, m))) => (format!("{} {} … {} {}{mark}", f.series, f.kind, part_lib::capfamily::volt_text(m.volts), part_lib::capfamily::cap_text(m.cap_uf)), family_hover(f)),
+                        (None, None) => (format!("{}{mark}", d.name), lib_hover(d)),
                     };
                     if (pic | ui.selectable_label(selected, label)).on_hover_text(hover).clicked() {
                         chosen = Some(i);
@@ -271,13 +282,18 @@ impl SchEditor {
                 self.lib.prefs.toggle_fav(&n);
                 self.lib.prefs.save(&self.lib.dir);
             }
-            let mut switch_to: Option<f64> = None;
+            // the part number to switch to: another value of a series, another voltage, capacitance or case of a capacitor family
+            let mut switch_to: Option<String> = None;
             if let Some(d) = self.place_lib.and_then(|k| self.library.get(k)) {
                 let member = part_lib::series::member(&d.name);
+                let family = part_lib::capfamily::member(&d.name);
                 ui.group(|ui| {
                     ui.strong(&d.name);
                     if let Some((s, v)) = member {
-                        switch_to = series_value_ui(ui, s, v, &mut self.series_value);
+                        switch_to = series_value_ui(ui, s, v, &mut self.series_value).map(|v| s.part_name(v));
+                    }
+                    if let Some((f, m)) = family {
+                        switch_to = cap_family_ui(ui, f, m);
                     }
                     ui.small(i18n::trf!("パッケージ: {}", d.footprint_name()));
                     ui.horizontal(|ui| {
@@ -288,8 +304,9 @@ impl SchEditor {
                             export_part = Some(d.clone());
                         }
                     });
-                    if member.is_some() {
-                        // a bundled series is not a file in the library folder: there is nothing to delete
+                    if member.is_some() || family.is_some() {
+                        // a bundled series is not a file in the library folder: there is nothing to delete (a capacitor family's
+                        // part comes back from its table when a file of the same name is deleted)
                     } else if self.lib.delete.as_deref() == Some(d.name.as_str()) {
                         ui.horizontal(|ui| {
                             ui.colored_label(crate::theme::error(), i18n::tr("本当に削除しますか?"));
@@ -332,9 +349,8 @@ impl SchEditor {
                     ui.small(if d.sim.is_some() { i18n::tr("シミュレーションモデルあり ◎") } else { i18n::tr("シミュレーションモデルなし (基板設計用)") });
                 });
             }
-            if let Some(v) = switch_to
-                && let Some((s, _)) = self.place_lib.and_then(|k| self.library.get(k)).and_then(|d| part_lib::series::member(&d.name))
-                && let Some(k) = self.library.iter().position(|d| d.name == s.part_name(v))
+            if let Some(name) = switch_to
+                && let Some(k) = self.library.iter().position(|d| d.name.eq_ignore_ascii_case(&name))
             {
                 self.choose_library_part(k);
             }
@@ -441,7 +457,7 @@ fn match_rank(f: &str, name: &str, others: &[&str], description: &str) -> Option
 
 /// Is the part one value of a bundled series (shown as the series' one row)?
 fn in_series(d: &PartDef) -> bool {
-    part_lib::series::member(&d.name).is_some()
+    part_lib::series::member(&d.name).is_some() || part_lib::capfamily::member(&d.name).is_some()
 }
 
 /// What the part lists need from the whole library, made once per library (it holds thousands of series values, and going through
@@ -456,6 +472,8 @@ pub(crate) struct LibIndex {
     cats: Vec<String>,
     /// Per bundled series: its default value's part.
     series_defaults: Vec<Option<usize>>,
+    /// Per bundled capacitor family (`part_lib::capfamily`): its default part.
+    family_defaults: Vec<Option<usize>>,
     /// The parts not in a series.
     plain_count: usize,
     /// The library parts under the capacitor, diode and transistor cells, by family.
@@ -471,6 +489,7 @@ impl LibIndex {
         cats.dedup();
         let by_name: std::collections::HashMap<&str, usize> = library.iter().enumerate().map(|(i, d)| (d.name.as_str(), i)).collect();
         let series_defaults = part_lib::series::bundled().iter().map(|s| by_name.get(s.part_name(s.default_value()).as_str()).copied()).collect();
+        let family_defaults: Vec<Option<usize>> = part_lib::capfamily::bundled().iter().map(|f| by_name.get(f.default.as_str()).copied()).collect();
         let plain_count = in_series.iter().filter(|x| !**x).count();
         let families = [Kind::Capacitor, Kind::Diode, Kind::Npn]
             .into_iter()
@@ -482,14 +501,15 @@ impl LibIndex {
                 };
                 let groups = names
                     .iter()
-                    .map(|f| (*f, (0..library.len()).filter(|&i| !in_series[i] && part_family(k, &library[i]) == Some(*f)).collect::<Vec<_>>()))
+                    // a capacitor family shows as its default part
+                    .map(|f| (*f, (0..library.len()).filter(|&i| (!in_series[i] || family_defaults.contains(&Some(i))) && part_family(k, &library[i]) == Some(*f)).collect::<Vec<_>>()))
                     .filter(|(_, v)| !v.is_empty())
                     .collect::<Vec<_>>();
                 (k, groups)
             })
             .filter(|(_, g)| !g.is_empty())
             .collect();
-        Self { key, in_series, cat, cats, series_defaults, plain_count, families }
+        Self { key, in_series, cat, cats, series_defaults, family_defaults, plain_count, families }
     }
 }
 
@@ -516,6 +536,62 @@ fn series_hover(s: &part_lib::series::SeriesDef) -> String {
     }
     t.push_str(&format!("\n\n{}", s.checked));
     t
+}
+
+/// Tooltip of a capacitor family's row.
+fn family_hover(f: &part_lib::capfamily::Family) -> String {
+    let v = f.voltages();
+    i18n::trf!(
+        "{} {} ({} {})。{} 個の型番から、耐圧 ({}〜{})・容量・大きさを選べます (部品を選んで、下の欄で切り替えます)",
+        f.maker,
+        f.series,
+        f.kind,
+        f.feature,
+        f.members.len(),
+        part_lib::capfamily::volt_text(v.first().copied().unwrap_or(0.0)),
+        part_lib::capfamily::volt_text(v.last().copied().unwrap_or(0.0))
+    )
+}
+
+/// The voltage, capacitance and case of a capacitor family's part on the library card. Returns the part number to switch to: a
+/// voltage the capacitance is not made at goes to the nearest capacitance there, in the same case if it has one.
+fn cap_family_ui(ui: &mut egui::Ui, f: &part_lib::capfamily::Family, m: &part_lib::capfamily::Member) -> Option<String> {
+    use part_lib::capfamily::{cap_text, volt_text};
+    let mut to = None;
+    ui.small(format!("{} {} {}", f.maker, f.series, f.feature));
+    ui.small(i18n::tr("耐圧"));
+    ui.horizontal_wrapped(|ui| {
+        for v in f.voltages() {
+            if ui.selectable_label(v == m.volts, volt_text(v)).on_hover_text(i18n::tr("定格電圧。かかる電圧より 2 割以上高いものを選びます (タンタルは定格の半分までで使うのが推奨)")).clicked() && v != m.volts {
+                to = f.nearest(v, m.cap_uf, &m.size).map(|x| x.name.clone());
+            }
+        }
+    });
+    ui.small(i18n::trf!("容量 ({} で作られている E6 の値)", volt_text(m.volts)));
+    ui.horizontal_wrapped(|ui| {
+        for c in f.caps(m.volts) {
+            if ui.selectable_label(c == m.cap_uf, cap_text(c)).on_hover_text(i18n::tr("この耐圧で作られている容量。E6 (1・1.5・2.2・3.3・4.7・6.8) の値です")).clicked() && c != m.cap_uf {
+                to = f.nearest(m.volts, c, &m.size).map(|x| x.name.clone());
+            }
+        }
+    });
+    let cases = f.cases(m.volts, m.cap_uf);
+    if cases.len() > 1 {
+        ui.small(i18n::tr("大きさ"));
+        ui.horizontal_wrapped(|ui| {
+            for x in cases {
+                let tip = if f.kind == "積層セラミック" {
+                    i18n::trf!("{}。同じ耐圧と容量でも、大きいほど直流電圧で容量が減りにくくなります (温度補償用 C0G・CH は減りません)", x.name)
+                } else {
+                    i18n::trf!("{}。同じ耐圧と容量でも、大きいほど ESR が低くリップル電流を多く流せます", x.name)
+                };
+                if ui.selectable_label(x.name == m.name, &x.size).on_hover_text(tip).clicked() && x.name != m.name {
+                    to = Some(x.name.clone());
+                }
+            }
+        });
+    }
+    to
 }
 
 /// What a quality mark means, for its tooltip.
@@ -722,6 +798,42 @@ mod drum_tests {
         assert_eq!(super::match_rank("555", "UPW1C221MPD", &["電解コンデンサ"], "許容リップル電流 555 mA rms"), Some(2));
         assert_eq!(super::match_rank("dip-8", "LM358", &["オペアンプ", "DIP-8_W7.62"], ""), Some(1));
         assert_eq!(super::match_rank("555", "LM358", &[], "op amp"), None);
+    }
+}
+
+#[cfg(test)]
+mod cap_family_tests {
+    use super::*;
+
+    /// The capacitor families made from their tables show as one row each (in the list and under the capacitor cell), and their
+    /// card draws with the part's voltage, capacitance and case.
+    #[test]
+    fn a_capacitor_family_is_one_row_with_its_voltage_capacitance_and_case() {
+        let mut e = SchEditor::default();
+        let index = LibIndex::new(&e.library, (0, e.library.len()));
+        let in_family = |i: usize| part_lib::capfamily::member(&e.library[i].name).is_some();
+        let members = (0..e.library.len()).filter(|&i| in_family(i)).count();
+        assert!(members > 800, "{members} capacitor family parts");
+        assert!(index.family_defaults.iter().all(|d| d.is_some()), "every family's default part is in the library");
+        // under the capacitor cell: only the families' default parts
+        let (_, groups) = index.families.iter().find(|(k, _)| *k == Kind::Capacitor).expect("capacitor families");
+        for (_, ids) in groups {
+            for &i in ids.iter().filter(|&&i| in_family(i)) {
+                assert!(index.family_defaults.contains(&Some(i)), "{}", e.library[i].name);
+            }
+        }
+        let k = e.library.iter().position(|d| d.name == "T491B106K016AT").expect("a T491 part");
+        e.lib.open = true;
+        e.basic_open = false;
+        e.choose_library_part(k);
+        let ctx = egui::Context::default();
+        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0))), ..Default::default() }, |ui| {
+            egui::Panel::left("sch_tools").default_size(crate::PANEL_WIDTH).show(ui, |ui| e.side_panel(ui));
+        });
+        out.textures_delta.clear();
+        let (f, m) = part_lib::capfamily::member("T491B106K016AT").unwrap();
+        assert_eq!((m.volts, m.cap_uf), (16.0, 10.0));
+        assert!(f.cases(16.0, 10.0).iter().any(|x| x.name == "T491B106K016AT"));
     }
 }
 

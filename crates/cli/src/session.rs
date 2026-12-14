@@ -77,6 +77,10 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
                                         an electrolytic capacitor's lineup table (one row per part number): lists the rows;
                                         'pick' makes those parts with the series' tables (crates/part-lib/elcaps/), 'write' saves
                                         them into DIR (default: the library)
+  mlcc FILE.pdf|DIR [store=F.mlcc.json]
+                                        Murata's Electrical Characteristics Data of chip ceramic capacitors (a folder: every
+                                        PDF in it): self-resonance, ESR, DC bias at 25/50/100 % of the rating and its fit;
+                                        'store' writes the E6 rows into the series' table (crates/part-lib/mlccs/)
  Several boards in one project
   project new FILE.ccproj               an empty project of several boards (written again if it is there)
   project add FILE.ccproj NAME [SCH.schjson] [board=B.pcbjson] [copies=N]
@@ -467,6 +471,7 @@ impl Session {
             "models" | "murata" => self.models(args),
             "fit" => self.fit(args),
             "lineup" => self.lineup(args),
+            "mlcc" => self.mlcc(args),
             "shape" => self.shape(args),
             "project" => self.project(args),
             "calc" => self.calc(args),

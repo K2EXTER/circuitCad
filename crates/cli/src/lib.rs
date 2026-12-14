@@ -12,6 +12,7 @@ mod design;
 mod fitcmd;
 mod libcmd;
 mod lineupcmd;
+mod mlcccmd;
 mod locuscmd;
 pub mod mcp;
 mod models;

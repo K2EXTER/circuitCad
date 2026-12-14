@@ -1,0 +1,552 @@
+{
+  "analysis": {
+    "ac_ppd": "40",
+    "ac_start": "10",
+    "ac_stop": "100k",
+    "tran_step": "",
+    "tran_stop": "10m",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "12 AC 1"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        24,
+        0
+      ],
+      "refdes": "R1",
+      "rot": 1,
+      "value": "1k"
+    },
+    {
+      "custom": {
+        "glyph": "capacitor",
+        "name": "GRM155R61H105KE05",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "C",
+        "ratings": {
+          "rows": [
+            {
+              "condition": "±10%",
+              "name": "容量",
+              "value": "1µF"
+            },
+            {
+              "condition": "−55〜85 ℃ で ±15 %",
+              "name": "温度特性",
+              "value": "X5R"
+            },
+            {
+              "condition": "直流",
+              "name": "定格電圧",
+              "value": "50 V"
+            },
+            {
+              "condition": "定格の 25 / 50 / 100 % (12.5 / 25 / 50 V)",
+              "name": "DC バイアス",
+              "value": "-81 % / -90 % / -94 %"
+            },
+            {
+              "condition": "自己共振 約 9.26 MHz で",
+              "name": "ESR",
+              "value": "約 15.3 mΩ"
+            },
+            {
+              "name": "ESL",
+              "value": "約 0.295 nH"
+            }
+          ],
+          "v_max": 50.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "DC バイアスは C(V) = C0 × (0.055 + 0.945 / (1 + (V / 4.89 V)²)) を電荷の式にしたもので、データシートの曲線との差は最大 2.9 ポイント (0〜50 V)。AC 解析でも、直流の動作点での容量が使われます。",
+            "ESR と ESL は、データシートの |Z| の曲線のいちばん低い所 (自己共振 約 9.26 MHz で |Z| 約 15.3 mΩ) から決めた一定の値です。実物の ESR は周波数で変わります (低い周波数ほど大きい)。",
+            "容量の許容差 (±10%) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の容量)。温度による変化 (X5R) はモデルに入れていません。",
+            "直流の耐圧を超える電圧は、シミュレーションでは止まりません。定格電圧を守ってください。"
+          ],
+          "name": "GRM155R61H105KE05",
+          "origin": {
+            "kind": "equivalent",
+            "source": "村田製作所 GRM155R61H105KE05 の Electrical Characteristics Data (DC バイアス特性・|Z| と ESR の周波数特性) の図を読み取った値 (2026-12-14)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt GRM155R61H105KE05 1 2\nResr 1 n_esr 15.3m\nLesl n_esr n_c 295p\nC1 n_c 2 Q=1u*(1+V(tol,2))*(0.055*V(n_c,2)+0.945*4.89*atan(V(n_c,2)/4.89))\nVtol tol 2 DC 0\n* spread Vtol -0.1 0.1 容量 (data sheet: ±10 %)\n.ends"
+        }
+      },
+      "footprint": "C_0402_Murata_A",
+      "kind": "Custom",
+      "pos": [
+        36,
+        0
+      ],
+      "refdes": "C1",
+      "rot": 1,
+      "value": "1u"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        48,
+        0
+      ],
+      "refdes": "R2",
+      "rot": 1,
+      "value": "1k"
+    },
+    {
+      "custom": {
+        "glyph": "capacitor",
+        "name": "GRM219R61H105KA73",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "C",
+        "ratings": {
+          "rows": [
+            {
+              "condition": "±10%",
+              "name": "容量",
+              "value": "1µF"
+            },
+            {
+              "condition": "−55〜85 ℃ で ±15 %",
+              "name": "温度特性",
+              "value": "X5R"
+            },
+            {
+              "condition": "直流",
+              "name": "定格電圧",
+              "value": "50 V"
+            },
+            {
+              "condition": "定格の 25 / 50 / 100 % (12.5 / 25 / 50 V)",
+              "name": "DC バイアス",
+              "value": "-40 % / -70 % / -86 %"
+            },
+            {
+              "condition": "自己共振 約 8.55 MHz で",
+              "name": "ESR",
+              "value": "約 12.4 mΩ"
+            },
+            {
+              "name": "ESL",
+              "value": "約 0.347 nH"
+            }
+          ],
+          "v_max": 50.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "DC バイアスは C(V) = C0 × (0.07 + 0.93 / (1 + (V / 14.3 V)²)) を電荷の式にしたもので、データシートの曲線との差は最大 0.9 ポイント (0〜50 V)。AC 解析でも、直流の動作点での容量が使われます。",
+            "ESR と ESL は、データシートの |Z| の曲線のいちばん低い所 (自己共振 約 8.55 MHz で |Z| 約 12.4 mΩ) から決めた一定の値です。実物の ESR は周波数で変わります (低い周波数ほど大きい)。",
+            "容量の許容差 (±10%) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の容量)。温度による変化 (X5R) はモデルに入れていません。",
+            "直流の耐圧を超える電圧は、シミュレーションでは止まりません。定格電圧を守ってください。"
+          ],
+          "name": "GRM219R61H105KA73",
+          "origin": {
+            "kind": "equivalent",
+            "source": "村田製作所 GRM219R61H105KA73 の Electrical Characteristics Data (DC バイアス特性・|Z| と ESR の周波数特性) の図を読み取った値 (2026-12-14)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt GRM219R61H105KA73 1 2\nResr 1 n_esr 12.4m\nLesl n_esr n_c 347p\nC1 n_c 2 Q=1u*(1+V(tol,2))*(0.07*V(n_c,2)+0.93*14.3*atan(V(n_c,2)/14.3))\nVtol tol 2 DC 0\n* spread Vtol -0.1 0.1 容量 (data sheet: ±10 %)\n.ends"
+        }
+      },
+      "footprint": "C_0805_Murata_B",
+      "kind": "Custom",
+      "pos": [
+        60,
+        0
+      ],
+      "refdes": "C2",
+      "rot": 1,
+      "value": "1u"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        72,
+        0
+      ],
+      "refdes": "R3",
+      "rot": 1,
+      "value": "1k"
+    },
+    {
+      "custom": {
+        "glyph": "capacitor",
+        "name": "GRM31CR71H105KA61",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "C",
+        "ratings": {
+          "rows": [
+            {
+              "condition": "±10%",
+              "name": "容量",
+              "value": "1µF"
+            },
+            {
+              "condition": "−55〜125 ℃ で ±15 %",
+              "name": "温度特性",
+              "value": "X7R"
+            },
+            {
+              "condition": "直流",
+              "name": "定格電圧",
+              "value": "50 V"
+            },
+            {
+              "condition": "定格の 25 / 50 / 100 % (12.5 / 25 / 50 V)",
+              "name": "DC バイアス",
+              "value": "-5 % / -24 % / -58 %"
+            },
+            {
+              "condition": "自己共振 約 4.85 MHz で",
+              "name": "ESR",
+              "value": "約 10.5 mΩ"
+            },
+            {
+              "name": "ESL",
+              "value": "約 1.08 nH"
+            }
+          ],
+          "v_max": 50.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "DC バイアスは C(V) = C0 × (0.02 + 0.98 / (1 + (V / 43 V)²)) を電荷の式にしたもので、データシートの曲線との差は最大 2.7 ポイント (0〜50 V)。AC 解析でも、直流の動作点での容量が使われます。",
+            "ESR と ESL は、データシートの |Z| の曲線のいちばん低い所 (自己共振 約 4.85 MHz で |Z| 約 10.5 mΩ) から決めた一定の値です。実物の ESR は周波数で変わります (低い周波数ほど大きい)。",
+            "容量の許容差 (±10%) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の容量)。温度による変化 (X7R) はモデルに入れていません。",
+            "直流の耐圧を超える電圧は、シミュレーションでは止まりません。定格電圧を守ってください。"
+          ],
+          "name": "GRM31CR71H105KA61",
+          "origin": {
+            "kind": "equivalent",
+            "source": "村田製作所 GRM31CR71H105KA61 の Electrical Characteristics Data (DC バイアス特性・|Z| と ESR の周波数特性) の図を読み取った値 (2026-12-14)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt GRM31CR71H105KA61 1 2\nResr 1 n_esr 10.5m\nLesl n_esr n_c 1.08n\nC1 n_c 2 Q=1u*(1+V(tol,2))*(0.02*V(n_c,2)+0.98*43*atan(V(n_c,2)/43))\nVtol tol 2 DC 0\n* spread Vtol -0.1 0.1 容量 (data sheet: ±10 %)\n.ends"
+        }
+      },
+      "footprint": "C_1206_Murata_A",
+      "kind": "Custom",
+      "pos": [
+        84,
+        0
+      ],
+      "refdes": "C3",
+      "rot": 1,
+      "value": "1u"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        0,
+        -5
+      ],
+      "text": "IN"
+    },
+    {
+      "pos": [
+        0,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        24,
+        -5
+      ],
+      "text": "IN"
+    },
+    {
+      "pos": [
+        24,
+        5
+      ],
+      "text": "C1"
+    },
+    {
+      "pos": [
+        36,
+        -5
+      ],
+      "text": "C1"
+    },
+    {
+      "pos": [
+        36,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        48,
+        -5
+      ],
+      "text": "IN"
+    },
+    {
+      "pos": [
+        48,
+        5
+      ],
+      "text": "C2"
+    },
+    {
+      "pos": [
+        60,
+        -5
+      ],
+      "text": "C2"
+    },
+    {
+      "pos": [
+        60,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        72,
+        -5
+      ],
+      "text": "IN"
+    },
+    {
+      "pos": [
+        72,
+        5
+      ],
+      "text": "C3"
+    },
+    {
+      "pos": [
+        84,
+        -5
+      ],
+      "text": "C3"
+    },
+    {
+      "pos": [
+        84,
+        5
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        0,
+        -2
+      ],
+      "b": [
+        0,
+        -5
+      ]
+    },
+    {
+      "a": [
+        0,
+        2
+      ],
+      "b": [
+        0,
+        5
+      ]
+    },
+    {
+      "a": [
+        24,
+        -2
+      ],
+      "b": [
+        24,
+        -5
+      ]
+    },
+    {
+      "a": [
+        24,
+        2
+      ],
+      "b": [
+        24,
+        5
+      ]
+    },
+    {
+      "a": [
+        36,
+        -2
+      ],
+      "b": [
+        36,
+        -5
+      ]
+    },
+    {
+      "a": [
+        36,
+        2
+      ],
+      "b": [
+        36,
+        5
+      ]
+    },
+    {
+      "a": [
+        48,
+        -2
+      ],
+      "b": [
+        48,
+        -5
+      ]
+    },
+    {
+      "a": [
+        48,
+        2
+      ],
+      "b": [
+        48,
+        5
+      ]
+    },
+    {
+      "a": [
+        60,
+        -2
+      ],
+      "b": [
+        60,
+        -5
+      ]
+    },
+    {
+      "a": [
+        60,
+        2
+      ],
+      "b": [
+        60,
+        5
+      ]
+    },
+    {
+      "a": [
+        72,
+        -2
+      ],
+      "b": [
+        72,
+        -5
+      ]
+    },
+    {
+      "a": [
+        72,
+        2
+      ],
+      "b": [
+        72,
+        5
+      ]
+    },
+    {
+      "a": [
+        84,
+        -2
+      ],
+      "b": [
+        84,
+        -5
+      ]
+    },
+    {
+      "a": [
+        84,
+        2
+      ],
+      "b": [
+        84,
+        5
+      ]
+    }
+  ]
+}

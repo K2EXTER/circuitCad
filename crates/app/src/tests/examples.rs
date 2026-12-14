@@ -2237,6 +2237,36 @@ fn write_inductor_sizes_example() {
     std::fs::write(root.join("inductor_sizes.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
 }
 
+/// Generates docs/examples/mlcc_case_sizes.schjson: three Murata GRM 1 uF 50 V ceramics of the bundled table (0402 X5R, 0805 X5R,
+/// 1206 X7R), each charged to 12 V through 1k from a 12 V supply with a 1 V AC on it: the RC corner shows the capacitance
+/// left at 12 V (24 % of the rating): `cargo test -p app write_mlcc_case_sizes_example -- --ignored`
+#[test]
+#[ignore]
+fn write_mlcc_case_sizes_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let part = |name: &str| part_lib::mlcc::bundled_parts().iter().find(|d| d.name == name).unwrap().clone();
+    let mut s = sch_core::Schematic::default();
+    let v = s.add(Kind::VSource, (0, 0), 0);
+    s.components[v].value = "12 AC 1".into();
+    label(&mut s, v, "+", "IN");
+    label(&mut s, v, "-", "GND");
+    for (k, name) in ["GRM155R61H105KE05", "GRM219R61H105KA73", "GRM31CR71H105KA61"].iter().enumerate() {
+        let (x, n) = (24 + k as i32 * 24, k + 1);
+        let r = s.add(Kind::Resistor, (x, 0), 1);
+        s.components[r].value = "1k".into();
+        label(&mut s, r, "1", "IN");
+        label(&mut s, r, "2", &format!("C{n}"));
+        let d = part(name);
+        let c = s.add_custom(d.symbol(), &d.default_value(), &d.footprint_name(), (x + 12, 0), 1);
+        label(&mut s, c, "1", &format!("C{n}"));
+        label(&mut s, c, "2", "GND");
+    }
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { ac_start: "10".into(), ac_stop: "100k".into(), ac_ppd: "40".into(), ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("mlcc_case_sizes.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
 /// Generates docs/examples/reset_circuit.schjson: the auto-reset of an Arduino board. V1 = 5 V supply, V2 = the DTR line of
 /// the USB-serial adapter (high, then low for good at 1 ms), R1 = 10k pull-up of RESET, C1 = 100n coupling DTR to RESET:
 /// `cargo test -p app write_reset_example -- --ignored`
