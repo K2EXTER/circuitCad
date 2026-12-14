@@ -51,6 +51,13 @@ fn r(v: f64) -> String {
     format!("{}Ω", format_value(v))
 }
 
+/// The smallest E6 value (the steps capacitors are sold in) that is not below `v`.
+fn e6_up(v: f64) -> f64 {
+    let dec = 10f64.powf(v.log10().floor());
+    let m = [1.0, 1.5, 2.2, 3.3, 4.7, 6.8, 10.0].into_iter().find(|m| m * dec >= v * (1.0 - 1e-9)).unwrap_or(10.0);
+    parse_value(&format_value(m * dec)).unwrap_or(m * dec)
+}
+
 /// LED current-limiting resistor.
 pub fn led_resistor(vs: f64, vf: f64, i_ma: f64) -> Result<CalcOut, String> {
     let (vs, vf, i) = (pos("電源電圧", vs)?, pos("LEDの順方向電圧", vf)?, pos("電流", i_ma)? / 1000.0);
@@ -455,6 +462,66 @@ pub fn smoothing_cap(vrms: f64, i_ma: f64, freq: f64, ripple: f64) -> Result<Cal
         "コンデンサの容量抜け/ESR の増加 (電解コンデンサの劣化): リップルが増え、後ろの回路が誤動作します。古い機器で最初に壊れやすい部品です。".into(),
         "コンデンサが断線: 平滑されず、脈流 (全波整流の山の連なり) のままになります。".into(),
         "コンデンサのショート: 出力が 0 V になり、ダイオードとトランスに過電流が流れます。".into(),
+    ];
+    Ok(o)
+}
+
+/// LC low-pass filter on a supply line: the capacitor that, with a given inductor, takes `atten_db` off at `f_khz`
+/// (a DC-DC's switching frequency), its resonance, characteristic impedance, Q with the load and the R-C damping that tames it.
+pub fn lc_filter(f_khz: f64, atten_db: f64, l_uh: f64, volts: f64, i_ma: f64) -> Result<CalcOut, String> {
+    use std::f64::consts::PI;
+    let (f, db, l, v, i) = (pos("下げたい周波数", f_khz)? * 1e3, pos("下げたい量", atten_db)?, pos("コイル", l_uh)? * 1e-6, pos("電源の電圧", volts)?, pos("負荷の電流", i_ma)? / 1000.0);
+    if db > 100.0 {
+        return Err("100 dB を超える量は 1 段の LC では無理です (部品と配線の寄生で 60〜80 dB あたりが限界)。2 段にするか、LDO と組み合わせましょう".into());
+    }
+    // Above resonance an LC low-pass is 1 / ((f / f0)^2 - 1): solve for f0.
+    let f0x = f / (10f64.powf(db / 20.0) + 1.0).sqrt();
+    let cx = 1.0 / ((2.0 * PI * f0x).powi(2) * l);
+    let c = e6_up(cx);
+    let f0 = 1.0 / (2.0 * PI * (l * c).sqrt());
+    let real_db = 20.0 * ((f / f0).powi(2) - 1.0).log10();
+    let z0 = (l / c).sqrt();
+    let rl = v / i;
+    let q = rl / z0;
+    // R-C damping across C (Erickson): Cd = n C with n = 4, Rd near its optimum 0.61 Z0.
+    let cd = e6_up(4.0 * c);
+    let rd = e24(0.61 * z0, false);
+    let mut o = CalcOut { primary: Some(format_value(c)), ..Default::default() };
+    o.rows = vec![
+        ("計算上の C".into(), format!("{}F", format_value(cx))),
+        ("使う C (E6, 切り上げ)".into(), format!("{}F", format_value(c))),
+        ("共振周波数 f0".into(), format!("{}Hz", format_value(f0))),
+        (format!("{}Hz で下がる量", format_value(f)), format!("{real_db:.1} dB ({:.4} 倍)", 10f64.powf(-real_db / 20.0))),
+        ("特性インピーダンス Z0 = √(L/C)".into(), r(z0)),
+        ("負荷の抵抗 (電圧 ÷ 電流)".into(), r(rl)),
+        ("共振の Q (負荷だけで)".into(), format!("{q:.1} (山の高さ 約 {:.0} dB)", 20.0 * q.max(1.0).log10())),
+        ("ダンピング (C に並べる)".into(), format!("{}F と {} を直列", format_value(cd), r(rd))),
+        ("コイルの飽和電流".into(), format!("{:.0} mA 以上 (負荷の 1.3 倍)", i_ma * 1.3)),
+    ];
+    o.steps = vec![
+        "LC のローパスは共振周波数 f0 = 1 ÷ (2π√(LC)) より上で 1 ÷ ((f/f0)² − 1) 倍、つまり 10 倍の周波数ごとに 40 dB 下がります".into(),
+        format!("{db} dB は {:.0} 倍なので (f/f0)² = {:.0} + 1、f0 = {}Hz ÷ √{:.0} = {}Hz", 10f64.powf(db / 20.0), 10f64.powf(db / 20.0), format_value(f), 10f64.powf(db / 20.0) + 1.0, format_value(f0x)),
+        format!("C = 1 ÷ ((2π f0)² × L) = 1 ÷ ((2π × {}Hz)² × {}H) = {}F。買いやすい E6 (1・1.5・2.2・3.3・4.7・6.8) の大きいほうに丸めると f0 が下がり、よく下がる側になります", format_value(f0x), format_value(l), format_value(cx)),
+        format!("共振では L と C が打ち消し合い、Q = 負荷の抵抗 ÷ Z0 = {} ÷ {} = {q:.1} 倍に持ち上がります", r(rl), r(z0)),
+        format!("抑えるには C に「4 倍の C と Z0 の約 0.6 倍の抵抗の直列」を並べます (Cd = {}F・Rd = {})。電解コンデンサなら ESR を Rd の代わりにできます", format_value(cd), r(rd)),
+    ];
+    if q > 1.0 {
+        o.cautions.push(format!("共振で f0 ({}Hz) 付近の雑音が約 {:.0} dB 持ち上がります。ダンピングを入れるか、ESR が Z0 くらいの電解コンデンサを並べましょう", format_value(f0), 20.0 * q.log10()));
+    }
+    if f0 < 1e3 {
+        o.cautions.push("f0 が 1 kHz より低いと、負荷の急な変化で電圧が大きく揺れ、L と C も大きくなります。コイルを大きくするか、下げる量を控えめにしましょう".into());
+    }
+    if db > 60.0 {
+        o.cautions.push("60 dB を超えると、コンデンサの ESL やコイルの巻線の容量、配線の結合で、計算ほど下がりません。2 段に分けるのが確実です".into());
+    }
+    o.cautions.push("セラミックコンデンサは DC の電圧で容量が減ります (X5R・X7R の小さいものは半分以下にも)。電圧をかけたときの容量で選びましょう".into());
+    o.cautions.push(format!("コイルの直流抵抗 (DCR) で電圧が下がります: {i_ma} mA × DCR。また、DC-DC の入力に入れるときは、入力が負性抵抗に見えるので発振することがあります"));
+    o.cautions.push("回路図に置いたら、解析の「フィルタの共振の点検」で山の高さとダンピングを、AC 解析で下がり方を確かめられます".into());
+    o.faults = vec![
+        "コイルが飽和 (電流が飽和電流を超える): インダクタンスが急に減り、ほとんど下がらなくなります".into(),
+        "C が断線・容量抜け: f0 が上がり、下げたい周波数でほとんど下がりません".into(),
+        "ダンピングが無い: f0 付近の雑音や負荷の変化で出力がリンギングし、元より悪くなることがあります".into(),
+        "C がショート: 電源が GND に短絡され、コイルと前段に大電流が流れます".into(),
     ];
     Ok(o)
 }
@@ -918,6 +985,23 @@ mod tests {
         assert!(o.rows.iter().any(|(k, v)| k.contains("耐圧") && v.contains("25 V")), "{:?}", o.rows);
         assert!(smoothing_cap(12.0, 150.0, 50.0, 20.0).is_err());
         assert!(!o.faults.is_empty() && !o.cautions.is_empty());
+    }
+
+    #[test]
+    fn lc_filter_takes_the_asked_db_off_and_names_its_resonance() {
+        // 500 kHz down 40 dB with 4.7 uH: f0 = 500k / sqrt(101) = 49.8 kHz, C = 2.18 uF -> 2.2 uF
+        let o = lc_filter(500.0, 40.0, 4.7, 5.0, 500.0).unwrap();
+        let c = parse_value(o.primary.as_deref().unwrap()).unwrap();
+        assert!((c / 2.2e-6 - 1.0).abs() < 1e-6, "{c}");
+        let f0 = 1.0 / (2.0 * std::f64::consts::PI * (4.7e-6 * c).sqrt());
+        let db = 20.0 * ((500e3 / f0).powi(2) - 1.0).log10();
+        assert!(db >= 40.0 && db < 41.0, "{db}");
+        // 10 ohm load on Z0 = 1.46 ohm: Q near 7, so the peak is called out with a damping
+        assert!(o.cautions.iter().any(|c| c.contains("持ち上がります")), "{:?}", o.cautions);
+        assert!(o.rows.iter().any(|(k, v)| k.contains("ダンピング") && v.contains("10uF")), "{:?}", o.rows);
+        assert!(!o.faults.is_empty() && !o.steps.is_empty());
+        assert!(lc_filter(500.0, 120.0, 4.7, 5.0, 500.0).is_err());
+        assert!(lc_filter(500.0, 40.0, 0.0, 5.0, 500.0).is_err());
     }
 
     #[test]

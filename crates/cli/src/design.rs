@@ -41,7 +41,13 @@ const CALCS: &[(&str, &str, &[&str], Run)] = &[
         &["vin_V", "vout_V", "iout_mA", "fsw_kHz", "inductor_ripple_pct", "output_ripple_mV"],
         |v| sim_core::boost_design(v[0], v[1], v[2], v[3], v[4], v[5]),
     ),
-    ("mosfet", "MOSFET switch (dissipation, gate resistor)", &["gate_drive_V", "vth_V", "load_mA", "rds_on_mohm", "load_supply_V"], |v| sim_core::mosfet_switch(v[0], v[1], v[2], v[3], v[4])),
+    (
+        "lc",
+        "capacitor of a supply-line LC low-pass for a frequency and an attenuation, its resonance, Q with the load and damping",
+        &["frequency_kHz", "attenuation_dB", "inductor_uH", "supply_V", "load_mA"],
+        |v| sim_core::lc_filter(v[0], v[1], v[2], v[3], v[4]),
+    ),
+    ("mosfet","MOSFET switch (dissipation, gate resistor)", &["gate_drive_V", "vth_V", "load_mA", "rds_on_mohm", "load_supply_V"], |v| sim_core::mosfet_switch(v[0], v[1], v[2], v[3], v[4])),
     (
         "opamp",
         "feedback resistors of an op-amp amplifier",

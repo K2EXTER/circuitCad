@@ -2,7 +2,7 @@
 //! typical failure patterns, for beginners.
 
 use super::*;
-use sim_core::{boost_design, cooling_design, filter_design, mosfet_switch, opamp_gain, buck_design, battery_life, zener_regulator, divider, fuse_design, heat_design, led_resistor, rc_filter, regulator, smoothing_cap, transistor_switch, CalcOut};
+use sim_core::{boost_design, cooling_design, filter_design, mosfet_switch, opamp_gain, buck_design, battery_life, zener_regulator, divider, fuse_design, heat_design, lc_filter, led_resistor, rc_filter, regulator, smoothing_cap, transistor_switch, CalcOut};
 
 /// One calculator: its title, what it is for, the inputs (label, default, hover help) and the function.
 pub(super) struct Calc {
@@ -15,7 +15,7 @@ pub(super) struct Calc {
 /// The calculators by what they are for (titles of `CALCS`), the order of the drop-down.
 pub(super) const GROUPS: &[(&str, &[&str])] = &[
     ("抵抗の値", &["LEDの電流制限抵抗", "分圧 (抵抗2本で電圧を下げる)", "RCフィルタの抵抗"]),
-    ("電源", &["3端子レギュレータ (78xx) まわり", "整流の平滑コンデンサ", "降圧コンバータのコイルとコンデンサ", "昇圧コンバータのコイルとコンデンサ", "ツェナーダイオードで電圧を一定にする", "電池の持ち時間"]),
+    ("電源", &["3端子レギュレータ (78xx) まわり", "整流の平滑コンデンサ", "降圧コンバータのコイルとコンデンサ", "昇圧コンバータのコイルとコンデンサ", LC_TITLE, "ツェナーダイオードで電圧を一定にする", "電池の持ち時間"]),
     ("スイッチ", &["トランジスタのスイッチ (ベース抵抗)", "MOSFET のスイッチ (発熱とゲート抵抗)"]),
     ("アナログ", &["オペアンプの増幅 (抵抗の値)", FILTER_TITLE]),
     ("熱・保護・基板", &["熱 (温度と放熱板)", "放熱 (損失から、銅の面積と放熱板)", "ヒューズの選び方", "基板の配線の太さ (電流から)"]),
@@ -23,6 +23,8 @@ pub(super) const GROUPS: &[(&str, &[&str])] = &[
 
 /// The filter calculator, which can also put its circuit on the sheet (`filter_place.rs`).
 pub(super) const FILTER_TITLE: &str = "アクティブフィルタ (バターワース・ベッセル・チェビシェフ)";
+
+const LC_TITLE: &str = "電源の LC フィルタ (コイルとコンデンサ)";
 
 pub(super) const CALCS: &[Calc] = &[
     Calc {
@@ -148,6 +150,18 @@ pub(super) const CALCS: &[Calc] = &[
             ("出力電圧のリップル (mV)", "50", "出力に残る細かい波の大きさ (p-p)"),
         ],
         run: |v| boost_design(v[0], v[1], v[2], v[3], v[4], v[5]),
+    },
+    Calc {
+        title: LC_TITLE,
+        about: "電源の線にコイルとコンデンサを入れて、DC-DC のスイッチングの雑音などを下げるときの C を、下げたい周波数と量から決めます。共振の山と、それを抑えるダンピングの部品も出します",
+        inputs: &[
+            ("下げたい周波数 (kHz)", "500", "下げたい雑音の周波数。DC-DC の後ろならスイッチング周波数 (データシートの値)"),
+            ("下げたい量 (dB)", "40", "その周波数で何 dB 下げるか。20 dB = 1/10、40 dB = 1/100。1 段なら 60 dB くらいまで"),
+            ("コイル (µH)", "4.7", "手持ちか選んだコイルのインダクタンス。電源の線なら 1〜22 µH がよく使われます"),
+            ("電源の電圧 (V)", "5", "フィルタを通る電源の電圧 (負荷の抵抗と共振の Q を出すのに使う)"),
+            ("負荷の電流 (mA)", "500", "フィルタを通って負荷に流れる電流の最大値。コイルの飽和電流を決める"),
+        ],
+        run: |v| lc_filter(v[0], v[1], v[2], v[3], v[4]),
     },
     Calc {
         title: "MOSFET のスイッチ (発熱とゲート抵抗)",
