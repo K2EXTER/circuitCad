@@ -449,11 +449,10 @@ mod tests {
         for d in crate::EXAMPLES.iter().filter_map(|(_, t)| serde_json::from_str::<crate::PartDef>(t).ok()).filter(|d| d.name.starts_with("GRM")) {
             assert!(rows.contains(&d.name), "{} is not in mlccs/GRM.mlcc.json", d.name);
         }
-        // the TDK pages stopped answering before the 0805 X8L and 1206 parts: those four CGA files stay parts of their own
-        let cga: Vec<String> = crate::EXAMPLES.iter().filter_map(|(_, t)| serde_json::from_str::<crate::PartDef>(t).ok()).map(|d| d.name).filter(|n| n.starts_with("CGA")).collect();
-        let mut outside: Vec<&String> = cga.iter().filter(|n| !rows.contains(n)).collect();
-        outside.sort();
-        assert_eq!(outside, ["CGA4J1X8L1E475K125AC", "CGA4J1X8L1H105K125AC", "CGA5L1X8L1C106K160AC", "CGA5L1X8L1H225K160AC"]);
+        // every bundled CGA file is a row too (the 0805 and 1206 X8L ones from their own numbers: the TDK pages stopped answering before them)
+        for d in crate::EXAMPLES.iter().filter_map(|(_, t)| serde_json::from_str::<crate::PartDef>(t).ok()).filter(|d| d.name.starts_with("CGA")) {
+            assert!(rows.contains(&d.name), "{} is not in mlccs/CGA.mlcc.json", d.name);
+        }
     }
 
     /// A curve of the model's own shape comes back with its a and V0.
