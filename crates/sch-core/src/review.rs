@@ -1,8 +1,9 @@
 //! Design review (N1): the slips that pass the connection checks but fail on the bench. A part the data sheet asks for is
 //! missing or too small (a regulator's input and output capacitors, a reset pull-up: the part's `companions`), a crystal's two
 //! capacitors do not make its load capacitance (`PartRatings::load_pf`), an LED hangs straight off an IC's output pin, and a
-//! power inlet has no reverse-polarity protection (information only). What a part is comes from its data (companions, glyph,
-//! ratings, pin kinds), never from its name. The findings join the ERC's (`erc_all`).
+//! power inlet has no reverse-polarity protection (information only), and the capacitor on a low-noise regulator's or a
+//! reference's noise pin (SET, NR) is a high-k ceramic (piezoelectric, shrinks under DC) or an electrolytic (leaks). What a
+//! part is comes from its data (companions, glyph, ratings, pin kinds), never from its name. The findings join the ERC's (`erc_all`).
 
 use crate::netlist::{Net, Problem, Severity};
 use crate::{Component, Kind, PinKind, Pt, Schematic};
@@ -185,6 +186,96 @@ pub(crate) fn review_problems(s: &Schematic, nets: &[Net]) -> Vec<Problem> {
     out.extend(crystals(&x));
     out.extend(leds_on_outputs(&x));
     out.extend(power_inlets(&x));
+    out.extend(noise_pins(&x));
+    out
+}
+
+/// The pins whose capacitor sets a regulator's or a reference's noise (LT3045 SET, TPS7A NR/SS, REF50xx TRIM/NR, a BYP pin).
+const NOISE_PINS: [&str; 10] = ["SET", "NR", "NR/SS", "SS/NR", "NR/FB", "TRIM/NR", "BYP", "CBYP", "FILT", "CNR"];
+
+/// What a capacitor is made of, as far as its data says.
+#[derive(Debug, PartialEq)]
+enum Dielectric {
+    /// A class 2 / 3 ceramic (X5R, X7R, Y5V ...): piezoelectric, and loses capacitance under DC.
+    HighK(String),
+    /// An electrolytic: leaks.
+    Electrolytic,
+    /// C0G / NP0 / CH, or a film: fine.
+    Quiet,
+    Unknown,
+}
+
+fn dielectric(c: &Component) -> Dielectric {
+    let Some(sym) = &c.custom else { return Dielectric::Unknown };
+    let rated = sym.ratings.as_ref();
+    if glyph_of(c) == "electrolytic" || rated.is_some_and(|r| r.life.is_some() || r.ripple.is_some()) {
+        return Dielectric::Electrolytic;
+    }
+    let row = rated.and_then(|r| r.rows.iter().find(|q| q.name == "温度特性" || q.name == "誘電体")).map(|q| q.value.trim().to_ascii_uppercase());
+    match row {
+        // EIA class 2 and 3 codes: a letter for the low temperature, a digit for the high one, a letter for the change
+        Some(v) if v.len() == 3 && matches!(v.as_bytes()[0], b'X' | b'Y' | b'Z') && v.as_bytes()[1].is_ascii_digit() => Dielectric::HighK(v),
+        Some(_) => Dielectric::Quiet,
+        None => Dielectric::Unknown,
+    }
+}
+
+/// The capacitor on a regulator's or a reference's noise pin (`NOISE_PINS`): a high-k ceramic turns vibration into voltage and
+/// shrinks under its DC, an electrolytic leaks into the pin; with no capacitor the pin's noise is not filtered at all.
+fn noise_pins(x: &Ctx) -> Vec<Problem> {
+    let mut out = vec![];
+    for c in x.s.components.iter().filter(|c| !c.sim_only && role(c).is_none()) {
+        let Some(sym) = &c.custom else { continue };
+        // a regulator or a reference: it has an output (a flip-flop's SET is no noise pin)
+        let output = sym.pins.iter().any(|p| p.kind == Some(PinKind::PowerOut) || ["OUT", "VOUT", "VO"].contains(&p.name.to_ascii_uppercase().as_str()));
+        if !output {
+            continue;
+        }
+        for p in sym.pins.iter().filter(|p| NOISE_PINS.contains(&p.name.to_ascii_uppercase().as_str())) {
+            let Some(n) = x.net(&c.refdes, &p.number) else { continue };
+            if x.nets[n].pins.len() < 2 || Some(n) == x.gnd {
+                continue;
+            }
+            let at = Ctx::pin_at(c, &p.number).or(Some(c.pos));
+            let where_ = format!("{} の {}", c.refdes, p.name);
+            let caps: Vec<&Component> = x.s.components.iter().filter(|q| role(q) == Some('C') && x.ends(q).is_some_and(|(a, b)| a == n || b == n)).collect();
+            if caps.is_empty() {
+                out.push(Problem::new(
+                    Severity::Info,
+                    format!("{where_} (雑音を決めるピン) にコンデンサがありません (情報)"),
+                    at,
+                    "このピンのコンデンサは、基準の電圧の雑音を低い周波数まで落とすためのものです。無いと、データシートの雑音の値になりません。値と種類はデータシートの推奨に (フィルムか C0G)",
+                ));
+                continue;
+            }
+            for q in caps {
+                let value = if q.value.is_empty() { String::new() } else { format!(" {}", q.value.split_whitespace().next().unwrap_or("")) };
+                match dielectric(q) {
+                    Dielectric::HighK(code) => out.push(Problem::new(
+                        Severity::Warning,
+                        format!("{where_} (雑音を決めるピン) の {}{value} は {code} のセラミックです", q.refdes),
+                        at,
+                        &format!(
+                            "{code} などの高誘電率の積層セラミックは、基板の振動や叩いた音で電圧が出て (圧電の鳴き)、それが出力の雑音になります。DC の電圧で容量も減り、雑音を落とす周波数が上がります。ここには、フィルム (PPS・PEN) か、小さい値なら C0G を使いましょう"
+                        ),
+                    )),
+                    Dielectric::Electrolytic => out.push(Problem::new(
+                        Severity::Warning,
+                        format!("{where_} (雑音を決めるピン) の {}{value} は電解コンデンサです", q.refdes),
+                        at,
+                        "電解コンデンサは漏れ電流が µA ほどあり、温度や時間で変わります。雑音を決めるピンは小さな電流で電圧を作るので、漏れがそのまま出力の電圧のずれと、ゆっくりした揺れになります。フィルム (PPS・PEN) か C0G を使いましょう",
+                    )),
+                    Dielectric::Unknown => out.push(Problem::new(
+                        Severity::Info,
+                        format!("{where_} (雑音を決めるピン) の {}{value} の種類が分かりません (情報)", q.refdes),
+                        at,
+                        "ここには、振動で電圧が出ず (圧電の鳴きが無い)、漏れの少ないフィルム (PPS・PEN) か C0G を使います。X7R・X5R のセラミックや電解コンデンサは避けましょう。ライブラリの C0G の部品に替えると、この情報は消えます",
+                    )),
+                    Dielectric::Quiet => {}
+                }
+            }
+        }
+    }
     out
 }
 
@@ -520,6 +611,55 @@ mod tests {
         wire_pins(&mut s, (tvs, 0), (g, 0));
         wire_pins(&mut s, (tvs, 1), (vin, 0));
         assert!(!msgs(&s).iter().any(|m| m.contains("電源の入口")), "{:?}", msgs(&s));
+    }
+
+    /// The capacitor on an LDO's SET pin: an X7R and an electrolytic are pointed out, a plain one asked about, a C0G passes, and
+    /// a flip-flop's SET (no output) is no noise pin.
+    #[test]
+    fn the_capacitor_on_a_noise_pin_is_checked_by_its_dielectric() {
+        let ldo = part("LDO", "U", vec![pin("1", "IN", PinSide::Left, None), pin("2", "SET", PinSide::Bottom, None), pin("3", "OUT", PinSide::Right, None)], vec![]);
+        let made_of = |code: &str| {
+            let mut c = part("MLCC", "C", vec![pin("1", "1", PinSide::Left, None), pin("2", "2", PinSide::Right, None)], vec![]);
+            c.glyph = "capacitor".into();
+            c.ratings = Some(PartRatings { rows: vec![SpecRow { name: "温度特性".into(), value: code.into(), condition: String::new() }], ..Default::default() });
+            c
+        };
+        let run = |cap: Option<CustomSymbol>, flip_flop: bool| {
+            let mut sym = ldo.clone();
+            if flip_flop {
+                sym.pins[2].name = "Q".into();
+            }
+            let mut s = Schematic::default();
+            let u = s.add_custom(sym, "LDO", "SOT", (20, 20), 0);
+            let c = match cap {
+                Some(c) => s.add_custom(c, "MLCC", "0805", (20, 50), 1),
+                None => s.add(Kind::Capacitor, (20, 50), 1),
+            };
+            s.components[c].value = "4.7u".into();
+            let g = s.add(Kind::Ground, (20, 80), 0);
+            wire_pins(&mut s, (u, 1), (c, 0));
+            wire_pins(&mut s, (c, 1), (g, 0));
+            erc(&s).into_iter().filter(|p| p.message.contains("雑音を決めるピン")).map(|p| (p.severity, p.message)).collect::<Vec<_>>()
+        };
+        let x7r = run(Some(made_of("X7R")), false);
+        assert!(matches!(&x7r[..], [(Severity::Warning, m)] if m.contains("U1 の SET") && m.contains("4.7u は X7R")), "{x7r:?}");
+        let mut elec = made_of("");
+        elec.glyph = "electrolytic".into();
+        elec.ratings = None;
+        assert!(matches!(&run(Some(elec), false)[..], [(Severity::Warning, m)] if m.contains("電解")));
+        assert!(matches!(&run(None, false)[..], [(Severity::Info, m)] if m.contains("種類が分かりません")));
+        assert!(run(Some(made_of("C0G")), false).is_empty());
+        assert!(run(Some(made_of("X7R")), true).is_empty(), "no output: not a regulator");
+        assert!(run(Some(made_of("np0")), false).is_empty());
+    }
+
+    /// The sample low_noise_parts: the X7R on LT3045's SET and the electrolytic on REF5025's TRIM/NR, nothing about the outputs.
+    #[test]
+    fn the_low_noise_sample_points_at_its_two_noise_capacitors() {
+        let s: Schematic = serde_json::from_str(include_str!("../../../docs/examples/low_noise_parts.schjson")).unwrap();
+        let found: Vec<String> = erc(&s).into_iter().filter(|p| p.message.contains("雑音を決めるピン")).map(|p| p.message).collect();
+        assert_eq!(found.len(), 2, "{found:?}");
+        assert!(found[0].contains("U1 の SET") && found[0].contains("X7R") && found[1].contains("U2 の TRIM/NR") && found[1].contains("電解"), "{found:?}");
     }
 
     #[test]

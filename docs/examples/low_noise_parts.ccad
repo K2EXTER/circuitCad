@@ -1,0 +1,30 @@
+# 低ノイズの部品の選び方のサンプル: 雑音を決めるピンのコンデンサの種類を、設計レビュー (ERC の下) が点検する
+#  - U1 (LT3045) の SET の C1 は X7R の積層セラミック → 振動で電圧が出て (圧電の鳴き)、DC の電圧で容量も減る
+#  - U2 (REF5025) の TRIM/NR の C3 は電解コンデンサ → 漏れ電流が出力のずれと、ゆっくりした揺れになる
+#  - 出力の C2・C4 は雑音を決めるピンではないので、X7R や種類の分からないコンデンサでも何も言わない
+#  - 直し方: C1・C3 をフィルム (PPS・PEN) か、小さい値なら C0G に替える
+# Build: cargo run -p cli -- --lib <a folder with only the bundled parts> docs/examples/low_noise_parts.ccad
+new
+add V 5 as=V1
+add LT3045 as=U1
+add R 33.2k as=R1
+add GRM21BR71C475KE51 as=C1
+add C 10u as=C2
+add R 330 as=RL1
+add R 100k as=R2
+add REF5025 as=U2
+add CT_10u_16V as=C3
+add C 10u as=C4
+add R 25k as=RL2
+net VIN V1.+ U1.IN U1.EN/UV U1.PGFB U2.VIN
+net SET U1.SET R1.1 C1.1
+net V33 U1.OUT U1.OUTS C2.1 RL1.1 R2.2
+# PG (パワーグッド) はオープンコレクタ: 100 kΩ で V33 へ引き上げる
+net PG U1.PG R2.1
+net NR U2.TRIM/NR C3.1
+net REF U2.VOUT C4.1 RL2.1
+net GND V1.- U1.GND U1.ILIM R1.2 C1.2 C2.2 RL1.2 C3.2 C4.2 RL2.2 U2.GND
+# 1・8 ピン (DNC) は工場の試験用、7 ピンは NC: つながない (データシート)
+nc U2.TEMP U2.1 U2.7 U2.8
+tidy
+save docs/examples/low_noise_parts.schjson

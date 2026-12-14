@@ -156,6 +156,10 @@ fn windows(app: &mut App, a: &Args) {
         app.sch.open_pins();
     }
     tidy(app, a);
+    // --erc: the ERC (and the design review) run, its findings listed under the button
+    if a.has("--erc") {
+        app.sch.run_act(crate::actions::Act::Erc);
+    }
     // --adc-measures: the table of what the ADCs measure, worked out
     if a.has("--adc-measures") {
         app.sch.open_adc_measures();
