@@ -159,7 +159,7 @@ mod tests {
         assert_eq!(t.caps(16.0), [1.0, 1.5, 2.2, 3.3, 4.7, 6.8, 10.0, 15.0, 22.0, 33.0, 47.0, 68.0, 100.0, 150.0, 220.0]);
         assert!(t.cases(16.0, 10.0).len() >= 2, "10 µF 16 V comes in more than one case");
         // a voltage the capacitance is not made at: the nearest capacitance there
-        assert_eq!(t.nearest(50.0, 100.0, "").map(|m| m.cap_uf), Some(10.0), "the largest of 50 V in the cases A to D");
+        assert_eq!(t.nearest(50.0, 100.0, "").map(|m| m.cap_uf), Some(22.0), "the largest of 50 V (the X case)");
         for f in bundled() {
             for m in &f.members {
                 assert!(elcap::is_e6(m.cap_uf) || f.kind == "タンタル" || elcap::Series::named(&f.series).is_some_and(|s| s.bundle.iter().any(|b| b.eq_ignore_ascii_case(&m.name))), "{} {}", m.name, m.cap_uf);

@@ -302,8 +302,12 @@ mod tests {
         // ±20 %, and a part the table does not have
         assert!(make(&s, "T491B226M016AT").unwrap().sim.unwrap().text.contains("* spread C1 17.6u 26.4u"));
         assert!(make(&s, "T491B227K016AT").is_err());
-        // a case without its lands in the series' table
-        assert!(make(&s, "T491X107K010AT").is_err());
+        // a case without its lands in the series' table (the data sheet's Table 2 has no E)
+        assert!(make(&s, "T491E108K004AT").is_err());
+        // the low-profile and tall cases have them
+        let x = make(&s, "T491X337K004AT").unwrap();
+        assert_eq!(x.footprint_name.as_deref(), Some("CT_7343-43"));
+        assert_eq!(make(&s, "T491T226K004AT").unwrap().footprint_name.as_deref(), Some("CT_3528-12"));
     }
 
     /// The bundled T491 parts are what `make` writes. To write them again after a change:
