@@ -232,6 +232,9 @@ impl SchEditor {
                 });
             };
             egui::ScrollArea::vertical().max_height(list_height).auto_shrink([false, true]).show(ui, |ui| {
+                // a long row (a capacitor family's "CGA X8R・X8L 積層セラミック … 16V 10µF") ends in "…" at the edge: a row does not
+                // wrap, and the list would otherwise grow wider than the panel (the hover has the whole name)
+                ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
                 let sel = |i: usize| self.tool == Tool::Place && self.place_lib == Some(i);
                 if !filtering {
                     for (title, ids, tip) in [("★ お気に入り", &favs, "☆ を押した部品"), ("最近使った部品", &recents, "最近置いた部品 (新しい順)")] {
@@ -864,10 +867,14 @@ mod cap_family_tests {
         e.basic_open = false;
         e.choose_library_part(k);
         let ctx = egui::Context::default();
+        crate::startup::install_japanese_font(&ctx);
+        let mut width = 0.0;
         let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0))), ..Default::default() }, |ui| {
-            egui::Panel::left("sch_tools").default_size(crate::PANEL_WIDTH).show(ui, |ui| e.side_panel(ui));
+            width = egui::Panel::left("sch_tools").default_size(crate::PANEL_WIDTH).show(ui, |ui| e.side_panel(ui)).response.rect.width();
         });
         out.textures_delta.clear();
+        // the family's row in the opened category ("T491 タンタル … 16V 10µF ◎") ends in "…" rather than widening the panel
+        assert!(width <= crate::PANEL_WIDTH + 0.5, "the panel grew to {width}");
         let (f, m) = part_lib::capfamily::member("T491B106K016AT").unwrap();
         assert_eq!((m.volts, m.cap_uf), (16.0, 10.0));
         assert!(f.cases(16.0, 10.0).iter().any(|x| x.name == "T491B106K016AT"));
