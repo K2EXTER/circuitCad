@@ -677,3 +677,113 @@ fn a_pour_of_another_net_keeps_its_clearance_from_the_fillets_and_follows_their_
     let near_old = old.iter().flat_map(|s| s.outer.iter().chain(s.holes.iter().flatten())).map(|&p| to_patch(p)).fold(f64::MAX, f64::min);
     assert!(near_old < c - 0.02, "{near_old}");
 }
+
+/// A wide track that comes into the side of a tall, narrow pad from a through-hole pad, while a thin branch leaves the same point for
+/// another pad: the round end of the wide track is still cut back to the far face of the pad (the branch does not stop it).
+#[test]
+fn a_wide_track_is_cut_at_the_far_face_even_when_a_thin_branch_leaves_the_same_point() {
+    let mut b = Board::new("t", 40.0, 30.0);
+    let mut tht = Pad::new(Point::new(5.0, 5.0), PadShape::Circle { d: 1.85 }, Some(1.0), Side::Top);
+    tht.net = "A".into();
+    b.pads.push(tht);
+    // an inductor's pad, 0.8 wide (along the track) and 2.8 tall
+    let mut l = Pad::new(Point::new(9.0, 5.77), PadShape::RoundRect { w: 0.8, h: 2.8, r: 0.25 }, None, Side::Top);
+    l.net = "A".into();
+    b.pads.push(l);
+    let mut c = Pad::new(Point::new(9.0, 8.5), PadShape::RoundRect { w: 1.3, h: 0.6, r: 0.25 }, None, Side::Top);
+    c.net = "A".into();
+    b.pads.push(c);
+    b.tracks.push(trk((5.0, 5.0), (5.77, 5.77), 1.7));
+    b.tracks.push(trk((5.77, 5.77), (9.0, 5.77), 1.7));
+    b.tracks.push(trk((9.0, 5.77), (9.0, 8.5), 0.25));
+    let f = finished(&b).unwrap();
+    // the pad's far face is at x = 9.4: no copper of the wide track reaches past it
+    let right = f.board.tracks.iter().filter(|t| t.width > 1.0).map(|t| t.a.x.max(t.b.x) + t.width / 2.0).fold(f64::MIN, f64::max);
+    assert!((right - 9.4).abs() < 1e-6, "the wide track's round end reaches x = {right:.3}");
+    // the branch is kept where it was
+    assert!(f.board.tracks.iter().any(|t| t.width < 0.3 && t.a == Point::new(9.0, 5.77)));
+    assert!(ratsnest(&f.board).is_empty(), "still connected");
+    assert!(drc::check(&f.board).is_empty(), "{:?}", drc::check(&f.board));
+}
+
+/// A track that starts on a round pad but not at its centre (drawn from the pad's edge, off its middle) still gets a teardrop: its sides
+/// are the tangents to the pad's circle, and nothing of it lies outside the circle and the track's widening.
+#[test]
+fn a_track_that_starts_off_the_centre_of_a_round_pad_gets_a_teardrop() {
+    for (start, label) in [((5.5, 5.2), "past the centre"), ((4.8, 4.75), "before the centre")] {
+        let mut b = Board::new("t", 40.0, 30.0);
+        let mut tht = Pad::new(Point::new(5.0, 5.0), PadShape::Circle { d: 2.0 }, Some(1.0), Side::Top);
+        tht.net = "A".into();
+        b.pads.push(tht);
+        pad_sized(&mut b, 15.0, start.1, "A", 1.0);
+        b.tracks.push(trk(start, (15.0, start.1), 0.25));
+        let f = finished(&b).unwrap();
+        let near: Vec<&Patch> = f.patches.iter().filter(|p| p.outline.iter().all(|q| q.x < 10.0)).collect();
+        assert_eq!(near.len(), 1, "{label}: one teardrop at the round pad");
+        let o = &near[0].outline;
+        // nothing reaches further than the end of the widening: half the pad's diameter (1 mm) beyond the circle's edge at x = 6
+        assert!(o.iter().all(|q| q.x <= 5.0 + 1.0 + 1.0 + 0.05), "{label}: {o:?}");
+        // just outside the circle the teardrop is wider than the track (0.25): copper 0.2 from the track's line on both sides
+        let x = 5.0 + 1.05;
+        assert!(crate::geom::inside_polygon(o, Point::new(x, start.1 + 0.2)) && crate::geom::inside_polygon(o, Point::new(x, start.1 - 0.2)), "{label}: {o:?}");
+        assert!(drc::check(&f.board).is_empty(), "{label}: {:?}", drc::check(&f.board));
+    }
+}
+
+/// A track that ends on a pad near its edge, so that its round end would stick out of the pad: the end is made flat (the track is
+/// shortened by the radius of its round end and a rectangle fills back to where it ended), so no copper is outside the pad beyond the
+/// end and nothing is added.
+#[test]
+fn the_round_end_of_a_track_that_would_stick_out_of_its_pad_is_made_flat() {
+    let mut b = Board::new("t", 40.0, 30.0);
+    let mut p = Pad::new(Point::new(10.0, 5.0), PadShape::RoundRect { w: 1.0, h: 1.0, r: 0.25 }, None, Side::Top);
+    p.net = "A".into();
+    b.pads.push(p);
+    pad_sized(&mut b, 15.0, 5.3, "A", 1.0);
+    // 0.5 wide, 0.3 off the pad's middle: the round end at x = 10.3 would reach y = 5.55, past the pad's edge at 5.5
+    b.tracks.push(trk((15.0, 5.3), (10.3, 5.3), 0.5));
+    let f = finished(&b).unwrap();
+    let t = f.board.tracks.iter().find(|t| (t.width - 0.5).abs() < 1e-9).unwrap();
+    let left = t.a.x.min(t.b.x);
+    assert!((left - (10.3 + 0.24)).abs() < 1e-6, "the track is shortened by the radius of its end less 0.01: {left}");
+    let rect = f.patches.iter().find(|p| p.outline.iter().any(|q| (q.x - 10.3).abs() < 1e-6)).expect("the flat end");
+    // as wide as the track, from where it ended
+    assert!(rect.outline.iter().all(|q| q.x >= 10.3 - 1e-6 && (q.y - 5.3).abs() <= 0.25 + 1e-6), "{:?}", rect.outline);
+    assert!(crate::geom::signed_area(&rect.outline) > 0.0, "counter-clockwise like the other patches");
+    assert!(ratsnest(&f.board).is_empty() && drc::check_final(&b).is_empty());
+    // a round end that lies within its pad is left round
+    let mut c = Board::new("t", 40.0, 30.0);
+    let mut q = Pad::new(Point::new(10.0, 5.0), PadShape::Rect { w: 1.5, h: 1.5 }, None, Side::Top);
+    q.net = "A".into();
+    c.pads.push(q);
+    pad_sized(&mut c, 15.0, 5.0, "A", 1.0);
+    c.tracks.push(trk((15.0, 5.0), (10.0, 5.0), 0.25));
+    let g = finished(&c).unwrap();
+    assert!(g.board.tracks.iter().any(|t| t.a == Point::new(10.0, 5.0) || t.b == Point::new(10.0, 5.0)));
+}
+
+/// A track that leaves a rectangular pad at a slant: the teardrop is the hull of the pad's edge near the exit and the track, so it is
+/// convex (a base across the track used to poke out past the pad's edge as two arrow points).
+#[test]
+fn a_teardrop_at_a_slant_from_a_rectangular_pad_is_convex() {
+    let mut b = Board::new("t", 40.0, 30.0);
+    let mut l = Pad::new(Point::new(25.0, 5.77), PadShape::RoundRect { w: 0.8, h: 2.8, r: 0.25 }, None, Side::Top);
+    l.net = "A".into();
+    b.pads.push(l);
+    let mut s = Pad::new(Point::new(21.0, 3.0), PadShape::Rect { w: 1.5, h: 1.5 }, None, Side::Top);
+    s.net = "A".into();
+    b.pads.push(s);
+    b.tracks.push(trk((21.0, 3.0), (25.0, 5.77), 0.7));
+    let f = finished(&b).unwrap();
+    assert!(f.patches.len() >= 2, "a teardrop at each pad: {}", f.patches.len());
+    for p in &f.patches {
+        let o = &p.outline;
+        let n = o.len();
+        let turns_left = (0..n).all(|k| {
+            let (a, b2, c) = (o[k], o[(k + 1) % n], o[(k + 2) % n]);
+            (b2.x - a.x) * (c.y - b2.y) - (b2.y - a.y) * (c.x - b2.x) >= -1e-9
+        });
+        assert!(turns_left, "not convex: {o:?}");
+    }
+    assert!(drc::check_final(&b).is_empty(), "{:?}", drc::check_final(&b));
+}

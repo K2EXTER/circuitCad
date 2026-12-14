@@ -591,8 +591,16 @@ fn holder(board: &Board, p: Point, side: Side, (ux, uy): (f64, f64)) -> Option<(
         let (w, h) = q.shape.size();
         if (q.drill.is_some() || q.side == side) && (p.x - q.pos.x).abs() <= w / 2.0 + 1e-6 && (p.y - q.pos.y).abs() <= h / 2.0 + 1e-6 {
             if !q.shape.is_rectangular() {
-                // a round end has no flat edge to match: the teardrop starts at the centre, as wide as the pad is
-                return (p.dist(q.pos) < 0.05).then_some((w.min(h), 0.0, true, 0.0));
+                // a round end has no flat edge to match: the teardrop starts across the pad's middle (at the foot of the
+                // centre on the track's line, `exit` along the track from its end; behind the end when the track starts past
+                // the centre), as wide as the pad is. `off`: how far the centre is to the left of the track's line.
+                let d = w.min(h);
+                if p.dist(q.pos) > d / 2.0 + 1e-6 {
+                    continue;
+                }
+                let foot = (q.pos.x - p.x) * ux + (q.pos.y - p.y) * uy;
+                let off = (q.pos.x - p.x) * -uy + (q.pos.y - p.y) * ux;
+                return Some((d, foot, true, off));
             }
             let exit = |half: f64, off: f64, u: f64| if u.abs() > 1e-9 { (half * u.signum() - off) / u } else { f64::INFINITY };
             let (tx, ty) = (exit(w / 2.0, p.x - q.pos.x, ux), exit(h / 2.0, p.y - q.pos.y, uy));
@@ -620,6 +628,10 @@ fn pad_taper(board: &Board, i: usize, is_a: bool) -> Option<Edit> {
     if dw <= MIN_STEP {
         return None;
     }
+    // on a round pad the track's line must cross the pad with room for the track on both sides of it
+    if round && off.abs() + t.width / 2.0 > top / 2.0 - MIN_STEP / 2.0 {
+        return None;
+    }
     // another track leaves the same place: two teardrops would pile up into a lump
     let crowded = board.tracks.iter().enumerate().any(|(k, u)| k != i && u.side == t.side && (u.a.dist(v) < top || u.b.dist(v) < top));
     if crowded {
@@ -630,14 +642,18 @@ fn pad_taper(board: &Board, i: usize, is_a: bool) -> Option<Edit> {
     // short track (such as the lead the router makes) gets a shorter, steeper teardrop rather than none.
     let far_on_pad = holder(board, far, t.side, (-ux, -uy)).is_some();
     let limit = if far_on_pad { len / 2.0 } else { len - 0.05 };
-    let full = dw * 1.5;
-    let ramp = if far_on_pad { full } else { full.min(limit - exit) };
-    if exit + ramp > limit + 1e-9 || ramp < full.min((dw * 0.3).max(0.15)) {
+    // on a round pad the ramp is measured from the middle of the pad (the foot of its centre): through the pad (`out`, where the
+    // track's line leaves the circle) and then at most half the pad's diameter beyond it, so a big pad does not get a long tail
+    let out = if round { ((top / 2.0).powi(2) - off * off).max(0.0).sqrt() } else { 0.0 };
+    let beyond = if round { dw.min(top * 0.5) } else { dw * 1.5 };
+    let full = out + beyond;
+    let ramp = full.min(limit - exit);
+    if exit + ramp > limit + 1e-9 || ramp - out < beyond.min((dw * 0.3).max(0.15)) || exit + ramp < 0.05 {
         return None;
     }
     // the pieces that go into the tracks are centred on the track, so their base is only as wide as the pad is on both
     // sides of the track (the live polygon is centred on the pad)
-    let base = if round { top } else { (top - 2.0 * off.abs()).max(t.width + MIN_STEP) };
+    let base = (top - 2.0 * off.abs()).max(t.width + MIN_STEP);
     let dwp = base - t.width;
     let n = ((dwp / BAKE_STEP).ceil() as usize).max(2);
     let at = |s: f64| Point::new(v.x + ux * s, v.y + uy * s);
@@ -655,14 +671,39 @@ fn pad_taper(board: &Board, i: usize, is_a: bool) -> Option<Edit> {
     // live: the polygon. On a round end the sides are the tangents from the edges of the track to the pad's circle;
     // at a flat edge it is a smooth band from the length of the edge to the track's width.
     let (outline, stop) = if round {
+        // in the frame of the foot of the centre (x along the track, y to its left): the centre is at (0, off). The track's line
+        // leaves the circle at `out`; at the end of the ramp the sides of the track meet the tangents to the circle.
         let r = top / 2.0;
-        let lp = r + dw;
+        let lp = ramp;
         let (qx, qy) = (lp + 0.02, t.width / 2.0);
-        let th = qy.atan2(qx) + (r / qx.hypot(qy)).acos();
-        let (tx, ty) = (r * th.cos(), r * th.sin());
+        // the tangent point from (qx, side * qy), on the outer side of the circle
+        let tangent = |side: f64| {
+            let (dx, dy) = (qx, side * qy - off);
+            let th = dy.atan2(dx) + side * (r / dx.hypot(dy)).min(1.0).acos();
+            (r * th.cos(), off + r * th.sin())
+        };
+        let ((ax, ay), (bx, by)) = (tangent(-1.0), tangent(1.0));
         let (nx, ny) = (-uy, ux);
-        let pt = |x: f64, y: f64| Point::new(v.x + ux * x + nx * y, v.y + uy * x + ny * y);
-        (vec![pt(0.0, 0.0), pt(tx, -ty), pt(qx, -qy), pt(qx, qy), pt(tx, ty)], lp)
+        let f = Point::new(v.x + ux * exit, v.y + uy * exit);
+        let pt = |x: f64, y: f64| Point::new(f.x + ux * x + nx * y, f.y + uy * x + ny * y);
+        (vec![pt(0.0, off), pt(ax, ay), pt(qx, -qy), pt(qx, qy), pt(bx, by)], exit + lp)
+    } else if ux.abs() > 1e-6 && uy.abs() > 1e-6 {
+        // leaving a rectangular pad at a slant: a base across the track would poke out past the pad's edge with its corners. The
+        // teardrop is the hull of the pad and the track's two edges at the end of the ramp: its sides are the lines from there that
+        // just touch the pad, like on a round pad.
+        let pad = board.pads.iter().find(|q| (q.drill.is_some() || q.side == t.side) && q.shape.contains(v.x - q.pos.x, v.y - q.pos.y, -1e-6))?;
+        let s = exit + ramp + 0.02;
+        let (nx, ny) = (-uy, ux);
+        let h = t.width / 2.0;
+        // only the part of the pad's outline near where the track leaves it: the hull of a whole long pad would be a wide fan
+        let e = Point::new(v.x + ux * exit, v.y + uy * exit);
+        let reach = h + 0.6 * ramp;
+        let mut pts: Vec<Point> = pad_points(pad).into_iter().filter(|p| p.dist(e) <= reach).collect();
+        if pts.len() < 2 {
+            return None;
+        }
+        pts.extend([Point::new(v.x + ux * s - nx * h, v.y + uy * s - ny * h), Point::new(v.x + ux * s + nx * h, v.y + uy * s + ny * h)]);
+        (hull(pts), exit + ramp)
     } else {
         (band_off(v, (ux, uy), exit - 0.05, exit + ramp + 0.02, (exit, exit + ramp), (top, t.width), (off, 0.0)), exit + ramp)
     };
@@ -672,6 +713,56 @@ fn pad_taper(board: &Board, i: usize, is_a: bool) -> Option<Edit> {
         patch: Patch { side: t.side, outline, track: i },
     });
     Some(Edit { trims: vec![(i, is_a, at(exit + ramp))], pieces, patch: None, live, kind: Kind::Taper, touches: vec![i] })
+}
+
+/// The outline of a rectangular pad as points about 0.02 mm apart, its rounded corners as short runs of points (for [`hull`]).
+fn pad_points(q: &Pad) -> Vec<Point> {
+    let (w, h) = q.shape.size();
+    let r = q.shape.corner_radius().min(w / 2.0).min(h / 2.0);
+    let (cx, cy) = (w / 2.0 - r, h / 2.0 - r);
+    let mut out = vec![];
+    let corners = [(1.0, 1.0, 0.0), (-1.0, 1.0, 90.0), (-1.0, -1.0, 180.0), (1.0, -1.0, 270.0)];
+    for (n, &(sx, sy, a0)) in corners.iter().enumerate() {
+        for k in 0..=6 {
+            let a = (a0 + 15.0 * k as f64).to_radians();
+            out.push(Point::new(q.pos.x + sx * cx + r * a.cos(), q.pos.y + sy * cy + r * a.sin()));
+        }
+        // the flat side to the next corner
+        let from = *out.last().unwrap();
+        let (nx, ny, na) = corners[(n + 1) % 4];
+        let a = na.to_radians();
+        let to = Point::new(q.pos.x + nx * cx + r * a.cos(), q.pos.y + ny * cy + r * a.sin());
+        let steps = (from.dist(to) / 0.02).ceil() as usize;
+        out.extend((1..steps).map(|k| {
+            let f = k as f64 / steps as f64;
+            Point::new(from.x + (to.x - from.x) * f, from.y + (to.y - from.y) * f)
+        }));
+    }
+    out
+}
+
+/// The convex hull of the points, counter-clockwise (the monotone chain).
+fn hull(mut pts: Vec<Point>) -> Vec<Point> {
+    pts.sort_by(|a, b| a.x.total_cmp(&b.x).then(a.y.total_cmp(&b.y)));
+    let cross = |o: Point, a: Point, b: Point| (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    let mut lower: Vec<Point> = vec![];
+    for &p in &pts {
+        while lower.len() >= 2 && cross(lower[lower.len() - 2], lower[lower.len() - 1], p) <= 1e-12 {
+            lower.pop();
+        }
+        lower.push(p);
+    }
+    let mut upper: Vec<Point> = vec![];
+    for &p in pts.iter().rev() {
+        while upper.len() >= 2 && cross(upper[upper.len() - 2], upper[upper.len() - 1], p) <= 1e-12 {
+            upper.pop();
+        }
+        upper.push(p);
+    }
+    lower.pop();
+    upper.pop();
+    lower.extend(upper);
+    lower
 }
 
 /// A track that comes straight into one face of a pad that is deeper than the track is wide (across the track) but shallower than half
@@ -697,9 +788,15 @@ fn pad_clip(board: &Board, i: usize, is_a: bool) -> Option<Edit> {
     if off_across + r > across / 2.0 + 1e-9 {
         return None;
     }
-    // the end of the copper, not a joint with another piece of track (the base of a teardrop that was baked into the tracks): finishing twice
-    // is the same as once
-    if board.tracks.iter().enumerate().any(|(k, u)| k != i && u.side == t.side && (u.a.dist(v) < 0.02 || u.b.dist(v) < 0.02)) {
+    // the end of the copper, not a joint with another piece of track that goes on in the same line (the base of a teardrop that was baked
+    // into the tracks): finishing twice is the same as once. A track that leaves the same point to the side (a thin branch to another pad)
+    // does not stop the cut: the pad joins the two anyway.
+    let in_line = |u: &Track| {
+        let other = if u.a.dist(v) < 0.02 { u.b } else { u.a };
+        let (ox, oy, ol) = unit(v, other);
+        ol < 1e-9 || (ox * ux + oy * uy).abs() > 0.9999
+    };
+    if board.tracks.iter().enumerate().any(|(k, u)| k != i && u.side == t.side && (u.a.dist(v) < 0.02 || u.b.dist(v) < 0.02) && in_line(u)) {
         return None;
     }
     // how far the pad's far face (the one the round end points at) is from the track's end
@@ -1117,6 +1214,69 @@ fn plan_one(board: &Board, opts: &SmoothOptions, only: Option<&[usize]>, live: b
     edits
 }
 
+/// Where the round end of a track lies on a pad but sticks out of it (a wide track ending on a narrow pad, a track that ends near the
+/// pad's edge), the end is made flat instead: the track is shortened by the radius of its round end and a rectangle as wide as the track
+/// fills the stretch back to where the track ended. The copper is the track's own less the half disc beyond its end, so nothing comes
+/// nearer to other copper. Only the board's own tracks (`0..first_piece`; the pieces the finish added end where it chose); not where
+/// another track leaves the end on the side the round end was (the joint needs it) or goes on in the same line. `on(i)`: is the
+/// finish of the track's net on. Returns the rectangles.
+fn flat_ends(new: &mut Board, first_piece: usize, on: impl Fn(usize) -> bool) -> Vec<Patch> {
+    // how far (mm) the shortened track still reaches onto the pad past the flat end's line, so that it stays joined to the pad
+    const OVERLAP: f64 = 0.01;
+    let mut out = vec![];
+    for i in 0..first_piece.min(new.tracks.len()) {
+        if !on(i) {
+            continue;
+        }
+        for is_a in [true, false] {
+            let t = &new.tracks[i];
+            let (v, far) = if is_a { (t.a, t.b) } else { (t.b, t.a) };
+            let (ux, uy, len) = unit(v, far);
+            let r = t.width / 2.0;
+            if len < r + 0.05 {
+                continue;
+            }
+            // the pad the end lies on, well inside (the shortened track must still touch it)
+            let Some(pad) = new.pads.iter().find(|q| (q.drill.is_some() || q.side == t.side) && q.shape.contains(v.x - q.pos.x, v.y - q.pos.y, 2.0 * OVERLAP)) else { continue };
+            // does the half disc beyond the end stick out of the pad?
+            let sticks_out = (0..=12).any(|k| {
+                let a = std::f64::consts::PI * (k as f64 / 12.0 - 0.5);
+                let (c, s) = (a.cos(), a.sin());
+                // along -u (beyond the end) turned by a
+                let (dx, dy) = (-ux * c + uy * s, -uy * c - ux * s);
+                !pad.shape.contains(v.x + dx * r - pad.pos.x, v.y + dy * r - pad.pos.y, 0.0)
+            });
+            if !sticks_out {
+                continue;
+            }
+            let joint = new.tracks.iter().enumerate().any(|(k, u)| {
+                if k == i || u.side != t.side || (u.a.dist(v) > 0.02 && u.b.dist(v) > 0.02) {
+                    return false;
+                }
+                let other = if u.a.dist(v) <= 0.02 { u.b } else { u.a };
+                let (ox, oy, ol) = unit(v, other);
+                let along = -(ox * ux + oy * uy);
+                ol < 1e-9 || along > 0.1 || along < -0.9999
+            });
+            if joint {
+                continue;
+            }
+            let cut = r - OVERLAP;
+            let at = |s: f64| Point::new(v.x + ux * s, v.y + uy * s);
+            let (nx, ny) = (-uy, ux);
+            let corner = |s: f64, l: f64| Point::new(v.x + ux * s + nx * l, v.y + uy * s + ny * l);
+            let outline = vec![corner(0.0, -r), corner(cut + 0.02, -r), corner(cut + 0.02, r), corner(0.0, r)];
+            if is_a {
+                new.tracks[i].a = at(cut);
+            } else {
+                new.tracks[i].b = at(cut);
+            }
+            out.push(Patch { side: new.tracks[i].side, outline, track: i });
+        }
+    }
+    out
+}
+
 /// Apply the track edits to a copy of `board`: all at once if that breaks nothing, else one by one, keeping the
 /// harmless ones. Returns the new board and the edits that were kept.
 /// How many times the edits were tried one by one (the batch broke something), counted for the tests.
@@ -1241,6 +1401,8 @@ fn finished_with(board: &Board, fast: bool) -> Option<Finished> {
         }
     }
     let mut new = new;
+    let tapered = |i: usize| groups.iter().any(|g| g.opts.tapers && g.accepts(conn.track_net(i)));
+    patches.extend(flat_ends(&mut new, board.tracks.len(), tapered));
     // the pours of other nets go round the patches (the board's pours are cut round the tracks and pads it has; the patches
     // are copper too, and without this the pour kept a sharp step where a teardrop met the pad)
     new.pour_cuts = patches.iter().map(|p| crate::model::PourCut { side: p.side, outline: p.outline.clone(), net: conn.track_net(p.track).map(str::to_string) }).collect();
