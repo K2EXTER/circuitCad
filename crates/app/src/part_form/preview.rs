@@ -128,7 +128,8 @@ pub(super) fn symbol_preview(ui: &mut egui::Ui, def: &PartDef) {
 }
 
 pub(super) fn footprint_preview(ui: &mut egui::Ui, fp: &pcb_core::footprints::Footprint) {
-    let (resp, painter) = ui.allocate_painter(Vec2::new(ui.available_width().min(420.0), 170.0), Sense::hover());
+    // room round the part for the dimensions of the pad under the pointer (above, to the right, the pitch below)
+    let (resp, painter) = ui.allocate_painter(Vec2::new(ui.available_width().min(420.0), 230.0), Sense::hover());
     let r = resp.rect;
     painter.rect_filled(r, 2.0, Color32::from_rgb(18, 22, 18));
     let (mut x0, mut x1, mut y0, mut y1) = (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
@@ -154,7 +155,7 @@ pub(super) fn footprint_preview(ui: &mut egui::Ui, fp: &pcb_core::footprints::Fo
         y0 = y0.min(a.y.min(b.y) - h.drill / 2.0);
         y1 = y1.max(a.y.max(b.y) + h.drill / 2.0);
     }
-    let scale = ((r.width() as f64 - 20.0) / (x1 - x0).max(0.1)).min((r.height() as f64 - 20.0) / (y1 - y0).max(0.1)) as f32;
+    let scale = ((r.width() as f64 - 120.0) / (x1 - x0).max(0.1)).min((r.height() as f64 - 100.0) / (y1 - y0).max(0.1)) as f32;
     let c = r.center();
     let to = |x: f64, y: f64| Pos2::new(c.x + ((x - (x0 + x1) / 2.0) as f32) * scale, c.y - ((y - (y0 + y1) / 2.0) as f32) * scale);
     for p in &fp.pads {
@@ -185,5 +186,65 @@ pub(super) fn footprint_preview(ui: &mut egui::Ui, fp: &pcb_core::footprints::Fo
     for l in &fp.silk {
         painter.line_segment([to(l.a.x, l.a.y), to(l.b.x, l.b.y)], Stroke::new(1.3, Color32::from_gray(235)));
     }
+    // the pad under the pointer: its dimensions, and the pitch to the nearest pad in its row or column
+    let hovered = resp.hover_pos().and_then(|m| {
+        fp.pads.iter().position(|p| {
+            let (w, h) = p.shape.size();
+            Rect::from_center_size(to(p.pos.x, p.pos.y), Vec2::new(w as f32 * scale, h as f32 * scale)).expand(2.0).contains(m)
+        })
+    });
+    if let Some(k) = hovered {
+        let p = &fp.pads[k];
+        let ctr = to(p.pos.x, p.pos.y);
+        let toward: Vec<Vec2> = fp.pads.iter().enumerate().filter(|(i, _)| *i != k).map(|(_, q)| to(q.pos.x, q.pos.y) - ctr).filter(|v| v.length() > 1e-3).map(|v| v.normalized()).collect();
+        let painter = painter.with_clip_rect(r);
+        pitch_dim(&painter, fp, k, &to);
+        crate::board_editor::pad_dims::draw(&painter, ctr, scale, &p.shape, p.drill, &toward);
+    } else if !fp.pads.is_empty() {
+        painter.text(r.left_bottom() + Vec2::new(6.0, -4.0), Align2::LEFT_BOTTOM, i18n::tr("パッドにカーソルを合わせると寸法"), FontId::proportional(11.0), Color32::from_gray(140));
+    }
     painter.rect_stroke(r, 2.0, Stroke::new(1.0, Color32::from_gray(80)), egui::StrokeKind::Inside);
+}
+
+/// The distance between the centres of pad `k` and the nearest pad in its row (a dimension below the two) or in its column (to the
+/// left), whichever is nearer: the pitch, as a drawing gives it.
+fn pitch_dim(painter: &egui::Painter, fp: &pcb_core::footprints::Footprint, k: usize, to: &dyn Fn(f64, f64) -> Pos2) {
+    use crate::board_editor::pad_dims::{dim_line, mm, text};
+    let p = &fp.pads[k];
+    let nearest = |row: bool| {
+        fp.pads
+            .iter()
+            .enumerate()
+            .filter(|(i, q)| *i != k && if row { (q.pos.y - p.pos.y).abs() < 1e-3 } else { (q.pos.x - p.pos.x).abs() < 1e-3 })
+            .map(|(_, q)| q)
+            .min_by(|a, b| a.pos.dist(p.pos).total_cmp(&b.pos.dist(p.pos)))
+    };
+    let stroke = Stroke::new(1.2, Color32::from_rgb(120, 175, 235));
+    // the nearer of the two (in a DIP the next pin down the row of pins, not the one across)
+    let (row, col) = (nearest(true), nearest(false));
+    let use_row = match (row, col) {
+        (Some(a), Some(b)) => a.pos.dist(p.pos) <= b.pos.dist(p.pos) + 1e-9,
+        (r, _) => r.is_some(),
+    };
+    if let Some(q) = row.filter(|_| use_row) {
+        let (a, b) = (to(p.pos.x, p.pos.y), to(q.pos.x, q.pos.y));
+        // below both pads
+        let low = [p, q].iter().map(|t| to(t.pos.x, t.pos.y - t.shape.size().1 / 2.0).y).fold(f32::MIN, f32::max);
+        let y = low + 16.0;
+        for e in [a, b] {
+            painter.line_segment([e, Pos2::new(e.x, y + 4.0)], stroke);
+        }
+        dim_line(painter, Pos2::new(a.x.min(b.x), y), Pos2::new(a.x.max(b.x), y));
+        text(painter, Pos2::new((a.x + b.x) / 2.0, y + 3.0), Align2::CENTER_TOP, &mm((q.pos.x - p.pos.x).abs()), 0.0);
+    } else if let Some(q) = col {
+        let (a, b) = (to(p.pos.x, p.pos.y), to(q.pos.x, q.pos.y));
+        // left of both pads
+        let left = [p, q].iter().map(|t| to(t.pos.x - t.shape.size().0 / 2.0, t.pos.y).x).fold(f32::MAX, f32::min);
+        let x = left - 16.0;
+        for e in [a, b] {
+            painter.line_segment([e, Pos2::new(x - 4.0, e.y)], stroke);
+        }
+        dim_line(painter, Pos2::new(x, a.y.min(b.y)), Pos2::new(x, a.y.max(b.y)));
+        text(painter, Pos2::new(x - 3.0, (a.y + b.y) / 2.0), Align2::CENTER_BOTTOM, &mm((q.pos.y - p.pos.y).abs()), -std::f32::consts::FRAC_PI_2);
+    }
 }

@@ -3682,7 +3682,7 @@ fn hover_glow_in_select_and_track_tools() {
     assert_eq!(hover(&mut e), None, "track tool, a track being drawn");
 }
 
-/// The pad under the pointer gets its dimensions drawn on it: in the Select tool, and while a track is drawn.
+/// The pad under the pointer gets its dimensions drawn on it in the Track tool (also while a track is drawn), not in the Select tool.
 #[test]
 fn the_pad_under_the_pointer_shows_its_size() {
     let mut e = BoardEditor::default();
@@ -3709,8 +3709,9 @@ fn the_pad_under_the_pointer_shows_its_size() {
         }
         e.hover_pad.map(|(j, _)| j)
     };
-    assert_eq!(hover(&mut e), Some(0), "select tool");
+    assert_eq!(hover(&mut e), None, "not in the select tool");
     e.tool = Tool::Track;
+    assert_eq!(hover(&mut e), Some(0), "track tool");
     e.pending = Some(Point::new(5.0, 5.0));
     assert_eq!(hover(&mut e), Some(0), "while a track is drawn");
     e.tool = Tool::Via;

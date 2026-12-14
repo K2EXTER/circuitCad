@@ -743,7 +743,7 @@ mod zoneedit;
 use zoneedit::{EditTarget, VertexRef};
 mod trunk;
 mod netglow;
-mod pad_dims;
+pub(crate) mod pad_dims;
 mod linked;
 mod tracking;
 mod netclass;

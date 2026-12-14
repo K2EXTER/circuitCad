@@ -62,8 +62,9 @@ impl BoardEditor {
     pub(super) fn update_net_focus(&mut self, resp: &egui::Response, rect: Rect) {
         self.hover_net = None;
         self.hover_pad = None;
-        // the pad's size: in the Select tool and in the Track tool, also while a track is drawn (to see how wide the track may be)
-        if matches!(self.tool, Tool::Select | Tool::Track) && !self.alt_pan && self.boxsel.is_none() && self.gdrag.is_none() && !resp.dragged()
+        // the pad's size: in the Track tool, also while a track is drawn (to see how wide the track may be). Not in the Select tool,
+        // where it would flicker over every pad the pointer passes while parts are moved; a part's lands are checked where it is made
+        if self.tool == Tool::Track && !self.alt_pan && self.boxsel.is_none() && self.gdrag.is_none() && !resp.dragged()
             && let Some(pos) = resp.hover_pos()
         {
             self.hover_pad = self.pad_under(self.to_world(rect, pos)).map(|j| (j, pos));
