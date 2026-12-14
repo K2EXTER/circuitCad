@@ -46,6 +46,14 @@ impl Family {
         c
     }
 
+    /// Every capacitance of the family at any voltage, smallest first.
+    pub fn all_caps(&self) -> Vec<f64> {
+        let mut c: Vec<f64> = self.members.iter().map(|m| m.cap_uf).collect();
+        c.sort_by(f64::total_cmp);
+        c.dedup();
+        c
+    }
+
     /// The part numbers of a rated voltage and capacitance (one per case).
     pub fn cases(&self, volts: f64, cap_uf: f64) -> Vec<&Member> {
         self.members.iter().filter(|m| m.volts == volts && m.cap_uf == cap_uf).collect()
