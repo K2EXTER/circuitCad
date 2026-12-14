@@ -545,6 +545,10 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
         "footprint_name": if r.dual { "Murata_SIP-7_D" } else { "Murata_SIP-7_S" },
         "pins": pins,
         "package": {"type": "explicit", "pads": pads},
+        // the data sheet's mechanical dimensions (SIP-7, all ±0.25): the body 19.50 long and 9.80 thick, pin 1 2.13 from its
+        // end and the row of pins 2.67 from its front face; 12.50 tall on a stand-off of 0.40 min
+        "body": {"shape": "rect", "w": 19.5, "h": 9.8, "x": 7.62, "y": 2.23, "mark": "dot", "mark_pin": "1"},
+        "height": 12.9,
         "sim": {
             "kind": "subckt",
             "element": "",

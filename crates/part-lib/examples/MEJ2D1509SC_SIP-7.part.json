@@ -99,6 +99,7 @@
     "holes": []
   },
   "footprint_name": "Murata_SIP-7_D",
+  "height": 12.9,
   "sim": {
     "kind": "subckt",
     "element": "",
@@ -181,5 +182,14 @@
         "condition": "定格の負荷・自然空冷"
       }
     ]
+  },
+  "body": {
+    "shape": "rect",
+    "w": 19.5,
+    "h": 9.8,
+    "x": 7.62,
+    "y": 2.23,
+    "mark": "dot",
+    "mark_pin": "1"
   }
 }

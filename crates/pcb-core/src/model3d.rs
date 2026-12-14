@@ -113,7 +113,12 @@ fn height_in_name(fp: &str) -> Option<f64> {
 }
 
 fn prefix(refdes: &str) -> char {
-    refdes.trim_start_matches(|c: char| !c.is_ascii_alphabetic()).chars().next().map(|c| c.to_ascii_uppercase()).unwrap_or('?')
+    let letters = refdes.trim_start_matches(|c: char| !c.is_ascii_alphabetic());
+    // a power supply module (PS1, a DC-DC converter) is not a pin header (P)
+    if letters.get(..2).is_some_and(|p| p.eq_ignore_ascii_case("ps")) && !letters[2..].starts_with(|c: char| c.is_ascii_alphabetic()) {
+        return '?';
+    }
+    letters.chars().next().map(|c| c.to_ascii_uppercase()).unwrap_or('?')
 }
 
 /// The kind of part from its reference designator and footprint name.
@@ -1416,6 +1421,8 @@ mod tests {
         assert_eq!(part_kind("D1", "LED_5mm"), Kind::Led);
         assert_eq!(part_kind("D2", "D_DO-35_7.62"), Kind::Axial);
         assert_eq!(part_kind("J1", "PinHeader_1x4"), Kind::Header);
+        assert_eq!(part_kind("PS1", "Murata_SIP-7_S"), Kind::Other, "a power supply module is not a pin header");
+        assert_eq!(part_kind("P1", "Conn_01x07"), Kind::Header);
         assert_eq!(part_kind("V1", "PinHeader_1x2_PM"), Kind::Header, "a header used as a source symbol is still a header");
         assert_eq!(part_style("V1", "PinHeader_1x2_PM").0, 2.5);
         assert_eq!(part_kind("U1", "SOIC-8_P1.27"), Kind::SmdIc);
