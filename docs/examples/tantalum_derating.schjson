@@ -1,0 +1,768 @@
+{
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        10,
+        44
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "9"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CIN",
+            "pin": "3",
+            "to": "GND",
+            "value": "10u"
+          },
+          {
+            "kind": "C",
+            "name": "COUT",
+            "note": "出力はタンタル 22µF 以上 (安定のため)",
+            "pin": "2",
+            "to": "GND",
+            "value": "22u"
+          }
+        ],
+        "glyph": "regulator",
+        "name": "AMS1117-3.3",
+        "pins": [
+          {
+            "name": "IN",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "name": "OUT",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "name": "GND",
+            "number": "1",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "i_max": 1.0,
+          "rows": [
+            {
+              "name": "出力電圧",
+              "value": "3.3V ±1%"
+            },
+            {
+              "condition": "IO = 800mA",
+              "name": "ドロップアウト電圧",
+              "value": "1.1V (代表)"
+            }
+          ],
+          "v_max": 15.0
+        },
+        "shops": {
+          "digikey": "AMS1117-3.3",
+          "lcsc": "C6186"
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS (AMS1117-3.3)。データシートとの比べは docs/models/regulators.md。",
+            "再現しているもの: 出力 3.3 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 5 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 72 dB (120 Hz。どの周波数でも同じとした)、出力雑音 990.495 nV/√Hz (平ら)。",
+            "出力電圧の部品ごとの違い (3.251〜3.349 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+            "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+            "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+            "最終の確認は、メーカーの公式モデルで行ってください。"
+          ],
+          "name": "AMS1117-3.3",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS。25 °C"
+          },
+          "params": {
+            "dropout": 1.1,
+            "vout": 3.3
+          },
+          "pins": [
+            "3",
+            "1",
+            "2"
+          ],
+          "text": ".subckt AMS1117-3.3 in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.049 0.049 vout (data sheet: 3.251 to 3.349 V)\nBtgt t0 gnd V=3.3+-0.00020357*(V(lf,gnd)-4.8)+0.000251189*(V(in,gnd)-4.8)+V(vt,gnd)\nEn tgt t0 nz gnd 243.283\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-1.1-0*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.00375\nBlim cl gnd V=limit(1.1+0*(V(in,gnd)-V(out,gnd)-1.5),1.1,1.1)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.00375*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.00375\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=0.005*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends AMS1117-3.3"
+        }
+      },
+      "footprint": "SOT-223",
+      "kind": "Custom",
+      "pos": [
+        12,
+        13
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "AMS1117-3.3"
+    },
+    {
+      "custom": {
+        "glyph": "electrolytic",
+        "name": "T491B226K016AT",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "C",
+        "ratings": {
+          "polar": {
+            "reverse": 0.15,
+            "work": 0.5
+          },
+          "ripple": {
+            "freq_hz": 100000.0,
+            "i_rms": 0.177
+          },
+          "rows": [
+            {
+              "condition": "100 kHz・25 ℃",
+              "name": "ESR",
+              "value": "2.2 Ω 以下"
+            },
+            {
+              "condition": "120 Hz・25 ℃",
+              "name": "tanδ",
+              "value": "6 % 以下"
+            },
+            {
+              "condition": "定格電圧で 5 分後・25 ℃",
+              "name": "漏れ電流",
+              "value": "3.5 µA 以下 (0.01 CV か 0.5 µA の大きいほう)"
+            },
+            {
+              "condition": "100 kHz",
+              "name": "許容リップル電流",
+              "value": "25 ℃で 197・85 ℃で 177・125 ℃で 79 mA rms"
+            },
+            {
+              "condition": "メーカーの推奨 (電源の突入電流と電圧の山でショートしないように)",
+              "name": "推奨の使う電圧",
+              "value": "定格の 85 ℃まで 50 %・125 ℃まで 33 %"
+            },
+            {
+              "condition": "短い時間だけ。続けてかけない",
+              "name": "逆電圧",
+              "value": "定格の 25 ℃で 15 %・85 ℃で 5 %・125 ℃で 1 %"
+            },
+            {
+              "condition": "85 ℃、定格の 1.32 倍",
+              "name": "サージ電圧",
+              "value": "21.12 V"
+            },
+            {
+              "condition": "25 ℃、20 ℃上がるまで",
+              "name": "損失の上限",
+              "value": "85 mW"
+            },
+            {
+              "name": "使える温度",
+              "value": "−55〜125 ℃ (定格電圧は 85 ℃まで)"
+            }
+          ],
+          "t_max": 125.0,
+          "v_max": 16.0
+        },
+        "shops": {
+          "digikey": "T491B226K016AT"
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "ESR はデータシートの 100 kHz・25 ℃の最大値 2.2 Ω を、全部の周波数で一定にしています。低い周波数では大きくなります (120 Hz の tanδ 6 % からは 3.6172 Ω)。実物の標準の値は最大値より小さく、温度でも変わります。",
+            "ESL (自己インダクタンス) はデータシートに無いので入れていません。数 MHz より上では実物と違います。",
+            "容量の許容差 (±10 %)と漏れ電流 (0.01 CV か 0.5 µA の大きいほう、16 V で最大 3.5 µA。4.571MΩ の抵抗にした最大の値で、電圧に比例します。実物はふつうこれよりずっと小さく、電圧をかけ続けると減ります) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の容量で、漏れはありません)。温度による容量の変化はデータシートに無いので入れていません。",
+            "極性と電圧は、シミュレーションでは止まりません。DC の動作点の「部品の定格」で、定格の 50 % を超える電圧と逆向きの電圧を指摘します。"
+          ],
+          "name": "T491B226K016AT",
+          "origin": {
+            "kind": "equivalent",
+            "source": "KEMET T491 のデータシート T2005_T491 (2026-07-08) の Table 1の容量・ESR・漏れ電流"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt T491B226K016AT 1 2\nResr 1 n_c 2.2\nC1 n_c 2 22u\n* spread C1 19.8u 24.2u 容量 (data sheet: ±10 %)\nRleak n_c 2 1T\n* spread Rleak 4571429 1T 漏れ電流 (data sheet: up to 3.5 uA at 16 V)\n.ends"
+        }
+      },
+      "footprint": "CT_3528-21",
+      "kind": "Custom",
+      "pos": [
+        12,
+        24
+      ],
+      "refdes": "C1",
+      "rot": 1,
+      "value": "22u"
+    },
+    {
+      "custom": {
+        "glyph": "electrolytic",
+        "name": "T491C226K025AT",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "C",
+        "ratings": {
+          "polar": {
+            "reverse": 0.15,
+            "work": 0.5
+          },
+          "ripple": {
+            "freq_hz": 100000.0,
+            "i_rms": 0.299
+          },
+          "rows": [
+            {
+              "condition": "100 kHz・25 ℃",
+              "name": "ESR",
+              "value": "1 Ω 以下"
+            },
+            {
+              "condition": "120 Hz・25 ℃",
+              "name": "tanδ",
+              "value": "6 % 以下"
+            },
+            {
+              "condition": "定格電圧で 5 分後・25 ℃",
+              "name": "漏れ電流",
+              "value": "5.5 µA 以下 (0.01 CV か 0.5 µA の大きいほう)"
+            },
+            {
+              "condition": "100 kHz",
+              "name": "許容リップル電流",
+              "value": "25 ℃で 332・85 ℃で 299・125 ℃で 133 mA rms"
+            },
+            {
+              "condition": "メーカーの推奨 (電源の突入電流と電圧の山でショートしないように)",
+              "name": "推奨の使う電圧",
+              "value": "定格の 85 ℃まで 50 %・125 ℃まで 33 %"
+            },
+            {
+              "condition": "短い時間だけ。続けてかけない",
+              "name": "逆電圧",
+              "value": "定格の 25 ℃で 15 %・85 ℃で 5 %・125 ℃で 1 %"
+            },
+            {
+              "condition": "85 ℃、定格の 1.32 倍",
+              "name": "サージ電圧",
+              "value": "33 V"
+            },
+            {
+              "condition": "25 ℃、20 ℃上がるまで",
+              "name": "損失の上限",
+              "value": "110 mW"
+            },
+            {
+              "name": "使える温度",
+              "value": "−55〜125 ℃ (定格電圧は 85 ℃まで)"
+            }
+          ],
+          "t_max": 125.0,
+          "v_max": 25.0
+        },
+        "shops": {
+          "digikey": "T491C226K025AT"
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "ESR はデータシートの 100 kHz・25 ℃の最大値 1 Ω を、全部の周波数で一定にしています。低い周波数では大きくなります (120 Hz の tanδ 6 % からは 3.6172 Ω)。実物の標準の値は最大値より小さく、温度でも変わります。",
+            "ESL (自己インダクタンス) はデータシートに無いので入れていません。数 MHz より上では実物と違います。",
+            "容量の許容差 (±10 %)と漏れ電流 (0.01 CV か 0.5 µA の大きいほう、25 V で最大 5.5 µA。4.545MΩ の抵抗にした最大の値で、電圧に比例します。実物はふつうこれよりずっと小さく、電圧をかけ続けると減ります) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の容量で、漏れはありません)。温度による容量の変化はデータシートに無いので入れていません。",
+            "極性と電圧は、シミュレーションでは止まりません。DC の動作点の「部品の定格」で、定格の 50 % を超える電圧と逆向きの電圧を指摘します。"
+          ],
+          "name": "T491C226K025AT",
+          "origin": {
+            "kind": "equivalent",
+            "source": "KEMET T491 のデータシート T2005_T491 (2026-07-08) の Table 1の容量・ESR・漏れ電流"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt T491C226K025AT 1 2\nResr 1 n_c 1\nC1 n_c 2 22u\n* spread C1 19.8u 24.2u 容量 (data sheet: ±10 %)\nRleak n_c 2 1T\n* spread Rleak 4545455 1T 漏れ電流 (data sheet: up to 5.5 uA at 25 V)\n.ends"
+        }
+      },
+      "footprint": "CT_6032-28",
+      "kind": "Custom",
+      "pos": [
+        12,
+        33
+      ],
+      "refdes": "C2",
+      "rot": 1,
+      "value": "22u"
+    },
+    {
+      "custom": {
+        "glyph": "electrolytic",
+        "name": "T491B106K016AT",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "C",
+        "ratings": {
+          "polar": {
+            "reverse": 0.15,
+            "work": 0.5
+          },
+          "ripple": {
+            "freq_hz": 100000.0,
+            "i_rms": 0.185
+          },
+          "rows": [
+            {
+              "condition": "100 kHz・25 ℃",
+              "name": "ESR",
+              "value": "2 Ω 以下"
+            },
+            {
+              "condition": "120 Hz・25 ℃",
+              "name": "tanδ",
+              "value": "6 % 以下"
+            },
+            {
+              "condition": "定格電圧で 5 分後・25 ℃",
+              "name": "漏れ電流",
+              "value": "1.6 µA 以下 (0.01 CV か 0.5 µA の大きいほう)"
+            },
+            {
+              "condition": "100 kHz",
+              "name": "許容リップル電流",
+              "value": "25 ℃で 206・85 ℃で 185・125 ℃で 82 mA rms"
+            },
+            {
+              "condition": "メーカーの推奨 (電源の突入電流と電圧の山でショートしないように)",
+              "name": "推奨の使う電圧",
+              "value": "定格の 85 ℃まで 50 %・125 ℃まで 33 %"
+            },
+            {
+              "condition": "短い時間だけ。続けてかけない",
+              "name": "逆電圧",
+              "value": "定格の 25 ℃で 15 %・85 ℃で 5 %・125 ℃で 1 %"
+            },
+            {
+              "condition": "85 ℃、定格の 1.32 倍",
+              "name": "サージ電圧",
+              "value": "21.12 V"
+            },
+            {
+              "condition": "25 ℃、20 ℃上がるまで",
+              "name": "損失の上限",
+              "value": "85 mW"
+            },
+            {
+              "name": "使える温度",
+              "value": "−55〜125 ℃ (定格電圧は 85 ℃まで)"
+            }
+          ],
+          "t_max": 125.0,
+          "v_max": 16.0
+        },
+        "shops": {
+          "digikey": "T491B106K016AT"
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "ESR はデータシートの 100 kHz・25 ℃の最大値 2 Ω を、全部の周波数で一定にしています。低い周波数では大きくなります (120 Hz の tanδ 6 % からは 7.9577 Ω)。実物の標準の値は最大値より小さく、温度でも変わります。",
+            "ESL (自己インダクタンス) はデータシートに無いので入れていません。数 MHz より上では実物と違います。",
+            "容量の許容差 (±10 %)と漏れ電流 (0.01 CV か 0.5 µA の大きいほう、16 V で最大 1.6 µA。10MΩ の抵抗にした最大の値で、電圧に比例します。実物はふつうこれよりずっと小さく、電圧をかけ続けると減ります) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の容量で、漏れはありません)。温度による容量の変化はデータシートに無いので入れていません。",
+            "極性と電圧は、シミュレーションでは止まりません。DC の動作点の「部品の定格」で、定格の 50 % を超える電圧と逆向きの電圧を指摘します。"
+          ],
+          "name": "T491B106K016AT",
+          "origin": {
+            "kind": "equivalent",
+            "source": "KEMET T491 のデータシート T2005_T491 (2026-07-08) の Table 1の容量・ESR・漏れ電流"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt T491B106K016AT 1 2\nResr 1 n_c 2\nC1 n_c 2 10u\n* spread C1 9u 11u 容量 (data sheet: ±10 %)\nRleak n_c 2 1T\n* spread Rleak 10000000 1T 漏れ電流 (data sheet: up to 1.6 uA at 16 V)\n.ends"
+        }
+      },
+      "footprint": "CT_3528-21",
+      "kind": "Custom",
+      "pos": [
+        19,
+        18
+      ],
+      "refdes": "C3",
+      "rot": 3,
+      "value": "10u"
+    },
+    {
+      "custom": {
+        "glyph": "electrolytic",
+        "name": "T491B226K016AT",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "C",
+        "ratings": {
+          "polar": {
+            "reverse": 0.15,
+            "work": 0.5
+          },
+          "ripple": {
+            "freq_hz": 100000.0,
+            "i_rms": 0.177
+          },
+          "rows": [
+            {
+              "condition": "100 kHz・25 ℃",
+              "name": "ESR",
+              "value": "2.2 Ω 以下"
+            },
+            {
+              "condition": "120 Hz・25 ℃",
+              "name": "tanδ",
+              "value": "6 % 以下"
+            },
+            {
+              "condition": "定格電圧で 5 分後・25 ℃",
+              "name": "漏れ電流",
+              "value": "3.5 µA 以下 (0.01 CV か 0.5 µA の大きいほう)"
+            },
+            {
+              "condition": "100 kHz",
+              "name": "許容リップル電流",
+              "value": "25 ℃で 197・85 ℃で 177・125 ℃で 79 mA rms"
+            },
+            {
+              "condition": "メーカーの推奨 (電源の突入電流と電圧の山でショートしないように)",
+              "name": "推奨の使う電圧",
+              "value": "定格の 85 ℃まで 50 %・125 ℃まで 33 %"
+            },
+            {
+              "condition": "短い時間だけ。続けてかけない",
+              "name": "逆電圧",
+              "value": "定格の 25 ℃で 15 %・85 ℃で 5 %・125 ℃で 1 %"
+            },
+            {
+              "condition": "85 ℃、定格の 1.32 倍",
+              "name": "サージ電圧",
+              "value": "21.12 V"
+            },
+            {
+              "condition": "25 ℃、20 ℃上がるまで",
+              "name": "損失の上限",
+              "value": "85 mW"
+            },
+            {
+              "name": "使える温度",
+              "value": "−55〜125 ℃ (定格電圧は 85 ℃まで)"
+            }
+          ],
+          "t_max": 125.0,
+          "v_max": 16.0
+        },
+        "shops": {
+          "digikey": "T491B226K016AT"
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "ESR はデータシートの 100 kHz・25 ℃の最大値 2.2 Ω を、全部の周波数で一定にしています。低い周波数では大きくなります (120 Hz の tanδ 6 % からは 3.6172 Ω)。実物の標準の値は最大値より小さく、温度でも変わります。",
+            "ESL (自己インダクタンス) はデータシートに無いので入れていません。数 MHz より上では実物と違います。",
+            "容量の許容差 (±10 %)と漏れ電流 (0.01 CV か 0.5 µA の大きいほう、16 V で最大 3.5 µA。4.571MΩ の抵抗にした最大の値で、電圧に比例します。実物はふつうこれよりずっと小さく、電圧をかけ続けると減ります) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の容量で、漏れはありません)。温度による容量の変化はデータシートに無いので入れていません。",
+            "極性と電圧は、シミュレーションでは止まりません。DC の動作点の「部品の定格」で、定格の 50 % を超える電圧と逆向きの電圧を指摘します。"
+          ],
+          "name": "T491B226K016AT",
+          "origin": {
+            "kind": "equivalent",
+            "source": "KEMET T491 のデータシート T2005_T491 (2026-07-08) の Table 1の容量・ESR・漏れ電流"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt T491B226K016AT 1 2\nResr 1 n_c 2.2\nC1 n_c 2 22u\n* spread C1 19.8u 24.2u 容量 (data sheet: ±10 %)\nRleak n_c 2 1T\n* spread Rleak 4571429 1T 漏れ電流 (data sheet: up to 3.5 uA at 16 V)\n.ends"
+        }
+      },
+      "footprint": "CT_3528-21",
+      "kind": "Custom",
+      "pos": [
+        24,
+        18
+      ],
+      "refdes": "C4",
+      "rot": 1,
+      "value": "22u"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        29,
+        18
+      ],
+      "refdes": "RL1",
+      "rot": 1,
+      "value": "330"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        10,
+        42
+      ],
+      "refdes": "#PWR01",
+      "rot": 0,
+      "value": "VIN"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        10,
+        46
+      ],
+      "refdes": "#PWR02",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        8,
+        13
+      ],
+      "refdes": "#PWR03",
+      "rot": 0,
+      "value": "VIN"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        12,
+        17
+      ],
+      "refdes": "#PWR04",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        12,
+        22
+      ],
+      "refdes": "#PWR05",
+      "rot": 0,
+      "value": "VIN"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        12,
+        26
+      ],
+      "refdes": "#PWR06",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        12,
+        31
+      ],
+      "refdes": "#PWR07",
+      "rot": 0,
+      "value": "VIN"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        12,
+        35
+      ],
+      "refdes": "#PWR08",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        19,
+        20
+      ],
+      "refdes": "#PWR09",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        24,
+        20
+      ],
+      "refdes": "#PWR10",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        29,
+        20
+      ],
+      "refdes": "#PWR11",
+      "rot": 0,
+      "value": "GND"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        25,
+        16
+      ],
+      "text": "V33"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        16,
+        13
+      ],
+      "b": [
+        17,
+        13
+      ]
+    },
+    {
+      "a": [
+        17,
+        13
+      ],
+      "b": [
+        17,
+        16
+      ]
+    },
+    {
+      "a": [
+        17,
+        16
+      ],
+      "b": [
+        19,
+        16
+      ]
+    },
+    {
+      "a": [
+        19,
+        16
+      ],
+      "b": [
+        24,
+        16
+      ]
+    },
+    {
+      "a": [
+        24,
+        16
+      ],
+      "b": [
+        25,
+        16
+      ]
+    },
+    {
+      "a": [
+        25,
+        16
+      ],
+      "b": [
+        29,
+        16
+      ]
+    }
+  ]
+}

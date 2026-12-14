@@ -1006,6 +1006,18 @@ pub struct PartRatings {
     /// A power inductor's rated currents: the heating (rms) and the saturation (peak) one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub coil: Option<CoilRating>,
+    /// A polar capacitor's voltage limits below its rated voltage (a solid tantalum's derating and reverse voltage).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub polar: Option<PolarRating>,
+}
+
+/// A polar capacitor's voltage limits as shares of its rated voltage `v_max`: `work` the highest voltage the maker
+/// recommends to work at (solid tantalum: 0.5, the surge and the leakage's runaway), `reverse` the reverse voltage it
+/// takes for a short time (0.15 at 25 °C).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct PolarRating {
+    pub work: f64,
+    pub reverse: f64,
 }
 
 /// A power inductor's rated currents from its data sheet: `i_rms` the rms current that warms it by the data sheet's
@@ -1075,7 +1087,7 @@ impl LifeRating {
 
 impl PartRatings {
     pub fn is_empty(&self) -> bool {
-        self.v_max.is_none() && self.i_max.is_none() && self.p_max.is_none() && self.t_max.is_none() && self.derate_from.is_none() && self.zth.is_empty() && self.theta_jc.is_none() && self.theta_ja.is_none() && self.load_pf.is_none() && self.rows.is_empty() && self.ripple.is_none() && self.life.is_none() && self.coil.is_none()
+        self.v_max.is_none() && self.i_max.is_none() && self.p_max.is_none() && self.t_max.is_none() && self.derate_from.is_none() && self.zth.is_empty() && self.theta_jc.is_none() && self.theta_ja.is_none() && self.load_pf.is_none() && self.rows.is_empty() && self.ripple.is_none() && self.life.is_none() && self.coil.is_none() && self.polar.is_none()
     }
 
     /// "最大定格: 電圧 40V・電流 1A・電力 1W" plus the free rows, for tooltips.

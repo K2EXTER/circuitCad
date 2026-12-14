@@ -192,6 +192,29 @@ pub fn check_ratings(sch: &Schematic, dc: &DcResult) -> Vec<RatingIssue> {
                 }
             }
         }
+        // a polar capacitor (solid tantalum) against its maker's working voltage and its reverse voltage: the voltage on the
+        // capacitor inside its model (`C1` after the ESR)
+        if let Some((vmax, polar)) = c.custom.as_ref().and_then(|s| s.ratings.as_ref()).and_then(|r| Some((r.v_max?, r.polar.as_ref()?))) {
+            let prefix = format!("{}.", c.refdes);
+            if let Some(e) = dc.elements.iter().find(|e| e.name.strip_prefix(&prefix).is_some_and(|n| n.starts_with(['C', 'c']))) {
+                let v = e.voltage;
+                if v < 0.0 && -v > 0.01 * vmax {
+                    let lv = if -v > polar.reverse * vmax { RatingLevel::Over } else { RatingLevel::Caution };
+                    push(
+                        lv,
+                        format!("{} に逆向きに {:.2} V かかっています (定格 {} V の {:.0}%、許されるのは短い時間だけ {:.0}% まで)", c.refdes, -v, fmt_num(vmax), -v / vmax * 100.0, polar.reverse * 100.0),
+                        "極性のあるコンデンサです。1 番ピン (+、本体の帯の側) を電圧の高い側につなぎます。逆向きに電圧がかかり続けると、ショートして発熱・発火することがあります。",
+                    );
+                } else if v > polar.work * vmax {
+                    let lv = if v > vmax { RatingLevel::Over } else { RatingLevel::Caution };
+                    push(
+                        lv,
+                        format!("{} の電圧 {:.1} V は、定格 {} V の {:.0}% です (メーカーの推奨は {:.0}% 以下)", c.refdes, v, fmt_num(vmax), v / vmax * 100.0, polar.work * 100.0),
+                        "固体タンタルは、電源を入れた瞬間の突入電流や電圧の山でショートして燃えることがあり、定格の半分ほどで使うよう勧められています。定格電圧の高い品 (いまの 2 倍) にするか、アルミ電解・セラミックにします。",
+                    );
+                }
+            }
+        }
         match c.kind {
             Kind::Resistor | Kind::Npn | Kind::Custom | Kind::Diode => {
                 // the data sheet's maximum power when the part has one, else the usual limit of its package
@@ -576,12 +599,36 @@ mod examples {
             // switch half on as a source follower, which is not how it runs (the transient analysis shows that)
             // the MC34063A samples' DC operating point holds the switch on (the oscillator stands still), so the coil's path to GND
             // and the sense resistor carry what the switching never lets them
+            // tantalum_derating's C3 is the tantalum turned round, there to be pointed out
             let meant = |i: &RatingIssue| {
                 let f = e.file_name();
-                matches!(f.to_str(), Some("boost_mc34063.schjson" | "invert_mc34063.schjson")) || (matches!(f.to_str(), Some("regulator_heatsink.schjson" | "buck_mp1584.schjson")) && i.refdes == "U1")
+                matches!(f.to_str(), Some("boost_mc34063.schjson" | "invert_mc34063.schjson"))
+                    || (matches!(f.to_str(), Some("regulator_heatsink.schjson" | "buck_mp1584.schjson")) && i.refdes == "U1")
+                    || (f.to_str() == Some("tantalum_derating.schjson") && i.refdes == "C3")
             };
             let bad: Vec<_> = check_ratings(&s, &dc).into_iter().filter(|i| i.level == RatingLevel::Over && !meant(i)).collect();
             assert!(bad.is_empty(), "{}: {:?}", e.file_name().to_string_lossy(), bad);
         }
+    }
+}
+
+#[cfg(test)]
+mod polar {
+    use super::*;
+    use crate::{dc_op, from_schematic};
+
+    /// The sample tantalum_derating: the 16 V tantalum on 9 V (56 %, past the maker's 50 %) and the one turned round on
+    /// 3.3 V (21 % backwards, past the 15 % it takes for a short time); the 25 V one beside the first and the output's
+    /// one the right way round pass.
+    #[test]
+    fn a_tantalum_is_held_to_half_its_rating_and_its_reverse_voltage() {
+        let s: Schematic = serde_json::from_str(include_str!("../../../docs/examples/tantalum_derating.schjson")).unwrap();
+        let dc = dc_op(&from_schematic(&s).unwrap()).unwrap();
+        let issues = check_ratings(&s, &dc);
+        let of = |r: &str| issues.iter().filter(|i| i.refdes == r).map(|i| (i.level, i.message.clone())).collect::<Vec<_>>();
+        assert!(matches!(&of("C1")[..], [(RatingLevel::Caution, m)] if m.contains("9.0 V") && m.contains("56%")), "{issues:?}");
+        assert!(matches!(&of("C3")[..], [(RatingLevel::Over, m)] if m.contains("逆向きに 3.30 V")), "{issues:?}");
+        assert!(of("C2").is_empty() && of("C4").is_empty(), "{issues:?}");
+        assert_eq!(issues.len(), 2, "{issues:?}");
     }
 }

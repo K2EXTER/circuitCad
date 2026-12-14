@@ -475,6 +475,23 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("CE_100u_16V", include_str!("../examples/CE_100u_16V.part.json")),
     ("CT_10u_16V", include_str!("../examples/CT_10u_16V.part.json")),
     ("T491B226K016AT", include_str!("../examples/T491B226K016AT.part.json")),
+    ("T491A105K035AT", include_str!("../examples/T491A105K035AT.part.json")),
+    ("T491A475K016AT", include_str!("../examples/T491A475K016AT.part.json")),
+    ("T491A106K010AT", include_str!("../examples/T491A106K010AT.part.json")),
+    ("T491A226K006AT", include_str!("../examples/T491A226K006AT.part.json")),
+    ("T491B106K016AT", include_str!("../examples/T491B106K016AT.part.json")),
+    ("T491B476K006AT", include_str!("../examples/T491B476K006AT.part.json")),
+    ("T491B475K035AT", include_str!("../examples/T491B475K035AT.part.json")),
+    ("T491B106K025AT", include_str!("../examples/T491B106K025AT.part.json")),
+    ("T491C476K010AT", include_str!("../examples/T491C476K010AT.part.json")),
+    ("T491C226K025AT", include_str!("../examples/T491C226K025AT.part.json")),
+    ("T491C107K006AT", include_str!("../examples/T491C107K006AT.part.json")),
+    ("T491C106K035AT", include_str!("../examples/T491C106K035AT.part.json")),
+    ("T491D107K016AT", include_str!("../examples/T491D107K016AT.part.json")),
+    ("T491D476K025AT", include_str!("../examples/T491D476K025AT.part.json")),
+    ("T491D227K010AT", include_str!("../examples/T491D227K010AT.part.json")),
+    ("T491D226K035AT", include_str!("../examples/T491D226K035AT.part.json")),
+    ("T491D106K050AT", include_str!("../examples/T491D106K050AT.part.json")),
     ("EEUFR1C101", include_str!("../examples/EEUFR1C101.part.json")),
     ("EEUFR1C221", include_str!("../examples/EEUFR1C221.part.json")),
     ("EEUFR1C471", include_str!("../examples/EEUFR1C471.part.json")),
@@ -1323,6 +1340,7 @@ pub mod model_checks;
 pub mod passive;
 pub mod placed;
 pub mod series;
+pub mod tantalum;
 pub mod templates;
 pub mod thru_hole;
 pub mod variants;

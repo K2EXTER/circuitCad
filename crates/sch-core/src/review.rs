@@ -198,8 +198,8 @@ const NOISE_PINS: [&str; 10] = ["SET", "NR", "NR/SS", "SS/NR", "NR/FB", "TRIM/NR
 enum Dielectric {
     /// A class 2 / 3 ceramic (X5R, X7R, Y5V ...): piezoelectric, and loses capacitance under DC.
     HighK(String),
-    /// An electrolytic: leaks.
-    Electrolytic,
+    /// An electrolytic (aluminium, or "タンタル" for a solid tantalum): leaks.
+    Electrolytic(&'static str),
     /// C0G / NP0 / CH, or a film: fine.
     Quiet,
     Unknown,
@@ -208,8 +208,12 @@ enum Dielectric {
 fn dielectric(c: &Component) -> Dielectric {
     let Some(sym) = &c.custom else { return Dielectric::Unknown };
     let rated = sym.ratings.as_ref();
+    // a solid tantalum: the derating of its voltage (`polar`), or the bundled sample's name
+    if rated.is_some_and(|r| r.polar.is_some()) || sym.name.starts_with("CT_") {
+        return Dielectric::Electrolytic("タンタル");
+    }
     if glyph_of(c) == "electrolytic" || rated.is_some_and(|r| r.life.is_some() || r.ripple.is_some()) {
-        return Dielectric::Electrolytic;
+        return Dielectric::Electrolytic("電解");
     }
     let row = rated.and_then(|r| r.rows.iter().find(|q| q.name == "温度特性" || q.name == "誘電体")).map(|q| q.value.trim().to_ascii_uppercase());
     match row {
@@ -259,11 +263,11 @@ fn noise_pins(x: &Ctx) -> Vec<Problem> {
                             "{code} などの高誘電率の積層セラミックは、基板の振動や叩いた音で電圧が出て (圧電の鳴き)、それが出力の雑音になります。DC の電圧で容量も減り、雑音を落とす周波数が上がります。ここには、フィルム (PPS・PEN) か、小さい値なら C0G を使いましょう"
                         ),
                     )),
-                    Dielectric::Electrolytic => out.push(Problem::new(
+                    Dielectric::Electrolytic(kind) => out.push(Problem::new(
                         Severity::Warning,
-                        format!("{where_} (雑音を決めるピン) の {}{value} は電解コンデンサです", q.refdes),
+                        format!("{where_} (雑音を決めるピン) の {}{value} は{kind}コンデンサです", q.refdes),
                         at,
-                        "電解コンデンサは漏れ電流が µA ほどあり、温度や時間で変わります。雑音を決めるピンは小さな電流で電圧を作るので、漏れがそのまま出力の電圧のずれと、ゆっくりした揺れになります。フィルム (PPS・PEN) か C0G を使いましょう",
+                        "電解・タンタルのコンデンサは漏れ電流が µA ほどあり、温度や時間で変わります。雑音を決めるピンは小さな電流で電圧を作るので、漏れがそのまま出力の電圧のずれと、ゆっくりした揺れになります。フィルム (PPS・PEN) か C0G を使いましょう",
                     )),
                     Dielectric::Unknown => out.push(Problem::new(
                         Severity::Info,
@@ -646,20 +650,23 @@ mod tests {
         let mut elec = made_of("");
         elec.glyph = "electrolytic".into();
         elec.ratings = None;
-        assert!(matches!(&run(Some(elec), false)[..], [(Severity::Warning, m)] if m.contains("電解")));
+        assert!(matches!(&run(Some(elec.clone()), false)[..], [(Severity::Warning, m)] if m.contains("は電解コンデンサです")));
+        // a solid tantalum, by its voltage derating
+        elec.ratings = Some(PartRatings { polar: Some(PolarRating { work: 0.5, reverse: 0.15 }), ..Default::default() });
+        assert!(matches!(&run(Some(elec), false)[..], [(Severity::Warning, m)] if m.contains("はタンタルコンデンサです")));
         assert!(matches!(&run(None, false)[..], [(Severity::Info, m)] if m.contains("種類が分かりません")));
         assert!(run(Some(made_of("C0G")), false).is_empty());
         assert!(run(Some(made_of("X7R")), true).is_empty(), "no output: not a regulator");
         assert!(run(Some(made_of("np0")), false).is_empty());
     }
 
-    /// The sample low_noise_parts: the X7R on LT3045's SET and the electrolytic on REF5025's TRIM/NR, nothing about the outputs.
+    /// The sample low_noise_parts: the X7R on LT3045's SET and the tantalum on REF5025's TRIM/NR, nothing about the outputs.
     #[test]
     fn the_low_noise_sample_points_at_its_two_noise_capacitors() {
         let s: Schematic = serde_json::from_str(include_str!("../../../docs/examples/low_noise_parts.schjson")).unwrap();
         let found: Vec<String> = erc(&s).into_iter().filter(|p| p.message.contains("雑音を決めるピン")).map(|p| p.message).collect();
         assert_eq!(found.len(), 2, "{found:?}");
-        assert!(found[0].contains("U1 の SET") && found[0].contains("X7R") && found[1].contains("U2 の TRIM/NR") && found[1].contains("電解"), "{found:?}");
+        assert!(found[0].contains("U1 の SET") && found[0].contains("X7R") && found[1].contains("U2 の TRIM/NR") && found[1].contains("タンタル"), "{found:?}");
     }
 
     #[test]

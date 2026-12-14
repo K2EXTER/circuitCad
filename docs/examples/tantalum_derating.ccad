@@ -1,0 +1,20 @@
+# タンタルコンデンサの電圧の余裕のサンプル: DC の動作点の「部品の定格」が、固体タンタルの使う電圧を点検する
+#  - 9 V を AMS1117-3.3 で 3.3 V に。AMS1117 の出力は ESR のあるコンデンサが要るので、タンタルがよく使われる
+#  - C1 (T491B226K016AT、16 V) は入力の 9 V で定格の 56 %: メーカーの推奨は 50 % 以下 (電源を入れた瞬間の突入電流でショートして燃えることがある)
+#  - C2 (T491C226K025AT、25 V) は同じ 9 V で 36 %: これが直し方 (定格電圧の高い品に)
+#  - C3 (T491B106K016AT) は 3.3 V の出力に逆向き: 逆電圧が定格の 15 % を超える
+#  - C4 (T491B226K016AT) は出力に正しい向きで 21 %: 何も言わない
+# Build: cargo run -p cli -- --lib <a folder with only the bundled parts> docs/examples/tantalum_derating.ccad
+new
+add V 9 as=V1
+add AMS1117-3.3 as=U1
+add T491B226K016AT as=C1
+add T491C226K025AT as=C2
+add T491B106K016AT as=C3
+add T491B226K016AT as=C4
+add R 330 as=RL1
+net VIN V1.+ U1.IN C1.1 C2.1
+net V33 U1.OUT C4.1 RL1.1 C3.2
+net GND V1.- U1.GND C1.2 C2.2 C4.2 RL1.2 C3.1
+tidy
+save docs/examples/tantalum_derating.schjson

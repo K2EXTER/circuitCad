@@ -1,0 +1,117 @@
+{
+  "name": "T491D106K050AT",
+  "category": "コンデンサ",
+  "description": "KEMET T491 汎用の固体タンタル (MnO2) 10 µF ±10 % 50 V (ケース D、EIA 7343-31、7.3 × 4.3 × 2.8 mm)。ESR 0.8 Ω 以下 (100 kHz・25 ℃)、漏れ電流 5 µA 以下、許容リップル電流 433 mA rms (100 kHz・25 ℃)。極性があります: 1 番ピン (本体の帯の側) が +。逆につなぐと壊れます。使う電圧は定格の 50 % 以下 (85 ℃まで) が推奨です。ランドは KEMET の Table 2 の Level B (標準)。型番の K は ±10 % (M は ±20 %)、最後の T は錫めっきの端子。データシート T2005_T491 (2026-07-08) の Table 1 で確かめた (2026-12-14)",
+  "datasheet": "https://yageogroup.com/content/datasheet/asset/file/KEM_T2005_T491",
+  "prefix": "C",
+  "value": "10u",
+  "pins": [
+    {
+      "number": "1",
+      "name": "1",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "2",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "chip2",
+    "pitch": 6.24,
+    "pad_len": 2.37,
+    "pad_width": 2.43
+  },
+  "footprint_name": "CT_7343-31",
+  "height": 3.1,
+  "sim": {
+    "kind": "subckt",
+    "element": "",
+    "name": "T491D106K050AT",
+    "text": ".subckt T491D106K050AT 1 2\nResr 1 n_c 0.8\nC1 n_c 2 10u\n* spread C1 9u 11u 容量 (data sheet: ±10 %)\nRleak n_c 2 1T\n* spread Rleak 10000000 1T 漏れ電流 (data sheet: up to 5 uA at 50 V)\n.ends",
+    "pins": [
+      "1",
+      "2"
+    ],
+    "params": {},
+    "limits": [
+      "ESR はデータシートの 100 kHz・25 ℃の最大値 0.8 Ω を、全部の周波数で一定にしています。低い周波数では大きくなります (120 Hz の tanδ 6 % からは 7.9577 Ω)。実物の標準の値は最大値より小さく、温度でも変わります。",
+      "ESL (自己インダクタンス) はデータシートに無いので入れていません。数 MHz より上では実物と違います。",
+      "容量の許容差 (±10 %)と漏れ電流 (0.01 CV か 0.5 µA の大きいほう、50 V で最大 5 µA。10MΩ の抵抗にした最大の値で、電圧に比例します。実物はふつうこれよりずっと小さく、電圧をかけ続けると減ります) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の容量で、漏れはありません)。温度による容量の変化はデータシートに無いので入れていません。",
+      "極性と電圧は、シミュレーションでは止まりません。DC の動作点の「部品の定格」で、定格の 50 % を超える電圧と逆向きの電圧を指摘します。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "KEMET T491 のデータシート T2005_T491 (2026-07-08) の Table 1の容量・ESR・漏れ電流"
+    }
+  },
+  "ratings": {
+    "v_max": 50.0,
+    "t_max": 125.0,
+    "rows": [
+      {
+        "name": "ESR",
+        "value": "0.8 Ω 以下",
+        "condition": "100 kHz・25 ℃"
+      },
+      {
+        "name": "tanδ",
+        "value": "6 % 以下",
+        "condition": "120 Hz・25 ℃"
+      },
+      {
+        "name": "漏れ電流",
+        "value": "5 µA 以下 (0.01 CV か 0.5 µA の大きいほう)",
+        "condition": "定格電圧で 5 分後・25 ℃"
+      },
+      {
+        "name": "許容リップル電流",
+        "value": "25 ℃で 433・85 ℃で 390・125 ℃で 173 mA rms",
+        "condition": "100 kHz"
+      },
+      {
+        "name": "推奨の使う電圧",
+        "value": "定格の 85 ℃まで 50 %・125 ℃まで 33 %",
+        "condition": "メーカーの推奨 (電源の突入電流と電圧の山でショートしないように)"
+      },
+      {
+        "name": "逆電圧",
+        "value": "定格の 25 ℃で 15 %・85 ℃で 5 %・125 ℃で 1 %",
+        "condition": "短い時間だけ。続けてかけない"
+      },
+      {
+        "name": "サージ電圧",
+        "value": "66 V",
+        "condition": "85 ℃、定格の 1.32 倍"
+      },
+      {
+        "name": "損失の上限",
+        "value": "150 mW",
+        "condition": "25 ℃、20 ℃上がるまで"
+      },
+      {
+        "name": "使える温度",
+        "value": "−55〜125 ℃ (定格電圧は 85 ℃まで)"
+      }
+    ],
+    "ripple": {
+      "i_rms": 0.39,
+      "freq_hz": 100000.0
+    },
+    "polar": {
+      "work": 0.5,
+      "reverse": 0.15
+    }
+  },
+  "glyph": "electrolytic",
+  "body": {
+    "shape": "rect",
+    "w": 7.3,
+    "h": 4.3,
+    "x": 0.0,
+    "y": 0.0,
+    "mark": "bar",
+    "mark_pin": "1"
+  }
+}
