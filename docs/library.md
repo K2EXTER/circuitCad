@@ -281,12 +281,12 @@ Nichicon UHE・UPW・UVR、Rubycon ZLJ、Panasonic FK の電解コンデンサ�
 
 ### 積層セラミック (村田 GRM、2026-12-14)
 
-村田 GRM の 0402 (1005)・0603 (1608)・0805 (2012)・1206 (3216) の X7R・X5R・C0G (0603 は CH も) を、大きさ・温度特性・定格電圧・E6 の容量ごとに 1 型番 (生産中の品から、許容差は X7R・X5R が ±10 %、C0G が ±5 % を先に)、443 個。部品一覧では「GRM X7R」「GRM X5R」「GRM C0G・CH」の 3 行で、カードの耐圧と容量のドラムと大きさのボタンで選びます。
+村田 GRM の 0402 (1005)・0603 (1608)・0805 (2012)・1206 (3216) の X7R・X5R・C0G (0603 は CH も) を、大きさ・温度特性・定格電圧・E6 の容量ごとに 1 型番 (生産中の品から、許容差は X7R・X5R が ±10 %、C0G が ±5 % を先に)、444 個。部品一覧では「GRM X7R」「GRM X5R」「GRM C0G・CH」の 3 行で、カードの耐圧と容量のドラムと大きさのボタンで選びます。
 
 - どれも **DC バイアス特性** (直流電圧で容量が下がる。X7R・X5R) と、自己共振から決めた ESR・ESL が入っています。例: 0402 の 1 µF 50 V X5R は定格の 25 % で −81 %。同じ耐圧と容量なら、大きいものほど減りにくい。
 - 数字は型番ごとの村田の Electrical Characteristics Data の図を `ccad mlcc` で読んだもの (DC バイアスは定格の 25 / 50 / 100 % と、モデルの式の曲線との差 (最大 4.5 ポイント) を部品の説明に)。小さい容量の C0G の \|Z\| の図は 0〜10 GHz の直線の軸です。
 - ランドは村田の仕様書の Table 2 (リフロー) の、寸法の許容差に合う行の真ん中 (`C_0402_Murata_A`・`_B`、`C_1206_Murata_A`・`_B` など)。
-- 製品ページに Electrical Characteristics Data の無い型番 (21 個、古い KA01 の X5R など) は入っていません。前からの定番 12 個 (`examples/GRM*.part.json`) はファイルのまま。
+- 製品ページに Electrical Characteristics Data の無い型番 (21 個、古い KA01 の X5R など) は入っていません。前からの定番 12 個 (`examples/GRM*.part.json`) も表の行で、家族に入ります (部品はファイルのほう)。同じ大きさ・特性・耐圧・容量で厚さの符号だけ違う型番が表に 2 つあれば、ファイルのあるほうを残します (`ccad mlcc` の `store=` が `twins_dropped` に出す)。
 - 表は `crates/part-lib/mlccs/GRM.mlcc.json`、PDF は `microohm-meter/murata/` (git の外。村田のデータは再配布しない)。読み直すときは `ccad mlcc microohm-meter/murata store=crates/part-lib/mlccs/GRM.mlcc.json`。
 
 ## Panasonic のアルミ電解コンデンサ (FR-A、105 ℃・長寿命・低インピーダンス)

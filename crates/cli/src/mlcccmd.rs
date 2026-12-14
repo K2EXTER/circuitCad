@@ -1,7 +1,8 @@
 //! `mlcc FILE.pdf|DIR [store=FILE.mlcc.json]`: Murata's "Electrical Characteristics Data" of chip multilayer ceramic
 //! capacitors (`datasheet::murata`) as rows of a series' table (`part_lib::mlcc`): the self-resonance off the |Z| curve, the
 //! DC bias at 25 / 50 / 100 % of the rated voltage and the model's fit to it. Without `store` it lists the rows;
-//! `store=` adds them to the table (a part number already there is replaced), keeping the E6 values, and writes it.
+//! `store=` adds them to the table (a part number already there is replaced), keeping the E6 values, and writes it; of two
+//! rows of the same size, dielectric family, voltage and capacitance it keeps the one with a bundled part file.
 
 use crate::Res;
 use crate::session::{obj, opt, options};
@@ -97,6 +98,9 @@ impl crate::session::Session {
             series.rows.retain(|x| x.part != r.part);
             series.rows.push(r);
         }
+        // the same size, dielectric family, voltage and capacitance twice (a thickness code apart): the bundled file's part number
+        let files: Vec<String> = part_lib::EXAMPLES.iter().filter_map(|(_, t)| serde_json::from_str::<part_lib::PartDef>(t).ok()).map(|d| d.name).collect();
+        out["twins_dropped"] = json!(series.drop_twins(|n| files.iter().any(|f| f == n)));
         series.rows.sort_by(|a, b| a.diel.cmp(&b.diel).then(a.size.cmp(&b.size)).then(a.volts.total_cmp(&b.volts)).then(a.cap_pf.total_cmp(&b.cap_pf)).then(a.part.cmp(&b.part)));
         mlcc::store_rows(&file, &series.rows)?;
         out["stored"] = json!(series.rows.len());

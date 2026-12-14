@@ -220,6 +220,21 @@ pub fn self_resonance(z: &[(f64, f64)]) -> Option<(f64, f64)> {
 const BUNDLED: &[&str] = &[include_str!("../mlccs/GRM.mlcc.json")];
 
 impl Series {
+    /// Drops the rows that have a twin of the same size, dielectric family, voltage and capacitance (a thickness code apart) when
+    /// the twin is `kept` (a bundled part file); twins neither of which is kept both stay. Returns the dropped part numbers.
+    pub fn drop_twins(&mut self, kept: impl Fn(&str) -> bool) -> Vec<String> {
+        let fam = |d: &str| self.families.iter().position(|f| f.iter().any(|x| x == d));
+        let key = |r: &Row| (r.size.clone(), fam(&r.diel), r.volts.to_bits(), r.cap_pf.to_bits());
+        let gone: Vec<String> = self
+            .rows
+            .iter()
+            .filter(|r| !kept(&r.part) && self.rows.iter().any(|o| o.part != r.part && kept(&o.part) && key(o) == key(r)))
+            .map(|r| r.part.clone())
+            .collect();
+        self.rows.retain(|r| !gone.contains(&r.part));
+        gone
+    }
+
     pub fn bundled() -> Vec<Series> {
         BUNDLED.iter().map(|t| serde_json::from_str(t).expect("bundled mlcc table")).collect()
     }
@@ -408,6 +423,23 @@ pub fn store_rows(path: &std::path::Path, rows: &[Row]) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Of two rows a thickness code apart, the one with a bundled file stays; twins of which neither is kept both stay, and a row of
+    /// another voltage is no twin.
+    #[test]
+    fn a_twin_gives_way_to_the_bundled_part() {
+        let mut s = Series::bundled().into_iter().next().unwrap();
+        let base = s.rows[0].clone();
+        let twin = |p: &str, v: f64| Row { part: p.into(), volts: v, ..base.clone() };
+        s.rows = vec![twin("KEEP", base.volts), twin("TWIN", base.volts), twin("OTHER_V", base.volts * 2.0), twin("A", 1.0), twin("B", 1.0)];
+        assert_eq!(s.drop_twins(|n| n == "KEEP"), ["TWIN"]);
+        assert_eq!(s.rows.iter().map(|r| r.part.as_str()).collect::<Vec<_>>(), ["KEEP", "OTHER_V", "A", "B"]);
+        // every bundled GRM file is a row of the table (its family's member, not a row of its own in the list)
+        let rows: Vec<String> = Series::bundled().into_iter().flat_map(|s| s.rows).map(|r| r.part).collect();
+        for d in crate::EXAMPLES.iter().filter_map(|(_, t)| serde_json::from_str::<crate::PartDef>(t).ok()).filter(|d| d.name.starts_with("GRM")) {
+            assert!(rows.contains(&d.name), "{} is not in mlccs/GRM.mlcc.json", d.name);
+        }
+    }
 
     /// A curve of the model's own shape comes back with its a and V0.
     #[test]
