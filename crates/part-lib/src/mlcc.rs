@@ -32,6 +32,15 @@ pub struct Series {
     pub sizes: Vec<Size>,
     /// Where the lands are from.
     pub lands_source: String,
+    /// Whose recommended lands they are, in the description ("TDK"). Empty: "村田".
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub land_by: String,
+    /// What the numbers were read from, in the model's origin. Empty: the Electrical Characteristics Data's charts.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub read_from: String,
+    /// How ESR and ESL were found, in the model's note. Empty: the lowest point of the |Z| curve.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub esr_from: String,
     /// The part numbers shown first for each temperature characteristic.
     #[serde(default)]
     pub bundle: Vec<String>,
@@ -217,7 +226,7 @@ pub fn self_resonance(z: &[(f64, f64)]) -> Option<(f64, f64)> {
     Some(((left * right).sqrt(), zmin))
 }
 
-const BUNDLED: &[&str] = &[include_str!("../mlccs/GRM.mlcc.json")];
+const BUNDLED: &[&str] = &[include_str!("../mlccs/GRM.mlcc.json"), include_str!("../mlccs/CGA.mlcc.json")];
 
 impl Series {
     /// Drops the rows that have a twin of the same size, dielectric family, voltage and capacitance (a thickness code apart) when
@@ -338,8 +347,9 @@ pub fn make_row(s: &Series, r: &Row) -> Result<PartDef, String> {
     };
     let model = format!(".subckt {name} 1 2\nResr 1 n_esr {}\nLesl n_esr n_c {}\n{cap_line}\n.ends", crate::passive::eng(esr), crate::passive::eng(esl * 1e-9));
     let desc = format!(
-        "{maker} {series} 積層セラミックコンデンサ {cap} {tol_text} {v} V {diel} {code} ({metric})。{bias_desc}ESR 約 {esr} mΩ・ESL 約 {esl} nH (自己共振 約 {f0} MHz)。本体 {l} × {w} mm、厚さ {t} mm。ランドは村田の推奨 (リフロー、{land}: a {la}・b {lb}・c {lc} mm: a = パッドの内側の間、b = パッドの長さ、c = パッドの幅) の真ん中。{order}{source} で確かめた ({checked})",
+        "{maker} {series} 積層セラミックコンデンサ {cap} {tol_text} {v} V {diel} {code} ({metric})。{bias_desc}ESR 約 {esr} mΩ・ESL 約 {esl} nH (自己共振 約 {f0} MHz)。本体 {l} × {w} mm、厚さ {t} mm。ランドは{land_by}の推奨 (リフロー、{land}: a {la}・b {lb}・c {lc} mm: a = パッドの内側の間、b = パッドの長さ、c = パッドの幅) の真ん中。{order}{source} で確かめた ({checked})",
         maker = s.maker,
+        land_by = if s.land_by.is_empty() { "村田" } else { s.land_by.as_str() },
         series = s.series,
         cap = cap_text(r.cap_pf),
         v = g(r.volts),
@@ -389,11 +399,11 @@ pub fn make_row(s: &Series, r: &Row) -> Result<PartDef, String> {
             "params": {},
             "limits": [
                 bias_note,
-                format!("ESR と ESL は、データシートの |Z| の曲線のいちばん低い所 (自己共振 約 {} MHz で |Z| 約 {} mΩ) から決めた一定の値です。実物の ESR は周波数で変わります (低い周波数ほど大きい)。", g3(r.f0_mhz), g3(r.z_min_mohm)),
+                format!("ESR と ESL は、{} (自己共振 約 {} MHz で |Z| 約 {} mΩ) から決めた一定の値です。実物の ESR は周波数で変わります (低い周波数ほど大きい)。", if s.esr_from.is_empty() { "データシートの |Z| の曲線のいちばん低い所" } else { s.esr_from.as_str() }, g3(r.f0_mhz), g3(r.z_min_mohm)),
                 format!("容量の許容差 ({}) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の容量)。温度による変化 ({}) はモデルに入れていません。", r.tol, r.diel),
                 "直流の耐圧を超える電圧は、シミュレーションでは止まりません。定格電圧を守ってください。".to_string(),
             ],
-            "origin": {"kind": "equivalent", "source": format!("{} {} の Electrical Characteristics Data (DC バイアス特性・|Z| と ESR の周波数特性) の図を読み取った値 ({})", s.maker, r.part, s.checked)}
+            "origin": {"kind": "equivalent", "source": format!("{} {} の {} ({})", s.maker, r.part, if s.read_from.is_empty() { "Electrical Characteristics Data (DC バイアス特性・|Z| と ESR の周波数特性) の図を読み取った値" } else { s.read_from.as_str() }, s.checked)}
         },
         "ratings": {"v_max": r.volts, "rows": rows},
         "glyph": "capacitor"
@@ -439,6 +449,11 @@ mod tests {
         for d in crate::EXAMPLES.iter().filter_map(|(_, t)| serde_json::from_str::<crate::PartDef>(t).ok()).filter(|d| d.name.starts_with("GRM")) {
             assert!(rows.contains(&d.name), "{} is not in mlccs/GRM.mlcc.json", d.name);
         }
+        // the TDK pages stopped answering before the 0805 X8L and 1206 parts: those four CGA files stay parts of their own
+        let cga: Vec<String> = crate::EXAMPLES.iter().filter_map(|(_, t)| serde_json::from_str::<crate::PartDef>(t).ok()).map(|d| d.name).filter(|n| n.starts_with("CGA")).collect();
+        let mut outside: Vec<&String> = cga.iter().filter(|n| !rows.contains(n)).collect();
+        outside.sort();
+        assert_eq!(outside, ["CGA4J1X8L1E475K125AC", "CGA4J1X8L1H105K125AC", "CGA5L1X8L1C106K160AC", "CGA5L1X8L1H225K160AC"]);
     }
 
     /// A curve of the model's own shape comes back with its a and V0.

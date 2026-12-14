@@ -576,7 +576,7 @@ pub fn bundled_parts() -> &'static [PartDef] {
     PARTS.get_or_init(|| Series::bundled().iter().flat_map(|s| s.rows.iter().filter_map(move |r| make(s, r).ok())).collect())
 }
 
-const BUNDLED: &[&str] = &[include_str!("../elcaps/UHE.elcap.json"), include_str!("../elcaps/ZLJ.elcap.json"), include_str!("../elcaps/UVR.elcap.json"), include_str!("../elcaps/UPW.elcap.json"), include_str!("../elcaps/FK.elcap.json")];
+const BUNDLED: &[&str] = &[include_str!("../elcaps/UHE.elcap.json"), include_str!("../elcaps/ZLJ.elcap.json"), include_str!("../elcaps/UVR.elcap.json"), include_str!("../elcaps/UPW.elcap.json"), include_str!("../elcaps/FK.elcap.json"), include_str!("../elcaps/FR.elcap.json")];
 
 #[cfg(test)]
 mod tests {
@@ -800,5 +800,33 @@ mod tests {
         assert_eq!(sig(129.94, 4), "129.9");
         assert_eq!(sig(4.8229, 3), "4.82");
         assert_eq!(sig(15.915, 3), "15.9");
+    }
+}
+
+#[cfg(test)]
+mod fr_tests {
+    use super::*;
+
+    /// Panasonic FR-A: the bundled parts are what `make` writes from their rows (the table read off the data sheet's
+    /// characteristics list, with the −10 ℃ impedance of its case table), the life by case with the one part the data sheet
+    /// names apart (EEUFR1V331U, 5000 h). Writes them again with `CCAD_WRITE_FR=1`.
+    #[test]
+    fn the_bundled_fr_parts_are_made_from_their_rows() {
+        let s = Series::named("FR-A").unwrap();
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("examples");
+        for b in &s.bundle {
+            let r = s.rows.iter().find(|r| &r.part == b).unwrap_or_else(|| panic!("{b} has no row"));
+            let text = to_text(&make(&s, r).unwrap());
+            if std::env::var("CCAD_WRITE_FR").is_ok() {
+                std::fs::write(dir.join(format!("{b}.part.json")), &text).unwrap();
+                continue;
+            }
+            let bundled = crate::EXAMPLES.iter().find(|e| e.0 == b).unwrap().1;
+            assert_eq!(text, bundled.replace("\r\n", "\n"), "{b}");
+        }
+        assert_eq!(s.bundle.len(), 13);
+        let life = |p: &str| make(&s, s.rows.iter().find(|r| r.part == p).unwrap()).unwrap().ratings.unwrap().life.unwrap().hours;
+        assert_eq!(life("EEUFR1V331U"), 5000.0);
+        assert_eq!(life("EEUFR1C101"), 5000.0);
     }
 }

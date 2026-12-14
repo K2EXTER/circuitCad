@@ -289,9 +289,19 @@ Nichicon UHE・UPW・UVR、Rubycon ZLJ、Panasonic FK の電解コンデンサ�
 - 製品ページに Electrical Characteristics Data の無い型番 (21 個、古い KA01 の X5R など) は入っていません。前からの定番 12 個 (`examples/GRM*.part.json`) も表の行で、家族に入ります (部品はファイルのほう)。同じ大きさ・特性・耐圧・容量で厚さの符号だけ違う型番が表に 2 つあれば、ファイルのあるほうを残します (`ccad mlcc` の `store=` が `twins_dropped` に出す)。
 - 表は `crates/part-lib/mlccs/GRM.mlcc.json`、PDF は `microohm-meter/murata/` (git の外。村田のデータは再配布しない)。読み直すときは `ccad mlcc microohm-meter/murata store=crates/part-lib/mlccs/GRM.mlcc.json`。
 
+### 積層セラミック (TDK CGA 車載・150 ℃品、2026-12-14)
+
+TDK CGA の高温品 (−55〜150 ℃、AEC-Q200) の 0402 (1005)・0603 (1608)・0805 (2012) の NP0・X8R・X8L を、大きさ・温度特性・定格電圧 (6.3〜450 V)・E6 の容量ごとに 1 型番、139 個。部品一覧では「CGA NP0」「CGA X8R・X8L」の 2 行です。
+
+- 型番は高温品のカタログ (2023 年 8 月) の表から選び (許容差は NP0 が ±5 % を、X8 が ±10 % を先に。X8R を X8L より先に、薄い品を先に)、製品ページで「Production」を確かめました。
+- ESR・ESL は製品ページの |Z| の図の点に自己共振の 3 倍まで合わせた一定の値 (前からの CGA と同じ。ずれの大きい品は 0402 の X8R 10 nF・3.3 nF などで 4 割ほど)、DC バイアスは製品ページの DC Bias の図の点に村田と同じ式で合わせました。1 µF 以上の 3 個は |Z| の谷の底から。
+- ランドは TDK の推奨 (リフロー) の真ん中 (前からの CGA の説明と同じ範囲。`C_0402_TDK`〜`C_0805_TDK`)。
+- 製品ページは 140 ページほど読んだところで TDK のサイトから断られたので (Access Denied)、0805 の X8R・X8L の残りと 1206 は入っていません。前からの 0805・1206 の X8L 4 個 (`CGA4J1…`・`CGA5L1…`) は家族の外の 1 行ずつのままです。
+- 表は `crates/part-lib/mlccs/GRM.mlcc.json` と同じ形の `crates/part-lib/mlccs/CGA.mlcc.json`、読みは `microohm-meter/tdk_cga/readings.json` (git の外。TDK のデータは再配布しない)。読み直すときは `ccad mlcc microohm-meter/tdk_cga/readings.json store=crates/part-lib/mlccs/CGA.mlcc.json`。
+
 ## Panasonic のアルミ電解コンデンサ (FR-A、105 ℃・長寿命・低インピーダンス)
 
-Panasonic FR-A series の定番の値を、データシート (ABA0000C1259、01-Sep-25) の表から入れています。どれもリード線付き (ラジアル) で、1 番ピン (四角いパッド) が +。
+Panasonic FR-A series を、データシート (ABA0000C1259、01-Sep-25) の表から 6.3〜100 V の E6 の容量の全部の大きさ (93 個) で入れています (表は `crates/part-lib/elcaps/FR.elcap.json`、部品一覧では「FR-A」の 1 行)。下の 13 個は前からの定番で、表の行から作り直したもの (-10 ℃のインピーダンスも定格の欄に)。どれもリード線付き (ラジアル) で、1 番ピン (四角いパッド) が +。
 
 | 型番 | 容量 | 定格 | 大きさ (φ×長さ) | リードの間隔 | インピーダンス (100 kHz) | リップル電流 (100 kHz・105 ℃) | 寿命 (105 ℃) |
 |---|---|---|---|---|---|---|---|

@@ -1,0 +1,2377 @@
+{
+  "maker": "Panasonic",
+  "series": "FR-A",
+  "feature": "低 ESR",
+  "datasheet": "https://mediap.industry.panasonic.eu/assets/imported/industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf",
+  "source": "データシート ABA0000C1259 (FR-A series、01-Sep-25)",
+  "checked": "2026-12-14",
+  "temp": [
+    -40,
+    105
+  ],
+  "tolerance_pct": 20,
+  "leak_k": 0.01,
+  "leak_min_ua": 3,
+  "coeff_freqs": [
+    60,
+    120,
+    1000,
+    10000,
+    100000
+  ],
+  "coeffs": [
+    {
+      "cap_max": 33,
+      "k": [
+        0.45,
+        0.55,
+        0.75,
+        0.9,
+        1.0
+      ]
+    },
+    {
+      "cap_max": 330,
+      "k": [
+        0.6,
+        0.7,
+        0.85,
+        0.95,
+        1.0
+      ]
+    },
+    {
+      "cap_max": 1000,
+      "k": [
+        0.65,
+        0.75,
+        0.9,
+        0.98,
+        1.0
+      ]
+    },
+    {
+      "cap_max": 8200,
+      "k": [
+        0.75,
+        0.8,
+        0.95,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "life": [
+    {
+      "d_max": 6.3,
+      "hours": 5000
+    },
+    {
+      "d_min": 10,
+      "d_max": 10,
+      "l_max": 12.5,
+      "v_min": 35,
+      "v_max": 35,
+      "hours": 5000
+    },
+    {
+      "d_max": 10,
+      "l_max": 12.5,
+      "hours": 6000
+    },
+    {
+      "d_max": 10,
+      "l_max": 16,
+      "hours": 8000
+    },
+    {
+      "d_max": 8,
+      "hours": 9000
+    },
+    {
+      "hours": 10000
+    }
+  ],
+  "leads": [
+    {
+      "d": 5,
+      "pitch": 2.0,
+      "lead": 0.5
+    },
+    {
+      "d": 6.3,
+      "pitch": 2.5,
+      "lead": 0.5
+    },
+    {
+      "d": 8,
+      "pitch": 3.5,
+      "lead": 0.6
+    },
+    {
+      "d": 10,
+      "pitch": 5.0,
+      "lead": 0.6
+    },
+    {
+      "d": 12.5,
+      "pitch": 5.0,
+      "lead": 0.6,
+      "long_over": 25,
+      "long_lead": 0.8
+    },
+    {
+      "d": 16,
+      "pitch": 7.5,
+      "lead": 0.8
+    }
+  ],
+  "order_note": "型番の末尾は、テープ包装なら B か H を足す (EEUFR1C101B など)。同じ容量で大きさ違いは末尾の L・S で分かれる。",
+  "part_prefixes": [
+    "EEUFR"
+  ],
+  "bundle": [
+    "EEUFR1C101",
+    "EEUFR1C102",
+    "EEUFR1C221",
+    "EEUFR1C471",
+    "EEUFR1E101",
+    "EEUFR1E102",
+    "EEUFR1E221",
+    "EEUFR1E470",
+    "EEUFR1E471",
+    "EEUFR1H100",
+    "EEUFR1H101",
+    "EEUFR1H470",
+    "EEUFR1V101"
+  ],
+  "rows": [
+    {
+      "part": "EEUFR0J151",
+      "cap_uf": 150.0,
+      "volts": 6.3,
+      "d_mm": 5.0,
+      "l_mm": 11.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.3
+        ],
+        [
+          -10.0,
+          100000.0,
+          1.0
+        ]
+      ],
+      "ripple_a": 0.28,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR0J221",
+      "cap_uf": 220.0,
+      "volts": 6.3,
+      "d_mm": 6.3,
+      "l_mm": 11.2,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.13
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.43
+        ]
+      ],
+      "ripple_a": 0.455,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR0J331",
+      "cap_uf": 330.0,
+      "volts": 6.3,
+      "d_mm": 6.3,
+      "l_mm": 11.2,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.13
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.43
+        ]
+      ],
+      "ripple_a": 0.455,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR0J471",
+      "cap_uf": 470.0,
+      "volts": 6.3,
+      "d_mm": 6.3,
+      "l_mm": 11.2,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.13
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.43
+        ]
+      ],
+      "ripple_a": 0.455,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR0J102",
+      "cap_uf": 1000.0,
+      "volts": 6.3,
+      "d_mm": 8.0,
+      "l_mm": 11.5,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.056
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.168
+        ]
+      ],
+      "ripple_a": 0.95,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR0J152L",
+      "cap_uf": 1500.0,
+      "volts": 6.3,
+      "d_mm": 8.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.03
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.09
+        ]
+      ],
+      "ripple_a": 1.56,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR0J222",
+      "cap_uf": 2200.0,
+      "volts": 6.3,
+      "d_mm": 10.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.02
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.057
+        ]
+      ],
+      "ripple_a": 2.18,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR0J332L",
+      "cap_uf": 3300.0,
+      "volts": 6.3,
+      "d_mm": 10.0,
+      "l_mm": 25.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.018
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.054
+        ]
+      ],
+      "ripple_a": 2.47,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR0J472",
+      "cap_uf": 4700.0,
+      "volts": 6.3,
+      "d_mm": 12.5,
+      "l_mm": 25.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.015
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.038
+        ]
+      ],
+      "ripple_a": 3.19,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR0J682L",
+      "cap_uf": 6800.0,
+      "volts": 6.3,
+      "d_mm": 12.5,
+      "l_mm": 35.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.012
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.03
+        ]
+      ],
+      "ripple_a": 3.75,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR0J682S",
+      "cap_uf": 6800.0,
+      "volts": 6.3,
+      "d_mm": 16.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.017
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.043
+        ]
+      ],
+      "ripple_a": 3.3,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1A101",
+      "cap_uf": 100.0,
+      "volts": 10,
+      "d_mm": 5.0,
+      "l_mm": 11.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.3
+        ],
+        [
+          -10.0,
+          100000.0,
+          1.0
+        ]
+      ],
+      "ripple_a": 0.28,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1A151",
+      "cap_uf": 150.0,
+      "volts": 10,
+      "d_mm": 5.0,
+      "l_mm": 11.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.3
+        ],
+        [
+          -10.0,
+          100000.0,
+          1.0
+        ]
+      ],
+      "ripple_a": 0.28,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1A221",
+      "cap_uf": 220.0,
+      "volts": 10,
+      "d_mm": 6.3,
+      "l_mm": 11.2,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.13
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.43
+        ]
+      ],
+      "ripple_a": 0.455,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1A471",
+      "cap_uf": 470.0,
+      "volts": 10,
+      "d_mm": 8.0,
+      "l_mm": 11.5,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.056
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.168
+        ]
+      ],
+      "ripple_a": 0.95,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1A681",
+      "cap_uf": 680.0,
+      "volts": 10,
+      "d_mm": 8.0,
+      "l_mm": 11.5,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.056
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.168
+        ]
+      ],
+      "ripple_a": 0.95,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1A102L",
+      "cap_uf": 1000.0,
+      "volts": 10,
+      "d_mm": 8.0,
+      "l_mm": 15.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.041
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.123
+        ]
+      ],
+      "ripple_a": 1.24,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1A102",
+      "cap_uf": 1000.0,
+      "volts": 10,
+      "d_mm": 10.0,
+      "l_mm": 16.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.028
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.078
+        ]
+      ],
+      "ripple_a": 1.79,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1A152L",
+      "cap_uf": 1500.0,
+      "volts": 10,
+      "d_mm": 8.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.03
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.09
+        ]
+      ],
+      "ripple_a": 1.56,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1A152",
+      "cap_uf": 1500.0,
+      "volts": 10,
+      "d_mm": 10.0,
+      "l_mm": 16.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.028
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.078
+        ]
+      ],
+      "ripple_a": 1.79,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1A222L",
+      "cap_uf": 2200.0,
+      "volts": 10,
+      "d_mm": 10.0,
+      "l_mm": 25.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.018
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.054
+        ]
+      ],
+      "ripple_a": 2.47,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1A332",
+      "cap_uf": 3300.0,
+      "volts": 10,
+      "d_mm": 12.5,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.018
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.045
+        ]
+      ],
+      "ripple_a": 2.6,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1A472L",
+      "cap_uf": 4700.0,
+      "volts": 10,
+      "d_mm": 12.5,
+      "l_mm": 30.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.013
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.033
+        ]
+      ],
+      "ripple_a": 3.63,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1A472S",
+      "cap_uf": 4700.0,
+      "volts": 10,
+      "d_mm": 16.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.017
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.043
+        ]
+      ],
+      "ripple_a": 3.3,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1A682L",
+      "cap_uf": 6800.0,
+      "volts": 10,
+      "d_mm": 12.5,
+      "l_mm": 35.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.012
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.03
+        ]
+      ],
+      "ripple_a": 3.75,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1A682",
+      "cap_uf": 6800.0,
+      "volts": 10,
+      "d_mm": 16.0,
+      "l_mm": 25.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.014
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.035
+        ]
+      ],
+      "ripple_a": 3.82,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1C680",
+      "cap_uf": 68.0,
+      "volts": 16,
+      "d_mm": 5.0,
+      "l_mm": 11.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.3
+        ],
+        [
+          -10.0,
+          100000.0,
+          1.0
+        ]
+      ],
+      "ripple_a": 0.28,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1C101",
+      "cap_uf": 100.0,
+      "volts": 16,
+      "d_mm": 5.0,
+      "l_mm": 11.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.3
+        ],
+        [
+          -10.0,
+          100000.0,
+          1.0
+        ]
+      ],
+      "ripple_a": 0.28,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1C221",
+      "cap_uf": 220.0,
+      "volts": 16,
+      "d_mm": 6.3,
+      "l_mm": 11.2,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.13
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.43
+        ]
+      ],
+      "ripple_a": 0.455,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1C471",
+      "cap_uf": 470.0,
+      "volts": 16,
+      "d_mm": 8.0,
+      "l_mm": 11.5,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.056
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.168
+        ]
+      ],
+      "ripple_a": 0.95,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1C681L",
+      "cap_uf": 680.0,
+      "volts": 16,
+      "d_mm": 8.0,
+      "l_mm": 15.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.041
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.123
+        ]
+      ],
+      "ripple_a": 1.24,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1C681",
+      "cap_uf": 680.0,
+      "volts": 16,
+      "d_mm": 10.0,
+      "l_mm": 12.5,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.043
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.114
+        ]
+      ],
+      "ripple_a": 1.29,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1C102L",
+      "cap_uf": 1000.0,
+      "volts": 16,
+      "d_mm": 8.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.03
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.09
+        ]
+      ],
+      "ripple_a": 1.56,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1C102",
+      "cap_uf": 1000.0,
+      "volts": 16,
+      "d_mm": 10.0,
+      "l_mm": 16.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.028
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.078
+        ]
+      ],
+      "ripple_a": 1.79,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1C152",
+      "cap_uf": 1500.0,
+      "volts": 16,
+      "d_mm": 10.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.02
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.057
+        ]
+      ],
+      "ripple_a": 2.18,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1C152L",
+      "cap_uf": 1500.0,
+      "volts": 16,
+      "d_mm": 10.0,
+      "l_mm": 25.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.018
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.054
+        ]
+      ],
+      "ripple_a": 2.47,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1C222",
+      "cap_uf": 2200.0,
+      "volts": 16,
+      "d_mm": 12.5,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.018
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.045
+        ]
+      ],
+      "ripple_a": 2.6,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1C332L",
+      "cap_uf": 3300.0,
+      "volts": 16,
+      "d_mm": 12.5,
+      "l_mm": 30.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.013
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.033
+        ]
+      ],
+      "ripple_a": 3.63,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1C332S",
+      "cap_uf": 3300.0,
+      "volts": 16,
+      "d_mm": 16.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.017
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.043
+        ]
+      ],
+      "ripple_a": 3.3,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1C472L",
+      "cap_uf": 4700.0,
+      "volts": 16,
+      "d_mm": 12.5,
+      "l_mm": 35.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.012
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.03
+        ]
+      ],
+      "ripple_a": 3.75,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1C472",
+      "cap_uf": 4700.0,
+      "volts": 16,
+      "d_mm": 16.0,
+      "l_mm": 25.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.014
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.035
+        ]
+      ],
+      "ripple_a": 3.82,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E470",
+      "cap_uf": 47.0,
+      "volts": 25,
+      "d_mm": 5.0,
+      "l_mm": 11.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.3
+        ],
+        [
+          -10.0,
+          100000.0,
+          1.0
+        ]
+      ],
+      "ripple_a": 0.28,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E680",
+      "cap_uf": 68.0,
+      "volts": 25,
+      "d_mm": 5.0,
+      "l_mm": 11.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.3
+        ],
+        [
+          -10.0,
+          100000.0,
+          1.0
+        ]
+      ],
+      "ripple_a": 0.28,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E101",
+      "cap_uf": 100.0,
+      "volts": 25,
+      "d_mm": 6.3,
+      "l_mm": 11.2,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.13
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.43
+        ]
+      ],
+      "ripple_a": 0.455,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E151",
+      "cap_uf": 150.0,
+      "volts": 25,
+      "d_mm": 6.3,
+      "l_mm": 11.2,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.13
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.43
+        ]
+      ],
+      "ripple_a": 0.455,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E221",
+      "cap_uf": 220.0,
+      "volts": 25,
+      "d_mm": 8.0,
+      "l_mm": 11.5,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.056
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.168
+        ]
+      ],
+      "ripple_a": 0.95,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E331",
+      "cap_uf": 330.0,
+      "volts": 25,
+      "d_mm": 8.0,
+      "l_mm": 11.5,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.056
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.168
+        ]
+      ],
+      "ripple_a": 0.95,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E471Y",
+      "cap_uf": 470.0,
+      "volts": 25,
+      "d_mm": 8.0,
+      "l_mm": 15.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.041
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.123
+        ]
+      ],
+      "ripple_a": 1.24,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E471L",
+      "cap_uf": 470.0,
+      "volts": 25,
+      "d_mm": 8.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.03
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.09
+        ]
+      ],
+      "ripple_a": 1.56,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E471",
+      "cap_uf": 470.0,
+      "volts": 25,
+      "d_mm": 10.0,
+      "l_mm": 12.5,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.043
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.114
+        ]
+      ],
+      "ripple_a": 1.29,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E681L",
+      "cap_uf": 680.0,
+      "volts": 25,
+      "d_mm": 8.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.03
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.09
+        ]
+      ],
+      "ripple_a": 1.56,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E681",
+      "cap_uf": 680.0,
+      "volts": 25,
+      "d_mm": 10.0,
+      "l_mm": 16.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.028
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.078
+        ]
+      ],
+      "ripple_a": 1.79,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E102",
+      "cap_uf": 1000.0,
+      "volts": 25,
+      "d_mm": 10.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.02
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.057
+        ]
+      ],
+      "ripple_a": 2.18,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E102L",
+      "cap_uf": 1000.0,
+      "volts": 25,
+      "d_mm": 10.0,
+      "l_mm": 25.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.018
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.054
+        ]
+      ],
+      "ripple_a": 2.47,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E152",
+      "cap_uf": 1500.0,
+      "volts": 25,
+      "d_mm": 12.5,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.018
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.045
+        ]
+      ],
+      "ripple_a": 2.6,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E222L",
+      "cap_uf": 2200.0,
+      "volts": 25,
+      "d_mm": 12.5,
+      "l_mm": 30.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.013
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.033
+        ]
+      ],
+      "ripple_a": 3.63,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E222S",
+      "cap_uf": 2200.0,
+      "volts": 25,
+      "d_mm": 16.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.017
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.043
+        ]
+      ],
+      "ripple_a": 3.3,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1E332",
+      "cap_uf": 3300.0,
+      "volts": 25,
+      "d_mm": 16.0,
+      "l_mm": 25.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.014
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.035
+        ]
+      ],
+      "ripple_a": 3.82,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1V330",
+      "cap_uf": 33.0,
+      "volts": 35,
+      "d_mm": 5.0,
+      "l_mm": 11.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.3
+        ],
+        [
+          -10.0,
+          100000.0,
+          1.0
+        ]
+      ],
+      "ripple_a": 0.28,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1V680",
+      "cap_uf": 68.0,
+      "volts": 35,
+      "d_mm": 6.3,
+      "l_mm": 11.2,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.13
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.43
+        ]
+      ],
+      "ripple_a": 0.455,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1V101",
+      "cap_uf": 100.0,
+      "volts": 35,
+      "d_mm": 8.0,
+      "l_mm": 11.5,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.056
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.168
+        ]
+      ],
+      "ripple_a": 0.95,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1V221",
+      "cap_uf": 220.0,
+      "volts": 35,
+      "d_mm": 8.0,
+      "l_mm": 11.5,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.056
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.168
+        ]
+      ],
+      "ripple_a": 0.95,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1V331U",
+      "cap_uf": 330.0,
+      "volts": 35,
+      "d_mm": 10.0,
+      "l_mm": 12.5,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.043
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.114
+        ]
+      ],
+      "ripple_a": 1.33,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1V471L",
+      "cap_uf": 470.0,
+      "volts": 35,
+      "d_mm": 8.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.03
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.09
+        ]
+      ],
+      "ripple_a": 1.56,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1V471",
+      "cap_uf": 470.0,
+      "volts": 35,
+      "d_mm": 10.0,
+      "l_mm": 16.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.028
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.078
+        ]
+      ],
+      "ripple_a": 1.79,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1V681",
+      "cap_uf": 680.0,
+      "volts": 35,
+      "d_mm": 10.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.02
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.057
+        ]
+      ],
+      "ripple_a": 2.18,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1V681L",
+      "cap_uf": 680.0,
+      "volts": 35,
+      "d_mm": 10.0,
+      "l_mm": 25.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.018
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.054
+        ]
+      ],
+      "ripple_a": 2.47,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1V102",
+      "cap_uf": 1000.0,
+      "volts": 35,
+      "d_mm": 12.5,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.018
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.045
+        ]
+      ],
+      "ripple_a": 2.6,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1V152L",
+      "cap_uf": 1500.0,
+      "volts": 35,
+      "d_mm": 12.5,
+      "l_mm": 30.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.013
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.033
+        ]
+      ],
+      "ripple_a": 3.63,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1V152S",
+      "cap_uf": 1500.0,
+      "volts": 35,
+      "d_mm": 16.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.017
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.043
+        ]
+      ],
+      "ripple_a": 3.3,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1V222L",
+      "cap_uf": 2200.0,
+      "volts": 35,
+      "d_mm": 12.5,
+      "l_mm": 35.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.012
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.03
+        ]
+      ],
+      "ripple_a": 3.75,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1V222",
+      "cap_uf": 2200.0,
+      "volts": 35,
+      "d_mm": 16.0,
+      "l_mm": 25.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.014
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.035
+        ]
+      ],
+      "ripple_a": 3.82,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1H4R7",
+      "cap_uf": 4.7,
+      "volts": 50,
+      "d_mm": 5.0,
+      "l_mm": 11.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.62
+        ]
+      ],
+      "ripple_a": 0.185,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1H100",
+      "cap_uf": 10.0,
+      "volts": 50,
+      "d_mm": 5.0,
+      "l_mm": 11.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.34
+        ],
+        [
+          -10.0,
+          100000.0,
+          1.13
+        ]
+      ],
+      "ripple_a": 0.25,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1H220",
+      "cap_uf": 22.0,
+      "volts": 50,
+      "d_mm": 5.0,
+      "l_mm": 11.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.34
+        ],
+        [
+          -10.0,
+          100000.0,
+          1.13
+        ]
+      ],
+      "ripple_a": 0.25,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1H470",
+      "cap_uf": 47.0,
+      "volts": 50,
+      "d_mm": 6.3,
+      "l_mm": 11.2,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.14
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.46
+        ]
+      ],
+      "ripple_a": 0.405,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1H101",
+      "cap_uf": 100.0,
+      "volts": 50,
+      "d_mm": 8.0,
+      "l_mm": 11.5,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.061
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.183
+        ]
+      ],
+      "ripple_a": 0.87,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1H151",
+      "cap_uf": 150.0,
+      "volts": 50,
+      "d_mm": 10.0,
+      "l_mm": 12.5,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.042
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.126
+        ]
+      ],
+      "ripple_a": 1.17,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1H221",
+      "cap_uf": 220.0,
+      "volts": 50,
+      "d_mm": 10.0,
+      "l_mm": 16.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.03
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.09
+        ]
+      ],
+      "ripple_a": 1.65,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1H331L",
+      "cap_uf": 330.0,
+      "volts": 50,
+      "d_mm": 10.0,
+      "l_mm": 25.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.022
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.066
+        ]
+      ],
+      "ripple_a": 2.15,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1H471",
+      "cap_uf": 470.0,
+      "volts": 50,
+      "d_mm": 12.5,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.022
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.055
+        ]
+      ],
+      "ripple_a": 2.26,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1H681L",
+      "cap_uf": 680.0,
+      "volts": 50,
+      "d_mm": 12.5,
+      "l_mm": 30.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.016
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.04
+        ]
+      ],
+      "ripple_a": 3.16,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1H102",
+      "cap_uf": 1000.0,
+      "volts": 50,
+      "d_mm": 16.0,
+      "l_mm": 25.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.016
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.04
+        ]
+      ],
+      "ripple_a": 3.32,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1J470",
+      "cap_uf": 47.0,
+      "volts": 63,
+      "d_mm": 6.3,
+      "l_mm": 11.2,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.21
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.84
+        ]
+      ],
+      "ripple_a": 0.284,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1J101L",
+      "cap_uf": 100.0,
+      "volts": 63,
+      "d_mm": 8.0,
+      "l_mm": 15.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.068
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.272
+        ]
+      ],
+      "ripple_a": 0.741,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1J101",
+      "cap_uf": 100.0,
+      "volts": 63,
+      "d_mm": 10.0,
+      "l_mm": 12.5,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.063
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.252
+        ]
+      ],
+      "ripple_a": 0.761,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1J151L",
+      "cap_uf": 150.0,
+      "volts": 63,
+      "d_mm": 8.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.05
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.2
+        ]
+      ],
+      "ripple_a": 0.93,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1J151",
+      "cap_uf": 150.0,
+      "volts": 63,
+      "d_mm": 10.0,
+      "l_mm": 16.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.045
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.18
+        ]
+      ],
+      "ripple_a": 1.073,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1J221L",
+      "cap_uf": 220.0,
+      "volts": 63,
+      "d_mm": 10.0,
+      "l_mm": 25.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.033
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.132
+        ]
+      ],
+      "ripple_a": 1.5,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1J331",
+      "cap_uf": 330.0,
+      "volts": 63,
+      "d_mm": 12.5,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.033
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.125
+        ]
+      ],
+      "ripple_a": 1.582,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1J471",
+      "cap_uf": 470.0,
+      "volts": 63,
+      "d_mm": 12.5,
+      "l_mm": 25.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.027
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.092
+        ]
+      ],
+      "ripple_a": 1.995,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR1J681L",
+      "cap_uf": 680.0,
+      "volts": 63,
+      "d_mm": 12.5,
+      "l_mm": 35.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.021
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.071
+        ]
+      ],
+      "ripple_a": 2.78,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    },
+    {
+      "part": "EEUFR2A101",
+      "cap_uf": 100.0,
+      "volts": 100,
+      "d_mm": 10.0,
+      "l_mm": 20.0,
+      "impedance": [
+        [
+          20.0,
+          100000.0,
+          0.084
+        ],
+        [
+          -10.0,
+          100000.0,
+          0.336
+        ]
+      ],
+      "ripple_a": 1.5,
+      "ripple_freq_hz": 100000.0,
+      "ripple_temp_c": 105.0,
+      "leak_ua": null,
+      "page": null
+    }
+  ]
+}
