@@ -1,0 +1,116 @@
+{
+  "name": "LQH3NPN4R7MJR",
+  "category": "コイル",
+  "description": "Murata LQH3NPN パワーインダクタ (巻線・磁性樹脂のシールド 3 mm 角) 4.7 µH ±20 %。DCR 144 mΩ 以下、定格電流 1.58 A (温度上昇 40 ℃)、飽和電流 1.18 A (インダクタンスが 30 % 下がる電流)、自己共振周波数 40 MHz。本体 3 × 3 × 高さ 1.2 mm、パッドはデータシートの推奨ランド (0.8 × 2.7 mm、中心の間隔 2.2 mm)。型番は LQH3NPN と値の記号 (100 = 10 µH、4R7 = 4.7 µH)、許容差 (M ±20 %・N ±30 %)、JR、包装 (L テープ・B バルク)。DCR は表の typ の +20 % (表の ±20 % の上)。定格電流は周囲 85 ℃まで (105 ℃では約 45 %)、飽和電流は表の「インダクタンスの変化による」定格 (±30 % の中)。仕様書 JELF243A-0114Q-01 (LQH3NPN□□□□JR□ REFERENCE SPECIFICATION) で確かめた (2026-12-14)",
+  "datasheet": "https://www.murata.com/en-us/products/productdetail?partno=LQH3NPN100MJR%23",
+  "prefix": "L",
+  "value": "4.7u",
+  "pins": [
+    {
+      "number": "1",
+      "name": "1",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "2",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -1.1,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 0.8,
+        "h": 2.7,
+        "drill": null,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "2",
+        "x": 1.1,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 0.8,
+        "h": 2.7,
+        "drill": null,
+        "slot": 0.0,
+        "slot_v": false
+      }
+    ],
+    "holes": []
+  },
+  "footprint_name": "L_Murata_LQH3NPN",
+  "height": 1.2,
+  "sim": {
+    "kind": "subckt",
+    "element": "",
+    "name": "LQH3NPN4R7MJR",
+    "text": ".subckt LQH3NPN4R7MJR 1 2\nRdcr 1 n_dcr 144m TC1=3.9300e-3\nL1 n_dcr 2 4.7u ISAT=1.1800e0 LDROP=0.300\nCp 1 2 3.368p\n* spread L1 3.76u 5.64u インダクタンス (data sheet: ±20 %)\n.ends",
+    "pins": [
+      "1",
+      "2"
+    ],
+    "params": {},
+    "limits": [
+      "温度による値の変化は扱いません (温度係数を入れると反映できます)。",
+      "磁気飽和は、インダクタンスが L / (1 + (電流 / i0)²) で下がる式で近似します (Isat で 30% 低下)。実物の曲線の形とは少し違い、温度による Isat の変化は扱いません。",
+      "DCR は銅の温度係数 (1℃ あたり約 0.4%) で、温度とともに増えます。",
+      "DCR はデータシートの最大値です。実物はこれより少し小さいことが多いです。",
+      "インダクタンスの許容差 (±20 %) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の値)。周波数による損失 (コアの損失) は入れていません。定格電流と飽和電流は、過渡解析のあと「部品の定格」で電流と比べます。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Murata LQH3NPN のデータシート (仕様書 JELF243A-0114Q-01 (LQH3NPN□□□□JR□ REFERENCE SPECIFICATION)) のインダクタンス・DCR・飽和電流・自己共振周波数"
+    }
+  },
+  "ratings": {
+    "rows": [
+      {
+        "name": "DCR",
+        "value": "144 mΩ 以下",
+        "condition": "最大"
+      },
+      {
+        "name": "定格電流 (Irms)",
+        "value": "1.58 A",
+        "condition": "温度上昇 40 ℃"
+      },
+      {
+        "name": "飽和電流 (Isat)",
+        "value": "1.18 A",
+        "condition": "インダクタンスが 30 % 下がる"
+      },
+      {
+        "name": "自己共振周波数",
+        "value": "40 MHz",
+        "condition": "typ"
+      },
+      {
+        "name": "使える温度",
+        "value": "−40〜125 ℃",
+        "condition": "自分の温度上昇を含めて"
+      }
+    ],
+    "coil": {
+      "i_rms": 1.58,
+      "i_sat": 1.18,
+      "sat_drop": 0.3
+    }
+  },
+  "glyph": "inductor",
+  "body": {
+    "shape": "rect",
+    "w": 3.0,
+    "h": 3.0,
+    "x": 0.0,
+    "y": 0.0,
+    "mark": "none",
+    "mark_pin": ""
+  }
+}

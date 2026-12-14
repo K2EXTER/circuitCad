@@ -437,22 +437,29 @@ enum IndRole {
 fn ind_role(header: &str) -> IndRole {
     let h = squash(header);
     let words: Vec<String> = crate::text::normalize(header).split_whitespace().map(|w| w.trim_matches(|c: char| !c.is_alphanumeric()).to_string()).collect();
-    if h.contains("tol") {
+    let micro_h = h.contains("µh") || h.contains("μh") || h.contains("uh");
+    // an inductance header that a two-line heading ran into the tolerance's ("L (μH) Tolerance", TDK VLS5045EX)
+    if micro_h && !h.contains("freq") {
+        return IndRole::L;
+    }
+    // TDK's "Measuring frequency Tolerance (MHz)": the frequency's column, the tolerance's word from the line above
+    if h.contains("tol") && !h.contains("freq") {
         return IndRole::Tol;
     }
     if h.contains("isat") || h.contains("saturation") || h.contains("飽和") {
         return IndRole::Isat;
     }
-    if h.contains("irms") || (h.contains("ir") && h.contains("temp")) || h.contains("heat") || h.contains("温度上昇") || h.contains("rated current") || h.contains("ratedcurrent") || h.contains("idc") {
+    if h.contains("irms") || (h.contains("ir") && h.contains("temp")) || h.contains("heat") || h.contains("温度上昇") || h.contains("rated current") || h.contains("ratedcurrent") || h.contains("idc") || h.contains("itemp") {
         return IndRole::Irms;
     }
-    if h.contains("dcr") || h.contains("resistance") || h.contains("直流抵抗") {
-        return IndRole::Dcr(h.contains("mω") || h.contains("mohm"), h.contains("max"));
+    if h.contains("dcr") || h.contains("rdc") || h.contains("resistance") || h.contains("直流抵抗") {
+        // "(mW)": the Ω drawn from a symbol font whose letter is W (Bourns SRR1260); a resistance is never in watts
+        return IndRole::Dcr(h.contains("mω") || h.contains("mohm") || h.ends_with("mw") || h.contains("mwmax") || h.contains("maxmw"), h.contains("max"));
     }
     if h.contains("srf") || h.contains("self-resonant") || h.contains("selfresonant") {
         return IndRole::Srf;
     }
-    if words.iter().any(|w| w == "q") {
+    if words.iter().any(|w| w.eq_ignore_ascii_case("q")) {
         return IndRole::Q;
     }
     if h.contains("freq") && !h.contains("inductance") {
@@ -461,7 +468,7 @@ fn ind_role(header: &str) -> IndRole {
     if h.contains("test") || h.contains("freq") {
         return IndRole::Other;
     }
-    if h.contains("inductance") || h.contains("µh") || h.contains("μh") || h.contains("uh") || words.iter().any(|w| w == "l") {
+    if h.contains("inductance") || micro_h || words.iter().any(|w| w == "l") {
         return IndRole::L;
     }
     IndRole::Other
@@ -472,8 +479,11 @@ pub fn inductor(tables: &[Lineup]) -> Vec<InductorRow> {
     let mut out = vec![];
     for t in tables {
         let roles: Vec<IndRole> = t.headers.iter().map(|h| ind_role(h)).collect();
+        // a current given as max. and typ. (TDK: "Isat (A)max." then "Isat (A)typ."): the max., the rating the maker holds to
+        let max_col: Vec<bool> = t.headers.iter().map(|h| squash(h).contains("max")).collect();
         let Some(l_col) = roles.iter().position(|r| *r == IndRole::L) else { continue };
         for r in &t.rows {
+            let (mut isat_max, mut irms_max) = (false, false);
             let Some(l_uh) = number(&r.cells[l_col]) else { continue };
             let mut row = InductorRow { page: t.page, part: r.part.clone(), l_uh, tol_pct: None, dcr_ohm: None, dcr_max: false, i_rms: None, i_sat: None, srf_hz: None, q: None, q_hz: None };
             for (i, role) in roles.iter().enumerate() {
@@ -484,8 +494,14 @@ pub fn inductor(tables: &[Lineup]) -> Vec<InductorRow> {
                         row.dcr_ohm = Some(if milli { v / 1000.0 } else { v });
                         row.dcr_max = max;
                     }
-                    IndRole::Irms => row.i_rms = Some(v),
-                    IndRole::Isat => row.i_sat = Some(v),
+                    IndRole::Irms if !irms_max => {
+                        row.i_rms = Some(v);
+                        irms_max = max_col[i];
+                    }
+                    IndRole::Isat if !isat_max => {
+                        row.i_sat = Some(v);
+                        isat_max = max_col[i];
+                    }
                     IndRole::Srf => row.srf_hz = Some(v * 1e6),
                     IndRole::Q => row.q = Some(v),
                     IndRole::TestFreq(khz) => row.q_hz = Some(v * if khz { 1e3 } else { 1e6 }),
@@ -773,6 +789,22 @@ mod tests {
         w.extend(line(87.5, &[(52.0, "Dimensions")]));
         w.extend(line(58.1, &[(42.0, "UHE"), (300.0, "ELECTROLYTIC")]));
         w
+    }
+
+    /// The column headers of Bourns' inductor tables: SRR1260 writes the DC resistance "RDC Max. (mW)" (its Ω drawn in a
+    /// symbol font whose letter is W) and Q as "Q (Typ.)"; SRN4018 "DCR (Ω) Max.".
+    #[test]
+    fn the_inductor_headers_of_bourns_tables() {
+        assert_eq!(ind_role("RDC Max. (mW)"), IndRole::Dcr(true, true));
+        assert_eq!(ind_role("DCR (Ω) Max."), IndRole::Dcr(false, true));
+        assert_eq!(ind_role("Q (Typ.)"), IndRole::Q);
+        assert_eq!(ind_role("Test Freq. (MHz)"), IndRole::TestFreq(false));
+        assert_eq!(ind_role("I sat Typ. (A)"), IndRole::Isat);
+        // TDK VLS: headings of two lines run together
+        assert_eq!(ind_role("L (μH) Tolerance"), IndRole::L);
+        assert_eq!(ind_role("CHARACTERISTICS Measuring frequency Tolerance (MHz)"), IndRole::TestFreq(false));
+        assert_eq!(ind_role("Itemp (A)max."), IndRole::Irms);
+        assert_eq!(ind_role("current \u{f02a} Isat (A)typ."), IndRole::Isat);
     }
 
     #[test]

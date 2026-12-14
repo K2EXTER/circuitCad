@@ -42,10 +42,19 @@ pub struct Series {
     pub order_note: String,
     /// The part numbers bundled with the program.
     pub bundle: Vec<String>,
+    /// The rows typed from the data sheet, for a series whose table the lineup reader cannot read (Murata's
+    /// specification sheets write the tolerance as "M: ±20" and the DCR as "0.24±20%"); empty when the PDF is read.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub rows: Vec<Row>,
+    /// The tolerance (%) of each letter after the value's code in the part number ("M": 20, "N": 30), for a table
+    /// without a tolerance column (TDK VLS: "VLS5045EX-1R0N", "VLS3015CX-100M-1").
+    #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub tol_letters: std::collections::BTreeMap<String, f64>,
 }
 
 /// One row of the lineup table.
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Row {
     pub part: String,
     pub l_uh: f64,
@@ -76,6 +85,24 @@ impl Series {
     pub fn named(name: &str) -> Option<Series> {
         Series::bundled().into_iter().find(|s| s.series.eq_ignore_ascii_case(name.trim()))
     }
+
+    /// The tolerance a part number's letter says: the letter after the value's code ("100M", "1R0N", "R82Y").
+    pub fn tol_of(&self, part: &str) -> Option<f64> {
+        part.split('-').find_map(|seg| {
+            let (code, letter) = seg.split_at(seg.len().checked_sub(1)?);
+            let is_code = !code.is_empty() && code.chars().all(|c| c.is_ascii_digit() || c == 'R') && code.chars().any(|c| c.is_ascii_digit());
+            if is_code { self.tol_letters.get(letter).copied() } else { None }
+        })
+    }
+
+    /// The typed row of a part number (the packaging letter at the end left off: "LQH3NPN100MJRL").
+    pub fn row(&self, part: &str) -> Option<&Row> {
+        let up = part.trim().trim_end_matches('#').to_ascii_uppercase();
+        self.rows.iter().find(|r| {
+            let p = r.part.to_ascii_uppercase();
+            up == p || (up.len() == p.len() + 1 && up.starts_with(&p))
+        })
+    }
 }
 
 /// Like C's "%g" for the numbers of a data sheet ("0.0586", "10", "2.52").
@@ -87,6 +114,13 @@ fn g(x: f64) -> String {
 
 /// The part for one row of the table.
 pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
+    let filled;
+    let r = if r.tol_pct.is_none() && s.tol_of(&r.part).is_some() {
+        filled = Row { tol_pct: s.tol_of(&r.part), ..r.clone() };
+        &filled
+    } else {
+        r
+    };
     let err = |what: &str| format!("{}: {what}", r.part);
     if r.l_uh.is_nan() || r.l_uh <= 0.0 {
         return Err(err("インダクタンスが読めていません"));
@@ -217,7 +251,14 @@ pub fn to_text(p: &PartDef) -> String {
     serde_json::to_string_pretty(p).unwrap_or_default() + "\n"
 }
 
-const BUNDLED: &[&str] = &[include_str!("../coils/SRN6045.coil.json")];
+const BUNDLED: &[&str] = &[
+    include_str!("../coils/SRN6045.coil.json"),
+    include_str!("../coils/SRN4018.coil.json"),
+    include_str!("../coils/SRR1260.coil.json"),
+    include_str!("../coils/LQH3NPN.coil.json"),
+    include_str!("../coils/VLS3015CX.coil.json"),
+    include_str!("../coils/VLS5045EX.coil.json"),
+];
 
 #[cfg(test)]
 mod tests {
@@ -267,6 +308,59 @@ mod tests {
         let bundled = crate::EXAMPLES.iter().find(|e| e.0 == "SRN6045-100M").unwrap().1;
         assert_eq!(to_text(&p), bundled.replace("\r\n", "\n"));
         assert!(s.bundle.iter().all(|b| crate::EXAMPLES.iter().any(|e| e.0 == b)), "every bundled SRN6045 part is in EXAMPLES");
+    }
+
+    /// SRN4018 (4 mm, 1.88 mm tall) and SRR1260 (12.5 mm, shielded): rows typed from their data sheets' tables make the
+    /// bundled parts byte for byte, and every series lists only bundled parts.
+    #[test]
+    fn the_smaller_and_bigger_series_are_made_from_their_rows() {
+        let rows = [
+            Row { part: "SRN4018-4R7M".into(), l_uh: 4.7, tol_pct: Some(20.0), dcr_ohm: Some(0.084), dcr_max: true, i_rms: Some(1.9), i_sat: Some(2.0), srf_hz: Some(35e6), q: Some(12.0), q_hz: Some(7.96e6) },
+            Row { part: "SRR1260-100M".into(), l_uh: 10.0, tol_pct: Some(20.0), dcr_ohm: Some(0.020), dcr_max: true, i_rms: Some(5.5), i_sat: Some(5.5), srf_hz: Some(21e6), q: Some(32.0), q_hz: Some(2.52e6) },
+            // TDK: no tolerance column (the letter N of the part number: ±30 %), no SRF; the max. currents
+            Row { part: "VLS5045EX-1R0N".into(), l_uh: 1.0, dcr_ohm: Some(0.015), i_rms: Some(5.1), i_sat: Some(8.9), q_hz: Some(100e3), ..Default::default() },
+            Row { part: "VLS3015CX-100M-1".into(), l_uh: 10.0, dcr_ohm: Some(0.287), dcr_max: true, i_rms: Some(1.17), i_sat: Some(0.92), q_hz: Some(1e6), ..Default::default() },
+        ];
+        let tdk = Series::named("VLS5045EX").unwrap();
+        assert_eq!((tdk.tol_of("VLS5045EX-1R0N"), tdk.tol_of("VLS5045EX-100M"), tdk.tol_of("VLS5045EX")), (Some(30.0), Some(20.0), None));
+        for r in rows {
+            let s = Series::for_part(&r.part).unwrap();
+            let bundled = crate::EXAMPLES.iter().find(|e| e.0 == r.part).unwrap().1;
+            assert_eq!(to_text(&make(&s, &r).unwrap()), bundled.replace("\r\n", "\n"), "{}", r.part);
+        }
+        for s in Series::bundled() {
+            assert!(s.bundle.iter().all(|b| crate::EXAMPLES.iter().any(|e| e.0 == b)), "{}: every bundled part is in EXAMPLES", s.series);
+        }
+        assert_eq!(Series::bundled().len(), 6);
+    }
+
+    /// Murata LQH3NPN_JR, typed from its specification sheet: every row makes its bundled part, the rows hold the table's
+    /// ratings (10 µH: 0.288 Ω max, 1.2 A heating, 0.81 A by the inductance's change), and a part number with its
+    /// packaging letter finds its row.
+    #[test]
+    fn the_typed_murata_rows_make_the_bundled_parts() {
+        let s = Series::named("LQH3NPN").unwrap();
+        assert_eq!(s.rows.len(), 12);
+        assert_eq!(s.bundle.len(), s.rows.len());
+        let r = s.row("LQH3NPN100MJRL").unwrap();
+        assert_eq!((r.l_uh, r.dcr_ohm, r.i_rms, r.i_sat, r.srf_hz), (10.0, Some(0.288), Some(1.2), Some(0.81), Some(30e6)));
+        for r in &s.rows {
+            let bundled = crate::EXAMPLES.iter().find(|e| e.0 == r.part).unwrap_or_else(|| panic!("{} in EXAMPLES", r.part)).1;
+            assert_eq!(to_text(&make(&s, r).unwrap()), bundled.replace("\r\n", "\n"), "{}", r.part);
+        }
+    }
+
+    /// Writes the bundled parts of the series whose rows are typed in their `*.coil.json`:
+    /// `cargo test -p part-lib write_typed_coils -- --ignored`
+    #[test]
+    #[ignore]
+    fn write_typed_coils() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("examples");
+        for s in Series::bundled().into_iter().filter(|s| !s.rows.is_empty()) {
+            for r in &s.rows {
+                std::fs::write(dir.join(format!("{}.part.json", r.part)), to_text(&make(&s, r).unwrap())).unwrap();
+            }
+        }
     }
 
     #[test]

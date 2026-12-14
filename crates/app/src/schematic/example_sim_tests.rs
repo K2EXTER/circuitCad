@@ -1496,6 +1496,30 @@ fn the_bead_values_sample_shows_the_values_and_the_shapes() {
     assert!((v[3][1] / v[0][1] - 1.0).abs() < 0.05, "the two 120 Ω beads alike at 100 MHz: {v:?}");
 }
 
+/// The inductor sizes sample: at first all three 10 uH coils show L di/dt = 3 V; at 3 A (10 us) the 4 mm SRN4018
+/// (Isat 1.4 A) has fallen to about half, the 6 mm SRN6045 (Isat 3 A) to about 3/4, the 12.5 mm SRR1260 (Isat 5.5 A)
+/// hardly; once the current holds, only I x DCR is left (the small one's DCR is the largest).
+#[test]
+fn the_inductor_sizes_sample_saturates_the_small_one_first() {
+    let sch = example_schematics().into_iter().find(|(n, _)| n == "inductor_sizes.schjson").unwrap().1;
+    let r = transient(&from_schematic(&sch).unwrap(), &TranSettings { tstop: 12e-6, tstep: 20e-9, uic: false }).unwrap();
+    let at = |sig: &str, t: f64| {
+        let i = r.time.iter().position(|&x| x >= t).unwrap();
+        r.signal(sig).unwrap().values[i]
+    };
+    let start: Vec<f64> = (1..=3).map(|n| at(&format!("V(IN{n})"), 0.5e-6)).collect();
+    let full: Vec<f64> = (1..=3).map(|n| at(&format!("V(IN{n})"), 9.9e-6)).collect();
+    let held: Vec<f64> = (1..=3).map(|n| at(&format!("V(IN{n})"), 11.9e-6)).collect();
+    assert!(start.iter().all(|v| (v / 3.0 - 1.0).abs() < 0.05), "3 V at first: {start:?}");
+    for (v, want) in full.iter().zip([1.55, 2.28, 2.79]) {
+        assert!((v / want - 1.0).abs() < 0.15, "at 3 A: {full:?}");
+    }
+    assert!(full[0] < full[1] && full[1] < full[2], "{full:?}");
+    for (v, dcr) in held.iter().zip([0.180, 0.0586, 0.020]) {
+        assert!((v / (3.0 * dcr) - 1.0).abs() < 0.1, "I x DCR once held: {held:?}");
+    }
+}
+
 /// "回路図で選ぶ" in the supply noise budget: a click on the LDO's output makes it the load and works the budget out; the
 /// mark of the pick shows only while the budget's section is open, and a noise pick's mark leaves with its section too.
 #[test]

@@ -1,0 +1,122 @@
+{
+  "name": "SRR1260-330M",
+  "category": "コイル",
+  "description": "Bourns SRR1260 パワーインダクタ (シールド・大電流 12.5 mm 角) 33 µH ±20 %。DCR 60 mΩ 以下、定格電流 3 A (温度上昇 40 ℃)、飽和電流 2.8 A (インダクタンスが 25 % 下がる電流)、自己共振周波数 9.97 MHz。本体 12.5 × 12.5 × 高さ 6 mm、パッドはデータシートの推奨ランド (2.9 × 5.4 mm、中心の間隔 9.7 mm)。型番は SRR1260- と値の記号 (100 = 10 µH、4R7 = 4.7 µH。末尾の Y は ±30 %、M は ±20 %、K は ±10 %)。データシート SRR1260.pdf (SRR1260 Series) で確かめた (2026-12-14)",
+  "datasheet": "https://www.bourns.com/docs/Product-Datasheets/SRR1260.pdf",
+  "prefix": "L",
+  "value": "33u",
+  "pins": [
+    {
+      "number": "1",
+      "name": "1",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "2",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -4.85,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 2.9,
+        "h": 5.4,
+        "drill": null,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "2",
+        "x": 4.85,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 2.9,
+        "h": 5.4,
+        "drill": null,
+        "slot": 0.0,
+        "slot_v": false
+      }
+    ],
+    "holes": []
+  },
+  "footprint_name": "L_Bourns_SRR1260",
+  "height": 6.0,
+  "sim": {
+    "kind": "subckt",
+    "element": "",
+    "name": "SRR1260_330M",
+    "text": ".subckt SRR1260_330M 1 2\nRdcr 1 n_dcr 60m TC1=3.9300e-3\nL1 n_dcr 2 33u ISAT=2.8000e0 LDROP=0.250\nCp 1 2 7.722p\nRcore 1 2 15.121k\n* spread L1 26.4u 39.6u インダクタンス (data sheet: ±20 %)\n.ends",
+    "pins": [
+      "1",
+      "2"
+    ],
+    "params": {},
+    "limits": [
+      "温度による値の変化は扱いません (温度係数を入れると反映できます)。",
+      "コアの損失は、両端の間の抵抗 15.121kΩ (データシートの Q 27 (2.52 MHz) から求めた) で表します: コイルにかかる電圧の 2 乗に比例して熱になります。実物のコアの損失は周波数と磁束の振れでも変わるので (スタインメッツの式)、Q を測った周波数から離れるほど目安になります。",
+      "磁気飽和は、インダクタンスが L / (1 + (電流 / i0)²) で下がる式で近似します (Isat で 25% 低下)。実物の曲線の形とは少し違い、温度による Isat の変化は扱いません。",
+      "DCR は銅の温度係数 (1℃ あたり約 0.4%) で、温度とともに増えます。",
+      "DCR はデータシートの最大値です。実物はこれより少し小さいことが多いです。",
+      "インダクタンスの許容差 (±20 %) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の値)。定格電流と飽和電流は、過渡解析のあと「部品の定格」で電流と比べます。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Bourns SRR1260 のデータシート (データシート SRR1260.pdf (SRR1260 Series)) のインダクタンス・DCR・飽和電流・自己共振周波数・Q"
+    }
+  },
+  "ratings": {
+    "rows": [
+      {
+        "name": "DCR",
+        "value": "60 mΩ 以下",
+        "condition": "最大"
+      },
+      {
+        "name": "定格電流 (Irms)",
+        "value": "3 A",
+        "condition": "温度上昇 40 ℃"
+      },
+      {
+        "name": "飽和電流 (Isat)",
+        "value": "2.8 A",
+        "condition": "インダクタンスが 25 % 下がる"
+      },
+      {
+        "name": "自己共振周波数",
+        "value": "9.97 MHz",
+        "condition": "typ"
+      },
+      {
+        "name": "Q",
+        "value": "27",
+        "condition": "2.52 MHz (コアの損失 15.121kΩ を並列に)"
+      },
+      {
+        "name": "使える温度",
+        "value": "−40〜125 ℃",
+        "condition": "自分の温度上昇を含めて"
+      }
+    ],
+    "coil": {
+      "i_rms": 3.0,
+      "i_sat": 2.8,
+      "sat_drop": 0.25
+    }
+  },
+  "glyph": "inductor",
+  "body": {
+    "shape": "rect",
+    "w": 12.5,
+    "h": 12.5,
+    "x": 0.0,
+    "y": 0.0,
+    "mark": "none",
+    "mark_pin": ""
+  }
+}

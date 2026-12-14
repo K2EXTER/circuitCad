@@ -1,0 +1,23 @@
+{
+  "maker": "TDK",
+  "series": "VLS3015CX",
+  "feature": "巻線フェライト・磁性樹脂のシールド 3 mm 角",
+  "datasheet": "https://product.tdk.com/system/files/dam/doc/product/inductor/inductor/smd/catalog/inductor_commercial_power_vls3015cx-1_en.pdf",
+  "source": "カタログ Inductors for power circuits VLS-CX-1 series (VLS3015CX-1 type)",
+  "checked": "2026-12-14",
+  "temp": [-40, 105],
+  "sat_drop": 0.3,
+  "rise_c": 40,
+  "body_w": 3.0,
+  "body_d": 3.0,
+  "height": 1.5,
+  "pad_w": 1.0,
+  "pad_l": 3.0,
+  "pad_pitch": 2.0,
+  "order_note": "型番は VLS3015CX- と値の記号 (100 = 10 µH、4R7 = 4.7 µH)、許容差 (M ±20 %)、-1。表の定格電流は Isat と Itemp の max. (typ. はその 1.1 倍ほど) を使った。",
+  "tol_letters": { "M": 20, "N": 30 },
+  "bundle": [
+    "VLS3015CX-1R0M-1", "VLS3015CX-2R2M-1", "VLS3015CX-3R3M-1", "VLS3015CX-4R7M-1", "VLS3015CX-6R8M-1",
+    "VLS3015CX-100M-1", "VLS3015CX-220M-1", "VLS3015CX-470M-1", "VLS3015CX-101M-1"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "maker": "Murata",
+  "series": "LQH3NPN",
+  "feature": "巻線・磁性樹脂のシールド 3 mm 角",
+  "datasheet": "https://www.murata.com/en-us/products/productdetail?partno=LQH3NPN100MJR%23",
+  "source": "仕様書 JELF243A-0114Q-01 (LQH3NPN□□□□JR□ REFERENCE SPECIFICATION)",
+  "checked": "2026-12-14",
+  "temp": [
+    -40,
+    125
+  ],
+  "sat_drop": 0.3,
+  "rise_c": 40,
+  "body_w": 3.0,
+  "body_d": 3.0,
+  "height": 1.2,
+  "pad_w": 0.8,
+  "pad_l": 2.7,
+  "pad_pitch": 2.2,
+  "order_note": "型番は LQH3NPN と値の記号 (100 = 10 µH、4R7 = 4.7 µH)、許容差 (M ±20 %・N ±30 %)、JR、包装 (L テープ・B バルク)。DCR は表の typ の +20 % (表の ±20 % の上)。定格電流は周囲 85 ℃まで (105 ℃では約 45 %)、飽和電流は表の「インダクタンスの変化による」定格 (±30 % の中)。",
+  "bundle": [
+    "LQH3NPNR68NJR",
+    "LQH3NPN1R0MJR",
+    "LQH3NPN1R5MJR",
+    "LQH3NPN2R2MJR",
+    "LQH3NPN3R3MJR",
+    "LQH3NPN4R7MJR",
+    "LQH3NPN6R8MJR",
+    "LQH3NPN100MJR",
+    "LQH3NPN150MJR",
+    "LQH3NPN220MJR",
+    "LQH3NPN330MJR",
+    "LQH3NPN470MJR"
+  ],
+  "rows": [
+    {"part": "LQH3NPNR68NJR", "l_uh": 0.68, "tol_pct": 30, "dcr_ohm": 0.0384, "dcr_max": true, "i_rms": 2.86, "i_sat": 2.7, "srf_hz": 130000000.0},
+    {"part": "LQH3NPN1R0MJR", "l_uh": 1.0, "tol_pct": 20, "dcr_ohm": 0.048, "dcr_max": true, "i_rms": 2.78, "i_sat": 2.25, "srf_hz": 100000000.0},
+    {"part": "LQH3NPN1R5MJR", "l_uh": 1.5, "tol_pct": 20, "dcr_ohm": 0.0588, "dcr_max": true, "i_rms": 2.51, "i_sat": 1.95, "srf_hz": 60000000.0},
+    {"part": "LQH3NPN2R2MJR", "l_uh": 2.2, "tol_pct": 20, "dcr_ohm": 0.0816, "dcr_max": true, "i_rms": 2.2, "i_sat": 1.8, "srf_hz": 45000000.0},
+    {"part": "LQH3NPN3R3MJR", "l_uh": 3.3, "tol_pct": 20, "dcr_ohm": 0.114, "dcr_max": true, "i_rms": 1.7, "i_sat": 1.35, "srf_hz": 45000000.0},
+    {"part": "LQH3NPN4R7MJR", "l_uh": 4.7, "tol_pct": 20, "dcr_ohm": 0.144, "dcr_max": true, "i_rms": 1.58, "i_sat": 1.18, "srf_hz": 40000000.0},
+    {"part": "LQH3NPN6R8MJR", "l_uh": 6.8, "tol_pct": 20, "dcr_ohm": 0.216, "dcr_max": true, "i_rms": 1.36, "i_sat": 0.97, "srf_hz": 35000000.0},
+    {"part": "LQH3NPN100MJR", "l_uh": 10, "tol_pct": 20, "dcr_ohm": 0.288, "dcr_max": true, "i_rms": 1.2, "i_sat": 0.81, "srf_hz": 30000000.0},
+    {"part": "LQH3NPN150MJR", "l_uh": 15, "tol_pct": 20, "dcr_ohm": 0.456, "dcr_max": true, "i_rms": 0.87, "i_sat": 0.65, "srf_hz": 25000000.0},
+    {"part": "LQH3NPN220MJR", "l_uh": 22, "tol_pct": 20, "dcr_ohm": 0.6, "dcr_max": true, "i_rms": 0.8, "i_sat": 0.52, "srf_hz": 20000000.0},
+    {"part": "LQH3NPN330MJR", "l_uh": 33, "tol_pct": 20, "dcr_ohm": 0.948, "dcr_max": true, "i_rms": 0.63, "i_sat": 0.42, "srf_hz": 15000000.0},
+    {"part": "LQH3NPN470MJR", "l_uh": 47, "tol_pct": 20, "dcr_ohm": 1.2, "dcr_max": true, "i_rms": 0.57, "i_sat": 0.36, "srf_hz": 10000000.0}
+  ]
+}

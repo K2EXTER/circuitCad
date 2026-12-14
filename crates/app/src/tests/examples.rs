@@ -2211,6 +2211,32 @@ fn write_bead_values_example() {
     std::fs::write(root.join("bead_values.schjson"), serde_json::to_string_pretty(&s).unwrap()).unwrap();
 }
 
+/// Generates docs/examples/inductor_sizes.schjson: three 10 uH power inductors of the bundled series (Bourns SRN4018 4 mm,
+/// SRN6045 6 mm, SRR1260 12.5 mm), each driven by the same current ramp (0 to 3 A in 10 us, then held) into GND: the voltage
+/// across is L di/dt, 3 V while the core holds, less as it saturates: `cargo test -p app write_inductor_sizes_example -- --ignored`
+#[test]
+#[ignore]
+fn write_inductor_sizes_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let part = |name: &str| part_lib::EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<part_lib::PartDef>(t).unwrap()).find(|d| d.name == name).unwrap();
+    let mut s = sch_core::Schematic::default();
+    for (k, name) in ["SRN4018-100M", "SRN6045-100M", "SRR1260-100M"].iter().enumerate() {
+        let (x, n) = (k as i32 * 24, k + 1);
+        let i = s.add(Kind::ISource, (x, 0), 0);
+        s.components[i].value = "PWL(0 0 10u 3 12u 3)".into();
+        label(&mut s, i, "+", &format!("IN{n}"));
+        label(&mut s, i, "-", "GND");
+        let d = part(name);
+        let l = s.add_custom(d.symbol(), &d.default_value(), &d.footprint_name(), (x + 12, 0), 1);
+        label(&mut s, l, "1", &format!("IN{n}"));
+        label(&mut s, l, "2", "GND");
+    }
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "12u".into(), tran_step: "20n".into(), ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("inductor_sizes.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
 /// Generates docs/examples/reset_circuit.schjson: the auto-reset of an Arduino board. V1 = 5 V supply, V2 = the DTR line of
 /// the USB-serial adapter (high, then low for good at 1 ms), R1 = 10k pull-up of RESET, C1 = 100n coupling DTR to RESET:
 /// `cargo test -p app write_reset_example -- --ignored`

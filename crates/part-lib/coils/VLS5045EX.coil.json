@@ -1,0 +1,23 @@
+{
+  "maker": "TDK",
+  "series": "VLS5045EX",
+  "feature": "巻線フェライト・磁性樹脂のシールド 5 mm 角",
+  "datasheet": "https://product.tdk.com/system/files/dam/doc/product/inductor/inductor/smd/catalog/inductor_commercial_power_vls5045ex_en.pdf",
+  "source": "カタログ Inductors for power circuits VLS-EX series (VLS5045EX type)",
+  "checked": "2026-12-14",
+  "temp": [-40, 105],
+  "sat_drop": 0.3,
+  "rise_c": 40,
+  "body_w": 5.0,
+  "body_d": 5.0,
+  "height": 4.5,
+  "pad_w": 1.5,
+  "pad_l": 4.0,
+  "pad_pitch": 3.6,
+  "order_note": "型番は VLS5045EX- と値の記号 (100 = 10 µH、4R7 = 4.7 µH) と許容差 (N ±30 %・M ±20 %)。DCR は表の typ (±30 %)。",
+  "tol_letters": { "M": 20, "N": 30 },
+  "bundle": [
+    "VLS5045EX-1R0N", "VLS5045EX-2R2N", "VLS5045EX-3R3N", "VLS5045EX-4R7M", "VLS5045EX-6R8M",
+    "VLS5045EX-100M", "VLS5045EX-150M", "VLS5045EX-220M", "VLS5045EX-330M", "VLS5045EX-470M", "VLS5045EX-101M"
+  ]
+}

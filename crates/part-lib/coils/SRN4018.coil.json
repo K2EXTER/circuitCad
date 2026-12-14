@@ -1,0 +1,22 @@
+{
+  "maker": "Bourns",
+  "series": "SRN4018",
+  "feature": "半シールド・小型 4 mm 角",
+  "datasheet": "https://www.bourns.com/docs/Product-Datasheets/SRN4018.pdf",
+  "source": "データシート SRN4018.pdf (SRN4018 Series)",
+  "checked": "2026-12-14",
+  "temp": [-40, 125],
+  "sat_drop": 0.3,
+  "rise_c": 40,
+  "body_w": 4.0,
+  "body_d": 4.0,
+  "height": 1.88,
+  "pad_w": 1.5,
+  "pad_l": 3.6,
+  "pad_pitch": 3.05,
+  "order_note": "型番は SRN4018- と値の記号 (100 = 10 µH、4R7 = 4.7 µH。末尾の Y は ±30 %、M は ±20 %)。高さは 2.7 µH までが 1.88 mm、3.3 µH からが 1.80 mm (最大)。",
+  "bundle": [
+    "SRN4018-1R0Y", "SRN4018-2R2M", "SRN4018-3R3M", "SRN4018-4R7M", "SRN4018-6R8M",
+    "SRN4018-100M", "SRN4018-150M", "SRN4018-220M", "SRN4018-330M", "SRN4018-470M", "SRN4018-101M"
+  ]
+}

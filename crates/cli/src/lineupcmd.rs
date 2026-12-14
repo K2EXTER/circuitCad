@@ -104,7 +104,13 @@ impl crate::session::Session {
             Some(n) => Some(coil::Series::named(n).ok_or_else(|| format!("コイルのシリーズ「{n}」は同梱にありません (crates/part-lib/coils/)"))?),
             None => rows.iter().find_map(|r| coil::Series::for_part(&r.part)),
         };
-        let mut out = json!({"kind": "inductor", "rows": rows.len(), "series": series.as_ref().map(|s| format!("{} {}", s.maker, s.series))});
+        // a series whose rows are typed in its file (the PDF's table is not read right): those rows
+        let typed = series.as_ref().is_some_and(|s| !s.rows.is_empty());
+        let rows = match &series {
+            Some(s) if typed => s.rows.clone(),
+            _ => rows,
+        };
+        let mut out = json!({"kind": "inductor", "typed_rows": typed, "rows": rows.len(), "series": series.as_ref().map(|s| format!("{} {}", s.maker, s.series))});
         let Some(pick) = opt(kv, "pick") else {
             let listed: Vec<_> = rows.iter().map(|r| json!({"part": r.part, "l_uh": r.l_uh, "tol_pct": r.tol_pct, "dcr_ohm": r.dcr_ohm, "dcr_max": r.dcr_max, "i_rms": r.i_rms, "i_sat": r.i_sat, "srf_hz": r.srf_hz})).collect();
             out["list"] = json!(listed);
@@ -379,6 +385,25 @@ mod real_pdf {
             let r = rows.iter().find(|r| &r.part == b).unwrap_or_else(|| panic!("{b} in the table"));
             let bundled = part_lib::EXAMPLES.iter().find(|e| e.0 == b).unwrap().1;
             assert_eq!(coil::to_text(&coil::make(&s, r).unwrap()), bundled.replace("\r\n", "\n"), "{b}");
+        }
+    }
+
+    /// The other series read from their PDFs (skipped for a file not in microohm-meter/): Bourns SRN4018 (DCR in Ω) and
+    /// SRR1260 ("RDC Max. (mW)": its Ω in a symbol font), TDK VLS3015CX-1 (Isat and Itemp as max. and typ.: the max.) and
+    /// VLS5045EX ("L (μH) Tolerance": the tolerance from the part number's letter). Every bundled part is remade.
+    #[test]
+    fn the_other_inductor_series_remake_their_bundled_parts() {
+        for (file, rows_n) in [("SRN4018.pdf", 19), ("SRR1260.pdf", 38), ("VLS3015CX-1.pdf", 13), ("VLS5045EX.pdf", 15)] {
+            let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../microohm-meter").join(file);
+            let Ok(ds) = datasheet::Datasheet::open_file(&path) else { continue };
+            let rows: Vec<coil::Row> = ds.inductor_rows().iter().map(coil_row).collect();
+            assert_eq!(rows.len(), rows_n, "{file}");
+            let s = coil::Series::for_part(&rows[0].part).unwrap_or_else(|| panic!("{file}: a bundled series"));
+            for b in &s.bundle {
+                let r = rows.iter().find(|r| &r.part == b).unwrap_or_else(|| panic!("{b} in the table"));
+                let bundled = part_lib::EXAMPLES.iter().find(|e| e.0 == b).unwrap().1;
+                assert_eq!(coil::to_text(&coil::make(&s, r).unwrap()), bundled.replace("\r\n", "\n"), "{b}");
+            }
         }
     }
 }

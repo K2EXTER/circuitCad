@@ -1,0 +1,22 @@
+{
+  "maker": "Bourns",
+  "series": "SRR1260",
+  "feature": "シールド・大電流 12.5 mm 角",
+  "datasheet": "https://www.bourns.com/docs/Product-Datasheets/SRR1260.pdf",
+  "source": "データシート SRR1260.pdf (SRR1260 Series)",
+  "checked": "2026-12-14",
+  "temp": [-40, 125],
+  "sat_drop": 0.25,
+  "rise_c": 40,
+  "body_w": 12.5,
+  "body_d": 12.5,
+  "height": 6.0,
+  "pad_w": 2.9,
+  "pad_l": 5.4,
+  "pad_pitch": 9.7,
+  "order_note": "型番は SRR1260- と値の記号 (100 = 10 µH、4R7 = 4.7 µH。末尾の Y は ±30 %、M は ±20 %、K は ±10 %)。",
+  "bundle": [
+    "SRR1260-2R2Y", "SRR1260-3R3Y", "SRR1260-4R7Y", "SRR1260-6R8Y",
+    "SRR1260-100M", "SRR1260-150M", "SRR1260-220M", "SRR1260-330M", "SRR1260-470M", "SRR1260-101M"
+  ]
+}

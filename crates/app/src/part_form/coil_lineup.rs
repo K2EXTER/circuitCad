@@ -1,6 +1,6 @@
 //! The power inductor's lineup picker: the open data sheet's table of one row per part number (inductance, DCR, the
 //! rated and the saturation currents, the SRF: `datasheet::lineup::inductor`), a row put into the coil's fields, or the
-//! checked rows made at once with a bundled series (`part_lib::coil`, Bourns SRN6045) and handed to the editor to save
+//! checked rows made at once with a bundled series (`part_lib::coil`: Bourns SRN6045・SRN4018・SRR1260, Murata LQH3NPN, TDK VLS3015CX・VLS5045EX) and handed to the editor to save
 //! (`PartForm::batch`). The capacitor's picker is `elcap_lineup.rs`.
 
 use super::*;
