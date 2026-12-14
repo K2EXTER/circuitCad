@@ -4688,9 +4688,1617 @@
       }
     ]
   },
+  "BLM18AG102SN1": {
+    "fingerprint": "1c85830090af6972",
+    "source": "Murata BLM18AG102SN1 の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "|Z|",
+        "datasheet": "33.0 Ω",
+        "target": "33.0 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "33.6 Ω",
+        "diff": "+1.6 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "101 Ω",
+        "target": "101 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "99.0 Ω",
+        "diff": "-1.7 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "285 Ω",
+        "target": "285 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "284 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "530 Ω",
+        "target": "530 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "532 Ω",
+        "diff": "+0.4 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "708 Ω",
+        "target": "708 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "704 Ω",
+        "diff": "-0.5 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "1040 Ω",
+        "target": "1040 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "1042 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "1017 Ω",
+        "target": "1017 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "1017 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "780 Ω",
+        "target": "780 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "779 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "498 Ω",
+        "target": "498 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "498 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "362 Ω",
+        "target": "362 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "362 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "255 Ω",
+        "target": "255 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "255 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "171 Ω",
+        "target": "171 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "171 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "129 Ω",
+        "target": "129 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "129 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "87.0 Ω",
+        "target": "87.0 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "87.1 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "1.42 Ω",
+        "target": "1.42 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "2.37 Ω",
+        "diff": "+66.2 %",
+        "tested": false
+      },
+      {
+        "item": "R",
+        "datasheet": "15.4 Ω",
+        "target": "15.4 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "16.7 Ω",
+        "diff": "+8.5 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "134 Ω",
+        "target": "134 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "131 Ω",
+        "diff": "-2.5 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "386 Ω",
+        "target": "386 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "390 Ω",
+        "diff": "+1.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "576 Ω",
+        "target": "576 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "574 Ω",
+        "diff": "-0.4 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "1017 Ω",
+        "target": "1017 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "1019 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "898 Ω",
+        "target": "898 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "897 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "526 Ω",
+        "target": "526 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "525 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "222 Ω",
+        "target": "222 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "223 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "125 Ω",
+        "target": "125 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "125 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "70.3 Ω",
+        "target": "70.3 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "70.4 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "40.7 Ω",
+        "target": "40.7 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "40.7 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "30.2 Ω",
+        "target": "30.2 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "30.2 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "22.7 Ω",
+        "target": "22.7 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "22.7 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z| (表の値)",
+        "datasheet": "1000 Ω",
+        "target": "1000 Ω",
+        "condition": "100 MHz (表の 1000 Ω ±25 % (100 MHz))",
+        "model": "1042 Ω",
+        "diff": "+4.2 %",
+        "tested": false
+      }
+    ]
+  },
+  "BLM18AG121SN1": {
+    "fingerprint": "6d1de957dd6d99b0",
+    "source": "Murata BLM18AG121SN1 の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "|Z|",
+        "datasheet": "5.80 Ω",
+        "target": "5.80 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "5.92 Ω",
+        "diff": "+2.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "17.9 Ω",
+        "target": "17.9 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "17.2 Ω",
+        "diff": "-4.4 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "43.0 Ω",
+        "target": "43.0 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "43.9 Ω",
+        "diff": "+2.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "75.9 Ω",
+        "target": "75.9 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "75.7 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "95.1 Ω",
+        "target": "95.1 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "95.2 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "126 Ω",
+        "target": "126 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "126 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "151 Ω",
+        "target": "151 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "152 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "158 Ω",
+        "target": "158 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "158 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "159 Ω",
+        "target": "159 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "159 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "154 Ω",
+        "target": "154 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "154 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "144 Ω",
+        "target": "144 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "144 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "125 Ω",
+        "target": "125 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "125 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "110 Ω",
+        "target": "110 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "109 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "87.0 Ω",
+        "target": "87.0 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "87.1 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "0.285 Ω",
+        "target": "0.285 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "0.649 Ω",
+        "diff": "+127.7 %",
+        "tested": false
+      },
+      {
+        "item": "R",
+        "datasheet": "3.98 Ω",
+        "target": "3.98 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "4.09 Ω",
+        "diff": "+2.9 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "24.5 Ω",
+        "target": "24.5 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "24.4 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "56.5 Ω",
+        "target": "56.5 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "56.4 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "76.7 Ω",
+        "target": "76.7 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "76.9 Ω",
+        "diff": "+0.3 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "113 Ω",
+        "target": "113 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "112 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "147 Ω",
+        "target": "147 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "148 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "158 Ω",
+        "target": "158 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "158 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "158 Ω",
+        "target": "158 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "158 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "151 Ω",
+        "target": "151 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "151 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "136 Ω",
+        "target": "136 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "136 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "112 Ω",
+        "target": "112 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "112 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "93.1 Ω",
+        "target": "93.1 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "93.1 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "71.3 Ω",
+        "target": "71.3 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "71.4 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z| (表の値)",
+        "datasheet": "120 Ω",
+        "target": "120 Ω",
+        "condition": "100 MHz (表の 120 Ω ±25 % (100 MHz))",
+        "model": "126 Ω",
+        "diff": "+5.1 %",
+        "tested": false
+      }
+    ]
+  },
+  "BLM18AG151SN1": {
+    "fingerprint": "c6732842955e8a53",
+    "source": "Murata BLM18AG151SN1 の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "|Z|",
+        "datasheet": "5.97 Ω",
+        "target": "5.97 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "6.07 Ω",
+        "diff": "+1.6 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "18.3 Ω",
+        "target": "18.3 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "17.8 Ω",
+        "diff": "-3.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "47.7 Ω",
+        "target": "47.7 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "48.4 Ω",
+        "diff": "+1.5 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "85.4 Ω",
+        "target": "85.4 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "85.2 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "110 Ω",
+        "target": "110 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "110 Ω",
+        "diff": "-0.4 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "151 Ω",
+        "target": "151 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "152 Ω",
+        "diff": "+0.3 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "182 Ω",
+        "target": "182 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "182 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "190 Ω",
+        "target": "190 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "189 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "186 Ω",
+        "target": "186 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "187 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "176 Ω",
+        "target": "176 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "176 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "158 Ω",
+        "target": "158 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "157 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "130 Ω",
+        "target": "130 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "129 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "108 Ω",
+        "target": "108 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "108 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "81.0 Ω",
+        "target": "81.0 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "81.1 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "0.285 Ω",
+        "target": "0.285 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "0.644 Ω",
+        "diff": "+125.6 %",
+        "tested": false
+      },
+      {
+        "item": "R",
+        "datasheet": "3.42 Ω",
+        "target": "3.42 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "3.62 Ω",
+        "diff": "+5.7 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "24.9 Ω",
+        "target": "24.9 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "24.5 Ω",
+        "diff": "-1.8 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "61.0 Ω",
+        "target": "61.0 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "61.6 Ω",
+        "diff": "+1.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "85.4 Ω",
+        "target": "85.4 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "85.0 Ω",
+        "diff": "-0.4 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "133 Ω",
+        "target": "133 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "134 Ω",
+        "diff": "+0.5 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "178 Ω",
+        "target": "178 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "178 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "190 Ω",
+        "target": "190 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "189 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "183 Ω",
+        "target": "183 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "183 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "166 Ω",
+        "target": "166 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "166 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "139 Ω",
+        "target": "139 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "139 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "102 Ω",
+        "target": "102 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "102 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "79.7 Ω",
+        "target": "79.7 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "79.7 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "56.7 Ω",
+        "target": "56.7 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "56.7 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z| (表の値)",
+        "datasheet": "150 Ω",
+        "target": "150 Ω",
+        "condition": "100 MHz (表の 150 Ω ±25 % (100 MHz))",
+        "model": "152 Ω",
+        "diff": "+1.0 %",
+        "tested": false
+      }
+    ]
+  },
+  "BLM18AG221SN1": {
+    "fingerprint": "f02d430d60ef1ec1",
+    "source": "Murata BLM18AG221SN1 の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "|Z|",
+        "datasheet": "9.05 Ω",
+        "target": "9.05 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "9.16 Ω",
+        "diff": "+1.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "27.3 Ω",
+        "target": "27.3 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "26.7 Ω",
+        "diff": "-2.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "70.7 Ω",
+        "target": "70.7 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "71.3 Ω",
+        "diff": "+0.9 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "126 Ω",
+        "target": "126 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "126 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "164 Ω",
+        "target": "164 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "164 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "228 Ω",
+        "target": "228 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "229 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "269 Ω",
+        "target": "269 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "269 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "271 Ω",
+        "target": "271 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "271 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "249 Ω",
+        "target": "249 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "249 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "219 Ω",
+        "target": "219 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "219 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "180 Ω",
+        "target": "180 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "180 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "135 Ω",
+        "target": "135 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "135 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "107 Ω",
+        "target": "107 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "107 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "75.8 Ω",
+        "target": "75.8 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "75.8 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "0.464 Ω",
+        "target": "0.464 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "0.887 Ω",
+        "diff": "+91.3 %",
+        "tested": false
+      },
+      {
+        "item": "R",
+        "datasheet": "5.50 Ω",
+        "target": "5.50 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "5.66 Ω",
+        "diff": "+2.9 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "37.6 Ω",
+        "target": "37.6 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "37.1 Ω",
+        "diff": "-1.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "89.8 Ω",
+        "target": "89.8 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "90.5 Ω",
+        "diff": "+0.7 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "128 Ω",
+        "target": "128 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "128 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "207 Ω",
+        "target": "207 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "207 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "268 Ω",
+        "target": "268 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "268 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "270 Ω",
+        "target": "270 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "269 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "229 Ω",
+        "target": "229 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "229 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "183 Ω",
+        "target": "183 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "183 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "131 Ω",
+        "target": "131 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "131 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "83.3 Ω",
+        "target": "83.3 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "83.3 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "60.8 Ω",
+        "target": "60.8 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "60.8 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "42.0 Ω",
+        "target": "42.0 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "42.0 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z| (表の値)",
+        "datasheet": "220 Ω",
+        "target": "220 Ω",
+        "condition": "100 MHz (表の 220 Ω ±25 % (100 MHz))",
+        "model": "229 Ω",
+        "diff": "+3.9 %",
+        "tested": false
+      }
+    ]
+  },
+  "BLM18AG331SN1": {
+    "fingerprint": "103249bf2ab11e39",
+    "source": "Murata BLM18AG331SN1 の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "|Z|",
+        "datasheet": "13.8 Ω",
+        "target": "13.8 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "14.0 Ω",
+        "diff": "+1.7 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "42.1 Ω",
+        "target": "42.1 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "41.0 Ω",
+        "diff": "-2.6 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "109 Ω",
+        "target": "109 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "110 Ω",
+        "diff": "+0.9 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "190 Ω",
+        "target": "190 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "191 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "251 Ω",
+        "target": "251 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "250 Ω",
+        "diff": "-0.7 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "357 Ω",
+        "target": "357 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "358 Ω",
+        "diff": "+0.5 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "417 Ω",
+        "target": "417 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "418 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "405 Ω",
+        "target": "405 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "404 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "339 Ω",
+        "target": "339 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "339 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "278 Ω",
+        "target": "278 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "278 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "214 Ω",
+        "target": "214 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "214 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "151 Ω",
+        "target": "151 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "151 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "116 Ω",
+        "target": "116 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "116 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "79.9 Ω",
+        "target": "79.9 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "80.0 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "0.570 Ω",
+        "target": "0.570 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "1.26 Ω",
+        "diff": "+121.5 %",
+        "tested": false
+      },
+      {
+        "item": "R",
+        "datasheet": "8.12 Ω",
+        "target": "8.12 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "8.51 Ω",
+        "diff": "+4.8 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "59.0 Ω",
+        "target": "59.0 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "57.7 Ω",
+        "diff": "-2.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "138 Ω",
+        "target": "138 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "139 Ω",
+        "diff": "+1.3 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "197 Ω",
+        "target": "197 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "196 Ω",
+        "diff": "-0.6 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "328 Ω",
+        "target": "328 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "329 Ω",
+        "diff": "+0.4 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "417 Ω",
+        "target": "417 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "418 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "389 Ω",
+        "target": "389 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "388 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "277 Ω",
+        "target": "277 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "276 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "192 Ω",
+        "target": "192 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "192 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "120 Ω",
+        "target": "120 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "121 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "69.2 Ω",
+        "target": "69.2 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "69.3 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "48.4 Ω",
+        "target": "48.4 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "48.4 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "32.5 Ω",
+        "target": "32.5 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "32.4 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z| (表の値)",
+        "datasheet": "330 Ω",
+        "target": "330 Ω",
+        "condition": "100 MHz (表の 330 Ω ±25 % (100 MHz))",
+        "model": "358 Ω",
+        "diff": "+8.6 %",
+        "tested": false
+      }
+    ]
+  },
+  "BLM18AG471SN1": {
+    "fingerprint": "6b33afc03811d0b9",
+    "source": "Murata BLM18AG471SN1 の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "|Z|",
+        "datasheet": "19.6 Ω",
+        "target": "19.6 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "19.8 Ω",
+        "diff": "+1.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "58.9 Ω",
+        "target": "58.9 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "57.8 Ω",
+        "diff": "-1.9 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "150 Ω",
+        "target": "150 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "151 Ω",
+        "diff": "+0.7 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "261 Ω",
+        "target": "261 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "261 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "346 Ω",
+        "target": "346 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "344 Ω",
+        "diff": "-0.3 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "484 Ω",
+        "target": "484 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "485 Ω",
+        "diff": "+0.3 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "536 Ω",
+        "target": "536 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "536 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "491 Ω",
+        "target": "491 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "491 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "379 Ω",
+        "target": "379 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "379 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "297 Ω",
+        "target": "297 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "297 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "220 Ω",
+        "target": "220 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "220 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "153 Ω",
+        "target": "153 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "153 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "117 Ω",
+        "target": "117 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "117 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "80.3 Ω",
+        "target": "80.3 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "80.3 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "1.21 Ω",
+        "target": "1.21 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "1.84 Ω",
+        "diff": "+52.2 %",
+        "tested": false
+      },
+      {
+        "item": "R",
+        "datasheet": "12.7 Ω",
+        "target": "12.7 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "12.9 Ω",
+        "diff": "+1.7 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "83.4 Ω",
+        "target": "83.4 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "82.7 Ω",
+        "diff": "-0.9 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "192 Ω",
+        "target": "192 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "193 Ω",
+        "diff": "+0.7 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "278 Ω",
+        "target": "278 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "278 Ω",
+        "diff": "-0.3 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "459 Ω",
+        "target": "459 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "460 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "530 Ω",
+        "target": "530 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "530 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "445 Ω",
+        "target": "445 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "444 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "272 Ω",
+        "target": "272 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "272 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "176 Ω",
+        "target": "176 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "176 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "106 Ω",
+        "target": "106 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "107 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "62.5 Ω",
+        "target": "62.5 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "62.5 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "45.7 Ω",
+        "target": "45.7 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "45.7 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "33.2 Ω",
+        "target": "33.2 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "33.2 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z| (表の値)",
+        "datasheet": "470 Ω",
+        "target": "470 Ω",
+        "condition": "100 MHz (表の 470 Ω ±25 % (100 MHz))",
+        "model": "485 Ω",
+        "diff": "+3.3 %",
+        "tested": false
+      }
+    ]
+  },
   "BLM18AG601SN1": {
-    "fingerprint": "3f81a796a7962d2c",
-    "source": "Murata BLM18AG601SN1 の製品ページ (インピーダンスの周波数特性の図) と仕様書 ENFA0003",
+    "fingerprint": "ecd130d1e10a68a8",
+    "source": "Murata BLM18AG601SN1 の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)",
     "date": "2026-12-06",
     "rows": [
       {
@@ -4698,26 +6306,17 @@
         "datasheet": "22.1 Ω",
         "target": "22.1 Ω",
         "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "22.3 Ω",
-        "diff": "+0.9 %",
+        "model": "22.2 Ω",
+        "diff": "+0.8 %",
         "tested": true
       },
       {
         "item": "|Z|",
-        "datasheet": "44.8 Ω",
-        "target": "44.8 Ω",
-        "condition": "2 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "44.1 Ω",
-        "diff": "-1.7 %",
-        "tested": true
-      },
-      {
-        "item": "|Z|",
-        "datasheet": "103 Ω",
-        "target": "103 Ω",
-        "condition": "5 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "103 Ω",
-        "diff": "-0.2 %",
+        "datasheet": "66.0 Ω",
+        "target": "66.0 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "65.0 Ω",
+        "diff": "-1.6 %",
         "tested": true
       },
       {
@@ -4731,20 +6330,20 @@
       },
       {
         "item": "|Z|",
-        "datasheet": "257 Ω",
-        "target": "257 Ω",
-        "condition": "20 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "257 Ω",
-        "diff": "-0.0 %",
+        "datasheet": "317 Ω",
+        "target": "317 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "317 Ω",
+        "diff": "+0.1 %",
         "tested": true
       },
       {
         "item": "|Z|",
-        "datasheet": "426 Ω",
-        "target": "426 Ω",
+        "datasheet": "428 Ω",
+        "target": "428 Ω",
         "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "426 Ω",
-        "diff": "+0.0 %",
+        "model": "428 Ω",
+        "diff": "-0.2 %",
         "tested": true
       },
       {
@@ -4752,44 +6351,44 @@
         "datasheet": "617 Ω",
         "target": "617 Ω",
         "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "616 Ω",
-        "diff": "-0.1 %",
-        "tested": true
-      },
-      {
-        "item": "|Z|",
-        "datasheet": "663 Ω",
-        "target": "663 Ω",
-        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "663 Ω",
+        "model": "618 Ω",
         "diff": "+0.1 %",
         "tested": true
       },
       {
         "item": "|Z|",
-        "datasheet": "572 Ω",
-        "target": "572 Ω",
+        "datasheet": "664 Ω",
+        "target": "664 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "664 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "573 Ω",
+        "target": "573 Ω",
         "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
         "model": "572 Ω",
-        "diff": "-0.1 %",
+        "diff": "-0.0 %",
         "tested": true
       },
       {
         "item": "|Z|",
-        "datasheet": "410 Ω",
-        "target": "410 Ω",
+        "datasheet": "407 Ω",
+        "target": "407 Ω",
         "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "409 Ω",
-        "diff": "-0.4 %",
+        "model": "407 Ω",
+        "diff": "-0.0 %",
         "tested": true
       },
       {
         "item": "|Z|",
-        "datasheet": "309 Ω",
-        "target": "309 Ω",
+        "datasheet": "307 Ω",
+        "target": "307 Ω",
         "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "309 Ω",
-        "diff": "+0.1 %",
+        "model": "307 Ω",
+        "diff": "-0.0 %",
         "tested": true
       },
       {
@@ -4797,26 +6396,26 @@
         "datasheet": "222 Ω",
         "target": "222 Ω",
         "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "223 Ω",
-        "diff": "+0.3 %",
+        "model": "222 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
         "item": "|Z|",
-        "datasheet": "152 Ω",
-        "target": "152 Ω",
+        "datasheet": "151 Ω",
+        "target": "151 Ω",
         "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "152 Ω",
-        "diff": "-0.5 %",
+        "model": "151 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
         "item": "|Z|",
-        "datasheet": "114 Ω",
-        "target": "114 Ω",
+        "datasheet": "115 Ω",
+        "target": "115 Ω",
         "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
         "model": "115 Ω",
-        "diff": "+0.6 %",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
@@ -4824,8 +6423,8 @@
         "datasheet": "78.3 Ω",
         "target": "78.3 Ω",
         "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "78.2 Ω",
-        "diff": "-0.1 %",
+        "model": "78.4 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
@@ -4834,124 +6433,115 @@
         "target": "1.27 Ω",
         "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
         "model": "1.90 Ω",
-        "diff": "+49.6 %",
+        "diff": "+49.0 %",
         "tested": false
       },
       {
         "item": "R",
-        "datasheet": "5.63 Ω",
-        "target": "5.63 Ω",
-        "condition": "2 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "6.34 Ω",
-        "diff": "+12.6 %",
+        "datasheet": "13.1 Ω",
+        "target": "13.1 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "13.3 Ω",
+        "diff": "+1.4 %",
         "tested": true
       },
       {
         "item": "R",
-        "datasheet": "33.2 Ω",
-        "target": "33.2 Ω",
-        "condition": "5 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "32.7 Ω",
-        "diff": "-1.4 %",
-        "tested": true
-      },
-      {
-        "item": "R",
-        "datasheet": "89.4 Ω",
-        "target": "89.4 Ω",
+        "datasheet": "89.5 Ω",
+        "target": "89.5 Ω",
         "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "89.2 Ω",
-        "diff": "-0.2 %",
+        "model": "89.1 Ω",
+        "diff": "-0.5 %",
         "tested": true
       },
       {
         "item": "R",
-        "datasheet": "169 Ω",
-        "target": "169 Ω",
-        "condition": "20 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "170 Ω",
-        "diff": "+0.3 %",
+        "datasheet": "226 Ω",
+        "target": "226 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "227 Ω",
+        "diff": "+0.4 %",
         "tested": true
       },
       {
         "item": "R",
-        "datasheet": "337 Ω",
-        "target": "337 Ω",
+        "datasheet": "339 Ω",
+        "target": "339 Ω",
         "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "338 Ω",
-        "diff": "+0.3 %",
-        "tested": true
-      },
-      {
-        "item": "R",
-        "datasheet": "588 Ω",
-        "target": "588 Ω",
-        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "588 Ω",
+        "model": "339 Ω",
         "diff": "-0.1 %",
         "tested": true
       },
       {
         "item": "R",
-        "datasheet": "640 Ω",
-        "target": "640 Ω",
-        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "642 Ω",
-        "diff": "+0.2 %",
-        "tested": true
-      },
-      {
-        "item": "R",
-        "datasheet": "477 Ω",
-        "target": "477 Ω",
-        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "478 Ω",
-        "diff": "+0.2 %",
-        "tested": true
-      },
-      {
-        "item": "R",
-        "datasheet": "253 Ω",
-        "target": "253 Ω",
-        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "252 Ω",
-        "diff": "-0.4 %",
-        "tested": true
-      },
-      {
-        "item": "R",
-        "datasheet": "152 Ω",
-        "target": "152 Ω",
-        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "152 Ω",
-        "diff": "+0.2 %",
-        "tested": true
-      },
-      {
-        "item": "R",
-        "datasheet": "88.3 Ω",
-        "target": "88.3 Ω",
-        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "88.3 Ω",
+        "datasheet": "589 Ω",
+        "target": "589 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "590 Ω",
         "diff": "+0.1 %",
         "tested": true
       },
       {
         "item": "R",
-        "datasheet": "51.9 Ω",
-        "target": "51.9 Ω",
-        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "51.2 Ω",
-        "diff": "-1.2 %",
+        "datasheet": "642 Ω",
+        "target": "642 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "642 Ω",
+        "diff": "-0.0 %",
         "tested": true
       },
       {
         "item": "R",
-        "datasheet": "37.9 Ω",
-        "target": "37.9 Ω",
+        "datasheet": "478 Ω",
+        "target": "478 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "477 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "250 Ω",
+        "target": "250 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "250 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "150 Ω",
+        "target": "150 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "150 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "88.0 Ω",
+        "target": "88.0 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "88.0 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "51.4 Ω",
+        "target": "51.4 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "51.4 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "38.1 Ω",
+        "target": "38.1 Ω",
         "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "38.0 Ω",
-        "diff": "+0.2 %",
+        "model": "38.1 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
@@ -4959,8 +6549,8 @@
         "datasheet": "28.3 Ω",
         "target": "28.3 Ω",
         "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "28.4 Ω",
-        "diff": "+0.4 %",
+        "model": "28.3 Ω",
+        "diff": "-0.1 %",
         "tested": true
       },
       {
@@ -4968,15 +6558,551 @@
         "datasheet": "600 Ω",
         "target": "600 Ω",
         "condition": "100 MHz (表の 600 Ω ±25 % (100 MHz))",
-        "model": "616 Ω",
-        "diff": "+2.7 %",
+        "model": "618 Ω",
+        "diff": "+3.0 %",
+        "tested": false
+      }
+    ]
+  },
+  "BLM18PG121SN1": {
+    "fingerprint": "bb6d1c7f74e7b5e3",
+    "source": "Murata BLM18PG121SN1 の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "|Z|",
+        "datasheet": "5.46 Ω",
+        "target": "5.46 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "5.45 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "15.8 Ω",
+        "target": "15.8 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "15.7 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "40.3 Ω",
+        "target": "40.3 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "40.4 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "73.9 Ω",
+        "target": "73.9 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "73.9 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "94.4 Ω",
+        "target": "94.4 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "94.4 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "123 Ω",
+        "target": "123 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "123 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "143 Ω",
+        "target": "143 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "143 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "148 Ω",
+        "target": "148 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "148 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "150 Ω",
+        "target": "150 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "150 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "147 Ω",
+        "target": "147 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "147 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "142 Ω",
+        "target": "142 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "142 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "130 Ω",
+        "target": "130 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "130 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "118 Ω",
+        "target": "118 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "118 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "98.2 Ω",
+        "target": "98.2 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "98.2 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "0.472 Ω",
+        "target": "0.472 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "0.481 Ω",
+        "diff": "+1.9 %",
+        "tested": false
+      },
+      {
+        "item": "R",
+        "datasheet": "3.60 Ω",
+        "target": "3.60 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "3.60 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "21.2 Ω",
+        "target": "21.2 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "21.3 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "53.2 Ω",
+        "target": "53.2 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "53.2 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "75.3 Ω",
+        "target": "75.3 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "75.3 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "111 Ω",
+        "target": "111 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "111 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "139 Ω",
+        "target": "139 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "139 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "147 Ω",
+        "target": "147 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "147 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "150 Ω",
+        "target": "150 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "149 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "146 Ω",
+        "target": "146 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "146 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "138 Ω",
+        "target": "138 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "138 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "122 Ω",
+        "target": "122 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "122 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "106 Ω",
+        "target": "106 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "106 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "83.9 Ω",
+        "target": "83.9 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "83.9 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z| (表の値)",
+        "datasheet": "120 Ω",
+        "target": "120 Ω",
+        "condition": "100 MHz (表の 120 Ω ±25 % (100 MHz))",
+        "model": "123 Ω",
+        "diff": "+2.5 %",
+        "tested": false
+      }
+    ]
+  },
+  "BLM18PG181SN1": {
+    "fingerprint": "36720b373f0e964c",
+    "source": "Murata BLM18PG181SN1 の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "|Z|",
+        "datasheet": "8.79 Ω",
+        "target": "8.79 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "8.79 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "25.2 Ω",
+        "target": "25.2 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "25.2 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "61.8 Ω",
+        "target": "61.8 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "61.8 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "107 Ω",
+        "target": "107 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "107 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "137 Ω",
+        "target": "137 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "137 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "183 Ω",
+        "target": "183 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "183 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "216 Ω",
+        "target": "216 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "216 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "224 Ω",
+        "target": "224 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "224 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "223 Ω",
+        "target": "223 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "223 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "216 Ω",
+        "target": "216 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "216 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "201 Ω",
+        "target": "201 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "201 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "174 Ω",
+        "target": "174 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "174 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "150 Ω",
+        "target": "150 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "150 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "116 Ω",
+        "target": "116 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "116 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "0.845 Ω",
+        "target": "0.845 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "0.876 Ω",
+        "diff": "+3.7 %",
+        "tested": false
+      },
+      {
+        "item": "R",
+        "datasheet": "6.47 Ω",
+        "target": "6.47 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "6.48 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "35.3 Ω",
+        "target": "35.3 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "35.3 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "79.3 Ω",
+        "target": "79.3 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "79.4 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "109 Ω",
+        "target": "109 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "109 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "164 Ω",
+        "target": "164 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "164 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "211 Ω",
+        "target": "211 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "211 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "224 Ω",
+        "target": "224 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "224 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "222 Ω",
+        "target": "222 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "222 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "210 Ω",
+        "target": "210 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "210 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "186 Ω",
+        "target": "186 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "186 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "148 Ω",
+        "target": "148 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "148 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "119 Ω",
+        "target": "119 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "119 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "85.4 Ω",
+        "target": "85.4 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "85.4 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z| (表の値)",
+        "datasheet": "180 Ω",
+        "target": "180 Ω",
+        "condition": "100 MHz (表の 180 Ω ±25 % (100 MHz))",
+        "model": "183 Ω",
+        "diff": "+1.5 %",
         "tested": false
       }
     ]
   },
   "BLM18PG221SN1": {
-    "fingerprint": "5043e71fa29c390b",
-    "source": "Murata BLM18PG221SN1 の製品ページ (インピーダンスの周波数特性の図) と仕様書 ENFA0003",
+    "fingerprint": "68776881e908cdb5",
+    "source": "Murata BLM18PG221SN1 の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)",
     "date": "2026-12-06",
     "rows": [
       {
@@ -4985,25 +7111,25 @@
         "target": "10.9 Ω",
         "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
         "model": "10.9 Ω",
-        "diff": "-0.4 %",
+        "diff": "-0.1 %",
         "tested": true
       },
       {
         "item": "|Z|",
-        "datasheet": "31.4 Ω",
-        "target": "31.4 Ω",
+        "datasheet": "31.3 Ω",
+        "target": "31.3 Ω",
         "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
         "model": "31.3 Ω",
-        "diff": "-0.2 %",
+        "diff": "-0.1 %",
         "tested": true
       },
       {
         "item": "|Z|",
-        "datasheet": "77.0 Ω",
-        "target": "77.0 Ω",
+        "datasheet": "77.1 Ω",
+        "target": "77.1 Ω",
         "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "77.7 Ω",
-        "diff": "+0.8 %",
+        "model": "77.1 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
@@ -5011,17 +7137,17 @@
         "datasheet": "132 Ω",
         "target": "132 Ω",
         "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "130 Ω",
-        "diff": "-1.8 %",
+        "model": "132 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
         "item": "|Z|",
-        "datasheet": "169 Ω",
-        "target": "169 Ω",
+        "datasheet": "170 Ω",
+        "target": "170 Ω",
         "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "169 Ω",
-        "diff": "-0.1 %",
+        "model": "170 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
@@ -5029,8 +7155,8 @@
         "datasheet": "231 Ω",
         "target": "231 Ω",
         "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "234 Ω",
-        "diff": "+1.3 %",
+        "model": "231 Ω",
+        "diff": "-0.0 %",
         "tested": true
       },
       {
@@ -5038,8 +7164,8 @@
         "datasheet": "271 Ω",
         "target": "271 Ω",
         "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "274 Ω",
-        "diff": "+1.0 %",
+        "model": "271 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
@@ -5047,17 +7173,17 @@
         "datasheet": "277 Ω",
         "target": "277 Ω",
         "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "278 Ω",
-        "diff": "+0.4 %",
+        "model": "277 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
         "item": "|Z|",
-        "datasheet": "266 Ω",
-        "target": "266 Ω",
+        "datasheet": "265 Ω",
+        "target": "265 Ω",
         "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "263 Ω",
-        "diff": "-1.2 %",
+        "model": "265 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
@@ -5065,8 +7191,8 @@
         "datasheet": "245 Ω",
         "target": "245 Ω",
         "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "240 Ω",
-        "diff": "-2.1 %",
+        "model": "245 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
@@ -5074,26 +7200,26 @@
         "datasheet": "213 Ω",
         "target": "213 Ω",
         "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "209 Ω",
-        "diff": "-2.0 %",
+        "model": "213 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
         "item": "|Z|",
-        "datasheet": "169 Ω",
-        "target": "169 Ω",
+        "datasheet": "168 Ω",
+        "target": "168 Ω",
         "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "169 Ω",
-        "diff": "+0.2 %",
+        "model": "168 Ω",
+        "diff": "-0.0 %",
         "tested": true
       },
       {
         "item": "|Z|",
-        "datasheet": "136 Ω",
-        "target": "136 Ω",
+        "datasheet": "137 Ω",
+        "target": "137 Ω",
         "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "142 Ω",
-        "diff": "+4.6 %",
+        "model": "137 Ω",
+        "diff": "-0.0 %",
         "tested": true
       },
       {
@@ -5101,8 +7227,8 @@
         "datasheet": "98.8 Ω",
         "target": "98.8 Ω",
         "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "108 Ω",
-        "diff": "+9.7 %",
+        "model": "98.9 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
@@ -5110,17 +7236,17 @@
         "datasheet": "1.03 Ω",
         "target": "1.03 Ω",
         "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "1.04 Ω",
-        "diff": "+1.0 %",
+        "model": "1.07 Ω",
+        "diff": "+3.4 %",
         "tested": false
       },
       {
         "item": "R",
-        "datasheet": "8.01 Ω",
-        "target": "8.01 Ω",
+        "datasheet": "7.98 Ω",
+        "target": "7.98 Ω",
         "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "7.86 Ω",
-        "diff": "-1.8 %",
+        "model": "7.99 Ω",
+        "diff": "+0.1 %",
         "tested": true
       },
       {
@@ -5128,26 +7254,26 @@
         "datasheet": "44.5 Ω",
         "target": "44.5 Ω",
         "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "45.4 Ω",
-        "diff": "+1.9 %",
+        "model": "44.6 Ω",
+        "diff": "+0.1 %",
         "tested": true
       },
       {
         "item": "R",
-        "datasheet": "98.0 Ω",
-        "target": "98.0 Ω",
+        "datasheet": "97.9 Ω",
+        "target": "97.9 Ω",
         "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "96.1 Ω",
-        "diff": "-1.9 %",
+        "model": "97.9 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
         "item": "R",
-        "datasheet": "135 Ω",
-        "target": "135 Ω",
+        "datasheet": "136 Ω",
+        "target": "136 Ω",
         "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "134 Ω",
-        "diff": "-1.0 %",
+        "model": "136 Ω",
+        "diff": "-0.0 %",
         "tested": true
       },
       {
@@ -5155,17 +7281,17 @@
         "datasheet": "210 Ω",
         "target": "210 Ω",
         "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "212 Ω",
-        "diff": "+1.2 %",
+        "model": "210 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
         "item": "R",
-        "datasheet": "269 Ω",
-        "target": "269 Ω",
+        "datasheet": "268 Ω",
+        "target": "268 Ω",
         "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "272 Ω",
-        "diff": "+1.2 %",
+        "model": "268 Ω",
+        "diff": "-0.0 %",
         "tested": true
       },
       {
@@ -5174,25 +7300,25 @@
         "target": "277 Ω",
         "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
         "model": "277 Ω",
-        "diff": "+0.3 %",
+        "diff": "-0.0 %",
         "tested": true
       },
       {
         "item": "R",
-        "datasheet": "256 Ω",
-        "target": "256 Ω",
+        "datasheet": "255 Ω",
+        "target": "255 Ω",
         "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "250 Ω",
-        "diff": "-2.2 %",
+        "model": "255 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
         "item": "R",
-        "datasheet": "222 Ω",
-        "target": "222 Ω",
+        "datasheet": "221 Ω",
+        "target": "221 Ω",
         "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "214 Ω",
-        "diff": "-3.6 %",
+        "model": "221 Ω",
+        "diff": "-0.0 %",
         "tested": true
       },
       {
@@ -5200,26 +7326,26 @@
         "datasheet": "173 Ω",
         "target": "173 Ω",
         "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "167 Ω",
-        "diff": "-3.5 %",
+        "model": "173 Ω",
+        "diff": "-0.0 %",
         "tested": true
       },
       {
         "item": "R",
-        "datasheet": "119 Ω",
-        "target": "119 Ω",
+        "datasheet": "118 Ω",
+        "target": "118 Ω",
         "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "117 Ω",
-        "diff": "-1.8 %",
+        "model": "118 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
         "item": "R",
-        "datasheet": "86.4 Ω",
-        "target": "86.4 Ω",
+        "datasheet": "86.9 Ω",
+        "target": "86.9 Ω",
         "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "86.6 Ω",
-        "diff": "+0.2 %",
+        "model": "86.9 Ω",
+        "diff": "-0.0 %",
         "tested": true
       },
       {
@@ -5227,8 +7353,8 @@
         "datasheet": "58.0 Ω",
         "target": "58.0 Ω",
         "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
-        "model": "53.0 Ω",
-        "diff": "-8.6 %",
+        "model": "58.0 Ω",
+        "diff": "+0.0 %",
         "tested": true
       },
       {
@@ -5236,8 +7362,1348 @@
         "datasheet": "220 Ω",
         "target": "220 Ω",
         "condition": "100 MHz (表の 220 Ω ±25 % (100 MHz))",
-        "model": "234 Ω",
-        "diff": "+6.3 %",
+        "model": "231 Ω",
+        "diff": "+5.0 %",
+        "tested": false
+      }
+    ]
+  },
+  "BLM18PG300SN1": {
+    "fingerprint": "577acfd1489ef412",
+    "source": "Murata BLM18PG300SN1 の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "|Z|",
+        "datasheet": "1.14 Ω",
+        "target": "1.14 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "1.13 Ω",
+        "diff": "-0.3 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "3.35 Ω",
+        "target": "3.35 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "3.34 Ω",
+        "diff": "-0.4 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "9.41 Ω",
+        "target": "9.41 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "9.41 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "17.2 Ω",
+        "target": "17.2 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "17.2 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "21.9 Ω",
+        "target": "21.9 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "21.9 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "28.8 Ω",
+        "target": "28.8 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "28.8 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "33.1 Ω",
+        "target": "33.1 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "33.0 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "34.1 Ω",
+        "target": "34.1 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "34.1 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "34.7 Ω",
+        "target": "34.7 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "34.6 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "34.7 Ω",
+        "target": "34.7 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "34.7 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "34.4 Ω",
+        "target": "34.4 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "34.5 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "33.6 Ω",
+        "target": "33.6 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "33.6 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "32.5 Ω",
+        "target": "32.5 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "32.5 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "30.0 Ω",
+        "target": "30.0 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "30.3 Ω",
+        "diff": "+1.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "0.087 Ω",
+        "target": "0.087 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "0.116 Ω",
+        "diff": "+33.4 %",
+        "tested": false
+      },
+      {
+        "item": "R",
+        "datasheet": "0.596 Ω",
+        "target": "0.596 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "0.618 Ω",
+        "diff": "+3.6 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "4.43 Ω",
+        "target": "4.43 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "4.43 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "12.3 Ω",
+        "target": "12.3 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "12.4 Ω",
+        "diff": "+0.5 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "17.2 Ω",
+        "target": "17.2 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "17.3 Ω",
+        "diff": "+0.3 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "25.7 Ω",
+        "target": "25.7 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "25.7 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "31.9 Ω",
+        "target": "31.9 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "31.9 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "33.6 Ω",
+        "target": "33.6 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "33.6 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "34.5 Ω",
+        "target": "34.5 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "34.5 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "34.6 Ω",
+        "target": "34.6 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "34.7 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "34.4 Ω",
+        "target": "34.4 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "34.4 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "33.6 Ω",
+        "target": "33.6 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "33.5 Ω",
+        "diff": "-0.3 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "32.5 Ω",
+        "target": "32.5 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "32.2 Ω",
+        "diff": "-0.9 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "30.0 Ω",
+        "target": "30.0 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "29.9 Ω",
+        "diff": "-0.4 %",
+        "tested": true
+      },
+      {
+        "item": "|Z| (表の値)",
+        "datasheet": "30.0 Ω",
+        "target": "30.0 Ω",
+        "condition": "100 MHz (表の 30 Ω 標準 (100 MHz))",
+        "model": "28.8 Ω",
+        "diff": "-4.1 %",
+        "tested": false
+      }
+    ]
+  },
+  "BLM18PG330SN1": {
+    "fingerprint": "4f891b1d036b5524",
+    "source": "Murata BLM18PG330SN1 の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "|Z|",
+        "datasheet": "1.51 Ω",
+        "target": "1.51 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "1.51 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "4.42 Ω",
+        "target": "4.42 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "4.41 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "11.8 Ω",
+        "target": "11.8 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "11.8 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "20.6 Ω",
+        "target": "20.6 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "20.6 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "26.2 Ω",
+        "target": "26.2 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "26.1 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "34.4 Ω",
+        "target": "34.4 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "34.4 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "39.3 Ω",
+        "target": "39.3 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "39.4 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "40.5 Ω",
+        "target": "40.5 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "40.6 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "41.1 Ω",
+        "target": "41.1 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "41.1 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "41.0 Ω",
+        "target": "41.0 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "41.0 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "40.6 Ω",
+        "target": "40.6 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "40.5 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "39.3 Ω",
+        "target": "39.3 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "39.2 Ω",
+        "diff": "-0.2 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "37.6 Ω",
+        "target": "37.6 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "37.5 Ω",
+        "diff": "-0.3 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "33.5 Ω",
+        "target": "33.5 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "33.6 Ω",
+        "diff": "+0.3 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "0.115 Ω",
+        "target": "0.115 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "0.129 Ω",
+        "diff": "+12.3 %",
+        "tested": false
+      },
+      {
+        "item": "R",
+        "datasheet": "0.901 Ω",
+        "target": "0.901 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "0.910 Ω",
+        "diff": "+1.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "6.17 Ω",
+        "target": "6.17 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "6.17 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "15.1 Ω",
+        "target": "15.1 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "15.2 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "20.8 Ω",
+        "target": "20.8 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "20.8 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "30.8 Ω",
+        "target": "30.8 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "30.8 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "38.0 Ω",
+        "target": "38.0 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "38.0 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "39.9 Ω",
+        "target": "39.9 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "40.0 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "40.9 Ω",
+        "target": "40.9 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "41.0 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "40.9 Ω",
+        "target": "40.9 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "41.0 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "40.5 Ω",
+        "target": "40.5 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "40.5 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "39.3 Ω",
+        "target": "39.3 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "39.2 Ω",
+        "diff": "-0.3 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "37.6 Ω",
+        "target": "37.6 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "37.5 Ω",
+        "diff": "-0.4 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "33.5 Ω",
+        "target": "33.5 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "33.6 Ω",
+        "diff": "+0.3 %",
+        "tested": true
+      },
+      {
+        "item": "|Z| (表の値)",
+        "datasheet": "33.0 Ω",
+        "target": "33.0 Ω",
+        "condition": "100 MHz (表の 33 Ω ±25 % (100 MHz))",
+        "model": "34.4 Ω",
+        "diff": "+4.2 %",
+        "tested": false
+      }
+    ]
+  },
+  "BLM18PG331SN1": {
+    "fingerprint": "55c79a2cbc5d7061",
+    "source": "Murata BLM18PG331SN1 の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "|Z|",
+        "datasheet": "15.6 Ω",
+        "target": "15.6 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "15.6 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "45.0 Ω",
+        "target": "45.0 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "44.9 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "112 Ω",
+        "target": "112 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "112 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "190 Ω",
+        "target": "190 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "191 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "248 Ω",
+        "target": "248 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "248 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "344 Ω",
+        "target": "344 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "344 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "402 Ω",
+        "target": "402 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "402 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "401 Ω",
+        "target": "401 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "401 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "361 Ω",
+        "target": "361 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "361 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "314 Ω",
+        "target": "314 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "314 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "253 Ω",
+        "target": "253 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "253 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "186 Ω",
+        "target": "186 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "186 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "145 Ω",
+        "target": "145 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "145 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "101 Ω",
+        "target": "101 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "101 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "1.42 Ω",
+        "target": "1.42 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "1.48 Ω",
+        "diff": "+4.5 %",
+        "tested": false
+      },
+      {
+        "item": "R",
+        "datasheet": "11.1 Ω",
+        "target": "11.1 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "11.1 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "64.4 Ω",
+        "target": "64.4 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "64.5 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "141 Ω",
+        "target": "141 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "141 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "198 Ω",
+        "target": "198 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "198 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "316 Ω",
+        "target": "316 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "316 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "401 Ω",
+        "target": "401 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "401 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "395 Ω",
+        "target": "395 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "395 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "322 Ω",
+        "target": "322 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "322 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "246 Ω",
+        "target": "246 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "246 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "167 Ω",
+        "target": "167 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "167 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "98.1 Ω",
+        "target": "98.1 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "98.1 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "66.8 Ω",
+        "target": "66.8 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "66.8 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "41.3 Ω",
+        "target": "41.3 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "41.3 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z| (表の値)",
+        "datasheet": "330 Ω",
+        "target": "330 Ω",
+        "condition": "100 MHz (表の 330 Ω ±25 % (100 MHz))",
+        "model": "344 Ω",
+        "diff": "+4.3 %",
+        "tested": false
+      }
+    ]
+  },
+  "BLM18PG471SN1": {
+    "fingerprint": "47da308549a2891b",
+    "source": "Murata BLM18PG471SN1 の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "|Z|",
+        "datasheet": "18.3 Ω",
+        "target": "18.3 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "18.3 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "53.5 Ω",
+        "target": "53.5 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "53.4 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "144 Ω",
+        "target": "144 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "144 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "263 Ω",
+        "target": "263 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "263 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "348 Ω",
+        "target": "348 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "348 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "489 Ω",
+        "target": "489 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "489 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "560 Ω",
+        "target": "560 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "560 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "534 Ω",
+        "target": "534 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "534 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "437 Ω",
+        "target": "437 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "437 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "354 Ω",
+        "target": "354 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "354 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "268 Ω",
+        "target": "268 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "268 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "188 Ω",
+        "target": "188 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "188 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "144 Ω",
+        "target": "144 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "144 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "98.2 Ω",
+        "target": "98.2 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "98.2 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "1.35 Ω",
+        "target": "1.35 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "1.43 Ω",
+        "diff": "+5.4 %",
+        "tested": false
+      },
+      {
+        "item": "R",
+        "datasheet": "10.6 Ω",
+        "target": "10.6 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "10.6 Ω",
+        "diff": "+0.2 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "72.3 Ω",
+        "target": "72.3 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "72.3 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "186 Ω",
+        "target": "186 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "187 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "274 Ω",
+        "target": "274 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "274 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "455 Ω",
+        "target": "455 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "455 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "559 Ω",
+        "target": "559 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "559 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "505 Ω",
+        "target": "505 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "505 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "342 Ω",
+        "target": "342 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "342 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "230 Ω",
+        "target": "230 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "230 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "140 Ω",
+        "target": "140 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "140 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "77.6 Ω",
+        "target": "77.6 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "77.6 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "52.8 Ω",
+        "target": "52.8 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "52.8 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "34.1 Ω",
+        "target": "34.1 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "34.1 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z| (表の値)",
+        "datasheet": "470 Ω",
+        "target": "470 Ω",
+        "condition": "100 MHz (表の 470 Ω ±25 % (100 MHz))",
+        "model": "489 Ω",
+        "diff": "+4.1 %",
+        "tested": false
+      }
+    ]
+  },
+  "BLM18PG600SN1": {
+    "fingerprint": "36c1a5344307a769",
+    "source": "Murata BLM18PG600SN1 の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)",
+    "date": "2026-12-06",
+    "rows": [
+      {
+        "item": "|Z|",
+        "datasheet": "2.74 Ω",
+        "target": "2.74 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "2.73 Ω",
+        "diff": "-0.4 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "8.02 Ω",
+        "target": "8.02 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "7.99 Ω",
+        "diff": "-0.3 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "21.6 Ω",
+        "target": "21.6 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "21.7 Ω",
+        "diff": "+0.3 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "38.0 Ω",
+        "target": "38.0 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "38.0 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "48.5 Ω",
+        "target": "48.5 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "48.4 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "63.8 Ω",
+        "target": "63.8 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "63.9 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "75.1 Ω",
+        "target": "75.1 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "75.1 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "79.4 Ω",
+        "target": "79.4 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "79.4 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "81.0 Ω",
+        "target": "81.0 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "81.0 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "78.5 Ω",
+        "target": "78.5 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "78.5 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "72.4 Ω",
+        "target": "72.4 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "72.4 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "61.8 Ω",
+        "target": "61.8 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "61.8 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "53.5 Ω",
+        "target": "53.5 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "53.5 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z|",
+        "datasheet": "42.8 Ω",
+        "target": "42.8 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "42.8 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "0.227 Ω",
+        "target": "0.227 Ω",
+        "condition": "1 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "0.283 Ω",
+        "diff": "+24.6 %",
+        "tested": false
+      },
+      {
+        "item": "R",
+        "datasheet": "1.63 Ω",
+        "target": "1.63 Ω",
+        "condition": "3 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "1.66 Ω",
+        "diff": "+1.7 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "11.1 Ω",
+        "target": "11.1 Ω",
+        "condition": "10 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "11.1 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "27.8 Ω",
+        "target": "27.8 Ω",
+        "condition": "30 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "27.9 Ω",
+        "diff": "+0.3 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "38.6 Ω",
+        "target": "38.6 Ω",
+        "condition": "50 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "38.6 Ω",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "57.3 Ω",
+        "target": "57.3 Ω",
+        "condition": "100 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "57.4 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "72.9 Ω",
+        "target": "72.9 Ω",
+        "condition": "200 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "73.0 Ω",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "78.9 Ω",
+        "target": "78.9 Ω",
+        "condition": "300 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "78.9 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "80.8 Ω",
+        "target": "80.8 Ω",
+        "condition": "500 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "80.8 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "76.9 Ω",
+        "target": "76.9 Ω",
+        "condition": "700 MHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "76.9 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "68.2 Ω",
+        "target": "68.2 Ω",
+        "condition": "1 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "68.2 Ω",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "55.0 Ω",
+        "target": "55.0 Ω",
+        "condition": "1.5 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "55.0 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "46.1 Ω",
+        "target": "46.1 Ω",
+        "condition": "2 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "46.1 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "R",
+        "datasheet": "36.7 Ω",
+        "target": "36.7 Ω",
+        "condition": "3 GHz (製品ページの Z-f の図 (|Z| と R))",
+        "model": "36.7 Ω",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "|Z| (表の値)",
+        "datasheet": "60.0 Ω",
+        "target": "60.0 Ω",
+        "condition": "100 MHz (表の 60 Ω 標準 (100 MHz))",
+        "model": "63.9 Ω",
+        "diff": "+6.5 %",
         "tested": false
       }
     ]

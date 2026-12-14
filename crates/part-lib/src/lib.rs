@@ -868,6 +868,19 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("4N35_DIP-6", include_str!("../examples/4N35_DIP-6.part.json")),
     ("BLM18PG221SN1", include_str!("../examples/BLM18PG221SN1.part.json")),
     ("BLM18AG601SN1", include_str!("../examples/BLM18AG601SN1.part.json")),
+    ("BLM18PG300SN1", include_str!("../examples/BLM18PG300SN1.part.json")),
+    ("BLM18PG330SN1", include_str!("../examples/BLM18PG330SN1.part.json")),
+    ("BLM18PG600SN1", include_str!("../examples/BLM18PG600SN1.part.json")),
+    ("BLM18PG121SN1", include_str!("../examples/BLM18PG121SN1.part.json")),
+    ("BLM18PG181SN1", include_str!("../examples/BLM18PG181SN1.part.json")),
+    ("BLM18PG331SN1", include_str!("../examples/BLM18PG331SN1.part.json")),
+    ("BLM18PG471SN1", include_str!("../examples/BLM18PG471SN1.part.json")),
+    ("BLM18AG121SN1", include_str!("../examples/BLM18AG121SN1.part.json")),
+    ("BLM18AG151SN1", include_str!("../examples/BLM18AG151SN1.part.json")),
+    ("BLM18AG221SN1", include_str!("../examples/BLM18AG221SN1.part.json")),
+    ("BLM18AG331SN1", include_str!("../examples/BLM18AG331SN1.part.json")),
+    ("BLM18AG471SN1", include_str!("../examples/BLM18AG471SN1.part.json")),
+    ("BLM18AG102SN1", include_str!("../examples/BLM18AG102SN1.part.json")),
     ("DLW21SN900SQ2", include_str!("../examples/DLW21SN900SQ2.part.json")),
     ("744232090", include_str!("../examples/744232090.part.json")),
     ("744821110", include_str!("../examples/744821110.part.json")),
@@ -1340,6 +1353,7 @@ pub mod model_checks;
 pub mod passive;
 pub mod placed;
 pub mod series;
+pub mod bead;
 pub mod tantalum;
 pub mod templates;
 pub mod thru_hole;

@@ -117,6 +117,8 @@ pub enum Icon {
     NetOrder,
     /// A floppy disk: save (the picture every program uses for it).
     Save,
+    /// "回路図で選ぶ": a pointer clicking on a node of the sheet (a ring with a dot).
+    Pick,
 }
 
 /// Draw `icon` inside `r` (a square) with `c`.
@@ -308,6 +310,14 @@ pub fn paint(p: &egui::Painter, r: Rect, icon: Icon, c: Color32) {
             for y in [0.46, 0.6, 0.74] {
                 p.line_segment([q(0.32, y), q(0.68, y)], Stroke::new(1.1, c));
             }
+        }
+        Icon::Pick => {
+            // the node: a ring with its dot, and the pointer's tip on it
+            p.circle_stroke(q(0.36, 0.36), u * 0.24, Stroke::new(1.3, c));
+            p.circle_filled(q(0.36, 0.36), u * 0.08, c);
+            let arrow = vec![q(0.42, 0.42), q(0.42, 0.95), q(0.55, 0.82), q(0.65, 0.98), q(0.73, 0.93), q(0.63, 0.78), q(0.82, 0.76)];
+            p.add(egui::Shape::convex_polygon(arrow.clone(), c.gamma_multiply(0.35), Stroke::NONE));
+            p.add(egui::Shape::closed_line(arrow, s));
         }
         Icon::Select => {
             let pts = vec![q(0.25, 0.1), q(0.25, 0.85), q(0.43, 0.68), q(0.58, 0.95), q(0.7, 0.89), q(0.55, 0.62), q(0.8, 0.6)];
@@ -538,22 +548,28 @@ pub fn paint(p: &egui::Painter, r: Rect, icon: Icon, c: Color32) {
 /// fill and edge; `selected` fills it with the accent colour; `enabled` greys it out. It also shows its keyboard shortcut (`key`, e.g. "Ctrl+Z"; empty for none): dim text after the
 /// label, and a line in the tooltip (also when only the icon is shown).
 pub fn icon_button_key(ui: &mut egui::Ui, icon: Icon, label: &str, key: &str, selected: bool, enabled: bool, tip: &str) -> egui::Response {
-    icon_button_shaped(ui, icon, label, key, selected, enabled, tip, None)
+    icon_button_shaped(ui, icon, label, key, selected, enabled, tip, None, icon_only())
+}
+
+/// An icon button that always shows its label (a button in a panel, not on a toolbar: the toolbar's "icon only" setting does not
+/// apply).
+pub fn icon_text_button(ui: &mut egui::Ui, icon: Icon, label: &str, selected: bool, tip: &str) -> egui::Response {
+    icon_button_shaped(ui, icon, label, "", selected, true, tip, None, false)
 }
 
 /// A button in a joined row (one tool of a segmented bar): `shape` is the fixed width and the corner radii (square where it touches
 /// its neighbour); the icon and label are centred in it.
 pub fn segment_button(ui: &mut egui::Ui, icon: Icon, label: &str, key: &str, selected: bool, enabled: bool, tip: &str, width: f32, corners: egui::CornerRadius) -> egui::Response {
-    icon_button_shaped(ui, icon, label, key, selected, enabled, tip, Some((width, corners)))
+    icon_button_shaped(ui, icon, label, key, selected, enabled, tip, Some((width, corners)), icon_only())
 }
 
 #[allow(clippy::too_many_arguments)]
-fn icon_button_shaped(ui: &mut egui::Ui, icon: Icon, label: &str, key: &str, selected: bool, enabled: bool, tip: &str, shape: Option<(f32, egui::CornerRadius)>) -> egui::Response {
+fn icon_button_shaped(ui: &mut egui::Ui, icon: Icon, label: &str, key: &str, selected: bool, enabled: bool, tip: &str, shape: Option<(f32, egui::CornerRadius)>, only_icon: bool) -> egui::Response {
     let (label, tip) = (i18n::tr_dyn(label), i18n::tr_dyn(tip));
     let (label, tip) = (label.as_str(), tip.as_str());
     let side = ui.spacing().interact_size.y.max(22.0);
     let pad = ui.spacing().button_padding;
-    let (size, galley) = if icon_only() {
+    let (size, galley) = if only_icon {
         (vec2(side, side), None)
     } else {
         let g = ui.painter().layout_no_wrap(label.to_owned(), egui::TextStyle::Button.resolve(ui.style()), Color32::PLACEHOLDER);
@@ -605,9 +621,10 @@ fn icon_button_shaped(ui: &mut egui::Ui, icon: Icon, label: &str, key: &str, sel
             }
         }
     }
-    let tip = if icon_only() { format!("{label}\n{tip}") } else { tip.to_owned() };
+    let tip = if only_icon { format!("{label}\n{tip}") } else { tip.to_owned() };
     let tip = if key.is_empty() { tip } else { i18n::trf!("{tip}\nショートカット: {key}") };
-    resp.on_hover_text(tip)
+    // no tip of its own: the caller adds the hover text
+    if tip.is_empty() { resp } else { resp.on_hover_text(tip) }
 }
 
 /// A square button with the icon only, whatever the toolbar setting: the tooltip starts with `label` (for rows of small buttons of

@@ -1473,3 +1473,55 @@ fn the_emi_filter_sample_stops_the_common_noise_and_passes_the_signal() {
         assert!(at(sig, 1e6) > 0.45, "{sig} at 1 MHz: {}", at(sig, 1e6));
     }
 }
+
+/// The bead values sample: at 100 MHz each bead leaves about what its table's |Z| says (0.5 V × 100 / (100 + Z)): the 1 kΩ
+/// one stops most, the two 120 Ω ones the same; at 1 GHz the 1 kΩ one (its curve falls after its peak) stops little more than
+/// the 120 Ω ones; at 1 MHz they all pass.
+#[test]
+fn the_bead_values_sample_shows_the_values_and_the_shapes() {
+    let sch = example_schematics().into_iter().find(|(n, _)| n == "bead_values.schjson").unwrap().1;
+    let ac = ac_analysis(&from_schematic(&sch).unwrap(), &AcSettings { fstart: 1e6, fstop: 1e9, sweep: AcSweep::Decade(10) }).unwrap();
+    let at = |sig: &str, hz: f64| {
+        let i = ac.freq.iter().position(|&f| f >= hz * 0.999).unwrap();
+        ac.signal(sig).unwrap().mag()[i]
+    };
+    let v: Vec<[f64; 3]> = (1..=4).map(|n| [1e6, 1e8, 1e9].map(|f| at(&format!("V(OUT{n})"), f))).collect();
+    for (n, z) in [(0, 120.0), (1, 600.0), (2, 1000.0), (3, 120.0)] {
+        let want = 0.5 * 100.0 / (100.0 + z);
+        assert!((v[n][1] / want - 1.0).abs() < 0.3, "OUT{} at 100 MHz: {} (|Z| {z}: {want})", n + 1, v[n][1]);
+        assert!(v[n][0] > 0.4, "OUT{} at 1 MHz: {}", n + 1, v[n][0]);
+    }
+    assert!(v[2][1] < v[1][1] && v[1][1] < v[0][1], "the larger value stops more at 100 MHz: {v:?}");
+    assert!(v[2][1] / v[0][1] < 0.25 && v[2][2] / v[0][2] > 0.75, "1 kΩ far below 120 Ω at 100 MHz, close at 1 GHz: {v:?}");
+    assert!((v[3][1] / v[0][1] - 1.0).abs() < 0.05, "the two 120 Ω beads alike at 100 MHz: {v:?}");
+}
+
+/// "回路図で選ぶ" in the supply noise budget: a click on the LDO's output makes it the load and works the budget out; the
+/// mark of the pick shows only while the budget's section is open, and a noise pick's mark leaves with its section too.
+#[test]
+fn the_supply_noise_budget_takes_its_load_from_the_sheet_and_marks_show_with_their_analysis() {
+    // a light circuit with a regulator (no switching: the transient the budget needs is short)
+    let mut e = editor_with("tantalum_derating.schjson");
+    e.set_tran_settings("1m", "10u");
+    let gf = |p: sch_core::Pt| (p.0 as f32, p.1 as f32);
+    // a pin on the regulator output's net
+    let load = e.regulator_outputs().into_iter().next().expect("a regulator output");
+    let pt = e.sch.components.iter().flat_map(|c| c.pins()).map(|(_, p)| p).find(|p| sch_core::net_at(&e.sch, *p).as_deref() == Some(load.as_str())).unwrap();
+    e.open_analysis_section("supplynoise");
+    e.supply_noise.pick = true;
+    e.noise_pick = true;
+    e.pick_noise_node(gf(pt), pt, false);
+    assert!(!e.noise_pick && !e.supply_noise.pick, "one click ends the pick");
+    assert_eq!(e.supply_noise.load, load);
+    assert!(e.supply_noise.has_result(), "{}", e.status);
+    assert!(e.picked_marks_shown());
+    e.open_analysis_section("tran");
+    assert!(!e.picked_marks_shown(), "another analysis does not show the budget's mark");
+    // the noise analysis' pick takes the marks over, and they too go with its section
+    e.open_analysis_section("noise");
+    e.noise_pick = true;
+    e.pick_noise_node(gf(pt), pt, false);
+    assert!(e.picked_marks_shown() && e.noise_marks.len() == 1);
+    e.open_analysis_section("ac");
+    assert!(!e.picked_marks_shown());
+}

@@ -400,8 +400,15 @@ impl SchEditor {
         }
     }
 
+    /// The picked points' marks ("出力", "基準") are drawn while their analysis' section is open, or while picking: another
+    /// analysis does not show them.
+    pub(super) fn picked_marks_shown(&self) -> bool {
+        !self.noise_marks.is_empty() && (self.noise_pick || (self.panel_tab == PanelTab::Analyze && self.focus_section.unwrap_or("dc") == self.noise_marks_for))
+    }
+
     pub(super) fn draw_noise_overlay(&self, painter: &egui::Painter, rect: Rect) {
-        for (pt, is_ref) in &self.noise_marks {
+        let shown = self.picked_marks_shown();
+        for (pt, is_ref) in self.noise_marks.iter().filter(|_| shown) {
             let c = self.to_screen(rect, (pt.0 as f32, pt.1 as f32));
             let col = if *is_ref { Color32::from_rgb(40, 140, 40) } else { Color32::from_rgb(220, 90, 0) };
             painter.circle_stroke(c, 10.0, Stroke::new(2.5, col));
@@ -413,7 +420,7 @@ impl SchEditor {
             painter.text(
                 banner.left_center() + Vec2::new(10.0, 0.0),
                 Align2::LEFT_CENTER,
-                if self.loop_pick { i18n::tr("ループを切る部品の本体をクリック (ピン・配線: 出力側のネット / Esc: 中止)") } else if self.pz_pick { i18n::tr("伝達関数の出力にしたいネットをクリック (Shift+クリック: 入力のネット / Esc: 中止)") } else if self.z_pick { i18n::tr("インピーダンスを見たいネットをクリック (Shift+クリック: 基準のネット / Esc: 中止)") } else { i18n::tr("ノイズを測りたいノードをクリック (Shift+クリック: 基準ノード / Esc: 中止)") },
+                if self.loop_pick { i18n::tr("ループを切る部品の本体をクリック (ピン・配線: 出力側のネット / Esc: 中止)") } else if self.pz_pick { i18n::tr("伝達関数の出力にしたいネットをクリック (Shift+クリック: 入力のネット / Esc: 中止)") } else if self.supply_noise.pick { i18n::tr("雑音を見たい電源の線 (負荷のネット) をクリック (Esc: 中止)") } else if self.z_pick { i18n::tr("インピーダンスを見たいネットをクリック (Shift+クリック: 基準のネット / Esc: 中止)") } else { i18n::tr("ノイズを測りたいノードをクリック (Shift+クリック: 基準ノード / Esc: 中止)") },
                 FontId::proportional(14.0),
                 Color32::WHITE,
             );

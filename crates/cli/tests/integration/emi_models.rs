@@ -1,7 +1,8 @@
-//! The bundled ferrite beads (BLM18PG221SN1, BLM18AG601SN1) and common-mode chokes (DLW21SN900SQ2, 744232090, 744821110)
+//! The bundled ferrite beads (the BLM18PG and BLM18AG series) and common-mode chokes (DLW21SN900SQ2, 744232090, 744821110)
 //! measured with an AC current source, next to the impedance curves read off their data sheets (docs/model-policy.md,
-//! section 5). The readings are the fit files' (`crates/part-lib/fits/<part>.fit.json`, `kind: bead` / `cmchoke`): the
-//! models are written from them by `ccad fit` (`part_lib::fit::emi`), and here the simulator measures the parts as placed.
+//! section 5). The readings of a choke are its fit file's (`crates/part-lib/fits/<part>.fit.json`, `kind: cmchoke`), a
+//! bead's its series' row (`crates/part-lib/beads/*.bead.json`, the same shape through `part_lib::bead`): the models are
+//! written from them by the bead and choke fits (`part_lib::fit::emi`), and here the simulator measures the parts as placed.
 //!
 //! `emi_models_match_their_data_sheets` fails when a model leaves a reading by more than 25 %.
 //! `cargo test -p cli --test integration -- --ignored write_emi_model_report` writes `docs/models/emi.md` and the tables
@@ -12,7 +13,11 @@ use super::common::{Flags, ccad};
 use serde_json::Value;
 use std::f64::consts::PI;
 
-const PARTS: [&str; 5] = ["BLM18PG221SN1", "BLM18AG601SN1", "DLW21SN900SQ2", "744232090", "744821110"];
+/// The beads of the bundled series and the chokes.
+fn parts() -> Vec<&'static str> {
+    let beads = part_lib::bead::Series::bundled().into_iter().flat_map(|s| s.rows.into_iter().map(|r| &*r.part.leak()));
+    beads.chain(["DLW21SN900SQ2", "744232090", "744821110"]).collect()
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Mode {
@@ -78,6 +83,12 @@ fn freq(f: f64) -> String {
 }
 
 fn fit_file(part: &str) -> Value {
+    if let Some((series, row)) = part_lib::bead::Series::find(part) {
+        let b = series.spec(&row);
+        let pts = |v: &[[f64; 2]]| serde_json::json!(v);
+        let t = b.z_table.as_ref().unwrap();
+        return serde_json::json!({"kind": "bead", "source": b.common.source, "impedance": {"at": b.impedance.at, "points": pts(&b.impedance.points), "r": pts(&b.impedance.r)}, "z_table": {"value": t.value, "f": t.f, "note": t.note}});
+    }
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../part-lib/fits/{part}.fit.json"));
     serde_json::from_str(&std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))).unwrap()
 }
@@ -99,7 +110,7 @@ fn measure(r: &Row) -> f64 {
 
 fn rows() -> Vec<Row> {
     let mut v = vec![];
-    for part in PARTS {
+    for part in parts() {
         let fit = fit_file(part);
         let curves: Vec<(&str, Mode, &Value)> = if fit["kind"] == "bead" {
             vec![("", Mode::Two, &fit["impedance"])]
@@ -191,7 +202,7 @@ fn write_emi_model_report() {
     let text = format!(
         "# 同梱のフェライトビーズとコモンモードチョークのモデルとデータシートの比べ\n\n\
          `crates/cli/tests/integration/emi_models.rs` が作る表(`cargo test -p cli --test integration -- --ignored write_emi_model_report`)。\
-         方針は `docs/model-policy.md`、モデルを作るのは `ccad fit`(`kind: bead` と `cmchoke`、曲線の読みは `crates/part-lib/fits/` にある)。\n\n\
+         方針は `docs/model-policy.md`、モデルを作るのは `ccad fit`(`kind: bead` と `cmchoke`。チョークの曲線の読みは `crates/part-lib/fits/`、ビーズはシリーズの表 `crates/part-lib/beads/` にある)。\n\n\
          - モデルの値は、部品に 1 A の交流の電流を流して circuitCad の AC 解析で測ったインピーダンス。\n\
          - コモンモードは 2 本の線を並べて (A1 と B1、A2 と B2 をつなぐ)、ディファレンシャルモードは片方の線で行ってもう片方で戻る (A2 と B2 をつなぐ) つなぎ方。\n\
          - 減衰 (dB) は、部品を 2 つのポートの間に直列に入れたときの S21 (差動は 100 Ω のポート) を正の dB にしたもの。\n\

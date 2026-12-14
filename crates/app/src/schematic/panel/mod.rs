@@ -459,36 +459,58 @@ impl SchEditor {
     fn analysis_list(&mut self, ui: &mut egui::Ui) {
         crate::widgets::group_gap(ui);
         let title = i18n::trf!("すべての解析 ({})", ANALYSIS_SECTIONS.len());
-        let hint = "全部の解析を、用途ごとに 1 行ずつ出します。名前を押すと上に開き、☆ を押すと、いつも上に出しておけます (★ は 6 個まで)";
+        let hint = "全部の解析を、用途ごとの順にドラムに並べます。ホイールかドラッグで回し、真ん中の行をクリック (か Enter) すると上に開きます。☆ を押すと、いつも上に出しておけます (★ は 6 個まで)";
         crate::widgets::section_header(ui, egui::Id::new("analysis_all_list"), self.analysis_pins.is_empty(), &title, hint, |ui| self.analysis_rows(ui));
     }
 
     fn analysis_rows(&mut self, ui: &mut egui::Ui) {
-        let full = self.analysis_pins.len() >= MAX_ANALYSIS_PINS;
-        for (heading, when, keys) in ANALYSIS_GROUPS {
-            crate::icons::help_small(ui, heading, when);
-            for key in keys.iter() {
-                let Some((k, title, hint)) = ANALYSIS_SECTIONS.iter().find(|(k, ..)| k == key) else { continue };
-                let pinned = self.analysis_pins.iter().any(|p| p == k);
-                ui.horizontal(|ui| {
-                    let star = if pinned { "★" } else { "☆" };
-                    let why = (!pinned && full).then_some("★ は 6 個までです。どれかの ★ を外すと留められます");
-                    let tip = if pinned { i18n::tr("★ を外して、パネルに出すのをやめます") } else { i18n::tr("★ を付けて、パネルの上にいつも出しておきます") };
-                    if crate::widgets::unless(ui, why, egui::Button::new(star).small().frame(false)).on_hover_text(tip).clicked() {
-                        if pinned {
-                            self.analysis_pins.retain(|p| p != k);
-                        } else {
-                            self.analysis_pins.push(k.to_string());
-                        }
-                        self.analysis_pins_changed = true;
-                    }
-                    let open_now = self.focus_section == Some(*k);
-                    if ui.selectable_label(open_now, i18n::tr(title)).on_hover_text(i18n::tr(hint)).clicked() {
-                        self.show_analysis_section(k);
-                    }
-                });
-            }
+        // every analysis in its group's order, as one drum of 9 rows: the group dim at the right, the open one lit, a ★ on kept ones
+        let rows: Vec<(&'static str, &'static str, &'static str, &'static str)> = ANALYSIS_GROUPS
+            .iter()
+            .flat_map(|(heading, _, keys)| keys.iter().filter_map(move |key| ANALYSIS_SECTIONS.iter().find(|(k, ..)| k == key).map(|(k, t, h)| (*k, *t, *h, *heading))))
+            .collect();
+        let items: Vec<(String, String)> = rows.iter().map(|(_, t, _, g)| (i18n::tr(t).to_string(), i18n::tr(g).to_string())).collect();
+        let marked: Vec<bool> = rows.iter().map(|(k, ..)| self.analysis_pins.iter().any(|p| p == k)).collect();
+        let lit = rows.iter().position(|(k, ..)| self.focus_section == Some(*k));
+        // the drum's row: kept in the memory, and moved to an analysis opened another way (a ★ above, the search)
+        let id = egui::Id::new("analysis_drum");
+        let (mut sel, seen) = ui.data(|d| d.get_temp::<(usize, Option<usize>)>(id)).unwrap_or((lit.unwrap_or(0), lit));
+        if lit != seen
+            && let Some(l) = lit
+        {
+            sel = l;
         }
+        const STAR: f32 = 22.0;
+        let (resp, open) = crate::widgets::drum_list(ui, id, &items, &mut sel, 9, lit, &marked, STAR);
+        let Some(&(k, _, hint, _)) = rows.get(sel) else { return };
+        // the hint of the row under the pointer
+        let under = resp.hover_pos().map(|p| (sel as i32 + ((p.y - resp.rect.center().y) / 22.0).round() as i32).clamp(0, rows.len() as i32 - 1) as usize);
+        let tip = match under.and_then(|u| rows.get(u)) {
+            Some((_, _, h, _)) if under != Some(sel) => i18n::tr(h).to_string(),
+            _ => i18n::trf!("{}\n(真ん中の行のクリックか Enter で開きます。ホイールかドラッグで回します)", i18n::tr(hint)),
+        };
+        let rect = resp.rect;
+        resp.on_hover_text(tip);
+        // the middle row's ★: keep it in the panel, or let it go
+        let pinned = marked[sel];
+        let full = self.analysis_pins.len() >= MAX_ANALYSIS_PINS;
+        let band = egui::Rect::from_center_size(egui::pos2(rect.max.x - 3.0 - STAR / 2.0, rect.center().y), egui::vec2(STAR, 20.0));
+        let why = (!pinned && full).then_some("★ は 6 個までです。どれかの ★ を外すと留められます");
+        let tip = if pinned { i18n::tr("★ を外して、パネルに出すのをやめます") } else { i18n::tr("★ を付けて、パネルの上にいつも出しておきます") };
+        let star = ui.put(band, |ui: &mut egui::Ui| crate::widgets::unless(ui, why, egui::Button::new(if pinned { "★" } else { "☆" }).small().frame(false))).on_hover_text(tip);
+        if star.clicked() {
+            if pinned {
+                self.analysis_pins.retain(|p| p != k);
+            } else {
+                self.analysis_pins.push(k.to_string());
+            }
+            self.analysis_pins_changed = true;
+        }
+        if open {
+            self.show_analysis_section(k);
+        }
+        let lit_now = rows.iter().position(|(k, ..)| self.focus_section == Some(*k));
+        ui.data_mut(|d| d.insert_temp(id, (sel, lit_now)));
     }
 
     /// The analysis tab with one section open, by its key (`dc`, `variation`, `coverage` ...: `ANALYSIS_SECTIONS`). False for

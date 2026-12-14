@@ -49,14 +49,12 @@ impl SchEditor {
         };
         if shift {
             self.pz_in = name;
-            self.noise_marks.retain(|(_, r)| !*r);
-            self.noise_marks.push((pt, true));
+            self.mark_pick("polezero", pt, true);
             self.status = format!("入力のネットを {} にしました", self.pz_in);
             return;
         }
         self.pz_out = name;
-        self.noise_marks.retain(|(_, r)| *r);
-        self.noise_marks.push((pt, false));
+        self.mark_pick("polezero", pt, false);
         self.noise_pick = false;
         self.pz_pick = false;
         self.run_pz();
@@ -117,13 +115,13 @@ impl SchEditor {
                 .on_hover_text(i18n::tr("入力のネット (AC の電源がつながっているネット)。出力 ÷ 入力を伝達関数にします。空欄なら出力の電圧そのもの (入力の電源が「AC 1」のとき、それが伝達関数です)"));
         });
         ui.horizontal(|ui| {
-            let label = if self.pz_pick { "選択中… (Esc で中止)" } else { "回路図で選ぶ" };
-            if ui.selectable_label(self.pz_pick, label).on_hover_text(i18n::tr("押してから回路図のピンや配線をクリックすると、そのネットが出力になり、すぐ計算します。Shift+クリックで入力のネット")).clicked() {
+            if crate::widgets::pick_button(ui, self.pz_pick).on_hover_text(i18n::tr("押してから回路図のピンや配線をクリックすると、そのネットが出力になり、すぐ計算します。Shift+クリックで入力のネット")).clicked() {
                 self.pz_pick = !self.pz_pick;
                 self.noise_pick = self.pz_pick;
                 self.z_pick = false;
                 self.loop_pick = false;
                 self.pick_probe = false;
+                self.supply_noise.pick = false;
                 self.pick_hover = None;
                 if self.pz_pick {
                     self.status = "回路図の出力にしたいネットをクリックしてください".into();

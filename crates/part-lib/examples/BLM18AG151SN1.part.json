@@ -1,0 +1,107 @@
+{
+  "name": "BLM18AG151SN1",
+  "category": "ノイズ対策",
+  "description": "Murata チップフェライトビーズ 150Ω (100MHz) 0603 (1608)。一般の信号・小さな電源のライン用 (定格 700 mA (125℃)、直流抵抗 0.25Ω 以下)。100MHz 付近のノイズを熱にして止める。値の違うビーズは同じシリーズ BLM18AG に 7 種 (120Ω・150Ω・220Ω・330Ω・470Ω・600Ω・1000Ω)。データシートのインピーダンスの曲線から作った等価モデル",
+  "datasheet": "https://www.murata.com/en-us/products/productdetail?partno=BLM18AG151SN1%23",
+  "prefix": "FB",
+  "value": "150Ω",
+  "pins": [
+    {
+      "number": "1",
+      "name": "1",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "2",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -0.7,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 0.7,
+        "h": 0.7,
+        "drill": null,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "2",
+        "x": 0.7,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 0.7,
+        "h": 0.7,
+        "drill": null,
+        "slot": 0.0,
+        "slot_v": false
+      }
+    ],
+    "holes": []
+  },
+  "footprint_name": "FB_0603_Murata",
+  "height": 0.8,
+  "sim": {
+    "kind": "subckt",
+    "element": "",
+    "name": "BLM18AG151SN1",
+    "text": ".subckt BLM18AG151SN1 1 2\nR0 1 n0 0.25\nL1 n0 n1 7.2124e-07\nR1 n0 n1 54.005\nC1 n0 n1 4.0453e-12\nL2 n1 n2 2.3185e-07\nR2 n1 n2 131.64\nC2 n1 n2 8.9292e-13\nL3 n2 2 1.2039e-08\nR3 n2 2 31.254\nC3 n2 2 1e-15\n.ends BLM18AG151SN1",
+    "pins": [
+      "1",
+      "2"
+    ],
+    "params": {},
+    "limits": [
+      "等価回路 (直流抵抗 250 mΩ に L‖R‖C の段を 3 つ直列: 721 nH‖54 Ω‖4.05 pF、232 nH‖132 Ω‖893 fF、12 nH‖31.3 Ω‖1 fF) を、データシートの |Z| と R の曲線 (1 MHz〜3 GHz) に合わせたものです。",
+      "直流の電流でフェライトが飽和してインピーダンスが下がること (直流重畳特性) は入っていません。定格電流 700 mA の近くでは実物の |Z| はグラフよりかなり小さくなります。",
+      "直流抵抗はデータシートの最大値です。温度によるインピーダンスの変化は入っていません。",
+      "曲線の範囲 (1 MHz〜3 GHz) の外は等価回路の外挿で、確かめていません。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Murata BLM18AG151SN1 の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)"
+    }
+  },
+  "ratings": {
+    "i_max": 0.7,
+    "t_max": 125.0,
+    "rows": [
+      {
+        "name": "インピーダンス",
+        "value": "150Ω",
+        "condition": "100 MHz、±25 %"
+      },
+      {
+        "name": "直流抵抗",
+        "value": "0.25 Ω 以下",
+        "condition": "最大"
+      },
+      {
+        "name": "定格電流",
+        "value": "700 mA",
+        "condition": "125 ℃"
+      },
+      {
+        "name": "使える温度",
+        "value": "−55〜125 ℃"
+      }
+    ]
+  },
+  "glyph": "inductor",
+  "body": {
+    "shape": "rect",
+    "w": 1.6,
+    "h": 0.8,
+    "x": 0.0,
+    "y": 0.0,
+    "mark": "none",
+    "mark_pin": ""
+  }
+}

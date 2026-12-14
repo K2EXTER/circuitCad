@@ -31,12 +31,10 @@ impl SchEditor {
         };
         if shift {
             self.z_ref = if name == "GND" { String::new() } else { name };
-            self.noise_marks.retain(|(_, r)| !*r);
-            self.noise_marks.push((pt, true));
+            self.mark_pick("impedance", pt, true);
         } else {
             self.z_node = name;
-            self.noise_marks.retain(|(_, r)| *r);
-            self.noise_marks.push((pt, false));
+            self.mark_pick("impedance", pt, false);
         }
         self.noise_pick = false;
         self.z_pick = false;
@@ -90,13 +88,13 @@ impl SchEditor {
                 .on_hover_text(i18n::tr("先に回路から取り除く部品の番号 (カンマで区切る)。\n段の出力インピーダンスを知りたいときは、負荷 (RL など) を外します。\n入力インピーダンスを知りたいときは、信号源とそれに直列の抵抗を外して、その先のネットを見ます。\n空欄なら、電源をすべて切っただけの回路を見ます (電源ラインのインピーダンスはこちら)"));
         });
         ui.horizontal(|ui| {
-            let label = if self.z_pick { "選択中… (Esc で中止)" } else { "回路図で選ぶ" };
-            if ui.selectable_label(self.z_pick, label).on_hover_text(i18n::tr("押してから回路図のピンや配線をクリックすると、そのネットを見て、すぐ解析します。\nShift+クリックで基準のネット")).clicked() {
+            if crate::widgets::pick_button(ui, self.z_pick).on_hover_text(i18n::tr("押してから回路図のピンや配線をクリックすると、そのネットを見て、すぐ解析します。\nShift+クリックで基準のネット")).clicked() {
                 self.z_pick = !self.z_pick;
                 self.noise_pick = self.z_pick;
                 self.loop_pick = false;
                 self.pz_pick = false;
                 self.pick_probe = false;
+                self.supply_noise.pick = false;
                 self.pick_hover = None;
                 if self.z_pick {
                     self.status = "回路図の見たいネットをクリックしてください".into();

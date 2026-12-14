@@ -49,6 +49,12 @@ pub fn primary_button(ui: &mut egui::Ui, why_not: Option<&str>, label: &str) -> 
     unless(ui, why_not, egui::Button::new(i18n::tr_dyn(label)))
 }
 
+/// "回路図で選ぶ": a button with the pick icon (`icons::Icon::Pick`; not a bare label, which reads as text) that stays lit while the
+/// pick is on, when it says how to stop. The waveform panels' bars draw the same icon (`segment_row_icons`).
+pub fn pick_button(ui: &mut egui::Ui, active: bool) -> egui::Response {
+    crate::icons::icon_text_button(ui, crate::icons::Icon::Pick, if active { "選択中… (Esc で中止)" } else { "回路図で選ぶ" }, active, "")
+}
+
 /// `primary_button` as wide as the space left in its row (the main action of a side panel, under bars of the same width).
 pub fn primary_button_wide(ui: &mut egui::Ui, why_not: Option<&str>, label: &str) -> egui::Response {
     let size = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
@@ -266,15 +272,26 @@ pub fn segment_row(ui: &mut egui::Ui, items: &[(&str, Option<&str>)]) -> Vec<egu
     segment_bar(ui, items, None)
 }
 
+/// `segment_row` with an icon before some labels (`(icon, label, why_not)`), and `lit` the one shown pressed (the pick while it is
+/// on).
+pub fn segment_row_icons(ui: &mut egui::Ui, items: &[(Option<crate::icons::Icon>, &str, Option<&str>)], lit: Option<usize>) -> Vec<egui::Response> {
+    segment_bar_icons(ui, items, lit)
+}
+
 /// The same bar for choosing one of several: `selected` is the one in effect (filled with the selection colour, bold). The responses come
 /// back in order; a click on one is the choice.
 pub fn segment_bar(ui: &mut egui::Ui, items: &[(&str, Option<&str>)], selected: Option<usize>) -> Vec<egui::Response> {
+    let items: Vec<_> = items.iter().map(|(l, w)| (None, *l, *w)).collect();
+    segment_bar_icons(ui, &items, selected)
+}
+
+fn segment_bar_icons(ui: &mut egui::Ui, items: &[(Option<crate::icons::Icon>, &str, Option<&str>)], selected: Option<usize>) -> Vec<egui::Response> {
     let mut out = Vec::new();
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 0.0;
         let width = ui.available_width() / items.len() as f32;
         let height = ui.spacing().interact_size.y;
-        for (n, (label, why_not)) in items.iter().enumerate() {
+        for (n, (icon, label, why_not)) in items.iter().enumerate() {
             let enabled = &why_not.is_none();
             let (rect, resp) = ui.allocate_exact_size(egui::vec2(width, height), if *enabled { egui::Sense::click() } else { egui::Sense::hover() });
             let widgets = &ui.visuals().widgets;
@@ -298,7 +315,8 @@ pub fn segment_bar(ui: &mut egui::Ui, items: &[(&str, Option<&str>)], selected: 
             // smaller (never a size at which this font loses its thin minus: `theme::readable_size`), then is cut with "…"
             let text = i18n::tr_dyn(label);
             let base = egui::TextStyle::Button.resolve(ui.style());
-            let room = width - 8.0;
+            let side = height - 6.0;
+            let room = width - 8.0 - if icon.is_some() { side + 2.0 } else { 0.0 };
             let ppp = ui.ctx().pixels_per_point();
             let smaller = |by: f32| crate::theme::readable_size((base.size - by).round(), ppp);
             let mut galley = ui.painter().layout_no_wrap(text.clone(), base.clone(), colour);
@@ -313,7 +331,13 @@ pub fn segment_bar(ui: &mut egui::Ui, items: &[(&str, Option<&str>)], selected: 
                 job.wrap = egui::text::TextWrapping { max_width: room, max_rows: 1, break_anywhere: true, overflow_character: Some('…') };
                 galley = ui.painter().layout_job(job);
             }
-            ui.painter().galley(rect.center() - galley.size() / 2.0, galley, colour);
+            // the icon before the label, the two centred together
+            let iw = if icon.is_some() { side + 2.0 } else { 0.0 };
+            let left = rect.center().x - (iw + galley.size().x) / 2.0;
+            if let Some(i) = icon {
+                crate::icons::paint(ui.painter(), egui::Rect::from_min_size(egui::pos2(left, rect.center().y - side / 2.0), egui::vec2(side, side)), *i, colour);
+            }
+            ui.painter().galley(egui::pos2(left + iw, rect.center().y - galley.size().y / 2.0), galley, colour);
             out.push(match why_not {
                 Some(m) => resp.on_hover_text(egui::RichText::new(i18n::tr_dyn(m)).color(crate::theme::warn())),
                 None => resp,
@@ -402,19 +426,9 @@ pub fn warning_lines(ui: &mut egui::Ui, id: &str, lines: &[String], calm: impl F
 }
 
 
-/// A drum roll (the wheel of a slot machine or a phone's date picker): `items` stacked on a drum, the middle row is the chosen one.
-/// The mouse wheel, a drag up or down and a click on a row above or below turn it; it eases to the new row. Items that `usable`
-/// marks false are drawn faint (they can still be reached, so the drum never jumps over a row). Returns true when `selected` changed.
-pub fn drum(ui: &mut egui::Ui, id: egui::Id, items: &[String], usable: &[bool], selected: &mut usize, width: f32) -> egui::Response {
-    const ROW: f32 = 22.0;
-    const ROWS: f32 = 5.0;
-    let (rect, mut resp) = ui.allocate_exact_size(egui::vec2(width, ROW * ROWS), egui::Sense::click_and_drag());
-    let n = items.len();
-    if n == 0 {
-        return resp;
-    }
-    *selected = (*selected).min(n - 1);
-    let before = *selected;
+/// The turning of a drum of `n` rows `row` high: the mouse wheel over it (whole rows, the panel under it not scrolling as well) and a
+/// drag (a row for every row's height moved).
+fn drum_turn(ui: &mut egui::Ui, id: egui::Id, resp: &egui::Response, selected: &mut usize, n: usize, row: f32) {
     let turn = |sel: &mut usize, k: i32| *sel = (*sel as i32 + k).clamp(0, n as i32 - 1) as usize;
     // the wheel: whole rows, from deltas added up (a touchpad sends many small ones); the panel under it must not scroll as well
     let acc_id = id.with("wheel");
@@ -451,14 +465,100 @@ pub fn drum(ui: &mut egui::Ui, id: egui::Id, items: &[String], usable: &[bool], 
     let drag_id = id.with("drag");
     if resp.dragged() {
         let mut acc = ui.data(|d| d.get_temp::<f32>(drag_id)).unwrap_or(0.0) + resp.drag_delta().y;
-        while acc.abs() >= ROW {
+        while acc.abs() >= row {
             turn(selected, if acc > 0.0 { -1 } else { 1 });
-            acc -= ROW * acc.signum();
+            acc -= row * acc.signum();
         }
         ui.data_mut(|d| d.insert_temp(drag_id, acc));
     } else {
         ui.data_mut(|d| d.remove::<f32>(drag_id));
     }
+}
+
+/// A drum of named rows to open one from (the analysis tab's "すべての解析"): `rows` shown at once, each item `(name, side)` with the
+/// name on the left and `side` (its group) dim on the right; `lit` the item drawn in the accent colour (the open one), `marked` the
+/// items with a ★ at their right. The wheel, a drag or a click on another row turns it; a click on the middle row or Enter over it
+/// opens the middle item (the second value). `star` is the room kept at the middle row's right for a button the caller puts there.
+#[allow(clippy::too_many_arguments)]
+pub fn drum_list(ui: &mut egui::Ui, id: egui::Id, items: &[(String, String)], selected: &mut usize, rows: usize, lit: Option<usize>, marked: &[bool], star: f32) -> (egui::Response, bool) {
+    const ROW: f32 = 22.0;
+    let width = ui.available_width();
+    let (rect, resp) = ui.allocate_exact_size(egui::vec2(width, ROW * rows as f32), egui::Sense::click_and_drag());
+    let n = items.len();
+    if n == 0 {
+        return (resp, false);
+    }
+    *selected = (*selected).min(n - 1);
+    drum_turn(ui, id, &resp, selected, n, ROW);
+    let mut open = false;
+    if resp.clicked()
+        && let Some(p) = resp.interact_pointer_pos()
+    {
+        let k = ((p.y - rect.center().y) / ROW).round() as i32;
+        if k == 0 {
+            open = true;
+        } else {
+            *selected = (*selected as i32 + k).clamp(0, n as i32 - 1) as usize;
+        }
+    }
+    if resp.hovered() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+        open = true;
+    }
+    let pos = ui.ctx().animate_value_with_time(id.with("anim"), *selected as f32, 0.12);
+    let painter = ui.painter_at(rect);
+    let v = ui.visuals();
+    painter.rect_filled(rect, 4.0, v.extreme_bg_color);
+    let band = egui::Rect::from_center_size(rect.center(), egui::vec2(width, ROW));
+    painter.rect_filled(band, 3.0, v.selection.bg_fill.gamma_multiply(0.45));
+    painter.rect_stroke(band, 3.0, egui::Stroke::new(1.0, v.selection.stroke.color.gamma_multiply(0.6)), egui::StrokeKind::Inside);
+    let half = rows as f32 / 2.0;
+    let first = (pos - half - 1.0).floor().max(0.0) as usize;
+    let last = ((pos + half + 1.0).ceil() as usize).min(n - 1);
+    for (i, (name, side)) in items.iter().enumerate().take(last + 1).skip(first) {
+        let off = i as f32 - pos;
+        let fade = 0.25 + 0.75 * (1.0 - off.abs() / (half + 0.5)).clamp(0.0, 1.0);
+        let middle = off.abs() < 0.5;
+        let y = rect.center().y + off * ROW;
+        let base = if lit == Some(i) { crate::theme::info() } else { v.text_color() };
+        let size = if middle { 15.0 } else { 14.0 };
+        // the group dim at the right, left of the ★ (the middle row's star button, or the mark of a kept one): on the first row of
+        // its group and on the middle row, so it reads as a heading and does not repeat down the drum
+        let right = rect.max.x - 6.0 - star;
+        let first_of_group = i == 0 || items[i - 1].1 != *side;
+        let mut room = right - rect.min.x - 8.0;
+        if first_of_group || middle {
+            let g = painter.layout_no_wrap(side.clone(), egui::FontId::proportional(12.0), v.weak_text_color().gamma_multiply(fade));
+            room -= g.size().x + 10.0;
+            painter.galley(egui::pos2(right - g.size().x, y - g.size().y / 2.0), g, egui::Color32::PLACEHOLDER);
+        }
+        // the name, cut with "…" where it would run into the group
+        let mut job = egui::text::LayoutJob::simple_singleline(name.clone(), egui::FontId::proportional(size), base.gamma_multiply(fade));
+        job.wrap = egui::text::TextWrapping { max_width: room.max(20.0), max_rows: 1, break_anywhere: true, overflow_character: Some('…') };
+        let g = painter.layout_job(job);
+        painter.galley(egui::pos2(rect.min.x + 8.0, y - g.size().y / 2.0), g, egui::Color32::PLACEHOLDER);
+        if !middle && marked.get(i).copied().unwrap_or(false) {
+            painter.text(egui::pos2(rect.max.x - 6.0 - star / 2.0, y), egui::Align2::CENTER_CENTER, "★", egui::FontId::proportional(13.0), crate::theme::warn().gamma_multiply(fade));
+        }
+    }
+    painter.rect_stroke(rect, 4.0, egui::Stroke::new(1.0, v.widgets.noninteractive.bg_stroke.color), egui::StrokeKind::Inside);
+    (resp, open)
+}
+
+/// A drum roll (the wheel of a slot machine or a phone's date picker): `items` stacked on a drum, the middle row is the chosen one.
+/// The mouse wheel, a drag up or down and a click on a row above or below turn it; it eases to the new row. Items that `usable`
+/// marks false are drawn faint (they can still be reached, so the drum never jumps over a row). Returns true when `selected` changed.
+pub fn drum(ui: &mut egui::Ui, id: egui::Id, items: &[String], usable: &[bool], selected: &mut usize, width: f32) -> egui::Response {
+    const ROW: f32 = 22.0;
+    const ROWS: f32 = 5.0;
+    let (rect, mut resp) = ui.allocate_exact_size(egui::vec2(width, ROW * ROWS), egui::Sense::click_and_drag());
+    let n = items.len();
+    if n == 0 {
+        return resp;
+    }
+    *selected = (*selected).min(n - 1);
+    let before = *selected;
+    let turn = |sel: &mut usize, k: i32| *sel = (*sel as i32 + k).clamp(0, n as i32 - 1) as usize;
+    drum_turn(ui, id, &resp, selected, n, ROW);
     if resp.clicked()
         && let Some(p) = resp.interact_pointer_pos()
     {
@@ -518,5 +618,45 @@ mod why_not_tests {
         let mut found = vec![];
         walk(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut found);
         assert!(found.is_empty(), "use crate::widgets::unless / unless_ui with the reason instead of add_enabled: {found:?}");
+    }
+}
+
+#[cfg(test)]
+mod drum_list_tests {
+    use super::*;
+
+    /// One frame of a 200 × 300 panel with the drum at its top; returns the drum's rectangle and whether it opened its middle row.
+    fn frame(ctx: &egui::Context, selected: &mut usize, events: Vec<egui::Event>) -> (egui::Rect, bool) {
+        let items: Vec<(String, String)> = (0..12).map(|i| (format!("item {i}"), if i < 6 { "A".into() } else { "B".into() })).collect();
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(200.0, 300.0))), events, ..Default::default() };
+        let mut out = (egui::Rect::NOTHING, false);
+        let mut f = ctx.run_ui(input, |ui| {
+            let (r, open) = drum_list(ui, egui::Id::new("t"), &items, selected, 9, None, &[], 20.0);
+            out = (r.rect, open);
+        });
+        f.textures_delta.clear();
+        out
+    }
+
+    fn click(p: egui::Pos2) -> Vec<Vec<egui::Event>> {
+        let b = |pressed| egui::Event::PointerButton { pos: p, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+        vec![vec![egui::Event::PointerMoved(p)], vec![b(true)], vec![b(false)]]
+    }
+
+    /// A click on another row turns the drum to it and opens nothing; a click on the middle row opens it.
+    #[test]
+    fn a_click_off_the_middle_turns_and_on_it_opens() {
+        let ctx = egui::Context::default();
+        let mut sel = 5;
+        let (rect, _) = frame(&ctx, &mut sel, vec![]);
+        let mut opened = false;
+        for ev in click(rect.center() + egui::vec2(0.0, 2.0 * 22.0)) {
+            opened |= frame(&ctx, &mut sel, ev).1;
+        }
+        assert_eq!((sel, opened), (7, false), "two rows down");
+        for ev in click(rect.center()) {
+            opened |= frame(&ctx, &mut sel, ev).1;
+        }
+        assert_eq!((sel, opened), (7, true), "the middle row opens");
     }
 }

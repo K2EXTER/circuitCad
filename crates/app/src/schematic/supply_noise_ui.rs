@@ -15,9 +15,11 @@ const BANDS: [(&str, f64, f64, &str); 3] = [
 #[derive(Default)]
 pub(crate) struct SupplyNoiseView {
     /// The load's net.
-    load: String,
+    pub(super) load: String,
     band: usize,
     result: Option<Result<SupplyNoise, String>>,
+    /// Choosing the load's net on the sheet ("回路図で選ぶ").
+    pub(super) pick: bool,
 }
 
 impl SupplyNoiseView {
@@ -31,7 +33,7 @@ impl SupplyNoiseView {
 
 impl SchEditor {
     /// The nets a regulator's output drives: the likely loads, the last one first.
-    fn regulator_outputs(&self) -> Vec<String> {
+    pub(super) fn regulator_outputs(&self) -> Vec<String> {
         let flat = self.sch.flat();
         let nets = sch_core::extract(&flat);
         let mut out: Vec<String> = flat
@@ -71,6 +73,24 @@ impl SchEditor {
         self.supply_noise.result = Some(result);
     }
 
+    /// A click while choosing the load: the net there becomes the load, and the budget is worked out.
+    pub(super) fn pick_supply_load(&mut self, pt: Pt) {
+        let Some(name) = net_at(&self.sch, pt) else {
+            self.status = "そこには接続された配線・ピンがありません。部品のピンか配線の上をクリックしてください".into();
+            return;
+        };
+        if name == "GND" {
+            self.status = "GND は電圧の基準なので負荷のネットにできません。電源の線 (LDO の出力など) をクリックしてください".into();
+            return;
+        }
+        self.supply_noise.load = name;
+        self.noise_marks.clear();
+        self.mark_pick("supplynoise", pt, false);
+        self.noise_pick = false;
+        self.supply_noise.pick = false;
+        self.run_supply_noise();
+    }
+
     /// Sets the load's net and the band (start options).
     pub fn set_supply_noise(&mut self, load: &str, band: usize) {
         self.supply_noise.load = load.to_string();
@@ -82,17 +102,31 @@ impl SchEditor {
         if self.supply_noise.load.is_empty() {
             self.supply_noise.load = outs.first().cloned().unwrap_or_default();
         }
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(i18n::tr("負荷のネット"));
-            ui.add(egui::TextEdit::singleline(&mut self.supply_noise.load).desired_width(80.0))
+            ui.add(egui::TextEdit::singleline(&mut self.supply_noise.load).desired_width(56.0))
                 .on_hover_text(i18n::tr("雑音を見たい電源の線 (LDO の出力など)。ここから電源までを、LDO・DC-DC・コイル・ビーズ・抵抗をたどって鎖にします"));
             if !outs.is_empty() {
-                egui::ComboBox::from_id_salt("supply_noise_load").selected_text("▾").width(30.0).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("supply_noise_load").selected_text(i18n::tr("候補")).width(44.0).show_ui(ui, |ui| {
                     for n in &outs {
                         ui.selectable_value(&mut self.supply_noise.load, n.clone(), n).on_hover_text(i18n::tr("レギュレータの出力"));
                     }
                 });
             }
+            if crate::widgets::pick_button(ui, self.supply_noise.pick).on_hover_text(i18n::tr("押してから回路図のピンや配線をクリックすると、そのネットを負荷にして、すぐ計算します")).clicked() {
+                self.supply_noise.pick = !self.supply_noise.pick;
+                self.noise_pick = self.supply_noise.pick;
+                self.z_pick = false;
+                self.pz_pick = false;
+                self.loop_pick = false;
+                self.pick_probe = false;
+                self.pick_hover = None;
+                if self.supply_noise.pick {
+                    self.status = "雑音を見たい電源の線をクリックしてください".into();
+                }
+            }
+        });
+        ui.horizontal(|ui| {
             ui.label(i18n::tr("帯"));
             egui::ComboBox::from_id_salt("supply_noise_band").selected_text(BANDS[self.supply_noise.band].0).show_ui(ui, |ui| {
                 for (k, b) in BANDS.iter().enumerate() {

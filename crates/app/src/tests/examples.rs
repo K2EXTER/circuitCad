@@ -2179,6 +2179,38 @@ fn write_emi_example() {
     std::fs::write(root.join("emi_filter.schjson"), serde_json::to_string_pretty(&s).unwrap()).unwrap();
 }
 
+/// Generates docs/examples/bead_values.schjson: four ferrite beads of the bundled series side by side, each between 50 ohm
+/// and 50 ohm fed by 1 V AC: BLM18AG121SN1, BLM18AG601SN1 and BLM18AG102SN1 (signal lines: 120, 600 and 1000 ohm at
+/// 100 MHz) and BLM18PG121SN1 (power lines: 120 ohm at 100 MHz as the first, but a flat curve up to GHz):
+/// `cargo test -p app write_bead_values_example -- --ignored`
+#[test]
+#[ignore]
+fn write_bead_values_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let part = |name: &str| part_lib::EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<part_lib::PartDef>(t).unwrap()).find(|d| d.name == name).unwrap();
+    let mut s = sch_core::Schematic::default();
+    for (k, name) in ["BLM18AG121SN1", "BLM18AG601SN1", "BLM18AG102SN1", "BLM18PG121SN1"].iter().enumerate() {
+        let (y, n) = (k as i32 * 20, k + 1);
+        let v = s.add(Kind::VSource, (0, y), 0);
+        s.components[v].value = "0 AC 1".into();
+        label(&mut s, v, "+", &format!("SRC{n}"));
+        label(&mut s, v, "-", "GND");
+        let r = s.add(Kind::Resistor, (14, y), 0);
+        s.components[r].value = "50".into();
+        label(&mut s, r, "1", &format!("SRC{n}"));
+        label(&mut s, r, "2", &format!("IN{n}"));
+        let d = part(name);
+        let fb = s.add_custom(d.symbol(), &d.default_value(), &d.footprint_name(), (30, y), 0);
+        label(&mut s, fb, "1", &format!("IN{n}"));
+        label(&mut s, fb, "2", &format!("OUT{n}"));
+        let r = s.add(Kind::Resistor, (46, y), 0);
+        s.components[r].value = "50".into();
+        label(&mut s, r, "1", &format!("OUT{n}"));
+        label(&mut s, r, "2", "GND");
+    }
+    std::fs::write(root.join("bead_values.schjson"), serde_json::to_string_pretty(&s).unwrap()).unwrap();
+}
+
 /// Generates docs/examples/reset_circuit.schjson: the auto-reset of an Arduino board. V1 = 5 V supply, V2 = the DTR line of
 /// the USB-serial adapter (high, then low for good at 1 ms), R1 = 10k pull-up of RESET, C1 = 100n coupling DTR to RESET:
 /// `cargo test -p app write_reset_example -- --ignored`

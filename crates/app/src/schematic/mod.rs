@@ -376,6 +376,8 @@ pub struct SchEditor {
     net_glow: Option<(Pt, u64, Option<sch_core::NetParts>)>,
     /// Grid points of the picked output / reference nodes, drawn as rings.
     noise_marks: Vec<(Pt, bool)>,
+    /// The analysis section the marks belong to (`noise`, `impedance`, `polezero`, `supplynoise`): drawn only while it is open.
+    noise_marks_for: &'static str,
     wave_mode: WaveMode,
     fit_pending: bool,
     /// A running lesson keeps the circuit fitted left of its window while the canvas changes size (the left panel gets wider on the analysis page): the canvas size, zoom and pan of the last fit. Cleared when the learner moves the view.
@@ -893,6 +895,7 @@ impl Default for SchEditor {
             pick_hover: None,
             net_glow: None,
             noise_marks: vec![],
+            noise_marks_for: "",
             wave_mode: WaveMode::Tran,
             fit_pending: false,
             lesson_fit: None,

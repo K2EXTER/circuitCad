@@ -211,6 +211,7 @@ impl SchEditor {
                 self.z_pick = false;
                 self.pz_pick = false;
                 self.loop_pick = false;
+                self.supply_noise.pick = false;
                 self.pick_probe = false;
                 self.status = "ノードの選択を終了しました".into();
                 return;

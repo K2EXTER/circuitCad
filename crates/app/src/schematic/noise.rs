@@ -14,6 +14,17 @@ impl SchEditor {
         self.noise_temp = temp.into();
     }
 
+    /// Marks a picked point on the sheet for the analysis `key` (`ref_` = the reference / input net): a mark of another analysis
+    /// goes, and so does the analysis' earlier mark of the same role.
+    pub(super) fn mark_pick(&mut self, key: &'static str, pt: Pt, ref_: bool) {
+        if self.noise_marks_for != key {
+            self.noise_marks.clear();
+            self.noise_marks_for = key;
+        }
+        self.noise_marks.retain(|(_, r)| *r != ref_);
+        self.noise_marks.push((pt, ref_));
+    }
+
     /// A click at `pt` while choosing the noise output: plain click = output node,
     /// Shift+click = reference node (differential output).
     pub(super) fn pick_noise_node(&mut self, g: (f32, f32), pt: Pt, shift: bool) {
@@ -33,6 +44,10 @@ impl SchEditor {
             self.pick_pz_node(pt, shift);
             return;
         }
+        if self.supply_noise.pick {
+            self.pick_supply_load(pt);
+            return;
+        }
         let Some(name) = net_at(&self.sch, pt) else {
             self.status = "そこには接続された配線・ピンがありません。部品のピンか配線の上をクリックしてください".into();
             return;
@@ -44,12 +59,11 @@ impl SchEditor {
         if shift {
             let first = self.noise_out.split(',').next().unwrap_or("").trim().to_string();
             self.noise_out = if first.is_empty() { name } else { format!("{first},{name}") };
-            self.noise_marks.retain(|(_, r)| !*r);
-            self.noise_marks.push((pt, true));
+            self.mark_pick("noise", pt, true);
         } else {
             self.noise_out = name;
             self.noise_marks.clear();
-            self.noise_marks.push((pt, false));
+            self.mark_pick("noise", pt, false);
         }
         self.noise_pick = false;
         self.start_noise();

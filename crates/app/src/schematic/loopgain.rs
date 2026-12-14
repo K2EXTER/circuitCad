@@ -285,13 +285,13 @@ impl SchEditor {
                 .on_hover_text(i18n::tr("切った部品の、出力に近いほうのネットの名前。空欄なら、両方の向きを試して、ゲインが大きいほうを使います"));
         });
         ui.horizontal(|ui| {
-            let label = if self.loop_pick { "選択中… (Esc で中止)" } else { "回路図で選ぶ" };
-            if ui.selectable_label(self.loop_pick, label).on_hover_text(i18n::tr("押してから、部品の本体をクリックすると切る部品になり、すぐ解析します。ピンや配線をクリックすると、出力側のネットになります")).clicked() {
+            if crate::widgets::pick_button(ui, self.loop_pick).on_hover_text(i18n::tr("押してから、部品の本体をクリックすると切る部品になり、すぐ解析します。ピンや配線をクリックすると、出力側のネットになります")).clicked() {
                 self.loop_pick = !self.loop_pick;
                 self.noise_pick = self.loop_pick;
                 self.z_pick = false;
                 self.pz_pick = false;
                 self.pick_probe = false;
+                self.supply_noise.pick = false;
                 self.pick_hover = None;
                 if self.loop_pick {
                     self.status = "回路図の、切りたい部品の本体をクリックしてください".into();

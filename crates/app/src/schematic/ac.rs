@@ -75,6 +75,7 @@ impl SchEditor {
         let (loop_chart, loop_squeeze, loop_xy) = (&mut self.loop_chart, &mut self.loop_squeeze, &mut self.loop_xy);
         let mut close = false;
         let mut start_probe = false;
+        let probing = self.noise_pick && self.pick_probe;
         let mut open_help = false;
         let AcView { outcome, selected, plot: st, ghost, psrr_run, cmrr_run, pz_run, loop_run, notes, .. } = view;
         ui.horizontal(|ui| {
@@ -117,7 +118,15 @@ impl SchEditor {
                         // tables; the column scrolls as one so nothing is cut off at the panel's bottom
                         ui.set_width(360.0);
                         egui::ScrollArea::vertical().id_salt("ac_left").auto_shrink([false, false]).show(ui, |ui| {
-                        let bar = crate::widgets::segment_row(ui, &[("回路図で選ぶ", None), ("選択をクリア", selected.is_empty().then_some("選んだ点がありません")), (if ghost.is_some() { "前の特性を消す" } else { "いまの特性を残す" }, None)]);
+                        let bar = crate::widgets::segment_row_icons(
+                            ui,
+                            &[
+                                (Some(crate::icons::Icon::Pick), if probing { "選択中… (Esc)" } else { "回路図で選ぶ" }, None),
+                                (None, "選択をクリア", selected.is_empty().then_some("選んだ点がありません")),
+                                (None, if ghost.is_some() { "前の特性を消す" } else { "いまの特性を残す" }, None),
+                            ],
+                            probing.then_some(0),
+                        );
                         if bar[0].clicked() {
                             start_probe = true;
                         }

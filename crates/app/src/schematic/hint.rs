@@ -14,6 +14,9 @@ impl SchEditor {
         if self.pz_pick {
             return "伝達関数の出力にしたいネットをクリックします。Shift+クリックで入力のネット、Esc で中止".into();
         }
+        if self.supply_noise.pick {
+            return "雑音を見たい電源の線 (LDO の出力など) をクリックします。そこから電源までの鎖で予算を出します。Esc で中止".into();
+        }
         if self.z_pick {
             return "インピーダンスを見たいネットをクリックします。Shift+クリックで基準のネット、Esc で中止".into();
         }

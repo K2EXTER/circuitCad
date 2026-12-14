@@ -93,7 +93,7 @@ impl SchEditor {
         ui.horizontal(|ui| {
             ui.label(i18n::tr("出力"));
             ui.add(egui::TextEdit::singleline(&mut self.noise_out).desired_width(56.0).hint_text("OUT / A,B"))
-                .on_hover_text(i18n::tr("ノイズを測るノードの名前。「A,B」と書くと A と B の電位差を測ります。\n名前が分からないときは右の「回路図で選ぶ」を使うと、クリックするだけで入力できます"));
+                .on_hover_text(i18n::tr("ノイズを測るノードの名前。「A,B」と書くと A と B の電位差を測ります。\n名前が分からないときは下の「回路図で選ぶ」を使うと、クリックするだけで入力できます"));
             ui.label(i18n::tr("入力電源"));
             ui.add(egui::TextEdit::singleline(&mut self.noise_in).desired_width(36.0).hint_text("V1"))
                 .on_hover_text(i18n::tr("回路の入力にあたる電源の番号 (例 V1)。入れると、ノイズを入力側に換算した値も出ます。\n「このアンプは入力で何 µV のノイズがあるのと同じか」が分かります。空欄でも構いません"));
@@ -101,10 +101,13 @@ impl SchEditor {
             ui.add(egui::TextEdit::singleline(&mut self.noise_temp).desired_width(30.0)).on_hover_text(i18n::tr("回路の温度 (摂氏)。熱雑音は絶対温度に比例するので、温度を上げると増えます"));
         });
         ui.horizontal(|ui| {
-            let label = if self.noise_pick { "選択中… (Esc で中止)" } else { "回路図で選ぶ" };
-            if ui.selectable_label(self.noise_pick, label).on_hover_text(i18n::tr("押してから回路図のピンや配線をクリックすると、そのノードが出力になり、すぐ解析します。\nShift+クリックで基準ノード (差動出力)")).clicked() {
+            if crate::widgets::pick_button(ui, self.noise_pick).on_hover_text(i18n::tr("押してから回路図のピンや配線をクリックすると、そのノードが出力になり、すぐ解析します。\nShift+クリックで基準ノード (差動出力)")).clicked() {
                 self.noise_pick = !self.noise_pick;
                 self.pick_probe = false;
+                self.z_pick = false;
+                self.pz_pick = false;
+                self.loop_pick = false;
+                self.supply_noise.pick = false;
                 self.pick_hover = None;
                 if self.noise_pick {
                     self.status = "回路図の測りたいノードをクリックしてください".into();

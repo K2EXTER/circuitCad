@@ -272,6 +272,7 @@ impl SchEditor {
         let tab_request = &mut self.tran_tab_request;
         let mut close = false;
         let mut start_probe = false;
+        let probing = self.noise_pick && self.pick_probe;
         let mut open_help = false;
         let mut longer = false;
         let TranView { outcome, selected, plot: st, spectrum, spec_t0, spec_t1, spec_plot, spec_cache, thd_f0, ghost, power, parts, peaks, logic, logic_vcc, logic_radix, .. } = view;
@@ -390,7 +391,15 @@ impl SchEditor {
                         ui.set_width((100.0 + 80.0 * columns as f32).clamp(440.0, 580.0));
                         // the column scrolls as one, so the signal list is never cut off below the panel
                         egui::ScrollArea::vertical().id_salt("tran_left").auto_shrink([false, false]).show(ui, |ui| {
-                        let bar = crate::widgets::segment_row(ui, &[("回路図で選ぶ", None), ("選択をクリア", selected.is_empty().then_some("選んだ点がありません")), (if ghost.is_some() { "前の波形を消す" } else { "いまの波形を残す" }, None)]);
+                        let bar = crate::widgets::segment_row_icons(
+                            ui,
+                            &[
+                                (Some(crate::icons::Icon::Pick), if probing { "選択中… (Esc)" } else { "回路図で選ぶ" }, None),
+                                (None, "選択をクリア", selected.is_empty().then_some("選んだ点がありません")),
+                                (None, if ghost.is_some() { "前の波形を消す" } else { "いまの波形を残す" }, None),
+                            ],
+                            probing.then_some(0),
+                        );
                         if bar[0].clicked() {
                             start_probe = true;
                         }
