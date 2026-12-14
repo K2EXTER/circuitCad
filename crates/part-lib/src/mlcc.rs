@@ -226,7 +226,7 @@ pub fn self_resonance(z: &[(f64, f64)]) -> Option<(f64, f64)> {
     Some(((left * right).sqrt(), zmin))
 }
 
-const BUNDLED: &[&str] = &[include_str!("../mlccs/GRM.mlcc.json"), include_str!("../mlccs/CGA.mlcc.json")];
+const BUNDLED: &[&str] = &[include_str!("../mlccs/GRM.mlcc.json"), include_str!("../mlccs/CGA.mlcc.json"), include_str!("../mlccs/MSAS.mlcc.json")];
 
 impl Series {
     /// Drops the rows that have a twin of the same size, dielectric family, voltage and capacitance (a thickness code apart) when
@@ -453,6 +453,17 @@ mod tests {
         for d in crate::EXAMPLES.iter().filter_map(|(_, t)| serde_json::from_str::<crate::PartDef>(t).ok()).filter(|d| d.name.starts_with("CGA")) {
             assert!(rows.contains(&d.name), "{} is not in mlccs/CGA.mlcc.json", d.name);
         }
+    }
+
+    /// Taiyo Yuden's MSAS rows (read off the spec sheets' vector charts) are parts on the lands of the same size's GRM: the
+    /// 1206 one (±0.15 mm) on the tighter of the two, the 0805 one (+0.20/−0 mm) on the wider.
+    #[test]
+    fn taiyo_yuden_rows_take_the_grm_lands_of_their_size() {
+        let s = Series::bundled().into_iter().find(|s| s.series == "MSAS").unwrap();
+        let p = make(&s, "MSAST31LSB5106KTNA01").unwrap();
+        assert_eq!(p.footprint_name.as_deref(), Some("C_1206_Murata_A"));
+        assert!(p.description.contains("太陽誘電") && p.description.contains("村田 (同じ大きさの GRM)"), "{}", p.description);
+        assert_eq!(make(&s, "MSASE21GBB7106KTNA01").unwrap().footprint_name.as_deref(), Some("C_0805_Murata_B"));
     }
 
     /// A curve of the model's own shape comes back with its a and V0.

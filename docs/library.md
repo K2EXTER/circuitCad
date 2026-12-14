@@ -299,6 +299,15 @@ TDK CGA の高温品 (−55〜150 ℃、AEC-Q200) の 0402 (1005)・0603 (1608)�
 - 製品ページは 140 ページほど読んだところで TDK のサイトから断られたので (Access Denied)、0805 の X8R・X8L の残りと 1206 は読めていません。前からの 0805・1206 の X8L 4 個 (`CGA4J1…`・`CGA5L1…`) は、ファイルの数字 (ESR・自己共振・DC バイアスの 25/50/100 % と式) から表の行にして家族に入れました (0805・1206 の大きさのボタンはこの 4 個だけ)。
 - 表は `crates/part-lib/mlccs/GRM.mlcc.json` と同じ形の `crates/part-lib/mlccs/CGA.mlcc.json`、読みは `microohm-meter/tdk_cga/readings.json` (git の外。TDK のデータは再配布しない)。読み直すときは `ccad mlcc microohm-meter/tdk_cga/readings.json store=crates/part-lib/mlccs/CGA.mlcc.json`。
 
+### 積層セラミック (太陽誘電 MSAS 一般用、2026-12-14)
+
+太陽誘電の一般用 (新しい品名の MSAS…、旧品名 TMK・EMK・LMK など) の 10 µF を、大きさ・温度特性・定格電圧ごとに 1 型番 (±10 % があればそちら)、7 個: 0402 X7T 4 V、0603 X5R 4 V、0805 X7R 16 V・X6S 16 V・X5R 10 V、1206 X5R 25 V・X6S 25 V。部品一覧では温度特性ごとに「MSAS X7R」などの行です。1210 以上と、ほかの容量は読み足し中。
+
+- 数字は型番ごとのスペックシート (TY-COMPAS の製品ページから手で取った `…_SS.pdf`) を `ccad mlcc` で読んだもの。1 ページ目の L・W・T 寸法と、2 ページ目の Electrical Characteristics Data の図 (|Z|・ESR・DC バイアス)。図は線のデータ (ベクター) なので、村田の絵の図より細かく読めます (`datasheet/taiyo.rs`)。
+- ランドは太陽誘電の推奨が手元に無いので、本体の大きさと許容差が同じ村田 GRM の推奨 (リフロー) の真ん中 (`C_0805_Murata_B`・`C_1206_Murata_A` など)。部品の説明にもそう書いてあります。
+- 医療機器用の MLAS… は入れていません。
+- 表は `crates/part-lib/mlccs/MSAS.mlcc.json`、PDF は `microohm-meter/taiyo/` (git の外)。太陽誘電のサイトは robots.txt でダウンロードをプログラムから取らないよう決めているので、PDF は人がブラウザで取ります。足すときは `ccad mlcc microohm-meter/taiyo/型番_SS.pdf store=crates/part-lib/mlccs/MSAS.mlcc.json`。
+
 ## Panasonic のアルミ電解コンデンサ (FR-A、105 ℃・長寿命・低インピーダンス)
 
 Panasonic FR-A series を、データシート (ABA0000C1259、01-Sep-25) の表から 6.3〜100 V の E6 の容量の全部の大きさ (93 個) で入れています (表は `crates/part-lib/elcaps/FR.elcap.json`、部品一覧では「FR-A」の 1 行)。下の 13 個は前からの定番で、表の行から作り直したもの (-10 ℃のインピーダンスも定格の欄に)。どれもリード線付き (ラジアル) で、1 番ピン (四角いパッド) が +。

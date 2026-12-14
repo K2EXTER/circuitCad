@@ -1,5 +1,5 @@
 //! `mlcc FILE.pdf|DIR|READINGS.json [store=FILE.mlcc.json]`: Murata's "Electrical Characteristics Data" of chip multilayer ceramic
-//! capacitors (`datasheet::murata`) as rows of a series' table (`part_lib::mlcc`): the self-resonance off the |Z| curve, the
+//! capacitors (`datasheet::murata`), or Taiyo Yuden's spec sheets (`datasheet::taiyo`), as rows of a series' table (`part_lib::mlcc`): the self-resonance off the |Z| curve, the
 //! DC bias at 25 / 50 / 100 % of the rated voltage and the model's fit to it. Without `store` it lists the rows;
 //! `store=` adds them to the table (a part number already there is replaced), keeping the E6 values, and writes it; of two
 //! rows of the same size, dielectric family, voltage and capacitance it keeps the one with a bundled part file. A `.json`
@@ -129,7 +129,8 @@ impl crate::session::Session {
             }
         }
         for f in pdfs(&PathBuf::from(path.as_str()))?.into_iter().filter(|f| !f.to_string_lossy().to_ascii_lowercase().ends_with(".json")) {
-            let read = datasheet::Datasheet::open_file(&f).and_then(|ds| datasheet::murata::read(&ds)).and_then(|s| row_of(&s));
+            // Murata's sheet, else Taiyo Yuden's spec sheet (whose charts are vectors)
+            let read = datasheet::Datasheet::open_file(&f).and_then(|ds| datasheet::murata::read(&ds).or_else(|e| if ds.words(0).iter().any(|w| w.text.contains("TAIYO") || w.text.contains("Spec")) { datasheet::taiyo::read(&ds) } else { Err(e) })).and_then(|s| row_of(&s));
             match read {
                 Ok(r) => rows.push(r),
                 Err(e) => errors.push(json!({"file": f.display().to_string(), "error": e})),
