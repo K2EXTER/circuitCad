@@ -3681,3 +3681,39 @@ fn hover_glow_in_select_and_track_tools() {
     e.pending = Some(pad.pos);
     assert_eq!(hover(&mut e), None, "track tool, a track being drawn");
 }
+
+/// The pad under the pointer gets its dimensions drawn on it: in the Select tool, and while a track is drawn.
+#[test]
+fn the_pad_under_the_pointer_shows_its_size() {
+    let mut e = BoardEditor::default();
+    e.board.set_rect_outline(0.0, 0.0, 40.0, 30.0);
+    let mut chip = Pad::new(Point::new(10.0, 10.0), PadShape::Rect { w: 1.025, h: 1.4 }, None, Side::Top);
+    chip.refdes = "R1".into();
+    chip.pin = "2".into();
+    chip.net = "VCC".into();
+    e.board.pads.push(chip);
+    let mut tht = Pad::new(Point::new(20.0, 10.0), PadShape::Circle { d: 1.85 }, Some(1.0), Side::Top);
+    tht.refdes = "J1".into();
+    tht.pin = "1".into();
+    e.board.pads.push(tht);
+    // the lengths of the dimensions: as many decimals as they have
+    assert_eq!([super::pad_dims::mm(1.025), super::pad_dims::mm(1.4), super::pad_dims::mm(1.0)], ["1.025", "1.4", "1"]);
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0));
+    e.fit_view(screen);
+    let ctx = egui::Context::default();
+    let p = e.to_screen(screen, Point::new(10.0, 10.0));
+    let hover = |e: &mut BoardEditor| {
+        for _ in 0..2 {
+            let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(screen), events: vec![egui::Event::PointerMoved(p)], ..Default::default() }, |ui| e.canvas(ui));
+            out.textures_delta.clear();
+        }
+        e.hover_pad.map(|(j, _)| j)
+    };
+    assert_eq!(hover(&mut e), Some(0), "select tool");
+    e.tool = Tool::Track;
+    e.pending = Some(Point::new(5.0, 5.0));
+    assert_eq!(hover(&mut e), Some(0), "while a track is drawn");
+    e.tool = Tool::Via;
+    e.pending = None;
+    assert_eq!(hover(&mut e), None, "not in the other tools");
+}

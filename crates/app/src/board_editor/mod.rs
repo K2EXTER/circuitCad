@@ -478,6 +478,8 @@ pub struct BoardEditor {
     thermal_cache: std::cell::Cell<Option<(u64, usize)>>,
     /// The net under the pointer with the pointer's place; it glows (`netglow.rs`).
     hover_net: Option<(String, Pos2)>,
+    /// The pad under the pointer (its index) with the pointer's place: its size is shown by the pointer (`netglow.rs`).
+    hover_pad: Option<(usize, Pos2)>,
     /// What was picked in the schematic (`crate::link`): its net glows and its part is ringed, here and in the 3D view.
     pub linked: crate::link::Focus,
     /// A value of a net class is being dragged: the undo step was taken at its start.
@@ -666,6 +668,7 @@ impl Default for BoardEditor {
             zone_outline_lod: Default::default(),
             thermal_cache: std::cell::Cell::new(None),
             hover_net: None,
+            hover_pad: None,
             linked: Default::default(),
             drag_edit: false,
             net_win: None,
@@ -740,6 +743,7 @@ mod zoneedit;
 use zoneedit::{EditTarget, VertexRef};
 mod trunk;
 mod netglow;
+mod pad_dims;
 mod linked;
 mod tracking;
 mod netclass;

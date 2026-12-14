@@ -16,11 +16,8 @@ impl BoardEditor {
     pub(super) fn net_under(&self, p: Point) -> Option<String> {
         let tol = 3.0 / self.zoom as f64;
         let conn = self.cached_connectivity();
-        for (j, pd) in self.board.pads.iter().enumerate() {
-            let (w, h) = pd.shape.size();
-            if (pd.drill.is_some() || self.side_visible(pd.side)) && (p.x - pd.pos.x).abs() <= w / 2.0 + tol && (p.y - pd.pos.y).abs() <= h / 2.0 + tol {
-                return conn.pad_net(j).map(str::to_string).filter(|n| !n.is_empty());
-            }
+        if let Some(j) = self.pad_under(p) {
+            return conn.pad_net(j).map(str::to_string).filter(|n| !n.is_empty());
         }
         for (k, v) in self.board.vias.iter().enumerate() {
             if self.vis.vias && p.dist(v.pos) <= v.diameter / 2.0 + tol {
@@ -43,6 +40,15 @@ impl BoardEditor {
         order.into_iter().find(|(_, _, shapes, _)| shapes.iter().any(|s| inside_shape(s, p))).map(|(_, n, _, _)| n.clone())
     }
 
+    /// The pad at `p` on a layer that is shown (a few pixels of slack round it).
+    pub(super) fn pad_under(&self, p: Point) -> Option<usize> {
+        let tol = 3.0 / self.zoom as f64;
+        self.board.pads.iter().position(|pd| {
+            let (w, h) = pd.shape.size();
+            (pd.drill.is_some() || self.side_visible(pd.side)) && (p.x - pd.pos.x).abs() <= w / 2.0 + tol && (p.y - pd.pos.y).abs() <= h / 2.0 + tol
+        })
+    }
+
     /// The net a via placed at `p` is for: the one chosen in the Via tool, or, when it is left on "自動", the net of the pad, via, track or
     /// pour there (none on bare board).
     pub(super) fn via_net_at(&self, p: Point) -> String {
@@ -55,6 +61,13 @@ impl BoardEditor {
     /// Work out which net the pointer is on (Select tool, and the Track tool before a track is started; no drag going on).
     pub(super) fn update_net_focus(&mut self, resp: &egui::Response, rect: Rect) {
         self.hover_net = None;
+        self.hover_pad = None;
+        // the pad's size: in the Select tool and in the Track tool, also while a track is drawn (to see how wide the track may be)
+        if matches!(self.tool, Tool::Select | Tool::Track) && !self.alt_pan && self.boxsel.is_none() && self.gdrag.is_none() && !resp.dragged()
+            && let Some(pos) = resp.hover_pos()
+        {
+            self.hover_pad = self.pad_under(self.to_world(rect, pos)).map(|j| (j, pos));
+        }
         let track_idle = self.tool == Tool::Track && self.pending.is_none() && !self.trunk_mode;
         if !(self.tool == Tool::Select || track_idle) || self.alt_pan || self.boxsel.is_some() || self.gdrag.is_some() || resp.dragged() {
             return;
@@ -70,14 +83,36 @@ impl BoardEditor {
 
     /// The glow of the net under the pointer, over the copper; else the glow of the net picked in the schematic or the 3D view.
     pub(super) fn draw_net_focus(&self, painter: &egui::Painter, rect: Rect) {
-        if let Some((net, pos)) = self.hover_net.as_ref().map(|(n, p)| (n.as_str(), *p)) {
-            self.paint_net_glow(painter, rect, net);
-            let galley = painter.layout_no_wrap(self.net_caption(net), egui::FontId::proportional(14.0), Color32::BLACK);
-            let at = pos + Vec2::new(14.0, -26.0);
+        // the pad under the pointer: its dimensions are drawn on it, and the label goes below it (clear of the dimensions)
+        self.draw_pad_dims(painter, rect);
+        let pad = self.hover_pad.and_then(|(j, _)| {
+            let pd = self.board.pads.get(j)?;
+            let below = self.to_screen(rect, Point::new(pd.pos.x, pd.pos.y - pd.shape.size().1 / 2.0));
+            // the size is in the dimensions: the label says only which pin it is
+            let pin = if pd.refdes.is_empty() { String::new() } else { format!("{}-{}", pd.refdes, pd.pin) };
+            Some((pin, below + Vec2::new(0.0, 10.0)))
+        });
+        let label = |text: String, at: Pos2| {
+            let galley = painter.layout_no_wrap(text, egui::FontId::proportional(14.0), Color32::BLACK);
             painter.rect_filled(Rect::from_min_size(at, galley.size() + Vec2::new(10.0, 4.0)), 3.0, HOVER);
             painter.galley(at + Vec2::new(5.0, 2.0), galley, Color32::BLACK);
-        } else if let Some(net) = self.linked.net.as_deref() {
+        };
+        if let Some((net, pos)) = self.hover_net.as_ref().map(|(n, p)| (n.as_str(), *p)) {
             self.paint_net_glow(painter, rect, net);
+            match &pad {
+                Some((pin, at)) if !pin.is_empty() => label(format!("{}\n{pin}", self.net_caption(net)), *at),
+                Some((_, at)) => label(self.net_caption(net), *at),
+                // above the pointer
+                None => label(self.net_caption(net), pos + Vec2::new(14.0, -26.0)),
+            }
+        } else {
+            if let Some(net) = self.linked.net.as_deref() {
+                self.paint_net_glow(painter, rect, net);
+            }
+            // a track is being drawn (the net does not glow then) or the pad has no net: the pin alone
+            if let Some((pin, at)) = pad.filter(|(p, _)| !p.is_empty()) {
+                label(pin, at);
+            }
         }
         self.draw_linked_part(painter, rect);
     }
