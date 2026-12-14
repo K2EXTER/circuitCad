@@ -11,7 +11,7 @@ pub(super) const SNAPS: &[f64] = &[0.01, 0.05, 0.1, 0.25, 0.635, 1.27];
 /// The shapes offered, as the words of a `PadSpec` and their labels.
 const SHAPES: &[(&str, &str, &str)] = &[
     ("roundrect", "角丸", "角を丸めた四角。面実装のパッドのふつうの形 (角の半径は短い辺の 25% が既定)"),
-    ("rect", "四角", "角のとがった四角。1 番ピンの印にするときなど"),
+    ("rect", "四角", "四角。基板では、面実装は角丸と同じ既定の丸み、穴のあるパッドは角を 0.1 mm だけ丸めます (1 番ピンの印に)"),
     ("oval", "長円", "両端が丸い形。リード部品の穴のパッドに"),
     ("circle", "円", "丸いパッド。幅が直径です"),
 ];
@@ -419,7 +419,7 @@ mod tests {
         assert_eq!(e.pads.len(), 2);
         // a chip's pads come in rounded
         assert_eq!(e.pads[0].shape, "roundrect");
-        // move pin 2 on the grid, make it a sharp square, add a third next to it at the same pitch
+        // move pin 2 on the grid, make it a square, add a third next to it at the same pitch
         e.checkpoint();
         e.move_to(1, 1.234, 0.51);
         assert_eq!((e.pads[1].x, e.pads[1].y), (1.25, 0.5));
@@ -432,7 +432,8 @@ mod tests {
         let def = f.to_def().unwrap();
         let fp = def.package.build("TEST").unwrap();
         assert_eq!(fp.pads.len(), 3);
-        assert_eq!(fp.pads[1].shape, pcb_core::PadShape::Rect { w: b.w, h: b.h });
+        // a surface-mount square gets the default corners on the board too
+        assert_eq!(fp.pads[1].shape, pcb_core::PadShape::default_round(b.w, b.h));
         assert!(matches!(fp.pads[0].shape, pcb_core::PadShape::RoundRect { .. }));
         // the dimension boxes no longer change the pads
         f.pitch = 9.0;

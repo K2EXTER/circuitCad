@@ -241,12 +241,10 @@ impl PackageSpec {
                 for p in pads {
                     positive("w", p.w)?;
                     let shape = p.pad_shape()?;
-                    // an explicit pad keeps the shape it names ("rect" stays sharp), except a through-hole square, whose
-                    // corners are only a pin 1 mark: rounded a little like the built-in ones
+                    // an explicit pad takes the corners of the built-in ones: a surface-mount "rect" rounded by the default (as the
+                    // board's "パッドの角を丸める" does: 25 % of the shorter side, at most 0.25 mm), a through-hole square a little
+                    // (a pin 1 mark); a "roundrect" keeps the radius it names
                     let mut pad = fp_pad(p.pin.clone(), p.x, p.y, shape, p.drill);
-                    if p.drill.is_none() {
-                        pad.shape = shape;
-                    }
                     check_slot(&p.pin, p.drill, p.slot)?;
                     pad.slot = p.slot;
                     pad.slot_v = p.slot_v;

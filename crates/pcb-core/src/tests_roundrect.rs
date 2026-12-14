@@ -93,7 +93,7 @@ fn the_gerber_writes_a_macro_and_reads_back_rounded() {
 }
 
 #[test]
-fn built_in_smd_pads_are_rounded_and_explicit_ones_keep_their_shape() {
+fn built_in_and_explicit_smd_pads_are_rounded() {
     let fp = footprints::get("R_0805").unwrap();
     assert!(fp.pads.iter().all(|p| p.shape == PadShape::default_round(p.shape.size().0, p.shape.size().1)), "{:?}", fp.pads);
     // a pin header's square pin 1 (it has a hole) gets only small corners: 0.1 mm, still a square
@@ -102,7 +102,8 @@ fn built_in_smd_pads_are_rounded_and_explicit_ones_keep_their_shape() {
     assert!((hdr.pads[0].shape.corner_radius() - THT_CORNER_RADIUS).abs() < 1e-12);
     let pad = |shape: &str, r: f64| PadSpec { pin: "1".into(), x: 0.0, y: 0.0, shape: shape.into(), w: 1.0, h: 0.6, r, drill: None, slot: 0.0, slot_v: false };
     let build = |p: PadSpec| PackageSpec::Explicit { pads: vec![p], holes: vec![] }.build("x").unwrap().pads[0].shape;
-    assert_eq!(build(pad("rect", 0.0)), PadShape::Rect { w: 1.0, h: 0.6 });
+    // an explicit surface-mount "rect" is rounded like the built-in ones (no button to press on the board)
+    assert_eq!(build(pad("rect", 0.0)), PadShape::default_round(1.0, 0.6));
     assert_eq!(build(pad("roundrect", 0.0)), PadShape::RoundRect { w: 1.0, h: 0.6, r: ROUNDRECT_DEFAULT });
     assert_eq!(build(pad("roundrect", 0.1)), PadShape::RoundRect { w: 1.0, h: 0.6, r: 0.1 });
     // the JSON of a pad without corners has no `r`
