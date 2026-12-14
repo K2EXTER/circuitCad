@@ -186,6 +186,61 @@ pub struct RegulatorSpec {
     /// falling 20 dB per decade above a corner towards a floor. Empty: the same at every frequency.
     #[serde(default)]
     pub rr_curve: Vec<[f64; 2]>,
+    /// The pins past IN, GND and OUT of an LDO that regulates its SENSE (or ADJ) pin (ADI ADP7142, ADP7118, ADP7102,
+    /// ADP7104): EN, a soft start, PG. None: the three-pin model, as the bundled 78xx and kin.
+    #[serde(default)]
+    pub sense: Option<SensePins>,
+}
+
+/// An LDO that holds its SENSE/ADJ pin at `vout` (ADI's ADP71xx): wired to OUT it is a fixed regulator, through a divider it
+/// sets a higher output (the adjustable versions are the same with `vout` 1.2 V). Pins in the order `in gnd out sense en`,
+/// then `ss` and `pg` when the part has them.
+#[derive(Clone, Debug, Deserialize)]
+pub struct SensePins {
+    /// The SENSE/ADJ pin's input current at `vout` (A): a resistor to ground.
+    pub sense_bias: f64,
+    /// The input's rising undervoltage lockout (V).
+    pub uvlo: f64,
+    /// The EN pin's rising threshold (V).
+    pub en_threshold: f64,
+    /// A current out of EN while the part is on (A; ADP7102's programmable UVLO hysteresis), 0: none.
+    #[serde(default)]
+    pub en_hysteresis: f64,
+    /// A current into EN (A; a pull-down), 0: none.
+    #[serde(default)]
+    pub en_pull_down: f64,
+    /// Ground current growth with the output current (A per A) and in shutdown (A).
+    #[serde(default)]
+    pub iq_per_a: f64,
+    #[serde(default)]
+    pub iq_off: f64,
+    /// Start-up time: from EN to 90 % of the output, with the SS pin open (s).
+    pub t_start: f64,
+    /// The SS pin: the current it sources (A) and the voltage at 90 % of the output (V): an external CSS adds
+    /// `v90` × CSS / `current` to the start-up time. None: the soft start is inside.
+    #[serde(default)]
+    pub ss: Option<SoftStartPin>,
+    /// The PG pin (open drain): low while SENSE is below `threshold` × `vout` or the part is off; `r_on` its on resistance.
+    #[serde(default)]
+    pub pg: Option<PgPin>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct SoftStartPin {
+    pub current: f64,
+    pub v90: f64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct PgPin {
+    pub threshold: f64,
+    pub r_on: f64,
+}
+
+/// The soft start's current, its voltage at 90 % and the capacitor inside that gives the start-up time with nothing on SS.
+fn soft_start(s: &SensePins) -> (f64, f64, f64) {
+    let (i, v90) = s.ss.as_ref().map_or((1e-6, 1.0), |p| (p.current, p.v90));
+    (i, v90, s.t_start * i / v90)
 }
 
 /// Python's `repr` of a float: the shortest that reads back, with ".0" on whole numbers ("5.0", "1.25").
@@ -254,7 +309,11 @@ pub fn regulator_model(p: &RegulatorSpec) -> String {
     let n = &p.common.name;
     let adj = p.adjustable;
     let r = if adj { "adj" } else { "gnd" };
-    let head = if adj { format!(".subckt {n} in adj out") } else { format!(".subckt {n} in gnd out") };
+    let head = match (&p.sense, adj) {
+        (Some(s), _) => format!(".subckt {n} in gnd out sense en{}{}", if s.ss.is_some() { " ss" } else { "" }, if s.pg.is_some() { " pg" } else { "" }),
+        (None, true) => format!(".subckt {n} in adj out"),
+        (None, false) => format!(".subckt {n} in gnd out"),
+    };
     let vin0 = p.vin0.unwrap_or(6.25);
     // the ripple path: flat (k_rr), or k_rr and high-passes of the input fitted to the graph (Q16)
     let mut shape = rr_shape(p);
@@ -332,8 +391,15 @@ pub fn regulator_model(p: &RegulatorSpec) -> String {
             format!("Ec{name} {out} {r} {x} y{name} 1"),
         ]
     };
+    let x = match &p.sense {
+        Some(s) => {
+            sense_lines(p, s, &mut l);
+            "fb"
+        }
+        None => "tgt",
+    };
     l.push("* the target, no higher than the dropout's ceiling".into());
-    l.extend(clamp("1", "tgt", "ind", "c1"));
+    l.extend(clamp("1", x, "ind", "c1"));
     // the current limit: the output no higher than the output voltage plus ro times the limit (smaller at a large input −
     // output difference). Compared as currents (amps as volts): the clamp's own offset (its diode's drop / 1000, 0.65 mV)
     // would be 0.5 A through an output resistance of a milliohm, but is 0.65 mA as a current
@@ -371,6 +437,18 @@ pub fn regulator_model(p: &RegulatorSpec) -> String {
                 g(p.iadj_max * 1e6, 6)
             ),
         ]);
+    } else if let Some(s) = &p.sense {
+        l.extend([
+            "* ground current: on (growing with the output current) or in shutdown, flat above a few volts".into(),
+            format!("Bq in gnd I=({}*V(on,gnd)+{}*(1-V(on,gnd)))*tanh(V(in,gnd)/2)+{}*I(Vs)", g(p.iq, 6), g(s.iq_off, 6), g(s.iq_per_a, 6)),
+        ]);
+        if let Some(pg) = &s.pg {
+            l.extend([
+                format!("* PG (open drain): pulled low while SENSE is below {} % of its target or the part is off", g(pg.threshold * 100.0, 6)),
+                format!("Bpg pg gnd I=V(pg,gnd)/{}*(1-V(on,gnd)*step(V(sense,gnd)-{},0.01))", g(pg.r_on, 6), g(pg.threshold * p.vout, 6)),
+                "Rpg pg gnd 100Meg".into(),
+            ]);
+        }
     } else {
         // flat above a few volts of input, like a resistor near 0 V: a constant current would pull on an unpowered input,
         // and a sharp switch-on (step) left the bundled mixed-signal sample without a DC solution at −40 °C
@@ -378,6 +456,41 @@ pub fn regulator_model(p: &RegulatorSpec) -> String {
     }
     l.extend([".model DREG D(IS=1e-12 N=1)".into(), format!(".ends {n}")]);
     l.join("\n")
+}
+
+/// The lines of an LDO that holds its SENSE pin (`SensePins`): on (UVLO and EN), the soft start, and `fb`, the target with
+/// the soft start's ramp moved by what SENSE is short of it (the output the clamps then follow).
+fn sense_lines(p: &RegulatorSpec, s: &SensePins, l: &mut Vec<String>) {
+    let (iss, v90, cint) = soft_start(s);
+    let vfull = v90 / 0.9;
+    let ss = if s.ss.is_some() { "ss" } else { "ssi" };
+    l.extend([
+        "* on: the input above its undervoltage lockout and EN above its threshold".into(),
+        format!("Bon on gnd V=step(V(in,gnd)-{},0.05)*step(V(en,gnd)-{},0.01)", g(s.uvlo, 6), g(s.en_threshold, 6)),
+        "Ren en gnd 100Meg".into(),
+    ]);
+    if s.en_pull_down > 0.0 {
+        l.push(format!("Ben en gnd I={}*tanh(V(en,gnd)/0.1)", g(s.en_pull_down, 6)));
+    }
+    if s.en_hysteresis > 0.0 {
+        l.extend(["* the EN/UVLO hysteresis: a current out of EN while on (raises EN through the user's divider)".into(), format!("Bhy gnd en I={}*V(on,gnd)", g(s.en_hysteresis, 6))]);
+    }
+    l.extend([
+        format!(
+            "* soft start: {} uA into {}{} (90 % of the output at {} V); discharged while off",
+            g(iss * 1e6, 6),
+            g(cint * 1e12, 6),
+            if s.ss.is_some() { " pF and the SS pin's CSS" } else { " pF" },
+            g(v90, 6)
+        ),
+        format!("Bss gnd {ss} I=V(on,gnd)*{}*limit(({}-V({ss},gnd))/0.05,0,1)", g(iss, 6), g(vfull * 1.5, 6)),
+        format!("Css {ss} gnd {}", g(cint, 6)),
+        format!("Rssl {ss} gnd 1G"),
+        format!("Bsd {ss} gnd I=(1-V(on,gnd))*V({ss},gnd)/1k"),
+        "* SENSE/ADJ held at the target: wired to OUT a fixed output, through a divider a higher one".into(),
+        format!("Rsen sense gnd {}", g(p.vout / s.sense_bias, 6)),
+        format!("Bfb fb gnd V=V(tgt,gnd)*limit(V({ss},gnd)/{},0,1)+V(out,gnd)-V(sense,gnd)", g(vfull, 6)),
+    ]);
 }
 
 /// The resistance a regulator's output sinks through when a current is pushed into it (its pass element is off): the
@@ -423,6 +536,35 @@ pub fn regulator_limits(p: &RegulatorSpec) -> Vec<String> {
             },
         ),
     ];
+    if let Some(s) = &p.sense {
+        let (iss, v90, _) = soft_start(s);
+        let mut pins = vec![
+            format!(
+                "SENSE/ADJ ピンを {} V に保ちます: OUT につなぐと出力 {} V、OUT と GND の間の分圧 (R1・R2) を通すと出力 = {} V × (1 + R1/R2)。SENSE をつながないと出力は上がりきるので、必ず OUT か分圧につないでください (SENSE に流れ込む電流 {} µA)",
+                repr(p.vout),
+                repr(p.vout),
+                repr(p.vout),
+                g(s.sense_bias * 1e6, 6)
+            ),
+            format!(
+                "入力が {} V (UVLO) を超え、EN が {} V を超えると動きます{}{} (しきい値のヒステリシスは入れていない。EN は使わなければ VIN へ)",
+                g(s.uvlo, 6),
+                g(s.en_threshold, 6),
+                if s.en_hysteresis > 0.0 { format!("。動いている間は EN から {} µA が出て、分圧で決めた入力の電圧にヒステリシスを付けます", g(s.en_hysteresis * 1e6, 6)) } else { String::new() },
+                if s.en_pull_down > 0.0 { format!("。EN は {} µA で引き下げ", g(s.en_pull_down * 1e6, 6)) } else { String::new() }
+            ),
+            format!(
+                "起動: EN から出力の 90 % まで {} µs{}",
+                g(s.t_start * 1e6, 6),
+                if s.ss.is_some() { format!(" (SS ピンを開放のとき)。SS ピンと GND の間の CSS で {} V × CSS ÷ {} µA だけ長くなります (SS を GND につながないこと)", g(v90, 6), g(iss * 1e6, 6)) } else { String::new() }
+            ),
+            format!("グラウンド電流は出力電流 1 A あたり {} mA 増え、停止中は {} µA", g(s.iq_per_a * 1e3, 6), g(s.iq_off * 1e6, 6)),
+        ];
+        if let Some(pg) = &s.pg {
+            pins.push(format!("PG (オープンドレイン、オン抵抗 {} Ω) は、SENSE が目標の {} % を下回るか止まっている間 Low (上がりと下がりのしきい値の違いは入れていない)。プルアップ抵抗が要ります", g(pg.r_on, 6), g(pg.threshold * 100.0, 6)));
+        }
+        rows.push(format!("{}。", pins.join("。")));
+    }
     if !p.from_figures.is_empty() {
         rows.push(format!("データシートの表に無い値: {}。", p.from_figures));
     }
@@ -518,6 +660,17 @@ pub fn check_regulator(p: &RegulatorSpec) -> Result<(), String> {
     }
     if let Some(c) = &p.temp {
         c.check()?;
+    }
+    if let Some(s) = &p.sense {
+        if p.adjustable || p.negative {
+            return Err("SENSE ピンの形 (sense) は、正の固定のレギュレータとして書いてください (adjustable・negative と一緒には使えません)".into());
+        }
+        if !(s.sense_bias > 0.0 && s.t_start > 0.0 && s.en_threshold > 0.0) {
+            return Err("SENSE の電流・起動時間・EN のしきい値は 0 より大きい数にしてください".into());
+        }
+        if s.ss.as_ref().is_some_and(|ss| !(ss.current > 0.0 && ss.v90 > 0.0)) || s.pg.as_ref().is_some_and(|pg| !(pg.r_on > 0.0 && pg.threshold > 0.0 && pg.threshold < 1.0)) {
+            return Err("SS の電流と電圧は 0 より大きく、PG のしきい値は 0〜1 の割合、オン抵抗は 0 より大きくしてください".into());
+        }
     }
     if p.ilim.iter().any(|l| !(l.amps > 0.0)) {
         return Err("電流制限は 0 より大きい電流にしてください (データシートの「ピーク電流」「短絡電流」)".into());

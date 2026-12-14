@@ -458,6 +458,7 @@ impl RegulatorInput {
             noise,
             temp: temp_curve(&self.temp)?,
             rr_curve: rr_curve_of(&self.rr_curve)?,
+            sense: None,
         };
         fit::regulator::check_regulator(&s)?;
         Ok(s)

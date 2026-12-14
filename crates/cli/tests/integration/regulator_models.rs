@@ -75,6 +75,7 @@ fn rows() -> Vec<Row> {
     v.extend(temp_rows());
     v.extend(ripple_rows());
     v.extend(lm317l_rows());
+    v.extend(adp_rows());
     // each part's rows together (the report makes a table per run of one part, and `checks::write` keeps one per part)
     let order: Vec<&str> = v.iter().map(|r| r.part).fold(vec![], |mut o, p| {
         if !o.contains(&p) {
@@ -471,6 +472,165 @@ fn adr_ldo_rows() -> Vec<Row> {
     ]
 }
 
+/// An ADI ADP71xx LDO (SOIC-8) on its input source VI, SENSE on the output (or ADJ on a divider R1 = `r1` from OUT, R2 = 10 k
+/// to GND), loaded by `rl` ohms with 2.2 uF; EN tied to the input, or on a source VE at `en` volts. The PG versions' PG is
+/// pulled up to the output through 100 k.
+fn adp(part: &str, vin: f64, rl: f64, en: Option<f64>, r1: Option<f64>) -> String {
+    let pg = !(part.starts_with("ADP7142") || part.starts_with("ADP7118"));
+    let en = match en {
+        Some(v) => format!("add V {v} as=VE\nnet EN VE.+ U1.EN\nnet GND VE.-\n"),
+        None => "net VIN U1.EN\n".into(),
+    };
+    let fb = match r1 {
+        Some(r1) => format!("add R {r1} as=R1\nadd R 10k as=R2\nnet OUT R1.1\nnet FB U1.ADJ R1.2 R2.1\nnet GND R2.2\n"),
+        None => "net OUT U1.SENSE\n".into(),
+    };
+    let pg = if pg { "add R 100k as=RP\nnet OUT RP.2\nnet PG U1.PG RP.1\n" } else { "" };
+    format!(
+        "new\nadd {part} as=U1\nadd V {vin} as=VI\nadd R {rl} as=RL\nadd C 2.2u as=CO\n\
+         net VIN VI.+ U1.VIN\nnet GND VI.- U1.GND RL.2 CO.2\nnet OUT U1.VOUT RL.1 CO.1\n{en}{fb}{pg}"
+    )
+}
+
+/// What an ADP71xx data sheet's table gives (typ): (part, output, the table's input, its load regulation in mV over
+/// (load low, load high), ground current no load and at full load (µA, at the input), shutdown current (µA, input),
+/// dropout (load, V), current limit (A), PSRR (input, [(Hz, dB)]), noise (µVrms), start-up (µs), PG)
+struct Adp {
+    part: &'static str,
+    vo: f64,
+    vin0: f64,
+    load: (f64, f64, f64),
+    iq: (f64, f64, f64, f64),
+    off: (f64, f64),
+    dropout: (f64, f64),
+    limit: f64,
+    psrr: Option<(f64, [(f64, f64); 2])>,
+    noise: f64,
+    start: f64,
+    pg: bool,
+}
+
+fn adp_parts() -> Vec<Adp> {
+    vec![
+        // ADP7142 / ADP7118 table 1: VOUT = 5 V, IOUT = 10 mA; load regulation 0.002 %/mA from 100 uA to 200 mA
+        Adp { part: "ADP7142ARDZ-5.0", vo: 5.0, vin0: 6.0, load: (1e-4, 0.2, 0.002e-2 * 199.9 * 5.0 * 1e3), iq: (50.0, 180.0, 0.2, 6.0), off: (1.8, 6.0), dropout: (0.2, 0.2), limit: 0.36, psrr: Some((7.0, [(1e4, 88.0), (1e5, 68.0)])), noise: 11.0, start: 380.0, pg: false },
+        Adp { part: "ADP7118ARDZ-3.3", vo: 3.3, vin0: 4.3, load: (1e-4, 0.2, 0.002e-2 * 199.9 * 3.3 * 1e3), iq: (50.0, 180.0, 0.2, 4.3), off: (1.8, 4.3), dropout: (0.2, 0.2), limit: 0.36, psrr: None, noise: 11.0, start: 380.0, pg: false },
+        // ADP7102 / ADP7104 table 1: IOUT = 10 mA; load regulation 0.2 %/A from 1 mA; ground current at VIN = 10 V
+        Adp { part: "ADP7102ARDZ-5.0-R7", vo: 5.0, vin0: 6.0, load: (1e-3, 0.3, 0.2e-2 * 0.299 * 5.0 * 1e3), iq: (400.0, 750.0, 0.3, 10.0), off: (40.0, 12.0), dropout: (0.3, 0.2), limit: 0.575, psrr: Some((6.0, [(1e4, 60.0), (1e5, 50.0)])), noise: 15.0, start: 800.0, pg: true },
+        Adp { part: "ADP7104ARDZ-3.3-R7", vo: 3.3, vin0: 4.3, load: (1e-3, 0.5, 0.2e-2 * 0.499 * 3.3 * 1e3), iq: (400.0, 900.0, 0.5, 10.0), off: (40.0, 12.0), dropout: (0.5, 0.35), limit: 0.775, psrr: Some((4.3, [(1e4, 60.0), (1e5, 50.0)])), noise: 15.0, start: 1000.0, pg: true },
+    ]
+}
+
+fn adp_rows() -> Vec<Row> {
+    let mut rows = vec![];
+    for a in adp_parts() {
+        let Adp { part, vo, vin0, load, iq, off, dropout, limit, psrr, noise, start, pg } = a;
+        let rl = move |i: f64| vo / i;
+        rows.push(Row { part, item: "出力電圧", ds: [Some(vo * 0.992), Some(vo), Some(vo * 1.008)], unit: "V", at: "VOUT、IOUT = 10 mA (±0.8 %)", measure: Box::new(move || vout(adp(part, vin0, rl(0.01), None, None))), tol: Some(0.005 * vo) });
+        rows.push(Row {
+            part,
+            item: "ロード・レギュレーション",
+            ds: [None, Some(load.2), None],
+            unit: "mV",
+            at: if pg { "ΔVOUT、IOUT = 1 mA → 最大 (表は 0.2 %/A、mV に直した)" } else { "ΔVOUT、IOUT = 100 µA → 200 mA (表は 0.002 %/mA、mV に直した)" },
+            measure: Box::new(move || (vout(adp(part, vin0, rl(load.0), None, None)) - vout(adp(part, vin0, rl(load.1), None, None))) * 1e3),
+            tol: Some(0.1 * load.2),
+        });
+        // the ground current: the input's current less the load's (V(OUT) / RL) and the PG pull-up's
+        let ground = move |vin: f64, i: f64, en: Option<f64>| {
+            let r = if i > 0.0 { rl(i) } else { 1e12 };
+            let a = run(&format!("{}dc probe=I(VI),V(OUT)\n", adp(part, vin, r, en, None)));
+            let d = answers(&a, "dc")[0];
+            (-probe(d, "I(VI)") - probe(d, "V(OUT)") / r) * 1e6
+        };
+        let (iq0_at, iq_at) = if pg { ("IGND、IOUT = 100 µA、VIN = 10 V", "IGND、最大の負荷、VIN = 10 V") } else { ("IGND、IOUT = 0", "IGND、IOUT = 200 mA") };
+        let i_small = if pg { 100e-6 } else { 0.0 };
+        rows.push(Row { part, item: "グラウンド電流 (無負荷)", ds: [None, Some(iq.0), None], unit: "µA", at: iq0_at, measure: Box::new(move || ground(iq.3, i_small, None)), tol: Some(0.05 * iq.0) });
+        rows.push(Row { part, item: "グラウンド電流 (最大の負荷)", ds: [None, Some(iq.1), None], unit: "µA", at: iq_at, measure: Box::new(move || ground(iq.3, iq.2, None)), tol: Some(0.05 * iq.1) });
+        rows.push(Row { part, item: "停止中の電流", ds: [None, Some(off.0), None], unit: "µA", at: if pg { "IGND-SD、EN = GND、VIN = 12 V" } else { "IGND-SD、EN = GND" }, measure: Box::new(move || ground(off.1, 0.0, Some(0.0))), tol: Some(0.1 * off.0) });
+        rows.push(Row {
+            part,
+            item: "ドロップアウト",
+            ds: [None, Some(dropout.1), None],
+            unit: "V",
+            at: "VIN − VOUT (入力を、公称の出力 + ドロップアウト − 0.3 V に下げた所)",
+            measure: Box::new(move || {
+                let vin = vo + dropout.1 - 0.3;
+                vin - vout(adp(part, vin, (vin - dropout.1) / dropout.0, None, None))
+            }),
+            tol: Some(0.05 * dropout.1),
+        });
+        rows.push(Row {
+            part,
+            item: "電流制限",
+            ds: [None, Some(limit), None],
+            unit: "A",
+            at: "ILIMIT (出力が公称の 90 % に下がる電流)",
+            measure: Box::new(move || into_held_output(adp(part, vin0, 1e9, None, None), 0.9 * vo)),
+            tol: Some(0.1 * limit),
+        });
+        if let Some((vin, pts)) = psrr {
+            for (f, db) in pts {
+                let at = if f < 5e4 { "PSRR 10 kHz、IOUT = 10 mA" } else { "PSRR 100 kHz、IOUT = 10 mA" };
+                rows.push(Row { part, item: "リップル除去", ds: [None, Some(db), None], unit: "dB", at, measure: Box::new(move || ripple_db(adp(part, vin, rl(0.01), None, None), vin, f)), tol: Some(3.0) });
+            }
+        }
+        rows.push(Row { part, item: "出力雑音", ds: [None, Some(noise), None], unit: "µVrms", at: "10 Hz〜100 kHz、IOUT = 10 mA", measure: Box::new(move || noise_rms(adp(part, vin0, rl(0.01), None, None), 10.0, 100e3) * 1e6), tol: Some(0.2 * noise) });
+        rows.push(Row {
+            part,
+            item: "起動時間",
+            ds: [None, Some(start), None],
+            unit: "µs",
+            at: "tSTART-UP、EN の立ち上がりから VOUT = 90 % まで (表は VOUT = 5 V の値)",
+            measure: Box::new(move || {
+                let s = format!("{}value VE PULSE(0 {vin0} 10u 1n 1n 1 2)\ntran {}u 1u probe=V(out) samples=400 record=probes uic\n", adp(part, vin0, rl(0.01), Some(0.0), None), start * 2.0);
+                let a = run(&s);
+                let sm = answers(&a, "tran")[0]["signals"]["V(OUT)"]["samples"].as_array().unwrap().clone();
+                let t90 = sm.iter().find(|p| p[1].as_f64().unwrap() >= 0.9 * vo).map(|p| p[0].as_f64().unwrap()).unwrap();
+                (t90 - 10e-6) * 1e6
+            }),
+            tol: Some(0.05 * start),
+        });
+        if pg {
+            rows.push(Row {
+                part,
+                item: "PG (出力を 85 % に押さえた)",
+                ds: [None, None, Some(0.4)],
+                unit: "V",
+                at: "PGLOW (IOL < 2 mA)。しきい値は −9.2 % (下がる)",
+                measure: Box::new(move || {
+                    let s = format!("{}add V {} as=VF\nnet OUT VF.+\nnet GND VF.-\ndc probe=V(pg)\n", adp(part, vin0, 1e9, None, None), 0.85 * vo);
+                    probe(answers(&run(&s), "dc")[0], "V(pg)")
+                }),
+                tol: Some(0.4),
+            });
+        }
+    }
+    // the fixed output set higher through SENSE (ADP7142) and the adjustable one's ADJ (ADP7102)
+    rows.push(Row {
+        part: "ADP7142ARDZ-5.0",
+        item: "分圧で上げた出力",
+        ds: [None, Some(6.0), None],
+        unit: "V",
+        at: "図 2: 5 V 品の SENSE に R1 = 2 kΩ、R2 = 10 kΩ で 5 V × (1 + R1/R2) = 6 V、IOUT = 10 mA",
+        measure: Box::new(|| {
+            let s = adp("ADP7142ARDZ-5.0", 7.0, 600.0, None, None).replace("net OUT U1.SENSE\n", "add R 2k as=R1\nadd R 10k as=R2\nnet OUT R1.1\nnet FB U1.SENSE R1.2 R2.1\nnet GND R2.2\n");
+            vout(s)
+        }),
+        tol: Some(0.03),
+    });
+    rows.push(Row {
+        part: "ADP7102ARDZ-5.0-R7",
+        item: "可変品 ADP7102ARDZ-R7 の出力",
+        ds: [None, Some(1.22 * (1.0 + 31.0 / 10.0)), None],
+        unit: "V",
+        at: "VADJ 1.22 V、R1 = 31 kΩ、R2 = 10 kΩ で 1.22 V × (1 + R1/R2)、IOUT = 10 mA",
+        measure: Box::new(|| vout(adp("ADP7102ARDZ-R7", 7.0, 500.0, None, Some(31e3)))),
+        tol: Some(0.03),
+    });
+    rows
+}
+
 /// The data sheet each part's rows come from.
 fn source(part: &str) -> &'static str {
     match part {
@@ -484,6 +644,10 @@ fn source(part: &str) -> &'static str {
         "HT7333-A" => "Holtek HT73xx データシート Rev. 1.80 (2019-03-19) の HT7333 の表。VIN = 4.3 V、IOUT = 40 mA、25 °C",
         "LM317L" => "TI LM317L データシート SLCS144G (2026-08 改訂) の 5.6 節 (新しいチップ CSO:RFB の値がある行はそれ)。VIN − VOUT = 5 V、IOUT = 40 mA。R1 = 240 Ω (OUT−ADJ)、R2 = 720 Ω (ADJ−GND) で出力約 5 V",
         "LM317" => "TI LM317 データシート SLVS044Z (2025-04 改訂) の 6.6 節。VIN − VOUT = 5 V、IOUT = 10 mA。R1 = 240 Ω (OUT−ADJ)、R2 = 720 Ω (ADJ−GND) で出力約 5 V",
+        "ADP7142ARDZ-5.0" => "ADI ADP7142 データシート Rev. K の表 1。VIN = VOUT + 1 V、IOUT = 10 mA、CIN = COUT = 2.2 µF、25 °C",
+        "ADP7118ARDZ-3.3" => "ADI ADP7118 データシート Rev. H の表 1 (VOUT = 5 V の条件の値)。VIN = VOUT + 1 V、IOUT = 10 mA、25 °C",
+        "ADP7102ARDZ-5.0-R7" => "ADI ADP7102 データシート Rev. E の表 1。VIN = VOUT + 1 V、IOUT = 10 mA、CIN = COUT = 1 µF、25 °C",
+        "ADP7104ARDZ-3.3-R7" => "ADI ADP7104 データシート Rev. L の表 1。VIN = VOUT + 1 V、IOUT = 10 mA、CIN = COUT = 1 µF、25 °C",
         "TL431" => "TI TL431/TL432 データシート SLVS543S (2024-05 改訂) の 6.5 節 (TL431C)。25 °C",
         _ => "",
     }

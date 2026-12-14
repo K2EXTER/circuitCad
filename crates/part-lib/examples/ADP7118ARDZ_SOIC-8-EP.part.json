@@ -1,0 +1,202 @@
+{
+  "name": "ADP7118ARDZ",
+  "category": "レギュレータ",
+  "description": "ADI ADP7118ARDZ 20 V・200 mA の低雑音 CMOS LDO、可変 (ADJ を 1.2 V に保つ、出力 = 1.2 V × (1 + R1/R2))。入力 2.7〜20 V、ドロップアウト 200 mV (200 mA)、雑音 11 µVrms (10 Hz〜100 kHz)、静止電流 50 µA。SOIC-8 (1・2 VOUT、3 ADJ、4 GND、5 EN、6 SS、7・8 VIN、裏の放熱パッドは GND。同じ名前の足は 1 つのピンにまとめた)。ADJ は OUT につなぐ (OUT と GND の間の分圧の中点へ)。EN は使わなければ VIN に。SS は開放で起動 380 µs、GND にはつながない。入力と出力に 2.2 µF 以上のセラミック。データシートの typ から作った等価モデル (EN・UVLO・ソフトスタート・SENSE の帰還・ドロップアウト・電流制限・PSRR・雑音)",
+  "datasheet": "https://www.analog.com/media/en/technical-documentation/data-sheets/adp7118.pdf",
+  "prefix": "U",
+  "value": "ADP7118ARDZ",
+  "footprint_name": "SOIC-8-1EP",
+  "height": 1.65,
+  "land_unverified": true,
+  "pins": [
+    {
+      "number": "7",
+      "name": "VIN",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "5",
+      "name": "EN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "SS",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "1",
+      "name": "VOUT",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "3",
+      "name": "ADJ",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.7,
+        "y": -1.905,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 0.61
+      },
+      {
+        "pin": "1",
+        "x": -2.7,
+        "y": -0.635,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 0.61
+      },
+      {
+        "pin": "3",
+        "x": -2.7,
+        "y": 0.635,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 0.61
+      },
+      {
+        "pin": "4",
+        "x": -2.7,
+        "y": 1.905,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 0.61
+      },
+      {
+        "pin": "5",
+        "x": 2.7,
+        "y": 1.905,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 0.61
+      },
+      {
+        "pin": "6",
+        "x": 2.7,
+        "y": 0.635,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 0.61
+      },
+      {
+        "pin": "7",
+        "x": 2.7,
+        "y": -0.635,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 0.61
+      },
+      {
+        "pin": "7",
+        "x": 2.7,
+        "y": -1.905,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 0.61
+      },
+      {
+        "pin": "4",
+        "x": 0.0,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 2.41,
+        "h": 3.1
+      }
+    ]
+  },
+  "ratings": {
+    "v_max": 20,
+    "i_max": 0.2,
+    "rows": [
+      {
+        "name": "出力電圧",
+        "value": "ADJ 1.2 V (1.1904〜1.2096 V)、出力 = 1.2 V × (1 + R1/R2)"
+      },
+      {
+        "name": "入力電圧",
+        "value": "2.7〜20 V"
+      },
+      {
+        "name": "出力電流",
+        "value": "200 mA まで"
+      },
+      {
+        "name": "ドロップアウト電圧",
+        "value": "200 mV (代表)",
+        "condition": "IO = 200 mA"
+      },
+      {
+        "name": "電流制限",
+        "value": "360 mA (代表)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CIN",
+      "kind": "C",
+      "value": "2.2u",
+      "pin": "7",
+      "to": "GND",
+      "note": "入力のセラミック"
+    },
+    {
+      "name": "COUT",
+      "kind": "C",
+      "value": "2.2u",
+      "pin": "1",
+      "to": "GND",
+      "note": "出力のセラミック 2.2 µF 以上 (ESR 0.001〜0.3 Ω)"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "ADP7118ARDZ",
+    "text": ".subckt ADP7118ARDZ in gnd out sense en ss\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input, fitted to the data sheet's ripple rejection graph\nErh rhi 0 in gnd 1\nCrh0 rhi rh0 1.59155e-05\nRrh0 rh0 0 1k\nCrh1 rhi rh1 2.42025e-12\nRrh1 rh1 0 1k\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.0096 0.0096 vout (data sheet: 1.1904 to 1.2096 V)\nBtgt t0 gnd V=1.2+-2.40751e-05*(V(lf,gnd)-2.7)+2.40751e-05*(V(in,gnd)-2.7)+V(vt,gnd)+1.06227e-08*V(rh0)+0.215386*V(rh1)\nEn tgt t0 nz gnd 8.54424\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-0.0210526-0.870737*I(Vs)\n* on: the input above its undervoltage lockout and EN above its threshold\nBon on gnd V=step(V(in,gnd)-2.69,0.05)*step(V(en,gnd)-1.22,0.01)\nRen en gnd 100Meg\n* soft start: 1.15 uA into 728.333 pF and the SS pin's CSS (90 % of the output at 0.6 V); discharged while off\nBss gnd ss I=V(on,gnd)*1.15e-06*limit((1-V(ss,gnd))/0.05,0,1)\nCss ss gnd 7.28333e-10\nRssl ss gnd 1G\nBsd ss gnd I=(1-V(on,gnd))*V(ss,gnd)/1k\n* SENSE/ADJ held at the target: wired to OUT a fixed output, through a divider a higher one\nRsen sense gnd 1.2e+08\nBfb fb gnd V=V(tgt,gnd)*limit(V(ss,gnd)/0.666667,0,1)+V(out,gnd)-V(sense,gnd)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd fb ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd fb y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.024\nBlim cl gnd V=limit(0.36+0*(V(in,gnd)-V(out,gnd)-1),0.36,0.36)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.024*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.024\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground current: on (growing with the output current) or in shutdown, flat above a few volts\nBq in gnd I=(5e-05*V(on,gnd)+1.8e-06*(1-V(on,gnd)))*tanh(V(in,gnd)/2)+0.00065*I(Vs)\n.model DREG D(IS=1e-12 N=1)\n.ends ADP7118ARDZ",
+    "pins": [
+      "7",
+      "4",
+      "1",
+      "3",
+      "5",
+      "6"
+    ],
+    "params": {
+      "vout": 1.2,
+      "dropout": 0.915789474
+    },
+    "limits": [
+      "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: ADI ADP7118 データシート Rev. H の表 1 と応用の情報 (EN・ソフトスタート)。データシートとの比べは docs/models/regulators.md。",
+      "再現しているもの: 出力 1.2 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 0.05 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 88 dB (10000 Hz。高い周波数では、データシートのグラフに合わせて下がる: 1 kHz で 92 dB、10 kHz で 88 dB、100 kHz で 70 dB)、出力雑音 34.7868 nV/√Hz (平ら)。",
+      "SENSE/ADJ ピンを 1.2 V に保ちます: OUT につなぐと出力 1.2 V、OUT と GND の間の分圧 (R1・R2) を通すと出力 = 1.2 V × (1 + R1/R2)。SENSE をつながないと出力は上がりきるので、必ず OUT か分圧につないでください (SENSE に流れ込む電流 0.01 µA)。入力が 2.69 V (UVLO) を超え、EN が 1.22 V を超えると動きます (しきい値のヒステリシスは入れていない。EN は使わなければ VIN へ)。起動: EN から出力の 90 % まで 380 µs (SS ピンを開放のとき)。SS ピンと GND の間の CSS で 0.6 V × CSS ÷ 1.15 µA だけ長くなります (SS を GND につながないこと)。グラウンド電流は出力電流 1 A あたり 0.65 mA 増え、停止中は 1.8 µA。",
+      "データシートの表に無い値: ライン・レギュレーションは表に ±0.015 %/V (min・max) だけで typ が無いので 0 とした。PSRR の 100 Hz・1 kHz は図 31 (VOUT = 5 V、ヘッドルーム 2 V) から読んだ (10 kHz 以上は表の VIN = 7 V・VOUT = 5 V の値で、ほかの電圧の品にも同じ値を使った)。",
+      "出力電圧の部品ごとの違い (1.1904〜1.2096 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+      "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+      "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+      "最終の確認は、メーカーの公式モデルで行ってください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "ADI ADP7118 データシート Rev. H の表 1 (SPECIFICATIONS)。VIN = 2.7 V、IOUT = 10 mA、25 °C"
+    }
+  }
+}

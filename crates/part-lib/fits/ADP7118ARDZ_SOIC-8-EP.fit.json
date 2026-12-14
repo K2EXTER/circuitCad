@@ -1,0 +1,85 @@
+{
+  "kind": "regulator",
+  "part": "ADP7118ARDZ_SOIC-8-EP",
+  "name": "ADP7118ARDZ",
+  "read": "2026-12-15",
+  "source": "ADI ADP7118 データシート Rev. H の表 1 (SPECIFICATIONS)。VIN = 2.7 V、IOUT = 10 mA、25 °C",
+  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adp7118.pdf",
+  "description": "ADI ADP7118ARDZ 20 V・200 mA の低雑音 CMOS LDO、可変 (ADJ を 1.2 V に保つ、出力 = 1.2 V × (1 + R1/R2))。入力 2.7〜20 V、ドロップアウト 200 mV (200 mA)、雑音 11 µVrms (10 Hz〜100 kHz)、静止電流 50 µA。SOIC-8 (1・2 VOUT、3 ADJ、4 GND、5 EN、6 SS、7・8 VIN、裏の放熱パッドは GND。同じ名前の足は 1 つのピンにまとめた)。ADJ は OUT につなぐ (OUT と GND の間の分圧の中点へ)。EN は使わなければ VIN に。SS は開放で起動 380 µs、GND にはつながない。入力と出力に 2.2 µF 以上のセラミック。データシートの typ から作った等価モデル (EN・UVLO・ソフトスタート・SENSE の帰還・ドロップアウト・電流制限・PSRR・雑音)",
+  "cite": "ADI ADP7118 データシート Rev. H の表 1 と応用の情報 (EN・ソフトスタート)",
+  "from_figures": "ライン・レギュレーションは表に ±0.015 %/V (min・max) だけで typ が無いので 0 とした。PSRR の 100 Hz・1 kHz は図 31 (VOUT = 5 V、ヘッドルーム 2 V) から読んだ (10 kHz 以上は表の VIN = 7 V・VOUT = 5 V の値で、ほかの電圧の品にも同じ値を使った)",
+  "vout": 1.2,
+  "vrange": [
+    1.1904,
+    1.2096
+  ],
+  "vin0": 2.7,
+  "line": 0.0,
+  "rout": 0.024,
+  "vdo0": 0.021052632,
+  "rdo": 0.894736842,
+  "iq": 5e-05,
+  "ilim": [
+    {
+      "diff": 1.0,
+      "amps": 0.36
+    },
+    {
+      "diff": 20.0,
+      "amps": 0.36
+    }
+  ],
+  "rr": 88.0,
+  "rr_f": 10000.0,
+  "noise": {
+    "rms": 1.1e-05,
+    "f_low": 10.0,
+    "f_high": 100000.0
+  },
+  "rr_curve": [
+    [
+      100.0,
+      89.0
+    ],
+    [
+      1000.0,
+      95.0
+    ],
+    [
+      10000.0,
+      88.0
+    ],
+    [
+      100000.0,
+      68.0
+    ],
+    [
+      1000000.0,
+      50.0
+    ]
+  ],
+  "sense": {
+    "sense_bias": 1e-08,
+    "uvlo": 2.69,
+    "en_threshold": 1.22,
+    "en_hysteresis": 0.0,
+    "en_pull_down": 0.0,
+    "iq_per_a": 0.00065,
+    "iq_off": 1.8e-06,
+    "t_start": 0.00038,
+    "ss": {
+      "current": 1.15e-06,
+      "v90": 0.6
+    }
+  },
+  "remarks": [
+    "vrange: output accuracy +-0.8 % at 25 C",
+    "line: the table gives only ±0.015 %/V (min/max), no typ: 0",
+    "rout = 2 %/A x 1.2 V (the table's load regulation, typ)",
+    "dropout: 30 mV at 10 mA and 200 mV at 200 mA (typ), a straight line",
+    "iq: IGND 50 uA at no load, +0.65 mA per A; shutdown 1.8 uA",
+    "ilim: current-limit threshold typ 360 mA at every input - output difference (no foldback given)",
+    "rr_curve: figure 31 (PSRR vs headroom, VOUT = 5 V) at 2 V of headroom for 100 Hz and 1 kHz; the table for 10 kHz to 1 MHz (VIN = 7 V)",
+    "soft start: ISS 1.15 uA; SS_TIME = 380 us + 0.6 V x CSS / ISS (equation 8)"
+  ]
+}

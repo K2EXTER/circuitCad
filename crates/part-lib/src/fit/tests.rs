@@ -133,7 +133,7 @@ fn the_templates_give_the_bundled_op_amps_and_regulators_exactly() {
         let back = edit::edit_part(part, f).unwrap();
         assert!(same_but_the_last_digit(&back, part), "{}: writing the model back changes the file", f.part);
     }
-    assert_eq!(n, 37, "the MC34063A, the ICL7660, the LM386, 9 op amps (ADA4522-1 since 2026-11-23, LM2904 and NJM4558 since 2026-12-06), 13 regulators (LM317L, XC6206P332MR, HT7333-A, the negative MC7905 and LM337), the TL431, the REF5025, the LT3045, the bucks TPS62933 (P6), LM2596-ADJ and MP1584EN, the motor drivers DRV8833, L298N, TB6612FNG and L293D, the BT136-600E and the MOC3021M");
+    assert_eq!(n, 63, "the MC34063A, the ICL7660, the LM386, 9 op amps (ADA4522-1 since 2026-11-23, LM2904 and NJM4558 since 2026-12-06), 39 regulators (LM317L, XC6206P332MR, HT7333-A, the negative MC7905 and LM337; the 26 ADI ADP7142, ADP7118, ADP7102 and ADP7104 since 2026-12-15), the TL431, the REF5025, the LT3045, the bucks TPS62933 (P6), LM2596-ADJ and MP1584EN, the motor drivers DRV8833, L298N, TB6612FNG and L293D, the BT136-600E and the MOC3021M");
 }
 
 #[test]

@@ -3499,6 +3499,448 @@
       }
     ]
   },
+  "ADP7102ARDZ-5.0-R7": {
+    "fingerprint": "3757a068db7f0421",
+    "source": "ADI ADP7102 データシート Rev. E の表 1。VIN = VOUT + 1 V、IOUT = 10 mA、CIN = COUT = 1 µF、25 °C",
+    "date": "2026-11-11",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "4.960 / 5.000 / 5.040 V",
+        "target": "5.000 V",
+        "condition": "VOUT、IOUT = 10 mA (±0.8 %)",
+        "model": "5.000 V",
+        "diff": "-0.0001 V",
+        "tested": true
+      },
+      {
+        "item": "ロード・レギュレーション",
+        "datasheet": "— / 2.990 / — mV",
+        "target": "2.990 mV",
+        "condition": "ΔVOUT、IOUT = 1 mA → 最大 (表は 0.2 %/A、mV に直した)",
+        "model": "2.988 mV",
+        "diff": "-0.0018 mV",
+        "tested": true
+      },
+      {
+        "item": "グラウンド電流 (無負荷)",
+        "datasheet": "— / 400.0 / — µA",
+        "target": "400.0 µA",
+        "condition": "IGND、IOUT = 100 µA、VIN = 10 V",
+        "model": "394.3 µA",
+        "diff": "-5.674 µA",
+        "tested": true
+      },
+      {
+        "item": "グラウンド電流 (最大の負荷)",
+        "datasheet": "— / 750.0 / — µA",
+        "target": "750.0 µA",
+        "condition": "IGND、最大の負荷、VIN = 10 V",
+        "model": "744.0 µA",
+        "diff": "-6.002 µA",
+        "tested": true
+      },
+      {
+        "item": "停止中の電流",
+        "datasheet": "— / 40.000 / — µA",
+        "target": "40.000 µA",
+        "condition": "IGND-SD、EN = GND、VIN = 12 V",
+        "model": "40.000 µA",
+        "diff": "-0.0005 µA",
+        "tested": true
+      },
+      {
+        "item": "ドロップアウト",
+        "datasheet": "— / 0.2000 / — V",
+        "target": "0.2000 V",
+        "condition": "VIN − VOUT (入力を、公称の出力 + ドロップアウト − 0.3 V に下げた所)",
+        "model": "0.1994 V",
+        "diff": "-0.0006 V",
+        "tested": true
+      },
+      {
+        "item": "電流制限",
+        "datasheet": "— / 0.5750 / — A",
+        "target": "0.5750 A",
+        "condition": "ILIMIT (出力が公称の 90 % に下がる電流)",
+        "model": "0.5757 A",
+        "diff": "+0.0007 A",
+        "tested": true
+      },
+      {
+        "item": "リップル除去",
+        "datasheet": "— / 60.000 / — dB",
+        "target": "60.000 dB",
+        "condition": "PSRR 10 kHz、IOUT = 10 mA",
+        "model": "60.023 dB",
+        "diff": "+0.0232 dB",
+        "tested": true
+      },
+      {
+        "item": "リップル除去",
+        "datasheet": "— / 50.000 / — dB",
+        "target": "50.000 dB",
+        "condition": "PSRR 100 kHz、IOUT = 10 mA",
+        "model": "49.977 dB",
+        "diff": "-0.0227 dB",
+        "tested": true
+      },
+      {
+        "item": "出力雑音",
+        "datasheet": "— / 15.000 / — µVrms",
+        "target": "15.000 µVrms",
+        "condition": "10 Hz〜100 kHz、IOUT = 10 mA",
+        "model": "14.999 µVrms",
+        "diff": "-0.0008 µVrms",
+        "tested": true
+      },
+      {
+        "item": "起動時間",
+        "datasheet": "— / 800.0 / — µs",
+        "target": "800.0 µs",
+        "condition": "tSTART-UP、EN の立ち上がりから VOUT = 90 % まで (表は VOUT = 5 V の値)",
+        "model": "807.5 µs",
+        "diff": "+7.483 µs",
+        "tested": true
+      },
+      {
+        "item": "PG (出力を 85 % に押さえた)",
+        "datasheet": "— / — / 0.4000 V",
+        "target": "max 0.4000 V",
+        "condition": "PGLOW (IOL < 2 mA)。しきい値は −9.2 % (下がる)",
+        "model": "0.0085 V",
+        "diff": "-0.3915 V",
+        "tested": true
+      },
+      {
+        "item": "可変品 ADP7102ARDZ-R7 の出力",
+        "datasheet": "— / 5.002 / — V",
+        "target": "5.002 V",
+        "condition": "VADJ 1.22 V、R1 = 31 kΩ、R2 = 10 kΩ で 1.22 V × (1 + R1/R2)、IOUT = 10 mA",
+        "model": "5.002 V",
+        "diff": "+0.0002 V",
+        "tested": true
+      }
+    ]
+  },
+  "ADP7104ARDZ-3.3-R7": {
+    "fingerprint": "5aee7a85f970bd3d",
+    "source": "ADI ADP7104 データシート Rev. L の表 1。VIN = VOUT + 1 V、IOUT = 10 mA、CIN = COUT = 1 µF、25 °C",
+    "date": "2026-11-11",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "3.274 / 3.300 / 3.326 V",
+        "target": "3.300 V",
+        "condition": "VOUT、IOUT = 10 mA (±0.8 %)",
+        "model": "3.300 V",
+        "diff": "-0.0001 V",
+        "tested": true
+      },
+      {
+        "item": "ロード・レギュレーション",
+        "datasheet": "— / 3.293 / — mV",
+        "target": "3.293 mV",
+        "condition": "ΔVOUT、IOUT = 1 mA → 最大 (表は 0.2 %/A、mV に直した)",
+        "model": "3.290 mV",
+        "diff": "-0.0033 mV",
+        "tested": true
+      },
+      {
+        "item": "グラウンド電流 (無負荷)",
+        "datasheet": "— / 400.0 / — µA",
+        "target": "400.0 µA",
+        "condition": "IGND、IOUT = 100 µA、VIN = 10 V",
+        "model": "393.1 µA",
+        "diff": "-6.868 µA",
+        "tested": true
+      },
+      {
+        "item": "グラウンド電流 (最大の負荷)",
+        "datasheet": "— / 900.0 / — µA",
+        "target": "900.0 µA",
+        "condition": "IGND、最大の負荷、VIN = 10 V",
+        "model": "892.5 µA",
+        "diff": "-7.470 µA",
+        "tested": true
+      },
+      {
+        "item": "停止中の電流",
+        "datasheet": "— / 40.000 / — µA",
+        "target": "40.000 µA",
+        "condition": "IGND-SD、EN = GND、VIN = 12 V",
+        "model": "40.000 µA",
+        "diff": "-0.0005 µA",
+        "tested": true
+      },
+      {
+        "item": "ドロップアウト",
+        "datasheet": "— / 0.3500 / — V",
+        "target": "0.3500 V",
+        "condition": "VIN − VOUT (入力を、公称の出力 + ドロップアウト − 0.3 V に下げた所)",
+        "model": "0.3494 V",
+        "diff": "-0.0006 V",
+        "tested": true
+      },
+      {
+        "item": "電流制限",
+        "datasheet": "— / 0.7750 / — A",
+        "target": "0.7750 A",
+        "condition": "ILIMIT (出力が公称の 90 % に下がる電流)",
+        "model": "0.7758 A",
+        "diff": "+0.0008 A",
+        "tested": true
+      },
+      {
+        "item": "リップル除去",
+        "datasheet": "— / 60.000 / — dB",
+        "target": "60.000 dB",
+        "condition": "PSRR 10 kHz、IOUT = 10 mA",
+        "model": "60.023 dB",
+        "diff": "+0.0232 dB",
+        "tested": true
+      },
+      {
+        "item": "リップル除去",
+        "datasheet": "— / 50.000 / — dB",
+        "target": "50.000 dB",
+        "condition": "PSRR 100 kHz、IOUT = 10 mA",
+        "model": "49.977 dB",
+        "diff": "-0.0231 dB",
+        "tested": true
+      },
+      {
+        "item": "出力雑音",
+        "datasheet": "— / 15.000 / — µVrms",
+        "target": "15.000 µVrms",
+        "condition": "10 Hz〜100 kHz、IOUT = 10 mA",
+        "model": "14.999 µVrms",
+        "diff": "-0.0006 µVrms",
+        "tested": true
+      },
+      {
+        "item": "起動時間",
+        "datasheet": "— / 1000.0 / — µs",
+        "target": "1000.0 µs",
+        "condition": "tSTART-UP、EN の立ち上がりから VOUT = 90 % まで (表は VOUT = 5 V の値)",
+        "model": "1009.7 µs",
+        "diff": "+9.718 µs",
+        "tested": true
+      },
+      {
+        "item": "PG (出力を 85 % に押さえた)",
+        "datasheet": "— / — / 0.4000 V",
+        "target": "max 0.4000 V",
+        "condition": "PGLOW (IOL < 2 mA)。しきい値は −9.2 % (下がる)",
+        "model": "0.0056 V",
+        "diff": "-0.3944 V",
+        "tested": true
+      }
+    ]
+  },
+  "ADP7118ARDZ-3.3": {
+    "fingerprint": "136c11c554e2992d",
+    "source": "ADI ADP7118 データシート Rev. H の表 1 (VOUT = 5 V の条件の値)。VIN = VOUT + 1 V、IOUT = 10 mA、25 °C",
+    "date": "2026-11-11",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "3.274 / 3.300 / 3.326 V",
+        "target": "3.300 V",
+        "condition": "VOUT、IOUT = 10 mA (±0.8 %)",
+        "model": "3.299 V",
+        "diff": "-0.0007 V",
+        "tested": true
+      },
+      {
+        "item": "ロード・レギュレーション",
+        "datasheet": "— / 13.193 / — mV",
+        "target": "13.193 mV",
+        "condition": "ΔVOUT、IOUT = 100 µA → 200 mA (表は 0.002 %/mA、mV に直した)",
+        "model": "13.141 mV",
+        "diff": "-0.0526 mV",
+        "tested": true
+      },
+      {
+        "item": "グラウンド電流 (無負荷)",
+        "datasheet": "— / 50.000 / — µA",
+        "target": "50.000 µA",
+        "condition": "IGND、IOUT = 0",
+        "model": "48.736 µA",
+        "diff": "-1.264 µA",
+        "tested": true
+      },
+      {
+        "item": "グラウンド電流 (最大の負荷)",
+        "datasheet": "— / 180.0 / — µA",
+        "target": "180.0 µA",
+        "condition": "IGND、IOUT = 200 mA",
+        "model": "178.2 µA",
+        "diff": "-1.782 µA",
+        "tested": true
+      },
+      {
+        "item": "停止中の電流",
+        "datasheet": "— / 1.800 / — µA",
+        "target": "1.800 µA",
+        "condition": "IGND-SD、EN = GND",
+        "model": "1.752 µA",
+        "diff": "-0.0482 µA",
+        "tested": true
+      },
+      {
+        "item": "ドロップアウト",
+        "datasheet": "— / 0.2000 / — V",
+        "target": "0.2000 V",
+        "condition": "VIN − VOUT (入力を、公称の出力 + ドロップアウト − 0.3 V に下げた所)",
+        "model": "0.1994 V",
+        "diff": "-0.0006 V",
+        "tested": true
+      },
+      {
+        "item": "電流制限",
+        "datasheet": "— / 0.3600 / — A",
+        "target": "0.3600 A",
+        "condition": "ILIMIT (出力が公称の 90 % に下がる電流)",
+        "model": "0.3607 A",
+        "diff": "+0.0007 A",
+        "tested": true
+      },
+      {
+        "item": "出力雑音",
+        "datasheet": "— / 11.000 / — µVrms",
+        "target": "11.000 µVrms",
+        "condition": "10 Hz〜100 kHz、IOUT = 10 mA",
+        "model": "10.986 µVrms",
+        "diff": "-0.0140 µVrms",
+        "tested": true
+      },
+      {
+        "item": "起動時間",
+        "datasheet": "— / 380.0 / — µs",
+        "target": "380.0 µs",
+        "condition": "tSTART-UP、EN の立ち上がりから VOUT = 90 % まで (表は VOUT = 5 V の値)",
+        "model": "381.5 µs",
+        "diff": "+1.533 µs",
+        "tested": true
+      }
+    ]
+  },
+  "ADP7142ARDZ-5.0": {
+    "fingerprint": "e7d1843b04d82e2d",
+    "source": "ADI ADP7142 データシート Rev. K の表 1。VIN = VOUT + 1 V、IOUT = 10 mA、CIN = COUT = 2.2 µF、25 °C",
+    "date": "2026-11-11",
+    "rows": [
+      {
+        "item": "出力電圧",
+        "datasheet": "4.960 / 5.000 / 5.040 V",
+        "target": "5.000 V",
+        "condition": "VOUT、IOUT = 10 mA (±0.8 %)",
+        "model": "4.999 V",
+        "diff": "-0.0010 V",
+        "tested": true
+      },
+      {
+        "item": "ロード・レギュレーション",
+        "datasheet": "— / 19.990 / — mV",
+        "target": "19.990 mV",
+        "condition": "ΔVOUT、IOUT = 100 µA → 200 mA (表は 0.002 %/mA、mV に直した)",
+        "model": "19.910 mV",
+        "diff": "-0.0797 mV",
+        "tested": true
+      },
+      {
+        "item": "グラウンド電流 (無負荷)",
+        "datasheet": "— / 50.000 / — µA",
+        "target": "50.000 µA",
+        "condition": "IGND、IOUT = 0",
+        "model": "49.855 µA",
+        "diff": "-0.1447 µA",
+        "tested": true
+      },
+      {
+        "item": "グラウンド電流 (最大の負荷)",
+        "datasheet": "— / 180.0 / — µA",
+        "target": "180.0 µA",
+        "condition": "IGND、IOUT = 200 mA",
+        "model": "179.3 µA",
+        "diff": "-0.6630 µA",
+        "tested": true
+      },
+      {
+        "item": "停止中の電流",
+        "datasheet": "— / 1.800 / — µA",
+        "target": "1.800 µA",
+        "condition": "IGND-SD、EN = GND",
+        "model": "1.791 µA",
+        "diff": "-0.0089 µA",
+        "tested": true
+      },
+      {
+        "item": "ドロップアウト",
+        "datasheet": "— / 0.2000 / — V",
+        "target": "0.2000 V",
+        "condition": "VIN − VOUT (入力を、公称の出力 + ドロップアウト − 0.3 V に下げた所)",
+        "model": "0.1994 V",
+        "diff": "-0.0006 V",
+        "tested": true
+      },
+      {
+        "item": "電流制限",
+        "datasheet": "— / 0.3600 / — A",
+        "target": "0.3600 A",
+        "condition": "ILIMIT (出力が公称の 90 % に下がる電流)",
+        "model": "0.3607 A",
+        "diff": "+0.0007 A",
+        "tested": true
+      },
+      {
+        "item": "リップル除去",
+        "datasheet": "— / 88.000 / — dB",
+        "target": "88.000 dB",
+        "condition": "PSRR 10 kHz、IOUT = 10 mA",
+        "model": "87.819 dB",
+        "diff": "-0.1811 dB",
+        "tested": true
+      },
+      {
+        "item": "リップル除去",
+        "datasheet": "— / 68.000 / — dB",
+        "target": "68.000 dB",
+        "condition": "PSRR 100 kHz、IOUT = 10 mA",
+        "model": "69.754 dB",
+        "diff": "+1.754 dB",
+        "tested": true
+      },
+      {
+        "item": "出力雑音",
+        "datasheet": "— / 11.000 / — µVrms",
+        "target": "11.000 µVrms",
+        "condition": "10 Hz〜100 kHz、IOUT = 10 mA",
+        "model": "10.966 µVrms",
+        "diff": "-0.0336 µVrms",
+        "tested": true
+      },
+      {
+        "item": "起動時間",
+        "datasheet": "— / 380.0 / — µs",
+        "target": "380.0 µs",
+        "condition": "tSTART-UP、EN の立ち上がりから VOUT = 90 % まで (表は VOUT = 5 V の値)",
+        "model": "380.8 µs",
+        "diff": "+0.8118 µs",
+        "tested": true
+      },
+      {
+        "item": "分圧で上げた出力",
+        "datasheet": "— / 6.000 / — V",
+        "target": "6.000 V",
+        "condition": "図 2: 5 V 品の SENSE に R1 = 2 kΩ、R2 = 10 kΩ で 5 V × (1 + R1/R2) = 6 V、IOUT = 10 mA",
+        "model": "5.999 V",
+        "diff": "-0.0012 V",
+        "tested": true
+      }
+    ]
+  },
   "ADR4525": {
     "fingerprint": "4d6aee2846215075",
     "source": "ADI ADR4520/4525/4530/4533/4540/4550 データシート Rev. 0、表 4 (ADR4525)。VIN = 3〜15 V、IL = 0 mA、25 °C",

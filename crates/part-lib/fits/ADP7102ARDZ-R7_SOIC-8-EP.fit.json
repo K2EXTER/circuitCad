@@ -1,0 +1,82 @@
+{
+  "kind": "regulator",
+  "part": "ADP7102ARDZ-R7_SOIC-8-EP",
+  "name": "ADP7102ARDZ-R7",
+  "read": "2026-12-15",
+  "source": "ADI ADP7102 データシート Rev. E の表 1 (SPECIFICATIONS)。VIN = 3.3 V、IOUT = 10 mA、25 °C",
+  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adp7102.pdf",
+  "description": "ADI ADP7102ARDZ-R7 20 V・300 mA の低雑音 CMOS LDO (PG 付き)、可変 (ADJ を 1.22 V に保つ、出力 = 1.22 V × (1 + R1/R2))。入力 3.3〜20 V、ドロップアウト 200 mV (300 mA)、雑音 15 µVrms (10 Hz〜100 kHz)、静止電流 400 µA。SOIC-8 (1 VOUT、2 ADJ、3・6 GND、4 NC、5 EN、7 PG、8 VIN、裏の放熱パッドは GND。同じ名前の足は 1 つのピンにまとめた)。ADJ は OUT につなぐ (OUT と GND の間の分圧の中点へ)。EN は使わなければ VIN に。PG はオープンドレイン (プルアップ抵抗が要る)。入力と出力に 1 µF 以上のセラミック。データシートの typ から作った等価モデル (EN・UVLO・ソフトスタート・SENSE の帰還・ドロップアウト・電流制限・PSRR・雑音・PG)",
+  "cite": "ADI ADP7102 データシート Rev. E の表 1 と応用の情報 (EN・ソフトスタート・PG)",
+  "from_figures": "ライン・レギュレーションは表に ±0.015 %/V (min・max) だけで typ が無いので 0 とした。PSRR の 100 Hz・1 kHz は ADP7104 の図 34 (VOUT = 3.3 V、VIN = 4.8 V) から読んだ (10・100 kHz は表の値、ほかの電圧の品にも同じ値を使った)。可変品の雑音は表の可変のモードの 30 µVrms (出力 5 V) を ADJ の 1.22 V に割り戻した値で、分圧で出力を上げると比例して増える",
+  "vout": 1.22,
+  "vrange": [
+    1.21,
+    1.23
+  ],
+  "vin0": 3.3,
+  "line": 0.0,
+  "rout": 0.00244,
+  "vdo0": 0.013793103,
+  "rdo": 0.620689655,
+  "iq": 0.0004,
+  "ilim": [
+    {
+      "diff": 1.0,
+      "amps": 0.575
+    },
+    {
+      "diff": 20.0,
+      "amps": 0.575
+    }
+  ],
+  "rr": 60.0,
+  "rr_f": 10000.0,
+  "noise": {
+    "rms": 7.32e-06,
+    "f_low": 10.0,
+    "f_high": 100000.0
+  },
+  "rr_curve": [
+    [
+      100.0,
+      75.0
+    ],
+    [
+      1000.0,
+      75.0
+    ],
+    [
+      10000.0,
+      60.0
+    ],
+    [
+      100000.0,
+      50.0
+    ]
+  ],
+  "sense": {
+    "sense_bias": 1e-08,
+    "uvlo": 3.2,
+    "en_threshold": 1.22,
+    "en_hysteresis": 9.8e-06,
+    "en_pull_down": 5e-07,
+    "iq_per_a": 0.001166667,
+    "iq_off": 4e-05,
+    "t_start": 0.0008,
+    "pg": {
+      "threshold": 0.92,
+      "r_on": 200.0
+    }
+  },
+  "remarks": [
+    "vrange: output accuracy +-0.8 % at 25 C; adjustable: VADJ 1.21 to 1.23 V",
+    "line: the table gives only ±0.015 %/V (min/max), no typ: 0",
+    "rout = 0.2 %/A x 1.22 V (the table's load regulation, typ)",
+    "dropout: 20 mV at 10 mA and 200 mV at 300 mA (typ), a straight line",
+    "iq: IGND 400 uA at no load, +1.16667 mA per A; shutdown 40 uA",
+    "ilim: current-limit threshold typ 575 mA at every input - output difference (no foldback given)",
+    "rr_curve: ADP7104 figure 34 (VOUT = 3.3 V, VIN = 4.8 V) for 100 Hz and 1 kHz; the table (VIN = VOUT + 1 V) for 10 and 100 kHz",
+    "PG: falling -9.2 %, rising -6.5 %: one threshold between (92 %); PG low 0.4 V at 2 mA: 200 ohm",
+    "EN/UVLO: rising 1.22 V, hysteresis current 9.8 uA, pull-down 500 nA (EN = VIN)"
+  ]
+}
