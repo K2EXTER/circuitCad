@@ -12,9 +12,9 @@ type P = (f32, f32);
 /// Which body a part gets: the `glyph` of the part when it names one, else a guess from the part
 /// name and pin names (so parts installed before the glyphs existed look right too).
 pub fn body_glyph(sym: &CustomSymbol) -> Option<&'static str> {
-    const KNOWN: [&str; 28] = [
+    const KNOWN: [&str; 29] = [
         "diode", "zener", "schottky", "npn", "pnp", "nmos", "pmos", "njf", "pjf", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "led", "tvs", "ac3p", "crystal", "comparator", "motor", "buzzer",
-        "switch_push", "switch_spdt", "switch_dpdt", "bridge", "cmchoke", "triac",
+        "switch_push", "switch_spdt", "switch_dpdt", "switch_4pdt", "bridge", "cmchoke", "triac",
     ];
     if let Some(g) = KNOWN.iter().find(|g| **g == sym.glyph) {
         return Some(g);
@@ -547,15 +547,22 @@ fn body_full(glyph: &str, l: &SymLayout) -> Option<Vec<Sh>> {
             let (com, a, b) = (pt(find(l, &["COM"])?), pt(find(l, &["A"])?), pt(find(l, &["B"])?));
             Some(changeover(com, a, b).0)
         }
-        "switch_dpdt" => {
-            // two changeover contacts (COM1 A1 B1, COM2 A2 B2) whose levers move together: a dashed line joins them
-            let pole = |n: &str| -> Option<(Vec<Sh>, P)> {
+        "switch_dpdt" | "switch_4pdt" => {
+            // two (four) changeover contacts (COM1 A1 B1, COM2 A2 B2, ...) whose levers move together: a dashed line joins them
+            let pole = |n: usize| -> Option<(Vec<Sh>, P)> {
                 let (com, a, b) = (find(l, &[&format!("COM{n}")])?, find(l, &[&format!("A{n}")])?, find(l, &[&format!("B{n}")])?);
                 Some(changeover(pt(com), pt(a), pt(b)))
             };
-            let ((mut v, m1), (v2, m2)) = (pole("1")?, pole("2")?);
-            v.extend(v2);
-            let (dy, n) = (m2.1 - m1.1, 7);
+            let poles = if glyph == "switch_4pdt" { 4 } else { 2 };
+            let mut v = vec![];
+            let mut mids = vec![];
+            for n in 1..=poles {
+                let (s, m) = pole(n)?;
+                v.extend(s);
+                mids.push(m);
+            }
+            let (m1, m2) = (mids[0], mids[poles - 1]);
+            let (dy, n) = (m2.1 - m1.1, 7 + 6 * (poles - 2));
             for k in (0..n).step_by(2) {
                 let (t0, t1) = (k as f32 / n as f32, (k + 1) as f32 / n as f32);
                 v.push(L(m1.0, m1.1 + dy * t0, m1.0, m1.1 + dy * t1));
