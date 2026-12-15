@@ -613,13 +613,18 @@ fn cap_family_ui(ui: &mut egui::Ui, f: &part_lib::capfamily::Family, m: &part_li
             });
         }
     });
-    // the drums show the value: only a choice the family does not make gets a line
+    // the drums show the value: a choice the family does not make has a yellow frame on its drum and a short line, the whole in the hover
     let (v, c) = (volts[vi], caps[ci]);
     let size = sizes.get(si).cloned().unwrap_or_default();
-    if !f.caps(v).contains(&c) {
-        ui.colored_label(crate::theme::warn(), i18n::trf!("{} の {} はありません", volt_text(v), cap_text(c)));
+    let missing = if !f.caps(v).contains(&c) {
+        Some(i18n::trf!("{} の {} は作られていません。黄色の枠のドラムを、濃い行まで回してください", volt_text(v), cap_text(c)))
     } else if sizes.len() > 1 && !f.cases(v, c).iter().any(|x| x.size == size) {
-        ui.colored_label(crate::theme::warn(), i18n::trf!("{} {} の {} はありません", cap_text(c), volt_text(v), size));
+        Some(i18n::trf!("{} {} の {} は作られていません。黄色の枠のドラムを、濃い行まで回してください", cap_text(c), volt_text(v), size))
+    } else {
+        None
+    };
+    if let Some(why) = missing {
+        ui.colored_label(crate::theme::warn(), i18n::tr("設定なし")).on_hover_text(why);
     }
     if (v, c) != (sel.0, sel.1) || size != sel.2 {
         // a turn of the voltage or capacitance keeps the case if it is made there; a turn of the case goes only to that case

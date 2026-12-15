@@ -546,7 +546,8 @@ pub fn drum_list(ui: &mut egui::Ui, id: egui::Id, items: &[(String, String)], se
 
 /// A drum roll (the wheel of a slot machine or a phone's date picker): `items` stacked on a drum, the middle row is the chosen one.
 /// The mouse wheel, a drag up or down and a click on a row above or below turn it; it eases to the new row. Items that `usable`
-/// marks false are drawn faint (they can still be reached, so the drum never jumps over a row). Returns true when `selected` changed.
+/// marks false are drawn faint (they can still be reached, so the drum never jumps over a row); while one of them is chosen the
+/// frame is the warning colour. Returns true when `selected` changed.
 pub fn drum(ui: &mut egui::Ui, id: egui::Id, items: &[String], usable: &[bool], selected: &mut usize, width: f32) -> egui::Response {
     const ROW: f32 = 22.0;
     const ROWS: f32 = 5.0;
@@ -587,7 +588,9 @@ pub fn drum(ui: &mut egui::Ui, id: egui::Id, items: &[String], usable: &[bool], 
             base.gamma_multiply(0.25 + 0.75 * fade),
         );
     }
-    painter.rect_stroke(rect, 4.0, egui::Stroke::new(1.0, v.widgets.noninteractive.bg_stroke.color), egui::StrokeKind::Inside);
+    // a chosen row that is not made: the frame turns the warning colour (the card says why in a short line)
+    let frame = if usable.get(*selected).copied().unwrap_or(true) { egui::Stroke::new(1.0, v.widgets.noninteractive.bg_stroke.color) } else { egui::Stroke::new(2.0, crate::theme::warn()) };
+    painter.rect_stroke(rect, 4.0, frame, egui::StrokeKind::Inside);
     if *selected != before {
         resp.mark_changed();
     }
