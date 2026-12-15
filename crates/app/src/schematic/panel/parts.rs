@@ -291,14 +291,51 @@ impl SchEditor {
                 let member = part_lib::series::member(&d.name);
                 let family = part_lib::capfamily::member(&d.name);
                 ui.group(|ui| {
-                    ui.strong(&d.name);
+                    // the name and whether it simulates, in one row at the top
+                    ui.horizontal(|ui| {
+                        ui.strong(&d.name);
+                        if d.sim.is_some() {
+                            ui.small(egui::RichText::new(i18n::tr("◎ モデルあり")).color(crate::theme::info()))
+                                .on_hover_text(i18n::tr("シミュレーションモデルがあります。回路図に置いて解析できます"));
+                        } else {
+                            ui.small(i18n::tr("モデルなし")).on_hover_text(i18n::tr("シミュレーションモデルがありません (基板設計用)。解析では使えません"));
+                        }
+                    });
                     if let Some((s, v)) = member {
                         switch_to = series_value_ui(ui, s, v, &mut self.series_value).map(|v| s.part_name(v));
                     }
                     if let Some((f, m)) = family {
-                        switch_to = cap_family_ui(ui, f, m);
+                        switch_to = cap_family_ui(ui, f, m, &d.description);
                     }
                     ui.small(i18n::trf!("パッケージ: {}", d.footprint_name()));
+                    // the first sentence of the description; the rest, where the model comes from and the pins fold under "詳しく", so a long
+                    // description (a maker's series runs to ten lines) does not push the list and the buttons out of the panel. A capacitor
+                    // family's card already says the series on its top line and the value on its drums: the sentence would repeat them
+                    let first = if family.is_some() { "" } else { d.description.split_inclusive('。').next().unwrap_or("").trim() };
+                    if !first.is_empty() {
+                        ui.add(egui::Label::new(egui::RichText::new(first).small()).wrap()).on_hover_text(&d.description);
+                    }
+                    egui::CollapsingHeader::new(i18n::tr("詳しく")).id_salt("lib_details").default_open(false).show(ui, |ui| {
+                        if first.len() < d.description.trim().len() {
+                            ui.small(&d.description);
+                        }
+                        if let Some(m) = &d.sim {
+                            super::origin_ui(ui, &d.name, m, "lib_origin");
+                            limits_ui(ui, &m.limits, "lib_limits");
+                        }
+                        // a heading, not a fold inside "詳しく" (at most two levels); a long pin list scrolls
+                        crate::widgets::section_heading(ui, i18n::trf!("ピン表 ({})", d.pins.len()));
+                        egui::ScrollArea::vertical().id_salt("lib_pins").max_height(160.0).show(ui, |ui| {
+                            egui::Grid::new("lib_pin_grid").num_columns(2).show(ui, |ui| {
+                                for p in &d.pins {
+                                    ui.small(&p.number);
+                                    ui.small(&p.name);
+                                    ui.end_row();
+                                }
+                            });
+                        });
+                    }).header_response.on_hover_text(i18n::tr("部品の説明の全文、モデルの出どころと限界、ピン表"));
+                    // the buttons that change the part file, last: choosing a part and its value comes first
                     ui.horizontal(|ui| {
                         if ui.small_button(i18n::tr("編集…")).on_hover_text(i18n::tr("この部品を部品作成の窓で開いて、ピン・部品の形・モデル・定格などを直します。保存すると書き換わります (名前を変えると別の部品として追加)")).clicked() {
                             edit_part = Some(d.clone());
@@ -323,33 +360,6 @@ impl SchEditor {
                     } else if ui.small_button(i18n::tr("削除…")).on_hover_text(i18n::tr("この部品を、ライブラリから消します (押したあとに、もう一度確かめます)。同梱の部品も消せて、消したものは、次に起動しても戻りません。回路図や基板に置いた部品は、そのまま残ります")).clicked() {
                         self.lib.delete = Some(d.name.clone());
                     }
-                    // the first sentence of the description; the rest, where the model comes from and the pins fold under "詳しく", so a long
-                    // description (a maker's series runs to ten lines) does not push the list and the buttons out of the panel
-                    let first = d.description.split_inclusive('。').next().unwrap_or("").trim();
-                    if !first.is_empty() {
-                        ui.add(egui::Label::new(egui::RichText::new(first).small()).wrap()).on_hover_text(&d.description);
-                    }
-                    egui::CollapsingHeader::new(i18n::tr("詳しく")).id_salt("lib_details").default_open(false).show(ui, |ui| {
-                        if first.len() < d.description.trim().len() {
-                            ui.small(&d.description);
-                        }
-                        if let Some(m) = &d.sim {
-                            super::origin_ui(ui, &d.name, m, "lib_origin");
-                            limits_ui(ui, &m.limits, "lib_limits");
-                        }
-                        // a heading, not a fold inside "詳しく" (at most two levels); a long pin list scrolls
-                        crate::widgets::section_heading(ui, i18n::trf!("ピン表 ({})", d.pins.len()));
-                        egui::ScrollArea::vertical().id_salt("lib_pins").max_height(160.0).show(ui, |ui| {
-                            egui::Grid::new("lib_pin_grid").num_columns(2).show(ui, |ui| {
-                                for p in &d.pins {
-                                    ui.small(&p.number);
-                                    ui.small(&p.name);
-                                    ui.end_row();
-                                }
-                            });
-                        });
-                    }).header_response.on_hover_text(i18n::tr("部品の説明の全文、モデルの出どころと限界、ピン表"));
-                    ui.small(if d.sim.is_some() { i18n::tr("シミュレーションモデルあり ◎") } else { i18n::tr("シミュレーションモデルなし (基板設計用)") });
                 });
             }
             if let Some(name) = switch_to
@@ -558,10 +568,27 @@ fn family_hover(f: &part_lib::capfamily::Family) -> String {
 
 /// The voltage, capacitance and case of a capacitor family's part on the library card. Returns the part number to switch to: a
 /// voltage the capacitance is not made at goes to the nearest capacitance there, in the same case if it has one.
-fn cap_family_ui(ui: &mut egui::Ui, f: &part_lib::capfamily::Family, m: &part_lib::capfamily::Member) -> Option<String> {
+fn cap_family_ui(ui: &mut egui::Ui, f: &part_lib::capfamily::Family, m: &part_lib::capfamily::Member, description: &str) -> Option<String> {
     use part_lib::capfamily::{cap_text, volt_text};
     let mut to = None;
-    ui.small(format!("{} {} {}", f.maker, f.series, f.feature));
+    ui.add(egui::Label::new(egui::RichText::new(format!("{} {} {}", f.maker, f.series, f.feature)).small()).wrap()).on_hover_text(description);
+    // the case first, above the drums: it is often fixed by the board before the value is chosen
+    let cases = f.cases(m.volts, m.cap_uf);
+    if cases.len() > 1 {
+        ui.horizontal_wrapped(|ui| {
+            ui.small(i18n::tr("大きさ"));
+            for x in cases {
+                let tip = if f.kind == "積層セラミック" {
+                    i18n::trf!("{}。同じ耐圧と容量でも、大きいほど直流電圧で容量が減りにくくなります (温度補償用 C0G・CH は減りません)", x.name)
+                } else {
+                    i18n::trf!("{}。同じ耐圧と容量でも、大きいほど ESR が低くリップル電流を多く流せます", x.name)
+                };
+                if ui.selectable_label(x.name == m.name, &x.size).on_hover_text(tip).clicked() && x.name != m.name {
+                    to = Some(x.name.clone());
+                }
+            }
+        });
+    }
     // two drums like a series' value: the voltage and the capacitance. They keep their own pair, so a turn to a pair the family
     // does not make leaves the part as it was (the drum stays there, the row faint, until it is turned on); they start again from
     // the part when the part changes from elsewhere.
@@ -606,22 +633,6 @@ fn cap_family_ui(ui: &mut egui::Ui, f: &part_lib::capfamily::Family, m: &part_li
         }
     }
     ui.data_mut(|d| d.insert_temp(id, sel));
-    let cases = f.cases(m.volts, m.cap_uf);
-    if cases.len() > 1 {
-        ui.small(i18n::tr("大きさ"));
-        ui.horizontal_wrapped(|ui| {
-            for x in cases {
-                let tip = if f.kind == "積層セラミック" {
-                    i18n::trf!("{}。同じ耐圧と容量でも、大きいほど直流電圧で容量が減りにくくなります (温度補償用 C0G・CH は減りません)", x.name)
-                } else {
-                    i18n::trf!("{}。同じ耐圧と容量でも、大きいほど ESR が低くリップル電流を多く流せます", x.name)
-                };
-                if ui.selectable_label(x.name == m.name, &x.size).on_hover_text(tip).clicked() && x.name != m.name {
-                    to = Some(x.name.clone());
-                }
-            }
-        });
-    }
     to
 }
 
