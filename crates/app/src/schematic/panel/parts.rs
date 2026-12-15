@@ -572,32 +572,18 @@ fn cap_family_ui(ui: &mut egui::Ui, f: &part_lib::capfamily::Family, m: &part_li
     use part_lib::capfamily::{cap_text, volt_text};
     let mut to = None;
     ui.add(egui::Label::new(egui::RichText::new(format!("{} {} {}", f.maker, f.series, f.feature)).small()).wrap()).on_hover_text(description);
-    // the case first, above the drums: it is often fixed by the board before the value is chosen
-    let cases = f.cases(m.volts, m.cap_uf);
-    if cases.len() > 1 {
-        ui.horizontal_wrapped(|ui| {
-            ui.small(i18n::tr("大きさ"));
-            for x in cases {
-                let tip = if f.kind == "積層セラミック" {
-                    i18n::trf!("{}。同じ耐圧と容量でも、大きいほど直流電圧で容量が減りにくくなります (温度補償用 C0G・CH は減りません)", x.name)
-                } else {
-                    i18n::trf!("{}。同じ耐圧と容量でも、大きいほど ESR が低くリップル電流を多く流せます", x.name)
-                };
-                if ui.selectable_label(x.name == m.name, &x.size).on_hover_text(tip).clicked() && x.name != m.name {
-                    to = Some(x.name.clone());
-                }
-            }
-        });
-    }
-    // two drums like a series' value: the voltage and the capacitance. They keep their own pair, so a turn to a pair the family
-    // does not make leaves the part as it was (the drum stays there, the row faint, until it is turned on); they start again from
-    // the part when the part changes from elsewhere.
+    // three drums like a series' value: the voltage, the capacitance and the case. They keep their own choice, so a turn to one the
+    // family does not make leaves the part as it was (the drum stays there, the row faint, until it is turned on); they start again
+    // from the part when the part changes from elsewhere.
     let id = ui.make_persistent_id(("cap_drum", &f.series));
     let volts = f.voltages();
     let caps = f.all_caps();
-    let mut sel: (f64, f64, String) = ui.data(|d| d.get_temp(id)).filter(|x: &(f64, f64, String)| x.2 == m.name).unwrap_or((m.volts, m.cap_uf, m.name.clone()));
+    let sizes = f.all_sizes();
+    type Sel = (f64, f64, String, String);
+    let mut sel: Sel = ui.data(|d| d.get_temp(id)).filter(|x: &Sel| x.3 == m.name).unwrap_or((m.volts, m.cap_uf, m.size.clone(), m.name.clone()));
     let mut vi = volts.iter().position(|&v| v == sel.0).unwrap_or(0);
     let mut ci = caps.iter().position(|&c| c == sel.1).unwrap_or(0);
+    let mut si = sizes.iter().position(|s| *s == sel.2).unwrap_or(0);
     ui.horizontal(|ui| {
         ui.vertical(|ui| {
             ui.small(i18n::tr("耐圧"));
@@ -613,22 +599,35 @@ fn cap_family_ui(ui: &mut egui::Ui, f: &part_lib::capfamily::Family, m: &part_li
             crate::widgets::drum(ui, id.with("caps"), &labels, &usable, &mut ci, 84.0)
                 .on_hover_text(i18n::tr("容量。E6 (1・1.5・2.2・3.3・4.7・6.8) の値です。薄い行は、いまの耐圧では作られていない容量"));
         });
-        ui.vertical(|ui| {
-            let (v, c) = (volts[vi], caps[ci]);
-            ui.label(egui::RichText::new(format!("{} {}", cap_text(c), volt_text(v))).size(18.0).strong());
-            if f.caps(v).contains(&c) {
-                ui.small(i18n::trf!("{} で作られている容量: {}", volt_text(v), f.caps(v).len()));
-            } else {
-                ui.colored_label(crate::theme::warn(), i18n::trf!("{} の {} はありません", volt_text(v), cap_text(c)));
-            }
-        });
+        if sizes.len() > 1 {
+            ui.vertical(|ui| {
+                ui.small(i18n::tr("大きさ"));
+                let made: Vec<&str> = f.cases(volts[vi], caps[ci]).iter().map(|x| x.size.as_str()).collect();
+                let usable: Vec<bool> = sizes.iter().map(|s| made.contains(&s.as_str())).collect();
+                let tip = if f.kind == "積層セラミック" {
+                    i18n::tr("ケースの大きさ (インチ (メートル))。同じ耐圧と容量でも、大きいほど直流電圧で容量が減りにくくなります (温度補償用 C0G・CH は減りません)。薄い行は、いまの耐圧と容量では作られていない大きさ")
+                } else {
+                    i18n::tr("ケースの大きさ。同じ耐圧と容量でも、大きいほど ESR が低くリップル電流を多く流せます。薄い行は、いまの耐圧と容量では作られていない大きさ")
+                };
+                crate::widgets::drum(ui, id.with("sizes"), &sizes, &usable, &mut si, 100.0).on_hover_text(tip);
+            });
+        }
     });
-    let picked = (volts[vi], caps[ci]);
-    if picked != (sel.0, sel.1) {
-        sel = (picked.0, picked.1, m.name.clone());
-        if let Some(x) = cap_family_pick(f, m, picked.0, picked.1) {
+    // the drums show the value: only a choice the family does not make gets a line
+    let (v, c) = (volts[vi], caps[ci]);
+    let size = sizes.get(si).cloned().unwrap_or_default();
+    if !f.caps(v).contains(&c) {
+        ui.colored_label(crate::theme::warn(), i18n::trf!("{} の {} はありません", volt_text(v), cap_text(c)));
+    } else if sizes.len() > 1 && !f.cases(v, c).iter().any(|x| x.size == size) {
+        ui.colored_label(crate::theme::warn(), i18n::trf!("{} {} の {} はありません", cap_text(c), volt_text(v), size));
+    }
+    if (v, c) != (sel.0, sel.1) || size != sel.2 {
+        // a turn of the voltage or capacitance keeps the case if it is made there; a turn of the case goes only to that case
+        let x = if (v, c) != (sel.0, sel.1) { cap_family_pick(f, m, &size, v, c) } else { f.cases(v, c).iter().find(|x| x.size == size).map(|x| x.name.clone()).filter(|x| *x != m.name) };
+        sel = (v, c, size, m.name.clone());
+        if let Some(x) = x {
             // the part becomes `x` next frame: the drums stay where they are
-            sel.2 = x.clone();
+            sel.3 = x.clone();
             to = Some(x);
         }
     }
@@ -636,13 +635,13 @@ fn cap_family_ui(ui: &mut egui::Ui, f: &part_lib::capfamily::Family, m: &part_li
     to
 }
 
-/// The part a turn of the capacitor drums goes to: the member of that voltage and capacitance, in the case of the part now if it
-/// is made in it (else the nearest case); None for a pair the family does not make or the part it already is.
-fn cap_family_pick(f: &part_lib::capfamily::Family, m: &part_lib::capfamily::Member, volts: f64, cap_uf: f64) -> Option<String> {
+/// The part a turn of the voltage or capacitance drum goes to: the member of that voltage and capacitance, in the case asked if
+/// it is made in it (else the nearest case); None for a pair the family does not make or the part it already is.
+fn cap_family_pick(f: &part_lib::capfamily::Family, m: &part_lib::capfamily::Member, size: &str, volts: f64, cap_uf: f64) -> Option<String> {
     if !f.caps(volts).contains(&cap_uf) {
         return None;
     }
-    f.nearest(volts, cap_uf, &m.size).map(|x| x.name.clone()).filter(|x| *x != m.name)
+    f.nearest(volts, cap_uf, size).map(|x| x.name.clone()).filter(|x| *x != m.name)
 }
 
 /// What a quality mark means, for its tooltip.
@@ -890,13 +889,13 @@ mod cap_family_tests {
         assert_eq!((m.volts, m.cap_uf), (16.0, 10.0));
         assert!(f.cases(16.0, 10.0).iter().any(|x| x.name == "T491B106K016AT"));
         // the drums: a pair the family makes goes to that part in the same case if there is one, a pair it does not make nowhere
-        assert_eq!(cap_family_pick(f, m, 16.0, 10.0), None, "the part it is");
-        let to = cap_family_pick(f, m, 25.0, 4.7).expect("4.7 µF 25 V is made");
+        assert_eq!(cap_family_pick(f, m, &m.size, 16.0, 10.0), None, "the part it is");
+        let to = cap_family_pick(f, m, &m.size, 25.0, 4.7).expect("4.7 µF 25 V is made");
         let (_, x) = part_lib::capfamily::member(&to).unwrap();
         assert_eq!((x.volts, x.cap_uf), (25.0, 4.7));
         let big = *f.all_caps().last().unwrap();
         let low = f.voltages()[f.voltages().len() - 1];
-        assert!(!f.caps(low).contains(&big) && cap_family_pick(f, m, low, big).is_none(), "the largest capacitance at the highest voltage is not made");
+        assert!(!f.caps(low).contains(&big) && cap_family_pick(f, m, &m.size, low, big).is_none(), "the largest capacitance at the highest voltage is not made");
     }
 }
 

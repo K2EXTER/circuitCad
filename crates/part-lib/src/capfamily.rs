@@ -59,6 +59,17 @@ impl Family {
         self.members.iter().filter(|m| m.volts == volts && m.cap_uf == cap_uf).collect()
     }
 
+    /// Every case of the family, smallest first (by the numbers in the size: the metric code in brackets, else φD × L).
+    pub fn all_sizes(&self) -> Vec<String> {
+        let mut s: Vec<&str> = self.members.iter().map(|m| m.size.as_str()).collect();
+        s.sort_by(|a, b| {
+            let (ka, kb) = (size_key(a), size_key(b));
+            ka.iter().zip(&kb).map(|(x, y)| x.total_cmp(y)).find(|o| o.is_ne()).unwrap_or(ka.len().cmp(&kb.len())).then(a.cmp(b))
+        });
+        s.dedup();
+        s.into_iter().map(String::from).collect()
+    }
+
     /// The part at the voltage and capacitance nearest to the asked ones, in the same case if it has one (for a turn of the
     /// voltage that the capacitance does not come in).
     pub fn nearest(&self, volts: f64, cap_uf: f64, size: &str) -> Option<&Member> {
@@ -124,6 +135,12 @@ pub fn volt_text(v: f64) -> String {
     format!("{}V", num(v))
 }
 
+/// The numbers a case is ordered by: those in brackets ("0603 (1608)" → 1608, "B (3528)" → 3528), else all ("φ8 × 11.5" → 8, 11.5).
+fn size_key(size: &str) -> Vec<f64> {
+    let inner = size.split_once('(').map_or(size, |(_, r)| r);
+    inner.split(|c: char| !(c.is_ascii_digit() || c == '.')).filter_map(|t| t.parse().ok()).collect()
+}
+
 fn num(x: f64) -> String {
     let s = format!("{x:.3}");
     s.trim_end_matches('0').trim_end_matches('.').to_string()
@@ -164,6 +181,23 @@ mod tests {
             for m in &f.members {
                 assert!(elcap::is_e6(m.cap_uf) || f.kind == "タンタル" || elcap::Series::named(&f.series).is_some_and(|s| s.bundle.iter().any(|b| b.eq_ignore_ascii_case(&m.name))), "{} {}", m.name, m.cap_uf);
             }
+        }
+    }
+
+    #[test]
+    fn sizes_go_from_small_to_large() {
+        for (shuffled, sorted) in [
+            (vec!["φ10 × 12.5", "φ8 × 11.5", "φ8 × 10.5"], vec!["φ8 × 10.5", "φ8 × 11.5", "φ10 × 12.5"]),
+            (vec!["1206 (3216)", "0603 (1608)", "0402 (1005)"], vec!["0402 (1005)", "0603 (1608)", "1206 (3216)"]),
+            (vec!["B (3528)", "A (3216)", "D (7343)"], vec!["A (3216)", "B (3528)", "D (7343)"]),
+        ] {
+            let members = shuffled.iter().map(|s| Member { name: s.to_string(), volts: 16.0, cap_uf: 1.0, size: s.to_string() }).collect();
+            let f = Family { maker: String::new(), series: String::new(), kind: "電解", feature: String::new(), default: String::new(), members };
+            assert_eq!(f.all_sizes(), sorted);
+        }
+        for f in bundled() {
+            let s = f.all_sizes();
+            assert!(f.members.iter().all(|m| s.contains(&m.size)), "{}", f.series);
         }
     }
 
