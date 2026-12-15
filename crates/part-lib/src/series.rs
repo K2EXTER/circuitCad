@@ -60,6 +60,10 @@ pub struct Listed {
 pub struct SeriesDef {
     /// The series' name as the maker writes it ("ERJ-3EKF").
     pub series: String,
+    /// The name the maker sells the series under in other sizes or powers ("ERJ" for ERJ-1GJF … ERJ-6ENF): the library shows
+    /// them as one row and picks the size on a drum. Empty for a series alone.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub line: String,
     pub maker: String,
     pub category: String,
     /// One line: kind, tolerance, size.
@@ -179,6 +183,35 @@ pub fn member(name: &str) -> Option<(&'static SeriesDef, f64)> {
         m
     });
     index.get(name).map(|&(k, v)| (&bundled()[k], v))
+}
+
+/// The bundled series of the same line as `s` (`SeriesDef::line`), smallest first (by rated power, then size); `s` alone when it
+/// has no line.
+pub fn siblings(s: &SeriesDef) -> Vec<&'static SeriesDef> {
+    let mut v: Vec<&SeriesDef> = bundled().iter().filter(|x| if s.line.is_empty() { x.series == s.series } else { x.line == s.line && x.maker == s.maker }).collect();
+    v.sort_by(|a, b| a.p_max.total_cmp(&b.p_max).then(a.size.cmp(&b.size)));
+    v
+}
+
+/// The series that stands for its line in the library list until another size is picked: the 0603 one, else the smallest.
+pub fn line_default(s: &SeriesDef) -> &'static SeriesDef {
+    let v = siblings(s);
+    v.iter().find(|x| x.size == "0603").or(v.first()).copied().unwrap_or_else(|| by_name(&s.series).expect("a bundled series"))
+}
+
+impl SeriesDef {
+    /// The series' size as its line's drum shows it: the size ("0603"), or the rated power ("5W") when the line's sizes are not
+    /// told apart by the size (the SQP cement resistors are all "リード線").
+    pub fn size_label(&self) -> String {
+        let v = siblings(self);
+        let same = v.iter().filter(|x| x.size == self.size).count() > 1;
+        if same || self.size.is_empty() {
+            let p = format!("{:.3}", self.p_max);
+            format!("{}W", p.trim_end_matches('0').trim_end_matches('.'))
+        } else {
+            self.size.clone()
+        }
+    }
 }
 
 /// A bundled series by its name ("ERJ-3EKF", any case).
@@ -516,9 +549,11 @@ pub fn decade_label(decade: i32) -> String {
     let unit = match decade {
         d if d >= 6 => ("M", d - 6),
         d if d >= 3 => ("k", d - 3),
+        // below 1 Ω (shunts and cement resistors from 10 mΩ): ×0.1, ×0.01
+        d if d < 0 => return format!("×0.{}1", "0".repeat((-d - 1) as usize)),
         d => ("", d),
     };
-    format!("×{}{}", 10u32.pow(unit.1.max(0) as u32), unit.0)
+    format!("×{}{}", 10u32.pow(unit.1 as u32), unit.0)
 }
 
 /// `m` (the mantissa times 100) times 10^`exp`, rounded to the digits it has.
@@ -624,6 +659,22 @@ mod tests {
 
     fn erj() -> &'static SeriesDef {
         by_name("ERJ-3EKF").unwrap()
+    }
+
+    #[test]
+    fn a_line_holds_its_sizes_small_to_large() {
+        let names = |s: &SeriesDef| siblings(s).iter().map(|x| x.size_label()).collect::<Vec<_>>();
+        assert_eq!(names(erj()), ["0201", "0402", "0603", "0805"]);
+        assert_eq!(line_default(by_name("ERJ-6ENF").unwrap()).series, "ERJ-3EKF");
+        // the cement resistors are all leaded: told apart by their power
+        assert_eq!(names(by_name("SQP500").unwrap()), ["2W", "3W", "5W", "7W", "10W"]);
+        // a series alone
+        assert_eq!(names(by_name("CF1/4").unwrap()).len(), 1);
+        // every series of a line by one maker, and its default in it
+        for s in bundled() {
+            assert!(siblings(s).iter().any(|x| x.series == s.series), "{}", s.series);
+            assert!(siblings(s).iter().any(|x| x.series == line_default(s).series), "{}", s.series);
+        }
     }
 
     #[test]
@@ -988,6 +1039,9 @@ mod tests {
         assert_eq!(decade_label(3), "×1k");
         assert_eq!(decade_label(5), "×100k");
         assert_eq!(decade_label(6), "×1M");
+        assert_eq!(decade_label(0), "×1");
+        assert_eq!(decade_label(-1), "×0.1");
+        assert_eq!(decade_label(-2), "×0.01");
         assert_eq!(mantissas(false).len(), 24);
         assert_eq!(mantissas(true).len(), 114);
         let s = by_name("ERJ-6ENF").unwrap();

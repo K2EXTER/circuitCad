@@ -120,12 +120,22 @@ impl SchEditor {
             }
         }
         // a series (one part per value) counts as one part and shows as one row: the chosen value's part, else its default value's
-        let chosen_series = self.place_lib.and_then(|k| self.library.get(k)).and_then(|d| part_lib::series::member(&d.name)).map(|(x, _)| x.series.clone());
+        // and a line of series in several sizes (Panasonic ERJ) as one row too: the chosen size's, else the line's default size
+        let chosen_series = self.place_lib.and_then(|k| self.library.get(k)).and_then(|d| part_lib::series::member(&d.name)).map(|(x, _)| x);
         let chosen_family = self.place_lib.and_then(|k| self.library.get(k)).and_then(|d| part_lib::capfamily::member(&d.name)).map(|(x, _)| x.series.clone());
         let reps: Vec<usize> = part_lib::series::bundled()
             .iter()
             .zip(&index.series_defaults)
-            .filter_map(|(s, &default)| if chosen_series.as_deref() == Some(s.series.as_str()) { self.place_lib } else { default })
+            .filter_map(|(s, &default)| {
+                let line_chosen = chosen_series.is_some_and(|c| !s.line.is_empty() && c.line == s.line && c.maker == s.maker);
+                if chosen_series.is_some_and(|c| c.series == s.series) {
+                    self.place_lib
+                } else if line_chosen || part_lib::series::line_default(s).series != s.series {
+                    None
+                } else {
+                    default
+                }
+            })
             .chain(
                 part_lib::capfamily::bundled()
                     .iter()
@@ -302,7 +312,7 @@ impl SchEditor {
                         }
                     });
                     if let Some((s, v)) = member {
-                        switch_to = series_value_ui(ui, s, v, &mut self.series_value).map(|v| s.part_name(v));
+                        switch_to = series_value_ui(ui, s, v, &mut self.series_value);
                     }
                     if let Some((f, m)) = family {
                         switch_to = cap_family_ui(ui, f, m, &d.description);
@@ -613,19 +623,10 @@ fn cap_family_ui(ui: &mut egui::Ui, f: &part_lib::capfamily::Family, m: &part_li
             });
         }
     });
-    // the drums show the value: a choice the family does not make has a yellow frame on its drum and a short line, the whole in the hover
+    // the drums show the value, and a choice the family does not make only the yellow frame of its drum (the drum's hover says
+    // what the faint rows are)
     let (v, c) = (volts[vi], caps[ci]);
     let size = sizes.get(si).cloned().unwrap_or_default();
-    let missing = if !f.caps(v).contains(&c) {
-        Some(i18n::trf!("{} の {} は作られていません。黄色の枠のドラムを、濃い行まで回してください", volt_text(v), cap_text(c)))
-    } else if sizes.len() > 1 && !f.cases(v, c).iter().any(|x| x.size == size) {
-        Some(i18n::trf!("{} {} の {} は作られていません。黄色の枠のドラムを、濃い行まで回してください", cap_text(c), volt_text(v), size))
-    } else {
-        None
-    };
-    if let Some(why) = missing {
-        ui.colored_label(crate::theme::warn(), i18n::tr("設定なし")).on_hover_text(why);
-    }
     if (v, c) != (sel.0, sel.1) || size != sel.2 {
         // a turn of the voltage or capacitance keeps the case if it is made there; a turn of the case goes only to that case
         let x = if (v, c) != (sel.0, sel.1) { cap_family_pick(f, m, &size, v, c) } else { f.cases(v, c).iter().find(|x| x.size == size).map(|x| x.name.clone()).filter(|x| *x != m.name) };
@@ -660,21 +661,24 @@ fn quality_tip(q: &str) -> &'static str {
     }
 }
 
-/// The value of a series part on the library card: a drum roll of two wheels, the significant figures (E24, or E24 and E96) and the
-/// decade (×10 … ×1M, as the colour code reads it), with a field to type the value for those who know it. Returns the series' value
-/// to switch to (the part with that part number becomes the chosen one).
-fn series_value_ui(ui: &mut egui::Ui, s: &part_lib::series::SeriesDef, now: f64, text: &mut String) -> Option<f64> {
+/// The value of a series part on the library card: a drum roll of three wheels, the significant figures (E24, or E24 and E96), the
+/// decade (×10 … ×1M, as the colour code reads it) and the size (the series of its line, `series::siblings`), with a field to type
+/// the value for those who know it. The part number is on the card's top line only. Returns the part to switch to.
+fn series_value_ui(ui: &mut egui::Ui, s: &part_lib::series::SeriesDef, now: f64, text: &mut String) -> Option<String> {
+    series_value_drums(ui, s, now, text).map(|(x, v)| x.part_name(v))
+}
+
+fn series_value_drums(ui: &mut egui::Ui, s: &part_lib::series::SeriesDef, now: f64, text: &mut String) -> Option<(&'static part_lib::series::SeriesDef, f64)> {
     use part_lib::series::{compose, decade_label, mantissas, ohms_text, split};
+    let here = part_lib::series::by_name(&s.series)?;
     let mut switch = None;
     if !s.list.is_empty() {
         // a series made only in listed values (ROHM GMR50, 5 mΩ to 220 mΩ): a button for each instead of the drums
-        ui.label(egui::RichText::new(format!("{}Ω", ohms_text(now))).size(18.0).strong());
-        ui.small(s.part_name(now));
         ui.horizontal_wrapped(|ui| {
             for v in s.values() {
                 let on = (v / now - 1.0).abs() < 1e-9;
                 if ui.selectable_label(on, format!("{}Ω", ohms_text(v))).on_hover_text(s.part_name(v)).clicked() && !on {
-                    switch = Some(v);
+                    switch = Some((here, v));
                     *text = ohms_text(v);
                 }
             }
@@ -686,11 +690,15 @@ fn series_value_ui(ui: &mut egui::Ui, s: &part_lib::series::SeriesDef, now: f64,
         }
         return switch;
     }
-    let id = ui.make_persistent_id(("series_drum", &s.series));
-    // the drums keep their own (figures, decade): a turn to a value the series does not make leaves the part as it was, and the
-    // drum stays there until it is turned on. They start again from the part when the part changes from elsewhere.
+    // the drums of a line share one place, so a turn of the size keeps the figures and the decade
+    let sizes = part_lib::series::siblings(s);
+    let line = if s.line.is_empty() { s.series.clone() } else { format!("{} {}", s.maker, s.line) };
+    let id = ui.make_persistent_id(("series_drum", &line));
+    // the drums keep their own (figures, decade, size): a turn to a value or size not made leaves the part as it was, and the
+    // drum stays there (its frame yellow) until it is turned on. They start again from the part when the part changes from elsewhere.
     let (m_now, d_now) = split(now);
-    let mut sel: (u16, i32, f64) = ui.data(|d| d.get_temp(id)).filter(|&(_, _, last): &(u16, i32, f64)| last == now).unwrap_or((m_now, d_now, now));
+    type Sel = (u16, i32, String, String, f64);
+    let mut sel: Sel = ui.data(|d| d.get_temp(id)).filter(|x: &Sel| x.3 == s.series && x.4 == now).unwrap_or((m_now, d_now, s.series.clone(), s.series.clone(), now));
     let fine_id = id.with("fine");
     // a series made only in E24 (KOA CF) has no fine values to offer
     let has_e96 = s.values.sets.iter().any(|x| x == "E96");
@@ -699,53 +707,62 @@ fn series_value_ui(ui: &mut egui::Ui, s: &part_lib::series::SeriesDef, now: f64,
     let decades = s.decades();
     let mut mi = figures.iter().position(|&m| m >= sel.0).unwrap_or(figures.len() - 1);
     let mut di = decades.iter().position(|&d| d == sel.1).unwrap_or(0);
+    let mut si = sizes.iter().position(|x| x.series == sel.2).unwrap_or(0);
+    let turned = |si: usize| sizes.get(si).copied().unwrap_or(here);
     ui.horizontal(|ui| {
+        let at = turned(si);
         let labels: Vec<String> = figures.iter().map(|&m| trim_figure(m)).collect();
-        let usable: Vec<bool> = figures.iter().map(|&m| s.makes(compose(m, sel.1))).collect();
+        let usable: Vec<bool> = figures.iter().map(|&m| at.makes(compose(m, sel.1))).collect();
         crate::widgets::drum(ui, id.with("figures"), &labels, &usable, &mut mi, 58.0)
-            .on_hover_text(i18n::tr("有効数字 (カラーコードの 1・2 本目、E96 なら 3 本目まで)。ホイール・上下のドラッグ・上下の行のクリックで回します"));
+            .on_hover_text(i18n::tr("有効数字 (カラーコードの 1・2 本目、E96 なら 3 本目まで)。薄い行は、この大きさでは作られていない値。ホイール・上下のドラッグ・上下の行のクリックで回します"));
         let labels: Vec<String> = decades.iter().map(|&d| decade_label(d)).collect();
-        let usable: Vec<bool> = decades.iter().map(|&d| s.makes(compose(figures[mi], d))).collect();
+        let usable: Vec<bool> = decades.iter().map(|&d| at.makes(compose(figures[mi], d))).collect();
         crate::widgets::drum(ui, id.with("decades"), &labels, &usable, &mut di, 64.0)
-            .on_hover_text(i18n::tr("桁 (カラーコードの乗数の帯)。有効数字 × 桁 が抵抗値です"));
-        ui.vertical(|ui| {
+            .on_hover_text(i18n::trf!("桁 (カラーコードの乗数の帯)。有効数字 × 桁 が抵抗値です。薄い行は作られていない値 ({})", at.range_text()));
+        if sizes.len() > 1 {
             let v = compose(figures[mi], decades[di]);
-            ui.label(egui::RichText::new(format!("{}Ω", ohms_text(v).replace("Meg", "M"))).size(18.0).strong());
-            if s.makes(v) {
-                ui.small(s.part_name(v));
-                if let Some(bands) = s.outline.as_ref().and_then(|o| o.color_code.as_ref()).and_then(|c| c.bands_for(v)) {
-                    color_code_ui(ui, &bands);
-                }
-            } else {
-                ui.colored_label(crate::theme::warn(), i18n::trf!("{} にはありません ({})", s.series, s.range_text()));
-            }
-            if has_e96 && ui.checkbox(&mut fine, i18n::tr("細かい値 (E96)")).on_hover_text(i18n::tr("有効数字の輪に E96 (1 桁に 96 個、±1 % の抵抗によくある並び) も入れます。外すと E24 (1 桁に 24 個) だけ")).changed() {
-                ui.data_mut(|d| d.insert_temp(fine_id, fine));
-            }
-        });
+            let labels: Vec<String> = sizes.iter().map(|x| x.size_label()).collect();
+            let usable: Vec<bool> = sizes.iter().map(|x| x.makes(v)).collect();
+            crate::widgets::drum(ui, id.with("sizes"), &labels, &usable, &mut si, 64.0).on_hover_text(i18n::trf!(
+                "大きさ ({})。同じ値でも、大きいほど電力を多く流せます (いまは {} W)。薄い行は、その大きさでは作られていない値",
+                sizes.iter().map(|x| x.series.as_str()).collect::<Vec<_>>().join("・"),
+                turned(si).p_max
+            ));
+        }
+        let v = compose(figures[mi], decades[di]);
+        if let Some(bands) = turned(si).outline.as_ref().and_then(|o| o.color_code.as_ref()).and_then(|c| c.bands_for(v))
+            && turned(si).makes(v)
+        {
+            ui.vertical(|ui| color_code_ui(ui, &bands));
+        }
     });
     // E96 turned off on a value that only E96 has: the nearest E24 value
     let mut figure = figures[mi];
     if !fine && !part_lib::series::E24.contains(&figure) {
         figure = *part_lib::series::E24.iter().min_by_key(|&&x| (x as i32 - figure as i32).abs()).unwrap_or(&100);
     }
-    let picked = (figure, decades[di]);
+    let at = turned(si);
+    let picked = (figure, decades[di], at.series.clone());
     let v = compose(picked.0, picked.1);
-    if (picked.0, picked.1) != (sel.0, sel.1) {
-        sel = (picked.0, picked.1, now);
-        if s.makes(v) && (v / now - 1.0).abs() > 1e-9 {
-            switch = Some(v);
+    if (picked.0, picked.1, &picked.2) != (sel.0, sel.1, &sel.2) {
+        sel = (picked.0, picked.1, picked.2, s.series.clone(), now);
+        if at.makes(v) && ((v / now - 1.0).abs() > 1e-9 || at.series != s.series) {
+            switch = Some((at, v));
             *text = ohms_text(v);
-            // the part becomes `v` next frame: the drums stay where they are
-            sel.2 = v;
+            // the part becomes `v` of `at` next frame: the drums stay where they are
+            sel.3 = at.series.clone();
+            sel.4 = v;
         }
     }
     ui.data_mut(|d| d.insert_temp(id, sel));
-    // typing the value: for those who know it
+    // typing the value: for those who know it; E96 beside it, short
     ui.horizontal(|ui| {
         ui.small(i18n::tr("値を打つ"));
         ui.add(egui::TextEdit::singleline(text).desired_width(70.0))
             .on_hover_text(i18n::trf!("{} の値を入れると、その型番に切り替わります (例: 4.7k、4k7、220、1M)", s.range_text()));
+        if has_e96 && ui.checkbox(&mut fine, "E96").on_hover_text(i18n::tr("細かい値: 有効数字のドラムに E96 (1 桁に 96 個、±1 % の抵抗によくある並び) も入れます。外すと E24 (1 桁に 24 個) だけ")).changed() {
+            ui.data_mut(|d| d.insert_temp(fine_id, fine));
+        }
     });
     match part_lib::series::parse_ohms(text) {
         None => {
@@ -756,7 +773,7 @@ fn series_value_ui(ui: &mut egui::Ui, s: &part_lib::series::SeriesDef, now: f64,
         Some(v) => match s.nearest(v) {
             Some((x, true)) => {
                 if switch.is_none() && (x / now - 1.0).abs() > 1e-9 {
-                    switch = Some(x);
+                    switch = Some((here, x));
                 }
             }
             _ => {
@@ -766,7 +783,7 @@ fn series_value_ui(ui: &mut egui::Ui, s: &part_lib::series::SeriesDef, now: f64,
                     for x in [lo, hi].into_iter().flatten() {
                         if ui.small_button(ohms_text(x)).on_hover_text(s.part_name(x)).clicked() {
                             *text = ohms_text(x);
-                            switch = Some(x);
+                            switch = Some((here, x));
                         }
                     }
                 });
