@@ -1361,6 +1361,51 @@ pub fn finished(board: &Board) -> Option<Finished> {
     finished_with(board, true)
 }
 
+/// A copy of the board without the stubs on pads, when it has any: a track shorter than it is wide that lies wholly on one pad, with one end
+/// that nothing else touches and the other joined only to tracks that end on the same pad. A route that stopped at the pad's edge and was
+/// drawn on a few hundredths of a mm to a point on the pad leaves one (0.07 mm slanting off a 1.1 mm track): its round end and the joint's
+/// stuck out of the pad, and the joint kept the cut at the pad's far face (`pad_clip`) and the flat end (`flat_ends`) off the track. The
+/// pad still joins the track to the rest, so the stub is only copper; without it the track's end is free and is finished as any other.
+fn drop_pad_stubs(board: &Board) -> Option<Board> {
+    const TOUCH: f64 = 1e-3;
+    let on_pad = |side: Side, p: Point| {
+        board.pads.iter().position(|q| (q.drill.is_some() || q.side == side) && q.shape.contains(p.x - q.pos.x, p.y - q.pos.y, 0.0))
+    };
+    let touching = |k: usize, p: Point| -> Vec<usize> {
+        let t = &board.tracks[k];
+        (0..board.tracks.len()).filter(|&m| m != k && board.tracks[m].side == t.side && (board.tracks[m].a.dist(p) < TOUCH || board.tracks[m].b.dist(p) < TOUCH)).collect()
+    };
+    let via_at = |p: Point| board.vias.iter().any(|v| v.pos.dist(p) < v.diameter / 2.0);
+    let stub = |k: usize| {
+        let t = &board.tracks[k];
+        if t.a.dist(t.b) >= t.width {
+            return false;
+        }
+        let Some(pad) = on_pad(t.side, t.a) else { return false };
+        if on_pad(t.side, t.b) != Some(pad) {
+            return false;
+        }
+        [(t.a, t.b), (t.b, t.a)].into_iter().any(|(free, joint)| {
+            let others = touching(k, joint);
+            touching(k, free).is_empty()
+                && !via_at(free)
+                && !others.is_empty()
+                && others.iter().all(|&m| {
+                    let u = &board.tracks[m];
+                    let end = if u.a.dist(joint) < TOUCH { u.a } else { u.b };
+                    on_pad(u.side, end) == Some(pad) && u.a.dist(u.b) >= u.width
+                })
+        })
+    };
+    let drop: Vec<usize> = (0..board.tracks.len()).filter(|&k| stub(k)).collect();
+    if drop.is_empty() {
+        return None;
+    }
+    let mut b = board.clone();
+    b.tracks = board.tracks.iter().enumerate().filter(|(k, _)| !drop.contains(k)).map(|(_, t)| t.clone()).collect();
+    Some(b)
+}
+
 /// [`finished`] with the whole board checked for every edit that is tried on its own (what it was before).
 #[cfg(test)]
 pub(crate) fn finished_slow(board: &Board) -> Option<Finished> {
@@ -1371,6 +1416,8 @@ fn finished_with(board: &Board, fast: bool) -> Option<Finished> {
     if !finish_active(board) {
         return None;
     }
+    let without_stubs = drop_pad_stubs(board);
+    let board = without_stubs.as_ref().unwrap_or(board);
     let conn = crate::drc::connectivity(board);
     // the live version of every edit: the polygon, and the tracks that go with it. A polygon is used only where the
     // other copper keeps its distance from it.

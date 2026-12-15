@@ -872,3 +872,27 @@ fn a_track_beside_another_into_the_same_pad_still_gets_its_neck() {
     }
     assert!(ratsnest(&f.board).is_empty());
 }
+
+/// A route that stopped at (6.65, 17.25) on an inductor's pad (0.8 x 2.7 at (6.6, 16.5)) and was drawn on 0.07 mm slanting to (6.6, 17.3), all
+/// 1.1 mm wide (a real board): the stub is dropped, and the track's end is cut back at the pad's far face like any other, so nothing sticks
+/// out past the pad's left face (x = 6.2).
+#[test]
+fn a_tiny_stub_on_a_pad_does_not_keep_the_round_end_sticking_out() {
+    let mut b = Board::new("t", 40.0, 30.0);
+    let mut p = Pad::new(Point::new(6.6, 16.5), PadShape::RoundRect { w: 0.8, h: 2.7, r: 0.25 }, None, Side::Top);
+    p.net = "A".into();
+    b.pads.push(p);
+    pad_sized(&mut b, 9.0, 17.25, "A", 1.1);
+    b.tracks.push(trk((9.0, 17.25), (6.65, 17.25), 1.1));
+    b.tracks.push(trk((6.65, 17.25), (6.6, 17.3), 1.1));
+    let f = finished(&b).unwrap();
+    let leftmost = f.board.tracks.iter().map(|t| t.a.x.min(t.b.x) - t.width / 2.0).fold(f64::MAX, f64::min);
+    assert!(leftmost >= 6.2 - 1e-6, "the round end reaches x = {leftmost:.3}, past the pad's left face at 6.2");
+    let patch_left = f.patches.iter().flat_map(|p| p.outline.iter()).map(|q| q.x).fold(f64::MAX, f64::min);
+    assert!(patch_left >= 6.2 - 1e-6, "a patch reaches x = {patch_left:.3}");
+    assert!(ratsnest(&f.board).is_empty());
+    // a stub with a free end that is not on a pad, or that joins a track ending off the pad, is kept
+    let mut c = b.clone();
+    c.tracks[1] = trk((6.65, 17.25), (6.6, 17.9), 1.1);
+    assert_eq!(finished(&c).unwrap().board.tracks.iter().filter(|t| t.a == Point::new(6.6, 17.9) || t.b == Point::new(6.6, 17.9)).count(), 1);
+}
