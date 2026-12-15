@@ -9,7 +9,8 @@
 //!
 //! A series whose data sheet has no per-part curves (KYOCERA AVX KGM, `mlccs/KGM.mlcc.json`; TDK's commercial C series,
 //! `mlccs/C.mlcc.json`, from its catalog's capacitance range table) is made from its
-//! capacitance table only: stand-in ESR and ESL, no DC bias (`no_bias`), and the maker's notice (`notice`) and where to
+//! capacitance table only: its rows leave out `z_min_mohm` and `f0_mhz` and take the stand-in ESR and ESL of `standin`
+//! (from the bundled GRM rows), no DC bias (`no_bias`), and the maker's notice (`notice`) and where to
 //! get the maker's model (`model_hint`) in each part. KYOCERA and 京セラ are registered trademarks of KYOCERA
 //! Corporation; those parts are circuitCad's own models from the published data sheet's numbers, not KYOCERA's and not
 //! covered by any KYOCERA warranty.
@@ -108,8 +109,11 @@ pub struct Row {
     pub volts: f64,
     /// Length, width, thickness as printed ("1.6±0.2").
     pub dims: [String; 3],
-    /// The lowest |Z| (the self-resonance, mΩ) and its frequency (MHz).
+    /// The lowest |Z| (the self-resonance, mΩ) and its frequency (MHz). Both 0 (left out) in a series made from a
+    /// capacitance table only: `make_row` takes the stand-in of `standin`.
+    #[serde(skip_serializing_if = "is_zero")]
     pub z_min_mohm: f64,
+    #[serde(skip_serializing_if = "is_zero")]
     pub f0_mhz: f64,
     /// The capacitance change at 25, 50 and 100 % of the rated voltage (%), empty for C0G.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -144,6 +148,53 @@ impl Row {
         }
         t.strip_suffix("pF").and_then(|p| p.trim().parse::<f64>().ok()).map(|x| x / self.cap_pf)
     }
+}
+
+fn is_zero(x: &f64) -> bool {
+    *x == 0.0
+}
+
+/// The stand-in ESR and ESL of a row whose maker gives no per-part curve (KGM, TDK C), from the bundled GRM rows: ESL
+/// the median of the GRM rows of its size, ESR a power law of the capacitance (a straight line through log ESR and log C)
+/// fitted to the GRM rows of its class (C0G and CH, or the rest). Returns the ESR (mΩ) and the self-resonance (MHz) that
+/// ESL makes with the capacitance, both to three figures; None for a size GRM has no row of.
+pub fn standin(size: &str, diel: &str, cap_pf: f64) -> Option<(f64, f64)> {
+    struct Fit {
+        esl_nh: Vec<(String, f64)>,
+        /// (A, k): ESR = A mΩ × C[pF]^k, for class 1 and class 2
+        esr: [(f64, f64); 2],
+    }
+    static FIT: std::sync::OnceLock<Fit> = std::sync::OnceLock::new();
+    let class1 = |d: &str| matches!(d, "C0G" | "CH" | "NP0");
+    let fit = FIT.get_or_init(|| {
+        let grm: Series = serde_json::from_str(include_str!("../mlccs/GRM.mlcc.json")).expect("bundled GRM table");
+        let mut sizes: Vec<String> = grm.rows.iter().map(|r| r.size.clone()).collect();
+        sizes.sort();
+        sizes.dedup();
+        let esl_nh = sizes
+            .into_iter()
+            .map(|z| {
+                let mut v: Vec<f64> = grm.rows.iter().filter(|r| r.size == z).map(Row::esl_nh).collect();
+                v.sort_by(f64::total_cmp);
+                let n = v.len();
+                let median = if n % 2 == 1 { v[n / 2] } else { (v[n / 2 - 1] + v[n / 2]) / 2.0 };
+                (z, median)
+            })
+            .collect();
+        let line = |one: bool| {
+            let pts: Vec<(f64, f64)> = grm.rows.iter().filter(|r| class1(&r.diel) == one).map(|r| (r.cap_pf.ln(), r.z_min_mohm.ln())).collect();
+            let n = pts.len() as f64;
+            let (mx, my) = (pts.iter().map(|p| p.0).sum::<f64>() / n, pts.iter().map(|p| p.1).sum::<f64>() / n);
+            let k = pts.iter().map(|p| (p.0 - mx) * (p.1 - my)).sum::<f64>() / pts.iter().map(|p| (p.0 - mx).powi(2)).sum::<f64>();
+            ((my - k * mx).exp(), k)
+        };
+        Fit { esl_nh, esr: [line(true), line(false)] }
+    });
+    let esl = fit.esl_nh.iter().find(|(z, _)| z == size)?.1 * 1e-9;
+    let (a, k) = fit.esr[if class1(diel) { 0 } else { 1 }];
+    let three = |x: f64| format!("{x:.2e}").parse::<f64>().unwrap_or(x);
+    let f0 = 1.0 / (2.0 * std::f64::consts::PI * (esl * cap_pf * 1e-12).sqrt()) / 1e6;
+    Some((three(a * cap_pf.powf(k)), three(f0)))
 }
 
 /// E6 values (1, 1.5, 2.2, 3.3, 4.7, 6.8 times a power of ten).
@@ -320,6 +371,15 @@ pub fn cap_text(pf: f64) -> String {
 /// A part of a row.
 pub fn make_row(s: &Series, r: &Row) -> Result<PartDef, String> {
     let err = |what: &str| format!("{}: {what}", r.part);
+    // a row without its own |Z|: the stand-in from GRM
+    let filled;
+    let r = if r.z_min_mohm > 0.0 && r.f0_mhz > 0.0 {
+        r
+    } else {
+        let (z, f0) = standin(&r.size, &r.diel, r.cap_pf).ok_or_else(|| err(&format!("ESR・ESL の目安を出せません (同梱の GRM に大きさ {} の行がありません)", r.size)))?;
+        filled = Row { z_min_mohm: z, f0_mhz: f0, ..r.clone() };
+        &filled
+    };
     let size = s.size(&r.size).ok_or_else(|| err(&format!("大きさ {} がシリーズの表 (sizes) にありません", r.size)))?;
     let land = s.land(r).ok_or_else(|| err(&format!("寸法の許容差 ±{} mm に合うランドが {} の表にありません", g(r.dim_tol()), r.size)))?;
     let tol = r.tol_frac().ok_or_else(|| err(&format!("許容差「{}」が読めません", r.tol)))?;
@@ -537,6 +597,28 @@ mod tests {
         assert!(sim.text.contains("C1 n_c 2 100n\n") && !sim.text.contains("atan"), "{}", sim.text);
         assert!(p.description.contains("TDK 株式会社の登録商標") && sim.limits.join("\n").contains("TDK の公式の提供物ではなく"), "{}", p.description);
         assert_eq!(make(&s, "C5750X7R1H106K230KB").unwrap().footprint_name.as_deref(), Some("C_2220_Murata"));
+    }
+
+    /// A catalog-only series stores no |Z|: its parts take the stand-in from the GRM rows (ESL the median of the size,
+    /// ESR by class), the same for KGM and TDK C, and a size GRM lacks is an error, not a part without ESR.
+    #[test]
+    fn rows_without_their_own_impedance_take_the_grm_stand_in() {
+        let all = Series::bundled();
+        for (series, part, esr, f0) in [("KGM", "KGM55CR71H106K", 4.95, 1.69), ("C", "C1608X7R1H104K080AA", 35.8, 22.3), ("C", "C1608C0G1H101J080AA", 185.0, 706.0)] {
+            let s = all.iter().find(|s| s.series == series).unwrap();
+            assert_eq!((s.find(part).unwrap().z_min_mohm, s.find(part).unwrap().f0_mhz), (0.0, 0.0));
+            let p = make(s, part).unwrap();
+            let text = &p.sim.as_ref().unwrap().text;
+            assert!(p.description.contains(&format!("ESR 約 {} mΩ", g3(esr))) && p.description.contains(&format!("自己共振 約 {} MHz", g3(f0))), "{part}: {}", p.description);
+            assert!(text.contains(&format!("Resr 1 n_esr {}", crate::passive::eng(esr * 1e-3))), "{text}");
+        }
+        assert_eq!(standin("0402", "X7R", 1e5), standin("0402", "X5R", 1e5));
+        assert_ne!(standin("0402", "C0G", 1e3).unwrap().0, standin("0402", "X7R", 1e3).unwrap().0);
+        assert!(standin("0201", "X7R", 1e5).is_none());
+        let mut s = all.iter().find(|s| s.series == "C").unwrap().clone();
+        s.rows[0].size = "0201".into();
+        s.sizes[0].code = "0201".into();
+        assert!(make_row(&s, &s.rows[0]).unwrap_err().contains("目安を出せません"));
     }
 
     /// A curve of the model's own shape comes back with its a and V0.
