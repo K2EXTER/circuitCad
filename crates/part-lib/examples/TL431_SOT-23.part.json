@@ -1,6 +1,6 @@
 {
   "name": "TL431",
-  "category": "基準電圧",
+  "category": "電圧基準",
   "description": "TL431 可変シャント・レギュレータ(基準電圧 2.495V、SOT-23, ピン1=CATHODE 2=REF 3=ANODE)。REF が 2.495V になるようカソード電流が流れる。外付け抵抗の分圧で 2.5〜36V に設定。データシートの typ から作った等価モデル。ピン配置は必ずデータシートで確認",
   "prefix": "U",
   "footprint_name": "SOT-23",
