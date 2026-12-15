@@ -295,6 +295,7 @@ impl SheetView {
             d.selecting = false;
             let mut note = None;
             let mut axes = None;
+            let mut figure = None;
             if let Some(dest) = dest {
                 let figures = d.figures.get_or_insert_with(|| d.ds.figures());
                 let found = datasheet::figures::showing(figures, dest.curve());
@@ -309,6 +310,7 @@ impl SheetView {
                     }
                     d.page = hits[at].page;
                     axes = d.ds.figure_axes(found[at]);
+                    figure = Some((found[at].caption.clone(), found[at].area));
                     let n = hits.len();
                     d.search = Some(Search { queries: vec![], title: Some(dest.curve_name()), next_page: d.ds.page_count(), hits, current: Some(at), any_text: true, focus });
                     if n > 1 {
@@ -321,6 +323,9 @@ impl SheetView {
                 Some(g) if g.page == d.page && g.has_axes() => g.retarget(dest),
                 _ => {
                     let mut g = GraphReader::new(d.page, dest);
+                    if let Some((caption, area)) = &figure {
+                        g.set_figure(caption, *area);
+                    }
                     // the axes from the tick labels around the graph: one click on the curve is left; and the curve
                     // itself when its label (or being the only one) tells which
                     if let Some(a) = &axes {
@@ -366,6 +371,35 @@ impl SheetView {
         let Some(d) = self.doc.as_mut() else { return };
         let labels = datasheet::graph::number_labels(d.ds.words(d.page));
         let Some(mut g) = d.graph.take() else { return };
+        // fig=33 xgrid=1..10M ygrid=1..10k (「格子に目盛りを置く」, xlog=1 / ylog=1 first), legend=NAME (「凡例を読む」 and the
+        // curve of the entry whose name ends so): whole parts, their lists keep their commas
+        let mut grid = (String::new(), String::new(), String::new());
+        let mut legend_name = None;
+        for part in spec.split('|').skip(1) {
+            let (key, list) = part.split_once('=').unwrap_or((part, ""));
+            match key {
+                "fig" => grid.0 = list.into(),
+                "xgrid" => grid.1 = list.into(),
+                "ygrid" => grid.2 = list.into(),
+                "xlog" | "ylog" => g.set_log(key == "xlog", list == "1"),
+                "legend" => legend_name = Some(list.to_string()),
+                _ => {}
+            }
+        }
+        if !grid.1.is_empty() || !grid.2.is_empty() {
+            g.ask_grid(&grid.0, &grid.1, &grid.2);
+            if let Some(ask) = g.want_grid.take() {
+                d.answer_grid(&mut g, &ask);
+            }
+            if let Some(name) = legend_name {
+                d.answer_legend(&mut g);
+                if let Some(i) = g.legend().iter().position(|e| e.name.ends_with(name.as_str())) {
+                    d.answer_legend_curve(&mut g, i);
+                }
+            }
+            d.graph = Some(g);
+            return;
+        }
         for part in parts {
             let (key, list) = part.split_once('=').unwrap_or((part, ""));
             for item in list.split(',').filter(|s| !s.is_empty()) {
@@ -721,6 +755,21 @@ impl SheetView {
                 d.graph = None;
             }
         }
+        // 「格子に目盛りを置く」・「凡例を読む」・a legend entry's curve
+        if let Some(d) = self.doc.as_mut()
+            && let Some(mut g) = d.graph.take()
+        {
+            if let Some(ask) = g.want_grid.take() {
+                d.answer_grid(&mut g, &ask);
+            }
+            if std::mem::take(&mut g.want_legend) {
+                d.answer_legend(&mut g);
+            }
+            if let Some(i) = g.want_legend_curve.take() {
+                d.answer_legend_curve(&mut g, i);
+            }
+            d.graph = Some(g);
+        }
         // 「名前で選ぶ」: the curve the typed label names
         if let Some(d) = self.doc.as_mut()
             && let Some((text, pale, plot)) = d.graph.as_mut().and_then(|g| g.want_label.take().map(|t| (t, g.pale, g.plot())))
@@ -1057,6 +1106,79 @@ impl Opened {
             } else {
                 ui.ctx().set_cursor_icon(egui::CursorIcon::Crosshair);
             }
+        }
+    }
+
+    /// The page drawn at 4 pixels per point for finding curves (`snap`), drawn again for another page.
+    fn snap_page(&mut self, page: usize) -> Option<(&datasheet::PageImage, f32)> {
+        if self.snap.as_ref().is_none_or(|s| s.0 != page) {
+            let img = self.ds.render(page, 4.0).ok()?;
+            let k = img.width as f32 / self.ds.page_size(page)?.0;
+            self.snap = Some((page, img, k));
+        }
+        self.snap.as_ref().map(|s| (&s.1, s.2))
+    }
+
+    /// 「格子に目盛りを置く」: the figure (by its number, else the graph's area, else the whole page shown), its plot's
+    /// frame, and the ticks the values make on its grid (`datasheet::plot_read`); the page goes to the figure.
+    fn answer_grid(&mut self, g: &mut GraphReader, ask: &super::graph_reader::GridAsk) {
+        let found = if ask.fig.is_empty() {
+            let (w, h) = self.ds.page_size(self.page).unwrap_or((595.0, 842.0));
+            Ok((self.page, ask.area.filter(|_| g.page == self.page).unwrap_or(Rect { x0: 0.0, y0: 0.0, x1: w, y1: h })))
+        } else {
+            let figures = self.figures.get_or_insert_with(|| self.ds.figures());
+            datasheet::plot_read::figure(figures, &ask.fig).map(|f| (f.page, f.area)).ok_or_else(|| i18n::trf!("「Figure {}.」の見出しが見つかりません。図の番号を確かめてください (見出しが文字でない PDF では、ページを出して番号を空にします)", ask.fig))
+        };
+        let answer = found.and_then(|(page, area)| {
+            let (img, k) = self.snap_page(page).ok_or_else(|| i18n::tr("ページを描けませんでした").to_string())?;
+            let frame = datasheet::plot_read::plot_frame(img, k, area).ok_or_else(|| i18n::tr("図の枠 (上下と左右の線で囲んだ四角) が見つかりません。枠の無い図には使えないので、目盛りの線をクリックして値を入れてください").to_string())?;
+            let axis = |spec: &str, log: bool, across: bool| -> Result<Option<Vec<datasheet::graph::Tick>>, String> {
+                if spec.is_empty() {
+                    return Ok(None);
+                }
+                let lines = datasheet::plot_read::frame_lines(img, k, frame, across);
+                datasheet::plot_read::grid_ticks(&lines, spec, log, across).map(Some).map_err(|e| format!("{}: {e}", if across { i18n::tr("横軸") } else { i18n::tr("縦軸") }))
+            };
+            Ok((page, area, frame, axis(&ask.xs, ask.xlog, true)?, axis(&ask.ys, ask.ylog, false)?))
+        });
+        match answer {
+            Ok((page, area, frame, x, y)) => {
+                self.page = page;
+                self.jump = Some(area);
+                g.set_grid(page, frame, x, y);
+            }
+            Err(e) => g.fail(e),
+        }
+    }
+
+    /// 「凡例を読む」: the legend's entries in the plot's frame, with the names the figure draws read by the OCR (at two
+    /// sizes: each misses some small names).
+    fn answer_legend(&mut self, g: &mut GraphReader) {
+        let Some(frame) = g.plot() else { return };
+        let page = g.page;
+        let mut words = self.ds.words(page).to_vec();
+        for w in self.ds.drawn_words_at(page, frame, 4.0).into_iter().chain(self.ds.drawn_words_at(page, frame, 8.0)) {
+            let (cx, cy) = ((w.rect.x0 + w.rect.x1) / 2.0, (w.rect.y0 + w.rect.y1) / 2.0);
+            if !words.iter().any(|o| o.rect.x0 <= cx && cx <= o.rect.x1 && o.rect.y0 <= cy && cy <= o.rect.y1) {
+                words.push(w);
+            }
+        }
+        let Some((img, k)) = self.snap_page(page) else { return };
+        g.set_legend(datasheet::plot_read::legend(img, k, &words, frame));
+    }
+
+    /// A legend entry's curve read across the plot (`datasheet::plot_read::legend_curve`), its points taken.
+    fn answer_legend_curve(&mut self, g: &mut GraphReader, i: usize) {
+        let (Some(frame), Some(name)) = (g.plot(), g.legend_name(i)) else { return };
+        let entries = g.legend().to_vec();
+        let mut skip: Vec<Rect> = self.ds.words(g.page).iter().map(|w| w.rect).collect();
+        skip.extend(entries.iter().map(|e| Rect { x0: e.rect.x0 - 1.0, y0: e.rect.y0 - 1.0, x1: e.rect.x1 + 1.0, y1: e.rect.y1 + 1.0 }));
+        let Some((img, k)) = self.snap_page(g.page) else { return };
+        let path = datasheet::plot_read::legend_curve(img, k, frame, &skip, &entries, i);
+        if path.len() < 2 {
+            g.fail(i18n::trf!("「{}」の色の曲線が見つかりません (ほかの曲線の下に隠れているかもしれません)。曲線を直接クリックしてください", name));
+        } else {
+            g.auto_trace(path, &name);
         }
     }
 

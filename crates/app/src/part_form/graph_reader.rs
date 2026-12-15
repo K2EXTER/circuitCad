@@ -5,7 +5,9 @@
 //! `trace_pale`). 「名前で選ぶ」 takes the curve a label in the figure names, or a note's marker under it
 //! (`datasheet::pick::by_label`); 「表の値に寄せる」 moves the read curve onto a value of the table (a figure of the max
 //! curve set to the typ, `datasheet::graph::shifted`). A tick off the line of the others is told (`Axis::misplaced`). The
-//! arithmetic is `datasheet::graph`.
+//! arithmetic is `datasheet::graph`. For a graph whose numbers are pictures, 「格子に目盛りを置く」 sets both axes from the
+//! figure's number and the values printed at its grid, and 「凡例を読む」 lists the legend's curves to take one by its
+//! name (`datasheet::plot_read`; the window answers `want_grid`, `want_legend` and `want_legend_curve`).
 
 use datasheet::graph::{Axis, Graph, Tick, tick_value};
 use eframe::egui::{self, Color32};
@@ -222,6 +224,19 @@ impl ShiftInput {
     }
 }
 
+/// 「格子に目盛りを置く」 as asked: the figure's number (empty: the graph's area or the page shown) and the values printed
+/// at the grid's lines across and up (`datasheet::plot_read::grid_ticks`: a list, or `LO..HI`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct GridAsk {
+    pub fig: String,
+    pub xs: String,
+    pub ys: String,
+    pub xlog: bool,
+    pub ylog: bool,
+    /// The area of the graph the field's caption named (the plot's frame is looked for in it).
+    pub area: Option<datasheet::Rect>,
+}
+
 /// One axis as the person sets it: tick positions with the label text as typed or clicked.
 #[derive(Default)]
 struct AxisInput {
@@ -278,6 +293,18 @@ pub struct GraphReader {
     pub want_label: Option<String>,
     /// 「表の値に寄せる」.
     shift: ShiftInput,
+    /// 「格子に目盛りを置く」: the figure's number and the values printed at the grid across and up, as typed.
+    fig: String,
+    xgrid: String,
+    ygrid: String,
+    /// The area of the graph found by its caption, and the plot's frame once the grid set the axes.
+    pub area: Option<datasheet::Rect>,
+    frame: Option<datasheet::Rect>,
+    pub want_grid: Option<GridAsk>,
+    /// The legend's entries read (「凡例を読む」), and the requests the window answers.
+    legend: Vec<datasheet::plot_read::LegendEntry>,
+    pub want_legend: bool,
+    pub want_legend_curve: Option<usize>,
     msg: Option<(bool, String)>,
     out: Option<GraphOut>,
 }
@@ -301,13 +328,88 @@ impl GraphReader {
             label: String::new(),
             want_label: None,
             shift: ShiftInput::default(),
+            fig: String::new(),
+            xgrid: String::new(),
+            ygrid: String::new(),
+            area: None,
+            frame: None,
+            want_grid: None,
+            legend: vec![],
+            want_legend: false,
+            want_legend_curve: None,
             msg: None,
             out: None,
         }
     }
 
-    /// The plot's box (page points) from the ticks of both axes, when both are set.
+    /// The figure the field's graph was found by (its number from the caption "Figure 33. …", and its area), so that
+    /// 「格子に目盛りを置く」 needs only the values.
+    pub fn set_figure(&mut self, caption: &str, area: datasheet::Rect) {
+        self.area = Some(area);
+        if let Some(n) = caption.split_whitespace().nth(1).filter(|_| caption.starts_with("Fig")) {
+            self.fig = n.trim_end_matches(['.', ':']).to_string();
+        }
+    }
+
+    /// Fills 「格子に目盛りを置く」 and asks for it (for `--form-graph`; an empty `fig` keeps the number from the caption).
+    pub fn ask_grid(&mut self, fig: &str, xs: &str, ys: &str) {
+        if !fig.is_empty() {
+            self.fig = fig.into();
+        }
+        self.xgrid = xs.into();
+        self.ygrid = ys.into();
+        self.want_grid = Some(self.grid_ask());
+    }
+
+    fn grid_ask(&self) -> GridAsk {
+        GridAsk { fig: self.fig.trim().into(), xs: self.xgrid.trim().into(), ys: self.ygrid.trim().into(), xlog: self.x.log, ylog: self.y.log, area: self.area }
+    }
+
+    /// The answer to 「格子に目盛りを置く」: the page and the plot's frame, and the ticks of the axes that were asked for
+    /// (the values written as numbers, the axis's unit prefix kept).
+    pub fn set_grid(&mut self, page: usize, frame: datasheet::Rect, x: Option<Vec<Tick>>, y: Option<Vec<Tick>>) {
+        if page != self.page {
+            // another figure: what was placed on the other page goes
+            self.points.clear();
+            self.traced.clear();
+            self.candidates.clear();
+            self.page = page;
+        }
+        self.frame = Some(frame);
+        self.legend.clear();
+        let text = |t: &Tick| (t.at, part_lib::fit::num::g(t.value, 6));
+        if let Some(x) = x {
+            self.x.ticks = x.iter().map(text).collect();
+        }
+        if let Some(y) = y {
+            self.y.ticks = y.iter().map(text).collect();
+        }
+        if self.has_axes() {
+            self.mode = Some(Mode::Trace);
+            self.msg = Some((true, i18n::trf!("格子の線に目盛りを置きました ({})。青い線が目盛りの数字に合っているか確かめて、曲線を 1 回クリックするか、「凡例を読む」で名前から選んでください", self.axes_said())));
+        } else {
+            self.msg = Some((true, i18n::tr("格子の線に目盛りを置きました。もう一方の軸の値も入れてください").to_string()));
+        }
+    }
+
+    /// The legend read (「凡例を読む」): its entries to take a curve by.
+    pub fn set_legend(&mut self, entries: Vec<datasheet::plot_read::LegendEntry>) {
+        self.msg = Some(if entries.is_empty() {
+            (false, i18n::tr("凡例が見つかりません (枠の中に、短い色の線とその右の名前が並んだもの)。曲線を直接クリックしてください").to_string())
+        } else {
+            (true, i18n::trf!("凡例の曲線が {} 本あります。読みたい名前を押してください。同じ色の名前は区別できません", entries.len()))
+        });
+        self.legend = entries;
+    }
+
+
+    /// The plot's box (page points): its frame when the grid set the axes, else from the ticks of both axes, when both are set.
     pub fn plot(&self) -> Option<datasheet::Rect> {
+        if let Some(f) = self.frame
+            && self.has_axes()
+        {
+            return Some(f);
+        }
         let (x, y) = (self.x.axis().ok()?, self.y.axis().ok()?);
         let span = |a: &Axis| a.ticks.iter().fold((f32::MAX, f32::MIN), |m, t| (m.0.min(t.at), m.1.max(t.at)));
         let ((x0, x1), (y0, y1)) = (span(&x), span(&y));
@@ -521,6 +623,11 @@ impl GraphReader {
             painter.line_segment([a, b], egui::Stroke::new(1.0, tick));
             painter.text(a + egui::vec2(2.0, -2.0), egui::Align2::LEFT_BOTTOM, text, egui::FontId::proportional(14.0), tick);
         }
+        // the plot's frame the grid was found in
+        if let Some(f) = self.frame {
+            let r = egui::Rect::from_two_pos(to_screen(f.x0, f.y0), to_screen(f.x1, f.y1));
+            painter.rect_stroke(r, 0.0, egui::Stroke::new(1.0, tick), egui::StrokeKind::Outside);
+        }
         // the candidates to pick from: each its own colour (none red, the colour of a curve taken), its number at its right end
         const COLOURS: [Color32; 6] = [
             Color32::from_rgb(20, 150, 70),
@@ -569,6 +676,7 @@ impl GraphReader {
                 }
             });
         }
+        self.grid_ui(ui);
         let mode = self.mode;
         let set_mode = |ui: &mut egui::Ui, m: Mode, label: &str, tip: &str, me: &mut Option<Mode>| {
             if ui.selectable_label(mode == Some(m), i18n::tr(label)).on_hover_text(i18n::tr(tip)).clicked() {
@@ -712,6 +820,64 @@ impl GraphReader {
     }
 }
 
+impl GraphReader {
+    /// 「数字が絵の図」: the figure's number and the values at the grid, and the legend's curves to take by name.
+    fn grid_ui(&mut self, ui: &mut egui::Ui) {
+        ui.separator();
+        ui.label(egui::RichText::new(i18n::tr("数字が絵の図 (クリックで数字が取れない図)")).strong()).on_hover_text(i18n::tr("目盛りの数字や凡例が文字でなく絵の図 (ADI など) は、図の番号と、格子の線に印刷された値を書くと、枠と格子の線を見つけて目盛りを置きます"));
+        ui.horizontal_wrapped(|ui| {
+            ui.label(i18n::tr("図"));
+            ui.add(egui::TextEdit::singleline(&mut self.fig).desired_width(36.0).hint_text("33")).on_hover_text(i18n::tr("図の見出しの番号 (「Figure 33.」なら 33)。空なら、欄から開いたグラフか、いま出ているページのいちばん大きいグラフ"));
+            ui.label(i18n::tr("横の値"));
+            ui.add(egui::TextEdit::singleline(&mut self.xgrid).desired_width(100.0).hint_text("10..10M")).on_hover_text(i18n::tr("横軸の格子の線に印刷された値。左から順に「-40,-5,25,85,125」(値が等間隔でなくてよい。枠の線は数えない)、または両端「0..50」。対数の軸 (下の「対数」に印) は桁の範囲「10..10M」で、桁の線を細かい線の中から探します"));
+            ui.label(i18n::tr("縦の値"));
+            ui.add(egui::TextEdit::singleline(&mut self.ygrid).desired_width(100.0).hint_text("-120..0")).on_hover_text(i18n::tr("縦軸の格子の線に印刷された値。下から順に並べるか、両端「4.95..5.05」。対数の軸は「1..10k」"));
+            let why_not = (self.xgrid.trim().is_empty() && self.ygrid.trim().is_empty()).then_some("横か縦の値を入れてください");
+            if crate::widgets::unless(ui, why_not, egui::Button::new(i18n::tr("格子に目盛りを置く"))).on_hover_text(i18n::tr("図の枠と格子の線を見つけ、入れた値をその線に置きます。対数の軸は、先に下の「対数」に印を付けてください")).clicked() {
+                self.want_grid = Some(self.grid_ask());
+            }
+        });
+        ui.horizontal_wrapped(|ui| {
+            let why_not = (self.plot().is_none()).then_some("先に横軸と縦軸の目盛りを入れてください");
+            if crate::widgets::unless(ui, why_not, egui::Button::new(i18n::tr("凡例を読む"))).on_hover_text(i18n::tr("枠の中の凡例 (短い色の線と、その右の名前) を読み、名前のボタンを並べます。絵の名前は文字認識で読むので、少し時間がかかり、読み違えることがあります")).clicked() {
+                self.want_legend = true;
+            }
+            let mut take = None;
+            for (i, e) in self.legend.iter().enumerate() {
+                // the square in the curve's colour (dark ones too), the name in the panel's text colour
+                let c = Color32::from_rgb(e.colour[0], e.colour[1], e.colour[2]);
+                let font = egui::TextStyle::Button.resolve(ui.style());
+                let mut job = egui::text::LayoutJob::default();
+                // a dark colour on a light patch, to be seen on the dark panel
+                let dark = c.r().max(c.g()).max(c.b()) < 90;
+                job.append("■", 0.0, egui::TextFormat { background: if dark { Color32::from_gray(200) } else { Color32::TRANSPARENT }, ..egui::TextFormat::simple(font.clone(), c) });
+                job.append(&e.name, 4.0, egui::TextFormat::simple(font, ui.visuals().text_color()));
+                if ui.add(egui::Button::new(job)).on_hover_text(i18n::trf!("「{}」の曲線 (この色の線) を左から右へ読み、点を取ります", e.name)).clicked() {
+                    take = Some(i);
+                }
+            }
+            if take.is_some() {
+                self.want_legend_curve = take;
+            }
+        });
+    }
+
+    /// The name of legend entry `i`, for the message on the curve taken.
+    pub fn legend_name(&self, i: usize) -> Option<String> {
+        self.legend.get(i).map(|e| e.name.clone())
+    }
+
+    /// Sets an axis as log or not (for `--form-graph`: `xlog=1`).
+    pub fn set_log(&mut self, across: bool, log: bool) {
+        if across { self.x.log = log } else { self.y.log = log }
+    }
+
+    /// The legend's entries read.
+    pub fn legend(&self) -> &[datasheet::plot_read::LegendEntry] {
+        &self.legend
+    }
+}
+
 /// A number for a "value value" line: plain for ordinary sizes, with an SI prefix for small ones (`10u`).
 pub fn short(v: f64) -> String {
     if v != 0.0 && v.abs() < 1e-3 { part_lib::passive::eng(v) } else { part_lib::fit::num::g(v, 4) }
@@ -831,6 +997,27 @@ mod tests {
         g.x.ticks[0].1 = "0".into();
         g.x.ticks[1].1 = "5".into();
         assert!(g.values().unwrap_err().contains("縦軸"));
+    }
+
+    #[test]
+    fn the_grid_sets_both_axes_and_the_frame_on_the_figures_page() {
+        let mut g = GraphReader::new(3, Some(Dest::RegNoise));
+        g.set_figure("Figure 33. Output Noise Spectral Density vs. Frequency", datasheet::Rect { x0: 300.0, y0: 40.0, x1: 560.0, y1: 280.0 });
+        g.ask_grid("", "1..10M", "1..10k");
+        let ask = g.want_grid.take().unwrap();
+        assert_eq!((ask.fig.as_str(), ask.xlog, ask.ylog), ("33", true, true), "the number from the caption, the field's log axes");
+        g.points.push((1.0, 1.0));
+        let ticks = |v: &[(f32, f64)]| v.iter().map(|&(at, value)| Tick { at, value }).collect::<Vec<_>>();
+        let frame = datasheet::Rect { x0: 369.0, y0: 83.0, x1: 548.0, y1: 226.0 };
+        // the figure on another page: the point placed on page 4 goes
+        g.set_grid(10, frame, Some(ticks(&[(369.0, 1.0), (547.4, 1e7)])), Some(ticks(&[(225.9, 1.0), (83.4, 1e4)])));
+        assert_eq!((g.page, g.points.len(), g.mode), (10, 0, Some(Mode::Trace)));
+        assert_eq!(g.x.ticks[1].1, "1e+07");
+        assert_eq!(g.plot(), Some(frame), "the frame is the plot");
+        let v = g.value_at((458.2, 154.65)).unwrap();
+        assert!((v.0 / 3162.0 - 1.0).abs() < 0.01 && (v.1 / 100.0 - 1.0).abs() < 0.01, "{v:?}");
+        g.set_legend(vec![]);
+        assert!(g.msg.as_ref().is_some_and(|m| !m.0));
     }
 
     #[test]

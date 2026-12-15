@@ -145,46 +145,46 @@ pub fn grid_ticks(lines: &[(f32, f32)], spec: &str, log: bool, vertical: bool) -
     let found = || at.iter().map(|l| format!("{:.1}{}", l.0, if l.1 > 0.9 { "*" } else { "" })).collect::<Vec<_>>().join(" ");
     let m = at.len();
     if m < 2 {
-        return Err(format!("{m} grid lines found ({})", found()));
+        return Err(format!("格子の線が {m} 本しか見つかりません ({})。枠の中の縦・横の線に値を置くので、格子の無い図には使えません", found()));
     }
     let values: Vec<f64> = match spec.split_once("..") {
         Some((lo, hi)) => {
-            let (lo, hi) = (tick_value(lo).ok_or_else(|| format!("{lo}: not a number"))?, tick_value(hi).ok_or_else(|| format!("{hi}: not a number"))?);
+            let (lo, hi) = (tick_value(lo).ok_or_else(|| format!("「{lo}」が数字として読めません"))?, tick_value(hi).ok_or_else(|| format!("「{hi}」が数字として読めません"))?);
             if !log {
                 return Ok(vec![Tick { at: at[0].0, value: lo }, Tick { at: at[m - 1].0, value: hi }]);
             }
             let k = (hi / lo).log10();
             if lo <= 0.0 || k < 1.0 - 1e-9 || (k - k.round()).abs() > 1e-6 {
-                return Err(format!("{spec}: a log range goes from one decade to another (10..1M)"));
+                return Err(format!("{spec}: 対数の範囲は桁から桁へ (10..1M のように 10 倍の何乗か離れた 2 つ) で書きます"));
             }
             (0..=k.round() as i32).map(|i| lo * 10f64.powi(i)).collect()
         }
         None => {
-            let mut v = spec.split(',').filter(|s| !s.is_empty()).map(|s| tick_value(s).ok_or_else(|| format!("{s}: not a number"))).collect::<Result<Vec<f64>, String>>()?;
+            let mut v = spec.split(',').filter(|s| !s.is_empty()).map(|s| tick_value(s.trim()).ok_or_else(|| format!("「{s}」が数字として読めません"))).collect::<Result<Vec<f64>, String>>()?;
             v.sort_by(|a, b| a.total_cmp(b));
             v
         }
     };
     let n = values.len();
     if n < 2 {
-        return Err("give two values or more".into());
+        return Err("値を 2 つ以上書いてください (-40,25,125 や 0..50)".into());
     }
     let picked: Vec<usize> = if m == n {
         (0..m).collect()
     } else if m == n + 2 {
         (1..m - 1).collect()
     } else if m < n {
-        return Err(format!("{n} values for {m} grid lines ({}): give one value a line", found()));
+        return Err(format!("値が {n} 個、格子の線が {m} 本です ({})。線より値が多いので、線 1 本に値 1 つ (端の枠の線を除く) で書いてください", found()));
     } else if log {
         let d = decade_lines(&at, n);
         if d.len() != n {
-            return Err(format!("{n} values, but {} decades among the {m} grid lines ({})", d.len(), found()));
+            return Err(format!("値 (桁) が {n} 個ですが、{m} 本の格子の線から桁の線が {} 本見つかりました ({})。両端の値 (枠の左右・上下の数字) を確かめてください", d.len(), found()));
         }
         d
     } else {
         even_lines(&at, 0, m - 1, n - 1)
             .or_else(|| (m > 3).then(|| even_lines(&at, 1, m - 2, n - 1)).flatten())
-            .ok_or_else(|| format!("{n} values, but no {n} evenly spaced lines among the {m} grid lines ({})", found()))?
+            .ok_or_else(|| format!("値が {n} 個ですが、{m} 本の格子の線に等間隔に並ぶ {n} 本が見つかりません ({})。数字の付いた線の値を全部、左 (下) から書いてください", found()))?
     };
     Ok(picked.into_iter().zip(values).map(|(i, value)| Tick { at: at[i].0, value }).collect())
 }
@@ -312,21 +312,45 @@ pub fn legend(img: &PageImage, px_per_pt: f32, words: &[Word], frame: Rect) -> V
 /// pale curves 50 apart each keep their own; entries of one colour share their crossings). `skip` as for
 /// [`crate::graph::curve_crossings`].
 pub fn legend_crossings(img: &PageImage, px_per_pt: f32, x: f32, y0: f32, y1: f32, skip: &[Rect], entries: &[LegendEntry]) -> Vec<Vec<f32>> {
-    let dist = |a: [u8; 3], b: [u8; 3]| (0..3).map(|i| (a[i] as i32 - b[i] as i32).abs()).sum::<i32>();
-    entries
-        .iter()
-        .map(|e| {
-            crate::graph::curve_crossings_of(img, px_per_pt, x, y0, y1, skip, crate::graph::Colour::Near(e.colour))
+    // the pixel at the crossing's centre (the curve's core; a darker curve beside it is not looked at)
+    (0..entries.len())
+        .map(|i| {
+            crate::graph::curve_crossings_of(img, px_per_pt, x, y0, y1, skip, crate::graph::Colour::Near(entries[i].colour))
                 .into_iter()
-                .filter(|&y| {
-                    // the pixel at the crossing's centre (the curve's core; a darker curve beside it is not looked at)
-                    let c = rgb(img, (x * px_per_pt).round() as i64, (y * px_per_pt).round() as i64).map(|v| v as u8);
-                    let mine = dist(c, e.colour);
-                    entries.iter().all(|o| dist(c, o.colour) + 15 >= mine)
-                })
+                .filter(|&y| legend_crossings_keep(img, px_per_pt, x, y, entries, i))
                 .collect()
         })
         .collect()
+}
+
+/// The curve of legend entry `i` across the plot `frame`: its crossing ([`legend_crossings`]) every half point from left
+/// to right, the one nearest to the last taken where there are several (page points). Empty when it is nowhere.
+pub fn legend_curve(img: &PageImage, px_per_pt: f32, frame: Rect, skip: &[Rect], entries: &[LegendEntry], i: usize) -> Vec<(f32, f32)> {
+    let mut path: Vec<(f32, f32)> = vec![];
+    let one = std::slice::from_ref(&entries[i]);
+    let mut x = frame.x0 + 1.0;
+    while x < frame.x1 - 1.0 {
+        // the crossings of this colour, kept where no other entry's colour is nearer
+        let ys = legend_crossings(img, px_per_pt, x, frame.y0 + 0.5, frame.y1 - 0.5, skip, one).remove(0);
+        let ys: Vec<f32> = ys.into_iter().filter(|&y| legend_crossings_keep(img, px_per_pt, x, y, entries, i)).collect();
+        let pick = match path.last() {
+            Some(&(_, last)) => ys.into_iter().min_by(|a, b| (a - last).abs().total_cmp(&(b - last).abs())),
+            None => ys.into_iter().next(),
+        };
+        if let Some(y) = pick {
+            path.push((x, y));
+        }
+        x += 0.5;
+    }
+    path
+}
+
+/// The crossing at (x, y) belongs to entry `i`: its centre pixel's colour is no farther from it than from any other entry.
+fn legend_crossings_keep(img: &PageImage, px_per_pt: f32, x: f32, y: f32, entries: &[LegendEntry], i: usize) -> bool {
+    let dist = |a: [u8; 3], b: [u8; 3]| (0..3).map(|i| (a[i] as i32 - b[i] as i32).abs()).sum::<i32>();
+    let c = rgb(img, (x * px_per_pt).round() as i64, (y * px_per_pt).round() as i64).map(|v| v as u8);
+    let mine = dist(c, entries[i].colour);
+    entries.iter().all(|o| dist(c, o.colour) + 15 >= mine)
 }
 
 #[cfg(test)]
@@ -374,7 +398,7 @@ mod tests {
         h2.push((73.0, 1.0));
         let t = grid_ticks(&h2, "0,10,20,30,40,50", false, false).unwrap();
         assert_eq!(t.iter().map(|t| t.at.round()).collect::<Vec<_>>(), vec![110.0, 90.0, 70.0, 50.0, 30.0, 10.0]);
-        assert!(grid_ticks(&h, "1,2,3,4,5,6,7", false, false).unwrap_err().contains("6 grid lines"));
+        assert!(grid_ticks(&h, "1,2,3,4,5,6,7", false, false).unwrap_err().contains("6 本"));
     }
 
     #[test]
@@ -463,6 +487,16 @@ mod real_pdf {
         let words = ds.drawn_words_at(f.page, frame, 4.0);
         let l = legend(&img, k, &words, frame);
         assert_eq!(l.len(), 6, "{l:?}");
-        assert!(l.iter().any(|e| e.name.ends_with("200mA") && e.colour[0] > 100 && e.colour[2] < 40), "{l:?}");
+        let i = l.iter().position(|e| e.name.ends_with("200mA") && e.colour[0] > 100 && e.colour[2] < 40).unwrap_or_else(|| panic!("{l:?}"));
+        // that curve followed across: from −40 to 125 °C, 5.005 V at 25 °C (the figure: its top, near 5.0055)
+        let skip: Vec<Rect> = words.iter().map(|w| w.rect).chain(l.iter().map(|e| e.rect)).collect();
+        let path = legend_curve(&img, k, frame, &skip, &l, i);
+        let x = Axis { log: false, ticks: t };
+        let y = Axis { log: false, ticks: grid_ticks(&frame_lines(&img, k, frame, false), "4.95..5.05", false, false).unwrap() };
+        let (first, last) = (x.value(path[0].0).unwrap(), x.value(path[path.len() - 1].0).unwrap());
+        assert!(first < -35.0 && last > 120.0, "{first} .. {last}");
+        let at25 = path.iter().min_by(|a, b| (x.value(a.0).unwrap() - 25.0).abs().total_cmp(&(x.value(b.0).unwrap() - 25.0).abs())).unwrap();
+        let v = y.value(at25.1).unwrap();
+        assert!((v - 5.005).abs() < 0.0015, "{v}");
     }
 }
