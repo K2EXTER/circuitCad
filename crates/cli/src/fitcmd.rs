@@ -1,4 +1,4 @@
-//! `fit FILE.fit.json [write] [dir=DIR]` (or a `*.isodcdc.json` series: isolated DC-DC modules): an equivalent model from data sheet readings (`part_lib::fit`). Answers the
+//! `fit FILE.fit.json [pick=PART,..] [write] [dir=DIR]` (a family file's versions too; or a `*.isodcdc.json` series: isolated DC-DC modules): an equivalent model from data sheet readings (`part_lib::fit`). Answers the
 //! `.model` card, the notes shown with it, and how far the model lands from each reading; `write` puts the model into
 //! `<DIR>/<part>.part.json` (DIR defaults to the session's library) and reloads that part.
 
@@ -15,8 +15,32 @@ impl crate::session::Session {
         if file.ends_with(".isodcdc.json") {
             return self.fit_isodcdc(file, &words, &kv);
         }
-        let spec = fit::Spec::load(&PathBuf::from(file.as_str()))?;
-        let f = fit::fit(&spec)?;
+        let mut specs = fit::Spec::load_all(&PathBuf::from(file.as_str()))?;
+        // a family file (`variants`): every version, or those `pick=` names
+        if let Some(p) = opt(&kv, "pick") {
+            let want: Vec<&str> = p.split(',').map(str::trim).collect();
+            let names: Vec<String> = specs.iter().map(|s| s.common().name.clone()).collect();
+            specs.retain(|s| want.iter().any(|w| w.eq_ignore_ascii_case(&s.common().part) || w.eq_ignore_ascii_case(&s.common().name)));
+            if specs.is_empty() {
+                return Err(format!("pick={p}: その名前の版がファイルにありません (あるのは {})", names.join(", ")));
+            }
+        }
+        let write = words.iter().any(|w| w.eq_ignore_ascii_case("write"));
+        let dir = opt(&kv, "dir").map(PathBuf::from).unwrap_or_else(|| self.lib_dir.clone());
+        let mut outs = Vec::new();
+        for spec in &specs {
+            outs.push(self.fit_one(spec, write.then_some(&dir))?);
+        }
+        if outs.len() == 1 {
+            return Ok(obj(outs.remove(0)));
+        }
+        let worst = outs.iter().filter_map(|o| o["worst_error_pct"].as_f64()).fold(0.0, f64::max);
+        Ok(obj(json!({"parts": outs, "count": specs.len(), "worst_error_pct": worst})))
+    }
+
+    /// One part's model from its readings; with `write`, put into `<dir>/<part>.part.json` (and the session's library reloaded).
+    fn fit_one(&mut self, spec: &fit::Spec, write: Option<&PathBuf>) -> Result<serde_json::Value, String> {
+        let f = fit::fit(spec)?;
         let rows: Vec<_> = f
             .rows
             .iter()
@@ -30,10 +54,9 @@ impl crate::session::Session {
             .collect();
         let worst = f.rows.iter().filter(|r| !r.compare_only).map(|r| r.error_pct().abs()).fold(0.0, f64::max);
         let mut out = json!({"part": f.part, "model": f.text, "worst_error_pct": (worst * 10.0).round() / 10.0, "rows": rows, "notes": f.notes, "limits": f.limits});
-        if words.iter().any(|w| w.eq_ignore_ascii_case("write")) {
-            let dir = opt(&kv, "dir").map(PathBuf::from).unwrap_or_else(|| self.lib_dir.clone());
-            let path = fit::write_part(&dir, &f)?;
-            if dir == self.lib_dir
+        if let Some(dir) = write {
+            let path = fit::write_part(dir, &f)?;
+            if *dir == self.lib_dir
                 && let Ok(def) = std::fs::read_to_string(&path).map_err(|e| e.to_string()).and_then(|t| serde_json::from_str::<part_lib::PartDef>(&t).map_err(|e| e.to_string()))
             {
                 let lib = std::sync::Arc::make_mut(&mut self.lib);
@@ -44,7 +67,7 @@ impl crate::session::Session {
             }
             out["written"] = json!(path.display().to_string());
         }
-        Ok(obj(out))
+        Ok(out)
     }
 
     /// `fit SERIES.isodcdc.json [pick=PART,...|bundle] [write] [dir=DIR]`: isolated DC-DC modules made from a selection guide

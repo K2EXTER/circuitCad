@@ -201,9 +201,86 @@ impl Spec {
     }
 
     pub fn load(path: &Path) -> Result<Spec, String> {
-        let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
-        serde_json::from_str(&text).map_err(|e| format!("{}: {e} (kind は diode / bjt / mos / darlington / photodiode / optocoupler / opamp / comparator / audioamp / regulator / shunt / reference / setldo / buck / buckvm / gated / chargepump / hbridge / triac / ntc / crystal / tvs / zener / relay / bead / cmchoke。形は crates/part-lib/fits/ の例を見てください)", path.display()))
+        let mut all = Spec::load_all(path)?;
+        if all.len() != 1 {
+            return Err(format!("{}: 版が {} 個ある家族のファイルです。家族の読みは Spec::load_all で", path.display(), all.len()));
+        }
+        Ok(all.remove(0))
     }
+
+    /// The readings of one part, or of every version in a family file (`variants`, see [`family_specs`]).
+    pub fn load_all(path: &Path) -> Result<Vec<Spec>, String> {
+        let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let v: serde_json::Value = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+        let specs = if v.get("variants").is_some() { family_specs(&v)? } else { vec![v] };
+        specs
+            .into_iter()
+            .map(|s| {
+                let part = s.get("part").and_then(|p| p.as_str()).unwrap_or("?").to_string();
+                serde_json::from_value(s).map_err(|e| format!("{} ({part}): {e} (kind は diode / bjt / mos / darlington / photodiode / optocoupler / opamp / comparator / audioamp / regulator / shunt / reference / setldo / buck / buckvm / gated / chargepump / hbridge / triac / ntc / crystal / tvs / zener / relay / bead / cmchoke。形は crates/part-lib/fits/ の例を見てください)", path.display()))
+            })
+            .collect()
+    }
+}
+
+/// The versions of a family file: `{"base": {...}, "variants": [{...}, ...]}`, one part's readings each version shares and
+/// what each changes (a voltage version's output, its notes). Each version is the base with the version's fields put over it
+/// (objects field by field, anything else replaced), and then `${NAME}` in every text replaced by the version's `vars`
+/// (`{"vars": {"V": "3.3"}, ...}`): a description or a remark that names the voltage is written once in the base.
+pub fn family_specs(v: &serde_json::Value) -> Result<Vec<serde_json::Value>, String> {
+    use serde_json::Value;
+    fn over(base: &mut Value, top: &Value) {
+        match (base, top) {
+            (Value::Object(b), Value::Object(t)) => {
+                for (k, tv) in t {
+                    match b.get_mut(k) {
+                        Some(bv) => over(bv, tv),
+                        None => {
+                            b.insert(k.clone(), tv.clone());
+                        }
+                    }
+                }
+            }
+            (b, t) => *b = t.clone(),
+        }
+    }
+    fn fill(v: &mut Value, vars: &[(String, String)]) -> Result<(), String> {
+        match v {
+            Value::String(s) if s.contains("${") => {
+                for (k, x) in vars {
+                    *s = s.replace(&format!("${{{k}}}"), x);
+                }
+                if let Some(i) = s.find("${") {
+                    return Err(format!("「{}」: vars に無い名前です", &s[i..s[i..].find('}').map_or(s.len(), |j| i + j + 1)]));
+                }
+            }
+            Value::Array(a) => a.iter_mut().try_for_each(|x| fill(x, vars))?,
+            Value::Object(o) => o.values_mut().try_for_each(|x| fill(x, vars))?,
+            _ => {}
+        }
+        Ok(())
+    }
+    let base = v.get("base").ok_or("家族のファイルには base (版が共通に持つ読み) が要ります")?;
+    let variants = v.get("variants").and_then(Value::as_array).ok_or("variants は版の配列にしてください")?;
+    if variants.is_empty() {
+        return Err("variants に版がありません".into());
+    }
+    variants
+        .iter()
+        .map(|var| {
+            let mut var = var.clone();
+            let vars: Vec<(String, String)> = match var.as_object_mut().and_then(|o| o.remove("vars")) {
+                Some(Value::Object(m)) => m.into_iter().map(|(k, x)| (k, x.as_str().map_or_else(|| x.to_string(), str::to_string))).collect(),
+                Some(_) => return Err("vars は {\"名前\": \"文字\"} の形にしてください".into()),
+                None => Vec::new(),
+            };
+            let mut s = base.clone();
+            over(&mut s, &var);
+            let part = s.get("part").and_then(Value::as_str).unwrap_or("?").to_string();
+            fill(&mut s, &vars).map_err(|e| format!("{part}: {e}"))?;
+            Ok(s)
+        })
+        .collect()
 }
 
 /// One reading next to the model's value at the same condition.

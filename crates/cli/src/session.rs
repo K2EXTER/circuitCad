@@ -69,10 +69,12 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
                                         work for models a maker reader describes (Murata; Nippon Chemi-Con and Nichicon give capacitance and rating only). zip defaults to the ones added in the app.
                                         'models model=PN' prints the subcircuit (alias: murata)
  Models from data sheet readings
-  fit FILE.fit.json [write] [dir=DIR]   an equivalent model (diode, BJT, MOSFET) from numbers and graph points read off a
+  fit FILE.fit.json [pick=PN,..] [write] [dir=DIR]
+                                        an equivalent model (diode, BJT, MOSFET) from numbers and graph points read off a
                                         data sheet: answers the .model card, its notes and each reading next to the model's
                                         value (rows, error_pct); 'write' puts it into DIR/<part>.part.json (default: the library).
-                                        The file's form: crates/part-lib/fits/*.fit.json (the bundled parts' readings)
+                                        The file's form: crates/part-lib/fits/*.fit.json (the bundled parts' readings); a family
+                                        file (*.family.fit.json: base + variants) gives each version, 'pick' chooses some
   lineup FILE.pdf [series=F.elcap.json] [pick=PN,..|bundle|all] [write] [dir=DIR]
                                         an electrolytic capacitor's lineup table (one row per part number): lists the rows;
                                         'pick' makes those parts with the series' tables (crates/part-lib/elcaps/), 'write' saves

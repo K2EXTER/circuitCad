@@ -20,7 +20,9 @@ fn bundled() -> &'static [(Spec, Fitted, String)] {
             .collect();
         paths.sort();
         assert!(paths.len() >= 11, "{paths:?}");
-        let specs: Vec<(usize, Spec)> = paths.iter().map(|p| Spec::load(p).unwrap()).enumerate().collect();
+        // a family file holds several parts (`variants`): each its own spec, named by its file in the messages
+        let (paths, specs): (Vec<PathBuf>, Vec<Spec>) = paths.iter().flat_map(|p| Spec::load_all(p).unwrap().into_iter().map(move |s| (p.clone(), s))).unzip();
+        let specs: Vec<(usize, Spec)> = specs.into_iter().enumerate().collect();
         let slow = |s: &Spec| match s {
             Spec::Darlington(_) => 0,
             Spec::Bjt(_) => 1,
@@ -262,4 +264,26 @@ fn a_noise_density_graph_gives_the_corner_and_the_fall() {
     // flat and unfiltered over a band: the rms is the density times the root of the band
     let flat = regulator::NoiseShape { corner: 0.0, lowpass: None, white: 1.0 };
     assert!((flat.band(10.0, 100e3) / (100e3f64 - 10.0).sqrt() - 1.0).abs() < 1e-3);
+}
+
+/// A family file: each version is the base with its own fields over it (objects field by field), its `${NAME}` filled from
+/// its `vars`; a name not in `vars` is an error that names the version.
+#[test]
+fn a_family_file_gives_each_version_over_the_base() {
+    let v: serde_json::Value = serde_json::from_str(
+        r#"{"base": {"part": "X", "vout": 1.0, "description": "${P}: ${V} out", "temp": {"from": "fig 6", "points": [[25, 0]]}},
+            "variants": [{"part": "X-3.3", "vars": {"P": "X-3.3", "V": "3.3 V"}, "vout": 3.3, "temp": {"points": [[25, 0], [85, 0.1]]}},
+                         {"part": "X-5", "vars": {"P": "X-5", "V": "5 V"}}]}"#,
+    )
+    .unwrap();
+    let s = family_specs(&v).unwrap();
+    assert_eq!(s.len(), 2);
+    assert_eq!(s[0]["description"], "X-3.3: 3.3 V out");
+    assert_eq!(s[0]["vout"], 3.3);
+    assert_eq!(s[0]["temp"]["from"], "fig 6", "an object's other fields stay");
+    assert_eq!(s[0]["temp"]["points"].as_array().unwrap().len(), 2, "an array is replaced whole");
+    assert_eq!((s[1]["part"].as_str(), s[1]["vout"].as_f64()), (Some("X-5"), Some(1.0)));
+    let bad: serde_json::Value = serde_json::from_str(r#"{"base": {"description": "${Q}"}, "variants": [{"part": "Y", "vars": {}}]}"#).unwrap();
+    let e = family_specs(&bad).unwrap_err();
+    assert!(e.contains("Y") && e.contains("${Q}"), "{e}");
 }
