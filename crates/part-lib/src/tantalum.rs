@@ -320,7 +320,8 @@ mod tests {
             for pn in &s.bundle {
                 let p = make(&s, pn).unwrap();
                 let file = std::fs::read_to_string(dir.join(crate::file_name(&p.name))).unwrap_or_else(|e| panic!("{pn}: {e}"));
-                assert_eq!(file, crate::elcap::to_text(&p), "{pn}: run write_bundled_tantalums");
+                // a Windows checkout may hold the file with CR LF (as the tests of `elcap.rs` and `coil.rs` allow for)
+                assert_eq!(file.replace("\r\n", "\n"), crate::elcap::to_text(&p), "{pn}: run write_bundled_tantalums");
             }
         }
     }

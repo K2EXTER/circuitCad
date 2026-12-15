@@ -396,7 +396,15 @@ pub fn rr_shape(p: &RegulatorSpec) -> Option<RippleShape> {
             }
         }
     }
-    best.map(|(x, _)| shape(&x))
+    best.map(|(x, _)| {
+        let mut s = shape(&x);
+        // a high-pass the graph did not need ends with a gain that is nothing (ADP7102's second: 1.8e-12 of the input, 1e-8 of what
+        // comes through at low frequencies) and whose digits differ between systems (1.77e-12 on Windows, 3.50e-12 on Linux): left
+        // out, the model is the same everywhere. (ADP7118's first, 4e-4 of the low-frequency gain, stays.)
+        let floor = 1e-5 * s.k_lo;
+        s.terms.retain(|t| t.0 > floor);
+        s
+    })
 }
 
 /// The `.subckt` (pins: in gnd out, or in adj out).

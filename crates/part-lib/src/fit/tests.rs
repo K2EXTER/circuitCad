@@ -41,6 +41,13 @@ fn bundled() -> &'static [(Spec, Fitted, String)] {
     })
 }
 
+/// The two texts are the same once their numbers are taken out: for the notes that name a fit's values (TC1 = 0.0068/°C) when the
+/// fit itself ended elsewhere on this system.
+fn same_but_the_numbers(a: &str, b: &str) -> bool {
+    let words = |t: &str| t.chars().filter(|c| !(c.is_ascii_digit() || ".eE+-".contains(*c))).collect::<String>();
+    words(a) == words(b)
+}
+
 /// The two texts are the same but for numbers that differ in their last digit (1e-5 of the number): the text cut into runs of
 /// the characters a number is written with, each run the same or both numbers that close.
 fn same_but_the_last_digit(a: &str, b: &str) -> bool {
@@ -106,7 +113,12 @@ fn the_bundled_models_are_what_their_readings_give() {
             eprintln!("{}: bundled {a:.4}, fit {b:.4}: {apart:?}", f.part);
             assert!(b <= a * 1.25 + 1e-6, "{}: the fit matches the readings worse ({b:.4}) than the bundled model ({a:.4}): {apart:?}", f.part);
         }
-        assert_eq!(sim.limits, f.limits, "{}", f.part);
+        if apart.is_empty() {
+            assert_eq!(sim.limits, f.limits, "{}", f.part);
+        } else {
+            // the fit ended elsewhere (and was let through above): the limits name its values (IRF3205's TC1 on macOS)
+            assert!(sim.limits.len() == f.limits.len() && sim.limits.iter().zip(&f.limits).all(|(a, b)| same_but_the_numbers(a, b)), "{}: {:?} {:?}", f.part, sim.limits, f.limits);
+        }
         assert_eq!(sim.origin.map(|o| o.source), Some(f.source.clone()), "{}", f.part);
         assert_eq!(d.datasheet, f.url, "{}", f.part);
     }
@@ -146,7 +158,10 @@ fn writing_the_fit_back_changes_nothing_else_in_the_file() {
         // line of a `.model` card, or of a `.subckt` with its cards (a Darlington pair, a MOSFET with its body diode)
         let differ: Vec<_> = part.lines().zip(out.lines()).filter(|(a, b)| a != b).collect();
         assert_eq!(part.lines().count(), out.lines().count(), "{}", f.part);
-        assert!(differ.iter().all(|(a, _)| ["\"text\": \".model", "\"text\": \".subckt"].iter().any(|t| a.trim_start().starts_with(t))), "{}: {differ:?}", f.part);
+        let model = |a: &str| ["\"text\": \".model", "\"text\": \".subckt"].iter().any(|t| a.trim_start().starts_with(t));
+        // where the model's numbers moved (another system's fit), the limits that name them move too; nothing else does
+        let moved = differ.iter().any(|(a, _)| model(a));
+        assert!(differ.iter().all(|(a, b)| model(a) || (moved && same_but_the_numbers(a, b))), "{}: {differ:?}", f.part);
     }
 }
 

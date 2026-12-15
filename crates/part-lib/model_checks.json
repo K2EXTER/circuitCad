@@ -3500,7 +3500,7 @@
     ]
   },
   "ADP7102ARDZ-5.0-R7": {
-    "fingerprint": "88fd5af8aa9cb55a",
+    "fingerprint": "d50e110fcf0b2158",
     "source": "ADI ADP7102 データシート Rev. E の表 1。VIN = VOUT + 1 V、IOUT = 10 mA、CIN = COUT = 1 µF、25 °C",
     "date": "2026-11-11",
     "rows": [
@@ -3599,8 +3599,8 @@
         "datasheet": "— / 800.0 / — µs",
         "target": "800.0 µs",
         "condition": "tSTART-UP、EN の立ち上がりから VOUT = 90 % まで (表は VOUT = 5 V の値)",
-        "model": "807.5 µs",
-        "diff": "+7.483 µs",
+        "model": "802.5 µs",
+        "diff": "+2.483 µs",
         "tested": true
       },
       {
@@ -3633,7 +3633,7 @@
     ]
   },
   "ADP7104ARDZ-3.3-R7": {
-    "fingerprint": "6ecd5b31638379c8",
+    "fingerprint": "ecde8c75584fbe82",
     "source": "ADI ADP7104 データシート Rev. L の表 1。VIN = VOUT + 1 V、IOUT = 10 mA、CIN = COUT = 1 µF、25 °C",
     "date": "2026-11-11",
     "rows": [
@@ -3732,8 +3732,8 @@
         "datasheet": "— / 1000.0 / — µs",
         "target": "1000.0 µs",
         "condition": "tSTART-UP、EN の立ち上がりから VOUT = 90 % まで (表は VOUT = 5 V の値)",
-        "model": "1009.7 µs",
-        "diff": "+9.718 µs",
+        "model": "1000.7 µs",
+        "diff": "+0.7178 µs",
         "tested": true
       },
       {

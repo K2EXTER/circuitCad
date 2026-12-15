@@ -300,6 +300,8 @@ mod tests {
             if text != p.sim.as_ref().unwrap().text {
                 let w = worst(s, r);
                 assert!(w < 10.0, "{}: the model leaves its curves by {w:.1} %", r.part);
+                // the limits name the fitted values (504 nH‖25.7 Ω‖56.2 pF): they move with the model (macOS ends the search elsewhere)
+                was.sim.as_mut().unwrap().limits = p.sim.as_ref().unwrap().limits.clone();
             }
             was.sim.as_mut().unwrap().text = p.sim.as_ref().unwrap().text.clone();
             assert_eq!(crate::elcap::to_text(&was), crate::elcap::to_text(&p), "{}: run write_bundled_beads", r.part);
