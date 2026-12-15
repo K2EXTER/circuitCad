@@ -608,6 +608,51 @@ fn ic_power_pins_must_reach_a_supply_but_a_regulator_output_counts() {
     assert!(!has(&erc(&s), "電源ピン 8"), "{:?}", erc(&s));
 }
 
+/// An LC filter after an isolated DC-DC module: the IC's supply comes through a library coil
+/// (`Custom` with the inductor glyph) from the module's power output, not from a source.
+#[test]
+fn ic_power_pin_behind_a_library_coil_from_a_module_output_counts_as_supplied() {
+    let pin = |n: &str, name: &str, side, kind| SymPin { unit: 0, number: n.into(), name: name.into(), side, sim_only: false, gap: 0, kind };
+    let sym = |name: &str, prefix: &str, glyph: &str, pins| CustomSymbol {
+        unit: 0,
+        ratings: None,
+        shops: Default::default(),
+        programming: vec![],
+        companions: vec![],
+        glyph: glyph.into(),
+        name: name.into(),
+        prefix: prefix.into(),
+        pins,
+        sim: None,
+    };
+    let module = sym(
+        "MEJ2S0509SC",
+        "PS",
+        "",
+        vec![
+            pin("1", "+VIN", PinSide::Left, Some(PinKind::PowerIn)),
+            pin("2", "-VIN", PinSide::Left, Some(PinKind::PowerIn)),
+            pin("7", "+VOUT", PinSide::Right, Some(PinKind::PowerOut)),
+            pin("5", "-VOUT", PinSide::Right, Some(PinKind::Passive)),
+        ],
+    );
+    let coil = sym("LQH3NPN330MJR", "L", "inductor", vec![pin("1", "1", PinSide::Left, None), pin("2", "2", PinSide::Right, None)]);
+    let mut s = Schematic::default();
+    let u = s.add_custom(opamp(), "LM358", "SOIC-8", (60, 0), 0);
+    let m = s.add_custom(module, "MEJ2S0509SC", "", (20, 0), 0);
+    let l = s.add_custom(coil, "33u", "", (40, 0), 0);
+    let v = s.add(Kind::VSource, (0, 0), 0);
+    s.add(Kind::Ground, (0, 8), 0);
+    let pin = |s: &Schematic, i: usize, name: &str| s.components[i].pins().into_iter().find(|p| p.0 == name).unwrap().1;
+    for (i, p, net) in [(v, "+", "VIN5"), (m, "1", "VIN5"), (m, "7", "RAW9"), (l, "1", "RAW9"), (l, "2", "CLEAN9"), (u, "8", "CLEAN9")] {
+        s.labels.push(Label { pos: pin(&s, i, p), text: net.into() });
+    }
+    assert!(!has(&erc(&s), "電源ピン 8"), "{:?}", erc(&s));
+    // a coil whose other side nothing feeds does not supply anything
+    s.labels[3].text = "OTHER".into();
+    assert!(has(&erc(&s), "電源ピン 8"), "{:?}", erc(&s));
+}
+
 /// The pins' electrical kinds: outputs tied together, a net of inputs only, a wired NC pin. Pins without a kind are not judged.
 #[test]
 fn pins_with_a_kind_are_checked_for_fights_and_floating_inputs() {

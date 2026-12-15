@@ -588,11 +588,13 @@ fn erc_all(s: &Schematic) -> Vec<Problem> {
         })
     };
 
-    // a supply through a coil (an input filter, a ferrite bead): the other end of an inductor is a supply
-    let fed_through_coil = |ni: usize| {
+    // a supply through a coil (an input filter, a ferrite bead): the other end of an inductor is a supply,
+    // a source or the output of another part (an isolated DC-DC module, a regulator). Library coils and
+    // beads are `Custom` with the inductor glyph.
+    let fed_through_coil = |ni: usize, me: &str| {
         nets[ni].pins.iter().any(|p| {
-            comp(&p.refdes).is_some_and(|c| c.kind == Kind::Inductor)
-                && net_index(&p.refdes, if p.pin == "1" { "2" } else { "1" }).is_some_and(|oi| oi != ni && driven_by_source(oi))
+            comp(&p.refdes).is_some_and(|c| c.kind == Kind::Inductor || c.custom.as_ref().is_some_and(|s| s.glyph == "inductor" && s.pins.len() == 2))
+                && net_index(&p.refdes, if p.pin == "1" { "2" } else { "1" }).is_some_and(|oi| oi != ni && (driven_by_source(oi) || fed_by_output(oi, me)))
         })
     };
 
@@ -626,7 +628,7 @@ fn erc_all(s: &Schematic) -> Vec<Problem> {
             if nets[ni].pins.len() < 2 {
                 continue; // already reported as an unconnected pin
             }
-            if is_vcc && !driven_by_source(ni) && !fed_by_output(ni, &c.refdes) && !fed_through_switch(ni, &c.refdes) && !fed_through_coil(ni) {
+            if is_vcc && !driven_by_source(ni) && !fed_by_output(ni, &c.refdes) && !fed_through_switch(ni, &c.refdes) && !fed_through_coil(ni, &c.refdes) {
                 out.push(Problem::new(
                     Warning,
                     format!("{} の電源ピン {} ({}) が電源につながっていません", c.refdes, pin, name),
