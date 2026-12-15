@@ -301,6 +301,15 @@ TDK CGA の高温品 (−55〜150 ℃、AEC-Q200) の 0402 (1005)・0603 (1608)�
 - 製品ページは 140 ページほど読んだところで TDK のサイトから断られたので (Access Denied)、0805 の X8R・X8L の残りと 1206 は読めていません。前からの 0805・1206 の X8L 4 個 (`CGA4J1…`・`CGA5L1…`) は、ファイルの数字 (ESR・自己共振・DC バイアスの 25/50/100 % と式) から表の行にして家族に入れました (0805・1206 の大きさのボタンはこの 4 個だけ)。
 - 表は `crates/part-lib/mlccs/GRM.mlcc.json` と同じ形の `crates/part-lib/mlccs/CGA.mlcc.json`、読みは `microohm-meter/tdk_cga/readings.json` (git の外。TDK のデータは再配布しない)。読み直すときは `ccad mlcc microohm-meter/tdk_cga/readings.json store=crates/part-lib/mlccs/CGA.mlcc.json`。
 
+### 積層セラミック (TDK C シリーズ 一般用、2026-12-15)
+
+TDK の汎用品 (Commercial grade, general、75 V まで) の C1005 (0402)〜C5750 (2220) の C0G・X5R・X5S・X6S・X7R・X7S・X7T を、大きさ・温度特性・定格電圧 (4〜75 V)・E6 の容量ごとに 1 型番、332 個。部品一覧では「C C0G」「C X5R・X5S」「C X6S」「C X7R」「C X7S・X7T」の 5 行です。
+
+- 型番はカタログ (mlcc_commercial_general_en、2026 年 12 月) の Capacitance range table の **現行品 (青字) だけ** から選びました (灰色の NRND は入れない。表の 1851 型番のうち現行品は 385)。許容差は K (±10 %) を先に、次に J・M。厚さは表の厚さの欄、長さと幅はカタログの寸法の表から。
+- カタログには型番ごとの特性が無いので、**DC バイアスは入れていません** (京セラ KGM と同じ)。ESR と ESL は同梱の村田 GRM の行からの目安 (ESL は大きさごとの中央値、ESR は C0G と高誘電率系それぞれ容量のべき乗の式)。詳しい特性は TDK Product Center の型番のページで見られます。
+- ランドは 0402〜1206 が TDK の推奨 (CGA と同じ `C_0402_TDK`〜`C_1206_TDK`)、1210 以上は TDK の値を読んでいないので同じ大きさの村田 GRM の推奨。
+- 表は `crates/part-lib/mlccs/C.mlcc.json`、PDF と作り直すスクリプト (`make_c.py`) は `microohm-meter/tdk_c/` (git の外)。
+
 ### 積層セラミック (太陽誘電 MSAS 一般用、2026-12-14)
 
 太陽誘電の一般用 (新しい品名の MSAS…、旧品名 TMK・EMK・LMK など) の 10 µF を、大きさ・温度特性・定格電圧ごとに 1 型番 (±10 % があればそちら)、9 個: 0402 X7T 4 V、0603 X5R 4 V、0805 X7R 16 V・X6S 16 V・X5R 10 V、1206 X5R 25 V・X6S 25 V、1210 X5R 25 V・X7R 25 V。部品一覧では温度特性ごとに「MSAS X7R」などの行です。1812 以上と、ほかの容量は読み足し中。

@@ -7,7 +7,8 @@
 //! for a class 2 dielectric (X5R, X7R) loses capacitance with the DC voltage as C(V) = C0 (a + (1 − a) / (1 + (V/V0)²)),
 //! written as its charge Q = C0 (a V + (1 − a) V0 atan(V/V0)).
 //!
-//! A series whose data sheet has no per-part curves (KYOCERA AVX KGM, `mlccs/KGM.mlcc.json`) is made from its
+//! A series whose data sheet has no per-part curves (KYOCERA AVX KGM, `mlccs/KGM.mlcc.json`; TDK's commercial C series,
+//! `mlccs/C.mlcc.json`, from its catalog's capacitance range table) is made from its
 //! capacitance table only: stand-in ESR and ESL, no DC bias (`no_bias`), and the maker's notice (`notice`) and where to
 //! get the maker's model (`model_hint`) in each part. KYOCERA and 京セラ are registered trademarks of KYOCERA
 //! Corporation; those parts are circuitCad's own models from the published data sheet's numbers, not KYOCERA's and not
@@ -242,7 +243,7 @@ pub fn self_resonance(z: &[(f64, f64)]) -> Option<(f64, f64)> {
     Some(((left * right).sqrt(), zmin))
 }
 
-const BUNDLED: &[&str] = &[include_str!("../mlccs/GRM.mlcc.json"), include_str!("../mlccs/CGA.mlcc.json"), include_str!("../mlccs/MSAS.mlcc.json"), include_str!("../mlccs/KGM.mlcc.json")];
+const BUNDLED: &[&str] = &[include_str!("../mlccs/GRM.mlcc.json"), include_str!("../mlccs/CGA.mlcc.json"), include_str!("../mlccs/MSAS.mlcc.json"), include_str!("../mlccs/KGM.mlcc.json"), include_str!("../mlccs/C.mlcc.json")];
 
 impl Series {
     /// Drops the rows that have a twin of the same size, dielectric family, voltage and capacitance (a thickness code apart) when
@@ -519,6 +520,23 @@ mod tests {
         // the other makers' parts say nothing of KYOCERA
         let grm = Series::bundled().into_iter().next().unwrap();
         assert!(!make_row(&grm, &grm.rows[0]).unwrap().description.contains("京セラ"));
+    }
+
+    /// TDK's commercial C series comes from the catalog table only: no DC bias, stand-in ESR and ESL, TDK's land up to
+    /// 1206 and GRM's above, every row a part, and TDK's trademark and disclaimer in each part.
+    #[test]
+    fn tdk_c_series_rows_are_parts_with_their_notice() {
+        let s = Series::bundled().into_iter().find(|s| s.maker == "TDK" && s.series == "C").unwrap();
+        assert!(s.rows.len() > 300, "{}", s.rows.len());
+        for r in &s.rows {
+            make_row(&s, r).unwrap();
+        }
+        let p = make(&s, "C1608X7R1H104K080AA").unwrap();
+        assert_eq!(p.footprint_name.as_deref(), Some("C_0603_TDK"));
+        let sim = p.sim.as_ref().unwrap();
+        assert!(sim.text.contains("C1 n_c 2 100n\n") && !sim.text.contains("atan"), "{}", sim.text);
+        assert!(p.description.contains("TDK 株式会社の登録商標") && sim.limits.join("\n").contains("TDK の公式の提供物ではなく"), "{}", p.description);
+        assert_eq!(make(&s, "C5750X7R1H106K230KB").unwrap().footprint_name.as_deref(), Some("C_2220_Murata"));
     }
 
     /// A curve of the model's own shape comes back with its a and V0.
