@@ -117,7 +117,9 @@ impl SchEditor {
                 let mut limit_edits: Vec<(String, f64)> = vec![];
                 let mut case_edits: Vec<(String, CaseHeat)> = vec![];
                 let own = self.own_thetas();
-                egui::Grid::new("selfheat_grid").num_columns(7).striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
+                // seven columns are wider than the left panel: scrolled sideways inside it (as the supply noise and filter tables),
+                // else the panel grows past its edge and the lines below are cut
+                egui::ScrollArea::horizontal().id_salt("selfheat_scroll").show(ui, |ui| egui::Grid::new("selfheat_grid").num_columns(7).striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
                     for (h, tip) in [("部品", ""), ("電力", ""), ("上昇", ""), ("値の変化", ""), ("θ K/W", "熱抵抗 (K/W)"), ("係数", "温度係数 (ppm/K)"), ("上限 ℃", "部品の最高温度 (℃)")] {
                         let r = ui.label(egui::RichText::new(h).small().strong());
                         if !tip.is_empty() {
@@ -175,7 +177,7 @@ impl SchEditor {
                         }
                         ui.end_row();
                     }
-                });
+                }));
                 for (name, t) in limit_edits {
                     if let Some(c) = self.sch.components.iter_mut().find(|c| c.refdes == name) {
                         c.t_max = t;

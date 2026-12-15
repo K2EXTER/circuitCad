@@ -145,7 +145,8 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     }
 }
 
-/// The windows over the sheet: `--results`, `--pins`, `--tidy`, `--adc-measures`, `--netlist`, `--wizard`, `--battery`, `--section`.
+/// The windows over the sheet: `--results`, `--pins`, `--tidy`, `--adc-measures`, `--netlist`, `--wizard`, `--battery`, `--budget`,
+/// `--section`.
 fn windows(app: &mut App, a: &Args) {
     // --results: the "解析結果の表" window open (after --dc)
     if a.has("--results") {
@@ -181,6 +182,11 @@ fn windows(app: &mut App, a: &Args) {
     if a.has("--misuse") {
         if a.has("--bg") { app.sch.start_misuse() } else { app.sch.run_misuse() }
         app.sch.open_analysis_section("misuse");
+    }
+    // `--budget`: "電源の予算表" worked out
+    if a.has("--budget") {
+        app.sch.run_budget();
+        app.sch.open_analysis_section("budget");
     }
     // `--inrush`: "突入電流" with the section's boxes
     if a.has("--inrush") {

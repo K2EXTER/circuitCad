@@ -50,7 +50,8 @@ impl SchEditor {
             return;
         }
         let amps = |a: f64| format!("{}A", sim_core::format_value(a));
-        egui::Grid::new("budget_grid").num_columns(6).striped(true).spacing([12.0, 3.0]).show(ui, |ui| {
+        // six columns are wider than the left panel: scrolled sideways inside it (else the panel grows past its edge)
+        egui::ScrollArea::horizontal().id_salt("budget_scroll").show(ui, |ui| egui::Grid::new("budget_grid").num_columns(6).striped(true).spacing([12.0, 3.0]).show(ui, |ui| {
             for h in ["レール", "電圧", "電流", "定格", "あと", "発熱・温度"] {
                 ui.label(egui::RichText::new(i18n::tr(h)).strong());
             }
@@ -90,7 +91,7 @@ impl SchEditor {
                 }
                 ui.end_row();
             }
-        });
+        }));
         for r in rails.iter().filter(|r| r.headroom.is_some_and(|(h, _)| h < 0.0) || r.tight()) {
             let why = r.headroom.map_or("", |(_, w)| w.label());
             ui.label(egui::RichText::new(i18n::trf!("・{} は余裕が少ないです (決めているのは「{}」)。負荷を減らすか、電流の大きいレギュレータ・放熱・入力の電圧を下げる、を考えましょう", r.net, i18n::tr(why))).small().color(crate::theme::warn()));
