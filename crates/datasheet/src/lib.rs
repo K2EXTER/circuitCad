@@ -31,6 +31,7 @@ pub mod svg;
 pub mod zf_chart;
 pub mod murata;
 pub mod taiyo;
+pub mod tdk;
 mod glyphs;
 mod headings;
 mod pin_table;

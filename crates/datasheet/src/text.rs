@@ -4,7 +4,7 @@ use hayro::hayro_interpret::font::{Glyph, GlyphRun};
 use hayro::hayro_interpret::hayro_cmap::BfString;
 use hayro::hayro_interpret::util::TransformExt;
 use hayro::hayro_interpret::{
-    BlendMode, ClipPath, Context, Device, DrawMode, DrawProps, Image, ImageDrawProps, InterpreterCache, InterpreterSettings, SoftMask,
+    BlendMode, ClipPath, Context, Device, DrawMode, DrawProps, Image, ImageDrawProps, InterpreterCache, InterpreterSettings, Paint, SoftMask,
     interpret_page,
 };
 use hayro::hayro_syntax::page::Page;
@@ -36,6 +36,9 @@ pub struct Word {
     pub(crate) em: f32,
     /// Where each character of `text` starts (points from the left of the page).
     xs: Vec<f32>,
+    /// The colour its first letter is filled with (RGB; black for a word read another way): TDK's catalog prints the
+    /// part numbers not recommended for new designs in grey and the others in blue.
+    pub color: [u8; 3],
 }
 
 /// Characters that end a name inside a word (Japanese data sheets run a list of part numbers together).
@@ -54,7 +57,7 @@ impl Word {
     pub(crate) fn on_line(text: &str, rect: Rect, baseline: f32) -> Word {
         let n = text.chars().count().max(1) as f32;
         let xs = (0..text.chars().count()).map(|i| rect.x0 + (rect.x1 - rect.x0) * i as f32 / n).collect();
-        Word { text: text.into(), rect, baseline, em: (rect.y1 - rect.y0).max(1.0), xs }
+        Word { text: text.into(), rect, baseline, em: (rect.y1 - rect.y0).max(1.0), xs, color: [0; 3] }
     }
 
     /// A word for tests: the characters evenly spread over the rectangle, a 8 point font.
@@ -62,7 +65,7 @@ impl Word {
     pub(crate) fn for_test(text: &str, x0: f32, y0: f32, x1: f32, y1: f32) -> Word {
         let n = text.chars().count().max(1) as f32;
         let xs = (0..text.chars().count()).map(|i| x0 + (x1 - x0) * i as f32 / n).collect();
-        Word { text: text.into(), rect: Rect { x0, y0, x1, y1 }, baseline: y1, em: 8.0, xs }
+        Word { text: text.into(), rect: Rect { x0, y0, x1, y1 }, baseline: y1, em: 8.0, xs, color: [0; 3] }
     }
 
     /// The piece of the word at horizontal place `x` between separators: the part number under the pointer in
@@ -116,6 +119,7 @@ struct Letter {
     baseline: f64,
     em: f64,
     advance: f64,
+    color: [u8; 3],
 }
 
 /// A glyph drawn without a letter it stands for (a font without its Unicode table: Rubycon's tables): which font
@@ -220,6 +224,13 @@ impl Device<'_> for Collector {
     fn push_clip_path(&mut self, _: &ClipPath) {}
     fn push_transparency_group(&mut self, _: f32, _: Option<SoftMask<'_>>, _: BlendMode) {}
     fn draw_glyph_run(&mut self, run: &GlyphRun<'_, '_>, props: DrawProps<'_>, _: &DrawMode) {
+        let color = match &props.paint {
+            Paint::Color(c) => {
+                let [r, g, b, _] = c.to_rgba().to_rgba8();
+                [r, g, b]
+            }
+            Paint::Pattern(_) => [0; 3],
+        };
         for g in run.glyphs() {
             let t = props.transform * g.transform();
             let p = t * Point::ZERO;
@@ -247,13 +258,13 @@ impl Device<'_> for Collector {
                             self.keys.len() - 1
                         });
                         if let Some(c) = char::from_u32(BLIND_BASE + n as u32) {
-                            self.blind.push(Letter { text: c.to_string(), x: p.x, baseline: p.y, em: unit, advance });
+                            self.blind.push(Letter { text: c.to_string(), x: p.x, baseline: p.y, em: unit, advance, color });
                         }
                     }
                     continue;
                 }
             };
-            self.letters.push(Letter { text, x: p.x, baseline: p.y, em: unit, advance });
+            self.letters.push(Letter { text, x: p.x, baseline: p.y, em: unit, advance, color });
         }
     }
     fn pop_clip(&mut self) {}
@@ -327,7 +338,7 @@ fn group(letters: &[Letter]) -> Vec<Word> {
                 w.rect = w.rect.union(rect);
                 *right = l.x + l.advance;
             }
-            None => cur = Some((Word { text: l.text.clone(), rect, baseline: l.baseline as f32, em: em as f32, xs: starts.collect() }, l.x + l.advance)),
+            None => cur = Some((Word { text: l.text.clone(), rect, baseline: l.baseline as f32, em: em as f32, xs: starts.collect(), color: l.color }, l.x + l.advance)),
         }
     }
     out.extend(cur.take().map(|(w, _)| w));

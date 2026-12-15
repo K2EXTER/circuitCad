@@ -273,7 +273,7 @@
 - 解析: `dc`・`tran`・`ac`・`noise`・`sweep`・`sens`・`zout`・`psrr`・`cmrr`・`loopgain`・`pz`・`nyquist`・`locus`・`worst`・`mc`・`thd`・`diagnose`・`poweron`・`battery`・`budget`・`inrush`
 - 熱: `heat`・`heattran`・`heatsweep`・`thermal`
 - 試作: `breadboard`・`proto`・`mount`
-- 部品・モデル: `models` (`murata` も同じ)・`fit`・`lineup`・`mlcc` (村田の積層セラミックの Electrical Characteristics Data の図、または TDK の製品ページの図から書き出した読みの .json を表の行に)・`shape`・`calc`
+- 部品・モデル: `models` (`murata` も同じ)・`fit`・`lineup`・`mlcc` (村田の積層セラミックの Electrical Characteristics Data の図、または TDK の製品ページの図から書き出した読みの .json、TDK のカタログの容量の表を表の行に)・`shape`・`calc`
 - 出力: `spice`
 - 基板: `board` (配置・配線・DRC・要件の点検・画像・製造データ・購入リストなど。`docs/cli.md`)
 - そのほか: `help`

@@ -309,7 +309,7 @@ TDK の汎用品 (Commercial grade, general、75 V まで) の C1005 (0402)〜C5
 - 型番はカタログ (mlcc_commercial_general_en、2026 年 12 月) の Capacitance range table の **現行品 (青字) だけ** から選びました (灰色の NRND は入れない。表の 1851 型番のうち現行品は 385)。許容差は K (±10 %) を先に、次に J・M。厚さは表の厚さの欄、長さと幅はカタログの寸法の表から。
 - カタログには型番ごとの特性が無いので、**DC バイアスは入れていません** (京セラ KGM と同じ)。ESR と ESL は同梱の村田 GRM の行からの目安 (ESL は大きさごとの中央値、ESR は C0G と高誘電率系それぞれ容量のべき乗の式)。詳しい特性は TDK Product Center の型番のページで見られます。
 - ランドは 0402〜1206 が TDK の推奨 (CGA と同じ `C_0402_TDK`〜`C_1206_TDK`)、1210 以上は TDK の値を読んでいないので同じ大きさの村田 GRM の推奨。
-- 表は `crates/part-lib/mlccs/C.mlcc.json`、PDF と作り直すスクリプト (`make_c.py`) は `microohm-meter/tdk_c/` (git の外)。
+- 表は `crates/part-lib/mlccs/C.mlcc.json`、PDF は `microohm-meter/tdk_c/` (git の外)。カタログが改訂されたら `ccad mlcc microohm-meter/tdk_c/mlcc_commercial_general_en.pdf store=crates/part-lib/mlccs/C.mlcc.json` で作り直す (NRND になった型番は消える)。
 
 ### 積層セラミック (太陽誘電 MSAS 一般用、2026-12-14)
 
