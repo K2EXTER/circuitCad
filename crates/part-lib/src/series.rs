@@ -146,6 +146,11 @@ const BUNDLED: &[(&str, &str)] = &[
     ("CF1/4", include_str!("../series/CF1_4.series.json")),
     ("MF1/4D", include_str!("../series/MF1_4D.series.json")),
     ("GMR50", include_str!("../series/GMR50.series.json")),
+    ("SQP200", include_str!("../series/SQP200.series.json")),
+    ("SQP300", include_str!("../series/SQP300.series.json")),
+    ("SQP500", include_str!("../series/SQP500.series.json")),
+    ("SQP700", include_str!("../series/SQP700.series.json")),
+    ("SQP10A", include_str!("../series/SQP10A.series.json")),
 ];
 
 /// The bundled series, read once.
@@ -581,8 +586,16 @@ fn rkm4(v: f64) -> Option<String> {
 }
 
 /// The unit's letter at the decimal point with the zeros after it left out (Yageo): `1R` = 1 Ω, `9R76`, `100R`, `4K7` = 4.7 kΩ,
-/// `4K75`, `100K`, `1M`, `10M`.
+/// `4K75`, `100K`, `1M`, `10M`; below 1 Ω a zero before the `R` (Yageo SQP): `0R1`, `0R22`, `0R015`.
 fn rkmt(v: f64) -> Option<String> {
+    if v.is_finite() && v > 0.0 && v < 1.0 {
+        let exp = v.log10().floor() as i32; // 0.22 → -1, 0.015 → -2
+        let m = (v / 10f64.powi(exp - 2)).round() as u32;
+        if !(100..1000).contains(&m) {
+            return None;
+        }
+        return Some(format!("0R{}{}", "0".repeat((-exp - 1) as usize), m.to_string().trim_end_matches('0')));
+    }
     let full = rkm4(v)?;
     let i = full.find(['R', 'K', 'M'])?;
     let (a, rest) = full.split_at(i);
@@ -623,6 +636,28 @@ mod tests {
         assert_eq!(s.part_name(100.0), "ERJ-3EKF1000V");
         assert_eq!(s.part_name(4_750.0), "ERJ-3EKF4751V");
         assert_eq!(s.part_name(1e6), "ERJ-3EKF1004V");
+    }
+
+    /// Yageo's cement resistors: the value as Yageo writes it (`0R1`, `0R015`, `4K7`), every value back to its own name,
+    /// the power curve from the data sheet (100 % to 40 ℃, 0 at 275 ℃) and √(P·R) up to the element voltage.
+    #[test]
+    fn sqp_cement_resistors_carry_their_value_power_and_voltage() {
+        let s = by_name("SQP500").unwrap();
+        assert_eq!(s.part_name(0.1), "SQP500JB-0R1");
+        assert_eq!(s.part_name(0.015), "SQP500JB-0R015");
+        assert_eq!(s.part_name(0.22), "SQP500JB-0R22");
+        assert_eq!(s.part_name(22.0), "SQP500JB-22R");
+        assert_eq!(s.part_name(4_700.0), "SQP500JB-4K7");
+        let v = s.values();
+        assert_eq!((v.first(), v.last()), (Some(&0.015), Some(&1e6)));
+        for &x in &v {
+            assert_eq!(member(&s.part_name(x)).map(|(_, y)| y), Some(x));
+        }
+        assert_eq!((s.derate_from_c, s.derate_zero_c), (40.0, 275.0));
+        assert!((s.rated_voltage(10.0) - 50f64.sqrt()).abs() < 1e-9 && s.rated_voltage(1e5) == 350.0);
+        assert_eq!(by_name("SQP200").unwrap().derate_from_c, 70.0);
+        let p = s.part(10.0);
+        assert!(p.description.contains("巻線") && p.description.contains("NSP"), "{}", p.description);
     }
 
     #[test]

@@ -1,0 +1,70 @@
+{
+  "series": "SQP700",
+  "maker": "Yageo",
+  "category": "抵抗",
+  "summary": "セメント抵抗 (横置き・リード線) ±5% 7 W",
+  "size": "リード線",
+  "datasheet": "https://yageogroup.com/content/datasheet/asset/file/YAGEO-SQP_NSP_DATASHEET",
+  "checked": "Yageo のデータシート Cement Resistors SQP Series / NSP Series (Product specification、Apr. 10, 2026 V.5) の型番・寸法・ディレーティングの曲線・電気的特性の表で確かめた (2026-12-15)",
+  "values": {
+    "sets": [
+      "E24"
+    ],
+    "min": 0.05,
+    "max": 100000.0
+  },
+  "mpn": "SQP700JB-{code}",
+  "code": "rkmt",
+  "tolerance_pct": 5.0,
+  "tc_ppm": 300.0,
+  "p_max": 7.0,
+  "v_limit": 500.0,
+  "v_overload": 1000.0,
+  "derate_from_c": 40.0,
+  "derate_zero_c": 275.0,
+  "temp_min_c": -55.0,
+  "temp_max_c": 155.0,
+  "bands": [],
+  "quality": [],
+  "height": 10.0,
+  "footprint_name": "R_Axial_SQP700_L36.5_P40.64_Yageo",
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -20.32,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.9,
+        "h": 1.9,
+        "drill": 1.1,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "2",
+        "x": 20.32,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.9,
+        "h": 1.9,
+        "drill": 1.1,
+        "slot": 0.0,
+        "slot_v": false
+      }
+    ],
+    "holes": []
+  },
+  "land": "穴とピッチは部品作成フォームのリード部品の目安と同じ考え方: 穴径 1.1 mm = リード径 0.8 mm + 余裕 0.25 mm を 0.1 mm に切り上げ、パッド径 1.9 mm = 穴 + 銅の輪 0.4 mm × 2。穴の間隔 40.64 mm = 本体の長さ L の最大 36.5 mm + 両側の曲げしろ (リード径 + 1 mm) 以上の 2.54 mm の倍数。熱くなる部品なので、本体を基板から数 mm 浮かせ、まわりの部品から離して付けると安心。メーカーの推奨ランドではない",
+  "body": "本体 (白い角形のセラミックのケース) の長さ L 35 ± 1.5 mm、幅 W 9.5 ± 1.0 mm、高さ H 9 ± 1 mm、リード径 0.8 mm、リードの長さ 32 ± 3 mm (データシートの SQP700 の寸法)。330 Ω 以下は巻線 (少しインダクタンスがあり、高い周波数やスイッチングで効く。無誘導が要るなら NSP シリーズ)、360 Ω 以上は金属皮膜。温度係数は巻線・皮膜とも ±300 ppm/K (巻線は ±100 ppm/K の品もある)。最大の過負荷電圧 1000 V、絶縁の耐電圧 1000 V。定格の電力で本体の温度は周囲より約 195 ℃上がる (データシートの温度上昇の曲線から読んだ目安)",
+  "outline": {
+    "shape": "rect",
+    "w": 36.5,
+    "h": 10.5,
+    "x": 0.0,
+    "y": 0.0,
+    "mark": "none",
+    "mark_pin": ""
+  }
+}
