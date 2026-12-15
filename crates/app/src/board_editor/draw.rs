@@ -50,11 +50,24 @@ impl BoardEditor {
     fn refresh_zone_caches(&self, ctx: &egui::Context, conn: Option<&drc::Connectivity>) {
         // the pours go round the finish's copper (teardrops, fillets) as the Gerber's do: the cuts of the last finish, while it is
         // for the tracks as they are
+        // and round its tracks as finished (an end made flat on a pad is shorter: no round clearance beyond it)
         let cuts = self.pour_cuts();
-        let key = pcb_core::zonefill::geometry_key(&self.board) ^ pcb_core::zonefill::cuts_key(&cuts);
+        let tracks = self.pour_tracks();
+        let tracks_key = tracks.as_ref().map_or(0, |t| {
+            use std::hash::{Hash, Hasher};
+            let mut h = pcb_core::zonefill::FastHasher::default();
+            for t in t {
+                (t.a.x.to_bits(), t.a.y.to_bits(), t.b.x.to_bits(), t.b.y.to_bits(), t.width.to_bits()).hash(&mut h);
+            }
+            h.finish() | 1
+        });
+        let key = pcb_core::zonefill::geometry_key(&self.board) ^ pcb_core::zonefill::cuts_key(&cuts) ^ tracks_key.rotate_left(17);
         let with_cuts = |b: &pcb_core::Board| {
             let mut b = b.clone();
             b.pour_cuts = cuts.clone();
+            if let Some(t) = &tracks {
+                b.tracks = t.clone();
+            }
             b
         };
         let make = |board: &pcb_core::Board, conn: &drc::Connectivity| {
@@ -99,7 +112,15 @@ impl BoardEditor {
                     &*fresh
                 }
             };
-            let (pours, islands) = if cuts.is_empty() { make(&self.board, conn) } else { make(&with_cuts(&self.board), conn) };
+            let (pours, islands) = if tracks.is_some() {
+                // the finished tracks are more than the board's (the pieces it adds): their own connectivity
+                let b = with_cuts(&self.board);
+                make(&b, &drc::connectivity(&b))
+            } else if cuts.is_empty() {
+                make(&self.board, conn)
+            } else {
+                make(&with_cuts(&self.board), conn)
+            };
             *self.zone_cache.borrow_mut() = Some((key, pours));
             *self.island_cache.borrow_mut() = Some((key, islands));
             return;

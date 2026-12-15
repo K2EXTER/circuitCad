@@ -99,6 +99,16 @@ impl BoardEditor {
         self.finish_cache.borrow().as_ref().map(|(_, f)| f.board.pour_cuts.clone()).unwrap_or_default()
     }
 
+    /// The finished tracks the pours keep clear of, from the last finish while it is for the tracks as they are: the ends it made
+    /// flat on a pad (`smooth::flat_ends`) are shorter there, and the pour must not keep the clearance round the round end that is
+    /// gone (the Gerber fills its pours from the finished board the same way). None while the finish is off or being worked out again.
+    pub(super) fn pour_tracks(&self) -> Option<Vec<pcb_core::model::Track>> {
+        if !smooth::finish_active(&self.board) || self.finish_tracks.get() != self.tracks_key() {
+            return None;
+        }
+        self.finish_cache.borrow().as_ref().map(|(_, f)| f.board.tracks.clone())
+    }
+
     pub(super) fn finished(&self) -> Option<Rc<Finished>> {
         if !smooth::finish_active(&self.board) {
             return None;

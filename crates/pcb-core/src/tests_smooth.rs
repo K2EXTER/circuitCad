@@ -787,3 +787,41 @@ fn a_teardrop_at_a_slant_from_a_rectangular_pad_is_convex() {
     }
     assert!(drc::check_final(&b).is_empty(), "{:?}", drc::check_final(&b));
 }
+
+/// The round end of a track that stops on a pad is made flat wherever a finish of its net is on, not only the tapers: with only the
+/// corners on, the end of a wide track on a small pad still does not stick out of it.
+#[test]
+fn a_round_end_on_a_pad_is_flattened_with_only_the_corners_on() {
+    let mut b = Board::new("t", 40.0, 30.0);
+    let mut p = Pad::new(Point::new(10.0, 10.0), PadShape::Rect { w: 1.0, h: 1.0 }, None, Side::Top);
+    p.net = "A".into();
+    b.pads.push(p);
+    pad_sized(&mut b, 20.0, 10.0, "A", 1.5);
+    // a 0.8 mm track ending 0.3 mm from the pad's left face: its round end (0.4) reaches 0.1 mm past it
+    b.tracks.push(trk((9.8, 10.0), (20.0, 10.0), 0.8));
+    b.finish = Finish { corners: true, tapers: false, forks: false, ..Default::default() };
+    let f = finished(&b).unwrap();
+    let leftmost = f.board.tracks.iter().map(|t| t.a.x.min(t.b.x) - t.width / 2.0).fold(f64::MAX, f64::min);
+    assert!(leftmost >= 9.5 - 1e-6, "the round end reaches x = {leftmost:.3}, past the pad's left face at 9.5");
+    assert!(ratsnest(&f.board).is_empty());
+}
+
+/// A wide stub shorter than its round end (a 1.2 mm track 0.42 mm long onto a 0.9 x 0.8 pad, as from a switch's pad): it is shortened as far
+/// as it goes, and what is left beyond the pad is far less than the round end was.
+#[test]
+fn a_stub_shorter_than_its_round_end_is_shortened_as_far_as_it_goes() {
+    let mut b = Board::new("t", 40.0, 30.0);
+    let mut p = Pad::new(Point::new(10.0, 10.0), PadShape::Rect { w: 0.9, h: 0.8 }, None, Side::Top);
+    p.net = "A".into();
+    b.pads.push(p);
+    pad_sized(&mut b, 20.0, 10.0, "A", 3.0);
+    b.tracks.push(trk((10.0, 10.0), (10.3, 10.3), 1.2));
+    b.tracks.push(trk((10.3, 10.3), (20.0, 10.3), 1.2));
+    let before = 10.0 - 0.6;
+    let f = finished(&b).unwrap();
+    let leftmost = f.board.tracks.iter().map(|t| t.a.x.min(t.b.x) - t.width / 2.0).fold(f64::MAX, f64::min);
+    assert!(leftmost > before + 0.2, "the stub's end at the pad is pulled back: {leftmost:.3} (was {before:.3})");
+    assert!(ratsnest(&f.board).is_empty());
+    assert!(drc::check(&f.board).is_empty(), "{:?}", drc::check(&f.board));
+}
+

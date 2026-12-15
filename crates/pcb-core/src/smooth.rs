@@ -1218,8 +1218,9 @@ fn plan_one(board: &Board, opts: &SmoothOptions, only: Option<&[usize]>, live: b
 /// pad's edge), the end is made flat instead: the track is shortened by the radius of its round end and a rectangle as wide as the track
 /// fills the stretch back to where the track ended. The copper is the track's own less the half disc beyond its end, so nothing comes
 /// nearer to other copper. Only the board's own tracks (`0..first_piece`; the pieces the finish added end where it chose); not where
-/// another track leaves the end on the side the round end was (the joint needs it) or goes on in the same line. `on(i)`: is the
-/// finish of the track's net on. Returns the rectangles.
+/// another track leaves the end on the side the round end was (the joint needs it) or goes on in the same line. A track shorter than
+/// its round end (a short wide stub onto a small pad) is shortened as far as it goes: its other end's round end is all that is left
+/// beyond, and that is much less. `on(i)`: is the finish of the track's net on. Returns the rectangles.
 fn flat_ends(new: &mut Board, first_piece: usize, on: impl Fn(usize) -> bool) -> Vec<Patch> {
     // how far (mm) the shortened track still reaches onto the pad past the flat end's line, so that it stays joined to the pad
     const OVERLAP: f64 = 0.01;
@@ -1233,7 +1234,7 @@ fn flat_ends(new: &mut Board, first_piece: usize, on: impl Fn(usize) -> bool) ->
             let (v, far) = if is_a { (t.a, t.b) } else { (t.b, t.a) };
             let (ux, uy, len) = unit(v, far);
             let r = t.width / 2.0;
-            if len < r + 0.05 {
+            if len < 0.05 {
                 continue;
             }
             // the pad the end lies on, well inside (the shortened track must still touch it)
@@ -1261,7 +1262,8 @@ fn flat_ends(new: &mut Board, first_piece: usize, on: impl Fn(usize) -> bool) ->
             if joint {
                 continue;
             }
-            let cut = r - OVERLAP;
+            // (a short track keeps 0.01 mm of its length, so that it keeps its direction)
+            let cut = (r - OVERLAP).min(len - 0.01);
             let at = |s: f64| Point::new(v.x + ux * s, v.y + uy * s);
             let (nx, ny) = (-uy, ux);
             let corner = |s: f64, l: f64| Point::new(v.x + ux * s + nx * l, v.y + uy * s + ny * l);
@@ -1401,8 +1403,9 @@ fn finished_with(board: &Board, fast: bool) -> Option<Finished> {
         }
     }
     let mut new = new;
-    let tapered = |i: usize| groups.iter().any(|g| g.opts.tapers && g.accepts(conn.track_net(i)));
-    patches.extend(flat_ends(&mut new, board.tracks.len(), tapered));
+    // the round ends on pads: wherever the finish of the track's net is on (any of its options)
+    let finishing = |i: usize| groups.iter().any(|g| g.opts.any() && g.accepts(conn.track_net(i)));
+    patches.extend(flat_ends(&mut new, board.tracks.len(), finishing));
     // the pours of other nets go round the patches (the board's pours are cut round the tracks and pads it has; the patches
     // are copper too, and without this the pour kept a sharp step where a teardrop met the pad)
     new.pour_cuts = patches.iter().map(|p| crate::model::PourCut { side: p.side, outline: p.outline.clone(), net: conn.track_net(p.track).map(str::to_string) }).collect();
