@@ -12,9 +12,9 @@ type P = (f32, f32);
 /// Which body a part gets: the `glyph` of the part when it names one, else a guess from the part
 /// name and pin names (so parts installed before the glyphs existed look right too).
 pub fn body_glyph(sym: &CustomSymbol) -> Option<&'static str> {
-    const KNOWN: [&str; 27] = [
+    const KNOWN: [&str; 28] = [
         "diode", "zener", "schottky", "npn", "pnp", "nmos", "pmos", "njf", "pjf", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "led", "tvs", "ac3p", "crystal", "comparator", "motor", "buzzer",
-        "switch_push", "switch_spdt", "bridge", "cmchoke", "triac",
+        "switch_push", "switch_spdt", "switch_dpdt", "bridge", "cmchoke", "triac",
     ];
     if let Some(g) = KNOWN.iter().find(|g| **g == sym.glyph) {
         return Some(g);
@@ -171,6 +171,18 @@ fn pt(p: &PinGeom) -> P {
 
 fn find<'a>(l: &'a SymLayout, names: &[&str]) -> Option<&'a PinGeom> {
     l.pins.iter().find(|p| names.iter().any(|n| p.name.eq_ignore_ascii_case(n)))
+}
+
+/// A changeover contact: the common contact `com` on one side, `a` and `b` on the other, the lever resting on `a`. The lines and
+/// the middle of the lever (where a dashed line joins the levers of a switch with two poles).
+fn changeover(com: P, a: P, b: P) -> (Vec<Sh>, P) {
+    let s = if a.0 >= com.0 { 1.0 } else { -1.0 };
+    let (cc, ca, cb) = ((-0.7 * s, com.1), (0.7 * s, a.1), (0.7 * s, b.1));
+    let mut v = vec![L(com.0, com.1, cc.0, cc.1), L(a.0, a.1, ca.0, ca.1), L(b.0, b.1, cb.0, cb.1)];
+    v.extend([C(cc.0, cc.1, 0.12), C(ca.0, ca.1, 0.12), C(cb.0, cb.1, 0.12)]);
+    let tip = (ca.0 - 0.15 * s, ca.1 + 0.1 * (cc.1 - ca.1).signum());
+    v.push(L(cc.0, cc.1, tip.0, tip.1));
+    (v, ((cc.0 + tip.0) / 2.0, (cc.1 + tip.1) / 2.0))
 }
 
 /// Two barbs of an arrow head whose tip is at `t` and which points along `d` (unit).
@@ -533,11 +545,21 @@ fn body_full(glyph: &str, l: &SymLayout) -> Option<Vec<Sh>> {
         "switch_spdt" => {
             // the common contact on one side, A and B on the other, the lever resting on A (`live_logic` draws where it is)
             let (com, a, b) = (pt(find(l, &["COM"])?), pt(find(l, &["A"])?), pt(find(l, &["B"])?));
-            let s = if a.0 >= com.0 { 1.0 } else { -1.0 };
-            let (cc, ca, cb) = ((-0.7 * s, com.1), (0.7 * s, a.1), (0.7 * s, b.1));
-            let mut v = vec![L(com.0, com.1, cc.0, cc.1), L(a.0, a.1, ca.0, ca.1), L(b.0, b.1, cb.0, cb.1)];
-            v.extend([C(cc.0, cc.1, 0.12), C(ca.0, ca.1, 0.12), C(cb.0, cb.1, 0.12)]);
-            v.push(L(cc.0, cc.1, ca.0 - 0.15 * s, ca.1 + 0.1 * (cc.1 - ca.1).signum()));
+            Some(changeover(com, a, b).0)
+        }
+        "switch_dpdt" => {
+            // two changeover contacts (COM1 A1 B1, COM2 A2 B2) whose levers move together: a dashed line joins them
+            let pole = |n: &str| -> Option<(Vec<Sh>, P)> {
+                let (com, a, b) = (find(l, &[&format!("COM{n}")])?, find(l, &[&format!("A{n}")])?, find(l, &[&format!("B{n}")])?);
+                Some(changeover(pt(com), pt(a), pt(b)))
+            };
+            let ((mut v, m1), (v2, m2)) = (pole("1")?, pole("2")?);
+            v.extend(v2);
+            let (dy, n) = (m2.1 - m1.1, 7);
+            for k in (0..n).step_by(2) {
+                let (t0, t1) = (k as f32 / n as f32, (k + 1) as f32 / n as f32);
+                v.push(L(m1.0, m1.1 + dy * t0, m1.0, m1.1 + dy * t1));
+            }
             Some(v)
         }
         "battery" => {

@@ -181,11 +181,11 @@ impl SchEditor {
             let colour = inp.net.as_deref().and_then(|n| ll.level(n)).map_or(crate::canvas_theme::col(crate::canvas_theme::Role::Part), level_colour);
             match inp.kind {
                 InputKind::Slide => {
-                    // the lever from COM to the contact it rests on
-                    if let (Some(com), Some(to)) = (pt("2"), pt(if inp.on { "3" } else { "1" })) {
-                        let a = com + (to - com) * 0.3;
-                        let b = com + (to - com) * 0.7;
-                        painter.line_segment([a, b], Stroke::new(0.35 * z, colour));
+                    // the lever from COM to the contact it rests on (pins 2 to 1 or 3; a switch with two poles also 5 to 4 or 6)
+                    for (com, a, b) in [("2", "1", "3"), ("5", "4", "6")] {
+                        if let (Some(com), Some(to)) = (pt(com), pt(if inp.on { b } else { a })) {
+                            painter.line_segment([com + (to - com) * 0.3, com + (to - com) * 0.7], Stroke::new(0.35 * z, colour));
+                        }
                     }
                 }
                 InputKind::Push => {

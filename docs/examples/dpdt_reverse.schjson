@@ -1,0 +1,291 @@
+{
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        8,
+        10
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "5"
+    },
+    {
+      "custom": {
+        "glyph": "switch_dpdt",
+        "name": "MFS201N-16-Z",
+        "pins": [
+          {
+            "name": "A1",
+            "number": "1",
+            "side": "right"
+          },
+          {
+            "name": "COM1",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "name": "B1",
+            "number": "3",
+            "side": "right"
+          },
+          {
+            "gap": 1,
+            "name": "A2",
+            "number": "4",
+            "side": "right"
+          },
+          {
+            "gap": 2,
+            "name": "COM2",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "name": "B2",
+            "number": "6",
+            "side": "right"
+          }
+        ],
+        "prefix": "SW",
+        "ratings": {
+          "i_max": 1.0,
+          "rows": [
+            {
+              "condition": "抵抗負荷",
+              "name": "定格",
+              "value": "AC125V 1A・DC30V 1A"
+            },
+            {
+              "condition": "抵抗負荷 (これより小さい電流では接点が不安定になることがある)",
+              "name": "最小の開閉",
+              "value": "DC5V 10mA"
+            },
+            {
+              "condition": "初期",
+              "name": "接触抵抗",
+              "value": "20mΩ (最大)"
+            },
+            {
+              "condition": "DC500V",
+              "name": "絶縁抵抗",
+              "value": "100MΩ (最小)"
+            },
+            {
+              "name": "耐電圧",
+              "value": "AC500V 1 分間"
+            },
+            {
+              "name": "操作力",
+              "value": "2.94±1.47N"
+            },
+            {
+              "name": "寿命",
+              "value": "5,000 回"
+            },
+            {
+              "name": "切り替え方",
+              "value": "ノンショーティング"
+            },
+            {
+              "name": "使用温度",
+              "value": "−10〜+70℃"
+            },
+            {
+              "condition": "フェノール基板",
+              "name": "はんだ付け",
+              "value": "手はんだのみ (自動はんだ不可)、360℃ 3 秒以内"
+            }
+          ],
+          "v_max": 30.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "つながっている側は接触抵抗の最大値 20mΩ、もう一方は絶縁抵抗の最小値 100MΩ のスイッチです。2 つの回路は同時に、一度に切り替わります。",
+            "実物はノンショーティング (切り替えの途中で、COM がどちらにもつながらない一瞬がある)。切り替える瞬間の接点の跳ね (チャタリング) も、このモデルにはありません。",
+            "ふつうの解析 (DC・過渡など) では、A 側につないだまま計算します。"
+          ],
+          "name": "MFS201N_16_Z",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Nidec Components MFS カタログ (www.nidec-components.com/e/catalog/switch/mfs.pdf) の 4 ページ (定格・接触抵抗・絶縁抵抗・回路図。2026-12-15 に確かめた)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "text": ".subckt MFS201N_16_Z a1 com1 b1 a2 com2 b2\n* the levers are at B while Vpos is 1 V (0 V = at A): the live logic view of the schematic flips them on a click\nS1 com1 a1 pos 0 SWTOA\nS2 com1 b1 pos 0 SWTOB\nS3 com2 a2 pos 0 SWTOA\nS4 com2 b2 pos 0 SWTOB\nVpos pos 0 0\n.model SWTOA SW(RON=0.02 ROFF=100MEG VT=0.5 VW=-0.1)\n.model SWTOB SW(RON=0.02 ROFF=100MEG VT=0.5 VW=0.1)\n.ends MFS201N_16_Z"
+        }
+      },
+      "footprint": "SW_Slide_DPDT_MFS201N-16-Z",
+      "kind": "Custom",
+      "pos": [
+        22,
+        13
+      ],
+      "refdes": "SW1",
+      "rot": 0,
+      "value": "MFS201N-16-Z"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        38,
+        8
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "330"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        52,
+        8
+      ],
+      "refdes": "D1",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        66,
+        8
+      ],
+      "refdes": "D2",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        8,
+        12
+      ],
+      "refdes": "#PWR01",
+      "rot": 0,
+      "value": "GND"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        8,
+        8
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        26,
+        9
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        26,
+        17
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        8,
+        12
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        26,
+        11
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        26,
+        15
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        18,
+        10
+      ],
+      "text": "P"
+    },
+    {
+      "pos": [
+        36,
+        8
+      ],
+      "text": "P"
+    },
+    {
+      "pos": [
+        40,
+        8
+      ],
+      "text": "X"
+    },
+    {
+      "pos": [
+        50,
+        8
+      ],
+      "text": "X"
+    },
+    {
+      "pos": [
+        68,
+        8
+      ],
+      "text": "X"
+    },
+    {
+      "pos": [
+        18,
+        16
+      ],
+      "text": "N"
+    },
+    {
+      "pos": [
+        54,
+        8
+      ],
+      "text": "N"
+    },
+    {
+      "pos": [
+        64,
+        8
+      ],
+      "text": "N"
+    }
+  ],
+  "layout_version": 1,
+  "wires": []
+}

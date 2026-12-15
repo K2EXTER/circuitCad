@@ -150,7 +150,7 @@ impl<'a> Ctx<'a> {
     fn has_input(&self, n: usize) -> bool {
         self.nets[n].pins.iter().any(|p| {
             self.lib_pin(&p.refdes, &p.pin).is_some_and(|(name, k)| matches!(k, Some(PinKind::Input | PinKind::Bidir | PinKind::OpenDrain)) || name == "RESET" || name.ends_with("RST"))
-                || self.comp(&p.refdes).is_some_and(|c| matches!(glyph(c), "switch_push" | "switch_spdt"))
+                || self.comp(&p.refdes).is_some_and(|c| matches!(glyph(c), "switch_push" | "switch_spdt" | "switch_dpdt"))
         })
     }
     /// An IC's supply pin on the net.

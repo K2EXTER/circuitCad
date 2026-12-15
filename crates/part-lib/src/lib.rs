@@ -148,10 +148,10 @@ pub struct Issue {
 }
 
 /// Glyphs that draw a standard body (diode, transistor ...) inside the box; the pins keep their box positions.
-pub const BODY_GLYPHS: [&str; 41] = [
+pub const BODY_GLYPHS: [&str; 42] = [
     "diode", "zener", "schottky", "tvs", "led", "npn", "pnp", "nmos", "pmos", "njf", "pjf", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "ac3p", "crystal", "comparator", "motor", "buzzer", "regulator",
     "gate_and", "gate_or", "gate_not", "gate_nand", "gate_nor", "gate_xor", "gate_schmitt", "gate_buffer", "ff_d", "counter", "shift_reg",
-    "switch_push", "switch_spdt", "seg7", "bridge", "cmchoke", "triac",
+    "switch_push", "switch_spdt", "switch_dpdt", "seg7", "bridge", "cmchoke", "triac",
     // "box" = the plain box with the pin names, whatever the name and pins suggest
     "box",
 ];
@@ -785,6 +785,14 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("SW_PUSH", include_str!("../examples/SW_PUSH.part.json")),
     ("B3F-1000", include_str!("../examples/B3F-1000.part.json")),
     ("SW_SLIDE", include_str!("../examples/SW_SLIDE.part.json")),
+    ("MFS201N-4-Z", include_str!("../examples/MFS201N-4-Z.part.json")),
+    ("MFS201N-9-Z", include_str!("../examples/MFS201N-9-Z.part.json")),
+    ("MFS201N-16-Z", include_str!("../examples/MFS201N-16-Z.part.json")),
+    ("MFS201N-19-Z", include_str!("../examples/MFS201N-19-Z.part.json")),
+    ("MFS201N-20-Z", include_str!("../examples/MFS201N-20-Z.part.json")),
+    ("MFS201N-21-Z", include_str!("../examples/MFS201N-21-Z.part.json")),
+    ("MFS201N-23-Z", include_str!("../examples/MFS201N-23-Z.part.json")),
+    ("MFS201N-24-Z", include_str!("../examples/MFS201N-24-Z.part.json")),
     ("IRLZ44N_TO-220", include_str!("../examples/IRLZ44N_TO-220.part.json")),
     ("LM317_TO-220", include_str!("../examples/LM317_TO-220.part.json")),
     ("LM317L_TO-92", include_str!("../examples/LM317L_TO-92.part.json")),

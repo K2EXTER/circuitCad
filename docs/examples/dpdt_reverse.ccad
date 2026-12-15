@@ -1,0 +1,20 @@
+# The + and - swapped by a slide switch with two poles (Nidec MFS201N-16-Z, DPDT), as a DC motor is turned the other way: the two
+# commons feed the load, each pole's A and B go to the opposite ends of the 5 V supply. The load here is two LEDs the opposite way
+# round (D1 lights with the knob at A, D2 at B) through R1. Opened from the samples it runs in "デジタル回路を動かす": a click on
+# SW1 moves the knob. Non-shorting: in the middle the supply is never shorted (a shorting switch, MFS201N-19-Z, would join + and -
+# for a moment).
+# Build: cargo run -p cli -- docs/examples/dpdt_reverse.ccad
+new
+add V 5 as=V1
+add MFS201N-16-Z as=SW1
+add R 330 as=R1
+add LED as=D1
+add LED as=D2
+net VCC V1.+ SW1.A1 SW1.B2
+net GND V1.- SW1.B1 SW1.A2
+net P SW1.COM1 R1.1
+net X R1.2 D1.A D2.K
+net N SW1.COM2 D1.K D2.A
+erc
+dc
+save docs/examples/dpdt_reverse.schjson

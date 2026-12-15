@@ -255,6 +255,14 @@ impl LiveLogic {
             leds.push(Led { refdes: c.refdes.clone(), anode, cathode, name, lit: false });
         }
         leds.sort_by(|a, b| natural(&a.refdes, &b.refdes));
+        // a name two LEDs share (both through one resistor, as the pair the other way round behind a reversing switch) or an
+        // input's own net tells the truth table's columns apart from nothing: those LEDs go by their reference
+        let taken: Vec<String> = leds.iter().map(|l| l.name.clone()).collect();
+        for l in &mut leds {
+            if taken.iter().filter(|n| **n == l.name).count() > 1 || inputs.iter().any(|i| i.net.as_ref() == Some(&l.name)) {
+                l.name = l.refdes.clone();
+            }
+        }
         let mut seg7s = vec![];
         for c in sch.components.iter() {
             let Some(sym) = c.custom.as_ref().filter(|s| s.glyph == "seg7") else { continue };
@@ -675,6 +683,20 @@ mod tests {
         let t = ll.truth.as_ref().unwrap();
         assert!(t.complete());
         assert_eq!(t.rows[&0b11], [Some(false), Some(true)]);
+    }
+
+    /// A switch with two poles swaps + and -: D1 lights with the knob at A, D2 at B (both levers move with one click), and the two
+    /// LEDs behind the one resistor are told apart by their references in the truth table.
+    #[test]
+    fn the_reversing_switch_swaps_the_lit_led() {
+        let mut ll = start("dpdt_reverse");
+        assert_eq!(ll.inputs.len(), 1);
+        assert_eq!(ll.truth.as_ref().unwrap().outs, ["D1", "D2"]);
+        for on in [false, true, false] {
+            ll.set_input(0, on);
+            ll.tick(0.05);
+            assert_eq!(lit(&ll), [!on, on], "knob at {}", if on { "B" } else { "A" });
+        }
     }
 
     /// The SR latch keeps what it was set to: the same inputs (both buttons released) show Q on and off, so its row says "記憶".

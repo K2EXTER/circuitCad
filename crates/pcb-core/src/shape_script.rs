@@ -26,6 +26,7 @@ pub enum Template {
     UsbC,
     BatteryAa,
     Fuse5x20,
+    Slide,
 }
 
 /// One dimension of a template: its key (`length=14.5` on the command line), what it is, the usual value.
@@ -104,9 +105,23 @@ const FUSE_5X20: &[Param] = &[
     p("clip_width", "クリップの幅 (mm)", 6.5),
     p("fuse", "ヒューズの長さ (mm)", 20.0),
 ];
+// A small slide switch (C&K OS102011: 8.6 x 4.4 x 4.5 with a 1.5 mm knob 2 mm above it). The knob stands on top (`side` 0) or comes
+// out of the side towards -y or +y (`side` -2 or 2: a right angle switch at the board's edge, its knob `knob_z` above the board).
+const SLIDE: &[Param] = &[
+    p("length", "本体の長さ (つまみの動く向き x、mm)", 8.6),
+    p("depth", "本体の奥行き (y、mm)", 4.4),
+    p("height", "本体の高さ (基板の面から、mm)", 4.5),
+    p("knob_w", "つまみの幅 (動く向き x、mm)", 1.5),
+    p("knob_d", "つまみの厚さ (上向きなら y、横向きなら z、mm)", 1.5),
+    p("knob_h", "つまみの出る長さ (本体の面から、mm)", 2.0),
+    p("knob_x", "つまみの中心の x (本体の中心から、mm。片側に寄った位置)", -0.75),
+    p("knob_z", "横向きのつまみの中心の高さ (基板の面から、mm)", 2.0),
+    p("side", "つまみの向き (上なら 0、−y なら −2、+y なら 2)", 0.0),
+    p("body_y", "本体の中心の y (パッドの中心から、mm)", 0.0),
+];
 
 impl Template {
-    pub const ALL: [Template; 10] = [Template::DcJack, Template::Tact, Template::Relay, Template::Terminal, Template::Elcap, Template::Header, Template::UsbA, Template::UsbC, Template::BatteryAa, Template::Fuse5x20];
+    pub const ALL: [Template; 11] = [Template::DcJack, Template::Tact, Template::Relay, Template::Terminal, Template::Elcap, Template::Header, Template::UsbA, Template::UsbC, Template::BatteryAa, Template::Fuse5x20, Template::Slide];
 
     /// The name on the command line (`ccad shape dc_jack`).
     pub fn key(self) -> &'static str {
@@ -121,6 +136,7 @@ impl Template {
             Template::UsbC => "usb_c",
             Template::BatteryAa => "battery_aa",
             Template::Fuse5x20 => "fuse_5x20",
+            Template::Slide => "slide",
         }
     }
 
@@ -136,6 +152,7 @@ impl Template {
             Template::UsbC => "USB-C のメス (横向き)",
             Template::BatteryAa => "単 3 電池のホルダ (1 本)",
             Template::Fuse5x20 => "5 × 20 mm ヒューズのクリップ",
+            Template::Slide => "スライドスイッチ (つまみは上か横)",
         }
     }
 
@@ -155,6 +172,7 @@ impl Template {
             Template::UsbC => USB_C,
             Template::BatteryAa => BATTERY_AA,
             Template::Fuse5x20 => FUSE_5X20,
+            Template::Slide => SLIDE,
         }
     }
 
@@ -173,6 +191,7 @@ impl Template {
             Kind::Can if fp.contains("cp_") || fp.contains("elec") || fp.contains("radial") => Some(Template::Elcap),
             Kind::BatteryTray if !fp.contains("aaa") && !fp.contains("18650") => Some(Template::BatteryAa),
             Kind::FuseHolder => Some(Template::Fuse5x20),
+            Kind::Slide => Some(Template::Slide),
             _ => None,
         }
     }
@@ -555,6 +574,41 @@ pub fn script(t: Template, given: &BTreeMap<String, f64>, pads: &[Pad]) -> Resul
             s.color(&["Caps"], METAL, true);
             s.legs(pads, 0.5);
         }
+        Template::Slide => {
+            positive(&["length", "depth", "height", "knob_w", "knob_d", "knob_h"])?;
+            let (len, dep, h, kw, kd, kh, kx) = (v["length"], v["depth"], v["height"], v["knob_w"], v["knob_d"], v["knob_h"], v["knob_x"]);
+            let side = match v["side"].round() as i64 {
+                0 => 0.0,
+                -2 => -1.0,
+                2 => 1.0,
+                _ => return Err("side は 0 (上)・−2 (−y)・2 (+y) のどれかにしてください".into()),
+            };
+            if kx.abs() + kw / 2.0 > len / 2.0 {
+                return Err("寸法が合いません: つまみ (knob_x ± knob_w の半分) が本体の長さの外に出ています".into());
+            }
+            let (lo, hi) = pad_box(pads);
+            let c = [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0 + v["body_y"]];
+            // the metal cover over the whole body, the black knob in the slot
+            s.block("Body", "Body", "new", [c[0] - len / 2.0, c[1] - dep / 2.0, 0.0], [c[0] + len / 2.0, c[1] + dep / 2.0, h]);
+            s.color(&["Body"], METAL, true);
+            let x = c[0] + kx;
+            if side == 0.0 {
+                if kd >= dep {
+                    return Err("寸法が合いません: 上向きのつまみの厚さ (knob_d) は本体の奥行きより小さくしてください".into());
+                }
+                s.block("Knob", "Knob", "new", [x - kw / 2.0, c[1] - kd / 2.0, h], [x + kw / 2.0, c[1] + kd / 2.0, h + kh]);
+            } else {
+                let z = v["knob_z"];
+                if z - kd / 2.0 < 0.0 || z + kd / 2.0 > h {
+                    return Err("寸法が合いません: 横向きのつまみ (knob_z ± knob_d の半分) は、基板の面から本体の上までに入れてください".into());
+                }
+                let face = c[1] + side * dep / 2.0;
+                let (y0, y1) = if side < 0.0 { (face - kh, face) } else { (face, face + kh) };
+                s.block("Knob", "Knob", "new", [x - kw / 2.0, y0, z - kd / 2.0], [x + kw / 2.0, y1, z + kd / 2.0]);
+            }
+            s.color(&["Knob"], BLACK, false);
+            s.legs(pads, 0.5);
+        }
     }
     Ok(Value::Array(s.cmds))
 }
@@ -739,7 +793,8 @@ mod tests {
         let tact = [hole("1", 0.0, 0.0, 1.0), hole("2", 6.5, 0.0, 1.0), hole("3", 0.0, 4.5, 1.0), hole("4", 6.5, 4.5, 1.0)];
         let relay = [hole("1", 0.0, 0.0, 1.3), hole("2", 12.0, 0.0, 1.3), hole("3", 0.0, 12.0, 1.3), hole("4", 12.0, 12.0, 1.3), hole("5", 2.0, 6.0, 1.3)];
         let term: Vec<Pad> = (0..3).map(|i| hole(&(i + 1).to_string(), 0.0, -5.08 * i as f64, 1.4)).collect();
-        for (t, pads) in [(Template::DcJack, &jack[..]), (Template::Tact, &tact[..]), (Template::Relay, &relay[..]), (Template::Terminal, &term[..])] {
+        let slide = [hole("1", -2.0, 0.0, 0.9), hole("2", 0.0, 0.0, 0.9), hole("3", 2.0, 0.0, 0.9)];
+        for (t, pads) in [(Template::DcJack, &jack[..]), (Template::Tact, &tact[..]), (Template::Relay, &relay[..]), (Template::Terminal, &term[..]), (Template::Slide, &slide[..])] {
             let s = script(t, &BTreeMap::new(), pads).unwrap();
             let c = commands(&s);
             assert!(c.contains(&"appearance.assign"), "{t:?} colours its bodies");
@@ -754,6 +809,12 @@ mod tests {
         // the terminal block: a well and a wire opening per pole
         let s = script(Template::Terminal, &BTreeMap::new(), &term).unwrap();
         assert_eq!(s.as_array().unwrap().iter().filter(|x| x["params"]["operation"] == "cut").count(), 6);
+        // a right angle slide switch: the knob comes out of the -y face at the height asked
+        let s = script(Template::Slide, &[("side".to_string(), -2.0), ("knob_h".to_string(), 3.0)].into(), &slide).unwrap();
+        let knob = s.as_array().unwrap().iter().find(|x| x["params"]["name"] == "Knob").unwrap();
+        let (cy, w) = (knob["params"]["center"][1].as_f64().unwrap(), knob["params"]["width"].as_f64().unwrap());
+        assert!((cy + w / 2.0 - (-2.2)).abs() < 1e-9 && (w - 3.0).abs() < 1e-9, "from the face at y = -2.2 outwards: {cy} {w}");
+        assert!((knob["params"]["center"][2].as_f64().unwrap() - 2.0).abs() < 1e-9);
     }
 
     /// The sketch script: the top view on the board's plane, the side view standing behind the part and the starter, a leg in each
@@ -793,6 +854,12 @@ mod tests {
         assert!(script(Template::UsbA, &[("open".to_string(), 3.0)].into(), &relay).unwrap_err().contains("open"));
         assert!(script(Template::Header, &BTreeMap::new(), &[Pad { drill: None, ..hole("1", 0.0, 0.0, 1.0) }]).is_err(), "a header needs holes");
         assert_eq!(Template::for_footprint("V1", "TerminalBlock_4P_5.08"), Some(Template::Terminal));
+        assert_eq!(Template::for_footprint("SW1", "SW_Slide_DPDT_MFS201N-16-Z"), Some(Template::Slide));
+        // a slide switch's knob: up or out of a side, never past the body's ends or above its top
+        let sw = [hole("1", -2.0, 0.0, 0.9), hole("2", 0.0, 0.0, 0.9), hole("3", 2.0, 0.0, 0.9)];
+        assert!(script(Template::Slide, &[("side".to_string(), 1.0)].into(), &sw).unwrap_err().contains("side"));
+        assert!(script(Template::Slide, &[("knob_x".to_string(), 4.0)].into(), &sw).is_err());
+        assert!(script(Template::Slide, &[("side".to_string(), -2.0), ("knob_z".to_string(), 4.0)].into(), &sw).is_err());
     }
 
     /// Builds every template with SolidCraft (`--ignored`: needs SolidCraft installed): each comes back as a few hundred
@@ -810,6 +877,7 @@ mod tests {
         let usb = [hole("1", 0.0, 0.0, 0.9), hole("2", 0.0, 2.5, 0.9), hole("3", 0.0, 4.5, 0.9), hole("4", 0.0, 7.0, 0.9)];
         let aa = [hole("1", 0.0, 0.0, 1.2), hole("2", 50.0, 0.0, 1.2)];
         let fuse = [hole("1", 0.0, 0.0, 1.3), hole("2", 22.5, 0.0, 1.3)];
+        let slide = [hole("1", -2.0, 0.0, 0.9), hole("2", 0.0, 0.0, 0.9), hole("3", 2.0, 0.0, 0.9)];
         for (t, pads, top) in [
             (Template::DcJack, &jack[..], 11.0),
             (Template::Tact, &tact[..], 4.3),
@@ -821,6 +889,7 @@ mod tests {
             (Template::UsbC, &usb[..], 3.26),
             (Template::BatteryAa, &aa[..], 16.0),
             (Template::Fuse5x20, &fuse[..], 9.0),
+            (Template::Slide, &slide[..], 6.5),
         ] {
             let dir = std::env::temp_dir().join("circuitcad_shape_test").join(t.key());
             let m = build(&cli, &script(t, &BTreeMap::new(), pads).unwrap(), &dir).unwrap_or_else(|e| panic!("{t:?}: {e}"));
