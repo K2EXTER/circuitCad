@@ -811,6 +811,9 @@ fn pad_clip(board: &Board, i: usize, is_a: bool) -> Option<Edit> {
 
 /// How long (mm) the neck of a track on a pad narrower than the track is, before the track widens.
 const NECK_LEN: f64 = 0.35;
+/// A track only this much (mm) wider than the room on its pad is left as it is. Far less than [`MIN_STEP`]: a track 0.08 mm wider than its
+/// pad still sticks out of it on both sides, and the baked neck is as wide as the room (it is not narrowed again).
+const NECK_MIN_STEP: f64 = 0.01;
 
 /// A track that ends on a pad narrower than the track: its round end would stick out of the pad on both sides. From the pad, a neck as
 /// wide as the pad's short side (the same as the pad, so nothing sticks out), then a short stretch that widens to the track's width. The
@@ -847,10 +850,16 @@ fn pad_neck(board: &Board, i: usize, is_a: bool) -> Option<Edit> {
     };
     // an end that is at the edge of the pad (the base of a teardrop that was baked into the tracks) has no room for a neck: it is left, so
     // that finishing twice is the same as once
-    if short < board.rules.min_track_width - 1e-9 || t.width - short <= MIN_STEP {
+    if short < board.rules.min_track_width - 1e-9 || t.width - short <= NECK_MIN_STEP {
         return None;
     }
-    let crowded = board.tracks.iter().enumerate().any(|(k, u)| k != i && u.side == t.side && (u.a.dist(v) < t.width || u.b.dist(v) < t.width));
+    // (a track that runs alongside, the same way, is not a junction: it keeps its own copper, as when two routes come into one pad
+    // side by side)
+    let alongside = |u: &Track| {
+        let (ax, ay, _) = unit(u.a, u.b);
+        (ax * uy - ay * ux).abs() < 0.02
+    };
+    let crowded = board.tracks.iter().enumerate().any(|(k, u)| k != i && u.side == t.side && (u.a.dist(v) < t.width || u.b.dist(v) < t.width) && !alongside(u));
     if crowded {
         return None;
     }

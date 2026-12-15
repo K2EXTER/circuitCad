@@ -739,16 +739,17 @@ fn the_round_end_of_a_track_that_would_stick_out_of_its_pad_is_made_flat() {
     let mut p = Pad::new(Point::new(10.0, 5.0), PadShape::RoundRect { w: 1.0, h: 1.0, r: 0.25 }, None, Side::Top);
     p.net = "A".into();
     b.pads.push(p);
-    pad_sized(&mut b, 15.0, 5.3, "A", 1.0);
-    // 0.5 wide, 0.3 off the pad's middle: the round end at x = 10.3 would reach y = 5.55, past the pad's edge at 5.5
-    b.tracks.push(trk((15.0, 5.3), (10.3, 5.3), 0.5));
+    pad_sized(&mut b, 15.0, 5.25, "A", 1.0);
+    // 0.5 wide, 0.25 off the pad's middle: its side runs along the pad's edge (y = 5.5) and fits, but the round end at x = 10.3 reaches
+    // past the pad's rounded corner (centre (10.25, 5.25), r 0.25): up to 0.3 from that centre
+    b.tracks.push(trk((15.0, 5.25), (10.3, 5.25), 0.5));
     let f = finished(&b).unwrap();
     let t = f.board.tracks.iter().find(|t| (t.width - 0.5).abs() < 1e-9).unwrap();
     let left = t.a.x.min(t.b.x);
     assert!((left - (10.3 + 0.24)).abs() < 1e-6, "the track is shortened by the radius of its end less 0.01: {left}");
     let rect = f.patches.iter().find(|p| p.outline.iter().any(|q| (q.x - 10.3).abs() < 1e-6)).expect("the flat end");
     // as wide as the track, from where it ended
-    assert!(rect.outline.iter().all(|q| q.x >= 10.3 - 1e-6 && (q.y - 5.3).abs() <= 0.25 + 1e-6), "{:?}", rect.outline);
+    assert!(rect.outline.iter().all(|q| q.x >= 10.3 - 1e-6 && (q.y - 5.25).abs() <= 0.25 + 1e-6), "{:?}", rect.outline);
     assert!(crate::geom::signed_area(&rect.outline) > 0.0, "counter-clockwise like the other patches");
     assert!(ratsnest(&f.board).is_empty() && drc::check_final(&b).is_empty());
     // a round end that lies within its pad is left round
@@ -806,6 +807,32 @@ fn a_round_end_on_a_pad_is_flattened_with_only_the_corners_on() {
     assert!(ratsnest(&f.board).is_empty());
 }
 
+/// A track only a little wider than the room on its pad (0.5 mm onto a 0.42 mm pad, as on an SOIC's pins; or 0.25 mm 0.06 mm off the centre
+/// of a 0.3 mm pad): its sides stuck out of the pad, as the neck was only made for a track 0.1 mm wider or more. It gets a neck as wide as
+/// the room, and finishing again changes nothing.
+#[test]
+fn a_track_a_little_wider_than_its_pad_gets_a_neck() {
+    for (pad_h, width, off, label) in [(0.42, 0.5, 0.0, "0.5 on 0.42"), (0.3, 0.25, 0.06, "0.25 off the centre of 0.3")] {
+        let mut b = Board::new("t", 40.0, 30.0);
+        let mut p = Pad::new(Point::new(10.0, 10.0), PadShape::Rect { w: 0.889, h: pad_h }, None, Side::Top);
+        p.net = "A".into();
+        b.pads.push(p);
+        pad_sized(&mut b, 20.0, 10.0 + off, "A", 1.5);
+        b.tracks.push(trk((10.0, 10.0 + off), (20.0, 10.0 + off), width));
+        let f = finished(&b).unwrap();
+        // no track copper lies above or below the pad where the track is on it (x from 9.56 to 10.44)
+        for t in &f.board.tracks {
+            if t.a.x.min(t.b.x) < 10.44 {
+                let y = t.a.y;
+                assert!(y + t.width / 2.0 <= 10.0 + pad_h / 2.0 + 1e-6 && y - t.width / 2.0 >= 10.0 - pad_h / 2.0 - 1e-6, "{label}: {t:?}");
+            }
+        }
+        assert!(ratsnest(&f.board).is_empty(), "{label}");
+        let again = finished(&f.board).map_or(f.board.tracks.len(), |g| g.board.tracks.len());
+        assert_eq!(again, f.board.tracks.len(), "{label}: finishing twice is the same as once");
+    }
+}
+
 /// A wide stub shorter than its round end (a 1.2 mm track 0.42 mm long onto a 0.9 x 0.8 pad, as from a switch's pad): it is shortened as far
 /// as it goes, and what is left beyond the pad is far less than the round end was.
 #[test]
@@ -825,3 +852,23 @@ fn a_stub_shorter_than_its_round_end_is_shortened_as_far_as_it_goes() {
     assert!(drc::check(&f.board).is_empty(), "{:?}", drc::check(&f.board));
 }
 
+/// Two routes into one pad side by side (as on a real board: one on the pad's centre line, one 0.06 mm to the side, both 0.25 mm onto a
+/// 0.3 mm pad): the one to the side gets its neck, the other is not taken for a junction at its end.
+#[test]
+fn a_track_beside_another_into_the_same_pad_still_gets_its_neck() {
+    let mut b = Board::new("t", 40.0, 30.0);
+    let mut p = Pad::new(Point::new(24.74, 7.45), PadShape::Rect { w: 0.3, h: 0.65 }, None, Side::Top);
+    p.net = "A".into();
+    b.pads.push(p);
+    pad_sized(&mut b, 24.74, 3.0, "A", 1.5);
+    pad_sized(&mut b, 26.0, 3.0, "A", 1.5);
+    b.tracks.push(trk((24.74, 3.0), (24.74, 7.25), 0.25));
+    b.tracks.push(trk((24.8, 7.45), (24.8, 3.6), 0.25));
+    b.tracks.push(trk((24.8, 3.6), (26.0, 3.0), 0.25));
+    let f = finished(&b).unwrap();
+    // on the pad (y above 7.125) no copper of the tracks reaches past the pad's right edge (x = 24.89)
+    for t in f.board.tracks.iter().filter(|t| t.a.y.max(t.b.y) > 7.125) {
+        assert!(t.a.x.max(t.b.x) + t.width / 2.0 <= 24.89 + 1e-6, "{t:?}");
+    }
+    assert!(ratsnest(&f.board).is_empty());
+}
