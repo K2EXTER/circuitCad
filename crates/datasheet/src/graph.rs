@@ -250,12 +250,12 @@ pub enum Colour {
     Near([u8; 3]),
 }
 
-fn rgb(img: &crate::PageImage, x: i64, y: i64) -> [i32; 3] {
+pub(crate) fn rgb(img: &crate::PageImage, x: i64, y: i64) -> [i32; 3] {
     let i = (y as usize * img.width + x as usize) * 4;
     [img.rgba[i] as i32, img.rgba[i + 1] as i32, img.rgba[i + 2] as i32]
 }
 
-fn chroma(c: [i32; 3]) -> i32 {
+pub(crate) fn chroma(c: [i32; 3]) -> i32 {
     c[0].max(c[1]).max(c[2]) - c[0].min(c[1]).min(c[2])
 }
 
@@ -278,12 +278,12 @@ fn ink_of(img: &crate::PageImage, x: i64, y: i64, colour: Colour) -> bool {
     }
 }
 
-fn lum(c: [i32; 3]) -> i32 {
+pub(crate) fn lum(c: [i32; 3]) -> i32 {
     (299 * c[0] + 587 * c[1] + 114 * c[2]) / 1000
 }
 
 /// Not paper: anything darker than the white (or the faint tint) a page is printed on.
-fn not_paper(c: [i32; 3]) -> bool {
+pub(crate) fn not_paper(c: [i32; 3]) -> bool {
     lum(c) < 235 || chroma(c) > 40
 }
 
@@ -610,6 +610,12 @@ impl Graph {
 /// lines running up and down (their x) or across (their y). Each is (centre, thickness) in points; a line is a run of
 /// pixel columns (rows) that are dark (black or grey) over 70 % of the box. The thick ones are usually the decades.
 pub fn grid_lines(img: &crate::PageImage, px_per_pt: f32, b: crate::Rect, vertical: bool) -> Vec<(f32, f32)> {
+    grid_lines_filled(img, px_per_pt, b, vertical, 0.7)
+}
+
+/// [`grid_lines`] with the share of the box a line must be dark over (`fill`, 0.7 there): 0.5 keeps the lines a legend
+/// box hides part of.
+pub fn grid_lines_filled(img: &crate::PageImage, px_per_pt: f32, b: crate::Rect, vertical: bool, fill: f32) -> Vec<(f32, f32)> {
     let dark = |x: i64, y: i64| {
         if x < 0 || y < 0 || x as usize >= img.width || y as usize >= img.height {
             return false;
@@ -622,7 +628,7 @@ pub fn grid_lines(img: &crate::PageImage, px_per_pt: f32, b: crate::Rect, vertic
     let (a0, a1, c0, c1) = ((a0 * k) as i64, (a1 * k) as i64, (c0 * k) as i64, (c1 * k) as i64);
     let full = |a: i64| {
         let n = (c0..=c1).filter(|&c| if vertical { dark(a, c) } else { dark(c, a) }).count() as i64;
-        n * 10 >= (c1 - c0 + 1) * 7
+        n as f32 >= (c1 - c0 + 1) as f32 * fill
     };
     let mut out = vec![];
     let mut run: Option<i64> = None;

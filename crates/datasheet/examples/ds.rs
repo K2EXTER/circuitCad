@@ -20,6 +20,10 @@
 //!     cargo run -p datasheet --example ds -- svg    FILE.svg [box=x0,y0,x1,y1] x=L1,L2 y=L1,L2 [xlog] [ylog] [at=..] [rows]   a chart saved as SVG
 //!     cargo run -p datasheet --example ds -- grid   FILE.pdf PAGE box=x0,y0,x1,y1   the grid lines (for labels that are pictures:
 //!                                                                                  then trace with xt=V@X,.. yt=V@Y,..)
+//!     (trace, grid, colours) ... fig=N                 instead of PAGE and box=: the figure captioned "Figure N." (its plot's frame)
+//!     (trace) ... xgrid=V1,V2,.. | xgrid=LO..HI  ygrid=..   the axis from the grid's lines and the values printed at them, in
+//!                                               order (uneven values at even steps; a range spread evenly; on a log axis its decades)
+//!     (trace) ... legend [at=V1,..]             the legend's entries (colour, name) and each named curve's values at at=
 //!
 //! Pages count from 1; positions are PDF points from the top left. `trace` reads a graph inside `box`: the axes from
 //! the tick labels named in `x=` (the lowest of that text in the box) and `y=` (the leftmost), then the curves'
@@ -31,7 +35,28 @@
 //! Readings for the bundled parts go into `crates/part-lib/fits/*.fit.json`.
 
 use datasheet::graph::{Axis, Graph, Tick, number_labels};
+use datasheet::plot_read::{frame_lines, grid_ticks, legend, legend_crossings, plot_frame};
 use datasheet::{Datasheet, Rect};
+
+/// The page and the box of a command: `fig=N` (the figure whose caption is "Figure N."; the box is its plot's frame with
+/// room for the tick labels, and the frame), else PAGE and `box=`.
+fn locate(ds: &Datasheet, args: &[String]) -> Result<(usize, Option<Rect>, Option<Rect>), String> {
+    let Some(n) = arg(args, "fig") else {
+        let p = args.get(2).and_then(|p| p.parse::<usize>().ok()).filter(|p| *p >= 1).ok_or("PAGE (from 1), or fig=N")?;
+        return Ok((p - 1, rect(arg(args, "box")), None));
+    };
+    let figs = ds.figures();
+    let f = datasheet::plot_read::figure(&figs, n)
+        .ok_or_else(|| format!("fig={n}: no caption \"Figure {n}.\" (ds figures FILE lists them)"))?;
+    let img = ds.render(f.page, 4.0)?;
+    let k = img.width as f32 / ds.page_size(f.page).map_or(1.0, |s| s.0);
+    let a = f.area;
+    let frame = plot_frame(&img, k, a);
+    // the frame and its labels: the vertical axis's left of it, the horizontal axis's below
+    let b = frame.map_or(a, |r| Rect { x0: (r.x0 - 50.0).max(a.x0), y0: (r.y0 - 8.0).max(a.y0), x1: (r.x1 + 14.0).min(a.x1), y1: (r.y1 + 30.0).min(a.y1) });
+    eprintln!("# fig {n}: p.{} box={:.1},{:.1},{:.1},{:.1}{}", f.page + 1, b.x0, b.y0, b.x1, b.y1, frame.map_or(String::new(), |r| format!(" frame={:.1},{:.1},{:.1},{:.1}", r.x0, r.y0, r.x1, r.y1)));
+    Ok((f.page, Some(b), frame))
+}
 
 fn arg<'a>(args: &'a [String], key: &str) -> Option<&'a str> {
     args.iter().find_map(|a| a.strip_prefix(&format!("{key}=")))
@@ -376,12 +401,26 @@ fn main() -> Result<(), String> {
             println!("{out} ({} x {} px, {k:.2} px per point)", pic.width(), pic.height());
         }
         "trace" => {
-            let p = page()?;
-            let b = rect(arg(&args, "box"));
-            let Some(bx) = b else { return Err("trace needs box=x0,y0,x1,y1 (the graph with its tick labels)".into()) };
+            let (p, b, frame) = locate(&ds, &args)?;
+            let Some(bx) = b else { return Err("trace needs box=x0,y0,x1,y1 (the graph with its tick labels) or fig=N".into()) };
             let labels: Vec<_> = number_labels(ds.words(p)).into_iter().filter(|l| inside(&b, l.1, l.2)).collect();
+            let scale: f32 = arg(&args, "scale").and_then(|s| s.parse().ok()).unwrap_or(4.0);
+            let img = ds.render(p, scale)?;
+            let k = img.width as f32 / ds.page_size(p).map_or(1.0, |s| s.0);
+            // the plot's frame: from fig=, else found in the box when xgrid= / ygrid= / legend need it (a box given by hand
+            // is read as before)
+            let wants_frame = ["xgrid", "ygrid"].iter().any(|key| arg(&args, key).is_some()) || args.iter().any(|a| a == "legend");
+            let frame = frame.or_else(|| if wants_frame { plot_frame(&img, k, bx) } else { None }).unwrap_or(bx);
             let pick = |list: Option<&str>, horizontal: bool| -> Result<Axis, String> {
                 let mut ticks = vec![];
+                let log = args.iter().any(|a| a == if horizontal { "xlog" } else { "ylog" });
+                // xgrid= / ygrid=: the values printed at the grid's lines (labels that are pictures), `datasheet::plot_read::grid_ticks`
+                if let Some(spec) = arg(&args, if horizontal { "xgrid" } else { "ygrid" }) {
+                    let lines = frame_lines(&img, k, frame, horizontal);
+                    let t = grid_ticks(&lines, spec, log, horizontal).map_err(|e| format!("{} axis: {e}", if horizontal { "x" } else { "y" }))?;
+                    eprintln!("# {}: {}", if horizontal { "xgrid" } else { "ygrid" }, t.iter().map(|t| format!("{}@{:.1}", t.value, t.at)).collect::<Vec<_>>().join(","));
+                    ticks.extend(t);
+                }
                 // ticks given by hand: xt= / yt= VALUE@POSITION (page points), for labels that are pictures (`ds grid`)
                 for t in arg(&args, if horizontal { "xt" } else { "yt" }).unwrap_or("").split(',').filter(|s| !s.is_empty()) {
                     let (v, at) = t.split_once('@').ok_or_else(|| format!("{t}: write VALUE@POSITION"))?;
@@ -398,18 +437,16 @@ fn main() -> Result<(), String> {
                     let value = if args.iter().any(|a| a == "abs") { value.abs() } else { value };
                     ticks.push(Tick { at: if horizontal { l.1 } else { l.2 }, value });
                 }
-                let a = Axis { log: args.iter().any(|a| a == if horizontal { "xlog" } else { "ylog" }), ticks };
+                let a = Axis { log, ticks };
                 match a.problem() {
                     Some(e) => Err(format!("{} axis: {e}", if horizontal { "x" } else { "y" })),
                     None => Ok(a),
                 }
             };
             let g = Graph { page: p, x: pick(arg(&args, "x"), true)?, y: pick(arg(&args, "y"), false)?, points: vec![] };
-            // the plot: the box (its frame lines are straight and left out, its labels are words and left out)
-            let (top, bottom) = (bx.y0, bx.y1);
-            let scale: f32 = arg(&args, "scale").and_then(|s| s.parse().ok()).unwrap_or(4.0);
-            let img = ds.render(p, scale)?;
-            let k = img.width as f32 / ds.page_size(p).map_or(1.0, |s| s.0);
+            // the plot: its frame when one was found (fig=, xgrid= ...; the tick labels below it are pictures), else the box
+            // (its frame lines are straight and left out, its labels are words and left out)
+            let (top, bottom) = if frame != bx { (frame.y0, frame.y1) } else { (bx.y0, bx.y1) };
             // a tick off the line of the others, or off the grid's lines: a label taken for the wrong tick
             let plot = Rect {
                 x0: g.x.ticks.iter().map(|t| t.at).fold(f32::MAX, f32::min),
@@ -420,6 +457,9 @@ fn main() -> Result<(), String> {
             for (name, axis, vertical) in [("x", &g.x, true), ("y", &g.y, false)] {
                 for v in axis.misplaced() {
                     eprintln!("warning: {name} tick {v} is off the line the other ticks make");
+                }
+                if arg(&args, if vertical { "xgrid" } else { "ygrid" }).is_some() {
+                    continue;
                 }
                 for (v, d) in axis.off_grid(&datasheet::graph::grid_lines(&img, k, plot, vertical)) {
                     eprintln!("warning: {name} tick {v} is {d:.1} pt from the nearest grid line");
@@ -456,6 +496,43 @@ fn main() -> Result<(), String> {
                 }
                 Ok(())
             };
+            // `legend`: the curves named by the legend's entries (a short line of the curve's colour, its name to the right;
+            // names drawn as pictures read by the OCR), and with at= each one's values there, a column a name
+            if args.iter().any(|a| a == "legend") {
+                let mut words = ds.words(p).to_vec();
+                // the OCR at two sizes (each misses some small names): a word of the second only where the first has none
+                for w in ds.drawn_words_at(p, frame, 4.0).into_iter().chain(ds.drawn_words_at(p, frame, 8.0)) {
+                    let (cx, cy) = ((w.rect.x0 + w.rect.x1) / 2.0, (w.rect.y0 + w.rect.y1) / 2.0);
+                    if !words.iter().any(|o| o.rect.x0 <= cx && cx <= o.rect.x1 && o.rect.y0 <= cy && cy <= o.rect.y1) {
+                        words.push(w);
+                    }
+                }
+                let entries = legend(&img, k, &words, frame);
+                if entries.is_empty() {
+                    return Err("no legend found in the plot (a short coloured line with its name to the right)".into());
+                }
+                for e in &entries {
+                    println!("# {:02x}{:02x}{:02x}  {}", e.colour[0], e.colour[1], e.colour[2], e.name);
+                }
+                let mut skip: Vec<Rect> = words.iter().map(|w| w.rect).collect();
+                skip.extend(entries.iter().map(|e| Rect { x0: e.rect.x0 - 1.0, y0: e.rect.y0 - 1.0, x1: e.rect.x1 + 1.0, y1: e.rect.y1 + 1.0 }));
+                let ats: Vec<f64> = arg(&args, "at").unwrap_or("").split(',').filter_map(datasheet::graph::tick_value).collect();
+                if !ats.is_empty() {
+                    println!("at\t{}", entries.iter().map(|e| e.name.as_str()).collect::<Vec<_>>().join("\t"));
+                }
+                for v in ats {
+                    let x = g.x.position(v).ok_or("at= off the axis")?;
+                    let cols: Vec<String> = legend_crossings(&img, k, x, frame.y0 - 1.0, frame.y1 + 1.0, &skip, &entries)
+                        .into_iter()
+                        .map(|ys| {
+                            let vals: Vec<String> = ys.into_iter().filter_map(|y| g.y.value(y)).map(|y| format!("{y:.5}")).collect();
+                            if vals.is_empty() { "-".to_string() } else { vals.join("/") }
+                        })
+                        .collect();
+                    println!("{v}\t{}", cols.join("\t"));
+                }
+                return Ok(());
+            }
             // label=TEXT: the curve that label names (in the plot, or a note's marker), `pale` for light curves
             if let Some(l) = arg(&args, "label") {
                 // with the words the figure draws (read by the OCR: BT136's "(1)" … "(3)" are lines, not text)
@@ -529,8 +606,8 @@ fn main() -> Result<(), String> {
             }
         }
         "colours" => {
-            let p = page()?;
-            let b = rect(arg(&args, "box")).ok_or("colours needs box=x0,y0,x1,y1 (the plot)")?;
+            let (p, b, frame) = locate(&ds, &args)?;
+            let b = frame.or(b).ok_or("colours needs box=x0,y0,x1,y1 (the plot) or fig=N")?;
             let img = ds.render(p, 4.0)?;
             let k = img.width as f32 / ds.page_size(p).map_or(1.0, |s| s.0);
             for (c, n) in datasheet::graph::curve_colours(&img, k, b) {
@@ -539,15 +616,23 @@ fn main() -> Result<(), String> {
             println!("(trace ... follow=X:Y colour=RRGGBB, or `pale`)");
         }
         "grid" => {
-            let p = page()?;
-            let b = rect(arg(&args, "box")).ok_or("grid needs box=x0,y0,x1,y1 (the plot, inside its frame)")?;
+            let (p, b, frame) = locate(&ds, &args)?;
             let img = ds.render(p, 4.0)?;
             let k = img.width as f32 / ds.page_size(p).map_or(1.0, |s| s.0);
+            // the plot's frame: from fig=, else found in the box, else the box itself (the plot inside its frame)
+            let b = b.ok_or("grid needs box=x0,y0,x1,y1 (the plot) or fig=N")?;
+            let (frame, found) = match frame.or_else(|| plot_frame(&img, k, b)) {
+                Some(f) => (f, true),
+                None => (b, false),
+            };
+            if found {
+                println!("frame: box={:.1},{:.1},{:.1},{:.1}", frame.x0, frame.y0, frame.x1, frame.y1);
+            }
             for (name, vertical) in [("x (vertical lines)", true), ("y (horizontal lines)", false)] {
-                let lines = datasheet::graph::grid_lines(&img, k, b, vertical);
+                let lines = if found { frame_lines(&img, k, frame, vertical) } else { datasheet::graph::grid_lines(&img, k, frame, vertical) };
                 println!("{name}: {}", lines.iter().map(|(c, w)| format!("{c:.1}{}", if *w > 0.9 { "*" } else { "" })).collect::<Vec<_>>().join(" "));
             }
-            println!("(* = thick: usually the decades or the labelled lines)");
+            println!("(* = thick: usually the decades or the labelled lines; trace ... xgrid=V1,V2,.. | LO..HI, ygrid= the same)");
         }
         other => return Err(format!("unknown command {other}")),
     }

@@ -17,6 +17,7 @@ pub mod graph;
 pub mod figures;
 pub mod axes;
 pub mod pick;
+pub mod plot_read;
 pub mod ocr;
 pub mod spec_table;
 pub mod thermal;

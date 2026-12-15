@@ -1,0 +1,468 @@
+//! Reading a graph whose numbers are pictures (ADI's graphs: the tick labels and the legend are drawn, not text), for
+//! `ds trace` (crates/datasheet/examples/ds.rs):
+//! - [`plot_frame`]: the plot's frame inside a figure's area (from `fig=N`, the area the caption names);
+//! - [`grid_ticks`]: the axis from the grid's lines and the values printed at them, in order (`xgrid=-40,-5,25,85,125`:
+//!   a temperature axis that puts uneven values at even steps), a linear range spread over the lines
+//!   (`ygrid=4.95..5.05`), or the decades of a log axis found among its minor lines (`xgrid=10..10M`);
+//! - [`legend`]: the legend's entries, each a short line of a curve's colour with its name to its right, to name the
+//!   curves read at each value.
+
+use crate::graph::{chroma, grid_lines_filled, lum, not_paper, rgb, tick_value, Tick};
+use crate::{PageImage, Rect, Word};
+
+/// A black or grey pixel (a frame or grid line, not a coloured curve).
+fn black(img: &PageImage, x: i64, y: i64) -> bool {
+    if x < 0 || y < 0 || x as usize >= img.width || y as usize >= img.height {
+        return false;
+    }
+    let c = rgb(img, x, y);
+    lum(c) < 170 && chroma(c) < 60
+}
+
+/// The longest run of [`black`] pixels along a row (`across`) or a column, allowing gaps of 2 pixels and any length of
+/// other ink (a coloured curve crossing the line): (start, end) in pixels.
+fn longest_run(img: &PageImage, at: i64, from: i64, to: i64, across: bool) -> (i64, i64) {
+    let ink = |x: i64, y: i64| x >= 0 && y >= 0 && (x as usize) < img.width && (y as usize) < img.height && not_paper(rgb(img, x, y));
+    let (mut best, mut start, mut last) = ((0, -1), None::<i64>, i64::MIN);
+    for a in from..=to {
+        let (x, y) = if across { (a, at) } else { (at, a) };
+        if black(img, x, y) {
+            match start {
+                Some(s) if a - last <= 3 => {
+                    if a - s > best.1 - best.0 {
+                        best = (s, a);
+                    }
+                }
+                _ => start = Some(a),
+            }
+            last = a;
+        } else if start.is_some() && a - last <= 3 && ink(x, y) {
+            last = a;
+        }
+    }
+    best
+}
+
+/// The frame of the plot inside `area` (page points): straight black lines across 40 % of the area or more, grouped by
+/// where they start and end (within 4 points); a group whose top and bottom lines are joined by black lines down both
+/// ends (over 80 % of the height) is a frame, and the largest frame is the plot's. A page's rule (no sides) is not one.
+/// None without such a frame 30 points high or more.
+pub fn plot_frame(img: &PageImage, px_per_pt: f32, area: Rect) -> Option<Rect> {
+    let k = px_per_pt;
+    let (x0, x1) = (((area.x0 * k) as i64).max(0), ((area.x1 * k) as i64).min(img.width as i64 - 1));
+    let (y0, y1) = (((area.y0 * k) as i64).max(0), ((area.y1 * k) as i64).min(img.height as i64 - 1));
+    let rows: Vec<(i64, (i64, i64))> = (y0..=y1).map(|y| (y, longest_run(img, y, x0, x1, true))).filter(|(_, r)| (r.1 - r.0) as f32 >= 0.4 * (x1 - x0) as f32).collect();
+    let near = |a: i64, b: i64| (a - b).abs() as f32 <= 4.0 * k;
+    // a side: a black run down the column at x (or a pixel either side) from top to bottom, over 80 % of it
+    let side = |x: i64, top: i64, bottom: i64| (-2..=2).any(|d| {
+        let r = longest_run(img, x + d, top, bottom, false);
+        (r.1 - r.0) as f32 >= 0.8 * (bottom - top) as f32
+    });
+    let mut best: Option<(i64, Rect)> = None;
+    for (_, r) in &rows {
+        let ys: Vec<i64> = rows.iter().filter(|(_, s)| near(s.0, r.0) && near(s.1, r.1)).map(|(y, _)| *y).collect();
+        let (top, bottom) = (ys[0], ys[ys.len() - 1]);
+        if ((bottom - top) as f32) < 30.0 * k || !side(r.0, top, bottom) || !side(r.1, top, bottom) {
+            continue;
+        }
+        let size = (r.1 - r.0) * (bottom - top);
+        if best.as_ref().is_none_or(|b| size > b.0) {
+            best = Some((size, Rect { x0: r.0 as f32 / k, y0: top as f32 / k, x1: r.1 as f32 / k, y1: bottom as f32 / k }));
+        }
+    }
+    best.map(|b| b.1)
+}
+
+/// The figure captioned "Figure N." (or "Fig. N"): `n` as printed ("33", "5a").
+pub fn figure<'a>(figures: &'a [crate::figures::Figure], n: &str) -> Option<&'a crate::figures::Figure> {
+    figures.iter().find(|f| f.caption.starts_with("Fig") && f.caption.split_whitespace().nth(1).map(|t| t.trim_end_matches(['.', ':'])) == Some(n))
+}
+
+/// The grid's lines across the plot `frame` (page points): the vertical ones (their x, left to right) or the horizontal
+/// ones (their y, top to bottom), with their thickness. Lines a legend hides up to half of are kept.
+pub fn frame_lines(img: &PageImage, px_per_pt: f32, frame: Rect, vertical: bool) -> Vec<(f32, f32)> {
+    // the frame's own lines are at the box's edges: half a line's width outside is taken in
+    let b = if vertical { Rect { x0: frame.x0 - 1.5, x1: frame.x1 + 1.5, ..frame } } else { Rect { y0: frame.y0 - 1.5, y1: frame.y1 + 1.5, ..frame } };
+    grid_lines_filled(img, px_per_pt, b, vertical, 0.5)
+}
+
+/// `n + 1` lines evenly spaced from line `a` to line `b` (indexes into `at`): each where the even steps put it, within
+/// 1.5 points (or 4 % of a step). Lines between that are not on a step (a minor grid, a flat curve) are passed over.
+fn even_lines(at: &[(f32, f32)], a: usize, b: usize, n: usize) -> Option<Vec<usize>> {
+    if n == 0 || b <= a {
+        return None;
+    }
+    let step = (at[b].0 - at[a].0) / n as f32;
+    let tol = (0.04 * step.abs()).max(1.5);
+    (0..=n)
+        .map(|i| {
+            let want = at[a].0 + step * i as f32;
+            (a..=b).min_by(|&p, &q| (at[p].0 - want).abs().total_cmp(&(at[q].0 - want).abs())).filter(|&p| (at[p].0 - want).abs() <= tol)
+        })
+        .collect()
+}
+
+/// The lines of a log axis that are its `n` decades (indexes into `at`, the lines in the order the values grow): evenly
+/// spaced from the outer lines (the frame's, an axis from decade to decade), or from the lines inside them; else the
+/// thick ones; else where the spacing starts again (the gap after a decade, 1 to 2, is the widest; the one before it,
+/// 9 to 10, the narrowest).
+fn decade_lines(at: &[(f32, f32)], n: usize) -> Vec<usize> {
+    let m = at.len();
+    let gap = |i: usize| (at[i + 1].0 - at[i].0).abs();
+    // a decade inside the axis has the widest gap after it (1 to 2) and a narrow one before (9 to 10)
+    let decade = |i: usize| i == 0 || i == m - 1 || gap(i) > 1.2 * gap(i - 1);
+    let even = even_lines(at, 0, m - 1, n - 1).or_else(|| (m > 3).then(|| even_lines(at, 1, m - 2, n - 1)).flatten());
+    if let Some(d) = even.filter(|d| d.iter().all(|&i| decade(i))) {
+        return d;
+    }
+    let thin = at.iter().map(|l| l.1).fold(f32::MAX, f32::min);
+    let thick: Vec<usize> = (0..m).filter(|&i| at[i].1 >= 1.5 * thin && at[i].1 - thin >= 0.2).collect();
+    if thick.len() == n {
+        return thick;
+    }
+    let d: Vec<usize> = (0..m).filter(|&i| i == 0 || i == m - 1 || gap(i) > 1.4 * gap(i - 1)).collect();
+    // decades are evenly spaced (the outer two may be part of one: an axis from 20 or to 500)
+    let steps: Vec<f32> = d.windows(2).map(|w| (at[w[1]].0 - at[w[0]].0).abs()).collect();
+    let inner = if steps.len() > 2 { &steps[1..steps.len() - 1] } else { &steps[..] };
+    let mean = inner.iter().sum::<f32>() / inner.len().max(1) as f32;
+    let even = inner.iter().all(|s| (s - mean).abs() <= 0.1 * mean) && steps.iter().all(|s| *s <= 1.1 * mean);
+    if even { d } else { vec![] }
+}
+
+/// The ticks an axis gets from its grid `lines` (centre, thickness; left to right, or top to bottom when not
+/// `vertical`) and `spec`, the values printed at them:
+/// - a list (`-40,-5,25,85,125`): the smallest at the left (the bottom), one a line; with more lines (a minor grid, a
+///   flat curve taken for a line) the values go on evenly spaced lines from the outer lines or the lines inside them
+///   (the frame's lines are not ticks), and on a log axis on its decades;
+/// - a range `LO..HI`: LO and HI at the outer lines (the frame); on a log axis the decades from LO to HI.
+pub fn grid_ticks(lines: &[(f32, f32)], spec: &str, log: bool, vertical: bool) -> Result<Vec<Tick>, String> {
+    let mut at: Vec<(f32, f32)> = lines.to_vec();
+    at.sort_by(|a, b| a.0.total_cmp(&b.0));
+    if !vertical {
+        // the values grow upwards
+        at.reverse();
+    }
+    let found = || at.iter().map(|l| format!("{:.1}{}", l.0, if l.1 > 0.9 { "*" } else { "" })).collect::<Vec<_>>().join(" ");
+    let m = at.len();
+    if m < 2 {
+        return Err(format!("{m} grid lines found ({})", found()));
+    }
+    let values: Vec<f64> = match spec.split_once("..") {
+        Some((lo, hi)) => {
+            let (lo, hi) = (tick_value(lo).ok_or_else(|| format!("{lo}: not a number"))?, tick_value(hi).ok_or_else(|| format!("{hi}: not a number"))?);
+            if !log {
+                return Ok(vec![Tick { at: at[0].0, value: lo }, Tick { at: at[m - 1].0, value: hi }]);
+            }
+            let k = (hi / lo).log10();
+            if lo <= 0.0 || k < 1.0 - 1e-9 || (k - k.round()).abs() > 1e-6 {
+                return Err(format!("{spec}: a log range goes from one decade to another (10..1M)"));
+            }
+            (0..=k.round() as i32).map(|i| lo * 10f64.powi(i)).collect()
+        }
+        None => {
+            let mut v = spec.split(',').filter(|s| !s.is_empty()).map(|s| tick_value(s).ok_or_else(|| format!("{s}: not a number"))).collect::<Result<Vec<f64>, String>>()?;
+            v.sort_by(|a, b| a.total_cmp(b));
+            v
+        }
+    };
+    let n = values.len();
+    if n < 2 {
+        return Err("give two values or more".into());
+    }
+    let picked: Vec<usize> = if m == n {
+        (0..m).collect()
+    } else if m == n + 2 {
+        (1..m - 1).collect()
+    } else if m < n {
+        return Err(format!("{n} values for {m} grid lines ({}): give one value a line", found()));
+    } else if log {
+        let d = decade_lines(&at, n);
+        if d.len() != n {
+            return Err(format!("{n} values, but {} decades among the {m} grid lines ({})", d.len(), found()));
+        }
+        d
+    } else {
+        even_lines(&at, 0, m - 1, n - 1)
+            .or_else(|| (m > 3).then(|| even_lines(&at, 1, m - 2, n - 1)).flatten())
+            .ok_or_else(|| format!("{n} values, but no {n} evenly spaced lines among the {m} grid lines ({})", found()))?
+    };
+    Ok(picked.into_iter().zip(values).map(|(i, value)| Tick { at: at[i].0, value }).collect())
+}
+
+/// An entry of a graph's legend: a short line of a curve's colour, and the name to its right.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LegendEntry {
+    pub name: String,
+    pub colour: [u8; 3],
+    /// The line and the name (page points), to leave out of the curves' crossings.
+    pub rect: Rect,
+    /// The line's length (points).
+    pub line: f32,
+}
+
+/// A name as the OCR reads small digits, mended: "3.ov" and "I.0V" are "3.0V" and "1.0V" (o, O for 0 and I, l for 1 in a
+/// word that is a number with them so).
+fn ocr_digits(name: &str) -> String {
+    name.split(' ')
+        .map(|w| {
+            let m: String = w.chars().map(|c| match c {
+                'o' | 'O' => '0',
+                'I' | 'l' | '|' => '1',
+                c => c,
+            }).collect();
+            // the unit after the number stays as printed ("0V" from "ov": V)
+            let digits = m.trim_end_matches(|c: char| c.is_alphabetic() || c == 'µ');
+            let unit: String = w.chars().skip(digits.chars().count()).collect();
+            let unit = if unit == "v" { "V".to_string() } else { unit };
+            if !digits.is_empty() && digits != w && digits.chars().any(|c| c.is_ascii_digit()) && tick_value(digits).is_some() { format!("{digits}{unit}") } else { w.to_string() }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// The words inside `frame` joined into phrases, one a line of text ("LOAD = 100µA").
+fn phrases(words: &[Word], frame: Rect) -> Vec<(String, Rect)> {
+    let mut w: Vec<&Word> = words
+        .iter()
+        .filter(|w| {
+            let (cx, cy) = ((w.rect.x0 + w.rect.x1) / 2.0, (w.rect.y0 + w.rect.y1) / 2.0);
+            cx > frame.x0 + 1.0 && cx < frame.x1 - 1.0 && cy > frame.y0 + 1.0 && cy < frame.y1 - 1.0
+        })
+        .collect();
+    w.sort_by(|a, b| a.rect.x0.total_cmp(&b.rect.x0));
+    let mut out: Vec<(String, Rect)> = vec![];
+    for x in w {
+        let (cy, h) = ((x.rect.y0 + x.rect.y1) / 2.0, x.rect.y1 - x.rect.y0);
+        let next = out.iter_mut().find(|(_, r)| ((r.y0 + r.y1) / 2.0 - cy).abs() < 0.4 * h.max(2.0) && x.rect.x0 >= r.x1 - 1.0 && x.rect.x0 - r.x1 < 1.5 * h.max(2.0));
+        match next {
+            Some((t, r)) => {
+                t.push(' ');
+                t.push_str(&x.text);
+                *r = Rect { x0: r.x0, y0: r.y0.min(x.rect.y0), x1: x.rect.x1, y1: r.y1.max(x.rect.y1) };
+            }
+            None => out.push((x.text.clone(), x.rect)),
+        }
+    }
+    out
+}
+
+/// The legend inside the plot `frame`: each phrase of `words` (the text, and the words the OCR reads off the figure)
+/// with a short line just to its left (6 to 40 points long, ending within 6 points of the text, paper at both of its
+/// ends) gives an entry of that line's colour.
+pub fn legend(img: &PageImage, px_per_pt: f32, words: &[Word], frame: Rect) -> Vec<LegendEntry> {
+    let k = px_per_pt;
+    let paper = |x: i64, y: i64| x < 0 || y < 0 || x as usize >= img.width || y as usize >= img.height || !not_paper(rgb(img, x, y));
+    let mut out = vec![];
+    for (name, r) in phrases(words, frame) {
+        // the OCR reads the line into the name ("—1.6V"): the line then ends inside the word
+        let lead = name.chars().take_while(|c| matches!(c, '-' | '—' | '–' | '_' | '.' | '…')).count();
+        let name = ocr_digits(name.chars().skip(lead).collect::<String>().trim());
+        if name.is_empty() {
+            continue;
+        }
+        let (cy, h) = (((r.y0 + r.y1) / 2.0 * k) as i64, ((r.y1 - r.y0) * k * 0.35) as i64);
+        // each row through the middle of the text: the first ink to the left, and the run of ink it starts
+        let mut best: Option<(i64, i64, i64)> = None;
+        for y in cy - h..=cy + h {
+            let mut start = (r.x0 * k) as i64 - 1;
+            if lead > 0 {
+                // from inside the word: on along the line to its right end
+                start += 1;
+                while !paper(start + 1, y) && start - ((r.x0 * k) as i64) < (41.0 * k) as i64 {
+                    start += 1;
+                }
+            }
+            let Some(end) = (0..(6.0 * k) as i64).map(|d| start - d).find(|&x| !paper(x, y)) else { continue };
+            let mut x = end;
+            while x > 0 && !paper(x - 1, y) && end - x < (41.0 * k) as i64 {
+                x -= 1;
+            }
+            let len = end - x;
+            if (len as f32) < 6.0 * k || (len as f32) > 40.0 * k {
+                continue;
+            }
+            if best.is_none_or(|b| len > b.2 - b.1) {
+                best = Some((y, x, end));
+            }
+        }
+        let Some((y, x0, x1)) = best else { continue };
+        // the colour of the line's core: the middle half of the run, on the row and the rows next to it, the darkest
+        let mid: Vec<[i32; 3]> = (x0 + (x1 - x0) / 4..x1 - (x1 - x0) / 4).flat_map(|x| (-1..=1).map(move |d| (x, y + d))).filter(|&(x, y)| !paper(x, y)).map(|(x, y)| rgb(img, x, y)).collect();
+        let Some(&c) = mid.iter().min_by_key(|c| lum(**c) - chroma(**c)) else { continue };
+        // the core's colour taken over the pixels near it (anti-aliased edges left out)
+        let near: Vec<&[i32; 3]> = mid.iter().filter(|p| (0..3).map(|i| (p[i] - c[i]).abs()).sum::<i32>() < 60).collect();
+        let avg = |i: usize| (near.iter().map(|p| p[i]).sum::<i32>() / near.len() as i32) as u8;
+        out.push(LegendEntry { name, colour: [avg(0), avg(1), avg(2)], rect: Rect { x0: x0 as f32 / k, y0: r.y0, x1: r.x1, y1: r.y1 }, line: (x1 - x0) as f32 / k });
+    }
+    // a legend's lines start at one x and are one length: an entry alone in that (a curve passing left of a word, or
+    // grid lines the OCR read as "111") is left out, when there are others
+    let line = |e: &LegendEntry| (e.rect.x0, e.line);
+    let kept: Vec<LegendEntry> = out
+        .iter()
+        .filter(|e| out.len() < 2 || out.iter().any(|o| !std::ptr::eq(*e, o) && (line(o).0 - line(e).0).abs() <= 3.0 && (line(o).1 - line(e).1).abs() <= 3.0))
+        .cloned()
+        .collect();
+    let mut out = kept;
+    out.sort_by(|a, b| a.rect.y0.total_cmp(&b.rect.y0));
+    out
+}
+
+/// Where each legend entry's curve crosses the vertical line at page x, between y0 and y1 (page y, top first): the
+/// crossings of its colour ([`crate::graph::Colour::Near`]) whose colour is nearer to it than to any other entry's (two
+/// pale curves 50 apart each keep their own; entries of one colour share their crossings). `skip` as for
+/// [`crate::graph::curve_crossings`].
+pub fn legend_crossings(img: &PageImage, px_per_pt: f32, x: f32, y0: f32, y1: f32, skip: &[Rect], entries: &[LegendEntry]) -> Vec<Vec<f32>> {
+    let dist = |a: [u8; 3], b: [u8; 3]| (0..3).map(|i| (a[i] as i32 - b[i] as i32).abs()).sum::<i32>();
+    entries
+        .iter()
+        .map(|e| {
+            crate::graph::curve_crossings_of(img, px_per_pt, x, y0, y1, skip, crate::graph::Colour::Near(e.colour))
+                .into_iter()
+                .filter(|&y| {
+                    // the pixel at the crossing's centre (the curve's core; a darker curve beside it is not looked at)
+                    let c = rgb(img, (x * px_per_pt).round() as i64, (y * px_per_pt).round() as i64).map(|v| v as u8);
+                    let mine = dist(c, e.colour);
+                    entries.iter().all(|o| dist(c, o.colour) + 15 >= mine)
+                })
+                .collect()
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn paper(w: usize, h: usize) -> PageImage {
+        PageImage { width: w, height: h, rgba: vec![255; w * h * 4] }
+    }
+
+    fn paint(img: &mut PageImage, x0: usize, y0: usize, x1: usize, y1: usize, c: [u8; 3]) {
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                let i = (y * img.width + x) * 4;
+                img.rgba[i..i + 3].copy_from_slice(&c);
+            }
+        }
+    }
+
+    #[test]
+    fn the_frame_and_its_grid_are_found_and_given_the_values_in_order() {
+        // 1 pixel a point: a frame 20..220 x 10..110, vertical grid lines every 40, horizontal every 20
+        let mut img = paper(260, 140);
+        for x in (20..=220).step_by(40) {
+            paint(&mut img, x, 10, x, 110, [0, 0, 0]);
+        }
+        for y in (10..=110).step_by(20) {
+            paint(&mut img, 20, y, 220, y, [0, 0, 0]);
+        }
+        // a heading's rule above, shorter
+        paint(&mut img, 0, 2, 120, 2, [0, 0, 0]);
+        let f = plot_frame(&img, 1.0, Rect { x0: 0.0, y0: 0.0, x1: 260.0, y1: 140.0 }).unwrap();
+        assert!((f.x0 - 20.0).abs() < 1.0 && (f.x1 - 220.0).abs() < 1.0 && (f.y0 - 10.0).abs() < 1.0 && (f.y1 - 110.0).abs() < 1.0, "{f:?}");
+        let v = frame_lines(&img, 1.0, f, true);
+        assert_eq!(v.len(), 6, "{v:?}");
+        // uneven values at even steps (a temperature axis), and two more lines than values: the frame's
+        let t = grid_ticks(&v, "-40,-5,25,85", false, true).unwrap();
+        assert_eq!(t.iter().map(|t| (t.at.round(), t.value)).collect::<Vec<_>>(), vec![(60.0, -40.0), (100.0, -5.0), (140.0, 25.0), (180.0, 85.0)]);
+        // a range over the horizontal lines: the smallest at the bottom
+        let h = frame_lines(&img, 1.0, f, false);
+        let t = grid_ticks(&h, "0..50", false, false).unwrap();
+        assert_eq!(t.iter().map(|t| (t.at.round(), t.value)).collect::<Vec<_>>(), vec![(110.0, 0.0), (10.0, 50.0)]);
+        // every other line (fewer values than lines), and a flat curve taken for a line passed over
+        let mut h2 = h.clone();
+        h2.push((73.0, 1.0));
+        let t = grid_ticks(&h2, "0,10,20,30,40,50", false, false).unwrap();
+        assert_eq!(t.iter().map(|t| t.at.round()).collect::<Vec<_>>(), vec![110.0, 90.0, 70.0, 50.0, 30.0, 10.0]);
+        assert!(grid_ticks(&h, "1,2,3,4,5,6,7", false, false).unwrap_err().contains("6 grid lines"));
+    }
+
+    #[test]
+    fn a_log_axis_takes_its_decades_from_the_spacing_of_its_minor_lines() {
+        // three decades, 100 points each, with the lines at 2 .. 9 between
+        let mut lines = vec![];
+        for d in 0..3 {
+            for m in 1..10 {
+                lines.push((10.0 + 100.0 * (d as f32 + (m as f32).log10()), 0.3));
+            }
+        }
+        lines.push((310.0, 0.3));
+        // a flat curve taken for a line
+        lines.push((175.0, 1.0));
+        let t = grid_ticks(&lines, "10..10k", true, true).unwrap();
+        assert_eq!(t.iter().map(|t| (t.at.round(), t.value)).collect::<Vec<_>>(), vec![(10.0, 10.0), (110.0, 100.0), (210.0, 1000.0), (310.0, 10000.0)]);
+        let wrong = grid_ticks(&lines, "10..100k", true, true);
+        assert!(wrong.is_err(), "{wrong:?}");
+    }
+
+    #[test]
+    fn a_legend_line_names_the_text_to_its_right() {
+        let mut img = paper(200, 100);
+        paint(&mut img, 10, 10, 190, 10, [0, 0, 0]);
+        paint(&mut img, 10, 90, 190, 90, [0, 0, 0]);
+        // two entries: a blue line and a red one, 20 points long, 3 points left of their names
+        paint(&mut img, 30, 29, 50, 30, [20, 20, 200]);
+        paint(&mut img, 30, 49, 50, 50, [200, 20, 20]);
+        let words: Vec<Word> = [("3.3V", 30.0), ("5V", 50.0)].iter().map(|&(t, y)| Word::plain(t, Rect { x0: 53.0, y0: y - 3.0, x1: 70.0, y1: y + 3.0 })).collect();
+        let l = legend(&img, 1.0, &words, Rect { x0: 10.0, y0: 10.0, x1: 190.0, y1: 90.0 });
+        assert_eq!(l.iter().map(|e| (e.name.as_str(), e.colour)).collect::<Vec<_>>(), vec![("3.3V", [20, 20, 200]), ("5V", [200, 20, 20])]);
+        // the OCR's reading of small digits, and a name with the line read into it
+        assert_eq!(ocr_digits("3.ov"), "3.0V");
+        assert_eq!(ocr_digits("I.0V"), "1.0V");
+        assert_eq!(ocr_digits("LOAD = IOOmA"), "LOAD = 100mA");
+        let w = vec![Word::plain("—1.6V", Rect { x0: 40.0, y0: 27.0, x1: 70.0, y1: 33.0 })];
+        let l = legend(&img, 1.0, &w, Rect { x0: 10.0, y0: 10.0, x1: 190.0, y1: 90.0 });
+        assert_eq!(l.iter().map(|e| (e.name.as_str(), e.colour)).collect::<Vec<_>>(), vec![("1.6V", [20, 20, 200])]);
+    }
+}
+
+/// On real data sheets (the ADP7142's in `microohm-meter/`, on the author's PC; skipped elsewhere): graphs whose numbers
+/// are all pictures read from the figure's number and the values printed at the grid.
+#[cfg(test)]
+mod real_pdf {
+    use super::*;
+    use crate::graph::{Axis, Graph};
+
+    fn adp7142() -> Option<crate::Datasheet> {
+        crate::Datasheet::open_file(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../microohm-meter/adp7142.pdf")).ok()
+    }
+
+    #[test]
+    fn a_log_log_noise_graph_reads_from_its_figure_number_and_its_decades() {
+        let Some(ds) = adp7142() else { return };
+        let figs = ds.figures();
+        let f = figure(&figs, "33").expect("Figure 33");
+        let img = ds.render(f.page, 4.0).unwrap();
+        let k = img.width as f32 / ds.page_size(f.page).unwrap().0;
+        let frame = plot_frame(&img, k, f.area).expect("the frame");
+        let x = Axis { log: true, ticks: grid_ticks(&frame_lines(&img, k, frame, true), "1..10M", true, true).unwrap() };
+        let y = Axis { log: true, ticks: grid_ticks(&frame_lines(&img, k, frame, false), "1..10k", true, false).unwrap() };
+        let g = Graph { page: f.page, x, y, points: vec![] };
+        // the readings by hand in ADP7142.family.fit.json (nV/√Hz)
+        for (hz, want) in [(100.0, 232.0), (10e3, 36.0), (1e6, 5.2)] {
+            let got = g.curve_values(&img, k, hz, frame.y0, frame.y1, &[]);
+            assert!(got.len() == 1 && (got[0] / want - 1.0).abs() < 0.05, "{hz} Hz: {got:?}");
+        }
+    }
+
+    #[test]
+    fn a_temperature_axis_with_uneven_values_and_a_legend_names_each_curve() {
+        let Some(ds) = adp7142() else { return };
+        let figs = ds.figures();
+        let f = figure(&figs, "6").expect("Figure 6");
+        let img = ds.render(f.page, 4.0).unwrap();
+        let k = img.width as f32 / ds.page_size(f.page).unwrap().0;
+        let frame = plot_frame(&img, k, f.area).expect("the frame");
+        // -40, -5, 25, 85, 125 at even steps, the frame's lines outside them
+        let t = grid_ticks(&frame_lines(&img, k, frame, true), "-40,-5,25,85,125", false, true).unwrap();
+        let steps: Vec<f32> = t.windows(2).map(|w| w[1].at - w[0].at).collect();
+        assert!(t[0].at > frame.x0 + 5.0 && steps.iter().all(|s| (s - steps[0]).abs() < 1.0), "{t:?}");
+        if crate::ocr::max_side().is_none() {
+            return;
+        }
+        let words = ds.drawn_words_at(f.page, frame, 4.0);
+        let l = legend(&img, k, &words, frame);
+        assert_eq!(l.len(), 6, "{l:?}");
+        assert!(l.iter().any(|e| e.name.ends_with("200mA") && e.colour[0] > 100 && e.colour[2] < 40), "{l:?}");
+    }
+}
