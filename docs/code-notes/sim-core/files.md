@@ -30,3 +30,29 @@
 - `filterdesign.rs` アクティブフィルタの設計 (バターワース・ベッセル・チェビシェフの極、RC・サレンキー・多重帰還の段、E12 / E24 / E96。`filter-design.md`)
 - `spectrum.rs` の `thd` ひずみ率(整数周期に切ってフーリエ和。CLI `thd`、画面は過渡解析の波形の「ひずみ率 (THD)」)
 - `tests_*.rs` は機能別 (555, logic, ac, noise, thermal ...)
+
+## 解析の一覧 (CLAUDE.md から移した元の文、2026-12-15)
+
+CLAUDE.md の sim-core の節の「解析」の行にあった説明 (何をするか・画面のファイル・CLI の命令)。CLAUDE.md には名前だけ残してある。解析を足したら、ここに 1 行足す。
+
+- `paramsweep`
+- `montecarlo`
+- `worstcase`
+- `sensitivity`
+- `psrr`
+- `cmrr`
+- `troubleshoot`
+- `loopgain`(ナイキスト・ニコルスの印も)
+- `polezero`
+- `rootlocus`(根軌跡)
+- `impedance`
+- `measure`
+- `stepmetrics`
+- `power`
+- `spec`
+- `ratings`
+- `ripple`
+- `fault`
+- `chain`
+- `coverage`
+- `battery`(電池の持ち時間: 過渡解析の平均の電流と、残量を減らして DC で探す止まる残量。画面は `schematic/battery.rs`)`tran_ratings`(一瞬だけの定格の超え: 過渡の波形でトランジスタ・ダイオードの電圧と IC のピンを電源と GND と。逆起電力・チャタリング。画面は波形の窓の上、CLI `tran` の `peaks`)`misuse`(使う人の誤り: 逆接続・高すぎる電源・コネクタのショートで部品の定格。画面 `schematic/misuse_ui.rs`、CLI `misuse`)`inrush`(突入電流: 電源を入れた瞬間のピーク・I²t と通り道の部品の定格。画面 `schematic/inrush.rs`、CLI `inrush`)`budget`(電源の予算表: レールの木・あと何 mA・レギュレータの発熱。画面 `schematic/budget.rs`、CLI `budget`)`supplynoise`(電源の雑音の予算: 負荷から電源までの DC-DC・フィルタ・LDO の鎖で、段ごとのリップル・部品の雑音・下げた dB・LC の共振。画面 `schematic/supply_noise_ui.rs`、CLI `supplynoise`)`filterres`(フィルタの共振の点検: LC・ビーズの山と Q・ダンピングの案・DC-DC の入力の Middlebrook。画面 `schematic/filter_res_ui.rs`、CLI `filterres`)`adcread`(ADC が DC の動作点で読むコードと、データシートの雑音の表からの揺れ・実効の分解能。表は `adcnoise_*.txt`。画面 `schematic/adc_ui.rs`、CLI `adc`)`adcmeasure`(ADC で測る量の表: 条件 (リレー・スイッチ・部品の値) を入れ、測る物 (ネットの間の電圧・抵抗・電流か部品の値) を試す値で、読み・測る量での揺れ・止まって見える桁・公差と温度係数と漏れの誤差。温度センサーは °C で。表は `Schematic.adc_measures`(`sch-core/adc_measure.rs`)。画面 `schematic/adc_measure_ui.rs`、CLI `adcmeasure`、サンプル `adc_measure`)`timelog`(長い時間の記録: 見出しの名前で列・平均・揺れ・ドリフト/時・温度係数 (時刻と温度を同時に当てはめ)。画面 `schematic/time_log.rs`、CLI `timelog`)`poweron`(最初の電源投入: 電流制限の値と正常な電流の範囲。画面 `power_on_guide.rs`、CLI `poweron`)

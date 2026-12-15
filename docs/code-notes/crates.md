@@ -62,3 +62,57 @@ CLAUDE.md の表の元の文。各クレートの機能の幅が分かる。
 - テスト `roles::tests` (分圧 2.50 V・RC 1.59 kHz・LED 9.09 mA・非反転 11 倍・プルアップ 500 µA)。
 
 - 推奨の周辺部品の置き方 (`sch-core/companions.rs`、2026-11-24、候補 Q5): 端が部品のピンでないネット (`net:VOUT`) なら、そこにその名前のラベル。ネットから吊る部品は、右の側の列の外の列に立てる。左右のピンの部品は 1 つずつ別の列で、下のピンの部品ほど本体の近く (上のピンからの線がその上を通る。前は同じピンの数で列を決めていて、隣のピンの部品が重なり、降圧のコイルの先が GND とつながった)。相手のピンへは、線で戻さず、そのピンと部品の端の両方に「U1_SW」のようなラベルを置く (線で戻すと、ほかの部品の端の上を通ってつながった)。設計レビュー (`review.rs`) も `net:` の端を名前のネットで調べ、回路がその名前を使っていなければ、ピンの側に種類の合う部品があれば足りるとする。テスト `a_bucks_coil_and_output_parts_hang_on_the_output_net`・`a_bucks_coil_to_its_output_net_is_checked`。
+
+## ファイルの地図 (CLAUDE.md から移した元の文、2026-12-15)
+
+CLAUDE.md のクレートの表にあった、ファイルごとの説明。CLAUDE.md には話題ごとの短い行だけ残してある。ファイルを足したら、ここに 1 行足す。
+
+### `sch-core`
+
+- 回路図モデル(`Schematic`/`Component`/`Wire`/`Label`/`Kind`)
+- ネット抽出と ERC `netlist.rs`(指摘は `Problem{message,at,hint,severity}`、hintに原因と直し方)
+- SPICE出力 `spice.rs`・`ngspice.rs`(デジタルセルは `ngspice_digital.rs` で XSPICE に)
+- `backannotate.rs`
+- `bus.rs`
+- `programming.rs`
+- 階層 `hierarchy.rs`(`docs/hierarchy-design.md`)
+- ピンの電気的な種類 `pinkind.rs`(ERC が使う)
+- 推奨の周辺部品を置く `companions.rs`
+- 設計レビューの点検 (推奨の部品の付け忘れ・水晶の負荷容量・出力に直接の LED・電源の入口・雑音を決めるピンのコンデンサの種類) `review.rs`
+- 選んだ部品の役割 (分圧・RC・LED の抵抗・プルアップ・パスコン・帰還。画面は `schematic/roles_ui.rs`) `roles.rs`
+- 複数の基板のつなぎの照合と全体の部品表 `system.rs`
+- ケーブルの線の表・配線図・部品 (E11) `harness.rs`
+- ブレッドボードの穴と自動の並べ方と照合 `breadboard.rs`
+- 手で組むときの部品の付け方 (IC ソケット・変換基板・リード部品に替える) `mount.rs`
+- 区画の案 (つながりの少ない所で分ける) `section_plan.rs`
+- ストリップ基板の並べ方を手で直す `strip_edit.rs`
+- 印刷用の図 `strip_print.rs`
+- 区画ごとに組む順 `build_order.rs`
+- ファームのピン定義の書き出しと照合 `pindefs.rs`
+- ファームのビルドと書き込み (外部のツールを呼ぶ。W4) `firmware.rs`
+- 回路図を整える (信号は左から右・電源は上・GND は下) `tidy.rs`
+- 記号の線と円 (app と web が描く) `symbol_shapes.rs`・ライブラリ部品の標準の記号 `glyphs.rs`
+- ユニバーサル基板専用の並べ方 (部品を近くに・裏の線を縦横に・表の線で飛ぶ) `perfboard.rs`(試す流れと選び方。`perfboard/` に部品の形 `shape`・要件 `wants`・置き方 `place`・二次配置法 + SimPL の広げ方 `simpl`・焼きなまし `anneal`・裏のチップ `back`・川 `river`・配線 `route`・引いたあと 1 ネットずつ引き直して短く `reroute`・並べたあとの線 (面・自動配線・足した部品) `wires`・先に固定する部品 `lock`)
+- 電線の区間ごとの電流 (動く点。画面は `app/flow_dots.rs`) `flow.rs`
+- スイッチの接点の動き (閉じる・開く・ばたつき。過渡解析で。CLI `contact`) `contact.rs`
+
+### `part-lib`
+
+- 部品JSON(`*.part.json`)
+- `examples/` が同梱部品。メーカーのシリーズ(値ごとの部品に展開。`series.rs`、`series/*.series.json`)。1 冊の型番違い(電圧・パッケージ)を版ごとの部品に展開する `variants.rs`。電解コンデンサを型番の一覧の表とシリーズの共通の表(`elcaps/*.elcap.json`)から作る `elcap.rs`(`ccad lineup`)
+- パワーインダクタを同じく(`coils/*.coil.json`)作る `coil.rs`
+- ツェナーダイオードを同じく(`zeners/*.zener.json`)作る `zener.rs`
+- フェライトビーズを値ごとの曲線の表 (`beads/*.bead.json`、村田 BLM18PG・BLM18AG) から作る `bead.rs`
+- タンタルコンデンサをデータシートの表を写した `tantalums/*.tant.json` から作る `tantalum.rs`
+- 積層セラミック (村田 GRM の E6、DC バイアスつき) を `mlccs/*.mlcc.json` から作る `mlcc.rs`(`ccad mlcc`)
+- 電解・タンタル・セラミックの表の行をシリーズごとの耐圧・容量・大きさの家族にする `capfamily.rs`(起動時に部品に。部品一覧で 1 行)(KEMET T491。定格の `polar` で DC の定格の点検が使う電圧を見る)。絶縁型 DC-DC モジュール (村田 MEJ2) をセレクションガイドの表と図(`isodcdc/*.isodcdc.json`)から作る `isodcdc.rs`(`ccad fit …isodcdc.json`)。KiCad の記号・フットプリント・回路図の取り込み(`kicad*.rs`)
+- LTspice の回路図の取り込み(`ltspice*.rs`)
+- データシートの読み(`fits/*.fit.json`)から等価モデルを当てはめる `fit/`(`ccad fit`。電圧基準 `reference.rs`・SET ピンの LDO `setldo.rs`・EN と SENSE ピンの LDO (ADP71xx) `regulator.rs` の `sense`・同期整流の降圧 `buck.rs`・ダイオード整流の電圧モードの降圧 `buck_vm.rs`・ゲートつき発振の DC-DC (MC34063A) `gated.rs`・チャージポンプ (ICL7660) `chargepump.rs`・オーディオアンプ (LM386) `audioamp.rs`・モータードライバ (H ブリッジ) `hbridge.rs`・トライアックとフォトトライアック `triac.rs` のひな形も。フェライトビーズとコモンモードチョークはインピーダンスの曲線から `emi.rs`)
+- 置いた部品の写しをライブラリの今の版にする `placed.rs`(`ccad libsync`)
+- 部品を 1 ファイル (`.ccpart`) で渡す `bundle.rs`
+- チップ部品・ダイオード・リード付き部品の計算
+- メーカーのSPICEモデルzipの索引
+
+### `datasheet`
+
+- データシート(PDF)の表示・検索・見出し・型番の候補・表からのピン突き合わせ・丸ごとの下書き `draft.rs`(パッケージ名・ピンの表・寸法表)・ピン配置の図 `pin_diagram.rs`・推奨ランドパターン `land.rs`・面実装の電解コンデンサのケースごとのランド `case_land.rs`・絶対最大定格 `absmax.rs`・グラフの軸と点と曲線の読み `graph.rs`(PDF の線・塗った輪郭から曲線を読む `vector_curves` も)・図の見出しと何のグラフか `figures.rs`・目盛りを図の数字から `axes.rs`・欄の曲線を選んでたどる `pick.rs`・数字が絵の図を図の番号 (枠)・格子の値・凡例で読む `plot_read.rs`・絵の文字を Windows の OCR で `ocr.rs`・電気的特性の表の値 `spec_table.rs`・熱抵抗 (θJA・θJC・低減の行) `thermal.rs`・型番の一覧の表 (1 行 = 1 型番。電解コンデンサの値) `lineup.rs`・データシートの版と表の値の比べ `revision.rs`・村田の積層セラミックの Electrical Characteristics Data (絵の図を画素の字の表と色で) `murata.rs`・太陽誘電のスペックシート (図は線) `taiyo.rs`・TDK の積層セラミックのカタログの型番 (文字の色で NRND を除く) `tdk.rs`・製品ページの図を SVG で `svg.rs`・その中のビーズ・チョークのインピーダンスの図を目盛りと色から自動で `zf_chart.rs`・Unicode の無い字形の文字を OCR から決める `glyphs.rs`・推奨のコンデンサ (CIN = 1µF) `companions.rs`・番号の無いトランジスタ・MOSFET のピン (文・図の E・B・C や G・D・S の並び・よくある並び) `lead_pins.rs`・コマンドラインで調べる `examples/ds.rs`(`docs/datasheet-viewer-design.md`)

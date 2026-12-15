@@ -32,3 +32,30 @@
 
 ### `board_editor/` (`BoardEditor`)
 `mod.rs` 型 / `ribbon.rs` 配線を鎖にして帯の三角形で描く / `padlead.rs` パッドの両端の吸着点と垂直な出入り / `align.rs` 選んだ部品の整列ボタン / `livepath.rs` 自動経路(出発点からカーソルまでの探索) / `lengths.rs` 長さ合わせ(蛇行) / `canvas.rs`・`interact.rs`・`draw.rs`・`panel.rs` / `select.rs`・`route.rs`・`tools.rs` / `view3d/`(`mod.rs`=状態、`window.rs`=窓、`scene.rs`=立体と描画、`camera.rs`、`picture.rs`、`glow.rs`)・`raster3d.rs` 3D / `width.rs` 配線の太さ・電圧降下 / `order.rs` 発注の準備 / `netwindow.rs` ネットをクリックしたときの設定の窓(電流・推奨の線幅・ネットクラス) / `file.rs`・`actions.rs`・`history.rs`・`view.rs` / `acts.rs` 操作の表の基板の分 (`run_act`・`why_not`・Ctrl+A) / `layers.rs` 層 / `pairs.rs` 差動ペア / `shoving.rs` 押しのけ / `tracking.rs` 延長線トラッキング(吸着点からのガイド) / `requirements.rs` 取り込んだ組と距離の点検の表示
+
+## 部品作成フォーム `part_form/` のファイル (CLAUDE.md から移した元の文、2026-12-15)
+
+- `parse` 入力→部品
+- `tabs` `kind` `chip` `template` `thru` `diode` 種類ごとの入力
+- `pintable` `padtable` `pin_import` ピンとパッド
+- `symedit` 記号のピン配置をドラッグで
+- `step3d`
+- `datasheet_view` `pdf_*` データシートの窓
+- `graph_reader` グラフから点を読む
+- `mosfet` MOSFET を表の値から
+- `bjt` トランジスタをグラフの点から
+- `darlington` ダーリントン
+- `opto` フォトカプラ・フォトダイオード
+- `table_fill` その 3 つを電気的特性の表から
+- `reg_fill` レギュレータを表から
+- `elcap_lineup` 電解コンデンサを型番の一覧の表から
+- `coil_lineup` パワーインダクタを同じく
+- `emi_form` フェライトビーズ・コモンモードチョークをインピーダンスの曲線 (製品ページの SVG の図) から、ビーズはシリーズの表でまとめて
+- `linear` オペアンプ・レギュレータを表の typ から
+- `refldo` 電圧基準・SET ピンの LDO を表の typ から
+- `buck_form` 降圧 DC-DC を表の typ から
+- `logic` ロジック IC を論理式から
+- `draft` データシートから下書き
+- `drawing_pick` 切り出した図の縮尺合わせ
+- `checklist` `ratings` 定格の表 (行を足す・消す)
+- `trial` `vendor` `zchart` `preview`
