@@ -58,6 +58,13 @@ fn times(n: usize) -> String {
 
 const KICKBACK_HINT: &str = "コイル (リレー・ソレノイド・モーター) の電流を切った瞬間の逆起電力か、接点のばたつき (チャタリング) で切れるたびのはね上がりです。コイルにフライバックダイオード (カソードを + 側に) を並べるか、TVS・RC スナバで抑えます。ばたつくたびに繰り返すので、1 回なら耐えても回数で壊れます。";
 
+/// A library part that is a diode: a diode's symbol, or an anode and a cathode among its pins.
+fn is_diode_part(sym: &sch_core::CustomSymbol) -> bool {
+    let glyph = if sym.glyph.is_empty() { sym.inferred_glyph() } else { sym.glyph.as_str() };
+    let named = |n: &str| sym.pins.iter().any(|p| p.name.eq_ignore_ascii_case(n));
+    matches!(glyph, "diode" | "zener" | "schottky" | "tvs" | "bridge" | "photodiode" | "led") || (named("A") && named("K"))
+}
+
 pub fn check_peaks(sch: &Schematic, c: &Circuit, tr: &TranResult) -> Vec<PeakIssue> {
     let flat = sch.flat();
     let n = tr.time.len();
@@ -104,7 +111,11 @@ pub fn check_peaks(sch: &Schematic, c: &Circuit, tr: &TranResult) -> Vec<PeakIss
         // a transistor's or a diode's voltage and current against the data sheet
         if let Some(rt) = ratings {
             let mut names = crate::ratings::main_element_names(r).to_vec();
-            names.push(format!("{r}.D1"));
+            // a diode part's model (a zener's, a TVS's) has its junction as D1; a regulator's or an op amp's D1 is a helper inside
+            // the model (a clamp between behavioural nodes) whose voltage is no voltage on the board
+            if comp.custom.as_ref().is_some_and(is_diode_part) {
+                names.push(format!("{r}.D1"));
+            }
             if let Some(e) = names.iter().find_map(|n| element(n)) {
                 let pair = |x: usize, y: usize| Some((node_v(x)?, node_v(y)?));
                 let across: Option<(Vec<f64>, &str, usize)> = match e {
@@ -242,6 +253,24 @@ mod tests {
         let (peak, t_peak, runs, first) = peak_and_runs(&t, &v, 4.0);
         assert_eq!((peak, t_peak, runs, first), (7.0, 3.0, 2, Some(1.0)));
         assert_eq!(peak_and_runs(&t, &v, 10.0).2, 0);
+    }
+
+    #[test]
+    fn only_a_diode_parts_d1_is_its_junction() {
+        // a regulator's or an op amp's model has a helper D1 between behavioural nodes: an ADP7142 behind a DC-DC module's ripple
+        // read "U1 の 逆電圧 が一瞬 3859 V" against its 40 V input rating
+        let mut diodes = vec![];
+        for d in part_lib::load_dir(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../part-lib/examples")).0 {
+            let has_d1 = d.sim.as_ref().is_some_and(|m| m.text.lines().any(|l| l.split_whitespace().next() == Some("D1")));
+            if !has_d1 {
+                continue;
+            }
+            let diode = is_diode_part(&d.symbol());
+            let expected = matches!(d.category.as_str(), "ツェナー" | "ダイオード" | "整流ダイオード" | "保護");
+            assert_eq!(diode, expected, "{} ({})", d.name, d.category);
+            diodes.push(diode);
+        }
+        assert!(diodes.iter().filter(|x| **x).count() >= 15 && diodes.iter().filter(|x| !**x).count() >= 40, "{diodes:?}");
     }
 
     fn run(s: &Schematic, tstop: f64) -> Vec<PeakIssue> {
