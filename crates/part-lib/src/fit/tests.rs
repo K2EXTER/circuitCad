@@ -103,7 +103,11 @@ fn the_bundled_models_are_what_their_readings_give() {
         if let Some(a) = objective(&spec, &sim.text) {
             assert!(a < 1e5, "{}: the bundled model is out of the fit's ranges ({a})", f.part);
         }
-        let apart: Vec<String> = was.iter().filter(|(k, a)| (now[*k] - **a).abs() > 2e-3 * a.abs() + 1e-30).map(|(k, a)| format!("{k}: bundled {a}, fit {}", now[k])).collect();
+        let mut apart: Vec<String> = was.iter().filter(|(k, a)| (now[*k] - **a).abs() > 2e-3 * a.abs() + 1e-30).map(|(k, a)| format!("{k}: bundled {a}, fit {}", now[k])).collect();
+        // the lines outside the `.model` cards (a MOSFET's series RD with its TC1, IRF3205's on macOS) can move as well
+        if apart.is_empty() && !same_but_the_last_digit(&sim.text, &f.text) {
+            apart.push("the lines outside the .model cards".to_string());
+        }
         if !apart.is_empty() {
             // a transistor's fit is a search in nine dimensions: the last bit of exp and log differs between systems (Windows, Linux,
             // macOS), and the search can end in another place of a flat valley. Then the fit must match the readings as well as the

@@ -333,11 +333,13 @@ pub(crate) fn card_params(text: &str, name: Option<&str>) -> Option<std::collect
 }
 
 /// The fit's own objective (the sum it makes as small as it can: how far the model is from the readings) for a model as written, for
-/// the kinds whose fit is a search that may end in a slightly different place on another system (the transistors: `None` for the rest).
+/// the kinds whose fit is a search that may end in a slightly different place on another system (the transistors and the MOSFETs:
+/// `None` for the rest).
 pub fn objective(spec: &Spec, text: &str) -> Option<f64> {
     match spec {
         Spec::Bjt(b) => bjt::objective(b, text),
         Spec::Darlington(d) => darlington::objective(d, text),
+        Spec::Mos(m) => mos::objective(m, text),
         _ => None,
     }
 }

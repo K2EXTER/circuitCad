@@ -138,6 +138,37 @@ fn rds_rs(kp: f64, vto: f64, rd: f64, rs: f64, vgs: f64, i: f64) -> f64 {
     rds(kp, vto, 0.0, vgs - i * rs, i) + rd + rs
 }
 
+/// The fit's own measure for a model as written (the sum of the squared log errors it makes small): the on resistances, the
+/// transfer points when there are some, and the on resistance's rise with temperature when the model has TC1. For comparing a
+/// fit that ended in another place of a flat valley on another system (RD against RS: IRF3205's RD1 is 2.87 mohm on Windows
+/// and 3.11 on macOS) with the bundled model. `None` when the text is not a model this fit writes.
+pub(super) fn objective(p: &MosSpec, text: &str) -> Option<f64> {
+    let card = super::card_params(text, Some("MCH")).or_else(|| super::card_params(text, Some(p.common.name.as_str())))?;
+    let (kp, vto) = (*card.get("KP")?, card.get("VTO")?.abs());
+    // the series resistances: on the card (no temperature coefficients), or resistors RD1 / RS1 of the .subckt with TC1 and TC2
+    let resistor = |name: &str| -> Option<(f64, f64, f64)> {
+        let l = text.lines().map(str::trim).find(|l| l.split_whitespace().next() == Some(name))?;
+        let w: Vec<&str> = l.split_whitespace().collect();
+        let tc = |k: &str| w.iter().find_map(|x| x.strip_prefix(k)).and_then(|v| v.parse().ok()).unwrap_or(0.0);
+        Some((w.get(3)?.parse().ok()?, tc("TC1="), tc("TC2=")))
+    };
+    let (rd1, rs1) = (resistor("RD1"), resistor("RS1"));
+    let rd = rd1.map_or_else(|| card.get("RD").copied().unwrap_or(0.0), |r| r.0);
+    let rs = rs1.map_or_else(|| card.get("RS").copied().unwrap_or(0.0), |r| r.0);
+    let tc = rd1.or(rs1).map(|r| (r.1, r.2));
+    let ln2 = |a: f64, b: f64| (a / b).ln().powi(2);
+    let mut sum: f64 = p.rds.iter().map(|[vgs, i, r]| ln2(rds_rs(kp, vto, rd, rs, *vgs, *i), *r)).sum();
+    if let Some(tr) = &p.transfer {
+        sum += tr.points.iter().map(|[vgs, i]| ln2(isat(kp, vto, rs, *vgs).max(1e-12), *i)).sum::<f64>();
+    }
+    if let (Some(rt), Some(tc)) = (&p.rds_temp, tc) {
+        let c = Chan { kp, vto, rd, rs };
+        let ratio = |t: f64| rds_at(c, tc, t, rt.vgs, rt.id) / rds_at(c, tc, 25.0, rt.vgs, rt.id);
+        sum += rt.points.iter().map(|[t, k]| ln2(ratio(*t), *k)).sum::<f64>();
+    }
+    Some(sum)
+}
+
 pub fn fit(p: &MosSpec) -> Result<Out, String> {
     let (out, chan) = match &p.transfer {
         Some(tr) => fit_transfer(p, tr)?,
