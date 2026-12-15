@@ -66,3 +66,5 @@ LDO・RC フィルタ・ダイオード 3 本の小さな評価基板を circuit
 ## ライセンス
 
 [AGPL-3.0-or-later](LICENSE-AGPL)。Copyright (C) 2026 K2EXTER。改変したものを配る・ネットワーク越しのサービスとして使わせるときは、そのソースも同じライセンスで公開してください。`v0.1.0-alpha.7` までは `MIT OR Apache-2.0` でした ([legacy-licenses/](legacy-licenses/))。同梱の BIZ UDゴシックは SIL OFL 1.1、Rust のクレートは [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt) にあります。
+
+部品のメーカー名・シリーズ名は各社の商標または登録商標です。KYOCERA と京セラは京セラ株式会社の登録商標です。同梱の部品のモデルは、公開されているデータシートの数値をもとに独自に作った等価モデルで ([docs/model-policy.md](docs/model-policy.md))、メーカーの公式の提供物ではなく、メーカーの保証の対象でもありません。

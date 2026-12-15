@@ -67,3 +67,5 @@ Build from source with [Rust](https://www.rust-lang.org/): `cargo run -p app --r
 ## License
 
 [AGPL-3.0-or-later](LICENSE-AGPL). Copyright (C) 2026 K2EXTER. Versions up to `v0.1.0-alpha.7` were `MIT OR Apache-2.0` ([legacy-licenses/](legacy-licenses/)). The bundled BIZ UDGothic font is under the SIL OFL 1.1; Rust crates are listed in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).
+
+Maker and series names are trademarks or registered trademarks of their owners. KYOCERA is a registered trademark of KYOCERA Corporation. The bundled part models are circuitCad's own equivalent models made from the numbers in published data sheets ([docs/model-policy.md](docs/model-policy.md), Japanese); they are not provided or warranted by the makers.

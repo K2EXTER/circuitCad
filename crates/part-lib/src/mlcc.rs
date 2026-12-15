@@ -6,6 +6,12 @@
 //! The model is the one of the hand-made GRM parts (`examples/GRM*.part.json`): `Resr` + `Lesl` + the capacitor, which
 //! for a class 2 dielectric (X5R, X7R) loses capacitance with the DC voltage as C(V) = C0 (a + (1 − a) / (1 + (V/V0)²)),
 //! written as its charge Q = C0 (a V + (1 − a) V0 atan(V/V0)).
+//!
+//! A series whose data sheet has no per-part curves (KYOCERA AVX KGM, `mlccs/KGM.mlcc.json`) is made from its
+//! capacitance table only: stand-in ESR and ESL, no DC bias (`no_bias`), and the maker's notice (`notice`) and where to
+//! get the maker's model (`model_hint`) in each part. KYOCERA and 京セラ are registered trademarks of KYOCERA
+//! Corporation; those parts are circuitCad's own models from the published data sheet's numbers, not KYOCERA's and not
+//! covered by any KYOCERA warranty.
 
 use crate::PartDef;
 use serde::{Deserialize, Serialize};
@@ -41,6 +47,16 @@ pub struct Series {
     /// How ESR and ESL were found, in the model's note. Empty: the lowest point of the |Z| curve.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub esr_from: String,
+    /// Why a class 2 row without a DC bias curve has none, in its description and notes. Empty: every class 2 row has
+    /// its curve (a row without one is temperature compensating).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub no_bias: String,
+    /// The maker's trademark and that the model is not the maker's, at the end of the description and in the notes.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub notice: String,
+    /// Where to get the maker's own model for the details the table lacks, in the description and the notes.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub model_hint: String,
     /// The part numbers shown first for each temperature characteristic.
     #[serde(default)]
     pub bundle: Vec<String>,
@@ -226,7 +242,7 @@ pub fn self_resonance(z: &[(f64, f64)]) -> Option<(f64, f64)> {
     Some(((left * right).sqrt(), zmin))
 }
 
-const BUNDLED: &[&str] = &[include_str!("../mlccs/GRM.mlcc.json"), include_str!("../mlccs/CGA.mlcc.json"), include_str!("../mlccs/MSAS.mlcc.json")];
+const BUNDLED: &[&str] = &[include_str!("../mlccs/GRM.mlcc.json"), include_str!("../mlccs/CGA.mlcc.json"), include_str!("../mlccs/MSAS.mlcc.json"), include_str!("../mlccs/KGM.mlcc.json")];
 
 impl Series {
     /// Drops the rows that have a twin of the same size, dielectric family, voltage and capacitance (a thickness code apart) when
@@ -337,6 +353,14 @@ pub fn make_row(s: &Series, r: &Row) -> Result<PartDef, String> {
                 format!("DC バイアスは C(V) = C0 × ({} + {} / (1 + (V / {} V)²){second}) を電荷の式にしたもので、データシートの曲線との差は最大 {:.1} ポイント (0〜{} V)。AC 解析でも、直流の動作点での容量が使われます。", g3(fa), g3(1.0 - fa - w2), g3(v0), e, g(r.volts))
             },
         )
+    } else if !s.no_bias.is_empty() && !matches!(r.diel.as_str(), "C0G" | "CH") {
+        // a class 2 dielectric whose data sheet has no curve: the nominal capacitance, said so
+        (
+            format!("C1 n_c 2 {value}\n* spread C1 {} {} 容量 (data sheet: {})", crate::passive::eng(c * (1.0 - tol)), crate::passive::eng(c * (1.0 + tol)), tol_text),
+            vec![json!({"name": "DC バイアス", "value": "入れていない", "condition": "データシートに型番ごとの曲線が無い"})],
+            s.no_bias.clone(),
+            s.no_bias.clone(),
+        )
     } else {
         (
             format!("C1 n_c 2 {value}\n* spread C1 {} {} 容量 (data sheet: {})", crate::passive::eng(c * (1.0 - tol)), crate::passive::eng(c * (1.0 + tol)), tol_text),
@@ -347,7 +371,7 @@ pub fn make_row(s: &Series, r: &Row) -> Result<PartDef, String> {
     };
     let model = format!(".subckt {name} 1 2\nResr 1 n_esr {}\nLesl n_esr n_c {}\n{cap_line}\n.ends", crate::passive::eng(esr), crate::passive::eng(esl * 1e-9));
     let desc = format!(
-        "{maker} {series} 積層セラミックコンデンサ {cap} {tol_text} {v} V {diel} {code} ({metric})。{bias_desc}ESR 約 {esr} mΩ・ESL 約 {esl} nH (自己共振 約 {f0} MHz)。本体 {l} × {w} mm、厚さ {t} mm。ランドは{land_by}の推奨 (リフロー、{land}: a {la}・b {lb}・c {lc} mm: a = パッドの内側の間、b = パッドの長さ、c = パッドの幅) の真ん中。{order}{source} で確かめた ({checked})",
+        "{maker} {series} 積層セラミックコンデンサ {cap} {tol_text} {v} V {diel} {code} ({metric})。{bias_desc}ESR 約 {esr} mΩ・ESL 約 {esl} nH (自己共振 約 {f0} MHz)。本体 {l} × {w} mm、厚さ {t} mm。ランドは{land_by}の推奨 (リフロー、{land}: a {la}・b {lb}・c {lc} mm: a = パッドの内側の間、b = パッドの長さ、c = パッドの幅) の真ん中。{order}{source} で確かめた ({checked})。{hint}{notice}",
         maker = s.maker,
         land_by = if s.land_by.is_empty() { "村田" } else { s.land_by.as_str() },
         series = s.series,
@@ -369,8 +393,12 @@ pub fn make_row(s: &Series, r: &Row) -> Result<PartDef, String> {
         order = s.order_note,
         source = s.source,
         checked = s.checked,
+        hint = s.model_hint,
+        notice = s.notice,
     );
-    let height = r.dims[2].split(['±', '+']).next().and_then(|x| x.trim().parse::<f64>().ok()).unwrap_or(size.w);
+    let desc = desc.trim_end_matches('。').to_string() + if s.model_hint.is_empty() && s.notice.is_empty() { "" } else { "。" };
+    // a thickness given only as its largest ("≤2.80") is that
+    let height = r.dims[2].trim_start_matches('≤').split(['±', '+']).next().and_then(|x| x.trim().parse::<f64>().ok()).unwrap_or(size.w);
     let mut rows = vec![
         json!({"name": "容量", "value": cap_text(r.cap_pf), "condition": r.tol}),
         json!({"name": "温度特性", "value": r.diel, "condition": s.dielectric_text(&r.diel)}),
@@ -379,6 +407,15 @@ pub fn make_row(s: &Series, r: &Row) -> Result<PartDef, String> {
     rows.extend(bias_rows);
     rows.push(json!({"name": "ESR", "value": format!("約 {} mΩ", g3(r.z_min_mohm)), "condition": format!("自己共振 約 {} MHz で", g3(r.f0_mhz))}));
     rows.push(json!({"name": "ESL", "value": format!("約 {} nH", g3(esl)), "condition": ""}));
+    let limits: Vec<String> = [
+                bias_note,
+                format!("ESR と ESL は、{} (自己共振 約 {} MHz で |Z| 約 {} mΩ) から決めた一定の値です。実物の ESR は周波数で変わります (低い周波数ほど大きい)。", if s.esr_from.is_empty() { "データシートの |Z| の曲線のいちばん低い所" } else { s.esr_from.as_str() }, g3(r.f0_mhz), g3(r.z_min_mohm)),
+                format!("容量の許容差 ({}) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の容量)。温度による変化 ({}) はモデルに入れていません。", r.tol, r.diel),
+                "直流の耐圧を超える電圧は、シミュレーションでは止まりません。定格電圧を守ってください。".to_string(),
+            ]
+            .into_iter()
+            .chain([s.model_hint.clone(), s.notice.clone()].into_iter().filter(|x| !x.is_empty()))
+            .collect::<Vec<_>>();
     let part = json!({
         "name": name,
         "category": "コンデンサ",
@@ -397,12 +434,7 @@ pub fn make_row(s: &Series, r: &Row) -> Result<PartDef, String> {
             "text": model,
             "pins": ["1", "2"],
             "params": {},
-            "limits": [
-                bias_note,
-                format!("ESR と ESL は、{} (自己共振 約 {} MHz で |Z| 約 {} mΩ) から決めた一定の値です。実物の ESR は周波数で変わります (低い周波数ほど大きい)。", if s.esr_from.is_empty() { "データシートの |Z| の曲線のいちばん低い所" } else { s.esr_from.as_str() }, g3(r.f0_mhz), g3(r.z_min_mohm)),
-                format!("容量の許容差 ({}) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は公称の容量)。温度による変化 ({}) はモデルに入れていません。", r.tol, r.diel),
-                "直流の耐圧を超える電圧は、シミュレーションでは止まりません。定格電圧を守ってください。".to_string(),
-            ],
+            "limits": limits,
             "origin": {"kind": "equivalent", "source": format!("{} {} の {} ({})", s.maker, r.part, if s.read_from.is_empty() { "Electrical Characteristics Data (DC バイアス特性・|Z| と ESR の周波数特性) の図を読み取った値" } else { s.read_from.as_str() }, s.checked)}
         },
         "ratings": {"v_max": r.volts, "rows": rows},
@@ -464,6 +496,29 @@ mod tests {
         assert_eq!(p.footprint_name.as_deref(), Some("C_1206_Murata_A"));
         assert!(p.description.contains("太陽誘電") && p.description.contains("村田 (同じ大きさの GRM)"), "{}", p.description);
         assert_eq!(make(&s, "MSASE21GBB7106KTNA01").unwrap().footprint_name.as_deref(), Some("C_0805_Murata_B"));
+    }
+
+    /// KYOCERA's KGM rows come from the capacitance table only: no DC bias (a plain capacitor, said so), the GRM land of
+    /// their size (2220 is ±0.5 mm long), the data sheet's dimension exception, and the trademark, the disclaimer and
+    /// where to get KYOCERA's own model in the description and the notes.
+    #[test]
+    fn kyocera_rows_carry_their_notice_and_no_dc_bias() {
+        let s = Series::bundled().into_iter().find(|s| s.series == "KGM").unwrap();
+        let p = make(&s, "KGM55CR71H106K").unwrap();
+        assert_eq!(p.footprint_name.as_deref(), Some("C_2220_Murata"));
+        assert!(p.height.is_some_and(|h| (h - 2.8).abs() < 1e-9), "{:?}", p.height);
+        let sim = p.sim.as_ref().unwrap();
+        assert!(sim.text.contains("C1 n_c 2 10u\n") && !sim.text.contains("atan"), "{}", sim.text);
+        for text in [p.description.as_str(), &sim.limits.join("\n")] {
+            assert!(text.contains("京セラ株式会社の登録商標") && text.contains("京セラの公式の提供物ではなく") && text.contains("SpiCAT"), "{text}");
+        }
+        assert!(p.description.contains("DC バイアス") && !p.description.contains("温度補償用"), "{}", p.description);
+        assert!(p.description.ends_with("ありません。"), "{}", p.description);
+        let r = s.find("KGM32AR71H106K").unwrap();
+        assert_eq!(r.dims[..2], ["3.2±0.3".to_string(), "2.5±0.2".to_string()]);
+        // the other makers' parts say nothing of KYOCERA
+        let grm = Series::bundled().into_iter().next().unwrap();
+        assert!(!make_row(&grm, &grm.rows[0]).unwrap().description.contains("京セラ"));
     }
 
     /// A curve of the model's own shape comes back with its a and V0.
