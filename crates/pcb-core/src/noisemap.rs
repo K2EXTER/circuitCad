@@ -71,8 +71,10 @@ pub struct NetSource {
     pub range_mm: f64,
     /// RMS current in the band on its busiest piece of copper (A).
     pub amps: f64,
-    /// Length of its copper that carries current (mm), and the share of it over a plane (0 to 1).
+    /// Length of its tracks that carry current (mm), the area of its own pour that does (mm²), and the share of it all over a plane
+    /// (0 to 1).
     pub length_mm: f64,
+    pub pour_mm2: f64,
     pub over_plane: f64,
     /// What would help, in words.
     pub hint: String,
@@ -199,22 +201,48 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
         }
     }
     let spec_ir = crate::irdrop::IrSpec::default();
-    // forward pieces (deduplicated by their ends), with the current from a to b per bin
-    let mut fwd: Vec<(crate::irdrop::PathSeg, usize, Phasors)> = vec![];
+    // --- planes: the fills of each layer by net
+    let fills = crate::zonefill::merged_fills(board, &conn);
+    let fills_on = |layer: usize, not_net: &str| -> Vec<&FillShape> { fills.iter().filter(|(s, n, _)| *s == layers[layer] && n != not_net).flat_map(|(_, _, f)| f.iter()).collect() };
+    let covered = |shapes: &[&FillShape], p: Point| shapes.iter().any(|f| inside_polygon(&f.outer, p) && !f.holes.iter().any(|h| inside_polygon(h, p)));
+    // the ground nets that are the return plane of a track of another net carrying current (a pour of theirs under or over it on
+    // another layer): their current is the tracks' images, so it is not put in again as the pours' own
+    let return_nets: std::collections::HashSet<&str> = fills
+        .iter()
+        .filter(|(side, net, shapes)| {
+            let shapes: Vec<&FillShape> = shapes.iter().collect();
+            crate::drc::is_ground_net(net)
+                && board.tracks.iter().enumerate().any(|(ti, t)| {
+                    t.side != *side
+                        && conn.track_net(ti).is_some_and(|tn| tn != net && nets.iter().any(|x| x == tn))
+                        && [t.a, t.b, Point::new((t.a.x + t.b.x) / 2.0, (t.a.y + t.b.y) / 2.0)].iter().any(|&p| covered(&shapes, p))
+                })
+        })
+        .map(|(_, net, _)| net.as_str())
+        .collect();
+    // forward pieces (deduplicated by their ends), with the current from a to b per bin; `true` for a piece of a pour's current
+    let mut fwd: Vec<(crate::irdrop::PathSeg, usize, Phasors, bool)> = vec![];
+    let mut pour_mm2 = vec![0.0f64; nets.len()];
     for (k, net) in nets.iter().enumerate() {
+        // a net with a pour of its own that is not the return plane: its current spreads through the pour (and the tracks beside it)
+        let own_pour = !return_nets.contains(net.as_str()) && board.zones.iter().any(|z| z.net == *net && z.has_area());
+        if own_pour && let Some(f) = crate::irdrop::net_flow(board, &conn, net, &spec_ir) {
+            pour_mm2[k] = pour_pieces(&f, &pad_i[k], k, nb, &mut fwd);
+            continue;
+        }
         let d = crate::irdrop::net_drop(board, &conn, net, 0.0, &spec_ir, None);
         for pd in &d.pads {
             let Some(cur) = pad_i[k].get(&(pd.refdes.clone(), pd.pin.clone())) else { continue };
             for s in &pd.path {
                 // the pad's current flows from the pad towards the supply pad: from b to a along the path
                 let key = |s: &crate::irdrop::PathSeg| (s.a, s.b, s.z, s.z2);
-                let same = fwd.iter().position(|(f, kk, _)| *kk == k && key(f) == key(s));
-                let rev = fwd.iter().position(|(f, kk, _)| *kk == k && (f.a, f.b, f.z, f.z2) == (s.b, s.a, s.z2, s.z));
+                let same = fwd.iter().position(|(f, kk, _, _)| *kk == k && key(f) == key(s));
+                let rev = fwd.iter().position(|(f, kk, _, _)| *kk == k && (f.a, f.b, f.z, f.z2) == (s.b, s.a, s.z2, s.z));
                 let (idx, sign) = match (same, rev) {
                     (Some(i), _) => (i, -1.0),
                     (None, Some(i)) => (i, 1.0),
                     (None, None) => {
-                        fwd.push((*s, k, vec![(0.0, 0.0); nb]));
+                        fwd.push((*s, k, vec![(0.0, 0.0); nb], false));
                         (fwd.len() - 1, -1.0)
                     }
                 };
@@ -229,10 +257,7 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
         return Err("電流の流れる配線が見つかりません。基板の部品とネットが回路図と同じか (回路図から取り込み)、配線がつながっているか確かめてください".into());
     }
 
-    // --- planes: the fills of each layer by net, and a raster of each (for the detours), made when first asked for
-    let fills = crate::zonefill::merged_fills(board, &conn);
-    let fills_on = |layer: usize, not_net: &str| -> Vec<&FillShape> { fills.iter().filter(|(s, n, _)| *s == layers[layer] && n != not_net).flat_map(|(_, _, f)| f.iter()).collect() };
-    let covered = |shapes: &[&FillShape], p: Point| shapes.iter().any(|f| inside_polygon(&f.outer, p) && !f.holes.iter().any(|h| inside_polygon(h, p)));
+    // --- a raster of each plane (for the detours), made when first asked for
     let (bx0, by0, bx1, by1) = bbox(&board.outline);
     let mut rasters: std::collections::HashMap<(usize, String), Raster> = Default::default();
 
@@ -240,10 +265,12 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
     let mut amps: Vec<Vec<(f64, f64)>> = vec![];
     let mut slits: Vec<SlitCrossing> = vec![];
     let mut over_len = vec![0.0f64; nets.len()];
+    // the length of each net's copper, and of its tracks (the pieces of a pour count for the share over a plane)
     let mut len = vec![0.0f64; nets.len()];
+    let mut track_len = vec![0.0f64; nets.len()];
     let z_obs = if spec.bottom { board_mm + spec.height_mm } else { -spec.height_mm };
     let neg = |c: &Vec<(f64, f64)>| c.iter().map(|x| (-x.0, -x.1)).collect::<Vec<_>>();
-    for (s, k, cur) in &fwd {
+    for (s, k, cur, pour) in &fwd {
         let p3 = |p: Point, z: f64| [p.x, p.y, z];
         let r = (s.width / 2.0).max(0.05);
         let flat = s.a.dist(s.b) > 1e-9 && (s.z - s.z2).abs() < 1e-9;
@@ -256,6 +283,9 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
         let l_track = layer_of_z(s.z);
         let seg_len = s.a.dist(s.b);
         len[*k] += seg_len;
+        if !*pour {
+            track_len[*k] += seg_len;
+        }
         // the nearest other layer with copper of another net under some of the track
         let m = ((seg_len / STEP).ceil() as usize).max(2);
         let pt = |t: f64| Point::new(s.a.x + (s.b.x - s.a.x) * t, s.a.y + (s.b.y - s.a.y) * t);
@@ -302,8 +332,9 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
             }
             pieces.push(Piece { a: p3(pa, s.z), b: p3(pb, s.z), r, net: *k, real: true });
             amps.push(cur.clone());
-            // a gap with plane on both sides: the return goes round it in the plane, from the far side back to the near one
-            if ri == 0 || ri + 1 == runs.len() {
+            // a gap with plane on both sides: the return goes round it in the plane, from the far side back to the near one (not
+            // for the small pieces a pour's current is cut into: a slit under a pour is not followed)
+            if *pour || ri == 0 || ri + 1 == runs.len() {
                 continue;
             }
             let gap = pa.dist(pb);
@@ -400,15 +431,16 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
         let hint = if crossings > 0 {
             format!("スリット (ベタの切れ目) の上を {crossings} か所で渡っています。戻りの電流が切れ目を回り道して、電流の輪が大きくなります。配線を切れ目を避けて引くか、切れ目をなくすか、渡る所にコンデンサ (つなぎ) を置きます")
         } else if over < 0.5 && len[k] > 0.0 {
-            format!("配線の {:.0}% しかベタ (基準面) の上を通っていません。隣の層に GND のベタを敷くと、戻りの電流が配線の真下を流れ、磁界が小さくなります", over * 100.0)
+            let what = if track_len[k] > 0.0 { "配線" } else { "このネットのベタ" };
+            format!("{what}の {:.0}% しかほかのネットのベタ (基準面) の上を通っていません。隣の層に GND のベタを敷くと、戻りの電流が配線の真下を流れ、磁界が小さくなります", over * 100.0)
         } else {
             "電流の輪を小さくします: 入力のコンデンサ・スイッチ・ダイオードを寄せて、配線を短く太く、行きと帰りを重ねます".to_string()
         };
-        sources.push(NetSource { net: net.clone(), peak_db: peak.0, at: peak.1, range_mm: range, amps: busiest, length_mm: len[k], over_plane: over, hint });
+        sources.push(NetSource { net: net.clone(), peak_db: peak.0, at: peak.1, range_mm: range, amps: busiest, length_mm: track_len[k], pour_mm2: pour_mm2[k], over_plane: over, hint });
     }
     // the nets that make field: copper of their own carrying a real share of the current (a net that is all pour is the return)
     let top_amps = sources.iter().map(|s| s.amps).fold(0.0, f64::max);
-    sources.retain(|s| s.length_mm > 0.0 && s.amps >= 0.02 * top_amps);
+    sources.retain(|s| (s.length_mm > 0.0 || s.pour_mm2 > 0.0) && s.amps >= 0.02 * top_amps);
     sources.sort_by(|a, b| b.peak_db.total_cmp(&a.peak_db));
     // nets that pick noise up: sense / analog classes, and feedback / reference names
     let mut victims = vec![];
@@ -442,6 +474,90 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
     }
     victims.sort_by(|a, b| b.db.total_cmp(&a.db));
     Ok(NoiseMap { x0: bx0, y0: by0, d, w, h, db, max_db, at, limit_db: limit, area_mm2, sources, slits, victims, freqs })
+}
+
+/// Most blocks a net's pour current is summed into (the block grows past 1 mm on big pours).
+const MAX_POUR_BLOCKS: f64 = 1500.0;
+
+/// The pieces of a net whose current spreads through a pour (`flow`, per 1 A at each pad; `pad_i` the pads' currents per bin): its
+/// tracks and holes as they are, and the links of the pour's grid summed into square blocks (about 1 mm), each one piece across x
+/// and one across y with the block's current × length: the field of the many small links is that of their sum a few blocks away.
+/// Returns the area of the blocks (mm²).
+fn pour_pieces(
+    flow: &crate::irdrop::NetFlow,
+    pad_i: &std::collections::BTreeMap<(String, String), Phasors>,
+    k: usize,
+    nb: usize,
+    fwd: &mut Vec<(crate::irdrop::PathSeg, usize, Phasors, bool)>,
+) -> f64 {
+    use crate::irdrop::FlowKind;
+    // the current of each edge per bin: the pads' currents times their flows
+    let mut cur = vec![vec![(0.0f64, 0.0f64); nb]; flow.edges.len()];
+    for (who, u) in &flow.pads {
+        let Some(c) = pad_i.get(who) else { continue };
+        for (e, &ue) in u.iter().enumerate() {
+            if ue.abs() < 1e-9 {
+                continue;
+            }
+            for (j, cj) in c.iter().enumerate() {
+                cur[e][j].0 += cj.0 * ue;
+                cur[e][j].1 += cj.1 * ue;
+            }
+        }
+    }
+    let size = |c: &Phasors| c.iter().map(|x| x.0 * x.0 + x.1 * x.1).sum::<f64>().sqrt();
+    let top = cur.iter().map(size).fold(0.0, f64::max);
+    if !(top > 0.0) {
+        return 0.0;
+    }
+    let pour: Vec<usize> = (0..flow.edges.len()).filter(|&e| flow.edges[e].1 == FlowKind::Pour).collect();
+    for (e, (s, kind)) in flow.edges.iter().enumerate() {
+        if *kind != FlowKind::Pour && size(&cur[e]) > 1e-6 * top {
+            fwd.push((*s, k, cur[e].clone(), false));
+        }
+    }
+    // the blocks: grown when the pour is big
+    let mid = |e: usize| {
+        let s = &flow.edges[e].0;
+        Point::new((s.a.x + s.b.x) / 2.0, (s.a.y + s.b.y) / 2.0)
+    };
+    let key = |e: usize, blk: f64| {
+        let p = mid(e);
+        ((flow.edges[e].0.z * 1000.0).round() as i64, (p.x / blk).floor() as i64, (p.y / blk).floor() as i64)
+    };
+    let count = pour.iter().map(|&e| key(e, 1.0)).collect::<std::collections::HashSet<_>>().len() as f64;
+    let blk = (count / MAX_POUR_BLOCKS).sqrt().max(1.0);
+    // per block: the sum of the links' midpoints and their number, and the current × length across x and y per bin
+    type Block = (Point, usize, Phasors, Phasors);
+    let mut blocks: std::collections::BTreeMap<(i64, i64, i64), Block> = Default::default();
+    for &e in &pour {
+        let s = &flow.edges[e].0;
+        let (dx, dy) = (s.b.x - s.a.x, s.b.y - s.a.y);
+        let b = blocks.entry(key(e, blk)).or_insert_with(|| (Point::new(0.0, 0.0), 0, vec![(0.0, 0.0); nb], vec![(0.0, 0.0); nb]));
+        let m = mid(e);
+        b.0 = Point::new(b.0.x + m.x, b.0.y + m.y);
+        b.1 += 1;
+        for (j, c) in cur[e].iter().enumerate() {
+            b.2[j].0 += c.0 * dx;
+            b.2[j].1 += c.1 * dx;
+            b.3[j].0 += c.0 * dy;
+            b.3[j].1 += c.1 * dy;
+        }
+    }
+    let area = blocks.len() as f64 * blk * blk;
+    for ((zk, _, _), (sum, n, mx, my)) in blocks {
+        let c = Point::new(sum.x / n as f64, sum.y / n as f64);
+        let z = zk as f64 / 1000.0;
+        for (m, (ux, uy)) in [(mx, (1.0, 0.0)), (my, (0.0, 1.0))] {
+            let amps: Phasors = m.iter().map(|x| (x.0 / blk, x.1 / blk)).collect();
+            if size(&amps) <= 1e-6 * top {
+                continue;
+            }
+            let (a, b) = (Point::new(c.x - ux * blk / 2.0, c.y - uy * blk / 2.0), Point::new(c.x + ux * blk / 2.0, c.y + uy * blk / 2.0));
+            fwd.push((crate::irdrop::PathSeg { a, b, z, z2: z, width: blk, plane: None }, k, amps, true));
+        }
+    }
+    area
 }
 
 /// A net that picks noise up easily: of a sense or analog class, or named as a feedback, sense, reference or ADC input (FB, SENSE, REF,
@@ -778,6 +894,28 @@ mod tests {
         assert_eq!(big.sources.len(), 2);
         assert!(big.sources[0].range_mm > small.sources[0].range_mm, "{} {}", big.sources[0].range_mm, small.sources[0].range_mm);
         assert!(planed.sources.iter().all(|s| s.over_plane > 0.9), "{:?}", planed.sources);
+    }
+
+    /// Net A made of a strip of pour (3 mm wide) in place of its track: its current is in the map as the track's was, a little weaker
+    /// right over it (spread over the strip), and A is in the table with the strip's length.
+    #[test]
+    fn a_net_that_is_a_strip_of_pour_makes_field_like_its_track() {
+        let (b, i) = loop_board(20.0, false, false);
+        let track = noise_map(&b, &i, &spec()).unwrap();
+        let (mut b, i) = loop_board(20.0, false, false);
+        b.tracks.remove(0);
+        let p = |x: f64, y: f64| Point::new(x, y);
+        b.zones.push(Zone::new("A", Side::Top, vec![p(9.0, 8.5), p(51.0, 8.5), p(51.0, 11.5), p(9.0, 11.5)]));
+        let pour = noise_map(&b, &i, &spec()).unwrap();
+        let a = pour.sources.iter().find(|s| s.net == "A").expect("A in the table");
+        assert!(a.length_mm == 0.0 && a.pour_mm2 > 100.0, "{a:?}");
+        let over = Point::new(30.0, 10.0);
+        let (t, q) = (track.at_point(over).unwrap(), pour.at_point(over).unwrap());
+        assert!(q < t + 0.5 && q > t - 4.0, "over the strip: pour {q} against track {t}");
+        // away from it the same loop gives the same field
+        let far = Point::new(30.0, 35.0);
+        let (t, q) = (track.at_point(far).unwrap(), pour.at_point(far).unwrap());
+        assert!((q - t).abs() < 1.0, "far: pour {q} against track {t}");
     }
 
     #[test]

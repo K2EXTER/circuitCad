@@ -743,7 +743,8 @@ fn board_stackup_takes_the_layers_one_by_one() {
 }
 
 /// `board noisemap`: the buck converter's samples. With a GND plane under it the field at 1 A/m or more covers a fraction of what the board
-/// without one does; the slit in the plane under VIN makes the return go round it, and VIN's field reaches farther.
+/// without one does; the slit in the plane under VIN makes the return go round it, and VIN's field reaches farther. A pour of SW
+/// carries SW's current through its area.
 #[test]
 fn board_noisemap_sees_the_plane_and_the_slit() {
     let map = |file: &str| {
@@ -762,6 +763,11 @@ fn board_noisemap_sees_the_plane_and_the_slit() {
     assert!(vin(&slit) > vin(&plane) + 2.0, "{} {}", vin(&slit), vin(&plane));
     assert!(slit["area_mm2"].as_f64().unwrap() > plane["area_mm2"].as_f64().unwrap(), "{slit} {plane}");
     assert_eq!(plane["quiet_nets"][0]["net"], "FB");
+    // the GND plane is the tracks' return (no pour current of its own); the SW pour of the other sample carries SW's current
+    assert!(plane["nets"].as_array().unwrap().iter().all(|n| n["net"] != "GND" && n["pour_mm2"] == 0.0), "{plane}");
+    let sw_pour = map("buck_noise_sw_pour.ccproj");
+    let sw = sw_pour["nets"].as_array().unwrap().iter().find(|n| n["net"] == "SW").unwrap();
+    assert!((100.0..170.0).contains(&sw["pour_mm2"].as_f64().unwrap()) && sw["over_plane"].as_f64().unwrap() > 0.8, "{sw}");
 }
 
 /// `board noisemap field=e`: widening the buck converter's SW copper (as for its heat) spreads its electric field and couples it into FB

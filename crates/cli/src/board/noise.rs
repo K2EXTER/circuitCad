@@ -74,7 +74,7 @@ impl Session {
             "cell_mm": m.d,
             "freqs_hz": [m.freqs.iter().cloned().fold(f64::INFINITY, f64::min), m.freqs.iter().cloned().fold(0.0, f64::max)],
             "bins": m.freqs.len(),
-            "nets": m.sources.iter().map(|s| json!({"net": s.net, "peak_dbua_m": r1(s.peak_db), "at": [r1(s.at.x), r1(s.at.y)], "range_mm": r1(s.range_mm), "amps_rms": (s.amps * 1e4).round() / 1e4, "length_mm": r1(s.length_mm), "over_plane": (s.over_plane * 100.0).round() / 100.0, "hint": s.hint})).collect::<Vec<_>>(),
+            "nets": m.sources.iter().map(|s| json!({"net": s.net, "peak_dbua_m": r1(s.peak_db), "at": [r1(s.at.x), r1(s.at.y)], "range_mm": r1(s.range_mm), "amps_rms": (s.amps * 1e4).round() / 1e4, "length_mm": r1(s.length_mm), "pour_mm2": r1(s.pour_mm2), "over_plane": (s.over_plane * 100.0).round() / 100.0, "hint": s.hint})).collect::<Vec<_>>(),
             "slits": m.slits.iter().map(|s| json!({"net": s.net, "at": [r1(s.at.x), r1(s.at.y)], "gap_mm": r1(s.gap_mm), "detour_mm": s.detour_mm.map(r1)})).collect::<Vec<_>>(),
             "quiet_nets": m.victims.iter().map(|v| json!({"net": v.net, "dbua_m": r1(v.db), "at": [r1(v.at.x), r1(v.at.y)], "below_peak_db": r1(v.below_peak_db)})).collect::<Vec<_>>(),
         })))

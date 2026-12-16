@@ -274,13 +274,44 @@ fn looks_like_supply(refdes: &str) -> bool {
     (source || ["J", "P", "CN", "X", "BT", "SW"].iter().any(|p| up.starts_with(p))) && up.chars().last().is_some_and(|c| c.is_ascii_digit())
 }
 
+/// What a piece of a net's copper in `NetFlow` is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FlowKind {
+    Track,
+    Via,
+    /// A link between two cells of a pour's grid, or from a pad, via or track end into the cells around it.
+    Pour,
+}
+
+/// How a current spreads through a net's copper, tracks, holes and pours together (the resistive solution: the way it goes at
+/// low frequency, where the resistance of the copper decides).
+#[derive(Clone, Debug, PartialEq)]
+pub struct NetFlow {
+    /// The pieces of copper (`plane` is `None`); `z` and `z2` as in `PathSeg`.
+    pub edges: Vec<(PathSeg, FlowKind)>,
+    /// Per pad (refdes, pin): the current on each edge, from its `a` to its `b` (A), with 1 A going into the pad and out at the
+    /// supply pad. The supply pad and pads the copper does not reach are not in it.
+    pub pads: Vec<((String, String), Vec<f64>)>,
+}
+
 /// Voltage drop of one net. `source` = (refdes, pin) forces the supply pad.
 pub fn net_drop(board: &Board, conn: &Connectivity, net: &str, amps: f64, spec: &IrSpec, source: Option<(&str, &str)>) -> NetDrop {
+    solve_net(board, conn, net, amps, spec, source, false).0
+}
+
+/// How the current of each pad of `net` spreads through its copper on the way to the supply pad (see `NetFlow`); `None` when the net
+/// cannot be solved (see `NetDrop::note`).
+pub fn net_flow(board: &Board, conn: &Connectivity, net: &str, spec: &IrSpec) -> Option<NetFlow> {
+    solve_net(board, conn, net, 0.0, spec, None, true).1
+}
+
+/// The drop of `net`, and its flow when `want_flow` (`None` also when the net cannot be solved).
+fn solve_net(board: &Board, conn: &Connectivity, net: &str, amps: f64, spec: &IrSpec, source: Option<(&str, &str)>, want_flow: bool) -> (NetDrop, Option<NetFlow>) {
     let pad_ids: Vec<usize> = (0..board.pads.len()).filter(|&i| board.pads[i].net == net).collect();
     let mut out = NetDrop { net: net.into(), amps, source: (String::new(), String::new()), source_auto: true, pads: vec![], has_zone: false, note: None };
     if pad_ids.len() < 2 {
         out.note = Some("パッドが 2 つ以上ないので、電圧降下は調べられません".into());
-        return out;
+        return (out, None);
     }
     // supply pad
     let src_id = source
@@ -381,7 +412,7 @@ pub fn net_drop(board: &Board, conn: &Connectivity, net: &str, amps: f64, spec: 
         let (nx, ny) = (((hi.x - lo.x) / step).ceil().max(1.0) as usize, ((hi.y - lo.y) / step).ceil().max(1.0) as usize);
         if nx * ny > 4 * POUR_CELLS as usize {
             out.note = Some("ベタが大きすぎて、電圧降下は調べられません".into());
-            return out;
+            return (out, None);
         }
         let centre = |ix: usize, iy: usize| Point::new(lo.x + (ix as f64 + 0.5) * step, lo.y + (iy as f64 + 0.5) * step);
         // the copper that is really there: the polygon clipped to the board, without the clearance around the copper of other nets
@@ -461,7 +492,7 @@ pub fn net_drop(board: &Board, conn: &Connectivity, net: &str, amps: f64, spec: 
     }
     if g.pos.len() > MAX_NODES {
         out.note = Some(format!("配線やベタが細かすぎて ({} 点) 調べられません", g.pos.len()));
-        return out;
+        return (out, None);
     }
 
     // solve: ground the supply node, push 1 A into each target in turn; the target's voltage is its resistance
@@ -500,10 +531,13 @@ pub fn net_drop(board: &Board, conn: &Connectivity, net: &str, amps: f64, spec: 
     let mut res: HashMap<usize, f64> = HashMap::new();
     // one factorisation of the network for all the pads; a network whose factor would be too large is solved pad by pad
     let target_nodes: Vec<usize> = targets.iter().map(|t| pad_node[t]).collect();
-    if let Some(r) = EnvelopeCholesky::new(&nbr, &diag, src).and_then(|f| target_nodes.iter().map(|&tn| f.resistance(tn)).collect::<Option<Vec<f64>>>()) {
+    let factor = EnvelopeCholesky::new(&nbr, &diag, src);
+    if let Some(r) = factor.as_ref().and_then(|f| target_nodes.iter().map(|&tn| f.resistance(tn)).collect::<Option<Vec<f64>>>()) {
         res.extend(targets.iter().copied().zip(r));
     }
     let mut x = vec![0.0f64; n];
+    // the potentials of every node with 1 A pushed into each pad, kept when the flow is wanted and the factor could not give them
+    let mut cg_potentials: HashMap<usize, Vec<f64>> = HashMap::new();
     let left: Vec<usize> = targets.iter().copied().filter(|t| !res.contains_key(t)).collect();
     for t in left {
         // push 1 A into the target; its voltage is the resistance from the supply pad
@@ -511,13 +545,46 @@ pub fn net_drop(board: &Board, conn: &Connectivity, net: &str, amps: f64, spec: 
         match cg_resistance(&nbr, &diag, src, tn, &mut x) {
             Some(v) => {
                 res.insert(t, v);
+                if want_flow {
+                    cg_potentials.insert(t, x.clone());
+                }
             }
             None => {
                 out.note = Some("電圧降下の計算が収束しませんでした (配線かベタの形が極端です)".into());
-                return out;
+                return (out, None);
             }
         }
     }
+    let flow = want_flow.then(|| {
+        let zl = |side: Side| layers.iter().position(|&x| x == side).map_or(0.0, |i| layer_z(&layers, i));
+        // the edges both of whose ends the supply pad reaches
+        let live: Vec<usize> = (0..g.edges.len()).filter(|&k| seen[g.edges[k].0] && seen[g.edges[k].1]).collect();
+        let edges = live
+            .iter()
+            .map(|&k| {
+                let (a, b, _) = g.edges[k];
+                let ((sa, pa), (sb, pb)) = (g.pos[a], g.pos[b]);
+                let (width, kind) = match g.links[k] {
+                    Link::Track { width } => (width, FlowKind::Track),
+                    Link::Via(d) => (d, FlowKind::Via),
+                    Link::Pour | Link::Cell => (0.0, FlowKind::Pour),
+                };
+                (PathSeg { a: pa, b: pb, z: zl(sa), z2: zl(sb), width, plane: None }, kind)
+            })
+            .collect();
+        let pads = targets
+            .iter()
+            .filter_map(|&t| {
+                let v = match cg_potentials.remove(&t) {
+                    Some(v) => v,
+                    None => factor.as_ref()?.potentials(pad_node[&t])?,
+                };
+                let cur = live.iter().map(|&k| (v[g.edges[k].0] - v[g.edges[k].1]) / g.edges[k].2).collect();
+                Some(((board.pads[t].refdes.clone(), board.pads[t].pin.clone()), cur))
+            })
+            .collect();
+        NetFlow { edges, pads }
+    });
 
     // the lowest-resistance way from the supply pad to every node, found once for all the pads (it does not depend on the pad)
     let tree = if res.is_empty() { vec![] } else { lowest_resistance_tree(&g, src) };
@@ -536,7 +603,7 @@ pub fn net_drop(board: &Board, conn: &Connectivity, net: &str, amps: f64, spec: 
         };
         out.pads.push(PadDrop { refdes: p.refdes.clone(), pin: p.pin.clone(), pos: p.pos, ohm, drop_v: ohm.map(|r| r * amps), henry, path });
     }
-    out
+    (out, flow)
 }
 
 /// The lowest-resistance way from `src` to every node of `g`: for each node, the node before it and the edge between (`None` for
@@ -815,6 +882,33 @@ impl EnvelopeCholesky {
             }
         }
         None
+    }
+
+    /// The potential of every node of the network (indexed as the network; 0 for the grounded node and nodes not connected) with
+    /// 1 A pushed into `target`.
+    fn potentials(&self, target: usize) -> Option<Vec<f64>> {
+        let t = *self.pos.get(target).filter(|&&p| p != usize::MAX)?;
+        let m = self.first.len();
+        let mut y = vec![0.0f64; m];
+        y[t] = 1.0 / self.vals[self.start[t + 1] - 1];
+        for k in t + 1..m {
+            let q0 = self.first[k].max(t);
+            if q0 >= k {
+                continue;
+            }
+            let row = &self.vals[self.start[k] + q0 - self.first[k]..self.start[k + 1] - 1];
+            let dot: f64 = row.iter().zip(&y[q0..k]).map(|(a, b)| a * b).sum();
+            y[k] = -dot / self.vals[self.start[k + 1] - 1];
+        }
+        for k in (0..m).rev() {
+            let xk = y[k] / self.vals[self.start[k + 1] - 1];
+            y[k] = xk;
+            let row = &self.vals[self.start[k]..self.start[k + 1] - 1];
+            for (yq, l) in y[self.first[k]..k].iter_mut().zip(row) {
+                *yq -= l * xk;
+            }
+        }
+        Some(self.pos.iter().map(|&p| if p == usize::MAX { 0.0 } else { y[p] }).collect())
     }
 }
 
@@ -1140,6 +1234,32 @@ mod tests {
         let d = drops(&b, 1.0);
         assert!(d.has_zone);
         assert!(d.pads[0].ohm.unwrap() < before / 3.0, "{} vs {before}", d.pads[0].ohm.unwrap());
+    }
+
+    /// The flow of 1 A from U1 to J1 through a pour and a track beside it: however it spreads, the sum of current × length over the
+    /// copper is the straight line from the pad to the supply pad (the pieces add up end to end), and the pour takes most of it.
+    #[test]
+    fn the_flow_through_a_pour_adds_up_to_the_way_from_the_pad_to_the_supply() {
+        let mut b = board(vec![pad(0.0, 0.0, "J1", "1", "VCC", None), pad(80.0, 10.0, "U1", "1", "VCC", None)], vec![track(Side::Top, (0.0, 0.0), (80.0, 0.0), 0.25), track(Side::Top, (80.0, 0.0), (80.0, 10.0), 0.25)]);
+        b.outline = vec![Point::new(-10.0, -25.0), Point::new(90.0, -25.0), Point::new(90.0, 25.0), Point::new(-10.0, 25.0)];
+        b.zones.push(Zone::new("VCC", Side::Top, vec![Point::new(-5.0, -20.0), Point::new(85.0, -20.0), Point::new(85.0, 20.0), Point::new(-5.0, 20.0)]));
+        let conn = drc::connectivity(&b);
+        let f = net_flow(&b, &conn, "VCC", &IrSpec::default()).unwrap();
+        assert_eq!(f.pads.len(), 1);
+        let (who, cur) = &f.pads[0];
+        assert_eq!(who, &("U1".to_string(), "1".to_string()));
+        let (mut mx, mut my, mut pour, mut all) = (0.0, 0.0, 0.0, 0.0);
+        for ((s, kind), i) in f.edges.iter().zip(cur) {
+            mx += i * (s.b.x - s.a.x);
+            my += i * (s.b.y - s.a.y);
+            let m = (i * s.a.dist(s.b)).abs();
+            all += m;
+            if *kind == FlowKind::Pour {
+                pour += m;
+            }
+        }
+        assert!((mx + 80.0).abs() < 1e-6 && (my + 10.0).abs() < 1e-6, "{mx} {my}");
+        assert!(pour > 0.8 * all, "{pour} of {all}");
     }
 
     #[test]
