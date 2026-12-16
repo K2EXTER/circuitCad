@@ -52,6 +52,52 @@ pub struct Footprint {
     pub height: Option<f64>,
 }
 
+/// Two pads of a footprint that come close (`tight_pads`): the copper between them and the pins they belong to.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PadGap {
+    pub gap: f64,
+    pub a: String,
+    pub b: String,
+    /// Both pads have a hole (a lead part, soldered by hand).
+    pub thru: bool,
+}
+
+impl FpPad {
+    /// The copper between two pads, edge to edge (0 when they touch or overlap), corners included.
+    pub fn gap(&self, other: &FpPad) -> f64 {
+        use crate::drc::geo::{dist, shape_geo};
+        dist(&shape_geo(self.pos, self.shape), &shape_geo(other.pos, other.shape))
+    }
+}
+
+/// Below these the copper between two pads of one part is worth a look: 0.4 mm between two holes (a hand-soldered lead bridges
+/// to the next pad), and the common board maker's least clearance (`Rules::default().min_clearance`, 0.15 mm) between pads where one
+/// is surface-mount (fine-pitch ICs sit at 0.2 mm and are fine).
+pub const THRU_PAD_GAP: f64 = 0.4;
+pub const SMD_PAD_GAP: f64 = 0.15;
+
+impl Footprint {
+    /// The pairs of pads of different pins closer than `THRU_PAD_GAP` / `SMD_PAD_GAP`, tightest first (pads of one pin may touch:
+    /// a pin split into several pads).
+    pub fn tight_pads(&self) -> Vec<PadGap> {
+        let mut out = vec![];
+        for (i, a) in self.pads.iter().enumerate() {
+            for b in &self.pads[i + 1..] {
+                if a.pin == b.pin {
+                    continue;
+                }
+                let thru = a.drill.is_some() && b.drill.is_some();
+                let gap = a.gap(b);
+                if gap < if thru { THRU_PAD_GAP } else { SMD_PAD_GAP } - 1e-9 {
+                    out.push(PadGap { gap, a: a.pin.clone(), b: b.pin.clone(), thru });
+                }
+            }
+        }
+        out.sort_by(|x, y| x.gap.total_cmp(&y.gap));
+        out
+    }
+}
+
 fn pad(pin: &str, x: f64, y: f64, shape: PadShape, drill: Option<f64>) -> FpPad {
     FpPad { pin: pin.to_string(), pos: Point::new(x, y), shape: shape.default_corners(drill), drill, slot: 0.0, slot_v: false }
 }
@@ -480,5 +526,36 @@ mod socket_tests {
         assert_eq!(super::get("PinSocket_2x5").unwrap().pads.len(), 10);
         assert_eq!(crate::model3d::part_total_height("J1", "PinSocket_1x8"), 8.5);
         assert!(crate::model3d::part_total_height("J1", "PinHeader_1x8") > 8.0, "a header's pins stand above its body");
+    }
+}
+
+#[cfg(test)]
+mod pad_gap_tests {
+    use super::*;
+
+    fn fp(pads: Vec<FpPad>) -> Footprint {
+        Footprint { name: "T".into(), pads, silk: vec![], body: None, holes: vec![], height: None }
+    }
+
+    fn th(pin: &str, x: f64, y: f64, shape: PadShape) -> FpPad {
+        FpPad { pin: pin.into(), pos: Point::new(x, y), shape, drill: Some(0.95), slot: 0.0, slot_v: false }
+    }
+
+    /// The MFS201N-21-Z case: a fixing lug 1.75 mm across and 1.1 mm down from pin 1. A square pin 1 reaches the lug with its corner
+    /// (0.17 mm of copper, though the round pads beside it leave 0.47 mm); rounding the corners clears it. Pads of one pin may touch.
+    #[test]
+    fn a_square_corner_near_a_lug_is_caught_and_pads_of_one_pin_are_not() {
+        let lug = th("MP", -4.25, 0.0, PadShape::Circle { d: 1.9 });
+        let square = fp(vec![th("1", -2.5, 1.1, PadShape::Rect { w: 1.4, h: 1.4 }), lug.clone()]);
+        let t = square.tight_pads();
+        assert_eq!(t.len(), 1);
+        assert!((t[0].gap - 0.17).abs() < 0.01 && t[0].thru, "{t:?}");
+        let rounded = fp(vec![th("1", -2.5, 1.1, PadShape::RoundRect { w: 1.4, h: 1.4, r: 0.4 }), th("MP", -4.25, 0.0, PadShape::Circle { d: 1.7 })]);
+        assert!(rounded.tight_pads().is_empty(), "{:?}", rounded.tight_pads());
+        // surface-mount pads are held to the board maker's least clearance only: 0.2 mm between fine-pitch pads is fine
+        let smd = |pin: &str, x: f64| FpPad { pin: pin.into(), pos: Point::new(x, 0.0), shape: PadShape::Rect { w: 0.3, h: 1.0 }, drill: None, slot: 0.0, slot_v: false };
+        assert!(fp(vec![smd("1", 0.0), smd("2", 0.5)]).tight_pads().is_empty());
+        assert_eq!(fp(vec![smd("1", 0.0), smd("2", 0.4)]).tight_pads().len(), 1);
+        assert!(fp(vec![smd("1", 0.0), smd("1", 0.3)]).tight_pads().is_empty());
     }
 }

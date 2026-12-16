@@ -42,6 +42,9 @@ impl crate::session::Session {
             let x: f64 = v.trim().trim_end_matches("mm").parse().map_err(|_| format!("{k}={v}: not a number (mm)"))?;
             dims.insert(k.clone(), x);
         }
+        // the body outline of the part gives what it can (a slide switch's length, depth and place), unless given here
+        let from_body: Vec<String> = shape_script::with_body(template, &dims, part.body.as_ref(), &fp.pads).into_keys().filter(|k| !dims.contains_key(k)).collect();
+        let dims = shape_script::with_body(template, &dims, part.body.as_ref(), &fp.pads);
         let script = shape_script::script(template, &dims, &fp.pads)?;
         let dir = opt(&kv, "dir").map(PathBuf::from).unwrap_or_else(|| std::env::temp_dir().join("circuitcad_solidcraft").join(&part.name));
         std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
@@ -49,6 +52,9 @@ impl crate::session::Session {
         std::fs::write(&file, serde_json::to_string_pretty(&script).unwrap_or_default()).map_err(|e| format!("{}: {e}", file.display()))?;
         let used: BTreeMap<&str, f64> = shape_script::values(template, &dims)?;
         let mut out = json!({"part": part.name, "template": template.key(), "dims": used, "script": file.display().to_string(), "commands": script.as_array().map_or(0, Vec::len)});
+        if !from_body.is_empty() {
+            out["from_body"] = json!(from_body);
+        }
         let Some((cli, _)) = shape_script::find_solidcraft() else {
             out["solidcraft"] = json!(false);
             out["hint"] = json!("SolidCraft is not installed: open the script in it by hand (solidcraft-cli run shape.json --out part.step), or install it (winget install bherbruck.SolidCraft) and run this again");
@@ -63,9 +69,8 @@ impl crate::session::Session {
         out["triangles"] = json!(mesh.triangles.len());
         out["height"] = json!(mesh.vertices.iter().map(|v| f64::from(v[2])).fold(0.0, f64::max));
         if words.iter().any(|w| w.eq_ignore_ascii_case("write")) {
-            let mut p = part.clone();
-            p.model3d = Some(mesh);
-            let path = part_lib::save(&self.lib_dir, &p).map_err(|e| format!("cannot write the part file: {e}"))?;
+            // only the body's line changes: the rest of the file stays as it was written
+            let path = part_lib::save_model3d(&self.lib_dir, &part, &mesh).map_err(|e| format!("cannot write the part file: {e}"))?;
             let (lib, errors) = part_lib::load_library(&self.lib_dir);
             self.lib = lib.into();
             self.lib_errors = errors;

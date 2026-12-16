@@ -104,6 +104,15 @@ impl SchEditor {
         }
     }
 
+    /// Reads the PC hole layout in "page,x0,y0,x1,y1" (page from 1, PDF points) of the form's PDF into the pad editor
+    /// (`--form-holes`, for screenshots).
+    pub fn holes_in_form_pdf(&mut self, spec: &str) {
+        let v: Vec<f32> = spec.split(',').filter_map(|t| t.trim().parse().ok()).collect();
+        if let (Some(f), [p, x0, y0, x1, y1]) = (self.form.as_mut(), v.as_slice()) {
+            f.holes_now((*p as usize).saturating_sub(1), datasheet::Rect { x0: *x0, y0: *y0, x1: *x1, y1: *y1 });
+        }
+    }
+
     /// Makes the draft from the whole data sheet and puts all of it in (`--form-draft`, for screenshots).
     pub fn draft_in_form(&mut self, package: Option<&str>) {
         if let Some(f) = self.form.as_mut() {

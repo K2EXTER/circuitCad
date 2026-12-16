@@ -265,6 +265,23 @@ impl BoardEditor {
         self.status = format!("ヘッダのピンの名前を、シルクに {n} か所書きました (もう一度押すと書き直します)");
     }
 
+    /// The schematic's parts on a new board cut round them with 3 mm to spare, the view fitted (`--part NAME`).
+    pub fn show_alone(&mut self, sch_ed: &SchEditor) {
+        self.new_file();
+        self.import_from_schematic(sch_ed);
+        let pads = &self.board.pads;
+        if !pads.is_empty() {
+            let (mut lo, mut hi) = (Point::new(f64::MAX, f64::MAX), Point::new(f64::MIN, f64::MIN));
+            for p in pads {
+                let (w, h) = p.shape.size();
+                lo = Point::new(lo.x.min(p.pos.x - w / 2.0), lo.y.min(p.pos.y - h / 2.0));
+                hi = Point::new(hi.x.max(p.pos.x + w / 2.0), hi.y.max(p.pos.y + h / 2.0));
+            }
+            self.board.set_rect_outline(lo.x - 3.0, lo.y - 3.0, hi.x + 3.0, hi.y + 3.0);
+        }
+        self.fit_pending = true;
+    }
+
     pub fn import_from_schematic(&mut self, sch_ed: &SchEditor) {
         let sch = &*sch_ed.sch.flat();
         let (parts, nets) = Self::netlist_of(sch);

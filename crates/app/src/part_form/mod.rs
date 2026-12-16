@@ -356,6 +356,8 @@ pub struct PartForm {
     pub orig: Option<PartDef>,
     /// Keep the package of `orig` as it is (a pad list written by hand): the dimensions of the package tab do not describe it.
     pub keep_package: bool,
+    /// "穴の図から読む": the last reading of a PC hole layout (`hole_read.rs`).
+    pub hole_read: hole_read::HoleRead,
     /// "絵で直す": the pads edited one by one on the picture (None = made from the package tab), see `padedit.rs`.
     pub pad_edit: Option<padedit::PadEdit>,
     /// Why the pads could not be taken into the picture editor.
@@ -546,6 +548,7 @@ impl Default for PartForm {
             cmp: Default::default(),
             orig: None,
             keep_package: false,
+            hole_read: Default::default(),
             pad_edit: None,
             pad_edit_error: None,
         }
@@ -589,6 +592,7 @@ mod edit;
 mod pintable;
 mod symedit;
 mod padtable;
+mod hole_read;
 mod padedit;
 mod glyph_pick;
 pub use glyph_pick::glyph_combo;
@@ -622,6 +626,7 @@ impl PartForm {
         self.take_pdf_pins();
         self.take_pdf_graph();
         self.take_pdf_drawing();
+        self.take_pdf_holes();
         self.sync_pdf_checks();
         let labels: Vec<String> = FORM_TABS
             .iter()

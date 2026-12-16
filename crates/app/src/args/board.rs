@@ -21,6 +21,22 @@ pub(super) fn apply_file(app: &mut App, a: &Args) {
     }
 }
 
+/// `--part NAME`: one library part alone on a board just big enough for it (its pads with their numbers, the silk, the outline),
+/// to look at a footprint; with `--3d` its body too. The schematic holds that part only.
+pub(super) fn part_alone(app: &mut App, a: &Args) {
+    let Some(name) = a.val("--part") else { return };
+    let Some(def) = app.sch.library.iter().find(|d| d.name.eq_ignore_ascii_case(name)).cloned() else {
+        app.board_ed.status = format!("--part {name}: その名前の部品がライブラリにありません");
+        return;
+    };
+    let mut sch = sch_core::Schematic::default();
+    sch.add_custom(def.symbol(), &def.default_value(), &def.footprint_name(), (0, 0), 0);
+    app.sch.sch = sch;
+    app.board_ed.show_alone(&app.sch);
+    app.mode = Mode::Board;
+    apply(app, a);
+}
+
 pub(super) fn apply(app: &mut App, a: &Args) {
     if a.has("--drc") {
         app.board_ed.run_drc();

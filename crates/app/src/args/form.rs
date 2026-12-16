@@ -51,6 +51,10 @@ pub(super) fn apply(app: &mut App, a: &Args) {
             app.sch.drawing_in_form_pdf(view, spec);
         }
     }
+    // --form-holes "page,x0,y0,x1,y1": "穴の図から読む" on that rectangle of the form's PDF (the pads open in the pad editor)
+    if let Some(spec) = a.val("--form-holes") {
+        app.sch.holes_in_form_pdf(spec);
+    }
     // --form-draft: "データシートから下書き" with everything found put in (after --form-pdf); --form-draft-package FAMILY picks the
     // package of that family ("wson", "qfn") instead of the one written most
     if a.has("--form-draft") {

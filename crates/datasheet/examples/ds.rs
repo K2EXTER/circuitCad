@@ -12,6 +12,7 @@
 //!     cargo run -p datasheet --example ds -- table  FILE.pdf SYMBOL [...]      min / typ / max, unit, conditions of a symbol
 //!     cargo run -p datasheet --example ds -- labels FILE.pdf PAGE [box=x0,y0,x1,y1]   numbers on the page (tick labels)
 //!     cargo run -p datasheet --example ds -- render FILE.pdf PAGE OUT.png [scale=2] [box=x0,y0,x1,y1]
+//!     cargo run -p datasheet --example ds -- holes  FILE.pdf PAGE box=x0,y0,x1,y1 [pitch=MM] [words]   the holes of a PC hole layout (holes.rs; words: the OCR words)
 //!     cargo run -p datasheet --example ds -- trace  FILE.pdf PAGE box=x0,y0,x1,y1 x=L1,L2 y=L1,L2 [xlog] [ylog] [rows] [abs] [keepthin] at=V1,V2,...
 //!     cargo run -p datasheet --example ds -- trace  FILE.pdf PAGE box=.. x=.. y=.. follow=X:Y [n=12]   follow one curve
 //!     cargo run -p datasheet --example ds -- trace  FILE.pdf PAGE box=.. x=.. y=.. label="25°C" [pale]  the curve a label (or a note's marker) names
@@ -384,6 +385,26 @@ fn main() -> Result<(), String> {
             let b = rect(arg(&args, "box"));
             for (t, x, y) in number_labels(ds.words(p)).into_iter().filter(|l| inside(&b, l.1, l.2)) {
                 println!("{t}\t{x:.1}\t{y:.1}");
+            }
+        }
+        "holes" => {
+            let p = page()?;
+            let b = rect(arg(&args, "box")).ok_or("holes FILE PAGE box=x0,y0,x1,y1 [pitch=MM]")?;
+            let l = match arg(&args, "pitch").and_then(|v| v.parse::<f64>().ok()) {
+                Some(mm) => ds.hole_layout_pitch(p, b, mm)?,
+                None => ds.hole_layout(p, b, None)?,
+            };
+            if args.iter().any(|a| a == "words") {
+                for w in ds.drawn_words_at(p, b, 8.0) {
+                    println!("word {:?} at ({:.1}, {:.1})-({:.1}, {:.1})", w.text, w.rect.x0, w.rect.y0, w.rect.x1, w.rect.y1);
+                }
+            }
+            println!("{:.4} mm a point (from {})", l.mm_per_pt, if l.scaled_by.is_empty() { "pitch=".to_string() } else { l.scaled_by.join(" ") });
+            if !l.unmatched.is_empty() {
+                println!("lengths that fit no distance between holes: {}", l.unmatched.join(" "));
+            }
+            for h in &l.holes {
+                println!("{}\t{:.2}\t{:.2}\tφ{:.2}{}{}\t(at {:.1}, {:.1})", h.pin.as_deref().unwrap_or("?"), h.x, h.y, h.d, if h.d_printed { "" } else { " (drawn)" }, if h.filled { " filled" } else { "" }, h.at.0, h.at.1);
             }
         }
         "render" => {

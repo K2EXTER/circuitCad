@@ -37,7 +37,7 @@
 
 - `parse` 入力→部品
 - `tabs` `kind` `chip` `template` `thru` `diode` 種類ごとの入力
-- `pintable` `padtable` `pin_import` ピンとパッド
+- `pintable` `padtable` `pin_import` ピンとパッド、`hole_read` 穴の図から読んだ穴を「絵で直す」のパッドに
 - `symedit` 記号のピン配置をドラッグで
 - `step3d`
 - `datasheet_view` `pdf_*` データシートの窓

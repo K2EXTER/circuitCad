@@ -14,10 +14,10 @@
   "package": {
     "type": "explicit",
     "pads": [
-      { "pin": "1", "x": -3.5, "y": 0, "shape": "rect", "w": 1.7, "h": 1.7, "drill": 1.0 },
-      { "pin": "2", "x": -1.0, "y": 0, "shape": "circle", "w": 1.7, "drill": 1.0 },
-      { "pin": "3", "x": 1.0, "y": 0, "shape": "circle", "w": 1.7, "drill": 1.0 },
-      { "pin": "4", "x": 3.5, "y": 0, "shape": "circle", "w": 1.7, "drill": 1.0 },
+      { "pin": "1", "x": -3.5, "y": 0, "shape": "rect", "w": 1.55, "h": 1.55, "drill": 1.0 },
+      { "pin": "2", "x": -1.0, "y": 0, "shape": "circle", "w": 1.55, "drill": 1.0 },
+      { "pin": "3", "x": 1.0, "y": 0, "shape": "circle", "w": 1.55, "drill": 1.0 },
+      { "pin": "4", "x": 3.5, "y": 0, "shape": "circle", "w": 1.55, "drill": 1.0 },
       { "pin": "SH", "x": -6.5, "y": -4.0, "shape": "oval", "w": 2.2, "h": 3.4, "drill": 1.2, "slot": 2.4, "slot_v": true },
       { "pin": "SH", "x": 6.5, "y": -4.0, "shape": "oval", "w": 2.2, "h": 3.4, "drill": 1.2, "slot": 2.4, "slot_v": true }
     ],

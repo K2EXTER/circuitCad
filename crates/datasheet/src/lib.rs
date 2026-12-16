@@ -26,6 +26,7 @@ pub mod ordering;
 pub mod lineup;
 pub mod pin_list;
 pub mod lead_pins;
+pub mod holes;
 pub mod revision;
 pub mod svg;
 pub mod zf_chart;

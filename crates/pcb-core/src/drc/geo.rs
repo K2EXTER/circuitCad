@@ -64,7 +64,7 @@ pub(crate) fn seg_rect(a: Point, b: Point, c: Point, hw: f64, hh: f64) -> f64 {
 }
 
 /// Edge-to-edge distance (0 when touching or overlapping).
-pub(super) fn dist(x: &Geo, y: &Geo) -> f64 {
+pub(crate) fn dist(x: &Geo, y: &Geo) -> f64 {
     match (*x, *y) {
         (Geo::Cap { a, b, r }, Geo::Cap { a: c, b: d, r: s }) => (seg_seg(a, b, c, d) - r - s).max(0.0),
         (Geo::Cap { a, b, r }, Geo::Rect { c, hw, hh, r: s }) | (Geo::Rect { c, hw, hh, r: s }, Geo::Cap { a, b, r }) => {

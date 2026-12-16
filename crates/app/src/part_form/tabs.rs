@@ -491,7 +491,9 @@ impl PartForm {
                 {
                     self.start_pad_edit();
                 }
+                self.hole_read_ui(ui);
             });
+            self.hole_read_msg_ui(ui);
             if let Some(err) = self.pad_edit_error.take() {
                 ui.colored_label(crate::theme::error(), i18n::trf!("絵で直すのを始められません: {}", i18n::tr_dyn(&err)));
             }

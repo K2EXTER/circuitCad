@@ -117,7 +117,8 @@ const SLIDE: &[Param] = &[
     p("knob_x", "つまみの中心の x (本体の中心から、mm。片側に寄った位置)", -0.75),
     p("knob_z", "横向きのつまみの中心の高さ (基板の面から、mm)", 2.0),
     p("side", "つまみの向き (上なら 0、−y なら −2、+y なら 2)", 0.0),
-    p("body_y", "本体の中心の y (パッドの中心から、mm)", 0.0),
+    p("body_x", "本体の中心の x (パッドの範囲の中心から、mm)", 0.0),
+    p("body_y", "本体の中心の y (パッドの範囲の中心から、mm)", 0.0),
 ];
 
 impl Template {
@@ -294,6 +295,23 @@ fn pad_box(pads: &[Pad]) -> ([f64; 2], [f64; 2]) {
         hi = [hi[0].max(p.pos.x + w / 2.0), hi[1].max(p.pos.y + h / 2.0)];
     }
     (lo, hi)
+}
+
+/// The template's sizes that the part's body outline (`body`, the data sheet's outline drawing) already gives, for those not
+/// `given`: a slide switch's length and depth and where its body sits (the template measures from the middle of the pads' extent,
+/// the outline from the part's origin). Other templates take nothing from it (their bodies are not plain boxes over the pads).
+pub fn with_body(t: Template, given: &BTreeMap<String, f64>, body: Option<&crate::body::BodySpec>, pads: &[Pad]) -> BTreeMap<String, f64> {
+    let mut out = given.clone();
+    let Some(b) = body.filter(|b| b.shape == "rect" && b.w > 0.0 && b.h > 0.0 && !pads.is_empty()) else { return out };
+    if t != Template::Slide {
+        return out;
+    }
+    let (lo, hi) = pad_box(pads);
+    let round = |x: f64| (x * 1000.0).round() / 1000.0;
+    for (k, x) in [("length", b.w), ("depth", b.h), ("body_x", round(b.x - (lo[0] + hi[0]) / 2.0)), ("body_y", round(b.y - (lo[1] + hi[1]) / 2.0))] {
+        out.entry(k.to_string()).or_insert(x);
+    }
+    out
 }
 
 /// The SolidCraft commands that build the template's body on the footprint's pads (`pads` in the footprint's frame).
@@ -587,7 +605,7 @@ pub fn script(t: Template, given: &BTreeMap<String, f64>, pads: &[Pad]) -> Resul
                 return Err("寸法が合いません: つまみ (knob_x ± knob_w の半分) が本体の長さの外に出ています".into());
             }
             let (lo, hi) = pad_box(pads);
-            let c = [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0 + v["body_y"]];
+            let c = [(lo[0] + hi[0]) / 2.0 + v["body_x"], (lo[1] + hi[1]) / 2.0 + v["body_y"]];
             // the metal cover over the whole body, the black knob in the slot
             s.block("Body", "Body", "new", [c[0] - len / 2.0, c[1] - dep / 2.0, 0.0], [c[0] + len / 2.0, c[1] + dep / 2.0, h]);
             s.color(&["Body"], METAL, true);

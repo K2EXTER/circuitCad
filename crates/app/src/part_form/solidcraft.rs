@@ -258,7 +258,8 @@ impl PartForm {
         let t = self.shape_template().ok_or_else(|| i18n::tr("ひな形を選んでください (このフットプリントに合うひな形が見つかりません)").to_string())?;
         let def = self.to_def()?;
         let fp = def.footprint()?;
-        let script = pcb_core::shape_script::script(t, &self.sc_dims, &fp.pads)?;
+        let dims = pcb_core::shape_script::with_body(t, &self.sc_dims, def.body.as_ref(), &fp.pads);
+        let script = pcb_core::shape_script::script(t, &dims, &fp.pads)?;
         let (cli, _) = find_solidcraft().ok_or_else(|| i18n::tr(SOLIDCRAFT_MISSING).to_string())?;
         let dir = work_dir(&def.name).join("template");
         let mesh = pcb_core::shape_script::build(&cli, &script, &dir)?;
@@ -301,11 +302,14 @@ impl PartForm {
             self.sc_dims.clear();
         }
         let Some(t) = self.shape_template() else { return };
+        // the sizes the body outline gives (a slide switch's length, depth and place) stand in for the template's own
+        let from_body = self.to_def().ok().and_then(|d| Some(pcb_core::shape_script::with_body(t, &Default::default(), d.body.as_ref(), &d.footprint().ok()?.pads))).unwrap_or_default();
         egui::Grid::new("part_shape_dims").num_columns(2).show(ui, |ui| {
             for p in t.params() {
-                let mut v = self.sc_dims.get(p.key).copied().unwrap_or(p.default);
+                let mut v = self.sc_dims.get(p.key).or(from_body.get(p.key)).copied().unwrap_or(p.default);
                 ui.label(i18n::tr(p.label));
-                if ui.add(egui::DragValue::new(&mut v).speed(0.1).max_decimals(2)).on_hover_text(i18n::trf!("既定は {}", p.default)).changed() {
+                let default = from_body.get(p.key).copied().unwrap_or(p.default);
+                if ui.add(egui::DragValue::new(&mut v).speed(0.1).max_decimals(2)).on_hover_text(i18n::trf!("既定は {}", default)).changed() {
                     self.sc_dims.insert(p.key.to_string(), v);
                 }
                 ui.end_row();

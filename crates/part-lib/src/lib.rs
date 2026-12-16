@@ -289,6 +289,22 @@ impl PartDef {
                 if !loose.is_empty() {
                     warns.push(format!("パッド {} は記号のピンにありません (放熱パッドや使わないピンなら、このままで)", loose.join("・")));
                 }
+                // the copper between pads of different pins, corners included (the board's DRC lets anything over 0.15 mm pass)
+                let tight = fp.tight_pads();
+                if let Some(t) = tight.first() {
+                    let more = if tight.len() > 1 { format!(" (ほかに {} 組)", tight.len() - 1) } else { String::new() };
+                    warns.push(if t.thru {
+                        format!(
+                            "パッド {} と {} の銅の間が {:.2} mm しかありません{more}。穴のある部品は {} mm 以上が目安です (手はんだで隣とつながりやすい)。パッドを小さくするか、細長い形 (oval) にするか、角を丸めて (roundrect) ください",
+                            t.a, t.b, t.gap, pcb_core::footprints::THRU_PAD_GAP
+                        )
+                    } else {
+                        format!(
+                            "パッド {} と {} の銅の間が {:.2} mm しかありません{more}。基板の発注先の多くが作れる下限 ({} mm) より狭いので、パッドを小さくしてください",
+                            t.a, t.b, t.gap, pcb_core::footprints::SMD_PAD_GAP
+                        )
+                    });
+                }
             }
         }
 
@@ -431,6 +447,43 @@ pub fn save(dir: &Path, part: &PartDef) -> std::io::Result<PathBuf> {
     }
     std::fs::write(&path, serde_json::to_string_pretty(part).map_err(std::io::Error::other)?)?;
     Ok(path)
+}
+
+/// A part file's text with its 3D body (`model3d`) set to `mesh` and nothing else touched: the field's value replaced where the file
+/// has one, else the field added before the closing brace, on one line (thousands of numbers that a pretty print would spread over
+/// as many lines). None when the text is not a part file written with the top-level fields indented by two spaces.
+pub fn with_model3d_text(text: &str, mesh: &pcb_core::mesh::Mesh3d) -> Option<String> {
+    let compact = serde_json::to_string(mesh).ok()?;
+    let key = "\n  \"model3d\": ";
+    let out = if let Some(at) = text.find(key) {
+        let start = at + key.len();
+        let mut values = serde_json::Deserializer::from_str(&text[start..]).into_iter::<serde_json::Value>();
+        values.next()?.ok()?;
+        let end = start + values.byte_offset();
+        format!("{}{compact}{}", &text[..start], &text[end..])
+    } else {
+        let body = text.trim_end().strip_suffix('}')?.trim_end();
+        let nl = if text.contains("\r\n") { "\r\n" } else { "\n" };
+        format!("{body},{nl}  \"model3d\": {compact}{nl}}}{nl}")
+    };
+    // the same part with the new body, or nothing
+    let mut want: PartDef = serde_json::from_str(text).ok()?;
+    want.model3d = Some(mesh.clone());
+    let got: PartDef = serde_json::from_str(&out).ok()?;
+    (serde_json::to_value(&got).ok()? == serde_json::to_value(&want).ok()?).then_some(out)
+}
+
+/// Puts the 3D body into the part's file in `dir` keeping the rest of the file as it was (`with_model3d_text`); a file it cannot
+/// edit so is written whole (`save`).
+pub fn save_model3d(dir: &Path, part: &PartDef, mesh: &pcb_core::mesh::Mesh3d) -> std::io::Result<PathBuf> {
+    let path = dir.join(file_name(&part.name));
+    if let Some(text) = std::fs::read_to_string(&path).ok().filter(|t| serde_json::from_str::<PartDef>(t).is_ok_and(|p| p.name == part.name)).and_then(|t| with_model3d_text(&t, mesh)) {
+        std::fs::write(&path, text)?;
+        return Ok(path);
+    }
+    let mut p = part.clone();
+    p.model3d = Some(mesh.clone());
+    save(dir, &p)
 }
 
 /// Delete the library files that hold the part named `name` (the file may have another name than the part, as the bundled ones do).
@@ -1454,6 +1507,7 @@ pub mod model_checks;
 pub mod passive;
 pub mod placed;
 pub mod series;
+pub mod slide;
 pub mod bead;
 pub mod tantalum;
 pub mod templates;

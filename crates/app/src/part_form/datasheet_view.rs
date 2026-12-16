@@ -99,6 +99,13 @@ impl Target {
     }
 }
 
+/// A PC hole layout read off the page: where (to read it again with a length typed in) and what was read.
+pub struct HolesRead {
+    pub page: usize,
+    pub area: Rect,
+    pub layout: Result<datasheet::holes::HoleLayout, String>,
+}
+
 /// A word clicked in the page, for the form to take.
 pub struct Picked {
     pub target: Target,
@@ -165,6 +172,10 @@ struct Opened {
     cut_view: Option<super::solidcraft::View>,
     /// The drawing cut out, for the form to take.
     drawing_out: Option<super::solidcraft::Drawing>,
+    /// A PC hole layout is being read: drag a rectangle over it (`datasheet::holes`).
+    hole_cut: bool,
+    /// The holes read (page, rectangle and what was read), for the form to take.
+    holes_out: Option<HolesRead>,
     drag_from: Option<egui::Pos2>,
     /// The pins read from the rectangle, being checked.
     panel: Option<TablePanel>,
@@ -239,6 +250,8 @@ impl SheetView {
                     selecting: false,
                     cut_view: None,
                     drawing_out: None,
+                    hole_cut: false,
+                    holes_out: None,
                     drag_from: None,
                     panel: None,
                     pins_out: None,
@@ -610,6 +623,35 @@ impl SheetView {
         self.doc.as_mut().and_then(|d| d.drawing_out.take())
     }
 
+    /// The form asks for a PC hole layout to be read: the window comes forward and waits for a rectangle round the drawing.
+    pub fn start_hole_cut(&mut self) {
+        if let Some(d) = self.doc.as_mut() {
+            d.hole_cut = true;
+            d.cut_view = None;
+            d.selecting = false;
+            d.target = None;
+            self.open = true;
+        }
+    }
+
+    /// Reads the hole layout in `area` (points) of `page` (from 0) as if it had been dragged round (`--form-holes`), or again
+    /// with the nearest two holes `pitch` mm apart.
+    pub fn read_holes_at(&mut self, page: usize, area: Rect, pitch: Option<f64>) {
+        if let Some(d) = self.doc.as_mut() {
+            d.page = page;
+            let layout = match pitch {
+                Some(mm) => d.ds.hole_layout_pitch(page, area, mm),
+                None => d.ds.hole_layout(page, area, None),
+            };
+            d.holes_out = Some(HolesRead { page, area, layout });
+        }
+    }
+
+    /// The holes read since the last call.
+    pub fn take_holes(&mut self) -> Option<HolesRead> {
+        self.doc.as_mut().and_then(|d| d.holes_out.take())
+    }
+
     /// The form asks for the pin table to be cut out: the window comes forward and waits for a rectangle.
     pub fn start_pin_select(&mut self) {
         if let Some(d) = self.doc.as_mut() {
@@ -871,9 +913,10 @@ impl Opened {
         if std::mem::take(&mut self.fit) {
             self.zoom = ((ui.available_width() - 24.0) / pw).clamp(ZOOM_MIN, ZOOM_MAX);
         }
-        if (self.target.is_some() || self.selecting || self.cut_view.is_some() || self.graph.as_ref().is_some_and(|g| g.mode.is_some())) && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+        if (self.target.is_some() || self.selecting || self.hole_cut || self.cut_view.is_some() || self.graph.as_ref().is_some_and(|g| g.mode.is_some())) && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
             self.target = None;
             self.selecting = false;
+            self.hole_cut = false;
             self.cut_view = None;
             if let Some(g) = self.graph.as_mut() {
                 g.mode = None;
@@ -917,6 +960,14 @@ impl Opened {
                 ui.colored_label(crate::theme::info(), i18n::trf!("外形図の「{}」を、下のページでドラッグして囲んでください (寸法の数字と線が入るように)", i18n::tr(view.label())));
                 if ui.button(i18n::tr("やめる")).on_hover_text(i18n::tr("囲むのをやめます (Esc キーでも)")).clicked() {
                     self.cut_view = None;
+                }
+            });
+        }
+        if self.hole_cut {
+            ui.horizontal(|ui| {
+                ui.colored_label(crate::theme::info(), i18n::tr("穴の図 (PC Hole Layout・取付穴寸法図) を、下のページでドラッグして囲んでください (穴と寸法の数字が入り、ほかの図が入らないように)"));
+                if ui.button(i18n::tr("やめる")).on_hover_text(i18n::tr("囲むのをやめます (Esc キーでも)")).clicked() {
+                    self.hole_cut = false;
                 }
             });
         }
@@ -971,7 +1022,7 @@ impl Opened {
             }
         }
         let Some(tex_id) = self.texture.as_ref().map(|t| t.handle.id()) else { return };
-        let sense = if self.selecting || self.cut_view.is_some() { egui::Sense::click_and_drag() } else { egui::Sense::click() };
+        let sense = if self.selecting || self.hole_cut || self.cut_view.is_some() { egui::Sense::click_and_drag() } else { egui::Sense::click() };
         let page_size = (w, h);
         let resp = ui.add(egui::Image::new((tex_id, size)).sense(sense));
         let origin = resp.rect.min;
@@ -989,7 +1040,7 @@ impl Opened {
             }
         }
         // cutting out the pin table or an outline drawing: a rectangle is dragged over it
-        if self.selecting || self.cut_view.is_some() {
+        if self.selecting || self.hole_cut || self.cut_view.is_some() {
             ui.ctx().set_cursor_icon(egui::CursorIcon::Crosshair);
             if resp.drag_started() {
                 // where the button went down, not where the pointer is when egui notices the drag
@@ -1006,6 +1057,8 @@ impl Opened {
                         let area = Rect { x0: a.x, y0: a.y, x1: b.x, y1: b.y };
                         if let Some(view) = self.cut_view.take() {
                             self.drawing_out = cut_drawing(&self.ds, self.page, area, view);
+                        } else if std::mem::take(&mut self.hole_cut) {
+                            self.holes_out = Some(HolesRead { page: self.page, area, layout: self.ds.hole_layout(self.page, area, None) });
                         } else {
                             self.panel = Some(TablePanel::new(self.page, area, self.ds.table_in(self.page, area)).with_drawing(drawing_pins(&self.ds, self.page, area)));
                             self.selecting = false;

@@ -30,6 +30,7 @@ pub(super) fn apply_args(app: &mut App, args: &[String]) {
     sheet::imports(app, &a);
     sheet::apply(app, &a);
     board::apply_file(app, &a);
+    board::part_alone(app, &a);
     proto::apply(app, &a);
     // a part handed on as one file (候補 Q11): into the library, the library list opened
     if let Some(f) = a.file(".ccpart") {
