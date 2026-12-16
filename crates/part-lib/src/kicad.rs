@@ -405,8 +405,145 @@ pub struct KicadFootprint {
     pub description: String,
     pub pads: Vec<PadSpec>,
     pub holes: Vec<HoleSpec>,
+    /// The body outline the fab layer draws (centre x, centre y, width, height; y up), when it draws one.
+    pub body: Option<(f64, f64, f64, f64)>,
     /// Things that could not be carried over faithfully.
     pub warnings: Vec<String>,
+}
+
+/// The bounding box of what the front fab layer draws (lines, rectangles, polygons, arcs, circles), y up.
+fn fab_box(root: &Node) -> Option<(f64, f64, f64, f64)> {
+    let (mut lo, mut hi) = ([f64::MAX; 2], [f64::MIN; 2]);
+    let mut add = |x: f64, y: f64| {
+        lo = [lo[0].min(x), lo[1].min(-y)];
+        hi = [hi[0].max(x), hi[1].max(-y)];
+    };
+    for g in root.items().iter().skip(1) {
+        let Some(head) = g.head() else { continue };
+        if !matches!(head, "fp_line" | "fp_rect" | "fp_poly" | "fp_arc" | "fp_circle") || g.find("layer").and_then(|l| l.arg(0)) != Some("F.Fab") {
+            continue;
+        }
+        let pt = |n: &Node| Some((n.num(0)?, n.num(1)?));
+        if head == "fp_circle" {
+            if let (Some((cx, cy)), Some((ex, ey))) = (g.find("center").and_then(pt), g.find("end").and_then(pt)) {
+                let r = ((ex - cx).powi(2) + (ey - cy).powi(2)).sqrt();
+                add(cx - r, cy - r);
+                add(cx + r, cy + r);
+            }
+            continue;
+        }
+        for key in ["start", "mid", "end"] {
+            if let Some((x, y)) = g.find(key).and_then(pt) {
+                add(x, y);
+            }
+        }
+        if let Some(pts) = g.find("pts") {
+            for (x, y) in pts.find_all("xy").filter_map(pt) {
+                add(x, y);
+            }
+        }
+    }
+    let r = |v: f64| (v * 1000.0).round() / 1000.0;
+    (hi[0] > lo[0] && hi[1] > lo[1]).then(|| (r((lo[0] + hi[0]) / 2.0), r((lo[1] + hi[1]) / 2.0), r(hi[0] - lo[0]), r(hi[1] - lo[1])))
+}
+
+/// A footprint that comes alone (no `.kicad_sym`) made ready to be a part: a symbol with one pin per pad number, named by its
+/// number, and the footprint with its stacked pads made one ([`footprint_alone`]: USB-C's A1 and B12 on one land become pin A1,
+/// named "A1/B12"). The pins then want their names, and pins that do the same (four GND) can be made one in the part form.
+pub fn symbol_from_footprint(fp: KicadFootprint) -> (KicadSymbol, KicadFootprint) {
+    let (mut fp, renamed) = footprint_alone(fp);
+    let mut pins: Vec<PinDef> = vec![];
+    for p in &fp.pads {
+        if !pins.iter().any(|q| q.number == p.pin) {
+            let also: Vec<&str> = renamed.iter().filter(|(_, k)| *k == p.pin).map(|(d, _)| d.as_str()).collect();
+            let name = std::iter::once(p.pin.as_str()).chain(also).collect::<Vec<_>>().join("/");
+            pins.push(PinDef { number: p.pin.clone(), name, side: None, sim_only: false, gap: 0, kind: None, unit: 0 });
+        }
+    }
+    if !renamed.is_empty() {
+        fp.warnings.push(format!(
+            "同じランドに重なった番号 ({}) は 1 本のピンにしました。",
+            renamed.iter().map(|(d, k)| format!("{d}→{k}")).collect::<Vec<_>>().join("、")
+        ));
+    }
+    fp.warnings.push("記号がないので、ピンの名前はパッドの番号のままです。ライブラリ部品の「編集…」でピンに名前を付けてください (同じ名前にしたピンは、ピンの表の「同じ名前をまとめる」で 1 本にできます)。".into());
+    pins.sort_by_key(|p| natural(&p.number));
+    let n = fp.name.to_ascii_uppercase();
+    let prefix = if ["USB", "CONN", "HEADER", "JACK", "RECEPTACLE", "SOCKET", "PINHEADER"].iter().any(|k| n.contains(k)) {
+        "J"
+    } else if n.starts_with("SW") || n.contains("SWITCH") || n.contains("BUTTON") {
+        "SW"
+    } else {
+        "U"
+    };
+    let sym = KicadSymbol {
+        name: fp.name.clone(),
+        prefix: prefix.into(),
+        value: fp.name.clone(),
+        description: fp.description.clone(),
+        datasheet: String::new(),
+        footprint: fp.name.clone(),
+        pins,
+        units: 1,
+    };
+    (sym, fp)
+}
+
+/// A footprint read alone, made ready to be a part with [`symbol_from_footprint`]: the same pad twice (the same number on the same
+/// land, as KiCad stacks them) becomes one, and lands that carry two numbers (A1 and B12 of a USB-C receptacle) keep the first.
+/// The pin names then say both numbers ("A1/B12").
+pub fn footprint_alone(mut fp: KicadFootprint) -> (KicadFootprint, Vec<(String, String)>) {
+    let same = |a: &PadSpec, b: &PadSpec| (a.x - b.x).abs() < 1e-4 && (a.y - b.y).abs() < 1e-4;
+    // the numbers in the order they first come; numbers stacked on one land join, the earliest one leading
+    let mut order: Vec<String> = vec![];
+    for p in &fp.pads {
+        if !order.contains(&p.pin) {
+            order.push(p.pin.clone());
+        }
+    }
+    let rank = |s: &str| order.iter().position(|o| o == s).unwrap_or(usize::MAX);
+    let mut lead: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    let root = |lead: &std::collections::HashMap<String, String>, s: &str| {
+        let mut s = s.to_string();
+        while let Some(n) = lead.get(&s) {
+            s = n.clone();
+        }
+        s
+    };
+    for (i, a) in fp.pads.iter().enumerate() {
+        for b in &fp.pads[i + 1..] {
+            if same(a, b) && a.pin != b.pin {
+                let (ra, rb) = (root(&lead, &a.pin), root(&lead, &b.pin));
+                if ra != rb {
+                    let (keep, drop) = if rank(&ra) < rank(&rb) { (ra, rb) } else { (rb, ra) };
+                    lead.insert(drop, keep);
+                }
+            }
+        }
+    }
+    let mut renamed: Vec<(String, String)> = order.iter().filter(|o| lead.contains_key(*o)).map(|o| (o.clone(), root(&lead, o))).collect();
+    renamed.sort_by_key(|(d, _)| rank(d));
+    let mut kept = fp.pads;
+    for p in &mut kept {
+        if let Some((_, k)) = renamed.iter().find(|(d, _)| *d == p.pin) {
+            p.pin = k.clone();
+        }
+    }
+    let mut seen: Vec<PadSpec> = vec![];
+    for p in kept {
+        if !seen.iter().any(|k| same(k, &p) && k.pin == p.pin) {
+            seen.push(p);
+        }
+    }
+    fp.pads = seen;
+    (fp, renamed)
+}
+
+/// "A10" after "A9", "12" after "2".
+fn natural(s: &str) -> (String, u64, String) {
+    let i = s.find(|c: char| c.is_ascii_digit()).unwrap_or(s.len());
+    let j = s[i..].find(|c: char| !c.is_ascii_digit()).map_or(s.len(), |j| i + j);
+    (s[..i].to_string(), s[i..j].parse().unwrap_or(0), s[j..].to_string())
 }
 
 /// A `.kicad_mod` file (KiCad 6 and later `footprint`, older `module`).
@@ -420,6 +557,7 @@ pub fn parse_footprint(text: &str) -> Result<KicadFootprint, String> {
         description: root.find("descr").and_then(|d| d.arg(0)).unwrap_or("").to_string(),
         pads: vec![],
         holes: vec![],
+        body: fab_box(&root),
         warnings: vec![],
     };
     let mut odd_shape = false;
@@ -579,7 +717,16 @@ pub fn to_part(sym: &KicadSymbol, fp: Option<&KicadFootprint>) -> Result<PartDef
         sim: None,
         ratings: None,
         glyph: glyph.into(),
-        body: None,
+        body: fp.and_then(|f| f.body).map(|(x, y, w, h)| pcb_core::body::BodySpec {
+            shape: "rect".into(),
+            w,
+            h,
+            x,
+            y,
+            mark: Default::default(),
+            mark_pin: String::new(),
+            color_code: None,
+        }),
         shops: Default::default(),
         land_unverified: false,
         model3d: None,

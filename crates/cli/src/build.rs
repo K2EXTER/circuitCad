@@ -265,7 +265,11 @@ impl Session {
         let header = header_2xn(name);
         let d = match &header {
             Some(h) => h,
-            None => self.find_part(name)?,
+            // `part show NAME`: a word before the name
+            None => self.find_part(name).map_err(|e| match args.get(1) {
+                Some(n) if self.find_part(n).is_ok() || basic_kind(n).is_some() => format!("{e}. To see a part: part {n}"),
+                _ => e,
+            })?,
         };
         let pins: Vec<Value> = d.pins.iter().map(|p| json!({"pin": p.number, "name": p.name})).collect();
         Ok(obj(json!({

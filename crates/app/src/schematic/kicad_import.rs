@@ -14,6 +14,8 @@ pub(super) struct KicadImport {
     step: Option<(String, Vec<u8>)>,
     /// Whether the zip is what was read (it should have had a STEP).
     from_zip: bool,
+    /// A `.kicad_mod` read alone: the pins are named by their numbers until the part form names them.
+    alone: bool,
     use_step: bool,
     filter: String,
     sel: Option<usize>,
@@ -40,7 +42,12 @@ impl KicadImport {
 
 impl SchEditor {
     pub(super) fn open_kicad_import(&mut self) {
-        let Some(p) = rfd::FileDialog::new().add_filter("KiCad のライブラリ (.kicad_sym / .lib) か、メーカーの zip", &["kicad_sym", "lib", "zip"]).pick_file() else { return };
+        let Some(p) = rfd::FileDialog::new()
+            .add_filter("KiCad のライブラリ (.kicad_sym / .lib)、フットプリント (.kicad_mod) か、メーカーの zip", &["kicad_sym", "lib", "kicad_mod", "zip"])
+            .pick_file()
+        else {
+            return;
+        };
         self.open_kicad_import_file(&p);
     }
 
@@ -48,8 +55,15 @@ impl SchEditor {
     pub fn open_kicad_import_file(&mut self, p: &std::path::Path) {
         let p = p.to_path_buf();
         let is_zip = p.extension().is_some_and(|e| e.eq_ignore_ascii_case("zip"));
+        let is_mod = p.extension().is_some_and(|e| e.eq_ignore_ascii_case("kicad_mod"));
         let parsed = if is_zip {
             kicad::read_package(&p)
+        } else if is_mod {
+            // a footprint alone: a symbol is made from its pad numbers
+            std::fs::read_to_string(&p).map_err(|e| format!("読み込み失敗: {e}")).and_then(|s| kicad::parse_footprint(&s)).map(|fp| {
+                let (sym, fp) = kicad::symbol_from_footprint(fp);
+                kicad::KicadPackage { symbols: vec![sym], footprints: vec![fp], ..Default::default() }
+            })
         } else {
             std::fs::read_to_string(&p)
                 .map_err(|e| format!("読み込み失敗: {e}"))
@@ -70,6 +84,7 @@ impl SchEditor {
                     use_step: pkg.step.is_some(),
                     step: pkg.step,
                     from_zip: is_zip,
+                    alone: is_mod,
                     zip_fps: pkg.footprints,
                     filter: String::new(),
                     msg: pkg.warnings.join(" / "),
@@ -120,7 +135,9 @@ impl SchEditor {
                 if !s.description.is_empty() {
                     ui.small(&s.description);
                 }
-                if !s.footprint.is_empty() {
+                if k.alone {
+                    ui.colored_label(crate::theme::info(), i18n::tr("フットプリントだけから作ります。ピンの名前はパッドの番号のままなので、追加したあと、ライブラリ部品の「編集…」でピンに名前を付けてください。同じ名前にしたピン (USB-C の 4 つの GND など) は、ピンの表の「同じ名前をまとめる」で 1 本にできます。"));
+                } else if !s.footprint.is_empty() {
                     ui.small(i18n::trf!("KiCad が指定するフットプリント: {}", s.footprint));
                 }
             }
@@ -244,6 +261,7 @@ mod tests {
             zip_fps: vec![kicad::parse_footprint(fp).unwrap()],
             step: None,
             from_zip: true,
+            alone: false,
             use_step: false,
             filter: String::new(),
             sel: None,

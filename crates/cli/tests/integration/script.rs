@@ -40,6 +40,14 @@ fn mistakes_name_the_fix() {
     assert!(a[1]["error"].as_str().unwrap().contains("not a number"));
     let (a, _) = run("new\nadd NE5555\n");
     assert!(a[1]["error"].as_str().unwrap().contains("parts WORD"));
+    // a mistyped command is told the near one; a word before a part's name is told how `part` is written
+    let (a, _) = run("simonyl R1\n");
+    assert!(a[0]["error"].as_str().unwrap().contains("did you mean 'simonly'"), "{}", a[0]);
+    let (a, _) = run("part show LM358\n");
+    assert!(a[0]["error"].as_str().unwrap().contains("part LM358"), "{}", a[0]);
+    // a script saved with a byte order mark (PowerShell's Set-Content) runs
+    let (a, ok) = run("\u{feff}# made in PowerShell\nnew\n");
+    assert!(ok && a[0]["cmd"] == "new", "{a:?}");
 }
 
 #[test]

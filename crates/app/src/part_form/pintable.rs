@@ -64,6 +64,47 @@ pub(super) fn text_of(rows: &[PinRow]) -> String {
         .join("\n")
 }
 
+/// Names that mean "not connected": many pins may carry them and stay apart.
+fn apart(name: &str) -> bool {
+    matches!(name.to_ascii_uppercase().as_str(), "" | "NC" | "N.C." | "DNC" | "N/C" | "-")
+}
+
+/// Rows with the same name (four GND of a USB-C receptacle) made one: the first keeps its number, the others go. Returns the rows and
+/// (gone number, kept number) for each that went. Not-connected pins and pins of the model only stay apart.
+pub(super) fn merge_same_names(rows: &[PinRow]) -> (Vec<PinRow>, Vec<(String, String)>) {
+    let mut out: Vec<PinRow> = vec![];
+    let mut gone = vec![];
+    for r in rows {
+        let twin = (!apart(&r.name) && !r.sim && !r.number.is_empty()).then(|| out.iter().find(|k| !k.sim && !k.number.is_empty() && k.name == r.name)).flatten();
+        match twin {
+            Some(k) => gone.push((r.number.clone(), k.number.clone())),
+            None => out.push(r.clone()),
+        }
+    }
+    (out, gone)
+}
+
+/// The pads of the gone pins given to the kept ones; a land that then has the same pin twice (A1 and B12 stacked) is kept once.
+pub(super) fn renumber_pads(pads: &mut Vec<pcb_core::package::PadSpec>, gone: &[(String, String)]) {
+    for p in pads.iter_mut() {
+        if let Some((_, k)) = gone.iter().find(|(g, _)| *g == p.pin) {
+            p.pin = k.clone();
+        }
+    }
+    let mut kept: Vec<pcb_core::package::PadSpec> = vec![];
+    for p in pads.drain(..) {
+        if !kept.iter().any(|k| k.pin == p.pin && (k.x - p.x).abs() < 1e-4 && (k.y - p.y).abs() < 1e-4) {
+            kept.push(p);
+        }
+    }
+    *pads = kept;
+}
+
+/// The number of pins that have a twin by name (what "同じ名前をまとめる" would take away).
+pub(super) fn twins(rows: &[PinRow]) -> usize {
+    rows.len() - merge_same_names(rows).0.len()
+}
+
 /// Puts the kind its name says into each row that has none (`PinKind::guess_from_name`).
 pub(super) fn guess_kinds(rows: &mut [PinRow]) {
     for r in rows.iter_mut().filter(|r| r.kind.is_none()) {
@@ -237,6 +278,33 @@ impl PartForm {
         }
     }
 
+    /// Whether the pads are a list of their own (edited on the picture, or kept from a part whose pads are a list), so pins can go
+    /// without the generated packages losing count.
+    fn pads_are_a_list(&self) -> bool {
+        self.pad_edit.is_some() || (self.keep_package && self.orig.as_ref().is_some_and(|o| matches!(o.package, PackageSpec::Explicit { .. })))
+    }
+
+    /// The pads (the list, the kept package and the extra pads) follow pins merged by name.
+    fn renumber_pads(&mut self, gone: &[(String, String)]) {
+        if let Some(e) = &mut self.pad_edit {
+            renumber_pads(&mut e.pads, gone);
+        }
+        if let Some(PackageSpec::Explicit { pads, .. }) = self.orig.as_mut().map(|o| &mut o.package) {
+            renumber_pads(pads, gone);
+        }
+        let mut extras = super::padtable::rows_of(&self.extras);
+        let mut changed = false;
+        for r in &mut extras {
+            if let Some((_, k)) = gone.iter().find(|(g, _)| *g == r.pin) {
+                r.pin = k.clone();
+                changed = true;
+            }
+        }
+        if changed {
+            self.extras = super::padtable::text_of(&extras);
+        }
+    }
+
     /// The table. Writes `pins_text`, and `sim_pins` for the model terminal column.
     pub(super) fn pin_table_ui(&mut self, ui: &mut egui::Ui) {
         self.sync_pin_rows();
@@ -249,6 +317,7 @@ impl PartForm {
         let mut sim = cur.clone();
         let mut remove: Option<usize> = None;
         let mut swap: Option<(usize, usize)> = None;
+        let mut merge = false;
         let n = rows.len();
         let numbers: Vec<String> = rows.iter().map(|r| r.number.clone()).collect();
         ui.horizontal_wrapped(|ui| {
@@ -412,12 +481,33 @@ impl PartForm {
                     Err(e) => self.pin_csv_msg = Some(Err(e)),
                 }
             }
+            let twin_count = twins(&rows);
+            if twin_count > 0 {
+                let why = (!self.pads_are_a_list()).then_some("部品の形が寸法から作る形 (DIP・QFP など) なので、ピンを減らすとパッドと合わなくなります。④ 部品の形の「絵で直す」にしてから使えます");
+                if crate::widgets::unless(ui, why, egui::Button::new(i18n::trf!("同じ名前をまとめる ({} 本減る)", twin_count)))
+                    .on_hover_text(i18n::tr("同じ名前のピン (USB-C の 4 つの GND、2 つの D+ など) を 1 本にします。残るのは上の行の番号で、消える番号のパッドはその番号のパッドになり、基板ではラッツネストでつながります。重なったパッドは 1 つにします。NC のピンはまとめません"))
+                    .clicked()
+                {
+                    merge = true;
+                }
+            }
             if !roles.is_empty() && ui.button(i18n::tr("名前で合わせる")).on_hover_text(i18n::tr("ピンの名前 (か番号) が、モデルの端子の名前と同じものを、自動で選びます。合うものがない端子は、選び直しになります")).clicked() {
                 for (j, role) in roles.iter().enumerate() {
                     sim[j] = rows.iter().find(|p| p.name.eq_ignore_ascii_case(role) || p.number.eq_ignore_ascii_case(role)).map_or(OPEN.into(), |p| p.number.clone());
                 }
             }
         });
+        if merge {
+            let (kept, gone) = merge_same_names(&rows);
+            rows = kept;
+            for s in sim.iter_mut() {
+                if let Some((_, k)) = gone.iter().find(|(g, _)| g == s) {
+                    *s = k.clone();
+                }
+            }
+            self.renumber_pads(&gone);
+            self.pin_csv_msg = Some(Ok(i18n::trf!("{} 本のピンをまとめました ({})", gone.len(), gone.iter().map(|(g, k)| format!("{g}→{k}")).collect::<Vec<_>>().join("、"))));
+        }
         match &self.pin_csv_msg {
             Some(Ok(m)) => {
                 ui.small(m);
@@ -450,6 +540,21 @@ impl PartForm {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// USB-C read from a footprint alone and named: four GND and two D+ become one pin each, the NC pins stay apart, and the pads go
+    /// to the kept numbers (the stacked A1 / B12 land once).
+    #[test]
+    fn pins_with_the_same_name_become_one() {
+        let rows = rows_of("A1 GND\nA6 D+\nA9 VBUS\nB6 D+\nB12 GND\nB1 GND\nA8 NC\nB8 NC\nX IRRAD sim\nY IRRAD sim");
+        assert_eq!(twins(&rows), 3);
+        let (kept, gone) = merge_same_names(&rows);
+        assert_eq!(kept.iter().map(|r| r.number.as_str()).collect::<Vec<_>>(), ["A1", "A6", "A9", "A8", "B8", "X", "Y"]);
+        assert_eq!(gone, [("B6".to_string(), "A6".to_string()), ("B12".into(), "A1".into()), ("B1".into(), "A1".into())]);
+        let pad = |pin: &str, x: f64| pcb_core::package::PadSpec { pin: pin.into(), x, y: 0.0, shape: "rect".into(), w: 0.3, h: 1.0, r: 0.0, drill: None, slot: 0.0, slot_v: false };
+        let mut pads = vec![pad("A1", -3.25), pad("B12", -3.25), pad("A6", -0.25), pad("B6", 0.25), pad("B1", 3.25), pad("A1", 3.25)];
+        renumber_pads(&mut pads, &gone);
+        assert_eq!(pads.iter().map(|p| (p.pin.as_str(), p.x)).collect::<Vec<_>>(), [("A1", -3.25), ("A6", -0.25), ("A6", 0.25), ("A1", 3.25)]);
+    }
 
     #[test]
     fn a_pin_table_goes_to_csv_and_back() {

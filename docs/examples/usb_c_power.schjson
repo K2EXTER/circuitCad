@@ -10,6 +10,7 @@
       ],
       "refdes": "V1",
       "rot": 0,
+      "sim_only": true,
       "value": "5"
     },
     {
@@ -245,6 +246,19 @@
     },
     {
       "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        10,
+        28
+      ],
+      "refdes": "R4",
+      "rot": 0,
+      "sim_only": true,
+      "value": "10k"
+    },
+    {
+      "custom": null,
       "footprint": "",
       "kind": "Ground",
       "pos": [
@@ -275,6 +289,13 @@
       "pos": [
         64,
         9
+      ],
+      "text": "VBUS"
+    },
+    {
+      "pos": [
+        8,
+        28
       ],
       "text": "VBUS"
     },
@@ -338,6 +359,13 @@
       "pos": [
         36,
         8
+      ],
+      "text": "CC1"
+    },
+    {
+      "pos": [
+        12,
+        28
       ],
       "text": "CC1"
     },

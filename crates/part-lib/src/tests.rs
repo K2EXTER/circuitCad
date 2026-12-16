@@ -807,6 +807,40 @@ fn kicad_part_is_valid_and_keeps_the_footprint() {
     assert!(!r.has_errors(), "{:?}", r.validate());
 }
 
+/// A `.kicad_mod` alone (no symbol) becomes a part: one pin per pad number, stacked pads under two numbers one pin, the body from the
+/// fab layer. Like KiCad's USB-C footprints, where A1 and B12 share a land and A6 is on two lands.
+#[test]
+fn a_kicad_footprint_alone_becomes_a_part() {
+    let text = r#"(footprint "USB_C_Test" (descr "test receptacle")
+        (fp_line (start -4.47 -3.65) (end 4.47 -3.65) (layer "F.Fab"))
+        (fp_line (start 4.47 -3.65) (end 4.47 3.65) (layer "F.Fab"))
+        (fp_line (start -4.47 3.65) (end 4.47 3.65) (layer "F.Fab"))
+        (fp_line (start -6 -5) (end 6 5) (layer "F.CrtYd"))
+        (pad "A1" smd rect (at -3.25 -4.045) (size 0.6 1.45) (layers "F.Cu"))
+        (pad "B12" smd rect (at -3.25 -4.045) (size 0.6 1.45) (layers "F.Cu"))
+        (pad "A6" smd rect (at -0.25 -4.045) (size 0.3 1.45) (layers "F.Cu"))
+        (pad "A6" smd rect (at 0.75 -4.045) (size 0.3 1.45) (layers "F.Cu"))
+        (pad "A10" smd rect (at 2 -4.045) (size 0.3 1.45) (layers "F.Cu"))
+        (pad "A9" smd rect (at 3 -4.045) (size 0.3 1.45) (layers "F.Cu"))
+        (pad "B12" smd rect (at 3.25 -4.045) (size 0.6 1.45) (layers "F.Cu"))
+        (pad "A1" smd rect (at 3.25 -4.045) (size 0.6 1.45) (layers "F.Cu"))
+        (pad "S1" thru_hole oval (at 4.32 -3.13) (size 1 2.1) (drill oval 0.6 1.7) (layers "*.Cu"))
+        (pad "S1" thru_hole oval (at 4.32 -3.13) (size 1 2.1) (drill oval 0.6 1.7) (layers "*.Cu")))"#;
+    let fp = kicad::parse_footprint(text).unwrap();
+    assert_eq!(fp.body, Some((0.0, 0.0, 8.94, 7.3)), "the fab outline, not the courtyard");
+    let (sym, fp) = kicad::symbol_from_footprint(fp);
+    let numbers: Vec<_> = sym.pins.iter().map(|p| (p.number.as_str(), p.name.as_str())).collect();
+    assert_eq!(numbers, [("A1", "A1/B12"), ("A6", "A6"), ("A9", "A9"), ("A10", "A10"), ("S1", "S1")], "natural order, stacked numbers one pin");
+    assert_eq!(sym.prefix, "J");
+    assert_eq!(fp.pads.len(), 7, "the stacked pads and the doubled S1 are one land each");
+    assert_eq!(fp.pads.iter().filter(|p| p.pin == "A1").count(), 2);
+    let part = kicad::to_part(&sym, Some(&fp)).unwrap();
+    assert!(!part.has_errors(), "{:?}", part.validate());
+    let b = part.body.as_ref().unwrap();
+    assert_eq!((b.w, b.h, b.x, b.y), (8.94, 7.3, 0.0, 0.0));
+    assert!(part.description.contains("A1/B12") || part.description.contains("B12→A1"), "{}", part.description);
+}
+
 #[test]
 fn kicad_rejects_other_files() {
     assert!(kicad::parse_symbols("(footprint \"x\")").is_err());

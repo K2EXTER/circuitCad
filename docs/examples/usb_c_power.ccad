@@ -1,8 +1,11 @@
 # 5 V taken from a USB Type-C receptacle (HRO TYPE-C-31-M-12). A Type-C charger only turns its 5 V on when it sees a 5.1 kOhm
 # from each CC pin to GND (Rd: "a sink is plugged in"), so R1 and R2 are not optional: without them a C-to-C cable gives 0 V
 # (an A-to-C cable gives 5 V anyway, which is why a board without them seems to work on the bench). F1 (polyfuse, 1.5 A) and C1
-# protect and steady the 5 V; D1 shows it is on. The shield goes to GND. V1 stands for the charger at the other end of the cable
-# (the connector itself has no model). D+ and D- are left open: power only.
+# protect and steady the 5 V; D1 shows it is on. The shield goes to GND. D+ and D- are left open: power only.
+# V1 and R4 stand for the charger at the other end of the cable (only for the simulation: not on the board). The charger pulls
+# the CC wire up through Rp (R4), and the cable carries it to one of CC1 / CC2 (which one depends on how the plug is turned).
+# With our 5.1 kOhm the CC voltage says how much current the charger allows: Rp 56k -> 0.41 V (default USB, 500 mA),
+# 22k -> 0.94 V (1.5 A), 10k -> 1.69 V (3 A). A device reads this voltage to know what it may draw.
 # Build: cargo run -p cli -- docs/examples/usb_c_power.ccad
 new
 add V 5 as=V1
@@ -13,9 +16,12 @@ add MF-MSMF150/24X as=F1
 add C 10u as=C1
 add R 1k as=R3
 add LED as=D1
-net VBUS V1.+ J1.A4 F1.1
+add R 10k as=R4
+simonly V1
+simonly R4
+net VBUS V1.+ J1.A4 F1.1 R4.1
 net GND V1.- J1.A1 J1.SH R1.2 R2.2 C1.2 D1.K
-net CC1 J1.A5 R1.1
+net CC1 J1.A5 R1.1 R4.2
 net CC2 J1.B5 R2.1
 net 5V F1.2 C1.1 R3.1
 net LED R3.2 D1.A

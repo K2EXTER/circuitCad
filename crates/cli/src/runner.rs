@@ -10,7 +10,8 @@ pub fn run_script(session: &mut Session, script: &str, keep_going: bool) -> (Vec
     let mut answers = vec![];
     let mut failed = false;
     for (i, raw) in script.lines().enumerate() {
-        let line = raw.trim();
+        // a byte order mark (PowerShell's Set-Content, Notepad) is not part of the first command
+        let line = raw.trim().trim_start_matches('\u{feff}').trim();
         if line.is_empty() || line.starts_with('#') {
             continue;
         }

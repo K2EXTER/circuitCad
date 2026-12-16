@@ -321,6 +321,39 @@ pub fn obj(v: Value) -> Out {
     }
 }
 
+/// The command of `HELP` nearest to a mistyped one: one or two letters off, or the start of one ("simon" for "simonly").
+pub(crate) fn suggest_command(word: &str) -> Option<String> {
+    let w = word.to_ascii_lowercase();
+    let mut names: Vec<&str> = HELP
+        .lines()
+        .filter_map(|l| l.strip_prefix("  ").filter(|r| !r.starts_with(' ')))
+        .flat_map(|r| r.split(" / ").filter_map(|part| part.split_whitespace().next()))
+        .filter(|n| n.chars().all(|c| c.is_ascii_lowercase() || c == '_') && !n.is_empty())
+        .collect();
+    names.dedup();
+    let best = names.iter().map(|n| (edit_distance(&w, n), *n)).min_by_key(|(d, _)| *d)?;
+    let near = best.0 <= if w.len() <= 4 { 1 } else { 2 };
+    if near {
+        return Some(best.1.to_string());
+    }
+    names.iter().find(|n| w.len() >= 3 && n.starts_with(w.as_str())).map(|n| n.to_string())
+}
+
+fn edit_distance(a: &str, b: &str) -> usize {
+    let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
+    let mut row: Vec<usize> = (0..=b.len()).collect();
+    for (i, ca) in a.iter().enumerate() {
+        let mut prev = row[0];
+        row[0] = i + 1;
+        for (j, cb) in b.iter().enumerate() {
+            let cur = row[j + 1];
+            row[j + 1] = (prev + usize::from(ca != cb)).min(row[j] + 1).min(cur + 1);
+            prev = cur;
+        }
+    }
+    row[b.len()]
+}
+
 impl Session {
     pub fn new(lib_dir: Option<std::path::PathBuf>) -> Self {
         let dir = lib_dir.unwrap_or_else(part_lib::default_dir);
@@ -481,7 +514,10 @@ impl Session {
             "req" => self.req(args),
             "board" => self.board_cmd(args),
             "help" => Ok(obj(json!({"text": HELP}))),
-            other => Err(format!("unknown command '{other}' (try 'help')")),
+            other => Err(match suggest_command(other) {
+                Some(c) => format!("unknown command '{other}': did you mean '{c}'? (try 'help')"),
+                None => format!("unknown command '{other}' (try 'help')"),
+            }),
         }
     }
 
