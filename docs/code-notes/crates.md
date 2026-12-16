@@ -105,6 +105,7 @@ CLAUDE.md のクレートの表にあった、ファイルごとの説明。CLAU
 - フェライトビーズを値ごとの曲線の表 (`beads/*.bead.json`、村田 BLM18PG・BLM18AG) から作る `bead.rs`
 - タンタルコンデンサをデータシートの表を写した `tantalums/*.tant.json` から作る `tantalum.rs`
 - 積層セラミック (村田 GRM の E6、DC バイアスつき) を `mlccs/*.mlcc.json` から作る `mlcc.rs`(`ccad mlcc`)
+- 復帰形ヒューズ (PTC。Bel Fuse 0ZC□ の面実装 7 シリーズと村田 PRG18BC・PRG21AR・PRG21BC) を `ptcs/*.ptc.json` から作る `ptc.rs`
 - 電解・タンタル・セラミックの表の行をシリーズごとの耐圧・容量・大きさの家族にする `capfamily.rs`(起動時に部品に。部品一覧で 1 行)(KEMET T491。定格の `polar` で DC の定格の点検が使う電圧を見る)。絶縁型 DC-DC モジュール (村田 MEJ2) をセレクションガイドの表と図(`isodcdc/*.isodcdc.json`)から作る `isodcdc.rs`(`ccad fit …isodcdc.json`)。KiCad の記号・フットプリント・回路図の取り込み(`kicad*.rs`)
 - LTspice の回路図の取り込み(`ltspice*.rs`)
 - データシートの読み(`fits/*.fit.json`)から等価モデルを当てはめる `fit/`(`ccad fit`。電圧基準 `reference.rs`・SET ピンの LDO `setldo.rs`・EN と SENSE ピンの LDO (ADP71xx) `regulator.rs` の `sense`・同期整流の降圧 `buck.rs`・ダイオード整流の電圧モードの降圧 `buck_vm.rs`・ゲートつき発振の DC-DC (MC34063A) `gated.rs`・チャージポンプ (ICL7660) `chargepump.rs`・オーディオアンプ (LM386) `audioamp.rs`・モータードライバ (H ブリッジ) `hbridge.rs`・トライアックとフォトトライアック `triac.rs` のひな形も。フェライトビーズとコモンモードチョークはインピーダンスの曲線から `emi.rs`)

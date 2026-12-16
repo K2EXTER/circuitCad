@@ -1,0 +1,26 @@
+{
+ "maker": "Bel Fuse",
+ "series": "0ZCM",
+ "kind": "polymer",
+ "size": "0603 (1608)",
+ "datasheet": "https://www.belfuse.com/media/datasheets/products/circuit-protection/ds-cp-0zcm-series.pdf",
+ "source": "Bel Fuse 0ZCM Series データシート (Rev. 0ZCM Apr2020) の電気的特性の表・寸法・推奨パッド",
+ "body": [1.6, 0.725],
+ "land": [0.8, 0.6, 0.8],
+ "temp": [-40, 85],
+ "derate85": [[99, 56]],
+ "rows": [
+  {"part": "0ZCM0001FF2G", "hold": 0.01, "trip": 0.03, "vmax": 60.0, "imax": 40.0, "pd": 0.5, "test": [0.2, 1.0], "rmin": 15.0, "rmax": 100.0, "height": 0.85},
+  {"part": "0ZCM0002FF2G", "hold": 0.02, "trip": 0.06, "vmax": 60.0, "imax": 40.0, "pd": 0.5, "test": [0.2, 1.0], "rmin": 12.0, "rmax": 70.0, "height": 0.85},
+  {"part": "0ZCM0003FF2G", "hold": 0.03, "trip": 0.09, "vmax": 30.0, "imax": 40.0, "pd": 0.5, "test": [0.2, 1.0], "rmin": 6.0, "rmax": 50.0, "height": 0.75},
+  {"part": "0ZCM0004FF2G", "hold": 0.04, "trip": 0.12, "vmax": 24.0, "imax": 40.0, "pd": 0.5, "test": [0.2, 1.0], "rmin": 4.0, "rmax": 40.0, "height": 0.75},
+  {"part": "0ZCM0005FF2G", "hold": 0.05, "trip": 0.15, "vmax": 15.0, "imax": 40.0, "pd": 0.5, "test": [0.5, 0.1], "rmin": 3.8, "rmax": 30.0, "height": 0.75},
+  {"part": "0ZCM0008FF2G", "hold": 0.08, "trip": 0.2, "vmax": 15.0, "imax": 40.0, "pd": 0.5, "test": [0.6, 0.1], "rmin": 2.8, "rmax": 14.0, "height": 0.75},
+  {"part": "0ZCM0008FA2G", "hold": 0.08, "trip": 0.2, "vmax": 15.0, "imax": 40.0, "pd": 0.5, "test": [0.6, 0.1], "rmin": 2.8, "rmax": 14.0, "height": 0.6},
+  {"part": "0ZCM0010FF2G", "hold": 0.1, "trip": 0.25, "vmax": 15.0, "imax": 40.0, "pd": 0.5, "test": [0.7, 0.1], "rmin": 0.9, "rmax": 8.0, "height": 0.75},
+  {"part": "0ZCM0012FF2G", "hold": 0.12, "trip": 0.3, "vmax": 9.0, "imax": 40.0, "pd": 0.5, "test": [0.8, 0.1], "rmin": 1.1, "rmax": 5.8, "height": 0.75},
+  {"part": "0ZCM0016FF2G", "hold": 0.16, "trip": 0.4, "vmax": 9.0, "imax": 40.0, "pd": 0.5, "test": [1.0, 0.1], "rmin": 1.0, "rmax": 4.2, "height": 0.75},
+  {"part": "0ZCM0020FF2G", "hold": 0.2, "trip": 0.45, "vmax": 9.0, "imax": 40.0, "pd": 0.5, "test": [2.0, 0.1], "rmin": 0.55, "rmax": 3.5, "height": 0.75},
+  {"part": "0ZCM0025FF2G", "hold": 0.25, "trip": 0.55, "vmax": 9.0, "imax": 40.0, "pd": 0.5, "test": [8.0, 0.08], "rmin": 0.5, "rmax": 3.0, "height": 0.75}
+ ]
+}

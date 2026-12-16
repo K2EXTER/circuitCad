@@ -1,0 +1,19 @@
+{
+ "maker": "Murata",
+ "series": "PRG21BC",
+ "kind": "ceramic",
+ "size": "0805 (2012)",
+ "datasheet": "https://pim.murata.com/asset/pim4/ptcForOvercurrentProtection/SPEC_PRG21BC_MS5RA_PDF_PTCFOROVERCURRENTPROTECTION",
+ "source": "村田製作所 PRG21BC_MS5RA シリーズの仕様書 (JEWA01BC-4400E) の定格・寸法・推奨ランド",
+ "body": [2.0, 1.25],
+ "land": [1.1, 0.6, 1.1],
+ "temp": [-40, 85],
+ "trip_point": [1.15, 0.6],
+ "trip_note": "仕様書に切れる時間が無いため、村田のカタログ (R04J、2014) の PRG18BC6R8 の動作時間の曲線 (25 ℃) から読んだ「切れる電流の 1.15 倍で 0.6 s」を全部の品番に使っています",
+ "rows": [
+  {"part": "PRG21BC2R2MS5RA", "hold": 0.206, "trip": 0.5, "vmax": 16, "imax": 9.0, "rmin": 2.2, "r_tol": 20, "height": 1.1, "hot": [[85, 0.076]], "cold": [[-40, 0.67]]},
+  {"part": "PRG21BC3R3MS5RA", "hold": 0.168, "trip": 0.4, "vmax": 20, "imax": 7.5, "rmin": 3.3, "r_tol": 20, "height": 1.1, "hot": [[85, 0.06]], "cold": [[-40, 0.54]]},
+  {"part": "PRG21BC4R7MS5RA", "hold": 0.145, "trip": 0.33, "vmax": 30, "imax": 8.0, "rmin": 4.7, "r_tol": 20, "height": 1.1, "hot": [[85, 0.048]], "cold": [[-40, 0.46]]},
+  {"part": "PRG21BC6R8MS5RA", "hold": 0.112, "trip": 0.26, "vmax": 30, "imax": 5.5, "rmin": 6.8, "r_tol": 20, "height": 1.1, "hot": [[85, 0.04]], "cold": [[-40, 0.365]]}
+ ]
+}

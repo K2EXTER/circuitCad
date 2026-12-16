@@ -265,6 +265,37 @@ fn the_mf_msmf150_trips_over_its_trip_current_and_holds_below() {
     assert!(start > 4.5 && end < 0.3, "5 A trips: {start} A, then {end} A");
 }
 
+/// The resettable fuses made from the makers' tables (`part_lib::ptc`): a small one of each maker and kind holds at its hold
+/// current and trips at twice its trip current within a minute, then lets little flow (Bel 0ZCJ0050FF2G: 0.5 A / 1 A;
+/// Murata PRG18BC6R8MM1RB: 120 mA / 260 mA, a 6.8 ohm ceramic one; Bel 0ZCF0500FF2A: 5 A / 10 A, the largest).
+#[test]
+fn table_ptcs_hold_their_hold_current_and_trip_over_their_trip_current() {
+    for name in ["0ZCJ0050FF2G", "PRG18BC6R8MM1RB", "0ZCF0500FF2A"] {
+        let def = part_lib::ptc::bundled_parts().iter().find(|p| p.name == name).unwrap_or_else(|| panic!("no {name}"));
+        let r = def.ratings.as_ref().unwrap();
+        let hold = r.i_max.unwrap();
+        let trip: f64 = r.rows.iter().find(|x| x.name.starts_with("切れる電流")).map(|x| {
+            let v = x.value.split(' ').collect::<Vec<_>>();
+            v[0].parse::<f64>().unwrap() * if v[1] == "mA" { 1e-3 } else { 1.0 }
+        }).unwrap();
+        // a current source through the fuse into a 1 ohm sense resistor, 5 V across at most
+        let run = |amps: f64, tstop: f64| {
+            let mut c = Circuit::new();
+            vs(&mut c, "V1", "in", "0", 5.0);
+            res(&mut c, "RS", "in", "a", 5.0 / amps);
+            place(&mut c, &def.clone(), "F1", &[("1", "a"), ("2", "0")]);
+            let t = transient(&c, &TranSettings { tstop, tstep: tstop / 2000.0, uic: false }).unwrap();
+            let v = t.signal("V(a)").unwrap();
+            let i = |k: usize| (5.0 - v.values[k]) * amps / 5.0;
+            (i(1), i(v.values.len() - 1))
+        };
+        let (start, end) = run(hold * 0.95, 300.0);
+        assert!(end > 0.9 * start, "{name} at {} A: {start} A, then {end} A (should hold)", hold * 0.95);
+        let (start, end) = run(trip * 2.0, 120.0);
+        assert!(end < 0.3 * start, "{name} at {} A: {start} A, then {end} A (should trip)", trip * 2.0);
+    }
+}
+
 /// The supply currents of ADR4525 and LP5907-4.5 (formula elements: a 0 A source the variation analyses move) and the TL431's REF
 /// current (its resistor) spread between the data sheets' typ and max (M2); every other analysis takes the typ.
 #[test]

@@ -1,0 +1,23 @@
+{
+ "maker": "Murata",
+ "series": "PRG18BC",
+ "kind": "ceramic",
+ "size": "0603 (1608)",
+ "datasheet": "https://pim.murata.com/asset/pim4/ptcForOvercurrentProtection/SPEC_PRG18BC_MM1RB_PDF_PTCFOROVERCURRENTPROTECTION",
+ "source": "村田製作所 PRG18BC_MM1RB シリーズの仕様書 (JEWA01BC-3200E) の定格・寸法・推奨ランド",
+ "body": [1.6, 0.8],
+ "land": [0.7, 0.65, 0.7],
+ "temp": [-20, 85],
+ "trip_point": [1.15, 0.6],
+ "trip_note": "仕様書に切れる時間が無いため、村田のカタログ (R04J、2014) の PRG18BC6R8 の動作時間の曲線 (25 ℃) から読んだ「切れる電流の 1.15 倍で 0.6 s」を全部の品番に使っています",
+ "rows": [
+  {"part": "PRG18BC1R0MM1RB", "hold": 0.33, "trip": 0.74, "vmax": 6, "imax": 7.5, "rmin": 1.0, "r_tol": 20, "height": 0.95, "hot": [[60, 0.22], [85, 0.12]], "cold": [[-20, 0.88], [-10, 0.85]]},
+  {"part": "PRG18BC2R2MM1RB", "hold": 0.22, "trip": 0.5, "vmax": 12, "imax": 6.5, "rmin": 2.2, "r_tol": 20, "height": 0.95, "hot": [[60, 0.15], [85, 0.08]], "cold": [[-20, 0.625], [-10, 0.6]]},
+  {"part": "PRG18BC3R3MM1RB", "hold": 0.18, "trip": 0.4, "vmax": 16, "imax": 6.0, "rmin": 3.3, "r_tol": 20, "height": 0.95, "hot": [[60, 0.12], [85, 0.065]], "cold": [[-20, 0.5], [-10, 0.48]]},
+  {"part": "PRG18BC4R7MM1RB", "hold": 0.155, "trip": 0.33, "vmax": 20, "imax": 5.0, "rmin": 4.7, "r_tol": 20, "height": 0.95, "hot": [[60, 0.1], [85, 0.052]], "cold": [[-20, 0.42], [-10, 0.4]]},
+  {"part": "PRG18BC6R8MM1RB", "hold": 0.12, "trip": 0.26, "vmax": 20, "imax": 3.5, "rmin": 6.8, "r_tol": 20, "height": 0.95, "hot": [[60, 0.08], [85, 0.045]], "cold": [[-20, 0.335], [-10, 0.32]]},
+  {"part": "PRG18BC100MM1RB", "hold": 0.08, "trip": 0.165, "vmax": 30, "imax": 3.8, "rmin": 10, "r_tol": 20, "height": 0.95, "hot": [[60, 0.055], [85, 0.033]], "cold": [[-20, 0.235], [-10, 0.22]]},
+  {"part": "PRG18BC150MM1RB", "hold": 0.064, "trip": 0.135, "vmax": 30, "imax": 2.5, "rmin": 15, "r_tol": 20, "height": 0.95, "hot": [[60, 0.045], [85, 0.027]], "cold": [[-20, 0.19], [-10, 0.18]]},
+  {"part": "PRG18BC220MM1RB", "hold": 0.054, "trip": 0.113, "vmax": 30, "imax": 1.8, "rmin": 22, "r_tol": 20, "height": 0.95, "hot": [[60, 0.037], [85, 0.022]], "cold": [[-20, 0.155], [-10, 0.145]]}
+ ]
+}

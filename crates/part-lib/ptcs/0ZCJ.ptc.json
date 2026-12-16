@@ -1,0 +1,32 @@
+{
+ "maker": "Bel Fuse",
+ "series": "0ZCJ",
+ "kind": "polymer",
+ "size": "1206 (3216)",
+ "datasheet": "https://www.belfuse.com/media/datasheets/products/circuit-protection/ds-cp-0zcj-series.pdf",
+ "source": "Bel Fuse 0ZCJ Series データシート (Rev. 0ZCJ Sep2025) の電気的特性の表・寸法・推奨パッド",
+ "body": [3.25, 1.65],
+ "land": [2.0, 1.0, 1.9],
+ "temp": [-40, 85],
+ "derate85": [[0.1, 30], [99, 48]],
+ "rows": [
+  {"part": "0ZCJ0005FF2E", "hold": 0.05, "trip": 0.15, "vmax": 60.0, "imax": 10.0, "pd": 0.4, "test": [0.25, 1.5], "rmin": 3.6, "rmax": 50.0, "height": 0.85},
+  {"part": "0ZCJ0010FF2E", "hold": 0.1, "trip": 0.25, "vmax": 60.0, "imax": 10.0, "pd": 0.4, "test": [0.5, 1.0], "rmin": 1.6, "rmax": 15.0, "height": 0.85},
+  {"part": "0ZCJ0012FF2E", "hold": 0.12, "trip": 0.39, "vmax": 48.0, "imax": 10.0, "pd": 0.5, "test": [1.0, 0.2], "rmin": 1.4, "rmax": 6.5, "height": 0.85},
+  {"part": "0ZCJ0016FF2E", "hold": 0.16, "trip": 0.45, "vmax": 48.0, "imax": 10.0, "pd": 0.5, "test": [1.0, 0.3], "rmin": 1.1, "rmax": 5.0, "height": 0.75},
+  {"part": "0ZCJ0020FF2E", "hold": 0.2, "trip": 0.4, "vmax": 30.0, "imax": 10.0, "pd": 0.4, "test": [8.0, 0.1], "rmin": 0.6, "rmax": 2.5, "height": 0.75},
+  {"part": "0ZCJ0025FF2E", "hold": 0.25, "trip": 0.5, "vmax": 16.0, "imax": 100.0, "pd": 0.6, "test": [8.0, 0.08], "rmin": 0.55, "rmax": 2.3, "height": 0.75},
+  {"part": "0ZCJ0025AF2E", "hold": 0.25, "trip": 0.5, "vmax": 24.0, "imax": 40.0, "pd": 0.6, "test": [8.0, 0.08], "rmin": 0.55, "rmax": 2.3, "height": 0.75},
+  {"part": "0ZCJ0035FF2G", "hold": 0.35, "trip": 0.75, "vmax": 16.0, "imax": 40.0, "pd": 0.4, "test": [8.0, 0.1], "rmin": 0.3, "rmax": 1.2, "height": 0.75},
+  {"part": "0ZCJ0035AF2E", "hold": 0.35, "trip": 0.75, "vmax": 30.0, "imax": 40.0, "pd": 0.6, "test": [8.0, 0.1], "rmin": 0.3, "rmax": 1.2, "height": 1.3},
+  {"part": "0ZCJ0050FF2G", "hold": 0.5, "trip": 1.0, "vmax": 8.0, "imax": 100.0, "pd": 0.4, "test": [8.0, 0.1], "rmin": 0.15, "rmax": 0.7, "height": 0.55},
+  {"part": "0ZCJ0050AF2E", "hold": 0.5, "trip": 1.0, "vmax": 24.0, "imax": 100.0, "pd": 0.6, "test": [8.0, 0.1], "rmin": 0.15, "rmax": 0.75, "height": 1.2},
+  {"part": "0ZCJ0075FF2E", "hold": 0.75, "trip": 1.5, "vmax": 8.0, "imax": 100.0, "pd": 0.6, "test": [8.0, 0.2], "rmin": 0.09, "rmax": 0.29, "height": 1.25},
+  {"part": "0ZCJ0075AF2E", "hold": 0.75, "trip": 1.5, "vmax": 16.0, "imax": 100.0, "pd": 0.6, "test": [8.0, 0.2], "rmin": 0.09, "rmax": 0.29, "height": 1.25},
+  {"part": "0ZCJ0100FF2E", "hold": 1.0, "trip": 1.8, "vmax": 6.0, "imax": 100.0, "pd": 0.6, "test": [8.0, 0.3], "rmin": 0.055, "rmax": 0.21, "height": 1.0},
+  {"part": "0ZCJ0110FF2E", "hold": 1.1, "trip": 2.2, "vmax": 8.0, "imax": 100.0, "pd": 0.8, "test": [8.0, 0.3], "rmin": 0.04, "rmax": 0.18, "height": 1.0},
+  {"part": "0ZCJ0110AF2C", "hold": 1.1, "trip": 2.2, "vmax": 16.0, "imax": 100.0, "pd": 0.8, "test": [8.0, 0.3], "rmin": 0.04, "rmax": 0.18, "height": 1.4},
+  {"part": "0ZCJ0150FF2C", "hold": 1.5, "trip": 3.0, "vmax": 8.0, "imax": 100.0, "pd": 0.8, "test": [8.0, 1.0], "rmin": 0.04, "rmax": 0.12, "height": 1.4},
+  {"part": "0ZCJ0200FF2C", "hold": 2.0, "trip": 3.5, "vmax": 6.0, "imax": 100.0, "pd": 0.8, "test": [8.0, 1.5], "rmin": 0.018, "rmax": 0.08, "height": 1.6}
+ ]
+}

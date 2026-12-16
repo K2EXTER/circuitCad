@@ -415,7 +415,7 @@ pub fn load_dir(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
 }
 
 /// The library as the program uses it: the parts in `dir`, then every part of the bundled series (`series.rs`, and the capacitors'
-/// stored table rows `elcap::bundled_parts`, `tantalum::bundled_parts` and `mlcc::bundled_parts`) whose name no file in `dir` already uses (a user's own copy of a series part wins). The series parts are not written to `dir`.
+/// stored table rows `elcap::bundled_parts`, `tantalum::bundled_parts`, `mlcc::bundled_parts` and the resettable fuses `ptc::bundled_parts`) whose name no file in `dir` already uses (a user's own copy of a series part wins). The series parts are not written to `dir`.
 pub fn load_library(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
     // the bundled tables are made on their own threads while the folder is read (each is made once)
     let (mut parts, errors) = std::thread::scope(|sc| {
@@ -423,10 +423,11 @@ pub fn load_library(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
         sc.spawn(|| tantalum::bundled_parts().len());
         sc.spawn(|| mlcc::bundled_parts().len());
         sc.spawn(|| capfamily::bundled().len());
+        sc.spawn(|| ptc::bundled_parts().len());
         load_dir(dir)
     });
     let have: std::collections::HashSet<String> = parts.iter().map(|p| p.name.clone()).collect();
-    parts.extend(series::bundled_parts().iter().chain(elcap::bundled_parts()).chain(tantalum::bundled_parts()).chain(mlcc::bundled_parts()).filter(|p| !have.contains(&p.name)).cloned());
+    parts.extend(series::bundled_parts().iter().chain(elcap::bundled_parts()).chain(tantalum::bundled_parts()).chain(mlcc::bundled_parts()).chain(ptc::bundled_parts()).filter(|p| !have.contains(&p.name)).cloned());
     (parts, errors)
 }
 
@@ -1513,6 +1514,7 @@ pub mod vendorzip;
 pub mod model_checks;
 pub mod passive;
 pub mod placed;
+pub mod ptc;
 pub mod series;
 pub mod slide;
 pub mod bead;

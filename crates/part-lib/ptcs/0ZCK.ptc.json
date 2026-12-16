@@ -1,0 +1,23 @@
+{
+ "maker": "Bel Fuse",
+ "series": "0ZCK",
+ "kind": "polymer",
+ "size": "0805 (2012)",
+ "datasheet": "https://www.belfuse.com/media/datasheets/products/circuit-protection/ds-cp-0zck-series.pdf",
+ "source": "Bel Fuse 0ZCK Series データシート (Rev. 0ZCK Sep2025) の電気的特性の表・寸法・推奨パッド",
+ "body": [2.15, 1.35],
+ "land": [1.2, 1.0, 1.5],
+ "temp": [-40, 85],
+ "derate85": [[0.1, 40], [99, 49]],
+ "rows": [
+  {"part": "0ZCK0010FF2G", "hold": 0.1, "trip": 0.3, "vmax": 15.0, "imax": 100.0, "pd": 0.5, "test": [0.5, 1.5], "rmin": 0.7, "rmax": 6.0, "height": 1.0},
+  {"part": "0ZCK0010AF2G", "hold": 0.1, "trip": 0.3, "vmax": 24.0, "imax": 100.0, "pd": 0.5, "test": [0.5, 1.5], "rmin": 0.7, "rmax": 6.0, "height": 1.0},
+  {"part": "0ZCK0020FF2G", "hold": 0.2, "trip": 0.5, "vmax": 9.0, "imax": 100.0, "pd": 0.5, "test": [8.0, 0.02], "rmin": 0.4, "rmax": 3.5, "height": 1.0},
+  {"part": "0ZCK0035FF2G", "hold": 0.35, "trip": 0.75, "vmax": 6.0, "imax": 100.0, "pd": 0.5, "test": [8.0, 0.1], "rmin": 0.25, "rmax": 1.2, "height": 0.75},
+  {"part": "0ZCK0050FF2E", "hold": 0.5, "trip": 1.0, "vmax": 6.0, "imax": 100.0, "pd": 0.5, "test": [8.0, 0.1], "rmin": 0.15, "rmax": 0.85, "height": 1.25},
+  {"part": "0ZCK0050AF2E", "hold": 0.5, "trip": 1.0, "vmax": 9.0, "imax": 100.0, "pd": 0.5, "test": [8.0, 0.1], "rmin": 0.15, "rmax": 0.85, "height": 1.25},
+  {"part": "0ZCK0075FF2E", "hold": 0.75, "trip": 1.5, "vmax": 6.0, "imax": 40.0, "pd": 0.6, "test": [8.0, 0.2], "rmin": 0.09, "rmax": 0.35, "height": 1.25},
+  {"part": "0ZCK0100FF2E", "hold": 1.0, "trip": 1.95, "vmax": 6.0, "imax": 40.0, "pd": 0.6, "test": [8.0, 0.3], "rmin": 0.06, "rmax": 0.21, "height": 1.8},
+  {"part": "0ZCK0110FF2E", "hold": 1.1, "trip": 2.2, "vmax": 6.0, "imax": 100.0, "pd": 0.6, "test": [8.0, 0.2], "rmin": 0.05, "rmax": 0.2, "height": 1.8}
+ ]
+}

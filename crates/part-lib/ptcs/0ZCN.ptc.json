@@ -1,0 +1,21 @@
+{
+ "maker": "Bel Fuse",
+ "series": "0ZCN",
+ "kind": "polymer",
+ "size": "2016 (5040)",
+ "datasheet": "https://www.belfuse.com/media/datasheets/products/circuit-protection/ds-cp-0zcn-series.pdf",
+ "source": "Bel Fuse 0ZCN Series データシート (Rev. 0ZCN Apr2023) の電気的特性の表・寸法・推奨パッド",
+ "body": [5.08, 4.065],
+ "land": [3.4, 1.5, 4.6],
+ "temp": [-40, 85],
+ "derate85": [[0.55, 33], [99, 48]],
+ "rows": [
+  {"part": "0ZCN0030FF2C", "hold": 0.3, "trip": 0.6, "vmax": 60.0, "imax": 100.0, "pd": 1.4, "test": [1.5, 3.0], "rmin": 0.5, "rmax": 2.3, "height": 1.15},
+  {"part": "0ZCN0055FF2A", "hold": 0.55, "trip": 1.1, "vmax": 60.0, "imax": 100.0, "pd": 1.4, "test": [2.5, 5.0], "rmin": 0.2, "rmax": 1.0, "height": 1.7},
+  {"part": "0ZCN0075FF2A", "hold": 0.75, "trip": 1.5, "vmax": 60.0, "imax": 100.0, "pd": 1.4, "test": [8.0, 0.5], "rmin": 0.13, "rmax": 0.9, "height": 1.7},
+  {"part": "0ZCN0110FF2C", "hold": 1.1, "trip": 2.2, "vmax": 15.0, "imax": 100.0, "pd": 1.4, "test": [8.0, 0.5], "rmin": 0.1, "rmax": 0.4, "height": 0.7},
+  {"part": "0ZCN0110AF2C", "hold": 1.1, "trip": 2.2, "vmax": 33.0, "imax": 100.0, "pd": 1.4, "test": [8.0, 0.5], "rmin": 0.1, "rmax": 0.4, "height": 0.7},
+  {"part": "0ZCN0150FF2C", "hold": 1.5, "trip": 3.0, "vmax": 15.0, "imax": 100.0, "pd": 1.4, "test": [8.0, 0.8], "rmin": 0.07, "rmax": 0.18, "height": 0.65},
+  {"part": "0ZCN0200FF2C", "hold": 2.0, "trip": 4.2, "vmax": 6.0, "imax": 100.0, "pd": 1.4, "test": [8.0, 3.0], "rmin": 0.048, "rmax": 0.1, "height": 0.65}
+ ]
+}
