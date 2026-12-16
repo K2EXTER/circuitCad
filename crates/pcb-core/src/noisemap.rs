@@ -15,7 +15,8 @@
 //! summed with the phase of each frequency, at a height over the top (or under the bottom) face. The answer is the RMS field in a
 //! band of frequencies (the strongest bins of the spectrum in it), in dBµA/m. It compares layouts (a smaller loop, a plane under it,
 //! a slit) and points at the copper that makes the field; it is not the field at 3 m of an EMC test. Planes shield what is behind
-//! them from the side they face; the parts' own bodies, the case and cables are not in it.
+//! them from the side they face. The current closes its loops through the parts, along a way half as high as their bodies (`body_pieces`);
+//! a coil's leakage flux, the case and cables are not in it.
 
 use crate::geom::inside_polygon;
 use crate::model::{Board, Point, Role};
@@ -146,6 +147,17 @@ struct Piece {
     real: bool,
 }
 
+/// What a forward piece of current is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Src {
+    /// A track or a hole (or a stretch of one).
+    Copper,
+    /// A block of a pour's current (`pour_pieces`).
+    Pour,
+    /// The way through a part's body from its pads (`body_pieces`).
+    Body,
+}
+
 /// A current per frequency bin (A, complex: re, im).
 pub(crate) type Phasors = Vec<(f64, f64)>;
 
@@ -220,8 +232,8 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
         })
         .map(|(_, net, _)| net.as_str())
         .collect();
-    // forward pieces (deduplicated by their ends), with the current from a to b per bin; `true` for a piece of a pour's current
-    let mut fwd: Vec<(crate::irdrop::PathSeg, usize, Phasors, bool)> = vec![];
+    // forward pieces (deduplicated by their ends), with the current from a to b per bin, and what they are
+    let mut fwd: Vec<(crate::irdrop::PathSeg, usize, Phasors, Src)> = vec![];
     let mut pour_mm2 = vec![0.0f64; nets.len()];
     for (k, net) in nets.iter().enumerate() {
         // a net with a pour of its own that is not the return plane: its current spreads through the pour (and the tracks beside it)
@@ -242,7 +254,7 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
                     (Some(i), _) => (i, -1.0),
                     (None, Some(i)) => (i, 1.0),
                     (None, None) => {
-                        fwd.push((*s, k, vec![(0.0, 0.0); nb], false));
+                        fwd.push((*s, k, vec![(0.0, 0.0); nb], Src::Copper));
                         (fwd.len() - 1, -1.0)
                     }
                 };
@@ -256,6 +268,7 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
     if fwd.is_empty() {
         return Err("電流の流れる配線が見つかりません。基板の部品とネットが回路図と同じか (回路図から取り込み)、配線がつながっているか確かめてください".into());
     }
+    body_pieces(board, &pad_i, nb, &mut fwd);
 
     // --- a raster of each plane (for the detours), made when first asked for
     let (bx0, by0, bx1, by1) = bbox(&board.outline);
@@ -270,20 +283,23 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
     let mut track_len = vec![0.0f64; nets.len()];
     let z_obs = if spec.bottom { board_mm + spec.height_mm } else { -spec.height_mm };
     let neg = |c: &Vec<(f64, f64)>| c.iter().map(|x| (-x.0, -x.1)).collect::<Vec<_>>();
-    for (s, k, cur, pour) in &fwd {
+    for (s, k, cur, src) in &fwd {
         let p3 = |p: Point, z: f64| [p.x, p.y, z];
+        // a part's body is not copper: it makes field, but counts for no net's copper (length, range, share over a plane)
+        let real = *src != Src::Body;
+        let copper = if real { 1.0 } else { 0.0 };
         let r = (s.width / 2.0).max(0.05);
         let flat = s.a.dist(s.b) > 1e-9 && (s.z - s.z2).abs() < 1e-9;
         if !flat {
             // a via (or a step between layers)
-            pieces.push(Piece { a: p3(s.a, s.z), b: p3(s.b, s.z2), r, net: *k, real: true });
+            pieces.push(Piece { a: p3(s.a, s.z), b: p3(s.b, s.z2), r, net: *k, real });
             amps.push(cur.clone());
             continue;
         }
         let l_track = layer_of_z(s.z);
         let seg_len = s.a.dist(s.b);
-        len[*k] += seg_len;
-        if !*pour {
+        len[*k] += copper * seg_len;
+        if *src == Src::Copper {
             track_len[*k] += seg_len;
         }
         // the nearest other layer with copper of another net under some of the track
@@ -301,7 +317,7 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
             }
         }
         let Some((lp, cov)) = best else {
-            pieces.push(Piece { a: p3(s.a, s.z), b: p3(s.b, s.z), r, net: *k, real: true });
+            pieces.push(Piece { a: p3(s.a, s.z), b: p3(s.b, s.z), r, net: *k, real });
             amps.push(cur.clone());
             continue;
         };
@@ -321,20 +337,20 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
         for (ri, &(c, q0, q1)) in runs.iter().enumerate() {
             let (pa, pb) = (pt(tt(q0)), pt(tt(q1)));
             if c {
-                over_len[*k] += pa.dist(pb);
+                over_len[*k] += copper * pa.dist(pb);
                 if !shielded {
-                    pieces.push(Piece { a: p3(pa, s.z), b: p3(pb, s.z), r, net: *k, real: true });
+                    pieces.push(Piece { a: p3(pa, s.z), b: p3(pb, s.z), r, net: *k, real });
                     amps.push(cur.clone());
                     pieces.push(Piece { a: p3(pa, zi), b: p3(pb, zi), r, net: *k, real: false });
                     amps.push(neg(cur));
                 }
                 continue;
             }
-            pieces.push(Piece { a: p3(pa, s.z), b: p3(pb, s.z), r, net: *k, real: true });
+            pieces.push(Piece { a: p3(pa, s.z), b: p3(pb, s.z), r, net: *k, real });
             amps.push(cur.clone());
-            // a gap with plane on both sides: the return goes round it in the plane, from the far side back to the near one (not
-            // for the small pieces a pour's current is cut into: a slit under a pour is not followed)
-            if *pour || ri == 0 || ri + 1 == runs.len() {
+            // a gap with plane on both sides: the return goes round it in the plane, from the far side back to the near one (only
+            // for tracks: not for the small pieces a pour's current is cut into, nor a part's body)
+            if *src != Src::Copper || ri == 0 || ri + 1 == runs.len() {
                 continue;
             }
             let gap = pa.dist(pb);
@@ -425,7 +441,7 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
         let Some(&top_c) = mine.iter().max_by(|&&a, &&b| db[a].total_cmp(&db[b])) else { continue };
         let peak = (db[top_c], cells[top_c].unwrap());
         let range = mine.iter().filter(|&&c| db[c] >= limit).map(|&c| owner[c].unwrap().1).fold(0.0, f64::max);
-        let busiest = fwd.iter().filter(|f| f.1 == k).map(|f| f.2.iter().map(|c| c.0 * c.0 + c.1 * c.1).sum::<f64>().sqrt()).fold(0.0, f64::max);
+        let busiest = fwd.iter().filter(|f| f.1 == k && f.3 != Src::Body).map(|f| f.2.iter().map(|c| c.0 * c.0 + c.1 * c.1).sum::<f64>().sqrt()).fold(0.0, f64::max);
         let over = if len[k] > 0.0 { over_len[k] / len[k] } else { 0.0 };
         let crossings = slits.iter().filter(|s| s.net == *net).count();
         let hint = if crossings > 0 {
@@ -476,6 +492,49 @@ pub fn noise_map(board: &Board, input: &NoiseInput, spec: &NoiseSpec) -> Result<
     Ok(NoiseMap { x0: bx0, y0: by0, d, w, h, db, max_db, at, limit_db: limit, area_mm2, sources, slits, victims, freqs })
 }
 
+/// The way the current goes through each part from its pads (the pads' currents `pad_i`, per net index): from each pad straight up
+/// to half the body's height (`model3d::part_body_height`; down for a part on the bottom), then across to the middle of its pads
+/// there. A two-pad part is a bridge over the board as high as half its body; a part with more pads, a star. A pad's current goes
+/// into its net, so inside the part it runs from the middle to the pad. Without this the loops of the current end at the pads: a
+/// tall electrolytic or a standing TO-220 closes its loop high over the board, which makes the loop bigger.
+fn body_pieces(board: &Board, pad_i: &[std::collections::BTreeMap<(String, String), Phasors>], nb: usize, fwd: &mut Vec<(crate::irdrop::PathSeg, usize, Phasors, Src)>) {
+    let board_mm = crate::irdrop::BOARD_MM;
+    // per part: its pads with a current (net index, position, current)
+    let mut by_part: std::collections::BTreeMap<&str, Vec<(usize, Point, &Phasors)>> = Default::default();
+    for (k, pads) in pad_i.iter().enumerate() {
+        for ((refdes, pin), cur) in pads {
+            if let Some(p) = board.pads.iter().find(|p| p.refdes == *refdes && p.pin == *pin) {
+                by_part.entry(refdes.as_str()).or_default().push((k, p.pos, cur));
+            }
+        }
+    }
+    for (refdes, pads) in by_part {
+        if pads.len() < 2 {
+            continue;
+        }
+        let part = board.parts.iter().find(|p| p.refdes == refdes);
+        let h = part.map_or(0.0, |p| crate::model3d::part_body_height(board, p)).max(0.0);
+        let bottom = part.is_some_and(|p| p.side == crate::model::Side::Bottom);
+        let (z_pad, z_body) = if bottom { (board_mm, board_mm + h / 2.0) } else { (0.0, -h / 2.0) };
+        let n = pads.len() as f64;
+        let mid = Point::new(pads.iter().map(|p| p.1.x).sum::<f64>() / n, pads.iter().map(|p| p.1.y).sum::<f64>() / n);
+        // the width of the way, which is also the nearest the field is worked out to it: a probe cannot go into the body, so a tall
+        // part's way is not looked at nearer than about half its height (a standing TO-220 stands through a map 3 mm high)
+        let width = h.max(0.5);
+        let seg = |a: Point, b: Point, z: f64, z2: f64| crate::irdrop::PathSeg { a, b, z, z2, width, plane: None };
+        for (k, at, cur) in pads {
+            let cur = cur.clone();
+            debug_assert_eq!(cur.len(), nb);
+            if at.dist(mid) > 1e-9 {
+                fwd.push((seg(mid, at, z_body, z_body), k, cur.clone(), Src::Body));
+            }
+            if h > 0.0 {
+                fwd.push((seg(at, at, z_body, z_pad), k, cur, Src::Body));
+            }
+        }
+    }
+}
+
 /// Most blocks a net's pour current is summed into (the block grows past 1 mm on big pours).
 const MAX_POUR_BLOCKS: f64 = 1500.0;
 
@@ -488,7 +547,7 @@ fn pour_pieces(
     pad_i: &std::collections::BTreeMap<(String, String), Phasors>,
     k: usize,
     nb: usize,
-    fwd: &mut Vec<(crate::irdrop::PathSeg, usize, Phasors, bool)>,
+    fwd: &mut Vec<(crate::irdrop::PathSeg, usize, Phasors, Src)>,
 ) -> f64 {
     use crate::irdrop::FlowKind;
     // the current of each edge per bin: the pads' currents times their flows
@@ -513,7 +572,7 @@ fn pour_pieces(
     let pour: Vec<usize> = (0..flow.edges.len()).filter(|&e| flow.edges[e].1 == FlowKind::Pour).collect();
     for (e, (s, kind)) in flow.edges.iter().enumerate() {
         if *kind != FlowKind::Pour && size(&cur[e]) > 1e-6 * top {
-            fwd.push((*s, k, cur[e].clone(), false));
+            fwd.push((*s, k, cur[e].clone(), Src::Copper));
         }
     }
     // the blocks: grown when the pour is big
@@ -554,7 +613,7 @@ fn pour_pieces(
                 continue;
             }
             let (a, b) = (Point::new(c.x - ux * blk / 2.0, c.y - uy * blk / 2.0), Point::new(c.x + ux * blk / 2.0, c.y + uy * blk / 2.0));
-            fwd.push((crate::irdrop::PathSeg { a, b, z, z2: z, width: blk, plane: None }, k, amps, true));
+            fwd.push((crate::irdrop::PathSeg { a, b, z, z2: z, width: blk, plane: None }, k, amps, Src::Pour));
         }
     }
     area
@@ -821,7 +880,7 @@ pub(crate) fn fft(re: &mut [f64], im: &mut [f64]) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::{Pad, PadShape, Side, Track, Zone};
+    use crate::model::{Pad, PadShape, Part, Side, Track, Zone};
 
     #[test]
     fn a_long_straight_wire_gives_i_over_two_pi_r() {
@@ -890,7 +949,7 @@ mod tests {
         // away from the copper the small loop dies off much faster
         let far = Point::new(30.0, 35.0);
         assert!(small.at_point(far).unwrap() < big.at_point(far).unwrap() - 10.0);
-        assert!(planed.at_point(far).unwrap() < big.at_point(far).unwrap() - 6.0, "the plane under it: {:?} {:?}", planed.at_point(far), big.at_point(far));
+        assert!(planed.at_point(far).unwrap() < big.at_point(far).unwrap() - 5.0, "the plane under it: {:?} {:?}", planed.at_point(far), big.at_point(far));
         assert_eq!(big.sources.len(), 2);
         assert!(big.sources[0].range_mm > small.sources[0].range_mm, "{} {}", big.sources[0].range_mm, small.sources[0].range_mm);
         assert!(planed.sources.iter().all(|s| s.over_plane > 0.9), "{:?}", planed.sources);
@@ -916,6 +975,36 @@ mod tests {
         let far = Point::new(30.0, 35.0);
         let (t, q) = (track.at_point(far).unwrap(), pour.at_point(far).unwrap());
         assert!((q - t).abs() < 1.0, "far: pour {q} against track {t}");
+    }
+
+    /// The loop closes through the parts: a tall electrolytic (C1 standing on the board) in place of a chip capacitor raises its part
+    /// of the loop over the board, which adds an upright loop of its leads and body, and the field beside it grows; far from it the
+    /// loop is nearly the same.
+    #[test]
+    fn a_tall_part_closes_its_loop_high_over_the_board() {
+        let map = |fp: &str| {
+            let (mut b, mut i) = loop_board(5.0, false, false);
+            for p in b.pads.iter_mut().filter(|p| p.refdes == "R1") {
+                p.refdes = "C1".into();
+            }
+            for x in i.parts.iter_mut().filter(|p| p.refdes == "R1") {
+                x.refdes = "C1".into();
+            }
+            b.parts.push(Part { refdes: "C1".into(), value: "100u".into(), footprint: fp.into(), pos: Point::new(50.0, 12.5), rot: 0, side: Side::Top });
+            assert!(crate::model3d::part_body_height(&b, &b.parts[0]) > if fp.contains("Radial") { 4.0 } else { 0.0 });
+            noise_map(&b, &i, &spec()).unwrap()
+        };
+        let (chip, tall) = (map("C_0805_2012Metric"), map("CP_Radial_D10.0mm_P5.00mm"));
+        // beside it (just off the can, 10 mm across), on the axis of the upright loop its leads and body make (4.5 mm high, its way at
+        // 2.25 mm: 5 × 2.25 mm against the 40 × 5 mm of the tracks): about 2 dB more (3 dB at 3 mm, 1 dB at 9 mm)
+        let beside = Point::new(56.0, 12.5);
+        let (c, t) = (chip.at_point(beside).unwrap(), tall.at_point(beside).unwrap());
+        assert!(t > c + 1.0, "beside the capacitor: tall {t} against chip {c}");
+        let far = Point::new(20.0, 35.0);
+        let (c, t) = (chip.at_point(far).unwrap(), tall.at_point(far).unwrap());
+        assert!((t - c).abs() < 2.0, "far: tall {t} against chip {c}");
+        // the body is not copper: the nets keep their own length
+        assert_eq!(tall.sources.iter().find(|s| s.net == "A").unwrap().length_mm, chip.sources.iter().find(|s| s.net == "A").unwrap().length_mm);
     }
 
     #[test]

@@ -270,7 +270,7 @@ impl BoardEditor {
                             });
                         }
                     }
-                    ui.label(egui::RichText::new(i18n::tr("目安です: 近くの磁界だけで、部品の本体・ケース・ケーブルは入りません。同じ回路で配置や配線を変えたときの比べに使います")).small().weak());
+                    ui.label(egui::RichText::new(i18n::tr("目安です: 近くの磁界だけで、コイルの漏れ磁束・ケース・ケーブルは入りません (部品の中は本体の高さの半分を通る 1 本の道で見積もります)。同じ回路で配置や配線を変えたときの比べに使います")).small().weak());
                     if let Some(p) = go {
                         self.pan = Vec2::new(p.x as f32, p.y as f32);
                         self.zoom = self.zoom.max(12.0);

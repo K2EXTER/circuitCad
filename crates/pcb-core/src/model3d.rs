@@ -323,6 +323,11 @@ fn style_in(board: &Board, part: &Part) -> (f64, [u8; 3]) {
     }
 }
 
+/// Height of a part's body above the board (mm), without the leads that stick out: the footprint's own height, or the guess by kind.
+pub fn part_body_height(board: &Board, part: &Part) -> f64 {
+    style_in(board, part).0
+}
+
 /// `part_total_height` for a part on a board: the footprint's own height wins over the guess.
 pub fn part_height_on(board: &Board, part: &Part) -> f64 {
     let (h, _) = style_in(board, part);
