@@ -104,6 +104,69 @@ pub fn bundled_parts() -> &'static [PartDef] {
     PARTS.get_or_init(|| Series::bundled().iter().flat_map(|s| s.rows.iter().filter_map(move |r| make(s, r).ok())).collect())
 }
 
+/// One part number of a series' family, as the library card's drum lists it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Member {
+    pub name: String,
+    pub hold: f64,
+    /// The drum's row: "500 mA 16V" (with the height when two rows would read the same: 0ZCM0008FF2G and FA2G).
+    pub label: String,
+}
+
+/// A bundled series as one row of the parts list: its part numbers by hold current.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Family {
+    pub maker: String,
+    pub series: String,
+    /// "復帰形ヒューズ (ポリマー PTC)" or "過電流保護用 PTC サーミスタ (ポジスタ)".
+    pub kind: &'static str,
+    pub size: String,
+    /// The part shown for the series until another is picked: the one in the middle of the hold currents.
+    pub default: String,
+    /// By hold current, then voltage.
+    pub members: Vec<Member>,
+}
+
+/// The bundled series as families (made once).
+pub fn families() -> &'static [Family] {
+    static FAMILIES: std::sync::OnceLock<Vec<Family>> = std::sync::OnceLock::new();
+    FAMILIES.get_or_init(|| {
+        Series::bundled()
+            .iter()
+            .map(|s| {
+                let mut rows: Vec<&Row> = s.rows.iter().collect();
+                rows.sort_by(|a, b| a.hold.total_cmp(&b.hold).then(a.vmax.total_cmp(&b.vmax)).then(a.part.cmp(&b.part)));
+                let base = |r: &Row| format!("{} {}V", amps(r.hold), sig(r.vmax));
+                let members: Vec<Member> = rows
+                    .iter()
+                    .map(|r| {
+                        let twin = rows.iter().any(|o| o.part != r.part && base(o) == base(r));
+                        let label = if twin { format!("{} 高さ{}mm", base(r), sig(r.height)) } else { base(r) };
+                        Member { name: r.part.clone(), hold: r.hold, label }
+                    })
+                    .collect();
+                let kind = if s.kind == "ceramic" { "過電流保護用 PTC サーミスタ (ポジスタ)" } else { "復帰形ヒューズ (ポリマー PTC)" };
+                let maker = if s.maker == "Murata" { "村田製作所".to_string() } else { s.maker.clone() };
+                let default = members.get(members.len() / 2).map(|m| m.name.clone()).unwrap_or_default();
+                Family { maker, series: s.series.clone(), kind, size: s.size.clone(), default, members }
+            })
+            .collect()
+    })
+}
+
+/// The family and member a part name belongs to.
+pub fn member(name: &str) -> Option<(&'static Family, &'static Member)> {
+    static INDEX: std::sync::OnceLock<std::collections::HashMap<String, (usize, usize)>> = std::sync::OnceLock::new();
+    let index = INDEX.get_or_init(|| families().iter().enumerate().flat_map(|(f, x)| x.members.iter().enumerate().map(move |(m, y)| (y.name.clone(), (f, m)))).collect());
+    let &(f, m) = index.get(name)?;
+    Some((&families()[f], &families()[f].members[m]))
+}
+
+/// A hold current as the list shows it ("500 mA", "1.1 A").
+pub fn hold_text(a: f64) -> String {
+    amps(a)
+}
+
 /// Four significant figures, without trailing zeros.
 fn sig(v: f64) -> String {
     if v == 0.0 {
@@ -316,6 +379,27 @@ mod tests {
         assert_eq!(bundled_parts().len(), 127);
         let names: std::collections::HashSet<&str> = bundled_parts().iter().map(|p| p.name.as_str()).collect();
         assert_eq!(names.len(), 127, "part numbers are not repeated");
+    }
+
+    /// Each series is one family whose drum rows all differ (0ZCM0008FF2G and FA2G only by their height), and every part
+    /// is a member of its family.
+    #[test]
+    fn each_series_is_a_family_with_rows_that_read_apart() {
+        assert_eq!(families().len(), BUNDLED.len());
+        for f in families() {
+            let labels: std::collections::HashSet<&str> = f.members.iter().map(|m| m.label.as_str()).collect();
+            assert_eq!(labels.len(), f.members.len(), "{}: two rows read the same", f.series);
+            assert!(f.members.windows(2).all(|w| w[0].hold <= w[1].hold), "{}", f.series);
+            assert!(member(&f.default).is_some(), "{}", f.series);
+        }
+        for p in bundled_parts() {
+            let (f, _) = member(&p.name).unwrap_or_else(|| panic!("{} in no family", p.name));
+            assert!(p.name.starts_with(&f.series), "{}", p.name);
+        }
+        let (_, m) = member("0ZCM0008FA2G").unwrap();
+        assert_eq!(m.label, "80 mA 15V 高さ0.6mm");
+        let (_, m) = member("PRG18BC1R0MM1RB").unwrap();
+        assert_eq!(m.label, "330 mA 6V");
     }
 
     /// The heat node of MF-MSMF150/24X (Bourns), made by hand before this table, comes out the same from its row.
