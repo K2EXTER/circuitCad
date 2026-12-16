@@ -92,6 +92,7 @@ const USB_C: &[Param] = &[
     p("width", "幅 (mm)", 8.94),
     p("height", "高さ (基板の面から、mm)", 3.26),
     p("open", "口の向き (+x なら 1、−x なら −1、+y なら 2、−y なら −2)", -1.0),
+    p("back", "後ろの端がいちばん奥のパッドの中心より後ろに出る長さ (mm。パッドが本体の後ろに出ていれば負)", 1.0),
 ];
 const BATTERY_AA: &[Param] = &[
     p("length", "ホルダの長さ (電池の向き、mm)", 57.2),
@@ -299,15 +300,32 @@ fn pad_box(pads: &[Pad]) -> ([f64; 2], [f64; 2]) {
 
 /// The template's sizes that the part's body outline (`body`, the data sheet's outline drawing) already gives, for those not
 /// `given`: a slide switch's length and depth and where its body sits (the template measures from the middle of the pads' extent,
-/// the outline from the part's origin). Other templates take nothing from it (their bodies are not plain boxes over the pads).
+/// the outline from the part's origin); a USB-C shell's length, width and how far its back end is from the farthest pad. Other
+/// templates take nothing from it (their bodies are not plain boxes over the pads).
 pub fn with_body(t: Template, given: &BTreeMap<String, f64>, body: Option<&crate::body::BodySpec>, pads: &[Pad]) -> BTreeMap<String, f64> {
     let mut out = given.clone();
     let Some(b) = body.filter(|b| b.shape == "rect" && b.w > 0.0 && b.h > 0.0 && !pads.is_empty()) else { return out };
+    let round = |x: f64| (x * 1000.0).round() / 1000.0;
+    if t == Template::UsbC {
+        // the shell's length along the mouth, its width across, and where its back end is from the pads (the template sets the
+        // back by the farthest pad)
+        let Ok(v) = values(t, given) else { return out };
+        let Ok((o, _)) = mouth_axes(v["open"]) else { return out };
+        let (lo, hi) = pad_box(pads);
+        let c = [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0];
+        let u = |x: f64, y: f64| (x - c[0]) * o[0] + (y - c[1]) * o[1];
+        let (len, w) = if o[0] != 0.0 { (b.w, b.h) } else { (b.h, b.w) };
+        let last = pads.iter().map(|p| u(p.pos.x, p.pos.y)).fold(f64::MAX, f64::min);
+        let back = last - (u(b.x, b.y) - len / 2.0);
+        for (k, x) in [("length", len), ("width", w), ("back", round(back))] {
+            out.entry(k.to_string()).or_insert(x);
+        }
+        return out;
+    }
     if t != Template::Slide {
         return out;
     }
     let (lo, hi) = pad_box(pads);
-    let round = |x: f64| (x * 1000.0).round() / 1000.0;
     for (k, x) in [("length", b.w), ("depth", b.h), ("body_x", round(b.x - (lo[0] + hi[0]) / 2.0)), ("body_y", round(b.y - (lo[1] + hi[1]) / 2.0))] {
         out.entry(k.to_string()).or_insert(x);
     }
@@ -495,8 +513,10 @@ pub fn script(t: Template, given: &BTreeMap<String, f64>, pads: &[Pad]) -> Resul
             let (o, across) = mouth_axes(v["open"])?;
             let (lo, hi) = pad_box(pads);
             let c = [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0];
-            // the back of the shell over the far end of the pads, the mouth `len` towards `o`
-            let back_u = pads.iter().map(|p| (p.pos.x - c[0]) * o[0] + (p.pos.y - c[1]) * o[1]).fold(f64::MAX, f64::min) - 1.0;
+            // the back of the shell over the far end of the pads (USB-C: `back` past it, negative when the pads stick out behind the
+            // shell, as HRO TYPE-C-31-M-12's), the mouth `len` towards `o`
+            let back = if t == Template::UsbC { v["back"] } else { 1.0 };
+            let back_u = pads.iter().map(|p| (p.pos.x - c[0]) * o[0] + (p.pos.y - c[1]) * o[1]).fold(f64::MAX, f64::min) - back;
             let at = |u: f64, v: f64| [c[0] + u * o[0] + v * across[0], c[1] + u * o[1] + v * across[1]];
             let span = |u0: f64, u1: f64, v0: f64, v1: f64, z0: f64, z1: f64| {
                 let (a, b) = (at(u0, v0), at(u1, v1));
@@ -789,6 +809,24 @@ mod tests {
 
     fn commands(v: &Value) -> Vec<&str> {
         v.as_array().unwrap().iter().map(|c| c["command"].as_str().unwrap()).collect()
+    }
+
+    /// A USB-C shell from the part's outline (HRO TYPE-C-31-M-12: 8.94 x 7.3 mm on the origin, the signal pads 0.395 mm behind its back
+    /// end): its length along the mouth, width across and a negative `back`; with no outline the template's own sizes stay.
+    #[test]
+    fn a_usb_c_shell_takes_its_box_from_the_outline() {
+        let smd = |x: f64, y: f64| Pad { pin: "A1".into(), pos: Point::new(x, y), shape: PadShape::Rect { w: 0.6, h: 1.45 }, drill: None, slot: 0.0, slot_v: false };
+        let pads = [smd(-3.25, 4.045), smd(3.25, 4.045), hole("SH", -4.32, -1.05, 0.6), hole("SH", 4.32, -1.05, 0.6)];
+        let body = crate::body::BodySpec { shape: "rect".into(), w: 8.94, h: 7.3, x: 0.0, y: 0.0, mark: crate::body::BodyMark::None, mark_pin: String::new(), color_code: None };
+        let given: BTreeMap<String, f64> = [("open".to_string(), -2.0)].into();
+        let d = with_body(Template::UsbC, &given, Some(&body), &pads);
+        assert_eq!((d["length"], d["width"], d["back"]), (7.3, 8.94, -0.395));
+        // the shell sits on the outline (its middle on the origin), not 1 mm behind the pads
+        let s = script(Template::UsbC, &d, &pads).unwrap();
+        let shell = &s.as_array().unwrap().iter().find(|c| c["params"]["name"] == "Shell").unwrap()["params"];
+        let (cx, cy) = (shell["center"][0].as_f64().unwrap(), shell["center"][1].as_f64().unwrap());
+        assert!(cx.abs() < 1e-9 && cy.abs() < 1e-9 && (shell["width"].as_f64().unwrap() - 7.3).abs() < 1e-9, "{shell}");
+        assert!(!with_body(Template::UsbC, &given, None, &pads).contains_key("back"));
     }
 
     /// SolidCraft makes a picture of a board from its STEP (`--ignored`: needs SolidCraft): a PNG of the size asked.

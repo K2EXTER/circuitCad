@@ -1,0 +1,367 @@
+{
+  "name": "USB4115-03-C",
+  "category": "コネクタ",
+  "description": "USB Type-C の受け口 (メス)。GCT USB4115: 縦向き (基板に立てる)、24 ピンの面実装 (USB 3.2 Gen2 まで)、シェルの足 4 本は穴。VBUS は合わせて 5 A まで。USB 3 の 4 組 (TX1±・TX2±・RX1±・RX2±) もピンにある。USB 2.0 だけなら開けておく。差す向きを裏返しても使えるように、データシートの A 側と B 側の同じ役目のパッドを 1 本のピンにまとめてある: GND (A1・A12・B1・B12)、VBUS (A4・A9・B4・B9)、D+ (A6・B6)、D- (A7・B7)。離れた 2 つのパッドは基板の上で線でつなぐ (ラッツネストが出る)。CC1 (A5)・CC2 (B5) はそれぞれ 5.1 kΩ で GND に落とす (これがないと Type-C の充電器は 5 V を出さない。部品を選んで「推奨の周辺部品を置く」で置ける)。SBU1・SBU2 は USB 2.0 では使わない。シェル (SH) は GND につなぐか、1 MΩ と 4.7 nF を並べて GND へ。ランドは GCT の図面の推奨 (KiCad の同じ名前のフットプリントと同じ)。シミュレーションモデルなし (基板設計用)",
+  "datasheet": "https://gct.co/files/drawings/usb4115.pdf",
+  "prefix": "J",
+  "footprint_name": "USB_C_Receptacle_GCT_USB4115_Vertical",
+  "pins": [
+    {
+      "number": "A4",
+      "name": "VBUS",
+      "side": "left"
+    },
+    {
+      "number": "A5",
+      "name": "CC1",
+      "side": "left"
+    },
+    {
+      "number": "B5",
+      "name": "CC2",
+      "side": "left"
+    },
+    {
+      "number": "A6",
+      "name": "D+",
+      "side": "left"
+    },
+    {
+      "number": "A7",
+      "name": "D-",
+      "side": "left"
+    },
+    {
+      "number": "A8",
+      "name": "SBU1",
+      "side": "right"
+    },
+    {
+      "number": "B8",
+      "name": "SBU2",
+      "side": "right"
+    },
+    {
+      "number": "A2",
+      "name": "TX1+",
+      "side": "right"
+    },
+    {
+      "number": "A3",
+      "name": "TX1-",
+      "side": "right"
+    },
+    {
+      "number": "A10",
+      "name": "RX2-",
+      "side": "right"
+    },
+    {
+      "number": "A11",
+      "name": "RX2+",
+      "side": "right"
+    },
+    {
+      "number": "B2",
+      "name": "TX2+",
+      "side": "right"
+    },
+    {
+      "number": "B3",
+      "name": "TX2-",
+      "side": "right"
+    },
+    {
+      "number": "B10",
+      "name": "RX1-",
+      "side": "right"
+    },
+    {
+      "number": "B11",
+      "name": "RX1+",
+      "side": "right"
+    },
+    {
+      "number": "SH",
+      "name": "SHIELD",
+      "side": "right",
+      "gap": 1
+    },
+    {
+      "number": "A1",
+      "name": "GND",
+      "side": "right"
+    }
+  ],
+  "companions": [
+    {
+      "name": "R_CC1",
+      "kind": "R",
+      "value": "5.1k",
+      "pin": "A5",
+      "to": "GND",
+      "note": "CC1 を 5.1 kΩ で GND に (USB の受け側 = 電源をもらう側の印)。Type-C の仕様 (Rd)"
+    },
+    {
+      "name": "R_CC2",
+      "kind": "R",
+      "value": "5.1k",
+      "pin": "B5",
+      "to": "GND",
+      "note": "CC2 も同じく 5.1 kΩ で GND に。2 本とも要る (差す向きで片方だけが使われる)"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "A1",
+        "x": -2.75,
+        "y": 0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A2",
+        "x": -2.25,
+        "y": 0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A3",
+        "x": -1.75,
+        "y": 0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A4",
+        "x": -1.25,
+        "y": 0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A5",
+        "x": -0.75,
+        "y": 0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A6",
+        "x": -0.25,
+        "y": 0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A7",
+        "x": 0.25,
+        "y": 0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A8",
+        "x": 0.75,
+        "y": 0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A4",
+        "x": 1.25,
+        "y": 0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A10",
+        "x": 1.75,
+        "y": 0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A11",
+        "x": 2.25,
+        "y": 0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A1",
+        "x": 2.75,
+        "y": 0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A1",
+        "x": 2.75,
+        "y": -0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "B2",
+        "x": 2.25,
+        "y": -0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "B3",
+        "x": 1.75,
+        "y": -0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A4",
+        "x": 1.25,
+        "y": -0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "B5",
+        "x": 0.75,
+        "y": -0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A6",
+        "x": 0.25,
+        "y": -0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A7",
+        "x": -0.25,
+        "y": -0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "B8",
+        "x": -0.75,
+        "y": -0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A4",
+        "x": -1.25,
+        "y": -0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "B10",
+        "x": -1.75,
+        "y": -0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "B11",
+        "x": -2.25,
+        "y": -0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "A1",
+        "x": -2.75,
+        "y": -0.835,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.85
+      },
+      {
+        "pin": "SH",
+        "x": -2.4,
+        "y": 2.15,
+        "shape": "circle",
+        "w": 1.1,
+        "drill": 0.7
+      },
+      {
+        "pin": "SH",
+        "x": -2.4,
+        "y": -2.15,
+        "shape": "circle",
+        "w": 1.1,
+        "drill": 0.7
+      },
+      {
+        "pin": "SH",
+        "x": 2.4,
+        "y": 2.15,
+        "shape": "circle",
+        "w": 1.1,
+        "drill": 0.7
+      },
+      {
+        "pin": "SH",
+        "x": 2.4,
+        "y": -2.15,
+        "shape": "circle",
+        "w": 1.1,
+        "drill": 0.7
+      }
+    ],
+    "holes": [
+      {
+        "x": -3.75,
+        "y": 0.0,
+        "drill": 0.66
+      },
+      {
+        "x": 3.75,
+        "y": 0.0,
+        "drill": 0.58,
+        "slot": 1.0,
+        "slot_v": false
+      }
+    ]
+  },
+  "height": 9.3,
+  "body": {
+    "shape": "rect",
+    "w": 8.94,
+    "h": 4.3,
+    "x": 0,
+    "y": 0,
+    "mark": "none",
+    "mark_pin": ""
+  }
+}

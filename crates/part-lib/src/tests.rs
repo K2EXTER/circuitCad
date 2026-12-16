@@ -14,6 +14,31 @@ fn bundled_examples_are_valid() {
     }
 }
 
+/// The USB-C receptacles (HRO and GCT): no note at all but USB4085's narrow lead pitch, the two CC resistors to put by them, and
+/// the pads of one role on one pin (GND on four lands of a 16-pin part, or two where A1 and B12 share one).
+#[test]
+fn the_usb_c_receptacles_are_clean_and_ask_for_their_cc_resistors() {
+    let parts = ["TYPE-C-31-M-12", "USB4085-GF-A", "USB4105-GF-A", "USB4110-GF-A", "USB4115-03-C", "USB4125-GF-A", "USB4135-GF-A"];
+    for n in parts {
+        let p = example(n);
+        let issues = p.validate();
+        let fp = p.footprint().unwrap();
+        let tight = fp.tight_pads();
+        if n == "USB4085-GF-A" {
+            // 0.65 mm lands 0.85 mm apart: 0.2 mm of copper between holes, as GCT draws it
+            assert!(tight.iter().all(|t| t.thru && (t.gap - 0.2).abs() < 1e-6), "{tight:?}");
+            assert!(issues.iter().all(|i| !i.error && i.message.contains("銅の間")), "{n}: {issues:?}");
+        } else {
+            assert!(issues.is_empty() && tight.is_empty(), "{n}: {issues:?} {tight:?}");
+        }
+        assert_eq!(p.companions.iter().map(|c| (c.pin.as_str(), c.value.as_str())).collect::<Vec<_>>(), [("A5", "5.1k"), ("B5", "5.1k")], "{n}");
+        let lands = |pin: &str| fp.pads.iter().filter(|q| q.pin == pin).count();
+        let gnd = p.pins.iter().find(|x| x.name == "GND").unwrap();
+        assert_eq!(lands(&gnd.number), if matches!(n, "USB4115-03-C" | "USB4085-GF-A") { 4 } else { 2 }, "{n}");
+        assert!(p.footprint_name.as_deref().unwrap_or("").contains("USB_C"), "{n}: the 3D template finds USB-C by it");
+    }
+}
+
 #[test]
 fn lm358_example_warns_about_unused_pads_only() {
     let issues = example("LM358_SOIC-8").validate();

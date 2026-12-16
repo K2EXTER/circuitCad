@@ -1,0 +1,414 @@
+{
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        8,
+        10
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "5"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "R",
+            "name": "R_CC1",
+            "note": "CC1 を 5.1 kΩ で GND に (USB の受け側 = 電源をもらう側の印)。Type-C の仕様 (Rd)",
+            "pin": "A5",
+            "to": "GND",
+            "value": "5.1k"
+          },
+          {
+            "kind": "R",
+            "name": "R_CC2",
+            "note": "CC2 も同じく 5.1 kΩ で GND に。2 本とも要る (差す向きで片方だけが使われる)",
+            "pin": "B5",
+            "to": "GND",
+            "value": "5.1k"
+          }
+        ],
+        "name": "TYPE-C-31-M-12",
+        "pins": [
+          {
+            "name": "VBUS",
+            "number": "A4",
+            "side": "left"
+          },
+          {
+            "name": "CC1",
+            "number": "A5",
+            "side": "left"
+          },
+          {
+            "name": "CC2",
+            "number": "B5",
+            "side": "left"
+          },
+          {
+            "name": "D+",
+            "number": "A6",
+            "side": "left"
+          },
+          {
+            "name": "D-",
+            "number": "A7",
+            "side": "left"
+          },
+          {
+            "name": "SBU1",
+            "number": "A8",
+            "side": "right"
+          },
+          {
+            "name": "SBU2",
+            "number": "B8",
+            "side": "right"
+          },
+          {
+            "gap": 1,
+            "name": "SHIELD",
+            "number": "SH",
+            "side": "right"
+          },
+          {
+            "name": "GND",
+            "number": "A1",
+            "side": "right"
+          }
+        ],
+        "prefix": "J",
+        "shops": {
+          "lcsc": "C165948"
+        },
+        "sim": null
+      },
+      "footprint": "USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+      "kind": "Custom",
+      "pos": [
+        22,
+        13
+      ],
+      "refdes": "J1",
+      "rot": 0,
+      "value": "TYPE-C-31-M-12"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        38,
+        8
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "5.1k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        52,
+        8
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "5.1k"
+    },
+    {
+      "custom": {
+        "glyph": "resistor",
+        "name": "MF-MSMF150/24X",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "F",
+        "ratings": {
+          "i_max": 1.5,
+          "rows": [
+            {
+              "condition": "23 ℃、30 分で切れない",
+              "name": "保持電流 Ihold",
+              "value": "1.5 A"
+            },
+            {
+              "condition": "23 ℃",
+              "name": "切れる電流 Itrip",
+              "value": "3.0 A"
+            },
+            {
+              "condition": "24 V",
+              "name": "最大電流 Imax",
+              "value": "20 A"
+            },
+            {
+              "condition": "8 A",
+              "name": "切れる時間",
+              "value": "1.5 s 以下"
+            },
+            {
+              "condition": "最小・切れて戻ったあとの最大",
+              "name": "抵抗",
+              "value": "0.03〜0.12 Ω"
+            },
+            {
+              "condition": "typ",
+              "name": "切れているときの電力",
+              "value": "1.0 W"
+            }
+          ],
+          "v_max": 24.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "電源を入れた瞬間 (DC の動作点) は冷えているものとし、熱は時刻 0 から溜まります。",
+            "熱の溜まり (時定数 18.2 s) で、保持電流 1.5 A と切れる電流 3.0 A の間で切れるようにした簡易モデルです。8 A で 1.5 s (表の最大) に合わせ、ほかの電流の切れる時間は時定数の式からの目安です (データシートの「切れる時間と電流」の図とは少しずれます)。",
+            "切れると、電力が 1.0 W 前後になる抵抗 (電圧の 2 乗 ÷ 1.0 W、0.12 Ω 以上) になります。電流を切る (電圧を外す) と冷えて、元の 0.03 Ω に戻ります。",
+            "周囲の温度による保持電流の変化 (高温で小さくなる) と、何度も切れたあとの抵抗の上がりは入っていません。",
+            "最終の確認は、メーカーのデータシートで行ってください。"
+          ],
+          "name": "MF_MSMF150_24X",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Bourns MF-MSMF Series データシートの電気的特性の表 (MF-MSMF150/24X の行) と推奨パッド (Style 2)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt MF_MSMF150_24X a b\n* heat x (volts) builds up from the power the part takes and leaks away (time constant 18.2 s); it trips at x = 1\n* (0.1519 W: between the hold current 1.5 A and the trip current 3.0 A at 0.03 ohm) and resets below x = 0.5\n* (the power taken away); tripped, the resistance rises to keep its power near 1 W (at least 0.12 ohm)\nVs a m DC 0\nB1 m b I=V(m,b)/(0.03+V(q)*(max(0.12,V(m,b)*V(m,b)/1.0)-0.03))\n* cold at the start (the DC operating point is the moment the power comes on): the heat counts from time 0\nBq 0 x I=V(m,b)*I(Vs)*min(time*1e6,1)\nCx x 0 2.765\nRl x 0 6.584\nBs s 0 V=0.75+(V(x)-1)\nBr r 0 V=0.75+(0.5-V(x))*2\nVh hi 0 1\nYlat srlatch q qb 0 hi 60 0.75 0 0 0 s r hi 0 0\n.ends MF_MSMF150_24X"
+        }
+      },
+      "footprint": "Fuse_1812_Bourns_MF-MSMF",
+      "kind": "Custom",
+      "pos": [
+        66,
+        9
+      ],
+      "refdes": "F1",
+      "rot": 0,
+      "value": "MF-MSMF150/24X"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        80,
+        8
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "10u"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        94,
+        8
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        108,
+        8
+      ],
+      "refdes": "D1",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        8,
+        12
+      ],
+      "refdes": "#PWR01",
+      "rot": 0,
+      "value": "GND"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        8,
+        8
+      ],
+      "text": "VBUS"
+    },
+    {
+      "pos": [
+        18,
+        9
+      ],
+      "text": "VBUS"
+    },
+    {
+      "pos": [
+        64,
+        9
+      ],
+      "text": "VBUS"
+    },
+    {
+      "pos": [
+        8,
+        12
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        26,
+        17
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        26,
+        15
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        40,
+        8
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        54,
+        8
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        82,
+        8
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        110,
+        8
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        18,
+        11
+      ],
+      "text": "CC1"
+    },
+    {
+      "pos": [
+        36,
+        8
+      ],
+      "text": "CC1"
+    },
+    {
+      "pos": [
+        18,
+        13
+      ],
+      "text": "CC2"
+    },
+    {
+      "pos": [
+        50,
+        8
+      ],
+      "text": "CC2"
+    },
+    {
+      "pos": [
+        68,
+        9
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        78,
+        8
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        92,
+        8
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        96,
+        8
+      ],
+      "text": "LED"
+    },
+    {
+      "pos": [
+        106,
+        8
+      ],
+      "text": "LED"
+    }
+  ],
+  "layout_version": 1,
+  "no_connects": [
+    [
+      "J1",
+      "A6"
+    ],
+    [
+      "J1",
+      "A7"
+    ],
+    [
+      "J1",
+      "A8"
+    ],
+    [
+      "J1",
+      "B8"
+    ]
+  ],
+  "wires": []
+}
