@@ -51,6 +51,50 @@
       "note": "CC2 も同じく 5.1 kΩ で GND に。2 本とも要る (差す向きで片方だけが使われる)"
     }
   ],
+  "ratings": {
+    "v_max": 48.0,
+    "i_max": 3.0,
+    "t_max": 85.0,
+    "rows": [
+      {
+        "name": "電流 (VBUS)",
+        "value": "3 A",
+        "condition": "VBUS のピン全部で"
+      },
+      {
+        "name": "電流 (GND)",
+        "value": "4.25 A",
+        "condition": "GND のピン全部で"
+      },
+      {
+        "name": "電流 (CC)",
+        "value": "1.25 A",
+        "condition": "A5・B5 のピンごと"
+      },
+      {
+        "name": "接触抵抗",
+        "value": "40 mΩ 以下",
+        "condition": "初め (抜き差しの試験のあとは 50 mΩ 以下)"
+      },
+      {
+        "name": "耐電圧",
+        "value": "100 V AC",
+        "condition": "1 分"
+      },
+      {
+        "name": "絶縁抵抗",
+        "value": "100 MΩ 以上"
+      },
+      {
+        "name": "使える温度",
+        "value": "-30 〜 +85 ℃"
+      },
+      {
+        "name": "抜き差しの回数",
+        "value": "20,000 回"
+      }
+    ]
+  },
   "package": {
     "type": "explicit",
     "pads": [

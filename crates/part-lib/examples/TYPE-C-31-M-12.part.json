@@ -21,6 +21,35 @@
     { "name": "R_CC1", "kind": "R", "value": "5.1k", "pin": "A5", "to": "GND", "note": "CC1 を 5.1 kΩ で GND に (USB の受け側 = 電源をもらう側の印)。Type-C の仕様 (Rd)" },
     { "name": "R_CC2", "kind": "R", "value": "5.1k", "pin": "B5", "to": "GND", "note": "CC2 も同じく 5.1 kΩ で GND に。2 本とも要る (差す向きで片方だけが使われる)" }
   ],
+  "ratings": {
+    "v_max": 20.0,
+    "i_max": 5.0,
+    "t_max": 80.0,
+    "rows": [
+      {
+        "name": "電流",
+        "value": "5 A",
+        "condition": "定格 (データシートはピンごとの内訳なし)"
+      },
+      {
+        "name": "耐電圧",
+        "value": "100 V AC",
+        "condition": "1 分"
+      },
+      {
+        "name": "絶縁抵抗",
+        "value": "100 MΩ 以上"
+      },
+      {
+        "name": "使える温度",
+        "value": "−30 〜 +80 ℃"
+      },
+      {
+        "name": "抜き差しの回数",
+        "value": "10,000 回"
+      }
+    ]
+  },
   "package": {
     "type": "explicit",
     "pads": [
