@@ -1,0 +1,41 @@
+{
+  "maker": "Vishay",
+  "series": "SS32〜SS36",
+  "size": "SMC (DO-214AB)",
+  "datasheet": "https://www.vishay.com/docs/88751/ss32.pdf",
+  "source": "Vishay SS32〜SS36 データシート (Document Number 88751, Revision 23-Apr-2020)",
+  "checked": "2026-12-17",
+  "if_av": 3.0,
+  "ifsm": 100.0,
+  "tj": [-55, 150],
+  "theta_ja": 55.0,
+  "theta_jl": 17.0,
+  "theta_note": "14 × 14 mm の銅箔に実装",
+  "ir_max_ma": 0.5,
+  "footprint": "D_SMC",
+  "pitch": 6.41,
+  "pad_len": 1.72,
+  "pad_width": 3.2,
+  "height": 2.62,
+  "groups": [
+    {
+      "curve": "SS32〜SS34 の実線",
+      "vf_max": 0.5,
+      "ir_100_ma": 20.0,
+      "fit": "SS34_SMC"
+    },
+    {
+      "curve": "SS35・SS36 の破線",
+      "vf_max": 0.75,
+      "ir_100_ma": 10.0,
+      "fit": "SS36_SMC"
+    }
+  ],
+  "rows": [
+    ["SS32", "S2", 20, 0],
+    ["SS33", "S3", 30, 0],
+    ["SS34", "S4", 40, 0],
+    ["SS35", "S5", 50, 1],
+    ["SS36", "S6", 60, 1]
+  ]
+}

@@ -1255,6 +1255,35 @@ fn table_tvs_diodes_clamp_between_their_breakdown_and_clamping_voltages() {
     }
 }
 
+/// The Schottky rectifiers made from the tables (`part_lib::schottky`): at the rated current the drop is within 15 mV of
+/// the 25 °C curve's reading and below the table's maximum, the reverse voltage at the rated VRRM draws less than the
+/// table's maximum leakage, and the 60 V parts drop more than the 40 V ones.
+#[test]
+fn table_schottky_rectifiers_drop_like_their_curves_and_block_reverse() {
+    let diode = |name: &str| part_lib::schottky::bundled_parts().iter().find(|p| p.name == name).unwrap_or_else(|| panic!("no {name}")).clone();
+    let run = |def: &PartDef, volts: f64, ohms: f64| {
+        let pins = &def.sim.as_ref().unwrap().pins;
+        let mut c = Circuit::new();
+        vs(&mut c, "V1", "in", "0", volts);
+        res(&mut c, "R1", "in", "a", ohms);
+        place(&mut c, def, "D1", &[(pins[0].as_str(), "a"), (pins[1].as_str(), "0")]);
+        let r = dc_op(&c).unwrap();
+        (v(&r, "a"), (volts - v(&r, "a")) / ohms)
+    };
+    // (part, rated current, the curve at it, the table's maximum, VRRM, the maximum leakage)
+    for (name, amps, typ, max, vrrm, leak) in [("SS12", 1.0, 0.4194, 0.5, 20.0, 0.2e-3), ("SS16", 1.0, 0.524, 0.75, 60.0, 0.2e-3), ("SS24", 2.0, 0.4308, 0.5, 40.0, 0.4e-3), ("SS26", 2.0, 0.513, 0.7, 60.0, 0.4e-3), ("SS35", 3.0, 0.5378, 0.75, 50.0, 0.5e-3)] {
+        let d = diode(name);
+        // 10 V through (10 V - VF) / IF: about the rated current
+        let (vf, i) = run(&d, 10.0, (10.0 - typ) / amps);
+        assert!((i - amps).abs() < 0.02 * amps && (vf - typ).abs() < 0.015 && vf < max, "{name}: {vf} V at {i} A");
+        let (_, i) = run(&d, -vrrm * 0.99, 1.0);
+        assert!(i.abs() < leak, "{name}: {i} A at {vrrm} V reverse");
+    }
+    let (v40, _) = run(&diode("SS24"), 10.0, 5.0);
+    let (v60, _) = run(&diode("SS26"), 10.0, 5.0);
+    assert!(v60 > v40 + 0.05, "the 60 V part drops more: {v40} V, {v60} V");
+}
+
 /// The USB ESD arrays (`part_lib::esdarray`): a line at 3.3 V draws almost nothing, a line driven to 20 V through 10 ohm
 /// is clamped below the table's clamping voltage at that current, and a line driven to -5 V is held at a diode's drop.
 #[test]

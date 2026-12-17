@@ -1,0 +1,139 @@
+{
+  "maker": "Vishay",
+  "series": "SS22〜SS26",
+  "size": "SMB (DO-214AA)",
+  "datasheet": "https://www.vishay.com/docs/88748/ss22.pdf",
+  "source": "Vishay SS22〜SS26 データシート (Document Number 88748, Revision 23-Apr-2020)",
+  "checked": "2026-12-17",
+  "if_av": 2.0,
+  "ifsm": 75.0,
+  "tj": [-65, 150],
+  "theta_ja": 75.0,
+  "theta_jl": 17.0,
+  "theta_note": "14 × 14 mm の銅箔に実装",
+  "ir_max_ma": 0.4,
+  "footprint": "D_SMB",
+  "pitch": 3.88,
+  "pad_len": 1.72,
+  "pad_width": 2.2,
+  "height": 2.44,
+  "groups": [
+    {
+      "curve": "SS22〜SS24 の実線",
+      "vf_max": 0.5,
+      "ir_100_ma": 10.0,
+      "forward": {
+        "at": "図 3 (順方向の代表特性。SS22〜SS24 の実線) の 25 °C",
+        "points": [
+          [0.015, 0.2407],
+          [0.02, 0.249],
+          [0.05, 0.2757],
+          [0.1, 0.2956],
+          [0.2, 0.3165],
+          [0.3, 0.3317],
+          [0.5, 0.3516],
+          [1.0, 0.3812],
+          [2.0, 0.4308]
+        ]
+      },
+      "hot": {
+        "temp": 150.0,
+        "points": [
+          [0.015, 0.0372],
+          [0.02, 0.0466],
+          [0.05, 0.0772],
+          [0.1, 0.1],
+          [0.2, 0.1313],
+          [0.3, 0.1492],
+          [0.5, 0.1709],
+          [1.0, 0.2208],
+          [2.0, 0.2916]
+        ]
+      },
+      "capacitance": {
+        "at": "図 5 (接合容量の代表特性。SS22〜SS24 の実線)",
+        "points": [
+          [0.4, 4.52e-10],
+          [0.5, 4.27e-10],
+          [0.6, 4.067e-10],
+          [0.8, 3.79e-10],
+          [1, 3.563e-10],
+          [1.5, 3.178e-10],
+          [2, 2.961e-10],
+          [3, 2.572e-10],
+          [4, 2.334e-10],
+          [5, 2.118e-10],
+          [7, 1.906e-10],
+          [10, 1.634e-10],
+          [15, 1.346e-10],
+          [20, 1.179e-10]
+        ]
+      },
+      "remarks": [
+        "forward, hot: Figure 3 drawn at 6 px/pt, each curve followed up from the bottom through the dark runs at least 4 px wide in each pixel row (a straight-line guess across the gaps of a dashed line), placed on the axes by the grid lines (ds grid)",
+        "capacitance: Figure 5, ds trace at the voltages (the solid curve runs from about 0.35 to 25 V)",
+        "the table gives VF max 0.50 V at 2 A for SS22 to SS24 (the curve: 0.43 V typical) and IR max 0.4 mA at the rated voltage"
+      ]
+    },
+    {
+      "curve": "SS25・SS26 の破線",
+      "vf_max": 0.7,
+      "ir_100_ma": 10.0,
+      "forward": {
+        "at": "図 3 (順方向の代表特性。SS25・SS26 の破線) の 25 °C",
+        "points": [
+          [0.015, 0.3218],
+          [0.02, 0.3285],
+          [0.05, 0.3534],
+          [0.1, 0.3694],
+          [0.2, 0.4],
+          [0.5, 0.433],
+          [1.0, 0.46],
+          [1.5, 0.493],
+          [2.0, 0.513]
+        ]
+      },
+      "hot": {
+        "temp": 150.0,
+        "points": [
+          [0.015, 0.1149],
+          [0.02, 0.1258],
+          [0.05, 0.1619],
+          [0.1, 0.1887],
+          [0.2, 0.2207],
+          [0.3, 0.2425],
+          [0.5, 0.2728],
+          [0.889, 0.32]
+        ]
+      },
+      "capacitance": {
+        "at": "図 5 (接合容量の代表特性。SS25・SS26 の破線)",
+        "points": [
+          [0.5, 3.248e-10],
+          [0.8, 2.948e-10],
+          [1, 2.76e-10],
+          [1.5, 2.483e-10],
+          [5, 1.7e-10],
+          [7, 1.516e-10],
+          [10, 1.31e-10],
+          [20, 9.46e-11],
+          [25, 8.43e-11],
+          [50, 5.72e-11]
+        ]
+      },
+      "remarks": [
+        "forward: read as for SS22 to SS24. The dashed 25 C curve runs over the solid -40 C curve from about 0.15 to 1.3 A; there the middle of the two is used. Above, of the two curves between the solid 25 C one and the dashed -40 C one, the one that rises like the solid 25 C curve (0.493 V at 1.5 A, 0.513 V at 2 A) is taken",
+        "hot: the dashed 150 C curve up to 0.9 A",
+        "capacitance: Figure 5, ds trace at the voltages where the dashed curve is drawn (0.5 to 50 V)",
+        "the table gives VF max 0.70 V at 2 A for SS25 and SS26 (the curve: 0.51 V typical)"
+      ]
+    }
+  ],
+  "rows": [
+    ["SS22", "S2", 20, 0],
+    ["SS23", "S3", 30, 0],
+    ["SS24", "S4", 40, 0],
+    ["SS25", "S5", 50, 1],
+    ["SS26", "S6", 60, 1]
+  ]
+}

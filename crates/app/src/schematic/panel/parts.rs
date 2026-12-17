@@ -960,18 +960,19 @@ mod cap_family_tests {
         assert!(!f.caps(low).contains(&big) && cap_family_pick(f, m, &m.size, low, big).is_none(), "the largest capacitance at the highest voltage is not made");
     }
 
-    /// The one-drum series (the resettable fuses Bel Fuse 0ZC… and Murata PRG…, the TVS diodes Bourns SMAJ and SMBJ) are one
-    /// row each, and their card draws with the drum (a fuse's hold current, a TVS's stand-off voltage) in the panel's width.
+    /// The one-drum series (the resettable fuses Bel Fuse 0ZC… and Murata PRG…, the TVS diodes Bourns SMAJ and SMBJ, the
+    /// Schottky rectifiers Vishay SS1x〜SS3x) are one row each, and their card draws with the drum (a fuse's hold current, a
+    /// TVS's stand-off voltage, a rectifier's reverse voltage) in the panel's width.
     #[test]
     fn a_one_drum_series_is_one_row_with_its_drum() {
         let mut e = SchEditor::default();
         let index = LibIndex::new(&e.library, (0, e.library.len()));
         assert!(index.drum_defaults.iter().all(|d| d.is_some()), "every series' default part is in the library");
         let members = e.library.iter().filter(|d| part_lib::drumfam::member(&d.name).is_some()).count();
-        assert_eq!(members, 127 + 2 * (56 + 57));
+        assert_eq!(members, 127 + 2 * (56 + 57) + 15);
         // the members are not plain rows: the list shows one row per series
         assert!(e.library.iter().enumerate().filter(|(_, d)| part_lib::drumfam::member(&d.name).is_some()).all(|(i, _)| index.in_series[i]));
-        for part in ["0ZCJ0050FF2G", "SMAJ12CA"] {
+        for part in ["0ZCJ0050FF2G", "SMAJ12CA", "SS26"] {
             let k = e.library.iter().position(|d| d.name == part).expect("the part");
             e.lib.open = true;
             e.basic_open = false;

@@ -1,0 +1,90 @@
+{
+  "maker": "Vishay",
+  "series": "SS12〜SS16",
+  "size": "SMA (DO-214AC)",
+  "datasheet": "https://www.vishay.com/docs/88746/ss12.pdf",
+  "source": "Vishay SS12〜SS16 データシート (Document Number 88746, Revision 23-Apr-2020)",
+  "checked": "2026-12-17",
+  "if_av": 1.0,
+  "ifsm": 40.0,
+  "tj": [-65, 150],
+  "theta_ja": 88.0,
+  "theta_jl": 28.0,
+  "theta_note": "5 × 5 mm の銅箔に実装",
+  "ir_max_ma": 0.2,
+  "footprint": "D_SMA",
+  "pitch": 4.0,
+  "pad_len": 1.8,
+  "pad_width": 2.0,
+  "height": 2.29,
+  "groups": [
+    {
+      "curve": "SS12〜SS14 の実線",
+      "vf_max": 0.5,
+      "ir_100_ma": 6.0,
+      "fit": "SS14_SMA"
+    },
+    {
+      "curve": "SS15・SS16 の破線",
+      "vf_max": 0.75,
+      "ir_100_ma": 5.0,
+      "forward": {
+        "at": "図 3 (順方向の代表特性。SS15・SS16 の破線) の 25 °C",
+        "points": [
+          [0.015, 0.344],
+          [0.02, 0.353],
+          [0.027, 0.362],
+          [0.0365, 0.371],
+          [0.05, 0.382],
+          [0.2, 0.433],
+          [0.3, 0.445],
+          [0.5, 0.47],
+          [1.0, 0.524]
+        ]
+      },
+      "hot": {
+        "temp": 150.0,
+        "points": [
+          [0.011, 0.129],
+          [0.0149, 0.142],
+          [0.0271, 0.167],
+          [0.0365, 0.179],
+          [0.0492, 0.194],
+          [0.12, 0.234],
+          [0.163, 0.253]
+        ]
+      },
+      "capacitance": {
+        "at": "図 5 (接合容量の代表特性。SS15・SS16 の破線)",
+        "points": [
+          [0.27, 1.938e-10],
+          [0.43, 1.767e-10],
+          [0.68, 1.574e-10],
+          [1.07, 1.374e-10],
+          [1.66, 1.168e-10],
+          [2.54, 9.8e-11],
+          [3.8, 8.23e-11],
+          [5.78, 6.82e-11],
+          [8.61, 5.66e-11],
+          [12.7, 4.63e-11],
+          [18.6, 3.75e-11],
+          [27.3, 3.02e-11],
+          [39.8, 2.38e-11]
+        ]
+      },
+      "remarks": [
+        "forward: Figure 3 drawn at 6 px/pt, the dark runs at least 4 px wide in each pixel row (the curves; the grid and the arrows are thinner), placed on the axes by the grid lines (ds grid). At 25 C the dashed curve runs over the solid -40 C curve from about 0.12 to 0.7 A; there the middle of the two is used. At 1 A the four curves left of 0.45 V are told apart by their slope: the dashed 25 C one rises like the solid 25 C one (0.497 and 0.524 V at 1 A: 0.524)",
+        "hot: the dashed 150 C curve up to 0.16 A (above, the arrows of the 150 C label cross it)",
+        "capacitance: Figure 5, the dashed curve followed from 1 V (ds trace follow=1:138), 0.27 to 40 V",
+        "the table gives VF max 0.75 V at 1 A for SS15 and SS16 (the curve: 0.52 V typical) and IR max 0.2 mA at the rated voltage"
+      ]
+    }
+  ],
+  "rows": [
+    ["SS12", "S2", 20, 0],
+    ["SS13", "S3", 30, 0],
+    ["SS14", "S4", 40, 0],
+    ["SS15", "S5", 50, 1],
+    ["SS16", "S6", 60, 1]
+  ]
+}
