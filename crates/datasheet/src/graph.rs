@@ -450,15 +450,97 @@ pub fn trace_pale(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip
     }
 }
 
+/// A followed curve and the stretches where it could not be told apart from another line: there its line ran into
+/// another one (two curves drawn over each other, a curve through a label's arrowhead), the run of ink was wider than
+/// the curve's own stroke, and the trace went on along its slope so far. The path has no points inside such a
+/// stretch; each is given by the last point before it and the first after it (page points).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Trace {
+    pub path: Vec<(f32, f32)>,
+    pub merged: Vec<((f32, f32), (f32, f32))>,
+    /// Where the line changes between dashed and solid (page points): a dashed curve that ran into a solid one (or the
+    /// other way round) and went on along it, which a trace cannot tell from the curve itself bending.
+    pub style_changes: Vec<(f32, f32)>,
+}
+
+/// [`trace_curve_of`] with the stretches where the curve ran together with another line ([`Trace::merged`]): where its
+/// reading is a guess along the slope, to look at on the page.
+pub fn trace_curve_report(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip: &[crate::Rect], colour: Colour) -> Trace {
+    trace_full(img, px_per_pt, seed, skip, colour)
+}
+
 fn trace_with(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip: &[crate::Rect], given: Colour) -> Vec<(f32, f32)> {
+    trace_full(img, px_per_pt, seed, skip, given).path
+}
+
+fn trace_full(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip: &[crate::Rect], given: Colour) -> Trace {
     let (sx, found) = crossings(img, px_per_pt, seed.0, seed.1 - 6.0, seed.1 + 6.0, skip, false, false, given, true);
-    let Some(sy) = found.into_iter().map(|r| (r.0 + r.1) / 2.0).min_by(|a, b| (a - seed.1).abs().total_cmp(&(b - seed.1).abs())) else { return vec![] };
+    let Some(run) = found.into_iter().min_by(|a, b| ((a.0 + a.1) / 2.0 - seed.1).abs().total_cmp(&((b.0 + b.1) / 2.0 - seed.1).abs())) else { return Trace::default() };
+    let sy = (run.0 + run.1) / 2.0;
     let colour = if given == Colour::Any { colour_at(img, px_per_pt, sx, sy) } else { given };
-    let mut left = follow(img, px_per_pt, (sx, sy), -1.0, skip, colour);
-    left.reverse();
-    left.push((sx, sy));
-    left.extend(follow(img, px_per_pt, (sx, sy), 1.0, skip, colour));
-    left
+    // a steep curve at the seed (its run down the column much longer than across the row) is followed up and down
+    let across = crossings(img, px_per_pt, sy, sx - 6.0, sx + 6.0, skip, true, true, colour, false).1.into_iter().find(|r| r.0 - 0.5 <= sx && sx <= r.1 + 0.5).map_or(f32::MAX, |r| r.1 - r.0);
+    let steep = run.1 - run.0 > 2.0 * across + 1.0 / px_per_pt;
+    let (mut a, mut merged, mut ga) = follow(img, px_per_pt, (sx, sy), -1.0, steep, skip, colour);
+    let (b, m, gb) = follow(img, px_per_pt, (sx, sy), 1.0, steep, skip, colour);
+    // (a gap belongs to the point next to it on one side or the other: half a point does not matter here)
+    a.reverse();
+    ga.reverse();
+    a.push((sx, sy));
+    ga.push(false);
+    a.extend(b);
+    ga.extend(gb);
+    merged.extend(m);
+    // left to right by its ends (a steep start went up first)
+    if a.first().zip(a.last()).is_some_and(|(f, l)| f.0 > l.0 || (f.0 == l.0 && f.1 < l.1)) {
+        a.reverse();
+        ga.reverse();
+    }
+    let style_changes = style_changes(&a, &ga);
+    let mut merged: Vec<_> = merged.into_iter().map(|(p, q)| if p.0 > q.0 { (q, p) } else { (p, q) }).collect();
+    merged.sort_by(|p, q| p.0.0.total_cmp(&q.0.0));
+    Trace { path: a, merged, style_changes }
+}
+
+/// Where a path changes between dashed and solid: `gapped[i]` says there was no ink just before point i. Gaps less
+/// than 10 points apart, three or more, make a dashed stretch (from 5 points before its first gap to 5 after its last);
+/// the rest is solid. A change is where a dashed stretch meets a solid one of 15 points or more.
+fn style_changes(path: &[(f32, f32)], gapped: &[bool]) -> Vec<(f32, f32)> {
+    let mut s = vec![0.0f32];
+    for w in path.windows(2) {
+        s.push(s[s.len() - 1] + ((w[1].0 - w[0].0).powi(2) + (w[1].1 - w[0].1).powi(2)).sqrt());
+    }
+    let total = s.last().copied().unwrap_or(0.0);
+    let gaps: Vec<f32> = s.iter().zip(gapped).filter(|(_, g)| **g).map(|(s, _)| *s).collect();
+    // the dashed stretches along the path (from, to)
+    let mut dashed: Vec<(f32, f32, usize)> = vec![];
+    for &g in &gaps {
+        match dashed.last_mut() {
+            Some(d) if g - d.1 < 10.0 => {
+                d.1 = g;
+                d.2 += 1;
+            }
+            _ => dashed.push((g, g, 1)),
+        }
+    }
+    let dashed: Vec<(f32, f32)> = dashed.into_iter().filter(|d| d.2 >= 3).map(|d| ((d.0 - 5.0).max(0.0), (d.1 + 5.0).min(total))).collect();
+    let at = |d: f32| {
+        let i = s.partition_point(|&x| x < d).min(path.len().saturating_sub(1));
+        path[i]
+    };
+    let mut out = vec![];
+    for (i, d) in dashed.iter().enumerate() {
+        // the solid stretch before and after it
+        let before = d.0 - if i == 0 { 0.0 } else { dashed[i - 1].1 };
+        let after = if i + 1 < dashed.len() { dashed[i + 1].0 } else { total } - d.1;
+        if before >= 15.0 {
+            out.push(at(d.0));
+        }
+        if after >= 15.0 {
+            out.push(at(d.1));
+        }
+    }
+    out
 }
 
 /// The colour of the curve at page point (x, y): its darkest or most coloured pixel within a pixel around.
@@ -472,91 +554,171 @@ fn colour_at(img: &crate::PageImage, px_per_pt: f32, x: f32, y: f32) -> Colour {
     best.map_or(Colour::Any, |c| Colour::Like([c[0] as u8, c[1] as u8, c[2] as u8]))
 }
 
-/// How far ink of `colour` runs along the pixel row at page point (x, y), both ways together (page points; gaps of 2
-/// pixels allowed), up to `cap` points each way.
-fn row_extent(img: &crate::PageImage, px_per_pt: f32, x: f32, y: f32, colour: Colour, cap: f32) -> f32 {
+/// How far ink of `colour` runs along the pixel row (or column, `vertical`) through page point (x, y), both ways
+/// together (page points; gaps of 2 pixels allowed), up to `cap` points each way.
+fn line_extent(img: &crate::PageImage, px_per_pt: f32, x: f32, y: f32, colour: Colour, cap: f32, vertical: bool) -> f32 {
     let (cx, cy, cap) = ((x * px_per_pt).round() as i64, (y * px_per_pt).round() as i64, (cap * px_per_pt) as i64);
     let reach = |dir: i64| {
-        let (mut l, mut gap) = (cx, 0);
-        while gap <= 2 && (l - cx).abs() <= cap {
+        let (mut l, mut gap) = (0i64, 0);
+        while gap <= 2 && l.abs() <= cap {
             l += dir;
-            gap = if ink_of(img, l, cy, colour) { 0 } else { gap + 1 };
+            let hit = if vertical { ink_of(img, cx, cy + l, colour) } else { ink_of(img, cx + l, cy, colour) };
+            gap = if hit { 0 } else { gap + 1 };
         }
-        (l - cx).abs() - gap as i64
+        l.abs() - gap as i64
     };
     (reach(-1) + reach(1)) as f32 / px_per_pt
 }
 
-/// One side of [`trace_curve`]: from `start` towards `dir` (+1 right, -1 left), not including `start`.
-fn follow(img: &crate::PageImage, px_per_pt: f32, start: (f32, f32), dir: f32, skip: &[crate::Rect], colour: Colour) -> Vec<(f32, f32)> {
+/// One side of [`trace_curve`]: from `start`, not including it, towards `dir` along x (+1 right, -1 left), or along y
+/// when `steep` (+1 down). The curve is followed in steps of half a point along whichever axis it runs more along
+/// (a diode's forward curve stands nearly upright at the bottom and leans over at the top): each step scans across
+/// the curve around the place its slope so far predicts. A run much thinner than the curve's own stroke (a label's
+/// arrow, a hairline) is not the curve; a gap (a dashed curve) is crossed along the slope for up to 6 points; a run
+/// much wider than the stroke (another curve over this one) is crossed along the slope for up to 40 points, as long as
+/// it covers the prediction, and returned as a merged stretch.
+fn follow(img: &crate::PageImage, px_per_pt: f32, start: (f32, f32), dir: f32, steep: bool, skip: &[crate::Rect], colour: Colour) -> (Vec<(f32, f32)>, Vec<((f32, f32), (f32, f32))>, Vec<bool>) {
     const STEP: f32 = 0.5;
     const MAX_GAP: f32 = 6.0;
-    // a row of the curve's colour this long is a frame or grid line, not the curve
+    const MAX_MERGED: f32 = 40.0;
+    // a line of the curve's colour this long is a frame or grid line, not the curve
     const FRAME: f32 = 100.0;
-    let page_w = img.width as f32 / px_per_pt;
-    let (mut x, mut y, mut slope) = (start.0, start.1, None::<f32>);
-    let mut probe = x;
+    let (page_w, page_h) = (img.width as f32 / px_per_pt, img.height as f32 / px_per_pt);
+    // (u, v): along the steps and across them; (x, y) when flat, (y, x) when steep
+    let mut steep = steep;
+    let uv = |p: (f32, f32), steep: bool| if steep { (p.1, p.0) } else { p };
+    let xy = |u: f32, v: f32, steep: bool| if steep { (v, u) } else { (u, v) };
+    let (mut du, mut slope) = (dir, None::<f32>);
+    let (mut lu, mut lv) = uv(start, steep);
+    let mut probe = lu;
     let mut out: Vec<(f32, f32)> = vec![];
+    let mut merged_spans = vec![];
+    // per point: was there no ink just before it (a gap of a dashed line, not a stretch run together with another)
+    let mut gapped: Vec<bool> = vec![];
+    let mut gap_now = false;
+    let mut merged_from: Option<(f32, f32)> = None;
     let mut on_line = 0;
-    // the curve's own stroke across it (page points), from the runs taken so far: a run much thicker than the stroke
-    // at the slope is where another curve runs into this one
+    // the way the trace goes over its last 4 points (page x, y)
+    let mut heading: Option<(f32, f32)> = None;
+    // the curve's own stroke across it (page points), from the runs taken so far
     let mut strokes: Vec<f32> = vec![];
+    let px = 1.0 / px_per_pt;
     loop {
-        probe += dir * STEP;
-        if probe < 0.0 || probe > page_w {
+        probe += du * STEP;
+        let limit = if steep { page_h } else { page_w };
+        if probe < 0.0 || probe > limit {
             break;
         }
         let s = slope.unwrap_or(0.0);
-        let pred = y + s * (probe - x);
-        // wide enough for the step's rise on a steep stretch, and for the first step (no slope known yet)
-        let w = (3.0 + s.abs() * (probe - x).abs() * 2.0).min(40.0) + if slope.is_none() { 3.0 } else { 0.0 };
-        let (_, found) = crossings(img, px_per_pt, probe, pred - w, pred + w, skip, false, false, colour, false);
-        let dist = |r: &(f32, f32)| if r.0 <= pred && pred <= r.1 { 0.0 } else { (r.0 - pred).abs().min((r.1 - pred).abs()) };
-        let near = found.into_iter().min_by(|a, b| dist(a).total_cmp(&dist(b)));
-        let px = 1.0 / px_per_pt;
-        // a run filling the whole window says nothing about where the curve is (a steep stretch, a vertical grid line)
-        let fills = |r: &(f32, f32)| r.0 <= pred - w + px && r.1 >= pred + w - px;
-        // nor does a run of this curve merged with another one crossing it: go on as predicted through it
+        let pred = lv + s * (probe - lu);
+        // wide enough for the step's rise on a slanting stretch, and for the first step (no slope known yet)
+        let w = (3.0 + s.abs() * (probe - lu).abs() * 2.0).min(40.0) + if slope.is_none() { 3.0 } else { 0.0 };
+        let scan = |keep_thin: bool| crossings(img, px_per_pt, probe, pred - w, pred + w, skip, steep, keep_thin, colour, false).1;
+        // a steep stretch that is thin and nearly upright for 15 points looks like a grid line to the scan: looked for
+        // again keeping thin lines
+        let mut found = scan(false);
+        if found.is_empty() {
+            found = scan(true);
+        }
         let stroke = {
             let mut t = strokes.clone();
             t.sort_by(f32::total_cmp);
-            t.get(t.len() / 2).copied()
+            (t.len() >= 5).then(|| t[t.len() / 2])
         };
-        let merged = |r: &(f32, f32)| slope.is_some() && stroke.is_some_and(|t| r.1 - r.0 > 2.0 * t * (1.0 + s * s).sqrt() + 2.0 * px);
-        let Some(run) = near.filter(|r| !fills(r) && !merged(r)) else {
-            if (probe - x).abs() > MAX_GAP {
+        let norm = (1.0 + s * s).sqrt();
+        // a run much thinner than the stroke: an arrow or a hairline crossing, not this curve
+        let thin = |r: &(f32, f32)| stroke.is_some_and(|t| t > 3.0 * px && (r.1 - r.0 + px) * 2.2 < t * norm);
+        let dist = |r: &(f32, f32)| if r.0 <= pred && pred <= r.1 { 0.0 } else { (r.0 - pred).abs().min((r.1 - pred).abs()) };
+        // once the curve's slope and stroke are known, a run off the prediction by more than about a stroke is another
+        // line beside it (the next curve, seen through a gap of a dashed one), not this one; the further the trace has
+        // gone without ink, the more room
+        let off = |r: &(f32, f32)| slope.is_some() && stroke.is_some_and(|t| dist(r) > 0.75 * t * norm + 0.5 + 0.15 * (probe - lu).abs());
+        let near = found.iter().copied().filter(|r| !thin(r) && !off(r)).min_by(|a, b| dist(a).total_cmp(&dist(b)));
+        // a run filling the whole window says nothing about where the curve is (a steep stretch, a grid line along it)
+        let fills = |r: &(f32, f32)| r.0 <= pred - w + px && r.1 >= pred + w - px;
+        // a run wider than the stroke: this curve and another line running into it (a crossing, an arrowhead on it, two
+        // curves drawn over each other). Where the curve is in it cannot be told: the trace goes on as predicted
+        let tn = stroke.map(|t| t * norm);
+        let wide = |r: &(f32, f32)| slope.is_some() && tn.is_some_and(|tn| r.1 - r.0 > 1.4 * tn + 2.0 * px);
+        let Some(run) = near.filter(|r| !fills(r) && !wide(r)) else {
+            let riding = near.is_some_and(|r| fills(&r) || wide(&r));
+            if riding && merged_from.is_none() && !out.is_empty() {
+                merged_from = Some(xy(lu, lv, steep));
+            }
+            let gap = (probe - lu).abs();
+            gap_now |= !riding && near.is_none();
+            if gap > if riding { MAX_MERGED } else { MAX_GAP } {
                 break;
             }
             continue;
         };
-        let ny = (run.0 + run.1) / 2.0;
-        // the rows within a point of the centre: a curve merged into the frame has its centre beside the frame's row
-        let along_line = (-2..=2).any(|d| row_extent(img, px_per_pt, probe, ny + d as f32 * 0.5, colour, FRAME) >= FRAME);
+        let nv = (run.0 + run.1) / 2.0;
+        // the lines within a point of the centre: a curve merged into the frame has its centre beside the frame's line
+        let (fx, fy) = xy(probe, nv, steep);
+        let along_line = (-2..=2).any(|d| {
+            let (ox, oy) = if steep { (fx + d as f32 * 0.5, fy) } else { (fx, fy + d as f32 * 0.5) };
+            line_extent(img, px_per_pt, ox, oy, colour, FRAME, steep) >= FRAME
+        });
         if along_line {
             on_line += 1;
             // ran into the frame (4 points along it; a curve crossing a black grid line leaves it sooner): drop the
             // points already taken on it
             if on_line as f32 * STEP >= 4.0 {
                 out.truncate(out.len().saturating_sub(on_line - 1));
+                gapped.truncate(out.len());
                 break;
             }
         } else {
             on_line = 0;
         }
-        (x, y) = (probe, ny);
-        out.push((x, y));
-        strokes.push((run.1 - run.0 + px) / (1.0 + s * s).sqrt());
+        let p = xy(probe, nv, steep);
+        // a reading that would take the trace back the way it came (an arrowhead or a label's leader beside a gap of a
+        // dashed curve) is not the curve: crossed like a gap
+        if let Some(h) = heading {
+            let back = out.iter().rev().find(|q| ((q.0 - p.0).powi(2) + (q.1 - p.1).powi(2)).sqrt() >= 2.0).copied().unwrap_or(start);
+            let (dx, dy) = (p.0 - back.0, p.1 - back.1);
+            if dx * h.0 + dy * h.1 < 0.0 {
+                if (probe - lu).abs() > MAX_GAP {
+                    break;
+                }
+                continue;
+            }
+        }
+        (lu, lv) = (probe, nv);
+        // a stretch run together with another line, longer than a crossing
+        if let Some(from) = merged_from.take() {
+            if ((from.0 - p.0).powi(2) + (from.1 - p.1).powi(2)).sqrt() > 3.0 {
+                merged_spans.push((from, p));
+            }
+        }
+        out.push(p);
+        gapped.push(std::mem::take(&mut gap_now));
+        strokes.push((run.1 - run.0 + px) / norm);
         if strokes.len() > 40 {
             strokes.remove(0);
         }
         // the slope over the last 4 points of the path: where two curves run together for a moment (their runs merge
         // into one), the centre wanders, and a slope from the last step alone would take the other curve's way
-        let back = out.iter().rev().find(|p| (p.0 - x).abs() >= 4.0).copied().unwrap_or(start);
-        if (back.0 - x).abs() > 0.1 {
-            slope = Some(((y - back.1) / (x - back.0)).clamp(-20.0, 20.0));
+        let (x, y) = p;
+        let back = out.iter().rev().find(|q| ((q.0 - x).powi(2) + (q.1 - y).powi(2)).sqrt() >= 4.0).copied().unwrap_or(start);
+        let (dx, dy) = (x - back.0, y - back.1);
+        if dx.abs().max(dy.abs()) > 0.1 {
+            // the axis it runs more along: switched with a margin, so a 45° stretch does not flip at every step
+            // (the stroke is measured across the curve, so it carries over)
+            if !steep && dy.abs() > 1.5 * dx.abs() {
+                steep = true;
+            } else if steep && dx.abs() > 1.5 * dy.abs() {
+                steep = false;
+            }
+            heading = Some((dx, dy));
+            let (pu, pv) = uv((dx, dy), steep);
+            du = pu.signum();
+            (lu, lv) = uv(p, steep);
+            probe = lu;
+            slope = Some((pv / pu).clamp(-20.0, 20.0));
         }
     }
-    out
+    (out, merged_spans, gapped)
 }
 
 /// `n` points spread evenly along a path (by its length on the page, so a steep stretch gets its share), the ends
@@ -581,6 +743,352 @@ pub fn spread_along(path: &[(f32, f32)], n: usize) -> Vec<(f32, f32)> {
         out.push((path[j].0 + f * (path[j + 1].0 - path[j].0), path[j].1 + f * (path[j + 1].1 - path[j].1)));
     }
     out
+}
+
+/// A smooth curve through `knots` (page points: the two ends, and any points between), each piece a cubic Hermite
+/// curve whose tangent at a knot (its direction and length) is half the step from the knot before to the one after
+/// (Catmull-Rom); `per` points on each piece, the last knot included.
+pub fn hermite(knots: &[(f32, f32)], per: usize) -> Vec<(f32, f32)> {
+    if knots.len() < 2 {
+        return knots.to_vec();
+    }
+    let n = knots.len();
+    let tangent = |i: usize| {
+        let (a, b) = (knots[i.saturating_sub(1)], knots[(i + 1).min(n - 1)]);
+        let s = if i == 0 || i == n - 1 { 1.0 } else { 0.5 };
+        ((b.0 - a.0) * s, (b.1 - a.1) * s)
+    };
+    let mut out = vec![];
+    for i in 0..n - 1 {
+        let (p0, p1, m0, m1) = (knots[i], knots[i + 1], tangent(i), tangent(i + 1));
+        for j in 0..per {
+            let t = j as f32 / per as f32;
+            let (t2, t3) = (t * t, t * t * t);
+            let (h00, h10, h01, h11) = (2.0 * t3 - 3.0 * t2 + 1.0, t3 - 2.0 * t2 + t, -2.0 * t3 + 3.0 * t2, t3 - t2);
+            out.push((h00 * p0.0 + h10 * m0.0 + h01 * p1.0 + h11 * m1.0, h00 * p0.1 + h10 * m0.1 + h01 * p1.1 + h11 * m1.1));
+        }
+    }
+    out.push(knots[n - 1]);
+    out
+}
+
+/// The share of ink (of `colour`) in squares of the page picture, quickly: a running sum over a box of it.
+struct InkSum {
+    x0: i64,
+    y0: i64,
+    w: usize,
+    h: usize,
+    sum: Vec<u32>,
+}
+
+impl InkSum {
+    fn new(img: &crate::PageImage, b: (i64, i64, i64, i64), colour: Colour) -> Self {
+        let (x0, y0) = (b.0.max(0), b.1.max(0));
+        let (x1, y1) = (b.2.min(img.width as i64), b.3.min(img.height as i64));
+        let (w, h) = ((x1 - x0).max(0) as usize, (y1 - y0).max(0) as usize);
+        let mut sum = vec![0u32; (w + 1) * (h + 1)];
+        for y in 0..h {
+            let mut row = 0;
+            for x in 0..w {
+                row += ink_of(img, x0 + x as i64, y0 + y as i64, colour) as u32;
+                sum[(y + 1) * (w + 1) + x + 1] = sum[y * (w + 1) + x + 1] + row;
+            }
+        }
+        InkSum { x0, y0, w, h, sum }
+    }
+
+    /// Share of ink in the square of half side `r` pixels around pixel (x, y).
+    fn share(&self, x: f32, y: f32, r: i64) -> f32 {
+        // pixel j covers [j, j + 1)
+        let (cx, cy) = (x.floor() as i64 - self.x0, y.floor() as i64 - self.y0);
+        let cl = |v: i64, m: usize| v.clamp(0, m as i64) as usize;
+        let (a, b) = (cl(cx - r, self.w), cl(cx + r + 1, self.w));
+        let (c, d) = (cl(cy - r, self.h), cl(cy + r + 1, self.h));
+        let s = |x: usize, y: usize| self.sum[y * (self.w + 1) + x] as i64;
+        let ink = s(b, d) - s(a, d) - s(b, c) + s(a, c);
+        ink as f32 / ((2 * r + 1) * (2 * r + 1)) as f32
+    }
+}
+
+/// [`hermite`] with the tangent at each knot given (its direction and length, page points per piece).
+pub fn hermite_with(knots: &[(f32, f32)], tangents: &[(f32, f32)], per: usize) -> Vec<(f32, f32)> {
+    let mut out = vec![];
+    for i in 0..knots.len().saturating_sub(1) {
+        let (p0, p1, m0, m1) = (knots[i], knots[i + 1], tangents[i], tangents[i + 1]);
+        for j in 0..per {
+            let t = j as f32 / per as f32;
+            let (t2, t3) = (t * t, t * t * t);
+            let (h00, h10, h01, h11) = (2.0 * t3 - 3.0 * t2 + 1.0, t3 - 2.0 * t2 + t, -2.0 * t3 + 3.0 * t2, t3 - t2);
+            out.push((h00 * p0.0 + h10 * m0.0 + h01 * p1.0 + h11 * m1.0, h00 * p0.1 + h10 * m0.1 + h01 * p1.1 + h11 * m1.1));
+        }
+    }
+    out.extend(knots.last());
+    out
+}
+
+/// A smooth curve laid on the ink of a curve of the picture, from a few rough `knots` (page points: the two ends and
+/// any points between, by hand or from a trace). Through each knot the curve has a tangent vector; the curve between
+/// two knots is the cubic [`hermite_with`] of their positions and vectors. Knot by knot, its position across the
+/// curve, its vector's direction and its length are moved to where the two pieces beside it lie most on ink. A piece
+/// that lies on ink less than 6 tenths as much as the middle one (a sharp corner of a curve drawn as straight lines)
+/// gets a knot in its middle, and is fitted again (twice at most). With few knots, each piece is pulled by the ink along all its length: gaps of a dashed curve,
+/// a line crossing it and an arrowhead beside it each pull at a short stretch of it only.
+///
+/// `reach`: how far off (points) the rough knots may be: 4 for points placed by eye, 1 for a trace. Each knot is
+/// first put on the nearest ink within that (the middle of the stroke there), and from there moves a point at most:
+/// which line a knot is on is decided by nearness, not by ink, which would pull a dashed curve over to a solid line
+/// beside it (more ink) when the knot is a little off. A knot in a gap of a dashed curve, with no ink near, stays.
+pub fn fit_curve(img: &crate::PageImage, px_per_pt: f32, knots: &[(f32, f32)], colour: Colour, reach: f32) -> Vec<(f32, f32)> {
+    fit_from(img, px_per_pt, knots, None, colour, reach)
+}
+
+/// A trace laid again as one smooth curve on the ink ([`fit_curve`]), with few knots: the shape first from the trace
+/// itself, its two ends and the vectors there that bring the curve between them nearest to the trace (least squares);
+/// where the trace is more than 3 points off that, a knot at the point furthest off, and the same on each side (5 knots
+/// at most: a curve of a data sheet bends once or twice). Then
+/// the knots and vectors are moved onto the ink, a point at most: a stretch where the trace went astray (onto an
+/// arrowhead, along the edge of a crossing line) does not bend the curve, which holds its shape from the rest.
+pub fn fit_trace(img: &crate::PageImage, px_per_pt: f32, path: &[(f32, f32)], colour: Colour) -> Vec<(f32, f32)> {
+    if path.len() < 3 {
+        return path.to_vec();
+    }
+    let mut cuts = vec![0, path.len() - 1];
+    loop {
+        let mut worst: Option<(f32, usize)> = None;
+        for w in cuts.windows(2) {
+            let (_, dev) = hermite_through(&path[w[0]..=w[1]]);
+            if let Some((d, j)) = dev
+                && d > 3.0
+                && j > 0
+                && j < w[1] - w[0]
+                && worst.is_none_or(|x| d > x.0)
+            {
+                worst = Some((d, w[0] + j));
+            }
+        }
+        match worst {
+            Some((_, j)) if cuts.len() < 5 => {
+                cuts.push(j);
+                cuts.sort();
+            }
+            _ => break,
+        }
+    }
+    let knots: Vec<(f32, f32)> = cuts.iter().map(|&i| path[i]).collect();
+    // the vector at each knot: from the pieces beside it (the mean where there are two)
+    let mut m = vec![(0.0f32, 0.0f32); knots.len()];
+    let mut count = vec![0.0f32; knots.len()];
+    for (i, w) in cuts.windows(2).enumerate() {
+        let (ms, _) = hermite_through(&path[w[0]..=w[1]]);
+        for (j, v) in [(i, ms.0), (i + 1, ms.1)] {
+            m[j] = (m[j].0 + v.0, m[j].1 + v.1);
+            count[j] += 1.0;
+        }
+    }
+    let m: Vec<(f32, f32)> = m.iter().zip(&count).map(|(v, c)| (v.0 / c, v.1 / c)).collect();
+    fit_from(img, px_per_pt, &knots, Some(&m), colour, 1.0)
+}
+
+/// The nearest ink of `colour` to pixel point `q` within `reach` points, put in the middle of its stroke: the mean of
+/// the ink in a square of 1 point around the nearest ink pixel (in pixels). None when there is no ink that near.
+fn snap_to_ink(img: &crate::PageImage, k: f32, q: (f32, f32), reach: f32, colour: Colour) -> Option<(f32, f32)> {
+    let r = (reach * k).ceil() as i64;
+    let (cx, cy) = (q.0.floor() as i64, q.1.floor() as i64);
+    let mut best: Option<(f32, i64, i64)> = None;
+    for y in cy - r..=cy + r {
+        for x in cx - r..=cx + r {
+            let d = ((x as f32 + 0.5 - q.0).powi(2) + (y as f32 + 0.5 - q.1).powi(2)).sqrt();
+            if d <= reach * k && best.is_none_or(|b| d < b.0) && ink_of(img, x, y, colour) {
+                best = Some((d, x, y));
+            }
+        }
+    }
+    let (_, bx, by) = best?;
+    let h = (k.round() as i64).max(1);
+    let (mut sx, mut sy, mut n) = (0.0f32, 0.0f32, 0.0f32);
+    for y in by - h..=by + h {
+        for x in bx - h..=bx + h {
+            if ink_of(img, x, y, colour) {
+                sx += x as f32 + 0.5;
+                sy += y as f32 + 0.5;
+                n += 1.0;
+            }
+        }
+    }
+    Some((sx / n, sy / n))
+}
+
+/// The vectors at the two ends of `path` (page points) that bring the [`hermite_with`] piece between its ends nearest
+/// to it (least squares, the path's points spread by their length along it), and how far off the furthest point of
+/// the path is, with its index.
+fn hermite_through(path: &[(f32, f32)]) -> (((f32, f32), (f32, f32)), Option<(f32, usize)>) {
+    let (p0, p1) = (path[0], path[path.len() - 1]);
+    let mut s = vec![0.0f32];
+    for w in path.windows(2) {
+        s.push(s[s.len() - 1] + (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1));
+    }
+    let total = s[s.len() - 1].max(1e-6);
+    let basis = |t: f32| {
+        let (t2, t3) = (t * t, t * t * t);
+        (2.0 * t3 - 3.0 * t2 + 1.0, t3 - 2.0 * t2 + t, -2.0 * t3 + 3.0 * t2, t3 - t2)
+    };
+    let (mut a, mut b, mut c) = (0.0f64, 0.0f64, 0.0f64);
+    let (mut rx, mut ry) = ((0.0f64, 0.0f64), (0.0f64, 0.0f64));
+    for (q, &d) in path.iter().zip(&s) {
+        let (h00, h10, h01, h11) = basis(d / total);
+        let (ex, ey) = ((q.0 - h00 * p0.0 - h01 * p1.0) as f64, (q.1 - h00 * p0.1 - h01 * p1.1) as f64);
+        a += (h10 * h10) as f64;
+        b += (h10 * h11) as f64;
+        c += (h11 * h11) as f64;
+        rx = (rx.0 + h10 as f64 * ex, rx.1 + h11 as f64 * ex);
+        ry = (ry.0 + h10 as f64 * ey, ry.1 + h11 as f64 * ey);
+    }
+    let det = a * c - b * b;
+    let chord = (p1.0 - p0.0, p1.1 - p0.1);
+    let (m0, m1) = if det.abs() < 1e-9 {
+        (chord, chord)
+    } else {
+        let solve = |r: (f64, f64)| (((c * r.0 - b * r.1) / det) as f32, ((a * r.1 - b * r.0) / det) as f32);
+        let (x, y) = (solve(rx), solve(ry));
+        ((x.0, y.0), (x.1, y.1))
+    };
+    // the furthest point of the path from the piece
+    let piece = hermite_with(&[p0, p1], &[m0, m1], 64);
+    let dev = path
+        .iter()
+        .enumerate()
+        .map(|(j, q)| (piece.iter().map(|c| (c.0 - q.0).hypot(c.1 - q.1)).fold(f32::MAX, f32::min), j))
+        .max_by(|x, y| x.0.total_cmp(&y.0));
+    ((m0, m1), dev)
+}
+
+fn fit_from(img: &crate::PageImage, px_per_pt: f32, knots: &[(f32, f32)], tangents: Option<&[(f32, f32)]>, colour: Colour, reach: f32) -> Vec<(f32, f32)> {
+    if knots.len() < 2 {
+        return knots.to_vec();
+    }
+    let k = px_per_pt;
+    let mut p: Vec<(f32, f32)> = knots.iter().map(|q| (q.0 * k, q.1 * k)).collect();
+    if reach > 1.0 {
+        for q in p.iter_mut() {
+            if let Some(s) = snap_to_ink(img, k, *q, reach, colour) {
+                *q = s;
+            }
+        }
+    }
+    let reach = reach.min(1.0);
+    let catmull = |p: &[(f32, f32)]| -> Vec<(f32, f32)> {
+        let n = p.len();
+        (0..n)
+            .map(|i| {
+                let (a, b) = (p[i.saturating_sub(1)], p[(i + 1).min(n - 1)]);
+                let s = if i == 0 || i == n - 1 { 1.0 } else { 0.5 };
+                ((b.0 - a.0) * s, (b.1 - a.1) * s)
+            })
+            .collect()
+    };
+    let mut m = match tangents {
+        Some(t) => t.iter().map(|v| (v.0 * k, v.1 * k)).collect(),
+        None => catmull(&p),
+    };
+    let margin = ((reach + 8.0) * k) as i64;
+    let rough = hermite_with(&p, &m, 16);
+    let (bx0, by0) = rough.iter().fold((f32::MAX, f32::MAX), |a, q| (a.0.min(q.0), a.1.min(q.1)));
+    let (bx1, by1) = rough.iter().fold((f32::MIN, f32::MIN), |a, q| (a.0.max(q.0), a.1.max(q.1)));
+    let sum = InkSum::new(img, (bx0 as i64 - margin, by0 as i64 - margin, bx1 as i64 + margin, by1 as i64 + margin), colour);
+    // how much of piece i (knot i to i + 1) lies on ink: samples about every pixel
+    let piece = |p: &[(f32, f32)], m: &[(f32, f32)], i: usize, r: i64| -> f32 {
+        let len = (p[i + 1].0 - p[i].0).hypot(p[i + 1].1 - p[i].1);
+        let per = (len as usize).clamp(4, 400);
+        let pts = hermite_with(&p[i..=i + 1], &m[i..=i + 1], per);
+        pts.iter().map(|q| sum.share(q.0, q.1, r)).sum::<f32>() / pts.len() as f32
+    };
+    // the same, weighted towards one end (knot i, or knot i + 1): how a knot's own
+    // position and vector lie on ink, more than the far end of its pieces
+    let piece_towards = |p: &[(f32, f32)], m: &[(f32, f32)], i: usize, r: i64, start: bool| -> f32 {
+        let len = (p[i + 1].0 - p[i].0).hypot(p[i + 1].1 - p[i].1);
+        let per = (len as usize).clamp(4, 400);
+        let pts = hermite_with(&p[i..=i + 1], &m[i..=i + 1], per);
+        let (mut s, mut w) = (0.0, 0.0);
+        for (j, q) in pts.iter().enumerate() {
+            // by the length along the piece from the knot: half at 5 points
+            let t = j as f32 / per as f32;
+            let d = if start { t } else { 1.0 - t } * len / k;
+            let wt = 1.0 / (1.0 + d / 5.0);
+            s += wt * sum.share(q.0, q.1, r);
+            w += wt;
+        }
+        s / w
+    };
+    // each knot stays within `reach` of where it was given (or put in)
+    let fit = |p: &mut Vec<(f32, f32)>, m: &mut Vec<(f32, f32)>, reach: f32| {
+        let origin = p.clone();
+        let stages = [(4.0f32, 1.5f32), (1.5, 0.6), (0.6, 0.25)];
+        let first = stages.iter().position(|s| s.0 <= reach.max(0.6) + 1e-3).unwrap_or(stages.len() - 1);
+        for (si, &(reach_pt, r_pt)) in stages.iter().enumerate().skip(first) {
+            let reach_px = if si == first { reach.max(0.6) } else { reach_pt } * k;
+            let r = ((r_pt * k).round() as i64).max(1);
+            let n = p.len();
+            for _ in 0..3 {
+                for i in 0..n {
+                    let near = |p: &[(f32, f32)], m: &[(f32, f32)]| {
+                        let before = if i > 0 { piece_towards(p, m, i - 1, r, false) } else { 0.0 };
+                        let after = if i + 1 < n { piece_towards(p, m, i, r, true) } else { 0.0 };
+                        before + after
+                    };
+                    // across the curve, and the vector's direction and length, together (one alone is stuck where
+                    // the other holds it)
+                    let (len, ang0) = (m[i].0.hypot(m[i].1).max(1e-3), m[i].1.atan2(m[i].0));
+                    let (nx, ny) = (-m[i].1 / len, m[i].0 / len);
+                    let (bp, bm) = (p[i], m[i]);
+                    let mut best = (near(p, m), bp, bm);
+                    let step = (reach_px / 8.0).max(0.5);
+                    let steps = (reach_px / step).round() as i32;
+                    for oi in -steps..=steps {
+                        let o = oi as f32 * step;
+                        p[i] = (bp.0 + nx * o, bp.1 + ny * o);
+                        if (p[i].0 - origin[i].0).hypot(p[i].1 - origin[i].1) > reach.max(0.6) * k + 1e-3 {
+                            continue;
+                        }
+                        for da in (-6..=6).map(|j| j as f32 * 0.05 * reach_pt / 4.0) {
+                            for sc in [-1.0f32, 0.0, 1.0].map(|j| (1.0 + 0.12 * reach_pt / 1.5).powf(j)) {
+                                m[i] = ((ang0 + da).cos() * len * sc, (ang0 + da).sin() * len * sc);
+                                let s = near(p, m);
+                                if s > best.0 + 1e-4 {
+                                    best = (s, p[i], m[i]);
+                                }
+                            }
+                        }
+                    }
+                    p[i] = best.1;
+                    m[i] = best.2;
+                }
+            }
+        }
+    };
+    fit(&mut p, &mut m, reach);
+    // pieces that lie much less on ink than the middle one: a knot in the middle, then all fitted again a little
+    for _ in 0..2 {
+        let r = ((0.25 * k).round() as i64).max(1);
+        let cov: Vec<f32> = (0..p.len() - 1).map(|i| piece(&p, &m, i, r)).collect();
+        let mut sorted = cov.clone();
+        sorted.sort_by(f32::total_cmp);
+        let median = sorted[sorted.len() / 2];
+        let split: Vec<usize> = (0..cov.len()).filter(|&i| cov[i] < 0.6 * median && (p[i + 1].0 - p[i].0).hypot(p[i + 1].1 - p[i].1) > 8.0 * k).collect();
+        if split.is_empty() {
+            break;
+        }
+        for &i in split.iter().rev() {
+            let mid = hermite_with(&p[i..=i + 1], &m[i..=i + 1], 2)[1];
+            let (a, b) = (m[i], m[i + 1]);
+            p.insert(i + 1, mid);
+            m[i] = (a.0 / 2.0, a.1 / 2.0);
+            m[i + 1] = (b.0 / 2.0, b.1 / 2.0);
+            m.insert(i + 1, ((p[i + 2].0 - p[i].0) / 4.0, (p[i + 2].1 - p[i].1) / 4.0));
+        }
+        fit(&mut p, &mut m, 1.5);
+    }
+    let len: f32 = p.windows(2).map(|w| (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1)).sum();
+    hermite_with(&p, &m, ((len / k / (p.len() - 1) as f32) as usize).clamp(4, 200)).into_iter().map(|q| (q.0 / k, q.1 / k)).collect()
 }
 
 impl Graph {
@@ -829,7 +1337,7 @@ mod tests {
         let path = trace_curve(&img, 2.0, (150.0, c(150.0)), &[]);
         let (first, last) = (path[0], path[path.len() - 1]);
         // where it lies on the bottom frame, the frame is not taken for the curve (it leaves the frame near x = 124)
-        assert!(first.0 > 105.0, "started at {first:?}");
+        assert!(first.0 > 105.0, "started at {first:?}: {:?}", spread_along(&path, 30));
         assert!(last.1 < 16.0, "ended at {last:?}");
         // near the curve (by distance: on the steep part a column's run is long)
         for &(x, y) in &path {
@@ -842,6 +1350,118 @@ mod tests {
         assert_eq!(pts[0], first);
         assert!((pts[9].0 - last.0).abs() < 1e-3 && (pts[9].1 - last.1).abs() < 1e-3);
         assert!(pts.iter().filter(|p| p.1 < 60.0).count() >= 4, "{pts:?}");
+    }
+
+    /// A 200 x 120 point picture at 2 pixels per point: a dashed curve (4 points of ink, 2 of gap, 1.5 thick), a solid
+    /// line of the same stroke crossing it, and a filled arrowhead whose tip touches it.
+    fn dashed_with_crossing() -> (crate::PageImage, fn(f32) -> f32) {
+        let k = 2.0f32;
+        let (w, h) = (400usize, 240usize);
+        let mut rgba = vec![255u8; w * h * 4];
+        let mut put = |x: f32, y: f32| {
+            for dx in -1..=1 {
+                for dy in -1..=1 {
+                    let (px, py) = ((x * k) as i64 + dx, (y * k) as i64 + dy);
+                    if px >= 0 && py >= 0 && (px as usize) < w && (py as usize) < h {
+                        let i = (py as usize * w + px as usize) * 4;
+                        rgba[i..i + 3].copy_from_slice(&[0, 0, 0]);
+                    }
+                }
+            }
+        };
+        let c: fn(f32) -> f32 = |x| 105.0 - 0.006 * (x - 15.0).powi(2);
+        let (mut x, mut s) = (15.0f32, 0.0f32);
+        while x <= 140.0 {
+            if s % 6.0 < 4.0 {
+                put(x, c(x));
+            }
+            let x2 = x + 0.02;
+            s += (x2 - x).hypot(c(x2) - c(x));
+            x = x2;
+        }
+        let mut x = 10.0f32;
+        while x <= 190.0 {
+            put(x, 20.0 + 0.45 * x);
+            x += 0.02;
+        }
+        // the arrowhead: tip on the curve at x = 110, 8 points long, pointing at it from the lower right
+        let (tx, ty) = (110.0f32, c(110.0));
+        for i in 0..=80 {
+            let d = i as f32 / 10.0;
+            for j in -(i as i32)..=(i as i32) {
+                put(tx + d * 0.7 + j as f32 * 0.035, ty + d * 0.7 - j as f32 * 0.035);
+            }
+        }
+        (crate::PageImage { width: w, height: h, rgba }, c)
+    }
+
+    #[test]
+    fn a_hermite_curve_goes_through_its_knots() {
+        let knots = [(0.0, 0.0), (10.0, 5.0), (20.0, 0.0)];
+        let h = hermite(&knots, 10);
+        assert_eq!(h.len(), 21);
+        for (i, q) in knots.iter().enumerate() {
+            let p = h[i * 10];
+            assert!((p.0 - q.0).abs() < 1e-4 && (p.1 - q.1).abs() < 1e-4, "{p:?} {q:?}");
+        }
+        // smooth through the middle knot: the top of the arch
+        assert!(h[9].1 < 5.0 && h[11].1 < 5.0);
+    }
+
+    #[test]
+    fn a_curve_laid_on_the_ink_keeps_to_a_dashed_curve_through_a_crossing_and_an_arrowhead() {
+        let (img, c) = dashed_with_crossing();
+        // rough points, by eye: up to 2.5 points off
+        // by eye, up to 1.5 points off: the ends and one point at the bend
+        let knots = [(16.0, c(16.0) + 1.5), (70.0, c(70.0) - 1.0), (138.0, c(138.0) - 1.5)];
+        let path = fit_curve(&img, 2.0, &knots, Colour::Any, 4.0);
+        let worst = path.iter().filter(|p| p.0 > 18.0 && p.0 < 136.0).map(|p| (p.1 - c(p.0)).abs()).fold(0.0f32, f32::max);
+        assert!(worst < 0.6, "{worst} points off the curve: {:?}", path.iter().filter(|p| (p.1 - c(p.0)).abs() > 0.6).map(|p| (p.0, p.1 - c(p.0))).collect::<Vec<_>>());
+        // through the gaps the curve goes on: no point far from it between the ends
+        assert!(path.first().unwrap().0 < 18.0 && path.last().unwrap().0 > 136.0);
+        // a trace of it point by point, laid on the ink again: still on the curve
+        let t = trace_curve_report(&img, 2.0, (30.0, c(30.0)), &[], Colour::Any);
+        let fitted = fit_trace(&img, 2.0, &t.path, Colour::Any);
+        let on = fitted.iter().filter(|p| (p.1 - c(p.0)).abs() < 0.8).count();
+        assert!(on * 10 >= fitted.len() * 9, "{on} of {} on the curve", fitted.len());
+    }
+
+    #[test]
+    fn points_a_little_off_go_to_the_nearest_line_not_to_the_one_with_more_ink() {
+        // a dashed line and a solid one 4 points below it, both 1.5 points thick, 2 pixels per point
+        let k = 2.0f32;
+        let (w, h) = (400usize, 240usize);
+        let mut rgba = vec![255u8; w * h * 4];
+        let dashed = |x: f32| 40.0 + 0.3 * x;
+        let mut x = 10.0f32;
+        while x <= 190.0 {
+            for (y, on) in [(dashed(x), x % 6.0 < 4.0), (dashed(x) + 4.0, true)] {
+                for d in [-0.5f32, 0.0, 0.5] {
+                    let (px, py) = ((x * k) as usize, ((y + d) * k) as usize);
+                    if on {
+                        rgba[(py * w + px) * 4..(py * w + px) * 4 + 3].copy_from_slice(&[0, 0, 0]);
+                    }
+                }
+            }
+            x += 0.05;
+        }
+        let img = crate::PageImage { width: w, height: h, rgba };
+        // 1.5 points off towards the solid line (2.5 from it): nearer the dashed one
+        let knots = [(20.0, dashed(20.0) + 1.5), (100.0, dashed(100.0) + 1.5), (180.0, dashed(180.0) + 1.5)];
+        let path = fit_curve(&img, k, &knots, Colour::Any, 4.0);
+        let worst = path.iter().filter(|p| p.0 > 22.0 && p.0 < 178.0).map(|p| (p.1 - dashed(p.0)).abs()).fold(0.0f32, f32::max);
+        assert!(worst < 0.6, "{worst} points off the dashed line");
+    }
+
+    #[test]
+    fn a_dashed_curve_traced_into_a_solid_line_says_where_the_style_changes() {
+        let (img, c) = dashed_with_crossing();
+        // from the left end along the dashes: past the crossing it may go on along the solid line, and if it does,
+        // it says so
+        let t = trace_curve_report(&img, 2.0, (25.0, c(25.0)), &[], Colour::Any);
+        let solid = |p: &(f32, f32)| (p.1 - (20.0 + 0.45 * p.0)).abs() < 1.0 && (p.1 - c(p.0)).abs() > 3.0;
+        let went_solid = t.path.iter().filter(|p| solid(p)).count() > 30;
+        assert_eq!(went_solid, !t.style_changes.is_empty(), "went along the solid line: {went_solid}, changes {:?}", t.style_changes);
     }
 
     #[test]
