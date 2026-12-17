@@ -83,20 +83,21 @@ fn runs_and_stroke(img: &crate::PageImage, k: f32, frame: Rect, skip: &[Rect], c
 /// [`all_curves`] in the picture `img` (the grid taken out, or not), the ends carried on in `orig`.
 fn curves_on(img: &crate::PageImage, orig: &crate::PageImage, k: f32, frame: Rect, skip: &[Rect], colour: Colour, places: Option<&crate::gridmask::GridPlaces>) -> Vec<Curve> {
     let Some((runs, stroke)) = runs_and_stroke(img, k, frame, skip, colour, places) else { return vec![] };
-    // dashed lines, to tell the curves found dashed
-    let rows = crate::dashes::dash_rows(img, k, frame, colour, skip, stroke);
-    let dash_pts: Vec<(f32, f32)> = rows.iter().flat_map(|r| r.dashes.iter().flat_map(|d| [d.a, d.b, ((d.a.0 + d.b.0) / 2.0, (d.a.1 + d.b.1) / 2.0)])).collect();
     // the curves found: a grid of their points (2 points a cell) to tell what lies on them
     let mut curves: Vec<Vec<(f32, f32)>> = vec![];
+    let mut seen_style: Vec<bool> = vec![];
     let near = |curves: &[Vec<(f32, f32)>], q: (f32, f32), d: f32| curves.iter().position(|c| c.iter().any(|p| (p.0 - q.0).abs() <= d && (p.1 - q.1).abs() <= d && (p.0 - q.0).hypot(p.1 - q.1) <= d));
     // how much thinner than the widest curves a curve may be: with the grid's places known (its lines left out by
     // place, not by width) 4 tenths, so a dashed curve thinner than the solid ones is one (SS22); else 6 tenths
     let thin = if places.is_some() { 0.4 } else { 0.6 };
+    // two lines are one within half a stroke (0.75 to 1.5 points): curves drawn side by side, 3 points apart in a
+    // thick bundle (SS22's 25 ℃ dashed and -40 ℃ solid), are two
+    let together = (0.5 * stroke).clamp(0.75, 1.5);
     let on_grid = |q: (f32, f32)| places.is_some_and(|g| g.xs.iter().any(|v| (v - q.0).abs() <= 0.75) || g.ys.iter().any(|v| (v - q.1).abs() <= 0.75));
     for &(x, a, b) in &runs {
         let mid = (x, (a + b) / 2.0);
         // a line thinner than the curves (a grid's, an arrow's), on a grid line, or on a curve found already
-        if graph::stroke_width_at(img, k, mid, colour) < thin * stroke || (on_grid(mid) && graph::stroke_width_at(img, k, mid, colour) < stroke) || near(&curves, mid, stroke.max(1.0)).is_some() {
+        if graph::stroke_width_at(img, k, mid, colour) < thin * stroke || (on_grid(mid) && graph::stroke_width_at(img, k, mid, colour) < stroke) || near(&curves, mid, together).is_some() {
             continue;
         }
         let t = graph::trace_curve_report(img, k, mid, skip, colour);
@@ -112,38 +113,57 @@ fn curves_on(img: &crate::PageImage, orig: &crate::PageImage, k: f32, frame: Rec
             continue;
         }
         // lying along a curve found already for 6 tenths of its length: that curve (the longer kept)
-        let along = |c: &[(f32, f32)], p: &[(f32, f32)]| p.iter().filter(|q| c.iter().any(|r| (r.0 - q.0).hypot(r.1 - q.1) <= stroke.max(1.0))).count() as f32 / p.len() as f32;
-        match curves.iter().position(|c| along(c, &path) >= 0.6 || along(&path, c) >= 0.6) {
+        let along = |c: &[(f32, f32)], p: &[(f32, f32)]| p.iter().filter(|q| c.iter().any(|r| (r.0 - q.0).hypot(r.1 - q.1) <= together)).count() as f32 / p.len() as f32;
+        // a curve is drawn one way all along: the seed's stretch of the path, up to where it turns from dashed to
+        // solid or back (the tracer may miss where a dashed curve runs onto a solid one beside it)
+        let (path, decided) = one_style(orig, k, path, mid, colour);
+        if path.len() < 4 {
+            continue;
+        }
+        // (of the same style: a dashed curve beside a solid one is another curve)
+        // (the whole path's gaps tell its style; a short one, a dash or two, takes the style decided about the seed)
+        let style = if length(&path) >= 20.0 { is_dashed(orig, k, &path, colour) } else { decided.unwrap_or_else(|| is_dashed(orig, k, &path, colour)) };
+        match (0..curves.len()).find(|&i| seen_style[i] == style && (along(&curves[i], &path) >= 0.6 || along(&path, &curves[i]) >= 0.6)) {
             Some(i) if length(&path) > length(&curves[i]) => curves[i] = path,
             Some(_) => {}
-            None => curves.push(path),
+            None => {
+                curves.push(path);
+                seen_style.push(style);
+            }
         }
     }
     // each piece's ends carried on straight along curve-wide ink (the tracer does not start on a level stretch,
     // nor always go on along one: to it a level line may be a grid's)
+    let styles = seen_style;
     let curves: Vec<Vec<(f32, f32)>> = curves
         .into_iter()
-        .map(|mut c| {
+        .zip(&styles)
+        .map(|(mut c, &dashed)| {
             let n = c.len();
-            // as wide as the piece itself near the end (not a grid line a little thinner it ends on)
+            // as wide as the piece itself near the end (not a grid line a little thinner it ends on; a dashed curve may
+            // be thinner than the solid ones, down to 4 tenths of them)
             let wide = |pts: &[(f32, f32)]| {
                 let mut w: Vec<f32> = pts.iter().map(|&p| graph::stroke_width_at(orig, k, p, colour)).collect();
                 w.sort_by(f32::total_cmp);
-                w[w.len() / 2].max(stroke)
+                w[w.len() / 2].max(0.4 * stroke)
             };
             let back = (c[0].0 - c[8.min(n - 1)].0, c[0].1 - c[8.min(n - 1)].1);
-            let mut head = carry_on(orig, k, c[0], back, frame, skip, colour, wide(&c[..10.min(n)]));
+            let gap_max = if dashed { 3.5 } else { 1.0 };
+            let mut head = carry_on(orig, k, c[0], back, frame, skip, colour, wide(&c[..10.min(n)]), gap_max);
             let on = (c[n - 1].0 - c[n.saturating_sub(9)].0, c[n - 1].1 - c[n.saturating_sub(9)].1);
-            let tail = carry_on(orig, k, c[n - 1], on, frame, skip, colour, wide(&c[n.saturating_sub(10)..]));
+            let tail = carry_on(orig, k, c[n - 1], on, frame, skip, colour, wide(&c[n.saturating_sub(10)..]), gap_max);
+            let mid = c[n / 2];
             head.reverse();
             head.extend(c);
             c = head;
             c.extend(tail);
-            c
+            // (carried on into the other style: a dash's piece run onto a solid curve it meets, cut back)
+            one_style(orig, k, c, mid, colour).0
         })
         .collect();
-    let mut curves = link_pieces(curves, stroke.max(1.0), skip);
-    swap_at_meetings(&mut curves, stroke.max(1.0));
+    // a curve is drawn one way all along: dashed pieces are joined only to dashed ones, and taken for one only
+    let mut curves = link_pieces(orig, k, colour, curves, &styles, together, skip);
+    swap_at_meetings(&mut curves, together);
     // what is left: an upright straight line (a grid's, a leader's), a short piece no curve went on into (an arrow,
     // a label's line), or a short straight one (a label's leader, a legend's sample line): not a curve
     let size = (frame.x1 - frame.x0) + (frame.y1 - frame.y0);
@@ -166,6 +186,31 @@ fn curves_on(img: &crate::PageImage, orig: &crate::PageImage, k: f32, frame: Rec
         w[w.len() / 2]
     };
     let widths: Vec<f32> = curves.iter().map(|c| middle(c)).collect();
+    // a plot's curves go one way (a diode's current, a transistor's, rising with the voltage; a capacitance falling):
+    // with two or more going one way and none the other but this, a curve going the other way (by 2 points or more)
+    // that is short (under half the others' middle length) or thin (under 7 tenths of their middle width) is a
+    // label's leader or an arrow
+    let rise = |c: &[(f32, f32)]| c[c.len() - 1].1 - c[0].1;
+    let (up, down) = (curves.iter().filter(|c| rise(c) < -2.0).count(), curves.iter().filter(|c| rise(c) > 2.0).count());
+    let lone = if up >= 2 && down == 1 { curves.iter().position(|c| rise(c) > 2.0) } else if down >= 2 && up == 1 { curves.iter().position(|c| rise(c) < -2.0) } else { None };
+    let (curves, widths) = match lone {
+        Some(i) => {
+            let mid = |mut v: Vec<f32>| {
+                v.sort_by(f32::total_cmp);
+                v[v.len() / 2]
+            };
+            let others = (0..curves.len()).filter(|&j| j != i);
+            let (len, wide) = (mid(others.clone().map(|j| length(&curves[j])).collect()), mid(others.map(|j| widths[j]).collect()));
+            if length(&curves[i]) < 0.5 * len || widths[i] < 0.7 * wide {
+                let keep = |j: &usize| *j != i;
+                ((0..curves.len()).filter(keep).map(|j| curves[j].clone()).collect(), (0..widths.len()).filter(keep).map(|j| widths[j]).collect())
+            } else {
+                (curves, widths)
+            }
+        }
+        None => (curves, widths),
+    };
+    let mut curves = curves;
     let widest = widths.iter().copied().fold(0.0, f32::max);
     let mut n = 0;
     curves.retain(|_| {
@@ -175,18 +220,18 @@ fn curves_on(img: &crate::PageImage, orig: &crate::PageImage, k: f32, frame: Rec
     curves
         .into_iter()
         .map(|path| {
-            let on_dash = path.iter().filter(|q| dash_pts.iter().any(|d| (d.0 - q.0).hypot(d.1 - q.1) <= 2.5)).count();
-            Curve { dashed: on_dash * 10 >= path.len() * 3, path }
+            Curve { dashed: is_dashed(orig, k, &path, colour), path }
         })
         .collect()
 }
 
 /// The points on from `from` along `way` while curve-wide ink goes on (its middle across the way within a stroke and a
-/// half of where it was heading, its run across at least 8 tenths of `stroke` less a pixel, not a grid line a little thinner; gaps
-/// of 3.5 points crossed, as a dashed
-/// curve's), every half point, the way turning slowly with the ink; to the frame at most.
+/// half of where it was heading, its run across at least 8 tenths of `stroke` less a pixel, not a grid line a little
+/// thinner), every half point, the way turning slowly with the ink; to the frame at most. Gaps up to `gap_max` points
+/// are crossed: 3.5 for a dashed curve, one point for a solid one (a solid curve has no gaps but where its reading
+/// misses a pixel: going on across gaps, it would run on along a dashed curve it meets).
 #[allow(clippy::too_many_arguments)]
-fn carry_on(img: &crate::PageImage, k: f32, from: (f32, f32), way: (f32, f32), frame: Rect, skip: &[Rect], colour: Colour, stroke: f32) -> Vec<(f32, f32)> {
+pub(crate) fn carry_on(img: &crate::PageImage, k: f32, from: (f32, f32), way: (f32, f32), frame: Rect, skip: &[Rect], colour: Colour, stroke: f32, gap_max: f32) -> Vec<(f32, f32)> {
     let l = way.0.hypot(way.1);
     if l < 1e-3 {
         return vec![];
@@ -229,7 +274,7 @@ fn carry_on(img: &crate::PageImage, k: f32, from: (f32, f32), way: (f32, f32), f
             }
             None => {
                 gap += 0.5;
-                if gap > 3.5 {
+                if gap > gap_max {
                     break;
                 }
                 p = q;
@@ -247,12 +292,44 @@ fn carry_on(img: &crate::PageImage, k: f32, from: (f32, f32), way: (f32, f32), f
     out
 }
 
-/// Joins pieces of one curve (tracklets, as in multiple-target tracking): a piece's right end to another's left
-/// end where the other starts on the piece's last half (they overlap) or within 10 points ahead of its end (60 when
-/// the gap crosses a word: a label laid on the curve; not across a gap when either is level and straight), going on the same way (30 degrees across the gap and between
-/// the two); the cheapest joins first (degrees off the way, and 2 a point of gap), each end once. Then a piece lying
-/// along another for 6 tenths of its length is that one.
-fn link_pieces(pieces: Vec<Vec<(f32, f32)>>, together: f32, skip: &[Rect]) -> Vec<Vec<(f32, f32)>> {
+/// Joins pieces of one curve (tracklets, as in multiple-target tracking): a piece's right end to another's left end
+/// where the other starts on the piece's last half (they overlap) or within 10 points ahead of its end (60 when the gap
+/// crosses a word: a label laid on the curve; not across a gap when either is level and straight), going on the same
+/// way (30 degrees across the gap and between the two; 12 onto a level straight piece), both `dashed` or both solid;
+/// the cheapest joins first (degrees off the way, and 2 a point of gap), each end once. Then a piece lying along
+/// another of its style for 6 tenths of its length, or along the others for 9 tenths, is no curve of its own.
+/// How strongly a curve ending at `end` going `wa` (a unit vector) votes for one going on from `start` the way `wb`:
+/// tensor voting's stick field (Medioni, Lee and Tang). The smooth way on is the circle through both touching `wa` at
+/// `end`; its arc length s and curvature κ give exp(−(s² + c κ²) / σ²), c = −16 ln 0.1 (σ − 1) / π². None beyond 45
+/// degrees off `wa` (the field's reach); `wb` off the circle's way at `start` by more than 25 degrees (45 for a reach
+/// σ over 20 points) is no vote, and takes from it as it grows.
+fn stick_vote(end: (f32, f32), wa: (f32, f32), start: (f32, f32), wb: (f32, f32), sigma: f32) -> Option<f32> {
+    let (gx, gy) = (start.0 - end.0, start.1 - end.1);
+    let l = gx.hypot(gy);
+    if l < 1e-4 {
+        return Some(1.0);
+    }
+    let theta = (wa.0 * gy - wa.1 * gx).atan2(wa.0 * gx + wa.1 * gy);
+    if theta.abs() > std::f32::consts::FRAC_PI_4 {
+        return None;
+    }
+    let s = if theta.abs() < 1e-4 { l } else { theta * l / theta.sin() };
+    let kappa = 2.0 * theta.sin() / l;
+    let c = -16.0 * 0.1f32.ln() * (sigma - 1.0) / (std::f32::consts::PI * std::f32::consts::PI);
+    // the circle's way at start: wa turned by 2θ
+    let (cs, sn) = ((2.0 * theta).cos(), (2.0 * theta).sin());
+    let on = (wa.0 * cs - wa.1 * sn, wa.0 * sn + wa.1 * cs);
+    // (over a long reach the bend may change along the way: more room off the circle)
+    let off = (on.0 * wb.0 + on.1 * wb.1).clamp(-1.0, 1.0).acos().to_degrees();
+    let room = if sigma > 20.0 { 45.0 } else { 25.0 };
+    if off > room {
+        return None;
+    }
+    Some((-(s * s + c * kappa * kappa) / (sigma * sigma)).exp() * (-(off / room).powi(2)).exp())
+}
+
+#[allow(clippy::too_many_arguments)]
+fn link_pieces(img: &crate::PageImage, k: f32, colour: Colour, pieces: Vec<Vec<(f32, f32)>>, dashed: &[bool], together: f32, skip: &[Rect]) -> Vec<Vec<(f32, f32)>> {
     let way = |p: &[(f32, f32)], from_end: bool| -> (f32, f32) {
         let n = p.len();
         let (a, b) = if from_end { (p[n.saturating_sub(9)], p[n - 1]) } else { (p[0], p[8.min(n - 1)]) };
@@ -260,11 +337,31 @@ fn link_pieces(pieces: Vec<Vec<(f32, f32)>>, together: f32, skip: &[Rect]) -> Ve
         ((b.0 - a.0) / l, (b.1 - a.1) / l)
     };
     let deg = |u: (f32, f32), v: (f32, f32)| (u.0 * v.0 + u.1 * v.1).clamp(-1.0, 1.0).acos().to_degrees();
+    // a curve hidden along the way on: 8 tenths of the circle from `end` (going `wa`) to `start` on ink, half of it for a
+    // dashed curve (where it runs alongside or over other curves, its own ink not told from theirs)
+    let hidden = |end: (f32, f32), wa: (f32, f32), start: (f32, f32), dashed: bool| {
+        let (gx, gy) = (start.0 - end.0, start.1 - end.1);
+        let l = gx.hypot(gy);
+        let theta = (wa.0 * gy - wa.1 * gx).atan2(wa.0 * gx + wa.1 * gy);
+        let n = (l / 0.5).ceil().max(2.0) as usize;
+        let on = (1..n)
+            .filter(|&i| {
+                // the point at the fraction t of the chord, moved off it onto the circle (sagitta of the arc so far)
+                let t = i as f32 / n as f32;
+                let (px, py) = (end.0 + gx * t, end.1 + gy * t);
+                let h = l * t * (1.0 - t) * theta.tan().clamp(-1.0, 1.0);
+                let (nx, ny) = (-gy / l, gx / l);
+                let q = (px + nx * h, py + ny * h);
+                [-0.5f32, 0.0, 0.5].iter().any(|&o| graph::ink_of(img, ((q.0 + nx * o) * k).floor() as i64, ((q.1 + ny * o) * k).floor() as i64, colour))
+            })
+            .count();
+        on as f32 >= if dashed { 0.5 } else { 0.8 } * (n - 1) as f32
+    };
     // (cost, i, j, where on i the join is)
     let mut joins = vec![];
     for (i, a) in pieces.iter().enumerate() {
         for (j, b) in pieces.iter().enumerate() {
-            if i == j || b[b.len() - 1].0 <= a[a.len() - 1].0 {
+            if i == j || b[b.len() - 1].0 <= a[a.len() - 1].0 || dashed[i] != dashed[j] {
                 continue;
             }
             let s = b[0];
@@ -286,10 +383,12 @@ fn link_pieces(pieces: Vec<Vec<(f32, f32)>>, together: f32, skip: &[Rect]) -> Ve
             let g = gap.0.hypot(gap.1);
             let over_word = || (1..20).map(|n| n as f32 / 20.0).any(|t| skip.iter().any(|r| r.x0 <= end.0 + gap.0 * t && end.0 + gap.0 * t <= r.x1 && r.y0 <= end.1 + gap.1 * t && end.1 + gap.1 * t <= r.y1));
             // (a level straight piece, a seed on a flat stretch or a grid line, only by overlap)
-            if g > 1e-3 && !flat(a) && !flat(b) && (g <= 10.0 || (g <= 60.0 && over_word())) {
-                let wg = (gap.0 / g, gap.1 / g);
-                if deg(wa, wg) <= 30.0 && deg(wg, wb) <= 30.0 && deg(wa, wb) <= 30.0 {
-                    joins.push((deg(wa, wg) + deg(wg, wb) + 2.0 * g, i, j, a.len() - 1));
+            // across a gap: as strongly as a's end votes for b's start going on smoothly (tensor voting); a wider
+            // reach across a word printed over the curve
+            if g > 1e-3 && !flat(a) && !flat(b) && g <= 60.0 {
+                let sigma = if g > 10.0 && (over_word() || hidden(end, wa, s, dashed[i])) { 60.0 } else { 8.0 };
+                if let Some(v) = stick_vote(end, wa, s, wb, sigma).filter(|&v| v >= 0.25) {
+                    joins.push((60.0 * (1.0 - v), i, j, a.len() - 1));
                 }
             }
         }
@@ -317,13 +416,25 @@ fn link_pieces(pieces: Vec<Vec<(f32, f32)>>, together: f32, skip: &[Rect]) -> Ve
         prev[j] = Some(i);
     }
     let mut out: Vec<Vec<(f32, f32)>> = vec![];
+    let mut style: Vec<bool> = vec![];
     for start in (0..pieces.len()).filter(|&i| prev[i].is_none()) {
+        style.push(dashed[start]);
         let mut path = vec![];
         let mut cur = start;
         loop {
             match next[cur] {
                 Some((n, m)) => {
                     path.extend_from_slice(&pieces[cur][..=m]);
+                    // across a gap of over 3 points: along the ink between (the least-cost way, as "both ends given"),
+                    // where it is not much longer than the gap
+                    let (e, st) = (pieces[cur][m], pieces[n][0]);
+                    let g = (st.0 - e.0).hypot(st.1 - e.1);
+                    if g > 3.0 {
+                        let t = graph::trace_between(img, k, e, st, skip, colour).path;
+                        if t.len() >= 2 && length(&t) <= 1.5 * g && (t[0].0 - e.0).hypot(t[0].1 - e.1) <= 2.0 && (t[t.len() - 1].0 - st.0).hypot(t[t.len() - 1].1 - st.1) <= 2.0 {
+                            path.extend_from_slice(&t[1..t.len() - 1]);
+                        }
+                    }
                     cur = n;
                 }
                 None => {
@@ -339,6 +450,7 @@ fn link_pieces(pieces: Vec<Vec<(f32, f32)>>, together: f32, skip: &[Rect]) -> Ve
     // shorter of equals), and again
     let mut kept = out;
     loop {
+        let same = |i: usize, j: usize| style[i] == style[j];
         let cover = |i: usize, others: &[usize]| {
             let p = &kept[i];
             let on = |c: &[(f32, f32)], q: &(f32, f32)| c.iter().any(|r| (r.0 - q.0).abs() <= together && (r.1 - q.1).abs() <= together && (r.0 - q.0).hypot(r.1 - q.1) <= together);
@@ -348,7 +460,7 @@ fn link_pieces(pieces: Vec<Vec<(f32, f32)>>, together: f32, skip: &[Rect]) -> Ve
         };
         let worst = (0..kept.len())
             .map(|i| {
-                let others: Vec<usize> = (0..kept.len()).filter(|&j| j != i).collect();
+                let others: Vec<usize> = (0..kept.len()).filter(|&j| j != i && same(i, j)).collect();
                 let (one, all) = cover(i, &others);
                 (i, one.max(all - 0.3))
             })
@@ -357,12 +469,92 @@ fn link_pieces(pieces: Vec<Vec<(f32, f32)>>, together: f32, skip: &[Rect]) -> Ve
         match worst {
             Some((i, _)) => {
                 kept.remove(i);
+                style.remove(i);
             }
             None => break,
         }
     }
     kept.sort_by(|a, b| a[0].0.total_cmp(&b[0].0));
     kept
+}
+
+/// The stretch of `path` round the point nearest `seed` drawn one way: every quarter point along it, whether there is
+/// ink of the colour within a quarter point across; over 15 points about each point, a gap share of an eighth or more is
+/// dashed, of a fortieth or less solid (between: either). The stretch goes from the seed each way until the other
+/// style than the seed's; and the seed's style (the nearest decided), when any is decided.
+fn one_style(img: &crate::PageImage, k: f32, path: Vec<(f32, f32)>, seed: (f32, f32), colour: Colour) -> (Vec<(f32, f32)>, Option<bool>) {
+    if path.len() < 4 {
+        return (path, None);
+    }
+    // samples: (arc length, gap), and each path point's arc length
+    let mut samples: Vec<(f32, bool)> = vec![];
+    let mut at = vec![0.0f32];
+    let mut s0 = 0.0;
+    for w in path.windows(2) {
+        let (dx, dy) = (w[1].0 - w[0].0, w[1].1 - w[0].1);
+        let l = dx.hypot(dy);
+        if l > 1e-4 {
+            let (nx, ny) = (-dy / l, dx / l);
+            let n = (l / 0.25).ceil() as usize;
+            for i in 0..n {
+                let t = i as f32 / n as f32;
+                let q = (w[0].0 + dx * t, w[0].1 + dy * t);
+                let ink = [-0.25f32, 0.0, 0.25].iter().any(|&o| graph::ink_of(img, ((q.0 + nx * o) * k).floor() as i64, ((q.1 + ny * o) * k).floor() as i64, colour));
+                samples.push((s0 + l * t, !ink));
+            }
+        }
+        s0 += l;
+        at.push(s0);
+    }
+    // the style about each path point: Some(true) dashed, Some(false) solid, None between
+    let mut gap_sum = vec![0usize];
+    for x in &samples {
+        gap_sum.push(gap_sum[gap_sum.len() - 1] + x.1 as usize);
+    }
+    let first_at = |s: f32| samples.partition_point(|x| x.0 < s);
+    let style = |s: f32| -> Option<bool> {
+        let (a, b) = (first_at(s - 7.5), first_at(s + 7.5));
+        if b <= a + 8 {
+            return None;
+        }
+        let g = (gap_sum[b] - gap_sum[a]) as f32 / (b - a) as f32;
+        if g >= 0.125 { Some(true) } else if g <= 0.025 { Some(false) } else { None }
+    };
+    let si = (0..path.len()).min_by(|&a, &b| (path[a].0 - seed.0).hypot(path[a].1 - seed.1).total_cmp(&(path[b].0 - seed.0).hypot(path[b].1 - seed.1))).unwrap_or(0);
+    // the seed's style: the nearest decided one
+    let mine = (0..path.len()).filter_map(|i| style(at[i]).map(|st| ((at[i] - at[si]).abs(), st))).min_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1);
+    let Some(mine) = mine else { return (path, None) };
+    let other = |i: usize| style(at[i]) == Some(!mine);
+    // cut where the other style starts, back by half the window (the change is about its middle)
+    let hi = (si..path.len()).find(|&i| other(i)).map_or(path.len() - 1, |i| (si..i).rev().find(|&j| at[i] - at[j] >= 7.5).unwrap_or(si));
+    let lo = (0..=si).rev().find(|&i| other(i)).map_or(0, |i| (i..=si).find(|&j| at[j] - at[i] >= 7.5).unwrap_or(si));
+    (path[lo..=hi].to_vec(), Some(mine))
+}
+
+/// Whether a path is dashed: of the points every quarter point along it, a tenth or more have no ink of the colour
+/// within a quarter point across (a dashed curve's gaps are about a third of it; a solid one has none, but where a
+/// line crossing it at a slant is read through).
+fn is_dashed(img: &crate::PageImage, k: f32, path: &[(f32, f32)], colour: Colour) -> bool {
+    let (mut gaps, mut all) = (0usize, 0usize);
+    for w in path.windows(2) {
+        let (dx, dy) = (w[1].0 - w[0].0, w[1].1 - w[0].1);
+        let l = dx.hypot(dy);
+        if l < 1e-4 {
+            continue;
+        }
+        let (nx, ny) = (-dy / l, dx / l);
+        let n = (l / 0.25).ceil() as usize;
+        for i in 0..n {
+            let t = i as f32 / n as f32;
+            let q = (w[0].0 + dx * t, w[0].1 + dy * t);
+            let ink = [-0.25f32, 0.0, 0.25].iter().any(|&o| graph::ink_of(img, ((q.0 + nx * o) * k).floor() as i64, ((q.1 + ny * o) * k).floor() as i64, colour));
+            all += 1;
+            if !ink {
+                gaps += 1;
+            }
+        }
+    }
+    all > 0 && gaps * 10 >= all
 }
 
 fn length(p: &[(f32, f32)]) -> f32 {
@@ -491,5 +683,47 @@ mod tests {
             assert!(c.path[0].0 < 45.0 && c.path[c.path.len() - 1].0 > 175.0, "slope {s}: {:?} .. {:?}", c.path[0], c.path[c.path.len() - 1]);
             assert!(!c.dashed);
         }
+    }
+
+    #[test]
+    fn a_dashed_curve_beside_a_solid_one_is_its_own_and_a_lone_line_going_the_other_way_is_dropped() {
+        let k = 2.0;
+        let mut img = page(440, 340);
+        let frame = Rect { x0: 20.0, y0: 20.0, x1: 200.0, y1: 160.0 };
+        // two solid rising curves and, 6 points under the first, a dashed one (3-point dashes, 2-point gaps)
+        draw(&mut img, k, |x| 150.0 - 0.6 * (x - 30.0), 30.0, 190.0, 1.5);
+        draw(&mut img, k, |x| 120.0 - 0.6 * (x - 30.0), 30.0, 170.0, 1.5);
+        let mut x = 30.0;
+        while x < 188.0 {
+            draw(&mut img, k, |x| 156.0 - 0.6 * (x - 30.0), x, x + 3.0, 1.5);
+            x += 5.0;
+        }
+        // a falling line (a label's leader) far from them
+        draw(&mut img, k, |x| 40.0 + 0.8 * (x - 150.0), 150.0, 180.0, 0.6);
+        let curves = all_curves(&img, k, frame, &[], Colour::Any, None);
+        let ends: Vec<_> = curves.iter().map(|c| (c.path[0], c.path[c.path.len() - 1], c.dashed)).collect();
+        assert_eq!(curves.len(), 3, "{ends:?}");
+        assert_eq!(curves.iter().filter(|c| c.dashed).count(), 1, "{ends:?}");
+        let dashed = curves.iter().find(|c| c.dashed).unwrap();
+        assert!(dashed.path.iter().all(|p| (p.1 - (156.0 - 0.6 * (p.0 - 30.0))).abs() < 1.5), "{ends:?}");
+        assert!(curves.iter().all(|c| c.path[c.path.len() - 1].1 < c.path[0].1), "{ends:?}");
+    }
+
+    #[test]
+    fn a_curve_votes_for_one_going_on_smoothly_and_not_for_a_turn() {
+        let right = (1.0, 0.0);
+        // straight on 5 points: strong; 20 points: weak
+        let near = stick_vote((0.0, 0.0), right, (5.0, 0.0), right, 8.0).unwrap();
+        let far = stick_vote((0.0, 0.0), right, (20.0, 0.0), right, 8.0).unwrap();
+        assert!(near > 0.6 && far < 0.05, "{near} {far}");
+        // on round a circle (the way at the start turned by twice the angle to it) more than going on straight there
+        let t = 10.0f32.to_radians();
+        let at = (5.0 * t.cos(), 5.0 * t.sin());
+        let round = stick_vote((0.0, 0.0), right, at, ((2.0 * t).cos(), (2.0 * t).sin()), 8.0).unwrap();
+        let straight = stick_vote((0.0, 0.0), right, at, right, 8.0).unwrap();
+        assert!(round > straight, "{round} {straight}");
+        // a turn of 60 degrees, or a way back: no vote
+        assert!(stick_vote((0.0, 0.0), right, (2.5, 4.3), right, 8.0).is_none());
+        assert!(stick_vote((0.0, 0.0), right, (5.0, 0.0), (-1.0, 0.0), 8.0).is_none());
     }
 }

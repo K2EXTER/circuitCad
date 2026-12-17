@@ -712,9 +712,15 @@ fn main() -> Result<(), String> {
             }
             let curves = datasheet::curves::all_curves(&img, k, frame, &skip, datasheet::graph::Colour::Any, axes.as_ref());
             const COLOURS: [[u8; 3]; 8] = [[230, 0, 0], [0, 120, 255], [0, 170, 0], [255, 150, 0], [170, 0, 200], [0, 190, 190], [120, 80, 0], [255, 0, 150]];
+            for l in datasheet::curve_names::plot_labels(ds.words(p), frame) {
+                eprintln!("# label \"{}\" at ({:.1}, {:.1})-({:.1}, {:.1})", l.text, l.rect.x0, l.rect.y0, l.rect.x1, l.rect.y1);
+            }
+            // each curve's name from the labels in the plot and their leaders (datasheet::curve_names)
+            let names = datasheet::curve_names::names(&img, k, frame, ds.words(p), &curves, datasheet::graph::Colour::Any, axes.as_ref());
             for (n, c) in curves.iter().enumerate() {
                 let (f, l) = (c.path[0], c.path[c.path.len() - 1]);
-                println!("curve {n}: {} points{} from ({:.1}, {:.1}) to ({:.1}, {:.1})", c.path.len(), if c.dashed { ", dashed" } else { "" }, f.0, f.1, l.0, l.1);
+                let name = names[n].as_ref().map_or(String::new(), |t| format!(" \"{t}\""));
+                println!("curve {n}: {} points{} from ({:.1}, {:.1}) to ({:.1}, {:.1}){name}", c.path.len(), if c.dashed { ", dashed" } else { "" }, f.0, f.1, l.0, l.1);
             }
             if let Some(out) = arg(&args, "overlay") {
                 let paths: Vec<(&[(f32, f32)], [u8; 3])> = curves.iter().enumerate().map(|(n, c)| (c.path.as_slice(), COLOURS[n % 8])).collect();
