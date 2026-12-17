@@ -459,59 +459,200 @@ pub struct Trace {
     pub path: Vec<(f32, f32)>,
     pub merged: Vec<((f32, f32), (f32, f32))>,
     /// Where the line changes between dashed and solid (page points): a dashed curve that ran into a solid one (or the
-    /// other way round) and went on along it, which a trace cannot tell from the curve itself bending.
+    /// other way round) and went on along it, which a trace cannot tell from the curve itself bending. The path stops
+    /// at the first of them on each side of the seed: past there it would be on another curve.
     pub style_changes: Vec<(f32, f32)>,
 }
 
 /// [`trace_curve_of`] with the stretches where the curve ran together with another line ([`Trace::merged`]): where its
 /// reading is a guess along the slope, to look at on the page.
 pub fn trace_curve_report(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip: &[crate::Rect], colour: Colour) -> Trace {
-    trace_full(img, px_per_pt, seed, skip, colour)
+    trace_full(img, px_per_pt, seed, skip, colour, true)
 }
 
 fn trace_with(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip: &[crate::Rect], given: Colour) -> Vec<(f32, f32)> {
-    trace_full(img, px_per_pt, seed, skip, given).path
+    trace_full(img, px_per_pt, seed, skip, given, true).path
 }
 
-fn trace_full(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip: &[crate::Rect], given: Colour) -> Trace {
+/// The curve between two points on it, both given (page points; each is taken to the nearest line within 6 points, as
+/// the seed of a trace): it is followed from each end, and where the two traces meet (within 2 points) the one from
+/// `from` is joined to the one from `to` (one that reaches the other end within 2 points is taken as it is: the end
+/// given says it went the right way). A trace that went over to another curve on the way (a crossing, two curves
+/// drawn over each other) does not meet the other, so the curve is right unless both went astray alike; each trace
+/// stops where its line changes between dashed and solid ([`Trace::style_changes`]), and the two must run the same way
+/// where they meet (within 20 degrees: not a crossing). Empty when either end has no line near or the two traces do
+/// not meet: then a point between them is needed ([`fit_curve`]).
+pub fn trace_between(img: &crate::PageImage, px_per_pt: f32, from: (f32, f32), to: (f32, f32), skip: &[crate::Rect], colour: Colour) -> Trace {
+    let ta = trace_full(img, px_per_pt, from, skip, colour, true);
+    let tb = trace_full(img, px_per_pt, to, skip, colour, true);
+    let (pa, pb) = (&ta.path, &tb.path);
+    let d = |p: (f32, f32), q: (f32, f32)| (p.0 - q.0).hypot(p.1 - q.1);
+    let nearest = |path: &[(f32, f32)], q: (f32, f32)| (0..path.len()).min_by(|&i, &j| d(path[i], q).total_cmp(&d(path[j], q))).unwrap_or(0);
+    let reaches = |path: &[(f32, f32)], q: (f32, f32)| !path.is_empty() && d(path[nearest(path, q)], q) < 2.0;
+    // an end at the very tip of a curve may have no line in its own column: the trace from the other end must reach it
+    if pa.is_empty() || pb.is_empty() {
+        let (path, end, start) = if pa.is_empty() { (pb, from, to) } else { (pa, to, from) };
+        if !reaches(path, end) {
+            return Trace::default();
+        }
+        let mut p = part_of(path, nearest(path, start), nearest(path, end));
+        if p.first().zip(p.last()).is_some_and(|(f, l)| f.0 > l.0) {
+            p.reverse();
+        }
+        let t = if pa.is_empty() { &tb } else { &ta };
+        return Trace { merged: t.merged.clone(), style_changes: vec![], path: p };
+    }
+    // the part of a path from index i to index j, in that order
+    let part = part_of;
+    let (ia, ib) = (nearest(pa, from), nearest(pb, to));
+    let mut path = if reaches(pa, to) {
+        // the trace from `from` reaches the other end
+        part(pa, ia, nearest(pa, to))
+    } else if reaches(pb, from) {
+        part(pb, nearest(pb, from), ib)
+    } else {
+        // where the two come nearest, between their own ends: there they are on the same curve
+        // the way a path runs at index i (over 3 points each side), as a unit vector
+        let way = |path: &[(f32, f32)], i: usize| {
+            let a = (0..i).rev().find(|&j| d(path[j], path[i]) >= 3.0).unwrap_or(0);
+            let b = (i..path.len()).find(|&j| d(path[j], path[i]) >= 3.0).unwrap_or(path.len() - 1);
+            let (x, y) = (path[b].0 - path[a].0, path[b].1 - path[a].1);
+            let l = x.hypot(y).max(1e-6);
+            (x / l, y / l)
+        };
+        let mut best: Option<(f32, usize, usize)> = None;
+        for i in 0..pa.len() {
+            for j in 0..pb.len() {
+                let e = d(pa[i], pb[j]);
+                if e < 2.0 && best.is_none_or(|b| e < b.0 - 1e-3) && {
+                    let (u, v) = (way(pa, i), way(pb, j));
+                    (u.0 * v.0 + u.1 * v.1).abs() > 20f32.to_radians().cos()
+                } {
+                    best = Some((e, i, j));
+                }
+            }
+        }
+        let Some((_, i, j)) = best else { return Trace::default() };
+        let mut p = part(pa, ia, i);
+        p.extend(part(pb, j, ib).into_iter().skip(1));
+        p
+    };
+    // left to right by its ends, as a trace
+    if path.first().zip(path.last()).is_some_and(|(f, l)| f.0 > l.0) {
+        path.reverse();
+    }
+    let on = |q: &(f32, f32)| path.iter().any(|p| d(*p, *q) < 1.0);
+    let merged = ta.merged.iter().chain(&tb.merged).filter(|(p, q)| on(p) && on(q)).copied().collect();
+    Trace { merged, style_changes: vec![], path }
+}
+
+/// The part of a path from index i to index j, in that order.
+fn part_of(path: &[(f32, f32)], i: usize, j: usize) -> Vec<(f32, f32)> {
+    if i <= j { path[i..=j].to_vec() } else { path[j..=i].iter().rev().copied().collect() }
+}
+
+fn trace_full(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip: &[crate::Rect], given: Colour, cut: bool) -> Trace {
     let (sx, found) = crossings(img, px_per_pt, seed.0, seed.1 - 6.0, seed.1 + 6.0, skip, false, false, given, true);
+    // nothing above or below the seed (beside a steep curve, or in a gap of a dashed one): from the nearest ink within
+    // 6 points any way
+    let (sx, found) = if found.is_empty() {
+        let k = px_per_pt;
+        let Some(q) = snap_to_ink(img, k, (seed.0 * k, seed.1 * k), 6.0, given) else { return Trace::default() };
+        // (not shifted off it: next to the end of a dash the column with the least ink is the gap)
+        crossings(img, px_per_pt, q.0 / k, q.1 / k - 6.0, q.1 / k + 6.0, skip, false, false, given, false)
+    } else {
+        (sx, found)
+    };
     let Some(run) = found.into_iter().min_by(|a, b| ((a.0 + a.1) / 2.0 - seed.1).abs().total_cmp(&((b.0 + b.1) / 2.0 - seed.1).abs())) else { return Trace::default() };
     let sy = (run.0 + run.1) / 2.0;
     let colour = if given == Colour::Any { colour_at(img, px_per_pt, sx, sy) } else { given };
     // a steep curve at the seed (its run down the column much longer than across the row) is followed up and down
     let across = crossings(img, px_per_pt, sy, sx - 6.0, sx + 6.0, skip, true, true, colour, false).1.into_iter().find(|r| r.0 - 0.5 <= sx && sx <= r.1 + 0.5).map_or(f32::MAX, |r| r.1 - r.0);
     let steep = run.1 - run.0 > 2.0 * across + 1.0 / px_per_pt;
-    let (mut a, mut merged, mut ga) = follow(img, px_per_pt, (sx, sy), -1.0, steep, skip, colour);
-    let (b, m, gb) = follow(img, px_per_pt, (sx, sy), 1.0, steep, skip, colour);
-    // (a gap belongs to the point next to it on one side or the other: half a point does not matter here)
+    let (mut a, mut merged) = follow(img, px_per_pt, (sx, sy), -1.0, steep, skip, colour);
+    let (b, m) = follow(img, px_per_pt, (sx, sy), 1.0, steep, skip, colour);
     a.reverse();
-    ga.reverse();
     a.push((sx, sy));
-    ga.push(false);
     a.extend(b);
-    ga.extend(gb);
     merged.extend(m);
     // left to right by its ends (a steep start went up first)
     if a.first().zip(a.last()).is_some_and(|(f, l)| f.0 > l.0 || (f.0 == l.0 && f.1 < l.1)) {
         a.reverse();
-        ga.reverse();
     }
-    let style_changes = style_changes(&a, &ga);
+    let changes = style_changes(img, px_per_pt, &a, colour);
+    let style_changes = changes.iter().map(|&i| a[i]).collect();
+    if cut {
+        // the seed's stretch: from the last change before it to the first after it
+        let si = a.iter().position(|&p| p == (sx, sy)).unwrap_or(0);
+        let lo = changes.iter().copied().filter(|&i| i < si).max().unwrap_or(0);
+        let hi = changes.iter().copied().filter(|&i| i > si).min().unwrap_or(a.len() - 1);
+        a = a[lo..=hi].to_vec();
+    }
+    let (x0, x1) = (a.first().map_or(0.0, |p| p.0) - 1e-3, a.last().map_or(0.0, |p| p.0) + 1e-3);
+    let merged: Vec<_> = merged.into_iter().filter(|(p, q)| (x0..=x1).contains(&p.0) && (x0..=x1).contains(&q.0)).collect();
     let mut merged: Vec<_> = merged.into_iter().map(|(p, q)| if p.0 > q.0 { (q, p) } else { (p, q) }).collect();
     merged.sort_by(|p, q| p.0.0.total_cmp(&q.0.0));
     Trace { path: a, merged, style_changes }
 }
 
-/// Where a path changes between dashed and solid: `gapped[i]` says there was no ink just before point i. Gaps less
-/// than 10 points apart, three or more, make a dashed stretch (from 5 points before its first gap to 5 after its last);
-/// the rest is solid. A change is where a dashed stretch meets a solid one of 15 points or more.
-fn style_changes(path: &[(f32, f32)], gapped: &[bool]) -> Vec<(f32, f32)> {
+/// Where a path changes between dashed and solid. The picture is looked at along the path itself, every quarter
+/// point: a stretch of 0.6 to 6 points with no ink of the curve's colour within half a point across it (ink along it for
+/// less than 1.5 points is a thin line crossing it) is a gap (a column scan misses the
+/// gaps of a steep dashed curve: its stroke covers them). Gaps less than 10 points apart, three or more, make a dashed
+/// stretch (from 5 points before its first gap to 5 after its last); ink without a break for 15 points or more is a
+/// solid one. A change is where a dashed stretch meets a solid one (within 20 points): its index in the path.
+fn style_changes(img: &crate::PageImage, px_per_pt: f32, path: &[(f32, f32)], colour: Colour) -> Vec<usize> {
     let mut s = vec![0.0f32];
     for w in path.windows(2) {
         s.push(s[s.len() - 1] + ((w[1].0 - w[0].0).powi(2) + (w[1].1 - w[0].1).powi(2)).sqrt());
     }
     let total = s.last().copied().unwrap_or(0.0);
-    let gaps: Vec<f32> = s.iter().zip(gapped).filter(|(_, g)| **g).map(|(s, _)| *s).collect();
+    // ink on the path every quarter point (by its length along it), across it within half a point (the path runs off
+    // the stroke's middle by that at times)
+    let mut on: Vec<bool> = vec![];
+    let mut j = 0usize;
+    let mut d = 0.0f32;
+    while d <= total && path.len() >= 2 {
+        while j + 2 < s.len() && s[j + 1] < d {
+            j += 1;
+        }
+        let f = if s[j + 1] > s[j] { ((d - s[j]) / (s[j + 1] - s[j])).clamp(0.0, 1.0) } else { 0.0 };
+        let (x, y) = (path[j].0 + f * (path[j + 1].0 - path[j].0), path[j].1 + f * (path[j + 1].1 - path[j].1));
+        let (tx, ty) = (path[j + 1].0 - path[j].0, path[j + 1].1 - path[j].1);
+        let tl = tx.hypot(ty).max(1e-6);
+        let (nx, ny) = (-ty / tl, tx / tl);
+        on.push((-4..=4).any(|i| {
+            let o = i as f32 * 0.125;
+            ink_of(img, ((x + nx * o) * px_per_pt).floor() as i64, ((y + ny * o) * px_per_pt).floor() as i64, colour)
+        }));
+        d += 0.25;
+    }
+    // ink along the path for less than 1.5 points is a thin line across it (a black grid line through a gap, longer
+    // along a steep path), not the curve: dashes are longer
+    let mut i = 0;
+    while i < on.len() {
+        let e = (i..on.len()).find(|&e| !on[e]).unwrap_or(on.len());
+        if e > i && (e - i) < 6 && i > 0 && e < on.len() {
+            on[i..e].iter_mut().for_each(|v| *v = false);
+        }
+        i = e.max(i + 1);
+    }
+    // the gaps: 0.6 to 6 points without ink
+    let mut gaps: Vec<f32> = vec![];
+    let mut from = None::<usize>;
+    for (i, &v) in on.iter().enumerate() {
+        match (v, from) {
+            (false, None) => from = Some(i),
+            (true, Some(f0)) => {
+                let len = (i - f0) as f32 * 0.25;
+                if (0.6..=6.0).contains(&len) {
+                    gaps.push((f0 + i) as f32 * 0.125);
+                }
+                from = None;
+            }
+            _ => {}
+        }
+    }
     // the dashed stretches along the path (from, to)
     let mut dashed: Vec<(f32, f32, usize)> = vec![];
     for &g in &gaps {
@@ -524,22 +665,31 @@ fn style_changes(path: &[(f32, f32)], gapped: &[bool]) -> Vec<(f32, f32)> {
         }
     }
     let dashed: Vec<(f32, f32)> = dashed.into_iter().filter(|d| d.2 >= 3).map(|d| ((d.0 - 5.0).max(0.0), (d.1 + 5.0).min(total))).collect();
-    let at = |d: f32| {
-        let i = s.partition_point(|&x| x < d).min(path.len().saturating_sub(1));
-        path[i]
-    };
-    let mut out = vec![];
-    for (i, d) in dashed.iter().enumerate() {
-        // the solid stretch before and after it
-        let before = d.0 - if i == 0 { 0.0 } else { dashed[i - 1].1 };
-        let after = if i + 1 < dashed.len() { dashed[i + 1].0 } else { total } - d.1;
-        if before >= 15.0 {
-            out.push(at(d.0));
+    // solid: ink without a break for 15 points or more (a stretch with no ink at all is the path off its line, not
+    // a solid one)
+    let mut solid: Vec<(f32, f32)> = vec![];
+    let mut i = 0;
+    while i < on.len() {
+        let e = (i..on.len()).find(|&e| !on[e]).unwrap_or(on.len());
+        if e > i && (e - i) as f32 * 0.25 >= 15.0 {
+            solid.push((i as f32 * 0.25, e as f32 * 0.25));
         }
-        if after >= 15.0 {
-            out.push(at(d.1));
+        i = e.max(i + 1);
+    }
+    let at = |d: f32| s.partition_point(|&x| x < d).min(path.len().saturating_sub(1));
+    // a change: a dashed stretch that ends where a solid one starts, or starts where one ends (within 20 points: in
+    // between, where the dashed curve runs into the solid line, a gap may still show)
+    let mut out = vec![];
+    for sl in &solid {
+        if dashed.iter().any(|d| d.1 <= sl.0 + 6.0 && d.1 >= sl.0 - 20.0) {
+            out.push(at(sl.0));
+        }
+        if dashed.iter().any(|d| d.0 >= sl.1 - 6.0 && d.0 <= sl.1 + 20.0) {
+            out.push(at(sl.1));
         }
     }
+    out.sort();
+    out.dedup();
     out
 }
 
@@ -577,7 +727,7 @@ fn line_extent(img: &crate::PageImage, px_per_pt: f32, x: f32, y: f32, colour: C
 /// arrow, a hairline) is not the curve; a gap (a dashed curve) is crossed along the slope for up to 6 points; a run
 /// much wider than the stroke (another curve over this one) is crossed along the slope for up to 40 points, as long as
 /// it covers the prediction, and returned as a merged stretch.
-fn follow(img: &crate::PageImage, px_per_pt: f32, start: (f32, f32), dir: f32, steep: bool, skip: &[crate::Rect], colour: Colour) -> (Vec<(f32, f32)>, Vec<((f32, f32), (f32, f32))>, Vec<bool>) {
+fn follow(img: &crate::PageImage, px_per_pt: f32, start: (f32, f32), dir: f32, steep: bool, skip: &[crate::Rect], colour: Colour) -> (Vec<(f32, f32)>, Vec<((f32, f32), (f32, f32))>) {
     const STEP: f32 = 0.5;
     const MAX_GAP: f32 = 6.0;
     const MAX_MERGED: f32 = 40.0;
@@ -593,9 +743,6 @@ fn follow(img: &crate::PageImage, px_per_pt: f32, start: (f32, f32), dir: f32, s
     let mut probe = lu;
     let mut out: Vec<(f32, f32)> = vec![];
     let mut merged_spans = vec![];
-    // per point: was there no ink just before it (a gap of a dashed line, not a stretch run together with another)
-    let mut gapped: Vec<bool> = vec![];
-    let mut gap_now = false;
     let mut merged_from: Option<(f32, f32)> = None;
     let mut on_line = 0;
     // the way the trace goes over its last 4 points (page x, y)
@@ -646,7 +793,6 @@ fn follow(img: &crate::PageImage, px_per_pt: f32, start: (f32, f32), dir: f32, s
                 merged_from = Some(xy(lu, lv, steep));
             }
             let gap = (probe - lu).abs();
-            gap_now |= !riding && near.is_none();
             if gap > if riding { MAX_MERGED } else { MAX_GAP } {
                 break;
             }
@@ -665,7 +811,6 @@ fn follow(img: &crate::PageImage, px_per_pt: f32, start: (f32, f32), dir: f32, s
             // points already taken on it
             if on_line as f32 * STEP >= 4.0 {
                 out.truncate(out.len().saturating_sub(on_line - 1));
-                gapped.truncate(out.len());
                 break;
             }
         } else {
@@ -692,7 +837,6 @@ fn follow(img: &crate::PageImage, px_per_pt: f32, start: (f32, f32), dir: f32, s
             }
         }
         out.push(p);
-        gapped.push(std::mem::take(&mut gap_now));
         strokes.push((run.1 - run.0 + px) / norm);
         if strokes.len() > 40 {
             strokes.remove(0);
@@ -718,7 +862,7 @@ fn follow(img: &crate::PageImage, px_per_pt: f32, start: (f32, f32), dir: f32, s
             slope = Some((pv / pu).clamp(-20.0, 20.0));
         }
     }
-    (out, merged_spans, gapped)
+    (out, merged_spans)
 }
 
 /// `n` points spread evenly along a path (by its length on the page, so a steep stretch gets its share), the ends
@@ -1454,14 +1598,43 @@ mod tests {
     }
 
     #[test]
-    fn a_dashed_curve_traced_into_a_solid_line_says_where_the_style_changes() {
+    fn a_dashed_curve_traced_into_a_solid_line_stops_where_the_style_changes() {
         let (img, c) = dashed_with_crossing();
-        // from the left end along the dashes: past the crossing it may go on along the solid line, and if it does,
-        // it says so
+        // from the left end along the dashes: past the crossing it may run into the solid line; it does not go on
+        // along it (a few points past the change at most)
         let t = trace_curve_report(&img, 2.0, (25.0, c(25.0)), &[], Colour::Any);
         let solid = |p: &(f32, f32)| (p.1 - (20.0 + 0.45 * p.0)).abs() < 1.0 && (p.1 - c(p.0)).abs() > 3.0;
-        let went_solid = t.path.iter().filter(|p| solid(p)).count() > 30;
-        assert_eq!(went_solid, !t.style_changes.is_empty(), "went along the solid line: {went_solid}, changes {:?}", t.style_changes);
+        assert!(t.path.iter().filter(|p| solid(p)).count() < 15, "went along the solid line: {:?}", t.style_changes);
+        assert!(t.path.iter().filter(|p| (p.1 - c(p.0)).abs() < 1.5).count() * 10 > t.path.len() * 9);
+    }
+
+    #[test]
+    fn a_curve_between_two_ends_given_is_the_curve_through_both() {
+        let (img, c) = dashed_with_crossing();
+        let t = trace_between(&img, 2.0, (20.0, c(20.0)), (135.0, c(135.0)), &[], Colour::Any);
+        let (first, last) = (t.path[0], t.path[t.path.len() - 1]);
+        assert!((first.0 - 20.0).abs() < 2.0 && (last.0 - 135.0).abs() < 2.0, "from {first:?} to {last:?}");
+        let off = t.path.iter().filter(|p| (p.1 - c(p.0)).abs() > 1.5).count();
+        assert!(off * 20 < t.path.len(), "{off} of {} off the curve", t.path.len());
+        // an end on another line: the two traces do not meet, and nothing is made up
+        let other = trace_between(&img, 2.0, (20.0, c(20.0)), (180.0, 20.0 + 0.45 * 180.0), &[], Colour::Any);
+        assert!(other.path.iter().all(|p| (p.1 - c(p.0)).abs() < 2.0 || p.0 > 90.0), "{:?}", other.path.len());
+    }
+
+    #[test]
+    fn a_seed_beside_a_steep_curve_starts_on_it() {
+        let (img, curves) = crossing_curves();
+        let c = curves.iter().find(|c| c.0 == "exp").unwrap().1;
+        // 2 points to the right of the steep part, where its own column has no ink (nor any other line within 6)
+        let y = 60.0;
+        let x = 120.0 + 10.0 * (110.0f32 - y).ln();
+        let path = trace_curve(&img, 2.0, (x + 2.0, y), &[]);
+        assert!(path.iter().any(|p| p.1 < 20.0) && path.iter().any(|p| p.1 > 90.0), "{} points", path.len());
+        // near the curve (by distance: on the steep part a small step across is a large one up)
+        for &(x, y) in &path {
+            let d = (0..=2000).map(|i| 10.0 + i as f32 * 0.09).map(|t| ((t - x).powi(2) + (c(t) - y).powi(2)).sqrt()).fold(f32::MAX, f32::min);
+            assert!(d < 1.5, "({x}, {y}) is {d} from the curve");
+        }
     }
 
     #[test]

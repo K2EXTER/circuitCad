@@ -14,7 +14,7 @@
 //!     cargo run -p datasheet --example ds -- render FILE.pdf PAGE OUT.png [scale=2] [box=x0,y0,x1,y1]
 //!     cargo run -p datasheet --example ds -- holes  FILE.pdf PAGE box=x0,y0,x1,y1 [pitch=MM] [words]   the holes of a PC hole layout (holes.rs; words: the OCR words)
 //!     cargo run -p datasheet --example ds -- trace  FILE.pdf PAGE box=x0,y0,x1,y1 x=L1,L2 y=L1,L2 [xlog] [ylog] [rows] [abs] [keepthin] at=V1,V2,...
-//!     cargo run -p datasheet --example ds -- trace  FILE.pdf PAGE box=.. x=.. y=.. follow=X:Y [n=12] [fit] [overlay=OUT.png]   follow one curve
+//!     cargo run -p datasheet --example ds -- trace  FILE.pdf PAGE box=.. x=.. y=.. follow=X:Y [to=X:Y] [n=12] [fit] [overlay=OUT.png]   follow one curve
 //!     cargo run -p datasheet --example ds -- trace  FILE.pdf PAGE box=.. x=.. y=.. through=X:Y,X:Y,.. [overlay=OUT.png]   a curve through points by eye
 //!     cargo run -p datasheet --example ds -- trace  FILE.pdf PAGE box=.. x=.. y=.. label="25°C" [pale]  the curve a label (or a note's marker) names
 //!         (trace) ... colour=RRGGBB | pale       keep to one colour (a pale grey curve); shiftx=AT:TO | shifty=AT:TO [times]  onto a table's value
@@ -34,7 +34,8 @@
 //! With `follow=X:Y` (a point on a curve, in the axes' values) the one curve through it is followed to its ends
 //! (`datasheet::graph::trace_curve`) and `n=` points spread along it are printed (`spread_along`), as the graph window's
 //! 「曲線をたどる」 does. It says where the trace ran together with another line (`# merged ...`) and where the line
-//! changes between dashed and solid (`# the line changes ...`): past there it may be on another curve. `fit` lays the
+//! changes between dashed and solid (`# the line changes ...`): it stops there, as past it it would be on another curve.
+//! With `to=X:Y` too, the curve between the two points: traced from both and joined where they meet. `fit` lays the
 //! trace again as one smooth curve on the ink with few knots (`graph::fit_trace`); `through=` lays a smooth curve
 //! through rough points by eye (the two ends and one at each bend) on the ink (`graph::fit_curve`). `overlay=` writes
 //! the box of the page with the trace (blue), the curve laid on the ink (red) and the points given (blue) drawn on it.
@@ -627,7 +628,20 @@ fn main() -> Result<(), String> {
                     (None, true) => datasheet::graph::Colour::Near(datasheet::graph::colour_near(&img, k, seed).ok_or("no line near follow=")?),
                     (None, false) => datasheet::graph::Colour::Any,
                 };
-                let t = datasheet::graph::trace_curve_report(&img, k, seed, &skip, c);
+                // `to=X:Y`: the other end given too: the curve between the two (`graph::trace_between`)
+                let t = match arg(&args, "to") {
+                    Some(to) => {
+                        let (tx, ty) = to.split_once(':').ok_or("to=X:Y (values of the axes)")?;
+                        let (tx, ty) = (datasheet::graph::tick_value(tx).ok_or("to: X")?, datasheet::graph::tick_value(ty).ok_or("to: Y")?);
+                        let end = (g.x.position(tx).ok_or("to: X off the axis")?, g.y.position(ty).ok_or("to: Y off the axis")?);
+                        let t = datasheet::graph::trace_between(&img, k, seed, end, &skip, c);
+                        if t.path.is_empty() {
+                            return Err("the traces from follow= and from to= do not meet: they are on different curves, or one went over to another curve on the way (give the ends again, or through= with a point between)".into());
+                        }
+                        t
+                    }
+                    None => datasheet::graph::trace_curve_report(&img, k, seed, &skip, c),
+                };
                 if t.path.is_empty() {
                     return Err("no curve within 6 points of follow=".into());
                 }
@@ -637,7 +651,7 @@ fn main() -> Result<(), String> {
                     println!("# merged with another line from {} to {} (page {:.1},{:.1} .. {:.1},{:.1})", val(a), val(b), a.0, a.1, b.0, b.1);
                 }
                 for p in &t.style_changes {
-                    println!("# the line changes between dashed and solid at {}:{} (page {:.1},{:.1}): past it the trace may be on another curve", g.x.value(p.0).map_or("-".into(), |v| format!("{v:.4}")), g.y.value(p.1).map_or("-".into(), |v| format!("{v:.4}")), p.0, p.1);
+                    println!("# the line changes between dashed and solid at {}:{} (page {:.1},{:.1}): the trace stops there (to= reads past it)", g.x.value(p.0).map_or("-".into(), |v| format!("{v:.4}")), g.y.value(p.1).map_or("-".into(), |v| format!("{v:.4}")), p.0, p.1);
                 }
                 // `fit`: the trace laid again as one smooth curve on the ink, with few knots (`graph::fit_trace`)
                 let path = if args.iter().any(|a| a == "fit") {
