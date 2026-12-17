@@ -194,8 +194,19 @@ def acc_rows(lines):
     return rows
 
 
+# a figure of more lines than this is one line a sample (TI's "62 Channels"): its lines are not read one by one, and
+# are summed apart
+MANY = 15
+
+
 def summary(lines):
     rows = acc_rows(lines)
+    many = {k: r for k, r in rows.items() if r["truth"] > MANY}
+    rows = {k: r for k, r in rows.items() if r["truth"] <= MANY}
+    return one_summary(rows) + f"; and {len(many)} figures of over {MANY} lines (one a sample): {one_summary(many)}"
+
+
+def one_summary(rows):
     if not rows:
         return "no vector figures"
     tot = lambda k: sum(r[k] for r in rows.values())

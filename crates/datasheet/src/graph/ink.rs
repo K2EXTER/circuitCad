@@ -23,6 +23,10 @@ pub enum Colour {
     /// Pixels near this colour even when it is too pale to be [`ink`]: a light grey curve (Lite-On's LTV-817 draws
     /// its curves in grey 126), told from the grid by its colour.
     Near([u8; 3]),
+    /// Pixels of this hue (degrees, within the second number of degrees), however light or dark: a coloured curve and
+    /// its smooth edges (the paper's white mixed in keeps the hue), a pale one too, told from the grey grid and from
+    /// curves of other hues.
+    Hue(u16, u8),
 }
 
 pub(crate) fn rgb(img: &crate::PageImage, x: i64, y: i64) -> [i32; 3] {
@@ -40,12 +44,19 @@ pub(crate) fn ink_of(img: &crate::PageImage, x: i64, y: i64, colour: Colour) -> 
     if let Colour::Near(t) = colour {
         return near_colour(img, x, y, t);
     }
+    if let Colour::Hue(h, within) = colour {
+        if x < 0 || y < 0 || x as usize >= img.width || y as usize >= img.height {
+            return false;
+        }
+        let p = rgb(img, x, y);
+        return chroma(p) >= 25 && hue(p).is_some_and(|q| hue_apart(q, h as f32) <= within as f32);
+    }
     if !ink(img, x, y) {
         return false;
     }
     match colour {
         Colour::Any => true,
-        Colour::Near(_) => unreachable!(),
+        Colour::Near(_) | Colour::Hue(..) => unreachable!(),
         Colour::Like(t) => {
             let (t, p) = ([t[0] as i32, t[1] as i32, t[2] as i32], rgb(img, x, y));
             if chroma(t) < 60 { chroma(p) < 90 } else { chroma(p) > 60 && (0..3).map(|i| (p[i] - t[i]).abs()).sum::<i32>() < 220 }
@@ -386,4 +397,64 @@ pub(crate) fn centre_line(img: &crate::PageImage, k: f32, path: &[(f32, f32)], c
             }
         })
         .collect()
+}
+
+/// The hue of a colour (degrees, 0 red, 120 green, 240 blue); None for a grey.
+pub(crate) fn hue(c: [i32; 3]) -> Option<f32> {
+    let (max, min) = (c[0].max(c[1]).max(c[2]), c[0].min(c[1]).min(c[2]));
+    let d = (max - min) as f32;
+    if d == 0.0 {
+        return None;
+    }
+    let (r, g, b) = (c[0] as f32, c[1] as f32, c[2] as f32);
+    let h = if max == c[0] {
+        60.0 * ((g - b) / d)
+    } else if max == c[1] {
+        60.0 * ((b - r) / d + 2.0)
+    } else {
+        60.0 * ((r - g) / d + 4.0)
+    };
+    Some(h.rem_euclid(360.0))
+}
+
+/// How far apart two hues are around the circle (0 to 180 degrees).
+pub(crate) fn hue_apart(a: f32, b: f32) -> f32 {
+    let d = (a - b).rem_euclid(360.0);
+    d.min(360.0 - d)
+}
+
+/// The hues of the coloured curves in `area` (degrees), each with how far its pixels' hues may be from it: the peaks of
+/// the hues of its coloured pixels (strong colour: chroma 40 or more), each with a fortieth of them and a hundredth of
+/// all the ink (400 pixels at least) within 5° of it, peaks under 20° apart taken as one (ADI's red at 0° and maroon
+/// at 330° are two); each takes hues up to half way to the next one, 15° at most.
+pub fn curve_hues(img: &crate::PageImage, px_per_pt: f32, area: crate::Rect) -> Vec<(u16, u8)> {
+    let (x0, y0) = ((area.x0 * px_per_pt).max(0.0) as usize, (area.y0 * px_per_pt).max(0.0) as usize);
+    let (x1, y1) = (((area.x1 * px_per_pt) as usize).min(img.width), ((area.y1 * px_per_pt) as usize).min(img.height));
+    let mut bins = [0usize; 360];
+    let mut inked = 0usize;
+    for y in y0..y1 {
+        for x in x0..x1 {
+            let c = rgb(img, x as i64, y as i64);
+            inked += not_paper(c) as usize;
+            if chroma(c) >= 40 {
+                if let Some(h) = hue(c) {
+                    bins[(h as usize).min(359)] += 1;
+                }
+            }
+        }
+    }
+    let total: usize = bins.iter().sum();
+    let near = |h: usize| (0..=10).map(|d| bins[(h + 355 + d) % 360]).sum::<usize>();
+    // (and a hundredth of all the ink in the area, 400 pixels at least: a few coloured pixels of a black plot (a
+    // smooth edge, a coloured logo) are no curve colour)
+    let least = (inked / 100).max(400);
+    let mut peaks: Vec<(usize, usize)> = (0..360).map(|h| (h, near(h))).filter(|&(h, n)| n * 40 >= total && n >= least && n >= near((h + 1) % 360) && n > near((h + 359) % 360)).collect();
+    peaks.sort_by(|a, b| b.1.cmp(&a.1));
+    let mut out: Vec<u16> = vec![];
+    for (h, _) in peaks {
+        if out.iter().all(|&o| hue_apart(o as f32, h as f32) >= 20.0) {
+            out.push(h as u16);
+        }
+    }
+    out.iter().map(|&h| (h, out.iter().filter(|&&o| o != h).map(|&o| hue_apart(o as f32, h as f32) / 2.0).fold(15.0f32, f32::min) as u8)).collect()
 }

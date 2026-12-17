@@ -39,7 +39,7 @@ impl ReadAxis {
 /// curve of ink of `colour`, named and in values.
 pub fn read_plot(img: &PageImage, k: f32, frame: Rect, words: &[Word], axes: Option<&ReadAxes>, colour: Colour) -> PlotCurves {
     let skip: Vec<Rect> = words.iter().map(|w| w.rect).collect();
-    let curves = crate::curves::all_curves(img, k, frame, &skip, colour, axes);
+    let curves = crate::curves::all_curves_by_colour(img, k, frame, &skip, colour, axes);
     let names = crate::curve_names::names(img, k, frame, words, &curves, colour, axes);
     let scale = axes.map(|a| (a.x.axis(), a.y.axis())).filter(|(x, y)| x.problem().is_none() && y.problem().is_none());
     let curves = curves

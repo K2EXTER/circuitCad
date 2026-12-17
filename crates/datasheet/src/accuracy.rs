@@ -41,7 +41,8 @@ impl Accuracy {
 
 /// The PDF's lines inside `frame` that are curves: 20 points long or a fifth of the frame's smaller side, whichever is
 /// more; not straight and level or upright (the grid, the frame, a tick) and not straight and under 60 points (a
-/// leader, a legend's sample); one of two drawn on top of each other.
+/// leader, a legend's sample); not made of level and upright pieces only (a table's cells); one of two drawn on top of
+/// each other.
 pub fn truth_curves(lines: &[VectorCurve], frame: Rect) -> Vec<Vec<(f32, f32)>> {
     let least = (0.2 * (frame.x1 - frame.x0).min(frame.y1 - frame.y0)).max(20.0);
     let mut out: Vec<Vec<(f32, f32)>> = vec![];
@@ -57,6 +58,10 @@ pub fn truth_curves(lines: &[VectorCurve], frame: Rect) -> Vec<Vec<(f32, f32)>> 
         let (a, b) = (p[0], p[p.len() - 1]);
         let chord = (b.0 - a.0).hypot(b.1 - a.1).max(1e-3);
         let off = p.iter().map(|q| ((q.0 - a.0) * (b.1 - a.1) - (q.1 - a.1) * (b.0 - a.0)).abs() / chord).fold(0.0, f32::max);
+        // made of level and upright pieces only (a table's cells, a box, a step of a legend): no curve
+        if p.windows(2).all(|w| (w[1].0 - w[0].0).abs() < 0.05 || (w[1].1 - w[0].1).abs() < 0.05) {
+            continue;
+        }
         let straight = off < 1.0;
         let level_or_upright = (b.1 - a.1).abs() < 0.02 * chord || (b.0 - a.0).abs() < 0.02 * chord;
         if straight && (level_or_upright || len < 60.0) {
@@ -161,13 +166,14 @@ mod tests {
     }
 
     #[test]
-    fn the_grid_the_frame_and_a_leader_are_no_curves_and_a_bent_line_is() {
+    fn the_grid_the_frame_a_leader_and_a_box_are_no_curves_and_a_bent_line_is() {
         let frame = Rect { x0: 0.0, y0: 0.0, x1: 200.0, y1: 200.0 };
         let line = |points: Vec<(f32, f32)>| VectorCurve { points, dashed: false, filled: false };
         let lines = vec![
             line(vec![(0.0, 100.0), (100.0, 100.0), (200.0, 100.0)]),
             line(vec![(50.0, 0.0), (50.0, 100.0), (50.0, 200.0)]),
             line(vec![(100.0, 100.0), (120.0, 120.0), (140.0, 140.0)]),
+            line(vec![(20.0, 20.0), (120.0, 20.0), (120.0, 60.0), (20.0, 60.0), (20.0, 20.0)]),
             line((0..=50).map(|i| (10.0 + 3.0 * i as f32, 190.0 - 0.06 * (i * i) as f32)).collect()),
         ];
         let t = truth_curves(&lines, frame);
