@@ -23,15 +23,37 @@ pub struct Curve {
 }
 
 /// The curves of the plot inside `frame` (page points, the plot's frame) of ink of `colour`, words' rectangles `skip`
-/// left out.
-pub fn all_curves(img: &crate::PageImage, k: f32, frame: Rect, skip: &[Rect], colour: Colour) -> Vec<Curve> {
+/// left out; `axes` (read off the tick labels) say where the grid's lines are.
+///
+/// When the grid's lines are 4 tenths as wide as the curves or more, the grid is taken out of the picture first
+/// ([`crate::gridmask::without_grid`]): the width does not tell them apart well, and a tracer turns along a grid line
+/// where curves cross on one (BSS138's three curves crossing on a grid crossing). A thinner grid is left: the widths
+/// tell it, and taking it out of SS22's fine log grid sent a curve up a label's leader. The ends of the curves are
+/// carried on in the picture as it was (a flat curve lying on a grid line went with it), their widths measured there.
+pub fn all_curves(img: &crate::PageImage, k: f32, frame: Rect, skip: &[Rect], colour: Colour, axes: Option<&crate::axes::ReadAxes>) -> Vec<Curve> {
+    let places = axes.map(|a| crate::gridmask::grid_places(img, k, frame, a));
+    let Some((_, stroke)) = runs_and_stroke(img, k, frame, skip, colour, places.as_ref()) else { return vec![] };
+    let mut grid: Vec<f32> = crate::gridmask::grid_bands(img, k, frame, places.as_ref()).iter().map(|&(_, a, b)| (b - a - 1) as f32 / k).collect();
+    grid.sort_by(f32::total_cmp);
+    if grid.get(grid.len() / 2).is_some_and(|&g| g >= 0.4 * stroke) {
+        let clean = crate::gridmask::without_grid(img, k, frame, colour, places.as_ref());
+        curves_on(&clean, img, k, frame, skip, colour, places.as_ref())
+    } else {
+        curves_on(img, img, k, frame, skip, colour, places.as_ref())
+    }
+}
+
+/// The runs of ink down columns 6 points apart across the plot (column, from, to: page points), and the curves'
+/// stroke: a curve is among the widest lines of a plot (the grid's are thinner, and many more in a column of a log
+/// plot): 9 tenths up the widths at the runs' middles, those on the grid's `places` (within a point) left out.
+#[allow(clippy::type_complexity)]
+fn runs_and_stroke(img: &crate::PageImage, k: f32, frame: Rect, skip: &[Rect], colour: Colour, places: Option<&crate::gridmask::GridPlaces>) -> Option<(Vec<(f32, f32, f32)>, f32)> {
     let inside = Rect { x0: frame.x0 + 2.0, y0: frame.y0 + 2.0, x1: frame.x1 - 2.0, y1: frame.y1 - 2.0 };
     if inside.x1 - inside.x0 < 10.0 || inside.y1 - inside.y0 < 10.0 {
-        return vec![];
+        return None;
     }
     let words = |x: f32, y: f32| skip.iter().any(|s| s.x0 <= x && x <= s.x1 && s.y0 <= y && y <= s.y1);
     let ink = |x: f32, y: f32| !words(x, y) && graph::ink_of(img, (x * k).floor() as i64, (y * k).floor() as i64, colour);
-    // the runs of ink down each column: (column, from, to), page points
     let columns: Vec<f32> = (0..).map(|n| inside.x0 + 3.0 + n as f32 * 6.0).take_while(|&x| x < inside.x1).collect();
     let step = 0.5 / k;
     let mut runs = vec![];
@@ -48,24 +70,33 @@ pub fn all_curves(img: &crate::PageImage, k: f32, frame: Rect, skip: &[Rect], co
             y += step;
         }
     }
-    // the curves' stroke: a curve is among the widest lines of a plot (the grid's are thinner, and many more in a
-    // column of a log plot): 9 tenths up the widths at the runs' middles
-    let mut widths: Vec<f32> = runs.iter().map(|&(x, a, b)| graph::stroke_width_at(img, k, (x, (a + b) / 2.0), colour)).collect();
+    let on_grid = |x: f32, y: f32| places.is_some_and(|g| g.xs.iter().any(|v| (v - x).abs() <= 1.0) || g.ys.iter().any(|v| (v - y).abs() <= 1.0));
+    let mut widths: Vec<f32> = runs.iter().filter(|r| !on_grid(r.0, (r.1 + r.2) / 2.0)).map(|&(x, a, b)| graph::stroke_width_at(img, k, (x, (a + b) / 2.0), colour)).collect();
     if widths.is_empty() {
-        return vec![];
+        return None;
     }
     widths.sort_by(f32::total_cmp);
     let stroke = widths[widths.len() * 9 / 10];
+    Some((runs, stroke))
+}
+
+/// [`all_curves`] in the picture `img` (the grid taken out, or not), the ends carried on in `orig`.
+fn curves_on(img: &crate::PageImage, orig: &crate::PageImage, k: f32, frame: Rect, skip: &[Rect], colour: Colour, places: Option<&crate::gridmask::GridPlaces>) -> Vec<Curve> {
+    let Some((runs, stroke)) = runs_and_stroke(img, k, frame, skip, colour, places) else { return vec![] };
     // dashed lines, to tell the curves found dashed
     let rows = crate::dashes::dash_rows(img, k, frame, colour, skip, stroke);
     let dash_pts: Vec<(f32, f32)> = rows.iter().flat_map(|r| r.dashes.iter().flat_map(|d| [d.a, d.b, ((d.a.0 + d.b.0) / 2.0, (d.a.1 + d.b.1) / 2.0)])).collect();
     // the curves found: a grid of their points (2 points a cell) to tell what lies on them
     let mut curves: Vec<Vec<(f32, f32)>> = vec![];
     let near = |curves: &[Vec<(f32, f32)>], q: (f32, f32), d: f32| curves.iter().position(|c| c.iter().any(|p| (p.0 - q.0).abs() <= d && (p.1 - q.1).abs() <= d && (p.0 - q.0).hypot(p.1 - q.1) <= d));
+    // how much thinner than the widest curves a curve may be: with the grid's places known (its lines left out by
+    // place, not by width) 4 tenths, so a dashed curve thinner than the solid ones is one (SS22); else 6 tenths
+    let thin = if places.is_some() { 0.4 } else { 0.6 };
+    let on_grid = |q: (f32, f32)| places.is_some_and(|g| g.xs.iter().any(|v| (v - q.0).abs() <= 0.75) || g.ys.iter().any(|v| (v - q.1).abs() <= 0.75));
     for &(x, a, b) in &runs {
         let mid = (x, (a + b) / 2.0);
-        // a line thinner than the curves (a grid's, an arrow's), or on a curve found already
-        if graph::stroke_width_at(img, k, mid, colour) < 0.6 * stroke || near(&curves, mid, stroke.max(1.0)).is_some() {
+        // a line thinner than the curves (a grid's, an arrow's), on a grid line, or on a curve found already
+        if graph::stroke_width_at(img, k, mid, colour) < thin * stroke || (on_grid(mid) && graph::stroke_width_at(img, k, mid, colour) < stroke) || near(&curves, mid, stroke.max(1.0)).is_some() {
             continue;
         }
         let t = graph::trace_curve_report(img, k, mid, skip, colour);
@@ -96,14 +127,14 @@ pub fn all_curves(img: &crate::PageImage, k: f32, frame: Rect, skip: &[Rect], co
             let n = c.len();
             // as wide as the piece itself near the end (not a grid line a little thinner it ends on)
             let wide = |pts: &[(f32, f32)]| {
-                let mut w: Vec<f32> = pts.iter().map(|&p| graph::stroke_width_at(img, k, p, colour)).collect();
+                let mut w: Vec<f32> = pts.iter().map(|&p| graph::stroke_width_at(orig, k, p, colour)).collect();
                 w.sort_by(f32::total_cmp);
                 w[w.len() / 2].max(stroke)
             };
             let back = (c[0].0 - c[8.min(n - 1)].0, c[0].1 - c[8.min(n - 1)].1);
-            let mut head = carry_on(img, k, c[0], back, frame, skip, colour, wide(&c[..10.min(n)]));
+            let mut head = carry_on(orig, k, c[0], back, frame, skip, colour, wide(&c[..10.min(n)]));
             let on = (c[n - 1].0 - c[n.saturating_sub(9)].0, c[n - 1].1 - c[n.saturating_sub(9)].1);
-            let tail = carry_on(img, k, c[n - 1], on, frame, skip, colour, wide(&c[n.saturating_sub(10)..]));
+            let tail = carry_on(orig, k, c[n - 1], on, frame, skip, colour, wide(&c[n.saturating_sub(10)..]));
             head.reverse();
             head.extend(c);
             c = head;
@@ -128,9 +159,9 @@ pub fn all_curves(img: &crate::PageImage, k: f32, frame: Rect, skip: &[Rect], co
         len >= 0.1 * size && !((b.0 - a.0).abs() < 1.5 && len > 5.0) && !(straight && len < 0.175 * size) && !legend && !level
     });
     // a line much thinner than the curves (a label's leader, a grid line a tracer went along): its middle width less
-    // than 6 tenths of the widest curve's
+    // than `thin` of the widest curve's
     let middle = |c: &[(f32, f32)]| {
-        let mut w: Vec<f32> = c.iter().step_by(4).map(|&p| graph::stroke_width_at(img, k, p, colour)).collect();
+        let mut w: Vec<f32> = c.iter().step_by(4).map(|&p| graph::stroke_width_at(orig, k, p, colour)).collect();
         w.sort_by(f32::total_cmp);
         w[w.len() / 2]
     };
@@ -139,7 +170,7 @@ pub fn all_curves(img: &crate::PageImage, k: f32, frame: Rect, skip: &[Rect], co
     let mut n = 0;
     curves.retain(|_| {
         n += 1;
-        widths[n - 1] >= 0.6 * widest
+        widths[n - 1] >= thin * widest
     });
     curves
         .into_iter()
@@ -450,7 +481,7 @@ mod tests {
         for s in lines {
             draw(&mut img, k, move |x| 90.0 + s * (x - 110.0), 30.0, 190.0, 1.5);
         }
-        let curves = all_curves(&img, k, frame, &[], Colour::Any);
+        let curves = all_curves(&img, k, frame, &[], Colour::Any, None);
         assert_eq!(curves.len(), 3, "{:?}", curves.iter().map(|c| (c.path[0], c.path[c.path.len() - 1])).collect::<Vec<_>>());
         // each curve is one of the lines from one end to the other, through the crossing
         for s in lines {

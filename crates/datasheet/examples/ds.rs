@@ -688,7 +688,7 @@ fn main() -> Result<(), String> {
                 println!("{v}\t{}", vals.iter().map(|x| format!("{x:.5}")).collect::<Vec<_>>().join("\t"));
             }
         }
-        // curves FILE fig=N [overlay=OUT.png]: all the curves of the plot (`datasheet::curves::all_curves`), each its ends
+        // curves FILE fig=N [noaxes] [nogrid=OUT.png] [overlay=OUT.png]: all the curves of the plot (`datasheet::curves::all_curves`), each its ends
         // in page points, in colours in the overlay
         "curves" => {
             let (p, b, frame) = locate(&ds, &args)?;
@@ -696,7 +696,21 @@ fn main() -> Result<(), String> {
             let img = ds.render(p, 4.0)?;
             let k = img.width as f32 / ds.page_size(p).map_or(1.0, |s| s.0);
             let skip: Vec<Rect> = ds.words(p).iter().map(|w| w.rect).collect();
-            let curves = datasheet::curves::all_curves(&img, k, frame, &skip, datasheet::graph::Colour::Any);
+            // nogrid=OUT.png: the picture with the grid taken out (datasheet::gridmask::without_grid; all_curves does so
+            // when the grid is about as wide as the curves)
+            // the axes read off the tick labels place the grid's lines (noaxes: found without them)
+            let figs = ds.figures();
+            let axes = if args.iter().any(|a| a == "noaxes") { None } else { arg(&args, "fig").and_then(|n| datasheet::plot_read::figure(&figs, n)).and_then(|f| ds.figure_axes(f)) };
+            if let Some(a) = &axes {
+                let g = datasheet::gridmask::grid_places(&img, k, frame, a);
+                eprintln!("# grid at x {:?}\n# grid at y {:?}", g.xs.iter().map(|v| (v * 10.0).round() / 10.0).collect::<Vec<_>>(), g.ys.iter().map(|v| (v * 10.0).round() / 10.0).collect::<Vec<_>>());
+            }
+            if let Some(out) = arg(&args, "nogrid") {
+                let places = axes.as_ref().map(|a| datasheet::gridmask::grid_places(&img, k, frame, a));
+                let clean = datasheet::gridmask::without_grid(&img, k, frame, datasheet::graph::Colour::Any, places.as_ref());
+                overlay(&clean, k, b.unwrap_or(frame), &[], out)?;
+            }
+            let curves = datasheet::curves::all_curves(&img, k, frame, &skip, datasheet::graph::Colour::Any, axes.as_ref());
             const COLOURS: [[u8; 3]; 8] = [[230, 0, 0], [0, 120, 255], [0, 170, 0], [255, 150, 0], [170, 0, 200], [0, 190, 190], [120, 80, 0], [255, 0, 150]];
             for (n, c) in curves.iter().enumerate() {
                 let (f, l) = (c.path[0], c.path[c.path.len() - 1]);

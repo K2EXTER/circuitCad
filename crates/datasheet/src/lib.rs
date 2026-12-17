@@ -16,6 +16,7 @@ pub mod absmax;
 pub mod graph;
 pub mod dashes;
 pub mod curves;
+pub mod gridmask;
 pub mod figures;
 pub mod axes;
 pub mod pick;
