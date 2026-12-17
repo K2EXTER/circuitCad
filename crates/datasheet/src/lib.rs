@@ -14,6 +14,8 @@ pub mod land;
 pub mod case_land;
 pub mod absmax;
 pub mod graph;
+pub mod dashes;
+pub mod curves;
 pub mod figures;
 pub mod axes;
 pub mod pick;

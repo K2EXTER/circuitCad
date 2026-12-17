@@ -450,15 +450,15 @@ impl SheetView {
                         if key == "between" && pts.len() == 2 {
                             g.mode = Some(Mode::Between);
                             d.graph = Some(g);
-                            let path = d.trace_between_at(pts[0], pts[1]);
+                            let (path, doubtful) = d.trace_between_at(pts[0], pts[1]);
                             g = d.graph.take().unwrap_or_else(|| GraphReader::new(0, None));
-                            g.add_made(path, true);
+                            g.add_made(path, true, &doubtful);
                         } else if key == "through" && pts.len() >= 2 {
                             g.mode = Some(Mode::Through);
                             d.graph = Some(g);
                             let path = d.fit_through(&pts);
                             g = d.graph.take().unwrap_or_else(|| GraphReader::new(0, None));
-                            g.add_made(path, false);
+                            g.add_made(path, false, &[]);
                         }
                     }
                     // label=25°C (「名前で選ぶ」), pale=1 (「薄い線」), shift=1:5:1.4 (the first column moved: 1.4 at 5 of the second)
@@ -839,15 +839,15 @@ impl SheetView {
         // 「両端を指定」 and 「点を置いて合わせる」: the curve between two ends, a curve laid through points
         if let Some(d) = self.doc.as_mut() {
             if let Some((a, b)) = d.graph.as_mut().and_then(|g| g.want_between.take()) {
-                let path = d.trace_between_at(a, b);
+                let (path, doubtful) = d.trace_between_at(a, b);
                 if let Some(g) = d.graph.as_mut() {
-                    g.add_made(path, true);
+                    g.add_made(path, true, &doubtful);
                 }
             }
             if let Some(knots) = d.graph.as_mut().and_then(|g| g.want_fit.take()) {
                 let path = d.fit_through(&knots);
                 if let Some(g) = d.graph.as_mut() {
-                    g.add_made(path, false);
+                    g.add_made(path, false, &[]);
                 }
             }
         }
@@ -1342,12 +1342,13 @@ impl Opened {
 
     /// The curve between two ends clicked (`datasheet::graph::trace_between`), laid on the ink with 「インクに合わせる」;
     /// empty when the traces from the two ends do not meet.
-    fn trace_between_at(&mut self, a: (f32, f32), b: (f32, f32)) -> Vec<(f32, f32)> {
+    fn trace_between_at(&mut self, a: (f32, f32), b: (f32, f32)) -> (Vec<(f32, f32)>, Vec<Vec<(f32, f32)>>) {
         let fit = self.graph.as_ref().is_some_and(|g| g.fit);
         let skip: Vec<Rect> = self.ds.words(self.page).iter().map(|w| w.rect).collect();
-        let Some((img, k, colour)) = self.curve_picture(a) else { return vec![] };
+        let Some((img, k, colour)) = self.curve_picture(a) else { return (vec![], vec![]) };
         let t = datasheet::graph::trace_between(img, k, a, b, &skip, colour);
-        if fit && t.path.len() > 2 { datasheet::graph::fit_trace(img, k, &t.path, colour) } else { t.path }
+        let path = if fit && t.path.len() > 2 { datasheet::graph::fit_trace(img, k, &t.path, colour) } else { t.path };
+        (path, t.doubtful)
     }
 
     /// A smooth curve through points placed on a curve, laid on its ink (`datasheet::graph::fit_curve`; each point

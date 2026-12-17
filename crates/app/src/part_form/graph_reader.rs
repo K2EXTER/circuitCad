@@ -640,7 +640,9 @@ impl GraphReader {
     }
 
     /// The curve between two ends, or through points, the window made: its points are taken; empty when it could not.
-    pub fn add_made(&mut self, path: Vec<(f32, f32)>, between: bool) {
+    /// `doubtful`: the stretches of another way along the ink nearly as cheap (`datasheet::graph::Trace::doubtful`),
+    /// told and drawn as orange rings at their ends and middle.
+    pub fn add_made(&mut self, path: Vec<(f32, f32)>, between: bool, doubtful: &[Vec<(f32, f32)>]) {
         if path.len() < 2 {
             self.msg = Some((
                 false,
@@ -654,6 +656,11 @@ impl GraphReader {
         }
         self.doubts.clear();
         self.add_trace(path);
+        if doubtful.is_empty() {
+            return;
+        }
+        self.doubts = doubtful.iter().filter(|d| !d.is_empty()).flat_map(|d| [d[0], d[d.len() / 2], d[d.len() - 1]]).collect();
+        self.note(i18n::trf!("ほとんど同じくらい通りやすい別の道が {} か所あります (2 本の曲線が浅い角度で交わるか、接しています)。橙の丸のあたりで、赤い線が読みたい曲線の上を通っているか確かめてください。違っていたら「点を置いて合わせる」で、その間にも点を置いてください", doubtful.len()));
     }
 
     /// Takes back the last traced curve and the points it added.
@@ -1102,15 +1109,21 @@ mod tests {
         g.click((3.0, 4.0), None);
         assert_eq!(g.marks.len(), 2);
         // nothing made: told why, no points
-        g.add_made(vec![], true);
+        g.add_made(vec![], true, &[]);
         assert!(g.msg.as_ref().is_some_and(|m| !m.0) && g.points.is_empty());
         // a trace that stopped where its line changed from dashed to solid: told, and the spot ringed
         let path: Vec<(f32, f32)> = (0..=40).map(|i| (i as f32, i as f32)).collect();
-        let t = datasheet::graph::Trace { path: path.clone(), merged: vec![], style_changes: vec![(40.0, 40.0)] };
+        let t = datasheet::graph::Trace { path: path.clone(), style_changes: vec![(40.0, 40.0)], ..Default::default() };
         g.add_traced(&t, path);
         assert_eq!(g.doubts, vec![(40.0, 40.0)]);
         assert!(g.msg.as_ref().is_some_and(|m| m.1.contains("破線と実線")), "{:?}", g.msg);
         assert_eq!(g.points.len(), 12);
+        // a curve between two ends with another way nearly as cheap beside a stretch: told, its ends and middle ringed
+        let path: Vec<(f32, f32)> = (0..=40).map(|i| (i as f32, 50.0)).collect();
+        let other: Vec<(f32, f32)> = (10..=30).map(|i| (i as f32, 55.0)).collect();
+        g.add_made(path, true, &[other]);
+        assert_eq!(g.doubts, vec![(10.0, 55.0), (20.0, 55.0), (30.0, 55.0)]);
+        assert!(g.msg.as_ref().is_some_and(|m| m.1.contains("別の道が 1 か所")), "{:?}", g.msg);
     }
 
     #[test]

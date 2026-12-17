@@ -650,6 +650,10 @@ fn main() -> Result<(), String> {
                     let val = |p: &(f32, f32)| format!("{}:{}", g.x.value(p.0).map_or("-".into(), |v| format!("{v:.4}")), g.y.value(p.1).map_or("-".into(), |v| format!("{v:.4}")));
                     println!("# merged with another line from {} to {} (page {:.1},{:.1} .. {:.1},{:.1})", val(a), val(b), a.0, a.1, b.0, b.1);
                 }
+                for d in &t.doubtful {
+                    let val = |p: &(f32, f32)| format!("{}:{}", g.x.value(p.0).map_or("-".into(), |v| format!("{v:.4}")), g.y.value(p.1).map_or("-".into(), |v| format!("{v:.4}")));
+                    println!("# in doubt: another way nearly as cheap leaves the path from {} to {} (page {:.1},{:.1} .. {:.1},{:.1}): which curve the ends are on is not sure", val(&d[0]), val(&d[d.len() - 1]), d[0].0, d[0].1, d[d.len() - 1].0, d[d.len() - 1].1);
+                }
                 for p in &t.style_changes {
                     println!("# the line changes between dashed and solid at {}:{} (page {:.1},{:.1}): the trace stops there (to= reads past it)", g.x.value(p.0).map_or("-".into(), |v| format!("{v:.4}")), g.y.value(p.1).map_or("-".into(), |v| format!("{v:.4}")), p.0, p.1);
                 }
@@ -660,7 +664,8 @@ fn main() -> Result<(), String> {
                     t.path.clone()
                 };
                 if let Some(out) = arg(&args, "overlay") {
-                    overlay(&img, k, bx, &[(&t.path, [0, 120, 255]), (&path, [230, 0, 0])], out)?;
+                    let doubt: Vec<(f32, f32)> = t.doubtful.iter().flatten().copied().collect();
+                    overlay(&img, k, bx, &[(&t.path, [0, 120, 255]), (&path, [230, 0, 0]), (&doubt, [255, 150, 0])], out)?;
                 }
                 return print_path(&path);
             }
@@ -681,6 +686,56 @@ fn main() -> Result<(), String> {
                     g.curve_values(&img, k, v, top - 1.0, bottom + 1.0, &skip)
                 };
                 println!("{v}\t{}", vals.iter().map(|x| format!("{x:.5}")).collect::<Vec<_>>().join("\t"));
+            }
+        }
+        // curves FILE fig=N [overlay=OUT.png]: all the curves of the plot (`datasheet::curves::all_curves`), each its ends
+        // in page points, in colours in the overlay
+        "curves" => {
+            let (p, b, frame) = locate(&ds, &args)?;
+            let frame = frame.ok_or("curves needs fig=N (the plot's frame)")?;
+            let img = ds.render(p, 4.0)?;
+            let k = img.width as f32 / ds.page_size(p).map_or(1.0, |s| s.0);
+            let skip: Vec<Rect> = ds.words(p).iter().map(|w| w.rect).collect();
+            let curves = datasheet::curves::all_curves(&img, k, frame, &skip, datasheet::graph::Colour::Any);
+            const COLOURS: [[u8; 3]; 8] = [[230, 0, 0], [0, 120, 255], [0, 170, 0], [255, 150, 0], [170, 0, 200], [0, 190, 190], [120, 80, 0], [255, 0, 150]];
+            for (n, c) in curves.iter().enumerate() {
+                let (f, l) = (c.path[0], c.path[c.path.len() - 1]);
+                println!("curve {n}: {} points{} from ({:.1}, {:.1}) to ({:.1}, {:.1})", c.path.len(), if c.dashed { ", dashed" } else { "" }, f.0, f.1, l.0, l.1);
+            }
+            if let Some(out) = arg(&args, "overlay") {
+                let paths: Vec<(&[(f32, f32)], [u8; 3])> = curves.iter().enumerate().map(|(n, c)| (c.path.as_slice(), COLOURS[n % 8])).collect();
+                overlay(&img, k, b.unwrap_or(frame), &paths, out)?;
+            }
+        }
+        // dashes FILE (PAGE box= | fig=N) [stroke=PT] [overlay=OUT.png]: the dashed and dotted curves found as rows of
+        // short strokes (`datasheet::dashes`), the dashes red and the gaps to cross blue in the overlay
+        "dashes" => {
+            let (p, b, frame) = locate(&ds, &args)?;
+            let area = frame.or(b).ok_or("dashes needs box=x0,y0,x1,y1 or fig=N")?;
+            let img = ds.render(p, 4.0)?;
+            let k = img.width as f32 / ds.page_size(p).map_or(1.0, |s| s.0);
+            let stroke: f32 = arg(&args, "stroke").and_then(|s| s.parse().ok()).unwrap_or(1.0);
+            let skip: Vec<Rect> = ds.words(p).iter().map(|w| w.rect).collect();
+            let rows = datasheet::dashes::dash_rows(&img, k, area, datasheet::graph::Colour::Any, &skip, stroke);
+            let seg = |a: (f32, f32), b: (f32, f32)| -> Vec<(f32, f32)> {
+                let n = ((b.0 - a.0).hypot(b.1 - a.1) / 0.2).ceil().max(1.0) as usize;
+                (0..=n).map(|i| (a.0 + (b.0 - a.0) * i as f32 / n as f32, a.1 + (b.1 - a.1) * i as f32 / n as f32)).collect()
+            };
+            let (mut red, mut blue) = (vec![], vec![]);
+            for (n, r) in rows.iter().enumerate() {
+                let (f, l) = (r.dashes[0].a, r.dashes[r.dashes.len() - 1].b);
+                let mut lens: Vec<f32> = r.dashes.iter().map(|d| d.len).collect();
+                lens.sort_by(f32::total_cmp);
+                println!("row {n}: {} {} from ({:.1}, {:.1}) to ({:.1}, {:.1}), length {:.2} pt (median)", r.dashes.len(), if r.dashes.iter().all(|d| d.dot) { "dots" } else { "dashes" }, f.0, f.1, l.0, l.1, lens[lens.len() / 2]);
+                for d in &r.dashes {
+                    red.extend(seg(d.a, d.b));
+                }
+                for g in &r.gaps {
+                    blue.extend(seg(g.0, g.1));
+                }
+            }
+            if let Some(out) = arg(&args, "overlay") {
+                overlay(&img, k, b.unwrap_or(area), &[(&red, [230, 0, 0]), (&blue, [0, 120, 255])], out)?;
             }
         }
         "colours" => {
