@@ -1,0 +1,29 @@
+# 画面カタログ (circuitCad --catalog) の一覧。1 行 1 画面: グループ<TAB>名前<TAB>説明<TAB>起動の引数
+# 引数は crates/app/src/args/ と同じ。ファイルはリポジトリの根からの道 (docs/examples/...)。足したら画面の「再読込」で出る (ビルドは要らない)。
+# 説明: docs/code-notes/app/dev-catalog.md
+回路図	白紙	何も開いていない回路図
+回路図	DC の色	直列レギュレータの動作点と電圧の色	docs/examples/series_regulator.schjson --dc
+回路図	解析のパネル	動作点の結果と左の解析パネル	docs/examples/series_regulator.schjson --dc --analyze
+回路図	設計の要件	降圧コンバータの要件の窓	docs/examples/buck_converter.schjson --requirements
+回路図	ミックスド	アナログとデジタルの混ざった回路図	docs/examples/mixed_signal.schjson
+回路図	デジタルを動かす	カウンタと 7 セグメントを動かしながら見る	docs/examples/counter_7seg.schjson --live-logic
+回路図	図枠	図枠の窓	docs/examples/series_regulator.schjson --title-block
+波形	過渡解析	555 の発振の波形	docs/examples/ne555_blinker.schjson --tran 3 5m --signals VCC,TH,CT,OUT
+波形	ボード線図	RC ローパスの AC 解析	docs/examples/rc_lowpass.schjson --ac 10 1Meg 100
+波形	デジタルの波形	ミックスドの過渡解析	docs/examples/mixed_signal.schjson --tran 8m 10u --signals CLK,Q1,Q2,FILT
+基板	基板と DRC	ミックスドの基板と点検	docs/examples/mixed_signal.ccproj --drc
+基板	3D	基板の 3D 表示	docs/examples/mixed_signal.ccproj --3d
+基板	発注前	発注前チェックの窓	docs/examples/mixed_signal.ccproj --order
+基板	積層構成	層の積層構成の節	docs/examples/mixed_signal.ccproj --stackup
+基板	熱の地図	基板の熱の地図	docs/examples/mixed_signal.ccproj --thermal-map
+基板	ノイズの地図	降圧のベタありの磁界	docs/examples/buck_noise_plane.ccproj --noise-map
+試作	ブレッドボード	ボリュームで調光、電源を入れた所	docs/examples/pot_dimmer.schjson --proto --proto-power
+試作	ブロックで書く	Arduino のスケッチをブロックで	docs/examples/arduino_blocks.schjson --proto --proto-sketch U1
+実機	電源投入	実機のタブの電源投入の段	docs/examples/mixed_signal.ccproj --bench-tab power_on
+窓	ようこそ	最初の起動のカード	--welcome
+窓	操作ガイド	操作の説明の窓	--guide
+窓	学習パス	学習パスの窓	--learn
+窓	用語集	用語集の窓	--glossary
+窓	コマンドパレット	Ctrl+K のパレット	--palette
+窓	設定	設定の窓	--settings
+学習	レッスン	分圧のレッスンと動作点	--lesson divider --dc

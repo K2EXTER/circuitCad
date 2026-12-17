@@ -13,6 +13,8 @@ impl App {
             *left -= 1;
         } else if self.shot_path.is_none() {
             self.shot_path = Some(path.clone());
+            // `--ui-svg FILE`: the same frame as shapes too
+            self.ui_svg_now = self.ui_svg_at_shot.take();
             ui.ctx().send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData::default()));
         }
     }

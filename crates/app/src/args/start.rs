@@ -59,6 +59,12 @@ pub(super) fn lessons(app: &mut App, a: &Args) {
 
 /// The windows and looks that are not tied to a file: `--welcome`, `--glossary`, `--learn`, `--palette`, `--paper`, `--screenshot` ...
 pub(super) fn windows(app: &mut App, a: &Args) {
+    // --catalog [name]: the screen catalog for development (catalog.rs, docs/ui-catalog.tsv), with that screen opened
+    if a.has("--catalog") {
+        app.catalog.open = true;
+        app.catalog.reload();
+        app.catalog.pending = a.after("--catalog").map(str::to_string);
+    }
     // --welcome: the first-launch card (it is up only on a first launch with no arguments)
     if a.has("--welcome") {
         app.welcome = true;
@@ -112,6 +118,13 @@ pub(super) fn windows(app: &mut App, a: &Args) {
             Some("3d") => help::HelpTab::View3d,
             _ => help::HelpTab::Schematic,
         });
+    }
+    // `--ui-svg FILE`: the window as an SVG of shapes for Figma (ui_svg.rs), written with the screenshot (next to it when none is asked)
+    if let Some(p) = a.val("--ui-svg") {
+        app.ui_svg_at_shot = Some(p.into());
+        if !a.has("--screenshot") {
+            app.auto_shot = Some((std::path::Path::new(p).with_extension("png"), a.num::<u32>("--shot-frames").unwrap_or(40)));
+        }
     }
     if let Some(p) = a.val("--screenshot") {
         // `--shot-frames N`: wait longer (a running circuit's serial monitor filling up)

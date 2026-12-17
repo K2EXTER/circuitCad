@@ -22,6 +22,8 @@ mod ds_reading;
 mod bench_tab;
 mod bench_io;
 mod cat;
+mod catalog;
+mod ui_svg;
 mod guide;
 mod breadboard;
 mod power_on_guide;
@@ -107,6 +109,12 @@ struct App {
     progress: learn::Progress,
     learn: learn::LearnWindow,
     glossary: glossary::GlossaryWindow,
+    /// The screen catalog for development (`--catalog`, catalog.rs).
+    catalog: catalog::Catalog,
+    /// Where to write the window as an SVG at the end of this frame (the catalog's button, or `--ui-svg` with the screenshot; ui_svg.rs).
+    ui_svg_now: Option<std::path::PathBuf>,
+    /// `--ui-svg FILE`: the SVG written with the automatic screenshot.
+    ui_svg_at_shot: Option<std::path::PathBuf>,
     /// The guide window of the bench step ("組み立てて、性能を測る").
     measure: measure_guide::MeasureGuide,
     bench: bench_guide::BenchGuide,
@@ -339,12 +347,61 @@ impl App {
 
 impl Default for App {
     fn default() -> Self {
-        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
+        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), catalog: Default::default(), ui_svg_now: None, ui_svg_at_shot: None, measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
+    }
+}
+
+impl App {
+    /// A fresh app with the saved settings and learning record, as a launch makes it (before the command line is applied).
+    fn launched(ctx: &egui::Context, smooth_edges: bool) -> App {
+        let mut app = App::default();
+        app.progress = learn::Progress::load(&learn::Progress::default_file());
+        app.bench_io = bench_io::BenchIo::load(bench_io::BenchIo::default_file());
+        let prefs = prefs::Prefs::load(&prefs::Prefs::default_file());
+        app.apply_prefs(ctx, &prefs);
+        app.smooth_edges_running = smooth_edges;
+        app.board_ed.grid = prefs.board_grid;
+        (app.sch.req.frames, app.board_ed.show_req_marks, app.board_ed.show_req_lines, app.board_ed.show_sheets) = (prefs.req_frames, prefs.req_groups, prefs.req_lines, prefs.sheet_colors);
+        app.req_view = (prefs.req_frames, prefs.req_groups, prefs.req_lines, prefs.sheet_colors);
+        app
+    }
+
+    /// The screen catalog's window; a picked screen replaces the whole app with a fresh one opened with that screen's options.
+    fn catalog_window(&mut self, ctx: &egui::Context) {
+        let picked = self.catalog.show(ctx);
+        if let Some(path) = self.catalog.svg_request.take() {
+            self.ui_svg_now = Some(path);
+        }
+        let Some(args) = picked else { return };
+        let catalog = std::mem::take(&mut self.catalog);
+        let mut app = App::launched(ctx, self.smooth_edges_running);
+        apply_args(&mut app, &args);
+        startup::apply_panel_theme(ctx);
+        app.catalog = catalog;
+        // a screenshot asked for on the command line (`--catalog NAME --screenshot F`) is of the screen opened
+        app.auto_shot = self.auto_shot.take();
+        app.ui_svg_at_shot = self.ui_svg_at_shot.take();
+        *self = app;
     }
 }
 
 impl eframe::App for App {
-    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        self.frame(ui, frame);
+        // the window as shapes for Figma, once everything of this frame is painted
+        if let Some(path) = self.ui_svg_now.take() {
+            let msg = match std::fs::write(&path, ui_svg::capture(ui.ctx())) {
+                Ok(()) => format!("画面を SVG に書き出しました: {}", path.display()),
+                Err(e) => format!("SVG を書けません ({}): {e}", path.display()),
+            };
+            println!("{msg}");
+            self.sch.status = msg;
+        }
+    }
+}
+
+impl App {
+    fn frame(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         // the panel text sizes, off the sizes at which the font drops the minus on this screen (UI scale, monitor DPI)
         theme::keep_minus_signs(ui.ctx());
         // results computed on other threads (the transient analysis, the fault scan), whatever tab is shown
@@ -467,6 +524,7 @@ impl eframe::App for App {
         if let Some(word) = self.sch.glossary_request.take().or_else(|| self.board_ed.glossary_request.take()) {
             self.glossary.open_at(word);
         }
+        self.catalog_window(ui.ctx());
         match self.glossary.show(ui.ctx()) {
             Some(glossary::Target::Schematic(i)) => {
                 self.mode = Mode::Schematic;
@@ -1119,15 +1177,7 @@ fn main() -> eframe::Result {
             if let Some(rs) = &cc.wgpu_render_state {
                 board_editor::view3d_gpu_init(rs, if smooth_edges { 4 } else { 1 });
             }
-            let mut app = App::default();
-            app.progress = learn::Progress::load(&learn::Progress::default_file());
-            app.bench_io = bench_io::BenchIo::load(bench_io::BenchIo::default_file());
-            let prefs = prefs::Prefs::load(&prefs::Prefs::default_file());
-            app.apply_prefs(&cc.egui_ctx, &prefs);
-            app.smooth_edges_running = smooth_edges;
-            app.board_ed.grid = prefs.board_grid;
-            (app.sch.req.frames, app.board_ed.show_req_marks, app.board_ed.show_req_lines, app.board_ed.show_sheets) = (prefs.req_frames, prefs.req_groups, prefs.req_lines, prefs.sheet_colors);
-            app.req_view = (prefs.req_frames, prefs.req_groups, prefs.req_lines, prefs.sheet_colors);
+            let mut app = App::launched(&cc.egui_ctx, smooth_edges);
             let args: Vec<String> = std::env::args().skip(1).collect();
             apply_args(&mut app, &args);
             startup::apply_panel_theme(&cc.egui_ctx);

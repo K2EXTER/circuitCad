@@ -1,0 +1,76 @@
+# app: 画面を直す道具 (画面カタログ・ホットリロード・Figma からの流れ)
+
+2026-12-17 に決めた方針: 画面はコードで書いたまま (egui)、「直す → すぐ見る」を速くする。見た目そのものは Figma で絵にしてから実装する。
+画面をドラッグで並べ替える編集の窓 (並べ方をデータにする案) や、パネルを web の技術にする案 (Tauri・Slint) は採らなかった。
+理由: コードを書くのは主に AI で、「コードを読まずにデザインできる」価値が小さい。世の中の流れも、ドラッグのデザイナーから
+「コード + すぐ見える仕組み (SwiftUI のプレビュー・Flutter のホットリロード・Storybook)」へ移っている。
+
+## 画面カタログ (`--catalog`、`catalog.rs`)
+
+web の Storybook にあたる。決まった画面 (ファイルと起動の引数) を一覧からクリック 1 回で開く。
+
+```
+cargo run -p app -- --catalog              # 一覧だけ
+cargo run -p app -- --catalog 過渡解析     # その画面を開いた状態で
+powershell -File tools/shot.ps1 -AppArgs "--catalog 過渡解析" -Out x.png   # その画面を撮る
+```
+
+- 一覧は `docs/ui-catalog.tsv`。1 行 1 画面で `グループ<TAB>名前<TAB>説明<TAB>引数`。引数は起動の引数 (`args/`) と同じ、ファイルはリポジトリの根からの道。
+  窓の「再読込」で読み直すので、画面を足すのにビルドは要らない。引数が無い行 (白紙) は 3 列でよい。
+- クリックすると、起動と同じ手順で新しい `App` を作り (`App::launched`: 設定・学習の記録を読む)、その行の引数を `args::apply_args` で当て、
+  今の `App` と入れ替える (カタログの窓の状態と、待っている `--screenshot` は引き継ぐ)。開いていた回路の変更は確認なしで捨てる (開発用だから)。
+- 「もう一度」: いまの画面を最初から開き直す。コードを直した後 (ホットリロードの後) に、最初の状態から見直すため。
+- 「枠を見る」: egui の `debug_on_hover`。マウスの下のウィジェットの枠・大きさ・作ったコードの場所。
+- 「Style」: egui の Style の窓。色・余白・文字の大きさをその場で変えて試す。気に入った値は `theme.rs` に写す。画面を切り替えると
+  `startup::apply_panel_theme` で戻る (`theme::keep_minus_signs` が毎フレーム文字の大きさを直すので、文字の大きさは効かないことがある)。
+- 試験: `catalog::tests` が表のすべての行が読めて、名前のファイルがあることを確かめる (サンプルの名前を変えたら表も直す)。
+- 新しい窓・パネルを作ったら、その窓を開く引数 (`args/`) と、この表の 1 行を足す。
+
+## 画面を SVG に (Figma にレイヤーで入れる、`ui_svg.rs`)
+
+```
+powershell -File tools/shot.ps1 -AppArgs "--catalog 過渡解析 --ui-svg x.svg" -Out x.png   # PNG と同じフレームを SVG にも
+```
+
+カタログの「SVG」ボタン (保存先を聞く) か `--ui-svg FILE` (撮影と同じフレーム。`--screenshot` が無ければ同じ名前の .png も撮って閉じる)。
+Figma にドラッグすると、四角・線・文字が動かせるレイヤーで入る。
+
+- 中身: そのフレームで egui が描く図形 (`Context::graphics`)。フレームの最後 (`App::ui` で `frame` の後) に読む。
+- まとまり: egui の層ごとに `<g>` (パネル 1・窓 2・前面・説明 …、描く順)、その中で同じクリップの四角が続く所ごとに `<g id="区画 N (幅×高さ)">`
+  (左のパネル・波形・表・スクロールの中が別々になる)。パネルは全部 egui の背景の層にあるので、区画で分けないと 1 つになってしまう。
+- 文字は `<text>` (グリフの文字そのもの・行の基準線の位置・節の色と大きさ、フォントは BIZ UDGothic)。Figma で文字として直せる。
+- 画像 (テクスチャのメッシュ) と 3D (paint callback) は灰色の四角。色つきのメッシュ (グラデーション・塗り) は 1 つの path (最初の頂点の色)。
+- クリップの外の図形は書かない。クリップにかかる図形は `clipPath` で切る。
+- 確かめ方: Edge で SVG を開いて PNG と並べる (`msedge --headless=new --screenshot=out.png --window-size=1920,1009 file:///…/x.svg`)。
+  2026-12-17 に過渡解析の画面で、本物の画面とほぼ見分けがつかないことを見た (28 の区画、文字 188 か所)。
+- 残り: 区画の名前は大きさだけ (「保存ボタン」のような名前は egui の AccessKit の木から付けられる見込み)。Figma のコンポーネントや
+  オートレイアウトにはならない (位置の決まった図形)。
+
+## ホットリロード (subsecond) — 試して見送り (2026-12-17)
+
+`dx serve --hot-patch` (dioxus-cli 0.7.12、dioxus-devtools 0.7.10) で試した。**差し込みまでは届いたが、差し込んだ直後にアプリが落ちる。**
+差し込みの用意も 37〜40 秒かかり、普段の `cargo build -p app` (1 行直して 18 秒) より遅い。速さの得が無いので使わない。
+画面を直したら普通にビルドして `--catalog 名前` で同じ画面から開く (「もう一度」でも最初から開き直せる)。
+
+越えた所 (またやるときのため):
+1. `.cargo/config.toml` のリンカ `rust-lld.exe` を dx がそのまま呼ぶと `-flavor link` が付かずに落ちる → リンカは `lld-link.exe`
+   (rustup の `lib/rustlib/x86_64-pc-windows-msvc/bin/gcc-ld/lld-link.exe`) にする。MSVC の `link.exe` は差し込みの DLL で
+   `LNK2016 '_tls_index'` になる (dx の作る差し込みは lld 前提)。Git Bash では `link` が coreutils の別物になる。
+2. dx は差し込みのリンクを空の環境で走らせるので `LIB` が無く `kernel32.lib` が見つからない (dx の issue 4911)。`LIB` を入れ直す
+   .cmd をリンカにして、`CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER` で渡した。link のエラーは stdout に出て dx は読まないので、その .cmd でファイルに残した。
+3. `app` の `build.rs` のアイコンの資源は dx の資源と重なるので、`hotpatch` の機能のときは付けない。
+4. ここまでで差し込みは成功 (`Hot-patching: catalog.rs took 37165ms`) したが、次のフレームで `thread 'main' has overflowed its stack`。
+   スタックを 16 MB にしても同じなので終わらない再帰 (差し込みの DLL の中のスタックの見張り `__chkstk` か TLS の解決が怪しい)。ここで止めた。
+- 依存を丸ごと別に (`target/x86_64-pc-windows-msvc/desktop-dev/`) ビルドするので、`target/` が 16 GB 増えた。
+- 試しのコード (`hotpatch` の機能・`dioxus-devtools`・`build.rs` と `main.rs` の切り替え) は外し、dx のビルド (`target/x86_64-pc-windows-msvc`・`target/dx`) は消した。
+  またやるなら、毎フレームを `dioxus_devtools::subsecond::call(|| self.frame(ui, frame))` で包み、起動時に `connect_subsecond()` を呼ぶ形だった。
+
+## Figma からの流れ
+
+1. 使う人が Figma (や手描き・別のアプリのスクリーンショット) で、直したい画面の絵を作る。今の画面はカタログから `tools/shot.ps1 -AppArgs "--catalog 名前"` で撮り、
+   Figma に貼って上から描くと早い。
+2. 絵を PNG で書き出して `docs/design/<日付>-<話題>.png` に置くか、会話に貼る。色・余白の数字が決まっていれば絵に書き込む (Figma の Inspect の値)。
+3. 実装する側 (AI) は絵とカタログの同じ画面を並べて見て、`theme.rs` (色・余白・文字の大きさ = デザイントークン) で済む所はそこで、並べ方は窓のコードで直す。
+4. 直した後にカタログの同じ画面を撮り、絵と並べて比べる。合わない所を言葉で返してもらい、繰り返す。
+
+Figma の色や余白を新しく決めたら、ばらばらの数字を書かずに `theme.rs` の名前つきの値にする (`ui-rules.md` の決まり)。

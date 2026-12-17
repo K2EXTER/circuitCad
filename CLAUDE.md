@@ -70,6 +70,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 | `bench_io.rs` | シリアルモニタ (実機) と計器から読む (N4。つなぐ部分は `crates/bench-io`、設定は `bench_io.json`) |
 | `bench_tab.rs` | 実機のタブ(`Mode::Bench`。組み立て → 電源投入 → 測る → 合否 → 修理 の手順と、光る基板の配置図。`docs/code-notes/app/bench-tab.md`) |
 | `theme.rs` `widgets.rs` | 色・余白・ボタン・窓の位置の決まり(`docs/code-notes/app/ui-rules.md`) |
+| `catalog.rs` `ui_svg.rs` | 画面カタログ (`--catalog [名前]`、一覧は `docs/ui-catalog.tsv`)。画面を直すときはここで開いて撮る / 画面を Figma 用の SVG に (`--ui-svg F`)。Figma との流れ・ホットリロードは `docs/code-notes/app/dev-catalog.md` |
 | `canvas_theme.rs` `actions.rs` `app_actions.rs` | 回路図のキャンバスの色の役の表 (暗い地 / 紙・使う人の色) / 操作とキーの表と Ctrl+K のパレット / 窓全体のキーとパレットの中身 |
 | `samples.rs` `source_form.rs` `link.rs` `xcheck*.rs` | サンプル一覧(`docs/examples`)/ 電源値フォーム / 回路図・基板・3D の連動 / ngspice との検算 |
 | `tests/` | 統合テスト `flow.rs` と、サンプル生成 `examples.rs` の `write_*`(`--ignored`) |
