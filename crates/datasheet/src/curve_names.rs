@@ -79,8 +79,93 @@ pub fn plot_labels(words: &[Word], frame: Rect) -> Vec<Label> {
 pub struct Leader {
     pub from: (f32, f32),
     pub to: (f32, f32),
-    /// The last curve it touched (an index into the curves given), and how far it went on past it (points).
+    /// The last curve it touched (an index into the curves given), and how far it went on past it (points); with an
+    /// arrowhead, the curve at its tip.
     pub curve: Option<(usize, f32)>,
+    /// It ends in an arrowhead (a filled triangle narrowing to its tip, [`arrow_tip`]): `to` is the tip.
+    pub arrow: bool,
+    /// The curves near its end, each with how far (points): the ones it crossed last, or near the arrow's tip; the
+    /// leader names one of them ([`name_curves`] gives each leader its own curve).
+    pub near: Vec<(usize, f32)>,
+}
+
+/// The arrowhead at the far end of a straight leader from `from` towards `to` (ink `free`, curves `curve_at`): along
+/// the line, the width of the ink across it jumps from the thin line to 2 to 7 points (the triangle's base, a third
+/// of it off the curves) and narrows from there, nearly evenly over 2 to 10 points, to the tip; the tip where the narrowing comes
+/// to the line's width (the triangle's point usually sits on the curve, whose own ink would hide it). Dori and Liu
+/// Wenyin read arrowheads of drawings so (MDUS). Its tip and how far along from `from`, None without one.
+pub(crate) fn arrow_tip(free: &dyn Fn(f32, f32) -> bool, curve_at: &dyn Fn(f32, f32) -> Option<usize>, from: (f32, f32), to: (f32, f32)) -> Option<((f32, f32), f32)> {
+    let len = (to.0 - from.0).hypot(to.1 - from.1);
+    if len < 4.0 {
+        return None;
+    }
+    let u = ((to.0 - from.0) / len, (to.1 - from.1) / len);
+    let n = (-u.1, u.0);
+    let at = |s: f32| (from.0 + u.0 * s, from.1 + u.1 * s);
+    // the width of the ink across the line at s (the ink through the line, out to 4 points either side)
+    let width = |s: f32| -> f32 {
+        let q = at(s);
+        let Some(o) = [0.0f32, 0.25, -0.25].into_iter().find(|&o| free(q.0 + n.0 * o, q.1 + n.1 * o)) else { return 0.0 };
+        let reach = |sign: f32| {
+            let mut t = o;
+            while (t - o).abs() < 4.0 && free(q.0 + n.0 * (t + sign * 0.25), q.1 + n.1 * (t + sign * 0.25)) {
+                t += sign * 0.25;
+            }
+            t
+        };
+        reach(1.0) - reach(-1.0) + 0.25
+    };
+    let step = 0.25;
+    let ws: Vec<f32> = (0..=((len + 2.0) / step) as usize).map(|i| width(i as f32 * step)).collect();
+    let thin = {
+        let mut v: Vec<f32> = ws.iter().copied().filter(|w| *w > 0.0).collect();
+        v.sort_by(f32::total_cmp);
+        v.get(v.len() / 4).copied().unwrap_or(0.5).max(0.25)
+    };
+    let mut best: Option<((f32, f32), f32)> = None;
+    for b in 2..ws.len() {
+        let wb = ws[b];
+        // the base: a jump from the thin line (two samples before) to 2 points or more
+        if !(2.0..=7.0).contains(&wb) || ws[b - 2] > 0.6 * wb {
+            continue;
+        }
+        // the narrowing: from the base on, never much wider than the narrowest so far (a quarter of the base, half a
+        // point: the ink's own roughness), until the width comes to a third of the base or grows again (the curve at the
+        // tip)
+        let give = (0.25 * wb).max(0.5);
+        let (mut e, mut least) = (b, wb);
+        while e + 1 < ws.len() && ws[e + 1] <= least + give && ws[e + 1] > 0.0 && ws[e + 1] > wb / 3.0 {
+            e += 1;
+            least = least.min(ws[e]);
+        }
+        let span = (e - b) as f32 * step;
+        if span < 1.5 || span > 10.0 {
+            continue;
+        }
+        // nearly even: the width halfway along between 35 % and 85 % of the base, the triangle off the curves for a third
+        // of it or more (its base may lie on a curve it crosses)
+        let mid = ws[b + (e - b) / 2];
+        let off = (b..=e).filter(|&i| curve_at(at(i as f32 * step).0, at(i as f32 * step).1).is_none()).count();
+        if mid < 0.35 * wb || mid > 0.85 * wb || (off as f32) < 0.35 * (e - b + 1) as f32 {
+            continue;
+        }
+        // the tip: the straight narrowing (fitted over the run) carried on to the line's width
+        let pts: Vec<(f32, f32)> = (b..=e).map(|i| (i as f32 * step, ws[i])).collect();
+        let m = pts.len() as f32;
+        let (sx, sy) = (pts.iter().map(|p| p.0).sum::<f32>() / m, pts.iter().map(|p| p.1).sum::<f32>() / m);
+        let sxx: f32 = pts.iter().map(|p| (p.0 - sx).powi(2)).sum();
+        let slope = pts.iter().map(|p| (p.0 - sx) * (p.1 - sy)).sum::<f32>() / sxx.max(1e-6);
+        if slope >= -0.1 {
+            continue;
+        }
+        let end = e as f32 * step;
+        let tip = (sx + (thin - sy) / slope).clamp(end, end + 3.0);
+        // the arrow farthest along (an arrowhead on the way, as in a bundle of curves, is a curve crossing it)
+        if best.is_none_or(|b| tip > b.1) {
+            best = Some((at(tip), tip));
+        }
+    }
+    best
 }
 
 /// A straight line of ink walked from near a box ([`line_walks`]): where it starts and ends (page points), its way at the
@@ -239,6 +324,24 @@ pub fn leaders(img: &crate::PageImage, k: f32, frame: Rect, places: Option<&crat
             None
         }
     };
+    // the curves within `reach` of a point, nearest first (each its distance, on the curves' pixels)
+    let curves_near = |q: (f32, f32), reach: f32| -> Vec<(usize, f32)> {
+        let mut found: Vec<(usize, f32)> = vec![];
+        let mut d = 0.0f32;
+        while d <= reach {
+            let n = ((d * std::f32::consts::TAU / 0.5).ceil() as usize).max(1);
+            for i in 0..n {
+                let t = i as f32 / n as f32 * std::f32::consts::TAU;
+                if let Some(ci) = curve_at(q.0 + d * t.cos(), q.1 + d * t.sin())
+                    && !found.iter().any(|f| f.0 == ci)
+                {
+                    found.push((ci, d));
+                }
+            }
+            d += 0.5;
+        }
+        found
+    };
     let inside = |x: f32, y: f32| x > frame.x0 + 2.0 && x < frame.x1 - 2.0 && y > frame.y0 + 2.0 && y < frame.y1 - 2.0;
     let ink = |x: f32, y: f32| graph::ink_of(img, (x * k).floor() as i64, (y * k).floor() as i64, colour);
     let free = |x: f32, y: f32| ink(x, y) && !on_word(x, y);
@@ -283,17 +386,111 @@ pub fn leaders(img: &crate::PageImage, k: f32, frame: Rect, places: Option<&crat
         if on_grid || to_frame || behind || on_a_curve || ((level || upright) && len > 40.0) {
             continue;
         }
-        let curve = touched.map(|(ci, p)| (ci, (end.0 - p.0).hypot(end.1 - p.1)));
+        let mut curve = touched.map(|(ci, p)| (ci, (end.0 - p.0).hypot(end.1 - p.1)));
+        let mut end = end;
+        let mut near: Vec<(usize, f32)> = curve.into_iter().collect();
+        // an arrowhead: the leader ends at its tip, on the curve there (the walk may have gone on into a bundle)
+        let arrow = arrow_tip(&free, &curve_at, c, end).map(|(tip, _)| {
+            end = tip;
+            near = curves_near(tip, 3.0);
+            curve = near.first().copied();
+        });
+        let arrow = arrow.is_some();
+        let len = (end.0 - c.0).hypot(end.1 - c.1);
         // (one leader found from several starts, or stopped where it crosses a curve: the same way, the longest kept)
         let same = |o: &Leader| {
             let (a, b) = ((o.to.0 - o.from.0, o.to.1 - o.from.1), (end.0 - c.0, end.1 - c.1));
             let (la, lb) = (a.0.hypot(a.1), b.0.hypot(b.1));
             (o.to.0 - end.0).hypot(o.to.1 - end.1) < 2.0 || (a.0 * b.0 + a.1 * b.1) / (la * lb).max(1e-6) > 5.0f32.to_radians().cos()
         };
+        // (the one with an arrowhead kept, else the longest)
+        let better = |o: &Leader| (arrow, len) > (o.arrow, (o.to.0 - o.from.0).hypot(o.to.1 - o.from.1));
+        let me = Leader { from: c, to: end, curve, arrow, near };
         match out.iter().position(same) {
-            Some(i) if len > (out[i].to.0 - out[i].from.0).hypot(out[i].to.1 - out[i].from.1) => out[i] = Leader { from: c, to: end, curve },
+            Some(i) if better(&out[i]) => out[i] = me,
             Some(_) => {}
-            None => out.push(Leader { from: c, to: end, curve }),
+            None => out.push(me),
+        }
+    }
+    // a label whose leaders end in arrowheads draws them all so: a line without one is something else (a grid line)
+    if out.iter().any(|l| l.arrow) {
+        out.retain(|l| l.arrow);
+    }
+    out
+}
+
+/// The least-cost assignment of rows to columns of `cost` (each row one column of its own, or none at `none` each;
+/// infinite costs never), by the Hungarian method (Kuhn 1955; the potentials of Jonker and Volgenant's shortest
+/// augmenting paths): the column of each row.
+pub(crate) fn assign(cost: &[Vec<f32>], none: f32) -> Vec<Option<usize>> {
+    let n = cost.len();
+    if n == 0 {
+        return vec![];
+    }
+    let m0 = cost[0].len();
+    // the columns, then one "none" of each row
+    let m = m0 + n;
+    let big = 1e9f64;
+    let at = |i: usize, j: usize| -> f64 {
+        if j < m0 {
+            let c = cost[i][j];
+            if c.is_finite() { c as f64 } else { big }
+        } else if j - m0 == i {
+            none as f64
+        } else {
+            big
+        }
+    };
+    // (1-based rows and columns, 0 the free one)
+    let (mut u, mut v) = (vec![0f64; n + 1], vec![0f64; m + 1]);
+    let (mut p, mut way) = (vec![0usize; m + 1], vec![0usize; m + 1]);
+    for i in 1..=n {
+        p[0] = i;
+        let mut j0 = 0;
+        let mut minv = vec![f64::INFINITY; m + 1];
+        let mut used = vec![false; m + 1];
+        loop {
+            used[j0] = true;
+            let (i0, mut delta, mut j1) = (p[j0], f64::INFINITY, 0);
+            for j in 1..=m {
+                if !used[j] {
+                    let cur = at(i0 - 1, j - 1) - u[i0] - v[j];
+                    if cur < minv[j] {
+                        minv[j] = cur;
+                        way[j] = j0;
+                    }
+                    if minv[j] < delta {
+                        delta = minv[j];
+                        j1 = j;
+                    }
+                }
+            }
+            for j in 0..=m {
+                if used[j] {
+                    u[p[j]] += delta;
+                    v[j] -= delta;
+                } else {
+                    minv[j] -= delta;
+                }
+            }
+            j0 = j1;
+            if p[j0] == 0 {
+                break;
+            }
+        }
+        loop {
+            let j1 = way[j0];
+            p[j0] = p[j1];
+            j0 = j1;
+            if j0 == 0 {
+                break;
+            }
+        }
+    }
+    let mut out = vec![None; n];
+    for j in 1..=m {
+        if p[j] != 0 && j - 1 < m0 && at(p[j] - 1, j - 1) < big {
+            out[p[j] - 1] = Some(j - 1);
         }
     }
     out
@@ -310,30 +507,31 @@ pub fn name_curves(img: &crate::PageImage, k: f32, frame: Rect, places: Option<&
             .min_by(|a, b| a.1.total_cmp(&b.1))
     };
     let mut leaderless = vec![];
-    // (label, curve, how near): leaders first
-    let mut claims: Vec<(usize, usize, f32)> = vec![];
+    // the units to give a curve each: every leader (its label, the curves it may end on and how far), then the labels
+    // without one (the curve beside, farther behind than any leader's)
+    let mut units: Vec<(usize, Vec<(usize, f32)>)> = vec![];
     for (li, l) in labels.iter().enumerate() {
         let ls = leaders(img, k, frame, places, l, words, curves, colour);
-        let mut any = false;
+        let mut mine: Vec<Vec<(usize, f32)>> = vec![];
         for ld in &ls {
-            // (the leader ends on the curve it touched last: at its tip or the far side of it, or a little past it)
-            if let Some((ci, d)) = ld.curve.filter(|c| c.1 <= 8.0).or_else(|| nearest(ld.to).filter(|n| n.1 <= curves[n.0].1 / 2.0 + 1.5)) {
-                claims.push((li, ci, d));
-                any = true;
+            // (the leader ends on the curve it touched last: at its tip or the far side of it, or a little past it; an
+            // arrow's tip on any curve within 3 points of it)
+            let near: Vec<(usize, f32)> = if ld.arrow {
+                ld.near.clone()
+            } else {
+                ld.curve.filter(|c| c.1 <= 8.0).or_else(|| nearest(ld.to).filter(|n| n.1 <= curves[n.0].1 / 2.0 + 1.5)).into_iter().collect()
+            };
+            // (two leaders of one label to the same curve are one)
+            if near.is_empty() || mine.iter().any(|m| m[0].0 == near[0].0) {
+                continue;
             }
+            mine.push(near);
         }
-        if !any {
+        if mine.is_empty() {
             leaderless.push(li);
         }
+        units.extend(mine.into_iter().map(|n| (li, n)));
     }
-    claims.sort_by(|a, b| a.2.total_cmp(&b.2));
-    for &(li, ci, _) in &claims {
-        if names[ci].is_none() {
-            names[ci] = Some(labels[li].text.clone());
-        }
-    }
-    // labels without a leader: the curve beside
-    let mut beside: Vec<(usize, usize, f32)> = vec![];
     for li in leaderless {
         let r = labels[li].rect;
         let mut d: Vec<(usize, f32)> = curves.iter().enumerate().map(|(i, (p, _))| (i, p.iter().map(|&q| r.distance_to(q)).fold(f32::MAX, f32::min))).collect();
@@ -343,13 +541,18 @@ pub fn name_curves(img: &crate::PageImage, k: f32, frame: Rect, places: Option<&
             && best <= reach
             && d.get(1).is_none_or(|second| second.1 >= 1.5 * best.max(1.0))
         {
-            beside.push((li, ci, best));
+            units.push((li, vec![(ci, 10.0 + best)]));
         }
     }
-    beside.sort_by(|a, b| a.2.total_cmp(&b.2));
-    for &(li, ci, _) in &beside {
-        if names[ci].is_none() {
-            names[ci] = Some(labels[li].text.clone());
+    // each unit its own curve, the sum of the distances least (a leader whose curve another leader ends nearer to
+    // takes the next curve at its tip; the assignment problem, Kuhn's Hungarian method)
+    const NONE: f32 = 40.0;
+    let cost: Vec<Vec<f32>> = units.iter().map(|(_, near)| (0..curves.len()).map(|ci| near.iter().find(|n| n.0 == ci).map_or(f32::INFINITY, |n| n.1)).collect()).collect();
+    for (u, c) in assign(&cost, NONE).into_iter().enumerate() {
+        if let Some(ci) = c
+            && names[ci].is_none()
+        {
+            names[ci] = Some(labels[units[u].0].text.clone());
         }
     }
     names
@@ -366,7 +569,92 @@ pub fn names(img: &crate::PageImage, k: f32, frame: Rect, words: &[Word], curves
         .iter()
         .map(|c| (c.path.clone(), graph::middle_width(img, k, &c.path, colour).max(0.5)))
         .collect();
-    name_curves(img, k, frame, places.as_ref(), &labels, &rects, &with_width, colour)
+    let mut named = name_curves(img, k, frame, places.as_ref(), &labels, &rects, &with_width, colour);
+    by_order(curves, &labels, frame, &mut named);
+    named
+}
+
+/// The value and unit of a curve's condition as printed: "TJ = 150 °C" is 150 °C, "9 V" 9 V, "TA = −55°C" −55 °C.
+pub(crate) fn condition(text: &str) -> Option<(f64, String)> {
+    let t = text.rsplit('=').next()?.replace(['−', '–'], "-");
+    let t = t.trim();
+    let end = t.char_indices().find(|&(i, c)| !(c.is_ascii_digit() || c == '.' || (c == '-' && i == 0))).map_or(t.len(), |(i, _)| i);
+    let v: f64 = t[..end].parse().ok()?;
+    let unit: String = t[end..].chars().filter(|c| !c.is_whitespace()).collect();
+    Some((v, unit))
+}
+
+/// The curves of a family stand in the order of their condition (left to right, the temperature or the gate voltage
+/// going one way), the solid and the dashed ones each: a label no curve of a kind took goes to the curve of that kind
+/// without a name where its value fits between the named ones beside it (the only one that fits, and the only label
+/// that fits it), or, with one label and one curve left, to that curve when the order allows it. The order: along the
+/// line across the frame (level or upright) that crosses every curve of the kind, the curves furthest apart.
+pub fn by_order(curves: &[crate::curves::Curve], labels: &[Label], frame: Rect, names: &mut [Option<String>]) {
+    for dashed in [false, true] {
+        let kind: Vec<usize> = (0..curves.len()).filter(|&i| curves[i].dashed == dashed).collect();
+        if kind.len() < 2 {
+            continue;
+        }
+        let Some(order) = family_order(curves, &kind, frame) else { continue };
+        // the values of the named, in order, of one unit
+        let vals: Vec<Option<(f64, String)>> = order.iter().map(|&i| names[i].as_deref().and_then(condition)).collect();
+        let Some(unit) = vals.iter().flatten().map(|v| v.1.clone()).next() else { continue };
+        let known: Vec<(usize, f64)> = vals.iter().enumerate().filter_map(|(p, v)| v.as_ref().filter(|v| v.1 == unit).map(|v| (p, v.0))).collect();
+        // (the named ones in order, one way)
+        let up = known.windows(2).all(|w| w[1].1 > w[0].1);
+        let down = known.windows(2).all(|w| w[1].1 < w[0].1);
+        if !up && !down {
+            continue;
+        }
+        let taken: Vec<&str> = kind.iter().filter_map(|&i| names[i].as_deref()).collect();
+        let left: Vec<(usize, f64)> = labels.iter().enumerate().filter(|(_, l)| !taken.contains(&l.text.as_str())).filter_map(|(li, l)| condition(&l.text).filter(|c| c.1 == unit).map(|c| (li, c.0))).collect();
+        let empty: Vec<usize> = (0..order.len()).filter(|&p| names[order[p]].is_none()).collect();
+        // does value v fit at place p: between the named ones before and after it, the way they go
+        let fits = |p: usize, v: f64| {
+            let before = known.iter().rev().find(|k| k.0 < p).map(|k| k.1);
+            let after = known.iter().find(|k| k.0 > p).map(|k| k.1);
+            let (lo, hi) = if up || known.len() < 2 { (before, after) } else { (after, before) };
+            if known.len() < 2 {
+                // one named: either way
+                return true;
+            }
+            lo.is_none_or(|lo| v > lo) && hi.is_none_or(|hi| v < hi)
+        };
+        let pairs: Vec<(usize, usize)> = empty.iter().flat_map(|&p| left.iter().filter(move |l| fits(p, l.1)).map(move |l| (p, l.0))).collect();
+        for &(p, li) in &pairs {
+            let one_label = pairs.iter().filter(|q| q.0 == p).count() == 1;
+            let one_place = pairs.iter().filter(|q| q.1 == li).count() == 1;
+            if one_label && one_place && (known.len() >= 2 || (left.len() == 1 && empty.len() == 1)) {
+                names[order[p]] = Some(labels[li].text.clone());
+            }
+        }
+    }
+}
+
+/// The curves `kind` in order along the line across `frame` (level or upright, at 1/40 steps) that crosses all of them,
+/// where they stand furthest apart; None when no line crosses them all.
+fn family_order(curves: &[crate::curves::Curve], kind: &[usize], frame: Rect) -> Option<Vec<usize>> {
+    // where a path first crosses the level line y (upright: x) = at, along the other coordinate
+    let cross = |path: &[(f32, f32)], at: f32, upright: bool| -> Option<f32> {
+        path.windows(2).find_map(|w| {
+            let (a, b) = if upright { ((w[0].0, w[0].1), (w[1].0, w[1].1)) } else { ((w[0].1, w[0].0), (w[1].1, w[1].0)) };
+            ((a.0 - at) * (b.0 - at) <= 0.0 && a.0 != b.0).then(|| a.1 + (b.1 - a.1) * (at - a.0) / (b.0 - a.0))
+        })
+    };
+    let mut best: Option<(f32, Vec<usize>)> = None;
+    for upright in [false, true] {
+        let (lo, hi) = if upright { (frame.x0, frame.x1) } else { (frame.y0, frame.y1) };
+        for i in 1..40 {
+            let at = lo + (hi - lo) * i as f32 / 40.0;
+            let Some(mut pos) = kind.iter().map(|&c| cross(&curves[c].path, at, upright).map(|q| (c, q))).collect::<Option<Vec<_>>>() else { continue };
+            pos.sort_by(|a, b| a.1.total_cmp(&b.1));
+            let gap = pos.windows(2).map(|w| w[1].1 - w[0].1).fold(f32::MAX, f32::min);
+            if best.as_ref().is_none_or(|b| gap > b.0) {
+                best = Some((gap, pos.into_iter().map(|p| p.0).collect()));
+            }
+        }
+    }
+    best.filter(|b| b.0 > 0.5).map(|b| b.1)
 }
 
 #[cfg(test)]
@@ -376,6 +664,66 @@ mod tests {
 
     fn line(img: &mut crate::PageImage, a: (f32, f32), b: (f32, f32), wide: f32) {
         crate::testpic::line(img, 2.0, a, b, wide, 0.0, 0.0);
+    }
+
+    /// A thin leader with a filled arrowhead whose tip sits on a curve, its line going on thin past it into a second
+    /// curve 6 points on (as in a bundle): the tip is the arrow's, not where the ink ends.
+    #[test]
+    fn an_arrowhead_ends_its_leader_at_its_tip() {
+        let k = 2.0;
+        let mut img = crate::testpic::page(300, 200);
+        line(&mut img, (20.0, 50.0), (60.0, 50.0), 0.4);
+        // the triangle: base 4 points across at x = 60, tip at x = 66
+        for i in 0..=40 {
+            let y = 48.0 + 4.0 * i as f32 / 40.0;
+            line(&mut img, (60.0, y), (66.0, 50.0), 0.3);
+        }
+        line(&mut img, (66.0, 20.0), (66.0, 80.0), 1.5);
+        line(&mut img, (66.0, 50.0), (75.0, 50.0), 0.4);
+        line(&mut img, (72.0, 20.0), (72.0, 80.0), 1.5);
+        let ink = |x: f32, y: f32| graph::ink_of(&img, (x * k).floor() as i64, (y * k).floor() as i64, Colour::Any);
+        let curve_at = |x: f32, _y: f32| [(66.0f32, 0usize), (72.0, 1)].into_iter().find(|c| (x - c.0).abs() <= 1.25).map(|c| c.1);
+        let (tip, _) = arrow_tip(&ink, &curve_at, (20.0, 50.0), (75.0, 50.0)).expect("an arrowhead");
+        assert!((tip.0 - 66.0).abs() < 1.5 && (tip.1 - 50.0).abs() < 0.5, "{tip:?}");
+        // a plain line has none
+        assert!(arrow_tip(&ink, &curve_at, (20.0, 50.0), (58.0, 50.0)).is_none());
+    }
+
+    #[test]
+    fn each_leader_gets_its_own_curve_the_sum_of_distances_least() {
+        // both leaders end nearest curve 0; the second is nearer the next curve than the first is
+        let cost = vec![vec![1.0, 2.0], vec![1.0, 5.0]];
+        assert_eq!(assign(&cost, 40.0), vec![Some(1), Some(0)]);
+        // a curve out of reach (infinite) is never given; a row with nothing within reach gets none
+        let cost = vec![vec![1.0, f32::INFINITY], vec![2.0, f32::INFINITY]];
+        assert_eq!(assign(&cost, 40.0), vec![Some(0), None]);
+    }
+
+    #[test]
+    fn a_conditions_value_and_unit_are_read_as_printed() {
+        assert_eq!(condition("TJ = 150 °C"), Some((150.0, "°C".into())));
+        assert_eq!(condition("TA = −55°C"), Some((-55.0, "°C".into())));
+        assert_eq!(condition("9 V"), Some((9.0, "V".into())));
+        assert_eq!(condition("IF = 2.5 mA"), Some((2.5, "mA".into())));
+        assert_eq!(condition("typical"), None);
+    }
+
+    /// Four upright curves left to right named 10 V, (none), 3 V, 2 V; the labels left are "4.5 V" and "VDS = 10 °C"
+    /// (another unit): 4.5 V goes between 10 V and 3 V, the other nowhere.
+    #[test]
+    fn a_label_no_curve_took_goes_where_its_value_fits_in_the_order() {
+        let curve = |x: f32| crate::curves::Curve { path: (0..=20).map(|i| (x + i as f32 * 0.5, 100.0 - i as f32 * 4.0)).collect(), dashed: false };
+        let curves = vec![curve(10.0), curve(30.0), curve(50.0), curve(70.0)];
+        let label = |t: &str, x: f32| Label { text: t.into(), rect: Rect { x0: x, y0: 0.0, x1: x + 10.0, y1: 8.0 } };
+        let labels = vec![label("VGS = 10 V", 0.0), label("4.5 V", 20.0), label("3 V", 40.0), label("2 V", 60.0), label("VDS = 10 °C", 80.0)];
+        let frame = Rect { x0: 0.0, y0: 10.0, x1: 100.0, y1: 110.0 };
+        let mut names = vec![Some("VGS = 10 V".to_string()), None, Some("3 V".to_string()), Some("2 V".to_string())];
+        by_order(&curves, &labels, frame, &mut names);
+        assert_eq!(names[1].as_deref(), Some("4.5 V"));
+        // out of order: 4.5 V cannot go after 2 V
+        let mut names = vec![Some("VGS = 10 V".to_string()), Some("3 V".to_string()), Some("2 V".to_string()), None];
+        by_order(&curves, &labels, frame, &mut names);
+        assert_eq!(names[3], None);
     }
 
     #[test]

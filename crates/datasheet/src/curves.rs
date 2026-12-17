@@ -163,7 +163,7 @@ fn curves_on(img: &crate::PageImage, orig: &crate::PageImage, k: f32, frame: Rec
         .collect();
     // a curve is drawn one way all along: dashed pieces are joined only to dashed ones, and taken for one only
     let mut curves = link_pieces(orig, k, colour, curves, &styles, together, skip);
-    swap_at_meetings(&mut curves, together);
+    swap_at_meetings(&mut curves, together, img, k, colour);
     // what is left: an upright straight line (a grid's, a leader's), a short piece no curve went on into (an arrow,
     // a label's line), or a short straight one (a label's leader, a legend's sample line): not a curve
     let size = (frame.x1 - frame.x0) + (frame.y1 - frame.y0);
@@ -560,7 +560,7 @@ pub(crate) fn length(p: &[(f32, f32)]) -> f32 {
 /// Where two curves come within `together` points of each other and part again, with 10 points of each before and
 /// after: the ways in and out (chords of 10 points); the parts after the meeting swapped when each then goes on more
 /// nearly straight (by 10 degrees in all).
-fn swap_at_meetings(curves: &mut [Vec<(f32, f32)>], together: f32) {
+fn swap_at_meetings(curves: &mut [Vec<(f32, f32)>], together: f32, img: &crate::PageImage, k: f32, colour: Colour) {
     let angle = |u: (f32, f32), v: (f32, f32)| {
         let c = (u.0 * v.0 + u.1 * v.1) / (u.0.hypot(u.1) * v.0.hypot(v.1)).max(1e-6);
         c.clamp(-1.0, 1.0).acos().to_degrees()
@@ -606,7 +606,23 @@ fn swap_at_meetings(curves: &mut [Vec<(f32, f32)>], together: f32) {
                 let (Some(ain), Some(aout), Some(bin), Some(bout)) = (chord(pa, ia0, -10.0), chord(pa, ia1, 10.0), chord(pb, ib0.min(ib1), -10.0), chord(pb, ib0.max(ib1), 10.0)) else { continue };
                 let kept = angle(ain, aout) + angle(bin, bout);
                 let swapped = angle(ain, bout) + angle(bin, aout);
-                if swapped + 10.0 < kept {
+                // too near to tell by the ways in and out (a crossing at a few degrees): the two ways of the ink where
+                // they meet (graph::line_ways), each pair of an in and an out along one of them
+                let by_ink = || {
+                    let m = curves[a][(ia0 + ia1) / 2];
+                    let ways = graph::line_ways(img, k, m, colour, 6.0);
+                    let [f, g] = ways[..] else { return false };
+                    // (a line has no direction: the angle to a way or its reverse)
+                    let off = |u: (f32, f32), w: (f32, f32)| angle(u, w).min(angle(u, (-w.0, -w.1)));
+                    let pairs = |p: [((f32, f32), (f32, f32)); 2]| {
+                        let on = |(i, o): ((f32, f32), (f32, f32)), w| off(i, w) + off(o, w);
+                        (on(p[0], f) + on(p[1], g)).min(on(p[0], g) + on(p[1], f))
+                    };
+                    // (the ways just outside the meeting, 3 points: the 10-point ones bend away on a curve's knee)
+                    let (Some(ai), Some(ao), Some(bi), Some(bo)) = (chord(pa, ia0, -3.0), chord(pa, ia1, 3.0), chord(pb, ib0.min(ib1), -3.0), chord(pb, ib0.max(ib1), 3.0)) else { return false };
+                    pairs([(ai, bo), (bi, ao)]) + 2.0 < pairs([(ai, ao), (bi, bo)])
+                };
+                if swapped + 10.0 < kept || ((swapped - kept).abs() < 10.0 && by_ink()) {
                     // swap after the middle of the meeting
                     let (ma, mb) = ((ia0 + ia1) / 2, (ib0 + ib1) / 2);
                     let tail_a: Vec<_> = curves[a][ma + 1..].to_vec();
@@ -626,6 +642,46 @@ fn swap_at_meetings(curves: &mut [Vec<(f32, f32)>], together: f32) {
 mod tests {
     use super::*;
     use crate::testpic::{draw, page};
+
+    /// A curve bending hard on its knee (radius 30 points) crossing a straight line at 20 degrees, the two paths come
+    /// bounced off each other where they meet: the ways 10 points in and out tell nothing (both pairings bend as
+    /// much), the two ways of the ink at the crossing (`graph::line_ways`) and the paths just outside it put them
+    /// back through.
+    #[test]
+    fn two_paths_bounced_at_a_crossing_on_a_knee_are_put_back_by_the_ways_of_the_ink() {
+        let k = 4.0;
+        let mut img = page(800, 800);
+        let o = (100.0f32, 100.0f32);
+        let r = 30.0f32;
+        let arc = |s: f32| {
+            // from o along 10 degrees, turning down the page
+            let t0 = 10f32.to_radians();
+            let c = (o.0 - r * t0.sin(), o.1 + r * t0.cos());
+            let t = t0 + s / r;
+            (c.0 + r * t.sin(), c.1 - r * t.cos())
+        };
+        let straight = |s: f32| {
+            let t = (-10f32).to_radians();
+            (o.0 + s * t.cos(), o.1 + s * t.sin())
+        };
+        let span: Vec<f32> = (-28..=28).map(|i| i as f32 * 0.5).collect();
+        for w in span.windows(2) {
+            crate::testpic::line(&mut img, k, arc(w[0]), arc(w[1]), 1.0, 0.0, 0.0);
+            crate::testpic::line(&mut img, k, straight(w[0]), straight(w[1]), 1.0, 0.0, 0.0);
+        }
+        let ways = graph::line_ways(&img, k, o, Colour::Any, 6.0);
+        assert_eq!(ways.len(), 2, "{ways:?}");
+        let one = graph::line_ways(&img, k, straight(-8.0), Colour::Any, 4.0);
+        assert_eq!(one.len(), 1, "one line, one way: {one:?}");
+        // bounced: the arc's first half then the line's second, and the other way round
+        let a: Vec<(f32, f32)> = span.iter().map(|&s| if s <= 0.0 { arc(s) } else { straight(s) }).collect();
+        let b: Vec<(f32, f32)> = span.iter().map(|&s| if s <= 0.0 { straight(s) } else { arc(s) }).collect();
+        let mut curves = vec![a, b];
+        swap_at_meetings(&mut curves, 1.0, &img, k, Colour::Any);
+        let near = |p: (f32, f32), q: (f32, f32)| (p.0 - q.0).hypot(p.1 - q.1) < 1.0;
+        let arc_path = curves.iter().find(|c| near(c[0], arc(-14.0))).unwrap();
+        assert!(near(*arc_path.last().unwrap(), arc(14.0)), "the arc goes on along the arc: {:?}", arc_path.last());
+    }
 
     #[test]
     fn three_curves_crossing_at_one_point_and_a_grid_are_three_curves_each_its_own_way() {

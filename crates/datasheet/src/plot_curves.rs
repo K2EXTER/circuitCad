@@ -46,7 +46,8 @@ pub fn read_plot(img: &PageImage, k: f32, frame: Rect, words: &[Word], axes: Opt
         .into_iter()
         .zip(names)
         .map(|(c, name)| {
-            let values = scale.as_ref().map_or(vec![], |(x, y)| c.path.iter().filter_map(|p| Some((x.value(p.0)?, y.value(p.1)?))).collect());
+            let mut values: Vec<(f64, f64)> = scale.as_ref().map_or(vec![], |(x, y)| c.path.iter().filter_map(|p| Some((x.value(p.0)?, y.value(p.1)?))).collect());
+            monotone(&mut values);
             PlotCurve { path: c.path, dashed: c.dashed, name, values }
         })
         .collect();
@@ -56,6 +57,50 @@ pub fn read_plot(img: &PageImage, k: f32, frame: Rect, words: &[Word], axes: Opt
         grid: axes.map(|a| crate::gridmask::grid_places(img, k, frame, a)),
         labels: crate::curve_names::plot_labels(words, frame),
         curves,
+    }
+}
+
+/// A curve that goes one way (19 parts in 20 of its rise and fall along it one way, in either coordinate: a diode's
+/// current with its voltage, a transfer curve) is made to go that way only: the little backs and forths of reading the
+/// ink (a dash's gap, a crossing, an arrowhead) are evened out, the least change in the squares (isotonic regression,
+/// the pool-adjacent-violators algorithm of Ayer and others, 1955). A curve with a real peak or dip is left as it is.
+pub fn monotone(values: &mut [(f64, f64)]) {
+    for axis in 0..2 {
+        let get = |p: &(f64, f64)| if axis == 0 { p.0 } else { p.1 };
+        let (mut rise, mut fall) = (0.0, 0.0);
+        for w in values.windows(2) {
+            let d = get(&w[1]) - get(&w[0]);
+            if d > 0.0 { rise += d } else { fall -= d }
+        }
+        let sign = if fall <= 0.05 * rise && rise > 0.0 {
+            1.0
+        } else if rise <= 0.05 * fall && fall > 0.0 {
+            -1.0
+        } else {
+            continue;
+        };
+        // pool adjacent violators on sign * value: blocks of (sum, count), merged while one falls below the one before
+        let mut blocks: Vec<(f64, usize)> = vec![];
+        for p in values.iter() {
+            blocks.push((sign * get(p), 1));
+            while blocks.len() >= 2 {
+                let (b, a) = (blocks[blocks.len() - 1], blocks[blocks.len() - 2]);
+                if b.0 / b.1 as f64 >= a.0 / a.1 as f64 {
+                    break;
+                }
+                blocks.pop();
+                let last = blocks.len() - 1;
+                blocks[last] = (a.0 + b.0, a.1 + b.1);
+            }
+        }
+        let mut i = 0;
+        for (sum, n) in blocks {
+            for _ in 0..n {
+                let v = sign * sum / n as f64;
+                if axis == 0 { values[i].0 = v } else { values[i].1 = v }
+                i += 1;
+            }
+        }
     }
 }
 
@@ -83,6 +128,23 @@ mod tests {
         let axis = a.axis();
         assert_eq!(axis.ticks.len(), 2);
         assert!((axis.value(150.0).unwrap() - 5e-3).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_curve_that_goes_one_way_loses_its_little_backs_and_one_with_a_peak_keeps_it() {
+        let mut up = vec![(1.0, 1.0), (2.0, 2.0), (3.0, 1.9), (4.0, 4.0), (5.0, 5.0)];
+        monotone(&mut up);
+        assert!(up.windows(2).all(|w| w[1].1 >= w[0].1), "{up:?}");
+        assert!((up[1].1 - 1.95).abs() < 1e-9 && (up[2].1 - 1.95).abs() < 1e-9, "the two pooled: {up:?}");
+        // falling the other way too
+        let mut down = vec![(1.0, 5.0), (2.0, 4.0), (3.0, 4.1), (4.0, 2.0)];
+        monotone(&mut down);
+        assert!(down.windows(2).all(|w| w[1].1 <= w[0].1), "{down:?}");
+        // a peak (4N35's CTR): left as read
+        let peak = vec![(1.0, 1.0), (2.0, 3.0), (3.0, 4.0), (4.0, 3.0), (5.0, 1.5)];
+        let mut p = peak.clone();
+        monotone(&mut p);
+        assert_eq!(p, peak);
     }
 
     #[test]

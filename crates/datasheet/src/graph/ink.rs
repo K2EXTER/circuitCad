@@ -257,3 +257,44 @@ impl InkSum {
         ink as f32 / ((2 * r + 1) * (2 * r + 1)) as f32
     }
 }
+
+/// The ways of the straight lines of ink through `p` (page points; a polyvector field of the drawing at one place, after
+/// Bessmeltsev and Solomon: where two curves cross, two ways, where one runs, one): the ways 1.5 degrees apart along
+/// which the ink of `colour` goes on through `p` for `r` points either side (nine tenths of it, a sample a quarter point
+/// and its neighbours across), each run of them one way at its middle (unit vectors, x right, y down), the best first.
+pub(crate) fn line_ways(img: &crate::PageImage, k: f32, p: (f32, f32), colour: Colour, r: f32) -> Vec<(f32, f32)> {
+    let ink = |x: f32, y: f32| ink_of(img, (x * k).floor() as i64, (y * k).floor() as i64, colour);
+    let steps = (r / 0.25) as i32;
+    let score: Vec<f32> = (0..120)
+        .map(|a| {
+            let t = (a as f32 * 1.5).to_radians();
+            let (u, n) = ((t.cos(), t.sin()), (-t.sin(), t.cos()));
+            let hit = (-steps..=steps).filter(|&i| {
+                let q = (p.0 + u.0 * 0.25 * i as f32, p.1 + u.1 * 0.25 * i as f32);
+                [0.0f32, 0.25, -0.25].iter().any(|&o| ink(q.0 + n.0 * o, q.1 + n.1 * o))
+            });
+            hit.count() as f32 / (2 * steps + 1) as f32
+        })
+        .collect();
+    // the runs of ways in the ink (nine tenths), each one way at its middle (around the half turn), the best first
+    let good = |i: usize| score[i % 120] >= 0.9;
+    let Some(gap) = (0..120).find(|&i| !good(i)) else { return vec![] };
+    let mut runs: Vec<(f32, f32)> = vec![];
+    let mut i = gap;
+    while i < gap + 120 {
+        if !good(i) {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        while i < gap + 120 && good(i) {
+            i += 1;
+        }
+        let mid = (start + i - 1) as f32 / 2.0 * 1.5;
+        let best = (start..i).map(|j| score[j % 120]).fold(0.0, f32::max);
+        runs.push((best, mid.to_radians()));
+    }
+    runs.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let out: Vec<f32> = runs.into_iter().map(|r| r.1).collect();
+    out.into_iter().map(|t| (t.cos(), t.sin())).collect()
+}
