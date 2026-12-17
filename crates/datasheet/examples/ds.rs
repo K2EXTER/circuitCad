@@ -688,42 +688,47 @@ fn main() -> Result<(), String> {
                 println!("{v}\t{}", vals.iter().map(|x| format!("{x:.5}")).collect::<Vec<_>>().join("\t"));
             }
         }
-        // curves FILE fig=N [noaxes] [nogrid=OUT.png] [overlay=OUT.png]: all the curves of the plot (`datasheet::curves::all_curves`), each its ends
-        // in page points, in colours in the overlay
+        // curves FILE fig=N [noaxes] [points] [values] [nogrid=OUT.png] [overlay=OUT.png]: the plot read whole
+        // (`datasheet::plot_curves::read_plot`): every curve, its ends in page points, dashed or not and its name, in
+        // colours in the overlay
         "curves" => {
             let (p, b, frame) = locate(&ds, &args)?;
             let frame = frame.ok_or("curves needs fig=N (the plot's frame)")?;
             let img = ds.render(p, 4.0)?;
             let k = img.width as f32 / ds.page_size(p).map_or(1.0, |s| s.0);
-            let skip: Vec<Rect> = ds.words(p).iter().map(|w| w.rect).collect();
-            // nogrid=OUT.png: the picture with the grid taken out (datasheet::gridmask::without_grid; all_curves does so
-            // when the grid is about as wide as the curves)
-            // the axes read off the tick labels place the grid's lines (noaxes: found without them)
+            // the axes read off the tick labels place the grid's lines and give the values (noaxes: without them)
             let figs = ds.figures();
             let axes = if args.iter().any(|a| a == "noaxes") { None } else { arg(&args, "fig").and_then(|n| datasheet::plot_read::figure(&figs, n)).and_then(|f| ds.figure_axes(f)) };
-            if let Some(a) = &axes {
-                let g = datasheet::gridmask::grid_places(&img, k, frame, a);
+            let plot = datasheet::plot_curves::read_plot(&img, k, frame, ds.words(p), axes.as_ref(), datasheet::graph::Colour::Any);
+            if let Some(g) = &plot.grid {
                 eprintln!("# grid at x {:?}\n# grid at y {:?}", g.xs.iter().map(|v| (v * 10.0).round() / 10.0).collect::<Vec<_>>(), g.ys.iter().map(|v| (v * 10.0).round() / 10.0).collect::<Vec<_>>());
             }
+            // nogrid=OUT.png: the picture with the grid taken out (datasheet::gridmask::without_grid; all_curves does so
+            // when the grid is about as wide as the curves)
             if let Some(out) = arg(&args, "nogrid") {
-                let places = axes.as_ref().map(|a| datasheet::gridmask::grid_places(&img, k, frame, a));
-                let clean = datasheet::gridmask::without_grid(&img, k, frame, datasheet::graph::Colour::Any, places.as_ref());
+                let clean = datasheet::gridmask::without_grid(&img, k, frame, datasheet::graph::Colour::Any, plot.grid.as_ref());
                 overlay(&clean, k, b.unwrap_or(frame), &[], out)?;
             }
-            let curves = datasheet::curves::all_curves(&img, k, frame, &skip, datasheet::graph::Colour::Any, axes.as_ref());
-            const COLOURS: [[u8; 3]; 8] = [[230, 0, 0], [0, 120, 255], [0, 170, 0], [255, 150, 0], [170, 0, 200], [0, 190, 190], [120, 80, 0], [255, 0, 150]];
-            for l in datasheet::curve_names::plot_labels(ds.words(p), frame) {
+            for l in &plot.labels {
                 eprintln!("# label \"{}\" at ({:.1}, {:.1})-({:.1}, {:.1})", l.text, l.rect.x0, l.rect.y0, l.rect.x1, l.rect.y1);
             }
-            // each curve's name from the labels in the plot and their leaders (datasheet::curve_names)
-            let names = datasheet::curve_names::names(&img, k, frame, ds.words(p), &curves, datasheet::graph::Colour::Any, axes.as_ref());
-            for (n, c) in curves.iter().enumerate() {
+            const COLOURS: [[u8; 3]; 8] = [[230, 0, 0], [0, 120, 255], [0, 170, 0], [255, 150, 0], [170, 0, 200], [0, 190, 190], [120, 80, 0], [255, 0, 150]];
+            for (n, c) in plot.curves.iter().enumerate() {
                 let (f, l) = (c.path[0], c.path[c.path.len() - 1]);
-                let name = names[n].as_ref().map_or(String::new(), |t| format!(" \"{t}\""));
+                let name = c.name.as_ref().map_or(String::new(), |t| format!(" \"{t}\""));
                 println!("curve {n}: {} points{} from ({:.1}, {:.1}) to ({:.1}, {:.1}){name}", c.path.len(), if c.dashed { ", dashed" } else { "" }, f.0, f.1, l.0, l.1);
+                // `points`: every point (tools/ds_compare.py compares them)
+                if args.iter().any(|a| a == "points") {
+                    println!("  {}", c.path.iter().map(|p| format!("{:.1},{:.1}", p.0, p.1)).collect::<Vec<_>>().join(" "));
+                }
+                // `values`: a dozen points as values of the axes
+                if args.iter().any(|a| a == "values") && !c.values.is_empty() {
+                    let step = (c.values.len() / 12).max(1);
+                    println!("  values {}", c.values.iter().step_by(step).map(|v| format!("{:.4e}:{:.4e}", v.0, v.1)).collect::<Vec<_>>().join(" "));
+                }
             }
             if let Some(out) = arg(&args, "overlay") {
-                let paths: Vec<(&[(f32, f32)], [u8; 3])> = curves.iter().enumerate().map(|(n, c)| (c.path.as_slice(), COLOURS[n % 8])).collect();
+                let paths: Vec<(&[(f32, f32)], [u8; 3])> = plot.curves.iter().enumerate().map(|(n, c)| (c.path.as_slice(), COLOURS[n % 8])).collect();
                 overlay(&img, k, b.unwrap_or(frame), &paths, out)?;
             }
         }

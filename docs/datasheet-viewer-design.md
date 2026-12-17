@@ -188,7 +188,13 @@
   - 結果: SS22 の 150 ℃ の破線が上まで 1 本に、25 ℃ の破線が下から上まで (中ほどの実線に重なる 50 pt をつなぐ)。ほかの 7 枚は前と同じ。
   - 試験: まっすぐ 5 pt 先は強く 20 pt 先は弱い、円に沿って曲がる向きはまっすぐより強い、60° の曲がりと逆向きは投票しない。破線と実線が並ぶ図で、破線は破線の 1 本に、逆向きの細い線は除く。
 - 画面のグラフの窓 (2026-12-17、`part_form/graph_reader.rs`・`datasheet_view.rs`): 「曲線をたどる」は `trace_curve_report` で、止まった所と重なった所を知らせて橙の丸 (`add_traced`・`doubts`)。「インクに合わせる」(既定で入) でたどった線を `fit_trace` に。「両端を指定」(`Mode::Between`): 2 回のクリックで `want_between` → 窓の `trace_between_at`。「点を置いて合わせる」(`Mode::Through`): クリックで青い点 (`marks`)、「合わせる」で `want_fit` → `fit_through` (`fit_curve`、4 pt)。出会わない・線が無いときは `add_made` が理由を出す。撮影用 `--form-graph "3|trace=0.42:0.012|between=0.32:0.015:0.93:20|through=X:Y;X:Y|fit=0"`。SS22 の図 3 で、1 回のクリックと両端の指定でそれぞれ 12 点が取れることを画面で見た。
-
+- 整理 (2026-12-17、使う人の言葉「比べる道具を作ってから全部進めて」): 答えを変えずに、まとめて分ける。
+  - 比べる道具 `tools/ds_compare.py` (`snapshot NAME` で `ds` を release で作って写し、8 枚の図の `ds curves ... points` と `tools/ds_compare_cases.tsv` の 60 件の `ds trace` (1 回のクリックと両端の指定、軸は 1:1 で紙の点のまま) を `target/ds-compare/NAME/` に。`compare A B` で図ごとの曲線の数 (正しい数と)・名前の付いた数・点の違い・時間、答えが変われば終わりの値 1。`cases` で今の曲線から件を作り直す)。グラフの読みを変えたら前後で回す。PDF は `microohm-meter/` (git の外)。
+  - 図 1 枚を丸ごと読む `plot_curves.rs` の `read_plot` (枠・軸・格子の場所・全部の曲線・名前・軸の値。`ReadAxis::axis` で目盛りの読みから値の軸、単位の接頭辞を掛けて) と `Datasheet::read_figure_plot`。`ds curves` はこれを使い、`values` で 1 本 12 点ほどの値を出す。
+  - 引き出し線を探すのは 1 か所 (`curve_names::line_walks`: 箱のそばのインクからまっすぐ歩く)。図の中のラベルは `leaders` がその上で格子・ラベルの裏・曲線に沿う線を除き、図の外のラベル (`pick.rs` の `leader_end`) は左右へ向かういちばん長い 8 pt 以上の線。
+  - `graph.rs` を話題で `graph/` に分けた: 軸と目盛り (`mod.rs`)・インクと太さ (`ink.rs`)・列を横切る所 (`crossings.rs`)・1 回のクリック (`trace.rs`)・両端の指定 (`between.rs`)・なめらかな線を合わせる (`fit.rs`)・PDF の線そのもの (`vector.rs`)。
+  - 小さな共通の道具: `Rect::contains`・`Rect::distance_to`、曲線の太さの中央値 `graph::middle_width`、道の長さ `curves::length`、試験の絵 `testpic.rs` (`page`・`dot`・`put`・`line`・`draw`)。
+  - 確かめたこと: 各段で `ds_compare compare before …` が「same answers」(8 枚とも曲線の数と名前と点が同じ)。
 ## 丸ごとの下書き(`draft.rs`、2026-11-15)
 人が指さなくても見つかるものを、ページつきで返す。どれも推測なので、フォームでは一覧にして確かめてから入れる。
 - **パッケージの名前** `package_names`: 全ページの語を、系列の表(`FAMILIES`、長い名前が先: sot-223 は sot-23 より前)と照らす。「SOIC-8」「SOIC8」「8-SOIC」「SOT−223」「SOT23」(ダッシュ無し)「(TSSOP-14)」を読む。2 文字の系列(SO・SMA など)はピン数が無ければ大文字だけ。数えて多い順、1 ページ目は 2 倍。

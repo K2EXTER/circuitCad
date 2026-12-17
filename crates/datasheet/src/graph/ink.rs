@@ -1,0 +1,259 @@
+//! Ink: which pixels are a curve's (black or a strong colour, a given colour), the colour near a point, and how wide
+//! a stroke is there.
+
+/// Is the pixel ink of a curve: black or a strong colour. Grey (the usual grid), paper, light fills and pale
+/// watermarks ("OBSOLETE" in pink across a page) are not.
+pub(super) fn ink(img: &crate::PageImage, x: i64, y: i64) -> bool {
+    if x < 0 || y < 0 || x as usize >= img.width || y as usize >= img.height {
+        return false;
+    }
+    let i = (y as usize * img.width + x as usize) * 4;
+    let (r, g, b) = (img.rgba[i] as i32, img.rgba[i + 1] as i32, img.rgba[i + 2] as i32);
+    let lum = (299 * r + 587 * g + 114 * b) / 1000;
+    let chroma = r.max(g).max(b) - r.min(g).min(b);
+    lum < 100 || (chroma > 90 && lum < 160)
+}
+
+/// Which pixels count as a curve: any curve's ink, or only ink of one curve's colour (a graph with a red and a blue
+/// curve; a black curve among coloured ones).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Colour {
+    Any,
+    Like([u8; 3]),
+    /// Pixels near this colour even when it is too pale to be [`ink`]: a light grey curve (Lite-On's LTV-817 draws
+    /// its curves in grey 126), told from the grid by its colour.
+    Near([u8; 3]),
+}
+
+pub(crate) fn rgb(img: &crate::PageImage, x: i64, y: i64) -> [i32; 3] {
+    let i = (y as usize * img.width + x as usize) * 4;
+    [img.rgba[i] as i32, img.rgba[i + 1] as i32, img.rgba[i + 2] as i32]
+}
+
+pub(crate) fn chroma(c: [i32; 3]) -> i32 {
+    c[0].max(c[1]).max(c[2]) - c[0].min(c[1]).min(c[2])
+}
+
+/// [`ink`] of the colour asked for: a black (grey-ish) curve takes no strongly coloured pixel, a coloured one only
+/// pixels near its colour.
+pub(crate) fn ink_of(img: &crate::PageImage, x: i64, y: i64, colour: Colour) -> bool {
+    if let Colour::Near(t) = colour {
+        return near_colour(img, x, y, t);
+    }
+    if !ink(img, x, y) {
+        return false;
+    }
+    match colour {
+        Colour::Any => true,
+        Colour::Near(_) => unreachable!(),
+        Colour::Like(t) => {
+            let (t, p) = ([t[0] as i32, t[1] as i32, t[2] as i32], rgb(img, x, y));
+            if chroma(t) < 60 { chroma(p) < 90 } else { chroma(p) > 60 && (0..3).map(|i| (p[i] - t[i]).abs()).sum::<i32>() < 220 }
+        }
+    }
+}
+
+pub(crate) fn lum(c: [i32; 3]) -> i32 {
+    (299 * c[0] + 587 * c[1] + 114 * c[2]) / 1000
+}
+
+/// Not paper: anything darker than the white (or the faint tint) a page is printed on.
+pub(crate) fn not_paper(c: [i32; 3]) -> bool {
+    lum(c) < 235 || chroma(c) > 40
+}
+
+/// The pixel is of colour `t` ([`Colour::Near`]): not paper, and within 54 of it (the sum over red, green and blue: greys 20 apart are two curves).
+pub(super) fn near_colour(img: &crate::PageImage, x: i64, y: i64, t: [u8; 3]) -> bool {
+    if x < 0 || y < 0 || x as usize >= img.width || y as usize >= img.height {
+        return false;
+    }
+    let p = rgb(img, x, y);
+    not_paper(p) && (0..3).map(|i| (p[i] - t[i] as i32).abs()).sum::<i32>() < 54
+}
+
+/// The colour of the line nearest to page point `seed` in its column (within 6 points above or below), even a pale one:
+/// the darkest pixel of the line's core there. None when there is only paper.
+pub fn colour_near(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32)) -> Option<[u8; 3]> {
+    let (cx, cy, reach) = ((seed.0 * px_per_pt).round() as i64, (seed.1 * px_per_pt).round() as i64, (6.0 * px_per_pt) as i64);
+    let inside = |x: i64, y: i64| x >= 0 && y >= 0 && (x as usize) < img.width && (y as usize) < img.height;
+    let y = (0..=reach).flat_map(|d| [cy - d, cy + d]).find(|&y| inside(cx, y) && not_paper(rgb(img, cx, y)))?;
+    let core = (-1..=1).flat_map(|dx| (-1..=1).map(move |dy| (cx + dx, y + dy))).filter(|&(x, y)| inside(x, y)).map(|(x, y)| rgb(img, x, y)).min_by_key(|c| lum(*c) - chroma(*c))?;
+    Some([core[0] as u8, core[1] as u8, core[2] as u8])
+}
+
+/// The colours drawn inside `area` (page points) and how many pixels of each, the most first: a graph's curves, grid and
+/// labels, to choose a curve's colour for [`trace_curve_of`] ("808080": a pale grey curve). Colours within 48 of each other
+/// (in each of red, green and blue) count as one; paper is left out, and so are colours with fewer than 0.2 % of the
+/// pixels drawn.
+pub fn curve_colours(img: &crate::PageImage, px_per_pt: f32, area: crate::Rect) -> Vec<([u8; 3], usize)> {
+    let (x0, y0) = ((area.x0 * px_per_pt).max(0.0) as usize, (area.y0 * px_per_pt).max(0.0) as usize);
+    let (x1, y1) = (((area.x1 * px_per_pt) as usize).min(img.width), ((area.y1 * px_per_pt) as usize).min(img.height));
+    // (sum of the colours, count) of each group, by its first colour
+    let mut groups: Vec<([i32; 3], [i64; 3], usize)> = vec![];
+    for y in y0..y1 {
+        for x in x0..x1 {
+            let c = rgb(img, x as i64, y as i64);
+            if !not_paper(c) {
+                continue;
+            }
+            match groups.iter_mut().find(|g| (0..3).all(|i| (g.0[i] - c[i]).abs() < 48)) {
+                Some(g) => {
+                    (0..3).for_each(|i| g.1[i] += c[i] as i64);
+                    g.2 += 1;
+                }
+                None => groups.push((c, [c[0] as i64, c[1] as i64, c[2] as i64], 1)),
+            }
+        }
+    }
+    let total: usize = groups.iter().map(|g| g.2).sum();
+    let mut out: Vec<([u8; 3], usize)> = groups.into_iter().filter(|g| g.2 * 500 >= total).map(|g| (g.1.map(|s| (s / g.2 as i64) as u8), g.2)).collect();
+    out.sort_by(|a, b| b.1.cmp(&a.1));
+    out
+}
+
+/// The colour of the curve at page point (x, y): its darkest or most coloured pixel within a pixel around.
+pub(super) fn colour_at(img: &crate::PageImage, px_per_pt: f32, x: f32, y: f32) -> Colour {
+    let (cx, cy) = ((x * px_per_pt).round() as i64, (y * px_per_pt).round() as i64);
+    let best = (-1..=1)
+        .flat_map(|dx| (-1..=1).map(move |dy| (cx + dx, cy + dy)))
+        .filter(|&(x, y)| ink(img, x, y))
+        .map(|(x, y)| rgb(img, x, y))
+        .min_by_key(|c| (299 * c[0] + 587 * c[1] + 114 * c[2]) / 1000 - chroma(*c));
+    best.map_or(Colour::Any, |c| Colour::Like([c[0] as u8, c[1] as u8, c[2] as u8]))
+}
+
+/// How far ink of `colour` runs along the pixel row (or column, `vertical`) through page point (x, y), both ways
+/// together (page points; gaps of 2 pixels allowed), up to `cap` points each way.
+pub(super) fn line_extent(img: &crate::PageImage, px_per_pt: f32, x: f32, y: f32, colour: Colour, cap: f32, vertical: bool) -> f32 {
+    let (cx, cy, cap) = ((x * px_per_pt).round() as i64, (y * px_per_pt).round() as i64, (cap * px_per_pt) as i64);
+    let reach = |dir: i64| {
+        let (mut l, mut gap) = (0i64, 0);
+        while gap <= 2 && l.abs() <= cap {
+            l += dir;
+            let hit = if vertical { ink_of(img, cx, cy + l, colour) } else { ink_of(img, cx + l, cy, colour) };
+            gap = if hit { 0 } else { gap + 1 };
+        }
+        l.abs() - gap as i64
+    };
+    (reach(-1) + reach(1)) as f32 / px_per_pt
+}
+
+/// The nearest ink of `colour` to pixel point `q` within `reach` points, put in the middle of its stroke: the mean of
+/// the ink in a square of 1 point around the nearest ink pixel (in pixels). None when there is no ink that near.
+/// The nearest point on a curve's stroke to page point `q` within `reach` points: the nearest ink whose stroke is at
+/// least 6 tenths as wide as the widest within reach (so a click beside a curve goes to it, not to a thin grid line or
+/// an arrow's line nearer to it).
+pub(super) fn snap_to_stroke(img: &crate::PageImage, k: f32, q: (f32, f32), reach: f32, colour: Colour) -> Option<(f32, f32)> {
+    let n = (reach / 0.25) as i32;
+    let mut inks: Vec<(f32, (f32, f32))> = (-n..=n)
+        .flat_map(|i| (-n..=n).map(move |j| (q.0 + i as f32 * 0.25, q.1 + j as f32 * 0.25)))
+        .map(|p| ((p.0 - q.0).hypot(p.1 - q.1), p))
+        .filter(|&(d, p)| d <= reach && ink_of(img, (p.0 * k).floor() as i64, (p.1 * k).floor() as i64, colour))
+        .collect();
+    inks.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let widths: Vec<f32> = inks.iter().map(|&(_, p)| stroke_at(img, k, (p.0 * k, p.1 * k), colour)).collect();
+    let widest = widths.iter().copied().fold(0.0f32, f32::max);
+    inks.iter().zip(&widths).find(|(_, w)| **w >= 0.6 * widest).map(|((_, p), _)| *p)
+}
+
+/// The middle (median) stroke width along a path, every fourth point (page points; 1 for an empty path).
+pub(crate) fn middle_width(img: &crate::PageImage, k: f32, path: &[(f32, f32)], colour: Colour) -> f32 {
+    let mut w: Vec<f32> = path.iter().step_by(4).map(|&p| stroke_width_at(img, k, p, colour)).collect();
+    w.sort_by(f32::total_cmp);
+    w.get(w.len() / 2).copied().unwrap_or(1.0)
+}
+
+/// [`stroke_at`] at page point `q`.
+pub(crate) fn stroke_width_at(img: &crate::PageImage, k: f32, q: (f32, f32), colour: Colour) -> f32 {
+    stroke_at(img, k, (q.0 * k, q.1 * k), colour)
+}
+
+/// The width of the stroke of ink through pixel `q` (points): the shortest run of ink through it over 8 ways.
+pub(super) fn stroke_at(img: &crate::PageImage, k: f32, q: (f32, f32), colour: Colour) -> f32 {
+    let ink = |x: f32, y: f32| ink_of(img, x.floor() as i64, y.floor() as i64, colour);
+    (0..8)
+        .map(|o| {
+            let a = o as f32 * std::f32::consts::PI / 8.0;
+            let (ux, uy) = (a.cos() * 0.5, a.sin() * 0.5);
+            let run = |s: f32| (1..(8.0 * k) as i32).take_while(|&n| ink(q.0 + ux * s * n as f32, q.1 + uy * s * n as f32)).count();
+            (run(1.0) + run(-1.0) + 1) as f32 * 0.5 / k
+        })
+        .fold(f32::MAX, f32::min)
+}
+
+pub(super) fn snap_to_ink(img: &crate::PageImage, k: f32, q: (f32, f32), reach: f32, colour: Colour) -> Option<(f32, f32)> {
+    let r = (reach * k).ceil() as i64;
+    let (cx, cy) = (q.0.floor() as i64, q.1.floor() as i64);
+    let mut best: Option<(f32, i64, i64)> = None;
+    for y in cy - r..=cy + r {
+        for x in cx - r..=cx + r {
+            let d = ((x as f32 + 0.5 - q.0).powi(2) + (y as f32 + 0.5 - q.1).powi(2)).sqrt();
+            if d <= reach * k && best.is_none_or(|b| d < b.0) && ink_of(img, x, y, colour) {
+                best = Some((d, x, y));
+            }
+        }
+    }
+    let (_, bx, by) = best?;
+    let h = (k.round() as i64).max(1);
+    let (mut sx, mut sy, mut n) = (0.0f32, 0.0f32, 0.0f32);
+    for y in by - h..=by + h {
+        for x in bx - h..=bx + h {
+            if ink_of(img, x, y, colour) {
+                sx += x as f32 + 0.5;
+                sy += y as f32 + 0.5;
+                n += 1.0;
+            }
+        }
+    }
+    Some((sx / n, sy / n))
+}
+
+/// The share of ink (of `colour`) in squares of the page picture, quickly: a running sum over a box of it.
+pub(super) struct InkSum {
+    x0: i64,
+    y0: i64,
+    w: usize,
+    h: usize,
+    sum: Vec<u32>,
+}
+
+impl InkSum {
+    pub(super) fn new(img: &crate::PageImage, b: (i64, i64, i64, i64), colour: Colour) -> Self {
+        Self::without(img, b, colour, &[], 1.0)
+    }
+
+    /// [`Self::new`] with the ink inside rectangles `skip` (page points, `px_per_pt` pixels each) left out.
+    pub(super) fn without(img: &crate::PageImage, b: (i64, i64, i64, i64), colour: Colour, skip: &[crate::Rect], px_per_pt: f32) -> Self {
+        let (x0, y0) = (b.0.max(0), b.1.max(0));
+        let (x1, y1) = (b.2.min(img.width as i64), b.3.min(img.height as i64));
+        let (w, h) = ((x1 - x0).max(0) as usize, (y1 - y0).max(0) as usize);
+        let mut out = vec![false; w * h];
+        for s in skip {
+            let cl = |v: f32, lo: i64, m: usize| ((v * px_per_pt).floor() as i64 - lo).clamp(0, m as i64) as usize;
+            for y in cl(s.y0, y0, h)..cl(s.y1, y0, h) {
+                out[y * w + cl(s.x0, x0, w)..y * w + cl(s.x1, x0, w)].fill(true);
+            }
+        }
+        let mut sum = vec![0u32; (w + 1) * (h + 1)];
+        for y in 0..h {
+            let mut row = 0;
+            for x in 0..w {
+                row += (!out[y * w + x] && ink_of(img, x0 + x as i64, y0 + y as i64, colour)) as u32;
+                sum[(y + 1) * (w + 1) + x + 1] = sum[y * (w + 1) + x + 1] + row;
+            }
+        }
+        InkSum { x0, y0, w, h, sum }
+    }
+
+    /// Share of ink in the square of half side `r` pixels around pixel (x, y).
+    pub(super) fn share(&self, x: f32, y: f32, r: i64) -> f32 {
+        // pixel j covers [j, j + 1)
+        let (cx, cy) = (x.floor() as i64 - self.x0, y.floor() as i64 - self.y0);
+        let cl = |v: i64, m: usize| v.clamp(0, m as i64) as usize;
+        let (a, b) = (cl(cx - r, self.w), cl(cx + r + 1, self.w));
+        let (c, d) = (cl(cy - r, self.h), cl(cy + r + 1, self.h));
+        let s = |x: usize, y: usize| self.sum[y * (self.w + 1) + x] as i64;
+        let ink = s(b, d) - s(a, d) - s(b, c) + s(a, c);
+        ink as f32 / ((2 * r + 1) * (2 * r + 1)) as f32
+    }
+}

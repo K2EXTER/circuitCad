@@ -105,13 +105,7 @@ fn lines_in(words: &[Word], area: Rect) -> Vec<(String, Rect)> {
 
 /// The distance from a label to a curve (to its nearest point).
 fn distance(label: Rect, path: &[(f32, f32)]) -> f32 {
-    path.iter()
-        .map(|&(x, y)| {
-            let dx = (label.x0 - x).max(x - label.x1).max(0.0);
-            let dy = (label.y0 - y).max(y - label.y1).max(0.0);
-            (dx * dx + dy * dy).sqrt()
-        })
-        .fold(f32::MAX, f32::min)
+    path.iter().map(|&p| label.distance_to(p)).fold(f32::MAX, f32::min)
 }
 
 /// The part of a trace before it turns sharply (more than 50° within a few points): a curve is smooth, and a trace that
@@ -468,40 +462,18 @@ fn visible(img: &crate::PageImage, k: f32, r: Rect) -> bool {
     dark as i64 * 50 >= (x1 - x0 + 1) * (y1 - y0 + 1)
 }
 
-/// A leader line drawn from a label (a thin straight line of ink starting within 4 points of its right or left edge, 8
-/// points long or more): where it starts and ends, in page points, and its colour. None without one.
+/// A leader line drawn from a label (a thin straight line of dark ink from within 4 points outside it, going off to the
+/// right or the left, 8 points long or more; [`crate::curve_names::line_walks`], the longest): where it starts and ends,
+/// in page points, and its colour. None without one.
 fn leader_end(img: &crate::PageImage, k: f32, label: Rect) -> Option<((f32, f32), (f32, f32), [u8; 3])> {
-    let ink = |x: i64, y: i64| pixel_at(img, x, y).is_some_and(|c| lum(c) < 110);
-    let (y0, y1) = ((label.y0 * k) as i64, (label.y1 * k) as i64);
-    for right in [true, false] {
-        // the ink nearest to the label's edge, outside it
-        let xs: Vec<i64> = if right { ((label.x1 * k) as i64 + 1..=((label.x1 + 4.0) * k) as i64).collect() } else { (((label.x0 - 4.0) * k) as i64..(label.x0 * k) as i64).rev().collect() };
-        let Some(start) = xs.iter().find_map(|&x| (y0..=y1).find(|&y| ink(x, y)).map(|y| (x, y))) else { continue };
-        // the longest straight run of ink from there going away from the label (gaps of 2 pixels allowed)
-        let ray = |a: f32| {
-            let (dx, dy) = (a.cos(), a.sin());
-            let (mut t, mut last, mut gap) = (0.0f32, 0.0f32, 0.0f32);
-            while gap <= 2.0 && t < 400.0 * k {
-                t += 0.5;
-                // (a pixel to either side too: a ray at a whole half degree drifts off a line at another slope)
-                let (x, y) = (start.0 + (dx * t).round() as i64, start.1 + (dy * t).round() as i64);
-                if [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)].iter().any(|(a, b)| ink(x + a, y + b)) {
-                    (last, gap) = (t, 0.0);
-                } else {
-                    gap += 0.5;
-                }
-            }
-            last
-        };
-        let best = (0..720).map(|d| (d as f32 / 2.0).to_radians()).filter(|a| (a.cos() > 0.1) == right && a.cos().abs() > 0.1).map(|a| (ray(a), a)).max_by(|a, b| a.0.total_cmp(&b.0))?;
-        if best.0 < 8.0 * k {
-            continue;
-        }
-        let end = (start.0 as f32 + best.1.cos() * best.0, start.1 as f32 + best.1.sin() * best.0);
-        let colour = pixel_at(img, start.0, start.1)?;
-        return Some(((start.0 as f32 / k, start.1 as f32 / k), (end.0 / k, end.1 / k), colour));
-    }
-    None
+    let at = |x: f32, y: f32| pixel_at(img, (x * k).floor() as i64, (y * k).floor() as i64);
+    let ink = |x: f32, y: f32| at(x, y).is_some_and(|c| lum(c) < 110);
+    let page = |x: f32, y: f32| at(x, y).is_some();
+    let walk = crate::curve_names::line_walks(label, 4.0, &page, &ink, &|_, _| None)
+        .into_iter()
+        .filter(|w| w.way.0.abs() > 0.1 && w.len >= 8.0)
+        .max_by(|a, b| a.len.total_cmp(&b.len))?;
+    Some((walk.from, walk.to, at(walk.from.0, walk.from.1)?))
 }
 
 /// The pixel at (x, y), None outside the picture.

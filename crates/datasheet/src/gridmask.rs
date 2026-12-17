@@ -211,15 +211,7 @@ pub fn without_grid(img: &crate::PageImage, k: f32, frame: Rect, colour: Colour,
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn page(w: usize, h: usize) -> crate::PageImage {
-        crate::PageImage { width: w, height: h, rgba: vec![255u8; w * h * 4] }
-    }
-
-    fn dot(img: &mut crate::PageImage, x: usize, y: usize) {
-        let i = (y * img.width + x) * 4;
-        img.rgba[i..i + 3].copy_from_slice(&[0, 0, 0]);
-    }
+    use crate::testpic::{dot, page};
 
     #[test]
     fn the_axes_place_the_grid_and_its_minor_lines_where_the_lines_found_bear_them_out() {

@@ -52,7 +52,7 @@ fn runs_and_stroke(img: &crate::PageImage, k: f32, frame: Rect, skip: &[Rect], c
     if inside.x1 - inside.x0 < 10.0 || inside.y1 - inside.y0 < 10.0 {
         return None;
     }
-    let words = |x: f32, y: f32| skip.iter().any(|s| s.x0 <= x && x <= s.x1 && s.y0 <= y && y <= s.y1);
+    let words = |x: f32, y: f32| skip.iter().any(|s| s.contains((x, y)));
     let ink = |x: f32, y: f32| !words(x, y) && graph::ink_of(img, (x * k).floor() as i64, (y * k).floor() as i64, colour);
     let columns: Vec<f32> = (0..).map(|n| inside.x0 + 3.0 + n as f32 * 6.0).take_while(|&x| x < inside.x1).collect();
     let step = 0.5 / k;
@@ -180,12 +180,7 @@ fn curves_on(img: &crate::PageImage, orig: &crate::PageImage, k: f32, frame: Rec
     });
     // a line much thinner than the curves (a label's leader, a grid line a tracer went along): its middle width less
     // than `thin` of the widest curve's
-    let middle = |c: &[(f32, f32)]| {
-        let mut w: Vec<f32> = c.iter().step_by(4).map(|&p| graph::stroke_width_at(orig, k, p, colour)).collect();
-        w.sort_by(f32::total_cmp);
-        w[w.len() / 2]
-    };
-    let widths: Vec<f32> = curves.iter().map(|c| middle(c)).collect();
+    let widths: Vec<f32> = curves.iter().map(|c| graph::middle_width(orig, k, c, colour)).collect();
     // a plot's curves go one way (a diode's current, a transistor's, rising with the voltage; a capacitance falling):
     // with two or more going one way and none the other but this, a curve going the other way (by 2 points or more)
     // that is short (under half the others' middle length) or thin (under 7 tenths of their middle width) is a
@@ -237,7 +232,7 @@ pub(crate) fn carry_on(img: &crate::PageImage, k: f32, from: (f32, f32), way: (f
         return vec![];
     }
     let (mut ux, mut uy) = (way.0 / l, way.1 / l);
-    let words = |x: f32, y: f32| skip.iter().any(|s| s.x0 <= x && x <= s.x1 && s.y0 <= y && y <= s.y1);
+    let words = |x: f32, y: f32| skip.iter().any(|s| s.contains((x, y)));
     let ink = |x: f32, y: f32| !words(x, y) && graph::ink_of(img, (x * k).floor() as i64, (y * k).floor() as i64, colour);
     let (mut p, mut out, mut gap) = (from, vec![], 0.0f32);
     let reach = 1.5 * stroke.max(0.5);
@@ -381,7 +376,7 @@ fn link_pieces(img: &crate::PageImage, k: f32, colour: Colour, pieces: Vec<Vec<(
             }
             let gap = (s.0 - end.0, s.1 - end.1);
             let g = gap.0.hypot(gap.1);
-            let over_word = || (1..20).map(|n| n as f32 / 20.0).any(|t| skip.iter().any(|r| r.x0 <= end.0 + gap.0 * t && end.0 + gap.0 * t <= r.x1 && r.y0 <= end.1 + gap.1 * t && end.1 + gap.1 * t <= r.y1));
+            let over_word = || (1..20).map(|n| n as f32 / 20.0).any(|t| skip.iter().any(|r| r.contains((end.0 + gap.0 * t, end.1 + gap.1 * t))));
             // (a level straight piece, a seed on a flat stretch or a grid line, only by overlap)
             // across a gap: as strongly as a's end votes for b's start going on smoothly (tensor voting); a wider
             // reach across a word printed over the curve
@@ -557,7 +552,8 @@ fn is_dashed(img: &crate::PageImage, k: f32, path: &[(f32, f32)], colour: Colour
     all > 0 && gaps * 10 >= all
 }
 
-fn length(p: &[(f32, f32)]) -> f32 {
+/// A path's length (page points).
+pub(crate) fn length(p: &[(f32, f32)]) -> f32 {
     p.windows(2).map(|w| (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1)).sum()
 }
 
@@ -629,26 +625,7 @@ fn swap_at_meetings(curves: &mut [Vec<(f32, f32)>], together: f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn page(w: usize, h: usize) -> crate::PageImage {
-        crate::PageImage { width: w, height: h, rgba: vec![255u8; w * h * 4] }
-    }
-
-    fn draw(img: &mut crate::PageImage, k: f32, f: impl Fn(f32) -> f32, x0: f32, x1: f32, wide: f32) {
-        let mut x = x0;
-        while x <= x1 {
-            let y = f(x);
-            let n = (wide / 0.1) as i32;
-            for j in -n / 2..=n / 2 {
-                let (px, py) = ((x * k) as usize, ((y + j as f32 * 0.1) * k) as usize);
-                if px < img.width && py < img.height {
-                    let i = (py * img.width + px) * 4;
-                    img.rgba[i..i + 3].copy_from_slice(&[0, 0, 0]);
-                }
-            }
-            x += 0.02;
-        }
-    }
+    use crate::testpic::{draw, page};
 
     #[test]
     fn three_curves_crossing_at_one_point_and_a_grid_are_three_curves_each_its_own_way() {

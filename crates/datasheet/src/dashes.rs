@@ -265,35 +265,7 @@ pub fn bridges(rows: &[DashRow]) -> Vec<((f32, f32), (f32, f32))> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn page(w: usize, h: usize) -> crate::PageImage {
-        crate::PageImage { width: w, height: h, rgba: vec![255u8; w * h * 4] }
-    }
-
-    fn put(img: &mut crate::PageImage, k: f32, x: f32, y: f32) {
-        let (px, py) = ((x * k) as usize, (y * k) as usize);
-        if px < img.width && py < img.height {
-            let i = (py * img.width + px) * 4;
-            img.rgba[i..i + 3].copy_from_slice(&[0, 0, 0]);
-        }
-    }
-
-    /// A line from `a` to `b`, `wide` points thick, dashed `on`/`off` points (off 0: solid).
-    fn line(img: &mut crate::PageImage, k: f32, a: (f32, f32), b: (f32, f32), wide: f32, on: f32, off: f32) {
-        let l = (b.0 - a.0).hypot(b.1 - a.1);
-        let (ux, uy) = ((b.0 - a.0) / l, (b.1 - a.1) / l);
-        let steps = (l / 0.05) as i32;
-        for s in 0..=steps {
-            let t = s as f32 * 0.05;
-            if off > 0.0 && t % (on + off) >= on {
-                continue;
-            }
-            let n = (wide / 0.1) as i32;
-            for j in -n / 2..=n / 2 {
-                put(img, k, a.0 + ux * t - uy * j as f32 * 0.1, a.1 + uy * t + ux * j as f32 * 0.1);
-            }
-        }
-    }
+    use crate::testpic::{line, page};
 
     #[test]
     fn a_dashed_line_is_one_row_and_a_solid_line_and_thin_grid_lines_are_none() {

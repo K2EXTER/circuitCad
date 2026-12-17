@@ -20,6 +20,16 @@ pub struct Rect {
 }
 
 impl Rect {
+    /// Whether the point (page points) is inside, edges included.
+    pub fn contains(&self, p: (f32, f32)) -> bool {
+        self.x0 <= p.0 && p.0 <= self.x1 && self.y0 <= p.1 && p.1 <= self.y1
+    }
+
+    /// How far the point (page points) is from the rectangle: 0 inside.
+    pub fn distance_to(&self, p: (f32, f32)) -> f32 {
+        (self.x0 - p.0).max(p.0 - self.x1).max(0.0).hypot((self.y0 - p.1).max(p.1 - self.y1).max(0.0))
+    }
+
     fn union(self, o: Rect) -> Rect {
         Rect { x0: self.x0.min(o.x0), y0: self.y0.min(o.y0), x1: self.x1.max(o.x1), y1: self.y1.max(o.y1) }
     }

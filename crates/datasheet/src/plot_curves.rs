@@ -1,0 +1,110 @@
+//! A plot read whole, in one call: the frame, the axes read off the tick labels, where the grid's lines are, every
+//! curve (`curves::all_curves`: dashed or solid), each one's name from the labels and leaders in the plot
+//! (`curve_names`), and its points as values of the axes. `ds curves` prints it; a window can show it as it is.
+
+use crate::axes::{ReadAxes, ReadAxis};
+use crate::graph::{self, Colour};
+use crate::{PageImage, Rect, Word};
+
+/// One curve of a plot: its points (page points), drawn dashed or not, its name from the plot's labels, and its
+/// points as values of the axes (empty without axes; the units' prefixes applied: "(mA)" read as amperes).
+#[derive(Clone, Debug)]
+pub struct PlotCurve {
+    pub path: Vec<(f32, f32)>,
+    pub dashed: bool,
+    pub name: Option<String>,
+    pub values: Vec<(f64, f64)>,
+}
+
+/// A plot read whole ([`read_plot`]).
+#[derive(Clone, Debug)]
+pub struct PlotCurves {
+    pub frame: Rect,
+    pub axes: Option<ReadAxes>,
+    pub grid: Option<crate::gridmask::GridPlaces>,
+    pub labels: Vec<crate::curve_names::Label>,
+    pub curves: Vec<PlotCurve>,
+}
+
+impl ReadAxis {
+    /// The axis to read values on: each tick at its place, its printed value times the unit's prefix (labels that
+    /// are no number are left out).
+    pub fn axis(&self) -> graph::Axis {
+        let ticks = self.ticks.iter().filter_map(|(at, t)| Some(graph::Tick { at: *at, value: graph::tick_value(t)? * self.prefix })).collect();
+        graph::Axis { log: self.log, ticks }
+    }
+}
+
+/// The plot in `frame` of the page picture `img` (`k` pixels a point), its page's `words`, its `axes` if read: every
+/// curve of ink of `colour`, named and in values.
+pub fn read_plot(img: &PageImage, k: f32, frame: Rect, words: &[Word], axes: Option<&ReadAxes>, colour: Colour) -> PlotCurves {
+    let skip: Vec<Rect> = words.iter().map(|w| w.rect).collect();
+    let curves = crate::curves::all_curves(img, k, frame, &skip, colour, axes);
+    let names = crate::curve_names::names(img, k, frame, words, &curves, colour, axes);
+    let scale = axes.map(|a| (a.x.axis(), a.y.axis())).filter(|(x, y)| x.problem().is_none() && y.problem().is_none());
+    let curves = curves
+        .into_iter()
+        .zip(names)
+        .map(|(c, name)| {
+            let values = scale.as_ref().map_or(vec![], |(x, y)| c.path.iter().filter_map(|p| Some((x.value(p.0)?, y.value(p.1)?))).collect());
+            PlotCurve { path: c.path, dashed: c.dashed, name, values }
+        })
+        .collect();
+    PlotCurves {
+        frame,
+        axes: axes.cloned(),
+        grid: axes.map(|a| crate::gridmask::grid_places(img, k, frame, a)),
+        labels: crate::curve_names::plot_labels(words, frame),
+        curves,
+    }
+}
+
+impl crate::Datasheet {
+    /// A figure's plot read whole ([`read_plot`]): its page drawn at 4 pixels a point, the frame found in the figure's
+    /// area, the axes read off its tick labels (the OCR when they are pictures). `noaxes`: without the axes (no grid
+    /// places, no values). Err when no frame is found.
+    pub fn read_figure_plot(&self, f: &crate::figures::Figure, colour: Colour, noaxes: bool) -> Result<(PageImage, f32, PlotCurves), String> {
+        let img = self.render(f.page, 4.0)?;
+        let k = img.width as f32 / self.page_size(f.page).map_or(1.0, |s| s.0);
+        let frame = crate::plot_read::plot_frame(&img, k, f.area).ok_or("グラフの枠が見つかりません (図の枠線が無いか、ほかの線と重なっています)")?;
+        let axes = if noaxes { None } else { self.figure_axes(f) };
+        let plot = read_plot(&img, k, frame, self.words(f.page), axes.as_ref(), colour);
+        Ok((img, k, plot))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_read_axis_gives_values_with_its_units_prefix() {
+        let a = ReadAxis { ticks: vec![(100.0, "0".into()), (200.0, "10".into()), (250.0, "x".into())], log: false, prefix: 1e-3 };
+        let axis = a.axis();
+        assert_eq!(axis.ticks.len(), 2);
+        assert!((axis.value(150.0).unwrap() - 5e-3).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_plot_read_whole_gives_each_curve_named_and_in_values() {
+        // k = 2: two rising lines y = 130 - 0.5 (x - 20) and 10 points above, "5 V" just over the upper one's right end;
+        // x 0..10 over 20..180, y 0..100 over 140..20
+        let k = 2.0;
+        let mut img = crate::testpic::page(400, 300);
+        crate::testpic::draw(&mut img, k, |x| 130.0 - 0.5 * (x - 20.0), 20.0, 170.0, 1.5);
+        crate::testpic::draw(&mut img, k, |x| 120.0 - 0.5 * (x - 20.0), 20.0, 170.0, 1.5);
+        let words = vec![Word::plain("5", Rect { x0: 160.0, y0: 32.0, x1: 165.0, y1: 40.0 }), Word::plain("V", Rect { x0: 166.0, y0: 32.0, x1: 170.0, y1: 40.0 })];
+        let axes = ReadAxes {
+            x: ReadAxis { ticks: vec![(20.0, "0".into()), (180.0, "10".into())], log: false, prefix: 1.0 },
+            y: ReadAxis { ticks: vec![(140.0, "0".into()), (20.0, "100".into())], log: false, prefix: 1e-3 },
+        };
+        let frame = Rect { x0: 10.0, y0: 10.0, x1: 190.0, y1: 150.0 };
+        let plot = read_plot(&img, k, frame, &words, Some(&axes), Colour::Any);
+        assert_eq!(plot.curves.len(), 2, "{:?}", plot.curves.iter().map(|c| (c.path[0], c.path[c.path.len() - 1])).collect::<Vec<_>>());
+        let upper = plot.curves.iter().min_by(|a, b| a.path[0].1.total_cmp(&b.path[0].1)).unwrap();
+        assert_eq!(upper.name.as_deref(), Some("5 V"));
+        // the upper line at x = 5 (page 100): page y 80, so 50 m (the prefix of the axis's unit)
+        let at = upper.values.iter().min_by(|a, b| (a.0 - 5.0).abs().total_cmp(&(b.0 - 5.0).abs())).unwrap();
+        assert!((at.1 - 0.05).abs() < 0.002, "{at:?}");
+    }
+}
