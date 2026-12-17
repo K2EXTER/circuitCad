@@ -376,7 +376,7 @@ impl SheetView {
     /// from 1): the labels are clicked where they are printed (the last one on the page with that text), the points
     /// are placed at their values. `trace=0.5:1.26e-3` follows the curve through that point (「曲線をたどる」), `between=X:Y:X:Y`
     /// takes the curve between two ends (「両端を指定」), `through=X:Y;X:Y;…` lays one through points (「点を置いて合わせる」),
-    /// `fit=0` turns 「インクに合わせる」 off; `label=25`
+    /// `fit=0` turns 「インクに合わせる」 off, `all=1` reads every curve (「全部の曲線を読む」); `label=25`
     /// takes the curve a label names (「名前で選ぶ」), `pale=1` and `shift=1:5:1.4` set 「薄い線」 and 「表の値に寄せる」, `fresh=1` first puts the ticks read on opening away.
     pub fn graph_for_screenshot(&mut self, spec: &str) {
         let mut parts = spec.split('|');
@@ -466,6 +466,8 @@ impl SheetView {
                     "fresh" => g = GraphReader::new(g.page, Some(Dest::DiodeForward)),
                     "label" => g.ask_label(item),
                     "pale" => g.pale = item == "1",
+                    // all=1: 「全部の曲線を読む」
+                    "all" if item == "1" => d.answer_all(&mut g),
                     "shift" => {
                         if let [col, at, to] = item.split(':').collect::<Vec<_>>()[..] {
                             g.set_shift(col == "1", at, to);
@@ -833,6 +835,9 @@ impl SheetView {
             }
             if let Some(i) = g.want_legend_curve.take() {
                 d.answer_legend_curve(&mut g, i);
+            }
+            if std::mem::take(&mut g.want_all) {
+                d.answer_all(&mut g);
             }
             d.graph = Some(g);
         }
@@ -1263,6 +1268,20 @@ impl Opened {
         }
         let Some((img, k)) = self.snap_page(page) else { return };
         g.set_legend(datasheet::plot_read::legend(img, k, &words, frame));
+    }
+
+    /// 「全部の曲線を読む」: every curve of the plot read whole (`datasheet::plot_curves::read_plot`) on the axes typed,
+    /// shown as candidates with their names. The plot's frame: the one the grid was found in, else found in the
+    /// figure's area (or around the ticks), else the box of the ticks.
+    fn answer_all(&mut self, g: &mut GraphReader) {
+        let (Some(ticks), Some(axes)) = (g.plot(), g.read_axes()) else { return };
+        let page = g.page;
+        let area = g.area.unwrap_or(Rect { x0: ticks.x0 - 30.0, y0: ticks.y0 - 30.0, x1: ticks.x1 + 30.0, y1: ticks.y1 + 30.0 });
+        let given = g.plot().filter(|_| g.has_frame());
+        let words = self.ds.words(page).to_vec();
+        let Some((img, k)) = self.snap_page(page) else { return };
+        let frame = given.or_else(|| datasheet::plot_read::plot_frame(img, k, area)).unwrap_or(ticks);
+        g.show_plot(datasheet::plot_curves::read_plot(img, k, frame, &words, Some(&axes), datasheet::graph::Colour::Any));
     }
 
     /// A legend entry's curve read across the plot (`datasheet::plot_read::legend_curve`), its points taken.

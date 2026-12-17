@@ -293,6 +293,10 @@ pub struct GraphReader {
     /// The curves found on the graph when no label told which one the field wants (`datasheet::pick::Pick::Several`),
     /// drawn in colours for the person to click one.
     candidates: Vec<Vec<(f32, f32)>>,
+    /// The candidates' names from the plot's labels (「全部の曲線を読む」; empty, or None where no label names one).
+    candidate_names: Vec<Option<String>>,
+    /// 「全部の曲線を読む」: the request the window answers (`datasheet::plot_curves::read_plot`).
+    pub want_all: bool,
     /// A click in 「曲線をたどる」 follows a pale curve in its own colour (`datasheet::graph::trace_pale`).
     pub pale: bool,
     /// 「インクに合わせる」: a traced curve is laid again as one smooth curve on the ink (`datasheet::graph::fit_trace`),
@@ -341,6 +345,8 @@ impl GraphReader {
             trace_n: 12,
             traced: vec![],
             candidates: vec![],
+            candidate_names: vec![],
+            want_all: false,
             pale: false,
             fit: true,
             marks: vec![],
@@ -395,6 +401,7 @@ impl GraphReader {
             self.points.clear();
             self.traced.clear();
             self.candidates.clear();
+            self.candidate_names.clear();
             self.page = page;
         }
         self.frame = Some(frame);
@@ -530,6 +537,59 @@ impl GraphReader {
     /// Shows the curves to pick from (each in its own colour, numbered at its right end).
     pub fn show_candidates(&mut self, curves: Vec<Vec<(f32, f32)>>) {
         self.candidates = curves;
+        self.candidate_names.clear();
+    }
+
+    /// The answer to 「全部の曲線を読む」: every curve of the plot (`datasheet::plot_curves::read_plot`) shown as a
+    /// candidate, numbered and with its name where a label in the plot names it, to take one by a click on it or by
+    /// its button.
+    pub fn show_plot(&mut self, plot: datasheet::plot_curves::PlotCurves) {
+        let n = plot.curves.len();
+        let named = plot.curves.iter().filter(|c| c.name.is_some()).count();
+        let dashed = plot.curves.iter().filter(|c| c.dashed).count();
+        self.candidate_names = plot.curves.iter().map(|c| c.name.clone()).collect();
+        self.candidates = plot.curves.into_iter().map(|c| c.path).collect();
+        if self.frame.is_none() {
+            self.frame = Some(plot.frame);
+        }
+        self.mode = Some(Mode::Trace);
+        self.msg = Some(if n == 0 {
+            (false, i18n::tr("枠の中に曲線が見つかりませんでした。曲線を直接クリックしてください").to_string())
+        } else {
+            let mut m = i18n::trf!("曲線が {n} 本見つかりました (名前の分かったもの {named} 本、破線 {dashed} 本)。読みたい曲線を色の線の上で 1 回クリックするか、下の番号のボタンを押してください");
+            if named < n {
+                m.push('\n');
+                m.push_str(i18n::tr("名前は図の中の文字と引き出し線から推しています。違うことがあるので、ページで確かめてください"));
+            }
+            (true, m)
+        });
+    }
+
+    /// Takes the candidate `i` (its button under 「全部の曲線を読む」), the others put away.
+    fn take_candidate_at(&mut self, i: usize) {
+        if i >= self.candidates.len() {
+            return;
+        }
+        let path = self.candidates.swap_remove(i);
+        let name = self.candidate_names.get(i).cloned().flatten().unwrap_or_default();
+        self.candidates.clear();
+        self.candidate_names.clear();
+        self.auto_trace(path, &name);
+    }
+
+    /// The plot's frame was found (by 「格子に目盛りを置く」 or 「全部の曲線を読む」).
+    pub fn has_frame(&self) -> bool {
+        self.frame.is_some()
+    }
+
+    /// The axes as typed, as the axes read off a figure (`datasheet::axes::ReadAxes`): the ticks as printed, log or
+    /// not, the unit's prefix. None until both axes are set.
+    pub fn read_axes(&self) -> Option<datasheet::axes::ReadAxes> {
+        if !self.has_axes() {
+            return None;
+        }
+        let axis = |a: &AxisInput| datasheet::axes::ReadAxis { ticks: a.ticks.clone(), log: a.log, prefix: a.scale() };
+        Some(datasheet::axes::ReadAxes { x: axis(&self.x), y: axis(&self.y) })
     }
 
     /// The candidate curve passing within 5 points of a click (the nearest), taken out with the others put away; None
@@ -539,6 +599,7 @@ impl GraphReader {
         let i = (0..self.candidates.len()).filter(|&i| dist(&self.candidates[i]) < 5.0).min_by(|&a, &b| dist(&self.candidates[a]).total_cmp(&dist(&self.candidates[b])))?;
         let path = self.candidates.swap_remove(i);
         self.candidates.clear();
+        self.candidate_names.clear();
         Some(path)
     }
 
@@ -556,6 +617,7 @@ impl GraphReader {
         self.points.clear();
         self.traced.clear();
         self.candidates.clear();
+        self.candidate_names.clear();
         self.msg = Some((true, i18n::tr("前に置いた目盛りをそのまま使います。別の図なら「目盛りから始め直す」を押します").to_string()));
         if self.has_axes() {
             self.mode = Some(Mode::Points);
@@ -722,8 +784,19 @@ impl GraphReader {
             let colour = COLOURS[i % COLOURS.len()];
             let pts: Vec<egui::Pos2> = c.iter().map(|&(x, y)| to_screen(x, y)).collect();
             painter.add(egui::Shape::line(pts, egui::Stroke::new(3.0, colour.gamma_multiply(0.75))));
-            if let Some(&(x, y)) = c.iter().max_by(|a, b| a.0.total_cmp(&b.0)) {
-                painter.text(to_screen(x, y) + egui::vec2(4.0, 0.0), egui::Align2::LEFT_CENTER, format!("{}", i + 1), egui::FontId::proportional(15.0), colour);
+            // (the curves read whole often end together at the frame: the number of the i-th of n at (i + 1) / (n + 1) of
+            // its length, so they stand apart; the names on the buttons)
+            let n = self.candidates.len();
+            let at = if self.candidate_names.is_empty() { c.iter().max_by(|a, b| a.0.total_cmp(&b.0)).copied() } else { datasheet::graph::spread_along(c, n + 2).get(i + 1).copied() };
+            if let Some((x, y)) = at {
+                if self.candidate_names.is_empty() {
+                    painter.text(to_screen(x, y) + egui::vec2(4.0, 0.0), egui::Align2::LEFT_CENTER, format!("{}", i + 1), egui::FontId::proportional(15.0), colour);
+                } else {
+                    // on the line itself: in a white disc ringed in its colour, to be read over the curves
+                    let c = to_screen(x, y);
+                    painter.circle(c, 9.0, Color32::WHITE, egui::Stroke::new(2.0, colour));
+                    painter.text(c, egui::Align2::CENTER_CENTER, format!("{}", i + 1), egui::FontId::proportional(13.0), colour);
+                }
             }
         }
         // the points placed for 「両端を指定」 and 「点を置いて合わせる」, and where the last trace may have gone astray
@@ -864,6 +937,31 @@ impl GraphReader {
             };
             if crate::widgets::unless(ui, why_not, egui::Button::new(i18n::tr("その曲線を取る"))).on_hover_text(i18n::tr("名前の文字のそばの曲線 (引き出し線があればその先の曲線、凡例なら同じ色の曲線) を端までたどって点を取ります。先に横軸と縦軸の目盛りを入れてください")).clicked() {
                 self.want_label = Some(self.label.clone());
+            }
+        });
+        ui.horizontal_wrapped(|ui| {
+            let why_not = self.plot().is_none().then_some("先に横軸と縦軸の目盛りを入れてください");
+            if crate::widgets::unless(ui, why_not, egui::Button::new(i18n::tr("全部の曲線を読む")))
+                .on_hover_text(i18n::tr("枠の中の曲線を全部いっぺんに見つけ (破線も、交わる所と格子の上も)、図の中の文字と引き出し線から名前を付けて、色の線と番号で出します。読みたい曲線を 1 回クリックするか、番号のボタンを押すと、その曲線の点を取ります"))
+                .clicked()
+            {
+                self.want_all = true;
+            }
+            // the curves found by it, by number and name (the colour of each on the page)
+            if !self.candidate_names.is_empty() {
+                let mut take = None;
+                for (i, name) in self.candidate_names.iter().enumerate() {
+                    let text = match name {
+                        Some(t) => format!("{} {t}", i + 1),
+                        None => format!("{}", i + 1),
+                    };
+                    if ui.small_button(text).on_hover_text(i18n::tr("この番号の曲線の点を取ります (ページの同じ番号の色の線)")).clicked() {
+                        take = Some(i);
+                    }
+                }
+                if let Some(i) = take {
+                    self.take_candidate_at(i);
+                }
             }
         });
         ui.horizontal_wrapped(|ui| {
@@ -1136,6 +1234,34 @@ mod tests {
         g.x.ticks[0].1 = "0".into();
         g.x.ticks[1].1 = "5".into();
         assert!(g.values().unwrap_err().contains("縦軸"));
+    }
+
+    #[test]
+    fn all_the_curves_read_are_shown_named_and_one_is_taken_by_its_button() {
+        use datasheet::plot_curves::{PlotCurve, PlotCurves};
+        let mut g = GraphReader::new(0, None);
+        for (m, at) in [(Mode::XTick, (10.0, 0.0)), (Mode::XTick, (110.0, 0.0)), (Mode::YTick, (0.0, 110.0)), (Mode::YTick, (0.0, 10.0))] {
+            g.mode = Some(m);
+            g.click(at, None);
+        }
+        g.x.ticks[0].1 = "0".into();
+        g.x.ticks[1].1 = "10".into();
+        g.y.ticks[0].1 = "0".into();
+        g.y.ticks[1].1 = "100".into();
+        g.y.scale = SCALES.iter().position(|s| s.1 == 1e-3).unwrap();
+        let a = g.read_axes().unwrap();
+        assert_eq!((a.y.ticks[1].1.as_str(), a.y.prefix), ("100", 1e-3), "the ticks as typed, the unit's prefix");
+        let curve = |y: f32, name: Option<&str>| PlotCurve { path: (0..=10).map(|i| (10.0 + 10.0 * i as f32, y)).collect(), dashed: false, name: name.map(String::from), values: vec![] };
+        let frame = datasheet::Rect { x0: 10.0, y0: 10.0, x1: 110.0, y1: 110.0 };
+        g.show_plot(PlotCurves { frame, axes: Some(a), grid: None, labels: vec![], curves: vec![curve(30.0, Some("5 V")), curve(80.0, None)] });
+        assert_eq!((g.candidates.len(), g.candidate_names.clone()), (2, vec![Some("5 V".to_string()), None]));
+        assert!(g.has_frame() && g.msg.as_ref().is_some_and(|m| m.0 && m.1.contains("2 本")), "{:?}", g.msg);
+        g.take_candidate_at(0);
+        assert!(g.candidates.is_empty() && g.candidate_names.is_empty(), "the others are put away");
+        assert!(g.points.len() >= 10, "points spread along it");
+        assert!(g.msg.as_ref().is_some_and(|m| m.1.contains("5 V")), "{:?}", g.msg);
+        // y 30 of 110..10 is 80 of 0..100, read in m: 0.08
+        assert!(g.values().unwrap().iter().all(|v| (v.0 - 0.08).abs() < 1e-6 || (v.1 - 0.08).abs() < 1e-6), "{:?}", g.values());
     }
 
     #[test]
