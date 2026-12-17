@@ -474,81 +474,175 @@ fn trace_with(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip: &[
     trace_full(img, px_per_pt, seed, skip, given, true).path
 }
 
-/// The curve between two points on it, both given (page points; each is taken to the nearest line within 6 points, as
-/// the seed of a trace): it is followed from each end, and where the two traces meet (within 2 points) the one from
-/// `from` is joined to the one from `to` (one that reaches the other end within 2 points is taken as it is: the end
-/// given says it went the right way). A trace that went over to another curve on the way (a crossing, two curves
-/// drawn over each other) does not meet the other, so the curve is right unless both went astray alike; each trace
-/// stops where its line changes between dashed and solid ([`Trace::style_changes`]), and the two must run the same way
-/// where they meet (within 20 degrees: not a crossing). Empty when either end has no line near or the two traces do
-/// not meet: then a point between them is needed ([`fit_curve`]).
+/// The curve between two points on it, both given (page points; each is taken to the nearest stroke as wide as a
+/// curve within 6 points, [`snap_to_stroke`]): the path of least cost between them over the picture (live-wire,
+/// Mortensen & Barrett), on a grid of half points, the best of all paths between the ends where a trace from one end
+/// decides at each step. A step costs its length times the cost of its cells along its way (16 ways: across, up, the
+/// diagonals and the knight's moves between):
+/// - on ink 1, more on a thin line (an arrow's, a grid's: it fills little of a square as wide as the curve at its
+///   ends) and a little more off the middle of the stroke;
+/// - in a gap of a dashed curve (ink along the way on both sides, 3.5 points apart at most, each going on along it
+///   for 1.6 strokes: not a line crossing the way, nor one beside it) 1, as on ink, so a dashed curve costs no more
+///   than a solid one beside it;
+/// - on paper 20 (the words of the page are paper), so the path does not cut across from one curve to another.
+///
+/// And it costs to bend: the path carries its heading in 32 steps of 11.25 degrees (an odd one goes the two ways
+/// beside it by turns, at no cost, so a line between two ways is not dear), a change of one step costs 1.5, of two 6;
+/// a curve bends slowly, going over to another line at a crossing or a corner costs much. Empty when either end has
+/// no ink near, or the path lies on paper for more than 6 tenths of its length or for 8 points at a stretch, or bends
+/// sharply (more than 40 degrees between the chords 4 points either side, away from its ends: it went over to another
+/// line): the ends are on curves apart.
 pub fn trace_between(img: &crate::PageImage, px_per_pt: f32, from: (f32, f32), to: (f32, f32), skip: &[crate::Rect], colour: Colour) -> Trace {
-    let ta = trace_full(img, px_per_pt, from, skip, colour, true);
-    let tb = trace_full(img, px_per_pt, to, skip, colour, true);
-    let (pa, pb) = (&ta.path, &tb.path);
-    let d = |p: (f32, f32), q: (f32, f32)| (p.0 - q.0).hypot(p.1 - q.1);
-    let nearest = |path: &[(f32, f32)], q: (f32, f32)| (0..path.len()).min_by(|&i, &j| d(path[i], q).total_cmp(&d(path[j], q))).unwrap_or(0);
-    let reaches = |path: &[(f32, f32)], q: (f32, f32)| !path.is_empty() && d(path[nearest(path, q)], q) < 2.0;
-    // an end at the very tip of a curve may have no line in its own column: the trace from the other end must reach it
-    if pa.is_empty() || pb.is_empty() {
-        let (path, end, start) = if pa.is_empty() { (pb, from, to) } else { (pa, to, from) };
-        if !reaches(path, end) {
-            return Trace::default();
-        }
-        let mut p = part_of(path, nearest(path, start), nearest(path, end));
-        if p.first().zip(p.last()).is_some_and(|(f, l)| f.0 > l.0) {
-            p.reverse();
-        }
-        let t = if pa.is_empty() { &tb } else { &ta };
-        return Trace { merged: t.merged.clone(), style_changes: vec![], path: p };
+    use std::cmp::Reverse;
+    use std::collections::BinaryHeap;
+    let k = px_per_pt;
+    let (Some(a), Some(b)) = (snap_to_stroke(img, k, from, 6.0, colour), snap_to_stroke(img, k, to, 6.0, colour)) else {
+        return Trace::default();
+    };
+    // the grid: half a point a cell, over the box of the ends and 25 points around
+    const CELL: f32 = 0.5;
+    let margin = 25.0;
+    let (x0, y0) = (a.0.min(b.0) - margin, a.1.min(b.1) - margin);
+    let (w, h) = ((((a.0 - b.0).abs() + 2.0 * margin) / CELL) as usize + 1, (((a.1 - b.1).abs() + 2.0 * margin) / CELL) as usize + 1);
+    let at = |i: usize, j: usize| (x0 + i as f32 * CELL, y0 + j as f32 * CELL);
+    // the words of the page count as paper
+    let sum = InkSum::without(img, ((x0 * k) as i64 - 4, (y0 * k) as i64 - 4, ((x0 + w as f32 * CELL) * k) as i64 + 4, ((y0 + h as f32 * CELL) * k) as i64 + 4), colour, skip, k);
+    // the square each spot of ink is read in: as wide as the curve at its ends, so a thin line (an arrow's, a grid's)
+    // has little ink in it and costs more than the curve
+    // (the narrower end: where curves run together an end's stroke is theirs together)
+    let stroke = stroke_at(img, k, (a.0 * k, a.1 * k), colour).min(stroke_at(img, k, (b.0 * k, b.1 * k), colour));
+    let r = (((stroke.clamp(0.5, 2.5) * k - 1.0) / 2.0).round() as i64).max(1);
+    // the 16 ways, in order round the circle; a way and its opposite lie along one of 8 orientations
+    const WAYS: [(i32, i32); 16] = [(1, 0), (2, 1), (1, 1), (1, 2), (0, 1), (-1, 2), (-1, 1), (-2, 1), (-1, 0), (-2, -1), (-1, -1), (-1, -2), (0, -1), (1, -2), (1, -1), (2, -1)];
+    // the cost of a cell for a step along an orientation, by the ink in a square as wide as the curve there and
+    // along the way
+    let cost: Vec<f32> = (0..w * h * 8)
+        .map(|c| {
+            let (cell, o) = (c / 8, c % 8);
+            let (x, y) = at(cell % w, cell / w);
+            let (dx, dy) = WAYS[o];
+            let n = ((dx * dx + dy * dy) as f32).sqrt();
+            let (ux, uy) = (dx as f32 / n * 0.5, dy as f32 / n * 0.5);
+            let ink = |s: i32| sum.share((x + ux * s as f32) * k, (y + uy * s as f32) * k, r);
+            // on paper or at the end of a dash: a gap of a dashed curve (ink along this way on both sides, 3.5 points
+            // apart at most, each going on along the way for 1.6 strokes at least, where a line crossing the way is
+            // only a stroke wide; a line beside the path is not along it) is as cheap as ink, so a dashed curve costs
+            // no more than a solid one (which of them the path takes is for the bends to tell)
+            let dash = ((1.6 * stroke.max(0.5)) / 0.5).ceil() as i32;
+            let reach = |dir: i32| (1..=7).find(|&n| ink(dir * n) > 0.5).filter(|&n| (n..n + dash).all(|m| ink(dir * m) > 0.15));
+            let gap: f32 = match (reach(1), reach(-1)) {
+                (Some(a), Some(b)) if (a + b - 2) as f32 * 0.5 <= 3.5 => 1.0,
+                // paper dearer than any ink, so the path does not cut across from one curve to another
+                _ => 20.0,
+            };
+            if ink(0) > 0.15 {
+                // on ink: a thin line (an arrow's, a grid's) fills little of a square as wide as the curve (the
+                // fullest of the square and the next ones along the way); and a little more off the middle of the
+                // stroke (a narrow square)
+                let here = ink(-1).max(ink(0)).max(ink(1));
+                let middle = sum.share(x * k, y * k, (r / 3).max(1));
+                gap.min(1.0 + 4.0 * (1.0 - (here / 0.5).min(1.0)) + (1.0 - (middle / 0.5).min(1.0)))
+            } else {
+                gap
+            }
+        })
+        .collect();
+    // the path's heading in 32 steps of 11.25 degrees: an even one goes the way half of it, an odd one either way
+    // beside it (a line between two ways is drawn by going them by turns, at no cost); a change of heading costs
+    // 1.5 a step, two steps at once 6: a curve bending slowly costs little, going over to another line at a corner
+    // or a crossing much
+    const HEADS: usize = 32;
+    let turn = [0.0f32, 1.5, 6.0];
+    let cell_of = |p: (f32, f32)| ((((p.0 - x0) / CELL).round() as usize).min(w - 1), (((p.1 - y0) / CELL).round() as usize).min(h - 1));
+    let (sa, sb) = (cell_of(a), cell_of(b));
+    let idx = |i: usize, j: usize, d: usize| (j * w + i) * HEADS + d;
+    let mut best = vec![f32::INFINITY; w * h * HEADS];
+    let mut back = vec![u32::MAX; w * h * HEADS];
+    let mut came = vec![0u8; w * h * HEADS];
+    let mut heap = BinaryHeap::new();
+    // costs as integers for the heap (thousandths)
+    let key = |c: f32| (c * 1000.0) as u64;
+    for d in 0..HEADS {
+        best[idx(sa.0, sa.1, d)] = 0.0;
+        heap.push(Reverse((0u64, idx(sa.0, sa.1, d) as u32)));
     }
-    // the part of a path from index i to index j, in that order
-    let part = part_of;
-    let (ia, ib) = (nearest(pa, from), nearest(pb, to));
-    let mut path = if reaches(pa, to) {
-        // the trace from `from` reaches the other end
-        part(pa, ia, nearest(pa, to))
-    } else if reaches(pb, from) {
-        part(pb, nearest(pb, from), ib)
-    } else {
-        // where the two come nearest, between their own ends: there they are on the same curve
-        // the way a path runs at index i (over 3 points each side), as a unit vector
-        let way = |path: &[(f32, f32)], i: usize| {
-            let a = (0..i).rev().find(|&j| d(path[j], path[i]) >= 3.0).unwrap_or(0);
-            let b = (i..path.len()).find(|&j| d(path[j], path[i]) >= 3.0).unwrap_or(path.len() - 1);
-            let (x, y) = (path[b].0 - path[a].0, path[b].1 - path[a].1);
-            let l = x.hypot(y).max(1e-6);
-            (x / l, y / l)
-        };
-        let mut best: Option<(f32, usize, usize)> = None;
-        for i in 0..pa.len() {
-            for j in 0..pb.len() {
-                let e = d(pa[i], pb[j]);
-                if e < 2.0 && best.is_none_or(|b| e < b.0 - 1e-3) && {
-                    let (u, v) = (way(pa, i), way(pb, j));
-                    (u.0 * v.0 + u.1 * v.1).abs() > 20f32.to_radians().cos()
-                } {
-                    best = Some((e, i, j));
+    let mut end = None;
+    while let Some(Reverse((c, s))) = heap.pop() {
+        let s = s as usize;
+        let here = best[s];
+        if key(here) < c {
+            continue;
+        }
+        let (cell, d) = (s / HEADS, s % HEADS);
+        let (i, j) = (cell % w, cell / w);
+        if (i, j) == sb {
+            end = Some(s);
+            break;
+        }
+        for dh in -2i32..=2 {
+            let nh = (d as i32 + dh).rem_euclid(HEADS as i32) as usize;
+            let ways = if nh.is_multiple_of(2) { [nh / 2, nh / 2] } else { [nh / 2, (nh / 2 + 1) % 16] };
+            for e in ways {
+                let (dx, dy) = WAYS[e];
+                let (ni, nj) = (i as i32 + dx, j as i32 + dy);
+                if ni < 0 || nj < 0 || ni >= w as i32 || nj >= h as i32 {
+                    continue;
+                }
+                let (ni, nj) = (ni as usize, nj as usize);
+                // the step costs its length by the cost along its way at both its ends
+                let step = ((dx * dx + dy * dy) as f32).sqrt();
+                let c2 = here + step * (cost[(j * w + i) * 8 + e % 8] + cost[(nj * w + ni) * 8 + e % 8]) / 2.0 + turn[dh.unsigned_abs() as usize];
+                let n = idx(ni, nj, nh);
+                if c2 < best[n] {
+                    best[n] = c2;
+                    back[n] = s as u32;
+                    came[n] = e as u8;
+                    heap.push(Reverse((key(c2), n as u32)));
                 }
             }
         }
-        let Some((_, i, j)) = best else { return Trace::default() };
-        let mut p = part(pa, ia, i);
-        p.extend(part(pb, j, ib).into_iter().skip(1));
-        p
-    };
+    }
+    let Some(mut s) = end else { return Trace::default() };
+    let mut cells = vec![];
+    loop {
+        let cell = s / HEADS;
+        cells.push((cell % w, cell / w, came[s] as usize));
+        if back[s] == u32::MAX {
+            break;
+        }
+        s = back[s] as usize;
+    }
+    cells.reverse();
+    // on paper (not a gap of a dashed curve) for more than 6 tenths of its length or for more than 8
+    // points at a stretch (a gap of a dashed curve is shorter): the path left the line
+    let on_paper: Vec<bool> = cells.iter().map(|&(i, j, d)| cost[(j * w + i) * 8 + d % 8] > 6.0).collect();
+    let longest = on_paper.split(|&p| !p).map(<[bool]>::len).max().unwrap_or(0);
+    if on_paper.iter().filter(|&&p| p).count() * 10 > cells.len() * 6 || longest as f32 * CELL > 8.0 {
+        return Trace::default();
+    }
+    // a sharp bend (more than 40 degrees between the chords 4 points before and after): the path went over from one
+    // line to another at a crossing, the ends are on curves apart (a curve of a graph bends slowly)
+    // (not within 8 points of an end: the way from a click a little off the line onto it)
+    let pts: Vec<(f32, f32)> = cells.iter().map(|&(i, j, _)| at(i, j)).collect();
+    let chord = 8;
+    for i in 2 * chord..pts.len().saturating_sub(2 * chord) {
+        let (p, q, r) = (pts[i - chord], pts[i], pts[i + chord]);
+        let (u, v) = ((q.0 - p.0, q.1 - p.1), (r.0 - q.0, r.1 - q.1));
+        let cos = (u.0 * v.0 + u.1 * v.1) / (u.0.hypot(u.1) * v.0.hypot(v.1)).max(1e-6);
+        if cos < 40f32.to_radians().cos() {
+            return Trace::default();
+        }
+    }
+    let mut path = pts;
+    path[0] = a;
+    if let Some(l) = path.last_mut() {
+        *l = b;
+    }
     // left to right by its ends, as a trace
     if path.first().zip(path.last()).is_some_and(|(f, l)| f.0 > l.0) {
         path.reverse();
     }
-    let on = |q: &(f32, f32)| path.iter().any(|p| d(*p, *q) < 1.0);
-    let merged = ta.merged.iter().chain(&tb.merged).filter(|(p, q)| on(p) && on(q)).copied().collect();
-    Trace { merged, style_changes: vec![], path }
-}
-
-/// The part of a path from index i to index j, in that order.
-fn part_of(path: &[(f32, f32)], i: usize, j: usize) -> Vec<(f32, f32)> {
-    if i <= j { path[i..=j].to_vec() } else { path[j..=i].iter().rev().copied().collect() }
+    Trace { path, merged: vec![], style_changes: vec![] }
 }
 
 fn trace_full(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip: &[crate::Rect], given: Colour, cut: bool) -> Trace {
@@ -927,14 +1021,26 @@ struct InkSum {
 
 impl InkSum {
     fn new(img: &crate::PageImage, b: (i64, i64, i64, i64), colour: Colour) -> Self {
+        Self::without(img, b, colour, &[], 1.0)
+    }
+
+    /// [`Self::new`] with the ink inside rectangles `skip` (page points, `px_per_pt` pixels each) left out.
+    fn without(img: &crate::PageImage, b: (i64, i64, i64, i64), colour: Colour, skip: &[crate::Rect], px_per_pt: f32) -> Self {
         let (x0, y0) = (b.0.max(0), b.1.max(0));
         let (x1, y1) = (b.2.min(img.width as i64), b.3.min(img.height as i64));
         let (w, h) = ((x1 - x0).max(0) as usize, (y1 - y0).max(0) as usize);
+        let mut out = vec![false; w * h];
+        for s in skip {
+            let cl = |v: f32, lo: i64, m: usize| ((v * px_per_pt).floor() as i64 - lo).clamp(0, m as i64) as usize;
+            for y in cl(s.y0, y0, h)..cl(s.y1, y0, h) {
+                out[y * w + cl(s.x0, x0, w)..y * w + cl(s.x1, x0, w)].fill(true);
+            }
+        }
         let mut sum = vec![0u32; (w + 1) * (h + 1)];
         for y in 0..h {
             let mut row = 0;
             for x in 0..w {
-                row += ink_of(img, x0 + x as i64, y0 + y as i64, colour) as u32;
+                row += (!out[y * w + x] && ink_of(img, x0 + x as i64, y0 + y as i64, colour)) as u32;
                 sum[(y + 1) * (w + 1) + x + 1] = sum[y * (w + 1) + x + 1] + row;
             }
         }
@@ -1035,6 +1141,35 @@ pub fn fit_trace(img: &crate::PageImage, px_per_pt: f32, path: &[(f32, f32)], co
 
 /// The nearest ink of `colour` to pixel point `q` within `reach` points, put in the middle of its stroke: the mean of
 /// the ink in a square of 1 point around the nearest ink pixel (in pixels). None when there is no ink that near.
+/// The nearest point on a curve's stroke to page point `q` within `reach` points: the nearest ink whose stroke is at
+/// least 6 tenths as wide as the widest within reach (so a click beside a curve goes to it, not to a thin grid line or
+/// an arrow's line nearer to it).
+fn snap_to_stroke(img: &crate::PageImage, k: f32, q: (f32, f32), reach: f32, colour: Colour) -> Option<(f32, f32)> {
+    let n = (reach / 0.25) as i32;
+    let mut inks: Vec<(f32, (f32, f32))> = (-n..=n)
+        .flat_map(|i| (-n..=n).map(move |j| (q.0 + i as f32 * 0.25, q.1 + j as f32 * 0.25)))
+        .map(|p| ((p.0 - q.0).hypot(p.1 - q.1), p))
+        .filter(|&(d, p)| d <= reach && ink_of(img, (p.0 * k).floor() as i64, (p.1 * k).floor() as i64, colour))
+        .collect();
+    inks.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let widths: Vec<f32> = inks.iter().map(|&(_, p)| stroke_at(img, k, (p.0 * k, p.1 * k), colour)).collect();
+    let widest = widths.iter().copied().fold(0.0f32, f32::max);
+    inks.iter().zip(&widths).find(|(_, w)| **w >= 0.6 * widest).map(|((_, p), _)| *p)
+}
+
+/// The width of the stroke of ink through pixel `q` (points): the shortest run of ink through it over 8 ways.
+fn stroke_at(img: &crate::PageImage, k: f32, q: (f32, f32), colour: Colour) -> f32 {
+    let ink = |x: f32, y: f32| ink_of(img, x.floor() as i64, y.floor() as i64, colour);
+    (0..8)
+        .map(|o| {
+            let a = o as f32 * std::f32::consts::PI / 8.0;
+            let (ux, uy) = (a.cos() * 0.5, a.sin() * 0.5);
+            let run = |s: f32| (1..(8.0 * k) as i32).take_while(|&n| ink(q.0 + ux * s * n as f32, q.1 + uy * s * n as f32)).count();
+            (run(1.0) + run(-1.0) + 1) as f32 * 0.5 / k
+        })
+        .fold(f32::MAX, f32::min)
+}
+
 fn snap_to_ink(img: &crate::PageImage, k: f32, q: (f32, f32), reach: f32, colour: Colour) -> Option<(f32, f32)> {
     let r = (reach * k).ceil() as i64;
     let (cx, cy) = (q.0.floor() as i64, q.1.floor() as i64);
@@ -1619,6 +1754,62 @@ mod tests {
         // an end on another line: the two traces do not meet, and nothing is made up
         let other = trace_between(&img, 2.0, (20.0, c(20.0)), (180.0, 20.0 + 0.45 * 180.0), &[], Colour::Any);
         assert!(other.path.iter().all(|p| (p.1 - c(p.0)).abs() < 2.0 || p.0 > 90.0), "{:?}", other.path.len());
+    }
+
+    #[test]
+    fn a_curve_between_two_ends_keeps_to_its_dashes_past_an_arrow_to_a_solid_line_beside_it() {
+        // a dashed curve (1.5 points thick) and a solid one 3.5 points below it; an arrow (a thin line, half a point)
+        // from the solid one to the dashed one with its head on the dashes; a thin grid line just left of the start
+        let k = 2.0f32;
+        let (w, h) = (400usize, 300usize);
+        let mut rgba = vec![255u8; w * h * 4];
+        let mut put = |x: f32, y: f32| {
+            let (px, py) = ((x * k) as usize, (y * k) as usize);
+            if px < w && py < h {
+                rgba[(py * w + px) * 4..(py * w + px) * 4 + 3].copy_from_slice(&[0, 0, 0]);
+            }
+        };
+        let dashed = |x: f32| 140.0 - 0.004 * (x - 10.0).powi(2);
+        let mut x = 10.0f32;
+        let mut s = 0.0f32;
+        while x <= 180.0 {
+            for d in [-0.5f32, 0.0, 0.5] {
+                if s % 6.0 < 3.5 {
+                    put(x, dashed(x) + d);
+                }
+                put(x, dashed(x) + 3.5 + d);
+            }
+            let x2 = x + 0.02;
+            s += (x2 - x).hypot(dashed(x2) - dashed(x));
+            x = x2;
+        }
+        // the arrow: from the solid curve at x = 80 up and to the right to the dashes at x = 95, head 3 points long
+        let (from, tip) = ((80.0f32, dashed(80.0) + 3.5), (95.0f32, dashed(95.0)));
+        for i in 0..=400 {
+            let f = i as f32 / 400.0;
+            put(from.0 + (tip.0 - from.0) * f, from.1 + (tip.1 - from.1) * f);
+        }
+        let (ux, uy) = ((tip.0 - from.0) / 15.0f32.hypot(tip.1 - from.1), (tip.1 - from.1) / 15.0f32.hypot(tip.1 - from.1));
+        for i in 0..=60 {
+            let d = i as f32 / 20.0;
+            for j in -(i as i32)..=(i as i32) {
+                put(tip.0 - ux * d - uy * j as f32 * 0.02, tip.1 - uy * d + ux * j as f32 * 0.02);
+            }
+        }
+        // the grid line, 1.5 points left of the start
+        for i in 0..400 {
+            put(18.5, 60.0 + i as f32 * 0.25);
+        }
+        let img = crate::PageImage { width: w, height: h, rgba };
+        // the start clicked between the grid line and the dashes, nearer the grid line (0.4 points from it, 1.4 from
+        // the dashes' edge)
+        let t = trace_between(&img, k, (18.9, 137.5), (170.0, dashed(170.0)), &[], Colour::Any);
+        assert!(!t.path.is_empty());
+        // on the dashes all along (through the arrowhead, a blob of ink on them, a little off), never on the solid line
+        let off = t.path.iter().filter(|p| (p.1 - dashed(p.0)).abs() > 1.5).count();
+        assert!(off * 20 < t.path.len(), "{off} of {} off the dashed curve: {:?}", t.path.len(), t.path.iter().find(|p| (p.1 - dashed(p.0)).abs() > 1.5));
+        assert!(t.path.iter().all(|p| (p.1 - dashed(p.0)).abs() < 2.5), "on the solid line");
+        assert!((t.path[0].1 - dashed(t.path[0].0)).abs() < 1.0, "started off the dashes at {:?}", t.path[0]);
     }
 
     #[test]

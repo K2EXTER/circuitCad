@@ -636,7 +636,7 @@ fn main() -> Result<(), String> {
                         let end = (g.x.position(tx).ok_or("to: X off the axis")?, g.y.position(ty).ok_or("to: Y off the axis")?);
                         let t = datasheet::graph::trace_between(&img, k, seed, end, &skip, c);
                         if t.path.is_empty() {
-                            return Err("the traces from follow= and from to= do not meet: they are on different curves, or one went over to another curve on the way (give the ends again, or through= with a point between)".into());
+                            return Err("no curve joins follow= and to=: they are on different curves, or the way between them leaves the ink or bends sharply (give the ends again, or through= with a point between)".into());
                         }
                         t
                     }
