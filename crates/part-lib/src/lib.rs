@@ -148,8 +148,8 @@ pub struct Issue {
 }
 
 /// Glyphs that draw a standard body (diode, transistor ...) inside the box; the pins keep their box positions.
-pub const BODY_GLYPHS: [&str; 43] = [
-    "diode", "zener", "schottky", "tvs", "led", "npn", "pnp", "nmos", "pmos", "njf", "pjf", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "ac3p", "crystal", "comparator", "motor", "buzzer", "regulator",
+pub const BODY_GLYPHS: [&str; 44] = [
+    "diode", "zener", "schottky", "tvs", "tvs_bi", "led", "npn", "pnp", "nmos", "pmos", "njf", "pjf", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "ac3p", "crystal", "comparator", "motor", "buzzer", "regulator",
     "gate_and", "gate_or", "gate_not", "gate_nand", "gate_nor", "gate_xor", "gate_schmitt", "gate_buffer", "ff_d", "counter", "shift_reg",
     "switch_push", "switch_spdt", "switch_dpdt", "switch_4pdt", "seg7", "bridge", "cmchoke", "triac",
     // "box" = the plain box with the pin names, whatever the name and pins suggest
@@ -415,7 +415,7 @@ pub fn load_dir(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
 }
 
 /// The library as the program uses it: the parts in `dir`, then every part of the bundled series (`series.rs`, and the capacitors'
-/// stored table rows `elcap::bundled_parts`, `tantalum::bundled_parts`, `mlcc::bundled_parts` and the resettable fuses `ptc::bundled_parts`) whose name no file in `dir` already uses (a user's own copy of a series part wins). The series parts are not written to `dir`.
+/// stored table rows `elcap::bundled_parts`, `tantalum::bundled_parts`, `mlcc::bundled_parts`, the resettable fuses `ptc::bundled_parts`, the TVS diodes `tvs::bundled_parts` and the ESD arrays `esdarray::bundled_parts`) whose name no file in `dir` already uses (a user's own copy of a series part wins). The series parts are not written to `dir`.
 pub fn load_library(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
     // the bundled tables are made on their own threads while the folder is read (each is made once)
     let (mut parts, errors) = std::thread::scope(|sc| {
@@ -424,10 +424,11 @@ pub fn load_library(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
         sc.spawn(|| mlcc::bundled_parts().len());
         sc.spawn(|| capfamily::bundled().len());
         sc.spawn(|| ptc::bundled_parts().len());
+        sc.spawn(|| tvs::bundled_parts().len());
         load_dir(dir)
     });
     let have: std::collections::HashSet<String> = parts.iter().map(|p| p.name.clone()).collect();
-    parts.extend(series::bundled_parts().iter().chain(elcap::bundled_parts()).chain(tantalum::bundled_parts()).chain(mlcc::bundled_parts()).chain(ptc::bundled_parts()).filter(|p| !have.contains(&p.name)).cloned());
+    parts.extend(series::bundled_parts().iter().chain(elcap::bundled_parts()).chain(tantalum::bundled_parts()).chain(mlcc::bundled_parts()).chain(ptc::bundled_parts()).chain(tvs::bundled_parts()).chain(esdarray::bundled_parts()).filter(|p| !have.contains(&p.name)).cloned());
     (parts, errors)
 }
 
@@ -1501,6 +1502,8 @@ pub mod capfamily;
 pub mod mlcc;
 pub mod coil;
 pub mod diode;
+pub mod drumfam;
+pub mod esdarray;
 pub mod elcap;
 pub mod isodcdc;
 pub mod fit;
@@ -1521,6 +1524,7 @@ pub mod bead;
 pub mod tantalum;
 pub mod templates;
 pub mod thru_hole;
+pub mod tvs;
 pub mod variants;
 pub mod zener;
 

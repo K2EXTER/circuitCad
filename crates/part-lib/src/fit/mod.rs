@@ -429,7 +429,7 @@ fn cap_at(cj0: f64, vj: f64, m: f64, v: f64) -> f64 {
     cj0 / (1.0 + v / vj).powf(m)
 }
 
-const LAST_WORD: &str = "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。";
+pub const LAST_WORD: &str = "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。";
 
 /// The best of several searches from different starting points (the lowest cost; the first of equal ones), searched side by side:
 /// each is on its own, so the answer is the same as one after another (TIP120's four took 3.6 s one after another).

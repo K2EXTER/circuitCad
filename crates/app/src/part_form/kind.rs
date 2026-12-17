@@ -112,7 +112,7 @@ impl PartForm {
                 _ => "ic",
             },
             PartType::Transistor => ["npn", "pnp", "nmos", "pmos"].into_iter().find(|g| *g == self.glyph)?,
-            PartType::Diode => ["schottky", "zener", "led", "tvs", "photodiode"].into_iter().find(|g| *g == self.glyph).unwrap_or("diode"),
+            PartType::Diode => ["schottky", "zener", "led", "tvs", "tvs_bi", "photodiode"].into_iter().find(|g| *g == self.glyph).unwrap_or("diode"),
             PartType::Capacitor => ["ceramic", "electrolytic", "tantalum", "film"].into_iter().find(|g| *g == self.ptype_sub)?,
             PartType::Resistor => if leaded { "r_lead" } else { "r_chip" },
             PartType::Inductor => if leaded { "l_lead" } else { "l_chip" },

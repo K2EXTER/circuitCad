@@ -123,7 +123,7 @@ impl SchEditor {
         // and a line of series in several sizes (Panasonic ERJ) as one row too: the chosen size's, else the line's default size
         let chosen_series = self.place_lib.and_then(|k| self.library.get(k)).and_then(|d| part_lib::series::member(&d.name)).map(|(x, _)| x);
         let chosen_family = self.place_lib.and_then(|k| self.library.get(k)).and_then(|d| part_lib::capfamily::member(&d.name)).map(|(x, _)| x.series.clone());
-        let chosen_ptc = self.place_lib.and_then(|k| self.library.get(k)).and_then(|d| part_lib::ptc::member(&d.name)).map(|(x, _)| x.series.clone());
+        let chosen_drum = self.place_lib.and_then(|k| self.library.get(k)).and_then(|d| part_lib::drumfam::member(&d.name)).map(|(x, _)| x.series.clone());
         let reps: Vec<usize> = part_lib::series::bundled()
             .iter()
             .zip(&index.series_defaults)
@@ -144,10 +144,10 @@ impl SchEditor {
                     .filter_map(|(f, &default)| if chosen_family.as_deref() == Some(f.series.as_str()) { self.place_lib } else { default }),
             )
             .chain(
-                part_lib::ptc::families()
+                part_lib::drumfam::families()
                     .iter()
-                    .zip(&index.ptc_defaults)
-                    .filter_map(|(f, &default)| if chosen_ptc.as_deref() == Some(f.series.as_str()) { self.place_lib } else { default }),
+                    .zip(&index.drum_defaults)
+                    .filter_map(|(f, &default)| if chosen_drum.as_deref() == Some(f.series.as_str()) { self.place_lib } else { default }),
             )
             .collect();
         let library_count = index.plain_count + reps.len();
@@ -202,7 +202,7 @@ impl SchEditor {
                     let series = part_lib::series::member(&d.name)
                         .map(|(s, _)| format!("{} {} {}", s.series, s.maker, s.quality.join(" ")))
                         .or_else(|| part_lib::capfamily::member(&d.name).map(|(f, _)| format!("{} {} {} {}", f.series, f.maker, f.kind, f.feature)))
-                        .or_else(|| part_lib::ptc::member(&d.name).map(|(f, _)| format!("{} {} {} {} PTC ポリスイッチ", f.series, f.maker, f.kind, f.size)))
+                        .or_else(|| part_lib::drumfam::member(&d.name).map(|(f, _)| format!("{} {} {} {} {}", f.series, f.maker, f.kind, f.size, f.search)))
                         .unwrap_or_default();
                     match_rank(&f, &d.name, &[cat_of(i), pins.as_str(), d.footprint_name().as_str(), series.as_str()], &d.description).map(|r| (r, i))
                 })
@@ -237,8 +237,8 @@ impl SchEditor {
                     let (label, hover) = match (part_lib::series::member(&d.name), part_lib::capfamily::member(&d.name)) {
                         (Some((s, v)), _) => (format!("{} {} … {}{mark}", s.series, s.size, part_lib::series::ohms_text(v)).replace("  ", " "), series_hover(s)),
                         (None, Some((f, m))) => (format!("{} {} … {} {}{mark}", f.series, f.kind, part_lib::capfamily::volt_text(m.volts), part_lib::capfamily::cap_text(m.cap_uf)), family_hover(f)),
-                        (None, None) => match part_lib::ptc::member(&d.name) {
-                            Some((f, m)) => (format!("{} {} … {}{mark}", f.series, f.size, m.label), ptc_hover(f)),
+                        (None, None) => match part_lib::drumfam::member(&d.name) {
+                            Some((f, m)) => (format!("{} {} … {}{mark}", f.series, f.size, m.label), drum_hover(f)),
                             None => (format!("{}{mark}", d.name), lib_hover(d)),
                         },
                     };
@@ -328,8 +328,8 @@ impl SchEditor {
                     if let Some((f, m)) = family {
                         switch_to = cap_family_ui(ui, f, m, &d.description);
                     }
-                    if let Some((f, m)) = part_lib::ptc::member(&d.name) {
-                        switch_to = ptc_family_ui(ui, f, m);
+                    if let Some((f, m)) = part_lib::drumfam::member(&d.name) {
+                        switch_to = drum_family_ui(ui, f, m);
                     }
                     ui.small(i18n::trf!("パッケージ: {}", d.footprint_name()));
                     // the first sentence of the description; the rest, where the model comes from and the pins fold under "詳しく", so a long
@@ -494,7 +494,7 @@ fn match_rank(f: &str, name: &str, others: &[&str], description: &str) -> Option
 
 /// Is the part one value of a bundled series (shown as the series' one row)?
 fn in_series(d: &PartDef) -> bool {
-    part_lib::series::member(&d.name).is_some() || part_lib::capfamily::member(&d.name).is_some() || part_lib::ptc::member(&d.name).is_some()
+    part_lib::series::member(&d.name).is_some() || part_lib::capfamily::member(&d.name).is_some() || part_lib::drumfam::member(&d.name).is_some()
 }
 
 /// What the part lists need from the whole library, made once per library (it holds thousands of series values, and going through
@@ -511,8 +511,8 @@ pub(crate) struct LibIndex {
     series_defaults: Vec<Option<usize>>,
     /// Per bundled capacitor family (`part_lib::capfamily`): its default part.
     family_defaults: Vec<Option<usize>>,
-    /// Per bundled resettable fuse series (`part_lib::ptc::families`): its default part.
-    ptc_defaults: Vec<Option<usize>>,
+    /// Per bundled one-drum series (`part_lib::drumfam::families`: resettable fuses, TVS diodes): its default part.
+    drum_defaults: Vec<Option<usize>>,
     /// The parts not in a series.
     plain_count: usize,
     /// The library parts under the capacitor, diode and transistor cells, by family.
@@ -529,7 +529,7 @@ impl LibIndex {
         let by_name: std::collections::HashMap<&str, usize> = library.iter().enumerate().map(|(i, d)| (d.name.as_str(), i)).collect();
         let series_defaults = part_lib::series::bundled().iter().map(|s| by_name.get(s.part_name(s.default_value()).as_str()).copied()).collect();
         let family_defaults: Vec<Option<usize>> = part_lib::capfamily::bundled().iter().map(|f| by_name.get(f.default.as_str()).copied()).collect();
-        let ptc_defaults: Vec<Option<usize>> = part_lib::ptc::families().iter().map(|f| by_name.get(f.default.as_str()).copied()).collect();
+        let drum_defaults: Vec<Option<usize>> = part_lib::drumfam::families().iter().map(|f| by_name.get(f.default.as_str()).copied()).collect();
         let plain_count = in_series.iter().filter(|x| !**x).count();
         let families = [Kind::Capacitor, Kind::Diode, Kind::Npn]
             .into_iter()
@@ -549,7 +549,7 @@ impl LibIndex {
             })
             .filter(|(_, g)| !g.is_empty())
             .collect();
-        Self { key, in_series, cat, cats, series_defaults, family_defaults, ptc_defaults, plain_count, families }
+        Self { key, in_series, cat, cats, series_defaults, family_defaults, drum_defaults, plain_count, families }
     }
 }
 
@@ -593,33 +593,25 @@ fn family_hover(f: &part_lib::capfamily::Family) -> String {
     )
 }
 
-/// Tooltip of a resettable fuse series' row.
-fn ptc_hover(f: &part_lib::ptc::Family) -> String {
-    let (lo, hi) = (f.members.first().map_or(0.0, |m| m.hold), f.members.last().map_or(0.0, |m| m.hold));
-    i18n::trf!(
-        "{} {} ({}、{})。{} 個の型番から、保持電流 ({}〜{}) を選べます (部品を選んで、下の欄で切り替えます)",
-        f.maker,
-        f.series,
-        f.kind,
-        f.size,
-        f.members.len(),
-        part_lib::ptc::hold_text(lo),
-        part_lib::ptc::hold_text(hi)
-    )
+/// Tooltip of a one-drum series' row (resettable fuses, TVS diodes).
+fn drum_hover(f: &part_lib::drumfam::Family) -> String {
+    i18n::trf!("{} {} ({}、{})。{} 個の型番から、{} を選べます (部品を選んで、下の欄で切り替えます)", f.maker, f.series, i18n::tr_dyn(&f.kind), f.size, f.members.len(), i18n::tr_dyn(&f.range))
 }
 
-/// The hold current of a resettable fuse series' part on the library card: one drum of its part numbers by hold current (with
-/// the voltage). Returns the part number to switch to.
-fn ptc_family_ui(ui: &mut egui::Ui, f: &part_lib::ptc::Family, m: &part_lib::ptc::Member) -> Option<String> {
-    ui.add(egui::Label::new(egui::RichText::new(format!("{} {} {} {}", f.maker, f.series, f.kind, f.size)).small()).wrap());
-    let id = ui.make_persistent_id(("ptc_drum", &f.series));
+/// The one drum of a one-drum series' part on the library card (a resettable fuse's hold current, a TVS's stand-off voltage).
+/// Returns the part number to switch to.
+fn drum_family_ui(ui: &mut egui::Ui, f: &part_lib::drumfam::Family, m: &part_lib::drumfam::Member) -> Option<String> {
+    ui.add(egui::Label::new(egui::RichText::new(format!("{} {} {} {}", f.maker, f.series, i18n::tr_dyn(&f.kind), f.size)).small()).wrap());
+    let id = ui.make_persistent_id(("series_drum", &f.series));
     let labels: Vec<String> = f.members.iter().map(|x| x.label.clone()).collect();
     let usable = vec![true; labels.len()];
     let mut i = f.members.iter().position(|x| x.name == m.name).unwrap_or(0);
     ui.vertical(|ui| {
-        ui.small(i18n::tr("保持電流と最大電圧"));
-        crate::widgets::drum(ui, id, &labels, &usable, &mut i, 150.0)
-            .on_hover_text(i18n::tr("保持電流 (この電流までは切れずに流れ続ける) と、切れたときにかかってよい最大の電圧。ふだん流す電流より大きく、守りたい部品が壊れる電流より十分小さいものを選びます。周りが暑いと保持電流は下がります。ホイール・上下のドラッグ・上下の行のクリックで回します"));
+        ui.small(i18n::tr(f.drum));
+        // as wide as its longest row needs (a TVS's "12 V (クランプ 19.9 V)"), within the panel
+        let font = egui::TextStyle::Body.resolve(ui.style());
+        let need = labels.iter().map(|l| ui.painter().layout_no_wrap(l.clone(), font.clone(), egui::Color32::WHITE).size().x).fold(0.0f32, f32::max) + 24.0;
+        crate::widgets::drum(ui, id, &labels, &usable, &mut i, need.clamp(150.0, ui.available_width())).on_hover_text(i18n::tr(f.drum_tip));
     });
     f.members.get(i).map(|x| x.name.clone()).filter(|x| *x != m.name)
 }
@@ -968,28 +960,31 @@ mod cap_family_tests {
         assert!(!f.caps(low).contains(&big) && cap_family_pick(f, m, &m.size, low, big).is_none(), "the largest capacitance at the highest voltage is not made");
     }
 
-    /// The resettable fuse series (Bel Fuse 0ZC…, Murata PRG…) are one row each, and their card draws with the hold current drum.
+    /// The one-drum series (the resettable fuses Bel Fuse 0ZC… and Murata PRG…, the TVS diodes Bourns SMAJ and SMBJ) are one
+    /// row each, and their card draws with the drum (a fuse's hold current, a TVS's stand-off voltage) in the panel's width.
     #[test]
-    fn a_ptc_series_is_one_row_with_its_hold_current() {
+    fn a_one_drum_series_is_one_row_with_its_drum() {
         let mut e = SchEditor::default();
         let index = LibIndex::new(&e.library, (0, e.library.len()));
-        assert!(index.ptc_defaults.iter().all(|d| d.is_some()), "every series' default part is in the library");
-        let members = e.library.iter().filter(|d| part_lib::ptc::member(&d.name).is_some()).count();
-        assert_eq!(members, 127);
+        assert!(index.drum_defaults.iter().all(|d| d.is_some()), "every series' default part is in the library");
+        let members = e.library.iter().filter(|d| part_lib::drumfam::member(&d.name).is_some()).count();
+        assert_eq!(members, 127 + 2 * (56 + 57));
         // the members are not plain rows: the list shows one row per series
-        assert!(e.library.iter().enumerate().filter(|(_, d)| part_lib::ptc::member(&d.name).is_some()).all(|(i, _)| index.in_series[i]));
-        let k = e.library.iter().position(|d| d.name == "0ZCJ0050FF2G").expect("a 0ZCJ part");
-        e.lib.open = true;
-        e.basic_open = false;
-        e.choose_library_part(k);
-        let ctx = egui::Context::default();
-        crate::startup::install_japanese_font(&ctx);
-        let mut width = 0.0;
-        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0))), ..Default::default() }, |ui| {
-            width = egui::Panel::left("sch_tools").default_size(crate::PANEL_WIDTH).show(ui, |ui| e.side_panel(ui)).response.rect.width();
-        });
-        out.textures_delta.clear();
-        assert!(width <= crate::PANEL_WIDTH + 0.5, "the panel grew to {width}");
+        assert!(e.library.iter().enumerate().filter(|(_, d)| part_lib::drumfam::member(&d.name).is_some()).all(|(i, _)| index.in_series[i]));
+        for part in ["0ZCJ0050FF2G", "SMAJ12CA"] {
+            let k = e.library.iter().position(|d| d.name == part).expect("the part");
+            e.lib.open = true;
+            e.basic_open = false;
+            e.choose_library_part(k);
+            let ctx = egui::Context::default();
+            crate::startup::install_japanese_font(&ctx);
+            let mut width = 0.0;
+            let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0))), ..Default::default() }, |ui| {
+                width = egui::Panel::left("sch_tools").default_size(crate::PANEL_WIDTH).show(ui, |ui| e.side_panel(ui)).response.rect.width();
+            });
+            out.textures_delta.clear();
+            assert!(width <= crate::PANEL_WIDTH + 0.5, "{part}: the panel grew to {width}");
+        }
     }
 }
 

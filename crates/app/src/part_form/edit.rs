@@ -147,7 +147,7 @@ impl PartForm {
         };
         self.ptype = match g.as_str() {
             "npn" | "pnp" | "nmos" | "pmos" => Some(PartType::Transistor),
-            "diode" | "zener" | "schottky" | "led" | "tvs" | "photodiode" => Some(PartType::Diode),
+            "diode" | "zener" | "schottky" | "led" | "tvs" | "tvs_bi" | "photodiode" => Some(PartType::Diode),
             "capacitor" | "electrolytic" => Some(PartType::Capacitor),
             "resistor" => Some(PartType::Resistor),
             "inductor" => Some(PartType::Inductor),

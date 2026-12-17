@@ -62,7 +62,7 @@ const KICKBACK_HINT: &str = "コイル (リレー・ソレノイド・モータ�
 fn is_diode_part(sym: &sch_core::CustomSymbol) -> bool {
     let glyph = if sym.glyph.is_empty() { sym.inferred_glyph() } else { sym.glyph.as_str() };
     let named = |n: &str| sym.pins.iter().any(|p| p.name.eq_ignore_ascii_case(n));
-    matches!(glyph, "diode" | "zener" | "schottky" | "tvs" | "bridge" | "photodiode" | "led") || (named("A") && named("K"))
+    matches!(glyph, "diode" | "zener" | "schottky" | "tvs" | "tvs_bi" | "bridge" | "photodiode" | "led") || (named("A") && named("K"))
 }
 
 pub fn check_peaks(sch: &Schematic, c: &Circuit, tr: &TranResult) -> Vec<PeakIssue> {

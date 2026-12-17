@@ -33,7 +33,7 @@ fn role(c: &Component) -> Option<char> {
                 "resistor" => Some('R'),
                 "capacitor" | "electrolytic" => Some('C'),
                 "inductor" => Some('L'),
-                "diode" | "zener" | "schottky" | "tvs" => Some('D'),
+                "diode" | "zener" | "schottky" | "tvs" | "tvs_bi" => Some('D'),
                 _ if sym.pins.len() == 2 && sym.sim.as_ref().is_some_and(|m| m.element.eq_ignore_ascii_case("D")) => Some('D'),
                 _ => None,
             }

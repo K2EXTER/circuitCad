@@ -46,6 +46,6 @@
     ],
     "t_max": 150.0
   },
-  "glyph": "tvs",
+  "glyph": "tvs_bi",
   "body": {"shape": "rect", "w": 1.0, "h": 0.6, "x": 0.0, "y": 0.0, "mark": "none", "mark_pin": ""}
 }

@@ -1307,7 +1307,7 @@ impl CustomSymbol {
     fn compact_size(&self) -> Option<(i32, i32)> {
         let on = |s: PinSide| self.pins.iter().filter(|p| p.side == s).count();
         match self.glyph.as_str() {
-            "diode" | "zener" | "schottky" | "tvs" | "battery" if self.pins.len() == 2 && on(PinSide::Left) == 1 && on(PinSide::Right) == 1 => Some((0, 1)),
+            "diode" | "zener" | "schottky" | "tvs" | "tvs_bi" | "battery" if self.pins.len() == 2 && on(PinSide::Left) == 1 && on(PinSide::Right) == 1 => Some((0, 1)),
             // a crystal: leads left and right like a capacitor, the case pins (four-pin part) just below
             "crystal" if on(PinSide::Left) == 1 && on(PinSide::Right) == 1 && (self.pins.len() == 2 || (self.pins.len() == 4 && on(PinSide::Bottom) == 2)) => Some((0, 1)),
             // a common-mode choke: two leads a side, the windings 4 wide between leads one grid step long

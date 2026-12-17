@@ -857,7 +857,11 @@ impl PartForm {
             if ui.button(i18n::tr("SMBJ5.0A の例を入れる")).on_hover_text(i18n::tr("SMBJ5.0A (5 V の単方向 TVS) の表の値を入れます")).clicked() {
                 self.simple_example_and_make(Simple::Tvs);
             }
-            ui.checkbox(&mut self.tvs.bidirectional, i18n::tr("双方向")).on_hover_text(i18n::tr("型番の末尾が CA のように、どちら向きの電圧もクランプするもの"));
+            if ui.checkbox(&mut self.tvs.bidirectional, i18n::tr("双方向")).on_hover_text(i18n::tr("型番の末尾が CA のように、どちら向きの電圧もクランプするもの。記号も双方向 (三角形が向かい合う形) にします")).changed()
+                && matches!(self.glyph.as_str(), "tvs" | "tvs_bi")
+            {
+                self.glyph = if self.tvs.bidirectional { "tvs_bi" } else { "tvs" }.into();
+            }
         });
         for (ok, line) in &self.tvs.found {
             ui.colored_label(if *ok { crate::theme::ok() } else { crate::theme::warn() }, egui::RichText::new(line).small());

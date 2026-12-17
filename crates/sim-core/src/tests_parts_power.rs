@@ -1224,3 +1224,60 @@ fn the_74hc4017_counts_on_3v3_and_on_a_floating_supply() {
         }
     }
 }
+
+/// The TVS diodes made from Bourns' tables (`part_lib::tvs`) at their DC operating point: SMAJ12A passes 12 V with almost
+/// nothing flowing, clamps 30 V through 10 ohm between its breakdown and its clamping voltage, and conducts forward on a
+/// negative voltage; SMAJ12CA clamps either way.
+#[test]
+fn table_tvs_diodes_clamp_between_their_breakdown_and_clamping_voltages() {
+    let tvs = |name: &str| part_lib::tvs::bundled_parts().iter().find(|p| p.name == name).unwrap_or_else(|| panic!("no {name}")).clone();
+    let run = |def: &PartDef, volts: f64, ohms: f64| {
+        let pins = &def.sim.as_ref().unwrap().pins;
+        let mut c = Circuit::new();
+        vs(&mut c, "V1", "in", "0", volts);
+        res(&mut c, "R1", "in", "k", ohms);
+        // the first model pin is the anode (A, or 1 of a bidirectional one): to ground; the other to the line
+        place(&mut c, def, "D1", &[(pins[0].as_str(), "0"), (pins[1].as_str(), "k")]);
+        let r = dc_op(&c).unwrap();
+        (v(&r, "k"), (volts - v(&r, "k")) / ohms)
+    };
+    let uni = tvs("SMAJ12A");
+    let (_, i) = run(&uni, 12.0, 1e3);
+    assert!(i.abs() < 1e-6, "12 V: {i} A (the table: 1 uA at most)");
+    let (vk, i) = run(&uni, 30.0, 10.0);
+    assert!(vk > 13.3 && vk < 19.9 && i > 1.0, "30 V through 10 ohm: {vk} V, {i} A");
+    let (vk, _) = run(&uni, -5.0, 10.0);
+    assert!((-1.2..-0.5).contains(&vk), "forward: {vk} V");
+    let bi = tvs("SMAJ12CA");
+    for s in [1.0, -1.0] {
+        let (vk, _) = run(&bi, 30.0 * s, 10.0);
+        assert!(vk * s > 13.3 && vk * s < 19.9, "{s}: {vk} V");
+    }
+}
+
+/// The USB ESD arrays (`part_lib::esdarray`): a line at 3.3 V draws almost nothing, a line driven to 20 V through 10 ohm
+/// is clamped below the table's clamping voltage at that current, and a line driven to -5 V is held at a diode's drop.
+#[test]
+fn esd_arrays_clamp_a_line_and_leave_a_signal_alone() {
+    for name in ["USBLC6-2SC6", "USBLC6-4SC6", "TPD2E2U06DRL"] {
+        let def = part_lib::esdarray::bundled_parts().iter().find(|p| p.name == name).unwrap_or_else(|| panic!("no {name}")).clone();
+        let run = |volts: f64, ohms: f64| {
+            let mut c = Circuit::new();
+            vs(&mut c, "V1", "in", "0", volts);
+            vs(&mut c, "VB", "vbus", "0", 5.0);
+            res(&mut c, "R1", "in", "io", ohms);
+            let nets: Vec<(&str, &str)> = def.sim.as_ref().unwrap().pins.iter().map(|p| (p.as_str(), match p.as_str() { "IO1" => "io", "VBUS" => "vbus", "GND" => "0", _ => "quiet" })).collect();
+            place(&mut c, &def, "U1", &nets);
+            res(&mut c, "RQ", "quiet", "0", 1e6);
+            let r = dc_op(&c).unwrap();
+            (v(&r, "io"), (volts - v(&r, "io")) / ohms)
+        };
+        let (_, i) = run(3.3, 1e3);
+        assert!(i.abs() < 1e-7, "{name} at 3.3 V: {i} A");
+        let (vio, i) = run(20.0, 10.0);
+        let max = if name.starts_with("TPD") { 10.5 } else { 12.5 };
+        assert!(vio > 6.0 && vio < max && i > 0.7, "{name} at 20 V: {vio} V, {i} A");
+        let (vio, _) = run(-5.0, 10.0);
+        assert!((-1.6..-0.5).contains(&vio), "{name} at -5 V: {vio} V");
+    }
+}

@@ -12,8 +12,8 @@ type P = (f32, f32);
 /// Which body a part gets: the `glyph` of the part when it names one, else a guess from the part
 /// name and pin names (so parts installed before the glyphs existed look right too).
 pub fn body_glyph(sym: &CustomSymbol) -> Option<&'static str> {
-    const KNOWN: [&str; 29] = [
-        "diode", "zener", "schottky", "npn", "pnp", "nmos", "pmos", "njf", "pjf", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "led", "tvs", "ac3p", "crystal", "comparator", "motor", "buzzer",
+    const KNOWN: [&str; 30] = [
+        "diode", "zener", "schottky", "npn", "pnp", "nmos", "pmos", "njf", "pjf", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "led", "tvs", "tvs_bi", "ac3p", "crystal", "comparator", "motor", "buzzer",
         "switch_push", "switch_spdt", "switch_dpdt", "switch_4pdt", "bridge", "cmchoke", "triac",
     ];
     if let Some(g) = KNOWN.iter().find(|g| **g == sym.glyph) {
@@ -268,6 +268,27 @@ fn body_full(glyph: &str, l: &SymLayout) -> Option<Vec<Sh>> {
             let (a, k) = (pt(a), pt(k));
             let s = if k.0 >= a.0 { 1.0 } else { -1.0 };
             Some(diode_shapes(a, k, s, glyph))
+        }
+        // a bidirectional TVS: two triangles point to one bar in the middle (it breaks down either way); the pins have no
+        // polarity, so the first pin is on the left whichever its name
+        "tvs_bi" => {
+            let (a, k) = (find(l, &["A", "1"])?, find(l, &["K", "2"])?);
+            let (a, k) = (pt(a), pt(k));
+            let s = if k.0 >= a.0 { 1.0 } else { -1.0 };
+            let w = 1.1 * s;
+            Some(vec![
+                L(a.0, a.1, -w, 0.0),
+                L(w, 0.0, k.0, k.1),
+                L(-w, -0.55, -w, 0.55),
+                L(-w, -0.55, 0.0, 0.0),
+                L(-w, 0.55, 0.0, 0.0),
+                L(w, -0.55, w, 0.55),
+                L(w, -0.55, 0.0, 0.0),
+                L(w, 0.55, 0.0, 0.0),
+                L(0.0, -0.6, 0.0, 0.6),
+                L(0.0, -0.6, -0.3 * s, -0.8),
+                L(0.0, 0.6, 0.3 * s, 0.8),
+            ])
         }
         // a library LED: the diode and the two light arrows going out, as the built-in LED draws them
         "led" => {
