@@ -1,8 +1,10 @@
 //! "グラフから点を読む" in the data sheet window (M10, step 2): the person clicks the tick labels of both axes (or a
 //! grid line and types its value), then clicks on the curve; the points come out as numbers, to copy (lines or
 //! the `.fit.json` form) or to put into the form's field that asked for them. In 「曲線をたどる」 one click on a curve
-//! follows it to its ends and spreads points along it (`datasheet::graph::trace_curve`; with 「薄い線」 a light grey curve,
-//! `trace_pale`). 「名前で選ぶ」 takes the curve a label in the figure names, or a note's marker under it
+//! follows it to its ends and spreads points along it (`datasheet::graph::trace_curve_report`, laid on the ink with
+//! 「インクに合わせる」 by `fit_trace`; with 「薄い線」 a light grey curve); where it stopped or ran together with another line
+//! is told and ringed in orange (`add_traced`). 「両端を指定」 takes the curve between two clicked ends (`want_between`,
+//! `trace_between`), 「点を置いて合わせる」 a smooth curve through points placed on it (`want_fit`, `fit_curve`). 「名前で選ぶ」 takes the curve a label in the figure names, or a note's marker under it
 //! (`datasheet::pick::by_label`); 「表の値に寄せる」 moves the read curve onto a value of the table (a figure of the max
 //! curve set to the typ, `datasheet::graph::shifted`). A tick off the line of the others is told (`Axis::misplaced`). The
 //! arithmetic is `datasheet::graph`. For a graph whose numbers are pictures, 「格子に目盛りを置く」 sets both axes from the
@@ -20,6 +22,11 @@ pub enum Mode {
     Points,
     /// A click on a curve follows it and adds points spread along it.
     Trace,
+    /// Two clicks, the curve's two ends: the curve between them (`datasheet::graph::trace_between`).
+    Between,
+    /// Clicks put points on the curve (its ends and one at each bend); 「合わせる」 lays a smooth curve through them on
+    /// the ink (`datasheet::graph::fit_curve`).
+    Through,
 }
 
 /// The form's field that asked for the points.
@@ -288,6 +295,16 @@ pub struct GraphReader {
     candidates: Vec<Vec<(f32, f32)>>,
     /// A click in 「曲線をたどる」 follows a pale curve in its own colour (`datasheet::graph::trace_pale`).
     pub pale: bool,
+    /// 「インクに合わせる」: a traced curve is laid again as one smooth curve on the ink (`datasheet::graph::fit_trace`),
+    /// through gaps of a dashed curve and past an arrowhead.
+    pub fit: bool,
+    /// The points clicked for 「両端を指定」 (the first end, waiting for the second) or 「点を置いて合わせる」.
+    marks: Vec<(f32, f32)>,
+    /// The requests the window answers: the curve between two ends, a curve laid through points.
+    pub want_between: Option<((f32, f32), (f32, f32))>,
+    pub want_fit: Option<Vec<(f32, f32)>>,
+    /// Where the last traced curve stopped or ran together with another line (page points), drawn as orange rings.
+    doubts: Vec<(f32, f32)>,
     /// The label typed for 「名前で選ぶ」, and the request the window answers (`datasheet::pick::by_label`).
     label: String,
     pub want_label: Option<String>,
@@ -325,6 +342,11 @@ impl GraphReader {
             traced: vec![],
             candidates: vec![],
             pale: false,
+            fit: true,
+            marks: vec![],
+            want_between: None,
+            want_fit: None,
+            doubts: vec![],
             label: String::new(),
             want_label: None,
             shift: ShiftInput::default(),
@@ -559,6 +581,19 @@ impl GraphReader {
             Some(Mode::Points) => self.points.push(p),
             // the window follows the curve under the click and hands the line to `add_trace`
             Some(Mode::Trace) | None => {}
+            Some(Mode::Between) => {
+                self.marks.push(p);
+                if let [a, b] = self.marks[..] {
+                    self.want_between = Some((a, b));
+                    self.marks.clear();
+                } else {
+                    self.msg = Some((true, i18n::tr("始点を置きました。同じ曲線のもう一方の端をクリックしてください").to_string()));
+                }
+            }
+            Some(Mode::Through) => {
+                self.marks.push(p);
+                self.msg = Some((true, i18n::trf!("{} 点を置きました。曲線の両端と、曲がる所ごとに 1 点を線の上に置いて「合わせる」を押してください", self.marks.len())));
+            }
         }
         // two ticks on the horizontal axis: go on with the vertical one; then with the points
         if self.mode == Some(Mode::XTick) && self.x.ticks.len() >= 2 && self.y.ticks.is_empty() {
@@ -580,6 +615,45 @@ impl GraphReader {
         self.points.extend(pts);
         self.traced.push((path, n));
         self.msg = Some((true, i18n::trf!("曲線をたどって {} 点を足しました。ページの赤い線が、読みたい曲線の上を端まで通っているか確かめてください", n)));
+    }
+
+    /// [`Self::add_trace`] for a trace that tells where it may have gone astray (`datasheet::graph::Trace`): its
+    /// stretches run together with another line and where its line changed between dashed and solid (where it
+    /// stopped) are told and drawn as orange rings, to look at on the page. `path` is the line whose points are taken
+    /// (the trace, or the trace laid on the ink).
+    pub fn add_traced(&mut self, t: &datasheet::graph::Trace, path: Vec<(f32, f32)>) {
+        self.add_trace(path);
+        if self.traced.is_empty() || t.path.is_empty() {
+            return;
+        }
+        self.doubts = t.merged.iter().flat_map(|(a, b)| [*a, *b]).chain(t.style_changes.iter().copied()).collect();
+        let mut said = vec![];
+        if !t.style_changes.is_empty() {
+            said.push(i18n::tr("破線と実線が入れ替わる所で止めました (その先は別の曲線です)。もっと先まで読むなら「両端を指定」で終点もクリックしてください").to_string());
+        }
+        if !t.merged.is_empty() {
+            said.push(i18n::trf!("ほかの線と重なって進んだ所が {} か所あります。橙の丸の間を確かめてください", t.merged.len()));
+        }
+        if !said.is_empty() {
+            self.note(said.join("\n"));
+        }
+    }
+
+    /// The curve between two ends, or through points, the window made: its points are taken; empty when it could not.
+    pub fn add_made(&mut self, path: Vec<(f32, f32)>, between: bool) {
+        if path.len() < 2 {
+            self.msg = Some((
+                false,
+                if between {
+                    i18n::tr("両端からたどった線が出会いませんでした (別の曲線の上か、途中で別の線に移りました)。端を置き直すか、「点を置いて合わせる」で曲がる所にも点を置いてください").to_string()
+                } else {
+                    i18n::tr("点のそばに曲線が見つかりません。点を曲線の線の上に置いてください").to_string()
+                },
+            ));
+            return;
+        }
+        self.doubts.clear();
+        self.add_trace(path);
     }
 
     /// Takes back the last traced curve and the points it added.
@@ -644,6 +718,17 @@ impl GraphReader {
             if let Some(&(x, y)) = c.iter().max_by(|a, b| a.0.total_cmp(&b.0)) {
                 painter.text(to_screen(x, y) + egui::vec2(4.0, 0.0), egui::Align2::LEFT_CENTER, format!("{}", i + 1), egui::FontId::proportional(15.0), colour);
             }
+        }
+        // the points placed for 「両端を指定」 and 「点を置いて合わせる」, and where the last trace may have gone astray
+        let blue = Color32::from_rgb(40, 110, 230);
+        for (n, &(x, y)) in self.marks.iter().enumerate() {
+            let c = to_screen(x, y);
+            painter.circle_filled(c, 4.0, blue);
+            painter.text(c + egui::vec2(6.0, 6.0), egui::Align2::LEFT_TOP, format!("{}", n + 1), egui::FontId::proportional(14.0), blue);
+        }
+        let orange = Color32::from_rgb(240, 140, 20);
+        for &(x, y) in &self.doubts {
+            painter.circle_stroke(to_screen(x, y), 8.0, egui::Stroke::new(2.0, orange));
         }
         let red = Color32::from_rgb(230, 40, 40);
         let line = Color32::from_rgba_unmultiplied(230, 40, 40, 140);
@@ -738,13 +823,27 @@ impl GraphReader {
             }
         });
         ui.horizontal_wrapped(|ui| {
-            set_mode(ui, Mode::Trace, "曲線をたどる", "曲線の上を 1 回クリックすると、その曲線を左右の端までたどり、長さに沿って同じ間隔で点を足します。曲線の色 (黒・赤・青 …) を見分け、交わる所では向きの続く方をたどります。たどった線はページに赤く出ます。曲線が重なって走る所・破線・途中で折り返す曲線は、途中で止まるか、外れることがあります", &mut self.mode);
+            set_mode(ui, Mode::Trace, "曲線をたどる", "曲線の上を 1 回クリックすると、その曲線を左右の端までたどり、長さに沿って同じ間隔で点を足します。曲線の色 (黒・赤・青 …) を見分け、交わる所では向きの続く方をたどり、細い矢印の線や矢じりには乗りません。破線と実線が入れ替わる所 (別の曲線に移った所) で止め、ほかの線と重なって進んだ所とともに橙の丸で知らせます。たどった線はページに赤く出ます。途中で折り返す曲線は、折り返しの手前までです", &mut self.mode);
             ui.label(i18n::tr("点の数"));
             ui.add(egui::DragValue::new(&mut self.trace_n).range(3..=60)).on_hover_text(i18n::tr("1 本の曲線から取る点の数。曲線の長さに沿って同じ間隔で並べます (急な所にも点が入ります)"));
             if !self.traced.is_empty() && ui.small_button(i18n::tr("最後の曲線を消す")).on_hover_text(i18n::tr("最後にたどった曲線と、その点を消します")).clicked() {
                 self.remove_last_trace();
             }
             ui.checkbox(&mut self.pale, i18n::tr("薄い線")).on_hover_text(i18n::tr("薄い灰色や淡い色の曲線をたどります (ふつうは黒か濃い色の線だけを曲線として扱います)。クリックした所のいちばん近い線の色を覚え、その色だけをたどるので、色の違う格子や隣の曲線には移りません。名前で選ぶときにも使います"));
+            ui.checkbox(&mut self.fit, i18n::tr("インクに合わせる")).on_hover_text(i18n::tr("たどった線を、少ない点 (両端と曲がる所) とそこでの向きで決まる滑らかな曲線にして、線のインクに乗せ直します。破線の切れ目・交わる線・矢じりで揺れた所がならされます"));
+        });
+        ui.horizontal_wrapped(|ui| {
+            set_mode(ui, Mode::Between, "両端を指定", "曲線の始点と終点を 1 回ずつクリックすると、両方の端からたどって、出会う所でつないだ曲線を取ります。束になった所や破線が実線に重なる所で、1 回のクリックのたどりが別の曲線に移るときに使います。出会わなければ知らせます", &mut self.mode);
+            set_mode(ui, Mode::Through, "点を置いて合わせる", "曲線の線の上に、両端と曲がる所ごとに 1 点をクリックで置き、「合わせる」を押すと、その点を通る滑らかな曲線を線のインクに乗せて点を取ります。点はいちばん近い線に乗るので、隣の曲線より読みたい曲線の近くに置きます。たどれない曲線 (破線が別の線と何度も交わる) に使います", &mut self.mode);
+            if self.mode == Some(Mode::Through) || !self.marks.is_empty() {
+                let why_not = (self.marks.len() < 2).then_some("曲線の上に、両端の 2 点以上を置いてください");
+                if crate::widgets::unless(ui, why_not, egui::Button::new(i18n::tr("合わせる"))).on_hover_text(i18n::tr("置いた点を通る滑らかな曲線を線のインクに乗せて、点を取ります")).clicked() {
+                    self.want_fit = Some(std::mem::take(&mut self.marks));
+                }
+                if !self.marks.is_empty() && ui.small_button(i18n::tr("置いた点を消す")).on_hover_text(i18n::tr("「両端を指定」「点を置いて合わせる」で置いた点を消します")).clicked() {
+                    self.marks.clear();
+                }
+            }
         });
         ui.horizontal_wrapped(|ui| {
             ui.label(i18n::tr("名前で選ぶ"));
@@ -985,6 +1084,33 @@ mod tests {
         // 「最後の曲線を消す」 takes that curve's points and leaves the one picked by hand
         g.remove_last_trace();
         assert_eq!(g.points, vec![(150.0, 200.0)]);
+    }
+
+    #[test]
+    fn two_ends_and_points_placed_become_requests_and_a_doubtful_trace_is_told() {
+        let mut g = GraphReader::new(0, None);
+        // 「両端を指定」: the first click waits, the second asks the window for the curve between
+        g.mode = Some(Mode::Between);
+        g.click((10.0, 20.0), None);
+        assert_eq!(g.want_between, None);
+        g.click((50.0, 60.0), None);
+        assert_eq!(g.want_between, Some(((10.0, 20.0), (50.0, 60.0))));
+        assert!(g.marks.is_empty());
+        // 「点を置いて合わせる」: the points stay until 「合わせる」 (here by hand)
+        g.mode = Some(Mode::Through);
+        g.click((1.0, 2.0), None);
+        g.click((3.0, 4.0), None);
+        assert_eq!(g.marks.len(), 2);
+        // nothing made: told why, no points
+        g.add_made(vec![], true);
+        assert!(g.msg.as_ref().is_some_and(|m| !m.0) && g.points.is_empty());
+        // a trace that stopped where its line changed from dashed to solid: told, and the spot ringed
+        let path: Vec<(f32, f32)> = (0..=40).map(|i| (i as f32, i as f32)).collect();
+        let t = datasheet::graph::Trace { path: path.clone(), merged: vec![], style_changes: vec![(40.0, 40.0)] };
+        g.add_traced(&t, path);
+        assert_eq!(g.doubts, vec![(40.0, 40.0)]);
+        assert!(g.msg.as_ref().is_some_and(|m| m.1.contains("破線と実線")), "{:?}", g.msg);
+        assert_eq!(g.points.len(), 12);
     }
 
     #[test]

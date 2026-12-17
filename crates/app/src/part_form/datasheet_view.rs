@@ -374,7 +374,9 @@ impl SheetView {
 
     /// Reads a graph for a screenshot (`--form-graph "page|x=0.2,0.8|y=1.0E-04,1.0E+00|pts=0.55:1e-3,0.62:1e-2"`, page
     /// from 1): the labels are clicked where they are printed (the last one on the page with that text), the points
-    /// are placed at their values. `trace=0.5:1.26e-3` follows the curve through that point (「曲線をたどる」); `label=25`
+    /// are placed at their values. `trace=0.5:1.26e-3` follows the curve through that point (「曲線をたどる」), `between=X:Y:X:Y`
+    /// takes the curve between two ends (「両端を指定」), `through=X:Y;X:Y;…` lays one through points (「点を置いて合わせる」),
+    /// `fit=0` turns 「インクに合わせる」 off; `label=25`
     /// takes the curve a label names (「名前で選ぶ」), `pale=1` and `shift=1:5:1.4` set 「薄い線」 and 「表の値に寄せる」, `fresh=1` first puts the ticks read on opening away.
     pub fn graph_for_screenshot(&mut self, spec: &str) {
         let mut parts = spec.split('|');
@@ -433,8 +435,30 @@ impl SheetView {
                             && let (Ok(a), Ok(b)) = (a.parse(), b.parse())
                             && let Some((x, y)) = g.position_of(a, b)
                         {
-                            let path = d.trace_at(x, y);
-                            g.add_trace(path);
+                            // (the reader back in place for its 「薄い線」 and 「インクに合わせる」)
+                            d.graph = Some(g);
+                            let (t, path) = d.trace_at(x, y);
+                            g = d.graph.take().unwrap_or_else(|| GraphReader::new(0, None));
+                            g.add_traced(&t, path);
+                        }
+                    }
+                    // between=X:Y:X:Y (「両端を指定」), through=X:Y;X:Y;... (「点を置いて合わせる」), fit=0 (「インクに合わせる」 off)
+                    "fit" => g.fit = item != "0",
+                    "between" | "through" => {
+                        let nums: Vec<f64> = item.split([':', ';']).filter_map(|s| s.parse().ok()).collect();
+                        let pts: Vec<(f32, f32)> = nums.chunks(2).filter(|c| c.len() == 2).filter_map(|c| g.position_of(c[0], c[1])).collect();
+                        if key == "between" && pts.len() == 2 {
+                            g.mode = Some(Mode::Between);
+                            d.graph = Some(g);
+                            let path = d.trace_between_at(pts[0], pts[1]);
+                            g = d.graph.take().unwrap_or_else(|| GraphReader::new(0, None));
+                            g.add_made(path, true);
+                        } else if key == "through" && pts.len() >= 2 {
+                            g.mode = Some(Mode::Through);
+                            d.graph = Some(g);
+                            let path = d.fit_through(&pts);
+                            g = d.graph.take().unwrap_or_else(|| GraphReader::new(0, None));
+                            g.add_made(path, false);
                         }
                     }
                     // label=25°C (「名前で選ぶ」), pale=1 (「薄い線」), shift=1:5:1.4 (the first column moved: 1.4 at 5 of the second)
@@ -812,6 +836,21 @@ impl SheetView {
             }
             d.graph = Some(g);
         }
+        // 「両端を指定」 and 「点を置いて合わせる」: the curve between two ends, a curve laid through points
+        if let Some(d) = self.doc.as_mut() {
+            if let Some((a, b)) = d.graph.as_mut().and_then(|g| g.want_between.take()) {
+                let path = d.trace_between_at(a, b);
+                if let Some(g) = d.graph.as_mut() {
+                    g.add_made(path, true);
+                }
+            }
+            if let Some(knots) = d.graph.as_mut().and_then(|g| g.want_fit.take()) {
+                let path = d.fit_through(&knots);
+                if let Some(g) = d.graph.as_mut() {
+                    g.add_made(path, false);
+                }
+            }
+        }
         // 「名前で選ぶ」: the curve the typed label names
         if let Some(d) = self.doc.as_mut()
             && let Some((text, pale, plot)) = d.graph.as_mut().and_then(|g| g.want_label.take().map(|t| (t, g.pale, g.plot())))
@@ -1077,7 +1116,7 @@ impl Opened {
                 let p = (pos - origin) / zoom;
                 self.curve_near(p.x, p.y)
             }
-            (Some(Mode::Trace), Some(pos)) => {
+            (Some(Mode::Trace | Mode::Between | Mode::Through), Some(pos)) => {
                 let p = (pos - origin) / zoom;
                 self.curve_near(p.x, p.y)
             }
@@ -1089,8 +1128,11 @@ impl Opened {
                 let p = (pos - origin) / zoom;
                 // a candidate curve near the click is taken as found (whole, with its joined pieces)
                 match self.graph.as_mut().and_then(|g| g.take_candidate((p.x, p.y))) {
-                    Some(path) => Some(path),
-                    None => Some(self.trace_at(p.x, p.y)),
+                    Some(path) => Some((None, path)),
+                    None => {
+                        let (t, path) = self.trace_at(p.x, p.y);
+                        Some((Some(t), path))
+                    }
                 }
             }
             _ => None,
@@ -1107,7 +1149,7 @@ impl Opened {
                     let c = origin + p * zoom;
                     ui.painter().line_segment([c - Vec2::new(8.0, 0.0), c + Vec2::new(8.0, 0.0)], egui::Stroke::new(1.5, egui::Color32::from_rgb(230, 40, 40)));
                 }
-                let label = if matches!(mode, Mode::Points | Mode::Trace) {
+                let label = if matches!(mode, Mode::Points | Mode::Trace | Mode::Between | Mode::Through) {
                     None
                 } else {
                     self.ds.words(self.page).iter().find(|w| w.rect.x0 - 1.0 <= p.x && p.x <= w.rect.x1 + 1.0 && w.rect.y0 <= p.y && p.y <= w.rect.y1).and_then(|w| {
@@ -1124,15 +1166,18 @@ impl Opened {
                         ui.painter().rect_stroke(on_screen(r).expand(1.0), 2.0, egui::Stroke::new(1.5, crate::theme::info()), egui::StrokeKind::Outside);
                         format!("目盛り {t}")
                     }
-                    (None, Mode::Points | Mode::Trace) => match g.value_at((p.x, p.y)) {
+                    (None, Mode::Points | Mode::Trace | Mode::Between | Mode::Through) => match g.value_at((p.x, p.y)) {
                         Some((a, b)) => format!("({}, {}){}", super::graph_reader::short(a), super::graph_reader::short(b), if snapped.is_some() { "  曲線に合わせました" } else { "" }),
                         None => "先に横軸と縦軸の目盛りを 2 つずつ入れてください".into(),
                     },
                     (None, _) => "ここを目盛りにします (値はあとで入れます)".into(),
                 };
                 resp.clone().on_hover_text(tip);
-                if let Some(path) = traced {
-                    g.add_trace(path);
+                if let Some((t, path)) = traced {
+                    match t {
+                        Some(t) => g.add_traced(&t, path),
+                        None => g.add_trace(path),
+                    }
                 } else if resp.clicked() {
                     g.click((p.x, p.y), label.as_ref().map(|(t, c, _)| (t.as_str(), *c)));
                 }
@@ -1269,18 +1314,54 @@ impl Opened {
         datasheet::pick::pick_with(img, *k, &words, a, dest.curve(), dest.label_names(), &want)
     }
 
-    /// The curve under page point (x, y) followed to its ends (`datasheet::graph::trace_curve` on the same picture as
-    /// [`Self::curve_near`]).
-    fn trace_at(&mut self, x: f32, y: f32) -> Vec<(f32, f32)> {
+    /// The page's picture for following curves (the same as [`Self::curve_near`] reads), and the colour a curve at page
+    /// point `at` is read in: with 「薄い線」 the colour of the line nearest to it, else any ink.
+    fn curve_picture(&mut self, at: (f32, f32)) -> Option<(&datasheet::PageImage, f32, datasheet::graph::Colour)> {
         if self.snap.as_ref().is_none_or(|s| s.0 != self.page) {
-            let Ok(img) = self.ds.render(self.page, 4.0) else { return vec![] };
-            let Some(k) = self.ds.page_size(self.page).map(|s| img.width as f32 / s.0) else { return vec![] };
+            let img = self.ds.render(self.page, 4.0).ok()?;
+            let k = self.ds.page_size(self.page).map(|s| img.width as f32 / s.0)?;
             self.snap = Some((self.page, img, k));
         }
         let pale = self.graph.as_ref().is_some_and(|g| g.pale);
-        let Some((_, img, k)) = self.snap.as_ref() else { return vec![] };
+        let (_, img, k) = self.snap.as_ref()?;
+        let colour = if pale { datasheet::graph::Colour::Near(datasheet::graph::colour_near(img, *k, at)?) } else { datasheet::graph::Colour::Any };
+        Some((img, *k, colour))
+    }
+
+    /// The curve under page point (x, y) followed to its ends (`datasheet::graph::trace_curve_report` on the same
+    /// picture as [`Self::curve_near`]), and the line whose points are taken: with 「インクに合わせる」 the trace laid on the
+    /// ink as one smooth curve (`fit_trace`).
+    fn trace_at(&mut self, x: f32, y: f32) -> (datasheet::graph::Trace, Vec<(f32, f32)>) {
+        let fit = self.graph.as_ref().is_some_and(|g| g.fit);
         let skip: Vec<Rect> = self.ds.words(self.page).iter().map(|w| w.rect).collect();
-        if pale { datasheet::graph::trace_pale(img, *k, (x, y), &skip) } else { datasheet::graph::trace_curve(img, *k, (x, y), &skip) }
+        let Some((img, k, colour)) = self.curve_picture((x, y)) else { return Default::default() };
+        let t = datasheet::graph::trace_curve_report(img, k, (x, y), &skip, colour);
+        let path = if fit && t.path.len() > 2 { datasheet::graph::fit_trace(img, k, &t.path, colour) } else { t.path.clone() };
+        (t, path)
+    }
+
+    /// The curve between two ends clicked (`datasheet::graph::trace_between`), laid on the ink with 「インクに合わせる」;
+    /// empty when the traces from the two ends do not meet.
+    fn trace_between_at(&mut self, a: (f32, f32), b: (f32, f32)) -> Vec<(f32, f32)> {
+        let fit = self.graph.as_ref().is_some_and(|g| g.fit);
+        let skip: Vec<Rect> = self.ds.words(self.page).iter().map(|w| w.rect).collect();
+        let Some((img, k, colour)) = self.curve_picture(a) else { return vec![] };
+        let t = datasheet::graph::trace_between(img, k, a, b, &skip, colour);
+        if fit && t.path.len() > 2 { datasheet::graph::fit_trace(img, k, &t.path, colour) } else { t.path }
+    }
+
+    /// A smooth curve through points placed on a curve, laid on its ink (`datasheet::graph::fit_curve`; each point
+    /// goes to the nearest line within 4 points). Empty when the first point has no line near.
+    fn fit_through(&mut self, knots: &[(f32, f32)]) -> Vec<(f32, f32)> {
+        let Some(&first) = knots.first() else { return vec![] };
+        let Some((img, k, colour)) = self.curve_picture(first) else { return vec![] };
+        // no ink near the first point: nothing to lay the curve on
+        if datasheet::graph::curve_crossings_of(img, k, first.0, first.1 - 4.0, first.1 + 4.0, &[], colour).is_empty()
+            && datasheet::graph::curve_crossings_row(img, k, first.1, first.0 - 4.0, first.0 + 4.0, &[]).is_empty()
+        {
+            return vec![];
+        }
+        datasheet::graph::fit_curve(img, k, knots, colour, 4.0)
     }
 
     /// The curve of the plot `plot` that the label `text` names (`datasheet::pick::by_label`, on the same picture as
