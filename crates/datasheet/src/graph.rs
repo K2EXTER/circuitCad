@@ -479,8 +479,8 @@ fn trace_with(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip: &[
 /// Mortensen & Barrett), on a grid of half points, the best of all paths between the ends where a trace from one end
 /// decides at each step. A step costs its length times the cost of its cells along its way (16 ways: across, up, the
 /// diagonals and the knight's moves between):
-/// - on ink 1, more on a thin line (an arrow's, a grid's: it fills little of a square as wide as the curve at its
-///   ends) and a little more off the middle of the stroke;
+/// - on ink 1, more on a line thinner than the curve at its ends (an arrow's, a grid's: its run of ink square to the
+///   way; half as wide costs 5) and a little more off the middle of the stroke;
 /// - in a gap of a dashed curve (ink along the way on both sides, 3.5 points apart at most, each going on along it
 ///   for 1.6 strokes: not a line crossing the way, nor one beside it) 1, as on ink, so a dashed curve costs no more
 ///   than a solid one beside it;
@@ -491,17 +491,35 @@ fn trace_with(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip: &[
 /// a curve bends slowly, going over to another line at a crossing or a corner costs much. Empty when either end has
 /// no ink near, or the path lies on paper for more than 6 tenths of its length or for 8 points at a stretch, or bends
 /// sharply (more than 40 degrees between the chords 4 points either side, away from its ends: it went over to another
-/// line): the ends are on curves apart.
+/// line): the ends are on curves apart. Searched over the box of the ends and 25 points round, then 60 and 120 when
+/// the path runs along the edge or is not found (a curve bulging out past its ends, as a peak between them).
 pub fn trace_between(img: &crate::PageImage, px_per_pt: f32, from: (f32, f32), to: (f32, f32), skip: &[crate::Rect], colour: Colour) -> Trace {
-    use std::cmp::Reverse;
-    use std::collections::BinaryHeap;
     let k = px_per_pt;
     let (Some(a), Some(b)) = (snap_to_stroke(img, k, from, 6.0, colour), snap_to_stroke(img, k, to, 6.0, colour)) else {
         return Trace::default();
     };
-    // the grid: half a point a cell, over the box of the ends and 25 points around
+    // over the box of the ends and 25 points around; again over a wider one when the path found runs along the
+    // grid's edge or none is found (a curve that bulges out past its ends: a peak between them)
+    let mut found = Trace::default();
+    for margin in [25.0, 60.0, 120.0] {
+        let (t, at_edge) = between_within(img, k, a, b, skip, colour, margin);
+        if !t.path.is_empty() {
+            found = t;
+            if !at_edge {
+                break;
+            }
+        }
+    }
+    found
+}
+
+/// [`trace_between`] over the box of the ends `a`, `b` (on ink already) and `margin` points around: the path (empty
+/// when there is none), and whether it runs along the grid's edge (it may have been kept in by it).
+fn between_within(img: &crate::PageImage, k: f32, a: (f32, f32), b: (f32, f32), skip: &[crate::Rect], colour: Colour, margin: f32) -> (Trace, bool) {
+    use std::cmp::Reverse;
+    use std::collections::BinaryHeap;
+    // the grid: half a point a cell
     const CELL: f32 = 0.5;
-    let margin = 25.0;
     let (x0, y0) = (a.0.min(b.0) - margin, a.1.min(b.1) - margin);
     let (w, h) = ((((a.0 - b.0).abs() + 2.0 * margin) / CELL) as usize + 1, (((a.1 - b.1).abs() + 2.0 * margin) / CELL) as usize + 1);
     let at = |i: usize, j: usize| (x0 + i as f32 * CELL, y0 + j as f32 * CELL);
@@ -512,6 +530,7 @@ pub fn trace_between(img: &crate::PageImage, px_per_pt: f32, from: (f32, f32), t
     // (the narrower end: where curves run together an end's stroke is theirs together)
     let stroke = stroke_at(img, k, (a.0 * k, a.1 * k), colour).min(stroke_at(img, k, (b.0 * k, b.1 * k), colour));
     let r = (((stroke.clamp(0.5, 2.5) * k - 1.0) / 2.0).round() as i64).max(1);
+    let stroke_px = stroke.clamp(0.5, 2.5) * k;
     // the 16 ways, in order round the circle; a way and its opposite lie along one of 8 orientations
     const WAYS: [(i32, i32); 16] = [(1, 0), (2, 1), (1, 1), (1, 2), (0, 1), (-1, 2), (-1, 1), (-2, 1), (-1, 0), (-2, -1), (-1, -1), (-1, -2), (0, -1), (1, -2), (1, -1), (2, -1)];
     // the cost of a cell for a step along an orientation, by the ink in a square as wide as the curve there and
@@ -536,12 +555,21 @@ pub fn trace_between(img: &crate::PageImage, px_per_pt: f32, from: (f32, f32), t
                 _ => 20.0,
             };
             if ink(0) > 0.15 {
-                // on ink: a thin line (an arrow's, a grid's) fills little of a square as wide as the curve (the
-                // fullest of the square and the next ones along the way); and a little more off the middle of the
-                // stroke (a narrow square)
-                let here = ink(-1).max(ink(0)).max(ink(1));
-                let middle = sum.share(x * k, y * k, (r / 3).max(1));
-                gap.min(1.0 + 4.0 * (1.0 - (here / 0.5).min(1.0)) + (1.0 - (middle / 0.5).min(1.0)))
+                // on ink: a line thinner than the curve (an arrow's, a grid's) costs more by how much thinner it is
+                // across the way (its run of ink through the cell, square to the way: a grid line half as wide as
+                // the curve costs 5 times as much, so the path does not cut under a peak along it); and a little more
+                // off the middle of the stroke (a narrow square)
+                let (cx, cy) = (x * k, y * k);
+                let (px, py) = (-uy * 2.0, ux * 2.0);
+                let on = |t: f32| sum.share(cx + px * t, cy + py * t, 0) > 0.0;
+                let width = (-3..=3).map(|t| t as f32 * 0.5).filter(|&t| on(t)).min_by(|a, b| a.abs().total_cmp(&b.abs())).map_or(0.0, |t0| {
+                    let limit = 2.0 * stroke_px;
+                    let run = |dir: f32| (1..).map(|n| t0 + dir * n as f32 * 0.5).take_while(|&t| (t - t0).abs() <= limit && on(t)).count();
+                    (1 + run(1.0) + run(-1.0)) as f32 * 0.5
+                });
+                let thin = 1.0 - (width / (0.7 * stroke_px)).min(1.0);
+                let middle = sum.share(cx, cy, (r / 3).max(1));
+                gap.min(1.0 + 8.0 * thin + (1.0 - (middle / 0.5).min(1.0)))
             } else {
                 gap
             }
@@ -602,7 +630,7 @@ pub fn trace_between(img: &crate::PageImage, px_per_pt: f32, from: (f32, f32), t
             }
         }
     }
-    let Some(mut s) = end else { return Trace::default() };
+    let Some(mut s) = end else { return (Trace::default(), false) };
     let mut cells = vec![];
     loop {
         let cell = s / HEADS;
@@ -613,12 +641,13 @@ pub fn trace_between(img: &crate::PageImage, px_per_pt: f32, from: (f32, f32), t
         s = back[s] as usize;
     }
     cells.reverse();
+    let at_edge = cells.iter().any(|&(i, j, _)| i == 0 || j == 0 || i + 1 == w || j + 1 == h);
     // on paper (not a gap of a dashed curve) for more than 6 tenths of its length or for more than 8
     // points at a stretch (a gap of a dashed curve is shorter): the path left the line
     let on_paper: Vec<bool> = cells.iter().map(|&(i, j, d)| cost[(j * w + i) * 8 + d % 8] > 6.0).collect();
     let longest = on_paper.split(|&p| !p).map(<[bool]>::len).max().unwrap_or(0);
     if on_paper.iter().filter(|&&p| p).count() * 10 > cells.len() * 6 || longest as f32 * CELL > 8.0 {
-        return Trace::default();
+        return (Trace::default(), false);
     }
     // a sharp bend (more than 40 degrees between the chords 4 points before and after): the path went over from one
     // line to another at a crossing, the ends are on curves apart (a curve of a graph bends slowly)
@@ -630,7 +659,7 @@ pub fn trace_between(img: &crate::PageImage, px_per_pt: f32, from: (f32, f32), t
         let (u, v) = ((q.0 - p.0, q.1 - p.1), (r.0 - q.0, r.1 - q.1));
         let cos = (u.0 * v.0 + u.1 * v.1) / (u.0.hypot(u.1) * v.0.hypot(v.1)).max(1e-6);
         if cos < 40f32.to_radians().cos() {
-            return Trace::default();
+            return (Trace::default(), false);
         }
     }
     let mut path = pts;
@@ -642,7 +671,7 @@ pub fn trace_between(img: &crate::PageImage, px_per_pt: f32, from: (f32, f32), t
     if path.first().zip(path.last()).is_some_and(|(f, l)| f.0 > l.0) {
         path.reverse();
     }
-    Trace { path, merged: vec![], style_changes: vec![] }
+    (Trace { path, merged: vec![], style_changes: vec![] }, at_edge)
 }
 
 fn trace_full(img: &crate::PageImage, px_per_pt: f32, seed: (f32, f32), skip: &[crate::Rect], given: Colour, cut: bool) -> Trace {
@@ -1810,6 +1839,37 @@ mod tests {
         assert!(off * 20 < t.path.len(), "{off} of {} off the dashed curve: {:?}", t.path.len(), t.path.iter().find(|p| (p.1 - dashed(p.0)).abs() > 1.5));
         assert!(t.path.iter().all(|p| (p.1 - dashed(p.0)).abs() < 2.5), "on the solid line");
         assert!((t.path[0].1 - dashed(t.path[0].0)).abs() < 1.0, "started off the dashes at {:?}", t.path[0]);
+    }
+
+    #[test]
+    fn a_curve_between_two_ends_goes_over_its_peak_far_past_the_ends_not_along_a_grid_line_under_it() {
+        // a curve 1 point thick with its peak 49 points above its ends (past the first box searched, 25 points round
+        // the ends), and a grid line half a point thick crossing it below the peak (a shorter way between the ends)
+        let k = 2.0f32;
+        let (w, h) = (400usize, 300usize);
+        let mut rgba = vec![255u8; w * h * 4];
+        let mut put = |x: f32, y: f32| {
+            let (px, py) = ((x * k) as usize, (y * k) as usize);
+            if px < w && py < h {
+                rgba[(py * w + px) * 4..(py * w + px) * 4 + 3].copy_from_slice(&[0, 0, 0]);
+            }
+        };
+        let curve = |x: f32| 60.0 + 0.01 * (x - 100.0).powi(2);
+        let mut x = 20.0f32;
+        while x <= 180.0 {
+            for d in [-0.5f32, 0.0, 0.25] {
+                put(x, curve(x) + d);
+            }
+            x += 0.02;
+        }
+        for i in 0..720 {
+            put(10.0 + i as f32 * 0.25, 95.0);
+        }
+        let img = crate::PageImage { width: w, height: h, rgba };
+        let t = trace_between(&img, k, (30.0, curve(30.0)), (170.0, curve(170.0)), &[], Colour::Any);
+        assert!(!t.path.is_empty(), "no path");
+        assert!(t.path.iter().all(|p| (p.1 - curve(p.0)).abs() < 1.5), "off the curve at {:?}", t.path.iter().find(|p| (p.1 - curve(p.0)).abs() >= 1.5));
+        assert!(t.path.iter().any(|p| p.1 < 61.0), "not over the peak");
     }
 
     #[test]
