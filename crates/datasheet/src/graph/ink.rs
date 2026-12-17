@@ -298,3 +298,92 @@ pub(crate) fn line_ways(img: &crate::PageImage, k: f32, p: (f32, f32), colour: C
     let out: Vec<f32> = runs.into_iter().map(|r| r.1).collect();
     out.into_iter().map(|t| (t.cos(), t.sin())).collect()
 }
+
+/// The darkness of the page picture at page point `p` (0 paper, 255 black), between the pixels (bilinear).
+fn darkness(img: &crate::PageImage, k: f32, p: (f32, f32)) -> f32 {
+    let (x, y) = (p.0 * k - 0.5, p.1 * k - 0.5);
+    let (x0, y0) = (x.floor(), y.floor());
+    let (fx, fy) = (x - x0, y - y0);
+    let at = |xi: i64, yi: i64| -> f32 {
+        if xi < 0 || yi < 0 || xi as usize >= img.width || yi as usize >= img.height {
+            return 0.0;
+        }
+        let c = rgb(img, xi, yi);
+        // (a coloured line is as dark as it is far from the paper's white)
+        (255 - c.iter().copied().min().unwrap_or(255).min(lum(c))) as f32
+    };
+    let (xi, yi) = (x0 as i64, y0 as i64);
+    at(xi, yi) * (1.0 - fx) * (1.0 - fy) + at(xi + 1, yi) * fx * (1.0 - fy) + at(xi, yi + 1) * (1.0 - fx) * fy + at(xi + 1, yi + 1) * fx * fy
+}
+
+/// The centre line of a curve read off the picture, finer than its pixels (Steger's unbiased detector of curvilinear
+/// structures, 1998, across the line only): at each point of `path`, the darkness across the line (every eighth of a
+/// point, between pixels) is smoothed by the derivative of a Gaussian fitted to the line's width (sigma = width / 2√3,
+/// Steger's least for a bar-shaped line), and the point goes to where that crosses zero from rising to falling (the top
+/// of the line's profile), nearest where it was. Where the ink across is not one line of about the curve's `stroke` (a
+/// crossing, another curve touching it, a gap of a dashed curve), the point stays; no point moves more than half the
+/// stroke.
+pub(crate) fn centre_line(img: &crate::PageImage, k: f32, path: &[(f32, f32)], colour: Colour, stroke: f32) -> Vec<(f32, f32)> {
+    let n = path.len();
+    let ink = |q: (f32, f32)| ink_of(img, (q.0 * k).floor() as i64, (q.1 * k).floor() as i64, colour);
+    let step = 0.125f32;
+    let reach = stroke + 1.5;
+    let m = (reach / step) as i32;
+    (0..n)
+        .map(|i| {
+            let p = path[i];
+            let (a, b) = (path[i.saturating_sub(2)], path[(i + 2).min(n - 1)]);
+            let l = (b.0 - a.0).hypot(b.1 - a.1);
+            if l < 1e-3 {
+                return p;
+            }
+            let nrm = (-(b.1 - a.1) / l, (b.0 - a.0) / l);
+            let at = |t: f32| (p.0 + nrm.0 * t, p.1 + nrm.1 * t);
+            // the run of ink across through the point (within half a point of it)
+            let Some(c) = (0..=4).flat_map(|j| [j, -j]).map(|j| j as f32 * step).find(|&t| ink(at(t))) else { return p };
+            let (mut lo, mut hi) = (c, c);
+            while lo - step >= -reach && ink(at(lo - step)) {
+                lo -= step;
+            }
+            while hi + step <= reach && ink(at(hi + step)) {
+                hi += step;
+            }
+            let w = hi - lo + step;
+            if w > 1.8 * stroke + 0.5 || lo - step < -reach || hi + step > reach {
+                return p;
+            }
+            // the profile, the derivative of a Gaussian across it
+            let sigma = (w / (2.0 * 3f32.sqrt())).max(0.15);
+            // (only the line's own darkness: a grid line or another curve beside it would pull the top its way)
+            let prof: Vec<f32> = (-m..=m).map(|j| j as f32 * step).map(|t| if t >= lo - step && t <= hi + step { darkness(img, k, at(t)) } else { 0.0 }).collect();
+            let h = (3.0 * sigma / step).ceil() as i32;
+            let slope = |j: i32| -> f32 {
+                (-h..=h)
+                    .map(|d| {
+                        let x = d as f32 * step;
+                        let g = -x / (sigma * sigma) * (-x * x / (2.0 * sigma * sigma)).exp();
+                        prof.get((j - d + m) as usize).copied().unwrap_or(0.0) * g
+                    })
+                    .sum()
+            };
+            // the zero of the slope, rising to falling, between the run's ends, nearest the point
+            let (jl, jh) = ((lo / step).round() as i32, (hi / step).round() as i32);
+            let mut best: Option<f32> = None;
+            let mut prev = slope(jl - 1);
+            for j in jl..=jh {
+                let cur = slope(j);
+                if prev > 0.0 && cur <= 0.0 {
+                    let t = (j as f32 - 1.0 + prev / (prev - cur)) * step;
+                    if best.is_none_or(|b| t.abs() < b.abs()) {
+                        best = Some(t);
+                    }
+                }
+                prev = cur;
+            }
+            match best {
+                Some(t) if t.abs() <= 0.5 * stroke => at(t),
+                _ => p,
+            }
+        })
+        .collect()
+}

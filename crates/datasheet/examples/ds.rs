@@ -688,6 +688,39 @@ fn main() -> Result<(), String> {
                 println!("{v}\t{}", vals.iter().map(|x| format!("{x:.5}")).collect::<Vec<_>>().join("\t"));
             }
         }
+        // accuracy FILE [fig=N]: the curves read off the picture of each figure whose curves the PDF draws as lines,
+        // against those lines (`datasheet::accuracy`): one line a figure (tools/ds_compare.py accuracy reads them)
+        "accuracy" => {
+            let figs = ds.figures();
+            let only = arg(&args, "fig");
+            for f in &figs {
+                let n = datasheet::plot_read::figure_number(&f.caption);
+                if only.is_some_and(|o| n.as_deref() != Some(o)) {
+                    continue;
+                }
+                let Ok((_, _, plot)) = ds.read_figure_plot(f, datasheet::graph::Colour::Any, false) else { continue };
+                let truth = datasheet::accuracy::truth_curves(&ds.vector_curves(f.page, plot.frame), plot.frame);
+                if truth.is_empty() {
+                    continue;
+                }
+                let read: Vec<Vec<(f32, f32)>> = plot.curves.iter().map(|c| c.path.clone()).collect();
+                let a = datasheet::accuracy::measure(&truth, &read);
+                let cover = a.curves.iter().map(|c| c.cover).sum::<f32>() / a.curves.len() as f32;
+                let p95 = a.curves.iter().filter(|c| c.read.is_some()).map(|c| c.p95).fold(0.0, f32::max);
+                println!(
+                    "fig {}\tp.{}\ttruth {}\tread {}\tmatched {}\textra {}\tcover {:.3}\tmean {:.3}\tp95max {:.3}",
+                    n.as_deref().unwrap_or("?"),
+                    f.page + 1,
+                    truth.len(),
+                    read.len(),
+                    a.matched(),
+                    a.extra,
+                    cover,
+                    a.mean(),
+                    p95
+                );
+            }
+        }
         // curves FILE fig=N [noaxes] [points] [values] [nogrid=OUT.png] [overlay=OUT.png]: the plot read whole
         // (`datasheet::plot_curves::read_plot`): every curve, its ends in page points, dashed or not and its name, in
         // colours in the overlay

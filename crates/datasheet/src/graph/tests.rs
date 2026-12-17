@@ -531,3 +531,36 @@ mod reading_tests {
         assert_eq!(short(1234.6), "1235");
     }
 }
+
+/// A line 1.5 points wide drawn smooth (each pixel as grey as the share of it the line covers, as a PDF is drawn), its
+/// centre at a slant between the pixels: points laid 0.3 points off it (as reading the pixels puts them) go back to
+/// the centre within a twentieth of a point.
+#[test]
+fn the_centre_of_a_smooth_line_is_found_finer_than_its_pixels() {
+    let k = 4.0;
+    let (w, h) = (800usize, 400usize);
+    let centre = |x: f32| 50.37 + 0.13 * x;
+    let mut img = crate::PageImage { width: w, height: h, rgba: vec![255; w * h * 4] };
+    for py in 0..h {
+        for px in 0..w {
+            // the share of the pixel within 0.75 points of the line, by 4 by 4 samples
+            let mut on = 0;
+            for sy in 0..4 {
+                for sx in 0..4 {
+                    let (x, y) = ((px as f32 + (sx as f32 + 0.5) / 4.0) / k, (py as f32 + (sy as f32 + 0.5) / 4.0) / k);
+                    let d = (y - centre(x)).abs() / (1.0f32 + 0.13 * 0.13).sqrt();
+                    if d <= 0.75 && (20.0..=180.0).contains(&x) {
+                        on += 1;
+                    }
+                }
+            }
+            let v = 255 - (255 * on / 16) as u8;
+            let i = (py * w + px) * 4;
+            img.rgba[i..i + 3].copy_from_slice(&[v, v, v]);
+        }
+    }
+    let path: Vec<(f32, f32)> = (0..=100).map(|i| (40.0 + i as f32, centre(40.0 + i as f32) + 0.3)).collect();
+    let fine = centre_line(&img, k, &path, Colour::Any, 1.5);
+    let off = fine.iter().map(|p| (p.1 - centre(p.0)).abs() * (1.0f32 + 0.13 * 0.13).sqrt().recip()).fold(0.0f32, f32::max);
+    assert!(off < 0.05, "the farthest off the centre: {off}");
+}

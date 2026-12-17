@@ -75,7 +75,12 @@ pub fn plot_frame(img: &PageImage, px_per_pt: f32, area: Rect) -> Option<Rect> {
 
 /// The figure captioned "Figure N." (or "Fig. N"): `n` as printed ("33", "5a").
 pub fn figure<'a>(figures: &'a [crate::figures::Figure], n: &str) -> Option<&'a crate::figures::Figure> {
-    figures.iter().find(|f| f.caption.starts_with("Fig") && f.caption.split_whitespace().nth(1).map(|t| t.trim_end_matches(['.', ':'])) == Some(n))
+    figures.iter().find(|f| figure_number(&f.caption).as_deref() == Some(n))
+}
+
+/// The number of a caption "Figure N." / "Fig. N:" as printed ("33", "5a"); None for another caption.
+pub fn figure_number(caption: &str) -> Option<String> {
+    caption.starts_with("Fig").then(|| caption.split_whitespace().nth(1).map(|t| t.trim_end_matches(['.', ':']).to_string())).flatten()
 }
 
 /// The grid's lines across the plot `frame` (page points): the vertical ones (their x, left to right) or the horizontal

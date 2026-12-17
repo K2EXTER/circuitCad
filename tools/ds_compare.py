@@ -5,6 +5,9 @@ A snapshot holds, for each figure of FIGS:
   traces.txt              `ds trace` from page points of tools/ds_compare_cases.tsv: one click on a curve (follow) and
                           both ends given (between), each its points
   times.tsv               each run's time (the best of --repeat)
+  accuracy.tsv            (`accuracy NAME`) every figure of every PDF in microohm-meter/ whose curves the PDF draws as
+                          lines: `ds accuracy`, the curves read off the picture against those lines (how many matched,
+                          the share covered within 1 point, the mean distance there)
 
 Usage:
     python tools/ds_compare.py snapshot before     # build ds (release) from the working tree and run every case
@@ -12,12 +15,17 @@ Usage:
     python tools/ds_compare.py snapshot after
     python tools/ds_compare.py compare before after
     python tools/ds_compare.py cases               # write tools/ds_compare_cases.tsv again from the curves read now
+    python tools/ds_compare.py accuracy before     # how right the reading is, on the vector figures (some minutes)
+    ... change the code ...
+    python tools/ds_compare.py accuracy after
+    python tools/ds_compare.py compare before after   # also the accuracy, when both have it
 
 The PDFs are the user's own (microohm-meter/, not in git: makers' datasheets are not ours to hand on); a missing one is
 skipped with a note. Snapshots live in target/ds-compare/<name>/ (not in git); the exe is copied there before it runs,
 so the next build is not held up.
 """
 import argparse
+import concurrent.futures
 import difflib
 import os
 import shutil
@@ -146,12 +154,83 @@ def snapshot(args):
     print(f"snapshot in {dest}")
 
 
+def accuracy(args):
+    exe = build()
+    dest = os.path.join(OUT, args.name)
+    os.makedirs(dest, exist_ok=True)
+    mine = os.path.join(dest, "acc-" + os.path.basename(exe))
+    shutil.copy2(exe, mine)
+    pdfs = sorted(f for f in os.listdir(PDFS) if f.lower().endswith(".pdf"))
+
+    def one(pdf):
+        try:
+            r = subprocess.run([mine, "accuracy", os.path.join(PDFS, pdf)], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=args.timeout)
+            return pdf, [l for l in r.stdout.splitlines() if l.startswith("fig ")]
+        except subprocess.TimeoutExpired:
+            return pdf, ["# timed out"]
+
+    lines = []
+    t = time.perf_counter()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        for pdf, found in pool.map(one, pdfs):
+            lines += [f"{pdf}\t{l}" for l in found]
+            if found:
+                print(f"{pdf}: {len(found)} figure(s)")
+    os.remove(mine)
+    with open(os.path.join(dest, "accuracy.tsv"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+    print(summary(lines))
+    print(f"accuracy of {len(pdfs)} PDFs in {time.perf_counter() - t:.0f} s: {os.path.join(dest, 'accuracy.tsv')}")
+
+
+def acc_rows(lines):
+    rows = {}
+    for l in lines:
+        if "\t" not in l or "# timed out" in l:
+            continue
+        parts = l.split("\t")
+        key = f"{parts[0]} {parts[1]}"
+        rows[key] = {p.split(" ", 1)[0]: float(p.split(" ", 1)[1]) for p in parts[3:]}
+    return rows
+
+
+def summary(lines):
+    rows = acc_rows(lines)
+    if not rows:
+        return "no vector figures"
+    tot = lambda k: sum(r[k] for r in rows.values())
+    cover = sum(r["cover"] * r["truth"] for r in rows.values()) / max(tot("truth"), 1)
+    mean = sum(r["mean"] * r["truth"] for r in rows.values()) / max(tot("truth"), 1)
+    return f"{len(rows)} figures: {int(tot('truth'))} curves, matched {int(tot('matched'))}, extra {int(tot('extra'))}, covered {cover:.3f}, mean off {mean:.3f} pt"
+
+
+def compare_accuracy(a, b, lines_shown):
+    fa, fb = os.path.join(a, "accuracy.tsv"), os.path.join(b, "accuracy.tsv")
+    if not (os.path.exists(fa) and os.path.exists(fb)):
+        return True
+    la, lb = open(fa, encoding="utf-8").read().splitlines(), open(fb, encoding="utf-8").read().splitlines()
+    print(f"accuracy: {summary(la)}\n       -> {summary(lb)}")
+    ra, rb = acc_rows(la), acc_rows(lb)
+    shown = 0
+    for k in sorted(set(ra) & set(rb)):
+        x, y = ra[k], rb[k]
+        if x["matched"] != y["matched"] or x["extra"] != y["extra"] or abs(x["cover"] - y["cover"]) > 0.02 or abs(x["mean"] - y["mean"]) > 0.02:
+            if shown < lines_shown:
+                print(f"  {k}: matched {int(x['matched'])}->{int(y['matched'])} of {int(y['truth'])}, extra {int(x['extra'])}->{int(y['extra'])}, cover {x['cover']:.3f}->{y['cover']:.3f}, mean {x['mean']:.3f}->{y['mean']:.3f}")
+            shown += 1
+    if shown > lines_shown:
+        print(f"  ... {shown - lines_shown} more figures changed")
+    for k in sorted(set(ra) ^ set(rb)):
+        print(f"  {k}: only in {'before' if k in ra else 'after'}")
+    return la == lb
+
+
 def compare(args):
     a, b = os.path.join(OUT, args.a), os.path.join(OUT, args.b)
     same = True
     expected = {f"curves_{p[:-4]}_{f}.txt": n for p, f, n in FIGS}
     for name in sorted(set(os.listdir(a)) | set(os.listdir(b))):
-        if name == "times.tsv":
+        if name in ("times.tsv", "accuracy.tsv"):
             continue
         ta = open(os.path.join(a, name), encoding="utf-8").read() if os.path.exists(os.path.join(a, name)) else ""
         tb = open(os.path.join(b, name), encoding="utf-8").read() if os.path.exists(os.path.join(b, name)) else ""
@@ -177,6 +256,7 @@ def compare(args):
     for k in ta:
         if k in tb and float(tb[k]) > float(ta[k]) * (1 + args.time_share) and float(tb[k]) - float(ta[k]) > 0.05:
             print(f"  slower: {k} {float(ta[k]):.2f} -> {float(tb[k]):.2f} s")
+    same = compare_accuracy(a, b, args.lines) and same
     print("same answers" if same else "answers changed")
     return 0 if same else 1
 
@@ -193,11 +273,17 @@ def main():
     c.add_argument("--lines", type=int, default=20, help="diff lines shown per file (default 20)")
     c.add_argument("--time-share", type=float, default=0.3, help="report a case slower by more than this share (0.3)")
     sub.add_parser("cases")
+    x = sub.add_parser("accuracy")
+    x.add_argument("name")
+    x.add_argument("--jobs", type=int, default=4, help="PDFs at once (default 4)")
+    x.add_argument("--timeout", type=float, default=600, help="seconds a PDF may take (default 600)")
     args = ap.parse_args()
     if args.cmd == "snapshot":
         snapshot(args)
     elif args.cmd == "compare":
         sys.exit(compare(args))
+    elif args.cmd == "accuracy":
+        accuracy(args)
     else:
         cases(args)
 

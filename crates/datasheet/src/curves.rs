@@ -35,11 +35,13 @@ pub fn all_curves(img: &crate::PageImage, k: f32, frame: Rect, skip: &[Rect], co
     let Some((_, stroke)) = runs_and_stroke(img, k, frame, skip, colour, places.as_ref()) else { return vec![] };
     let mut grid: Vec<f32> = crate::gridmask::grid_bands(img, k, frame, places.as_ref()).iter().map(|&(_, a, b)| (b - a - 1) as f32 / k).collect();
     grid.sort_by(f32::total_cmp);
+    // each curve's centre line then finer than the pixels (graph::centre_line), on the picture it was read on
+    let fine = |curves: Vec<Curve>, pic: &crate::PageImage| curves.into_iter().map(|c| Curve { path: graph::centre_line(pic, k, &c.path, colour, stroke), ..c }).collect();
     if grid.get(grid.len() / 2).is_some_and(|&g| g >= 0.4 * stroke) {
         let clean = crate::gridmask::without_grid(img, k, frame, colour, places.as_ref());
-        curves_on(&clean, img, k, frame, skip, colour, places.as_ref())
+        fine(curves_on(&clean, img, k, frame, skip, colour, places.as_ref()), &clean)
     } else {
-        curves_on(img, img, k, frame, skip, colour, places.as_ref())
+        fine(curves_on(img, img, k, frame, skip, colour, places.as_ref()), img)
     }
 }
 

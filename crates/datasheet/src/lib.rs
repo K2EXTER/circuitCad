@@ -19,6 +19,7 @@ pub mod curves;
 pub mod gridmask;
 pub mod curve_names;
 pub mod plot_curves;
+pub mod accuracy;
 #[cfg(test)]
 mod testpic;
 pub mod figures;
