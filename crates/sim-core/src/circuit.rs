@@ -73,7 +73,8 @@ impl Default for DiodeModel {
 pub struct MosModel {
     /// Transconductance parameter in A/V^2 (includes W/L).
     pub kp: f64,
-    /// Threshold voltage; only the magnitude is used (PMOS files carry a negative value).
+    /// Threshold voltage as SPICE writes it: positive for an enhancement NMOS, negative for an enhancement PMOS. The other sign is
+    /// a depletion device (an NMOS with VTO < 0 conducts at VGS = 0: the drift region of the 600 V MOSFETs, `part_lib::mosfet`).
     pub vto: f64,
     pub lambda: f64,
     pub pmos: bool,
@@ -92,6 +93,13 @@ pub struct MosModel {
     /// Flicker (1/f) noise, SPICE `KF` and `AF`: a current noise `KF · |I|^AF / f` (A²/Hz) of the drain current, beside the channel's thermal noise. 0 = none.
     pub kf: f64,
     pub af: f64,
+}
+
+impl MosModel {
+    /// The threshold in the n-channel orientation the device equations use (a JFET's pinch-off voltage as written).
+    pub fn vt_n(&self) -> f64 {
+        if self.pmos && !self.jfet { -self.vto } else { self.vto }
+    }
 }
 
 impl Default for MosModel {

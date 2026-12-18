@@ -1,3 +1,4 @@
+//! (Here in sch-core so that the parts made from a data sheet table (part-lib) can carry their fitted stages; `sim_core` re-exports it.)
 //! Transient heat resistance (Zth): how hot a part gets a time `t` after a power step, as a sum of first-order stages (the Foster form
 //! data sheets fit their curves with): `Zth(t) = Σ R (1 − e^(−t/τ))`, `R` in K/W and `τ` in s. A single stage (θ with one heat capacity)
 //! gets the peak of a short pulse wrong: the junction warms within milliseconds, the case and the board in seconds.

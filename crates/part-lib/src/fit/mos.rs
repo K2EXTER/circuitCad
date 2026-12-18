@@ -41,6 +41,11 @@ pub struct MosSpec {
     /// with temperature coefficients, fitted so that the whole RDS(on) rises as the curve does.
     #[serde(default)]
     pub rds_temp: Option<RdsTemp>,
+    /// A high-voltage MOSFET whose transfer curve levels off (PANJIT's 600 V parts: about 1.9 A at any gate voltage above 8 V for
+    /// the 1 A die): the drift region is a depletion MOSFET `MJ` in series with the drain, its gate on its own source, which
+    /// carries at most KPJ·VJ²/2 and is a resistance 1 / (KPJ·VJ) at small currents. It takes the place of RD.
+    #[serde(default)]
+    pub drift: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -61,6 +66,9 @@ struct Chan {
     vto: f64,
     rd: f64,
     rs: f64,
+    /// The drift region (`MosSpec::drift`): its pinch-off voltage VJ (V, > 0) and KPJ (A/V²); 0 without one.
+    vj: f64,
+    kpj: f64,
 }
 
 /// RDS(on) at `temp` °C as the simulator makes it (`sim_core::temperature`: KP ∝ T^-1.5, the threshold 2 mV/°C
@@ -70,7 +78,54 @@ fn rds_at(c: Chan, (tc1, tc2): (f64, f64), temp: f64, vgs: f64, i: f64) -> f64 {
     let kp = c.kp * ((temp + 273.15) / 300.15).powf(-1.5);
     let vto = (c.vto - 0.002 * d).max(0.05);
     let k = (1.0 + tc1 * d + tc2 * d * d).max(0.01);
+    if c.kpj > 0.0 {
+        let kpj = c.kpj * ((temp + 273.15) / 300.15).powf(-1.5);
+        // the drift region's threshold -VJ falls as any: its pinch-off VJ grows
+        let vj = c.vj + 0.002 * d;
+        return rds_drift(kp, vto, c.rs * k, kpj, vj, vgs, i);
+    }
     rds_rs(kp, vto, c.rd * k, c.rs * k, vgs, i)
+}
+
+/// The voltage the drift region (a depletion MOSFET with its gate on its source) needs to carry `i`: at its saturation current
+/// KPJ·VJ²/2 and above, VJ.
+fn v_drift(kpj: f64, vj: f64, i: f64) -> f64 {
+    let under = vj * vj - 2.0 * i / kpj;
+    if under <= 0.0 { vj } else { vj - under.sqrt() }
+}
+
+/// The channel's voltage to carry `i` at the gate voltage `vg` (its own gate to source): in the linear region, or the overdrive
+/// when it must saturate. Infinite when it cannot carry `i`.
+fn v_channel(kp: f64, vto: f64, vg: f64, i: f64) -> f64 {
+    let vov = vg - vto;
+    if vov <= 0.0 || 0.5 * kp * vov * vov < i {
+        return f64::INFINITY;
+    }
+    brentq(|v| id(kp, vto, vg, v) - i, 1e-12, vov).unwrap_or(vov)
+}
+
+/// The voltage the drift region, the channel and RS together need to carry `i`.
+fn v_need(kp: f64, vto: f64, rs: f64, kpj: f64, vj: f64, vgs: f64, i: f64) -> f64 {
+    v_drift(kpj, vj, i) + i * rs + v_channel(kp, vto, vgs - i * rs, i)
+}
+
+/// The drain current at `vgs`, `vds` with the drift region in series: the smaller of what the channel (with RS) and the drift region
+/// can carry, or less when `vds` is not enough to carry that.
+fn id_drift(kp: f64, vto: f64, rs: f64, kpj: f64, vj: f64, vgs: f64, vds: f64) -> f64 {
+    let imax = isat(kp, vto, rs, vgs).min(0.5 * kpj * vj * vj) * (1.0 - 1e-9);
+    if imax <= 0.0 {
+        return 0.0;
+    }
+    if v_need(kp, vto, rs, kpj, vj, vgs, imax) <= vds {
+        return imax;
+    }
+    brentq(|i| v_need(kp, vto, rs, kpj, vj, vgs, i) - vds, 1e-15, imax).unwrap_or(imax)
+}
+
+/// VDS / ID with the drift region in series; 1e6 when the part cannot carry `i` at this gate voltage.
+fn rds_drift(kp: f64, vto: f64, rs: f64, kpj: f64, vj: f64, vgs: f64, i: f64) -> f64 {
+    let v = v_need(kp, vto, rs, kpj, vj, vgs, i);
+    if v.is_finite() && i < 0.5 * kpj * vj * vj { v / i } else { 1e6 }
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -162,7 +217,7 @@ pub(super) fn objective(p: &MosSpec, text: &str) -> Option<f64> {
         sum += tr.points.iter().map(|[vgs, i]| ln2(isat(kp, vto, rs, *vgs).max(1e-12), *i)).sum::<f64>();
     }
     if let (Some(rt), Some(tc)) = (&p.rds_temp, tc) {
-        let c = Chan { kp, vto, rd, rs };
+        let c = Chan { kp, vto, rd, rs, vj: 0.0, kpj: 0.0 };
         let ratio = |t: f64| rds_at(c, tc, t, rt.vgs, rt.id) / rds_at(c, tc, 25.0, rt.vgs, rt.id);
         sum += rt.points.iter().map(|[t, k]| ln2(ratio(*t), *k)).sum::<f64>();
     }
@@ -171,7 +226,9 @@ pub(super) fn objective(p: &MosSpec, text: &str) -> Option<f64> {
 
 pub fn fit(p: &MosSpec) -> Result<Out, String> {
     let (out, chan) = match &p.transfer {
+        Some(tr) if p.drift => fit_drift(p, tr)?,
         Some(tr) => fit_transfer(p, tr)?,
+        None if p.drift => return Err("ドリフト層 (drift) の当てはめには伝達特性 (transfer) の点が要ります".into()),
         None => fit_table(p)?,
     };
     let out = match &p.rds_temp {
@@ -230,7 +287,7 @@ fn with_tempco(p: &MosSpec, rt: &RdsTemp, c: Chan, (text, mut limits, mut rows, 
     if rt.points.is_empty() || rt.points.iter().any(|[t, k]| !(t.is_finite() && *k > 0.0)) || !(rt.vgs > 0.0 && rt.id > 0.0) {
         return Err("オン抵抗の温度変化 (rds_temp) は、温度と 25 °C に対する比 (正の数) の点、ゲート電圧と電流 (大きさ) で書いてください".into());
     }
-    if c.rd + c.rs < 1e-9 {
+    if c.rd + c.rs < 1e-9 && c.kpj <= 0.0 {
         return Err("直列抵抗 RD・RS が 0 なので、温度係数を付けられません (オン抵抗を 2 点以上入れてください)".into());
     }
     let ratio = |tc: (f64, f64), t: f64| rds_at(c, tc, t, rt.vgs, rt.id) / rds_at(c, tc, 25.0, rt.vgs, rt.id);
@@ -244,6 +301,7 @@ fn with_tempco(p: &MosSpec, rt: &RdsTemp, c: Chan, (text, mut limits, mut rows, 
     // RD and RS leave the model for the resistors
     let model = model.split(' ').filter(|w| !w.starts_with("RD=") && !w.starts_with("RS=")).collect::<Vec<_>>().join(" ");
     let tcs = format!("TC1={} TC2={}", g(tc.0, 4), g(tc.1, 4));
+    let text_drift = (c.kpj > 0.0).then(|| drift_text(p, c, Some(tc)));
     let mut lines = vec![format!(".subckt {name} d g s")];
     let (dn, sn) = (if c.rd > 1e-9 { "di" } else { "d" }, if c.rs > 1e-9 { "si" } else { "s" });
     if c.rd > 1e-9 {
@@ -256,6 +314,10 @@ fn with_tempco(p: &MosSpec, rt: &RdsTemp, c: Chan, (text, mut limits, mut rows, 
     lines.push(format!("M1 {dn} g {sn} {sn} MCH"));
     lines.push(model);
     lines.push(format!(".ends {name}"));
+    let lines = match text_drift {
+        Some(t) => vec![t],
+        None => lines,
+    };
     for [t, k] in &rt.points {
         rows.push(row("RDS(on) の温度", format!("Tj = {} °C、VGS = {} V、ID = {} (25 °C との比)", g(*t, 4), g(rt.vgs, 4), amps(rt.id)), *k, ratio(tc, *t), ""));
     }
@@ -340,7 +402,7 @@ fn fit_table(p: &MosSpec) -> Result<(Out, Chan), String> {
     for r in rows.iter().filter(|r| r.item == "RDS(on)" && r.error_pct().abs() > 5.0) {
         notes.push(format!("RDS(on) が {} で {:+.1}% ずれています。レベル1 + RD の形では、ゲート電圧ごとの差を全部は追えません", r.at, r.error_pct()));
     }
-    Ok(((text, limits, rows, notes), Chan { kp, vto, rd, rs: 0.0 }))
+    Ok(((text, limits, rows, notes), Chan { kp, vto, rd, rs: 0.0, vj: 0.0, kpj: 0.0 }))
 }
 
 /// KP, RD, VTO and RS from the transfer curve and the on resistances (a data sheet with no typ threshold).
@@ -415,6 +477,106 @@ fn fit_transfer(p: &MosSpec, tr: &Transfer) -> Result<(Out, Chan), String> {
     {
         notes.push(format!("しきい値が表の範囲 ({}〜{} V) の外の {:.2} V になりました。伝達特性の小さい電流の点を足すと近づきます", g(lo, 4), g(hi, 4), r.model));
     }
-    Ok(((text, limits, rows, notes), Chan { kp, vto, rd: if rd < 1e-9 { 0.0 } else { rd }, rs: if rs < 1e-9 { 0.0 } else { rs } }))
+    Ok(((text, limits, rows, notes), Chan { kp, vto, rd: if rd < 1e-9 { 0.0 } else { rd }, rs: if rs < 1e-9 { 0.0 } else { rs }, vj: 0.0, kpj: 0.0 }))
 }
 
+
+/// The model with the drift region as `.subckt NAME d g s`: `MJ` (the drift region, `MDRIFT`), the channel `M1` and `RS1` (with
+/// the temperature coefficients `tc` when given).
+fn drift_text(p: &MosSpec, c: Chan, tc: Option<(f64, f64)>) -> String {
+    let name = &p.common.name;
+    let Caps { ciss, crss, .. } = p.caps;
+    let tcs = tc.map(|t| format!(" TC1={} TC2={}", g(t.0, 4), g(t.1, 4))).unwrap_or_default();
+    let mut lines = vec![format!(".subckt {name} d g s"), "MJ d di di di MDRIFT".into()];
+    if c.rs > 1e-9 {
+        lines.push(format!("RS1 si s {}{tcs}", g(c.rs, 4)));
+        lines.push("M1 di g si si MCH".into());
+    } else {
+        lines.push("M1 di g s s MCH".into());
+    }
+    lines.push(format!(".model MDRIFT NMOS(VTO={} KP={})", g(-c.vj, 4), g(c.kpj, 4)));
+    lines.push(format!(".model MCH NMOS(VTO={} KP={} CGS={} CGD={})", g(c.vto, 4), g(c.kp, 4), g(ciss - crss, 4), g(crss, 4)));
+    lines.push(format!(".ends {name}"));
+    lines.join("\n")
+}
+
+/// The channel (KP, VTO, RS) and the drift region (VJ, KPJ) fitted together to the transfer curve and the on resistances
+/// (`MosSpec::drift`).
+fn fit_drift(p: &MosSpec, tr: &Transfer) -> Result<(Out, Chan), String> {
+    if tr.points.len() < 4 || p.rds.is_empty() {
+        return Err("ドリフト層つきの当てはめには、伝達特性の点を 4 点以上 (頭打ちの所も) と、オン抵抗 RDS(on) を 1 点以上入れてください".into());
+    }
+    if p.pch {
+        return Err("ドリフト層 (drift) は N チャネルだけです".into());
+    }
+    if tr.points.iter().any(|[v, i]| !(*v > 0.0 && *i > 0.0)) || p.rds.iter().any(|[v, i, r]| !(*v > 0.0 && *i > 0.0 && *r > 0.0)) {
+        return Err("伝達特性とオン抵抗は大きさ (正の数) で書いてください".into());
+    }
+    let e = |v: f64| 10f64.powf(v);
+    let rmin = p.rds.iter().map(|r| r[2]).fold(f64::INFINITY, f64::min);
+    // RS is kept to 6 % of the on resistance or more: the on resistance's rise with temperature beyond the drift region's own
+    // (KPJ ∝ T^-1.5) is RS's temperature coefficient (`with_tempco`), and a fit with RS at 0 had none to give it (PJx10NA60: 1.83
+    // times at 150 °C where the data sheet has 2.40)
+    let rs_of = |v: f64| rmin * (0.06 + e(v));
+    let res = |x: &[f64]| -> Vec<f64> {
+        let (kp, vto, rs, vj, kpj) = (e(x[0]), x[1], rs_of(x[2]), e(x[3]), e(x[4]));
+        let mut r: Vec<f64> = p.rds.iter().map(|[vgs, i, r]| 2.0 * (rds_drift(kp, vto, rs, kpj, vj, *vgs, *i) / r).ln()).collect();
+        r.extend(tr.points.iter().map(|[vgs, i]| (id_drift(kp, vto, rs, kpj, vj, *vgs, tr.vds).max(1e-12) / i).ln()));
+        r
+    };
+    // start: the square law through the two lowest points, the drift region carrying a little more than the highest point and
+    // most of the smallest on resistance
+    let mut pts = tr.points.clone();
+    pts.sort_by(|a, b| a[0].total_cmp(&b[0]));
+    let ([v1, i1], [v2, i2]) = (pts[0], pts[1]);
+    let s = (i2.sqrt() - i1.sqrt()) / (v2 - v1);
+    let vto0 = v1 - i1.sqrt() / s;
+    let itop = pts.iter().map(|q| q[1]).fold(0.0, f64::max) * 1.05;
+    let rj = 0.8 * rmin;
+    let vj0 = 2.0 * itop * rj;
+    let mut best: Option<(Vec<f64>, f64)> = None;
+    for kp_k in [1.0, 4.0, 16.0] {
+        let x = levenberg_marquardt(&res, &[(2.0 * s * s * kp_k).log10(), vto0, -2.0, vj0.log10(), (1.0 / (rj * vj0)).log10()]);
+        let cost: f64 = res(&x).iter().map(|v| v * v).sum();
+        if best.as_ref().is_none_or(|b| cost < b.1) {
+            best = Some((x, cost));
+        }
+    }
+    let x = best.map(|b| b.0).ok_or("当てはめられませんでした")?;
+    let (kp, vto, rs, vj, kpj) = (e(x[0]), x[1], rs_of(x[2]), e(x[3]), e(x[4]));
+    let c = Chan { kp, vto, rd: 0.0, rs, vj, kpj };
+    let text = drift_text(p, c, None);
+    let Caps { ciss, crss, .. } = p.caps;
+    let limits = vec![
+        format!("データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: {}。", p.common.source),
+        format!(
+            "レベル1 (2乗則) のチャネルとソースの直列抵抗 RS に、ドレイン側のドリフト層 (ゲートを自分のソースにつないだデプレッションの MOSFET。小さい電流では抵抗 {}、流せる電流は最大 {}) を足し、{} ({} 点。頭打ちの所も) とオン抵抗 RDS(on) ({} 点) に合わせました。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+            format!("{} Ω", g(1.0 / (kpj * vj), 3)),
+            amps(0.5 * kpj * vj * vj),
+            tr.at,
+            tr.points.len(),
+            p.rds.len()
+        ),
+        "扱わないもの: ボディダイオード (ソースからドレインへの逆向きのダイオード)、出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、温度によるオン抵抗の増加、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。".into(),
+        LAST_WORD.into(),
+    ];
+    let mut rows: Vec<Row> = vec![];
+    if let Some([lo, hi, ith]) = p.vth_range {
+        let mut r = row("VGS(th)", format!("ID = {} (VDS = VGS。表は min {}〜max {} V)", amps(ith), g(lo, 4), g(hi, 4)), (lo + hi) / 2.0, vto + (2.0 * ith / kp).sqrt() + ith * rs, "V");
+        r.compare_only = true;
+        rows.push(r);
+    }
+    for [vgs, i] in &pts {
+        rows.push(row("ID", format!("VGS = {} V、VDS = {} V", g(*vgs, 4), g(tr.vds, 4)), *i, id_drift(kp, vto, rs, kpj, vj, *vgs, tr.vds), "A"));
+    }
+    for [vgs, i, r] in &p.rds {
+        rows.push(row("RDS(on)", format!("VGS = {} V、ID = {}", g(*vgs, 4), amps(*i)), *r, rds_drift(kp, vto, rs, kpj, vj, *vgs, *i), "Ω"));
+    }
+    rows.push(row("Ciss", "VGS = 0".into(), ciss, ciss, "F"));
+    rows.push(row("Crss", "VGS = 0".into(), crss, crss, "F"));
+    let mut notes = vec![];
+    for r in rows.iter().filter(|r| !r.compare_only && (r.item == "RDS(on)" || r.item == "ID") && r.error_pct().abs() > 15.0) {
+        notes.push(format!("{} が {} で {:+.0}% ずれています", r.item, r.at, r.error_pct()));
+    }
+    Ok(((text, limits, rows, notes), c))
+}

@@ -9,7 +9,7 @@ mod ac;
 pub mod misuse;
 pub mod system;
 pub mod model_meas;
-mod zth;
+use sch_core::zth;
 mod chain;
 mod circuit;
 mod coverage;

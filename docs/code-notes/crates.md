@@ -92,6 +92,7 @@ CLAUDE.md のクレートの表にあった、ファイルごとの説明。CLAU
 - ファームのビルドと書き込み (外部のツールを呼ぶ。W4) `firmware.rs`
 - 回路図を整える (信号は左から右・電源は上・GND は下) `tidy.rs`
 - 記号の線と円 (app と web が描く) `symbol_shapes.rs`・ライブラリ部品の標準の記号 `glyphs.rs`
+- 過渡熱抵抗の曲線を Foster の段に `zth.rs` (`fit_foster`・`zth_at`。sim-core が再公開し、part-lib の MOSFET の表も使う)
 - ユニバーサル基板専用の並べ方 (部品を近くに・裏の線を縦横に・表の線で飛ぶ) `perfboard.rs`(試す流れと選び方。`perfboard/` に部品の形 `shape`・要件 `wants`・置き方 `place`・二次配置法 + SimPL の広げ方 `simpl`・焼きなまし `anneal`・裏のチップ `back`・川 `river`・配線 `route`・引いたあと 1 ネットずつ引き直して短く `reroute`・並べたあとの線 (面・自動配線・足した部品) `wires`・先に固定する部品 `lock`)
 - 電線の区間ごとの電流 (動く点。画面は `app/flow_dots.rs`) `flow.rs`
 - スイッチの接点の動き (閉じる・開く・ばたつき。過渡解析で。CLI `contact`) `contact.rs`

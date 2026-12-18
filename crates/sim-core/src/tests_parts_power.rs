@@ -1345,3 +1345,53 @@ fn esd_arrays_clamp_a_line_and_leave_a_signal_alone() {
         assert!((-1.6..-0.5).contains(&vio), "{name} at -5 V: {vio} V");
     }
 }
+
+/// The 600 V MOSFETs made from PANJIT's tables (`part_lib::mosfet`), as the simulator runs them: the 1 A die (PJD1NA60A) carries
+/// its on resistance at 10 V on the gate, levels off near the data sheet's 1.9 A however hard it is driven (the drift region: the
+/// current of a shoot-through), its on resistance about doubles at 150 °C as the data sheet's curve, and its body diode
+/// conducts from source to drain.
+#[test]
+fn the_pjd1na60a_levels_off_near_its_data_sheet_current_and_doubles_its_on_resistance_hot() {
+    let def = part_lib::mosfet::bundled_parts().iter().find(|p| p.name == "PJD1NA60A").expect("no PJD1NA60A").clone();
+    // the drain from `vd` through 1 mohm (the current), the gate at `vg`
+    let circuit = |vg: f64, vd: f64| {
+        let mut c = Circuit::new();
+        vs(&mut c, "VD", "dd", "0", vd);
+        res(&mut c, "RI", "dd", "d", 1e-3);
+        vs(&mut c, "VG", "g", "0", vg);
+        place(&mut c, &def, "Q1", &[("2", "d"), ("1", "g"), ("3", "0")]);
+        c
+    };
+    let id = |c: &Circuit| {
+        let r = dc_op(c).unwrap();
+        (v(&r, "dd") - v(&r, "d")) / 1e-3
+    };
+    // on: 0.5 A (100 V through 193 ohm) at 10 V on the gate is 7.2 ohm (typ), as the data sheet measures it
+    let r_on_at = |temp: f64| {
+        let mut c = Circuit::new();
+        vs(&mut c, "VD", "dd", "0", 100.0);
+        res(&mut c, "RL", "dd", "d", 193.0);
+        vs(&mut c, "VG", "g", "0", 10.0);
+        place(&mut c, &def, "Q1", &[("2", "d"), ("1", "g"), ("3", "0")]);
+        let r = dc_op(&c.at_temperature(temp)).unwrap();
+        let vds = v(&r, "d");
+        vds / ((100.0 - vds) / 193.0)
+    };
+    let r_on = r_on_at(25.0);
+    assert!((r_on - 7.2).abs() < 0.3, "RDS(on) {r_on} ohm");
+    // saturation at 30 V: the curve's 1.87 A at 8 V and 1.91 A at 9 V, and no more at 15 V
+    for vg in [8.0, 9.0, 15.0] {
+        let i = id(&circuit(vg, 30.0));
+        assert!((1.7..2.05).contains(&i), "VGS {vg} V: {i} A");
+    }
+    // hot: 2.09 times at 150 °C
+    let hot = r_on_at(150.0);
+    assert!((hot / r_on - 2.09).abs() < 0.12, "RDS(on) at 150 °C {hot} ohm ({}×)", hot / r_on);
+    // the body diode: 0.84 V at 0.62 A (the data sheet's curve)
+    let mut c = Circuit::new();
+    vs(&mut c, "VS", "s", "0", 5.0);
+    res(&mut c, "R", "s", "q", (5.0 - 0.84) / 0.624);
+    place(&mut c, &def, "Q1", &[("2", "0"), ("1", "q"), ("3", "q")]);
+    let vf = v(&dc_op(&c).unwrap(), "q");
+    assert!((vf - 0.84).abs() < 0.05, "VSD {vf} V");
+}

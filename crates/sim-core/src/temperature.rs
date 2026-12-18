@@ -72,8 +72,11 @@ fn retemper(e: &mut Element, temp_c: f64, tcs: &[(String, f64, f64)]) {
         }
         Element::Mosfet { model, .. } if !model.jfet => {
             model.kp *= ratio.powf(-1.5);
+            // the threshold falls 2 mV/°C in the n-channel orientation; an enhancement device stays one
             let shrink = 0.002 * (temp_c - T_NOM_C);
-            model.vto = model.vto.signum() * (model.vto.abs() - shrink).max(0.05);
+            let vt = model.vt_n();
+            let vt = if vt > 0.0 { (vt - shrink).max(0.05) } else { vt - shrink };
+            model.vto = if model.pmos { -vt } else { vt };
         }
         Element::BSource { expr, .. } => *expr = expr.at_temperature(temp_c),
         Element::ChargeCap { q, .. } => *q = q.at_temperature(temp_c),
