@@ -1,0 +1,3397 @@
+{
+  "version": 1,
+  "schematic": {
+    "components": [
+      {
+        "custom": null,
+        "footprint": "PinHeader_1x2_PM",
+        "kind": "VSource",
+        "pos": [
+          10,
+          57
+        ],
+        "refdes": "V1",
+        "rot": 0,
+        "value": "100"
+      },
+      {
+        "custom": {
+          "glyph": "nmos",
+          "name": "PJD1NA60A",
+          "pins": [
+            {
+              "name": "G",
+              "number": "1",
+              "side": "left"
+            },
+            {
+              "name": "D",
+              "number": "2",
+              "side": "top"
+            },
+            {
+              "name": "S",
+              "number": "3",
+              "side": "bottom"
+            }
+          ],
+          "prefix": "Q",
+          "ratings": {
+            "derate_from": 25.0,
+            "i_max": 1.0,
+            "p_max": 28.0,
+            "rows": [
+              {
+                "condition": "VDS = VGS、ID = 250 µA",
+                "name": "しきい値電圧 VGS(th)",
+                "value": "2〜4 V (typ 3.3 V)"
+              },
+              {
+                "condition": "VGS = 10 V、ID = 0.5 A",
+                "name": "オン抵抗 RDS(on)",
+                "value": "7.9 Ω (最大)、7.2 Ω (typ)"
+              },
+              {
+                "name": "パルスのドレイン電流 IDM",
+                "value": "4 A"
+              },
+              {
+                "condition": "ケースが 25 ℃ のとき (放熱しないと ずっと小さい)",
+                "name": "損失 PD",
+                "value": "28 W"
+              },
+              {
+                "condition": "単発",
+                "name": "アバランシェのエネルギー EAS",
+                "value": "52 mJ"
+              },
+              {
+                "name": "熱抵抗 θJC / θJA",
+                "value": "4.46 ℃/W / 110 ℃/W"
+              },
+              {
+                "condition": "Fig.13 (PJD の単発のパルス、RθJC = 4.46 °C/W で割った値) から",
+                "name": "過渡熱抵抗 Zth",
+                "value": "4 段"
+              },
+              {
+                "condition": "VGS = 10 V",
+                "name": "ゲートの電荷 Qg",
+                "value": "3.1 nC (typ)"
+              },
+              {
+                "condition": "IS = 1 A",
+                "name": "ダイオードの順電圧 VSD",
+                "value": "1.4 V (最大)"
+              },
+              {
+                "name": "ダイオードの逆回復 trr / Qrr",
+                "value": "190 ns / 0.53 µC (typ)"
+              },
+              {
+                "name": "ゲートの電圧",
+                "value": "±30 V まで"
+              },
+              {
+                "name": "接合部の温度",
+                "value": "-55〜+150 ℃"
+              },
+              {
+                "name": "捺印",
+                "value": "D1NA60A"
+              }
+            ],
+            "t_max": 150.0,
+            "theta_ja": 110.0,
+            "theta_jc": 4.46,
+            "v_max": 600.0,
+            "zth": [
+              [
+                0.06368913970937795,
+                5.574797973223736e-06
+              ],
+              [
+                0.2615039735656102,
+                0.0007413267823314163
+              ],
+              [
+                2.050152670526018,
+                0.02312579348940186
+              ],
+              [
+                1.8328154795861904,
+                0.5184704255655437
+              ]
+            ]
+          },
+          "sim": {
+            "element": "",
+            "kind": "subckt",
+            "limits": [
+              "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: PANJIT PJx1NA60A データシート (REV.03, 2018-08-30)。",
+              "レベル1 (2乗則) のチャネルとソースの直列抵抗 RS に、ドレイン側のドリフト層 (ゲートを自分のソースにつないだデプレッションの MOSFET。小さい電流では抵抗 6.09 Ω、流せる電流は最大 1.851 A) を足し、Fig.2 (伝達特性、VDS = 30 V) の 25 °C (8 点。頭打ちの所も) とオン抵抗 RDS(on) (1 点) に合わせました。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+              "ボディダイオード: Fig.6 (ソース・ドレイン間ダイオードの順方向) の 25 °C の 7 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+              "温度: Fig.4 (オン抵抗の温度変化、VGS = 10 V、ID = 0.5 A) の 8 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.0271/°C、TC2 = 0.000164/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+              "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+              "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。",
+              "熱: θJC 4.46 ℃/W と、Fig.13 (PJD の単発のパルス、RθJC = 4.46 °C/W で割った値) を 4 段にした過渡熱抵抗。過渡解析の定格の確認は、これで接合部の温度を見積もります (データシートの単発のパルスの曲線。繰り返しのパルスは段の足し合わせで)。"
+            ],
+            "name": "PJD1NA60A",
+            "origin": {
+              "kind": "equivalent",
+              "source": "PANJIT PJx1NA60A データシート (REV.03, 2018-08-30)"
+            },
+            "params": {},
+            "pins": [
+              "2",
+              "1",
+              "3"
+            ],
+            "text": ".subckt PJD1NA60A d g s\nMJ d di di di MDRIFT\nRS1 si s 0.4418 TC1=0.02713 TC2=0.0001635\nM1 di g si si MCH\nDbody s d DBODY\n.model MDRIFT NMOS(VTO=-22.54 KP=0.007291)\n.model MCH NMOS(VTO=3.747 KP=0.863 CGS=1.477e-10 CGD=3e-13)\n.model DBODY D(IS=5.819e-11 N=1.286 RS=0.1034)\n.ends PJD1NA60A"
+          }
+        },
+        "footprint": "TO-252",
+        "kind": "Custom",
+        "pos": [
+          39,
+          30
+        ],
+        "refdes": "Q1",
+        "rot": 0,
+        "value": "PJD1NA60A"
+      },
+      {
+        "custom": {
+          "glyph": "nmos",
+          "name": "PJD1NA60A",
+          "pins": [
+            {
+              "name": "G",
+              "number": "1",
+              "side": "left"
+            },
+            {
+              "name": "D",
+              "number": "2",
+              "side": "top"
+            },
+            {
+              "name": "S",
+              "number": "3",
+              "side": "bottom"
+            }
+          ],
+          "prefix": "Q",
+          "ratings": {
+            "derate_from": 25.0,
+            "i_max": 1.0,
+            "p_max": 28.0,
+            "rows": [
+              {
+                "condition": "VDS = VGS、ID = 250 µA",
+                "name": "しきい値電圧 VGS(th)",
+                "value": "2〜4 V (typ 3.3 V)"
+              },
+              {
+                "condition": "VGS = 10 V、ID = 0.5 A",
+                "name": "オン抵抗 RDS(on)",
+                "value": "7.9 Ω (最大)、7.2 Ω (typ)"
+              },
+              {
+                "name": "パルスのドレイン電流 IDM",
+                "value": "4 A"
+              },
+              {
+                "condition": "ケースが 25 ℃ のとき (放熱しないと ずっと小さい)",
+                "name": "損失 PD",
+                "value": "28 W"
+              },
+              {
+                "condition": "単発",
+                "name": "アバランシェのエネルギー EAS",
+                "value": "52 mJ"
+              },
+              {
+                "name": "熱抵抗 θJC / θJA",
+                "value": "4.46 ℃/W / 110 ℃/W"
+              },
+              {
+                "condition": "Fig.13 (PJD の単発のパルス、RθJC = 4.46 °C/W で割った値) から",
+                "name": "過渡熱抵抗 Zth",
+                "value": "4 段"
+              },
+              {
+                "condition": "VGS = 10 V",
+                "name": "ゲートの電荷 Qg",
+                "value": "3.1 nC (typ)"
+              },
+              {
+                "condition": "IS = 1 A",
+                "name": "ダイオードの順電圧 VSD",
+                "value": "1.4 V (最大)"
+              },
+              {
+                "name": "ダイオードの逆回復 trr / Qrr",
+                "value": "190 ns / 0.53 µC (typ)"
+              },
+              {
+                "name": "ゲートの電圧",
+                "value": "±30 V まで"
+              },
+              {
+                "name": "接合部の温度",
+                "value": "-55〜+150 ℃"
+              },
+              {
+                "name": "捺印",
+                "value": "D1NA60A"
+              }
+            ],
+            "t_max": 150.0,
+            "theta_ja": 110.0,
+            "theta_jc": 4.46,
+            "v_max": 600.0,
+            "zth": [
+              [
+                0.06368913970937795,
+                5.574797973223736e-06
+              ],
+              [
+                0.2615039735656102,
+                0.0007413267823314163
+              ],
+              [
+                2.050152670526018,
+                0.02312579348940186
+              ],
+              [
+                1.8328154795861904,
+                0.5184704255655437
+              ]
+            ]
+          },
+          "sim": {
+            "element": "",
+            "kind": "subckt",
+            "limits": [
+              "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: PANJIT PJx1NA60A データシート (REV.03, 2018-08-30)。",
+              "レベル1 (2乗則) のチャネルとソースの直列抵抗 RS に、ドレイン側のドリフト層 (ゲートを自分のソースにつないだデプレッションの MOSFET。小さい電流では抵抗 6.09 Ω、流せる電流は最大 1.851 A) を足し、Fig.2 (伝達特性、VDS = 30 V) の 25 °C (8 点。頭打ちの所も) とオン抵抗 RDS(on) (1 点) に合わせました。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+              "ボディダイオード: Fig.6 (ソース・ドレイン間ダイオードの順方向) の 25 °C の 7 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+              "温度: Fig.4 (オン抵抗の温度変化、VGS = 10 V、ID = 0.5 A) の 8 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.0271/°C、TC2 = 0.000164/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+              "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+              "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。",
+              "熱: θJC 4.46 ℃/W と、Fig.13 (PJD の単発のパルス、RθJC = 4.46 °C/W で割った値) を 4 段にした過渡熱抵抗。過渡解析の定格の確認は、これで接合部の温度を見積もります (データシートの単発のパルスの曲線。繰り返しのパルスは段の足し合わせで)。"
+            ],
+            "name": "PJD1NA60A",
+            "origin": {
+              "kind": "equivalent",
+              "source": "PANJIT PJx1NA60A データシート (REV.03, 2018-08-30)"
+            },
+            "params": {},
+            "pins": [
+              "2",
+              "1",
+              "3"
+            ],
+            "text": ".subckt PJD1NA60A d g s\nMJ d di di di MDRIFT\nRS1 si s 0.4418 TC1=0.02713 TC2=0.0001635\nM1 di g si si MCH\nDbody s d DBODY\n.model MDRIFT NMOS(VTO=-22.54 KP=0.007291)\n.model MCH NMOS(VTO=3.747 KP=0.863 CGS=1.477e-10 CGD=3e-13)\n.model DBODY D(IS=5.819e-11 N=1.286 RS=0.1034)\n.ends PJD1NA60A"
+          }
+        },
+        "footprint": "TO-252",
+        "kind": "Custom",
+        "pos": [
+          39,
+          39
+        ],
+        "refdes": "Q2",
+        "rot": 0,
+        "value": "PJD1NA60A"
+      },
+      {
+        "custom": null,
+        "footprint": "R_0805",
+        "kind": "Resistor",
+        "pos": [
+          13,
+          34
+        ],
+        "refdes": "R1",
+        "rot": 2,
+        "value": "22k"
+      },
+      {
+        "custom": null,
+        "footprint": "PinHeader_1x2_PM",
+        "kind": "VSource",
+        "pos": [
+          23,
+          57
+        ],
+        "refdes": "V2",
+        "rot": 0,
+        "value": "50"
+      },
+      {
+        "custom": null,
+        "footprint": "PinHeader_1x2_PM",
+        "kind": "VSource",
+        "pos": [
+          10,
+          15
+        ],
+        "refdes": "V3",
+        "rot": 0,
+        "value": "PULSE(0 12 10m 1u 1u 20m 1)"
+      },
+      {
+        "custom": null,
+        "footprint": "PinHeader_1x2_PM",
+        "kind": "VSource",
+        "pos": [
+          10,
+          38
+        ],
+        "refdes": "V4",
+        "rot": 3,
+        "value": "PULSE(0 12 50m 1u 1u 20m 1)"
+      },
+      {
+        "custom": null,
+        "footprint": "D_SOD-123",
+        "kind": "Diode",
+        "pos": [
+          38,
+          47
+        ],
+        "refdes": "D1",
+        "rot": 0,
+        "value": "1N4148"
+      },
+      {
+        "custom": null,
+        "footprint": "D_SOD-123",
+        "kind": "Diode",
+        "pos": [
+          38,
+          12
+        ],
+        "refdes": "D2",
+        "rot": 0,
+        "value": "1N4148"
+      },
+      {
+        "custom": null,
+        "footprint": "R_0805",
+        "kind": "Resistor",
+        "pos": [
+          38,
+          23
+        ],
+        "refdes": "R2",
+        "rot": 0,
+        "value": "100k"
+      },
+      {
+        "custom": null,
+        "footprint": "R_0805",
+        "kind": "Resistor",
+        "pos": [
+          25,
+          44
+        ],
+        "refdes": "R3",
+        "rot": 1,
+        "value": "100k"
+      },
+      {
+        "custom": null,
+        "footprint": "C_0805",
+        "kind": "Capacitor",
+        "pos": [
+          38,
+          19
+        ],
+        "refdes": "C1",
+        "rot": 0,
+        "value": "1n"
+      },
+      {
+        "custom": null,
+        "footprint": "C_0805",
+        "kind": "Capacitor",
+        "pos": [
+          30,
+          44
+        ],
+        "refdes": "C2",
+        "rot": 1,
+        "value": "1n"
+      },
+      {
+        "custom": null,
+        "footprint": "",
+        "kind": "Power",
+        "pos": [
+          10,
+          55
+        ],
+        "refdes": "#PWR01",
+        "rot": 0,
+        "value": "HV"
+      },
+      {
+        "custom": null,
+        "footprint": "",
+        "kind": "Ground",
+        "pos": [
+          10,
+          59
+        ],
+        "refdes": "#PWR02",
+        "rot": 0,
+        "value": "GND"
+      },
+      {
+        "custom": null,
+        "footprint": "",
+        "kind": "Power",
+        "pos": [
+          39,
+          28
+        ],
+        "refdes": "#PWR03",
+        "rot": 0,
+        "value": "HV"
+      },
+      {
+        "custom": null,
+        "footprint": "",
+        "kind": "Ground",
+        "pos": [
+          39,
+          41
+        ],
+        "refdes": "#PWR04",
+        "rot": 0,
+        "value": "GND"
+      },
+      {
+        "custom": null,
+        "footprint": "",
+        "kind": "Power",
+        "pos": [
+          23,
+          55
+        ],
+        "refdes": "#PWR05",
+        "rot": 0,
+        "value": "MID"
+      },
+      {
+        "custom": null,
+        "footprint": "",
+        "kind": "Ground",
+        "pos": [
+          23,
+          59
+        ],
+        "refdes": "#PWR06",
+        "rot": 0,
+        "value": "GND"
+      },
+      {
+        "custom": null,
+        "footprint": "",
+        "kind": "Ground",
+        "pos": [
+          10,
+          17
+        ],
+        "refdes": "#PWR07",
+        "rot": 0,
+        "value": "GND"
+      },
+      {
+        "custom": null,
+        "footprint": "",
+        "kind": "Ground",
+        "pos": [
+          25,
+          46
+        ],
+        "refdes": "#PWR08",
+        "rot": 0,
+        "value": "GND"
+      },
+      {
+        "custom": null,
+        "footprint": "",
+        "kind": "Ground",
+        "pos": [
+          30,
+          46
+        ],
+        "refdes": "#PWR09",
+        "rot": 0,
+        "value": "GND"
+      }
+    ],
+    "labels": [
+      {
+        "pos": [
+          24,
+          12
+        ],
+        "text": "DRV2"
+      },
+      {
+        "pos": [
+          9,
+          47
+        ],
+        "text": "DRV1"
+      },
+      {
+        "pos": [
+          38,
+          36
+        ],
+        "text": "G1"
+      },
+      {
+        "pos": [
+          34,
+          18
+        ],
+        "text": "G2"
+      },
+      {
+        "pos": [
+          39,
+          32
+        ],
+        "text": "SW"
+      },
+      {
+        "pos": [
+          39,
+          37
+        ],
+        "text": "SW"
+      },
+      {
+        "pos": [
+          15,
+          34
+        ],
+        "text": "SW"
+      },
+      {
+        "pos": [
+          11,
+          34
+        ],
+        "text": "MID"
+      },
+      {
+        "pos": [
+          12,
+          38
+        ],
+        "text": "SW"
+      },
+      {
+        "pos": [
+          40,
+          23
+        ],
+        "text": "SW"
+      },
+      {
+        "pos": [
+          40,
+          19
+        ],
+        "text": "SW"
+      }
+    ],
+    "layout_version": 1,
+    "wires": [
+      {
+        "a": [
+          10,
+          13
+        ],
+        "b": [
+          23,
+          13
+        ]
+      },
+      {
+        "a": [
+          23,
+          13
+        ],
+        "b": [
+          23,
+          12
+        ]
+      },
+      {
+        "a": [
+          23,
+          12
+        ],
+        "b": [
+          24,
+          12
+        ]
+      },
+      {
+        "a": [
+          24,
+          12
+        ],
+        "b": [
+          36,
+          12
+        ]
+      },
+      {
+        "a": [
+          8,
+          38
+        ],
+        "b": [
+          8,
+          47
+        ]
+      },
+      {
+        "a": [
+          8,
+          47
+        ],
+        "b": [
+          9,
+          47
+        ]
+      },
+      {
+        "a": [
+          9,
+          47
+        ],
+        "b": [
+          36,
+          47
+        ]
+      },
+      {
+        "a": [
+          36,
+          19
+        ],
+        "b": [
+          36,
+          23
+        ]
+      },
+      {
+        "a": [
+          36,
+          23
+        ],
+        "b": [
+          36,
+          30
+        ]
+      },
+      {
+        "a": [
+          36,
+          30
+        ],
+        "b": [
+          37,
+          30
+        ]
+      },
+      {
+        "a": [
+          37,
+          30
+        ],
+        "b": [
+          37,
+          36
+        ]
+      },
+      {
+        "a": [
+          40,
+          36
+        ],
+        "b": [
+          40,
+          47
+        ]
+      },
+      {
+        "a": [
+          37,
+          36
+        ],
+        "b": [
+          38,
+          36
+        ]
+      },
+      {
+        "a": [
+          38,
+          36
+        ],
+        "b": [
+          40,
+          36
+        ]
+      },
+      {
+        "a": [
+          25,
+          42
+        ],
+        "b": [
+          30,
+          42
+        ]
+      },
+      {
+        "a": [
+          30,
+          42
+        ],
+        "b": [
+          33,
+          42
+        ]
+      },
+      {
+        "a": [
+          33,
+          42
+        ],
+        "b": [
+          33,
+          39
+        ]
+      },
+      {
+        "a": [
+          33,
+          39
+        ],
+        "b": [
+          37,
+          39
+        ]
+      },
+      {
+        "a": [
+          33,
+          39
+        ],
+        "b": [
+          33,
+          18
+        ]
+      },
+      {
+        "a": [
+          40,
+          18
+        ],
+        "b": [
+          40,
+          12
+        ]
+      },
+      {
+        "a": [
+          33,
+          18
+        ],
+        "b": [
+          34,
+          18
+        ]
+      },
+      {
+        "a": [
+          34,
+          18
+        ],
+        "b": [
+          40,
+          18
+        ]
+      }
+    ]
+  },
+  "board": {
+    "diff_pairs": [],
+    "finish": {
+      "corners": true,
+      "forks": true,
+      "radius": 0.5,
+      "slots": false,
+      "tapers": true
+    },
+    "footprints": [
+      {
+        "holes": [],
+        "name": "TO-252",
+        "pads": [
+          {
+            "drill": null,
+            "pin": "1",
+            "pos": {
+              "x": -4.390000000000001,
+              "y": 2.285
+            },
+            "shape": {
+              "RoundRect": {
+                "h": 1.6,
+                "r": 0.15625,
+                "w": 3.0
+              }
+            },
+            "slot": 0.0,
+            "slot_v": false
+          },
+          {
+            "drill": null,
+            "pin": "3",
+            "pos": {
+              "x": -4.390000000000001,
+              "y": -2.285
+            },
+            "shape": {
+              "RoundRect": {
+                "h": 1.6,
+                "r": 0.15625,
+                "w": 3.0
+              }
+            },
+            "slot": 0.0,
+            "slot_v": false
+          },
+          {
+            "drill": null,
+            "pin": "2",
+            "pos": {
+              "x": 2.7900000000000005,
+              "y": 0.0
+            },
+            "shape": {
+              "RoundRect": {
+                "h": 5.8,
+                "r": 0.04310344827586207,
+                "w": 6.2
+              }
+            },
+            "slot": 0.0,
+            "slot_v": false
+          }
+        ]
+      }
+    ],
+    "holes": [],
+    "inner_layers": 0,
+    "locked_parts": [],
+    "name": "board",
+    "net_currents": {},
+    "outline": [
+      {
+        "x": 0.0,
+        "y": 0.0
+      },
+      {
+        "x": 37.0,
+        "y": 0.0
+      },
+      {
+        "x": 37.0,
+        "y": 37.0
+      },
+      {
+        "x": 0.0,
+        "y": 37.0
+      }
+    ],
+    "pads": [
+      {
+        "drill": null,
+        "net": "G1",
+        "pin": "1",
+        "pos": {
+          "x": 4.5875,
+          "y": 18.5
+        },
+        "refdes": "R2",
+        "shape": {
+          "RoundRect": {
+            "h": 1.4,
+            "r": 0.24390243902439027,
+            "w": 1.025
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "SW",
+        "pin": "2",
+        "pos": {
+          "x": 6.4125,
+          "y": 18.5
+        },
+        "refdes": "R2",
+        "shape": {
+          "RoundRect": {
+            "h": 1.4,
+            "r": 0.24390243902439027,
+            "w": 1.025
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "G2",
+        "pin": "1",
+        "pos": {
+          "x": 26.0875,
+          "y": 18.5
+        },
+        "refdes": "R3",
+        "shape": {
+          "RoundRect": {
+            "h": 1.4,
+            "r": 0.24390243902439027,
+            "w": 1.025
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "GND",
+        "pin": "2",
+        "pos": {
+          "x": 27.9125,
+          "y": 18.5
+        },
+        "refdes": "R3",
+        "shape": {
+          "RoundRect": {
+            "h": 1.4,
+            "r": 0.24390243902439027,
+            "w": 1.025
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "G1",
+        "pin": "1",
+        "pos": {
+          "x": 4.5875,
+          "y": 7.5
+        },
+        "refdes": "C1",
+        "shape": {
+          "RoundRect": {
+            "h": 1.4,
+            "r": 0.24390243902439027,
+            "w": 1.025
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "SW",
+        "pin": "2",
+        "pos": {
+          "x": 6.4125,
+          "y": 7.5
+        },
+        "refdes": "C1",
+        "shape": {
+          "RoundRect": {
+            "h": 1.4,
+            "r": 0.24390243902439027,
+            "w": 1.025
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "G2",
+        "pin": "1",
+        "pos": {
+          "x": 22.4125,
+          "y": 18.5
+        },
+        "refdes": "C2",
+        "shape": {
+          "RoundRect": {
+            "h": 1.4,
+            "r": 0.24390243902439027,
+            "w": 1.025
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "GND",
+        "pin": "2",
+        "pos": {
+          "x": 20.5875,
+          "y": 18.5
+        },
+        "refdes": "C2",
+        "shape": {
+          "RoundRect": {
+            "h": 1.4,
+            "r": 0.24390243902439027,
+            "w": 1.025
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "G2",
+        "pin": "K",
+        "pos": {
+          "x": 9.85,
+          "y": 7.5
+        },
+        "refdes": "D2",
+        "shape": {
+          "RoundRect": {
+            "h": 1.22,
+            "r": 0.25,
+            "w": 0.91
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "DRV2",
+        "pin": "A",
+        "pos": {
+          "x": 13.15,
+          "y": 7.5
+        },
+        "refdes": "D2",
+        "shape": {
+          "RoundRect": {
+            "h": 1.22,
+            "r": 0.25,
+            "w": 0.91
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": 1.0,
+        "net": "DRV2",
+        "pin": "+",
+        "pos": {
+          "x": 17.0,
+          "y": 6.0
+        },
+        "refdes": "V3",
+        "shape": {
+          "RoundRect": {
+            "h": 1.7,
+            "r": 0.05882352941176471,
+            "w": 1.7
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": 1.0,
+        "net": "GND",
+        "pin": "-",
+        "pos": {
+          "x": 17.0,
+          "y": 8.54
+        },
+        "refdes": "V3",
+        "shape": {
+          "Circle": {
+            "d": 1.7
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "G1",
+        "pin": "K",
+        "pos": {
+          "x": 9.85,
+          "y": 18.5
+        },
+        "refdes": "D1",
+        "shape": {
+          "RoundRect": {
+            "h": 1.22,
+            "r": 0.25,
+            "w": 0.91
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "DRV1",
+        "pin": "A",
+        "pos": {
+          "x": 13.15,
+          "y": 18.5
+        },
+        "refdes": "D1",
+        "shape": {
+          "RoundRect": {
+            "h": 1.22,
+            "r": 0.25,
+            "w": 0.91
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": 1.0,
+        "net": "DRV1",
+        "pin": "+",
+        "pos": {
+          "x": 17.0,
+          "y": 17.0
+        },
+        "refdes": "V4",
+        "shape": {
+          "RoundRect": {
+            "h": 1.7,
+            "r": 0.05882352941176471,
+            "w": 1.7
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": 1.0,
+        "net": "SW",
+        "pin": "-",
+        "pos": {
+          "x": 17.0,
+          "y": 19.54
+        },
+        "refdes": "V4",
+        "shape": {
+          "Circle": {
+            "d": 1.7
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "SW",
+        "pin": "1",
+        "pos": {
+          "x": 23.0875,
+          "y": 28.5
+        },
+        "refdes": "R1",
+        "shape": {
+          "RoundRect": {
+            "h": 1.4,
+            "r": 0.24390243902439027,
+            "w": 1.025
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "MID",
+        "pin": "2",
+        "pos": {
+          "x": 24.9125,
+          "y": 28.5
+        },
+        "refdes": "R1",
+        "shape": {
+          "RoundRect": {
+            "h": 1.4,
+            "r": 0.24390243902439027,
+            "w": 1.025
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "G1",
+        "pin": "1",
+        "pos": {
+          "x": 5.609999999999999,
+          "y": 30.785
+        },
+        "refdes": "Q1",
+        "shape": {
+          "RoundRect": {
+            "h": 1.6,
+            "r": 0.15625,
+            "w": 3.0
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "SW",
+        "pin": "3",
+        "pos": {
+          "x": 5.609999999999999,
+          "y": 26.215
+        },
+        "refdes": "Q1",
+        "shape": {
+          "RoundRect": {
+            "h": 1.6,
+            "r": 0.15625,
+            "w": 3.0
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "HV",
+        "pin": "2",
+        "pos": {
+          "x": 12.790000000000001,
+          "y": 28.5
+        },
+        "refdes": "Q1",
+        "shape": {
+          "RoundRect": {
+            "h": 5.8,
+            "r": 0.04310344827586207,
+            "w": 6.2
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": 1.0,
+        "net": "HV",
+        "pin": "+",
+        "pos": {
+          "x": 19.0,
+          "y": 30.0
+        },
+        "refdes": "V1",
+        "shape": {
+          "RoundRect": {
+            "h": 1.7,
+            "r": 0.05882352941176471,
+            "w": 1.7
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": 1.0,
+        "net": "GND",
+        "pin": "-",
+        "pos": {
+          "x": 19.0,
+          "y": 27.46
+        },
+        "refdes": "V1",
+        "shape": {
+          "Circle": {
+            "d": 1.7
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "G2",
+        "pin": "1",
+        "pos": {
+          "x": 21.61,
+          "y": 11.785
+        },
+        "refdes": "Q2",
+        "shape": {
+          "RoundRect": {
+            "h": 1.6,
+            "r": 0.15625,
+            "w": 3.0
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "GND",
+        "pin": "3",
+        "pos": {
+          "x": 21.61,
+          "y": 7.215
+        },
+        "refdes": "Q2",
+        "shape": {
+          "RoundRect": {
+            "h": 1.6,
+            "r": 0.15625,
+            "w": 3.0
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": null,
+        "net": "SW",
+        "pin": "2",
+        "pos": {
+          "x": 28.79,
+          "y": 9.5
+        },
+        "refdes": "Q2",
+        "shape": {
+          "RoundRect": {
+            "h": 5.8,
+            "r": 0.04310344827586207,
+            "w": 6.2
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": 1.0,
+        "net": "MID",
+        "pin": "+",
+        "pos": {
+          "x": 28.5,
+          "y": 30.0
+        },
+        "refdes": "V2",
+        "shape": {
+          "RoundRect": {
+            "h": 1.7,
+            "r": 0.05882352941176471,
+            "w": 1.7
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "drill": 1.0,
+        "net": "GND",
+        "pin": "-",
+        "pos": {
+          "x": 28.5,
+          "y": 27.46
+        },
+        "refdes": "V2",
+        "shape": {
+          "Circle": {
+            "d": 1.7
+          }
+        },
+        "side": "Top",
+        "slot": 0.0,
+        "slot_v": false
+      }
+    ],
+    "parts": [
+      {
+        "footprint": "PinHeader_1x2_PM",
+        "pos": {
+          "x": 19.0,
+          "y": 30.0
+        },
+        "refdes": "V1",
+        "rot": 0,
+        "side": "Top",
+        "value": "100"
+      },
+      {
+        "footprint": "TO-252",
+        "pos": {
+          "x": 10.0,
+          "y": 28.5
+        },
+        "refdes": "Q1",
+        "rot": 0,
+        "side": "Top",
+        "value": "PJD1NA60A"
+      },
+      {
+        "footprint": "TO-252",
+        "pos": {
+          "x": 26.0,
+          "y": 9.5
+        },
+        "refdes": "Q2",
+        "rot": 0,
+        "side": "Top",
+        "value": "PJD1NA60A"
+      },
+      {
+        "footprint": "R_0805",
+        "pos": {
+          "x": 24.0,
+          "y": 28.5
+        },
+        "refdes": "R1",
+        "rot": 0,
+        "side": "Top",
+        "value": "22k"
+      },
+      {
+        "footprint": "PinHeader_1x2_PM",
+        "pos": {
+          "x": 28.5,
+          "y": 30.0
+        },
+        "refdes": "V2",
+        "rot": 0,
+        "side": "Top",
+        "value": "50"
+      },
+      {
+        "footprint": "PinHeader_1x2_PM",
+        "pos": {
+          "x": 17.0,
+          "y": 6.0
+        },
+        "refdes": "V3",
+        "rot": 2,
+        "side": "Top",
+        "value": "PULSE(0 12 10m 1u 1u 20m 1)"
+      },
+      {
+        "footprint": "PinHeader_1x2_PM",
+        "pos": {
+          "x": 17.0,
+          "y": 17.0
+        },
+        "refdes": "V4",
+        "rot": 2,
+        "side": "Top",
+        "value": "PULSE(0 12 50m 1u 1u 20m 1)"
+      },
+      {
+        "footprint": "D_SOD-123",
+        "pos": {
+          "x": 11.5,
+          "y": 18.5
+        },
+        "refdes": "D1",
+        "rot": 0,
+        "side": "Top",
+        "value": "1N4148"
+      },
+      {
+        "footprint": "D_SOD-123",
+        "pos": {
+          "x": 11.5,
+          "y": 7.5
+        },
+        "refdes": "D2",
+        "rot": 0,
+        "side": "Top",
+        "value": "1N4148"
+      },
+      {
+        "footprint": "R_0805",
+        "pos": {
+          "x": 5.5,
+          "y": 18.5
+        },
+        "refdes": "R2",
+        "rot": 0,
+        "side": "Top",
+        "value": "100k"
+      },
+      {
+        "footprint": "R_0805",
+        "pos": {
+          "x": 27.0,
+          "y": 18.5
+        },
+        "refdes": "R3",
+        "rot": 0,
+        "side": "Top",
+        "value": "100k"
+      },
+      {
+        "footprint": "C_0805",
+        "pos": {
+          "x": 5.5,
+          "y": 7.5
+        },
+        "refdes": "C1",
+        "rot": 0,
+        "side": "Top",
+        "value": "1n"
+      },
+      {
+        "footprint": "C_0805",
+        "pos": {
+          "x": 21.5,
+          "y": 18.5
+        },
+        "refdes": "C2",
+        "rot": 2,
+        "side": "Top",
+        "value": "1n"
+      }
+    ],
+    "rules": {
+      "edge_clearance": 0.3,
+      "mask_expansion": 0.05,
+      "min_annular_ring": 0.13,
+      "min_clearance": 0.15,
+      "min_drill": 0.3,
+      "min_silk_text": 0.8,
+      "min_silk_width": 0.15,
+      "min_track_width": 0.15,
+      "outline_width": 0.1
+    },
+    "silk": [
+      {
+        "a": {
+          "x": 3.7750000000000004,
+          "y": 17.5
+        },
+        "b": {
+          "x": 7.225,
+          "y": 17.5
+        },
+        "refdes": "R2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 7.225,
+          "y": 17.5
+        },
+        "b": {
+          "x": 7.225,
+          "y": 19.5
+        },
+        "refdes": "R2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 7.225,
+          "y": 19.5
+        },
+        "b": {
+          "x": 3.7750000000000004,
+          "y": 19.5
+        },
+        "refdes": "R2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 3.7750000000000004,
+          "y": 19.5
+        },
+        "b": {
+          "x": 3.7750000000000004,
+          "y": 17.5
+        },
+        "refdes": "R2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 25.275,
+          "y": 17.5
+        },
+        "b": {
+          "x": 28.725,
+          "y": 17.5
+        },
+        "refdes": "R3",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 28.725,
+          "y": 17.5
+        },
+        "b": {
+          "x": 28.725,
+          "y": 19.5
+        },
+        "refdes": "R3",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 28.725,
+          "y": 19.5
+        },
+        "b": {
+          "x": 25.275,
+          "y": 19.5
+        },
+        "refdes": "R3",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 25.275,
+          "y": 19.5
+        },
+        "b": {
+          "x": 25.275,
+          "y": 17.5
+        },
+        "refdes": "R3",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 3.7750000000000004,
+          "y": 6.5
+        },
+        "b": {
+          "x": 7.225,
+          "y": 6.5
+        },
+        "refdes": "C1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 7.225,
+          "y": 6.5
+        },
+        "b": {
+          "x": 7.225,
+          "y": 8.5
+        },
+        "refdes": "C1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 7.225,
+          "y": 8.5
+        },
+        "b": {
+          "x": 3.7750000000000004,
+          "y": 8.5
+        },
+        "refdes": "C1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 3.7750000000000004,
+          "y": 8.5
+        },
+        "b": {
+          "x": 3.7750000000000004,
+          "y": 6.5
+        },
+        "refdes": "C1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 19.775,
+          "y": 17.5
+        },
+        "b": {
+          "x": 23.225,
+          "y": 17.5
+        },
+        "refdes": "C2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 23.225,
+          "y": 17.5
+        },
+        "b": {
+          "x": 23.225,
+          "y": 19.5
+        },
+        "refdes": "C2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 23.225,
+          "y": 19.5
+        },
+        "b": {
+          "x": 19.775,
+          "y": 19.5
+        },
+        "refdes": "C2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 19.775,
+          "y": 19.5
+        },
+        "b": {
+          "x": 19.775,
+          "y": 17.5
+        },
+        "refdes": "C2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 9.094999999999999,
+          "y": 6.59
+        },
+        "b": {
+          "x": 13.905000000000001,
+          "y": 6.59
+        },
+        "refdes": "D2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 13.905000000000001,
+          "y": 6.59
+        },
+        "b": {
+          "x": 13.905000000000001,
+          "y": 8.41
+        },
+        "refdes": "D2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 13.905000000000001,
+          "y": 8.41
+        },
+        "b": {
+          "x": 9.094999999999999,
+          "y": 8.41
+        },
+        "refdes": "D2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 9.094999999999999,
+          "y": 8.41
+        },
+        "b": {
+          "x": 9.094999999999999,
+          "y": 6.59
+        },
+        "refdes": "D2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 10.805,
+          "y": 6.59
+        },
+        "b": {
+          "x": 10.805,
+          "y": 8.41
+        },
+        "refdes": "D2",
+        "side": "Top",
+        "width": 0.3
+      },
+      {
+        "a": {
+          "x": 15.849999999999998,
+          "y": 4.8500000000000005
+        },
+        "b": {
+          "x": 18.150000000000002,
+          "y": 4.8500000000000005
+        },
+        "refdes": "V3",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 18.150000000000002,
+          "y": 4.8500000000000005
+        },
+        "b": {
+          "x": 18.150000000000002,
+          "y": 9.69
+        },
+        "refdes": "V3",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 18.150000000000002,
+          "y": 9.69
+        },
+        "b": {
+          "x": 15.849999999999998,
+          "y": 9.69
+        },
+        "refdes": "V3",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 15.849999999999998,
+          "y": 9.69
+        },
+        "b": {
+          "x": 15.849999999999998,
+          "y": 4.8500000000000005
+        },
+        "refdes": "V3",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 9.094999999999999,
+          "y": 17.59
+        },
+        "b": {
+          "x": 13.905000000000001,
+          "y": 17.59
+        },
+        "refdes": "D1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 13.905000000000001,
+          "y": 17.59
+        },
+        "b": {
+          "x": 13.905000000000001,
+          "y": 19.41
+        },
+        "refdes": "D1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 13.905000000000001,
+          "y": 19.41
+        },
+        "b": {
+          "x": 9.094999999999999,
+          "y": 19.41
+        },
+        "refdes": "D1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 9.094999999999999,
+          "y": 19.41
+        },
+        "b": {
+          "x": 9.094999999999999,
+          "y": 17.59
+        },
+        "refdes": "D1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 10.805,
+          "y": 17.59
+        },
+        "b": {
+          "x": 10.805,
+          "y": 19.41
+        },
+        "refdes": "D1",
+        "side": "Top",
+        "width": 0.3
+      },
+      {
+        "a": {
+          "x": 15.849999999999998,
+          "y": 15.849999999999998
+        },
+        "b": {
+          "x": 18.150000000000002,
+          "y": 15.849999999999998
+        },
+        "refdes": "V4",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 18.150000000000002,
+          "y": 15.849999999999998
+        },
+        "b": {
+          "x": 18.150000000000002,
+          "y": 20.69
+        },
+        "refdes": "V4",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 18.150000000000002,
+          "y": 20.69
+        },
+        "b": {
+          "x": 15.849999999999998,
+          "y": 20.69
+        },
+        "refdes": "V4",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 15.849999999999998,
+          "y": 20.69
+        },
+        "b": {
+          "x": 15.849999999999998,
+          "y": 15.849999999999998
+        },
+        "refdes": "V4",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 22.275,
+          "y": 27.5
+        },
+        "b": {
+          "x": 25.725,
+          "y": 27.5
+        },
+        "refdes": "R1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 25.725,
+          "y": 27.5
+        },
+        "b": {
+          "x": 25.725,
+          "y": 29.5
+        },
+        "refdes": "R1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 25.725,
+          "y": 29.5
+        },
+        "b": {
+          "x": 22.275,
+          "y": 29.5
+        },
+        "refdes": "R1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 22.275,
+          "y": 29.5
+        },
+        "b": {
+          "x": 22.275,
+          "y": 27.5
+        },
+        "refdes": "R1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 3.8099999999999996,
+          "y": 25.115
+        },
+        "b": {
+          "x": 16.19,
+          "y": 25.115
+        },
+        "refdes": "Q1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 16.19,
+          "y": 25.115
+        },
+        "b": {
+          "x": 16.19,
+          "y": 31.885
+        },
+        "refdes": "Q1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 16.19,
+          "y": 31.885
+        },
+        "b": {
+          "x": 3.8099999999999996,
+          "y": 31.885
+        },
+        "refdes": "Q1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 3.8099999999999996,
+          "y": 31.885
+        },
+        "b": {
+          "x": 3.8099999999999996,
+          "y": 25.115
+        },
+        "refdes": "Q1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 17.849999999999998,
+          "y": 26.31
+        },
+        "b": {
+          "x": 20.150000000000002,
+          "y": 26.31
+        },
+        "refdes": "V1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 20.150000000000002,
+          "y": 26.31
+        },
+        "b": {
+          "x": 20.150000000000002,
+          "y": 31.150000000000002
+        },
+        "refdes": "V1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 20.150000000000002,
+          "y": 31.150000000000002
+        },
+        "b": {
+          "x": 17.849999999999998,
+          "y": 31.150000000000002
+        },
+        "refdes": "V1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 17.849999999999998,
+          "y": 31.150000000000002
+        },
+        "b": {
+          "x": 17.849999999999998,
+          "y": 26.31
+        },
+        "refdes": "V1",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 19.81,
+          "y": 6.115
+        },
+        "b": {
+          "x": 32.19,
+          "y": 6.115
+        },
+        "refdes": "Q2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 32.19,
+          "y": 6.115
+        },
+        "b": {
+          "x": 32.19,
+          "y": 12.885000000000002
+        },
+        "refdes": "Q2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 32.19,
+          "y": 12.885000000000002
+        },
+        "b": {
+          "x": 19.81,
+          "y": 12.885000000000002
+        },
+        "refdes": "Q2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 19.81,
+          "y": 12.885000000000002
+        },
+        "b": {
+          "x": 19.81,
+          "y": 6.115
+        },
+        "refdes": "Q2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 27.349999999999998,
+          "y": 26.31
+        },
+        "b": {
+          "x": 29.650000000000002,
+          "y": 26.31
+        },
+        "refdes": "V2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 29.650000000000002,
+          "y": 26.31
+        },
+        "b": {
+          "x": 29.650000000000002,
+          "y": 31.150000000000002
+        },
+        "refdes": "V2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 29.650000000000002,
+          "y": 31.150000000000002
+        },
+        "b": {
+          "x": 27.349999999999998,
+          "y": 31.150000000000002
+        },
+        "refdes": "V2",
+        "side": "Top",
+        "width": 0.15
+      },
+      {
+        "a": {
+          "x": 27.349999999999998,
+          "y": 31.150000000000002
+        },
+        "b": {
+          "x": 27.349999999999998,
+          "y": 26.31
+        },
+        "refdes": "V2",
+        "side": "Top",
+        "width": 0.15
+      }
+    ],
+    "texts": [
+      {
+        "height": 1.0,
+        "pos": {
+          "x": 5.5,
+          "y": 20.2
+        },
+        "refdes": "R2",
+        "rot": 0,
+        "side": "Top",
+        "text": "R2"
+      },
+      {
+        "height": 1.0,
+        "pos": {
+          "x": 27.0,
+          "y": 20.2
+        },
+        "refdes": "R3",
+        "rot": 0,
+        "side": "Top",
+        "text": "R3"
+      },
+      {
+        "height": 1.0,
+        "pos": {
+          "x": 5.5,
+          "y": 9.2
+        },
+        "refdes": "C1",
+        "rot": 0,
+        "side": "Top",
+        "text": "C1"
+      },
+      {
+        "height": 1.0,
+        "pos": {
+          "x": 21.5,
+          "y": 20.2
+        },
+        "refdes": "C2",
+        "rot": 0,
+        "side": "Top",
+        "text": "C2"
+      },
+      {
+        "height": 1.0,
+        "pos": {
+          "x": 11.5,
+          "y": 9.11
+        },
+        "refdes": "D2",
+        "rot": 0,
+        "side": "Top",
+        "text": "D2"
+      },
+      {
+        "height": 1.0,
+        "pos": {
+          "x": 17.0,
+          "y": 10.389999999999999
+        },
+        "refdes": "V3",
+        "rot": 0,
+        "side": "Top",
+        "text": "V3"
+      },
+      {
+        "height": 1.0,
+        "pos": {
+          "x": 11.5,
+          "y": 20.11
+        },
+        "refdes": "D1",
+        "rot": 0,
+        "side": "Top",
+        "text": "D1"
+      },
+      {
+        "height": 1.0,
+        "pos": {
+          "x": 17.0,
+          "y": 21.39
+        },
+        "refdes": "V4",
+        "rot": 0,
+        "side": "Top",
+        "text": "V4"
+      },
+      {
+        "height": 1.0,
+        "pos": {
+          "x": 24.0,
+          "y": 30.2
+        },
+        "refdes": "R1",
+        "rot": 0,
+        "side": "Top",
+        "text": "R1"
+      },
+      {
+        "height": 1.0,
+        "pos": {
+          "x": 10.0,
+          "y": 32.585
+        },
+        "refdes": "Q1",
+        "rot": 0,
+        "side": "Top",
+        "text": "Q1"
+      },
+      {
+        "height": 1.0,
+        "pos": {
+          "x": 19.0,
+          "y": 31.85
+        },
+        "refdes": "V1",
+        "rot": 0,
+        "side": "Top",
+        "text": "V1"
+      },
+      {
+        "height": 1.0,
+        "pos": {
+          "x": 26.0,
+          "y": 13.585
+        },
+        "refdes": "Q2",
+        "rot": 0,
+        "side": "Top",
+        "text": "Q2"
+      },
+      {
+        "height": 1.0,
+        "pos": {
+          "x": 28.5,
+          "y": 31.85
+        },
+        "refdes": "V2",
+        "rot": 0,
+        "side": "Top",
+        "text": "V2"
+      }
+    ],
+    "tracks": [
+      {
+        "a": {
+          "x": 26.0875,
+          "y": 18.6
+        },
+        "b": {
+          "x": 22.4125,
+          "y": 18.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 24.9125,
+          "y": 28.6
+        },
+        "b": {
+          "x": 26.0,
+          "y": 28.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 26.0,
+          "y": 28.6
+        },
+        "b": {
+          "x": 27.200000000000003,
+          "y": 29.8
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 27.200000000000003,
+          "y": 29.8
+        },
+        "b": {
+          "x": 27.200000000000003,
+          "y": 30.0
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 27.200000000000003,
+          "y": 30.0
+        },
+        "b": {
+          "x": 28.5,
+          "y": 30.0
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 13.15,
+          "y": 18.6
+        },
+        "b": {
+          "x": 14.200000000000001,
+          "y": 18.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 14.200000000000001,
+          "y": 18.6
+        },
+        "b": {
+          "x": 15.600000000000001,
+          "y": 17.2
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 15.600000000000001,
+          "y": 17.2
+        },
+        "b": {
+          "x": 15.600000000000001,
+          "y": 17.0
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 15.600000000000001,
+          "y": 17.0
+        },
+        "b": {
+          "x": 17.0,
+          "y": 17.0
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 13.15,
+          "y": 7.6000000000000005
+        },
+        "b": {
+          "x": 14.200000000000001,
+          "y": 7.6000000000000005
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 14.200000000000001,
+          "y": 7.6000000000000005
+        },
+        "b": {
+          "x": 15.600000000000001,
+          "y": 6.2
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 15.600000000000001,
+          "y": 6.2
+        },
+        "b": {
+          "x": 15.600000000000001,
+          "y": 6.0
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 15.600000000000001,
+          "y": 6.0
+        },
+        "b": {
+          "x": 17.0,
+          "y": 6.0
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 17.0,
+          "y": 8.200000000000001
+        },
+        "b": {
+          "x": 17.8,
+          "y": 8.200000000000001
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 17.8,
+          "y": 8.200000000000001
+        },
+        "b": {
+          "x": 18.6,
+          "y": 8.200000000000001
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 18.6,
+          "y": 8.200000000000001
+        },
+        "b": {
+          "x": 19.6,
+          "y": 7.2
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 19.6,
+          "y": 7.2
+        },
+        "b": {
+          "x": 21.61,
+          "y": 7.2
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 4.6000000000000005,
+          "y": 18.5
+        },
+        "b": {
+          "x": 4.6000000000000005,
+          "y": 19.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 4.6000000000000005,
+          "y": 19.6
+        },
+        "b": {
+          "x": 7.800000000000001,
+          "y": 19.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 7.800000000000001,
+          "y": 19.6
+        },
+        "b": {
+          "x": 8.8,
+          "y": 18.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 8.8,
+          "y": 18.6
+        },
+        "b": {
+          "x": 9.85,
+          "y": 18.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 12.790000000000001,
+          "y": 28.6
+        },
+        "b": {
+          "x": 16.400000000000002,
+          "y": 28.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 16.400000000000002,
+          "y": 28.6
+        },
+        "b": {
+          "x": 17.6,
+          "y": 29.8
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 17.6,
+          "y": 29.8
+        },
+        "b": {
+          "x": 17.6,
+          "y": 30.0
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 17.6,
+          "y": 30.0
+        },
+        "b": {
+          "x": 19.0,
+          "y": 30.0
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 22.400000000000002,
+          "y": 18.5
+        },
+        "b": {
+          "x": 22.400000000000002,
+          "y": 17.400000000000002
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 22.400000000000002,
+          "y": 17.400000000000002
+        },
+        "b": {
+          "x": 21.6,
+          "y": 16.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 21.6,
+          "y": 16.6
+        },
+        "b": {
+          "x": 21.6,
+          "y": 11.785
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 27.9125,
+          "y": 18.6
+        },
+        "b": {
+          "x": 27.0,
+          "y": 18.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 27.0,
+          "y": 18.6
+        },
+        "b": {
+          "x": 27.0,
+          "y": 19.400000000000002
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 27.0,
+          "y": 19.400000000000002
+        },
+        "b": {
+          "x": 26.8,
+          "y": 19.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 26.8,
+          "y": 19.6
+        },
+        "b": {
+          "x": 20.6,
+          "y": 19.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 20.6,
+          "y": 19.6
+        },
+        "b": {
+          "x": 20.6,
+          "y": 18.5
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 6.4,
+          "y": 18.5
+        },
+        "b": {
+          "x": 6.4,
+          "y": 17.400000000000002
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 6.4,
+          "y": 17.400000000000002
+        },
+        "b": {
+          "x": 3.8000000000000003,
+          "y": 17.400000000000002
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 3.8000000000000003,
+          "y": 17.400000000000002
+        },
+        "b": {
+          "x": 3.6,
+          "y": 17.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 3.6,
+          "y": 17.6
+        },
+        "b": {
+          "x": 3.6,
+          "y": 23.0
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 3.6,
+          "y": 23.0
+        },
+        "b": {
+          "x": 5.6000000000000005,
+          "y": 25.0
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 5.6000000000000005,
+          "y": 25.0
+        },
+        "b": {
+          "x": 5.6000000000000005,
+          "y": 26.215
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 28.0,
+          "y": 18.5
+        },
+        "b": {
+          "x": 28.0,
+          "y": 26.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 28.0,
+          "y": 27.46
+        },
+        "b": {
+          "x": 28.0,
+          "y": 26.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 20.6,
+          "y": 19.6
+        },
+        "b": {
+          "x": 19.6,
+          "y": 20.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 19.6,
+          "y": 20.6
+        },
+        "b": {
+          "x": 19.6,
+          "y": 26.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 19.6,
+          "y": 27.46
+        },
+        "b": {
+          "x": 19.6,
+          "y": 26.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 20.6,
+          "y": 18.5
+        },
+        "b": {
+          "x": 20.6,
+          "y": 17.400000000000002
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 20.6,
+          "y": 17.400000000000002
+        },
+        "b": {
+          "x": 17.6,
+          "y": 14.4
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 17.6,
+          "y": 14.4
+        },
+        "b": {
+          "x": 17.6,
+          "y": 8.54
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 6.4125,
+          "y": 18.6
+        },
+        "b": {
+          "x": 7.4,
+          "y": 18.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 7.4,
+          "y": 18.6
+        },
+        "b": {
+          "x": 8.6,
+          "y": 17.400000000000002
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 8.6,
+          "y": 17.400000000000002
+        },
+        "b": {
+          "x": 10.4,
+          "y": 17.400000000000002
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 10.4,
+          "y": 17.400000000000002
+        },
+        "b": {
+          "x": 12.600000000000001,
+          "y": 19.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 12.600000000000001,
+          "y": 19.6
+        },
+        "b": {
+          "x": 17.0,
+          "y": 19.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 17.400000000000002,
+          "y": 19.54
+        },
+        "b": {
+          "x": 17.400000000000002,
+          "y": 20.400000000000002
+        },
+        "side": "Bottom",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 17.400000000000002,
+          "y": 20.400000000000002
+        },
+        "b": {
+          "x": 23.0,
+          "y": 26.0
+        },
+        "side": "Bottom",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 23.0,
+          "y": 26.0
+        },
+        "b": {
+          "x": 23.0,
+          "y": 28.5
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 4.6000000000000005,
+          "y": 19.6
+        },
+        "b": {
+          "x": 4.6000000000000005,
+          "y": 8.6
+        },
+        "side": "Bottom",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 4.6000000000000005,
+          "y": 8.6
+        },
+        "b": {
+          "x": 4.6000000000000005,
+          "y": 7.5
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 6.4,
+          "y": 17.400000000000002
+        },
+        "b": {
+          "x": 6.4,
+          "y": 7.5
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 4.6000000000000005,
+          "y": 19.6
+        },
+        "b": {
+          "x": 7.6000000000000005,
+          "y": 22.6
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 7.6000000000000005,
+          "y": 22.6
+        },
+        "b": {
+          "x": 7.6000000000000005,
+          "y": 27.400000000000002
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 7.6000000000000005,
+          "y": 27.400000000000002
+        },
+        "b": {
+          "x": 5.6000000000000005,
+          "y": 29.400000000000002
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 5.6000000000000005,
+          "y": 29.400000000000002
+        },
+        "b": {
+          "x": 5.6000000000000005,
+          "y": 30.785
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 21.61,
+          "y": 11.8
+        },
+        "b": {
+          "x": 19.6,
+          "y": 11.8
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 19.6,
+          "y": 11.8
+        },
+        "b": {
+          "x": 19.200000000000003,
+          "y": 11.4
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 19.200000000000003,
+          "y": 11.4
+        },
+        "b": {
+          "x": 14.600000000000001,
+          "y": 11.4
+        },
+        "side": "Bottom",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 14.600000000000001,
+          "y": 11.4
+        },
+        "b": {
+          "x": 10.8,
+          "y": 7.6000000000000005
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 10.8,
+          "y": 7.6000000000000005
+        },
+        "b": {
+          "x": 9.85,
+          "y": 7.6000000000000005
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 17.6,
+          "y": 19.54
+        },
+        "b": {
+          "x": 17.6,
+          "y": 18.8
+        },
+        "side": "Bottom",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 17.6,
+          "y": 18.8
+        },
+        "b": {
+          "x": 25.200000000000003,
+          "y": 11.200000000000001
+        },
+        "side": "Bottom",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 25.200000000000003,
+          "y": 11.200000000000001
+        },
+        "b": {
+          "x": 25.200000000000003,
+          "y": 9.600000000000001
+        },
+        "side": "Top",
+        "width": 0.25
+      },
+      {
+        "a": {
+          "x": 25.200000000000003,
+          "y": 9.600000000000001
+        },
+        "b": {
+          "x": 28.79,
+          "y": 9.600000000000001
+        },
+        "side": "Top",
+        "width": 0.25
+      }
+    ],
+    "vias": [
+      {
+        "diameter": 0.6,
+        "drill": 0.3,
+        "pos": {
+          "x": 23.0,
+          "y": 26.0
+        }
+      },
+      {
+        "diameter": 0.6,
+        "drill": 0.3,
+        "pos": {
+          "x": 4.6000000000000005,
+          "y": 19.6
+        }
+      },
+      {
+        "diameter": 0.6,
+        "drill": 0.3,
+        "pos": {
+          "x": 4.6000000000000005,
+          "y": 8.6
+        }
+      },
+      {
+        "diameter": 0.6,
+        "drill": 0.3,
+        "pos": {
+          "x": 19.200000000000003,
+          "y": 11.4
+        }
+      },
+      {
+        "diameter": 0.6,
+        "drill": 0.3,
+        "pos": {
+          "x": 14.600000000000001,
+          "y": 11.4
+        }
+      },
+      {
+        "diameter": 0.6,
+        "drill": 0.3,
+        "pos": {
+          "x": 25.200000000000003,
+          "y": 11.200000000000001
+        }
+      }
+    ],
+    "zones": []
+  }
+}

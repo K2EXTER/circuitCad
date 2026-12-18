@@ -87,6 +87,7 @@ pub mod stitch;
 pub mod swap;
 pub mod strokefont;
 pub mod print_check;
+pub mod surfleak;
 pub mod svg;
 pub mod zonefill;
 

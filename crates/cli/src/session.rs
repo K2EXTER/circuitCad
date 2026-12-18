@@ -278,6 +278,8 @@ pub struct Session {
     /// The last `heattran` run's time points and each part's power at them (for `board heatmap tran= power=circuit`).
     pub last_heat_power: Option<(Vec<f64>, Vec<(String, Vec<f64>)>)>,
     pub last_ac: Option<sim_core::AcResult>,
+    /// The last `leak` check (for `board leakmap`).
+    pub last_leak: Option<sim_core::leakage::LeakReport>,
     /// `board postlayout on`: analyses add the board's copper resistance in series with the pads.
     pub post_layout: bool,
     /// `sheet name` given while the circuit still has one sheet: the name sheet 1 gets when `sheet add` makes the second.
@@ -379,14 +381,14 @@ impl Session {
     /// A session on a library already read from `dir` (the tests read it once for all the scripts that do not write parts).
     pub fn with_library(lib_dir: std::path::PathBuf, lib: impl Into<std::sync::Arc<Vec<part_lib::PartDef>>>, lib_errors: Vec<String>) -> Self {
         let lib = lib.into();
-        Session { sch: Schematic::default(), lib, lib_dir, board: None, broken: None, cursor: (8, 8, 0), extras: serde_json::Map::new(), lib_errors, strict: false, last_dc: None, last_tran: None, last_heat_power: None, last_ac: None, post_layout: false, first_sheet_name: None }
+        Session { sch: Schematic::default(), lib, lib_dir, board: None, broken: None, cursor: (8, 8, 0), extras: serde_json::Map::new(), lib_errors, strict: false, last_dc: None, last_tran: None, last_heat_power: None, last_ac: None, last_leak: None, post_layout: false, first_sheet_name: None }
     }
 
     pub fn run(&mut self, w: &[String]) -> Res {
         let args = &w[1..];
         // an answer about the old circuit must not be judged against a new target
         if matches!(w[0].to_ascii_lowercase().as_str(), "new" | "open" | "add" | "value" | "net" | "unnet" | "remove" | "sheet") {
-            (self.last_dc, self.last_tran, self.last_ac) = (None, None, None);
+            (self.last_dc, self.last_tran, self.last_ac, self.last_leak) = (None, None, None, None);
         }
         if matches!(w[0].to_ascii_lowercase().as_str(), "new" | "open" | "import_ltspice" | "import_kicad") {
             self.first_sheet_name = None;

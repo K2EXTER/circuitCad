@@ -103,6 +103,7 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     }
     thermal_map(app, a);
     noise_map(app, a);
+    leak_map(app, a);
     if a.has("--3d") {
         view3d(app, a);
     }
@@ -170,6 +171,22 @@ fn noise_map(app: &mut App, a: &Args) {
     app.board_ed.open_noise_view();
     let input = app.sch.noise_inputs();
     app.board_ed.run_noise_map(input);
+}
+
+/// `--leak-map [TSTOP]`: the schematic's leak check (`TSTOP`, 100m when not given) and its "汚れの漏れ" map on the board, as the leak
+/// panel's "基板で確かめる" does.
+fn leak_map(app: &mut App, a: &Args) {
+    if !a.has("--leak-map") {
+        return;
+    }
+    if let Some(t) = a.val("--leak-map").filter(|v| !v.starts_with("--")) {
+        app.sch.leak.tstop = t.to_string();
+    }
+    app.sch.run_leak_now();
+    app.board_ed.open_leak_map();
+    let _ = app.board_ed.take_leak_request();
+    let input = app.sch.leak_board_input();
+    app.board_ed.run_leak_map(input);
 }
 
 /// `--thermal-map [standing]`: the "熱の地図" window worked out from the schematic's self-heating, its colours over the board.

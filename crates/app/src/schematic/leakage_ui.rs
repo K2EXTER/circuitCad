@@ -5,13 +5,15 @@ use super::*;
 use sim_core::leakage::{leak_check, LeakReport, LeakSettings};
 
 pub(crate) struct LeakUi {
-    pub(super) tstop: String,
-    pub(super) view: Option<Result<LeakReport, String>>,
+    pub(crate) tstop: String,
+    pub(crate) view: Option<Result<LeakReport, String>>,
+    /// "基板で確かめる" was pressed: the App opens the board's leak map (`pcb_core::surfleak`).
+    pub(crate) to_board: bool,
 }
 
 impl Default for LeakUi {
     fn default() -> Self {
-        Self { tstop: "100m".into(), view: None }
+        Self { tstop: "100m".into(), view: None, to_board: false }
     }
 }
 
@@ -21,10 +23,23 @@ fn ohms(r: f64) -> String {
 }
 
 impl SchEditor {
-    #[cfg(test)]
-    pub fn run_leak(&mut self) {
+    /// The leak check's answer as the board's input: the gates that broke with the leak current, the nets' voltages.
+    pub(crate) fn leak_board_input(&self) -> Result<pcb_core::surfleak::LeakInput, String> {
+        match &self.leak.view {
+            Some(Ok(r)) => {
+                let broken = r.paths.iter().filter_map(|p| p.current().map(|a| (p.to.clone(), p.part.clone(), a)));
+                Ok(pcb_core::surfleak::LeakInput::from_check(r.peaks.clone(), broken, &r.drive_nets, &r.gate_volts))
+            }
+            Some(Err(e)) => Err(e.clone()),
+            None => Err("回路図の「汚れの漏れの点検」がまだです。回路図の解析の「壊れたとき」から先に実行してください".into()),
+        }
+    }
+
+    /// The check on this thread (tests, the start-up argument `--leak-map`).
+    pub fn run_leak_now(&mut self) {
         self.leak_job(false);
     }
+
 
     /// `run_leak` on another thread, as the button does.
     pub fn start_leak(&mut self) {
@@ -74,6 +89,11 @@ impl SchEditor {
         if !r.baseline.is_empty() {
             ui.label(egui::RichText::new(i18n::trf!("漏れがなくても {} 件の指摘があります (数えていません)", r.baseline.len())).small().color(crate::theme::warn())).on_hover_text(r.baseline.join("\n"));
         }
+        if r.paths.iter().any(|p| p.threshold.is_some())
+            && ui.button(i18n::tr("基板で確かめる")).on_hover_text(i18n::tr("基板の表面を汚れの膜として解き、高い電圧の銅から壊れるゲートへ表面を伝って入る漏れを、どこまで汚れると壊れるかで出します (基板のタブの「ノイズの地図」の「汚れの漏れ」)。ガードの線や離し方の効きが見えます")).clicked()
+        {
+            self.leak.to_board = true;
+        }
         egui::Grid::new("leak_rows").num_columns(3).striped(true).spacing([10.0, 2.0]).show(ui, |ui| {
             for h in ["どこから → どこへ", "壊れ始める漏れ", "壊れる部品"] {
                 ui.label(egui::RichText::new(i18n::tr(h)).small().strong());
@@ -113,7 +133,7 @@ mod tests {
     fn the_sample_finds_the_weak_gate() {
         let mut e = SchEditor::default();
         e.load_path(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples/gate_leak.schjson"));
-        e.run_leak();
+        e.run_leak_now();
         let r = e.leak.view.as_ref().unwrap().as_ref().unwrap();
         assert!(r.paths.iter().any(|p| p.part == "Q2" && p.threshold.is_some_and(|t| t >= 100e3)), "{:?}", r.paths);
         let ctx = egui::Context::default();

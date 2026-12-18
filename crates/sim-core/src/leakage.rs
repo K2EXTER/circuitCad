@@ -63,6 +63,13 @@ pub struct LeakReport {
     pub paths: Vec<LeakPath>,
     /// Findings the circuit has already without any leak (they are not counted against a leak).
     pub baseline: Vec<String>,
+    /// Each net's highest voltage in the run without a leak (V), largest first: what the board's copper holds (`pcb_core::surfleak`).
+    pub peaks: Vec<(String, f64)>,
+    /// For each gate or base: the nets its drive feeds it through a resistor from, high-impedance while off (not a guard on the board).
+    pub drive_nets: Vec<(String, Vec<String>)>,
+    /// For each gate or base: every net's largest voltage from the transistor's source or emitter in the run, in the direction that
+    /// turns it on (V): what pushes a leak into that gate (the source itself is at 0, and so is the ground under a high side).
+    pub gate_volts: Vec<(String, Vec<(String, f64)>)>,
 }
 
 /// The node of a transistor's control terminal, as a net of the schematic: the gate or base of its main element, or, when that is a node
@@ -86,6 +93,75 @@ fn control_net(c: &Circuit, refdes: &str) -> Option<String> {
         Element::Resistor { a, b, .. } if *b == g && *a != 0 && !inside(*a) => Some(c.names[*a].clone()),
         _ => None,
     })
+}
+
+/// The nets a gate or base is fed from through a resistor that are not held by anything: the driver's side of the gate resistor
+/// (a transistor's collector, a logic output) is high-impedance while it is off, so a leak onto it reaches the gate as well. Ground,
+/// the transistor's own source or emitter and the nets a voltage source holds are left out: those take a leak away (a guard).
+pub fn drive_nets(c: &Circuit, part: &str, gate: &str) -> Vec<String> {
+    let Some(g) = c.find_node(gate) else { return vec![] };
+    let main = crate::ratings::main_element_names(part).iter().find_map(|n| c.elements.iter().find(|e| e.name() == n));
+    let reference = match main {
+        Some(Element::Mosfet { s, .. }) => Some(*s),
+        Some(Element::Bjt { e, .. }) => Some(*e),
+        _ => None,
+    };
+    let held = |n: usize| {
+        n == 0
+            || Some(n) == reference
+            || c.elements.iter().any(|e| matches!(e, Element::VSource { p, n: m, .. } if *p == n || *m == n))
+    };
+    let mut out: Vec<String> = c
+        .elements
+        .iter()
+        .filter_map(|e| match e {
+            Element::Resistor { a, b, .. } if *a == g => Some(*b),
+            Element::Resistor { a, b, .. } if *b == g => Some(*a),
+            _ => None,
+        })
+        .filter(|&n| !held(n) && !c.names[n].contains('.'))
+        .map(|n| c.names[n].clone())
+        .collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
+/// The outside node of a transistor's source or emitter (through the model's source resistance when that node is inside it), and
+/// the way its gate turns it on: +1 when it rises above the source (n-channel, NPN), −1 when it falls below (p-channel, PNP).
+fn reference_node(c: &Circuit, part: &str) -> Option<(usize, f64)> {
+    let e = crate::ratings::main_element_names(part).iter().find_map(|n| c.elements.iter().find(|e| e.name() == n))?;
+    let (r, sign) = match e {
+        Element::Mosfet { s, model, .. } => (*s, if model.pmos { -1.0 } else { 1.0 }),
+        Element::Bjt { e, model, .. } => (*e, if model.pnp { -1.0 } else { 1.0 }),
+        _ => return None,
+    };
+    if r == 0 || !c.names[r].contains('.') {
+        return Some((r, sign));
+    }
+    c.elements.iter().find_map(|e| match e {
+        Element::Resistor { a, b, .. } if *a == r && !c.names[*b].contains('.') => Some((*b, sign)),
+        Element::Resistor { a, b, .. } if *b == r && !c.names[*a].contains('.') => Some((*a, sign)),
+        _ => None,
+    })
+}
+
+/// Each outside net's largest voltage from the transistor's source or emitter over the run in the direction that turns it on (V; 0
+/// for a net that only ever pulls it off, like the ground under a high side's source), largest first.
+pub fn volts_from_reference(c: &Circuit, tr: &TranResult, part: &str) -> Vec<(String, f64)> {
+    let (r, sign) = reference_node(c, part).unwrap_or((0, 1.0));
+    let wave = |n: usize| if n == 0 { None } else { tr.signal(&format!("V({})", c.names[n])).map(|s| s.values.clone()) };
+    let base = wave(r);
+    let mut out: Vec<(String, f64)> = (1..c.names.len())
+        .filter(|&n| !c.names[n].contains('.'))
+        .filter_map(|n| {
+            let v = wave(n)?;
+            let m = v.iter().enumerate().fold(0.0_f64, |m, (k, x)| m.max(sign * (x - base.as_ref().map_or(0.0, |b| b.get(k).copied().unwrap_or(0.0)))));
+            Some((c.names[n].clone(), m))
+        })
+        .collect();
+    out.sort_by(|a, b| b.1.total_cmp(&a.1));
+    out
 }
 
 /// The transistors of the schematic and their control nets.
@@ -201,7 +277,9 @@ pub fn leak_check_progress(sch: &Schematic, c: &Circuit, s: &LeakSettings, done:
     );
     let mut paths: Vec<LeakPath> = results.into_iter().flatten().collect();
     paths.sort_by(|a, b| b.threshold.unwrap_or(0.0).total_cmp(&a.threshold.unwrap_or(0.0)).then(b.from_volts.total_cmp(&a.from_volts)));
-    Ok(LeakReport { paths, baseline: base_overs.into_iter().map(|(r, m)| format!("{r}: {m}")).collect() })
+    let drive_nets = weak.iter().map(|(net, part)| (net.clone(), drive_nets(c, part, net))).collect();
+    let gate_volts = weak.iter().map(|(net, part)| (net.clone(), volts_from_reference(c, &base, part))).collect();
+    Ok(LeakReport { paths, baseline: base_overs.into_iter().map(|(r, m)| format!("{r}: {m}")).collect(), peaks, drive_nets, gate_volts })
 }
 
 /// `leak_check_progress` without a progress count.

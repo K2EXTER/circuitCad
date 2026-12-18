@@ -210,7 +210,7 @@ DC の `check_ratings` に出ない、コイルの逆起電力や接点のばた
 基板の表面の漏れ (ほこり・塩分・虫・湿気) で、高い電圧のネットからトランジスタのゲート・ベースへ電気が入ると、10 kΩ で下げているだけのゲートが上がり、半分オンや上下の同時オンになる。四方弁の基板の修理の相談から (母線 280 V から下側のゲートへ 0.5 MΩ 以下で貫通)。
 
 - `leak_check(sch, circuit, LeakSettings { tran, from, to })`: まず漏れのない過渡解析をして、`tran_ratings::check_peaks` の `Over` の指摘を「もともと」として数えない。出どころ (`from` が空なら `net_peaks` の最大の半分以上で 5 V 以上のネットの上から `MAX_SOURCES` = 4 個。ゲート・ベースのネットは出どころにしない: 上側のゲートは中点に乗っているだけ) と、行き先 (`control_nets`: 主素子が MOSFET・BJT の部品のゲート・ベースのネット。モデルの中の節なら、ゲート抵抗でつながる外のネット) の組ごとに、`LADDER` (10 MΩ〜1 kΩ の 13 段) を 1 kΩ から試し、壊れれば二分で「壊れる一番大きい抵抗」を探す (1 組 4〜5 回)。壊れる = もともと無い部品の `Over` の指摘 (接合部の温度・定格の 4 倍の電流・続く損失・小さいコンデンサの電圧)。小さい抵抗ほど害が大きい (単調) と仮定。組は `par_map_progress` で並べて解く。
-- 答え `LeakReport { paths (弱い順: しきい値の大きい順), baseline }`、`LeakPath { from, from_volts, to, part, threshold, finding, broken, failed_runs }`、`current()` = 出どころの電圧 ÷ しきい値。
+- 答え `LeakReport { paths (弱い順: しきい値の大きい順), baseline, peaks (ネットの最高電圧), drive_nets (ゲート抵抗の向こうの駆動側のネット `drive_nets`), gate_volts (ゲートごとに、そのソース・エミッタから見たオンにする向きの各ネットの最大電圧 `volts_from_reference`) }`。後ろの 3 つは基板の汚れの漏れの地図 (`pcb-core/surfleak.md`) の入力、`LeakPath { from, from_volts, to, part, threshold, finding, broken, failed_runs }`、`current()` = 出どころの電圧 ÷ しきい値。
 - 画面は解析の「壊れたとき」の「汚れの漏れの点検 (ゲートへの漏れ)」(`app/src/schematic/leakage_ui.rs`: 計算する時間とボタン、行ごとに出どころ → 行き先・壊れ始める漏れ (470 kΩ 以上は赤)・壊れる部品。ホバーで漏れの電流と指摘の文)。CLI は `leak TSTOP [TSTEP] [from=] [to=] [uic]`。
 - サンプル `gate_leak.schjson`、テスト `leakage::tests`・`leakage_ui::tests`・CLI `leak_finds_the_weak_gate_of_the_sample`。
 

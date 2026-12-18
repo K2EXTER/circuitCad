@@ -3,6 +3,9 @@
 //! it reaches the chosen level. Magnetic: the nets that make it with how far it reaches, the tracks crossing a slit in the plane under
 //! them, the quiet nets in it. Electric: the swinging nets with their copper area, and the capacitance and noise current from them into
 //! the quiet nets. The App hands the currents and voltages over when the window asks for them (`take_noise_request`, `run_noise_map`).
+//! The third map is the leak over a dirty surface (`pcb_core::surfleak`): from the schematic's leak check (which gates break at what
+//! leak current), how dirty the surface may get before the high-voltage copper leaks that much into each gate by itself, the way it
+//! comes coloured over the board (`run_leak_map`).
 
 use super::*;
 use pcb_core::efield::{EFieldMap, EInput};
@@ -23,6 +26,9 @@ pub struct NoiseView {
     pub spec: NoiseSpec,
     /// The electric field instead of the magnetic one.
     pub electric: bool,
+    /// The leak over a dirty surface instead of either field.
+    pub leak: bool,
+    pub result_l: Option<Result<pcb_core::surfleak::LeakMap, String>>,
     /// Measure the reach to `limit` (dBµA/m) or `limit_e` (dBµV/m) instead of 20 dB under the strongest field.
     pub fixed_limit: bool,
     pub limit: f64,
@@ -36,7 +42,7 @@ pub struct NoiseView {
 
 impl Default for NoiseView {
     fn default() -> Self {
-        Self { open: false, overlay: true, band: 0, spec: NoiseSpec::default(), electric: false, fixed_limit: false, limit: 120.0, limit_e: 150.0, result: None, result_e: None, request: false, texture: None, took_ms: 0.0 }
+        Self { open: false, overlay: true, band: 0, spec: NoiseSpec::default(), electric: false, leak: false, result_l: None, fixed_limit: false, limit: 120.0, limit_e: 150.0, result: None, result_e: None, request: false, texture: None, took_ms: 0.0 }
     }
 }
 
@@ -47,7 +53,29 @@ impl BoardEditor {
 
     /// Whether the window asked for a map (the App then takes the currents and voltages from the schematic's transient run).
     pub(crate) fn take_noise_request(&mut self) -> bool {
-        std::mem::take(&mut self.noise.request)
+        !self.noise.leak && std::mem::take(&mut self.noise.request)
+    }
+
+    /// Whether the window asked for the leak map (the App then takes the schematic's leak check).
+    pub(crate) fn take_leak_request(&mut self) -> bool {
+        self.noise.leak && std::mem::take(&mut self.noise.request)
+    }
+
+    /// The window on the leak map, asking for it at once (the schematic's "基板で確かめる").
+    pub fn open_leak_map(&mut self) {
+        self.noise.open = true;
+        self.noise.leak = true;
+        self.noise.texture = None;
+        self.noise.request = true;
+    }
+
+    /// The leak map for the schematic's leak check (or why there is none).
+    pub(crate) fn run_leak_map(&mut self, input: Result<pcb_core::surfleak::LeakInput, String>) {
+        let t0 = std::time::Instant::now();
+        self.noise.texture = None;
+        self.noise.result_l = Some(input.and_then(|i| pcb_core::surfleak::leak_map(&self.board, &i)));
+        self.noise.took_ms = t0.elapsed().as_secs_f64() * 1000.0;
+        self.noise.overlay = true;
     }
 
     /// The map of the chosen field with these currents and voltages (or why there are none).
@@ -68,14 +96,19 @@ impl BoardEditor {
 
     /// What the board is painted with: the shown field's map.
     fn shown_noise(&self) -> Option<Shown> {
+        if self.noise.leak {
+            let Some(Ok(m)) = &self.noise.result_l else { return None };
+            let marks = m.victims.iter().map(|v| (v.at, i18n::trf!("{} のゲート ← {}", v.part, v.sources.first().map_or("", |s| s.net.as_str())))).collect();
+            return Some(Shown { x0: m.x0, y0: m.y0, d: m.d, w: m.w, h: m.h, db: m.db.clone(), max_db: 0.0, limit_db: -20.0, unit: "dB", kind: 2, marks });
+        }
         if self.noise.electric {
             let Some(Ok(m)) = &self.noise.result_e else { return None };
             let marks = m.couplings.iter().take(3).map(|c| (c.at, format!("{} ← {}", c.to, c.from))).collect();
-            Some(Shown { x0: m.x0, y0: m.y0, d: m.d, w: m.w, h: m.h, db: m.db.clone(), max_db: m.max_db, limit_db: m.limit_db, unit: "dBµV/m", electric: true, marks })
+            Some(Shown { x0: m.x0, y0: m.y0, d: m.d, w: m.w, h: m.h, db: m.db.clone(), max_db: m.max_db, limit_db: m.limit_db, unit: "dBµV/m", kind: 1, marks })
         } else {
             let Some(Ok(m)) = &self.noise.result else { return None };
             let marks = m.slits.iter().map(|s| (s.at, i18n::tr("スリット").to_string())).collect();
-            Some(Shown { x0: m.x0, y0: m.y0, d: m.d, w: m.w, h: m.h, db: m.db.clone(), max_db: m.max_db, limit_db: m.limit_db, unit: "dBµA/m", electric: false, marks })
+            Some(Shown { x0: m.x0, y0: m.y0, d: m.d, w: m.w, h: m.h, db: m.db.clone(), max_db: m.max_db, limit_db: m.limit_db, unit: "dBµA/m", kind: 0, marks })
         }
     }
 
@@ -91,7 +124,7 @@ impl BoardEditor {
             let mut img = egui::ColorImage::new([m.w, m.h], vec![Color32::TRANSPARENT; m.w * m.h]);
             for (c, v) in m.db.iter().enumerate() {
                 if v.is_finite() && *v > lo {
-                    let [r, g, b] = noise_color((v - lo) / (hi - lo), m.electric);
+                    let [r, g, b] = noise_color((v - lo) / (hi - lo), m.kind);
                     let (i, j) = (c % m.w, m.h - 1 - c / m.w);
                     img.pixels[j * m.w + i] = Color32::from_rgba_unmultiplied(r, g, b, 160);
                 }
@@ -121,7 +154,11 @@ impl BoardEditor {
         }
         let font = crate::theme::canvas_font(painter, 13.0);
         // magenta on the blues, mint green on the purples
-        let mark = if m.electric { Color32::from_rgb(90, 255, 170) } else { Color32::from_rgb(255, 80, 200) };
+        let mark = match m.kind {
+            1 => Color32::from_rgb(90, 255, 170),
+            2 => Color32::from_rgb(255, 90, 90),
+            _ => Color32::from_rgb(255, 80, 200),
+        };
         for (at, text) in &m.marks {
             let p = self.to_screen(rect, *at);
             painter.circle_stroke(p, 9.0, egui::Stroke::new(2.0, mark));
@@ -130,13 +167,17 @@ impl BoardEditor {
         // the scale, at the canvas's bottom left
         let bar = Rect::from_min_size(Pos2::new(rect.left() + 56.0, rect.bottom() - 34.0), egui::vec2(160.0, 10.0));
         for k in 0..32 {
-            let [r, g, b] = noise_color(k as f64 / 31.0, m.electric);
+            let [r, g, b] = noise_color(k as f64 / 31.0, m.kind);
             let x0 = bar.left() + bar.width() * k as f32 / 32.0;
             painter.rect_filled(Rect::from_min_size(Pos2::new(x0, bar.top()), egui::vec2(bar.width() / 32.0 + 0.5, bar.height())), 0.0, Color32::from_rgb(r, g, b));
         }
         painter.text(Pos2::new(bar.left(), bar.top() - 2.0), egui::Align2::LEFT_BOTTOM, format!("{lo:.0}"), font.clone(), Color32::WHITE);
         painter.text(Pos2::new(bar.right(), bar.top() - 2.0), egui::Align2::RIGHT_BOTTOM, format!("{hi:.0} {}", m.unit), font.clone(), Color32::WHITE);
-        let label = if m.electric { i18n::trf!("ノイズの地図 (電界)・黄色い線 = {:.0} dBµV/m", m.limit_db) } else { i18n::trf!("ノイズの地図 (磁界)・黄色い線 = {:.0} dBµA/m", m.limit_db) };
+        let label = match m.kind {
+            2 => i18n::tr("汚れの漏れの電流 (いちばん多い所から)・黄色い線 = 1/10").to_string(),
+            1 => i18n::trf!("ノイズの地図 (電界)・黄色い線 = {:.0} dBµV/m", m.limit_db),
+            _ => i18n::trf!("ノイズの地図 (磁界)・黄色い線 = {:.0} dBµA/m", m.limit_db),
+        };
         painter.text(Pos2::new(bar.right() + 8.0, bar.center().y), egui::Align2::LEFT_CENTER, label, font, Color32::WHITE);
     }
 
@@ -146,14 +187,19 @@ impl BoardEditor {
         }
         let mut open = true;
         egui::Window::new(i18n::tr("ノイズの地図")).id(egui::Id::new("noise_window")).open(&mut open).default_width(500.0).default_pos([(ctx.content_rect().right() - 540.0).max(420.0), 120.0]).show(ctx, |ui| {
-            let bar = crate::widgets::segment_bar(ui, &[("磁界 (電流の輪)", None), ("電界 (電圧の変わる銅)", None)], Some(self.noise.electric as usize));
-            if bar[0].clicked() && self.noise.electric {
-                self.noise.electric = false;
-                self.noise.texture = None;
+            let now = if self.noise.leak { 2 } else { self.noise.electric as usize };
+            let bar = crate::widgets::segment_bar(ui, &[("磁界 (電流の輪)", None), ("電界 (電圧の変わる銅)", None), ("汚れの漏れ (表面)", None)], Some(now));
+            for (k, b) in bar.iter().enumerate() {
+                if b.clicked() && k != now {
+                    self.noise.electric = k == 1;
+                    self.noise.leak = k == 2;
+                    self.noise.texture = None;
+                }
             }
-            if bar[1].clicked() && !self.noise.electric {
-                self.noise.electric = true;
-                self.noise.texture = None;
+            bar[2].clone().on_hover_text(i18n::tr("ほこり・湿気・塩分・虫で基板の表面に電気が少し通るようになったとき、高い電圧の銅からトランジスタのゲート・ベースへ表面を伝って入る漏れの電流。回路図の「汚れの漏れの点検」の答え (どれだけの漏れで壊れるか) と合わせて、どこまで汚れると壊れるかを出します"));
+            if self.noise.leak {
+                self.leak_results(ui);
+                return;
             }
             bar[0].clone().on_hover_text(i18n::tr("電流が速く変わる所 (スイッチ・ダイオード・入力のコンデンサの輪) の磁界。近くのコイル・配線の輪に雑音の電圧を作ります"));
             bar[1].clone().on_hover_text(i18n::tr("電圧が速く変わる銅 (スイッチの出力・ヒートシンクのタブ) の電界。近くのインピーダンスの高い線 (帰還・アナログの入力) に、容量を通して雑音の電流を入れます"));
@@ -283,6 +329,86 @@ impl BoardEditor {
         }
     }
 
+    /// The leak map's controls and answers: per gate, how dirty the surface may get, the nets the leak comes from and where.
+    fn leak_results(&mut self, ui: &mut egui::Ui) {
+        use pcb_core::surfleak::DIRT_LEVELS;
+        ui.label(egui::RichText::new(i18n::tr("回路図の「汚れの漏れの点検」で壊れたゲート・ベースのまわりの基板の表面を、汚れで電気が少し通る膜として解きます。銅は回路のいちばん高い電圧 (そのトランジスタのソース・エミッタから見て)、GND やソースなどほかのネットの銅は漏れを受け止めます (ガード)。ゲートへ入る漏れが、回路を壊す電流に届く汚れの程度を出します")).small());
+        ui.horizontal(|ui| {
+            if ui.button(i18n::tr("計算する")).on_hover_text(i18n::tr("回路図の最後の「汚れの漏れの点検」の答えを使います。まだなら、回路図の解析の「壊れたとき」で先に実行してください")).clicked() {
+                self.noise.request = true;
+            }
+            ui.checkbox(&mut self.noise.overlay, i18n::tr("基板に重ねる")).on_hover_text(i18n::tr("漏れの電流の通り道を色で、いちばん多い所の 1/10 を黄色い線で基板に重ねます"));
+        });
+        match &self.noise.result_l {
+            None => {
+                ui.label(egui::RichText::new(i18n::tr("「計算する」を押すと、回路図の漏れの点検の答えから地図を作ります")).weak());
+            }
+            Some(Err(e)) => {
+                ui.colored_label(crate::theme::error(), i18n::tr_dyn(e));
+            }
+            Some(Ok(m)) => {
+                let mut go: Option<Point> = None;
+                egui::Grid::new("leak_map_rows").num_columns(4).striped(true).spacing([10.0, 2.0]).show(ui, |ui| {
+                    for h in ["ゲート", "壊れ始める表面の抵抗", "その汚れ", "多く漏れ込むネット"] {
+                        ui.label(egui::RichText::new(i18n::tr_dyn(h)).small().strong());
+                    }
+                    ui.end_row();
+                    for v in &m.victims {
+                        ui.label(format!("{} ({})", v.net, v.part));
+                        if v.current_at_1 <= 0.0 {
+                            ui.label(egui::RichText::new(i18n::tr("届かない")).color(crate::theme::ok()))
+                                .on_hover_text(i18n::tr("高い電圧の銅からゲートへの表面の道が、ガード (GND やソースの銅) で全部さえぎられています"));
+                            ui.label("");
+                        } else {
+                            ui.label(format!("{}Ω/□", si(v.rho_break))).on_hover_text(i18n::trf!(
+                                "表面の抵抗がこれより下がると、ゲートへ {}A より多く漏れ込み、回路の点検で壊れた漏れに届きます。表面の抵抗が 1Ω/□ なら {}A (抵抗に反比例)",
+                                sim_core::format_value(v.breaks_at),
+                                sim_core::format_value(v.current_at_1)
+                            ));
+                            match v.level() {
+                                Some(k) => {
+                                    let color = if k <= 2 { crate::theme::error() } else { crate::theme::warn() };
+                                    ui.label(egui::RichText::new(i18n::tr_dyn(DIRT_LEVELS[k].1)).color(color)).on_hover_text(i18n::trf!(
+                                        "{} (表面の抵抗 {}Ω/□ 程度) で壊れます。{}",
+                                        i18n::tr_dyn(DIRT_LEVELS[k].2),
+                                        si(DIRT_LEVELS[k].0),
+                                        if k <= 2 { "ふつうに起こる汚れで壊れる弱い所です。高い電圧の銅とゲートの間に GND やソースの線 (ガード) を通す、離す、スリットを入れる、ゲートを下げる抵抗を小さくする" } else { "水の膜や塩分まで汚れないと壊れません" }
+                                    ));
+                                }
+                                None => {
+                                    ui.label(egui::RichText::new(i18n::tr("水の膜でも大丈夫")).color(crate::theme::ok()));
+                                }
+                            }
+                        }
+                        ui.horizontal(|ui| {
+                            let total = v.current_at_1.max(1e-300);
+                            let list: Vec<String> = v.sources.iter().take(2).map(|s| i18n::trf!("{} {:.0}% (隙間 {:.1} mm)", s.net, 100.0 * s.current_at_1 / total, s.gap_mm)).collect();
+                            ui.label(list.join("・"));
+                            if v.current_at_1 > 0.0 && ui.small_button(i18n::tr("見る")).on_hover_text(i18n::tr("漏れがいちばん多く入る所へ移ります")).clicked() {
+                                go = Some(v.at);
+                            }
+                        });
+                        ui.end_row();
+                    }
+                });
+                if !m.missing.is_empty() {
+                    ui.label(egui::RichText::new(i18n::trf!("基板の表と裏に銅のないゲート: {}", m.missing.join(", "))).small().color(crate::theme::warn()));
+                }
+                ui.label(egui::RichText::new(i18n::trf!(
+                    "汚れの程度の目安: {} ({:.0} ms)。表面の抵抗の値は、ソルダーレジスト・フラックスの残り・ほこり・湿気・塩分で桁で変わる目安です。同じ回路で配置や配線を変えたときの比べに使います",
+                    DIRT_LEVELS.iter().map(|l| format!("{} {}Ω/□", i18n::tr_dyn(l.1), si(l.0))).collect::<Vec<_>>().join("・"),
+                    self.noise.took_ms
+                ))
+                .small()
+                .weak());
+                if let Some(p) = go {
+                    self.pan = Vec2::new(p.x as f32, p.y as f32);
+                    self.zoom = self.zoom.max(12.0);
+                }
+            }
+        }
+    }
+
     /// The electric map's answers: the swinging nets and the couplings into the quiet nets.
     fn efield_results(&mut self, ui: &mut egui::Ui) {
         match &self.noise.result_e {
@@ -367,7 +493,8 @@ struct Shown {
     max_db: f64,
     limit_db: f64,
     unit: &'static str,
-    electric: bool,
+    /// 0 magnetic, 1 electric, 2 the leak over the surface: the colours.
+    kind: u8,
     /// Marks with their names: the slits, or where the strongest couplings land.
     marks: Vec<(Point, String)>,
 }
@@ -378,15 +505,28 @@ const LINE: Color32 = Color32::from_rgb(255, 214, 40);
 /// The map's colours, 0 (weak) to 1 (strong). Magnetic: navy, blue, cyan, pale mint; electric: deep purple, violet, lilac, pale
 /// lavender. Cold colours both, so neither is taken for the heat map's black-red-yellow, and apart from each other in a picture; the
 /// lightness rises all the way, so they read in grey and for every colour vision too.
-fn noise_color(f: f64, electric: bool) -> [u8; 3] {
+fn noise_color(f: f64, kind: u8) -> [u8; 3] {
     const H: [(f64, [f64; 3]); 4] = [(0.0, [18.0, 24.0, 82.0]), (0.4, [36.0, 96.0, 214.0]), (0.75, [40.0, 196.0, 228.0]), (1.0, [210.0, 255.0, 236.0])];
     const E: [(f64, [f64; 3]); 4] = [(0.0, [38.0, 14.0, 66.0]), (0.4, [118.0, 46.0, 192.0]), (0.75, [190.0, 124.0, 242.0]), (1.0, [246.0, 226.0, 255.0])];
-    let stops = if electric { &E } else { &H };
+    // the leak: dark olive, moss, yellow-green, pale straw (the colour of dirt, apart from both fields and from the heat map)
+    const L: [(f64, [f64; 3]); 4] = [(0.0, [34.0, 36.0, 12.0]), (0.4, [104.0, 112.0, 30.0]), (0.75, [178.0, 196.0, 60.0]), (1.0, [250.0, 248.0, 196.0])];
+    let stops = match kind {
+        1 => &E,
+        2 => &L,
+        _ => &H,
+    };
     let f = f.clamp(0.0, 1.0);
     let k = stops.windows(2).position(|w| f <= w[1].0).unwrap_or(stops.len() - 2);
     let ((f0, a), (f1, b)) = (stops[k], stops[k + 1]);
     let t = ((f - f0) / (f1 - f0)).clamp(0.0, 1.0);
     [0, 1, 2].map(|i| (a[i] + (b[i] - a[i]) * t).round() as u8)
+}
+
+/// A large resistance with its prefix: 7.7 M, 100 G, 1 T.
+fn si(v: f64) -> String {
+    let (scale, p) = [(1e12, "T"), (1e9, "G"), (1e6, "M"), (1e3, "k")].into_iter().find(|(s, _)| v >= *s).unwrap_or((1.0, ""));
+    let x = v / scale;
+    if x >= 100.0 { format!("{x:.0} {p}") } else if x >= 10.0 { format!("{x:.0} {p}") } else { format!("{x:.1} {p}") }
 }
 
 /// A frequency as 150 kHz / 2.7 MHz.
@@ -397,5 +537,39 @@ fn fmt_hz(f: f64) -> String {
         format!("{:.0} kHz", f / 1e3)
     } else {
         format!("{f:.0} Hz")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The schematic's "基板で確かめる" path on the sample board: the schematic's leak check (from the bus only, to be quick) gives the
+    /// board's input, the map finds both gates breaking under a wet, salty film, and the window and the overlay draw it.
+    #[test]
+    fn the_leak_map_of_the_sample_board_shows_the_weak_gates() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples/gate_leak_board.ccproj");
+        let p = crate::project::load(&path).unwrap();
+        let mut sch = crate::schematic::SchEditor::default();
+        sch.sch = p.schematic.clone();
+        assert!(sch.leak_board_input().is_err(), "no leak check yet");
+        let c = sim_core::from_schematic(&p.schematic).unwrap();
+        let s = sim_core::leakage::LeakSettings { tran: sim_core::TranSettings { tstop: 0.1, tstep: 1e-4, uic: false }, from: vec!["HV".into()], to: vec![] };
+        sch.leak.view = Some(sim_core::leakage::leak_check(&p.schematic, &c, &s));
+        let mut b = BoardEditor { board: p.board.clone(), ..Default::default() };
+        b.open_leak_map();
+        assert!(b.take_leak_request() && !b.take_noise_request());
+        b.run_leak_map(sch.leak_board_input());
+        let m = b.noise.result_l.as_ref().unwrap().as_ref().unwrap();
+        assert_eq!(m.victims.len(), 2, "{:?}", m.victims);
+        assert!(m.victims.iter().all(|v| v.level() == Some(3)), "{:?}", m.victims.iter().map(|v| v.rho_break).collect::<Vec<_>>());
+        assert!(b.shown_noise().is_some_and(|s| s.kind == 2 && s.marks.len() == 2));
+        let ctx = egui::Context::default();
+        let mut out = ctx.run_ui(Default::default(), |ui| {
+            b.noise_window(ui.ctx());
+            let rect = ui.max_rect();
+            b.draw_noise(ui.painter(), rect);
+        });
+        out.textures_delta.clear();
     }
 }

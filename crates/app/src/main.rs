@@ -211,9 +211,17 @@ impl App {
             };
             self.board_ed.run_thermal_map(sources);
         }
+        if std::mem::take(&mut self.sch.leak.to_board) {
+            self.mode = Mode::Board;
+            self.board_ed.open_leak_map();
+        }
         if self.board_ed.take_noise_request() {
             let input = self.sch.noise_inputs();
             self.board_ed.run_noise_map(input);
+        }
+        if self.board_ed.take_leak_request() {
+            let input = self.sch.leak_board_input();
+            self.board_ed.run_leak_map(input);
         }
         if self.board_ed.take_thermal_tran_request() {
             let sources = self.sch.thermal_profiles(self.board_ed.thermal_sources());

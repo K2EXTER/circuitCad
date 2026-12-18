@@ -29,6 +29,8 @@ impl Session {
                        "broken": p.broken, "finding": p.finding, "failed_runs": p.failed_runs})
             })
             .collect();
-        Ok(obj(json!({"paths": paths, "already": r.baseline, "ladder_ohms": sim_core::leakage::LADDER, "note": "breaks_below_ohms: the largest leak resistance (10 MΩ … 1 kΩ) that makes a new over-the-limit finding; null = not even 1 kΩ"})))
+        let out = obj(json!({"paths": paths, "already": r.baseline, "ladder_ohms": sim_core::leakage::LADDER, "note": "breaks_below_ohms: the largest leak resistance (10 MΩ … 1 kΩ) that makes a new over-the-limit finding; null = not even 1 kΩ. 'board leakmap' then finds how dirty the board's surface must get for that leak"}));
+        self.last_leak = Some(r);
+        Ok(out)
     }
 }

@@ -3505,3 +3505,27 @@ fn tran_with_heat_records_the_junction_temperature() {
     assert_eq!(t["unit"], "°C", "{t}");
     assert!(t["min"].as_f64().unwrap() >= 26.9 && t["max"].as_f64().unwrap() > t["min"].as_f64().unwrap(), "{t}");
 }
+
+/// `board leakmap` after `leak`: on the sample board whose gates are held down by 100 kΩ, a leak over a wet, salty surface reaches
+/// both gates (the low one mostly from its own drain tab beside the gate lead, the high one from the bus); with GND pours round them
+/// on both faces nothing reaches them.
+#[test]
+fn board_leakmap_finds_the_dirt_that_breaks_a_gate_and_a_guard_stops_it() {
+    let map = |file: &str| {
+        let path = format!("{}/../../docs/examples/{file}", env!("CARGO_MANIFEST_DIR"));
+        let (a, ok) = run(&format!("open {path}\nleak 100m 100u from=HV\nboard leakmap\n"));
+        assert!(ok, "{a:?}");
+        a.last().unwrap().clone()
+    };
+    let bare = map("gate_leak_board.ccproj");
+    let gate = |m: &Value, n: &str| m["gates"].as_array().unwrap().iter().find(|g| g["net"] == n).unwrap().clone();
+    let (g1, g2) = (gate(&bare, "G1"), gate(&bare, "G2"));
+    assert_eq!(g2["level"], "水の膜・塩分・虫", "{g2}");
+    assert_eq!(g2["sources"][0]["net"], "SW", "the low side's own drain tab: {g2}");
+    assert_eq!(g1["sources"][0]["net"], "HV", "the high side's gate rides on SW, so the bus is what leaks into it: {g1}");
+    assert!(g1["rho_break_ohm_sq"].as_f64().unwrap() > 1e6, "{g1}");
+    let guarded = map("gate_leak_guard.ccproj");
+    for n in ["G1", "G2"] {
+        assert_eq!(gate(&guarded, n)["current_at_1_ohm_sq_a"].as_f64().unwrap(), 0.0, "{guarded}");
+    }
+}

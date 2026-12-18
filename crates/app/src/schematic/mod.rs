@@ -407,7 +407,7 @@ pub struct SchEditor {
     /// "突入電流": the boxes and the last answer. (`inrush.rs`)
     inrush: inrush::InrushUi,
     /// "汚れの漏れの点検": the run's length and the last answer. (`leakage_ui.rs`)
-    leak: leakage_ui::LeakUi,
+    pub(crate) leak: leakage_ui::LeakUi,
     /// "使う人の誤り": the mistakes listed, the voltage of "too high" and the last answer. (`misuse_ui.rs`)
     misuse: misuse_ui::MisuseUi,
 }
@@ -1060,7 +1060,7 @@ mod supply_noise_ui;
 mod filter_res_ui;
 mod roles_ui;
 mod inrush;
-mod leakage_ui;
+pub(crate) mod leakage_ui;
 mod misuse_ui;
 mod for_bench;
 mod requirements;
