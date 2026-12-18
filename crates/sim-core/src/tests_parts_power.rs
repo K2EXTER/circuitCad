@@ -296,6 +296,41 @@ fn table_ptcs_hold_their_hold_current_and_trip_over_their_trip_current() {
     }
 }
 
+/// The fusible resistors (Vishay NFR25, `part_lib::series` with `fusing`): a 10 ohm one at a constant voltage, as the data
+/// sheet measures, is a 10 ohm resistor at its rated power and opens at an overload within its graph's band (and near the
+/// formula laid on it); a 1 kohm NFR25H too, on its own graph.
+#[test]
+fn fusible_resistors_hold_at_rated_power_and_open_within_their_fusing_band() {
+    for (series, ohms) in [("NFR25", 10.0), ("NFR25H", 1000.0)] {
+        let s = part_lib::series::by_name(series).unwrap();
+        let def = s.part(ohms);
+        let band = s.fusing.as_ref().unwrap().band(ohms).unwrap();
+        // the voltage that puts `watts` into the resistor, across it alone
+        let run = |watts: f64, tstop: f64| {
+            let mut c = Circuit::new();
+            vs(&mut c, "V1", "a", "0", (watts * ohms).sqrt());
+            place(&mut c, &def, "R1", &[("1", "a"), ("2", "0")]);
+            let t = transient(&c, &TranSettings { tstop, tstep: tstop / 4000.0, uic: false }).unwrap();
+            let i = t.signal("I(V1)").unwrap();
+            let start = i.values[1].abs();
+            // the moment the current falls below a tenth of its start
+            let open = i.values.iter().position(|x| x.abs() < 0.1 * start).map(|k| t.time[k]);
+            (start, open)
+        };
+        let rated = s.power_at(ohms);
+        let (start, open) = run(rated, 120.0);
+        assert!((start - (rated / ohms).sqrt()).abs() < 0.01 * start, "{series} {ohms}: {start} A at its rated power");
+        assert!(open.is_none(), "{series} {ohms}: opened at its rated power at {open:?} s");
+        let (lo, hi) = band.span();
+        let p = lo + (hi - lo) / 2.0;
+        let (short, long) = band.band_at(p).unwrap();
+        let (_, open) = run(p, long * 2.0);
+        let t = open.unwrap_or_else(|| panic!("{series} {ohms}: did not open at {p} W"));
+        let want = band.time(p).unwrap();
+        assert!(t > short && t < long && (t / want - 1.0).abs() < 0.1, "{series} {ohms}: {p} W opened at {t} s (formula {want} s, band {short}..{long} s)");
+    }
+}
+
 /// The supply currents of ADR4525 and LP5907-4.5 (formula elements: a 0 A source the variation analyses move) and the TL431's REF
 /// current (its resistor) spread between the data sheets' typ and max (M2); every other analysis takes the typ.
 #[test]

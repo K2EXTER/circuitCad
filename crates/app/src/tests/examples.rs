@@ -1093,6 +1093,38 @@ fn write_fuse_basics_example() {
     std::fs::write(root.join("fuse_basics.schjson"), serde_json::to_string_pretty(&s).unwrap()).unwrap();
 }
 
+/// Generates docs/examples/fusible_resistor.schjson: a 12 V supply (it rises at 10 ms, so that the DC point has no current) feeds
+/// three Vishay NFR25 10 ohm fusible resistors (R1, R3, R5, `part_lib::series` with `fusing`) with the loads R2 = 240 ohm (the
+/// normal load, 48 mA: 23 mW in the fusible resistor), R4 = 22 ohm (an overload: 1.4 W, over its rating but under the power it
+/// opens at) and R6 = 2.2 ohm (nearly a short: 9.7 W, it opens in about half a second):
+/// `cargo test -p app write_fusible_resistor_example -- --ignored`
+#[test]
+#[ignore]
+fn write_fusible_resistor_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let def = part_lib::series::by_name("NFR25").unwrap().part(10.0);
+    let mut s = sch_core::Schematic::default();
+    let v = s.add(Kind::VSource, (0, 0), 0);
+    s.components[v].value = "PULSE(0 12 10m 1u 1u 100 200)".into();
+    label(&mut s, v, "+", "SUP");
+    label(&mut s, v, "-", "GND");
+    for (k, ohm) in ["240", "22", "2.2"].into_iter().enumerate() {
+        let (n, y) = (k + 1, 20 * k as i32);
+        let f = s.add_custom(def.symbol(), &def.default_value(), &def.footprint_name(), (30, y), 0);
+        label(&mut s, f, "1", "SUP");
+        label(&mut s, f, "2", &format!("X{n}"));
+        let r = s.add(Kind::Resistor, (50, y), 1);
+        s.components[r].value = ohm.into();
+        s.components[r].footprint = "R_2512".into();
+        label(&mut s, r, "1", &format!("X{n}"));
+        label(&mut s, r, "2", "GND");
+    }
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "3".into(), tran_step: "1m".into(), ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("fusible_resistor.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
 /// Generates docs/examples/logic_basics.schjson for the logic IC lesson: a slow triangle wave (0 - 5 V in 5 ms) with 0.4 V of 50 kHz
 /// noise on top (V1 + V2) goes to a 74HC04 inverter (U1, gate 1) and a 74HC14 Schmitt inverter (U2, gate 1); gate 2 of U1 has its
 /// input on GND and drives an LED through R1 = 330 ohm: `cargo test -p app write_logic_basics_example -- --ignored`

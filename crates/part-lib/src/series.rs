@@ -117,6 +117,72 @@ pub struct SeriesDef {
     /// `mpn` and `code` are then not used).
     #[serde(default)]
     pub list: Vec<Listed>,
+    /// A fusible resistor's overload: it burns open when it takes far more than its rated power (Vishay NFR25). None for an
+    /// ordinary resistor.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fusing: Option<Fusing>,
+}
+
+/// How a fusible resistor opens: the data sheet's fusing graphs (time to open against the overload power, as a band between
+/// the shortest and the longest time), one per range of values.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Fusing {
+    /// Where the graphs were read and how the formula was laid on them.
+    pub source: String,
+    /// How fast the part cools again below the fusing power (time constant, s).
+    pub cool_s: f64,
+    /// Where `cool_s` comes from.
+    pub cool_note: String,
+    pub bands: Vec<FuseBand>,
+}
+
+/// One fusing graph: the values (ohms, both ends included; the first band that holds a value is its own) and the time to open
+/// t = a / (P − p0)^n (s, P in W) laid on the middle of the graph's band.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct FuseBand {
+    pub min: f64,
+    pub max: f64,
+    /// Below this power the part does not open (it only warms).
+    pub p0: f64,
+    pub a: f64,
+    pub n: f64,
+    /// The smallest power the graph's band starts at (W).
+    pub start: f64,
+    /// The band's longest and shortest time to open, read off the graph: (P W, t s).
+    pub upper: Vec<(f64, f64)>,
+    pub lower: Vec<(f64, f64)>,
+}
+
+impl FuseBand {
+    /// The formula's time to open at a steady power, s (None below `p0`: it does not open).
+    pub fn time(&self, p: f64) -> Option<f64> {
+        (p > self.p0).then(|| self.a / (p - self.p0).powf(self.n))
+    }
+
+    /// The graph's band at the power `p`: (shortest, longest) time to open, where the graph has both lines.
+    pub fn band_at(&self, p: f64) -> Option<(f64, f64)> {
+        let at = |c: &[(f64, f64)]| -> Option<f64> {
+            let i = c.windows(2).position(|w| p >= w[0].0 && p <= w[1].0)?;
+            let ((x0, y0), (x1, y1)) = (c[i], c[i + 1]);
+            let u = if x1 > x0 { (p - x0) / (x1 - x0) } else { 0.0 };
+            Some((y0.ln() + u * (y1.ln() - y0.ln())).exp())
+        };
+        Some((at(&self.lower)?, at(&self.upper)?))
+    }
+
+    /// The graph's span of power (W): where both lines are drawn.
+    pub fn span(&self) -> (f64, f64) {
+        let first = |c: &[(f64, f64)]| c.first().map_or(0.0, |p| p.0);
+        let last = |c: &[(f64, f64)]| c.last().map_or(0.0, |p| p.0);
+        (first(&self.upper).max(first(&self.lower)), last(&self.upper).min(last(&self.lower)))
+    }
+}
+
+impl Fusing {
+    /// The graph the value `v` (ohms) is on.
+    pub fn band(&self, v: f64) -> Option<&FuseBand> {
+        self.bands.iter().find(|b| v >= b.min * (1.0 - 1e-9) && v <= b.max * (1.0 + 1e-9))
+    }
 }
 
 /// The series that ship with the program (`crates/part-lib/series/`).
@@ -155,6 +221,8 @@ const BUNDLED: &[(&str, &str)] = &[
     ("SQP500", include_str!("../series/SQP500.series.json")),
     ("SQP700", include_str!("../series/SQP700.series.json")),
     ("SQP10A", include_str!("../series/SQP10A.series.json")),
+    ("NFR25", include_str!("../series/NFR25.series.json")),
+    ("NFR25H", include_str!("../series/NFR25H.series.json")),
 ];
 
 /// The bundled series, read once.
@@ -302,6 +370,7 @@ impl SeriesDef {
             "sig23" => sig2(v).filter(|_| E24.contains(&split(v).0)).or_else(|| sig3(v)),
             "rkm4" => rkm4(v),
             "rkmt" => rkmt(v),
+            "sig3m" => sig3m(v),
             _ => None,
         }
     }
@@ -444,7 +513,75 @@ impl SeriesDef {
         } else {
             rows
         };
-        Varying { name, description, value, sub, text, limits, rows, v_max: self.rated_voltage(v), power }
+        let v_max = self.rated_voltage(v);
+        match self.fusing.as_ref().and_then(|f| f.band(v).map(|b| (f, b))) {
+            Some((f, b)) => {
+                let (description, text, limits, rows) = self.fusible(v, f, b, &sub, description, limits, rows);
+                Varying { name, description, value, sub, text, limits, rows, v_max, power }
+            }
+            None => Varying { name, description, value, sub, text, limits, rows, v_max, power },
+        }
+    }
+
+    /// A fusible resistor's value: the resistor and, beside it, a heat node that opens it when the power it takes stays above the
+    /// fusing graph's start long enough (`FuseBand`), with the words that say so.
+    #[allow(clippy::too_many_arguments)]
+    fn fusible(&self, v: f64, f: &Fusing, b: &FuseBand, sub: &str, description: String, mut limits: Vec<String>, mut rows: Vec<sch_core::SpecRow>) -> (String, String, Vec<String>, Vec<sch_core::SpecRow>) {
+        let tol = self.tolerance_pct / 100.0;
+        let (lo, hi) = b.span();
+        // an example in the graph's span: a third of the way in
+        let p_ex = ((lo + (hi - lo) / 3.0) * 10.0).round() / 10.0;
+        let ex = match (b.time(p_ex), b.band_at(p_ex)) {
+            (Some(t), Some((s, l))) => format!("{} W では約 {} s で切れる (データシートの帯は {}〜{} s)", trim3(p_ex), sig2t(t), sig2t(s), sig2t(l)),
+            _ => String::new(),
+        };
+        let range = if b.max >= self.values.max * (1.0 - 1e-9) { format!("{} 以上", value_label(b.min)) } else { format!("{}〜{}", value_label(b.min), value_label(b.max)) };
+        let v_fuse = (b.p0 * v).sqrt();
+        let i_fuse = (b.p0 / v).sqrt();
+        let description = format!(
+            "{description}。ふつうの抵抗として使い、故障で大きな電力 (定格の 10 倍以上) がかかると焼き切れて開き、その先を守る (燃えない)。この値 ({range} の図) は {} W (この値で {} V・{} A) を超えると切れ始め、{ex}。切れたら元に戻らない。電源の入口や、ショートしたら止めたい線に入れる。修理で開いていたら、まずその先のショートを疑う",
+            trim3(b.p0),
+            trim3(v_fuse),
+            trim3(i_fuse),
+        );
+        let text = format!(
+            ".subckt {sub} 1 2\n\
+             * fusible resistor: x (volts) counts toward opening at 1 while the power in R1 is above {p0} W: the rate is\n\
+             * 0.95 / t with t = {a} / (P - {p0})^{n} s (the middle of the data sheet's fusing graph for {} to {} ohm);\n\
+             * below {p0} W x cools away (time constant {cool} s). Open, it stays open (from x = 0.9 a latch pushes x up).\n\
+             Vs 1 m DC 0\n\
+             R1 m n {value}\n\
+             * spread R1 {} {} resistance (data sheet: ±{} %)\n\
+             Bq 0 x I=min(time*1e6,1)*if(V(m,n)*I(Vs)>{p0}, 0.95*pow(max(V(m,n)*I(Vs)-{p0},1e-12),{n})/{a}, -V(x)/{cool})+100*limit((V(x)-0.9)*1000,0,1)\n\
+             Cx x 0 1\n\
+             Rx x 0 1e12\n\
+             Bc c 0 V=1-V(x)\n\
+             Rc c 0 1Meg\n\
+             S1 n 2 c 0 SWF\n\
+             .model SWF SW(RON=1e-4 ROFF=1G VT=0.05 VW=0.02)\n\
+             .ends",
+            ohms_text(b.min),
+            ohms_text(b.max),
+            ohms_text(v * (1.0 - tol)),
+            ohms_text(v * (1.0 + tol)),
+            self.tolerance_pct,
+            p0 = b.p0,
+            a = b.a,
+            n = b.n,
+            cool = f.cool_s,
+            value = ohms_text(v),
+        );
+        limits.push(format!(
+            "切れるまでの時間の出どころ: {}。この値の図 ({range}) の帯の中ほどに合わせ、帯の幅 (同じ電力で 5〜100 倍ほど違う) は入っていません。{} W より小さい電力では切れません (図の帯は {} W から)。",
+            f.source,
+            trim3(b.p0),
+            trim3(b.start)
+        ));
+        limits.push(format!("データシートの「切れた」は抵抗が 100 倍以上になることで、モデルでは開きます (1 GΩ)。一度切れたら元に戻りません。図は電圧を一定にして測ったもので、電流を一定にした回路では切れる時間が違います。{}。", f.cool_note));
+        rows.push(sch_core::SpecRow { name: "切れ始める電力".into(), value: format!("{} W", trim3(b.p0)), condition: format!("{range} の溶断特性の図から (当てはめ)") });
+        rows.push(sch_core::SpecRow { name: "切れる時間".into(), value: format!("{}〜{} s", sig2t(b.lower.first().map_or(0.0, |p| p.1)), sig2t(b.upper.first().map_or(0.0, |p| p.1))), condition: format!("{} W (図の帯の左端)", trim3(lo)) });
+        rows.push(sch_core::SpecRow { name: "切れる時間".into(), value: format!("{}〜{} s", sig2t(b.lower.last().map_or(0.0, |p| p.1)), sig2t(b.upper.last().map_or(0.0, |p| p.1))), condition: format!("{} W (図の帯の右端)", trim3(hi)) });
+        (description, text, limits, rows)
     }
 
     /// The part of one value.
@@ -584,6 +721,21 @@ fn sig3(v: f64) -> Option<String> {
     })
 }
 
+/// Three significant figures and one digit for the power of ten they are multiplied by, 7 to 9 for 10^-3 to 10^-1 (Vishay's
+/// unified part numbers, NFR25): `2207` = 0.22 Ω, `4708` = 4.7 Ω, `1009` = 10 Ω, `1001` = 1 kΩ, `1502` = 15 kΩ.
+fn sig3m(v: f64) -> Option<String> {
+    if !(v.is_finite() && v > 0.0) {
+        return None;
+    }
+    let exp = v.log10().floor() as i32;
+    let m = (v / 10f64.powi(exp - 2)).round() as u32;
+    let k = exp - 2;
+    if !(100..1000).contains(&m) || !(-3..=6).contains(&k) {
+        return None;
+    }
+    Some(format!("{m}{}", k.rem_euclid(10)))
+}
+
 /// Two significant figures and the number of zeros; `R` for the decimal point below 10 Ω (KOA CF: `103` = 10 kΩ, `2R2` = 2.2 Ω).
 fn sig2(v: f64) -> Option<String> {
     if !(v.is_finite() && v > 0.0) {
@@ -642,6 +794,17 @@ fn rkmt(v: f64) -> Option<String> {
 fn value_label(v: f64) -> String {
     let (scale, p) = if v >= 1e6 { (1e6, " MΩ") } else if v >= 1e3 { (1e3, " kΩ") } else if v >= 1.0 { (1.0, " Ω") } else { (1e-3, " mΩ") };
     format!("{}{p}", trim3(v / scale))
+}
+
+/// Two significant figures: `0.12`, `2.3`, `48`, `530`.
+fn sig2t(x: f64) -> String {
+    if !(x.is_finite() && x > 0.0) {
+        return "0".into();
+    }
+    let digits = (1 - x.log10().floor() as i32).max(0) as usize;
+    let r = 10f64.powi(x.log10().floor() as i32 - 1);
+    let t = format!("{:.digits$}", (x / r).round() * r);
+    if t.contains('.') { t.trim_end_matches('0').trim_end_matches('.').to_string() } else { t }
 }
 
 fn trim3(x: f64) -> String {
@@ -709,6 +872,53 @@ mod tests {
         assert_eq!(by_name("SQP200").unwrap().derate_from_c, 70.0);
         let p = s.part(10.0);
         assert!(p.description.contains("巻線") && p.description.contains("NSP"), "{}", p.description);
+    }
+
+    /// Vishay NFR25 / NFR25H: the unified part number writes three figures and a multiplier digit (7 = 10^-3 … 2 = 10^2), the
+    /// E24 values from 0.22 Ω to 15 kΩ, each value takes the fusing graph of its range (a value on the edge of two graphs the
+    /// first), and the formula laid on each graph stays inside the graph's band all along it.
+    #[test]
+    fn vishay_nfr25_fusible_resistors_follow_their_fusing_graphs() {
+        let s = by_name("NFR25").unwrap();
+        assert_eq!(s.part_name(0.22), "NFR2500002207JA100", "the data sheet's example");
+        assert_eq!(s.part_name(4.7), "NFR2500004708JA100");
+        assert_eq!(s.part_name(10.0), "NFR2500001009JA100");
+        assert_eq!(s.part_name(1_000.0), "NFR2500001001JA100");
+        assert_eq!(s.part_name(15_000.0), "NFR2500001502JA100");
+        assert_eq!(by_name("NFR25H").unwrap().part_name(10.0), "NFR25H0001009JA100");
+        let v = s.values();
+        assert_eq!((v.len(), v.first(), v.last()), (117, Some(&0.22), Some(&15_000.0)));
+        for &x in &v {
+            assert_eq!(member(&s.part_name(x)).map(|(_, y)| y), Some(x));
+        }
+        let f = s.fusing.as_ref().unwrap();
+        assert_eq!(f.band(1.0).unwrap().max, 1.0);
+        assert_eq!(f.band(15.0).unwrap().max, 15.0);
+        assert_eq!(f.band(16.0).unwrap().min, 15.0);
+        assert_eq!((s.tc_at(15.0), s.tc_at(16.0)), (200.0, 100.0));
+        for name in ["NFR25", "NFR25H"] {
+            let f = by_name(name).unwrap().fusing.as_ref().unwrap();
+            for b in &f.bands {
+                let (lo, hi) = b.span();
+                assert!(b.p0 < lo && b.p0 >= 0.74 * b.start, "{name} {}: p0 {} W", b.min, b.p0);
+                for k in 0..=20 {
+                    let p = lo + (hi - lo) * k as f64 / 20.0;
+                    let (short, long) = b.band_at(p).unwrap();
+                    let t = b.time(p).unwrap();
+                    assert!(t > short * 0.95 && t < long * 1.05, "{name} {}: {p} W opens in {t} s, the band {short}..{long} s", b.min);
+                }
+            }
+        }
+        // the model's numbers come from the value's graph, and the description says what the part is for
+        let p = s.part(10.0);
+        let text = &p.sim.as_ref().unwrap().text;
+        let b = f.band(10.0).unwrap();
+        assert!(text.contains(&format!(">{}, 0.95*pow(", b.p0)) && text.contains(&format!("/{}, -V(x)/15)", b.a)), "{text}");
+        assert!(text.contains("R1 m n 10") && text.contains("* spread R1 9.5 10.5"), "{text}");
+        assert!(p.description.contains("ヒューズ抵抗") && p.description.contains("焼き切れて"), "{}", p.description);
+        assert!(!p.has_errors(), "{:?}", p.validate());
+        // an ordinary resistor series has no fusing
+        assert!(erj().fusing.is_none() && !erj().part(1e4).sim.unwrap().text.contains("Bq"));
     }
 
     #[test]

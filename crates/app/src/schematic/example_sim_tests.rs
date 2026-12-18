@@ -176,6 +176,27 @@ fn bridge_rectifier_sample_gives_a_smoothed_dc_with_ripple() {
     assert!((ac.freq.unwrap() - 50.0).abs() < 2.0, "{ac:?}");
 }
 
+/// The fusible resistor sample: the normal load and the overload (1.4 W, over the 0.33 W rating) keep flowing for the 3 s, and
+/// the near short (9.7 W) opens its fusible resistor in about half a second (the formula laid on the data sheet's graph).
+#[test]
+fn fusible_resistor_sample_opens_only_on_the_near_short() {
+    let sch = example_schematics().into_iter().find(|(n, _)| n == "fusible_resistor.schjson").unwrap().1;
+    let c = from_schematic(&sch).unwrap();
+    let r = transient(&c, &TranSettings { tstop: 3.0, tstep: 1e-3, uic: false }).unwrap();
+    let at = |name: &str, t: f64| {
+        let s = r.signal(name).unwrap_or_else(|| panic!("no {name}"));
+        let k = r.time.iter().position(|&x| x >= t).unwrap_or(r.time.len() - 1);
+        s.values[k].abs()
+    };
+    assert!((at("I(R2)", 0.1) - 12.0 / 250.0).abs() < 2e-3 && (at("I(R2)", 2.99) - 12.0 / 250.0).abs() < 2e-3);
+    assert!((at("I(R4)", 0.1) - 12.0 / 32.0).abs() < 0.01 && (at("I(R4)", 2.99) - 12.0 / 32.0).abs() < 0.01);
+    assert!((at("I(R6)", 0.1) - 12.0 / 12.2).abs() < 0.03, "{}", at("I(R6)", 0.1));
+    let s = r.signal("I(R6)").unwrap();
+    // (after the supply has come on at 10 ms)
+    let k = (0..s.values.len()).find(|&k| r.time[k] > 0.05 && s.values[k].abs() < 0.01).expect("the near short does not open");
+    assert!((0.35..0.6).contains(&r.time[k]), "opened at {} s", r.time[k]);
+}
+
 #[test]
 fn rectifier_lesson_numbers_hold() {
     let sch = example_schematics().into_iter().find(|(n, _)| n == "bridge_rectifier.schjson").unwrap().1;

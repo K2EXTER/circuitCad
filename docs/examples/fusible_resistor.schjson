@@ -1,0 +1,591 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "1m",
+    "tran_stop": "3",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "PULSE(0 12 10m 1u 1u 100 200)"
+    },
+    {
+      "custom": {
+        "glyph": "resistor",
+        "name": "NFR2500001009JA100",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "R",
+        "ratings": {
+          "derate_from": 70.0,
+          "p_max": 0.33,
+          "rows": [
+            {
+              "name": "許容差",
+              "value": "±5 %"
+            },
+            {
+              "name": "温度係数",
+              "value": "±200 ppm/K"
+            },
+            {
+              "condition": "70 ℃まで。155 ℃で 0 W へ直線で下げる",
+              "name": "定格電力",
+              "value": "0.33 W"
+            },
+            {
+              "condition": "定格電圧は √(電力×抵抗値) とこの値の小さいほう",
+              "name": "素子の最高電圧",
+              "value": "250 V"
+            },
+            {
+              "name": "使える温度",
+              "value": "-55〜155 ℃"
+            },
+            {
+              "condition": "1 Ω〜15 Ω の溶断特性の図から (当てはめ)",
+              "name": "切れ始める電力",
+              "value": "2.788 W"
+            },
+            {
+              "condition": "3.25 W (図の帯の左端)",
+              "name": "切れる時間",
+              "value": "2.8〜170 s"
+            },
+            {
+              "condition": "9.86 W (図の帯の右端)",
+              "name": "切れる時間",
+              "value": "0.15〜1.5 s"
+            }
+          ],
+          "t_max": 155.0,
+          "v_max": 1.8165902124584952
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "抵抗値はデータシートの公称値です。1 個ずつの違い (±5 %) は、「温度とばらつき」のばらつき解析と最悪ケースで動きます。",
+            "温度係数は「±200 ppm/K」という保証の範囲で、向きと大きさは 1 個ずつ違うので、モデルでは 0 (温度で値が変わらない) にしています。自己発熱の解析で効かせるときは、部品の設定で温度係数を入れてください。",
+            "寄生のインダクタンスと容量はデータシートに無いので入れていません。高い周波数 (数百 MHz 以上) では実物と違います。",
+            "定格の判定は 0.33 W のままです。周囲温度が 70 ℃を超えるときは、データシートの曲線のとおり下げて考えてください。",
+            "切れるまでの時間の出どころ: Vishay のデータシート NFR25, NFR25H (Document 28737, Rev. 06-Sep-16) の溶断特性の図 (Fusing Characteristics)。図の帯の上と下の線を PDF の線のまま読み、帯の中ほど (上と下の時間の相乗平均) に t = a ÷ (P − p0)^n を当てはめた。この値の図 (1 Ω〜15 Ω) の帯の中ほどに合わせ、帯の幅 (同じ電力で 5〜100 倍ほど違う) は入っていません。2.788 W より小さい電力では切れません (図の帯は 3.02 W から)。",
+            "データシートの「切れた」は抵抗が 100 倍以上になることで、モデルでは開きます (1 GΩ)。一度切れたら元に戻りません。図は電圧を一定にして測ったもので、電流を一定にした回路では切れる時間が違います。冷える速さ (時定数 15 s) はデータシートに無いので、熱抵抗 240 K/W と本体の重さ (リード線を除いた 80 mg ほどのセラミック、比熱 0.8 J/(g·K)) からの目安。"
+          ],
+          "name": "NFR2500001009JA100",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Vishay NFR25 のデータシートの公称値と許容差 (Vishay のデータシート NFR25, NFR25H (Document 28737, Rev. 06-Sep-16) の技術仕様の表・寸法・型番・ディレーティング・溶断特性の図で確かめた (2026-12-18))"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt NFR2500001009JA100 1 2\n* fusible resistor: x (volts) counts toward opening at 1 while the power in R1 is above 2.788 W: the rate is\n* 0.95 / t with t = 7.127 / (P - 2.788)^1.433 s (the middle of the data sheet's fusing graph for 1 to 15 ohm);\n* below 2.788 W x cools away (time constant 15 s). Open, it stays open (from x = 0.9 a latch pushes x up).\nVs 1 m DC 0\nR1 m n 10\n* spread R1 9.5 10.5 resistance (data sheet: ±5 %)\nBq 0 x I=min(time*1e6,1)*if(V(m,n)*I(Vs)>2.788, 0.95*pow(max(V(m,n)*I(Vs)-2.788,1e-12),1.433)/7.127, -V(x)/15)+100*limit((V(x)-0.9)*1000,0,1)\nCx x 0 1\nRx x 0 1e12\nBc c 0 V=1-V(x)\nRc c 0 1Meg\nS1 n 2 c 0 SWF\n.model SWF SW(RON=1e-4 ROFF=1G VT=0.05 VW=0.02)\n.ends"
+        }
+      },
+      "footprint": "R_Axial_L6.5_D2.5_P10.16_Vishay",
+      "kind": "Custom",
+      "pos": [
+        30,
+        0
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "10"
+    },
+    {
+      "custom": null,
+      "footprint": "R_2512",
+      "kind": "Resistor",
+      "pos": [
+        50,
+        0
+      ],
+      "refdes": "R2",
+      "rot": 1,
+      "value": "240"
+    },
+    {
+      "custom": {
+        "glyph": "resistor",
+        "name": "NFR2500001009JA100",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "R",
+        "ratings": {
+          "derate_from": 70.0,
+          "p_max": 0.33,
+          "rows": [
+            {
+              "name": "許容差",
+              "value": "±5 %"
+            },
+            {
+              "name": "温度係数",
+              "value": "±200 ppm/K"
+            },
+            {
+              "condition": "70 ℃まで。155 ℃で 0 W へ直線で下げる",
+              "name": "定格電力",
+              "value": "0.33 W"
+            },
+            {
+              "condition": "定格電圧は √(電力×抵抗値) とこの値の小さいほう",
+              "name": "素子の最高電圧",
+              "value": "250 V"
+            },
+            {
+              "name": "使える温度",
+              "value": "-55〜155 ℃"
+            },
+            {
+              "condition": "1 Ω〜15 Ω の溶断特性の図から (当てはめ)",
+              "name": "切れ始める電力",
+              "value": "2.788 W"
+            },
+            {
+              "condition": "3.25 W (図の帯の左端)",
+              "name": "切れる時間",
+              "value": "2.8〜170 s"
+            },
+            {
+              "condition": "9.86 W (図の帯の右端)",
+              "name": "切れる時間",
+              "value": "0.15〜1.5 s"
+            }
+          ],
+          "t_max": 155.0,
+          "v_max": 1.8165902124584952
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "抵抗値はデータシートの公称値です。1 個ずつの違い (±5 %) は、「温度とばらつき」のばらつき解析と最悪ケースで動きます。",
+            "温度係数は「±200 ppm/K」という保証の範囲で、向きと大きさは 1 個ずつ違うので、モデルでは 0 (温度で値が変わらない) にしています。自己発熱の解析で効かせるときは、部品の設定で温度係数を入れてください。",
+            "寄生のインダクタンスと容量はデータシートに無いので入れていません。高い周波数 (数百 MHz 以上) では実物と違います。",
+            "定格の判定は 0.33 W のままです。周囲温度が 70 ℃を超えるときは、データシートの曲線のとおり下げて考えてください。",
+            "切れるまでの時間の出どころ: Vishay のデータシート NFR25, NFR25H (Document 28737, Rev. 06-Sep-16) の溶断特性の図 (Fusing Characteristics)。図の帯の上と下の線を PDF の線のまま読み、帯の中ほど (上と下の時間の相乗平均) に t = a ÷ (P − p0)^n を当てはめた。この値の図 (1 Ω〜15 Ω) の帯の中ほどに合わせ、帯の幅 (同じ電力で 5〜100 倍ほど違う) は入っていません。2.788 W より小さい電力では切れません (図の帯は 3.02 W から)。",
+            "データシートの「切れた」は抵抗が 100 倍以上になることで、モデルでは開きます (1 GΩ)。一度切れたら元に戻りません。図は電圧を一定にして測ったもので、電流を一定にした回路では切れる時間が違います。冷える速さ (時定数 15 s) はデータシートに無いので、熱抵抗 240 K/W と本体の重さ (リード線を除いた 80 mg ほどのセラミック、比熱 0.8 J/(g·K)) からの目安。"
+          ],
+          "name": "NFR2500001009JA100",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Vishay NFR25 のデータシートの公称値と許容差 (Vishay のデータシート NFR25, NFR25H (Document 28737, Rev. 06-Sep-16) の技術仕様の表・寸法・型番・ディレーティング・溶断特性の図で確かめた (2026-12-18))"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt NFR2500001009JA100 1 2\n* fusible resistor: x (volts) counts toward opening at 1 while the power in R1 is above 2.788 W: the rate is\n* 0.95 / t with t = 7.127 / (P - 2.788)^1.433 s (the middle of the data sheet's fusing graph for 1 to 15 ohm);\n* below 2.788 W x cools away (time constant 15 s). Open, it stays open (from x = 0.9 a latch pushes x up).\nVs 1 m DC 0\nR1 m n 10\n* spread R1 9.5 10.5 resistance (data sheet: ±5 %)\nBq 0 x I=min(time*1e6,1)*if(V(m,n)*I(Vs)>2.788, 0.95*pow(max(V(m,n)*I(Vs)-2.788,1e-12),1.433)/7.127, -V(x)/15)+100*limit((V(x)-0.9)*1000,0,1)\nCx x 0 1\nRx x 0 1e12\nBc c 0 V=1-V(x)\nRc c 0 1Meg\nS1 n 2 c 0 SWF\n.model SWF SW(RON=1e-4 ROFF=1G VT=0.05 VW=0.02)\n.ends"
+        }
+      },
+      "footprint": "R_Axial_L6.5_D2.5_P10.16_Vishay",
+      "kind": "Custom",
+      "pos": [
+        30,
+        20
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "value": "10"
+    },
+    {
+      "custom": null,
+      "footprint": "R_2512",
+      "kind": "Resistor",
+      "pos": [
+        50,
+        20
+      ],
+      "refdes": "R4",
+      "rot": 1,
+      "value": "22"
+    },
+    {
+      "custom": {
+        "glyph": "resistor",
+        "name": "NFR2500001009JA100",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "R",
+        "ratings": {
+          "derate_from": 70.0,
+          "p_max": 0.33,
+          "rows": [
+            {
+              "name": "許容差",
+              "value": "±5 %"
+            },
+            {
+              "name": "温度係数",
+              "value": "±200 ppm/K"
+            },
+            {
+              "condition": "70 ℃まで。155 ℃で 0 W へ直線で下げる",
+              "name": "定格電力",
+              "value": "0.33 W"
+            },
+            {
+              "condition": "定格電圧は √(電力×抵抗値) とこの値の小さいほう",
+              "name": "素子の最高電圧",
+              "value": "250 V"
+            },
+            {
+              "name": "使える温度",
+              "value": "-55〜155 ℃"
+            },
+            {
+              "condition": "1 Ω〜15 Ω の溶断特性の図から (当てはめ)",
+              "name": "切れ始める電力",
+              "value": "2.788 W"
+            },
+            {
+              "condition": "3.25 W (図の帯の左端)",
+              "name": "切れる時間",
+              "value": "2.8〜170 s"
+            },
+            {
+              "condition": "9.86 W (図の帯の右端)",
+              "name": "切れる時間",
+              "value": "0.15〜1.5 s"
+            }
+          ],
+          "t_max": 155.0,
+          "v_max": 1.8165902124584952
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "抵抗値はデータシートの公称値です。1 個ずつの違い (±5 %) は、「温度とばらつき」のばらつき解析と最悪ケースで動きます。",
+            "温度係数は「±200 ppm/K」という保証の範囲で、向きと大きさは 1 個ずつ違うので、モデルでは 0 (温度で値が変わらない) にしています。自己発熱の解析で効かせるときは、部品の設定で温度係数を入れてください。",
+            "寄生のインダクタンスと容量はデータシートに無いので入れていません。高い周波数 (数百 MHz 以上) では実物と違います。",
+            "定格の判定は 0.33 W のままです。周囲温度が 70 ℃を超えるときは、データシートの曲線のとおり下げて考えてください。",
+            "切れるまでの時間の出どころ: Vishay のデータシート NFR25, NFR25H (Document 28737, Rev. 06-Sep-16) の溶断特性の図 (Fusing Characteristics)。図の帯の上と下の線を PDF の線のまま読み、帯の中ほど (上と下の時間の相乗平均) に t = a ÷ (P − p0)^n を当てはめた。この値の図 (1 Ω〜15 Ω) の帯の中ほどに合わせ、帯の幅 (同じ電力で 5〜100 倍ほど違う) は入っていません。2.788 W より小さい電力では切れません (図の帯は 3.02 W から)。",
+            "データシートの「切れた」は抵抗が 100 倍以上になることで、モデルでは開きます (1 GΩ)。一度切れたら元に戻りません。図は電圧を一定にして測ったもので、電流を一定にした回路では切れる時間が違います。冷える速さ (時定数 15 s) はデータシートに無いので、熱抵抗 240 K/W と本体の重さ (リード線を除いた 80 mg ほどのセラミック、比熱 0.8 J/(g·K)) からの目安。"
+          ],
+          "name": "NFR2500001009JA100",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Vishay NFR25 のデータシートの公称値と許容差 (Vishay のデータシート NFR25, NFR25H (Document 28737, Rev. 06-Sep-16) の技術仕様の表・寸法・型番・ディレーティング・溶断特性の図で確かめた (2026-12-18))"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt NFR2500001009JA100 1 2\n* fusible resistor: x (volts) counts toward opening at 1 while the power in R1 is above 2.788 W: the rate is\n* 0.95 / t with t = 7.127 / (P - 2.788)^1.433 s (the middle of the data sheet's fusing graph for 1 to 15 ohm);\n* below 2.788 W x cools away (time constant 15 s). Open, it stays open (from x = 0.9 a latch pushes x up).\nVs 1 m DC 0\nR1 m n 10\n* spread R1 9.5 10.5 resistance (data sheet: ±5 %)\nBq 0 x I=min(time*1e6,1)*if(V(m,n)*I(Vs)>2.788, 0.95*pow(max(V(m,n)*I(Vs)-2.788,1e-12),1.433)/7.127, -V(x)/15)+100*limit((V(x)-0.9)*1000,0,1)\nCx x 0 1\nRx x 0 1e12\nBc c 0 V=1-V(x)\nRc c 0 1Meg\nS1 n 2 c 0 SWF\n.model SWF SW(RON=1e-4 ROFF=1G VT=0.05 VW=0.02)\n.ends"
+        }
+      },
+      "footprint": "R_Axial_L6.5_D2.5_P10.16_Vishay",
+      "kind": "Custom",
+      "pos": [
+        30,
+        40
+      ],
+      "refdes": "R5",
+      "rot": 0,
+      "value": "10"
+    },
+    {
+      "custom": null,
+      "footprint": "R_2512",
+      "kind": "Resistor",
+      "pos": [
+        50,
+        40
+      ],
+      "refdes": "R6",
+      "rot": 1,
+      "value": "2.2"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        0,
+        -5
+      ],
+      "text": "SUP"
+    },
+    {
+      "pos": [
+        0,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        25,
+        0
+      ],
+      "text": "SUP"
+    },
+    {
+      "pos": [
+        35,
+        0
+      ],
+      "text": "X1"
+    },
+    {
+      "pos": [
+        50,
+        -5
+      ],
+      "text": "X1"
+    },
+    {
+      "pos": [
+        50,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        25,
+        20
+      ],
+      "text": "SUP"
+    },
+    {
+      "pos": [
+        35,
+        20
+      ],
+      "text": "X2"
+    },
+    {
+      "pos": [
+        50,
+        15
+      ],
+      "text": "X2"
+    },
+    {
+      "pos": [
+        50,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        25,
+        40
+      ],
+      "text": "SUP"
+    },
+    {
+      "pos": [
+        35,
+        40
+      ],
+      "text": "X3"
+    },
+    {
+      "pos": [
+        50,
+        35
+      ],
+      "text": "X3"
+    },
+    {
+      "pos": [
+        50,
+        45
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        0,
+        -2
+      ],
+      "b": [
+        0,
+        -5
+      ]
+    },
+    {
+      "a": [
+        0,
+        2
+      ],
+      "b": [
+        0,
+        5
+      ]
+    },
+    {
+      "a": [
+        28,
+        0
+      ],
+      "b": [
+        25,
+        0
+      ]
+    },
+    {
+      "a": [
+        32,
+        0
+      ],
+      "b": [
+        35,
+        0
+      ]
+    },
+    {
+      "a": [
+        50,
+        -2
+      ],
+      "b": [
+        50,
+        -5
+      ]
+    },
+    {
+      "a": [
+        50,
+        2
+      ],
+      "b": [
+        50,
+        5
+      ]
+    },
+    {
+      "a": [
+        28,
+        20
+      ],
+      "b": [
+        25,
+        20
+      ]
+    },
+    {
+      "a": [
+        32,
+        20
+      ],
+      "b": [
+        35,
+        20
+      ]
+    },
+    {
+      "a": [
+        50,
+        18
+      ],
+      "b": [
+        50,
+        15
+      ]
+    },
+    {
+      "a": [
+        50,
+        22
+      ],
+      "b": [
+        50,
+        25
+      ]
+    },
+    {
+      "a": [
+        28,
+        40
+      ],
+      "b": [
+        25,
+        40
+      ]
+    },
+    {
+      "a": [
+        32,
+        40
+      ],
+      "b": [
+        35,
+        40
+      ]
+    },
+    {
+      "a": [
+        50,
+        38
+      ],
+      "b": [
+        50,
+        35
+      ]
+    },
+    {
+      "a": [
+        50,
+        42
+      ],
+      "b": [
+        50,
+        45
+      ]
+    }
+  ]
+}
