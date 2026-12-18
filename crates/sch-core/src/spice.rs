@@ -106,7 +106,10 @@ pub fn to_spice_for(s: &Schematic, title: &str, dialect: Dialect) -> String {
             }
             Kind::VSource => {
                 // "5" -> "DC 5"; "SIN(0 1 1k) AC 1", "PULSE(...)", "DC 1.7 AC 1" are already source specs
-                let v = c.value.trim();
+                let (v, dip) = split_dip(c.value.trim());
+                if let Some(dip) = dip {
+                    let _ = writeln!(out, "* {r}: {dip} (an outage or a dip of the supply) is circuitCad's own; SPICE gets the wave without it");
+                }
                 let word = v.split(|ch: char| !ch.is_ascii_alphabetic()).next().unwrap_or("").to_ascii_uppercase();
                 let spec = matches!(word.as_str(), "SIN" | "PULSE" | "PWL" | "EXP" | "SFFM" | "DC" | "AC");
                 if spec {
@@ -173,4 +176,23 @@ pub fn to_spice_for(s: &Schematic, title: &str, dialect: Dialect) -> String {
         // the whole deck: a switch part's card sits at the top level and its model in the model text
         Dialect::Ngspice => crate::ngspice::convert_text(&out),
     }
+}
+
+/// A source value split at its outage `DIP(start length [level])` (circuitCad's own: the wave before it is scaled to `level`, 0 by
+/// default, from `start` for `length`): the wave without it, and the `DIP(...)` when there is one. Case is ignored; only a `DIP(`
+/// outside parentheses counts.
+pub fn split_dip(value: &str) -> (&str, Option<&str>) {
+    let b = value.as_bytes();
+    let mut depth = 0i32;
+    for i in 0..b.len() {
+        match b[i] {
+            b'(' => depth += 1,
+            b')' => depth -= 1,
+            b'd' | b'D' if depth == 0 && value[i..].len() >= 4 && value[i..i + 4].eq_ignore_ascii_case("dip(") && (i == 0 || !b[i - 1].is_ascii_alphanumeric()) => {
+                return (value[..i].trim(), Some(value[i..].trim()));
+            }
+            _ => {}
+        }
+    }
+    (value.trim(), None)
 }

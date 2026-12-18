@@ -44,7 +44,7 @@ pub use design_spec::{matches_name, DesignSpec, KeepApart, NetRule, PlaceGroup, 
 
 pub use netlist::{erc, extract, has_ground, net_at, net_parts_at, Net, NetParts, PinRef, Problem, Severity, NO_GROUND};
 pub use ngspice::{find_ngspice, ngspice_examples, NGSPICE_MISSING};
-pub use spice::{node as spice_node, to_spice, to_spice_for, Dialect};
+pub use spice::{node as spice_node, split_dip, to_spice, to_spice_for, Dialect};
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;

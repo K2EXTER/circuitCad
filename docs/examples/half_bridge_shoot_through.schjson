@@ -1,0 +1,637 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "100n",
+    "tran_stop": "2m",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "48"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        0,
+        30
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "sim_only": true,
+      "value": "PULSE(0 12 0 50n 50n 50u 100u)"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        0,
+        60
+      ],
+      "refdes": "V3",
+      "rot": 0,
+      "sim_only": true,
+      "value": "PULSE(0 12 48u 50n 50n 50u 100u)"
+    },
+    {
+      "custom": null,
+      "footprint": "R_2512",
+      "kind": "Resistor",
+      "pos": [
+        20,
+        0
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "0.3"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        20,
+        30
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "10"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        20,
+        60
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "value": "10"
+    },
+    {
+      "custom": null,
+      "footprint": "R_2512",
+      "kind": "Resistor",
+      "pos": [
+        70,
+        30
+      ],
+      "refdes": "R4",
+      "rot": 0,
+      "value": "10"
+    },
+    {
+      "custom": null,
+      "footprint": "CP_Radial_D10.0mm_P5.00mm",
+      "kind": "Capacitor",
+      "pos": [
+        35,
+        0
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "100u"
+    },
+    {
+      "custom": {
+        "glyph": "nmos",
+        "name": "IRF540N",
+        "pins": [
+          {
+            "name": "G",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "D",
+            "number": "2",
+            "side": "top"
+          },
+          {
+            "name": "S",
+            "number": "3",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "Q",
+        "ratings": {
+          "i_max": 33.0,
+          "p_max": 130.0,
+          "rows": [
+            {
+              "condition": "ID = 250µA",
+              "name": "しきい値電圧",
+              "value": "2〜4V"
+            },
+            {
+              "condition": "VGS = 10V, ID = 16A",
+              "name": "オン抵抗",
+              "value": "44mΩ (最大)"
+            }
+          ],
+          "v_max": 100.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Infineon IRF540NPbF データシート (Rev. 2.1, 2026-07-24)。データシートとの比べは docs/models/transistors.md。",
+            "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = 50 V) の 25 °C (6 点) とオン抵抗 RDS(on) (3 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+            "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 8 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+            "温度: Fig. 4 (Normalized On-Resistance vs. Temperature、VGS = 10 V、ID = 33 A。目盛りは格子の線から、曲線は絵から読んだ) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00873/°C、TC2 = 3.04e-05/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+            "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "IRF540N",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Infineon IRF540NPbF データシート (Rev. 2.1, 2026-07-24)"
+          },
+          "params": {},
+          "pins": [
+            "2",
+            "1",
+            "3"
+          ],
+          "text": ".subckt IRF540N d g s\nRD1 d di 0.02525 TC1=0.008725 TC2=3.037e-05\nRS1 si s 0.01012 TC1=0.008725 TC2=3.037e-05\nM1 di g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=3.543 KP=36.24 CGS=1.92e-09 CGD=4e-11)\n.model DBODY D(IS=1.753e-12 N=1.037 RS=0.007116)\n.ends IRF540N"
+        }
+      },
+      "footprint": "TO-220-3",
+      "kind": "Custom",
+      "pos": [
+        50,
+        10
+      ],
+      "refdes": "Q1",
+      "rot": 0,
+      "value": "IRF540N"
+    },
+    {
+      "custom": {
+        "glyph": "nmos",
+        "name": "IRF540N",
+        "pins": [
+          {
+            "name": "G",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "D",
+            "number": "2",
+            "side": "top"
+          },
+          {
+            "name": "S",
+            "number": "3",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "Q",
+        "ratings": {
+          "i_max": 33.0,
+          "p_max": 130.0,
+          "rows": [
+            {
+              "condition": "ID = 250µA",
+              "name": "しきい値電圧",
+              "value": "2〜4V"
+            },
+            {
+              "condition": "VGS = 10V, ID = 16A",
+              "name": "オン抵抗",
+              "value": "44mΩ (最大)"
+            }
+          ],
+          "v_max": 100.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Infineon IRF540NPbF データシート (Rev. 2.1, 2026-07-24)。データシートとの比べは docs/models/transistors.md。",
+            "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = 50 V) の 25 °C (6 点) とオン抵抗 RDS(on) (3 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+            "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 8 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+            "温度: Fig. 4 (Normalized On-Resistance vs. Temperature、VGS = 10 V、ID = 33 A。目盛りは格子の線から、曲線は絵から読んだ) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00873/°C、TC2 = 3.04e-05/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+            "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "IRF540N",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Infineon IRF540NPbF データシート (Rev. 2.1, 2026-07-24)"
+          },
+          "params": {},
+          "pins": [
+            "2",
+            "1",
+            "3"
+          ],
+          "text": ".subckt IRF540N d g s\nRD1 d di 0.02525 TC1=0.008725 TC2=3.037e-05\nRS1 si s 0.01012 TC1=0.008725 TC2=3.037e-05\nM1 di g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=3.543 KP=36.24 CGS=1.92e-09 CGD=4e-11)\n.model DBODY D(IS=1.753e-12 N=1.037 RS=0.007116)\n.ends IRF540N"
+        }
+      },
+      "footprint": "TO-220-3",
+      "kind": "Custom",
+      "pos": [
+        50,
+        50
+      ],
+      "refdes": "Q2",
+      "rot": 0,
+      "value": "IRF540N"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        0,
+        -5
+      ],
+      "text": "SUP"
+    },
+    {
+      "pos": [
+        0,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        0,
+        25
+      ],
+      "text": "GH"
+    },
+    {
+      "pos": [
+        0,
+        35
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        0,
+        55
+      ],
+      "text": "GL"
+    },
+    {
+      "pos": [
+        0,
+        65
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        15,
+        0
+      ],
+      "text": "SUP"
+    },
+    {
+      "pos": [
+        25,
+        0
+      ],
+      "text": "BUS"
+    },
+    {
+      "pos": [
+        15,
+        30
+      ],
+      "text": "GH"
+    },
+    {
+      "pos": [
+        25,
+        30
+      ],
+      "text": "G1"
+    },
+    {
+      "pos": [
+        15,
+        60
+      ],
+      "text": "GL"
+    },
+    {
+      "pos": [
+        25,
+        60
+      ],
+      "text": "G2"
+    },
+    {
+      "pos": [
+        65,
+        30
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        75,
+        30
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        30,
+        0
+      ],
+      "text": "BUS"
+    },
+    {
+      "pos": [
+        40,
+        0
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        45,
+        10
+      ],
+      "text": "G1"
+    },
+    {
+      "pos": [
+        50,
+        5
+      ],
+      "text": "BUS"
+    },
+    {
+      "pos": [
+        50,
+        15
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        45,
+        50
+      ],
+      "text": "G2"
+    },
+    {
+      "pos": [
+        50,
+        45
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        50,
+        55
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        0,
+        -2
+      ],
+      "b": [
+        0,
+        -5
+      ]
+    },
+    {
+      "a": [
+        0,
+        2
+      ],
+      "b": [
+        0,
+        5
+      ]
+    },
+    {
+      "a": [
+        0,
+        28
+      ],
+      "b": [
+        0,
+        25
+      ]
+    },
+    {
+      "a": [
+        0,
+        32
+      ],
+      "b": [
+        0,
+        35
+      ]
+    },
+    {
+      "a": [
+        0,
+        58
+      ],
+      "b": [
+        0,
+        55
+      ]
+    },
+    {
+      "a": [
+        0,
+        62
+      ],
+      "b": [
+        0,
+        65
+      ]
+    },
+    {
+      "a": [
+        18,
+        0
+      ],
+      "b": [
+        15,
+        0
+      ]
+    },
+    {
+      "a": [
+        22,
+        0
+      ],
+      "b": [
+        25,
+        0
+      ]
+    },
+    {
+      "a": [
+        18,
+        30
+      ],
+      "b": [
+        15,
+        30
+      ]
+    },
+    {
+      "a": [
+        22,
+        30
+      ],
+      "b": [
+        25,
+        30
+      ]
+    },
+    {
+      "a": [
+        18,
+        60
+      ],
+      "b": [
+        15,
+        60
+      ]
+    },
+    {
+      "a": [
+        22,
+        60
+      ],
+      "b": [
+        25,
+        60
+      ]
+    },
+    {
+      "a": [
+        68,
+        30
+      ],
+      "b": [
+        65,
+        30
+      ]
+    },
+    {
+      "a": [
+        72,
+        30
+      ],
+      "b": [
+        75,
+        30
+      ]
+    },
+    {
+      "a": [
+        33,
+        0
+      ],
+      "b": [
+        30,
+        0
+      ]
+    },
+    {
+      "a": [
+        37,
+        0
+      ],
+      "b": [
+        40,
+        0
+      ]
+    },
+    {
+      "a": [
+        48,
+        10
+      ],
+      "b": [
+        45,
+        10
+      ]
+    },
+    {
+      "a": [
+        50,
+        8
+      ],
+      "b": [
+        50,
+        5
+      ]
+    },
+    {
+      "a": [
+        50,
+        12
+      ],
+      "b": [
+        50,
+        15
+      ]
+    },
+    {
+      "a": [
+        48,
+        50
+      ],
+      "b": [
+        45,
+        50
+      ]
+    },
+    {
+      "a": [
+        50,
+        48
+      ],
+      "b": [
+        50,
+        45
+      ]
+    },
+    {
+      "a": [
+        50,
+        52
+      ],
+      "b": [
+        50,
+        55
+      ]
+    }
+  ]
+}

@@ -20,14 +20,14 @@ pub struct PlotState {
     pub full_x: (f64, f64),
     /// Logarithmic x axis (frequency sweeps); `x` must then be positive.
     pub log_x: bool,
-    /// One y range per group (voltage, current / magnitude, phase).
-    pub y: [(f64, f64); 2],
-    pub auto_y: [bool; 2],
+    /// One y range per group (voltage, current / magnitude, phase; a transient's power).
+    pub y: [(f64, f64); 3],
+    pub auto_y: [bool; 3],
     /// Measurement cursors A and B (x positions, shared by every group of the viewer).
     pub cursors: [Option<f64>; 2],
     /// Text boxes of the scale bar (x from / to, y from / to per group); kept here so typing is not overwritten each frame.
     pub x_text: [String; 2],
-    pub y_text: [[String; 2]; 2],
+    pub y_text: [[String; 2]; 3],
 }
 
 impl PlotState {
@@ -36,7 +36,7 @@ impl PlotState {
     }
 
     pub fn linear(lo: f64, hi: f64) -> Self {
-        Self { x: (lo, hi), full_x: (lo, hi), log_x: false, y: [(-1.0, 1.0); 2], auto_y: [true; 2], cursors: [None; 2], x_text: Default::default(), y_text: Default::default() }
+        Self { x: (lo, hi), full_x: (lo, hi), log_x: false, y: [(-1.0, 1.0); 3], auto_y: [true; 3], cursors: [None; 2], x_text: Default::default(), y_text: Default::default() }
     }
 
     pub fn log(f0: f64, f1: f64) -> Self {
@@ -300,6 +300,20 @@ pub fn cursor_report(traces: &[Trace], c: &[Option<f64>; 2], style: &Style, log:
             l += &format!("  Δ={}", ys(b - a, step(b - a)));
         }
         if va.is_some() || vb.is_some() {
+            out.push((Some(i), l));
+        }
+        // between the cursors on a time axis: the mean, and the integral as what it means for the unit (energy, charge, I²t)
+        if let (Some(a), Some(b), false, "s") = (c[0], c[1], log, style.x_unit)
+            && let Some(w) = sim_core::tran_power::window(tr.t, tr.v, a.min(b), a.max(b))
+        {
+            let num = |v: f64, unit: &str| format!("{}{unit}", axis_label(v, v.abs() / 100.0));
+            let mut l = format!("    A〜B の平均 {}", ys(w.mean, step(w.mean)));
+            match style.unit {
+                "W" => l += &format!("  熱 {}", num(w.integral, "J")),
+                "A" => l += &format!("  電荷 {}  I²t {}", num(w.integral, "C"), num(w.square_integral, "A²s")),
+                "V" => l += &format!("  実効値 {}", ys(w.rms, step(w.rms))),
+                _ => {}
+            }
             out.push((Some(i), l));
         }
     }

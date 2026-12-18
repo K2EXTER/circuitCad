@@ -1587,3 +1587,47 @@ fn the_supply_noise_budget_takes_its_load_from_the_sheet_and_marks_show_with_the
     e.open_analysis_section("ac");
     assert!(!e.picked_marks_shown());
 }
+
+/// The half bridge sample: the low side comes on 2 us before the high side goes off, and the rating check finds the MOSFET's
+/// junction past 150 °C from the power it takes in (`tran_ratings`, `tran_power`); with 2 us of dead time instead, it does not.
+#[test]
+fn half_bridge_sample_overheats_its_mosfet_only_while_both_are_on() {
+    let sch = example_schematics().into_iter().find(|(n, _)| n == "half_bridge_shoot_through.schjson").unwrap().1;
+    let run = |s: &sch_core::Schematic| {
+        let c = from_schematic(s).unwrap();
+        let r = transient(&c, &TranSettings { tstop: 2e-3, tstep: 1e-7, uic: false }).unwrap();
+        let heat: Vec<_> = sim_core::tran_ratings::check_peaks(s, &c, &r).into_iter().filter(|p| p.message.contains("接合部")).collect();
+        let powers = sim_core::tran_power::transistor_power_signals(s, &c, &r);
+        let peak = powers.iter().map(|p| p.values.iter().copied().fold(0.0, f64::max)).fold(0.0, f64::max);
+        (heat, powers.len(), peak)
+    };
+    let (heat, n, peak) = run(&sch);
+    assert_eq!(n, 2);
+    assert!(peak > 1000.0, "{peak}");
+    assert!(heat.iter().any(|p| p.level == sim_core::RatingLevel::Over), "{heat:#?}");
+    let mut fixed = sch.clone();
+    fixed.components.iter_mut().find(|c| c.refdes == "V3").unwrap().value = "PULSE(0 12 52u 50n 50n 46u 100u)".into();
+    let (heat, _, peak) = run(&fixed);
+    assert!(heat.is_empty() && peak < 500.0, "{heat:#?} {peak}");
+}
+
+/// The mains outage sample: the DC falls while the mains is out (0.1 to 0.16 s) and comes back within a few cycles after.
+#[test]
+fn mains_outage_sample_sags_and_recovers() {
+    let sch = example_schematics().into_iter().find(|(n, _)| n == "mains_outage.schjson").unwrap().1;
+    let c = from_schematic(&sch).unwrap();
+    let r = transient(&c, &TranSettings { tstop: 0.25, tstep: 20e-6, uic: false }).unwrap();
+    let p = r.signal("V(DCP)").unwrap();
+    let dc = |t: f64| {
+        let k = r.time.iter().position(|&x| x >= t).unwrap_or(r.time.len() - 1);
+        p.values[k]
+    };
+    let (before, low, after) = (dc(0.099), dc(0.159), dc(0.245));
+    assert!(before > 125.0 && after > 125.0, "{before} {after}");
+    // 0.3 A for 60 ms from 470 uF: about 38 V down
+    assert!(before - low > 30.0 && before - low < 50.0, "{before} {low}");
+    // the mains is off: no current through R1 in the middle of the outage
+    let i = r.signal("I(R1)").unwrap();
+    let mid: f64 = r.time.iter().zip(&i.values).filter(|(t, _)| **t > 0.11 && **t < 0.15).map(|(_, v)| v.abs()).fold(0.0, f64::max);
+    assert!(mid < 1e-3, "{mid}");
+}

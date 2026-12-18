@@ -177,6 +177,14 @@ fn dc_fail(c: &sim_core::Circuit, e: sim_core::SimError) -> String {
     msg
 }
 
+/// A `tran` probe worked out after the run from the recorded signals.
+enum Derived {
+    /// `V(a,b)`: the voltage of net `a` above net `b`.
+    Between(String, String),
+    /// `P(part)`: the power the part takes in (`sim_core::tran_power::part_power`).
+    Power(String),
+}
+
 /// `V(a),I(R1),V(a,b)` split at the commas outside the brackets.
 fn split_probes(list: &str) -> Vec<&str> {
     let (mut out, mut depth, mut from) = (vec![], 0i32, 0);
@@ -1222,7 +1230,7 @@ thermal link=Q1:RS1:150[,A:B:K/W...]   (a heat resistance between two parts thro
     pub fn tran(&mut self, args: &[String]) -> Res {
         let (pos, kv) = options(args);
         if pos.is_empty() {
-            return Err("tran TSTOP [TSTEP] [probe=V(out),I(R1)] [samples=6] [uic]   (TSTEP is the largest step, default TSTOP/1000; the solver refines it)".into());
+            return Err("tran TSTOP [TSTEP] [probe=V(out),I(R1),V(a,b),P(Q1)] [window=T0,T1] [samples=6] [uic]   (TSTEP is the largest step, default TSTOP/1000; the solver refines it. V(a,b) is the voltage between two nets, P(part) the power a part takes in; window= adds the mean, rms and integral (energy, charge, I²t) from T0 to T1)".into());
         }
         let num = |s: &str| sim_core::parse_value(s).filter(|v| *v > 0.0).ok_or_else(|| format!("'{s}' is not a positive number (write 10m, 20u ...)"));
         let tstop = num(&pos[0])?;
@@ -1231,7 +1239,42 @@ thermal link=Q1:RS1:150[,A:B:K/W...]   (a heat resistance between two parts thro
         let tstep = if has_step { num(&pos[1])? } else { sim_core::auto_tstep(tstop) };
         let uic = pos.iter().skip(1).any(|w| w.eq_ignore_ascii_case("uic"));
         let samples: usize = opt(&kv, "samples").and_then(|s| s.parse().ok()).unwrap_or(6).clamp(0, 200);
-        let probes: Vec<String> = opt(&kv, "probe").map(|p| p.split(',').map(lower).collect()).unwrap_or_default();
+        let specs: Vec<String> = opt(&kv, "probe").map(|p| split_probes(p).into_iter().map(str::to_string).collect()).unwrap_or_default();
+        let win = match opt(&kv, "window") {
+            Some(w) => {
+                let ends: Vec<f64> = w.split(',').map(|x| sim_core::parse_value(x.trim()).filter(|v| *v >= 0.0)).collect::<Option<_>>().ok_or_else(|| format!("window: '{w}' is not two times T0,T1 (write window=200m,210m)"))?;
+                match ends.as_slice() {
+                    [a, b] if b > a => Some((*a, *b)),
+                    _ => return Err(format!("window: '{w}' is not two times T0,T1 with T1 after T0 (write window=200m,210m)")),
+                }
+            }
+            None => None,
+        };
+        // the probes that are recorded signals, and the ones worked out after the run: V(a,b) between two nets, P(part) a part's power
+        let mut probes: Vec<String> = vec![];
+        let mut keep_also: Vec<String> = vec![];
+        let mut derived_specs: Vec<(String, Derived)> = vec![];
+        let flat = self.sch.flat();
+        let nets = sch_core::extract(&flat);
+        for spec in &specs {
+            let l = lower(spec);
+            if let Some(x) = l.strip_prefix("v(").and_then(|x| x.strip_suffix(')')).filter(|x| x.contains(',')) {
+                let (a, b) = x.split_once(',').unwrap_or_default();
+                let (a, b) = (a.trim().to_string(), b.trim().to_string());
+                keep_also.extend([format!("v({a})"), format!("v({b})")]);
+                derived_specs.push((spec.trim().to_string(), Derived::Between(a, b)));
+            } else if l.starts_with("p(") && l.ends_with(')') {
+                let x = spec.trim()[2..spec.trim().len() - 1].trim();
+                let part = flat.components.iter().find(|c| c.refdes.eq_ignore_ascii_case(x)).ok_or_else(|| format!("probe {spec}: no part '{x}'"))?;
+                let r = part.refdes.clone();
+                keep_also.extend([format!("({})", lower(&r)), format!("({}.", lower(&r))]);
+                keep_also.extend(nets.iter().filter(|n| n.pins.iter().any(|p| p.refdes == r)).map(|n| format!("v({})", lower(&n.name))));
+                derived_specs.push((format!("P({r})"), Derived::Power(r)));
+            } else {
+                probes.push(l);
+            }
+        }
+        let show_all = specs.is_empty();
         let gate = self.erc_gate()?;
         let circuit_ok = gate.is_none();
         let mut c = self.circuit()?;
@@ -1244,7 +1287,7 @@ thermal link=Q1:RS1:150[,A:B:K/W...]   (a heat resistance between two parts thro
         // `record=probes` keeps only the probed signals (a large circuit would store a value of every node and element at every step);
         // `record=all` keeps everything; without it a circuit big enough that the record would pass ten million values is cut to the probes
         let est_values = (c.names.len() + c.elements.len()) as f64 * (tstop / tstep).max(1.0);
-        let (restrict, auto) = match (opt(&kv, "record").map(lower).as_deref(), probes.is_empty()) {
+        let (restrict, auto) = match (opt(&kv, "record").map(lower).as_deref(), show_all) {
             (Some("probes"), true) => return Err("record=probes needs probe=V(net),I(part) to say what to keep".to_string()),
             (Some("probes"), false) => (true, false),
             (Some("all"), _) => (false, false),
@@ -1253,7 +1296,7 @@ thermal link=Q1:RS1:150[,A:B:K/W...]   (a heat resistance between two parts thro
         };
         let keep = |name: &str| {
             let n = lower(name);
-            probes.iter().any(|p| n == *p || n.contains(p.as_str()))
+            probes.iter().any(|p| n == *p || n.contains(p.as_str())) || keep_also.iter().any(|p| n == *p || (p.ends_with('.') && n.contains(p.as_str())) || (!p.starts_with("v(") && n.ends_with(p.as_str())))
         };
         let r = sim_core::transient_with(&c, &sim_core::TranSettings { tstop, tstep, uic }, if restrict { Some(&keep) } else { None }).map_err(|e| cli_sim_error(e.to_string()))?;
         let restricted_note: Option<String> = restrict.then(|| {
@@ -1268,17 +1311,60 @@ thermal link=Q1:RS1:150[,A:B:K/W...]   (a heat resistance between two parts thro
         let pick = |v: &[f64]| -> Vec<Value> {
             (0..samples).map(|k| if samples == 1 { n - 1 } else { k * (n - 1) / (samples - 1) }).map(|i| json!([r.time[i], v[i]])).collect()
         };
-        let chosen: Vec<&sim_core::Signal> =
-            r.signals.iter().filter(|s| probes.is_empty() || probes.iter().any(|p| lower(&s.name) == *p || lower(&s.name).contains(p.as_str()))).collect();
-        let cap = if probes.is_empty() { 40 } else { usize::MAX };
+        // the worked-out probes, as signals beside the recorded ones
+        let find = |name: &str| -> Result<&[f64], String> {
+            if name == "gnd" || name == "0" {
+                return Ok(&[]);
+            }
+            r.signals.iter().find(|s| lower(&s.name) == format!("v({name})")).map(|s| s.values.as_slice()).ok_or_else(|| format!("probe: no net '{name}' (or it was not recorded)"))
+        };
+        let mut derived: Vec<sim_core::Signal> = vec![];
+        for (name, d) in &derived_specs {
+            let values = match d {
+                Derived::Between(a, b) => {
+                    let (va, vb) = (find(a)?, find(b)?);
+                    (0..n).map(|k| va.get(k).copied().unwrap_or(0.0) - vb.get(k).copied().unwrap_or(0.0)).collect()
+                }
+                Derived::Power(part) => sim_core::tran_power::part_power(&c, &r, part).ok_or_else(|| format!("probe {name}: {part} has no resistor, diode, transistor or switch whose voltage and current were recorded"))?,
+            };
+            derived.push(sim_core::Signal { name: name.clone(), unit: if matches!(d, Derived::Power(_)) { "W" } else { "V" }, values });
+        }
+        let chosen: Vec<&sim_core::Signal> = r
+            .signals
+            .iter()
+            .filter(|s| show_all || probes.iter().any(|p| lower(&s.name) == *p || lower(&s.name).contains(p.as_str())))
+            .chain(derived.iter())
+            .collect();
+        let cap = if show_all { 40 } else { usize::MAX };
         let sigs: Map<String, Value> = chosen
             .iter()
             .take(cap)
             .filter(|s| !s.values.is_empty())
             .map(|s| {
                 let (mn, mx) = s.values.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| (a.min(*v), b.max(*v)));
-                let mean = s.values.iter().sum::<f64>() / s.values.len() as f64;
+                // over time, not over the samples: the solver crowds its steps around the edges
+                let mean = sim_core::tran_power::window(&r.time, &s.values, r.time[0], r.time[n - 1]).map_or_else(|| s.values.iter().sum::<f64>() / s.values.len() as f64, |w| w.mean);
                 let mut o = json!({"unit": s.unit, "min": mn, "max": mx, "mean": mean, "final": s.values[n - 1], "samples": pick(&s.values)});
+                // a power's energy over the run, and the numbers over the window asked for
+                if s.unit == "W"
+                    && let Some(w) = sim_core::tran_power::window(&r.time, &s.values, r.time[0], r.time[n - 1])
+                {
+                    o["energy_j"] = json!(w.integral);
+                }
+                if let Some((t0, t1)) = win
+                    && let Some(w) = sim_core::tran_power::window(&r.time, &s.values, t0, t1)
+                {
+                    let mut wo = json!({"from": w.from, "to": w.to, "mean": w.mean, "rms": w.rms, "peak": w.peak});
+                    match s.unit {
+                        "W" => wo["energy_j"] = json!(w.integral),
+                        "A" => {
+                            wo["charge_c"] = json!(w.integral);
+                            wo["i2t_a2s"] = json!(w.square_integral);
+                        }
+                        _ => wo["integral"] = json!(w.integral),
+                    }
+                    o["window"] = wo;
+                }
                 if let Some((period, duty)) = periodicity(&r.time, &s.values) {
                     o["period"] = json!(period);
                     o["frequency"] = json!(1.0 / period);

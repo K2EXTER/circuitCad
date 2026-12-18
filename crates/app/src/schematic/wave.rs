@@ -151,7 +151,7 @@ fn tran_ghost(v: &TranView) -> Option<Ghost> {
         .signals
         .iter()
         .filter(|sg| v.selected.contains(&sg.name))
-        .map(|sg| GhostSig { base: sg.name.clone(), name: format!("{} (前)", sg.name), group: if sg.unit == "V" { 0 } else { 1 }, v: sg.values.clone() })
+        .map(|sg| GhostSig { base: sg.name.clone(), name: format!("{} (前)", sg.name), group: super::tran::unit_group(sg.unit), v: sg.values.clone() })
         .collect();
     (!sigs.is_empty()).then(|| Ghost { x: res.time.clone(), sigs })
 }
@@ -184,12 +184,17 @@ pub(super) fn signal_list(ui: &mut egui::Ui, id: &str, order: &[&str], selected:
     let colour_of = |name: &str, selected: &BTreeSet<String>| order.iter().filter(|n| selected.contains(**n)).position(|n| *n == name).map(|i| crate::plot::series(i));
     let mut shown: Vec<&str> = order.iter().copied().filter(|n| selected.contains(*n)).collect();
     shown.extend(order.iter().copied().filter(|n| !selected.contains(*n) && (needle.is_empty() || n.to_lowercase().contains(&needle))));
-    // currents ("I(R1)") on a line of their own under the voltages, each with a small heading, when there are both
+    // currents ("I(R1)") and a part's power ("P(Q1)") on lines of their own under the voltages, each with a small heading, when
+    // there is more than one kind
     let is_current = |n: &str| n.starts_with("I(") || n.starts_with("I ");
     let (currents, others): (Vec<&str>, Vec<&str>) = shown.into_iter().partition(|n| is_current(n));
-    let both = !currents.is_empty() && !others.is_empty();
+    let (powers, others): (Vec<&str>, Vec<&str>) = others.into_iter().partition(|n| n.starts_with("P("));
+    let both = [&others, &currents, &powers].iter().filter(|v| !v.is_empty()).count() > 1;
     egui::ScrollArea::vertical().id_salt(("signal_list", id)).max_height(84.0).auto_shrink([false, true]).show(ui, |ui| {
-        for (heading, names) in [("電圧", others), ("電流", currents)] {
+        let mut rows = [("電圧", others), ("電流", currents), ("電力", powers)];
+        // a row with a chosen signal first, so the box (about three lines) keeps the chosen ones in view
+        rows.sort_by_key(|(_, names)| !names.iter().any(|n| selected.contains(*n)));
+        for (heading, names) in rows {
             if names.is_empty() {
                 continue;
             }

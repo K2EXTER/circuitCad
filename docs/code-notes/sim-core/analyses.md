@@ -178,6 +178,17 @@ DC の `check_ratings` に出ない、コイルの逆起電力や接点のばた
 - 画面は過渡解析の波形の窓の上の「一瞬だけ定格を超える部品」(`schematic/tran.rs` の `peak_lines`。`TranView.peaks` は `finish_tran` で回路を作り直して求める。「見る」でその時刻のあたりに拡大・測定カーソル A・その電圧を表示)。接点の欄は部品の設定 (`panel/properties.rs`、押しボタンとスライドスイッチだけ)。CLI は `tran` の `peaks` と `contact`。
 - サンプル `chatter_kickback.schjson` (生成 `write_chatter_kickback_example`): 12 V → SW1 (1 ms で閉じ 6 ms で開き、4 回ばたつく) → L1 100 mH + R1 100 Ω、COIL を 15k / 10k で 74HC04 の 1A に。ダイオードが無いと、開くたびにコイルの電流が分圧の 25 kΩ に流れて COIL が約 −2.9 kV、IN が約 −1150 V、9 回。1N4007 をコイルに並べると消える (テスト `tran_ratings::tests`)。`flyback_coil` (2N7000、60 V) の Vds の超えも同じテストで見る。
 
+### トランジスタの熱・部品の電力・停電の電源 (2026-12-18)
+
+- `tran_power.rs`: `part_power(circuit, tr, refdes)` は部品の名前か `REF.*` の素子 (基板の配線の素子は除く) のうち、抵抗・スイッチ (a−b)、ダイオード (a−k)、MOSFET (d−s)、BJT (c−e、ベースの電力は入れない) の電圧×記録した電流の和を時刻ごとに (負は 0)。記録していない節や電流があれば `None`。`window(time, values, t0, t1)` は区間を切った台形の積分と、直線の区間の 2 乗の正確な積分 (`(a²+ab+b²)/3·Δt`)。
+- 熱の段 `package_thermal(footprint, θJA, θJC, zth)`: 部品に Zth (接合部〜ケース) があれば、その段と θJA の残りの遅い 1 段 (τ = 30 s × 形の倍率)。無ければ θJA の 1 %・4 %・15 %・80 % を τ 0.1 ms・2 ms・50 ms・30 s (形の倍率: SOT-23 0.3、TO-92 0.5、DPAK 1、TO-220 2、TO-247 4、ほか 0.7) に置き、θJC が分かれば速い 2 段の和を θJC に合わせる。DPAK (90 K/W) で 100 µs のパルスに約 1 K/W。θJA・θJC は `selfheat` の `own_theta`・`theta_jc` (部品の値 → ライブラリの定格 → 形の電力の目安) から。
+- `junction_temperature`: フォスターの段ごとに、刻みの両端の平均の電力で正確に指数で進める。始めは、始めの電力での定常の温度 (動作点はずっと続いていたとみなす)。周囲は `T_NOM_C`。
+- `tran_ratings::check_peaks`: 主の素子が MOSFET か BJT の部品で、接合部の温度が最高温度 (部品の `t_max`、無ければ 150 °C) を超えれば `Over` (最初の時刻と回数)、25 °C 手前で上昇が 30 K を超えれば `Caution`。文に損失の最大・走った全体の熱・熱の段の出どころ。
+- 画面: `finish_tran` が `transistor_power_signals` の `P(REF)` を結果の信号に足し、波形の窓は単位で 3 つの軸 (`unit_group`: V・A・W。`PlotState` の縦の範囲は 3 つ)。カーソル A と B の間の平均と、W なら熱 J、A なら電荷と I²t、V なら実効値 (`plot::cursor_report`)。
+- CLI `tran`: `probe=` の `V(a,b)`・`P(part)` は走ったあとに作る信号 (`Derived`)。見ている信号だけ記録するときは、そのネットと部品の素子の信号も残す。`window=T0,T1`、W の信号には全体の `energy_j`。信号の `mean` を時間の重みの平均に直した (点の平均は刻みの集まる縁に偏る)。
+- 停電の電源: `Waveform::Dip { wave, start, len, level }`。値の後ろの `DIP(始まり 長さ [残る割合])` (`sch_core::split_dip` が括弧の外の `DIP(` で分ける。SPICE の書き出しは注記にして波形だけ)。縁は 1 µs の直線、折れ点は縁の 4 つ。電源の窓 (`source_form.rs`) の「停電・瞬停を入れる」。
+- サンプル `half_bridge_shoot_through.schjson` と `mains_outage.schjson` (`docs/code-notes/samples.md`)。テスト `tran_power::tests`・`waveform::tests::a_dip_cuts_the_wave_for_its_length`・`half_bridge_sample_overheats_its_mosfet_only_while_both_are_on`・`mains_outage_sample_sags_and_recovers`・CLI `tran_probes_between_two_nets_a_parts_power_and_a_window`・`source_form::tests::an_outage_is_kept_beside_the_wave`。
+
 ## meter.rs (テスターの電流・抵抗のレンジ、2026-11-19、候補 B6 ③)
 
 ブレッドボードのテスターが使う。`resistance(circuit, red, black) -> Option<Ω>` は、モデルの外の電圧源を 0 A の電流源 (開放) に、電流源を 0 に替え、100 MΩ の入力抵抗と、黒 → 赤へ 100 µA (`OHM_TEST_A`) の電流源を足して DC を解き、2 V (`OHM_OPEN_V`) 未満なら V ÷ I、以上なら None (OL)。`current(circuit, red, black) -> Amps` は 2 本の棒の間に 0.1 Ω (`AMMETER_OHM`) を足して DC を解いた電流 (赤 → 黒)、同じネットは `SameNet`、10 A (`FUSE_A`) 超は `FuseBlown`。テスト `meter::tests`。

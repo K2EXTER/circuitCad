@@ -37,6 +37,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 - 動作点 `dc/`(build・devices・mna・newton・linalg・digital)/ 過渡 `tran.rs`(`TranRun` で続きから解く・途中で電源を変える)/ `ac.rs` / `noise.rs` / `dcsweep.rs` / `spectrum.rs`(FFT・THD)/ `temperature.rs`
 - 回路図→素子 `from_schematic.rs`(新しい部品種別はここ)/ `spice_in.rs` ライブラリ読込 / `spice_flat.rs` ベンダー形式のSPICE文の展開 / `expr.rs` 式の評価 / `netcurrent.rs` ネットごとの電流 / `dc/seq.rs` 記憶つき素子 / `waveform.rs` / `value.rs` / `options.rs` / `par.rs` 並列 / `diagnose.rs` 失敗時の原因
 - 解析 (1 ファイル 1 解析): `paramsweep` `montecarlo` `worstcase` `sensitivity` `psrr` `cmrr` `troubleshoot` `loopgain` `polezero` `rootlocus` `impedance` `measure` `stepmetrics` `power` `spec` `ratings` `ripple` `fault` `chain` `coverage` `battery` `tran_ratings` `misuse` `inrush` `budget` `supplynoise` `filterres` `adcread` `adcmeasure` `timelog` `poweron`。何をするか・画面のファイル・CLI の命令は `docs/code-notes/sim-core/files.md` の「解析の一覧」
+- 過渡の部品の電力・区間の熱と I²t・トランジスタの接合部の温度 `tran_power.rs` (`tran_ratings` の熱の指摘、CLI `tran` の `P(part)`・`V(a,b)`・`window=`)。停電の電源は `waveform.rs` の `DIP(...)`
 - 熱: `selfheat.rs` 自己発熱 / `ambient.rs` 周囲の温度を振る(自己発熱込みの最悪ケース)/ `heat_tran.rs` 温度の時間変化 / `zth.rs` 過渡熱抵抗の段(データシートの曲線に当てはめ)
 - デジタル回路を動かしながら見る (B8) の動かす部分 `live_logic.rs`(app と web が共有。High/Low の判定 `logic_level.rs`)
 - 音: `audio.rs`(波形を WAV に・WAV を電源の波形 `WAV(…)` に。画面は過渡解析の表のタブ「音で聴く」`schematic/audio_ui.rs`)

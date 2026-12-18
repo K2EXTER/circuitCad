@@ -129,7 +129,15 @@ impl SchEditor {
     /// Picks the nets whose waveforms are drawn (command line `--signals CLK,Q1,Q2`).
     pub fn set_tran_signals(&mut self, nets: &str) {
         if let Some(v) = self.tran.as_mut() {
-            v.selected = nets.split(',').filter(|n| !n.is_empty()).map(|n| format!("V({n})")).collect();
+            // a net is its voltage; a signal written whole (`P(Q1)`, `I(R1)`) is itself
+            v.selected = split_signals(nets).into_iter().map(|n| if n.contains('(') { n.to_string() } else { format!("V({n})") }).collect();
+        }
+    }
+
+    /// Puts the waveform viewer's measurement cursors A and B (s): command line `--cursors A,B`.
+    pub fn set_tran_cursors(&mut self, a: f64, b: f64) {
+        if let Some(v) = self.tran.as_mut() {
+            v.plot.cursors = [Some(a), Some(b)];
         }
     }
 
@@ -232,8 +240,16 @@ impl SchEditor {
         let ambient = self.temp_c.trim().parse::<f64>().ok().filter(|v| *v > -273.0 && *v < 1000.0).unwrap_or(T_NOM_C);
         let parts = outcome.as_ref().map(|r| sim_core::ripple_reports(&self.with_library_ratings(), r, ambient)).unwrap_or_default();
         // the moments a part goes past its rating (the circuit again, for which nodes each part's pins are on)
-        let peaks = match (&outcome, self.sim_circuit()) {
-            (Ok(r), Ok(c)) => sim_core::tran_ratings::check_peaks(&self.with_library_ratings(), &c, r),
+        let mut outcome = outcome;
+        let peaks = match (&mut outcome, self.sim_circuit()) {
+            (Ok(r), Ok(c)) => {
+                let sch = self.with_library_ratings();
+                let found = sim_core::tran_ratings::check_peaks(&sch, &c, r);
+                // each transistor's power, to show beside the voltages and currents (`P(Q1)`)
+                let powers = sim_core::tran_power::transistor_power_signals(&sch, &c, r);
+                r.signals.extend(powers);
+                found
+            }
             _ => vec![],
         };
         let ghost = self.tran.as_ref().and_then(|v| v.ghost.clone());
@@ -321,8 +337,11 @@ impl SchEditor {
                     if units.contains(&"V") {
                         groups.push((0, "V"));
                     }
-                    if units.iter().any(|u| *u != "V") {
+                    if units.iter().any(|u| unit_group(u) == 1) {
                         groups.push((1, "A"));
+                    }
+                    if units.contains(&"W") {
+                        groups.push((2, "W"));
                     }
                     plot::range_button(ui, st, "s", &groups);
                 }
@@ -416,7 +435,7 @@ impl SchEditor {
                                     .iter()
                                     .filter(|n| selected.contains(**n))
                                     .filter_map(|n| res.signal(n))
-                                    .map(|sg| GhostSig { base: sg.name.clone(), name: format!("{} (前)", sg.name), group: if sg.unit == "V" { 0 } else { 1 }, v: sg.values.clone() })
+                                    .map(|sg| GhostSig { base: sg.name.clone(), name: format!("{} (前)", sg.name), group: unit_group(sg.unit), v: sg.values.clone() })
                                     .collect();
                                 *ghost = Some(Ghost { x: res.time.clone(), sigs });
                             }
@@ -756,14 +775,14 @@ impl SchEditor {
                         return;
                     }
                     // traces per unit group, colours assigned in list order
-                    let mut groups: [Vec<Trace>; 2] = [vec![], vec![]];
+                    let mut groups: [Vec<Trace>; 3] = [vec![], vec![], vec![]];
                     let mut k = 0;
                     for name in &order {
                         if !selected.contains(*name) {
                             continue;
                         }
                         if let Some(sg) = res.signal(name) {
-                            let g = if sg.unit == "V" { 0 } else { 1 };
+                            let g = unit_group(sg.unit);
                             groups[g].push(Trace { name: &sg.name, color: crate::plot::series(k), t: &res.time, v: &sg.values, dots: false });
                             k += 1;
                         }
@@ -783,7 +802,7 @@ impl SchEditor {
                     for (c, x) in bench.iter().zip(&shifted) {
                         groups[0].push(Trace { name: &c.name, color: bench_data::bench_color(&shown, &c.signal), t: x, v: &c.y, dots: c.x.len() <= 60 });
                     }
-                    let used: Vec<usize> = (0..2).filter(|g| !groups[*g].is_empty()).collect();
+                    let used: Vec<usize> = (0..3).filter(|g| !groups[*g].is_empty()).collect();
                     if used.is_empty() {
                         ui.painter().rect_filled(rect, 0.0, Color32::from_rgb(18, 22, 18));
                         ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, i18n::tr("左の一覧から波形を選んでください"), FontId::proportional(14.0), Color32::from_gray(150));
@@ -791,7 +810,7 @@ impl SchEditor {
                     let h = rect.height() / used.len().max(1) as f32;
                     for (n, g) in used.iter().enumerate() {
                         let sub = Rect::from_min_size(Pos2::new(rect.left(), rect.top() + h * n as f32), Vec2::new(rect.width(), h - 2.0));
-                        let style = Style { unit: if *g == 0 { "V" } else { "A" }, x_unit: "s", x_name: "t", plain_y: false, db_ref: None };
+                        let style = Style { unit: ["V", "A", "W"][*g], x_unit: "s", x_name: "t", plain_y: false, db_ref: None };
                         plot::draw_group(ui, sub, egui::Id::new(("wave", *g)), &groups[*g], st, *g, &style, n + 1 == used.len());
                     }
                 });
@@ -826,7 +845,7 @@ fn peak_lines(ui: &mut egui::Ui, peaks: &[sim_core::tran_ratings::PeakIssue], st
                     let w = (span * 0.02).max(1e-9);
                     st.x = ((p.t_peak - w).max(st.full_x.0), (p.t_peak + 4.0 * w).min(st.full_x.1));
                     st.cursors[0] = Some(p.t_peak);
-                    st.auto_y = [true; 2];
+                    st.auto_y = [true; 3];
                     if let Some(sg) = &p.signal {
                         selected.insert(sg.clone());
                     }
@@ -852,4 +871,31 @@ fn timing_marks(r: &sim_core::TimingReport) -> Vec<(f64, String)> {
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
     out
+}
+
+/// The plot group of a transient signal by its unit: voltages, currents, powers (`P(Q1)`), each with its own axis.
+pub(super) fn unit_group(unit: &str) -> usize {
+    match unit {
+        "V" => 0,
+        "W" => 2,
+        _ => 1,
+    }
+}
+
+/// `OUT,P(Q1),V(A)` split at the commas outside the brackets.
+fn split_signals(list: &str) -> Vec<&str> {
+    let (mut out, mut depth, mut from) = (vec![], 0i32, 0);
+    for (i, c) in list.char_indices() {
+        match c {
+            '(' => depth += 1,
+            ')' => depth -= 1,
+            ',' if depth == 0 => {
+                out.push(list[from..i].trim());
+                from = i + 1;
+            }
+            _ => {}
+        }
+    }
+    out.push(list[from..].trim());
+    out.into_iter().filter(|s| !s.is_empty()).collect()
 }

@@ -5314,3 +5314,89 @@ fn write_buzzer_button_example() {
     side_label(&mut s, bz, "2", "GND");
     std::fs::write(root.join("buzzer_button.schjson"), serde_json::to_string_pretty(&s).unwrap()).unwrap();
 }
+
+/// Generates docs/examples/half_bridge_shoot_through.schjson: 48 V through 0.3 ohm (R1) to a 100 uF bus (C1) and a half bridge of two
+/// IRF540N (Q1 high side, Q2 low side) driving a 10 ohm load (R4) at 10 kHz. The gate drives are 12 V pulses through 10 ohm (R2, R3):
+/// V2 between the high gate and the switch node from 0 to 50 us, V3 on the low gate from 48 us, so the two are on together for 2 us
+/// at every turn-off of the high side (a shoot-through): `cargo test -p app write_half_bridge_shoot_through_example -- --ignored`
+#[test]
+#[ignore]
+fn write_half_bridge_shoot_through_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let find = |n: &str| part_lib::EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<part_lib::PartDef>(t).unwrap()).find(|d| d.name == n).unwrap();
+    let fet = find("IRF540N");
+    let mut s = sch_core::Schematic::default();
+    let v1 = s.add(Kind::VSource, (0, 0), 0);
+    s.components[v1].value = "48".into();
+    label(&mut s, v1, "+", "SUP");
+    label(&mut s, v1, "-", "GND");
+    let part = |s: &mut sch_core::Schematic, kind: Kind, value: &str, fp: &str, at: (i32, i32), pins: [(&str, &str); 2]| {
+        let k = s.add(kind, at, 0);
+        s.components[k].value = value.into();
+        if !fp.is_empty() {
+            s.components[k].footprint = fp.into();
+        }
+        for (pin, net) in pins {
+            label(s, k, pin, net);
+        }
+        k
+    };
+    // the gate drives: V2 floats on the switch node (a bootstrap driver's output), V3 sits on GND
+    let v2 = part(&mut s, Kind::VSource, "PULSE(0 12 0 50n 50n 50u 100u)", "", (0, 30), [("+", "GH"), ("-", "SW")]);
+    let v3 = part(&mut s, Kind::VSource, "PULSE(0 12 48u 50n 50n 50u 100u)", "", (0, 60), [("+", "GL"), ("-", "GND")]);
+    s.components[v2].sim_only = true;
+    s.components[v3].sim_only = true;
+    part(&mut s, Kind::Resistor, "0.3", "R_2512", (20, 0), [("1", "SUP"), ("2", "BUS")]);
+    part(&mut s, Kind::Resistor, "10", "", (20, 30), [("1", "GH"), ("2", "G1")]);
+    part(&mut s, Kind::Resistor, "10", "", (20, 60), [("1", "GL"), ("2", "G2")]);
+    part(&mut s, Kind::Resistor, "10", "R_2512", (70, 30), [("1", "SW"), ("2", "GND")]);
+    part(&mut s, Kind::Capacitor, "100u", "CP_Radial_D10.0mm_P5.00mm", (35, 0), [("1", "BUS"), ("2", "GND")]);
+    for (at, pins) in [((50, 10), [("1", "G1"), ("2", "BUS"), ("3", "SW")]), ((50, 50), [("1", "G2"), ("2", "SW"), ("3", "GND")])] {
+        let q = s.add_custom(fet.symbol(), &fet.default_value(), &fet.footprint_name(), at, 0);
+        for (pin, net) in pins {
+            label(&mut s, q, pin, net);
+        }
+    }
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "2m".into(), tran_step: "100n".into(), ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("half_bridge_shoot_through.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
+/// Generates docs/examples/mains_outage.schjson: 100 V 60 Hz mains (V1, `SIN(0 141.4 60) DIP(100m 60m)`: out from 0.1 s for 60 ms)
+/// through 1 ohm (R1) to a bridge of four 1N4007 (D1 to D4), a 470 uF capacitor (C1) and a 0.3 A load (I1, a power supply's draw).
+/// The bridge's minus is GND so that V(DCP) is the DC itself; the mains floats on R2 (10 Meg), as behind a transformer:
+/// `cargo test -p app write_mains_outage_example -- --ignored`
+#[test]
+#[ignore]
+fn write_mains_outage_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let find = |n: &str| part_lib::EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<part_lib::PartDef>(t).unwrap()).find(|d| d.name == n).unwrap();
+    let diode = find("1N4007");
+    let mut s = sch_core::Schematic::default();
+    let part = |s: &mut sch_core::Schematic, kind: Kind, value: &str, fp: &str, at: (i32, i32), pins: [(&str, &str); 2]| {
+        let k = s.add(kind, at, 0);
+        s.components[k].value = value.into();
+        if !fp.is_empty() {
+            s.components[k].footprint = fp.into();
+        }
+        for (pin, net) in pins {
+            label(s, k, pin, net);
+        }
+        k
+    };
+    part(&mut s, Kind::VSource, "SIN(0 141.4 60) DIP(100m 60m)", "", (0, 0), [("+", "AC"), ("-", "N")]);
+    part(&mut s, Kind::Resistor, "1", "R_2512", (15, 0), [("1", "AC"), ("2", "L")]);
+    for (k, (a, kk)) in [("L", "DCP"), ("N", "DCP"), ("GND", "L"), ("GND", "N")].into_iter().enumerate() {
+        let d = s.add_custom(diode.symbol(), &diode.default_value(), &diode.footprint_name(), (35, 15 * k as i32), 0);
+        label(&mut s, d, "A", a);
+        label(&mut s, d, "K", kk);
+    }
+    part(&mut s, Kind::Capacitor, "470u", "CP_Radial_D10.0mm_P5.00mm", (60, 0), [("1", "DCP"), ("2", "GND")]);
+    part(&mut s, Kind::ISource, "300m", "", (75, 0), [("+", "GND"), ("-", "DCP")]);
+    part(&mut s, Kind::Resistor, "10Meg", "", (60, 40), [("1", "N"), ("2", "GND")]);
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "250m".into(), tran_step: "20u".into(), ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("mains_outage.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}

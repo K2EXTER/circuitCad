@@ -3438,3 +3438,34 @@ poweron measured=abc
     assert_eq!(rows[2]["reading"]["verdict"], "nothing");
     assert!(!rows[2]["reading"]["causes"].as_array().unwrap().is_empty());
 }
+
+/// `V(a,b)` is the voltage between two nets, `P(part)` the power a part takes in; `window=` adds the numbers from T0 to T1, and the
+/// mean is over time (the solver's steps crowd around the edges); a sine source with `DIP(...)` stops for the outage.
+#[test]
+fn tran_probes_between_two_nets_a_parts_power_and_a_window() {
+    let (a, ok) = run(
+        "new\nadd V 0 as=V1\nadd R 1k as=R1\nadd R 1k as=R2\nnet A V1.+ R1.1\nnet B R1.2 R2.1\nnet GND V1.- R2.2\n\
+         value V1 SIN(0 10 50) DIP(40m 20m)\nerc\n\
+         tran 100m 50u probe=V(A,B),P(R1),I(R1) window=0,40m samples=2\n",
+    );
+    assert!(ok, "{a:#?}");
+    let t = a.iter().find(|x| x["cmd"] == "tran").unwrap();
+    let s = &t["signals"];
+    // half of the 10 V sine is across R1
+    let ab = &s["V(A,B)"];
+    assert!((ab["max"].as_f64().unwrap() - 5.0).abs() < 0.05, "{ab}");
+    // R1: (5 V)² / 2 / 1k = 12.5 mW on average over the two cycles before the outage, 0.5 mJ in 40 ms
+    let w = &s["P(R1)"]["window"];
+    assert!((w["mean"].as_f64().unwrap() - 12.5e-3).abs() < 0.3e-3, "{w}");
+    assert!((w["energy_j"].as_f64().unwrap() - 0.5e-3).abs() < 0.02e-3, "{w}");
+    // the run's energy has no power during the 20 ms outage: 80 ms of 12.5 mW
+    assert!((s["P(R1)"]["energy_j"].as_f64().unwrap() - 1.0e-3).abs() < 0.03e-3, "{}", s["P(R1)"]);
+    // the current's I²t over the window: (5 mA)² / 2 · 40 ms
+    let i = &s["I(R1)"]["window"];
+    assert!((i["i2t_a2s"].as_f64().unwrap() - 0.5e-6).abs() < 0.02e-6, "{i}");
+    let head = "new\nadd V 5 as=V1\nadd R 1k as=R1\nnet A V1.+ R1.1\nnet GND V1.- R1.2\n";
+    for (line, says) in [("tran 1m probe=P(R9)", "no part 'R9'"), ("tran 1m window=2m,1m", "window")] {
+        let (a, ok) = run(&format!("{head}{line}\n"));
+        assert!(!ok && a.iter().any(|x| x["error"].as_str().is_some_and(|e| e.contains(says))), "{a:#?}");
+    }
+}

@@ -18,7 +18,13 @@ pub enum Waveform {
     Noise { vrms: f64, fmax: f64, seed: u64, offset: f64 },
     /// Sum of waveforms, e.g. a DC level plus ripple plus noise.
     Sum(Vec<Waveform>),
+    /// `wave DIP(start length [level])`: the wave scaled to `level` (0 = an outage) from `start` for `length`, with 1 µs edges (a
+    /// mains outage or dip: the breaker's contact, a brown-out).
+    Dip { wave: Box<Waveform>, start: f64, len: f64, level: f64 },
 }
+
+/// The edges of a `DIP(...)` (s): short beside a mains cycle, long enough for the integrator to step through.
+const DIP_EDGE: f64 = 1e-6;
 
 fn splitmix64(mut x: u64) -> u64 {
     x = x.wrapping_add(0x9E37_79B9_7F4A_7C15);
@@ -47,6 +53,7 @@ impl Waveform {
             Waveform::Pwl(p) => p.first().map_or(0.0, |x| x.1),
             Waveform::Noise { offset, .. } => *offset,
             Waveform::Sum(parts) => parts.iter().map(|w| w.dc_value()).sum(),
+            Waveform::Dip { wave, start, level, .. } => wave.dc_value() * if *start <= 0.0 { *level } else { 1.0 },
         }
     }
 
@@ -55,6 +62,7 @@ impl Waveform {
         match self {
             Waveform::Noise { fmax, .. } => Some(0.5 / fmax),
             Waveform::Sum(parts) => parts.iter().filter_map(|w| w.noise_period()).reduce(f64::min),
+            Waveform::Dip { wave, .. } => wave.noise_period(),
             _ => None,
         }
     }
@@ -123,6 +131,20 @@ impl Waveform {
                 offset + vrms * 1.5f64.sqrt() * (n0 + (n1 - n0) * f)
             }
             Waveform::Sum(parts) => parts.iter().map(|w| w.eval(t)).sum(),
+            Waveform::Dip { wave, start, len, level } => {
+                let end = start + len;
+                // 1 inside, 0 outside, straight across the edges
+                let inside = if t <= start - DIP_EDGE || t >= end + DIP_EDGE {
+                    0.0
+                } else if t < *start {
+                    (t - (start - DIP_EDGE)) / DIP_EDGE
+                } else if t <= end {
+                    1.0
+                } else {
+                    (end + DIP_EDGE - t) / DIP_EDGE
+                };
+                wave.eval(t) * (1.0 + (level - 1.0) * inside)
+            }
         }
     }
 
@@ -163,6 +185,10 @@ impl Waveform {
                 for w in parts {
                     v.extend(w.breakpoints(tstop));
                 }
+            }
+            Waveform::Dip { wave, start, len, .. } => {
+                v.extend(wave.breakpoints(tstop));
+                v.extend([start - DIP_EDGE, *start, start + len, start + len + DIP_EDGE].into_iter().filter(|t| *t > 0.0 && *t <= tstop));
             }
         }
         v
@@ -226,6 +252,24 @@ pub fn parse_source_full(s: &str) -> Result<Source, String> {
 /// `PULSE(v1 v2 [td tr tf pw per])`, `PWL(t1 v1 t2 v2 ...)`.
 pub fn parse_source(s: &str) -> Result<Waveform, String> {
     let t = s.trim();
+    // `SIN(0 141 60) DIP(300m 40m)`: an outage after the wave
+    if let (wave, Some(dip)) = sch_core::split_dip(t) {
+        let n: Vec<f64> = dip[3..]
+            .split(|c: char| c.is_whitespace() || c == '(' || c == ')' || c == ',')
+            .filter(|w| !w.is_empty())
+            .map(|w| parse_value(w).ok_or_else(|| format!("DIP の「{w}」を数値にできません")))
+            .collect::<Result<_, _>>()?;
+        let usage = "DIP(始まり 長さ [残る割合]) の形で、波形のあとに書きます (例: SIN(0 141 60) DIP(300m 40m) は 0.3 s から 40 ms の停電、DIP(300m 100m 0.7) は 7 割への電圧低下)";
+        if !(2..=3).contains(&n.len()) {
+            return Err(usage.into());
+        }
+        let level = n.get(2).copied().unwrap_or(0.0);
+        if n[0] < 0.0 || n[1] <= 0.0 || !(0.0..=1.0).contains(&level) || !dip.trim_end().ends_with(')') {
+            return Err(format!("{usage}。始まりは 0 以上、長さは正、残る割合は 0〜1 です"));
+        }
+        let wave = if wave.is_empty() { return Err(usage.into()) } else { parse_source(wave)? };
+        return Ok(Waveform::Dip { wave: Box::new(wave), start: n[0], len: n[1], level });
+    }
     let parts = split_sum(t);
     if parts.len() > 1 {
         return Ok(Waveform::Sum(parts.iter().map(|p| parse_single(p)).collect::<Result<_, _>>()?));
@@ -423,6 +467,26 @@ mod tests {
             w => panic!("{w:?}"),
         }
         assert_eq!(parse_source("PWL(0 0, 1m 5, 2m 0)").unwrap(), Waveform::Pwl(vec![(0.0, 0.0), (1e-3, 5.0), (2e-3, 0.0)]));
+    }
+
+    #[test]
+    fn a_dip_cuts_the_wave_for_its_length() {
+        let w = parse_source("SIN(0 100 50) DIP(10m 20m)").unwrap();
+        // a quarter cycle in: the peak, before, inside and after the outage
+        assert!((w.eval(5e-3) - 100.0).abs() < 1e-9);
+        assert_eq!(w.eval(15e-3), 0.0);
+        assert!((w.eval(45e-3) - 100.0).abs() < 1e-6);
+        let b = w.breakpoints(1.0);
+        assert!(b.contains(&10e-3) && b.contains(&30e-3), "{b:?}");
+        // a dip to 70 %, after a sum; case does not matter
+        let w = parse_source("10 + SIN(0 1 1k) dip(1m 1m 0.7)").unwrap();
+        assert!((w.eval(1.5e-3) - 7.0 - 0.7 * (2.0 * std::f64::consts::PI * 1.5).sin()).abs() < 1e-9);
+        assert_eq!(w.dc_value(), 10.0);
+        for bad in ["SIN(0 1 50) DIP(1m)", "SIN(0 1 50) DIP(1m 0)", "SIN(0 1 50) DIP(1m 1m 2)", "DIP(1m 1m)"] {
+            assert!(parse_source(bad).is_err(), "{bad}");
+        }
+        assert_eq!(sch_core::split_dip("SIN(0 1 50) DIP(1m 2m)"), ("SIN(0 1 50)", Some("DIP(1m 2m)")));
+        assert_eq!(sch_core::split_dip("PWL(0 0 1 1)"), ("PWL(0 0 1 1)", None));
     }
 
     #[test]

@@ -67,7 +67,7 @@ pub(super) fn section(app: &mut App, a: &Args) {
     }
 }
 
-/// `--tran stop step` with what goes with it: `--power A B C D`, `--signals N,N`, `--tran-tab N`, `--spectrum`, `--digital`.
+/// `--tran stop step` with what goes with it: `--power A B C D`, `--signals N,N` (a net, or a signal written whole: `P(Q1)`), `--cursors A,B`, `--tran-tab N`, `--spectrum`, `--digital`.
 pub(super) fn tran(app: &mut App, a: &Args) {
     let Some([stop, step]) = a.vals("--tran") else { return };
     app.sch.set_tran_settings(stop, step);
@@ -77,6 +77,12 @@ pub(super) fn tran(app: &mut App, a: &Args) {
     }
     if let Some(n) = a.val("--signals") {
         app.sch.set_tran_signals(n);
+    }
+    // `--cursors 1.94m,1.96m`: the measurement cursors A and B of the waveform viewer
+    if let Some(c) = a.val("--cursors")
+        && let [Some(x), Some(y)] = c.split(',').map(|t| sim_core::parse_value(t.trim())).collect::<Vec<_>>()[..]
+    {
+        app.sch.set_tran_cursors(x, y);
     }
     // `--tran-tab N`: the transient viewer opens on table N (0 basic … 4 power, 5 "音で聴く")
     if let Some(t) = a.num::<usize>("--tran-tab") {

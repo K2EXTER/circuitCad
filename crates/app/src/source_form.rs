@@ -26,6 +26,9 @@ pub struct SourceForm {
     pub ac_on: bool,
     pub ac_mag: String,
     pub ac_phase: String,
+    /// An outage or a dip of the supply after the wave (`DIP(start length level)`): on, and start, length, the share left.
+    pub dip_on: bool,
+    pub dip: [String; 3],
 }
 
 impl Default for SourceForm {
@@ -40,6 +43,8 @@ impl Default for SourceForm {
             ac_on: false,
             ac_mag: s("1"),
             ac_phase: s("0"),
+            dip_on: false,
+            dip: [s("100m"), s("40m"), s("0")],
         }
     }
 }
@@ -93,7 +98,16 @@ impl SourceForm {
                     f.ac_mag = fmt_num(m);
                     f.ac_phase = fmt_num(p);
                 }
-                match src.wave {
+                let wave = match src.wave {
+                    Waveform::Dip { wave, start, len, level } => {
+                        f.dip_on = true;
+                        // the share left is a plain fraction (0.7), not 700m
+                        f.dip = [fmt_num(start), fmt_num(len), format!("{level}")];
+                        *wave
+                    }
+                    w => w,
+                };
+                match wave {
                     Waveform::Dc(v) => {
                         f.kind = WaveKind::Dc;
                         f.dc = fmt_num(v);
@@ -108,7 +122,7 @@ impl SourceForm {
                     }
                     _ => {
                         f.kind = WaveKind::Other;
-                        f.other = without_ac(text).to_string();
+                        f.other = sch_core::split_dip(without_ac(text)).0.to_string();
                     }
                 }
             }
@@ -169,6 +183,19 @@ impl SourceForm {
                 self.other.trim().to_string()
             }
         };
+        if self.dip_on {
+            let start = num("停電の始まり", &self.dip[0])?;
+            let len = num("停電の長さ", &self.dip[1])?;
+            let level = if self.dip[2].trim().is_empty() { 0.0 } else { num("残る割合", &self.dip[2])? };
+            if start < 0.0 || len <= 0.0 || !(0.0..=1.0).contains(&level) {
+                return Err("停電の始まりは 0 以上、長さは正、残る割合は 0〜1 にしてください".into());
+            }
+            t.push_str(&format!(" DIP({} {}", fmt_num(start), fmt_num(len)));
+            if level != 0.0 {
+                t.push_str(&format!(" {level}"));
+            }
+            t.push(')');
+        }
         if self.ac_on {
             let m = num("AC の大きさ", &self.ac_mag)?;
             let p = if self.ac_phase.trim().is_empty() { 0.0 } else { num("AC の位相", &self.ac_phase)? };
@@ -263,6 +290,18 @@ pub fn show(ui: &mut egui::Ui, f: &mut SourceForm, current: bool) -> bool {
                 .changed();
         }
     }
+    if !current {
+        ui.add_space(2.0);
+        changed |= ui
+            .checkbox(&mut f.dip_on, i18n::tr("停電・瞬停を入れる"))
+            .on_hover_text(i18n::tr("過渡解析の途中で、この電源を止めるか下げます (コンセントの瞬停・電圧の低下)。電源が戻ったときに回路がどうなるかを見ます"))
+            .changed();
+        if f.dip_on {
+            changed |= field(ui, i18n::tr("始まり [s]"), &mut f.dip[0], i18n::tr("電源が止まる (下がる) 時刻。例: 100m"));
+            changed |= field(ui, i18n::tr("長さ [s]"), &mut f.dip[1], i18n::tr("止まっている時間。例: 20m (60 Hz の 1 周期は 16.7m)"));
+            changed |= field(ui, i18n::tr("残る割合"), &mut f.dip[2], i18n::tr("0 で停電、0.7 で 7 割の電圧に下がります (瞬時電圧低下)"));
+        }
+    }
     ui.add_space(2.0);
     let ac = ui.checkbox(&mut f.ac_on, i18n::tr("AC解析の入力にする")).on_hover_text(
         i18n::tr("周波数特性 (AC解析) を測るとき、この電源を入力として使います。\nAC解析のときだけ働く設定で、過渡解析やDC解析の電圧には影響しません"),
@@ -332,6 +371,19 @@ mod tests {
         assert_eq!((f.kind, f.other.as_str()), (WaveKind::Other, "what?"));
         // the AC clause is not part of the "other" text
         assert_eq!(SourceForm::parse("PWL(0 0 1m 5) AC 1").other, "PWL(0 0 1m 5)");
+    }
+
+    #[test]
+    fn an_outage_is_kept_beside_the_wave() {
+        let f = SourceForm::parse("SIN(0 141 60) DIP(300m 40m)");
+        assert_eq!((f.kind, f.dip_on), (WaveKind::Sin, true));
+        assert_eq!(f.dip, ["300m".to_string(), "40m".into(), "0".into()]);
+        assert_eq!(f.to_text().unwrap(), "SIN(0 141 60) DIP(300m 40m)");
+        let mut f = SourceForm::parse("PWL(0 0 1m 5) DIP(1m 1m 0.7) AC 1");
+        assert_eq!((f.kind, f.other.as_str(), f.ac_on), (WaveKind::Other, "PWL(0 0 1m 5)", true));
+        assert_eq!(f.to_text().unwrap(), "PWL(0 0 1m 5) DIP(1m 1m 0.7) AC 1");
+        f.dip[1] = "0".into();
+        assert!(f.to_text().is_err());
     }
 
     #[test]

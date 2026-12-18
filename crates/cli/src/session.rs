@@ -54,7 +54,10 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
                                         ic=NAME=1,NAME=0 sets their starting states. A latch built from gates has more than one answer:
                                         guess=NET=V,NET=V picks the one near those voltages (like .nodeset); 'dc states' also solves
                                         from other starting points and lists the nets that settle elsewhere ('other_states')
-  tran TSTOP [TSTEP] [probe=V(out),I(R1)] [samples=6] [uic] [record=all|probes]
+  tran TSTOP [TSTEP] [probe=V(out),I(R1),V(a,b),P(Q1)] [window=T0,T1] [samples=6] [uic] [record=all|probes]
+                                        V(a,b) = voltage between two nets, P(part) = power a part takes in (W, with energy_j);
+                                        window= adds mean, rms and the integral from T0 to T1 (energy_j, charge_c, i2t_a2s);
+                                        a source value may end in DIP(start length [level]) for a mains outage or dip;
                                         starts from the DC operating point (a capacitor starts charged);
                                         add 'uic' to start from zero instead (step responses, oscillators)
                                         record=probes keeps only the probed signals (saves time and memory in a circuit with thousands of

@@ -48,6 +48,7 @@ pub mod supplynoise;
 pub mod filterres;
 pub mod inrush;
 pub mod tran_ratings;
+pub mod tran_power;
 pub mod meter;
 pub mod audio;
 pub mod sketch;

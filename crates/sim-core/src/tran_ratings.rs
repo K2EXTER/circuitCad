@@ -143,6 +143,38 @@ pub fn check_peaks(sch: &Schematic, c: &Circuit, tr: &TranResult) -> Vec<PeakIss
                 }
             }
         }
+        // a transistor's heat: what it takes in at each moment, through its thermal impedance to the junction
+        if let Some(e) = crate::ratings::main_element_names(r).iter().find_map(|n| element(n))
+            && let Element::Mosfet { d: node, .. } | Element::Bjt { c: node, .. } = e
+            && let Some(p) = crate::tran_power::part_power(c, tr, r)
+        {
+            let jc = crate::theta_jc(comp);
+            let zth = ratings.map(|x| x.zth.as_slice()).unwrap_or(&[]);
+            let (stages, source) = crate::tran_power::package_thermal(&comp.footprint_name(), crate::own_theta(comp), (!jc.1).then_some(jc.0), zth);
+            let tj = crate::tran_power::junction_temperature(&tr.time, &p, &stages, crate::T_NOM_C);
+            let t_max = ratings.and_then(|x| x.t_max).filter(|t| *t > 0.0).unwrap_or(150.0);
+            let (peak, t_peak, runs, first) = peak_and_runs(&tr.time, &tj, t_max);
+            let rise = peak - tj[0];
+            if peak > t_max - 25.0 && rise > 30.0 {
+                let p_peak = p.iter().copied().fold(0.0, f64::max);
+                let energy = crate::tran_power::window(&tr.time, &p, tr.time[0], tr.time[n - 1]).map_or(0.0, |w| w.integral);
+                let how = match source {
+                    crate::tran_power::ThermalSource::DataSheet => "データシートの過渡熱抵抗から".to_string(),
+                    crate::tran_power::ThermalSource::Package => format!("形 ({}) の目安から", comp.footprint_name()),
+                };
+                let over = peak > t_max;
+                push(
+                    r,
+                    if over { RatingLevel::Over } else { RatingLevel::Caution },
+                    format!("{r} の損失が一瞬 {} W になり (この間の熱 {} J)、接合部が {} °C まで上がる見込みです ({how}。最大 {} °C){}", fmt(p_peak), crate::format_value(energy), fmt(peak.round()), fmt(t_max), times(runs)),
+                    "トランジスタに電圧がかかったまま大きな電流が流れています (上下の同時オン・半オン・短絡・コイルを切る瞬間)。短い時間なら耐えられる量をデータシートの安全動作領域 (SOA) の図で確かめ、同時オンを防ぐ・電流を制限する・大きい部品にする、のどれかで減らします。熱の伝わり方が形の目安のときは、データシートの過渡熱抵抗 (Zth) を部品に入れると正確になります。",
+                    if over { first } else { None },
+                    t_peak,
+                    runs.max(1),
+                    signal_of(*node),
+                );
+            }
+        }
         match comp.kind {
             Kind::Led => {
                 if let Some(Element::Diode { a, k, .. }) = element(r)
