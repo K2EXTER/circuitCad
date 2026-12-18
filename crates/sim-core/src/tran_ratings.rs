@@ -65,6 +65,39 @@ fn is_diode_part(sym: &sch_core::CustomSymbol) -> bool {
     matches!(glyph, "diode" | "zener" | "schottky" | "tvs" | "tvs_bi" | "bridge" | "photodiode" | "led") || (named("A") && named("K"))
 }
 
+/// A power that is still flowing at the end of a run, and where it takes the junction if it goes on.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LastingHeat {
+    /// The mean power over the last tenth of the run (W).
+    pub power: f64,
+    /// Junction to surroundings (°C/W): the sum of the thermal stages.
+    pub theta: f64,
+    /// The junction temperature it settles at (°C).
+    pub tj: f64,
+}
+
+/// The power `p` keeps flowing at the end of the run: the last tenth takes in at least 50 mW on average and its two halves agree within
+/// 20 % (a steady loss, not the tail of a pulse), and the run is too short for the junction to have settled (the temperature it would
+/// reach is 10 °C above where the run's last moment has it). `None` otherwise.
+pub fn lasting_heat(time: &[f64], p: &[f64], stages: &[[f64; 2]], ambient: f64) -> Option<LastingHeat> {
+    let n = time.len().min(p.len());
+    if n < 10 || stages.is_empty() {
+        return None;
+    }
+    let (t0, t1) = (time[0], time[n - 1]);
+    let span = t1 - t0;
+    let mean = |a: f64, b: f64| crate::tran_power::window(&time[..n], &p[..n], a, b).map(|w| w.mean);
+    let last = mean(t1 - 0.1 * span, t1)?;
+    let (h1, h2) = (mean(t1 - 0.1 * span, t1 - 0.05 * span)?, mean(t1 - 0.05 * span, t1)?);
+    if last < 0.05 || (h1 - h2).abs() > 0.2 * last {
+        return None;
+    }
+    let theta: f64 = stages.iter().map(|s| s[0]).sum();
+    let tj = ambient + last * theta;
+    let now = crate::tran_power::junction_temperature(&time[..n], &p[..n], stages, ambient).last().copied().unwrap_or(ambient);
+    (tj > now + 10.0).then_some(LastingHeat { power: last, theta, tj })
+}
+
 pub fn check_peaks(sch: &Schematic, c: &Circuit, tr: &TranResult) -> Vec<PeakIssue> {
     let flat = sch.flat();
     let n = tr.time.len();
@@ -173,6 +206,29 @@ pub fn check_peaks(sch: &Schematic, c: &Circuit, tr: &TranResult) -> Vec<PeakIss
                     runs.max(1),
                     signal_of(*node),
                 );
+            } else if let Some(steady) = lasting_heat(&tr.time, &p, &stages, crate::T_NOM_C)
+                && steady.tj > t_max - 25.0
+            {
+                // the run ends with the part still taking in power: what the junction reaches if that goes on (the slow stages of the
+                // package and the board have not caught up within the run)
+                let over = steady.tj > t_max;
+                push(
+                    r,
+                    if over { RatingLevel::Over } else { RatingLevel::Caution },
+                    format!(
+                        "{r} が終わりの所でも {} W を出し続けています。このまま続けば、接合部は約 {} °C になる見込みです (熱抵抗 {} °C/W。今の計算の終わりでは {} °C。最大 {} °C)",
+                        fmt(steady.power),
+                        fmt(steady.tj.round()),
+                        fmt(steady.theta.round()),
+                        fmt(tj.last().copied().unwrap_or(crate::T_NOM_C).round()),
+                        fmt(t_max)
+                    ),
+                    "計算の時間が短く、温まりきる前に終わっていますが、損失が止まらなければ壊れます。半分オン (ゲートが少しだけ上がっている・ゲートへの漏れ) か、電流を流し続けるつもりの部品なら放熱 (銅の面積・ヒートシンク) と部品の大きさを見直します。",
+                    over.then(|| tr.time[n - 1]),
+                    tr.time[n - 1],
+                    1,
+                    signal_of(*node),
+                );
             }
         }
         match comp.kind {
@@ -277,6 +333,22 @@ pub fn check_peaks(sch: &Schematic, c: &Circuit, tr: &TranResult) -> Vec<PeakIss
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_loss_that_goes_on_past_the_run_is_carried_to_where_it_settles() {
+        // 5 W from 10 ms on, through stages of 1 + 10 + 100 °C/W: settles at 25 + 555 °C, far above where 1 s leaves it (a loss that is
+        // there from the start is already at its steady temperature: the run starts from the operating point)
+        let time: Vec<f64> = (0..=1000).map(|k| k as f64 * 1e-3).collect();
+        let stages = [[1.0, 0.01], [10.0, 1.0], [100.0, 30.0]];
+        let on: Vec<f64> = time.iter().map(|t| if *t < 0.01 { 0.0 } else { 5.0 }).collect();
+        let h = lasting_heat(&time, &on, &stages, 25.0).unwrap();
+        assert!((h.tj - 580.0).abs() < 1.0 && (h.theta - 111.0).abs() < 1e-9, "{h:?}");
+        // a pulse that has ended, a tiny loss, and a loss the run has already settled are not carried on
+        let pulse: Vec<f64> = time.iter().map(|t| if *t < 0.5 { 5.0 } else { 0.0 }).collect();
+        assert!(lasting_heat(&time, &pulse, &stages, 25.0).is_none());
+        assert!(lasting_heat(&time, &vec![0.01; time.len()], &stages, 25.0).is_none());
+        assert!(lasting_heat(&time, &on, &[[1.0, 1e-3]], 25.0).is_none());
+    }
 
     #[test]
     fn peaks_and_runs_count_each_time_past_the_limit() {

@@ -39,7 +39,7 @@ impl Circuit {
 }
 
 /// One element rewritten for the temperature `temp_c` (see the module comment).
-fn retemper(e: &mut Element, temp_c: f64, tcs: &[(String, f64, f64)]) {
+pub(crate) fn retemper(e: &mut Element, temp_c: f64, tcs: &[(String, f64, f64)]) {
     if (temp_c - T_NOM_C).abs() < 1e-9 {
         return;
     }

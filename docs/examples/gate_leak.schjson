@@ -1,0 +1,838 @@
+{
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        10,
+        57
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "100"
+    },
+    {
+      "custom": {
+        "glyph": "nmos",
+        "name": "PJD1NA60A",
+        "pins": [
+          {
+            "name": "G",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "D",
+            "number": "2",
+            "side": "top"
+          },
+          {
+            "name": "S",
+            "number": "3",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "Q",
+        "ratings": {
+          "derate_from": 25.0,
+          "i_max": 1.0,
+          "p_max": 28.0,
+          "rows": [
+            {
+              "condition": "VDS = VGS、ID = 250 µA",
+              "name": "しきい値電圧 VGS(th)",
+              "value": "2〜4 V (typ 3.3 V)"
+            },
+            {
+              "condition": "VGS = 10 V、ID = 0.5 A",
+              "name": "オン抵抗 RDS(on)",
+              "value": "7.9 Ω (最大)、7.2 Ω (typ)"
+            },
+            {
+              "name": "パルスのドレイン電流 IDM",
+              "value": "4 A"
+            },
+            {
+              "condition": "ケースが 25 ℃ のとき (放熱しないと ずっと小さい)",
+              "name": "損失 PD",
+              "value": "28 W"
+            },
+            {
+              "condition": "単発",
+              "name": "アバランシェのエネルギー EAS",
+              "value": "52 mJ"
+            },
+            {
+              "name": "熱抵抗 θJC / θJA",
+              "value": "4.46 ℃/W / 110 ℃/W"
+            },
+            {
+              "condition": "Fig.13 (PJD の単発のパルス、RθJC = 4.46 °C/W で割った値) から",
+              "name": "過渡熱抵抗 Zth",
+              "value": "4 段"
+            },
+            {
+              "condition": "VGS = 10 V",
+              "name": "ゲートの電荷 Qg",
+              "value": "3.1 nC (typ)"
+            },
+            {
+              "condition": "IS = 1 A",
+              "name": "ダイオードの順電圧 VSD",
+              "value": "1.4 V (最大)"
+            },
+            {
+              "name": "ダイオードの逆回復 trr / Qrr",
+              "value": "190 ns / 0.53 µC (typ)"
+            },
+            {
+              "name": "ゲートの電圧",
+              "value": "±30 V まで"
+            },
+            {
+              "name": "接合部の温度",
+              "value": "-55〜+150 ℃"
+            },
+            {
+              "name": "捺印",
+              "value": "D1NA60A"
+            }
+          ],
+          "t_max": 150.0,
+          "theta_ja": 110.0,
+          "theta_jc": 4.46,
+          "v_max": 600.0,
+          "zth": [
+            [
+              0.06368913970937795,
+              5.574797973223736e-6
+            ],
+            [
+              0.2615039735656102,
+              0.0007413267823314163
+            ],
+            [
+              2.050152670526018,
+              0.02312579348940186
+            ],
+            [
+              1.8328154795861904,
+              0.5184704255655437
+            ]
+          ]
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: PANJIT PJx1NA60A データシート (REV.03, 2018-08-30)。",
+            "レベル1 (2乗則) のチャネルとソースの直列抵抗 RS に、ドレイン側のドリフト層 (ゲートを自分のソースにつないだデプレッションの MOSFET。小さい電流では抵抗 6.09 Ω、流せる電流は最大 1.851 A) を足し、Fig.2 (伝達特性、VDS = 30 V) の 25 °C (8 点。頭打ちの所も) とオン抵抗 RDS(on) (1 点) に合わせました。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+            "ボディダイオード: Fig.6 (ソース・ドレイン間ダイオードの順方向) の 25 °C の 7 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+            "温度: Fig.4 (オン抵抗の温度変化、VGS = 10 V、ID = 0.5 A) の 8 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.0271/°C、TC2 = 0.000164/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+            "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。",
+            "熱: θJC 4.46 ℃/W と、Fig.13 (PJD の単発のパルス、RθJC = 4.46 °C/W で割った値) を 4 段にした過渡熱抵抗。過渡解析の定格の確認は、これで接合部の温度を見積もります (データシートの単発のパルスの曲線。繰り返しのパルスは段の足し合わせで)。"
+          ],
+          "name": "PJD1NA60A",
+          "origin": {
+            "kind": "equivalent",
+            "source": "PANJIT PJx1NA60A データシート (REV.03, 2018-08-30)"
+          },
+          "params": {},
+          "pins": [
+            "2",
+            "1",
+            "3"
+          ],
+          "text": ".subckt PJD1NA60A d g s\nMJ d di di di MDRIFT\nRS1 si s 0.4418 TC1=0.02713 TC2=0.0001635\nM1 di g si si MCH\nDbody s d DBODY\n.model MDRIFT NMOS(VTO=-22.54 KP=0.007291)\n.model MCH NMOS(VTO=3.747 KP=0.863 CGS=1.477e-10 CGD=3e-13)\n.model DBODY D(IS=5.819e-11 N=1.286 RS=0.1034)\n.ends PJD1NA60A"
+        }
+      },
+      "footprint": "TO-252",
+      "kind": "Custom",
+      "pos": [
+        39,
+        30
+      ],
+      "refdes": "Q1",
+      "rot": 0,
+      "value": "PJD1NA60A"
+    },
+    {
+      "custom": {
+        "glyph": "nmos",
+        "name": "PJD1NA60A",
+        "pins": [
+          {
+            "name": "G",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "D",
+            "number": "2",
+            "side": "top"
+          },
+          {
+            "name": "S",
+            "number": "3",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "Q",
+        "ratings": {
+          "derate_from": 25.0,
+          "i_max": 1.0,
+          "p_max": 28.0,
+          "rows": [
+            {
+              "condition": "VDS = VGS、ID = 250 µA",
+              "name": "しきい値電圧 VGS(th)",
+              "value": "2〜4 V (typ 3.3 V)"
+            },
+            {
+              "condition": "VGS = 10 V、ID = 0.5 A",
+              "name": "オン抵抗 RDS(on)",
+              "value": "7.9 Ω (最大)、7.2 Ω (typ)"
+            },
+            {
+              "name": "パルスのドレイン電流 IDM",
+              "value": "4 A"
+            },
+            {
+              "condition": "ケースが 25 ℃ のとき (放熱しないと ずっと小さい)",
+              "name": "損失 PD",
+              "value": "28 W"
+            },
+            {
+              "condition": "単発",
+              "name": "アバランシェのエネルギー EAS",
+              "value": "52 mJ"
+            },
+            {
+              "name": "熱抵抗 θJC / θJA",
+              "value": "4.46 ℃/W / 110 ℃/W"
+            },
+            {
+              "condition": "Fig.13 (PJD の単発のパルス、RθJC = 4.46 °C/W で割った値) から",
+              "name": "過渡熱抵抗 Zth",
+              "value": "4 段"
+            },
+            {
+              "condition": "VGS = 10 V",
+              "name": "ゲートの電荷 Qg",
+              "value": "3.1 nC (typ)"
+            },
+            {
+              "condition": "IS = 1 A",
+              "name": "ダイオードの順電圧 VSD",
+              "value": "1.4 V (最大)"
+            },
+            {
+              "name": "ダイオードの逆回復 trr / Qrr",
+              "value": "190 ns / 0.53 µC (typ)"
+            },
+            {
+              "name": "ゲートの電圧",
+              "value": "±30 V まで"
+            },
+            {
+              "name": "接合部の温度",
+              "value": "-55〜+150 ℃"
+            },
+            {
+              "name": "捺印",
+              "value": "D1NA60A"
+            }
+          ],
+          "t_max": 150.0,
+          "theta_ja": 110.0,
+          "theta_jc": 4.46,
+          "v_max": 600.0,
+          "zth": [
+            [
+              0.06368913970937795,
+              5.574797973223736e-6
+            ],
+            [
+              0.2615039735656102,
+              0.0007413267823314163
+            ],
+            [
+              2.050152670526018,
+              0.02312579348940186
+            ],
+            [
+              1.8328154795861904,
+              0.5184704255655437
+            ]
+          ]
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: PANJIT PJx1NA60A データシート (REV.03, 2018-08-30)。",
+            "レベル1 (2乗則) のチャネルとソースの直列抵抗 RS に、ドレイン側のドリフト層 (ゲートを自分のソースにつないだデプレッションの MOSFET。小さい電流では抵抗 6.09 Ω、流せる電流は最大 1.851 A) を足し、Fig.2 (伝達特性、VDS = 30 V) の 25 °C (8 点。頭打ちの所も) とオン抵抗 RDS(on) (1 点) に合わせました。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+            "ボディダイオード: Fig.6 (ソース・ドレイン間ダイオードの順方向) の 25 °C の 7 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+            "温度: Fig.4 (オン抵抗の温度変化、VGS = 10 V、ID = 0.5 A) の 8 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.0271/°C、TC2 = 0.000164/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+            "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。",
+            "熱: θJC 4.46 ℃/W と、Fig.13 (PJD の単発のパルス、RθJC = 4.46 °C/W で割った値) を 4 段にした過渡熱抵抗。過渡解析の定格の確認は、これで接合部の温度を見積もります (データシートの単発のパルスの曲線。繰り返しのパルスは段の足し合わせで)。"
+          ],
+          "name": "PJD1NA60A",
+          "origin": {
+            "kind": "equivalent",
+            "source": "PANJIT PJx1NA60A データシート (REV.03, 2018-08-30)"
+          },
+          "params": {},
+          "pins": [
+            "2",
+            "1",
+            "3"
+          ],
+          "text": ".subckt PJD1NA60A d g s\nMJ d di di di MDRIFT\nRS1 si s 0.4418 TC1=0.02713 TC2=0.0001635\nM1 di g si si MCH\nDbody s d DBODY\n.model MDRIFT NMOS(VTO=-22.54 KP=0.007291)\n.model MCH NMOS(VTO=3.747 KP=0.863 CGS=1.477e-10 CGD=3e-13)\n.model DBODY D(IS=5.819e-11 N=1.286 RS=0.1034)\n.ends PJD1NA60A"
+        }
+      },
+      "footprint": "TO-252",
+      "kind": "Custom",
+      "pos": [
+        39,
+        39
+      ],
+      "refdes": "Q2",
+      "rot": 0,
+      "value": "PJD1NA60A"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        13,
+        34
+      ],
+      "refdes": "R1",
+      "rot": 2,
+      "value": "22k"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        23,
+        57
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "value": "50"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        10,
+        15
+      ],
+      "refdes": "V3",
+      "rot": 0,
+      "value": "PULSE(0 12 10m 1u 1u 20m 1)"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        10,
+        38
+      ],
+      "refdes": "V4",
+      "rot": 3,
+      "value": "PULSE(0 12 50m 1u 1u 20m 1)"
+    },
+    {
+      "custom": null,
+      "footprint": "D_SOD-123",
+      "kind": "Diode",
+      "pos": [
+        38,
+        47
+      ],
+      "refdes": "D1",
+      "rot": 0,
+      "value": "1N4148"
+    },
+    {
+      "custom": null,
+      "footprint": "D_SOD-123",
+      "kind": "Diode",
+      "pos": [
+        38,
+        12
+      ],
+      "refdes": "D2",
+      "rot": 0,
+      "value": "1N4148"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        38,
+        23
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "10k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        25,
+        44
+      ],
+      "refdes": "R3",
+      "rot": 1,
+      "value": "10k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        38,
+        19
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "1n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        30,
+        44
+      ],
+      "refdes": "C2",
+      "rot": 1,
+      "value": "1n"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        10,
+        55
+      ],
+      "refdes": "#PWR01",
+      "rot": 0,
+      "value": "HV"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        10,
+        59
+      ],
+      "refdes": "#PWR02",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        39,
+        28
+      ],
+      "refdes": "#PWR03",
+      "rot": 0,
+      "value": "HV"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        39,
+        41
+      ],
+      "refdes": "#PWR04",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        23,
+        55
+      ],
+      "refdes": "#PWR05",
+      "rot": 0,
+      "value": "MID"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        23,
+        59
+      ],
+      "refdes": "#PWR06",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        10,
+        17
+      ],
+      "refdes": "#PWR07",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        25,
+        46
+      ],
+      "refdes": "#PWR08",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        30,
+        46
+      ],
+      "refdes": "#PWR09",
+      "rot": 0,
+      "value": "GND"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        24,
+        12
+      ],
+      "text": "DRV2"
+    },
+    {
+      "pos": [
+        9,
+        47
+      ],
+      "text": "DRV1"
+    },
+    {
+      "pos": [
+        38,
+        36
+      ],
+      "text": "G1"
+    },
+    {
+      "pos": [
+        34,
+        18
+      ],
+      "text": "G2"
+    },
+    {
+      "pos": [
+        39,
+        32
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        39,
+        37
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        15,
+        34
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        11,
+        34
+      ],
+      "text": "MID"
+    },
+    {
+      "pos": [
+        12,
+        38
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        40,
+        23
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        40,
+        19
+      ],
+      "text": "SW"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        10,
+        13
+      ],
+      "b": [
+        23,
+        13
+      ]
+    },
+    {
+      "a": [
+        23,
+        13
+      ],
+      "b": [
+        23,
+        12
+      ]
+    },
+    {
+      "a": [
+        23,
+        12
+      ],
+      "b": [
+        24,
+        12
+      ]
+    },
+    {
+      "a": [
+        24,
+        12
+      ],
+      "b": [
+        36,
+        12
+      ]
+    },
+    {
+      "a": [
+        8,
+        38
+      ],
+      "b": [
+        8,
+        47
+      ]
+    },
+    {
+      "a": [
+        8,
+        47
+      ],
+      "b": [
+        9,
+        47
+      ]
+    },
+    {
+      "a": [
+        9,
+        47
+      ],
+      "b": [
+        36,
+        47
+      ]
+    },
+    {
+      "a": [
+        36,
+        19
+      ],
+      "b": [
+        36,
+        23
+      ]
+    },
+    {
+      "a": [
+        36,
+        23
+      ],
+      "b": [
+        36,
+        30
+      ]
+    },
+    {
+      "a": [
+        36,
+        30
+      ],
+      "b": [
+        37,
+        30
+      ]
+    },
+    {
+      "a": [
+        37,
+        30
+      ],
+      "b": [
+        37,
+        36
+      ]
+    },
+    {
+      "a": [
+        40,
+        36
+      ],
+      "b": [
+        40,
+        47
+      ]
+    },
+    {
+      "a": [
+        37,
+        36
+      ],
+      "b": [
+        38,
+        36
+      ]
+    },
+    {
+      "a": [
+        38,
+        36
+      ],
+      "b": [
+        40,
+        36
+      ]
+    },
+    {
+      "a": [
+        25,
+        42
+      ],
+      "b": [
+        30,
+        42
+      ]
+    },
+    {
+      "a": [
+        30,
+        42
+      ],
+      "b": [
+        33,
+        42
+      ]
+    },
+    {
+      "a": [
+        33,
+        42
+      ],
+      "b": [
+        33,
+        39
+      ]
+    },
+    {
+      "a": [
+        33,
+        39
+      ],
+      "b": [
+        37,
+        39
+      ]
+    },
+    {
+      "a": [
+        33,
+        39
+      ],
+      "b": [
+        33,
+        18
+      ]
+    },
+    {
+      "a": [
+        40,
+        18
+      ],
+      "b": [
+        40,
+        12
+      ]
+    },
+    {
+      "a": [
+        33,
+        18
+      ],
+      "b": [
+        34,
+        18
+      ]
+    },
+    {
+      "a": [
+        34,
+        18
+      ],
+      "b": [
+        40,
+        18
+      ]
+    }
+  ]
+}

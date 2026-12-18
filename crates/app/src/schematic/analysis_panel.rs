@@ -50,6 +50,7 @@ impl SchEditor {
         });
         ui.horizontal(|ui| {
             ui.checkbox(&mut self.tran_uic, i18n::tr("ゼロ状態から")).on_hover_text(i18n::tr("コンデンサの電圧などを 0 の状態から始めます。電源を入れた直後の立ち上がりを見たいときに使います。値に IC= を書いたコンデンサは、その電圧から始めます"));
+            ui.checkbox(&mut self.tran_heat, i18n::tr("発熱を入れる")).on_hover_text(i18n::tr("トランジスタ (MOSFET・バイポーラ) が自分の損失で温まるのを、計算の途中でモデルに戻します。熱くなった MOSFET は電流が減り、エミッタ抵抗のないバイポーラは電流が増えます (熱暴走の始まり)。接合部の温度は波形の一覧の T(Q1) に °C で出ます。熱の伝わり方はデータシートの過渡熱抵抗、無ければ形の目安。27 °C から始めます"));
         });
 
         if self.lit(crate::widgets::primary_button_wide(ui, None, "過渡解析を実行"), "過渡解析を実行").on_hover_text(i18n::tr("時間とともに電圧・電流がどう変わるかを計算し、オシロスコープのように波形を表示します。充放電や発振、パルスの応答を見るのに使います")).clicked() {

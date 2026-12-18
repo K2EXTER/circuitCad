@@ -427,10 +427,11 @@ pub fn load_library(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
         sc.spawn(|| tvs::bundled_parts().len());
         sc.spawn(|| schottky::bundled_parts().len());
         sc.spawn(|| mosfet::bundled_parts().len());
+        sc.spawn(|| digitr::bundled_parts().len());
         load_dir(dir)
     });
     let have: std::collections::HashSet<String> = parts.iter().map(|p| p.name.clone()).collect();
-    parts.extend(series::bundled_parts().iter().chain(elcap::bundled_parts()).chain(tantalum::bundled_parts()).chain(mlcc::bundled_parts()).chain(ptc::bundled_parts()).chain(tvs::bundled_parts()).chain(schottky::bundled_parts()).chain(mosfet::bundled_parts()).chain(esdarray::bundled_parts()).filter(|p| !have.contains(&p.name)).cloned());
+    parts.extend(series::bundled_parts().iter().chain(elcap::bundled_parts()).chain(tantalum::bundled_parts()).chain(mlcc::bundled_parts()).chain(ptc::bundled_parts()).chain(tvs::bundled_parts()).chain(schottky::bundled_parts()).chain(mosfet::bundled_parts()).chain(digitr::bundled_parts()).chain(esdarray::bundled_parts()).filter(|p| !have.contains(&p.name)).cloned());
     (parts, errors)
 }
 
@@ -1528,6 +1529,7 @@ pub mod templates;
 pub mod thru_hole;
 pub mod schottky;
 pub mod mosfet;
+pub mod digitr;
 pub mod tvs;
 pub mod variants;
 pub mod zener;

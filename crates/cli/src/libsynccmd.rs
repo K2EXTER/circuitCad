@@ -4,7 +4,7 @@
 use crate::session::{obj, opt, options, Session};
 use crate::Res;
 use serde_json::json;
-use part_lib::placed::{refresh, stale};
+use part_lib::placed::{refresh_checked, stale};
 
 impl Session {
     /// `libsync [apply=1] [parts=R1,K1]`.
@@ -15,7 +15,11 @@ impl Session {
         if opt(&kv, "apply").is_some_and(|v| v == "1") {
             let only: Vec<String> = opt(&kv, "parts").map(|v| v.split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect()).unwrap_or_default();
             let lib = self.lib.clone();
-            out["updated"] = json!(refresh(&mut self.sch, &lib, &only));
+            let r = refresh_checked(&mut self.sch, &lib, &only);
+            out["updated"] = json!(r.done);
+            // a new symbol shape draws the pins elsewhere: kept the old shape, or left the part as it was, so that no wire ends in the air
+            out["kept_old_shape"] = json!(r.kept_shape);
+            out["not_updated_pins_would_move"] = json!(r.skipped);
         }
         Ok(obj(out))
     }

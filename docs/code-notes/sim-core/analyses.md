@@ -204,3 +204,22 @@ DC の `check_ratings` に出ない、コイルの逆起電力や接点のばた
 - 電源の値 `WAV(ファイル [全振幅の電圧 1] [秒 1])` (`waveform.rs` の `parse_single`、空白のあるパスは "…" で囲む) で、音のファイルを入力の波形にする。PWL の角ごとに過渡解析が止まるので、44.1 kHz の 1 秒は 44100 の点。
 - 画面は過渡解析の波形の表のタブ「音で聴く」(`app/src/schematic/audio_ui.rs`): 信号を選び、▶ 聴く (一度だけ鳴らす `breadboard::sound::play_clip`。WAV は鳴っている間 `CLIP` に持つ)・■ 止める・WAV で保存。撮影用 `--tran-tab 5`。
 - サンプル `audio_filter.schjson` (`SIN(0 1 440) + SIN(0 0.5 4k)` → 1.5 kΩ・100 nF、fc ≈ 1.06 kHz)。テスト `the_filter_takes_the_whistle_out_of_the_sound` (出力の 4 kHz は入力の 35 % 未満、440 Hz は 80 % 以上)、`audio::tests`。
+
+## leakage.rs (汚れの漏れの点検、2026-12-19)
+
+基板の表面の漏れ (ほこり・塩分・虫・湿気) で、高い電圧のネットからトランジスタのゲート・ベースへ電気が入ると、10 kΩ で下げているだけのゲートが上がり、半分オンや上下の同時オンになる。四方弁の基板の修理の相談から (母線 280 V から下側のゲートへ 0.5 MΩ 以下で貫通)。
+
+- `leak_check(sch, circuit, LeakSettings { tran, from, to })`: まず漏れのない過渡解析をして、`tran_ratings::check_peaks` の `Over` の指摘を「もともと」として数えない。出どころ (`from` が空なら `net_peaks` の最大の半分以上で 5 V 以上のネットの上から `MAX_SOURCES` = 4 個。ゲート・ベースのネットは出どころにしない: 上側のゲートは中点に乗っているだけ) と、行き先 (`control_nets`: 主素子が MOSFET・BJT の部品のゲート・ベースのネット。モデルの中の節なら、ゲート抵抗でつながる外のネット) の組ごとに、`LADDER` (10 MΩ〜1 kΩ の 13 段) を 1 kΩ から試し、壊れれば二分で「壊れる一番大きい抵抗」を探す (1 組 4〜5 回)。壊れる = もともと無い部品の `Over` の指摘 (接合部の温度・定格の 4 倍の電流・続く損失・小さいコンデンサの電圧)。小さい抵抗ほど害が大きい (単調) と仮定。組は `par_map_progress` で並べて解く。
+- 答え `LeakReport { paths (弱い順: しきい値の大きい順), baseline }`、`LeakPath { from, from_volts, to, part, threshold, finding, broken, failed_runs }`、`current()` = 出どころの電圧 ÷ しきい値。
+- 画面は解析の「壊れたとき」の「汚れの漏れの点検 (ゲートへの漏れ)」(`app/src/schematic/leakage_ui.rs`: 計算する時間とボタン、行ごとに出どころ → 行き先・壊れ始める漏れ (470 kΩ 以上は赤)・壊れる部品。ホバーで漏れの電流と指摘の文)。CLI は `leak TSTOP [TSTEP] [from=] [to=] [uic]`。
+- サンプル `gate_leak.schjson`、テスト `leakage::tests`・`leakage_ui::tests`・CLI `leak_finds_the_weak_gate_of_the_sample`。
+
+## tran_ratings の続く損失 (2026-12-19)
+
+- `lasting_heat(time, p, stages, ambient)`: 終わりの 1 割の平均の損失が 50 mW 以上で、その前半と後半が 2 割以内 (パルスの尾でなく続く損失) なら、段の熱抵抗の和 (θJA) で落ち着く温度。計算の終わりの温度より 10 °C 以上高いときだけ。`check_peaks` は過渡の温度の指摘が出なかったトランジスタにこれで「このまま続けば約 … °C」(最大 −25 °C で注意、最大を超えて `Over`)。半分オンのまま待機して数分で壊れるのを、短い計算でも見逃さない。テスト `a_loss_that_goes_on_past_the_run_is_carried_to_where_it_settles`。
+
+## tran_thermal.rs (発熱を入れた過渡解析、2026-12-19)
+
+- `transient_thermal(sch, circuit, settings, ambient)`: `thermal_parts` (主素子が MOSFET・BJT の部品と、その中のトランジスタの素子、`tran_power::package_thermal` の段) の損失 (`part_power`) を段に通し、接合部の温度を `TranRun::set_device_temperature` (`temperature::retemper` の規則でモデルを書き換え、履歴は残す) でモデルに戻す。`TranRun` を `CHUNKS` = 400 (速い段の 1/3 まで細かく、多くて 2 万) に分けて進め、片の中は片の初めの温度。接合部は周囲の温度から始める (動作点の損失をずっと続けた温度から始めると、短絡した部品が計算の前に何千度になる)。答えは普通の過渡の結果に `T(REF)` (°C)。
+- 画面は過渡解析の欄の「発熱を入れる」(`SchEditor::tran_heat`。途中で止められない)、波形の窓は V・A・W・°C の 4 つの軸 (`unit_group`)。CLI は `tran ... heat=1`。
+- テスト `tran_thermal::tests` (PJD1NA60A を 30 V・ゲート 10 V で 20 ms: 1.85 A → 1.36 A・約 100 °C、冷たいままの計算は 1.85 A のまま)・CLI `tran_with_heat_records_the_junction_temperature`。

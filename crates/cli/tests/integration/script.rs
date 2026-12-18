@@ -3469,3 +3469,39 @@ fn tran_probes_between_two_nets_a_parts_power_and_a_window() {
         assert!(!ok && a.iter().any(|x| x["error"].as_str().is_some_and(|e| e.contains(says))), "{a:#?}");
     }
 }
+
+/// `unnet` takes a pin off its net and leaves the rest of the net joined; `vary` runs a command once per value and puts the value back.
+#[test]
+fn unnet_frees_one_pin_and_vary_runs_a_command_per_value() {
+    let (a, ok) = run("new\nadd V 10 as=V1\nadd R 1k as=R1\nadd R 1k as=R2\nadd R 1k as=R3\nnet TOP V1.+ R1.1 R3.1\nnet MID R1.2 R2.1\nnet GND V1.- R2.2 R3.2\nunnet R3.1\nvary R2 1k,3k dc probe=V(MID)\nlist\n");
+    assert!(ok, "{a:?}");
+    assert_eq!(last(&a, "unnet")["freed"][0]["was_on"][0], "TOP");
+    let parts = last(&a, "list")["parts"].as_array().unwrap().clone();
+    let net = |r: &str, p: &str| parts.iter().find(|c| c["ref"] == r).unwrap()["pins"].as_array().unwrap().iter().find(|q| q["pin"] == p).unwrap()["net"].clone();
+    assert_ne!(net("R3", "1"), "TOP");
+    assert_eq!(net("R1", "1"), "TOP");
+    let runs = last(&a, "vary")["runs"].as_array().unwrap().clone();
+    let mid = |k: usize| runs[k]["answer"]["probes"]["V(MID)"].as_f64().unwrap();
+    assert!((mid(0) - 5.0).abs() < 1e-6 && (mid(1) - 7.5).abs() < 1e-6, "{runs:?}");
+    assert_eq!(last(&a, "vary")["value_restored"], "1k");
+}
+
+/// `leak`: the sample half bridge breaks with a leak of 100 kΩ or more from the 100 V rail into the low gate.
+#[test]
+fn leak_finds_the_weak_gate_of_the_sample() {
+    let (a, ok) = run(&format!("open {}/../../docs/examples/gate_leak.schjson\nleak 100m 50u from=HV\n", env!("CARGO_MANIFEST_DIR")));
+    assert!(ok, "{a:?}");
+    let paths = last(&a, "leak")["paths"].as_array().unwrap().clone();
+    let low = paths.iter().find(|p| p["part"] == "Q2").unwrap();
+    assert!(low["breaks_below_ohms"].as_f64().unwrap() >= 100e3, "{low}");
+}
+
+/// `tran heat=1`: the transistors' junction temperatures come back as T(REF) in °C, rising while the sample's MOSFETs switch.
+#[test]
+fn tran_with_heat_records_the_junction_temperature() {
+    let (a, ok) = run(&format!("open {}/../../docs/examples/gate_leak.schjson\ntran 100m 50u heat=1 probe=T(Q2) samples=0\n", env!("CARGO_MANIFEST_DIR")));
+    assert!(ok, "{a:?}");
+    let t = &last(&a, "tran")["signals"]["T(Q2)"];
+    assert_eq!(t["unit"], "°C", "{t}");
+    assert!(t["min"].as_f64().unwrap() >= 26.9 && t["max"].as_f64().unwrap() > t["min"].as_f64().unwrap(), "{t}");
+}

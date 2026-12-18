@@ -27,6 +27,7 @@ const ANALYSIS_SECTIONS: &[(&str, &str, &str)] = &[
     ("selfheat", "自己発熱 (部品の温度上昇)", "電流が流れる抵抗・ダイオード・トランジスタは、自分の電力で温まります。温度がどれだけ上がるか、温度係数のある抵抗は値が、ダイオード・トランジスタは電圧と電流がどれだけ動くかを、熱抵抗 (K/W) から計算します。シャント抵抗、精度が要る分圧の抵抗、バイアスの決め方の確認に"),
     ("coverage", "モデルの前提 (何がわからないか)", "シミュレーションが計算に入れていない部品 (モデルがない)、汎用の標準値で計算している部品、モデルの注意書きをまとめて見ます。結果を信じてよい範囲が分かります"),
     ("diagnose", "症状から原因を探す (故障診断)", "動かない回路で測った電圧から、どの部品がどう壊れているかを探します。起こりうる故障を全部計算して、測った値に合う順に並べ、次にどこを測ればよいかも教えます。実物の修理に使えます"),
+    ("leak", "汚れの漏れの点検 (ゲートへの漏れ)", "ほこり・塩分・虫・湿気で、高い電圧のパターンとトランジスタのゲート・ベースの間に電気が漏れると、ゲートが勝手に上がって同時オンや半分オンになります。漏れの抵抗を入れて過渡解析し、どこが何 Ω の漏れで壊れ始めるかを、弱い順に並べます。室外機など汚れる所の基板の修理や設計に"),
     ("fault", "故障シミュレーション", "部品を壊した状態 (断線・ショート・逆向き・値の間違い・ピンの断線やブリッジ・電源の低下) で解析し、元の回路と比べます。「どこが壊れると危ないか」を、実物を壊さずに学べます"),
 ];
 
@@ -44,7 +45,7 @@ const ANALYSIS_GROUPS: &[(&str, &str, &[&str])] = &[
     ("値を振って調べる", "入力・部品の値・温度・ばらつきを変えて、結果がどれだけ動くかを見ます", &["sweep", "param", "variation"]),
     ("周波数と安定性", "帰還が安定か、電源の揺れや雑音がどれだけ出るか、ネットのインピーダンスを、周波数ごとに見ます", &["loopgain", "polezero", "rootlocus", "psrr", "cmrr", "noise", "supplynoise", "filterres", "impedance"]),
     ("確かめる", "目標の値に合っているか、部品が熱くならないか、計算が何を前提にしているかを確かめます", &["spec", "budget", "inrush", "misuse", "battery", "selfheat", "coverage"]),
-    ("壊れたとき", "実物が動かないときの原因探しと、部品が壊れたら回路がどうなるかの練習です", &["diagnose", "fault"]),
+    ("壊れたとき", "実物が動かないときの原因探しと、部品が壊れたら回路がどうなるかの練習です", &["diagnose", "fault", "leak"]),
 ];
 
 /// The picture before an analysis's title: what the analysis shows (None for the model assumptions, which no picture says well).
@@ -69,6 +70,7 @@ fn analysis_icon(key: &str) -> Option<crate::icons::Icon> {
         "selfheat" => Icon::Thermo,
         "diagnose" => Icon::Search,
         "fault" => Icon::Broken,
+        "leak" => Icon::Ripple,
         _ => return None,
     })
 }
@@ -437,6 +439,7 @@ impl SchEditor {
                 "supplynoise" => self.panel_supply_noise(ui),
                 "filterres" => self.panel_filter_res(ui),
                 "inrush" => self.panel_inrush(ui),
+                "leak" => self.panel_leak(ui),
                 "misuse" => self.panel_misuse(ui),
                 "selfheat" => {
                     self.panel_selfheat(ui);
@@ -571,6 +574,7 @@ impl SchEditor {
             "supplynoise" => self.supply_noise.has_result(),
             "filterres" => self.filter_res.has_result(),
             "inrush" => self.inrush.view.is_some(),
+            "leak" => self.leak.view.is_some(),
             "misuse" => self.misuse.view.is_some(),
             _ => false,
         }

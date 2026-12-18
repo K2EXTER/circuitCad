@@ -687,6 +687,32 @@ impl TranRun {
         found
     }
 
+    /// Puts transistor `name` (a MOSFET or BJT element of `original`, the circuit the run was started from) at `temp_c` from now on: its
+    /// model rewritten by the temperature rules of `temperature.rs` (a junction warmed by its own power, `tran_thermal`). The change is
+    /// small from one call to the next, so the history of the steps is kept. Returns whether there is such an element.
+    pub fn set_device_temperature(&mut self, original: &Circuit, name: &str, temp_c: f64) -> bool {
+        let Some(mut e) = original.elements.iter().find(|e| e.name() == name).cloned() else { return false };
+        crate::temperature::retemper(&mut e, temp_c, &[]);
+        let mut found = false;
+        for ce in &mut self.cm.ce {
+            match (ce, &e) {
+                (Ce::M { name: n, m, .. }, crate::circuit::Element::Mosfet { model, .. }) if n == name => {
+                    *m = model.clone();
+                    found = true;
+                }
+                (Ce::Q { name: n, m, .. }, crate::circuit::Element::Bjt { model, .. }) if n == name => {
+                    *m = model.clone();
+                    found = true;
+                }
+                _ => {}
+            }
+        }
+        if found {
+            self.cm.forget_factors();
+        }
+        found
+    }
+
     /// The voltage of node `name` now (digital nets included).
     pub fn voltage(&self, name: &str) -> Option<f64> {
         let i = self.cm.node_names.iter().position(|n| n == name)?;

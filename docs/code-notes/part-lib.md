@@ -329,3 +329,11 @@ gspice` にあるときだけ実行され、無ければ何もせず通る)。�
 - 試験: 全部の項目でクランプ電圧が表の 5 % 以内・BV が VBR の中 (`esdarray::tests`)、3 つの部品で 3.3 V の線にほぼ流れず、20 V (10 Ω) をクランプし、−5 V はダイオード 1 つの降下 (`sim-core/tests_parts_power.rs`)。
 - 双方向 TVS の記号 `tvs_bi` (向かい合う 2 つの三角形と真ん中の棒、`sch-core/glyphs.rs`) も同じ日に足し、同梱の PESD5V0V1BL-Q (双方向) をそれにした。部品作成フォームの TVS で「双方向」を入れると記号も変わる。
 
+
+## ROHM のデジタルトランジスタ (`digitr.rs`、2026-12-19)
+
+- DTC (NPN)・DTA (PNP) の 023・123・143・114・124・144 (R1 = R2 = 2.2・2.2・4.7・10・22・47 kΩ) を VMT3 (SOT-723、名前の末尾 M)・EMT3F (SOT-416FL、EB)・UMT3F (SOT-323FL、UB) で 36 個、起動時に作る (`digitr::bundled_parts`、`load_library`)。ピンは 1 = IN・2 = GND・3 = OUT (この 3 つの形。EMT3・UMT3・SMT3 は並びが違うので作らない)。
+- 表 (`SERIES`) はデータシート (`fscdn.rohm.com/.../dtx###eebtl-e.pdf`、2015〜2016) の表から: IO・VIN の範囲・GI の最小とその IO・VI(on) の最小と IO・VI(off) の最大・II の最大・捺印。パッケージ (`PACKAGES`) の PD は 150 mW (UMT3F 200 mW)、θJA = 125 °C ÷ PD。ランドは寸法の図の「端子の位置の範囲」(b2・l1・e・e1) を少し大きく。
+- モデルは R1・R2 (表の typ) と中のトランジスタ。E シリーズの中のトランジスタは DTx114E の TO-92 の部品 (`examples/DTx114E_TO-92.part.json`) で図 2・図 3 に合わせたもの (114 の抵抗もその合わせた値)。023 は強いトランジスタで、図 3 (II 0.4 mA で 17 mA、0.6 mA で 55 mA、VO 10 V) から BF 210。
+- テスト `digitr::tests` (36 個・名前・PD・捺印)、`sim-core` の `rohms_digital_transistors_meet_their_tables` (EB の 12 個が VI(off) で 100 µA 未満・VI(on) で 0.3 V 以下・GI が最小以上・VO(on) が最大未満、023 は図 3 に 30 % 以内)。
+- データシートは `microohm-meter/rohm/` (git に入れない)。ROHM の図の見出し「Fig.4」(空白なし) を `datasheet::plot_read::figure_number` が読めるようにした。

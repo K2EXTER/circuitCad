@@ -65,8 +65,15 @@ impl SchEditor {
         let watch = std::sync::Arc::new(sim_core::TranWatch::default());
         let (tx, rx) = std::sync::mpsc::channel();
         let (w, settings, options) = (watch.clone(), TranSettings { tstop, tstep, uic: self.tran_uic }, sim_core::options());
+        // "発熱を入れる": the transistors warm themselves as the run goes (`tran_thermal`; it cannot be stopped half way)
+        let heat = self.tran_heat.then(|| self.with_library_ratings());
         std::thread::spawn(move || {
             sim_core::set_options(options);
+            if let Some(sch) = heat {
+                let out = sim_core::tran_thermal::transient_thermal(&sch, &circuit, &settings, T_NOM_C);
+                let _ = tx.send(out.map_err(|e| vec![e.to_string()]));
+                return;
+            }
             let keep = |n: &str| if watched.is_empty() { n.starts_with("V(") && !n.contains('.') } else { watched.iter().any(|w| w == n) };
             let keep: Option<&dyn Fn(&str) -> bool> = if reduced { Some(&keep) } else { None };
             let out = sim_core::TranRun::start(&circuit, &settings, keep).and_then(|mut run| {
@@ -192,7 +199,13 @@ impl SchEditor {
         let outcome = match self.sim_circuit() {
             Err(errs) => Err(errs),
             Ok(c) => {
-                let out = transient(&c, &TranSettings { tstop, tstep, uic: self.tran_uic }).map_err(|e| vec![e.to_string()]);
+                let settings = TranSettings { tstop, tstep, uic: self.tran_uic };
+                let out = if self.tran_heat {
+                    sim_core::tran_thermal::transient_thermal(&self.with_library_ratings(), &c, &settings, T_NOM_C)
+                } else {
+                    transient(&c, &settings)
+                }
+                .map_err(|e| vec![e.to_string()]);
                 if let Ok(r) = &out {
                     self.note_tran_speed(r, c.names.len(), (tstop / tstep).max(1.0) + 1.0, started.elapsed().as_secs_f64(), false);
                 }
@@ -342,6 +355,9 @@ impl SchEditor {
                     }
                     if units.contains(&"W") {
                         groups.push((2, "W"));
+                    }
+                    if units.contains(&"°C") {
+                        groups.push((3, "°C"));
                     }
                     plot::range_button(ui, st, "s", &groups);
                 }
@@ -775,7 +791,7 @@ impl SchEditor {
                         return;
                     }
                     // traces per unit group, colours assigned in list order
-                    let mut groups: [Vec<Trace>; 3] = [vec![], vec![], vec![]];
+                    let mut groups: [Vec<Trace>; 4] = [vec![], vec![], vec![], vec![]];
                     let mut k = 0;
                     for name in &order {
                         if !selected.contains(*name) {
@@ -802,7 +818,7 @@ impl SchEditor {
                     for (c, x) in bench.iter().zip(&shifted) {
                         groups[0].push(Trace { name: &c.name, color: bench_data::bench_color(&shown, &c.signal), t: x, v: &c.y, dots: c.x.len() <= 60 });
                     }
-                    let used: Vec<usize> = (0..3).filter(|g| !groups[*g].is_empty()).collect();
+                    let used: Vec<usize> = (0..4).filter(|g| !groups[*g].is_empty()).collect();
                     if used.is_empty() {
                         ui.painter().rect_filled(rect, 0.0, Color32::from_rgb(18, 22, 18));
                         ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, i18n::tr("左の一覧から波形を選んでください"), FontId::proportional(14.0), Color32::from_gray(150));
@@ -810,7 +826,7 @@ impl SchEditor {
                     let h = rect.height() / used.len().max(1) as f32;
                     for (n, g) in used.iter().enumerate() {
                         let sub = Rect::from_min_size(Pos2::new(rect.left(), rect.top() + h * n as f32), Vec2::new(rect.width(), h - 2.0));
-                        let style = Style { unit: ["V", "A", "W"][*g], x_unit: "s", x_name: "t", plain_y: false, db_ref: None };
+                        let style = Style { unit: ["V", "A", "W", "°C"][*g], x_unit: "s", x_name: "t", plain_y: false, db_ref: None };
                         plot::draw_group(ui, sub, egui::Id::new(("wave", *g)), &groups[*g], st, *g, &style, n + 1 == used.len());
                     }
                 });
@@ -845,7 +861,7 @@ fn peak_lines(ui: &mut egui::Ui, peaks: &[sim_core::tran_ratings::PeakIssue], st
                     let w = (span * 0.02).max(1e-9);
                     st.x = ((p.t_peak - w).max(st.full_x.0), (p.t_peak + 4.0 * w).min(st.full_x.1));
                     st.cursors[0] = Some(p.t_peak);
-                    st.auto_y = [true; 3];
+                    st.auto_y = [true; 4];
                     if let Some(sg) = &p.signal {
                         selected.insert(sg.clone());
                     }
@@ -873,11 +889,13 @@ fn timing_marks(r: &sim_core::TimingReport) -> Vec<(f64, String)> {
     out
 }
 
-/// The plot group of a transient signal by its unit: voltages, currents, powers (`P(Q1)`), each with its own axis.
+/// The plot group of a transient signal by its unit: voltages, currents, powers (`P(Q1)`), junction temperatures (`T(Q1)`, a run
+/// with the transistors' heat), each with its own axis.
 pub(super) fn unit_group(unit: &str) -> usize {
     match unit {
         "V" => 0,
         "W" => 2,
+        "°C" => 3,
         _ => 1,
     }
 }

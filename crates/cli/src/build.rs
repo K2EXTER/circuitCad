@@ -796,7 +796,7 @@ thermal link=Q1:RS1:150[,A:B:K/W...]   (a heat resistance between two parts thro
     }
 
     /// The points of the pins `REF.PIN` stands for (a pin name shared by several pins means all of them).
-    fn pin_points(&self, spec: &str) -> Result<Vec<Pt>, String> {
+    pub(crate) fn pin_points(&self, spec: &str) -> Result<Vec<Pt>, String> {
         let (r, p) = spec.split_once('.').ok_or_else(|| format!("'{spec}': write REF.PIN, for example R1.1 or U1.GND"))?;
         // the placements REF stands for: one unit by its drawn name (U1B.IN+), else every unit of the part (Q6)
         let parts = |want: &dyn Fn(&sch_core::Component) -> bool| -> Vec<&sch_core::Component> { self.sch.components.iter().filter(|c| !c.kind.is_power_symbol() && want(c)).collect() };
@@ -1298,7 +1298,13 @@ thermal link=Q1:RS1:150[,A:B:K/W...]   (a heat resistance between two parts thro
             let n = lower(name);
             probes.iter().any(|p| n == *p || n.contains(p.as_str())) || keep_also.iter().any(|p| n == *p || (p.ends_with('.') && n.contains(p.as_str())) || (!p.starts_with("v(") && n.ends_with(p.as_str())))
         };
-        let r = sim_core::transient_with(&c, &sim_core::TranSettings { tstop, tstep, uic }, if restrict { Some(&keep) } else { None }).map_err(|e| cli_sim_error(e.to_string()))?;
+        // heat=1: the transistors warm themselves as the run goes (their junction temperature back into the model), T(REF) recorded
+        let heat = opt(&kv, "heat").is_some_and(|v| v == "1");
+        let r = if heat {
+            sim_core::tran_thermal::transient_thermal(&self.sch, &c, &sim_core::TranSettings { tstop, tstep, uic }, sim_core::T_NOM_C).map_err(|e| cli_sim_error(e.to_string()))?
+        } else {
+            sim_core::transient_with(&c, &sim_core::TranSettings { tstop, tstep, uic }, if restrict { Some(&keep) } else { None }).map_err(|e| cli_sim_error(e.to_string()))?
+        };
         let restricted_note: Option<String> = restrict.then(|| {
             if auto {
                 "記録は probe= の信号だけです (回路が大きいので、自動で絞りました。全部を記録するには record=all を付けてください)。probe にない信号を使う spec・settle・定格の注意は出ません".to_string()

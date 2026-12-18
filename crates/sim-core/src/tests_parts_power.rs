@@ -1395,3 +1395,79 @@ fn the_pjd1na60a_levels_off_near_its_data_sheet_current_and_doubles_its_on_resis
     let vf = v(&dc_op(&c).unwrap(), "q");
     assert!((vf - 0.84).abs() < 0.05, "VSD {vf} V");
 }
+
+/// ROHM's digital transistors (`part_lib::digitr`): every one meets its table at 25 °C — off below VI(off) max (under 100 µA out), on
+/// at VI(on) min (the table's output current with the output at 0.3 V or less), GI at least the table's minimum, VO(on) under 300 mV
+/// (250 mV for the 023) — with the PNPs' voltages turned round. The 023's curve (Fig.3): 17 mA at II 0.4 mA and 55 mA at 0.6 mA, VO 10 V.
+#[test]
+fn rohms_digital_transistors_meet_their_tables() {
+    // (code, VI(on) min and its IO in A, VI(off) max, GI min at its IO, VO(on) max at IO / II)
+    let table = [
+        ("023", 2.6, 5e-3, 0.8, 20.0, 20e-3, 0.25, 10e-3, 1e-3),
+        ("123", 3.0, 20e-3, 0.5, 20.0, 20e-3, 0.3, 10e-3, 0.5e-3),
+        ("143", 3.0, 20e-3, 0.5, 30.0, 10e-3, 0.3, 10e-3, 0.5e-3),
+        ("114", 3.0, 10e-3, 0.5, 30.0, 5e-3, 0.3, 10e-3, 0.5e-3),
+        ("124", 3.0, 5e-3, 0.5, 56.0, 5e-3, 0.3, 10e-3, 0.5e-3),
+        ("144", 3.0, 2e-3, 0.5, 68.0, 5e-3, 0.3, 10e-3, 0.5e-3),
+    ];
+    for (code, von, ion, voff, gi_min, gi_io, vo_max, vo_io, vo_ii) in table {
+        for npn in [true, false] {
+            let name = format!("{}{code}EEB", if npn { "DTC" } else { "DTA" });
+            let def = part_lib::digitr::bundled_parts().iter().find(|p| p.name == name).unwrap().clone();
+            let s = if npn { 1.0 } else { -1.0 };
+            // the output from `vcc` through 1 ohm (its current), the input at `vin`
+            let out_current = |vin: f64, vcc: f64| {
+                let mut c = Circuit::new();
+                vs(&mut c, "VC", "cc", "0", s * vcc);
+                res(&mut c, "RI", "cc", "o", 1.0);
+                vs(&mut c, "VI", "i", "0", s * vin);
+                place(&mut c, &def, "Q1", &[("3", "o"), ("1", "i"), ("2", "0")]);
+                let r = dc_op(&c).unwrap();
+                s * (v(&r, "cc") - v(&r, "o"))
+            };
+            assert!(out_current(voff, 5.0) < 100e-6, "{name}: on at VI(off) {voff} V");
+            // on: with VI(on) min the output takes its current at 0.3 V (a load that leaves 0.3 V at that current)
+            let mut c = Circuit::new();
+            vs(&mut c, "VC", "cc", "0", s * 5.0);
+            res(&mut c, "RL", "cc", "o", 4.7 / ion);
+            vs(&mut c, "VI", "i", "0", s * von);
+            place(&mut c, &def, "Q1", &[("3", "o"), ("1", "i"), ("2", "0")]);
+            let vo = s * v(&dc_op(&c).unwrap(), "o");
+            assert!(vo < 0.3, "{name}: VO {vo} V at VI(on) {von} V");
+            // GI at VO 5 V (10 V for the 023): the input current that gives the table's output current
+            let vce = if code == "023" { 10.0 } else { 5.0 };
+            let gain_at = |ii: f64| {
+                let mut c = Circuit::new();
+                vs(&mut c, "VC", "o", "0", s * vce);
+                let n_ii = c.node("i");
+                c.elements.push(crate::circuit::Element::ISource { name: "II".into(), from: 0, to: n_ii, wave: crate::waveform::Waveform::Dc(s * ii), ac: None });
+                place(&mut c, &def, "Q1", &[("3", "o"), ("1", "i"), ("2", "0")]);
+                let r = dc_op(&c).unwrap();
+                -s * r.element("VC").map_or(0.0, |e| e.current)
+            };
+            // the smallest input current that reaches the output current, by halving
+            let (mut lo, mut hi) = (1e-6_f64, 10e-3_f64);
+            for _ in 0..40 {
+                let mid = (lo * hi).sqrt();
+                if gain_at(mid) >= gi_io { hi = mid } else { lo = mid }
+            }
+            let gi = gi_io / hi;
+            assert!(gi >= gi_min, "{name}: GI {gi} at {gi_io} A (table {gi_min} min)");
+            // VO(on) at IO / II
+            let mut c = Circuit::new();
+            let n_io = c.node("o");
+                c.elements.push(crate::circuit::Element::ISource { name: "IO".into(), from: 0, to: n_io, wave: crate::waveform::Waveform::Dc(s * vo_io), ac: None });
+            let n_ii = c.node("i");
+                c.elements.push(crate::circuit::Element::ISource { name: "II".into(), from: 0, to: n_ii, wave: crate::waveform::Waveform::Dc(s * vo_ii), ac: None });
+            place(&mut c, &def, "Q1", &[("3", "o"), ("1", "i"), ("2", "0")]);
+            let von_out = s * v(&dc_op(&c).unwrap(), "o");
+            assert!(von_out < vo_max, "{name}: VO(on) {von_out} V at {vo_io} A / {vo_ii} A");
+            if code == "023" {
+                for (ii, want) in [(0.4e-3, 17e-3), (0.6e-3, 55e-3)] {
+                    let io = gain_at(ii);
+                    assert!((io / want - 1.0).abs() < 0.3, "{name}: {io} A at II {ii} A (Fig.3 {want} A)");
+                }
+            }
+        }
+    }
+}

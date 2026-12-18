@@ -195,6 +195,8 @@ pub struct SchEditor {
     tran_tstop: String,
     tran_tstep: String,
     tran_uic: bool,
+    /// The transient run warms the transistors as it goes (`sim_core::tran_thermal`): their junction temperature back into the model.
+    tran_heat: bool,
     ac: Option<AcView>,
     ac_fstart: String,
     ac_fstop: String,
@@ -404,6 +406,8 @@ pub struct SchEditor {
     filter_res: filter_res_ui::FilterResUi,
     /// "突入電流": the boxes and the last answer. (`inrush.rs`)
     inrush: inrush::InrushUi,
+    /// "汚れの漏れの点検": the run's length and the last answer. (`leakage_ui.rs`)
+    leak: leakage_ui::LeakUi,
     /// "使う人の誤り": the mistakes listed, the voltage of "too high" and the last answer. (`misuse_ui.rs`)
     misuse: misuse_ui::MisuseUi,
 }
@@ -784,6 +788,7 @@ impl Default for SchEditor {
             tran_tstop: "10m".into(),
             tran_tstep: String::new(),
             tran_uic: false,
+            tran_heat: false,
             ac: None,
             ac_fstart: "10".into(),
             ac_fstop: "1Meg".into(),
@@ -958,6 +963,7 @@ impl Default for SchEditor {
             supply_noise: supply_noise_ui::SupplyNoiseView::new(),
             filter_res: Default::default(),
             inrush: Default::default(),
+            leak: Default::default(),
             misuse: Default::default(),
         }
     }
@@ -1054,6 +1060,7 @@ mod supply_noise_ui;
 mod filter_res_ui;
 mod roles_ui;
 mod inrush;
+mod leakage_ui;
 mod misuse_ui;
 mod for_bench;
 mod requirements;

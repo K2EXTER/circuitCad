@@ -21,13 +21,13 @@ pub struct PlotState {
     /// Logarithmic x axis (frequency sweeps); `x` must then be positive.
     pub log_x: bool,
     /// One y range per group (voltage, current / magnitude, phase; a transient's power).
-    pub y: [(f64, f64); 3],
-    pub auto_y: [bool; 3],
+    pub y: [(f64, f64); 4],
+    pub auto_y: [bool; 4],
     /// Measurement cursors A and B (x positions, shared by every group of the viewer).
     pub cursors: [Option<f64>; 2],
     /// Text boxes of the scale bar (x from / to, y from / to per group); kept here so typing is not overwritten each frame.
     pub x_text: [String; 2],
-    pub y_text: [[String; 2]; 3],
+    pub y_text: [[String; 2]; 4],
 }
 
 impl PlotState {
@@ -36,7 +36,7 @@ impl PlotState {
     }
 
     pub fn linear(lo: f64, hi: f64) -> Self {
-        Self { x: (lo, hi), full_x: (lo, hi), log_x: false, y: [(-1.0, 1.0); 3], auto_y: [true; 3], cursors: [None; 2], x_text: Default::default(), y_text: Default::default() }
+        Self { x: (lo, hi), full_x: (lo, hi), log_x: false, y: [(-1.0, 1.0); 4], auto_y: [true; 4], cursors: [None; 2], x_text: Default::default(), y_text: Default::default() }
     }
 
     pub fn log(f0: f64, f1: f64) -> Self {

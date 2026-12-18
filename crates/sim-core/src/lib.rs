@@ -47,6 +47,8 @@ pub mod budget;
 pub mod supplynoise;
 pub mod filterres;
 pub mod inrush;
+pub mod leakage;
+pub mod tran_thermal;
 pub mod tran_ratings;
 pub mod tran_power;
 pub mod meter;

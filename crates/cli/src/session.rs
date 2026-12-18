@@ -34,6 +34,7 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
   net NAME REF.PIN [REF.PIN ...]        connect pins by name; REF.PIN is the pin number or its name (any case; one part of a dual-use name like REFP1/AIN6 is enough)
                                         (GND pins of a part that share a name are all connected)
                                         The net named GND is the 0 V reference: every circuit needs one.
+  unnet REF.PIN [REF.PIN ...]           take pins off their nets (labels and wire ends on them removed); the other pins of each net stay joined
   remove REF
   list                                  parts, pins and the net of every pin (of the active sheet)
   sheet [add [NAME] | use N|NAME | name NAME | move REF.. to=N|NAME | tidy [all]]
@@ -64,6 +65,9 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
                                         nodes; chosen by itself when the record would pass ten million values, record=all keeps everything)
                                         'ratings' / 'warnings' (second half of the run): resistor rms power, LED peak current,
                                         electrolytic ripple current, op-amp inputs that stay apart (saturation)
+                                        heat=1: the transistors warm themselves as the run goes (junction temperature from their power
+                                        through the data sheet's Zth or the package's, back into the model: a hot MOSFET takes less
+                                        current); T(Q1) is recorded in °C. The junctions start at 27 °C
                                         settle=V(out) [from=20u] [tol=1e-2,1e-3,1e-4]: from the instant `from`, the time until the signal
                                         stays within each tolerance (a fraction of the step) of its final value; also the overshoot. ic= and guess= as in dc
  Maker SPICE models (the zips are the maker's own download, e.g. Murata 'SPICE netlist'; not shipped with the app)
@@ -165,6 +169,12 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
   budget [temp=25]                      the power budget of the supply rails at the DC point, as a tree (battery -> 5V -> 3V3): per rail its source,
                                         current, loads, rated current, headroom (what more it can give, and whether the rating, the heat or the rail
                                         above stops it), and a regulator's input, heat, temperature and efficiency
+  vary REF V1,V2,... COMMAND [ARGS]     the command once per value of REF (any command: tran, dc, leak ...), the answers in 'runs';
+                                        REF gets its value back
+  leak TSTOP [TSTEP] [from=NET,..] [to=NET,..] [uic]
+                                        dirt and moisture on the board: a leak resistor (10 MΩ … 1 kΩ) between the highest-voltage nets and
+                                        each transistor's gate / base in a transient of TSTOP; per pair the largest leak that breaks something
+                                        (a new over-the-limit finding: junction too hot, current far past the rating), weakest first
   inrush [r=0.1] [tstop=20m]            the current at power-on (the capacitors empty, each supply behind r ohms): per supply the peak, I^2t,
                                         how long it lasts, the DC current, the parts on the way against their rated current, an NTC value
   misuse [reverse=V1] [over=V1:12] [short=NET] [r=0.1] [tstop=1]
@@ -375,7 +385,7 @@ impl Session {
     pub fn run(&mut self, w: &[String]) -> Res {
         let args = &w[1..];
         // an answer about the old circuit must not be judged against a new target
-        if matches!(w[0].to_ascii_lowercase().as_str(), "new" | "open" | "add" | "value" | "net" | "remove" | "sheet") {
+        if matches!(w[0].to_ascii_lowercase().as_str(), "new" | "open" | "add" | "value" | "net" | "unnet" | "remove" | "sheet") {
             (self.last_dc, self.last_tran, self.last_ac) = (None, None, None);
         }
         if matches!(w[0].to_ascii_lowercase().as_str(), "new" | "open" | "import_ltspice" | "import_kicad") {
@@ -494,6 +504,9 @@ impl Session {
             "supplynoise" => self.supplynoise(args),
             "filterres" => self.filterres(args),
             "inrush" => self.inrush(args),
+            "leak" => self.leak(args),
+            "unnet" => self.unnet(args),
+            "vary" => self.vary(args),
             "misuse" => self.misuse(args),
             "breadboard" => self.breadboard(args),
             "proto" => self.proto(args),

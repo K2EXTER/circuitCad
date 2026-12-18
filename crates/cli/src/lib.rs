@@ -20,6 +20,8 @@ mod poweroncmd;
 mod batterycmd;
 mod budgetcmd;
 mod inrushcmd;
+mod leakcmd;
+mod varycmd;
 mod misusecmd;
 mod breadboardcmd;
 mod protocmd;

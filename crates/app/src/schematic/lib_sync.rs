@@ -3,7 +3,9 @@
 //! (an ordinary edit: Undo takes it back).
 
 use super::*;
-use part_lib::placed::{refresh, stale, Stale};
+use part_lib::placed::{refresh_checked, stale, Stale};
+#[cfg(test)]
+use part_lib::placed::refresh;
 
 /// The list worked out, by the schematic's edit count and the library's (scanning ~15 000 parts each frame would be slow), and
 /// whether the window is open.
@@ -80,8 +82,15 @@ impl SchEditor {
         self.lib_sync.open = open;
         if let Some(refs) = update {
             let library = self.library.clone();
-            let done = refresh(&mut self.sch, &library, &refs);
-            self.status = i18n::trf!("ライブラリの今の版にしました: {} (元に戻すで戻せます)", done.join("、"));
+            let r = refresh_checked(&mut self.sch, &library, &refs);
+            let mut status = i18n::trf!("ライブラリの今の版にしました: {} (元に戻すで戻せます)", r.done.join("、"));
+            if !r.kept_shape.is_empty() {
+                status += &i18n::trf!("。{} は新しい記号の形だとピンが線から外れるので、記号の形は前のままにしました", r.kept_shape.join("、"));
+            }
+            if !r.skipped.is_empty() {
+                status += &i18n::trf!("。{} は新しくするとピンが線から外れるので、前のままです (置き直してください)", r.skipped.join("、"));
+            }
+            self.status = status;
         }
     }
 }

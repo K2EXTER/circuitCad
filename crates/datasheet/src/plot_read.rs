@@ -78,9 +78,19 @@ pub fn figure<'a>(figures: &'a [crate::figures::Figure], n: &str) -> Option<&'a 
     figures.iter().find(|f| figure_number(&f.caption).as_deref() == Some(n))
 }
 
-/// The number of a caption "Figure N." / "Fig. N:" as printed ("33", "5a"); None for another caption.
+/// The number of a caption "Figure N." / "Fig. N:" / "Fig.N" (ROHM writes it without a space) as printed ("33", "5a"); None for
+/// another caption.
 pub fn figure_number(caption: &str) -> Option<String> {
-    caption.starts_with("Fig").then(|| caption.split_whitespace().nth(1).map(|t| t.trim_end_matches(['.', ':']).to_string())).flatten()
+    if !caption.starts_with("Fig") {
+        return None;
+    }
+    let first = caption.split_whitespace().next()?;
+    // "Fig.4": the number joined to the word
+    let joined = first.split_once('.').map(|(_, n)| n.trim_end_matches(['.', ':'])).filter(|n| n.starts_with(|c: char| c.is_ascii_digit()));
+    match joined {
+        Some(n) => Some(n.to_string()),
+        None => caption.split_whitespace().nth(1).map(|t| t.trim_end_matches(['.', ':']).to_string()),
+    }
 }
 
 /// The grid's lines across the plot `frame` (page points): the vertical ones (their x, left to right) or the horizontal
@@ -360,6 +370,15 @@ fn legend_crossings_keep(img: &PageImage, px_per_pt: f32, x: f32, y: f32, entrie
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn a_figure_number_is_read_with_or_without_a_space() {
+        assert_eq!(figure_number("Figure 33. Gain").as_deref(), Some("33"));
+        assert_eq!(figure_number("Fig. 5a: Gain").as_deref(), Some("5a"));
+        assert_eq!(figure_number("Fig.4 DC current gain vs. output current").as_deref(), Some("4"));
+        assert_eq!(figure_number("Features"), None);
+    }
+
     use super::*;
 
     fn paper(w: usize, h: usize) -> PageImage {
