@@ -148,10 +148,15 @@ pub fn grid_bands(img: &crate::PageImage, k: f32, frame: Rect, places: Option<&G
             }
             let first = ((c - t / 2.0) * k).round() as i64 - 1;
             let last = first + (t * k).round().max(1.0) as i64 + 1;
-            bands.push((vertical, first, last));
+            bands.push((vertical, first, last, t));
         }
     }
-    bands
+    // a band much thicker than the grid's lines (4 times their middle, 3 points at least) is a bundle of curves
+    // running along a grid line (LM139's 62 channels lying flat across the plot, 32 points of red): not the grid's
+    let mut widths: Vec<f32> = bands.iter().map(|b| b.3).collect();
+    widths.sort_by(f32::total_cmp);
+    let most = widths.get(widths.len() / 2).map_or(f32::MAX, |&m| (4.0 * m).max(3.0));
+    bands.into_iter().filter(|b| b.3 <= most).map(|(v, a, b, _)| (v, a, b)).collect()
 }
 
 /// The picture with the grid of the plot in `frame` painted white, but where a curve of `colour` is on it.
@@ -273,5 +278,28 @@ mod tests {
         for x in 30..120 {
             assert!(black(x, 100) || black(x, 101), "level curve cut at x = {x}");
         }
+    }
+
+    #[test]
+    fn a_bundle_of_flat_curves_on_a_grid_lines_place_is_no_grid_line() {
+        // k = 1: grid lines every 40 (2 px), and across all the plot a bundle of level curves 30 px tall about the
+        // grid line's place at y = 100 (LM139's 62 channels): the grid's places tell it to be one, its width not
+        let mut img = page(200, 160);
+        for y in 20..=140 {
+            for x in 20..=180 {
+                if (x - 20) % 40 < 2 || (y - 20) % 40 < 2 || x == 180 || y == 140 || (86..116).contains(&y) {
+                    dot(&mut img, x, y);
+                }
+            }
+        }
+        let frame = Rect { x0: 20.0, y0: 20.0, x1: 180.0, y1: 140.0 };
+        let places = GridPlaces { xs: (0..5).map(|i| 20.0 + 40.0 * i as f32).collect(), ys: (0..4).map(|i| 20.0 + 40.0 * i as f32).collect() };
+        let bands = grid_bands(&img, 1.0, frame, Some(&places));
+        assert!(bands.iter().all(|&(v, a, b)| v || b - a < 10), "{bands:?}");
+        let clean = without_grid(&img, 1.0, frame, Colour::Any, Some(&places));
+        let black = |x: usize, y: usize| clean.rgba[(y * clean.width + x) * 4] < 128;
+        assert!((30..170).all(|x| black(x, 95) && black(x, 108)), "the bundle was taken out");
+        // the thin grid lines still go
+        assert!(!black(100, 61));
     }
 }
