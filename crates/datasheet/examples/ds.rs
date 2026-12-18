@@ -698,8 +698,11 @@ fn main() -> Result<(), String> {
                 if only.is_some_and(|o| n.as_deref() != Some(o)) {
                     continue;
                 }
-                let Ok((_, _, plot)) = ds.read_figure_plot(f, datasheet::graph::Colour::Any, false) else { continue };
-                let truth = datasheet::accuracy::truth_curves(&ds.vector_curves(f.page, plot.frame), plot.frame);
+                let Ok((_, _, plot)) = ds.read_figure_plot(f, datasheet::graph::Colour::Any, false, true) else { continue };
+                let lines = ds.vector_curves(f.page, plot.frame);
+                let truth = datasheet::accuracy::truth_curves(&lines, plot.frame);
+                // (the lines taken for curves where the page is read by its lines: thinner ones, leaders, left out)
+                let taken = datasheet::graph::plot_lines(&lines, plot.frame).len();
                 if truth.is_empty() {
                     continue;
                 }
@@ -708,7 +711,7 @@ fn main() -> Result<(), String> {
                 let cover = a.curves.iter().map(|c| c.cover).sum::<f32>() / a.curves.len() as f32;
                 let p95 = a.curves.iter().filter(|c| c.read.is_some()).map(|c| c.p95).fold(0.0, f32::max);
                 println!(
-                    "fig {}\tp.{}\ttruth {}\tread {}\tmatched {}\textra {}\tcover {:.3}\tmean {:.3}\tp95max {:.3}",
+                    "fig {}\tp.{}\ttruth {}\tread {}\tmatched {}\textra {}\tcover {:.3}\tmean {:.3}\tp95max {:.3}\tlines {}",
                     n.as_deref().unwrap_or("?"),
                     f.page + 1,
                     truth.len(),
@@ -717,12 +720,13 @@ fn main() -> Result<(), String> {
                     a.extra,
                     cover,
                     a.mean(),
-                    p95
+                    p95,
+                    taken
                 );
             }
         }
-        // curves FILE fig=N [noaxes] [points] [values] [nogrid=OUT.png] [overlay=OUT.png]: the plot read whole
-        // (`datasheet::plot_curves::read_plot`): every curve, its ends in page points, dashed or not and its name, in
+        // curves FILE fig=N [noaxes] [points] [values] [picture] [nogrid=OUT.png] [overlay=OUT.png]: the plot read whole
+        // (`datasheet::plot_curves::read_plot_lines`: the page's own lines where it draws its curves so): every curve, its ends in page points, dashed or not and its name, in
         // colours in the overlay
         "curves" => {
             let (p, b, frame) = locate(&ds, &args)?;
@@ -732,7 +736,12 @@ fn main() -> Result<(), String> {
             // the axes read off the tick labels place the grid's lines and give the values (noaxes: without them)
             let figs = ds.figures();
             let axes = if args.iter().any(|a| a == "noaxes") { None } else { arg(&args, "fig").and_then(|n| datasheet::plot_read::figure(&figs, n)).and_then(|f| ds.figure_axes(f)) };
-            let plot = datasheet::plot_curves::read_plot(&img, k, frame, ds.words(p), axes.as_ref(), datasheet::graph::Colour::Any);
+            // (`picture`: read off the picture even where the page draws its curves as lines)
+            let plot = if args.iter().any(|a| a == "picture") {
+                datasheet::plot_curves::read_plot(&img, k, frame, ds.words(p), axes.as_ref(), datasheet::graph::Colour::Any)
+            } else {
+                datasheet::plot_curves::read_plot_lines(&img, k, frame, ds.words(p), axes.as_ref(), datasheet::graph::Colour::Any, &ds.vector_curves(p, frame))
+            };
             if let Some(g) = &plot.grid {
                 eprintln!("# grid at x {:?}\n# grid at y {:?}", g.xs.iter().map(|v| (v * 10.0).round() / 10.0).collect::<Vec<_>>(), g.ys.iter().map(|v| (v * 10.0).round() / 10.0).collect::<Vec<_>>());
             }

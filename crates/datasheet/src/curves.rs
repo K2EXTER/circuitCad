@@ -46,26 +46,32 @@ pub fn all_curves(img: &crate::PageImage, k: f32, frame: Rect, skip: &[Rect], co
 }
 
 /// [`all_curves`] of a plot whose curves are told apart by their colours (ADI's PSRR plots: ten colours, some pale,
-/// running over one another): with `colour` [`Colour::Any`] and two or more curve hues in the frame
-/// ([`graph::curve_hues`]), each hue's curves ([`Colour::Hue`]: a colour's smooth edges and its pale tints keep its hue,
-/// where they are far from it in red, green and blue) and the black ones (no coloured pixel), longest first, each with
-/// 10 points of its own (off the curves kept: one read twice goes). Else as [`all_curves`]. Curves of one hue, lighter and
-/// darker (ADI's navy and blue), are still read together.
+/// running over one another): with `colour` [`Colour::Any`] and two or more curve colours in the frame
+/// ([`graph::curve_tints`]), each colour's curves ([`Colour::Tint`]: the colour mixed with the paper's white, its
+/// smooth edges and pale tints too; ADI's navy apart from its blue) and the black ones (no coloured pixel), longest
+/// first, each with 10 points of its own (off the curves kept: one read twice goes). Else as [`all_curves`].
 pub fn all_curves_by_colour(img: &crate::PageImage, k: f32, frame: Rect, skip: &[Rect], colour: Colour, axes: Option<&crate::axes::ReadAxes>) -> Vec<Curve> {
     if colour != Colour::Any {
         return all_curves(img, k, frame, skip, colour, axes);
     }
-    let hues = graph::curve_hues(img, k, frame);
-    if hues.len() < 2 {
+    let tints = graph::curve_tints(img, k, frame);
+    if tints.len() < 2 {
         return all_curves(img, k, frame, skip, colour, axes);
     }
     // (each curve with the colour it was read in)
-    let mut all: Vec<(Curve, Colour)> = hues.iter().flat_map(|&(h, w)| all_curves(img, k, frame, skip, Colour::Hue(h, w), axes).into_iter().map(move |c| (c, Colour::Hue(h, w)))).collect();
+    // (each colour read on the page with the pixels nearer another colour greyed)
+    let mut all: Vec<(Curve, Colour)> = (0..tints.len())
+        .flat_map(|i| {
+            let only = graph::only_tint(img, k, frame, &tints, i);
+            let t = tints[i];
+            all_curves(&only, k, frame, skip, Colour::Tint(t), axes).into_iter().map(move |c| (c, Colour::Tint(t)))
+        })
+        .collect();
     all.extend(all_curves(img, k, frame, skip, Colour::Like([0, 0, 0]), axes).into_iter().map(|c| (c, Colour::Like([0, 0, 0]))));
-    // each curve read by its hue carried on from its ends along any curve's ink: where curves run on one another
+    // each curve read by its colour carried on from its ends along any curve's ink: where curves run on one another
     // (ADI's outputs all at 5 V), the one drawn last hides the others, and they share its values there
     for (c, colour) in all.iter_mut() {
-        if !matches!(colour, Colour::Hue(..)) || c.path.len() < 10 {
+        if !matches!(colour, Colour::Tint(_)) || c.path.len() < 10 {
             continue;
         }
         let p = &c.path;
@@ -93,7 +99,7 @@ pub fn all_curves_by_colour(img: &crate::PageImage, k: f32, frame: Rect, skip: &
     // a black line much thinner than the coloured curves (the labels' leaders: read alone in
     // black, nothing wider told them from curves): under 6 tenths of the coloured curves' middle width
     let widths: Vec<f32> = kept.iter().map(|(c, colour)| graph::middle_width(img, k, &c.path, *colour)).collect();
-    let mut sorted: Vec<f32> = kept.iter().zip(&widths).filter(|((_, colour), _)| matches!(colour, Colour::Hue(..))).map(|(_, &w)| w).collect();
+    let mut sorted: Vec<f32> = kept.iter().zip(&widths).filter(|((_, colour), _)| matches!(colour, Colour::Tint(_))).map(|(_, &w)| w).collect();
     sorted.sort_by(f32::total_cmp);
     let middle = sorted.get(sorted.len() / 2).copied().unwrap_or(0.0);
     // and a black line within a small box (under 3 tenths of the frame across and 35 hundredths up: a legend's black
@@ -103,7 +109,7 @@ pub fn all_curves_by_colour(img: &crate::PageImage, k: f32, frame: Rect, skip: &
         let (y0, y1) = c.path.iter().fold((f32::MAX, f32::MIN), |m, p| (m.0.min(p.1), m.1.max(p.1)));
         x1 - x0 < 0.3 * (frame.x1 - frame.x0) && y1 - y0 < 0.35 * (frame.y1 - frame.y0)
     };
-    kept.into_iter().zip(widths).filter(|((c, colour), w)| matches!(colour, Colour::Hue(..)) || (*w >= 0.6 * middle && !small(c))).map(|((c, _), _)| c).collect()
+    kept.into_iter().zip(widths).filter(|((c, colour), w)| matches!(colour, Colour::Tint(_)) || (*w >= 0.6 * middle && !small(c))).map(|((c, _), _)| c).collect()
 }
 
 /// The runs of ink down columns 6 points apart across the plot (column, from, to: page points), and the curves'
@@ -424,8 +430,8 @@ fn link_pieces(img: &crate::PageImage, k: f32, colour: Colour, pieces: Vec<Vec<(
                 let h = l * t * (1.0 - t) * theta.tan().clamp(-1.0, 1.0);
                 let (nx, ny) = (-gy / l, gx / l);
                 let q = (px + nx * h, py + ny * h);
-                // (a curve read by its hue is hidden under curves of other colours: any curve's ink hides it)
-                let covered = |x: i64, y: i64| graph::ink_of(img, x, y, colour) || (matches!(colour, Colour::Hue(..)) && graph::ink_of(img, x, y, Colour::Any));
+                // (a curve read by its colour is hidden under curves of other colours: any curve's ink hides it)
+                let covered = |x: i64, y: i64| graph::ink_of(img, x, y, colour) || (matches!(colour, Colour::Tint(_)) && graph::ink_of(img, x, y, Colour::Any));
                 [-0.5f32, 0.0, 0.5].iter().any(|&o| covered(((q.0 + nx * o) * k).floor() as i64, ((q.1 + ny * o) * k).floor() as i64))
             })
             .count();
@@ -467,27 +473,24 @@ fn link_pieces(img: &crate::PageImage, k: f32, colour: Colour, pieces: Vec<Vec<(
             }
         }
     }
-    joins.sort_by(|x, y| x.0.total_cmp(&y.0));
-    let (mut next, mut prev) = (vec![None; pieces.len()], vec![None; pieces.len()]);
-    for &(_, i, j, m) in &joins {
-        if next[i].is_some() || prev[j].is_some() {
-            continue;
+    // all the joins at once, the least cost in all (min-cost flow, as Zhang, Li and Nevatia's tracking of many objects,
+    // 2008, which joins pieces of tracks): each piece's end to at most one start, each join's cost less what a join is
+    // worth (60, the most a join may cost), a piece left unjoined 0. Joins only go on rightwards: no ring
+    let n = pieces.len();
+    let mut cost = vec![vec![f32::INFINITY; n]; n];
+    let mut at = vec![vec![0usize; n]; n];
+    for &(c, i, j, m) in &joins {
+        if c - 60.0 < cost[i][j] {
+            cost[i][j] = c - 60.0;
+            at[i][j] = m;
         }
-        // no ring: j does not lead back to i
-        let mut k = Some(j);
-        let mut ring = false;
-        while let Some(x) = k {
-            if x == i {
-                ring = true;
-                break;
-            }
-            k = next[x].map(|(n, _)| n);
+    }
+    let (mut next, mut prev) = (vec![None; n], vec![None; n]);
+    for (i, j) in crate::curve_names::assign(&cost, 0.0).into_iter().enumerate() {
+        if let Some(j) = j.filter(|&j| cost[i][j].is_finite()) {
+            next[i] = Some((j, at[i][j]));
+            prev[j] = Some(i);
         }
-        if ring {
-            continue;
-        }
-        next[i] = Some((j, m));
-        prev[j] = Some(i);
     }
     let mut out: Vec<Vec<(f32, f32)>> = vec![];
     let mut style: Vec<bool> = vec![];
@@ -724,6 +727,29 @@ mod tests {
 
     /// The widths read on IRF520's figure 2 (two curves along the bundle 6.3 points wide, the others 1.5) keep every
     /// curve; NDT3055L's figure 6 (its log grid's lines 0.25 among curves of 0.9 to 1) drops the grid's.
+    /// Pieces of two curves meeting at a knee, joined all at once: a's end goes on straight into b (the cheapest join)
+    /// and bent into d; c's end goes on bent into b, not into d (too sharp). Taking the cheapest join first leaves c and
+    /// d alone (three curves); joined all at once, a goes on into d and c into b: two curves, end to end.
+    #[test]
+    fn pieces_are_joined_all_at_once_not_the_cheapest_first() {
+        let piece = |from: (f32, f32), deg: f32, x1: f32| {
+            let t = deg.to_radians().tan();
+            (0..).map(|i| from.0 + 0.5 * i as f32).take_while(|&x| x <= x1).map(|x| (x, from.1 + t * (x - from.0))).collect::<Vec<_>>()
+        };
+        let knee = (50.0f32, 50.0f32);
+        let back = |deg: f32| (0.0, knee.1 - deg.to_radians().tan() * knee.0);
+        let pieces = vec![
+            piece(back(3.0), 3.0, 50.0),
+            piece((49.0, 50.0 - 0.05), 3.0, 100.0),
+            piece(back(-22.0), -22.0, 50.0),
+            piece((49.0, 50.0 - 0.3), 18.0, 100.0),
+        ];
+        let img = crate::testpic::page(400, 400);
+        let curves = link_pieces(&img, 2.0, Colour::Any, pieces, &[false; 4], 2.0, &[]);
+        assert_eq!(curves.len(), 2, "{:?}", curves.iter().map(|c| (c[0], c[c.len() - 1])).collect::<Vec<_>>());
+        assert!(curves.iter().all(|c| c[0].0 < 1.0 && c[c.len() - 1].0 > 99.0));
+    }
+
     #[test]
     fn a_curve_as_wide_as_a_bundle_is_no_measure_of_the_others_widths() {
         let irf = [1.75, 6.25, 1.5, 1.5, 1.5, 6.375, 4.0, 1.5, 1.5, 1.5, 1.5];
@@ -732,36 +758,38 @@ mod tests {
         assert_eq!(wide_enough(&ndt, 0.6), [false, false, true, true, true, true, true]);
     }
 
-    /// A red curve and a pale blue one (a tint of blue mixed with the paper's white) that run touching for 50 points
-    /// (their middles a point apart, 1.2 points wide): read as any ink they are one line there, read by their hues each
-    /// goes on its own from end to end.
+    /// Two curves touching (their middles a point apart, 1.2 points wide): read as any ink they are one line there,
+    /// read by their colours each is read end to end: red and a pale blue, and navy and blue (one hue, told apart by
+    /// how dark they are).
     #[test]
-    fn two_curves_of_two_hues_running_on_one_another_are_read_apart_by_their_hues() {
-        let k = 4.0;
-        let mut img = page(1100, 900);
-        let mut paint = |f: &dyn Fn(f32) -> f32, rgb: [u8; 3]| {
-            let mut x = 50.0f32;
-            while x <= 250.0 {
-                for j in -6..=6 {
-                    let (px, py) = ((x * k) as usize, ((f(x) + j as f32 * 0.1) * k) as usize);
-                    let i = (py * img.width + px) * 4;
-                    img.rgba[i..i + 3].copy_from_slice(&rgb);
+    fn two_curves_of_two_colours_running_on_one_another_are_read_apart_by_their_colours() {
+        for (one, two) in [([220, 20, 20], [120, 150, 250]), ([20, 20, 130], [40, 80, 245])] {
+            let k = 4.0;
+            let mut img = page(1100, 900);
+            let mut paint = |f: &dyn Fn(f32) -> f32, rgb: [u8; 3]| {
+                let mut x = 50.0f32;
+                while x <= 250.0 {
+                    for j in -6..=6 {
+                        let (px, py) = ((x * k) as usize, ((f(x) + j as f32 * 0.1) * k) as usize);
+                        let i = (py * img.width + px) * 4;
+                        img.rgba[i..i + 3].copy_from_slice(&rgb);
+                    }
+                    x += 0.02;
                 }
-                x += 0.02;
+            };
+            // (gently sloping where they touch: the tracer starts on no level stretch, a grid line's look)
+            let base = |x: f32| 100.0 + 0.05 * (x - 50.0);
+            let red = move |x: f32| if x <= 150.0 { base(x) } else { base(150.0) + (x - 150.0) * 0.6 };
+            let blue = move |x: f32| if x <= 100.0 { base(100.0) + 1.0 + (100.0 - x) * 0.8 } else { base(x) + 1.0 };
+            paint(&red, one);
+            paint(&blue, two);
+            let frame = Rect { x0: 45.0, y0: 60.0, x1: 255.0, y1: 200.0 };
+            assert_eq!(graph::curve_tints(&img, k, frame).len(), 2, "{one:?} {two:?}");
+            let curves = all_curves_by_colour(&img, k, frame, &[], Colour::Any, None);
+            for f in [&red as &dyn Fn(f32) -> f32, &blue] {
+                let c = curves.iter().find(|c| c.path.iter().all(|p| (p.1 - f(p.0)).abs() < 1.0) && c.path.first().unwrap().0 < 55.0 && c.path.last().unwrap().0 > 245.0);
+                assert!(c.is_some(), "{one:?} {two:?} {:?}", curves.iter().map(|c| (c.path.first(), c.path.last())).collect::<Vec<_>>());
             }
-        };
-        // (gently sloping where they touch: the tracer starts on no level stretch, a grid line's look)
-        let base = |x: f32| 100.0 + 0.05 * (x - 50.0);
-        let red = move |x: f32| if x <= 150.0 { base(x) } else { base(150.0) + (x - 150.0) * 0.6 };
-        let blue = move |x: f32| if x <= 100.0 { base(100.0) + 1.0 + (100.0 - x) * 0.8 } else { base(x) + 1.0 };
-        paint(&red, [220, 20, 20]);
-        paint(&blue, [120, 150, 250]);
-        let frame = Rect { x0: 45.0, y0: 60.0, x1: 255.0, y1: 200.0 };
-        assert_eq!(graph::curve_hues(&img, k, frame).len(), 2);
-        let curves = all_curves_by_colour(&img, k, frame, &[], Colour::Any, None);
-        for f in [&red as &dyn Fn(f32) -> f32, &blue] {
-            let c = curves.iter().find(|c| c.path.iter().all(|p| (p.1 - f(p.0)).abs() < 1.0) && c.path.first().unwrap().0 < 55.0 && c.path.last().unwrap().0 > 245.0);
-            assert!(c.is_some(), "{:?}", curves.iter().map(|c| (c.path.first(), c.path.last())).collect::<Vec<_>>());
         }
     }
 

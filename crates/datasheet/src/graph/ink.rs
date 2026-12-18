@@ -23,10 +23,10 @@ pub enum Colour {
     /// Pixels near this colour even when it is too pale to be [`ink`]: a light grey curve (Lite-On's LTV-817 draws
     /// its curves in grey 126), told from the grid by its colour.
     Near([u8; 3]),
-    /// Pixels of this hue (degrees, within the second number of degrees), however light or dark: a coloured curve and
-    /// its smooth edges (the paper's white mixed in keeps the hue), a pale one too, told from the grey grid and from
-    /// curves of other hues.
-    Hue(u16, u8),
+    /// Pixels of this curve colour mixed with the paper's white (a curve's smooth edges, all of a pale curve): near the
+    /// line from white to the colour in red, green and blue ([`tint_of`]), told from the grey grid and from curves of
+    /// other colours, of one hue too (ADI's navy and blue).
+    Tint([u8; 3]),
 }
 
 pub(crate) fn rgb(img: &crate::PageImage, x: i64, y: i64) -> [i32; 3] {
@@ -44,19 +44,18 @@ pub(crate) fn ink_of(img: &crate::PageImage, x: i64, y: i64, colour: Colour) -> 
     if let Colour::Near(t) = colour {
         return near_colour(img, x, y, t);
     }
-    if let Colour::Hue(h, within) = colour {
+    if let Colour::Tint(t) = colour {
         if x < 0 || y < 0 || x as usize >= img.width || y as usize >= img.height {
             return false;
         }
-        let p = rgb(img, x, y);
-        return chroma(p) >= 25 && hue(p).is_some_and(|q| hue_apart(q, h as f32) <= within as f32);
+        return tint_of(rgb(img, x, y), t);
     }
     if !ink(img, x, y) {
         return false;
     }
     match colour {
         Colour::Any => true,
-        Colour::Near(_) | Colour::Hue(..) => unreachable!(),
+        Colour::Near(_) | Colour::Tint(_) => unreachable!(),
         Colour::Like(t) => {
             let (t, p) = ([t[0] as i32, t[1] as i32, t[2] as i32], rgb(img, x, y));
             if chroma(t) < 60 { chroma(p) < 90 } else { chroma(p) > 60 && (0..3).map(|i| (p[i] - t[i]).abs()).sum::<i32>() < 220 }
@@ -399,62 +398,105 @@ pub(crate) fn centre_line(img: &crate::PageImage, k: f32, path: &[(f32, f32)], c
         .collect()
 }
 
-/// The hue of a colour (degrees, 0 red, 120 green, 240 blue); None for a grey.
-pub(crate) fn hue(c: [i32; 3]) -> Option<f32> {
-    let (max, min) = (c[0].max(c[1]).max(c[2]), c[0].min(c[1]).min(c[2]));
-    let d = (max - min) as f32;
-    if d == 0.0 {
+/// Is pixel `p` the colour `t` mixed with the paper's white (a share of 15 hundredths of it at least: a curve's edge,
+/// a pale curve's whole)? Near the line from white to `t` in red, green and blue: a fraction of the way from `t`'s
+/// distance from white at that share (3 tenths, from 10 to 45), up to 1.3 times `t` (a little darker where two edges
+/// add up), and coloured.
+pub(crate) fn tint_of(p: [i32; 3], t: [u8; 3]) -> bool {
+    tint_fit(p, t).is_some()
+}
+
+/// How far pixel `p` is off the line from white to `t`, as a share of the room [`tint_of`] gives (0 on it, under 1
+/// within): None when it is not `t` mixed with white.
+pub(crate) fn tint_fit(p: [i32; 3], t: [u8; 3]) -> Option<f32> {
+    let d = [255.0 - t[0] as f32, 255.0 - t[1] as f32, 255.0 - t[2] as f32];
+    let q = [255.0 - p[0] as f32, 255.0 - p[1] as f32, 255.0 - p[2] as f32];
+    let dd = d.iter().map(|v| v * v).sum::<f32>();
+    if dd < 1.0 {
         return None;
     }
-    let (r, g, b) = (c[0] as f32, c[1] as f32, c[2] as f32);
-    let h = if max == c[0] {
-        60.0 * ((g - b) / d)
-    } else if max == c[1] {
-        60.0 * ((b - r) / d + 2.0)
-    } else {
-        60.0 * ((r - g) / d + 4.0)
-    };
-    Some(h.rem_euclid(360.0))
+    let a = (0..3).map(|i| q[i] * d[i]).sum::<f32>() / dd;
+    let off = (0..3).map(|i| (q[i] - a * d[i]).powi(2)).sum::<f32>().sqrt();
+    // (and as coloured as that share of `t`, half at least: a light grey grid line is near the line from white to a
+    // dark teal, not coloured)
+    let chroma_t = t.iter().map(|&v| v as i32).max().unwrap_or(0) - t.iter().map(|&v| v as i32).min().unwrap_or(0);
+    let room = (0.3 * a.min(1.0) * dd.sqrt()).clamp(10.0, 45.0);
+    ((0.15..=1.3).contains(&a) && off < room && chroma(p) as f32 >= (0.5 * a.min(1.0) * chroma_t as f32).max(10.0)).then_some(off / room)
 }
 
-/// How far apart two hues are around the circle (0 to 180 degrees).
-pub(crate) fn hue_apart(a: f32, b: f32) -> f32 {
-    let d = (a - b).rem_euclid(360.0);
-    d.min(360.0 - d)
-}
-
-/// The hues of the coloured curves in `area` (degrees), each with how far its pixels' hues may be from it: the peaks of
-/// the hues of its coloured pixels (strong colour: chroma 40 or more), each with a fortieth of them and a hundredth of
-/// all the ink (400 pixels at least) within 5° of it, peaks under 20° apart taken as one (ADI's red at 0° and maroon
-/// at 330° are two); each takes hues up to half way to the next one, 15° at most.
-pub fn curve_hues(img: &crate::PageImage, px_per_pt: f32, area: crate::Rect) -> Vec<(u16, u8)> {
+/// The page with the pixels in `area` that are nearer another of `tints` than `tints[i]` (an orange curve's pale edge
+/// is near the line from white to red as well) put to a grey as dark: ink still, of no curve colour.
+pub fn only_tint(img: &crate::PageImage, px_per_pt: f32, area: crate::Rect, tints: &[[u8; 3]], i: usize) -> crate::PageImage {
+    let mut out = crate::PageImage { width: img.width, height: img.height, rgba: img.rgba.clone() };
     let (x0, y0) = ((area.x0 * px_per_pt).max(0.0) as usize, (area.y0 * px_per_pt).max(0.0) as usize);
     let (x1, y1) = (((area.x1 * px_per_pt) as usize).min(img.width), ((area.y1 * px_per_pt) as usize).min(img.height));
-    let mut bins = [0usize; 360];
+    for y in y0..y1 {
+        for x in x0..x1 {
+            let p = rgb(img, x as i64, y as i64);
+            let Some(mine) = tint_fit(p, tints[i]) else { continue };
+            if tints.iter().enumerate().any(|(j, &t)| j != i && tint_fit(p, t).is_some_and(|f| f < mine)) {
+                let g = lum(p).clamp(0, 255) as u8;
+                let o = (y * img.width + x) * 4;
+                out.rgba[o..o + 3].copy_from_slice(&[g, g, g]);
+            }
+        }
+    }
+    out
+}
+
+/// The colours of the coloured curves in `area`: the colours of the lines' cores (pixels darker than both their
+/// neighbours across a line, up and down or left and right, and coloured: chroma 30 or more), grouped (the most common
+/// first, taking the others within 40 in red, green and blue), each group with a fortieth of the cores and 60 of them
+/// at least and with a hundredth of all the ink (400 pixels at least) of its [`tint_of`].
+pub fn curve_tints(img: &crate::PageImage, px_per_pt: f32, area: crate::Rect) -> Vec<[u8; 3]> {
+    let (x0, y0) = ((area.x0 * px_per_pt).max(1.0) as usize, (area.y0 * px_per_pt).max(1.0) as usize);
+    let (x1, y1) = (((area.x1 * px_per_pt) as usize).min(img.width - 1), ((area.y1 * px_per_pt) as usize).min(img.height - 1));
+    let mut cores: Vec<([i32; 3], usize)> = vec![];
     let mut inked = 0usize;
+    let mut pixels: Vec<[i32; 3]> = vec![];
     for y in y0..y1 {
         for x in x0..x1 {
             let c = rgb(img, x as i64, y as i64);
-            inked += not_paper(c) as usize;
-            if chroma(c) >= 40 {
-                if let Some(h) = hue(c) {
-                    bins[(h as usize).min(359)] += 1;
+            if !not_paper(c) {
+                continue;
+            }
+            inked += 1;
+            if chroma(c) < 30 {
+                continue;
+            }
+            pixels.push(c);
+            let l = lum(c);
+            let (xi, yi) = (x as i64, y as i64);
+            let core = (lum(rgb(img, xi - 1, yi)) >= l && lum(rgb(img, xi + 1, yi)) >= l && (lum(rgb(img, xi - 1, yi)) > l || lum(rgb(img, xi + 1, yi)) > l))
+                || (lum(rgb(img, xi, yi - 1)) >= l && lum(rgb(img, xi, yi + 1)) >= l && (lum(rgb(img, xi, yi - 1)) > l || lum(rgb(img, xi, yi + 1)) > l));
+            if core {
+                // (counted by colour, a step of 8 a channel)
+                let key = [c[0] / 8, c[1] / 8, c[2] / 8];
+                match cores.iter_mut().find(|g| g.0 == key) {
+                    Some(g) => g.1 += 1,
+                    None => cores.push((key, 1)),
                 }
             }
         }
     }
-    let total: usize = bins.iter().sum();
-    let near = |h: usize| (0..=10).map(|d| bins[(h + 355 + d) % 360]).sum::<usize>();
-    // (and a hundredth of all the ink in the area, 400 pixels at least: a few coloured pixels of a black plot (a
-    // smooth edge, a coloured logo) are no curve colour)
-    let least = (inked / 100).max(400);
-    let mut peaks: Vec<(usize, usize)> = (0..360).map(|h| (h, near(h))).filter(|&(h, n)| n * 40 >= total && n >= least && n >= near((h + 1) % 360) && n > near((h + 359) % 360)).collect();
-    peaks.sort_by(|a, b| b.1.cmp(&a.1));
-    let mut out: Vec<u16> = vec![];
-    for (h, _) in peaks {
-        if out.iter().all(|&o| hue_apart(o as f32, h as f32) >= 20.0) {
-            out.push(h as u16);
+    let total: usize = cores.iter().map(|g| g.1).sum();
+    cores.sort_by(|a, b| b.1.cmp(&a.1));
+    let mut groups: Vec<([i64; 3], usize)> = vec![];
+    for (key, n) in cores {
+        let c = [key[0] * 8 + 4, key[1] * 8 + 4, key[2] * 8 + 4];
+        match groups.iter_mut().find(|g| (0..3).map(|i| (g.0[i] / g.1 as i64 - c[i] as i64).pow(2)).sum::<i64>() < 1600) {
+            Some(g) => {
+                (0..3).for_each(|i| g.0[i] += c[i] as i64 * n as i64);
+                g.1 += n;
+            }
+            None => groups.push(([c[0] as i64 * n as i64, c[1] as i64 * n as i64, c[2] as i64 * n as i64], n)),
         }
     }
-    out.iter().map(|&h| (h, out.iter().filter(|&&o| o != h).map(|&o| hue_apart(o as f32, h as f32) / 2.0).fold(15.0f32, f32::min) as u8)).collect()
+    let least = (inked / 100).max(400);
+    groups
+        .into_iter()
+        .filter(|g| g.1 * 40 >= total && g.1 >= 60)
+        .map(|g| g.0.map(|v| (v / g.1 as i64).clamp(0, 255) as u8))
+        .filter(|&t| pixels.iter().filter(|&&p| tint_of(p, t)).count() >= least)
+        .collect()
 }

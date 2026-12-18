@@ -40,6 +40,31 @@ impl ReadAxis {
 pub fn read_plot(img: &PageImage, k: f32, frame: Rect, words: &[Word], axes: Option<&ReadAxes>, colour: Colour) -> PlotCurves {
     let skip: Vec<Rect> = words.iter().map(|w| w.rect).collect();
     let curves = crate::curves::all_curves_by_colour(img, k, frame, &skip, colour, axes);
+    finish(img, k, frame, words, axes, colour, curves)
+}
+
+/// [`read_plot`] taking the curves from the page's `lines` where it draws them as vectors (exact: the picture is read
+/// for nothing but the names), from the picture where it does not ([`graph::plot_lines`] finds none).
+pub fn read_plot_lines(img: &PageImage, k: f32, frame: Rect, words: &[Word], axes: Option<&ReadAxes>, colour: Colour, lines: &[graph::VectorCurve]) -> PlotCurves {
+    let from_lines = graph::plot_lines(lines, frame);
+    if from_lines.is_empty() {
+        return read_plot(img, k, frame, words, axes, colour);
+    }
+    // (left to right, as the picture's curves are)
+    let curves = from_lines
+        .into_iter()
+        .map(|mut l| {
+            if l.points[0].0 > l.points[l.points.len() - 1].0 {
+                l.points.reverse();
+            }
+            crate::curves::Curve { path: l.points, dashed: l.dashed }
+        })
+        .collect();
+    finish(img, k, frame, words, axes, colour, curves)
+}
+
+/// The curves found named, in values, with the plot's grid and labels.
+fn finish(img: &PageImage, k: f32, frame: Rect, words: &[Word], axes: Option<&ReadAxes>, colour: Colour, curves: Vec<crate::curves::Curve>) -> PlotCurves {
     let names = crate::curve_names::names(img, k, frame, words, &curves, colour, axes);
     let scale = axes.map(|a| (a.x.axis(), a.y.axis())).filter(|(x, y)| x.problem().is_none() && y.problem().is_none());
     let curves = curves
@@ -108,12 +133,13 @@ impl crate::Datasheet {
     /// A figure's plot read whole ([`read_plot`]): its page drawn at 4 pixels a point, the frame found in the figure's
     /// area, the axes read off its tick labels (the OCR when they are pictures). `noaxes`: without the axes (no grid
     /// places, no values). Err when no frame is found.
-    pub fn read_figure_plot(&self, f: &crate::figures::Figure, colour: Colour, noaxes: bool) -> Result<(PageImage, f32, PlotCurves), String> {
+    /// `picture`: the curves read off the picture even where the page draws them as lines (to measure that reading).
+    pub fn read_figure_plot(&self, f: &crate::figures::Figure, colour: Colour, noaxes: bool, picture: bool) -> Result<(PageImage, f32, PlotCurves), String> {
         let img = self.render(f.page, 4.0)?;
         let k = img.width as f32 / self.page_size(f.page).map_or(1.0, |s| s.0);
         let frame = crate::plot_read::plot_frame(&img, k, f.area).ok_or("グラフの枠が見つかりません (図の枠線が無いか、ほかの線と重なっています)")?;
         let axes = if noaxes { None } else { self.figure_axes(f) };
-        let plot = read_plot(&img, k, frame, self.words(f.page), axes.as_ref(), colour);
+        let plot = if picture { read_plot(&img, k, frame, self.words(f.page), axes.as_ref(), colour) } else { read_plot_lines(&img, k, frame, self.words(f.page), axes.as_ref(), colour, &self.vector_curves(f.page, frame)) };
         Ok((img, k, plot))
     }
 }

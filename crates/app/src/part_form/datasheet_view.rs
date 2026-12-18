@@ -1270,7 +1270,8 @@ impl Opened {
         g.set_legend(datasheet::plot_read::legend(img, k, &words, frame));
     }
 
-    /// 「全部の曲線を読む」: every curve of the plot read whole (`datasheet::plot_curves::read_plot`) on the axes typed,
+    /// 「全部の曲線を読む」: every curve of the plot read whole (`datasheet::plot_curves::read_plot_lines`: the page's own
+    /// lines where it draws its curves so) on the axes typed,
     /// shown as candidates with their names. The plot's frame: the one the grid was found in, else found in the
     /// figure's area (or around the ticks), else the box of the ticks.
     fn answer_all(&mut self, g: &mut GraphReader) {
@@ -1279,9 +1280,11 @@ impl Opened {
         let area = g.area.unwrap_or(Rect { x0: ticks.x0 - 30.0, y0: ticks.y0 - 30.0, x1: ticks.x1 + 30.0, y1: ticks.y1 + 30.0 });
         let given = g.plot().filter(|_| g.has_frame());
         let words = self.ds.words(page).to_vec();
+        // (where the page draws its curves as lines, those exactly: the lines of the whole page, kept to the frame there)
+        let lines = self.ds.vector_curves(page, Rect { x0: 0.0, y0: 0.0, x1: f32::MAX, y1: f32::MAX });
         let Some((img, k)) = self.snap_page(page) else { return };
         let frame = given.or_else(|| datasheet::plot_read::plot_frame(img, k, area)).unwrap_or(ticks);
-        g.show_plot(datasheet::plot_curves::read_plot(img, k, frame, &words, Some(&axes), datasheet::graph::Colour::Any));
+        g.show_plot(datasheet::plot_curves::read_plot_lines(img, k, frame, &words, Some(&axes), datasheet::graph::Colour::Any, &lines));
     }
 
     /// A legend entry's curve read across the plot (`datasheet::plot_read::legend_curve`), its points taken.

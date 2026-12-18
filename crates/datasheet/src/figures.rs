@@ -196,6 +196,14 @@ pub fn figures(page: usize, words: &[Word]) -> Vec<Figure> {
             if own.len() > 14 {
                 continue;
             }
+            // a caption is cut at a gap of 3 em between its words (another column's text goes on on the line); TI's
+            // 「図 7-1 を参照」 (see) and 「図 9-1 に示す」 (shown in) are references
+            let em0 = own[0].em().max(4.0);
+            let cut = own.windows(2).position(|w| w[1].rect.x0 - w[0].rect.x1 > 3.0 * em0).map_or(own.len(), |i| i + 1);
+            if own[..cut].iter().any(|w| w.text.contains("参照") || w.text.contains("に示す")) {
+                continue;
+            }
+            let own = &own[..cut];
             let em = own[0].em().max(4.0);
             let x0 = own[0].rect.x0;
             let x1 = own.iter().map(|w| w.rect.x1).fold(f32::MIN, f32::max);
@@ -217,7 +225,18 @@ pub fn figures(page: usize, words: &[Word]) -> Vec<Figure> {
             out.push(Figure { page, rect, caption, curves, area, other, numbers });
         }
     }
-    out
+    // references to figures down a table's column ("Figure 6-6" in the conditions of ULN2003A's electrical
+    // characteristics, row under row): captions of other figures starting at one place across, within 5 lines of each
+    // other, are no captions (a page's graphs are never that close: Bourns' PYU-RT's captions are 6 lines apart; one
+    // caption written twice, LTV-817's, is one)
+    let number = |f: &Figure| crate::plot_read::figure_number(&f.caption);
+    // (a table's cells may be centred: one place across is the start or the middle of "Figure N", within 3 points)
+    let mid = |f: &Figure| f.rect.x0 + 0.5 * (f.rect.y1 - f.rect.y0) * 4.0;
+    let stacked = |f: &Figure| {
+        out.iter().any(|g| number(g) != number(f) && ((g.rect.x0 - f.rect.x0).abs() < 3.0 || (mid(g) - mid(f)).abs() < 3.0) && (g.rect.y0 - f.rect.y0).abs() < 5.0 * (f.rect.y1 - f.rect.y0).max(4.0))
+    };
+    let keep: Vec<bool> = out.iter().map(|f| !stacked(f)).collect();
+    out.into_iter().zip(keep).filter(|(_, k)| *k).map(|(f, _)| f).collect()
 }
 
 /// The union of two rectangles.
@@ -513,6 +532,25 @@ pub fn darlington_resistors(words: &[Word]) -> Option<(f64, f64)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// References to figures are no captions: down a table's conditions column (ULN2003A: "Figure 6-6" and "Figure
+    /// 6-10" a line apart, the cells after them on their lines), and TI's 「図 7-1 を参照」. One caption written twice,
+    /// and two graphs' captions 6 lines apart, are captions; a caption is cut where another column's text goes on.
+    #[test]
+    fn references_in_a_tables_column_are_no_captions() {
+        // (each word's top at y: the helper `w` takes its baseline)
+        let w = |t: &str, x: f32, y: f32| w(t, x, y + 8.0);
+        let words = vec![
+            w("Figure", 228.0, 254.0), w("6-6", 253.0, 254.0), w("VCE", 300.0, 254.0), w("=", 318.0, 254.0), w("2", 325.0, 254.0), w("V", 331.0, 254.0),
+            w("Figure", 225.7, 273.0), w("6-10", 250.6, 273.0), w("13", 300.0, 273.0), w("V", 312.0, 273.0),
+            w("図", 60.0, 120.0), w("7-1", 68.0, 120.0), w("を参照", 86.0, 120.0),
+            w("Fig.", 60.0, 400.0), w("2", 80.0, 400.0), w("Value", 90.0, 400.0), w("at", 300.0, 400.0), w("Tk=90", 312.0, 400.0),
+            w("Fig.", 60.0, 451.0), w("3", 80.0, 451.0), w("Value", 90.0, 451.0),
+        ];
+        let f = figures(0, &words);
+        let captions: Vec<&str> = f.iter().map(|f| f.caption.as_str()).collect();
+        assert_eq!(captions, ["Fig. 2 Value", "Fig. 3 Value"]);
+    }
 
     #[test]
     fn captions_say_which_curve() {

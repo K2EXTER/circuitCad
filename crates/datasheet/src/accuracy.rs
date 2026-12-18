@@ -39,45 +39,13 @@ impl Accuracy {
     }
 }
 
-/// The PDF's lines inside `frame` that are curves: 20 points long or a fifth of the frame's smaller side, whichever is
-/// more; not straight and level or upright (the grid, the frame, a tick) and not straight and under 60 points (a
-/// leader, a legend's sample); not made of level and upright pieces only (a table's cells); one of two drawn on top of
-/// each other.
+/// The PDF's lines inside `frame` that are curves ([`crate::graph::curve_lines`]): the answers.
 pub fn truth_curves(lines: &[VectorCurve], frame: Rect) -> Vec<Vec<(f32, f32)>> {
-    let least = (0.2 * (frame.x1 - frame.x0).min(frame.y1 - frame.y0)).max(20.0);
-    let mut out: Vec<Vec<(f32, f32)>> = vec![];
-    for l in lines {
-        let p: Vec<(f32, f32)> = l.points.iter().copied().filter(|q| q.0 >= frame.x0 + 1.0 && q.0 <= frame.x1 - 1.0 && q.1 >= frame.y0 + 1.0 && q.1 <= frame.y1 - 1.0).collect();
-        if p.len() < 2 {
-            continue;
-        }
-        let len = crate::curves::length(&p);
-        if len < least {
-            continue;
-        }
-        let (a, b) = (p[0], p[p.len() - 1]);
-        let chord = (b.0 - a.0).hypot(b.1 - a.1).max(1e-3);
-        let off = p.iter().map(|q| ((q.0 - a.0) * (b.1 - a.1) - (q.1 - a.1) * (b.0 - a.0)).abs() / chord).fold(0.0, f32::max);
-        // made of level and upright pieces only (a table's cells, a box, a step of a legend): no curve
-        if p.windows(2).all(|w| (w[1].0 - w[0].0).abs() < 0.05 || (w[1].1 - w[0].1).abs() < 0.05) {
-            continue;
-        }
-        let straight = off < 1.0;
-        let level_or_upright = (b.1 - a.1).abs() < 0.02 * chord || (b.0 - a.0).abs() < 0.02 * chord;
-        if straight && (level_or_upright || len < 60.0) {
-            continue;
-        }
-        let samples = along(&p, 0.5);
-        if out.iter().any(|o| samples.iter().all(|&q| distance(q, o) < 0.5)) {
-            continue;
-        }
-        out.push(p);
-    }
-    out
+    crate::graph::curve_lines(lines, frame).into_iter().map(|l| l.points).collect()
 }
 
 /// The points every `step` along a path.
-fn along(p: &[(f32, f32)], step: f32) -> Vec<(f32, f32)> {
+pub(crate) fn along(p: &[(f32, f32)], step: f32) -> Vec<(f32, f32)> {
     let mut out = vec![p[0]];
     let mut left = step;
     for w in p.windows(2) {
@@ -94,7 +62,7 @@ fn along(p: &[(f32, f32)], step: f32) -> Vec<(f32, f32)> {
 }
 
 /// The distance from `q` to the path `p` (its segments).
-fn distance(q: (f32, f32), p: &[(f32, f32)]) -> f32 {
+pub(crate) fn distance(q: (f32, f32), p: &[(f32, f32)]) -> f32 {
     if p.len() == 1 {
         return (q.0 - p[0].0).hypot(q.1 - p[0].1);
     }
@@ -168,7 +136,7 @@ mod tests {
     #[test]
     fn the_grid_the_frame_a_leader_and_a_box_are_no_curves_and_a_bent_line_is() {
         let frame = Rect { x0: 0.0, y0: 0.0, x1: 200.0, y1: 200.0 };
-        let line = |points: Vec<(f32, f32)>| VectorCurve { points, dashed: false, filled: false };
+        let line = |points: Vec<(f32, f32)>| VectorCurve { points, dashed: false, filled: false, width: 1.0 };
         let lines = vec![
             line(vec![(0.0, 100.0), (100.0, 100.0), (200.0, 100.0)]),
             line(vec![(50.0, 0.0), (50.0, 100.0), (50.0, 200.0)]),

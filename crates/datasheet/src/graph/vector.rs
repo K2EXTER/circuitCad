@@ -8,6 +8,8 @@ pub struct VectorCurve {
     pub dashed: bool,
     /// From a filled outline (else a stroked line).
     pub filled: bool,
+    /// How wide it is drawn (points): the stroke's width, or a filled outline's across.
+    pub width: f32,
 }
 
 impl VectorCurve {
@@ -50,20 +52,20 @@ pub(super) fn outline_crossings(outlines: &[Vec<(f32, f32)>], y: f32) -> Vec<f32
 pub fn vector_curves(strokes: &[crate::Stroke], fills: &[crate::Fill], area: crate::Rect) -> Vec<VectorCurve> {
     let inside = |p: &(f32, f32)| p.0 >= area.x0 && p.0 <= area.x1 && p.1 >= area.y0 && p.1 <= area.y1;
     // strokes that continue one another (Kingbright draws a curve as a chain of short pieces) joined into one line
-    let mut chains: Vec<(Vec<(f32, f32)>, bool)> = vec![];
+    let mut chains: Vec<(Vec<(f32, f32)>, bool, f32)> = vec![];
     // a curve drawn past the frame and clipped by it (Infineon's transfer curves start below the bottom edge) keeps
     // its runs of points inside the area
     let pieces = strokes.iter().filter(|s| s.points.len() >= 2).flat_map(|s| {
-        s.points.split(|p| !inside(p)).filter(|run| run.len() >= 2).map(move |run| (run, s.dashed))
+        s.points.split(|p| !inside(p)).filter(|run| run.len() >= 2).map(move |run| (run, s.dashed, s.width))
     });
-    for (run, dashed) in pieces {
+    for (run, dashed, width) in pieces {
         let near = |a: (f32, f32), b: (f32, f32)| (a.0 - b.0).abs() < 0.3 && (a.1 - b.1).abs() < 0.3;
         match chains.last_mut() {
-            Some((pts, d)) if *d == dashed && near(*pts.last().unwrap(), run[0]) => pts.extend_from_slice(&run[1..]),
-            _ => chains.push((run.to_vec(), dashed)),
+            Some((pts, d, w)) if *d == dashed && *w == width && near(*pts.last().unwrap(), run[0]) => pts.extend_from_slice(&run[1..]),
+            _ => chains.push((run.to_vec(), dashed, width)),
         }
     }
-    let mut out: Vec<VectorCurve> = chains.into_iter().filter(|(p, _)| p.len() >= 3).map(|(points, dashed)| VectorCurve { points, dashed, filled: false }).collect();
+    let mut out: Vec<VectorCurve> = chains.into_iter().filter(|(p, _, _)| p.len() >= 3).map(|(points, dashed, width)| VectorCurve { points, dashed, filled: false, width }).collect();
     for f in fills.iter().filter(|f| f.outlines.iter().flatten().all(inside)) {
         let (y0, y1) = f.outlines.iter().flatten().fold((f32::MAX, f32::MIN), |m, p| (m.0.min(p.1), m.1.max(p.1)));
         let (x0, x1) = f.outlines.iter().flatten().fold((f32::MAX, f32::MIN), |m, p| (m.0.min(p.0), m.1.max(p.0)));
@@ -73,18 +75,69 @@ pub fn vector_curves(strokes: &[crate::Stroke], fills: &[crate::Fill], area: cra
         }
         let steps = ((y1 - y0) * 4.0).ceil().max(2.0) as usize;
         let mut points = vec![];
+        let mut across = vec![];
         for k in 0..=steps {
             let y = y0 + (y1 - y0) * k as f32 / steps as f32;
             let xs = outline_crossings(&f.outlines, y);
             if xs.len() == 2 && xs[1] - xs[0] < 4.0 {
                 points.push(((xs[0] + xs[1]) / 2.0, y));
+                across.push(xs[1] - xs[0]);
             }
         }
         if points.len() >= 3 {
-            out.push(VectorCurve { points, dashed: f.outlines.len() > 3, filled: true });
+            across.sort_by(f32::total_cmp);
+            out.push(VectorCurve { points, dashed: f.outlines.len() > 3, filled: true, width: across[across.len() / 2] });
         }
     }
     out
+}
+
+/// The lines of a plot in `frame` that are curves, by their shape, each cut to the frame (less a point at its edges):
+/// 20 points long or a fifth of the frame's smaller side, whichever is more; not straight and level or upright (the
+/// grid, the frame, a tick) and not straight and under 60 points (a leader, a legend's sample); not made of level and
+/// upright pieces only (a table's cells, a box); one of two drawn on top of each other.
+pub fn curve_lines(lines: &[VectorCurve], frame: crate::Rect) -> Vec<VectorCurve> {
+    let least = (0.2 * (frame.x1 - frame.x0).min(frame.y1 - frame.y0)).max(20.0);
+    let mut out: Vec<VectorCurve> = vec![];
+    for l in lines {
+        let p: Vec<(f32, f32)> = l.points.iter().copied().filter(|q| q.0 >= frame.x0 + 1.0 && q.0 <= frame.x1 - 1.0 && q.1 >= frame.y0 + 1.0 && q.1 <= frame.y1 - 1.0).collect();
+        if p.len() < 2 {
+            continue;
+        }
+        let len = crate::curves::length(&p);
+        if len < least {
+            continue;
+        }
+        let (a, b) = (p[0], p[p.len() - 1]);
+        let chord = (b.0 - a.0).hypot(b.1 - a.1).max(1e-3);
+        let off = p.iter().map(|q| ((q.0 - a.0) * (b.1 - a.1) - (q.1 - a.1) * (b.0 - a.0)).abs() / chord).fold(0.0, f32::max);
+        if p.windows(2).all(|w| (w[1].0 - w[0].0).abs() < 0.05 || (w[1].1 - w[0].1).abs() < 0.05) {
+            continue;
+        }
+        let straight = off < 1.0;
+        let level_or_upright = (b.1 - a.1).abs() < 0.02 * chord || (b.0 - a.0).abs() < 0.02 * chord;
+        if straight && (level_or_upright || len < 60.0) {
+            continue;
+        }
+        let samples = crate::accuracy::along(&p, 0.5);
+        if out.iter().any(|o| samples.iter().all(|&q| crate::accuracy::distance(q, &o.points) < 0.5)) {
+            continue;
+        }
+        out.push(VectorCurve { points: p, ..l.clone() });
+    }
+    out
+}
+
+/// The curves of a plot in `frame` from the page's lines, exact (no picture to read): its [`curve_lines`] as wide as the
+/// curves (6 tenths of the widest at least, of the widths up to twice their middle: a leader or a label's line is
+/// drawn thinner).
+pub fn plot_lines(lines: &[VectorCurve], frame: crate::Rect) -> Vec<VectorCurve> {
+    let c = curve_lines(lines, frame);
+    let mut w: Vec<f32> = c.iter().map(|l| l.width).collect();
+    w.sort_by(f32::total_cmp);
+    let middle = w.get(w.len() / 2).copied().unwrap_or(0.0);
+    let widest = w.iter().copied().filter(|&x| x <= 2.0 * middle).fold(0.0, f32::max);
+    c.into_iter().filter(|l| l.width >= 0.6 * widest).collect()
 }
 
 #[cfg(test)]
@@ -124,5 +177,24 @@ mod vector_tests {
         let c = vector_curves(&[curve], &[], area);
         assert_eq!(c.len(), 1);
         assert_eq!(c[0].points, vec![(30.0, 90.0), (40.0, 70.0), (50.0, 50.0)]);
+    }
+
+    /// A plot's lines: two curves 1.5 points wide, a bent leader 0.5 wide (to a label), the grid and the frame: the two
+    /// curves are its curves.
+    #[test]
+    fn a_plots_curves_are_its_wide_bent_lines_not_its_leader_grid_or_frame() {
+        let line = |points: Vec<(f32, f32)>, width: f32| VectorCurve { points, dashed: false, filled: false, width };
+        let frame = crate::Rect { x0: 0.0, y0: 0.0, x1: 200.0, y1: 200.0 };
+        let curve = |a: f32| (0..=50).map(|i| (10.0 + 3.6 * i as f32, 190.0 - a * (i * i) as f32)).collect::<Vec<_>>();
+        let lines = vec![
+            line(vec![(0.0, 0.0), (200.0, 0.0), (200.0, 200.0), (0.0, 200.0), (0.0, 0.0)], 1.0),
+            line(vec![(0.0, 100.0), (100.0, 100.0), (200.0, 100.0)], 0.5),
+            line(curve(0.06), 1.5),
+            line(curve(0.04), 1.5),
+            line(vec![(150.0, 30.0), (120.0, 30.0), (90.0, 70.0), (85.0, 80.0)], 0.5),
+        ];
+        let c = plot_lines(&lines, frame);
+        assert_eq!(c.len(), 2, "{c:?}");
+        assert!(c.iter().all(|l| l.width == 1.5));
     }
 }

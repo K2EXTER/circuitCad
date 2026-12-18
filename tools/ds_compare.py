@@ -1,7 +1,7 @@
 """Compare the datasheet graph reading (crates/datasheet) before and after a change, on real datasheet figures.
 
 A snapshot holds, for each figure of FIGS:
-  curves_<pdf>_<fig>.txt  `ds curves ... points`: every curve's points, dashed or not, its name, the labels and the grid
+  curves_<pdf>_<fig>.txt  `ds curves ... points picture`: every curve's points, dashed or not, its name, the labels and the grid
   traces.txt              `ds trace` from page points of tools/ds_compare_cases.tsv: one click on a curve (follow) and
                           both ends given (between), each its points
   times.tsv               each run's time (the best of --repeat)
@@ -122,7 +122,8 @@ def snapshot(args):
     shutil.copy2(exe, mine)
     times = []
     for pdf, fig, _, path in figures():
-        text, t = run(mine, ["curves", path, f"fig={fig}", "points"], args.repeat)
+        # (`picture`: the reading of the picture is what is compared, also where the page draws its curves as lines)
+        text, t = run(mine, ["curves", path, f"fig={fig}", "points", "picture"], args.repeat)
         with open(os.path.join(dest, f"curves_{pdf[:-4]}_{fig}.txt"), "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
         times.append(f"curves {pdf} {fig}\t{t:.3f}")
