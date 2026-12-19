@@ -8,6 +8,7 @@
 | ファイル | 内容 |
 |---|---|
 | `main.rs` | `App`・ウィンドウ・メニュー |
+| `style/` | 見た目の表 (`mod.rs` トークンと読み直し・`sheet.rs` 読み取りと書き戻し・`dom.rs` 範囲の印・`inspect.rs` 調査の窓)。`dev-catalog.md` |
 | `canvas_theme.rs` | 回路図のキャンバスの色の役の表 (`Role`・`ROLES`)、暗い地 `DARK` と紙 `PAPER`、使う人の色 `build`、書き出しの紙 `with_paper`、コントラスト `hard_to_see` |
 | `actions.rs` / `app_actions.rs` | 操作の表 `ACTIONS` (名前・キー・説明) と Ctrl+K のパレット (`show`・`rows`) / 窓全体のキー `global_keys`、パレットの中身 `palette_entries`、実行 `run_act` |
 | `prefs.rs` | 設定の保存 (`settings.json`)。数字は範囲の外なら既定に戻す。ホイールの拡大の速さと向きは全体の `zoom_scroll` (回路図・基板・3D・波形が使う) |

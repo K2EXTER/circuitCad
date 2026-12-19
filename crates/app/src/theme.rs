@@ -23,20 +23,21 @@ pub fn is_light() -> bool {
 
 /// The meaning colours for text and marks on the panels: the constants below on the dark panels, darker ones (the same hues, OKLCH
 /// L about 0.50) on the light panels, so they keep their contrast. Use these for panel text; the canvases use the constants.
+/// The style sheet's token (`assets/ui.css`, `:root` and `:root.light`) may change them while the app runs (`style`).
 pub fn error() -> Color32 {
-    if is_light() { Color32::from_rgb(190, 45, 45) } else { ERROR }
+    crate::style::color("error", if is_light() { Color32::from_rgb(190, 45, 45) } else { ERROR })
 }
 pub fn warn() -> Color32 {
-    if is_light() { Color32::from_rgb(165, 95, 0) } else { WARN }
+    crate::style::color("warn", if is_light() { Color32::from_rgb(165, 95, 0) } else { WARN })
 }
 pub fn ok() -> Color32 {
-    if is_light() { Color32::from_rgb(25, 125, 55) } else { OK }
+    crate::style::color("ok", if is_light() { Color32::from_rgb(25, 125, 55) } else { OK })
 }
 pub fn info() -> Color32 {
-    if is_light() { Color32::from_rgb(25, 100, 165) } else { INFO }
+    crate::style::color("info", if is_light() { Color32::from_rgb(25, 100, 165) } else { INFO })
 }
 pub fn highlight() -> Color32 {
-    if is_light() { Color32::from_rgb(140, 105, 0) } else { HIGHLIGHT }
+    crate::style::color("highlight", if is_light() { Color32::from_rgb(140, 105, 0) } else { HIGHLIGHT })
 }
 
 /// A grey of the panel ground at the dark-theme level `g` (26 = the panel, 38 = a band, 75 = a border), mirrored on the light panels,
@@ -79,49 +80,56 @@ pub const SPACE_L: f32 = 12.0;
 pub const INDENT: f32 = 20.0;
 pub const ROW_GAP: f32 = 5.0;
 
-/// Spacing, corners and widget colours for every window (from `startup.rs`, again when the panel brightness changes).
+/// Spacing, corners and widget colours for every window (from `startup.rs`, again when the panel brightness changes and when the
+/// style sheet is read again). Each value is the sheet's token when it has one (`assets/ui.css`), else the one written here.
 pub fn apply(style: &mut egui::Style) {
+    use crate::style::{color as tc, num, pair};
     style.visuals = if is_light() { egui::Visuals::light() } else { egui::Visuals::dark() };
     let sp = &mut style.spacing;
-    sp.item_spacing = egui::vec2(8.0, ROW_GAP);
-    sp.button_padding = egui::vec2(8.0, 3.0);
-    sp.interact_size.y = 24.0;
+    sp.item_spacing = egui::vec2(num("item-gap", 8.0), num("row-gap", ROW_GAP));
+    sp.button_padding = pair("button-padding", egui::vec2(8.0, 3.0));
+    sp.interact_size.y = num("interact-height", 24.0);
     // the fold arrow of a list is as wide as this: a larger target, and the guide line of a folded group is drawn at its centre
-    sp.icon_width = 18.0;
-    sp.indent = INDENT;
-    sp.menu_margin = egui::Margin::same(6);
-    sp.window_margin = egui::Margin::same(10);
+    sp.icon_width = num("icon-width", 18.0);
+    sp.indent = num("indent", INDENT);
+    let margin = |k: &str, d: f32| egui::Margin::same(num(k, d).clamp(0.0, 127.0) as i8);
+    let radius = |k: &str, d: f32| egui::CornerRadius::same(num(k, d).clamp(0.0, 255.0) as u8);
+    sp.menu_margin = margin("menu-margin", 6.0);
+    sp.window_margin = margin("window-margin", 10.0);
     let v = &mut style.visuals;
-    let r = egui::CornerRadius::same(4);
+    let r = radius("rounding", 4.0);
     for w in [&mut v.widgets.noninteractive, &mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
         w.corner_radius = r;
     }
     v.indent_has_left_vline = true;
-    v.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, gray(58));
-    v.widgets.inactive.weak_bg_fill = gray(48);
-    v.widgets.inactive.bg_fill = gray(48);
-    v.widgets.hovered.weak_bg_fill = gray(62);
-    v.widgets.active.weak_bg_fill = ACCENT;
-    v.widgets.active.bg_fill = ACCENT;
-    v.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, ACCENT_HOVER);
+    let accent = tc("accent", ACCENT);
+    v.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, tc("widget-border", gray(58)));
+    v.widgets.inactive.weak_bg_fill = tc("widget-fill", gray(48));
+    v.widgets.inactive.bg_fill = tc("widget-fill", gray(48));
+    v.widgets.hovered.weak_bg_fill = tc("widget-hover-fill", gray(62));
+    v.widgets.active.weak_bg_fill = accent;
+    v.widgets.active.bg_fill = accent;
+    v.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, tc("accent-hover", ACCENT_HOVER));
     // the chosen tab, tool or list row: one fill, white text (egui draws selected text in `selection.stroke`), a light edge
-    v.selection.bg_fill = SELECTED_BG;
+    v.selection.bg_fill = tc("selected-bg", SELECTED_BG);
     v.selection.stroke = egui::Stroke::new(1.0, Color32::WHITE);
     // three levels of ground: the panels, the windows raised above them, and the wells (text fields, the plot) sunk below
     // (on the light panels the windows are the lightest and the wells sit a step darker than the panel)
-    v.panel_fill = gray(26);
-    v.window_fill = if is_light() { Color32::from_gray(250) } else { gray(34) };
-    v.extreme_bg_color = if is_light() { Color32::WHITE } else { gray(15) };
-    v.faint_bg_color = gray(38);
-    v.window_stroke = egui::Stroke::new(1.0, gray(70));
+    v.panel_fill = tc("panel-fill", gray(26));
+    v.window_fill = tc("window-fill", if is_light() { Color32::from_gray(250) } else { gray(34) });
+    v.extreme_bg_color = tc("well-fill", if is_light() { Color32::WHITE } else { gray(15) });
+    v.faint_bg_color = tc("band-fill", gray(38));
+    v.window_stroke = egui::Stroke::new(1.0, tc("window-border", gray(70)));
     // the faint text (tips, notes under a control) keeps 4.5:1 on the raised dark panel (egui's own blend gave 4.15:1 there)
-    if !is_light() {
+    if let Some(c) = crate::style::sheet().tokens(is_light()).get("weak-text").and_then(|v| crate::style::color_of(v)) {
+        v.weak_text_color = Some(c);
+    } else if !is_light() {
         v.weak_text_color = Some(Color32::from_gray(160));
     }
-    v.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0, if is_light() { Color32::from_gray(35) } else { Color32::from_gray(205) });
+    v.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0, tc("text", if is_light() { Color32::from_gray(35) } else { Color32::from_gray(205) }));
     v.hyperlink_color = info();
-    v.window_corner_radius = egui::CornerRadius::same(8);
-    v.menu_corner_radius = egui::CornerRadius::same(6);
+    v.window_corner_radius = radius("window-rounding", 8.0);
+    v.menu_corner_radius = radius("menu-rounding", 6.0);
 }
 
 /// Screen pixel sizes (font size × pixels per point) at which the bundled Japanese font draws no hyphen / minus stroke at all:

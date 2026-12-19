@@ -1,0 +1,375 @@
+//! The look of the panels and windows from a style sheet (`assets/ui.css`, CSS-like: `sheet.rs`), changed while the app runs: the
+//! file is looked at twice a second and read again when it changes, and the next frame is drawn with it. Nothing is rebuilt.
+//!
+//! - The tokens (`:root { accent: …; row-gap: …; }`) are the whole screen's: egui's spacing, corners and colours (`theme::apply`) and
+//!   the meaning colours (`theme::error()` …). A token the sheet does not give keeps the value written in `theme.rs`.
+//! - The rules for elements (`button.primary { … }`) apply inside the scopes the code marks (`dom.rs`): the panels, the shared
+//!   widgets of `widgets.rs`. The marks are tags on egui's own `Ui` stack, so a scope knows its ancestors and a selector can name
+//!   them (`panel#schematic button`).
+//! - The inspector (`inspect.rs`, F12) shows what applies to the widget clicked and writes a changed value back into the file.
+//!
+//! The sheet in the exe is the one of the build (`include_str!`). The file read live: `--style FILE`, else the source's
+//! `crates/app/assets/ui.css` when it is there (a developer's checkout), else `ui.css` in the app data folder when the inspector made one.
+
+pub mod dom;
+pub mod inspect;
+pub mod sheet;
+
+use eframe::egui::{self, Color32};
+use sheet::Sheet;
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex, RwLock};
+use std::time::{Instant, SystemTime};
+
+/// The sheet built into the exe.
+pub const BUILT_IN: &str = include_str!("../../assets/ui.css");
+
+/// The sheet in use and its tokens for the theme in use.
+struct State {
+    sheet: Arc<Sheet>,
+    tokens: Arc<HashMap<String, String>>,
+    light: bool,
+}
+
+static STATE: RwLock<Option<State>> = RwLock::new(None);
+
+/// The file read live and when it was last looked at.
+struct Live {
+    path: Option<PathBuf>,
+    modified: Option<SystemTime>,
+    checked: Option<Instant>,
+}
+
+static LIVE: Mutex<Live> = Mutex::new(Live { path: None, modified: None, checked: None });
+
+fn with_state<R>(f: impl FnOnce(&State) -> R) -> R {
+    let light = crate::theme::is_light();
+    {
+        let guard = STATE.read().unwrap_or_else(|e| e.into_inner());
+        if let Some(s) = guard.as_ref().filter(|s| s.light == light) {
+            return f(s);
+        }
+    }
+    // first use, or the panels changed between dark and light: the tokens of the other theme
+    let mut guard = STATE.write().unwrap_or_else(|e| e.into_inner());
+    let sheet = guard.as_ref().map_or_else(|| Arc::new(Sheet::parse(BUILT_IN)), |s| s.sheet.clone());
+    let tokens = Arc::new(sheet.tokens(light));
+    *guard = Some(State { sheet, tokens, light });
+    f(guard.as_ref().expect("just set"))
+}
+
+/// The sheet in use.
+pub fn sheet() -> Arc<Sheet> {
+    with_state(|s| s.sheet.clone())
+}
+
+/// Put `text` in use (the live file, or a test's).
+pub fn use_text(text: &str) -> Arc<Sheet> {
+    let sheet = Arc::new(Sheet::parse(text));
+    let light = crate::theme::is_light();
+    *STATE.write().unwrap_or_else(|e| e.into_inner()) = Some(State { tokens: Arc::new(sheet.tokens(light)), sheet: sheet.clone(), light });
+    sheet
+}
+
+fn tokens() -> Arc<HashMap<String, String>> {
+    with_state(|s| s.tokens.clone())
+}
+
+/// A colour value (`var(…)` resolved).
+pub fn color_of(value: &str) -> Option<Color32> {
+    let t = tokens();
+    sheet::color(&sheet::resolve(value, &t), crate::theme::gray)
+}
+
+/// The numbers of a value (`var(…)` resolved).
+pub fn numbers_of(value: &str) -> Vec<f32> {
+    let t = tokens();
+    sheet::numbers(&sheet::resolve(value, &t))
+}
+
+/// The token's colour, or `default` when the sheet does not give one (or gives something that is not a colour).
+pub fn color(name: &str, default: Color32) -> Color32 {
+    tokens().get(name).and_then(|v| color_of(v)).unwrap_or(default)
+}
+
+/// The token's number.
+pub fn num(name: &str, default: f32) -> f32 {
+    tokens().get(name).and_then(|v| numbers_of(v).first().copied()).unwrap_or(default)
+}
+
+/// The token's pair of numbers (one number is both).
+pub fn pair(name: &str, default: egui::Vec2) -> egui::Vec2 {
+    match tokens().get(name).map(|v| numbers_of(v)).as_deref() {
+        Some([a]) => egui::vec2(*a, *a),
+        Some([a, b, ..]) => egui::vec2(*a, *b),
+        _ => default,
+    }
+}
+
+/// `--style FILE`: that file is the one read live.
+pub fn set_live_file(path: PathBuf) {
+    let mut live = LIVE.lock().unwrap_or_else(|e| e.into_inner());
+    live.path = Some(path);
+    live.modified = None;
+    live.checked = None;
+}
+
+/// The file read live, if any (see the module's notes).
+pub fn live_file() -> Option<PathBuf> {
+    let mut live = LIVE.lock().unwrap_or_else(|e| e.into_inner());
+    if live.path.is_none() {
+        let source = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/ui.css"));
+        let user = part_lib::default_dir().parent().map(|d| d.join("ui.css"));
+        live.path = [Some(source), user].into_iter().flatten().find(|p| p.is_file());
+    }
+    live.path.clone()
+}
+
+/// The file the inspector writes to: the live one, or a copy of the built-in sheet made in the app data folder.
+pub fn writable_file() -> Result<PathBuf, String> {
+    if let Some(p) = live_file() {
+        return Ok(p);
+    }
+    let p = part_lib::default_dir().parent().map(|d| d.join("ui.css")).ok_or("アプリのデータのフォルダが分かりません")?;
+    std::fs::write(&p, sheet().text.as_bytes()).map_err(|e| format!("{} に書けません: {e}", p.display()))?;
+    set_live_file(p.clone());
+    Ok(p)
+}
+
+/// The inspector's change: the new text written to the file and put in use at once (every window restyled).
+pub fn save_text(ctx: &egui::Context, text: &str) -> Result<PathBuf, String> {
+    let path = writable_file()?;
+    std::fs::write(&path, text).map_err(|e| format!("見た目の表を書けません ({}): {e}", path.display()))?;
+    use_text(text);
+    crate::startup::apply_panel_theme(ctx);
+    // already read: the next look at the file finds nothing new
+    let mut live = LIVE.lock().unwrap_or_else(|e| e.into_inner());
+    live.modified = std::fs::metadata(&path).and_then(|m| m.modified()).ok();
+    Ok(path)
+}
+
+/// Twice a second: when the live file changed, read it, restyle every window and say so (the problems of the sheet, if any).
+/// Returns the message for the status line.
+pub fn tick(ctx: &egui::Context) -> Option<String> {
+    let path = live_file()?;
+    {
+        let mut live = LIVE.lock().unwrap_or_else(|e| e.into_inner());
+        if live.checked.is_some_and(|t| t.elapsed().as_millis() < 500) {
+            return None;
+        }
+        live.checked = Some(Instant::now());
+        let modified = std::fs::metadata(&path).and_then(|m| m.modified()).ok();
+        let first = live.modified.is_none();
+        if modified == live.modified {
+            return None;
+        }
+        live.modified = modified;
+        // the first look at start-up: read it, but say nothing
+        if first && sheet().text == std::fs::read_to_string(&path).unwrap_or_default() {
+            return None;
+        }
+    }
+    let text = match std::fs::read_to_string(&path) {
+        Ok(t) => t,
+        Err(e) => return Some(format!("見た目の表を読めません ({}): {e}", path.display())),
+    };
+    let sheet = use_text(&text);
+    crate::startup::apply_panel_theme(ctx);
+    ctx.request_repaint();
+    Some(match sheet.errors.first() {
+        None => format!("見た目の表を読み直しました: {}", path.display()),
+        Some(e) => format!("見た目の表に読めない所があります ({} か所。最初: {e})。そこは前の値のまま", sheet.errors.len()),
+    })
+}
+
+/// What the declarations of an element change in egui's style (the cascade is egui's own: a scope's style is its children's).
+/// Returns the frame to draw around the scope (`background`, `box-padding`, `box-rounding`, `box-border`), if any.
+pub fn apply_declarations(style: &mut egui::Style, applied: &HashMap<String, sheet::Applied>) -> Option<egui::Frame> {
+    let get = |k: &str| applied.get(k).map(|a| a.value.as_str());
+    let col = |k: &str| get(k).and_then(color_of);
+    let nums = |k: &str| get(k).map(numbers_of).unwrap_or_default();
+    let v2 = |n: &[f32]| match n {
+        [a] => Some(egui::vec2(*a, *a)),
+        [a, b, ..] => Some(egui::vec2(*a, *b)),
+        _ => None,
+    };
+    let stroke = |k: &str| {
+        let v = get(k)?;
+        let (w, c) = v.trim().split_once(' ')?;
+        Some(egui::Stroke::new(numbers_of(w).first().copied()?, color_of(c)?))
+    };
+    let w = &mut style.visuals.widgets;
+    if let Some(c) = col("color") {
+        style.visuals.override_text_color = Some(c);
+    }
+    if let Some(c) = col("fill") {
+        w.inactive.weak_bg_fill = c;
+        w.inactive.bg_fill = c;
+    }
+    if let Some(c) = col("hover-fill") {
+        w.hovered.weak_bg_fill = c;
+        w.hovered.bg_fill = c;
+    }
+    if let Some(c) = col("active-fill") {
+        w.active.weak_bg_fill = c;
+        w.active.bg_fill = c;
+    }
+    if let Some(s) = stroke("border") {
+        w.inactive.bg_stroke = s;
+    }
+    if let Some(r) = nums("rounding").first() {
+        let r = egui::CornerRadius::same(r.clamp(0.0, 255.0) as u8);
+        for x in [&mut w.noninteractive, &mut w.inactive, &mut w.hovered, &mut w.active, &mut w.open] {
+            x.corner_radius = r;
+        }
+    }
+    let sp = &mut style.spacing;
+    if let Some(p) = v2(&nums("padding")) {
+        sp.button_padding = p;
+    }
+    if let Some(g) = v2(&nums("gap")) {
+        sp.item_spacing = g;
+    }
+    if let Some(h) = nums("min-height").first() {
+        sp.interact_size.y = *h;
+    }
+    if let Some(i) = nums("indent").first() {
+        sp.indent = *i;
+    }
+    if let Some(&size) = nums("font-size").first() {
+        let small = size * 12.0 / 14.0;
+        for (ts, s) in [(egui::TextStyle::Body, size), (egui::TextStyle::Button, size), (egui::TextStyle::Small, small)] {
+            style.text_styles.insert(ts, egui::FontId::proportional(s));
+        }
+    }
+    let background = col("background");
+    let border = stroke("box-border");
+    if background.is_none() && border.is_none() {
+        return None;
+    }
+    let mut f = egui::Frame::NONE.fill(background.unwrap_or(Color32::TRANSPARENT));
+    if let Some(m) = v2(&nums("box-padding")) {
+        f = f.inner_margin(egui::Margin::symmetric(m.x as i8, m.y as i8));
+    }
+    if let Some(r) = nums("box-rounding").first() {
+        f = f.corner_radius(egui::CornerRadius::same(r.clamp(0.0, 255.0) as u8));
+    }
+    if let Some(s) = border {
+        f = f.stroke(s);
+    }
+    Some(f)
+}
+
+/// The properties the inspector offers to add, with what they do (its list and hover texts).
+pub const PROPERTIES: &[(&str, &str, Kind)] = &[
+    ("color", "文字の色", Kind::Color),
+    ("fill", "ボタンなどの地の色", Kind::Color),
+    ("hover-fill", "マウスを当てたときの地の色", Kind::Color),
+    ("active-fill", "押している間の地の色", Kind::Color),
+    ("border", "ボタンなどの縁 (太さ 色)", Kind::Text),
+    ("rounding", "角の丸み (px)", Kind::Number),
+    ("padding", "ボタンの中の余白 (横 縦)", Kind::Pair),
+    ("gap", "部品どうしの間 (横 縦)", Kind::Pair),
+    ("min-height", "ボタンや入力欄の高さ", Kind::Number),
+    ("indent", "字下げの幅", Kind::Number),
+    ("font-size", "文字の大きさ (小さい文字はその 12/14)", Kind::Number),
+    ("background", "この範囲の地の色 (枠で囲む)", Kind::Color),
+    ("box-padding", "枠の内側の余白 (横 縦)", Kind::Pair),
+    ("box-rounding", "枠の角の丸み", Kind::Number),
+    ("box-border", "枠の縁 (太さ 色)", Kind::Text),
+];
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Kind {
+    Color,
+    Number,
+    Pair,
+    Text,
+}
+
+/// How a value is edited: by its property when it is one of `PROPERTIES`, else by what it looks like (the tokens).
+pub fn kind_of(prop: &str, value: &str) -> Kind {
+    if let Some((_, _, k)) = PROPERTIES.iter().find(|(p, _, _)| *p == prop) {
+        return *k;
+    }
+    if color_of(value).is_some() {
+        Kind::Color
+    } else {
+        match numbers_of(value).len() {
+            1 => Kind::Number,
+            2 => Kind::Pair,
+            _ => Kind::Text,
+        }
+    }
+}
+
+/// The tests that put a sheet in use take turns (the sheet in use is one for the whole program).
+#[cfg(test)]
+pub static TEST_LOCK: Mutex<()> = Mutex::new(());
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A saved file is read on the next look, and its tokens are in the style at once; a mistake is named and the rest still read.
+    #[test]
+    fn a_saved_file_is_read_again() {
+        let _turn = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("ccad_style_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("ui.css");
+        std::fs::write(&path, ":root { row-gap: 9; }").unwrap();
+        set_live_file(path.clone());
+        let ctx = egui::Context::default();
+        let first = tick(&ctx).unwrap_or_default();
+        assert!(first.contains("読み直しました"), "{first}");
+        assert_eq!(ctx.style_of(egui::Theme::Dark).spacing.item_spacing.y, 9.0);
+        assert_eq!(tick(&ctx), None, "not again within half a second");
+        std::fs::write(&path, ":root { row-gap: 3; }\nbutton { color }").unwrap();
+        LIVE.lock().unwrap().checked = None;
+        // a file system may keep the time to the second: make it newer
+        LIVE.lock().unwrap().modified = Some(SystemTime::UNIX_EPOCH);
+        let second = tick(&ctx).unwrap_or_default();
+        assert!(second.contains("読めない所") && second.contains("2 行目"), "{second}");
+        assert_eq!(ctx.style_of(egui::Theme::Dark).spacing.item_spacing.y, 3.0);
+        *LIVE.lock().unwrap() = Live { path: None, modified: None, checked: None };
+        use_text(BUILT_IN);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The built-in sheet reads without a mistake, and its tokens are the values `theme.rs` has written in it (the sheet changes
+    /// nothing until someone edits it).
+    #[test]
+    fn the_built_in_sheet_matches_the_theme() {
+        let s = Sheet::parse(BUILT_IN);
+        assert!(s.errors.is_empty(), "{:?}", s.errors);
+        let t = s.tokens(false);
+        let c = |k: &str| sheet::color(&sheet::resolve(&t[k], &t), Color32::from_gray).unwrap_or_else(|| panic!("{k}"));
+        assert_eq!(c("accent"), crate::theme::ACCENT);
+        assert_eq!(c("accent-hover"), crate::theme::ACCENT_HOVER);
+        assert_eq!(c("selected-bg"), crate::theme::SELECTED_BG);
+        assert_eq!(c("info"), crate::theme::INFO);
+        assert_eq!(c("highlight"), crate::theme::HIGHLIGHT);
+        assert_eq!(c("error"), crate::theme::ERROR);
+        assert_eq!(c("warn"), crate::theme::WARN);
+        assert_eq!(c("ok"), crate::theme::OK);
+        assert_eq!(sheet::numbers(&t["row-gap"]), vec![crate::theme::ROW_GAP]);
+        assert_eq!(sheet::numbers(&t["indent"]), vec![crate::theme::INDENT]);
+    }
+
+    #[test]
+    fn declarations_change_the_style_of_a_scope() {
+        let s = Sheet::parse("button.primary { fill: #102030; rounding: 7; padding: 10 4; color: #fff; }\nsection { background: #222; box-padding: 6; }");
+        let mut style = egui::Style::default();
+        let chain = [sheet::El::parse("button.primary")];
+        assert!(apply_declarations(&mut style, &s.applied(&chain)).is_none(), "no frame for a button");
+        assert_eq!(style.visuals.widgets.inactive.bg_fill, Color32::from_rgb(0x10, 0x20, 0x30));
+        assert_eq!(style.visuals.widgets.hovered.corner_radius, egui::CornerRadius::same(7));
+        assert_eq!(style.spacing.button_padding, egui::vec2(10.0, 4.0));
+        assert_eq!(style.visuals.override_text_color, Some(Color32::WHITE));
+        let frame = apply_declarations(&mut egui::Style::default(), &s.applied(&[sheet::El::parse("section")])).expect("a frame");
+        assert_eq!(frame.fill, Color32::from_gray(0x22));
+        assert_eq!(frame.inner_margin, egui::Margin::same(6));
+    }
+}

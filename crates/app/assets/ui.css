@@ -1,0 +1,75 @@
+/*
+  circuitCad の見た目の表 (crates/app/src/style/)。アプリを動かしたまま保存すると、0.5 秒ほどで画面に効く。
+  F12 で「見た目の調査」の窓: 部品をクリックすると、当てはまる行と値が出て、その場で変えるとここに書き戻る。
+
+  書き方は CSS に似せた小さな形:
+    :root { 名前: 値; }          画面全体の決まり (トークン)。theme.rs の値の代わりに使われる
+    :root.light { … }             パネルを明るくしたとき (設定 → 表示) だけの値。:root.dark は暗いときだけ
+    種類#名前.クラス { … }        コードが印を付けた範囲と部品に (下の「種類と印」)。前に先祖を並べられる: panel#schematic button
+  値: #rrggbb・#rrggbbaa・rgb(r, g, b)・gray(段) (パネルの灰色の段。暗い・明るいで鏡になる)・数・「横 縦」・var(名前)
+
+  種類と印 (style/dom.rs と widgets.rs が付ける):
+    panel#menu / #status / #schematic / #wave / #board / #proto / #bench    窓の上・下・左のパネル
+    button.primary (主な操作のボタン)・heading (区切りの見出し)・section (折りたたみの区切り)・segment (並んだ切り替え)・tabs
+  部品に効く値: color fill hover-fill active-fill border rounding padding gap min-height indent font-size
+  範囲を枠で囲む値: background box-padding box-rounding box-border
+*/
+
+:root {
+  /* 選んだもの・主な操作・フォーカス */
+  accent: #1a5a82;
+  accent-hover: #28709c;
+  selected-bg: #185278;
+  /* 意味の色 (暗いパネルの上の文字と印) */
+  info: #67addd;
+  highlight: #d3b63b;
+  error: #f47b74;
+  warn: #df911a;
+  ok: #59be6c;
+
+  /* 地の段: パネル・窓・入力欄やグラフの井戸・帯・窓の縁・部品の地 */
+  panel-fill: gray(26);
+  window-fill: gray(34);
+  well-fill: gray(15);
+  band-fill: gray(38);
+  window-border: gray(70);
+  widget-fill: gray(48);
+  widget-hover-fill: gray(62);
+  widget-border: gray(58);
+  text: #cdcdcd;
+
+  /* 間と大きさ */
+  item-gap: 8;
+  row-gap: 5;
+  button-padding: 8 3;
+  interact-height: 24;
+  icon-width: 18;
+  indent: 20;
+  menu-margin: 6;
+  window-margin: 10;
+  rounding: 4;
+  window-rounding: 8;
+  menu-rounding: 6;
+}
+
+:root.dark {
+  /* 薄い文字 (説明・注) は暗いパネルの上で 4.5:1 を保つ (明るいパネルは egui のまま) */
+  weak-text: #a0a0a0;
+}
+
+:root.light {
+  info: #1964a5;
+  highlight: #8c6900;
+  error: #be2d2d;
+  warn: #a55f00;
+  ok: #197d37;
+  window-fill: #fafafa;
+  well-fill: #ffffff;
+  text: #232323;
+}
+
+/* 部品と範囲の決まり (例。行頭の / * を外すと効く)
+button.primary { rounding: 6; }
+panel#schematic heading { color: var(info); }
+section { background: gray(30); box-padding: 6 4; box-rounding: 6; }
+*/

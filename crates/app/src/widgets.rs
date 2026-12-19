@@ -45,8 +45,9 @@ pub fn unless(ui: &mut egui::Ui, why_not: Option<&str>, w: impl egui::Widget) ->
     }
 }
 
+#[track_caller]
 pub fn primary_button(ui: &mut egui::Ui, why_not: Option<&str>, label: &str) -> egui::Response {
-    unless(ui, why_not, egui::Button::new(i18n::tr_dyn(label)))
+    crate::style::dom::scope(ui, "button.primary", |ui| unless(ui, why_not, egui::Button::new(i18n::tr_dyn(label))))
 }
 
 /// "回路図で選ぶ": a button with the pick icon (`icons::Icon::Pick`; not a bare label, which reads as text) that stays lit while the
@@ -56,13 +57,16 @@ pub fn pick_button(ui: &mut egui::Ui, active: bool) -> egui::Response {
 }
 
 /// `primary_button` as wide as the space left in its row (the main action of a side panel, under bars of the same width).
+#[track_caller]
 pub fn primary_button_wide(ui: &mut egui::Ui, why_not: Option<&str>, label: &str) -> egui::Response {
-    let size = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
-    let r = ui.add_enabled_ui(why_not.is_none(), |ui| ui.add_sized(size, egui::Button::new(i18n::tr_dyn(label)))).inner;
-    match why_not {
-        Some(m) => r.on_disabled_hover_text(i18n::tr_dyn(m)),
-        None => r,
-    }
+    crate::style::dom::scope(ui, "button.primary.wide", |ui| {
+        let size = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
+        let r = ui.add_enabled_ui(why_not.is_none(), |ui| ui.add_sized(size, egui::Button::new(i18n::tr_dyn(label)))).inner;
+        match why_not {
+            Some(m) => r.on_disabled_hover_text(i18n::tr_dyn(m)),
+            None => r,
+        }
+    })
 }
 
 /// `ui.add_enabled_ui` with the reason: a block of controls that cannot be used while `why_not` is `Some` is greyed out, and the reason
@@ -76,14 +80,20 @@ pub fn unless_ui<R>(ui: &mut egui::Ui, why_not: Option<&str>, body: impl FnOnce(
 }
 
 /// The title of a block inside a panel or window ("回路図の記号"): a step stronger than the body, in the light accent, with a little air above.
+#[track_caller]
 pub fn section_heading(ui: &mut egui::Ui, text: impl Into<String>) -> egui::Response {
     ui.add_space(crate::theme::SPACE_S);
     heading_inline(ui, text)
 }
 
 /// The same title without the air above, for a title that shares a row with a button (the top row of a result window).
+#[track_caller]
 pub fn heading_inline(ui: &mut egui::Ui, text: impl Into<String>) -> egui::Response {
-    ui.label(egui::RichText::new(i18n::tr_dyn(&text.into())).strong().color(crate::theme::info()))
+    // the colour of a `heading` rule (style sheet) when there is one, else the light accent
+    crate::style::dom::scope(ui, "heading", |ui| {
+        let color = ui.visuals().override_text_color.unwrap_or_else(crate::theme::info);
+        ui.label(egui::RichText::new(i18n::tr_dyn(&text.into())).strong().color(color))
+    })
 }
 
 /// The gap between two groups of controls in a side panel: close controls sit 4 px apart, groups 12 px, with a faint line between.
@@ -154,6 +164,7 @@ pub fn band_header<R>(
 /// One of a long list of folded sections in a side panel (the analyses): every row sits on a band, the open one lighter, bold, and boxed
 /// with its contents, so the open ones stand out. The whole row is the click target and
 /// shows `hint` on hover. The open state is kept by `id`. Returns what `body` returns while the section is open.
+#[track_caller]
 pub fn section_header<R>(ui: &mut egui::Ui, id: egui::Id, default_open: bool, title: &str, hint: &str, body: impl FnOnce(&mut egui::Ui) -> R) -> Option<R> {
     section_header_marked(ui, id, default_open, title, hint, None, false, body)
 }
@@ -161,7 +172,13 @@ pub fn section_header<R>(ui: &mut egui::Ui, id: egui::Id, default_open: bool, ti
 /// `section_header` with a green ✓ at the right end of the band when `done` (the analysis has a result), and a slot for an icon
 /// before the title (`Some(None)`: the slot is kept empty, so the titles of a list line up).
 #[allow(clippy::too_many_arguments)]
+#[track_caller]
 pub fn section_header_marked<R>(ui: &mut egui::Ui, id: egui::Id, default_open: bool, title: &str, hint: &str, icon: Option<Option<crate::icons::Icon>>, done: bool, body: impl FnOnce(&mut egui::Ui) -> R) -> Option<R> {
+    crate::style::dom::scope(ui, "section", |ui| section_band(ui, id, default_open, title, hint, icon, done, body))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn section_band<R>(ui: &mut egui::Ui, id: egui::Id, default_open: bool, title: &str, hint: &str, icon: Option<Option<crate::icons::Icon>>, done: bool, body: impl FnOnce(&mut egui::Ui) -> R) -> Option<R> {
     let mut state = egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, default_open);
     let open = state.is_open();
     let (row, hit) = ui.allocate_exact_size(egui::vec2(ui.available_width(), ui.spacing().interact_size.y), egui::Sense::click());
@@ -243,16 +260,23 @@ pub fn section_header_marked<R>(ui: &mut egui::Ui, id: egui::Id, default_open: b
 
 /// A bordered box without a heading, square on top, for what hangs from the bar just above it (the settings of the picked tool) and goes
 /// away with it: the same border and inner margin as the cards of the folds, no band and no arrow.
+#[track_caller]
 pub fn plain_card<R>(ui: &mut egui::Ui, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
     card_with_corners(ui, egui::CornerRadius { nw: 0, ne: 0, sw: 4, se: 4 }, body)
 }
 
 /// The same box standing on its own (round on all four corners): the settings of the picked tool under the board's tool bars.
+#[track_caller]
 pub fn round_card<R>(ui: &mut egui::Ui, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
     card_with_corners(ui, egui::CornerRadius::same(4), body)
 }
 
+#[track_caller]
 fn card_with_corners<R>(ui: &mut egui::Ui, corners: egui::CornerRadius, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    crate::style::dom::scope(ui, "card", |ui| card_frame(ui, corners, body))
+}
+
+fn card_frame<R>(ui: &mut egui::Ui, corners: egui::CornerRadius, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
     let framed = egui::Frame::new()
         .stroke(egui::Stroke::new(1.0, crate::theme::gray(75)))
         .corner_radius(corners)
@@ -268,24 +292,32 @@ fn card_with_corners<R>(ui: &mut egui::Ui, corners: egui::CornerRadius, body: im
 /// A row of text buttons joined into one bar (equal widths, square where they meet, a faint line between): the buttons of one purpose
 /// ("make or reuse a part"). `items` is `(label, why_not)`: `None` for a usable button, else why it cannot be pressed now (shown on hover,
 /// like `unless`). The responses come back in the same order, for the caller's hover text and clicks.
+#[track_caller]
 pub fn segment_row(ui: &mut egui::Ui, items: &[(&str, Option<&str>)]) -> Vec<egui::Response> {
     segment_bar(ui, items, None)
 }
 
 /// `segment_row` with an icon before some labels (`(icon, label, why_not)`), and `lit` the one shown pressed (the pick while it is
 /// on).
+#[track_caller]
 pub fn segment_row_icons(ui: &mut egui::Ui, items: &[(Option<crate::icons::Icon>, &str, Option<&str>)], lit: Option<usize>) -> Vec<egui::Response> {
     segment_bar_icons(ui, items, lit)
 }
 
 /// The same bar for choosing one of several: `selected` is the one in effect (filled with the selection colour, bold). The responses come
 /// back in order; a click on one is the choice.
+#[track_caller]
 pub fn segment_bar(ui: &mut egui::Ui, items: &[(&str, Option<&str>)], selected: Option<usize>) -> Vec<egui::Response> {
     let items: Vec<_> = items.iter().map(|(l, w)| (None, *l, *w)).collect();
     segment_bar_icons(ui, &items, selected)
 }
 
+#[track_caller]
 fn segment_bar_icons(ui: &mut egui::Ui, items: &[(Option<crate::icons::Icon>, &str, Option<&str>)], selected: Option<usize>) -> Vec<egui::Response> {
+    crate::style::dom::scope(ui, "segment", |ui| segment_buttons(ui, items, selected))
+}
+
+fn segment_buttons(ui: &mut egui::Ui, items: &[(Option<crate::icons::Icon>, &str, Option<&str>)], selected: Option<usize>) -> Vec<egui::Response> {
     let mut out = Vec::new();
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 0.0;
@@ -349,7 +381,12 @@ fn segment_bar_icons(ui: &mut egui::Ui, items: &[(Option<crate::icons::Icon>, &s
 
 /// The contents of an open `band_header(.., flush: true, ..)`: on the panel's own ground, as wide as the band (it steps back out over the
 /// indent), with a little air inside; `band_header` draws the border round band and contents.
+#[track_caller]
 pub fn well<R>(ui: &mut egui::Ui, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    crate::style::dom::scope(ui, "well", |ui| well_frame(ui, body))
+}
+
+fn well_frame<R>(ui: &mut egui::Ui, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
     egui::Frame::new()
         .outer_margin(egui::Margin { left: -(ui.spacing().indent as i8), right: 0, top: 0, bottom: 0 })
         .inner_margin(egui::Margin::symmetric(6, 6))
@@ -369,7 +406,12 @@ pub fn beside_panel() -> egui::Pos2 {
 
 /// A row of tabs: each tab is a button, the chosen one is filled and underlined, and a line runs under the row, so it reads as tabs and
 /// not as a few words. `tabs` is `(value, label, hover text)`; an empty hover text shows none. The row wraps when the window is narrow.
+#[track_caller]
 pub fn tab_bar<T: PartialEq + Copy>(ui: &mut egui::Ui, current: &mut T, tabs: &[(T, &str, &str)]) {
+    crate::style::dom::scope(ui, "tabs", |ui| tab_row(ui, current, tabs))
+}
+
+fn tab_row<T: PartialEq + Copy>(ui: &mut egui::Ui, current: &mut T, tabs: &[(T, &str, &str)]) {
     let accent = crate::theme::info();
     let row = ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 3.0;

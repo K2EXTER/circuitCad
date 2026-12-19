@@ -119,6 +119,15 @@ pub(super) fn windows(app: &mut App, a: &Args) {
             _ => help::HelpTab::Schematic,
         });
     }
+    // `--style FILE`: the style sheet read live (style/mod.rs); `--inspect [SELECTOR]`: the inspector open, the first scope whose
+    // chain ends with SELECTOR picked (screenshots of it)
+    if let Some(p) = a.val("--style") {
+        crate::style::set_live_file(p.into());
+    }
+    if a.has("--inspect") {
+        app.inspector.open = true;
+        app.inspector.pick_when_drawn = a.after("--inspect").map(str::to_string);
+    }
     // `--ui-svg FILE`: the window as an SVG of shapes for Figma (ui_svg.rs), written with the screenshot (next to it when none is asked)
     if let Some(p) = a.val("--ui-svg") {
         app.ui_svg_at_shot = Some(p.into());

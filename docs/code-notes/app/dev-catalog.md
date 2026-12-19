@@ -55,6 +55,17 @@ Figma にドラッグすると、四角・線・文字が動かせるレイヤ�
 - 残り: Figma のコンポーネントやオートレイアウトにはならない (位置の決まった図形の入れ子のグループ)。部品の外にはみ出す影や枠線は、
   外側の組に入ることがある。egui の `Grid` は木に出ないので、表の中身はその外の組に平らに並ぶ。
 
+## 見た目の表と調査の窓 (`style/`、2026-12-19)
+
+Figma を使わずに、動いているアプリの見た目を直す道具。ビルドし直さない。
+
+- **見た目の表** (`assets/ui.css`、読み取りは `style/sheet.rs`): CSS に似せた小さな形。`:root { accent: #1a5a82; row-gap: 5; }` が画面全体のトークン (`:root.light`・`:root.dark` は明るい・暗いパネルのときだけ上に重なる)、`種類#名前.クラス` を空白で並べたセレクタが部品と範囲 (`panel#schematic button.primary { fill: …; }`、`>` は空白と同じ・どの深さの先祖でもよい、`a, b` は 2 つの行)。強さは名前・クラス・種類の数、同じなら後の行 (CSS と同じ)。値は `#rgb`・`#rrggbb(aa)`・`rgb()`・`rgba()`・`gray(段)` (`theme::gray`、明るいパネルで折り返す)・数・「横 縦」・`var(名前)`。宣言ごとに値の場所 (バイトの範囲) を持ち、書き戻しはその場所だけを置き換える (`set_value`・`add_declaration`)。読めない所は「N 行目: …」で、そこは前の値のまま。
+- **トークン → 画面** (`style/mod.rs`): `theme::apply` の間・角・地の色と、意味の色 `theme::error()` などが、表にトークンがあればその値、無ければ `theme.rs` に書いた値。同梱の表 (`include_str!`) は `theme.rs` と同じ値で、試験 `the_built_in_sheet_matches_the_theme` が確かめる (どちらかを変えたらもう一方も)。`const` の所の定数 (`theme::ACCENT` など) とキャンバスの色は表に従わない。
+- **ライブ反映** (`style::tick`、毎フレーム・0.5 秒おき): 読む表は `--style FILE`、無ければソースの `crates/app/assets/ui.css` (開発の手元)、無ければアプリのデータのフォルダの `ui.css` (調査の窓が作る)。更新時刻が変わったら読み、`startup::apply_panel_theme` で全部の窓の Style を作り直し、状態の行に「見た目の表を読み直しました」。
+- **影の DOM** (`style/dom.rs`): コードが `style::dom::scope(ui, "panel#schematic", |ui| …)` で範囲に印を付ける。印は egui の `UiStackInfo` のタグ (`ccad-style`) なので、フレームをまたいで何も持たない。範囲は `ui.stack()` を上にたどって先祖の列 (印の無い egui の窓・パネル・スクロール・折りたたみも `window`・`panel`・`scroll`・`section` として入る) を作り、当てはまる宣言を自分の `Style` に入れる (子が受け継ぐ。`background` などがあれば `Frame` で囲む)。印: 左・上・下のパネル (`panel#menu`・`#status`・`#schematic`・`#wave`・`#board`・`#proto`・`#bench`)、`widgets.rs` の `button.primary` (幅いっぱいは `.wide`)・`heading`・`section`・`segment`・`tabs`・`well`・`card`。`widgets.rs` の印の関数は `#[track_caller]` で、調査の窓のコードの行は呼んだ側になる。部品に効く値は `style::PROPERTIES` の表 (color・fill・hover-fill・active-fill・border・rounding・padding・gap・min-height・indent・font-size、範囲の枠は background・box-padding・box-rounding・box-border)。
+- **調査の窓** (`style/inspect.rs`、F12・Ctrl+Shift+C で選ぶ): 開いている間だけ `dom::RECORD` が入り、各範囲の先祖の列・四角・呼んだコードの行を記録する。「画面から選ぶ」でマウスの下のいちばん小さい範囲に枠と名前、クリックで選ぶ。選んだ部品の場所 (セレクタ)・コードの行 (写せる)・当てはまる行 (弱い順、効いていない値は取り消し線)、色はボタン・数はドラッグ・文字は欄で変えると、すぐ表に書いて全部の窓に効く。「値を足す」は性質と効かせる場所 (その種類全部・名前の付いた先祖の中・いまの場所そのもの) を選び、同じセレクタの行があればそこに、無ければ表の最後に新しい行。「画面全体 (:root)」のタブはトークン。起動の引数 `--inspect [セレクタ]` で開いて選んだ状態に (撮影用)。
+- まだ: ブラウザ版 (`crates/web`) は同じ表を読んでいない。印の付いていない部品 (ふつうの `ui.button`) は、その範囲の先祖としてしか選べない。
+
 ## ホットリロード (subsecond) — 試して見送り (2026-12-17)
 
 `dx serve --hot-patch` (dioxus-cli 0.7.12、dioxus-devtools 0.7.10) で試した。**差し込みまでは届いたが、差し込んだ直後にアプリが落ちる。**

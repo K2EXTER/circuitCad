@@ -1,0 +1,425 @@
+//! The style sheet: a small CSS-like text (`assets/ui.css`), read into rules of selectors and declarations, and the rules that
+//! apply to an element given the chain of its ancestors. GUI-free (only the colour type of egui), so the tests need no window.
+//!
+//! ```css
+//! /* comments */
+//! :root        { accent: #1a5a82; row-gap: 5; }      /* tokens: the whole screen (`theme.rs`) */
+//! :root.light  { error: #be2d2d; }                   /* tokens on the light panels */
+//! button.primary { fill: var(accent); rounding: 4; }
+//! panel#schematic section > heading { color: #8cf; } /* `>` is read as a space: any depth */
+//! a, b { … }                                         /* the same declarations for both */
+//! ```
+//!
+//! A selector is a chain of compounds, the last one the element itself, the others its ancestors in order (at any depth). A compound is
+//! a kind (`button`), a name (`#schematic`) and classes (`.primary`), any of them, or `*`. The more specific rule wins (names, then
+//! classes, then kinds), and among equals the later one, as in CSS. Every declaration keeps where its value is in the text, so the
+//! inspector can change it in place (`set_value`, `add_declaration`).
+
+use eframe::egui::Color32;
+use std::collections::HashMap;
+use std::ops::Range;
+
+/// One element of the chain: what a scope of the screen or a widget is (`dom.rs` makes these from the `Ui` stack).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct El {
+    pub kind: String,
+    pub name: Option<String>,
+    pub classes: Vec<String>,
+}
+
+impl El {
+    /// `kind#name.class1.class2`, any part left out (the form the code writes and the inspector shows).
+    pub fn parse(s: &str) -> Self {
+        let c = Compound::parse(s);
+        Self { kind: c.kind.unwrap_or_default(), name: c.name, classes: c.classes }
+    }
+
+    pub fn text(&self) -> String {
+        let mut s = self.kind.clone();
+        if let Some(n) = &self.name {
+            s += &format!("#{n}");
+        }
+        for c in &self.classes {
+            s += &format!(".{c}");
+        }
+        s
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Compound {
+    pub kind: Option<String>,
+    pub name: Option<String>,
+    pub classes: Vec<String>,
+    /// `:root` (the tokens).
+    pub root: bool,
+}
+
+impl Compound {
+    fn parse(s: &str) -> Self {
+        let mut c = Compound::default();
+        let s = s.trim();
+        let s = if let Some(rest) = s.strip_prefix(":root") {
+            c.root = true;
+            rest
+        } else {
+            s
+        };
+        // split before every '#' and '.': the first piece (if any) is the kind
+        let mut piece = String::new();
+        let mut mark = ' ';
+        let flush = |mark: char, piece: &mut String, c: &mut Compound| {
+            let p = std::mem::take(piece);
+            if p.is_empty() {
+                return;
+            }
+            match mark {
+                '#' => c.name = Some(p),
+                '.' => c.classes.push(p),
+                _ if p != "*" => c.kind = Some(p),
+                _ => {}
+            }
+        };
+        for ch in s.chars() {
+            if ch == '#' || ch == '.' {
+                flush(mark, &mut piece, &mut c);
+                mark = ch;
+            } else {
+                piece.push(ch);
+            }
+        }
+        flush(mark, &mut piece, &mut c);
+        c
+    }
+
+    fn matches(&self, el: &El) -> bool {
+        !self.root && self.kind.as_ref().is_none_or(|k| *k == el.kind) && self.name.as_ref().is_none_or(|n| el.name.as_ref() == Some(n)) && self.classes.iter().all(|c| el.classes.contains(c))
+    }
+
+    fn specificity(&self) -> (usize, usize, usize) {
+        (usize::from(self.name.is_some()), self.classes.len(), usize::from(self.kind.is_some()))
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Selector {
+    pub parts: Vec<Compound>,
+    /// As written (one of a comma list).
+    pub text: String,
+}
+
+impl Selector {
+    pub fn parse(s: &str) -> Self {
+        let text = s.split_whitespace().collect::<Vec<_>>().join(" ");
+        Self { parts: text.split(|c: char| c.is_whitespace() || c == '>').filter(|p| !p.is_empty()).map(Compound::parse).collect(), text }
+    }
+
+    pub fn is_root(&self) -> bool {
+        self.parts.len() == 1 && self.parts[0].root
+    }
+
+    /// Whether it applies to the last element of `chain` (the ones before it are its ancestors, the outermost first).
+    pub fn matches(&self, chain: &[El]) -> bool {
+        let Some((subject, ancestors)) = self.parts.split_last() else { return false };
+        let Some((el, mut above)) = chain.split_last() else { return false };
+        if !subject.matches(el) {
+            return false;
+        }
+        // each ancestor compound, from the nearest, somewhere further out than the one before
+        for part in ancestors.iter().rev() {
+            match above.iter().rposition(|e| part.matches(e)) {
+                Some(i) => above = &above[..i],
+                None => return false,
+            }
+        }
+        true
+    }
+
+    fn specificity(&self) -> (usize, usize, usize) {
+        self.parts.iter().map(Compound::specificity).fold((0, 0, 0), |a, b| (a.0 + b.0, a.1 + b.1, a.2 + b.2))
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Decl {
+    pub prop: String,
+    pub value: String,
+    /// The line (from 1) and where the value is in the text.
+    pub line: usize,
+    pub span: Range<usize>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Rule {
+    pub selector: Selector,
+    pub decls: Vec<Decl>,
+    pub line: usize,
+    /// Where its `}` is (a new declaration goes before it).
+    pub close: usize,
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Sheet {
+    pub text: String,
+    pub rules: Vec<Rule>,
+    /// What could not be read, with its line ("12 行目: …").
+    pub errors: Vec<String>,
+}
+
+/// One property as it applies: the value, and the rule and declaration it comes from (for the inspector).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Applied {
+    pub value: String,
+    pub rule: usize,
+    pub decl: usize,
+}
+
+fn line_of(text: &str, at: usize) -> usize {
+    text[..at.min(text.len())].matches('\n').count() + 1
+}
+
+impl Sheet {
+    pub fn parse(text: &str) -> Self {
+        // comments become spaces of the same length, so every place stays where it is in the text
+        let mut clean: Vec<u8> = text.as_bytes().to_vec();
+        let mut i = 0;
+        while let Some(start) = text[i..].find("/*").map(|k| k + i) {
+            let end = text[start + 2..].find("*/").map_or(text.len(), |k| start + 2 + k + 2);
+            for b in &mut clean[start..end] {
+                if *b != b'\n' {
+                    *b = b' ';
+                }
+            }
+            i = end;
+            if i >= text.len() {
+                break;
+            }
+        }
+        // the bytes of a comment were all replaced by ASCII spaces, so this is still UTF-8 at the same places
+        let clean = String::from_utf8(clean).unwrap_or_else(|_| text.to_string());
+        let mut sheet = Sheet { text: text.to_string(), ..Default::default() };
+        let mut at = 0;
+        while let Some(open) = clean[at..].find('{').map(|k| k + at) {
+            let sel_text = clean[at..open].trim();
+            let Some(close) = clean[open..].find('}').map(|k| k + open) else {
+                sheet.errors.push(format!("{} 行目: 「{{」に対応する「}}」がありません", line_of(text, open)));
+                break;
+            };
+            if sel_text.is_empty() {
+                sheet.errors.push(format!("{} 行目: 「{{」の前にセレクタがありません", line_of(text, open)));
+            }
+            let mut decls = vec![];
+            let mut d = open + 1;
+            for part in clean[open + 1..close].split(';') {
+                let start = d;
+                d += part.len() + 1;
+                if part.trim().is_empty() {
+                    continue;
+                }
+                let Some(colon) = part.find(':') else {
+                    sheet.errors.push(format!("{} 行目: 「{}」に「:」がありません (「名前: 値;」の形で)", line_of(text, start + part.len() - part.trim_start().len()), part.trim()));
+                    continue;
+                };
+                let prop = part[..colon].trim().to_string();
+                let raw = &part[colon + 1..];
+                let lead = raw.len() - raw.trim_start().len();
+                let vstart = start + colon + 1 + lead;
+                let value = raw.trim().to_string();
+                let span = vstart..vstart + value.len();
+                decls.push(Decl { prop, value, line: line_of(text, vstart), span });
+            }
+            for s in sel_text.split(',').filter(|s| !s.trim().is_empty()) {
+                sheet.rules.push(Rule { selector: Selector::parse(s), decls: decls.clone(), line: line_of(text, at + clean[at..open].len() - clean[at..open].trim_start().len()), close });
+            }
+            at = close + 1;
+        }
+        if !clean[at..].trim().is_empty() {
+            sheet.errors.push(format!("{} 行目: 「{{ … }}」の外に文字があります", line_of(text, at + clean[at..].len() - clean[at..].trim_start().len())));
+        }
+        sheet
+    }
+
+    /// The tokens (`:root`, and `:root.light` or `:root.dark` over it), the later ones winning.
+    pub fn tokens(&self, light: bool) -> HashMap<String, String> {
+        let mut out = HashMap::new();
+        let theme = if light { "light" } else { "dark" };
+        let rules = |pass: bool| self.rules.iter().filter(move |r| r.selector.is_root() && r.selector.parts[0].classes.is_empty() != pass);
+        // the plain `:root` first, then the theme's
+        for r in rules(false).chain(rules(true).filter(|r| r.selector.parts[0].classes.iter().all(|c| c == theme))) {
+            for d in &r.decls {
+                out.insert(d.prop.clone(), d.value.clone());
+            }
+        }
+        out
+    }
+
+    /// The declarations that apply to the last element of `chain`, by property: the most specific rule's, the later on a tie.
+    pub fn applied(&self, chain: &[El]) -> HashMap<String, Applied> {
+        let mut hits: Vec<(usize, &Rule)> = self.rules.iter().enumerate().filter(|(_, r)| !r.selector.is_root() && r.selector.matches(chain)).collect();
+        hits.sort_by_key(|(i, r)| (r.selector.specificity(), *i));
+        let mut out = HashMap::new();
+        for (i, r) in hits {
+            for (k, d) in r.decls.iter().enumerate() {
+                out.insert(d.prop.clone(), Applied { value: d.value.clone(), rule: i, decl: k });
+            }
+        }
+        out
+    }
+
+    /// The rules that apply to the element, most specific last (the inspector's list).
+    pub fn matching(&self, chain: &[El]) -> Vec<usize> {
+        let mut hits: Vec<usize> = (0..self.rules.len()).filter(|&i| !self.rules[i].selector.is_root() && self.rules[i].selector.matches(chain)).collect();
+        hits.sort_by_key(|&i| (self.rules[i].selector.specificity(), i));
+        hits
+    }
+}
+
+/// The text with the value at `span` replaced.
+pub fn set_value(text: &str, span: &Range<usize>, value: &str) -> String {
+    format!("{}{value}{}", &text[..span.start], &text[span.end..])
+}
+
+/// The text with `prop: value;` added to the rule that closes at `close`, or as a new rule `selector { … }` at the end.
+pub fn add_declaration(text: &str, close: Option<usize>, selector: &str, prop: &str, value: &str) -> String {
+    match close {
+        Some(c) => {
+            // on a line of its own, indented like the rule's other lines
+            let before = text[..c].trim_end_matches([' ', '\t']);
+            let sep = if before.ends_with('\n') { "" } else { "\n" };
+            format!("{before}{sep}  {prop}: {value};\n{}", &text[c..])
+        }
+        None => {
+            let sep = if text.ends_with('\n') || text.is_empty() { "" } else { "\n" };
+            format!("{text}{sep}\n{selector} {{\n  {prop}: {value};\n}}\n")
+        }
+    }
+}
+
+// ---- values ----
+
+/// `var(name)` resolved through the tokens (a few steps, so a token may name another).
+pub fn resolve<'a>(value: &'a str, tokens: &'a HashMap<String, String>) -> std::borrow::Cow<'a, str> {
+    let mut v = std::borrow::Cow::Borrowed(value.trim());
+    for _ in 0..8 {
+        let Some(name) = v.strip_prefix("var(").and_then(|r| r.strip_suffix(')')) else { break };
+        match tokens.get(name.trim()) {
+            Some(t) => v = std::borrow::Cow::Owned(t.trim().to_string()),
+            None => break,
+        }
+    }
+    v
+}
+
+/// `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb(r, g, b)`, `rgba(r, g, b, a)` (a from 0 to 1), `gray(level)` (through `gray`, the panel grey
+/// of that level on the theme in use: `theme::gray`).
+pub fn color(v: &str, gray: impl Fn(u8) -> Color32) -> Option<Color32> {
+    let v = v.trim();
+    if let Some(h) = v.strip_prefix('#') {
+        let n = |s: &str| u8::from_str_radix(s, 16).ok();
+        return match h.len() {
+            3 => {
+                let d = |i: usize| n(&h[i..i + 1]).map(|x| x * 17);
+                Some(Color32::from_rgb(d(0)?, d(1)?, d(2)?))
+            }
+            6 => Some(Color32::from_rgb(n(&h[0..2])?, n(&h[2..4])?, n(&h[4..6])?)),
+            8 => Some(Color32::from_rgba_unmultiplied(n(&h[0..2])?, n(&h[2..4])?, n(&h[4..6])?, n(&h[6..8])?)),
+            _ => None,
+        };
+    }
+    let args = |name: &str| -> Option<Vec<f32>> { v.strip_prefix(name)?.trim().strip_prefix('(')?.strip_suffix(')').map(|a| a.split(',').filter_map(|x| x.trim().parse().ok()).collect()) };
+    if let Some(a) = args("rgba").filter(|a| a.len() == 4) {
+        return Some(Color32::from_rgba_unmultiplied(a[0] as u8, a[1] as u8, a[2] as u8, (a[3].clamp(0.0, 1.0) * 255.0).round() as u8));
+    }
+    if let Some(a) = args("rgb").filter(|a| a.len() == 3) {
+        return Some(Color32::from_rgb(a[0] as u8, a[1] as u8, a[2] as u8));
+    }
+    if let Some(a) = args("gray").filter(|a| a.len() == 1) {
+        return Some(gray(a[0].clamp(0.0, 255.0) as u8));
+    }
+    None
+}
+
+/// The colour written back by the inspector: `#rrggbb`, or `#rrggbbaa` when not opaque.
+pub fn color_text(c: Color32) -> String {
+    let [r, g, b, a] = c.to_srgba_unmultiplied();
+    if a == 255 { format!("#{r:02x}{g:02x}{b:02x}") } else { format!("#{r:02x}{g:02x}{b:02x}{a:02x}") }
+}
+
+/// The numbers of a value: `8`, `8px`, `8 3` (a pair).
+pub fn numbers(v: &str) -> Vec<f32> {
+    v.split_whitespace().filter_map(|x| x.trim_end_matches("px").parse().ok()).collect()
+}
+
+/// A number written back: no trailing zeros.
+pub fn number_text(x: f32) -> String {
+    let s = format!("{x:.2}");
+    s.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn chain(s: &str) -> Vec<El> {
+        s.split_whitespace().map(El::parse).collect()
+    }
+
+    const TEXT: &str = "/* the tokens */\n:root { accent: #1a5a82; row-gap: 5; }\n:root.light { accent: #2266aa; }\nbutton { rounding: 4; }\nbutton.primary { fill: var(accent); }\npanel#schematic button { color: #fff; }\nsection > heading, .hint { color: gray(160); }\n";
+
+    #[test]
+    fn rules_tokens_and_places_are_read() {
+        let s = Sheet::parse(TEXT);
+        assert!(s.errors.is_empty(), "{:?}", s.errors);
+        assert_eq!(s.rules.len(), 7, "the comma list is two rules");
+        assert_eq!(s.tokens(false)["accent"], "#1a5a82");
+        assert_eq!(s.tokens(true)["accent"], "#2266aa", "the light theme's over the plain one");
+        assert_eq!(s.tokens(true)["row-gap"], "5");
+        let d = &s.rules[3].decls[0];
+        assert_eq!((d.prop.as_str(), d.line, &TEXT[d.span.clone()]), ("fill", 5, "var(accent)"));
+    }
+
+    #[test]
+    fn the_more_specific_rule_and_the_ancestors_decide() {
+        let s = Sheet::parse(TEXT);
+        let a = s.applied(&chain("window panel#schematic section button.primary"));
+        assert_eq!(a["rounding"].value, "4");
+        assert_eq!(a["fill"].value, "var(accent)");
+        assert_eq!(a["color"].value, "#fff", "inside panel#schematic");
+        assert!(!s.applied(&chain("panel#board button.primary")).contains_key("color"), "another panel");
+        assert_eq!(s.applied(&chain("panel section frame heading"))["color"].value, "gray(160)", "an ancestor at any depth");
+        assert_eq!(s.applied(&chain("text.hint"))["color"].value, "gray(160)");
+        assert!(s.applied(&chain("heading")).is_empty());
+        assert_eq!(s.matching(&chain("panel#schematic button.primary")).len(), 3);
+    }
+
+    #[test]
+    fn values_are_read_and_written_back_in_place() {
+        let s = Sheet::parse(TEXT);
+        let tokens = s.tokens(false);
+        let g = |l: u8| Color32::from_gray(l);
+        assert_eq!(color(&resolve("var(accent)", &tokens), g), Some(Color32::from_rgb(0x1a, 0x5a, 0x82)));
+        assert_eq!(color("gray(160)", g), Some(Color32::from_gray(160)));
+        assert_eq!(color("#fff", g), Some(Color32::WHITE));
+        assert_eq!(color("rgba(255, 0, 0, 0.5)", g).map(|c| c.to_srgba_unmultiplied()[3]), Some(128));
+        assert_eq!(numbers("8 3px"), vec![8.0, 3.0]);
+        let d = &s.rules[2].decls[0];
+        let changed = set_value(TEXT, &d.span, "6");
+        assert_eq!(Sheet::parse(&changed).applied(&chain("button"))["rounding"].value, "6");
+        let added = add_declaration(TEXT, Some(s.rules[2].close), "button", "padding", "8 3");
+        assert_eq!(Sheet::parse(&added).applied(&chain("button"))["padding"].value, "8 3");
+        let new_rule = add_declaration(TEXT, None, "heading.big", "font-size", "18");
+        assert_eq!(Sheet::parse(&new_rule).applied(&chain("heading.big"))["font-size"].value, "18");
+        assert_eq!((color_text(Color32::from_rgb(1, 2, 255)), number_text(4.50)), ("#0102ff".to_string(), "4.5".to_string()));
+    }
+
+    #[test]
+    fn mistakes_are_named_with_their_line() {
+        let s = Sheet::parse("button { color #fff; }\n\nheading { size: 3;\n");
+        assert!(s.errors[0].starts_with("1 行目") && s.errors[0].contains("「:」"), "{:?}", s.errors);
+        assert!(s.errors.iter().any(|e| e.starts_with("3 行目") && e.contains("「}」")), "{:?}", s.errors);
+        // a comment with Japanese in it keeps the places of what follows
+        let t = "/* 色の決まり */ button { color: #abc; }";
+        let s = Sheet::parse(t);
+        assert_eq!(&t[s.rules[0].decls[0].span.clone()], "#abc");
+    }
+}

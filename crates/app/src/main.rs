@@ -49,6 +49,7 @@ mod session;
 mod settings_window;
 mod source_form;
 mod startup;
+mod style;
 mod theme;
 mod tips;
 mod toolbar;
@@ -148,6 +149,8 @@ struct App {
     closing_ok: bool,
     /// The files and the tab are written to `session.json` at the close (`session.rs`): a launch for a screenshot or the catalog leaves it off.
     keep_session: bool,
+    /// 「見た目の調査」(F12): what the style sheet gives the widget clicked (style/inspect.rs).
+    inspector: style::inspect::Inspector,
     /// The window's title as last sent (the file's name and the unsaved mark: window_title), sent again only when it changes.
     window_title: String,
     /// The first-launch welcome card is up (only when started with no arguments and no lesson finished yet).
@@ -364,7 +367,7 @@ impl App {
 
 impl Default for App {
     fn default() -> Self {
-        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), catalog: Default::default(), ui_svg_now: None, ui_svg_tree: false, ui_svg_at_shot: None, measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, keep_session: false, window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
+        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), catalog: Default::default(), ui_svg_now: None, ui_svg_tree: false, ui_svg_at_shot: None, measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, keep_session: false, inspector: Default::default(), window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
     }
 }
 
@@ -430,6 +433,13 @@ impl App {
     fn frame(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         // the panel text sizes, off the sizes at which the font drops the minus on this screen (UI scale, monitor DPI)
         theme::keep_minus_signs(ui.ctx());
+        // the style sheet saved in an editor (style/mod.rs), and the inspector of it (F12)
+        if let Some(m) = style::tick(ui.ctx()) {
+            self.sch.status = m;
+        }
+        if let Some(m) = self.inspector.frame(ui.ctx()) {
+            self.sch.status = m;
+        }
         // results computed on other threads (the transient analysis, the fault scan), whatever tab is shown
         self.sch.poll_jobs(ui.ctx());
         // closing the window with unsaved changes: ask first
@@ -623,6 +633,7 @@ impl App {
             }
         }
         egui::Panel::top("menu").show(ui, |ui| {
+            style::dom::scope(ui, "panel#menu", |ui| {
             egui::MenuBar::new().ui(ui, |ui| {
                 // a small dot = not saved; ⚠ (orange) = the board does not match the schematic
                 let unsaved = |dirty: bool| if dirty { " •" } else { "" };
@@ -988,6 +999,7 @@ impl App {
                 });
                 self.top_toolbar(ui);
             });
+            });
         });
         self.settings_window(ui.ctx());
         self.sch.settings_window(ui.ctx());
@@ -1027,6 +1039,7 @@ impl App {
         self.sch.requirements_window(ui.ctx());
         self.sch.title_block_window(ui.ctx());
         egui::Panel::bottom("status").show(ui, |ui| {
+            style::dom::scope(ui, "panel#status", |ui| {
             // line 1: what just happened (left) and a rotating general tip (right); line 2: what to do next
             ui.spacing_mut().item_spacing.y = 4.0;
             ui.horizontal(|ui| {
@@ -1085,6 +1098,7 @@ impl App {
                     ui.add(egui::Label::new(hint.as_str()).truncate()).on_hover_text(hint.as_str());
                 });
             }
+            });
         });
         if self.mode != Mode::Proto {
             // the buzzers sound only while their tab is shown
@@ -1092,7 +1106,7 @@ impl App {
         }
         if self.mode == Mode::Proto {
             self.update_mates();
-            egui::Panel::left("proto_steps").exact_size(PANEL_WIDTH).resizable(false).frame(egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin::symmetric(12, 8))).show(ui, |ui| self.breadboard.panel(ui, &mut self.sch));
+            egui::Panel::left("proto_steps").exact_size(PANEL_WIDTH).resizable(false).frame(egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin::symmetric(12, 8))).show(ui, |ui| style::dom::scope(ui, "panel#proto", |ui| self.breadboard.panel(ui, &mut self.sch)));
             if std::mem::take(&mut self.breadboard.want_live_logic) {
                 if !self.sch.live_logic_active() {
                     self.sch.start_live_logic();
@@ -1130,7 +1144,7 @@ impl App {
             return;
         }
         if self.mode == Mode::Bench {
-            let from_panel = egui::Panel::left("bench_steps").exact_size(PANEL_WIDTH).resizable(false).frame(egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin::symmetric(12, 8))).show(ui, |ui| self.bench_tab.panel(ui, &mut self.sch, &self.board_ed.board, &mut self.power_on)).inner;
+            let from_panel = egui::Panel::left("bench_steps").exact_size(PANEL_WIDTH).resizable(false).frame(egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin::symmetric(12, 8))).show(ui, |ui| style::dom::scope(ui, "panel#bench", |ui| self.bench_tab.panel(ui, &mut self.sch, &self.board_ed.board, &mut self.power_on))).inner;
             let from_canvas = egui::CentralPanel::default().show(ui, |ui| self.bench_tab.canvas(ui, &self.board_ed.board, &self.sch, &self.power_on)).inner;
             if let Some(a) = from_panel.or(from_canvas) {
                 self.bench_action(a);
@@ -1138,9 +1152,9 @@ impl App {
             return;
         }
         if self.mode == Mode::Schematic {
-            egui::Panel::left("sch_tools").exact_size(PANEL_WIDTH).resizable(false).frame(egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin::symmetric(12, 8))).show(ui, |ui| self.sch.side_panel(ui));
+            egui::Panel::left("sch_tools").exact_size(PANEL_WIDTH).resizable(false).frame(egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin::symmetric(12, 8))).show(ui, |ui| style::dom::scope(ui, "panel#schematic", |ui| self.sch.side_panel(ui)));
             if self.sch.has_wave() {
-                egui::Panel::bottom("wave").resizable(true).default_size(380.0).show(ui, |ui| self.sch.wave_panel(ui));
+                egui::Panel::bottom("wave").resizable(true).default_size(380.0).show(ui, |ui| style::dom::scope(ui, "panel#wave", |ui| self.sch.wave_panel(ui)));
             }
             egui::CentralPanel::default().show(ui, |ui| self.sch.canvas(ui));
             self.sch.lesson_window(ui.ctx());
@@ -1160,7 +1174,7 @@ impl App {
         self.board_ed.creepage_window(ui.ctx());
         self.board_ed.view3d_window(ui.ctx());
         self.board_ed.lesson_window(ui.ctx());
-        egui::Panel::left("board_tools").exact_size(PANEL_WIDTH).resizable(false).show(ui, |ui| self.board_ed.side_panel(ui, &self.sch));
+        egui::Panel::left("board_tools").exact_size(PANEL_WIDTH).resizable(false).show(ui, |ui| style::dom::scope(ui, "panel#board", |ui| self.board_ed.side_panel(ui, &self.sch)));
         egui::CentralPanel::default().show(ui, |ui| self.board_ed.canvas(ui));
     }
 }
