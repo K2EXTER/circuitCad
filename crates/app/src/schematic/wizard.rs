@@ -402,7 +402,7 @@ impl SchEditor {
                     });
                     egui::CollapsingHeader::new(i18n::tr("注意点")).default_open(true).show(ui, |ui| {
                         for s in &out.cautions {
-                            ui.colored_label(Color32::from_rgb(210, 150, 40), format!("⚠ {}", i18n::tr_dyn(s)));
+                            ui.colored_label(crate::theme::warn(), format!("⚠ {}", i18n::tr_dyn(s)));
                         }
                     });
                     egui::CollapsingHeader::new(i18n::tr("こうなると壊れる/おかしくなる (故障パターン)")).default_open(false).show(ui, |ui| {

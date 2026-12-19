@@ -36,6 +36,12 @@
   widget-fill: gray(48);
   widget-hover-fill: gray(62);
   widget-border: gray(58);
+  /* 折りたたみの区切りの帯 (閉じた・マウスを当てた・開いた・開いて当てた) と、カードと開いた組の縁 */
+  section-fill: gray(38);
+  section-hover-fill: gray(46);
+  section-open-fill: gray(48);
+  section-open-hover-fill: gray(54);
+  card-border: gray(75);
   text: #cdcdcd;
 
   /* 間と大きさ */

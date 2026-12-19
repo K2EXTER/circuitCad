@@ -355,6 +355,9 @@ mod tests {
         assert_eq!(c("warn"), crate::theme::WARN);
         assert_eq!(c("ok"), crate::theme::OK);
         assert_eq!(sheet::numbers(&t["row-gap"]), vec![crate::theme::ROW_GAP]);
+        // the grey levels the widgets fall back to (`widgets.rs`: `section_fill`, `card_border`)
+        let level = |k: &str| t[k].trim().strip_prefix("gray(").and_then(|v| v.strip_suffix(')')).and_then(|v| v.parse::<u8>().ok());
+        assert_eq!(["section-fill", "section-hover-fill", "section-open-fill", "section-open-hover-fill", "card-border"].map(level), [38, 46, 48, 54, 75].map(Some));
         assert_eq!(sheet::numbers(&t["indent"]), vec![crate::theme::INDENT]);
     }
 

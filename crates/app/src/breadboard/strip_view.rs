@@ -863,7 +863,7 @@ impl BreadboardView {
                     let w = ui.min_rect().width();
                     ui.scope(|ui| {
                         ui.set_max_width(w);
-                        ui.add(egui::Label::new(egui::RichText::new(i18n::trf!("{hidden} 個を隠し中")).small().color(Color32::from_rgb(170, 90, 0))).wrap())
+                        ui.add(egui::Label::new(egui::RichText::new(i18n::trf!("{hidden} 個を隠し中")).small().color(crate::theme::warn())).wrap())
                             .on_hover_text(i18n::tr("隠している部品や線があります。開くと、どれかが分かります"));
                     });
                 }

@@ -408,6 +408,8 @@ impl App {
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         self.frame(ui, frame);
+        // the widgets drawn this frame, for the inspector's pick (their kinds and texts are known only at the end of a frame)
+        self.inspector.end_frame(ui.ctx());
         // the window as shapes for Figma, once everything of this frame is painted. AccessKit's tree of the widgets (their nesting)
         // is made only while it is on, from the start of a frame: on for one frame, the SVG written at its end, then off again
         if self.ui_svg_now.is_some() && !self.ui_svg_tree {

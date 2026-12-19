@@ -177,7 +177,7 @@ impl BoardEditor {
                                 match w.thinnest {
                                     None => ui.label(need).on_hover_text(i18n::tr("まだ配線がありません")),
                                     Some(t) if w.too_thin() => ui.colored_label(crate::theme::error(), format!("{need} ✖")).on_hover_text(i18n::trf!("今のいちばん細い配線は {t:.2} mm で、足りません")),
-                                    Some(t) => ui.colored_label(Color32::from_rgb(90, 190, 110), format!("{need} ✔")).on_hover_text(i18n::trf!("今のいちばん細い配線は {t:.2} mm で、足りています")),
+                                    Some(t) => ui.colored_label(crate::theme::ok(), format!("{need} ✔")).on_hover_text(i18n::trf!("今のいちばん細い配線は {t:.2} mm で、足りています")),
                                 };
                             }
                             None => {

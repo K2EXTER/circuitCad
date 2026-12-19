@@ -560,7 +560,7 @@ fn terminal(ui: &mut egui::Ui, refdes: &str, serial: &str, baud: u32, height: f3
     let mut clear = false;
     egui::Frame::NONE.fill(BG).stroke(egui::Stroke::new(1.0, Color32::from_gray(70))).corner_radius(4.0).inner_margin(6.0).show(ui, |ui| {
         ui.horizontal(|ui| {
-            ui.label(egui::RichText::new("●").color(Color32::from_rgb(90, 200, 110)).small());
+            ui.label(egui::RichText::new("●").color(crate::theme::ok()).small());
             ui.label(egui::RichText::new(i18n::trf!("シリアルモニタ  {baud} bps")).monospace().small().color(DIM))
                 .on_hover_text(i18n::tr("スケッチの Serial.print / println が送った文字です (速さはスケッチの Serial.begin のもの)。ホイールで前の行に戻れます。新しい行が来ると下に付いていきます"));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

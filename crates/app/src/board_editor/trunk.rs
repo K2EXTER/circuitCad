@@ -93,10 +93,10 @@ impl BoardEditor {
         ui.small(i18n::tr("近くに別のネットがあって、間隔が足りなくなるときは、引かずに理由を出します"));
         match &self.trunk_note {
             Some(Ok(m)) => {
-                ui.colored_label(Color32::from_rgb(110, 200, 130), m.as_str());
+                ui.colored_label(crate::theme::ok(), m.as_str());
             }
             Some(Err(m)) => {
-                ui.colored_label(Color32::from_rgb(255, 130, 100), m.as_str());
+                ui.colored_label(crate::theme::error(), m.as_str());
             }
             None => {}
         }

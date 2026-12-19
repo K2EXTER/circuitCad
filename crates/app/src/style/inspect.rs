@@ -1,5 +1,7 @@
 //! 「見た目の調査」(F12): the browser's "inspect element" for the style sheet. 「画面から選ぶ」 (or Ctrl+Shift+C) and a click on the
-//! screen picks the innermost marked scope there (`dom.rs`); the window shows its chain, where the code marked it, the rules that
+//! screen picks what is there, on the top layer: the smallest of the marked scopes (`dom.rs`) and of all egui's widgets of the frame
+//! (their rectangles from egui, their kind and text from AccessKit, which is on while the inspector is open). An unmarked widget is
+//! shown with the scope it is in: the rules and the code line are that scope's, and a value added goes to it. The window shows its chain, where the code marked it, the rules that
 //! apply with each value, and changes a value in place in the file (`sheet::set_value`), or adds one (`sheet::add_declaration`). The
 //! tab 「画面全体」 edits the tokens (`:root`). A change is written and put in use at once (`save_text`).
 
@@ -19,10 +21,15 @@ pub struct Inspector {
     pub open: bool,
     picking: bool,
     tab: Tab,
-    /// The chain of the scope picked and where it was marked.
-    picked: Option<(Vec<El>, String)>,
+    picked: Option<Picked>,
     /// The scopes of the last frame (`dom::begin_frame`).
     nodes: Vec<dom::Node>,
+    /// egui's widgets of the last frame, while picking (`end_frame`).
+    widgets: Vec<Widget>,
+    /// The layers back to front, as the last frame ended (the one on top wins a pick).
+    layers: Vec<egui::LayerId>,
+    /// AccessKit was turned on by the inspector (and was off before: turned off again when it closes).
+    accesskit: Option<bool>,
     /// The new declaration: which property, on which selector (an index into `selectors`), with what value.
     add_prop: usize,
     add_on: usize,
@@ -31,12 +38,80 @@ pub struct Inspector {
     typing: Option<(String, String)>,
     /// `--inspect SELECTOR`: pick the first scope whose chain ends so, once one is drawn.
     pub pick_when_drawn: Option<String>,
+    /// `--inspect-pick X Y`: pick what is there once the widgets are known (screenshots of an unmarked widget).
+    pub pick_at: Option<egui::Pos2>,
+    /// Where the picked one was, outlined while the window is open.
+    picked_rect: Option<egui::Rect>,
     msg: String,
 }
 
-/// The scope under `pos`: the smallest marked rectangle there.
-fn under(nodes: &[dom::Node], pos: egui::Pos2) -> Option<&dom::Node> {
-    nodes.iter().filter(|n| n.rect.contains(pos)).min_by(|a, b| a.rect.area().total_cmp(&b.rect.area()))
+/// What was picked: where it is (`chain`, the last element the widget itself when it has no mark), the scope whose rules apply to it
+/// (`rules`: the whole chain for a marked scope, the chain of the scope it is in for an unmarked widget), and the code line.
+#[derive(Clone, Debug, PartialEq)]
+struct Picked {
+    chain: Vec<El>,
+    rules: Vec<El>,
+    at: String,
+    /// An unmarked widget: its kind and text (「ボタン: 計算」) and size.
+    widget: Option<(String, egui::Vec2)>,
+}
+
+/// One of egui's widgets of a frame.
+#[derive(Clone, Debug)]
+struct Widget {
+    rect: egui::Rect,
+    layer: egui::LayerId,
+    /// The kind in a selector (`button`) and its name with its text (「ボタン: 計算」).
+    kind: &'static str,
+    name: String,
+}
+
+/// The kind of an AccessKit role in a selector, and in Japanese; `None` for the containers (the scopes stand for those).
+fn role_kind(role: egui::accesskit::Role) -> Option<(&'static str, &'static str)> {
+    use egui::accesskit::Role as R;
+    Some(match role {
+        R::Button | R::DefaultButton => ("button", "ボタン"),
+        R::CheckBox => ("checkbox", "チェックボックス"),
+        R::RadioButton => ("radio", "ラジオボタン"),
+        R::Label => ("text", "文字"),
+        R::Link => ("link", "リンク"),
+        R::TextInput | R::MultilineTextInput | R::SearchInput => ("input", "入力欄"),
+        R::SpinButton => ("number", "数値"),
+        R::Slider => ("slider", "スライダー"),
+        R::ComboBox => ("select", "選択"),
+        R::Tab => ("tab", "タブ"),
+        R::Image => ("image", "画像"),
+        R::ProgressIndicator => ("progress", "進み具合"),
+        R::MenuItem => ("menuitem", "メニューの項目"),
+        _ => return None,
+    })
+}
+
+fn place(at: &std::panic::Location<'static>) -> String {
+    format!("{}:{}", at.file(), at.line())
+}
+
+/// What is under `pos`: on the top layer that has something there (`layers` back to front), the smallest rectangle, a scope or a
+/// widget. A widget comes with the smallest scope around it on its layer.
+fn under(nodes: &[dom::Node], widgets: &[Widget], layers: &[egui::LayerId], pos: egui::Pos2) -> Option<(egui::Rect, Picked)> {
+    let rank = |l: &egui::LayerId| layers.iter().position(|x| x == l).map_or(-1, |i| i as i64);
+    let around = |rect: egui::Rect, layer: egui::LayerId| nodes.iter().filter(|n| n.layer == layer && n.rect.contains(rect.center())).min_by(|a, b| a.rect.area().total_cmp(&b.rect.area()));
+    let scope = nodes.iter().filter(|n| n.rect.contains(pos)).map(|n| (rank(&n.layer), n.rect, None, Some(n)));
+    let widget = widgets.iter().filter(|w| w.rect.contains(pos)).map(|w| (rank(&w.layer), w.rect, Some(w), around(w.rect, w.layer)));
+    let (_, rect, w, n) = scope.chain(widget).max_by(|a, b| a.0.cmp(&b.0).then(b.1.area().total_cmp(&a.1.area())))?;
+    let picked = match w {
+        None => {
+            let n = n?;
+            Picked { chain: n.chain.clone(), rules: n.chain.clone(), at: place(n.at), widget: None }
+        }
+        Some(w) => {
+            let mut chain = n.map(|n| n.chain.clone()).unwrap_or_default();
+            let rules = chain.clone();
+            chain.push(El { kind: w.kind.into(), ..Default::default() });
+            Picked { chain, rules, at: n.map(|n| place(n.at)).unwrap_or_default(), widget: Some((w.name.clone(), rect.size())) }
+        }
+    };
+    Some((rect, picked))
 }
 
 /// The selectors offered for a new declaration on the chain: the element alone, with its nearest named ancestor, and the whole chain.
@@ -65,8 +140,24 @@ impl Inspector {
             self.picking = true;
         }
         dom::RECORD.store(self.open, std::sync::atomic::Ordering::Relaxed);
+        // the kinds and texts of egui's widgets come from AccessKit: on while open (a screen reader's stays on after)
+        match (self.open, self.accesskit) {
+            (true, None) => {
+                self.accesskit = Some(ctx.accesskit_node_builder(egui::accesskit_root_id(), |_| ()).is_some());
+                ctx.enable_accesskit();
+            }
+            (true, Some(_)) => ctx.enable_accesskit(),
+            (false, Some(was_on)) => {
+                if !was_on {
+                    ctx.disable_accesskit();
+                }
+                self.accesskit = None;
+            }
+            (false, None) => {}
+        }
         if !self.open {
             self.picking = false;
+            self.widgets.clear();
             return None;
         }
         // the first frame with the inspector open has no scopes yet: keep the last list until one comes
@@ -77,14 +168,52 @@ impl Inspector {
         if let Some(want) = self.pick_when_drawn.clone()
             && let Some(n) = self.nodes.iter().find(|n| dom::chain_text(&n.chain).ends_with(&want))
         {
-            self.picked = Some((n.chain.clone(), format!("{}:{}", n.at.file(), n.at.line())));
+            self.picked = Some(Picked { chain: n.chain.clone(), rules: n.chain.clone(), at: place(n.at), widget: None });
+            self.picked_rect = Some(n.rect);
             self.pick_when_drawn = None;
         }
-        if self.picking {
+        if let Some(pos) = self.pick_at {
+            self.picking = true;
+            if !self.widgets.is_empty()
+                && let Some((rect, picked)) = under(&self.nodes, &self.widgets, &self.layers, pos)
+            {
+                (self.picked, self.picked_rect, self.picking, self.pick_at) = (Some(picked), Some(rect), false, None);
+            }
+        }
+        if self.picking && self.pick_at.is_none() {
             self.pick_overlay(ctx);
+        } else if let Some(rect) = self.picked_rect.filter(|_| self.tab == Tab::Picked) {
+            ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("style_picked"))).rect_stroke(rect, 2.0, egui::Stroke::new(2.0, crate::theme::info()), egui::StrokeKind::Outside);
         }
         self.window(ctx);
         (!self.msg.is_empty()).then(|| std::mem::take(&mut self.msg))
+    }
+
+    /// At the end of a frame, while picking: egui's widgets of the frame with their kinds and texts, and the order of the layers.
+    pub fn end_frame(&mut self, ctx: &egui::Context) {
+        if !self.open || !self.picking {
+            return;
+        }
+        let skip = [egui::Id::new("style_pick"), egui::Id::new("style_inspector"), egui::Id::new("style_picked")];
+        let rects: Vec<(egui::LayerId, egui::Rect, egui::Id, egui::Sense)> =
+            ctx.viewport(|v| v.this_pass.widgets.layers().filter(|(l, _)| !skip.contains(&l.id)).flat_map(|(l, ws)| ws.iter().map(move |w| (*l, w.rect, w.id, w.sense))).collect());
+        self.widgets = rects
+            .into_iter()
+            .filter(|(_, r, _, _)| r.is_positive())
+            .filter_map(|(layer, rect, id, sense)| {
+                let (role, text) = ctx.accesskit_node_builder(id, |n| (n.role(), n.label().or(n.value()).map(str::to_owned)))?;
+                // a target drawn by the code itself (a tile of the parts list, the canvas) has no role but takes clicks or drags
+                let (kind, ja) = role_kind(role).or_else(|| (sense.senses_click() || sense.senses_drag()).then_some(("area", "クリックできる所")))?;
+                let text = text.map(|t| t.split_whitespace().collect::<Vec<_>>().join(" ")).filter(|t| !t.is_empty());
+                let name = match text {
+                    Some(t) if t.chars().count() > 24 => format!("{ja}: {}…", t.chars().take(24).collect::<String>()),
+                    Some(t) => format!("{ja}: {t}"),
+                    None => ja.to_string(),
+                };
+                Some(Widget { rect, layer, kind, name })
+            })
+            .collect();
+        self.layers = ctx.memory(|m| m.layer_ids().collect());
     }
 
     fn pick_overlay(&mut self, ctx: &egui::Context) {
@@ -97,17 +226,21 @@ impl Inspector {
             let resp = ui.allocate_response(screen.size(), egui::Sense::click());
             let painter = ui.painter();
             let Some(pos) = resp.hover_pos() else { return };
-            if let Some(n) = under(&self.nodes, pos) {
+            if let Some((rect, picked)) = under(&self.nodes, &self.widgets, &self.layers, pos) {
                 let accent = super::color("accent", crate::theme::ACCENT);
-                painter.rect_filled(n.rect, 2.0, accent.gamma_multiply(0.25));
-                painter.rect_stroke(n.rect, 2.0, egui::Stroke::new(2.0, crate::theme::info()), egui::StrokeKind::Outside);
-                let label = dom::chain_text(&n.chain);
-                let at = egui::pos2(n.rect.left(), (n.rect.top() - 18.0).max(screen.top()));
+                painter.rect_filled(rect, 2.0, accent.gamma_multiply(0.25));
+                painter.rect_stroke(rect, 2.0, egui::Stroke::new(2.0, crate::theme::info()), egui::StrokeKind::Outside);
+                let label = match &picked.widget {
+                    Some((name, _)) => format!("{name}   ({})", dom::chain_text(&picked.rules)),
+                    None => dom::chain_text(&picked.chain),
+                };
+                let at = egui::pos2(rect.left(), (rect.top() - 18.0).max(screen.top()));
                 let g = painter.layout_no_wrap(label, egui::FontId::proportional(12.0), egui::Color32::WHITE);
                 painter.rect_filled(egui::Rect::from_min_size(at, g.size()).expand(3.0), 3.0, egui::Color32::from_black_alpha(220));
                 painter.galley(at, g, egui::Color32::WHITE);
                 if resp.clicked() {
-                    self.picked = Some((n.chain.clone(), format!("{}:{}", n.at.file(), n.at.line())));
+                    self.picked = Some(picked);
+                    self.picked_rect = Some(rect);
                     self.tab = Tab::Picked;
                     self.picking = false;
                     self.add_on = 0;
@@ -118,7 +251,7 @@ impl Inspector {
 
     fn window(&mut self, ctx: &egui::Context) {
         let mut open = self.open;
-        egui::Window::new(i18n::tr("見た目の調査")).open(&mut open).default_width(420.0).default_pos(egui::pos2(ctx.content_rect().right() - 460.0, 60.0)).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("見た目の調査")).id(egui::Id::new("style_inspector")).open(&mut open).default_width(420.0).max_width(520.0).default_pos(egui::pos2(ctx.content_rect().right() - 460.0, 60.0)).show(ctx, |ui| {
             let file = super::live_file();
             ui.horizontal(|ui| {
                 ui.label(i18n::tr("表"));
@@ -146,14 +279,20 @@ impl Inspector {
 
     fn picked_tab(&mut self, ui: &mut egui::Ui, sheet: &Sheet) {
         let label = if self.picking { i18n::tr("画面の部品をクリック… (Esc でやめる)") } else { i18n::tr("画面から選ぶ") };
-        if ui.selectable_label(self.picking, label).on_hover_text(i18n::tr("押してから画面の部品をクリックすると、その部品に当てはまる行が出ます (Ctrl+Shift+C でも)。印の付いた範囲と部品が選べます")).clicked() {
+        if ui.selectable_label(self.picking, label).on_hover_text(i18n::tr("押してから画面の部品をクリックすると、その部品に当てはまる行が出ます (Ctrl+Shift+C でも)。いちばん上の窓の、いちばん小さい部品か範囲が選ばれます")).clicked() {
             self.picking = !self.picking;
         }
-        let Some((chain, at)) = self.picked.clone() else {
-            ui.weak(i18n::tr("まだ選んでいません。印の付いたもの: パネル・主な操作のボタン・見出し・折りたたみの区切り・並んだ切り替え・タブ"));
+        let Some(picked) = self.picked.clone() else {
+            ui.weak(i18n::tr("まだ選んでいません。どの部品でも選べます。表で名前の付いた範囲: パネル・主な操作のボタン・見出し・折りたたみの区切り・並んだ切り替え・タブ"));
             return;
         };
+        let (chain, at) = (picked.rules.clone(), picked.at.clone());
         egui::Grid::new("style_picked").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+            if let Some((name, size)) = &picked.widget {
+                ui.label(i18n::tr("部品"));
+                ui.label(format!("{name}  ({:.0} × {:.0})", size.x, size.y));
+                ui.end_row();
+            }
             ui.label(i18n::tr("場所"));
             ui.add(egui::Label::new(egui::RichText::new(dom::chain_text(&chain)).monospace()).wrap());
             ui.end_row();
@@ -166,6 +305,9 @@ impl Inspector {
             });
             ui.end_row();
         });
+        if picked.widget.is_some() {
+            ui.add(egui::Label::new(egui::RichText::new(i18n::tr("表で名前の付いていない部品です。下の行と値は、入っている範囲 (場所) のもので、その中の部品全部に効きます")).weak()).wrap());
+        }
         ui.add_space(crate::theme::SPACE_S);
         let rules = sheet.matching(&chain);
         let applied = sheet.applied(&chain);
@@ -322,9 +464,20 @@ mod tests {
         let chain: Vec<El> = ["window", "panel#schematic", "section", "button.primary"].iter().map(|s| El::parse(s)).collect();
         assert_eq!(selectors(&chain), vec!["button.primary", "panel#schematic button.primary", "window panel#schematic section button.primary"]);
         let r = |x: f32, y: f32, w: f32| egui::Rect::from_min_size(egui::pos2(x, y), egui::vec2(w, w));
-        let node = |rect| dom::Node { chain: vec![], rect, at: std::panic::Location::caller() };
-        let nodes = [node(r(0.0, 0.0, 100.0)), node(r(10.0, 10.0, 20.0))];
-        assert_eq!(under(&nodes, egui::pos2(15.0, 15.0)).map(|n| n.rect.width()), Some(20.0), "the innermost");
-        assert_eq!(under(&nodes, egui::pos2(50.0, 50.0)).map(|n| n.rect.width()), Some(100.0));
+        let node = |rect, chain| dom::Node { chain, rect, layer: egui::LayerId::background(), at: std::panic::Location::caller() };
+        let panel = || vec![El::parse("panel#left")];
+        let nodes = [node(r(0.0, 0.0, 100.0), panel()), node(r(10.0, 10.0, 20.0), vec![El::parse("panel#left"), El::parse("button.primary")])];
+        let width = |pos| under(&nodes, &[], &[], pos).map(|(rect, _)| rect.width());
+        assert_eq!(width(egui::pos2(15.0, 15.0)), Some(20.0), "the innermost");
+        assert_eq!(width(egui::pos2(50.0, 50.0)), Some(100.0));
+        // an unmarked widget: picked with the panel it is in, whose rules apply to it
+        let window = egui::LayerId::new(egui::Order::Middle, egui::Id::new("w"));
+        let w = |rect, layer| Widget { rect, layer, kind: "checkbox", name: "チェックボックス: 前回".into() };
+        let (rect, p) = under(&nodes, &[w(r(60.0, 60.0, 10.0), egui::LayerId::background())], &[], egui::pos2(65.0, 65.0)).unwrap();
+        assert_eq!((rect.width(), dom::chain_text(&p.chain), dom::chain_text(&p.rules)), (10.0, "panel#left checkbox".to_string(), "panel#left".to_string()));
+        assert_eq!(p.widget.map(|(n, _)| n).as_deref(), Some("チェックボックス: 前回"));
+        // a window over the panel wins, though larger
+        let (rect, _) = under(&nodes, &[w(r(0.0, 0.0, 90.0), window)], &[egui::LayerId::background(), window], egui::pos2(15.0, 15.0)).unwrap();
+        assert_eq!(rect.width(), 90.0);
     }
 }

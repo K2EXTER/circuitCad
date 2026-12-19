@@ -92,8 +92,6 @@ pub fn take_specs(sheet: &mut serde_json::Value) -> Vec<SpecItem> {
     taken.and_then(|v| v.as_array().map(|a| a.iter().filter_map(SpecItem::from_json).collect())).unwrap_or_default()
 }
 
-const PASS: Color32 = Color32::from_rgb(90, 190, 110);
-const FAIL: Color32 = crate::theme::ERROR;
 
 impl SchEditor {
     /// The range typed in the first row of the table on the node a variation run measures (DC voltage rows, or -3 dB rows when
@@ -309,9 +307,9 @@ impl SchEditor {
             let (text, col) = if judged == 0 {
                 ("まだ判定できる項目がありません (解析を実行してください)".to_string(), Color32::from_gray(160))
             } else if passed == judged {
-                (format!("合格 {passed} / {judged}"), PASS)
+                (format!("合格 {passed} / {judged}"), crate::theme::ok())
             } else {
-                (format!("合格 {passed} / {judged}  (× が {} 件)", judged - passed), FAIL)
+                (format!("合格 {passed} / {judged}  (× が {} 件)", judged - passed), crate::theme::error())
             };
             ui.label(egui::RichText::new(text).strong().color(col));
         }
@@ -321,9 +319,9 @@ impl SchEditor {
             ui.separator();
             ui.horizontal(|ui| {
                 let mark = match ev.pass {
-                    Some(true) => egui::RichText::new("✓").color(PASS).strong(),
-                    Some(false) => egui::RichText::new("×").color(FAIL).strong(),
-                    None => egui::RichText::new("—").color(Color32::from_gray(140)),
+                    Some(true) => egui::RichText::new("✓").color(crate::theme::ok()).strong(),
+                    Some(false) => egui::RichText::new("×").color(crate::theme::error()).strong(),
+                    None => egui::RichText::new("—").color(ui.visuals().weak_text_color()),
                 };
                 ui.label(mark);
                 egui::ComboBox::from_id_salt(("spec_kind", i))
@@ -374,10 +372,10 @@ impl SchEditor {
             });
             let detail = match (ev.value, ev.pass) {
                 // a worst-case row shows the whole range it judged, pass or fail
-                _ if row.spec.kind.is_worst() => egui::RichText::new(format!("  {}", ev.note)).color(match ev.pass { Some(true) => PASS, Some(false) => FAIL, None => Color32::from_gray(150) }),
-                (Some(v), Some(true)) => egui::RichText::new(i18n::trf!("  測った値 {}", eng(v, row.spec.kind.unit()))).color(PASS),
-                (Some(v), _) => egui::RichText::new(i18n::trf!("  測った値 {}  ({})", eng(v, row.spec.kind.unit()), ev.note)).color(FAIL),
-                (None, _) => egui::RichText::new(format!("  {}", ev.note)).color(Color32::from_gray(150)),
+                _ if row.spec.kind.is_worst() => egui::RichText::new(format!("  {}", ev.note)).color(match ev.pass { Some(true) => crate::theme::ok(), Some(false) => crate::theme::error(), None => ui.visuals().weak_text_color() }),
+                (Some(v), Some(true)) => egui::RichText::new(i18n::trf!("  測った値 {}", eng(v, row.spec.kind.unit()))).color(crate::theme::ok()),
+                (Some(v), _) => egui::RichText::new(i18n::trf!("  測った値 {}  ({})", eng(v, row.spec.kind.unit()), ev.note)).color(crate::theme::error()),
+                (None, _) => egui::RichText::new(format!("  {}", ev.note)).color(ui.visuals().weak_text_color()),
             };
             ui.small(detail);
             // the bench measurement, compared with the simulated value above
@@ -391,10 +389,10 @@ impl SchEditor {
             if !row.measured.trim().is_empty() {
                 match (split_readings(&row.measured, parse_value), ev.value) {
                     (None, _) => {
-                        ui.small(egui::RichText::new(i18n::tr("  実測の数字を読めません (4.93、50m、1k のように書きます。何枚かはカンマで区切ります)")).color(FAIL));
+                        ui.small(egui::RichText::new(i18n::tr("  実測の数字を読めません (4.93、50m、1k のように書きます。何枚かはカンマで区切ります)")).color(crate::theme::error()));
                     }
                     (Some(_), None) => {
-                        ui.small(egui::RichText::new(i18n::tr("  シミュレーションの値が出ると、比べられます (解析を実行してください)")).color(Color32::from_gray(150)));
+                        ui.small(egui::RichText::new(i18n::tr("  シミュレーションの値が出ると、比べられます (解析を実行してください)")).color(ui.visuals().weak_text_color()));
                     }
                     (Some(ms), Some(sim)) => {
                         // a range of almost nothing: the value is set by parts the model does not vary (an IC, a diode), so
@@ -404,9 +402,9 @@ impl SchEditor {
                         let Some(r) = compare_readings(row.spec.kind, sim, &ms, tol) else { continue };
                         let unit = row.spec.kind.unit();
                         let (what, col) = match r.level {
-                            Agreement::Close => ("よく合っています", PASS),
+                            Agreement::Close => ("よく合っています", crate::theme::ok()),
                             Agreement::Some => ("少し差があります", Color32::from_rgb(230, 170, 40)),
-                            Agreement::Far => ("大きく違います", FAIL),
+                            Agreement::Far => ("大きく違います", crate::theme::error()),
                         };
                         let c = if ms.len() == 1 { r.each[0].clone() } else { compare_measured_in(row.spec.kind, sim, r.mean, tol) };
                         let pct = c.rel.map(|x| format!(" ({:+.1}%)", x * 100.0)).unwrap_or_default();

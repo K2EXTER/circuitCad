@@ -111,7 +111,7 @@ impl BoardEditor {
     fn things_rows(&mut self, ui: &mut egui::Ui) {
         use crate::icons::{icon_label, icon_switch, Icon};
         let head = |ui: &mut egui::Ui, text: &str| {
-            ui.label(egui::RichText::new(i18n::tr_dyn(text)).small().color(Color32::from_rgb(85, 100, 115)));
+            ui.label(egui::RichText::new(i18n::tr_dyn(text)).small().color(ui.visuals().weak_text_color()));
         };
         let before = self.pick;
         head(ui, "基板の物");
@@ -237,7 +237,7 @@ impl BoardEditor {
                     let w = ui.min_rect().width();
                     ui.scope(|ui| {
                         ui.set_max_width(w);
-                        ui.add(egui::Label::new(egui::RichText::new(s).small().color(Color32::from_rgb(170, 90, 0))).wrap())
+                        ui.add(egui::Label::new(egui::RichText::new(s).small().color(crate::theme::warn())).wrap())
                             .on_hover_text(i18n::tr("隠している物やロックしている物があります。開くと、どれかが分かります"));
                     });
                 }

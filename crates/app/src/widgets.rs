@@ -96,6 +96,23 @@ pub fn heading_inline(ui: &mut egui::Ui, text: impl Into<String>) -> egui::Respo
     })
 }
 
+/// The band of a folded group (`section_header`, `band_header`): its fill, closed or open, with the pointer on it or not (style sheet
+/// tokens `section-fill`, `section-hover-fill`, `section-open-fill`, `section-open-hover-fill`).
+fn section_fill(open: bool, hovered: bool) -> egui::Color32 {
+    let (token, level) = match (open, hovered) {
+        (true, false) => ("section-open-fill", 48),
+        (true, true) => ("section-open-hover-fill", 54),
+        (false, false) => ("section-fill", 38),
+        (false, true) => ("section-hover-fill", 46),
+    };
+    crate::style::color(token, crate::theme::gray(level))
+}
+
+/// The edge of a card and of an open group's box (token `card-border`).
+fn card_border() -> egui::Color32 {
+    crate::style::color("card-border", crate::theme::gray(75))
+}
+
 /// The gap between two groups of controls in a side panel: close controls sit 4 px apart, groups 12 px, with a faint line between.
 pub fn group_gap(ui: &mut egui::Ui) {
     ui.add_space(crate::theme::SPACE_S);
@@ -143,12 +160,7 @@ pub fn band_header<R>(
     let band = egui::Rect::from_x_y_ranges(ui.max_rect().x_range(), rows).expand2(egui::vec2(0.0, 1.0));
     let band = if joined { egui::Rect::from_min_max(band.min, egui::pos2(band.max.x, rows.max)) } else { band };
     let hit = ui.interact(egui::Rect::from_x_y_ranges(ui.max_rect().x_range(), rows), ui.id().with(("band_header", id)), egui::Sense::click());
-    let fill = crate::theme::gray(match (open, hit.hovered()) {
-        (true, false) => 48,
-        (true, true) => 54,
-        (false, false) => 38,
-        (false, true) => 46,
-    });
+    let fill = section_fill(open, hit.hovered());
     let hit = hit.on_hover_cursor(egui::CursorIcon::PointingHand);
     let low = if joined { 0 } else { 4 };
     let corners = egui::CornerRadius { nw: 4, ne: 4, sw: low, se: low };
@@ -156,7 +168,7 @@ pub fn band_header<R>(
     // a border round the band and the contents under it (they read as one card)
     if let (true, Some(body)) = (joined, &r.body_response) {
         let card = egui::Rect::from_min_max(band.min, egui::pos2(band.max.x, body.rect.bottom()));
-        ui.painter().rect_stroke(card, 4, egui::Stroke::new(1.0, crate::theme::gray(75)), egui::StrokeKind::Inside);
+        ui.painter().rect_stroke(card, 4, egui::Stroke::new(1.0, card_border()), egui::StrokeKind::Inside);
     }
     (r, hit.clicked())
 }
@@ -182,16 +194,11 @@ fn section_band<R>(ui: &mut egui::Ui, id: egui::Id, default_open: bool, title: &
     let mut state = egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, default_open);
     let open = state.is_open();
     let (row, hit) = ui.allocate_exact_size(egui::vec2(ui.available_width(), ui.spacing().interact_size.y), egui::Sense::click());
-    let gray = match (open, hit.hovered()) {
-        (true, false) => 48,
-        (true, true) => 54,
-        (false, false) => 38,
-        (false, true) => 46,
-    };
+    let fill = section_fill(open, hit.hovered());
     // an open section's band joins the box under it: square at the bottom, no air below
     let low = if open { 0 } else { 4 };
     let band = if open { row.expand2(egui::vec2(0.0, 0.0)) } else { row.expand2(egui::vec2(0.0, 1.0)) };
-    ui.painter().rect_filled(band, egui::CornerRadius { nw: 4, ne: 4, sw: low, se: low }, crate::theme::gray(gray));
+    ui.painter().rect_filled(band, egui::CornerRadius { nw: 4, ne: 4, sw: low, se: low }, fill);
     // the fold arrow turns from pointing right to pointing down as the section opens
     let colour = if open { ui.visuals().strong_text_color() } else { ui.visuals().text_color() };
     let spin = egui::emath::Rot2::from_angle(state.openness(ui.ctx()) * std::f32::consts::FRAC_PI_2);
@@ -249,7 +256,7 @@ fn section_band<R>(ui: &mut egui::Ui, id: egui::Id, default_open: bool, title: &
         .inner;
     if out.is_some() {
         let frame = egui::Rect::from_min_max(row.min, egui::pos2(row.max.x, bottom));
-        ui.painter().rect_stroke(frame, 4, egui::Stroke::new(1.0, crate::theme::gray(75)), egui::StrokeKind::Inside);
+        ui.painter().rect_stroke(frame, 4, egui::Stroke::new(1.0, card_border()), egui::StrokeKind::Inside);
     }
     if hit.clicked() {
         state.toggle(ui);
@@ -278,7 +285,7 @@ fn card_with_corners<R>(ui: &mut egui::Ui, corners: egui::CornerRadius, body: im
 
 fn card_frame<R>(ui: &mut egui::Ui, corners: egui::CornerRadius, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
     let framed = egui::Frame::new()
-        .stroke(egui::Stroke::new(1.0, crate::theme::gray(75)))
+        .stroke(egui::Stroke::new(1.0, card_border()))
         .corner_radius(corners)
         .inner_margin(egui::Margin::symmetric(6, 6))
         .show(ui, |ui| {

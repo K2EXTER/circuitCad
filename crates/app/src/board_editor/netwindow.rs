@@ -263,7 +263,7 @@ impl BoardEditor {
                                 ui.colored_label(crate::theme::error(), i18n::trf!("今の最も細い配線は {t:.2} mm で、足りません"));
                             }
                             Some(t) => {
-                                ui.colored_label(Color32::from_rgb(90, 190, 110), i18n::trf!("今の最も細い配線は {t:.2} mm で、足ります ✔"));
+                                ui.colored_label(crate::theme::ok(), i18n::trf!("今の最も細い配線は {t:.2} mm で、足ります ✔"));
                             }
                         }
                         ui.horizontal_wrapped(|ui| {
@@ -313,7 +313,7 @@ impl BoardEditor {
                             }
                             if let Some(r) = rec {
                                 if v + 1e-9 >= r {
-                                    ui.colored_label(Color32::from_rgb(90, 190, 110), i18n::trf!("推奨 {r:.2} mm 以上で、足ります ✔"));
+                                    ui.colored_label(crate::theme::ok(), i18n::trf!("推奨 {r:.2} mm 以上で、足ります ✔"));
                                 } else {
                                     ui.horizontal(|ui| {
                                         ui.colored_label(crate::theme::error(), i18n::trf!("推奨 {r:.2} mm に足りません"));

@@ -17,6 +17,7 @@ const TAG: &str = "ccad-style";
 pub struct Node {
     pub chain: Vec<El>,
     pub rect: Rect,
+    pub layer: egui::LayerId,
     /// Where the code marked it (`file:line`).
     pub at: &'static Location<'static>,
 }
@@ -79,7 +80,7 @@ pub fn scope<R>(ui: &mut egui::Ui, what: &str, body: impl FnOnce(&mut egui::Ui) 
         }
     });
     if RECORD.load(Ordering::Relaxed) {
-        NODES.lock().unwrap_or_else(|e| e.into_inner()).push(Node { chain, rect: inner.response.rect, at });
+        NODES.lock().unwrap_or_else(|e| e.into_inner()).push(Node { chain, rect: inner.response.rect, layer: ui.layer_id(), at });
     }
     inner.inner
 }

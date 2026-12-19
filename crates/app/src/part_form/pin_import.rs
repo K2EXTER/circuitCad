@@ -123,7 +123,7 @@ impl TablePanel {
     pub fn ui(&mut self, ui: &mut egui::Ui, current: &[(String, String)]) -> Action {
         let mut action = Action::None;
         if self.table.columns == 0 {
-            ui.colored_label(egui::Color32::from_rgb(230, 80, 70), i18n::tr("囲んだ中に文字がありませんでした。表をもう一度、ドラッグで囲んでください (画像の表は読めません)"));
+            ui.colored_label(crate::theme::error(), i18n::tr("囲んだ中に文字がありませんでした。表をもう一度、ドラッグで囲んでください (画像の表は読めません)"));
             if ui.button(i18n::tr("閉じる")).clicked() {
                 action = Action::Cancel;
             }
@@ -151,7 +151,7 @@ impl TablePanel {
         }
         if self.as_drawing {
         } else if !self.guessed {
-            ui.colored_label(egui::Color32::from_rgb(230, 160, 60), i18n::tr("ピン番号の列が見つかりませんでした。下で、番号の列と名前の列を選んでください"));
+            ui.colored_label(crate::theme::warn(), i18n::tr("ピン番号の列が見つかりませんでした。下で、番号の列と名前の列を選んでください"));
         }
         let labels: Vec<String> = (0..self.table.columns).map(|c| self.column_label(c)).collect();
         let (mut num, mut name) = (self.num_col, self.name_col);
@@ -222,9 +222,9 @@ impl TablePanel {
         }
         let c = datasheet::compare_pins(current, &table_pins);
         if c.diffs.is_empty() {
-            ui.colored_label(egui::Color32::from_rgb(90, 190, 120), i18n::trf!("いまのピン表と比べると、{} 本すべて一致しています", c.same));
+            ui.colored_label(crate::theme::ok(), i18n::trf!("いまのピン表と比べると、{} 本すべて一致しています", c.same));
         } else {
-            ui.colored_label(egui::Color32::from_rgb(230, 160, 60), i18n::trf!("いまのピン表と比べると、一致 {} 本、食い違い {} 件", c.same, c.diffs.len()));
+            ui.colored_label(crate::theme::warn(), i18n::trf!("いまのピン表と比べると、一致 {} 本、食い違い {} 件", c.same, c.diffs.len()));
         }
     }
 }

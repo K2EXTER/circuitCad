@@ -128,6 +128,13 @@ pub(super) fn windows(app: &mut App, a: &Args) {
         app.inspector.open = true;
         app.inspector.pick_when_drawn = a.after("--inspect").map(str::to_string);
     }
+    // `--inspect-pick X Y`: the inspector open with what is at that point (in points) picked
+    if let Some([x, y]) = a.vals::<2>("--inspect-pick")
+        && let (Ok(x), Ok(y)) = (x.parse::<f32>(), y.parse::<f32>())
+    {
+        app.inspector.open = true;
+        app.inspector.pick_at = Some(egui::pos2(x, y));
+    }
     // `--ui-svg FILE`: the window as an SVG of shapes for Figma (ui_svg.rs), written with the screenshot (next to it when none is asked)
     if let Some(p) = a.val("--ui-svg") {
         app.ui_svg_at_shot = Some(p.into());

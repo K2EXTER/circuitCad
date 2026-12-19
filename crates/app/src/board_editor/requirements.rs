@@ -178,7 +178,7 @@ impl BoardEditor {
                         ui.colored_label(crate::theme::error(), "✖").on_hover_text(i18n::tr("基板に届いていません。ネットのパッドが基板にない、部品を取り込んでいない、などが考えられます。名前を確かめて、回路図から取り込み直してください"));
                     }
                     ui.label(format!("{kind}「{name}」")).on_hover_text(if why.trim().is_empty() { i18n::tr("(理由が書かれていません)") } else { why });
-                    ui.label(egui::RichText::new(what).small().color(Color32::GRAY));
+                    ui.label(egui::RichText::new(what).small().color(ui.visuals().weak_text_color()));
                 });
             }
             if ui.button(i18n::tr("回路図で表を開く")).on_hover_text(i18n::tr("表は回路図の側で直します (基板と回路図で食い違わないように、ここは見るだけです)。直すと基板に自動で取り込まれます")).clicked() {
@@ -250,7 +250,7 @@ impl BoardEditor {
             });
         }
         for note in &self.group_notes {
-            ui.label(egui::RichText::new(i18n::trf!("配置: {note}")).small().color(Color32::GRAY)).on_hover_text(i18n::tr("自動配置のとき、組の部品のうち、コピー (同じ形の繰り返し) や IC のブロックにまとまっている部品は、組の塊に入れられません。その部品は、組の上限を距離のコストで守る形になります"));
+            ui.label(egui::RichText::new(i18n::trf!("配置: {note}")).small().color(ui.visuals().weak_text_color())).on_hover_text(i18n::tr("自動配置のとき、組の部品のうち、コピー (同じ形の繰り返し) や IC のブロックにまとまっている部品は、組の塊に入れられません。その部品は、組の上限を距離のコストで守る形になります"));
         }
         if !rep.missing.is_empty() {
             ui.label(i18n::trf!("基板にない名前: {} 件", rep.missing.len())).on_hover_text(i18n::trf!("表にあるが、基板に部品・パッドがないもの (回路図から取り込み直すと消えることがあります): {}", rep.missing.join("、")));
