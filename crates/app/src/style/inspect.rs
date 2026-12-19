@@ -445,6 +445,11 @@ impl Inspector {
                     self.write(ui.ctx(), sheet::set_value(&sheet.text, &d.span, &text));
                 }
             }
+            // out of the sheet (↶ brings it back)
+            if ui.small_button("×").on_hover_text(i18n::tr("この値を表から消します。消すと、もっと広く当てはまる行の値か、既定の値に戻ります (「元に戻す」で戻せます)")).clicked() {
+                self.typing = None;
+                self.write(ui.ctx(), sheet::remove_declaration(&sheet.text, &d.span));
+            }
         });
     }
 
@@ -572,9 +577,9 @@ impl Inspector {
         let mut again = y;
         ui.horizontal(|ui| {
             let none = (self.undo.is_empty()).then_some("この窓で変えた値はまだありません");
-            back |= crate::widgets::unless(ui, none, egui::Button::new(i18n::tr("↶ 元に戻す"))).on_hover_text(i18n::tr("この窓で変えた表を 1 つ前に戻します (窓の上で Ctrl+Z)。ドラッグ 1 回は 1 つ。表をエディタで直した分も、戻すと戻ります")).clicked();
+            back |= crate::widgets::unless(ui, none, egui::Button::new(i18n::tr("元に戻す"))).on_hover_text(i18n::tr("この窓で変えた表を 1 つ前に戻します (窓の上で Ctrl+Z)。ドラッグ 1 回は 1 つ。表をエディタで直した分も、戻すと戻ります")).clicked();
             let none = (self.redo.is_empty()).then_some("元に戻した変更はありません");
-            again |= crate::widgets::unless(ui, none, egui::Button::new(i18n::tr("↷ やり直す"))).on_hover_text(i18n::tr("元に戻した変更をもう一度 (窓の上で Ctrl+Y)")).clicked();
+            again |= crate::widgets::unless(ui, none, egui::Button::new(i18n::tr("やり直す"))).on_hover_text(i18n::tr("元に戻した変更をもう一度 (窓の上で Ctrl+Y)")).clicked();
         });
         if back {
             self.undo_step(ui.ctx());

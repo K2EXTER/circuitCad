@@ -307,6 +307,38 @@ pub fn add_declaration(text: &str, close: Option<usize>, selector: &str, prop: &
     }
 }
 
+/// The text without the declaration whose value is at `span`: `prop: value;` goes, with its line when nothing else is on it, and
+/// the whole rule when it was the rule's last (and no comment is left in it).
+pub fn remove_declaration(text: &str, span: &Range<usize>) -> String {
+    // back to the start of the declaration: just after the `;`, `{` or comment before it
+    let head = &text[..span.start];
+    let start = head.rfind([';', '{']).map_or(0, |i| i + 1).max(head.rfind("*/").map_or(0, |i| i + 2));
+    let tail = &text[span.end..];
+    let end = span.end + tail.find([';', '}']).map_or(tail.len(), |i| if tail.as_bytes()[i] == b';' { i + 1 } else { i });
+    // its line too, when the declaration was alone on it
+    let first = start + (text[start..].len() - text[start..].trim_start().len());
+    let line_start = text[..first].rfind('\n').map_or(0, |i| i + 1);
+    let line_end = text[end..].find('\n').map_or(text.len(), |i| end + i + 1);
+    let alone = text[line_start..first].trim().is_empty() && text[end..line_end].trim().is_empty();
+    let (start, end) = if alone {
+        (line_start, line_end)
+    } else {
+        // something else on the line: the declaration alone goes, with the blanks after it (before it when it ended the line)
+        let blanks = text[end..].len() - text[end..].trim_start_matches([' ', '\t']).len();
+        if text[end..line_end].trim().is_empty() { (text[..first].trim_end_matches([' ', '\t']).len(), end) } else { (first, end + blanks) }
+    };
+    let out = format!("{}{}", &text[..start], &text[end..]);
+    // the rule left empty goes as well: from the end of what is before it to its `}`
+    let (Some(open), Some(close)) = (out[..start].rfind('{'), out[start..].find('}').map(|i| start + i)) else { return out };
+    if !out[open + 1..close].trim().is_empty() {
+        return out;
+    }
+    let before = &out[..open];
+    let rule_start = before.rfind('}').map_or(0, |i| i + 1).max(before.rfind("*/").map_or(0, |i| i + 2));
+    let after = out[close + 1..].strip_prefix('\n').unwrap_or(&out[close + 1..]);
+    format!("{}\n{}", out[..rule_start].trim_end(), after.trim_start_matches('\n')).trim_start().to_string()
+}
+
 // ---- values ----
 
 /// `var(name)` resolved through the tokens (a few steps, so a token may name another).
@@ -422,6 +454,29 @@ mod tests {
         let new_rule = add_declaration(TEXT, None, "heading.big", "font-size", "18");
         assert_eq!(Sheet::parse(&new_rule).applied(&chain("heading.big"))["font-size"].value, "18");
         assert_eq!((color_text(Color32::from_rgb(1, 2, 255)), number_text(4.50)), ("#0102ff".to_string(), "4.5".to_string()));
+    }
+
+    /// A value taken out: its line goes, the others stay as written; the last one takes its rule along.
+    #[test]
+    fn a_declaration_is_removed_with_its_line_and_an_empty_rule() {
+        let text = "/* note */\n:root {\n  gap: 4;\n}\n\nbutton {\n  fill: #112233; /* why */\n  color: #ffffff;\n  rounding: 3; padding: 8 3;\n}\n";
+        let sheet = Sheet::parse(text);
+        let span = |prop: &str| sheet.rules.iter().flat_map(|r| &r.decls).find(|d| d.prop == prop).unwrap().span.clone();
+        let gone = |prop: &str| remove_declaration(text, &span(prop));
+        assert_eq!(gone("color"), text.replace("  color: #ffffff;\n", ""));
+        assert_eq!(gone("fill"), text.replace("fill: #112233; ", ""), "the comment after it stays, so does the line");
+        assert_eq!(gone("rounding"), text.replace("rounding: 3; ", ""));
+        assert_eq!(gone("padding"), text.replace("; padding: 8 3;", ";"));
+        assert_eq!(gone("gap"), "/* note */\nbutton {\n  fill: #112233; /* why */\n  color: #ffffff;\n  rounding: 3; padding: 8 3;\n}\n", "the emptied rule goes");
+        // what is left reads without a mistake
+        for p in ["color", "fill", "rounding", "padding", "gap"] {
+            assert!(Sheet::parse(&gone(p)).errors.is_empty(), "{p}");
+        }
+        // no `;` after the last one
+        let text = "a { fill: #000000; color: #fff }";
+        let s = Sheet::parse(text);
+        assert_eq!(remove_declaration(text, &s.rules[0].decls[1].span), "a { fill: #000000; }");
+        assert_eq!(remove_declaration("a { color: #fff }\nb { gap: 2; }", &Sheet::parse("a { color: #fff }").rules[0].decls[0].span), "b { gap: 2; }");
     }
 
     #[test]
