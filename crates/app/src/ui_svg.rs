@@ -3,6 +3,12 @@
 //! order they are painted. Text stays text (`<text>`, the glyphs' own characters at their baselines), so a designer can change it.
 //! Images and the 3D view (textured meshes and paint callbacks) become grey boxes. Shapes outside their clip rectangle are left out;
 //! the ones cut by it are clipped. Read with Figma's import (drag the file in): every group becomes a layer.
+//!
+//! With egui's AccessKit tree on for the frame (`App::ui` turns it on a frame before), a layer's shapes are nested as the widgets
+//! are: the panel, its rows and groups, each button with its background and text (`tree.rs`). Without it, a group per run of shapes
+//! with the same clip rectangle.
+
+mod tree;
 
 use eframe::egui::{self, Color32, LayerId, Order, Pos2, Rect, Shape};
 use std::fmt::Write as _;
@@ -20,7 +26,7 @@ pub fn capture(ctx: &egui::Context) -> String {
         .flat_map(|order| layers.iter().filter(move |l| l.order == order).copied())
         .map(|l| (l, ctx.layer_transform_to_global(l)))
         .collect();
-    let mut out = Svg::default();
+    let mut out = Svg { tree: tree::read(ctx), ..Default::default() };
     ctx.graphics(|g| {
         for &(layer, transform) in &ordered {
             if let Some(list) = g.get(layer) {
@@ -38,6 +44,8 @@ struct Svg {
     clips: Vec<Rect>,
     /// The layers written, for their names ("Window 3").
     count: usize,
+    /// The widgets' tree, when AccessKit was on for the frame.
+    tree: Option<tree::Tree>,
 }
 
 fn color(c: Color32) -> Option<String> {
@@ -83,6 +91,44 @@ fn layer_name(layer: LayerId, n: usize) -> String {
 
 impl Svg {
     fn layer<'a>(&mut self, layer: LayerId, transform: Option<egui::emath::TSTransform>, shapes: impl Iterator<Item = (Rect, &'a Shape)>) {
+        let inner = if self.tree.is_some() { self.nested(layer, shapes) } else { self.by_clip(shapes) };
+        if inner.is_empty() {
+            return;
+        }
+        self.count += 1;
+        let t = transform.filter(|t| *t != egui::emath::TSTransform::IDENTITY).map_or(String::new(), |t| {
+            format!(" transform=\"matrix({s} 0 0 {s} {:.1} {:.1})\"", t.translation.x, t.translation.y, s = t.scaling)
+        });
+        let _ = writeln!(self.body, "<g id=\"{}\"{t}>\n{inner}</g>", esc(&layer_name(layer, self.count)));
+    }
+
+    /// The layer's shapes nested as its widgets (`tree.rs`).
+    fn nested<'a>(&mut self, layer: LayerId, shapes: impl Iterator<Item = (Rect, &'a Shape)>) -> String {
+        fn flat<'a>(clip: Rect, s: &'a Shape, out: &mut Vec<(Rect, &'a Shape)>) {
+            match s {
+                Shape::Vec(v) => v.iter().for_each(|s| flat(clip, s, out)),
+                s => out.push((clip, s)),
+            }
+        }
+        let mut all = vec![];
+        for (clip, s) in shapes {
+            flat(clip, s, &mut all);
+        }
+        let mut svgs = vec![];
+        let mut owners = vec![];
+        for (clip, s) in all {
+            let mut one = String::new();
+            self.shape(&mut one, clip, s);
+            if one.is_empty() {
+                continue;
+            }
+            owners.push(self.tree.as_ref().and_then(|t| t.owner(layer, s.visual_bounding_rect().intersect(clip))));
+            svgs.push(one);
+        }
+        self.tree.as_ref().map_or_else(String::new, |t| tree::nest(t, layer, &svgs, &owners))
+    }
+
+    fn by_clip<'a>(&mut self, shapes: impl Iterator<Item = (Rect, &'a Shape)>) -> String {
         // inside a layer, a group per run of shapes with the same clip rectangle: each panel, scroll area and plot has its own
         let mut inner = String::new();
         let mut part = String::new();
@@ -103,14 +149,7 @@ impl Svg {
             self.shape(&mut part, clip, shape);
         }
         close(&mut inner, &mut part, part_clip);
-        if inner.is_empty() {
-            return;
-        }
-        self.count += 1;
-        let t = transform.filter(|t| *t != egui::emath::TSTransform::IDENTITY).map_or(String::new(), |t| {
-            format!(" transform=\"matrix({s} 0 0 {s} {:.1} {:.1})\"", t.translation.x, t.translation.y, s = t.scaling)
-        });
-        let _ = writeln!(self.body, "<g id=\"{}\"{t}>\n{inner}</g>", esc(&layer_name(layer, self.count)));
+        inner
     }
 
     /// One shape, clipped by its clip rectangle when it reaches over it.
@@ -295,5 +334,41 @@ mod tests {
         assert!(svg.contains("<g id=\"窓 "), "{svg}");
         assert!(svg.contains("<rect"), "{svg}");
         assert!(svg.contains("<g id=\"区画 1 ("), "{svg}");
+    }
+
+    /// With AccessKit on, the shapes nest as the widgets do: a button's background and its text in the button's group, inside the
+    /// row it is in, inside the panel; the window's label inside the window's layer.
+    #[test]
+    fn with_the_widgets_tree_the_groups_nest() {
+        let ctx = egui::Context::default();
+        ctx.enable_accesskit();
+        let mut svg = String::new();
+        for _ in 0..2 {
+            let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(800.0, 600.0))), ..Default::default() };
+            let mut output = ctx.run_ui(input, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        let _ = ui.button("Run");
+                        let mut on = true;
+                        ui.checkbox(&mut on, "Hints");
+                    });
+                    ui.label("alone");
+                });
+                egui::Window::new("Win").show(ui.ctx(), |ui| ui.label("inside"));
+                svg = capture(ui.ctx());
+            });
+            output.textures_delta.clear();
+        }
+        let button = svg.find("<g id=\"ボタン: Run (").expect(&svg);
+        let check = svg.find("<g id=\"チェックボックス: Hints (").expect(&svg);
+        // the button's group holds its background and its text
+        let body = &svg[button..check];
+        assert!(body.contains("<rect") && body.contains(">Run</text>"), "{body}");
+        // the row of the two is a group of its own, and the label beside it is not in it
+        let row = svg[..button].rfind("<g id=\"組").expect(&svg);
+        let row_end = row + svg[row..].find(">Hints</text>").unwrap();
+        assert!(!svg[row..row_end].contains(">alone</text>"), "{svg}");
+        assert!(svg.contains("文字: alone") && svg.contains("文字: inside"), "{svg}");
+        assert!(!svg.contains("区画"), "no groups by clip rectangle when the tree is there");
     }
 }

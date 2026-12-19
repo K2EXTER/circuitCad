@@ -114,6 +114,8 @@ struct App {
     catalog: catalog::Catalog,
     /// Where to write the window as an SVG at the end of this frame (the catalog's button, or `--ui-svg` with the screenshot; ui_svg.rs).
     ui_svg_now: Option<std::path::PathBuf>,
+    /// AccessKit was turned on for the SVG: the widgets' tree is there in this frame (ui_svg.rs nests the shapes by it).
+    ui_svg_tree: bool,
     /// `--ui-svg FILE`: the SVG written with the automatic screenshot.
     ui_svg_at_shot: Option<std::path::PathBuf>,
     /// The guide window of the bench step ("組み立てて、性能を測る").
@@ -362,7 +364,7 @@ impl App {
 
 impl Default for App {
     fn default() -> Self {
-        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), catalog: Default::default(), ui_svg_now: None, ui_svg_at_shot: None, measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, keep_session: false, window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
+        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), catalog: Default::default(), ui_svg_now: None, ui_svg_tree: false, ui_svg_at_shot: None, measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, keep_session: false, window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
     }
 }
 
@@ -403,8 +405,17 @@ impl App {
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         self.frame(ui, frame);
-        // the window as shapes for Figma, once everything of this frame is painted
+        // the window as shapes for Figma, once everything of this frame is painted. AccessKit's tree of the widgets (their nesting)
+        // is made only while it is on, from the start of a frame: on for one frame, the SVG written at its end, then off again
+        if self.ui_svg_now.is_some() && !self.ui_svg_tree {
+            ui.ctx().enable_accesskit();
+            self.ui_svg_tree = true;
+            ui.ctx().request_repaint();
+            return;
+        }
         if let Some(path) = self.ui_svg_now.take() {
+            self.ui_svg_tree = false;
+            ui.ctx().disable_accesskit();
             let msg = match std::fs::write(&path, ui_svg::capture(ui.ctx())) {
                 Ok(()) => format!("画面を SVG に書き出しました: {}", path.display()),
                 Err(e) => format!("SVG を書けません ({}): {e}", path.display()),
