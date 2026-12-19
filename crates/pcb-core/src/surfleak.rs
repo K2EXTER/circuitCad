@@ -271,7 +271,7 @@ pub fn leak_map(board: &Board, input: &LeakInput) -> Result<LeakMap, String> {
             .enumerate()
             .filter(|&(n, &c)| n != vn && n != 0 && c > 1e-6 * total.max(1e-300))
             .map(|(n, &c)| {
-                let (gap_mm, at) = nearest(&shapes, n, vn);
+                let (gap_mm, at) = nearest(&shapes, &fills, n, vn);
                 SourceShare { net: nets[n].clone(), volts: volts[n], current_at_1: c, gap_mm, at }
             })
             .collect();
@@ -327,14 +327,25 @@ fn solve_face(board: &Board, shapes: &[Shape], fills: &[(usize, crate::zonefill:
 }
 
 /// The narrowest gap between two nets' copper on the outer layers (mm), and its middle.
-fn nearest(shapes: &[Vec<Shape>; 2], a: usize, b: usize) -> (f64, Point) {
+fn nearest(shapes: &[Vec<Shape>; 2], fills: &[Vec<(usize, crate::zonefill::FillShape)>; 2], a: usize, b: usize) -> (f64, Point) {
     let mut best = (f64::INFINITY, Point::new(0.0, 0.0));
-    for list in shapes {
-        for x in list.iter().filter(|s| s.net == a) {
-            for y in list.iter().filter(|s| s.net == b) {
-                let d = dist(&x.geo, &y.geo);
+    for (list, fill) in shapes.iter().zip(fills) {
+        // a net's copper on this face: its pads and tracks, and the edges of its pours
+        let copper = |net: usize| -> Vec<Geo> {
+            let mut g: Vec<Geo> = list.iter().filter(|s| s.net == net).map(|s| s.geo).collect();
+            for (_, f) in fill.iter().filter(|(n, _)| *n == net) {
+                for ring in std::iter::once(&f.outer).chain(&f.holes) {
+                    g.extend(ring.iter().zip(ring.iter().cycle().skip(1)).map(|(&p, &q)| Geo::Cap { a: p, b: q, r: 0.0 }));
+                }
+            }
+            g
+        };
+        let (xa, xb) = (copper(a), copper(b));
+        for x in &xa {
+            for y in &xb {
+                let d = dist(x, y);
                 if d < best.0 {
-                    best = (d, mid_between(&x.geo, &y.geo));
+                    best = (d, mid_between(x, y));
                 }
             }
         }
@@ -755,5 +766,24 @@ mod tests {
         let bare = leak_map(&board(2.0, false), &input()).unwrap();
         let fl = leak_map(&board(2.0, true), &inp).unwrap();
         assert!(fl.victims[0].current_at_1 > 0.9 * bare.victims[0].current_at_1, "{} vs {}", fl.victims[0].current_at_1, bare.victims[0].current_at_1);
+    }
+
+    /// A 280 V pour (touching its pad) whose edge is 1.5 mm from the gate: the gap is measured to the pour's edge, not to the pad.
+    #[test]
+    fn the_gap_to_a_pour_is_to_its_edge() {
+        let mut b = Board::new("t", 30.0, 20.0);
+        let mut hv = Pad::new(Point::new(4.0, 4.0), PadShape::Rect { w: 1.0, h: 1.0 }, None, Side::Top);
+        hv.net = "HV".into();
+        b.pads.push(hv);
+        let mut z = Zone::new("HV", Side::Top, vec![Point::new(2.0, 2.0), Point::new(26.0, 2.0), Point::new(26.0, 9.0), Point::new(2.0, 9.0)]);
+        z.clearance = 0.3;
+        b.zones.push(z);
+        let mut g = Pad::new(Point::new(15.0, 11.0), PadShape::Rect { w: 4.0, h: 1.0 }, None, Side::Top);
+        g.net = "G".into();
+        b.pads.push(g);
+        let m = leak_map(&b, &input()).unwrap();
+        let s = &m.victims[0].sources[0];
+        assert_eq!(s.net, "HV");
+        assert!((s.gap_mm - 1.5).abs() < 0.05, "{}", s.gap_mm);
     }
 }
