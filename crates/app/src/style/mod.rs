@@ -36,6 +36,14 @@ struct State {
 
 static STATE: RwLock<Option<State>> = RwLock::new(None);
 
+/// Counts the sheets put in use: what is set from the tokens only now and then (the text sizes: `theme::keep_minus_signs`) is set
+/// again when it changes.
+static GENERATION: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+pub fn generation() -> u32 {
+    GENERATION.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// The file read live and when it was last looked at.
 struct Live {
     path: Option<PathBuf>,
@@ -71,6 +79,7 @@ pub fn use_text(text: &str) -> Arc<Sheet> {
     let sheet = Arc::new(Sheet::parse(text));
     let light = crate::theme::is_light();
     *STATE.write().unwrap_or_else(|e| e.into_inner()) = Some(State { tokens: Arc::new(sheet.tokens(light)), sheet: sheet.clone(), light });
+    GENERATION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     sheet
 }
 
@@ -115,6 +124,12 @@ pub fn set_live_file(path: PathBuf) {
     live.path = Some(path);
     live.modified = None;
     live.checked = None;
+}
+
+/// Tests: back to no file chosen (the next look finds it again).
+#[cfg(test)]
+pub fn forget_live_file() {
+    *LIVE.lock().unwrap_or_else(|e| e.into_inner()) = Live { path: None, modified: None, checked: None };
 }
 
 /// The file read live, if any (see the module's notes).
@@ -368,10 +383,28 @@ mod tests {
         assert_eq!(c("warn"), crate::theme::WARN);
         assert_eq!(c("ok"), crate::theme::OK);
         assert_eq!(sheet::numbers(&t["row-gap"]), vec![crate::theme::ROW_GAP]);
+        // the text sizes and the panel width the code falls back to (`theme::keep_minus_signs`, `panel_width`)
+        let n = |k: &str| sheet::numbers(&t[k])[0];
+        assert_eq!([n("font-size"), n("small-font-size"), n("heading-font-size"), n("panel-width")], [14.0, 12.0, 18.0, crate::PANEL_WIDTH]);
         // the grey levels the widgets fall back to (`widgets.rs`: `section_fill`, `card_border`)
         let level = |k: &str| t[k].trim().strip_prefix("gray(").and_then(|v| v.strip_suffix(')')).and_then(|v| v.parse::<u8>().ok());
         assert_eq!(["section-fill", "section-hover-fill", "section-open-fill", "section-open-hover-fill", "card-border"].map(level), [38, 46, 48, 54, 75].map(Some));
         assert_eq!(sheet::numbers(&t["indent"]), vec![crate::theme::INDENT]);
+    }
+
+    /// The text sizes follow the sheet when it changes (and stay off the sizes where the minus vanishes).
+    #[test]
+    fn the_text_sizes_follow_the_sheet() {
+        let _turn = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let ctx = egui::Context::default();
+        let body = |ctx: &egui::Context| ctx.style_of(egui::Theme::Dark).text_styles[&egui::TextStyle::Body].size;
+        use_text(":root { font-size: 16; small-font-size: 13; }");
+        crate::theme::keep_minus_signs(&ctx);
+        assert_eq!(body(&ctx), 16.0);
+        assert_eq!(ctx.style_of(egui::Theme::Dark).text_styles[&egui::TextStyle::Small].size, 13.5, "13 px loses the minus: just above");
+        use_text(BUILT_IN);
+        crate::theme::keep_minus_signs(&ctx);
+        assert_eq!(body(&ctx), 14.0);
     }
 
     #[test]

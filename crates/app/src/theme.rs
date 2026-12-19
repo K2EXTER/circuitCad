@@ -149,23 +149,33 @@ pub fn canvas_font(painter: &egui::Painter, size: f32) -> egui::FontId {
     egui::FontId::proportional(readable_size(size, painter.ctx().pixels_per_point()))
 }
 
-/// The panel text sizes (body and buttons 14, small 12, monospace 14), kept out of `MINUS_LOST` on this screen: at a UI scale
-/// such as 1.1 the small text lands on 13.2 px. Cheap enough for every frame; it only writes when the pixels per point change.
+/// The panel text sizes (body and buttons 14, small 12, monospace 14, heading 18, or the style sheet's tokens), kept out of `MINUS_LOST` on this screen: at a UI scale
+/// such as 1.1 the small text lands on 13.2 px. Cheap enough for every frame; it only writes when the pixels per point or the sheet change.
 pub fn keep_minus_signs(ctx: &egui::Context) {
     use std::sync::atomic::{AtomicU32, Ordering};
     static LAST: AtomicU32 = AtomicU32::new(0);
+    static SHEET: AtomicU32 = AtomicU32::new(u32::MAX);
     let ppp = ctx.pixels_per_point();
-    if LAST.swap(ppp.to_bits(), Ordering::Relaxed) == ppp.to_bits() {
+    // again when the style sheet changes (its `font-size`, `small-font-size`, `heading-font-size`)
+    let generation = crate::style::generation();
+    let same_sheet = SHEET.swap(generation, Ordering::Relaxed) == generation;
+    if LAST.swap(ppp.to_bits(), Ordering::Relaxed) == ppp.to_bits() && same_sheet {
         return;
     }
-    let (body, small) = (readable_size(14.0, ppp), readable_size(12.0, ppp));
-    ctx.all_styles_mut(|style| {
-        for ts in [egui::TextStyle::Body, egui::TextStyle::Button] {
-            style.text_styles.insert(ts, egui::FontId::proportional(body));
-        }
-        style.text_styles.insert(egui::TextStyle::Small, egui::FontId::proportional(small));
-        style.text_styles.insert(egui::TextStyle::Monospace, egui::FontId::monospace(body));
-    });
+    ctx.all_styles_mut(|style| set_text_sizes(style, ppp));
+}
+
+/// The panel text sizes into a style: the sheet's `font-size`, `small-font-size`, `heading-font-size` (14, 12, 18 without them),
+/// each moved off the sizes where the minus vanishes on a screen of `ppp`. Also from `startup::install_japanese_font`.
+pub fn set_text_sizes(style: &mut egui::Style, ppp: f32) {
+    let size = |token: &str, default: f32| readable_size(crate::style::num(token, default).clamp(8.0, 40.0), ppp);
+    let (body, small, heading) = (size("font-size", 14.0), size("small-font-size", 12.0), size("heading-font-size", 18.0));
+    style.text_styles.insert(egui::TextStyle::Heading, egui::FontId::proportional(heading));
+    for ts in [egui::TextStyle::Body, egui::TextStyle::Button] {
+        style.text_styles.insert(ts, egui::FontId::proportional(body));
+    }
+    style.text_styles.insert(egui::TextStyle::Small, egui::FontId::proportional(small));
+    style.text_styles.insert(egui::TextStyle::Monospace, egui::FontId::monospace(body));
 }
 
 /// Something is wrong (an error, a failed check, a violation).

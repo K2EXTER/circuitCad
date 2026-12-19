@@ -25,13 +25,23 @@ pub struct El {
     pub kind: String,
     pub name: Option<String>,
     pub classes: Vec<String>,
+    /// An egui window's area (`window`): egui names it after the window's title, so `window#設定` matches the window titled 設定
+    /// without a mark in the code (`window_id`).
+    pub area: Option<eframe::egui::Id>,
+    /// Marked by the code (`dom::scope`), not one of egui's own kinds: a marked scope has put its rules in its style already.
+    pub marked: bool,
+}
+
+/// The id egui gives the area of a window with this title (`egui::Window::new`: `Id::new(title.text())`).
+pub fn window_id(title: &str) -> eframe::egui::Id {
+    eframe::egui::Id::new(Some(std::borrow::Cow::Borrowed(title)))
 }
 
 impl El {
     /// `kind#name.class1.class2`, any part left out (the form the code writes and the inspector shows).
     pub fn parse(s: &str) -> Self {
         let c = Compound::parse(s);
-        Self { kind: c.kind.unwrap_or_default(), name: c.name, classes: c.classes }
+        Self { kind: c.kind.unwrap_or_default(), name: c.name, classes: c.classes, area: None, marked: false }
     }
 
     pub fn text(&self) -> String {
@@ -93,7 +103,9 @@ impl Compound {
     }
 
     fn matches(&self, el: &El) -> bool {
-        !self.root && self.kind.as_ref().is_none_or(|k| *k == el.kind) && self.name.as_ref().is_none_or(|n| el.name.as_ref() == Some(n)) && self.classes.iter().all(|c| el.classes.contains(c))
+        // a window by its title: as written in the sheet (Japanese) or as shown (the English screen)
+        let named = |n: &String| el.name.as_ref() == Some(n) || el.area.is_some_and(|a| a == window_id(n) || a == window_id(&i18n::tr_dyn(n)));
+        !self.root && self.kind.as_ref().is_none_or(|k| *k == el.kind) && self.name.as_ref().is_none_or(named) && self.classes.iter().all(|c| el.classes.contains(c))
     }
 
     fn specificity(&self) -> (usize, usize, usize) {

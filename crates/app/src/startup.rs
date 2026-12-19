@@ -65,14 +65,11 @@ pub(super) fn install_japanese_font(ctx: &egui::Context) {
     ctx.set_fonts(fonts);
     // the default body / button size (12.5 px) is not a whole pixel count (13 px fails the same way), and with this font the
     // thin hyphen / minus stroke then vanishes ("1e-6" reads "1e 6", "-3dB" reads "3dB")
+    // (egui's default small text is 9 px, hard to read next to the 14 px body; monospace the same as the body, so the tables typed
+    // into the part form keep their minus signs: `theme::set_text_sizes`, the sizes of the style sheet)
+    let ppp = ctx.pixels_per_point();
     ctx.all_styles_mut(|style| {
         crate::theme::apply(style);
-        for ts in [egui::TextStyle::Body, egui::TextStyle::Button] {
-            style.text_styles.insert(ts, egui::FontId::proportional(14.0));
-        }
-        // egui's default for small text is 9 px, hard to read next to the 14 px body (notes, hints and captions use it in many places)
-        style.text_styles.insert(egui::TextStyle::Small, egui::FontId::proportional(12.0));
-        // the same for monospace text (tables typed into the part form: "-55 -3" must keep its minus signs)
-        style.text_styles.insert(egui::TextStyle::Monospace, egui::FontId::monospace(14.0));
+        crate::theme::set_text_sizes(style, ppp);
     });
 }

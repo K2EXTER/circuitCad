@@ -41,6 +41,11 @@ mod plot;
 /// guessed width grew it every frame). Change it here if a panel needs more.
 const PANEL_WIDTH: f32 = 400.0;
 
+/// The width of the left panels: the style sheet's `panel-width` (`assets/ui.css`), else `PANEL_WIDTH`.
+pub fn panel_width() -> f32 {
+    style::num("panel-width", PANEL_WIDTH).clamp(280.0, 720.0)
+}
+
 mod prefs;
 mod project;
 mod schematic;
@@ -1108,7 +1113,7 @@ impl App {
         }
         if self.mode == Mode::Proto {
             self.update_mates();
-            egui::Panel::left("proto_steps").exact_size(PANEL_WIDTH).resizable(false).frame(egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin::symmetric(12, 8))).show(ui, |ui| style::dom::scope(ui, "panel#proto", |ui| self.breadboard.panel(ui, &mut self.sch)));
+            egui::Panel::left("proto_steps").exact_size(panel_width()).resizable(false).frame(egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin::symmetric(12, 8))).show(ui, |ui| style::dom::scope(ui, "panel#proto", |ui| self.breadboard.panel(ui, &mut self.sch)));
             if std::mem::take(&mut self.breadboard.want_live_logic) {
                 if !self.sch.live_logic_active() {
                     self.sch.start_live_logic();
@@ -1146,7 +1151,7 @@ impl App {
             return;
         }
         if self.mode == Mode::Bench {
-            let from_panel = egui::Panel::left("bench_steps").exact_size(PANEL_WIDTH).resizable(false).frame(egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin::symmetric(12, 8))).show(ui, |ui| style::dom::scope(ui, "panel#bench", |ui| self.bench_tab.panel(ui, &mut self.sch, &self.board_ed.board, &mut self.power_on))).inner;
+            let from_panel = egui::Panel::left("bench_steps").exact_size(panel_width()).resizable(false).frame(egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin::symmetric(12, 8))).show(ui, |ui| style::dom::scope(ui, "panel#bench", |ui| self.bench_tab.panel(ui, &mut self.sch, &self.board_ed.board, &mut self.power_on))).inner;
             let from_canvas = egui::CentralPanel::default().show(ui, |ui| self.bench_tab.canvas(ui, &self.board_ed.board, &self.sch, &self.power_on)).inner;
             if let Some(a) = from_panel.or(from_canvas) {
                 self.bench_action(a);
@@ -1154,7 +1159,7 @@ impl App {
             return;
         }
         if self.mode == Mode::Schematic {
-            egui::Panel::left("sch_tools").exact_size(PANEL_WIDTH).resizable(false).frame(egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin::symmetric(12, 8))).show(ui, |ui| style::dom::scope(ui, "panel#schematic", |ui| self.sch.side_panel(ui)));
+            egui::Panel::left("sch_tools").exact_size(panel_width()).resizable(false).frame(egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin::symmetric(12, 8))).show(ui, |ui| style::dom::scope(ui, "panel#schematic", |ui| self.sch.side_panel(ui)));
             if self.sch.has_wave() {
                 egui::Panel::bottom("wave").resizable(true).default_size(380.0).show(ui, |ui| style::dom::scope(ui, "panel#wave", |ui| self.sch.wave_panel(ui)));
             }
@@ -1176,7 +1181,7 @@ impl App {
         self.board_ed.creepage_window(ui.ctx());
         self.board_ed.view3d_window(ui.ctx());
         self.board_ed.lesson_window(ui.ctx());
-        egui::Panel::left("board_tools").exact_size(PANEL_WIDTH).resizable(false).show(ui, |ui| style::dom::scope(ui, "panel#board", |ui| self.board_ed.side_panel(ui, &self.sch)));
+        egui::Panel::left("board_tools").exact_size(panel_width()).resizable(false).show(ui, |ui| style::dom::scope(ui, "panel#board", |ui| self.board_ed.side_panel(ui, &self.sch)));
         egui::CentralPanel::default().show(ui, |ui| self.board_ed.canvas(ui));
     }
 }

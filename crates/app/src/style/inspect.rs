@@ -5,6 +5,10 @@
 //! apply with each value, and changes a value in place in the file (`sheet::set_value`), or adds one (`sheet::add_declaration`). The
 //! tab 「画面全体」 edits the tokens (`:root`). A change is written and put in use at once (`save_text`).
 //!
+//! Ctrl+Shift+X picks what is under the pointer without the picking cover, so a hover text shown there can be picked too (its
+//! words changed). A window is named after its title (`window#設定`, `sheet::window_id`): the titles are read with the widgets.
+//! The changes of the sheet made here can be undone and redone (↶ ↷, Ctrl+Z / Ctrl+Y with the pointer on the window).
+//!
 //! Beside the rules: the words of a widget changed in place (`text.rs`: `ui-text.tsv`), the gaps around it drawn and measured
 //! (「余白を見る」, `aids::draw_gaps`) with the spacing its scope uses, and a ▲ on the colours under 4.5:1 (`aids`).
 
@@ -43,12 +47,20 @@ pub struct Inspector {
     pub pick_when_drawn: Option<String>,
     /// `--inspect-pick X Y`: pick what is there once the widgets are known (screenshots of an unmarked widget).
     pub pick_at: Option<egui::Pos2>,
+    /// Ctrl+Shift+X: a hover text shown is picked before what is under the pointer (it opens beside the pointer, not under it).
+    tooltip_first: bool,
     /// Where the picked one was, outlined while the window is open.
     picked_rect: Option<egui::Rect>,
     /// 「余白を見る」: the gaps around the picked one drawn over the screen (`--inspect-gaps`).
     pub show_gaps: bool,
     /// The words being typed for the picked widget (its text as written in the code, the new one).
     words: Option<(String, String)>,
+    /// The windows' titles by their area (`end_frame`), to name `window` in a chain.
+    titles: std::collections::HashMap<egui::Id, String>,
+    /// The sheet's text before each change made here, and the ones undone; when the last change was made (a drag is one change).
+    undo: Vec<String>,
+    redo: Vec<String>,
+    last_write: Option<std::time::Instant>,
     msg: String,
 }
 
@@ -105,7 +117,7 @@ fn place(at: &std::panic::Location<'static>) -> String {
 
 /// What is under `pos`: on the top layer that has something there (`layers` back to front), the smallest rectangle, a scope or a
 /// widget. A widget comes with the smallest scope around it on its layer.
-fn under(nodes: &[dom::Node], widgets: &[Widget], layers: &[egui::LayerId], pos: egui::Pos2) -> Option<(egui::Rect, Picked)> {
+fn under(nodes: &[dom::Node], widgets: &[Widget], layers: &[egui::LayerId], titles: &std::collections::HashMap<egui::Id, String>, pos: egui::Pos2) -> Option<(egui::Rect, Picked)> {
     let rank = |l: &egui::LayerId| layers.iter().position(|x| x == l).map_or(-1, |i| i as i64);
     let around = |rect: egui::Rect, layer: egui::LayerId| nodes.iter().filter(|n| n.layer == layer && n.rect.contains(rect.center())).min_by(|a, b| a.rect.area().total_cmp(&b.rect.area()));
     let scope = nodes.iter().filter(|n| n.rect.contains(pos)).map(|n| (rank(&n.layer), n.rect, None, Some(n)));
@@ -117,14 +129,30 @@ fn under(nodes: &[dom::Node], widgets: &[Widget], layers: &[egui::LayerId], pos:
             Picked { chain: n.chain.clone(), rules: n.chain.clone(), at: place(n.at), widget: None, text: None, scope: Some((n.rect, n.layer, n.spacing)) }
         }
         Some(w) => {
-            let mut chain = n.map(|n| n.chain.clone()).unwrap_or_default();
+            // no marked scope around it: a window is its place still (named by its title below)
+            let window = || if w.layer.order == egui::Order::Middle && titles.contains_key(&w.layer.id) { vec![El { kind: "window".into(), area: Some(w.layer.id), ..Default::default() }] } else { vec![] };
+            let mut chain = n.map(|n| n.chain.clone()).unwrap_or_else(window);
             let rules = chain.clone();
             chain.push(El { kind: w.kind.into(), ..Default::default() });
             let scope = n.map(|n| (n.rect, n.layer, n.spacing));
             Picked { chain, rules, at: n.map(|n| place(n.at)).unwrap_or_default(), widget: Some((w.name.clone(), rect.size())), text: w.text.clone(), scope }
         }
     };
+    let mut picked = picked;
+    for el in picked.chain.iter_mut().chain(picked.rules.iter_mut()) {
+        if let Some(t) = el.area.and_then(|a| titles.get(&a)) {
+            el.name = Some(t.clone());
+        }
+    }
     Some((rect, picked))
+}
+
+/// The hover text shown, if any: the longest text on a tooltip layer.
+fn tooltip(widgets: &[Widget]) -> Option<(egui::Rect, Picked)> {
+    let w = widgets.iter().filter(|w| w.layer.order == egui::Order::Tooltip && w.text.is_some()).max_by_key(|w| w.text.as_ref().map_or(0, String::len))?;
+    let tip = El { kind: "tooltip".into(), ..Default::default() };
+    let chain = vec![tip.clone(), El { kind: w.kind.into(), ..Default::default() }];
+    Some((w.rect, Picked { chain, rules: vec![tip], at: String::new(), widget: Some((w.name.clone(), w.rect.size())), text: w.text.clone(), scope: None }))
 }
 
 /// The selectors offered for a new declaration on the chain: the element alone, with its nearest named ancestor, and the whole chain.
@@ -151,6 +179,15 @@ impl Inspector {
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::CTRL | egui::Modifiers::SHIFT, egui::Key::C)) {
             self.open = true;
             self.picking = true;
+        }
+        // what is under the pointer, with no cover: a hover text stays up and can be picked
+        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::CTRL | egui::Modifiers::SHIFT, egui::Key::X))
+            && let Some(pos) = ctx.pointer_latest_pos()
+        {
+            self.open = true;
+            self.pick_at = Some(pos);
+            self.tooltip_first = true;
+            self.tab = Tab::Picked;
         }
         dom::RECORD.store(self.open, std::sync::atomic::Ordering::Relaxed);
         // the kinds and texts of egui's widgets come from AccessKit: on while open (a screen reader's stays on after)
@@ -187,10 +224,11 @@ impl Inspector {
         }
         if let Some(pos) = self.pick_at {
             self.picking = true;
+            let tip = if self.tooltip_first { tooltip(&self.widgets) } else { None };
             if !self.widgets.is_empty()
-                && let Some((rect, picked)) = under(&self.nodes, &self.widgets, &self.layers, pos)
+                && let Some((rect, picked)) = tip.or_else(|| under(&self.nodes, &self.widgets, &self.layers, &self.titles, pos))
             {
-                (self.picked, self.picked_rect, self.picking, self.pick_at) = (Some(picked), Some(rect), false, None);
+                (self.picked, self.picked_rect, self.picking, self.pick_at, self.words, self.tooltip_first) = (Some(picked), Some(rect), false, None, None, false);
             }
         }
         if self.picking && self.pick_at.is_none() {
@@ -236,6 +274,14 @@ impl Inspector {
                 Some(Widget { rect, layer, kind, name, text: whole })
             })
             .collect();
+        // a window's title: the text in it whose name is the window's area (egui names the area after the title)
+        for w in &self.widgets {
+            if let Some(t) = &w.text
+                && sheet::window_id(t) == w.layer.id
+            {
+                self.titles.insert(w.layer.id, t.clone());
+            }
+        }
         self.layers = ctx.memory(|m| m.layer_ids().collect());
     }
 
@@ -249,7 +295,7 @@ impl Inspector {
             let resp = ui.allocate_response(screen.size(), egui::Sense::click());
             let painter = ui.painter();
             let Some(pos) = resp.hover_pos() else { return };
-            if let Some((rect, picked)) = under(&self.nodes, &self.widgets, &self.layers, pos) {
+            if let Some((rect, picked)) = under(&self.nodes, &self.widgets, &self.layers, &self.titles, pos) {
                 let accent = super::color("accent", crate::theme::ACCENT);
                 painter.rect_filled(rect, 2.0, accent.gamma_multiply(0.25));
                 painter.rect_stroke(rect, 2.0, egui::Stroke::new(2.0, crate::theme::info()), egui::StrokeKind::Outside);
@@ -284,6 +330,7 @@ impl Inspector {
                     None => ui.weak(i18n::tr("exe に組み込んだ表 (値を変えると、アプリのデータのフォルダに ui.css を作って書きます)")),
                 };
             });
+            self.undo_row(ui);
             let sheet = super::sheet();
             if let Some(e) = sheet.errors.first() {
                 ui.colored_label(crate::theme::warn(), i18n::trf!("読めない所: {e}"));
@@ -341,7 +388,7 @@ impl Inspector {
         ui.checkbox(&mut self.show_gaps, i18n::tr("余白を見る")).on_hover_text(i18n::tr("選んだものと、まわりの部品・範囲の縁までの距離を画面に描きます (橙の線と数。単位は画面の点)。範囲の縁は橙の枠、ほかの部品は青"));
         self.words_row(ui, &picked);
         if picked.widget.is_some() {
-            ui.add(egui::Label::new(egui::RichText::new(i18n::tr("表で名前の付いていない部品です。下の行と値は、入っている範囲 (場所) のもので、その中の部品全部に効きます")).weak()).wrap());
+            ui.add(egui::Label::new(egui::RichText::new(i18n::tr("表で名前の付いていない部品です。下の行と値は、入っている範囲 (場所) のもので、その中の印の付いた所 (主なボタン・見出し・区切りなど) とその中の部品に効きます")).weak()).wrap());
         }
         ui.add_space(crate::theme::SPACE_S);
         let rules = sheet.matching(&chain);
@@ -510,12 +557,66 @@ impl Inspector {
         self.words = None;
     }
 
+    /// ↶ ↷ and their keys (only with the pointer on this window: Ctrl+Z elsewhere is the schematic's or the board's).
+    fn undo_row(&mut self, ui: &mut egui::Ui) {
+        let here = ui.ctx().pointer_latest_pos().and_then(|p| ui.ctx().layer_id_at(p)).is_some_and(|l| l.id == egui::Id::new("style_inspector"));
+        let (z, y) = ui.ctx().input_mut(|i| {
+            let z = here && i.consume_key(egui::Modifiers::COMMAND, egui::Key::Z);
+            let y = here && (i.consume_key(egui::Modifiers::COMMAND, egui::Key::Y) || i.consume_key(egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, egui::Key::Z));
+            (z, y)
+        });
+        let mut back = z;
+        let mut again = y;
+        ui.horizontal(|ui| {
+            let none = (self.undo.is_empty()).then_some("この窓で変えた値はまだありません");
+            back |= crate::widgets::unless(ui, none, egui::Button::new(i18n::tr("↶ 元に戻す"))).on_hover_text(i18n::tr("この窓で変えた表を 1 つ前に戻します (窓の上で Ctrl+Z)。ドラッグ 1 回は 1 つ。表をエディタで直した分も、戻すと戻ります")).clicked();
+            let none = (self.redo.is_empty()).then_some("元に戻した変更はありません");
+            again |= crate::widgets::unless(ui, none, egui::Button::new(i18n::tr("↷ やり直す"))).on_hover_text(i18n::tr("元に戻した変更をもう一度 (窓の上で Ctrl+Y)")).clicked();
+        });
+        if back {
+            self.undo_step(ui.ctx());
+        }
+        if again {
+            self.redo_step(ui.ctx());
+        }
+    }
+
+    fn undo_step(&mut self, ctx: &egui::Context) {
+        if let Some(t) = self.undo.pop() {
+            self.redo.push(super::sheet().text.clone());
+            self.save(ctx, &t, "見た目の表を 1 つ前に戻しました");
+            self.last_write = None;
+        }
+    }
+
+    fn redo_step(&mut self, ctx: &egui::Context) {
+        if let Some(t) = self.redo.pop() {
+            self.undo.push(super::sheet().text.clone());
+            self.save(ctx, &t, "見た目の表の変更をやり直しました");
+            self.last_write = None;
+        }
+    }
+
+    /// A change of the sheet: the text before it kept for undo (one for a drag: changes less than a second apart are one).
     fn write(&mut self, ctx: &egui::Context, text: String) {
-        self.msg = match super::save_text(ctx, &text) {
-            Ok(p) => format!("見た目の表を書き換えました: {}", p.display()),
+        if self.last_write.is_none_or(|t| t.elapsed().as_secs_f32() > 0.8) {
+            self.undo.push(super::sheet().text.clone());
+            if self.undo.len() > 200 {
+                self.undo.remove(0);
+            }
+        }
+        self.last_write = Some(std::time::Instant::now());
+        self.redo.clear();
+        self.save(ctx, &text, "見た目の表を書き換えました");
+    }
+
+    fn save(&mut self, ctx: &egui::Context, text: &str, what: &str) {
+        self.msg = match super::save_text(ctx, text) {
+            Ok(p) => format!("{what}: {}", p.display()),
             Err(e) => e,
         };
     }
+
 }
 
 /// Why a value through `var(…)` is not dragged.
@@ -551,6 +652,82 @@ fn edit_value(ui: &mut egui::Ui, prop: &str, value: &str) -> Option<String> {
 mod tests {
     use super::*;
 
+    /// Ctrl+Shift+X with a hover text up picks its words; a widget in a window has the window's title in its place.
+    #[test]
+    fn the_key_picks_a_hover_text_and_windows_have_their_titles() {
+        let ctx = egui::Context::default();
+        ctx.all_styles_mut(|s| s.interaction.tooltip_delay = 0.0);
+        let mut ins = Inspector { open: true, ..Default::default() };
+        let button = std::cell::Cell::new(egui::Rect::NOTHING);
+        let frame = |ins: &mut Inspector, n: usize, events: Vec<egui::Event>| {
+            let input = egui::RawInput { time: Some(n as f64 * 0.1), events, screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0))), ..Default::default() };
+            ctx.run_ui(input, |ui| {
+                let _ = ins.frame(ui.ctx());
+                egui::Window::new("設定").fixed_pos(egui::pos2(50.0, 50.0)).show(ui.ctx(), |ui| {
+                    button.set(ui.button("保存").on_hover_text("ファイルに書きます").rect);
+                });
+                ins.end_frame(ui.ctx());
+            })
+            .textures_delta
+            .clear();
+        };
+        frame(&mut ins, 0, vec![]);
+        let at = button.get().center();
+        for n in 1..4 {
+            frame(&mut ins, n, vec![egui::Event::PointerMoved(at)]);
+        }
+        let key = egui::Event::Key { key: egui::Key::X, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::CTRL | egui::Modifiers::SHIFT };
+        frame(&mut ins, 4, vec![key]);
+        for n in 5..9 {
+            frame(&mut ins, n, vec![]);
+        }
+        let p = ins.picked.clone().expect("picked");
+        assert_eq!(p.text.as_deref(), Some("ファイルに書きます"), "{p:?}");
+        // the button itself, picked by its place: its window named
+        ins.pick_at = Some(at);
+        for n in 9..12 {
+            frame(&mut ins, n, vec![]);
+        }
+        let p = ins.picked.clone().expect("picked");
+        assert_eq!(p.text.as_deref(), Some("保存"));
+        assert!(dom::chain_text(&p.chain).starts_with("window#設定"), "{}", dom::chain_text(&p.chain));
+        let sheet = Sheet::parse("window#設定 { color: #ff0000; }");
+        let el = El { kind: "window".into(), area: Some(sheet::window_id("設定")), ..Default::default() };
+        assert!(sheet.applied(&[el]).contains_key("color"), "the rule finds the window by its title");
+    }
+
+    /// The changes made here go back and forth; a drag (changes close together) is one step. Against a file of the test's own.
+    #[test]
+    fn changes_are_undone_and_redone() {
+        let _turn = super::super::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("ccad_style_undo_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("ui.css");
+        std::fs::write(&path, "a { rounding: 1; }").unwrap();
+        super::super::set_live_file(path.clone());
+        super::super::use_text("a { rounding: 1; }");
+        let ctx = egui::Context::default();
+        let mut ins = Inspector::default();
+        ins.write(&ctx, "a { rounding: 2; }".into());
+        ins.write(&ctx, "a { rounding: 3; }".into()); // the same drag
+        ins.last_write = None;
+        ins.write(&ctx, "a { rounding: 9; }".into());
+        let now = || super::super::sheet().text.clone();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "a { rounding: 9; }");
+        ins.undo_step(&ctx);
+        assert_eq!(now(), "a { rounding: 3; }");
+        ins.undo_step(&ctx);
+        assert_eq!(now(), "a { rounding: 1; }", "the drag is one step");
+        ins.redo_step(&ctx);
+        assert_eq!(now(), "a { rounding: 3; }");
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "a { rounding: 3; }", "written to the file each time");
+        ins.write(&ctx, "a { rounding: 5; }".into());
+        assert!(ins.redo.is_empty(), "a new change drops what was undone");
+        super::super::forget_live_file();
+        super::super::use_text(super::super::BUILT_IN);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn the_offered_selectors_go_from_the_element_to_the_whole_chain() {
         let chain: Vec<El> = ["window", "panel#schematic", "section", "button.primary"].iter().map(|s| El::parse(s)).collect();
@@ -559,17 +736,17 @@ mod tests {
         let node = |rect, chain| dom::Node { chain, rect, layer: egui::LayerId::background(), spacing: dom::Gaps::default(), at: std::panic::Location::caller() };
         let panel = || vec![El::parse("panel#left")];
         let nodes = [node(r(0.0, 0.0, 100.0), panel()), node(r(10.0, 10.0, 20.0), vec![El::parse("panel#left"), El::parse("button.primary")])];
-        let width = |pos| under(&nodes, &[], &[], pos).map(|(rect, _)| rect.width());
+        let width = |pos| under(&nodes, &[], &[], &Default::default(), pos).map(|(rect, _)| rect.width());
         assert_eq!(width(egui::pos2(15.0, 15.0)), Some(20.0), "the innermost");
         assert_eq!(width(egui::pos2(50.0, 50.0)), Some(100.0));
         // an unmarked widget: picked with the panel it is in, whose rules apply to it
         let window = egui::LayerId::new(egui::Order::Middle, egui::Id::new("w"));
         let w = |rect, layer| Widget { rect, layer, kind: "checkbox", name: "チェックボックス: 前回".into(), text: Some("前回".into()) };
-        let (rect, p) = under(&nodes, &[w(r(60.0, 60.0, 10.0), egui::LayerId::background())], &[], egui::pos2(65.0, 65.0)).unwrap();
+        let (rect, p) = under(&nodes, &[w(r(60.0, 60.0, 10.0), egui::LayerId::background())], &[], &Default::default(), egui::pos2(65.0, 65.0)).unwrap();
         assert_eq!((rect.width(), dom::chain_text(&p.chain), dom::chain_text(&p.rules)), (10.0, "panel#left checkbox".to_string(), "panel#left".to_string()));
         assert_eq!(p.widget.map(|(n, _)| n).as_deref(), Some("チェックボックス: 前回"));
         // a window over the panel wins, though larger
-        let (rect, _) = under(&nodes, &[w(r(0.0, 0.0, 90.0), window)], &[egui::LayerId::background(), window], egui::pos2(15.0, 15.0)).unwrap();
+        let (rect, _) = under(&nodes, &[w(r(0.0, 0.0, 90.0), window)], &[egui::LayerId::background(), window], &Default::default(), egui::pos2(15.0, 15.0)).unwrap();
         assert_eq!(rect.width(), 90.0);
     }
 }
