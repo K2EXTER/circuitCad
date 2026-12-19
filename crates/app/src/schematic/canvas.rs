@@ -91,6 +91,7 @@ impl SchEditor {
         self.view_overlay(ui, rect);
         self.draw_labels(&painter, rect);
         self.draw_ports(&painter, rect);
+        self.draw_cross_refs(&painter, rect);
         self.draw_voltages(&painter, rect);
         self.draw_readings(&painter, rect);
         self.draw_currents(&painter, rect);
@@ -109,6 +110,10 @@ impl SchEditor {
         }
         if self.alt_pan {
             return; // the drag moves the view: no selection box, no moving of parts
+        }
+        // a click on a cross reference ("→ 電源") opens that sheet: the rest of this frame would be of the old one
+        if self.cross_ref_links(ui, &painter, rect) {
+            return;
         }
         self.box_selection(ui, &resp, rect, &painter);
 

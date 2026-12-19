@@ -974,6 +974,7 @@ impl Default for SchEditor {
 // The editor is one type spread over several files; the child modules see its private fields.
 use lessons::ActiveLesson;
 mod hierarchy_ui;
+mod crossref;
 mod flow_dots;
 mod linked;
 mod preview;

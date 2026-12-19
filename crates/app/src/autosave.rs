@@ -178,6 +178,8 @@ impl App {
             self.last_autosave = std::time::Instant::now();
         } else {
             clear(&dir);
+            // the unsaved changes are thrown away: the saved files of the last session, as at a plain launch
+            self.reopen_last_session();
         }
     }
 }

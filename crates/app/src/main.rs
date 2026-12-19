@@ -45,6 +45,7 @@ mod prefs;
 mod project;
 mod schematic;
 mod screenshot;
+mod session;
 mod settings_window;
 mod source_form;
 mod startup;
@@ -143,6 +144,8 @@ struct App {
     histories: std::collections::HashMap<String, multiboard::Histories>,
     /// Set once the user agreed to close (or a script closes the window), so the unsaved-changes question is not asked again.
     closing_ok: bool,
+    /// The files and the tab are written to `session.json` at the close (`session.rs`): a launch for a screenshot or the catalog leaves it off.
+    keep_session: bool,
     /// The window's title as last sent (the file's name and the unsaved mark: window_title), sent again only when it changes.
     window_title: String,
     /// The first-launch welcome card is up (only when started with no arguments and no lesson finished yet).
@@ -359,7 +362,7 @@ impl App {
 
 impl Default for App {
     fn default() -> Self {
-        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), catalog: Default::default(), ui_svg_now: None, ui_svg_at_shot: None, measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
+        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), catalog: Default::default(), ui_svg_now: None, ui_svg_at_shot: None, measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, keep_session: false, window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
     }
 }
 
@@ -429,6 +432,7 @@ impl App {
         // the copy of unsaved work goes away once the window really closes with nothing to lose
         if ui.ctx().input(|i| i.viewport().close_requested()) && (self.closing_ok || !self.dirty()) {
             autosave::clear(&autosave::default_dir());
+            self.remember_session();
         }
         self.update_window_title(ui.ctx());
         self.tick_autosave(ui.ctx());
@@ -1196,10 +1200,16 @@ fn main() -> eframe::Result {
             startup::apply_panel_theme(&cc.egui_ctx);
             // `--screenshot <file>` alone still counts as a plain launch (so the card can be checked on a screenshot)
             let opens_something = args.iter().enumerate().any(|(i, a)| a != "--screenshot" && a != "--lang" && a != "--paper" && a != "--light-panel" && a != "--cvd" && !(i > 0 && (args[i - 1] == "--screenshot" || args[i - 1] == "--lang")));
+            // a launch that only takes a picture or opens the catalog leaves the user's last session alone
+            let automated = args.iter().any(|a| a == "--screenshot" || a == "--catalog" || a == "--ui-svg");
+            app.keep_session = !automated;
+            let mut reopened = false;
             if !opens_something {
                 app.look_for_recovery();
+                // the files and tab of the last close (unsaved work: the recovery question comes first)
+                reopened = !automated && app.recovery.is_none() && app.reopen_last_session();
             }
-            app.welcome = app.welcome || !opens_something && app.recovery.is_none() && app.progress.needs_welcome();
+            app.welcome = app.welcome || !opens_something && !reopened && app.recovery.is_none() && app.progress.needs_welcome();
             Ok(Box::new(app))
         }),
     );

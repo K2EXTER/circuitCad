@@ -60,6 +60,7 @@ impl SchEditor {
             self.draw_components(&painter, rect);
             self.draw_labels(&painter, rect);
             self.draw_ports(&painter, rect);
+            self.draw_cross_refs(&painter, rect);
             self.draw_voltages(&painter, rect);
             self.draw_currents(&painter, rect);
             self.draw_title_block(&painter, rect);

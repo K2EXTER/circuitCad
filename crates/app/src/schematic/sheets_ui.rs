@@ -20,7 +20,7 @@ impl SchEditor {
     }
 
     /// The ERC list shown is made again after the sheets changed (a deleted sheet would leave findings that point nowhere).
-    fn refresh_erc(&mut self) {
+    pub(super) fn refresh_erc(&mut self) {
         if self.erc_ran {
             self.problems = erc(&self.sch);
             self.problems.extend(self.conversion_problems());
@@ -117,11 +117,7 @@ impl SchEditor {
             self.place_sheet_symbol(k);
         }
         if let Some(k) = go {
-            self.show_sheet(k);
-            self.sheet_trail.clear();
-            self.path_trail.clear();
-            self.sheet_path.clear();
-            self.refresh_erc();
+            self.go_to_sheet(k);
         }
     }
 }

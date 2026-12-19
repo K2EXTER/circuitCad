@@ -537,7 +537,7 @@ fn pin_beyond_body_vertically(c: &Component, pt: Pt) -> bool {
 }
 
 /// Whether the pin at `pt` of `c` sits left of the middle of the part's body (its lead runs to the right, into the part).
-fn pin_left_of_body(c: &Component, pt: Pt) -> bool {
+pub(super) fn pin_left_of_body(c: &Component, pt: Pt) -> bool {
     let Some((bx0, bx1, _, _)) = sheet_box(c.kind, comp_extents(c), c.pos, c.rot) else { return false };
     (pt.0 as f32) < (bx0 + bx1) / 2.0 - 0.5
 }

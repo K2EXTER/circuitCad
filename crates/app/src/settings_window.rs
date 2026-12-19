@@ -115,6 +115,7 @@ impl App {
             ui_scale: p.ui_scale,
             show_tips: p.show_tips,
             autosave_secs: p.autosave_secs,
+            reopen_last: p.reopen_last,
             wheel_speed: p.wheel_speed,
             wheel_invert: p.wheel_invert,
             default_author: p.default_author.clone(),
@@ -258,6 +259,9 @@ fn files_tab(ui: &mut egui::Ui, p: &mut Prefs) {
             ui.selectable_value(&mut p.autosave_secs, *s, i18n::tr(name));
         }
     });
+    ui.end_row();
+    ui.label(i18n::tr("起動したとき"));
+    ui.checkbox(&mut p.reopen_last, i18n::tr("前回開いていたファイルとタブを開き直す")).on_hover_text(i18n::tr("アプリを閉じたときに開いていた回路図・基板・プロジェクトと、見ていたタブ (回路図・試作・基板・実機) とシートを、次に普通に起動したとき開き直します。ファイルを指定して起動したときは開き直しません。保存していない作業が残っていたときは、先に「復元しますか?」と聞きます"));
     ui.end_row();
     ui.label(i18n::tr("図枠の作者")).on_hover_text(i18n::tr("「ファイル → 図枠」を開いたとき、作者の欄が空なら、この名前が入ります。書き出した回路図の右下の枠に出ます"));
     ui.add(egui::TextEdit::singleline(&mut p.default_author).desired_width(200.0).hint_text(i18n::tr("あなたの名前")));

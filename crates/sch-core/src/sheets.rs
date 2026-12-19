@@ -155,6 +155,46 @@ impl Schematic {
         }
         true
     }
+
+    /// The parts and labels of sheet `k` (the one being edited lives in the fields of `self`).
+    fn sheet_parts(&self, k: usize) -> (&[Component], &[Label]) {
+        if k == self.active_sheet {
+            (&self.components, &self.labels)
+        } else {
+            self.sheets.get(k).map_or((&[][..], &[][..]), |s| (&s.components[..], &s.labels[..]))
+        }
+    }
+
+    /// The cross references of the sheet being edited (Altium's Cross Reference, 候補 Y3): for each of its net labels, the other
+    /// sheets the same net goes on to. Labels are global between the sheets that no symbol uses, and a power symbol of the same name
+    /// (VCC, GND) on any sheet is the same net; the labels of a child sheet are a net of each copy, so they have none.
+    pub fn label_cross_refs(&self) -> Vec<Vec<usize>> {
+        if self.sheets.is_empty() {
+            return vec![vec![]; self.labels.len()];
+        }
+        let children = self.child_sheets();
+        if children.contains(&self.active_sheet) {
+            return vec![vec![]; self.labels.len()];
+        }
+        let power_name = |c: &Component| if c.kind == Kind::Ground { "GND".to_string() } else { c.value.clone() };
+        self.labels
+            .iter()
+            .map(|l| {
+                (0..self.sheets.len())
+                    .filter(|&k| k != self.active_sheet)
+                    .filter(|&k| {
+                        let (comps, labels) = self.sheet_parts(k);
+                        (!children.contains(&k) && labels.iter().any(|o| o.text == l.text)) || comps.iter().any(|c| c.kind.is_power_symbol() && power_name(c) == l.text)
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+
+    /// The sheets whose symbols use the sheet being edited (where its ports come out): empty for a sheet no symbol uses.
+    pub fn port_parents(&self) -> Vec<usize> {
+        (0..self.sheets.len()).filter(|&k| k != self.active_sheet && self.sheet_parts(k).0.iter().any(|c| c.sub.as_ref().is_some_and(|r| r.sheet == self.active_sheet))).collect()
+    }
 }
 
 #[cfg(test)]
@@ -213,6 +253,40 @@ mod tests {
         let ps = erc(&s);
         assert!(ps.iter().any(|p| p.sheet == 0 && p.at.is_some()));
         assert!(ps.iter().any(|p| p.sheet == 1 && p.at.is_some_and(|a| a.0.abs() < 1000)));
+    }
+
+    #[test]
+    fn a_label_names_the_other_sheets_with_its_net() {
+        let mut s = two_sheets();
+        s.rename_sheet(0, "電源");
+        // sheet 1 is being edited: its X goes on to sheet 0
+        assert_eq!(s.label_cross_refs(), vec![vec![0]]);
+        // a third sheet with a VCC power symbol, and a label VCC here
+        s.labels.push(Label { pos: (40, 40), text: "VCC".into() });
+        s.add_sheet();
+        let v = s.add(Kind::Power, (5, 5), 0);
+        s.components[v].value = "VCC".into();
+        s.switch_sheet(1);
+        assert_eq!(s.label_cross_refs(), vec![vec![0], vec![2]], "X on sheet 0, VCC as a power symbol on sheet 2");
+        s.switch_sheet(0);
+        assert_eq!(s.label_cross_refs(), vec![vec![1]]);
+        assert!(Schematic::default().label_cross_refs().is_empty(), "one sheet: none");
+    }
+
+    #[test]
+    fn a_child_sheet_has_its_ports_parents_and_no_label_refs() {
+        let mut s = Schematic::default();
+        s.add_sheet();
+        s.labels.push(Label { pos: (10, 10), text: "MID".into() });
+        s.ports.push(SheetPort { pos: (5, 5), name: "IN".into(), dir: PortDir::In });
+        s.switch_sheet(0);
+        s.labels.push(Label { pos: (60, 60), text: "MID".into() });
+        s.add_sheet_symbol(1, (10, 10)).unwrap();
+        assert!(s.port_parents().is_empty(), "the top sheet is used by no symbol");
+        assert_eq!(s.label_cross_refs(), vec![Vec::<usize>::new()], "MID of the child is a net of each copy, not this one");
+        s.switch_sheet(1);
+        assert_eq!(s.port_parents(), vec![0]);
+        assert_eq!(s.label_cross_refs(), vec![Vec::<usize>::new()]);
     }
 
     #[test]

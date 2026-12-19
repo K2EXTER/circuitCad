@@ -29,6 +29,8 @@ pub struct Prefs {
     pub show_tips: bool,
     /// How often a copy of what is not saved is kept, in seconds; 0 = never (`autosave.rs`).
     pub autosave_secs: u32,
+    /// At a plain launch, open again the files and the tab that were open when the app was last closed (`session.rs`).
+    pub reopen_last: bool,
     /// How fast the wheel zooms the schematic, the board, the 3D view and the waveforms (1.0 as made), and whether
     /// it zooms the other way round.
     pub wheel_speed: f32,
@@ -61,7 +63,7 @@ pub struct Prefs {
 
 impl Default for Prefs {
     fn default() -> Self {
-        Self { icon_only: false, show_hints: true, model_zips: vec![], req_frames: true, req_groups: true, req_lines: true, sheet_colors: true, smooth_edges: true, link_selection: true, lang: "ja".into(), ui_scale: 1.0, show_tips: true, autosave_secs: 60, wheel_speed: 1.0, wheel_invert: false, default_author: String::new(), board_grid: 0.5, canvas_theme: "dark".into(), canvas_colors: vec![], palette_pins: vec!["save".into(), "erc".into(), "fit".into()], analysis_pins: vec!["dc".into(), "tran".into(), "ac".into()], wire_hops: true, flow_dots: true, flow_speed: 1.0, panel_light: false, cat: "talk".into(), cat_muted: vec![], cat_seen: vec![] }
+        Self { icon_only: false, show_hints: true, model_zips: vec![], req_frames: true, req_groups: true, req_lines: true, sheet_colors: true, smooth_edges: true, link_selection: true, lang: "ja".into(), ui_scale: 1.0, show_tips: true, autosave_secs: 60, reopen_last: true, wheel_speed: 1.0, wheel_invert: false, default_author: String::new(), board_grid: 0.5, canvas_theme: "dark".into(), canvas_colors: vec![], palette_pins: vec!["save".into(), "erc".into(), "fit".into()], analysis_pins: vec!["dc".into(), "tran".into(), "ac".into()], wire_hops: true, flow_dots: true, flow_speed: 1.0, panel_light: false, cat: "talk".into(), cat_muted: vec![], cat_seen: vec![] }
     }
 }
 
@@ -94,6 +96,7 @@ impl Prefs {
             ui_scale: num("ui_scale", d.ui_scale as f64, 0.5, 3.0) as f32,
             show_tips: get("show_tips", d.show_tips),
             autosave_secs: num("autosave_secs", d.autosave_secs as f64, 0.0, 3600.0) as u32,
+            reopen_last: get("reopen_last", d.reopen_last),
             wheel_speed: num("wheel_speed", d.wheel_speed as f64, 0.1, 10.0) as f32,
             wheel_invert: get("wheel_invert", d.wheel_invert),
             default_author: json.as_ref().and_then(|v| v.get("default_author")).and_then(|s| s.as_str()).unwrap_or_default().to_string(),
@@ -138,7 +141,7 @@ impl Prefs {
     /// Writes the file; the error text says what to do (the setting then only lasts until the app closes).
     pub fn save(&self, file: &Path) -> Result<(), String> {
         let json = serde_json::json!({ "version": 1, "icon_only": self.icon_only, "show_hints": self.show_hints, "model_zips": self.model_zips, "req_frames": self.req_frames, "req_groups": self.req_groups, "req_lines": self.req_lines, "sheet_colors": self.sheet_colors, "smooth_edges": self.smooth_edges, "link_selection": self.link_selection, "lang": self.lang,
-            "ui_scale": self.ui_scale, "show_tips": self.show_tips, "autosave_secs": self.autosave_secs, "wheel_speed": self.wheel_speed, "wheel_invert": self.wheel_invert, "default_author": self.default_author, "board_grid": self.board_grid,
+            "ui_scale": self.ui_scale, "show_tips": self.show_tips, "autosave_secs": self.autosave_secs, "reopen_last": self.reopen_last, "wheel_speed": self.wheel_speed, "wheel_invert": self.wheel_invert, "default_author": self.default_author, "board_grid": self.board_grid,
             "canvas_theme": self.canvas_theme, "canvas_colors": self.canvas_colors.iter().map(|(k, c)| (k.clone(), serde_json::json!(c))).collect::<serde_json::Map<_, _>>(),
             "palette_pins": self.palette_pins, "analysis_pins": self.analysis_pins, "wire_hops": self.wire_hops, "flow_dots": self.flow_dots, "flow_speed": self.flow_speed, "panel_light": self.panel_light, "cat": self.cat, "cat_muted": self.cat_muted, "cat_seen": self.cat_seen });
         file.parent()
@@ -169,7 +172,7 @@ mod tests {
         let d = std::env::temp_dir().join(format!("cc_prefs_{}", std::process::id()));
         let f = d.join("settings.json");
         assert_eq!(Prefs::load(&f), Prefs::default(), "no file: defaults");
-        let p = Prefs { icon_only: true, show_hints: false, model_zips: vec!["C:/m/grm.zip".into()], req_frames: false, req_groups: true, req_lines: false, sheet_colors: false, smooth_edges: false, link_selection: false, lang: "en".into(), ui_scale: 1.25, show_tips: false, autosave_secs: 0, wheel_speed: 2.0, wheel_invert: true, default_author: "山田".into(), board_grid: 1.27, canvas_theme: "paper".into(), canvas_colors: vec![("wire".into(), [1, 2, 3])], palette_pins: vec!["analysis:ac".into()], analysis_pins: vec!["noise".into()], wire_hops: false, flow_dots: false, flow_speed: 2.0, panel_light: true, cat: "off".into(), cat_muted: vec!["next".into()], cat_seen: vec!["hello".into()] };
+        let p = Prefs { icon_only: true, show_hints: false, model_zips: vec!["C:/m/grm.zip".into()], req_frames: false, req_groups: true, req_lines: false, sheet_colors: false, smooth_edges: false, link_selection: false, lang: "en".into(), ui_scale: 1.25, show_tips: false, autosave_secs: 0, reopen_last: false, wheel_speed: 2.0, wheel_invert: true, default_author: "山田".into(), board_grid: 1.27, canvas_theme: "paper".into(), canvas_colors: vec![("wire".into(), [1, 2, 3])], palette_pins: vec!["analysis:ac".into()], analysis_pins: vec!["noise".into()], wire_hops: false, flow_dots: false, flow_speed: 2.0, panel_light: true, cat: "off".into(), cat_muted: vec!["next".into()], cat_seen: vec!["hello".into()] };
         p.save(&f).unwrap();
         assert_eq!(Prefs::load(&f), p);
         std::fs::write(&f, r#"{"icon_only": true}"#).unwrap();
