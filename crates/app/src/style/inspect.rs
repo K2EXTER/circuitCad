@@ -408,11 +408,13 @@ impl Inspector {
                 ui.weak(i18n::trf!("{} 行目", r.line));
             });
             ui.indent(("rule", ri), |ui| {
-                for (di, d) in r.decls.iter().enumerate() {
-                    let in_force = applied.get(&d.prop).is_some_and(|a| a.rule == ri && a.decl == di);
-                    let low = super::color_of(&d.value).and_then(|c| super::aids::rule_contrast(&d.prop, c, &applied, ui.visuals(), in_window));
-                    self.decl_row(ui, sheet, d, in_force, low.map(|r| i18n::trf!("読みにくい: 文字と地のコントラストが {r:.1}:1 (4.5:1 以上に)")));
-                }
+                egui::Grid::new(("style_rule", ri)).num_columns(4).spacing(GRID_GAP).show(ui, |ui| {
+                    for (di, d) in r.decls.iter().enumerate() {
+                        let in_force = applied.get(&d.prop).is_some_and(|a| a.rule == ri && a.decl == di);
+                        let low = super::color_of(&d.value).and_then(|c| super::aids::rule_contrast(&d.prop, c, &applied, ui.visuals(), in_window));
+                        self.decl_row(ui, sheet, d, in_force, low.map(|r| i18n::trf!("読みにくい: 文字と地のコントラストが {r:.1}:1 (4.5:1 以上に)")));
+                    }
+                });
             });
         }
         ui.separator();
@@ -433,7 +435,7 @@ impl Inspector {
         };
         let tip = "この場所でいま実際に効いている値です (表の行・画面全体のトークン・コードの既定を重ねた結果)。右はその値の出どころ";
         egui::CollapsingHeader::new(i18n::tr("いまの値")).id_salt("style_now").default_open(true).show(ui, |ui| {
-            egui::Grid::new("style_now_grid").num_columns(4).spacing([8.0, 3.0]).show(ui, |ui| {
+            egui::Grid::new("style_now_grid").num_columns(4).spacing(GRID_GAP).show(ui, |ui| {
                 for (prop, value) in now {
                     let what = super::PROPERTIES.iter().find(|(p, _, _)| p == prop).map_or("", |(_, t, _)| *t);
                     ui.monospace(*prop).on_hover_text(format!("{}\n{}", i18n::tr(what), i18n::tr(tip)));
@@ -474,16 +476,20 @@ impl Inspector {
     }
 
     /// One declaration: its name, an editor by its kind, and its text.
+    /// One value of the sheet as a row of a 4-column grid (name, editor, text, ×), so the rows of a rule line up.
     fn decl_row(&mut self, ui: &mut egui::Ui, sheet: &Sheet, d: &sheet::Decl, in_force: bool, warn: Option<String>) {
-        ui.horizontal(|ui| {
-            if let Some(w) = warn {
-                ui.colored_label(crate::theme::warn(), "▲").on_hover_text(w);
-            }
-            let name = egui::RichText::new(&d.prop).monospace();
-            let name = if in_force { name } else { name.strikethrough().weak() };
-            let tip = super::PROPERTIES.iter().find(|(p, _, _)| *p == d.prop).map_or("", |(_, t, _)| *t);
-            ui.label(name).on_hover_text(if in_force { i18n::tr(tip).to_string() } else { i18n::trf!("{tip} (もっと当てはまる行の値が効いています)").to_string() });
-            if let Some(new) = edit_value(ui, &d.prop, &d.value) {
+        {
+            ui.horizontal(|ui| {
+                if let Some(w) = warn {
+                    ui.colored_label(crate::theme::warn(), "▲").on_hover_text(w);
+                }
+                let name = egui::RichText::new(&d.prop).monospace();
+                let name = if in_force { name } else { name.strikethrough().weak() };
+                let tip = super::PROPERTIES.iter().find(|(p, _, _)| *p == d.prop).map_or("", |(_, t, _)| *t);
+                ui.label(name).on_hover_text(if in_force { i18n::tr(tip).to_string() } else { i18n::trf!("{tip} (もっと当てはまる行の値が効いています)").to_string() });
+            });
+            let new = ui.horizontal(|ui| edit_value(ui, &d.prop, &d.value)).inner;
+            if let Some(new) = new {
                 self.write(ui.ctx(), sheet::set_value(&sheet.text, &d.span, &new));
             }
             // the text itself, written when the field is left
@@ -492,7 +498,7 @@ impl Inspector {
                 Some((k, t)) if *k == key => t.clone(),
                 _ => d.value.clone(),
             };
-            let resp = ui.add(egui::TextEdit::singleline(&mut text).desired_width(140.0).font(egui::TextStyle::Monospace));
+            let resp = ui.add_sized([140.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut text).font(egui::TextStyle::Monospace).vertical_align(egui::Align::Center));
             if resp.changed() {
                 self.typing = Some((key.clone(), text.clone()));
             }
@@ -507,50 +513,72 @@ impl Inspector {
                 self.typing = None;
                 self.write(ui.ctx(), sheet::remove_declaration(&sheet.text, &d.span));
             }
-        });
+            ui.end_row();
+        }
     }
 
     fn add_row(&mut self, ui: &mut egui::Ui, sheet: &Sheet, chain: &[El]) {
         let sels = selectors(chain);
         self.add_on = self.add_on.min(sels.len().saturating_sub(1));
         ui.label(i18n::tr("値を足す"));
-        ui.horizontal(|ui| {
-            egui::ComboBox::from_id_salt("style_add_prop").selected_text(super::PROPERTIES[self.add_prop].0).show_ui(ui, |ui| {
+        let (prop, _, kind) = super::PROPERTIES[self.add_prop];
+        if self.add_value.is_empty() {
+            self.add_value = match kind {
+                Kind::Color => "#ffffff".into(),
+                Kind::Number => "4".into(),
+                Kind::Pair => "8 3".into(),
+                Kind::Text if prop == "display" => "none".into(),
+                Kind::Text if prop == "title" => "題".into(),
+                Kind::Text => "1 #808080".into(),
+                Kind::Switch => "true".into(),
+            };
+        }
+        let mut add = false;
+        // the same columns as the rows above: what, then its value
+        egui::Grid::new("style_add_grid").num_columns(2).spacing(GRID_GAP).show(ui, |ui| {
+            ui.label(i18n::tr("名前"));
+            let before = self.add_prop;
+            egui::ComboBox::from_id_salt("style_add_prop").width(180.0).selected_text(prop).show_ui(ui, |ui| {
                 for (i, (p, tip, _)) in super::PROPERTIES.iter().enumerate() {
                     ui.selectable_value(&mut self.add_prop, i, *p).on_hover_text(i18n::tr(tip));
                 }
             });
-            egui::ComboBox::from_id_salt("style_add_on").selected_text(sels.get(self.add_on).cloned().unwrap_or_default()).show_ui(ui, |ui| {
+            if self.add_prop != before {
+                // another kind of value: start from its own example
+                self.add_value.clear();
+            }
+            ui.end_row();
+            ui.label(i18n::tr("場所"));
+            egui::ComboBox::from_id_salt("style_add_on").width(180.0).selected_text(sels.get(self.add_on).cloned().unwrap_or_default()).show_ui(ui, |ui| {
                 for (i, s) in sels.iter().enumerate() {
                     ui.selectable_value(&mut self.add_on, i, s);
                 }
             })
             .response
             .on_hover_text(i18n::tr("どこに効かせるか: この種類とクラスのもの全部、名前の付いた先祖の中だけ、いまの場所そのものだけ"));
+            ui.end_row();
+            ui.label(i18n::tr("値"));
+            ui.horizontal(|ui| {
+                // a colour is picked from the picker or from the sheet's own colours; a number is dragged; all can be typed
+                if let Some(new) = edit_value(ui, prop, &self.add_value) {
+                    self.add_value = new;
+                }
+                ui.add(egui::TextEdit::singleline(&mut self.add_value).desired_width(120.0).font(egui::TextStyle::Monospace));
+                if kind == Kind::Color
+                    && let Some(name) = palette(ui, sheet)
+                {
+                    self.add_value = format!("var({name})");
+                }
+                add = ui.button(i18n::tr("足す")).on_hover_text(i18n::tr("選んだ場所の行に、この値を足します (その行が無ければ、表の最後に新しい行を作ります)")).clicked();
+            });
+            ui.end_row();
         });
-        ui.horizontal(|ui| {
-            let (prop, _, kind) = super::PROPERTIES[self.add_prop];
-            if self.add_value.is_empty() {
-                self.add_value = match kind {
-                    Kind::Color => "#ffffff".into(),
-                    Kind::Number => "4".into(),
-                    Kind::Pair => "8 3".into(),
-                    Kind::Text if prop == "display" => "none".into(),
-                    Kind::Text if prop == "title" => "題".into(),
-                    Kind::Text => "1 #808080".into(),
-                    Kind::Switch => "true".into(),
-                };
-            }
-            ui.add(egui::TextEdit::singleline(&mut self.add_value).desired_width(140.0).font(egui::TextStyle::Monospace));
-            if ui.button(i18n::tr("足す")).on_hover_text(i18n::tr("選んだ場所の行に、この値を足します (その行が無ければ、表の最後に新しい行を作ります)")).clicked()
-                && let Some(sel) = sels.get(self.add_on)
-            {
-                let close = sheet.rules.iter().find(|r| r.selector.text == *sel).map(|r| r.close);
-                let text = sheet::add_declaration(&sheet.text, close, sel, prop, self.add_value.trim());
-                self.write(ui.ctx(), text);
-                self.add_value.clear();
-            }
-        });
+        if add && let Some(sel) = sels.get(self.add_on) {
+            let close = sheet.rules.iter().find(|r| r.selector.text == *sel).map(|r| r.close);
+            let text = sheet::add_declaration(&sheet.text, close, sel, prop, self.add_value.trim());
+            self.write(ui.ctx(), text);
+            self.add_value.clear();
+        }
     }
 
     fn tokens_tab(&mut self, ui: &mut egui::Ui, sheet: &Sheet) {
@@ -567,11 +595,13 @@ impl Inspector {
                 ui.weak(i18n::trf!("{} 行目", r.line));
             });
             ui.indent(("tokens", r.line), |ui| {
-                for d in &r.decls {
-                    let warn = hard.iter().filter(|(t, g, _)| *t == d.prop || *g == d.prop).map(|(t, g, r)| format!("{t} / {g}: {r:.1}:1")).collect::<Vec<_>>();
-                    let warn = (!warn.is_empty()).then(|| i18n::trf!("読みにくい組 (4.5:1 未満): {}", warn.join("、")));
-                    self.decl_row(ui, sheet, d, true, warn);
-                }
+                egui::Grid::new(("style_tokens", r.line)).num_columns(4).spacing(GRID_GAP).show(ui, |ui| {
+                    for d in &r.decls {
+                        let warn = hard.iter().filter(|(t, g, _)| *t == d.prop || *g == d.prop).map(|(t, g, r)| format!("{t} / {g}: {r:.1}:1")).collect::<Vec<_>>();
+                        let warn = (!warn.is_empty()).then(|| i18n::trf!("読みにくい組 (4.5:1 未満): {}", warn.join("、")));
+                        self.decl_row(ui, sheet, d, true, warn);
+                    }
+                });
             });
         }
     }
@@ -682,6 +712,38 @@ impl Inspector {
         };
     }
 
+}
+
+/// The gap between the columns and rows of the window's tables (the rules' values, the values in effect, the new value).
+const GRID_GAP: [f32; 2] = [8.0, 3.0];
+
+/// The sheet's own colours (the colour tokens of `:root` in the panels' theme now) as a palette of swatches in a pop-up: the
+/// name of the one clicked. A value written `var(name)` follows the token when it changes.
+fn palette(ui: &mut egui::Ui, sheet: &Sheet) -> Option<String> {
+    let tokens = sheet.tokens(crate::theme::is_light());
+    let mut colours: Vec<(&String, egui::Color32)> = tokens.iter().filter_map(|(k, v)| Some((k, super::color_of(&sheet::resolve(v, &tokens))?))).collect();
+    colours.sort_by(|a, b| a.0.cmp(b.0));
+    let mut picked = None;
+    ui.menu_button(i18n::tr("表の色…"), |ui| {
+        ui.weak(i18n::tr("表のトークンの色です。選ぶと var(名前) と書き、トークンを変えると一緒に変わります"));
+        ui.set_max_width(264.0);
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
+            for (name, c) in &colours {
+                let (rect, resp) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::click());
+                ui.painter().rect_filled(rect, 3, *c);
+                let edge = if resp.hovered() { ui.visuals().strong_text_color() } else { ui.visuals().weak_text_color() };
+                ui.painter().rect_stroke(rect, 3, egui::Stroke::new(1.0, edge), egui::StrokeKind::Inside);
+                if resp.on_hover_text(format!("{name}  {}", sheet::color_text(*c))).clicked() {
+                    picked = Some(name.to_string());
+                    ui.close();
+                }
+            }
+        });
+    })
+    .response
+    .on_hover_text(i18n::tr("表にある色 (トークン) の見本から選びます"));
+    picked
 }
 
 /// Why a value through `var(…)` is not dragged.
