@@ -4,6 +4,9 @@
 //! shown with the scope it is in: the rules and the code line are that scope's, and a value added goes to it. The window shows its chain, where the code marked it, the rules that
 //! apply with each value, and changes a value in place in the file (`sheet::set_value`), or adds one (`sheet::add_declaration`). The
 //! tab 「画面全体」 edits the tokens (`:root`). A change is written and put in use at once (`save_text`).
+//!
+//! Beside the rules: the words of a widget changed in place (`text.rs`: `ui-text.tsv`), the gaps around it drawn and measured
+//! (「余白を見る」, `aids::draw_gaps`) with the spacing its scope uses, and a ▲ on the colours under 4.5:1 (`aids`).
 
 use super::sheet::{self, El, Sheet};
 use super::{Kind, dom};
@@ -42,6 +45,10 @@ pub struct Inspector {
     pub pick_at: Option<egui::Pos2>,
     /// Where the picked one was, outlined while the window is open.
     picked_rect: Option<egui::Rect>,
+    /// 「余白を見る」: the gaps around the picked one drawn over the screen (`--inspect-gaps`).
+    pub show_gaps: bool,
+    /// The words being typed for the picked widget (its text as written in the code, the new one).
+    words: Option<(String, String)>,
     msg: String,
 }
 
@@ -54,6 +61,10 @@ struct Picked {
     at: String,
     /// An unmarked widget: its kind and text (「ボタン: 計算」) and size.
     widget: Option<(String, egui::Vec2)>,
+    /// The words on it, whole (for changing them).
+    text: Option<String>,
+    /// The scope it is in (itself, for a scope): where, on which layer, and the gaps used inside.
+    scope: Option<(egui::Rect, egui::LayerId, dom::Gaps)>,
 }
 
 /// One of egui's widgets of a frame.
@@ -64,6 +75,7 @@ struct Widget {
     /// The kind in a selector (`button`) and its name with its text (「ボタン: 計算」).
     kind: &'static str,
     name: String,
+    text: Option<String>,
 }
 
 /// The kind of an AccessKit role in a selector, and in Japanese; `None` for the containers (the scopes stand for those).
@@ -102,13 +114,14 @@ fn under(nodes: &[dom::Node], widgets: &[Widget], layers: &[egui::LayerId], pos:
     let picked = match w {
         None => {
             let n = n?;
-            Picked { chain: n.chain.clone(), rules: n.chain.clone(), at: place(n.at), widget: None }
+            Picked { chain: n.chain.clone(), rules: n.chain.clone(), at: place(n.at), widget: None, text: None, scope: Some((n.rect, n.layer, n.spacing)) }
         }
         Some(w) => {
             let mut chain = n.map(|n| n.chain.clone()).unwrap_or_default();
             let rules = chain.clone();
             chain.push(El { kind: w.kind.into(), ..Default::default() });
-            Picked { chain, rules, at: n.map(|n| place(n.at)).unwrap_or_default(), widget: Some((w.name.clone(), rect.size())) }
+            let scope = n.map(|n| (n.rect, n.layer, n.spacing));
+            Picked { chain, rules, at: n.map(|n| place(n.at)).unwrap_or_default(), widget: Some((w.name.clone(), rect.size())), text: w.text.clone(), scope }
         }
     };
     Some((rect, picked))
@@ -168,7 +181,7 @@ impl Inspector {
         if let Some(want) = self.pick_when_drawn.clone()
             && let Some(n) = self.nodes.iter().find(|n| dom::chain_text(&n.chain).ends_with(&want))
         {
-            self.picked = Some(Picked { chain: n.chain.clone(), rules: n.chain.clone(), at: place(n.at), widget: None });
+            self.picked = Some(Picked { chain: n.chain.clone(), rules: n.chain.clone(), at: place(n.at), widget: None, text: None, scope: Some((n.rect, n.layer, n.spacing)) });
             self.picked_rect = Some(n.rect);
             self.pick_when_drawn = None;
         }
@@ -183,15 +196,24 @@ impl Inspector {
         if self.picking && self.pick_at.is_none() {
             self.pick_overlay(ctx);
         } else if let Some(rect) = self.picked_rect.filter(|_| self.tab == Tab::Picked) {
-            ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("style_picked"))).rect_stroke(rect, 2.0, egui::Stroke::new(2.0, crate::theme::info()), egui::StrokeKind::Outside);
+            match self.picked.as_ref().and_then(|p| p.scope).filter(|_| self.show_gaps) {
+                Some((scope, layer, _)) => {
+                    let others: Vec<egui::Rect> = self.widgets.iter().filter(|w| w.layer == layer && scope.contains_rect(w.rect)).map(|w| w.rect).collect();
+                    super::aids::draw_gaps(ctx, rect, scope, &others);
+                }
+                None => {
+                    ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("style_picked"))).rect_stroke(rect, 2.0, egui::Stroke::new(2.0, crate::theme::info()), egui::StrokeKind::Outside);
+                }
+            }
         }
         self.window(ctx);
         (!self.msg.is_empty()).then(|| std::mem::take(&mut self.msg))
     }
 
-    /// At the end of a frame, while picking: egui's widgets of the frame with their kinds and texts, and the order of the layers.
+    /// At the end of a frame, while picking or showing the gaps: egui's widgets of the frame with their kinds and texts, and the
+    /// order of the layers.
     pub fn end_frame(&mut self, ctx: &egui::Context) {
-        if !self.open || !self.picking {
+        if !self.open || !(self.picking || self.show_gaps || self.pick_at.is_some()) {
             return;
         }
         let skip = [egui::Id::new("style_pick"), egui::Id::new("style_inspector"), egui::Id::new("style_picked")];
@@ -204,13 +226,14 @@ impl Inspector {
                 let (role, text) = ctx.accesskit_node_builder(id, |n| (n.role(), n.label().or(n.value()).map(str::to_owned)))?;
                 // a target drawn by the code itself (a tile of the parts list, the canvas) has no role but takes clicks or drags
                 let (kind, ja) = role_kind(role).or_else(|| (sense.senses_click() || sense.senses_drag()).then_some(("area", "クリックできる所")))?;
+                let whole = text.clone().filter(|t| !t.trim().is_empty());
                 let text = text.map(|t| t.split_whitespace().collect::<Vec<_>>().join(" ")).filter(|t| !t.is_empty());
                 let name = match text {
                     Some(t) if t.chars().count() > 24 => format!("{ja}: {}…", t.chars().take(24).collect::<String>()),
                     Some(t) => format!("{ja}: {t}"),
                     None => ja.to_string(),
                 };
-                Some(Widget { rect, layer, kind, name })
+                Some(Widget { rect, layer, kind, name, text: whole })
             })
             .collect();
         self.layers = ctx.memory(|m| m.layer_ids().collect());
@@ -241,6 +264,7 @@ impl Inspector {
                 if resp.clicked() {
                     self.picked = Some(picked);
                     self.picked_rect = Some(rect);
+                    self.words = None;
                     self.tab = Tab::Picked;
                     self.picking = false;
                     self.add_on = 0;
@@ -304,13 +328,25 @@ impl Inspector {
                 }
             });
             ui.end_row();
+            if let Some((_, _, g)) = picked.scope {
+                ui.label(i18n::tr("間"));
+                ui.horizontal_wrapped(|ui| {
+                    let n = sheet::number_text;
+                    ui.monospace(i18n::trf!("部品どうし {} × {}・ボタンの中 {} × {}・高さ {}・字下げ {}", n(g.item.x), n(g.item.y), n(g.button.x), n(g.button.y), n(g.height), n(g.indent)))
+                        .on_hover_text(i18n::tr("この範囲の中で使われている間 (表の gap・padding・min-height・indent、無ければ画面全体の item-gap・row-gap・button-padding・interact-height・indent)"));
+                });
+                ui.end_row();
+            }
         });
+        ui.checkbox(&mut self.show_gaps, i18n::tr("余白を見る")).on_hover_text(i18n::tr("選んだものと、まわりの部品・範囲の縁までの距離を画面に描きます (橙の線と数。単位は画面の点)。範囲の縁は橙の枠、ほかの部品は青"));
+        self.words_row(ui, &picked);
         if picked.widget.is_some() {
             ui.add(egui::Label::new(egui::RichText::new(i18n::tr("表で名前の付いていない部品です。下の行と値は、入っている範囲 (場所) のもので、その中の部品全部に効きます")).weak()).wrap());
         }
         ui.add_space(crate::theme::SPACE_S);
         let rules = sheet.matching(&chain);
         let applied = sheet.applied(&chain);
+        let in_window = picked.scope.is_some_and(|(_, l, _)| l.order != egui::Order::Background);
         if rules.is_empty() {
             ui.weak(i18n::tr("当てはまる行はありません (画面全体の決まりのまま)。下で足せます"));
         }
@@ -324,7 +360,8 @@ impl Inspector {
             ui.indent(("rule", ri), |ui| {
                 for (di, d) in r.decls.iter().enumerate() {
                     let in_force = applied.get(&d.prop).is_some_and(|a| a.rule == ri && a.decl == di);
-                    self.decl_row(ui, sheet, d, in_force);
+                    let low = super::color_of(&d.value).and_then(|c| super::aids::rule_contrast(&d.prop, c, &applied, ui.visuals(), in_window));
+                    self.decl_row(ui, sheet, d, in_force, low.map(|r| i18n::trf!("読みにくい: 文字と地のコントラストが {r:.1}:1 (4.5:1 以上に)")));
                 }
             });
         }
@@ -333,8 +370,11 @@ impl Inspector {
     }
 
     /// One declaration: its name, an editor by its kind, and its text.
-    fn decl_row(&mut self, ui: &mut egui::Ui, sheet: &Sheet, d: &sheet::Decl, in_force: bool) {
+    fn decl_row(&mut self, ui: &mut egui::Ui, sheet: &Sheet, d: &sheet::Decl, in_force: bool, warn: Option<String>) {
         ui.horizontal(|ui| {
+            if let Some(w) = warn {
+                ui.colored_label(crate::theme::warn(), "▲").on_hover_text(w);
+            }
             let name = egui::RichText::new(&d.prop).monospace();
             let name = if in_force { name } else { name.strikethrough().weak() };
             let tip = super::PROPERTIES.iter().find(|(p, _, _)| *p == d.prop).map_or("", |(_, t, _)| *t);
@@ -403,6 +443,10 @@ impl Inspector {
 
     fn tokens_tab(&mut self, ui: &mut egui::Ui, sheet: &Sheet) {
         ui.weak(i18n::tr("画面全体の決まり。パネルの明るさ (設定 → 表示) によって :root.light か :root.dark の値が上に重なります"));
+        let hard = super::aids::hard_to_read(ui.visuals());
+        for (t, g, r) in &hard {
+            ui.colored_label(crate::theme::warn(), i18n::trf!("▲ {t} の文字が {g} の地の上で読みにくい: {r:.1}:1 (4.5:1 以上に)"));
+        }
         let light = crate::theme::is_light();
         let theme = if light { "light" } else { "dark" };
         for r in sheet.rules.iter().filter(|r| r.selector.is_root() && r.selector.parts[0].classes.iter().all(|c| c == theme)) {
@@ -412,10 +456,58 @@ impl Inspector {
             });
             ui.indent(("tokens", r.line), |ui| {
                 for d in &r.decls {
-                    self.decl_row(ui, sheet, d, true);
+                    let warn = hard.iter().filter(|(t, g, _)| *t == d.prop || *g == d.prop).map(|(t, g, r)| format!("{t} / {g}: {r:.1}:1")).collect::<Vec<_>>();
+                    let warn = (!warn.is_empty()).then(|| i18n::trf!("読みにくい組 (4.5:1 未満): {}", warn.join("、")));
+                    self.decl_row(ui, sheet, d, true, warn);
                 }
             });
         }
+    }
+
+    /// The words of the picked widget, changed in place (`text.rs`). Only on the Japanese screen: the change is keyed by the text in
+    /// the code, and the English one comes from its table.
+    fn words_row(&mut self, ui: &mut egui::Ui, picked: &Picked) {
+        let Some(shown) = picked.text.clone() else { return };
+        let original = i18n::original_of(&shown);
+        let changed = original != shown;
+        if self.words.as_ref().is_none_or(|(k, _)| *k != original) {
+            self.words = Some((original.clone(), shown.clone()));
+        }
+        ui.add_space(crate::theme::SPACE_S);
+        ui.horizontal(|ui| {
+            ui.label(i18n::tr("文字"));
+            if changed {
+                ui.weak(i18n::trf!("(コードでは「{original}」)"));
+            }
+        });
+        let Some((_, typed)) = self.words.as_mut() else { return };
+        ui.add(egui::TextEdit::multiline(typed).desired_rows(1).desired_width(f32::INFINITY));
+        let why = (!i18n::is_ja()).then_some("文言の変更は日本語の画面だけです (英語の画面は訳の表 crates/i18n/en/*.tsv から出ます)");
+        let typed = typed.clone();
+        ui.horizontal(|ui| {
+            let same = typed == shown;
+            if crate::widgets::unless(ui, why.or(same.then_some("文字がまだ同じです")), egui::Button::new(i18n::tr("書き換える")))
+                .on_hover_text(i18n::tr("この文字を出すように、表の横の ui-text.tsv に書き、すぐ画面に出します。コードに入れるには python tools/apply_ui_text.py。数を埋めた文やコードで組み立てた文は、元の文と合わないので変わりません (そのときはコードを直します)"))
+                .clicked()
+            {
+                self.set_words(&original, Some(&typed));
+            }
+            if changed && crate::widgets::unless(ui, why, egui::Button::new(i18n::tr("元に戻す"))).on_hover_text(i18n::tr("ui-text.tsv からこの変更を外し、コードの文に戻します")).clicked() {
+                self.set_words(&original, None);
+            }
+        });
+    }
+
+    fn set_words(&mut self, original: &str, new: Option<&str>) {
+        self.msg = match super::text::set(original, new) {
+            Ok(p) => format!("文言を書き換えました: {}", p.display()),
+            Err(e) => e,
+        };
+        // the widget's words change on the next frame: keep the picked one and read them again
+        if let Some(p) = self.picked.as_mut() {
+            p.text = Some(new.unwrap_or(original).to_string());
+        }
+        self.words = None;
     }
 
     fn write(&mut self, ctx: &egui::Context, text: String) {
@@ -464,7 +556,7 @@ mod tests {
         let chain: Vec<El> = ["window", "panel#schematic", "section", "button.primary"].iter().map(|s| El::parse(s)).collect();
         assert_eq!(selectors(&chain), vec!["button.primary", "panel#schematic button.primary", "window panel#schematic section button.primary"]);
         let r = |x: f32, y: f32, w: f32| egui::Rect::from_min_size(egui::pos2(x, y), egui::vec2(w, w));
-        let node = |rect, chain| dom::Node { chain, rect, layer: egui::LayerId::background(), at: std::panic::Location::caller() };
+        let node = |rect, chain| dom::Node { chain, rect, layer: egui::LayerId::background(), spacing: dom::Gaps::default(), at: std::panic::Location::caller() };
         let panel = || vec![El::parse("panel#left")];
         let nodes = [node(r(0.0, 0.0, 100.0), panel()), node(r(10.0, 10.0, 20.0), vec![El::parse("panel#left"), El::parse("button.primary")])];
         let width = |pos| under(&nodes, &[], &[], pos).map(|(rect, _)| rect.width());
@@ -472,7 +564,7 @@ mod tests {
         assert_eq!(width(egui::pos2(50.0, 50.0)), Some(100.0));
         // an unmarked widget: picked with the panel it is in, whose rules apply to it
         let window = egui::LayerId::new(egui::Order::Middle, egui::Id::new("w"));
-        let w = |rect, layer| Widget { rect, layer, kind: "checkbox", name: "チェックボックス: 前回".into() };
+        let w = |rect, layer| Widget { rect, layer, kind: "checkbox", name: "チェックボックス: 前回".into(), text: Some("前回".into()) };
         let (rect, p) = under(&nodes, &[w(r(60.0, 60.0, 10.0), egui::LayerId::background())], &[], egui::pos2(65.0, 65.0)).unwrap();
         assert_eq!((rect.width(), dom::chain_text(&p.chain), dom::chain_text(&p.rules)), (10.0, "panel#left checkbox".to_string(), "panel#left".to_string()));
         assert_eq!(p.widget.map(|(n, _)| n).as_deref(), Some("チェックボックス: 前回"));

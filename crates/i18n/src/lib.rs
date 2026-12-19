@@ -323,8 +323,50 @@ fn note_missing(s: &str) {
     }
 }
 
+// ---- the wording changed while the app runs (the app's style inspector: `ui-text.tsv`) ----
+
+static HAS_OVERRIDES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static OVERRIDES: std::sync::RwLock<Option<HashMap<String, &'static str>>> = std::sync::RwLock::new(None);
+
+/// Show `new` in place of the Japanese text `key` (on the Japanese screen; the English one keeps its table). The texts are kept for
+/// the rest of the run (a developer's tool: a few hundred short texts at most).
+pub fn set_overrides(pairs: &[(String, String)]) {
+    let map: HashMap<String, &'static str> = pairs.iter().map(|(k, v)| (k.clone(), &*Box::leak(v.clone().into_boxed_str()))).collect();
+    HAS_OVERRIDES.store(!map.is_empty(), std::sync::atomic::Ordering::Relaxed);
+    *OVERRIDES.write().unwrap_or_else(|e| e.into_inner()) = Some(map);
+}
+
+/// The text shown in place of `s`, when the wording was changed.
+pub fn overridden(s: &str) -> Option<&'static str> {
+    if !HAS_OVERRIDES.load(std::sync::atomic::Ordering::Relaxed) || !is_ja() {
+        return None;
+    }
+    OVERRIDES.read().unwrap_or_else(|e| e.into_inner()).as_ref()?.get(s).copied()
+}
+
+/// The text written in the code for one shown on the screen: the key of the change that shows it, or the text itself.
+pub fn original_of(shown: &str) -> String {
+    let guard = OVERRIDES.read().unwrap_or_else(|e| e.into_inner());
+    guard.as_ref().and_then(|m| m.iter().find(|(_, v)| **v == shown).map(|(k, _)| k.clone())).unwrap_or_else(|| shown.to_string())
+}
+
+/// `ui-text.tsv`: one change a line, `the text in the code<TAB>the text to show`, `\n` for a new line, `#` a comment.
+pub fn parse_overrides(text: &str) -> Vec<(String, String)> {
+    let unescape = |s: &str| s.replace("\\n", "\n");
+    text.lines().filter(|l| !l.trim_start().starts_with('#')).filter_map(|l| l.split_once('\t')).map(|(k, v)| (unescape(k), unescape(v))).filter(|(k, _)| !k.is_empty()).collect()
+}
+
+/// The line of `ui-text.tsv` for a change.
+pub fn override_line(key: &str, new: &str) -> String {
+    let escape = |s: &str| s.replace('\n', "\\n").replace('\t', " ");
+    format!("{}\t{}", escape(key), escape(new))
+}
+
 /// A fixed text in the chosen language (the Japanese itself when it has no entry).
 pub fn tr(s: &str) -> &str {
+    if let Some(o) = overridden(s) {
+        return o;
+    }
     if is_ja() {
         return s;
     }
@@ -340,6 +382,9 @@ pub fn tr(s: &str) -> &str {
 /// A fixed text whose English depends on where it is (配線 is a wire on the schematic and a track on the board): the
 /// table key `場所|日本語` is tried first, then the text alone.
 pub fn tr_ctx<'a>(place: &str, s: &'a str) -> &'a str {
+    if let Some(o) = overridden(s) {
+        return o;
+    }
     if is_ja() {
         return s;
     }
@@ -349,7 +394,7 @@ pub fn tr_ctx<'a>(place: &str, s: &'a str) -> &'a str {
 /// A text made by `format!(fmt, …)` in Japanese, shown in the chosen language. Used by `trf!`.
 pub fn from_template(fmt: &str, ja: String) -> String {
     if is_ja() {
-        return ja;
+        return overridden(&ja).map_or(ja, str::to_string);
     }
     let t = table();
     if let Some(&i) = t.by_key.get(fmt) {
@@ -367,6 +412,9 @@ pub fn from_template(fmt: &str, ja: String) -> String {
 /// Any text, made anywhere: looked up as it is, else matched against the formatted keys. The answers are kept, as the same
 /// text is usually drawn every frame.
 pub fn tr_dyn(s: &str) -> String {
+    if let Some(o) = overridden(s) {
+        return o.to_string();
+    }
     if is_ja() || !has_japanese(s) {
         return s.to_string();
     }
@@ -515,7 +563,17 @@ mod tests {
             assert_ne!(en, ja, "{ja}");
             assert!(en.contains("42"), "{en}");
         }
+        // a changed wording shows on the Japanese screen only (this test owns the language while it runs)
+        let pairs = parse_overrides(&format!("# 試し\n{}\n", override_line("上書きの試し", "書き換えた\n2 行目")));
+        assert_eq!(pairs, vec![("上書きの試し".to_string(), "書き換えた\n2 行目".to_string())]);
+        set_overrides(&pairs);
+        assert_eq!(tr("上書きの試し"), "上書きの試し", "English: the table, not the change");
         set_lang(Lang::Ja);
+        assert_eq!(tr("上書きの試し"), "書き換えた\n2 行目");
+        assert_eq!(tr_dyn("上書きの試し"), "書き換えた\n2 行目");
+        assert_eq!(original_of("書き換えた\n2 行目"), "上書きの試し");
+        set_overrides(&[]);
+        assert_eq!(tr("上書きの試し"), "上書きの試し");
     }
 
     #[test]

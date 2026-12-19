@@ -5,3 +5,5 @@ target/
 # the browser version as trunk builds it (crates/web)
 /crates/web/dist/
 /crates/web/dist-release/
+# wording tried in the style inspector (put into the code with tools/apply_ui_text.py)
+crates/app/assets/ui-text.tsv

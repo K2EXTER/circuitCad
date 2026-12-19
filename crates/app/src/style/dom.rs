@@ -18,8 +18,25 @@ pub struct Node {
     pub chain: Vec<El>,
     pub rect: Rect,
     pub layer: egui::LayerId,
+    /// The gaps inside it, after its rules (`ui.spacing()`): between widgets, inside a button, a widget's height, the indent.
+    pub spacing: Gaps,
     /// Where the code marked it (`file:line`).
     pub at: &'static Location<'static>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Gaps {
+    pub item: egui::Vec2,
+    pub button: egui::Vec2,
+    pub height: f32,
+    pub indent: f32,
+}
+
+impl Gaps {
+    fn of(ui: &egui::Ui) -> Self {
+        let s = ui.spacing();
+        Self { item: s.item_spacing, button: s.button_padding, height: s.interact_size.y, indent: s.indent }
+    }
 }
 
 /// Write the scopes down (only while the inspector is open: the list is of no use otherwise).
@@ -72,15 +89,17 @@ pub fn scope<R>(ui: &mut egui::Ui, what: &str, body: impl FnOnce(&mut egui::Ui) 
     let sheet = super::sheet();
     let applied = sheet.applied(&chain);
     let info = egui::UiStackInfo::default().with_tag_value(TAG, el);
+    let mut gaps = Gaps::default();
     let inner = ui.scope_builder(egui::UiBuilder::new().ui_stack_info(info), |ui| {
         let frame = if applied.is_empty() { None } else { super::apply_declarations(ui.style_mut(), &applied) };
+        gaps = Gaps::of(ui);
         match frame {
             Some(f) => f.show(ui, body).inner,
             None => body(ui),
         }
     });
     if RECORD.load(Ordering::Relaxed) {
-        NODES.lock().unwrap_or_else(|e| e.into_inner()).push(Node { chain, rect: inner.response.rect, layer: ui.layer_id(), at });
+        NODES.lock().unwrap_or_else(|e| e.into_inner()).push(Node { chain, rect: inner.response.rect, layer: ui.layer_id(), spacing: gaps, at });
     }
     inner.inner
 }

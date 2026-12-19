@@ -11,9 +11,11 @@
 //! The sheet in the exe is the one of the build (`include_str!`). The file read live: `--style FILE`, else the source's
 //! `crates/app/assets/ui.css` when it is there (a developer's checkout), else `ui.css` in the app data folder when the inspector made one.
 
+pub mod aids;
 pub mod dom;
 pub mod inspect;
 pub mod sheet;
+pub mod text;
 
 use eframe::egui::{self, Color32};
 use sheet::Sheet;
@@ -159,14 +161,26 @@ pub fn tick(ctx: &egui::Context) -> Option<String> {
             return None;
         }
         live.checked = Some(Instant::now());
+        // the wording file beside the sheet (`text.rs`)
+        if let Some(m) = text::check(&path) {
+            ctx.request_repaint();
+            return Some(m);
+        }
         let modified = std::fs::metadata(&path).and_then(|m| m.modified()).ok();
         let first = live.modified.is_none();
         if modified == live.modified {
             return None;
         }
         live.modified = modified;
-        // the first look at start-up: read it, but say nothing
-        if first && sheet().text == std::fs::read_to_string(&path).unwrap_or_default() {
+        // the first look at start-up: read it, and say something only of a mistake (the status line stays as a launch leaves it,
+        // so the screenshots of two sheets differ only in their looks: tools/style_compare.py)
+        if first {
+            let text = std::fs::read_to_string(&path).unwrap_or_default();
+            if sheet().text != text {
+                let s = use_text(&text);
+                crate::startup::apply_panel_theme(ctx);
+                return s.errors.first().map(|e| format!("見た目の表に読めない所があります ({} か所。最初: {e})", s.errors.len()));
+            }
             return None;
         }
     }
@@ -322,8 +336,7 @@ mod tests {
         std::fs::write(&path, ":root { row-gap: 9; }").unwrap();
         set_live_file(path.clone());
         let ctx = egui::Context::default();
-        let first = tick(&ctx).unwrap_or_default();
-        assert!(first.contains("読み直しました"), "{first}");
+        assert_eq!(tick(&ctx), None, "the first look reads it and says nothing (no mistake)");
         assert_eq!(ctx.style_of(egui::Theme::Dark).spacing.item_spacing.y, 9.0);
         assert_eq!(tick(&ctx), None, "not again within half a second");
         std::fs::write(&path, ":root { row-gap: 3; }\nbutton { color }").unwrap();

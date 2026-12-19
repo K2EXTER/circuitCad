@@ -135,6 +135,9 @@ pub(super) fn windows(app: &mut App, a: &Args) {
         app.inspector.open = true;
         app.inspector.pick_at = Some(egui::pos2(x, y));
     }
+    if a.has("--inspect-gaps") {
+        app.inspector.show_gaps = true;
+    }
     // `--ui-svg FILE`: the window as an SVG of shapes for Figma (ui_svg.rs), written with the screenshot (next to it when none is asked)
     if let Some(p) = a.val("--ui-svg") {
         app.ui_svg_at_shot = Some(p.into());
