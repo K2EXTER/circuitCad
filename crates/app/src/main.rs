@@ -224,7 +224,7 @@ impl App {
             self.board_ed.run_creepage(input);
         }
         if self.board_ed.take_leak_request() {
-            let input = self.sch.leak_board_input();
+            let input = if self.board_ed.noise.leak_custom { self.sch.creep_input().and_then(|w| self.board_ed.custom_leak_input(&w)) } else { self.sch.leak_board_input() };
             self.board_ed.run_leak_map(input);
         }
         if self.board_ed.take_thermal_tran_request() {

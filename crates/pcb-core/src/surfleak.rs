@@ -83,6 +83,24 @@ impl LeakInput {
         }
         LeakInput { volts, victims }
     }
+
+    /// One net to keep the leak out of (`net`: an input of high impedance, a gate) and the leak current it can take (A), with each
+    /// net's voltage over the circuit's run (`waves`, one time grid): the copper of every other net pushes the largest |V − V(net)|
+    /// of the run, and a net the run has no voltage of is a guard at the net's own voltage. A guard driven at the input's voltage
+    /// (a driven guard) is then at 0 V and leaks nothing in.
+    pub fn for_net(net: &str, amps: f64, waves: &crate::creepage::CreepInput) -> Result<LeakInput, String> {
+        if !(amps > 0.0 && amps.is_finite()) {
+            return Err("許せる漏れの電流を 0 より大きい値で入れてください (例: 10p)".into());
+        }
+        let mine = waves.nets.iter().find(|(n, _)| n.eq_ignore_ascii_case(net)).ok_or_else(|| format!("回路図の過渡解析にネット {net} の電圧がありません"))?;
+        let volts: Vec<(String, f64)> = waves
+            .nets
+            .iter()
+            .filter(|(n, _)| !n.eq_ignore_ascii_case(net))
+            .map(|(n, v)| (n.clone(), v.iter().zip(&mine.1).fold(0.0_f64, |m, (a, b)| m.max((a - b).abs()))))
+            .collect();
+        Ok(LeakInput { volts: vec![], victims: vec![Victim { net: mine.0.clone(), part: String::new(), breaks_at: amps, floating: vec![], volts }] })
+    }
 }
 
 /// One high-voltage net's part of the leak into a gate.
@@ -750,6 +768,30 @@ mod tests {
 
     /// Two long parallel edges 4 mm long and 1 mm apart: about 1/4 square between them (plus the fringe round the ends), so
     /// 280 V leaks some 280 × 4 ÷ ρs (a little more with the fringe), and the gate breaks below about 4·470 kΩ ≈ 2 MΩ/□.
+    /// A net and a current given by hand (an input of a meter): the other copper pushes its voltage difference from the input, and a
+    /// guard track driven at the input's own voltage takes the leak away as a grounded one does.
+    #[test]
+    fn a_net_and_a_current_given_by_hand() {
+        let waves = |guard: f64| crate::creepage::CreepInput::from_signals([("V(HV)", &[0.0, 280.0][..]), ("V(G)", &[0.0, 2.0][..]), ("V(GND)", &[0.0, 0.0][..]), ("V(GRD)", &[0.0, guard][..])]);
+        let i = LeakInput::for_net("g", 10e-12, &waves(0.0)).unwrap();
+        let v = &i.victims[0];
+        assert_eq!((v.net.as_str(), v.breaks_at), ("G", 10e-12));
+        assert!(v.volts.iter().any(|(n, x)| n == "HV" && (*x - 278.0).abs() < 1e-9) && v.volts.iter().any(|(n, x)| n == "GND" && (*x - 2.0).abs() < 1e-9));
+        let m = leak_map(&board(1.0, false), &i).unwrap();
+        // 10 pA from 278 V over ~0.2 squares: past even a clean board's 1 TΩ/□
+        assert!(m.victims[0].rho_break > 1e12 && m.victims[0].level() == Some(0), "{}", m.victims[0].rho_break);
+        // the guard track named GRD driven at the input's voltage, or at 0 V: either takes nearly all
+        let mut b = board(1.0, true);
+        for p in b.pads.iter_mut().filter(|p| p.net == "GND") {
+            p.net = "GRD".into();
+        }
+        for driven in [2.0, 0.0] {
+            let g = leak_map(&b, &LeakInput::for_net("G", 10e-12, &waves(driven)).unwrap()).unwrap();
+            assert!(g.victims[0].current_at_1 < 0.1 * m.victims[0].current_at_1, "{driven}: {}", g.victims[0].current_at_1);
+        }
+        assert!(LeakInput::for_net("X", 1e-12, &waves(0.0)).is_err() && LeakInput::for_net("G", 0.0, &waves(0.0)).is_err());
+    }
+
     #[test]
     fn a_gate_beside_a_bus_breaks_once_the_surface_is_dirty_enough() {
         let m = leak_map(&board(1.0, false), &input()).unwrap();

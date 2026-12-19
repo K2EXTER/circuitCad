@@ -1,5 +1,5 @@
 //! `board leakmap`: how dirty the board's surface must get before the leak the last `leak` check found breaking a gate comes over
-//! the copper by itself (`pcb_core::surfleak`).
+//! the copper by itself (`pcb_core::surfleak`), or before more than a given current leaks into a given net (`net=` `current=`).
 
 use super::*;
 
@@ -11,10 +11,17 @@ pub fn leak_input(r: &sim_core::leakage::LeakReport) -> pcb_core::surfleak::Leak
 
 impl Session {
     pub(super) fn board_leakmap(&mut self, rest: &[String]) -> Res {
-        let usage = "board leakmap [map=file.csv]   (after 'leak': the board's surface as a film of ρs Ω/□ round each gate that broke, the copper at each net's highest voltage of the run, GND and the other held nets at 0 V (a guard); answers per gate the current at 1 Ω/□, the surface resistance below which it breaks (rho_break_ohm_sq) and the dirt that is (level), the nets it comes from with the narrowest gap, and where it enters)";
+        let usage = "board leakmap [net=NET current=AMPS] [map=file.csv]   (net= and current= after 'tran': the net to keep the leak out of (a meter's input) and the leak current it can take, the other copper at its largest voltage difference from that net in the run; without them, after 'leak': the board's surface as a film of ρs Ω/□ round each gate that broke, the copper at each net's highest voltage of the run, GND and the other held nets at 0 V (a guard); answers per gate the current at 1 Ω/□, the surface resistance below which it breaks (rho_break_ohm_sq) and the dirt that is (level), the nets it comes from with the narrowest gap, and where it enters)";
         let (_, kv) = options(rest);
-        let r = self.last_leak.as_ref().ok_or_else(|| format!("no leak check yet: run 'leak TSTOP' first (it finds which gates break and at what leak)\n{usage}"))?;
-        let input = leak_input(r);
+        let input = match (opt(&kv, "net"), opt(&kv, "current")) {
+            (Some(net), Some(a)) => {
+                let amps = sim_core::parse_value(a).filter(|x| *x > 0.0).ok_or_else(|| format!("current={a}: a current above 0 (A, e.g. 10p)\n{usage}"))?;
+                let tr = self.last_tran.as_ref().ok_or_else(|| format!("no transient run yet: run 'tran TSTOP' first (it gives each net's voltage)\n{usage}"))?;
+                pcb_core::surfleak::LeakInput::for_net(net, amps, &super::creepage::creep_input(tr))?
+            }
+            (None, None) => leak_input(self.last_leak.as_ref().ok_or_else(|| format!("no leak check yet: run 'leak TSTOP' first (it finds which gates break and at what leak), or give net= and current=\n{usage}"))?),
+            _ => return Err(format!("give both net= and current=\n{usage}")),
+        };
         let board = self.board.as_ref().ok_or("no board: make one first (board new / board import / board open)")?;
         let m = pcb_core::surfleak::leak_map(board, &input)?;
         let r2 = |v: f64| (v * 100.0).round() / 100.0;

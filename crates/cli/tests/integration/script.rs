@@ -3545,3 +3545,22 @@ fn board_creepage_finds_the_connector_pins_too_close_for_100_volts() {
     let (b, ok) = run(&format!("open {path}\nboard creepage\n"));
     assert!(!ok && b.last().unwrap()["error"].as_str().unwrap().contains("tran"), "{b:?}");
 }
+
+/// `board leakmap net= current=` after `tran`: 1 pA into the meter's 0.9 MΩ input is passed even on a clean board (1 TΩ/□) without a
+/// guard, mostly from the 30 V input; with the pour at the buffer's output round it, VIN's part goes; giving only one of net= and current= is an error.
+#[test]
+fn board_leakmap_for_a_given_net_and_current() {
+    let map = |file: &str| {
+        let path = format!("{}/../../docs/examples/{file}", env!("CARGO_MANIFEST_DIR"));
+        let (a, ok) = run(&format!("open {path}\ntran 1m\nboard leakmap net=AIN current=1p\n"));
+        assert!(ok, "{a:?}");
+        a.last().unwrap()["gates"][0].clone()
+    };
+    let bare = map("meter_leak_bare.ccproj");
+    assert_eq!((bare["net"].as_str(), bare["level"].as_str(), bare["sources"][0]["net"].as_str()), (Some("AIN"), Some("きれい"), Some("VIN")), "{bare}");
+    let guard = map("meter_leak_guard.ccproj");
+    assert!(!guard["sources"].as_array().unwrap().iter().any(|s| s["net"] == "VIN"), "{guard}");
+    let (b, ok) = run(&format!("open {}/../../docs/examples/meter_leak_bare.ccproj\ntran 1m\nboard leakmap net=AIN\n", env!("CARGO_MANIFEST_DIR")));
+    assert!(!ok && b.last().unwrap()["error"].as_str().unwrap().contains("both"), "{b:?}");
+}
+

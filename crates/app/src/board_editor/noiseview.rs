@@ -29,6 +29,12 @@ pub struct NoiseView {
     /// The leak over a dirty surface instead of either field.
     pub leak: bool,
     pub result_l: Option<Result<pcb_core::surfleak::LeakMap, String>>,
+    /// The leak into a net given by hand (`leak_net`, at most `leak_amps`) instead of the gates the schematic's leak check broke.
+    pub leak_custom: bool,
+    pub leak_net: String,
+    pub leak_amps: String,
+    /// The current the last map was found for (for the words of the answers), when it was given by hand.
+    leak_custom_used: bool,
     /// Measure the reach to `limit` (dBµA/m) or `limit_e` (dBµV/m) instead of 20 dB under the strongest field.
     pub fixed_limit: bool,
     pub limit: f64,
@@ -42,7 +48,7 @@ pub struct NoiseView {
 
 impl Default for NoiseView {
     fn default() -> Self {
-        Self { open: false, overlay: true, band: 0, spec: NoiseSpec::default(), electric: false, leak: false, result_l: None, fixed_limit: false, limit: 120.0, limit_e: 150.0, result: None, result_e: None, request: false, texture: None, took_ms: 0.0 }
+        Self { open: false, overlay: true, band: 0, spec: NoiseSpec::default(), electric: false, leak: false, result_l: None, leak_custom: false, leak_net: String::new(), leak_amps: "1p".into(), leak_custom_used: false, fixed_limit: false, limit: 120.0, limit_e: 150.0, result: None, result_e: None, request: false, texture: None, took_ms: 0.0 }
     }
 }
 
@@ -69,8 +75,19 @@ impl BoardEditor {
         self.noise.request = true;
     }
 
-    /// The leak map for the schematic's leak check (or why there is none).
+    /// The input of the leak map when the net and the current are given by hand, from each net's voltage over the schematic's run.
+    pub(crate) fn custom_leak_input(&self, waves: &pcb_core::creepage::CreepInput) -> Result<pcb_core::surfleak::LeakInput, String> {
+        let net = self.noise.leak_net.trim();
+        if net.is_empty() {
+            return Err("守るネットを選んでください (例: ADC の入力)".into());
+        }
+        let amps = sim_core::parse_value(&self.noise.leak_amps).filter(|a| *a > 0.0).ok_or("許せる漏れの電流を 0 より大きい値で入れてください (例: 1p = 1 pA)")?;
+        pcb_core::surfleak::LeakInput::for_net(net, amps, waves)
+    }
+
+    /// The leak map for the schematic's leak check, or for the net and current given by hand (or why there is none).
     pub(crate) fn run_leak_map(&mut self, input: Result<pcb_core::surfleak::LeakInput, String>) {
+        self.noise.leak_custom_used = self.noise.leak_custom;
         let t0 = std::time::Instant::now();
         self.noise.texture = None;
         self.noise.result_l = Some(input.and_then(|i| pcb_core::surfleak::leak_map(&self.board, &i)));
@@ -332,48 +349,107 @@ impl BoardEditor {
     /// The leak map's controls and answers: per gate, how dirty the surface may get, the nets the leak comes from and where.
     fn leak_results(&mut self, ui: &mut egui::Ui) {
         use pcb_core::surfleak::DIRT_LEVELS;
-        ui.label(egui::RichText::new(i18n::tr("回路図の「汚れの漏れの点検」で壊れたゲート・ベースのまわりの基板の表面を、汚れで電気が少し通る膜として解きます。銅は回路のいちばん高い電圧 (そのトランジスタのソース・エミッタから見て)、GND やソースなどほかのネットの銅は漏れを受け止めます (ガード)。ゲートへ入る漏れが、回路を壊す電流に届く汚れの程度を出します")).small());
+        let now = self.noise.leak_custom as usize;
+        let bar = crate::widgets::segment_bar(ui, &[("壊れたゲートから", None), ("ネットと電流を指定", None)], Some(now));
+        if bar[0].clone().on_hover_text(i18n::tr("回路図の「汚れの漏れの点検」で壊れたゲート・ベースと、壊れる漏れの電流を使います")).clicked() {
+            self.noise.leak_custom = false;
+        }
+        if bar[1].clone().on_hover_text(i18n::tr("漏れを入れたくないネット (計器の入力・高い抵抗の節) と、許せる漏れの電流を自分で決めます。許せる電流 = 許せる読みのずれ ÷ その節のインピーダンス (1 µV ÷ 1 MΩ = 1 pA)")).clicked() {
+            self.noise.leak_custom = true;
+        }
+        if self.noise.leak_custom {
+            ui.label(egui::RichText::new(i18n::tr("選んだネットのまわりの基板の表面を、汚れで電気が少し通る膜として解きます。ほかのネットの銅は、回路図の過渡解析でそのネットとの電圧の差がいちばん大きいときの電圧で漏れを押し込みます。同じ電圧に駆動したガード (ドリブンガード) は差が 0 なので漏れを入れません")).small());
+            ui.horizontal(|ui| {
+                ui.label(i18n::tr("守るネット"));
+                let mut nets: Vec<String> = self.board.pads.iter().map(|p| p.net.clone()).filter(|n| !n.is_empty()).collect();
+                nets.sort();
+                nets.dedup();
+                let shown = if self.noise.leak_net.is_empty() { i18n::tr("選ぶ").to_string() } else { self.noise.leak_net.clone() };
+                egui::ComboBox::from_id_salt("leak_net").selected_text(shown).show_ui(ui, |ui| {
+                    for n in nets {
+                        let label = n.clone();
+                        ui.selectable_value(&mut self.noise.leak_net, n, label);
+                    }
+                })
+                .response
+                .on_hover_text(i18n::tr("漏れを入れたくないネット。計器の入力・ADC の入力・高い抵抗でつながる節など"));
+                ui.label(i18n::tr("許せる漏れ"));
+                ui.add(egui::TextEdit::singleline(&mut self.noise.leak_amps).desired_width(60.0)).on_hover_text(i18n::tr("このネットに入ってよい漏れの電流 (A)。1p = 1 pA。許せる読みのずれ ÷ 節のインピーダンス"));
+                ui.label("A");
+            });
+        } else {
+            ui.label(egui::RichText::new(i18n::tr("回路図の「汚れの漏れの点検」で壊れたゲート・ベースのまわりの基板の表面を、汚れで電気が少し通る膜として解きます。銅は回路のいちばん高い電圧 (そのトランジスタのソース・エミッタから見て)、GND やソースなどほかのネットの銅は漏れを受け止めます (ガード)。ゲートへ入る漏れが、回路を壊す電流に届く汚れの程度を出します")).small());
+        }
         ui.horizontal(|ui| {
-            if ui.button(i18n::tr("計算する")).on_hover_text(i18n::tr("回路図の最後の「汚れの漏れの点検」の答えを使います。まだなら、回路図の解析の「壊れたとき」で先に実行してください")).clicked() {
+            let why = if self.noise.leak_custom { "回路図の過渡解析 (まだなら実行します) の電圧を使います" } else { "回路図の最後の「汚れの漏れの点検」の答えを使います。まだなら、回路図の解析の「壊れたとき」で先に実行してください" };
+            if ui.button(i18n::tr("計算する")).on_hover_text(i18n::tr_dyn(why)).clicked() {
                 self.noise.request = true;
             }
             ui.checkbox(&mut self.noise.overlay, i18n::tr("基板に重ねる")).on_hover_text(i18n::tr("漏れの電流の通り道を色で、いちばん多い所の 1/10 を黄色い線で基板に重ねます"));
         });
         match &self.noise.result_l {
             None => {
-                ui.label(egui::RichText::new(i18n::tr("「計算する」を押すと、回路図の漏れの点検の答えから地図を作ります")).weak());
+                ui.label(egui::RichText::new(i18n::tr("「計算する」を押すと、地図を作ります")).weak());
             }
             Some(Err(e)) => {
                 ui.colored_label(crate::theme::error(), i18n::tr_dyn(e));
             }
             Some(Ok(m)) => {
                 let mut go: Option<Point> = None;
+                let custom = self.noise.leak_custom_used;
+                let heads = if custom { ["守るネット", "電流を超える表面の抵抗", "その汚れ", "多く漏れ込むネット"] } else { ["ゲート", "壊れ始める表面の抵抗", "その汚れ", "多く漏れ込むネット"] };
                 egui::Grid::new("leak_map_rows").num_columns(4).striped(true).spacing([10.0, 2.0]).show(ui, |ui| {
-                    for h in ["ゲート", "壊れ始める表面の抵抗", "その汚れ", "多く漏れ込むネット"] {
+                    for h in heads {
                         ui.label(egui::RichText::new(i18n::tr_dyn(h)).small().strong());
                     }
                     ui.end_row();
                     for v in &m.victims {
-                        ui.label(format!("{} ({})", v.net, v.part));
+                        if v.part.is_empty() {
+                            ui.label(v.net.as_str());
+                        } else {
+                            ui.label(format!("{} ({})", v.net, v.part));
+                        }
                         if v.current_at_1 <= 0.0 {
                             ui.label(egui::RichText::new(i18n::tr("届かない")).color(crate::theme::ok()))
                                 .on_hover_text(i18n::tr("高い電圧の銅からゲートへの表面の道が、ガード (GND やソースの銅) で全部さえぎられています"));
                             ui.label("");
                         } else {
-                            ui.label(format!("{}Ω/□", si(v.rho_break))).on_hover_text(i18n::trf!(
-                                "表面の抵抗がこれより下がると、ゲートへ {}A より多く漏れ込み、回路の点検で壊れた漏れに届きます。表面の抵抗が 1Ω/□ なら {}A (抵抗に反比例)",
-                                sim_core::format_value(v.breaks_at),
-                                sim_core::format_value(v.current_at_1)
-                            ));
+                            let tip = if custom {
+                                i18n::trf!(
+                                    "表面の抵抗がこれより下がると、{} へ {}A より多く漏れ込みます。表面の抵抗が 1Ω/□ なら {}A、きれいな基板 (1 TΩ/□) で {}A (抵抗に反比例)",
+                                    v.net,
+                                    sim_core::format_value(v.breaks_at),
+                                    sim_core::format_value(v.current_at_1),
+                                    sim_core::format_value(v.current_at_1 / 1e12)
+                                )
+                            } else {
+                                i18n::trf!(
+                                    "表面の抵抗がこれより下がると、ゲートへ {}A より多く漏れ込み、回路の点検で壊れた漏れに届きます。表面の抵抗が 1Ω/□ なら {}A (抵抗に反比例)",
+                                    sim_core::format_value(v.breaks_at),
+                                    sim_core::format_value(v.current_at_1)
+                                )
+                            };
+                            ui.label(format!("{}Ω/□", si(v.rho_break))).on_hover_text(tip);
                             match v.level() {
                                 Some(k) => {
                                     let color = if k <= 2 { crate::theme::error() } else { crate::theme::warn() };
-                                    ui.label(egui::RichText::new(i18n::tr_dyn(DIRT_LEVELS[k].1)).color(color)).on_hover_text(i18n::trf!(
+                                    let name = if custom && k == 0 { i18n::tr("きれいでも超える").to_string() } else { i18n::tr_dyn(DIRT_LEVELS[k].1) };
+                                    let label = ui.label(egui::RichText::new(name).color(color));
+                                    if custom {
+                                        label.on_hover_text(i18n::trf!(
+                                            "{} (表面の抵抗 {}Ω/□ 程度) で、許せる漏れを超えます。{}",
+                                            i18n::tr_dyn(DIRT_LEVELS[k].2),
+                                            si(DIRT_LEVELS[k].0),
+                                            if k == 0 { "新しいきれいな基板でも超えます。このネットを同じ電圧に駆動したガードの銅 (ドリブンガード) で囲む・離す・スリットを入れる・コーティングで湿気を防ぐ。部品自身の足どうし (分圧の抵抗など) の表面はガードで防げないので、大きいサイズの部品にする" } else { "ガードで囲む・離す・コーティングで、汚れに強くできます" }
+                                        ));
+                                    } else {
+                                        label.on_hover_text(i18n::trf!(
                                         "{} (表面の抵抗 {}Ω/□ 程度) で壊れます。{}",
                                         i18n::tr_dyn(DIRT_LEVELS[k].2),
                                         si(DIRT_LEVELS[k].0),
                                         if k <= 2 { "ふつうに起こる汚れで壊れる弱い所です。高い電圧の銅とゲートの間に GND やソースの線 (ガード) を通す、離す、スリットを入れる、ゲートを下げる抵抗を小さくする" } else { "水の膜や塩分まで汚れないと壊れません" }
                                     ));
+                                    }
                                 }
                                 None => {
                                     ui.label(egui::RichText::new(i18n::tr("水の膜でも大丈夫")).color(crate::theme::ok()));
@@ -543,6 +619,34 @@ fn fmt_hz(f: f64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A net and a current given by hand on the meter's input board: 1 pA into the 0.9 MΩ input is passed even on a clean board
+    /// without a guard (most from the 30 V input through R1's own pads), a guard pour at the buffer's output takes VIN's part away.
+    #[test]
+    fn the_leak_map_for_a_given_net_and_current_shows_the_guard() {
+        let map = |file: &str| {
+            let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../docs/examples/{file}"));
+            let p = crate::project::load(&path).unwrap();
+            let c = sim_core::from_schematic(&p.schematic).unwrap();
+            let tr = sim_core::transient(&c, &sim_core::TranSettings { tstop: 1e-3, tstep: 1e-5, uic: false }).unwrap();
+            let waves = pcb_core::creepage::CreepInput::from_signals(tr.signals.iter().map(|s| (s.name.as_str(), s.values.as_slice())));
+            let mut b = BoardEditor { board: p.board.clone(), ..Default::default() };
+            b.open_leak_map();
+            b.noise.leak_custom = true;
+            assert!(b.custom_leak_input(&waves).is_err(), "no net chosen yet");
+            b.noise.leak_net = "AIN".into();
+            b.noise.leak_amps = "1p".into();
+            b.run_leak_map(b.custom_leak_input(&waves));
+            let ctx = egui::Context::default();
+            let mut out = ctx.run_ui(Default::default(), |ui| b.noise_window(ui.ctx()));
+            out.textures_delta.clear();
+            b.noise.result_l.unwrap().unwrap().victims.remove(0)
+        };
+        let bare = map("meter_leak_bare.ccproj");
+        assert!(bare.rho_break > 1e13 && bare.level() == Some(0) && bare.sources[0].net == "VIN", "{bare:?}");
+        let guard = map("meter_leak_guard.ccproj");
+        assert!(guard.current_at_1 < 0.5 * bare.current_at_1 && !guard.sources.iter().any(|s| s.net == "VIN"), "{guard:?}");
+    }
 
     /// The schematic's "基板で確かめる" path on the sample board: the schematic's leak check (from the bus only, to be quick) gives the
     /// board's input, the map finds both gates breaking under a wet, salty film, and the window and the overlay draw it.

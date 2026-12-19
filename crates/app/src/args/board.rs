@@ -174,9 +174,22 @@ fn noise_map(app: &mut App, a: &Args) {
     app.board_ed.run_noise_map(input);
 }
 
-/// `--leak-map [TSTOP]`: the schematic's leak check (`TSTOP`, 100m when not given) and its "汚れの漏れ" map on the board, as the leak
+/// `--leak-net NET AMPS` instead: the map for that net and current. `--leak-map [TSTOP]`: the schematic's leak check (`TSTOP`, 100m when not given) and its "汚れの漏れ" map on the board, as the leak
 /// panel's "基板で確かめる" does.
 fn leak_map(app: &mut App, a: &Args) {
+    // --leak-net NET AMPS: the leak map for a net and a current given by hand, with the schematic's transient run
+    if let Some(j) = a.pos("--leak-net") {
+        app.board_ed.open_leak_map();
+        let _ = app.board_ed.take_leak_request();
+        app.board_ed.noise.leak_custom = true;
+        app.board_ed.noise.leak_net = a.get(j + 1).unwrap_or_default().to_string();
+        if let Some(amps) = a.get(j + 2).filter(|v| !v.starts_with("--")) {
+            app.board_ed.noise.leak_amps = amps.to_string();
+        }
+        let input = app.sch.creep_input().and_then(|w| app.board_ed.custom_leak_input(&w));
+        app.board_ed.run_leak_map(input);
+        return;
+    }
     if !a.has("--leak-map") {
         return;
     }

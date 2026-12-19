@@ -1,0 +1,1644 @@
+{
+ "version": 1,
+ "schematic": {
+  "components": [
+   {
+    "custom": null,
+    "footprint": "PinHeader_1x2_PM",
+    "kind": "VSource",
+    "pos": [
+     8,
+     10
+    ],
+    "refdes": "V1",
+    "rot": 0,
+    "value": "30"
+   },
+   {
+    "custom": null,
+    "footprint": "PinHeader_1x2_PM",
+    "kind": "VSource",
+    "pos": [
+     18,
+     10
+    ],
+    "refdes": "V2",
+    "rot": 0,
+    "value": "5"
+   },
+   {
+    "custom": null,
+    "footprint": "R_0805",
+    "kind": "Resistor",
+    "pos": [
+     30,
+     8
+    ],
+    "refdes": "R1",
+    "rot": 0,
+    "value": "9Meg"
+   },
+   {
+    "custom": null,
+    "footprint": "R_0805",
+    "kind": "Resistor",
+    "pos": [
+     44,
+     8
+    ],
+    "refdes": "R2",
+    "rot": 0,
+    "value": "1Meg"
+   },
+   {
+    "custom": {
+     "glyph": "opamp",
+     "name": "MCP6001",
+     "pins": [
+      {
+       "name": "IN+",
+       "number": "3",
+       "side": "left"
+      },
+      {
+       "name": "IN-",
+       "number": "4",
+       "side": "left"
+      },
+      {
+       "name": "OUT",
+       "number": "1",
+       "side": "right"
+      },
+      {
+       "name": "VDD",
+       "number": "5",
+       "side": "top"
+      },
+      {
+       "name": "VSS",
+       "number": "2",
+       "side": "bottom"
+      }
+     ],
+     "prefix": "U",
+     "sim": {
+      "element": "",
+      "kind": "subckt",
+      "limits": [
+       "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Microchip DS20001733L の DC・AC の表。データシートとの比べは docs/models/opamps.md。",
+       "再現しているもの: 開ループ利得 112 dB、GBW 1 MHz、スルーレート 0.6 V/µs、電源電流 100 µA/回路、入力オフセット 0 (データシートに typ が無い)、入力バイアス電流 1 pA、出力の振れ幅 (電源から 10 mV / 10 mV)、出力の短絡電流 23 mA、1 kHz の入力換算雑音 28 nV/√Hz。部品ごとの違い (オフセット ±4.5 mV、電源電流 50 µA〜170 µA。データシートの min〜max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+       "入力オフセットの温度ドリフト (データシートの typ ±2 µV/℃): 向きが部品ごとに違うので、ふだんの解析では 0 です。ばらつき・最悪ケースの解析で ±2 µV/℃ の間で動き、温度を 27 ℃ から変えたときに効きます。",
+       "扱わないもの: 入力できる電圧の範囲 (超えたときの動き)、CMRR と PSRR、1/f 雑音 (低い周波数でも 1 kHz と同じ雑音)、オフセット以外の温度による変化、電源電圧による GBW の変化、バイアス電流のばらつき (データシートに max が無いので typ の値で固定)、チャネル2。",
+       "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。",
+       "電源ピンをつながないと、出力は 0V に張り付きます。"
+      ],
+      "name": "MCP6001",
+      "origin": {
+       "kind": "equivalent",
+       "source": "Microchip DS20001733L"
+      },
+      "params": {
+       "gain_dc": 398107.0,
+       "gbw": 1000000.0
+      },
+      "pins": [
+       "3",
+       "4",
+       "1",
+       "5",
+       "2"
+      ],
+      "text": ".subckt MCP6001 inp inn out vp vn\n* input: offset (data sheet typ), voltage noise, bias currents (+ = into the pin), resistance\nVos inp i1 DC 0\n* spread Vos -0.0045 0.0045 offset (data sheet: max 4.5 mV either way)\n* the offset's drift with temperature, on the noise source (0 V/degree as made; the variation analyses move it\n* between the data sheet's typ either way): V(dr) volts per degree away from 27 C\nBen i1 i2 V=6.01536*V(nz)+V(dr)*(temp-27)\nVdr dr 0 DC 0\n* spread Vdr -2e-06 2e-06 offset-drift (data sheet: typ 2 uV/C either way)\nRnz nz 0 1k\n* flicker Rnz 307\nIbp inp vn DC 1e-12\nIbn inn vn DC 1e-12\nRin inp inn 1e13\n* gain stage: gm into Cp || Rp; the current is limited to SR * Cp (slew rate)\nBgm 0 n0 I=limit(0.00628319*V(i2,inn),-0.0006,0.0006)\nRp n0 0 6.33607e+07\nCp n0 0 1e-09\n* output swing: clamped hu below vp and hl above vn\nEu u 0 vp 0 1\nVhu u uh DC 0.01\nEx1 x1 0 n0 uh 1000\nD1 x1 y1 DLIM\nRy1 y1 0 1k\nEy1 y1k 0 y1 0 0.001\nEc1 n1 0 n0 y1k 1\nEl l 0 vn 0 1\nVtop u ut DC -0.5\nDtop n0 ut DLIM\nVbot l lb DC 0.5\nDbot lb n0 DLIM\nVhl lh l DC 0.01\nEx2 x2 0 lh n1 1000\nD2 x2 y2 DLIM\nRy2 y2 0 1k\nEy2 y2k 0 0 y2 0.001\nEc2 n 0 n1 y2k 1\n* output: ro, current limited to the short-circuit current, taken from vp (source) and returned to vn (sink)\nBsrc vp out I=limit((V(n)-V(out))/50,-0.023,0.023)*step(limit((V(n)-V(out))/50,-0.023,0.023),1u)\nBsnk out vn I=-limit((V(n)-V(out))/50,-0.023,0.023)*step(-limit((V(n)-V(out))/50,-0.023,0.023),1u)\n* quiescent current of one amplifier\nIq vp vn DC 0.0001\n* spread Iq 5e-05 0.00017 iq (data sheet: 50 uA to 170 uA)\n.model DLIM D(IS=1e-12 N=1)\n.ends MCP6001"
+     }
+    },
+    "footprint": "SOT-23-5_P0.95",
+    "kind": "Custom",
+    "pos": [
+     60,
+     12
+    ],
+    "refdes": "U1",
+    "rot": 0,
+    "value": "MCP6001"
+   },
+   {
+    "custom": null,
+    "footprint": "C_0805",
+    "kind": "Capacitor",
+    "pos": [
+     76,
+     8
+    ],
+    "refdes": "C1",
+    "rot": 0,
+    "value": "100n"
+   },
+   {
+    "custom": null,
+    "footprint": "",
+    "kind": "Ground",
+    "pos": [
+     8,
+     12
+    ],
+    "refdes": "#PWR01",
+    "rot": 0,
+    "value": "GND"
+   }
+  ],
+  "labels": [
+   {
+    "pos": [
+     8,
+     8
+    ],
+    "text": "VIN"
+   },
+   {
+    "pos": [
+     28,
+     8
+    ],
+    "text": "VIN"
+   },
+   {
+    "pos": [
+     32,
+     8
+    ],
+    "text": "AIN"
+   },
+   {
+    "pos": [
+     42,
+     8
+    ],
+    "text": "AIN"
+   },
+   {
+    "pos": [
+     56,
+     11
+    ],
+    "text": "AIN"
+   },
+   {
+    "pos": [
+     64,
+     12
+    ],
+    "text": "GRD"
+   },
+   {
+    "pos": [
+     56,
+     13
+    ],
+    "text": "GRD"
+   },
+   {
+    "pos": [
+     18,
+     8
+    ],
+    "text": "AVDD"
+   },
+   {
+    "pos": [
+     60,
+     8
+    ],
+    "text": "AVDD"
+   },
+   {
+    "pos": [
+     74,
+     8
+    ],
+    "text": "AVDD"
+   },
+   {
+    "pos": [
+     8,
+     12
+    ],
+    "text": "GND"
+   },
+   {
+    "pos": [
+     18,
+     12
+    ],
+    "text": "GND"
+   },
+   {
+    "pos": [
+     46,
+     8
+    ],
+    "text": "GND"
+   },
+   {
+    "pos": [
+     60,
+     16
+    ],
+    "text": "GND"
+   },
+   {
+    "pos": [
+     78,
+     8
+    ],
+    "text": "GND"
+   }
+  ],
+  "layout_version": 1,
+  "wires": []
+ },
+ "board": {
+  "name": "board",
+  "outline": [
+   {
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "x": 23.0,
+    "y": 0.0
+   },
+   {
+    "x": 23.0,
+    "y": 25.0
+   },
+   {
+    "x": 0.0,
+    "y": 25.0
+   }
+  ],
+  "tracks": [
+   {
+    "side": "Top",
+    "a": {
+     "x": 14.600000000000001,
+     "y": 16.7
+    },
+    "b": {
+     "x": 14.600000000000001,
+     "y": 17.8
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 14.600000000000001,
+     "y": 17.8
+    },
+    "b": {
+     "x": 15.600000000000001,
+     "y": 18.8
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 15.600000000000001,
+     "y": 18.8
+    },
+    "b": {
+     "x": 15.600000000000001,
+     "y": 19.400000000000002
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 15.600000000000001,
+     "y": 19.400000000000002
+    },
+    "b": {
+     "x": 16.45,
+     "y": 19.400000000000002
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 14.5875,
+     "y": 10.600000000000001
+    },
+    "b": {
+     "x": 10.9125,
+     "y": 10.600000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 5.0,
+     "y": 19.6
+    },
+    "b": {
+     "x": 6.4,
+     "y": 19.6
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 6.4,
+     "y": 19.6
+    },
+    "b": {
+     "x": 8.0,
+     "y": 18.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 8.0,
+     "y": 18.0
+    },
+    "b": {
+     "x": 9.0875,
+     "y": 18.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 5.0,
+     "y": 9.0
+    },
+    "b": {
+     "x": 6.4,
+     "y": 9.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 6.4,
+     "y": 9.0
+    },
+    "b": {
+     "x": 8.0,
+     "y": 10.600000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 8.0,
+     "y": 10.600000000000001
+    },
+    "b": {
+     "x": 9.0875,
+     "y": 10.600000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 10.9125,
+     "y": 18.0
+    },
+    "b": {
+     "x": 12.0,
+     "y": 18.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 12.0,
+     "y": 18.0
+    },
+    "b": {
+     "x": 12.0,
+     "y": 17.8
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 12.0,
+     "y": 17.8
+    },
+    "b": {
+     "x": 14.200000000000001,
+     "y": 15.600000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 14.200000000000001,
+     "y": 15.600000000000001
+    },
+    "b": {
+     "x": 15.600000000000001,
+     "y": 15.600000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 15.600000000000001,
+     "y": 15.600000000000001
+    },
+    "b": {
+     "x": 15.600000000000001,
+     "y": 16.7
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Bottom",
+    "a": {
+     "x": 5.0,
+     "y": 16.400000000000002
+    },
+    "b": {
+     "x": 5.0,
+     "y": 11.54
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.0875,
+     "y": 18.0
+    },
+    "b": {
+     "x": 10.0,
+     "y": 18.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 10.0,
+     "y": 18.0
+    },
+    "b": {
+     "x": 10.0,
+     "y": 18.8
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 10.0,
+     "y": 18.8
+    },
+    "b": {
+     "x": 10.600000000000001,
+     "y": 19.400000000000002
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 10.600000000000001,
+     "y": 19.400000000000002
+    },
+    "b": {
+     "x": 14.55,
+     "y": 19.400000000000002
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 5.0,
+     "y": 16.8
+    },
+    "b": {
+     "x": 11.0,
+     "y": 16.8
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 11.0,
+     "y": 16.8
+    },
+    "b": {
+     "x": 11.0,
+     "y": 18.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 15.600000000000001,
+     "y": 15.600000000000001
+    },
+    "b": {
+     "x": 16.400000000000002,
+     "y": 14.8
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 16.400000000000002,
+     "y": 14.8
+    },
+    "b": {
+     "x": 16.400000000000002,
+     "y": 10.5
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 16.400000000000002,
+     "y": 16.7
+    },
+    "b": {
+     "x": 16.400000000000002,
+     "y": 15.600000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 16.400000000000002,
+     "y": 15.600000000000001
+    },
+    "b": {
+     "x": 16.6,
+     "y": 15.600000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 16.6,
+     "y": 15.600000000000001
+    },
+    "b": {
+     "x": 17.400000000000002,
+     "y": 14.8
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 17.400000000000002,
+     "y": 14.8
+    },
+    "b": {
+     "x": 17.400000000000002,
+     "y": 9.600000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 17.400000000000002,
+     "y": 9.600000000000001
+    },
+    "b": {
+     "x": 17.2,
+     "y": 9.4
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 17.2,
+     "y": 9.4
+    },
+    "b": {
+     "x": 14.600000000000001,
+     "y": 9.4
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 14.600000000000001,
+     "y": 9.4
+    },
+    "b": {
+     "x": 14.600000000000001,
+     "y": 10.5
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 14.55,
+     "y": 16.7
+    },
+    "b": {
+     "x": 14.55,
+     "y": 17.8
+    },
+    "width": 0.3
+   }
+  ],
+  "pads": [
+   {
+    "pos": {
+     "x": 5.0,
+     "y": 19.5
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.7,
+      "h": 1.7,
+      "r": 0.05882352941176471
+     }
+    },
+    "drill": 1.0,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "V2",
+    "pin": "+",
+    "net": "AVDD"
+   },
+   {
+    "pos": {
+     "x": 5.0,
+     "y": 16.96
+    },
+    "shape": {
+     "Circle": {
+      "d": 1.7
+     }
+    },
+    "drill": 1.0,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "V2",
+    "pin": "-",
+    "net": "GND"
+   },
+   {
+    "pos": {
+     "x": 14.55,
+     "y": 16.7
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 0.6,
+      "h": 1.1,
+      "r": 0.25
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "U1",
+    "pin": "1",
+    "net": "GRD"
+   },
+   {
+    "pos": {
+     "x": 15.5,
+     "y": 16.7
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 0.6,
+      "h": 1.1,
+      "r": 0.25
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "U1",
+    "pin": "2",
+    "net": "GND"
+   },
+   {
+    "pos": {
+     "x": 16.45,
+     "y": 16.7
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 0.6,
+      "h": 1.1,
+      "r": 0.25
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "U1",
+    "pin": "3",
+    "net": "AIN"
+   },
+   {
+    "pos": {
+     "x": 16.45,
+     "y": 19.3
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 0.6,
+      "h": 1.1,
+      "r": 0.25
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "U1",
+    "pin": "4",
+    "net": "GRD"
+   },
+   {
+    "pos": {
+     "x": 14.55,
+     "y": 19.3
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 0.6,
+      "h": 1.1,
+      "r": 0.25
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "U1",
+    "pin": "5",
+    "net": "AVDD"
+   },
+   {
+    "pos": {
+     "x": 9.0875,
+     "y": 18.0
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.025,
+      "h": 1.4,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "C1",
+    "pin": "1",
+    "net": "AVDD"
+   },
+   {
+    "pos": {
+     "x": 10.9125,
+     "y": 18.0
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.025,
+      "h": 1.4,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "C1",
+    "pin": "2",
+    "net": "GND"
+   },
+   {
+    "pos": {
+     "x": 5.0,
+     "y": 9.0
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.7,
+      "h": 1.7,
+      "r": 0.05882352941176471
+     }
+    },
+    "drill": 1.0,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "V1",
+    "pin": "+",
+    "net": "VIN"
+   },
+   {
+    "pos": {
+     "x": 5.0,
+     "y": 11.54
+    },
+    "shape": {
+     "Circle": {
+      "d": 1.7
+     }
+    },
+    "drill": 1.0,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "V1",
+    "pin": "-",
+    "net": "GND"
+   },
+   {
+    "pos": {
+     "x": 9.0875,
+     "y": 10.5
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.025,
+      "h": 1.4,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "R1",
+    "pin": "1",
+    "net": "VIN"
+   },
+   {
+    "pos": {
+     "x": 10.9125,
+     "y": 10.5
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.025,
+      "h": 1.4,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "R1",
+    "pin": "2",
+    "net": "AIN"
+   },
+   {
+    "pos": {
+     "x": 14.5875,
+     "y": 10.5
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.025,
+      "h": 1.4,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "R2",
+    "pin": "1",
+    "net": "AIN"
+   },
+   {
+    "pos": {
+     "x": 16.4125,
+     "y": 10.5
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.025,
+      "h": 1.4,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "R2",
+    "pin": "2",
+    "net": "GND"
+   }
+  ],
+  "vias": [
+   {
+    "pos": {
+     "x": 14.55,
+     "y": 17.8
+    },
+    "diameter": 0.6,
+    "drill": 0.3
+   }
+  ],
+  "holes": [],
+  "silk": [
+   {
+    "side": "Top",
+    "a": {
+     "x": 3.8500000000000005,
+     "y": 15.809999999999999
+    },
+    "b": {
+     "x": 6.1499999999999995,
+     "y": 15.809999999999999
+    },
+    "width": 0.15,
+    "refdes": "V2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 6.1499999999999995,
+     "y": 15.809999999999999
+    },
+    "b": {
+     "x": 6.1499999999999995,
+     "y": 20.650000000000002
+    },
+    "width": 0.15,
+    "refdes": "V2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 6.1499999999999995,
+     "y": 20.650000000000002
+    },
+    "b": {
+     "x": 3.8500000000000005,
+     "y": 20.650000000000002
+    },
+    "width": 0.15,
+    "refdes": "V2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 3.8500000000000005,
+     "y": 20.650000000000002
+    },
+    "b": {
+     "x": 3.8500000000000005,
+     "y": 15.809999999999999
+    },
+    "width": 0.15,
+    "refdes": "V2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 13.95,
+     "y": 15.849999999999998
+    },
+    "b": {
+     "x": 17.05,
+     "y": 15.849999999999998
+    },
+    "width": 0.15,
+    "refdes": "U1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 17.05,
+     "y": 15.849999999999998
+    },
+    "b": {
+     "x": 17.05,
+     "y": 20.150000000000002
+    },
+    "width": 0.15,
+    "refdes": "U1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 17.05,
+     "y": 20.150000000000002
+    },
+    "b": {
+     "x": 13.95,
+     "y": 20.150000000000002
+    },
+    "width": 0.15,
+    "refdes": "U1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 13.95,
+     "y": 20.150000000000002
+    },
+    "b": {
+     "x": 13.95,
+     "y": 15.849999999999998
+    },
+    "width": 0.15,
+    "refdes": "U1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 8.275,
+     "y": 17.0
+    },
+    "b": {
+     "x": 11.725,
+     "y": 17.0
+    },
+    "width": 0.15,
+    "refdes": "C1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 11.725,
+     "y": 17.0
+    },
+    "b": {
+     "x": 11.725,
+     "y": 19.0
+    },
+    "width": 0.15,
+    "refdes": "C1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 11.725,
+     "y": 19.0
+    },
+    "b": {
+     "x": 8.275,
+     "y": 19.0
+    },
+    "width": 0.15,
+    "refdes": "C1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 8.275,
+     "y": 19.0
+    },
+    "b": {
+     "x": 8.275,
+     "y": 17.0
+    },
+    "width": 0.15,
+    "refdes": "C1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 3.8500000000000005,
+     "y": 7.8500000000000005
+    },
+    "b": {
+     "x": 6.1499999999999995,
+     "y": 7.8500000000000005
+    },
+    "width": 0.15,
+    "refdes": "V1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 6.1499999999999995,
+     "y": 7.8500000000000005
+    },
+    "b": {
+     "x": 6.1499999999999995,
+     "y": 12.69
+    },
+    "width": 0.15,
+    "refdes": "V1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 6.1499999999999995,
+     "y": 12.69
+    },
+    "b": {
+     "x": 3.8500000000000005,
+     "y": 12.69
+    },
+    "width": 0.15,
+    "refdes": "V1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 3.8500000000000005,
+     "y": 12.69
+    },
+    "b": {
+     "x": 3.8500000000000005,
+     "y": 7.8500000000000005
+    },
+    "width": 0.15,
+    "refdes": "V1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 8.275,
+     "y": 9.5
+    },
+    "b": {
+     "x": 11.725,
+     "y": 9.5
+    },
+    "width": 0.15,
+    "refdes": "R1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 11.725,
+     "y": 9.5
+    },
+    "b": {
+     "x": 11.725,
+     "y": 11.5
+    },
+    "width": 0.15,
+    "refdes": "R1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 11.725,
+     "y": 11.5
+    },
+    "b": {
+     "x": 8.275,
+     "y": 11.5
+    },
+    "width": 0.15,
+    "refdes": "R1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 8.275,
+     "y": 11.5
+    },
+    "b": {
+     "x": 8.275,
+     "y": 9.5
+    },
+    "width": 0.15,
+    "refdes": "R1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 13.775,
+     "y": 9.5
+    },
+    "b": {
+     "x": 17.225,
+     "y": 9.5
+    },
+    "width": 0.15,
+    "refdes": "R2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 17.225,
+     "y": 9.5
+    },
+    "b": {
+     "x": 17.225,
+     "y": 11.5
+    },
+    "width": 0.15,
+    "refdes": "R2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 17.225,
+     "y": 11.5
+    },
+    "b": {
+     "x": 13.775,
+     "y": 11.5
+    },
+    "width": 0.15,
+    "refdes": "R2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 13.775,
+     "y": 11.5
+    },
+    "b": {
+     "x": 13.775,
+     "y": 9.5
+    },
+    "width": 0.15,
+    "refdes": "R2"
+   }
+  ],
+  "parts": [
+   {
+    "refdes": "V1",
+    "value": "30",
+    "footprint": "PinHeader_1x2_PM",
+    "pos": {
+     "x": 5.0,
+     "y": 9.0
+    },
+    "rot": 2,
+    "side": "Top"
+   },
+   {
+    "refdes": "V2",
+    "value": "5",
+    "footprint": "PinHeader_1x2_PM",
+    "pos": {
+     "x": 5.0,
+     "y": 19.5
+    },
+    "rot": 0,
+    "side": "Top"
+   },
+   {
+    "refdes": "R1",
+    "value": "9Meg",
+    "footprint": "R_0805",
+    "pos": {
+     "x": 10.0,
+     "y": 10.5
+    },
+    "rot": 0,
+    "side": "Top"
+   },
+   {
+    "refdes": "R2",
+    "value": "1Meg",
+    "footprint": "R_0805",
+    "pos": {
+     "x": 15.5,
+     "y": 10.5
+    },
+    "rot": 0,
+    "side": "Top"
+   },
+   {
+    "refdes": "U1",
+    "value": "MCP6001",
+    "footprint": "SOT-23-5_P0.95",
+    "pos": {
+     "x": 15.5,
+     "y": 18.0
+    },
+    "rot": 0,
+    "side": "Top"
+   },
+   {
+    "refdes": "C1",
+    "value": "100n",
+    "footprint": "C_0805",
+    "pos": {
+     "x": 10.0,
+     "y": 18.0
+    },
+    "rot": 0,
+    "side": "Top"
+   }
+  ],
+  "texts": [
+   {
+    "side": "Top",
+    "pos": {
+     "x": 5.0,
+     "y": 21.35
+    },
+    "height": 1.0,
+    "text": "V2",
+    "refdes": "V2",
+    "rot": 0
+   },
+   {
+    "side": "Top",
+    "pos": {
+     "x": 15.5,
+     "y": 20.85
+    },
+    "height": 1.0,
+    "text": "U1",
+    "refdes": "U1",
+    "rot": 0
+   },
+   {
+    "side": "Top",
+    "pos": {
+     "x": 10.0,
+     "y": 19.7
+    },
+    "height": 1.0,
+    "text": "C1",
+    "refdes": "C1",
+    "rot": 0
+   },
+   {
+    "side": "Top",
+    "pos": {
+     "x": 5.0,
+     "y": 13.389999999999999
+    },
+    "height": 1.0,
+    "text": "V1",
+    "refdes": "V1",
+    "rot": 0
+   },
+   {
+    "side": "Top",
+    "pos": {
+     "x": 10.0,
+     "y": 12.2
+    },
+    "height": 1.0,
+    "text": "R1",
+    "refdes": "R1",
+    "rot": 0
+   },
+   {
+    "side": "Top",
+    "pos": {
+     "x": 15.5,
+     "y": 12.2
+    },
+    "height": 1.0,
+    "text": "R2",
+    "refdes": "R2",
+    "rot": 0
+   }
+  ],
+  "zones": [
+   {
+    "net": "GRD",
+    "side": "Bottom",
+    "shapes": [
+     {
+      "shape": {
+       "verts": [
+        {
+         "p": {
+          "x": 0.5,
+          "y": 0.5
+         }
+        },
+        {
+         "p": {
+          "x": 22.5,
+          "y": 0.5
+         }
+        },
+        {
+         "p": {
+          "x": 22.5,
+          "y": 24.5
+         }
+        },
+        {
+         "p": {
+          "x": 0.5,
+          "y": 24.5
+         }
+        }
+       ]
+      },
+      "op": "Add"
+     }
+    ],
+    "clearance": 0.3,
+    "thermal": true,
+    "thermal_gap": 0.3,
+    "spoke_width": 0.3,
+    "remove_islands": true
+   },
+   {
+    "net": "GRD",
+    "side": "Top",
+    "shapes": [
+     {
+      "shape": {
+       "verts": [
+        {
+         "p": {
+          "x": 0.5,
+          "y": 0.5
+         }
+        },
+        {
+         "p": {
+          "x": 22.5,
+          "y": 0.5
+         }
+        },
+        {
+         "p": {
+          "x": 22.5,
+          "y": 24.5
+         }
+        },
+        {
+         "p": {
+          "x": 0.5,
+          "y": 24.5
+         }
+        }
+       ]
+      },
+      "op": "Add"
+     }
+    ],
+    "clearance": 0.3,
+    "thermal": true,
+    "thermal_gap": 0.3,
+    "spoke_width": 0.3,
+    "remove_islands": true
+   }
+  ],
+  "footprints": [
+   {
+    "name": "SOT-23-5_P0.95",
+    "pads": [
+     {
+      "pin": "1",
+      "pos": {
+       "x": -0.95,
+       "y": -1.3
+      },
+      "shape": {
+       "RoundRect": {
+        "w": 0.6,
+        "h": 1.1,
+        "r": 0.25
+       }
+      },
+      "drill": null,
+      "slot": 0.0,
+      "slot_v": false
+     },
+     {
+      "pin": "2",
+      "pos": {
+       "x": 0.0,
+       "y": -1.3
+      },
+      "shape": {
+       "RoundRect": {
+        "w": 0.6,
+        "h": 1.1,
+        "r": 0.25
+       }
+      },
+      "drill": null,
+      "slot": 0.0,
+      "slot_v": false
+     },
+     {
+      "pin": "3",
+      "pos": {
+       "x": 0.95,
+       "y": -1.3
+      },
+      "shape": {
+       "RoundRect": {
+        "w": 0.6,
+        "h": 1.1,
+        "r": 0.25
+       }
+      },
+      "drill": null,
+      "slot": 0.0,
+      "slot_v": false
+     },
+     {
+      "pin": "4",
+      "pos": {
+       "x": 0.95,
+       "y": 1.3
+      },
+      "shape": {
+       "RoundRect": {
+        "w": 0.6,
+        "h": 1.1,
+        "r": 0.25
+       }
+      },
+      "drill": null,
+      "slot": 0.0,
+      "slot_v": false
+     },
+     {
+      "pin": "5",
+      "pos": {
+       "x": -0.95,
+       "y": 1.3
+      },
+      "shape": {
+       "RoundRect": {
+        "w": 0.6,
+        "h": 1.1,
+        "r": 0.25
+       }
+      },
+      "drill": null,
+      "slot": 0.0,
+      "slot_v": false
+     }
+    ],
+    "holes": []
+   }
+  ],
+  "net_currents": {
+   "AIN": 2.9999995000018757e-06,
+   "AVDD": 0.0001000000045000026,
+   "GND": 0.00010300249250004555,
+   "VIN": 3.0000159999973756e-06
+  },
+  "locked_parts": [],
+  "inner_layers": 0,
+  "diff_pairs": [],
+  "finish": {
+   "corners": true,
+   "radius": 0.5,
+   "tapers": true,
+   "forks": true,
+   "slots": false
+  },
+  "rules": {
+   "min_track_width": 0.15,
+   "min_clearance": 0.15,
+   "edge_clearance": 0.3,
+   "min_drill": 0.3,
+   "min_annular_ring": 0.13,
+   "mask_expansion": 0.05,
+   "outline_width": 0.1,
+   "min_silk_width": 0.15,
+   "min_silk_text": 0.8
+  }
+ }
+}

@@ -11,6 +11,12 @@
 - 表と裏は並列に足す (スルーホールのパッドは両面)。ゲート × 面ごとに `par_map` で並べて解く。地図は電流密度 (電圧の勾配) を全部の地域の細かい升に載せ、いちばん多い所からの dB。
 - `DIRT_LEVELS` (目安): きれい 1 TΩ/□・ほこり・湿気 10 GΩ/□・汚れ・結露 100 MΩ/□・水の膜・塩分・虫 1 MΩ/□。`VictimLeak::level` は、もう壊れるいちばんきれいな段。値は桁の目安 (レジスト・フラックスの残り・湿度・塩分で変わる)。
 
+## ネットと電流を指定 (2026-12-19)
+- 計器の入力のように「壊れる」ではなく「読みがずれる」ネットのため。`LeakInput::for_net(net, amps, waves)`: 守るネット 1 本と許せる漏れの電流 (A)、各ネットの過渡解析の波形 (`creepage::CreepInput`)。ほかのネットの銅の電圧は、そのネットとの差 |V − V(net)| の run の最大 (`Victim::volts` に入れる。守るネットの銅は 0 V)。波形のないネットは 0 V (同じ電位のガード)。入力と同じ電圧に駆動したガード (ドリブンガード) は差が 0 で漏れを入れない。部品の名前 (`part`) は空。
+- 許せる電流 = 許せる読みのずれ ÷ 節のインピーダンス (1 µV ÷ 1 MΩ = 1 pA)。pA 級では `rho_break` が 1 TΩ/□ を超え、`level` は 0 (画面は「きれいでも超える」)。
+- サンプル `meter_leak_bare.ccproj` (30 V を 9 MΩ と 1 MΩ で分けた AIN (0.9 MΩ) を MCP6001 のフォロワで受け、AVDD 5 V): 1 pA に 139 TΩ/□ (きれいな基板で 139 pA)、VIN 60 % (R1 自身の足どうし 0.8 mm)・GND 40 % (R2 の足どうし)。`meter_leak_guard.ccproj` (フォロワの出力 GRD のベタを両面に): 44 TΩ/□、VIN が消え GND (R2 の足どうし) 100 %。部品自身の足どうしの表面は部品と並列でガードで防げない (大きいサイズ・コーティング)。
+- 画面: 汚れの漏れの段の上の切り替え「壊れたゲートから / ネットと電流を指定」(`NoiseView::leak_custom`・`leak_net`・`leak_amps`、`BoardEditor::custom_leak_input`、App は `SchEditor::creep_input` を渡す)。起動引数 `--leak-net NET AMPS`。CLI `board leakmap net=NET current=AMPS` (`tran` のあと)。試験 `surfleak::tests::a_net_and_a_current_given_by_hand`・アプリ `the_leak_map_for_a_given_net_and_current_shows_the_guard`・CLI `board_leakmap_for_a_given_net_and_current`。
+
 ## 分かったこと
 - 280 V から 0.6 mA (470 kΩ) で壊れるゲートでも、隙間 1〜2 mm・向かい合う長さ数 mm なら壊れ始めるのは数 MΩ/□: ふつうのほこりや結露ではなく、水の膜・塩分・虫 (ふん・死骸) まで汚れたとき。DPAK (TO-252) の下側の MOSFET では、自分のドレインのタブがゲートの足のすぐ横にあり、漏れの 7 割がそこから入る。
 - GND のベタやソースの線で囲むと、表面の道がさえぎられて 0 になる (ガード)。
