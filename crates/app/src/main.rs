@@ -219,6 +219,10 @@ impl App {
             let input = self.sch.noise_inputs();
             self.board_ed.run_noise_map(input);
         }
+        if self.board_ed.take_creep_request() {
+            let input = self.sch.creep_input();
+            self.board_ed.run_creepage(input);
+        }
         if self.board_ed.take_leak_request() {
             let input = self.sch.leak_board_input();
             self.board_ed.run_leak_map(input);
@@ -1138,6 +1142,7 @@ impl App {
         self.board_ed.field_window(ui.ctx());
         self.board_ed.thermal_window(ui.ctx());
         self.board_ed.noise_window(ui.ctx());
+        self.board_ed.creepage_window(ui.ctx());
         self.board_ed.view3d_window(ui.ctx());
         self.board_ed.lesson_window(ui.ctx());
         egui::Panel::left("board_tools").exact_size(PANEL_WIDTH).resizable(false).show(ui, |ui| self.board_ed.side_panel(ui, &self.sch));

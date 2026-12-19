@@ -190,6 +190,18 @@ impl SchEditor {
         ))
     }
 
+    /// Each net's voltage over the transient run (run now if it is missing or stale), for the board's creepage check.
+    pub(crate) fn creep_input(&mut self) -> Result<pcb_core::creepage::CreepInput, String> {
+        if self.tran.as_ref().is_none_or(|t| t.signature != self.signature()) {
+            self.run_tran();
+        }
+        let Some(t) = &self.tran else { return Err("過渡解析を実行できませんでした".into()) };
+        match &t.outcome {
+            Ok(tr) => Ok(pcb_core::creepage::CreepInput::from_signals(tr.signals.iter().map(|s| (s.name.as_str(), s.values.as_slice())))),
+            Err(e) => Err(format!("過渡解析が失敗しました: {} (回路図の「過渡解析」で原因を確かめてください)", e.first().cloned().unwrap_or_default())),
+        }
+    }
+
     pub(super) fn run_tran(&mut self) {
         let Some((tstop, tstep)) = self.tran_times() else {
             self.status = "終了時間を数値で入力してください (例: 10m)。刻みは空欄なら自動で、入れるなら数値で (例: 10u)".into();

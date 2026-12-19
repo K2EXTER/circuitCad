@@ -153,6 +153,21 @@ fn nearest_cores(x: &Geo, y: &Geo) -> (Point, Point) {
     }
 }
 
+/// The two points where the copper of `x` and of `y` come closest, the first on `x`'s edge (both the same point where they touch).
+pub(crate) fn closest_points(x: &Geo, y: &Geo) -> (Point, Point) {
+    let (p, q) = nearest_cores(x, y);
+    let r = |g: &Geo| match *g {
+        Geo::Cap { r, .. } | Geo::Rect { r, .. } => r,
+    };
+    let d = p.dist(q);
+    if d < 1e-12 {
+        return (p, p);
+    }
+    let (ux, uy) = ((q.x - p.x) / d, (q.y - p.y) / d);
+    let (r1, r2) = (r(x).min(d), r(y).min(d));
+    (Point::new(p.x + ux * r1, p.y + uy * r1), Point::new(q.x - ux * r2, q.y - uy * r2))
+}
+
 /// Where two copper shapes come closest: the middle of the gap between them (where a finding is marked, so the mark sits on the
 /// narrow spot and not between the shapes' centres, which for a long track can be far from it).
 pub(crate) fn gap_point(x: &Geo, y: &Geo) -> Point {

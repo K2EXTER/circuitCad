@@ -528,6 +528,8 @@ pub struct BoardEditor {
     pub thermal: thermalmap::ThermalView,
     /// The "ノイズの地図" window (the magnetic field of the switching currents).
     pub noise: noiseview::NoiseView,
+    /// The "沿面距離" window (`creepage.rs`).
+    pub creep: creepage::CreepView,
     /// The impedance (Ω) last asked for in a net window.
     z_target: f64,
     /// The net a via is placed for with the Via tool: `None` = the net of what is under the pointer (a pad, a track, a pour).
@@ -693,6 +695,7 @@ impl Default for BoardEditor {
             field_view: Default::default(),
             thermal: Default::default(),
             noise: Default::default(),
+            creep: Default::default(),
             z_target: 50.0,
             via_net: None,
             last_export_dir: None,
@@ -755,6 +758,7 @@ mod nettable;
 mod fieldview;
 mod thermalmap;
 mod noiseview;
+mod creepage;
 mod file;
 mod actions;
 mod canvas;

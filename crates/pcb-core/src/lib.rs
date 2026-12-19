@@ -18,6 +18,7 @@ pub mod case_shape;
 pub mod trunk;
 pub mod tline;
 pub mod copper;
+pub mod creepage;
 pub mod current;
 pub mod diffpair;
 pub mod dimension;

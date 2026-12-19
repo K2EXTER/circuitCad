@@ -3529,3 +3529,19 @@ fn board_leakmap_finds_the_dirt_that_breaks_a_gate_and_a_guard_stops_it() {
         assert_eq!(gate(&guarded, n)["current_at_1_ohm_sq_a"].as_f64().unwrap(), 0.0, "{guarded}");
     }
 }
+
+/// `board creepage` after `tran`: on the leak sample board the 100 V connector's pins are 0.84 mm apart over the surface where 1.4 mm
+/// is needed indoors (one finding for both faces, the pads of one part); coated (pd=1) nothing is short; without a run it says so.
+#[test]
+fn board_creepage_finds_the_connector_pins_too_close_for_100_volts() {
+    let path = format!("{}/../../docs/examples/gate_leak_board.ccproj", env!("CARGO_MANIFEST_DIR"));
+    let (a, ok) = run(&format!("open {path}\ntran 100m 100u\nboard creepage\nboard creepage pd=1\n"));
+    assert!(ok, "{a:?}");
+    let indoors = &a[a.len() - 2];
+    let pins = indoors["findings"].as_array().unwrap().iter().find(|f| f["a"] == "GND" && f["b"] == "HV").unwrap();
+    assert_eq!((pins["side"].as_str(), pins["same_part"].as_str()), (Some("both"), Some("V1")), "{pins}");
+    assert_eq!((pins["gap_mm"].as_f64(), pins["need_mm"].as_f64()), (Some(0.84), Some(1.4)), "{pins}");
+    assert!(a.last().unwrap()["findings"].as_array().unwrap().is_empty(), "{:?}", a.last());
+    let (b, ok) = run(&format!("open {path}\nboard creepage\n"));
+    assert!(!ok && b.last().unwrap()["error"].as_str().unwrap().contains("tran"), "{b:?}");
+}

@@ -293,6 +293,13 @@ impl BoardEditor {
                     self.run_drc();
                 }
                 self.live_drc_toggle(ui);
+                if crate::widgets::segment_row(ui, &[("沿面距離 (電圧から)…", None)])[0]
+                    .clone()
+                    .on_hover_text(i18n::tr("高い電圧の銅どうしが、基板の表面を伝ってどれだけ離れているかを、回路図の電圧と置き場所の汚れ (屋内・屋外) で決まる距離 (IEC 60664-1) と比べます。汚れと湿気で表面が焦げて短絡する (トラッキング) のを防ぐ点検です"))
+                    .clicked()
+                {
+                    self.open_creepage();
+                }
                 let open_notes = self.board.notes.iter().filter(|n| !n.resolved).count();
                 if crate::widgets::segment_row(ui, &[("付箋…", None)])[0]
                     .clone()

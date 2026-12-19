@@ -194,6 +194,107 @@ pub fn with_leak(c: &Circuit, a: usize, b: usize, r: f64) -> Circuit {
     out
 }
 
+/// The pieces a leak run is solved in. After each, a new finding past the limit ends the run: a peak, a temperature reached or a
+/// current past its rating stays reached whatever comes later. A loss that goes on at the end of the run is judged on the whole run only.
+const PIECES: usize = 8;
+
+/// What breaks in `leaky` (the first over-the-limit finding the circuit does not have without the leak), solving it in `PIECES` and
+/// stopping at the first piece that shows one; `Err` when the solver gave up (taken as harmless, and counted).
+fn breaks_with(sch: &Schematic, leaky: &Circuit, s: &TranSettings, already: &BTreeSet<String>) -> Run {
+    let mut run = crate::tran::TranRun::start(leaky, s, None).map_err(|_| ())?;
+    let mut acc: Option<TranResult> = None;
+    for k in 1..=PIECES {
+        run.advance_to(s.tstop * k as f64 / PIECES as f64).map_err(|_| ())?;
+        let piece = run.drain();
+        match &mut acc {
+            None => acc = Some(piece),
+            Some(all) => {
+                all.time.extend(piece.time);
+                for (sig, more) in all.signals.iter_mut().zip(piece.signals) {
+                    sig.values.extend(more.values);
+                }
+            }
+        }
+        let tr = acc.as_ref().expect("a piece");
+        let end = k == PIECES;
+        let hit = crate::tran_ratings::check_peaks(sch, leaky, tr)
+            .into_iter()
+            .filter(|p| p.level == RatingLevel::Over && !already.contains(&p.refdes))
+            .find(|p| end || !p.message.contains(crate::tran_ratings::LASTING));
+        if let Some(p) = hit {
+            return Ok(Some((p.refdes, p.message)));
+        }
+    }
+    Ok(None)
+}
+
+/// One leak run's answer: what breaks (part, finding), nothing, or `Err` when the solver gave up.
+type Run = Result<Option<(String, String)>, ()>;
+
+/// One pair's search on `LADDER` (see `leak_check_progress`).
+struct Search {
+    lo: i64,
+    hi: i64,
+    hit: Option<(String, String)>,
+    failed: usize,
+    /// No run yet: the first round tries the smallest resistance (most pairs do not break even there, and are done in one run).
+    first: bool,
+}
+
+impl Search {
+    fn new() -> Search {
+        Search { lo: -1, hi: LADDER.len() as i64, hit: None, failed: 0, first: true }
+    }
+
+    fn done(&self) -> bool {
+        self.hi - self.lo <= 1
+    }
+
+    /// What breaks at the largest resistance that does, if any does.
+    fn found(&self) -> Option<&(String, String)> {
+        self.hit.as_ref().filter(|_| self.hi < LADDER.len() as i64)
+    }
+
+    /// The rungs to run this round, `per` of them (spread over the open stretch, in order).
+    fn probes(&self, per: usize) -> Vec<usize> {
+        let last = LADDER.len() as i64 - 1;
+        let (lo, hi, n) = if self.first { (self.lo, last, per - 1) } else { (self.lo, self.hi, per) };
+        let mut out: Vec<i64> = (1..=n as i64).map(|j| lo + ((hi - lo) * j + n as i64 / 2) / (n as i64 + 1)).filter(|&i| i > lo && i < hi).collect();
+        if self.first {
+            out.push(last);
+        }
+        if out.is_empty() {
+            out.push((lo + hi) / 2);
+        }
+        out.sort_unstable();
+        out.dedup();
+        out.into_iter().map(|i| i as usize).collect()
+    }
+
+    /// Takes a round's runs: the smallest rung that broke is the new `hi`, the largest below it that did not the new `lo`.
+    fn take(&mut self, runs: &[(usize, Run)]) {
+        for (_, r) in runs {
+            if r.is_err() {
+                self.failed += 1;
+            }
+        }
+        if let Some((i, Ok(Some(h)))) = runs.iter().filter(|(_, r)| matches!(r, Ok(Some(_)))).min_by_key(|(i, _)| *i)
+            && (*i as i64) < self.hi
+        {
+            self.hi = *i as i64;
+            self.hit = Some(h.clone());
+        }
+        if let Some(i) = runs.iter().filter(|(i, r)| !matches!(r, Ok(Some(_))) && (*i as i64) < self.hi).map(|(i, _)| *i as i64).max() {
+            self.lo = self.lo.max(i);
+        }
+        if self.first && self.hi == LADDER.len() as i64 {
+            // not even the smallest resistance breaks it
+            self.lo = self.hi - 1;
+        }
+        self.first = false;
+    }
+}
+
 /// Every pair checked, `done` counting the finished pairs (for a progress bar) and `cancel` stopping the ones not begun.
 pub fn leak_check_progress(sch: &Schematic, c: &Circuit, s: &LeakSettings, done: &AtomicUsize, cancel: &AtomicBool) -> Result<LeakReport, String> {
     let base = crate::transient(c, &s.tran).map_err(|e| format!("漏れのない回路の過渡解析ができませんでした: {e}"))?;
@@ -233,49 +334,37 @@ pub fn leak_check_progress(sch: &Schematic, c: &Circuit, s: &LeakSettings, done:
             }
         }
     }
+    // each pair's search for the largest resistance that breaks, on its own (a pair whose runs are slow keeps no other waiting): every
+    // round runs a few rungs of the pair at once when the cores outnumber the pairs, so a check of few pairs is not a long row of
+    // runs one after the other
+    let per = (std::thread::available_parallelism().map_or(1, |n| n.get()) / pairs.len().max(1)).max(1);
     let results = par_map_progress(
         &pairs,
         |(src, volts, net, part)| {
-            let (a, b) = (c.find_node(src), c.find_node(net));
-            let mut failed = 0;
             let mut path = LeakPath { from: src.clone(), from_volts: *volts, to: net.clone(), part: part.clone(), threshold: None, finding: None, broken: None, failed_runs: 0 };
-            let (Some(a), Some(b)) = (a, b) else { return path };
-            // what breaks with the leak `LADDER[i]`: the first over-the-limit finding the circuit does not have without it
-            let mut breaks = |i: usize| -> Option<(String, String)> {
-                let leaky = with_leak(c, a, b, LADDER[i]);
-                match crate::transient(&leaky, &s.tran) {
-                    Ok(tr) => overs(sch, &leaky, &tr).into_iter().find(|(r, _)| !already.contains(r)),
-                    Err(_) => {
-                        failed += 1;
-                        None
-                    }
+            let (Some(a), Some(b)) = (c.find_node(src), c.find_node(net)) else { return Some(path) };
+            let mut x = Search::new();
+            while !x.done() {
+                let probes = x.probes(per);
+                let runs = par_map_progress(&probes, |&i| breaks_with(sch, &with_leak(c, a, b, LADDER[i]), &s.tran, &already), &AtomicUsize::new(0), cancel);
+                if runs.iter().any(Option::is_none) {
+                    return None;
                 }
-            };
-            let last = LADDER.len() - 1;
-            if let Some(mut hit) = breaks(last) {
-                // the largest resistance that breaks: `hi` breaks, `lo` does not (−1: past the cleanest end)
-                let (mut lo, mut hi) = (-1_i64, last as i64);
-                while hi - lo > 1 {
-                    let mid = (lo + hi) / 2;
-                    match breaks(mid as usize) {
-                        Some(h) => {
-                            hi = mid;
-                            hit = h;
-                        }
-                        None => lo = mid,
-                    }
-                }
-                path.threshold = Some(LADDER[hi as usize]);
-                path.broken = Some(hit.0);
-                path.finding = Some(hit.1);
+                let runs: Vec<(usize, Run)> = probes.into_iter().zip(runs.into_iter().flatten()).collect();
+                x.take(&runs);
             }
-            path.failed_runs = failed;
-            path
+            if let Some(hit) = x.found() {
+                path.threshold = Some(LADDER[x.hi as usize]);
+                path.broken = Some(hit.0.clone());
+                path.finding = Some(hit.1.clone());
+            }
+            path.failed_runs = x.failed;
+            Some(path)
         },
         done,
         cancel,
     );
-    let mut paths: Vec<LeakPath> = results.into_iter().flatten().collect();
+    let mut paths: Vec<LeakPath> = results.into_iter().flatten().flatten().collect();
     paths.sort_by(|a, b| b.threshold.unwrap_or(0.0).total_cmp(&a.threshold.unwrap_or(0.0)).then(b.from_volts.total_cmp(&a.from_volts)));
     let drive_nets = weak.iter().map(|(net, part)| (net.clone(), drive_nets(c, part, net))).collect();
     let gate_volts = weak.iter().map(|(net, part)| (net.clone(), volts_from_reference(c, &base, part))).collect();
@@ -297,6 +386,35 @@ pub fn pair_estimate(sch: &Schematic, c: &Circuit, s: &LeakSettings) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The search finds the same rung as one run after the other would, however many rungs a round runs, for every place the
+    /// break can start (and none), in a few rounds; a pair that does not break at the smallest resistance is done in one round.
+    #[test]
+    fn the_rounds_find_the_largest_resistance_that_breaks() {
+        let n = LADDER.len();
+        for per in 1..=8 {
+            for first_break in 0..=n {
+                // rungs from `first_break` on (smaller resistances) break
+                let mut x = Search::new();
+                let mut rounds = 0;
+                while !x.done() {
+                    let probes = x.probes(per);
+                    assert!(!probes.is_empty() && probes.len() <= per.max(1), "{probes:?}");
+                    let results: Vec<_> = probes.iter().map(|&i| (i, Ok((i >= first_break).then(|| ("Q".to_string(), format!("{i}")))))).collect();
+                    x.take(&results);
+                    rounds += 1;
+                    assert!(rounds < 10);
+                }
+                assert_eq!(x.hi as usize, first_break, "per {per}");
+                if first_break < n {
+                    assert_eq!(x.hit.as_ref().unwrap().1, format!("{first_break}"));
+                } else {
+                    assert_eq!(rounds, 1, "not broken at 1 kΩ: one round");
+                }
+                assert!(rounds <= if per == 1 { 5 } else { 4 }, "per {per} break {first_break}: {rounds} rounds");
+            }
+        }
+    }
 
     /// The sample: a 100 V half bridge whose gates are held down by 10 kΩ, switched one after the other. A leak from the 100 V rail into the
     /// low gate of a few hundred kΩ breaks it (the next switching of the high side is a shoot-through); nothing without one.

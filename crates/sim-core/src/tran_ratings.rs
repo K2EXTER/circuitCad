@@ -76,6 +76,9 @@ pub struct LastingHeat {
     pub tj: f64,
 }
 
+/// The words of the finding about a loss that goes on at the end of the run (`lasting_heat`): it is judged on a whole run only.
+pub const LASTING: &str = "このまま続けば";
+
 /// The power `p` keeps flowing at the end of the run: the last tenth takes in at least 50 mW on average and its two halves agree within
 /// 20 % (a steady loss, not the tail of a pulse), and the run is too short for the junction to have settled (the temperature it would
 /// reach is 10 °C above where the run's last moment has it). `None` otherwise.

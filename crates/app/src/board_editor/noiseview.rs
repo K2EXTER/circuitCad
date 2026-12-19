@@ -526,7 +526,7 @@ fn noise_color(f: f64, kind: u8) -> [u8; 3] {
 fn si(v: f64) -> String {
     let (scale, p) = [(1e12, "T"), (1e9, "G"), (1e6, "M"), (1e3, "k")].into_iter().find(|(s, _)| v >= *s).unwrap_or((1.0, ""));
     let x = v / scale;
-    if x >= 100.0 { format!("{x:.0} {p}") } else if x >= 10.0 { format!("{x:.0} {p}") } else { format!("{x:.1} {p}") }
+    if x >= 10.0 { format!("{x:.0} {p}") } else { format!("{x:.1} {p}") }
 }
 
 /// A frequency as 150 kHz / 2.7 MHz.

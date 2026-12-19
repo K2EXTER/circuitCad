@@ -104,6 +104,7 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     thermal_map(app, a);
     noise_map(app, a);
     leak_map(app, a);
+    creepage(app, a);
     if a.has("--3d") {
         view3d(app, a);
     }
@@ -187,6 +188,20 @@ fn leak_map(app: &mut App, a: &Args) {
     let _ = app.board_ed.take_leak_request();
     let input = app.sch.leak_board_input();
     app.board_ed.run_leak_map(input);
+}
+
+/// `--creepage [1|2|3]`: the "沿面距離" window with the schematic's transient run (the pollution degree when given), its findings
+/// marked on the board.
+fn creepage(app: &mut App, a: &Args) {
+    if !a.has("--creepage") {
+        return;
+    }
+    if let Some(pd) = a.val("--creepage").and_then(|v| v.parse::<u8>().ok()).filter(|p| (1..=3).contains(p)) {
+        app.board_ed.creep.settings.pollution = pd;
+    }
+    app.board_ed.open_creepage();
+    let input = app.sch.creep_input();
+    app.board_ed.run_creepage(input);
 }
 
 /// `--thermal-map [standing]`: the "熱の地図" window worked out from the schematic's self-heating, its colours over the board.

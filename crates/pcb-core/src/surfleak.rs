@@ -136,11 +136,13 @@ pub struct LeakMap {
 }
 
 /// One copper shape on an outer layer with its net.
-struct Shape {
-    geo: Geo,
-    net: usize,
-    lo: Point,
-    hi: Point,
+pub(crate) struct Shape {
+    pub geo: Geo,
+    pub net: usize,
+    pub lo: Point,
+    pub hi: Point,
+    /// The pad it is (an index of `board.pads`), if it is one.
+    pub pad: Option<usize>,
 }
 
 fn bounds(g: &Geo) -> (Point, Point) {
@@ -150,19 +152,23 @@ fn bounds(g: &Geo) -> (Point, Point) {
     }
 }
 
-fn shape(geo: Geo, net: usize) -> Shape {
+fn shape(geo: Geo, net: usize, pad: Option<usize>) -> Shape {
     let (lo, hi) = bounds(&geo);
-    Shape { geo, net, lo, hi }
+    Shape { geo, net, lo, hi, pad }
+}
+/// The copper of the two outer faces by net, with the pours and the holes: what the surface between copper sees.
+pub(crate) struct OuterCopper {
+    /// The nets by index; 0 is "no net" (bare copper).
+    pub nets: Vec<String>,
+    /// Pads, tracks and vias on the top `[0]` and bottom `[1]` faces.
+    pub shapes: [Vec<Shape>; 2],
+    /// The pours, as polygons with holes.
+    pub fills: [Vec<(usize, crate::zonefill::FillShape)>; 2],
+    /// Drilled holes and slots (no copper, no surface).
+    pub holes: Vec<Geo>,
 }
 
-/// The surface leakage into each gate of `input`.
-pub fn leak_map(board: &Board, input: &LeakInput) -> Result<LeakMap, String> {
-    if board.outline.len() < 3 {
-        return Err("基板の外形がありません".into());
-    }
-    if input.victims.is_empty() {
-        return Err("漏れで壊れるゲート・ベースがありません。回路図の「汚れの漏れの点検」で壊れる組が出たときに計算できます".into());
-    }
+pub(crate) fn outer_copper(board: &Board) -> OuterCopper {
     let conn = crate::drc::connectivity(board);
     // the nets by index; 0 is "no net" (bare copper floats: taken as surface)
     let mut nets: Vec<String> = vec![String::new()];
@@ -182,21 +188,21 @@ pub fn leak_map(board: &Board, input: &LeakInput) -> Result<LeakMap, String> {
     let mut shapes: [Vec<Shape>; 2] = [vec![], vec![]];
     for (i, t) in board.tracks.iter().enumerate() {
         if let Some(k) = outer.iter().position(|&s| s == t.side) {
-            shapes[k].push(shape(Geo::Cap { a: t.a, b: t.b, r: t.width / 2.0 }, net_of(conn.track_net(i).unwrap_or(""))));
+            shapes[k].push(shape(Geo::Cap { a: t.a, b: t.b, r: t.width / 2.0 }, net_of(conn.track_net(i).unwrap_or("")), None));
         }
     }
     for (i, p) in board.pads.iter().enumerate() {
         let net = net_of(if p.net.is_empty() { conn.pad_net(i).unwrap_or("") } else { &p.net });
         for (k, &s) in outer.iter().enumerate() {
             if p.drill.is_some() || p.side == s {
-                shapes[k].push(shape(shape_geo(p.pos, p.shape), net));
+                shapes[k].push(shape(shape_geo(p.pos, p.shape), net, Some(i)));
             }
         }
     }
     for (i, v) in board.vias.iter().enumerate() {
         let net = net_of(if v.net.is_empty() { conn.via_net(i).unwrap_or("") } else { &v.net });
         for list in shapes.iter_mut() {
-            list.push(shape(Geo::Cap { a: v.pos, b: v.pos, r: v.diameter / 2.0 }, net));
+            list.push(shape(Geo::Cap { a: v.pos, b: v.pos, r: v.diameter / 2.0 }, net, None));
         }
     }
     // the pours, as polygons with holes
@@ -215,6 +221,18 @@ pub fn leak_map(board: &Board, input: &LeakInput) -> Result<LeakMap, String> {
             Geo::Cap { a, b, r: h.drill / 2.0 }
         })
         .collect();
+    OuterCopper { nets, shapes, fills, holes }
+}
+
+/// The surface leakage into each gate of `input`.
+pub fn leak_map(board: &Board, input: &LeakInput) -> Result<LeakMap, String> {
+    if board.outline.len() < 3 {
+        return Err("基板の外形がありません".into());
+    }
+    if input.victims.is_empty() {
+        return Err("漏れで壊れるゲート・ベースがありません。回路図の「汚れの漏れの点検」で壊れる組が出たときに計算できます".into());
+    }
+    let OuterCopper { nets, shapes, fills, holes } = outer_copper(board);
 
     let mut out = vec![];
     let mut missing = vec![];
