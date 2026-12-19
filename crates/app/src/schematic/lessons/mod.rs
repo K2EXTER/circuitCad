@@ -392,7 +392,7 @@ impl SchEditor {
         let hint = self.stuck_hint(ctx, cur);
         // the repair lesson says what was wrong once the learner has mended it
         let cause = self.debug_cause().filter(|_| lesson.id == "debug_circuit" && done.get(1) == Some(&true));
-        egui::Window::new(i18n::trf!("レッスン: {}", lesson.title)).default_width(440.0).anchor(Align2::RIGHT_TOP, Vec2::new(-8.0, 40.0)).show(ctx, |ui| {
+        egui::Window::new(i18n::trf!("レッスン: {}", lesson.title)).default_width(440.0).anchor(Align2::RIGHT_TOP, Vec2::new(-8.0, 40.0)).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.label(i18n::tr(lesson.goal));
             ui.small(i18n::trf!("進み具合: {} / {}", done.iter().filter(|d| **d).count(), done.len()));
             // the explanation: read before the first step, folded once the learner is working, open again when the lesson is finished
@@ -537,7 +537,7 @@ impl SchEditor {
                     close = true;
                 }
             });
-        });
+        }));
         if let Some((k, o)) = pick
             && let Some(a) = self.lesson.as_mut() {
                 a.predicted[k] = Some(o);

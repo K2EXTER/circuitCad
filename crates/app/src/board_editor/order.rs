@@ -180,7 +180,7 @@ impl BoardEditor {
         let mut print_check: Option<Side> = None;
         // as tall as the screen allows (640 hid step 4, the export button, below the window's edge on a 1080-line screen)
         let tall = (ctx.content_rect().height() - crate::widgets::beside_panel().y - 60.0).max(640.0);
-        egui::Window::new(i18n::tr("発注の準備")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(520.0).default_height(tall).vscroll(true).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("発注の準備")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(520.0).default_height(tall).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.label(i18n::tr("基板を発注する前の確認です。上から順に見ていきましょう。"));
             ui.separator();
             crate::widgets::section_heading(ui, "1. 発注先を選ぶ");
@@ -336,7 +336,7 @@ impl BoardEditor {
             }
             ui.separator();
             self.shopping_list(ui);
-        });
+        }));
         if let Some(side) = print_check {
             self.export_print_check(side);
         }

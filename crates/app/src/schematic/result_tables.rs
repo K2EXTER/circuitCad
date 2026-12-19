@@ -67,25 +67,25 @@ impl SchEditor {
         let mut goto_net: Option<String> = None;
         if st.results {
             let mut open = true;
-            egui::Window::new(i18n::tr("解析結果の表")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([440.0, 460.0]).show(ctx, |ui| {
+            egui::Window::new(i18n::tr("解析結果の表")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([440.0, 460.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
                 self.results_table(ui, &mut st, &mut goto, &mut goto_net);
-            });
+            }));
             st.results = open;
         }
         if st.netlist {
             let mut open = true;
-            egui::Window::new(i18n::tr("ネットリスト")).open(&mut open).default_pos(crate::widgets::beside_panel() + egui::vec2(24.0, 24.0)).default_size([440.0, 420.0]).show(ctx, |ui| {
+            egui::Window::new(i18n::tr("ネットリスト")).open(&mut open).default_pos(crate::widgets::beside_panel() + egui::vec2(24.0, 24.0)).default_size([440.0, 420.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
                 self.netlist_table(ui, &mut st, &mut goto_net);
-            });
+            }));
             st.netlist = open;
         }
         if st.pins {
             let mut open = true;
             let mut check = st.pin_check.take();
-            egui::Window::new(i18n::tr("ピン定義とファーム")).open(&mut open).default_pos(crate::widgets::beside_panel() + egui::vec2(48.0, 48.0)).default_size([520.0, 420.0]).show(ctx, |ui| {
+            egui::Window::new(i18n::tr("ピン定義とファーム")).open(&mut open).default_pos(crate::widgets::beside_panel() + egui::vec2(48.0, 48.0)).default_size([520.0, 420.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
                 self.pins_contents(ui, &mut check, &mut st.pin_format, &mut st.pin_part);
                 self.firmware_contents(ui);
-            });
+            }));
             st.pin_check = check;
             st.pins = open;
         }

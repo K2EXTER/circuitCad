@@ -801,9 +801,9 @@ impl SheetView {
         let Some(doc) = self.doc.as_mut() else { return };
         // beside the form, which is opened at the left of the screen: the window starts at the right edge
         let at = egui::pos2((ctx.content_rect().right() - 660.0).max(0.0), 40.0);
-        egui::Window::new(i18n::tr("データシート")).open(&mut open).default_pos(at).default_size([640.0, 760.0]).resizable(true).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("データシート")).open(&mut open).default_pos(at).default_size([640.0, 760.0]).resizable(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             doc.ui(ui);
-        });
+        }));
         self.open = open;
         if !open && let Some(d) = self.doc.as_mut() {
             d.target = None;
@@ -816,9 +816,9 @@ impl SheetView {
         {
             let mut keep = true;
             let mut keep_open = true;
-            egui::Window::new(i18n::tr("グラフから点を読む")).open(&mut keep_open).default_pos([8.0, 56.0]).default_size([crate::PANEL_WIDTH - 20.0, 460.0]).resizable(true).show(ctx, |ui| {
+            egui::Window::new(i18n::tr("グラフから点を読む")).open(&mut keep_open).default_pos([8.0, 56.0]).default_size([crate::PANEL_WIDTH - 20.0, 460.0]).resizable(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
                 keep = g.ui(ui, d.page);
-            });
+            }));
             if !keep || !keep_open {
                 d.graph = None;
             }
@@ -880,9 +880,9 @@ impl SheetView {
             let mut action = Action::None;
             // over the left panel (its parts list is not used while making a part), so the form's pin table and the data sheet stay
             // in sight to compare with
-            egui::Window::new(i18n::tr("ピン表の取り込み")).open(&mut keep).default_pos([8.0, 56.0]).default_size([crate::PANEL_WIDTH - 20.0, 460.0]).resizable(true).show(ctx, |ui| {
+            egui::Window::new(i18n::tr("ピン表の取り込み")).open(&mut keep).default_pos([8.0, 56.0]).default_size([crate::PANEL_WIDTH - 20.0, 460.0]).resizable(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
                 action = panel.ui(ui, current);
-            });
+            }));
             match action {
                 Action::Apply(mode) => {
                     let (num_col, name_col) = panel.columns();

@@ -102,7 +102,7 @@ impl SchEditor {
         let Some(mut k) = self.kicad.take() else { return };
         let mut open = true;
         let mut add = false;
-        egui::Window::new(i18n::tr("KiCadから取り込み")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(460.0).vscroll(true).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("KiCadから取り込み")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(460.0).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.label(i18n::trf!("{} ({} 個の部品)", k.file, k.syms.len()));
             let mut clicked = None;
             ui.small(i18n::tr("ピン配置とフットプリントのパッドを取り込みます (zip なら、中の 3D モデルも)。KiCad の記号の絵とシミュレーションモデルは取り込みません (記号は箱になります)。"));
@@ -198,7 +198,7 @@ impl SchEditor {
             if !k.msg.is_empty() {
                 ui.colored_label(crate::theme::error(), &k.msg);
             }
-        });
+        }));
         if add && let Some(s) = k.sel.and_then(|i| k.syms.get(i)) {
             match make_part(&k, s) {
                 Err(e) => {

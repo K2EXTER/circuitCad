@@ -103,7 +103,7 @@ impl BoardEditor {
             // in the steps the selection comes first; in the drawing tab it comes under the tool bars and the tool's settings, so the
             // bars stay where they are when something is picked (a text or a silk line just put down is picked)
             if self.panel_tab == PanelTab::Steps {
-                self.selection_panel(ui);
+                crate::style::dom::scope(ui, "group#props", |ui| self.selection_panel(ui));
             }
             if self.panel_tab == PanelTab::Steps {
             // the first thing to press, so it is not inside a fold
@@ -358,19 +358,19 @@ impl BoardEditor {
                 if wrap {
                     // icon-only: the icons are one wrapped block, and the picked tool's settings go under the whole block
                     ui.spacing_mut().item_spacing.y = 4.0;
-                    ui.horizontal_wrapped(|ui| self.tool_buttons(ui, TOOLS));
+                    crate::style::dom::scope(ui, "tools", |ui| ui.horizontal_wrapped(|ui| self.tool_buttons(ui, TOOLS)));
                     self.tool_options(ui);
                 } else {
                     // three groups of joined bars that stay where they are; the picked tool's settings go under all of them
                     for (name, tools) in TOOL_GROUPS {
                         ui.label(egui::RichText::new(i18n::tr_dyn(name)).weak().small());
-                        self.tool_bar(ui, tools, false);
+                        crate::style::dom::scope(ui, "tools", |ui| self.tool_bar(ui, tools, false));
                     }
                     ui.add_space(2.0);
                     self.tool_options(ui);
                 }
             });
-            self.selection_panel(ui);
+            crate::style::dom::scope(ui, "group#props", |ui| self.selection_panel(ui));
             // undo and redo are on the toolbar at the top (`toolbar.rs`)
             // folded at first (rarely changed); the grid, which is, stays in sight on the band
             let title = i18n::trf!("作業の設定 (グリッド {:.2} mm)", self.grid);

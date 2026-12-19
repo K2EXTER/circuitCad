@@ -73,7 +73,7 @@ pub fn window(ctx: &egui::Context, where_: &str, notes: &mut Vec<design_spec::No
         .default_pos(crate::widgets::beside_panel())
         .default_width(340.0)
         .resizable(true)
-        .show(ctx, |ui| {
+        .show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             let open_count = notes.iter().filter(|n| !n.resolved).count();
             ui.horizontal(|ui| {
                 ui.label(i18n::trf!("まだの付箋 {open_count} 枚 / 全部で {} 枚", notes.len()));
@@ -145,7 +145,7 @@ pub fn window(ctx: &egui::Context, where_: &str, notes: &mut Vec<design_spec::No
                 notes.remove(k);
                 state.sel = None;
             }
-        });
+        }));
     if !open {
         state.open = false;
     }

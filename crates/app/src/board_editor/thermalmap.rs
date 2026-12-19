@@ -288,7 +288,7 @@ impl BoardEditor {
             return;
         }
         let mut open = true;
-        egui::Window::new(i18n::tr("熱の地図 (基板の温度)")).id(egui::Id::new("thermal_window")).open(&mut open).default_width(480.0).default_pos([420.0, 120.0]).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("熱の地図 (基板の温度)")).id(egui::Id::new("thermal_window")).open(&mut open).default_width(480.0).default_pos([420.0, 120.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.label(egui::RichText::new(i18n::tr("回路図の「自己発熱」の電力で、基板のどこが何 ℃ になるかを、基板を細かい升目に分けて計算します。銅 (ベタ・配線・パッド・ビア) は熱を広げ、表と裏の面から空気へ、対流と放射で逃げます")).small());
             ui.horizontal(|ui| {
                 ui.label(i18n::tr("置き方"));
@@ -392,7 +392,7 @@ impl BoardEditor {
                     ui.label(egui::RichText::new(i18n::tr("目安です: 風・まわりの部品・ケースで ±20〜30 % ずれます。部品の本体から空気への熱は、SOT-223 のデータシートの曲線に合わせた割合で入れています")).small().weak());
                 }
             }
-        });
+        }));
         if !open {
             self.thermal.open = false;
             self.thermal.overlay = false;

@@ -732,7 +732,7 @@ impl BoardEditor {
         let cur = done.iter().position(|d| !d);
         let mut close = false;
         let mut word: Option<&'static str> = None;
-        egui::Window::new(i18n::trf!("レッスン: {}", title_of(which))).default_width(360.0).anchor(egui::Align2::LEFT_BOTTOM, Vec2::new(crate::PANEL_WIDTH + 14.0, -56.0)).show(ctx, |ui| {
+        egui::Window::new(i18n::trf!("レッスン: {}", title_of(which))).default_width(360.0).anchor(egui::Align2::LEFT_BOTTOM, Vec2::new(crate::PANEL_WIDTH + 14.0, -56.0)).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.label(i18n::tr(goal_of(which)));
             ui.small(i18n::trf!("進み具合: {} / {}", done.iter().filter(|d| **d).count(), done.len()));
             ui.separator();
@@ -824,7 +824,7 @@ impl BoardEditor {
             if crate::widgets::close_button(ui, "レッスン") {
                 close = true;
             }
-        });
+        }));
         if word.is_some() {
             self.glossary_request = word;
         }

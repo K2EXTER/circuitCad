@@ -92,7 +92,7 @@ impl Catalog {
         }
         let mut pick = self.pending.take().and_then(|n| self.entries.iter().position(|e| e.name == n));
         let mut open = self.open;
-        egui::Window::new("画面カタログ (開発用)").open(&mut open).default_pos([ctx.content_rect().right() - 340.0, 80.0]).default_width(320.0).show(ctx, |ui| {
+        egui::Window::new("画面カタログ (開発用)").open(&mut open).default_pos([ctx.content_rect().right() - 340.0, 80.0]).default_width(320.0).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.add(egui::TextEdit::singleline(&mut self.filter).hint_text("絞り込み").desired_width(150.0));
                 if ui.button("再読込").on_hover_text("docs/ui-catalog.tsv を読み直します (画面を足すのにビルドは要りません)").clicked() {
@@ -136,7 +136,7 @@ impl Catalog {
                     }
                 }
             });
-        });
+        }));
         self.open = open;
         if self.style_open {
             let theme = ctx.theme();

@@ -12,7 +12,7 @@ impl SchEditor {
         let mut show_answer = false;
         let mut back = false;
         let mut close = false;
-        egui::Window::new(i18n::trf!("作ってみよう: {}", ch.title)).default_width(440.0).anchor(Align2::RIGHT_TOP, Vec2::new(-8.0, 40.0)).show(ctx, |ui| {
+        egui::Window::new(i18n::trf!("作ってみよう: {}", ch.title)).default_width(440.0).anchor(Align2::RIGHT_TOP, Vec2::new(-8.0, 40.0)).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.label(i18n::tr(ch.goal));
             ui.horizontal(|ui| {
                 ui.label(i18n::tr("むずかしさ"));
@@ -74,7 +74,7 @@ impl SchEditor {
                     close = true;
                 }
             });
-        });
+        }));
         if let Some(l) = new_level {
             self.start_challenge(ch.id, l);
         } else if judge {

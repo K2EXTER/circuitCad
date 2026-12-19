@@ -27,8 +27,9 @@ pub fn close_x(ui: &mut egui::Ui, what: &str) -> bool {
     resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(i18n::trf!("{what}を閉じます")).clicked()
 }
 
+#[track_caller]
 pub fn close_button(ui: &mut egui::Ui, what: &str) -> bool {
-    ui.button(i18n::tr("閉じる")).on_hover_text(i18n::trf!("{what}を閉じます")).clicked()
+    crate::style::dom::scope(ui, "button.close", |ui| ui.button(i18n::tr("閉じる")).on_hover_text(i18n::trf!("{what}を閉じます")).clicked())
 }
 
 /// The one main action of a panel or form ("保存してライブラリに追加", "クイック追加"). Buttons are grey until pressed and the same size, so
@@ -52,8 +53,9 @@ pub fn primary_button(ui: &mut egui::Ui, why_not: Option<&str>, label: &str) -> 
 
 /// "回路図で選ぶ": a button with the pick icon (`icons::Icon::Pick`; not a bare label, which reads as text) that stays lit while the
 /// pick is on, when it says how to stop. The waveform panels' bars draw the same icon (`segment_row_icons`).
+#[track_caller]
 pub fn pick_button(ui: &mut egui::Ui, active: bool) -> egui::Response {
-    crate::icons::icon_text_button(ui, crate::icons::Icon::Pick, if active { "選択中… (Esc で中止)" } else { "回路図で選ぶ" }, active, "")
+    crate::style::dom::scope(ui, "button.pick", |ui| crate::icons::icon_text_button(ui, crate::icons::Icon::Pick, if active { "選択中… (Esc で中止)" } else { "回路図で選ぶ" }, active, ""))
 }
 
 /// `primary_button` as wide as the space left in its row (the main action of a side panel, under bars of the same width).
@@ -136,6 +138,8 @@ pub fn count_title(ui: &egui::Ui, name: &str, count: usize) -> egui::text::Layou
 ///
 /// Returns the group's response and whether the band was clicked anywhere (the whole band is the target, not just the arrow and the
 /// title; `id` tells two bands apart); the caller flips `open` itself.
+/// Marked `band#id` for the style sheet.
+#[track_caller]
 pub fn band_header<R>(
     ui: &mut egui::Ui,
     id: &str,
@@ -144,6 +148,10 @@ pub fn band_header<R>(
     flush: bool,
     body: impl FnOnce(&mut egui::Ui) -> R,
 ) -> (egui::CollapsingResponse<R>, bool) {
+    crate::style::dom::scope(ui, &format!("band#{id}"), |ui| band_header_in(ui, id, title, open, flush, body))
+}
+
+fn band_header_in<R>(ui: &mut egui::Ui, id: &str, title: impl Into<egui::WidgetText>, open: bool, flush: bool, body: impl FnOnce(&mut egui::Ui) -> R) -> (egui::CollapsingResponse<R>, bool) {
     let slot = ui.painter().add(egui::Shape::Noop);
     // no guide line under the arrow: the band and the indent already show what belongs to the group
     let r = ui
@@ -437,6 +445,13 @@ pub fn beside_panel() -> egui::Pos2 {
     egui::pos2(crate::panel_width() + 14.0, 56.0)
 }
 
+/// The contents of a window, marked for the style sheet (`body`): what the sheet says of the window (`window#設定 { … }`, by its
+/// title) reaches everything in it, and `window#設定 body { … }` is the contents alone.
+#[track_caller]
+pub fn window_body<R>(ui: &mut egui::Ui, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    crate::style::dom::scope(ui, "body", body)
+}
+
 /// A row of tabs: each tab is a button, the chosen one is filled and underlined, and a line runs under the row, so it reads as tabs and
 /// not as a few words. `tabs` is `(value, label, hover text)`; an empty hover text shows none. The row wraps when the window is narrow.
 #[track_caller]
@@ -475,7 +490,12 @@ fn tab_row<T: PartialEq + Copy>(ui: &mut egui::Ui, current: &mut T, tabs: &[(T, 
 
 /// The warning lines of an analysis: one line is shown as it is; several are folded under "⚠ 警告 N 件" (closed), so a long list
 /// does not push the result down. A line that `calm` accepts is a note, not a warning (blue, not counted).
+#[track_caller]
 pub fn warning_lines(ui: &mut egui::Ui, id: &str, lines: &[String], calm: impl Fn(&str) -> bool) {
+    crate::style::dom::scope(ui, "warnings", |ui| warning_lines_in(ui, id, lines, calm))
+}
+
+fn warning_lines_in(ui: &mut egui::Ui, id: &str, lines: &[String], calm: impl Fn(&str) -> bool) {
     let (notes, warns): (Vec<&String>, Vec<&String>) = lines.iter().partition(|w| calm(w));
     for w in notes {
         ui.colored_label(crate::theme::info(), format!("ⓘ {}", i18n::tr_dyn(w)));

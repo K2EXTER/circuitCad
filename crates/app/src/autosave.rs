@@ -124,7 +124,7 @@ impl App {
     pub(super) fn recovery_window(&mut self, ctx: &egui::Context) {
         let Some(found) = self.recovery.clone() else { return };
         let mut answer = None;
-        egui::Window::new(i18n::tr("保存していなかった作業が見つかりました")).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("保存していなかった作業が見つかりました")).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             let what = match (found.sch, found.board) {
                 (true, true) => "回路図と基板",
                 (true, false) => "回路図",
@@ -161,7 +161,7 @@ impl App {
                     answer = Some(false);
                 }
             });
-        });
+        }));
         let Some(restore) = answer else { return };
         self.recovery = None;
         let dir = default_dir();

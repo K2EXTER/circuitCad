@@ -6,7 +6,7 @@ use super::*;
 pub fn welcome_card(ctx: &egui::Context, progress: &Progress) -> Option<Welcome> {
     let mut choice = None;
     let mut open = true;
-    egui::Window::new(i18n::tr("ようこそ circuitCad へ")).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).default_width(460.0).show(ctx, |ui| {
+    egui::Window::new(i18n::tr("ようこそ circuitCad へ")).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).default_width(460.0).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
         ui.label(spaced("回路図を描き、動かして確かめ、基板にして、発注用のデータまで作れるソフトです。電子工作が初めてでも、レッスンを順にたどれば進められます。"));
         ui.label(spaced("最初のレッスンは、描いてある回路を動かして見るところから。自分で部品を置いて描くのは、そのあとのレッスンからです。").color(NOTE));
         ui.add_space(6.0);
@@ -27,7 +27,7 @@ pub fn welcome_card(ctx: &egui::Context, progress: &Progress) -> Option<Welcome>
         if ui.button(i18n::tr("閉じる (次から表示しない)")).on_hover_text(i18n::tr("このカードを閉じます。次の起動から表示しません。学習パスは、メニューの「学ぶ」からいつでも開けます")).clicked() {
             choice = Some(Welcome::Close);
         }
-    });
+    }));
     if !open && choice.is_none() {
         choice = Some(Welcome::Close);
     }
@@ -63,7 +63,7 @@ impl LearnWindow {
         // a map is wide: open the window as wide as the screen allows (up to 1400 px) so that it needs no sideways scroll
         let width = (ctx.content_rect().width() * 0.88).clamp(760.0, 1400.0);
         let height = (ctx.content_rect().height() * 0.9).max(480.0);
-        egui::Window::new(i18n::tr("学習パス")).open(&mut open).default_size([width, height]).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("学習パス")).open(&mut open).default_size([width, height]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.horizontal_top(|ui| {
                 // the paths down the left, each with how far it has gone
                 ui.vertical(|ui| {
@@ -86,7 +86,7 @@ impl LearnWindow {
                     });
                 });
             });
-        });
+        }));
         self.selected = chosen;
         if !open {
             self.open = false;

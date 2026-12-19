@@ -155,7 +155,7 @@ impl BreadboardView {
         }
         let mut open = true;
         let ctx = ui.ctx().clone();
-        egui::Window::new(i18n::tr("組む順と通電")).id(egui::Id::new("strip_build_steps")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(460.0).default_height(560.0).vscroll(true).show(&ctx, |ui| self.build_contents(ui, sch, l));
+        egui::Window::new(i18n::tr("組む順と通電")).id(egui::Id::new("strip_build_steps")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(460.0).default_height(560.0).vscroll(true).show(&ctx, |ui| crate::widgets::window_body(ui, |ui| self.build_contents(ui, sch, l)));
         if !open {
             self.build.open = false;
             self.build.step = None;

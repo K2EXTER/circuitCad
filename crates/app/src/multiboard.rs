@@ -572,7 +572,7 @@ impl App {
         let mut apply_fix: Option<(usize, sch_core::system::Fix)> = None;
         let mut mirror = None;
         let mut drop_aliases = None;
-        egui::Window::new(i18n::tr("基板どうしのつなぎ")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(560.0).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("基板どうしのつなぎ")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(560.0).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.label(egui::RichText::new(i18n::tr("ひとつのプロジェクトに、いくつかの基板 (回路図と基板の組) を入れて、コネクタどうしのつなぎを調べます。編集できるのは選んでいる 1 枚です (切り替えても、元に戻す履歴は基板ごとに残ります)")).weak());
             ui.separator();
             ui.label(egui::RichText::new(i18n::tr("基板")).strong());
@@ -818,7 +818,7 @@ impl App {
                 }
                 None => {}
             }
-        });
+        }));
         if let Some(k) = switch {
             self.switch_board(k);
         }

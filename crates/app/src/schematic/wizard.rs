@@ -307,7 +307,7 @@ impl SchEditor {
         };
         let mut apply = None;
         let mut place = false;
-        egui::Window::new(i18n::tr("値の決め方")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([480.0, 600.0]).vscroll(true).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("値の決め方")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([480.0, 600.0]).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             // one drop-down with the calculators under their groups: a row of 16 buttons took half the window and moved about as
             // the chosen one grew
             let mut pick = None;
@@ -413,7 +413,7 @@ impl SchEditor {
                     });
                 }
             }
-        });
+        }));
         if let Some((i, v)) = apply
             && let Some(c) = self.sch.components.get_mut(i)
         {

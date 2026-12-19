@@ -48,7 +48,7 @@ impl SchEditor {
         let found = self.stale_parts();
         let mut open = true;
         let mut update: Option<Vec<String>> = None;
-        egui::Window::new(i18n::tr("ライブラリの部品の更新")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(480.0).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("ライブラリの部品の更新")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(480.0).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             if found.is_empty() {
                 ui.colored_label(crate::theme::ok(), i18n::tr("✔ 置いた部品は、どれもライブラリと同じです"));
                 return;
@@ -78,7 +78,7 @@ impl SchEditor {
             if ui.button(i18n::trf!("全部を新しくする ({} 個)", found.len())).on_hover_text(i18n::tr("並んだ部品を全部、ライブラリの今の版にします")).clicked() {
                 update = Some(found.iter().map(|s| s.refdes.clone()).collect());
             }
-        });
+        }));
         self.lib_sync.open = open;
         if let Some(refs) = update {
             let library = self.library.clone();

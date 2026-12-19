@@ -34,7 +34,7 @@ impl SchEditor {
         }
         let mut open = true;
         let mut o = self.sim_opts;
-        egui::Window::new(i18n::tr("シミュレーション設定")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(380.0).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("シミュレーション設定")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(380.0).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             // the presets: the one the values are now (if any) is shown chosen; a value changed by hand leaves none chosen
             let presets = [
                 ("標準", "初期値に戻します", SimOptions::default()),
@@ -65,7 +65,7 @@ impl SchEditor {
                 ui.end_row();
             });
             ui.separator();
-        });
+        }));
         self.sim_opts = o;
         if !open {
             self.show_sim_opts = false;

@@ -203,7 +203,7 @@ impl BoardEditor {
             return;
         }
         let mut open = true;
-        egui::Window::new(i18n::tr("ノイズの地図")).id(egui::Id::new("noise_window")).open(&mut open).default_width(500.0).default_pos([(ctx.content_rect().right() - 540.0).max(420.0), 120.0]).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("ノイズの地図")).id(egui::Id::new("noise_window")).open(&mut open).default_width(500.0).default_pos([(ctx.content_rect().right() - 540.0).max(420.0), 120.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             let now = if self.noise.leak { 2 } else { self.noise.electric as usize };
             let bar = crate::widgets::segment_bar(ui, &[("磁界 (電流の輪)", None), ("電界 (電圧の変わる銅)", None), ("汚れの漏れ (表面)", None)], Some(now));
             for (k, b) in bar.iter().enumerate() {
@@ -340,7 +340,7 @@ impl BoardEditor {
                     }
                 }
             }
-        });
+        }));
         if !open {
             self.noise.open = false;
         }

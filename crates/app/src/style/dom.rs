@@ -127,6 +127,12 @@ pub fn scope<R>(ui: &mut egui::Ui, what: &str, body: impl FnOnce(&mut egui::Ui) 
             None => hidden(ui, info, body.take().expect("not run")),
         }
     });
+    // a scope with nothing in it takes no room: without this it would still put one gap between its neighbours
+    let size = inner.response.rect.size();
+    if size.x <= 0.0 || size.y <= 0.0 {
+        let gap = ui.spacing().item_spacing;
+        ui.add_space(if ui.layout().is_horizontal() { -gap.x } else { -gap.y });
+    }
     if RECORD.load(Ordering::Relaxed) {
         NODES.lock().unwrap_or_else(|e| e.into_inner()).push(Node { chain, rect: inner.response.rect, layer: ui.layer_id(), spacing: gaps, at });
     }
@@ -243,6 +249,26 @@ mod tests {
         }
         super::super::use_text(super::super::BUILT_IN);
         assert_eq!(open, vec![false, true], "opening one closes the other");
+    }
+
+    /// A marked scope with nothing in it moves nothing (a panel's group that shows only now and then).
+    #[test]
+    fn an_empty_scope_takes_no_room() {
+        let _turn = super::super::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let ctx = egui::Context::default();
+        let mut tops = vec![];
+        for marked in [false, true] {
+            ctx.run_ui(egui::RawInput::default(), |ui| {
+                ui.label("a");
+                if marked {
+                    scope(ui, "group#props", |_| ());
+                }
+                tops.push(ui.label("b").rect.top());
+            })
+            .textures_delta
+            .clear();
+        }
+        assert_eq!(tops[0], tops[1]);
     }
 
     /// A window's rule (named by its title, not marked in the code) reaches a marked scope inside it, as CSS passes it down.

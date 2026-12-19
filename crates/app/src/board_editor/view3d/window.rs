@@ -73,7 +73,7 @@ impl BoardEditor {
         let ringed = self.ringed_parts();
         let v = &mut self.view3d;
         // beside the left panel, like the other windows (with no position it opened over the panel)
-        egui::Window::new(i18n::tr("3Dで見る")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([900.0, 680.0]).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("3Dで見る")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([900.0, 680.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 if ui.button(i18n::tr("上から")).on_hover_text(i18n::tr("真上から見ます (部品の配置・配線の確認)")).clicked() {
                     (v.yaw, v.pitch, v.pan) = (0.0, std::f32::consts::FRAC_PI_2, Vec2::ZERO);
@@ -485,7 +485,7 @@ impl BoardEditor {
                     pick = Some(i);
                 }
             }
-        });
+        }));
         if let Some(n) = new_net {
             self.view3d.net = n;
             self.apply_net_glow();

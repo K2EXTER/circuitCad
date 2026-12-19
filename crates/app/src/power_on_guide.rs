@@ -93,7 +93,7 @@ impl PowerOnGuide {
             return;
         }
         let mut open = true;
-        egui::Window::new(i18n::tr("最初の電源投入のガイド")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(560.0).default_height(680.0).vscroll(true).show(ctx, |ui| self.contents(ui, sch));
+        egui::Window::new(i18n::tr("最初の電源投入のガイド")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(560.0).default_height(680.0).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| self.contents(ui, sch)));
         if !open {
             self.open = false;
         }

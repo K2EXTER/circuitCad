@@ -438,14 +438,14 @@ impl BenchIo {
         }
         if self.meter_open {
             let mut open = true;
-            egui::Window::new(i18n::tr("計器から読む")).open(&mut open).default_pos([1200.0, 520.0]).default_width(440.0).resizable(false).show(ctx, |ui| self.meter_ui(ui));
+            egui::Window::new(i18n::tr("計器から読む")).open(&mut open).default_pos([1200.0, 520.0]).default_width(440.0).resizable(false).show(ctx, |ui| crate::widgets::window_body(ui, |ui| self.meter_ui(ui)));
             self.meter_open &= open;
         }
         if !self.open {
             return;
         }
         let mut open = true;
-        egui::Window::new(i18n::tr("シリアルモニタ (実機)")).open(&mut open).default_pos([960.0, 80.0]).default_size([640.0, 420.0]).resizable(true).show(ctx, |ui| self.monitor_ui(ui));
+        egui::Window::new(i18n::tr("シリアルモニタ (実機)")).open(&mut open).default_pos([960.0, 80.0]).default_size([640.0, 420.0]).resizable(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| self.monitor_ui(ui)));
         if !open {
             self.open = false;
         }

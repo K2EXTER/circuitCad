@@ -1004,7 +1004,7 @@ impl App {
                     ui.separator();
                     ui.label(i18n::tr("F1 キーでも開けます"));
                 });
-                self.top_toolbar(ui);
+                style::dom::scope(ui, "toolbar", |ui| self.top_toolbar(ui));
             });
             });
         });
@@ -1100,9 +1100,11 @@ impl App {
                     Mode::Proto => self.breadboard.hint(),
                 });
                 // the word "ヒント" carries the colour; the sentence is plain text so a long hint stays easy to read
-                ui.horizontal(|ui| {
-                    ui.label(egui::RichText::new(i18n::tr("ヒント")).strong().color(crate::theme::ok()));
-                    ui.add(egui::Label::new(hint.as_str()).truncate()).on_hover_text(hint.as_str());
+                style::dom::scope(ui, "hint", |ui| {
+                    ui.horizontal(|ui| {
+                        ui.label(egui::RichText::new(i18n::tr("ヒント")).strong().color(crate::theme::ok()));
+                        ui.add(egui::Label::new(hint.as_str()).truncate()).on_hover_text(hint.as_str());
+                    });
                 });
             }
             });
@@ -1132,7 +1134,7 @@ impl App {
                     // at the bottom right, clear of the left panel's checks and the board's top left where it starts
                     .default_pos(ui.ctx().content_rect().right_bottom() - egui::vec2(540.0, 420.0))
                     .resizable(true)
-                    .show(ui.ctx(), |ui| self.sch.preview(ui))
+                    .show(ui.ctx(), |ui| crate::widgets::window_body(ui, |ui| self.sch.preview(ui)))
                     .and_then(|r| r.inner)
                     .flatten();
                 if let Some(r) = picked {

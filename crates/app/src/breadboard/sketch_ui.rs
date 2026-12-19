@@ -431,7 +431,7 @@ impl BreadboardView {
             .default_pos(crate::widgets::beside_panel())
             .default_size(size)
             .resizable(true)
-            .show(ctx, |ui| {
+            .show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
                 let mut text = sketch_of(sch, &refdes);
                 ui.horizontal_wrapped(|ui| {
                     if ui.button(i18n::tr("整形")).on_hover_text(i18n::tr("{ } の深さに合わせて行の頭の字下げをそろえます (2 文字ずつ)。言葉は変えません")).clicked() {
@@ -489,7 +489,7 @@ impl BreadboardView {
                 if running {
                     self.serial_ui(ui, &refdes, &text, (ui.available_height() - 40.0).max(80.0));
                 }
-            });
+            }));
         if !open {
             self.sketch_window = None;
         }

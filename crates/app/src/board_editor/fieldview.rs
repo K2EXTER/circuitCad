@@ -136,7 +136,7 @@ impl BoardEditor {
             return;
         }
         let mut open = true;
-        egui::Window::new(i18n::tr("断面と電界 (インピーダンス)")).id(egui::Id::new("field_window")).open(&mut open).default_width(640.0).default_pos([420.0, 120.0]).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("断面と電界 (インピーダンス)")).id(egui::Id::new("field_window")).open(&mut open).default_width(640.0).default_pos([420.0, 120.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.small(i18n::tr("配線の断面のまわりの電界を、断面を細かい格子に分けて解き (電界ソルバ)、特性インピーダンスを求めます。銅はエッチング後の台形、外層はレジストをかぶった、仕上がりの形で解きます"));
             let table = self.board.layer_table().is_some();
             let layers = self.board.copper_layers();
@@ -263,7 +263,7 @@ impl BoardEditor {
             });
             ui.separator();
             self.field_picture(ui, &s, &sec);
-        });
+        }));
         if !open {
             self.field_view.open = false;
         }

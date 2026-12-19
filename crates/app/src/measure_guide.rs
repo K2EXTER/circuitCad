@@ -45,7 +45,7 @@ impl MeasureGuide {
         let current = state.iter().position(|d| !d).unwrap_or(4);
         let open_step = self.step_open.unwrap_or(current);
         let round = self.round;
-        egui::Window::new(i18n::tr("組み立てて、性能を測る")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(560.0).default_height(640.0).vscroll(true).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("組み立てて、性能を測る")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(560.0).default_height(640.0).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.label(spaced("自分で設計した電源 (学習パスの「安定化電源の回路図を自分で設計する」の回路) を実際に作って、シミュレーションとの差を調べます。差が出るのは普通のことで、その理由を考えるのが、このステップの中身です。"));
             ui.add_space(4.0);
             ui.colored_label(WARN, i18n::tr("安全: 実験は 12V 以下の直流 (電池や小さな AC アダプタ) だけで行います。商用電源 (100V) の配線は行いません。電源は、つなぐ前に極性 (+ と −) を確かめ、できればヒューズや電流制限をつけます。"));
@@ -100,7 +100,7 @@ impl MeasureGuide {
                 self.step_open = Some(k);
                 self.round += 1;
             }
-        });
+        }));
         // the open step has just been finished: the next one opens by itself (a finished step opened again to read stays open)
         if self.step_open.is_some_and(|k| state[k] && !self.was_done[k]) {
             self.step_open = None;

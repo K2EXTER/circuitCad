@@ -193,7 +193,7 @@ pub(super) fn big_window(ctx: &egui::Context, d: &mut Drawing) {
         return;
     }
     let mut open = true;
-    egui::Window::new(i18n::trf!("{} の縮尺を合わせる", i18n::tr(d.view.label()))).id(egui::Id::new(("drawing_big", d.view.label()))).open(&mut open).default_size([900.0, 640.0]).resizable(true).show(ctx, |ui| {
+    egui::Window::new(i18n::trf!("{} の縮尺を合わせる", i18n::tr(d.view.label()))).id(egui::Id::new(("drawing_big", d.view.label()))).open(&mut open).default_size([900.0, 640.0]).resizable(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
         ui.small(i18n::tr("寸法線の両端を 1 回ずつクリック (3 回目でやり直し)。ホイール: 拡大・縮小  ドラッグ: 移動  点の上からドラッグ: 点を動かす"));
         ui.horizontal(|ui| {
             length_row(ui, d);
@@ -206,7 +206,7 @@ pub(super) fn big_window(ctx: &egui::Context, d: &mut Drawing) {
         });
         let size = ui.available_size().max(Vec2::new(300.0, 200.0));
         pick_area(ui, d, size, true);
-    });
+    }));
     if !open {
         d.big = false;
     }

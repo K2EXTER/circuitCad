@@ -51,7 +51,7 @@ impl BoardEditor {
         }
         let mut open = true;
         let mut go = None;
-        egui::Window::new(i18n::tr("沿面距離")).id(egui::Id::new("creepage_window")).open(&mut open).default_width(460.0).default_pos([(ctx.content_rect().right() - 500.0).max(420.0), 140.0]).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("沿面距離")).id(egui::Id::new("creepage_window")).open(&mut open).default_width(460.0).default_pos([(ctx.content_rect().right() - 500.0).max(420.0), 140.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             let c = &mut self.creep;
             ui.label(egui::RichText::new(i18n::tr("電圧のかかる銅どうしが、基板の表面を伝ってどれだけ離れているかを、電圧と置き場所の汚れで決まる距離 (IEC 60664-1 の表) と比べます。電圧は回路図の過渡解析から")).small());
             ui.horizontal(|ui| {
@@ -145,7 +145,7 @@ impl BoardEditor {
                     ui.label(egui::RichText::new(i18n::tr("値は IEC 60664-1 の表 F.4 です。家電 (IEC 60335-1) や電源 (IEC 62368-1) など製品の規格が決める距離があれば、そちらに従います")).small());
                 }
             }
-        });
+        }));
         if !open {
             self.creep.open = false;
         }

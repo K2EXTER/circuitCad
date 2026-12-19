@@ -88,7 +88,7 @@ impl SchEditor {
             let w = (ui.available_width() - bar).max(100.0);
             ui.allocate_ui_with_layout(egui::vec2(w, 0.0), egui::Layout::top_down_justified(egui::Align::Min), |ui| {
                 ui.set_max_width(w);
-                self.side_panel_head(ui);
+                crate::style::dom::scope(ui, "head", |ui| self.side_panel_head(ui));
             });
         });
         // the drawing tab's checks stay at the bottom, in sight however long the lists above grow
@@ -96,10 +96,13 @@ impl SchEditor {
             egui::Panel::bottom("sch_draw_checks").frame(egui::Frame::NONE.inner_margin(egui::Margin { left: 0, right: 0, top: 6, bottom: 0 })).resizable(false).show(ui, |ui| {
                 let bar = ui.spacing().scroll.allocated_width() + 18.0;
                 ui.set_max_width((ui.available_width() - bar).max(100.0));
-                self.panel_erc(ui);
-                if ui.button(i18n::tr("操作ガイド (F1)")).on_hover_text(i18n::tr("マウスとキーの操作の一覧を開きます")).clicked() {
-                    self.help_request = Some(crate::help::HelpTab::Schematic);
-                }
+                // (one scope: the row gap `panel_erc` sets is the guide button's too)
+                crate::style::dom::scope(ui, "group#erc", |ui| {
+                    self.panel_erc(ui);
+                    if ui.button(i18n::tr("操作ガイド (F1)")).on_hover_text(i18n::tr("マウスとキーの操作の一覧を開きます")).clicked() {
+                        self.help_request = Some(crate::help::HelpTab::Schematic);
+                    }
+                });
             });
         }
         // the panel is taller than a small window: let it scroll instead of hiding the bottom controls
@@ -118,7 +121,7 @@ impl SchEditor {
             (PanelTab::Analyze, "解析", "シミュレーションを実行して、電圧・波形・周波数特性・ノイズ・温度やばらつきの影響を見る"),
         ]);
         match self.panel_tab {
-            PanelTab::Draw => self.panel_tools(ui),
+            PanelTab::Draw => crate::style::dom::scope(ui, "tools", |ui| self.panel_tools(ui)),
             PanelTab::Analyze => {
                 // a filter over the names and descriptions of the analyses (both languages), and the guide by what is made
                 ui.horizontal(|ui| {
@@ -144,10 +147,10 @@ impl SchEditor {
                 // the selected part's settings come first, above the long part lists
                 ui.spacing_mut().item_spacing.y = 5.0;
                 if !self.selected_part_band(ui, false) {
-                    self.panel_properties(ui);
+                    crate::style::dom::scope(ui, "group#props", |ui| self.panel_properties(ui));
                 }
-                self.panel_parts(ui);
-                self.panel_forms(ui);
+                crate::style::dom::scope(ui, "group#parts", |ui| self.panel_parts(ui));
+                crate::style::dom::scope(ui, "group#forms", |ui| self.panel_forms(ui));
             }
             PanelTab::Analyze => {
                 // the board carried over: what is in the analyses, and the way back to the ideal wiring
@@ -193,7 +196,7 @@ impl SchEditor {
                             self.analysis_section(ui, k, t, h, lesson);
                         }
                     }
-                    self.analysis_list(ui);
+                    crate::style::dom::scope(ui, "group#analyses", |ui| self.analysis_list(ui));
                 } else {
                     let mut shown = 0;
                     for (heading, when, keys) in ANALYSIS_GROUPS {
@@ -362,9 +365,9 @@ impl SchEditor {
             let mut saved = None;
             // beside the left panel and as tall as the screen allows, so a long tab (the package, the ratings) shows whole
             let tall = (ui.ctx().content_rect().height() - crate::widgets::beside_panel().y - 40.0).clamp(560.0, 900.0);
-            egui::Window::new(if form.editing().is_some() { i18n::tr("部品を編集") } else { i18n::tr("部品を作成") }).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([980.0, tall]).resizable(true).show(ui.ctx(), |ui| {
+            egui::Window::new(if form.editing().is_some() { i18n::tr("部品を編集") } else { i18n::tr("部品を作成") }).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([980.0, tall]).resizable(true).show(ui.ctx(), |ui| crate::widgets::window_body(ui, |ui| {
                 saved = form.ui(ui);
-            });
+            }));
             // the file buttons of the form: the library belongs to the editor
             match form.request.take() {
                 Some(crate::part_form::FormRequest::ImportJson) => {

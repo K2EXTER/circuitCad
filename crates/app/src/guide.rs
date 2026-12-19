@@ -417,7 +417,7 @@ impl GuideWindow {
             .open(&mut open)
             .default_pos(crate::widgets::beside_panel())
             .resizable(false)
-            .show(ctx, |ui| {
+            .show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
                 // one size for every page, so the arrows stay where they are
                 ui.set_min_width(600.0);
                 ui.set_max_width(600.0);
@@ -440,7 +440,7 @@ impl GuideWindow {
                     self.arrows(ui, i, list.len());
                 }
                 }
-            });
+            }));
         // ← → turn the pages while the pointer is on the window (the canvas keeps its keys elsewhere)
         if let (Some(w), Some(i)) = (shown, self.step)
             && w.response.contains_pointer()

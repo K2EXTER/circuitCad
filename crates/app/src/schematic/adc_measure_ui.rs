@@ -133,7 +133,7 @@ impl SchEditor {
             .collect();
         let names: std::collections::BTreeMap<String, String> = flat.components.iter().filter_map(|c| Some((c.refdes.clone(), c.custom.as_ref()?.name.clone()))).collect();
         let fresh = self.adc_measure_ui.rev == Some(self.rev);
-        egui::Window::new(i18n::tr("ADC で測る量の表")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(1350.0).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("ADC で測る量の表")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(1350.0).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.label(egui::RichText::new(i18n::tr("ADC で何をどう測るかを 1 行ずつ書きます (メーターのレンジ、センサーの読み、シャントで測る電流、マルチプレクサのチャンネルなど)。測る物 (2 つのネットの間につなぐ電圧・抵抗・電流か、回路図にある部品の値)・試す値・条件・ADC の入力と利得を入れ、「計算する」で、DC 動作点から ADC の読みと、データシートの雑音を測る量に換算した揺れ・止まって見える桁、部品の公差・温度係数・漏れによる誤差を出します。表は回路図と一緒に保存されます")).small());
             if parts.is_empty() {
                 ui.colored_label(crate::theme::warn(), i18n::tr("回路図に ADC (モデルに adc_bits のある部品。ADS124S08 など) がありません"));
@@ -341,7 +341,7 @@ impl SchEditor {
             if fresh && let Some(fed) = self.adc_measure_ui.results.iter().find_map(|x| x.1.as_ref().ok()).map(|x| x.done.iter().filter(|f| f.ends_with(" V") && f.contains(" = ")).cloned().collect::<Vec<_>>()).filter(|f| !f.is_empty()) {
                 ui.small(i18n::trf!("回路図に電源がないので、コネクタの線から入れました: {}", fed.join("、")));
             }
-        });
+        }));
         self.adc_measure_ui.open = open;
         if run {
             self.run_adc_measures();

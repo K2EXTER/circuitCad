@@ -376,7 +376,7 @@ pub fn requirements_window(&mut self, ctx: &egui::Context) {
         let mut changed = false;
         let (mut run_dc, mut apply_now) = (false, false);
         let (mut run_bp, mut apply_bp) = (false, false);
-        egui::Window::new(i18n::tr("設計の要件")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([1080.0, 480.0]).vscroll(true).hscroll(true).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("設計の要件")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([1080.0, 480.0]).vscroll(true).hscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.horizontal(|ui| {
                 crate::icons::help_label(ui, "回路の「こう作りたい」を書く表 (全シートで1つ)", "回路の「こう作りたい」を、ここに表で書いておきます。全シートで1つの表です。基板に取り込むと、ネットのクラス・電流・部品の組・距離のチェックになります。");
                 ui.add_space(12.0);
@@ -853,7 +853,7 @@ pub fn requirements_window(&mut self, ctx: &egui::Context) {
                     }
                 });
             }
-        });
+        }));
         if run_dc {
             self.requirements_from_dc();
         }

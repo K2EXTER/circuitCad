@@ -389,7 +389,7 @@ impl Help {
         // wider and as tall as the screen allows: at 640 × 560 the description column wrapped every few words and the tables
         // scrolled at once
         let tall = (ctx.content_rect().height() - crate::widgets::beside_panel().y - 60.0).max(560.0);
-        egui::Window::new(i18n::tr("操作ガイド")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(760.0).default_height(tall).vscroll(true).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("操作ガイド")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(760.0).default_height(tall).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.add(egui::TextEdit::singleline(&mut self.query).hint_text(i18n::tr("さがす (例: 回転、ビア、ズーム)")).desired_width(260.0))
                     .on_hover_text(i18n::tr("操作の名前や説明の言葉で、全部のタブから探します (F1 でいつでも開けます)"));
@@ -425,7 +425,7 @@ impl Help {
                     });
                 }
             }
-        });
+        }));
         self.tab = Some(next);
         if !open {
             self.open = false;

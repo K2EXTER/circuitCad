@@ -60,7 +60,7 @@ impl App {
         let mut open = true;
         let mut tab = self.settings_tab;
         let restart_note = self.smooth_edges_running != p.smooth_edges;
-        egui::Window::new(i18n::tr("設定")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(420.0).resizable(false).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("設定")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(420.0).resizable(false).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             // the same width for every tab, so the window does not change size when the tab does
             ui.set_min_width(420.0);
             crate::widgets::tab_bar(
@@ -88,7 +88,7 @@ impl App {
                     self.sch.show_sim_opts = true;
                 }
             }
-        });
+        }));
         self.settings_open = open;
         self.settings_tab = tab;
         if p == before {

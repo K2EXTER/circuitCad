@@ -138,7 +138,7 @@ impl SchEditor {
         let kept = if watched.is_empty() { None } else { Some(e.keeping(watched.len())) };
         let mut go = None;
         let mut open = true;
-        egui::Window::new(i18n::tr("長い過渡解析")).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("長い過渡解析")).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.label(i18n::trf!("この過渡解析は {} かかりそうです。", e.text()));
             ui.label(egui::RichText::new(i18n::trf!("{:.0} 点 × {} 信号 (前の解析の速さからの目安)", e.points, e.signals)).small().weak());
             ui.add_space(6.0);
@@ -157,7 +157,7 @@ impl SchEditor {
                     self.tran_ask = None;
                 }
             });
-        });
+        }));
         if !open {
             self.tran_ask = None;
         }

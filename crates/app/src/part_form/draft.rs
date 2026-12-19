@@ -616,7 +616,7 @@ impl PartForm {
         let mut apply = false;
         let mut go: Option<usize> = None;
         let mut open = true;
-        egui::Window::new(i18n::tr("データシートから下書き")).open(&mut open).default_width(560.0).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("データシートから下書き")).open(&mut open).default_width(560.0).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.small(i18n::tr("データシートの文字の並びから見つけたものです。違うものは外し、ページを開いて確かめてください"));
             egui::Grid::new("draft_grid").num_columns(4).spacing([8.0, 6.0]).striped(true).show(ui, |ui| {
                 let page_button = |ui: &mut egui::Ui, page: Option<usize>, go: &mut Option<usize>| {
@@ -788,7 +788,7 @@ impl PartForm {
                     d.open = false;
                 }
             });
-        });
+        }));
         if let Some(p) = go {
             self.sheet.go_to_page(p);
         }

@@ -467,9 +467,9 @@ impl SchEditor {
             .open(&mut open)
             .default_pos(pos + egui::vec2(12.0, 12.0))
             .default_width(260.0)
-            .show(ctx, |ui| {
+            .show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
                 self.panel_properties(ui);
-            });
+            }));
         if !open || ctx.input(|i| i.key_pressed(egui::Key::Escape)) || self.selected != Some(Sel::Comp(i)) {
             self.part_popup = None;
         }

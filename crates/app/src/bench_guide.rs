@@ -198,7 +198,7 @@ impl BenchGuide {
         let mut open = true;
         let mut finished = None;
         let at = egui::pos2((ctx.content_rect().right() - 600.0).max(0.0), 40.0);
-        egui::Window::new(i18n::tr(g.title)).open(&mut open).default_pos(at).default_pos(crate::widgets::beside_panel()).default_width(580.0).default_height(700.0).vscroll(true).show(ctx, |ui| {
+        egui::Window::new(i18n::tr(g.title)).open(&mut open).default_pos(at).default_pos(crate::widgets::beside_panel()).default_width(580.0).default_height(700.0).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.label(spaced(g.intro));
             ui.add_space(4.0);
             ui.colored_label(WARN, i18n::tr(g.safety));
@@ -239,7 +239,7 @@ impl BenchGuide {
                 ui.separator();
                 ui.colored_label(OK, i18n::tr("できました! 学習パスのこの項目は完了です"));
             }
-        });
+        }));
         let ticked = self.ticks.iter().filter(|(id, _, _)| *id == g.id).count();
         if ticked == total && !progress.is_done(g.id) {
             finished = Some(g.id);

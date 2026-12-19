@@ -165,7 +165,7 @@ impl BoardEditor {
         let mut open = true;
         let down = ctx.input(|i| i.pointer.any_down());
         let spec = CopperSpec::default();
-        egui::Window::new(i18n::trf!("ネット {net} の設定")).id(egui::Id::new("net_window")).open(&mut open).default_width(360.0).default_pos([420.0, 120.0]).show(ctx, |ui| {
+        egui::Window::new(i18n::trf!("ネット {net} の設定")).id(egui::Id::new("net_window")).open(&mut open).default_width(360.0).default_pos([420.0, 120.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.small(self.net_caption(&net));
             // --- the class of the net: on view in every tab
             let rules = self.board.rules.clone();
@@ -471,7 +471,7 @@ impl BoardEditor {
             self.commit_classes(classes, down);
             ui.separator();
             crate::icons::help_small(ui, "ほかのネットに切り替えるには", "基板で、別のネットの配線やパッドをクリックすると、そのネットの設定に切り替わります。何もない所をクリックすると閉じます");
-        });
+        }));
         if !open {
             self.net_win = None;
         }

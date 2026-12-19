@@ -66,7 +66,7 @@ impl BoardEditor {
         }
         let mut open = true;
         let mut clicked: Option<String> = None;
-        egui::Window::new(i18n::tr("ネットの一覧")).id(egui::Id::new("net_table_window")).open(&mut open).default_width(940.0).default_pos([380.0, 140.0]).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("ネットの一覧")).id(egui::Id::new("net_table_window")).open(&mut open).default_width(940.0).default_pos([380.0, 140.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             let mut rows = self.net_rows();
             if rows.is_empty() {
                 ui.label(i18n::tr("回路図から部品を取り込むと、ネットの一覧が出ます"));
@@ -239,7 +239,7 @@ impl BoardEditor {
             if has_currents {
                 ui.small(i18n::tr("太さの目安は、銅箔 35µm・温度上昇 10℃ の外層 (IPC-2221) です。ピーク電流 (起動時・スイッチング) は入らないので、余裕を見てください"));
             }
-        });
+        }));
         if let Some(n) = clicked {
             self.open_net_window(&n);
         }

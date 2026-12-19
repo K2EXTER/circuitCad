@@ -406,7 +406,7 @@ impl GlossaryWindow {
         let mut open = true;
         let mut start = None;
         let tall = (ctx.content_rect().height() * 0.8).max(520.0);
-        egui::Window::new(i18n::tr("用語集・索引")).open(&mut open).default_size([760.0, tall]).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("用語集・索引")).open(&mut open).default_size([760.0, tall]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(i18n::tr("さがす:"));
                 ui.add(egui::TextEdit::singleline(&mut self.query).hint_text(i18n::tr("名前・読み・別名 (例: ぶんあつ、dB、ADC)")).desired_width(300.0))
@@ -506,7 +506,7 @@ impl GlossaryWindow {
                     }
                 });
             });
-        });
+        }));
         if !open {
             self.open = false;
         }

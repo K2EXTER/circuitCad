@@ -117,7 +117,7 @@ pub fn window(ctx: &egui::Context, a: &ActiveProto) -> Option<ProtoUi> {
         .default_pos(egui::pos2(screen.right() - 440.0, screen.top() + 80.0))
         .default_width(400.0)
         .resizable(true)
-        .show(ctx, |ui| {
+        .show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             egui::ScrollArea::vertical().max_height(screen.height() * 0.75).show(ui, |ui| {
                 ui.label(spaced(lesson.goal));
                 ui.collapsing(i18n::tr("くわしい説明"), |ui| {
@@ -153,7 +153,7 @@ pub fn window(ctx: &egui::Context, a: &ActiveProto) -> Option<ProtoUi> {
                     }
                 });
             });
-        });
+        }));
     if !open {
         out = Some(ProtoUi::Close);
     }
