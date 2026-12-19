@@ -20,6 +20,8 @@ pub struct Node {
     pub layer: egui::LayerId,
     /// The gaps inside it, after its rules (`ui.spacing()`): between widgets, inside a button, a widget's height, the indent.
     pub spacing: Gaps,
+    /// The values in effect inside it (`style::computed`).
+    pub now: Vec<(&'static str, String)>,
     /// Where the code marked it (`file:line`).
     pub at: &'static Location<'static>,
 }
@@ -104,6 +106,7 @@ pub fn scope<R>(ui: &mut egui::Ui, what: &str, body: impl FnOnce(&mut egui::Ui) 
     let open = shape("open").and_then(|v| super::switch_of(&v)).unwrap_or(true);
     let fold_id = egui::Id::new(("style_fold", chain_text(&chain), at.file(), at.line()));
     let mut gaps = Gaps::default();
+    let mut now = vec![];
     let inner = ui.scope_builder(egui::UiBuilder::new().ui_stack_info(info.clone()), |ui| {
         for a in &inherited {
             // (a parent's own frame is not drawn: only its values pass down)
@@ -111,6 +114,9 @@ pub fn scope<R>(ui: &mut egui::Ui, what: &str, body: impl FnOnce(&mut egui::Ui) 
         }
         let frame = if applied.is_empty() { None } else { super::apply_declarations(ui.style_mut(), &applied) };
         gaps = Gaps::of(ui);
+        if RECORD.load(Ordering::Relaxed) {
+            now = super::computed(ui.style());
+        }
         let framed = |ui: &mut egui::Ui, body: Box<dyn FnOnce(&mut egui::Ui) -> R + '_>| match frame {
             Some(f) => f.show(ui, body).inner,
             None => body(ui),
@@ -134,7 +140,7 @@ pub fn scope<R>(ui: &mut egui::Ui, what: &str, body: impl FnOnce(&mut egui::Ui) 
         ui.add_space(if ui.layout().is_horizontal() { -gap.x } else { -gap.y });
     }
     if RECORD.load(Ordering::Relaxed) {
-        NODES.lock().unwrap_or_else(|e| e.into_inner()).push(Node { chain, rect: inner.response.rect, layer: ui.layer_id(), spacing: gaps, at });
+        NODES.lock().unwrap_or_else(|e| e.into_inner()).push(Node { chain, rect: inner.response.rect, layer: ui.layer_id(), spacing: gaps, now, at });
     }
     inner.inner
 }

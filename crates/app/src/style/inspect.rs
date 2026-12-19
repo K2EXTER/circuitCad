@@ -77,6 +77,8 @@ struct Picked {
     text: Option<String>,
     /// The scope it is in (itself, for a scope): where, on which layer, and the gaps used inside.
     scope: Option<(egui::Rect, egui::LayerId, dom::Gaps)>,
+    /// The values in effect in that scope (`style::computed`); none for what is in no marked scope (the window's own style then).
+    now: Vec<(&'static str, String)>,
 }
 
 /// One of egui's widgets of a frame.
@@ -126,7 +128,7 @@ fn under(nodes: &[dom::Node], widgets: &[Widget], layers: &[egui::LayerId], titl
     let picked = match w {
         None => {
             let n = n?;
-            Picked { chain: n.chain.clone(), rules: n.chain.clone(), at: place(n.at), widget: None, text: None, scope: Some((n.rect, n.layer, n.spacing)) }
+            Picked { chain: n.chain.clone(), rules: n.chain.clone(), at: place(n.at), widget: None, text: None, scope: Some((n.rect, n.layer, n.spacing)), now: n.now.clone() }
         }
         Some(w) => {
             // no marked scope around it: a window is its place still (named by its title below)
@@ -135,7 +137,8 @@ fn under(nodes: &[dom::Node], widgets: &[Widget], layers: &[egui::LayerId], titl
             let rules = chain.clone();
             chain.push(El { kind: w.kind.into(), ..Default::default() });
             let scope = n.map(|n| (n.rect, n.layer, n.spacing));
-            Picked { chain, rules, at: n.map(|n| place(n.at)).unwrap_or_default(), widget: Some((w.name.clone(), rect.size())), text: w.text.clone(), scope }
+            let now = n.map(|n| n.now.clone()).unwrap_or_default();
+            Picked { chain, rules, at: n.map(|n| place(n.at)).unwrap_or_default(), widget: Some((w.name.clone(), rect.size())), text: w.text.clone(), scope, now }
         }
     };
     let mut picked = picked;
@@ -152,7 +155,7 @@ fn tooltip(widgets: &[Widget]) -> Option<(egui::Rect, Picked)> {
     let w = widgets.iter().filter(|w| w.layer.order == egui::Order::Tooltip && w.text.is_some()).max_by_key(|w| w.text.as_ref().map_or(0, String::len))?;
     let tip = El { kind: "tooltip".into(), ..Default::default() };
     let chain = vec![tip.clone(), El { kind: w.kind.into(), ..Default::default() }];
-    Some((w.rect, Picked { chain, rules: vec![tip], at: String::new(), widget: Some((w.name.clone(), w.rect.size())), text: w.text.clone(), scope: None }))
+    Some((w.rect, Picked { chain, rules: vec![tip], at: String::new(), widget: Some((w.name.clone(), w.rect.size())), text: w.text.clone(), scope: None, now: vec![] }))
 }
 
 /// The selectors offered for a new declaration on the chain: the element alone, with its nearest named ancestor, and the whole chain.
@@ -218,7 +221,7 @@ impl Inspector {
         if let Some(want) = self.pick_when_drawn.clone()
             && let Some(n) = self.nodes.iter().find(|n| dom::chain_text(&n.chain).ends_with(&want))
         {
-            self.picked = Some(Picked { chain: n.chain.clone(), rules: n.chain.clone(), at: place(n.at), widget: None, text: None, scope: Some((n.rect, n.layer, n.spacing)) });
+            self.picked = Some(Picked { chain: n.chain.clone(), rules: n.chain.clone(), at: place(n.at), widget: None, text: None, scope: Some((n.rect, n.layer, n.spacing)), now: n.now.clone() });
             self.picked_rect = Some(n.rect);
             self.pick_when_drawn = None;
         }
@@ -321,7 +324,7 @@ impl Inspector {
 
     fn window(&mut self, ctx: &egui::Context) {
         let mut open = self.open;
-        egui::Window::new(i18n::tr("見た目の調査")).id(egui::Id::new("style_inspector")).open(&mut open).default_width(420.0).max_width(520.0).default_pos(egui::pos2(ctx.content_rect().right() - 460.0, 60.0)).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("見た目の調査")).id(egui::Id::new("style_inspector")).open(&mut open).default_width(420.0).max_width(520.0).resizable([true, false]).default_pos(egui::pos2(ctx.content_rect().right() - 460.0, 60.0)).show(ctx, |ui| {
             let file = super::live_file();
             ui.horizontal(|ui| {
                 ui.label(i18n::tr("表"));
@@ -340,7 +343,7 @@ impl Inspector {
                 ui.selectable_value(&mut self.tab, Tab::Tokens, i18n::tr("画面全体 (:root)"));
             });
             ui.separator();
-            egui::ScrollArea::vertical().max_height(ctx.content_rect().height() - 200.0).show(ui, |ui| match self.tab {
+            egui::ScrollArea::vertical().max_height(ctx.content_rect().height() - 200.0).min_scrolled_height(ctx.content_rect().height() - 200.0).show(ui, |ui| match self.tab {
                 Tab::Picked => self.picked_tab(ui, &sheet),
                 Tab::Tokens => self.tokens_tab(ui, &sheet),
             });
@@ -413,7 +416,61 @@ impl Inspector {
             });
         }
         ui.separator();
+        self.now_rows(ui, sheet, &picked);
+        ui.separator();
         self.add_row(ui, sheet, &chain);
+    }
+
+    /// 「いまの値」: every value in effect where the picked thing is, with where it comes from (a rule, a token, the code), and a
+    /// button that starts a new declaration from it.
+    fn now_rows(&mut self, ui: &mut egui::Ui, sheet: &Sheet, picked: &Picked) {
+        let own;
+        let now = if picked.now.is_empty() {
+            own = super::computed(&ui.ctx().style_of(ui.ctx().theme()));
+            &own
+        } else {
+            &picked.now
+        };
+        let tip = "この場所でいま実際に効いている値です (表の行・画面全体のトークン・コードの既定を重ねた結果)。右はその値の出どころ";
+        egui::CollapsingHeader::new(i18n::tr("いまの値")).id_salt("style_now").default_open(true).show(ui, |ui| {
+            egui::Grid::new("style_now_grid").num_columns(4).spacing([8.0, 3.0]).show(ui, |ui| {
+                for (prop, value) in now {
+                    let what = super::PROPERTIES.iter().find(|(p, _, _)| p == prop).map_or("", |(_, t, _)| *t);
+                    ui.monospace(*prop).on_hover_text(format!("{}\n{}", i18n::tr(what), i18n::tr(tip)));
+                    ui.horizontal(|ui| {
+                        // the colour itself before its text (the last word of a border is its colour)
+                        if let Some(c) = value.rsplit(' ').next().and_then(super::color_of) {
+                            let (r, _) = ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::hover());
+                            ui.painter().rect_filled(r, 2, c);
+                            ui.painter().rect_stroke(r, 2, egui::Stroke::new(1.0, ui.visuals().weak_text_color()), egui::StrokeKind::Inside);
+                        }
+                        ui.monospace(value);
+                    });
+                    let from = super::origin(sheet, &picked.rules, prop);
+                    match &from {
+                        super::Origin::Rule(sel, line, true) => ui.weak(i18n::trf!("{sel} ({line} 行目)")).on_hover_text(i18n::tr("上の行の値です。そこで変えられます")),
+                        super::Origin::Rule(sel, line, false) => ui.weak(i18n::trf!("先祖 {sel} ({line} 行目)")).on_hover_text(i18n::tr("この場所を囲む範囲の行の値を受け継いでいます")),
+                        super::Origin::Token(names) => {
+                            let r = ui.link(names.join("・")).on_hover_text(i18n::tr("画面全体のトークンの値です。押すと「画面全体」のタブを開きます (そこで変えると、同じトークンを使う全部が変わります)"));
+                            if r.clicked() {
+                                self.tab = Tab::Tokens;
+                            }
+                            r
+                        }
+                        super::Origin::Code => ui.weak(i18n::tr("コードの既定")).on_hover_text(i18n::tr("表にもトークンにも無く、コードに書いた値です。「この値から」で表に足せば変えられます")),
+                    };
+                    // its own rule is edited above; anything else starts a new declaration below from this value
+                    if !matches!(from, super::Origin::Rule(_, _, true))
+                        && ui.small_button(i18n::tr("この値から")).on_hover_text(i18n::tr("下の「値を足す」に、この名前といまの値を入れます。効かせる場所を選んで「足す」を押すと、表に行ができます")).clicked()
+                        && let Some(i) = super::PROPERTIES.iter().position(|(p, _, _)| p == prop)
+                    {
+                        self.add_prop = i;
+                        self.add_value = value.clone();
+                    }
+                    ui.end_row();
+                }
+            });
+        });
     }
 
     /// One declaration: its name, an editor by its kind, and its text.
@@ -745,7 +802,7 @@ mod tests {
         let chain: Vec<El> = ["window", "panel#schematic", "section", "button.primary"].iter().map(|s| El::parse(s)).collect();
         assert_eq!(selectors(&chain), vec!["button.primary", "panel#schematic button.primary", "window panel#schematic section button.primary"]);
         let r = |x: f32, y: f32, w: f32| egui::Rect::from_min_size(egui::pos2(x, y), egui::vec2(w, w));
-        let node = |rect, chain| dom::Node { chain, rect, layer: egui::LayerId::background(), spacing: dom::Gaps::default(), at: std::panic::Location::caller() };
+        let node = |rect, chain| dom::Node { chain, rect, layer: egui::LayerId::background(), spacing: dom::Gaps::default(), now: vec![], at: std::panic::Location::caller() };
         let panel = || vec![El::parse("panel#left")];
         let nodes = [node(r(0.0, 0.0, 100.0), panel()), node(r(10.0, 10.0, 20.0), vec![El::parse("panel#left"), El::parse("button.primary")])];
         let width = |pos| under(&nodes, &[], &[], &Default::default(), pos).map(|(rect, _)| rect.width());

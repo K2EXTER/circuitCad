@@ -291,6 +291,67 @@ pub fn apply_declarations(style: &mut egui::Style, applied: &HashMap<String, she
 }
 
 /// The properties the inspector offers to add, with what they do (its list and hover texts).
+/// The values in effect in a style, as the sheet would write them: the other way of `apply_declarations`, for the properties of
+/// a widget (the inspector's "いまの値").
+pub fn computed(style: &egui::Style) -> Vec<(&'static str, String)> {
+    let (v, sp) = (&style.visuals, &style.spacing);
+    let w = &v.widgets;
+    let (c, n) = (sheet::color_text, sheet::number_text);
+    let size = style.text_styles.get(&egui::TextStyle::Body).map_or(14.0, |f| f.size);
+    vec![
+        ("color", c(v.override_text_color.unwrap_or(w.noninteractive.fg_stroke.color))),
+        ("fill", c(w.inactive.weak_bg_fill)),
+        ("hover-fill", c(w.hovered.weak_bg_fill)),
+        ("active-fill", c(w.active.weak_bg_fill)),
+        ("border", format!("{} {}", n(w.inactive.bg_stroke.width), c(w.inactive.bg_stroke.color))),
+        ("rounding", n(w.inactive.corner_radius.nw as f32)),
+        ("padding", format!("{} {}", n(sp.button_padding.x), n(sp.button_padding.y))),
+        ("gap", format!("{} {}", n(sp.item_spacing.x), n(sp.item_spacing.y))),
+        ("min-height", n(sp.interact_size.y)),
+        ("indent", n(sp.indent)),
+        ("font-size", n(size)),
+    ]
+}
+
+/// The tokens `theme::apply` and `theme::set_text_sizes` take a property's value from, when no rule gives it.
+pub const TOKEN_OF: &[(&str, &[&str])] = &[
+    ("color", &["text"]),
+    ("fill", &["widget-fill"]),
+    ("hover-fill", &["widget-hover-fill"]),
+    ("active-fill", &["accent"]),
+    ("rounding", &["rounding"]),
+    ("padding", &["button-padding"]),
+    ("gap", &["item-gap", "row-gap"]),
+    ("min-height", &["interact-height"]),
+    ("indent", &["indent"]),
+    ("font-size", &["font-size"]),
+];
+
+/// Where a value in effect comes from.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Origin {
+    /// A rule of the sheet: its selector, its line, and whether it is a rule of the picked place itself (not of an ancestor).
+    Rule(String, usize, bool),
+    /// Tokens of `:root`.
+    Token(Vec<&'static str>),
+    /// Neither: the value written in the code (`theme.rs`, or egui's own).
+    Code,
+}
+
+/// Where `prop` of the scope at the end of `chain` comes from: the nearest rule (its own, else an ancestor's, as the values pass
+/// down), else the tokens of the sheet, else the code.
+pub fn origin(sheet: &Sheet, chain: &[sheet::El], prop: &str) -> Origin {
+    for i in (0..chain.len()).rev() {
+        if let Some(a) = sheet.applied(&chain[..=i]).get(prop) {
+            let r = &sheet.rules[a.rule];
+            return Origin::Rule(r.selector.text.clone(), r.line, i + 1 == chain.len());
+        }
+    }
+    let tokens = tokens();
+    let named: Vec<&'static str> = TOKEN_OF.iter().find(|(p, _)| *p == prop).map_or(vec![], |(_, t)| t.iter().copied().filter(|t| tokens.contains_key(*t)).collect());
+    if named.is_empty() { Origin::Code } else { Origin::Token(named) }
+}
+
 pub const PROPERTIES: &[(&str, &str, Kind)] = &[
     ("color", "文字の色", Kind::Color),
     ("fill", "ボタンなどの地の色", Kind::Color),
@@ -422,6 +483,33 @@ mod tests {
         use_text(BUILT_IN);
         crate::theme::keep_minus_signs(&ctx);
         assert_eq!(body(&ctx), 14.0);
+    }
+
+    /// What is read back from a style is what the rules put in; and each value knows the rule, the token or the code it is from.
+    #[test]
+    fn the_values_in_effect_are_read_back_with_their_origin() {
+        let _turn = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let text = "panel#left { gap: 9 7; }\npanel#left button { color: #102030; fill: #405060; hover-fill: #445566; active-fill: #556677; border: 2 #778899; rounding: 6; padding: 11 5; min-height: 30; indent: 13; font-size: 16; }";
+        let sheet = use_text(text);
+        let chain = [sheet::El::parse("panel#left"), sheet::El::parse("button")];
+        let mut style = egui::Style::default();
+        let _ = apply_declarations(&mut style, &sheet.applied(&chain[..1]));
+        let _ = apply_declarations(&mut style, &sheet.applied(&chain));
+        let now: HashMap<_, _> = computed(&style).into_iter().collect();
+        for (prop, value) in [("color", "#102030"), ("fill", "#405060"), ("hover-fill", "#445566"), ("active-fill", "#556677"), ("border", "2 #778899"), ("rounding", "6"), ("padding", "11 5"), ("gap", "9 7"), ("min-height", "30"), ("indent", "13"), ("font-size", "16")] {
+            assert_eq!(now[prop], value, "{prop}");
+        }
+        assert_eq!(origin(&sheet, &chain, "fill"), Origin::Rule("panel#left button".into(), 2, true));
+        assert_eq!(origin(&sheet, &chain, "gap"), Origin::Rule("panel#left".into(), 1, false), "from the ancestor");
+        // without a rule: the token of the built-in sheet, and the code where the sheet has none
+        let sheet = use_text(BUILT_IN);
+        assert_eq!(origin(&sheet, &chain, "fill"), Origin::Token(vec!["widget-fill"]));
+        assert_eq!(origin(&sheet, &chain, "gap"), Origin::Token(vec!["item-gap", "row-gap"]));
+        assert_eq!(origin(&sheet, &chain, "border"), Origin::Code);
+        // every property read back is one the sheet can set
+        for (p, _) in computed(&style) {
+            assert!(PROPERTIES.iter().any(|(q, _, _)| *q == p), "{p}");
+        }
     }
 
     #[test]
