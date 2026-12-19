@@ -473,7 +473,10 @@ impl Inspector {
                     Kind::Color => "#ffffff".into(),
                     Kind::Number => "4".into(),
                     Kind::Pair => "8 3".into(),
+                    Kind::Text if prop == "display" => "none".into(),
+                    Kind::Text if prop == "title" => "題".into(),
                     Kind::Text => "1 #808080".into(),
+                    Kind::Switch => "true".into(),
                 };
             }
             ui.add(egui::TextEdit::singleline(&mut self.add_value).desired_width(140.0).font(egui::TextStyle::Monospace));
@@ -643,6 +646,10 @@ fn edit_value(ui: &mut egui::Ui, prop: &str, value: &str) -> Option<String> {
             let ra = crate::widgets::unless(ui, why, egui::DragValue::new(&mut a).speed(0.25).range(0.0..=400.0));
             let rb = crate::widgets::unless(ui, why, egui::DragValue::new(&mut b).speed(0.25).range(0.0..=400.0));
             (ra.changed() || rb.changed()).then(|| format!("{} {}", sheet::number_text(a), sheet::number_text(b)))
+        }
+        Kind::Switch => {
+            let mut on = super::switch_of(value)?;
+            ui.checkbox(&mut on, "").changed().then(|| on.to_string())
         }
         Kind::Text => None,
     }

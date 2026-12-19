@@ -83,7 +83,7 @@ pub fn use_text(text: &str) -> Arc<Sheet> {
     sheet
 }
 
-fn tokens() -> Arc<HashMap<String, String>> {
+pub fn tokens() -> Arc<HashMap<String, String>> {
     with_state(|s| s.tokens.clone())
 }
 
@@ -307,7 +307,22 @@ pub const PROPERTIES: &[(&str, &str, Kind)] = &[
     ("box-padding", "枠の内側の余白 (横 縦)", Kind::Pair),
     ("box-rounding", "枠の角の丸み", Kind::Number),
     ("box-border", "枠の縁 (太さ 色)", Kind::Text),
+    // the shape, not the look (`dom::scope`, `widgets::section_header_marked`)
+    ("collapsible", "true で、この範囲を開け閉めできる帯の中に入れる", Kind::Switch),
+    ("title", "開け閉めの帯の題 (collapsible のとき。無ければ範囲の名前)", Kind::Text),
+    ("open", "最初に開いておくか (区切りと collapsible の範囲)", Kind::Switch),
+    ("accordion", "true で、中の区切りを開くとほかの区切りを閉じる", Kind::Switch),
+    ("display", "none で、この範囲を隠す", Kind::Text),
 ];
+
+/// A switch's value: `true` / `false` (also `yes` / `no`, `1` / `0`).
+pub fn switch_of(value: &str) -> Option<bool> {
+    match value.trim() {
+        "true" | "yes" | "1" => Some(true),
+        "false" | "no" | "0" => Some(false),
+        _ => None,
+    }
+}
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Kind {
@@ -315,6 +330,8 @@ pub enum Kind {
     Number,
     Pair,
     Text,
+    /// true / false: a tick box.
+    Switch,
 }
 
 /// How a value is edited: by its property when it is one of `PROPERTIES`, else by what it looks like (the tokens).

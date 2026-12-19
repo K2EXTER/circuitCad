@@ -1,0 +1,16 @@
+/* 見た目の表のサンプル: 形を変える (折りたたみ・アコーディオン・隠す)
+   使い方: cargo run -p app -- docs\examples\rc_lowpass.schjson --analyze --style docs\examples\ui\accordion.css
+   この表に無い値は同梱の表 (crates/app/assets/ui.css) の既定のまま。 */
+
+/* 回路図の左のパネルの区切りは、1 つ開くとほかが閉じる */
+panel#schematic { accordion: true; }
+
+/* 回路図の左のパネルの区切りは、最初は閉じておく */
+panel#schematic section { open: false; }
+
+/* 印の付いた範囲を、開け閉めできる帯の中に入れる (題は title、最初に開いておくかは open)。
+   基板の左のパネルの、選んだツールの設定の箱 (配線のツールなどを選ぶと出る) */
+panel#board card { collapsible: true; title: "ツールの設定"; open: false; }
+
+/* 隠す (中身は描かず、場所も取らない)。例: 下の列の豆知識
+   panel#status well { display: none; } */

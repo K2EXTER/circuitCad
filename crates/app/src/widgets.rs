@@ -186,12 +186,31 @@ pub fn section_header<R>(ui: &mut egui::Ui, id: egui::Id, default_open: bool, ti
 #[allow(clippy::too_many_arguments)]
 #[track_caller]
 pub fn section_header_marked<R>(ui: &mut egui::Ui, id: egui::Id, default_open: bool, title: &str, hint: &str, icon: Option<Option<crate::icons::Icon>>, done: bool, body: impl FnOnce(&mut egui::Ui) -> R) -> Option<R> {
-    crate::style::dom::scope(ui, "section", |ui| section_band(ui, id, default_open, title, hint, icon, done, body))
+    crate::style::dom::scope(ui, "section", |ui| {
+        // the style sheet may say otherwise (`section { open: false; }`)
+        let default_open = crate::style::dom::own_value(ui, "open").and_then(|v| crate::style::switch_of(&v)).unwrap_or(default_open);
+        section_band(ui, id, default_open, title, hint, icon, done, body)
+    })
 }
 
+/// The band of a fold and its contents; also the fold the style sheet asks for (`collapsible`, `dom::scope`). In an accordion (an
+/// ancestor with `accordion: true` in the style sheet) opening one closes the others.
 #[allow(clippy::too_many_arguments)]
-fn section_band<R>(ui: &mut egui::Ui, id: egui::Id, default_open: bool, title: &str, hint: &str, icon: Option<Option<crate::icons::Icon>>, done: bool, body: impl FnOnce(&mut egui::Ui) -> R) -> Option<R> {
+pub(crate) fn section_band<R>(ui: &mut egui::Ui, id: egui::Id, default_open: bool, title: &str, hint: &str, icon: Option<Option<crate::icons::Icon>>, done: bool, body: impl FnOnce(&mut egui::Ui) -> R) -> Option<R> {
     let mut state = egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, default_open);
+    let accordion = crate::style::dom::accordion(ui);
+    if let Some(group) = accordion
+        && state.is_open()
+    {
+        // the open one of the group: the first open one claims it, the one opened last takes it over
+        match ui.ctx().data(|d| d.get_temp::<egui::Id>(group)) {
+            Some(other) if other != id => state.set_open(false),
+            Some(_) => {}
+            None => ui.ctx().data_mut(|d| {
+                d.insert_temp(group, id);
+            }),
+        }
+    }
     let open = state.is_open();
     let (row, hit) = ui.allocate_exact_size(egui::vec2(ui.available_width(), ui.spacing().interact_size.y), egui::Sense::click());
     let fill = section_fill(open, hit.hovered());
@@ -260,6 +279,13 @@ fn section_band<R>(ui: &mut egui::Ui, id: egui::Id, default_open: bool, title: &
     }
     if hit.clicked() {
         state.toggle(ui);
+        if let Some(group) = accordion
+            && state.is_open()
+        {
+            ui.ctx().data_mut(|d| {
+                d.insert_temp(group, id);
+            });
+        }
     }
     state.store(ui.ctx());
     out

@@ -93,24 +93,72 @@ pub fn scope<R>(ui: &mut egui::Ui, what: &str, body: impl FnOnce(&mut egui::Ui) 
     // the style yet, so this scope does, before its own (as CSS passes a parent's values down)
     let start = chain[..chain.len() - 1].iter().rposition(|e| e.marked).map_or(0, |i| i + 1);
     let inherited: Vec<_> = (start..chain.len() - 1).map(|i| sheet.applied(&chain[..=i])).filter(|a| !a.is_empty()).collect();
-    let info = egui::UiStackInfo::default().with_tag_value(TAG, el);
+    let shape = |k: &str| applied.get(k).map(|a| super::sheet::resolve(&a.value, &super::tokens()).into_owned());
+    let info = egui::UiStackInfo::default().with_tag_value(TAG, el.clone());
+    // hidden: the contents still run (the caller wants what they give back), in a child no one sees, taking no room
+    if shape("display").is_some_and(|v| v == "none") {
+        return hidden(ui, info, body);
+    }
+    let fold = shape("collapsible").and_then(|v| super::switch_of(&v)).unwrap_or(false);
+    let title = shape("title").map(|t| t.trim_matches(['"', '\'']).to_string()).unwrap_or_else(|| el.name.clone().unwrap_or_else(|| what.to_string()));
+    let open = shape("open").and_then(|v| super::switch_of(&v)).unwrap_or(true);
+    let fold_id = egui::Id::new(("style_fold", chain_text(&chain), at.file(), at.line()));
     let mut gaps = Gaps::default();
-    let inner = ui.scope_builder(egui::UiBuilder::new().ui_stack_info(info), |ui| {
+    let inner = ui.scope_builder(egui::UiBuilder::new().ui_stack_info(info.clone()), |ui| {
         for a in &inherited {
             // (a parent's own frame is not drawn: only its values pass down)
             let _ = super::apply_declarations(ui.style_mut(), a);
         }
         let frame = if applied.is_empty() { None } else { super::apply_declarations(ui.style_mut(), &applied) };
         gaps = Gaps::of(ui);
-        match frame {
+        let framed = |ui: &mut egui::Ui, body: Box<dyn FnOnce(&mut egui::Ui) -> R + '_>| match frame {
             Some(f) => f.show(ui, body).inner,
             None => body(ui),
+        };
+        if !fold {
+            return framed(ui, Box::new(body));
+        }
+        // in a band that opens and closes (the same as the panels' folds); while closed the contents run unseen
+        let mut body = Some(body);
+        let hint = "見た目の表 (ui.css) で開け閉めできるようにした所です";
+        let shown = crate::widgets::section_band(ui, fold_id, open, &title, hint, None, false, |ui| framed(ui, Box::new(body.take().expect("once"))));
+        match shown {
+            Some(r) => r,
+            None => hidden(ui, info, body.take().expect("not run")),
         }
     });
     if RECORD.load(Ordering::Relaxed) {
         NODES.lock().unwrap_or_else(|e| e.into_inner()).push(Node { chain, rect: inner.response.rect, layer: ui.layer_id(), spacing: gaps, at });
     }
     inner.inner
+}
+
+/// The contents of a hidden or closed scope, run in a child that is not seen, takes no room and cannot be clicked.
+fn hidden<R>(ui: &mut egui::Ui, info: egui::UiStackInfo, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let mut child = ui.new_child(egui::UiBuilder::new().ui_stack_info(info).max_rect(ui.available_rect_before_wrap()).invisible());
+    body(&mut child)
+}
+
+/// The value the style sheet gives the scope this `ui` is in (`dom::scope`'s own rules), with the tokens put in.
+pub fn own_value(ui: &egui::Ui, prop: &str) -> Option<String> {
+    let sheet = super::sheet();
+    let applied = sheet.applied(&chain(ui));
+    applied.get(prop).map(|a| super::sheet::resolve(&a.value, &super::tokens()).into_owned())
+}
+
+/// The accordion this `ui` is in: the nearest ancestor scope (not the scope itself) the sheet gives `accordion: true`, as an id for
+/// the open one of its folds.
+pub fn accordion(ui: &egui::Ui) -> Option<egui::Id> {
+    let sheet = super::sheet();
+    if !sheet.rules.iter().any(|r| r.decls.iter().any(|d| d.prop == "accordion")) {
+        return None;
+    }
+    let chain = chain(ui);
+    (0..chain.len().saturating_sub(1)).rev().find_map(|i| {
+        let a = sheet.applied(&chain[..=i]);
+        let on = a.get("accordion").and_then(|v| super::switch_of(&v.value)).unwrap_or(false);
+        on.then(|| egui::Id::new(("style_accordion", chain_text(&chain[..=i]))))
+    })
 }
 
 /// The chain written as a selector: `panel#schematic section button.primary`.
@@ -150,6 +198,51 @@ mod tests {
         assert_eq!(chain_text(&seen), "panel#left button.primary");
         assert_eq!(fill, Some(egui::Color32::from_rgb(0x12, 0x34, 0x56)));
         assert!(nodes.iter().any(|n| chain_text(&n.chain) == "panel#left button.primary" && n.at.file().ends_with("dom.rs")), "{nodes:?}");
+    }
+
+    /// The sheet changes the shape: a scope hidden (its contents unseen, taking no room), folded in a band (closed to begin with),
+    /// and folds that close each other in an accordion.
+    #[test]
+    fn the_sheet_hides_folds_and_makes_accordions() {
+        let _turn = super::super::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        super::super::use_text("well { display: none; } card { collapsible: true; title: \"道具\"; open: false; } panel#left { accordion: true; }");
+        let ctx = egui::Context::default();
+        let run = |f: &mut dyn FnMut(&mut egui::Ui)| ctx.run_ui(egui::RawInput::default(), |ui| f(ui)).textures_delta.clear();
+        let (mut seen, mut moved, mut folded) = (None, None, None);
+        run(&mut |ui| {
+            let top = ui.cursor().top();
+            seen = Some(scope(ui, "well", |ui| ui.is_visible()));
+            moved = Some(ui.cursor().top() - top);
+            folded = Some(scope(ui, "card", |ui| ui.is_visible()));
+        });
+        assert_eq!((seen, moved), (Some(false), Some(0.0)), "hidden: unseen and no room taken");
+        assert_eq!(folded, Some(false), "closed to begin with: the contents unseen");
+        let mut open = vec![];
+        let mut group = None;
+        for n in 0..3 {
+            if n == 2 {
+                // the second one opened (as by a click on its band)
+                ctx.data_mut(|d| d.insert_temp(group.expect("in an accordion"), egui::Id::new("b")));
+                let mut b = egui::collapsing_header::CollapsingState::load_with_default_open(&ctx, egui::Id::new("b"), true);
+                b.set_open(true);
+                b.store(&ctx);
+            }
+            run(&mut |ui| {
+                scope(ui, "panel#left", |ui| {
+                    for k in ["a", "b"] {
+                        crate::widgets::section_header_marked(ui, egui::Id::new(k), true, k, "", None, false, |_| ());
+                    }
+                    group = scope(ui, "section", |ui| accordion(ui));
+                });
+            });
+            // (the contents still show while one closes: the fold's own state says)
+            open = ["a", "b"].map(|k| egui::collapsing_header::CollapsingState::load(&ctx, egui::Id::new(k)).is_some_and(|s| s.is_open())).to_vec();
+            if n == 1 {
+                assert_eq!(open, vec![true, false], "both open by default: the first keeps it");
+            }
+        }
+        super::super::use_text(super::super::BUILT_IN);
+        assert_eq!(open, vec![false, true], "opening one closes the other");
     }
 
     /// A window's rule (named by its title, not marked in the code) reaches a marked scope inside it, as CSS passes it down.
