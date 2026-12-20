@@ -465,6 +465,8 @@ mod tests {
         // the text sizes and the panel width the code falls back to (`theme::keep_minus_signs`, `panel_width`)
         let n = |k: &str| sheet::numbers(&t[k])[0];
         assert_eq!([n("font-size"), n("small-font-size"), n("heading-font-size"), n("panel-width")], [14.0, 12.0, 18.0, crate::PANEL_WIDTH]);
+        // the motion as egui has it when the sheet says nothing (0.2 s)
+        assert!((n("animation-time") / 1000.0 - egui::Style::default().animation_time).abs() < 0.001);
         // the grey levels the widgets fall back to (`widgets.rs`: `section_fill`, `card_border`)
         let level = |k: &str| t[k].trim().strip_prefix("gray(").and_then(|v| v.strip_suffix(')')).and_then(|v| v.parse::<u8>().ok());
         assert_eq!(["section-fill", "section-hover-fill", "section-open-fill", "section-open-hover-fill", "card-border"].map(level), [38, 46, 48, 54, 75].map(Some));

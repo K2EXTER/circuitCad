@@ -85,6 +85,8 @@ pub const ROW_GAP: f32 = 5.0;
 pub fn apply(style: &mut egui::Style) {
     use crate::style::{color as tc, num, pair};
     style.visuals = if is_light() { egui::Visuals::light() } else { egui::Visuals::dark() };
+    // how long a fold takes to open and a button to change colour, in ms (egui's own: 0.2 s); 0 for no motion
+    style.animation_time = num("animation-time", 200.0).clamp(0.0, 2000.0) / 1000.0;
     let sp = &mut style.spacing;
     sp.item_spacing = egui::vec2(num("item-gap", 8.0), num("row-gap", ROW_GAP));
     sp.button_padding = pair("button-padding", egui::vec2(8.0, 3.0));
