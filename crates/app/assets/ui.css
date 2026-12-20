@@ -18,7 +18,7 @@
     heading (区切りの見出し)・section (折りたたみの区切り)・band#basic / #library など (パネルの帯)・segment (並んだ切り替え)・tabs
     well (沈んだ箱)・card (縁のある箱)・warnings (解析の警告の行)
     toolbar (上の列の保存・元に戻す…)・hint (下の列のヒント)・head (左パネルの頭)・tools (ツールの列)
-    group#props (選んだものの設定)・group#parts (部品の一覧)・group#forms・group#erc・group#analyses
+    group#props (選んだものの設定。中の見出しごとに group#shape・pin_names・shops・contact・nc・board_model・sub_values)・group#parts (部品の一覧)・group#forms・group#erc・group#analyses
     body (窓の中身。window#設定 body button のように)
   部品に効く値: color fill hover-fill active-fill border rounding padding gap min-height indent font-size
   範囲を枠で囲む値: background box-padding box-rounding box-border

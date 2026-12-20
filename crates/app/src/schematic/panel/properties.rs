@@ -165,104 +165,108 @@ impl SchEditor {
                     // the header's shape: how many pins, one row or two, a header (male) or a socket (female). Kept in its footprint's
                     // name (`sch_core::header_footprint`), which the board and the prototype tab read; a footprint of another kind (a
                     // wire pad, chosen by hand) keeps its name, only the pins change
-                    part_heading(ui, "形 (ピンの数・列・オスとメス)", "コネクタの形を決めます。基板パターンのフットプリント (パッドの並び) と、試作のタブの差し方も、この形になります。2 列は 1 2 / 3 4 … の順 (奇数が左の列、偶数が右の列) で、試作ではボードの横に置いてジャンパー線でつなぎます");
-                    let (rows0, socket0) = c.header_form();
-                    let ours = c.footprint.is_empty() || c.footprint.starts_with("PinHeader_") || c.footprint.starts_with("PinSocket_");
-                    let (mut n, mut rows, mut socket) = (n0, rows0, socket0);
-                    ui.horizontal(|ui| {
-                        ui.label(i18n::tr("ピンの数"));
-                        ui.add(egui::DragValue::new(&mut n).range(1..=40)).on_hover_text(i18n::tr("ピンの本数 (1〜40)。減らすと、なくなったピンにつながっていた線は外れます"));
+                    let n = part_group(ui, "shape", "形 (ピンの数・列・オスとメス)", "コネクタの形を決めます。基板パターンのフットプリント (パッドの並び) と、試作のタブの差し方も、この形になります。2 列は 1 2 / 3 4 … の順 (奇数が左の列、偶数が右の列) で、試作ではボードの横に置いてジャンパー線でつなぎます", |ui| {
+                        let (rows0, socket0) = c.header_form();
+                        let ours = c.footprint.is_empty() || c.footprint.starts_with("PinHeader_") || c.footprint.starts_with("PinSocket_");
+                        let (mut n, mut rows, mut socket) = (n0, rows0, socket0);
+                        ui.horizontal(|ui| {
+                            ui.label(i18n::tr("ピンの数"));
+                            ui.add(egui::DragValue::new(&mut n).range(1..=40)).on_hover_text(i18n::tr("ピンの本数 (1〜40)。減らすと、なくなったピンにつながっていた線は外れます"));
+                        });
+                        for (k, r) in crate::widgets::segment_bar(ui, &[("1 列", None), ("2 列", None)], Some(usize::from(rows == 2))).into_iter().enumerate() {
+                            let tip = if k == 0 { "ピンが 1 列に並んだヘッダ (ブレッドボードに差せます)" } else { "ピンが 2 列に並んだヘッダ (ISP・JTAG・Raspberry Pi など。ピンの数は偶数)" };
+                            if r.on_hover_text(i18n::tr(tip)).clicked() {
+                                rows = (k + 1) as u8;
+                            }
+                        }
+                        for (k, r) in crate::widgets::segment_bar(ui, &[("ピンヘッダ (オス)", None), ("ピンソケット (メス)", None)], Some(usize::from(socket))).into_iter().enumerate() {
+                            let tip = if k == 0 { "ピンが立っているオスのコネクタ。ジャンパー線のメスやソケットを差します" } else { "穴が並んだメスのコネクタ (ピンソケット)。ほかの基板のピンヘッダや、モジュールを差します。高さは約 8.5 mm" };
+                            if r.on_hover_text(i18n::tr(tip)).clicked() {
+                                socket = k == 1;
+                            }
+                        }
+                        // two rows take an even number of pins
+                        if rows == 2 && n % 2 == 1 {
+                            n = (n + 1).min(40);
+                        }
+                        if (n, rows, socket) != (n0, rows0, socket0) {
+                            c.kind = Kind::Header(n);
+                            // the symbol in two columns when two rows are chosen (a header of before keeps its one column until then)
+                            if rows != rows0 {
+                                c.two_columns = rows == 2;
+                            }
+                            if ours {
+                                c.footprint = sch_core::header_footprint(n, rows, socket);
+                            }
+                            if !c.pin_names.is_empty() {
+                                c.pin_names.resize(n as usize, String::new());
+                            }
+                        }
+                        if !ours {
+                            ui.label(egui::RichText::new(i18n::trf!("フットプリントは手で選んだ「{}」のままです (列とオス・メスは変わりません)", c.footprint)).small().color(crate::theme::warn()));
+                        }
+                        n
                     });
-                    for (k, r) in crate::widgets::segment_bar(ui, &[("1 列", None), ("2 列", None)], Some(usize::from(rows == 2))).into_iter().enumerate() {
-                        let tip = if k == 0 { "ピンが 1 列に並んだヘッダ (ブレッドボードに差せます)" } else { "ピンが 2 列に並んだヘッダ (ISP・JTAG・Raspberry Pi など。ピンの数は偶数)" };
-                        if r.on_hover_text(i18n::tr(tip)).clicked() {
-                            rows = (k + 1) as u8;
-                        }
-                    }
-                    for (k, r) in crate::widgets::segment_bar(ui, &[("ピンヘッダ (オス)", None), ("ピンソケット (メス)", None)], Some(usize::from(socket))).into_iter().enumerate() {
-                        let tip = if k == 0 { "ピンが立っているオスのコネクタ。ジャンパー線のメスやソケットを差します" } else { "穴が並んだメスのコネクタ (ピンソケット)。ほかの基板のピンヘッダや、モジュールを差します。高さは約 8.5 mm" };
-                        if r.on_hover_text(i18n::tr(tip)).clicked() {
-                            socket = k == 1;
-                        }
-                    }
-                    // two rows take an even number of pins
-                    if rows == 2 && n % 2 == 1 {
-                        n = (n + 1).min(40);
-                    }
-                    if (n, rows, socket) != (n0, rows0, socket0) {
-                        c.kind = Kind::Header(n);
-                        // the symbol in two columns when two rows are chosen (a header of before keeps its one column until then)
-                        if rows != rows0 {
-                            c.two_columns = rows == 2;
-                        }
-                        if ours {
-                            c.footprint = sch_core::header_footprint(n, rows, socket);
-                        }
-                        if !c.pin_names.is_empty() {
-                            c.pin_names.resize(n as usize, String::new());
-                        }
-                    }
-                    if !ours {
-                        ui.label(egui::RichText::new(i18n::trf!("フットプリントは手で選んだ「{}」のままです (列とオス・メスは変わりません)", c.footprint)).small().color(crate::theme::warn()));
-                    }
-                    let n = n;
                     // headings, not folds, in this band: the band folds already (at most two levels, ui-rules.md)
-                    part_heading(ui, "ピンの名前 (信号名)", "ピンごとの名前を、記号のそばと基板のシルクに書きます (配線やネットは変わりません)。コネクタや端子台の各ピンが何の信号かを書いておくと、配線の間違いが減ります。空にすると、そのピンには名前を書きません");
-                    c.pin_names.resize(n as usize, String::new());
-                    egui::Grid::new(("pin_names", i)).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
-                        for k in 0..n as usize {
-                            ui.label(format!("{}", k + 1));
-                            ui.add(egui::TextEdit::singleline(&mut c.pin_names[k]).desired_width(f32::INFINITY)).on_hover_text(i18n::tr("このピンの名前 (F+、SA、GND など)"));
-                            ui.end_row();
+                    part_group(ui, "pin_names", "ピンの名前 (信号名)", "ピンごとの名前を、記号のそばと基板のシルクに書きます (配線やネットは変わりません)。コネクタや端子台の各ピンが何の信号かを書いておくと、配線の間違いが減ります。空にすると、そのピンには名前を書きません", |ui| {
+                        c.pin_names.resize(n as usize, String::new());
+                        egui::Grid::new(("pin_names", i)).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+                            for k in 0..n as usize {
+                                ui.label(format!("{}", k + 1));
+                                ui.add(egui::TextEdit::singleline(&mut c.pin_names[k]).desired_width(f32::INFINITY)).on_hover_text(i18n::tr("このピンの名前 (F+、SA、GND など)"));
+                                ui.end_row();
+                            }
+                        });
+                        if c.pin_names.iter().all(|s| s.is_empty()) {
+                            c.pin_names.clear();
                         }
                     });
-                    if c.pin_names.iter().all(|s| s.is_empty()) {
-                        c.pin_names.clear();
-                    }
                 }
                 // where to buy this very part: reaches the shopping list and the BOM of the board
                 if !c.kind.is_power_symbol() && c.sub.is_none() && !c.sim_only && c.kind != Kind::Ground {
-                    part_heading(ui, "買える店の型番", "店のページで確かめた型番だけ入れます。購入リストと部品表に出ます (空欄なら、検索リンクになります)。抵抗やコンデンサのように、ライブラリ部品ではない部品に、買う型番を付けられます。ライブラリ部品が型番を持っているときは、ここに書いた型番が優先されます。間違った型番より、空欄のほうがよいです");
-                    egui::Grid::new(("shops", i)).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
-                        for (id, label, hint) in [("akizuki", "秋月", "秋月電子通商の商品コード (例: 100941)"), ("digikey", "DigiKey", "DigiKey で検索できる型番 (例: RC0805FR-071KL)"), ("lcsc", "LCSC", "LCSC の部品番号 (C + 数字。例: C25804)")] {
-                            let mut v = c.shops.get(id).cloned().unwrap_or_default();
-                            ui.label(label);
-                            ui.add(egui::TextEdit::singleline(&mut v).hint_text(i18n::tr("空欄 = 検索リンク")).desired_width(f32::INFINITY)).on_hover_text(hint);
-                            ui.end_row();
-                            if v.is_empty() {
-                                c.shops.remove(id);
-                            } else {
-                                c.shops.insert(id.to_string(), v);
+                    part_group(ui, "shops", "買える店の型番", "店のページで確かめた型番だけ入れます。購入リストと部品表に出ます (空欄なら、検索リンクになります)。抵抗やコンデンサのように、ライブラリ部品ではない部品に、買う型番を付けられます。ライブラリ部品が型番を持っているときは、ここに書いた型番が優先されます。間違った型番より、空欄のほうがよいです", |ui| {
+                        egui::Grid::new(("shops", i)).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+                            for (id, label, hint) in [("akizuki", "秋月", "秋月電子通商の商品コード (例: 100941)"), ("digikey", "DigiKey", "DigiKey で検索できる型番 (例: RC0805FR-071KL)"), ("lcsc", "LCSC", "LCSC の部品番号 (C + 数字。例: C25804)")] {
+                                let mut v = c.shops.get(id).cloned().unwrap_or_default();
+                                ui.label(label);
+                                ui.add(egui::TextEdit::singleline(&mut v).hint_text(i18n::tr("空欄 = 検索リンク")).desired_width(f32::INFINITY)).on_hover_text(hint);
+                                ui.end_row();
+                                if v.is_empty() {
+                                    c.shops.remove(id);
+                                } else {
+                                    c.shops.insert(id.to_string(), v);
+                                }
                             }
-                        }
+                        });
                     });
                 }
                 // a switch's contact in a transient run: when it closes and opens, and how it bounces (sch_core::contact)
                 if let Some((kind, _)) = sim_core::live_logic::switch_of(c) {
                     let (closes, opens) = if kind == sim_core::live_logic::InputKind::Slide { ("B へ", "A へ戻る") } else { ("閉じる", "開く") };
-                    part_heading(ui, "接点の動き (過渡解析)", "過渡解析の間に、接点を決めた時刻に動かします。本物の接点は、閉じたときも開いたときも 1 ms ほどばたつきます (チャタリング)。コイルを切る接点がばたつくと、そのたびに逆起電力のはね上がりが出ます。リレーの接点も、この押しボタンで代わりに描けます。ほかの解析 (DC動作点・AC など) は、離した状態のままです");
-                    let mut on = c.contact.is_some();
-                    if ui.checkbox(&mut on, i18n::tr("過渡解析で接点を動かす")).on_hover_text(i18n::tr("チェックを付けると、過渡解析で下の時刻に接点が動きます。外すと、ずっと離したまま (開いたまま) です")).changed() {
-                        c.contact = on.then(sch_core::contact::ContactMotion::default);
-                    }
-                    if let Some(m) = c.contact.as_mut() {
-                        egui::Grid::new(("contact", i)).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
-                            let ms = |ui: &mut egui::Ui, label: &str, v: &mut f64, tip: &str| {
-                                ui.label(i18n::tr_dyn(label));
-                                let mut x = *v * 1e3;
-                                if ui.add(egui::DragValue::new(&mut x).speed(0.05).range(0.0..=1e6).suffix(" ms")).on_hover_text(i18n::tr_dyn(tip)).changed() {
-                                    *v = x * 1e-3;
-                                }
+                    part_group(ui, "contact", "接点の動き (過渡解析)", "過渡解析の間に、接点を決めた時刻に動かします。本物の接点は、閉じたときも開いたときも 1 ms ほどばたつきます (チャタリング)。コイルを切る接点がばたつくと、そのたびに逆起電力のはね上がりが出ます。リレーの接点も、この押しボタンで代わりに描けます。ほかの解析 (DC動作点・AC など) は、離した状態のままです", |ui| {
+                        let mut on = c.contact.is_some();
+                        if ui.checkbox(&mut on, i18n::tr("過渡解析で接点を動かす")).on_hover_text(i18n::tr("チェックを付けると、過渡解析で下の時刻に接点が動きます。外すと、ずっと離したまま (開いたまま) です")).changed() {
+                            c.contact = on.then(sch_core::contact::ContactMotion::default);
+                        }
+                        if let Some(m) = c.contact.as_mut() {
+                            egui::Grid::new(("contact", i)).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+                                let ms = |ui: &mut egui::Ui, label: &str, v: &mut f64, tip: &str| {
+                                    ui.label(i18n::tr_dyn(label));
+                                    let mut x = *v * 1e3;
+                                    if ui.add(egui::DragValue::new(&mut x).speed(0.05).range(0.0..=1e6).suffix(" ms")).on_hover_text(i18n::tr_dyn(tip)).changed() {
+                                        *v = x * 1e-3;
+                                    }
+                                    ui.end_row();
+                                };
+                                ms(ui, closes, &mut m.at, "接点が動く時刻 (過渡解析の始まりから)");
+                                ms(ui, opens, &mut m.release, "接点が元に戻る時刻。0 なら戻りません");
+                                ui.label(i18n::tr("ばたつく回数"));
+                                ui.add(egui::DragValue::new(&mut m.bounces).range(0..=20)).on_hover_text(i18n::tr("動いたあと、元の側に戻ってはまた動く回数。小さいスイッチやリレーで数回、0 ならばたつきません"));
                                 ui.end_row();
-                            };
-                            ms(ui, closes, &mut m.at, "接点が動く時刻 (過渡解析の始まりから)");
-                            ms(ui, opens, &mut m.release, "接点が元に戻る時刻。0 なら戻りません");
-                            ui.label(i18n::tr("ばたつく回数"));
-                            ui.add(egui::DragValue::new(&mut m.bounces).range(0..=20)).on_hover_text(i18n::tr("動いたあと、元の側に戻ってはまた動く回数。小さいスイッチやリレーで数回、0 ならばたつきません"));
-                            ui.end_row();
-                            ms(ui, "ばたつく時間", &mut m.span, "ばたつきが続く時間。多くの接点で 0.5〜5 ms。1 回ごとに短くなります");
-                        });
-                    }
+                                ms(ui, "ばたつく時間", &mut m.span, "ばたつきが続く時間。多くの接点で 0.5〜5 ms。1 回ごとに短くなります");
+                            });
+                        }
+                    });
                 }
                 // the pins this part does not use: marked, ERC stops asking about them
                 if !c.kind.is_power_symbol() && c.sub.is_none() && (c.custom.is_some() || c.kind.pins().len() >= 3) {
@@ -271,54 +275,56 @@ impl SchEditor {
                         None => c.kind.pins().into_iter().map(|(n, _)| (n.clone(), n)).collect(),
                     };
                     let marked = self.sch.no_connects.iter().filter(|(r, _)| *r == c.refdes).count();
-                    part_heading(ui, &i18n::trf!("使わないピン (NC) ({marked})"), "つながないピンに印を付けます。回路図に × が出て、ERC は「未接続」と言わなくなります。データシートが「開放のまま」と言うピンや、使わない出力などに付けます。つなぎ忘れとの区別が付くので、本当のミスだけが ERC に残ります。あとから線やラベルでつなぐと、ERC が印との食い違いを知らせます");
-                    // the pins side by side, and a scroll for a part with many: the band stays short
-                    egui::ScrollArea::vertical().id_salt(("nc_pins", i)).max_height(110.0).show(ui, |ui| ui.horizontal_wrapped(|ui| {
-                        for (num, name) in &pins {
-                            let mut on = self.sch.no_connects.iter().any(|(r, p)| *r == c.refdes && p == num);
-                            let text = if name.is_empty() || name == num { num.clone() } else { format!("{num}  {name}") };
-                            if ui.checkbox(&mut on, text).on_hover_text(i18n::tr("チェックを付けると、このピンは使わない (つながない) ピンになります")).changed() {
-                                if on {
-                                    self.sch.no_connects.push((c.refdes.clone(), num.clone()));
-                                } else {
-                                    self.sch.no_connects.retain(|(r, p)| !(*r == c.refdes && p == num));
+                    part_group(ui, "nc", &i18n::trf!("使わないピン (NC) ({marked})"), "つながないピンに印を付けます。回路図に × が出て、ERC は「未接続」と言わなくなります。データシートが「開放のまま」と言うピンや、使わない出力などに付けます。つなぎ忘れとの区別が付くので、本当のミスだけが ERC に残ります。あとから線やラベルでつなぐと、ERC が印との食い違いを知らせます", |ui| {
+                        // the pins side by side, and a scroll for a part with many: the band stays short
+                        egui::ScrollArea::vertical().id_salt(("nc_pins", i)).max_height(110.0).show(ui, |ui| ui.horizontal_wrapped(|ui| {
+                            for (num, name) in &pins {
+                                let mut on = self.sch.no_connects.iter().any(|(r, p)| *r == c.refdes && p == num);
+                                let text = if name.is_empty() || name == num { num.clone() } else { format!("{num}  {name}") };
+                                if ui.checkbox(&mut on, text).on_hover_text(i18n::tr("チェックを付けると、このピンは使わない (つながない) ピンになります")).changed() {
+                                    if on {
+                                        self.sch.no_connects.push((c.refdes.clone(), num.clone()));
+                                    } else {
+                                        self.sch.no_connects.retain(|(r, p)| !(*r == c.refdes && p == num));
+                                    }
                                 }
                             }
-                        }
-                    }));
+                        }));
+                    });
                 }
                 // the board and model side of the part
                 if !c.kind.is_power_symbol() && c.sub.is_none() {
-                    part_heading(ui, "基板とモデル", "基板に載せる部品の形 (フットプリント) と、シミュレーションに使うモデル");
-                    {
-                        if let Some(sym) = &c.custom {
-                            ui.label(i18n::trf!("フットプリント: {}", c.footprint));
-                            match &sym.sim {
-                                Some(m) => {
-                                    ui.label(i18n::trf!("モデル: {}", m.name));
-                                    super::origin_ui(ui, &sym.name, m, "placed_origin");
-                                    // the same model as the library part (same name, same text): its notes are the current ones,
-                                    // also for a circuit saved before the notes existed or before they were reworded
-                                    // (the sample refresh, tests/sample_models.rs, replaces only the model text)
-                                    let from_library = self.library.iter().find(|d| d.name == sym.name && d.sim.as_ref().is_some_and(|x| x.text == m.text)).and_then(|d| d.sim.as_ref()).map(|x| &x.limits).filter(|l| !l.is_empty());
-                                    limits_ui(ui, from_library.map_or(&m.limits[..], |l| l.as_slice()), "placed_limits");
+                    part_group(ui, "board_model", "基板とモデル", "基板に載せる部品の形 (フットプリント) と、シミュレーションに使うモデル", |ui| {
+                        {
+                            if let Some(sym) = &c.custom {
+                                ui.label(i18n::trf!("フットプリント: {}", c.footprint));
+                                match &sym.sim {
+                                    Some(m) => {
+                                        ui.label(i18n::trf!("モデル: {}", m.name));
+                                        super::origin_ui(ui, &sym.name, m, "placed_origin");
+                                        // the same model as the library part (same name, same text): its notes are the current ones,
+                                        // also for a circuit saved before the notes existed or before they were reworded
+                                        // (the sample refresh, tests/sample_models.rs, replaces only the model text)
+                                        let from_library = self.library.iter().find(|d| d.name == sym.name && d.sim.as_ref().is_some_and(|x| x.text == m.text)).and_then(|d| d.sim.as_ref()).map(|x| &x.limits).filter(|l| !l.is_empty());
+                                        limits_ui(ui, from_library.map_or(&m.limits[..], |l| l.as_slice()), "placed_limits");
+                                    }
+                                    None => {
+                                        ui.colored_label(crate::theme::warn(), i18n::tr("シミュレーションモデルなし"));
+                                    }
                                 }
-                                None => {
-                                    ui.colored_label(crate::theme::warn(), i18n::tr("シミュレーションモデルなし"));
-                                }
+                            } else {
+                                let current = c.footprint_name();
+                                egui::ComboBox::from_label(i18n::tr("フットプリント")).selected_text(current).show_ui(ui, |ui| {
+                                    for n in pcb_core::footprints::names() {
+                                        ui.selectable_value(&mut c.footprint, n.clone(), n);
+                                    }
+                                }).response.on_hover_text(i18n::tr("基板に載せる部品の形 (パッドの並び)。実物の部品の寸法に合わせて選びます"));
                             }
-                        } else {
-                            let current = c.footprint_name();
-                            egui::ComboBox::from_label(i18n::tr("フットプリント")).selected_text(current).show_ui(ui, |ui| {
-                                for n in pcb_core::footprints::names() {
-                                    ui.selectable_value(&mut c.footprint, n.clone(), n);
-                                }
-                            }).response.on_hover_text(i18n::tr("基板に載せる部品の形 (パッドの並び)。実物の部品の寸法に合わせて選びます"));
+                            ui.checkbox(&mut c.sim_only, i18n::tr("シミュレーション専用 (基板に載せない)"))
+                                .on_hover_text(i18n::tr("試験用の電源や、測る相手の代わりに置いた抵抗など、実物の基板には要らない部品に付けます。付けると、基板の取り込み・部品表・購入リストに出ません (シミュレーションには使われます)"));
+                            // (the way on a board built by hand is chosen in the prototype tab, beside the part's holes: mount_choice_ui)
                         }
-                        ui.checkbox(&mut c.sim_only, i18n::tr("シミュレーション専用 (基板に載せない)"))
-                            .on_hover_text(i18n::tr("試験用の電源や、測る相手の代わりに置いた抵抗など、実物の基板には要らない部品に付けます。付けると、基板の取り込み・部品表・購入リストに出ません (シミュレーションには使われます)"));
-                        // (the way on a board built by hand is chosen in the prototype tab, beside the part's holes: mount_choice_ui)
-                    }
+                    });
                 }
                 // the parts its data sheet recommends beside it (a regulator's capacitors)
                 if let Some(n) = c.custom.as_ref().map(|s| s.companions.len()).filter(|n| *n > 0) {
@@ -336,24 +342,25 @@ impl SchEditor {
                         open_sheet = Some(sub.sheet);
                     }
                     if !sub_rows.is_empty() {
-                        part_heading(ui, &i18n::trf!("このコピーだけの値 ({})", sub.values.len()), "書いた部品だけ別の値 (空欄 = シートのまま)。同じシートを何回も使うとき、チャンネルごとに抵抗値などを変えたい部品だけ、ここに書きます。シートの中の部品は、そのままです。コピーの部品は R1_CH1 のように別の番号になり、シミュレーションにも基板にも、ここの値が使われます");
-                        {
-                            egui::Grid::new(("sub_values_grid", i)).num_columns(3).spacing([8.0, 4.0]).show(ui, |ui| {
-                                for (refdes, base) in &sub_rows {
-                                    let mut text = sub.values.get(refdes).cloned().unwrap_or_default();
-                                    ui.label(refdes);
-                                    ui.small(base).on_hover_text(i18n::tr("シートの値"));
-                                    if ui.add(egui::TextEdit::singleline(&mut text).hint_text(base.as_str()).desired_width(f32::INFINITY)).on_hover_text(i18n::tr("このコピーでの値。空欄にすると、シートの値に戻ります")).changed() {
-                                        if text.trim().is_empty() {
-                                            sub.values.remove(refdes);
-                                        } else {
-                                            sub.values.insert(refdes.clone(), text);
+                        part_group(ui, "sub_values", &i18n::trf!("このコピーだけの値 ({})", sub.values.len()), "書いた部品だけ別の値 (空欄 = シートのまま)。同じシートを何回も使うとき、チャンネルごとに抵抗値などを変えたい部品だけ、ここに書きます。シートの中の部品は、そのままです。コピーの部品は R1_CH1 のように別の番号になり、シミュレーションにも基板にも、ここの値が使われます", |ui| {
+                            {
+                                egui::Grid::new(("sub_values_grid", i)).num_columns(3).spacing([8.0, 4.0]).show(ui, |ui| {
+                                    for (refdes, base) in &sub_rows {
+                                        let mut text = sub.values.get(refdes).cloned().unwrap_or_default();
+                                        ui.label(refdes);
+                                        ui.small(base).on_hover_text(i18n::tr("シートの値"));
+                                        if ui.add(egui::TextEdit::singleline(&mut text).hint_text(base.as_str()).desired_width(f32::INFINITY)).on_hover_text(i18n::tr("このコピーでの値。空欄にすると、シートの値に戻ります")).changed() {
+                                            if text.trim().is_empty() {
+                                                sub.values.remove(refdes);
+                                            } else {
+                                                sub.values.insert(refdes.clone(), text);
+                                            }
                                         }
+                                        ui.end_row();
                                     }
-                                    ui.end_row();
-                                }
-                            });
-                        }
+                                });
+                            }
+                        });
                     }
                 } else {
                     advice_ui(ui, &*c, self.dc.as_ref(), fresh, &self.library);
@@ -634,10 +641,19 @@ fn advice_verdict(c: &Component, ratings: Option<&sch_core::PartRatings>, dc: Op
 
 /// A heading inside the selected part's band, with its explanation behind "(?)": the band folds already, so its topics are
 /// headings, not folds (at most two levels, ui-rules.md).
-fn part_heading(ui: &mut egui::Ui, title: &str, tip: &str) {
-    ui.add_space(crate::theme::SPACE_S);
-    ui.horizontal(|ui| {
-        crate::widgets::heading_inline(ui, title);
-        crate::icons::help(ui, tip);
-    });
+/// A headed group of the picked part's settings, marked `group#name` for the style sheet. Folded by the sheet (`collapsible`), the
+/// band carries the title and the heading is left out.
+#[track_caller]
+fn part_group<R>(ui: &mut egui::Ui, name: &str, title: &str, tip: &str, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    crate::style::dom::scope_titled(ui, &format!("group#{name}"), title, |ui| {
+        let folded = crate::style::dom::own_value(ui, "collapsible").and_then(|v| crate::style::switch_of(&v)).unwrap_or(false);
+        if !folded {
+            ui.add_space(crate::theme::SPACE_S);
+            ui.horizontal(|ui| {
+                crate::widgets::heading_inline(ui, title);
+                crate::icons::help(ui, tip);
+            });
+        }
+        body(ui)
+    })
 }

@@ -16,5 +16,9 @@ panel#board card { collapsible: true; title: "ツールの設定"; open: false; 
    回路図の左のパネルの、ツールの列とその下の部品の一覧。それぞれの場所は元のまま (寄せることはできない) */
 panel#schematic tools, panel#schematic group#parts { fold-group: "ツールと部品"; }
 
+/* 選んだ部品の設定の中の、見出しごとのまとまり (group#shape・pin_names・shops・contact・nc・board_model・sub_values)。
+   折りたたむと、帯の題は見出しの文になる。買える店の型番の 3 行は閉じておく */
+group#props group#shops { collapsible: true; open: false; }
+
 /* 隠す (中身は描かず、場所も取らない)。例: 下の列の豆知識
    panel#status well { display: none; } */

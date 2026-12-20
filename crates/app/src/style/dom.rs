@@ -85,7 +85,16 @@ pub fn chain(ui: &egui::Ui) -> Vec<El> {
 /// `background` draws a frame around it.
 #[track_caller]
 pub fn scope<R>(ui: &mut egui::Ui, what: &str, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
-    let at = Location::caller();
+    scope_at(ui, what, None, Location::caller(), body)
+}
+
+/// `scope` for a part that has a title of its own: the band says it when the sheet folds the scope without a `title`.
+#[track_caller]
+pub fn scope_titled<R>(ui: &mut egui::Ui, what: &str, title: &str, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    scope_at(ui, what, Some(title), Location::caller(), body)
+}
+
+fn scope_at<R>(ui: &mut egui::Ui, what: &str, own_title: Option<&str>, at: &'static Location<'static>, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
     let el = El::parse(what);
     let mut chain = chain(ui);
     chain.push(el.clone());
@@ -102,7 +111,7 @@ pub fn scope<R>(ui: &mut egui::Ui, what: &str, body: impl FnOnce(&mut egui::Ui) 
         return hidden(ui, info, body);
     }
     let fold = shape("collapsible").and_then(|v| super::switch_of(&v)).unwrap_or(false);
-    let title = shape("title").map(|t| t.trim_matches(['"', '\'']).to_string()).unwrap_or_else(|| el.name.clone().unwrap_or_else(|| what.to_string()));
+    let title = shape("title").map(|t| t.trim_matches(['"', '\'']).to_string()).or_else(|| own_title.map(str::to_string)).unwrap_or_else(|| el.name.clone().unwrap_or_else(|| what.to_string()));
     let open = shape("open").and_then(|v| super::switch_of(&v)).unwrap_or(true);
     // a group of scopes that fold as one (`fold-group: "name"`): one state for the name, the band on the first of them drawn
     let group = shape("fold-group").map(|g| g.trim_matches(['"', '\'']).to_string()).filter(|g| !g.is_empty());
