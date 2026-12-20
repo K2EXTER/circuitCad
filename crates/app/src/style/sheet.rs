@@ -407,17 +407,132 @@ pub fn remove_declaration(text: &str, span: &Range<usize>) -> String {
 
 // ---- values ----
 
-/// `var(name)` resolved through the tokens (a few steps, so a token may name another).
+/// `var(name)` resolved through the tokens (a few steps, so a token may name another), and every `calc(…)` in the value worked
+/// out to its number: `calc(var(item-gap) * 2)`, `calc(var(panel-width) / 2 - 8) 3`.
 pub fn resolve<'a>(value: &'a str, tokens: &'a HashMap<String, String>) -> std::borrow::Cow<'a, str> {
+    resolve_in(value, tokens, 0)
+}
+
+fn resolve_in<'a>(value: &'a str, tokens: &'a HashMap<String, String>, depth: u8) -> std::borrow::Cow<'a, str> {
     let mut v = std::borrow::Cow::Borrowed(value.trim());
     for _ in 0..8 {
-        let Some(name) = v.strip_prefix("var(").and_then(|r| r.strip_suffix(')')) else { break };
+        let Some(name) = v.strip_prefix("var(").and_then(|r| r.strip_suffix(')')).filter(|n| !n.contains('(')) else { break };
         match tokens.get(name.trim()) {
             Some(t) => v = std::borrow::Cow::Owned(t.trim().to_string()),
             None => break,
         }
     }
-    v
+    if !v.contains("calc(") || depth > 8 {
+        return v;
+    }
+    // each `calc(…)` (to its own closing bracket) becomes its number; one that cannot be worked out stays as written (and the value
+    // is then not a number: it is left out, as any value that cannot be read)
+    let mut out = String::new();
+    let mut rest: &str = &v;
+    while let Some(at) = rest.find("calc(") {
+        out.push_str(&rest[..at]);
+        let body = &rest[at + 5..];
+        let mut level = 1;
+        let end = body.char_indices().find(|(_, c)| {
+            level += match c {
+                '(' => 1,
+                ')' => -1,
+                _ => 0,
+            };
+            level == 0
+        });
+        let Some((end, _)) = end else {
+            out.push_str(&rest[at..]);
+            rest = "";
+            break;
+        };
+        match (Calc { s: &body.as_bytes()[..end], i: 0, tokens, depth }).all() {
+            Some(x) if x.is_finite() => out.push_str(&number_text(x)),
+            _ => out.push_str(&rest[at..at + 5 + end + 1]),
+        }
+        rest = &body[end + 1..];
+    }
+    out.push_str(rest);
+    std::borrow::Cow::Owned(out)
+}
+
+/// The arithmetic of a `calc(…)`: numbers (`8`, `8px`), `var(name)` (the token's first number), `+ - * /` and brackets.
+struct Calc<'a> {
+    s: &'a [u8],
+    i: usize,
+    tokens: &'a HashMap<String, String>,
+    depth: u8,
+}
+
+impl Calc<'_> {
+    fn all(&mut self) -> Option<f32> {
+        let x = self.sum()?;
+        self.space();
+        (self.i == self.s.len()).then_some(x)
+    }
+
+    fn space(&mut self) {
+        while self.s.get(self.i).is_some_and(|c| c.is_ascii_whitespace()) {
+            self.i += 1;
+        }
+    }
+
+    fn eat(&mut self, c: u8) -> bool {
+        self.space();
+        let hit = self.s.get(self.i) == Some(&c);
+        self.i += usize::from(hit);
+        hit
+    }
+
+    fn sum(&mut self) -> Option<f32> {
+        let mut x = self.product()?;
+        loop {
+            if self.eat(b'+') {
+                x += self.product()?;
+            } else if self.eat(b'-') {
+                x -= self.product()?;
+            } else {
+                return Some(x);
+            }
+        }
+    }
+
+    fn product(&mut self) -> Option<f32> {
+        let mut x = self.one()?;
+        loop {
+            if self.eat(b'*') {
+                x *= self.one()?;
+            } else if self.eat(b'/') {
+                x /= self.one()?;
+            } else {
+                return Some(x);
+            }
+        }
+    }
+
+    fn one(&mut self) -> Option<f32> {
+        if self.eat(b'-') {
+            return self.one().map(|x| -x);
+        }
+        if self.eat(b'(') {
+            let x = self.sum()?;
+            return self.eat(b')').then_some(x);
+        }
+        let rest = std::str::from_utf8(&self.s[self.i..]).ok()?;
+        if let Some(r) = rest.strip_prefix("var(") {
+            let end = r.find(')')?;
+            self.i += 4 + end + 1;
+            let value = self.tokens.get(r[..end].trim())?;
+            return numbers(&resolve_in(value, self.tokens, self.depth + 1)).first().copied();
+        }
+        let len = rest.find(|c: char| !(c.is_ascii_digit() || c == '.')).unwrap_or(rest.len());
+        let x: f32 = rest[..len].parse().ok()?;
+        self.i += len;
+        if self.s[self.i..].starts_with(b"px") {
+            self.i += 2;
+        }
+        Some(x)
+    }
 }
 
 /// `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb(r, g, b)`, `rgba(r, g, b, a)` (a from 0 to 1), `gray(level)` (through `gray`, the panel grey
@@ -540,6 +655,21 @@ mod tests {
         let kept = set_shape(&add_declaration(&text, Sheet::parse(&text).rules.last().map(|r| r.close), "group#shops", "gap", "2"), "group#shops", Shape::Plain);
         assert!(kept.contains("gap: 2") && !kept.contains("collapsible") && !kept.contains("open"), "{kept}");
         assert_eq!(set_shape(&text, "group#shops", Shape::Plain).trim(), base.trim(), "nothing left: the rule goes");
+    }
+
+    /// A value worked out from the tokens: `calc(…)` with numbers, `var`, the four operations and brackets, also as one of a pair.
+    #[test]
+    fn a_calc_is_worked_out_from_the_tokens() {
+        let sheet = Sheet::parse(":root { gap: 6; wide: calc(var(gap) * 2); loop: calc(var(loop) + 1); }\ncard { padding: calc(var(wide) / 4 + 1) calc((var(gap) - 2px) * -0.5); gap: calc(var(nothing) * 2); }");
+        assert!(sheet.errors.is_empty(), "{:?}", sheet.errors);
+        let tokens = sheet.tokens(false);
+        let applied = sheet.applied(&[El::parse("card")]);
+        let value = |k: &str| resolve(&applied[k].value, &tokens).into_owned();
+        assert_eq!(numbers(&value("padding")), vec![4.0, -2.0]);
+        assert_eq!(numbers(&resolve("var(wide)", &tokens)), vec![12.0], "a token that is itself worked out");
+        assert!(numbers(&value("gap")).is_empty(), "an unknown token: no number, the value is left out");
+        assert!(numbers(&resolve("var(loop)", &tokens)).is_empty(), "a token of itself ends");
+        assert_eq!(resolve("calc(1 + 2 * 3)", &tokens), "7");
     }
 
     /// A value taken out: its line goes, the others stay as written; the last one takes its rule along.

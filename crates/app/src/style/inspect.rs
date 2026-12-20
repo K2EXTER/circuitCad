@@ -158,6 +158,35 @@ fn tooltip(widgets: &[Widget]) -> Option<(egui::Rect, Picked)> {
     Some((w.rect, Picked { chain, rules: vec![tip], at: String::new(), widget: Some((w.name.clone(), w.rect.size())), text: w.text.clone(), scope: None, now: vec![] }))
 }
 
+/// A scope picked as itself (not a widget in it).
+fn picked_scope(n: &dom::Node) -> Picked {
+    Picked { chain: n.chain.clone(), rules: n.chain.clone(), at: place(n.at), widget: None, text: None, scope: Some((n.rect, n.layer, n.spacing)), now: n.now.clone() }
+}
+
+/// The marked scope that is the first `len` elements of `chain`, around `inside` (several may be drawn with the same chain: the
+/// one the picked place is in).
+fn ancestor_node<'a>(nodes: &'a [dom::Node], chain: &[El], len: usize, inside: Option<egui::Rect>) -> Option<&'a dom::Node> {
+    let same = |n: &&dom::Node| n.chain.len() == len && n.chain.iter().zip(chain).all(|(a, b)| a.text() == b.text());
+    let around = |n: &&dom::Node| inside.is_none_or(|r| n.rect.expand(0.5).contains_rect(r));
+    nodes.iter().filter(same).find(around).or_else(|| nodes.iter().find(same))
+}
+
+/// The marked scopes directly in the scope `chain` drawn at `rect` (no other marked one between), in the order they were drawn
+/// on the screen: top to bottom, left to right.
+fn child_nodes<'a>(nodes: &'a [dom::Node], chain: &[El], rect: egui::Rect) -> Vec<&'a dom::Node> {
+    let mut out: Vec<&dom::Node> = nodes
+        .iter()
+        .filter(|n| {
+            n.chain.len() > chain.len()
+                && n.chain.iter().zip(chain).all(|(a, b)| a.text() == b.text())
+                && n.chain[chain.len()..n.chain.len() - 1].iter().all(|e| !e.marked)
+                && rect.expand(0.5).contains_rect(n.rect)
+        })
+        .collect();
+    out.sort_by(|a, b| (a.rect.top(), a.rect.left()).partial_cmp(&(b.rect.top(), b.rect.left())).unwrap_or(std::cmp::Ordering::Equal));
+    out
+}
+
 /// The selectors offered for a new declaration on the chain: the element alone, with its nearest named ancestor, and the whole chain.
 fn selectors(chain: &[El]) -> Vec<String> {
     let Some(last) = chain.last() else { return vec![] };
@@ -221,8 +250,7 @@ impl Inspector {
         if let Some(want) = self.pick_when_drawn.clone()
             && let Some(n) = self.nodes.iter().find(|n| dom::chain_text(&n.chain).ends_with(&want))
         {
-            self.picked = Some(Picked { chain: n.chain.clone(), rules: n.chain.clone(), at: place(n.at), widget: None, text: None, scope: Some((n.rect, n.layer, n.spacing)), now: n.now.clone() });
-            self.picked_rect = Some(n.rect);
+            (self.picked, self.picked_rect) = (Some(picked_scope(n)), Some(n.rect));
             self.pick_when_drawn = None;
         }
         if let Some(pos) = self.pick_at {
@@ -361,6 +389,7 @@ impl Inspector {
             return;
         };
         let (chain, at) = (picked.rules.clone(), picked.at.clone());
+        let (mut jump, mut outline): (Option<dom::Node>, Option<(egui::Rect, egui::LayerId)>) = (None, None);
         egui::Grid::new("style_picked").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
             if let Some((name, size)) = &picked.widget {
                 ui.label(i18n::tr("部品"));
@@ -368,8 +397,52 @@ impl Inspector {
                 ui.end_row();
             }
             ui.label(i18n::tr("場所"));
-            ui.add(egui::Label::new(egui::RichText::new(dom::chain_text(&chain)).monospace()).wrap());
+            // the chain, each marked ancestor a link that picks it (the way up)
+            let inside = picked.scope.map(|(r, _, _)| r);
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing.x = 6.0;
+                for (i, el) in chain.iter().enumerate().filter(|(_, e)| !e.text().is_empty()) {
+                    let text = egui::RichText::new(el.text()).monospace();
+                    let up = (i + 1 < chain.len() || picked.widget.is_some()).then(|| ancestor_node(&self.nodes, &chain, i + 1, inside)).flatten();
+                    match up {
+                        Some(n) => {
+                            let r = ui.link(text).on_hover_text(i18n::tr("この範囲を選びます (親へ上がる)"));
+                            if r.hovered() {
+                                outline = Some((n.rect, n.layer));
+                            }
+                            if r.clicked() {
+                                jump = Some(n.clone());
+                            }
+                        }
+                        None => {
+                            ui.label(text);
+                        }
+                    }
+                }
+            });
             ui.end_row();
+            // the marked scopes in it (the way down): what cannot be clicked on the screen (an empty or covered one) is here too
+            let inner = picked.scope.filter(|_| picked.widget.is_none()).map(|(r, _, _)| child_nodes(&self.nodes, &chain, r)).unwrap_or_default();
+            if !inner.is_empty() {
+                ui.label(i18n::tr("中")).on_hover_text(i18n::tr("この範囲のすぐ中にある、印の付いた範囲 (上から順)。押すと選びます"));
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing.x = 6.0;
+                    for n in inner.iter().take(24) {
+                        let name = n.chain.last().map(El::text).unwrap_or_default();
+                        let r = ui.link(egui::RichText::new(name).monospace()).on_hover_text(i18n::tr("この範囲を選びます (中へ下りる)"));
+                        if r.hovered() {
+                            outline = Some((n.rect, n.layer));
+                        }
+                        if r.clicked() {
+                            jump = Some((*n).clone());
+                        }
+                    }
+                    if inner.len() > 24 {
+                        ui.weak(i18n::trf!("ほか {}", inner.len() - 24));
+                    }
+                });
+                ui.end_row();
+            }
             ui.label(i18n::tr("コード"));
             ui.horizontal(|ui| {
                 ui.monospace(&at);
@@ -388,6 +461,15 @@ impl Inspector {
                 ui.end_row();
             }
         });
+        // the one a link points at, shown on the screen while the pointer is on the link
+        if let Some((rect, _)) = outline {
+            ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("style_outline"))).rect_stroke(rect, 2, egui::Stroke::new(2.0, crate::theme::warn()), egui::StrokeKind::Outside);
+        }
+        if let Some(n) = jump {
+            (self.picked, self.picked_rect, self.words) = (Some(picked_scope(&n)), Some(n.rect), None);
+            self.add_on = 0;
+            return;
+        }
         ui.checkbox(&mut self.show_gaps, i18n::tr("余白を見る")).on_hover_text(i18n::tr("選んだものと、まわりの部品・範囲の縁までの距離を画面に描きます (橙の線と数。単位は画面の点)。範囲の縁は橙の枠、ほかの部品は青"));
         self.words_row(ui, &picked);
         if picked.widget.is_some() {
@@ -878,6 +960,42 @@ mod tests {
         super::super::forget_live_file();
         super::super::use_text(super::super::BUILT_IN);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The way up and down from a picked scope: the ancestor around it (of several drawn with the same chain), and the marked
+    /// scopes directly in it, in the order on the screen.
+    #[test]
+    fn a_scope_leads_to_the_one_around_it_and_the_ones_in_it() {
+        let _turn = super::super::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        dom::RECORD.store(true, std::sync::atomic::Ordering::Relaxed);
+        dom::begin_frame();
+        let ctx = egui::Context::default();
+        ctx.run_ui(egui::RawInput::default(), |ui| {
+            for name in ["panel#a", "panel#b"] {
+                dom::scope(ui, name, |ui| {
+                    for group in ["group#one", "group#two"] {
+                        dom::scope(ui, group, |ui| {
+                            // (an unmarked parent between: still directly in the group)
+                            ui.horizontal(|ui| dom::scope(ui, "button.primary", |ui| ui.button("Go")));
+                        });
+                    }
+                });
+            }
+        })
+        .textures_delta
+        .clear();
+        dom::RECORD.store(false, std::sync::atomic::Ordering::Relaxed);
+        let nodes = dom::begin_frame();
+        let find = |t: &str| nodes.iter().filter(|n| dom::chain_text(&n.chain) == t).collect::<Vec<_>>();
+        let buttons = find("panel#b group#two button.primary");
+        let b = buttons[0];
+        let group = ancestor_node(&nodes, &b.chain, b.chain.len() - 1, Some(b.rect)).expect("the group around the button");
+        assert_eq!(dom::chain_text(&group.chain), "panel#b group#two");
+        assert!(group.rect.contains_rect(b.rect));
+        let panel = ancestor_node(&nodes, &group.chain, group.chain.len() - 1, Some(group.rect)).expect("the panel");
+        let names: Vec<String> = child_nodes(&nodes, &panel.chain, panel.rect).iter().map(|n| n.chain.last().unwrap().text()).collect();
+        assert_eq!(names, vec!["group#one", "group#two"], "the groups, not the buttons in them");
+        assert_eq!(child_nodes(&nodes, &group.chain, group.rect).len(), 1);
     }
 
     #[test]

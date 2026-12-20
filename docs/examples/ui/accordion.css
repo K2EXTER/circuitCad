@@ -20,5 +20,8 @@ panel#schematic tools, panel#schematic group#parts { fold-group: "ツールと�
    折りたたむと、帯の題は見出しの文になる。買える店の型番の 3 行は閉じておく */
 group#props group#shops { collapsible: true; open: false; }
 
+/* 値の式: トークンから計算する。画面全体の item-gap を変えると、この間もついてくる
+   panel#board card { padding: calc(var(item-gap) * 2) calc(var(item-gap) / 2); } */
+
 /* 隠す (中身は描かず、場所も取らない)。例: 下の列の豆知識
    panel#status well { display: none; } */
