@@ -13,7 +13,8 @@
           fold-group: "名前" (同じ名前の範囲を 1 つの折りたたみにまとめる。帯は最初の 1 つの上)・display: none (隠す)・
           as: dropdown (選ぶための切り替えの列 segment とタブ tabs をプルダウンに)。例は docs/examples/ui/accordion.css
   並べ方の値: direction: row / row-wrap / column (中身の向き)・align: left / center / right (縦の中身のそろえ方)・
-          width・min-width・max-width (範囲の幅)・space-before・space-after (前後のすき間)
+          width・min-width・max-width (範囲の幅)・space-before・space-after (前後のすき間)・
+          order (縦に並んだ範囲の順。同じ親の中で order を書いた範囲どうしが、小さい順に入れ替わる)
   値: #rrggbb・#rrggbbaa・rgb(r, g, b)・gray(段) (パネルの灰色の段。暗い・明るいで鏡になる)・数・「横 縦」・var(名前)
       式: calc(var(item-gap) * 2)・calc(var(panel-width) / 2 - 8)。数・var(名前)・+ - * /・かっこ。「横 縦」の片方にも書ける
 
@@ -23,7 +24,7 @@
     heading (区切りの見出し)・section (折りたたみの区切り)・band#basic / #library など (パネルの帯)・segment (並んだ切り替え)・tabs
     well (沈んだ箱)・card (縁のある箱)・warnings (解析の警告の行)
     toolbar (上の列の保存・元に戻す…)・hint (下の列のヒント)・head (左パネルの頭)・tools (ツールの列)
-    group#props (選んだものの設定。中の見出しごとに group#shape・pin_names・shops・contact・nc・board_model・sub_values)・group#parts (部品の一覧)・group#forms・group#erc・group#analyses
+    group#props (選んだ配線やラベルの設定)・band#props (選んだ部品の設定の帯。解析のタブでは band#props_analyze。中の見出しごとに group#shape・pin_names・shops・contact・nc・board_model・sub_values)・group#parts (部品の一覧)・group#forms・group#erc・group#analyses
     body (窓の中身。window#設定 body button のように)
   部品に効く値: color fill hover-fill active-fill border rounding padding gap min-height indent font-size
   範囲を枠で囲む値: background box-padding box-rounding box-border

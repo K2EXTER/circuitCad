@@ -376,6 +376,7 @@ pub const PROPERTIES: &[(&str, &str, Kind)] = &[
     ("max-width", "この範囲の幅の上限", Kind::Number),
     ("space-before", "この範囲の前に空けるすき間 (縦に並ぶ所では上)", Kind::Number),
     ("space-after", "この範囲の後に空けるすき間 (縦に並ぶ所では下)", Kind::Number),
+    ("order", "縦に並んだ範囲の順 (小さい数が上。同じ親の中で order を書いた範囲どうしが入れ替わる)", Kind::Number),
     // the shape, not the look (`dom::scope`, `widgets::section_header_marked`)
     ("band-fill", "区切りと帯の色 (section・band・折りたたみにした範囲。section:open のように状態ごとに書ける)", Kind::Color),
     ("band-hover-fill", "区切りと帯の、カーソルを置いたときの色", Kind::Color),

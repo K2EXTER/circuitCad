@@ -18,7 +18,7 @@ panel#schematic tools, panel#schematic group#parts { fold-group: "ツールと�
 
 /* 選んだ部品の設定の中の、見出しごとのまとまり (group#shape・pin_names・shops・contact・nc・board_model・sub_values)。
    折りたたむと、帯の題は見出しの文になる。買える店の型番の 3 行は閉じておく */
-group#props group#shops { collapsible: true; open: false; }
+group#shops { collapsible: true; open: false; }
 
 /* 値の式: トークンから計算する。画面全体の item-gap を変えると、この間もついてくる
    panel#board card { padding: calc(var(item-gap) * 2) calc(var(item-gap) / 2); } */
@@ -34,8 +34,14 @@ panel#schematic section:closed { color: gray(150); }
 
 /* 並べ方: 範囲の幅・前後のすき間・中身の向き。
    店の型番の欄を細くして上を空け、「基板とモデル」の中身を横に並べる (はみ出したら折り返す)
-   group#props group#shops { max-width: 240; space-before: 20; }
-   group#props group#board_model { direction: row-wrap; } */
+   group#shops { max-width: 240; space-before: 20; }
+   group#board_model { direction: row-wrap; } */
+
+/* 並びの順: 同じ親の中に縦に並んだ範囲を、order の小さい順に入れ替える (order を書いた範囲どうしだけ)。
+   選んだ部品の設定で、店の型番を形とピンの名前の上へ:
+   group#shops { order: 1; }  group#shape { order: 2; }  group#pin_names { order: 3; }
+   回路図の左のパネルで、部品の一覧を選んだ部品の設定の上へ:
+   panel#schematic group#parts { order: 1; }  panel#schematic band#props { order: 2; } */
 
 /* 隠す (中身は描かず、場所も取らない)。例: 下の列の豆知識
    panel#status well { display: none; } */

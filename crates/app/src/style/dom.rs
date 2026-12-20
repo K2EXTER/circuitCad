@@ -95,6 +95,98 @@ pub fn scope_titled<R>(ui: &mut egui::Ui, what: &str, title: &str, body: impl Fn
 }
 
 fn scope_at<R>(ui: &mut egui::Ui, what: &str, own_title: Option<&str>, at: &'static Location<'static>, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    // `order: N` in the sheet: drawn in the place of another of its parent's ordered scopes (`ordered`)
+    match order_of(ui, what) {
+        Some(order) => ordered(ui, order, |ui| scope_in(ui, what, own_title, at, body)),
+        None => scope_in(ui, what, own_title, at, body),
+    }
+}
+
+/// The `order` the sheet gives the scope `what` would be here (only looked up when the sheet orders anything at all).
+fn order_of(ui: &egui::Ui, what: &str) -> Option<f32> {
+    let sheet = super::sheet();
+    if !ui.layout().is_vertical() || !sheet.rules.iter().any(|r| r.decls.iter().any(|d| d.prop == "order")) {
+        return None;
+    }
+    let mut chain = chain(ui);
+    chain.push(El::parse(what));
+    let applied = sheet.applied(&chain);
+    let value = super::sheet::resolve(&applied.get("order")?.value, &super::tokens()).into_owned();
+    super::sheet::numbers(&value).first().copied().filter(|x| x.is_finite())
+}
+
+/// One ordered scope of a parent, as a pass left it: its `order`, how tall it was, and its own place (the one the code makes
+/// for it): where that began and how tall it was made.
+#[derive(Clone, Copy, Debug)]
+struct Ordered {
+    order: f32,
+    height: f32,
+    top: f32,
+    room: f32,
+}
+
+/// The ordered scopes of one parent `Ui`: the last pass's (to place this pass's by) and this pass's so far.
+#[derive(Clone, Default, Debug)]
+struct OrderGroup {
+    pass: u64,
+    last: Vec<Ordered>,
+    now: Vec<Ordered>,
+}
+
+/// `body` drawn in the order the sheet asks for, among the ordered scopes of the same parent (a column). egui draws as the code
+/// runs, so nothing is moved after the fact: the places stay where the code makes them, and each scope draws itself in the place
+/// its rank has. Place k is as tall as the scope shown k-th was in the last pass, so a change of size or order settles one pass
+/// later (a repaint is asked for). In the first pass, and while the scopes are not the ones of the last pass, it is drawn in its
+/// own place.
+fn ordered<R>(ui: &mut egui::Ui, order: f32, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let key = egui::Id::new(("style_order", ui.id()));
+    let pass = ui.ctx().cumulative_pass_nr();
+    let mut group = ui.ctx().data(|d| d.get_temp::<OrderGroup>(key)).unwrap_or_default();
+    if group.pass != pass {
+        group = OrderGroup { pass, last: std::mem::take(&mut group.now), now: vec![] };
+    }
+    let k = group.now.len();
+    let last = &group.last;
+    // the ones of the last pass in the order shown: place k holds `shown[k]`, and this one is in place `rank`
+    let mut shown: Vec<usize> = (0..last.len()).collect();
+    shown.sort_by(|a, b| last[*a].order.partial_cmp(&last[*b].order).unwrap_or(std::cmp::Ordering::Equal).then(a.cmp(b)));
+    let known = last.get(k).is_some_and(|m| m.order == order);
+    let rank = shown.iter().position(|i| *i == k).filter(|_| known);
+    let here = ui.cursor().min;
+    let width = ui.available_width();
+    let (r, height, top, room) = match rank {
+        Some(rank) => {
+            let room = last[shown[k]].height;
+            let place = if room > 0.0 { ui.allocate_exact_size(egui::vec2(width, room), egui::Sense::hover()).0 } else { egui::Rect::from_min_size(here, egui::vec2(width, 0.0)) };
+            // where the place of its rank begins: an earlier one is made already; a later one will be, after the places between
+            // (as tall as what they will hold) and what stood between those in the last pass
+            let y = match rank.cmp(&k) {
+                std::cmp::Ordering::Less => group.now[rank].top,
+                std::cmp::Ordering::Equal => place.top(),
+                std::cmp::Ordering::Greater => place.top() + (k..rank).map(|j| last[shown[j]].height + (last[j + 1].top - last[j].top - last[j].room)).sum::<f32>(),
+            };
+            let rect = egui::Rect::from_min_size(egui::pos2(place.left(), y), egui::vec2(width, ui.max_rect().height().max(room)));
+            let mut child = ui.new_child(egui::UiBuilder::new().max_rect(rect));
+            let r = body(&mut child);
+            let height = child.min_rect().height();
+            if (height - last[k].height).abs() > 0.5 {
+                ui.ctx().request_repaint();
+            }
+            (r, height, place.top(), room)
+        }
+        None => {
+            // as the code draws it; measured for the next pass
+            let inner = ui.scope(body);
+            ui.ctx().request_repaint();
+            (inner.inner, inner.response.rect.height(), inner.response.rect.top(), inner.response.rect.height())
+        }
+    };
+    group.now.push(Ordered { order, height, top, room });
+    ui.ctx().data_mut(|d| d.insert_temp(key, group));
+    r
+}
+
+fn scope_in<R>(ui: &mut egui::Ui, what: &str, own_title: Option<&str>, at: &'static Location<'static>, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
     let mut el = El::parse(what);
     // what it is like now, for the rules of a state (`:disabled`; a fold's `:open` and `:closed` come below or from the caller)
     if !ui.is_enabled() {
@@ -506,6 +598,49 @@ mod tests {
         // (the room after: the space-after and the gap to the next)
         assert_eq!(gap, Some((10.0, 7.0 + 4.0)));
         assert_eq!(narrow, Some(50.0));
+    }
+
+    /// The sheet's `order` shows a column's scopes in another order: each in the place of its rank, the column as tall as before,
+    /// what stands between them where it was.
+    #[test]
+    fn the_sheet_orders_the_scopes_of_a_column() {
+        let _turn = super::super::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let ctx = egui::Context::default();
+        let mut runs = vec![];
+        for text in ["", "group#a { order: 3; } group#b { order: 1; } group#c { order: 2; }"] {
+            super::super::use_text(text);
+            // (the second pass with a sheet is the settled one: the first measures)
+            for _ in 0..2 {
+                let mut tops = vec![];
+                ctx.run_ui(egui::RawInput::default(), |ui| {
+                    for (name, lines) in [("group#a", 1), ("group#b", 3), ("group#c", 2)] {
+                        tops.push(scope(ui, name, |ui| {
+                            let top = ui.cursor().top();
+                            (0..lines).for_each(|_| drop(ui.label("x")));
+                            top
+                        }));
+                        if name == "group#a" {
+                            tops.push(ui.label("between").rect.top());
+                        }
+                    }
+                    tops.push(ui.cursor().top());
+                })
+                .textures_delta
+                .clear();
+                runs.push(tops);
+            }
+        }
+        super::super::use_text(super::super::BUILT_IN);
+        let (plain, moved) = (&runs[0], &runs[3]);
+        let [a, between, b, c, end] = plain[..] else { panic!() };
+        let line = (c - b) / 3.0;
+        // (what stands between the first place and the second stays there: under the one now shown first, which is taller)
+        assert_eq!(moved[4], end, "the column is as tall as before");
+        assert!((moved[1] - between - 2.0 * line).abs() < line * 0.5, "the word between, under b's three lines: {moved:?} {plain:?}");
+        // shown b (3 lines), c (2), a (1): b where a was, c after the word between and b's place, a last
+        assert!((moved[2] - a).abs() < 0.5, "b first: {moved:?} {plain:?}");
+        assert!(moved[3] > moved[2] && moved[0] > moved[3], "then c, then a: {moved:?}");
+        assert!((end - moved[0] - line).abs() < line * 0.5, "a, one line tall, ends the column: {moved:?} {plain:?}");
     }
 
     /// A marked scope with nothing in it moves nothing (a panel's group that shows only now and then).
