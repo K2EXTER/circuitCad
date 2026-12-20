@@ -22,6 +22,14 @@ pub struct SymArt {
     pub min_hw: i32,
     #[serde(default, skip_serializing_if = "is_zero")]
     pub min_hh: i32,
+    /// Empty places after the last pin of each side (left, right, top, bottom): the pins of a side sit higher (or more to the left)
+    /// than centred, as a KiCad symbol may have them (`PinDef::gap` is the empty places before a pin).
+    #[serde(default, skip_serializing_if = "no_tail")]
+    pub tail: [u8; 4],
+}
+
+fn no_tail(v: &[u8; 4]) -> bool {
+    *v == [0; 4]
 }
 
 fn is_zero(v: &i32) -> bool {

@@ -165,7 +165,7 @@ fn drawn_symbol(p: &AscPart, sym: &crate::ltspice::Symbol) -> KicadSymbol {
         .collect();
     let value = if p.attr("Value").is_empty() { sym.value.clone() } else { p.attr("Value").to_string() };
     let name = if value.is_empty() { p.base_symbol().to_string() } else { value.clone() };
-    KicadSymbol { name, prefix: if sym.prefix.is_empty() { "U".into() } else { sym.prefix.clone() }, value, description: sym.description.clone(), datasheet: String::new(), footprint: String::new(), pins, units: 1 }
+    KicadSymbol { name, prefix: if sym.prefix.is_empty() { "U".into() } else { sym.prefix.clone() }, value, description: sym.description.clone(), datasheet: String::new(), footprint: String::new(), pins, units: 1, drawing: None }
 }
 
 /// Lay the parts out in rows and connect them by net labels. `lib` is the part library (for diodes, transistors and ICs named

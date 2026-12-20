@@ -1,5 +1,6 @@
 //! Import of KiCad library files: symbols (`.kicad_sym`) and footprints (`.kicad_mod`) become a [`PartDef`].
-//! Only the pins and pads are taken (not the drawing); the shape of the symbol is the usual box.
+//! The pins and pads are taken, and the symbol's drawing when our pin layout can put every pin where KiCad has it (`kicad_art`);
+//! otherwise the shape of the symbol is the usual box.
 
 use crate::{PartDef, PinDef};
 use pcb_core::package::{HoleSpec, PackageSpec, PadSpec};
@@ -126,9 +127,11 @@ pub struct KicadSymbol {
     /// Number of units (gates) the KiCad symbol has. Each pin keeps its unit (`PinDef::unit`, 候補 Q6): KiCad's units 1, 2 … are
     /// A, B …; the pins every unit shares (unit 0) and a unit of power pins only (the LM358's third) go to A.
     pub units: usize,
+    /// The drawing and the pins as KiCad places them (unit 1), for `to_part` to fit our layout to (`kicad_art::fit`).
+    pub drawing: Option<crate::kicad_art::Drawing>,
 }
 
-fn side_of(angle: f64) -> PinSide {
+pub(crate) fn side_of(angle: f64) -> PinSide {
     // The angle is the direction from the connection point towards the body.
     match ((angle.rem_euclid(360.0) / 90.0).round() as i64) % 4 {
         0 => PinSide::Left,
@@ -253,7 +256,15 @@ pub(crate) fn symbol_of(all: &[&Node], sym: &Node, depth: usize) -> Option<Kicad
         footprint: prop(sym, "Footprint").to_string(),
         name,
         pins,
-        units: parent_sym.map_or(units, |p| p.units),
+        drawing: match &parent_sym {
+            Some(p) => p.drawing.clone(),
+            None => Some(crate::kicad_art::Drawing {
+                raw: crate::kicad_art::graphics_sexpr(sym),
+                pins: crate::kicad_art::pins_sexpr(sym),
+                hide_names: crate::kicad_art::names_hidden(sym),
+            }),
+        },
+        units: parent_sym.as_ref().map_or(units, |p| p.units),
     })
 }
 
@@ -307,6 +318,8 @@ pub fn parse_legacy_lib(text: &str) -> Result<Vec<KicadSymbol>, String> {
     // the part being read, and its pins
     let mut cur: Option<(KicadSymbol, Vec<RawPin>)> = None;
     let mut in_draw = false;
+    // the drawing lines of the part being read
+    let mut draw: Vec<Vec<String>> = vec![];
     for line in text.lines() {
         let w = words(line);
         let Some(head) = w.first().map(String::as_str) else { continue };
@@ -325,15 +338,22 @@ pub fn parse_legacy_lib(text: &str) -> Result<Vec<KicadSymbol>, String> {
                         footprint: String::new(),
                         pins: vec![],
                         units: w[7].parse().unwrap_or(1),
+                        // DEF name ref unused offset draw_numbers draw_names …
+                        drawing: Some(crate::kicad_art::Drawing { hide_names: w[6] == "N", ..Default::default() }),
                     };
                     (sym, vec![])
                 });
+                draw.clear();
                 in_draw = false;
             }
             "DRAW" => in_draw = true,
             "ENDDRAW" => in_draw = false,
             "ENDDEF" => {
                 if let Some((mut sym, raw)) = cur.take() {
+                    if let Some(d) = sym.drawing.as_mut() {
+                        d.raw = crate::kicad_art::graphics_legacy(&draw);
+                        d.pins = crate::kicad_art::pins_legacy(&draw);
+                    }
                     sym.pins = ordered_pins(raw);
                     if !sym.pins.is_empty() {
                         out.push(sym);
@@ -341,7 +361,9 @@ pub fn parse_legacy_lib(text: &str) -> Result<Vec<KicadSymbol>, String> {
                 }
                 in_draw = false;
             }
+            _ if in_draw && head != "X" => draw.push(w),
             "X" if in_draw && w.len() >= 7 => {
+                draw.push(w.clone());
                 let Some((_, pins)) = cur.as_mut() else { continue };
                 // X name number x y length orientation ...: the orientation is the way the pin points from its connection point
                 let (Ok(x), Ok(y)) = (w[3].parse::<f64>(), w[4].parse::<f64>()) else { continue };
@@ -485,6 +507,7 @@ pub fn symbol_from_footprint(fp: KicadFootprint) -> (KicadSymbol, KicadFootprint
         footprint: fp.name.clone(),
         pins,
         units: 1,
+        drawing: None,
     };
     (sym, fp)
 }
@@ -659,6 +682,22 @@ pub fn to_part(sym: &KicadSymbol, fp: Option<&KicadFootprint>) -> Result<PartDef
         pins[0].side = Some(PinSide::Left);
         pins[1].side = Some(PinSide::Right);
     }
+    // KiCad's drawing, when our layout can put every pin where KiCad has it (a part of one unit, not drawn as R / C / L)
+    let mut symbol_art = None;
+    if let Some(d) = sym.drawing.as_ref().filter(|d| glyph.is_empty() && drawn == 0 && sym.units <= 1 && !d.raw.is_empty()) {
+        match crate::kicad_art::fit(&d.raw, &d.pins, d.hide_names) {
+            Some((art, gaps)) if d.pins.len() == pins.len() => {
+                for p in &mut pins {
+                    if let Some(k) = d.pins.iter().find(|q| q.number == p.number) {
+                        p.side = Some(k.side);
+                    }
+                    p.gap = gaps.iter().find(|g| g.0 == p.number).map_or(0, |g| g.1);
+                }
+                symbol_art = Some(art);
+            }
+            _ => notes.push("記号の絵は、ピンの並びを合わせられなかったので取り込まず、箱の形にしました。".into()),
+        }
+    }
     let (package, footprint_name) = match fp {
         Some(f) => {
             for p in &pins {
@@ -705,7 +744,7 @@ pub fn to_part(sym: &KicadSymbol, fp: Option<&KicadFootprint>) -> Result<PartDef
     }
     Ok(PartDef {
         silk: vec![],
-        symbol_art: None,
+        symbol_art,
         height: None,
         name: sym.name.clone(),
         category: "KiCad".into(),

@@ -89,7 +89,7 @@ impl PartForm {
 }
 
 /// The schematic symbol of the part, as it will be drawn on the sheet.
-pub(super) fn symbol_preview(ui: &mut egui::Ui, def: &PartDef) {
+pub(crate) fn symbol_preview(ui: &mut egui::Ui, def: &PartDef) {
     let sym = def.symbol();
     let lines = crate::schematic::symbol_lines(&sym);
     let (resp, painter) = ui.allocate_painter(Vec2::new(ui.available_width().min(370.0), 140.0), Sense::hover());

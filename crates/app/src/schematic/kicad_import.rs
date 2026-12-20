@@ -105,7 +105,7 @@ impl SchEditor {
         egui::Window::new(i18n::tr("KiCadから取り込み")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(460.0).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.label(i18n::trf!("{} ({} 個の部品)", k.file, k.syms.len()));
             let mut clicked = None;
-            ui.small(i18n::tr("ピン配置とフットプリントのパッドを取り込みます (zip なら、中の 3D モデルも)。KiCad の記号の絵とシミュレーションモデルは取り込みません (記号は箱になります)。"));
+            ui.small(i18n::tr("ピン配置とフットプリントのパッドを取り込みます (zip なら、中の 3D モデルも)。記号の絵も、ピンの並びを合わせられれば取り込みます。シミュレーションモデルは取り込みません。"));
             ui.horizontal(|ui| {
                 ui.label(i18n::tr("検索"));
                 ui.add(egui::TextEdit::singleline(&mut k.filter).hint_text(i18n::tr("例: LM358、OPAMP"))).on_hover_text(i18n::tr("名前・説明に含まれる文字で絞り込みます"));
@@ -184,6 +184,16 @@ impl SchEditor {
                     let sym = kicad::to_part(s, None).ok().map(|d| d.symbol());
                     crate::part_form::glyph_combo(ui, "kicad_glyph", &mut k.glyph, sym.as_ref());
                 });
+                // the symbol as it will be drawn: KiCad's drawing when the pins line up, else the box (or the chosen symbol)
+                if let Ok(def) = make_symbol(&k, s) {
+                    if def.symbol_art.is_some() {
+                        ui.small(i18n::tr("記号は KiCad の絵のまま取り込みます (ピンの位置も KiCad と同じ)。あとで部品の「編集…」の「③ ピン」で絵を直せます"));
+                    } else if s.drawing.as_ref().is_some_and(|d| !d.raw.is_empty()) && k.glyph.is_empty() {
+                        ui.small(i18n::tr("KiCad の絵は、ピンの並びを合わせられないので取り込まず、箱で描きます"))
+                            .on_hover_text(i18n::tr("このソフトのピンは箱の辺に 2 目盛り (2.54 mm) おきに並びます。KiCad の記号のピンが 2.54 mm の格子から外れている・同じ辺で出っ張りが違う・ユニットが複数ある、などのときは合わせられません"));
+                    }
+                    crate::part_form::symbol_preview(ui, &def);
+                }
             }
             if crate::widgets::unless(ui, (!k.sel.is_some()).then_some("先に一覧から部品を選んでください"), egui::Button::new(i18n::tr("ライブラリに追加")))
                 .on_hover_text(i18n::tr("選んだ部品を、ライブラリに保存します"))
@@ -226,11 +236,30 @@ impl SchEditor {
     }
 }
 
+/// The part's symbol for the preview (without the footprint, which may not be chosen yet).
+fn make_symbol(k: &KicadImport, s: &KicadSymbol) -> Result<part_lib::PartDef, String> {
+    let mut def = kicad::to_part(s, None)?;
+    if !k.glyph.is_empty() {
+        with_glyph(&mut def, &k.glyph);
+    }
+    Ok(def)
+}
+
+/// A chosen symbol wins over KiCad's drawing (a drawing turns the usual symbols off); the empty places it gave the pins go too.
+fn with_glyph(def: &mut part_lib::PartDef, glyph: &str) {
+    def.glyph = glyph.to_string();
+    if def.symbol_art.take().is_some() {
+        for p in &mut def.pins {
+            p.gap = 0;
+        }
+    }
+}
+
 /// The part for the chosen symbol, with the footprint and (if asked for) the STEP model, checked.
 fn make_part(k: &KicadImport, s: &KicadSymbol) -> Result<part_lib::PartDef, String> {
     let mut def = kicad::to_part(s, k.fp.as_ref())?;
     if !k.glyph.is_empty() {
-        def.glyph = k.glyph.clone();
+        with_glyph(&mut def, &k.glyph);
     }
     if let (true, Some((_, bytes))) = (k.use_step, &k.step) {
         let mesh = crate::part_form::mesh_over_pads(bytes, &def).map_err(|e| format!("3D の形 (STEP) を読めません: {e}。チェックを外せば、3D の形なしで追加できます"))?;

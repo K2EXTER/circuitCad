@@ -1338,7 +1338,16 @@ impl CustomSymbol {
             return self.unit_view().layout();
         }
         // places on a side: its pins and the empty places between them
-        let count = |s: PinSide| self.pins.iter().filter(|p| p.side == s).map(|p| 1 + p.gap as i32).sum::<i32>();
+        let tail = |s: PinSide| {
+            let k = match s {
+                PinSide::Left => 0,
+                PinSide::Right => 1,
+                PinSide::Top => 2,
+                PinSide::Bottom => 3,
+            };
+            self.art.as_ref().filter(|_| self.pins.iter().any(|p| p.side == s)).map_or(0, |a| a.tail[k] as i32)
+        };
+        let count = |s: PinSide| self.pins.iter().filter(|p| p.side == s).map(|p| 1 + p.gap as i32).sum::<i32>() + tail(s);
         let (hw, hh) = if self.is_two_lead_glyph() {
             // drawn as the basic symbol: pin tips at +-2, same as the basic C/R/L
             (0, 1)

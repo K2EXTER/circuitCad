@@ -607,6 +607,7 @@ mod hole_read;
 mod padedit;
 mod glyph_pick;
 pub use glyph_pick::glyph_combo;
+pub(crate) use preview::symbol_preview;
 mod zchart;
 mod thru;
 mod preview;

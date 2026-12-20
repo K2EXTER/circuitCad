@@ -1542,6 +1542,7 @@ pub mod elcap;
 pub mod isodcdc;
 pub mod fit;
 pub mod kicad;
+pub mod kicad_art;
 pub mod kicad_import;
 pub mod kicad_sch;
 pub mod ltspice;
