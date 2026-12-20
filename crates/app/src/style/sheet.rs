@@ -307,6 +307,72 @@ pub fn add_declaration(text: &str, close: Option<usize>, selector: &str, prop: &
     }
 }
 
+/// The shape the sheet gives a scope, as one choice (the inspector's "形"): `collapsible`, `open` and `display` together.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Shape {
+    Plain,
+    Fold,
+    FoldClosed,
+    Hidden,
+}
+
+impl Shape {
+    pub const ALL: [Shape; 4] = [Shape::Plain, Shape::Fold, Shape::FoldClosed, Shape::Hidden];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Shape::Plain => "そのまま",
+            Shape::Fold => "折りたたみ (開いて始まる)",
+            Shape::FoldClosed => "折りたたみ (閉じて始まる)",
+            Shape::Hidden => "隠す",
+        }
+    }
+
+    /// The shape in the values that apply to a scope.
+    pub fn of(applied: &HashMap<String, Applied>, tokens: &HashMap<String, String>) -> Self {
+        let get = |k: &str| applied.get(k).map(|a| resolve(&a.value, tokens).into_owned());
+        let on = |k: &str| get(k).and_then(|v| super::switch_of(&v));
+        if get("display").is_some_and(|v| v.trim() == "none") {
+            Shape::Hidden
+        } else if on("collapsible") != Some(true) {
+            Shape::Plain
+        } else if on("open") == Some(false) {
+            Shape::FoldClosed
+        } else {
+            Shape::Fold
+        }
+    }
+
+    /// What the three values are for this shape (`None`: not written).
+    fn values(self) -> [(&'static str, Option<&'static str>); 3] {
+        let (fold, open, display) = match self {
+            Shape::Plain => (None, None, None),
+            Shape::Fold => (Some("true"), None, None),
+            Shape::FoldClosed => (Some("true"), Some("false"), None),
+            Shape::Hidden => (None, None, Some("none")),
+        };
+        [("collapsible", fold), ("open", open), ("display", display)]
+    }
+}
+
+/// The text with the rule `selector { … }` giving `shape`: its `collapsible`, `open` and `display` are written, changed or taken
+/// out (the rule is made when it is not there, and goes when nothing is left in it).
+pub fn set_shape(text: &str, selector: &str, shape: Shape) -> String {
+    let mut text = text.to_string();
+    for (prop, value) in shape.values() {
+        let sheet = Sheet::parse(&text);
+        let rule = sheet.rules.iter().find(|r| r.selector.text == selector);
+        let decl = rule.and_then(|r| r.decls.iter().rev().find(|d| d.prop == prop));
+        text = match (decl, value) {
+            (Some(d), Some(v)) => set_value(&text, &d.span, v),
+            (Some(d), None) => remove_declaration(&text, &d.span),
+            (None, Some(v)) => add_declaration(&text, rule.map(|r| r.close), selector, prop, v),
+            (None, None) => continue,
+        };
+    }
+    text
+}
+
 /// The text without the declaration whose value is at `span`: `prop: value;` goes, with its line when nothing else is on it, and
 /// the whole rule when it was the rule's last (and no comment is left in it).
 pub fn remove_declaration(text: &str, span: &Range<usize>) -> String {
@@ -454,6 +520,26 @@ mod tests {
         let new_rule = add_declaration(TEXT, None, "heading.big", "font-size", "18");
         assert_eq!(Sheet::parse(&new_rule).applied(&chain("heading.big"))["font-size"].value, "18");
         assert_eq!((color_text(Color32::from_rgb(1, 2, 255)), number_text(4.50)), ("#0102ff".to_string(), "4.5".to_string()));
+    }
+
+    /// The shape as one choice: the three values are written together, read back, and gone again with the rule.
+    #[test]
+    fn a_shape_is_written_read_back_and_taken_out() {
+        let base = "card { gap: 4; }\n";
+        let chain = [El::parse("group#shops")];
+        let none = HashMap::new();
+        let shape = |t: &str| Shape::of(&Sheet::parse(t).applied(&chain), &none);
+        let mut text = base.to_string();
+        for s in [Shape::FoldClosed, Shape::Fold, Shape::Hidden, Shape::FoldClosed] {
+            text = set_shape(&text, "group#shops", s);
+            assert!(Sheet::parse(&text).errors.is_empty(), "{text}");
+            assert_eq!(shape(&text), s, "{text}");
+        }
+        assert!(!text.contains("display"), "the hiding goes when it folds: {text}");
+        // a value of another kind in the rule stays
+        let kept = set_shape(&add_declaration(&text, Sheet::parse(&text).rules.last().map(|r| r.close), "group#shops", "gap", "2"), "group#shops", Shape::Plain);
+        assert!(kept.contains("gap: 2") && !kept.contains("collapsible") && !kept.contains("open"), "{kept}");
+        assert_eq!(set_shape(&text, "group#shops", Shape::Plain).trim(), base.trim(), "nothing left: the rule goes");
     }
 
     /// A value taken out: its line goes, the others stay as written; the last one takes its rule along.

@@ -535,8 +535,33 @@ impl Inspector {
             };
         }
         let mut add = false;
+        let mut shape = None;
         // the same columns as the rows above: what, then its value
         egui::Grid::new("style_add_grid").num_columns(2).spacing(GRID_GAP).show(ui, |ui| {
+            ui.label(i18n::tr("場所"));
+            egui::ComboBox::from_id_salt("style_add_on").width(180.0).selected_text(sels.get(self.add_on).cloned().unwrap_or_default()).show_ui(ui, |ui| {
+                for (i, s) in sels.iter().enumerate() {
+                    ui.selectable_value(&mut self.add_on, i, s);
+                }
+            })
+            .response
+            .on_hover_text(i18n::tr("どこに効かせるか: この種類とクラスのもの全部、名前の付いた先祖の中だけ、いまの場所そのものだけ"));
+            ui.end_row();
+            // the shape as one choice: `collapsible`, `open` and `display` written together (a fold of the panels opens by `open` alone)
+            if chain.last().is_some_and(|e| e.kind != "section") {
+                ui.label(i18n::tr("形"));
+                let now = sheet::Shape::of(&sheet.applied(chain), &super::tokens());
+                let mut pick = now;
+                egui::ComboBox::from_id_salt("style_shape").width(180.0).selected_text(i18n::tr_dyn(now.label())).show_ui(ui, |ui| {
+                    for s in sheet::Shape::ALL {
+                        ui.selectable_value(&mut pick, s, i18n::tr_dyn(s.label()));
+                    }
+                })
+                .response
+                .on_hover_text(i18n::tr("この範囲を開け閉めできる帯に入れる・隠す。選ぶと、上の場所の行に collapsible・open・display をまとめて書きます (そのまま、で消します)。閉じた範囲や隠した範囲は画面から選べなくなるので、戻すときは「元に戻す」か、帯を開いてから選びます"));
+                shape = (pick != now).then_some(pick);
+                ui.end_row();
+            }
             ui.label(i18n::tr("名前"));
             let before = self.add_prop;
             egui::ComboBox::from_id_salt("style_add_prop").width(180.0).selected_text(prop).show_ui(ui, |ui| {
@@ -548,15 +573,6 @@ impl Inspector {
                 // another kind of value: start from its own example
                 self.add_value.clear();
             }
-            ui.end_row();
-            ui.label(i18n::tr("場所"));
-            egui::ComboBox::from_id_salt("style_add_on").width(180.0).selected_text(sels.get(self.add_on).cloned().unwrap_or_default()).show_ui(ui, |ui| {
-                for (i, s) in sels.iter().enumerate() {
-                    ui.selectable_value(&mut self.add_on, i, s);
-                }
-            })
-            .response
-            .on_hover_text(i18n::tr("どこに効かせるか: この種類とクラスのもの全部、名前の付いた先祖の中だけ、いまの場所そのものだけ"));
             ui.end_row();
             ui.label(i18n::tr("値"));
             ui.horizontal(|ui| {
@@ -574,6 +590,10 @@ impl Inspector {
             });
             ui.end_row();
         });
+        if let (Some(shape), Some(sel)) = (shape, sels.get(self.add_on)) {
+            let text = sheet::set_shape(&sheet.text, sel, shape);
+            self.write(ui.ctx(), text);
+        }
         if add && let Some(sel) = sels.get(self.add_on) {
             let close = sheet.rules.iter().find(|r| r.selector.text == *sel).map(|r| r.close);
             let text = sheet::add_declaration(&sheet.text, close, sel, prop, self.add_value.trim());
