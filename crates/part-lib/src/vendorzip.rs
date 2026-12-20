@@ -424,6 +424,8 @@ impl VendorIndex {
             todo.push("このモデルには容量と耐圧の情報がないので、値 (容量) と定格電圧は自分で入れてください".into());
         }
         let part = PartDef {
+            silk: vec![],
+            symbol_art: None,
             name: e.part_number.clone(),
             category: "コンデンサ".into(),
             description: g.description,

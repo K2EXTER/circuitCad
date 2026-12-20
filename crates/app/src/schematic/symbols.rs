@@ -173,11 +173,24 @@ impl SchEditor {
         };
         let stroke = Stroke::new(1.6, color);
         let (hw, hh) = (l.hw as f32, l.hh as f32);
-        let corners = [(-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)];
-        for i in 0..4 {
-            let (a, b) = (corners[i], corners[(i + 1) % 4]);
-            painter.line_segment([tr(a.0, a.1), tr(b.0, b.1)], stroke);
+        let art = sym.art.as_ref().filter(|_| sym.has_art());
+        if !art.is_some_and(|a| a.no_box) {
+            let corners = [(-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)];
+            for i in 0..4 {
+                let (a, b) = (corners[i], corners[(i + 1) % 4]);
+                painter.line_segment([tr(a.0, a.1), tr(b.0, b.1)], stroke);
+            }
         }
+        // the part's own drawing (`symbol_art`): its lines, and its words upright whatever the turn
+        if let Some(a) = art {
+            self.draw_shapes(painter, rect, a.lines(), pos, rot, color);
+            for (text, at, size) in a.texts() {
+                if let Some(f) = self.tier_font(painter, super::draw::Tier::Sub, size * 0.6) {
+                    painter.text(tr(at[0], at[1]), Align2::CENTER_CENTER, text, f, color);
+                }
+            }
+        }
+        let names = !art.is_some_and(|a| a.no_names);
         if let Some(g) = super::glyphs::overlay_glyph(sym) {
             self.draw_shapes(painter, rect, super::glyphs::overlay(g, &l), pos, rot, color);
         }
@@ -202,7 +215,7 @@ impl SchEditor {
             } else {
                 Align2::CENTER_BOTTOM
             };
-            if let Some(f) = &name_font {
+            if let Some(f) = name_font.as_ref().filter(|_| names) {
                 painter.text(tr(ex + inward.0 * 0.3, ey + inward.1 * 0.3), anchor, &p.name, f.clone(), color);
             }
             // pin number beside the lead

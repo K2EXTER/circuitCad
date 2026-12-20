@@ -118,6 +118,12 @@ pub(super) fn symbol_preview(ui: &mut egui::Ui, def: &PartDef) {
         painter.line_segment([to(*a), to(*b)], Stroke::new(1.6, Color32::from_rgb(120, 30, 30)));
     }
     let painter = painter.with_clip_rect(r);
+    if let Some(art) = sym.art.as_ref().filter(|_| sym.has_art()) {
+        for (text, at, size) in art.texts() {
+            painter.text(to(at), Align2::CENTER_CENTER, text, FontId::proportional((size * scale).clamp(7.0, 24.0)), Color32::from_rgb(120, 30, 30));
+        }
+    }
+    let labels = if sym.art.as_ref().is_some_and(|a| a.no_names) { vec![] } else { labels };
     for (name, p) in labels {
         // a pin at the bottom end (a transistor's E) gets its name under the lead, not over it
         // (the label point sits 0.2 above the pin tip, see `symbol_pin_labels`)

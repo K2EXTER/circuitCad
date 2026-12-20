@@ -1093,6 +1093,45 @@ fn write_fuse_basics_example() {
     std::fs::write(root.join("fuse_basics.schjson"), serde_json::to_string_pretty(&s).unwrap()).unwrap();
 }
 
+/// Generates docs/examples/drawn_symbols.schjson for the hand-drawn symbols (`sch_core::symbol_art`): a 12 V supply feeds a lamp
+/// (a 24 ohm part drawn as a circle with a cross) through the FUSE_1A fuse drawn as the JIS fuse (a long box with the line through
+/// it). Both leave out the box and the pin names; the pins are where the box would put them.
+/// `cargo test -p app write_drawn_symbols_example -- --ignored`
+#[test]
+#[ignore]
+fn write_drawn_symbols_example() {
+    use sch_core::symbol_art::{ArtShape, SymArt};
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let mut fuse = part_lib::EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<part_lib::PartDef>(t).unwrap()).find(|d| d.name == "FUSE_1A").unwrap();
+    let line = |a: [f32; 2], b: [f32; 2]| ArtShape::Line { pts: vec![a, b] };
+    fuse.symbol_art = Some(SymArt { shapes: vec![ArtShape::Rect { a: [-1.5, -0.5], b: [1.5, 0.5] }, line([-2.0, 0.0], [2.0, 0.0])], no_box: true, no_names: true, ..Default::default() });
+    let mut lamp = fuse.clone();
+    lamp.name = "LAMP_12V".into();
+    lamp.prefix = "PL".into();
+    lamp.description = "12V 0.5A の電球 (24Ω の抵抗として)".into();
+    lamp.ratings = None;
+    lamp.sim = Some(sch_core::SimModel { kind: sch_core::SimKind::Subckt, name: "LAMP_12V".into(), text: ".subckt LAMP_12V a b\nR1 a b 24\n.ends LAMP_12V".into(), pins: vec!["1".into(), "2".into()], element: String::new(), units: vec![], params: Default::default(), limits: vec![], origin: None });
+    let d = 1.5 * std::f32::consts::FRAC_1_SQRT_2;
+    lamp.symbol_art = Some(SymArt {
+        shapes: vec![ArtShape::Circle { c: [0.0, 0.0], r: 1.5 }, line([-d, -d], [d, d]), line([-d, d], [d, -d]), line([-2.0, 0.0], [-1.5, 0.0]), line([1.5, 0.0], [2.0, 0.0])],
+        no_box: true,
+        no_names: true,
+        ..Default::default()
+    });
+    let mut s = sch_core::Schematic::default();
+    let v = s.add(Kind::VSource, (0, 0), 0);
+    s.components[v].value = "12".into();
+    label(&mut s, v, "+", "SUP");
+    label(&mut s, v, "-", "GND");
+    let f = s.add_custom(fuse.symbol(), &fuse.default_value(), &fuse.footprint_name(), (20, 0), 0);
+    label(&mut s, f, "1", "SUP");
+    label(&mut s, f, "2", "LAMP");
+    let l = s.add_custom(lamp.symbol(), "LAMP_12V", &fuse.footprint_name(), (36, 6), 1);
+    label(&mut s, l, "1", "LAMP");
+    label(&mut s, l, "2", "GND");
+    std::fs::write(root.join("drawn_symbols.schjson"), serde_json::to_string_pretty(&s).unwrap()).unwrap();
+}
+
 /// Generates docs/examples/fusible_resistor.schjson: a 12 V supply (it rises at 10 ms, so that the DC point has no current) feeds
 /// three Vishay NFR25 10 ohm fusible resistors (R1, R3, R5, `part_lib::series` with `fusing`) with the loads R2 = 240 ohm (the
 /// normal load, 48 mA: 23 mW in the fusible resistor), R4 = 22 ohm (an overload: 1.4 W, over its rating but under the power it

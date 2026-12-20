@@ -189,6 +189,25 @@ pub fn extents(kind: Kind) -> (f32, f32, f32, f32) {
 }
 
 pub fn sym_extents(sym: &CustomSymbol) -> (f32, f32, f32, f32) {
+    if sym.has_art() {
+        // the box with its leads, and the drawing where it reaches farther
+        let l = sym.layout();
+        let (w, h) = ((l.hw + 2) as f32, (l.hh + 2) as f32);
+        let (mut x0, mut x1, mut y0, mut y1) = if sym.art.as_ref().is_some_and(|a| a.no_box) {
+            // no box: the pins' tips and the drawing
+            let mut b = (0f32, 0f32, 0f32, 0f32);
+            for p in &l.pins {
+                b = (b.0.min(p.tip.0 as f32), b.1.max(p.tip.0 as f32), b.2.min(p.tip.1 as f32), b.3.max(p.tip.1 as f32));
+            }
+            b
+        } else {
+            (-w, w, -h, h)
+        };
+        if let Some(b) = sym.art.as_ref().and_then(|a| a.bounds()) {
+            (x0, x1, y0, y1) = (x0.min(b.0), x1.max(b.1), y0.min(b.2), y1.max(b.3));
+        }
+        return (x0, x1, y0, y1);
+    }
     if sym.is_two_lead_glyph() {
         return (-2., 2., -1., 1.);
     }
@@ -281,6 +300,9 @@ pub fn component_shapes(c: &Component) -> Vec<Sh> {
         };
     };
     let l = sym.layout();
+    if sym.has_art() {
+        return art_body(sym, &l);
+    }
     if let Some(shapes) = body_glyph(sym).and_then(|g| body(g, &l)) {
         return shapes;
     }
@@ -310,9 +332,42 @@ pub fn component_shapes(c: &Component) -> Vec<Sh> {
     v
 }
 
+/// A part with its own drawing (`CustomSymbol::art`): the box (unless left out), the leads from the pins to the box edge, and
+/// the drawing's lines and circles. Its words are `SymArt::texts`.
+pub fn art_body(sym: &CustomSymbol, l: &crate::SymLayout) -> Vec<Sh> {
+    let art = sym.art.clone().unwrap_or_default();
+    let (hw, hh) = (l.hw as f32, l.hh as f32);
+    let mut v = if art.no_box { vec![] } else { vec![Sh::L(-hw, -hh, hw, -hh), Sh::L(hw, -hh, hw, hh), Sh::L(hw, hh, -hw, hh), Sh::L(-hw, hh, -hw, -hh)] };
+    v.extend(l.pins.iter().map(|p| Sh::L(p.tip.0 as f32, p.tip.1 as f32, p.edge.0 as f32, p.edge.1 as f32)));
+    v.extend(art.lines());
+    v
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A drawing replaces the standard glyph, keeps the pins where the box puts them, and widens the part's extent.
+    #[test]
+    fn a_drawn_symbol_keeps_its_pins_and_drops_the_glyph() {
+        use crate::symbol_art::{ArtShape, SymArt};
+        use crate::{PinSide, SymPin};
+        let pin = |n: &str, side| SymPin { number: n.into(), name: n.into(), side, sim_only: false, gap: 0, kind: None, unit: 0 };
+        let mut sym = CustomSymbol { unit: 0, name: "1N4148".into(), prefix: "D".into(), pins: vec![pin("1", PinSide::Left), pin("2", PinSide::Right)], sim: None, ratings: None, glyph: "diode".into(), shops: Default::default(), programming: vec![], companions: vec![], art: None };
+        assert_eq!(crate::glyphs::body_glyph(&sym), Some("diode"));
+        sym.art = Some(SymArt { shapes: vec![ArtShape::Circle { c: [0.0, 0.0], r: 6.0 }], no_box: true, ..Default::default() });
+        assert_eq!(crate::glyphs::body_glyph(&sym), None);
+        let l = sym.layout();
+        assert_eq!((l.hw, l.hh), (2, 2), "the box layout, not the small diode");
+        assert_eq!(l.pins[0].tip, (-4, 0));
+        let shapes = art_body(&sym, &l);
+        // two leads and the circle; no box
+        assert_eq!(shapes.len(), 3);
+        assert_eq!(sym_extents(&sym), (-6.0, 6.0, -6.0, 6.0));
+        // the least box size spreads the box (the pins stay centred on its sides)
+        sym.art.as_mut().unwrap().min_hw = 4;
+        assert_eq!(sym.layout().pins[0].tip, (-6, 0));
+    }
 
     /// Every basic part has a drawing, and its pins end on it: a lead tip of the drawing touches each pin.
     #[test]

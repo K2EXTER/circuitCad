@@ -40,6 +40,7 @@
 - `tabs` `kind` `chip` `template` `thru` `diode` 種類ごとの入力
 - `pintable` `padtable` `pin_import` ピンとパッド、`hole_read` 穴の図から読んだ穴を「絵で直す」のパッドに
 - `symedit` 記号のピン配置をドラッグで
+- `symdraw` 記号の絵を自由に描く (線・四角・円・円弧・文字。`sch_core::symbol_art`)
 - `step3d`
 - `datasheet_view` `pdf_*` データシートの窓
 - `graph_reader` グラフから点を読む

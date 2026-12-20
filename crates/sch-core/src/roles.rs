@@ -519,6 +519,7 @@ mod tests {
 
     fn part(name: &str, glyph: &str, pins: &[(&str, &str, Option<PinKind>)]) -> CustomSymbol {
         CustomSymbol {
+            art: None,
             unit: 0,
             name: name.into(),
             prefix: "U".into(),

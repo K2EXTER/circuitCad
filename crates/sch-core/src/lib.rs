@@ -35,6 +35,7 @@ pub mod firmware;
 pub mod adc_measure;
 pub mod tidy;
 pub mod symbol_shapes;
+pub mod symbol_art;
 pub mod glyphs;
 pub mod zth;
 pub use backannotate::BackAnnotation;
@@ -1173,6 +1174,9 @@ pub struct CustomSymbol {
     /// Which unit this placement draws (Q6): 0 = A. The pins keep every unit's (`SymPin::unit`); the layout shows this one's.
     #[serde(default, skip_serializing_if = "is_zero_u8")]
     pub unit: u8,
+    /// The part's own drawing (`symbol_art`): drawn instead of its standard glyph, with or without the box.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub art: Option<symbol_art::SymArt>,
 }
 
 /// A part the data sheet recommends beside this one: `kind` ("C", "R", "L") of `value` between the pin `pin` (its number) and
@@ -1249,9 +1253,15 @@ impl CustomSymbol {
 
     /// A capacitor / resistor / inductor glyph with one lead on each of the left and right.
     pub fn is_two_lead_glyph(&self) -> bool {
-        matches!(self.glyph.as_str(), "capacitor" | "electrolytic" | "resistor" | "inductor")
+        !self.has_art()
+            && matches!(self.glyph.as_str(), "capacitor" | "electrolytic" | "resistor" | "inductor")
             && self.pins.len() == 2
             && self.pins.iter().all(|p| matches!(p.side, PinSide::Left | PinSide::Right))
+    }
+
+    /// The part has its own drawing (`art`): no standard glyph, the box layout.
+    pub fn has_art(&self) -> bool {
+        self.art.as_ref().is_some_and(|a| !a.is_empty())
     }
 
     /// The standard-symbol glyph a bundled part gets, guessed from its name and pin names ("" = none).
@@ -1306,6 +1316,9 @@ impl CustomSymbol {
     /// Body half-extents of a standard symbol drawn small: diodes and batteries (two leads, left and
     /// right), crystals and transistors (left lead, top and bottom leads) take the room of a chip part.
     fn compact_size(&self) -> Option<(i32, i32)> {
+        if self.has_art() {
+            return None;
+        }
         let on = |s: PinSide| self.pins.iter().filter(|p| p.side == s).count();
         match self.glyph.as_str() {
             "diode" | "zener" | "schottky" | "tvs" | "tvs_bi" | "battery" if self.pins.len() == 2 && on(PinSide::Left) == 1 && on(PinSide::Right) == 1 => Some((0, 1)),
@@ -1332,7 +1345,8 @@ impl CustomSymbol {
         } else if let Some(size) = self.compact_size() {
             size
         } else {
-            (2.max(count(PinSide::Top).max(count(PinSide::Bottom))), 2.max(count(PinSide::Left).max(count(PinSide::Right))))
+            let (mw, mh) = self.art.as_ref().map_or((0, 0), |a| (a.min_hw, a.min_hh));
+            (2.max(mw).max(count(PinSide::Top).max(count(PinSide::Bottom))), 2.max(mh).max(count(PinSide::Left).max(count(PinSide::Right))))
         };
         let mut idx = [0i32; 4];
         let mut pins = vec![];

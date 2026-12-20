@@ -8,6 +8,10 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     if let Some(n) = a.val("--edit-part") {
         app.sch.edit_part_in_form(n);
     }
+    // --form-art <file>: a drawn symbol and hand-drawn silk (`{"symbol_art": …, "silk": […]}`, as in a part file) into the open form
+    if let Some(f) = a.val("--form-art") {
+        app.sch.form_art_from_file(f);
+    }
     if a.has("--form-shape") {
         app.sch.form_shape_from_template();
     }

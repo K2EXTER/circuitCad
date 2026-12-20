@@ -246,6 +246,7 @@ mod tests {
         let mut s = Schematic::default();
         let pin = |n: &str, side| SymPin { unit: 0, number: n.into(), name: n.into(), side, sim_only: false, gap: 0, kind: None };
         let sym = CustomSymbol {
+            art: None,
             unit: 0,
             name: "CE_TEST".into(),
             prefix: "C".into(),

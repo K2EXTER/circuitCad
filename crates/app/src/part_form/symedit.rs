@@ -73,8 +73,9 @@ impl PartForm {
     pub(super) fn symbol_layout_ui(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             ui.label(egui::RichText::new(i18n::tr("記号のピン配置")).strong());
-            crate::icons::help(ui, "回路図の記号で、ピンをどの辺のどこに出すかを、絵の上で決めます。ピンをドラッグすると、別の辺や別の順番に動きます (表の行の順番と「向き」も変わります)。ピンを右クリックすると、その前に空きを入れられます (電源ピンを信号から離す、データシートの絵に合わせる など)。ダイオードやトランジスタのような決まった形の記号は、ピンの辺が合わないと箱で描かれます");
+            crate::icons::help(ui, "回路図の記号で、ピンをどの辺のどこに出すかを、絵の上で決めます。ピンをドラッグすると、別の辺や別の順番に動きます (表の行の順番と「向き」も変わります)。ピンを右クリックすると、その前に空きを入れられます (電源ピンを信号から離す、データシートの絵に合わせる など)。ダイオードやトランジスタのような決まった形の記号は、ピンの辺が合わないと箱で描かれます。上の「線」「四角」「円」「円弧」「文字」で、記号の絵を自由に描けます (描くと決まった形の記号の代わりにその絵になります。箱とピンの名前は消せます)");
         });
+        self.sym_draw_tools(ui);
         let def = match self.to_def() {
             Ok(d) => d,
             Err(_) => {
@@ -87,8 +88,18 @@ impl PartForm {
         if lay.pins.is_empty() {
             return;
         }
-        // the extent in grid units: the box, the leads (2 units) and room for the numbers
-        let (ex, ey) = (lay.hw as f32 + 3.0, lay.hh as f32 + 3.0);
+        // the extent in grid units: the box, the leads (2 units) and room for the numbers, and the drawing (with room to draw
+        // beyond it); kept still while dragging
+        let (mut ex, mut ey) = (lay.hw as f32 + 3.0, lay.hh as f32 + 3.0);
+        if self.sym_draw.tool != symdraw::DrawTool::Pins {
+            (ex, ey) = (ex + 2.0, ey + 2.0);
+        }
+        if let Some(b) = self.sym_art.bounds() {
+            ex = ex.max(b.0.abs() + 1.5).max(b.1.abs() + 1.5);
+            ey = ey.max(b.2.abs() + 1.5).max(b.3.abs() + 1.5);
+        }
+        let dragging = ui.input(|i| i.pointer.any_down());
+        let (_, ex, _, ey) = self.sym_draw_view((0.0, ex, 0.0, ey), dragging && self.sym_draw.tool != symdraw::DrawTool::Pins);
         let w = ui.available_width().min(560.0);
         let scale = ((w - 40.0) / (2.0 * ex)).min(320.0 / (2.0 * ey)).clamp(6.0, 22.0);
         let h = 2.0 * ey * scale + 10.0;
@@ -115,7 +126,8 @@ impl PartForm {
             // is 0 wide): there only the outer part of the lead, one grid step long, is the pin's own
             let inner = if boxed { edge } else { tip + (edge - tip).normalized() * scale };
             let hit = Rect::from_two_pos(tip, inner).expand(scale * 0.7);
-            let resp = ui.interact(hit, ui.id().with(("sym_pin", i)), Sense::click_and_drag());
+            let pins_tool = self.sym_draw.tool == symdraw::DrawTool::Pins;
+            let resp = ui.interact(hit, ui.id().with(("sym_pin", i)), if pins_tool { Sense::click_and_drag() } else { Sense::hover() });
             let hot = resp.hovered() || resp.dragged();
             if boxed || hot {
                 painter.line_segment([tip, inner], Stroke::new(if hot { 3.0 } else { 1.6 }, if hot { crate::theme::ACCENT } else { ink }));
@@ -127,7 +139,9 @@ impl PartForm {
                 PinSide::Top => (edge + Vec2::new(0.0, 4.0), Align2::CENTER_TOP, Align2::LEFT_CENTER),
                 PinSide::Bottom => (edge - Vec2::new(0.0, 4.0), Align2::CENTER_BOTTOM, Align2::LEFT_CENTER),
             };
-            if boxed {
+            if sym.art.as_ref().is_some_and(|a| a.no_names) {
+                // the names are left out of a drawn symbol
+            } else if boxed {
                 painter.text(name_at, name_align, &p.name, font.clone(), Color32::from_gray(40));
             } else {
                 let (at, align) = match p.side {
@@ -151,6 +165,9 @@ impl PartForm {
                 let (side, before) = drop_at(&lay, &p.number, from(q));
                 moved = Some((p.number.clone(), side, before));
             }
+            if !pins_tool {
+                continue;
+            }
             let resp = resp.on_hover_text(i18n::trf!("ピン {} ({}): ドラッグで別の辺・順番へ。右クリックで前に空きを入れます", p.number, p.name));
             resp.context_menu(|ui| {
                 if ui.button(i18n::tr("この前に空きを1つ入れる")).on_hover_text(i18n::tr("同じ辺で、このピンの前 (左右の辺なら上、上下の辺なら左) に、ピン1本分の空きを入れます")).clicked() {
@@ -163,6 +180,10 @@ impl PartForm {
                 }
             });
         }
+        if let Some(art) = &sym.art {
+            symdraw::draw_texts(&painter, art, &to, scale, ink);
+        }
+        self.sym_draw_canvas(ui, rect, &to, &from, scale);
         let mut rows = rows_of(&self.pins_text);
         let before = rows.clone();
         if let Some((number, side, at)) = moved {
@@ -176,7 +197,11 @@ impl PartForm {
             }
         }
         ui.horizontal_wrapped(|ui| {
-            ui.small(i18n::tr("ピンをドラッグで動かす・右クリックで空き"));
+            if self.sym_draw.tool == symdraw::DrawTool::Pins {
+                ui.small(i18n::tr("ピンをドラッグで動かす・右クリックで空き"));
+            } else {
+                ui.small(i18n::tr("絵の上でドラッグして描く・選ぶ (Esc で「選ぶ」、Delete で消す)"));
+            }
             let custom = rows.iter().any(|r| !r.side.is_empty() || r.gap > 0);
             if crate::widgets::unless(ui, (!custom).then_some("いまは自動の配置です"), egui::Button::new(i18n::tr("自動の配置に戻す")).small()).on_hover_text(i18n::tr("向きと空きを全部消して、自動の配置 (前半が左、後半が右) に戻します。ピンの行の順番はそのままです")).clicked() {
                 for r in rows.iter_mut() {
@@ -187,6 +212,9 @@ impl PartForm {
         });
         if rows != before {
             self.pins_text = text_of(&rows);
+        }
+        if self.sym_draw.tool != symdraw::DrawTool::Pins || !self.sym_art.is_empty() {
+            self.sym_draw_fields(ui);
         }
     }
 }

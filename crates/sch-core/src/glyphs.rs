@@ -16,6 +16,10 @@ pub fn body_glyph(sym: &CustomSymbol) -> Option<&'static str> {
         "diode", "zener", "schottky", "npn", "pnp", "nmos", "pmos", "njf", "pjf", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "led", "tvs", "tvs_bi", "ac3p", "crystal", "comparator", "motor", "buzzer",
         "switch_push", "switch_spdt", "switch_dpdt", "switch_4pdt", "bridge", "cmchoke", "triac",
     ];
+    // a part with its own drawing has no standard body
+    if sym.has_art() {
+        return None;
+    }
     if let Some(g) = KNOWN.iter().find(|g| **g == sym.glyph) {
         return Some(g);
     }
@@ -31,6 +35,9 @@ pub fn body_glyph(sym: &CustomSymbol) -> Option<&'static str> {
 /// a gate IC, the DC mark of a regulator. The glyph of the part when it names one, else a guess like `body_glyph`.
 pub fn overlay_glyph(sym: &CustomSymbol) -> Option<&'static str> {
     const KNOWN: [&str; 13] = ["regulator", "gate_and", "gate_or", "gate_not", "gate_nand", "gate_nor", "gate_xor", "gate_schmitt", "gate_buffer", "ff_d", "counter", "shift_reg", "seg7"];
+    if sym.has_art() {
+        return None;
+    }
     let g = if sym.glyph.is_empty() { sym.inferred_glyph() } else { sym.glyph.as_str() };
     KNOWN.iter().find(|k| **k == g).copied()
 }
@@ -727,6 +734,10 @@ pub fn symbol_lines(sym: &CustomSymbol) -> Vec<([f32; 2], [f32; 2])> {
             _ => crate::Kind::Inductor,
         };
         add(symbol(kind));
+        return out;
+    }
+    if sym.has_art() {
+        add(crate::symbol_shapes::art_body(sym, &l));
         return out;
     }
     let (hw, hh) = (l.hw as f32, l.hh as f32);

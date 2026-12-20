@@ -41,6 +41,7 @@ fn default_text_height() -> f64 {
 /// Gap between a measured point and the start of its extension line, and how far the extension line runs past the dimension line.
 const GAP: f64 = 0.5;
 const PAST: f64 = 1.0;
+/// The arrow heads' length for the default text height: they grow and shrink with the text (a footprint's small dimensions).
 const ARROW: f64 = 1.0;
 
 /// What a dimension is drawn of: the straight lines (extension lines, dimension line, arrow heads) and the text.
@@ -96,14 +97,15 @@ impl Dimension {
         }
         // arrow heads pointing out to the extension lines (inwards when the length is too short to hold them)
         let sign = if t >= 0.0 { 1.0 } else { -1.0 };
-        let inside = t.abs() >= 2.5 * ARROW;
+        let arrow = ARROW * self.text_height / default_text_height();
+        let inside = t.abs() >= 2.5 * arrow;
         for (tip, out) in [(pa, -sign), (pb, sign)] {
             let back = if inside { -out } else { out };
             for turn in [0.35f64, -0.35] {
                 let (c, s) = (turn.cos(), turn.sin());
                 let (bx, by) = (ux * back, uy * back);
                 let (rx, ry) = (bx * c - by * s, bx * s + by * c);
-                lines.push([tip, Point::new(tip.x + rx * ARROW, tip.y + ry * ARROW)]);
+                lines.push([tip, Point::new(tip.x + rx * arrow, tip.y + ry * arrow)]);
             }
         }
         // the text sits beside the middle of the dimension line, on the side away from the measured points, upright

@@ -104,6 +104,35 @@ pub struct PartDef {
     /// pages (候補 Q9), to check the part against a newer edition.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sheet: Option<SheetRecord>,
+    /// The symbol as drawn in the part form (`sch_core::symbol_art`): lines, circles and words instead of the standard glyph.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub symbol_art: Option<sch_core::symbol_art::SymArt>,
+    /// Lines and circles drawn on the silkscreen by hand (mm, the footprint's frame, +y up), besides the body's outline.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub silk: Vec<SilkShape>,
+}
+
+/// One piece of the silkscreen drawn by hand (`PartDef::silk`), in mm around the footprint's origin, +y up like the pads: an open
+/// line, or a closed shape of corners and arcs (`pcb_core::shape::Shape`, the same as a pour's, edited the same way).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "lowercase")]
+pub enum SilkShape {
+    Line { a: [f64; 2], b: [f64; 2] },
+    Shape { shape: pcb_core::shape::Shape },
+}
+
+impl SilkShape {
+    /// The piece as the footprint's silk lines (a shape closed, its arcs as short lines).
+    pub fn fp_lines(&self) -> Vec<pcb_core::footprints::FpLine> {
+        use pcb_core::{footprints::FpLine, Point};
+        match self {
+            SilkShape::Line { a, b } => vec![FpLine { a: Point::new(a[0], a[1]), b: Point::new(b[0], b[1]) }],
+            SilkShape::Shape { shape } => {
+                let pts = shape.flatten();
+                (0..pts.len()).map(|i| FpLine { a: pts[i], b: pts[(i + 1) % pts.len()] }).collect()
+            }
+        }
+    }
 }
 
 /// Which data sheet a part was made from (`PartDef::sheet`).
@@ -200,6 +229,7 @@ impl PartDef {
             programming: self.programming.clone(),
             companions: self.companions.clone(),
             unit: 0,
+            art: self.symbol_art.clone().filter(|a| !a.is_empty()),
         }
     }
 
@@ -230,6 +260,7 @@ impl PartDef {
             fp.silk = pcb_core::body::body_lines(b, &fp.pads);
             fp.body = Some(b.clone());
         }
+        fp.silk.extend(self.silk.iter().flat_map(|s| s.fp_lines()));
         Ok(fp)
     }
 

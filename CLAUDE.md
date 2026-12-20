@@ -20,7 +20,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 
 | クレート | 役割 |
 |---|---|
-| `sch-core` | 回路図モデル(`Schematic`/`Component`/`Wire`/`Label`/`Kind`)、ネット抽出と ERC `netlist.rs`(指摘は `Problem{message,at,hint,severity}`、hintに原因と直し方)、SPICE出力 `spice.rs`・`ngspice.rs`、階層 `hierarchy.rs`、設計レビュー `review.rs`、部品の役割 `roles.rs`、複数の基板 `system.rs`、ハーネス `harness.rs`、試作 (`breadboard.rs`・`stripboard/`・`perfboard/`・`mount.rs`・`build_order.rs`)、ファーム (`pindefs.rs`・`firmware.rs`)、記号 `symbol_shapes.rs`・`glyphs.rs`、整える `tidy.rs`、電流の点 `flow.rs`、接点 `contact.rs`。ファイルごとの一覧は `docs/code-notes/crates.md` の「ファイルの地図」 |
+| `sch-core` | 回路図モデル(`Schematic`/`Component`/`Wire`/`Label`/`Kind`)、ネット抽出と ERC `netlist.rs`(指摘は `Problem{message,at,hint,severity}`、hintに原因と直し方)、SPICE出力 `spice.rs`・`ngspice.rs`、階層 `hierarchy.rs`、設計レビュー `review.rs`、部品の役割 `roles.rs`、複数の基板 `system.rs`、ハーネス `harness.rs`、試作 (`breadboard.rs`・`stripboard/`・`perfboard/`・`mount.rs`・`build_order.rs`)、ファーム (`pindefs.rs`・`firmware.rs`)、記号 `symbol_shapes.rs`・`glyphs.rs`・自分で描いた絵 `symbol_art.rs`、整える `tidy.rs`、電流の点 `flow.rs`、接点 `contact.rs`。ファイルごとの一覧は `docs/code-notes/crates.md` の「ファイルの地図」 |
 | `sim-core` | GUI非依存のシミュレータ。`from_schematic.rs` で回路図→`Circuit` |
 | `design-spec` | 設計の要件の表の型(`DesignSpec`)。回路図 `Schematic.requirements` と基板 `Board.place_groups`/`keep_apart` が共有 |
 | `pcb-core` | 基板モデル `model.rs`、DRC、ラッツネスト、自動配線、Gerber/Excellon/BOM出力 |
@@ -62,7 +62,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 |---|---|
 | `main.rs` / `toolbar.rs` / `prefs.rs` / `settings_window.rs` / `icons.rs` | `App`・メニュー / 上の列 (保存・元に戻す・全体・▶ 計算) / 設定の保存 / 設定の窓 / ツールのアイコン |
 | `args/` `files.rs` `autosave.rs` `session.rs` `screenshot.rs` `startup.rs` `tips.rs` | 起動引数 / 保存・未保存の確認 / 自動保存と復旧 / 前回のファイルとタブを開き直す / 画面保存 / クラッシュログ・フォント / 豆知識 `TIPS` |
-| `plot.rs` `logic_plot.rs` / `part_form/` | 波形描画・デジタル表示 (High/Low の帯とバス) / 部品作成フォーム(`parse` 入力→部品、種類ごとの入力 `tabs` `kind` `chip` `template` `thru` `diode`、ピンとパッド `pintable` `padtable` `pin_import` `symedit` `hole_read`、データシートの窓 `datasheet_view` `pdf_*`・グラフ `graph_reader`、表やグラフから作る `mosfet` `bjt` `darlington` `opto` `table_fill` `reg_fill` `linear` `refldo` `buck_form` `logic` `elcap_lineup` `coil_lineup` `emi_form`、下書き `draft` `drawing_pick`、定格 `checklist` `ratings`、ほか `step3d` `trial` `vendor` `zchart` `preview`。ファイルごとの説明は `docs/code-notes/app/files.md` の「部品作成フォーム」、詳しくは `app/partform.md`) |
+| `plot.rs` `logic_plot.rs` / `part_form/` | 波形描画・デジタル表示 (High/Low の帯とバス) / 部品作成フォーム(`parse` 入力→部品、種類ごとの入力 `tabs` `kind` `chip` `template` `thru` `diode`、ピンとパッド `pintable` `padtable` `pin_import` `symedit` `symdraw` `padedit` `hole_read`、データシートの窓 `datasheet_view` `pdf_*`・グラフ `graph_reader`、表やグラフから作る `mosfet` `bjt` `darlington` `opto` `table_fill` `reg_fill` `linear` `refldo` `buck_form` `logic` `elcap_lineup` `coil_lineup` `emi_form`、下書き `draft` `drawing_pick`、定格 `checklist` `ratings`、ほか `step3d` `trial` `vendor` `zchart` `preview`。ファイルごとの説明は `docs/code-notes/app/files.md` の「部品作成フォーム」、詳しくは `app/partform.md`) |
 | `glossary.rs` | 用語集(`TERMS` に語を足す) |
 | `notes_ui.rs` | 付箋 (レビューのコメント、U6): 図の上の番号の印と一覧・返事・解決済みの窓。回路図と基板が共有 (`design_spec::Note`) |
 | `multiboard.rs` | 複数の基板 (E5): プロジェクトの基板の切り替え・足す・外す、「基板どうしのつなぎ」の窓(`project.rs` の `System`、形式 2) |

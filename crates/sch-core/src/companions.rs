@@ -134,6 +134,7 @@ mod tests {
         let pin = |n: &str, name: &str, side| SymPin { unit: 0, number: n.into(), name: name.into(), side, sim_only: false, gap: 0, kind: None };
         let c = |name: &str, value: &str, pin: &str| Companion { name: name.into(), kind: "C".into(), value: value.into(), pin: pin.into(), to: "GND".into(), note: String::new() };
         CustomSymbol {
+            art: None,
             unit: 0,
             name: "REG".into(),
             prefix: "U".into(),

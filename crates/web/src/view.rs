@@ -317,7 +317,14 @@ fn draw_part(painter: &egui::Painter, c: &Component, s: f32, origin: Vec2, strok
     if let Some(sym) = &c.custom {
         let boxed = body_glyph(sym).and_then(|g| body(g, &sym.layout())).is_none() && !sym.is_two_lead_glyph();
         // the names inside the box and the numbers beside the leads, as the app writes them; only when they can be read
-        if boxed && s >= 7.0 {
+        // the part's own drawing: its words, upright
+        if let Some(art) = sym.art.as_ref().filter(|_| sym.has_art() && s >= 5.0) {
+            for (text, p, size) in art.texts() {
+                painter.text(at(p[0], p[1]), Align2::CENTER_CENTER, text, FontId::proportional((s * size * 0.8).clamp(7.0, 28.0)), stroke.color);
+            }
+        }
+        let names = !sym.art.as_ref().is_some_and(|a| sym.has_art() && a.no_names);
+        if boxed && names && s >= 7.0 {
             let (name_font, number_font) = (FontId::proportional((s * 0.55).clamp(8.0, 14.0)), FontId::proportional((s * 0.45).clamp(7.0, 12.0)));
             for p in &sym.layout().pins {
                 let (tx, ty, ex, ey) = (p.tip.0 as f32, p.tip.1 as f32, p.edge.0 as f32, p.edge.1 as f32);

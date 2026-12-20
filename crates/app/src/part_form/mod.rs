@@ -362,6 +362,12 @@ pub struct PartForm {
     pub pad_edit: Option<padedit::PadEdit>,
     /// Why the pads could not be taken into the picture editor.
     pub pad_edit_error: Option<String>,
+    /// The symbol as drawn on the pin tab (`symdraw.rs`): saved as `PartDef::symbol_art` when not empty.
+    pub sym_art: sch_core::symbol_art::SymArt,
+    /// The drawing tools' state (the tool, the picked pieces, undo).
+    pub sym_draw: symdraw::SymDraw,
+    /// The silkscreen drawn by hand (`padedit.rs`), saved as `PartDef::silk`.
+    pub silk: Vec<part_lib::SilkShape>,
 }
 
 impl Default for PartForm {
@@ -551,6 +557,9 @@ impl Default for PartForm {
             hole_read: Default::default(),
             pad_edit: None,
             pad_edit_error: None,
+            sym_art: Default::default(),
+            sym_draw: Default::default(),
+            silk: vec![],
         }
     }
 }
@@ -591,6 +600,8 @@ mod diode;
 mod edit;
 mod pintable;
 mod symedit;
+mod symdraw;
+pub use symdraw::DrawTool;
 mod padtable;
 mod hole_read;
 mod padedit;

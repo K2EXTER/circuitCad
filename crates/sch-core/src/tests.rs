@@ -244,6 +244,7 @@ fn spice_keeps_nets_apart_that_spell_the_same() {
 fn opamp() -> CustomSymbol {
     let pin = |n: &str, name: &str, side| SymPin { unit: 0, number: n.into(), name: name.into(), side, sim_only: false, gap: 0, kind: None };
     CustomSymbol {
+        art: None,
         unit: 0,
         ratings: None,
         shops: Default::default(),
@@ -550,6 +551,7 @@ fn labels_that_differ_only_in_case_are_a_warning() {
 fn ic_power_pin_behind_a_series_mosfet_counts_as_supplied() {
     let pin = |n: &str, name: &str, side| SymPin { unit: 0, number: n.into(), name: name.into(), side, sim_only: false, gap: 0, kind: None };
     let fet = CustomSymbol {
+        art: None,
         unit: 0,
         ratings: None,
         shops: Default::default(),
@@ -614,6 +616,7 @@ fn ic_power_pins_must_reach_a_supply_but_a_regulator_output_counts() {
 fn ic_power_pin_behind_a_library_coil_from_a_module_output_counts_as_supplied() {
     let pin = |n: &str, name: &str, side, kind| SymPin { unit: 0, number: n.into(), name: name.into(), side, sim_only: false, gap: 0, kind };
     let sym = |name: &str, prefix: &str, glyph: &str, pins| CustomSymbol {
+        art: None,
         unit: 0,
         ratings: None,
         shops: Default::default(),
@@ -744,6 +747,7 @@ fn old_two_lead_glyph_sheet_gets_short_leads() {
     // a version-0 sheet: electrolytic cap at (10,10) whose pins used to sit at +-4, wires on them
     let pin = |n: &str, side| SymPin { unit: 0, number: n.into(), name: n.into(), side, sim_only: false, gap: 0, kind: None };
     let sym = CustomSymbol {
+        art: None,
         unit: 0,
         name: "CE".into(),
         prefix: "C".into(),
@@ -965,7 +969,7 @@ fn a_part_numbers_of_its_own_win_over_those_of_its_library_part_and_are_not_writ
     let old = serde_json::to_string(&Component { shops: Default::default(), ..c.clone() }).unwrap();
     assert!(serde_json::from_str::<Component>(&old).is_ok());
     // a blank number takes the library part's number away
-    let mut sym = CustomSymbol { unit: 0, name: "X".into(), prefix: "R".into(), pins: vec![], sim: None, ratings: None, shops: Default::default(), programming: vec![], glyph: String::new(), companions: vec![] };
+    let mut sym = CustomSymbol { art: None, unit: 0, name: "X".into(), prefix: "R".into(), pins: vec![], sim: None, ratings: None, shops: Default::default(), programming: vec![], glyph: String::new(), companions: vec![] };
     sym.shops.insert("lcsc".into(), "C1".into());
     sym.shops.insert("digikey".into(), "X".into());
     c.custom = Some(sym);

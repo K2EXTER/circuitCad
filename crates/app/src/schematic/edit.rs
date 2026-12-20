@@ -23,6 +23,28 @@ impl SchEditor {
         }
     }
 
+    /// `--form-art <file>`: the drawn symbol and the hand-drawn silk of a part file (or of a file with only those two) into the
+    /// open form, with the drawing's picking tool on (for a screenshot).
+    pub fn form_art_from_file(&mut self, path: &str) {
+        let Some(f) = self.form.as_mut() else { return };
+        let read = std::fs::read_to_string(path).map_err(|e| e.to_string()).and_then(|t| serde_json::from_str::<serde_json::Value>(&t).map_err(|e| e.to_string()));
+        let read = read.and_then(|v| {
+            let art = v.get("symbol_art").cloned().map(serde_json::from_value::<sch_core::symbol_art::SymArt>).transpose().map_err(|e| e.to_string())?;
+            let silk = v.get("silk").cloned().map(serde_json::from_value::<Vec<part_lib::SilkShape>>).transpose().map_err(|e| e.to_string())?;
+            Ok((art, silk))
+        });
+        match read {
+            Ok((art, silk)) => {
+                f.sym_art = art.unwrap_or_default();
+                f.sym_draw.tool = crate::part_form::DrawTool::Select;
+                // the first piece picked, its corners shown
+                f.sym_draw.sel = if f.sym_art.shapes.is_empty() { vec![] } else { vec![0] };
+                f.silk = silk.unwrap_or_default();
+            }
+            Err(e) => eprintln!("--form-art {path}: {e}"),
+        }
+    }
+
     /// Shows a template of the open form's "かんたん作成" (`--form-template <id>`, an id of `tabs.rs` `TEMPLATES`).
     pub fn set_form_template(&mut self, id: &str) {
         if let Some(f) = self.form.as_mut() {
