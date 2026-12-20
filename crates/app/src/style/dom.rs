@@ -85,20 +85,35 @@ pub fn chain(ui: &egui::Ui) -> Vec<El> {
 /// `background` draws a frame around it.
 #[track_caller]
 pub fn scope<R>(ui: &mut egui::Ui, what: &str, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
-    scope_at(ui, what, None, Location::caller(), body)
+    scope_at(ui, what, None, None, Location::caller(), body)
 }
 
 /// `scope` for a part that has a title of its own: the band says it when the sheet folds the scope without a `title`.
 #[track_caller]
 pub fn scope_titled<R>(ui: &mut egui::Ui, what: &str, title: &str, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
-    scope_at(ui, what, Some(title), Location::caller(), body)
+    scope_at(ui, what, Some(title), None, Location::caller(), body)
 }
 
-fn scope_at<R>(ui: &mut egui::Ui, what: &str, own_title: Option<&str>, at: &'static Location<'static>, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
+/// `scope_titled` with what the part is for: the band's hover says it when the sheet folds the scope.
+#[track_caller]
+pub fn scope_explained<R>(ui: &mut egui::Ui, what: &str, title: &str, hint: &str, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    scope_at(ui, what, Some(title), Some(hint), Location::caller(), body)
+}
+
+/// Would the sheet fold the scope `what` put here (`collapsible: true`)? To ask before the scope: inside a fold the innermost
+/// element is the fold's own body (`section`), not the scope.
+pub fn folds(ui: &egui::Ui, what: &str) -> bool {
+    let mut chain = chain(ui);
+    chain.push(El::parse(what));
+    let applied = super::sheet().applied(&chain);
+    applied.get("collapsible").and_then(|a| super::switch_of(&super::sheet::resolve(&a.value, &super::tokens()))).unwrap_or(false)
+}
+
+fn scope_at<R>(ui: &mut egui::Ui, what: &str, own_title: Option<&str>, own_hint: Option<&str>, at: &'static Location<'static>, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
     // `order: N` in the sheet: drawn in the place of another of its parent's ordered scopes (`ordered`)
     match order_of(ui, what) {
-        Some(order) => ordered(ui, order, |ui| scope_in(ui, what, own_title, at, body)),
-        None => scope_in(ui, what, own_title, at, body),
+        Some(order) => ordered(ui, order, |ui| scope_in(ui, what, own_title, own_hint, at, body)),
+        None => scope_in(ui, what, own_title, own_hint, at, body),
     }
 }
 
@@ -186,7 +201,7 @@ fn ordered<R>(ui: &mut egui::Ui, order: f32, body: impl FnOnce(&mut egui::Ui) ->
     r
 }
 
-fn scope_in<R>(ui: &mut egui::Ui, what: &str, own_title: Option<&str>, at: &'static Location<'static>, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
+fn scope_in<R>(ui: &mut egui::Ui, what: &str, own_title: Option<&str>, own_hint: Option<&str>, at: &'static Location<'static>, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
     let mut el = El::parse(what);
     // what it is like now, for the rules of a state (`:disabled`; a fold's `:open` and `:closed` come below or from the caller)
     if !ui.is_enabled() {
@@ -260,7 +275,7 @@ fn scope_in<R>(ui: &mut egui::Ui, what: &str, own_title: Option<&str>, at: &'sta
         }
         // in a band that opens and closes (the same as the panels' folds); while closed the contents run unseen
         let mut body = Some(body);
-        let hint = "見た目の表 (ui.css) で開け閉めできるようにした所です";
+        let hint = own_hint.unwrap_or("見た目の表 (ui.css) で開け閉めできるようにした所です");
         let shown = crate::widgets::section_band(ui, fold_id, open, &title, hint, None, false, |ui| framed(ui, Box::new(body.take().expect("once"))));
         match shown {
             Some(r) => r,
@@ -435,6 +450,27 @@ mod tests {
         assert_eq!(chain_text(&seen), "panel#left button.primary");
         assert_eq!(fill, Some(egui::Color32::from_rgb(0x12, 0x34, 0x56)));
         assert!(nodes.iter().any(|n| chain_text(&n.chain) == "panel#left button.primary" && n.at.file().ends_with("dom.rs")), "{nodes:?}");
+    }
+
+    /// Whether the sheet folds a scope is asked before it: inside the open fold the innermost element is the fold's body
+    /// (`section`), so the scope's own `collapsible` is not seen from there (the props' groups drew their title twice).
+    #[test]
+    fn a_fold_is_known_before_the_scope() {
+        let _turn = super::super::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        super::super::use_text("band#props group#shops { collapsible: true; open: true; }");
+        let ctx = egui::Context::default();
+        let mut got = vec![];
+        ctx.run_ui(egui::RawInput::default(), |ui| {
+            got.push(folds(ui, "group#shops"));
+            scope(ui, "band#props", |ui| {
+                got.push(folds(ui, "group#shops"));
+                got.push(folds(ui, "group#nc"));
+                scope_explained(ui, "group#shops", "T", "tip", |ui| got.push(own_value(ui, "collapsible").is_some()));
+            });
+        })
+        .textures_delta
+        .clear();
+        assert_eq!(got, vec![false, true, false, false]);
     }
 
     /// The sheet changes the shape: a scope hidden (its contents unseen, taking no room), folded in a band (closed to begin with),

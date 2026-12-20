@@ -645,8 +645,10 @@ fn advice_verdict(c: &Component, ratings: Option<&sch_core::PartRatings>, dc: Op
 /// band carries the title and the heading is left out.
 #[track_caller]
 fn part_group<R>(ui: &mut egui::Ui, name: &str, title: &str, tip: &str, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
-    crate::style::dom::scope_titled(ui, &format!("group#{name}"), title, |ui| {
-        let folded = crate::style::dom::own_value(ui, "collapsible").and_then(|v| crate::style::switch_of(&v)).unwrap_or(false);
+    let what = format!("group#{name}");
+    // folded by the sheet: the band says the title and its hover the tip, so not again inside
+    let folded = crate::style::dom::folds(ui, &what);
+    crate::style::dom::scope_explained(ui, &what, title, tip, |ui| {
         if !folded {
             ui.add_space(crate::theme::SPACE_S);
             ui.horizontal(|ui| {
