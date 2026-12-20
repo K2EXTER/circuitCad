@@ -5,6 +5,11 @@
 //! apply with each value, and changes a value in place in the file (`sheet::set_value`), or adds one (`sheet::add_declaration`). The
 //! tab 「画面全体」 edits the tokens (`:root`). A change is written and put in use at once (`save_text`).
 //!
+//! The window is laid out as an editor's side bar (2026-12-20): 「アウトライン」 (the marked scopes as a tree, `tree`; a row picks its
+//! scope), 「選んだもの」 (where it is, the code line, the gaps), then 「プロパティ」: every value the sheet can give, by kind
+//! (`GROUPS`), with the value in effect and where it comes from. Changing one writes it: in the rule that gives it, or as a new
+//! value in the rule chosen under 「書く先」. 「値を探す」 narrows the properties; 「当てはまる行」 lists the rules as the sheet has them.
+//!
 //! Ctrl+Shift+X picks what is under the pointer without the picking cover, so a hover text shown there can be picked too (its
 //! words changed). A window is named after its title (`window#設定`, `sheet::window_id`): the titles are read with the widgets.
 //! The changes of the sheet made here can be undone and redone (↶ ↷, Ctrl+Z / Ctrl+Y with the pointer on the window).
@@ -38,9 +43,11 @@ pub struct Inspector {
     /// AccessKit was turned on by the inspector (and was off before: turned off again when it closes).
     accesskit: Option<bool>,
     /// The new declaration: which property, on which selector (an index into `selectors`), with what value.
-    add_prop: usize,
     add_on: usize,
-    add_value: String,
+    /// 「値を探す」: the words the properties are narrowed to.
+    filter: String,
+    /// The picked one the outline last opened its way to (opened once for each pick, then left to the user).
+    revealed: Option<String>,
     /// Raw texts being typed (key: the declaration's place), written when the field is left.
     typing: Option<(String, String)>,
     /// `--inspect SELECTOR`: pick the first scope whose chain ends so, once one is drawn.
@@ -163,28 +170,105 @@ fn picked_scope(n: &dom::Node) -> Picked {
     Picked { chain: n.chain.clone(), rules: n.chain.clone(), at: place(n.at), widget: None, text: None, scope: Some((n.rect, n.layer, n.spacing)), now: n.now.clone() }
 }
 
-/// The marked scope that is the first `len` elements of `chain`, around `inside` (several may be drawn with the same chain: the
-/// one the picked place is in).
-fn ancestor_node<'a>(nodes: &'a [dom::Node], chain: &[El], len: usize, inside: Option<egui::Rect>) -> Option<&'a dom::Node> {
-    let same = |n: &&dom::Node| n.chain.len() == len && n.chain.iter().zip(chain).all(|(a, b)| a.plain() == b.plain());
-    let around = |n: &&dom::Node| inside.is_none_or(|r| n.rect.expand(0.5).contains_rect(r));
-    nodes.iter().filter(same).find(around).or_else(|| nodes.iter().find(same))
+/// The scopes as a tree: for each, the scope it is directly in (none for the outermost). One is in another when that one's chain
+/// begins its own, on the same layer, around it on the screen; of several, the nearest (the longest chain, then the smallest).
+fn tree(nodes: &[dom::Node]) -> Vec<Option<usize>> {
+    let keys: Vec<Vec<String>> = nodes.iter().map(|n| n.chain.iter().map(El::plain).collect()).collect();
+    (0..nodes.len())
+        .map(|i| {
+            (0..nodes.len())
+                .filter(|j| *j != i && nodes[*j].layer == nodes[i].layer && keys[*j].len() < keys[i].len() && keys[i].starts_with(&keys[*j]) && nodes[*j].rect.expand(0.5).contains_rect(nodes[i].rect))
+                .max_by(|a, b| keys[*a].len().cmp(&keys[*b].len()).then(nodes[*b].rect.area().total_cmp(&nodes[*a].rect.area())))
+        })
+        .collect()
 }
 
-/// The marked scopes directly in the scope `chain` drawn at `rect` (no other marked one between), in the order they were drawn
-/// on the screen: top to bottom, left to right.
-fn child_nodes<'a>(nodes: &'a [dom::Node], chain: &[El], rect: egui::Rect) -> Vec<&'a dom::Node> {
-    let mut out: Vec<&dom::Node> = nodes
-        .iter()
-        .filter(|n| {
-            n.chain.len() > chain.len()
-                && n.chain.iter().zip(chain).all(|(a, b)| a.plain() == b.plain())
-                && n.chain[chain.len()..n.chain.len() - 1].iter().all(|e| !e.marked)
-                && rect.expand(0.5).contains_rect(n.rect)
-        })
-        .collect();
-    out.sort_by(|a, b| (a.rect.top(), a.rect.left()).partial_cmp(&(b.rect.top(), b.rect.left())).unwrap_or(std::cmp::Ordering::Equal));
-    out
+/// What the outline was asked: the scope to pick, the one to show on the screen.
+#[derive(Default)]
+struct OutlineOut {
+    pick: Option<usize>,
+    hover: Option<egui::Rect>,
+}
+
+/// The outline's rows (`Inspector::outline`).
+struct Outline<'a> {
+    nodes: &'a [dom::Node],
+    parents: &'a [Option<usize>],
+    kids: &'a [Vec<usize>],
+    ids: &'a [egui::Id],
+    titles: &'a std::collections::HashMap<egui::Id, String>,
+    selected: Option<usize>,
+    on_way: &'a [bool],
+    reveal: bool,
+}
+
+impl Outline<'_> {
+    /// What a row says: the scope's own element, after the named ones of egui's between it and its parent (`window#設定 body`).
+    fn label(&self, i: usize) -> String {
+        let n = &self.nodes[i];
+        let from = self.parents[i].map_or(0, |p| self.nodes[p].chain.len());
+        let named = |e: &El| match e.area.and_then(|a| self.titles.get(&a)) {
+            Some(t) => format!("{}#{t}", e.kind),
+            None => e.text(),
+        };
+        let last = n.chain.len() - 1;
+        n.chain[from..].iter().enumerate().filter(|(k, e)| from + k == last || e.name.is_some() || e.area.is_some()).map(|(_, e)| named(e)).collect::<Vec<_>>().join(" ")
+    }
+
+    fn row(&self, ui: &mut egui::Ui, i: usize, depth: usize, out: &mut OutlineOut) {
+        let name = |ui: &mut egui::Ui, out: &mut OutlineOut| {
+            let r = ui.selectable_label(self.selected == Some(i), egui::RichText::new(self.label(i)).monospace()).on_hover_text(i18n::tr("この範囲を選びます"));
+            if r.hovered() {
+                out.hover = Some(self.nodes[i].rect);
+            }
+            if r.clicked() {
+                out.pick = Some(i);
+            }
+            if self.reveal && self.selected == Some(i) {
+                r.scroll_to_me(Some(egui::Align::Center));
+            }
+        };
+        if self.kids[i].is_empty() {
+            ui.horizontal(|ui| {
+                ui.add_space(ui.spacing().indent);
+                name(ui, out);
+            });
+            return;
+        }
+        let mut state = egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), self.ids[i], depth == 0);
+        if self.reveal && self.on_way[i] {
+            state.set_open(true);
+        }
+        state.show_header(ui, |ui| name(ui, out)).body(|ui| {
+            for k in &self.kids[i] {
+                self.row(ui, *k, depth + 1, out);
+            }
+        });
+    }
+}
+
+/// The properties by kind, as the window groups them (`Inspector::properties`). `collapsible`, `display` and `as` are the
+/// choice 「形」 at the top of the first group.
+const GROUPS: &[(&str, &[&str])] = &[
+    ("形", &["title", "open", "fold-group", "accordion"]),
+    ("色", &["color", "fill", "hover-fill", "active-fill", "border", "background", "box-border", "band-fill", "band-hover-fill"]),
+    ("間と大きさ", &["gap", "padding", "min-height", "indent", "rounding", "font-size", "box-padding", "box-rounding"]),
+    ("並べ方", &["direction", "align", "width", "min-width", "max-width", "space-before", "space-after", "order"]),
+];
+
+/// What a value of this property looks like (the hint of an empty field).
+fn example(prop: &str, kind: Kind) -> &'static str {
+    match (prop, kind) {
+        ("title", _) => "題",
+        ("fold-group", _) => "組",
+        ("direction", _) => "row",
+        ("align", _) => "center",
+        (_, Kind::Color) => "#ffffff",
+        (_, Kind::Number) => "4",
+        (_, Kind::Pair) => "8 3",
+        (_, Kind::Switch) => "true",
+        (_, Kind::Text) => "1 #808080",
+    }
 }
 
 /// The selectors offered for a new declaration on the chain: the element alone, with its nearest named ancestor, and the whole chain.
@@ -356,7 +440,7 @@ impl Inspector {
 
     fn window(&mut self, ctx: &egui::Context) {
         let mut open = self.open;
-        egui::Window::new(i18n::tr("見た目の調査")).id(egui::Id::new("style_inspector")).open(&mut open).default_width(420.0).max_width(520.0).resizable([true, false]).default_pos(egui::pos2(ctx.content_rect().right() - 460.0, 60.0)).show(ctx, |ui| {
+        egui::Window::new(i18n::tr("見た目の調査")).id(egui::Id::new("style_inspector")).open(&mut open).default_width(470.0).max_width(600.0).resizable([true, false]).default_pos(egui::pos2(ctx.content_rect().right() - 460.0, 60.0)).show(ctx, |ui| {
             let file = super::live_file();
             ui.horizontal(|ui| {
                 ui.label(i18n::tr("表"));
@@ -384,134 +468,151 @@ impl Inspector {
     }
 
     fn picked_tab(&mut self, ui: &mut egui::Ui, sheet: &Sheet) {
-        let label = if self.picking { i18n::tr("画面の部品をクリック… (Esc でやめる)") } else { i18n::tr("画面から選ぶ") };
-        if ui.selectable_label(self.picking, label).on_hover_text(i18n::tr("押してから画面の部品をクリックすると、その部品に当てはまる行が出ます (Ctrl+Shift+C でも)。いちばん上の窓の、いちばん小さい部品か範囲が選ばれます")).clicked() {
-            self.picking = !self.picking;
-        }
+        ui.horizontal(|ui| {
+            let label = if self.picking { i18n::tr("画面の部品をクリック… (Esc でやめる)") } else { i18n::tr("画面から選ぶ") };
+            if ui.selectable_label(self.picking, label).on_hover_text(i18n::tr("押してから画面の部品をクリックすると、その部品に当てはまる行が出ます (Ctrl+Shift+C でも)。いちばん上の窓の、いちばん小さい部品か範囲が選ばれます")).clicked() {
+                self.picking = !self.picking;
+            }
+            ui.add(egui::TextEdit::singleline(&mut self.filter).hint_text(i18n::tr("値を探す (名前か説明)")).desired_width(f32::INFINITY))
+                .on_hover_text(i18n::tr("下のプロパティを、値の名前 (gap・fill など) か説明の言葉 (余白・色 など) で絞り込みます"));
+        });
+        self.outline(ui);
         let Some(picked) = self.picked.clone() else {
-            ui.weak(i18n::tr("まだ選んでいません。どの部品でも選べます。表で名前の付いた範囲: パネル・主な操作のボタン・見出し・折りたたみの区切り・並んだ切り替え・タブ"));
+            ui.weak(i18n::tr("まだ選んでいません。画面から選ぶか、上のアウトラインの行を押します。どの部品でも選べます"));
             return;
         };
         let (chain, at) = (picked.rules.clone(), picked.at.clone());
-        let (mut jump, mut outline): (Option<dom::Node>, Option<(egui::Rect, egui::LayerId)>) = (None, None);
-        egui::Grid::new("style_picked").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
-            if let Some((name, size)) = &picked.widget {
-                ui.label(i18n::tr("部品"));
-                ui.label(format!("{name}  ({:.0} × {:.0})", size.x, size.y));
-                ui.end_row();
-            }
-            ui.label(i18n::tr("場所"));
-            // the chain, each marked ancestor a link that picks it (the way up)
-            let inside = picked.scope.map(|(r, _, _)| r);
-            ui.horizontal_wrapped(|ui| {
-                ui.spacing_mut().item_spacing.x = 6.0;
-                for (i, el) in chain.iter().enumerate().filter(|(_, e)| !e.text().is_empty()) {
-                    let text = egui::RichText::new(el.text()).monospace();
-                    let up = (i + 1 < chain.len() || picked.widget.is_some()).then(|| ancestor_node(&self.nodes, &chain, i + 1, inside)).flatten();
-                    match up {
-                        Some(n) => {
-                            let r = ui.link(text).on_hover_text(i18n::tr("この範囲を選びます (親へ上がる)"));
-                            if r.hovered() {
-                                outline = Some((n.rect, n.layer));
-                            }
-                            if r.clicked() {
-                                jump = Some(n.clone());
-                            }
-                        }
-                        None => {
-                            ui.label(text);
-                        }
-                    }
+        egui::CollapsingHeader::new(i18n::tr("選んだもの")).id_salt("style_info").default_open(true).show(ui, |ui| {
+            egui::Grid::new("style_picked").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+                if let Some((name, size)) = &picked.widget {
+                    ui.label(i18n::tr("部品"));
+                    ui.label(format!("{name}  ({:.0} × {:.0})", size.x, size.y));
+                    ui.end_row();
                 }
-            });
-            ui.end_row();
-            // the marked scopes in it (the way down): what cannot be clicked on the screen (an empty or covered one) is here too
-            let inner = picked.scope.filter(|_| picked.widget.is_none()).map(|(r, _, _)| child_nodes(&self.nodes, &chain, r)).unwrap_or_default();
-            if !inner.is_empty() {
-                ui.label(i18n::tr("中")).on_hover_text(i18n::tr("この範囲のすぐ中にある、印の付いた範囲 (上から順)。押すと選びます"));
-                ui.horizontal_wrapped(|ui| {
-                    ui.spacing_mut().item_spacing.x = 6.0;
-                    for n in inner.iter().take(24) {
-                        let name = n.chain.last().map(El::text).unwrap_or_default();
-                        let r = ui.link(egui::RichText::new(name).monospace()).on_hover_text(i18n::tr("この範囲を選びます (中へ下りる)"));
-                        if r.hovered() {
-                            outline = Some((n.rect, n.layer));
-                        }
-                        if r.clicked() {
-                            jump = Some((*n).clone());
-                        }
-                    }
-                    if inner.len() > 24 {
-                        ui.weak(i18n::trf!("ほか {}", inner.len() - 24));
+                ui.label(i18n::tr("場所"));
+                ui.add(egui::Label::new(egui::RichText::new(dom::chain_text(&chain)).monospace()).wrap());
+                ui.end_row();
+                ui.label(i18n::tr("コード"));
+                ui.horizontal(|ui| {
+                    ui.monospace(&at);
+                    if ui.small_button(i18n::tr("写す")).on_hover_text(i18n::tr("ファイルと行をクリップボードに写します (直してほしいとき、この行を添えて頼めます)")).clicked() {
+                        ui.ctx().copy_text(at.clone());
                     }
                 });
                 ui.end_row();
-            }
-            ui.label(i18n::tr("コード"));
-            ui.horizontal(|ui| {
-                ui.monospace(&at);
-                if ui.small_button(i18n::tr("写す")).on_hover_text(i18n::tr("ファイルと行をクリップボードに写します (直してほしいとき、この行を添えて頼めます)")).clicked() {
-                    ui.ctx().copy_text(at.clone());
+                if let Some((_, _, g)) = picked.scope {
+                    ui.label(i18n::tr("間"));
+                    ui.horizontal_wrapped(|ui| {
+                        let n = sheet::number_text;
+                        ui.monospace(i18n::trf!("部品どうし {} × {}・ボタンの中 {} × {}・高さ {}・字下げ {}", n(g.item.x), n(g.item.y), n(g.button.x), n(g.button.y), n(g.height), n(g.indent)))
+                            .on_hover_text(i18n::tr("この範囲の中で使われている間 (表の gap・padding・min-height・indent、無ければ画面全体の item-gap・row-gap・button-padding・interact-height・indent)"));
+                    });
+                    ui.end_row();
                 }
             });
-            ui.end_row();
-            if let Some((_, _, g)) = picked.scope {
-                ui.label(i18n::tr("間"));
-                ui.horizontal_wrapped(|ui| {
-                    let n = sheet::number_text;
-                    ui.monospace(i18n::trf!("部品どうし {} × {}・ボタンの中 {} × {}・高さ {}・字下げ {}", n(g.item.x), n(g.item.y), n(g.button.x), n(g.button.y), n(g.height), n(g.indent)))
-                        .on_hover_text(i18n::tr("この範囲の中で使われている間 (表の gap・padding・min-height・indent、無ければ画面全体の item-gap・row-gap・button-padding・interact-height・indent)"));
-                });
-                ui.end_row();
+            ui.checkbox(&mut self.show_gaps, i18n::tr("余白を見る")).on_hover_text(i18n::tr("選んだものと、まわりの部品・範囲の縁までの距離を画面に描きます (橙の線と数。単位は画面の点)。範囲の縁は橙の枠、ほかの部品は青"));
+            self.words_row(ui, &picked);
+            if picked.widget.is_some() {
+                ui.add(egui::Label::new(egui::RichText::new(i18n::tr("表で名前の付いていない部品です。下の値は、入っている範囲 (場所) のもので、その中の印の付いた所 (主なボタン・見出し・区切りなど) とその中の部品に効きます")).weak()).wrap());
             }
         });
-        // the one a link points at, shown on the screen while the pointer is on the link
-        if let Some((rect, _)) = outline {
-            ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("style_outline"))).rect_stroke(rect, 2, egui::Stroke::new(2.0, crate::theme::warn()), egui::StrokeKind::Outside);
-        }
-        if let Some(n) = jump {
-            (self.picked, self.picked_rect, self.words) = (Some(picked_scope(&n)), Some(n.rect), None);
-            self.add_on = 0;
-            return;
-        }
-        ui.checkbox(&mut self.show_gaps, i18n::tr("余白を見る")).on_hover_text(i18n::tr("選んだものと、まわりの部品・範囲の縁までの距離を画面に描きます (橙の線と数。単位は画面の点)。範囲の縁は橙の枠、ほかの部品は青"));
-        self.words_row(ui, &picked);
-        if picked.widget.is_some() {
-            ui.add(egui::Label::new(egui::RichText::new(i18n::tr("表で名前の付いていない部品です。下の行と値は、入っている範囲 (場所) のもので、その中の印の付いた所 (主なボタン・見出し・区切りなど) とその中の部品に効きます")).weak()).wrap());
-        }
-        ui.add_space(crate::theme::SPACE_S);
-        let rules = sheet.matching(&chain);
-        let applied = sheet.applied(&chain);
-        let in_window = picked.scope.is_some_and(|(_, l, _)| l.order != egui::Order::Background);
-        if rules.is_empty() {
-            ui.weak(i18n::tr("当てはまる行はありません (画面全体の決まりのまま)。下で足せます"));
-        }
-        // most specific last in the list, so the one in force is at the bottom, as the sheet reads
-        for &ri in &rules {
-            let r = &sheet.rules[ri];
-            ui.horizontal(|ui| {
-                ui.strong(&r.selector.text);
-                ui.weak(i18n::trf!("{} 行目", r.line));
-            });
-            ui.indent(("rule", ri), |ui| {
-                egui::Grid::new(("style_rule", ri)).num_columns(4).spacing(GRID_GAP).show(ui, |ui| {
-                    for (di, d) in r.decls.iter().enumerate() {
-                        let in_force = applied.get(&d.prop).is_some_and(|a| a.rule == ri && a.decl == di);
-                        let low = super::color_of(&d.value).and_then(|c| super::aids::rule_contrast(&d.prop, c, &applied, ui.visuals(), in_window));
-                        self.decl_row(ui, sheet, d, in_force, low.map(|r| i18n::trf!("読みにくい: 文字と地のコントラストが {r:.1}:1 (4.5:1 以上に)")));
-                    }
-                });
-            });
-        }
-        ui.separator();
-        self.now_rows(ui, sheet, &picked);
-        ui.separator();
-        self.add_row(ui, sheet, &chain);
+        self.properties(ui, sheet, &picked);
     }
 
-    /// 「いまの値」: every value in effect where the picked thing is, with where it comes from (a rule, a token, the code), and a
-    /// button that starts a new declaration from it.
-    fn now_rows(&mut self, ui: &mut egui::Ui, sheet: &Sheet, picked: &Picked) {
+    /// 「アウトライン」: the marked scopes of the last frame as a tree (`tree`). A row picks its scope, the pointer on it shows the
+    /// scope on the screen; the way to the picked one opens when another is picked.
+    fn outline(&mut self, ui: &mut egui::Ui) {
+        let nodes = std::mem::take(&mut self.nodes);
+        let parents = tree(&nodes);
+        let mut kids: Vec<Vec<usize>> = vec![vec![]; nodes.len()];
+        let mut roots = vec![];
+        for (i, p) in parents.iter().enumerate() {
+            match p {
+                Some(p) => kids[*p].push(i),
+                None => roots.push(i),
+            }
+        }
+        let by_place = |a: &usize, b: &usize| (nodes[*a].rect.top(), nodes[*a].rect.left()).partial_cmp(&(nodes[*b].rect.top(), nodes[*b].rect.left())).unwrap_or(std::cmp::Ordering::Equal);
+        kids.iter_mut().for_each(|k| k.sort_by(by_place));
+        roots.sort_by(by_place);
+        // the picked scope among them (the same chain; of several, the one where it was), and the way down to it
+        let picked = self.picked.as_ref().map(|p| (dom::chain_key(&p.rules), p.scope.map(|(r, _, _)| r)));
+        let selected = picked.as_ref().and_then(|(key, rect)| {
+            let same = |i: &usize| dom::chain_key(&nodes[*i].chain) == *key;
+            let there = |i: &usize| rect.is_some_and(|r| (nodes[*i].rect.min - r.min).length() < 1.0);
+            (0..nodes.len()).filter(same).find(there).or_else(|| (0..nodes.len()).find(same))
+        });
+        let mut on_way = vec![false; nodes.len()];
+        let mut up = selected.and_then(|s| parents[s]);
+        while let Some(i) = up {
+            on_way[i] = true;
+            up = parents[i];
+        }
+        let sign = picked.as_ref().map(|(k, r)| format!("{k} {:?}", r.map(|r| r.min)));
+        let reveal = sign != self.revealed && selected.is_some();
+        if reveal {
+            self.revealed = sign;
+        }
+        // (told apart when several have the same chain: by which of them it is)
+        let mut seen = std::collections::HashMap::new();
+        let ids: Vec<egui::Id> = nodes
+            .iter()
+            .map(|n| {
+                let key = dom::chain_key(&n.chain);
+                let nth = seen.entry(key.clone()).or_insert(0usize);
+                *nth += 1;
+                egui::Id::new(("style_outline", key, *nth))
+            })
+            .collect();
+        let mut out = OutlineOut::default();
+        let title = i18n::trf!("アウトライン ({})", nodes.len());
+        egui::CollapsingHeader::new(title).id_salt("style_outline_head").default_open(true).show(ui, |ui| {
+            if nodes.is_empty() {
+                ui.weak(i18n::tr("印の付いた範囲がまだありません"));
+            }
+            egui::ScrollArea::vertical().id_salt("style_outline_scroll").max_height(190.0).auto_shrink([false, true]).show(ui, |ui| {
+                ui.spacing_mut().item_spacing.y = 1.0;
+                let view = Outline { nodes: &nodes, parents: &parents, kids: &kids, ids: &ids, titles: &self.titles, selected, on_way: &on_way, reveal };
+                for r in &roots {
+                    view.row(ui, *r, 0, &mut out);
+                }
+            });
+        });
+        if let Some(rect) = out.hover {
+            ui.ctx().layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("style_outline"))).rect_stroke(rect, 2, egui::Stroke::new(2.0, crate::theme::warn()), egui::StrokeKind::Outside);
+        }
+        if let Some(i) = out.pick {
+            let n = &nodes[i];
+            let mut p = picked_scope(n);
+            for el in p.chain.iter_mut().chain(p.rules.iter_mut()) {
+                if let Some(t) = el.area.and_then(|a| self.titles.get(&a)) {
+                    el.name = Some(t.clone());
+                }
+            }
+            (self.picked, self.picked_rect, self.words) = (Some(p), Some(n.rect), None);
+            self.add_on = 0;
+        }
+        self.nodes = nodes;
+    }
+
+    /// 「プロパティ」: every value the sheet can give the picked place, by kind, each with the value in effect and where it comes
+    /// from. Changing one writes it: in the rule that gives it now, or as a new value in the rule chosen under 「書く先」.
+    fn properties(&mut self, ui: &mut egui::Ui, sheet: &Sheet, picked: &Picked) {
+        let chain = &picked.rules;
+        let sels = selectors(chain);
+        self.add_on = self.add_on.min(sels.len().saturating_sub(1));
+        let target = sels.get(self.add_on).cloned().unwrap_or_default();
+        ui.horizontal(|ui| {
+            ui.strong(i18n::tr("プロパティ"));
+            ui.label(i18n::tr("書く先"));
+            egui::ComboBox::from_id_salt("style_add_on").width(200.0).selected_text(&target).show_ui(ui, |ui| {
+                for (i, s) in sels.iter().enumerate() {
+                    ui.selectable_value(&mut self.add_on, i, s);
+                }
+            })
+            .response
+            .on_hover_text(i18n::tr("まだ表に無い値を変えたとき、どの行に書くか: この種類とクラスのもの全部、いまの状態のときだけ、名前の付いた先祖の中だけ、いまの場所そのものだけ。もう表にある値 (太字) は、その値のある行で変わります"));
+        });
         let own;
         let now = if picked.now.is_empty() {
             own = super::computed(&ui.ctx().style_of(ui.ctx().theme()));
@@ -519,46 +620,171 @@ impl Inspector {
         } else {
             &picked.now
         };
-        let tip = "この場所でいま実際に効いている値です (表の行・画面全体のトークン・コードの既定を重ねた結果)。右はその値の出どころ";
-        egui::CollapsingHeader::new(i18n::tr("いまの値")).id_salt("style_now").default_open(true).show(ui, |ui| {
-            egui::Grid::new("style_now_grid").num_columns(4).spacing(GRID_GAP).show(ui, |ui| {
-                for (prop, value) in now {
-                    let what = super::PROPERTIES.iter().find(|(p, _, _)| p == prop).map_or("", |(_, t, _)| *t);
-                    ui.monospace(*prop).on_hover_text(format!("{}\n{}", i18n::tr(what), i18n::tr(tip)));
-                    ui.horizontal(|ui| {
-                        // the colour itself before its text (the last word of a border is its colour)
-                        if let Some(c) = value.rsplit(' ').next().and_then(super::color_of) {
-                            let (r, _) = ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::hover());
-                            ui.painter().rect_filled(r, 2, c);
-                            ui.painter().rect_stroke(r, 2, egui::Stroke::new(1.0, ui.visuals().weak_text_color()), egui::StrokeKind::Inside);
-                        }
-                        ui.monospace(value);
-                    });
-                    let from = super::origin(sheet, &picked.rules, prop);
-                    match &from {
-                        super::Origin::Rule(sel, line, true) => ui.weak(i18n::trf!("{sel} ({line} 行目)")).on_hover_text(i18n::tr("上の行の値です。そこで変えられます")),
-                        super::Origin::Rule(sel, line, false) => ui.weak(i18n::trf!("先祖 {sel} ({line} 行目)")).on_hover_text(i18n::tr("この場所を囲む範囲の行の値を受け継いでいます")),
-                        super::Origin::Token(names) => {
-                            let r = ui.link(names.join("・")).on_hover_text(i18n::tr("画面全体のトークンの値です。押すと「画面全体」のタブを開きます (そこで変えると、同じトークンを使う全部が変わります)"));
-                            if r.clicked() {
-                                self.tab = Tab::Tokens;
-                            }
-                            r
-                        }
-                        super::Origin::Code => ui.weak(i18n::tr("コードの既定")).on_hover_text(i18n::tr("表にもトークンにも無く、コードに書いた値です。「この値から」で表に足せば変えられます")),
-                    };
-                    // its own rule is edited above; anything else starts a new declaration below from this value
-                    if !matches!(from, super::Origin::Rule(_, _, true))
-                        && ui.small_button(i18n::tr("この値から")).on_hover_text(i18n::tr("下の「値を足す」に、この名前といまの値を入れます。効かせる場所を選んで「足す」を押すと、表に行ができます")).clicked()
-                        && let Some(i) = super::PROPERTIES.iter().position(|(p, _, _)| p == prop)
-                    {
-                        self.add_prop = i;
-                        self.add_value = value.clone();
+        let applied = sheet.applied(chain);
+        let in_window = picked.scope.is_some_and(|(_, l, _)| l.order != egui::Order::Background);
+        let words = self.filter.trim().to_lowercase();
+        let wanted = |prop: &str, tip: &str| words.is_empty() || prop.contains(&words) || tip.to_lowercase().contains(&words) || i18n::tr_dyn(tip).to_lowercase().contains(&words);
+        let section = chain.last().is_some_and(|e| e.kind == "section");
+        for (title, props) in GROUPS {
+            let rows: Vec<(&str, &str)> = props.iter().filter_map(|p| super::PROPERTIES.iter().find(|(n, _, _)| n == p).map(|(n, t, _)| (*n, *t))).filter(|(p, t)| wanted(p, t)).collect();
+            let shape = *title == "形" && !section && (words.is_empty() || "形 shape".contains(&words));
+            if rows.is_empty() && !shape {
+                continue;
+            }
+            // (a search opens what it finds)
+            let head = egui::CollapsingHeader::new(i18n::tr_dyn(title)).id_salt(("style_group", *title)).default_open(true);
+            let head = if words.is_empty() { head } else { head.open(Some(true)) };
+            head.show(ui, |ui| {
+                egui::Grid::new(("style_props", *title)).num_columns(4).spacing(GRID_GAP).show(ui, |ui| {
+                    if shape {
+                        self.shape_row(ui, sheet, chain, &target);
                     }
-                    ui.end_row();
+                    for (prop, tip) in rows {
+                        let low = applied.get(prop).and_then(|a| super::color_of(&a.value)).and_then(|c| super::aids::rule_contrast(prop, c, &applied, ui.visuals(), in_window));
+                        let current = now.iter().find(|(p, _)| *p == prop).map(|(_, v)| v.as_str());
+                        self.prop_row(ui, sheet, chain, &target, prop, tip, applied.get(prop), current, low);
+                    }
+                });
+            });
+        }
+        // every rule that applies, as the sheet has them (also the values another rule overrides)
+        let rules = sheet.matching(chain);
+        if !rules.is_empty() && words.is_empty() {
+            egui::CollapsingHeader::new(i18n::trf!("当てはまる行 ({})", rules.len())).id_salt("style_rules").default_open(false).show(ui, |ui| {
+                // most specific last in the list, so the one in force is at the bottom, as the sheet reads
+                for &ri in &rules {
+                    let r = &sheet.rules[ri];
+                    ui.horizontal(|ui| {
+                        ui.strong(&r.selector.text);
+                        ui.weak(i18n::trf!("{} 行目", r.line));
+                    });
+                    ui.indent(("rule", ri), |ui| {
+                        egui::Grid::new(("style_rule", ri)).num_columns(4).spacing(GRID_GAP).show(ui, |ui| {
+                            for (di, d) in r.decls.iter().enumerate() {
+                                let in_force = applied.get(&d.prop).is_some_and(|a| a.rule == ri && a.decl == di);
+                                self.decl_row(ui, sheet, d, in_force, None);
+                            }
+                        });
+                    });
                 }
             });
+        }
+    }
+
+    /// The shape as one choice: `collapsible`, `open`, `display` and `as` written together in the rule of 「書く先」.
+    fn shape_row(&mut self, ui: &mut egui::Ui, sheet: &Sheet, chain: &[El], target: &str) {
+        ui.monospace(i18n::tr("形"));
+        let now = sheet::Shape::of(&sheet.applied(chain), &super::tokens());
+        let mut pick = now;
+        egui::ComboBox::from_id_salt("style_shape").width(180.0).selected_text(i18n::tr_dyn(now.label())).show_ui(ui, |ui| {
+            // (a pull-down is a shape of the bars that choose one of several only)
+            let chooser = chain.last().is_some_and(|e| e.kind == "segment" || e.kind == "tabs");
+            for s in sheet::Shape::ALL.into_iter().filter(|s| chooser || *s != sheet::Shape::Dropdown) {
+                ui.selectable_value(&mut pick, s, i18n::tr_dyn(s.label()));
+            }
+        })
+        .response
+        .on_hover_text(i18n::tr("この範囲を開け閉めできる帯に入れる・隠す。切り替えの列とタブはプルダウンにもできます。選ぶと、「書く先」の行に collapsible・open・display・as をまとめて書きます (そのまま、で消します)。閉じた範囲や隠した範囲は画面から選べなくなりますが、上のアウトラインからは選べます"));
+        ui.label("");
+        ui.label("");
+        ui.end_row();
+        if pick != now && !target.is_empty() {
+            let text = sheet::set_shape(&sheet.text, target, pick);
+            self.write(ui.ctx(), text);
+        }
+    }
+
+    /// One property as a row of the 4-column grid: its name (strong when the sheet gives it here), an editor by its kind with the
+    /// value in effect, where the value comes from, and × to take it out of the sheet.
+    #[allow(clippy::too_many_arguments)]
+    fn prop_row(&mut self, ui: &mut egui::Ui, sheet: &Sheet, chain: &[El], target: &str, prop: &'static str, tip: &str, given: Option<&sheet::Applied>, current: Option<&str>, low: Option<f32>) {
+        let decl = given.map(|a| (&sheet.rules[a.rule], &sheet.rules[a.rule].decls[a.decl]));
+        ui.horizontal(|ui| {
+            if let Some(r) = low {
+                ui.colored_label(crate::theme::warn(), "▲").on_hover_text(i18n::trf!("読みにくい: 文字と地のコントラストが {r:.1}:1 (4.5:1 以上に)"));
+            }
+            let name = egui::RichText::new(prop).monospace();
+            ui.label(if decl.is_some() { name.strong() } else { name }).on_hover_text(i18n::tr_dyn(tip));
         });
+        // the new text of the value, from the editor, the field or the sheet's colours
+        let key = match decl {
+            Some((_, d)) => format!("{}:{}", d.line, d.span.start),
+            None => format!("new:{prop}"),
+        };
+        let shown = decl.map(|(_, d)| d.value.as_str()).or(current).unwrap_or("");
+        let kind = super::PROPERTIES.iter().find(|(p, _, _)| *p == prop).map_or(Kind::Text, |(_, _, k)| *k);
+        let mut new = None;
+        ui.horizontal(|ui| {
+            if shown.is_empty() && kind == Kind::Switch {
+                // not said anywhere: off
+                let mut on = false;
+                if ui.checkbox(&mut on, "").changed() {
+                    new = Some(on.to_string());
+                }
+            } else if let Some(v) = edit_value(ui, prop, shown) {
+                new = Some(v);
+            }
+            let mut text = match &self.typing {
+                Some((k, t)) if *k == key => t.clone(),
+                _ => decl.map(|(_, d)| d.value.clone()).unwrap_or_default(),
+            };
+            let hint = if shown.is_empty() { example(prop, kind) } else { shown };
+            let resp = ui.add_sized([112.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut text).hint_text(hint).font(egui::TextStyle::Monospace).vertical_align(egui::Align::Center));
+            if resp.changed() {
+                self.typing = Some((key.clone(), text.clone()));
+            }
+            if resp.lost_focus() && self.typing.as_ref().is_some_and(|(k, _)| *k == key) {
+                self.typing = None;
+                let was = decl.map(|(_, d)| d.value.as_str()).unwrap_or("");
+                if text.trim() != was && !text.trim().is_empty() {
+                    new = Some(text.trim().to_string());
+                }
+            }
+            if kind == Kind::Color
+                && let Some(name) = palette(ui, sheet)
+            {
+                new = Some(format!("var({name})"));
+            }
+        });
+        // where the value comes from
+        match decl {
+            Some((r, _)) => ui.weak(&r.selector.text).on_hover_text(i18n::trf!("表の {} 行目のこの行の値です。変えるとその行が変わります", r.line)),
+            None => match super::origin(sheet, chain, prop) {
+                super::Origin::Rule(sel, line, _) => ui.weak(i18n::trf!("先祖 {sel}")).on_hover_text(i18n::trf!("この場所を囲む範囲の行 ({line} 行目) の値を受け継いでいます。ここで変えると、「書く先」の行に書きます")),
+                super::Origin::Token(names) => {
+                    let r = ui.link(names.join("・")).on_hover_text(i18n::tr("画面全体のトークンの値です。押すと「画面全体」のタブを開きます (そこで変えると、同じトークンを使う全部が変わります)。ここで変えると、「書く先」の行に書きます"));
+                    if r.clicked() {
+                        self.tab = Tab::Tokens;
+                    }
+                    r
+                }
+                super::Origin::Code => ui.weak(i18n::tr("既定")).on_hover_text(i18n::tr("表にもトークンにも無く、コードに書いた値です。ここで変えると、「書く先」の行に書きます")),
+            },
+        };
+        match decl {
+            Some((_, d)) => {
+                if ui.small_button("×").on_hover_text(i18n::tr("この値を表から消します。消すと、もっと広く当てはまる行の値か、既定の値に戻ります (「元に戻す」で戻せます)")).clicked() {
+                    self.typing = None;
+                    self.write(ui.ctx(), sheet::remove_declaration(&sheet.text, &d.span));
+                    new = None;
+                }
+            }
+            None => {
+                ui.label("");
+            }
+        }
+        ui.end_row();
+        if let Some(v) = new {
+            let text = match decl {
+                Some((_, d)) => sheet::set_value(&sheet.text, &d.span, &v),
+                None if target.is_empty() => return,
+                None => {
+                    let close = sheet.rules.iter().find(|r| r.selector.text == target).map(|r| r.close);
+                    sheet::add_declaration(&sheet.text, close, target, prop, &v)
+                }
+            };
+            self.write(ui.ctx(), text);
+        }
     }
 
     /// One declaration: its name, an editor by its kind, and its text.
@@ -600,96 +826,6 @@ impl Inspector {
                 self.write(ui.ctx(), sheet::remove_declaration(&sheet.text, &d.span));
             }
             ui.end_row();
-        }
-    }
-
-    fn add_row(&mut self, ui: &mut egui::Ui, sheet: &Sheet, chain: &[El]) {
-        let sels = selectors(chain);
-        self.add_on = self.add_on.min(sels.len().saturating_sub(1));
-        ui.label(i18n::tr("値を足す"));
-        let (prop, _, kind) = super::PROPERTIES[self.add_prop];
-        if self.add_value.is_empty() {
-            self.add_value = match kind {
-                Kind::Color => "#ffffff".into(),
-                Kind::Number => "4".into(),
-                Kind::Pair => "8 3".into(),
-                Kind::Text if prop == "display" => "none".into(),
-                Kind::Text if prop == "title" => "題".into(),
-                Kind::Text if prop == "fold-group" => "組".into(),
-                Kind::Text if prop == "as" => "dropdown".into(),
-                Kind::Text if prop == "direction" => "row".into(),
-                Kind::Text if prop == "align" => "center".into(),
-                Kind::Text => "1 #808080".into(),
-                Kind::Switch => "true".into(),
-            };
-        }
-        let mut add = false;
-        let mut shape = None;
-        // the same columns as the rows above: what, then its value
-        egui::Grid::new("style_add_grid").num_columns(2).spacing(GRID_GAP).show(ui, |ui| {
-            ui.label(i18n::tr("場所"));
-            egui::ComboBox::from_id_salt("style_add_on").width(180.0).selected_text(sels.get(self.add_on).cloned().unwrap_or_default()).show_ui(ui, |ui| {
-                for (i, s) in sels.iter().enumerate() {
-                    ui.selectable_value(&mut self.add_on, i, s);
-                }
-            })
-            .response
-            .on_hover_text(i18n::tr("どこに効かせるか: この種類とクラスのもの全部、名前の付いた先祖の中だけ、いまの場所そのものだけ"));
-            ui.end_row();
-            // the shape as one choice: `collapsible`, `open` and `display` written together (a fold of the panels opens by `open` alone)
-            if chain.last().is_some_and(|e| e.kind != "section") {
-                ui.label(i18n::tr("形"));
-                let now = sheet::Shape::of(&sheet.applied(chain), &super::tokens());
-                let mut pick = now;
-                egui::ComboBox::from_id_salt("style_shape").width(180.0).selected_text(i18n::tr_dyn(now.label())).show_ui(ui, |ui| {
-                    // (a pull-down is a shape of the bars that choose one of several only)
-                    let chooser = chain.last().is_some_and(|e| e.kind == "segment" || e.kind == "tabs");
-                    for s in sheet::Shape::ALL.into_iter().filter(|s| chooser || *s != sheet::Shape::Dropdown) {
-                        ui.selectable_value(&mut pick, s, i18n::tr_dyn(s.label()));
-                    }
-                })
-                .response
-                .on_hover_text(i18n::tr("この範囲を開け閉めできる帯に入れる・隠す。切り替えの列とタブはプルダウンにもできます。選ぶと、上の場所の行に collapsible・open・display・as をまとめて書きます (そのまま、で消します)。閉じた範囲や隠した範囲は画面から選べなくなるので、戻すときは「元に戻す」か、帯を開いてから選びます"));
-                shape = (pick != now).then_some(pick);
-                ui.end_row();
-            }
-            ui.label(i18n::tr("名前"));
-            let before = self.add_prop;
-            egui::ComboBox::from_id_salt("style_add_prop").width(180.0).selected_text(prop).show_ui(ui, |ui| {
-                for (i, (p, tip, _)) in super::PROPERTIES.iter().enumerate() {
-                    ui.selectable_value(&mut self.add_prop, i, *p).on_hover_text(i18n::tr(tip));
-                }
-            });
-            if self.add_prop != before {
-                // another kind of value: start from its own example
-                self.add_value.clear();
-            }
-            ui.end_row();
-            ui.label(i18n::tr("値"));
-            ui.horizontal(|ui| {
-                // a colour is picked from the picker or from the sheet's own colours; a number is dragged; all can be typed
-                if let Some(new) = edit_value(ui, prop, &self.add_value) {
-                    self.add_value = new;
-                }
-                ui.add(egui::TextEdit::singleline(&mut self.add_value).desired_width(120.0).font(egui::TextStyle::Monospace));
-                if kind == Kind::Color
-                    && let Some(name) = palette(ui, sheet)
-                {
-                    self.add_value = format!("var({name})");
-                }
-                add = ui.button(i18n::tr("足す")).on_hover_text(i18n::tr("選んだ場所の行に、この値を足します (その行が無ければ、表の最後に新しい行を作ります)")).clicked();
-            });
-            ui.end_row();
-        });
-        if let (Some(shape), Some(sel)) = (shape, sels.get(self.add_on)) {
-            let text = sheet::set_shape(&sheet.text, sel, shape);
-            self.write(ui.ctx(), text);
-        }
-        if add && let Some(sel) = sels.get(self.add_on) {
-            let close = sheet.rules.iter().find(|r| r.selector.text == *sel).map(|r| r.close);
-            let text = sheet::add_declaration(&sheet.text, close, sel, prop, self.add_value.trim());
-            self.write(ui.ctx(), text);
-            self.add_value.clear();
         }
     }
 
@@ -898,6 +1034,8 @@ mod tests {
     /// Ctrl+Shift+X with a hover text up picks its words; a widget in a window has the window's title in its place.
     #[test]
     fn the_key_picks_a_hover_text_and_windows_have_their_titles() {
+        // (the inspector's frame takes the recorded scopes and turns the recording on and off: not while another test counts them)
+        let _turn = super::super::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let ctx = egui::Context::default();
         ctx.all_styles_mut(|s| s.interaction.tooltip_delay = 0.0);
         let mut ins = Inspector { open: true, ..Default::default() };
@@ -971,8 +1109,8 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// The way up and down from a picked scope: the ancestor around it (of several drawn with the same chain), and the marked
-    /// scopes directly in it, in the order on the screen.
+    /// The outline's tree: each scope under the one around it (of several drawn with the same chain), an unmarked parent between
+    /// them or not.
     #[test]
     fn a_scope_leads_to_the_one_around_it_and_the_ones_in_it() {
         let _turn = super::super::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -995,16 +1133,36 @@ mod tests {
         .clear();
         dom::RECORD.store(false, std::sync::atomic::Ordering::Relaxed);
         let nodes = dom::begin_frame();
-        let find = |t: &str| nodes.iter().filter(|n| dom::chain_text(&n.chain) == t).collect::<Vec<_>>();
-        let buttons = find("panel#b group#two button.primary");
-        let b = buttons[0];
-        let group = ancestor_node(&nodes, &b.chain, b.chain.len() - 1, Some(b.rect)).expect("the group around the button");
-        assert_eq!(dom::chain_text(&group.chain), "panel#b group#two");
-        assert!(group.rect.contains_rect(b.rect));
-        let panel = ancestor_node(&nodes, &group.chain, group.chain.len() - 1, Some(group.rect)).expect("the panel");
-        let names: Vec<String> = child_nodes(&nodes, &panel.chain, panel.rect).iter().map(|n| n.chain.last().unwrap().text()).collect();
-        assert_eq!(names, vec!["group#one", "group#two"], "the groups, not the buttons in them");
-        assert_eq!(child_nodes(&nodes, &group.chain, group.rect).len(), 1);
+        let parents = tree(&nodes);
+        let text = |i: usize| dom::chain_text(&nodes[i].chain);
+        let find = |t: &str| (0..nodes.len()).filter(|i| text(*i) == t).collect::<Vec<_>>();
+        let b = find("panel#b group#two button.primary")[0];
+        let group = parents[b].expect("the group around the button");
+        assert_eq!(text(group), "panel#b group#two");
+        assert!(nodes[group].rect.contains_rect(nodes[b].rect));
+        let panel = parents[group].expect("the panel");
+        assert_eq!((text(panel), parents[panel]), ("panel#b".to_string(), None));
+        let mut inside: Vec<String> = (0..nodes.len()).filter(|i| parents[*i] == Some(panel)).map(|i| nodes[i].chain.last().unwrap().text()).collect();
+        inside.sort();
+        assert_eq!(inside, vec!["group#one", "group#two"], "the groups, not the buttons in them");
+        assert_eq!((0..nodes.len()).filter(|i| parents[*i] == Some(group)).count(), 1);
+        // the outline's row says the scope's own element
+        let (kids, ids, on_way) = (vec![vec![]; nodes.len()], vec![egui::Id::NULL; nodes.len()], vec![false; nodes.len()]);
+        let view = Outline { nodes: &nodes, parents: &parents, kids: &kids, ids: &ids, titles: &Default::default(), selected: None, on_way: &on_way, reveal: false };
+        assert_eq!((view.label(b), view.label(panel)), ("button.primary".to_string(), "panel#b".to_string()));
+    }
+
+    /// Every value the sheet knows can be set in the window: in a group of the properties, or by the choice 「形」.
+    #[test]
+    fn every_property_has_its_row() {
+        let rows: Vec<&str> = GROUPS.iter().flat_map(|(_, p)| p.iter().copied()).collect();
+        for (p, _, _) in super::super::PROPERTIES {
+            assert!(rows.contains(p) || ["collapsible", "display", "as"].contains(p), "{p} is in no group");
+        }
+        for p in &rows {
+            assert!(super::super::PROPERTIES.iter().any(|(n, _, _)| n == p), "{p} is not a property");
+            assert_eq!(rows.iter().filter(|x| *x == p).count(), 1, "{p} twice");
+        }
     }
 
     #[test]
