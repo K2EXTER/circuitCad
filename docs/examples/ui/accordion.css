@@ -1,4 +1,4 @@
-/* 見た目の表のサンプル: 形を変える (折りたたみ・アコーディオン・隠す)
+/* 見た目の表のサンプル: 形を変える (折りたたみ・アコーディオン・組にまとめる・隠す)
    使い方: cargo run -p app -- docs\examples\rc_lowpass.schjson --analyze --style docs\examples\ui\accordion.css
    この表に無い値は同梱の表 (crates/app/assets/ui.css) の既定のまま。 */
 
@@ -11,6 +11,10 @@ panel#schematic section { open: false; }
 /* 印の付いた範囲を、開け閉めできる帯の中に入れる (題は title、最初に開いておくかは open)。
    基板の左のパネルの、選んだツールの設定の箱 (配線のツールなどを選ぶと出る) */
 panel#board card { collapsible: true; title: "ツールの設定"; open: false; }
+
+/* 親子でない範囲を、同じ名前の組にして 1 つの折りたたみにまとめる (帯は最初の 1 つの上に 1 本、閉じると全部が隠れる)。
+   回路図の左のパネルの、ツールの列とその下の部品の一覧。それぞれの場所は元のまま (寄せることはできない) */
+panel#schematic tools, panel#schematic group#parts { fold-group: "ツールと部品"; }
 
 /* 隠す (中身は描かず、場所も取らない)。例: 下の列の豆知識
    panel#status well { display: none; } */

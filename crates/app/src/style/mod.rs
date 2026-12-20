@@ -373,6 +373,7 @@ pub const PROPERTIES: &[(&str, &str, Kind)] = &[
     ("title", "開け閉めの帯の題 (collapsible のとき。無ければ範囲の名前)", Kind::Text),
     ("open", "最初に開いておくか (区切りと collapsible の範囲)", Kind::Switch),
     ("accordion", "true で、中の区切りを開くとほかの区切りを閉じる", Kind::Switch),
+    ("fold-group", "同じ名前を書いた範囲を 1 つの折りたたみにまとめる (帯は最初の 1 つの上、題は title か組の名前)", Kind::Text),
     ("display", "none で、この範囲を隠す", Kind::Text),
 ];
 

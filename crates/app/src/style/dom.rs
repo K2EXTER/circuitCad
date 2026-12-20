@@ -104,7 +104,22 @@ pub fn scope<R>(ui: &mut egui::Ui, what: &str, body: impl FnOnce(&mut egui::Ui) 
     let fold = shape("collapsible").and_then(|v| super::switch_of(&v)).unwrap_or(false);
     let title = shape("title").map(|t| t.trim_matches(['"', '\'']).to_string()).unwrap_or_else(|| el.name.clone().unwrap_or_else(|| what.to_string()));
     let open = shape("open").and_then(|v| super::switch_of(&v)).unwrap_or(true);
-    let fold_id = egui::Id::new(("style_fold", chain_text(&chain), at.file(), at.line()));
+    // a group of scopes that fold as one (`fold-group: "name"`): one state for the name, the band on the first of them drawn
+    let group = shape("fold-group").map(|g| g.trim_matches(['"', '\'']).to_string()).filter(|g| !g.is_empty());
+    let title = match (&group, shape("title")) {
+        (Some(g), None) => g.clone(),
+        _ => title,
+    };
+    let fold_id = match &group {
+        Some(g) => egui::Id::new(("style_fold_group", g)),
+        None => egui::Id::new(("style_fold", chain_text(&chain), at.file(), at.line())),
+    };
+    // a later one of the group has no band: it shows while the group's fold is open
+    let follows = group.is_some() && !first_of_group(ui.ctx(), fold_id);
+    if follows && !egui::collapsing_header::CollapsingState::load(ui.ctx(), fold_id).is_some_and(|s| s.is_open()) {
+        return hidden(ui, info, body);
+    }
+    let fold = (fold || group.is_some()) && !follows;
     let mut gaps = Gaps::default();
     let mut now = vec![];
     let inner = ui.scope_builder(egui::UiBuilder::new().ui_stack_info(info.clone()), |ui| {
@@ -143,6 +158,17 @@ pub fn scope<R>(ui: &mut egui::Ui, what: &str, body: impl FnOnce(&mut egui::Ui) 
         NODES.lock().unwrap_or_else(|e| e.into_inner()).push(Node { chain, rect: inner.response.rect, layer: ui.layer_id(), spacing: gaps, now, at });
     }
     inner.inner
+}
+
+/// Whether this is the first scope of its fold group in this pass (the one that draws the band); the pass is written down.
+fn first_of_group(ctx: &egui::Context, id: egui::Id) -> bool {
+    let pass = ctx.cumulative_pass_nr();
+    let key = id.with("pass");
+    ctx.data_mut(|d| {
+        let first = d.get_temp::<u64>(key) != Some(pass);
+        d.insert_temp(key, pass);
+        first
+    })
 }
 
 /// The contents of a hidden or closed scope, run in a child that is not seen, takes no room and cannot be clicked.
@@ -255,6 +281,40 @@ mod tests {
         }
         super::super::use_text(super::super::BUILT_IN);
         assert_eq!(open, vec![false, true], "opening one closes the other");
+    }
+
+    /// Scopes that are not parent and child fold as one group: one band on the first, and closing it hides them all.
+    #[test]
+    fn scopes_of_a_fold_group_open_and_close_together() {
+        let _turn = super::super::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        super::super::use_text("group#parts, group#forms { fold-group: \"部品\"; }");
+        let ctx = egui::Context::default();
+        let id = egui::Id::new(("style_fold_group", "部品".to_string()));
+        let mut seen = vec![];
+        let mut rooms = (0.0, 0.0);
+        // (a second apart: the closing has played out by the last one)
+        for n in 0..3 {
+            if n == 1 {
+                let mut s = egui::collapsing_header::CollapsingState::load(&ctx, id).expect("the band keeps the group's state");
+                s.set_open(false);
+                s.store(&ctx);
+            }
+            ctx.run_ui(egui::RawInput { time: Some(n as f64), ..Default::default() }, |ui| {
+                let top = ui.cursor().top();
+                let a = scope(ui, "group#parts", |ui| ui.is_visible());
+                let mid = ui.cursor().top();
+                let other = scope(ui, "group#erc", |ui| ui.is_visible());
+                let low = ui.cursor().top();
+                let b = scope(ui, "group#forms", |ui| ui.is_visible());
+                rooms = (mid - top, ui.cursor().top() - low);
+                seen.push((a, other, b));
+            })
+            .textures_delta
+            .clear();
+        }
+        super::super::use_text(super::super::BUILT_IN);
+        assert_eq!((seen[0], seen[2]), ((true, true, true), (false, true, false)), "the group's two close together, the one between stays");
+        assert!(rooms.0 > 10.0 && rooms.1 == 0.0, "closed: the band stays on the first, nothing where the second was: {rooms:?}");
     }
 
     /// A marked scope with nothing in it moves nothing (a panel's group that shows only now and then).
