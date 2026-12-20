@@ -7,6 +7,7 @@
     :root { 名前: 値; }          画面全体の決まり (トークン)。theme.rs の値の代わりに使われる
     :root.light { … }             パネルを明るくしたとき (設定 → 表示) だけの値。:root.dark は暗いときだけ
     種類#名前.クラス { … }        コードが印を付けた範囲と部品に (下の「種類と印」)。前に先祖を並べられる: panel#schematic button
+                                  状態: section:open・section:closed (区切り・帯 band・折りたたみにした範囲)・:disabled (押せない範囲)。帯の色は band-fill
                                   窓は題名で: window#設定 heading (印の無い親の値は、中の印の付いた所が受け継ぐ)
   形の値: collapsible: true (開け閉めの帯に入れる、題は title)・open: false (最初は閉じる)・accordion: true (中の区切りを 1 つだけ開く)・
           fold-group: "名前" (同じ名前の範囲を 1 つの折りたたみにまとめる。帯は最初の 1 つの上)・display: none (隠す)・

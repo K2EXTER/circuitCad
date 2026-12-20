@@ -369,6 +369,8 @@ pub const PROPERTIES: &[(&str, &str, Kind)] = &[
     ("box-rounding", "枠の角の丸み", Kind::Number),
     ("box-border", "枠の縁 (太さ 色)", Kind::Text),
     // the shape, not the look (`dom::scope`, `widgets::section_header_marked`)
+    ("band-fill", "区切りと帯の色 (section・band・折りたたみにした範囲。section:open のように状態ごとに書ける)", Kind::Color),
+    ("band-hover-fill", "区切りと帯の、カーソルを置いたときの色", Kind::Color),
     ("collapsible", "true で、この範囲を開け閉めできる帯の中に入れる", Kind::Switch),
     ("title", "開け閉めの帯の題 (collapsible のとき。無ければ範囲の名前)", Kind::Text),
     ("open", "最初に開いておくか (区切りと collapsible の範囲)", Kind::Switch),

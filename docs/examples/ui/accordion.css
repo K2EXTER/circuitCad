@@ -27,5 +27,10 @@ group#props group#shops { collapsible: true; open: false; }
    ヘッダを選んだときの「1 列 / 2 列」「オス / メス」(回路図でヘッダを選ぶと出る) */
 group#shape segment { as: dropdown; }
 
+/* 状態ごとの値: 開いている区切りの帯だけ色を付け、閉じている区切りの文字は薄くする。
+   状態は :open・:closed (区切り・帯・折りたたみにした範囲) と :disabled (押せない範囲) */
+panel#schematic section:open { band-fill: var(accent); color: #ffffff; }
+panel#schematic section:closed { color: gray(150); }
+
 /* 隠す (中身は描かず、場所も取らない)。例: 下の列の豆知識
    panel#status well { display: none; } */

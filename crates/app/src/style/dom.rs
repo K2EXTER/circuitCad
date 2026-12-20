@@ -95,16 +95,20 @@ pub fn scope_titled<R>(ui: &mut egui::Ui, what: &str, title: &str, body: impl Fn
 }
 
 fn scope_at<R>(ui: &mut egui::Ui, what: &str, own_title: Option<&str>, at: &'static Location<'static>, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
-    let el = El::parse(what);
+    let mut el = El::parse(what);
+    // what it is like now, for the rules of a state (`:disabled`; a fold's `:open` and `:closed` come below or from the caller)
+    if !ui.is_enabled() {
+        el.states.push("disabled".into());
+    }
     let mut chain = chain(ui);
     chain.push(el.clone());
     let sheet = super::sheet();
-    let applied = sheet.applied(&chain);
+    let first = sheet.applied(&chain);
     // the rules of egui's own parents (a window, a scroll area) between the nearest marked one and this: nobody has put theirs in
     // the style yet, so this scope does, before its own (as CSS passes a parent's values down)
     let start = chain[..chain.len() - 1].iter().rposition(|e| e.marked).map_or(0, |i| i + 1);
     let inherited: Vec<_> = (start..chain.len() - 1).map(|i| sheet.applied(&chain[..=i])).filter(|a| !a.is_empty()).collect();
-    let shape = |k: &str| applied.get(k).map(|a| super::sheet::resolve(&a.value, &super::tokens()).into_owned());
+    let shape = |k: &str| first.get(k).map(|a| super::sheet::resolve(&a.value, &super::tokens()).into_owned());
     let info = egui::UiStackInfo::default().with_tag_value(TAG, el.clone());
     // hidden: the contents still run (the caller wants what they give back), in a child no one sees, taking no room
     if shape("display").is_some_and(|v| v == "none") {
@@ -121,7 +125,7 @@ fn scope_at<R>(ui: &mut egui::Ui, what: &str, own_title: Option<&str>, at: &'sta
     };
     let fold_id = match &group {
         Some(g) => egui::Id::new(("style_fold_group", g)),
-        None => egui::Id::new(("style_fold", chain_text(&chain), at.file(), at.line())),
+        None => egui::Id::new(("style_fold", chain_key(&chain), at.file(), at.line())),
     };
     // a later one of the group has no band: it shows while the group's fold is open
     let follows = group.is_some() && !first_of_group(ui.ctx(), fold_id);
@@ -129,6 +133,15 @@ fn scope_at<R>(ui: &mut egui::Ui, what: &str, own_title: Option<&str>, at: &'sta
         return hidden(ui, info, body);
     }
     let fold = (fold || group.is_some()) && !follows;
+    // a fold the sheet made is open or closed: its rules for that state apply too (`card:closed { … }`)
+    let (applied, info) = if fold {
+        let is_open = egui::collapsing_header::CollapsingState::load(ui.ctx(), fold_id).map_or(open, |s| s.is_open());
+        el.states.push(if is_open { "open" } else { "closed" }.into());
+        *chain.last_mut().expect("just pushed") = el.clone();
+        (sheet.applied(&chain), egui::UiStackInfo::default().with_tag_value(TAG, el.clone()))
+    } else {
+        (first, info)
+    };
     let mut gaps = Gaps::default();
     let mut now = vec![];
     let inner = ui.scope_builder(egui::UiBuilder::new().ui_stack_info(info.clone()), |ui| {
@@ -204,11 +217,16 @@ pub fn accordion(ui: &egui::Ui) -> Option<egui::Id> {
     (0..chain.len().saturating_sub(1)).rev().find_map(|i| {
         let a = sheet.applied(&chain[..=i]);
         let on = a.get("accordion").and_then(|v| super::switch_of(&v.value)).unwrap_or(false);
-        on.then(|| egui::Id::new(("style_accordion", chain_text(&chain[..=i]))))
+        on.then(|| egui::Id::new(("style_accordion", chain_key(&chain[..=i]))))
     })
 }
 
-/// The chain written as a selector: `panel#schematic section button.primary`.
+/// The chain without the states (`:open`), for an id that must stay the same when a state changes.
+pub fn chain_key(chain: &[El]) -> String {
+    chain.iter().map(El::plain).filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ")
+}
+
+/// The chain written as a selector: `panel#schematic section:open button.primary`.
 pub fn chain_text(chain: &[El]) -> String {
     chain.iter().map(El::text).filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ")
 }
@@ -350,6 +368,34 @@ mod tests {
         }
         super::super::use_text(super::super::BUILT_IN);
         assert_eq!(seen, vec![(3, true, 100.0, false, 1), (3, false, 100.0, false, 1)]);
+    }
+
+    /// A fold knows whether it is open, a scope whether it can be used: the sheet's rules for the state apply (and stop applying).
+    #[test]
+    fn a_fold_and_a_disabled_scope_take_the_rules_of_their_state() {
+        let _turn = super::super::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        super::super::use_text("section:open { color: #010101; } section:closed { color: #020202; } card { collapsible: true; open: false; } card:closed { color: #030303; } group:disabled { color: #040404; }");
+        let ctx = egui::Context::default();
+        let mut seen = vec![];
+        ctx.run_ui(egui::RawInput::default(), |ui| {
+            let colour = |ui: &egui::Ui| ui.visuals().override_text_color.map(|c| c.b());
+            for (id, open) in [("a", true), ("b", false)] {
+                // (the band is drawn in the section's scope: what its words are coloured with)
+                crate::widgets::section_header_marked(ui, egui::Id::new(id), open, id, "", None, false, |_| ());
+                seen.push(scope(ui, if open { "section:open" } else { "section:closed" }, |ui| colour(ui)));
+            }
+            seen.push(scope(ui, "card", |ui| colour(ui)));
+            seen.push(scope(ui, "group", |ui| colour(ui)));
+            ui.scope(|ui| {
+                ui.disable();
+                seen.push(scope(ui, "group", |ui| colour(ui)));
+            });
+            seen.push(scope(ui, "card", |ui| chain(ui).last().map(|e| e.text().len() as u8)));
+        })
+        .textures_delta
+        .clear();
+        super::super::use_text(super::super::BUILT_IN);
+        assert_eq!(seen, vec![Some(1), Some(2), Some(3), None, Some(4), Some("card:closed".len() as u8)]);
     }
 
     /// A marked scope with nothing in it moves nothing (a panel's group that shows only now and then).

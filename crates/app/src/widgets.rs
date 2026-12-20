@@ -110,6 +110,13 @@ fn section_fill(open: bool, hovered: bool) -> egui::Color32 {
     crate::style::color(token, crate::theme::gray(level))
 }
 
+/// The band's colour in this scope: the sheet's own `band-fill` for it (`section:open { band-fill: … }`, `band-hover-fill` under
+/// the pointer; not `fill`, which is the buttons' in it), else the tokens of `section_fill`.
+fn section_fill_in(ui: &egui::Ui, open: bool, hovered: bool) -> egui::Color32 {
+    let own = |k: &str| crate::style::dom::own_value(ui, k).and_then(|v| crate::style::sheet::color(&v, crate::theme::gray));
+    hovered.then(|| own("band-hover-fill")).flatten().or_else(|| own("band-fill")).unwrap_or_else(|| section_fill(open, hovered))
+}
+
 /// The edge of a card and of an open group's box (token `card-border`).
 fn card_border() -> egui::Color32 {
     crate::style::color("card-border", crate::theme::gray(75))
@@ -148,7 +155,8 @@ pub fn band_header<R>(
     flush: bool,
     body: impl FnOnce(&mut egui::Ui) -> R,
 ) -> (egui::CollapsingResponse<R>, bool) {
-    crate::style::dom::scope(ui, &format!("band#{id}"), |ui| band_header_in(ui, id, title, open, flush, body))
+    let state = if open { "open" } else { "closed" };
+    crate::style::dom::scope(ui, &format!("band#{id}:{state}"), |ui| band_header_in(ui, id, title, open, flush, body))
 }
 
 fn band_header_in<R>(ui: &mut egui::Ui, id: &str, title: impl Into<egui::WidgetText>, open: bool, flush: bool, body: impl FnOnce(&mut egui::Ui) -> R) -> (egui::CollapsingResponse<R>, bool) {
@@ -168,7 +176,7 @@ fn band_header_in<R>(ui: &mut egui::Ui, id: &str, title: impl Into<egui::WidgetT
     let band = egui::Rect::from_x_y_ranges(ui.max_rect().x_range(), rows).expand2(egui::vec2(0.0, 1.0));
     let band = if joined { egui::Rect::from_min_max(band.min, egui::pos2(band.max.x, rows.max)) } else { band };
     let hit = ui.interact(egui::Rect::from_x_y_ranges(ui.max_rect().x_range(), rows), ui.id().with(("band_header", id)), egui::Sense::click());
-    let fill = section_fill(open, hit.hovered());
+    let fill = section_fill_in(ui, open, hit.hovered());
     let hit = hit.on_hover_cursor(egui::CursorIcon::PointingHand);
     let low = if joined { 0 } else { 4 };
     let corners = egui::CornerRadius { nw: 4, ne: 4, sw: low, se: low };
@@ -194,7 +202,9 @@ pub fn section_header<R>(ui: &mut egui::Ui, id: egui::Id, default_open: bool, ti
 #[allow(clippy::too_many_arguments)]
 #[track_caller]
 pub fn section_header_marked<R>(ui: &mut egui::Ui, id: egui::Id, default_open: bool, title: &str, hint: &str, icon: Option<Option<crate::icons::Icon>>, done: bool, body: impl FnOnce(&mut egui::Ui) -> R) -> Option<R> {
-    crate::style::dom::scope(ui, "section", |ui| {
+    // open or closed, for the sheet's rules of a state (`section:open { … }`); before the first frame: as it will begin
+    let is_open = egui::collapsing_header::CollapsingState::load(ui.ctx(), id).map_or(default_open, |s| s.is_open());
+    crate::style::dom::scope(ui, if is_open { "section:open" } else { "section:closed" }, |ui| {
         // the style sheet may say otherwise (`section { open: false; }`)
         let default_open = crate::style::dom::own_value(ui, "open").and_then(|v| crate::style::switch_of(&v)).unwrap_or(default_open);
         section_band(ui, id, default_open, title, hint, icon, done, body)
@@ -221,7 +231,7 @@ pub(crate) fn section_band<R>(ui: &mut egui::Ui, id: egui::Id, default_open: boo
     }
     let open = state.is_open();
     let (row, hit) = ui.allocate_exact_size(egui::vec2(ui.available_width(), ui.spacing().interact_size.y), egui::Sense::click());
-    let fill = section_fill(open, hit.hovered());
+    let fill = section_fill_in(ui, open, hit.hovered());
     // an open section's band joins the box under it: square at the bottom, no air below
     let low = if open { 0 } else { 4 };
     let band = if open { row.expand2(egui::vec2(0.0, 0.0)) } else { row.expand2(egui::vec2(0.0, 1.0)) };

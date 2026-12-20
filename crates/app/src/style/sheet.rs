@@ -30,6 +30,8 @@ pub struct El {
     pub area: Option<eframe::egui::Id>,
     /// Marked by the code (`dom::scope`), not one of egui's own kinds: a marked scope has put its rules in its style already.
     pub marked: bool,
+    /// What it is like now (`section:open`): `open` or `closed` for a fold, `disabled` for a scope that cannot be used.
+    pub states: Vec<String>,
 }
 
 /// The id egui gives the area of a window with this title (`egui::Window::new`: `Id::new(title.text())`).
@@ -41,10 +43,20 @@ impl El {
     /// `kind#name.class1.class2`, any part left out (the form the code writes and the inspector shows).
     pub fn parse(s: &str) -> Self {
         let c = Compound::parse(s);
-        Self { kind: c.kind.unwrap_or_default(), name: c.name, classes: c.classes, area: None, marked: false }
+        Self { kind: c.kind.unwrap_or_default(), name: c.name, classes: c.classes, area: None, marked: false, states: c.states }
     }
 
+    /// As a selector, with what it is like now: `section:open`.
     pub fn text(&self) -> String {
+        let mut s = self.plain();
+        for c in &self.states {
+            s += &format!(":{c}");
+        }
+        s
+    }
+
+    /// As a selector without its state (what stays the same from frame to frame): `section`.
+    pub fn plain(&self) -> String {
         let mut s = self.kind.clone();
         if let Some(n) = &self.name {
             s += &format!("#{n}");
@@ -63,6 +75,8 @@ pub struct Compound {
     pub classes: Vec<String>,
     /// `:root` (the tokens).
     pub root: bool,
+    /// `:open`, `:closed`, `:disabled`: only while the element is so.
+    pub states: Vec<String>,
 }
 
 impl Compound {
@@ -86,12 +100,13 @@ impl Compound {
             match mark {
                 '#' => c.name = Some(p),
                 '.' => c.classes.push(p),
+                ':' => c.states.push(p),
                 _ if p != "*" => c.kind = Some(p),
                 _ => {}
             }
         };
         for ch in s.chars() {
-            if ch == '#' || ch == '.' {
+            if ch == '#' || ch == '.' || ch == ':' {
                 flush(mark, &mut piece, &mut c);
                 mark = ch;
             } else {
@@ -105,11 +120,11 @@ impl Compound {
     fn matches(&self, el: &El) -> bool {
         // a window by its title: as written in the sheet (Japanese) or as shown (the English screen)
         let named = |n: &String| el.name.as_ref() == Some(n) || el.area.is_some_and(|a| a == window_id(n) || a == window_id(&i18n::tr_dyn(n)));
-        !self.root && self.kind.as_ref().is_none_or(|k| *k == el.kind) && self.name.as_ref().is_none_or(named) && self.classes.iter().all(|c| el.classes.contains(c))
+        !self.root && self.kind.as_ref().is_none_or(|k| *k == el.kind) && self.name.as_ref().is_none_or(named) && self.classes.iter().all(|c| el.classes.contains(c)) && self.states.iter().all(|c| el.states.contains(c))
     }
 
     fn specificity(&self) -> (usize, usize, usize) {
-        (usize::from(self.name.is_some()), self.classes.len(), usize::from(self.kind.is_some()))
+        (usize::from(self.name.is_some()), self.classes.len() + self.states.len(), usize::from(self.kind.is_some()))
     }
 }
 
@@ -661,6 +676,19 @@ mod tests {
         let kept = set_shape(&add_declaration(&text, Sheet::parse(&text).rules.last().map(|r| r.close), "group#shops", "gap", "2"), "group#shops", Shape::Plain);
         assert!(kept.contains("gap: 2") && !kept.contains("collapsible") && !kept.contains("open"), "{kept}");
         assert_eq!(set_shape(&text, "group#shops", Shape::Plain).trim(), base.trim(), "nothing left: the rule goes");
+    }
+
+    /// A rule for a state applies only while the element is so, and wins over the plain rule of the same element.
+    #[test]
+    fn a_state_rule_applies_only_in_that_state() {
+        let sheet = Sheet::parse("section:open { fill: #111111; }\nsection { fill: #222222; gap: 3; }\npanel#left:disabled button { color: #333333; }");
+        assert!(sheet.errors.is_empty(), "{:?}", sheet.errors);
+        let fill = |el: &str| sheet.applied(&[El::parse(el)])["fill"].value.clone();
+        assert_eq!((fill("section:open"), fill("section:closed"), fill("section")), ("#111111".into(), "#222222".to_string(), "#222222".to_string()));
+        assert_eq!(sheet.applied(&[El::parse("section:open")])["gap"].value, "3", "the plain rule's other values still apply");
+        let button = |panel: &str| sheet.applied(&[El::parse(panel), El::parse("button")]).contains_key("color");
+        assert_eq!((button("panel#left:disabled"), button("panel#left")), (true, false), "an ancestor's state");
+        assert_eq!((El::parse("section:open").text(), El::parse("section:open").plain()), ("section:open".to_string(), "section".to_string()));
     }
 
     /// A value worked out from the tokens: `calc(…)` with numbers, `var`, the four operations and brackets, also as one of a pair.

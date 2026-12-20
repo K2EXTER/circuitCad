@@ -166,7 +166,7 @@ fn picked_scope(n: &dom::Node) -> Picked {
 /// The marked scope that is the first `len` elements of `chain`, around `inside` (several may be drawn with the same chain: the
 /// one the picked place is in).
 fn ancestor_node<'a>(nodes: &'a [dom::Node], chain: &[El], len: usize, inside: Option<egui::Rect>) -> Option<&'a dom::Node> {
-    let same = |n: &&dom::Node| n.chain.len() == len && n.chain.iter().zip(chain).all(|(a, b)| a.text() == b.text());
+    let same = |n: &&dom::Node| n.chain.len() == len && n.chain.iter().zip(chain).all(|(a, b)| a.plain() == b.plain());
     let around = |n: &&dom::Node| inside.is_none_or(|r| n.rect.expand(0.5).contains_rect(r));
     nodes.iter().filter(same).find(around).or_else(|| nodes.iter().find(same))
 }
@@ -178,7 +178,7 @@ fn child_nodes<'a>(nodes: &'a [dom::Node], chain: &[El], rect: egui::Rect) -> Ve
         .iter()
         .filter(|n| {
             n.chain.len() > chain.len()
-                && n.chain.iter().zip(chain).all(|(a, b)| a.text() == b.text())
+                && n.chain.iter().zip(chain).all(|(a, b)| a.plain() == b.plain())
                 && n.chain[chain.len()..n.chain.len() - 1].iter().all(|e| !e.marked)
                 && rect.expand(0.5).contains_rect(n.rect)
         })
@@ -190,11 +190,15 @@ fn child_nodes<'a>(nodes: &'a [dom::Node], chain: &[El], rect: egui::Rect) -> Ve
 /// The selectors offered for a new declaration on the chain: the element alone, with its nearest named ancestor, and the whole chain.
 fn selectors(chain: &[El]) -> Vec<String> {
     let Some(last) = chain.last() else { return vec![] };
-    let mut out = vec![last.text()];
-    if let Some(named) = chain[..chain.len() - 1].iter().rev().find(|e| e.name.is_some()) {
-        out.push(format!("{} {}", named.text(), last.text()));
+    // (a rule is for the element however it is now; with its state as a choice of its own: `section:open`)
+    let mut out = vec![last.plain()];
+    if !last.states.is_empty() {
+        out.push(last.text());
     }
-    let all = dom::chain_text(chain);
+    if let Some(named) = chain[..chain.len() - 1].iter().rev().find(|e| e.name.is_some()) {
+        out.push(format!("{} {}", named.plain(), last.plain()));
+    }
+    let all = chain.iter().map(El::plain).filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ");
     if !out.contains(&all) {
         out.push(all);
     }
@@ -248,7 +252,7 @@ impl Inspector {
         }
         ctx.request_repaint_after(std::time::Duration::from_millis(200));
         if let Some(want) = self.pick_when_drawn.clone()
-            && let Some(n) = self.nodes.iter().find(|n| dom::chain_text(&n.chain).ends_with(&want))
+            && let Some(n) = self.nodes.iter().find(|n| dom::chain_text(&n.chain).ends_with(&want) || dom::chain_key(&n.chain).ends_with(&want))
         {
             (self.picked, self.picked_rect) = (Some(picked_scope(n)), Some(n.rect));
             self.pick_when_drawn = None;
