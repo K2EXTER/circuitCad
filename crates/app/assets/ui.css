@@ -12,6 +12,8 @@
   形の値: collapsible: true (開け閉めの帯に入れる、題は title)・open: false (最初は閉じる)・accordion: true (中の区切りを 1 つだけ開く)・
           fold-group: "名前" (同じ名前の範囲を 1 つの折りたたみにまとめる。帯は最初の 1 つの上)・display: none (隠す)・
           as: dropdown (選ぶための切り替えの列 segment とタブ tabs をプルダウンに)。例は docs/examples/ui/accordion.css
+  並べ方の値: direction: row / row-wrap / column (中身の向き)・align: left / center / right (縦の中身のそろえ方)・
+          width・min-width・max-width (範囲の幅)・space-before・space-after (前後のすき間)
   値: #rrggbb・#rrggbbaa・rgb(r, g, b)・gray(段) (パネルの灰色の段。暗い・明るいで鏡になる)・数・「横 縦」・var(名前)
       式: calc(var(item-gap) * 2)・calc(var(panel-width) / 2 - 8)。数・var(名前)・+ - * /・かっこ。「横 縦」の片方にも書ける
 

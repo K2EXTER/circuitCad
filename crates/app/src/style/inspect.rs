@@ -617,6 +617,8 @@ impl Inspector {
                 Kind::Text if prop == "title" => "題".into(),
                 Kind::Text if prop == "fold-group" => "組".into(),
                 Kind::Text if prop == "as" => "dropdown".into(),
+                Kind::Text if prop == "direction" => "row".into(),
+                Kind::Text if prop == "align" => "center".into(),
                 Kind::Text => "1 #808080".into(),
                 Kind::Switch => "true".into(),
             };

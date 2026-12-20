@@ -142,6 +142,11 @@ fn scope_at<R>(ui: &mut egui::Ui, what: &str, own_title: Option<&str>, at: &'sta
     } else {
         (first, info)
     };
+    let lay = Lay::of(&applied);
+    // the room before and after is the parent's (outside the scope's own frame and band)
+    if lay.before > 0.0 {
+        ui.add_space(lay.before);
+    }
     let mut gaps = Gaps::default();
     let mut now = vec![];
     let inner = ui.scope_builder(egui::UiBuilder::new().ui_stack_info(info.clone()), |ui| {
@@ -155,8 +160,8 @@ fn scope_at<R>(ui: &mut egui::Ui, what: &str, own_title: Option<&str>, at: &'sta
             now = super::computed(ui.style());
         }
         let framed = |ui: &mut egui::Ui, body: Box<dyn FnOnce(&mut egui::Ui) -> R + '_>| match frame {
-            Some(f) => f.show(ui, body).inner,
-            None => body(ui),
+            Some(f) => f.show(ui, |ui| lay.show(ui, body)).inner,
+            None => lay.show(ui, body),
         };
         if !fold {
             return framed(ui, Box::new(body));
@@ -176,10 +181,85 @@ fn scope_at<R>(ui: &mut egui::Ui, what: &str, own_title: Option<&str>, at: &'sta
         let gap = ui.spacing().item_spacing;
         ui.add_space(if ui.layout().is_horizontal() { -gap.x } else { -gap.y });
     }
+    if lay.after > 0.0 {
+        ui.add_space(lay.after);
+    }
     if RECORD.load(Ordering::Relaxed) {
         NODES.lock().unwrap_or_else(|e| e.into_inner()).push(Node { chain, rect: inner.response.rect, layer: ui.layer_id(), spacing: gaps, now, at });
     }
     inner.inner
+}
+
+/// The layout the sheet gives a scope: how wide, which way its contents run, how they line up, and the room before and after.
+#[derive(Clone, Copy, Default, PartialEq, Debug)]
+struct Lay {
+    width: Option<f32>,
+    min_width: Option<f32>,
+    max_width: Option<f32>,
+    /// `direction: row | row-wrap | column`.
+    direction: Option<Direction>,
+    /// `align: left | center | right` (of a column's contents).
+    align: Option<egui::Align>,
+    before: f32,
+    after: f32,
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Direction {
+    Row,
+    RowWrap,
+    Column,
+}
+
+impl Lay {
+    fn of(applied: &std::collections::HashMap<String, super::sheet::Applied>) -> Self {
+        if applied.is_empty() {
+            return Self::default();
+        }
+        let tokens = super::tokens();
+        let text = |k: &str| applied.get(k).map(|a| super::sheet::resolve(&a.value, &tokens).trim().to_string());
+        let num = |k: &str| text(k).and_then(|v| super::sheet::numbers(&v).first().copied()).filter(|x| x.is_finite() && *x >= 0.0);
+        Self {
+            width: num("width"),
+            min_width: num("min-width"),
+            max_width: num("max-width"),
+            direction: text("direction").and_then(|v| match v.as_str() {
+                "row" => Some(Direction::Row),
+                "row-wrap" => Some(Direction::RowWrap),
+                "column" => Some(Direction::Column),
+                _ => None,
+            }),
+            align: text("align").and_then(|v| match v.as_str() {
+                "left" => Some(egui::Align::Min),
+                "center" => Some(egui::Align::Center),
+                "right" => Some(egui::Align::Max),
+                _ => None,
+            }),
+            before: num("space-before").unwrap_or(0.0),
+            after: num("space-after").unwrap_or(0.0),
+        }
+    }
+
+    /// `body` in this layout (as the code laid it out when the sheet says nothing).
+    fn show<R>(self, ui: &mut egui::Ui, body: Box<dyn FnOnce(&mut egui::Ui) -> R + '_>) -> R {
+        if let Some(w) = self.max_width {
+            ui.set_max_width(w);
+        }
+        if let Some(w) = self.width {
+            ui.set_width(w);
+        }
+        if let Some(w) = self.min_width {
+            ui.set_min_width(w);
+        }
+        match (self.direction, self.align) {
+            (Some(Direction::Row), _) => ui.horizontal(body).inner,
+            (Some(Direction::RowWrap), _) => ui.horizontal_wrapped(body).inner,
+            // (lining up is of a column: asking for it alone makes the scope one)
+            (_, Some(a)) => ui.with_layout(egui::Layout::top_down(a), body).inner,
+            (Some(Direction::Column), None) => ui.vertical(body).inner,
+            (None, None) => body(ui),
+        }
+    }
 }
 
 /// Whether this is the first scope of its fold group in this pass (the one that draws the band); the pass is written down.
@@ -396,6 +476,36 @@ mod tests {
         .clear();
         super::super::use_text(super::super::BUILT_IN);
         assert_eq!(seen, vec![Some(1), Some(2), Some(3), None, Some(4), Some("card:closed".len() as u8)]);
+    }
+
+    /// The sheet lays a scope out: its contents in a row or a column, lined up, so wide, with room before and after.
+    #[test]
+    fn the_sheet_lays_a_scope_out() {
+        let _turn = super::super::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        super::super::use_text("group#row { direction: row; } group#col { direction: column; align: right; width: 200; } group#gap { space-before: 10; space-after: 7; } group#narrow { max-width: 50; }");
+        let ctx = egui::Context::default();
+        let two = |ui: &mut egui::Ui| (ui.label("a").rect, ui.label("b").rect);
+        let (mut row, mut col, mut gap, mut narrow) = (None, None, None, None);
+        ctx.run_ui(egui::RawInput::default(), |ui| {
+            ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
+            row = Some(scope(ui, "group#row", two));
+            let left = ui.cursor().left();
+            col = Some((scope(ui, "group#col", two), left));
+            let top = ui.cursor().top();
+            let inside = scope(ui, "group#gap", |ui| ui.label("c").rect);
+            gap = Some((inside.top() - top, ui.cursor().top() - inside.bottom()));
+            narrow = Some(scope(ui, "group#narrow", |ui| ui.available_width()));
+        })
+        .textures_delta
+        .clear();
+        super::super::use_text(super::super::BUILT_IN);
+        let (a, b) = row.unwrap();
+        assert!(a.top() == b.top() && b.left() > a.right(), "side by side: {a:?} {b:?}");
+        let ((a, b), left) = col.unwrap();
+        assert!(b.top() > a.bottom() && (a.right() - (left + 200.0)).abs() < 0.5 && a.right() == b.right(), "one under the other, at the right edge of 200: {a:?} {b:?}");
+        // (the room after: the space-after and the gap to the next)
+        assert_eq!(gap, Some((10.0, 7.0 + 4.0)));
+        assert_eq!(narrow, Some(50.0));
     }
 
     /// A marked scope with nothing in it moves nothing (a panel's group that shows only now and then).

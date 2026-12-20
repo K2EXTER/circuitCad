@@ -32,5 +32,10 @@ group#shape segment { as: dropdown; }
 panel#schematic section:open { band-fill: var(accent); color: #ffffff; }
 panel#schematic section:closed { color: gray(150); }
 
+/* 並べ方: 範囲の幅・前後のすき間・中身の向き。
+   店の型番の欄を細くして上を空け、「基板とモデル」の中身を横に並べる (はみ出したら折り返す)
+   group#props group#shops { max-width: 240; space-before: 20; }
+   group#props group#board_model { direction: row-wrap; } */
+
 /* 隠す (中身は描かず、場所も取らない)。例: 下の列の豆知識
    panel#status well { display: none; } */

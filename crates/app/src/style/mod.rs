@@ -368,6 +368,14 @@ pub const PROPERTIES: &[(&str, &str, Kind)] = &[
     ("box-padding", "枠の内側の余白 (横 縦)", Kind::Pair),
     ("box-rounding", "枠の角の丸み", Kind::Number),
     ("box-border", "枠の縁 (太さ 色)", Kind::Text),
+    // the layout of a scope (`dom::Lay`)
+    ("direction", "中身を並べる向き: row (横)・row-wrap (横、はみ出したら折り返す)・column (縦)", Kind::Text),
+    ("align", "縦に並んだ中身のそろえ方: left・center・right", Kind::Text),
+    ("width", "この範囲の幅", Kind::Number),
+    ("min-width", "この範囲の幅の下限", Kind::Number),
+    ("max-width", "この範囲の幅の上限", Kind::Number),
+    ("space-before", "この範囲の前に空けるすき間 (縦に並ぶ所では上)", Kind::Number),
+    ("space-after", "この範囲の後に空けるすき間 (縦に並ぶ所では下)", Kind::Number),
     // the shape, not the look (`dom::scope`, `widgets::section_header_marked`)
     ("band-fill", "区切りと帯の色 (section・band・折りたたみにした範囲。section:open のように状態ごとに書ける)", Kind::Color),
     ("band-hover-fill", "区切りと帯の、カーソルを置いたときの色", Kind::Color),
