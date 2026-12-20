@@ -20,7 +20,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 
 | クレート | 役割 |
 |---|---|
-| `sch-core` | 回路図モデル(`Schematic`/`Component`/`Wire`/`Label`/`Kind`)、ネット抽出と ERC `netlist.rs`(指摘は `Problem{message,at,hint,severity}`、hintに原因と直し方)、SPICE出力 `spice.rs`・`ngspice.rs`、階層 `hierarchy.rs`、設計レビュー `review.rs`、部品の役割 `roles.rs`、複数の基板 `system.rs`、ハーネス `harness.rs`、試作 (`breadboard.rs`・`stripboard/`・`perfboard/`・`mount.rs`・`build_order.rs`)、ファーム (`pindefs.rs`・`firmware.rs`)、記号 `symbol_shapes.rs`・`glyphs.rs`・自分で描いた絵 `symbol_art.rs`、整える `tidy.rs`、電流の点 `flow.rs`、接点 `contact.rs`。ファイルごとの一覧は `docs/code-notes/crates.md` の「ファイルの地図」 |
+| `sch-core` | 回路図モデル(`Schematic`/`Component`/`Wire`/`Label`/`Kind`)、ネット抽出と ERC `netlist.rs`(指摘は `Problem{message,at,hint,severity}`、hintに原因と直し方)、SPICE出力 `spice.rs`・`ngspice.rs`、階層 `hierarchy.rs`・選んだ部分を子シートに `child_sheet.rs`、設計レビュー `review.rs`、部品の役割 `roles.rs`、複数の基板 `system.rs`、ハーネス `harness.rs`、試作 (`breadboard.rs`・`stripboard/`・`perfboard/`・`mount.rs`・`build_order.rs`)、ファーム (`pindefs.rs`・`firmware.rs`)、記号 `symbol_shapes.rs`・`glyphs.rs`・自分で描いた絵 `symbol_art.rs`、整える `tidy.rs`、電流の点 `flow.rs`、接点 `contact.rs`。ファイルごとの一覧は `docs/code-notes/crates.md` の「ファイルの地図」 |
 | `sim-core` | GUI非依存のシミュレータ。`from_schematic.rs` で回路図→`Circuit` |
 | `design-spec` | 設計の要件の表の型(`DesignSpec`)。回路図 `Schematic.requirements` と基板 `Board.place_groups`/`keep_apart` が共有 |
 | `pcb-core` | 基板モデル `model.rs`、DRC、ラッツネスト、自動配線、Gerber/Excellon/BOM出力 |

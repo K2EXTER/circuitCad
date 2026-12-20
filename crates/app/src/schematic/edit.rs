@@ -4,6 +4,13 @@ use super::*;
 
 impl SchEditor {
     /// Selects the part with this number (for scripts and screenshots). False if there is none.
+    /// The parts named, chosen together (those not on the sheet shown are left out).
+    pub fn select_parts(&mut self, refdes: &[&str]) {
+        let sel: Vec<Sel> = self.sch.components.iter().enumerate().filter(|(_, c)| refdes.contains(&c.refdes.as_str())).map(|(i, _)| Sel::Comp(i)).collect();
+        self.set_selection(sel);
+        self.panel_tab = PanelTab::Draw;
+    }
+
     pub fn select_part(&mut self, refdes: &str) -> bool {
         match self.sch.components.iter().position(|c| c.refdes == refdes) {
             Some(i) => {
@@ -463,11 +470,22 @@ impl SchEditor {
     }
 
     /// Would a part of this kind, placed at `pos` with `rot`, overlap another part? `ignore` lists
-    /// parts that are being moved themselves.
+    /// parts that are being moved themselves. Parts overlap by their boxes; ground and power symbols (meant to sit on a pin end or a
+    /// wire next to a part) overlap each other by their boxes, and a part when their connection point is inside the part's box (on
+    /// its edge, at a pin end, is fine).
     pub(super) fn would_overlap(&self, kind: Kind, ext: (f32, f32, f32, f32), pos: Pt, rot: u8, ignore: &[usize]) -> bool {
-        let Some(b) = sheet_box(kind, ext, pos, rot) else { return false };
+        let b = symbol_box(ext, pos, rot);
+        let power = kind.is_power_symbol();
         self.sch.components.iter().enumerate().any(|(j, o)| {
-            !ignore.contains(&j) && sheet_box(o.kind, comp_extents(o), o.pos, o.rot).is_some_and(|ob| boxes_overlap(b, ob))
+            if ignore.contains(&j) {
+                return false;
+            }
+            let ob = symbol_box(comp_extents(o), o.pos, o.rot);
+            match (power, o.kind.is_power_symbol()) {
+                (false, false) | (true, true) => boxes_overlap(b, ob),
+                (true, false) => point_inside(pos, ob),
+                (false, true) => point_inside(o.pos, b),
+            }
         })
     }
 
@@ -523,6 +541,7 @@ impl SchEditor {
     }
 
     pub(super) fn start_group_drag(&mut self, anchor: Pt) {
+        self.drag_from = Some(self.sch.clone());
         let mut g = GroupDrag { anchor, comps: vec![], wires: vec![], labels: vec![], ports: vec![], buses: vec![] };
         for s in &self.multi {
             match *s {
@@ -671,4 +690,11 @@ impl SchEditor {
 fn on_seg(p: Pt, a: Pt, b: Pt) -> bool {
     let cross = (b.0 - a.0) as i64 * (p.1 - a.1) as i64 - (b.1 - a.1) as i64 * (p.0 - a.0) as i64;
     cross == 0 && p.0 >= a.0.min(b.0) && p.0 <= a.0.max(b.0) && p.1 >= a.1.min(b.1) && p.1 <= a.1.max(b.1)
+}
+
+/// Is `p` strictly inside the box (xmin, xmax, ymin, ymax)? A point on its edge is not.
+fn point_inside(p: Pt, b: (f32, f32, f32, f32)) -> bool {
+    const EPS: f32 = 1e-3;
+    let (x, y) = (p.0 as f32, p.1 as f32);
+    x > b.0 + EPS && x < b.1 - EPS && y > b.2 + EPS && y < b.3 - EPS
 }

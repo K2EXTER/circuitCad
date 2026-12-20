@@ -40,8 +40,9 @@
 - 組み立てて測る(`measure_guide.rs`): 5 つの手順を基板の「手順」と同じ 1 つずつ開く折りたたみに。済みの印は、1・2 は学習者のチェック(egui の記憶に保存)、3 はスペック表に行がある(`SchEditor::spec_rows`)、4 は実測が 1 つ比べられた、5 は完了(`build_psu`。完了後は全部に印)。開いていた手順が済むと、次の済んでいない手順が開く(`was_done` で「いま済んだ」ときだけ)。
 
 ## プロジェクト・未保存の変更
-- `project.rs` プロジェクト(`.ccproj`=回路図+基板を1つのJSONに。`version` つき。ファイル→プロジェクトを開く/保存、起動引数に `.ccproj`。`SchEditor::adopt`/`BoardEditor::adopt` で両方を置き換える。個別の `.schjson`/`.pcbjson` の保存も残してある)。
-- 未保存の変更は `SchEditor::dirty`/`BoardEditor::dirty`(`rev` と `saved_rev`: 回路図は `commit_history`・`reset_history`、基板は `checkpoint`・`adopt` で進む。保存で `mark_saved`)で調べ、`files.rs` の `confirm_unsaved`(プロジェクトを開く・新規・開く・ウィンドウを閉じる。`--screenshot` の自動終了では聞かない)が rfd のはい/いいえ/キャンセルで確認する。
+- `project.rs` プロジェクト(`.ccproj`=回路図+基板を1つのJSONに。`version` つき。起動引数に `.ccproj`。`SchEditor::adopt`/`BoardEditor::adopt` で両方を置き換える。個別の `.schjson`/`.pcbjson` の保存も残してある)。
+- 保存の決まり (2026-12-20、`files.rs`): 「新規・開く・保存・名前を付けて保存」(メニュー・上の列・Ctrl+N/O/S) は 1 つの決まり。`is_project` (`.ccproj` を開いている、または基板が 2 枚以上) なら保存はどのタブからでもプロジェクト全体 (`save_current` → `save_project`)、そうでなければ見ているタブのファイル (試作・実機のタブは回路図)。保存先はメニューの頭と保存のホバーに出す (`save_target`)。開くは 1 つの窓で `.ccproj`・`.schjson`・`.pcbjson` を拡張子で振り分け (`open_any`・`open_path`)、ファイルを 1 つ開くとプロジェクトから離れる。新規はプロジェクトなら両方を空にして離れる (`new_current`・`leave_project`)。サンプル・レッスン・取り込みなどで回路図や基板が入れ替わると、`SchEditor::doc`・`BoardEditor::doc` (`new_file`・`adopt` で進む) がプロジェクトを開いた・保存したときの値 (`App::project_docs`、`note_project_docs`) と違うので、`follow_project` が毎フレーム見てプロジェクトから離れる (保存でサンプルがプロジェクトのファイルに上書きされない)。基板の切り替え (`adopt_design`) は同じプロジェクトなので値を取り直す。試験 `files::tests::save_goes_to_the_project_while_the_work_is_one`。
+- 未保存の変更は `SchEditor::dirty`/`BoardEditor::dirty`(`rev` と `saved_rev`: 回路図は `commit_history`・`reset_history`、基板は `checkpoint`・`adopt` で進む。保存で `mark_saved`)で調べ、`files.rs` の `confirm_unsaved`(新規・開く・ウィンドウを閉じる。`--screenshot` の自動終了では聞かない)が rfd のはい/いいえ/キャンセルで確認する。
 - 基板が回路図とずれているかは `BoardEditor::schematic_diff`(取込と同じ `netlist_of` で、追加/削除/値・形/つなぎを数える。回路図と基板の `rev` でキャッシュ)で、基板タブの橙の ⚠ (2026-11-17 に ● から変えた。• は保存していない変更) と基板パネルの橙の文に出る。
 
 ## ファイル構成の補足 (main.rs まわり)

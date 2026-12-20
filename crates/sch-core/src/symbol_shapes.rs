@@ -264,12 +264,17 @@ pub fn sheet_box(kind: Kind, ext: (f32, f32, f32, f32), pos: Pt, rot: u8) -> Opt
     if kind.is_power_symbol() {
         return None;
     }
+    Some(symbol_box(ext, pos, rot))
+}
+
+/// The area any symbol's drawing takes on the sheet (xmin, xmax, ymin, ymax) after rotation, ground and power symbols too.
+pub fn symbol_box(ext: (f32, f32, f32, f32), pos: Pt, rot: u8) -> (f32, f32, f32, f32) {
     let mut b = (f32::MAX, f32::MIN, f32::MAX, f32::MIN);
     for corner in [(ext.0, ext.2), (ext.1, ext.2), (ext.0, ext.3), (ext.1, ext.3)] {
         let (x, y) = rot_f(corner, rot);
         b = (b.0.min(x), b.1.max(x), b.2.min(y), b.3.max(y));
     }
-    Some((b.0 + pos.0 as f32, b.1 + pos.0 as f32, b.2 + pos.1 as f32, b.3 + pos.1 as f32))
+    (b.0 + pos.0 as f32, b.1 + pos.0 as f32, b.2 + pos.1 as f32, b.3 + pos.1 as f32)
 }
 
 /// Parts that merely touch (a pin on a neighbour's edge) do not overlap.

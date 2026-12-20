@@ -94,6 +94,8 @@ impl App {
         self.sch.set_bench(d.bench);
         self.sch.set_sheet_settings(d.settings);
         self.board_ed.adopt(d.board, None);
+        // another board of the same project
+        self.note_project_docs();
     }
 
     /// The other boards plugged into the one in the editors, for the prototype tab's check of the connectors' holes (L4): rebuilt when

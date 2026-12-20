@@ -87,6 +87,9 @@ pub struct SchEditor {
     /// Counts every committed edit and every replaced sheet; `saved_rev` is its value when the sheet was last saved or opened.
     pub rev: u64,
     saved_rev: u64,
+    /// Goes up whenever the sheet is replaced (`new_file`, `adopt`: a file, a sample, a lesson …): the app leaves a project when
+    /// its sheet is no longer the project's (`App::follow_project`).
+    pub doc: u64,
     /// Value slider: (component, the value the slider is centred on, the text it last wrote).
     slider: Option<(usize, f64, String)>,
     /// Re-run the open analysis whenever the circuit changes.
@@ -138,6 +141,10 @@ pub struct SchEditor {
     /// The selection was put away when the Place tool was chosen (reset when another tool is chosen).
     place_cleared: bool,
     drag: Option<(usize, Pt)>,
+    /// The sheet when the part drag (one part or a group) began: a drag let go on top of another part puts it back.
+    drag_from: Option<Schematic>,
+    /// The parts being dragged that lie on another part now (drawn red; let go here, the drag is undone).
+    drag_blocked: Vec<usize>,
     /// Wires and pin places from the start of the part drag in progress (wires follow the moved parts).
     stretch: Option<stretch::StretchBase>,
     zoom: f32, // pixels per grid step
@@ -910,6 +917,7 @@ impl Default for SchEditor {
             committed: Schematic::default(),
             rev: 0,
             saved_rev: 0,
+            doc: 0,
             slider: None,
             live: false,
             live_snap: Schematic::default(),
@@ -943,6 +951,8 @@ impl Default for SchEditor {
             rotate_req: None,
             place_cleared: false,
             drag: None,
+            drag_from: None,
+            drag_blocked: vec![],
             stretch: None,
             zoom: 22.0,
             pan: Vec2::new(10.0, 6.0),
@@ -986,7 +996,7 @@ pub use bench_data::{allowance, judge, parse_reading, take_bench, with_bench, Ag
 pub use tolerance::{take_settings, with_settings, SheetSettings};
 pub use challenge::{challenge_of_lesson, challenge_title, progress_key as challenge_progress_key};
 pub use lessons::{lesson_ids, lesson_texts, lesson_titles};
-use symbols::{boxes_overlap, comp_extents, extents, rot_f, sheet_box, sym_extents, OVERLAP_MSG};
+use symbols::{boxes_overlap, comp_extents, extents, rot_f, sheet_box, sym_extents, symbol_box, DRAG_OVERLAP_MSG, OVERLAP_MSG};
 mod symbols;
 mod glyphs;
 pub(crate) use glyphs::{glyph_fits, symbol_lines, symbol_pin_labels};

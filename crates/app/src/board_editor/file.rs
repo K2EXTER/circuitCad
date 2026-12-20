@@ -4,7 +4,9 @@ use super::*;
 
 impl BoardEditor {
     pub fn new_file(&mut self) {
+        let doc = self.doc;
         *self = BoardEditor::default();
+        self.doc = doc + 1;
     }
 
     pub fn save(&mut self, as_new: bool) {
@@ -109,12 +111,6 @@ impl BoardEditor {
         };
     }
 
-    pub fn open(&mut self) {
-        if let Some(p) = rfd::FileDialog::new().add_filter("circuitCad 基板", &["pcbjson"]).pick_file() {
-            self.load_path(p);
-        }
-    }
-
     pub fn load_path(&mut self, p: PathBuf) {
         match std::fs::read_to_string(&p).map_err(|e| e.to_string()).and_then(|s| serde_json::from_str::<Board>(&s).map_err(|e| e.to_string())) {
             Ok(b) => {
@@ -127,6 +123,7 @@ impl BoardEditor {
 
     /// Make `b` the board being edited (from a file, or from a project; `path` is None for a project).
     pub fn adopt(&mut self, mut b: Board, path: Option<PathBuf>) {
+        self.doc += 1;
         b.migrate_finish_exclude();
         let (lo, hi) = b.bounds().unwrap_or((Point::default(), Point::default()));
         self.size_w = hi.x - lo.x;

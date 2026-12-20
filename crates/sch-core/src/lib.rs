@@ -13,6 +13,7 @@ mod noconnect;
 mod programming;
 mod requirements;
 mod hierarchy;
+pub mod child_sheet;
 mod sheets;
 mod spice;
 mod pinkind;

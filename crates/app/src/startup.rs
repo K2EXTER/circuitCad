@@ -1,9 +1,11 @@
 use super::*;
 
-/// Without a console a panic would vanish silently: keep it in a log file.
+/// Without a console a panic would vanish silently: keep it in a log file (and say it on the console, when there is one).
 pub(super) fn install_crash_log() {
     let dir = part_lib::default_dir().parent().map(|p| p.to_path_buf());
     std::panic::set_hook(Box::new(move |info| {
+        // (started from a console, as `cargo run`: say it there too, not only in the file)
+        eprintln!("{info}");
         if let Some(d) = &dir {
             let _ = std::fs::create_dir_all(d);
             let _ = std::fs::write(d.join("crash.log"), format!("{info}\n"));

@@ -135,6 +135,15 @@ pub(super) fn apply(app: &mut App, a: &Args) {
             app.sch.requirements_from_dc();
         }
     }
+    // `--to-sheet R1,C1`: those parts chosen and made a child sheet ("選んだ部分を子シートにする")
+    if let Some(list) = a.val("--to-sheet") {
+        app.sch.select_parts(&list.split(',').map(str::trim).collect::<Vec<_>>());
+        app.sch.run_act(crate::actions::Act::ToSheet);
+        // with `--sheet N`, that sheet after it (the new one, to see inside)
+        if let Some(n) = a.num::<usize>("--sheet").filter(|n| *n >= 1) {
+            app.sch.show_sheet(n - 1);
+        }
+    }
     if let Some(r) = a.val("--select") {
         app.sch.select_part(r);
         // selecting goes to the drawing tab; `--analyze` asks for the analysis tab with the part selected

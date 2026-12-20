@@ -4,9 +4,11 @@ use super::*;
 
 // ------------------------------------------------------------- symbol drawing
 
-pub(super) use sch_core::symbol_shapes::{Sh, symbol, source_symbol, extents, sym_extents, comp_extents, sheet_box, boxes_overlap, rot_f};
+pub(super) use sch_core::symbol_shapes::{Sh, symbol, source_symbol, extents, sym_extents, comp_extents, sheet_box, symbol_box, boxes_overlap, rot_f};
 
 pub(super) const OVERLAP_MSG: &str = "部品が重なるので、そこには置けません";
+/// While a dragged part lies on another part (`SchEditor::drag_blocked`).
+pub(super) const DRAG_OVERLAP_MSG: &str = "部品が重なっています。ここで離すと元の場所に戻ります";
 
 impl SchEditor {
     pub(super) fn to_screen(&self, rect: Rect, p: (f32, f32)) -> Pos2 {

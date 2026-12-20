@@ -271,6 +271,8 @@ pub(crate) enum PanelTab {
 pub struct BoardEditor {
     pub board: Board,
     pub path: Option<PathBuf>,
+    /// Goes up whenever the board is replaced (`new_file`, `adopt`), as `SchEditor::doc`.
+    pub doc: u64,
     tool: Tool,
     panel_tab: PanelTab,
     side: Side,
@@ -547,6 +549,7 @@ impl Default for BoardEditor {
         Self {
             board: Board::new("board", 50.0, 40.0),
             path: None,
+            doc: 0,
             tool: Tool::Select,
             panel_tab: PanelTab::Steps,
             side: Side::Top,

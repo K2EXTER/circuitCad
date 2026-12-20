@@ -173,6 +173,7 @@ impl App {
                 self.board_ed.restore(&dir.join(BOARD_FILE), found.board_path.clone());
             }
             self.project = found.project;
+            self.note_project_docs();
             self.mode = if found.sch { Mode::Schematic } else { Mode::Board };
             // the copies stay until the next tick writes them again
             self.last_autosave = std::time::Instant::now();

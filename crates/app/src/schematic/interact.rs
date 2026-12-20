@@ -59,78 +59,110 @@ impl SchEditor {
                 } else {
                     let c = &self.sch.components[i];
                     self.drag = Some((i, (snapped.0 - c.pos.0, snapped.1 - c.pos.1)));
+                    self.drag_from = Some(self.sch.clone());
                     self.begin_stretch(&[i]);
                     self.selected = Some(Sel::Comp(i));
                     self.multi.clear();
                 }
             }
-        if let Some(gd) = &self.gdrag {
+        if self.gdrag.is_some() {
             if resp.dragged_by(egui::PointerButton::Primary) {
-                let (dx, dy) = (snapped.0 - gd.anchor.0, snapped.1 - gd.anchor.1);
-                let mv = |p: Pt| (p.0 + dx, p.1 + dy);
-                // the selection moves as one piece: if any part would land on a part that is
-                // not being moved, nothing moves this frame
-                let moved: Vec<usize> = gd.comps.iter().map(|c| c.0).collect();
-                let blocked = gd.comps.iter().any(|&(i, p)| {
-                    let c = &self.sch.components[i];
-                    self.would_overlap(c.kind, comp_extents(c), mv(p), c.rot, &moved)
-                });
-                if blocked {
-                    self.status = OVERLAP_MSG.into();
-                } else {
-                    for &(i, p) in &gd.comps {
-                        self.sch.components[i].pos = mv(p);
-                    }
-                    for &(i, a, b) in &gd.wires {
-                        self.sch.wires[i].a = mv(a);
-                        self.sch.wires[i].b = mv(b);
-                    }
-                    for &(i, p) in &gd.labels {
-                        self.sch.labels[i].pos = mv(p);
-                    }
-                    for &(i, p) in &gd.ports {
-                        self.sch.ports[i].pos = mv(p);
-                    }
-                    for &(i, a, b) in &gd.buses {
-                        self.sch.buses[i].a = mv(a);
-                        self.sch.buses[i].b = mv(b);
-                    }
-                    let selected_wires: Vec<usize> = gd.wires.iter().map(|w| w.0).collect();
-                    self.apply_stretch(&selected_wires);
-                }
+                self.drag_group_to(snapped);
             } else {
                 self.gdrag = None;
+                self.end_part_drag();
             }
         }
         if let Some((i, off)) = self.drag {
             if resp.dragged_by(egui::PointerButton::Primary) {
-                let np = (snapped.0 - off.0, snapped.1 - off.1);
-                let c = &self.sch.components[i];
-                if self.would_overlap(c.kind, comp_extents(c), np, c.rot, &[i]) {
-                    self.status = OVERLAP_MSG.into();
-                } else {
-                    let (dx, dy) = (np.0 - c.pos.0, np.1 - c.pos.1);
-                    // net labels set on the pins go along with the part
-                    let carried = self.attached_labels(i);
-                    let carried_ports = self.attached_ports(i);
-                    self.sch.components[i].pos = np;
-                    for l in carried {
-                        let p = &mut self.sch.labels[l].pos;
-                        *p = (p.0 + dx, p.1 + dy);
-                    }
-                    for k in carried_ports {
-                        let p = &mut self.sch.ports[k].pos;
-                        *p = (p.0 + dx, p.1 + dy);
-                    }
-                    self.apply_stretch(&[]);
-                }
+                self.drag_part_to(i, (snapped.0 - off.0, snapped.1 - off.1));
             } else {
                 self.drag = None;
+                self.end_part_drag();
             }
         }
         if resp.drag_stopped() {
             self.drag = None;
             self.gdrag = None;
+            self.end_part_drag();
+        }
+    }
+
+    /// One frame of a group drag: the selection moves as one piece and always follows the pointer; the parts that land on a part not
+    /// being moved are drawn red (`drag_blocked`), and letting go there puts the selection back (`end_part_drag`).
+    pub(super) fn drag_group_to(&mut self, snapped: Pt) {
+        let Some(gd) = &self.gdrag else { return };
+        let (dx, dy) = (snapped.0 - gd.anchor.0, snapped.1 - gd.anchor.1);
+        let mv = |p: Pt| (p.0 + dx, p.1 + dy);
+        let moved: Vec<usize> = gd.comps.iter().map(|c| c.0).collect();
+        let blocked: Vec<usize> = gd
+            .comps
+            .iter()
+            .filter(|&&(i, p)| {
+                let c = &self.sch.components[i];
+                self.would_overlap(c.kind, comp_extents(c), mv(p), c.rot, &moved)
+            })
+            .map(|c| c.0)
+            .collect();
+        if !blocked.is_empty() {
+            self.status = DRAG_OVERLAP_MSG.into();
+        }
+        self.drag_blocked = blocked;
+        for &(i, p) in &gd.comps {
+            self.sch.components[i].pos = mv(p);
+        }
+        for &(i, a, b) in &gd.wires {
+            self.sch.wires[i].a = mv(a);
+            self.sch.wires[i].b = mv(b);
+        }
+        for &(i, p) in &gd.labels {
+            self.sch.labels[i].pos = mv(p);
+        }
+        for &(i, p) in &gd.ports {
+            self.sch.ports[i].pos = mv(p);
+        }
+        for &(i, a, b) in &gd.buses {
+            self.sch.buses[i].a = mv(a);
+            self.sch.buses[i].b = mv(b);
+        }
+        let selected_wires: Vec<usize> = gd.wires.iter().map(|w| w.0).collect();
+        self.apply_stretch(&selected_wires);
+    }
+
+    /// One frame of a part drag: the part always follows the pointer (net labels and ports on its pins go along); on another part it
+    /// is drawn red, and letting go there puts it back (`end_part_drag`).
+    pub(super) fn drag_part_to(&mut self, i: usize, np: Pt) {
+        let c = &self.sch.components[i];
+        let blocked = self.would_overlap(c.kind, comp_extents(c), np, c.rot, &[i]);
+        if blocked {
+            self.status = DRAG_OVERLAP_MSG.into();
+        }
+        self.drag_blocked = if blocked { vec![i] } else { vec![] };
+        let (dx, dy) = (np.0 - c.pos.0, np.1 - c.pos.1);
+        let carried = self.attached_labels(i);
+        let carried_ports = self.attached_ports(i);
+        self.sch.components[i].pos = np;
+        for l in carried {
+            let p = &mut self.sch.labels[l].pos;
+            *p = (p.0 + dx, p.1 + dy);
+        }
+        for k in carried_ports {
+            let p = &mut self.sch.ports[k].pos;
+            *p = (p.0 + dx, p.1 + dy);
+        }
+        self.apply_stretch(&[]);
+    }
+
+    /// The part drag is over: let go on top of another part, everything goes back to where the drag began (the drag leaves no
+    /// undo step: the sheet is as it was).
+    pub(super) fn end_part_drag(&mut self) {
+        let from = self.drag_from.take();
+        if !std::mem::take(&mut self.drag_blocked).is_empty()
+            && let Some(s) = from
+        {
+            self.sch = s;
+            self.stretch = None;
+            self.status = i18n::tr("部品が重なる所では離せないので、元の場所に戻しました").to_string();
         }
     }
 

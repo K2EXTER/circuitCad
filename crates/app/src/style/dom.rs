@@ -88,13 +88,8 @@ pub fn scope<R>(ui: &mut egui::Ui, what: &str, body: impl FnOnce(&mut egui::Ui) 
     scope_at(ui, what, None, None, Location::caller(), body)
 }
 
-/// `scope` for a part that has a title of its own: the band says it when the sheet folds the scope without a `title`.
-#[track_caller]
-pub fn scope_titled<R>(ui: &mut egui::Ui, what: &str, title: &str, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
-    scope_at(ui, what, Some(title), None, Location::caller(), body)
-}
-
-/// `scope_titled` with what the part is for: the band's hover says it when the sheet folds the scope.
+/// `scope` for a part that has a title and an explanation of its own: the band says the title when the sheet folds the scope without
+/// a `title`, and its hover the explanation.
 #[track_caller]
 pub fn scope_explained<R>(ui: &mut egui::Ui, what: &str, title: &str, hint: &str, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
     scope_at(ui, what, Some(title), Some(hint), Location::caller(), body)
@@ -450,6 +445,30 @@ mod tests {
         assert_eq!(chain_text(&seen), "panel#left button.primary");
         assert_eq!(fill, Some(egui::Color32::from_rgb(0x12, 0x34, 0x56)));
         assert!(nodes.iter().any(|n| chain_text(&n.chain) == "panel#left button.primary" && n.at.file().ends_with("dom.rs")), "{nodes:?}");
+    }
+
+    /// A fold the sheet asks for in a row (`heading { collapsible: true; }`, the heading beside its (?) mark) does not stop the
+    /// app: egui indents only in a column, so the fold makes one.
+    #[test]
+    fn a_fold_in_a_row_does_not_crash() {
+        let _turn = super::super::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        super::super::use_text("heading { collapsible: true; open: true; }");
+        let ctx = egui::Context::default();
+        let mut shown = false;
+        for _ in 0..2 {
+            ctx.run_ui(egui::RawInput::default(), |ui| {
+                ui.horizontal(|ui| {
+                    scope(ui, "heading", |ui| {
+                        ui.label("見出し");
+                        shown = true;
+                    });
+                    ui.label("?");
+                });
+            })
+            .textures_delta
+            .clear();
+        }
+        assert!(shown);
     }
 
     /// Whether the sheet folds a scope is asked before it: inside the open fold the innermost element is the fold's body

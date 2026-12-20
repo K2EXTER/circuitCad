@@ -156,20 +156,10 @@ impl App {
         match act {
             Act::Palette => self.open_palette(false),
             Act::Find => self.open_palette(true),
-            Act::New => {
-                if self.confirm_unsaved_one(sch_mode, "新規にすると、いまの図は消えます。") {
-                    if sch_mode { self.sch.new_file() } else { self.board_ed.new_file() }
-                }
-            }
-            Act::Open => {
-                if sch_mode { self.sch.open() } else { self.board_ed.open() }
-            }
-            Act::Save => {
-                if sch_mode { self.sch.save(false) } else { self.board_ed.save(false) }
-            }
-            Act::SaveAs => {
-                if sch_mode { self.sch.save(true) } else { self.board_ed.save(true) }
-            }
+            Act::New => self.new_current(),
+            Act::Open => self.open_any(),
+            Act::Save => self.save_current(false),
+            Act::SaveAs => self.save_current(true),
             Act::Help => self.help.show(if sch_mode { help::HelpTab::Schematic } else { help::HelpTab::Board }),
             Act::Glossary => self.glossary.open_at(""),
             Act::Guide => self.guide.show_for(&self.sch.sch),

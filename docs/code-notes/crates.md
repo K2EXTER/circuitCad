@@ -75,7 +75,7 @@ CLAUDE.md のクレートの表にあった、ファイルごとの説明。CLAU
 - `backannotate.rs`
 - `bus.rs`
 - `programming.rs`
-- 階層 `hierarchy.rs`(`docs/hierarchy-design.md`)
+- 階層 `hierarchy.rs`(`docs/hierarchy-design.md`)、選んだ部分を子シートにする `child_sheet.rs`
 - ピンの電気的な種類 `pinkind.rs`(ERC が使う)
 - 推奨の周辺部品を置く `companions.rs`
 - 設計レビューの点検 (推奨の部品の付け忘れ・水晶の負荷容量・出力に直接の LED・電源の入口・雑音を決めるピンのコンデンサの種類) `review.rs`

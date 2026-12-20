@@ -85,7 +85,7 @@ fn dc_result_colours_every_wire_and_reports_part_currents() {
 }
 
 #[test]
-fn parts_may_touch_but_not_overlap_and_ground_symbols_are_exempt() {
+fn parts_may_touch_but_not_overlap_and_ground_symbols_sit_on_pins() {
     let e = editor(); // R1 at (0,0), R2 at (10,0); a resistor is 4 wide and 2 tall
     let r = |pos, rot| e.would_overlap(Kind::Resistor, extents(Kind::Resistor), pos, rot, &[]);
     assert!(r((0, 0), 0), "exactly on top of R1");
@@ -97,9 +97,9 @@ fn parts_may_touch_but_not_overlap_and_ground_symbols_are_exempt() {
     assert!(r((1, 0), 1), "a vertical resistor across R1 does not");
     // moving a part does not collide with itself
     assert!(!e.would_overlap(Kind::Resistor, extents(Kind::Resistor), (0, 0), 0, &[0]));
-    // a ground symbol sits right on R1's pin
+    // a ground symbol sits right on R1's pin, but not in the middle of it
     assert!(!e.would_overlap(Kind::Ground, extents(Kind::Ground), (2, 0), 0, &[]));
-    assert!(!e.would_overlap(Kind::Ground, extents(Kind::Ground), (0, 0), 0, &[]));
+    assert!(e.would_overlap(Kind::Ground, extents(Kind::Ground), (0, 0), 0, &[]));
 }
 
 #[test]
@@ -329,4 +329,89 @@ fn an_old_dc_result_stays_faint_and_wires_keep_their_own_voltage() {
     assert_eq!(e.wire_voltage(d, 0), None, "the new wire has no voltage yet");
     let after: Vec<Option<f64>> = (1..e.sch.wires.len()).map(|i| e.wire_voltage(d, i)).collect();
     assert_eq!(after, before, "the old wires keep their own voltages");
+}
+
+/// A dragged part follows the pointer even over another part (no snagging): there it is marked (`drag_blocked`, drawn red), and
+/// letting go there puts it back where the drag began; let go in a free place, it stays. The same for a group.
+#[test]
+fn a_drag_over_another_part_follows_and_goes_back_when_let_go_there() {
+    let mut e = editor();
+    let (a, b) = (e.sch.components[0].pos, e.sch.components[1].pos);
+    // one part, over the other and let go there: back
+    e.drag_from = Some(e.sch.clone());
+    e.begin_stretch(&[0]);
+    e.drag_part_to(0, b);
+    assert_eq!(e.sch.components[0].pos, b, "it follows the pointer onto the other part");
+    assert_eq!(e.drag_blocked, vec![0]);
+    e.end_part_drag();
+    assert_eq!(e.sch.components[0].pos, a, "let go on another part: back where it began");
+    assert!(e.drag_blocked.is_empty() && e.drag_from.is_none());
+    // over the other part and on to a free place: it stays there
+    e.drag_from = Some(e.sch.clone());
+    e.begin_stretch(&[0]);
+    e.drag_part_to(0, b);
+    e.drag_part_to(0, (0, 20));
+    assert!(e.drag_blocked.is_empty());
+    e.end_part_drag();
+    assert_eq!(e.sch.components[0].pos, (0, 20));
+    // a group (both parts) moved onto nothing else: never blocked
+    e.multi = vec![Sel::Comp(0), Sel::Comp(1)];
+    e.start_group_drag((0, 0));
+    e.drag_group_to((5, 5));
+    assert!(e.drag_blocked.is_empty());
+    e.end_part_drag();
+    // one part of a group onto a part left out of it: marked, and let go there the whole group goes back
+    e.sch.add(Kind::Resistor, (30, 0), 0);
+    let before: Vec<Pt> = e.sch.components.iter().map(|c| c.pos).collect();
+    e.multi = vec![Sel::Comp(0), Sel::Comp(1)];
+    e.start_group_drag(before[1]);
+    e.drag_group_to((30, 0));
+    assert!(e.drag_blocked.contains(&1), "{:?}", e.drag_blocked);
+    e.end_part_drag();
+    assert_eq!(e.sch.components.iter().map(|c| c.pos).collect::<Vec<_>>(), before);
+}
+
+/// Ground and power symbols: two may not lie on each other, one may not sit inside a part, but one on a part's pin end is fine (as
+/// the samples put them). The same the other way round, a part dragged onto a ground.
+#[test]
+fn ground_symbols_do_not_overlap_each_other_or_sit_inside_a_part() {
+    let mut e = SchEditor::default();
+    e.sch = Schematic::default();
+    let r = e.sch.add(Kind::Resistor, (0, 0), 0);
+    let g = e.sch.add(Kind::Ground, (20, 0), 0);
+    let ext = extents(Kind::Ground);
+    // on the other ground, and a little off it (still overlapping): no
+    assert!(e.would_overlap(Kind::Ground, ext, (20, 0), 0, &[]));
+    assert!(e.would_overlap(Kind::Ground, ext, (21, 0), 0, &[]));
+    // next to it: fine
+    assert!(!e.would_overlap(Kind::Ground, ext, (24, 0), 0, &[]));
+    // on the resistor's pin end: fine; in the middle of the resistor: no
+    let tip = e.sch.components[r].pins()[0].1;
+    assert!(!e.would_overlap(Kind::Ground, ext, tip, 0, &[]));
+    assert!(e.would_overlap(Kind::Ground, ext, (0, 0), 0, &[]));
+    // the resistor dragged so the ground's point is inside it: no
+    let c = &e.sch.components[r];
+    assert!(e.would_overlap(c.kind, comp_extents(c), (20, 0), c.rot, &[r]));
+    // a ground dragged onto the other: it follows, is marked, and goes back when let go there
+    let g2 = e.sch.add(Kind::Ground, (30, 0), 0);
+    e.drag_from = Some(e.sch.clone());
+    e.begin_stretch(&[g2]);
+    e.drag_part_to(g2, (20, 0));
+    assert_eq!(e.drag_blocked, vec![g2]);
+    e.end_part_drag();
+    assert_eq!(e.sch.components[g2].pos, (30, 0));
+    assert_eq!(e.sch.components[g].pos, (20, 0));
+}
+
+/// "選んだ部分を子シートにする": the chosen part goes to a new sheet and its box is left chosen; with nothing chosen it says why.
+#[test]
+fn the_chosen_parts_become_a_child_sheet() {
+    let mut e = editor();
+    assert!(e.why_not(crate::actions::Act::ToSheet).is_some());
+    e.multi = vec![Sel::Comp(1)];
+    e.run_act(crate::actions::Act::ToSheet);
+    assert_eq!(e.sch.sheet_count(), 2, "{}", e.status);
+    let Some(Sel::Comp(i)) = e.selected else { panic!("the box is chosen: {}", e.status) };
+    assert!(e.sch.components[i].sub.is_some());
+    assert!(e.sch.components.iter().all(|c| c.refdes != "R2"));
 }

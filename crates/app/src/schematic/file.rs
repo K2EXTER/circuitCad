@@ -6,10 +6,11 @@ impl SchEditor {
     pub fn new_file(&mut self) {
         // `rev` keeps counting up: the board's "differs from the schematic" cache is keyed by it, and a sheet that
         // started again from 0 could look unchanged to it
-        let rev = self.rev;
+        let (rev, doc) = (self.rev, self.doc);
         *self = SchEditor::default();
         self.rev = rev + 1;
         self.saved_rev = self.rev;
+        self.doc = doc + 1;
     }
 
     pub fn save(&mut self, as_new: bool) {
@@ -66,12 +67,6 @@ impl SchEditor {
         with_bench(&mut value, &self.bench);
         with_settings(&mut value, &self.sheet_settings());
         serde_json::to_string_pretty(&value)
-    }
-
-    pub fn open(&mut self) {
-        if let Some(p) = rfd::FileDialog::new().add_filter("circuitCad 回路図", &["schjson"]).pick_file() {
-            self.load_path(p);
-        }
     }
 
     /// Read a KiCad schematic (`.kicad_sch`): the parts are laid out again and joined by net names. What could not be carried over is
@@ -158,6 +153,7 @@ impl SchEditor {
 
     /// Make `s` the sheet being edited (from a file, or from a project; `path` is None for a project).
     pub fn adopt(&mut self, s: Schematic, path: Option<PathBuf>) {
+        self.doc += 1;
         self.sch = s;
         self.req.dirty = true;
         self.reset_history();

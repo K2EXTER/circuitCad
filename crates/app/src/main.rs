@@ -147,6 +147,8 @@ struct App {
     /// aside have changes not saved; the window of the boards and links.
     system: project::System,
     system_dirty: bool,
+    /// The sheet's and the board's `doc` when the project was opened or saved (`follow_project`).
+    project_docs: (u64, u64),
     boards: multiboard::BoardsWindow,
     /// The undo and redo steps of the boards parked aside, by board name (they come back when the board is opened again).
     histories: std::collections::HashMap<String, multiboard::Histories>,
@@ -372,7 +374,7 @@ impl App {
 
 impl Default for App {
     fn default() -> Self {
-        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), catalog: Default::default(), ui_svg_now: None, ui_svg_tree: false, ui_svg_at_shot: None, measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, keep_session: false, inspector: Default::default(), window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
+        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), catalog: Default::default(), ui_svg_now: None, ui_svg_tree: false, ui_svg_at_shot: None, measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, project_docs: (0, 0), boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, keep_session: false, inspector: Default::default(), window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
     }
 }
 
@@ -462,6 +464,7 @@ impl App {
             autosave::clear(&autosave::default_dir());
             self.remember_session();
         }
+        self.follow_project();
         self.update_window_title(ui.ctx());
         self.tick_autosave(ui.ctx());
         self.recovery_window(ui.ctx());
@@ -681,31 +684,19 @@ impl App {
                 // the bench tab's own data (the spec table's readings) is the schematic's
                 let sch_mode = self.mode != Mode::Board;
                 ui.menu_button(i18n::tr("ファイル"), |ui| {
-                    if ui.button(i18n::tr("プロジェクトを開く…")).on_hover_text(i18n::tr("回路図と基板をまとめて保存したファイル (.ccproj) を開きます。いまの回路図と基板は置き換わります")).clicked() {
-                        self.open_project();
+                    // one rule for 新規 / 開く / 保存 (also Ctrl+N / O / S and the toolbar): a project is saved whole, else the tab's file
+                    let target = self.save_target();
+                    let project = self.is_project();
+                    ui.label(egui::RichText::new(i18n::trf!("保存先: {target}")).weak().small())
+                        .on_hover_text(i18n::tr("「保存」が書くファイルです。プロジェクト (.ccproj) を開いているときは、どのタブからでも回路図と基板をまとめて保存します。プロジェクトでないときは、いま見ているタブの回路図 (.schjson) か基板 (.pcbjson) を保存します"));
+                    let new_tip = if project { i18n::tr("回路図と基板を空にして、新しく始めます (いまのプロジェクトから離れます。ファイルは消えません)") } else if sch_mode { i18n::tr("いまの回路図を空にして、新しく始めます (基板はそのまま)") } else { i18n::tr("いまの基板を空にして、新しく始めます (回路図はそのまま)") };
+                    if ui.add(egui::Button::new(i18n::tr("新規")).shortcut_text(crate::actions::action(crate::actions::Act::New).key)).on_hover_text(new_tip).clicked() {
                         ui.close();
+                        self.new_current();
                     }
-                    if ui.button(i18n::tr("プロジェクトを保存")).on_hover_text(i18n::tr("回路図と基板を、1つのファイル (.ccproj) にまとめて保存します。まだ保存していなければ、保存先を選びます")).clicked() {
-                        self.save_project(false);
+                    if ui.add(egui::Button::new(i18n::tr("開く…")).shortcut_text(crate::actions::action(crate::actions::Act::Open).key)).on_hover_text(i18n::tr("保存したファイルを開きます: プロジェクト (.ccproj、回路図と基板をまとめたもの)・回路図 (.schjson)・基板 (.pcbjson)")).clicked() {
                         ui.close();
-                    }
-                    if ui.button(i18n::tr("名前を付けてプロジェクトを保存…")).on_hover_text(i18n::tr("回路図と基板を、別の名前のプロジェクトとして保存します")).clicked() {
-                        self.save_project(true);
-                        ui.close();
-                    }
-                    if ui.button(i18n::tr("基板どうしのつなぎ… (複数の基板)")).on_hover_text(i18n::tr("ひとつのプロジェクトに基板を足して、コネクタどうしのつなぎを登録し、ピンごとに信号が合っているかを調べます。全体の部品表も出せます")).clicked() {
-                        self.boards.open = true;
-                        ui.close();
-                    }
-                    ui.separator();
-                    ui.label(if sch_mode { i18n::tr("いまの回路図だけ") } else { i18n::tr("いまの基板だけ") });
-                    if ui.add(egui::Button::new(i18n::tr("新規")).shortcut_text(crate::actions::action(crate::actions::Act::New).key)).on_hover_text(i18n::tr("いまの図を空にして、新しく始めます")).clicked() && self.confirm_unsaved_one(sch_mode, "新規にすると、いまの図は消えます。") {
-                        if sch_mode { self.sch.new_file() } else { self.board_ed.new_file() }
-                        ui.close();
-                    }
-                    if ui.add(egui::Button::new(i18n::tr("開く…")).shortcut_text(crate::actions::action(crate::actions::Act::Open).key)).on_hover_text(i18n::tr("保存したファイルを開きます (回路図は .schjson、基板は .pcbjson)。回路図と基板をまとめて開くときは「プロジェクトを開く」")).clicked() && self.confirm_unsaved_one(sch_mode, "開くと、いまの図は置き換わります。") {
-                        if sch_mode { self.sch.open() } else { self.board_ed.open() }
-                        ui.close();
+                        self.open_any();
                     }
                     if ui.button(i18n::tr("KiCad の回路図を開く…")).on_hover_text(i18n::tr("KiCad 6 以降の回路図 (.kicad_sch) を取り込みます。部品はこのソフトの記号で並べ直し、つながりはネットの名前で表します (KiCad の図の形・位置は引き継ぎません)。子シート・バスなど読めないものは、取り込んだあとの案内に出ます")).clicked() && self.confirm_unsaved_one(true, "開くと、いまの回路図は置き換わります。") {
                         self.sch.open_kicad_sch();
@@ -743,11 +734,22 @@ impl App {
                             ui.close();
                         }
                     }).response.on_hover_text(i18n::tr("できあがった回路をすぐ開いて、動かしてみます。保存するときは別の名前になるので、サンプルは壊れません"));
-                    if ui.add(egui::Button::new(i18n::tr("保存")).shortcut_text(crate::actions::action(crate::actions::Act::Save).key)).on_hover_text(i18n::tr("いまの図を上書き保存します。まだ保存していなければ、保存先を選びます")).clicked() {
-                        if sch_mode { self.sch.save(false) } else { self.board_ed.save(false) }
+                    ui.separator();
+                    if ui.add(egui::Button::new(i18n::tr("保存")).shortcut_text(crate::actions::action(crate::actions::Act::Save).key)).on_hover_text(i18n::trf!("{target} に上書き保存します。まだ保存していなければ、保存先を選びます")).clicked() {
+                        ui.close();
+                        self.save_current(false);
                     }
-                    if ui.add(egui::Button::new(i18n::tr("名前を付けて保存…")).shortcut_text(crate::actions::action(crate::actions::Act::SaveAs).key)).on_hover_text(i18n::tr("別の名前で保存します")).clicked() {
-                        if sch_mode { self.sch.save(true) } else { self.board_ed.save(true) }
+                    if ui.add(egui::Button::new(i18n::tr("名前を付けて保存…")).shortcut_text(crate::actions::action(crate::actions::Act::SaveAs).key)).on_hover_text(i18n::trf!("{target} を、別の名前で保存します")).clicked() {
+                        ui.close();
+                        self.save_current(true);
+                    }
+                    if !project && ui.button(i18n::tr("回路図と基板をプロジェクトにまとめて保存…")).on_hover_text(i18n::tr("回路図と基板を 1 つのファイル (.ccproj) にまとめて保存します。そのあとは、どのタブの「保存」(Ctrl+S) でも、まとめて保存されます")).clicked() {
+                        ui.close();
+                        self.save_project(true);
+                    }
+                    if ui.button(i18n::tr("基板どうしのつなぎ… (複数の基板)")).on_hover_text(i18n::tr("ひとつのプロジェクトに基板を足して、コネクタどうしのつなぎを登録し、ピンごとに信号が合っているかを調べます。全体の部品表も出せます")).clicked() {
+                        self.boards.open = true;
+                        ui.close();
                     }
                     ui.separator();
                     if ui.button(i18n::tr("画面をPNGで保存…")).on_hover_text(i18n::tr("いま見えている画面 (回路図・電圧の色・波形・基板) を画像にします。レポートや質問への添付に使えます")).clicked() {
@@ -820,6 +822,13 @@ impl App {
                     if ui.button(i18n::tr("回路図を整える")).on_hover_text(i18n::tr(crate::actions::action(crate::actions::Act::Tidy).desc)).clicked() {
                         self.mode = Mode::Schematic;
                         self.run_act(crate::actions::Act::Tidy);
+                        ui.close();
+                    }
+                    let to_sheet = crate::actions::action(crate::actions::Act::ToSheet);
+                    let why = if sch_mode { self.sch.why_not(crate::actions::Act::ToSheet) } else { Some("回路図のタブで使えます") };
+                    let r = crate::widgets::unless(ui, why, egui::Button::new(i18n::tr(to_sheet.name))).on_hover_text(i18n::tr(to_sheet.desc));
+                    if r.clicked() {
+                        self.run_act(crate::actions::Act::ToSheet);
                         ui.close();
                     }
                     if ui.button(i18n::tr("設計の要件 (表)…")).on_hover_text(i18n::tr("ネットの役割・線幅・電流、近くに置く部品の組、離しておくものを、設計全体の表で書きます。基板に取り込むと、ネットクラス・自動配置・距離のチェックに使われます。回路図・基板のどちらからでも開けます")).clicked() {

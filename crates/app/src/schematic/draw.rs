@@ -175,7 +175,14 @@ impl SchEditor {
         // components
         for (i, c) in self.sch.components.iter().enumerate() {
             let sel = self.is_sel(Sel::Comp(i));
-            let col = if sel { crate::canvas_theme::col(crate::canvas_theme::Role::Selection) } else { crate::canvas_theme::col(crate::canvas_theme::Role::Part) };
+            // a dragged part lying on another part is drawn red: let go there, it goes back
+            let col = if self.drag_blocked.contains(&i) {
+                crate::canvas_theme::col(crate::canvas_theme::Role::Blocked)
+            } else if sel {
+                crate::canvas_theme::col(crate::canvas_theme::Role::Selection)
+            } else {
+                crate::canvas_theme::col(crate::canvas_theme::Role::Part)
+            };
             self.draw_component(painter, rect, c, col);
             for (_, p) in c.pins() {
                 painter.rect_filled(

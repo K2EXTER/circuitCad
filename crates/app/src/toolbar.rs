@@ -25,8 +25,10 @@ impl App {
             Mode::Bench => ((false, false), Some("実機のタブには、取り消す操作がありません (測った値は回路図の仕様の表に入ります)")),
         };
         let (can_undo, can_redo) = can;
-        let save_tip = if matches!(self.mode, Mode::Proto | Mode::Bench) { format!("{}
-{}", tip(Act::Save, None), i18n::tr("このタブの並べ方・測った値は、回路図のファイルに入ります")) } else { tip(Act::Save, None) };
+        let mut save_tip = format!("{}\n{}", tip(Act::Save, None), i18n::trf!("保存先: {}", self.save_target()));
+        if matches!(self.mode, Mode::Proto | Mode::Bench) {
+            save_tip = format!("{save_tip}\n{}", i18n::tr("このタブの並べ方・測った値は、回路図のファイルに入ります"));
+        }
         if icons::icon_square(ui, Icon::Save, "保存", true, &save_tip).clicked() {
             self.run_act(Act::Save);
         }

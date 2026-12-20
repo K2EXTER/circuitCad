@@ -198,7 +198,8 @@ pub fn net_parts_at(s: &Schematic, p: Pt) -> Option<NetParts> {
 
 /// Nets together with the connectivity group each one belongs to. A label index in `skip` is
 /// ignored when naming (it is only a probe).
-fn extract_groups(s: &Schematic, skip: Option<usize>) -> (Conn, Vec<(usize, Net)>) {
+/// The connectivity of one sheet with the groups that share a name (a power symbol, a label) joined, and the names of each group.
+fn named_conn(s: &Schematic, skip: Option<usize>) -> (Conn, HashMap<String, usize>) {
     let mut cn = connectivity(s);
 
     // names attached to a connectivity group
@@ -231,6 +232,26 @@ fn extract_groups(s: &Schematic, skip: Option<usize>) -> (Conn, Vec<(usize, Net)
             }
         }
     }
+
+    (cn, by_name)
+}
+
+/// Every known point of `s` (a pin, a wire end, a label), unexpanded, with the net it is on (groups of one name joined), and the names
+/// each net has. For `Schematic::make_child_sheet`.
+pub(crate) fn point_nets(s: &Schematic) -> (HashMap<Pt, usize>, HashMap<usize, Vec<String>>) {
+    let (mut cn, by_name) = named_conn(s, None);
+    let points: Vec<(Pt, usize)> = cn.ids.iter().map(|(&p, &id)| (p, id)).collect();
+    let at: HashMap<Pt, usize> = points.into_iter().map(|(p, id)| (p, cn.dsu.find(id))).collect();
+    let mut names: HashMap<usize, Vec<String>> = HashMap::new();
+    for (n, g) in by_name {
+        names.entry(cn.dsu.find(g)).or_default().push(n);
+    }
+    names.values_mut().for_each(|v| v.sort());
+    (at, names)
+}
+
+fn extract_groups(s: &Schematic, skip: Option<usize>) -> (Conn, Vec<(usize, Net)>) {
+    let (mut cn, by_name) = named_conn(s, skip);
 
     let mut pins_by_group: BTreeMap<usize, Vec<PinRef>> = BTreeMap::new();
     for c in &s.components {

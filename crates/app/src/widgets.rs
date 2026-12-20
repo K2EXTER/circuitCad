@@ -215,6 +215,11 @@ pub fn section_header_marked<R>(ui: &mut egui::Ui, id: egui::Id, default_open: b
 /// ancestor with `accordion: true` in the style sheet) opening one closes the others.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn section_band<R>(ui: &mut egui::Ui, id: egui::Id, default_open: bool, title: &str, hint: &str, icon: Option<Option<crate::icons::Icon>>, done: bool, body: impl FnOnce(&mut egui::Ui) -> R) -> Option<R> {
+    // the contents are indented, which egui allows only in a column: a fold the style sheet puts in a row (a heading beside its
+    // (?) mark) is laid out as a column of its own there
+    if !ui.layout().is_vertical() {
+        return ui.vertical(|ui| section_band(ui, id, default_open, title, hint, icon, done, body)).inner;
+    }
     let mut state = egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, default_open);
     let accordion = crate::style::dom::accordion(ui);
     if let Some(group) = accordion
