@@ -446,7 +446,7 @@ pub fn load_dir(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
 }
 
 /// The library as the program uses it: the parts in `dir`, then every part of the bundled series (`series.rs`, and the capacitors'
-/// stored table rows `elcap::bundled_parts`, `tantalum::bundled_parts`, `mlcc::bundled_parts`, the resettable fuses `ptc::bundled_parts`, the TVS diodes `tvs::bundled_parts` and the ESD arrays `esdarray::bundled_parts`) whose name no file in `dir` already uses (a user's own copy of a series part wins). The series parts are not written to `dir`.
+/// stored table rows `elcap::bundled_parts`, `tantalum::bundled_parts`, `mlcc::bundled_parts`, the resettable fuses `ptc::bundled_parts`, the TVS diodes `tvs::bundled_parts`, the ESD arrays `esdarray::bundled_parts` and the JST headers `jst::bundled_parts`) whose name no file in `dir` already uses (a user's own copy of a series part wins). The series parts are not written to `dir`.
 pub fn load_library(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
     // the bundled tables are made on their own threads while the folder is read (each is made once)
     let (mut parts, errors) = std::thread::scope(|sc| {
@@ -459,10 +459,11 @@ pub fn load_library(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
         sc.spawn(|| schottky::bundled_parts().len());
         sc.spawn(|| mosfet::bundled_parts().len());
         sc.spawn(|| digitr::bundled_parts().len());
+        sc.spawn(|| jst::bundled_parts().len());
         load_dir(dir)
     });
     let have: std::collections::HashSet<String> = parts.iter().map(|p| p.name.clone()).collect();
-    parts.extend(series::bundled_parts().iter().chain(elcap::bundled_parts()).chain(tantalum::bundled_parts()).chain(mlcc::bundled_parts()).chain(ptc::bundled_parts()).chain(tvs::bundled_parts()).chain(schottky::bundled_parts()).chain(mosfet::bundled_parts()).chain(digitr::bundled_parts()).chain(esdarray::bundled_parts()).filter(|p| !have.contains(&p.name)).cloned());
+    parts.extend(series::bundled_parts().iter().chain(elcap::bundled_parts()).chain(tantalum::bundled_parts()).chain(mlcc::bundled_parts()).chain(ptc::bundled_parts()).chain(tvs::bundled_parts()).chain(schottky::bundled_parts()).chain(mosfet::bundled_parts()).chain(digitr::bundled_parts()).chain(jst::bundled_parts()).chain(esdarray::bundled_parts()).filter(|p| !have.contains(&p.name)).cloned());
     (parts, errors)
 }
 
@@ -1562,6 +1563,7 @@ pub mod thru_hole;
 pub mod schottky;
 pub mod mosfet;
 pub mod digitr;
+pub mod jst;
 pub mod tvs;
 pub mod variants;
 pub mod zener;

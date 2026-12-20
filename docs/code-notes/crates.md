@@ -112,6 +112,7 @@ CLAUDE.md のクレートの表にあった、ファイルごとの説明。CLAU
 - データシートの読み(`fits/*.fit.json`)から等価モデルを当てはめる `fit/`(`ccad fit`。電圧基準 `reference.rs`・SET ピンの LDO `setldo.rs`・EN と SENSE ピンの LDO (ADP71xx) `regulator.rs` の `sense`・同期整流の降圧 `buck.rs`・ダイオード整流の電圧モードの降圧 `buck_vm.rs`・ゲートつき発振の DC-DC (MC34063A) `gated.rs`・チャージポンプ (ICL7660) `chargepump.rs`・オーディオアンプ (LM386) `audioamp.rs`・モータードライバ (H ブリッジ) `hbridge.rs`・トライアックとフォトトライアック `triac.rs` のひな形も。フェライトビーズとコモンモードチョークはインピーダンスの曲線から `emi.rs`)
 - 置いた部品の写しをライブラリの今の版にする `placed.rs`(`ccad libsync`。`refresh_checked` は新しい記号の形でピンが線から外れるなら前の形のまま、それでも外れるなら更新しない)
 - ROHM のデジタルトランジスタ (DTC・DTA の 023〜144 × 3 パッケージ) `digitr.rs`
+- JST の基板用ヘッダ (XH・PH・VH・ZH・SH・EH・NH のトップ入りとサイド入り、極数ごと) をカタログの表から作る `jst.rs`
 - 部品を 1 ファイル (`.ccpart`) で渡す `bundle.rs`
 - チップ部品・ダイオード・リード付き部品の計算
 - メーカーのSPICEモデルzipの索引
