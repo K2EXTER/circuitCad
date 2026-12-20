@@ -104,3 +104,7 @@ button.primary { rounding: 6; }
 panel#schematic heading { color: var(info); }
 section { background: gray(30); box-padding: 6 4; box-rounding: 6; }
 */
+
+/* 選んだ部品の設定: 買える店の型番と使わないピンは、毎回は使わないので閉じておく (題の (数) で付けた数は見える) */
+band#props group#shops, band#props group#nc,
+band#props_analyze group#shops, band#props_analyze group#nc { collapsible: true; open: false; }
