@@ -5,7 +5,8 @@
 //! Every number comes from the series' catalog (www.jst-mfg.com/product/pdf/eng/e<series>.pdf, read 2026-12-20): the pitch, the
 //! PC board layout (hole diameter or SMT land pattern, where the connector outline sits around the pins) and the header's
 //! drawing and table (dimension A = (n - 1) x pitch between the end pins, B = the body's length, the depth and height of the
-//! body, the circuit counts offered). The catalogs give the holes but not the copper around them: the round pads are a choice
+//! body, the circuit counts offered) and the ratings of its "Specifications" box (`rating`: the current per circuit with its wire,
+//! the voltage, the temperature range). The catalogs give the holes but not the copper around them: the round pads are a choice
 //! made here (kept at least 0.4 mm apart), said so in each part's description. What a catalog leaves out (NH's body length)
 //! is an estimate, and the row's `about` says so.
 //!
@@ -74,6 +75,32 @@ const NH: &str = "2.5 mm ピッチ。ハウジングが本体を包む形で、�
 const UP_LOCK: &str = "ロックの側 (ハウジングの爪がかかる側) は 1 番ピンを左に見て上";
 const SIDE_DOWN: &str = "差し込み口は 1 番ピンを左に見て下 (基板の縁に向けて置く)";
 const SIDE_UP: &str = "差し込み口は 1 番ピンを左に見て上 (基板の縁に向けて置く)";
+
+/// The ratings in a series' catalog ("Specifications", read 2026-12-20): the current per circuit with the wire it holds for, the
+/// voltage (AC and DC alike), and the temperature range (the rise the current brings included).
+pub struct Rating {
+    pub amps: f64,
+    pub wire: &'static str,
+    pub volts: f64,
+    pub t_min: f64,
+    pub t_max: f64,
+}
+
+/// The ratings of a series (the side entry headers share their series' catalog box).
+pub fn rating(series: &str) -> Option<Rating> {
+    let r = |amps, wire, volts, t_min, t_max| Some(Rating { amps, wire, volts, t_min, t_max });
+    match series {
+        "XH" => r(3.0, "AWG #22", 250.0, -25.0, 85.0),
+        "PH" => r(2.0, "AWG #24", 100.0, -40.0, 105.0),
+        // 7 A for the shrouded header with AWG #18; the one here is the standard header
+        "VH" => r(10.0, "AWG #16", 250.0, -40.0, 105.0),
+        "ZH" => r(1.0, "AWG #26", 50.0, -25.0, 85.0),
+        "SH" => r(1.0, "AWG #28", 50.0, -25.0, 85.0),
+        "EH" => r(3.0, "AWG #22", 250.0, -25.0, 85.0),
+        "NH" => r(3.0, "AWG #22", 250.0, -25.0, 85.0),
+        _ => None,
+    }
+}
 
 /// The catalog's rows. The holes are the upper end of the printed tolerance (the catalogs ask for a larger hole on hard glass
 /// epoxy boards); XH prints φ1.0 ±0.05 for 2 circuits and φ0.9 +0.1/0 for 3 or more, both made 1.0 here.
@@ -359,6 +386,19 @@ pub fn make(s: &Series, n: u32) -> Result<PartDef, String> {
         "pins": pins,
         "package": {"type": "explicit", "pads": pads(s, n), "holes": []},
     });
+    let mut v = v;
+    if let Some(r) = rating(s.series) {
+        v["ratings"] = json!({
+            "v_max": r.volts,
+            "i_max": r.amps,
+            "t_max": r.t_max,
+            "rows": [
+                {"name": "電流 (1 極あたり)", "value": format!("{} A", r.amps), "condition": format!("交流・直流。{} の電線で。細い電線では電流を少なく見る。何本かの極に分けて流すときも、1 極ごとにこの値まで", r.wire)},
+                {"name": "電圧", "value": format!("{} V", r.volts), "condition": "交流・直流"},
+                {"name": "使える温度", "value": format!("{}〜+{} °C", r.t_min, r.t_max), "condition": "電流による温度の上がりを含む"},
+            ],
+        });
+    }
     serde_json::from_value(v).map_err(|e| format!("{name}: {e}"))
 }
 
@@ -465,6 +505,22 @@ mod tests {
     }
 
     /// The names: two digits for SH, the series' own pattern for the rest.
+    /// Every header carries its series' catalog ratings (current per circuit, voltage, temperature).
+    #[test]
+    fn every_header_has_its_ratings() {
+        for p in bundled_parts() {
+            let r = p.ratings.as_ref().unwrap_or_else(|| panic!("{} has no ratings", p.name));
+            assert!(r.i_max.is_some() && r.v_max.is_some() && r.t_max.is_some(), "{}", p.name);
+            assert_eq!(r.rows.len(), 3, "{}", p.name);
+        }
+        let xh = part("B2B-XH-A").ratings.as_ref().unwrap();
+        assert_eq!((xh.i_max, xh.v_max, xh.t_max), (Some(3.0), Some(250.0), Some(85.0)));
+        let vh = part("B2P-VH").ratings.as_ref().unwrap();
+        assert_eq!((vh.i_max, vh.v_max, vh.t_max), (Some(10.0), Some(250.0), Some(105.0)));
+        let sh = part("BM02B-SRSS-TB").ratings.as_ref().unwrap();
+        assert_eq!((sh.i_max, sh.v_max), (Some(1.0), Some(50.0)));
+    }
+
     #[test]
     fn part_numbers() {
         let by = |p: &str| SERIES.iter().find(|s| s.pattern == p).unwrap();
