@@ -612,6 +612,7 @@ impl Inspector {
                 Kind::Text if prop == "display" => "none".into(),
                 Kind::Text if prop == "title" => "題".into(),
                 Kind::Text if prop == "fold-group" => "組".into(),
+                Kind::Text if prop == "as" => "dropdown".into(),
                 Kind::Text => "1 #808080".into(),
                 Kind::Switch => "true".into(),
             };
@@ -635,12 +636,14 @@ impl Inspector {
                 let now = sheet::Shape::of(&sheet.applied(chain), &super::tokens());
                 let mut pick = now;
                 egui::ComboBox::from_id_salt("style_shape").width(180.0).selected_text(i18n::tr_dyn(now.label())).show_ui(ui, |ui| {
-                    for s in sheet::Shape::ALL {
+                    // (a pull-down is a shape of the bars that choose one of several only)
+                    let chooser = chain.last().is_some_and(|e| e.kind == "segment" || e.kind == "tabs");
+                    for s in sheet::Shape::ALL.into_iter().filter(|s| chooser || *s != sheet::Shape::Dropdown) {
                         ui.selectable_value(&mut pick, s, i18n::tr_dyn(s.label()));
                     }
                 })
                 .response
-                .on_hover_text(i18n::tr("この範囲を開け閉めできる帯に入れる・隠す。選ぶと、上の場所の行に collapsible・open・display をまとめて書きます (そのまま、で消します)。閉じた範囲や隠した範囲は画面から選べなくなるので、戻すときは「元に戻す」か、帯を開いてから選びます"));
+                .on_hover_text(i18n::tr("この範囲を開け閉めできる帯に入れる・隠す。切り替えの列とタブはプルダウンにもできます。選ぶと、上の場所の行に collapsible・open・display・as をまとめて書きます (そのまま、で消します)。閉じた範囲や隠した範囲は画面から選べなくなるので、戻すときは「元に戻す」か、帯を開いてから選びます"));
                 shape = (pick != now).then_some(pick);
                 ui.end_row();
             }

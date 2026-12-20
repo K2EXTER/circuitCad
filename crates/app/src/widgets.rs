@@ -350,7 +350,39 @@ pub fn segment_row_icons(ui: &mut egui::Ui, items: &[(Option<crate::icons::Icon>
 #[track_caller]
 pub fn segment_bar(ui: &mut egui::Ui, items: &[(&str, Option<&str>)], selected: Option<usize>) -> Vec<egui::Response> {
     let items: Vec<_> = items.iter().map(|(l, w)| (None, *l, *w)).collect();
-    segment_bar_icons(ui, &items, selected)
+    crate::style::dom::scope(ui, "segment", |ui| {
+        // the style sheet may ask for a pull-down in place of the bar (`segment { as: dropdown; }`): the same choice, less room
+        match selected.filter(|_| as_dropdown(ui)) {
+            Some(now) => segment_dropdown(ui, &items, now),
+            None => segment_buttons(ui, &items, selected),
+        }
+    })
+}
+
+/// Whether the style sheet turns the scope this `ui` is in into a pull-down (`as: dropdown`).
+fn as_dropdown(ui: &egui::Ui) -> bool {
+    crate::style::dom::own_value(ui, "as").is_some_and(|v| v.trim() == "dropdown")
+}
+
+/// The choice of a `segment_bar` as a pull-down. The responses are the rows of the open list (a click on one is the choice, as on
+/// the bar's buttons); while the list is closed they are of nothing on the screen, never clicked.
+fn segment_dropdown(ui: &mut egui::Ui, items: &[(Option<crate::icons::Icon>, &str, Option<&str>)], now: usize) -> Vec<egui::Response> {
+    let id = ui.next_auto_id();
+    let mut out = Vec::new();
+    let text = items.get(now).map(|(_, l, _)| i18n::tr_dyn(l)).unwrap_or_default();
+    egui::ComboBox::from_id_salt(("segment_dropdown", id)).selected_text(text).width(ui.available_width()).show_ui(ui, |ui| {
+        for (n, (_, label, why_not)) in items.iter().enumerate() {
+            out.push(match why_not {
+                // (not to be chosen now: its words faint, the reason on hover, as on the bar)
+                Some(m) => ui.add(egui::Label::new(egui::RichText::new(i18n::tr_dyn(label)).weak()).sense(egui::Sense::hover())).on_hover_text(egui::RichText::new(i18n::tr_dyn(m)).color(crate::theme::warn())),
+                None => ui.selectable_label(n == now, i18n::tr_dyn(label)),
+            });
+        }
+    });
+    if out.is_empty() {
+        out = (0..items.len()).map(|n| ui.interact(egui::Rect::NOTHING, id.with(n), egui::Sense::hover())).collect();
+    }
+    out
 }
 
 #[track_caller]
@@ -456,7 +488,23 @@ pub fn window_body<R>(ui: &mut egui::Ui, body: impl FnOnce(&mut egui::Ui) -> R) 
 /// not as a few words. `tabs` is `(value, label, hover text)`; an empty hover text shows none. The row wraps when the window is narrow.
 #[track_caller]
 pub fn tab_bar<T: PartialEq + Copy>(ui: &mut egui::Ui, current: &mut T, tabs: &[(T, &str, &str)]) {
-    crate::style::dom::scope(ui, "tabs", |ui| tab_row(ui, current, tabs))
+    crate::style::dom::scope(ui, "tabs", |ui| if as_dropdown(ui) { tab_dropdown(ui, current, tabs) } else { tab_row(ui, current, tabs) })
+}
+
+/// The tabs as a pull-down (`tabs { as: dropdown; }` in the style sheet): for a row of many tabs in a narrow place.
+fn tab_dropdown<T: PartialEq + Copy>(ui: &mut egui::Ui, current: &mut T, tabs: &[(T, &str, &str)]) {
+    let id = ui.next_auto_id();
+    let text = tabs.iter().find(|t| t.0 == *current).map(|t| i18n::tr_dyn(t.1)).unwrap_or_default();
+    egui::ComboBox::from_id_salt(("tab_dropdown", id)).selected_text(egui::RichText::new(text).strong()).show_ui(ui, |ui| {
+        for &(value, label, hover) in tabs {
+            let r = ui.selectable_label(*current == value, i18n::tr_dyn(label));
+            let r = if hover.is_empty() { r } else { r.on_hover_text(i18n::tr_dyn(hover)) };
+            if r.clicked() {
+                *current = value;
+            }
+        }
+    });
+    ui.add_space(6.0);
 }
 
 fn tab_row<T: PartialEq + Copy>(ui: &mut egui::Ui, current: &mut T, tabs: &[(T, &str, &str)]) {

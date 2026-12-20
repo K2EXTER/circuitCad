@@ -326,6 +326,32 @@ mod tests {
         assert!(rooms.0 > 10.0 && rooms.1 == 0.0, "closed: the band stays on the first, nothing where the second was: {rooms:?}");
     }
 
+    /// The sheet turns a bar that chooses and a row of tabs into pull-downs: the caller still gets one response for each choice
+    /// (none clicked while the list is closed), and an action row (nothing chosen) stays a row of buttons.
+    #[test]
+    fn the_sheet_turns_a_choice_bar_and_tabs_into_pull_downs() {
+        let _turn = super::super::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let ctx = egui::Context::default();
+        let items = [("1 列", None), ("2 列", None), ("3 列", Some("いまは選べません"))];
+        let mut seen = vec![];
+        for text in ["", "segment, tabs { as: dropdown; }"] {
+            super::super::use_text(text);
+            ctx.run_ui(egui::RawInput::default(), |ui| {
+                ui.set_width(300.0);
+                let mut tab = 1;
+                let choice = crate::widgets::segment_bar(ui, &items, Some(1));
+                let actions = crate::widgets::segment_row(ui, &items);
+                crate::widgets::tab_bar(ui, &mut tab, &[(0, "作図", ""), (1, "解析", "")]);
+                // (a button of the bar is a third of the row; a response of the closed list is of nothing)
+                seen.push((choice.len(), choice[0].rect.is_positive(), actions[0].rect.width().round(), choice.iter().any(|r| r.clicked()), tab));
+            })
+            .textures_delta
+            .clear();
+        }
+        super::super::use_text(super::super::BUILT_IN);
+        assert_eq!(seen, vec![(3, true, 100.0, false, 1), (3, false, 100.0, false, 1)]);
+    }
+
     /// A marked scope with nothing in it moves nothing (a panel's group that shows only now and then).
     #[test]
     fn an_empty_scope_takes_no_room() {

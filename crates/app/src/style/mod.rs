@@ -375,6 +375,7 @@ pub const PROPERTIES: &[(&str, &str, Kind)] = &[
     ("accordion", "true で、中の区切りを開くとほかの区切りを閉じる", Kind::Switch),
     ("fold-group", "同じ名前を書いた範囲を 1 つの折りたたみにまとめる (帯は最初の 1 つの上、題は title か組の名前)", Kind::Text),
     ("display", "none で、この範囲を隠す", Kind::Text),
+    ("as", "dropdown で、切り替えの列 (segment) とタブ (tabs) をプルダウンにする", Kind::Text),
 ];
 
 /// A switch's value: `true` / `false` (also `yes` / `no`, `1` / `0`).

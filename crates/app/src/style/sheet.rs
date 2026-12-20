@@ -313,17 +313,20 @@ pub enum Shape {
     Plain,
     Fold,
     FoldClosed,
+    /// A bar that chooses one of several (`segment`, `tabs`) as a pull-down: `as: dropdown`.
+    Dropdown,
     Hidden,
 }
 
 impl Shape {
-    pub const ALL: [Shape; 4] = [Shape::Plain, Shape::Fold, Shape::FoldClosed, Shape::Hidden];
+    pub const ALL: [Shape; 5] = [Shape::Plain, Shape::Fold, Shape::FoldClosed, Shape::Dropdown, Shape::Hidden];
 
     pub fn label(self) -> &'static str {
         match self {
             Shape::Plain => "そのまま",
             Shape::Fold => "折りたたみ (開いて始まる)",
             Shape::FoldClosed => "折りたたみ (閉じて始まる)",
+            Shape::Dropdown => "プルダウン",
             Shape::Hidden => "隠す",
         }
     }
@@ -334,6 +337,8 @@ impl Shape {
         let on = |k: &str| get(k).and_then(|v| super::switch_of(&v));
         if get("display").is_some_and(|v| v.trim() == "none") {
             Shape::Hidden
+        } else if get("as").is_some_and(|v| v.trim() == "dropdown") {
+            Shape::Dropdown
         } else if on("collapsible") != Some(true) {
             Shape::Plain
         } else if on("open") == Some(false) {
@@ -344,14 +349,15 @@ impl Shape {
     }
 
     /// What the three values are for this shape (`None`: not written).
-    fn values(self) -> [(&'static str, Option<&'static str>); 3] {
-        let (fold, open, display) = match self {
-            Shape::Plain => (None, None, None),
-            Shape::Fold => (Some("true"), None, None),
-            Shape::FoldClosed => (Some("true"), Some("false"), None),
-            Shape::Hidden => (None, None, Some("none")),
+    fn values(self) -> [(&'static str, Option<&'static str>); 4] {
+        let (fold, open, display, as_) = match self {
+            Shape::Plain => (None, None, None, None),
+            Shape::Fold => (Some("true"), None, None, None),
+            Shape::FoldClosed => (Some("true"), Some("false"), None, None),
+            Shape::Dropdown => (None, None, None, Some("dropdown")),
+            Shape::Hidden => (None, None, Some("none"), None),
         };
-        [("collapsible", fold), ("open", open), ("display", display)]
+        [("collapsible", fold), ("open", open), ("display", display), ("as", as_)]
     }
 }
 
@@ -645,12 +651,12 @@ mod tests {
         let none = HashMap::new();
         let shape = |t: &str| Shape::of(&Sheet::parse(t).applied(&chain), &none);
         let mut text = base.to_string();
-        for s in [Shape::FoldClosed, Shape::Fold, Shape::Hidden, Shape::FoldClosed] {
+        for s in [Shape::FoldClosed, Shape::Fold, Shape::Hidden, Shape::Dropdown, Shape::FoldClosed] {
             text = set_shape(&text, "group#shops", s);
             assert!(Sheet::parse(&text).errors.is_empty(), "{text}");
             assert_eq!(shape(&text), s, "{text}");
         }
-        assert!(!text.contains("display"), "the hiding goes when it folds: {text}");
+        assert!(!text.contains("display") && !text.contains("dropdown"), "the hiding and the pull-down go when it folds: {text}");
         // a value of another kind in the rule stays
         let kept = set_shape(&add_declaration(&text, Sheet::parse(&text).rules.last().map(|r| r.close), "group#shops", "gap", "2"), "group#shops", Shape::Plain);
         assert!(kept.contains("gap: 2") && !kept.contains("collapsible") && !kept.contains("open"), "{kept}");

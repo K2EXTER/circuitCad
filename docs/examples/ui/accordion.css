@@ -23,5 +23,9 @@ group#props group#shops { collapsible: true; open: false; }
 /* 値の式: トークンから計算する。画面全体の item-gap を変えると、この間もついてくる
    panel#board card { padding: calc(var(item-gap) * 2) calc(var(item-gap) / 2); } */
 
+/* 部品の形を選ぶ: 1 つを選ぶ切り替えの列 (segment) とタブ (tabs) をプルダウンに。
+   ヘッダを選んだときの「1 列 / 2 列」「オス / メス」(回路図でヘッダを選ぶと出る) */
+group#shape segment { as: dropdown; }
+
 /* 隠す (中身は描かず、場所も取らない)。例: 下の列の豆知識
    panel#status well { display: none; } */
