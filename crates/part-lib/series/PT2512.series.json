@@ -1,0 +1,71 @@
+{
+  "series": "PT2512",
+  "line": "PT",
+  "maker": "Yageo",
+  "category": "抵抗",
+  "summary": "電流検出用の低抵抗 (厚膜) ±1% 2512 (6332) 2 W",
+  "size": "2512",
+  "datasheet": "https://yageogroup.com/content/datasheet/asset/file/PYU-PT-GROUP_521_ROHS_L",
+  "checked": "Yageo のデータシート CURRENT SENSOR - LOW TCR PT series (Product specification、Sep. 09, 2025 V.4) の型番・寸法・電気的特性の表・ディレーティングの図と、7W の品の電力は Yageo の型番ごとの仕様のページ (PT0402FR-7W0R22L 0.125 W・PT0603FR-7W0R22L 0.2 W・PT0805FR-7W0R22L 0.25 W・PT1206FR-7W0R22L 0.5 W・PT2010FK-7W0R1L 1 W・PT2512FK-7W0R22L 2 W)、ランドは Yageo の Chip resistors Mounting (Feb. 13, 2018 V.10) で確かめた (2026-12-21)",
+  "values": {
+    "sets": [
+      "E24"
+    ],
+    "min": 0.1,
+    "max": 0.91
+  },
+  "mpn": "PT2512FK-7W{code}L",
+  "code": "rkmt",
+  "tolerance_pct": 1.0,
+  "tc_ppm": 75.0,
+  "p_max": 2.0,
+  "v_limit": 0.0,
+  "v_overload": 0.0,
+  "derate_from_c": 70.0,
+  "derate_zero_c": 155.0,
+  "temp_min_c": -55.0,
+  "temp_max_c": 155.0,
+  "bands": [
+    {
+      "min": 0.1,
+      "max": 0.1,
+      "tc_ppm": 100.0
+    }
+  ],
+  "quality": [
+    "AEC-Q200"
+  ],
+  "height": 0.55,
+  "footprint_name": "R_2512_Yageo",
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -3.1,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.8,
+        "h": 4.0,
+        "drill": null,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "2",
+        "x": 3.1,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.8,
+        "h": 4.0,
+        "drill": null,
+        "slot": 0.0,
+        "slot_v": false
+      }
+    ],
+    "holes": []
+  },
+  "land": "ランドは Yageo の推奨 (Chip resistors Mounting の Table 1、リフローの A 8・B 4.4・C 1.8・D 4 mm: A = 外側の端から端、B = パッドの内側の間、C = パッドの長さ、D = パッドの幅)。電流を検出する抵抗は、電圧を測る線をパッドの内側の端から別に引き出す (ケルビン接続) と、パッドとはんだの抵抗が測る値に入らない",
+  "body": "本体 6.35 × 3.20 mm、厚さ 0.55 mm (データシートの寸法)。上面に 4 桁の印字 (R が小数点: R220)。型番の F は ±1 %、K はエンボステープ、7W は 7 インチのリールで標準の 2 倍の電力 (エンボステープ、7 インチのリールに 4,000 個)。標準の電力 (型番の 07) の品は 1 W。E24 だけ (E96 の値は型番が無い)。100 mΩ 未満 (50〜91 mΩ) も作られているが、温度係数が大きく (+250〜+600 ppm/K) 型番の無い値が多いので入れていない。定格の電圧は √(電力×抵抗値) で、0.22 Ω なら 0.663 V・3.015 A。短時間の過負荷は定格の 5 倍の電力を 5 秒",
+  "outline": null
+}

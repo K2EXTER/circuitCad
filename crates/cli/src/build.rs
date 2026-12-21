@@ -259,7 +259,7 @@ impl Session {
             .collect();
         let series: Vec<Value> = series
             .iter()
-            .map(|s| json!({"series": s.series, "maker": s.maker, "summary": s.summary, "values": s.range_text(), "quality": s.quality, "example": s.part_name(s.default_value()), "add": format!("add {} 4.7k", s.series)}))
+            .map(|s| json!({"series": s.series, "maker": s.maker, "summary": s.summary, "values": s.range_text(), "quality": s.quality, "example": s.part_name(s.default_value()), "add": format!("add {} {}", s.series, if s.makes(4_700.0) { "4.7k".to_string() } else { part_lib::series::ohms_text(s.default_value()) })}))
             .collect();
         obj(json!({"count": hits.len(), "shown": shown.len(), "parts": shown, "series": series, "basic": ["R", "C", "L", "D", "LED", "V", "NPN", "HEADERn", "HEADER2xN"], "library_errors": self.lib_errors}))
     }

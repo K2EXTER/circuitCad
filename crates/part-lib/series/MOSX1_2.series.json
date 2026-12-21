@@ -1,0 +1,73 @@
+{
+  "series": "MOSX1/2",
+  "line": "MOSX",
+  "maker": "KOA",
+  "category": "抵抗",
+  "summary": "酸化金属皮膜の低抵抗 (リード線) ±5% 0.5 W",
+  "size": "リード線",
+  "datasheet": "https://www.koaspeer.com/pdfs/MOS-MOSX.pdf",
+  "checked": "KOA Speer のデータシート MOS reduced size metal oxide power type leaded resistor (11/9/24) の寸法・型番の作り方・定格の表・ディレーティングの図・表面の温度上昇の図で確かめた (2026-12-21)。型番は販売店の MOSX1/2CT52AR22J・MOSX2CT52AR22J で形を確かめた",
+  "values": {
+    "sets": [
+      "E24"
+    ],
+    "min": 0.1,
+    "max": 9.1
+  },
+  "mpn": "MOSX1/2CT52A{code}J",
+  "code": "sig2",
+  "tolerance_pct": 5.0,
+  "tc_ppm": 300.0,
+  "p_max": 0.5,
+  "v_limit": 0.0,
+  "v_overload": 0.0,
+  "derate_from_c": 70.0,
+  "derate_zero_c": 235.0,
+  "temp_min_c": -55.0,
+  "temp_max_c": 200.0,
+  "bands": [],
+  "quality": [
+    "難燃 (UL94 V-0 相当)"
+  ],
+  "height": 2.5,
+  "footprint_name": "R_Axial_L6.2_D2.5_P12.70_KOA_MOSX",
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -6.35,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 0.9,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "2",
+        "x": 6.35,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 0.9,
+        "slot": 0.0,
+        "slot_v": false
+      }
+    ],
+    "holes": []
+  },
+  "land": "穴とピッチは部品作成フォームのリード部品の目安と同じ考え方: 穴径 0.9 mm = リード径 0.6 mm + 余裕 0.25 mm を 0.1 mm に切り上げ、パッド径 1.7 mm = 穴 + 銅の輪 0.4 mm × 2。穴の間隔 12.70 mm = 端のふくらみを含む長さ C の最大 7.1 mm + 両側の曲げしろ (リード径 + 1 mm) の 10.3 mm 以上の 2.54 mm の倍数。定格の電力で表面が周囲より約 55 ℃上がるので、本体を基板から数 mm 浮かせ、まわりの部品から離して付けると安心。メーカーの推奨ランドではない",
+  "body": "本体の長さ L 6.2 ± 0.5 mm、端のふくらみを含む C 最大 7.1 mm、径 D 2.5 ± 0.5 mm、リード径 0.6 mm (データシートの MOSX1/2 の寸法)。セラミックの芯に酸化金属の膜、難燃の塗装 (UL94 V-0 相当)。抵抗値は本体に文字で印字。型番の C はリードのめっき (SnCu)、T52 は 52 mm 間隔のテープ、A は Ammo 箱、J は ±5 %。MOSX の 1 Ω 未満は ±5 % だけ (±2 % は 0.22 Ω から)。耐電圧 400 V、過負荷は定格の電圧の 2.5 倍。定格の電力で表面の温度は周囲より約 55 ℃上がる (データシートの温度上昇の図から読んだ目安)。0.22 Ω なら 0.332 V・1.508 A まで。アンプのエミッタ抵抗・電流の検出・突入電流の制限に",
+  "outline": {
+    "shape": "rect",
+    "w": 7.1,
+    "h": 3.0,
+    "x": 0.0,
+    "y": 0.0,
+    "mark": "none",
+    "mark_pin": ""
+  }
+}

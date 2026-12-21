@@ -223,6 +223,15 @@ const BUNDLED: &[(&str, &str)] = &[
     ("SQP10A", include_str!("../series/SQP10A.series.json")),
     ("NFR25", include_str!("../series/NFR25.series.json")),
     ("NFR25H", include_str!("../series/NFR25H.series.json")),
+    ("PT0402", include_str!("../series/PT0402.series.json")),
+    ("PT0603", include_str!("../series/PT0603.series.json")),
+    ("PT0805", include_str!("../series/PT0805.series.json")),
+    ("PT1206", include_str!("../series/PT1206.series.json")),
+    ("PT2010", include_str!("../series/PT2010.series.json")),
+    ("PT2512", include_str!("../series/PT2512.series.json")),
+    ("MOSX1/2", include_str!("../series/MOSX1_2.series.json")),
+    ("MOSX1", include_str!("../series/MOSX1.series.json")),
+    ("MOSX2", include_str!("../series/MOSX2.series.json")),
 ];
 
 /// The bundled series, read once.
@@ -736,7 +745,8 @@ fn sig3m(v: f64) -> Option<String> {
     Some(format!("{m}{}", k.rem_euclid(10)))
 }
 
-/// Two significant figures and the number of zeros; `R` for the decimal point below 10 Ω (KOA CF: `103` = 10 kΩ, `2R2` = 2.2 Ω).
+/// Two significant figures and the number of zeros; `R` for the decimal point below 10 Ω (KOA CF: `103` = 10 kΩ, `2R2` = 2.2 Ω,
+/// KOA MOSX: `R22` = 0.22 Ω).
 fn sig2(v: f64) -> Option<String> {
     if !(v.is_finite() && v > 0.0) {
         return None;
@@ -750,6 +760,7 @@ fn sig2(v: f64) -> Option<String> {
     Some(match exp {
         e if e >= 1 => format!("{digits}{}", e - 1),
         0 => format!("{}R{}", &digits[..1], &digits[1..]),
+        -1 => format!("R{digits}"),
         _ => return None,
     })
 }
@@ -872,6 +883,43 @@ mod tests {
         assert_eq!(by_name("SQP200").unwrap().derate_from_c, 70.0);
         let p = s.part(10.0);
         assert!(p.description.contains("巻線") && p.description.contains("NSP"), "{}", p.description);
+    }
+
+    /// The low values for current sensing: Yageo PT chips (the 7W high-power reel, 100 mΩ to under 1 Ω) in six sizes, and KOA
+    /// MOSX leaded metal oxide (0.1 to 9.1 Ω) in three powers, with the part numbers as the maker writes them, the rated powers
+    /// of the maker's part pages and the land of Yageo's mounting table.
+    #[test]
+    fn low_value_resistors_carry_the_makers_numbers_and_powers() {
+        let pt = |size: &str| by_name(&format!("PT{size}")).unwrap();
+        assert_eq!(pt("0603").part_name(0.22), "PT0603FR-7W0R22L");
+        assert_eq!(pt("0805").part_name(0.102), "PT0805FR-7W0R102L");
+        assert_eq!(pt("2512").part_name(0.1), "PT2512FK-7W0R1L");
+        for (size, p, n) in [("0402", 0.125, 114), ("0603", 0.2, 114), ("0805", 0.25, 114), ("1206", 0.5, 114), ("2010", 1.0, 24), ("2512", 2.0, 24)] {
+            let s = pt(size);
+            assert_eq!((s.p_max, s.values().len()), (p, n), "PT{size}");
+            assert_eq!(s.values().first(), Some(&0.1), "PT{size}");
+        }
+        // 0.1 Ω itself has the wider coefficient in the larger sizes
+        assert_eq!((pt("1206").tc_at(0.1), pt("1206").tc_at(0.22)), (100.0, 75.0));
+        let pad = &serde_json::to_value(&pt("2512").package).unwrap()["pads"][1];
+        assert_eq!((pad["x"].as_f64(), pad["w"].as_f64(), pad["h"].as_f64()), (Some(3.1), Some(1.8), Some(4.0)), "A 8.0, B 4.4, C 1.8, D 4.0 mm");
+        assert_eq!(line_default(pt("2512")).series, "PT0603");
+
+        let mos = by_name("MOSX1/2").unwrap();
+        assert_eq!(mos.part_name(0.22), "MOSX1/2CT52AR22J");
+        assert_eq!(by_name("MOSX2").unwrap().part_name(0.1), "MOSX2CT52AR10J");
+        assert_eq!(by_name("MOSX1").unwrap().part_name(4.7), "MOSX1CT52A4R7J");
+        let v = mos.values();
+        assert_eq!((v.len(), v.first(), v.last()), (48, Some(&0.1), Some(&9.1)));
+        for s in ["PT0402", "PT2512", "MOSX1/2", "MOSX2"] {
+            let s = by_name(s).unwrap();
+            for &x in &s.values() {
+                assert_eq!(member(&s.part_name(x)).map(|(_, y)| y), Some(x), "{}", s.part_name(x));
+            }
+        }
+        assert_eq!(siblings(mos).iter().map(|x| x.size_label()).collect::<Vec<_>>(), ["0.5W", "1W", "2W"]);
+        let r = by_name("MOSX2").unwrap().part(0.22);
+        assert!((r.ratings.unwrap().v_max.unwrap() - 0.44f64.sqrt()).abs() < 1e-9);
     }
 
     /// Vishay NFR25 / NFR25H: the unified part number writes three figures and a multiplier digit (7 = 10^-3 … 2 = 10^2), the
