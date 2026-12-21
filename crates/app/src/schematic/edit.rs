@@ -376,9 +376,9 @@ impl SchEditor {
     pub(super) fn comp_at(&self, g: (f32, f32)) -> Option<usize> {
         self.sch.components.iter().enumerate().rev().find_map(|(i, c)| {
             let rel = (g.0 - c.pos.0 as f32, g.1 - c.pos.1 as f32);
+            // on the part as it is drawn (its lines, its body and a margin around them), not anywhere in its extent
             let l = rot_f(rel, (4 - c.rot % 4) % 4);
-            let (x0, x1, y0, y1) = comp_extents(c);
-            (l.0 >= x0 && l.0 <= x1 && l.1 >= y0 && l.1 <= y1).then_some(i)
+            sch_core::symbol_shapes::shapes_hit(c, l, sch_core::symbol_shapes::PICK_MARGIN).then_some(i)
         })
     }
 

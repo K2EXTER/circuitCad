@@ -337,6 +337,49 @@ pub fn component_shapes(c: &Component) -> Vec<Sh> {
     v
 }
 
+/// How far from a drawn line a click still picks the part, in grid units.
+pub const PICK_MARGIN: f32 = 0.5;
+
+/// Is the point `p` (grid units, around the part's position before its turn, as `component_shapes`) on the part as it is drawn:
+/// within `margin` of one of its lines or circles, inside a circle, or inside the body (the box around the lines that are not a
+/// lead from a pin: an IC's box, a resistor's rectangle, an op amp's triangle). The empty corners of the part's extent around
+/// a small body (a resistor's leads, a ground symbol) do not count.
+pub fn shapes_hit(c: &Component, p: (f32, f32), margin: f32) -> bool {
+    let shapes = component_shapes(c);
+    let back = (4 - c.rot % 4) % 4;
+    let pins: Vec<(f32, f32)> = c.pins().into_iter().map(|(_, at)| rot_f(((at.0 - c.pos.0) as f32, (at.1 - c.pos.1) as f32), back)).collect();
+    let at_pin = |x: f32, y: f32| pins.iter().any(|q| (q.0 - x).abs() < 0.01 && (q.1 - y).abs() < 0.01);
+    let seg = |a: (f32, f32), b: (f32, f32)| {
+        let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+        let l2 = dx * dx + dy * dy;
+        let t = if l2 == 0.0 { 0.0 } else { (((p.0 - a.0) * dx + (p.1 - a.1) * dy) / l2).clamp(0.0, 1.0) };
+        (p.0 - a.0 - t * dx).hypot(p.1 - a.1 - t * dy)
+    };
+    let mut body: Option<(f32, f32, f32, f32)> = None;
+    let mut grow = |x: f32, y: f32| body = Some(body.map_or((x, x, y, y), |b| (b.0.min(x), b.1.max(x), b.2.min(y), b.3.max(y))));
+    for s in &shapes {
+        match *s {
+            Sh::L(x0, y0, x1, y1) => {
+                if seg((x0, y0), (x1, y1)) <= margin {
+                    return true;
+                }
+                if !(at_pin(x0, y0) || at_pin(x1, y1)) {
+                    grow(x0, y0);
+                    grow(x1, y1);
+                }
+            }
+            Sh::C(x, y, r) => {
+                if (p.0 - x).hypot(p.1 - y) <= r + margin {
+                    return true;
+                }
+                grow(x - r, y - r);
+                grow(x + r, y + r);
+            }
+        }
+    }
+    body.is_some_and(|(x0, x1, y0, y1)| p.0 >= x0 && p.0 <= x1 && p.1 >= y0 && p.1 <= y1)
+}
+
 /// A part with its own drawing (`CustomSymbol::art`): the box (unless left out), the leads from the pins to the box edge, and
 /// the drawing's lines and circles. Its words are `SymArt::texts`.
 pub fn art_body(sym: &CustomSymbol, l: &crate::SymLayout) -> Vec<Sh> {
@@ -372,6 +415,25 @@ mod tests {
         // the least box size spreads the box (the pins stay centred on its sides)
         sym.art.as_mut().unwrap().min_hw = 4;
         assert_eq!(sym.layout().pins[0].tip, (-6, 0));
+    }
+
+    /// A click picks a part on its lines, inside its body and near them, not in the empty corners of its extent.
+    #[test]
+    fn a_part_is_picked_on_its_drawing_not_its_whole_extent() {
+        let mut c = Component { refdes: "R1".into(), kind: Kind::Resistor, value: "1k".into(), pos: (10, 10), rot: 0, footprint: String::new(), custom: None, sim_only: false, pin_names: vec![], theta: 0.0, tc_ppm: 0.0, cth: 0.0, t_max: 0.0, zth: vec![], theta_jc: 0.0, heatsink: 0.0, sub: None, shops: Default::default(), mount: None, adapter: None, two_columns: false, contact: None };
+        let hit = |c: &Component, p| shapes_hit(c, p, PICK_MARGIN);
+        assert!(hit(&c, (0.0, 0.0)), "inside the body");
+        assert!(hit(&c, (-1.8, 0.2)), "on a lead");
+        assert!(hit(&c, (0.0, 0.8)), "just beside the body");
+        assert!(!hit(&c, (-1.8, 0.9)), "a corner of the extent (-2..2, -1..1)");
+        assert!(!hit(&c, (1.9, -0.9)));
+        // turned: the point is given around the part before its turn, so the same points hold
+        c.rot = 1;
+        assert!(hit(&c, (0.0, 0.0)) && !hit(&c, (-1.8, 0.9)));
+        // a ground symbol: on its bars, not a step away beside them
+        let g = Component { kind: Kind::Ground, rot: 0, ..c.clone() };
+        assert!(hit(&g, (0.0, 0.8)) && hit(&g, (0.9, 0.6)));
+        assert!(!hit(&g, (1.5, 0.5)) && !hit(&g, (0.0, 1.8)));
     }
 
     /// Every basic part has a drawing, and its pins end on it: a lead tip of the drawing touches each pin.
