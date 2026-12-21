@@ -94,7 +94,7 @@ impl BreadboardView {
                         }
                         let pins = sketch_ui::pin_nets(&sch.sch, &refdes, &nets);
                         let board = sketch_ui::board_of(&sch.sch, &refdes);
-                        if sch.sketch_real.contains(&refdes) {
+                        if sch.sketch_real.contains(&refdes) && board.has_real_chip() {
                             // the real chip (W5 (b)): it starts when arduino-cli has built its program (`give_real_programs`)
                             lv.add_real_mcu(refdes.clone(), board, pins);
                         } else {

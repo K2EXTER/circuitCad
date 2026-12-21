@@ -49,6 +49,16 @@
 - サンプル `attiny85_blink` (5 V の電源・PB1 の LED・A1 のボリューム)。試験 `the_attiny85_blinks_on_its_own_supply_only` (今の読み方。電源のつまみを 0 V にすると消え、戻すとまた点滅) と `the_real_attiny85_sends_its_serial_in_software` (avr-sim の `tiny85.elf`、ボリュームの電圧がシリアルに)。画面で、今の読み方の点滅と、本物の命令 (アプリの中で ATTinyCore でコンパイル、1492 バイト) でシリアルモニタに行が出るのを確かめた。
 - `--shot-frames N`: `--screenshot` の前に待つフレームの数 (シリアルモニタがたまるのを撮るとき)。
 
+## Raspberry Pi Pico 2 (2026-12-21)
+
+- 部品 `PICO2` (`part-lib/examples/PICO2.part.json`、生成はスクラッチの Python。ピン配置と寸法は Pico 2 Datasheet Release 5 の図 2〜4、電源は 5.3〜5.5)。40 ピン、記号は基板の上から見た並び (左 1〜20、右は上から 40〜21)。ADC のピンの名前は `GP26/A0` (スケッチのピンは `/` の前で引く)。フットプリント `RPI_PICO2_DIP40` (名前に PICO があるので、試作は列の間 0.7 インチのモジュール)。下の辺のデバッグの 3 ピンと取り付け穴は入れていない。
+- モデル: Nano と同じくピンごとの `VpGPn`・`RpGPn`。GP23〜25 (電源の省電力・VBUS の検出・LED) はボードの中の節点 (スケッチが `LED_BUILTIN` を動かしても回路は変わらない)。VBUS は USB の 5 V、ショットキーの 0.3 V を B 電源で落として VSYS、3V3 は 0.1 Ω の向こうの 3.3 V と 20 mA、ADC_VREF は 200 Ω と 2.2 µF と ADC の 150 µA (データシートの約 30 mV のずれ)、3V3_EN は VSYS へ 100 kΩ、RUN は 3.3 V へ 50 kΩ。3V3_EN・RUN を GND にしても止まらない (limits に書いた)。
+- ボードは `sim_core::sketch::Board::Pico2`: ピン 0〜28 (`pin_name` は GP0〜GP28)、A0〜A2 は 26〜28 (`a0` が 26、`analog_pins` が 3。GP29 は VSYS/3 を測るのでピンに出ていない)、`LED_BUILTIN` は 25、`analogWrite` は全部の GP で 1 kHz (Arduino-Pico の `analogWriteFreq` の既定)、I²C は GP4・GP5。`analogRead(0)` を A0 と読む決まりは使わない (Arduino-Pico は GP26〜29 だけ)。
+- 電圧はボードごと: `Board::vcc` (Pico 2 は 3.3 V、ほかは `VCC` の 5 V) を `digitalRead` のしきい値 (半分)・`analogRead` の基準・`live.rs` の出力とパルスの高さに。引き上げは `Board::pullup_ohm` (RP2350 は 50 kΩ、ATmega は 35 kΩ)。
+- 本物の命令は無い: `Board::has_real_chip` が false。スケッチの欄の「本物の命令で動かす」は押せず (理由をホバーに)、`sketch_real` に入っていても `power.rs` は今の読み方で動かす。`live.rs` の `avr_board` は Pico 2 では呼ばれない。
+- ブロックのピンの一覧 (`blocks_ui::pin_choices`) は GP23〜25 を出さない。
+- サンプル `pico2_blink`。試験 `the_pico2_has_its_own_pins_at_three_volts` (sim-core: ピンの名前・3.3 V の analogRead と digitalRead・1 kHz・GP29 は無い) と `the_pico2_blinks_at_its_own_three_volts` (app)。
+
 ## I²C のセンサー (SHT31、W5 ⑤、2026-11-26)
 
 - 部品 `SHT31_MODULE` (`part-lib/examples/`、1 列 5 ピン VIN・GND・SCL・SDA・ADR。回路のモデルはモジュールの上の 10 kΩ の引き上げ・ADR の引き下げ・待機の電流だけ)。測る値と I²C の応答は avr-sim の側 (`c/i2c_parts.c`、`docs/code-notes/avr-sim.md`)。

@@ -133,6 +133,7 @@
 - **サーボ**: マイクロサーボの部品。試作のタブで、SIG につないだマイコンのピンのパルス (Arduino の Servo ライブラリ) の幅で腕が回り、角度が絵で出る (0.1 秒で 60° の速さ)。サンプル「Arduino でサーボを回す」
 - **I²C のセンサー (SHT31)**: 温湿度センサー SHT31 のモジュールを、試作のタブで本物のマイコンの命令が Wire で読める (コマンド・測定の時間・CRC はデータシートどおり。Sensirion のライブラリでも読める)。温度は「周りの温度」、湿度は「周りの湿度」のつまみ。配線・電源・プルアップが無いと応答しない。サンプル「Arduino で温度と湿度を測る (SHT31、I²C)」
 - **Arduino Mega**: Arduino Mega 2560 のボード (D0〜D53・A0〜A15)。ブレッドボードには差さらないので、試作のタブではボードの横に置き、使うピンだけジャンパー線でつなぐ。スケッチは Nano と同じく、circuitCad の読み方でも本物のマイコンの命令 (ATmega2560) でも動く。サンプル「Arduino Mega で流れる光」
+- **Raspberry Pi Pico 2**: Pico 2 のボード (RP2350、GP0〜GP28・A0〜A2、3.3 V)。ブレッドボードの溝をまたいで差し、スケッチは Arduino-Pico のピン番号 (GP15 は 15) で circuitCad の読み方で動く (出力の High と analogRead の基準は 3.3 V、analogWrite はどのピンでも 1 kHz)。RP2350 の本物の命令は動かせない。サンプル「Raspberry Pi Pico 2 で LED を点滅」
 - **Arduino Uno**: Arduino Uno のボード (D0〜D13・A0〜A5。SDA・SCL のピンは A4・A5 と同じ)。公式のスターターキットの板。Mega と同じく試作のタブではボードの横に置いてジャンパー線でつなぎ、スケッチは circuitCad の読み方でも本物のマイコンの命令 (ATmega328P) でも動く。サンプル「Arduino Uno で順に光る LED」
 - **本物のマイコンの命令で動かす**: スケッチの欄の「本物の命令で動かす」で、スケッチを arduino-cli でコンパイルし、Nano のマイコン (ATmega328P) の命令を 1 クロックずつ回路と一緒に動かす (simavr)。ライブラリ・`String`・`tone`・割り込み・EEPROM も動く (コアに付いてくる SPI・Wire・SoftwareSerial と、Arduino IDE で入れたライブラリも。I²C の相手は SHT31 だけ、SPI の相手の部品はまだ無い)。シリアルモニタから文字を送れる (`Serial.read`)。arduino-cli は Arduino IDE 2 に入っているものも見つける
 - **デジタル回路を回路図の上で動かす** (ボタン)

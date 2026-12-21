@@ -153,6 +153,8 @@ fn avr_board(b: sim_core::sketch::Board) -> &'static avr_sim::BoardDef {
         sim_core::sketch::Board::Mega => &avr_sim::MEGA,
         sim_core::sketch::Board::Uno => &avr_sim::UNO,
         sim_core::sketch::Board::Tiny85 => &avr_sim::TINY85,
+        // never asked for: `Board::has_real_chip` keeps the Pico 2 to circuitCad's reading
+        sim_core::sketch::Board::Pico2 => unreachable!("the Pico 2 has no real chip here"),
     }
 }
 
@@ -165,18 +167,16 @@ struct RunIo<'a> {
     nets: &'a [Option<String>],
 }
 
-/// The resistance behind a pin: an output, the pull-up, an input.
+/// The resistance behind a pin: an output, an input (the pull-up is the board's: `Board::pullup_ohm`).
 const PIN_OUT_OHM: f64 = 25.0;
-const PIN_PULLUP_OHM: f64 = 35e3;
 const PIN_INPUT_OHM: f64 = 1e9;
 
 /// Pulses between 0 and the supply from `now`: High for `duty` of each period of `hz` (edges a thousandth of the period).
-fn pulses(now: f64, duty: f64, hz: f64) -> Waveform {
-    use sim_core::sketch::VCC;
+fn pulses(now: f64, duty: f64, hz: f64, vcc: f64) -> Waveform {
     let per = 1.0 / hz.max(1.0);
     let edge = per * 1e-3;
     let pw = (duty.clamp(0.0, 1.0) * per - edge).max(0.0);
-    Waveform::Pulse { v1: 0.0, v2: VCC, td: now, tr: edge, tf: edge, pw, per }
+    Waveform::Pulse { v1: 0.0, v2: vcc, td: now, tr: edge, tf: edge, pw, per }
 }
 
 impl sim_core::sketch::Io for RunIo<'_> {
@@ -184,14 +184,14 @@ impl sim_core::sketch::Io for RunIo<'_> {
         net_volts(self.run, self.nets.get(pin as usize).unwrap_or(&None))
     }
     fn drive(&mut self, pin: u8, d: sim_core::sketch::Drive) {
-        use sim_core::sketch::{Drive, VCC};
-        let name = self.board.pin_name(pin);
+        use sim_core::sketch::Drive;
+        let (name, vcc) = (self.board.pin_name(pin), self.board.vcc());
         let (wave, r) = match d {
             Drive::Input => (Waveform::Dc(0.0), PIN_INPUT_OHM),
-            Drive::Pullup => (Waveform::Dc(VCC), PIN_PULLUP_OHM),
-            Drive::Out(x) => (Waveform::Dc(x.clamp(0.0, 1.0) * VCC), PIN_OUT_OHM),
+            Drive::Pullup => (Waveform::Dc(vcc), self.board.pullup_ohm()),
+            Drive::Out(x) => (Waveform::Dc(x.clamp(0.0, 1.0) * vcc), PIN_OUT_OHM),
             // the pulses themselves from now on (an LED lights for that share of the time; an RC smooths them to the average)
-            Drive::Pwm { duty, hz } => (pulses(self.run.time(), duty, hz), PIN_OUT_OHM),
+            Drive::Pwm { duty, hz } => (pulses(self.run.time(), duty, hz, vcc), PIN_OUT_OHM),
         };
         self.run.set_source(&format!("{}.Vp{name}", self.refdes), wave);
         self.run.set_resistance(&format!("{}.Rp{name}", self.refdes), r);
@@ -820,6 +820,33 @@ mod tests {
         assert!(live.mcus[0].machine.as_ref().unwrap().error.is_none());
         // read every 0.25 s: on for 0.5 s, off for 0.5 s (a reading at the very moment of a change shows the state up to it)
         assert_eq!(seen, [true, true, false, false, true, true, false, false], "lit every other half second");
+    }
+
+    /// The Pico 2 sample: the Pico 2 sits on the breadboard, its sketch blinks the LED on GP15 at 3.3 V (not 5 V), and the knob on
+    /// A0 (GP26, read against 3.3 V) sets the pace.
+    #[test]
+    fn the_pico2_blinks_at_its_own_three_volts() {
+        let e = sample("pico2_blink.schjson");
+        let l = sch_core::breadboard::auto_layout(&e.sch);
+        assert!(l.off_board.iter().all(|o| o.refdes != "U1"), "the Pico 2 is on the board: {:?}", l.off_board);
+        let mut live = with_sketch(&e);
+        assert!(live.error.is_none(), "{:?}", live.error);
+        assert_eq!(live.mcus[0].board, sim_core::sketch::Board::Pico2);
+        // POS=30 from 3V3: about 0.3 of the way, so the pace is about 100 + 0.3 * 900 ms (or 0.7 of it, by the pot's direction)
+        let mut high = 0.0_f64;
+        let mut seen = vec![];
+        for _ in 0..40 {
+            live.advance(0.05);
+            high = high.max(live.volts.get("OUT").copied().unwrap_or(0.0));
+            seen.push(live.current("D1").unwrap_or(0.0) > 2e-3);
+        }
+        let m = live.mcus[0].machine.as_ref().unwrap();
+        assert!(m.error.is_none(), "{:?}", m.error);
+        assert!((3.0..3.35).contains(&high), "GP15 goes up to 3.3 V: {high}");
+        let wait: i64 = m.serial.lines().next().unwrap().trim().parse().unwrap();
+        assert!((300..=800).contains(&wait), "the knob's pace: {wait} ms\n{}", m.serial);
+        let changes = seen.windows(2).filter(|w| w[0] != w[1]).count();
+        assert!(changes >= 2, "the LED blinks: {seen:?}");
     }
 
     /// The Arduino blocks sample: the LED is lit while the button is held, and each press is counted once on the serial monitor.

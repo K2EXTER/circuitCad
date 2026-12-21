@@ -1,0 +1,367 @@
+{
+  "name": "PICO2",
+  "category": "マイコン",
+  "description": "Raspberry Pi Pico 2 のマイコンボード (RP2350、3.3 V、USB 給電)。2.54 mm ピッチの 40 ピン、列の間は 17.78 mm (0.7 インチ) で、ブレッドボードの中央の溝をまたいで差す。試作のタブでスケッチ (Arduino の C の小さな部分、Arduino-Pico のピン番号: GP15 は 15) を書くと、電源を入れたときに回路と一緒に動く: GP0〜GP22・GP26〜GP28 は出力 (25Ω で 0 / 3.3 V)・入力・INPUT_PULLUP (50 kΩ)、A0〜A2 (GP26〜GP28) の analogRead は 0〜1023、analogWrite はどのピンでも 1 kHz のパルス。LED_BUILTIN (GP25) はボードの上の LED で、ピンには出ていない。3V3 のピンは 3.3 V を出す (300 mA まで)。RP2350 の本物の命令は動かせない。下の辺のデバッグの 3 ピン (SWCLK・GND・SWDIO) は入れていない",
+  "datasheet": "https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf",
+  "prefix": "U",
+  "value": "PICO2",
+  "footprint_name": "RPI_PICO2_DIP40",
+  "height": 4.0,
+  "pins": [
+    {
+      "number": "1",
+      "name": "GP0",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "2",
+      "name": "GP1",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "3",
+      "name": "GND",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "GP2",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "5",
+      "name": "GP3",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "6",
+      "name": "GP4",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "7",
+      "name": "GP5",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "GP6",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "10",
+      "name": "GP7",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "11",
+      "name": "GP8",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "12",
+      "name": "GP9",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "13",
+      "name": "GND",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "14",
+      "name": "GP10",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "15",
+      "name": "GP11",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "16",
+      "name": "GP12",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "17",
+      "name": "GP13",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "18",
+      "name": "GND",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "19",
+      "name": "GP14",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "20",
+      "name": "GP15",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "40",
+      "name": "VBUS",
+      "side": "right",
+      "kind": "power_in"
+    },
+    {
+      "number": "39",
+      "name": "VSYS",
+      "side": "right",
+      "kind": "power_in"
+    },
+    {
+      "number": "38",
+      "name": "GND",
+      "side": "right",
+      "kind": "power_in"
+    },
+    {
+      "number": "37",
+      "name": "3V3_EN",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "36",
+      "name": "3V3",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "35",
+      "name": "ADC_VREF",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "34",
+      "name": "GP28/A2",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "33",
+      "name": "AGND",
+      "side": "right",
+      "kind": "power_in"
+    },
+    {
+      "number": "32",
+      "name": "GP27/A1",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "31",
+      "name": "GP26/A0",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "30",
+      "name": "RUN",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "29",
+      "name": "GP22",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "28",
+      "name": "GND",
+      "side": "right",
+      "kind": "power_in"
+    },
+    {
+      "number": "27",
+      "name": "GP21",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "26",
+      "name": "GP20",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "25",
+      "name": "GP19",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "24",
+      "name": "GP18",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "23",
+      "name": "GND",
+      "side": "right",
+      "kind": "power_in"
+    },
+    {
+      "number": "22",
+      "name": "GP17",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "21",
+      "name": "GP16",
+      "side": "right",
+      "kind": "bidir"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 40,
+    "pitch": 2.54,
+    "row_spacing": 17.78,
+    "pad_len": 1.7,
+    "pad_width": 1.7,
+    "drill": 1.0
+  },
+  "body": {
+    "shape": "rect",
+    "w": 21.0,
+    "h": 51.0,
+    "mark": "dot",
+    "mark_pin": "1"
+  },
+  "ratings": {
+    "rows": [
+      {
+        "name": "VSYS の電圧",
+        "value": "1.8〜5.5 V",
+        "condition": "ボードの上の昇降圧の電源 (RT6150) の入力"
+      },
+      {
+        "name": "VBUS",
+        "value": "5 V",
+        "condition": "micro-USB から。ショットキーダイオードを通って VSYS へ"
+      },
+      {
+        "name": "3V3 の出力",
+        "value": "300 mA 以下を推奨",
+        "condition": "RP2350 の分を含む。VSYS の電圧で変わる"
+      },
+      {
+        "name": "GPIO の電圧",
+        "value": "3.3 V 固定",
+        "condition": "GP26〜GP29 (ADC) は 3V3 + 約 0.3 V を超えないこと。電源が切れているときも"
+      },
+      {
+        "name": "ADC",
+        "value": "12 bit・500 ksps",
+        "condition": "ADC_VREF は 3.3 V から 200 Ω と 2.2 µF。ADC の電流で約 30 mV ずれる"
+      },
+      {
+        "name": "RUN",
+        "value": "約 50 kΩ で 3.3 V に",
+        "condition": "GND につなぐとリセット"
+      },
+      {
+        "name": "3V3_EN",
+        "value": "100 kΩ で VSYS に",
+        "condition": "GND につなぐと 3.3 V が止まる"
+      },
+      {
+        "name": "大きさ",
+        "value": "51 × 21 mm・厚さ 1 mm",
+        "condition": "取り付け穴 4 つ ⌀2.1 mm (11.4 × 48.26 mm の間隔)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "PICO2",
+    "text": ".subckt PICO2 gp0 gp1 gnd gp2 gp3 gp4 gp5 gnd2 gp6 gp7 gp8 gp9 gnd3 gp10 gp11 gp12 gp13 gnd4 gp14 gp15 gp16 gp17 gnd5 gp18 gp19 gp20 gp21 gnd6 gp22 run gp26 gp27 agnd gp28 adcvref v3v3 en gnd7 vsys vbus\n* Raspberry Pi Pico 2 for the sketch beside the circuit: each of GP0..GP28 is a source behind a resistor. The sketch sets them\n* (TranRun::set_source / set_resistance): an output 0 or 3.3 V behind 25 ohm, an input 1 Gohm, INPUT_PULLUP 3.3 V behind 50 kohm.\n* GP23 (the supply's power save), GP24 (VBUS sense) and GP25 (the LED) are inside the board.\nVpGP0 sgp0 gnd DC 0\nRpGP0 sgp0 gp0 1G\nVpGP1 sgp1 gnd DC 0\nRpGP1 sgp1 gp1 1G\nVpGP2 sgp2 gnd DC 0\nRpGP2 sgp2 gp2 1G\nVpGP3 sgp3 gnd DC 0\nRpGP3 sgp3 gp3 1G\nVpGP4 sgp4 gnd DC 0\nRpGP4 sgp4 gp4 1G\nVpGP5 sgp5 gnd DC 0\nRpGP5 sgp5 gp5 1G\nVpGP6 sgp6 gnd DC 0\nRpGP6 sgp6 gp6 1G\nVpGP7 sgp7 gnd DC 0\nRpGP7 sgp7 gp7 1G\nVpGP8 sgp8 gnd DC 0\nRpGP8 sgp8 gp8 1G\nVpGP9 sgp9 gnd DC 0\nRpGP9 sgp9 gp9 1G\nVpGP10 sgp10 gnd DC 0\nRpGP10 sgp10 gp10 1G\nVpGP11 sgp11 gnd DC 0\nRpGP11 sgp11 gp11 1G\nVpGP12 sgp12 gnd DC 0\nRpGP12 sgp12 gp12 1G\nVpGP13 sgp13 gnd DC 0\nRpGP13 sgp13 gp13 1G\nVpGP14 sgp14 gnd DC 0\nRpGP14 sgp14 gp14 1G\nVpGP15 sgp15 gnd DC 0\nRpGP15 sgp15 gp15 1G\nVpGP16 sgp16 gnd DC 0\nRpGP16 sgp16 gp16 1G\nVpGP17 sgp17 gnd DC 0\nRpGP17 sgp17 gp17 1G\nVpGP18 sgp18 gnd DC 0\nRpGP18 sgp18 gp18 1G\nVpGP19 sgp19 gnd DC 0\nRpGP19 sgp19 gp19 1G\nVpGP20 sgp20 gnd DC 0\nRpGP20 sgp20 gp20 1G\nVpGP21 sgp21 gnd DC 0\nRpGP21 sgp21 gp21 1G\nVpGP22 sgp22 gnd DC 0\nRpGP22 sgp22 gp22 1G\nVpGP26 sgp26 gnd DC 0\nRpGP26 sgp26 gp26 1G\nVpGP27 sgp27 gnd DC 0\nRpGP27 sgp27 gp27 1G\nVpGP28 sgp28 gnd DC 0\nRpGP28 sgp28 gp28 1G\nVpGP23 sgp23 gnd DC 0\nRpGP23 sgp23 in23 1G\nRin23 in23 gnd 1G\nVpGP24 sgp24 gnd DC 0\nRpGP24 sgp24 in24 1G\nRin24 in24 gnd 1G\nVpGP25 sgp25 gnd DC 0\nRpGP25 sgp25 in25 1G\nRin25 in25 gnd 1G\n* USB: VBUS 5 V, through the Schottky diode to VSYS (about 0.3 V less); VBUS is pulled down inside (R10 and R1)\nVusb usb gnd DC 5\nRusb usb vbus 0.2\nRvbus vbus gnd 100k\nBd vbus vsys I=max(0,V(vbus,vsys)-0.3)/0.5\nRvsys vsys gnd 10Meg\n* the buck-boost SMPS gives 3.3 V (behind 0.1 ohm); the RP2350 takes about 20 mA\nV33 s33 gnd DC 3.3\nR33 s33 v3v3 0.1\nRq v3v3 gnd 165\n* 3V3_EN pulled up to VSYS by 100 k; RUN pulled up to 3.3 V by about 50 k inside the chip\nRen vsys en 100k\nRrun v3v3 run 50k\n* ADC_VREF: the 3.3 V through 200 ohm into 2.2 uF; the ADC takes about 150 uA\nRvref v3v3 adcvref 200\nCvref adcvref gnd 2.2u\nIadc adcvref gnd DC 150u\nRagnd agnd gnd 0.01\nRg2 gnd2 gnd 0.01\nRg3 gnd3 gnd 0.01\nRg4 gnd4 gnd 0.01\nRg5 gnd5 gnd 0.01\nRg6 gnd6 gnd 0.01\nRg7 gnd7 gnd 0.01\n.ends PICO2\n",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40"
+    ],
+    "limits": [
+      "ピンごとに、スケッチが決める電源と抵抗を入れただけのモデルです。出力は 25Ω の向こうの 0 V か 3.3 V (analogWrite は 1 kHz のパルス)、入力は 1 GΩ、INPUT_PULLUP は 50 kΩ で 3.3 V に引きます。3V3 は 0.1 Ω の向こうの 3.3 V、VSYS は USB の 5 V からダイオードの 0.3 V を引いたものです。",
+      "扱わないもの: RP2350 の本物の命令 (circuitCad の読み方だけで動きます)・命令にかかる時間・割り込み・PIO・ライブラリ。3V3_EN と RUN を GND にしても止まりません。VSYS に外から電源をつないだときの昇降圧の動き、ピンの電流の上限 (12 mA まで設定) の点検も扱いません。"
+    ],
+    "origin": {
+      "kind": "generic",
+      "source": "Raspberry Pi Pico 2 Datasheet (Release 5) のピン配置・電源の回路 (5.4)・ADC (5.3) と、RP2350 の出力抵抗・プルアップの代表値"
+    }
+  }
+}

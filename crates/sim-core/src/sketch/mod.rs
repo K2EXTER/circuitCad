@@ -13,7 +13,7 @@ mod vm;
 
 use vm::{Bi, Code, Op, Val};
 
-/// The supply of the board's pins (volts).
+/// The supply of the Arduino boards' pins (volts); `Board::vcc` is each board's.
 pub const VCC: f64 = 5.0;
 
 /// The microcontroller board a sketch runs on: its pins by Arduino's numbers (D0.., then A0..), the ones `analogWrite` pulses.
@@ -28,10 +28,12 @@ pub enum Board {
     Uno,
     /// ATtiny85 as ATTinyCore numbers it: 0..5 are PB0..PB5; A0..A3 are other names of 5, 2, 4, 3 (W5 ③).
     Tiny85,
+    /// Raspberry Pi Pico 2 (RP2350) as the Arduino-Pico core numbers it: GP0..GP28 are 0..28, A0..A2 are GP26..GP28; 3.3 V.
+    Pico2,
 }
 
 impl Board {
-    pub const ALL: [Board; 4] = [Board::Nano, Board::Mega, Board::Uno, Board::Tiny85];
+    pub const ALL: [Board; 5] = [Board::Nano, Board::Mega, Board::Uno, Board::Tiny85, Board::Pico2];
 
     /// The part's model in the library (`ARDUINO_NANO`).
     pub fn model(self) -> &'static str {
@@ -40,6 +42,7 @@ impl Board {
             Board::Mega => "ARDUINO_MEGA",
             Board::Uno => "ARDUINO_UNO",
             Board::Tiny85 => "ATTINY85",
+            Board::Pico2 => "PICO2",
         }
     }
 
@@ -55,6 +58,29 @@ impl Board {
             Board::Uno => "arduino:avr:uno",
             // ATTinyCore (its board package is added to arduino-cli), 8 MHz from the chip's own oscillator
             Board::Tiny85 => "ATTinyCore:avr:attinyx5:chip=85,clock=8internal",
+            // the Arduino-Pico core (no real chip runs here: `has_real_chip`)
+            Board::Pico2 => "rp2040:rp2040:rpipico2",
+        }
+    }
+
+    /// Whether its real instructions can run beside the circuit (`avr_sim`: the AVR boards; the Pico 2's RP2350 cannot).
+    pub fn has_real_chip(self) -> bool {
+        self != Board::Pico2
+    }
+
+    /// The supply of its pins (volts): an output's High, the reference of `analogRead`.
+    pub fn vcc(self) -> f64 {
+        match self {
+            Board::Pico2 => 3.3,
+            _ => VCC,
+        }
+    }
+
+    /// The chip's pull-up behind `INPUT_PULLUP` (ohms): the ATmega's about 35 kΩ, the RP2350's about 50 kΩ.
+    pub fn pullup_ohm(self) -> f64 {
+        match self {
+            Board::Pico2 => 50e3,
+            _ => 35e3,
         }
     }
 
@@ -64,6 +90,7 @@ impl Board {
             Board::Nano | Board::Uno => 14,
             Board::Mega => 54,
             Board::Tiny85 => 6,
+            Board::Pico2 => 26,
         }
     }
 
@@ -74,6 +101,8 @@ impl Board {
             Board::Uno => 6,
             Board::Mega => 16,
             Board::Tiny85 => 4,
+            // GP26..GP28 (A3, GP29, measures VSYS on the board and is not on its pins)
+            Board::Pico2 => 3,
         }
     }
 
@@ -97,6 +126,7 @@ impl Board {
     pub fn pin_name(self, pin: u8) -> String {
         match self {
             Board::Tiny85 => format!("PB{pin}"),
+            Board::Pico2 => format!("GP{pin}"),
             _ if pin < self.a0() => format!("D{pin}"),
             _ => format!("A{}", pin - self.a0()),
         }
@@ -106,6 +136,8 @@ impl Board {
     pub fn led(self) -> u8 {
         match self {
             Board::Tiny85 => 1,
+            // on the board, not on its pins
+            Board::Pico2 => 25,
             _ => 13,
         }
     }
@@ -126,6 +158,8 @@ impl Board {
             Board::Mega => (20, 21),
             // the USI (no TWI: avr-sim's I2C parts do not answer it)
             Board::Tiny85 => (0, 2),
+            // Wire's default pins in the Arduino-Pico core
+            Board::Pico2 => (4, 5),
         }
     }
 
@@ -135,6 +169,7 @@ impl Board {
             Board::Nano | Board::Uno => &[3, 5, 6, 9, 10, 11],
             Board::Mega => &[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 44, 45, 46],
             Board::Tiny85 => &[0, 1, 4],
+            Board::Pico2 => &[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 26, 27, 28],
         }
     }
 
@@ -144,6 +179,8 @@ impl Board {
             Board::Nano | Board::Uno => pin == 5 || pin == 6,
             Board::Mega => pin == 4 || pin == 13,
             Board::Tiny85 => false,
+            // analogWriteFreq's default in the Arduino-Pico core
+            Board::Pico2 => return 1000.0,
         };
         if fast { 980.0 } else { 490.0 }
     }
@@ -293,6 +330,7 @@ impl Machine {
         } else {
             Err(match b {
                 Board::Tiny85 => format!("ピン {p} はありません (ATtiny85 は 0〜5。A0〜A3 は 5・2・4・3 の別名)"),
+                Board::Pico2 => format!("ピン {p} はありません (Pico 2 は GP0〜GP28 の 0〜28。A0〜A2 は 26〜28 の別名、LED_BUILTIN は 25)"),
                 _ => format!("ピン {p} はありません (0〜{} と A0〜A{})", b.a0() - 1, b.analog_pins() - 1),
             })
         }
@@ -434,16 +472,16 @@ impl Machine {
                     }
                     Bi::DigitalRead => {
                         let pin = self.pin(&a(0))?;
-                        Val::I((io.volts(pin) > VCC / 2.0) as i64)
+                        Val::I((io.volts(pin) > self.sketch.board.vcc() / 2.0) as i64)
                     }
                     Bi::AnalogRead => {
                         let mut pin = self.pin(&a(0))?;
-                        // analogRead(0) means A0
+                        // analogRead(0) means A0 (on the Arduino boards: the ATtiny85 and the Pico 2 take only pin numbers)
                         let b = self.sketch.board;
-                        if b != Board::Tiny85 && pin < b.analog_pins() && (vm::val_i(&a(0)) as u8) < b.analog_pins() {
+                        if !matches!(b, Board::Tiny85 | Board::Pico2) && pin < b.analog_pins() && (vm::val_i(&a(0)) as u8) < b.analog_pins() {
                             pin += b.a0();
                         }
-                        Val::I(((io.volts(pin) / VCC * 1023.0).round() as i64).clamp(0, 1023))
+                        Val::I(((io.volts(pin) / self.sketch.board.vcc() * 1023.0).round() as i64).clamp(0, 1023))
                     }
                     Bi::AnalogWrite => {
                         let pin = self.pin(&a(0))?;
@@ -627,6 +665,29 @@ mod tests {
         let mut e = e;
         e.run(0.0, &mut io);
         assert!(e.error.as_ref().is_some_and(|x| x.message.contains("0〜53")), "{:?}", e.error);
+    }
+
+    /// The Pico 2 as the Arduino-Pico core numbers it: GP0..GP28 are 0..28, A0 is 26, LED_BUILTIN is 25; its pins are 3.3 V
+    /// (analogRead is against 3.3 V), analogWrite pulses at 1 kHz on any pin, and a pin past GP28 is none.
+    #[test]
+    fn the_pico2_has_its_own_pins_at_three_volts() {
+        let b = Board::Pico2;
+        assert_eq!((b.pins(), b.pin_name(15), b.analog_pin(0), b.led(), b.vcc(), b.has_real_chip()), (29, "GP15".to_string(), 26, 25, 3.3, false));
+        let mut m = Machine::new(compile("void setup() { pinMode(LED_BUILTIN, OUTPUT); digitalWrite(LED_BUILTIN, HIGH); analogWrite(7, 64); Serial.println(A0); Serial.println(analogRead(A0)); Serial.println(digitalRead(26)); }
+void loop() { delay(10); }", b).unwrap());
+        let mut io = Pins::default();
+        // 1 V on GP26: 1 / 3.3 of the range, and Low (below 1.65 V)
+        io.out.insert(26, Drive::Out(0.2));
+        m.run(0.0, &mut io);
+        m.run(1e-6, &mut io);
+        assert!(m.error.is_none(), "{:?}", m.error);
+        assert_eq!(m.serial, "26\n310\n0\n");
+        assert_eq!(m.drives[25], Drive::Out(1.0));
+        assert_eq!(m.drives[7], Drive::Pwm { duty: 64.0 / 255.0, hz: 1000.0 });
+        let mut e = Machine::new(compile("void setup() { pinMode(29, OUTPUT); }
+void loop() {}", b).unwrap());
+        e.run(0.0, &mut io);
+        assert!(e.error.as_ref().is_some_and(|x| x.message.contains("GP0〜GP28")), "{:?}", e.error);
     }
 
     /// The ATtiny85 as ATTinyCore numbers it: 0..5 are PB0..PB5, A1 is pin 2 (PB2), LED_BUILTIN is 1, analogWrite pulses on 4.

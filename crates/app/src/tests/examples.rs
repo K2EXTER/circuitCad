@@ -5200,6 +5200,57 @@ fn write_arduino_examples() {
     }
 }
 
+/// The sketch of the Pico 2 sample: the LED on GP15 blinks, its pace set by the knob on A0 (GP26), and the pace goes to the serial
+/// monitor.
+const PICO2_BLINK_SKETCH: &str = "// Raspberry Pi Pico 2: blink the LED on GP15; the knob on A0 (GP26) sets the pace
+void setup() {
+  pinMode(15, OUTPUT);
+  Serial.begin(115200);
+}
+
+void loop() {
+  int wait = map(analogRead(A0), 0, 1023, 100, 1000);
+  Serial.println(wait);
+  digitalWrite(15, HIGH);
+  delay(wait);
+  digitalWrite(15, LOW);
+  delay(wait);
+}
+";
+
+/// The Raspberry Pi Pico 2 sample: an LED (330 ohm) on GP15 and a potentiometer from 3V3 on A0 (GP26); the pins are 3.3 V.
+/// `cargo test -p app write_pico2_example -- --ignored`
+#[test]
+#[ignore]
+fn write_pico2_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let pico = library_part("PICO2");
+    let mut s = sch_core::Schematic::default();
+    let u = s.add_custom(pico.symbol(), &pico.default_value(), &pico.footprint_name(), (20, 0), 0);
+    // pins: 20 GP15, 31 GP26/A0, 36 3V3, 3 and 38 GND
+    label_pin(&mut s, u, "20", "OUT");
+    label_pin(&mut s, u, "3", "GND");
+    label_pin(&mut s, u, "38", "GND");
+    label_pin(&mut s, u, "36", "3V3");
+    label_pin(&mut s, u, "31", "KNOB");
+    let r = s.add(Kind::Resistor, (70, -10), 1);
+    s.components[r].value = "330".into();
+    label_pin(&mut s, r, "1", "OUT");
+    label_pin(&mut s, r, "2", "LEDA");
+    let d = s.add(Kind::Led, (70, 10), 1);
+    label_pin(&mut s, d, "A", "LEDA");
+    label_pin(&mut s, d, "K", "GND");
+    let vr = s.add(Kind::Pot, (-30, 0), 1);
+    s.components[vr].value = "10k POS=30".into();
+    label_pin(&mut s, vr, "1", "3V3");
+    label_pin(&mut s, vr, "2", "KNOB");
+    label_pin(&mut s, vr, "3", "GND");
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { sketches: [(s.components[u].refdes.clone(), PICO2_BLINK_SKETCH.to_string())].into_iter().collect(), ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("pico2_blink.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
 /// The blocks of the Arduino blocks sample: the button on D2 (to ground, the pin pulled up inside) lights the LED on D13 while it
 /// is held, and each press is counted and sent to the serial monitor.
 fn arduino_blocks_sketch() -> String {

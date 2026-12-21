@@ -646,6 +646,10 @@ fn pin_choices(board: Board) -> Vec<(String, BExpr)> {
     let mut v = vec![(format!("LED ({})", board.pin_name(board.led())), BExpr::Name("LED_BUILTIN".into()))];
     let digital = if board == Board::Tiny85 { board.pins() as u8 } else { board.a0() };
     for p in 0..digital {
+        // the Pico 2's GP23..GP25 are inside the board (its power supply, VBUS, the LED), not on its pins
+        if board == Board::Pico2 && (23..=25).contains(&p) {
+            continue;
+        }
         let pwm = if board.pwm_pins().contains(&p) { "~" } else { "" };
         v.push((format!("{}{pwm}", board.pin_name(p)), BExpr::Int(p as i64)));
     }
