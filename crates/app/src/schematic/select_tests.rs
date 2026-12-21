@@ -415,3 +415,22 @@ fn the_chosen_parts_become_a_child_sheet() {
     assert!(e.sch.components[i].sub.is_some());
     assert!(e.sch.components.iter().all(|c| c.refdes != "R2"));
 }
+
+/// Drawing a wire that ends partway along another cuts that one in two, so each half can be picked and deleted alone; drawing
+/// over a wire leaves no hidden second wire under it.
+#[test]
+fn drawing_a_wire_cuts_the_one_it_joins_and_drops_overlaps() {
+    let mut e = editor();
+    e.sch.wires.clear();
+    e.add_wire((0, 20), (10, 20));
+    e.add_wire((4, 20), (4, 26));
+    assert_eq!(e.sch.wires.len(), 3, "{:?}", e.sch.wires);
+    let half = e.pick((2.0, 20.0));
+    assert!(matches!(half, Some(Sel::Wire(_))));
+    e.selected = half;
+    e.delete_selected();
+    assert_eq!(e.sch.wires.len(), 2, "only the left half is gone");
+    assert!(e.pick((7.0, 20.0)).is_some());
+    e.add_wire((5, 20), (9, 20));
+    assert_eq!(e.sch.wires.len(), 2, "drawn over the right half: still one wire there");
+}

@@ -91,6 +91,7 @@ CLAUDE.md のクレートの表にあった、ファイルごとの説明。CLAU
 - ファームのピン定義の書き出しと照合 `pindefs.rs`
 - ファームのビルドと書き込み (外部のツールを呼ぶ。W4) `firmware.rs`
 - 回路図を整える (信号は左から右・電源は上・GND は下) `tidy.rs`
+- 引いた線を整える `wire_join.rs` (`Schematic::join_wires`。回路図エディタの `add_wire` が引くたびに呼ぶ): 新しい線が通る行と列の線を重なりと端のつながりで 1 本ずつにまとめ (斜めの線は同じ線の写しだけ消す)、途中に何かがつながる線をそこで切る (つなぎ目は線の端・ピン・ラベル・ポート)。ネットは変わらない (線の上の点はもともとつながるので)。新しい線の行と列のほかは、新しい線の端が途中に乗った線だけを切り、離れた線には触れない。何も変わらなければ線の順番と向きもそのまま。試験: T 字で切れる・交差は切れない・重なりが 1 本に・ピンでは分かれたまま・全部のサンプルの線を 1 本ずつ引き直してもネットが同じ。エディタの試験 `drawing_a_wire_cuts_the_one_it_joins_and_drops_overlaps`
 - 記号の線と円 (app と web が描く) `symbol_shapes.rs`・ライブラリ部品の標準の記号 `glyphs.rs`・部品作成フォームで自分で描いた記号の絵 `symbol_art.rs`(`CustomSymbol::art`。線・四角・円・円弧・角と円弧の図形 `Poly`・文字、角の直し方 `grips`・`set_grip`・`insert_corner`・`remove_corner`・`set_side_arc`、箱とピン名を消す・箱の最小の大きさ。絵があると `body_glyph`・`overlay_glyph` は None、配置はいつも箱の形 (`layout`)、`art_body` が箱・足・絵の線、`sym_extents` は絵まで広げる)
 - 過渡熱抵抗の曲線を Foster の段に `zth.rs` (`fit_foster`・`zth_at`。sim-core が再公開し、part-lib の MOSFET の表も使う)
 - ユニバーサル基板専用の並べ方 (部品を近くに・裏の線を縦横に・表の線で飛ぶ) `perfboard.rs`(試す流れと選び方。`perfboard/` に部品の形 `shape`・要件 `wants`・置き方 `place`・二次配置法 + SimPL の広げ方 `simpl`・焼きなまし `anneal`・裏のチップ `back`・川 `river`・配線 `route`・引いたあと 1 ネットずつ引き直して短く `reroute`・並べたあとの線 (面・自動配線・足した部品) `wires`・先に固定する部品 `lock`)

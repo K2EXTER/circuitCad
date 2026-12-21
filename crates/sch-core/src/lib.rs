@@ -35,6 +35,7 @@ pub mod pindefs;
 pub mod firmware;
 pub mod adc_measure;
 pub mod tidy;
+mod wire_join;
 pub mod symbol_shapes;
 pub mod symbol_art;
 pub mod glyphs;

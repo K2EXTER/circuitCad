@@ -627,12 +627,21 @@ impl SchEditor {
         if a == b {
             return;
         }
-        if a.0 == b.0 || a.1 == b.1 {
-            self.sch.wires.push(Wire { a, b });
+        let new = if a.0 == b.0 || a.1 == b.1 {
+            vec![Wire { a, b }]
         } else {
             let m = (b.0, a.1);
-            self.sch.wires.push(Wire { a, b: m });
-            self.sch.wires.push(Wire { a: m, b });
+            vec![Wire { a, b: m }, Wire { a: m, b }]
+        };
+        self.sch.wires.extend(new.iter().cloned());
+        // overlapping wires along the same line become one, and wires are cut where something joins them partway
+        if self.sch.join_wires(&new) {
+            // the wires are renumbered: a picked wire would now point at another one
+            let wire = |s: &Sel| matches!(s, Sel::Wire(_));
+            if self.selected.as_ref().is_some_and(wire) {
+                self.selected = None;
+            }
+            self.multi.retain(|s| !wire(s));
         }
     }
 
