@@ -105,6 +105,35 @@ impl Session {
         Ok(obj(json!({"locked": board.locked_parts})))
     }
 
+    pub(super) fn board_socket(&mut self, rest: &[String]) -> Res {
+        // board socket U1,U2 [off]: mount modules (a footprint named for its two rows, RPI_PICO2_DIP40) in pin sockets soldered to the
+        // board, or (off) solder them again. The answer is the parts in sockets now and the sockets to buy
+        let usage = "board socket U1,U2 [off]";
+        let (words, _) = options(rest);
+        let which = words.first().ok_or(usage)?.to_string();
+        let on = match words.get(1).map(|w| w.to_ascii_lowercase()) {
+            None => true,
+            Some(w) if w == "off" => false,
+            Some(w) => return Err(format!("{w}: 外すときは off\n{usage}")),
+        };
+        let board = self.board_mut()?;
+        let names: Vec<String> = which.split(',').map(|r| r.trim().to_string()).filter(|r| !r.is_empty()).collect();
+        for r in &names {
+            let part = board.parts.iter().find(|p| &p.refdes == r).ok_or_else(|| format!("部品 {r} は基板にありません"))?;
+            if on && pcb_core::assembly::socket_rows(&part.footprint).is_none() {
+                return Err(format!("{r} ({}) はピンソケットに差すモジュールではありません (フットプリントの名前に 2 列のピン数 DIP<n> のあるもの: RPI_PICO2_DIP40 など)", part.footprint));
+            }
+        }
+        for r in names {
+            board.socketed.retain(|x| x != &r);
+            if on {
+                board.socketed.push(r);
+            }
+        }
+        let sockets: Vec<_> = pcb_core::assembly::socket_items(board).into_iter().map(|(value, _, refdes)| json!({"value": value, "designator": refdes})).collect();
+        Ok(obj(json!({"socketed": board.socketed, "sockets": sockets})))
+    }
+
     pub(super) fn board_nudge(&mut self, rest: &[String]) -> Res {
         // board nudge [budget=SECONDS] [layers=outer] [vias=0]: for each connection still open after a full route, try small parts near
         // it 1-3 mm away (their wiring taken away and routed again); a move stays only when fewer connections are open and the DRC

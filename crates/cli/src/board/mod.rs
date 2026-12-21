@@ -38,6 +38,7 @@ impl Session {
             "autoplace" => self.board_autoplace(rest),
             "lock" => self.board_lock(rest, true),
             "unlock" => self.board_lock(rest, false),
+            "socket" => self.board_socket(rest),
             "pour" => self.board_pour(rest),
             "stitch" => self.board_stitch(rest),
             "fiducials" => self.board_fiducials(rest),

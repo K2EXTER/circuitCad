@@ -249,6 +249,37 @@ const TALL_FOOTPRINTS: &[(&str, f64, [u8; 3])] = &[
 /// How far a TO-220's metal tab stands above its plastic body (mm).
 const TO220_TAB: f64 = 6.5;
 
+/// The height of a 2.54 mm pin socket's body (mm): a module mounted in sockets (`Board::socketed`) stands this much higher.
+pub const SOCKET_HEIGHT: f64 = 8.5;
+
+/// How far a part stands above the board on its pin sockets: `SOCKET_HEIGHT` for a module in `Board::socketed`, else 0.
+pub fn socket_lift(board: &Board, part: &Part) -> f64 {
+    let socketed = board.socketed.contains(&part.refdes) && crate::assembly::socket_rows(&part.footprint).is_some();
+    if socketed { SOCKET_HEIGHT } else { 0.0 }
+}
+
+/// The two pin sockets under a socketed part: a black bar along each row of its pads, `SOCKET_HEIGHT` tall.
+fn socket_solids(board: &Board, part: &Part) -> Vec<Solid> {
+    let pads: Vec<&Pad> = board.pads.iter().filter(|p| p.refdes == part.refdes).collect();
+    let (Some(xs), Some(ys)) = (span(pads.iter().map(|p| p.pos.x)), span(pads.iter().map(|p| p.pos.y))) else { return vec![] };
+    // the rows run the long way across the pads; each row is the pads on one side of the middle
+    let along_x = xs.1 - xs.0 >= ys.1 - ys.0;
+    let (mid, half) = (if along_x { (ys.0 + ys.1) / 2.0 } else { (xs.0 + xs.1) / 2.0 }, 1.27);
+    let mut out = vec![];
+    for low in [true, false] {
+        let row: Vec<&&Pad> = pads.iter().filter(|p| (if along_x { p.pos.y } else { p.pos.x } < mid) == low).collect();
+        let (Some(a), Some(c)) = (span(row.iter().map(|p| if along_x { p.pos.x } else { p.pos.y })), span(row.iter().map(|p| if along_x { p.pos.y } else { p.pos.x }))) else { continue };
+        let (lo, hi) = if along_x { ([a.0 - half, c.0 - half], [a.1 + half, c.1 + half]) } else { ([c.0 - half, a.0 - half], [c.1 + half, a.1 + half]) };
+        out.push(solid([lo[0], lo[1], 0.0], [hi[0], hi[1], SOCKET_HEIGHT], [24, 24, 26], BodyShape::Box));
+    }
+    out
+}
+
+/// The smallest and the largest of some numbers (None for none).
+fn span(v: impl Iterator<Item = f64>) -> Option<(f64, f64)> {
+    v.fold(None, |s, x| Some(s.map_or((x, x), |(a, b): (f64, f64)| (a.min(x), b.max(x)))))
+}
+
 /// Body height (mm above the board) and colour guessed from the reference designator and footprint.
 /// A pin socket (female header): `PinSocket_1x8`, `PinSocket_2x5`.
 fn is_socket(footprint: &str) -> bool {
@@ -325,12 +356,13 @@ fn style_in(board: &Board, part: &Part) -> (f64, [u8; 3]) {
 
 /// Height of a part's body above the board (mm), without the leads that stick out: the footprint's own height, or the guess by kind.
 pub fn part_body_height(board: &Board, part: &Part) -> f64 {
-    style_in(board, part).0
+    style_in(board, part).0 + socket_lift(board, part)
 }
 
 /// `part_total_height` for a part on a board: the footprint's own height wins over the guess.
 pub fn part_height_on(board: &Board, part: &Part) -> f64 {
     let (h, _) = style_in(board, part);
+    let h = h + socket_lift(board, part);
     match part_kind(&part.refdes, &part.footprint) {
         Kind::Header if !is_socket(&part.footprint) => h + 6.0,
         Kind::To220 if board.footprint(&part.footprint).and_then(|f| f.height).is_none() => h + TO220_TAB,
@@ -1014,12 +1046,22 @@ fn shell_mouth(lo: [f64; 2], hi: [f64; 2], z: [f64; 2], c: [f64; 2], (blo, bhi):
 pub fn part_boxes(board: &Board) -> Vec<PartBox> {
     let mut out = vec![];
     for (i, part) in board.parts.iter().enumerate() {
-        // a part with a mesh of its own (a maker's STEP) is drawn from `part_meshes`
-        if board.models3d.contains_key(&part.footprint) || crate::assembly::is_bare_copper(&part.footprint) {
+        if crate::assembly::is_bare_copper(&part.footprint) {
             continue;
         }
         let bottom = part.side == Side::Bottom;
-        for s in solids(board, part) {
+        // a module on pin sockets: the sockets on the board, the module on top of them
+        let lift = socket_lift(board, part);
+        // a part with a mesh of its own (a maker's STEP) is drawn from `part_meshes` (its sockets here)
+        let own_mesh = board.models3d.contains_key(&part.footprint);
+        let body = if own_mesh { vec![] } else { solids(board, part) };
+        let lifted = body.into_iter().map(|mut s| {
+            s.lo[2] += lift;
+            s.hi[2] += lift;
+            s
+        });
+        let sockets = if lift > 0.0 { socket_solids(board, part) } else { vec![] };
+        for s in sockets.into_iter().chain(lifted) {
             let (z0, z1) = if bottom { (-s.hi[2], -s.lo[2]) } else { (BOARD_THICKNESS + s.lo[2], BOARD_THICKNESS + s.hi[2]) };
             out.push(PartBox { refdes: part.refdes.clone(), part: i, lo: [s.lo[0], s.lo[1], z0], hi: [s.hi[0], s.hi[1], z1], color: s.color, bottom, shape: s.shape });
         }
@@ -1167,7 +1209,7 @@ pub fn part_meshes(board: &Board) -> Vec<PartMesh> {
         for v in &mut mesh.vertices {
             let local = if bottom { Point::new(-f64::from(v[0]), f64::from(v[1])) } else { Point::new(f64::from(v[0]), f64::from(v[1])) };
             let r = crate::parts::rotate(local, part.rot);
-            let z = f64::from(v[2]);
+            let z = f64::from(v[2]) + socket_lift(board, part);
             *v = [(part.pos.x + r.x) as f32, (part.pos.y + r.y) as f32, if bottom { -z } else { BOARD_THICKNESS + z } as f32];
         }
         out.push(PartMesh { refdes: part.refdes.clone(), part: i, bottom, mesh });

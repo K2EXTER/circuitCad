@@ -39,6 +39,28 @@ pub(crate) fn bom_value_of(value: &str, footprint: &str) -> String {
     v
 }
 
+/// The pins in each of the two rows of a module that can stand in pin sockets: its footprint names it by its two rows as
+/// `DIP<n>` (`RPI_PICO2_DIP40`, `ARDUINO_NANO_DIP30`, a display's `SEG7_0.56_DIP10`), not an IC's `DIP-8_W7.62` (that takes an IC
+/// socket).
+pub fn socket_rows(footprint: &str) -> Option<usize> {
+    let n = footprint.split('_').skip(1).find_map(|t| t.strip_prefix("DIP")?.parse::<usize>().ok())?;
+    (n >= 2 && n % 2 == 0).then_some(n / 2)
+}
+
+/// The pin sockets bought for the parts mounted in them (`Board::socketed`): (value, footprint, designator) for each, two to a
+/// part ("ピンソケット 1x20", `PinSocket_1x20`, "U1-S1" and "U1-S2").
+pub fn socket_items(board: &Board) -> Vec<(String, String, String)> {
+    let mut out = vec![];
+    for p in board.parts.iter().filter(|p| board.socketed.contains(&p.refdes)) {
+        if let Some(n) = socket_rows(&p.footprint) {
+            for k in 1..=2 {
+                out.push((format!("ピンソケット 1x{n}"), format!("PinSocket_1x{n}"), format!("{}-S{k}", p.refdes)));
+            }
+        }
+    }
+    out
+}
+
 /// A footprint that is only copper on the board (a test point pad): nothing is bought or mounted for it, so it stays out of the
 /// bill of materials, the placement list, the purchase list and the 3D view.
 pub fn is_bare_copper(footprint: &str) -> bool {
@@ -52,6 +74,9 @@ pub fn bom_csv(board: &Board) -> String {
     for p in board.parts.iter().filter(|p| !is_bare_copper(&p.footprint)) {
         let lcsc = board.part_shops.get(&p.refdes).and_then(|s| s.get("lcsc")).map(|c| c.trim().to_string()).unwrap_or_default();
         groups.entry((bom_value_of(&p.value, &p.footprint), p.footprint.clone(), lcsc)).or_default().push(p.refdes.clone());
+    }
+    for (value, footprint, refdes) in socket_items(board) {
+        groups.entry((value, footprint, String::new())).or_default().push(refdes);
     }
     let mut rows: Vec<(String, String, String, Vec<String>)> = groups.into_iter().map(|((v, f, l), mut r)| {
         r.sort_by_key(|x| natural_key(x));
@@ -102,6 +127,37 @@ mod tests {
             b.set_part(Part { refdes: r.into(), value: v.into(), footprint: f.into(), pos: Point::new(x, 10.0), rot: 1, side: Side::Top }).unwrap();
         }
         b
+    }
+
+    /// A module (its footprint named for its two rows, DIP<n>) may stand in pin sockets: two sockets of n/2 are bought with it
+    /// (the BOM and the purchase list), it stands `SOCKET_HEIGHT` higher in the 3D view on two socket bars, and an IC's DIP-8 is
+    /// not a module.
+    #[test]
+    fn a_socketed_module_buys_its_sockets_and_stands_on_them() {
+        assert_eq!((socket_rows("RPI_PICO2_DIP40"), socket_rows("ARDUINO_NANO_DIP30"), socket_rows("DIP-8_W7.62"), socket_rows("R_0805")), (Some(20), Some(15), None, None));
+        let mut b = board();
+        // two rows of four 2.54 mm apart (a pin header's pads), named as a module
+        let mut fp = crate::footprints::get("PinHeader_2x4").unwrap();
+        fp.name = "MY_MODULE_DIP8".into();
+        b.add_footprint(fp);
+        b.set_part(Part { refdes: "U1".into(), value: "MOD".into(), footprint: "MY_MODULE_DIP8".into(), pos: Point::new(20.0, 20.0), rot: 0, side: Side::Top }).unwrap();
+        let top = |b: &Board| crate::model3d::part_boxes(b).iter().filter(|x| x.refdes == "U1").map(|x| x.hi[2]).fold(0.0, f64::max);
+        let (soldered, h0) = (top(&b), crate::model3d::part_height_on(&b, &b.parts[4]));
+        assert!(!bom_csv(&b).contains("ピンソケット"));
+        b.socketed.push("U1".into());
+        let csv = bom_csv(&b);
+        assert!(csv.contains("ピンソケット 1x4,\"U1-S1,U1-S2\",PinSocket_1x4,"), "{csv}");
+        let line = crate::shops::lines(&b).into_iter().find(|l| l.footprint == "PinSocket_1x4").unwrap();
+        assert_eq!((line.qty, line.value.as_str()), (2, "ピンソケット 1x4"));
+        assert!(!cpl_csv(&b).contains("U1-S"), "sockets are soldered by hand");
+        let lift = crate::model3d::SOCKET_HEIGHT;
+        assert!((top(&b) - soldered - lift).abs() < 1e-9 && (crate::model3d::part_height_on(&b, &b.parts[4]) - h0 - lift).abs() < 1e-9);
+        // two socket bars, from the board up to the module
+        let bars = crate::model3d::part_boxes(&b).into_iter().filter(|x| x.refdes == "U1" && (x.hi[2] - x.lo[2] - lift).abs() < 1e-9 && x.lo[2] == crate::model3d::BOARD_THICKNESS).count();
+        assert_eq!(bars, 2);
+        // a part that is not a module takes no sockets
+        b.socketed = vec!["R2".into()];
+        assert!(!bom_csv(&b).contains("ピンソケット"));
     }
 
     #[test]

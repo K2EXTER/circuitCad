@@ -131,6 +131,9 @@ pub fn lines(board: &Board) -> Vec<Line> {
         let codes = board.part_shops.get(&p.refdes).cloned().unwrap_or_default();
         groups.entry((crate::assembly::bom_value_of(&p.value, &p.footprint), p.footprint.clone(), codes)).or_default().push(p.refdes.clone());
     }
+    for (value, footprint, refdes) in crate::assembly::socket_items(board) {
+        groups.entry((value, footprint, BTreeMap::new())).or_default().push(refdes);
+    }
     let mut out: Vec<Line> = groups
         .into_iter()
         .map(|((value, footprint, codes), mut refdes)| {

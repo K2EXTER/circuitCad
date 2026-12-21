@@ -847,6 +847,10 @@ pub struct Board {
     /// Parts whose silkscreen designator is not printed (the user hid it: no room, or the board is for a case).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hidden_labels: Vec<String>,
+    /// Modules mounted in pin sockets (female headers) soldered to the board, not soldered themselves (`assembly::socket_rows`: a
+    /// footprint named for its two rows, PICO2_DIP40). The sockets are bought with them and lift them in the 3D view.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub socketed: Vec<String>,
     /// Dimensions kept on the board (a drawing layer: the editor, the DXF and the SVG show them; the Gerber files do not).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub dimensions: Vec<crate::dimension::Dimension>,
@@ -994,6 +998,7 @@ impl Board {
             pin_map: Default::default(),
             label_offsets: Default::default(),
             hidden_labels: vec![],
+            socketed: vec![],
             dimensions: vec![],
             keepouts: vec![],
             pour_cuts: vec![],

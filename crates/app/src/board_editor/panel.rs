@@ -862,6 +862,19 @@ impl BoardEditor {
                 if ui.button(if side == Side::Bottom { i18n::tr("表面に移す (B)") } else { i18n::tr("裏面に移す (B)") }).on_hover_text(i18n::tr("部品を反対の面に付け替えます。裏面の部品は左右が反転します (B キーでも)")).clicked() {
                     self.flip_selected_part();
                 }
+                // a module (Pico 2, Arduino Nano) may stand in pin sockets instead of being soldered
+                if let Some(n) = pcb_core::assembly::socket_rows(&self.board.parts[i].footprint) {
+                    let mut on = self.board.socketed.contains(&r);
+                    let tip = i18n::trf!("この部品をじかにはんだ付けせず、基板にはんだ付けしたピンソケット (メスのピンヘッダ 1×{n}) 2 本に差します。部品表と買う物の表にピンソケットが入り、3D では部品がソケットの高さ ({:.1} mm) だけ上がります。あとで抜いて別の基板に使えます。基板ファイルに保存されます", pcb_core::model3d::SOCKET_HEIGHT);
+                    if ui.checkbox(&mut on, i18n::tr("ピンソケットに差す")).on_hover_text(tip).changed() {
+                        self.checkpoint();
+                        self.board.socketed.retain(|x| x != &r);
+                        if on {
+                            self.board.socketed.push(r.clone());
+                        }
+                        self.status = if on { i18n::trf!("{r} をピンソケットに差します") } else { i18n::trf!("{r} をじかにはんだ付けします") };
+                    }
+                }
                 let mut show = !self.board.hidden_labels.contains(&r);
                 if ui.checkbox(&mut show, i18n::tr("部品番号を印刷する")).on_hover_text(i18n::tr("この部品の部品番号 (R1 など) をシルクに印刷します。部品が密集して置き場がないときは外せます (組み立てるときは、部品表と位置のファイルで場所が分かります)")).changed() {
                     self.checkpoint();
