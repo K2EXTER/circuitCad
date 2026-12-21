@@ -1,0 +1,314 @@
+{
+  "name": "ADuM3160BRWZ",
+  "category": "アイソレータ",
+  "description": "ADI ADuM3160 USB のフル/ロースピードのデジタルアイソレータ (2.5 kV rms、基本絶縁)。USB の D+・D- を絶縁して PC と機器の GND を切り離す。16 ピン SOIC ワイド (RW-16、本体 7.5 × 10.3 mm): 1 VBUS1, 2 GND1, 3 VDD1, 4 PDEN, 5 SPU, 6 UD-, 7 UD+, 8 GND1, 9 GND2, 10 DD+, 11 DD-, 12 PIN, 13 SPD, 14 VDD2, 15 GND2, 16 VBUS2。フルスピード (12 Mbps) かロースピード (1.5 Mbps) の 1 つに固定。SPU (5 ピン) と SPD (13 ピン) を同じに: フルスピードは SPU を VDD1・SPD を VDD2 へ、ロースピードは両方を GND に。PDEN (4 ピン) は VDD1 へ (普段の動作)。PIN (12 ピン) は上流のプルアップを入れる入力で、すぐつなぐなら VDD2 へ、つなぐ時を遅らせるならマイコンの出力へ。フルスピードでは D+・D- の両側に 24 Ω ±1% の直列抵抗 (ロースピードでは要らない)。プルアップとプルダウンは中に入っている。VBUS を 5 V (4.5〜5.5 V) にすると 中の LDO が VDD に 3.3 V を作る。3.3 V の電源で使うときは VBUS と VDD をつないで 3.3 V へ。GND1 (2・8 ピン) と GND2 (9・15 ピン) は中でつながっていて、両方を GND につなぐ。ピン・定格は データシート Rev. A から。同じ名前の足 (GND など) は 1 つのピンにまとめ、パッドは全部そのピンにつながる。ランドは JEDEC の外形から目安で作った (確かめていない)。シミュレーションはモデルなし",
+  "datasheet": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM3160.pdf",
+  "prefix": "U",
+  "value": "ADuM3160BRWZ",
+  "footprint_name": "SOIC-16W_7.5x10.3_P1.27_ADuM3160",
+  "height": 2.65,
+  "land_unverified": true,
+  "pins": [
+    {
+      "number": "1",
+      "name": "VBUS1",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "3",
+      "name": "VDD1",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "7",
+      "name": "UD+",
+      "side": "left",
+      "kind": "bidir",
+      "gap": 1
+    },
+    {
+      "number": "6",
+      "name": "UD-",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "5",
+      "name": "SPU",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "PDEN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "GND1",
+      "side": "left",
+      "kind": "power_in",
+      "gap": 1
+    },
+    {
+      "number": "16",
+      "name": "VBUS2",
+      "side": "right",
+      "kind": "power_in"
+    },
+    {
+      "number": "14",
+      "name": "VDD2",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "10",
+      "name": "DD+",
+      "side": "right",
+      "kind": "bidir",
+      "gap": 1
+    },
+    {
+      "number": "11",
+      "name": "DD-",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "13",
+      "name": "SPD",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "PIN",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "GND2",
+      "side": "right",
+      "kind": "power_in",
+      "gap": 1
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -4.65,
+        "y": -4.445,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "2",
+        "x": -4.65,
+        "y": -3.175,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "3",
+        "x": -4.65,
+        "y": -1.905,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "4",
+        "x": -4.65,
+        "y": -0.635,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "5",
+        "x": -4.65,
+        "y": 0.635,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "6",
+        "x": -4.65,
+        "y": 1.905,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "7",
+        "x": -4.65,
+        "y": 3.175,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "2",
+        "x": -4.65,
+        "y": 4.445,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "9",
+        "x": 4.65,
+        "y": 4.445,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "10",
+        "x": 4.65,
+        "y": 3.175,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "11",
+        "x": 4.65,
+        "y": 1.905,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "12",
+        "x": 4.65,
+        "y": 0.635,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "13",
+        "x": 4.65,
+        "y": -0.635,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "14",
+        "x": 4.65,
+        "y": -1.905,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "9",
+        "x": 4.65,
+        "y": -3.175,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "16",
+        "x": 4.65,
+        "y": -4.445,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      }
+    ]
+  },
+  "body": {
+    "shape": "rect",
+    "w": 7.5,
+    "h": 10.3,
+    "x": 0.0,
+    "y": 0.0,
+    "mark": "dot",
+    "mark_pin": "1"
+  },
+  "ratings": {
+    "v_max": 5.5,
+    "t_max": 105,
+    "theta_ja": 45,
+    "rows": [
+      {
+        "name": "絶縁耐圧",
+        "value": "2500 V rms (1 分)"
+      },
+      {
+        "name": "連続の動作電圧",
+        "value": "565 V peak (交流の両極)、849 V peak (直流・基本絶縁)",
+        "condition": "50 年"
+      },
+      {
+        "name": "空間距離・沿面距離",
+        "value": "8.0 mm・7.7 mm 以上"
+      },
+      {
+        "name": "電源 VBUS1・VBUS2",
+        "value": "3.0〜5.5 V (最大定格 6.5 V)"
+      },
+      {
+        "name": "電源の電流",
+        "value": "6 mA (代表)・8 mA (最大) ずつ",
+        "condition": "フルスピード"
+      },
+      {
+        "name": "速さ",
+        "value": "12 Mbps (フル) か 1.5 Mbps (ロー)、ピンで固定"
+      },
+      {
+        "name": "使える温度",
+        "value": "-40〜+105 °C"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CB1",
+      "kind": "C",
+      "value": "100n",
+      "pin": "1",
+      "to": "2",
+      "note": "VBUS1 を GND1 へ 0.1µF (低 ESR、データシートの PCB LAYOUT)"
+    },
+    {
+      "name": "CD1",
+      "kind": "C",
+      "value": "100n",
+      "pin": "3",
+      "to": "2",
+      "note": "VDD1 を GND1 へ 0.1µF (中の 3.3 V の LDO に要る、データシートの PCB LAYOUT)"
+    },
+    {
+      "name": "CD2",
+      "kind": "C",
+      "value": "100n",
+      "pin": "14",
+      "to": "9",
+      "note": "VDD2 を GND2 へ 0.1µF (データシートの PCB LAYOUT)"
+    },
+    {
+      "name": "CB2",
+      "kind": "C",
+      "value": "100n",
+      "pin": "16",
+      "to": "9",
+      "note": "VBUS2 を GND2 へ 0.1µF (データシートの PCB LAYOUT)"
+    }
+  ]
+}

@@ -799,6 +799,13 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("R5F104LHAFB_LFQFP-64", include_str!("../examples/R5F104LHAFB_LFQFP-64.part.json")),
     ("R5F104LHAFA_LQFP-64", include_str!("../examples/R5F104LHAFA_LQFP-64.part.json")),
     ("CH340G_SOIC-16", include_str!("../examples/CH340G_SOIC-16.part.json")),
+    // ADI USB isolators: full/low speed (3160, 4160) and USB 2.0 high speed (316x, 416x)
+    ("ADuM3160BRWZ_SOIC-16W", include_str!("../examples/ADuM3160BRWZ_SOIC-16W.part.json")),
+    ("ADuM4160BRWZ_SOIC-16W", include_str!("../examples/ADuM4160BRWZ_SOIC-16W.part.json")),
+    ("ADuM3165BRSZ_SSOP-20", include_str!("../examples/ADuM3165BRSZ_SSOP-20.part.json")),
+    ("ADuM3166BRSZ_SSOP-20", include_str!("../examples/ADuM3166BRSZ_SSOP-20.part.json")),
+    ("ADuM4165BRIZ_SOIC-20W", include_str!("../examples/ADuM4165BRIZ_SOIC-20W.part.json")),
+    ("ADuM4166BRIZ_SOIC-20W", include_str!("../examples/ADuM4166BRIZ_SOIC-20W.part.json")),
     ("XTAL_16MHz_3225", include_str!("../examples/XTAL_16MHz_3225.part.json")),
     ("XTAL_12MHz_3225", include_str!("../examples/XTAL_12MHz_3225.part.json")),
     ("74HC04_DIP-14", include_str!("../examples/74HC04_DIP-14.part.json")),

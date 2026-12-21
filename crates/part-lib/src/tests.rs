@@ -1231,3 +1231,56 @@ fn the_source_folder_is_not_installed_into() {
     install_examples(&dir).unwrap();
     assert!(!dir.join(".bundled").exists(), "nothing was installed into the source folder");
 }
+
+/// The ADI USB isolators: every pad of the package is there once, repeated names (GND1, GND2) are one symbol pin whose
+/// pads all point at it, side 1 is drawn left and side 2 right, and each bypass capacitor goes to the ground of its own
+/// side (the two grounds are what the part keeps apart).
+#[test]
+fn usb_isolators_keep_the_two_sides_apart() {
+    let parts = [
+        ("ADuM3160BRWZ_SOIC-16W", 16, "SPU"),
+        ("ADuM4160BRWZ_SOIC-16W", 16, "SPU"),
+        ("ADuM3165BRSZ_SSOP-20", 20, "XI1"),
+        ("ADuM3166BRSZ_SSOP-20", 20, "XI2"),
+        ("ADuM4165BRIZ_SOIC-20W", 20, "XI1"),
+        ("ADuM4166BRIZ_SOIC-20W", 20, "XI2"),
+    ];
+    for (key, n, special) in parts {
+        let d = example(key);
+        assert!(d.sim.is_none(), "{key}: no model");
+        let v: serde_json::Value = serde_json::from_str(EXAMPLES.iter().find(|e| e.0 == key).unwrap().1).unwrap();
+        let pads = v["package"]["pads"].as_array().unwrap();
+        assert_eq!(pads.len(), n, "{key}: one pad per lead");
+        let mut at: Vec<(i64, i64)> = pads.iter().map(|p| ((p["x"].as_f64().unwrap() * 1000.0) as i64, (p["y"].as_f64().unwrap() * 1000.0) as i64)).collect();
+        at.sort();
+        at.dedup();
+        assert_eq!(at.len(), n, "{key}: no two pads in one place");
+        let pad_pins: std::collections::HashSet<&str> = pads.iter().map(|p| p["pin"].as_str().unwrap()).collect();
+        let numbers: std::collections::HashSet<&str> = d.pins.iter().map(|p| p.number.as_str()).collect();
+        assert_eq!(pad_pins, numbers, "{key}: every symbol pin has pads and every pad a pin");
+        let names: Vec<&str> = d.pins.iter().map(|p| p.name.as_str()).collect();
+        let mut uniq = names.clone();
+        uniq.sort();
+        uniq.dedup();
+        assert_eq!(uniq.len(), names.len(), "{key}: one symbol pin per name");
+        assert!(names.contains(&special), "{key}: has {special}");
+        for p in &d.pins {
+            let side = if p.name.ends_with('1') || p.name.starts_with('U') || p.name == "SPU" || p.name == "PDEN" { "left" } else { "right" };
+            assert_eq!(format!("{:?}", p.side.unwrap()).to_lowercase(), side, "{key}: {} on the {side}", p.name);
+        }
+        // The board finds the land pattern by its name: a part that shares the name must share the pads too
+        // (ADuM3165 and ADuM3166 differ in pins 5, 6, 15 and 16).
+        for (other, text) in EXAMPLES {
+            let o: serde_json::Value = serde_json::from_str(text).unwrap();
+            if o["footprint_name"] == v["footprint_name"] {
+                assert_eq!(o["package"], v["package"], "{key} and {other} share a footprint name but not the pads");
+            }
+        }
+        let name_of = |num: &str| d.pins.iter().find(|p| p.number == num).map(|p| p.name.clone()).unwrap();
+        assert_eq!(d.companions.len(), 4, "{key}: a bypass on each supply pin");
+        for c in &d.companions {
+            let (pin, gnd) = (name_of(&c.pin), name_of(&c.to));
+            assert!(gnd.starts_with("GND") && pin.ends_with(&gnd[3..]), "{key}: {} goes from {pin} to the ground of its side, not {gnd}", c.name);
+        }
+    }
+}
