@@ -1,7 +1,7 @@
 {
   "name": "ADuM3160BRWZ",
   "category": "アイソレータ",
-  "description": "ADI ADuM3160 USB のフル/ロースピードのデジタルアイソレータ (2.5 kV rms、基本絶縁)。USB の D+・D- を絶縁して PC と機器の GND を切り離す。16 ピン SOIC ワイド (RW-16、本体 7.5 × 10.3 mm): 1 VBUS1, 2 GND1, 3 VDD1, 4 PDEN, 5 SPU, 6 UD-, 7 UD+, 8 GND1, 9 GND2, 10 DD+, 11 DD-, 12 PIN, 13 SPD, 14 VDD2, 15 GND2, 16 VBUS2。フルスピード (12 Mbps) かロースピード (1.5 Mbps) の 1 つに固定。SPU (5 ピン) と SPD (13 ピン) を同じに: フルスピードは SPU を VDD1・SPD を VDD2 へ、ロースピードは両方を GND に。PDEN (4 ピン) は VDD1 へ (普段の動作)。PIN (12 ピン) は上流のプルアップを入れる入力で、すぐつなぐなら VDD2 へ、つなぐ時を遅らせるならマイコンの出力へ。フルスピードでは D+・D- の両側に 24 Ω ±1% の直列抵抗 (ロースピードでは要らない)。プルアップとプルダウンは中に入っている。VBUS を 5 V (4.5〜5.5 V) にすると 中の LDO が VDD に 3.3 V を作る。3.3 V の電源で使うときは VBUS と VDD をつないで 3.3 V へ。GND1 (2・8 ピン) と GND2 (9・15 ピン) は中でつながっていて、両方を GND につなぐ。ピン・定格は データシート Rev. A から。同じ名前の足 (GND など) は 1 つのピンにまとめ、パッドは全部そのピンにつながる。ランドは JEDEC の外形から目安で作った (確かめていない)。シミュレーションはモデルなし",
+  "description": "ADI ADuM3160 USB のフル/ロースピードのデジタルアイソレータ (2.5 kV rms、基本絶縁)。USB の D+・D- を絶縁して PC と機器の GND を切り離す。16 ピン SOIC ワイド (RW-16、本体 7.5 × 10.3 mm): 1 VBUS1, 2 GND1, 3 VDD1, 4 PDEN, 5 SPU, 6 UD-, 7 UD+, 8 GND1, 9 GND2, 10 DD+, 11 DD-, 12 PIN, 13 SPD, 14 VDD2, 15 GND2, 16 VBUS2。フルスピード (12 Mbps) かロースピード (1.5 Mbps) の 1 つに固定。SPU (5 ピン) と SPD (13 ピン) を同じに: フルスピードは SPU を VDD1・SPD を VDD2 へ、ロースピードは両方を GND に。PDEN (4 ピン) は VDD1 へ (普段の動作)。PIN (12 ピン) は上流のプルアップを入れる入力で、すぐつなぐなら VDD2 へ、つなぐ時を遅らせるならマイコンの出力へ。フルスピードでは D+・D- の両側に 24 Ω ±1% の直列抵抗 (ロースピードでは要らない)。プルアップとプルダウンは中に入っている。VBUS を 5 V (4.5〜5.5 V) にすると 中の LDO が VDD に 3.3 V を作る。3.3 V の電源で使うときは VBUS と VDD をつないで 3.3 V へ。GND1 (2・8 ピン) と GND2 (9・15 ピン) は中でつながっていて、両方を GND につなぐ。ピン・定格は データシート Rev. A から。同じ名前の足 (GND など) は 1 つのピンにまとめ、パッドは全部そのピンにつながる。ランドは JEDEC の外形から目安で作った (確かめていない)。シミュレーションは電源 (中の LDO・電流・UVLO)・プルアップとプルダウン・PGOOD・絶縁の R と C の動作モデル (USB の通信は入らない)",
   "datasheet": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM3160.pdf",
   "prefix": "U",
   "value": "ADuM3160BRWZ",
@@ -310,5 +310,38 @@
       "to": "9",
       "note": "VBUS2 を GND2 へ 0.1µF (データシートの PCB LAYOUT)"
     }
-  ]
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "ADUM3160",
+    "text": ".subckt ADUM3160 vbus1 gnd1 vdd1 pden spu udm udp gnd2 ddp ddm pin spd vdd2 vbus2\n* the isolation barrier (package characteristics): 10^12 ohm and 2.2 pF between the two sides\nRiso gnd1 gnd2 1e12\nCiso gnd1 gnd2 2.2p\n* side 1: the regulator. On while VBUS1 is above its UVLO; pulls VDD1 to 3.3 V through 0.05 ohm\nBldo1 vbus1 vdd1 I=step(V(vbus1,gnd1)-3.900,0.1)*(min(3.3,V(vbus1,gnd1)-0.2)-V(vdd1,gnd1))/0.05\nRvdd1 vdd1 gnd1 1e7\n* side 2: the regulator. On while VBUS2 is above its UVLO; pulls VDD2 to 3.3 V through 0.05 ohm\nBldo2 vbus2 vdd2 I=step(V(vbus2,gnd2)-3.900,0.1)*(min(3.3,V(vbus2,gnd2)-0.2)-V(vdd2,gnd2))/0.05\nRvdd2 vdd2 gnd2 1e7\n* each side powered: VDD above its UVLO (2.750 V)\nBp1 p1 0 V=step(V(vdd1,gnd1)-2.750,0.1)\nBp2 p2 0 V=step(V(vdd2,gnd2)-2.750,0.1)\nRp1 p1 0 1e6\nRp2 p2 0 1e6\n* supply currents drawn from VDD (through the regulator from VBUS when it is on)\nBq1 vdd1 gnd1 I=V(p1)*(0.006*V(p2)+0.0017*(1-V(p2)))\nBq2 vdd2 gnd2 I=V(p2)*(0.006*V(p1)+0.006*(1-V(p1)))\n* the USB lines: transceiver capacitance to their side's ground, 10 Mohm of input leakage\nCudp udp gnd1 10p\nRludp udp gnd1 1e7\nCudm udm gnd1 10p\nRludm udm gnd1 1e7\nCddp ddp gnd2 10p\nRlddp ddp gnd2 1e7\nCddm ddm gnd2 10p\nRlddm ddm gnd2 1e7\n* control inputs: high above 1.4 V (VIH 2.0 V, VIL 0.8 V)\nRlspu spu gnd1 1e7\nRlpden pden gnd1 1e7\nRlspd spd gnd2 1e7\nRlpin pin gnd2 1e7\n* the upstream pull-up (1.5 kohm to VDD1): on UD+ when SPU is high (full speed), on UD- when low (low speed),\n* applied while PIN is high and both sides are powered\nBpup vdd1 udp I=V(p1)*V(p2)*step(V(pin,gnd2)-1.4,0.1)*step(V(spu,gnd1)-1.4,0.1)*V(vdd1,udp)/1500\nBpum vdd1 udm I=V(p1)*V(p2)*step(V(pin,gnd2)-1.4,0.1)*(1-step(V(spu,gnd1)-1.4,0.1))*V(vdd1,udm)/1500\n* the downstream pull-downs (15 kohm), on while PDEN is high\nBpdp ddp gnd2 I=V(p2)*step(V(pden,gnd1)-1.4,0.1)*V(ddp,gnd2)/15000\nBpdm ddm gnd2 I=V(p2)*step(V(pden,gnd1)-1.4,0.1)*V(ddm,gnd2)/15000\n.ends ADUM3160",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "16"
+    ],
+    "limits": [
+      "データシートの表の typ から作った電源と、つなぎの抵抗の動作モデルです。USB の通信 (D+・D- の信号を反対の側へ伝えること、遅れ、ドライバ) は入っていません。D+・D- は、入力の容量・漏れ・プルアップ・プルダウンだけです。",
+      "中の LDO: VBUS が UVLO を超えると、VDD を 3.3 V に引きます。出力の抵抗 0.05 Ω とドロップアウト 0.2 V は表に無く、仮の値です。電流の制限・温度・起動の時間は入っていません。VBUS を 5 V にしたまま VDD に外から 3.3 V より高い電圧をかける使い方 (データシートに無い) では、電流を吸い込みます。",
+      "UVLO にヒステリシスはなく、立ち上がりと立ち下がりの間の 1 つのしきい値にしてあります。",
+      "絶縁: 両側の間の 10¹² Ω と 2.2 pF (表のパッケージの特性)。絶縁の破壊やコモンモードの過渡の耐量は入っていません。",
+      "電源の電流は 12 Mbps で通信中の typ (各側 6 mA)。1.5 Mbps の 5 mA や、待ちの間の少ない電流は扱いません。側 2 が切れているときの側 1 は待ちの 1.7 mA。",
+      "上流のプルアップ (1.5 kΩ) とプルダウン (15 kΩ) は USB の規格の値 (データシートの出力の電圧の条件と同じ)。PDEN は電源を入れたときに読むピンですが、ここでは常に見ています。SPU と SPD が違うときの扱いは入っていません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "ADI ADuM3160 のデータシート Rev. Aの表 (電気的特性・パッケージの特性・ピン表) の typ"
+    }
+  }
 }

@@ -1247,7 +1247,7 @@ fn usb_isolators_keep_the_two_sides_apart() {
     ];
     for (key, n, special) in parts {
         let d = example(key);
-        assert!(d.sim.is_none(), "{key}: no model");
+        assert!(d.sim.as_ref().is_some_and(|s| s.pins.len() == d.pins.len()), "{key}: a model on every symbol pin");
         let v: serde_json::Value = serde_json::from_str(EXAMPLES.iter().find(|e| e.0 == key).unwrap().1).unwrap();
         let pads = v["package"]["pads"].as_array().unwrap();
         assert_eq!(pads.len(), n, "{key}: one pad per lead");

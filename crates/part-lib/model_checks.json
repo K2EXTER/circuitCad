@@ -4173,6 +4173,354 @@
       }
     ]
   },
+  "ADuM3160BRWZ": {
+    "fingerprint": "4318e2b22e567aae",
+    "source": "ADI ADuM3160 のデータシート Rev. Aの表 (電気的特性・パッケージの特性・ピン表) の typ",
+    "date": "2026-12-21",
+    "rows": [
+      {
+        "item": "VDD1 (中の LDO)",
+        "datasheet": "3.300 V",
+        "target": "3.300 V",
+        "condition": "VBUS1 = 5 V (ピン表: 3.3 V を作る)",
+        "model": "3.300 V",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "VBUS1 の電流",
+        "datasheet": "6.000 mA",
+        "target": "6.000 mA",
+        "condition": "両側 5 V、12 Mbps (表 1 の IDD1(F) typ)",
+        "model": "6.001 mA",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "VBUS1 の電流 (側 2 なし)",
+        "datasheet": "1.700 mA",
+        "target": "1.700 mA",
+        "condition": "VBUS2 なし (表 1 の待ちの IDD1(I) typ)",
+        "model": "1.701 mA",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "UD+ のプルアップ",
+        "datasheet": "3.000 V",
+        "target": "3.000 V",
+        "condition": "PIN・SPU が High、ホストの 15 kΩ へ (1.5 kΩ との分圧 3.3 × 15/16.5)",
+        "model": "2.999 V",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "絶縁の漏れ電流",
+        "datasheet": "0.500 nA",
+        "target": "0.500 nA",
+        "condition": "GND1 と GND2 の間に 500 V dc (RI-O 10¹² Ω)",
+        "model": "0.500 nA",
+        "diff": "+0.0 %",
+        "tested": true
+      }
+    ]
+  },
+  "ADuM3165BRSZ": {
+    "fingerprint": "6d954d94c4980ada",
+    "source": "ADI ADuM3165 のデータシート Rev. 0の表 (電気的特性・パッケージの特性・ピン表) の typ",
+    "date": "2026-12-21",
+    "rows": [
+      {
+        "item": "VDD1 (中の LDO)",
+        "datasheet": "3.300 V",
+        "target": "3.300 V",
+        "condition": "VBUS1 = 5 V (ピン表: 3.3 V を作る)",
+        "model": "3.298 V",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "VBUS1 の電流",
+        "datasheet": "48.000 mA",
+        "target": "48.000 mA",
+        "condition": "両側 5 V、ハイスピードの待ち (表 1 の IDD1(HI) typ)",
+        "model": "48.000 mA",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "VBUS1 の電流 (側 2 なし)",
+        "datasheet": "1.700 mA",
+        "target": "1.700 mA",
+        "condition": "側 2 の電源なし (表 1 の IDD1(S) typ)",
+        "model": "1.700 mA",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "VBUS2 の電流 (側 1 なし)",
+        "datasheet": "40.000 µA",
+        "target": "40.000 µA",
+        "condition": "VBUS2 = 5 V、側 1 の電源なし (表 1 の IDD2(S) typ)",
+        "model": "40.330 µA",
+        "diff": "+0.8 %",
+        "tested": true
+      },
+      {
+        "item": "UD+ のプルアップ",
+        "datasheet": "3.000 V",
+        "target": "3.000 V",
+        "condition": "機器が DD+ を 1.5 kΩ で引き上げ、ホストの 15 kΩ へ (3.3 × 15/16.5)",
+        "model": "2.997 V",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "絶縁の漏れ電流",
+        "datasheet": "0.500 nA",
+        "target": "0.500 nA",
+        "condition": "GND1 と GND2 の間に 500 V dc (RI-O 10¹² Ω)",
+        "model": "0.500 nA",
+        "diff": "+0.0 %",
+        "tested": true
+      }
+    ]
+  },
+  "ADuM3166BRSZ": {
+    "fingerprint": "759544af36480d84",
+    "source": "ADI ADuM3166 のデータシート Rev. 0の表 (電気的特性・パッケージの特性・ピン表) の typ",
+    "date": "2026-12-21",
+    "rows": [
+      {
+        "item": "VDD1 (中の LDO)",
+        "datasheet": "3.300 V",
+        "target": "3.300 V",
+        "condition": "VBUS1 = 5 V (ピン表: 3.3 V を作る)",
+        "model": "3.298 V",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "VBUS1 の電流",
+        "datasheet": "48.000 mA",
+        "target": "48.000 mA",
+        "condition": "両側 5 V、ハイスピードの待ち (表 1 の IDD1(HI) typ)",
+        "model": "48.000 mA",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "VBUS1 の電流 (側 2 なし)",
+        "datasheet": "1.700 mA",
+        "target": "1.700 mA",
+        "condition": "側 2 の電源なし (表 1 の IDD1(S) typ)",
+        "model": "1.700 mA",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "VBUS2 の電流 (側 1 なし)",
+        "datasheet": "40.000 µA",
+        "target": "40.000 µA",
+        "condition": "VBUS2 = 5 V、側 1 の電源なし (表 1 の IDD2(S) typ)",
+        "model": "40.330 µA",
+        "diff": "+0.8 %",
+        "tested": true
+      },
+      {
+        "item": "UD+ のプルアップ",
+        "datasheet": "3.000 V",
+        "target": "3.000 V",
+        "condition": "機器が DD+ を 1.5 kΩ で引き上げ、ホストの 15 kΩ へ (3.3 × 15/16.5)",
+        "model": "2.997 V",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "絶縁の漏れ電流",
+        "datasheet": "0.500 nA",
+        "target": "0.500 nA",
+        "condition": "GND1 と GND2 の間に 500 V dc (RI-O 10¹² Ω)",
+        "model": "0.500 nA",
+        "diff": "+0.0 %",
+        "tested": true
+      }
+    ]
+  },
+  "ADuM4160BRWZ": {
+    "fingerprint": "8087456fdfabe962",
+    "source": "ADI ADuM4160 のデータシート Rev. Dの表 (電気的特性・パッケージの特性・ピン表) の typ",
+    "date": "2026-12-21",
+    "rows": [
+      {
+        "item": "VDD1 (中の LDO)",
+        "datasheet": "3.300 V",
+        "target": "3.300 V",
+        "condition": "VBUS1 = 5 V (ピン表: 3.3 V を作る)",
+        "model": "3.300 V",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "VBUS1 の電流",
+        "datasheet": "6.000 mA",
+        "target": "6.000 mA",
+        "condition": "両側 5 V、12 Mbps (表 1 の IDD1(F) typ)",
+        "model": "6.001 mA",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "VBUS1 の電流 (側 2 なし)",
+        "datasheet": "1.700 mA",
+        "target": "1.700 mA",
+        "condition": "VBUS2 なし (表 1 の待ちの IDD1(I) typ)",
+        "model": "1.701 mA",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "UD+ のプルアップ",
+        "datasheet": "3.000 V",
+        "target": "3.000 V",
+        "condition": "PIN・SPU が High、ホストの 15 kΩ へ (1.5 kΩ との分圧 3.3 × 15/16.5)",
+        "model": "2.999 V",
+        "diff": "-0.0 %",
+        "tested": true
+      },
+      {
+        "item": "絶縁の漏れ電流",
+        "datasheet": "0.500 nA",
+        "target": "0.500 nA",
+        "condition": "GND1 と GND2 の間に 500 V dc (RI-O 10¹² Ω)",
+        "model": "0.500 nA",
+        "diff": "+0.0 %",
+        "tested": true
+      }
+    ]
+  },
+  "ADuM4165BRIZ": {
+    "fingerprint": "dbf60573a8e8bbec",
+    "source": "ADI ADuM4165 のデータシート Rev. 0の表 (電気的特性・パッケージの特性・ピン表) の typ",
+    "date": "2026-12-21",
+    "rows": [
+      {
+        "item": "VDD1 (中の LDO)",
+        "datasheet": "3.300 V",
+        "target": "3.300 V",
+        "condition": "VBUS1 = 5 V (ピン表: 3.3 V を作る)",
+        "model": "3.298 V",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "VBUS1 の電流",
+        "datasheet": "48.000 mA",
+        "target": "48.000 mA",
+        "condition": "両側 5 V、ハイスピードの待ち (表 1 の IDD1(HI) typ)",
+        "model": "48.000 mA",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "VBUS1 の電流 (側 2 なし)",
+        "datasheet": "1.700 mA",
+        "target": "1.700 mA",
+        "condition": "側 2 の電源なし (表 1 の IDD1(S) typ)",
+        "model": "1.700 mA",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "VBUS2 の電流 (側 1 なし)",
+        "datasheet": "40.000 µA",
+        "target": "40.000 µA",
+        "condition": "VBUS2 = 5 V、側 1 の電源なし (表 1 の IDD2(S) typ)",
+        "model": "40.330 µA",
+        "diff": "+0.8 %",
+        "tested": true
+      },
+      {
+        "item": "UD+ のプルアップ",
+        "datasheet": "3.000 V",
+        "target": "3.000 V",
+        "condition": "機器が DD+ を 1.5 kΩ で引き上げ、ホストの 15 kΩ へ (3.3 × 15/16.5)",
+        "model": "2.997 V",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "絶縁の漏れ電流",
+        "datasheet": "0.500 nA",
+        "target": "0.500 nA",
+        "condition": "GND1 と GND2 の間に 500 V dc (RI-O 10¹² Ω)",
+        "model": "0.500 nA",
+        "diff": "+0.0 %",
+        "tested": true
+      }
+    ]
+  },
+  "ADuM4166BRIZ": {
+    "fingerprint": "1a07fce8319c1dc6",
+    "source": "ADI ADuM4166 のデータシート Rev. 0の表 (電気的特性・パッケージの特性・ピン表) の typ",
+    "date": "2026-12-21",
+    "rows": [
+      {
+        "item": "VDD1 (中の LDO)",
+        "datasheet": "3.300 V",
+        "target": "3.300 V",
+        "condition": "VBUS1 = 5 V (ピン表: 3.3 V を作る)",
+        "model": "3.298 V",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "VBUS1 の電流",
+        "datasheet": "48.000 mA",
+        "target": "48.000 mA",
+        "condition": "両側 5 V、ハイスピードの待ち (表 1 の IDD1(HI) typ)",
+        "model": "48.000 mA",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "VBUS1 の電流 (側 2 なし)",
+        "datasheet": "1.700 mA",
+        "target": "1.700 mA",
+        "condition": "側 2 の電源なし (表 1 の IDD1(S) typ)",
+        "model": "1.700 mA",
+        "diff": "+0.0 %",
+        "tested": true
+      },
+      {
+        "item": "VBUS2 の電流 (側 1 なし)",
+        "datasheet": "40.000 µA",
+        "target": "40.000 µA",
+        "condition": "VBUS2 = 5 V、側 1 の電源なし (表 1 の IDD2(S) typ)",
+        "model": "40.330 µA",
+        "diff": "+0.8 %",
+        "tested": true
+      },
+      {
+        "item": "UD+ のプルアップ",
+        "datasheet": "3.000 V",
+        "target": "3.000 V",
+        "condition": "機器が DD+ を 1.5 kΩ で引き上げ、ホストの 15 kΩ へ (3.3 × 15/16.5)",
+        "model": "2.997 V",
+        "diff": "-0.1 %",
+        "tested": true
+      },
+      {
+        "item": "絶縁の漏れ電流",
+        "datasheet": "0.500 nA",
+        "target": "0.500 nA",
+        "condition": "GND1 と GND2 の間に 500 V dc (RI-O 10¹² Ω)",
+        "model": "0.500 nA",
+        "diff": "+0.0 %",
+        "tested": true
+      }
+    ]
+  },
   "AMS1117-3.3": {
     "fingerprint": "8775e86341cba06c",
     "source": "Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS。25 °C",

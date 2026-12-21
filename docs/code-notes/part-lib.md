@@ -363,7 +363,7 @@ gspice` にあるときだけ実行され、無ければ何もせず通る)。�
 
 ## ADI の USB アイソレータ (2026-12-21)
 
-- `examples/ADuM3160BRWZ_SOIC-16W`・`ADuM4160BRWZ_SOIC-16W`・`ADuM3165BRSZ_SSOP-20`・`ADuM3166BRSZ_SSOP-20`・`ADuM4165BRIZ_SOIC-20W`・`ADuM4166BRIZ_SOIC-20W`。モデルなし (形と定格と推奨の周辺部品だけ)。
+- `examples/ADuM3160BRWZ_SOIC-16W`・`ADuM4160BRWZ_SOIC-16W`・`ADuM3165BRSZ_SSOP-20`・`ADuM3166BRSZ_SSOP-20`・`ADuM4165BRIZ_SOIC-20W`・`ADuM4166BRIZ_SOIC-20W`。
 - ピンと定格は ADI のデータシートから。analog.com は curl もページの読み取りも答えが無かったので、写しを置いているサイト (ADuM3160 Rev. A は mikrokontroler.pl、ADuM4160 Rev. D は cdn.components.ru、ADuM3165/3166 と ADuM4165/4166 の Rev. 0 は rlocman.ru) から取った。ADuM3160 の最新は Rev. C 以降なので、新しい版で確かめる余地がある。
 - 同じ名前の足 (GND1・GND2) は 1 本のピンにまとめ、`package` を `explicit` にして全部のパッドがそのピン (いちばん小さい番号) を指す (ADP7102 と同じ形)。記号は左に側 1 (VBUS1・VDD1・UD±・SPU・PDEN・XI1・XO1・GND1)、右に側 2。
 - **フットプリントの名前は、ピンの割り当てが違えば変える**。基板は `footprint_name` でランドを探すので、ADuM3165 と ADuM3166 (5・6 ピンと 15・16 ピンの役が入れ替わる) が同じ名前だと、片方のパッドがもう片方の部品に付いて「ピン 16 がフットプリントにありません」になった。名前の後ろに型番を付けた (3160 と 4160 は同じ割り当てなので同じ名前)。
@@ -371,3 +371,9 @@ gspice` にあるときだけ実行され、無ければ何もせず通る)。�
 - 推奨の周辺部品は VBUS1・VDD1・VDD2・VBUS2 の 0.1 µF を、`to` に**その側の GND のピン番号**を書く (`GND` と書くと GND の記号につながり、2 つの側の GND がつながってしまう)。フルスピードの D± の 24 Ω の直列抵抗と、ハイスピードの 24 MHz の水晶は、片方の端が決まらないので説明に書いた。
 - VDD1・VDD2 のピンの種類は `passive` (VBUS を 5 V にすると中の LDO の出力、3.3 V で使うと VBUS とつないで入力になるので、出力どうし・入力の浮きのどちらの ERC も誤って出さないため)。
 - テスト `usb_isolators_keep_the_two_sides_apart` (tests.rs): パッドが足の数だけ重ならずにある・どのパッドもピンを指し、どのピンにもパッド・名前ごとに 1 本・側 1 が左・パスコンがその側の GND へ・同じフットプリント名の部品はパッドも同じ。
+- モデル (2026-12-21 に足した、`sim` の subckt `ADUM3160` など): 電源と、つなぎの抵抗の動作モデル。USB の通信は入らない。
+  - 中の LDO は `Bldo` の**線形のコンダクタンス** (VBUS が UVLO を超えたら VDD を 3.3 V へ 0.05 Ω で引く)。初めは電流を 0.2 A で頭打ちにした流し込むだけの形にしたが、0 V から始める Newton で、頭打ちの所の傾きが 0 なので VDD の 10 MΩ に 0.2 A が流れ込む 1 歩目になり、ふつうの方法で収束せず「switch widening」に落ちた。線形にすると 5 回で収束する。
+  - 電源の電流は VDD から引く (LDO が入っていれば VBUS から来る)。片側だけ電源があるときの待機の電流 (上流 1.7 mA、下流 40 µA) は、もう片方の側の `p1`・`p2` (VDD が UVLO を超えたか、0/1) で切り替える。UVLO は立ち上がりと立ち下がりの間の 1 つのしきい値。
+  - 3160・4160 の上流のプルアップ 1.5 kΩ は PIN と SPU で UD+ か UD- に、下流のプルダウン 15 kΩ は PDEN で。316x・416x は機器のプルアップ (DD+ か DD- が 1.4 V より上) をまねる。PGOOD は両側の電源がそろったら VDD2 (100 Ω)。
+  - 絶縁の漏れを測るときは、電源の電流でなく中の抵抗の電流 `I(U1.Riso)` を見る。解く側の gmin (ネットごとに 10⁻¹² S) が側 2 のネットの数だけ足され、500 V で 3〜5 nA になる (モデルの 0.5 nA より大きい)。画面で測る人にも同じことが起きる。
+  - 比べ: `crates/cli/tests/integration/isolator_models.rs` (`isolator_models_match_their_data_sheets` と切り替えの `isolator_models_switch_as_their_pin_tables_say`)、表は `docs/models/usb_isolators.md`。
