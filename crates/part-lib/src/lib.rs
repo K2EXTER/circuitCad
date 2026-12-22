@@ -387,6 +387,13 @@ impl PartDef {
                 },
             }
         }
+        // the pads beside the maker's land of a common package (a footprint drawn from below, a wrong pitch)
+        if let Some((land, wrong)) = lands::check(self)
+            && let Some(first) = wrong.first()
+        {
+            let more = if wrong.len() > 1 { format!(" ほか {} か所", wrong.len() - 1) } else { String::new() };
+            warns.push(format!("ランドが {} の推奨 ({}) と違います: {first}{more}。上から見た図か、裏から見た図 (ピンの並びが鏡になる) かと、ピッチを確かめてください", land.package, land.from));
+        }
         v.extend(warns.into_iter().map(|m| Issue { error: false, message: m }));
         v
     }
@@ -1583,6 +1590,8 @@ pub mod ptc;
 pub mod series;
 pub mod slide;
 pub mod bead;
+pub mod lands;
+pub mod tables;
 pub mod tantalum;
 pub mod templates;
 pub mod thru_hole;

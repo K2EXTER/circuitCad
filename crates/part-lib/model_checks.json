@@ -936,7 +936,7 @@
     ]
   },
   "1N4730A": {
-    "fingerprint": "6528af39d31276c2",
+    "fingerprint": "d220c39d1c06610b",
     "source": "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C",
     "date": "2026-11-14",
     "rows": [
@@ -946,7 +946,7 @@
         "target": "3.900 V",
         "condition": "VZ: 表の公称 (±5 %) と試験電流 IZT1",
         "model": "3.900 V",
-        "diff": "+0.0000 V",
+        "diff": "-0.0000 V",
         "tested": true
       },
       {
@@ -954,8 +954,8 @@
         "datasheet": "— / 9.000 / — Ω",
         "target": "9.000 Ω",
         "condition": "表の typ (1 kHz)",
-        "model": "9.002 Ω",
-        "diff": "+0.0018 Ω",
+        "model": "9.005 Ω",
+        "diff": "+0.0047 Ω",
         "tested": true
       },
       {
@@ -963,8 +963,8 @@
         "datasheet": "— / — / 400.0 Ω",
         "target": "max 400.0 Ω",
         "condition": "表の max (IZT2)",
-        "model": "400.1 Ω",
-        "diff": "+0.0925 Ω",
+        "model": "381.0 Ω",
+        "diff": "-19.001 Ω",
         "tested": false
       },
       {
@@ -973,7 +973,7 @@
         "target": "max 1.200 V",
         "condition": "VF: 絶対最大定格の表の max",
         "model": "1.200 V",
-        "diff": "+0.0004 V",
+        "diff": "+0.0003 V",
         "tested": true
       },
       {
@@ -981,14 +981,14 @@
         "datasheet": "— / — / 50.000 µA",
         "target": "max 50.000 µA",
         "condition": "IR: 表の max",
-        "model": "67.808 µA",
-        "diff": "+17.808 µA",
+        "model": "50.249 µA",
+        "diff": "+0.2490 µA",
         "tested": false
       }
     ]
   },
   "1N4731A": {
-    "fingerprint": "0e714b91a59d5449",
+    "fingerprint": "0929720aabd3931a",
     "source": "Vishay 1N4728A〜1N4761A のデータシート (Document Number 85816, Rev. 2.7, 2024-11) の表。25 °C",
     "date": "2026-11-14",
     "rows": [
@@ -1006,8 +1006,8 @@
         "datasheet": "— / 9.000 / — Ω",
         "target": "9.000 Ω",
         "condition": "表の typ (1 kHz)",
-        "model": "9.003 Ω",
-        "diff": "+0.0034 Ω",
+        "model": "9.004 Ω",
+        "diff": "+0.0044 Ω",
         "tested": true
       },
       {
@@ -1015,8 +1015,8 @@
         "datasheet": "— / — / 400.0 Ω",
         "target": "max 400.0 Ω",
         "condition": "表の max (IZT2)",
-        "model": "400.2 Ω",
-        "diff": "+0.2145 Ω",
+        "model": "365.4 Ω",
+        "diff": "-34.610 Ω",
         "tested": false
       },
       {
@@ -1025,7 +1025,7 @@
         "target": "max 1.200 V",
         "condition": "VF: 絶対最大定格の表の max",
         "model": "1.200 V",
-        "diff": "-0.0000 V",
+        "diff": "+0.0004 V",
         "tested": true
       },
       {
@@ -1033,8 +1033,8 @@
         "datasheet": "— / — / 10.000 µA",
         "target": "max 10.000 µA",
         "condition": "IR: 表の max",
-        "model": "19.879 µA",
-        "diff": "+9.879 µA",
+        "model": "10.054 µA",
+        "diff": "+0.0540 µA",
         "tested": false
       }
     ]
@@ -10009,7 +10009,7 @@
     ]
   },
   "FR107": {
-    "fingerprint": "3bc8586e7d6d0357",
+    "fingerprint": "3770580545a8ba89",
     "source": "EIC FR101〜FR107-STR データシート (Rev. 03, October 29, 2020)。25 °C",
     "date": "2026-11-14",
     "rows": [
@@ -15400,7 +15400,7 @@
     ]
   },
   "UF4004": {
-    "fingerprint": "a11c9f794cd0d567",
+    "fingerprint": "d0f07db0263fc89d",
     "source": "Vishay UF4001〜UF4007 データシート (Document Number 88755, Revision 06-Apr-2020)。25 °C",
     "date": "2026-11-14",
     "rows": [
@@ -15470,7 +15470,7 @@
     ]
   },
   "UF4007": {
-    "fingerprint": "47ecebc19a3be38f",
+    "fingerprint": "09ea998129d62cae",
     "source": "Vishay UF4001〜UF4007 データシート (Document Number 88755, Revision 06-Apr-2020)。25 °C",
     "date": "2026-11-14",
     "rows": [
@@ -15479,8 +15479,8 @@
         "datasheet": "— / 0.7619 / — V",
         "target": "0.7619 V",
         "condition": "図 4 の 25 °C (グラフから読んだ)",
-        "model": "0.7817 V",
-        "diff": "+0.0198 V",
+        "model": "0.7942 V",
+        "diff": "+0.0323 V",
         "tested": true
       },
       {
@@ -15488,8 +15488,8 @@
         "datasheet": "— / 0.9767 / — V",
         "target": "0.9767 V",
         "condition": "図 4 の 25 °C (グラフから読んだ)",
-        "model": "0.9929 V",
-        "diff": "+0.0162 V",
+        "model": "0.9586 V",
+        "diff": "-0.0181 V",
         "tested": true
       },
       {
@@ -15497,8 +15497,8 @@
         "datasheet": "— / 1.175 / — V",
         "target": "1.175 V",
         "condition": "図 4 の 25 °C (グラフから読んだ)",
-        "model": "1.169 V",
-        "diff": "-0.0061 V",
+        "model": "1.122 V",
+        "diff": "-0.0530 V",
         "tested": true
       },
       {
@@ -15506,8 +15506,8 @@
         "datasheet": "— / 1.399 / — V",
         "target": "1.399 V",
         "condition": "図 4 の 25 °C (グラフから読んだ)",
-        "model": "1.351 V",
-        "diff": "-0.0484 V",
+        "model": "1.319 V",
+        "diff": "-0.0798 V",
         "tested": true
       },
       {
@@ -15515,8 +15515,8 @@
         "datasheet": "— / — / 1.700 V",
         "target": "max 1.700 V",
         "condition": "VF: 表の max (パルスで測る)",
-        "model": "1.351 V",
-        "diff": "-0.3493 V",
+        "model": "1.319 V",
+        "diff": "-0.3807 V",
         "tested": false
       },
       {
@@ -15524,8 +15524,8 @@
         "datasheet": "— / 16.490 / — pF",
         "target": "16.490 pF",
         "condition": "容量の図 (グラフから読んだ)。表の typ は 17 pF",
-        "model": "16.499 pF",
-        "diff": "+0.0095 pF",
+        "model": "16.341 pF",
+        "diff": "-0.1486 pF",
         "tested": true
       }
     ]

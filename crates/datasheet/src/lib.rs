@@ -571,6 +571,36 @@ impl Datasheet {
         axes::read(self.words(f.page), f.area, f.rect).or_else(|| self.figure_axes_by_ocr(f))
     }
 
+    /// A figure's axes as read off its tick labels, each tick moved onto its line of the grid (`plot_read::snap_ticks`), and how far
+    /// the farthest moved (points): the labels of a redrawn graph stand beside their lines (onsemi's up to 0.13 of a decade: 35 % of a
+    /// current). An axis whose grid is not found, or does not agree with its labels, stays as it is.
+    pub fn axes_on_grid(&self, f: &figures::Figure, mut a: axes::ReadAxes) -> (axes::ReadAxes, f32) {
+        let Some((pw, _)) = self.page_size(f.page) else { return (a, 0.0) };
+        let Ok(img) = self.render(f.page, 4.0) else { return (a, 0.0) };
+        let k = img.width as f32 / pw;
+        let Some(frame) = plot_read::plot_frame(&img, k, f.area) else { return (a, 0.0) };
+        let mut moved = 0.0f32;
+        for (axis, across) in [(&mut a.x, true), (&mut a.y, false)] {
+            let labels: Vec<(f64, f32)> = axis.ticks.iter().filter_map(|(at, t)| graph::tick_value(t).map(|v| (v, *at))).collect();
+            let lines = plot_read::frame_lines(&img, k, frame, across);
+            let Ok(on) = plot_read::snap_ticks(&labels, &lines, axis.log) else { continue };
+            // the labels as printed, at their lines; one on no line found (the frame's, a line a label box hides) where the others put it
+            let scale = graph::Axis { log: axis.log, ticks: on.clone() };
+            let ticks: Vec<(f32, String)> = axis
+                .ticks
+                .iter()
+                .filter_map(|(at, t)| {
+                    let v = graph::tick_value(t)?;
+                    let to = on.iter().find(|k| k.value == v).map(|k| k.at).or_else(|| scale.position(v))?;
+                    moved = moved.max((to - at).abs());
+                    Some((to, t.clone()))
+                })
+                .collect();
+            axis.ticks = ticks;
+        }
+        (a, moved)
+    }
+
     fn figure_axes_by_ocr(&self, f: &figures::Figure) -> Option<axes::ReadAxes> {
         // the OCR reads small digits differently at different sizes and in black and white: 4 pixels per point
         // (6-point labels 24 pixels high), 6, 6 in black and white (grey 200 and darker is black), 3, 3 in black and white

@@ -49,6 +49,51 @@ fn timers_555(c: &Circuit) -> Vec<String> {
     v
 }
 
+/// The voltages (from the ground) the voltage sources alone fix, with DC sources at their value: node → volts.
+fn fixed_voltages(c: &Circuit) -> std::collections::HashMap<usize, f64> {
+    let mut v = std::collections::HashMap::from([(0usize, 0.0)]);
+    loop {
+        let before = v.len();
+        for e in &c.elements {
+            let Element::VSource { p, n, wave, .. } = e else { continue };
+            let volts = wave.dc_value();
+            match (v.get(p).copied(), v.get(n).copied()) {
+                (None, Some(x)) => v.insert(*p, x + volts),
+                (Some(x), None) => v.insert(*n, x - volts),
+                _ => continue,
+            };
+        }
+        if v.len() == before {
+            return v;
+        }
+    }
+}
+
+/// The op amps (the bundled models' and the part form's, known by the sources `Eu` and `El` that follow their supplies) whose V+ sits
+/// below their V−: reversed supplies, which the model's two output clamps cannot both hold.
+fn reversed_opamps(c: &Circuit) -> Vec<String> {
+    let v = fixed_voltages(c);
+    let supply = |head: &str| -> Vec<(String, usize)> {
+        c.elements
+            .iter()
+            .filter_map(|e| match e {
+                Element::Vcvs { name, cp, .. } => name.rsplit_once('.').filter(|(_, e)| *e == head).map(|(u, _)| (u.to_string(), *cp)),
+                _ => None,
+            })
+            .collect()
+    };
+    let low = supply("El");
+    let mut out: Vec<String> = supply("Eu")
+        .into_iter()
+        .filter(|(u, vp)| low.iter().any(|(w, vn)| w == u && matches!((v.get(vp), v.get(vn)), (Some(a), Some(b)) if a < b)))
+        // "U1", or "U1.X1" of a part with more inside
+        .map(|(u, _)| u.split('.').next().unwrap_or(&u).to_string())
+        .collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
 /// Suggestions for why `err` happened on `c`. Never empty for the errors it knows.
 pub fn diagnose(c: &Circuit, err: &SimError) -> Vec<String> {
     let mut out = vec![];
@@ -64,6 +109,10 @@ pub fn diagnose(c: &Circuit, err: &SimError) -> Vec<String> {
             }
         }
         SimError::NoConvergence => {
+            // the likeliest cause first: it is one, not a trace of where the numbers ran off
+            for u in reversed_opamps(c) {
+                out.push(format!("{u} はオペアンプの電源が逆です (V+ が V− より低い)。V+ に高い方、V− に低い方 (単電源なら GND) をつなぎましょう。実物は、逆につなぐと大きな電流が流れて壊れます"));
+            }
             if let Some(t) = crate::dc::last_convergence_trouble() {
                 out.push(t);
             }

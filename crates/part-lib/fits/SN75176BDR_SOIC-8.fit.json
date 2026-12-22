@@ -1,0 +1,34 @@
+{
+  "kind": "rs485",
+  "part": "SN75176BDR_SOIC-8",
+  "name": "SN75176B",
+  "read": "2026-12-22",
+  "source": "TI SN65176B・SN75176B データシート (SLLS101I、2025-08)",
+  "url": "https://www.ti.com/lit/ds/symlink/sn75176b.pdf",
+  "description": "5 V の RS-485 トランシーバ (SOIC-8)。昔からの定番で、MAX485・SP485 と同じピンの並び。ピン 1=R (マイコンの RX へ)、2=RE (Low で受信)、3=DE (High で送信)、4=D (マイコンの TX から)、5=GND、6=A、7=B、8=VCC。線の両端に 120 Ω を入れる。R は 5 V 系の信号なので、3.3 V のマイコンには SN65HVD72 を。電流は 42 mA と多め。データシート (TI) の表から作った動作モデル",
+  "vcc": 5.0,
+  "on_from": 4.0,
+  "logic": 1.4,
+  "vod_open": 3.6,
+  "vod": [
+    54,
+    2.5
+  ],
+  "voc": 2.5,
+  "ios": 0.25,
+  "t_rise": 2e-08,
+  "rin": 12000.0,
+  "vth": 0.0,
+  "voh": 3.5,
+  "r_out": 40,
+  "iq": [
+    0.042,
+    0.042,
+    0.026,
+    0.026
+  ],
+  "assumed": "ドライバの同相の電圧 2.5 V、R の High 3.5 V・出力抵抗 40 Ω",
+  "remarks": [
+    "logic: midway between VIL 0.8 V and VIH 2 V"
+  ]
+}

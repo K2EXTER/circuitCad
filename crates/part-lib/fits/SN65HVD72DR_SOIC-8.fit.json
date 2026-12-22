@@ -1,0 +1,32 @@
+{
+  "kind": "rs485",
+  "part": "SN65HVD72DR_SOIC-8",
+  "name": "SN65HVD72",
+  "read": "2026-12-22",
+  "source": "TI SN65HVD72・SN65HVD75・SN65HVD78 データシート (SLLSE11H、2019-03)",
+  "url": "https://www.ti.com/lit/ds/symlink/sn65hvd72.pdf",
+  "description": "3.3 V の RS-485 トランシーバ (250 kbps、SOIC-8)。マイコンのシリアル (TX・RX) を、長い線に強い 2 本の線 A・B に変える。ピン 1=R (マイコンの RX へ)、2=RE (Low で受信)、3=DE (High で送信)、4=D (マイコンの TX から)、5=GND、6=A、7=B、8=VCC。RE と DE をつないで 1 本のピンで送受信を切り替える使い方が定番。線の両端に 120 Ω を入れる。遅い代わりに線の反射やノイズに強い。データシート (TI) の表から作った動作モデル",
+  "vcc": 3.3,
+  "on_from": 2.5,
+  "logic": 1.4,
+  "vod": [
+    54,
+    2.0
+  ],
+  "ios": 0.16,
+  "t_rise": 7e-07,
+  "rin": 165000.0,
+  "vth": -0.11,
+  "r_out": 30,
+  "iq": [
+    0.00075,
+    0.0003,
+    0.0006,
+    1e-07
+  ],
+  "note": "A と B の差は VCC (3.3 V) を超えないので、100 Ω の負荷では表の typ 2.5 V より 0.06 V 低くなります。",
+  "remarks": [
+    "logic: midway between VIL 0.8 V and VIH 2 V",
+    "vth: midway between the typical -70 mV (up) and -150 mV (down)"
+  ]
+}

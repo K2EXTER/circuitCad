@@ -1,0 +1,71 @@
+{
+  "kind": "mux",
+  "part": "CD4053BM_SOIC-16",
+  "name": "CD4053B",
+  "read": "2026-12-22",
+  "source": "TI CD4051B・CD4052B・CD4053B データシート (SCHS047O、2026-05)",
+  "url": "https://www.ti.com/lit/ds/symlink/cd4053b.pdf",
+  "description": "2 接点の切り替えが 3 組 (SPDT × 3、SOIC-16)。A・B・C がそれぞれ 1 組を動かし、Low で X の側、High で Y の側が COM につながる。信号の向きの入れ替え・ゲインの切り替えに。INH を High にすると全部切れる。VEE は、信号が 0 V〜VDD なら GND へ、マイナスも通すなら負の電源へ。使わない INH は GND へ。3.3 V のマイコンで 5 V 電源の本品を選ぶときは High が足りない (3.5 V 以上) ので、同じ電源で使うか 74HC4051 を。データシート (TI) の表から作った動作モデル",
+  "pins": 16,
+  "vdd": 16,
+  "vss": 8,
+  "vee": 7,
+  "inhibit": 6,
+  "groups": [
+    {
+      "com": 14,
+      "channels": [
+        12,
+        13
+      ],
+      "address": [
+        11
+      ]
+    },
+    {
+      "com": 15,
+      "channels": [
+        2,
+        1
+      ],
+      "address": [
+        10
+      ]
+    },
+    {
+      "com": 4,
+      "channels": [
+        5,
+        3
+      ],
+      "address": [
+        9
+      ]
+    }
+  ],
+  "on_from": 2.5,
+  "logic": [
+    0.4,
+    0.35
+  ],
+  "ron": [
+    [
+      5,
+      470
+    ],
+    [
+      10,
+      180
+    ],
+    [
+      15,
+      125
+    ]
+  ],
+  "c_com": 9e-12,
+  "c_channel": 5e-12,
+  "iq": 1.7e-05,
+  "remarks": [
+    "logic: midway between VIL 0.8 V and VIH 0.7 VDD"
+  ]
+}

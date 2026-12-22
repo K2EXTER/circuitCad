@@ -322,7 +322,7 @@ impl SheetView {
                         d.jump = Some(focus[at]);
                     }
                     d.page = hits[at].page;
-                    axes = d.ds.figure_axes(found[at]);
+                    axes = d.ds.figure_axes(found[at]).map(|a| d.ds.axes_on_grid(found[at], a));
                     figure = Some((found[at].caption.clone(), found[at].area));
                     let n = hits.len();
                     d.search = Some(Search { queries: vec![], title: Some(dest.curve_name()), next_page: d.ds.page_count(), hits, current: Some(at), any_text: true, focus });
@@ -341,13 +341,8 @@ impl SheetView {
                     }
                     // the axes from the tick labels around the graph: one click on the curve is left; and the curve
                     // itself when its label (or being the only one) tells which
-                    if let Some(a) = &axes {
+                    if let Some((a, moved)) = &axes {
                         g.set_axes(a);
-                        // an hFE graph "normalized" to 1 at one current (BC546's Figure 7): its numbers are ratios
-                        let top = a.y.ticks.iter().filter_map(|t| datasheet::graph::tick_value(&t.1)).fold(0.0_f64, f64::max);
-                        if dest.is_some_and(|d| d.curve() == datasheet::figures::Curve::DcGain) && top > 0.0 && top <= 5.0 {
-                            g.note(i18n::trf!("この図の縦軸は {top} までで、hFE の値でなく 1 つの電流での値を 1 とした比 (normalized) のようです。表の hFE (その電流の値) を掛けて入れるか、ほかの図を使ってください"));
-                        }
                         if let Some(dest) = dest
                             && g.has_axes()
                         {
@@ -360,6 +355,13 @@ impl SheetView {
                                 }
                                 datasheet::pick::Pick::None => {}
                             }
+                        }
+                        // (after the curve: taking it writes the message anew)
+                        g.note_moved(*moved);
+                        // an hFE graph "normalized" to 1 at one current (BC546's Figure 7): its numbers are ratios
+                        let top = a.y.ticks.iter().filter_map(|t| datasheet::graph::tick_value(&t.1)).fold(0.0_f64, f64::max);
+                        if dest.is_some_and(|d| d.curve() == datasheet::figures::Curve::DcGain) && top > 0.0 && top <= 5.0 {
+                            g.note(i18n::trf!("この図の縦軸は {top} までで、hFE の値でなく 1 つの電流での値を 1 とした比 (normalized) のようです。表の hFE (その電流の値) を掛けて入れるか、ほかの図を使ってください"));
                         }
                     }
                     d.graph = Some(g);
@@ -568,7 +570,7 @@ impl SheetView {
         }
         let mut why = String::new();
         for f in found.iter().take(3) {
-            let Some(a) = d.ds.figure_axes(f) else {
+            let Some((a, _)) = d.ds.figure_axes(f).map(|a| d.ds.axes_on_grid(f, a)) else {
                 why = i18n::trf!("p.{} の図の目盛りが読めません", f.page + 1);
                 continue;
             };
@@ -1225,6 +1227,37 @@ impl Opened {
     /// 「格子に目盛りを置く」: the figure (by its number, else the graph's area, else the whole page shown), its plot's
     /// frame, and the ticks the values make on its grid (`datasheet::plot_read`); the page goes to the figure.
     fn answer_grid(&mut self, g: &mut GraphReader, ask: &super::graph_reader::GridAsk) {
+        // no values given: the numbers printed at the figure, moved onto the grid
+        if ask.xs.is_empty() && ask.ys.is_empty() {
+            let page = self.page;
+            let figures = self.figures.get_or_insert_with(|| self.ds.figures());
+            let f = if ask.fig.is_empty() {
+                let on: Vec<&datasheet::figures::Figure> = figures.iter().filter(|f| f.page == page).collect();
+                match ask.area.filter(|_| g.page == page) {
+                    Some(a) => on.into_iter().find(|f| f.area == a),
+                    None if on.len() == 1 => Some(on[0]),
+                    None => None,
+                }
+            } else {
+                datasheet::plot_read::figure(figures, &ask.fig)
+            };
+            let Some(f) = f.cloned() else {
+                return g.fail(i18n::tr("どの図か決められません。図の番号 (「Figure 33.」なら 33) を入れてください").to_string());
+            };
+            let Some(a) = self.ds.figure_axes(&f) else {
+                return g.fail(i18n::tr("図のまわりに目盛りの数字が見つかりません。格子の線に印刷された値を、横と縦の欄に書いてください").to_string());
+            };
+            let (a, moved) = self.ds.axes_on_grid(&f, a);
+            if g.page != f.page {
+                let kept = std::mem::replace(g, GraphReader::new(f.page, None));
+                g.take_target(kept);
+            }
+            self.page = f.page;
+            self.jump = Some(f.area);
+            g.set_axes(&a);
+            g.note_moved(moved);
+            return;
+        }
         let found = if ask.fig.is_empty() {
             let (w, h) = self.ds.page_size(self.page).unwrap_or((595.0, 842.0));
             Ok((self.page, ask.area.filter(|_| g.page == self.page).unwrap_or(Rect { x0: 0.0, y0: 0.0, x1: w, y1: h })))

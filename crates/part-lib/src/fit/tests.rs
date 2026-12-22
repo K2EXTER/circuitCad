@@ -204,6 +204,10 @@ fn each_reading_has_a_row_and_the_rows_stay_near_the_readings() {
             Spec::BuckVm(_) => 2,
             // the three connections' saturation points and the oscillator's frequency
             Spec::Gated(_) => 7,
+            // the driver's level into the table's load, CANH and CANL, the on resistance's points
+            Spec::Rs485(_) => 1,
+            Spec::Can(_) => 2,
+            Spec::Mux(m) => m.ron.len(),
             // the output resistance's points, the oscillator open and with each capacitor, the supply current
             Spec::ChargePump(c) => c.rout.len() + 1 + c.fosc_cosc.len() + 1,
             // the two gains, the supply current, the input resistance, and the supply rejection (compared only)

@@ -42,7 +42,7 @@
     "kind": "model",
     "element": "D",
     "name": "UF4004",
-    "text": ".model UF4004 D(IS=9.821e-07 N=2.419 RS=0.07118 BV=400 IBV=1e-05 CJO=2.897e-11 VJ=0.8 M=0.32 TT=1.233e-07)",
+    "text": ".model UF4004 D(IS=9.821e-07 N=2.419 RS=0.07118 BV=400 IBV=9.018e-06 CJO=2.897e-11 VJ=0.8 M=0.32 TT=1.233e-07)",
     "pins": [
       "A",
       "K"

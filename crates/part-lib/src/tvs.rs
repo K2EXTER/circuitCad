@@ -60,7 +60,7 @@ impl Row {
         self.6
     }
     /// The leakage at VRWM (A): "For bidirectional devices with a VR of 10 volts or less, the IR limit is double".
-    fn ir(&self, bi: bool) -> f64 {
+    pub(crate) fn ir(&self, bi: bool) -> f64 {
         self.7 * 1e-6 * if bi && self.6 <= 10.0 { 2.0 } else { 1.0 }
     }
 }

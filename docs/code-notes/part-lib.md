@@ -383,8 +383,17 @@ gspice` にあるときだけ実行され、無ければ何もせず通る)。�
 足す手順 (2026-12-23 に道具にした):
 1. 表を見る: `python tools/fam.py rows FILE.pdf PAGE` (表の行と、何語目が何か)・`text`・`page` (絵)。表から `fam.json` を作るのはレシピ `tools/fam_recipes/*.json` と `fam.py make` (行の形 `MM3Z{c}T1G {mk} {lo} {nom} …`、`=izt / 1000` の式、`{nom} V` の文字。見本は mm3z.json。表が横並びなら `each` に型番を書く、s3.json)。
 2. 図を読む: `ds trace FILE.pdf fig=N xgrid=auto ygrid=auto [xlog] [ylog] strokes [rows] at=…`。`auto` は印刷された数字を格子の線に動かす (字のずれた図・桁の途中で終わる軸・桁の幅が揃わない描き直しの図)。`strokes` は格子・矢印・囲みを除いた曲線だけを出す (`all` で全部)。手元の 147 の図のうち 102 で軸と曲線がそのまま取れた。
-3. `table` に**データシートの表の最小・最大**を書く (`Limit`: `hfe`・`sat`・`vf`・`ir`・`cap`・`vz`・`clamp`・`vth`・`rds`・`vsd`・`vout`・`dropout`・`iq`)。`sim-core/tests_fitfam.rs` の `every_fitted_part_meets_its_table` が全部の部品をこれで測り、`every_fitted_part_solves_miswired` がピンを 1 本ずつ ±5 V・ほかを GND にして解けるかを見る。図が表の外なら `allow` と `because`。
+3. `table` に**データシートの表の最小・最大**を書く (`Limit`: `hfe`・`sat`・`vf`・`ir`・`cap`・`vz`・`clamp`・`vth`・`rds`・`vsd`・`vout`・`dropout`・`iq`)。`sim-core/tests_fitfam.rs` の `every_part_meets_its_table` が全部の部品をこれで測り、`every_part_solves_miswired` がピンを 1 本ずつ ±5 V・ほかを GND にして解けるかを見る。図が表の外なら `allow` と `because`。
 4. `cargo test -p part-lib write_fitted_families -- --ignored`: 読みが変わったファイルだけ当てはめ直し (`fitfams/fitted.tsv` に読みのハッシュ。当てはめのコードが変わったときと `FITFAM_ALL=1` は全部、30 秒)、`docs/models/fitted_families.md`・`docs/library.md` の表・`docs/features.md` の数を書く。書き忘れは `the_parts_and_the_docs_are_up_to_date` が落ちる。
+5. 足とランド: `python tools/land.py 部品 … -o OUT.png [--pdf FILE.pdf ページ x0,y0,x1,y1]`。部品のパッド (橙) に、メーカーの推奨ランド (青い線) を**寸法の数字から**描いて重ね、違いを文字でも出す。PDF は寸法を読むために横に並べるだけ。
+
+**図と寸法の数字が食い違ったら寸法を使う**: ランドの図は縮尺どおりとは限らない (onsemi の SOT-89 CASE 528AG は 1.50 mm のピッチを、同じ図の 2.00 mm を物差しにすると 1.70 mm に描いている)。図から測った長さを `lands.json` に入れない。
+
+足とランドの点検 (`lands.rs`・`lands.json`、2026-12-23): メーカーのランドの寸法 (SOT-23・SOT-23-5・SOT-223・SOT-89・SOD-123/323/523・SMA/SMB/SMC・DPAK・SOIC-8〜20) と、同じパッケージの部品のパッドを、90 度ずつ回して比べる (裏返しは認めない)。中心が 0.45 mm、大きさが半分〜2 倍を外れたら違いとして出す。同梱の全部の部品を試験で、作った部品は `PartDef::validate` (部品作成フォームの警告) と `ccad part` の `land` で見る。パッケージを足すときは寸法の数字と出典を `lands.json` に 1 行。
+
+古い部品の表 (`tables.rs`・`part_tables.json`、2026-12-23): 前からの部品の最小・最大も同じ形で持ち、売れ筋のシリーズ・TVS・ショットキー・600 V の MOSFET と合わせて `tables::all()` が返す (2500 件以上)。見つかって直したもの: 1N4730A・1N4731A の漏れ、UF4007 の漏れ (161 µA、表は 10 µA。引き換えに順方向電圧が 1 A で図より 80 mV 低くなった: ダイオード 1 つでは両方に合わない。表の最大を取った)、FR107・UF4004 の漏れ (わずかに超過)。誤配線の試験では、オペアンプの電源を逆につなぐと DC が解けないので、`sim-core/diagnose.rs` が「U1 はオペアンプの電源が逆です」と先に言う。
+
+通信とスイッチの IC の型 (`fit/iface.rs`、2026-12-23): `kind: rs485` (R・/RE・DE・D・GND・A・B・VCC の並び)・`can` (8 ピン。`pin5` が `vio`・`vref`・`nc`)・`mux` (アナログの切り替え。ピン番号で組とアドレスを書く)。欄は全部データシートの表の値で、図は要らない。表に代表値が無くて置いた値は `assumed`、言い足すことは `note` に書くと、モデルの限界の欄に出る。見本は `fits/SN65HVD72DR_SOIC-8.fit.json`・`TJA1051T-3_SOIC-8`・`CD4051BM_SOIC-16`。`ccad fit FILE write dir=crates/part-lib/examples` で書き、`sim-core/tests_ics.rs` の表に部品を 1 行足す。遅れとヒステリシスは無い (RS-485 の立ち上がりだけある)。
 
 表の試験を全部の部品に広げて見つかったもの (1304 件の比べ、2026-12-23):
 - 2.0〜4.7 V のツェナーの漏れが表の最大の 1.1〜8 倍 (BZT52C2V0 は 1 V で 677 µA、表は 150 µA)。ZZT だけに合わせた傾きが寝すぎていた。傾きを漏れに合わせ、残りの ZZT を直列抵抗に (`fit_zener`)。部品作成フォームのツェナーも同じ。

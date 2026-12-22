@@ -113,7 +113,7 @@
  "sim": {
   "kind": "subckt",
   "name": "SN75176B",
-  "text": ".subckt SN75176B r ren de d gnd a b vcc\n* powered, the driver and the receiver enabled (logic thresholds midway between VIL and VIH)\nBpw pw gnd V=step(V(vcc,gnd)-4.0,0.1)\nRpw pw gnd 1Meg\nBde en gnd V=V(pw,gnd)*step(V(de,gnd)-1.4,0.1)\nRde en gnd 1Meg\nBre rx gnd V=V(pw,gnd)*(1-step(V(ren,gnd)-1.4,0.1))\nRre rx gnd 1Meg\n* the data with the driver's rise time\nBdi di gnd V=step(V(d,gnd)-1.4,0.1)\nRdi di ds 1k\nCdi ds gnd 9p\n* the driver: each output pulled to its level through a resistance that gives the table's differential voltage at 54 ohm,\n* no more than the short-circuit current\nBva va gnd V=0.7+(4.3-0.7)*V(ds,gnd)\nBvb vb gnd V=4.3-(4.3-0.7)*V(ds,gnd)\nRva va gnd 1Meg\nRvb vb gnd 1Meg\nBia gnd a I=limit(V(en,gnd)*(V(va,gnd)-V(a,gnd))/11.9,-0.25,0.25)\nBib gnd b I=limit(V(en,gnd)*(V(vb,gnd)-V(b,gnd))/11.9,-0.25,0.25)\n* what the high side sends out comes from the supply\nBsu vcc gnd I=max(I(Vsa),0)\nVsa sx gnd DC 0\nBsx gnd sx I=max(limit(V(en,gnd)*(V(va,gnd)-V(a,gnd))/11.9,-0.25,0.25),0)+max(limit(V(en,gnd)*(V(vb,gnd)-V(b,gnd))/11.9,-0.25,0.25),0)\n* the bus inputs\nRia a gnd 12k\nRib b gnd 12k\nCia a gnd 10p\nCib b gnd 10p\n* the receiver: R high while A - B is above the threshold\nBro r gnd I=V(rx,gnd)*(V(r,gnd)-3.5*step(V(a,b)+0.0,0.02))/40\nRro r gnd 100Meg\n* supply current: driver on, receiver on, both, neither\nBq vcc gnd I=V(pw,gnd)*(0.026+0.016*V(en,gnd))\nRd d gnd 10Meg\nRren ren gnd 10Meg\nRden de gnd 10Meg\n.ends SN75176B",
+  "text": ".subckt SN75176B r ren de d gnd a b vcc\n* powered, the driver and the receiver enabled\nBpw pw gnd V=step(V(vcc,gnd)-4,0.1)\nRpw pw gnd 1Meg\nBde en gnd V=V(pw,gnd)*step(V(de,gnd)-1.4,0.1)\nRde en gnd 1Meg\nBre rx gnd V=V(pw,gnd)*(1-step(V(ren,gnd)-1.4,0.1))\nRre rx gnd 1Meg\n* the data with the driver's rise time (10 to 90 %: 2.2 time constants)\nBdi di gnd V=step(V(d,gnd)-1.4,0.1)\nRdi di ds 1k\nCdi ds gnd 9.091e-12\n* the driver: each output pulled to its level through a resistance that gives the table's differential voltage into its load,\n* no more than the short-circuit current\nBva va gnd V=(2.5-0.5*3.6)+((2.5+0.5*3.6)-(2.5-0.5*3.6))*V(ds,gnd)\nBvb vb gnd V=(2.5+0.5*3.6)-((2.5+0.5*3.6)-(2.5-0.5*3.6))*V(ds,gnd)\nRva va gnd 1Meg\nRvb vb gnd 1Meg\nBia gnd a I=limit(V(en,gnd)*(V(va,gnd)-V(a,gnd))/11.88,-0.25,0.25)\nBib gnd b I=limit(V(en,gnd)*(V(vb,gnd)-V(b,gnd))/11.88,-0.25,0.25)\n* what the high side sends out comes from the supply\nBsu vcc gnd I=max(I(Vsa),0)\nVsa sx gnd DC 0\nBsx gnd sx I=max(limit(V(en,gnd)*(V(va,gnd)-V(a,gnd))/11.88,-0.25,0.25),0)+max(limit(V(en,gnd)*(V(vb,gnd)-V(b,gnd))/11.88,-0.25,0.25),0)\n* the bus inputs\nRia a gnd 12000\nRib b gnd 12000\nCia a gnd 10p\nCib b gnd 10p\n* the receiver: R high while A - B is above the threshold\nBro r gnd I=V(rx,gnd)*(V(r,gnd)-3.5*step(V(a,b)-(0),0.02))/40\nRro r gnd 100Meg\n* supply current: driver on, receiver on, both, neither\nBq vcc gnd I=V(pw,gnd)*(0.026+0.016*V(en,gnd)+0*V(rx,gnd)+(0)*V(en,gnd)*V(rx,gnd))\nRd d gnd 10Meg\nRren ren gnd 10Meg\nRden de gnd 10Meg\n.ends SN75176B",
   "pins": [
    "1",
    "2",
@@ -125,14 +125,14 @@
    "8"
   ],
   "limits": [
-   "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。ドライバ: A・B の差の電圧 (無負荷 3.6 V、負荷 54 Ω で 2.5 V)、短絡の電流 250 mA。受信: A − B が 0 V より上で R が High。バスの入力 12 kΩ (1 ユニットロード)、電源の電流 (送信 42 mA、受信だけ 26 mA)。",
-   "表に代表値が無いので仮定した値: ドライバの同相の電圧 2.5 V、R の High 3.5 V・出力抵抗 40 Ω。",
-   "ドライバの立ち上がりは 1 次の遅れで真似ています。受信の遅れ・ヒステリシス・サーマルシャットダウン・静電気の保護は入っていません。受信のしきい値は 1 つ (表の上り・下りの中ほど) です。",
-   "最終の確認は、メーカーの公式モデルで行ってください。"
+    "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。ドライバ: A・B の差の電圧 (無負荷 3.6 V、負荷 54 Ω で 2.5 V)、短絡の電流 250 mA、立ち上がり 20 ns。受信: A − B が 0 V より上で R が High。バスの入力 12 kΩ、電源の電流 (送受信 42 mA、受信だけ 26 mA)。",
+    "表に代表値が無いので仮定した値: ドライバの同相の電圧 2.5 V、R の High 3.5 V・出力抵抗 40 Ω。",
+    "ドライバの立ち上がりは 1 次の遅れで真似ています。受信の遅れ・ヒステリシス・サーマルシャットダウン・静電気の保護は入っていません。受信のしきい値は 1 つ (表の上り・下りの中ほど) です。",
+    "最終の確認は、メーカーの公式モデルで行ってください。"
   ],
   "origin": {
-   "kind": "equivalent",
-   "source": "TI SN65176B・SN75176B データシート (SLLS101I、2025-08)"
+    "kind": "equivalent",
+    "source": "TI SN65176B・SN75176B データシート (SLLS101I、2025-08)"
   }
  }
 }

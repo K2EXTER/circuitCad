@@ -15,6 +15,7 @@
 use crate::PartDef;
 use crate::drumfam::{Family, Member};
 use crate::fit;
+use crate::tables::Check;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::sync::OnceLock;
@@ -63,53 +64,6 @@ impl Wrap {
             Wrap::CommonAnode => "アノードが共通の 2 個 (ピン 3 から 1・2 へ)",
         }
     }
-}
-
-/// A limit of the data sheet's table (its minimum or maximum, not the typical curves the model was fitted to). Every variant has
-/// some, and `sim-core/tests_fitfam.rs` measures every part against its own: a slip in a graph's axis, a swapped pin or a model that
-/// does not solve shows there. Amps, volts, ohms and farads, as magnitudes for a PNP or a P channel too.
-#[derive(Clone, Debug, PartialEq, Deserialize)]
-#[serde(tag = "is", rename_all = "snake_case")]
-pub enum Limit {
-    /// hFE at a collector current and a collector-emitter voltage.
-    Hfe { min: f64, #[serde(default)] max: Option<f64>, ic: f64, vce: f64 },
-    /// VCE(sat), and VBE(sat) when the table has it.
-    Sat { vce: f64, #[serde(default)] vbe: Option<f64>, ic: f64, ib: f64 },
-    /// A forward voltage (every diode of the part).
-    Vf { max: f64, at: f64 },
-    /// A leakage at a reverse voltage.
-    Ir { max: f64, vr: f64 },
-    /// A capacitance at a reverse voltage.
-    Cap { max: f64, vr: f64 },
-    /// A zener or breakdown voltage at a reverse current.
-    Vz { min: f64, #[serde(default)] max: Option<f64>, at: f64 },
-    /// A clamping voltage at a pulse current.
-    Clamp { max: f64, at: f64 },
-    /// VGS(th), the gate on the drain.
-    Vth { min: f64, #[serde(default)] max: Option<f64>, id: f64 },
-    Rds { max: f64, vgs: f64, id: f64 },
-    /// The body diode's forward voltage.
-    Vsd { max: f64, at: f64 },
-    /// A regulator's output at an input voltage and a load.
-    Vout { min: f64, max: f64, vin: f64, io: f64 },
-    Dropout { max: f64, io: f64 },
-    /// A regulator's own current without a load.
-    Iq { max: f64 },
-}
-
-/// A limit as a readings file has it (`table`).
-#[derive(Clone, Debug, Deserialize)]
-pub struct Check {
-    #[serde(flatten)]
-    pub limit: Limit,
-    /// The other direction of a bidirectional part (a line below the ground).
-    #[serde(default)]
-    pub below: bool,
-    /// The model is let past the limit up to here, for the reason `because` gives (the data sheet's own typical curve is past its table).
-    #[serde(default)]
-    pub allow: Option<f64>,
-    #[serde(default)]
-    pub because: String,
 }
 
 /// Every bundled part of the files with its table.

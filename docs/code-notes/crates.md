@@ -110,11 +110,12 @@ CLAUDE.md のクレートの表にあった、ファイルごとの説明。CLAU
 - 復帰形ヒューズ (PTC。Bel Fuse 0ZC□ の面実装 7 シリーズと村田 PRG18BC・PRG21AR・PRG21BC) を `ptcs/*.ptc.json` から作る `ptc.rs`
 - 電解・タンタル・セラミックの表の行をシリーズごとの耐圧・容量・大きさの家族にする `capfamily.rs`(起動時に部品に。部品一覧で 1 行)(KEMET T491。定格の `polar` で DC の定格の点検が使う電圧を見る)。絶縁型 DC-DC モジュール (村田 MEJ2) をセレクションガイドの表と図(`isodcdc/*.isodcdc.json`)から作る `isodcdc.rs`(`ccad fit …isodcdc.json`)。KiCad の記号・フットプリント・回路図の取り込み(`kicad*.rs`)
 - LTspice の回路図の取り込み(`ltspice*.rs`)
-- データシートの読み(`fits/*.fit.json`)から等価モデルを当てはめる `fit/`(`ccad fit`。電圧基準 `reference.rs`・SET ピンの LDO `setldo.rs`・EN と SENSE ピンの LDO (ADP71xx) `regulator.rs` の `sense`・同期整流の降圧 `buck.rs`・ダイオード整流の電圧モードの降圧 `buck_vm.rs`・ゲートつき発振の DC-DC (MC34063A) `gated.rs`・チャージポンプ (ICL7660) `chargepump.rs`・オーディオアンプ (LM386) `audioamp.rs`・モータードライバ (H ブリッジ) `hbridge.rs`・トライアックとフォトトライアック `triac.rs` のひな形も。フェライトビーズとコモンモードチョークはインピーダンスの曲線から `emi.rs`)
+- データシートの読み(`fits/*.fit.json`)から等価モデルを当てはめる `fit/`(`ccad fit`。電圧基準 `reference.rs`・SET ピンの LDO `setldo.rs`・EN と SENSE ピンの LDO (ADP71xx) `regulator.rs` の `sense`・同期整流の降圧 `buck.rs`・ダイオード整流の電圧モードの降圧 `buck_vm.rs`・ゲートつき発振の DC-DC (MC34063A) `gated.rs`・RS-485 と CAN のトランシーバとアナログの切り替え (表の値だけ) `iface.rs`・チャージポンプ (ICL7660) `chargepump.rs`・オーディオアンプ (LM386) `audioamp.rs`・モータードライバ (H ブリッジ) `hbridge.rs`・トライアックとフォトトライアック `triac.rs` のひな形も。フェライトビーズとコモンモードチョークはインピーダンスの曲線から `emi.rs`)
 - 置いた部品の写しをライブラリの今の版にする `placed.rs`(`ccad libsync`。`refresh_checked` は新しい記号の形でピンが線から外れるなら前の形のまま、それでも外れるなら更新しない)
 - ROHM のデジタルトランジスタ (DTC・DTA の 023〜144 × 3 パッケージ) `digitr.rs`
 - JST の基板用ヘッダ (XH・PH・VH・ZH・SH・EH・NH のトップ入りとサイド入り、極数ごと) をカタログの表から作る `jst.rs`
 - 面実装の売れ筋 (ツェナー・整流・スイッチング・ブリッジ・小信号トランジスタ・MOSFET・チップ LED・静電気の保護・レギュレータ) を、読みの表 `fitfams/*.fam.json` と当てはめ済みの `*.parts.json` から出す `fitfam.rs`
+- 部品の表の最小・最大 (`part_tables.json` とシリーズの分) を集める `tables.rs`、メーカーの推奨ランドの寸法 (`lands.json`) と比べる `lands.rs`
 - 2.54 mm のピンヘッダとソケット・端子台・半固定抵抗を図面 1 枚ずつから極数・抵抗値ごとに作る `headers.rs`
 - 足の並びが鏡でないかの点検 (上から見て反時計回り) `winding_tests.rs`
 - 部品を 1 ファイル (`.ccpart`) で渡す `bundle.rs`

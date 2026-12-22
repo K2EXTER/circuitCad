@@ -284,6 +284,13 @@ impl Session {
             "name": d.name, "category": d.category, "description": d.description, "prefix": d.prefix,
             "footprint": d.footprint_name(), "default_value": d.default_value(), "datasheet": d.datasheet,
             "pins": pins, "simulates": d.sim.is_some(),
+            // the pads (mm, y up; `tools/land.py` draws them beside the data sheet's land) and what the maker's land of the package says
+            "pads": d.footprint().map(|f| f.pads.iter().map(|p| {
+                let (w, h) = p.shape.size();
+                let r = |v: f64| (v * 1e4).round() / 1e4;
+                json!({"pin": p.pin, "x": r(p.pos.x), "y": r(p.pos.y), "w": r(w), "h": r(h), "drill": p.drill})
+            }).collect::<Vec<_>>()).unwrap_or_default(),
+            "land": part_lib::lands::check(d).map(|(l, w)| json!({"package": l.package, "from": l.from, "differences": w, "pads": l.pads.iter().map(|(pin, x, y, w, h)| json!({"pin": pin, "x": x, "y": y, "w": w, "h": h})).collect::<Vec<_>>()})),
             "sim_limits": d.sim.as_ref().map(|s| s.limits.clone()).unwrap_or_default(),
         })))
     }

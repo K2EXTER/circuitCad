@@ -18,6 +18,7 @@ mod edit;
 pub mod emi;
 pub mod chargepump;
 pub mod gated;
+pub mod iface;
 pub mod hbridge;
 mod mos;
 pub mod num;
@@ -40,6 +41,7 @@ pub use edit::write_part;
 pub use emi::{BeadSpec, CmChokeSpec};
 pub use chargepump::ChargePumpSpec;
 pub use gated::GatedSpec;
+pub use iface::{CanSpec, MuxSpec, Rs485Spec};
 pub use hbridge::HBridgeSpec;
 pub use triac::TriacSpec;
 pub use mos::{Caps, MosSpec};
@@ -54,8 +56,8 @@ use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 /// What was read off one part's data sheet. `kind` picks the model: "diode", "bjt", "mos", "darlington", "photodiode",
-/// "optocoupler", "opamp", "comparator", "audioamp" (an audio power amplifier, LM386), "regulator", "shunt", "reference", "setldo", "buck", "buckvm" (a voltage-mode buck with a catch diode), "gated" (a gated-oscillator DC-DC controller, MC34063A), "chargepump" (a switched-capacitor converter, ICL7660), "hbridge" (a motor driver), "triac" (a triac or a phototriac coupler), "ntc", "crystal", "tvs", "zener" (a zener from its table alone; one from its typical curves is a "diode"), "relay", "bead" (a ferrite bead) or
-/// "cmchoke" (a common-mode choke).
+/// "optocoupler", "opamp", "comparator", "audioamp" (an audio power amplifier, LM386), "regulator", "shunt", "reference", "setldo", "buck", "buckvm" (a voltage-mode buck with a catch diode), "gated" (a gated-oscillator DC-DC controller, MC34063A), "chargepump" (a switched-capacitor converter, ICL7660), "hbridge" (a motor driver), "triac" (a triac or a phototriac coupler), "ntc", "crystal", "tvs", "zener" (a zener from its table alone; one from its typical curves is a "diode"), "relay", "bead" (a ferrite bead),
+/// "cmchoke" (a common-mode choke), "rs485" and "can" (transceivers) or "mux" (an analog multiplexer, CD4051).
 #[derive(Clone, Debug, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum Spec {
@@ -75,6 +77,9 @@ pub enum Spec {
     Buck(buck::BuckSpec),
     BuckVm(buck_vm::BuckVmSpec),
     Gated(gated::GatedSpec),
+    Rs485(iface::Rs485Spec),
+    Can(iface::CanSpec),
+    Mux(iface::MuxSpec),
     ChargePump(chargepump::ChargePumpSpec),
     HBridge(hbridge::HBridgeSpec),
     Triac(triac::TriacSpec),
@@ -187,6 +192,9 @@ impl Spec {
             Spec::Buck(s) => &s.common,
             Spec::BuckVm(s) => &s.common,
             Spec::Gated(s) => &s.common,
+            Spec::Rs485(s) => &s.common,
+            Spec::Can(s) => &s.common,
+            Spec::Mux(s) => &s.common,
             Spec::ChargePump(s) => &s.common,
             Spec::HBridge(s) => &s.common,
             Spec::Triac(s) => &s.common,
@@ -217,7 +225,7 @@ impl Spec {
             .into_iter()
             .map(|s| {
                 let part = s.get("part").and_then(|p| p.as_str()).unwrap_or("?").to_string();
-                serde_json::from_value(s).map_err(|e| format!("{} ({part}): {e} (kind は diode / bjt / mos / darlington / photodiode / optocoupler / opamp / comparator / audioamp / regulator / shunt / reference / setldo / buck / buckvm / gated / chargepump / hbridge / triac / ntc / crystal / tvs / zener / relay / bead / cmchoke。形は crates/part-lib/fits/ の例を見てください)", path.display()))
+                serde_json::from_value(s).map_err(|e| format!("{} ({part}): {e} (kind は diode / bjt / mos / darlington / photodiode / optocoupler / opamp / comparator / audioamp / regulator / shunt / reference / setldo / buck / buckvm / gated / chargepump / hbridge / triac / ntc / crystal / tvs / zener / relay / bead / cmchoke / rs485 / can / mux。形は crates/part-lib/fits/ の例を見てください)", path.display()))
             })
             .collect()
     }
@@ -363,6 +371,9 @@ pub fn fit(spec: &Spec) -> Result<Fitted, String> {
         Spec::Buck(s) => buck::fit_buck(s)?,
         Spec::BuckVm(s) => buck_vm::fit_buck_vm(s)?,
         Spec::Gated(s) => gated::fit_gated(s)?,
+        Spec::Rs485(s) => iface::fit_rs485(s)?,
+        Spec::Can(s) => iface::fit_can(s)?,
+        Spec::Mux(s) => iface::fit_mux(s)?,
         Spec::ChargePump(s) => chargepump::fit_chargepump(s)?,
         Spec::HBridge(s) => hbridge::fit_hbridge(s)?,
         Spec::Triac(s) => triac::fit_triac(s)?,

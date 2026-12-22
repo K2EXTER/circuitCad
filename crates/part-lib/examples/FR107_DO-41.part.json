@@ -42,7 +42,7 @@
     "kind": "model",
     "element": "D",
     "name": "FR107",
-    "text": ".model FR107 D(IS=2.401e-06 N=2.629 RS=0.1012 BV=1000 IBV=5e-06 CJO=1.296e-10 VJ=0.7 M=0.5 TT=1.233e-06)",
+    "text": ".model FR107 D(IS=2.401e-06 N=2.629 RS=0.1012 BV=1000 IBV=2.599e-06 CJO=1.296e-10 VJ=0.7 M=0.5 TT=1.233e-06)",
     "pins": [
       "A",
       "K"

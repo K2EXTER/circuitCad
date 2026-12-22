@@ -1,0 +1,36 @@
+{
+  "kind": "can",
+  "part": "SN65HVD230DR_SOIC-8",
+  "name": "SN65HVD230",
+  "read": "2026-12-22",
+  "source": "TI SN65HVD230・231・232 データシート (SLOS346O、2018-04)",
+  "url": "https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf",
+  "description": "3.3 V だけで動く CAN トランシーバ (SOIC-8)。ESP32・STM32 など 3.3 V のマイコンの CAN の定番 (VP230 の印)。ピン 1=D (マイコンの CAN TX から)、2=GND、3=VCC、4=R (CAN RX へ)、5=VREF (VCC/2 の出力、使わなければ開放)、6=CANL、7=CANH、8=RS (GND で高速、10〜100 kΩ で GND へ引くと立ち上がりがゆっくり、VCC で待機)。線の両端に 120 Ω を入れる。データシート (TI) の表から作った動作モデル",
+  "vcc": 3.3,
+  "on_from": 2.5,
+  "pin5": "vref",
+  "logic": 1.4,
+  "mode_above": 0.75,
+  "load": 60,
+  "canh": 2.88,
+  "canl": 0.88,
+  "ios": 0.25,
+  "recessive": 2.3,
+  "rin": 35000.0,
+  "c_bus": 3.2e-11,
+  "loads_unpowered": true,
+  "vth": 0.7,
+  "r_out": 50,
+  "txd_pull": 100000.0,
+  "mode_pull": 10000000.0,
+  "iq": [
+    0.00037,
+    0.01,
+    0.0433
+  ],
+  "assumed": "CANH・CANL それぞれの電圧 (差の 2 V は表の代表値、CANL は表の範囲の中ほど)",
+  "remarks": [
+    "dominant: 10 mA without the bus's 33 mA; silent: standby 370 uA",
+    "canh, canl: 2 V apart, CANL the middle of the table's range"
+  ]
+}

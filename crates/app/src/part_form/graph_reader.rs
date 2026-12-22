@@ -507,6 +507,22 @@ impl GraphReader {
         ));
     }
 
+    /// Says that the ticks were moved from their printed numbers onto the grid's lines, when that is more than the numbers' own play.
+    pub fn note_moved(&mut self, points: f32) {
+        if points > 1.5 {
+            self.note(i18n::tr("数字が格子の線からずれて印刷されていたので、目盛りは線に合わせました").to_string());
+        }
+    }
+
+    /// Another page's graph for the field `old` was reading (its settings, not what was placed on its page).
+    pub fn take_target(&mut self, old: GraphReader) {
+        self.dest = old.dest;
+        self.snap = old.snap;
+        self.trace_n = old.trace_n;
+        self.fig = old.fig;
+        self.swap = old.swap;
+    }
+
     /// The axes as set, for a message: "横 0〜3.5、縦 500〜1 (対数) m (1/1000)".
     fn axes_said(&self) -> String {
         let say = |axis: &AxisInput| {
@@ -1036,8 +1052,7 @@ impl GraphReader {
             ui.add(egui::TextEdit::singleline(&mut self.xgrid).desired_width(100.0).hint_text("10..10M")).on_hover_text(i18n::tr("横軸の格子の線に印刷された値。左から順に「-40,-5,25,85,125」(値が等間隔でなくてよい。枠の線は数えない)、または両端「0..50」。対数の軸 (下の「対数」に印) は桁の範囲「10..10M」で、桁の線を細かい線の中から探します"));
             ui.label(i18n::tr("縦の値"));
             ui.add(egui::TextEdit::singleline(&mut self.ygrid).desired_width(100.0).hint_text("-120..0")).on_hover_text(i18n::tr("縦軸の格子の線に印刷された値。下から順に並べるか、両端「4.95..5.05」。対数の軸は「1..10k」"));
-            let why_not = (self.xgrid.trim().is_empty() && self.ygrid.trim().is_empty()).then_some("横か縦の値を入れてください");
-            if crate::widgets::unless(ui, why_not, egui::Button::new(i18n::tr("格子に目盛りを置く"))).on_hover_text(i18n::tr("図の枠と格子の線を見つけ、入れた値をその線に置きます。対数の軸は、先に下の「対数」に印を付けてください")).clicked() {
+            if ui.button(i18n::tr("格子に目盛りを置く")).on_hover_text(i18n::tr("図の枠と格子の線を見つけ、入れた値をその線に置きます。対数の軸は、先に下の「対数」に印を付けてください。横も縦も空なら、図のまわりに印刷された数字を読んで、それぞれの線に合わせます")).clicked() {
                 self.want_grid = Some(self.grid_ask());
             }
         });

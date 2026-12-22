@@ -250,9 +250,14 @@ fn main() -> Result<(), String> {
             for f in ds.figures().iter().filter(|f| !f.curves.is_empty()) {
                 let show = |a: &datasheet::axes::ReadAxis| format!("{}{} ×{} [{}]", if a.log { "log " } else { "" }, a.ticks.len(), a.prefix, a.ticks.iter().map(|t| t.1.as_str()).collect::<Vec<_>>().join(" "));
                 match ds.figure_axes(f) {
-                    Some(a) => println!("p.{} {:?} {}
-    x: {}
-    y: {}", f.page + 1, f.curves, f.caption, show(&a.x), show(&a.y)),
+                    Some(a) => {
+                        println!("p.{} {:?} {}\n    x: {}\n    y: {}", f.page + 1, f.curves, f.caption, show(&a.x), show(&a.y));
+                        // where the part form puts them: on the grid's lines
+                        let (on, moved) = ds.axes_on_grid(f, a.clone());
+                        if on != a {
+                            println!("    on the grid: moved {moved:.1} pt; x {} y {}", show(&on.x), show(&on.y));
+                        }
+                    }
                     None => println!("p.{} {:?} {}
     (no axes)", f.page + 1, f.curves, f.caption),
                 }

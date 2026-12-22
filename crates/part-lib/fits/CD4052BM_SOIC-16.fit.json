@@ -1,0 +1,67 @@
+{
+  "kind": "mux",
+  "part": "CD4052BM_SOIC-16",
+  "name": "CD4052B",
+  "read": "2026-12-22",
+  "source": "TI CD4051B・CD4052B・CD4053B データシート (SCHS047O、2026-05)",
+  "url": "https://www.ti.com/lit/ds/symlink/cd4052b.pdf",
+  "description": "4 チャネル × 2 組のアナログの切り替え (SOIC-16)。A・B の 2 本で X0〜X3 と Y0〜Y3 の同じ番号を選び、X・Y につなぐ。差動の信号やステレオの音声の切り替えに。INH を High にすると全部切れる。VEE は、信号が 0 V〜VDD なら GND へ、マイナスも通すなら負の電源へ。使わない INH は GND へ。3.3 V のマイコンで 5 V 電源の本品を選ぶときは High が足りない (3.5 V 以上) ので、同じ電源で使うか 74HC4051 を。データシート (TI) の表から作った動作モデル",
+  "pins": 16,
+  "vdd": 16,
+  "vss": 8,
+  "vee": 7,
+  "inhibit": 6,
+  "groups": [
+    {
+      "com": 13,
+      "channels": [
+        12,
+        14,
+        15,
+        11
+      ],
+      "address": [
+        10,
+        9
+      ]
+    },
+    {
+      "com": 3,
+      "channels": [
+        1,
+        5,
+        2,
+        4
+      ],
+      "address": [
+        10,
+        9
+      ]
+    }
+  ],
+  "on_from": 2.5,
+  "logic": [
+    0.4,
+    0.35
+  ],
+  "ron": [
+    [
+      5,
+      470
+    ],
+    [
+      10,
+      180
+    ],
+    [
+      15,
+      125
+    ]
+  ],
+  "c_com": 1.8e-11,
+  "c_channel": 5e-12,
+  "iq": 1.7e-05,
+  "remarks": [
+    "logic: midway between VIL 0.8 V and VIH 0.7 VDD"
+  ]
+}

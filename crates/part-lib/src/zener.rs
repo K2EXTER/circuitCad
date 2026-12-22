@@ -225,6 +225,31 @@ mod tests {
         assert!(s.bundle.iter().all(|b| crate::EXAMPLES.iter().any(|e| e.0 == s.file_stem(b))), "every bundled 1N47xxA part is in EXAMPLES");
     }
 
+    /// The bundled series' parts written again from their own rating rows, after the zener fit changed.
+    #[test]
+    #[ignore = "writes crates/part-lib/examples/1N47*.part.json"]
+    fn write_the_bundled_zeners() {
+        let num = |t: &str| -> f64 {
+            let t = t.trim();
+            let digits: String = t.chars().take_while(|c| c.is_ascii_digit() || *c == '.').collect();
+            let unit = t[digits.len()..].trim_start();
+            digits.parse::<f64>().unwrap() * if unit.starts_with('m') { 1e-3 } else if unit.starts_with('µ') { 1e-6 } else { 1.0 }
+        };
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples");
+        for s in Series::bundled() {
+            for part in &s.bundle {
+                let path = dir.join(format!("{}.part.json", s.file_stem(part)));
+                let p: PartDef = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+                let rows = &p.ratings.as_ref().unwrap().rows;
+                let get = |name: &str| rows.iter().find(|r| r.name == name).map(|r| (num(&r.value), num(r.condition.split('=').next_back().unwrap()), r.value.contains("typ")));
+                let (Some((vz, izt, _)), Some((zzt, _, typ))) = (get("ツェナー電圧"), get("ツェナーインピーダンス")) else { continue };
+                let (zzk, ir) = (get("膝のインピーダンス"), get("漏れ電流"));
+                let r = Row { part: part.clone(), vz, izt: Some(izt), izk: zzk.map(|z| z.1), zzt: Some(zzt), zzt_typ: typ, zzk: zzk.map(|z| z.0), ir: ir.map(|i| i.0), vr: ir.map(|i| i.1), izm: p.ratings.as_ref().unwrap().i_max };
+                write(&dir, &s, &make(&s, &r).unwrap()).unwrap();
+            }
+        }
+    }
+
     #[test]
     fn a_row_without_its_test_current_says_so() {
         let s = Series::for_part("1N4735A").unwrap();

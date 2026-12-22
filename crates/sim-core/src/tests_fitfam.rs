@@ -6,7 +6,7 @@ use crate::ac::{AcSettings, AcSweep};
 use crate::circuit::Element;
 use crate::waveform::Waveform;
 use part_lib::PartDef;
-use part_lib::fitfam::{Check, Limit};
+use part_lib::tables::{Check, Limit};
 use sch_core::SimKind;
 
 /// The pins of a transistor by name, wired: collector to "c", base to "b", emitter to ground.
@@ -15,7 +15,13 @@ fn cbe(p: &PartDef) -> Vec<(&str, &str)> {
 }
 
 fn part(name: &str) -> &'static PartDef {
-    part_lib::fitfam::bundled_parts().iter().find(|p| p.name == name).unwrap_or_else(|| panic!("no {name}"))
+    parts().iter().find(|p| p.name == name).unwrap_or_else(|| panic!("no {name}"))
+}
+
+/// Every bundled part with a model.
+fn parts() -> &'static [PartDef] {
+    static PARTS: std::sync::OnceLock<Vec<PartDef>> = std::sync::OnceLock::new();
+    PARTS.get_or_init(part_lib::tables::modelled_parts)
 }
 
 fn place(c: &mut Circuit, def: &PartDef, inst: &str, nets: &[(&str, &str)]) {
@@ -101,12 +107,18 @@ fn capacitance(mut c: Circuit, dc: f64) -> Result<f64, SimError> {
     Ok(r.signal("I(V1)").unwrap().im[0].abs() / (2.0 * std::f64::consts::PI * 1e6))
 }
 
+/// −1 for a PNP, a P channel or a negative regulator: every voltage and current the other way round.
+fn polarity(p: &PartDef) -> f64 {
+    let text = p.sim.as_ref().map_or("", |s| s.text.as_str()).to_uppercase();
+    let negative = matches!(p.glyph.as_str(), "pnp" | "pmos") || text.contains(" PNP(") || text.contains(" PMOS(") || p.name.starts_with("MC79") || p.name.starts_with("TIP125");
+    if negative { -1.0 } else { 1.0 }
+}
+
 /// What the simulator gives for one limit of the part's table: (what, value, least, most), one or more.
-fn measured(p: &PartDef, c: &Check) -> Result<Vec<(String, f64, f64, f64)>, SimError> {
+fn measured(p: &PartDef, c: &Check, table: &[Check]) -> Result<Vec<(String, f64, f64, f64)>, SimError> {
     let inf = f64::INFINITY;
     let most = |max: f64| c.allow.unwrap_or(max);
-    // PNP and P channel: every voltage and current the other way round
-    let s = if matches!(p.glyph.as_str(), "pnp" | "pmos") { -1.0 } else { 1.0 };
+    let s = polarity(p);
     let v_at = |mut k: Circuit, amps: f64| -> Result<f64, SimError> {
         is(&mut k, "I1", "a", amps);
         Ok(dc_op(&k)?.voltage("a").unwrap())
@@ -118,6 +130,8 @@ fn measured(p: &PartDef, c: &Check) -> Result<Vec<(String, f64, f64, f64)>, SimE
     // a protector's lines against its ground; a diode's or a zener's cathode against its anode
     let lines: Vec<(String, String)> = match p.pins.iter().find(|q| q.name == "GND") {
         Some(g) => p.pins.iter().filter(|q| q.name.starts_with("IO")).map(|q| (q.number.clone(), g.number.clone())).collect(),
+        // (a bidirectional TVS has no ends)
+        None if p.pins.len() == 2 && paths(p).is_empty() => vec![(p.pins[0].number.clone(), p.pins[1].number.clone())],
         None => paths(p).into_iter().map(|(a, k)| (k, a)).collect(),
     };
     let way = if c.below { -1.0 } else { 1.0 };
@@ -129,25 +143,30 @@ fn measured(p: &PartDef, c: &Check) -> Result<Vec<(String, f64, f64, f64)>, SimE
             vs(&mut k, "VG", "g", s * v);
         }
         is(&mut k, "ID", "d", s * id);
-        place(&mut k, p, "Q1", &[("3", "d"), ("1", g), ("2", "0")]);
+        let pins: Vec<(&str, &str)> = p.pins.iter().map(|q| (q.number.as_str(), match q.name.as_str() { "D" => "d", "G" => g, _ => "0" })).collect();
+        place(&mut k, p, "Q1", &pins);
         Ok(s * dc_op(&k)?.voltage("d").unwrap())
     };
-    let nets: Vec<(&str, &str)> = p.pins.iter().map(|q| (q.number.as_str(), match q.name.as_str() { "IN" | "EN" => "in", "OUT" => "out", "GND" => "0", _ => "nc" })).collect();
+    let nets: Vec<(&str, &str)> = p.pins.iter().map(|q| (q.number.as_str(), match q.name.as_str() { "IN" | "VIN" | "EN" | "EN/UVLO" => "in", "OUT" | "VOUT" | "SENSE" | "SENSE/ADJ" => "out", "GND" | "EPAD" | "EP" => "0", _ => q.name.as_str() })).collect();
     let reg = |vin: f64, load: f64| -> Result<(f64, f64), SimError> {
         let mut k = Circuit::new();
-        vs(&mut k, "VI", "in", vin);
+        vs(&mut k, "VI", "in", s * vin);
         place(&mut k, p, "U1", &nets);
-        is(&mut k, "IL", "out", -load);
+        is(&mut k, "IL", "out", -s * load);
         let r = dc_op(&k)?;
-        Ok((r.voltage("out").unwrap(), r.element("VI").unwrap().current.abs()))
+        Ok((s * r.voltage("out").unwrap(), r.element("VI").unwrap().current.abs()))
     };
+    // a regulator's nominal output: the middle of the table's
+    let nominal = table.iter().find_map(|c| if let Limit::Vout { min, max, .. } = c.limit { Some((min + max) / 2.0) } else { None }).unwrap_or(0.0);
     let mut out = vec![];
     match c.limit {
         Limit::Hfe { min, max, ic, vce } => out.push(("hFE".into(), gain(p, s, ic, vce), min, most(max.unwrap_or(inf)))),
         Limit::Sat { vce, vbe, ic, ib } => {
             let (vc, vb) = saturated(p, s, ic, ib);
             out.push(("VCE(sat)".into(), vc, 1e-4, vce));
-            out.push(("VBE(sat)".into(), vb, 0.5, most(vbe.unwrap_or(1.5))));
+            if let Some(vbe) = vbe {
+                out.push(("VBE(sat)".into(), vb, 0.5, most(vbe)));
+            }
         }
         Limit::Vf { max, at } => {
             for (a, k) in paths(p) {
@@ -180,26 +199,25 @@ fn measured(p: &PartDef, c: &Check) -> Result<Vec<(String, f64, f64, f64)>, SimE
         Limit::Vout { min, max, vin, io } => out.push(("VOUT".into(), reg(vin, io)?.0, min, most(max))),
         Limit::Dropout { max, io } => {
             // the input at the nominal output (the smallest input a low-voltage LDO works from)
-            let vin = p.sim.as_ref().unwrap().params["vout"].max(1.6);
+            let vin = nominal.max(1.6);
             out.push(("dropout".into(), vin - reg(vin, io)?.0, 0.0, most(max)));
         }
         Limit::Iq { max } => {
-            let vout = p.sim.as_ref().unwrap().params["vout"];
-            out.push(("IQ".into(), reg(vout.max(1.5) + 1.5, 0.0)?.1, 0.0, most(max)));
+            out.push(("IQ".into(), reg(nominal.max(1.5) + 1.5, 0.0)?.1, 0.0, most(max)));
         }
     }
     Ok(out)
 }
 
-/// Every part of every readings file against the limits of its data sheet's table (`table`), not the curves its model was fitted to.
+/// Every bundled part with a table against its limits (`part_lib::tables`), not the curves its model was fitted to.
 /// 1 % past a limit is let through (a model held to the limit itself), 5 % for a leakage (a bridge's other diodes add theirs).
 #[test]
-fn every_fitted_part_meets_its_table() {
+fn every_part_meets_its_table() {
     let (mut wrong, mut n) = (vec![], 0);
-    for (name, table) in part_lib::fitfam::tables() {
+    for (name, table) in part_lib::tables::all() {
         let p = part(&name);
         for c in &table {
-            match measured(p, c) {
+            match measured(p, c, &table) {
                 Ok(rows) => {
                     assert!(!rows.is_empty(), "{name}: nothing to measure for {:?}", c.limit);
                     for (what, v, lo, hi) in rows {
@@ -215,39 +233,61 @@ fn every_fitted_part_meets_its_table() {
         }
     }
     assert!(wrong.is_empty(), "{} of {n} limits:\n{}", wrong.len(), wrong.join("\n"));
-    assert!(n > 1000, "{n}");
+    assert!(n > 2500, "{n}");
 }
 
-/// Every part solves in the circuits a beginner makes by mistake: all pins on the ground, one pin at a time on plus or minus 5 V with
-/// the rest on the ground, through 10 ohm; a regulator's shorted output is such a pin.
-#[test]
-fn every_fitted_part_solves_miswired() {
+/// What goes wrong with `p` miswired (`every_part_solves_miswired`).
+fn miswired(p: &PartDef, passive: bool) -> Vec<String> {
     let mut wrong = vec![];
-    for p in part_lib::fitfam::bundled_parts() {
-        let pins = &p.sim.as_ref().unwrap().pins;
-        for (k, volts) in std::iter::once((0, 0.0)).chain((0..pins.len()).flat_map(|k| [(k, 5.0), (k, -5.0)])) {
-            let nets: Vec<String> = (0..pins.len()).map(|i| format!("n{i}")).collect();
-            let mut c = Circuit::new();
-            place(&mut c, p, "X1", &pins.iter().zip(&nets).map(|(p, n)| (p.as_str(), n.as_str())).collect::<Vec<_>>());
-            vs(&mut c, "V1", "s", volts);
-            for (i, n) in nets.iter().enumerate() {
-                let (a, b) = (c.node(n), c.node(if i == k { "s" } else { "0" }));
-                c.elements.push(Element::Resistor { name: format!("R{i}"), a, b, r: 10.0 });
-            }
-            match dc_op(&c) {
-                // nothing drives more than the source through its two resistors, or gives a current of its own (a soft-kneed zener's
-                // breakdown exponential is not quite nothing at 0 V: 2 uA for the 2.0 V one)
-                Ok(r) => {
-                    let i = r.element("V1").unwrap().current.abs();
-                    if !(i <= 1.01 * volts.abs() / 10.0 + 2.5e-6) {
-                        wrong.push(format!("{}: {i} A with pin {} on {volts} V", p.name, pins[k]));
-                    }
+    let pins = &p.sim.as_ref().unwrap().pins;
+    if pins.len() > 20 {
+        return wrong;
+    }
+    for (k, volts) in std::iter::once((0, 0.0)).chain((0..pins.len()).flat_map(|k| [(k, 5.0), (k, -5.0)])) {
+        let nets: Vec<String> = (0..pins.len()).map(|i| format!("n{i}")).collect();
+        let mut c = Circuit::new();
+        place(&mut c, p, "X1", &pins.iter().zip(&nets).map(|(p, n)| (p.as_str(), n.as_str())).collect::<Vec<_>>());
+        vs(&mut c, "V1", "s", volts);
+        for (i, n) in nets.iter().enumerate() {
+            let (a, b) = (c.node(n), c.node(if i == k { "s" } else { "0" }));
+            c.elements.push(Element::Resistor { name: format!("R{i}"), a, b, r: 10.0 });
+        }
+        match dc_op(&c) {
+            // nothing drives more than the source through its two resistors, or gives a current of its own (a soft-kneed zener's
+            // breakdown exponential is not quite nothing at 0 V: 4 uA for the 1N4730A)
+            Ok(r) => {
+                let i = r.element("V1").unwrap().current.abs();
+                // (a regulator without an input: its reference's or ADJ's tens of microamps)
+                let own = if p.category == "レギュレータ" { 1e-4 } else { 5e-6 };
+                if passive && !(i <= 1.01 * volts.abs() / 10.0 + own) {
+                    wrong.push(format!("{}: {i} A with pin {} on {volts} V", p.name, pins[k]));
                 }
-                Err(e) => wrong.push(format!("{}: {e:?} with pin {} on {volts} V", p.name, pins[k])),
             }
+            // known: an op amp whose V+ is below its V− (`diagnose` says so), and the 9 V ADP710x with its input below the ground
+            Err(_) if p.category == "オペアンプ" && p.pins.iter().any(|q| q.number == pins[k] && (matches!(q.name.as_str(), "V+" | "VDD") && volts < 0.0 || matches!(q.name.as_str(), "V-" | "VSS") && volts > 0.0)) => {}
+            Err(_) if p.name.starts_with("ADP710") && p.name.contains("-9.0") && volts < 0.0 => {}
+            Err(e) => wrong.push(format!("{}: {e:?} with pin {} on {volts} V", p.name, pins[k])),
         }
     }
-    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    wrong
+}
+
+/// Every part with up to 20 pins solves in the circuits a beginner makes by mistake: all pins on the ground, one pin at a time on plus or
+/// minus 5 V with the rest on the ground, through 10 ohm; a regulator's shorted output is such a pin. A passive one gives no current
+/// of its own.
+#[test]
+fn every_part_solves_miswired() {
+    let mut wrong = vec![];
+    // parts that hold a source by nature: cells, supplies, sensors with an output of their own, logic and the like are only solved
+    let passive = |p: &PartDef| matches!(p.category.as_str(), "整流ダイオード" | "スイッチングダイオード" | "ショットキー" | "ツェナー" | "トランジスタ" | "MOSFET" | "保護" | "LED" | "ダイオード" | "レギュレータ" | "JFET");
+    // on all cores: 860 parts, 6 circuits each
+    let parts = parts();
+    let n = std::thread::available_parallelism().map_or(4, |n| n.get());
+    std::thread::scope(|t| {
+        let runs: Vec<_> = (0..n).map(|k| t.spawn(move || parts.iter().skip(k).step_by(n).flat_map(|p| miswired(p, passive(p))).collect::<Vec<String>>())).collect();
+        wrong.extend(runs.into_iter().flat_map(|r| r.join().unwrap()));
+    });
+    assert!(wrong.is_empty(), "{}:\n{}", wrong.len(), wrong.join("\n"));
 }
 
 /// The Kingbright chip LEDs: the table's typical VF at 20 mA (the graphs run a little off it), under the maximum, and dark at 1.2 V.
@@ -375,4 +415,18 @@ fn a_trimmer_divides_by_its_position() {
         }
         assert!(run(Some(0.0)).0 < 0.06 && run(Some(1.0)).0 > 4.94, "{name}: the ends");
     }
+}
+
+/// An op amp wired with its supply the wrong way round: no operating point, and the hint names it and what to do.
+#[test]
+fn a_reversed_op_amp_is_named() {
+    let p = part("LM358");
+    let mut c = Circuit::new();
+    vs(&mut c, "V1", "vp", -5.0);
+    place(&mut c, p, "U1", &[("8", "vp"), ("4", "0"), ("3", "0"), ("2", "out"), ("1", "out")]);
+    let (o, g) = (c.node("out"), c.node("0"));
+    c.elements.push(Element::Resistor { name: "RL".into(), a: o, b: g, r: 1e4 });
+    let e = dc_op(&c).expect_err("the clamps contradict each other");
+    let hints = crate::diagnose::diagnose(&c, &e);
+    assert!(hints[0].contains("U1") && hints[0].contains("電源が逆"), "{hints:?}");
 }

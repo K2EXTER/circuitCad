@@ -1,0 +1,36 @@
+{
+  "kind": "can",
+  "part": "TJA1051T-3_SOIC-8",
+  "name": "TJA1051T_3",
+  "read": "2026-12-22",
+  "source": "NXP TJA1051 データシート (Rev. 9、2017-11-28)",
+  "url": "https://www.nxp.com/docs/en/data-sheet/TJA1051.pdf",
+  "description": "5 V 電源で、3.3 V のマイコンに直接つなげる CAN トランシーバ TJA1051T/3 (SOIC-8)。VIO (5 番ピン) にマイコンの電源 (3.3 V) をつなぐと、TXD・RXD・S がその電圧になる。ピン 1=TXD、2=GND、3=VCC、4=RXD、5=VIO、6=CANL、7=CANH、8=S (Low で通常、High で受信だけ)。線の両端に 120 Ω を入れる。データシート (NXP) の表から作った動作モデル",
+  "vcc": 5.0,
+  "on_from": 4.0,
+  "pin5": "vio",
+  "vio_on": 2.0,
+  "mode_above": 0.5,
+  "load": 60,
+  "canh": 3.5,
+  "canl": 1.5,
+  "ios": 0.07,
+  "rin": 15000.0,
+  "c_bus": 2e-11,
+  "vth": 0.7,
+  "r_out": 100,
+  "txd_pull": 33000.0,
+  "mode_pull": 1250000.0,
+  "iq": [
+    0.001,
+    0.005,
+    0.05
+  ],
+  "iq_vio": [
+    8e-05,
+    0.0002
+  ],
+  "remarks": [
+    "dominant 50 mA with the bus's 33 mA"
+  ]
+}

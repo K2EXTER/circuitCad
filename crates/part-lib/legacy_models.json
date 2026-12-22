@@ -355,7 +355,8 @@
  },
  "UF4007_DO-41": {
   "texts": [
-   ".model UF4007 D(IS=1n N=2.0 RS=0.3 BV=1000 IBV=5u)"
+   ".model UF4007 D(IS=1n N=2.0 RS=0.3 BV=1000 IBV=5u)",
+   ".model UF4007 D(IS=0.0001513 N=5.148 RS=0.1794 BV=1000 IBV=1e-05 CJO=2.897e-11 VJ=0.8 M=0.32 TT=1.85e-07)"
   ],
   "descriptions": [
    "ファストリカバリ整流ダイオード 1000V 1A (DO-41, 帯の側がカソード K)。スイッチング電源の整流に(逆回復 75ns)。簡易モデル(パラメータは概算)"
@@ -624,6 +625,84 @@
  "PESD5V0V1BL-Q": {
   "texts": [
    ".subckt PESD5V0V1BL_Q a k\nD1 m a PESD5V0V1BL_Q_D\nD2 m k PESD5V0V1BL_Q_D\n.model PESD5V0V1BL_Q_D D(IS=1e-12 N=1 RS=0.6358 BV=5.2227 IBV=0.005 NBV=2.358 CJO=1.1e-11 VJ=0.7 M=0.33)\n.ends PESD5V0V1BL_Q"
+  ],
+  "descriptions": []
+ },
+ "1N4730A_DO-41": {
+  "texts": [
+   ".subckt 1N4730A a k\nD1 a k 1N4730A_D\n.model 1N4730A_D D(IS=1e-12 N=0.9533 RS=2.794 BV=3.7212 IBV=0.064 NBV=15.36)\n.ends 1N4730A"
+  ],
+  "descriptions": []
+ },
+ "1N4731A_DO-41": {
+  "texts": [
+   ".subckt 1N4731A a k\nD1 a k 1N4731A_D\n.model 1N4731A_D D(IS=1e-12 N=1.147 RS=2.14 BV=4.1759 IBV=0.058 NBV=15.39)\n.ends 1N4731A"
+  ],
+  "descriptions": []
+ },
+ "FR107_DO-41": {
+  "texts": [
+   ".model FR107 D(IS=2.401e-06 N=2.629 RS=0.1012 BV=1000 IBV=5e-06 CJO=1.296e-10 VJ=0.7 M=0.5 TT=1.233e-06)"
+  ],
+  "descriptions": []
+ },
+ "UF4004_DO-41": {
+  "texts": [
+   ".model UF4004 D(IS=9.821e-07 N=2.419 RS=0.07118 BV=400 IBV=1e-05 CJO=2.897e-11 VJ=0.8 M=0.32 TT=1.233e-07)"
+  ],
+  "descriptions": []
+ },
+ "CD4051BM_SOIC-16": {
+  "texts": [
+   ".subckt CD4051B p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16\n* pins: 6 INH, 7 VEE, 8 VSS, 9 to 11 the address, 16 VDD. The logic's threshold is midway between VIL 0.8 V and VIH 0.7 VDD\nBth th p8 V=0.4+0.35*V(p16,p8)\nRth th p8 1Meg\nBen en p8 V=step(V(p16,p8)-2.5,0.1)*(1-step(V(p6,th),0.05))\nRen en p8 1Meg\nBsa sa p8 V=step(V(p11,th),0.05)\nRsa sa p8 1Meg\nBsb sb p8 V=step(V(p10,th),0.05)\nRsb sb p8 1Meg\nBsc sc p8 V=step(V(p9,th),0.05)\nRsc sc p8 1Meg\n* the on resistance falls with VDD - VEE: the table's typical 470, 180 and 125 ohm at 5, 10 and 15 V\nBro ro p8 V=50+941/max(V(p16,p7)-2.76,0.5)\nRro ro p8 1Meg\nBsw0 p13 p3 I=V(p13,p3)*(V(en,p8)*(1-V(sa,p8))*(1-V(sb,p8))*(1-V(sc,p8))/V(ro,p8)+1e-11)\nBsw1 p14 p3 I=V(p14,p3)*(V(en,p8)*V(sa,p8)*(1-V(sb,p8))*(1-V(sc,p8))/V(ro,p8)+1e-11)\nBsw2 p15 p3 I=V(p15,p3)*(V(en,p8)*(1-V(sa,p8))*V(sb,p8)*(1-V(sc,p8))/V(ro,p8)+1e-11)\nBsw3 p12 p3 I=V(p12,p3)*(V(en,p8)*V(sa,p8)*V(sb,p8)*(1-V(sc,p8))/V(ro,p8)+1e-11)\nBsw4 p1 p3 I=V(p1,p3)*(V(en,p8)*(1-V(sa,p8))*(1-V(sb,p8))*V(sc,p8)/V(ro,p8)+1e-11)\nBsw5 p5 p3 I=V(p5,p3)*(V(en,p8)*V(sa,p8)*(1-V(sb,p8))*V(sc,p8)/V(ro,p8)+1e-11)\nBsw6 p2 p3 I=V(p2,p3)*(V(en,p8)*(1-V(sa,p8))*V(sb,p8)*V(sc,p8)/V(ro,p8)+1e-11)\nBsw7 p4 p3 I=V(p4,p3)*(V(en,p8)*V(sa,p8)*V(sb,p8)*V(sc,p8)/V(ro,p8)+1e-11)\nCc3 p3 p8 30p\nCi13 p13 p8 5p\nRl13 p13 p8 1e11\nCi14 p14 p8 5p\nRl14 p14 p8 1e11\nCi15 p15 p8 5p\nRl15 p15 p8 1e11\nCi12 p12 p8 5p\nRl12 p12 p8 1e11\nCi1 p1 p8 5p\nRl1 p1 p8 1e11\nCi5 p5 p8 5p\nRl5 p5 p8 1e11\nCi2 p2 p8 5p\nRl2 p2 p8 1e11\nCi4 p4 p8 5p\nRl4 p4 p8 1e11\nRl3 p3 p8 1e11\nRinh p6 p8 1e8\nR9 p9 p8 1e8\nR10 p10 p8 1e8\nR11 p11 p8 1e8\nRq p16 p8 1Meg\nBiq p16 p8 I=12u*tanh(V(p16,p8))\nRe p7 p8 1e9\n.ends CD4051B"
+  ],
+  "descriptions": []
+ },
+ "CD4052BM_SOIC-16": {
+  "texts": [
+   ".subckt CD4052B p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16\n* pins: 6 INH, 7 VEE, 8 VSS, 9 to 11 the address, 16 VDD. The logic's threshold is midway between VIL 0.8 V and VIH 0.7 VDD\nBth th p8 V=0.4+0.35*V(p16,p8)\nRth th p8 1Meg\nBen en p8 V=step(V(p16,p8)-2.5,0.1)*(1-step(V(p6,th),0.05))\nRen en p8 1Meg\nBsa sa p8 V=step(V(p10,th),0.05)\nRsa sa p8 1Meg\nBsb sb p8 V=step(V(p9,th),0.05)\nRsb sb p8 1Meg\n* the on resistance falls with VDD - VEE: the table's typical 470, 180 and 125 ohm at 5, 10 and 15 V\nBro ro p8 V=50+941/max(V(p16,p7)-2.76,0.5)\nRro ro p8 1Meg\nBsw0 p12 p13 I=V(p12,p13)*(V(en,p8)*(1-V(sa,p8))*(1-V(sb,p8))/V(ro,p8)+1e-11)\nBsw1 p14 p13 I=V(p14,p13)*(V(en,p8)*V(sa,p8)*(1-V(sb,p8))/V(ro,p8)+1e-11)\nBsw2 p15 p13 I=V(p15,p13)*(V(en,p8)*(1-V(sa,p8))*V(sb,p8)/V(ro,p8)+1e-11)\nBsw3 p11 p13 I=V(p11,p13)*(V(en,p8)*V(sa,p8)*V(sb,p8)/V(ro,p8)+1e-11)\nBsw4 p1 p3 I=V(p1,p3)*(V(en,p8)*(1-V(sa,p8))*(1-V(sb,p8))/V(ro,p8)+1e-11)\nBsw5 p5 p3 I=V(p5,p3)*(V(en,p8)*V(sa,p8)*(1-V(sb,p8))/V(ro,p8)+1e-11)\nBsw6 p2 p3 I=V(p2,p3)*(V(en,p8)*(1-V(sa,p8))*V(sb,p8)/V(ro,p8)+1e-11)\nBsw7 p4 p3 I=V(p4,p3)*(V(en,p8)*V(sa,p8)*V(sb,p8)/V(ro,p8)+1e-11)\nCc13 p13 p8 18p\nCc3 p3 p8 18p\nCi12 p12 p8 5p\nRl12 p12 p8 1e11\nCi14 p14 p8 5p\nRl14 p14 p8 1e11\nCi15 p15 p8 5p\nRl15 p15 p8 1e11\nCi11 p11 p8 5p\nRl11 p11 p8 1e11\nCi1 p1 p8 5p\nRl1 p1 p8 1e11\nCi5 p5 p8 5p\nRl5 p5 p8 1e11\nCi2 p2 p8 5p\nRl2 p2 p8 1e11\nCi4 p4 p8 5p\nRl4 p4 p8 1e11\nRl13 p13 p8 1e11\nRl3 p3 p8 1e11\nRinh p6 p8 1e8\nR9 p9 p8 1e8\nR10 p10 p8 1e8\nR11 p11 p8 1e8\nRq p16 p8 1Meg\nBiq p16 p8 I=12u*tanh(V(p16,p8))\nRe p7 p8 1e9\n.ends CD4052B"
+  ],
+  "descriptions": []
+ },
+ "CD4053BM_SOIC-16": {
+  "texts": [
+   ".subckt CD4053B p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16\n* pins: 6 INH, 7 VEE, 8 VSS, 9 to 11 the address, 16 VDD. The logic's threshold is midway between VIL 0.8 V and VIH 0.7 VDD\nBth th p8 V=0.4+0.35*V(p16,p8)\nRth th p8 1Meg\nBen en p8 V=step(V(p16,p8)-2.5,0.1)*(1-step(V(p6,th),0.05))\nRen en p8 1Meg\nBsa sa p8 V=step(V(p11,th),0.05)\nRsa sa p8 1Meg\nBsb sb p8 V=step(V(p10,th),0.05)\nRsb sb p8 1Meg\nBsc sc p8 V=step(V(p9,th),0.05)\nRsc sc p8 1Meg\n* the on resistance falls with VDD - VEE: the table's typical 470, 180 and 125 ohm at 5, 10 and 15 V\nBro ro p8 V=50+941/max(V(p16,p7)-2.76,0.5)\nRro ro p8 1Meg\nBsw0 p12 p14 I=V(p12,p14)*(V(en,p8)*(1-V(sa,p8))/V(ro,p8)+1e-11)\nBsw1 p13 p14 I=V(p13,p14)*(V(en,p8)*V(sa,p8)/V(ro,p8)+1e-11)\nBsw2 p2 p15 I=V(p2,p15)*(V(en,p8)*(1-V(sb,p8))/V(ro,p8)+1e-11)\nBsw3 p1 p15 I=V(p1,p15)*(V(en,p8)*V(sb,p8)/V(ro,p8)+1e-11)\nBsw4 p5 p4 I=V(p5,p4)*(V(en,p8)*(1-V(sc,p8))/V(ro,p8)+1e-11)\nBsw5 p3 p4 I=V(p3,p4)*(V(en,p8)*V(sc,p8)/V(ro,p8)+1e-11)\nCc14 p14 p8 9p\nCc15 p15 p8 9p\nCc4 p4 p8 9p\nCi12 p12 p8 5p\nRl12 p12 p8 1e11\nCi13 p13 p8 5p\nRl13 p13 p8 1e11\nCi2 p2 p8 5p\nRl2 p2 p8 1e11\nCi1 p1 p8 5p\nRl1 p1 p8 1e11\nCi5 p5 p8 5p\nRl5 p5 p8 1e11\nCi3 p3 p8 5p\nRl3 p3 p8 1e11\nRl14 p14 p8 1e11\nRl15 p15 p8 1e11\nRl4 p4 p8 1e11\nRinh p6 p8 1e8\nR9 p9 p8 1e8\nR10 p10 p8 1e8\nR11 p11 p8 1e8\nRq p16 p8 1Meg\nBiq p16 p8 I=12u*tanh(V(p16,p8))\nRe p7 p8 1e9\n.ends CD4053B"
+  ],
+  "descriptions": []
+ },
+ "SN65HVD230DR_SOIC-8": {
+  "texts": [
+   ".subckt SN65HVD230 d gnd vcc r vref canl canh rs\n* powered, and not in standby (RS above 0.75 VCC)\nBpw pw gnd V=step(V(vcc,gnd)-2.5,0.1)\nRpw pw gnd 1Meg\nBon on gnd V=V(pw,gnd)*(1-step(V(rs,gnd)-0.75*V(vcc,gnd),0.05))\nRon on gnd 1Meg\n* dominant: D low (threshold between VIL 0.8 V and VIH 2 V)\nBdm dm gnd V=V(on,gnd)*(1-step(V(d,gnd)-1.4,0.1))\nRdm dm gnd 1Meg\n* the bus drivers, one way only: 2.88 V and 0.88 V into 60 ohm (2 V apart, the middle of the table's CANL range), 250 mA at most\nBch vcc canh I=V(dm,gnd)*limit(V(vcc,canh)/12.75,0,0.25)\nBcl canl gnd I=V(dm,gnd)*limit(V(canl,gnd)/26.25,0,0.25)\n* the bus held at 2.3 V while it is recessive, 35 kohm each\nBbh canh gnd I=(V(canh,gnd)-2.3*V(pw,gnd))/35000\nBbl canl gnd I=(V(canl,gnd)-2.3*V(pw,gnd))/35000\nCbh canh gnd 32p\nCbl canl gnd 32p\n* R low while the bus is dominant (CANH - CANL above 0.7 V)\nBrx r gnd I=V(pw,gnd)*(V(r,gnd)-V(vcc,gnd)*(1-step(V(canh,canl)-0.7,0.05)))/50\nRrx r gnd 100Meg\nBvr vri gnd V=0.5*V(vcc,gnd)*V(pw,gnd)\nRvr vri vref 3k\nRd vcc d 100k\nRrs rs gnd 10Meg\n* supply current: 10 mA, 370 uA in standby\nBq vcc gnd I=V(pw,gnd)*(0.00037+0.00963*V(on,gnd))\n.ends SN65HVD230"
+  ],
+  "descriptions": []
+ },
+ "SN65HVD72DR_SOIC-8": {
+  "texts": [
+   ".subckt SN65HVD72 r ren de d gnd a b vcc\n* powered, the driver and the receiver enabled (logic thresholds midway between VIL and VIH)\nBpw pw gnd V=step(V(vcc,gnd)-2.5,0.1)\nRpw pw gnd 1Meg\nBde en gnd V=V(pw,gnd)*step(V(de,gnd)-1.4,0.1)\nRde en gnd 1Meg\nBre rx gnd V=V(pw,gnd)*(1-step(V(ren,gnd)-1.4,0.1))\nRre rx gnd 1Meg\n* the data with the driver's rise time\nBdi di gnd V=step(V(d,gnd)-1.4,0.1)\nRdi di ds 1k\nCdi ds gnd 320p\n* the driver: each output pulled to its level through a resistance that gives the table's differential voltage at 54 ohm,\n* no more than the short-circuit current\nBva va gnd V=0+(V(vcc,gnd)-0)*V(ds,gnd)\nBvb vb gnd V=V(vcc,gnd)-(V(vcc,gnd)-0)*V(ds,gnd)\nRva va gnd 1Meg\nRvb vb gnd 1Meg\nBia gnd a I=limit(V(en,gnd)*(V(va,gnd)-V(a,gnd))/17.5,-0.16,0.16)\nBib gnd b I=limit(V(en,gnd)*(V(vb,gnd)-V(b,gnd))/17.5,-0.16,0.16)\n* what the high side sends out comes from the supply\nBsu vcc gnd I=max(I(Vsa),0)\nVsa sx gnd DC 0\nBsx gnd sx I=max(limit(V(en,gnd)*(V(va,gnd)-V(a,gnd))/17.5,-0.16,0.16),0)+max(limit(V(en,gnd)*(V(vb,gnd)-V(b,gnd))/17.5,-0.16,0.16),0)\n* the bus inputs\nRia a gnd 165k\nRib b gnd 165k\nCia a gnd 10p\nCib b gnd 10p\n* the receiver: R high while A - B is above the threshold\nBro r gnd I=V(rx,gnd)*(V(r,gnd)-V(vcc,gnd)*step(V(a,b)+0.11,0.02))/30\nRro r gnd 100Meg\n* supply current: driver on, receiver on, both, neither\nBq vcc gnd I=V(pw,gnd)*(0.0003*V(en,gnd)+0.0006*V(rx,gnd)-0.00015*V(en,gnd)*V(rx,gnd))+1e-7\nRd d gnd 10Meg\nRren ren gnd 10Meg\nRden de gnd 10Meg\n.ends SN65HVD72"
+  ],
+  "descriptions": []
+ },
+ "SN65HVD75DR_SOIC-8": {
+  "texts": [
+   ".subckt SN65HVD75 r ren de d gnd a b vcc\n* powered, the driver and the receiver enabled (logic thresholds midway between VIL and VIH)\nBpw pw gnd V=step(V(vcc,gnd)-2.5,0.1)\nRpw pw gnd 1Meg\nBde en gnd V=V(pw,gnd)*step(V(de,gnd)-1.4,0.1)\nRde en gnd 1Meg\nBre rx gnd V=V(pw,gnd)*(1-step(V(ren,gnd)-1.4,0.1))\nRre rx gnd 1Meg\n* the data with the driver's rise time\nBdi di gnd V=step(V(d,gnd)-1.4,0.1)\nRdi di ds 1k\nCdi ds gnd 3.2p\n* the driver: each output pulled to its level through a resistance that gives the table's differential voltage at 54 ohm,\n* no more than the short-circuit current\nBva va gnd V=0+(V(vcc,gnd)-0)*V(ds,gnd)\nBvb vb gnd V=V(vcc,gnd)-(V(vcc,gnd)-0)*V(ds,gnd)\nRva va gnd 1Meg\nRvb vb gnd 1Meg\nBia gnd a I=limit(V(en,gnd)*(V(va,gnd)-V(a,gnd))/17.5,-0.16,0.16)\nBib gnd b I=limit(V(en,gnd)*(V(vb,gnd)-V(b,gnd))/17.5,-0.16,0.16)\n* what the high side sends out comes from the supply\nBsu vcc gnd I=max(I(Vsa),0)\nVsa sx gnd DC 0\nBsx gnd sx I=max(limit(V(en,gnd)*(V(va,gnd)-V(a,gnd))/17.5,-0.16,0.16),0)+max(limit(V(en,gnd)*(V(vb,gnd)-V(b,gnd))/17.5,-0.16,0.16),0)\n* the bus inputs\nRia a gnd 165k\nRib b gnd 165k\nCia a gnd 10p\nCib b gnd 10p\n* the receiver: R high while A - B is above the threshold\nBro r gnd I=V(rx,gnd)*(V(r,gnd)-V(vcc,gnd)*step(V(a,b)+0.11,0.02))/30\nRro r gnd 100Meg\n* supply current: driver on, receiver on, both, neither\nBq vcc gnd I=V(pw,gnd)*(0.0003*V(en,gnd)+0.0006*V(rx,gnd)-0.00015*V(en,gnd)*V(rx,gnd))+1e-7\nRd d gnd 10Meg\nRren ren gnd 10Meg\nRden de gnd 10Meg\n.ends SN65HVD75"
+  ],
+  "descriptions": []
+ },
+ "SN75176BDR_SOIC-8": {
+  "texts": [
+   ".subckt SN75176B r ren de d gnd a b vcc\n* powered, the driver and the receiver enabled (logic thresholds midway between VIL and VIH)\nBpw pw gnd V=step(V(vcc,gnd)-4.0,0.1)\nRpw pw gnd 1Meg\nBde en gnd V=V(pw,gnd)*step(V(de,gnd)-1.4,0.1)\nRde en gnd 1Meg\nBre rx gnd V=V(pw,gnd)*(1-step(V(ren,gnd)-1.4,0.1))\nRre rx gnd 1Meg\n* the data with the driver's rise time\nBdi di gnd V=step(V(d,gnd)-1.4,0.1)\nRdi di ds 1k\nCdi ds gnd 9p\n* the driver: each output pulled to its level through a resistance that gives the table's differential voltage at 54 ohm,\n* no more than the short-circuit current\nBva va gnd V=0.7+(4.3-0.7)*V(ds,gnd)\nBvb vb gnd V=4.3-(4.3-0.7)*V(ds,gnd)\nRva va gnd 1Meg\nRvb vb gnd 1Meg\nBia gnd a I=limit(V(en,gnd)*(V(va,gnd)-V(a,gnd))/11.9,-0.25,0.25)\nBib gnd b I=limit(V(en,gnd)*(V(vb,gnd)-V(b,gnd))/11.9,-0.25,0.25)\n* what the high side sends out comes from the supply\nBsu vcc gnd I=max(I(Vsa),0)\nVsa sx gnd DC 0\nBsx gnd sx I=max(limit(V(en,gnd)*(V(va,gnd)-V(a,gnd))/11.9,-0.25,0.25),0)+max(limit(V(en,gnd)*(V(vb,gnd)-V(b,gnd))/11.9,-0.25,0.25),0)\n* the bus inputs\nRia a gnd 12k\nRib b gnd 12k\nCia a gnd 10p\nCib b gnd 10p\n* the receiver: R high while A - B is above the threshold\nBro r gnd I=V(rx,gnd)*(V(r,gnd)-3.5*step(V(a,b)+0.0,0.02))/40\nRro r gnd 100Meg\n* supply current: driver on, receiver on, both, neither\nBq vcc gnd I=V(pw,gnd)*(0.026+0.016*V(en,gnd))\nRd d gnd 10Meg\nRren ren gnd 10Meg\nRden de gnd 10Meg\n.ends SN75176B"
+  ],
+  "descriptions": []
+ },
+ "TJA1051T-3_SOIC-8": {
+  "texts": [
+   ".subckt TJA1051T_3 txd gnd vcc rxd vio canl canh s\n* powered: VCC and VIO above the undervoltage detection\nBpw pw gnd V=step(V(vcc,gnd)-4,0.1)*step(V(vio,gnd)-2,0.1)\nRpw pw gnd 1Meg\n* dominant: TXD low, S low (normal mode). The logic thresholds are half of VIO\nBdom dm gnd V=V(pw,gnd)*(1-step(V(txd,vio)+0.5*V(vio,gnd),0.1))*(1-step(V(s,vio)+0.5*V(vio,gnd),0.1))\nRdm dm gnd 1Meg\n* the bus drivers, one way only: CANH up from VCC, CANL down to the ground, 45 ohm each (3.5 V and 1.5 V into 60 ohm), 70 mA at most\nBch vcc canh I=V(dm,gnd)*limit(V(vcc,canh)/45,0,0.07)\nBcl canl gnd I=V(dm,gnd)*limit(V(canl,gnd)/45,0,0.07)\n* the receiver's input resistances hold the bus at half of VCC while it is recessive; off the bus without a supply\nBbh canh gnd I=V(pw,gnd)*(V(canh,gnd)-0.5*V(vcc,gnd))/15000\nBbl canl gnd I=V(pw,gnd)*(V(canl,gnd)-0.5*V(vcc,gnd))/15000\nRbh canh gnd 10Meg\nRbl canl gnd 10Meg\nCbh canh gnd 20p\nCbl canl gnd 20p\n* RXD low while the bus is dominant (CANH - CANL above 0.7 V)\nBrx rxd gnd I=V(pw,gnd)*(V(rxd,gnd)-V(vio,gnd)*(1-step(V(canh,canl)-0.7,0.05)))/100\nRrx rxd gnd 100Meg\n* TXD is pulled up inside, S down\nBtx vio txd I=V(vio,txd)/33000\nRs s gnd 1.25Meg\n* supply current: silent 1 mA, recessive 5 mA, dominant 50 mA with the bus's 33 mA\nBq vcc gnd I=V(pw,gnd)*(0.001+0.004*(1-step(V(s,vio)+0.5*V(vio,gnd),0.1))+0.0117*V(dm,gnd))\nBqio vio gnd I=V(pw,gnd)*(80u+0.00012*V(dm,gnd))\n.ends TJA1051T_3"
+  ],
+  "descriptions": []
+ },
+ "TJA1051T_SOIC-8": {
+  "texts": [
+   ".subckt TJA1051T txd gnd vcc rxd canl canh s\n* powered: VCC above the undervoltage detection\nBpw pw gnd V=step(V(vcc,gnd)-4,0.1)\nRpw pw gnd 1Meg\n* dominant: TXD low, S low (normal mode). The logic thresholds are half of VCC\nBdom dm gnd V=V(pw,gnd)*(1-step(V(txd,vcc)+0.5*V(vcc,gnd),0.1))*(1-step(V(s,vcc)+0.5*V(vcc,gnd),0.1))\nRdm dm gnd 1Meg\n* the bus drivers, one way only: CANH up from VCC, CANL down to the ground, 45 ohm each (3.5 V and 1.5 V into 60 ohm), 70 mA at most\nBch vcc canh I=V(dm,gnd)*limit(V(vcc,canh)/45,0,0.07)\nBcl canl gnd I=V(dm,gnd)*limit(V(canl,gnd)/45,0,0.07)\n* the receiver's input resistances hold the bus at half of VCC while it is recessive; off the bus without a supply\nBbh canh gnd I=V(pw,gnd)*(V(canh,gnd)-0.5*V(vcc,gnd))/15000\nBbl canl gnd I=V(pw,gnd)*(V(canl,gnd)-0.5*V(vcc,gnd))/15000\nRbh canh gnd 10Meg\nRbl canl gnd 10Meg\nCbh canh gnd 20p\nCbl canl gnd 20p\n* RXD low while the bus is dominant (CANH - CANL above 0.7 V)\nBrx rxd gnd I=V(pw,gnd)*(V(rxd,gnd)-V(vcc,gnd)*(1-step(V(canh,canl)-0.7,0.05)))/100\nRrx rxd gnd 100Meg\n* TXD is pulled up inside, S down\nBtx vcc txd I=V(vcc,txd)/33000\nRs s gnd 1.25Meg\n* supply current: silent 1 mA, recessive 5 mA, dominant 50 mA with the bus's 33 mA\nBq vcc gnd I=V(pw,gnd)*(0.001+0.004*(1-step(V(s,vcc)+0.5*V(vcc,gnd),0.1))+0.0117*V(dm,gnd))\n\n.ends TJA1051T"
   ],
   "descriptions": []
  }

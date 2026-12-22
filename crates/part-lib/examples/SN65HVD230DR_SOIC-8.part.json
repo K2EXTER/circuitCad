@@ -116,7 +116,7 @@
  "sim": {
   "kind": "subckt",
   "name": "SN65HVD230",
-  "text": ".subckt SN65HVD230 d gnd vcc r vref canl canh rs\n* powered, and not in standby (RS above 0.75 VCC)\nBpw pw gnd V=step(V(vcc,gnd)-2.5,0.1)\nRpw pw gnd 1Meg\nBon on gnd V=V(pw,gnd)*(1-step(V(rs,gnd)-0.75*V(vcc,gnd),0.05))\nRon on gnd 1Meg\n* dominant: D low (threshold between VIL 0.8 V and VIH 2 V)\nBdm dm gnd V=V(on,gnd)*(1-step(V(d,gnd)-1.4,0.1))\nRdm dm gnd 1Meg\n* the bus drivers, one way only: 2.88 V and 0.88 V into 60 ohm (2 V apart, the middle of the table's CANL range), 250 mA at most\nBch vcc canh I=V(dm,gnd)*limit(V(vcc,canh)/12.75,0,0.25)\nBcl canl gnd I=V(dm,gnd)*limit(V(canl,gnd)/26.25,0,0.25)\n* the bus held at 2.3 V while it is recessive, 35 kohm each\nBbh canh gnd I=(V(canh,gnd)-2.3*V(pw,gnd))/35000\nBbl canl gnd I=(V(canl,gnd)-2.3*V(pw,gnd))/35000\nCbh canh gnd 32p\nCbl canl gnd 32p\n* R low while the bus is dominant (CANH - CANL above 0.7 V)\nBrx r gnd I=V(pw,gnd)*(V(r,gnd)-V(vcc,gnd)*(1-step(V(canh,canl)-0.7,0.05)))/50\nRrx r gnd 100Meg\nBvr vri gnd V=0.5*V(vcc,gnd)*V(pw,gnd)\nRvr vri vref 3k\nRd vcc d 100k\nRrs rs gnd 10Meg\n* supply current: 10 mA, 370 uA in standby\nBq vcc gnd I=V(pw,gnd)*(0.00037+0.00963*V(on,gnd))\n.ends SN65HVD230",
+  "text": ".subckt SN65HVD230 txd gnd vcc rxd vref canl canh s\n* powered\nBpw pw gnd V=step(V(vcc,gnd)-2.5,0.1)\nRpw pw gnd 1Meg\n* driving is on while the mode pin is low, and dominant while TXD is\nBon on gnd V=V(pw,gnd)*(1-step(V(s,gnd)-0.75*V(vcc,gnd),0.1))\nRon on gnd 1Meg\nBdom dm gnd V=V(on,gnd)*(1-step(V(txd,gnd)-1.4,0.1))\nRdm dm gnd 1Meg\n* the bus drivers, one way only: CANH up from VCC, CANL down to the ground, through what gives the table's levels into its load\nBch vcc canh I=V(dm,gnd)*limit(V(vcc,canh)/12.6,0,0.25)\nBcl canl gnd I=V(dm,gnd)*limit(V(canl,gnd)/26.4,0,0.25)\n* the input resistances hold the bus while it is recessive\nBbh canh gnd I=(V(canh,gnd)-2.3*V(pw,gnd))/35000\nBbl canl gnd I=(V(canl,gnd)-2.3*V(pw,gnd))/35000\nRbh canh gnd 10Meg\nRbl canl gnd 10Meg\nCbh canh gnd 3.2e-11\nCbl canl gnd 3.2e-11\n* RXD low while the bus is dominant\nBrx rxd gnd I=V(pw,gnd)*(V(rxd,gnd)-V(vcc,gnd)*(1-step(V(canh,canl)-0.7,0.05)))/50\nRrx rxd gnd 100Meg\n* TXD is pulled up inside, the mode pin down\nBtx vcc txd I=V(vcc,txd)/100000\nRs s gnd 1e+07\n* supply current: silent, recessive, dominant (the bus's own current is the driver's)\nBq vcc gnd I=V(pw,gnd)*(0.00037+0.00963*V(on,gnd)+0*V(dm,gnd))\nBvr vri gnd V=0.5*V(vcc,gnd)*V(pw,gnd)\nRvr vri vref 3k\n.ends SN65HVD230",
   "pins": [
    "1",
    "2",
@@ -128,14 +128,14 @@
    "8"
   ],
   "limits": [
-   "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。ドミナント (D が Low): CANH と CANL の差 2 V (負荷 60 Ω)、短絡の電流 250 mA。レセシブ: 2.3 V。受信: 差が 0.7 V より上で R が Low。RS が 0.75 VCC を超えると待機。電源の電流。",
-   "ドミナントの CANH・CANL それぞれの電圧に代表値が無いので、CANL は表の範囲の中ほど (0.88 V) としました。",
-   "RS の抵抗による傾きの制御、遅れ (約 35〜70 ns)、受信のヒステリシス、熱による停止は入っていません。",
-   "最終の確認は、メーカーの公式モデルで行ってください。"
+    "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。ドミナント (TXD が Low): CANH 2.88 V・CANL 0.88 V (負荷 60 Ω)、短絡の電流 250 mA。レセシブ: 2.3 V。受信: CANH − CANL が 0.7 V より上で RXD が Low。モードのピンが High で送信を止めます。電源の電流 (レセシブ 10 mA、ドミナント 43.3 mA)。",
+    "表に代表値が無いので仮定した値: CANH・CANL それぞれの電圧 (差の 2 V は表の代表値、CANL は表の範囲の中ほど)。",
+    "TXD を Low のままにしたときの時間切れ (TXD dominant time-out)、遅れ、傾きの制御、受信のヒステリシス、熱による停止は入っていません。",
+    "最終の確認は、メーカーの公式モデルで行ってください。"
   ],
   "origin": {
-   "kind": "equivalent",
-   "source": "TI SN65HVD230・231・232 データシート (SLOS346O、2018-04)"
+    "kind": "equivalent",
+    "source": "TI SN65HVD230・231・232 データシート (SLOS346O、2018-04)"
   }
  }
 }
