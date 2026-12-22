@@ -7,6 +7,11 @@ use crate::waveform::Waveform;
 use part_lib::PartDef;
 use sch_core::SimKind;
 
+/// The pins of a transistor by name, wired: collector to "c", base to "b", emitter to ground.
+fn cbe(p: &PartDef) -> Vec<(&str, &str)> {
+    p.pins.iter().map(|q| (q.number.as_str(), match q.name.as_str() { "C" => "c", "B" => "b", _ => "0" })).collect()
+}
+
 fn part(name: &str) -> &'static PartDef {
     part_lib::fitfam::bundled_parts().iter().find(|p| p.name == name).unwrap_or_else(|| panic!("no {name}"))
 }
@@ -43,7 +48,7 @@ fn gain(p: &PartDef, s: f64, ic: f64, vce: f64) -> f64 {
         let mut c = Circuit::new();
         vs(&mut c, "VC", "c", s * vce);
         is(&mut c, "IB", "b", s * ib);
-        place(&mut c, p, "Q1", &[("3", "c"), ("1", "b"), ("2", "0")]);
+        place(&mut c, p, "Q1", &cbe(p));
         -s * dc_op(&c).unwrap().element("VC").unwrap().current
     };
     let (mut lo, mut hi) = (ic / 5000.0, ic / 5.0);
@@ -59,7 +64,7 @@ fn saturated(p: &PartDef, s: f64, ic: f64, ib: f64) -> (f64, f64) {
     let mut c = Circuit::new();
     is(&mut c, "IC", "c", s * ic);
     is(&mut c, "IB", "b", s * ib);
-    place(&mut c, p, "Q1", &[("3", "c"), ("1", "b"), ("2", "0")]);
+    place(&mut c, p, "Q1", &cbe(p));
     let r = dc_op(&c).unwrap();
     (s * r.voltage("c").unwrap(), s * r.voltage("b").unwrap())
 }
@@ -91,6 +96,13 @@ fn fitted_transistors_meet_their_tables() {
         ("MMBTA06", true, (0.1, 1.0, 100.0, 1000.0), (0.1, 0.01, 0.25, 1.2)),
         ("MMBTA56", false, (0.1, 1.0, 100.0, 1000.0), (0.1, 0.01, 0.25, 1.2)),
         ("MMBTA42", true, (0.01, 10.0, 40.0, 1000.0), (0.02, 2e-3, 0.5, 0.9)),
+        ("BCP56-10", true, (0.15, 2.0, 63.0, 160.0), (0.5, 0.05, 0.5, 1.2)),
+        ("BCP56-16", true, (0.15, 2.0, 100.0, 250.0), (0.5, 0.05, 0.5, 1.2)),
+        ("BCP53", false, (0.15, 2.0, 40.0, 250.0), (0.5, 0.05, 0.5, 1.2)),
+        ("BCP53-10", false, (0.15, 2.0, 63.0, 160.0), (0.5, 0.05, 0.5, 1.2)),
+        ("BCP53-16", false, (0.15, 2.0, 100.0, 250.0), (0.5, 0.05, 0.5, 1.2)),
+        ("SS8050", true, (0.1, 1.0, 85.0, 300.0), (0.8, 0.08, 0.5, 1.254)), // the typical curve reads 1.254 V, above the table's 1.2 V maximum
+        ("SS8550", false, (0.1, 1.0, 85.0, 300.0), (0.8, 0.08, 0.5, 1.2)),
     ];
     for &(name, npn, (ic, vce, lo, hi), (ics, ibs, vsat, vbesat)) in t {
         let (p, s) = (part(name), if npn { 1.0 } else { -1.0 });
@@ -114,6 +126,10 @@ fn fitted_mosfets_meet_their_tables() {
         ("DMG2302UK", true, 0.3, &[(4.5, 3.6, 0.09), (2.5, 3.1, 0.12)], Some((1.0, 1.2))),
         ("DMG2305UX", false, 0.5, &[(4.5, 4.2, 0.052), (2.5, 3.4, 0.1), (1.8, 2.0, 0.2)], Some((1.0, 1.0))),
         ("AO3407A", false, 1.4, &[(10.0, 4.3, 0.048), (4.5, 3.0, 0.078)], Some((1.0, 1.0))),
+        ("AO3402", true, 0.5, &[(10.0, 4.0, 0.052), (4.5, 3.0, 0.065), (2.5, 2.0, 0.085)], Some((1.0, 1.0))),
+        ("AO3414", true, 0.4, &[(4.5, 3.0, 0.062), (2.5, 2.8, 0.07), (1.8, 2.5, 0.085)], Some((1.0, 1.0))),
+        ("AO3416", true, 0.4, &[(4.5, 6.5, 0.022), (2.5, 5.5, 0.026), (1.8, 5.0, 0.034)], Some((1.0, 1.0))),
+        ("DMG2301L", false, 0.4, &[(4.5, 2.8, 0.12), (2.5, 2.0, 0.15)], Some((0.75, 1.2))),
         ("AO3415A", false, 0.3, &[(4.5, 4.0, 0.041), (2.5, 4.0, 0.053), (1.8, 2.0, 0.065)], None),
     ];
     for &(name, n, vth, rds, vsd) in t {
@@ -163,6 +179,19 @@ fn fitted_diodes_meet_their_tables() {
         ("BAV70", "2", "3", 0.01, 0.855, 99.0, 1e-6),
         ("BAW56", "3", "1", 0.01, 0.855, 69.0, 2.5e-6),
         ("BAW56", "3", "2", 0.01, 0.855, 69.0, 2.5e-6),
+        ("RS1G", "2", "1", 1.0, 1.3, 395.0, 5e-6),
+        ("RS1M", "2", "1", 1.0, 1.3, 990.0, 5e-6),
+        ("S2M", "2", "1", 1.5, 1.15, 990.0, 5e-6),
+        ("B520C", "2", "1", 5.0, 0.55, 19.8, 0.5e-3),
+        ("B560C", "2", "1", 5.0, 0.7, 59.0, 0.5e-3),
+        ("1N5819HW", "A", "K", 1.0, 0.45, 39.0, 1e-3),
+        ("BAT54S", "1", "3", 0.01, 0.4, 25.0, 2e-6),
+        ("BAT54S", "3", "2", 0.01, 0.4, 25.0, 2e-6),
+        ("BAT54C", "2", "3", 0.01, 0.4, 25.0, 2e-6),
+        ("BAT54A", "3", "1", 0.01, 0.4, 25.0, 2e-6),
+        ("BAS40", "1", "3", 0.001, 0.38, 25.0, 1e-6),
+        ("BAS70", "1", "3", 0.01, 0.75, 50.0, 0.1e-6),
+        ("MB10S", "4", "1", 0.8, 1.1, 990.0, 5e-6),
         ("MB6S", "4", "1", 0.4, 1.0, 590.0, 5e-6),
         ("MB6S", "2", "3", 0.4, 1.0, 590.0, 5e-6),
     ];
@@ -180,7 +209,7 @@ fn fitted_diodes_meet_their_tables() {
         let mut c = build();
         is(&mut c, "I1", "a", amps);
         let v = dc_op(&c).unwrap().voltage("a").unwrap();
-        assert!(v > 0.4 && v <= vf, "{name} {a}-{k}: VF {v} at {amps} A (table {vf} max)");
+        assert!(v > 0.2 && v <= vf, "{name} {a}-{k}: VF {v} at {amps} A (table {vf} max)");
         let mut c = build();
         vs(&mut c, "VR", "a", -vr);
         let i = dc_op(&c).unwrap().element("VR").unwrap().current.abs();
@@ -188,17 +217,20 @@ fn fitted_diodes_meet_their_tables() {
     }
 }
 
-/// Every BZT52C: its nominal voltage at the test current, and forward the table's 0.9 V or less at 10 mA.
+/// Every zener of the BZT52C, BZT52C…S and BZX84C tables: its nominal voltage at the test current, and forward the table's 0.9 V or
+/// less at 10 mA.
 #[test]
 fn fitted_zeners_hold_their_voltage() {
     let mut n = 0;
-    for p in part_lib::fitfam::bundled_parts().iter().filter(|p| p.name.starts_with("BZT52C")) {
-        let nominal: f64 = p.name[6..].replace('V', ".").parse().unwrap();
-        let izt = if (27.0..=39.0).contains(&nominal) { 2e-3 } else { 5e-3 };
+    for p in part_lib::fitfam::bundled_parts() {
+        let Some(code) = p.name.strip_prefix("BZT52C").or_else(|| p.name.strip_prefix("BZX84C")) else { continue };
+        let nominal: f64 = code.trim_end_matches('S').replace('V', ".").parse().unwrap();
+        let izt = if nominal >= 27.0 && (p.name.starts_with("BZX84C") || nominal < 40.0) { 2e-3 } else { 5e-3 };
+        let sim = &p.sim.as_ref().unwrap().pins;
         let at = |amps: f64| {
             let mut c = Circuit::new();
             is(&mut c, "I1", "k", amps);
-            place(&mut c, p, "D1", &[("A", "0"), ("K", "k")]);
+            place(&mut c, p, "D1", &[(sim[0].as_str(), "0"), (sim[1].as_str(), "k")]);
             dc_op(&c).unwrap().voltage("k").unwrap()
         };
         let v = at(izt);
@@ -207,7 +239,37 @@ fn fitted_zeners_hold_their_voltage() {
         assert!(vf > 0.5 && vf < 0.91, "{}: VF {vf}", p.name);
         n += 1;
     }
-    assert_eq!(n, 34);
+    assert_eq!(n, 34 + 31 + 37);
+}
+
+/// Every SMF TVS: little current at its stand-off voltage, the table's VBR or a little more at the test current, and the clamping
+/// voltage or less at the peak pulse current.
+#[test]
+fn fitted_smf_diodes_clamp_like_their_table() {
+    let mut n = 0;
+    for p in part_lib::fitfam::bundled_parts().iter().filter(|p| p.name.starts_with("SMF")) {
+        let rows = &p.ratings.as_ref().unwrap().rows;
+        let nums = |row: usize, cond: bool| -> f64 {
+            let s = if cond { rows[row].condition.clone() } else { rows[row].value.clone() };
+            s.split(|c: char| !(c.is_ascii_digit() || c == '.')).find(|t| t.parse::<f64>().is_ok()).unwrap().parse().unwrap()
+        };
+        let (vrwm, ir, vbr, it, vc, ipp) = (nums(0, false), nums(0, true) * 1e-6, nums(1, false), nums(1, true) * 1e-3, nums(2, false), nums(2, true));
+        let at = |amps: f64| {
+            let mut c = Circuit::new();
+            is(&mut c, "I1", "k", amps);
+            place(&mut c, p, "D1", &[("A", "0"), ("K", "k")]);
+            dc_op(&c).unwrap().voltage("k").unwrap()
+        };
+        let (b, k) = (at(it), at(ipp));
+        assert!((b / vbr - 1.0).abs() < 0.02 && k > b && k <= vc * 1.01, "{}: {b} V at {it} A (table {vbr}), {k} V at {ipp} A (table {vc})", p.name);
+        let mut c = Circuit::new();
+        vs(&mut c, "VR", "k", vrwm);
+        place(&mut c, p, "D1", &[("A", "0"), ("K", "k")]);
+        let i = dc_op(&c).unwrap().element("VR").unwrap().current.abs();
+        assert!(i <= ir * 1.05, "{}: {i} A at {vrwm} V (table {ir} max)", p.name);
+        n += 1;
+    }
+    assert_eq!(n, 32);
 }
 
 /// The bridge made of one part rectifies: 12 V either way round gives about 12 V less two drops on the load.

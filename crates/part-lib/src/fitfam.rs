@@ -89,6 +89,18 @@ const FILES: &[(&str, &str, &str)] = &[
     ("bc807", include_str!("../fitfams/bc807.fam.json"), include_str!("../fitfams/bc807.parts.json")),
     ("transistors", include_str!("../fitfams/transistors.fam.json"), include_str!("../fitfams/transistors.parts.json")),
     ("mosfets", include_str!("../fitfams/mosfets.fam.json"), include_str!("../fitfams/mosfets.parts.json")),
+    ("bzt52cs", include_str!("../fitfams/bzt52cs.fam.json"), include_str!("../fitfams/bzt52cs.parts.json")),
+    ("bzx84c", include_str!("../fitfams/bzx84c.fam.json"), include_str!("../fitfams/bzx84c.parts.json")),
+    ("smf", include_str!("../fitfams/smf.fam.json"), include_str!("../fitfams/smf.parts.json")),
+    ("b5x0c", include_str!("../fitfams/b5x0c.fam.json"), include_str!("../fitfams/b5x0c.parts.json")),
+    ("schottky_small", include_str!("../fitfams/schottky_small.fam.json"), include_str!("../fitfams/schottky_small.parts.json")),
+    ("rectifiers_rs1", include_str!("../fitfams/rectifiers_rs1.fam.json"), include_str!("../fitfams/rectifiers_rs1.parts.json")),
+    ("rectifiers_s2", include_str!("../fitfams/rectifiers_s2.fam.json"), include_str!("../fitfams/rectifiers_s2.parts.json")),
+    ("bridge_mb10s", include_str!("../fitfams/bridge_mb10s.fam.json"), include_str!("../fitfams/bridge_mb10s.parts.json")),
+    ("bcp56", include_str!("../fitfams/bcp56.fam.json"), include_str!("../fitfams/bcp56.parts.json")),
+    ("bcp53", include_str!("../fitfams/bcp53.fam.json"), include_str!("../fitfams/bcp53.parts.json")),
+    ("ss8050", include_str!("../fitfams/ss8050.fam.json"), include_str!("../fitfams/ss8050.parts.json")),
+    ("mosfets2", include_str!("../fitfams/mosfets2.fam.json"), include_str!("../fitfams/mosfets2.parts.json")),
 ];
 
 /// The variants of a readings file, and its family's row.

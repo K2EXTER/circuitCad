@@ -1,0 +1,389 @@
+[
+  {
+    "name": "BCP53",
+    "category": "トランジスタ",
+    "description": "中くらいの電力の PNP トランジスタ −80 V −1.5 A、hFE 40〜250 (SOT-223、ピン1=B 2・タブ=C 3=E)。タブの銅箔で熱を逃がせて 1.5 W まで。モーター・ソレノイド・リニア電源・オーディオの出力に。BCP56 が相手 (コンプリメンタリ)。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bcp53t1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -3.15,
+          "y": 2.3,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -3.15,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -3.15,
+          "y": -2.3,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 3.15,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 3.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-223",
+    "height": 1.8,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "BCP53",
+      "text": ".model BCP53 PNP(IS=2.793e-12 BF=113.4 NF=1.045 VAF=100 IKF=17.72 ISE=1.086e-124 NE=1.366 BR=50 RB=0.8436 RE=0.1288 RC=0.1749 CJE=1.02e-10 VJE=0.9 MJE=0.43 CJC=2.418e-11 VJC=0.5 MJC=0.47 TF=3.183e-09)",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BCP53 シリーズ データシート (BCP53T1/D Rev. 15, 2025-11)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 2 (hFE の電流による変化)・図 1・5・7 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 40〜250 (150 mA、2 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 10・11 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の typ 50 MHz から TF を決めました。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BCP53 シリーズ データシート (BCP53T1/D Rev. 15, 2025-11)"
+      }
+    },
+    "ratings": {
+      "v_max": 80.0,
+      "i_max": 1.5,
+      "p_max": 1.5,
+      "t_max": 150.0,
+      "theta_ja": 83.3,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "40〜250",
+          "condition": "IC = −150 mA、VCE = −2 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "−100 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.5 V (最大)",
+          "condition": "IC = −500 mA、IB = −50 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "83.3 ℃/W",
+          "condition": "コレクタに 6 cm² の銅箔"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  },
+  {
+    "name": "BCP53-10",
+    "category": "トランジスタ",
+    "description": "中くらいの電力の PNP トランジスタ −80 V −1.5 A、hFE 63〜160 (SOT-223、ピン1=B 2・タブ=C 3=E)。タブの銅箔で熱を逃がせて 1.5 W まで。モーター・ソレノイド・リニア電源・オーディオの出力に。BCP56 が相手 (コンプリメンタリ)。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bcp53t1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -3.15,
+          "y": 2.3,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -3.15,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -3.15,
+          "y": -2.3,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 3.15,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 3.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-223",
+    "height": 1.8,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "BCP53-10",
+      "text": ".model BCP53-10 PNP(IS=2.767e-12 BF=130.4 NF=1.044 VAF=100 IKF=1.006 ISE=8.278e-14 NE=1.200 BR=50 RB=0.9551 RE=0.11 RC=0.1842 CJE=1.048e-10 VJE=1 MJE=0.43 CJC=2.369e-11 VJC=0.7 MJC=0.5 TF=3.183e-09)",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BCP53 シリーズ データシート (BCP53T1/D Rev. 15, 2025-11)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 3 (hFE の電流による変化)・図 1・5・7 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 63〜160 (150 mA、2 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 10・11 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の typ 50 MHz から TF を決めました。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BCP53 シリーズ データシート (BCP53T1/D Rev. 15, 2025-11)"
+      }
+    },
+    "ratings": {
+      "v_max": 80.0,
+      "i_max": 1.5,
+      "p_max": 1.5,
+      "t_max": 150.0,
+      "theta_ja": 83.3,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "63〜160",
+          "condition": "IC = −150 mA、VCE = −2 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "−100 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.5 V (最大)",
+          "condition": "IC = −500 mA、IB = −50 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "83.3 ℃/W",
+          "condition": "コレクタに 6 cm² の銅箔"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  },
+  {
+    "name": "BCP53-16",
+    "category": "トランジスタ",
+    "description": "中くらいの電力の PNP トランジスタ −80 V −1.5 A、hFE 100〜250 (SOT-223、ピン1=B 2・タブ=C 3=E)。タブの銅箔で熱を逃がせて 1.5 W まで。モーター・ソレノイド・リニア電源・オーディオの出力に。BCP56 が相手 (コンプリメンタリ)。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bcp53t1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -3.15,
+          "y": 2.3,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -3.15,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -3.15,
+          "y": -2.3,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 3.15,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 3.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-223",
+    "height": 1.8,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "BCP53-16",
+      "text": ".model BCP53-16 PNP(IS=1.352e-13 BF=200.2 NF=1.043 VAF=100 IKF=0.8409 ISE=4.958e-13 NE=1.585 BR=50 RB=0.8669 RE=0.08329 RC=0.2104 CJE=9.141e-11 VJE=1 MJE=0.45 CJC=2.902e-11 VJC=0.1 MJC=0.36 TF=3.183e-09)",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BCP53 シリーズ データシート (BCP53T1/D Rev. 15, 2025-11)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 4 (hFE の電流による変化)・図 1・6・8 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 100〜250 (150 mA、2 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 10・11 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の typ 50 MHz から TF を決めました。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BCP53 シリーズ データシート (BCP53T1/D Rev. 15, 2025-11)"
+      }
+    },
+    "ratings": {
+      "v_max": 80.0,
+      "i_max": 1.5,
+      "p_max": 1.5,
+      "t_max": 150.0,
+      "theta_ja": 83.3,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "100〜250",
+          "condition": "IC = −150 mA、VCE = −2 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "−100 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.5 V (最大)",
+          "condition": "IC = −500 mA、IB = −50 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "83.3 ℃/W",
+          "condition": "コレクタに 6 cm² の銅箔"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  }
+]

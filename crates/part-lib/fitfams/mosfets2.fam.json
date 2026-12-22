@@ -1,0 +1,148 @@
+{
+  "base": {
+    "fit": {
+      "kind": "mos",
+      "read": "2026-12-22"
+    },
+    "part": {
+      "category": "MOSFET",
+      "prefix": "Q",
+      "footprint_name": "SOT-23_MOS",
+      "height": 1.11,
+      "pins": [{"number": "1", "name": "G", "side": "left"}, {"number": "3", "name": "D", "side": "top"}, {"number": "2", "name": "S", "side": "bottom"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": -0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+          {"pin": "2", "x": 0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+          {"pin": "3", "x": 0.0, "y": 0.95, "shape": "rect", "w": 0.9, "h": 0.8}
+        ]
+      },
+      "sim": {"kind": "subckt", "element": "M", "pins": ["3", "1", "2"]},
+      "ratings": {"t_max": 150.0}
+    }
+  },
+  "variants": [
+    {
+      "fit": {
+        "name": "AO3402",
+        "pch": false,
+        "source": "Alpha & Omega AO3402 データシート (Rev. 6.1, 2023-12)",
+        "url": "https://www.aosmd.com/sites/default/files/res/datasheets/AO3402.pdf",
+        "vth": [1.0, 0.00025],
+        "rds": [[10.0, 4.0, 0.043], [4.5, 3.0, 0.047], [2.5, 2.0, 0.06]],
+        "body_diode": {"at": "図 6 (ボディダイオードの順方向) の 25 °C", "points": [[0.0208, 0.5839], [0.1625, 0.6502], [2.045, 0.7881], [5.104, 0.857], [9.182, 0.914]]},
+        "caps": {"ciss": 2.35e-10, "coss": 3.5e-11, "crss": 1.8e-11},
+        "gfs": [14.0, 5.0, 3.6]
+      },
+      "part": {
+        "glyph": "nmos",
+        "description": "N チャネル MOSFET 30 V 4 A (SOT-23、ピン1=G 2=S 3=D)。AO3400A よりゲートの容量が小さく (235 pF)、速く切り替えられる。ゲート 2.5 V でオン。データシート (Alpha & Omega) の代表特性から作った等価モデル",
+        "ratings": {
+          "v_max": 30.0,
+          "i_max": 4.0,
+          "p_max": 1.4,
+          "theta_ja": 125.0,
+          "rows": [
+            {"name": "しきい値電圧 VGS(th)", "value": "0.5〜1.5 V (代表 1.0 V)", "condition": "ID = 250 µA"},
+            {"name": "オン抵抗 RDS(on)", "value": "0.052 Ω (最大)、0.043 Ω (代表)", "condition": "VGS = 10 V、ID = 4 A"},
+            {"name": "オン抵抗 RDS(on)", "value": "0.065 Ω (最大)、0.047 Ω (代表)", "condition": "VGS = 4.5 V、ID = 3 A"},
+            {"name": "オン抵抗 RDS(on)", "value": "0.085 Ω (最大)、0.060 Ω (代表)", "condition": "VGS = 2.5 V、ID = 2 A"},
+            {"name": "ゲート・ソース間電圧", "value": "±12 V (最大)"}
+          ]
+        }
+      }
+    },
+    {
+      "fit": {
+        "name": "AO3414",
+        "pch": false,
+        "source": "Alpha & Omega AO3414 データシート (Rev. 7.1, 2024-03)",
+        "url": "https://www.aosmd.com/sites/default/files/res/datasheets/AO3414.pdf",
+        "vth": [0.7, 0.00025],
+        "rds": [[4.5, 3.0, 0.051], [2.5, 2.8, 0.058], [1.8, 2.5, 0.068]],
+        "body_diode": {"at": "図 6 (ボディダイオードの順方向) の 25 °C", "points": [[0.0206, 0.4922], [0.1798, 0.5717], [1.018, 0.6918], [2.415, 0.7995], [6.1, 0.9488]]},
+        "caps": {"ciss": 2.6e-10, "coss": 4.8e-11, "crss": 2.7e-11},
+        "gfs": [11.0, 5.0, 3.0]
+      },
+      "part": {
+        "glyph": "nmos",
+        "description": "N チャネル MOSFET 20 V 3 A (SOT-23、ピン1=G 2=S 3=D)。ゲート 1.8 V からオン。電池 1 本や 1.8 V のロジックで動かす所に。データシート (Alpha & Omega) の代表特性から作った等価モデル",
+        "ratings": {
+          "v_max": 20.0,
+          "i_max": 3.0,
+          "p_max": 1.4,
+          "theta_ja": 125.0,
+          "rows": [
+            {"name": "しきい値電圧 VGS(th)", "value": "0.4〜1.0 V (代表 0.7 V)", "condition": "ID = 250 µA"},
+            {"name": "オン抵抗 RDS(on)", "value": "0.062 Ω (最大)、0.051 Ω (代表)", "condition": "VGS = 4.5 V、ID = 3 A"},
+            {"name": "オン抵抗 RDS(on)", "value": "0.070 Ω (最大)、0.058 Ω (代表)", "condition": "VGS = 2.5 V、ID = 2.8 A"},
+            {"name": "オン抵抗 RDS(on)", "value": "0.085 Ω (最大)、0.068 Ω (代表)", "condition": "VGS = 1.8 V、ID = 2.5 A"},
+            {"name": "ゲート・ソース間電圧", "value": "±8 V (最大)"}
+          ]
+        }
+      }
+    },
+    {
+      "fit": {
+        "name": "AO3416",
+        "pch": false,
+        "source": "Alpha & Omega AO3416 データシート (Rev. 5.1, 2023-12)",
+        "url": "https://www.aosmd.com/sites/default/files/res/datasheets/AO3416.pdf",
+        "vth": [0.7, 0.00025],
+        "rds": [[4.5, 6.5, 0.016], [2.5, 5.5, 0.018], [1.8, 5.0, 0.021]],
+        "body_diode": {"at": "図 6 (ボディダイオードの順方向) の 25 °C", "points": [[0.0305, 0.4997], [0.3053, 0.5723], [1.246, 0.6379], [3.051, 0.7054], [7.12, 0.8036]]},
+        "caps": {"ciss": 1.295e-09, "coss": 1.6e-10, "crss": 8.7e-11},
+        "gfs": [50.0, 5.0, 6.5],
+        "remarks": ["the gate has a 1.8 kohm internal resistor (Rg) with its ESD protection: the real part switches in about 0.3 to 4 us; not in the model"]
+      },
+      "part": {
+        "glyph": "nmos",
+        "description": "N チャネル MOSFET 20 V 6.5 A (SOT-23、ピン1=G 2=S 3=D)。ゲート 1.8 V からオンで、オン抵抗がとても小さい (16 mΩ)。静電気の保護入り。ゲートの中に 1.8 kΩ があるので切り替えは遅い (数 µs)。電池の電源の入り切りに。データシート (Alpha & Omega) の代表特性から作った等価モデル",
+        "ratings": {
+          "v_max": 20.0,
+          "i_max": 6.5,
+          "p_max": 1.4,
+          "theta_ja": 125.0,
+          "rows": [
+            {"name": "しきい値電圧 VGS(th)", "value": "0.4〜1.1 V (代表 0.7 V)", "condition": "ID = 250 µA"},
+            {"name": "オン抵抗 RDS(on)", "value": "0.022 Ω (最大)、0.016 Ω (代表)", "condition": "VGS = 4.5 V、ID = 6.5 A"},
+            {"name": "オン抵抗 RDS(on)", "value": "0.026 Ω (最大)、0.018 Ω (代表)", "condition": "VGS = 2.5 V、ID = 5.5 A"},
+            {"name": "オン抵抗 RDS(on)", "value": "0.034 Ω (最大)、0.021 Ω (代表)", "condition": "VGS = 1.8 V、ID = 5 A"},
+            {"name": "ゲート・ソース間電圧", "value": "±8 V (最大)"}
+          ]
+        }
+      }
+    },
+    {
+      "fit": {
+        "name": "DMG2301L",
+        "pch": true,
+        "source": "Diodes Inc. DMG2301L データシート (DS37540 Rev. 4-2, 2021-06)",
+        "url": "https://www.diodes.com/assets/Datasheets/DMG2301L.pdf",
+        "vth_range": [0.4, 1.2, 0.00025],
+        "transfer": {"at": "図 2 (伝達特性、VDS = −5 V) の 25 °C", "vds": 5.0, "points": [[1.2, 0.3342], [1.4, 0.9809], [1.6, 1.915], [2.0, 4.1734], [2.5, 7.2222]]},
+        "rds": [[4.5, 2.8, 0.083], [2.5, 2.0, 0.123]],
+        "body_diode": {"at": "図 9 (ボディダイオードの順方向) の 25 °C", "points": [[0.2, 0.6209], [0.5, 0.7011], [1.0, 0.7741], [3.0, 0.8919], [8.0, 1.0468]], "n_max": 2.0},
+        "caps": {"ciss": 4.76e-10, "coss": 5.3e-11, "crss": 4.5e-11},
+        "remarks": ["rds: no typ in the table: Figure 3 at 2.8 A and 2 A, by eye"]
+      },
+      "part": {
+        "glyph": "pmos",
+        "description": "P チャネル MOSFET −20 V −3 A (SOT-23、ピン1=G 2=S 3=D)。SI2301 と同じ役目。ゲート −2.5 V でオン。3.3 V・5 V の電源側のスイッチに。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+        "ratings": {
+          "v_max": 20.0,
+          "i_max": 3.0,
+          "p_max": 1.5,
+          "theta_ja": 83.0,
+          "rows": [
+            {"name": "しきい値電圧 VGS(th)", "value": "−0.4〜−1.2 V", "condition": "ID = −250 µA"},
+            {"name": "オン抵抗 RDS(on)", "value": "0.120 Ω (最大)", "condition": "VGS = −4.5 V、ID = −2.8 A"},
+            {"name": "オン抵抗 RDS(on)", "value": "0.150 Ω (最大)", "condition": "VGS = −2.5 V、ID = −2 A"},
+            {"name": "ゲート・ソース間電圧", "value": "±8 V (最大)"}
+          ]
+        }
+      }
+    }
+  ]
+}

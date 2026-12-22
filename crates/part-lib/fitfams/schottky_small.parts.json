@@ -1,0 +1,721 @@
+[
+  {
+    "name": "1N5819HW",
+    "category": "ショットキー",
+    "description": "面実装のショットキーバリアダイオード 40 V 1 A (SOD-123、帯の側がカソード K)。1N5819・B5819W の面実装版で、SS14 より小さい。電池や USB の電源の逆流防止・小さい DC-DC の還流に。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30217.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.65,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.91,
+          "h": 1.22,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.65,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.91,
+          "h": 1.22,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-123",
+    "height": 1.35,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "1N5819HW",
+      "text": ".model 1N5819HW D(IS=3.139e-06 N=1.019 RS=0.1036 BV=40 IBV=0.001 EG=0.608 XTI=2 CJO=1.143e-10 VJ=1.2 M=0.53)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. 1N5819HW データシート (DS30217 Rev. 23-2, 2026-10)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 1 (順方向の代表特性) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 3 (容量)。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 40 V (IR = 1 mA)。",
+        "温度: 同じ図の 100 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.2〜1.5 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. 1N5819HW データシート (DS30217 Rev. 23-2, 2026-10)"
+      }
+    },
+    "ratings": {
+      "v_max": 40.0,
+      "i_max": 1.0,
+      "p_max": 0.55,
+      "t_max": 150.0,
+      "theta_ja": 225.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.45 V (最大)",
+          "condition": "IF = 1 A (0.1 A で 0.32 V、3 A で 0.75 V)"
+        },
+        {
+          "name": "容量 CT",
+          "value": "60 pF (最大)、50 pF (代表)",
+          "condition": "VR = 4 V"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "25 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "SL"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  },
+  {
+    "name": "BAT54S",
+    "category": "ショットキー",
+    "description": "小信号ショットキーダイオード 2 個の直列 30 V 200 mA (SOT-23)。ピン 3 (中点) に信号、1 を GND、2 を電源につなぐと、入力の電圧を電源と GND の間に抑える (BAV99 より低い電圧で効く)。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bat54slt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "MID",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "K",
+        "side": "top"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BAT54S",
+      "text": ".subckt BAT54S p1 p2 p3\nD1 p1 p3 DE\nD2 p3 p2 DE\n.model DE D(IS=2.452e-08 N=1.022 RS=0.5745 BV=30 IBV=1e-05 EG=0.672 XTI=2 CJO=1.603e-11 VJ=0.3 M=0.43)\n.ends BAT54S",
+      "pins": [
+        "1",
+        "2",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BAT54SL データシート (BAT54SLT1/D Rev. 18, 2021-05)。データシートとの比べは docs/models/fitted_families.md。",
+        "中は2 個のダイオードの直列 (ピン 1 → 3 → 2)です。データシートの値は 1 個あたりで、2 個は同じモデル (個体差なし、互いの熱も入りません)。",
+        "順方向: 図 2 (順方向電圧) の 25 °C を読んだ 5 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 4 (容量)。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 30 V (IR = 10 µA)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.2〜1.6 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BAT54SL データシート (BAT54SLT1/D Rev. 18, 2021-05)"
+      }
+    },
+    "ratings": {
+      "v_max": 30.0,
+      "i_max": 0.2,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "逆電圧",
+          "value": "30 V (最大)"
+        },
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.40 V (最大)、0.35 V (代表)",
+          "condition": "IF = 10 mA (100 mA で 0.8 V)"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "2 µA (最大)",
+          "condition": "VR = 25 V"
+        },
+        {
+          "name": "容量 CT",
+          "value": "10 pF (最大)、7.6 pF (代表)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "捺印",
+          "value": "LD3"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BAT54C",
+    "category": "ショットキー",
+    "description": "小信号ショットキーダイオード 2 個、カソード共通 30 V 200 mA (SOT-23、ピン1・2=A 3=K)。電池と外部電源のように、2 つの電源の高い方を小さい落ちで取る所に。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bat54clt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A1",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "A2",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BAT54C",
+      "text": ".subckt BAT54C p1 p2 p3\nD1 p1 p3 DE\nD2 p2 p3 DE\n.model DE D(IS=2.452e-08 N=1.022 RS=0.5745 BV=30 IBV=1e-05 EG=0.672 XTI=2 CJO=1.603e-11 VJ=0.3 M=0.43)\n.ends BAT54C",
+      "pins": [
+        "1",
+        "2",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BAT54CL データシート (BAT54CLT1/D)。データシートとの比べは docs/models/fitted_families.md。",
+        "中はカソードが共通の 2 個 (ピン 1・2 から 3 へ)です。データシートの値は 1 個あたりで、2 個は同じモデル (個体差なし、互いの熱も入りません)。",
+        "順方向: 図 2 (順方向電圧) の 25 °C を読んだ 5 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 4 (容量)。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 30 V (IR = 10 µA)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.2〜1.6 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BAT54CL データシート (BAT54CLT1/D)"
+      }
+    },
+    "ratings": {
+      "v_max": 30.0,
+      "i_max": 0.2,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "逆電圧",
+          "value": "30 V (最大)"
+        },
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.40 V (最大)、0.35 V (代表)",
+          "condition": "IF = 10 mA (100 mA で 0.8 V)"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "2 µA (最大)",
+          "condition": "VR = 25 V"
+        },
+        {
+          "name": "容量 CT",
+          "value": "10 pF (最大)、7.6 pF (代表)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "捺印",
+          "value": "5C"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BAT54A",
+    "category": "ショットキー",
+    "description": "小信号ショットキーダイオード 2 個、アノード共通 30 V 200 mA (SOT-23、ピン1・2=K 3=A)。2 つの信号のどちらかが Low なら Low にする所に。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bat54alt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "3",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "1",
+        "name": "K1",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "K2",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BAT54A",
+      "text": ".subckt BAT54A p1 p2 p3\nD1 p3 p1 DE\nD2 p3 p2 DE\n.model DE D(IS=2.452e-08 N=1.022 RS=0.5745 BV=30 IBV=1e-05 EG=0.672 XTI=2 CJO=1.603e-11 VJ=0.3 M=0.43)\n.ends BAT54A",
+      "pins": [
+        "1",
+        "2",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BAT54AL データシート (BAT54ALT1/D)。データシートとの比べは docs/models/fitted_families.md。",
+        "中はアノードが共通の 2 個 (ピン 3 から 1・2 へ)です。データシートの値は 1 個あたりで、2 個は同じモデル (個体差なし、互いの熱も入りません)。",
+        "順方向: 図 2 (順方向電圧) の 25 °C を読んだ 5 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 4 (容量)。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 30 V (IR = 10 µA)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.2〜1.6 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BAT54AL データシート (BAT54ALT1/D)"
+      }
+    },
+    "ratings": {
+      "v_max": 30.0,
+      "i_max": 0.2,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "逆電圧",
+          "value": "30 V (最大)"
+        },
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.40 V (最大)、0.35 V (代表)",
+          "condition": "IF = 10 mA (100 mA で 0.8 V)"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "2 µA (最大)",
+          "condition": "VR = 25 V"
+        },
+        {
+          "name": "容量 CT",
+          "value": "10 pF (最大)、7.6 pF (代表)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "捺印",
+          "value": "B6"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BAS40",
+    "category": "ショットキー",
+    "description": "小信号ショットキーダイオード 40 V 120 mA (SOT-23、ピン1=A 3=K、ピン2は NC)。漏れと容量が小さい。信号のクランプ・検波に。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bas40lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "BAS40",
+      "text": ".model BAS40 D(IS=1e-08 N=1.111 RS=3.575 BV=40 IBV=1e-05 EG=0.689 XTI=2 CJO=3.599e-12 VJ=0.3 M=0.35)",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BAS40L データシート (BAS40LT1/D Rev. 14, 2026-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 1 (順方向電圧) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 3 (容量)。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 40 V (IR = 10 µA)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.2〜1.5 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BAS40L データシート (BAS40LT1/D Rev. 14, 2026-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 40.0,
+      "i_max": 0.12,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 508.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.38 V (最大)",
+          "condition": "IF = 1 mA (10 mA で 0.5 V、40 mA で 1.0 V)"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 25 V"
+        },
+        {
+          "name": "容量 CT",
+          "value": "5 pF (最大)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "捺印",
+          "value": "B1"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  },
+  {
+    "name": "BAS70",
+    "category": "ショットキー",
+    "description": "小信号ショットキーダイオード 70 V 70 mA (SOT-23、ピン1=A 3=K、ピン2は NC)。BAS40 より耐圧が高く、容量が小さい。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bas70lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "BAS70",
+      "text": ".model BAS70 D(IS=8e-08 N=1.733 RS=12.17 BV=70 IBV=1e-05 EG=0.736 XTI=2 CJO=1.527e-12 VJ=0.2 M=0.32)",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BAS70L データシート (BAS70LT1/D Rev. 13, 2026-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 1 (順方向電圧) の 25 °C を読んだ 6 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 0.08 µA に止めて N・RS を当てはめています。",
+        "接合容量: 図 3 (容量)。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 70 V (IR = 10 µA)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.1〜1.5 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BAS70L データシート (BAS70LT1/D Rev. 13, 2026-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 70.0,
+      "i_max": 0.07,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 508.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.41 V (最大)",
+          "condition": "IF = 1 mA (10 mA で 0.75 V、15 mA で 1.0 V)"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 50 V"
+        },
+        {
+          "name": "容量 CT",
+          "value": "2 pF (最大)",
+          "condition": "VR = 0 V"
+        },
+        {
+          "name": "捺印",
+          "value": "BE"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  }
+]

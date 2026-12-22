@@ -1,0 +1,562 @@
+[
+  {
+    "name": "S2A",
+    "category": "整流ダイオード",
+    "description": "面実装の整流ダイオード 50 V 1.5 A (SMB、帯の側がカソード K)。S1・M7 で電流が足りない電源の整流・逆接続の保護に。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds16004.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 3.88,
+      "pad_len": 1.72,
+      "pad_width": 2.2
+    },
+    "footprint_name": "D_SMB",
+    "height": 2.44,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S2A",
+      "text": ".model S2A D(IS=9.958e-07 N=2.559 RS=0.0182 BV=50 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. S2A/A〜S2M/A データシート (DS16004 Rev. 14-2, 2010-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (順方向の代表特性、25 °C) を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の CT の typ 20 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 50 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. S2A/A〜S2M/A データシート (DS16004 Rev. 14-2, 2010-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 50.0,
+      "i_max": 1.5,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.15 V (最大)",
+          "condition": "IF = 1.5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 50 V、25 ℃ (125 ℃ では 125 µA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "20 ℃/W",
+          "condition": "接合部から端子まで"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S2B",
+    "category": "整流ダイオード",
+    "description": "面実装の整流ダイオード 100 V 1.5 A (SMB、帯の側がカソード K)。S1・M7 で電流が足りない電源の整流・逆接続の保護に。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds16004.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 3.88,
+      "pad_len": 1.72,
+      "pad_width": 2.2
+    },
+    "footprint_name": "D_SMB",
+    "height": 2.44,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S2B",
+      "text": ".model S2B D(IS=9.958e-07 N=2.559 RS=0.0182 BV=100 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. S2A/A〜S2M/A データシート (DS16004 Rev. 14-2, 2010-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (順方向の代表特性、25 °C) を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の CT の typ 20 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 100 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. S2A/A〜S2M/A データシート (DS16004 Rev. 14-2, 2010-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 100.0,
+      "i_max": 1.5,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.15 V (最大)",
+          "condition": "IF = 1.5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 100 V、25 ℃ (125 ℃ では 125 µA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "20 ℃/W",
+          "condition": "接合部から端子まで"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S2D",
+    "category": "整流ダイオード",
+    "description": "面実装の整流ダイオード 200 V 1.5 A (SMB、帯の側がカソード K)。S1・M7 で電流が足りない電源の整流・逆接続の保護に。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds16004.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 3.88,
+      "pad_len": 1.72,
+      "pad_width": 2.2
+    },
+    "footprint_name": "D_SMB",
+    "height": 2.44,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S2D",
+      "text": ".model S2D D(IS=9.958e-07 N=2.559 RS=0.0182 BV=200 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. S2A/A〜S2M/A データシート (DS16004 Rev. 14-2, 2010-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (順方向の代表特性、25 °C) を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の CT の typ 20 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 200 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. S2A/A〜S2M/A データシート (DS16004 Rev. 14-2, 2010-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 200.0,
+      "i_max": 1.5,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.15 V (最大)",
+          "condition": "IF = 1.5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 200 V、25 ℃ (125 ℃ では 125 µA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "20 ℃/W",
+          "condition": "接合部から端子まで"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S2G",
+    "category": "整流ダイオード",
+    "description": "面実装の整流ダイオード 400 V 1.5 A (SMB、帯の側がカソード K)。S1・M7 で電流が足りない電源の整流・逆接続の保護に。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds16004.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 3.88,
+      "pad_len": 1.72,
+      "pad_width": 2.2
+    },
+    "footprint_name": "D_SMB",
+    "height": 2.44,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S2G",
+      "text": ".model S2G D(IS=9.958e-07 N=2.559 RS=0.0182 BV=400 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. S2A/A〜S2M/A データシート (DS16004 Rev. 14-2, 2010-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (順方向の代表特性、25 °C) を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の CT の typ 20 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 400 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. S2A/A〜S2M/A データシート (DS16004 Rev. 14-2, 2010-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 400.0,
+      "i_max": 1.5,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.15 V (最大)",
+          "condition": "IF = 1.5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 400 V、25 ℃ (125 ℃ では 125 µA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "20 ℃/W",
+          "condition": "接合部から端子まで"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S2J",
+    "category": "整流ダイオード",
+    "description": "面実装の整流ダイオード 600 V 1.5 A (SMB、帯の側がカソード K)。S1・M7 で電流が足りない電源の整流・逆接続の保護に。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds16004.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 3.88,
+      "pad_len": 1.72,
+      "pad_width": 2.2
+    },
+    "footprint_name": "D_SMB",
+    "height": 2.44,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S2J",
+      "text": ".model S2J D(IS=9.958e-07 N=2.559 RS=0.0182 BV=600 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. S2A/A〜S2M/A データシート (DS16004 Rev. 14-2, 2010-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (順方向の代表特性、25 °C) を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の CT の typ 20 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 600 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. S2A/A〜S2M/A データシート (DS16004 Rev. 14-2, 2010-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 600.0,
+      "i_max": 1.5,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.15 V (最大)",
+          "condition": "IF = 1.5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 600 V、25 ℃ (125 ℃ では 125 µA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "20 ℃/W",
+          "condition": "接合部から端子まで"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S2K",
+    "category": "整流ダイオード",
+    "description": "面実装の整流ダイオード 800 V 1.5 A (SMB、帯の側がカソード K)。S1・M7 で電流が足りない電源の整流・逆接続の保護に。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds16004.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 3.88,
+      "pad_len": 1.72,
+      "pad_width": 2.2
+    },
+    "footprint_name": "D_SMB",
+    "height": 2.44,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S2K",
+      "text": ".model S2K D(IS=9.958e-07 N=2.559 RS=0.0182 BV=800 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. S2A/A〜S2M/A データシート (DS16004 Rev. 14-2, 2010-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (順方向の代表特性、25 °C) を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の CT の typ 20 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 800 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. S2A/A〜S2M/A データシート (DS16004 Rev. 14-2, 2010-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 800.0,
+      "i_max": 1.5,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.15 V (最大)",
+          "condition": "IF = 1.5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 800 V、25 ℃ (125 ℃ では 125 µA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "20 ℃/W",
+          "condition": "接合部から端子まで"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S2M",
+    "category": "整流ダイオード",
+    "description": "面実装の整流ダイオード 1000 V 1.5 A (SMB、帯の側がカソード K)。S1・M7 で電流が足りない電源の整流・逆接続の保護に。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds16004.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 3.88,
+      "pad_len": 1.72,
+      "pad_width": 2.2
+    },
+    "footprint_name": "D_SMB",
+    "height": 2.44,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S2M",
+      "text": ".model S2M D(IS=9.958e-07 N=2.559 RS=0.0182 BV=1000 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. S2A/A〜S2M/A データシート (DS16004 Rev. 14-2, 2010-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (順方向の代表特性、25 °C) を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の CT の typ 20 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 1000 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. S2A/A〜S2M/A データシート (DS16004 Rev. 14-2, 2010-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 1000.0,
+      "i_max": 1.5,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.15 V (最大)",
+          "condition": "IF = 1.5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 1000 V、25 ℃ (125 ℃ では 125 µA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "20 ℃/W",
+          "condition": "接合部から端子まで"
+        }
+      ]
+    },
+    "glyph": "diode"
+  }
+]

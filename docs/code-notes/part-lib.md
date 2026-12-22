@@ -382,11 +382,12 @@ gspice` にあるときだけ実行され、無ければ何もせず通る)。�
 
 - 1 データシート 1 ファイル `fitfams/<名前>.fam.json`: `family` (部品一覧の 1 行とドラム。無ければ部品ごとに 1 行)・`base` (`fit` = `.fit.json` の欄、`part` = 部品の JSON の欄)・`variants` (`key`・`label`・`vars`・`fit`・`part` の差)。重ね方は `fit::family_specs` と同じ。`wrap` (`series`・`common_cathode`・`common_anode`) は 2 個入りの SOT-23 (BAV99・BAV70・BAW56) に入れる。
 - トランジスタの当てはめはデバッグ版で 1 個 1 秒ほどかかるので、起動時には当てはめない。**読みを直したら `cargo test -p part-lib write_fitted_families -- --ignored`** で `*.parts.json` と `docs/models/fitted_families.md` を書き直す (忘れると `the_models_on_file_are_the_fits_of_the_readings` が落ちる。トランジスタは遅いので、この試験では説明文だけ見る)。
-- 部品は 110 個: BZT52C (34、表だけから)・S1/US1/ES1 (18)・MB2S〜MB6S (3)・スイッチング (6) と BAS19〜21 (3)・BC846〜849 (11)・BC856〜858 (8)・BC817 (3)・BC807 (3)・MMBT… (13)・MOSFET (8)。選んだ順は JLCPCB の基本部品の在庫の多い順と秋月の売れ筋 (`docs/part-coverage.md`)。
+- 1 回目の部品は 110 個: BZT52C (34、表だけから)・S1/US1/ES1 (18)・MB2S〜MB6S (3)・スイッチング (6) と BAS19〜21 (3)・BC846〜849 (11)・BC856〜858 (8)・BC817 (3)・BC807 (3)・MMBT… (13)・MOSFET (8)。選んだ順は JLCPCB の基本部品の在庫の多い順と秋月の売れ筋 (`docs/part-coverage.md`)。
 - 図の読み: `ds trace … fig=N xgrid=LO..HI ygrid=LO..HI strokes` で **格子の線を軸にする**。onsemi の描き直した図は目盛りの字が格子から最大 0.13 桁ずれていて、`x=` / `y=` (目盛りの字) や `ds curves` だと電流を 3 割まで読み違える。3 本の曲線 (高温・25 °C・低温) は真ん中が 25 °C (字の名前は隣の曲線に付くことがある)。飽和電圧は曲線が交わるので、電流ごとに 3 つの中央の値。
 - 当てはめに足した欄 (どれも書かなければ前と同じ): BJT の `sat_ratio` (飽和の図の IC/IB。BC846 は 20)・`hfe_weight` (hFE の重み。40 で hFE のずれが 27 % → 5 % 前後に。始めの点も増やす)、ダイオードの `is_max` (図の傾きが寝すぎた US1 で、漏れが表を超えないように IS を止める)、ボディダイオードの `n_max` (DMG2305UX の図は N = 3.8 で、そのままだと µA の漏れになる)。
 - データシートの中の食い違い: US1A〜US1D は 1 A で図 1.10 V・表の最大 1.0 V (図に合わせ、部品の注記に書いた)。SI2302CDS のボディダイオードは図 0.80 V・表の typ 0.7 V。
 - 表との比べは当てはめと別の物差しで: `sim-core/tests_fitfam.rs` (hFE の範囲・飽和電圧・RDS(on)・VF・漏れ・ツェナー電圧・ブリッジを表の min / max で)。
+- 2 回目 (同じ日に 138 個): BZT52C…S (31)・BZX84C (37、容量も表から)・SMF (32、`kind: tvs` を表から)・B520C〜B560C (5)・1N5819HW と BAT54S/C/A・BAS40・BAS70・RS1 (7)・S2 (7)・MB10S・BCP56・BCP53 (6)・SS8050・SS8550・AO3402・AO3414・AO3416・DMG2301L。BAS70 は `is_max` で漏れを表の 0.1 µA より下に止めたので、VF のずれが最大 64 mV。SS8050 は 0.8 A の VBE(sat) が図 1.25 V・表の最大 1.2 V。BCP56 の図は段 (-10・-16) の区別が無いので 3 つとも同じモデル。DMP2305U は伝達特性の曲線が白抜きの縁で途切れて読めず、入れていない (DMG2305UX がある)。
 - 取れなかったもの: Nexperia は 403 (onsemi・Diodes の版を使った)。MMBTA92 は「ON 電圧」の図が 9 本の破線で読み分けられず入れていない。
 
 ## ピンヘッダ・ソケット・端子台・半固定 (`headers.rs`、2026-12-22)

@@ -1,0 +1,432 @@
+[
+  {
+    "name": "B520C",
+    "category": "ショットキー",
+    "description": "面実装のショットキーバリアダイオード 20 V 5 A (SMC、帯の側がカソード K)。SS52〜SS56 と同じ役目。電源の逆接続の保護・降圧 DC-DC の還流に。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/B520C-B560C.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 6.41,
+      "pad_len": 1.72,
+      "pad_width": 3.2
+    },
+    "footprint_name": "D_SMC",
+    "height": 2.62,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "B520C",
+      "text": ".model B520C D(IS=3.265e-06 N=1.030 RS=0.01926 BV=20 IBV=0.0005 EG=0.562 XTI=2 CJO=1.067e-09 VJ=0.2 M=0.44)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. B520C〜B560C データシート (DS13012 Rev. 19-2, 2026-10)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 1 (B520C〜B540C の順方向の代表特性) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 3 (B520C〜B540C の容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏は繰り返しの最大逆電圧 20 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.8〜0.9 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. B520C〜B560C データシート (DS13012 Rev. 19-2, 2026-10)"
+      }
+    },
+    "ratings": {
+      "v_max": 20.0,
+      "i_max": 5.0,
+      "t_max": 150.0,
+      "theta_ja": 50.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.55 V (最大)、0.475 V (代表)",
+          "condition": "IF = 5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.5 mA (最大)",
+          "condition": "VR = 20 V、25 ℃ (100 ℃ では 20 mA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "100 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "10 ℃/W",
+          "condition": "接合部から端子まで"
+        },
+        {
+          "name": "捺印",
+          "value": "B520C"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  },
+  {
+    "name": "B530C",
+    "category": "ショットキー",
+    "description": "面実装のショットキーバリアダイオード 30 V 5 A (SMC、帯の側がカソード K)。SS52〜SS56 と同じ役目。電源の逆接続の保護・降圧 DC-DC の還流に。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/B520C-B560C.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 6.41,
+      "pad_len": 1.72,
+      "pad_width": 3.2
+    },
+    "footprint_name": "D_SMC",
+    "height": 2.62,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "B530C",
+      "text": ".model B530C D(IS=3.265e-06 N=1.030 RS=0.01926 BV=30 IBV=0.0005 EG=0.562 XTI=2 CJO=1.067e-09 VJ=0.2 M=0.44)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. B520C〜B560C データシート (DS13012 Rev. 19-2, 2026-10)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 1 (B520C〜B540C の順方向の代表特性) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 3 (B520C〜B540C の容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏は繰り返しの最大逆電圧 30 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.8〜0.9 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. B520C〜B560C データシート (DS13012 Rev. 19-2, 2026-10)"
+      }
+    },
+    "ratings": {
+      "v_max": 30.0,
+      "i_max": 5.0,
+      "t_max": 150.0,
+      "theta_ja": 50.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.55 V (最大)、0.475 V (代表)",
+          "condition": "IF = 5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.5 mA (最大)",
+          "condition": "VR = 30 V、25 ℃ (100 ℃ では 20 mA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "100 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "10 ℃/W",
+          "condition": "接合部から端子まで"
+        },
+        {
+          "name": "捺印",
+          "value": "B530C"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  },
+  {
+    "name": "B540C",
+    "category": "ショットキー",
+    "description": "面実装のショットキーバリアダイオード 40 V 5 A (SMC、帯の側がカソード K)。SS52〜SS56 と同じ役目。電源の逆接続の保護・降圧 DC-DC の還流に。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/B520C-B560C.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 6.41,
+      "pad_len": 1.72,
+      "pad_width": 3.2
+    },
+    "footprint_name": "D_SMC",
+    "height": 2.62,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "B540C",
+      "text": ".model B540C D(IS=3.265e-06 N=1.030 RS=0.01926 BV=40 IBV=0.0005 EG=0.562 XTI=2 CJO=1.067e-09 VJ=0.2 M=0.44)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. B520C〜B560C データシート (DS13012 Rev. 19-2, 2026-10)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 1 (B520C〜B540C の順方向の代表特性) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 3 (B520C〜B540C の容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏は繰り返しの最大逆電圧 40 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.8〜0.9 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. B520C〜B560C データシート (DS13012 Rev. 19-2, 2026-10)"
+      }
+    },
+    "ratings": {
+      "v_max": 40.0,
+      "i_max": 5.0,
+      "t_max": 150.0,
+      "theta_ja": 50.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.55 V (最大)、0.475 V (代表)",
+          "condition": "IF = 5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.5 mA (最大)",
+          "condition": "VR = 40 V、25 ℃ (100 ℃ では 20 mA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "100 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "10 ℃/W",
+          "condition": "接合部から端子まで"
+        },
+        {
+          "name": "捺印",
+          "value": "B540C"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  },
+  {
+    "name": "B550C",
+    "category": "ショットキー",
+    "description": "面実装のショットキーバリアダイオード 50 V 5 A (SMC、帯の側がカソード K)。SS52〜SS56 と同じ役目。電源の逆接続の保護・降圧 DC-DC の還流に。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/B520C-B560C.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 6.41,
+      "pad_len": 1.72,
+      "pad_width": 3.2
+    },
+    "footprint_name": "D_SMC",
+    "height": 2.62,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "B550C",
+      "text": ".model B550C D(IS=3.433e-06 N=1.079 RS=0.0342 BV=50 IBV=0.0005 EG=0.507 XTI=2 CJO=8.997e-10 VJ=0.2 M=0.46)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. B520C〜B560C データシート (DS13012 Rev. 19-2, 2026-10)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 4 (B550C・B560C の順方向の代表特性) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 6 (B550C・B560C の容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏は繰り返しの最大逆電圧 50 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.6〜0.7 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. B520C〜B560C データシート (DS13012 Rev. 19-2, 2026-10)"
+      }
+    },
+    "ratings": {
+      "v_max": 50.0,
+      "i_max": 5.0,
+      "t_max": 150.0,
+      "theta_ja": 50.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.70 V (最大)、0.575 V (代表)",
+          "condition": "IF = 5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.5 mA (最大)",
+          "condition": "VR = 50 V、25 ℃ (100 ℃ では 20 mA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "100 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "10 ℃/W",
+          "condition": "接合部から端子まで"
+        },
+        {
+          "name": "捺印",
+          "value": "B550C"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  },
+  {
+    "name": "B560C",
+    "category": "ショットキー",
+    "description": "面実装のショットキーバリアダイオード 60 V 5 A (SMC、帯の側がカソード K)。SS52〜SS56 と同じ役目。電源の逆接続の保護・降圧 DC-DC の還流に。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/B520C-B560C.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 6.41,
+      "pad_len": 1.72,
+      "pad_width": 3.2
+    },
+    "footprint_name": "D_SMC",
+    "height": 2.62,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "B560C",
+      "text": ".model B560C D(IS=3.433e-06 N=1.079 RS=0.0342 BV=60 IBV=0.0005 EG=0.507 XTI=2 CJO=8.997e-10 VJ=0.2 M=0.46)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. B520C〜B560C データシート (DS13012 Rev. 19-2, 2026-10)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 4 (B550C・B560C の順方向の代表特性) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 6 (B550C・B560C の容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏は繰り返しの最大逆電圧 60 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.6〜0.7 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. B520C〜B560C データシート (DS13012 Rev. 19-2, 2026-10)"
+      }
+    },
+    "ratings": {
+      "v_max": 60.0,
+      "i_max": 5.0,
+      "t_max": 150.0,
+      "theta_ja": 50.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.70 V (最大)、0.575 V (代表)",
+          "condition": "IF = 5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.5 mA (最大)",
+          "condition": "VR = 60 V、25 ℃ (100 ℃ では 20 mA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "100 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "10 ℃/W",
+          "condition": "接合部から端子まで"
+        },
+        {
+          "name": "捺印",
+          "value": "B560C"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  }
+]

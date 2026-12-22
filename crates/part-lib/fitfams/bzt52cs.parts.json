@@ -1,0 +1,3505 @@
+[
+  {
+    "name": "BZT52C2V0S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 2 V (1.91〜2.09 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C2V0S",
+      "text": ".subckt BZT52C2V0S a k\nD1 a k BZT52C2V0S_D\n.model BZT52C2V0S_D D(IS=1e-12 N=1.512 RS=0 BV=2 IBV=0.005 NBV=19.34)\n.ends BZT52C2V0S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 2 V を IZT = 5 mA で、降伏の傾き NBV = 19.3、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0957,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "1.91〜2.09 V (中心 2 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "100 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "150 µA (最大)",
+          "condition": "VR = 1.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WY"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C2V4S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 2.4 V (2.2〜2.6 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C2V4S",
+      "text": ".subckt BZT52C2V4S a k\nD1 a k BZT52C2V4S_D\n.model BZT52C2V4S_D D(IS=1e-12 N=1.512 RS=0 BV=2.4 IBV=0.005 NBV=19.34)\n.ends BZT52C2V4S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 2.4 V を IZT = 5 mA で、降伏の傾き NBV = 19.3、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0769,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "2.20〜2.60 V (中心 2.4 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "100 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "50 µA (最大)",
+          "condition": "VR = 1.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WX"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C2V7S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 2.7 V (2.5〜2.9 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C2V7S",
+      "text": ".subckt BZT52C2V7S a k\nD1 a k BZT52C2V7S_D\n.model BZT52C2V7S_D D(IS=1e-12 N=1.512 RS=0 BV=2.7 IBV=0.005 NBV=19.34)\n.ends BZT52C2V7S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 2.7 V を IZT = 5 mA で、降伏の傾き NBV = 19.3、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.069,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "2.5〜2.9 V (中心 2.7 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "100 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "20 µA (最大)",
+          "condition": "VR = 1.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "W1"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C3V0S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 3 V (2.8〜3.2 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C3V0S",
+      "text": ".subckt BZT52C3V0S a k\nD1 a k BZT52C3V0S_D\n.model BZT52C3V0S_D D(IS=1e-12 N=1.512 RS=0 BV=3 IBV=0.005 NBV=18.37)\n.ends BZT52C3V0S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3 V を IZT = 5 mA で、降伏の傾き NBV = 18.4、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0625,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "2.8〜3.2 V (中心 3 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "95 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "10 µA (最大)",
+          "condition": "VR = 1.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "W2"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C3V3S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 3.3 V (3.1〜3.5 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C3V3S",
+      "text": ".subckt BZT52C3V3S a k\nD1 a k BZT52C3V3S_D\n.model BZT52C3V3S_D D(IS=1e-12 N=1.512 RS=0 BV=3.3 IBV=0.005 NBV=18.37)\n.ends BZT52C3V3S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.3 V を IZT = 5 mA で、降伏の傾き NBV = 18.4、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0571,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "3.1〜3.5 V (中心 3.3 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "95 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 1.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "W3"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C3V6S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 3.6 V (3.4〜3.8 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C3V6S",
+      "text": ".subckt BZT52C3V6S a k\nD1 a k BZT52C3V6S_D\n.model BZT52C3V6S_D D(IS=1e-12 N=1.512 RS=0 BV=3.6 IBV=0.005 NBV=17.41)\n.ends BZT52C3V6S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.6 V を IZT = 5 mA で、降伏の傾き NBV = 17.4、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0526,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "3.4〜3.8 V (中心 3.6 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "90 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 1.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "W4"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C3V9S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 3.9 V (3.7〜4.1 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C3V9S",
+      "text": ".subckt BZT52C3V9S a k\nD1 a k BZT52C3V9S_D\n.model BZT52C3V9S_D D(IS=1e-12 N=1.512 RS=0 BV=3.9 IBV=0.005 NBV=17.41)\n.ends BZT52C3V9S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.9 V を IZT = 5 mA で、降伏の傾き NBV = 17.4、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0488,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "3.7〜4.1 V (中心 3.9 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "90 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "3 µA (最大)",
+          "condition": "VR = 1.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "W5"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C4V3S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 4.3 V (4〜4.6 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C4V3S",
+      "text": ".subckt BZT52C4V3S a k\nD1 a k BZT52C4V3S_D\n.model BZT52C4V3S_D D(IS=1e-12 N=1.512 RS=0 BV=4.3 IBV=0.005 NBV=17.41)\n.ends BZT52C4V3S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 4.3 V を IZT = 5 mA で、降伏の傾き NBV = 17.4、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0435,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "4.0〜4.6 V (中心 4.3 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "90 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "3 µA (最大)",
+          "condition": "VR = 1.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "W6"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C4V7S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 4.7 V (4.4〜5 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C4V7S",
+      "text": ".subckt BZT52C4V7S a k\nD1 a k BZT52C4V7S_D\n.model BZT52C4V7S_D D(IS=1e-12 N=1.512 RS=0 BV=4.7 IBV=0.005 NBV=15.47)\n.ends BZT52C4V7S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 4.7 V を IZT = 5 mA で、降伏の傾き NBV = 15.5、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.04,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "4.4〜5.0 V (中心 4.7 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "2 µA (最大)",
+          "condition": "VR = 2.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0.2 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "W7"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C5V1S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 5.1 V (4.8〜5.4 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C5V1S",
+      "text": ".subckt BZT52C5V1S a k\nD1 a k BZT52C5V1S_D\n.model BZT52C5V1S_D D(IS=1e-12 N=1.512 RS=0 BV=5.1 IBV=0.005 NBV=11.6)\n.ends BZT52C5V1S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 5.1 V を IZT = 5 mA で、降伏の傾き NBV = 11.6、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.037,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "4.8〜5.4 V (中心 5.1 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "60 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "480 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 2.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-2.7〜1.2 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "W8"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C5V6S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 5.6 V (5.2〜6 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C5V6S",
+      "text": ".subckt BZT52C5V6S a k\nD1 a k BZT52C5V6S_D\n.model BZT52C5V6S_D D(IS=1e-12 N=1.512 RS=0 BV=5.6 IBV=0.005 NBV=7.736)\n.ends BZT52C5V6S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 5.6 V を IZT = 5 mA で、降伏の傾き NBV = 7.74、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0333,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "5.2〜6.0 V (中心 5.6 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "40 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "400 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "3 µA (最大)",
+          "condition": "VR = 2.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-2.0〜2.5 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "W9"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C6V2S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 6.2 V (5.8〜6.6 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C6V2S",
+      "text": ".subckt BZT52C6V2S a k\nD1 a k BZT52C6V2S_D\n.model BZT52C6V2S_D D(IS=1e-12 N=1.512 RS=0 BV=6.2 IBV=0.005 NBV=1.934)\n.ends BZT52C6V2S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 6.2 V を IZT = 5 mA で、降伏の傾き NBV = 1.93、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0303,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "5.8〜6.6 V (中心 6.2 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "10 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "150 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "2 µA (最大)",
+          "condition": "VR = 4.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.4〜3.7 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WA"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C6V8S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 6.8 V (6.4〜7.2 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C6V8S",
+      "text": ".subckt BZT52C6V8S a k\nD1 a k BZT52C6V8S_D\n.model BZT52C6V8S_D D(IS=1e-12 N=1.512 RS=0 BV=6.8 IBV=0.005 NBV=2.901)\n.ends BZT52C6V8S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 6.8 V を IZT = 5 mA で、降伏の傾き NBV = 2.9、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0278,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "6.4〜7.2 V (中心 6.8 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "15 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "80 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 4.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "1.2〜4.5 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WB"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C7V5S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 7.5 V (7〜7.9 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C7V5S",
+      "text": ".subckt BZT52C7V5S a k\nD1 a k BZT52C7V5S_D\n.model BZT52C7V5S_D D(IS=1e-12 N=1.512 RS=0 BV=7.5 IBV=0.005 NBV=2.901)\n.ends BZT52C7V5S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 7.5 V を IZT = 5 mA で、降伏の傾き NBV = 2.9、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0253,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "7.0〜7.9 V (中心 7.5 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "15 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "80 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.7 µA (最大)",
+          "condition": "VR = 5.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "2.5〜5.3 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WC"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C8V2S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 8.2 V (7.7〜8.7 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C8V2S",
+      "text": ".subckt BZT52C8V2S a k\nD1 a k BZT52C8V2S_D\n.model BZT52C8V2S_D D(IS=1e-12 N=1.512 RS=0 BV=8.2 IBV=0.005 NBV=2.901)\n.ends BZT52C8V2S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 8.2 V を IZT = 5 mA で、降伏の傾き NBV = 2.9、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.023,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "7.7〜8.7 V (中心 8.2 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "15 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "80 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 5.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "3.2〜6.2 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WD"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C9V1S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 9.1 V (8.5〜9.6 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C9V1S",
+      "text": ".subckt BZT52C9V1S a k\nD1 a k BZT52C9V1S_D\n.model BZT52C9V1S_D D(IS=1e-12 N=1.512 RS=0 BV=9.1 IBV=0.005 NBV=2.901)\n.ends BZT52C9V1S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 9.1 V を IZT = 5 mA で、降伏の傾き NBV = 2.9、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0208,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "8.5〜9.6 V (中心 9.1 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "15 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "100 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.2 µA (最大)",
+          "condition": "VR = 6.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "3.8〜7.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WE"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C10S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 10 V (9.4〜10.6 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C10S",
+      "text": ".subckt BZT52C10S a k\nD1 a k BZT52C10S_D\n.model BZT52C10S_D D(IS=1e-12 N=1.512 RS=0 BV=10 IBV=0.005 NBV=3.868)\n.ends BZT52C10S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 10 V を IZT = 5 mA で、降伏の傾き NBV = 3.87、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0189,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "9.4〜10.6 V (中心 10 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "20 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "150 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 7.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "4.5〜8.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WF"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C11S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 11 V (10.4〜11.6 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C11S",
+      "text": ".subckt BZT52C11S a k\nD1 a k BZT52C11S_D\n.model BZT52C11S_D D(IS=1e-12 N=1.512 RS=0 BV=11 IBV=0.005 NBV=3.868)\n.ends BZT52C11S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 11 V を IZT = 5 mA で、降伏の傾き NBV = 3.87、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0172,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "10.4〜11.6 V (中心 11 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "20 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "150 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 8.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "5.4〜9.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WG"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C12S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 12 V (11.4〜12.7 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C12S",
+      "text": ".subckt BZT52C12S a k\nD1 a k BZT52C12S_D\n.model BZT52C12S_D D(IS=1e-12 N=1.512 RS=0 BV=12 IBV=0.005 NBV=4.835)\n.ends BZT52C12S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 12 V を IZT = 5 mA で、降伏の傾き NBV = 4.84、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0157,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "11.4〜12.7 V (中心 12 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "25 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "150 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 8.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "6.0〜10.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WH"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C13S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 13 V (12.4〜14.1 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C13S",
+      "text": ".subckt BZT52C13S a k\nD1 a k BZT52C13S_D\n.model BZT52C13S_D D(IS=1e-12 N=1.512 RS=0 BV=13 IBV=0.005 NBV=5.802)\n.ends BZT52C13S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 13 V を IZT = 5 mA で、降伏の傾き NBV = 5.8、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0142,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "12.4〜14.1 V (中心 13 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "30 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "170 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 8.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "7.0〜11.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WI"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C15S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 15 V (13.8〜15.6 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C15S",
+      "text": ".subckt BZT52C15S a k\nD1 a k BZT52C15S_D\n.model BZT52C15S_D D(IS=1e-12 N=1.512 RS=0 BV=15 IBV=0.005 NBV=5.802)\n.ends BZT52C15S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 15 V を IZT = 5 mA で、降伏の傾き NBV = 5.8、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0128,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "13.8〜15.6 V (中心 15 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "30 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "200 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 10.5 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "9.2〜13.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WJ"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C16S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 16 V (15.3〜17.1 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C16S",
+      "text": ".subckt BZT52C16S a k\nD1 a k BZT52C16S_D\n.model BZT52C16S_D D(IS=1e-12 N=1.512 RS=0 BV=16 IBV=0.005 NBV=7.736)\n.ends BZT52C16S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 16 V を IZT = 5 mA で、降伏の傾き NBV = 7.74、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0117,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "15.3〜17.1 V (中心 16 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "40 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "200 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 11.2 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "10.4 mV/℃ 以上",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WK"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C18S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 18 V (16.8〜19.1 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C18S",
+      "text": ".subckt BZT52C18S a k\nD1 a k BZT52C18S_D\n.model BZT52C18S_D D(IS=1e-12 N=1.512 RS=0 BV=18 IBV=0.005 NBV=8.703)\n.ends BZT52C18S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 18 V を IZT = 5 mA で、降伏の傾き NBV = 8.7、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0105,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "16.8〜19.1 V (中心 18 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "45 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "225 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 12.6 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "12.4 mV/℃ 以上",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WL"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C20S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 20 V (18.8〜21.2 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C20S",
+      "text": ".subckt BZT52C20S a k\nD1 a k BZT52C20S_D\n.model BZT52C20S_D D(IS=1e-12 N=1.302 RS=12.5 BV=19.938 IBV=0.005 NBV=8.22)\n.ends BZT52C20S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 20 V を IZT = 5 mA で、降伏の傾き NBV = 8.22、直列抵抗 12.5 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0094,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "18.8〜21.2 V (中心 20 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "55 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "225 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 14.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "14.4 mV/℃ 以上",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WM"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C22S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 22 V (20.8〜23.3 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C22S",
+      "text": ".subckt BZT52C22S a k\nD1 a k BZT52C22S_D\n.model BZT52C22S_D D(IS=1e-12 N=1.407 RS=6.25 BV=21.969 IBV=0.005 NBV=9.429)\n.ends BZT52C22S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 22 V を IZT = 5 mA で、降伏の傾き NBV = 9.43、直列抵抗 6.25 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0086,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "20.8〜23.3 V (中心 22 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "55 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "250 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 15.4 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "16.4 mV/℃ 以上",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WN"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C24S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 24 V (22.8〜25.6 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C24S",
+      "text": ".subckt BZT52C24S a k\nD1 a k BZT52C24S_D\n.model BZT52C24S_D D(IS=1e-12 N=1.092 RS=25 BV=23.875 IBV=0.005 NBV=8.703)\n.ends BZT52C24S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 24 V を IZT = 5 mA で、降伏の傾き NBV = 8.7、直列抵抗 25 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0078,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "22.8〜25.6 V (中心 24 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "70 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "250 Ω (最大)",
+          "condition": "IZK = 1.0 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 16.8 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "18.4 mV/℃ 以上",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WO"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C27S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 27 V (25.1〜28.9 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C27S",
+      "text": ".subckt BZT52C27S a k\nD1 a k BZT52C27S_D\n.model BZT52C27S_D D(IS=1e-12 N=1.4 RS=6.667 BV=26.987 IBV=0.002 NBV=5.673)\n.ends BZT52C27S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 27 V を IZT = 2 mA で、降伏の傾き NBV = 5.67、直列抵抗 6.67 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0069,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "25.1〜28.9 V (中心 27 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "300 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 18.9 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "21.4 mV/℃ 以上",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WP"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C30S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 30 V (28〜32 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C30S",
+      "text": ".subckt BZT52C30S a k\nD1 a k BZT52C30S_D\n.model BZT52C30S_D D(IS=1e-12 N=1.4 RS=6.667 BV=29.987 IBV=0.002 NBV=5.673)\n.ends BZT52C30S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 30 V を IZT = 2 mA で、降伏の傾き NBV = 5.67、直列抵抗 6.67 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0063,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "28.0〜32.0 V (中心 30 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "300 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 21.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "24.4 mV/℃ 以上",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WQ"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C33S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 33 V (31〜35 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C33S",
+      "text": ".subckt BZT52C33S a k\nD1 a k BZT52C33S_D\n.model BZT52C33S_D D(IS=1e-12 N=1.512 RS=0 BV=33 IBV=0.002 NBV=6.189)\n.ends BZT52C33S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 33 V を IZT = 2 mA で、降伏の傾き NBV = 6.19、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0057,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "31.0〜35.0 V (中心 33 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "325 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 23.1 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "27.4 mV/℃ 以上",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WR"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C36S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 36 V (34〜38 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C36S",
+      "text": ".subckt BZT52C36S a k\nD1 a k BZT52C36S_D\n.model BZT52C36S_D D(IS=1e-12 N=1.456 RS=3.333 BV=35.993 IBV=0.002 NBV=6.705)\n.ends BZT52C36S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 36 V を IZT = 2 mA で、降伏の傾き NBV = 6.7、直列抵抗 3.33 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0053,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "34.0〜38.0 V (中心 36 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "90 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "350 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 25.2 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "30.4 mV/℃ 以上",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WS"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZT52C39S",
+    "category": "ツェナー",
+    "description": "小さい面実装のツェナーダイオード 39 V (37〜41 V) 200 mW (SOD-323、帯の側がカソード K)。BZT52C の小型版。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.1,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZT52C39S",
+      "text": ".subckt BZT52C39S a k\nD1 a k BZT52C39S_D\n.model BZT52C39S_D D(IS=1e-12 N=0.8 RS=42.38 BV=38.915 IBV=0.002 NBV=6.779)\n.ends BZT52C39S",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 39 V を IZT = 2 mA で、降伏の傾き NBV = 6.78、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0049,
+      "p_max": 0.2,
+      "t_max": 150.0,
+      "theta_ja": 625.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "37.0〜41.0 V (中心 39 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "130 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "350 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 27.3 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "33.4 mV/℃ 以上",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "WT"
+        }
+      ]
+    },
+    "glyph": "zener"
+  }
+]

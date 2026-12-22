@@ -1,0 +1,193 @@
+{
+  "family": {
+    "maker": "Diodes Inc.",
+    "series": "RS1A〜RS1M",
+    "kind": "高速の整流ダイオード (1 A)",
+    "size": "SMA",
+    "default": "RS1M",
+    "drum": "逆電圧 VRRM (逆回復 trr)",
+    "drum_tip": "VRRM は逆向きにかけてよい電圧の最大。回路の最大の電圧 (交流なら実効値の 1.41 倍 + 余裕) の 1.5〜2 倍ほどのものを選びます。迷ったら、いちばん高いものでも普通は困りません。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "VRRM (50〜1000 V)",
+    "search": "高速 整流 ダイオード ファストリカバリ FR107 の面実装 RS1M スナバ"
+  },
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-22",
+      "source": "Diodes Inc. RS1A/B〜RS1M/B データシート (DS15002 Rev. 15-2, 2019-02)",
+      "url": "https://www.diodes.com/assets/Datasheets/ds15002.pdf",
+      "is_max": 4e-06,
+      "forward": {"at": "図 2 (順方向の代表特性、25 °C)", "points": [[0.015, 0.6143], [0.05, 0.6964], [0.2, 0.8437], [1, 1.0946], [3, 1.3344], [8, 1.6826]]},
+      "breakdown": {"note": "V(BR) の最小 ${V} V (IR = 5 µA)"},
+      "capacitance": {"at": "表の CT の typ 15 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定", "points": [[4.0, 1.5e-11]]}
+    },
+    "part": {
+      "category": "整流ダイオード",
+      "description": "面実装の高速整流ダイオード ${V} V 1 A、逆回復 ${T} ns (SMA、帯の側がカソード K)。FR101〜FR107 の面実装版。S1 (1.8 µs) より速く、US1 (75 ns) より遅い。数十 kHz までのスイッチング・スナバに。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+      "prefix": "D",
+      "footprint_name": "D_SMA",
+      "height": 2.29,
+      "glyph": "diode",
+      "pins": [{"number": "1", "name": "K", "side": "right"}, {"number": "2", "name": "A", "side": "left"}],
+      "package": {"type": "chip2", "pitch": 4.0, "pad_len": 1.8, "pad_width": 2.0},
+      "sim": {"kind": "model", "element": "D", "pins": ["2", "1"]},
+      "ratings": {"i_max": 1.0, "t_max": 150.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 50,
+      "label": "50 V (trr 150 ns)",
+      "vars": {"V": "50", "T": "150"},
+      "fit": {
+        "name": "RS1A",
+        "breakdown": {"v": 50.0, "i": 5e-06},
+        "recovery": {"trr": 1.5000000000000002e-07, "if": 0.5, "ir": 1.0, "note": "trr の最大 150 ns (IF = 0.5 A、IR = 1 A、0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 50.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.3 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 50 V、25 ℃ (125 ℃ では 200 µA)"},
+            {"name": "逆回復時間 trr", "value": "150 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "20 ℃/W", "condition": "接合部から端子まで"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 100,
+      "label": "100 V (trr 150 ns)",
+      "vars": {"V": "100", "T": "150"},
+      "fit": {
+        "name": "RS1B",
+        "breakdown": {"v": 100.0, "i": 5e-06},
+        "recovery": {"trr": 1.5000000000000002e-07, "if": 0.5, "ir": 1.0, "note": "trr の最大 150 ns (IF = 0.5 A、IR = 1 A、0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 100.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.3 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 100 V、25 ℃ (125 ℃ では 200 µA)"},
+            {"name": "逆回復時間 trr", "value": "150 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "20 ℃/W", "condition": "接合部から端子まで"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 200,
+      "label": "200 V (trr 150 ns)",
+      "vars": {"V": "200", "T": "150"},
+      "fit": {
+        "name": "RS1D",
+        "breakdown": {"v": 200.0, "i": 5e-06},
+        "recovery": {"trr": 1.5000000000000002e-07, "if": 0.5, "ir": 1.0, "note": "trr の最大 150 ns (IF = 0.5 A、IR = 1 A、0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 200.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.3 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 200 V、25 ℃ (125 ℃ では 200 µA)"},
+            {"name": "逆回復時間 trr", "value": "150 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "20 ℃/W", "condition": "接合部から端子まで"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 400,
+      "label": "400 V (trr 150 ns)",
+      "vars": {"V": "400", "T": "150"},
+      "fit": {
+        "name": "RS1G",
+        "breakdown": {"v": 400.0, "i": 5e-06},
+        "recovery": {"trr": 1.5000000000000002e-07, "if": 0.5, "ir": 1.0, "note": "trr の最大 150 ns (IF = 0.5 A、IR = 1 A、0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 400.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.3 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 400 V、25 ℃ (125 ℃ では 200 µA)"},
+            {"name": "逆回復時間 trr", "value": "150 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "20 ℃/W", "condition": "接合部から端子まで"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 600,
+      "label": "600 V (trr 250 ns)",
+      "vars": {"V": "600", "T": "250"},
+      "fit": {
+        "name": "RS1J",
+        "breakdown": {"v": 600.0, "i": 5e-06},
+        "recovery": {"trr": 2.5000000000000004e-07, "if": 0.5, "ir": 1.0, "note": "trr の最大 250 ns (IF = 0.5 A、IR = 1 A、0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 600.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.3 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 600 V、25 ℃ (125 ℃ では 200 µA)"},
+            {"name": "逆回復時間 trr", "value": "250 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "20 ℃/W", "condition": "接合部から端子まで"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 800,
+      "label": "800 V (trr 500 ns)",
+      "vars": {"V": "800", "T": "500"},
+      "fit": {
+        "name": "RS1K",
+        "breakdown": {"v": 800.0, "i": 5e-06},
+        "recovery": {"trr": 5.000000000000001e-07, "if": 0.5, "ir": 1.0, "note": "trr の最大 500 ns (IF = 0.5 A、IR = 1 A、0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 800.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.3 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 800 V、25 ℃ (125 ℃ では 200 µA)"},
+            {"name": "逆回復時間 trr", "value": "500 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "20 ℃/W", "condition": "接合部から端子まで"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 1000,
+      "label": "1000 V (trr 500 ns)",
+      "vars": {"V": "1000", "T": "500"},
+      "fit": {
+        "name": "RS1M",
+        "breakdown": {"v": 1000.0, "i": 5e-06},
+        "recovery": {"trr": 5.000000000000001e-07, "if": 0.5, "ir": 1.0, "note": "trr の最大 500 ns (IF = 0.5 A、IR = 1 A、0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 1000.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.3 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 1000 V、25 ℃ (125 ℃ では 200 µA)"},
+            {"name": "逆回復時間 trr", "value": "500 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "20 ℃/W", "condition": "接合部から端子まで"}
+          ]
+        }
+      }
+    }
+  ]
+}

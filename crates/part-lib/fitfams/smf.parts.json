@@ -1,0 +1,3586 @@
+[
+  {
+    "name": "SMF5V0A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。5 V までの線をサージ・静電気から守る: 6.40 V (10 mA) を超えると降伏して、21.7 A のサージを 9.2 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF5V0A",
+      "text": ".subckt SMF5V0A a k\nD1 a k SMF5V0A_D\n.model SMF5V0A_D D(IS=1e-12 N=1 RS=0.06382 BV=6.4 IBV=0.01 NBV=7.125 CJO=1.12e-09 VJ=0.7 M=0.33)\n.ends SMF5V0A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 6.4 V、IT = 10 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.0638 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 5.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "5 V",
+          "condition": "漏れ電流 5 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "6.40〜7.1 V",
+          "condition": "IT = 10 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "9.2 V (最大)",
+          "condition": "IPP = 21.7 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "1120 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "AE"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF6V0A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。6 V までの線をサージ・静電気から守る: 6.67 V (10 mA) を超えると降伏して、19.4 A のサージを 10.3 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF6V0A",
+      "text": ".subckt SMF6V0A a k\nD1 a k SMF6V0A_D\n.model SMF6V0A_D D(IS=1e-12 N=1 RS=0.1432 BV=6.67 IBV=0.01 NBV=4.354 CJO=1.063e-09 VJ=0.7 M=0.33)\n.ends SMF6V0A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 6.67 V、IT = 10 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.143 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 6.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "6 V",
+          "condition": "漏れ電流 26 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "6.67〜7.4 V",
+          "condition": "IT = 10 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "10.3 V (最大)",
+          "condition": "IPP = 19.4 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "1063 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "AG"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF6V5A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。6.5 V までの線をサージ・静電気から守る: 7.22 V (10 mA) を超えると降伏して、17.9 A のサージを 11.2 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF6V5A",
+      "text": ".subckt SMF6V5A a k\nD1 a k SMF6V5A_D\n.model SMF6V5A_D D(IS=1e-12 N=1 RS=0.1739 BV=7.22 IBV=0.01 NBV=4.482 CJO=9.38e-10 VJ=0.7 M=0.33)\n.ends SMF6V5A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 7.22 V、IT = 10 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.174 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 6.5,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "6.5 V",
+          "condition": "漏れ電流 20 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "7.22〜8 V",
+          "condition": "IT = 10 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "11.2 V (最大)",
+          "condition": "IPP = 17.9 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "938 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "AK"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF7V0A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。7 V までの線をサージ・静電気から守る: 7.78 V (10 mA) を超えると降伏して、16.7 A のサージを 12 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF7V0A",
+      "text": ".subckt SMF7V0A a k\nD1 a k SMF7V0A_D\n.model SMF7V0A_D D(IS=1e-12 N=1 RS=0.21 BV=7.78 IBV=0.01 NBV=3.72 CJO=8.43e-10 VJ=0.7 M=0.33)\n.ends SMF7V0A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 7.78 V、IT = 10 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.21 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 7.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "7 V",
+          "condition": "漏れ電流 3 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "7.78〜8.6 V",
+          "condition": "IT = 10 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "12 V (最大)",
+          "condition": "IPP = 16.7 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "843 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "AM"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF7V5A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。7.5 V までの線をサージ・静電気から守る: 8.33 V (1 mA) を超えると降伏して、15.5 A のサージを 12.9 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF7V5A",
+      "text": ".subckt SMF7V5A a k\nD1 a k SMF7V5A_D\n.model SMF7V5A_D D(IS=1e-12 N=1 RS=0.2387 BV=8.33 IBV=0.001 NBV=3.486 CJO=7.73e-10 VJ=0.7 M=0.33)\n.ends SMF7V5A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 8.33 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.239 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 7.5,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "7.5 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "8.33〜9.3 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "12.9 V (最大)",
+          "condition": "IPP = 15.5 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "773 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "AP"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF8V0A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。8 V までの線をサージ・静電気から守る: 8.89 V (1 mA) を超えると降伏して、14.7 A のサージを 13.6 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF8V0A",
+      "text": ".subckt SMF8V0A a k\nD1 a k SMF8V0A_D\n.model SMF8V0A_D D(IS=1e-12 N=1 RS=0.2573 BV=8.89 IBV=0.001 NBV=3.738 CJO=7.06e-10 VJ=0.7 M=0.33)\n.ends SMF8V0A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 8.89 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.257 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 8.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "8 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "8.89〜9.9 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "13.6 V (最大)",
+          "condition": "IPP = 14.7 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "706 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "AR"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF8V5A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。8.5 V までの線をサージ・静電気から守る: 9.44 V (1 mA) を超えると降伏して、13.9 A のサージを 14.4 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF8V5A",
+      "text": ".subckt SMF8V5A a k\nD1 a k SMF8V5A_D\n.model SMF8V5A_D D(IS=1e-12 N=1 RS=0.2868 BV=9.44 IBV=0.001 NBV=3.948 CJO=6.74e-10 VJ=0.7 M=0.33)\n.ends SMF8V5A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 9.44 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.287 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 8.5,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "8.5 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "9.44〜10.5 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "14.4 V (最大)",
+          "condition": "IPP = 13.9 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "674 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "AT"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF9V0A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。9 V までの線をサージ・静電気から守る: 10 V (1 mA) を超えると降伏して、13.5 A のサージを 15.4 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF9V0A",
+      "text": ".subckt SMF9V0A a k\nD1 a k SMF9V0A_D\n.model SMF9V0A_D D(IS=1e-12 N=1 RS=0.3235 BV=10 IBV=0.001 NBV=4.2 CJO=6.4e-10 VJ=0.7 M=0.33)\n.ends SMF9V0A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 10 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.324 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 9.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "9 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "10〜11.2 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "15.4 V (最大)",
+          "condition": "IPP = 13.5 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "640 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "AV"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF10A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。10 V までの線をサージ・静電気から守る: 11.1 V (1 mA) を超えると降伏して、11.8 A のサージを 17 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF10A",
+      "text": ".subckt SMF10A a k\nD1 a k SMF10A_D\n.model SMF10A_D D(IS=1e-12 N=1 RS=0.4051 BV=11.1 IBV=0.001 NBV=4.62 CJO=5.62e-10 VJ=0.7 M=0.33)\n.ends SMF10A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 11.1 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.405 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 10.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "10 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "11.1〜12.3 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "17 V (最大)",
+          "condition": "IPP = 11.8 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "562 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "AX"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF11A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。11 V までの線をサージ・静電気から守る: 12.2 V (1 mA) を超えると降伏して、11 A のサージを 18.2 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF11A",
+      "text": ".subckt SMF11A a k\nD1 a k SMF11A_D\n.model SMF11A_D D(IS=1e-12 N=1 RS=0.4352 BV=12.2 IBV=0.001 NBV=5.04 CJO=5.09e-10 VJ=0.7 M=0.33)\n.ends SMF11A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 12.2 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.435 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 11.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "11 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "12.2〜13.5 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "18.2 V (最大)",
+          "condition": "IPP = 11 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "509 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "AZ"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF12A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。12 V までの線をサージ・静電気から守る: 13.3 V (1 mA) を超えると降伏して、10.1 A のサージを 19.9 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF12A",
+      "text": ".subckt SMF12A a k\nD1 a k SMF12A_D\n.model SMF12A_D D(IS=1e-12 N=1 RS=0.5246 BV=13.3 IBV=0.001 NBV=5.46 CJO=4.83e-10 VJ=0.7 M=0.33)\n.ends SMF12A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 13.3 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.525 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 12.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "12 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "13.3〜14.7 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "19.9 V (最大)",
+          "condition": "IPP = 10.1 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "483 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "BE"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF13A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。13 V までの線をサージ・静電気から守る: 14.4 V (1 mA) を超えると降伏して、9.3 A のサージを 21.5 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF13A",
+      "text": ".subckt SMF13A a k\nD1 a k SMF13A_D\n.model SMF13A_D D(IS=1e-12 N=1 RS=0.6141 BV=14.4 IBV=0.001 NBV=5.88 CJO=4.23e-10 VJ=0.7 M=0.33)\n.ends SMF13A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 14.4 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.614 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 13.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "13 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "14.4〜16 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "21.5 V (最大)",
+          "condition": "IPP = 9.3 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "423 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "BG"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF14A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。14 V までの線をサージ・静電気から守る: 15.6 V (1 mA) を超えると降伏して、8.6 A のサージを 23.2 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF14A",
+      "text": ".subckt SMF14A a k\nD1 a k SMF14A_D\n.model SMF14A_D D(IS=1e-12 N=1 RS=0.7007 BV=15.6 IBV=0.001 NBV=6.72 CJO=3.92e-10 VJ=0.7 M=0.33)\n.ends SMF14A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 15.6 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.701 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 14.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "14 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "15.6〜17.3 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "23.2 V (最大)",
+          "condition": "IPP = 8.6 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "392 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "BK"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF15A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。15 V までの線をサージ・静電気から守る: 16.7 V (1 mA) を超えると降伏して、8.2 A のサージを 24.4 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF15A",
+      "text": ".subckt SMF15A a k\nD1 a k SMF15A_D\n.model SMF15A_D D(IS=1e-12 N=1 RS=0.7362 BV=16.7 IBV=0.001 NBV=7.14 CJO=3.67e-10 VJ=0.7 M=0.33)\n.ends SMF15A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 16.7 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.736 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 15.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "15 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "16.7〜18.5 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "24.4 V (最大)",
+          "condition": "IPP = 8.2 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "367 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "BM"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF16A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。16 V までの線をサージ・静電気から守る: 17.8 V (1 mA) を超えると降伏して、7.7 A のサージを 26 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF16A",
+      "text": ".subckt SMF16A a k\nD1 a k SMF16A_D\n.model SMF16A_D D(IS=1e-12 N=1 RS=0.8378 BV=17.8 IBV=0.001 NBV=7.56 CJO=3.43e-10 VJ=0.7 M=0.33)\n.ends SMF16A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 17.8 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.838 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 16.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "16 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "17.8〜19.7 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "26 V (最大)",
+          "condition": "IPP = 7.7 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "343 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "BP"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF17A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。17 V までの線をサージ・静電気から守る: 18.9 V (1 mA) を超えると降伏して、7.2 A のサージを 27.6 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF17A",
+      "text": ".subckt SMF17A a k\nD1 a k SMF17A_D\n.model SMF17A_D D(IS=1e-12 N=1 RS=0.9539 BV=18.9 IBV=0.001 NBV=7.98 CJO=3.24e-10 VJ=0.7 M=0.33)\n.ends SMF17A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 18.9 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.954 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 17.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "17 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "18.9〜20.9 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "27.6 V (最大)",
+          "condition": "IPP = 7.2 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "324 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "BR"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF18A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。18 V までの線をサージ・静電気から守る: 20 V (1 mA) を超えると降伏して、6.8 A のサージを 29.2 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF18A",
+      "text": ".subckt SMF18A a k\nD1 a k SMF18A_D\n.model SMF18A_D D(IS=1e-12 N=1 RS=1.071 BV=20 IBV=0.001 NBV=8.4 CJO=3.2e-10 VJ=0.7 M=0.33)\n.ends SMF18A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 20 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 1.07 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 18.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "18 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "20〜22.3 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "29.2 V (最大)",
+          "condition": "IPP = 6.8 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "320 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "BT"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF20A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。20 V までの線をサージ・静電気から守る: 22.2 V (1 mA) を超えると降伏して、6.2 A のサージを 32.4 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF20A",
+      "text": ".subckt SMF20A a k\nD1 a k SMF20A_D\n.model SMF20A_D D(IS=1e-12 N=1 RS=1.309 BV=22.2 IBV=0.001 NBV=9.24 CJO=2.83e-10 VJ=0.7 M=0.33)\n.ends SMF20A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 22.2 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 1.31 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 20.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "20 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "22.2〜24.6 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "32.4 V (最大)",
+          "condition": "IPP = 6.2 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "283 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "BV"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF22A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。22 V までの線をサージ・静電気から守る: 24.4 V (1 mA) を超えると降伏して、5.6 A のサージを 35.5 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF22A",
+      "text": ".subckt SMF22A a k\nD1 a k SMF22A_D\n.model SMF22A_D D(IS=1e-12 N=1 RS=1.581 BV=24.4 IBV=0.001 NBV=10.08 CJO=2.71e-10 VJ=0.7 M=0.33)\n.ends SMF22A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 24.4 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 1.58 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 22.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "22 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "24.4〜27 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "35.5 V (最大)",
+          "condition": "IPP = 5.6 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "271 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "BX"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF24A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。24 V までの線をサージ・静電気から守る: 26.7 V (1 mA) を超えると降伏して、5.1 A のサージを 38.9 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF24A",
+      "text": ".subckt SMF24A a k\nD1 a k SMF24A_D\n.model SMF24A_D D(IS=1e-12 N=1 RS=1.901 BV=26.7 IBV=0.001 NBV=11.34 CJO=2.44e-10 VJ=0.7 M=0.33)\n.ends SMF24A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 26.7 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 1.9 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 24.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "24 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "26.7〜29.6 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "38.9 V (最大)",
+          "condition": "IPP = 5.1 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "244 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "BZ"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF26A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。26 V までの線をサージ・静電気から守る: 28.9 V (1 mA) を超えると降伏して、4.8 A のサージを 42.1 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF26A",
+      "text": ".subckt SMF26A a k\nD1 a k SMF26A_D\n.model SMF26A_D D(IS=1e-12 N=1 RS=2.194 BV=28.9 IBV=0.001 NBV=12.18 CJO=2.3e-10 VJ=0.7 M=0.33)\n.ends SMF26A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 28.9 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 2.19 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 26.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "26 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "28.9〜32 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "42.1 V (最大)",
+          "condition": "IPP = 4.8 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "230 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "CE"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF28A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。28 V までの線をサージ・静電気から守る: 31.1 V (1 mA) を超えると降伏して、4.4 A のサージを 45.4 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF28A",
+      "text": ".subckt SMF28A a k\nD1 a k SMF28A_D\n.model SMF28A_D D(IS=1e-12 N=1 RS=2.608 BV=31.1 IBV=0.001 NBV=13.02 CJO=2.27e-10 VJ=0.7 M=0.33)\n.ends SMF28A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 31.1 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 2.61 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 28.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "28 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "31.1〜34.4 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "45.4 V (最大)",
+          "condition": "IPP = 4.4 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "227 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "CG"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF30A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。30 V までの線をサージ・静電気から守る: 33.3 V (1 mA) を超えると降伏して、4.1 A のサージを 48.4 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF30A",
+      "text": ".subckt SMF30A a k\nD1 a k SMF30A_D\n.model SMF30A_D D(IS=1e-12 N=1 RS=2.956 BV=33.3 IBV=0.001 NBV=13.86 CJO=2.07e-10 VJ=0.7 M=0.33)\n.ends SMF30A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 33.3 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 2.96 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 30.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "30 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "33.3〜36.9 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "48.4 V (最大)",
+          "condition": "IPP = 4.1 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "207 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "CK"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF33A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。33 V までの線をサージ・静電気から守る: 36.7 V (1 mA) を超えると降伏して、3.8 A のサージを 53.3 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF33A",
+      "text": ".subckt SMF33A a k\nD1 a k SMF33A_D\n.model SMF33A_D D(IS=1e-12 N=1 RS=3.497 BV=36.7 IBV=0.001 NBV=15.54 CJO=1.98e-10 VJ=0.7 M=0.33)\n.ends SMF33A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 36.7 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 3.5 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 33.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "33 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "36.7〜40.6 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "53.3 V (最大)",
+          "condition": "IPP = 3.8 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "198 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "CM"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF36A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。36 V までの線をサージ・静電気から守る: 40 V (1 mA) を超えると降伏して、3.4 A のサージを 58.1 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF36A",
+      "text": ".subckt SMF36A a k\nD1 a k SMF36A_D\n.model SMF36A_D D(IS=1e-12 N=1 RS=4.285 BV=40 IBV=0.001 NBV=16.8 CJO=1.78e-10 VJ=0.7 M=0.33)\n.ends SMF36A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 40 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 4.28 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 36.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "36 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "40〜44.3 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "58.1 V (最大)",
+          "condition": "IPP = 3.4 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "178 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "CP"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF40A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。40 V までの線をサージ・静電気から守る: 44.4 V (1 mA) を超えると降伏して、3.1 A のサージを 64.5 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF40A",
+      "text": ".subckt SMF40A a k\nD1 a k SMF40A_D\n.model SMF40A_D D(IS=1e-12 N=1 RS=5.245 BV=44.4 IBV=0.001 NBV=18.48 CJO=1.72e-10 VJ=0.7 M=0.33)\n.ends SMF40A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 44.4 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 5.25 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 40.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "40 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "44.4〜49.1 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "64.5 V (最大)",
+          "condition": "IPP = 3.1 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "172 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "CR"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF43A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。43 V までの線をサージ・静電気から守る: 47.8 V (1 mA) を超えると降伏して、2.9 A のサージを 69.4 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF43A",
+      "text": ".subckt SMF43A a k\nD1 a k SMF43A_D\n.model SMF43A_D D(IS=1e-12 N=1 RS=6.016 BV=47.8 IBV=0.001 NBV=20.16 CJO=1.65e-10 VJ=0.7 M=0.33)\n.ends SMF43A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 47.8 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 6.02 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 43.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "43 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "47.8〜52.9 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "69.4 V (最大)",
+          "condition": "IPP = 2.9 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "165 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "CT"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF45A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。45 V までの線をサージ・静電気から守る: 50 V (1 mA) を超えると降伏して、2.8 A のサージを 72.7 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF45A",
+      "text": ".subckt SMF45A a k\nD1 a k SMF45A_D\n.model SMF45A_D D(IS=1e-12 N=1 RS=6.568 BV=50 IBV=0.001 NBV=21 CJO=1.62e-10 VJ=0.7 M=0.33)\n.ends SMF45A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 50 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 6.57 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 45.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "45 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "50〜55.3 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "72.7 V (最大)",
+          "condition": "IPP = 2.8 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "162 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "CV"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF48A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。48 V までの線をサージ・静電気から守る: 53.3 V (1 mA) を超えると降伏して、2.6 A のサージを 77.4 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF48A",
+      "text": ".subckt SMF48A a k\nD1 a k SMF48A_D\n.model SMF48A_D D(IS=1e-12 N=1 RS=7.529 BV=53.3 IBV=0.001 NBV=22.26 CJO=1.61e-10 VJ=0.7 M=0.33)\n.ends SMF48A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 53.3 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 7.53 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 48.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "48 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "53.3〜59 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "77.4 V (最大)",
+          "condition": "IPP = 2.6 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "161 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "CX"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF51A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。51 V までの線をサージ・静電気から守る: 56.7 V (1 mA) を超えると降伏して、2.4 A のサージを 82.4 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF51A",
+      "text": ".subckt SMF51A a k\nD1 a k SMF51A_D\n.model SMF51A_D D(IS=1e-12 N=1 RS=8.701 BV=56.7 IBV=0.001 NBV=23.94 CJO=1.51e-10 VJ=0.7 M=0.33)\n.ends SMF51A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 56.7 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 8.7 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 51.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "51 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "56.7〜62.7 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "82.4 V (最大)",
+          "condition": "IPP = 2.4 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "151 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "CZ"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF54A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。54 V までの線をサージ・静電気から守る: 60 V (1 mA) を超えると降伏して、2.25 A のサージを 88 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF54A",
+      "text": ".subckt SMF54A a k\nD1 a k SMF54A_D\n.model SMF54A_D D(IS=1e-12 N=1 RS=10.21 BV=60 IBV=0.001 NBV=25.2 CJO=1.48e-10 VJ=0.7 M=0.33)\n.ends SMF54A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 60 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 10.2 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 54.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "54 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "60〜66 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "88 V (最大)",
+          "condition": "IPP = 2.25 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "148 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "CA"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "SMF58A",
+    "category": "保護",
+    "description": "小さい TVS ダイオード (片方向、SMF/DO-219AB の面実装。SOD-123FL と同じ所に付く、200 W)。58 V までの線をサージ・静電気から守る: 64.4 V (1 mA) を超えると降伏して、2.1 A のサージを 95 V に抑える。帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。SMAJ より小さく、場所の無い基板の電源の入口に。データシート (Vishay) の表から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85881/smf5v0atosmf58a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "SMF58A",
+      "text": ".subckt SMF58A a k\nD1 a k SMF58A_D\n.model SMF58A_D D(IS=1e-12 N=1 RS=12.04 BV=64.4 IBV=0.001 NBV=26.88 CJO=1.44e-10 VJ=0.7 M=0.33)\n.ends SMF58A",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 64.4 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 12 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 58.0,
+      "t_max": 175.0,
+      "theta_ja": 180.0,
+      "rows": [
+        {
+          "name": "動作電圧 VRWM",
+          "value": "58 V",
+          "condition": "漏れ電流 0.1 µA 以下"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "64.4〜70.8 V",
+          "condition": "IT = 1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "95 V (最大)",
+          "condition": "IPP = 2.1 A、10/1000 µs"
+        },
+        {
+          "name": "容量 CD",
+          "value": "144 pF (代表)",
+          "condition": "VR = 0 V、1 MHz"
+        },
+        {
+          "name": "ピークパルス電力 PPP",
+          "value": "200 W (10/1000 µs)、1000 W (8/20 µs)"
+        },
+        {
+          "name": "順方向サージ電流 IFSM",
+          "value": "50 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "捺印",
+          "value": "CC"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  }
+]

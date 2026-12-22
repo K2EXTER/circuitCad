@@ -202,3 +202,225 @@
 | DMG2305UX | ID 8.2 %・RDS(on) 3.1 %・Ciss 0.0 %・Crss 0.0 %・VSD 24.8 mV |
 | AO3407A | VGS(th) 0.0 mV・RDS(on) 0.0 %・Ciss 0.0 %・Crss 0.0 %・VSD 0.5 mV |
 | AO3415A | VGS(th) 0.0 mV・RDS(on) 0.8 %・Ciss 0.0 %・Crss 0.0 % |
+
+## bzt52cs
+
+出典: Diodes Inc. BZT52C2V0S〜BZT52C39S データシート (DS30093 Rev. 20-2, 2017-02)
+
+| 部品 | ずれの最大 |
+|---|---|
+| BZT52C2V0S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C2V4S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C2V7S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C3V0S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C3V3S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C3V6S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C3V9S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C4V3S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C4V7S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C5V1S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C5V6S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C6V2S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C6V8S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C7V5S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C8V2S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C9V1S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C10S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C11S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C12S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C13S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C15S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C16S | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZT52C18S | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZT52C20S | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZT52C22S | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZT52C24S | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZT52C27S | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZT52C30S | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZT52C33S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C36S | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZT52C39S | VZ 0.0 %・ZZT 0.0 %・ZZK 12.2 %・VF 0.0 mV |
+
+## bzx84c
+
+出典: onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)
+
+| 部品 | ずれの最大 |
+|---|---|
+| BZX84C2V4 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C2V7 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C3V0 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C3V3 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C3V6 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C3V9 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C4V3 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C4V7 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C5V1 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C5V6 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C6V2 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C6V8 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C7V5 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C8V2 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C9V1 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C10 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C11 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C12 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C13 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C15 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C16 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZX84C18 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZX84C20 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZX84C22 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZX84C24 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZX84C27 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZX84C30 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZX84C33 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C36 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZX84C39 | VZ 0.0 %・ZZT 0.0 %・ZZK 12.2 %・VF 0.0 mV |
+| BZX84C43 | VZ 0.0 %・ZZT 0.0 %・ZZK 26.1 %・VF 0.0 mV |
+| BZX84C47 | VZ 0.0 %・ZZT 0.0 %・ZZK 47.4 %・VF 0.0 mV |
+| BZX84C51 | VZ 0.0 %・ZZT 0.0 %・ZZK 48.2 %・VF 0.0 mV |
+| BZX84C56 | VZ 0.0 %・ZZT 0.0 %・ZZK 58.3 %・VF 0.0 mV |
+| BZX84C62 | VZ 0.0 %・ZZT 0.0 %・ZZK 62.9 %・VF 0.0 mV |
+| BZX84C68 | VZ 0.0 %・ZZT 0.0 %・ZZK 75.3 %・VF 0.0 mV |
+| BZX84C75 | VZ 0.0 %・ZZT 0.0 %・ZZK 78.6 %・VF 0.0 mV |
+
+## smf
+
+出典: Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)
+
+| 部品 | ずれの最大 |
+|---|---|
+| SMF5V0A | VBR 0.6 mV・VC 0.0 mV |
+| SMF6V0A | VBR 1.4 mV・VC 0.0 mV |
+| SMF6V5A | VBR 1.7 mV・VC 0.0 mV |
+| SMF7V0A | VBR 2.1 mV・VC 0.0 mV |
+| SMF7V5A | VBR 0.2 mV・VC 0.0 mV |
+| SMF8V0A | VBR 0.3 mV・VC 0.0 mV |
+| SMF8V5A | VBR 0.3 mV・VC 0.0 mV |
+| SMF9V0A | VBR 0.3 mV・VC 0.0 mV |
+| SMF10A | VBR 0.4 mV・VC 0.0 mV |
+| SMF11A | VBR 0.4 mV・VC 0.0 mV |
+| SMF12A | VBR 0.5 mV・VC 0.0 mV |
+| SMF13A | VBR 0.6 mV・VC 0.0 mV |
+| SMF14A | VBR 0.7 mV・VC 0.0 mV |
+| SMF15A | VBR 0.7 mV・VC 0.0 mV |
+| SMF16A | VBR 0.8 mV・VC 0.0 mV |
+| SMF17A | VBR 1.0 mV・VC 0.0 mV |
+| SMF18A | VBR 1.1 mV・VC 0.0 mV |
+| SMF20A | VBR 1.3 mV・VC 0.0 mV |
+| SMF22A | VBR 1.6 mV・VC 0.0 mV |
+| SMF24A | VBR 1.9 mV・VC 0.0 mV |
+| SMF26A | VBR 2.2 mV・VC 0.0 mV |
+| SMF28A | VBR 2.6 mV・VC 0.0 mV |
+| SMF30A | VBR 3.0 mV・VC 0.0 mV |
+| SMF33A | VBR 3.5 mV・VC 0.0 mV |
+| SMF36A | VBR 4.3 mV・VC 0.0 mV |
+| SMF40A | VBR 5.2 mV・VC 0.0 mV |
+| SMF43A | VBR 6.0 mV・VC 0.0 mV |
+| SMF45A | VBR 6.6 mV・VC 0.0 mV |
+| SMF48A | VBR 7.5 mV・VC 0.0 mV |
+| SMF51A | VBR 8.7 mV・VC 0.0 mV |
+| SMF54A | VBR 10.2 mV・VC 0.0 mV |
+| SMF58A | VBR 12.0 mV・VC 0.0 mV |
+
+## b5x0c
+
+出典: Diodes Inc. B520C〜B560C データシート (DS13012 Rev. 19-2, 2026-10)
+
+| 部品 | ずれの最大 |
+|---|---|
+| B520C | VF 26.0 mV・CJ 4.0 % |
+| B530C | VF 26.0 mV・CJ 4.0 % |
+| B540C | VF 26.0 mV・CJ 4.0 % |
+| B550C | VF 36.4 mV・CJ 4.2 % |
+| B560C | VF 36.4 mV・CJ 4.2 % |
+
+## schottky_small
+
+出典: Diodes Inc. 1N5819HW データシート (DS30217 Rev. 23-2, 2026-10)
+
+| 部品 | ずれの最大 |
+|---|---|
+| 1N5819HW | VF 16.7 mV・CJ 7.7 % |
+| BAT54S | VF 6.9 mV・CJ 5.7 % |
+| BAT54C | VF 6.9 mV・CJ 5.7 % |
+| BAT54A | VF 6.9 mV・CJ 5.7 % |
+| BAS40 | VF 9.4 mV・CJ 5.0 % |
+| BAS70 | VF 63.9 mV・CJ 5.1 % |
+
+## rectifiers_rs1
+
+出典: Diodes Inc. RS1A/B〜RS1M/B データシート (DS15002 Rev. 15-2, 2019-02)
+
+| 部品 | ずれの最大 |
+|---|---|
+| RS1A | VF 57.6 mV・CJ 0.0 % |
+| RS1B | VF 57.6 mV・CJ 0.0 % |
+| RS1D | VF 57.6 mV・CJ 0.0 % |
+| RS1G | VF 57.6 mV・CJ 0.0 % |
+| RS1J | VF 57.6 mV・CJ 0.0 % |
+| RS1K | VF 57.6 mV・CJ 0.0 % |
+| RS1M | VF 57.6 mV・CJ 0.0 % |
+
+## rectifiers_s2
+
+出典: Diodes Inc. S2A/A〜S2M/A データシート (DS16004 Rev. 14-2, 2010-09)
+
+| 部品 | ずれの最大 |
+|---|---|
+| S2A | VF 4.6 mV・CJ 0.0 % |
+| S2B | VF 4.6 mV・CJ 0.0 % |
+| S2D | VF 4.6 mV・CJ 0.0 % |
+| S2G | VF 4.6 mV・CJ 0.0 % |
+| S2J | VF 4.6 mV・CJ 0.0 % |
+| S2K | VF 4.6 mV・CJ 0.0 % |
+| S2M | VF 4.6 mV・CJ 0.0 % |
+
+## bridge_mb10s
+
+出典: Diodes Inc. MB10S データシート (DS39045 Rev. 3-2, 2017-03)
+
+| 部品 | ずれの最大 |
+|---|---|
+| MB10S | VF 1.2 mV・CJ 4.8 % |
+
+## bcp56
+
+出典: onsemi BCP56 シリーズ データシート (BCP56T1/D Rev. 16, 2024-08)
+
+| 部品 | ずれの最大 |
+|---|---|
+| BCP56 | hFE 12.8 %・VBE 8.8 mV・VBE(sat) 22.8 mV・VCE(sat) 8.3 mV・Cibo 1.0 %・Cobo 1.9 % |
+| BCP56-10 | hFE 12.8 %・VBE 8.8 mV・VBE(sat) 22.8 mV・VCE(sat) 8.3 mV・Cibo 1.0 %・Cobo 1.9 % |
+| BCP56-16 | hFE 12.8 %・VBE 8.8 mV・VBE(sat) 22.8 mV・VCE(sat) 8.3 mV・Cibo 1.0 %・Cobo 1.9 % |
+
+## bcp53
+
+出典: onsemi BCP53 シリーズ データシート (BCP53T1/D Rev. 15, 2025-11)
+
+| 部品 | ずれの最大 |
+|---|---|
+| BCP53 | hFE 4.2 %・VBE 16.7 mV・VBE(sat) 18.2 mV・VCE(sat) 27.0 mV・Cibo 1.1 %・Cobo 9.1 % |
+| BCP53-10 | hFE 2.3 %・VBE 17.5 mV・VBE(sat) 18.0 mV・VCE(sat) 27.8 mV・Cibo 1.1 %・Cobo 6.3 % |
+| BCP53-16 | hFE 3.4 %・VBE 12.1 mV・VBE(sat) 29.9 mV・VCE(sat) 28.4 mV・Cibo 1.2 %・Cobo 7.3 % |
+
+## ss8050
+
+出典: onsemi SS8050 データシート (SS8050/D Rev. 2, 2022-02)
+
+| 部品 | ずれの最大 |
+|---|---|
+| SS8050 | hFE 4.5 %・VBE 2.7 mV・VBE(sat) 25.2 mV・VCE(sat) 11.8 mV・Cobo 2.0 % |
+| SS8550 | hFE 8.9 %・VBE 11.6 mV・VBE(sat) 17.2 mV・VCE(sat) 20.4 mV・Cobo 0.0 % |
+
+## mosfets2
+
+出典: Alpha & Omega AO3402 データシート (Rev. 6.1, 2023-12)
+
+| 部品 | ずれの最大 |
+|---|---|
+| AO3402 | VGS(th) 0.0 mV・RDS(on) 1.8 %・Ciss 0.0 %・Crss 0.0 %・VSD 12.0 mV |
+| AO3414 | VGS(th) 0.0 mV・RDS(on) 0.6 %・Ciss 0.0 %・Crss 0.0 %・VSD 16.4 mV |
+| AO3416 | VGS(th) 0.0 mV・RDS(on) 0.9 %・Ciss 0.0 %・Crss 0.0 %・VSD 4.3 mV |
+| DMG2301L | ID 4.3 %・RDS(on) 3.3 %・Ciss 0.0 %・Crss 0.0 %・VSD 28.7 mV |

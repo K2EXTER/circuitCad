@@ -1,0 +1,597 @@
+[
+  {
+    "name": "RS1A",
+    "category": "整流ダイオード",
+    "description": "面実装の高速整流ダイオード 50 V 1 A、逆回復 150 ns (SMA、帯の側がカソード K)。FR101〜FR107 の面実装版。S1 (1.8 µs) より速く、US1 (75 ns) より遅い。数十 kHz までのスイッチング・スナバに。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds15002.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "RS1A",
+      "text": ".model RS1A D(IS=4e-06 N=3.040 RS=0.07103 BV=50 IBV=5e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=3.699e-07)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. RS1A/B〜RS1M/B データシート (DS15002 Rev. 15-2, 2019-02)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (順方向の代表特性、25 °C) を読んだ 6 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 4 µA に止めて N・RS を当てはめています。",
+        "接合容量: 表の CT の typ 15 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 50 V (IR = 5 µA)。",
+        "逆回復: trr の最大 150 ns (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. RS1A/B〜RS1M/B データシート (DS15002 Rev. 15-2, 2019-02)"
+      }
+    },
+    "ratings": {
+      "v_max": 50.0,
+      "i_max": 1.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.3 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 50 V、25 ℃ (125 ℃ では 200 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "150 ns (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "20 ℃/W",
+          "condition": "接合部から端子まで"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "RS1B",
+    "category": "整流ダイオード",
+    "description": "面実装の高速整流ダイオード 100 V 1 A、逆回復 150 ns (SMA、帯の側がカソード K)。FR101〜FR107 の面実装版。S1 (1.8 µs) より速く、US1 (75 ns) より遅い。数十 kHz までのスイッチング・スナバに。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds15002.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "RS1B",
+      "text": ".model RS1B D(IS=4e-06 N=3.040 RS=0.07103 BV=100 IBV=5e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=3.699e-07)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. RS1A/B〜RS1M/B データシート (DS15002 Rev. 15-2, 2019-02)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (順方向の代表特性、25 °C) を読んだ 6 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 4 µA に止めて N・RS を当てはめています。",
+        "接合容量: 表の CT の typ 15 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 100 V (IR = 5 µA)。",
+        "逆回復: trr の最大 150 ns (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. RS1A/B〜RS1M/B データシート (DS15002 Rev. 15-2, 2019-02)"
+      }
+    },
+    "ratings": {
+      "v_max": 100.0,
+      "i_max": 1.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.3 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 100 V、25 ℃ (125 ℃ では 200 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "150 ns (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "20 ℃/W",
+          "condition": "接合部から端子まで"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "RS1D",
+    "category": "整流ダイオード",
+    "description": "面実装の高速整流ダイオード 200 V 1 A、逆回復 150 ns (SMA、帯の側がカソード K)。FR101〜FR107 の面実装版。S1 (1.8 µs) より速く、US1 (75 ns) より遅い。数十 kHz までのスイッチング・スナバに。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds15002.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "RS1D",
+      "text": ".model RS1D D(IS=4e-06 N=3.040 RS=0.07103 BV=200 IBV=5e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=3.699e-07)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. RS1A/B〜RS1M/B データシート (DS15002 Rev. 15-2, 2019-02)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (順方向の代表特性、25 °C) を読んだ 6 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 4 µA に止めて N・RS を当てはめています。",
+        "接合容量: 表の CT の typ 15 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 200 V (IR = 5 µA)。",
+        "逆回復: trr の最大 150 ns (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. RS1A/B〜RS1M/B データシート (DS15002 Rev. 15-2, 2019-02)"
+      }
+    },
+    "ratings": {
+      "v_max": 200.0,
+      "i_max": 1.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.3 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 200 V、25 ℃ (125 ℃ では 200 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "150 ns (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "20 ℃/W",
+          "condition": "接合部から端子まで"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "RS1G",
+    "category": "整流ダイオード",
+    "description": "面実装の高速整流ダイオード 400 V 1 A、逆回復 150 ns (SMA、帯の側がカソード K)。FR101〜FR107 の面実装版。S1 (1.8 µs) より速く、US1 (75 ns) より遅い。数十 kHz までのスイッチング・スナバに。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds15002.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "RS1G",
+      "text": ".model RS1G D(IS=4e-06 N=3.040 RS=0.07103 BV=400 IBV=5e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=3.699e-07)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. RS1A/B〜RS1M/B データシート (DS15002 Rev. 15-2, 2019-02)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (順方向の代表特性、25 °C) を読んだ 6 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 4 µA に止めて N・RS を当てはめています。",
+        "接合容量: 表の CT の typ 15 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 400 V (IR = 5 µA)。",
+        "逆回復: trr の最大 150 ns (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. RS1A/B〜RS1M/B データシート (DS15002 Rev. 15-2, 2019-02)"
+      }
+    },
+    "ratings": {
+      "v_max": 400.0,
+      "i_max": 1.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.3 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 400 V、25 ℃ (125 ℃ では 200 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "150 ns (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "20 ℃/W",
+          "condition": "接合部から端子まで"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "RS1J",
+    "category": "整流ダイオード",
+    "description": "面実装の高速整流ダイオード 600 V 1 A、逆回復 250 ns (SMA、帯の側がカソード K)。FR101〜FR107 の面実装版。S1 (1.8 µs) より速く、US1 (75 ns) より遅い。数十 kHz までのスイッチング・スナバに。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds15002.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "RS1J",
+      "text": ".model RS1J D(IS=4e-06 N=3.040 RS=0.07103 BV=600 IBV=5e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=6.166e-07)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. RS1A/B〜RS1M/B データシート (DS15002 Rev. 15-2, 2019-02)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (順方向の代表特性、25 °C) を読んだ 6 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 4 µA に止めて N・RS を当てはめています。",
+        "接合容量: 表の CT の typ 15 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 600 V (IR = 5 µA)。",
+        "逆回復: trr の最大 250 ns (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. RS1A/B〜RS1M/B データシート (DS15002 Rev. 15-2, 2019-02)"
+      }
+    },
+    "ratings": {
+      "v_max": 600.0,
+      "i_max": 1.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.3 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 600 V、25 ℃ (125 ℃ では 200 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "250 ns (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "20 ℃/W",
+          "condition": "接合部から端子まで"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "RS1K",
+    "category": "整流ダイオード",
+    "description": "面実装の高速整流ダイオード 800 V 1 A、逆回復 500 ns (SMA、帯の側がカソード K)。FR101〜FR107 の面実装版。S1 (1.8 µs) より速く、US1 (75 ns) より遅い。数十 kHz までのスイッチング・スナバに。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds15002.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "RS1K",
+      "text": ".model RS1K D(IS=4e-06 N=3.040 RS=0.07103 BV=800 IBV=5e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=1.233e-06)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. RS1A/B〜RS1M/B データシート (DS15002 Rev. 15-2, 2019-02)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (順方向の代表特性、25 °C) を読んだ 6 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 4 µA に止めて N・RS を当てはめています。",
+        "接合容量: 表の CT の typ 15 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 800 V (IR = 5 µA)。",
+        "逆回復: trr の最大 500 ns (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. RS1A/B〜RS1M/B データシート (DS15002 Rev. 15-2, 2019-02)"
+      }
+    },
+    "ratings": {
+      "v_max": 800.0,
+      "i_max": 1.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.3 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 800 V、25 ℃ (125 ℃ では 200 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "500 ns (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "20 ℃/W",
+          "condition": "接合部から端子まで"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "RS1M",
+    "category": "整流ダイオード",
+    "description": "面実装の高速整流ダイオード 1000 V 1 A、逆回復 500 ns (SMA、帯の側がカソード K)。FR101〜FR107 の面実装版。S1 (1.8 µs) より速く、US1 (75 ns) より遅い。数十 kHz までのスイッチング・スナバに。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ds15002.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "RS1M",
+      "text": ".model RS1M D(IS=4e-06 N=3.040 RS=0.07103 BV=1000 IBV=5e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=1.233e-06)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. RS1A/B〜RS1M/B データシート (DS15002 Rev. 15-2, 2019-02)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (順方向の代表特性、25 °C) を読んだ 6 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 4 µA に止めて N・RS を当てはめています。",
+        "接合容量: 表の CT の typ 15 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 1000 V (IR = 5 µA)。",
+        "逆回復: trr の最大 500 ns (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. RS1A/B〜RS1M/B データシート (DS15002 Rev. 15-2, 2019-02)"
+      }
+    },
+    "ratings": {
+      "v_max": 1000.0,
+      "i_max": 1.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.3 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 1000 V、25 ℃ (125 ℃ では 200 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "500 ns (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJT",
+          "value": "20 ℃/W",
+          "condition": "接合部から端子まで"
+        }
+      ]
+    },
+    "glyph": "diode"
+  }
+]

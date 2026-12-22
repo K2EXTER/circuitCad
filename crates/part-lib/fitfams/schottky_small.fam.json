@@ -1,0 +1,255 @@
+{
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-22",
+      "no_recovery": "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。"
+    },
+    "part": {
+      "category": "ショットキー",
+      "prefix": "D"
+    }
+  },
+  "variants": [
+    {
+      "fit": {
+        "name": "1N5819HW",
+        "source": "Diodes Inc. 1N5819HW データシート (DS30217 Rev. 23-2, 2026-10)",
+        "url": "https://www.diodes.com/assets/Datasheets/ds30217.pdf",
+        "forward": {"at": "図 1 (順方向の代表特性) の 25 °C", "points": [[0.001, 0.1522], [0.01, 0.2132], [0.1, 0.2837], [0.5, 0.3671], [1, 0.4379], [3, 0.6735]]},
+        "hot": {"temp": 100.0, "points": [[0.01, 0.0922], [0.1, 0.1836], [0.5, 0.299]]},
+        "breakdown": {"v": 40.0, "i": 0.001, "note": "V(BR) の最小 40 V (IR = 1 mA)"},
+        "capacitance": {"at": "図 3 (容量)", "points": [[0.2, 9.96e-11], [1, 8.65e-11], [2, 7.29e-11], [5, 4.78e-11], [10, 3.25e-11], [20, 2.46e-11], [39, 1.84e-11]]}
+      },
+      "part": {
+        "description": "面実装のショットキーバリアダイオード 40 V 1 A (SOD-123、帯の側がカソード K)。1N5819・B5819W の面実装版で、SS14 より小さい。電池や USB の電源の逆流防止・小さい DC-DC の還流に。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+        "footprint_name": "D_SOD-123",
+        "height": 1.35,
+        "glyph": "schottky",
+        "pins": [{"number": "K", "name": "K", "side": "right"}, {"number": "A", "name": "A", "side": "left"}],
+        "package": {
+          "type": "explicit",
+          "pads": [{"pin": "K", "x": -1.65, "y": 0.0, "shape": "rect", "w": 0.91, "h": 1.22}, {"pin": "A", "x": 1.65, "y": 0.0, "shape": "rect", "w": 0.91, "h": 1.22}]
+        },
+        "sim": {"kind": "model", "element": "D", "pins": ["A", "K"]},
+        "ratings": {
+          "v_max": 40.0,
+          "i_max": 1.0,
+          "p_max": 0.55,
+          "t_max": 150.0,
+          "theta_ja": 225.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "0.45 V (最大)", "condition": "IF = 1 A (0.1 A で 0.32 V、3 A で 0.75 V)"},
+            {"name": "容量 CT", "value": "60 pF (最大)、50 pF (代表)", "condition": "VR = 4 V"},
+            {"name": "サージ電流 IFSM", "value": "25 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "捺印", "value": "SL"}
+          ]
+        }
+      }
+    },
+    {
+      "fit": {
+        "name": "BAT54S",
+        "source": "onsemi BAT54SL データシート (BAT54SLT1/D Rev. 18, 2021-05)",
+        "url": "https://www.onsemi.com/pdf/datasheet/bat54slt1-d.pdf",
+        "forward": {"at": "図 2 (順方向電圧) の 25 °C", "points": [[0.0002, 0.2386], [0.001, 0.2804], [0.01, 0.3467], [0.03, 0.3884], [0.09, 0.4509]]},
+        "hot": {"temp": 125.0, "points": [[0.0002, 0.0762], [0.001, 0.1315], [0.01, 0.2197], [0.03, 0.2767]]},
+        "breakdown": {"v": 30.0, "i": 1e-05, "note": "V(BR) の最小 30 V (IR = 10 µA)"},
+        "capacitance": {"at": "図 4 (容量)", "points": [[0.2, 1.25e-11], [1, 9.05e-12], [2, 6.87e-12], [5, 4.41e-12], [10, 3.38e-12], [20, 2.61e-12], [29, 2.32e-12]]}
+      },
+      "part": {
+        "description": "小信号ショットキーダイオード 2 個の直列 30 V 200 mA (SOT-23)。ピン 3 (中点) に信号、1 を GND、2 を電源につなぐと、入力の電圧を電源と GND の間に抑える (BAV99 より低い電圧で効く)。データシート (onsemi) の代表特性から作った等価モデル",
+        "footprint_name": "SOT-23",
+        "height": 1.11,
+        "package": {
+          "type": "explicit",
+          "pads": [
+            {"pin": "1", "x": -0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "2", "x": 0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "3", "x": 0.0, "y": 0.95, "shape": "rect", "w": 0.9, "h": 0.8}
+          ]
+        },
+        "pins": [{"number": "1", "name": "A", "side": "bottom"}, {"number": "3", "name": "MID", "side": "left"}, {"number": "2", "name": "K", "side": "top"}],
+        "sim": {"kind": "subckt", "pins": ["1", "2", "3"]},
+        "ratings": {
+          "v_max": 30.0,
+          "i_max": 0.2,
+          "p_max": 0.225,
+          "t_max": 150.0,
+          "theta_ja": 556.0,
+          "rows": [
+            {"name": "逆電圧", "value": "30 V (最大)"},
+            {"name": "順方向電圧 VF", "value": "0.40 V (最大)、0.35 V (代表)", "condition": "IF = 10 mA (100 mA で 0.8 V)"},
+            {"name": "逆電流 IR", "value": "2 µA (最大)", "condition": "VR = 25 V"},
+            {"name": "容量 CT", "value": "10 pF (最大)、7.6 pF (代表)", "condition": "VR = 1 V"},
+            {"name": "捺印", "value": "LD3"}
+          ]
+        }
+      },
+      "wrap": "series"
+    },
+    {
+      "fit": {
+        "name": "BAT54C",
+        "source": "onsemi BAT54CL データシート (BAT54CLT1/D)",
+        "url": "https://www.onsemi.com/pdf/datasheet/bat54clt1-d.pdf",
+        "forward": {"at": "図 2 (順方向電圧) の 25 °C", "points": [[0.0002, 0.2386], [0.001, 0.2804], [0.01, 0.3467], [0.03, 0.3884], [0.09, 0.4509]]},
+        "hot": {"temp": 125.0, "points": [[0.0002, 0.0762], [0.001, 0.1315], [0.01, 0.2197], [0.03, 0.2767]]},
+        "breakdown": {"v": 30.0, "i": 1e-05, "note": "V(BR) の最小 30 V (IR = 10 µA)"},
+        "capacitance": {"at": "図 4 (容量)", "points": [[0.2, 1.25e-11], [1, 9.05e-12], [2, 6.87e-12], [5, 4.41e-12], [10, 3.38e-12], [20, 2.61e-12], [29, 2.32e-12]]}
+      },
+      "part": {
+        "description": "小信号ショットキーダイオード 2 個、カソード共通 30 V 200 mA (SOT-23、ピン1・2=A 3=K)。電池と外部電源のように、2 つの電源の高い方を小さい落ちで取る所に。データシート (onsemi) の代表特性から作った等価モデル",
+        "footprint_name": "SOT-23",
+        "height": 1.11,
+        "package": {
+          "type": "explicit",
+          "pads": [
+            {"pin": "1", "x": -0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "2", "x": 0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "3", "x": 0.0, "y": 0.95, "shape": "rect", "w": 0.9, "h": 0.8}
+          ]
+        },
+        "pins": [{"number": "1", "name": "A1", "side": "left"}, {"number": "2", "name": "A2", "side": "left"}, {"number": "3", "name": "K", "side": "right"}],
+        "sim": {"kind": "subckt", "pins": ["1", "2", "3"]},
+        "ratings": {
+          "v_max": 30.0,
+          "i_max": 0.2,
+          "p_max": 0.225,
+          "t_max": 150.0,
+          "theta_ja": 556.0,
+          "rows": [
+            {"name": "逆電圧", "value": "30 V (最大)"},
+            {"name": "順方向電圧 VF", "value": "0.40 V (最大)、0.35 V (代表)", "condition": "IF = 10 mA (100 mA で 0.8 V)"},
+            {"name": "逆電流 IR", "value": "2 µA (最大)", "condition": "VR = 25 V"},
+            {"name": "容量 CT", "value": "10 pF (最大)、7.6 pF (代表)", "condition": "VR = 1 V"},
+            {"name": "捺印", "value": "5C"}
+          ]
+        }
+      },
+      "wrap": "common_cathode"
+    },
+    {
+      "fit": {
+        "name": "BAT54A",
+        "source": "onsemi BAT54AL データシート (BAT54ALT1/D)",
+        "url": "https://www.onsemi.com/pdf/datasheet/bat54alt1-d.pdf",
+        "forward": {"at": "図 2 (順方向電圧) の 25 °C", "points": [[0.0002, 0.2386], [0.001, 0.2804], [0.01, 0.3467], [0.03, 0.3884], [0.09, 0.4509]]},
+        "hot": {"temp": 125.0, "points": [[0.0002, 0.0762], [0.001, 0.1315], [0.01, 0.2197], [0.03, 0.2767]]},
+        "breakdown": {"v": 30.0, "i": 1e-05, "note": "V(BR) の最小 30 V (IR = 10 µA)"},
+        "capacitance": {"at": "図 4 (容量)", "points": [[0.2, 1.25e-11], [1, 9.05e-12], [2, 6.87e-12], [5, 4.41e-12], [10, 3.38e-12], [20, 2.61e-12], [29, 2.32e-12]]}
+      },
+      "part": {
+        "description": "小信号ショットキーダイオード 2 個、アノード共通 30 V 200 mA (SOT-23、ピン1・2=K 3=A)。2 つの信号のどちらかが Low なら Low にする所に。データシート (onsemi) の代表特性から作った等価モデル",
+        "footprint_name": "SOT-23",
+        "height": 1.11,
+        "package": {
+          "type": "explicit",
+          "pads": [
+            {"pin": "1", "x": -0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "2", "x": 0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "3", "x": 0.0, "y": 0.95, "shape": "rect", "w": 0.9, "h": 0.8}
+          ]
+        },
+        "pins": [{"number": "3", "name": "A", "side": "left"}, {"number": "1", "name": "K1", "side": "right"}, {"number": "2", "name": "K2", "side": "right"}],
+        "sim": {"kind": "subckt", "pins": ["1", "2", "3"]},
+        "ratings": {
+          "v_max": 30.0,
+          "i_max": 0.2,
+          "p_max": 0.225,
+          "t_max": 150.0,
+          "theta_ja": 556.0,
+          "rows": [
+            {"name": "逆電圧", "value": "30 V (最大)"},
+            {"name": "順方向電圧 VF", "value": "0.40 V (最大)、0.35 V (代表)", "condition": "IF = 10 mA (100 mA で 0.8 V)"},
+            {"name": "逆電流 IR", "value": "2 µA (最大)", "condition": "VR = 25 V"},
+            {"name": "容量 CT", "value": "10 pF (最大)、7.6 pF (代表)", "condition": "VR = 1 V"},
+            {"name": "捺印", "value": "B6"}
+          ]
+        }
+      },
+      "wrap": "common_anode"
+    },
+    {
+      "fit": {
+        "name": "BAS40",
+        "source": "onsemi BAS40L データシート (BAS40LT1/D Rev. 14, 2026-09)",
+        "url": "https://www.onsemi.com/pdf/datasheet/bas40lt1-d.pdf",
+        "forward": {"at": "図 1 (順方向電圧) の 25 °C", "points": [[0.0002, 0.2845], [0.001, 0.3388], [0.005, 0.3941], [0.01, 0.4241], [0.04, 0.5893], [0.09, 0.7788]]},
+        "hot": {"temp": 125.0, "points": [[0.0002, 0.132], [0.001, 0.1948], [0.005, 0.2807]]},
+        "breakdown": {"v": 40.0, "i": 1e-05, "note": "V(BR) の最小 40 V (IR = 10 µA)"},
+        "capacitance": {"at": "図 3 (容量)", "points": [[0.2, 3e-12], [1, 2.23e-12], [2, 1.77e-12], [5, 1.254e-12], [10, 1.024e-12], [20, 8.35e-13], [39, 6.66e-13]]}
+      },
+      "part": {
+        "description": "小信号ショットキーダイオード 40 V 120 mA (SOT-23、ピン1=A 3=K、ピン2は NC)。漏れと容量が小さい。信号のクランプ・検波に。データシート (onsemi) の代表特性から作った等価モデル",
+        "footprint_name": "SOT-23",
+        "height": 1.11,
+        "package": {
+          "type": "explicit",
+          "pads": [
+            {"pin": "1", "x": -0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "2", "x": 0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "3", "x": 0.0, "y": 0.95, "shape": "rect", "w": 0.9, "h": 0.8}
+          ]
+        },
+        "glyph": "schottky",
+        "pins": [{"number": "1", "name": "A", "side": "left"}, {"number": "2", "name": "NC", "side": "bottom"}, {"number": "3", "name": "K", "side": "right"}],
+        "sim": {"kind": "model", "element": "D", "pins": ["1", "3"]},
+        "ratings": {
+          "v_max": 40.0,
+          "i_max": 0.12,
+          "p_max": 0.225,
+          "t_max": 150.0,
+          "theta_ja": 508.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "0.38 V (最大)", "condition": "IF = 1 mA (10 mA で 0.5 V、40 mA で 1.0 V)"},
+            {"name": "逆電流 IR", "value": "1 µA (最大)", "condition": "VR = 25 V"},
+            {"name": "容量 CT", "value": "5 pF (最大)", "condition": "VR = 1 V"},
+            {"name": "捺印", "value": "B1"}
+          ]
+        }
+      }
+    },
+    {
+      "fit": {
+        "name": "BAS70",
+        "source": "onsemi BAS70L データシート (BAS70LT1/D Rev. 13, 2026-09)",
+        "url": "https://www.onsemi.com/pdf/datasheet/bas70lt1-d.pdf",
+        "forward": {"at": "図 1 (順方向電圧) の 25 °C", "points": [[0.0002, 0.3203], [0.001, 0.3952], [0.003, 0.5101], [0.01, 0.7116], [0.015, 0.7639], [0.025, 0.8251]]},
+        "hot": {"temp": 125.0, "points": [[0.0002, 0.1837], [0.001, 0.2976], [0.003, 0.4444]]},
+        "breakdown": {"v": 70.0, "i": 1e-05, "note": "V(BR) の最小 70 V (IR = 10 µA)"},
+        "capacitance": {"at": "図 3 (容量)", "points": [[0.2, 1.21e-12], [1, 9.07e-13], [2, 7.01e-13], [5, 5.19e-13], [10, 4.2e-13], [20, 3.53e-13], [48, 2.71e-13]]},
+        "is_max": 8e-08
+      },
+      "part": {
+        "description": "小信号ショットキーダイオード 70 V 70 mA (SOT-23、ピン1=A 3=K、ピン2は NC)。BAS40 より耐圧が高く、容量が小さい。データシート (onsemi) の代表特性から作った等価モデル",
+        "footprint_name": "SOT-23",
+        "height": 1.11,
+        "package": {
+          "type": "explicit",
+          "pads": [
+            {"pin": "1", "x": -0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "2", "x": 0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "3", "x": 0.0, "y": 0.95, "shape": "rect", "w": 0.9, "h": 0.8}
+          ]
+        },
+        "glyph": "schottky",
+        "pins": [{"number": "1", "name": "A", "side": "left"}, {"number": "2", "name": "NC", "side": "bottom"}, {"number": "3", "name": "K", "side": "right"}],
+        "sim": {"kind": "model", "element": "D", "pins": ["1", "3"]},
+        "ratings": {
+          "v_max": 70.0,
+          "i_max": 0.07,
+          "p_max": 0.225,
+          "t_max": 150.0,
+          "theta_ja": 508.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "0.41 V (最大)", "condition": "IF = 1 mA (10 mA で 0.75 V、15 mA で 1.0 V)"},
+            {"name": "逆電流 IR", "value": "0.1 µA (最大)", "condition": "VR = 50 V"},
+            {"name": "容量 CT", "value": "2 pF (最大)", "condition": "VR = 0 V"},
+            {"name": "捺印", "value": "BE"}
+          ]
+        }
+      }
+    }
+  ]
+}

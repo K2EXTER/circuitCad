@@ -1,0 +1,226 @@
+[
+  {
+    "name": "SS8050",
+    "category": "トランジスタ",
+    "description": "NPN トランジスタ 25 V 1.5 A (TO-92、ピン1=E 2=B 3=C)。S8050 より電流の大きい版。スピーカー・モーター・LED のスイッチに。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/ss8050-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "1",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_inline",
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "SS8050",
+      "text": ".model SS8050 NPN(IS=1.966e-13 BF=210.3 NF=1.016 VAF=100 IKF=0.8874 ISE=8.558e-12 NE=1.824 BR=47.88 RB=3.51 RE=0.1603 RC=0.1286 CJC=3.536e-11 VJC=0.1 MJC=0.33 TF=1.592e-09)",
+      "pins": [
+        "3",
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi SS8050 データシート (SS8050/D Rev. 2, 2022-02)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 2 (hFE の電流による変化)・図 3・4 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 85〜300 (100 mA、1 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 5 の Cobo に CJC を決めました。Cib (エミッタ側) はデータシートに無いので入れていません (小さい電流で速く出ます)。速さ: fT の min 100 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi SS8050 データシート (SS8050/D Rev. 2, 2022-02)"
+      }
+    },
+    "ratings": {
+      "v_max": 25.0,
+      "i_max": 1.5,
+      "p_max": 1.0,
+      "t_max": 150.0,
+      "theta_ja": 125.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "85〜300 (C・D などの段で選り分け)",
+          "condition": "IC = 100 mA、VCE = 1 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "0.5 V (最大)",
+          "condition": "IC = 800 mA、IB = 80 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "125 ℃/W"
+        }
+      ]
+    },
+    "glyph": "npn"
+  },
+  {
+    "name": "SS8550",
+    "category": "トランジスタ",
+    "description": "PNP トランジスタ −25 V −1.5 A (TO-92、ピン1=E 2=B 3=C)。SS8050 の相手で、S8550 より電流の大きい版。電源側のスイッチ・プッシュプルの出力に。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/ss8550-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "1",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_inline",
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "SS8550",
+      "text": ".model SS8550 PNP(IS=2.185e-13 BF=170.5 NF=1.039 VAF=100 IKF=0.5328 ISE=1.687e-16 NE=3.000 BR=37.49 RB=0.02091 RE=0.3431 RC=0 CJC=3.981e-11 VJC=0.4 MJC=0.31 TF=7.958e-10)",
+      "pins": [
+        "3",
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi SS8550 データシート (SS8550/D Rev. 3, 2021-08)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 2 (hFE の電流による変化)・図 3・4 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 85〜300 (100 mA、1 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 5 の Cobo に CJC を決めました。Cib (エミッタ側) はデータシートに無いので入れていません (小さい電流で速く出ます)。速さ: fT の typ 200 MHz から TF を決めました。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi SS8550 データシート (SS8550/D Rev. 3, 2021-08)"
+      }
+    },
+    "ratings": {
+      "v_max": 25.0,
+      "i_max": 1.5,
+      "p_max": 1.0,
+      "t_max": 150.0,
+      "theta_ja": 125.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "85〜300 (C・D などの段で選り分け)",
+          "condition": "IC = −100 mA、VCE = −1 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.5 V (最大)、−0.28 V (代表)",
+          "condition": "IC = −800 mA、IB = −80 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "125 ℃/W"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  }
+]

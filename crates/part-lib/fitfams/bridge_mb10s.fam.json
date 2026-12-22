@@ -1,0 +1,62 @@
+{
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-22",
+      "bridge": true
+    },
+    "part": {
+      "category": "整流ダイオード",
+      "prefix": "D",
+      "glyph": "bridge",
+      "footprint_name": "TO-269AA_MBS",
+      "height": 2.9,
+      "pins": [
+        {"number": "4", "name": "AC1", "side": "left"},
+        {"number": "3", "name": "AC2", "side": "right"},
+        {"number": "1", "name": "+", "side": "top"},
+        {"number": "2", "name": "-", "side": "bottom"}
+      ],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": 1.27, "y": 3.0, "shape": "rect", "w": 0.8, "h": 0.91},
+          {"pin": "2", "x": -1.27, "y": 3.0, "shape": "rect", "w": 0.8, "h": 0.91},
+          {"pin": "3", "x": -1.27, "y": -3.0, "shape": "rect", "w": 0.8, "h": 0.91},
+          {"pin": "4", "x": 1.27, "y": -3.0, "shape": "rect", "w": 0.8, "h": 0.91}
+        ]
+      },
+      "sim": {"kind": "subckt", "pins": ["4", "3", "1", "2"]}
+    }
+  },
+  "variants": [
+    {
+      "fit": {
+        "name": "MB10S",
+        "source": "Diodes Inc. MB10S データシート (DS39045 Rev. 3-2, 2017-03)",
+        "url": "https://www.diodes.com/assets/Datasheets/MB10S.pdf",
+        "forward": {"at": "図 2 (1 素子の順方向の代表特性) の 25 °C", "points": [[0.015, 0.7221], [0.05, 0.7742], [0.2, 0.8387], [0.4, 0.8762], [1, 0.9404], [3, 1.0641]]},
+        "breakdown": {"v": 1000.0, "i": 5e-06, "note": "V(BR) の最小 1000 V (IR = 5 µA)"},
+        "capacitance": {
+          "at": "図 5 (1 素子の容量の代表特性)",
+          "points": [[0.5, 1.083e-11], [2, 8.52e-12], [4, 7.95e-12], [10, 6.38e-12], [20, 5.26e-12], [50, 4.09e-12], [98, 3.41e-12]]
+        }
+      },
+      "part": {
+        "description": "面実装のブリッジダイオード 1000 V 0.8 A (MBS)。交流 100〜240 V を直流にできる耐圧で、小さい AC アダプタや LED 照明の定番。本体の印 + − ~ ~ の足に合わせる (ピン 1 = +、2 = −、3・4 = 交流)。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+        "ratings": {
+          "v_max": 1000.0,
+          "i_max": 0.8,
+          "t_max": 150.0,
+          "theta_ja": 101.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 素子)", "value": "1.1 V (最大)、0.93 V (代表)", "condition": "IF = 0.8 A (整流の電流は 2 素子を通る)"},
+            {"name": "交流の入力 (実効値)", "value": "700 V (最大)", "condition": "VRMS"},
+            {"name": "出力電流 IO", "value": "0.8 A (広い銅箔)、0.5 A (小さいパッド)", "condition": "周囲 40 ℃"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "8.3 ms の半波 1 回"}
+          ]
+        }
+      }
+    }
+  ]
+}

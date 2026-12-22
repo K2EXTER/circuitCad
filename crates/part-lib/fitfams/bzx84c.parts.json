@@ -1,0 +1,4738 @@
+[
+  {
+    "name": "BZX84C2V4",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 2.4 V (2.2〜2.6 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C2V4",
+      "text": ".subckt BZX84C2V4 a k\nD1 a k BZX84C2V4_D\n.model BZX84C2V4_D D(IS=1e-12 N=1.512 RS=0 BV=2.4 IBV=0.005 NBV=19.34 CJO=4.5e-10 VJ=0.7 M=0.33)\n.ends BZX84C2V4",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 2.4 V を IZT = 5 mA で、降伏の傾き NBV = 19.3、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0962,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "2.2〜2.6 V (中心 2.4 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "100 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "50 µA (最大)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Z11"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C2V7",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 2.7 V (2.5〜2.9 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C2V7",
+      "text": ".subckt BZX84C2V7 a k\nD1 a k BZX84C2V7_D\n.model BZX84C2V7_D D(IS=1e-12 N=1.512 RS=0 BV=2.7 IBV=0.005 NBV=19.34 CJO=4.5e-10 VJ=0.7 M=0.33)\n.ends BZX84C2V7",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 2.7 V を IZT = 5 mA で、降伏の傾き NBV = 19.3、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0862,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "2.5〜2.9 V (中心 2.7 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "100 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "20 µA (最大)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Z12"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C3V0",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 3 V (2.8〜3.2 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C3V0",
+      "text": ".subckt BZX84C3V0 a k\nD1 a k BZX84C3V0_D\n.model BZX84C3V0_D D(IS=1e-12 N=1.512 RS=0 BV=3 IBV=0.005 NBV=18.37 CJO=4.5e-10 VJ=0.7 M=0.33)\n.ends BZX84C3V0",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3 V を IZT = 5 mA で、降伏の傾き NBV = 18.4、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0781,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "2.8〜3.2 V (中心 3 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "95 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "10 µA (最大)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Z13"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C3V3",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 3.3 V (3.1〜3.5 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C3V3",
+      "text": ".subckt BZX84C3V3 a k\nD1 a k BZX84C3V3_D\n.model BZX84C3V3_D D(IS=1e-12 N=1.512 RS=0 BV=3.3 IBV=0.005 NBV=18.37 CJO=4.5e-10 VJ=0.7 M=0.33)\n.ends BZX84C3V3",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.3 V を IZT = 5 mA で、降伏の傾き NBV = 18.4、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0714,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "3.1〜3.5 V (中心 3.3 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "95 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Z14"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C3V6",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 3.6 V (3.4〜3.8 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C3V6",
+      "text": ".subckt BZX84C3V6 a k\nD1 a k BZX84C3V6_D\n.model BZX84C3V6_D D(IS=1e-12 N=1.512 RS=0 BV=3.6 IBV=0.005 NBV=17.41 CJO=4.5e-10 VJ=0.7 M=0.33)\n.ends BZX84C3V6",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.6 V を IZT = 5 mA で、降伏の傾き NBV = 17.4、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0658,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "3.4〜3.8 V (中心 3.6 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "90 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Z15"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C3V9",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 3.9 V (3.7〜4.1 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C3V9",
+      "text": ".subckt BZX84C3V9 a k\nD1 a k BZX84C3V9_D\n.model BZX84C3V9_D D(IS=1e-12 N=1.512 RS=0 BV=3.9 IBV=0.005 NBV=17.41 CJO=4.5e-10 VJ=0.7 M=0.33)\n.ends BZX84C3V9",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.9 V を IZT = 5 mA で、降伏の傾き NBV = 17.4、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.061,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "3.7〜4.1 V (中心 3.9 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "90 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "3 µA (最大)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜-2.5 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Z16"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C4V3",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 4.3 V (4〜4.6 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C4V3",
+      "text": ".subckt BZX84C4V3 a k\nD1 a k BZX84C4V3_D\n.model BZX84C4V3_D D(IS=1e-12 N=1.512 RS=0 BV=4.3 IBV=0.005 NBV=17.41 CJO=4.5e-10 VJ=0.7 M=0.33)\n.ends BZX84C4V3",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 4.3 V を IZT = 5 mA で、降伏の傾き NBV = 17.4、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0543,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "4〜4.6 V (中心 4.3 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "90 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "3 µA (最大)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "W9"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C4V7",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 4.7 V (4.4〜5 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C4V7",
+      "text": ".subckt BZX84C4V7 a k\nD1 a k BZX84C4V7_D\n.model BZX84C4V7_D D(IS=1e-12 N=1.512 RS=0 BV=4.7 IBV=0.005 NBV=15.47 CJO=2.6e-10 VJ=0.7 M=0.33)\n.ends BZX84C4V7",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 4.7 V を IZT = 5 mA で、降伏の傾き NBV = 15.5、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.05,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "4.4〜5 V (中心 4.7 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "3 µA (最大)",
+          "condition": "VR = 2 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0.2 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Z1"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C5V1",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 5.1 V (4.8〜5.4 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C5V1",
+      "text": ".subckt BZX84C5V1 a k\nD1 a k BZX84C5V1_D\n.model BZX84C5V1_D D(IS=1e-12 N=1.512 RS=0 BV=5.1 IBV=0.005 NBV=11.6 CJO=2.25e-10 VJ=0.7 M=0.33)\n.ends BZX84C5V1",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 5.1 V を IZT = 5 mA で、降伏の傾き NBV = 11.6、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0463,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "4.8〜5.4 V (中心 5.1 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "60 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "480 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "2 µA (最大)",
+          "condition": "VR = 2 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-2.7〜1.2 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Z2"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C5V6",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 5.6 V (5.2〜6 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C5V6",
+      "text": ".subckt BZX84C5V6 a k\nD1 a k BZX84C5V6_D\n.model BZX84C5V6_D D(IS=1e-12 N=1.512 RS=0 BV=5.6 IBV=0.005 NBV=7.736 CJO=2e-10 VJ=0.7 M=0.33)\n.ends BZX84C5V6",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 5.6 V を IZT = 5 mA で、降伏の傾き NBV = 7.74、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0417,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "5.2〜6 V (中心 5.6 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "40 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "400 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 2 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-2.0〜2.5 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Z3"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C6V2",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 6.2 V (5.8〜6.6 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C6V2",
+      "text": ".subckt BZX84C6V2 a k\nD1 a k BZX84C6V2_D\n.model BZX84C6V2_D D(IS=1e-12 N=1.512 RS=0 BV=6.2 IBV=0.005 NBV=1.934 CJO=1.85e-10 VJ=0.7 M=0.33)\n.ends BZX84C6V2",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 6.2 V を IZT = 5 mA で、降伏の傾き NBV = 1.93、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0379,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "5.8〜6.6 V (中心 6.2 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "10 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "150 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "3 µA (最大)",
+          "condition": "VR = 4 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.4〜3.7 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Z4"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C6V8",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 6.8 V (6.4〜7.2 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C6V8",
+      "text": ".subckt BZX84C6V8 a k\nD1 a k BZX84C6V8_D\n.model BZX84C6V8_D D(IS=1e-12 N=1.512 RS=0 BV=6.8 IBV=0.005 NBV=2.901 CJO=1.55e-10 VJ=0.7 M=0.33)\n.ends BZX84C6V8",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 6.8 V を IZT = 5 mA で、降伏の傾き NBV = 2.9、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0347,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "6.4〜7.2 V (中心 6.8 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "15 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "80 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "2 µA (最大)",
+          "condition": "VR = 4 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "1.2〜4.5 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Z5"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C7V5",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 7.5 V (7〜7.9 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C7V5",
+      "text": ".subckt BZX84C7V5 a k\nD1 a k BZX84C7V5_D\n.model BZX84C7V5_D D(IS=1e-12 N=1.512 RS=0 BV=7.5 IBV=0.005 NBV=2.901 CJO=1.4e-10 VJ=0.7 M=0.33)\n.ends BZX84C7V5",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 7.5 V を IZT = 5 mA で、降伏の傾き NBV = 2.9、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0316,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "7〜7.9 V (中心 7.5 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "15 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "80 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 5 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "2.5〜5.3 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Z6"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C8V2",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 8.2 V (7.7〜8.7 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C8V2",
+      "text": ".subckt BZX84C8V2 a k\nD1 a k BZX84C8V2_D\n.model BZX84C8V2_D D(IS=1e-12 N=1.512 RS=0 BV=8.2 IBV=0.005 NBV=2.901 CJO=1.35e-10 VJ=0.7 M=0.33)\n.ends BZX84C8V2",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 8.2 V を IZT = 5 mA で、降伏の傾き NBV = 2.9、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0287,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "7.7〜8.7 V (中心 8.2 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "15 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "80 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.7 µA (最大)",
+          "condition": "VR = 5 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "3.2〜6.2 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Z7"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C9V1",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 9.1 V (8.5〜9.6 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C9V1",
+      "text": ".subckt BZX84C9V1 a k\nD1 a k BZX84C9V1_D\n.model BZX84C9V1_D D(IS=1e-12 N=1.512 RS=0 BV=9.1 IBV=0.005 NBV=2.901 CJO=1.3e-10 VJ=0.7 M=0.33)\n.ends BZX84C9V1",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 9.1 V を IZT = 5 mA で、降伏の傾き NBV = 2.9、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.026,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "8.5〜9.6 V (中心 9.1 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "15 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "100 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 6 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "3.8〜7.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Z8"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C10",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 10 V (9.4〜10.6 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C10",
+      "text": ".subckt BZX84C10 a k\nD1 a k BZX84C10_D\n.model BZX84C10_D D(IS=1e-12 N=1.512 RS=0 BV=10 IBV=0.005 NBV=3.868 CJO=1.3e-10 VJ=0.7 M=0.33)\n.ends BZX84C10",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 10 V を IZT = 5 mA で、降伏の傾き NBV = 3.87、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0236,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "9.4〜10.6 V (中心 10 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "20 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "150 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.2 µA (最大)",
+          "condition": "VR = 7 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "4.5〜8.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Z9"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C11",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 11 V (10.4〜11.6 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C11",
+      "text": ".subckt BZX84C11 a k\nD1 a k BZX84C11_D\n.model BZX84C11_D D(IS=1e-12 N=1.512 RS=0 BV=11 IBV=0.005 NBV=3.868 CJO=1.3e-10 VJ=0.7 M=0.33)\n.ends BZX84C11",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 11 V を IZT = 5 mA で、降伏の傾き NBV = 3.87、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0216,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "10.4〜11.6 V (中心 11 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "20 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "150 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 8 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "5.4〜9.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y1"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C12",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 12 V (11.4〜12.7 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C12",
+      "text": ".subckt BZX84C12 a k\nD1 a k BZX84C12_D\n.model BZX84C12_D D(IS=1e-12 N=1.512 RS=0 BV=12 IBV=0.005 NBV=4.835 CJO=1.3e-10 VJ=0.7 M=0.33)\n.ends BZX84C12",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 12 V を IZT = 5 mA で、降伏の傾き NBV = 4.84、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0197,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "11.4〜12.7 V (中心 12 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "25 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "150 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 8 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "6.0〜10.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y2"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C13",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 13 V (12.4〜14.1 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C13",
+      "text": ".subckt BZX84C13 a k\nD1 a k BZX84C13_D\n.model BZX84C13_D D(IS=1e-12 N=1.512 RS=0 BV=13 IBV=0.005 NBV=5.802 CJO=1.2e-10 VJ=0.7 M=0.33)\n.ends BZX84C13",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 13 V を IZT = 5 mA で、降伏の傾き NBV = 5.8、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0177,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "12.4〜14.1 V (中心 13 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "30 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "170 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 8 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "7.0〜11.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y3"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C15",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 15 V (13.8〜15.6 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C15",
+      "text": ".subckt BZX84C15 a k\nD1 a k BZX84C15_D\n.model BZX84C15_D D(IS=1e-12 N=1.512 RS=0 BV=15 IBV=0.005 NBV=5.802 CJO=1.1e-10 VJ=0.7 M=0.33)\n.ends BZX84C15",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 15 V を IZT = 5 mA で、降伏の傾き NBV = 5.8、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.016,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "13.8〜15.6 V (中心 15 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "30 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "200 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 10.5 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "9.2〜13.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y4"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C16",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 16 V (15.3〜17.1 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C16",
+      "text": ".subckt BZX84C16 a k\nD1 a k BZX84C16_D\n.model BZX84C16_D D(IS=1e-12 N=1.512 RS=0 BV=16 IBV=0.005 NBV=7.736 CJO=1.05e-10 VJ=0.7 M=0.33)\n.ends BZX84C16",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 16 V を IZT = 5 mA で、降伏の傾き NBV = 7.74、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0146,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "15.3〜17.1 V (中心 16 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "40 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "200 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 11.2 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "10.4〜14.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y5"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C18",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 18 V (16.8〜19.1 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C18",
+      "text": ".subckt BZX84C18 a k\nD1 a k BZX84C18_D\n.model BZX84C18_D D(IS=1e-12 N=1.512 RS=0 BV=18 IBV=0.005 NBV=8.703 CJO=1e-10 VJ=0.7 M=0.33)\n.ends BZX84C18",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 18 V を IZT = 5 mA で、降伏の傾き NBV = 8.7、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0131,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "16.8〜19.1 V (中心 18 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "45 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "225 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 12.6 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "12.4〜16.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y6"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C20",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 20 V (18.8〜21.2 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C20",
+      "text": ".subckt BZX84C20 a k\nD1 a k BZX84C20_D\n.model BZX84C20_D D(IS=1e-12 N=1.302 RS=12.5 BV=19.938 IBV=0.005 NBV=8.22 CJO=8.5e-11 VJ=0.7 M=0.33)\n.ends BZX84C20",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 20 V を IZT = 5 mA で、降伏の傾き NBV = 8.22、直列抵抗 12.5 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0118,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "18.8〜21.2 V (中心 20 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "55 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "225 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 14 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "14.4〜18.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y7"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C22",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 22 V (20.8〜23.3 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C22",
+      "text": ".subckt BZX84C22 a k\nD1 a k BZX84C22_D\n.model BZX84C22_D D(IS=1e-12 N=1.407 RS=6.25 BV=21.969 IBV=0.005 NBV=9.429 CJO=8.5e-11 VJ=0.7 M=0.33)\n.ends BZX84C22",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 22 V を IZT = 5 mA で、降伏の傾き NBV = 9.43、直列抵抗 6.25 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0107,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "20.8〜23.3 V (中心 22 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "55 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "250 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 15.4 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "16.4〜20.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y8"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C24",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 24 V (22.8〜25.6 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C24",
+      "text": ".subckt BZX84C24 a k\nD1 a k BZX84C24_D\n.model BZX84C24_D D(IS=1e-12 N=1.092 RS=25 BV=23.875 IBV=0.005 NBV=8.703 CJO=8e-11 VJ=0.7 M=0.33)\n.ends BZX84C24",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 24 V を IZT = 5 mA で、降伏の傾き NBV = 8.7、直列抵抗 25 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0098,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "22.8〜25.6 V (中心 24 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "70 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "250 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 16.8 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "18.4〜22.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y9"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C27",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 27 V (25.1〜28.9 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C27",
+      "text": ".subckt BZX84C27 a k\nD1 a k BZX84C27_D\n.model BZX84C27_D D(IS=1e-12 N=1.4 RS=6.667 BV=26.987 IBV=0.002 NBV=5.673 CJO=7e-11 VJ=0.7 M=0.33)\n.ends BZX84C27",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 27 V を IZT = 2 mA で、降伏の傾き NBV = 5.67、直列抵抗 6.67 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0087,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "25.1〜28.9 V (中心 27 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "300 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 18.9 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "21.4〜25.3 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y10"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C30",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 30 V (28〜32 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C30",
+      "text": ".subckt BZX84C30 a k\nD1 a k BZX84C30_D\n.model BZX84C30_D D(IS=1e-12 N=1.4 RS=6.667 BV=29.987 IBV=0.002 NBV=5.673 CJO=7e-11 VJ=0.7 M=0.33)\n.ends BZX84C30",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 30 V を IZT = 2 mA で、降伏の傾き NBV = 5.67、直列抵抗 6.67 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0078,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "28〜32 V (中心 30 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "300 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 21 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "24.4〜29.4 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y11"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C33",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 33 V (31〜35 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C33",
+      "text": ".subckt BZX84C33 a k\nD1 a k BZX84C33_D\n.model BZX84C33_D D(IS=1e-12 N=1.512 RS=0 BV=33 IBV=0.002 NBV=6.189 CJO=7e-11 VJ=0.7 M=0.33)\n.ends BZX84C33",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 33 V を IZT = 2 mA で、降伏の傾き NBV = 6.19、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0071,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "31〜35 V (中心 33 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "325 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 23.1 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "27.4〜33.4 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y12"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C36",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 36 V (34〜38 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C36",
+      "text": ".subckt BZX84C36 a k\nD1 a k BZX84C36_D\n.model BZX84C36_D D(IS=1e-12 N=1.456 RS=3.333 BV=35.993 IBV=0.002 NBV=6.705 CJO=7e-11 VJ=0.7 M=0.33)\n.ends BZX84C36",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 36 V を IZT = 2 mA で、降伏の傾き NBV = 6.7、直列抵抗 3.33 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0066,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "34〜38 V (中心 36 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "90 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "350 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 25.2 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "30.4〜37.4 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y13"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C39",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 39 V (37〜41 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C39",
+      "text": ".subckt BZX84C39 a k\nD1 a k BZX84C39_D\n.model BZX84C39_D D(IS=1e-12 N=0.8 RS=42.38 BV=38.915 IBV=0.002 NBV=6.779 CJO=4.5e-11 VJ=0.7 M=0.33)\n.ends BZX84C39",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 39 V を IZT = 2 mA で、降伏の傾き NBV = 6.78、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0061,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "37〜41 V (中心 39 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "130 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "350 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 27.3 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "33.4〜41.2 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y14"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C43",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 43 V (40〜46 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C43",
+      "text": ".subckt BZX84C43 a k\nD1 a k BZX84C43_D\n.model BZX84C43_D D(IS=1e-12 N=0.8 RS=42.38 BV=42.915 IBV=0.002 NBV=8.326 CJO=4e-11 VJ=0.7 M=0.33)\n.ends BZX84C43",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 43 V を IZT = 2 mA で、降伏の傾き NBV = 8.33、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0054,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "40〜46 V (中心 43 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "150 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "375 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 30.1 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "37.6〜46.6 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y15"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C47",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 47 V (44〜50 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C47",
+      "text": ".subckt BZX84C47 a k\nD1 a k BZX84C47_D\n.model BZX84C47_D D(IS=1e-12 N=0.8 RS=42.38 BV=46.915 IBV=0.002 NBV=9.873 CJO=4e-11 VJ=0.7 M=0.33)\n.ends BZX84C47",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 47 V を IZT = 2 mA で、降伏の傾き NBV = 9.87、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.005,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "44〜50 V (中心 47 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "170 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "375 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 32.9 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "42.0〜51.8 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y16"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C51",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 51 V (48〜54 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C51",
+      "text": ".subckt BZX84C51 a k\nD1 a k BZX84C51_D\n.model BZX84C51_D D(IS=1e-12 N=0.8 RS=42.38 BV=50.915 IBV=0.002 NBV=10.65 CJO=4e-11 VJ=0.7 M=0.33)\n.ends BZX84C51",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 51 V を IZT = 2 mA で、降伏の傾き NBV = 10.6、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0046,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "48〜54 V (中心 51 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "180 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "400 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 35.7 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "46.6〜57.2 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y17"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C56",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 56 V (52〜60 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C56",
+      "text": ".subckt BZX84C56 a k\nD1 a k BZX84C56_D\n.model BZX84C56_D D(IS=1e-12 N=0.8 RS=42.38 BV=55.915 IBV=0.002 NBV=12.19 CJO=4e-11 VJ=0.7 M=0.33)\n.ends BZX84C56",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 56 V を IZT = 2 mA で、降伏の傾き NBV = 12.2、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0042,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "52〜60 V (中心 56 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "200 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "425 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 39.2 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "52.2〜63.8 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y18"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C62",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 62 V (58〜66 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C62",
+      "text": ".subckt BZX84C62 a k\nD1 a k BZX84C62_D\n.model BZX84C62_D D(IS=1e-12 N=0.8 RS=42.38 BV=61.915 IBV=0.002 NBV=13.35 CJO=3.5e-11 VJ=0.7 M=0.33)\n.ends BZX84C62",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 62 V を IZT = 2 mA で、降伏の傾き NBV = 13.4、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0038,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "58〜66 V (中心 62 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "215 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "450 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 43.4 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "58.8〜71.6 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y19"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C68",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 68 V (64〜72 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C68",
+      "text": ".subckt BZX84C68 a k\nD1 a k BZX84C68_D\n.model BZX84C68_D D(IS=1e-12 N=0.8 RS=42.38 BV=67.915 IBV=0.002 NBV=15.29 CJO=3.5e-11 VJ=0.7 M=0.33)\n.ends BZX84C68",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 68 V を IZT = 2 mA で、降伏の傾き NBV = 15.3、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0035,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "64〜72 V (中心 68 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "240 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "475 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 47.6 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "65.6〜79.8 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y20"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BZX84C75",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 75 V (70〜79 V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bzx84c2v4lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX84C75",
+      "text": ".subckt BZX84C75 a k\nD1 a k BZX84C75_D\n.model BZX84C75_D D(IS=1e-12 N=0.8 RS=42.38 BV=74.915 IBV=0.002 NBV=16.45 CJO=3.5e-11 VJ=0.7 M=0.33)\n.ends BZX84C75",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 75 V を IZT = 2 mA で、降伏の傾き NBV = 16.4、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0032,
+      "p_max": 0.25,
+      "t_max": 150.0,
+      "theta_ja": 500.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "70〜79 V (中心 75 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "255 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 52.5 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "73.4〜88.6 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "250 mW (FR-5 の基板)"
+        },
+        {
+          "name": "捺印",
+          "value": "Y21"
+        }
+      ]
+    }
+  }
+]

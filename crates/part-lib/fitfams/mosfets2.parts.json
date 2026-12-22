@@ -1,0 +1,489 @@
+[
+  {
+    "name": "AO3402",
+    "category": "MOSFET",
+    "description": "N チャネル MOSFET 30 V 4 A (SOT-23、ピン1=G 2=S 3=D)。AO3400A よりゲートの容量が小さく (235 pF)、速く切り替えられる。ゲート 2.5 V でオン。データシート (Alpha & Omega) の代表特性から作った等価モデル",
+    "datasheet": "https://www.aosmd.com/sites/default/files/res/datasheets/AO3402.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23_MOS",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "AO3402",
+      "text": ".subckt AO3402 d g s\nM1 d g s s MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=0.9961 KP=33 RD=0.03916 CGS=2.17e-10 CGD=1.8e-11)\n.model DBODY D(IS=1.364e-08 N=1.567 RS=0.01016)\n.ends AO3402",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Alpha & Omega AO3402 データシート (Rev. 6.1, 2023-12)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) に直列抵抗 RD を足し、しきい値 VGS(th) と、ゲート電圧ごとのオン抵抗 RDS(on) (3 点) に合わせました。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 6 (ボディダイオードの順方向) の 25 °C の 5 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、温度によるオン抵抗の増加、耐圧・定格電流を超えたときの破壊。大電流の飽和領域では、2乗則なので実物より電流が大きく出ます。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Alpha & Omega AO3402 データシート (Rev. 6.1, 2023-12)"
+      }
+    },
+    "ratings": {
+      "v_max": 30.0,
+      "i_max": 4.0,
+      "p_max": 1.4,
+      "t_max": 150.0,
+      "theta_ja": 125.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "0.5〜1.5 V (代表 1.0 V)",
+          "condition": "ID = 250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "0.052 Ω (最大)、0.043 Ω (代表)",
+          "condition": "VGS = 10 V、ID = 4 A"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "0.065 Ω (最大)、0.047 Ω (代表)",
+          "condition": "VGS = 4.5 V、ID = 3 A"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "0.085 Ω (最大)、0.060 Ω (代表)",
+          "condition": "VGS = 2.5 V、ID = 2 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±12 V (最大)"
+        }
+      ]
+    },
+    "glyph": "nmos"
+  },
+  {
+    "name": "AO3414",
+    "category": "MOSFET",
+    "description": "N チャネル MOSFET 20 V 3 A (SOT-23、ピン1=G 2=S 3=D)。ゲート 1.8 V からオン。電池 1 本や 1.8 V のロジックで動かす所に。データシート (Alpha & Omega) の代表特性から作った等価モデル",
+    "datasheet": "https://www.aosmd.com/sites/default/files/res/datasheets/AO3414.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23_MOS",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "AO3414",
+      "text": ".subckt AO3414 d g s\nM1 d g s s MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=0.6964 KP=39.41 RD=0.04415 CGS=2.33e-10 CGD=2.7e-11)\n.model DBODY D(IS=4.565e-07 N=1.744 RS=0.03512)\n.ends AO3414",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Alpha & Omega AO3414 データシート (Rev. 7.1, 2024-03)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) に直列抵抗 RD を足し、しきい値 VGS(th) と、ゲート電圧ごとのオン抵抗 RDS(on) (3 点) に合わせました。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 6 (ボディダイオードの順方向) の 25 °C の 5 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、温度によるオン抵抗の増加、耐圧・定格電流を超えたときの破壊。大電流の飽和領域では、2乗則なので実物より電流が大きく出ます。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Alpha & Omega AO3414 データシート (Rev. 7.1, 2024-03)"
+      }
+    },
+    "ratings": {
+      "v_max": 20.0,
+      "i_max": 3.0,
+      "p_max": 1.4,
+      "t_max": 150.0,
+      "theta_ja": 125.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "0.4〜1.0 V (代表 0.7 V)",
+          "condition": "ID = 250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "0.062 Ω (最大)、0.051 Ω (代表)",
+          "condition": "VGS = 4.5 V、ID = 3 A"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "0.070 Ω (最大)、0.058 Ω (代表)",
+          "condition": "VGS = 2.5 V、ID = 2.8 A"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "0.085 Ω (最大)、0.068 Ω (代表)",
+          "condition": "VGS = 1.8 V、ID = 2.5 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±8 V (最大)"
+        }
+      ]
+    },
+    "glyph": "nmos"
+  },
+  {
+    "name": "AO3416",
+    "category": "MOSFET",
+    "description": "N チャネル MOSFET 20 V 6.5 A (SOT-23、ピン1=G 2=S 3=D)。ゲート 1.8 V からオンで、オン抵抗がとても小さい (16 mΩ)。静電気の保護入り。ゲートの中に 1.8 kΩ があるので切り替えは遅い (数 µs)。電池の電源の入り切りに。データシート (Alpha & Omega) の代表特性から作った等価モデル",
+    "datasheet": "https://www.aosmd.com/sites/default/files/res/datasheets/AO3416.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23_MOS",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "AO3416",
+      "text": ".subckt AO3416 d g s\nM1 d g s s MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=0.6981 KP=132.4 RD=0.01394 CGS=1.208e-09 CGD=8.7e-11)\n.model DBODY D(IS=4.622e-09 N=1.225 RS=0.01897)\n.ends AO3416",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Alpha & Omega AO3416 データシート (Rev. 5.1, 2023-12)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) に直列抵抗 RD を足し、しきい値 VGS(th) と、ゲート電圧ごとのオン抵抗 RDS(on) (3 点) に合わせました。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 6 (ボディダイオードの順方向) の 25 °C の 5 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、温度によるオン抵抗の増加、耐圧・定格電流を超えたときの破壊。大電流の飽和領域では、2乗則なので実物より電流が大きく出ます。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Alpha & Omega AO3416 データシート (Rev. 5.1, 2023-12)"
+      }
+    },
+    "ratings": {
+      "v_max": 20.0,
+      "i_max": 6.5,
+      "p_max": 1.4,
+      "t_max": 150.0,
+      "theta_ja": 125.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "0.4〜1.1 V (代表 0.7 V)",
+          "condition": "ID = 250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "0.022 Ω (最大)、0.016 Ω (代表)",
+          "condition": "VGS = 4.5 V、ID = 6.5 A"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "0.026 Ω (最大)、0.018 Ω (代表)",
+          "condition": "VGS = 2.5 V、ID = 5.5 A"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "0.034 Ω (最大)、0.021 Ω (代表)",
+          "condition": "VGS = 1.8 V、ID = 5 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±8 V (最大)"
+        }
+      ]
+    },
+    "glyph": "nmos"
+  },
+  {
+    "name": "DMG2301L",
+    "category": "MOSFET",
+    "description": "P チャネル MOSFET −20 V −3 A (SOT-23、ピン1=G 2=S 3=D)。SI2301 と同じ役目。ゲート −2.5 V でオン。3.3 V・5 V の電源側のスイッチに。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/DMG2301L.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23_MOS",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "DMG2301L",
+      "text": ".subckt DMG2301L d g s\nM1 d g s s MCH\nDbody d s DBODY\n.model MCH PMOS(VTO=-0.949 KP=12.8 RD=0 RS=0.06189 CGS=4.31e-10 CGD=4.5e-11)\n.model DBODY D(IS=7.842e-07 N=2.000 RS=0.02781)\n.ends DMG2301L",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. DMG2301L データシート (DS37540 Rev. 4-2, 2021-06)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 2 (伝達特性、VDS = −5 V) の 25 °C (5 点) とオン抵抗 RDS(on) (2 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 9 (ボディダイオードの順方向) の 25 °C の 5 点に合わせました。図の傾きはシリコンの接合としては急すぎるので (N = 3.4)、N = 2 に止めて IS・RS で近づけています。小さい電流では図とずれます (逆回復は扱いません)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、温度によるオン抵抗の増加、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. DMG2301L データシート (DS37540 Rev. 4-2, 2021-06)"
+      }
+    },
+    "ratings": {
+      "v_max": 20.0,
+      "i_max": 3.0,
+      "p_max": 1.5,
+      "t_max": 150.0,
+      "theta_ja": 83.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "−0.4〜−1.2 V",
+          "condition": "ID = −250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "0.120 Ω (最大)",
+          "condition": "VGS = −4.5 V、ID = −2.8 A"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "0.150 Ω (最大)",
+          "condition": "VGS = −2.5 V、ID = −2 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±8 V (最大)"
+        }
+      ]
+    },
+    "glyph": "pmos"
+  }
+]
