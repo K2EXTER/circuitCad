@@ -1,0 +1,124 @@
+{
+ "name": "CAT24C256WI-GT3",
+ "category": "メモリ・時計",
+ "description": "I²C でつなぐ 256 Kbit (32 KB) の EEPROM CAT24C256WI (onsemi、1.8〜5.5 V、1 MHz) (SOIC-8)。電源を切っても残る設定や記録の置き場所に。アドレスは 0x50〜0x57 (A0〜A2 を GND か VCC へ)。WP を High にすると書き込みを禁止、使わなければ GND へ。SCL・SDA は 4.7 kΩ ほどで VCC へ引き上げる (バスに 1 組)。1 回に書けるのは 64 バイトまでで、書いた後 5 ms ほど待つ。モデルなし (通信の中身はシミュレーションできない)",
+ "datasheet": "https://www.onsemi.com/pdf/datasheet/cat24c256-d.pdf",
+ "prefix": "U",
+ "value": "CAT24C256WI-GT3",
+ "footprint_name": "SOIC-8_3.9x4.9_P1.27",
+ "height": 1.75,
+ "package": {
+  "type": "dual",
+  "pins": 8,
+  "pitch": 1.27,
+  "row_spacing": 5.4,
+  "pad_len": 1.55,
+  "pad_width": 0.6
+ },
+ "pins": [
+  {
+   "number": "6",
+   "name": "SCL",
+   "side": "left",
+   "kind": "input"
+  },
+  {
+   "number": "5",
+   "name": "SDA",
+   "side": "left",
+   "kind": "bidir"
+  },
+  {
+   "number": "7",
+   "name": "WP",
+   "side": "left",
+   "kind": "input",
+   "gap": 1
+  },
+  {
+   "number": "1",
+   "name": "A0",
+   "side": "right",
+   "kind": "input"
+  },
+  {
+   "number": "2",
+   "name": "A1",
+   "side": "right",
+   "kind": "input"
+  },
+  {
+   "number": "3",
+   "name": "A2",
+   "side": "right",
+   "kind": "input"
+  },
+  {
+   "number": "8",
+   "name": "VCC",
+   "side": "top",
+   "kind": "power_in"
+  },
+  {
+   "number": "4",
+   "name": "VSS",
+   "side": "bottom",
+   "kind": "power_in"
+  }
+ ],
+ "ratings": {
+  "v_max": 6.5,
+  "rows": [
+   {
+    "name": "電源 VCC",
+    "value": "1.8〜5.5 V"
+   },
+   {
+    "name": "I²C の速さ",
+    "value": "1 MHz まで"
+   },
+   {
+    "name": "容量",
+    "value": "32768 × 8 ビット (ページ 64 バイト)"
+   },
+   {
+    "name": "電流",
+    "value": "読み出し 1 mA・書き込み 3 mA・待機 2 µA (最大)"
+   },
+   {
+    "name": "書き換えの回数",
+    "value": "100 万回"
+   },
+   {
+    "name": "データの保持",
+    "value": "100 年"
+   }
+  ]
+ },
+ "companions": [
+  {
+   "name": "CVCC",
+   "kind": "C",
+   "value": "100n",
+   "pin": "8",
+   "to": "GND",
+   "note": "電源のデカップリング。IC のすぐそばに"
+  },
+  {
+   "name": "RSCL",
+   "kind": "R",
+   "value": "4.7k",
+   "pin": "6",
+   "to": "8",
+   "note": "I²C の引き上げ (バスに 1 組だけ)"
+  },
+  {
+   "name": "RSDA",
+   "kind": "R",
+   "value": "4.7k",
+   "pin": "5",
+   "to": "8",
+   "note": "I²C の引き上げ (バスに 1 組だけ)"
+  }
+ ]
+}

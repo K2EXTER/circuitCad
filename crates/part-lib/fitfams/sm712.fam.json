@@ -1,0 +1,83 @@
+{
+  "base": {
+    "fit": {
+      "kind": "tvs",
+      "read": "2026-12-22",
+      "it": 0.001
+    },
+    "part": {
+      "category": "保護",
+      "prefix": "D",
+      "footprint_name": "SOT-23",
+      "height": 1.11,
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": -0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+          {"pin": "2", "x": 0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+          {"pin": "3", "x": 0.0, "y": 0.95, "shape": "rect", "w": 0.9, "h": 0.8}
+        ]
+      },
+      "pins": [{"number": "1", "name": "IO1", "side": "left"}, {"number": "2", "name": "IO2", "side": "left"}, {"number": "3", "name": "GND", "side": "bottom"}],
+      "sim": {"kind": "subckt", "pins": ["1", "2", "3"]},
+      "ratings": {"t_max": 150.0}
+    }
+  },
+  "variants": [
+    {
+      "fit": {
+        "name": "CDSOT23-SM712",
+        "source": "Bourns CDSOT23-SM712 データシート",
+        "url": "https://www.bourns.com/docs/Product-Datasheets/CDSOT23-SM712.pdf",
+        "vrwm": 12.0,
+        "ir": 1e-06,
+        "vbr": 13.3,
+        "vc": 26.0,
+        "ipp": 17.0,
+        "below": {"vrwm": 7.0, "ir": 2e-05, "vbr": 7.5, "vc": 14.0, "ipp": 17.0},
+        "cj": 7.5e-11
+      },
+      "part": {
+        "description": "RS-485 の 2 本の線 (A・B) を静電気とサージから守る (SOT-23)。RS-485 で許される −7〜+12 V では何もせず、上は 13.3 V・下は −7.5 V を超えると降伏して、17 A のサージを +26 V・−14 V に抑える。ピン 1・2 を A・B、3 を GND へ。SM712 はほかのメーカーにも同じ役目のものがある。データシート (Bourns) の表から作った等価モデル",
+        "ratings": {
+          "v_max": 12.0,
+          "rows": [
+            {"name": "使える電圧", "value": "−7〜+12 V", "condition": "線と GND の間"},
+            {"name": "降伏電圧 VBR", "value": "+13.3 V・−7.5 V (最小)", "condition": "1 mA"},
+            {"name": "クランプ電圧 VC", "value": "+26 V・−14 V (最大)", "condition": "8/20 µs の 17 A (1 A では +19 V・−11 V)"},
+            {"name": "容量", "value": "75 pF (代表)", "condition": "0 V、1 MHz"},
+            {"name": "ピーク電力", "value": "400 W", "condition": "8/20 µs"},
+            {"name": "静電気の耐量", "value": "±30 kV", "condition": "IEC 61000-4-2"}
+          ]
+        }
+      }
+    },
+    {
+      "fit": {
+        "name": "CDSOT23-T24CAN",
+        "source": "Bourns CDSOT23-T24CAN データシート",
+        "url": "https://www.bourns.com/docs/product-datasheets/cdsot23-t24can.pdf",
+        "vrwm": 24.0,
+        "ir": 1e-07,
+        "vbr": 26.2,
+        "vc": 40.0,
+        "ipp": 8.0,
+        "below": {"vrwm": 24.0, "ir": 1e-07, "vbr": 26.2, "vc": 40.0, "ipp": 8.0},
+        "cj": 2.2e-11
+      },
+      "part": {
+        "description": "CAN の 2 本の線 (CANH・CANL) を静電気とサージから守る (SOT-23、双方向)。24 V の電源を間違ってつないでも降伏しない 26.2 V からで、8 A のサージを 40 V に抑える。容量が 22 pF と小さく、高速の CAN (1 Mbps) に使える。ピン 1・2 を CANH・CANL、3 を GND へ。データシート (Bourns) の表から作った等価モデル",
+        "ratings": {
+          "v_max": 24.0,
+          "rows": [
+            {"name": "使える電圧", "value": "±24 V", "condition": "線と GND の間"},
+            {"name": "降伏電圧 VBR", "value": "26.2〜32 V", "condition": "1 mA"},
+            {"name": "クランプ電圧 VC", "value": "40 V (最大)", "condition": "8/20 µs の 8 A (5 A では 36 V)"},
+            {"name": "容量", "value": "22 pF (代表)、30 pF (最大)", "condition": "線と GND の間、0 V"},
+            {"name": "静電気の耐量", "value": "30 kV", "condition": "IEC 61000-4-2 (接触)"}
+          ]
+        }
+      }
+    }
+  ]
+}

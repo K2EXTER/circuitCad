@@ -1,0 +1,209 @@
+{
+  "family": {
+    "drum": "出力電圧",
+    "drum_tip": "出力の電圧です。つなぐ相手 (マイコンやセンサ) の電源電圧に合わせます。入力は、これにドロップアウト電圧を足したより高くします。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "maker": "Diodes Inc.",
+    "series": "AP2112K",
+    "kind": "LDO レギュレータ (600 mA、EN つき)",
+    "size": "SOT-23-5",
+    "default": "AP2112K-3.3",
+    "range": "出力 (1.2〜3.3 V)",
+    "search": "レギュレータ LDO 低ドロップ イネーブル 3.3V ESP32 リチウム 電池 USB AP2112"
+  },
+  "base": {
+    "fit": {
+      "kind": "regulator",
+      "read": "2026-12-22",
+      "source": "Diodes Inc. AP2112 データシート (DS39724 Rev. 2-2, 2017-06)。25 °C",
+      "url": "https://www.diodes.com/assets/Datasheets/AP2112.pdf",
+      "from_figures": "電流制限は「Output Voltage vs. Output Current」の図の折れ曲がり (約 0.78 A)、周波数によるリップル除去は PSRR の図 (10 mA)。入力が何 V から動き始めるかは表に無いので 1.5 V と仮定、EN のしきい値は表の High と Low の中ほどの 1.0 V",
+      "iq": 5.5e-05,
+      "ilim": [{"diff": 1.0, "amps": 0.78}, {"diff": 5.0, "amps": 0.78}],
+      "rr": 65.0,
+      "rr_f": 100.0,
+      "rr_curve": [[1000, 67.5], [10000, 63.0], [20000, 57.5], [50000, 46.5], [100000, 38.5]],
+      "noise": {"rms": 5e-05, "f_low": 10.0, "f_high": 100000.0},
+      "sense": {"internal": true, "uvlo": 1.5, "en_threshold": 1.0, "en_pull_down": 1.1e-06, "iq_off": 1e-08, "t_start": 2e-05},
+      "remarks": [
+        "line = 0.02 %/V, rout = 0.2 %/A of the output",
+        "rdo = 0.25 / 0.6",
+        "the short circuit current folds back to 50 mA (not in the model)",
+        "en_pull_down: 3 Mohm at 3.3 V"
+      ]
+    },
+    "part": {
+      "category": "レギュレータ",
+      "prefix": "U",
+      "description": "AP2112K LDO レギュレータ ${V} V 600 mA、EN つき (SOT-23-5、ピン1=IN 2=GND 3=EN 4=NC 5=OUT)。ドロップアウトが小さく、電池や USB の 5 V からマイコン・Wi-Fi モジュールの電源を作る定番。EN は開放だと止まるので、使わないなら IN へつなぐ。入力は 2.5〜6 V。データシート (Diodes Inc.) の表の値から作った等価モデル",
+      "footprint_name": "SOT-23-5",
+      "height": 1.3,
+      "pins": [
+        {"number": "1", "name": "IN", "side": "left"},
+        {"number": "3", "name": "EN", "side": "left"},
+        {"number": "5", "name": "OUT", "side": "right"},
+        {"number": "4", "name": "NC", "side": "right"},
+        {"number": "2", "name": "GND", "side": "bottom"}
+      ],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": -0.95, "y": -1.3, "shape": "rect", "w": 0.6, "h": 1.1},
+          {"pin": "2", "x": 0.0, "y": -1.3, "shape": "rect", "w": 0.6, "h": 1.1},
+          {"pin": "3", "x": 0.95, "y": -1.3, "shape": "rect", "w": 0.6, "h": 1.1},
+          {"pin": "4", "x": 0.95, "y": 1.3, "shape": "rect", "w": 0.6, "h": 1.1},
+          {"pin": "5", "x": -0.95, "y": 1.3, "shape": "rect", "w": 0.6, "h": 1.1}
+        ]
+      },
+      "sim": {"kind": "subckt", "pins": ["1", "2", "5", "3"]},
+      "companions": [{"name": "CIN", "kind": "C", "value": "1u", "pin": "1", "to": "GND"}, {"name": "COUT", "kind": "C", "value": "1u", "pin": "5", "to": "GND"}],
+      "ratings": {"v_max": 6.5, "i_max": 0.6, "t_max": 150.0, "theta_ja": 184.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 1.2,
+      "label": "1.2 V",
+      "vars": {"V": "1.2"},
+      "fit": {
+        "name": "AP2112K-1.2",
+        "cite": "Diodes Inc. AP2112 データシートの AP2112-1.2 Electrical Characteristics",
+        "vout": 1.2,
+        "vrange": [1.182, 1.218],
+        "vin0": 2.5,
+        "line": 0.00024,
+        "rout": 0.0024,
+        "vdo0": 1.0,
+        "rdo": 0.0
+      },
+      "part": {
+        "sim": {"params": {"vout": 1.2, "dropout": 1.0}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "1.2 V ±1.5 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "1.0 V (代表)", "condition": "入力は 2.5 V 以上が要るため"},
+            {"name": "静止電流", "value": "55 µA (代表)、停止中 0.01 µA"},
+            {"name": "EN のしきい値", "value": "High 1.5 V 以上、Low 0.4 V 以下", "condition": "中で 3 MΩ が GND へ引く (開放で停止)"},
+            {"name": "リップル除去", "value": "65 dB (代表)", "condition": "100 Hz〜1 kHz、100 mA"},
+            {"name": "捺印", "value": "G3L"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 1.8,
+      "label": "1.8 V",
+      "vars": {"V": "1.8"},
+      "fit": {
+        "name": "AP2112K-1.8",
+        "cite": "Diodes Inc. AP2112 データシートの AP2112-1.8 Electrical Characteristics",
+        "vout": 1.8,
+        "vrange": [1.773, 1.827],
+        "vin0": 2.8,
+        "line": 0.00036,
+        "rout": 0.0036,
+        "vdo0": 0.5,
+        "rdo": 0.0
+      },
+      "part": {
+        "sim": {"params": {"vout": 1.8, "dropout": 0.5}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "1.8 V ±1.5 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "0.5 V (代表)", "condition": "入力は 2.5 V 以上が要るため"},
+            {"name": "静止電流", "value": "55 µA (代表)、停止中 0.01 µA"},
+            {"name": "EN のしきい値", "value": "High 1.5 V 以上、Low 0.4 V 以下", "condition": "中で 3 MΩ が GND へ引く (開放で停止)"},
+            {"name": "リップル除去", "value": "65 dB (代表)", "condition": "100 Hz〜1 kHz、100 mA"},
+            {"name": "捺印", "value": "G3M"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 2.5,
+      "label": "2.5 V",
+      "vars": {"V": "2.5"},
+      "fit": {
+        "name": "AP2112K-2.5",
+        "cite": "Diodes Inc. AP2112 データシートの AP2112-2.5 Electrical Characteristics",
+        "vout": 2.5,
+        "vrange": [2.4625, 2.5375],
+        "vin0": 3.5,
+        "line": 0.0005,
+        "rout": 0.005,
+        "vdo0": 0.0,
+        "rdo": 0.4167
+      },
+      "part": {
+        "sim": {"params": {"vout": 2.5, "dropout": 0.25002}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "2.5 V ±1.5 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "0.25 V (代表)、0.4 V (最大)", "condition": "IO = 600 mA"},
+            {"name": "静止電流", "value": "55 µA (代表)、停止中 0.01 µA"},
+            {"name": "EN のしきい値", "value": "High 1.5 V 以上、Low 0.4 V 以下", "condition": "中で 3 MΩ が GND へ引く (開放で停止)"},
+            {"name": "リップル除去", "value": "65 dB (代表)", "condition": "100 Hz〜1 kHz、100 mA"},
+            {"name": "捺印", "value": "G3N"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 2.6,
+      "label": "2.6 V",
+      "vars": {"V": "2.6"},
+      "fit": {
+        "name": "AP2112K-2.6",
+        "cite": "Diodes Inc. AP2112 データシートの AP2112-2.6 Electrical Characteristics",
+        "vout": 2.6,
+        "vrange": [2.561, 2.639],
+        "vin0": 3.6,
+        "line": 0.00052,
+        "rout": 0.0052,
+        "vdo0": 0.0,
+        "rdo": 0.4167
+      },
+      "part": {
+        "sim": {"params": {"vout": 2.6, "dropout": 0.25002}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "2.6 V ±1.5 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "0.25 V (代表)、0.4 V (最大)", "condition": "IO = 600 mA"},
+            {"name": "静止電流", "value": "55 µA (代表)、停止中 0.01 µA"},
+            {"name": "EN のしきい値", "value": "High 1.5 V 以上、Low 0.4 V 以下", "condition": "中で 3 MΩ が GND へ引く (開放で停止)"},
+            {"name": "リップル除去", "value": "65 dB (代表)", "condition": "100 Hz〜1 kHz、100 mA"},
+            {"name": "捺印", "value": "G5N"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 3.3,
+      "label": "3.3 V",
+      "vars": {"V": "3.3"},
+      "fit": {
+        "name": "AP2112K-3.3",
+        "cite": "Diodes Inc. AP2112 データシートの AP2112-3.3 Electrical Characteristics",
+        "vout": 3.3,
+        "vrange": [3.2505, 3.3495],
+        "vin0": 4.3,
+        "line": 0.00066,
+        "rout": 0.0066,
+        "vdo0": 0.0,
+        "rdo": 0.4167
+      },
+      "part": {
+        "sim": {"params": {"vout": 3.3, "dropout": 0.25002}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "3.3 V ±1.5 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "0.25 V (代表)、0.4 V (最大)", "condition": "IO = 600 mA"},
+            {"name": "静止電流", "value": "55 µA (代表)、停止中 0.01 µA"},
+            {"name": "EN のしきい値", "value": "High 1.5 V 以上、Low 0.4 V 以下", "condition": "中で 3 MΩ が GND へ引く (開放で停止)"},
+            {"name": "リップル除去", "value": "65 dB (代表)", "condition": "100 Hz〜1 kHz、100 mA"},
+            {"name": "捺印", "value": "G3P"}
+          ]
+        }
+      }
+    }
+  ]
+}

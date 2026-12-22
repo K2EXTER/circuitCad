@@ -159,6 +159,20 @@ pub struct TvsSpec {
     pub cj: Option<f64>,
     #[serde(default)]
     pub bidirectional: bool,
+    /// Two lines in one SOT-23 (pins 1 and 2 the lines, 3 the ground), each clamped both ways: the values above are for a line
+    /// above the ground, these for a line below it (SM712: 12 V and 7 V). The same for a symmetric one (a CAN protector).
+    #[serde(default)]
+    pub below: Option<TvsSide>,
+}
+
+/// The other direction of a two-line TVS (`TvsSpec::below`), at the same test current.
+#[derive(Clone, Debug, Deserialize)]
+pub struct TvsSide {
+    pub vrwm: f64,
+    pub ir: f64,
+    pub vbr: f64,
+    pub vc: f64,
+    pub ipp: f64,
 }
 
 /// The emission coefficient of the forward diode.
@@ -172,7 +186,45 @@ fn tvs_v(bv: f64, ibv: f64, nbv: f64, rs: f64, bi: bool, i: f64) -> f64 {
     bv + knee + rs * i + fwd
 }
 
+/// A two-line TVS: each line has a path for each direction, a steering diode and a breakdown diode of its own, so that both
+/// clamping voltages hold. The capacitance is a capacitor from the line to the ground.
+fn fit_two_lines(s: &TvsSpec, below: &TvsSide) -> Result<Out, String> {
+    let name = &s.common.name;
+    // a third of the table's leakage: at so little current the steering diode drops less than at IT, which leaves the breakdown more
+    let one = |n: &str, d: &TvsSide| fit_tvs(&TvsSpec { common: super::Common { name: n.into(), ..s.common.clone() }, vrwm: d.vrwm, ir: d.ir / 3.0, vbr: d.vbr, vc: d.vc, ipp: d.ipp, cj: None, bidirectional: true, below: None, ..s.clone() });
+    let up = TvsSide { vrwm: s.vrwm, ir: s.ir, vbr: s.vbr, vc: s.vc, ipp: s.ipp };
+    let (tu, _, ru, nu) = one("UP", &up)?;
+    let (td, _, rd, nd) = one("DN", below)?;
+    let card = |t: &str| t.lines().find(|l| l.starts_with(".model")).unwrap_or_default().to_string();
+    // the steering diodes: the breakdown diode's forward curve without its breakdown
+    let steer = |t: &str| {
+        let c = card(t);
+        let rs = c.split("RS=").nth(1).and_then(|x| x.split(' ').next()).unwrap_or("1m").to_string();
+        (c, rs)
+    };
+    let ((cu, su), (cd, sd)) = (steer(&tu), steer(&td));
+    let cap = |p: &str| s.cj.filter(|c| *c > 0.0).map_or(String::new(), |c| format!("C{p} {p} p3 {}\n", g(c, 4)));
+    let mut text = format!(".subckt {name} p1 p2 p3\n* each line: above the ground through a steering diode and the UP breakdown, below it the DN one\n");
+    for (k, p) in [("1", "p1"), ("2", "p2")] {
+        text += &format!("DS{k}U {p} u{k} SU\nDZ{k}U p3 u{k} UP_D\nDS{k}D p3 d{k} SD\nDZ{k}D {p} d{k} DN_D\n{}", cap(p));
+    }
+    text += &format!("{cu}\n{cd}\n.model SU D(IS={i} N=1 RS={su})\n.model SD D(IS={i} N=1 RS={sd})\n.ends {name}", i = g(IS, 3));
+    let tag = |rows: Vec<Row>, t: &str| rows.into_iter().map(|r| Row { at: format!("{t}、{}", r.at), ..r }).collect::<Vec<_>>();
+    let mut rows = tag(ru, "線が GND より上");
+    rows.extend(tag(rd, "線が GND より下"));
+    let limits = vec![
+        format!("2 本の線 (ピン 1・2) を、それぞれ GND (ピン 3) に対して上下両方で止めるモデルです: 上は {} V、下は {} V ({}) で降伏します。", g(s.vbr, 4), g(below.vbr, 4), amps(s.it)),
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。".into(),
+        "VBR は表の最小値で、実物の降伏電圧はそれより少し高いことがあります。容量は電圧で変わらないものとしています。".into(),
+        LAST_WORD.into(),
+    ];
+    Ok((text, limits, rows, nu.into_iter().chain(nd).collect()))
+}
+
 pub(super) fn fit_tvs(s: &TvsSpec) -> Result<Out, String> {
+    if let Some(b) = &s.below {
+        return fit_two_lines(s, b);
+    }
     if !(s.vrwm > 0.0 && s.vbr > s.vrwm && s.vc > s.vbr) {
         return Err("電圧は VRWM < VBR < VC の順になるはずです (表の値と単位を確かめてください)".into());
     }
@@ -493,7 +545,7 @@ mod tests {
     /// the table's; the bidirectional one too, with the other diode's drop.
     #[test]
     fn a_tvs_clamps_where_the_table_says() {
-        let s = TvsSpec { common: common("SMBJ5_0A"), vrwm: 5.0, ir: 800e-6, vbr: 6.4, it: 10e-3, vc: 9.2, ipp: 65.2, cj: Some(3e-9), bidirectional: false };
+        let s = TvsSpec { common: common("SMBJ5_0A"), vrwm: 5.0, ir: 800e-6, vbr: 6.4, it: 10e-3, vc: 9.2, ipp: 65.2, cj: Some(3e-9), bidirectional: false, below: None };
         for bi in [false, true] {
             let f = fit(&Spec::Tvs(TvsSpec { bidirectional: bi, ..s.clone() })).unwrap();
             for r in f.rows.iter().filter(|r| !r.compare_only) {

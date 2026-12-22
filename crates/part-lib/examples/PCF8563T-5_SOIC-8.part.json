@@ -1,0 +1,125 @@
+{
+ "name": "PCF8563T-5",
+ "category": "メモリ・時計",
+ "description": "I²C でつなぐ時計 (リアルタイムクロック) PCF8563T/5 (SOIC-8)。年月日・時分秒を数え続ける。アドレスは 0x51。32.768 kHz の水晶を OSCI・OSCO につなぐ (OSCI に小さいトリマか数 pF のコンデンサを GND へ入れて合わせる)。0.25 µA ほどで動くので、コイン電池で何年も持つ。INT・CLKOUT はオープンドレインで、使うなら引き上げる。SCL・SDA も 4.7 kΩ ほどで引き上げる。モデルなし (通信の中身はシミュレーションできない)",
+ "datasheet": "https://www.nxp.com/docs/en/data-sheet/PCF8563.pdf",
+ "prefix": "U",
+ "value": "PCF8563T-5",
+ "footprint_name": "SOIC-8_3.9x4.9_P1.27",
+ "height": 1.75,
+ "package": {
+  "type": "dual",
+  "pins": 8,
+  "pitch": 1.27,
+  "row_spacing": 5.4,
+  "pad_len": 1.55,
+  "pad_width": 0.6
+ },
+ "pins": [
+  {
+   "number": "6",
+   "name": "SCL",
+   "side": "left",
+   "kind": "input"
+  },
+  {
+   "number": "5",
+   "name": "SDA",
+   "side": "left",
+   "kind": "bidir"
+  },
+  {
+   "number": "3",
+   "name": "INT",
+   "side": "left",
+   "kind": "open_drain",
+   "gap": 1
+  },
+  {
+   "number": "7",
+   "name": "CLKOUT",
+   "side": "left",
+   "kind": "open_drain"
+  },
+  {
+   "number": "1",
+   "name": "OSCI",
+   "side": "right",
+   "kind": "passive"
+  },
+  {
+   "number": "2",
+   "name": "OSCO",
+   "side": "right",
+   "kind": "passive"
+  },
+  {
+   "number": "8",
+   "name": "VDD",
+   "side": "top",
+   "kind": "power_in"
+  },
+  {
+   "number": "4",
+   "name": "VSS",
+   "side": "bottom",
+   "kind": "power_in"
+  }
+ ],
+ "ratings": {
+  "v_max": 6.5,
+  "rows": [
+   {
+    "name": "電源 VDD",
+    "value": "1.8〜5.5 V (時計だけなら 1.0 V から)"
+   },
+   {
+    "name": "I²C の速さ",
+    "value": "400 kHz まで"
+   },
+   {
+    "name": "水晶",
+    "value": "32.768 kHz、負荷容量 8 pF"
+   },
+   {
+    "name": "出力の電流",
+    "value": "SDA 3 mA・INT 1 mA・CLKOUT 1 mA (最小)",
+    "condition": "VOL = 0.4 V、VDD 5 V"
+   },
+   {
+    "name": "許容損失",
+    "value": "300 mW"
+   },
+   {
+    "name": "使える温度",
+    "value": "−40〜+85 °C"
+   }
+  ]
+ },
+ "companions": [
+  {
+   "name": "CVDD",
+   "kind": "C",
+   "value": "100n",
+   "pin": "8",
+   "to": "GND",
+   "note": "電源のデカップリング。IC のすぐそばに"
+  },
+  {
+   "name": "RSCL",
+   "kind": "R",
+   "value": "4.7k",
+   "pin": "6",
+   "to": "8",
+   "note": "I²C の引き上げ (バスに 1 組だけ)"
+  },
+  {
+   "name": "RSDA",
+   "kind": "R",
+   "value": "4.7k",
+   "pin": "5",
+   "to": "8",
+   "note": "I²C の引き上げ (バスに 1 組だけ)"
+  }
+ ]
+}

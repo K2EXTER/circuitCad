@@ -1,0 +1,141 @@
+{
+ "name": "SN65HVD230DR",
+ "category": "通信IC",
+ "description": "3.3 V だけで動く CAN トランシーバ (SOIC-8)。ESP32・STM32 など 3.3 V のマイコンの CAN の定番 (VP230 の印)。ピン 1=D (マイコンの CAN TX から)、2=GND、3=VCC、4=R (CAN RX へ)、5=VREF (VCC/2 の出力、使わなければ開放)、6=CANL、7=CANH、8=RS (GND で高速、10〜100 kΩ で GND へ引くと立ち上がりがゆっくり、VCC で待機)。線の両端に 120 Ω を入れる。データシート (TI) の表から作った動作モデル",
+ "datasheet": "https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf",
+ "prefix": "U",
+ "value": "SN65HVD230DR",
+ "footprint_name": "SOIC-8_3.9x4.9_P1.27",
+ "height": 1.75,
+ "package": {
+  "type": "dual",
+  "pins": 8,
+  "pitch": 1.27,
+  "row_spacing": 5.4,
+  "pad_len": 1.55,
+  "pad_width": 0.6
+ },
+ "pins": [
+  {
+   "number": "1",
+   "name": "D",
+   "side": "left",
+   "kind": "input"
+  },
+  {
+   "number": "4",
+   "name": "R",
+   "side": "left",
+   "kind": "output"
+  },
+  {
+   "number": "8",
+   "name": "RS",
+   "side": "left",
+   "kind": "input"
+  },
+  {
+   "number": "7",
+   "name": "CANH",
+   "side": "right",
+   "kind": "bidir"
+  },
+  {
+   "number": "6",
+   "name": "CANL",
+   "side": "right",
+   "kind": "bidir"
+  },
+  {
+   "number": "5",
+   "name": "VREF",
+   "side": "right",
+   "kind": "output"
+  },
+  {
+   "number": "3",
+   "name": "VCC",
+   "side": "top",
+   "kind": "power_in"
+  },
+  {
+   "number": "2",
+   "name": "GND",
+   "side": "bottom",
+   "kind": "power_in"
+  }
+ ],
+ "ratings": {
+  "v_max": 6.0,
+  "t_max": 150.0,
+  "theta_ja": 76.8,
+  "rows": [
+   {
+    "name": "電源 VCC",
+    "value": "3.0〜3.6 V (最大定格 6 V)"
+   },
+   {
+    "name": "速さ",
+    "value": "1 Mbps まで"
+   },
+   {
+    "name": "バスの差の電圧",
+    "value": "2 V (代表)、1.5 V (最小)",
+    "condition": "ドミナント、負荷 60 Ω"
+   },
+   {
+    "name": "受信のしきい値",
+    "value": "750 mV・650 mV (代表)",
+    "condition": "上り・下り"
+   },
+   {
+    "name": "バスの耐圧",
+    "value": "−4〜+16 V"
+   },
+   {
+    "name": "電源の電流",
+    "value": "10 mA (代表)、待機 370 µA"
+   },
+   {
+    "name": "静電気の耐量",
+    "value": "±16 kV",
+    "condition": "CANH・CANL (人体モデル)"
+   }
+  ]
+ },
+ "companions": [
+  {
+   "name": "CVCC",
+   "kind": "C",
+   "value": "100n",
+   "pin": "3",
+   "to": "GND",
+   "note": "電源のデカップリング。IC のすぐそばに"
+  }
+ ],
+ "sim": {
+  "kind": "subckt",
+  "name": "SN65HVD230",
+  "text": ".subckt SN65HVD230 d gnd vcc r vref canl canh rs\n* powered, and not in standby (RS above 0.75 VCC)\nBpw pw gnd V=step(V(vcc,gnd)-2.5,0.1)\nRpw pw gnd 1Meg\nBon on gnd V=V(pw,gnd)*(1-step(V(rs,gnd)-0.75*V(vcc,gnd),0.05))\nRon on gnd 1Meg\n* dominant: D low (threshold between VIL 0.8 V and VIH 2 V)\nBdm dm gnd V=V(on,gnd)*(1-step(V(d,gnd)-1.4,0.1))\nRdm dm gnd 1Meg\n* the bus drivers, one way only: 2.88 V and 0.88 V into 60 ohm (2 V apart, the middle of the table's CANL range), 250 mA at most\nBch vcc canh I=V(dm,gnd)*limit(V(vcc,canh)/12.75,0,0.25)\nBcl canl gnd I=V(dm,gnd)*limit(V(canl,gnd)/26.25,0,0.25)\n* the bus held at 2.3 V while it is recessive, 35 kohm each\nBbh canh gnd I=(V(canh,gnd)-2.3*V(pw,gnd))/35000\nBbl canl gnd I=(V(canl,gnd)-2.3*V(pw,gnd))/35000\nCbh canh gnd 32p\nCbl canl gnd 32p\n* R low while the bus is dominant (CANH - CANL above 0.7 V)\nBrx r gnd I=V(pw,gnd)*(V(r,gnd)-V(vcc,gnd)*(1-step(V(canh,canl)-0.7,0.05)))/50\nRrx r gnd 100Meg\nBvr vri gnd V=0.5*V(vcc,gnd)*V(pw,gnd)\nRvr vri vref 3k\nRd vcc d 100k\nRrs rs gnd 10Meg\n* supply current: 10 mA, 370 uA in standby\nBq vcc gnd I=V(pw,gnd)*(0.00037+0.00963*V(on,gnd))\n.ends SN65HVD230",
+  "pins": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "limits": [
+   "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。ドミナント (D が Low): CANH と CANL の差 2 V (負荷 60 Ω)、短絡の電流 250 mA。レセシブ: 2.3 V。受信: 差が 0.7 V より上で R が Low。RS が 0.75 VCC を超えると待機。電源の電流。",
+   "ドミナントの CANH・CANL それぞれの電圧に代表値が無いので、CANL は表の範囲の中ほど (0.88 V) としました。",
+   "RS の抵抗による傾きの制御、遅れ (約 35〜70 ns)、受信のヒステリシス、熱による停止は入っていません。",
+   "最終の確認は、メーカーの公式モデルで行ってください。"
+  ],
+  "origin": {
+   "kind": "equivalent",
+   "source": "TI SN65HVD230・231・232 データシート (SLOS346O、2018-04)"
+  }
+ }
+}

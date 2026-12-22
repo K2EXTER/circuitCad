@@ -139,6 +139,7 @@ pub fn fitted(s: &Series, r: &Row, bi: bool) -> Result<fit::Fitted, String> {
         ipp: r.9,
         cj: None,
         bidirectional: bi,
+        below: None,
     };
     fit::fit(&fit::Spec::Tvs(spec)).map_err(|e| format!("{name}: {e}"))
 }

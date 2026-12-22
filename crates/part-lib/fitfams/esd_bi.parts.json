@@ -1,0 +1,786 @@
+[
+  {
+    "name": "CDSOD323-T03C",
+    "category": "保護",
+    "description": "信号線 1 本を静電気とサージから守るダイオード (双方向、SOD-323)。3.3 V までの線に: 4 V を超えると降伏して、20 A のサージを 19 V ほどに抑える。容量は 3 pF と小さく、USB 1.1・I2C・ボタン・センサの線に。信号がマイナスにも振れる線 (音声など) に、向きを気にせず線と GND の間へ。コネクタのすぐそばに置く。データシート (Bourns) の表から作った等価モデル",
+    "datasheet": "https://www.bourns.com/docs/Product-Datasheets/CDSOD323-TxxC.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.14,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "CDSOD323-T03C",
+      "text": ".subckt CDSOD323-T03C a k\nD1 m a CDSOD323-T03C_D\nD2 m k CDSOD323-T03C_D\n.model CDSOD323-T03C_D D(IS=1e-12 N=1 RS=0.3359 BV=3.4643 IBV=0.001 NBV=5.111 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T03C",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 3.464 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.336 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Bourns CDSOD323-TxxC シリーズ データシート (表は 2 ページにわたる Electrical & Thermal Characteristics)"
+      }
+    },
+    "ratings": {
+      "v_max": 3.3,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "守る電圧 VRWM",
+          "value": "3.3 V"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "4 V (最小)",
+          "condition": "1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "19 V (代表)",
+          "condition": "8/20 µs の 20 A (1 A では最大 7 V)"
+        },
+        {
+          "name": "漏れ電流",
+          "value": "5 µA (最大)",
+          "condition": "3.3 V"
+        },
+        {
+          "name": "容量",
+          "value": "3 pF (代表)",
+          "condition": "0 V、1 MHz"
+        },
+        {
+          "name": "ピーク電力",
+          "value": "350 W",
+          "condition": "8/20 µs"
+        },
+        {
+          "name": "静電気の耐量",
+          "value": "30 kV",
+          "condition": "IEC 61000-4-2"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "CDSOD323-T05C",
+    "category": "保護",
+    "description": "信号線 1 本を静電気とサージから守るダイオード (双方向、SOD-323)。5 V までの線に: 6 V を超えると降伏して、17 A のサージを 18.3 V ほどに抑える。容量は 3 pF と小さく、USB 1.1・I2C・ボタン・センサの線に。信号がマイナスにも振れる線 (音声など) に、向きを気にせず線と GND の間へ。コネクタのすぐそばに置く。データシート (Bourns) の表から作った等価モデル",
+    "datasheet": "https://www.bourns.com/docs/Product-Datasheets/CDSOD323-TxxC.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.14,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "CDSOD323-T05C",
+      "text": ".subckt CDSOD323-T05C a k\nD1 m a CDSOD323-T05C_D\nD2 m k CDSOD323-T05C_D\n.model CDSOD323-T05C_D D(IS=1e-12 N=1 RS=0.3003 BV=5.4643 IBV=0.001 NBV=7.301 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T05C",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 5.464 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.3 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Bourns CDSOD323-TxxC シリーズ データシート (表は 2 ページにわたる Electrical & Thermal Characteristics)"
+      }
+    },
+    "ratings": {
+      "v_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "守る電圧 VRWM",
+          "value": "5 V"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "6 V (最小)",
+          "condition": "1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "18.3 V (代表)",
+          "condition": "8/20 µs の 17 A (1 A では最大 9.8 V)"
+        },
+        {
+          "name": "漏れ電流",
+          "value": "5 µA (最大)",
+          "condition": "5 V"
+        },
+        {
+          "name": "容量",
+          "value": "3 pF (代表)",
+          "condition": "0 V、1 MHz"
+        },
+        {
+          "name": "ピーク電力",
+          "value": "350 W",
+          "condition": "8/20 µs"
+        },
+        {
+          "name": "静電気の耐量",
+          "value": "30 kV",
+          "condition": "IEC 61000-4-2"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "CDSOD323-T08C",
+    "category": "保護",
+    "description": "信号線 1 本を静電気とサージから守るダイオード (双方向、SOD-323)。8 V までの線に: 8.5 V を超えると降伏して、17 A のサージを 18.5 V ほどに抑える。容量は 3 pF と小さく、USB 1.1・I2C・ボタン・センサの線に。信号がマイナスにも振れる線 (音声など) に、向きを気にせず線と GND の間へ。コネクタのすぐそばに置く。データシート (Bourns) の表から作った等価モデル",
+    "datasheet": "https://www.bourns.com/docs/Product-Datasheets/CDSOD323-TxxC.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.14,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "CDSOD323-T08C",
+      "text": ".subckt CDSOD323-T08C a k\nD1 m a CDSOD323-T08C_D\nD2 m k CDSOD323-T08C_D\n.model CDSOD323-T08C_D D(IS=1e-12 N=1 RS=0.2637 BV=7.9643 IBV=0.001 NBV=3.112 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T08C",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 7.964 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.264 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Bourns CDSOD323-TxxC シリーズ データシート (表は 2 ページにわたる Electrical & Thermal Characteristics)"
+      }
+    },
+    "ratings": {
+      "v_max": 8.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "守る電圧 VRWM",
+          "value": "8 V"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "8.5 V (最小)",
+          "condition": "1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "18.5 V (代表)",
+          "condition": "8/20 µs の 17 A (1 A では最大 13.4 V)"
+        },
+        {
+          "name": "漏れ電流",
+          "value": "2 µA (最大)",
+          "condition": "8 V"
+        },
+        {
+          "name": "容量",
+          "value": "3 pF (代表)",
+          "condition": "0 V、1 MHz"
+        },
+        {
+          "name": "ピーク電力",
+          "value": "350 W",
+          "condition": "8/20 µs"
+        },
+        {
+          "name": "静電気の耐量",
+          "value": "30 kV",
+          "condition": "IEC 61000-4-2"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "CDSOD323-T12C",
+    "category": "保護",
+    "description": "信号線 1 本を静電気とサージから守るダイオード (双方向、SOD-323)。12 V までの線に: 13.3 V を超えると降伏して、11 A のサージを 28.3 V ほどに抑える。容量は 3 pF と小さく、USB 1.1・I2C・ボタン・センサの線に。信号がマイナスにも振れる線 (音声など) に、向きを気にせず線と GND の間へ。コネクタのすぐそばに置く。データシート (Bourns) の表から作った等価モデル",
+    "datasheet": "https://www.bourns.com/docs/Product-Datasheets/CDSOD323-TxxC.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.14,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "CDSOD323-T12C",
+      "text": ".subckt CDSOD323-T12C a k\nD1 m a CDSOD323-T12C_D\nD2 m k CDSOD323-T12C_D\n.model CDSOD323-T12C_D D(IS=1e-12 N=1 RS=0.5913 BV=12.764 IBV=0.001 NBV=7.28 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T12C",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 12.76 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.591 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Bourns CDSOD323-TxxC シリーズ データシート (表は 2 ページにわたる Electrical & Thermal Characteristics)"
+      }
+    },
+    "ratings": {
+      "v_max": 12.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "守る電圧 VRWM",
+          "value": "12 V"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "13.3 V (最小)",
+          "condition": "1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "28.3 V (代表)",
+          "condition": "8/20 µs の 11 A (1 A では最大 19 V)"
+        },
+        {
+          "name": "漏れ電流",
+          "value": "1 µA (最大)",
+          "condition": "12 V"
+        },
+        {
+          "name": "容量",
+          "value": "3 pF (代表)",
+          "condition": "0 V、1 MHz"
+        },
+        {
+          "name": "ピーク電力",
+          "value": "350 W",
+          "condition": "8/20 µs"
+        },
+        {
+          "name": "静電気の耐量",
+          "value": "30 kV",
+          "condition": "IEC 61000-4-2"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "CDSOD323-T15C",
+    "category": "保護",
+    "description": "信号線 1 本を静電気とサージから守るダイオード (双方向、SOD-323)。15 V までの線に: 16.7 V を超えると降伏して、10 A のサージを 31.8 V ほどに抑える。容量は 3 pF と小さく、USB 1.1・I2C・ボタン・センサの線に。信号がマイナスにも振れる線 (音声など) に、向きを気にせず線と GND の間へ。コネクタのすぐそばに置く。データシート (Bourns) の表から作った等価モデル",
+    "datasheet": "https://www.bourns.com/docs/Product-Datasheets/CDSOD323-TxxC.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.14,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "CDSOD323-T15C",
+      "text": ".subckt CDSOD323-T15C a k\nD1 m a CDSOD323-T15C_D\nD2 m k CDSOD323-T15C_D\n.model CDSOD323-T15C_D D(IS=1e-12 N=1 RS=0.6298 BV=16.164 IBV=0.001 NBV=9.52 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T15C",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 16.16 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.63 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Bourns CDSOD323-TxxC シリーズ データシート (表は 2 ページにわたる Electrical & Thermal Characteristics)"
+      }
+    },
+    "ratings": {
+      "v_max": 15.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "守る電圧 VRWM",
+          "value": "15 V"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "16.7 V (最小)",
+          "condition": "1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "31.8 V (代表)",
+          "condition": "8/20 µs の 10 A (1 A では最大 24 V)"
+        },
+        {
+          "name": "漏れ電流",
+          "value": "1 µA (最大)",
+          "condition": "15 V"
+        },
+        {
+          "name": "容量",
+          "value": "3 pF (代表)",
+          "condition": "0 V、1 MHz"
+        },
+        {
+          "name": "ピーク電力",
+          "value": "350 W",
+          "condition": "8/20 µs"
+        },
+        {
+          "name": "静電気の耐量",
+          "value": "30 kV",
+          "condition": "IEC 61000-4-2"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "CDSOD323-T18C",
+    "category": "保護",
+    "description": "信号線 1 本を静電気とサージから守るダイオード (双方向、SOD-323)。18 V までの線に: 20 V を超えると降伏して、8 A のサージを 45 V ほどに抑える。容量は 3 pF と小さく、USB 1.1・I2C・ボタン・センサの線に。信号がマイナスにも振れる線 (音声など) に、向きを気にせず線と GND の間へ。コネクタのすぐそばに置く。データシート (Bourns) の表から作った等価モデル",
+    "datasheet": "https://www.bourns.com/docs/Product-Datasheets/CDSOD323-TxxC.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.14,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "CDSOD323-T18C",
+      "text": ".subckt CDSOD323-T18C a k\nD1 m a CDSOD323-T18C_D\nD2 m k CDSOD323-T18C_D\n.model CDSOD323-T18C_D D(IS=1e-12 N=1 RS=1.385 BV=19.464 IBV=0.001 NBV=11.2 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T18C",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 19.46 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 1.39 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Bourns CDSOD323-TxxC シリーズ データシート (表は 2 ページにわたる Electrical & Thermal Characteristics)"
+      }
+    },
+    "ratings": {
+      "v_max": 18.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "守る電圧 VRWM",
+          "value": "18 V"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "20 V (最小)",
+          "condition": "1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "45 V (代表)",
+          "condition": "8/20 µs の 8 A (1 A では最大 29 V)"
+        },
+        {
+          "name": "漏れ電流",
+          "value": "1 µA (最大)",
+          "condition": "18 V"
+        },
+        {
+          "name": "容量",
+          "value": "3 pF (代表)",
+          "condition": "0 V、1 MHz"
+        },
+        {
+          "name": "ピーク電力",
+          "value": "350 W",
+          "condition": "8/20 µs"
+        },
+        {
+          "name": "静電気の耐量",
+          "value": "30 kV",
+          "condition": "IEC 61000-4-2"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  },
+  {
+    "name": "CDSOD323-T24C",
+    "category": "保護",
+    "description": "信号線 1 本を静電気とサージから守るダイオード (双方向、SOD-323)。24 V までの線に: 26.7 V を超えると降伏して、6 A のサージを 56 V ほどに抑える。容量は 3 pF と小さく、USB 1.1・I2C・ボタン・センサの線に。信号がマイナスにも振れる線 (音声など) に、向きを気にせず線と GND の間へ。コネクタのすぐそばに置く。データシート (Bourns) の表から作った等価モデル",
+    "datasheet": "https://www.bourns.com/docs/Product-Datasheets/CDSOD323-TxxC.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 1.14,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "CDSOD323-T24C",
+      "text": ".subckt CDSOD323-T24C a k\nD1 m a CDSOD323-T24C_D\nD2 m k CDSOD323-T24C_D\n.model CDSOD323-T24C_D D(IS=1e-12 N=1 RS=2.14 BV=26.164 IBV=0.001 NBV=15.12 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T24C",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "降伏 (BV = 26.16 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 2.14 Ω) を合わせたモデルです。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Bourns CDSOD323-TxxC シリーズ データシート (表は 2 ページにわたる Electrical & Thermal Characteristics)"
+      }
+    },
+    "ratings": {
+      "v_max": 24.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "守る電圧 VRWM",
+          "value": "24 V"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "26.7 V (最小)",
+          "condition": "1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "56 V (代表)",
+          "condition": "8/20 µs の 6 A (1 A では最大 43 V)"
+        },
+        {
+          "name": "漏れ電流",
+          "value": "1 µA (最大)",
+          "condition": "24 V"
+        },
+        {
+          "name": "容量",
+          "value": "3 pF (代表)",
+          "condition": "0 V、1 MHz"
+        },
+        {
+          "name": "ピーク電力",
+          "value": "350 W",
+          "condition": "8/20 µs"
+        },
+        {
+          "name": "静電気の耐量",
+          "value": "30 kV",
+          "condition": "IEC 61000-4-2"
+        }
+      ]
+    },
+    "glyph": "tvs"
+  }
+]

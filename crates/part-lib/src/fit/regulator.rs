@@ -292,7 +292,11 @@ pub fn noise_shape(p: &RegulatorSpec) -> Option<(f64, Option<NoiseShape>)> {
 /// then `ss` and `pg` when the part has them.
 #[derive(Clone, Debug, Deserialize)]
 pub struct SensePins {
+    /// The feedback is inside, taken from OUT: the part has an EN pin but no SENSE pin (AP2112). Pins: `in gnd out en`.
+    #[serde(default)]
+    pub internal: bool,
     /// The SENSE/ADJ pin's input current at `vout` (A): a resistor to ground.
+    #[serde(default)]
     pub sense_bias: f64,
     /// The input's rising undervoltage lockout (V).
     pub uvlo: f64,
@@ -413,7 +417,7 @@ pub fn regulator_model(p: &RegulatorSpec) -> String {
     let adj = p.adjustable;
     let r = if adj { "adj" } else { "gnd" };
     let head = match (&p.sense, adj) {
-        (Some(s), _) => format!(".subckt {n} in gnd out sense en{}{}", if s.ss.is_some() { " ss" } else { "" }, if s.pg.is_some() { " pg" } else { "" }),
+        (Some(s), _) => format!(".subckt {n} in gnd out{} en{}{}", if s.internal { "" } else { " sense" }, if s.ss.is_some() { " ss" } else { "" }, if s.pg.is_some() { " pg" } else { "" }),
         (None, true) => format!(".subckt {n} in adj out"),
         (None, false) => format!(".subckt {n} in gnd out"),
     };
@@ -501,7 +505,12 @@ pub fn regulator_model(p: &RegulatorSpec) -> String {
     // the ceiling the input leaves: in − dropout (the dropout grows with the output current; the output resistance already
     // drops ro × I, the dropout's own part is the rest)
     let rdo = (p.rdo - ro).max(0.0);
-    l.extend(["* the ceiling the input leaves (the dropout)".into(), format!("Bdo ind {r} V=V(in,{r})-{}-{}*I(Vs)", g(p.vdo0, 6), g(rdo, 6))]);
+    // a part with a real dropout resistance (AP2112, 0.42 ohm) has it in the current limit below instead: the most current the input
+    // leaves, (in − vdo0 − out) / rdo. A term in I(Vs) here closes a loop that has no operating point with the output shorted. The
+    // parts made before keep their text
+    let by_current = p.sense.as_ref().is_some_and(|s| s.internal) && rdo > 0.0;
+    let ceiling = if by_current { format!("Bdo ind {r} V=V(in,{r})-{}", g(p.vdo0, 6)) } else { format!("Bdo ind {r} V=V(in,{r})-{}-{}*I(Vs)", g(p.vdo0, 6), g(rdo, 6)) };
+    l.extend(["* the ceiling the input leaves (the dropout)".into(), ceiling]);
     // out = min(x, ceiling), softly, the way the earlier bundled models clamped (a high gain into a diode): it converges
     // where smooth formulas did not (the bundled mixed-signal sample's 555)
     let clamp = |name: &str, x: &str, ceiling: &str, out: &str| -> Vec<String> {
@@ -526,6 +535,7 @@ pub fn regulator_model(p: &RegulatorSpec) -> String {
     // output difference). Compared as currents (amps as volts): the clamp's own offset (its diode's drop / 1000, 0.65 mV)
     // would be 0.5 A through an output resistance of a milliohm, but is 0.65 mA as a current
     let ilim = format!("limit({}+{}*(V(in,{r})-V(out,{r})-{}),{},{})", g(i1, 6), g(slope, 6), g(d1, 6), g(i1.min(i2), 6), g(i1.max(i2), 6));
+    let ilim = if by_current { format!("min({ilim},(V(in,{r})-{}-V(out,{r}))/{})", g(p.vdo0, 6), g(p.rdo, 6)) } else { ilim };
     l.extend([
         "* the current limit: the current the target asks for (amps as volts), no more than the limit".into(),
         format!("Bu u {r} V=(V(c1,{r})-V(out,{r}))/{}", g(ro, 6)),
@@ -567,7 +577,7 @@ pub fn regulator_model(p: &RegulatorSpec) -> String {
         if let Some(pg) = &s.pg {
             l.extend([
                 format!("* PG (open drain): pulled low while SENSE is below {} % of its target or the part is off", g(pg.threshold * 100.0, 6)),
-                format!("Bpg pg gnd I=V(pg,gnd)/{}*(1-V(on,gnd)*step(V(sense,gnd)-{},0.01))", g(pg.r_on, 6), g(pg.threshold * p.vout, 6)),
+                format!("Bpg pg gnd I=V(pg,gnd)/{}*(1-V(on,gnd)*step(V({},gnd)-{},0.01))", g(pg.r_on, 6), if s.internal { "out" } else { "sense" }, g(pg.threshold * p.vout, 6)),
                 "Rpg pg gnd 100Meg".into(),
             ]);
         }
@@ -609,6 +619,12 @@ fn sense_lines(p: &RegulatorSpec, s: &SensePins, l: &mut Vec<String>) {
         format!("Css {ss} gnd {}", g(cint, 6)),
         format!("Rssl {ss} gnd 1G"),
         format!("Bsd {ss} gnd I=(1-V(on,gnd))*V({ss},gnd)/1k"),
+    ]);
+    if s.internal {
+        l.extend(["* the target with the soft start's ramp".into(), format!("Bfb fb gnd V=V(tgt,gnd)*limit(V({ss},gnd)/{},0,1)", g(vfull, 6))]);
+        return;
+    }
+    l.extend([
         "* SENSE/ADJ held at the target: wired to OUT a fixed output, through a divider a higher one".into(),
         format!("Rsen sense gnd {}", g(p.vout / s.sense_bias, 6)),
         format!("Bfb fb gnd V=V(tgt,gnd)*limit(V({ss},gnd)/{},0,1)+V(out,gnd)-V(sense,gnd)", g(vfull, 6)),
@@ -691,6 +707,9 @@ pub fn regulator_limits(p: &RegulatorSpec) -> Vec<String> {
             ),
             format!("グラウンド電流は出力電流 1 A あたり {} mA 増え、停止中は {} µA", g(s.iq_per_a * 1e3, 6), g(s.iq_off * 1e6, 6)),
         ];
+        if s.internal {
+            pins.remove(0);
+        }
         if let Some(pg) = &s.pg {
             pins.push(format!("PG (オープンドレイン、オン抵抗 {} Ω) は、SENSE が目標の {} % を下回るか止まっている間 Low (上がりと下がりのしきい値の違いは入れていない)。プルアップ抵抗が要ります", g(pg.r_on, 6), g(pg.threshold * 100.0, 6)));
         }
@@ -796,7 +815,7 @@ pub fn check_regulator(p: &RegulatorSpec) -> Result<(), String> {
         if p.adjustable || p.negative {
             return Err("SENSE ピンの形 (sense) は、正の固定のレギュレータとして書いてください (adjustable・negative と一緒には使えません)".into());
         }
-        if !(s.sense_bias > 0.0 && s.t_start > 0.0 && s.en_threshold > 0.0) {
+        if !((s.internal || s.sense_bias > 0.0) && s.t_start > 0.0 && s.en_threshold > 0.0) {
             return Err("SENSE の電流・起動時間・EN のしきい値は 0 より大きい数にしてください".into());
         }
         if s.ss.as_ref().is_some_and(|ss| !(ss.current > 0.0 && ss.v90 > 0.0)) || s.pg.as_ref().is_some_and(|pg| !(pg.r_on > 0.0 && pg.threshold > 0.0 && pg.threshold < 1.0)) {

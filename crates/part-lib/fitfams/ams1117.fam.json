@@ -1,0 +1,155 @@
+{
+  "family": {
+    "drum": "出力電圧",
+    "drum_tip": "出力の電圧です。つなぐ相手 (マイコンやセンサ) の電源電圧に合わせます。入力は、これにドロップアウト電圧を足したより高くします。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "maker": "Advanced Monolithic Systems",
+    "series": "AMS1117",
+    "kind": "LDO レギュレータ (1 A)",
+    "size": "SOT-223",
+    "default": "AMS1117-3.3",
+    "range": "出力 (1.5〜5 V)",
+    "search": "三端子 レギュレータ LDO 1117 降圧 電源 3.3V 5V 1.8V",
+    "also": [{"name": "AMS1117-3.3", "key": 3.3, "label": "3.3 V"}, {"name": "AMS1117-5.0", "key": 5.0, "label": "5 V"}]
+  },
+  "base": {
+    "fit": {
+      "kind": "regulator",
+      "read": "2026-12-22",
+      "source": "Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS。25 °C",
+      "url": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+      "rout": 0.00375,
+      "vdo0": 1.1,
+      "rdo": 0.0,
+      "iq": 0.005,
+      "ilim": [{"diff": 1.5, "amps": 1.1}, {"diff": 12.0, "amps": 1.1}],
+      "rr": 72.0,
+      "rr_f": 120.0,
+      "remarks": ["line = 0.3e-3 / 10.5", "rout = 3e-3 / 0.8", "noise = 0.003 % of the output, 10 Hz to 10 kHz"]
+    },
+    "part": {
+      "category": "レギュレータ",
+      "prefix": "U",
+      "description": "AMS1117-${V} LDO レギュレータ ${V} V 1 A (SOT-223、ピン1=GND 2=OUT 3=IN、タブは OUT)。入力は出力より 1.3 V 以上高く、15 V まで。データシート (AMS) の表の値から作った等価モデル",
+      "footprint_name": "SOT-223",
+      "height": 1.8,
+      "pins": [{"number": "3", "name": "IN", "side": "left"}, {"number": "2", "name": "OUT", "side": "right"}, {"number": "1", "name": "GND", "side": "bottom"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": -3.15, "y": 2.3, "shape": "rect", "w": 2.0, "h": 1.5},
+          {"pin": "2", "x": -3.15, "y": 0.0, "shape": "rect", "w": 2.0, "h": 1.5},
+          {"pin": "3", "x": -3.15, "y": -2.3, "shape": "rect", "w": 2.0, "h": 1.5},
+          {"pin": "2", "x": 3.15, "y": 0.0, "shape": "rect", "w": 2.0, "h": 3.8}
+        ]
+      },
+      "sim": {"kind": "subckt", "pins": ["3", "1", "2"]},
+      "companions": [
+        {"name": "CIN", "kind": "C", "value": "10u", "pin": "3", "to": "GND"},
+        {"name": "COUT", "kind": "C", "value": "22u", "pin": "2", "to": "GND", "note": "出力はタンタル 22µF 以上 (安定のため)"}
+      ],
+      "ratings": {"v_max": 15.0, "i_max": 1.0, "t_max": 125.0, "theta_ja": 90.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 1.5,
+      "label": "1.5 V",
+      "vars": {"V": "1.5"},
+      "fit": {
+        "name": "AMS1117-1.5",
+        "cite": "Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS (AMS1117-1.5)",
+        "vout": 1.5,
+        "vrange": [1.478, 1.522],
+        "vin0": 3.0,
+        "line": 2.85714e-05,
+        "noise": {"rms": 4.5e-05, "f_low": 10.0, "f_high": 10000.0}
+      },
+      "part": {
+        "sim": {"params": {"vout": 1.5, "dropout": 1.1}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "1.478〜1.522 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "1.1 V (代表)、1.3 V (最大)", "condition": "IO = 800 mA"},
+            {"name": "ロード・レギュレーション", "value": "3 mV (代表)", "condition": "0〜0.8 A"},
+            {"name": "静止電流", "value": "5 mA (代表)"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 1.8,
+      "label": "1.8 V",
+      "vars": {"V": "1.8"},
+      "fit": {
+        "name": "AMS1117-1.8",
+        "cite": "Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS (AMS1117-1.8)",
+        "vout": 1.8,
+        "vrange": [1.773, 1.827],
+        "vin0": 3.3,
+        "line": 2.85714e-05,
+        "noise": {"rms": 5.4e-05, "f_low": 10.0, "f_high": 10000.0}
+      },
+      "part": {
+        "sim": {"params": {"vout": 1.8, "dropout": 1.1}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "1.773〜1.827 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "1.1 V (代表)、1.3 V (最大)", "condition": "IO = 800 mA"},
+            {"name": "ロード・レギュレーション", "value": "3 mV (代表)", "condition": "0〜0.8 A"},
+            {"name": "静止電流", "value": "5 mA (代表)"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 2.5,
+      "label": "2.5 V",
+      "vars": {"V": "2.5"},
+      "fit": {
+        "name": "AMS1117-2.5",
+        "cite": "Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS (AMS1117-2.5)",
+        "vout": 2.5,
+        "vrange": [2.463, 2.537],
+        "vin0": 4.0,
+        "line": 2.85714e-05,
+        "noise": {"rms": 7.5e-05, "f_low": 10.0, "f_high": 10000.0}
+      },
+      "part": {
+        "sim": {"params": {"vout": 2.5, "dropout": 1.1}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "2.463〜2.537 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "1.1 V (代表)、1.3 V (最大)", "condition": "IO = 800 mA"},
+            {"name": "ロード・レギュレーション", "value": "3 mV (代表)", "condition": "0〜0.8 A"},
+            {"name": "静止電流", "value": "5 mA (代表)"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 2.85,
+      "label": "2.85 V",
+      "vars": {"V": "2.85"},
+      "fit": {
+        "name": "AMS1117-2.85",
+        "cite": "Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS (AMS1117-2.85)",
+        "vout": 2.85,
+        "vrange": [2.808, 2.892],
+        "vin0": 4.35,
+        "line": 2.85714e-05,
+        "noise": {"rms": 8.55e-05, "f_low": 10.0, "f_high": 10000.0}
+      },
+      "part": {
+        "sim": {"params": {"vout": 2.85, "dropout": 1.1}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "2.808〜2.892 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "1.1 V (代表)、1.3 V (最大)", "condition": "IO = 800 mA"},
+            {"name": "ロード・レギュレーション", "value": "3 mV (代表)", "condition": "0〜0.8 A"},
+            {"name": "静止電流", "value": "5 mA (代表)"}
+          ]
+        }
+      }
+    }
+  ]
+}

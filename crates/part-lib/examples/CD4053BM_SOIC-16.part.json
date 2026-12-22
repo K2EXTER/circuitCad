@@ -1,0 +1,197 @@
+{
+ "name": "CD4053BM",
+ "category": "アナログスイッチ",
+ "description": "2 接点の切り替えが 3 組 (SPDT × 3、SOIC-16)。A・B・C がそれぞれ 1 組を動かし、Low で X の側、High で Y の側が COM につながる。信号の向きの入れ替え・ゲインの切り替えに。INH を High にすると全部切れる。VEE は、信号が 0 V〜VDD なら GND へ、マイナスも通すなら負の電源へ。使わない INH は GND へ。3.3 V のマイコンで 5 V 電源の本品を選ぶときは High が足りない (3.5 V 以上) ので、同じ電源で使うか 74HC4051 を。データシート (TI) の表から作った動作モデル",
+ "datasheet": "https://www.ti.com/lit/ds/symlink/cd4053b.pdf",
+ "prefix": "U",
+ "value": "CD4053BM",
+ "footprint_name": "SOIC-16_P1.27",
+ "height": 1.75,
+ "package": {
+  "type": "dual",
+  "pins": 16,
+  "pitch": 1.27,
+  "row_spacing": 5.4,
+  "pad_len": 1.55,
+  "pad_width": 0.6
+ },
+ "pins": [
+  {
+   "number": "12",
+   "name": "AX",
+   "side": "left",
+   "kind": "passive"
+  },
+  {
+   "number": "13",
+   "name": "AY",
+   "side": "left",
+   "kind": "passive"
+  },
+  {
+   "number": "2",
+   "name": "BX",
+   "side": "left",
+   "kind": "passive",
+   "gap": 1
+  },
+  {
+   "number": "1",
+   "name": "BY",
+   "side": "left",
+   "kind": "passive"
+  },
+  {
+   "number": "5",
+   "name": "CX",
+   "side": "left",
+   "kind": "passive",
+   "gap": 1
+  },
+  {
+   "number": "3",
+   "name": "CY",
+   "side": "left",
+   "kind": "passive"
+  },
+  {
+   "number": "14",
+   "name": "ACOM",
+   "side": "right",
+   "kind": "passive"
+  },
+  {
+   "number": "15",
+   "name": "BCOM",
+   "side": "right",
+   "kind": "passive"
+  },
+  {
+   "number": "4",
+   "name": "CCOM",
+   "side": "right",
+   "kind": "passive"
+  },
+  {
+   "number": "11",
+   "name": "A",
+   "side": "right",
+   "kind": "input",
+   "gap": 1
+  },
+  {
+   "number": "10",
+   "name": "B",
+   "side": "right",
+   "kind": "input"
+  },
+  {
+   "number": "9",
+   "name": "C",
+   "side": "right",
+   "kind": "input"
+  },
+  {
+   "number": "6",
+   "name": "INH",
+   "side": "right",
+   "kind": "input"
+  },
+  {
+   "number": "16",
+   "name": "VDD",
+   "side": "top",
+   "kind": "power_in"
+  },
+  {
+   "number": "7",
+   "name": "VEE",
+   "side": "bottom",
+   "kind": "power_in"
+  },
+  {
+   "number": "8",
+   "name": "VSS",
+   "side": "bottom",
+   "kind": "power_in"
+  }
+ ],
+ "ratings": {
+  "v_max": 20.0,
+  "t_max": 150.0,
+  "theta_ja": 73.0,
+  "rows": [
+   {
+    "name": "電源 VDD − VEE",
+    "value": "3〜20 V"
+   },
+   {
+    "name": "オン抵抗",
+    "value": "470 Ω (5 V)・180 Ω (10 V)・125 Ω (15 V)",
+    "condition": "代表 (最大は 1050・400・240 Ω)"
+   },
+   {
+    "name": "オフの漏れ",
+    "value": "±0.3 nA (代表)、±100 nA (最大)",
+    "condition": "18 V"
+   },
+   {
+    "name": "選ぶピンの電圧",
+    "value": "High は 0.7 VDD 以上、Low は 0.8 V 以下",
+    "condition": "VDD 5 V なら High 3.5 V 以上"
+   },
+   {
+    "name": "切り替えの時間",
+    "value": "450 ns (5 V)・160 ns (10 V)",
+    "condition": "代表"
+   },
+   {
+    "name": "入力の電流",
+    "value": "±10 mA (最大)",
+    "condition": "1 本あたり"
+   }
+  ]
+ },
+ "companions": [
+  {
+   "name": "CVDD",
+   "kind": "C",
+   "value": "100n",
+   "pin": "16",
+   "to": "GND",
+   "note": "電源のデカップリング。IC のすぐそばに"
+  }
+ ],
+ "sim": {
+  "kind": "subckt",
+  "name": "CD4053B",
+  "text": ".subckt CD4053B p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16\n* pins: 6 INH, 7 VEE, 8 VSS, 9 to 11 the address, 16 VDD. The logic's threshold is midway between VIL 0.8 V and VIH 0.7 VDD\nBth th p8 V=0.4+0.35*V(p16,p8)\nRth th p8 1Meg\nBen en p8 V=step(V(p16,p8)-2.5,0.1)*(1-step(V(p6,th),0.05))\nRen en p8 1Meg\nBsa sa p8 V=step(V(p11,th),0.05)\nRsa sa p8 1Meg\nBsb sb p8 V=step(V(p10,th),0.05)\nRsb sb p8 1Meg\nBsc sc p8 V=step(V(p9,th),0.05)\nRsc sc p8 1Meg\n* the on resistance falls with VDD - VEE: the table's typical 470, 180 and 125 ohm at 5, 10 and 15 V\nBro ro p8 V=50+941/max(V(p16,p7)-2.76,0.5)\nRro ro p8 1Meg\nBsw0 p12 p14 I=V(p12,p14)*(V(en,p8)*(1-V(sa,p8))/V(ro,p8)+1e-11)\nBsw1 p13 p14 I=V(p13,p14)*(V(en,p8)*V(sa,p8)/V(ro,p8)+1e-11)\nBsw2 p2 p15 I=V(p2,p15)*(V(en,p8)*(1-V(sb,p8))/V(ro,p8)+1e-11)\nBsw3 p1 p15 I=V(p1,p15)*(V(en,p8)*V(sb,p8)/V(ro,p8)+1e-11)\nBsw4 p5 p4 I=V(p5,p4)*(V(en,p8)*(1-V(sc,p8))/V(ro,p8)+1e-11)\nBsw5 p3 p4 I=V(p3,p4)*(V(en,p8)*V(sc,p8)/V(ro,p8)+1e-11)\nCc14 p14 p8 9p\nCc15 p15 p8 9p\nCc4 p4 p8 9p\nCi12 p12 p8 5p\nRl12 p12 p8 1e11\nCi13 p13 p8 5p\nRl13 p13 p8 1e11\nCi2 p2 p8 5p\nRl2 p2 p8 1e11\nCi1 p1 p8 5p\nRl1 p1 p8 1e11\nCi5 p5 p8 5p\nRl5 p5 p8 1e11\nCi3 p3 p8 5p\nRl3 p3 p8 1e11\nRl14 p14 p8 1e11\nRl15 p15 p8 1e11\nRl4 p4 p8 1e11\nRinh p6 p8 1e8\nR9 p9 p8 1e8\nR10 p10 p8 1e8\nR11 p11 p8 1e8\nRq p16 p8 1Meg\nBiq p16 p8 I=12u*tanh(V(p16,p8))\nRe p7 p8 1e9\n.ends CD4053B",
+  "pins": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "11",
+   "12",
+   "13",
+   "14",
+   "15",
+   "16"
+  ],
+  "limits": [
+   "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。つながる組をアドレスと INH で選び、オン抵抗は電源 (VDD − VEE) で変わります (表の 5・10・15 V の値に合わせた)。共通の端子の容量 9 pF、電源の電流 約 17 µA。",
+   "オン抵抗は信号の電圧で変わらないものとしています (実物は電圧で変わり、ひずみのもとになります)。切り替えの時間・電荷注入・オフの漏れの温度による増え方は入っていません。信号が VEE〜VDD の外に出ても、モデルはそのまま通します (実物は壊れることがあります)。",
+   "最終の確認は、メーカーの公式モデルで行ってください。"
+  ],
+  "origin": {
+   "kind": "equivalent",
+   "source": "TI CD4051B・CD4052B・CD4053B データシート (SCHS047O、2026-05)"
+  }
+ }
+}

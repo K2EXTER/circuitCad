@@ -1,0 +1,159 @@
+{
+  "family": {
+    "maker": "Diodes Inc.",
+    "series": "S3A〜S3M",
+    "kind": "整流ダイオード (3 A)",
+    "size": "SMC",
+    "default": "S3M",
+    "drum": "逆電圧 VRRM",
+    "drum_tip": "VRRM は逆向きにかけてよい電圧の最大。回路の最大の電圧 (交流なら実効値の 1.41 倍 + 余裕) の 1.5〜2 倍ほどのものを選びます。迷ったら、いちばん高いものでも普通は困りません。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "VRRM (50〜1000 V)",
+    "search": "整流 ダイオード 面実装 S3M 1N5408 の面実装 電源 逆接続 3A"
+  },
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-22",
+      "breakdown": {"note": "降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM ${V} V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)"},
+      "source": "Diodes Inc. S3A/B〜S3M/B データシート (DS16005 Rev. 18-2, 2014-03)",
+      "url": "https://www.diodes.com/assets/Datasheets/ds16005.pdf",
+      "forward": {"at": "図 2 (順方向の代表特性、25 °C)", "points": [[0.015, 0.7023], [0.05, 0.742], [0.2, 0.8084], [1, 0.9123], [3, 0.9997], [8, 1.0883]]},
+      "capacitance": {"at": "表の CT の typ 40 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定", "points": [[4.0, 4e-11]]},
+      "no_recovery": "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+      "remarks": ["forward: Fig. 2 (ds trace, rows)"]
+    },
+    "part": {
+      "category": "整流ダイオード",
+      "description": "面実装の整流ダイオード ${V} V 3 A (SMC、帯の側がカソード K)。1N5400〜1N5408 の面実装版。S1・S2 で電流が足りない電源の整流・逆接続の保護に。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+      "prefix": "D",
+      "footprint_name": "D_SMC",
+      "height": 2.62,
+      "glyph": "diode",
+      "pins": [{"number": "1", "name": "K", "side": "right"}, {"number": "2", "name": "A", "side": "left"}],
+      "package": {"type": "chip2", "pitch": 6.41, "pad_len": 1.72, "pad_width": 3.2},
+      "sim": {"kind": "model", "element": "D", "pins": ["2", "1"]},
+      "ratings": {"i_max": 3.0, "t_max": 150.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 50,
+      "label": "50 V",
+      "vars": {"V": "50"},
+      "fit": {"name": "S3A", "breakdown": {"v": 50.0, "i": 1e-05}},
+      "part": {
+        "ratings": {
+          "v_max": 50.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.15 V (最大)", "condition": "IF = 3 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 50 V、25 ℃ (125 ℃ では 250 µA)"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "10 ℃/W", "condition": "接合部から端子まで"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 100,
+      "label": "100 V",
+      "vars": {"V": "100"},
+      "fit": {"name": "S3B", "breakdown": {"v": 100.0, "i": 1e-05}},
+      "part": {
+        "ratings": {
+          "v_max": 100.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.15 V (最大)", "condition": "IF = 3 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 100 V、25 ℃ (125 ℃ では 250 µA)"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "10 ℃/W", "condition": "接合部から端子まで"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 200,
+      "label": "200 V",
+      "vars": {"V": "200"},
+      "fit": {"name": "S3D", "breakdown": {"v": 200.0, "i": 1e-05}},
+      "part": {
+        "ratings": {
+          "v_max": 200.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.15 V (最大)", "condition": "IF = 3 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 200 V、25 ℃ (125 ℃ では 250 µA)"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "10 ℃/W", "condition": "接合部から端子まで"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 400,
+      "label": "400 V",
+      "vars": {"V": "400"},
+      "fit": {"name": "S3G", "breakdown": {"v": 400.0, "i": 1e-05}},
+      "part": {
+        "ratings": {
+          "v_max": 400.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.15 V (最大)", "condition": "IF = 3 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 400 V、25 ℃ (125 ℃ では 250 µA)"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "10 ℃/W", "condition": "接合部から端子まで"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 600,
+      "label": "600 V",
+      "vars": {"V": "600"},
+      "fit": {"name": "S3J", "breakdown": {"v": 600.0, "i": 1e-05}},
+      "part": {
+        "ratings": {
+          "v_max": 600.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.15 V (最大)", "condition": "IF = 3 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 600 V、25 ℃ (125 ℃ では 250 µA)"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "10 ℃/W", "condition": "接合部から端子まで"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 800,
+      "label": "800 V",
+      "vars": {"V": "800"},
+      "fit": {"name": "S3K", "breakdown": {"v": 800.0, "i": 1e-05}},
+      "part": {
+        "ratings": {
+          "v_max": 800.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.15 V (最大)", "condition": "IF = 3 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 800 V、25 ℃ (125 ℃ では 250 µA)"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "10 ℃/W", "condition": "接合部から端子まで"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 1000,
+      "label": "1000 V",
+      "vars": {"V": "1000"},
+      "fit": {"name": "S3M", "breakdown": {"v": 1000.0, "i": 1e-05}},
+      "part": {
+        "ratings": {
+          "v_max": 1000.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.15 V (最大)", "condition": "IF = 3 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 1000 V、25 ℃ (125 ℃ では 250 µA)"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "10 ℃/W", "condition": "接合部から端子まで"}
+          ]
+        }
+      }
+    }
+  ]
+}

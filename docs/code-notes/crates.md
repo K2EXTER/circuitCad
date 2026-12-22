@@ -114,7 +114,7 @@ CLAUDE.md のクレートの表にあった、ファイルごとの説明。CLAU
 - 置いた部品の写しをライブラリの今の版にする `placed.rs`(`ccad libsync`。`refresh_checked` は新しい記号の形でピンが線から外れるなら前の形のまま、それでも外れるなら更新しない)
 - ROHM のデジタルトランジスタ (DTC・DTA の 023〜144 × 3 パッケージ) `digitr.rs`
 - JST の基板用ヘッダ (XH・PH・VH・ZH・SH・EH・NH のトップ入りとサイド入り、極数ごと) をカタログの表から作る `jst.rs`
-- 面実装の売れ筋 (ツェナー・整流・スイッチング・ブリッジ・小信号トランジスタ・MOSFET) を、読みの表 `fitfams/*.fam.json` と当てはめ済みの `*.parts.json` から出す `fitfam.rs`
+- 面実装の売れ筋 (ツェナー・整流・スイッチング・ブリッジ・小信号トランジスタ・MOSFET・チップ LED・静電気の保護・レギュレータ) を、読みの表 `fitfams/*.fam.json` と当てはめ済みの `*.parts.json` から出す `fitfam.rs`
 - 2.54 mm のピンヘッダとソケット・端子台・半固定抵抗を図面 1 枚ずつから極数・抵抗値ごとに作る `headers.rs`
 - 足の並びが鏡でないかの点検 (上から見て反時計回り) `winding_tests.rs`
 - 部品を 1 ファイル (`.ccpart`) で渡す `bundle.rs`

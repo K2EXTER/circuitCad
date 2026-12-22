@@ -103,6 +103,10 @@ fn fitted_transistors_meet_their_tables() {
         ("BCP53-16", false, (0.15, 2.0, 100.0, 250.0), (0.5, 0.05, 0.5, 1.2)),
         ("SS8050", true, (0.1, 1.0, 85.0, 300.0), (0.8, 0.08, 0.5, 1.254)), // the typical curve reads 1.254 V, above the table's 1.2 V maximum
         ("SS8550", false, (0.1, 1.0, 85.0, 300.0), (0.8, 0.08, 0.5, 1.2)),
+        ("MMBTA92", false, (0.01, 10.0, 40.0, 1000.0), (0.02, 2e-3, 0.5, 0.9)),
+        ("SS9012", false, (0.05, 1.0, 64.0, 202.0), (0.5, 0.05, 0.6, 1.2)),
+        ("SS9014", true, (1e-3, 5.0, 60.0, 1000.0), (0.1, 5e-3, 0.3, 1.0)),
+        ("SS9018", true, (1e-3, 5.0, 28.0, 198.0), (0.01, 1e-3, 0.5, 1.0)),
     ];
     for &(name, npn, (ic, vce, lo, hi), (ics, ibs, vsat, vbesat)) in t {
         let (p, s) = (part(name), if npn { 1.0 } else { -1.0 });
@@ -191,6 +195,13 @@ fn fitted_diodes_meet_their_tables() {
         ("BAT54A", "3", "1", 0.01, 0.4, 25.0, 2e-6),
         ("BAS40", "1", "3", 0.001, 0.38, 25.0, 1e-6),
         ("BAS70", "1", "3", 0.01, 0.75, 50.0, 0.1e-6),
+        ("S3M", "2", "1", 3.0, 1.15, 990.0, 1e-5),
+        ("S1MFL", "A", "K", 1.0, 1.1, 990.0, 1e-6),
+        ("BAS40-04", "1", "3", 0.001, 0.38, 25.0, 1e-6),
+        ("BAS40-04", "3", "2", 0.001, 0.38, 25.0, 1e-6),
+        ("BAS40-06", "3", "2", 0.001, 0.38, 25.0, 1e-6),
+        ("ABS10A", "4", "1", 1.0, 1.1, 990.0, 5e-6),
+        ("ABS10A", "2", "3", 1.0, 1.1, 990.0, 5e-6),
         ("MB10S", "4", "1", 0.8, 1.1, 990.0, 5e-6),
         ("MB6S", "4", "1", 0.4, 1.0, 590.0, 5e-6),
         ("MB6S", "2", "3", 0.4, 1.0, 590.0, 5e-6),
@@ -217,15 +228,15 @@ fn fitted_diodes_meet_their_tables() {
     }
 }
 
-/// Every zener of the BZT52C, BZT52C…S and BZX84C tables: its nominal voltage at the test current, and forward the table's 0.9 V or
+/// Every zener of the BZT52C, BZT52C…S, BZX84C, MM3Z and MM5Z tables: its nominal voltage at the test current, and forward the table's 0.9 V or
 /// less at 10 mA.
 #[test]
 fn fitted_zeners_hold_their_voltage() {
     let mut n = 0;
     for p in part_lib::fitfam::bundled_parts() {
-        let Some(code) = p.name.strip_prefix("BZT52C").or_else(|| p.name.strip_prefix("BZX84C")) else { continue };
-        let nominal: f64 = code.trim_end_matches('S').replace('V', ".").parse().unwrap();
-        let izt = if nominal >= 27.0 && (p.name.starts_with("BZX84C") || nominal < 40.0) { 2e-3 } else { 5e-3 };
+        let Some(code) = p.name.strip_prefix("BZT52C").or_else(|| p.name.strip_prefix("BZX84C")).or_else(|| p.name.strip_prefix("MM3Z")).or_else(|| p.name.strip_prefix("MM5Z")) else { continue };
+        let nominal: f64 = code.trim_end_matches('S').trim_end_matches('V').replace('V', ".").parse().unwrap();
+        let izt = if nominal >= 27.0 && (!p.name.starts_with("BZT52C") || nominal < 40.0) { 2e-3 } else { 5e-3 };
         let sim = &p.sim.as_ref().unwrap().pins;
         let at = |amps: f64| {
             let mut c = Circuit::new();
@@ -234,12 +245,13 @@ fn fitted_zeners_hold_their_voltage() {
             dc_op(&c).unwrap().voltage("k").unwrap()
         };
         let v = at(izt);
-        assert!((v / nominal - 1.0).abs() < 0.01, "{}: {v} V at {izt} A", p.name);
+        // (the MM3Z13V is 13.25 V in its table)
+        assert!((v / nominal - 1.0).abs() < 0.025, "{}: {v} V at {izt} A", p.name);
         let vf = -at(-0.01);
         assert!(vf > 0.5 && vf < 0.91, "{}: VF {vf}", p.name);
         n += 1;
     }
-    assert_eq!(n, 34 + 31 + 37);
+    assert_eq!(n, 34 + 31 + 37 + 37 + 37);
 }
 
 /// Every SMF TVS: little current at its stand-off voltage, the table's VBR or a little more at the test current, and the clamping
@@ -270,6 +282,135 @@ fn fitted_smf_diodes_clamp_like_their_table() {
         n += 1;
     }
     assert_eq!(n, 32);
+}
+
+/// The Kingbright chip LEDs: the table's typical VF at 20 mA (the graphs run a little off it), under the maximum, and dark at 1.2 V.
+#[test]
+fn fitted_leds_light_at_their_voltage() {
+    let mut n = 0;
+    for p in part_lib::fitfam::bundled_parts().iter().filter(|p| p.name.starts_with("APT")) {
+        let row = &p.ratings.as_ref().unwrap().rows[0];
+        let v: Vec<f64> = row.value.split(|c: char| !(c.is_ascii_digit() || c == '.')).filter_map(|t| t.parse().ok()).collect();
+        let mut c = Circuit::new();
+        is(&mut c, "I1", "a", 0.02);
+        place(&mut c, p, "D1", &[("A", "a"), ("K", "0")]);
+        let vf = dc_op(&c).unwrap().voltage("a").unwrap();
+        assert!((vf - v[0]).abs() < 0.06 && vf < v[1], "{}: VF {vf} (table {v:?})", p.name);
+        let mut c = Circuit::new();
+        vs(&mut c, "V1", "a", 1.2);
+        place(&mut c, p, "D1", &[("A", "a"), ("K", "0")]);
+        let i = dc_op(&c).unwrap().element("V1").unwrap().current.abs();
+        assert!(i < 20e-6, "{}: {i} A at 1.2 V", p.name);
+        n += 1;
+    }
+    assert_eq!(n, 14);
+}
+
+/// Bourns' one-line and two-line ESD protectors: next to nothing at the working voltage, broken down a little above it, and the
+/// table's clamping voltage at its pulse current; the two-line ones both ways and on both pins.
+#[test]
+fn fitted_esd_protectors_clamp_both_ways() {
+    // (part, the line's pin, the ground's, working voltage, VBR min, clamping voltage at the current); a negative voltage is a line below the ground
+    let mut t: Vec<(String, &str, &str, f64, f64, f64, f64)> = vec![];
+    for (n, vw, vb, vc, i) in [("03", 3.3, 4.0, 19.0, 20.0), ("05", 5.0, 6.0, 18.3, 17.0), ("08", 8.0, 8.5, 18.5, 17.0), ("12", 12.0, 13.3, 28.3, 11.0), ("15", 15.0, 16.7, 31.8, 10.0), ("18", 18.0, 20.0, 45.0, 8.0), ("24", 24.0, 26.7, 56.0, 6.0)] {
+        t.push((format!("CDSOD323-T{n}"), "K", "A", vw, vb, vc, i));
+        for s in [1.0, -1.0] {
+            t.push((format!("CDSOD323-T{n}C"), "K", "A", s * vw, s * vb, s * vc, s * i));
+        }
+    }
+    for pin in ["1", "2"] {
+        t.push(("CDSOT23-SM712".into(), pin, "3", 12.0, 13.3, 26.0, 17.0));
+        t.push(("CDSOT23-SM712".into(), pin, "3", -7.0, -7.5, -14.0, -17.0));
+        t.push(("CDSOT23-T24CAN".into(), pin, "3", 24.0, 26.2, 40.0, 8.0));
+        t.push(("CDSOT23-T24CAN".into(), pin, "3", -24.0, -26.2, -40.0, -8.0));
+    }
+    for (name, line, gnd, vw, vb, vc, ipp) in t {
+        let p = part(&name);
+        let nets: Vec<(&str, &str)> = p.sim.as_ref().unwrap().pins.iter().map(|n| (n.as_str(), if n == line { "a" } else if n == gnd { "0" } else { "x" })).collect();
+        let build = || {
+            let mut c = Circuit::new();
+            place(&mut c, p, "D1", &nets);
+            let (x, g) = (c.node("x"), c.node("0"));
+            c.elements.push(Element::Resistor { name: "RX".into(), a: x, b: g, r: 1e9 });
+            c
+        };
+        let at = |amps: f64| {
+            let mut c = build();
+            is(&mut c, "I1", "a", amps);
+            dc_op(&c).unwrap().voltage("a").unwrap()
+        };
+        let (b, k) = (at(1e-3 * vw.signum()), at(ipp));
+        assert!((b / vb - 1.0).abs() < 0.02 && (k / vc - 1.0).abs() < 0.02, "{name} pin {line}: {b} V at 1 mA (table {vb}), {k} V at {ipp} A (table {vc})");
+        let mut c = build();
+        vs(&mut c, "VR", "a", vw);
+        let i = dc_op(&c).unwrap().element("VR").unwrap().current.abs();
+        assert!(i <= 21e-6, "{name} pin {line}: {i} A at {vw} V");
+    }
+}
+
+/// Every fixed regulator: its output inside the table's limits at a light load, the table's dropout when the input is too low, a load
+/// past the current limit pulls it down, and the ground current is the table's.
+#[test]
+fn fitted_regulators_hold_their_output() {
+    // (prefix, rated load, the largest dropout there, quiescent current max)
+    let t: &[(&str, f64, f64, f64)] = &[("AMS1117", 0.8, 1.3, 0.011), ("NCP1117ST", 0.8, 1.2, 0.01), ("AP2112K", 0.6, 1.3, 80e-6), ("MC78L", 0.04, 1.8, 6.5e-3), ("MC78M", 0.35, 2.1, 6.5e-3)];
+    let mut n = 0;
+    for p in part_lib::fitfam::bundled_parts() {
+        let Some(&(_, amps, drop, iq)) = t.iter().find(|x| p.name.starts_with(x.0)) else { continue };
+        let vout = p.sim.as_ref().unwrap().params["vout"];
+        // by the pins' names: a slip in the pin order would show
+        let nets: Vec<(&str, &str)> = p.pins.iter().map(|q| (q.number.as_str(), match q.name.as_str() { "IN" | "EN" => "in", "OUT" => "out", "GND" => "0", _ => "nc" })).collect();
+        let at = |vin: f64, load: f64| {
+            let mut c = Circuit::new();
+            vs(&mut c, "VI", "in", vin);
+            place(&mut c, p, "U1", &nets);
+            is(&mut c, "IL", "out", -load);
+            let r = dc_op(&c).unwrap_or_else(|e| panic!("{} at {vin} V, {load} A: {e:?}", p.name));
+            (r.voltage("out").unwrap(), r.element("VI").unwrap().current.abs())
+        };
+        // the AP2112's input goes no higher than 6 V
+        let vin = if p.name.starts_with("AP") { vout.max(1.5) + 1.0 } else { vout + 3.0 };
+        let (v, i) = at(vin, 1e-3);
+        assert!((v / vout - 1.0).abs() < 0.015, "{}: {v} V", p.name);
+        assert!(i - 1e-3 < iq && i > 1e-3, "{}: {i} A drawn", p.name);
+        let (v, _) = at(vin, amps);
+        assert!((v / vout - 1.0).abs() < 0.02, "{}: {v} V at {amps} A", p.name);
+        let low = vout.max(1.6);
+        let (v, _) = at(low, amps);
+        assert!(low - v < drop && low - v > 0.0, "{}: {v} V from {low} V in", p.name);
+        if p.name == "AP2112K-3.3" {
+            assert!((low - v - 0.25).abs() < 0.02, "{} V dropped at 0.6 A", low - v);
+        }
+        // a short: the current limit, not the ideal source's
+        let mut c = Circuit::new();
+        vs(&mut c, "VI", "in", vin);
+        place(&mut c, p, "U1", &nets);
+        let (o, g) = (c.node("out"), c.node("0"));
+        c.elements.push(Element::Resistor { name: "RS".into(), a: o, b: g, r: 0.01 });
+        let i = dc_op(&c).unwrap_or_else(|e| panic!("{} short: {e:?}", p.name)).element("VI").unwrap().current.abs();
+        assert!(i > amps && i < 2.5, "{}: {i} A into a short", p.name);
+        n += 1;
+    }
+    assert_eq!(n, 4 + 7 + 5 + 8 + 6);
+}
+
+/// The AP2112K stops with EN low (its output falls, its input current with it).
+#[test]
+fn the_ap2112_stops_with_en_low() {
+    let p = part("AP2112K-3.3");
+    let run = |en: f64| {
+        let mut c = Circuit::new();
+        vs(&mut c, "VI", "in", 5.0);
+        vs(&mut c, "VE", "en", en);
+        place(&mut c, p, "U1", &[("1", "in"), ("2", "0"), ("3", "en"), ("5", "out")]);
+        let (o, g) = (c.node("out"), c.node("0"));
+        c.elements.push(Element::Resistor { name: "RL".into(), a: o, b: g, r: 33.0 });
+        let r = dc_op(&c).unwrap();
+        (r.voltage("out").unwrap(), r.element("VI").unwrap().current.abs())
+    };
+    let ((on, i), (off, j)) = (run(1.5), run(0.4));
+    assert!((on - 3.3).abs() < 0.01 && i > 0.09, "{on} V, {i} A");
+    assert!(off < 0.02 && j < 1e-3, "{off} V, {j} A with EN low");
 }
 
 /// The bridge made of one part rectifies: 12 V either way round gives about 12 V less two drops on the load.

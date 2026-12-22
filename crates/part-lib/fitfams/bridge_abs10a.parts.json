@@ -1,0 +1,146 @@
+[
+  {
+    "name": "ABS10A",
+    "category": "整流ダイオード",
+    "description": "平たい面実装のブリッジダイオード 1000 V 1 A (SOPA-4、ABS)。MB10S より薄くて熱が逃げやすく、電流も多い。交流 100〜240 V を直流にする小さい電源・LED 照明の定番。本体の印 − + のある側の足がピン 2・1、反対の側が交流 (3・4)。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/ABS10A.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "4",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": 2.0,
+          "y": 2.725,
+          "shape": "rect",
+          "w": 1.0,
+          "h": 1.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -2.0,
+          "y": 2.725,
+          "shape": "rect",
+          "w": 1.0,
+          "h": 1.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -2.0,
+          "y": -2.725,
+          "shape": "rect",
+          "w": 1.0,
+          "h": 1.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": 2.0,
+          "y": -2.725,
+          "shape": "rect",
+          "w": 1.0,
+          "h": 1.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOPA-4_ABS",
+    "height": 1.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "ABS10A",
+      "text": ".subckt ABS10A ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=5.06e-10 N=1.622 RS=0.03888 BV=1000 IBV=5e-06 EG=1.156 XTI=2 CJO=1.784e-11 VJ=0.6 M=0.35)\n.ends ABS10A",
+      "pins": [
+        "4",
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. ABS10A データシート (DS39083 Rev. 2-2, 2017-03)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 2 (1 素子の順方向の代表特性) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (1 素子の容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 1000 V (IR = 5 µA)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.9〜1.6 mV 下がります。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. ABS10A データシート (DS39083 Rev. 2-2, 2017-03)"
+      }
+    },
+    "ratings": {
+      "v_max": 1000.0,
+      "i_max": 1.0,
+      "t_max": 150.0,
+      "theta_ja": 66.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.1 V (最大)",
+          "condition": "IF = 1 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "交流の入力 (実効値)",
+          "value": "700 V (最大)",
+          "condition": "VRMS"
+        },
+        {
+          "name": "出力電流 IO",
+          "value": "1 A",
+          "condition": "周囲 30 ℃、広い銅箔"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "35 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "37 ℃/W",
+          "condition": "1 素子、接合部からリードまで"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  }
+]

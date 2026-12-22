@@ -228,8 +228,8 @@ pub(super) fn objective(b: &BjtSpec, text: &str) -> Option<f64> {
 }
 
 pub fn fit(b: &BjtSpec) -> Result<Out, String> {
-    if b.hfe_norm.len() < 3 || b.vbe_on.len() < 2 || b.vbe_sat.len() < 2 || b.vce_sat.len() < 2 {
-        return Err("点が足りません。hFE の曲線は 3 点以上、VBE・VBE(sat)・VCE(sat) は 2 点以上読んでください".into());
+    if b.hfe_norm.len() < 3 || b.vbe_on.len() + b.vbe_sat.len() < 4 || b.vbe_sat.len() < 2 || b.vce_sat.len() < 2 {
+        return Err("点が足りません。hFE の曲線は 3 点以上、VBE(sat)・VCE(sat) は 2 点以上、VBE と VBE(sat) で合わせて 4 点以上読んでください".into());
     }
     // Cobo alone may be one point (the table's Cob, 2SC1815): its grading is then the usual one; Cibo, when given, needs a curve
     if b.cibo.len() == 1 || (!b.cibo.is_empty() && b.cobo.is_empty()) {
@@ -247,7 +247,7 @@ pub fn fit(b: &BjtSpec) -> Result<Out, String> {
         // largest current (a flat hFE curve, PN2222A: the three above are made for a peaked one)
         {
             let top = b.hfe_norm.iter().map(|r| r[1]).fold(0.0, f64::max) * b.hfe_peak;
-            let [ic, v] = b.vbe_on[0];
+            let [ic, v] = *b.vbe_on.first().unwrap_or(&b.vbe_sat[0]);
             let imax = b.hfe_norm.iter().map(|r| r[0]).fold(0.0, f64::max);
             [l(ic / (v / VT).exp()), l(1.2 * top), l(ic / (v / VT).exp() * 10.0), 1.6, l(5.0 * imax), 0.5, l(0.2), l(10.0), l(0.5)]
         },

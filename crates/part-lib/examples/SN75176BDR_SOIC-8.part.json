@@ -1,0 +1,138 @@
+{
+ "name": "SN75176BDR",
+ "category": "通信IC",
+ "description": "5 V の RS-485 トランシーバ (SOIC-8)。昔からの定番で、MAX485・SP485 と同じピンの並び。ピン 1=R (マイコンの RX へ)、2=RE (Low で受信)、3=DE (High で送信)、4=D (マイコンの TX から)、5=GND、6=A、7=B、8=VCC。線の両端に 120 Ω を入れる。R は 5 V 系の信号なので、3.3 V のマイコンには SN65HVD72 を。電流は 42 mA と多め。データシート (TI) の表から作った動作モデル",
+ "datasheet": "https://www.ti.com/lit/ds/symlink/sn75176b.pdf",
+ "prefix": "U",
+ "value": "SN75176BDR",
+ "footprint_name": "SOIC-8_3.9x4.9_P1.27",
+ "height": 1.75,
+ "package": {
+  "type": "dual",
+  "pins": 8,
+  "pitch": 1.27,
+  "row_spacing": 5.4,
+  "pad_len": 1.55,
+  "pad_width": 0.6
+ },
+ "pins": [
+  {
+   "number": "1",
+   "name": "R",
+   "side": "left",
+   "kind": "output"
+  },
+  {
+   "number": "2",
+   "name": "RE",
+   "side": "left",
+   "kind": "input"
+  },
+  {
+   "number": "3",
+   "name": "DE",
+   "side": "left",
+   "kind": "input"
+  },
+  {
+   "number": "4",
+   "name": "D",
+   "side": "left",
+   "kind": "input"
+  },
+  {
+   "number": "6",
+   "name": "A",
+   "side": "right",
+   "kind": "bidir"
+  },
+  {
+   "number": "7",
+   "name": "B",
+   "side": "right",
+   "kind": "bidir"
+  },
+  {
+   "number": "8",
+   "name": "VCC",
+   "side": "top",
+   "kind": "power_in"
+  },
+  {
+   "number": "5",
+   "name": "GND",
+   "side": "bottom",
+   "kind": "power_in"
+  }
+ ],
+ "ratings": {
+  "v_max": 7.0,
+  "t_max": 150.0,
+  "theta_ja": 114.4,
+  "rows": [
+   {
+    "name": "電源 VCC",
+    "value": "4.75〜5.25 V (最大定格 7 V)"
+   },
+   {
+    "name": "ドライバの差の電圧",
+    "value": "2.5 V (代表)、1.5 V (最小)",
+    "condition": "負荷 54 Ω"
+   },
+   {
+    "name": "受信のしきい値",
+    "value": "±0.2 V 以内",
+    "condition": "ヒステリシス 50 mV (代表)"
+   },
+   {
+    "name": "つなげる台数",
+    "value": "32 台",
+    "condition": "1 ユニットロード"
+   },
+   {
+    "name": "バスの電圧",
+    "value": "−7〜+12 V (最大定格 −10〜+15 V)"
+   },
+   {
+    "name": "電源の電流",
+    "value": "42 mA (送信、代表)・26 mA (受信だけ)",
+    "condition": "無負荷"
+   }
+  ]
+ },
+ "companions": [
+  {
+   "name": "CVCC",
+   "kind": "C",
+   "value": "100n",
+   "pin": "8",
+   "to": "GND",
+   "note": "電源のデカップリング。IC のすぐそばに"
+  }
+ ],
+ "sim": {
+  "kind": "subckt",
+  "name": "SN75176B",
+  "text": ".subckt SN75176B r ren de d gnd a b vcc\n* powered, the driver and the receiver enabled (logic thresholds midway between VIL and VIH)\nBpw pw gnd V=step(V(vcc,gnd)-4.0,0.1)\nRpw pw gnd 1Meg\nBde en gnd V=V(pw,gnd)*step(V(de,gnd)-1.4,0.1)\nRde en gnd 1Meg\nBre rx gnd V=V(pw,gnd)*(1-step(V(ren,gnd)-1.4,0.1))\nRre rx gnd 1Meg\n* the data with the driver's rise time\nBdi di gnd V=step(V(d,gnd)-1.4,0.1)\nRdi di ds 1k\nCdi ds gnd 9p\n* the driver: each output pulled to its level through a resistance that gives the table's differential voltage at 54 ohm,\n* no more than the short-circuit current\nBva va gnd V=0.7+(4.3-0.7)*V(ds,gnd)\nBvb vb gnd V=4.3-(4.3-0.7)*V(ds,gnd)\nRva va gnd 1Meg\nRvb vb gnd 1Meg\nBia gnd a I=limit(V(en,gnd)*(V(va,gnd)-V(a,gnd))/11.9,-0.25,0.25)\nBib gnd b I=limit(V(en,gnd)*(V(vb,gnd)-V(b,gnd))/11.9,-0.25,0.25)\n* what the high side sends out comes from the supply\nBsu vcc gnd I=max(I(Vsa),0)\nVsa sx gnd DC 0\nBsx gnd sx I=max(limit(V(en,gnd)*(V(va,gnd)-V(a,gnd))/11.9,-0.25,0.25),0)+max(limit(V(en,gnd)*(V(vb,gnd)-V(b,gnd))/11.9,-0.25,0.25),0)\n* the bus inputs\nRia a gnd 12k\nRib b gnd 12k\nCia a gnd 10p\nCib b gnd 10p\n* the receiver: R high while A - B is above the threshold\nBro r gnd I=V(rx,gnd)*(V(r,gnd)-3.5*step(V(a,b)+0.0,0.02))/40\nRro r gnd 100Meg\n* supply current: driver on, receiver on, both, neither\nBq vcc gnd I=V(pw,gnd)*(0.026+0.016*V(en,gnd))\nRd d gnd 10Meg\nRren ren gnd 10Meg\nRden de gnd 10Meg\n.ends SN75176B",
+  "pins": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8"
+  ],
+  "limits": [
+   "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。ドライバ: A・B の差の電圧 (無負荷 3.6 V、負荷 54 Ω で 2.5 V)、短絡の電流 250 mA。受信: A − B が 0 V より上で R が High。バスの入力 12 kΩ (1 ユニットロード)、電源の電流 (送信 42 mA、受信だけ 26 mA)。",
+   "表に代表値が無いので仮定した値: ドライバの同相の電圧 2.5 V、R の High 3.5 V・出力抵抗 40 Ω。",
+   "ドライバの立ち上がりは 1 次の遅れで真似ています。受信の遅れ・ヒステリシス・サーマルシャットダウン・静電気の保護は入っていません。受信のしきい値は 1 つ (表の上り・下りの中ほど) です。",
+   "最終の確認は、メーカーの公式モデルで行ってください。"
+  ],
+  "origin": {
+   "kind": "equivalent",
+   "source": "TI SN65176B・SN75176B データシート (SLLS101I、2025-08)"
+  }
+ }
+}

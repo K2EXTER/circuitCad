@@ -1,0 +1,231 @@
+{
+ "name": "MAX3232IDR",
+ "category": "通信IC",
+ "description": "3.3 V・5 V の RS-232 変換 (2 系統、SOIC-16)。マイコンのシリアル (0〜3.3 V) を、PC や工業機器の RS-232 (±5 V 以上、向きが逆) に変える。SP3232・MAX3232 はほかのメーカーにも同じ並びのものがある。DIN (11・10) に TX、DOUT (14・7) が RS-232 の送信、RIN (13・8) が受信、ROUT (12・9) を RX へ。中のチャージポンプに 0.1 µF を 4 個: C1+〜C1−、C2+〜C2−、V+〜GND、V−〜GND (VCC 5 V のときは C1 を 0.047 µF、ほかを 0.33 µF)。使わない DIN は GND か VCC へ。データシート (TI) の表から作った動作モデル",
+ "datasheet": "https://www.ti.com/lit/ds/symlink/max3232.pdf",
+ "prefix": "U",
+ "value": "MAX3232IDR",
+ "footprint_name": "SOIC-16_P1.27",
+ "height": 1.75,
+ "package": {
+  "type": "dual",
+  "pins": 16,
+  "pitch": 1.27,
+  "row_spacing": 5.4,
+  "pad_len": 1.55,
+  "pad_width": 0.6
+ },
+ "pins": [
+  {
+   "number": "11",
+   "name": "DIN1",
+   "side": "left",
+   "kind": "input"
+  },
+  {
+   "number": "12",
+   "name": "ROUT1",
+   "side": "left",
+   "kind": "output"
+  },
+  {
+   "number": "10",
+   "name": "DIN2",
+   "side": "left",
+   "kind": "input"
+  },
+  {
+   "number": "9",
+   "name": "ROUT2",
+   "side": "left",
+   "kind": "output"
+  },
+  {
+   "number": "1",
+   "name": "C1+",
+   "side": "left",
+   "kind": "passive",
+   "gap": 1
+  },
+  {
+   "number": "3",
+   "name": "C1-",
+   "side": "left",
+   "kind": "passive"
+  },
+  {
+   "number": "4",
+   "name": "C2+",
+   "side": "left",
+   "kind": "passive"
+  },
+  {
+   "number": "5",
+   "name": "C2-",
+   "side": "left",
+   "kind": "passive"
+  },
+  {
+   "number": "14",
+   "name": "DOUT1",
+   "side": "right",
+   "kind": "output"
+  },
+  {
+   "number": "13",
+   "name": "RIN1",
+   "side": "right",
+   "kind": "input"
+  },
+  {
+   "number": "7",
+   "name": "DOUT2",
+   "side": "right",
+   "kind": "output"
+  },
+  {
+   "number": "8",
+   "name": "RIN2",
+   "side": "right",
+   "kind": "input"
+  },
+  {
+   "number": "2",
+   "name": "V+",
+   "side": "right",
+   "kind": "passive",
+   "gap": 1
+  },
+  {
+   "number": "6",
+   "name": "V-",
+   "side": "right",
+   "kind": "passive"
+  },
+  {
+   "number": "16",
+   "name": "VCC",
+   "side": "top",
+   "kind": "power_in"
+  },
+  {
+   "number": "15",
+   "name": "GND",
+   "side": "bottom",
+   "kind": "power_in"
+  }
+ ],
+ "ratings": {
+  "v_max": 6.0,
+  "t_max": 150.0,
+  "theta_ja": 85.9,
+  "rows": [
+   {
+    "name": "電源 VCC",
+    "value": "3.0〜5.5 V"
+   },
+   {
+    "name": "速さ",
+    "value": "250 kbps (代表)"
+   },
+   {
+    "name": "ドライバの出力",
+    "value": "±5.4 V (代表)、±5 V (最小)",
+    "condition": "負荷 3 kΩ"
+   },
+   {
+    "name": "受信のしきい値",
+    "value": "1.5 V・1.2 V (代表)",
+    "condition": "上り・下り、VCC 3.3 V"
+   },
+   {
+    "name": "受信の入力抵抗",
+    "value": "5 kΩ (代表)"
+   },
+   {
+    "name": "電源の電流",
+    "value": "0.3 mA (代表)",
+    "condition": "無負荷"
+   },
+   {
+    "name": "静電気の耐量",
+    "value": "±15 kV",
+    "condition": "RS-232 の端子 (人体モデル)"
+   }
+  ]
+ },
+ "companions": [
+  {
+   "name": "CVCC",
+   "kind": "C",
+   "value": "100n",
+   "pin": "16",
+   "to": "GND",
+   "note": "電源のデカップリング。IC のすぐそばに"
+  },
+  {
+   "name": "C1",
+   "kind": "C",
+   "value": "100n",
+   "pin": "1",
+   "to": "3",
+   "note": "チャージポンプ (C1+ と C1−)"
+  },
+  {
+   "name": "C2",
+   "kind": "C",
+   "value": "100n",
+   "pin": "4",
+   "to": "5",
+   "note": "チャージポンプ (C2+ と C2−)"
+  },
+  {
+   "name": "C3",
+   "kind": "C",
+   "value": "100n",
+   "pin": "2",
+   "to": "GND",
+   "note": "V+ の電圧をためる"
+  },
+  {
+   "name": "C4",
+   "kind": "C",
+   "value": "100n",
+   "pin": "6",
+   "to": "GND",
+   "note": "V− の電圧をためる"
+  }
+ ],
+ "sim": {
+  "kind": "subckt",
+  "name": "MAX3232",
+  "text": ".subckt MAX3232 c1p vp c1m c2p c2m vn dout2 rin2 rout2 din2 din1 rout1 rin1 dout1 gnd vcc\n* powered; the charge pumps' two supplies (the real ones need C1 to C4; here they are always there)\nBpw pw gnd V=step(V(vcc,gnd)-2.5,0.1)\nRpw pw gnd 1Meg\nBvp vpi gnd V=5.5*V(pw,gnd)\nRvp vpi vp 100\nBvn vni gnd V=-5.5*V(pw,gnd)\nRvn vni vn 100\nRc1 c1p c1m 10Meg\nRc2 c2p c2m 10Meg\nRc3 c1m gnd 10Meg\nRc4 c2m gnd 10Meg\n* the drivers: inverted, 5.4 V either way into 3 kohm, 35 mA at most\nBd1 gnd dout1 I=V(pw,gnd)*limit((5.5-11*step(V(din1,gnd)-1.4,0.1)-V(dout1,gnd))/55,-0.035,0.035)\nBd2 gnd dout2 I=V(pw,gnd)*limit((5.5-11*step(V(din2,gnd)-1.4,0.1)-V(dout2,gnd))/55,-0.035,0.035)\nRo1 dout1 gnd 10Meg\nRo2 dout2 gnd 10Meg\n* the receivers: inverted, 5 kohm to the ground, the threshold midway of the table's two (it moves with VCC)\nRi1 rin1 gnd 5k\nRi2 rin2 gnd 5k\nBr1 rout1 gnd I=V(pw,gnd)*(V(rout1,gnd)-V(vcc,gnd)*(1-step(V(rin1,gnd)-0.856-0.15*V(vcc,gnd),0.1)))/100\nBr2 rout2 gnd I=V(pw,gnd)*(V(rout2,gnd)-V(vcc,gnd)*(1-step(V(rin2,gnd)-0.856-0.15*V(vcc,gnd),0.1)))/100\nRr1 rout1 gnd 100Meg\nRr2 rout2 gnd 100Meg\nRg1 din1 gnd 100Meg\nRg2 din2 gnd 100Meg\n* supply current: 0.3 mA, and twice what the drivers send out (the pump doubles VCC)\nBq vcc gnd I=V(pw,gnd)*(0.0003+2*(limit(abs(V(dout1,gnd)-5.5+11*step(V(din1,gnd)-1.4,0.1))/55,0,0.035)+limit(abs(V(dout2,gnd)-5.5+11*step(V(din2,gnd)-1.4,0.1))/55,0,0.035)))\n.ends MAX3232",
+  "pins": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "11",
+   "12",
+   "13",
+   "14",
+   "15",
+   "16"
+  ],
+  "limits": [
+   "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。ドライバ: 向きが逆の ±5.4 V (負荷 3 kΩ)、短絡の電流 35 mA。受信: 5 kΩ の入力、しきい値は表の上りと下りの中ほど (VCC 3.3 V で 1.35 V、5 V で 1.6 V)。電源の電流。",
+   "チャージポンプは、V+・V− の ±5.5 V が最初からある形です。C1〜C4 が無かったり値が違ったりしても動いてしまうので、実物では必ず入れてください。立ち上がりの傾き (6〜30 V/µs)・遅れ・ヒステリシスも入っていません。",
+   "最終の確認は、メーカーの公式モデルで行ってください。"
+  ],
+  "origin": {
+   "kind": "equivalent",
+   "source": "TI MAX3232 データシート (SLLS410O、2021-06)"
+  }
+ }
+}

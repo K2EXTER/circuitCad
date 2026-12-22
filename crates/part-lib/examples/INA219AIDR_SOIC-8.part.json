@@ -1,0 +1,117 @@
+{
+ "name": "INA219AIDR",
+ "category": "センサ",
+ "description": "I²C で電流・電圧・電力を読む IC (SOIC-8)。電源の + の側に小さい抵抗 (0.1 Ω など) を入れ、その両端を IN+・IN− へ。0〜26 V の線を測れる。アドレスは 0x40〜0x4F (A0・A1 の先で決まる。両方 GND で 0x40)。0.1 Ω なら ±3.2 A まで、0.1 mA 刻み。モデルなし (通信の中身はシミュレーションできない)",
+ "datasheet": "https://www.ti.com/lit/ds/symlink/ina219.pdf",
+ "prefix": "U",
+ "value": "INA219AIDR",
+ "footprint_name": "SOIC-8_3.9x4.9_P1.27",
+ "height": 1.75,
+ "package": {
+  "type": "dual",
+  "pins": 8,
+  "pitch": 1.27,
+  "row_spacing": 5.4,
+  "pad_len": 1.55,
+  "pad_width": 0.6
+ },
+ "pins": [
+  {
+   "number": "8",
+   "name": "IN+",
+   "side": "left",
+   "kind": "input"
+  },
+  {
+   "number": "7",
+   "name": "IN-",
+   "side": "left",
+   "kind": "input"
+  },
+  {
+   "number": "4",
+   "name": "SCL",
+   "side": "right",
+   "kind": "input"
+  },
+  {
+   "number": "3",
+   "name": "SDA",
+   "side": "right",
+   "kind": "bidir"
+  },
+  {
+   "number": "2",
+   "name": "A0",
+   "side": "right",
+   "kind": "input",
+   "gap": 1
+  },
+  {
+   "number": "1",
+   "name": "A1",
+   "side": "right",
+   "kind": "input"
+  },
+  {
+   "number": "5",
+   "name": "VS",
+   "side": "top",
+   "kind": "power_in"
+  },
+  {
+   "number": "6",
+   "name": "GND",
+   "side": "bottom",
+   "kind": "power_in"
+  }
+ ],
+ "ratings": {
+  "v_max": 6.0,
+  "t_max": 150.0,
+  "rows": [
+   {
+    "name": "電源 VS",
+    "value": "3〜5.5 V (最大定格 6 V)"
+   },
+   {
+    "name": "測れる線の電圧",
+    "value": "0〜26 V"
+   },
+   {
+    "name": "抵抗の両端の電圧",
+    "value": "±320 mV まで (4 段で選ぶ)"
+   },
+   {
+    "name": "使える温度",
+    "value": "−40〜+125 °C"
+   }
+  ]
+ },
+ "companions": [
+  {
+   "name": "CVS",
+   "kind": "C",
+   "value": "100n",
+   "pin": "5",
+   "to": "GND",
+   "note": "電源のデカップリング。IC のすぐそばに"
+  },
+  {
+   "name": "RSCL",
+   "kind": "R",
+   "value": "4.7k",
+   "pin": "4",
+   "to": "5",
+   "note": "I²C の引き上げ (バスに 1 組だけ)"
+  },
+  {
+   "name": "RSDA",
+   "kind": "R",
+   "value": "4.7k",
+   "pin": "3",
+   "to": "5",
+   "note": "I²C の引き上げ (バスに 1 組だけ)"
+  }
+ ]
+}

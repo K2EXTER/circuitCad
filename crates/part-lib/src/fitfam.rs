@@ -30,6 +30,9 @@ pub struct Head {
     pub drum_tip: String,
     pub range: String,
     pub search: String,
+    /// Bundled parts with a file of their own that belong on this drum (the AMS1117's 3.3 and 5.0 V).
+    #[serde(default)]
+    pub also: Vec<Member>,
 }
 
 /// How a two-diode SOT-23 connects its diodes (pins 1, 2, 3).
@@ -101,6 +104,25 @@ const FILES: &[(&str, &str, &str)] = &[
     ("bcp53", include_str!("../fitfams/bcp53.fam.json"), include_str!("../fitfams/bcp53.parts.json")),
     ("ss8050", include_str!("../fitfams/ss8050.fam.json"), include_str!("../fitfams/ss8050.parts.json")),
     ("mosfets2", include_str!("../fitfams/mosfets2.fam.json"), include_str!("../fitfams/mosfets2.parts.json")),
+    ("led_0603", include_str!("../fitfams/led_0603.fam.json"), include_str!("../fitfams/led_0603.parts.json")),
+    ("led_0805", include_str!("../fitfams/led_0805.fam.json"), include_str!("../fitfams/led_0805.parts.json")),
+    ("s3", include_str!("../fitfams/s3.fam.json"), include_str!("../fitfams/s3.parts.json")),
+    ("s1mfl", include_str!("../fitfams/s1mfl.fam.json"), include_str!("../fitfams/s1mfl.parts.json")),
+    ("bas40", include_str!("../fitfams/bas40.fam.json"), include_str!("../fitfams/bas40.parts.json")),
+    ("bridge_abs10a", include_str!("../fitfams/bridge_abs10a.fam.json"), include_str!("../fitfams/bridge_abs10a.parts.json")),
+    ("mm3z", include_str!("../fitfams/mm3z.fam.json"), include_str!("../fitfams/mm3z.parts.json")),
+    ("mm5z", include_str!("../fitfams/mm5z.fam.json"), include_str!("../fitfams/mm5z.parts.json")),
+    ("esd", include_str!("../fitfams/esd.fam.json"), include_str!("../fitfams/esd.parts.json")),
+    ("esd_bi", include_str!("../fitfams/esd_bi.fam.json"), include_str!("../fitfams/esd_bi.parts.json")),
+    ("sm712", include_str!("../fitfams/sm712.fam.json"), include_str!("../fitfams/sm712.parts.json")),
+    ("mmbta92", include_str!("../fitfams/mmbta92.fam.json"), include_str!("../fitfams/mmbta92.parts.json")),
+    ("ss9012", include_str!("../fitfams/ss9012.fam.json"), include_str!("../fitfams/ss9012.parts.json")),
+    ("ams1117", include_str!("../fitfams/ams1117.fam.json"), include_str!("../fitfams/ams1117.parts.json")),
+    ("ncp1117", include_str!("../fitfams/ncp1117.fam.json"), include_str!("../fitfams/ncp1117.parts.json")),
+    ("ap2112", include_str!("../fitfams/ap2112.fam.json"), include_str!("../fitfams/ap2112.parts.json")),
+    ("mc78l", include_str!("../fitfams/mc78l.fam.json"), include_str!("../fitfams/mc78l.parts.json")),
+    ("mc78l_sot89", include_str!("../fitfams/mc78l_sot89.fam.json"), include_str!("../fitfams/mc78l_sot89.parts.json")),
+    ("mc78m", include_str!("../fitfams/mc78m.fam.json"), include_str!("../fitfams/mc78m.parts.json")),
 ];
 
 /// The variants of a readings file, and its family's row.
@@ -120,12 +142,12 @@ pub fn fitted(v: &Variant) -> Result<fit::Fitted, String> {
     let mut f = fit::fit(&spec).map_err(|e| format!("{name}: {e}"))?;
     for l in &mut f.limits {
         // the comparison of these parts is in one table of its own
-        for old in ["docs/models/diodes.md", "docs/models/transistors.md"] {
+        for old in ["docs/models/diodes.md", "docs/models/transistors.md", "docs/models/regulators.md"] {
             *l = l.replace(old, "docs/models/fitted_families.md");
         }
     }
     if let Some(w) = v.wrap {
-        let card = f.text.replacen(&format!(".model {} ", crate::diode::model_name(&name)), ".model DE ", 1);
+        let card = f.text.split_once(" D(").map_or_else(|| f.text.clone(), |(_, rest)| format!(".model DE D({rest}"));
         let [(a, b), (c, d)] = w.diodes();
         f.text = format!(".subckt {name} p1 p2 p3\nD1 {a} {b} DE\nD2 {c} {d} DE\n{card}\n.ends {name}");
         f.limits.insert(1, format!("中は{}です。データシートの値は 1 個あたりで、2 個は同じモデル (個体差なし、互いの熱も入りません)。", w.says()));
@@ -169,6 +191,7 @@ pub fn families() -> Vec<Family> {
                     let name = v.fit["name"].as_str().unwrap_or_default().to_string();
                     (Member { name: name.clone(), key: v.key, label: v.label.clone() }, name)
                 })
+                .chain(h.also.iter().map(|m| (m.clone(), m.name.clone())))
                 .collect();
             let (members, _) = crate::drumfam::order(members);
             // made once (`drumfam::families`), so what the drum's fixed texts leak is their own length
@@ -217,6 +240,10 @@ mod tests {
 
     /// "VF 6 mV・CJ 3 %": per item, the largest distance from its readings.
     fn worst(f: &fit::Fitted) -> String {
+        if f.rows.is_empty() {
+            // a regulator is its table's typical values, not a fit
+            return "表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる)".into();
+        }
         let mut items: Vec<(&str, f64, bool)> = vec![];
         for r in f.rows.iter().filter(|r| !r.compare_only) {
             let volt = r.unit == "V" && r.item != "VZ";

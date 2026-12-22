@@ -1,0 +1,922 @@
+[
+  {
+    "name": "APT1608EC",
+    "category": "LED",
+    "description": "赤色のチップ LED (標準の赤、0603 (1.6×0.8 mm)、GaAsP/GaP) APT1608EC。VF 2 V typ / 2.5 V max (20 mA)、最大電流 30 mA。K の印のある側がカソードで、電流を決める抵抗を必ず直列に入れる (3.3 V なら 330 Ω〜1 kΩ ほど)。データシート (Kingbright) の代表特性から作った等価モデル",
+    "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/APT1608EC.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -0.825,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 0.825,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "LED_APT1608",
+    "height": 0.75,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "APT1608EC",
+      "text": ".model APT1608EC D(IS=2.106e-13 N=2.867 RS=7.098 BV=5 IBV=1e-05 EG=2.319 XTI=2 CJO=1.5e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Kingbright APT1608EC データシート (DSAD0924 Rev V.18A, 02/19/2022)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: Forward Current vs. Forward Voltage の図 (Ta = 25 °C) を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の容量 C の typ 15 pF (0 V、1 MHz。曲線が無いので VJ と M は決め打ち)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)。",
+        "温度: 同じ図の 85 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.6〜2.6 mV 下がります。",
+        "逆回復は扱いません (データシートに trr は無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Kingbright APT1608EC データシート (DSAD0924 Rev V.18A, 02/19/2022)"
+      }
+    },
+    "ratings": {
+      "v_max": 5.0,
+      "i_max": 0.03,
+      "p_max": 0.075,
+      "t_max": 125.0,
+      "theta_ja": 550.0,
+      "rows": [
+        {
+          "name": "順方向電圧",
+          "value": "2 V (typ)・2.5 V (max)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "光度",
+          "value": "8 mcd (min)・15 mcd (typ)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "主波長",
+          "value": "617 nm",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "ピーク電流",
+          "value": "160 mA",
+          "condition": "デューティ 1/10・パルス幅 0.1 ms"
+        },
+        {
+          "name": "温度係数 (VF)",
+          "value": "-1.9 mV/℃",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "550 ℃/W",
+          "condition": "FR4 の基板、パッド 16 mm² 以上"
+        }
+      ]
+    },
+    "glyph": "led"
+  },
+  {
+    "name": "APT1608SURCK",
+    "category": "LED",
+    "description": "赤色のチップ LED (明るい赤、0603 (1.6×0.8 mm)、AlGaInP) APT1608SURCK。VF 1.95 V typ / 2.5 V max (20 mA)、最大電流 30 mA。K の印のある側がカソードで、電流を決める抵抗を必ず直列に入れる (3.3 V なら 330 Ω〜1 kΩ ほど)。データシート (Kingbright) の代表特性から作った等価モデル",
+    "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/APT1608SURCK.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -0.825,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 0.825,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "LED_APT1608",
+    "height": 0.75,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "APT1608SURCK",
+      "text": ".model APT1608SURCK D(IS=1.161e-16 N=2.237 RS=2.768 BV=5 IBV=1e-05 EG=2.361 XTI=2 CJO=3.5e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Kingbright APT1608SURCK データシート (DSAD0926 Rev V.22A, 04/08/2023)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: Forward Current vs. Forward Voltage の図 (Ta = 25 °C) を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の容量 C の typ 35 pF (0 V、1 MHz。曲線が無いので VJ と M は決め打ち)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)。",
+        "温度: 同じ図の 85 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.7〜2.4 mV 下がります。",
+        "逆回復は扱いません (データシートに trr は無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Kingbright APT1608SURCK データシート (DSAD0926 Rev V.22A, 04/08/2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 5.0,
+      "i_max": 0.03,
+      "p_max": 0.075,
+      "t_max": 115.0,
+      "theta_ja": 480.0,
+      "rows": [
+        {
+          "name": "順方向電圧",
+          "value": "1.95 V (typ)・2.5 V (max)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "光度",
+          "value": "120 mcd (min)・230 mcd (typ)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "主波長",
+          "value": "630 nm",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "ピーク電流",
+          "value": "185 mA",
+          "condition": "デューティ 1/10・パルス幅 0.1 ms"
+        },
+        {
+          "name": "温度係数 (VF)",
+          "value": "-1.9 mV/℃",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "480 ℃/W",
+          "condition": "FR4 の基板、パッド 16 mm² 以上"
+        }
+      ]
+    },
+    "glyph": "led"
+  },
+  {
+    "name": "APT1608SECK",
+    "category": "LED",
+    "description": "橙色のチップ LED (明るい橙、0603 (1.6×0.8 mm)、AlGaInP) APT1608SECK。VF 2.1 V typ / 2.5 V max (20 mA)、最大電流 30 mA。K の印のある側がカソードで、電流を決める抵抗を必ず直列に入れる (3.3 V なら 330 Ω〜1 kΩ ほど)。データシート (Kingbright) の代表特性から作った等価モデル",
+    "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/APT1608SECK.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -0.825,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 0.825,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "LED_APT1608",
+    "height": 0.75,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "APT1608SECK",
+      "text": ".model APT1608SECK D(IS=5.736e-20 N=1.891 RS=6.409 BV=5 IBV=1e-05 EG=2.451 XTI=2 CJO=1.5e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Kingbright APT1608SECK データシート (DSAD0928 Rev V.17A, 04/08/2023)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: Forward Current vs. Forward Voltage の図 (Ta = 25 °C) を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の容量 C の typ 15 pF (0 V、1 MHz。曲線が無いので VJ と M は決め打ち)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)。",
+        "温度: 同じ図の 85 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.7〜2.4 mV 下がります。",
+        "逆回復は扱いません (データシートに trr は無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Kingbright APT1608SECK データシート (DSAD0928 Rev V.17A, 04/08/2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 5.0,
+      "i_max": 0.03,
+      "p_max": 0.075,
+      "t_max": 115.0,
+      "theta_ja": 680.0,
+      "rows": [
+        {
+          "name": "順方向電圧",
+          "value": "2.1 V (typ)・2.5 V (max)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "光度",
+          "value": "120 mcd (min)・250 mcd (typ)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "主波長",
+          "value": "605 nm",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "ピーク電流",
+          "value": "195 mA",
+          "condition": "デューティ 1/10・パルス幅 0.1 ms"
+        },
+        {
+          "name": "温度係数 (VF)",
+          "value": "-1.9 mV/℃",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "680 ℃/W",
+          "condition": "FR4 の基板、パッド 16 mm² 以上"
+        }
+      ]
+    },
+    "glyph": "led"
+  },
+  {
+    "name": "APT1608SYCK",
+    "category": "LED",
+    "description": "黄色のチップ LED (明るい黄、0603 (1.6×0.8 mm)、AlGaInP) APT1608SYCK。VF 2.0 V typ / 2.5 V max (20 mA)、最大電流 30 mA。K の印のある側がカソードで、電流を決める抵抗を必ず直列に入れる (3.3 V なら 330 Ω〜1 kΩ ほど)。データシート (Kingbright) の代表特性から作った等価モデル",
+    "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/APT1608SYCK.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -0.825,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 0.825,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "LED_APT1608",
+    "height": 0.75,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "APT1608SYCK",
+      "text": ".model APT1608SYCK D(IS=1.666e-20 N=1.813 RS=2.804 BV=5 IBV=1e-05 EG=2.43 XTI=2 CJO=2e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Kingbright APT1608SYCK データシート (DSAD0931 Rev V.19B, 04/08/2023)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: Forward Current vs. Forward Voltage の図 (Ta = 25 °C) を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の容量 C の typ 20 pF (0 V、1 MHz。曲線が無いので VJ と M は決め打ち)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)。",
+        "温度: 同じ図の 85 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.7〜2.4 mV 下がります。",
+        "逆回復は扱いません (データシートに trr は無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Kingbright APT1608SYCK データシート (DSAD0931 Rev V.19B, 04/08/2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 5.0,
+      "i_max": 0.03,
+      "p_max": 0.075,
+      "t_max": 115.0,
+      "theta_ja": 780.0,
+      "rows": [
+        {
+          "name": "順方向電圧",
+          "value": "2.0 V (typ)・2.5 V (max)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "光度",
+          "value": "80 mcd (min)・150 mcd (typ)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "主波長",
+          "value": "590 nm",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "ピーク電流",
+          "value": "175 mA",
+          "condition": "デューティ 1/10・パルス幅 0.1 ms"
+        },
+        {
+          "name": "温度係数 (VF)",
+          "value": "-1.9 mV/℃",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "780 ℃/W",
+          "condition": "FR4 の基板、パッド 16 mm² 以上"
+        }
+      ]
+    },
+    "glyph": "led"
+  },
+  {
+    "name": "APT1608SGC",
+    "category": "LED",
+    "description": "緑色のチップ LED (黄緑がかった緑、0603 (1.6×0.8 mm)、GaP) APT1608SGC。VF 2.2 V typ / 2.5 V max (20 mA)、最大電流 25 mA。K の印のある側がカソードで、電流を決める抵抗を必ず直列に入れる (3.3 V なら 330 Ω〜1 kΩ ほど)。データシート (Kingbright) の代表特性から作った等価モデル",
+    "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/APT1608SGC.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -0.825,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 0.825,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "LED_APT1608",
+    "height": 0.75,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "APT1608SGC",
+      "text": ".model APT1608SGC D(IS=3.146e-33 N=1.044 RS=14.74 BV=5 IBV=1e-05 EG=2.436 XTI=2 CJO=1.5e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Kingbright APT1608SGC データシート (DSAD0932 Rev V.22B, 12/07/2023)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: Forward Current vs. Forward Voltage の図 (Ta = 25 °C) を読んだ 7 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の容量 C の typ 15 pF (0 V、1 MHz。曲線が無いので VJ と M は決め打ち)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)。",
+        "温度: 同じ図の 85 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.9〜2.3 mV 下がります。",
+        "逆回復は扱いません (データシートに trr は無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Kingbright APT1608SGC データシート (DSAD0932 Rev V.22B, 12/07/2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 5.0,
+      "i_max": 0.025,
+      "p_max": 0.0625,
+      "t_max": 110.0,
+      "theta_ja": 510.0,
+      "rows": [
+        {
+          "name": "順方向電圧",
+          "value": "2.2 V (typ)・2.5 V (max)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "光度",
+          "value": "5 mcd (min)・12 mcd (typ)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "主波長",
+          "value": "568 nm",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "ピーク電流",
+          "value": "140 mA",
+          "condition": "デューティ 1/10・パルス幅 0.1 ms"
+        },
+        {
+          "name": "温度係数 (VF)",
+          "value": "-2.0 mV/℃",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "510 ℃/W",
+          "condition": "FR4 の基板、パッド 16 mm² 以上"
+        }
+      ]
+    },
+    "glyph": "led"
+  },
+  {
+    "name": "APT1608CGCK",
+    "category": "LED",
+    "description": "緑色のチップ LED (黄緑がかった緑、0603 (1.6×0.8 mm)、AlGaInP) APT1608CGCK。VF 2.1 V typ / 2.5 V max (20 mA)、最大電流 30 mA。K の印のある側がカソードで、電流を決める抵抗を必ず直列に入れる (3.3 V なら 330 Ω〜1 kΩ ほど)。データシート (Kingbright) の代表特性から作った等価モデル",
+    "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/APT1608CGCK.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -0.825,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 0.825,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "LED_APT1608",
+    "height": 0.75,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "APT1608CGCK",
+      "text": ".model APT1608CGCK D(IS=7.038e-22 N=1.739 RS=4.864 BV=5 IBV=1e-05 EG=2.494 XTI=2 CJO=1.5e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Kingbright APT1608CGCK データシート (DSAA6059 Rev V.22B, 04/07/2023)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: Forward Current vs. Forward Voltage の図 (Ta = 25 °C) を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の容量 C の typ 15 pF (0 V、1 MHz。曲線が無いので VJ と M は決め打ち)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)。",
+        "温度: 同じ図の 85 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.7〜2.3 mV 下がります。",
+        "逆回復は扱いません (データシートに trr は無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Kingbright APT1608CGCK データシート (DSAA6059 Rev V.22B, 04/07/2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 5.0,
+      "i_max": 0.03,
+      "p_max": 0.075,
+      "t_max": 115.0,
+      "theta_ja": 750.0,
+      "rows": [
+        {
+          "name": "順方向電圧",
+          "value": "2.1 V (typ)・2.5 V (max)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "光度",
+          "value": "20 mcd (min)・50 mcd (typ)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "主波長",
+          "value": "570 nm",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "ピーク電流",
+          "value": "150 mA",
+          "condition": "デューティ 1/10・パルス幅 0.1 ms"
+        },
+        {
+          "name": "温度係数 (VF)",
+          "value": "-1.9 mV/℃",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "750 ℃/W",
+          "condition": "FR4 の基板、パッド 16 mm² 以上"
+        }
+      ]
+    },
+    "glyph": "led"
+  },
+  {
+    "name": "APT1608ZGC",
+    "category": "LED",
+    "description": "緑色のチップ LED (青みのある明るい緑、0603 (1.6×0.8 mm)、InGaN) APT1608ZGC。VF 3.3 V typ / 4.1 V max (20 mA)、最大電流 25 mA。K の印のある側がカソードで、電流を決める抵抗を必ず直列に入れる (3.3 V なら 330 Ω〜1 kΩ ほど)。データシート (Kingbright) の代表特性から作った等価モデル",
+    "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/APT1608ZGC.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -0.825,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 0.825,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "LED_APT1608",
+    "height": 0.75,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "APT1608ZGC",
+      "text": ".model APT1608ZGC D(IS=2.787e-08 N=9.500 RS=1.042 BV=5 IBV=5e-05 EG=3.759 XTI=2 CJO=4.5e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Kingbright APT1608ZGC データシート (DSAG3857 Rev V.11B, 03/20/2020)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: Forward Current vs. Forward Voltage の図 (Ta = 25 °C) を読んだ 7 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の容量 C の typ 45 pF (0 V、1 MHz。曲線が無いので VJ と M は決め打ち)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 50 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)。",
+        "温度: 同じ図の 85 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.7〜4.7 mV 下がります。",
+        "逆回復は扱いません (データシートに trr は無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Kingbright APT1608ZGC データシート (DSAG3857 Rev V.11B, 03/20/2020)"
+      }
+    },
+    "ratings": {
+      "v_max": 5.0,
+      "i_max": 0.025,
+      "p_max": 0.1025,
+      "t_max": 115.0,
+      "theta_ja": 570.0,
+      "rows": [
+        {
+          "name": "順方向電圧",
+          "value": "3.3 V (typ)・4.1 V (max)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "光度",
+          "value": "300 mcd (min)・600 mcd (typ)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "主波長",
+          "value": "525 nm",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "ピーク電流",
+          "value": "150 mA",
+          "condition": "デューティ 1/10・パルス幅 0.1 ms"
+        },
+        {
+          "name": "温度係数 (VF)",
+          "value": "-2.9 mV/℃",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "570 ℃/W",
+          "condition": "FR4 の基板、パッド 16 mm² 以上"
+        }
+      ]
+    },
+    "glyph": "led"
+  },
+  {
+    "name": "APT1608QBC-D",
+    "category": "LED",
+    "description": "青色のチップ LED (青、0603 (1.6×0.8 mm)、InGaN) APT1608QBC/D。VF 3.3 V typ / 4.0 V max (20 mA)、最大電流 30 mA。K の印のある側がカソードで、電流を決める抵抗を必ず直列に入れる (3.3 V なら 330 Ω〜1 kΩ ほど)。データシート (Kingbright) の代表特性から作った等価モデル",
+    "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/APT1608QBC-D.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -0.825,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 0.825,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "LED_APT1608",
+    "height": 0.75,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "APT1608QBC-D",
+      "text": ".model APT1608QBC-D D(IS=4.708e-15 N=3.823 RS=21.09 BV=5 IBV=5e-05 EG=3.601 XTI=2)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Kingbright APT1608QBC/D データシート (DSAD9944 Rev V.20B, 02/24/2025)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: Forward Current vs. Forward Voltage の図 (Ta = 25 °C) を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: データシートに容量が無いので入れない。",
+        "降伏: 降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 50 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)。",
+        "温度: 同じ図の 85 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 2.5〜3.8 mV 下がります。",
+        "逆回復は扱いません (データシートに trr は無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Kingbright APT1608QBC/D データシート (DSAD9944 Rev V.20B, 02/24/2025)"
+      }
+    },
+    "ratings": {
+      "v_max": 5.0,
+      "i_max": 0.03,
+      "p_max": 0.12,
+      "t_max": 115.0,
+      "theta_ja": 590.0,
+      "rows": [
+        {
+          "name": "順方向電圧",
+          "value": "3.3 V (typ)・4.0 V (max)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "光度",
+          "value": "40 mcd (min)・100 mcd (typ)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "主波長",
+          "value": "465 nm",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "ピーク電流",
+          "value": "150 mA",
+          "condition": "デューティ 1/10・パルス幅 0.1 ms"
+        },
+        {
+          "name": "温度係数 (VF)",
+          "value": "-2.9 mV/℃",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "590 ℃/W",
+          "condition": "FR4 の基板、パッド 16 mm² 以上"
+        }
+      ]
+    },
+    "glyph": "led"
+  }
+]

@@ -1,0 +1,66 @@
+{
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-22",
+      "bridge": true
+    },
+    "part": {
+      "category": "整流ダイオード",
+      "prefix": "D",
+      "glyph": "bridge",
+      "footprint_name": "SOPA-4_ABS",
+      "height": 1.7,
+      "pins": [
+        {"number": "4", "name": "AC1", "side": "left"},
+        {"number": "3", "name": "AC2", "side": "right"},
+        {"number": "1", "name": "+", "side": "top"},
+        {"number": "2", "name": "-", "side": "bottom"}
+      ],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": 2.0, "y": 2.725, "shape": "rect", "w": 1.0, "h": 1.45},
+          {"pin": "2", "x": -2.0, "y": 2.725, "shape": "rect", "w": 1.0, "h": 1.45},
+          {"pin": "3", "x": -2.0, "y": -2.725, "shape": "rect", "w": 1.0, "h": 1.45},
+          {"pin": "4", "x": 2.0, "y": -2.725, "shape": "rect", "w": 1.0, "h": 1.45}
+        ]
+      },
+      "sim": {"kind": "subckt", "pins": ["4", "3", "1", "2"]}
+    }
+  },
+  "variants": [
+    {
+      "fit": {
+        "name": "ABS10A",
+        "source": "Diodes Inc. ABS10A データシート (DS39083 Rev. 2-2, 2017-03)",
+        "url": "https://www.diodes.com/assets/Datasheets/ABS10A.pdf",
+        "forward": {"at": "図 2 (1 素子の順方向の代表特性) の 25 °C", "points": [[0.015, 0.7227], [0.05, 0.7743], [0.1, 0.8049], [0.3, 0.8585], [1, 0.9378], [3, 1.0605]]},
+        "hot": {"temp": 125.0, "points": [[0.015, 0.5601], [0.1, 0.6644], [0.3, 0.7319], [1, 0.8313], [3, 0.9874]]},
+        "breakdown": {"v": 1000.0, "i": 5e-06, "note": "V(BR) の最小 1000 V (IR = 5 µA)"},
+        "capacitance": {
+          "at": "図 5 (1 素子の容量の代表特性)",
+          "points": [[1, 1.272e-11], [2, 1.067e-11], [4, 8.72e-12], [10, 6.53e-12], [20, 5.18e-12], [40, 4.1e-12], [90, 3.06e-12]]
+        },
+        "no_recovery": "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "remarks": ["the pin numbers (1 = +, 2 = -, 3 and 4 = AC) are ours, as the MBS bridges': the data sheet only marks - and + on the body"]
+      },
+      "part": {
+        "description": "平たい面実装のブリッジダイオード 1000 V 1 A (SOPA-4、ABS)。MB10S より薄くて熱が逃げやすく、電流も多い。交流 100〜240 V を直流にする小さい電源・LED 照明の定番。本体の印 − + のある側の足がピン 2・1、反対の側が交流 (3・4)。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+        "ratings": {
+          "v_max": 1000.0,
+          "i_max": 1.0,
+          "t_max": 150.0,
+          "theta_ja": 66.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 素子)", "value": "1.1 V (最大)", "condition": "IF = 1 A (整流の電流は 2 素子を通る)"},
+            {"name": "交流の入力 (実効値)", "value": "700 V (最大)", "condition": "VRMS"},
+            {"name": "出力電流 IO", "value": "1 A", "condition": "周囲 30 ℃、広い銅箔"},
+            {"name": "サージ電流 IFSM", "value": "35 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "37 ℃/W", "condition": "1 素子、接合部からリードまで"}
+          ]
+        }
+      }
+    }
+  ]
+}

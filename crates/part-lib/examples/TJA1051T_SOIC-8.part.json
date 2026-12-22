@@ -1,0 +1,135 @@
+{
+ "name": "TJA1051T",
+ "category": "通信IC",
+ "description": "5 V の CAN トランシーバ TJA1051T (SOIC-8)。TJA1050 の後継で同じピンの並び。マイコンの CAN コントローラ (TXD・RXD) を 2 本の線 CANH・CANL につなぐ。RXD は 5 V の信号なので、3.3 V のマイコンには TJA1051T/3 を。ピン 1=TXD、2=GND、3=VCC、4=RXD、5=NC、6=CANL、7=CANH、8=S (Low で通常、High で受信だけ)。線の両端に 120 Ω を入れる。データシート (NXP) の表から作った動作モデル",
+ "datasheet": "https://www.nxp.com/docs/en/data-sheet/TJA1051.pdf",
+ "prefix": "U",
+ "value": "TJA1051T",
+ "footprint_name": "SOIC-8_3.9x4.9_P1.27",
+ "height": 1.75,
+ "package": {
+  "type": "dual",
+  "pins": 8,
+  "pitch": 1.27,
+  "row_spacing": 5.4,
+  "pad_len": 1.55,
+  "pad_width": 0.6
+ },
+ "pins": [
+  {
+   "number": "1",
+   "name": "TXD",
+   "side": "left",
+   "kind": "input"
+  },
+  {
+   "number": "4",
+   "name": "RXD",
+   "side": "left",
+   "kind": "output"
+  },
+  {
+   "number": "8",
+   "name": "S",
+   "side": "left",
+   "kind": "input"
+  },
+  {
+   "number": "7",
+   "name": "CANH",
+   "side": "right",
+   "kind": "bidir"
+  },
+  {
+   "number": "6",
+   "name": "CANL",
+   "side": "right",
+   "kind": "bidir"
+  },
+  {
+   "number": "5",
+   "name": "NC",
+   "side": "right",
+   "kind": "nc"
+  },
+  {
+   "number": "3",
+   "name": "VCC",
+   "side": "top",
+   "kind": "power_in"
+  },
+  {
+   "number": "2",
+   "name": "GND",
+   "side": "bottom",
+   "kind": "power_in"
+  }
+ ],
+ "ratings": {
+  "v_max": 7.0,
+  "t_max": 150.0,
+  "theta_ja": 155.0,
+  "rows": [
+   {
+    "name": "電源 VCC",
+    "value": "4.5〜5.5 V (最大定格 7 V)"
+   },
+   {
+    "name": "バスの差の電圧",
+    "value": "1.5〜3 V (ドミナント)",
+    "condition": "負荷 45〜65 Ω"
+   },
+   {
+    "name": "受信のしきい値",
+    "value": "0.7 V (代表)、0.5〜0.9 V"
+   },
+   {
+    "name": "バスの耐圧",
+    "value": "±58 V"
+   },
+   {
+    "name": "電源の電流",
+    "value": "5 mA (レセシブ)・50 mA (ドミナント)",
+    "condition": "代表"
+   },
+   {
+    "name": "静電気の耐量",
+    "value": "±8 kV",
+    "condition": "CANH・CANL"
+   }
+  ]
+ },
+ "companions": [
+  {
+   "name": "CVCC",
+   "kind": "C",
+   "value": "100n",
+   "pin": "3",
+   "to": "GND",
+   "note": "電源のデカップリング。IC のすぐそばに"
+  }
+ ],
+ "sim": {
+  "kind": "subckt",
+  "name": "TJA1051T",
+  "text": ".subckt TJA1051T txd gnd vcc rxd canl canh s\n* powered: VCC above the undervoltage detection\nBpw pw gnd V=step(V(vcc,gnd)-4,0.1)\nRpw pw gnd 1Meg\n* dominant: TXD low, S low (normal mode). The logic thresholds are half of VCC\nBdom dm gnd V=V(pw,gnd)*(1-step(V(txd,vcc)+0.5*V(vcc,gnd),0.1))*(1-step(V(s,vcc)+0.5*V(vcc,gnd),0.1))\nRdm dm gnd 1Meg\n* the bus drivers, one way only: CANH up from VCC, CANL down to the ground, 45 ohm each (3.5 V and 1.5 V into 60 ohm), 70 mA at most\nBch vcc canh I=V(dm,gnd)*limit(V(vcc,canh)/45,0,0.07)\nBcl canl gnd I=V(dm,gnd)*limit(V(canl,gnd)/45,0,0.07)\n* the receiver's input resistances hold the bus at half of VCC while it is recessive; off the bus without a supply\nBbh canh gnd I=V(pw,gnd)*(V(canh,gnd)-0.5*V(vcc,gnd))/15000\nBbl canl gnd I=V(pw,gnd)*(V(canl,gnd)-0.5*V(vcc,gnd))/15000\nRbh canh gnd 10Meg\nRbl canl gnd 10Meg\nCbh canh gnd 20p\nCbl canl gnd 20p\n* RXD low while the bus is dominant (CANH - CANL above 0.7 V)\nBrx rxd gnd I=V(pw,gnd)*(V(rxd,gnd)-V(vcc,gnd)*(1-step(V(canh,canl)-0.7,0.05)))/100\nRrx rxd gnd 100Meg\n* TXD is pulled up inside, S down\nBtx vcc txd I=V(vcc,txd)/33000\nRs s gnd 1.25Meg\n* supply current: silent 1 mA, recessive 5 mA, dominant 50 mA with the bus's 33 mA\nBq vcc gnd I=V(pw,gnd)*(0.001+0.004*(1-step(V(s,vcc)+0.5*V(vcc,gnd),0.1))+0.0117*V(dm,gnd))\n\n.ends TJA1051T",
+  "pins": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "6",
+   "7",
+   "8"
+  ],
+  "limits": [
+   "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。ドミナント (TXD が Low): CANH 3.5 V・CANL 1.5 V (負荷 60 Ω)、短絡の電流 70 mA。レセシブ: 入力の抵抗 15 kΩ ずつで VCC/2。受信: CANH − CANL が 0.7 V より上で RXD が Low。電源の電流 (レセシブ 5 mA、ドミナント 50 mA)。",
+   "TXD を Low のままにしたときの時間切れ (TXD dominant time-out)、遅れ (TXD からバスまで約 65〜90 ns)、傾きの制御、受信のヒステリシス、熱による停止は入っていません。",
+   "最終の確認は、メーカーの公式モデルで行ってください。"
+  ],
+  "origin": {
+   "kind": "equivalent",
+   "source": "NXP TJA1051 データシート (Rev. 9、2017-11-28)"
+  }
+ }
+}

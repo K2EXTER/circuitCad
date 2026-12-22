@@ -1,0 +1,183 @@
+{
+  "family": {
+    "maker": "Bourns",
+    "series": "CDSOD323-T…C",
+    "kind": "静電気の保護 (1 本、双方向)",
+    "size": "SOD-323",
+    "default": "CDSOD323-T05C",
+    "drum": "守る電圧 VRWM (クランプ)",
+    "drum_tip": "普段の電圧がこれより低い線を守れます。守る線の普段の最大の電圧と同じか、少し高いものを選びます (3.3 V の信号なら 3.3 V か 5 V)。かっこは大きいサージを受けたときに抑えられる電圧で、低いほどよく守ります。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "VRWM (3.3〜24 V)",
+    "search": "ESD 静電気 保護 TVS サージ 1ch ボタン コネクタ 信号 双方向"
+  },
+  "base": {
+    "fit": {
+      "kind": "tvs",
+      "read": "2026-12-22",
+      "bidirectional": true,
+      "source": "Bourns CDSOD323-TxxC シリーズ データシート (表は 2 ページにわたる Electrical & Thermal Characteristics)",
+      "url": "https://www.bourns.com/docs/Product-Datasheets/CDSOD323-TxxC.pdf",
+      "remarks": ["vc: the typical clamping voltage at the 8/20 us peak current; the maximum at 1 A is lower than the model's knee needs and is only listed"]
+    },
+    "part": {
+      "category": "保護",
+      "description": "信号線 1 本を静電気とサージから守るダイオード (双方向、SOD-323)。${V} V までの線に: ${VBR} V を超えると降伏して、${IP} A のサージを ${VC} V ほどに抑える。容量は 3 pF と小さく、USB 1.1・I2C・ボタン・センサの線に。信号がマイナスにも振れる線 (音声など) に、向きを気にせず線と GND の間へ。コネクタのすぐそばに置く。データシート (Bourns) の表から作った等価モデル",
+      "prefix": "D",
+      "glyph": "tvs",
+      "footprint_name": "D_SOD-323",
+      "height": 1.14,
+      "pins": [{"number": "K", "name": "K", "side": "right"}, {"number": "A", "name": "A", "side": "left"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "K", "x": -1.055, "y": 0.0, "shape": "rect", "w": 0.59, "h": 0.45},
+          {"pin": "A", "x": 1.055, "y": 0.0, "shape": "rect", "w": 0.59, "h": 0.45}
+        ]
+      },
+      "sim": {"kind": "subckt", "pins": ["A", "K"]},
+      "ratings": {"t_max": 150.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 3.3,
+      "label": "3.3 V (クランプ 19 V、20 A)",
+      "vars": {"V": "3.3", "VBR": "4", "VC": "19", "IP": "20", "C1": "7"},
+      "fit": {"name": "CDSOD323-T03C", "vrwm": 3.3, "ir": 5e-06, "vbr": 4.0, "it": 0.001, "vc": 19.0, "ipp": 20.0, "cj": 3e-12},
+      "part": {
+        "ratings": {
+          "v_max": 3.3,
+          "rows": [
+            {"name": "守る電圧 VRWM", "value": "3.3 V"},
+            {"name": "降伏電圧 VBR", "value": "4 V (最小)", "condition": "1 mA"},
+            {"name": "クランプ電圧 VC", "value": "19 V (代表)", "condition": "8/20 µs の 20 A (1 A では最大 7 V)"},
+            {"name": "漏れ電流", "value": "5 µA (最大)", "condition": "3.3 V"},
+            {"name": "容量", "value": "3 pF (代表)", "condition": "0 V、1 MHz"},
+            {"name": "ピーク電力", "value": "350 W", "condition": "8/20 µs"},
+            {"name": "静電気の耐量", "value": "30 kV", "condition": "IEC 61000-4-2"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 5.0,
+      "label": "5 V (クランプ 18.3 V、17 A)",
+      "vars": {"V": "5", "VBR": "6", "VC": "18.3", "IP": "17", "C1": "9.8"},
+      "fit": {"name": "CDSOD323-T05C", "vrwm": 5.0, "ir": 5e-06, "vbr": 6.0, "it": 0.001, "vc": 18.3, "ipp": 17.0, "cj": 3e-12},
+      "part": {
+        "ratings": {
+          "v_max": 5.0,
+          "rows": [
+            {"name": "守る電圧 VRWM", "value": "5 V"},
+            {"name": "降伏電圧 VBR", "value": "6 V (最小)", "condition": "1 mA"},
+            {"name": "クランプ電圧 VC", "value": "18.3 V (代表)", "condition": "8/20 µs の 17 A (1 A では最大 9.8 V)"},
+            {"name": "漏れ電流", "value": "5 µA (最大)", "condition": "5 V"},
+            {"name": "容量", "value": "3 pF (代表)", "condition": "0 V、1 MHz"},
+            {"name": "ピーク電力", "value": "350 W", "condition": "8/20 µs"},
+            {"name": "静電気の耐量", "value": "30 kV", "condition": "IEC 61000-4-2"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 8.0,
+      "label": "8 V (クランプ 18.5 V、17 A)",
+      "vars": {"V": "8", "VBR": "8.5", "VC": "18.5", "IP": "17", "C1": "13.4"},
+      "fit": {"name": "CDSOD323-T08C", "vrwm": 8.0, "ir": 2e-06, "vbr": 8.5, "it": 0.001, "vc": 18.5, "ipp": 17.0, "cj": 3e-12},
+      "part": {
+        "ratings": {
+          "v_max": 8.0,
+          "rows": [
+            {"name": "守る電圧 VRWM", "value": "8 V"},
+            {"name": "降伏電圧 VBR", "value": "8.5 V (最小)", "condition": "1 mA"},
+            {"name": "クランプ電圧 VC", "value": "18.5 V (代表)", "condition": "8/20 µs の 17 A (1 A では最大 13.4 V)"},
+            {"name": "漏れ電流", "value": "2 µA (最大)", "condition": "8 V"},
+            {"name": "容量", "value": "3 pF (代表)", "condition": "0 V、1 MHz"},
+            {"name": "ピーク電力", "value": "350 W", "condition": "8/20 µs"},
+            {"name": "静電気の耐量", "value": "30 kV", "condition": "IEC 61000-4-2"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 12.0,
+      "label": "12 V (クランプ 28.3 V、11 A)",
+      "vars": {"V": "12", "VBR": "13.3", "VC": "28.3", "IP": "11", "C1": "19"},
+      "fit": {"name": "CDSOD323-T12C", "vrwm": 12.0, "ir": 1e-06, "vbr": 13.3, "it": 0.001, "vc": 28.3, "ipp": 11.0, "cj": 3e-12},
+      "part": {
+        "ratings": {
+          "v_max": 12.0,
+          "rows": [
+            {"name": "守る電圧 VRWM", "value": "12 V"},
+            {"name": "降伏電圧 VBR", "value": "13.3 V (最小)", "condition": "1 mA"},
+            {"name": "クランプ電圧 VC", "value": "28.3 V (代表)", "condition": "8/20 µs の 11 A (1 A では最大 19 V)"},
+            {"name": "漏れ電流", "value": "1 µA (最大)", "condition": "12 V"},
+            {"name": "容量", "value": "3 pF (代表)", "condition": "0 V、1 MHz"},
+            {"name": "ピーク電力", "value": "350 W", "condition": "8/20 µs"},
+            {"name": "静電気の耐量", "value": "30 kV", "condition": "IEC 61000-4-2"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 15.0,
+      "label": "15 V (クランプ 31.8 V、10 A)",
+      "vars": {"V": "15", "VBR": "16.7", "VC": "31.8", "IP": "10", "C1": "24"},
+      "fit": {"name": "CDSOD323-T15C", "vrwm": 15.0, "ir": 1e-06, "vbr": 16.7, "it": 0.001, "vc": 31.8, "ipp": 10.0, "cj": 3e-12},
+      "part": {
+        "ratings": {
+          "v_max": 15.0,
+          "rows": [
+            {"name": "守る電圧 VRWM", "value": "15 V"},
+            {"name": "降伏電圧 VBR", "value": "16.7 V (最小)", "condition": "1 mA"},
+            {"name": "クランプ電圧 VC", "value": "31.8 V (代表)", "condition": "8/20 µs の 10 A (1 A では最大 24 V)"},
+            {"name": "漏れ電流", "value": "1 µA (最大)", "condition": "15 V"},
+            {"name": "容量", "value": "3 pF (代表)", "condition": "0 V、1 MHz"},
+            {"name": "ピーク電力", "value": "350 W", "condition": "8/20 µs"},
+            {"name": "静電気の耐量", "value": "30 kV", "condition": "IEC 61000-4-2"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 18.0,
+      "label": "18 V (クランプ 45 V、8 A)",
+      "vars": {"V": "18", "VBR": "20", "VC": "45", "IP": "8", "C1": "29"},
+      "fit": {"name": "CDSOD323-T18C", "vrwm": 18.0, "ir": 1e-06, "vbr": 20.0, "it": 0.001, "vc": 45.0, "ipp": 8.0, "cj": 3e-12},
+      "part": {
+        "ratings": {
+          "v_max": 18.0,
+          "rows": [
+            {"name": "守る電圧 VRWM", "value": "18 V"},
+            {"name": "降伏電圧 VBR", "value": "20 V (最小)", "condition": "1 mA"},
+            {"name": "クランプ電圧 VC", "value": "45 V (代表)", "condition": "8/20 µs の 8 A (1 A では最大 29 V)"},
+            {"name": "漏れ電流", "value": "1 µA (最大)", "condition": "18 V"},
+            {"name": "容量", "value": "3 pF (代表)", "condition": "0 V、1 MHz"},
+            {"name": "ピーク電力", "value": "350 W", "condition": "8/20 µs"},
+            {"name": "静電気の耐量", "value": "30 kV", "condition": "IEC 61000-4-2"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 24.0,
+      "label": "24 V (クランプ 56 V、6 A)",
+      "vars": {"V": "24", "VBR": "26.7", "VC": "56", "IP": "6", "C1": "43"},
+      "fit": {"name": "CDSOD323-T24C", "vrwm": 24.0, "ir": 1e-06, "vbr": 26.7, "it": 0.001, "vc": 56.0, "ipp": 6.0, "cj": 3e-12},
+      "part": {
+        "ratings": {
+          "v_max": 24.0,
+          "rows": [
+            {"name": "守る電圧 VRWM", "value": "24 V"},
+            {"name": "降伏電圧 VBR", "value": "26.7 V (最小)", "condition": "1 mA"},
+            {"name": "クランプ電圧 VC", "value": "56 V (代表)", "condition": "8/20 µs の 6 A (1 A では最大 43 V)"},
+            {"name": "漏れ電流", "value": "1 µA (最大)", "condition": "24 V"},
+            {"name": "容量", "value": "3 pF (代表)", "condition": "0 V、1 MHz"},
+            {"name": "ピーク電力", "value": "350 W", "condition": "8/20 µs"},
+            {"name": "静電気の耐量", "value": "30 kV", "condition": "IEC 61000-4-2"}
+          ]
+        }
+      }
+    }
+  ]
+}

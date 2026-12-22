@@ -1,0 +1,245 @@
+[
+  {
+    "name": "CDSOT23-SM712",
+    "category": "保護",
+    "description": "RS-485 の 2 本の線 (A・B) を静電気とサージから守る (SOT-23)。RS-485 で許される −7〜+12 V では何もせず、上は 13.3 V・下は −7.5 V を超えると降伏して、17 A のサージを +26 V・−14 V に抑える。ピン 1・2 を A・B、3 を GND へ。SM712 はほかのメーカーにも同じ役目のものがある。データシート (Bourns) の表から作った等価モデル",
+    "datasheet": "https://www.bourns.com/docs/Product-Datasheets/CDSOT23-SM712.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "IO1",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "IO2",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "CDSOT23-SM712",
+      "text": ".subckt CDSOT23-SM712 p1 p2 p3\n* each line: above the ground through a steering diode and the UP breakdown, below it the DN one\nDS1U p1 u1 SU\nDZ1U p3 u1 UP_D\nDS1D p3 d1 SD\nDZ1D p1 d1 DN_D\nCp1 p1 p3 7.5e-11\nDS2U p2 u2 SU\nDZ2U p3 u2 UP_D\nDS2D p3 d2 SD\nDZ2D p2 d2 DN_D\nCp2 p2 p3 7.5e-11\n.model UP_D D(IS=1e-12 N=1 RS=0.3196 BV=12.764 IBV=0.001 NBV=6.281)\n.model DN_D D(IS=1e-12 N=1 RS=0.1552 BV=6.9643 IBV=0.001 NBV=3.86)\n.model SU D(IS=1e-12 N=1 RS=0.3196)\n.model SD D(IS=1e-12 N=1 RS=0.1552)\n.ends CDSOT23-SM712",
+      "pins": [
+        "1",
+        "2",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "2 本の線 (ピン 1・2) を、それぞれ GND (ピン 3) に対して上下両方で止めるモデルです: 上は 13.3 V、下は 7.5 V (1 mA) で降伏します。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の最小値で、実物の降伏電圧はそれより少し高いことがあります。容量は電圧で変わらないものとしています。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Bourns CDSOT23-SM712 データシート"
+      }
+    },
+    "ratings": {
+      "v_max": 12.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "使える電圧",
+          "value": "−7〜+12 V",
+          "condition": "線と GND の間"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "+13.3 V・−7.5 V (最小)",
+          "condition": "1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "+26 V・−14 V (最大)",
+          "condition": "8/20 µs の 17 A (1 A では +19 V・−11 V)"
+        },
+        {
+          "name": "容量",
+          "value": "75 pF (代表)",
+          "condition": "0 V、1 MHz"
+        },
+        {
+          "name": "ピーク電力",
+          "value": "400 W",
+          "condition": "8/20 µs"
+        },
+        {
+          "name": "静電気の耐量",
+          "value": "±30 kV",
+          "condition": "IEC 61000-4-2"
+        }
+      ]
+    }
+  },
+  {
+    "name": "CDSOT23-T24CAN",
+    "category": "保護",
+    "description": "CAN の 2 本の線 (CANH・CANL) を静電気とサージから守る (SOT-23、双方向)。24 V の電源を間違ってつないでも降伏しない 26.2 V からで、8 A のサージを 40 V に抑える。容量が 22 pF と小さく、高速の CAN (1 Mbps) に使える。ピン 1・2 を CANH・CANL、3 を GND へ。データシート (Bourns) の表から作った等価モデル",
+    "datasheet": "https://www.bourns.com/docs/product-datasheets/cdsot23-t24can.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "IO1",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "IO2",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "CDSOT23-T24CAN",
+      "text": ".subckt CDSOT23-T24CAN p1 p2 p3\n* each line: above the ground through a steering diode and the UP breakdown, below it the DN one\nDS1U p1 u1 SU\nDZ1U p3 u1 UP_D\nDS1D p3 d1 SD\nDZ1D p1 d1 DN_D\nCp1 p1 p3 2.2e-11\nDS2U p2 u2 SU\nDZ2U p3 u2 UP_D\nDS2D p3 d2 SD\nDZ2D p2 d2 DN_D\nCp2 p2 p3 2.2e-11\n.model UP_D D(IS=1e-12 N=1 RS=0.7281 BV=25.664 IBV=0.001 NBV=8.255)\n.model DN_D D(IS=1e-12 N=1 RS=0.7281 BV=25.664 IBV=0.001 NBV=8.255)\n.model SU D(IS=1e-12 N=1 RS=0.7281)\n.model SD D(IS=1e-12 N=1 RS=0.7281)\n.ends CDSOT23-T24CAN",
+      "pins": [
+        "1",
+        "2",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "2 本の線 (ピン 1・2) を、それぞれ GND (ピン 3) に対して上下両方で止めるモデルです: 上は 26.2 V、下は 26.2 V (1 mA) で降伏します。",
+        "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
+        "VBR は表の最小値で、実物の降伏電圧はそれより少し高いことがあります。容量は電圧で変わらないものとしています。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Bourns CDSOT23-T24CAN データシート"
+      }
+    },
+    "ratings": {
+      "v_max": 24.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "使える電圧",
+          "value": "±24 V",
+          "condition": "線と GND の間"
+        },
+        {
+          "name": "降伏電圧 VBR",
+          "value": "26.2〜32 V",
+          "condition": "1 mA"
+        },
+        {
+          "name": "クランプ電圧 VC",
+          "value": "40 V (最大)",
+          "condition": "8/20 µs の 8 A (5 A では 36 V)"
+        },
+        {
+          "name": "容量",
+          "value": "22 pF (代表)、30 pF (最大)",
+          "condition": "線と GND の間、0 V"
+        },
+        {
+          "name": "静電気の耐量",
+          "value": "30 kV",
+          "condition": "IEC 61000-4-2 (接触)"
+        }
+      ]
+    }
+  }
+]

@@ -4,7 +4,7 @@
 //! the same way (a new kind of table adds itself to `families` and nothing in the app changes).
 
 /// One part number of a family, as the drum lists it.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, serde::Deserialize)]
 pub struct Member {
     pub name: String,
     /// The value the drum is ordered by (a hold current in A, a stand-off voltage in V).

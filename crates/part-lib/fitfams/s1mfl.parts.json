@@ -1,0 +1,680 @@
+[
+  {
+    "name": "S1AFL",
+    "category": "整流ダイオード",
+    "description": "小さい面実装の整流ダイオード 50 V 1 A (SOD-123FL、帯の側がカソード K)。店の 1N4007W・A7 と同じ役目で、SMA の S1・M7 の半分の場所で済む。電源の整流・逆接続の保護に。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/s1mfl-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S1AFL",
+      "text": ".model S1AFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=50 IBV=1e-06 EG=1.135 XTI=2 CJO=7.271e-12 VJ=0.1 M=0.2 TT=3.216e-06)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi S1AFL〜S1MFL データシート (S1MFL/D Rev. 8, 2025-04)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 6 (順方向の代表特性) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 4 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 50 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.9〜1.7 mV 下がります。",
+        "逆回復: trr の typ 1.304 µs (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi S1AFL〜S1MFL データシート (S1MFL/D Rev. 8, 2025-04)"
+      }
+    },
+    "ratings": {
+      "v_max": 50.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 140.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.1 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 50 V、25 ℃ (125 ℃ では 50 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "1.3 µs (代表)、2 µs (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "60 Hz の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部からリードまで"
+        },
+        {
+          "name": "捺印",
+          "value": "1A"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S1BFL",
+    "category": "整流ダイオード",
+    "description": "小さい面実装の整流ダイオード 100 V 1 A (SOD-123FL、帯の側がカソード K)。店の 1N4007W・A7 と同じ役目で、SMA の S1・M7 の半分の場所で済む。電源の整流・逆接続の保護に。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/s1mfl-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S1BFL",
+      "text": ".model S1BFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=100 IBV=1e-06 EG=1.135 XTI=2 CJO=7.271e-12 VJ=0.1 M=0.2 TT=3.216e-06)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi S1AFL〜S1MFL データシート (S1MFL/D Rev. 8, 2025-04)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 6 (順方向の代表特性) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 4 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 100 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.9〜1.7 mV 下がります。",
+        "逆回復: trr の typ 1.304 µs (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi S1AFL〜S1MFL データシート (S1MFL/D Rev. 8, 2025-04)"
+      }
+    },
+    "ratings": {
+      "v_max": 100.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 140.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.1 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 100 V、25 ℃ (125 ℃ では 50 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "1.3 µs (代表)、2 µs (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "60 Hz の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部からリードまで"
+        },
+        {
+          "name": "捺印",
+          "value": "1B"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S1DFL",
+    "category": "整流ダイオード",
+    "description": "小さい面実装の整流ダイオード 200 V 1 A (SOD-123FL、帯の側がカソード K)。店の 1N4007W・A7 と同じ役目で、SMA の S1・M7 の半分の場所で済む。電源の整流・逆接続の保護に。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/s1mfl-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S1DFL",
+      "text": ".model S1DFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=200 IBV=1e-06 EG=1.135 XTI=2 CJO=7.271e-12 VJ=0.1 M=0.2 TT=3.216e-06)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi S1AFL〜S1MFL データシート (S1MFL/D Rev. 8, 2025-04)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 6 (順方向の代表特性) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 4 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 200 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.9〜1.7 mV 下がります。",
+        "逆回復: trr の typ 1.304 µs (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi S1AFL〜S1MFL データシート (S1MFL/D Rev. 8, 2025-04)"
+      }
+    },
+    "ratings": {
+      "v_max": 200.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 140.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.1 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 200 V、25 ℃ (125 ℃ では 50 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "1.3 µs (代表)、2 µs (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "60 Hz の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部からリードまで"
+        },
+        {
+          "name": "捺印",
+          "value": "1D"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S1GFL",
+    "category": "整流ダイオード",
+    "description": "小さい面実装の整流ダイオード 400 V 1 A (SOD-123FL、帯の側がカソード K)。店の 1N4007W・A7 と同じ役目で、SMA の S1・M7 の半分の場所で済む。電源の整流・逆接続の保護に。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/s1mfl-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S1GFL",
+      "text": ".model S1GFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=400 IBV=1e-06 EG=1.135 XTI=2 CJO=7.271e-12 VJ=0.1 M=0.2 TT=3.216e-06)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi S1AFL〜S1MFL データシート (S1MFL/D Rev. 8, 2025-04)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 6 (順方向の代表特性) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 4 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 400 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.9〜1.7 mV 下がります。",
+        "逆回復: trr の typ 1.304 µs (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi S1AFL〜S1MFL データシート (S1MFL/D Rev. 8, 2025-04)"
+      }
+    },
+    "ratings": {
+      "v_max": 400.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 140.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.1 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 400 V、25 ℃ (125 ℃ では 50 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "1.3 µs (代表)、2 µs (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "60 Hz の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部からリードまで"
+        },
+        {
+          "name": "捺印",
+          "value": "1G"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S1JFL",
+    "category": "整流ダイオード",
+    "description": "小さい面実装の整流ダイオード 600 V 1 A (SOD-123FL、帯の側がカソード K)。店の 1N4007W・A7 と同じ役目で、SMA の S1・M7 の半分の場所で済む。電源の整流・逆接続の保護に。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/s1mfl-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S1JFL",
+      "text": ".model S1JFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=600 IBV=1e-06 EG=1.135 XTI=2 CJO=7.271e-12 VJ=0.1 M=0.2 TT=3.216e-06)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi S1AFL〜S1MFL データシート (S1MFL/D Rev. 8, 2025-04)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 6 (順方向の代表特性) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 4 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 600 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.9〜1.7 mV 下がります。",
+        "逆回復: trr の typ 1.304 µs (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi S1AFL〜S1MFL データシート (S1MFL/D Rev. 8, 2025-04)"
+      }
+    },
+    "ratings": {
+      "v_max": 600.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 140.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.1 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 600 V、25 ℃ (125 ℃ では 50 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "1.3 µs (代表)、2 µs (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "60 Hz の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部からリードまで"
+        },
+        {
+          "name": "捺印",
+          "value": "1J"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S1MFL",
+    "category": "整流ダイオード",
+    "description": "小さい面実装の整流ダイオード 1000 V 1 A (SOD-123FL、帯の側がカソード K)。店の 1N4007W・A7 と同じ役目で、SMA の S1・M7 の半分の場所で済む。電源の整流・逆接続の保護に。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/s1mfl-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.45,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.3,
+          "h": 1.4,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SMF",
+    "height": 1.08,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S1MFL",
+      "text": ".model S1MFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=1000 IBV=1e-06 EG=1.135 XTI=2 CJO=7.271e-12 VJ=0.1 M=0.2 TT=3.216e-06)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi S1AFL〜S1MFL データシート (S1MFL/D Rev. 8, 2025-04)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 6 (順方向の代表特性) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 4 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 1000 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.9〜1.7 mV 下がります。",
+        "逆回復: trr の typ 1.304 µs (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi S1AFL〜S1MFL データシート (S1MFL/D Rev. 8, 2025-04)"
+      }
+    },
+    "ratings": {
+      "v_max": 1000.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 140.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.1 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 1000 V、25 ℃ (125 ℃ では 50 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "1.3 µs (代表)、2 µs (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "60 Hz の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部からリードまで"
+        },
+        {
+          "name": "捺印",
+          "value": "1M"
+        }
+      ]
+    },
+    "glyph": "diode"
+  }
+]

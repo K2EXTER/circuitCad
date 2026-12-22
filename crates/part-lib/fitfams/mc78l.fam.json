@@ -1,0 +1,271 @@
+{
+  "family": {
+    "drum": "出力電圧",
+    "drum_tip": "出力の電圧です。つなぐ相手 (マイコンやセンサ) の電源電圧に合わせます。入力は、これにドロップアウト電圧を足したより高くします。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "maker": "onsemi",
+    "series": "MC78L00A",
+    "kind": "三端子レギュレータ (100 mA)",
+    "size": "TO-92",
+    "default": "MC78L05",
+    "range": "出力 (5〜24 V)",
+    "search": "三端子 レギュレータ 78L05 78L12 78L09 降圧 電源 5V 12V 小電流"
+  },
+  "base": {
+    "fit": {
+      "kind": "regulator",
+      "read": "2026-12-22",
+      "source": "onsemi MC78L00A シリーズ データシート (MC78L00A/D Rev. 21, 2025-07)。25 °C",
+      "url": "https://www.onsemi.com/pdf/datasheet/mc78l00a-d.pdf",
+      "from_figures": "電流制限はデータシートに値が無いので 150 mA と仮定 (定格は 100 mA。実物は入出力の差や温度で変わる)",
+      "vdo0": 1.7,
+      "rdo": 0.0,
+      "ilim": [{"diff": 5.0, "amps": 0.15}, {"diff": 30.0, "amps": 0.15}],
+      "rr_f": 120.0
+    },
+    "part": {
+      "category": "レギュレータ",
+      "prefix": "U",
+      "description": "MC78L00A 三端子レギュレータ ${V} V 100 mA (TO-92、ピン1=OUT 2=GND 3=IN)。電池や AC アダプタから、小さい回路の電源を作る。入力は出力より 2 V 以上高く、${VM} V まで。データシート (onsemi) の表の値から作った等価モデル",
+      "footprint_name": "TO-92_inline",
+      "height": 5.2,
+      "pins": [{"number": "3", "name": "IN", "side": "left"}, {"number": "1", "name": "OUT", "side": "right"}, {"number": "2", "name": "GND", "side": "bottom"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": -2.54, "y": 0.0, "shape": "rect", "w": 1.6, "h": 1.6, "drill": 0.8},
+          {"pin": "2", "x": 0.0, "y": 0.0, "shape": "circle", "w": 1.6, "drill": 0.8},
+          {"pin": "3", "x": 2.54, "y": 0.0, "shape": "circle", "w": 1.6, "drill": 0.8}
+        ]
+      },
+      "sim": {"kind": "subckt", "pins": ["3", "2", "1"]},
+      "companions": [{"name": "CIN", "kind": "C", "value": "330n", "pin": "3", "to": "GND"}, {"name": "COUT", "kind": "C", "value": "100n", "pin": "1", "to": "GND"}],
+      "ratings": {"i_max": 0.1, "t_max": 150.0, "theta_ja": 200.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 5.0,
+      "label": "5 V",
+      "vars": {"V": "5", "VM": "30"},
+      "fit": {
+        "name": "MC78L05",
+        "cite": "onsemi MC78L00A データシートの ELECTRICAL CHARACTERISTICS (MC78L05AC)",
+        "vout": 5.0,
+        "vrange": [4.8, 5.2],
+        "vin0": 10.0,
+        "line": 0.00423077,
+        "rout": 0.128205,
+        "iout0": 0.04,
+        "iq": 0.0038,
+        "rr": 49.0,
+        "noise": {"rms": 4e-05, "f_low": 10.0, "f_high": 100000.0},
+        "remarks": ["line = 55e-3 / 13", "rout = 5e-3 / 0.039"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 5.0, "dropout": 1.7}},
+        "ratings": {
+          "v_max": 30.0,
+          "rows": [
+            {"name": "出力電圧", "value": "4.8〜5.2 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "1.7 V (代表)", "condition": "25 ℃、IO = 40 mA"},
+            {"name": "ロード・レギュレーション", "value": "5 mV (代表)", "condition": "1〜40 mA"},
+            {"name": "入力のバイアス電流", "value": "3.8 mA (代表)"},
+            {"name": "出力の雑音", "value": "40 µV (代表)", "condition": "10 Hz〜100 kHz"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 8.0,
+      "label": "8 V",
+      "vars": {"V": "8", "VM": "30"},
+      "fit": {
+        "name": "MC78L08",
+        "cite": "onsemi MC78L00A データシートの ELECTRICAL CHARACTERISTICS (MC78L08AC)",
+        "vout": 8.0,
+        "vrange": [7.7, 8.3],
+        "vin0": 14.0,
+        "line": 0.0016,
+        "rout": 0.205128,
+        "iout0": 0.04,
+        "iq": 0.003,
+        "rr": 57.0,
+        "noise": {"rms": 6e-05, "f_low": 10.0, "f_high": 100000.0},
+        "remarks": ["line = 20e-3 / 12.5", "rout = 8e-3 / 0.039"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 8.0, "dropout": 1.7}},
+        "ratings": {
+          "v_max": 30.0,
+          "rows": [
+            {"name": "出力電圧", "value": "7.7〜8.3 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "1.7 V (代表)", "condition": "25 ℃、IO = 40 mA"},
+            {"name": "ロード・レギュレーション", "value": "8 mV (代表)", "condition": "1〜40 mA"},
+            {"name": "入力のバイアス電流", "value": "3 mA (代表)"},
+            {"name": "出力の雑音", "value": "60 µV (代表)", "condition": "10 Hz〜100 kHz"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 9.0,
+      "label": "9 V",
+      "vars": {"V": "9", "VM": "30"},
+      "fit": {
+        "name": "MC78L09",
+        "cite": "onsemi MC78L00A データシートの ELECTRICAL CHARACTERISTICS (MC78L09AC)",
+        "vout": 9.0,
+        "vrange": [8.6, 9.4],
+        "vin0": 15.0,
+        "line": 0.0016,
+        "rout": 0.205128,
+        "iout0": 0.04,
+        "iq": 0.003,
+        "rr": 57.0,
+        "noise": {"rms": 6e-05, "f_low": 10.0, "f_high": 100000.0},
+        "remarks": ["line = 20e-3 / 12.5", "rout = 8e-3 / 0.039"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 9.0, "dropout": 1.7}},
+        "ratings": {
+          "v_max": 30.0,
+          "rows": [
+            {"name": "出力電圧", "value": "8.6〜9.4 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "1.7 V (代表)", "condition": "25 ℃、IO = 40 mA"},
+            {"name": "ロード・レギュレーション", "value": "8 mV (代表)", "condition": "1〜40 mA"},
+            {"name": "入力のバイアス電流", "value": "3 mA (代表)"},
+            {"name": "出力の雑音", "value": "60 µV (代表)", "condition": "10 Hz〜100 kHz"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 12.0,
+      "label": "12 V",
+      "vars": {"V": "12", "VM": "35"},
+      "fit": {
+        "name": "MC78L12",
+        "cite": "onsemi MC78L00A データシートの ELECTRICAL CHARACTERISTICS (MC78L12AC)",
+        "vout": 12.0,
+        "vrange": [11.5, 12.5],
+        "vin0": 19.0,
+        "line": 0.0096,
+        "rout": 0.25641,
+        "iout0": 0.04,
+        "iq": 0.0042,
+        "rr": 42.0,
+        "noise": {"rms": 8e-05, "f_low": 10.0, "f_high": 100000.0},
+        "remarks": ["line = 120e-3 / 12.5", "rout = 10e-3 / 0.039"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 12.0, "dropout": 1.7}},
+        "ratings": {
+          "v_max": 35.0,
+          "rows": [
+            {"name": "出力電圧", "value": "11.5〜12.5 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "1.7 V (代表)", "condition": "25 ℃、IO = 40 mA"},
+            {"name": "ロード・レギュレーション", "value": "10 mV (代表)", "condition": "1〜40 mA"},
+            {"name": "入力のバイアス電流", "value": "4.2 mA (代表)"},
+            {"name": "出力の雑音", "value": "80 µV (代表)", "condition": "10 Hz〜100 kHz"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 15.0,
+      "label": "15 V",
+      "vars": {"V": "15", "VM": "35"},
+      "fit": {
+        "name": "MC78L15",
+        "cite": "onsemi MC78L00A データシートの ELECTRICAL CHARACTERISTICS (MC78L15AC)",
+        "vout": 15.0,
+        "vrange": [14.4, 15.6],
+        "vin0": 23.0,
+        "line": 0.0104,
+        "rout": 0.307692,
+        "iout0": 0.04,
+        "iq": 0.0044,
+        "rr": 39.0,
+        "noise": {"rms": 9e-05, "f_low": 10.0, "f_high": 100000.0},
+        "remarks": ["line = 130e-3 / 12.5", "rout = 12e-3 / 0.039"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 15.0, "dropout": 1.7}},
+        "ratings": {
+          "v_max": 35.0,
+          "rows": [
+            {"name": "出力電圧", "value": "14.4〜15.6 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "1.7 V (代表)", "condition": "25 ℃、IO = 40 mA"},
+            {"name": "ロード・レギュレーション", "value": "12 mV (代表)", "condition": "1〜40 mA"},
+            {"name": "入力のバイアス電流", "value": "4.4 mA (代表)"},
+            {"name": "出力の雑音", "value": "90 µV (代表)", "condition": "10 Hz〜100 kHz"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 18.0,
+      "label": "18 V",
+      "vars": {"V": "18", "VM": "35"},
+      "fit": {
+        "name": "MC78L18",
+        "cite": "onsemi MC78L00A データシートの ELECTRICAL CHARACTERISTICS (MC78L18AC)",
+        "vout": 18.0,
+        "vrange": [17.3, 18.7],
+        "vin0": 27.0,
+        "line": 0.00387931,
+        "rout": 0.384615,
+        "iout0": 0.04,
+        "iq": 0.0031,
+        "rr": 48.0,
+        "noise": {"rms": 0.00015, "f_low": 10.0, "f_high": 100000.0},
+        "remarks": ["line = 45e-3 / 11.6", "rout = 15e-3 / 0.039"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 18.0, "dropout": 1.7}},
+        "ratings": {
+          "v_max": 35.0,
+          "rows": [
+            {"name": "出力電圧", "value": "17.3〜18.7 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "1.7 V (代表)", "condition": "25 ℃、IO = 40 mA"},
+            {"name": "ロード・レギュレーション", "value": "15 mV (代表)", "condition": "1〜40 mA"},
+            {"name": "入力のバイアス電流", "value": "3.1 mA (代表)"},
+            {"name": "出力の雑音", "value": "150 µV (代表)", "condition": "10 Hz〜100 kHz"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 24.0,
+      "label": "24 V",
+      "vars": {"V": "24", "VM": "40"},
+      "fit": {
+        "name": "MC78L24",
+        "cite": "onsemi MC78L00A データシートの ELECTRICAL CHARACTERISTICS (MC78L24AC)",
+        "vout": 24.0,
+        "vrange": [23.0, 25.0],
+        "vin0": 33.0,
+        "line": 0.0047619,
+        "rout": 0.512821,
+        "iout0": 0.04,
+        "iq": 0.0031,
+        "rr": 45.0,
+        "noise": {"rms": 0.0002, "f_low": 10.0, "f_high": 100000.0},
+        "remarks": ["line = 50e-3 / 10.5", "rout = 20e-3 / 0.039"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 24.0, "dropout": 1.7}},
+        "ratings": {
+          "v_max": 40.0,
+          "rows": [
+            {"name": "出力電圧", "value": "23〜25 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "1.7 V (代表)", "condition": "25 ℃、IO = 40 mA"},
+            {"name": "ロード・レギュレーション", "value": "20 mV (代表)", "condition": "1〜40 mA"},
+            {"name": "入力のバイアス電流", "value": "3.1 mA (代表)"},
+            {"name": "出力の雑音", "value": "200 µV (代表)", "condition": "10 Hz〜100 kHz"}
+          ]
+        }
+      }
+    }
+  ]
+}

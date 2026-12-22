@@ -1,0 +1,902 @@
+[
+  {
+    "name": "AP2112K-1.2",
+    "category": "レギュレータ",
+    "description": "AP2112K LDO レギュレータ 1.2 V 600 mA、EN つき (SOT-23-5、ピン1=IN 2=GND 3=EN 4=NC 5=OUT)。ドロップアウトが小さく、電池や USB の 5 V からマイコン・Wi-Fi モジュールの電源を作る定番。EN は開放だと止まるので、使わないなら IN へつなぐ。入力は 2.5〜6 V。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/AP2112.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "IN",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "EN",
+        "side": "left"
+      },
+      {
+        "number": "5",
+        "name": "OUT",
+        "side": "right"
+      },
+      {
+        "number": "4",
+        "name": "NC",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": -1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.95,
+          "y": -1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": 0.95,
+          "y": 1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "5",
+          "x": -0.95,
+          "y": 1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23-5",
+    "height": 1.3,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "AP2112K-1.2",
+      "text": ".subckt AP2112K-1.2 in gnd out en\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input, fitted to the data sheet's ripple rejection graph\nErh rhi 0 in gnd 1\nCrh0 rhi rh0 1.59155e-11\nRrh0 rh0 0 1k\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.018 0.018 vout (data sheet: 1.182 to 1.218 V)\nBtgt t0 gnd V=1.2+-0.000301421*(V(lf,gnd)-2.5)+0.000541421*(V(in,gnd)-2.5)+V(vt,gnd)+0.827211*V(rh0)\nEn tgt t0 nz gnd 38.8375\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-1-0*I(Vs)\n* on: the input above its undervoltage lockout and EN above its threshold\nBon on gnd V=step(V(in,gnd)-1.5,0.05)*step(V(en,gnd)-1,0.01)\nRen en gnd 100Meg\nBen en gnd I=1.1e-06*tanh(V(en,gnd)/0.1)\n* soft start: 1 uA into 20 pF (90 % of the output at 1 V); discharged while off\nBss gnd ssi I=V(on,gnd)*1e-06*limit((1.66667-V(ssi,gnd))/0.05,0,1)\nCss ssi gnd 2e-11\nRssl ssi gnd 1G\nBsd ssi gnd I=(1-V(on,gnd))*V(ssi,gnd)/1k\n* the target with the soft start's ramp\nBfb fb gnd V=V(tgt,gnd)*limit(V(ssi,gnd)/1.11111,0,1)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd fb ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd fb y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.0024\nBlim cl gnd V=limit(0.78+0*(V(in,gnd)-V(out,gnd)-1),0.78,0.78)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.0024*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.0024\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground current: on (growing with the output current) or in shutdown, flat above a few volts\nBq in gnd I=(5.5e-05*V(on,gnd)+1e-08*(1-V(on,gnd)))*tanh(V(in,gnd)/2)+0*I(Vs)\n.model DREG D(IS=1e-12 N=1)\n.ends AP2112K-1.2",
+      "pins": [
+        "1",
+        "2",
+        "5",
+        "3"
+      ],
+      "params": {
+        "dropout": 1.0,
+        "vout": 1.2
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. AP2112 データシートの AP2112-1.2 Electrical Characteristics。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 1.2 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 0.055 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 65 dB (100 Hz。高い周波数では、データシートのグラフに合わせて下がる: 1 kHz で 65 dB、10 kHz で 60 dB、100 kHz で 42 dB)、出力雑音 158.122 nV/√Hz (平ら)。",
+        "入力が 1.5 V (UVLO) を超え、EN が 1 V を超えると動きます。EN は 1.1 µA で引き下げ (しきい値のヒステリシスは入れていない。EN は使わなければ VIN へ)。起動: EN から出力の 90 % まで 20 µs。グラウンド電流は出力電流 1 A あたり 0 mA 増え、停止中は 0.01 µA。",
+        "データシートの表に無い値: 電流制限は「Output Voltage vs. Output Current」の図の折れ曲がり (約 0.78 A)、周波数によるリップル除去は PSRR の図 (10 mA)。入力が何 V から動き始めるかは表に無いので 1.5 V と仮定、EN のしきい値は表の High と Low の中ほどの 1.0 V。",
+        "出力電圧の部品ごとの違い (1.182〜1.218 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. AP2112 データシート (DS39724 Rev. 2-2, 2017-06)。25 °C"
+      }
+    },
+    "ratings": {
+      "v_max": 6.5,
+      "i_max": 0.6,
+      "t_max": 150.0,
+      "theta_ja": 184.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "1.2 V ±1.5 %",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "1.0 V (代表)",
+          "condition": "入力は 2.5 V 以上が要るため"
+        },
+        {
+          "name": "静止電流",
+          "value": "55 µA (代表)、停止中 0.01 µA"
+        },
+        {
+          "name": "EN のしきい値",
+          "value": "High 1.5 V 以上、Low 0.4 V 以下",
+          "condition": "中で 3 MΩ が GND へ引く (開放で停止)"
+        },
+        {
+          "name": "リップル除去",
+          "value": "65 dB (代表)",
+          "condition": "100 Hz〜1 kHz、100 mA"
+        },
+        {
+          "name": "捺印",
+          "value": "G3L"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "1u",
+        "pin": "1",
+        "to": "GND"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "1u",
+        "pin": "5",
+        "to": "GND"
+      }
+    ]
+  },
+  {
+    "name": "AP2112K-1.8",
+    "category": "レギュレータ",
+    "description": "AP2112K LDO レギュレータ 1.8 V 600 mA、EN つき (SOT-23-5、ピン1=IN 2=GND 3=EN 4=NC 5=OUT)。ドロップアウトが小さく、電池や USB の 5 V からマイコン・Wi-Fi モジュールの電源を作る定番。EN は開放だと止まるので、使わないなら IN へつなぐ。入力は 2.5〜6 V。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/AP2112.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "IN",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "EN",
+        "side": "left"
+      },
+      {
+        "number": "5",
+        "name": "OUT",
+        "side": "right"
+      },
+      {
+        "number": "4",
+        "name": "NC",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": -1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.95,
+          "y": -1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": 0.95,
+          "y": 1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "5",
+          "x": -0.95,
+          "y": 1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23-5",
+    "height": 1.3,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "AP2112K-1.8",
+      "text": ".subckt AP2112K-1.8 in gnd out en\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input, fitted to the data sheet's ripple rejection graph\nErh rhi 0 in gnd 1\nCrh0 rhi rh0 1.59155e-11\nRrh0 rh0 0 1k\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.027 0.027 vout (data sheet: 1.773 to 1.827 V)\nBtgt t0 gnd V=1.8+-0.000181421*(V(lf,gnd)-2.8)+0.000541421*(V(in,gnd)-2.8)+V(vt,gnd)+0.827211*V(rh0)\nEn tgt t0 nz gnd 38.8375\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-0.5-0*I(Vs)\n* on: the input above its undervoltage lockout and EN above its threshold\nBon on gnd V=step(V(in,gnd)-1.5,0.05)*step(V(en,gnd)-1,0.01)\nRen en gnd 100Meg\nBen en gnd I=1.1e-06*tanh(V(en,gnd)/0.1)\n* soft start: 1 uA into 20 pF (90 % of the output at 1 V); discharged while off\nBss gnd ssi I=V(on,gnd)*1e-06*limit((1.66667-V(ssi,gnd))/0.05,0,1)\nCss ssi gnd 2e-11\nRssl ssi gnd 1G\nBsd ssi gnd I=(1-V(on,gnd))*V(ssi,gnd)/1k\n* the target with the soft start's ramp\nBfb fb gnd V=V(tgt,gnd)*limit(V(ssi,gnd)/1.11111,0,1)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd fb ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd fb y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.0036\nBlim cl gnd V=limit(0.78+0*(V(in,gnd)-V(out,gnd)-1),0.78,0.78)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.0036*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.0036\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground current: on (growing with the output current) or in shutdown, flat above a few volts\nBq in gnd I=(5.5e-05*V(on,gnd)+1e-08*(1-V(on,gnd)))*tanh(V(in,gnd)/2)+0*I(Vs)\n.model DREG D(IS=1e-12 N=1)\n.ends AP2112K-1.8",
+      "pins": [
+        "1",
+        "2",
+        "5",
+        "3"
+      ],
+      "params": {
+        "dropout": 0.5,
+        "vout": 1.8
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. AP2112 データシートの AP2112-1.8 Electrical Characteristics。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 1.8 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 0.055 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 65 dB (100 Hz。高い周波数では、データシートのグラフに合わせて下がる: 1 kHz で 65 dB、10 kHz で 60 dB、100 kHz で 42 dB)、出力雑音 158.122 nV/√Hz (平ら)。",
+        "入力が 1.5 V (UVLO) を超え、EN が 1 V を超えると動きます。EN は 1.1 µA で引き下げ (しきい値のヒステリシスは入れていない。EN は使わなければ VIN へ)。起動: EN から出力の 90 % まで 20 µs。グラウンド電流は出力電流 1 A あたり 0 mA 増え、停止中は 0.01 µA。",
+        "データシートの表に無い値: 電流制限は「Output Voltage vs. Output Current」の図の折れ曲がり (約 0.78 A)、周波数によるリップル除去は PSRR の図 (10 mA)。入力が何 V から動き始めるかは表に無いので 1.5 V と仮定、EN のしきい値は表の High と Low の中ほどの 1.0 V。",
+        "出力電圧の部品ごとの違い (1.773〜1.827 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. AP2112 データシート (DS39724 Rev. 2-2, 2017-06)。25 °C"
+      }
+    },
+    "ratings": {
+      "v_max": 6.5,
+      "i_max": 0.6,
+      "t_max": 150.0,
+      "theta_ja": 184.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "1.8 V ±1.5 %",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "0.5 V (代表)",
+          "condition": "入力は 2.5 V 以上が要るため"
+        },
+        {
+          "name": "静止電流",
+          "value": "55 µA (代表)、停止中 0.01 µA"
+        },
+        {
+          "name": "EN のしきい値",
+          "value": "High 1.5 V 以上、Low 0.4 V 以下",
+          "condition": "中で 3 MΩ が GND へ引く (開放で停止)"
+        },
+        {
+          "name": "リップル除去",
+          "value": "65 dB (代表)",
+          "condition": "100 Hz〜1 kHz、100 mA"
+        },
+        {
+          "name": "捺印",
+          "value": "G3M"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "1u",
+        "pin": "1",
+        "to": "GND"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "1u",
+        "pin": "5",
+        "to": "GND"
+      }
+    ]
+  },
+  {
+    "name": "AP2112K-2.5",
+    "category": "レギュレータ",
+    "description": "AP2112K LDO レギュレータ 2.5 V 600 mA、EN つき (SOT-23-5、ピン1=IN 2=GND 3=EN 4=NC 5=OUT)。ドロップアウトが小さく、電池や USB の 5 V からマイコン・Wi-Fi モジュールの電源を作る定番。EN は開放だと止まるので、使わないなら IN へつなぐ。入力は 2.5〜6 V。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/AP2112.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "IN",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "EN",
+        "side": "left"
+      },
+      {
+        "number": "5",
+        "name": "OUT",
+        "side": "right"
+      },
+      {
+        "number": "4",
+        "name": "NC",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": -1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.95,
+          "y": -1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": 0.95,
+          "y": 1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "5",
+          "x": -0.95,
+          "y": 1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23-5",
+    "height": 1.3,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "AP2112K-2.5",
+      "text": ".subckt AP2112K-2.5 in gnd out en\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input, fitted to the data sheet's ripple rejection graph\nErh rhi 0 in gnd 1\nCrh0 rhi rh0 1.59155e-11\nRrh0 rh0 0 1k\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.0375 0.0375 vout (data sheet: 2.4625 to 2.5375 V)\nBtgt t0 gnd V=2.5+-4.1421e-05*(V(lf,gnd)-3.5)+0.000541421*(V(in,gnd)-3.5)+V(vt,gnd)+0.827211*V(rh0)\nEn tgt t0 nz gnd 38.8375\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-0\n* on: the input above its undervoltage lockout and EN above its threshold\nBon on gnd V=step(V(in,gnd)-1.5,0.05)*step(V(en,gnd)-1,0.01)\nRen en gnd 100Meg\nBen en gnd I=1.1e-06*tanh(V(en,gnd)/0.1)\n* soft start: 1 uA into 20 pF (90 % of the output at 1 V); discharged while off\nBss gnd ssi I=V(on,gnd)*1e-06*limit((1.66667-V(ssi,gnd))/0.05,0,1)\nCss ssi gnd 2e-11\nRssl ssi gnd 1G\nBsd ssi gnd I=(1-V(on,gnd))*V(ssi,gnd)/1k\n* the target with the soft start's ramp\nBfb fb gnd V=V(tgt,gnd)*limit(V(ssi,gnd)/1.11111,0,1)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd fb ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd fb y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.005\nBlim cl gnd V=min(limit(0.78+0*(V(in,gnd)-V(out,gnd)-1),0.78,0.78),(V(in,gnd)-0-V(out,gnd))/0.4167)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.005*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.005\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground current: on (growing with the output current) or in shutdown, flat above a few volts\nBq in gnd I=(5.5e-05*V(on,gnd)+1e-08*(1-V(on,gnd)))*tanh(V(in,gnd)/2)+0*I(Vs)\n.model DREG D(IS=1e-12 N=1)\n.ends AP2112K-2.5",
+      "pins": [
+        "1",
+        "2",
+        "5",
+        "3"
+      ],
+      "params": {
+        "dropout": 0.25002,
+        "vout": 2.5
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. AP2112 データシートの AP2112-2.5 Electrical Characteristics。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 2.5 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 0.055 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 65 dB (100 Hz。高い周波数では、データシートのグラフに合わせて下がる: 1 kHz で 65 dB、10 kHz で 60 dB、100 kHz で 42 dB)、出力雑音 158.122 nV/√Hz (平ら)。",
+        "入力が 1.5 V (UVLO) を超え、EN が 1 V を超えると動きます。EN は 1.1 µA で引き下げ (しきい値のヒステリシスは入れていない。EN は使わなければ VIN へ)。起動: EN から出力の 90 % まで 20 µs。グラウンド電流は出力電流 1 A あたり 0 mA 増え、停止中は 0.01 µA。",
+        "データシートの表に無い値: 電流制限は「Output Voltage vs. Output Current」の図の折れ曲がり (約 0.78 A)、周波数によるリップル除去は PSRR の図 (10 mA)。入力が何 V から動き始めるかは表に無いので 1.5 V と仮定、EN のしきい値は表の High と Low の中ほどの 1.0 V。",
+        "出力電圧の部品ごとの違い (2.4625〜2.5375 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. AP2112 データシート (DS39724 Rev. 2-2, 2017-06)。25 °C"
+      }
+    },
+    "ratings": {
+      "v_max": 6.5,
+      "i_max": 0.6,
+      "t_max": 150.0,
+      "theta_ja": 184.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "2.5 V ±1.5 %",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "0.25 V (代表)、0.4 V (最大)",
+          "condition": "IO = 600 mA"
+        },
+        {
+          "name": "静止電流",
+          "value": "55 µA (代表)、停止中 0.01 µA"
+        },
+        {
+          "name": "EN のしきい値",
+          "value": "High 1.5 V 以上、Low 0.4 V 以下",
+          "condition": "中で 3 MΩ が GND へ引く (開放で停止)"
+        },
+        {
+          "name": "リップル除去",
+          "value": "65 dB (代表)",
+          "condition": "100 Hz〜1 kHz、100 mA"
+        },
+        {
+          "name": "捺印",
+          "value": "G3N"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "1u",
+        "pin": "1",
+        "to": "GND"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "1u",
+        "pin": "5",
+        "to": "GND"
+      }
+    ]
+  },
+  {
+    "name": "AP2112K-2.6",
+    "category": "レギュレータ",
+    "description": "AP2112K LDO レギュレータ 2.6 V 600 mA、EN つき (SOT-23-5、ピン1=IN 2=GND 3=EN 4=NC 5=OUT)。ドロップアウトが小さく、電池や USB の 5 V からマイコン・Wi-Fi モジュールの電源を作る定番。EN は開放だと止まるので、使わないなら IN へつなぐ。入力は 2.5〜6 V。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/AP2112.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "IN",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "EN",
+        "side": "left"
+      },
+      {
+        "number": "5",
+        "name": "OUT",
+        "side": "right"
+      },
+      {
+        "number": "4",
+        "name": "NC",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": -1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.95,
+          "y": -1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": 0.95,
+          "y": 1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "5",
+          "x": -0.95,
+          "y": 1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23-5",
+    "height": 1.3,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "AP2112K-2.6",
+      "text": ".subckt AP2112K-2.6 in gnd out en\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input, fitted to the data sheet's ripple rejection graph\nErh rhi 0 in gnd 1\nCrh0 rhi rh0 1.59155e-11\nRrh0 rh0 0 1k\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.039 0.039 vout (data sheet: 2.561 to 2.639 V)\nBtgt t0 gnd V=2.6+-2.1421e-05*(V(lf,gnd)-3.6)+0.000541421*(V(in,gnd)-3.6)+V(vt,gnd)+0.827211*V(rh0)\nEn tgt t0 nz gnd 38.8375\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-0\n* on: the input above its undervoltage lockout and EN above its threshold\nBon on gnd V=step(V(in,gnd)-1.5,0.05)*step(V(en,gnd)-1,0.01)\nRen en gnd 100Meg\nBen en gnd I=1.1e-06*tanh(V(en,gnd)/0.1)\n* soft start: 1 uA into 20 pF (90 % of the output at 1 V); discharged while off\nBss gnd ssi I=V(on,gnd)*1e-06*limit((1.66667-V(ssi,gnd))/0.05,0,1)\nCss ssi gnd 2e-11\nRssl ssi gnd 1G\nBsd ssi gnd I=(1-V(on,gnd))*V(ssi,gnd)/1k\n* the target with the soft start's ramp\nBfb fb gnd V=V(tgt,gnd)*limit(V(ssi,gnd)/1.11111,0,1)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd fb ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd fb y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.0052\nBlim cl gnd V=min(limit(0.78+0*(V(in,gnd)-V(out,gnd)-1),0.78,0.78),(V(in,gnd)-0-V(out,gnd))/0.4167)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.0052*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.0052\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground current: on (growing with the output current) or in shutdown, flat above a few volts\nBq in gnd I=(5.5e-05*V(on,gnd)+1e-08*(1-V(on,gnd)))*tanh(V(in,gnd)/2)+0*I(Vs)\n.model DREG D(IS=1e-12 N=1)\n.ends AP2112K-2.6",
+      "pins": [
+        "1",
+        "2",
+        "5",
+        "3"
+      ],
+      "params": {
+        "dropout": 0.25002,
+        "vout": 2.6
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. AP2112 データシートの AP2112-2.6 Electrical Characteristics。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 2.6 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 0.055 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 65 dB (100 Hz。高い周波数では、データシートのグラフに合わせて下がる: 1 kHz で 65 dB、10 kHz で 60 dB、100 kHz で 42 dB)、出力雑音 158.122 nV/√Hz (平ら)。",
+        "入力が 1.5 V (UVLO) を超え、EN が 1 V を超えると動きます。EN は 1.1 µA で引き下げ (しきい値のヒステリシスは入れていない。EN は使わなければ VIN へ)。起動: EN から出力の 90 % まで 20 µs。グラウンド電流は出力電流 1 A あたり 0 mA 増え、停止中は 0.01 µA。",
+        "データシートの表に無い値: 電流制限は「Output Voltage vs. Output Current」の図の折れ曲がり (約 0.78 A)、周波数によるリップル除去は PSRR の図 (10 mA)。入力が何 V から動き始めるかは表に無いので 1.5 V と仮定、EN のしきい値は表の High と Low の中ほどの 1.0 V。",
+        "出力電圧の部品ごとの違い (2.561〜2.639 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. AP2112 データシート (DS39724 Rev. 2-2, 2017-06)。25 °C"
+      }
+    },
+    "ratings": {
+      "v_max": 6.5,
+      "i_max": 0.6,
+      "t_max": 150.0,
+      "theta_ja": 184.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "2.6 V ±1.5 %",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "0.25 V (代表)、0.4 V (最大)",
+          "condition": "IO = 600 mA"
+        },
+        {
+          "name": "静止電流",
+          "value": "55 µA (代表)、停止中 0.01 µA"
+        },
+        {
+          "name": "EN のしきい値",
+          "value": "High 1.5 V 以上、Low 0.4 V 以下",
+          "condition": "中で 3 MΩ が GND へ引く (開放で停止)"
+        },
+        {
+          "name": "リップル除去",
+          "value": "65 dB (代表)",
+          "condition": "100 Hz〜1 kHz、100 mA"
+        },
+        {
+          "name": "捺印",
+          "value": "G5N"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "1u",
+        "pin": "1",
+        "to": "GND"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "1u",
+        "pin": "5",
+        "to": "GND"
+      }
+    ]
+  },
+  {
+    "name": "AP2112K-3.3",
+    "category": "レギュレータ",
+    "description": "AP2112K LDO レギュレータ 3.3 V 600 mA、EN つき (SOT-23-5、ピン1=IN 2=GND 3=EN 4=NC 5=OUT)。ドロップアウトが小さく、電池や USB の 5 V からマイコン・Wi-Fi モジュールの電源を作る定番。EN は開放だと止まるので、使わないなら IN へつなぐ。入力は 2.5〜6 V。データシート (Diodes Inc.) の表の値から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/AP2112.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "IN",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "EN",
+        "side": "left"
+      },
+      {
+        "number": "5",
+        "name": "OUT",
+        "side": "right"
+      },
+      {
+        "number": "4",
+        "name": "NC",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": -1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.95,
+          "y": -1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": 0.95,
+          "y": 1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "5",
+          "x": -0.95,
+          "y": 1.3,
+          "shape": "rect",
+          "w": 0.6,
+          "h": 1.1,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23-5",
+    "height": 1.3,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "AP2112K-3.3",
+      "text": ".subckt AP2112K-3.3 in gnd out en\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input, fitted to the data sheet's ripple rejection graph\nErh rhi 0 in gnd 1\nCrh0 rhi rh0 1.59155e-11\nRrh0 rh0 0 1k\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.0495 0.0495 vout (data sheet: 3.2505 to 3.3495 V)\nBtgt t0 gnd V=3.3+0.000118579*(V(lf,gnd)-4.3)+0.000541421*(V(in,gnd)-4.3)+V(vt,gnd)+0.827211*V(rh0)\nEn tgt t0 nz gnd 38.8375\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-0\n* on: the input above its undervoltage lockout and EN above its threshold\nBon on gnd V=step(V(in,gnd)-1.5,0.05)*step(V(en,gnd)-1,0.01)\nRen en gnd 100Meg\nBen en gnd I=1.1e-06*tanh(V(en,gnd)/0.1)\n* soft start: 1 uA into 20 pF (90 % of the output at 1 V); discharged while off\nBss gnd ssi I=V(on,gnd)*1e-06*limit((1.66667-V(ssi,gnd))/0.05,0,1)\nCss ssi gnd 2e-11\nRssl ssi gnd 1G\nBsd ssi gnd I=(1-V(on,gnd))*V(ssi,gnd)/1k\n* the target with the soft start's ramp\nBfb fb gnd V=V(tgt,gnd)*limit(V(ssi,gnd)/1.11111,0,1)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd fb ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd fb y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.0066\nBlim cl gnd V=min(limit(0.78+0*(V(in,gnd)-V(out,gnd)-1),0.78,0.78),(V(in,gnd)-0-V(out,gnd))/0.4167)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.0066*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.0066\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground current: on (growing with the output current) or in shutdown, flat above a few volts\nBq in gnd I=(5.5e-05*V(on,gnd)+1e-08*(1-V(on,gnd)))*tanh(V(in,gnd)/2)+0*I(Vs)\n.model DREG D(IS=1e-12 N=1)\n.ends AP2112K-3.3",
+      "pins": [
+        "1",
+        "2",
+        "5",
+        "3"
+      ],
+      "params": {
+        "dropout": 0.25002,
+        "vout": 3.3
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. AP2112 データシートの AP2112-3.3 Electrical Characteristics。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 3.3 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 0.055 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 65 dB (100 Hz。高い周波数では、データシートのグラフに合わせて下がる: 1 kHz で 65 dB、10 kHz で 60 dB、100 kHz で 42 dB)、出力雑音 158.122 nV/√Hz (平ら)。",
+        "入力が 1.5 V (UVLO) を超え、EN が 1 V を超えると動きます。EN は 1.1 µA で引き下げ (しきい値のヒステリシスは入れていない。EN は使わなければ VIN へ)。起動: EN から出力の 90 % まで 20 µs。グラウンド電流は出力電流 1 A あたり 0 mA 増え、停止中は 0.01 µA。",
+        "データシートの表に無い値: 電流制限は「Output Voltage vs. Output Current」の図の折れ曲がり (約 0.78 A)、周波数によるリップル除去は PSRR の図 (10 mA)。入力が何 V から動き始めるかは表に無いので 1.5 V と仮定、EN のしきい値は表の High と Low の中ほどの 1.0 V。",
+        "出力電圧の部品ごとの違い (3.2505〜3.3495 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. AP2112 データシート (DS39724 Rev. 2-2, 2017-06)。25 °C"
+      }
+    },
+    "ratings": {
+      "v_max": 6.5,
+      "i_max": 0.6,
+      "t_max": 150.0,
+      "theta_ja": 184.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "3.3 V ±1.5 %",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "0.25 V (代表)、0.4 V (最大)",
+          "condition": "IO = 600 mA"
+        },
+        {
+          "name": "静止電流",
+          "value": "55 µA (代表)、停止中 0.01 µA"
+        },
+        {
+          "name": "EN のしきい値",
+          "value": "High 1.5 V 以上、Low 0.4 V 以下",
+          "condition": "中で 3 MΩ が GND へ引く (開放で停止)"
+        },
+        {
+          "name": "リップル除去",
+          "value": "65 dB (代表)",
+          "condition": "100 Hz〜1 kHz、100 mA"
+        },
+        {
+          "name": "捺印",
+          "value": "G3P"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "1u",
+        "pin": "1",
+        "to": "GND"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "1u",
+        "pin": "5",
+        "to": "GND"
+      }
+    ]
+  }
+]

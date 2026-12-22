@@ -1,0 +1,114 @@
+{
+ "name": "W25Q128JVSIQ",
+ "category": "メモリ・時計",
+ "description": "SPI でつなぐ 128 Mbit (16 MB) のフラッシュメモリ (SOIC-8 の幅広 208 mil)。画像・音・記録の置き場所や、ESP32・RP2350 のプログラムの置き場所の定番。CS は 10 kΩ で VCC へ引き上げる。ふつうの SPI (4 本) なら、WP と HOLD は VCC へ。3.3 V 専用。書く前に 4 KB ごとに消す。モデルなし (通信の中身はシミュレーションできない)",
+ "datasheet": "https://www.winbond.com/resource-files/w25q128jv%20revf%2003272018%20plus.pdf",
+ "prefix": "U",
+ "value": "W25Q128JVSIQ",
+ "footprint_name": "SOIC-8_208mil",
+ "height": 2.16,
+ "package": {
+  "type": "dual",
+  "pins": 8,
+  "pitch": 1.27,
+  "row_spacing": 7.2,
+  "pad_len": 1.85,
+  "pad_width": 0.6
+ },
+ "pins": [
+  {
+   "number": "1",
+   "name": "CS",
+   "side": "left",
+   "kind": "input"
+  },
+  {
+   "number": "6",
+   "name": "CLK",
+   "side": "left",
+   "kind": "input"
+  },
+  {
+   "number": "5",
+   "name": "DI",
+   "side": "left",
+   "kind": "bidir"
+  },
+  {
+   "number": "2",
+   "name": "DO",
+   "side": "left",
+   "kind": "bidir"
+  },
+  {
+   "number": "3",
+   "name": "WP",
+   "side": "right",
+   "kind": "bidir"
+  },
+  {
+   "number": "7",
+   "name": "HOLD",
+   "side": "right",
+   "kind": "bidir"
+  },
+  {
+   "number": "8",
+   "name": "VCC",
+   "side": "top",
+   "kind": "power_in"
+  },
+  {
+   "number": "4",
+   "name": "GND",
+   "side": "bottom",
+   "kind": "power_in"
+  }
+ ],
+ "ratings": {
+  "v_max": 4.6,
+  "rows": [
+   {
+    "name": "電源 VCC",
+    "value": "2.7〜3.6 V (最大定格 4.6 V)"
+   },
+   {
+    "name": "クロック",
+    "value": "133 MHz まで",
+    "condition": "3.0〜3.6 V"
+   },
+   {
+    "name": "電流",
+    "value": "読み出し 12 mA (104 MHz)・書き込みと消去 20 mA",
+    "condition": "代表"
+   },
+   {
+    "name": "待機の電流",
+    "value": "10 µA、パワーダウン 1 µA",
+    "condition": "代表"
+   },
+   {
+    "name": "使える温度",
+    "value": "−40〜+85 °C"
+   }
+  ]
+ },
+ "companions": [
+  {
+   "name": "CVCC",
+   "kind": "C",
+   "value": "100n",
+   "pin": "8",
+   "to": "GND",
+   "note": "電源のデカップリング。IC のすぐそばに"
+  },
+  {
+   "name": "RCS",
+   "kind": "R",
+   "value": "10k",
+   "pin": "1",
+   "to": "8",
+   "note": "電源の入るときに選ばれないように"
+  }
+ ]
+}

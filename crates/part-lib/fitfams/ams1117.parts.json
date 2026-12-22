@@ -1,0 +1,594 @@
+[
+  {
+    "name": "AMS1117-1.5",
+    "category": "レギュレータ",
+    "description": "AMS1117-1.5 LDO レギュレータ 1.5 V 1 A (SOT-223、ピン1=GND 2=OUT 3=IN、タブは OUT)。入力は出力より 1.3 V 以上高く、15 V まで。データシート (AMS) の表の値から作った等価モデル",
+    "datasheet": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "3",
+        "name": "IN",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "OUT",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -3.15,
+          "y": 2.3,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -3.15,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -3.15,
+          "y": -2.3,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 3.15,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 3.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-223",
+    "height": 1.8,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "AMS1117-1.5",
+      "text": ".subckt AMS1117-1.5 in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.022 0.022 vout (data sheet: 1.478 to 1.522 V)\nBtgt t0 gnd V=1.5+-0.000222617*(V(lf,gnd)-3)+0.000251189*(V(in,gnd)-3)+V(vt,gnd)\nEn tgt t0 nz gnd 110.583\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-1.1-0*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.00375\nBlim cl gnd V=limit(1.1+0*(V(in,gnd)-V(out,gnd)-1.5),1.1,1.1)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.00375*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.00375\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=0.005*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends AMS1117-1.5",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {
+        "dropout": 1.1,
+        "vout": 1.5
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS (AMS1117-1.5)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 1.5 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 5 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 72 dB (120 Hz。どの周波数でも同じとした)、出力雑音 450.225 nV/√Hz (平ら)。",
+        "出力電圧の部品ごとの違い (1.478〜1.522 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS。25 °C"
+      }
+    },
+    "ratings": {
+      "v_max": 15.0,
+      "i_max": 1.0,
+      "t_max": 125.0,
+      "theta_ja": 90.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "1.478〜1.522 V",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "1.1 V (代表)、1.3 V (最大)",
+          "condition": "IO = 800 mA"
+        },
+        {
+          "name": "ロード・レギュレーション",
+          "value": "3 mV (代表)",
+          "condition": "0〜0.8 A"
+        },
+        {
+          "name": "静止電流",
+          "value": "5 mA (代表)"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "10u",
+        "pin": "3",
+        "to": "GND"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "22u",
+        "pin": "2",
+        "to": "GND",
+        "note": "出力はタンタル 22µF 以上 (安定のため)"
+      }
+    ]
+  },
+  {
+    "name": "AMS1117-1.8",
+    "category": "レギュレータ",
+    "description": "AMS1117-1.8 LDO レギュレータ 1.8 V 1 A (SOT-223、ピン1=GND 2=OUT 3=IN、タブは OUT)。入力は出力より 1.3 V 以上高く、15 V まで。データシート (AMS) の表の値から作った等価モデル",
+    "datasheet": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "3",
+        "name": "IN",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "OUT",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -3.15,
+          "y": 2.3,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -3.15,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -3.15,
+          "y": -2.3,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 3.15,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 3.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-223",
+    "height": 1.8,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "AMS1117-1.8",
+      "text": ".subckt AMS1117-1.8 in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.027 0.027 vout (data sheet: 1.773 to 1.827 V)\nBtgt t0 gnd V=1.8+-0.000222617*(V(lf,gnd)-3.3)+0.000251189*(V(in,gnd)-3.3)+V(vt,gnd)\nEn tgt t0 nz gnd 132.7\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-1.1-0*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.00375\nBlim cl gnd V=limit(1.1+0*(V(in,gnd)-V(out,gnd)-1.5),1.1,1.1)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.00375*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.00375\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=0.005*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends AMS1117-1.8",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {
+        "dropout": 1.1,
+        "vout": 1.8
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS (AMS1117-1.8)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 1.8 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 5 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 72 dB (120 Hz。どの周波数でも同じとした)、出力雑音 540.27 nV/√Hz (平ら)。",
+        "出力電圧の部品ごとの違い (1.773〜1.827 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS。25 °C"
+      }
+    },
+    "ratings": {
+      "v_max": 15.0,
+      "i_max": 1.0,
+      "t_max": 125.0,
+      "theta_ja": 90.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "1.773〜1.827 V",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "1.1 V (代表)、1.3 V (最大)",
+          "condition": "IO = 800 mA"
+        },
+        {
+          "name": "ロード・レギュレーション",
+          "value": "3 mV (代表)",
+          "condition": "0〜0.8 A"
+        },
+        {
+          "name": "静止電流",
+          "value": "5 mA (代表)"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "10u",
+        "pin": "3",
+        "to": "GND"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "22u",
+        "pin": "2",
+        "to": "GND",
+        "note": "出力はタンタル 22µF 以上 (安定のため)"
+      }
+    ]
+  },
+  {
+    "name": "AMS1117-2.5",
+    "category": "レギュレータ",
+    "description": "AMS1117-2.5 LDO レギュレータ 2.5 V 1 A (SOT-223、ピン1=GND 2=OUT 3=IN、タブは OUT)。入力は出力より 1.3 V 以上高く、15 V まで。データシート (AMS) の表の値から作った等価モデル",
+    "datasheet": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "3",
+        "name": "IN",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "OUT",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -3.15,
+          "y": 2.3,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -3.15,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -3.15,
+          "y": -2.3,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 3.15,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 3.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-223",
+    "height": 1.8,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "AMS1117-2.5",
+      "text": ".subckt AMS1117-2.5 in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.037 0.037 vout (data sheet: 2.463 to 2.537 V)\nBtgt t0 gnd V=2.5+-0.000222617*(V(lf,gnd)-4)+0.000251189*(V(in,gnd)-4)+V(vt,gnd)\nEn tgt t0 nz gnd 184.305\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-1.1-0*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.00375\nBlim cl gnd V=limit(1.1+0*(V(in,gnd)-V(out,gnd)-1.5),1.1,1.1)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.00375*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.00375\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=0.005*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends AMS1117-2.5",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {
+        "dropout": 1.1,
+        "vout": 2.5
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS (AMS1117-2.5)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 2.5 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 5 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 72 dB (120 Hz。どの周波数でも同じとした)、出力雑音 750.375 nV/√Hz (平ら)。",
+        "出力電圧の部品ごとの違い (2.463〜2.537 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS。25 °C"
+      }
+    },
+    "ratings": {
+      "v_max": 15.0,
+      "i_max": 1.0,
+      "t_max": 125.0,
+      "theta_ja": 90.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "2.463〜2.537 V",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "1.1 V (代表)、1.3 V (最大)",
+          "condition": "IO = 800 mA"
+        },
+        {
+          "name": "ロード・レギュレーション",
+          "value": "3 mV (代表)",
+          "condition": "0〜0.8 A"
+        },
+        {
+          "name": "静止電流",
+          "value": "5 mA (代表)"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "10u",
+        "pin": "3",
+        "to": "GND"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "22u",
+        "pin": "2",
+        "to": "GND",
+        "note": "出力はタンタル 22µF 以上 (安定のため)"
+      }
+    ]
+  },
+  {
+    "name": "AMS1117-2.85",
+    "category": "レギュレータ",
+    "description": "AMS1117-2.85 LDO レギュレータ 2.85 V 1 A (SOT-223、ピン1=GND 2=OUT 3=IN、タブは OUT)。入力は出力より 1.3 V 以上高く、15 V まで。データシート (AMS) の表の値から作った等価モデル",
+    "datasheet": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "3",
+        "name": "IN",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "OUT",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -3.15,
+          "y": 2.3,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -3.15,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -3.15,
+          "y": -2.3,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 1.5,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 3.15,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 3.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-223",
+    "height": 1.8,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "AMS1117-2.85",
+      "text": ".subckt AMS1117-2.85 in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.042 0.042 vout (data sheet: 2.808 to 2.892 V)\nBtgt t0 gnd V=2.85+-0.000222617*(V(lf,gnd)-4.35)+0.000251189*(V(in,gnd)-4.35)+V(vt,gnd)\nEn tgt t0 nz gnd 210.108\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-1.1-0*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.00375\nBlim cl gnd V=limit(1.1+0*(V(in,gnd)-V(out,gnd)-1.5),1.1,1.1)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.00375*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.00375\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=0.005*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends AMS1117-2.85",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {
+        "dropout": 1.1,
+        "vout": 2.85
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS (AMS1117-2.85)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 2.85 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 5 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 72 dB (120 Hz。どの周波数でも同じとした)、出力雑音 855.428 nV/√Hz (平ら)。",
+        "出力電圧の部品ごとの違い (2.808〜2.892 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS。25 °C"
+      }
+    },
+    "ratings": {
+      "v_max": 15.0,
+      "i_max": 1.0,
+      "t_max": 125.0,
+      "theta_ja": 90.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "2.808〜2.892 V",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "1.1 V (代表)、1.3 V (最大)",
+          "condition": "IO = 800 mA"
+        },
+        {
+          "name": "ロード・レギュレーション",
+          "value": "3 mV (代表)",
+          "condition": "0〜0.8 A"
+        },
+        {
+          "name": "静止電流",
+          "value": "5 mA (代表)"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "10u",
+        "pin": "3",
+        "to": "GND"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "22u",
+        "pin": "2",
+        "to": "GND",
+        "note": "出力はタンタル 22µF 以上 (安定のため)"
+      }
+    ]
+  }
+]

@@ -1,0 +1,139 @@
+{
+  "base": {
+    "fit": {
+      "kind": "bjt",
+      "read": "2026-12-22",
+      "hfe_absolute": true,
+      "hfe_peak": 1.0,
+      "hfe_weight": 40.0,
+      "fit_nf": true
+    },
+    "part": {
+      "category": "トランジスタ",
+      "prefix": "Q",
+      "footprint_name": "TO-92_inline",
+      "pins": [{"number": "2", "name": "B", "side": "left"}, {"number": "3", "name": "C", "side": "top"}, {"number": "1", "name": "E", "side": "bottom"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": -2.54, "y": 0.0, "shape": "rect", "w": 1.6, "h": 1.6, "drill": 0.8},
+          {"pin": "2", "x": 0.0, "y": 0.0, "shape": "circle", "w": 1.6, "drill": 0.8},
+          {"pin": "3", "x": 2.54, "y": 0.0, "shape": "circle", "w": 1.6, "drill": 0.8}
+        ]
+      },
+      "sim": {"kind": "model", "element": "Q", "pins": ["3", "2", "1"]},
+      "ratings": {"t_max": 150.0}
+    }
+  },
+  "variants": [
+    {
+      "fit": {
+        "name": "SS9012",
+        "pnp": true,
+        "source": "onsemi (Fairchild) SS9012 データシート (Rev. A4, 2002-11)",
+        "url": "https://www.onsemi.com/pdf/datasheet/ss9012-d.pdf",
+        "figs": {"hfe": "図 2", "on": "図 3 と表の VBE(on)", "cap": "表の Cob"},
+        "hfe_note": "表の hFE は 64〜202 (50 mA、1 V、代表 120。D〜H の段で選り分け)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "hfe_vce": 1.0,
+        "on_vce": 1.0,
+        "vaf": [100.0, "データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定"],
+        "hfe_norm": [[0.012, 109.0], [0.02, 107.9], [0.05, 105.5], [0.1, 103.2], [0.2, 95.46], [0.5, 65.06]],
+        "vce_sat": [[0.012, 0.0284], [0.02, 0.0321], [0.05, 0.0492], [0.1, 0.0746], [0.2, 0.1213], [0.5, 0.2437]],
+        "vbe_sat": [[0.012, 0.7026], [0.02, 0.7279], [0.05, 0.7715], [0.1, 0.809], [0.2, 0.8509], [0.5, 0.9247]],
+        "vbe_on": [[0.01, 0.67]],
+        "ft_typ": 100000000.0,
+        "remarks": ["fT: Fig. 4 (VCE = -6 V), about 100 MHz from 10 to 200 mA", "no capacitance in the data sheet"]
+      },
+      "part": {
+        "glyph": "pnp",
+        "description": "PNP トランジスタ −20 V −500 mA (TO-92、ピン1=E 2=B 3=C)。S9012・S9013 の組として、中国製のキットや古いラジオによく使われる。LED・小さいスピーカーのスイッチに。データシート (onsemi) の表と代表特性から作った等価モデル",
+        "ratings": {
+          "v_max": 20.0,
+          "i_max": 0.5,
+          "p_max": 0.625,
+          "theta_ja": 200.0,
+          "rows": [
+            {"name": "電流増幅率 hFE", "value": "64〜202 (代表 120)", "condition": "IC = −50 mA、VCE = −1 V"},
+            {"name": "コレクタ・ベース間 VCBO", "value": "−40 V"},
+            {"name": "飽和電圧 VCE(sat)", "value": "−0.6 V (最大)、−0.18 V (代表)", "condition": "IC = −500 mA、IB = −50 mA"},
+            {"name": "許容損失", "value": "625 mW", "condition": "周囲 25 ℃ (θJA はここから計算)"}
+          ]
+        }
+      }
+    },
+    {
+      "fit": {
+        "name": "SS9014",
+        "pnp": false,
+        "source": "onsemi (Fairchild) SS9014 データシート (Rev. A4, 2002-11)",
+        "url": "https://www.onsemi.com/pdf/datasheet/ss9014-d.pdf",
+        "figs": {"hfe": "図 2", "on": "図 3 と表の VBE(on)", "cap": "表の Cob"},
+        "hfe_note": "表の hFE は 60〜1000 (1 mA、5 V、代表 280。A〜D の段で選り分け)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "hfe_vce": 5.0,
+        "on_vce": 5.0,
+        "vaf": [100.0, "データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定"],
+        "hfe_norm": [[0.0011, 318.4], [0.003, 318.4], [0.01, 317.0], [0.03, 314.0], [0.1, 306.9]],
+        "vce_sat": [[0.0011, 0.0398], [0.003, 0.04], [0.01, 0.0515], [0.03, 0.081], [0.1, 0.1637]],
+        "vbe_sat": [[0.0011, 0.6102], [0.003, 0.6596], [0.01, 0.7242], [0.03, 0.7918], [0.1, 0.8733]],
+        "vbe_on": [[0.002, 0.63]],
+        "cobo": [[10.0, 2.2e-12]],
+        "sat_ratio": 20.0,
+        "ft_typ": 270000000.0
+      },
+      "part": {
+        "glyph": "npn",
+        "description": "低雑音の NPN トランジスタ 45 V 100 mA (TO-92、ピン1=E 2=B 3=C)。hFE が大きく雑音が小さい (NF 0.9 dB)。マイクや小さい信号の増幅の定番。データシート (onsemi) の表と代表特性から作った等価モデル",
+        "ratings": {
+          "v_max": 45.0,
+          "i_max": 0.1,
+          "p_max": 0.45,
+          "theta_ja": 278.0,
+          "rows": [
+            {"name": "電流増幅率 hFE", "value": "60〜1000 (代表 280)", "condition": "IC = 1 mA、VCE = 5 V"},
+            {"name": "コレクタ・ベース間 VCBO", "value": "50 V"},
+            {"name": "飽和電圧 VCE(sat)", "value": "0.3 V (最大)、0.14 V (代表)", "condition": "IC = 100 mA、IB = 5 mA"},
+            {"name": "雑音指数 NF", "value": "0.9 dB (代表)", "condition": "IC = 0.2 mA、RS = 2 kΩ、1 kHz"},
+            {"name": "許容損失", "value": "450 mW", "condition": "周囲 25 ℃ (θJA はここから計算)"}
+          ]
+        }
+      }
+    },
+    {
+      "fit": {
+        "name": "SS9018",
+        "pnp": false,
+        "source": "onsemi (Fairchild) SS9018 データシート (Rev. A4, 2002-11)",
+        "url": "https://www.onsemi.com/pdf/datasheet/ss9018-d.pdf",
+        "figs": {"hfe": "図 2", "on": "図 3 と表の VBE(on)", "cap": "図 4"},
+        "hfe_note": "表の hFE は 28〜198 (1 mA、5 V、代表 100。D〜I の段で選り分け)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "hfe_vce": 5.0,
+        "on_vce": 5.0,
+        "vaf": [100.0, "データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定"],
+        "hfe_norm": [[0.0005, 90.1], [0.001, 92.0], [0.003, 95.5], [0.01, 98.6], [0.02, 87.8], [0.03, 63.5]],
+        "vce_sat": [[0.0002, 0.0895], [0.001, 0.0895], [0.003, 0.0902], [0.01, 0.122], [0.02, 0.1754], [0.029, 0.2394]],
+        "vbe_sat": [[0.0002, 0.7311], [0.001, 0.7997], [0.003, 0.8527], [0.01, 0.9247], [0.02, 0.9665], [0.029, 0.9887]],
+        "vbe_on": [],
+        "cobo": [[1.2, 1.366e-12], [3, 1.246e-12], [10, 1.108e-12], [25, 1.01e-12]],
+        "ft_typ": 1100000000.0,
+        "remarks": ["Figs. 2, 3 and 5: the axes end between decades (40 mA, 30 mA), read from the 1 and 10 grid lines"]
+      },
+      "part": {
+        "glyph": "npn",
+        "description": "高周波の NPN トランジスタ 15 V 50 mA (TO-92、ピン1=E 2=B 3=C)。fT 1.1 GHz で、FM ラジオ・ワイヤレスマイクの発振と増幅の定番。データシート (onsemi) の表と代表特性から作った等価モデル",
+        "ratings": {
+          "v_max": 15.0,
+          "i_max": 0.05,
+          "p_max": 0.4,
+          "theta_ja": 312.0,
+          "rows": [
+            {"name": "電流増幅率 hFE", "value": "28〜198 (代表 100)", "condition": "IC = 1 mA、VCE = 5 V"},
+            {"name": "コレクタ・ベース間 VCBO", "value": "30 V"},
+            {"name": "飽和電圧 VCE(sat)", "value": "0.5 V (最大)", "condition": "IC = 10 mA、IB = 1 mA"},
+            {"name": "遷移周波数 fT", "value": "1.1 GHz (代表)", "condition": "IC = 5 mA、VCE = 5 V"},
+            {"name": "許容損失", "value": "400 mW", "condition": "周囲 25 ℃ (θJA はここから計算)"}
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -424,3 +424,291 @@
 | AO3414 | VGS(th) 0.0 mV・RDS(on) 0.6 %・Ciss 0.0 %・Crss 0.0 %・VSD 16.4 mV |
 | AO3416 | VGS(th) 0.0 mV・RDS(on) 0.9 %・Ciss 0.0 %・Crss 0.0 %・VSD 4.3 mV |
 | DMG2301L | ID 4.3 %・RDS(on) 3.3 %・Ciss 0.0 %・Crss 0.0 %・VSD 28.7 mV |
+
+## led_0603
+
+出典: Kingbright APT1608EC データシート (DSAD0924 Rev V.18A, 02/19/2022)
+
+| 部品 | ずれの最大 |
+|---|---|
+| APT1608EC | VF 39.0 mV・CJ 0.0 % |
+| APT1608SURCK | VF 36.2 mV・CJ 0.0 % |
+| APT1608SECK | VF 33.5 mV・CJ 0.0 % |
+| APT1608SYCK | VF 28.9 mV・CJ 0.0 % |
+| APT1608SGC | VF 9.4 mV・CJ 0.0 % |
+| APT1608CGCK | VF 24.2 mV・CJ 0.0 % |
+| APT1608ZGC | VF 125.7 mV・CJ 0.0 % |
+| APT1608QBC-D | VF 62.1 mV |
+
+## led_0805
+
+出典: Kingbright APT2012EC データシート (DSAD0943 Rev V.13A, 09/08/2021)
+
+| 部品 | ずれの最大 |
+|---|---|
+| APT2012EC | VF 42.9 mV・CJ 0.0 % |
+| APT2012SURCK | VF 30.0 mV |
+| APT2012SECK | VF 33.4 mV |
+| APT2012SYCK | VF 28.9 mV |
+| APT2012CGCK | VF 24.1 mV |
+| APT2012QBC-D | VF 59.0 mV |
+
+## s3
+
+出典: Diodes Inc. S3A/B〜S3M/B データシート (DS16005 Rev. 18-2, 2014-03)
+
+| 部品 | ずれの最大 |
+|---|---|
+| S3A | VF 12.9 mV・CJ 0.0 % |
+| S3B | VF 12.9 mV・CJ 0.0 % |
+| S3D | VF 12.9 mV・CJ 0.0 % |
+| S3G | VF 12.9 mV・CJ 0.0 % |
+| S3J | VF 12.9 mV・CJ 0.0 % |
+| S3K | VF 12.9 mV・CJ 0.0 % |
+| S3M | VF 12.9 mV・CJ 0.0 % |
+
+## s1mfl
+
+出典: onsemi S1AFL〜S1MFL データシート (S1MFL/D Rev. 8, 2025-04)
+
+| 部品 | ずれの最大 |
+|---|---|
+| S1AFL | VF 6.8 mV・CJ 1.2 % |
+| S1BFL | VF 6.8 mV・CJ 1.2 % |
+| S1DFL | VF 6.8 mV・CJ 1.2 % |
+| S1GFL | VF 6.8 mV・CJ 1.2 % |
+| S1JFL | VF 6.8 mV・CJ 1.2 % |
+| S1MFL | VF 6.8 mV・CJ 1.2 % |
+
+## bas40
+
+出典: onsemi BAS40-04LT1G データシート (BAS40-04LT1/D Rev. 15, 2026-09)
+
+| 部品 | ずれの最大 |
+|---|---|
+| BAS40-04 | VF 9.4 mV・CJ 5.0 % |
+| BAS40-06 | VF 9.4 mV・CJ 5.0 % |
+
+## bridge_abs10a
+
+出典: Diodes Inc. ABS10A データシート (DS39083 Rev. 2-2, 2017-03)
+
+| 部品 | ずれの最大 |
+|---|---|
+| ABS10A | VF 15.3 mV・CJ 0.7 % |
+
+## mm3z
+
+出典: onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)
+
+| 部品 | ずれの最大 |
+|---|---|
+| MM3Z2V4 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z2V7 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z3V0 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z3V3 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM3Z3V6 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM3Z3V9 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM3Z4V3 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM3Z4V7 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z5V1 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z5V6 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z6V2 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z6V8 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM3Z7V5 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM3Z8V2 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM3Z9V1 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM3Z10V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z11V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z12V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z13V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z15V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z16V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z18V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z20V | VZ 0.0 %・ZZT 0.0 %・ZZK 68.6 %・VF 0.0 mV |
+| MM3Z22V | VZ 0.0 %・ZZT 0.0 %・ZZK 68.6 %・VF 0.0 mV |
+| MM3Z24V | VZ 0.0 %・ZZT 0.0 %・ZZK 165.5 %・VF 0.0 mV |
+| MM3Z27V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z30V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z33V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z36V | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM3Z39V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z43V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z47V | VZ 0.0 %・ZZT 0.0 %・ZZK 10.6 %・VF 0.0 mV |
+| MM3Z51V | VZ 0.0 %・ZZT 0.0 %・ZZK 18.6 %・VF 0.0 mV |
+| MM3Z56V | VZ 0.0 %・ZZT 0.0 %・ZZK 34.6 %・VF 0.0 mV |
+| MM3Z62V | VZ 0.0 %・ZZT 0.0 %・ZZK 46.6 %・VF 0.0 mV |
+| MM3Z68V | VZ 0.0 %・ZZT 0.0 %・ZZK 66.6 %・VF 0.0 mV |
+| MM3Z75V | VZ 0.0 %・ZZT 0.0 %・ZZK 78.6 %・VF 0.0 mV |
+
+## mm5z
+
+出典: onsemi MM5ZxxxT1G シリーズ データシート (MM5Z2V4T1/D Rev. 19, 2025-04)
+
+| 部品 | ずれの最大 |
+|---|---|
+| MM5Z2V4 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z2V7 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z3V0 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z3V3 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z3V6 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z3V9 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z4V3 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z4V7 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z5V1 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z5V6 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM5Z6V2 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z6V8 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z7V5 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z8V2 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z9V1 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z10V | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z11V | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z12V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM5Z13V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM5Z15V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM5Z16V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM5Z18V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM5Z20V | VZ 0.0 %・ZZT 0.0 %・ZZK 5.5 %・VF 0.0 mV |
+| MM5Z22V | VZ 0.0 %・ZZT 0.0 %・ZZK 5.5 %・VF 0.0 mV |
+| MM5Z24V | VZ 0.0 %・ZZT 0.0 %・ZZK 50.4 %・VF 0.0 mV |
+| MM5Z27V | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z30V | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z33V | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z36V | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z39V | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z43V | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z47V | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z51V | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z56V | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z62V | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z68V | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z75V | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+
+## esd
+
+出典: Bourns CDSOD323-TxxC シリーズ データシート (表は 2 ページにわたる Electrical & Thermal Characteristics)
+
+| 部品 | ずれの最大 |
+|---|---|
+| CDSOD323-T03 | VBR 0.7 mV・VC 0.0 mV |
+| CDSOD323-T05 | VBR 0.6 mV・VC 0.0 mV |
+| CDSOD323-T08 | VBR 0.5 mV・VC 0.0 mV |
+| CDSOD323-T12 | VBR 1.2 mV・VC 0.0 mV |
+| CDSOD323-T15 | VBR 1.3 mV・VC 0.0 mV |
+| CDSOD323-T18 | VBR 2.8 mV・VC 0.0 mV |
+| CDSOD323-T24 | VBR 4.3 mV・VC 0.0 mV |
+
+## esd_bi
+
+出典: Bourns CDSOD323-TxxC シリーズ データシート (表は 2 ページにわたる Electrical & Thermal Characteristics)
+
+| 部品 | ずれの最大 |
+|---|---|
+| CDSOD323-T03C | VBR 0.7 mV・VC 0.0 mV |
+| CDSOD323-T05C | VBR 0.6 mV・VC 0.0 mV |
+| CDSOD323-T08C | VBR 0.5 mV・VC 0.0 mV |
+| CDSOD323-T12C | VBR 1.2 mV・VC 0.0 mV |
+| CDSOD323-T15C | VBR 1.3 mV・VC 0.0 mV |
+| CDSOD323-T18C | VBR 2.8 mV・VC 0.0 mV |
+| CDSOD323-T24C | VBR 4.3 mV・VC 0.0 mV |
+
+## sm712
+
+出典: Bourns CDSOT23-SM712 データシート
+
+| 部品 | ずれの最大 |
+|---|---|
+| CDSOT23-SM712 | VBR 0.6 mV・VC 0.0 mV |
+| CDSOT23-T24CAN | VBR 1.5 mV・VC 0.0 mV |
+
+## mmbta92
+
+出典: onsemi MMBTA92L・MMBTA93L データシート (MMBTA92LT1/D Rev. 13, 2026-11)
+
+| 部品 | ずれの最大 |
+|---|---|
+| MMBTA92 | hFE 1.7 %・VBE 13.5 mV・VBE(sat) 14.4 mV・VCE(sat) 11.4 mV・Cibo 0.5 %・Cobo 20.3 % |
+| MMBTA93 | hFE 1.7 %・VBE 13.5 mV・VBE(sat) 14.4 mV・VCE(sat) 11.4 mV・Cibo 0.5 %・Cobo 20.3 % |
+
+## ss9012
+
+出典: onsemi (Fairchild) SS9012 データシート (Rev. A4, 2002-11)
+
+| 部品 | ずれの最大 |
+|---|---|
+| SS9012 | hFE 6.5 %・VBE 0.6 mV・VBE(sat) 14.4 mV・VCE(sat) 4.1 mV |
+| SS9014 | hFE 1.0 %・VBE 1.0 mV・VBE(sat) 28.4 mV・VCE(sat) 4.1 mV・Cobo 0.0 % |
+| SS9018 | hFE 9.2 %・VBE(sat) 19.9 mV・VCE(sat) 15.0 mV・Cobo 0.4 % |
+
+## ams1117
+
+出典: Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS。25 °C
+
+| 部品 | ずれの最大 |
+|---|---|
+| AMS1117-1.5 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| AMS1117-1.8 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| AMS1117-2.5 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| AMS1117-2.85 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+
+## ncp1117
+
+出典: onsemi NCP1117 データシート (NCP1117/D Rev. 31, 2021-08) の ELECTRICAL CHARACTERISTICS。25 °C
+
+| 部品 | ずれの最大 |
+|---|---|
+| NCP1117ST15 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| NCP1117ST18 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| NCP1117ST20 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| NCP1117ST25 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| NCP1117ST33 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| NCP1117ST50 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| NCP1117ST12 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+
+## ap2112
+
+出典: Diodes Inc. AP2112 データシート (DS39724 Rev. 2-2, 2017-06)。25 °C
+
+| 部品 | ずれの最大 |
+|---|---|
+| AP2112K-1.2 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| AP2112K-1.8 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| AP2112K-2.5 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| AP2112K-2.6 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| AP2112K-3.3 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+
+## mc78l
+
+出典: onsemi MC78L00A シリーズ データシート (MC78L00A/D Rev. 21, 2025-07)。25 °C
+
+| 部品 | ずれの最大 |
+|---|---|
+| MC78L05 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MC78L08 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MC78L09 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MC78L12 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MC78L15 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MC78L18 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MC78L24 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+
+## mc78l_sot89
+
+出典: onsemi MC78L00A シリーズ データシート (MC78L00A/D Rev. 21, 2025-07)。25 °C
+
+| 部品 | ずれの最大 |
+|---|---|
+| MC78L05ACH | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+
+## mc78m
+
+出典: onsemi MC78M00 シリーズ データシート (MC78M00/D Rev. 29, 2021-11)。25 °C
+
+| 部品 | ずれの最大 |
+|---|---|
+| MC78M05 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MC78M08 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MC78M09 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MC78M12 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MC78M15 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MC78M18 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |

@@ -1,0 +1,229 @@
+{
+  "family": {
+    "drum": "出力電圧",
+    "drum_tip": "出力の電圧です。つなぐ相手 (マイコンやセンサ) の電源電圧に合わせます。入力は、これにドロップアウト電圧を足したより高くします。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "maker": "onsemi",
+    "series": "MC78M00",
+    "kind": "三端子レギュレータ (500 mA)",
+    "size": "DPAK (TO-252)",
+    "default": "MC78M05",
+    "range": "出力 (5〜18 V)",
+    "search": "三端子 レギュレータ 78M05 78M12 L78M05 降圧 電源 5V 12V 面実装 7805 の面実装"
+  },
+  "base": {
+    "fit": {
+      "kind": "regulator",
+      "read": "2026-12-22",
+      "source": "onsemi MC78M00 シリーズ データシート (MC78M00/D Rev. 29, 2021-11)。25 °C",
+      "url": "https://www.onsemi.com/pdf/datasheet/mc78m00-d.pdf",
+      "vdo0": 2.0,
+      "rdo": 0.0,
+      "iq": 0.0032,
+      "ilim": [{"diff": 5.0, "amps": 0.7}, {"diff": 35.0, "amps": 0.35}],
+      "rr_f": 120.0
+    },
+    "part": {
+      "category": "レギュレータ",
+      "prefix": "U",
+      "description": "MC78M00 三端子レギュレータ ${V} V 500 mA (DPAK/TO-252 の面実装、ピン1=IN 2=GND (タブ) 3=OUT)。7805 の仲間の面実装版。入力は出力より 2 V 以上高く、35 V まで。熱はタブの銅に逃がすので、タブの銅を広く。データシート (onsemi) の表の値から作った等価モデル",
+      "footprint_name": "TO-252",
+      "height": 2.38,
+      "pins": [{"number": "1", "name": "IN", "side": "left"}, {"number": "3", "name": "OUT", "side": "right"}, {"number": "2", "name": "GND", "side": "bottom"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": -4.39, "y": 2.285, "shape": "rect", "w": 3.0, "h": 1.6},
+          {"pin": "3", "x": -4.39, "y": -2.285, "shape": "rect", "w": 3.0, "h": 1.6},
+          {"pin": "2", "x": 2.79, "y": 0.0, "shape": "rect", "w": 6.2, "h": 5.8}
+        ]
+      },
+      "sim": {"kind": "subckt", "pins": ["1", "2", "3"]},
+      "companions": [{"name": "CIN", "kind": "C", "value": "330n", "pin": "1", "to": "GND"}, {"name": "COUT", "kind": "C", "value": "100n", "pin": "3", "to": "GND"}],
+      "ratings": {"v_max": 35.0, "i_max": 0.5, "t_max": 150.0, "theta_ja": 92.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 5.0,
+      "label": "5 V",
+      "vars": {"V": "5"},
+      "fit": {
+        "name": "MC78M05",
+        "cite": "onsemi MC78M00 データシートの ELECTRICAL CHARACTERISTICS (MC78M05C)",
+        "vout": 5.0,
+        "vrange": [4.8, 5.2],
+        "vin0": 10.0,
+        "line": 0.000166667,
+        "rout": 0.040404,
+        "rr": 80.0,
+        "noise": {"rms": 4e-05, "f_low": 10.0, "f_high": 100000.0},
+        "remarks": ["line = 3e-3 / 18", "rout = 20e-3 / 0.495"],
+        "rr_curve": [[1062, 79.6], [10000, 69.7], [100000, 39.3], [397680, 20.5]],
+        "from_figures": "周波数によるリップル除去は図 6 (500 mA の線)"
+      },
+      "part": {
+        "sim": {"params": {"vout": 5.0, "dropout": 2.0}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "4.8〜5.2 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "2.0 V (代表)"},
+            {"name": "ロード・レギュレーション", "value": "20 mV (代表)", "condition": "5〜500 mA"},
+            {"name": "ピーク出力電流", "value": "0.7 A (代表)"},
+            {"name": "短絡電流", "value": "0.35 A (代表)", "condition": "VI = 35 V"},
+            {"name": "入力のバイアス電流", "value": "3.2 mA (代表)"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 8.0,
+      "label": "8 V",
+      "vars": {"V": "8"},
+      "fit": {
+        "name": "MC78M08",
+        "cite": "onsemi MC78M00 データシートの ELECTRICAL CHARACTERISTICS (MC78M08C)",
+        "vout": 8.0,
+        "vrange": [7.7, 8.3],
+        "vin0": 14.0,
+        "line": 0.000413793,
+        "rout": 0.0505051,
+        "rr": 80.0,
+        "noise": {"rms": 5.2e-05, "f_low": 10.0, "f_high": 100000.0},
+        "remarks": ["line = 6e-3 / 14.5", "rout = 25e-3 / 0.495"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 8.0, "dropout": 2.0}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "7.7〜8.3 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "2.0 V (代表)"},
+            {"name": "ロード・レギュレーション", "value": "25 mV (代表)", "condition": "5〜500 mA"},
+            {"name": "ピーク出力電流", "value": "0.7 A (代表)"},
+            {"name": "短絡電流", "value": "0.35 A (代表)", "condition": "VI = 35 V"},
+            {"name": "入力のバイアス電流", "value": "3.2 mA (代表)"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 9.0,
+      "label": "9 V",
+      "vars": {"V": "9"},
+      "fit": {
+        "name": "MC78M09",
+        "cite": "onsemi MC78M00 データシートの ELECTRICAL CHARACTERISTICS (MC78M09C)",
+        "vout": 9.0,
+        "vrange": [8.64, 9.45],
+        "vin0": 15.0,
+        "line": 0.000444444,
+        "rout": 0.0505051,
+        "rr": 80.0,
+        "noise": {"rms": 5.2e-05, "f_low": 10.0, "f_high": 100000.0},
+        "remarks": ["line = 6e-3 / 13.5", "rout = 25e-3 / 0.495"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 9.0, "dropout": 2.0}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "8.64〜9.45 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "2.0 V (代表)"},
+            {"name": "ロード・レギュレーション", "value": "25 mV (代表)", "condition": "5〜500 mA"},
+            {"name": "ピーク出力電流", "value": "0.7 A (代表)"},
+            {"name": "短絡電流", "value": "0.35 A (代表)", "condition": "VI = 35 V"},
+            {"name": "入力のバイアス電流", "value": "3.2 mA (代表)"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 12.0,
+      "label": "12 V",
+      "vars": {"V": "12"},
+      "fit": {
+        "name": "MC78M12",
+        "cite": "onsemi MC78M00 データシートの ELECTRICAL CHARACTERISTICS (MC78M12C)",
+        "vout": 12.0,
+        "vrange": [11.5, 12.5],
+        "vin0": 19.0,
+        "line": 0.000516129,
+        "rout": 0.0505051,
+        "rr": 80.0,
+        "noise": {"rms": 7.5e-05, "f_low": 10.0, "f_high": 100000.0},
+        "remarks": ["line = 8e-3 / 15.5", "rout = 25e-3 / 0.495"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 12.0, "dropout": 2.0}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "11.5〜12.5 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "2.0 V (代表)"},
+            {"name": "ロード・レギュレーション", "value": "25 mV (代表)", "condition": "5〜500 mA"},
+            {"name": "ピーク出力電流", "value": "0.7 A (代表)"},
+            {"name": "短絡電流", "value": "0.35 A (代表)", "condition": "VI = 35 V"},
+            {"name": "入力のバイアス電流", "value": "3.2 mA (代表)"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 15.0,
+      "label": "15 V",
+      "vars": {"V": "15"},
+      "fit": {
+        "name": "MC78M15",
+        "cite": "onsemi MC78M00 データシートの ELECTRICAL CHARACTERISTICS (MC78M15C)",
+        "vout": 15.0,
+        "vrange": [14.4, 15.6],
+        "vin0": 23.0,
+        "line": 0.0008,
+        "rout": 0.0505051,
+        "rr": 70.0,
+        "noise": {"rms": 9e-05, "f_low": 10.0, "f_high": 100000.0},
+        "remarks": ["line = 10e-3 / 12.5", "rout = 25e-3 / 0.495"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 15.0, "dropout": 2.0}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "14.4〜15.6 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "2.0 V (代表)"},
+            {"name": "ロード・レギュレーション", "value": "25 mV (代表)", "condition": "5〜500 mA"},
+            {"name": "ピーク出力電流", "value": "0.7 A (代表)"},
+            {"name": "短絡電流", "value": "0.35 A (代表)", "condition": "VI = 35 V"},
+            {"name": "入力のバイアス電流", "value": "3.2 mA (代表)"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 18.0,
+      "label": "18 V",
+      "vars": {"V": "18"},
+      "fit": {
+        "name": "MC78M18",
+        "cite": "onsemi MC78M00 データシートの ELECTRICAL CHARACTERISTICS (MC78M18C)",
+        "vout": 18.0,
+        "vrange": [17.3, 18.7],
+        "vin0": 27.0,
+        "line": 0.000833333,
+        "rout": 0.0606061,
+        "rr": 70.0,
+        "noise": {"rms": 0.0001, "f_low": 10.0, "f_high": 100000.0},
+        "remarks": ["line = 10e-3 / 12", "rout = 30e-3 / 0.495"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 18.0, "dropout": 2.0}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "17.3〜18.7 V", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "2.0 V (代表)"},
+            {"name": "ロード・レギュレーション", "value": "30 mV (代表)", "condition": "5〜500 mA"},
+            {"name": "ピーク出力電流", "value": "0.7 A (代表)"},
+            {"name": "短絡電流", "value": "0.35 A (代表)", "condition": "VI = 35 V"},
+            {"name": "入力のバイアス電流", "value": "3.2 mA (代表)"}
+          ]
+        }
+      }
+    }
+  ]
+}

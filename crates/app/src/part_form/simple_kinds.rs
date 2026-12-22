@@ -132,6 +132,7 @@ impl TvsInput {
             ipp: num("IPP", &self.ipp, false)?,
             cj: opt("容量", &self.cj, false)?,
             bidirectional: self.bidirectional,
+            below: None,
         })
     }
 

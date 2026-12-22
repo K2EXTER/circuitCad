@@ -1,0 +1,996 @@
+[
+  {
+    "name": "MC78L05",
+    "category": "レギュレータ",
+    "description": "MC78L00A 三端子レギュレータ 5 V 100 mA (TO-92、ピン1=OUT 2=GND 3=IN)。電池や AC アダプタから、小さい回路の電源を作る。入力は出力より 2 V 以上高く、30 V まで。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mc78l00a-d.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "3",
+        "name": "IN",
+        "side": "left"
+      },
+      {
+        "number": "1",
+        "name": "OUT",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_inline",
+    "height": 5.2,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MC78L05",
+      "text": ".subckt MC78L05 in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.2 0.2 vout (data sheet: 4.8 to 5.2 V)\nBtgt t0 gnd V=5.00513+0.000682636*(V(lf,gnd)-10)+0.00354813*(V(in,gnd)-10)+V(vt,gnd)\nEn tgt t0 nz gnd 31.07\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-1.7-0*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.128205\nBlim cl gnd V=limit(0.15+0*(V(in,gnd)-V(out,gnd)-5),0.15,0.15)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.128205*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.128205\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=0.0038*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends MC78L05",
+      "pins": [
+        "3",
+        "2",
+        "1"
+      ],
+      "params": {
+        "dropout": 1.7,
+        "vout": 5.0
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MC78L00A データシートの ELECTRICAL CHARACTERISTICS (MC78L05AC)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 5.0 V (負荷 40 mA で)、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 3.8 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 49 dB (120 Hz。どの周波数でも同じとした)、出力雑音 126.497 nV/√Hz (平ら)。",
+        "データシートの表に無い値: 電流制限はデータシートに値が無いので 150 mA と仮定 (定格は 100 mA。実物は入出力の差や温度で変わる)。",
+        "出力電圧の部品ごとの違い (4.8〜5.2 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MC78L00A シリーズ データシート (MC78L00A/D Rev. 21, 2025-07)。25 °C"
+      }
+    },
+    "ratings": {
+      "v_max": 30.0,
+      "i_max": 0.1,
+      "t_max": 150.0,
+      "theta_ja": 200.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "4.8〜5.2 V",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "1.7 V (代表)",
+          "condition": "25 ℃、IO = 40 mA"
+        },
+        {
+          "name": "ロード・レギュレーション",
+          "value": "5 mV (代表)",
+          "condition": "1〜40 mA"
+        },
+        {
+          "name": "入力のバイアス電流",
+          "value": "3.8 mA (代表)"
+        },
+        {
+          "name": "出力の雑音",
+          "value": "40 µV (代表)",
+          "condition": "10 Hz〜100 kHz"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "330n",
+        "pin": "3",
+        "to": "GND"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "100n",
+        "pin": "1",
+        "to": "GND"
+      }
+    ]
+  },
+  {
+    "name": "MC78L08",
+    "category": "レギュレータ",
+    "description": "MC78L00A 三端子レギュレータ 8 V 100 mA (TO-92、ピン1=OUT 2=GND 3=IN)。電池や AC アダプタから、小さい回路の電源を作る。入力は出力より 2 V 以上高く、30 V まで。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mc78l00a-d.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "3",
+        "name": "IN",
+        "side": "left"
+      },
+      {
+        "number": "1",
+        "name": "OUT",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_inline",
+    "height": 5.2,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MC78L08",
+      "text": ".subckt MC78L08 in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.3 0.3 vout (data sheet: 7.7 to 8.3 V)\nBtgt t0 gnd V=8.00821+0.000187462*(V(lf,gnd)-14)+0.00141254*(V(in,gnd)-14)+V(vt,gnd)\nEn tgt t0 nz gnd 46.605\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-1.7-0*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.205128\nBlim cl gnd V=limit(0.15+0*(V(in,gnd)-V(out,gnd)-5),0.15,0.15)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.205128*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.205128\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=0.003*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends MC78L08",
+      "pins": [
+        "3",
+        "2",
+        "1"
+      ],
+      "params": {
+        "dropout": 1.7,
+        "vout": 8.0
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MC78L00A データシートの ELECTRICAL CHARACTERISTICS (MC78L08AC)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 8.0 V (負荷 40 mA で)、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 3 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 57 dB (120 Hz。どの周波数でも同じとした)、出力雑音 189.746 nV/√Hz (平ら)。",
+        "データシートの表に無い値: 電流制限はデータシートに値が無いので 150 mA と仮定 (定格は 100 mA。実物は入出力の差や温度で変わる)。",
+        "出力電圧の部品ごとの違い (7.7〜8.3 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MC78L00A シリーズ データシート (MC78L00A/D Rev. 21, 2025-07)。25 °C"
+      }
+    },
+    "ratings": {
+      "v_max": 30.0,
+      "i_max": 0.1,
+      "t_max": 150.0,
+      "theta_ja": 200.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "7.7〜8.3 V",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "1.7 V (代表)",
+          "condition": "25 ℃、IO = 40 mA"
+        },
+        {
+          "name": "ロード・レギュレーション",
+          "value": "8 mV (代表)",
+          "condition": "1〜40 mA"
+        },
+        {
+          "name": "入力のバイアス電流",
+          "value": "3 mA (代表)"
+        },
+        {
+          "name": "出力の雑音",
+          "value": "60 µV (代表)",
+          "condition": "10 Hz〜100 kHz"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "330n",
+        "pin": "3",
+        "to": "GND"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "100n",
+        "pin": "1",
+        "to": "GND"
+      }
+    ]
+  },
+  {
+    "name": "MC78L09",
+    "category": "レギュレータ",
+    "description": "MC78L00A 三端子レギュレータ 9 V 100 mA (TO-92、ピン1=OUT 2=GND 3=IN)。電池や AC アダプタから、小さい回路の電源を作る。入力は出力より 2 V 以上高く、30 V まで。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mc78l00a-d.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "3",
+        "name": "IN",
+        "side": "left"
+      },
+      {
+        "number": "1",
+        "name": "OUT",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_inline",
+    "height": 5.2,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MC78L09",
+      "text": ".subckt MC78L09 in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.4 0.4 vout (data sheet: 8.6 to 9.4 V)\nBtgt t0 gnd V=9.00821+0.000187462*(V(lf,gnd)-15)+0.00141254*(V(in,gnd)-15)+V(vt,gnd)\nEn tgt t0 nz gnd 46.605\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-1.7-0*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.205128\nBlim cl gnd V=limit(0.15+0*(V(in,gnd)-V(out,gnd)-5),0.15,0.15)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.205128*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.205128\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=0.003*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends MC78L09",
+      "pins": [
+        "3",
+        "2",
+        "1"
+      ],
+      "params": {
+        "dropout": 1.7,
+        "vout": 9.0
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MC78L00A データシートの ELECTRICAL CHARACTERISTICS (MC78L09AC)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 9.0 V (負荷 40 mA で)、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 3 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 57 dB (120 Hz。どの周波数でも同じとした)、出力雑音 189.746 nV/√Hz (平ら)。",
+        "データシートの表に無い値: 電流制限はデータシートに値が無いので 150 mA と仮定 (定格は 100 mA。実物は入出力の差や温度で変わる)。",
+        "出力電圧の部品ごとの違い (8.6〜9.4 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MC78L00A シリーズ データシート (MC78L00A/D Rev. 21, 2025-07)。25 °C"
+      }
+    },
+    "ratings": {
+      "v_max": 30.0,
+      "i_max": 0.1,
+      "t_max": 150.0,
+      "theta_ja": 200.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "8.6〜9.4 V",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "1.7 V (代表)",
+          "condition": "25 ℃、IO = 40 mA"
+        },
+        {
+          "name": "ロード・レギュレーション",
+          "value": "8 mV (代表)",
+          "condition": "1〜40 mA"
+        },
+        {
+          "name": "入力のバイアス電流",
+          "value": "3 mA (代表)"
+        },
+        {
+          "name": "出力の雑音",
+          "value": "60 µV (代表)",
+          "condition": "10 Hz〜100 kHz"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "330n",
+        "pin": "3",
+        "to": "GND"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "100n",
+        "pin": "1",
+        "to": "GND"
+      }
+    ]
+  },
+  {
+    "name": "MC78L12",
+    "category": "レギュレータ",
+    "description": "MC78L00A 三端子レギュレータ 12 V 100 mA (TO-92、ピン1=OUT 2=GND 3=IN)。電池や AC アダプタから、小さい回路の電源を作る。入力は出力より 2 V 以上高く、35 V まで。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mc78l00a-d.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "3",
+        "name": "IN",
+        "side": "left"
+      },
+      {
+        "number": "1",
+        "name": "OUT",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_inline",
+    "height": 5.2,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MC78L12",
+      "text": ".subckt MC78L12 in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.5 0.5 vout (data sheet: 11.5 to 12.5 V)\nBtgt t0 gnd V=12.0103+0.00165672*(V(lf,gnd)-19)+0.00794328*(V(in,gnd)-19)+V(vt,gnd)\nEn tgt t0 nz gnd 62.1399\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-1.7-0*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.25641\nBlim cl gnd V=limit(0.15+0*(V(in,gnd)-V(out,gnd)-5),0.15,0.15)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.25641*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.25641\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=0.0042*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends MC78L12",
+      "pins": [
+        "3",
+        "2",
+        "1"
+      ],
+      "params": {
+        "dropout": 1.7,
+        "vout": 12.0
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MC78L00A データシートの ELECTRICAL CHARACTERISTICS (MC78L12AC)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 12.0 V (負荷 40 mA で)、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 4.2 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 42 dB (120 Hz。どの周波数でも同じとした)、出力雑音 252.995 nV/√Hz (平ら)。",
+        "データシートの表に無い値: 電流制限はデータシートに値が無いので 150 mA と仮定 (定格は 100 mA。実物は入出力の差や温度で変わる)。",
+        "出力電圧の部品ごとの違い (11.5〜12.5 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MC78L00A シリーズ データシート (MC78L00A/D Rev. 21, 2025-07)。25 °C"
+      }
+    },
+    "ratings": {
+      "v_max": 35.0,
+      "i_max": 0.1,
+      "t_max": 150.0,
+      "theta_ja": 200.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "11.5〜12.5 V",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "1.7 V (代表)",
+          "condition": "25 ℃、IO = 40 mA"
+        },
+        {
+          "name": "ロード・レギュレーション",
+          "value": "10 mV (代表)",
+          "condition": "1〜40 mA"
+        },
+        {
+          "name": "入力のバイアス電流",
+          "value": "4.2 mA (代表)"
+        },
+        {
+          "name": "出力の雑音",
+          "value": "80 µV (代表)",
+          "condition": "10 Hz〜100 kHz"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "330n",
+        "pin": "3",
+        "to": "GND"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "100n",
+        "pin": "1",
+        "to": "GND"
+      }
+    ]
+  },
+  {
+    "name": "MC78L15",
+    "category": "レギュレータ",
+    "description": "MC78L00A 三端子レギュレータ 15 V 100 mA (TO-92、ピン1=OUT 2=GND 3=IN)。電池や AC アダプタから、小さい回路の電源を作る。入力は出力より 2 V 以上高く、35 V まで。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mc78l00a-d.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "3",
+        "name": "IN",
+        "side": "left"
+      },
+      {
+        "number": "1",
+        "name": "OUT",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_inline",
+    "height": 5.2,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MC78L15",
+      "text": ".subckt MC78L15 in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.6 0.6 vout (data sheet: 14.4 to 15.6 V)\nBtgt t0 gnd V=15.0123+-0.000820185*(V(lf,gnd)-23)+0.0112202*(V(in,gnd)-23)+V(vt,gnd)\nEn tgt t0 nz gnd 69.9074\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-1.7-0*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.307692\nBlim cl gnd V=limit(0.15+0*(V(in,gnd)-V(out,gnd)-5),0.15,0.15)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.307692*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.307692\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=0.0044*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends MC78L15",
+      "pins": [
+        "3",
+        "2",
+        "1"
+      ],
+      "params": {
+        "dropout": 1.7,
+        "vout": 15.0
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MC78L00A データシートの ELECTRICAL CHARACTERISTICS (MC78L15AC)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 15.0 V (負荷 40 mA で)、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 4.4 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 39 dB (120 Hz。どの周波数でも同じとした)、出力雑音 284.619 nV/√Hz (平ら)。",
+        "データシートの表に無い値: 電流制限はデータシートに値が無いので 150 mA と仮定 (定格は 100 mA。実物は入出力の差や温度で変わる)。",
+        "出力電圧の部品ごとの違い (14.4〜15.6 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MC78L00A シリーズ データシート (MC78L00A/D Rev. 21, 2025-07)。25 °C"
+      }
+    },
+    "ratings": {
+      "v_max": 35.0,
+      "i_max": 0.1,
+      "t_max": 150.0,
+      "theta_ja": 200.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "14.4〜15.6 V",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "1.7 V (代表)",
+          "condition": "25 ℃、IO = 40 mA"
+        },
+        {
+          "name": "ロード・レギュレーション",
+          "value": "12 mV (代表)",
+          "condition": "1〜40 mA"
+        },
+        {
+          "name": "入力のバイアス電流",
+          "value": "4.4 mA (代表)"
+        },
+        {
+          "name": "出力の雑音",
+          "value": "90 µV (代表)",
+          "condition": "10 Hz〜100 kHz"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "330n",
+        "pin": "3",
+        "to": "GND"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "100n",
+        "pin": "1",
+        "to": "GND"
+      }
+    ]
+  },
+  {
+    "name": "MC78L18",
+    "category": "レギュレータ",
+    "description": "MC78L00A 三端子レギュレータ 18 V 100 mA (TO-92、ピン1=OUT 2=GND 3=IN)。電池や AC アダプタから、小さい回路の電源を作る。入力は出力より 2 V 以上高く、35 V まで。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mc78l00a-d.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "3",
+        "name": "IN",
+        "side": "left"
+      },
+      {
+        "number": "1",
+        "name": "OUT",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_inline",
+    "height": 5.2,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MC78L18",
+      "text": ".subckt MC78L18 in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.7 0.7 vout (data sheet: 17.3 to 18.7 V)\nBtgt t0 gnd V=18.0154+-0.000101762*(V(lf,gnd)-27)+0.00398107*(V(in,gnd)-27)+V(vt,gnd)\nEn tgt t0 nz gnd 116.512\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-1.7-0*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.384615\nBlim cl gnd V=limit(0.15+0*(V(in,gnd)-V(out,gnd)-5),0.15,0.15)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.384615*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.384615\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=0.0031*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends MC78L18",
+      "pins": [
+        "3",
+        "2",
+        "1"
+      ],
+      "params": {
+        "dropout": 1.7,
+        "vout": 18.0
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MC78L00A データシートの ELECTRICAL CHARACTERISTICS (MC78L18AC)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 18.0 V (負荷 40 mA で)、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 3.1 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 48 dB (120 Hz。どの周波数でも同じとした)、出力雑音 474.365 nV/√Hz (平ら)。",
+        "データシートの表に無い値: 電流制限はデータシートに値が無いので 150 mA と仮定 (定格は 100 mA。実物は入出力の差や温度で変わる)。",
+        "出力電圧の部品ごとの違い (17.3〜18.7 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MC78L00A シリーズ データシート (MC78L00A/D Rev. 21, 2025-07)。25 °C"
+      }
+    },
+    "ratings": {
+      "v_max": 35.0,
+      "i_max": 0.1,
+      "t_max": 150.0,
+      "theta_ja": 200.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "17.3〜18.7 V",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "1.7 V (代表)",
+          "condition": "25 ℃、IO = 40 mA"
+        },
+        {
+          "name": "ロード・レギュレーション",
+          "value": "15 mV (代表)",
+          "condition": "1〜40 mA"
+        },
+        {
+          "name": "入力のバイアス電流",
+          "value": "3.1 mA (代表)"
+        },
+        {
+          "name": "出力の雑音",
+          "value": "150 µV (代表)",
+          "condition": "10 Hz〜100 kHz"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "330n",
+        "pin": "3",
+        "to": "GND"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "100n",
+        "pin": "1",
+        "to": "GND"
+      }
+    ]
+  },
+  {
+    "name": "MC78L24",
+    "category": "レギュレータ",
+    "description": "MC78L00A 三端子レギュレータ 24 V 100 mA (TO-92、ピン1=OUT 2=GND 3=IN)。電池や AC アダプタから、小さい回路の電源を作る。入力は出力より 2 V 以上高く、40 V まで。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mc78l00a-d.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "3",
+        "name": "IN",
+        "side": "left"
+      },
+      {
+        "number": "1",
+        "name": "OUT",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_inline",
+    "height": 5.2,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MC78L24",
+      "text": ".subckt MC78L24 in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -1 1 vout (data sheet: 23 to 25 V)\nBtgt t0 gnd V=24.0205+-0.000861513*(V(lf,gnd)-33)+0.00562341*(V(in,gnd)-33)+V(vt,gnd)\nEn tgt t0 nz gnd 155.35\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-1.7-0*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.512821\nBlim cl gnd V=limit(0.15+0*(V(in,gnd)-V(out,gnd)-5),0.15,0.15)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.512821*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.512821\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=0.0031*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends MC78L24",
+      "pins": [
+        "3",
+        "2",
+        "1"
+      ],
+      "params": {
+        "dropout": 1.7,
+        "vout": 24.0
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MC78L00A データシートの ELECTRICAL CHARACTERISTICS (MC78L24AC)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 24.0 V (負荷 40 mA で)、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 3.1 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 45 dB (120 Hz。どの周波数でも同じとした)、出力雑音 632.487 nV/√Hz (平ら)。",
+        "データシートの表に無い値: 電流制限はデータシートに値が無いので 150 mA と仮定 (定格は 100 mA。実物は入出力の差や温度で変わる)。",
+        "出力電圧の部品ごとの違い (23〜25 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MC78L00A シリーズ データシート (MC78L00A/D Rev. 21, 2025-07)。25 °C"
+      }
+    },
+    "ratings": {
+      "v_max": 40.0,
+      "i_max": 0.1,
+      "t_max": 150.0,
+      "theta_ja": 200.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "23〜25 V",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "1.7 V (代表)",
+          "condition": "25 ℃、IO = 40 mA"
+        },
+        {
+          "name": "ロード・レギュレーション",
+          "value": "20 mV (代表)",
+          "condition": "1〜40 mA"
+        },
+        {
+          "name": "入力のバイアス電流",
+          "value": "3.1 mA (代表)"
+        },
+        {
+          "name": "出力の雑音",
+          "value": "200 µV (代表)",
+          "condition": "10 Hz〜100 kHz"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "330n",
+        "pin": "3",
+        "to": "GND"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "100n",
+        "pin": "1",
+        "to": "GND"
+      }
+    ]
+  }
+]

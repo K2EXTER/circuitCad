@@ -1,0 +1,261 @@
+{
+  "family": {
+    "drum": "出力電圧",
+    "drum_tip": "出力の電圧です。つなぐ相手 (マイコンやセンサ) の電源電圧に合わせます。入力は、これにドロップアウト電圧を足したより高くします。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "maker": "onsemi",
+    "series": "NCP1117ST",
+    "kind": "LDO レギュレータ (1 A)",
+    "size": "SOT-223",
+    "default": "NCP1117ST33",
+    "range": "出力 (1.5〜12 V)",
+    "search": "三端子 レギュレータ LDO 1117 LM1117 AZ1117 降圧 電源 3.3V 5V 12V"
+  },
+  "base": {
+    "fit": {
+      "kind": "regulator",
+      "read": "2026-12-22",
+      "source": "onsemi NCP1117 データシート (NCP1117/D Rev. 31, 2021-08) の ELECTRICAL CHARACTERISTICS。25 °C",
+      "url": "https://www.onsemi.com/pdf/datasheet/ncp1117-d.pdf",
+      "from_figures": "入出力の差が大きいときの電流制限は、図 6 (差と短絡電流) の 20 V の点 (約 0.65 A)",
+      "vdo0": 0.933,
+      "rdo": 0.171,
+      "ilim": [{"diff": 5.0, "amps": 1.5}, {"diff": 20.0, "amps": 0.65}],
+      "rr_f": 120.0
+    },
+    "part": {
+      "category": "レギュレータ",
+      "prefix": "U",
+      "description": "NCP1117 LDO レギュレータ ${V} V 1 A (SOT-223、ピン1=GND 2=OUT 3=IN、タブは OUT)。AMS1117・LM1117 と同じ足の並びで、入力は 20 V まで。入力は出力より 1.2 V 以上高く。データシート (onsemi) の表の値から作った等価モデル",
+      "footprint_name": "SOT-223",
+      "height": 1.8,
+      "pins": [{"number": "3", "name": "IN", "side": "left"}, {"number": "2", "name": "OUT", "side": "right"}, {"number": "1", "name": "GND", "side": "bottom"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": -3.15, "y": 2.3, "shape": "rect", "w": 2.0, "h": 1.5},
+          {"pin": "2", "x": -3.15, "y": 0.0, "shape": "rect", "w": 2.0, "h": 1.5},
+          {"pin": "3", "x": -3.15, "y": -2.3, "shape": "rect", "w": 2.0, "h": 1.5},
+          {"pin": "2", "x": 3.15, "y": 0.0, "shape": "rect", "w": 2.0, "h": 3.8}
+        ]
+      },
+      "sim": {"kind": "subckt", "pins": ["3", "1", "2"]},
+      "companions": [
+        {"name": "CIN", "kind": "C", "value": "10u", "pin": "3", "to": "GND"},
+        {"name": "COUT", "kind": "C", "value": "10u", "pin": "2", "to": "GND", "note": "出力は 4.7µF 以上 (安定のため)"}
+      ],
+      "ratings": {"v_max": 20.0, "i_max": 1.0, "t_max": 150.0, "theta_ja": 160.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 1.5,
+      "label": "1.5 V",
+      "vars": {"V": "1.5"},
+      "fit": {
+        "name": "NCP1117ST15",
+        "cite": "onsemi NCP1117 データシートの ELECTRICAL CHARACTERISTICS (1.5 V)",
+        "vout": 1.5,
+        "vrange": [1.485, 1.515],
+        "vin0": 3.5,
+        "line": 3.48837e-05,
+        "rout": 0.002875,
+        "iq": 0.0036,
+        "rr": 72.0,
+        "noise": {"rms": 4.5e-05, "f_low": 10.0, "f_high": 10000.0},
+        "remarks": ["line = 0.3e-3 / 8.6", "rout = 2.3e-3 / 0.8"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 1.5, "dropout": 1.07}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "1.485〜1.515 V", "condition": "25 ℃、10 mA"},
+            {"name": "ドロップアウト電圧", "value": "1.07 V (代表)、1.2 V (最大)", "condition": "IO = 800 mA (100 mA で 0.95 V)"},
+            {"name": "ロード・レギュレーション", "value": "2.3 mV (代表)", "condition": "0〜0.8 A"},
+            {"name": "電流制限", "value": "1.5 A (代表)、1.0 A (最小)", "condition": "入出力の差 5 V"},
+            {"name": "静止電流", "value": "3.6 mA (代表)"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 1.8,
+      "label": "1.8 V",
+      "vars": {"V": "1.8"},
+      "fit": {
+        "name": "NCP1117ST18",
+        "cite": "onsemi NCP1117 データシートの ELECTRICAL CHARACTERISTICS (1.8 V)",
+        "vout": 1.8,
+        "vrange": [1.782, 1.818],
+        "vin0": 3.8,
+        "line": 4.65116e-05,
+        "rout": 0.00325,
+        "iq": 0.0042,
+        "rr": 70.0,
+        "noise": {"rms": 5.4e-05, "f_low": 10.0, "f_high": 10000.0},
+        "remarks": ["line = 0.4e-3 / 8.6", "rout = 2.6e-3 / 0.8"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 1.8, "dropout": 1.07}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "1.782〜1.818 V", "condition": "25 ℃、10 mA"},
+            {"name": "ドロップアウト電圧", "value": "1.07 V (代表)、1.2 V (最大)", "condition": "IO = 800 mA (100 mA で 0.95 V)"},
+            {"name": "ロード・レギュレーション", "value": "2.6 mV (代表)", "condition": "0〜0.8 A"},
+            {"name": "電流制限", "value": "1.5 A (代表)、1.0 A (最小)", "condition": "入出力の差 5 V"},
+            {"name": "静止電流", "value": "4.2 mA (代表)"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 2.0,
+      "label": "2 V",
+      "vars": {"V": "2"},
+      "fit": {
+        "name": "NCP1117ST20",
+        "cite": "onsemi NCP1117 データシートの ELECTRICAL CHARACTERISTICS (2 V)",
+        "vout": 2.0,
+        "vrange": [1.97, 2.03],
+        "vin0": 4.0,
+        "line": 5.81395e-05,
+        "rout": 0.00375,
+        "iq": 0.0045,
+        "rr": 70.0,
+        "noise": {"rms": 6e-05, "f_low": 10.0, "f_high": 10000.0},
+        "remarks": ["line = 0.5e-3 / 8.6", "rout = 3.0e-3 / 0.8"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 2.0, "dropout": 1.07}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "1.97〜2.03 V", "condition": "25 ℃、10 mA"},
+            {"name": "ドロップアウト電圧", "value": "1.07 V (代表)、1.2 V (最大)", "condition": "IO = 800 mA (100 mA で 0.95 V)"},
+            {"name": "ロード・レギュレーション", "value": "3 mV (代表)", "condition": "0〜0.8 A"},
+            {"name": "電流制限", "value": "1.5 A (代表)、1.0 A (最小)", "condition": "入出力の差 5 V"},
+            {"name": "静止電流", "value": "4.5 mA (代表)"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 2.5,
+      "label": "2.5 V",
+      "vars": {"V": "2.5"},
+      "fit": {
+        "name": "NCP1117ST25",
+        "cite": "onsemi NCP1117 データシートの ELECTRICAL CHARACTERISTICS (2.5 V)",
+        "vout": 2.5,
+        "vrange": [2.475, 2.525],
+        "vin0": 4.5,
+        "line": 8.19672e-05,
+        "rout": 0.004125,
+        "iq": 0.0052,
+        "rr": 68.0,
+        "noise": {"rms": 7.5e-05, "f_low": 10.0, "f_high": 10000.0},
+        "remarks": ["line = 0.5e-3 / 6.1", "rout = 3.3e-3 / 0.8"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 2.5, "dropout": 1.07}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "2.475〜2.525 V", "condition": "25 ℃、10 mA"},
+            {"name": "ドロップアウト電圧", "value": "1.07 V (代表)、1.2 V (最大)", "condition": "IO = 800 mA (100 mA で 0.95 V)"},
+            {"name": "ロード・レギュレーション", "value": "3.3 mV (代表)", "condition": "0〜0.8 A"},
+            {"name": "電流制限", "value": "1.5 A (代表)、1.0 A (最小)", "condition": "入出力の差 5 V"},
+            {"name": "静止電流", "value": "5.2 mA (代表)"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 3.3,
+      "label": "3.3 V",
+      "vars": {"V": "3.3"},
+      "fit": {
+        "name": "NCP1117ST33",
+        "cite": "onsemi NCP1117 データシートの ELECTRICAL CHARACTERISTICS (3.3 V)",
+        "vout": 3.3,
+        "vrange": [3.267, 3.333],
+        "vin0": 5.3,
+        "line": 7.80488e-05,
+        "rout": 0.005375,
+        "iq": 0.006,
+        "rr": 64.0,
+        "noise": {"rms": 9.9e-05, "f_low": 10.0, "f_high": 10000.0},
+        "remarks": ["line = 0.8e-3 / 10.25", "rout = 4.3e-3 / 0.8"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 3.3, "dropout": 1.07}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "3.267〜3.333 V", "condition": "25 ℃、10 mA"},
+            {"name": "ドロップアウト電圧", "value": "1.07 V (代表)、1.2 V (最大)", "condition": "IO = 800 mA (100 mA で 0.95 V)"},
+            {"name": "ロード・レギュレーション", "value": "4.3 mV (代表)", "condition": "0〜0.8 A"},
+            {"name": "電流制限", "value": "1.5 A (代表)、1.0 A (最小)", "condition": "入出力の差 5 V"},
+            {"name": "静止電流", "value": "6 mA (代表)"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 5.0,
+      "label": "5 V",
+      "vars": {"V": "5"},
+      "fit": {
+        "name": "NCP1117ST50",
+        "cite": "onsemi NCP1117 データシートの ELECTRICAL CHARACTERISTICS (5 V)",
+        "vout": 5.0,
+        "vrange": [4.95, 5.05],
+        "vin0": 7.0,
+        "line": 0.000105882,
+        "rout": 0.008375,
+        "iq": 0.006,
+        "rr": 61.0,
+        "noise": {"rms": 0.00015, "f_low": 10.0, "f_high": 10000.0},
+        "remarks": ["line = 0.9e-3 / 8.5", "rout = 6.7e-3 / 0.8"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 5.0, "dropout": 1.07}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "4.95〜5.05 V", "condition": "25 ℃、10 mA"},
+            {"name": "ドロップアウト電圧", "value": "1.07 V (代表)、1.2 V (最大)", "condition": "IO = 800 mA (100 mA で 0.95 V)"},
+            {"name": "ロード・レギュレーション", "value": "6.7 mV (代表)", "condition": "0〜0.8 A"},
+            {"name": "電流制限", "value": "1.5 A (代表)、1.0 A (最小)", "condition": "入出力の差 5 V"},
+            {"name": "静止電流", "value": "6 mA (代表)"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 12.0,
+      "label": "12 V",
+      "vars": {"V": "12"},
+      "fit": {
+        "name": "NCP1117ST12",
+        "cite": "onsemi NCP1117 データシートの ELECTRICAL CHARACTERISTICS (12 V)",
+        "vout": 12.0,
+        "vrange": [11.88, 12.12],
+        "vin0": 14.0,
+        "line": 0.000153846,
+        "rout": 0.02,
+        "iq": 0.006,
+        "rr": 54.0,
+        "noise": {"rms": 0.00036, "f_low": 10.0, "f_high": 10000.0},
+        "remarks": ["line = 1.0e-3 / 6.5", "rout = 16.0e-3 / 0.8"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 12.0, "dropout": 1.07}},
+        "ratings": {
+          "rows": [
+            {"name": "出力電圧", "value": "11.88〜12.12 V", "condition": "25 ℃、10 mA"},
+            {"name": "ドロップアウト電圧", "value": "1.07 V (代表)、1.2 V (最大)", "condition": "IO = 800 mA (100 mA で 0.95 V)"},
+            {"name": "ロード・レギュレーション", "value": "16 mV (代表)", "condition": "0〜0.8 A"},
+            {"name": "電流制限", "value": "1.5 A (代表)、1.0 A (最小)", "condition": "入出力の差 5 V"},
+            {"name": "静止電流", "value": "6 mA (代表)"}
+          ]
+        }
+      }
+    }
+  ]
+}

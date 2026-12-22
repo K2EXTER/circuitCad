@@ -1,0 +1,258 @@
+{
+  "family": {
+    "maker": "Kingbright",
+    "series": "APT2012",
+    "kind": "LED (色ちがい)",
+    "size": "0805 (2.0×1.25 mm)",
+    "default": "APT2012SURCK",
+    "drum": "色 (主波長)",
+    "drum_tip": "光の色です。色で順方向電圧 VF が違い (赤・橙・黄・緑は約 2 V、青と明るい緑は約 3.3 V)、同じ抵抗でも流れる電流が変わります。3.3 V の電源では、青と青みのある緑は暗いか点かないことがあります。mcd は 20 mA での明るさの代表値で、大きいほど少ない電流で済みます。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "色 (赤〜青)",
+    "search": "LED 発光ダイオード チップ 面実装 0805 (2.0×1.25 mm) 赤 緑 青 黄 橙 表示 ランプ"
+  },
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-22",
+      "no_recovery": "逆回復は扱いません (データシートに trr は無い)。"
+    },
+    "part": {
+      "category": "LED",
+      "prefix": "D",
+      "glyph": "led",
+      "footprint_name": "LED_APT2012",
+      "height": 0.75,
+      "pins": [{"number": "K", "name": "K", "side": "right"}, {"number": "A", "name": "A", "side": "left"}],
+      "package": {
+        "type": "explicit",
+        "pads": [{"pin": "K", "x": -1.175, "y": 0.0, "shape": "rect", "w": 1.25, "h": 1.1}, {"pin": "A", "x": 1.175, "y": 0.0, "shape": "rect", "w": 1.25, "h": 1.1}]
+      },
+      "sim": {"kind": "model", "element": "D", "pins": ["A", "K"]},
+      "ratings": {"v_max": 5.0}
+    }
+  },
+  "variants": [
+    {
+      "key": -617,
+      "label": "赤 617 nm (VF 2 V、15 mcd)",
+      "fit": {
+        "name": "APT2012EC",
+        "source": "Kingbright APT2012EC データシート (DSAD0943 Rev V.13A, 09/08/2021)",
+        "url": "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012EC.pdf",
+        "forward": {
+          "at": "Forward Current vs. Forward Voltage の図 (Ta = 25 °C)",
+          "points": [[0.0005, 1.6055], [0.001, 1.6474], [0.002, 1.7111], [0.005, 1.8029], [0.01, 1.9024], [0.015, 1.957], [0.02, 2.011], [0.025, 2.0656], [0.029, 2.1103]]
+        },
+        "hot": {
+          "temp": 85.0,
+          "points": [[0.0005, 1.4915], [0.001, 1.5334], [0.002, 1.5971], [0.005, 1.6889], [0.01, 1.7884], [0.015, 1.843], [0.02, 1.897], [0.025, 1.9516], [0.029, 1.9963]]
+        },
+        "breakdown": {"v": 5.0, "i": 1e-05, "note": "降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)"},
+        "capacitance": {"at": "表の容量 C の typ 15 pF (0 V、1 MHz。曲線が無いので VJ と M は決め打ち)", "points": [[0.0, 1.5e-11]]},
+        "remarks": ["forward: the figure's curve (ds trace)", "hot: the 25 C curve moved by the table's temperature coefficient -1.9 mV/C to 85 C"]
+      },
+      "part": {
+        "description": "赤色のチップ LED (標準の赤、0805 (2.0×1.25 mm)、GaAsP/GaP) APT2012EC。VF 2 V typ / 2.5 V max (20 mA)、最大電流 30 mA。K の印のある側がカソードで、電流を決める抵抗を必ず直列に入れる (3.3 V なら 330 Ω〜1 kΩ ほど)。データシート (Kingbright) の代表特性から作った等価モデル",
+        "ratings": {
+          "i_max": 0.03,
+          "p_max": 0.075,
+          "t_max": 125.0,
+          "theta_ja": 570.0,
+          "rows": [
+            {"name": "順方向電圧", "value": "2 V (typ)・2.5 V (max)", "condition": "IF = 20 mA"},
+            {"name": "光度", "value": "8 mcd (min)・15 mcd (typ)", "condition": "IF = 20 mA"},
+            {"name": "主波長", "value": "617 nm", "condition": "IF = 20 mA"},
+            {"name": "ピーク電流", "value": "160 mA", "condition": "デューティ 1/10・パルス幅 0.1 ms"},
+            {"name": "温度係数 (VF)", "value": "-1.9 mV/℃", "condition": "IF = 20 mA"},
+            {"name": "熱抵抗 θJA", "value": "570 ℃/W", "condition": "FR4 の基板、パッド 16 mm² 以上"}
+          ]
+        }
+      }
+    },
+    {
+      "key": -630,
+      "label": "赤 630 nm (VF 1.95 V、230 mcd)",
+      "fit": {
+        "name": "APT2012SURCK",
+        "source": "Kingbright APT2012SURCK データシート (DSAD0945 Rev V.21A, 03/17/2025)",
+        "url": "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012SURCK.pdf",
+        "forward": {
+          "at": "Forward Current vs. Forward Voltage の図 (Ta = 25 °C)",
+          "points": [[0.0005, 1.7108], [0.001, 1.7446], [0.002, 1.7798], [0.005, 1.8402], [0.01, 1.8931], [0.015, 1.9305], [0.02, 1.9565], [0.025, 1.9773], [0.029, 1.993]]
+        },
+        "hot": {
+          "temp": 85.0,
+          "points": [[0.0005, 1.5968], [0.001, 1.6306], [0.002, 1.6658], [0.005, 1.7262], [0.01, 1.7791], [0.015, 1.8165], [0.02, 1.8425], [0.025, 1.8633], [0.029, 1.879]]
+        },
+        "breakdown": {"v": 5.0, "i": 1e-05, "note": "降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)"},
+        "capacitance": {"at": "データシートに容量が無いので入れない", "points": []},
+        "remarks": ["forward: the figure's curve (ds trace)", "hot: the 25 C curve moved by the table's temperature coefficient -1.9 mV/C to 85 C"]
+      },
+      "part": {
+        "description": "赤色のチップ LED (明るい赤、0805 (2.0×1.25 mm)、AlGaInP) APT2012SURCK。VF 1.95 V typ / 2.5 V max (20 mA)、最大電流 30 mA。K の印のある側がカソードで、電流を決める抵抗を必ず直列に入れる (3.3 V なら 330 Ω〜1 kΩ ほど)。データシート (Kingbright) の代表特性から作った等価モデル",
+        "ratings": {
+          "i_max": 0.03,
+          "p_max": 0.075,
+          "t_max": 115.0,
+          "theta_ja": 530.0,
+          "rows": [
+            {"name": "順方向電圧", "value": "1.95 V (typ)・2.5 V (max)", "condition": "IF = 20 mA"},
+            {"name": "光度", "value": "120 mcd (min)・230 mcd (typ)", "condition": "IF = 20 mA"},
+            {"name": "主波長", "value": "630 nm", "condition": "IF = 20 mA"},
+            {"name": "ピーク電流", "value": "185 mA", "condition": "デューティ 1/10・パルス幅 0.1 ms"},
+            {"name": "温度係数 (VF)", "value": "-1.9 mV/℃", "condition": "IF = 20 mA"},
+            {"name": "熱抵抗 θJA", "value": "530 ℃/W", "condition": "FR4 の基板、パッド 16 mm² 以上"}
+          ]
+        }
+      }
+    },
+    {
+      "key": -605,
+      "label": "橙 605 nm (VF 2.1 V、250 mcd)",
+      "fit": {
+        "name": "APT2012SECK",
+        "source": "Kingbright APT2012SECK データシート (DSAD0946 Rev V.17A, 03/17/2025)",
+        "url": "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012SECK.pdf",
+        "forward": {
+          "at": "Forward Current vs. Forward Voltage の図 (Ta = 25 °C)",
+          "points": [[0.0005, 1.8099], [0.001, 1.833], [0.002, 1.865], [0.005, 1.9366], [0.01, 2.0137], [0.015, 2.0647], [0.02, 2.1112], [0.025, 2.1457], [0.029, 2.1744]]
+        },
+        "hot": {
+          "temp": 85.0,
+          "points": [[0.0005, 1.6959], [0.001, 1.719], [0.002, 1.751], [0.005, 1.8226], [0.01, 1.8997], [0.015, 1.9507], [0.02, 1.9972], [0.025, 2.0317], [0.029, 2.0604]]
+        },
+        "breakdown": {"v": 5.0, "i": 1e-05, "note": "降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)"},
+        "capacitance": {"at": "データシートに容量が無いので入れない", "points": []},
+        "remarks": ["forward: the figure's curve (ds trace)", "hot: the 25 C curve moved by the table's temperature coefficient -1.9 mV/C to 85 C"]
+      },
+      "part": {
+        "description": "橙色のチップ LED (明るい橙、0805 (2.0×1.25 mm)、AlGaInP) APT2012SECK。VF 2.1 V typ / 2.5 V max (20 mA)、最大電流 30 mA。K の印のある側がカソードで、電流を決める抵抗を必ず直列に入れる (3.3 V なら 330 Ω〜1 kΩ ほど)。データシート (Kingbright) の代表特性から作った等価モデル",
+        "ratings": {
+          "i_max": 0.03,
+          "p_max": 0.075,
+          "t_max": 115.0,
+          "theta_ja": 510.0,
+          "rows": [
+            {"name": "順方向電圧", "value": "2.1 V (typ)・2.5 V (max)", "condition": "IF = 20 mA"},
+            {"name": "光度", "value": "120 mcd (min)・250 mcd (typ)", "condition": "IF = 20 mA"},
+            {"name": "主波長", "value": "605 nm", "condition": "IF = 20 mA"},
+            {"name": "ピーク電流", "value": "195 mA", "condition": "デューティ 1/10・パルス幅 0.1 ms"},
+            {"name": "温度係数 (VF)", "value": "-1.9 mV/℃", "condition": "IF = 20 mA"},
+            {"name": "熱抵抗 θJA", "value": "510 ℃/W", "condition": "FR4 の基板、パッド 16 mm² 以上"}
+          ]
+        }
+      }
+    },
+    {
+      "key": -590,
+      "label": "黄 590 nm (VF 2.0 V、150 mcd)",
+      "fit": {
+        "name": "APT2012SYCK",
+        "source": "Kingbright APT2012SYCK データシート (DSAD0949 Rev V.19B, 03/17/2025)",
+        "url": "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012SYCK.pdf",
+        "forward": {
+          "at": "Forward Current vs. Forward Voltage の図 (Ta = 25 °C)",
+          "points": [[0.0005, 1.7872], [0.001, 1.8121], [0.002, 1.8427], [0.005, 1.8994], [0.01, 1.9517], [0.015, 1.9855], [0.02, 2.0118], [0.025, 2.0319], [0.029, 2.0476]]
+        },
+        "hot": {
+          "temp": 85.0,
+          "points": [[0.0005, 1.6732], [0.001, 1.6981], [0.002, 1.7287], [0.005, 1.7854], [0.01, 1.8377], [0.015, 1.8715], [0.02, 1.8978], [0.025, 1.9179], [0.029, 1.9336]]
+        },
+        "breakdown": {"v": 5.0, "i": 1e-05, "note": "降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)"},
+        "capacitance": {"at": "データシートに容量が無いので入れない", "points": []},
+        "remarks": ["forward: the figure's curve (ds trace)", "hot: the 25 C curve moved by the table's temperature coefficient -1.9 mV/C to 85 C"]
+      },
+      "part": {
+        "description": "黄色のチップ LED (明るい黄、0805 (2.0×1.25 mm)、AlGaInP) APT2012SYCK。VF 2.0 V typ / 2.5 V max (20 mA)、最大電流 30 mA。K の印のある側がカソードで、電流を決める抵抗を必ず直列に入れる (3.3 V なら 330 Ω〜1 kΩ ほど)。データシート (Kingbright) の代表特性から作った等価モデル",
+        "ratings": {
+          "i_max": 0.03,
+          "p_max": 0.075,
+          "t_max": 115.0,
+          "theta_ja": 640.0,
+          "rows": [
+            {"name": "順方向電圧", "value": "2.0 V (typ)・2.5 V (max)", "condition": "IF = 20 mA"},
+            {"name": "光度", "value": "80 mcd (min)・150 mcd (typ)", "condition": "IF = 20 mA"},
+            {"name": "主波長", "value": "590 nm", "condition": "IF = 20 mA"},
+            {"name": "ピーク電流", "value": "175 mA", "condition": "デューティ 1/10・パルス幅 0.1 ms"},
+            {"name": "温度係数 (VF)", "value": "-1.9 mV/℃", "condition": "IF = 20 mA"},
+            {"name": "熱抵抗 θJA", "value": "640 ℃/W", "condition": "FR4 の基板、パッド 16 mm² 以上"}
+          ]
+        }
+      }
+    },
+    {
+      "key": -570,
+      "label": "緑 570 nm (VF 2.1 V、50 mcd)",
+      "fit": {
+        "name": "APT2012CGCK",
+        "source": "Kingbright APT2012CGCK データシート (DSAA6057 Rev V.22B, 03/14/2025)",
+        "url": "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012CGCK.pdf",
+        "forward": {
+          "at": "Forward Current vs. Forward Voltage の図 (Ta = 25 °C)",
+          "points": [[0.0005, 1.8535], [0.001, 1.879], [0.002, 1.9234], [0.005, 1.978], [0.01, 2.0325], [0.015, 2.0738], [0.02, 2.111], [0.025, 2.1455], [0.029, 2.1741]]
+        },
+        "hot": {
+          "temp": 85.0,
+          "points": [[0.0005, 1.7395], [0.001, 1.765], [0.002, 1.8094], [0.005, 1.864], [0.01, 1.9185], [0.015, 1.9598], [0.02, 1.997], [0.025, 2.0315], [0.029, 2.0601]]
+        },
+        "breakdown": {"v": 5.0, "i": 1e-05, "note": "降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)"},
+        "capacitance": {"at": "データシートに容量が無いので入れない", "points": []},
+        "remarks": ["forward: the figure's curve (ds trace)", "hot: the 25 C curve moved by the table's temperature coefficient -1.9 mV/C to 85 C"]
+      },
+      "part": {
+        "description": "緑色のチップ LED (黄緑がかった緑、0805 (2.0×1.25 mm)、AlGaInP) APT2012CGCK。VF 2.1 V typ / 2.5 V max (20 mA)、最大電流 30 mA。K の印のある側がカソードで、電流を決める抵抗を必ず直列に入れる (3.3 V なら 330 Ω〜1 kΩ ほど)。データシート (Kingbright) の代表特性から作った等価モデル",
+        "ratings": {
+          "i_max": 0.03,
+          "p_max": 0.075,
+          "t_max": 115.0,
+          "theta_ja": 550.0,
+          "rows": [
+            {"name": "順方向電圧", "value": "2.1 V (typ)・2.5 V (max)", "condition": "IF = 20 mA"},
+            {"name": "光度", "value": "20 mcd (min)・50 mcd (typ)", "condition": "IF = 20 mA"},
+            {"name": "主波長", "value": "570 nm", "condition": "IF = 20 mA"},
+            {"name": "ピーク電流", "value": "150 mA", "condition": "デューティ 1/10・パルス幅 0.1 ms"},
+            {"name": "温度係数 (VF)", "value": "-1.9 mV/℃", "condition": "IF = 20 mA"},
+            {"name": "熱抵抗 θJA", "value": "550 ℃/W", "condition": "FR4 の基板、パッド 16 mm² 以上"}
+          ]
+        }
+      }
+    },
+    {
+      "key": -465,
+      "label": "青 465 nm (VF 3.3 V、100 mcd)",
+      "fit": {
+        "name": "APT2012QBC-D",
+        "source": "Kingbright APT2012QBC/D データシート (DSAH0446 Rev V.16B, 03/17/2025)",
+        "url": "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012QBC-D.pdf",
+        "forward": {
+          "at": "Forward Current vs. Forward Voltage の図 (Ta = 25 °C)",
+          "points": [[0.0005, 2.5293], [0.001, 2.5967], [0.002, 2.6806], [0.005, 2.8269], [0.01, 3.021], [0.015, 3.1799], [0.02, 3.3161], [0.025, 3.4247], [0.029, 3.5062]]
+        },
+        "hot": {
+          "temp": 85.0,
+          "points": [[0.0005, 2.3553], [0.001, 2.4227], [0.002, 2.5066], [0.005, 2.6529], [0.01, 2.847], [0.015, 3.0059], [0.02, 3.1421], [0.025, 3.2507], [0.029, 3.3322]]
+        },
+        "breakdown": {"v": 5.0, "i": 5e-05, "note": "降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 50 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)"},
+        "capacitance": {"at": "データシートに容量が無いので入れない", "points": []},
+        "remarks": ["forward: the figure's curve (ds trace)", "hot: the 25 C curve moved by the table's temperature coefficient -2.9 mV/C to 85 C"]
+      },
+      "part": {
+        "description": "青色のチップ LED (青、0805 (2.0×1.25 mm)、InGaN) APT2012QBC/D。VF 3.3 V typ / 4.0 V max (20 mA)、最大電流 30 mA。K の印のある側がカソードで、電流を決める抵抗を必ず直列に入れる (3.3 V なら 330 Ω〜1 kΩ ほど)。データシート (Kingbright) の代表特性から作った等価モデル",
+        "ratings": {
+          "i_max": 0.03,
+          "p_max": 0.12,
+          "t_max": 115.0,
+          "theta_ja": 560.0,
+          "rows": [
+            {"name": "順方向電圧", "value": "3.3 V (typ)・4.0 V (max)", "condition": "IF = 20 mA"},
+            {"name": "光度", "value": "40 mcd (min)・100 mcd (typ)", "condition": "IF = 20 mA"},
+            {"name": "主波長", "value": "465 nm", "condition": "IF = 20 mA"},
+            {"name": "ピーク電流", "value": "150 mA", "condition": "デューティ 1/10・パルス幅 0.1 ms"},
+            {"name": "温度係数 (VF)", "value": "-2.9 mV/℃", "condition": "IF = 20 mA"},
+            {"name": "熱抵抗 θJA", "value": "560 ℃/W", "condition": "FR4 の基板、パッド 16 mm² 以上"}
+          ]
+        }
+      }
+    }
+  ]
+}

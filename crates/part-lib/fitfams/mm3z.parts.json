@@ -1,0 +1,4368 @@
+[
+  {
+    "name": "MM3Z2V4",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 2.4 V (2.2〜2.6 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z2V4",
+      "text": ".subckt MM3Z2V4 a k\nD1 a k MM3Z2V4_D\n.model MM3Z2V4_D D(IS=1e-12 N=1.512 RS=0 BV=2.4 IBV=0.005 NBV=19.34)\n.ends MM3Z2V4",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 2.4 V を IZT = 5 mA で、降伏の傾き NBV = 19.3、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.1154,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "2.2〜2.6 V (中心 2.4 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "100 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1000 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "50 µA (最大)",
+          "condition": "VR = 1.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "00"
+        },
+        {
+          "name": "容量 C",
+          "value": "450 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z2V7",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 2.7 V (2.5〜2.9 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z2V7",
+      "text": ".subckt MM3Z2V7 a k\nD1 a k MM3Z2V7_D\n.model MM3Z2V7_D D(IS=1e-12 N=1.512 RS=0 BV=2.7 IBV=0.005 NBV=19.34)\n.ends MM3Z2V7",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 2.7 V を IZT = 5 mA で、降伏の傾き NBV = 19.3、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.1034,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "2.5〜2.9 V (中心 2.7 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "100 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1000 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "20 µA (最大)",
+          "condition": "VR = 1.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "01"
+        },
+        {
+          "name": "容量 C",
+          "value": "450 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z3V0",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 3 V (2.8〜3.2 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z3V0",
+      "text": ".subckt MM3Z3V0 a k\nD1 a k MM3Z3V0_D\n.model MM3Z3V0_D D(IS=1e-12 N=1.512 RS=0 BV=3 IBV=0.005 NBV=19.34)\n.ends MM3Z3V0",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3 V を IZT = 5 mA で、降伏の傾き NBV = 19.3、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0937,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "2.8〜3.2 V (中心 3 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "100 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1000 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "10 µA (最大)",
+          "condition": "VR = 1.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "02"
+        },
+        {
+          "name": "容量 C",
+          "value": "450 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z3V3",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 3.3 V (3.1〜3.5 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z3V3",
+      "text": ".subckt MM3Z3V3 a k\nD1 a k MM3Z3V3_D\n.model MM3Z3V3_D D(IS=1e-12 N=1.512 RS=0 BV=3.3 IBV=0.005 NBV=18.37)\n.ends MM3Z3V3",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.3 V を IZT = 5 mA で、降伏の傾き NBV = 18.4、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0857,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "3.1〜3.5 V (中心 3.3 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "95 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1000 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 1.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "05"
+        },
+        {
+          "name": "容量 C",
+          "value": "450 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z3V6",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 3.6 V (3.4〜3.8 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z3V6",
+      "text": ".subckt MM3Z3V6 a k\nD1 a k MM3Z3V6_D\n.model MM3Z3V6_D D(IS=1e-12 N=1.512 RS=0 BV=3.6 IBV=0.005 NBV=17.41)\n.ends MM3Z3V6",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.6 V を IZT = 5 mA で、降伏の傾き NBV = 17.4、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0789,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "3.4〜3.8 V (中心 3.6 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "90 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1000 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 1.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "06"
+        },
+        {
+          "name": "容量 C",
+          "value": "450 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z3V9",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 3.9 V (3.7〜4.1 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z3V9",
+      "text": ".subckt MM3Z3V9 a k\nD1 a k MM3Z3V9_D\n.model MM3Z3V9_D D(IS=1e-12 N=1.512 RS=0 BV=3.9 IBV=0.005 NBV=17.41)\n.ends MM3Z3V9",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.9 V を IZT = 5 mA で、降伏の傾き NBV = 17.4、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0732,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "3.7〜4.1 V (中心 3.9 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "90 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1000 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "3 µA (最大)",
+          "condition": "VR = 1.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜-2.5 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "07"
+        },
+        {
+          "name": "容量 C",
+          "value": "450 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z4V3",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 4.3 V (4〜4.6 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z4V3",
+      "text": ".subckt MM3Z4V3 a k\nD1 a k MM3Z4V3_D\n.model MM3Z4V3_D D(IS=1e-12 N=1.512 RS=0 BV=4.3 IBV=0.005 NBV=17.41)\n.ends MM3Z4V3",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 4.3 V を IZT = 5 mA で、降伏の傾き NBV = 17.4、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0652,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "4.0〜4.6 V (中心 4.3 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "90 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1000 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "3 µA (最大)",
+          "condition": "VR = 1.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "08"
+        },
+        {
+          "name": "容量 C",
+          "value": "450 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z4V7",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 4.7 V (4.4〜5 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z4V7",
+      "text": ".subckt MM3Z4V7 a k\nD1 a k MM3Z4V7_D\n.model MM3Z4V7_D D(IS=1e-12 N=1.512 RS=0 BV=4.7 IBV=0.005 NBV=15.47)\n.ends MM3Z4V7",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 4.7 V を IZT = 5 mA で、降伏の傾き NBV = 15.5、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.06,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "4.4〜5.0 V (中心 4.7 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "800 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "3 µA (最大)",
+          "condition": "VR = 2.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-3.5〜0.2 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "09"
+        },
+        {
+          "name": "容量 C",
+          "value": "260 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z5V1",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 5.1 V (4.8〜5.4 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z5V1",
+      "text": ".subckt MM3Z5V1 a k\nD1 a k MM3Z5V1_D\n.model MM3Z5V1_D D(IS=1e-12 N=1.325 RS=11.11 BV=5.0444 IBV=0.005 NBV=9.456)\n.ends MM3Z5V1",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 5.1 V を IZT = 5 mA で、降伏の傾き NBV = 9.46、直列抵抗 11.1 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0556,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "4.8〜5.4 V (中心 5.1 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "60 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "2 µA (最大)",
+          "condition": "VR = 2.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-2.7〜1.2 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "0A"
+        },
+        {
+          "name": "容量 C",
+          "value": "225 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z5V6",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 5.6 V (5.2〜6 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z5V6",
+      "text": ".subckt MM3Z5V6 a k\nD1 a k MM3Z5V6_D\n.model MM3Z5V6_D D(IS=1e-12 N=1.139 RS=22.22 BV=5.4889 IBV=0.005 NBV=3.438)\n.ends MM3Z5V6",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 5.6 V を IZT = 5 mA で、降伏の傾き NBV = 3.44、直列抵抗 22.2 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.05,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "5.2〜6.0 V (中心 5.6 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "40 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "200 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 2.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "-2.0〜2.5 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "0C"
+        },
+        {
+          "name": "容量 C",
+          "value": "200 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z6V2",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 6.2 V (5.8〜6.6 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z6V2",
+      "text": ".subckt MM3Z6V2 a k\nD1 a k MM3Z6V2_D\n.model MM3Z6V2_D D(IS=1e-12 N=1.512 RS=0 BV=6.2 IBV=0.005 NBV=1.934)\n.ends MM3Z6V2",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 6.2 V を IZT = 5 mA で、降伏の傾き NBV = 1.93、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0455,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "5.8〜6.6 V (中心 6.2 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "10 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "100 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "3 µA (最大)",
+          "condition": "VR = 4.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.4〜3.7 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "0E"
+        },
+        {
+          "name": "容量 C",
+          "value": "185 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z6V8",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 6.8 V (6.4〜7.2 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z6V8",
+      "text": ".subckt MM3Z6V8 a k\nD1 a k MM3Z6V8_D\n.model MM3Z6V8_D D(IS=1e-12 N=1.512 RS=0 BV=6.8 IBV=0.005 NBV=2.901)\n.ends MM3Z6V8",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 6.8 V を IZT = 5 mA で、降伏の傾き NBV = 2.9、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0417,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "6.4〜7.2 V (中心 6.8 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "15 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "160 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "2 µA (最大)",
+          "condition": "VR = 4.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "1.2〜4.5 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "0F"
+        },
+        {
+          "name": "容量 C",
+          "value": "155 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z7V5",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 7.5 V (7〜7.9 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z7V5",
+      "text": ".subckt MM3Z7V5 a k\nD1 a k MM3Z7V5_D\n.model MM3Z7V5_D D(IS=1e-12 N=1.512 RS=0 BV=7.5 IBV=0.005 NBV=2.901)\n.ends MM3Z7V5",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 7.5 V を IZT = 5 mA で、降伏の傾き NBV = 2.9、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.038,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "7.0〜7.9 V (中心 7.5 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "15 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "160 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 5.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "2.5〜5.3 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "0G"
+        },
+        {
+          "name": "容量 C",
+          "value": "140 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z8V2",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 8.2 V (7.7〜8.7 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z8V2",
+      "text": ".subckt MM3Z8V2 a k\nD1 a k MM3Z8V2_D\n.model MM3Z8V2_D D(IS=1e-12 N=1.512 RS=0 BV=8.2 IBV=0.005 NBV=2.901)\n.ends MM3Z8V2",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 8.2 V を IZT = 5 mA で、降伏の傾き NBV = 2.9、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0345,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "7.7〜8.7 V (中心 8.2 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "15 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "160 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.7 µA (最大)",
+          "condition": "VR = 5.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "3.2〜6.2 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "0H"
+        },
+        {
+          "name": "容量 C",
+          "value": "135 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z9V1",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 9.1 V (8.5〜9.6 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z9V1",
+      "text": ".subckt MM3Z9V1 a k\nD1 a k MM3Z9V1_D\n.model MM3Z9V1_D D(IS=1e-12 N=1.512 RS=0 BV=9.1 IBV=0.005 NBV=2.901)\n.ends MM3Z9V1",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 9.1 V を IZT = 5 mA で、降伏の傾き NBV = 2.9、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0312,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "8.5〜9.6 V (中心 9.1 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "15 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "160 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.2 µA (最大)",
+          "condition": "VR = 7.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "3.8〜7.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "0K"
+        },
+        {
+          "name": "容量 C",
+          "value": "130 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z10V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 10 V (9.4〜10.6 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z10V",
+      "text": ".subckt MM3Z10V a k\nD1 a k MM3Z10V_D\n.model MM3Z10V_D D(IS=1e-12 N=1.437 RS=4.444 BV=9.9778 IBV=0.005 NBV=3.009)\n.ends MM3Z10V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 10 V を IZT = 5 mA で、降伏の傾き NBV = 3.01、直列抵抗 4.44 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0283,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "9.4〜10.6 V (中心 10 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "20 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "160 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 8.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "4.5〜8.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "0L"
+        },
+        {
+          "name": "容量 C",
+          "value": "130 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z11V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 11 V (10.4〜11.6 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z11V",
+      "text": ".subckt MM3Z11V a k\nD1 a k MM3Z11V_D\n.model MM3Z11V_D D(IS=1e-12 N=1.437 RS=4.444 BV=10.978 IBV=0.005 NBV=3.009)\n.ends MM3Z11V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 11 V を IZT = 5 mA で、降伏の傾き NBV = 3.01、直列抵抗 4.44 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0259,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "10.4〜11.6 V (中心 11 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "20 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "160 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 8.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "5.4〜9.0 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "0M"
+        },
+        {
+          "name": "容量 C",
+          "value": "130 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z12V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 12 V (11.4〜12.7 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z12V",
+      "text": ".subckt MM3Z12V a k\nD1 a k MM3Z12V_D\n.model MM3Z12V_D D(IS=1e-12 N=1.195 RS=18.89 BV=11.906 IBV=0.005 NBV=1.182)\n.ends MM3Z12V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 12 V を IZT = 5 mA で、降伏の傾き NBV = 1.18、直列抵抗 18.9 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0236,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "11.4〜12.7 V (中心 12 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "25 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "80 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 8.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "6.0〜10 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "0N"
+        },
+        {
+          "name": "容量 C",
+          "value": "130 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z13V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 13.25 V (12.4〜14.1 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z13V",
+      "text": ".subckt MM3Z13V a k\nD1 a k MM3Z13V_D\n.model MM3Z13V_D D(IS=1e-12 N=1.101 RS=24.44 BV=13.128 IBV=0.005 NBV=1.074)\n.ends MM3Z13V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 13.25 V を IZT = 5 mA で、降伏の傾き NBV = 1.07、直列抵抗 24.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0213,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "12.4〜14.1 V (中心 13.25 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "30 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "80 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 8.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "7.0〜11 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "0P"
+        },
+        {
+          "name": "容量 C",
+          "value": "120 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z15V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 15 V (14.3〜15.8 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z15V",
+      "text": ".subckt MM3Z15V a k\nD1 a k MM3Z15V_D\n.model MM3Z15V_D D(IS=1e-12 N=1.101 RS=24.44 BV=14.878 IBV=0.005 NBV=1.074)\n.ends MM3Z15V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 15 V を IZT = 5 mA で、降伏の傾き NBV = 1.07、直列抵抗 24.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.019,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "14.3〜15.8 V (中心 15 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "30 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "80 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 10.5 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "9.2〜13 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "0T"
+        },
+        {
+          "name": "容量 C",
+          "value": "110 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z16V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 16.2 V (15.3〜17.1 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z16V",
+      "text": ".subckt MM3Z16V a k\nD1 a k MM3Z16V_D\n.model MM3Z16V_D D(IS=1e-12 N=0.9146 RS=35.56 BV=16.022 IBV=0.005 NBV=0.8596)\n.ends MM3Z16V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 16.2 V を IZT = 5 mA で、降伏の傾き NBV = 0.86、直列抵抗 35.6 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0175,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "15.3〜17.1 V (中心 16.2 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "40 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "80 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 11.2 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "10.4〜14 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "0U"
+        },
+        {
+          "name": "容量 C",
+          "value": "105 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z18V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 18 V (16.8〜19.1 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z18V",
+      "text": ".subckt MM3Z18V a k\nD1 a k MM3Z18V_D\n.model MM3Z18V_D D(IS=1e-12 N=0.8213 RS=41.11 BV=17.794 IBV=0.005 NBV=0.7521)\n.ends MM3Z18V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 18 V を IZT = 5 mA で、降伏の傾き NBV = 0.752、直列抵抗 41.1 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0157,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "16.8〜19.1 V (中心 18 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "45 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "80 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 12.6 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "12.4〜16 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "0W"
+        },
+        {
+          "name": "容量 C",
+          "value": "100 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z20V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 20 V (18.8〜21.2 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z20V",
+      "text": ".subckt MM3Z20V a k\nD1 a k MM3Z20V_D\n.model MM3Z20V_D D(IS=1e-12 N=0.8 RS=42.38 BV=19.788 IBV=0.005 NBV=2.441)\n.ends MM3Z20V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 20 V を IZT = 5 mA で、降伏の傾き NBV = 2.44、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0142,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "18.8〜21.2 V (中心 20 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "55 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "100 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 14.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "14.4〜18 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "0Z"
+        },
+        {
+          "name": "容量 C",
+          "value": "85 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z22V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 22 V (20.8〜23.3 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z22V",
+      "text": ".subckt MM3Z22V a k\nD1 a k MM3Z22V_D\n.model MM3Z22V_D D(IS=1e-12 N=0.8 RS=42.38 BV=21.788 IBV=0.005 NBV=2.441)\n.ends MM3Z22V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 22 V を IZT = 5 mA で、降伏の傾き NBV = 2.44、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0129,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "20.8〜23.3 V (中心 22 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "55 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "100 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 15.4 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "16.4〜20 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "10"
+        },
+        {
+          "name": "容量 C",
+          "value": "85 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z24V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 24.2 V (22.8〜25.6 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z24V",
+      "text": ".subckt MM3Z24V a k\nD1 a k MM3Z24V_D\n.model MM3Z24V_D D(IS=1e-12 N=0.8 RS=42.38 BV=23.988 IBV=0.005 NBV=5.342)\n.ends MM3Z24V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 24.2 V を IZT = 5 mA で、降伏の傾き NBV = 5.34、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0117,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "22.8〜25.6 V (中心 24.2 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "70 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "120 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 16.8 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "18.4〜22 mV/℃",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "11"
+        },
+        {
+          "name": "容量 C",
+          "value": "80 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z27V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 27 V (25.1〜28.9 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z27V",
+      "text": ".subckt MM3Z27V a k\nD1 a k MM3Z27V_D\n.model MM3Z27V_D D(IS=1e-12 N=1.4 RS=6.667 BV=26.987 IBV=0.002 NBV=5.673)\n.ends MM3Z27V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 27 V を IZT = 2 mA で、降伏の傾き NBV = 5.67、直列抵抗 6.67 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0104,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "25.1〜28.9 V (中心 27 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "300 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 18.9 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "21.4〜25.3 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "12"
+        },
+        {
+          "name": "容量 C",
+          "value": "70 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z30V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 30 V (28〜32 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z30V",
+      "text": ".subckt MM3Z30V a k\nD1 a k MM3Z30V_D\n.model MM3Z30V_D D(IS=1e-12 N=1.4 RS=6.667 BV=29.987 IBV=0.002 NBV=5.673)\n.ends MM3Z30V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 30 V を IZT = 2 mA で、降伏の傾き NBV = 5.67、直列抵抗 6.67 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0094,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "28〜32 V (中心 30 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "300 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 21.0 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "24.4〜29.4 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "14"
+        },
+        {
+          "name": "容量 C",
+          "value": "70 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z33V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 33 V (31〜35 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z33V",
+      "text": ".subckt MM3Z33V a k\nD1 a k MM3Z33V_D\n.model MM3Z33V_D D(IS=1e-12 N=1.4 RS=6.667 BV=32.987 IBV=0.002 NBV=5.673)\n.ends MM3Z33V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 33 V を IZT = 2 mA で、降伏の傾き NBV = 5.67、直列抵抗 6.67 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0086,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "31〜35 V (中心 33 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "300 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 23.2 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "27.4〜33.4 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "18"
+        },
+        {
+          "name": "容量 C",
+          "value": "70 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z36V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 36 V (34〜38 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z36V",
+      "text": ".subckt MM3Z36V a k\nD1 a k MM3Z36V_D\n.model MM3Z36V_D D(IS=1e-12 N=1.512 RS=0 BV=36 IBV=0.002 NBV=6.963)\n.ends MM3Z36V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 36 V を IZT = 2 mA で、降伏の傾き NBV = 6.96、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0079,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "34〜38 V (中心 36 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "90 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 25.2 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "30.4〜37.4 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "19"
+        },
+        {
+          "name": "容量 C",
+          "value": "70 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z39V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 39 V (37〜41 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z39V",
+      "text": ".subckt MM3Z39V a k\nD1 a k MM3Z39V_D\n.model MM3Z39V_D D(IS=1e-12 N=1.4 RS=6.667 BV=38.987 IBV=0.002 NBV=9.541)\n.ends MM3Z39V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 39 V を IZT = 2 mA で、降伏の傾き NBV = 9.54、直列抵抗 6.67 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0073,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "37〜41 V (中心 39 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "130 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 27.3 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "33.4〜41.2 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "20"
+        },
+        {
+          "name": "容量 C",
+          "value": "45 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z43V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 43 V (40〜46 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z43V",
+      "text": ".subckt MM3Z43V a k\nD1 a k MM3Z43V_D\n.model MM3Z43V_D D(IS=1e-12 N=0.952 RS=33.33 BV=42.933 IBV=0.002 NBV=9.026)\n.ends MM3Z43V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 43 V を IZT = 2 mA で、降伏の傾き NBV = 9.03、直列抵抗 33.3 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0065,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "40〜46 V (中心 43 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "150 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 30.1 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "37.6〜46.6 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "21"
+        },
+        {
+          "name": "容量 C",
+          "value": "40 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z47V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 47 V (44〜50 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z47V",
+      "text": ".subckt MM3Z47V a k\nD1 a k MM3Z47V_D\n.model MM3Z47V_D D(IS=1e-12 N=0.8 RS=42.38 BV=46.915 IBV=0.002 NBV=9.873)\n.ends MM3Z47V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 47 V を IZT = 2 mA で、降伏の傾き NBV = 9.87、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.006,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "44〜50 V (中心 47 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "170 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 32.9 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "42.0〜51.8 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "1A"
+        },
+        {
+          "name": "容量 C",
+          "value": "40 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z51V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 51 V (48〜54 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z51V",
+      "text": ".subckt MM3Z51V a k\nD1 a k MM3Z51V_D\n.model MM3Z51V_D D(IS=1e-12 N=0.8 RS=42.38 BV=50.915 IBV=0.002 NBV=10.65)\n.ends MM3Z51V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 51 V を IZT = 2 mA で、降伏の傾き NBV = 10.6、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0056,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "48〜54 V (中心 51 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "180 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 35.7 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "46.6〜57.2 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "1C"
+        },
+        {
+          "name": "容量 C",
+          "value": "40 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z56V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 56 V (52〜60 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z56V",
+      "text": ".subckt MM3Z56V a k\nD1 a k MM3Z56V_D\n.model MM3Z56V_D D(IS=1e-12 N=0.8 RS=42.38 BV=55.915 IBV=0.002 NBV=12.19)\n.ends MM3Z56V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 56 V を IZT = 2 mA で、降伏の傾き NBV = 12.2、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.005,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "52〜60 V (中心 56 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "200 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 39.2 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "52.2〜63.8 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "1D"
+        },
+        {
+          "name": "容量 C",
+          "value": "40 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z62V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 62 V (58〜66 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z62V",
+      "text": ".subckt MM3Z62V a k\nD1 a k MM3Z62V_D\n.model MM3Z62V_D D(IS=1e-12 N=0.8 RS=42.38 BV=61.915 IBV=0.002 NBV=13.35)\n.ends MM3Z62V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 62 V を IZT = 2 mA で、降伏の傾き NBV = 13.4、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0045,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "58〜66 V (中心 62 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "215 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 43.4 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "58.9〜71.8 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "2A"
+        },
+        {
+          "name": "容量 C",
+          "value": "35 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z68V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 68 V (64〜72 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z68V",
+      "text": ".subckt MM3Z68V a k\nD1 a k MM3Z68V_D\n.model MM3Z68V_D D(IS=1e-12 N=0.8 RS=42.38 BV=67.915 IBV=0.002 NBV=15.29)\n.ends MM3Z68V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 68 V を IZT = 2 mA で、降伏の傾き NBV = 15.3、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0042,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "64〜72 V (中心 68 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "240 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 47.6 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "65.6〜79.8 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "1F"
+        },
+        {
+          "name": "容量 C",
+          "value": "35 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "MM3Z75V",
+    "category": "ツェナー",
+    "description": "面実装のツェナーダイオード 75 V (70〜79 V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに 2 mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.055,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 0.59,
+          "h": 0.45,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_SOD-323",
+    "height": 0.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MM3Z75V",
+      "text": ".subckt MM3Z75V a k\nD1 a k MM3Z75V_D\n.model MM3Z75V_D D(IS=1e-12 N=0.8 RS=42.38 BV=74.915 IBV=0.002 NBV=16.45)\n.ends MM3Z75V",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 75 V を IZT = 2 mA で、降伏の傾き NBV = 16.4、直列抵抗 42.4 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0038,
+      "p_max": 0.3,
+      "t_max": 150.0,
+      "theta_ja": 416.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "70〜79 V (中心 75 V)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "255 Ω (最大)",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.05 µA (最大)",
+          "condition": "VR = 52.5 V"
+        },
+        {
+          "name": "温度係数",
+          "value": "73.4〜88.6 mV/℃",
+          "condition": "IZT = 2 mA"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "300 mW"
+        },
+        {
+          "name": "捺印",
+          "value": "1G"
+        },
+        {
+          "name": "容量 C",
+          "value": "35 pF (最大)",
+          "condition": "VR = 0 V"
+        }
+      ]
+    },
+    "glyph": "zener"
+  }
+]

@@ -1,0 +1,158 @@
+{
+  "family": {
+    "maker": "onsemi",
+    "series": "S1AFL〜S1MFL",
+    "kind": "整流ダイオード (1 A)",
+    "size": "SOD-123FL",
+    "default": "S1MFL",
+    "drum": "逆電圧 VRRM",
+    "drum_tip": "VRRM は逆向きにかけてよい電圧の最大。回路の最大の電圧 (交流なら実効値の 1.41 倍 + 余裕) の 1.5〜2 倍ほどのものを選びます。迷ったら、いちばん高いものでも普通は困りません。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "VRRM (50〜1000 V)",
+    "search": "整流 ダイオード 小型 面実装 1N4007W 1N4007 M7 SOD-123FL SOD-123F 電源 逆接続"
+  },
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-22",
+      "breakdown": {"note": "降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM ${V} V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)"},
+      "source": "onsemi S1AFL〜S1MFL データシート (S1MFL/D Rev. 8, 2025-04)",
+      "url": "https://www.onsemi.com/pdf/datasheet/s1mfl-d.pdf",
+      "forward": {"at": "図 6 (順方向の代表特性) の 25 °C", "points": [[0.0015, 0.5937], [0.01, 0.6872], [0.1, 0.7977], [0.5, 0.891], [1, 0.9415], [1.8, 1.0033]]},
+      "hot": {"temp": 125.0, "points": [[0.01, 0.5258], [0.1, 0.6655], [0.5, 0.7812], [1, 0.8433], [1.8, 0.9209]]},
+      "capacitance": {"at": "図 4 (接合容量の代表特性)", "points": [[0.3, 5.55e-12], [1, 4.45e-12], [4, 3.45e-12], [10, 2.91e-12], [30, 2.33e-12], [100, 1.82e-12]]},
+      "recovery": {"trr": 1.304e-06, "if": 0.5, "ir": 1.0, "note": "trr の typ 1.304 µs (IF = 0.5 A、IR = 1 A、0.25 A まで)"},
+      "remarks": ["forward, hot: Fig. 6, from the left 150, 125, 100, 75, 25 C", "Fig. 2 (one curve, no temperature) reads 0.98 V at 1 A against 0.94 V in Fig. 6"]
+    },
+    "part": {
+      "category": "整流ダイオード",
+      "description": "小さい面実装の整流ダイオード ${V} V 1 A (SOD-123FL、帯の側がカソード K)。店の 1N4007W・A7 と同じ役目で、SMA の S1・M7 の半分の場所で済む。電源の整流・逆接続の保護に。データシート (onsemi) の代表特性から作った等価モデル",
+      "prefix": "D",
+      "footprint_name": "D_SMF",
+      "height": 1.08,
+      "glyph": "diode",
+      "pins": [{"number": "K", "name": "K", "side": "right"}, {"number": "A", "name": "A", "side": "left"}],
+      "package": {
+        "type": "explicit",
+        "pads": [{"pin": "K", "x": -1.45, "y": 0.0, "shape": "rect", "w": 1.3, "h": 1.4}, {"pin": "A", "x": 1.45, "y": 0.0, "shape": "rect", "w": 1.3, "h": 1.4}]
+      },
+      "sim": {"kind": "model", "element": "D", "pins": ["A", "K"]},
+      "ratings": {"i_max": 1.0, "t_max": 175.0, "theta_ja": 140.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 50,
+      "label": "50 V",
+      "vars": {"V": "50"},
+      "fit": {"name": "S1AFL", "breakdown": {"v": 50.0, "i": 1e-06}},
+      "part": {
+        "ratings": {
+          "v_max": 50.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.1 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "1 µA (最大)", "condition": "VR = 50 V、25 ℃ (125 ℃ では 50 µA)"},
+            {"name": "逆回復時間 trr", "value": "1.3 µs (代表)、2 µs (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "60 Hz の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部からリードまで"},
+            {"name": "捺印", "value": "1A"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 100,
+      "label": "100 V",
+      "vars": {"V": "100"},
+      "fit": {"name": "S1BFL", "breakdown": {"v": 100.0, "i": 1e-06}},
+      "part": {
+        "ratings": {
+          "v_max": 100.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.1 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "1 µA (最大)", "condition": "VR = 100 V、25 ℃ (125 ℃ では 50 µA)"},
+            {"name": "逆回復時間 trr", "value": "1.3 µs (代表)、2 µs (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "60 Hz の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部からリードまで"},
+            {"name": "捺印", "value": "1B"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 200,
+      "label": "200 V",
+      "vars": {"V": "200"},
+      "fit": {"name": "S1DFL", "breakdown": {"v": 200.0, "i": 1e-06}},
+      "part": {
+        "ratings": {
+          "v_max": 200.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.1 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "1 µA (最大)", "condition": "VR = 200 V、25 ℃ (125 ℃ では 50 µA)"},
+            {"name": "逆回復時間 trr", "value": "1.3 µs (代表)、2 µs (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "60 Hz の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部からリードまで"},
+            {"name": "捺印", "value": "1D"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 400,
+      "label": "400 V",
+      "vars": {"V": "400"},
+      "fit": {"name": "S1GFL", "breakdown": {"v": 400.0, "i": 1e-06}},
+      "part": {
+        "ratings": {
+          "v_max": 400.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.1 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "1 µA (最大)", "condition": "VR = 400 V、25 ℃ (125 ℃ では 50 µA)"},
+            {"name": "逆回復時間 trr", "value": "1.3 µs (代表)、2 µs (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "60 Hz の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部からリードまで"},
+            {"name": "捺印", "value": "1G"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 600,
+      "label": "600 V",
+      "vars": {"V": "600"},
+      "fit": {"name": "S1JFL", "breakdown": {"v": 600.0, "i": 1e-06}},
+      "part": {
+        "ratings": {
+          "v_max": 600.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.1 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "1 µA (最大)", "condition": "VR = 600 V、25 ℃ (125 ℃ では 50 µA)"},
+            {"name": "逆回復時間 trr", "value": "1.3 µs (代表)、2 µs (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "60 Hz の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部からリードまで"},
+            {"name": "捺印", "value": "1J"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 1000,
+      "label": "1000 V",
+      "vars": {"V": "1000"},
+      "fit": {"name": "S1MFL", "breakdown": {"v": 1000.0, "i": 1e-06}},
+      "part": {
+        "ratings": {
+          "v_max": 1000.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.1 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "1 µA (最大)", "condition": "VR = 1000 V、25 ℃ (125 ℃ では 50 µA)"},
+            {"name": "逆回復時間 trr", "value": "1.3 µs (代表)、2 µs (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "60 Hz の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部からリードまで"},
+            {"name": "捺印", "value": "1M"}
+          ]
+        }
+      }
+    }
+  ]
+}

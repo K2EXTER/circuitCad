@@ -16,6 +16,16 @@ pub(super) fn ends<P: Copy>(leads: &[(String, P)]) -> Option<(P, P)> {
 /// An LED's colour from its value or model (red, green, blue, yellow, orange, white; red when it does not say).
 fn led_colour(c: Option<&Component>) -> Color32 {
     let text = c.map(|c| format!("{} {} {}", c.value, c.footprint, c.custom.as_ref().map_or("", |s| s.name.as_str()))).unwrap_or_default().to_lowercase();
+    // Kingbright's part numbers hold the colour as a code: WP7113SGD, APT1608QBC-D
+    let code = c.and_then(|c| c.custom.as_ref()).map(|s| s.name.as_str()).and_then(|n| n.strip_prefix("WP7113").or_else(|| n.strip_prefix("APT1608")).or_else(|| n.strip_prefix("APT2012")));
+    let text = match code {
+        Some(k) if ["SG", "CG", "ZG"].iter().any(|w| k.starts_with(w)) => "green".into(),
+        Some(k) if k.starts_with("QB") => "blue".into(),
+        Some(k) if k.starts_with("SY") => "yellow".into(),
+        Some(k) if k.starts_with("SE") => "orange".into(),
+        Some(k) if k.starts_with("QW") => "white".into(),
+        _ => text,
+    };
     let has = |words: &[&str]| words.iter().any(|w| text.contains(w));
     if has(&["green", "grn", "緑"]) {
         Color32::from_rgb(60, 200, 80)
