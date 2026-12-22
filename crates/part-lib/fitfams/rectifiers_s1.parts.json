@@ -1,0 +1,639 @@
+[
+  {
+    "name": "S1A",
+    "category": "整流ダイオード",
+    "description": "面実装の整流ダイオード 50 V 1 A (SMA、帯の側がカソード K)。1N4001〜1N4007 の面実装版で、ほかのメーカーの M1〜M7 と同じ役目 (M7 = 1000 V)。電源の整流・逆接続の保護に。逆回復が遅いので、数 kHz を超えるスイッチングには US1・ES1 かショットキーを。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88711/s1.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S1A",
+      "text": ".model S1A D(IS=7.113e-08 N=2.165 RS=0.04196 BV=50 IBV=1e-06 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay S1A〜S1M データシート (Document Number 88711, Revision 07-May-2024)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 50 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.8〜1.7 mV 下がります。",
+        "逆回復: trr の typ 1.8 µs (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay S1A〜S1M データシート (Document Number 88711, Revision 07-May-2024)"
+      }
+    },
+    "ratings": {
+      "v_max": 50.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 75.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.1 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 50 V、25 ℃ (125 ℃ では 50 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "1.8 µs (代表)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "40 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "27 ℃/W",
+          "condition": "接合部からリードまで (代表)"
+        },
+        {
+          "name": "捺印",
+          "value": "SA"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S1B",
+    "category": "整流ダイオード",
+    "description": "面実装の整流ダイオード 100 V 1 A (SMA、帯の側がカソード K)。1N4001〜1N4007 の面実装版で、ほかのメーカーの M1〜M7 と同じ役目 (M7 = 1000 V)。電源の整流・逆接続の保護に。逆回復が遅いので、数 kHz を超えるスイッチングには US1・ES1 かショットキーを。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88711/s1.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S1B",
+      "text": ".model S1B D(IS=7.113e-08 N=2.165 RS=0.04196 BV=100 IBV=1e-06 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay S1A〜S1M データシート (Document Number 88711, Revision 07-May-2024)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 100 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.8〜1.7 mV 下がります。",
+        "逆回復: trr の typ 1.8 µs (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay S1A〜S1M データシート (Document Number 88711, Revision 07-May-2024)"
+      }
+    },
+    "ratings": {
+      "v_max": 100.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 75.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.1 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 100 V、25 ℃ (125 ℃ では 50 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "1.8 µs (代表)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "40 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "27 ℃/W",
+          "condition": "接合部からリードまで (代表)"
+        },
+        {
+          "name": "捺印",
+          "value": "SB"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S1D",
+    "category": "整流ダイオード",
+    "description": "面実装の整流ダイオード 200 V 1 A (SMA、帯の側がカソード K)。1N4001〜1N4007 の面実装版で、ほかのメーカーの M1〜M7 と同じ役目 (M7 = 1000 V)。電源の整流・逆接続の保護に。逆回復が遅いので、数 kHz を超えるスイッチングには US1・ES1 かショットキーを。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88711/s1.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S1D",
+      "text": ".model S1D D(IS=7.113e-08 N=2.165 RS=0.04196 BV=200 IBV=1e-06 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay S1A〜S1M データシート (Document Number 88711, Revision 07-May-2024)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 200 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.8〜1.7 mV 下がります。",
+        "逆回復: trr の typ 1.8 µs (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay S1A〜S1M データシート (Document Number 88711, Revision 07-May-2024)"
+      }
+    },
+    "ratings": {
+      "v_max": 200.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 75.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.1 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 200 V、25 ℃ (125 ℃ では 50 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "1.8 µs (代表)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "40 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "27 ℃/W",
+          "condition": "接合部からリードまで (代表)"
+        },
+        {
+          "name": "捺印",
+          "value": "SD"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S1G",
+    "category": "整流ダイオード",
+    "description": "面実装の整流ダイオード 400 V 1 A (SMA、帯の側がカソード K)。1N4001〜1N4007 の面実装版で、ほかのメーカーの M1〜M7 と同じ役目 (M7 = 1000 V)。電源の整流・逆接続の保護に。逆回復が遅いので、数 kHz を超えるスイッチングには US1・ES1 かショットキーを。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88711/s1.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S1G",
+      "text": ".model S1G D(IS=7.113e-08 N=2.165 RS=0.04196 BV=400 IBV=1e-06 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay S1A〜S1M データシート (Document Number 88711, Revision 07-May-2024)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 400 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.8〜1.7 mV 下がります。",
+        "逆回復: trr の typ 1.8 µs (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay S1A〜S1M データシート (Document Number 88711, Revision 07-May-2024)"
+      }
+    },
+    "ratings": {
+      "v_max": 400.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 75.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.1 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 400 V、25 ℃ (125 ℃ では 50 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "1.8 µs (代表)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "40 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "27 ℃/W",
+          "condition": "接合部からリードまで (代表)"
+        },
+        {
+          "name": "捺印",
+          "value": "SG"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S1J",
+    "category": "整流ダイオード",
+    "description": "面実装の整流ダイオード 600 V 1 A (SMA、帯の側がカソード K)。1N4001〜1N4007 の面実装版で、ほかのメーカーの M1〜M7 と同じ役目 (M7 = 1000 V)。電源の整流・逆接続の保護に。逆回復が遅いので、数 kHz を超えるスイッチングには US1・ES1 かショットキーを。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88711/s1.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S1J",
+      "text": ".model S1J D(IS=7.113e-08 N=2.165 RS=0.04196 BV=600 IBV=1e-06 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay S1A〜S1M データシート (Document Number 88711, Revision 07-May-2024)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 600 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.8〜1.7 mV 下がります。",
+        "逆回復: trr の typ 1.8 µs (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay S1A〜S1M データシート (Document Number 88711, Revision 07-May-2024)"
+      }
+    },
+    "ratings": {
+      "v_max": 600.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 75.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.1 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 600 V、25 ℃ (125 ℃ では 50 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "1.8 µs (代表)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "40 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "27 ℃/W",
+          "condition": "接合部からリードまで (代表)"
+        },
+        {
+          "name": "捺印",
+          "value": "SJ"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S1K",
+    "category": "整流ダイオード",
+    "description": "面実装の整流ダイオード 800 V 1 A (SMA、帯の側がカソード K)。1N4001〜1N4007 の面実装版で、ほかのメーカーの M1〜M7 と同じ役目 (M7 = 1000 V)。電源の整流・逆接続の保護に。逆回復が遅いので、数 kHz を超えるスイッチングには US1・ES1 かショットキーを。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88711/s1.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S1K",
+      "text": ".model S1K D(IS=7.113e-08 N=2.165 RS=0.04196 BV=800 IBV=5e-06 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay S1A〜S1M データシート (Document Number 88711, Revision 07-May-2024)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 800 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.8〜1.7 mV 下がります。",
+        "逆回復: trr の typ 1.8 µs (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay S1A〜S1M データシート (Document Number 88711, Revision 07-May-2024)"
+      }
+    },
+    "ratings": {
+      "v_max": 800.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 85.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.1 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 800 V、25 ℃ (125 ℃ では 50 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "1.8 µs (代表)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "30 ℃/W",
+          "condition": "接合部からリードまで (代表)"
+        },
+        {
+          "name": "捺印",
+          "value": "SK"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "S1M",
+    "category": "整流ダイオード",
+    "description": "面実装の整流ダイオード 1000 V 1 A (SMA、帯の側がカソード K)。1N4001〜1N4007 の面実装版で、ほかのメーカーの M1〜M7 と同じ役目 (M7 = 1000 V)。電源の整流・逆接続の保護に。逆回復が遅いので、数 kHz を超えるスイッチングには US1・ES1 かショットキーを。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88711/s1.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "S1M",
+      "text": ".model S1M D(IS=7.113e-08 N=2.165 RS=0.04196 BV=1000 IBV=5e-06 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay S1A〜S1M データシート (Document Number 88711, Revision 07-May-2024)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 1000 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.8〜1.7 mV 下がります。",
+        "逆回復: trr の typ 1.8 µs (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay S1A〜S1M データシート (Document Number 88711, Revision 07-May-2024)"
+      }
+    },
+    "ratings": {
+      "v_max": 1000.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 85.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.1 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 1000 V、25 ℃ (125 ℃ では 50 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "1.8 µs (代表)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "30 ℃/W",
+          "condition": "接合部からリードまで (代表)"
+        },
+        {
+          "name": "捺印",
+          "value": "SM"
+        }
+      ]
+    },
+    "glyph": "diode"
+  }
+]

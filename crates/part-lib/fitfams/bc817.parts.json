@@ -1,0 +1,368 @@
+[
+  {
+    "name": "BC817-16",
+    "category": "トランジスタ",
+    "description": "NPN トランジスタ 45 V 500 mA、hFE 100〜250 (SOT-23、ピン1=B 2=E 3=C)。BC337 の面実装版。リレー・小さいモーター・LED のスイッチに。BC807 が相手 (コンプリメンタリ)。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bc817-16lt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "BC817-16",
+      "text": ".model BC817-16 NPN(IS=4.015e-14 BF=189.9 NF=1.001 VAF=100 IKF=0.4344 ISE=1.327e-129 NE=3.000 BR=10.57 RB=2.181 RE=0.04036 RC=0.2337 CJE=3.451e-11 VJE=1.2 MJE=0.48 CJC=1.319e-11 VJC=0.1 MJC=0.23 TF=1.592e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BC817-16L・-25L・-40L データシート (BC817-16LT1/D Rev. 19, 2026-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 1 (hFE の電流による変化)・図 2〜4 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 100〜250 (100 mA、1 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 8 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 100 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BC817-16L・-25L・-40L データシート (BC817-16LT1/D Rev. 19, 2026-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 45.0,
+      "i_max": 0.5,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "100〜250",
+          "condition": "IC = 100 mA、VCE = 1 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "50 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "0.7 V (最大)",
+          "condition": "IC = 500 mA、IB = 50 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "6A"
+        }
+      ]
+    },
+    "glyph": "npn"
+  },
+  {
+    "name": "BC817-25",
+    "category": "トランジスタ",
+    "description": "NPN トランジスタ 45 V 500 mA、hFE 160〜400 (SOT-23、ピン1=B 2=E 3=C)。BC337 の面実装版。リレー・小さいモーター・LED のスイッチに。BC807 が相手 (コンプリメンタリ)。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bc817-16lt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "BC817-25",
+      "text": ".model BC817-25 NPN(IS=8.721e-14 BF=266.8 NF=1.008 VAF=100 IKF=0.6469 ISE=2.582e-20 NE=1.674 BR=23.79 RB=1.794 RE=0.05231 RC=0.1856 CJE=3.451e-11 VJE=1.2 MJE=0.48 CJC=1.319e-11 VJC=0.1 MJC=0.23 TF=1.592e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BC817-16L・-25L・-40L データシート (BC817-16LT1/D Rev. 19, 2026-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 9 (hFE の電流による変化)・図 10〜12 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 160〜400 (100 mA、1 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 16 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 100 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BC817-16L・-25L・-40L データシート (BC817-16LT1/D Rev. 19, 2026-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 45.0,
+      "i_max": 0.5,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "160〜400",
+          "condition": "IC = 100 mA、VCE = 1 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "50 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "0.7 V (最大)",
+          "condition": "IC = 500 mA、IB = 50 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "6B"
+        }
+      ]
+    },
+    "glyph": "npn"
+  },
+  {
+    "name": "BC817-40",
+    "category": "トランジスタ",
+    "description": "NPN トランジスタ 45 V 500 mA、hFE 250〜600 (SOT-23、ピン1=B 2=E 3=C)。BC337 の面実装版。リレー・小さいモーター・LED のスイッチに。BC807 が相手 (コンプリメンタリ)。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bc817-16lt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "BC817-40",
+      "text": ".model BC817-40 NPN(IS=1.637e-13 BF=588.6 NF=1.004 VAF=100 IKF=0.3093 ISE=1.161e-14 NE=1.235 BR=50 RB=2.695 RE=0.0151 RC=0.1715 CJE=3.451e-11 VJE=1.2 MJE=0.48 CJC=1.319e-11 VJC=0.1 MJC=0.23 TF=1.592e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BC817-16L・-25L・-40L データシート (BC817-16LT1/D Rev. 19, 2026-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 17 (hFE の電流による変化)・図 18〜20 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 250〜600 (100 mA、1 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 24 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 100 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BC817-16L・-25L・-40L データシート (BC817-16LT1/D Rev. 19, 2026-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 45.0,
+      "i_max": 0.5,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "250〜600",
+          "condition": "IC = 100 mA、VCE = 1 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "50 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "0.7 V (最大)",
+          "condition": "IC = 500 mA、IB = 50 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "6C"
+        }
+      ]
+    },
+    "glyph": "npn"
+  }
+]

@@ -1,0 +1,1548 @@
+[
+  {
+    "name": "MMBT2222A",
+    "category": "トランジスタ",
+    "description": "NPN トランジスタ 40 V 600 mA (SOT-23、ピン1=B 2=E 3=C)。2N2222A・PN2222A の面実装版。リレー・LED・小さいモーターのスイッチの定番。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbt2222lt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "MMBT2222A",
+      "text": ".model MMBT2222A NPN(IS=4.059e-14 BF=1148 NF=1.031 VAF=70 IKF=0.2396 ISE=3.573e-14 NE=1.304 BR=25.17 RB=1.893 RE=0.1354 RC=0.2888 CJE=2.507e-11 VJE=0.4 MJE=0.29 CJC=1.291e-11 VJC=0.1 MJC=0.26 TF=5.305e-10)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MMBT2222AL データシート (MMBT2222LT1/D Rev. 13, 2026-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 3 (hFE の電流による変化)・図 11〜13 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 100〜300 (150 mA、10 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 9 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 300 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 70 V は、hoe (5〜35 µmho、1 mA) の中ほどから。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MMBT2222AL データシート (MMBT2222LT1/D Rev. 13, 2026-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 40.0,
+      "i_max": 0.6,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "100〜300",
+          "condition": "IC = 150 mA、VCE = 10 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "75 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "0.3 V (最大)",
+          "condition": "IC = 150 mA、IB = 15 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        }
+      ]
+    },
+    "glyph": "npn"
+  },
+  {
+    "name": "MMBT2907A",
+    "category": "トランジスタ",
+    "description": "PNP トランジスタ −60 V −600 mA (SOT-23、ピン1=B 2=E 3=C)。2N2907A の面実装版で、MMBT2222A の相手。電源側のスイッチに。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbt2907alt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "MMBT2907A",
+      "text": ".model MMBT2907A PNP(IS=1.036e-13 BF=497 NF=1.048 VAF=100 IKF=0.4339 ISE=9.394e-15 NE=1.200 BR=9.802 RB=0.2496 RE=0.2246 RC=0.6427 CJE=2.838e-11 VJE=0.3 MJE=0.28 CJC=2.506e-11 VJC=0.1 MJC=0.33 TF=7.958e-10)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MMBT2907AL データシート (MMBT2907ALT1/D Rev. 17, 2026-11)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 3 (hFE の電流による変化)・図 11〜13 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 100〜300 (150 mA、10 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 9 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 200 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MMBT2907AL データシート (MMBT2907ALT1/D Rev. 17, 2026-11)"
+      }
+    },
+    "ratings": {
+      "v_max": 60.0,
+      "i_max": 0.6,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "100〜300",
+          "condition": "IC = −150 mA、VCE = −10 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "−60 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.4 V (最大)",
+          "condition": "IC = −150 mA、IB = −15 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "2F"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  },
+  {
+    "name": "MMBT4401",
+    "category": "トランジスタ",
+    "description": "NPN トランジスタ 40 V 600 mA (SOT-23、ピン1=B 2=E 3=C)。2N4401 の面実装版。スイッチ・増幅に。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbt4401lt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "MMBT4401",
+      "text": ".model MMBT4401 NPN(IS=4.495e-14 BF=524.2 NF=1.019 VAF=170 IKF=0.1459 ISE=2.524e-09 NE=3.000 BR=9.234 RB=3.405 RE=0.001356 RC=0.3259 CJE=1.978e-11 VJE=0.8 MJE=0.36 CJC=8.128e-12 VJC=0.1 MJC=0.29 TF=6.366e-10)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MMBT4401L データシート (MMBT4401LT1/D Rev. 13, 2026-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 13 (hFE の電流による変化)・図 15・17・18 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 100〜300 (150 mA、1 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 19・20 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 250 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 170 V は、hoe (1〜30 µmho、1 mA) の中ほどから。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MMBT4401L データシート (MMBT4401LT1/D Rev. 13, 2026-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 40.0,
+      "i_max": 0.6,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "100〜300",
+          "condition": "IC = 150 mA、VCE = 1 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "60 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "0.4 V (最大)",
+          "condition": "IC = 150 mA、IB = 15 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        }
+      ]
+    },
+    "glyph": "npn"
+  },
+  {
+    "name": "MMBT4403",
+    "category": "トランジスタ",
+    "description": "PNP トランジスタ −40 V −600 mA (SOT-23、ピン1=B 2=E 3=C)。2N4403 の面実装版で、MMBT4401 の相手。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbt4403lt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "MMBT4403",
+      "text": ".model MMBT4403 PNP(IS=2.752e-13 BF=336.9 NF=1.034 VAF=90 IKF=0.3524 ISE=1.066e-14 NE=1.200 BR=21.68 RB=2.233 RE=0.08219 RC=0.2613 CJE=3.488e-11 VJE=1.2 MJE=0.51 CJC=1.514e-11 VJC=0.1 MJC=0.28 TF=7.958e-10)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MMBT4403L データシート (MMBT4403LT1/D Rev. 15, 2026-11)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 12 (hFE の電流による変化)・図 14・16・17 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 100〜300 (150 mA、2 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 18・19 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 200 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 90 V は、hoe (1〜100 µmho、1 mA) の中ほどから。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MMBT4403L データシート (MMBT4403LT1/D Rev. 15, 2026-11)"
+      }
+    },
+    "ratings": {
+      "v_max": 40.0,
+      "i_max": 0.6,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "100〜300",
+          "condition": "IC = −150 mA、VCE = −2 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "−40 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.4 V (最大)",
+          "condition": "IC = −150 mA、IB = −15 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  },
+  {
+    "name": "MMBT5550",
+    "category": "トランジスタ",
+    "description": "耐圧の高い NPN トランジスタ 140 V 600 mA (SOT-23、ピン1=B 2=E 3=C)。2N5550 の面実装版。高い電圧の信号・ニキシー管や表示の駆動に。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbt5550lt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "MMBT5550",
+      "text": ".model MMBT5550 NPN(IS=1.219e-14 BF=182.2 NF=1.000 VAF=100 IKF=0.05548 ISE=2.16e-10 NE=2.999 BR=1.032 RB=10.19 RE=0.06979 RC=0.723 CJE=1.758e-11 VJE=1.2 MJE=0.52 CJC=9.4e-12 VJC=0.1 MJC=0.28)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MMBT5550L・MMBT5551L データシート (MMBT5550LT1/D Rev. 15, 2026-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 1 (hFE の電流による変化)・図 4〜6 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 60〜250 (10 mA、5 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 8 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: データシートに fT が無いので、蓄積の時間 TF は入れていません (速いスイッチングや高い周波数では、実物より速く出ます)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MMBT5550L・MMBT5551L データシート (MMBT5550LT1/D Rev. 15, 2026-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 140.0,
+      "i_max": 0.6,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "60〜250",
+          "condition": "IC = 10 mA、VCE = 5 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "160 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "0.15 V (最大)",
+          "condition": "IC = 10 mA、IB = 1 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        }
+      ]
+    },
+    "glyph": "npn"
+  },
+  {
+    "name": "MMBT5551",
+    "category": "トランジスタ",
+    "description": "耐圧の高い NPN トランジスタ 160 V 600 mA (SOT-23、ピン1=B 2=E 3=C)。2N5551 の面実装版。高い電圧の信号・ニキシー管や表示の駆動に。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbt5550lt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "MMBT5551",
+      "text": ".model MMBT5551 NPN(IS=1.219e-14 BF=182.2 NF=1.000 VAF=100 IKF=0.05548 ISE=2.16e-10 NE=2.999 BR=1.032 RB=10.19 RE=0.06979 RC=0.723 CJE=1.758e-11 VJE=1.2 MJE=0.52 CJC=9.4e-12 VJC=0.1 MJC=0.28)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MMBT5550L・MMBT5551L データシート (MMBT5550LT1/D Rev. 15, 2026-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 1 (hFE の電流による変化)・図 4〜6 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 80〜250 (10 mA、5 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 8 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: データシートに fT が無いので、蓄積の時間 TF は入れていません (速いスイッチングや高い周波数では、実物より速く出ます)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MMBT5550L・MMBT5551L データシート (MMBT5550LT1/D Rev. 15, 2026-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 160.0,
+      "i_max": 0.6,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "80〜250",
+          "condition": "IC = 10 mA、VCE = 5 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "180 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "0.15 V (最大)",
+          "condition": "IC = 10 mA、IB = 1 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        }
+      ]
+    },
+    "glyph": "npn"
+  },
+  {
+    "name": "MMBT5401",
+    "category": "トランジスタ",
+    "description": "耐圧の高い PNP トランジスタ −150 V −500 mA (SOT-23、ピン1=B 2=E 3=C)。2N5401 の面実装版で、MMBT5551 の相手。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbt5401lt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "MMBT5401",
+      "text": ".model MMBT5401 PNP(IS=8.817e-14 BF=116.3 NF=1.056 VAF=100 IKF=8 ISE=3.047e-12 NE=1.724 BR=6.576 RB=7.139 RE=0 RC=0.5216 CJE=6.167e-11 VJE=0.8 MJE=0.44 CJC=2.895e-11 VJC=1.2 MJC=0.66 TF=1.592e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MMBT5401L データシート (MMBT5401LT1/D Rev. 16, 2026-11)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 1 (hFE の電流による変化)・図 4〜6 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 60〜240 (10 mA、5 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 9 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 100 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MMBT5401L データシート (MMBT5401LT1/D Rev. 16, 2026-11)"
+      }
+    },
+    "ratings": {
+      "v_max": 150.0,
+      "i_max": 0.5,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "60〜240",
+          "condition": "IC = −10 mA、VCE = −5 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "−160 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.2 V (最大)",
+          "condition": "IC = −10 mA、IB = −1 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  },
+  {
+    "name": "MMBTA05",
+    "category": "トランジスタ",
+    "description": "NPN トランジスタ 60 V 500 mA (SOT-23、ピン1=B 2=E 3=C)。MPSA05 の面実装版。24 V のリレーやソレノイドのスイッチに。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbta05lt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "MMBTA05",
+      "text": ".model MMBTA05 NPN(IS=1.749e-13 BF=249.5 NF=1.023 VAF=100 IKF=0.1828 ISE=2.516e-24 NE=1.444 BR=31.65 RB=0.9946 RE=0.1373 RC=0.102 CJE=7.285e-11 VJE=0.8 MJE=0.37 CJC=9.755e-12 VJC=0.3 MJC=0.34 TF=1.592e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MMBTA05L・MMBTA06L データシート (MMBTA05LT1/D Rev. 12, 2026-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 5 (hFE の電流による変化)・図 6〜8 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 100 以上 (10 mA・100 mA、1 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 3 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 100 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MMBTA05L・MMBTA06L データシート (MMBTA05LT1/D Rev. 12, 2026-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 60.0,
+      "i_max": 0.5,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "100 以上",
+          "condition": "IC = 100 mA、VCE = 1 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "60 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "0.25 V (最大)",
+          "condition": "IC = 100 mA、IB = 10 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "1H"
+        }
+      ]
+    },
+    "glyph": "npn"
+  },
+  {
+    "name": "MMBTA06",
+    "category": "トランジスタ",
+    "description": "NPN トランジスタ 80 V 500 mA (SOT-23、ピン1=B 2=E 3=C)。MPSA06 の面実装版。24 V のリレーやソレノイドのスイッチに。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbta05lt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "MMBTA06",
+      "text": ".model MMBTA06 NPN(IS=1.749e-13 BF=249.5 NF=1.023 VAF=100 IKF=0.1828 ISE=2.516e-24 NE=1.444 BR=31.65 RB=0.9946 RE=0.1373 RC=0.102 CJE=7.285e-11 VJE=0.8 MJE=0.37 CJC=9.755e-12 VJC=0.3 MJC=0.34 TF=1.592e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MMBTA05L・MMBTA06L データシート (MMBTA05LT1/D Rev. 12, 2026-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 5 (hFE の電流による変化)・図 6〜8 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 100 以上 (10 mA・100 mA、1 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 3 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 100 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MMBTA05L・MMBTA06L データシート (MMBTA05LT1/D Rev. 12, 2026-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 80.0,
+      "i_max": 0.5,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "100 以上",
+          "condition": "IC = 100 mA、VCE = 1 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "80 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "0.25 V (最大)",
+          "condition": "IC = 100 mA、IB = 10 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "1GM"
+        }
+      ]
+    },
+    "glyph": "npn"
+  },
+  {
+    "name": "MMBTA55",
+    "category": "トランジスタ",
+    "description": "PNP トランジスタ −60 V −500 mA (SOT-23、ピン1=B 2=E 3=C)。MPSA55 の面実装版で、MMBTA05 の相手。24 V の電源側のスイッチに。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbta55lt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "MMBTA55",
+      "text": ".model MMBTA55 PNP(IS=5.078e-14 BF=253.2 NF=1.008 VAF=100 IKF=0.2989 ISE=5.987e-15 NE=1.200 BR=8.456 RB=1.106 RE=0.1339 RC=0.187 CJE=1.083e-10 VJE=0.5 MJE=0.36 CJC=5.574e-11 VJC=0.1 MJC=0.31 TF=3.183e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MMBTA55L・MMBTA56L データシート (MMBTA55LT1/D Rev. 11, 2026-11)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 5 (hFE の電流による変化)・図 6〜8 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 100 以上 (10 mA・100 mA、1 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 3 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 50 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MMBTA55L・MMBTA56L データシート (MMBTA55LT1/D Rev. 11, 2026-11)"
+      }
+    },
+    "ratings": {
+      "v_max": 60.0,
+      "i_max": 0.5,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "100 以上",
+          "condition": "IC = −100 mA、VCE = −1 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "−60 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.25 V (最大)",
+          "condition": "IC = −100 mA、IB = −10 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  },
+  {
+    "name": "MMBTA56",
+    "category": "トランジスタ",
+    "description": "PNP トランジスタ −80 V −500 mA (SOT-23、ピン1=B 2=E 3=C)。MPSA56 の面実装版で、MMBTA06 の相手。24 V の電源側のスイッチに。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbta55lt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "MMBTA56",
+      "text": ".model MMBTA56 PNP(IS=5.078e-14 BF=253.2 NF=1.008 VAF=100 IKF=0.2989 ISE=5.987e-15 NE=1.200 BR=8.456 RB=1.106 RE=0.1339 RC=0.187 CJE=1.083e-10 VJE=0.5 MJE=0.36 CJC=5.574e-11 VJC=0.1 MJC=0.31 TF=3.183e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MMBTA55L・MMBTA56L データシート (MMBTA55LT1/D Rev. 11, 2026-11)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 5 (hFE の電流による変化)・図 6〜8 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 100 以上 (10 mA・100 mA、1 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 3 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 50 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MMBTA55L・MMBTA56L データシート (MMBTA55LT1/D Rev. 11, 2026-11)"
+      }
+    },
+    "ratings": {
+      "v_max": 80.0,
+      "i_max": 0.5,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "100 以上",
+          "condition": "IC = −100 mA、VCE = −1 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "−80 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.25 V (最大)",
+          "condition": "IC = −100 mA、IB = −10 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  },
+  {
+    "name": "MMBTA42",
+    "category": "トランジスタ",
+    "description": "高耐圧の NPN トランジスタ 300 V 500 mA (SOT-23、ピン1=B 2=E 3=C)。MPSA42 の面実装版。整流したあとの高い電圧・ニキシー管・高圧の信号に。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbta42lt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "MMBTA42",
+      "text": ".model MMBTA42 NPN(IS=1.621e-14 BF=91.57 NF=1.000 VAF=100 IKF=1.219 ISE=8.784e-134 NE=1.378 BR=0.5 RB=9 RE=0.3404 RC=5.421 CJE=4.11e-11 VJE=0.9 MJE=0.32 CJC=5.907e-12 VJC=0.3 MJC=0.31 TF=3.183e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MMBTA42L・MMBTA43L データシート (MMBTA42LT1/D Rev. 15, 2026-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 1 (hFE の電流による変化)・図 2〜4 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 40 以上 (10 mA、10 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 6 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 50 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MMBTA42L・MMBTA43L データシート (MMBTA42LT1/D Rev. 15, 2026-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 300.0,
+      "i_max": 0.5,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "40 以上",
+          "condition": "IC = 10 mA、VCE = 10 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "300 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "0.5 V (最大)",
+          "condition": "IC = 20 mA、IB = 2 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        }
+      ]
+    },
+    "glyph": "npn"
+  },
+  {
+    "name": "MMBTA43",
+    "category": "トランジスタ",
+    "description": "高耐圧の NPN トランジスタ 200 V 500 mA (SOT-23、ピン1=B 2=E 3=C)。MPSA43 の面実装版。整流したあとの高い電圧・ニキシー管・高圧の信号に。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mmbta42lt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "MMBTA43",
+      "text": ".model MMBTA43 NPN(IS=1.621e-14 BF=91.57 NF=1.000 VAF=100 IKF=1.219 ISE=8.784e-134 NE=1.378 BR=0.5 RB=9 RE=0.3404 RC=5.421 CJE=4.11e-11 VJE=0.9 MJE=0.32 CJC=5.907e-12 VJC=0.3 MJC=0.31 TF=3.183e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MMBTA42L・MMBTA43L データシート (MMBTA42LT1/D Rev. 15, 2026-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 1 (hFE の電流による変化)・図 2〜4 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 40 以上 (10 mA、10 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "容量: 図 6 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 50 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MMBTA42L・MMBTA43L データシート (MMBTA42LT1/D Rev. 15, 2026-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 200.0,
+      "i_max": 0.5,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "40 以上",
+          "condition": "IC = 10 mA、VCE = 10 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "200 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "0.5 V (最大)",
+          "condition": "IC = 20 mA、IB = 2 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        }
+      ]
+    },
+    "glyph": "npn"
+  }
+]

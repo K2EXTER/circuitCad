@@ -1,0 +1,251 @@
+//! Series whose parts each have a fitted model (`fit::fit`): the surface-mount zeners, rectifiers, switching diodes, bridges, small
+//! signal transistors and MOSFETs the shops sell most. One file per data sheet in `fitfams/`: `<name>.fam.json` holds what was read
+//! off it, `<name>.parts.json` the finished parts made from that.
+//!
+//! The readings: `family` (one row of the parts list with a drum, see `drumfam`; left out for parts that are rows of their own),
+//! `base` (`fit`: a fit file's fields, `part`: the part's file without its name and model) and `variants` (one per part number: `key`
+//! and `label` for the drum, `vars` for `${NAME}` in the base's texts, and the `fit` / `part` fields it changes). `wrap` puts a fitted
+//! diode into a two-diode package (`Wrap`).
+//!
+//! Fitting a transistor takes seconds in a debug build, so the parts are not fitted when the library is read: the ignored test
+//! `write_fitted_families` fits every variant and writes the parts and `docs/models/fitted_families.md`; a test keeps the two in step
+//! (each model card is still the one its readings give).
+
+use crate::PartDef;
+use crate::drumfam::{Family, Member};
+use crate::fit;
+use serde::Deserialize;
+use serde_json::{Value, json};
+use std::sync::OnceLock;
+
+/// The family's row in the parts list (`drumfam::Family` without its members).
+#[derive(Clone, Debug, Deserialize)]
+pub struct Head {
+    pub maker: String,
+    pub series: String,
+    pub kind: String,
+    pub size: String,
+    pub default: String,
+    pub drum: String,
+    pub drum_tip: String,
+    pub range: String,
+    pub search: String,
+}
+
+/// How a two-diode SOT-23 connects its diodes (pins 1, 2, 3).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Wrap {
+    /// 1 → 3 → 2 (BAV99).
+    Series,
+    /// 1 → 3 and 2 → 3 (BAV70).
+    CommonCathode,
+    /// 3 → 1 and 3 → 2 (BAW56).
+    CommonAnode,
+}
+
+impl Wrap {
+    fn diodes(self) -> [(&'static str, &'static str); 2] {
+        match self {
+            Wrap::Series => [("p1", "p3"), ("p3", "p2")],
+            Wrap::CommonCathode => [("p1", "p3"), ("p2", "p3")],
+            Wrap::CommonAnode => [("p3", "p1"), ("p3", "p2")],
+        }
+    }
+    fn says(self) -> &'static str {
+        match self {
+            Wrap::Series => "2 個のダイオードの直列 (ピン 1 → 3 → 2)",
+            Wrap::CommonCathode => "カソードが共通の 2 個 (ピン 1・2 から 3 へ)",
+            Wrap::CommonAnode => "アノードが共通の 2 個 (ピン 3 から 1・2 へ)",
+        }
+    }
+}
+
+/// One variant, the base and its own fields put together.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Variant {
+    #[serde(default)]
+    pub key: f64,
+    #[serde(default)]
+    pub label: String,
+    #[serde(default)]
+    pub wrap: Option<Wrap>,
+    pub fit: Value,
+    pub part: Value,
+}
+
+/// (file name, readings, finished parts)
+const FILES: &[(&str, &str, &str)] = &[
+    ("bzt52c", include_str!("../fitfams/bzt52c.fam.json"), include_str!("../fitfams/bzt52c.parts.json")),
+    ("rectifiers_s1", include_str!("../fitfams/rectifiers_s1.fam.json"), include_str!("../fitfams/rectifiers_s1.parts.json")),
+    ("rectifiers_us1", include_str!("../fitfams/rectifiers_us1.fam.json"), include_str!("../fitfams/rectifiers_us1.parts.json")),
+    ("rectifiers_es1", include_str!("../fitfams/rectifiers_es1.fam.json"), include_str!("../fitfams/rectifiers_es1.parts.json")),
+    ("bridges_mbs", include_str!("../fitfams/bridges_mbs.fam.json"), include_str!("../fitfams/bridges_mbs.parts.json")),
+    ("switching", include_str!("../fitfams/switching.fam.json"), include_str!("../fitfams/switching.parts.json")),
+    ("bas19", include_str!("../fitfams/bas19.fam.json"), include_str!("../fitfams/bas19.parts.json")),
+    ("bc846", include_str!("../fitfams/bc846.fam.json"), include_str!("../fitfams/bc846.parts.json")),
+    ("bc856", include_str!("../fitfams/bc856.fam.json"), include_str!("../fitfams/bc856.parts.json")),
+    ("bc817", include_str!("../fitfams/bc817.fam.json"), include_str!("../fitfams/bc817.parts.json")),
+    ("bc807", include_str!("../fitfams/bc807.fam.json"), include_str!("../fitfams/bc807.parts.json")),
+    ("transistors", include_str!("../fitfams/transistors.fam.json"), include_str!("../fitfams/transistors.parts.json")),
+    ("mosfets", include_str!("../fitfams/mosfets.fam.json"), include_str!("../fitfams/mosfets.parts.json")),
+];
+
+/// The variants of a readings file, and its family's row.
+pub fn read(text: &str) -> Result<(Option<Head>, Vec<Variant>), String> {
+    let v: Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
+    let head = v.get("family").map(|f| serde_json::from_value(f.clone())).transpose().map_err(|e| format!("family: {e}"))?;
+    let variants = fit::family_specs(&v)?.into_iter().map(|s| serde_json::from_value(s).map_err(|e| e.to_string())).collect::<Result<_, _>>()?;
+    Ok((head, variants))
+}
+
+/// The model fitted to a variant's readings, its card put into the two-diode package when it is one.
+pub fn fitted(v: &Variant) -> Result<fit::Fitted, String> {
+    let name = v.fit["name"].as_str().unwrap_or("?").to_string();
+    let mut spec = v.fit.clone();
+    spec["part"] = json!(name);
+    let spec: fit::Spec = serde_json::from_value(spec).map_err(|e| format!("{name}: {e}"))?;
+    let mut f = fit::fit(&spec).map_err(|e| format!("{name}: {e}"))?;
+    for l in &mut f.limits {
+        // the comparison of these parts is in one table of its own
+        for old in ["docs/models/diodes.md", "docs/models/transistors.md"] {
+            *l = l.replace(old, "docs/models/fitted_families.md");
+        }
+    }
+    if let Some(w) = v.wrap {
+        let card = f.text.replacen(&format!(".model {} ", crate::diode::model_name(&name)), ".model DE ", 1);
+        let [(a, b), (c, d)] = w.diodes();
+        f.text = format!(".subckt {name} p1 p2 p3\nD1 {a} {b} DE\nD2 {c} {d} DE\n{card}\n.ends {name}");
+        f.limits.insert(1, format!("中は{}です。データシートの値は 1 個あたりで、2 個は同じモデル (個体差なし、互いの熱も入りません)。", w.says()));
+    }
+    Ok(f)
+}
+
+/// The finished part of a variant.
+pub fn make(v: &Variant) -> Result<PartDef, String> {
+    let f = fitted(v)?;
+    let mut p = v.part.clone();
+    p["name"] = v.fit["name"].clone();
+    p["datasheet"] = json!(f.url);
+    p["sim"]["name"] = v.fit["name"].clone();
+    // a MOSFET without a body diode or tempcos is a bare `.model` card, not a subcircuit
+    if f.text.starts_with(".model") {
+        p["sim"]["kind"] = json!("model");
+    }
+    p["sim"]["text"] = json!(f.text);
+    p["sim"]["limits"] = json!(f.limits);
+    p["sim"]["origin"] = json!({"kind": "equivalent", "source": f.source});
+    serde_json::from_value(p).map_err(|e| format!("{}: {e}", f.part))
+}
+
+/// Every part of the bundled files (read once).
+pub fn bundled_parts() -> &'static [PartDef] {
+    static PARTS: OnceLock<Vec<PartDef>> = OnceLock::new();
+    PARTS.get_or_init(|| FILES.iter().filter_map(|(_, _, parts)| serde_json::from_str::<Vec<PartDef>>(parts).ok()).flatten().collect())
+}
+
+/// The files with a family as rows of the parts list.
+pub fn families() -> Vec<Family> {
+    FILES
+        .iter()
+        .filter_map(|(_, text, _)| {
+            let (head, variants) = read(text).ok()?;
+            let h = head?;
+            let members = variants
+                .iter()
+                .map(|v| {
+                    let name = v.fit["name"].as_str().unwrap_or_default().to_string();
+                    (Member { name: name.clone(), key: v.key, label: v.label.clone() }, name)
+                })
+                .collect();
+            let (members, _) = crate::drumfam::order(members);
+            // made once (`drumfam::families`), so what the drum's fixed texts leak is their own length
+            let fixed = |s: String| -> &'static str { Box::leak(s.into_boxed_str()) };
+            Some(Family { maker: h.maker, series: h.series, kind: h.kind, size: h.size, default: h.default, members, drum: fixed(h.drum), drum_tip: fixed(h.drum_tip), range: h.range, search: fixed(h.search) })
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    fn dir() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+    }
+
+    fn all() -> Vec<(&'static str, Variant)> {
+        FILES.iter().flat_map(|(n, t, _)| read(t).unwrap_or_else(|e| panic!("{n}: {e}")).1.into_iter().map(move |v| (*n, v))).collect()
+    }
+
+    /// Fits every variant, writes the parts and the table of how far each model is from its readings.
+    #[test]
+    #[ignore = "writes crates/part-lib/fitfams/*.parts.json and docs/models/fitted_families.md"]
+    fn write_fitted_families() {
+        let mut md = String::from("# データシートごとに当てはめたシリーズの部品 (`part-lib/fitfam.rs`)\n\n`cargo test --release -p part-lib write_fitted_families -- --ignored` が書く。読みは `crates/part-lib/fitfams/*.fam.json`。ずれは、読んだ点に対するモデルの差の最大 (電圧は mV、ほかは %)。「比べるだけ」の値 (当てはめに使わない) は入れていない。\n");
+        for (name, text, _) in FILES {
+            let (_, variants) = read(text).unwrap();
+            let made: Vec<(PartDef, fit::Fitted)> = std::thread::scope(|s| {
+                let hs: Vec<_> = variants.iter().map(|v| s.spawn(move || (make(v).unwrap(), fitted(v).unwrap()))).collect();
+                hs.into_iter().map(|h| h.join().unwrap()).collect()
+            });
+            let parts: Vec<&PartDef> = made.iter().map(|m| &m.0).collect();
+            std::fs::write(dir().join("fitfams").join(format!("{name}.parts.json")), serde_json::to_string_pretty(&parts).unwrap() + "\n").unwrap();
+            md += &format!("\n## {name}\n\n出典: {}\n\n| 部品 | ずれの最大 |\n|---|---|\n", made[0].1.source);
+            for (p, f) in &made {
+                md += &format!("| {} | {} |\n", p.name, worst(f));
+                for n in &f.notes {
+                    println!("{}: {n}", p.name);
+                }
+            }
+        }
+        std::fs::write(dir().join("../../docs/models/fitted_families.md"), md).unwrap();
+    }
+
+    /// "VF 6 mV・CJ 3 %": per item, the largest distance from its readings.
+    fn worst(f: &fit::Fitted) -> String {
+        let mut items: Vec<(&str, f64, bool)> = vec![];
+        for r in f.rows.iter().filter(|r| !r.compare_only) {
+            let volt = r.unit == "V" && r.item != "VZ";
+            let e = if volt { (r.model - r.datasheet).abs() * 1e3 } else { r.error_pct().abs() };
+            match items.iter_mut().find(|i| i.0 == r.item) {
+                Some(i) => i.1 = i.1.max(e),
+                None => items.push((&r.item, e, volt)),
+            }
+        }
+        items.iter().map(|(n, e, v)| format!("{n} {e:.1} {}", if *v { "mV" } else { "%" })).collect::<Vec<_>>().join("・")
+    }
+
+    /// The parts on file are the variants' (names, order, the fields the readings file gives), valid, and in the library once.
+    #[test]
+    fn the_parts_on_file_are_the_readings_files() {
+        for (name, text, parts) in FILES {
+            let parts: Vec<PartDef> = serde_json::from_str(parts).unwrap_or_else(|e| panic!("{name}: {e}"));
+            let (_, variants) = read(text).unwrap();
+            assert_eq!(parts.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), variants.iter().map(|v| v.fit["name"].as_str().unwrap()).collect::<Vec<_>>(), "{name}");
+            for (p, v) in parts.iter().zip(&variants) {
+                assert!(!p.has_errors(), "{}: {:?}", p.name, p.validate());
+                assert!(p.footprint().unwrap().tight_pads().is_empty(), "{}", p.name);
+                assert_eq!(p.description, v.part["description"].as_str().unwrap(), "{}: write_fitted_families was not run", p.name);
+                assert!(p.sim.as_ref().is_some_and(|s| s.text.contains(".model") && s.origin.is_some()), "{}", p.name);
+            }
+        }
+        let names: std::collections::HashSet<&str> = bundled_parts().iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names.len(), bundled_parts().len());
+        assert!(crate::EXAMPLES.iter().all(|(k, _)| !names.contains(k.split('_').next().unwrap())), "a part is a bundled file too");
+    }
+
+    /// The model cards on file are what the readings give. The transistors' search is slow in a debug build: two of them stand for the rest.
+    #[test]
+    fn the_models_on_file_are_the_fits_of_the_readings() {
+        for (_, v) in all() {
+            let name = v.fit["name"].as_str().unwrap();
+            if v.fit["kind"] == "bjt" {
+                continue;
+            }
+            let p = bundled_parts().iter().find(|p| p.name == name).unwrap();
+            assert_eq!(p.sim.as_ref().unwrap().text, fitted(&v).unwrap().text, "{name}: write_fitted_families was not run");
+        }
+    }
+}

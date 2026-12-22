@@ -1,0 +1,225 @@
+{
+  "family": {
+    "maker": "Diodes Inc.",
+    "series": "US1A〜US1M",
+    "kind": "超高速の整流ダイオード (1 A)",
+    "size": "SMA",
+    "default": "US1M",
+    "drum": "逆電圧 VRRM (逆回復 trr)",
+    "drum_tip": "VRRM は逆向きにかけてよい電圧の最大。回路の最大の電圧 (交流なら実効値の 1.41 倍 + 余裕) の 1.5〜2 倍ほどのものを選びます。迷ったら、いちばん高いものでも普通は困りません。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "VRRM (50〜1000 V)",
+    "search": "高速 整流 ダイオード ファストリカバリ FRD UF4007 の面実装 US1M スナバ フライバック"
+  },
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-22",
+      "source": "Diodes Inc. US1A〜US1M データシート (DS16008 Rev. 11-2, 2014-12)",
+      "url": "https://www.diodes.com/assets/Datasheets/ds16008.pdf",
+      "is_max": 4e-06,
+      "breakdown": {"note": "降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM ${V} V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)"},
+      "remarks": [
+        "forward: Fig. 2, the three curves (ds trace, rows)",
+        "US1A to US1D: the typical curve is above the table's maximum VF at 1 A (1.10 V against 1.0 V); the curve is used"
+      ]
+    },
+    "part": {
+      "category": "整流ダイオード",
+      "description": "面実装の超高速整流ダイオード ${V} V 1 A、逆回復 ${T} ns (SMA、帯の側がカソード K)。UF4001〜UF4007 の面実装版。スイッチング電源の高い電圧の側・スナバ・コイルの還流に。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+      "prefix": "D",
+      "footprint_name": "D_SMA",
+      "height": 2.29,
+      "glyph": "diode",
+      "pins": [{"number": "1", "name": "K", "side": "right"}, {"number": "2", "name": "A", "side": "left"}],
+      "package": {"type": "chip2", "pitch": 4.0, "pad_len": 1.8, "pad_width": 2.0},
+      "sim": {"kind": "model", "element": "D", "pins": ["2", "1"]},
+      "ratings": {"i_max": 1.0, "t_max": 150.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 50,
+      "label": "50 V (trr 50 ns)",
+      "vars": {"V": "50", "T": "50"},
+      "fit": {
+        "name": "US1A",
+        "forward": {
+          "at": "図 2 (順方向の代表特性、25 °C) の US1A〜US1D の曲線 (1 A で 1.10 V。表の最大 1.0 V より高いが、図に合わせた)",
+          "points": [[0.02, 0.6254], [0.1, 0.7562], [0.3, 0.8968], [1.0, 1.1018], [3.0, 1.3535]]
+        },
+        "breakdown": {"v": 50.0, "i": 5e-06},
+        "capacitance": {"at": "表の CT の typ 20 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定", "points": [[4.0, 2e-11]]},
+        "recovery": {"trr": 5.0000000000000004e-08, "if": 0.5, "ir": 1.0, "note": "trr の最大 50 ns (IF = 0.5 A、IR = 1 A、0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 50.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.0 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 50 V、25 ℃ (100 ℃ では 100 µA)"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "30 ℃/W", "condition": "接合部から端子まで"},
+            {"name": "捺印", "value": "US1A"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 100,
+      "label": "100 V (trr 50 ns)",
+      "vars": {"V": "100", "T": "50"},
+      "fit": {
+        "name": "US1B",
+        "forward": {
+          "at": "図 2 (順方向の代表特性、25 °C) の US1A〜US1D の曲線 (1 A で 1.10 V。表の最大 1.0 V より高いが、図に合わせた)",
+          "points": [[0.02, 0.6254], [0.1, 0.7562], [0.3, 0.8968], [1.0, 1.1018], [3.0, 1.3535]]
+        },
+        "breakdown": {"v": 100.0, "i": 5e-06},
+        "capacitance": {"at": "表の CT の typ 20 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定", "points": [[4.0, 2e-11]]},
+        "recovery": {"trr": 5.0000000000000004e-08, "if": 0.5, "ir": 1.0, "note": "trr の最大 50 ns (IF = 0.5 A、IR = 1 A、0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 100.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.0 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 100 V、25 ℃ (100 ℃ では 100 µA)"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "30 ℃/W", "condition": "接合部から端子まで"},
+            {"name": "捺印", "value": "US1B"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 200,
+      "label": "200 V (trr 50 ns)",
+      "vars": {"V": "200", "T": "50"},
+      "fit": {
+        "name": "US1D",
+        "forward": {
+          "at": "図 2 (順方向の代表特性、25 °C) の US1A〜US1D の曲線 (1 A で 1.10 V。表の最大 1.0 V より高いが、図に合わせた)",
+          "points": [[0.02, 0.6254], [0.1, 0.7562], [0.3, 0.8968], [1.0, 1.1018], [3.0, 1.3535]]
+        },
+        "breakdown": {"v": 200.0, "i": 5e-06},
+        "capacitance": {"at": "表の CT の typ 20 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定", "points": [[4.0, 2e-11]]},
+        "recovery": {"trr": 5.0000000000000004e-08, "if": 0.5, "ir": 1.0, "note": "trr の最大 50 ns (IF = 0.5 A、IR = 1 A、0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 200.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.0 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 200 V、25 ℃ (100 ℃ では 100 µA)"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "30 ℃/W", "condition": "接合部から端子まで"},
+            {"name": "捺印", "value": "US1D"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 400,
+      "label": "400 V (trr 50 ns)",
+      "vars": {"V": "400", "T": "50"},
+      "fit": {
+        "name": "US1G",
+        "forward": {"at": "図 2 (順方向の代表特性、25 °C) の US1G の曲線", "points": [[0.02, 0.7206], [0.1, 0.8499], [0.3, 0.9971], [1.0, 1.2407], [3.0, 1.5782]]},
+        "breakdown": {"v": 400.0, "i": 5e-06},
+        "capacitance": {"at": "表の CT の typ 20 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定", "points": [[4.0, 2e-11]]},
+        "recovery": {"trr": 5.0000000000000004e-08, "if": 0.5, "ir": 1.0, "note": "trr の最大 50 ns (IF = 0.5 A、IR = 1 A、0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 400.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.3 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 400 V、25 ℃ (100 ℃ では 100 µA)"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "30 ℃/W", "condition": "接合部から端子まで"},
+            {"name": "捺印", "value": "US1G"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 600,
+      "label": "600 V (trr 75 ns)",
+      "vars": {"V": "600", "T": "75"},
+      "fit": {
+        "name": "US1J",
+        "forward": {"at": "図 2 (順方向の代表特性、25 °C) の US1J〜US1M の曲線", "points": [[0.02, 0.8449], [0.1, 0.9839], [0.3, 1.1331], [1.0, 1.3966], [3.0, 1.8097]]},
+        "breakdown": {"v": 600.0, "i": 5e-06},
+        "capacitance": {"at": "表の CT の typ 10 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定", "points": [[4.0, 1e-11]]},
+        "recovery": {"trr": 7.500000000000001e-08, "if": 0.5, "ir": 1.0, "note": "trr の最大 75 ns (IF = 0.5 A、IR = 1 A、0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 600.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.7 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 600 V、25 ℃ (100 ℃ では 100 µA)"},
+            {"name": "逆回復時間 trr", "value": "75 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "30 ℃/W", "condition": "接合部から端子まで"},
+            {"name": "捺印", "value": "US1J"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 800,
+      "label": "800 V (trr 75 ns)",
+      "vars": {"V": "800", "T": "75"},
+      "fit": {
+        "name": "US1K",
+        "forward": {"at": "図 2 (順方向の代表特性、25 °C) の US1J〜US1M の曲線", "points": [[0.02, 0.8449], [0.1, 0.9839], [0.3, 1.1331], [1.0, 1.3966], [3.0, 1.8097]]},
+        "breakdown": {"v": 800.0, "i": 5e-06},
+        "capacitance": {"at": "表の CT の typ 10 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定", "points": [[4.0, 1e-11]]},
+        "recovery": {"trr": 7.500000000000001e-08, "if": 0.5, "ir": 1.0, "note": "trr の最大 75 ns (IF = 0.5 A、IR = 1 A、0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 800.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.7 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 800 V、25 ℃ (100 ℃ では 100 µA)"},
+            {"name": "逆回復時間 trr", "value": "75 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "30 ℃/W", "condition": "接合部から端子まで"},
+            {"name": "捺印", "value": "US1K"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 1000,
+      "label": "1000 V (trr 75 ns)",
+      "vars": {"V": "1000", "T": "75"},
+      "fit": {
+        "name": "US1M",
+        "forward": {"at": "図 2 (順方向の代表特性、25 °C) の US1J〜US1M の曲線", "points": [[0.02, 0.8449], [0.1, 0.9839], [0.3, 1.1331], [1.0, 1.3966], [3.0, 1.8097]]},
+        "breakdown": {"v": 1000.0, "i": 5e-06},
+        "capacitance": {"at": "表の CT の typ 10 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定", "points": [[4.0, 1e-11]]},
+        "recovery": {"trr": 7.500000000000001e-08, "if": 0.5, "ir": 1.0, "note": "trr の最大 75 ns (IF = 0.5 A、IR = 1 A、0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 1000.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.7 V (最大)", "condition": "IF = 1 A"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 1000 V、25 ℃ (100 ℃ では 100 µA)"},
+            {"name": "逆回復時間 trr", "value": "75 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "30 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJT", "value": "30 ℃/W", "condition": "接合部から端子まで"},
+            {"name": "捺印", "value": "US1M"}
+          ]
+        }
+      }
+    }
+  ]
+}

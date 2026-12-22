@@ -1,0 +1,428 @@
+[
+  {
+    "name": "MB2S",
+    "category": "整流ダイオード",
+    "description": "面実装のブリッジダイオード 200 V 0.5 A (MBS/TO-269AA)。交流 (実効値 140 V まで) を直流にする全波整流が 1 個で済む。本体の印 + − ~ ~ の足に合わせる (ピン 1 = +、2 = −、3・4 = 交流)。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88661/mb2s.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "4",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": 1.27,
+          "y": 3.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.91,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -1.27,
+          "y": 3.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.91,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -1.27,
+          "y": -3.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.91,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": 1.27,
+          "y": -3.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.91,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-269AA_MBS",
+    "height": 2.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MB2S",
+      "text": ".subckt MB2S ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=4.938e-09 N=1.816 RS=0.05721 BV=200 IBV=5e-06 CJO=2.206e-11 VJ=1.2 M=0.33)\n.ends MB2S",
+      "pins": [
+        "4",
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay MB2S・MB4S・MB6S データシート (Document Number 88661, Revision 31-Oct-2025)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 3 (1 素子の順方向の代表特性) の 25 °C を読んだ 5 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (1 素子の接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 200 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます。逆回復のレッスンのサンプルは、自分で TT を足しています)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay MB2S・MB4S・MB6S データシート (Document Number 88661, Revision 31-Oct-2025)"
+      }
+    },
+    "ratings": {
+      "v_max": 200.0,
+      "i_max": 0.5,
+      "t_max": 150.0,
+      "theta_ja": 85.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.0 V (最大)",
+          "condition": "IF = 0.4 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "交流の入力 (実効値)",
+          "value": "140 V (最大)",
+          "condition": "VRMS"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "35 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "出力電流 IF(AV)",
+          "value": "0.5 A",
+          "condition": "ガラスエポキシ基板、1.3 mm 角のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "2"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  },
+  {
+    "name": "MB4S",
+    "category": "整流ダイオード",
+    "description": "面実装のブリッジダイオード 400 V 0.5 A (MBS/TO-269AA)。交流 (実効値 280 V まで) を直流にする全波整流が 1 個で済む。本体の印 + − ~ ~ の足に合わせる (ピン 1 = +、2 = −、3・4 = 交流)。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88661/mb2s.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "4",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": 1.27,
+          "y": 3.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.91,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -1.27,
+          "y": 3.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.91,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -1.27,
+          "y": -3.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.91,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": 1.27,
+          "y": -3.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.91,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-269AA_MBS",
+    "height": 2.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MB4S",
+      "text": ".subckt MB4S ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=4.938e-09 N=1.816 RS=0.05721 BV=400 IBV=5e-06 CJO=2.206e-11 VJ=1.2 M=0.33)\n.ends MB4S",
+      "pins": [
+        "4",
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay MB2S・MB4S・MB6S データシート (Document Number 88661, Revision 31-Oct-2025)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 3 (1 素子の順方向の代表特性) の 25 °C を読んだ 5 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (1 素子の接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 400 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます。逆回復のレッスンのサンプルは、自分で TT を足しています)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay MB2S・MB4S・MB6S データシート (Document Number 88661, Revision 31-Oct-2025)"
+      }
+    },
+    "ratings": {
+      "v_max": 400.0,
+      "i_max": 0.5,
+      "t_max": 150.0,
+      "theta_ja": 85.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.0 V (最大)",
+          "condition": "IF = 0.4 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "交流の入力 (実効値)",
+          "value": "280 V (最大)",
+          "condition": "VRMS"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "35 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "出力電流 IF(AV)",
+          "value": "0.5 A",
+          "condition": "ガラスエポキシ基板、1.3 mm 角のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "4"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  },
+  {
+    "name": "MB6S",
+    "category": "整流ダイオード",
+    "description": "面実装のブリッジダイオード 600 V 0.5 A (MBS/TO-269AA)。交流 (実効値 420 V まで) を直流にする全波整流が 1 個で済む。本体の印 + − ~ ~ の足に合わせる (ピン 1 = +、2 = −、3・4 = 交流)。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88661/mb2s.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "4",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": 1.27,
+          "y": 3.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.91,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -1.27,
+          "y": 3.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.91,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -1.27,
+          "y": -3.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.91,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": 1.27,
+          "y": -3.0,
+          "shape": "rect",
+          "w": 0.8,
+          "h": 0.91,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-269AA_MBS",
+    "height": 2.9,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MB6S",
+      "text": ".subckt MB6S ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=4.938e-09 N=1.816 RS=0.05721 BV=600 IBV=5e-06 CJO=2.206e-11 VJ=1.2 M=0.33)\n.ends MB6S",
+      "pins": [
+        "4",
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay MB2S・MB4S・MB6S データシート (Document Number 88661, Revision 31-Oct-2025)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 3 (1 素子の順方向の代表特性) の 25 °C を読んだ 5 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (1 素子の接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 600 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます。逆回復のレッスンのサンプルは、自分で TT を足しています)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay MB2S・MB4S・MB6S データシート (Document Number 88661, Revision 31-Oct-2025)"
+      }
+    },
+    "ratings": {
+      "v_max": 600.0,
+      "i_max": 0.5,
+      "t_max": 150.0,
+      "theta_ja": 85.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.0 V (最大)",
+          "condition": "IF = 0.4 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "交流の入力 (実効値)",
+          "value": "420 V (最大)",
+          "condition": "VRMS"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "35 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "出力電流 IF(AV)",
+          "value": "0.5 A",
+          "condition": "ガラスエポキシ基板、1.3 mm 角のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "6"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  }
+]

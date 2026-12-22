@@ -1,0 +1,978 @@
+[
+  {
+    "name": "BC856A",
+    "category": "トランジスタ",
+    "description": "小信号の PNP トランジスタ −65 V −100 mA、hFE 125〜250 (SOT-23、ピン1=B 2=E 3=C)。BC846〜BC848 の相手 (コンプリメンタリ)。電源側のスイッチ・増幅に。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bc856alt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "BC856A",
+      "text": ".model BC856A PNP(IS=2.099e-13 BF=180.3 NF=1.059 VAF=100 IKF=5.116 ISE=2.228e-10 NE=3.000 BR=23.11 RB=5.243 RE=0 RC=0.6958 CJE=2.4e-11 VJE=1.2 MJE=0.4 CJC=1.472e-11 VJC=0.8 MJC=0.56 TF=1.592e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BC856AL〜BC859CL データシート (BC856ALT1/D Rev. 18, 2026-11)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 7 (hFE の電流による変化。相対値)・図 8 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE の typ 180 (2 mA、5 V。範囲は 125〜250) に、相対値の図の 2 mA を合わせました。実物の hFE は個体で大きく違います。",
+        "容量: 図 11 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 100 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BC856AL〜BC859CL データシート (BC856ALT1/D Rev. 18, 2026-11)"
+      }
+    },
+    "ratings": {
+      "v_max": 65.0,
+      "i_max": 0.1,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "125〜250",
+          "condition": "IC = −2 mA、VCE = −5 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "−80 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.3 V (最大)",
+          "condition": "IC = −10 mA、IB = −0.5 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "3A"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  },
+  {
+    "name": "BC856B",
+    "category": "トランジスタ",
+    "description": "小信号の PNP トランジスタ −65 V −100 mA、hFE 220〜475 (SOT-23、ピン1=B 2=E 3=C)。BC846〜BC848 の相手 (コンプリメンタリ)。電源側のスイッチ・増幅に。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bc856alt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "BC856B",
+      "text": ".model BC856B PNP(IS=2.073e-13 BF=290.4 NF=1.058 VAF=100 IKF=4.804 ISE=1.382e-10 NE=3.000 BR=20.96 RB=5.325 RE=0 RC=0.6952 CJE=2.4e-11 VJE=1.2 MJE=0.4 CJC=1.472e-11 VJC=0.8 MJC=0.56 TF=1.592e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BC856AL〜BC859CL データシート (BC856ALT1/D Rev. 18, 2026-11)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 7 (hFE の電流による変化。相対値)・図 8 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE の typ 290 (2 mA、5 V。範囲は 220〜475) に、相対値の図の 2 mA を合わせました。実物の hFE は個体で大きく違います。",
+        "容量: 図 11 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 100 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BC856AL〜BC859CL データシート (BC856ALT1/D Rev. 18, 2026-11)"
+      }
+    },
+    "ratings": {
+      "v_max": 65.0,
+      "i_max": 0.1,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "220〜475",
+          "condition": "IC = −2 mA、VCE = −5 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "−80 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.3 V (最大)",
+          "condition": "IC = −10 mA、IB = −0.5 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "3B"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  },
+  {
+    "name": "BC857A",
+    "category": "トランジスタ",
+    "description": "小信号の PNP トランジスタ −45 V −100 mA、hFE 125〜250 (SOT-23、ピン1=B 2=E 3=C)。BC846〜BC848 の相手 (コンプリメンタリ)。電源側のスイッチ・増幅に。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bc856alt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "BC857A",
+      "text": ".model BC857A PNP(IS=3.889e-14 BF=791.4 NF=1.057 VAF=100 IKF=0.03444 ISE=2.444e-14 NE=1.333 BR=35.93 RB=3.033 RE=1.186 RC=0.981 CJE=1.114e-11 VJE=0.9 MJE=0.27 CJC=1.308e-11 VJC=0.1 MJC=0.36 TF=1.592e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BC856AL〜BC859CL データシート (BC856ALT1/D Rev. 18, 2026-11)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 1 (hFE の電流による変化。相対値)・図 2 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE の typ 180 (2 mA、5 V。範囲は 125〜250) に、相対値の図の 2 mA を合わせました。実物の hFE は個体で大きく違います。",
+        "容量: 図 5 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 100 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BC856AL〜BC859CL データシート (BC856ALT1/D Rev. 18, 2026-11)"
+      }
+    },
+    "ratings": {
+      "v_max": 45.0,
+      "i_max": 0.1,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "125〜250",
+          "condition": "IC = −2 mA、VCE = −5 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "−50 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.3 V (最大)",
+          "condition": "IC = −10 mA、IB = −0.5 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "3E"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  },
+  {
+    "name": "BC857B",
+    "category": "トランジスタ",
+    "description": "小信号の PNP トランジスタ −45 V −100 mA、hFE 220〜475 (SOT-23、ピン1=B 2=E 3=C)。BC846〜BC848 の相手 (コンプリメンタリ)。電源側のスイッチ・増幅に。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bc856alt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "BC857B",
+      "text": ".model BC857B PNP(IS=3.84e-14 BF=1275 NF=1.058 VAF=100 IKF=0.0403 ISE=9.417e-15 NE=1.300 BR=31.46 RB=2.862 RE=1.232 RC=0.9301 CJE=1.114e-11 VJE=0.9 MJE=0.27 CJC=1.308e-11 VJC=0.1 MJC=0.36 TF=1.592e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BC856AL〜BC859CL データシート (BC856ALT1/D Rev. 18, 2026-11)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 1 (hFE の電流による変化。相対値)・図 2 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE の typ 290 (2 mA、5 V。範囲は 220〜475) に、相対値の図の 2 mA を合わせました。実物の hFE は個体で大きく違います。",
+        "容量: 図 5 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 100 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BC856AL〜BC859CL データシート (BC856ALT1/D Rev. 18, 2026-11)"
+      }
+    },
+    "ratings": {
+      "v_max": 45.0,
+      "i_max": 0.1,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "220〜475",
+          "condition": "IC = −2 mA、VCE = −5 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "−50 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.3 V (最大)",
+          "condition": "IC = −10 mA、IB = −0.5 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "3F"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  },
+  {
+    "name": "BC857C",
+    "category": "トランジスタ",
+    "description": "小信号の PNP トランジスタ −45 V −100 mA、hFE 420〜800 (SOT-23、ピン1=B 2=E 3=C)。BC846〜BC848 の相手 (コンプリメンタリ)。電源側のスイッチ・増幅に。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bc856alt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "BC857C",
+      "text": ".model BC857C PNP(IS=3.814e-14 BF=2286 NF=1.058 VAF=100 IKF=0.04044 ISE=5.069e-15 NE=1.298 BR=29.51 RB=2.767 RE=1.24 RC=0.9285 CJE=1.114e-11 VJE=0.9 MJE=0.27 CJC=1.308e-11 VJC=0.1 MJC=0.36 TF=1.592e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BC856AL〜BC859CL データシート (BC856ALT1/D Rev. 18, 2026-11)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 1 (hFE の電流による変化。相対値)・図 2 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE の typ 520 (2 mA、5 V。範囲は 420〜800) に、相対値の図の 2 mA を合わせました。実物の hFE は個体で大きく違います。",
+        "容量: 図 5 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 100 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BC856AL〜BC859CL データシート (BC856ALT1/D Rev. 18, 2026-11)"
+      }
+    },
+    "ratings": {
+      "v_max": 45.0,
+      "i_max": 0.1,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "420〜800",
+          "condition": "IC = −2 mA、VCE = −5 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "−50 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.3 V (最大)",
+          "condition": "IC = −10 mA、IB = −0.5 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "3G"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  },
+  {
+    "name": "BC858A",
+    "category": "トランジスタ",
+    "description": "小信号の PNP トランジスタ −30 V −100 mA、hFE 125〜250 (SOT-23、ピン1=B 2=E 3=C)。BC846〜BC848 の相手 (コンプリメンタリ)。電源側のスイッチ・増幅に。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bc856alt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "BC858A",
+      "text": ".model BC858A PNP(IS=3.889e-14 BF=791.4 NF=1.057 VAF=100 IKF=0.03444 ISE=2.444e-14 NE=1.333 BR=35.93 RB=3.033 RE=1.186 RC=0.981 CJE=1.114e-11 VJE=0.9 MJE=0.27 CJC=1.308e-11 VJC=0.1 MJC=0.36 TF=1.592e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BC856AL〜BC859CL データシート (BC856ALT1/D Rev. 18, 2026-11)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 1 (hFE の電流による変化。相対値)・図 2 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE の typ 180 (2 mA、5 V。範囲は 125〜250) に、相対値の図の 2 mA を合わせました。実物の hFE は個体で大きく違います。",
+        "容量: 図 5 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 100 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BC856AL〜BC859CL データシート (BC856ALT1/D Rev. 18, 2026-11)"
+      }
+    },
+    "ratings": {
+      "v_max": 30.0,
+      "i_max": 0.1,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "125〜250",
+          "condition": "IC = −2 mA、VCE = −5 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "−30 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.3 V (最大)",
+          "condition": "IC = −10 mA、IB = −0.5 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "3J"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  },
+  {
+    "name": "BC858B",
+    "category": "トランジスタ",
+    "description": "小信号の PNP トランジスタ −30 V −100 mA、hFE 220〜475 (SOT-23、ピン1=B 2=E 3=C)。BC846〜BC848 の相手 (コンプリメンタリ)。電源側のスイッチ・増幅に。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bc856alt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "BC858B",
+      "text": ".model BC858B PNP(IS=3.84e-14 BF=1275 NF=1.058 VAF=100 IKF=0.0403 ISE=9.417e-15 NE=1.300 BR=31.46 RB=2.862 RE=1.232 RC=0.9301 CJE=1.114e-11 VJE=0.9 MJE=0.27 CJC=1.308e-11 VJC=0.1 MJC=0.36 TF=1.592e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BC856AL〜BC859CL データシート (BC856ALT1/D Rev. 18, 2026-11)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 1 (hFE の電流による変化。相対値)・図 2 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE の typ 290 (2 mA、5 V。範囲は 220〜475) に、相対値の図の 2 mA を合わせました。実物の hFE は個体で大きく違います。",
+        "容量: 図 5 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 100 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BC856AL〜BC859CL データシート (BC856ALT1/D Rev. 18, 2026-11)"
+      }
+    },
+    "ratings": {
+      "v_max": 30.0,
+      "i_max": 0.1,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "220〜475",
+          "condition": "IC = −2 mA、VCE = −5 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "−30 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.3 V (最大)",
+          "condition": "IC = −10 mA、IB = −0.5 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "3K"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  },
+  {
+    "name": "BC858C",
+    "category": "トランジスタ",
+    "description": "小信号の PNP トランジスタ −30 V −100 mA、hFE 420〜800 (SOT-23、ピン1=B 2=E 3=C)。BC846〜BC848 の相手 (コンプリメンタリ)。電源側のスイッチ・増幅に。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bc856alt1-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "2",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "BC858C",
+      "text": ".model BC858C PNP(IS=3.814e-14 BF=2286 NF=1.058 VAF=100 IKF=0.04044 ISE=5.069e-15 NE=1.298 BR=29.51 RB=2.767 RE=1.24 RC=0.9285 CJE=1.114e-11 VJE=0.9 MJE=0.27 CJC=1.308e-11 VJC=0.1 MJC=0.36 TF=1.592e-09)",
+      "pins": [
+        "3",
+        "1",
+        "2"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BC856AL〜BC859CL データシート (BC856ALT1/D Rev. 18, 2026-11)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 1 (hFE の電流による変化。相対値)・図 2 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE の typ 520 (2 mA、5 V。範囲は 420〜800) に、相対値の図の 2 mA を合わせました。実物の hFE は個体で大きく違います。",
+        "容量: 図 5 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の min 100 MHz から TF を決めました (実物は、ふつうこれより速い)。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BC856AL〜BC859CL データシート (BC856ALT1/D Rev. 18, 2026-11)"
+      }
+    },
+    "ratings": {
+      "v_max": 30.0,
+      "i_max": 0.1,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "420〜800",
+          "condition": "IC = −2 mA、VCE = −5 V"
+        },
+        {
+          "name": "コレクタ・ベース間 VCBO",
+          "value": "−30 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "−0.3 V (最大)",
+          "condition": "IC = −10 mA、IB = −0.5 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "556 ℃/W",
+          "condition": "FR-5 の基板、最小のパッド"
+        },
+        {
+          "name": "捺印",
+          "value": "3L"
+        }
+      ]
+    },
+    "glyph": "pnp"
+  }
+]

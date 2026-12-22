@@ -377,3 +377,24 @@ gspice` にあるときだけ実行され、無ければ何もせず通る)。�
   - 3160・4160 の上流のプルアップ 1.5 kΩ は PIN と SPU で UD+ か UD- に、下流のプルダウン 15 kΩ は PDEN で。316x・416x は機器のプルアップ (DD+ か DD- が 1.4 V より上) をまねる。PGOOD は両側の電源がそろったら VDD2 (100 Ω)。
   - 絶縁の漏れを測るときは、電源の電流でなく中の抵抗の電流 `I(U1.Riso)` を見る。解く側の gmin (ネットごとに 10⁻¹² S) が側 2 のネットの数だけ足され、500 V で 3〜5 nA になる (モデルの 0.5 nA より大きい)。画面で測る人にも同じことが起きる。
   - 比べ: `crates/cli/tests/integration/isolator_models.rs` (`isolator_models_match_their_data_sheets` と切り替えの `isolator_models_switch_as_their_pin_tables_say`)、表は `docs/models/usb_isolators.md`。
+
+## 当てはめ済みの面実装の売れ筋 (`fitfam.rs`、2026-12-22)
+
+- 1 データシート 1 ファイル `fitfams/<名前>.fam.json`: `family` (部品一覧の 1 行とドラム。無ければ部品ごとに 1 行)・`base` (`fit` = `.fit.json` の欄、`part` = 部品の JSON の欄)・`variants` (`key`・`label`・`vars`・`fit`・`part` の差)。重ね方は `fit::family_specs` と同じ。`wrap` (`series`・`common_cathode`・`common_anode`) は 2 個入りの SOT-23 (BAV99・BAV70・BAW56) に入れる。
+- トランジスタの当てはめはデバッグ版で 1 個 1 秒ほどかかるので、起動時には当てはめない。**読みを直したら `cargo test -p part-lib write_fitted_families -- --ignored`** で `*.parts.json` と `docs/models/fitted_families.md` を書き直す (忘れると `the_models_on_file_are_the_fits_of_the_readings` が落ちる。トランジスタは遅いので、この試験では説明文だけ見る)。
+- 部品は 110 個: BZT52C (34、表だけから)・S1/US1/ES1 (18)・MB2S〜MB6S (3)・スイッチング (6) と BAS19〜21 (3)・BC846〜849 (11)・BC856〜858 (8)・BC817 (3)・BC807 (3)・MMBT… (13)・MOSFET (8)。選んだ順は JLCPCB の基本部品の在庫の多い順と秋月の売れ筋 (`docs/part-coverage.md`)。
+- 図の読み: `ds trace … fig=N xgrid=LO..HI ygrid=LO..HI strokes` で **格子の線を軸にする**。onsemi の描き直した図は目盛りの字が格子から最大 0.13 桁ずれていて、`x=` / `y=` (目盛りの字) や `ds curves` だと電流を 3 割まで読み違える。3 本の曲線 (高温・25 °C・低温) は真ん中が 25 °C (字の名前は隣の曲線に付くことがある)。飽和電圧は曲線が交わるので、電流ごとに 3 つの中央の値。
+- 当てはめに足した欄 (どれも書かなければ前と同じ): BJT の `sat_ratio` (飽和の図の IC/IB。BC846 は 20)・`hfe_weight` (hFE の重み。40 で hFE のずれが 27 % → 5 % 前後に。始めの点も増やす)、ダイオードの `is_max` (図の傾きが寝すぎた US1 で、漏れが表を超えないように IS を止める)、ボディダイオードの `n_max` (DMG2305UX の図は N = 3.8 で、そのままだと µA の漏れになる)。
+- データシートの中の食い違い: US1A〜US1D は 1 A で図 1.10 V・表の最大 1.0 V (図に合わせ、部品の注記に書いた)。SI2302CDS のボディダイオードは図 0.80 V・表の typ 0.7 V。
+- 表との比べは当てはめと別の物差しで: `sim-core/tests_fitfam.rs` (hFE の範囲・飽和電圧・RDS(on)・VF・漏れ・ツェナー電圧・ブリッジを表の min / max で)。
+- 取れなかったもの: Nexperia は 403 (onsemi・Diodes の版を使った)。MMBTA92 は「ON 電圧」の図が 9 本の破線で読み分けられず入れていない。
+
+## ピンヘッダ・ソケット・端子台・半固定 (`headers.rs`、2026-12-22)
+
+- `CONNS` の 1 行 = 図面 1 枚 → 極数ごと (2〜40、端子台は 2〜24)。ヘッダとソケットのフットプリントは組み込みの `PinHeader_1x{n}`・`PinSocket_1x{n}` と同じ名前・同じパッド (試験で比べる) なので、基板の「ピンソケットに差す」の部品表の行と同じ名前になる。端子台は図面の穴 φ1.6・本体 (電線の口がピンの 4.9 mm 前)。
+- `TRIMS`: Bourns 3362P・3296W × 抵抗の表 18 個。モデルは 2 本の抵抗で、位置はシミュレーション専用のピン POS (0〜1 V、中で 100 kΩ を通して 0.5 V に引く)。端の残りの抵抗は表の最大 (1 % か 2 Ω)。3362P の図は底から見た絵と読んだ (中が空いて見える)。逆でも穴は合い、回す向きだけが逆になる。
+
+## 足の並びの向き (`winding_tests.rs`、2026-12-22)
+
+- パッドの座標は上が +y。KiCad の下が +y の数字をそのまま写した部品が 90 個ほどあり、SOT-23 (組み込みの `SOT-23`・`SOT-23-3` と 19 個)・SOT-89・SOIC-8 の EP つき (ADP71xx・MP1584EN)・TB6612FNG・DRV8833・ADuM の 6 個・ROHM のデジタルトランジスタ 36 個・DB107 で足の並びが鏡になっていた (SOT-23 なら 1 番と 2 番が入れ替わる)。y の符号を直した。
+- 点検 `small_outlines_are_numbered_counter_clockwise`: 小さい外形 (SOT・SOIC・…・DIP) のパッドを番号の順に結んだ多角形が、上から見て反時計回り (SOT-223・SOT-89 はタブが右のとき 1 番が上)。TO-252・TO-263 はタブが 2 番で順が変わるので見ない。L298N (Multiwatt15、前後にずれた 2 列) も外形の決まりが違うので見ていない。

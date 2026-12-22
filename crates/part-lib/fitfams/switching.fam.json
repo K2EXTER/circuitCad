@@ -1,0 +1,252 @@
+{
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-22"
+    },
+    "part": {
+      "category": "スイッチングダイオード",
+      "prefix": "D"
+    }
+  },
+  "variants": [
+    {
+      "fit": {
+        "name": "1N4148W",
+        "source": "Diodes Inc. BAV16W / 1N4148W データシート (DS30086 Rev. 32-2, 2026-10)",
+        "url": "https://www.diodes.com/assets/Datasheets/ds30086.pdf",
+        "forward": {"at": "図 2 (順方向の代表特性) の 25 °C", "points": [[0.0015, 0.6134], [0.005, 0.6732], [0.01, 0.7133], [0.05, 0.8527], [0.1, 0.941], [0.2, 1.0558]]},
+        "breakdown": {"v": 100.0, "i": 1e-06, "note": "V(BR) の最小 100 V (IR = 1 µA)"},
+        "capacitance": {"at": "図 4 (容量の代表特性。目で読んだ)", "points": [[0.1, 7.6e-13], [5, 6.7e-13], [10, 6.5e-13], [20, 6.1e-13], [39, 5.85e-13]]},
+        "recovery": {"trr": 4e-09, "if": 0.01, "ir": 0.01, "note": "trr の最大 4 ns (IF = 10 mA、IR = 10 mA)"},
+        "remarks": ["forward: Figure 2, from the left 150, 75, 25, 0, -40 C; the third"]
+      },
+      "part": {
+        "description": "面実装の小信号スイッチングダイオード 100 V 300 mA (SOD-123、帯の側がカソード K)。1N4148 の面実装版で、いちばんよく使われる。信号の逆流防止・リレーの還流・電圧のクランプに。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+        "sim": {"kind": "model", "element": "D", "pins": ["A", "K"]},
+        "pins": [{"number": "K", "name": "K", "side": "right"}, {"number": "A", "name": "A", "side": "left"}],
+        "glyph": "diode",
+        "footprint_name": "D_SOD-123",
+        "height": 1.35,
+        "package": {
+          "type": "explicit",
+          "pads": [{"pin": "K", "x": -1.65, "y": 0.0, "shape": "rect", "w": 0.91, "h": 1.22}, {"pin": "A", "x": 1.65, "y": 0.0, "shape": "rect", "w": 0.91, "h": 1.22}]
+        },
+        "ratings": {
+          "v_max": 100.0,
+          "i_max": 0.3,
+          "p_max": 0.4,
+          "t_max": 150.0,
+          "theta_ja": 315.0,
+          "rows": [
+            {"name": "逆電圧", "value": "100 V (最大)"},
+            {"name": "順方向電圧 VF", "value": "0.855 V (最大)", "condition": "IF = 10 mA (50 mA で 1.0 V)"},
+            {"name": "逆回復時間 trr", "value": "4 ns (最大)"},
+            {"name": "接合容量", "value": "2 pF (最大)", "condition": "VR = 0 V"},
+            {"name": "捺印", "value": "T4"}
+          ]
+        }
+      }
+    },
+    {
+      "fit": {
+        "name": "1N4148WS",
+        "source": "onsemi 1N4148WS / 1N4448WS / 1N914BWS データシート (1N4148WS/D Rev. 4, 2024-11)",
+        "url": "https://www.onsemi.com/pdf/datasheet/1n4148ws-d.pdf",
+        "forward": {"at": "図 2 (順方向電圧と周囲の温度) の 25 °C", "points": [[0.0001, 0.5015], [0.001, 0.6086], [0.01, 0.7319], [0.05, 0.8606], [0.1, 0.9458], [0.15, 1.0123]]},
+        "breakdown": {"v": 100.0, "i": 0.0001, "note": "V(BR) の最小 100 V (IR = 100 µA)"},
+        "capacitance": {"at": "図 1 (容量の代表特性。目で読んだ)", "points": [[0.05, 5.66e-13], [2, 5.45e-13], [5, 5.24e-13], [8, 5e-13], [12, 4.68e-13]]},
+        "recovery": {"trr": 4e-09, "if": 0.01, "ir": 0.06, "note": "trr の最大 4 ns (IF = 10 mA、IR = 60 mA)"}
+      },
+      "part": {
+        "description": "面実装の小信号スイッチングダイオード 75 V 150 mA (SOD-323FL、帯の側がカソード K)。1N4148W より小さい。信号の逆流防止・クランプに。データシート (onsemi) の代表特性から作った等価モデル",
+        "sim": {"kind": "model", "element": "D", "pins": ["A", "K"]},
+        "pins": [{"number": "K", "name": "K", "side": "right"}, {"number": "A", "name": "A", "side": "left"}],
+        "glyph": "diode",
+        "footprint_name": "D_SOD-323FL",
+        "height": 0.9,
+        "package": {
+          "type": "explicit",
+          "pads": [{"pin": "K", "x": -1.125, "y": 0.0, "shape": "rect", "w": 0.65, "h": 0.5}, {"pin": "A", "x": 1.125, "y": 0.0, "shape": "rect", "w": 0.65, "h": 0.5}]
+        },
+        "ratings": {
+          "v_max": 75.0,
+          "i_max": 0.15,
+          "p_max": 0.2,
+          "t_max": 150.0,
+          "theta_ja": 500.0,
+          "rows": [
+            {"name": "逆電圧", "value": "75 V (最大)"},
+            {"name": "順方向電圧 VF", "value": "1.0 V (最大)", "condition": "IF = 10 mA"},
+            {"name": "逆回復時間 trr", "value": "4 ns (最大)"},
+            {"name": "接合容量", "value": "4 pF (最大)", "condition": "VR = 0 V"},
+            {"name": "捺印", "value": "S1"}
+          ]
+        }
+      }
+    },
+    {
+      "fit": {
+        "name": "BAS16",
+        "source": "onsemi BAS16L データシート (BAS16LT1/D Rev. 16, 2026-09)",
+        "url": "https://www.onsemi.com/pdf/datasheet/bas16lt1-d.pdf",
+        "forward": {"at": "図 2 (VF と IF) の 25 °C", "points": [[0.0001, 0.5368], [0.001, 0.6355], [0.01, 0.7378], [0.05, 0.8615], [0.09, 0.9215]]},
+        "breakdown": {"v": 100.0, "i": 0.0001, "note": "V(BR) の最小 100 V (IR = 100 µA)"},
+        "capacitance": {"at": "図 4 (容量)", "points": [[0.1, 6.01e-13], [0.5, 5.86e-13], [1, 5.71e-13], [2, 5.5e-13], [4, 5.28e-13], [7.9, 5e-13]]},
+        "recovery": {"trr": 6.000000000000001e-09, "if": 0.01, "ir": 0.01, "note": "trr の最大 6 ns (IF = 10 mA、IR = 10 mA)"}
+      },
+      "part": {
+        "description": "小信号スイッチングダイオード 100 V 200 mA (SOT-23、ピン1=A 3=K、ピン2は NC)。1N4148 と同じ役目。データシート (onsemi) の代表特性から作った等価モデル",
+        "footprint_name": "SOT-23",
+        "height": 1.11,
+        "package": {
+          "type": "explicit",
+          "pads": [
+            {"pin": "1", "x": -0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "2", "x": 0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "3", "x": 0.0, "y": 0.95, "shape": "rect", "w": 0.9, "h": 0.8}
+          ]
+        },
+        "pins": [{"number": "1", "name": "A", "side": "left"}, {"number": "2", "name": "NC", "side": "bottom"}, {"number": "3", "name": "K", "side": "right"}],
+        "sim": {"kind": "model", "element": "D", "pins": ["1", "3"]},
+        "ratings": {
+          "v_max": 100.0,
+          "i_max": 0.2,
+          "p_max": 0.225,
+          "t_max": 150.0,
+          "theta_ja": 556.0,
+          "rows": [
+            {"name": "逆電圧", "value": "100 V (最大)"},
+            {"name": "順方向電圧 VF", "value": "0.855 V (最大)", "condition": "IF = 10 mA (50 mA で 1.0 V)"},
+            {"name": "逆回復時間 trr", "value": "6 ns (最大)"},
+            {"name": "接合容量", "value": "2 pF (最大)", "condition": "VR = 0 V"},
+            {"name": "捺印", "value": "A6"}
+          ]
+        }
+      }
+    },
+    {
+      "fit": {
+        "name": "BAV99",
+        "source": "onsemi BAV99L データシート (BAV99LT1/D Rev. 14, 2026-09)",
+        "url": "https://www.onsemi.com/pdf/datasheet/bav99lt1-d.pdf",
+        "forward": {"at": "図 1 (順方向電圧) の 25 °C", "points": [[0.0002, 0.5333], [0.001, 0.6019], [0.01, 0.7236], [0.05, 0.8337], [0.1, 0.8964], [0.15, 0.9504]]},
+        "breakdown": {"v": 100.0, "i": 0.0001, "note": "V(BR) の最小 100 V (IR = 100 µA)"},
+        "capacitance": {"at": "図 3 (容量)", "points": [[0.1, 5.89e-13], [0.5, 5.71e-13], [1, 5.54e-13], [2, 5.31e-13], [4, 5.05e-13], [8, 4.77e-13]]},
+        "recovery": {"trr": 6.000000000000001e-09, "if": 0.01, "ir": 0.01, "note": "trr の最大 6 ns (IF = 10 mA、IR = 10 mA)"}
+      },
+      "part": {
+        "description": "小信号スイッチングダイオード 2 個の直列 100 V 215 mA (SOT-23)。ピン 3 (中点) に信号、1 を GND、2 を電源につなぐと、入力の電圧を電源と GND の間に抑える保護になる。データシート (onsemi) の代表特性から作った等価モデル",
+        "footprint_name": "SOT-23",
+        "height": 1.11,
+        "package": {
+          "type": "explicit",
+          "pads": [
+            {"pin": "1", "x": -0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "2", "x": 0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "3", "x": 0.0, "y": 0.95, "shape": "rect", "w": 0.9, "h": 0.8}
+          ]
+        },
+        "pins": [{"number": "1", "name": "A", "side": "bottom"}, {"number": "3", "name": "MID", "side": "left"}, {"number": "2", "name": "K", "side": "top"}],
+        "sim": {"kind": "subckt", "pins": ["1", "2", "3"]},
+        "ratings": {
+          "v_max": 100.0,
+          "i_max": 0.215,
+          "p_max": 0.225,
+          "t_max": 150.0,
+          "theta_ja": 556.0,
+          "rows": [
+            {"name": "逆電圧", "value": "100 V (最大)"},
+            {"name": "順方向電圧 VF", "value": "0.855 V (最大)", "condition": "IF = 10 mA (50 mA で 1.0 V)"},
+            {"name": "逆回復時間 trr", "value": "6 ns (最大)"},
+            {"name": "接合容量", "value": "1.5 pF (最大)", "condition": "VR = 0 V"},
+            {"name": "捺印", "value": "A7"}
+          ]
+        }
+      },
+      "wrap": "series"
+    },
+    {
+      "fit": {
+        "name": "BAV70",
+        "source": "onsemi BAV70L データシート (BAV70LT1/D Rev. 15, 2026-09)",
+        "url": "https://www.onsemi.com/pdf/datasheet/bav70lt1-d.pdf",
+        "forward": {"at": "図 2 (順方向電圧) の 25 °C", "points": [[0.0001, 0.5155], [0.001, 0.614], [0.01, 0.7313], [0.05, 0.8404], [0.09, 0.8955]]},
+        "breakdown": {"v": 100.0, "i": 0.0001, "note": "V(BR) の最小 100 V (IR = 100 µA)"},
+        "capacitance": {"at": "図 4 (容量)", "points": [[0.1, 5.83e-13], [0.5, 5.645e-13], [1, 5.505e-13], [2, 5.32e-13], [4, 5.1e-13], [7.9, 4.85e-13]]},
+        "recovery": {"trr": 6.000000000000001e-09, "if": 0.01, "ir": 0.01, "note": "trr の最大 6 ns (IF = 10 mA、IR = 10 mA)"}
+      },
+      "part": {
+        "description": "小信号スイッチングダイオード 2 個、カソード共通 100 V 200 mA (SOT-23、ピン1・2=A 3=K)。2 つの電源のうち高い方を取る・ダイオードの OR に。データシート (onsemi) の代表特性から作った等価モデル",
+        "footprint_name": "SOT-23",
+        "height": 1.11,
+        "package": {
+          "type": "explicit",
+          "pads": [
+            {"pin": "1", "x": -0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "2", "x": 0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "3", "x": 0.0, "y": 0.95, "shape": "rect", "w": 0.9, "h": 0.8}
+          ]
+        },
+        "pins": [{"number": "1", "name": "A1", "side": "left"}, {"number": "2", "name": "A2", "side": "left"}, {"number": "3", "name": "K", "side": "right"}],
+        "sim": {"kind": "subckt", "pins": ["1", "2", "3"]},
+        "ratings": {
+          "v_max": 100.0,
+          "i_max": 0.2,
+          "p_max": 0.225,
+          "t_max": 150.0,
+          "theta_ja": 556.0,
+          "rows": [
+            {"name": "逆電圧", "value": "100 V (最大)"},
+            {"name": "順方向電圧 VF", "value": "0.855 V (最大)", "condition": "IF = 10 mA (50 mA で 1.0 V)"},
+            {"name": "逆回復時間 trr", "value": "6 ns (最大)"},
+            {"name": "接合容量", "value": "1.5 pF (最大)", "condition": "VR = 0 V"},
+            {"name": "捺印", "value": "A4"}
+          ]
+        }
+      },
+      "wrap": "common_cathode"
+    },
+    {
+      "fit": {
+        "name": "BAW56",
+        "source": "onsemi BAW56L データシート (BAW56LT1/D Rev. 13, 2026-09)",
+        "url": "https://www.onsemi.com/pdf/datasheet/baw56lt1-d.pdf",
+        "forward": {"at": "図 2 (順方向電圧) の 25 °C", "points": [[0.0002, 0.5195], [0.001, 0.5987], [0.01, 0.7253], [0.05, 0.8447], [0.09, 0.9197]]},
+        "breakdown": {"v": 70.0, "i": 0.0001, "note": "V(BR) の最小 70 V (IR = 100 µA)"},
+        "capacitance": {"at": "図 4 (容量)", "points": [[0.1, 1.646e-12], [0.5, 1.409e-12], [1, 1.242e-12], [2, 1.035e-12], [4, 8.94e-13], [7.9, 7.63e-13]]},
+        "recovery": {"trr": 6.000000000000001e-09, "if": 0.01, "ir": 0.01, "note": "trr の最大 6 ns (IF = 10 mA、IR = 10 mA)"}
+      },
+      "part": {
+        "description": "小信号スイッチングダイオード 2 個、アノード共通 70 V 200 mA (SOT-23、ピン1・2=K 3=A)。ダイオードの AND・2 つの入力のどちらかが Low なら Low に。データシート (onsemi) の代表特性から作った等価モデル",
+        "footprint_name": "SOT-23",
+        "height": 1.11,
+        "package": {
+          "type": "explicit",
+          "pads": [
+            {"pin": "1", "x": -0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "2", "x": 0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+            {"pin": "3", "x": 0.0, "y": 0.95, "shape": "rect", "w": 0.9, "h": 0.8}
+          ]
+        },
+        "pins": [{"number": "3", "name": "A", "side": "left"}, {"number": "1", "name": "K1", "side": "right"}, {"number": "2", "name": "K2", "side": "right"}],
+        "sim": {"kind": "subckt", "pins": ["1", "2", "3"]},
+        "ratings": {
+          "v_max": 70.0,
+          "i_max": 0.2,
+          "p_max": 0.225,
+          "t_max": 150.0,
+          "theta_ja": 556.0,
+          "rows": [
+            {"name": "逆電圧", "value": "70 V (最大)"},
+            {"name": "順方向電圧 VF", "value": "0.855 V (最大)", "condition": "IF = 10 mA (50 mA で 1.0 V)"},
+            {"name": "逆回復時間 trr", "value": "6 ns (最大)"},
+            {"name": "接合容量", "value": "2 pF (最大)", "condition": "VR = 0 V"},
+            {"name": "捺印", "value": "A1"}
+          ]
+        }
+      },
+      "wrap": "common_anode"
+    }
+  ]
+}

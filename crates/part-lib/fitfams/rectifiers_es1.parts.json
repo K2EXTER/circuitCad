@@ -1,0 +1,366 @@
+[
+  {
+    "name": "ES1A",
+    "category": "整流ダイオード",
+    "description": "面実装の超高速整流ダイオード 50 V 1 A、逆回復 15 ns (SMA、帯の側がカソード K)。US1 より速くて電圧の落ちも小さい。スイッチング電源の出力の整流・コイルの還流に。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88586/es1.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "ES1A",
+      "text": ".model ES1A D(IS=1.598e-06 N=2.335 RS=0.02182 BV=50 IBV=5e-06 EG=1.182 XTI=2 CJO=1.316e-11 VJ=1.2 M=0.2 TT=3.699e-08)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay ES1A〜ES1D データシート (Document Number 88586, Revision 01-Apr-2020)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 8 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 50 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.3〜2.3 mV 下がります。",
+        "逆回復: trr の最大 15 ns (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay ES1A〜ES1D データシート (Document Number 88586, Revision 01-Apr-2020)"
+      }
+    },
+    "ratings": {
+      "v_max": 50.0,
+      "i_max": 1.0,
+      "t_max": 150.0,
+      "theta_ja": 85.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.92 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 50 V、25 ℃ (100 ℃ では 100 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "15 ns (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "35 ℃/W",
+          "condition": "接合部からリードまで (代表)"
+        },
+        {
+          "name": "捺印",
+          "value": "EA"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "ES1B",
+    "category": "整流ダイオード",
+    "description": "面実装の超高速整流ダイオード 100 V 1 A、逆回復 15 ns (SMA、帯の側がカソード K)。US1 より速くて電圧の落ちも小さい。スイッチング電源の出力の整流・コイルの還流に。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88586/es1.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "ES1B",
+      "text": ".model ES1B D(IS=1.598e-06 N=2.335 RS=0.02182 BV=100 IBV=5e-06 EG=1.182 XTI=2 CJO=1.316e-11 VJ=1.2 M=0.2 TT=3.699e-08)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay ES1A〜ES1D データシート (Document Number 88586, Revision 01-Apr-2020)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 8 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 100 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.3〜2.3 mV 下がります。",
+        "逆回復: trr の最大 15 ns (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay ES1A〜ES1D データシート (Document Number 88586, Revision 01-Apr-2020)"
+      }
+    },
+    "ratings": {
+      "v_max": 100.0,
+      "i_max": 1.0,
+      "t_max": 150.0,
+      "theta_ja": 85.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.92 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 100 V、25 ℃ (100 ℃ では 100 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "15 ns (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "35 ℃/W",
+          "condition": "接合部からリードまで (代表)"
+        },
+        {
+          "name": "捺印",
+          "value": "EB"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "ES1C",
+    "category": "整流ダイオード",
+    "description": "面実装の超高速整流ダイオード 150 V 1 A、逆回復 15 ns (SMA、帯の側がカソード K)。US1 より速くて電圧の落ちも小さい。スイッチング電源の出力の整流・コイルの還流に。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88586/es1.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "ES1C",
+      "text": ".model ES1C D(IS=1.598e-06 N=2.335 RS=0.02182 BV=150 IBV=5e-06 EG=1.182 XTI=2 CJO=1.316e-11 VJ=1.2 M=0.2 TT=3.699e-08)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay ES1A〜ES1D データシート (Document Number 88586, Revision 01-Apr-2020)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 8 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 150 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.3〜2.3 mV 下がります。",
+        "逆回復: trr の最大 15 ns (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay ES1A〜ES1D データシート (Document Number 88586, Revision 01-Apr-2020)"
+      }
+    },
+    "ratings": {
+      "v_max": 150.0,
+      "i_max": 1.0,
+      "t_max": 150.0,
+      "theta_ja": 85.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.92 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 150 V、25 ℃ (100 ℃ では 100 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "15 ns (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "35 ℃/W",
+          "condition": "接合部からリードまで (代表)"
+        },
+        {
+          "name": "捺印",
+          "value": "EC"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "ES1D",
+    "category": "整流ダイオード",
+    "description": "面実装の超高速整流ダイオード 200 V 1 A、逆回復 15 ns (SMA、帯の側がカソード K)。US1 より速くて電圧の落ちも小さい。スイッチング電源の出力の整流・コイルの還流に。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88586/es1.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 4.0,
+      "pad_len": 1.8,
+      "pad_width": 2.0
+    },
+    "footprint_name": "D_SMA",
+    "height": 2.29,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "ES1D",
+      "text": ".model ES1D D(IS=1.598e-06 N=2.335 RS=0.02182 BV=200 IBV=5e-06 EG=1.182 XTI=2 CJO=1.316e-11 VJ=1.2 M=0.2 TT=3.699e-08)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay ES1A〜ES1D データシート (Document Number 88586, Revision 01-Apr-2020)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 8 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 200 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.3〜2.3 mV 下がります。",
+        "逆回復: trr の最大 15 ns (IF = 0.5 A、IR = 1 A、0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay ES1A〜ES1D データシート (Document Number 88586, Revision 01-Apr-2020)"
+      }
+    },
+    "ratings": {
+      "v_max": 200.0,
+      "i_max": 1.0,
+      "t_max": 150.0,
+      "theta_ja": 85.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.92 V (最大)",
+          "condition": "IF = 1 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 200 V、25 ℃ (100 ℃ では 100 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "15 ns (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "30 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "35 ℃/W",
+          "condition": "接合部からリードまで (代表)"
+        },
+        {
+          "name": "捺印",
+          "value": "ED"
+        }
+      ]
+    },
+    "glyph": "diode"
+  }
+]

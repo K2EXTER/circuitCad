@@ -25,6 +25,10 @@ pub struct DiodeSpec {
     /// A zener's breakdown (then `BV`/`IBV`/`NBV` come from here, not from `breakdown`).
     #[serde(default)]
     pub zener: Option<Zener>,
+    /// The largest saturation current allowed (A), below the table's reverse leakage: a forward graph too flat at its small currents
+    /// (US1A to US1M: N = 3) otherwise gives an IS that leaks tens of µA in reverse. IS is then held there, and N and RS fitted.
+    #[serde(default)]
+    pub is_max: Option<f64>,
     /// A bridge rectifier (DB107): the readings are of one element, and the model is a `.subckt NAME ac1 ac2 p n` of
     /// four such diodes (the AC pins to + through two, - to the AC pins through the other two).
     #[serde(default)]
@@ -181,7 +185,13 @@ pub fn fit(p: &DiodeSpec) -> Result<Out, String> {
     if rs < 0.0 {
         return Err("大きい電流で電圧の上がりが小さすぎて、直列抵抗 RS が負になりました。大きい電流の点の読みを確かめてください".into());
     }
-    let (is, n) = ((-c / a).exp(), a / VT);
+    let (mut is, mut n, mut rs) = ((-c / a).exp(), a / VT, rs);
+    let held = p.is_max.filter(|m| is > *m);
+    if let Some(m) = held {
+        let rows: Vec<[f64; 3]> = pts.iter().map(|[i, _]| [(i / m).ln(), *i, 0.0]).collect();
+        let s = crate::diode::least_squares(&rows, &vs, 2).ok_or("順方向の点から計算できませんでした。電流の離れた点を読んでください")?;
+        (is, n, rs) = (m, s[0] / VT, s[1].max(0.0));
+    }
     let mut out: Vec<Row> = pts.iter().map(|[i, v]| row("VF", format!("{} (25 °C)", amps(*i)), *v, vf(is, n, rs, *i), "V")).collect();
     let mut notes = vec![];
     let mut text = match &p.zener {
@@ -255,7 +265,10 @@ pub fn fit(p: &DiodeSpec) -> Result<Out, String> {
 
     let mut limits = vec![
         format!("データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: {}。データシートとの比べは docs/models/diodes.md。", p.common.source),
-        format!("順方向: {} を読んだ {} 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。", p.forward.at, pts.len()),
+        match held {
+            None => format!("順方向: {} を読んだ {} 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。", p.forward.at, pts.len()),
+            Some(m) => format!("順方向: {} を読んだ {} 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を {} に止めて N・RS を当てはめています。", p.forward.at, pts.len(), amps(m)),
+        },
         if cap.points.is_empty() { format!("接合容量: {}。", cap.at) } else { format!("接合容量: {}。逆電圧で小さくなります。", cap.at) },
         match &p.zener {
             None => format!("降伏: {}。", p.breakdown.note),

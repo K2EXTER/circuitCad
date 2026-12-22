@@ -1,0 +1,380 @@
+[
+  {
+    "name": "BAS19",
+    "category": "スイッチングダイオード",
+    "description": "耐圧の高い小信号スイッチングダイオード 120 V 200 mA (SOT-23、ピン1=A 3=K、ピン2は NC)。1N4148 では耐圧が足りない所に。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bas19lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "BAS19",
+      "text": ".model BAS19 D(IS=1.037e-10 N=1.594 RS=0.8882 BV=120 IBV=0.0001 CJO=1.599e-12 VJ=0.9 M=0.54 TT=7.213e-08)",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BAS19L〜BAS21L データシート (BAS19LT1/D Rev. 22, 2026-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (VF と IF) の 25 °C を読んだ 5 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 4 (容量)。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 120 V (IR = 100 µA)。",
+        "逆回復: trr の最大 50 ns (IF = IR = 30 mA、3 mA まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BAS19L〜BAS21L データシート (BAS19LT1/D Rev. 22, 2026-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 120.0,
+      "i_max": 0.2,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "逆電圧",
+          "value": "120 V (最大)"
+        },
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.0 V (最大)",
+          "condition": "IF = 100 mA"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "50 ns (最大)"
+        },
+        {
+          "name": "接合容量",
+          "value": "5 pF (最大)",
+          "condition": "VR = 0 V"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 100 V"
+        },
+        {
+          "name": "捺印",
+          "value": "JP"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BAS20",
+    "category": "スイッチングダイオード",
+    "description": "耐圧の高い小信号スイッチングダイオード 200 V 200 mA (SOT-23、ピン1=A 3=K、ピン2は NC)。1N4148 では耐圧が足りない所に。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bas19lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "BAS20",
+      "text": ".model BAS20 D(IS=1.037e-10 N=1.594 RS=0.8882 BV=200 IBV=0.0001 CJO=1.599e-12 VJ=0.9 M=0.54 TT=7.213e-08)",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BAS19L〜BAS21L データシート (BAS19LT1/D Rev. 22, 2026-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (VF と IF) の 25 °C を読んだ 5 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 4 (容量)。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 200 V (IR = 100 µA)。",
+        "逆回復: trr の最大 50 ns (IF = IR = 30 mA、3 mA まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BAS19L〜BAS21L データシート (BAS19LT1/D Rev. 22, 2026-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 200.0,
+      "i_max": 0.2,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "逆電圧",
+          "value": "200 V (最大)"
+        },
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.0 V (最大)",
+          "condition": "IF = 100 mA"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "50 ns (最大)"
+        },
+        {
+          "name": "接合容量",
+          "value": "5 pF (最大)",
+          "condition": "VR = 0 V"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 150 V"
+        },
+        {
+          "name": "捺印",
+          "value": "JR"
+        }
+      ]
+    }
+  },
+  {
+    "name": "BAS21",
+    "category": "スイッチングダイオード",
+    "description": "耐圧の高い小信号スイッチングダイオード 250 V 200 mA (SOT-23、ピン1=A 3=K、ピン2は NC)。1N4148 では耐圧が足りない所に。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/bas19lt1-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "A",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "NC",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "K",
+        "side": "right"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.95,
+          "y": -0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 0.0,
+          "y": 0.95,
+          "shape": "rect",
+          "w": 0.9,
+          "h": 0.8,
+          "drill": null,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "SOT-23",
+    "height": 1.11,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "BAS21",
+      "text": ".model BAS21 D(IS=1.037e-10 N=1.594 RS=0.8882 BV=250 IBV=0.0001 CJO=1.599e-12 VJ=0.9 M=0.54 TT=7.213e-08)",
+      "pins": [
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi BAS19L〜BAS21L データシート (BAS19LT1/D Rev. 22, 2026-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 2 (VF と IF) の 25 °C を読んだ 5 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 4 (容量)。逆電圧で小さくなります。",
+        "降伏: V(BR) の最小 250 V (IR = 100 µA)。",
+        "逆回復: trr の最大 50 ns (IF = IR = 30 mA、3 mA まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi BAS19L〜BAS21L データシート (BAS19LT1/D Rev. 22, 2026-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 250.0,
+      "i_max": 0.2,
+      "p_max": 0.225,
+      "t_max": 150.0,
+      "theta_ja": 556.0,
+      "rows": [
+        {
+          "name": "逆電圧",
+          "value": "250 V (最大)"
+        },
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.0 V (最大)",
+          "condition": "IF = 100 mA"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "50 ns (最大)"
+        },
+        {
+          "name": "接合容量",
+          "value": "5 pF (最大)",
+          "condition": "VR = 0 V"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 200 V"
+        },
+        {
+          "name": "捺印",
+          "value": "JS"
+        }
+      ]
+    }
+  }
+]

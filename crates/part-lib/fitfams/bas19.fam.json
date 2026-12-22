@@ -1,0 +1,102 @@
+{
+  "family": {
+    "maker": "onsemi",
+    "series": "BAS19〜BAS21",
+    "kind": "高耐圧の小信号ダイオード (200 mA)",
+    "size": "SOT-23",
+    "default": "BAS21",
+    "drum": "逆電圧 VR",
+    "drum_tip": "VR は逆向きにかけてよい電圧の最大。回路の最大の電圧 (交流なら実効値の 1.41 倍 + 余裕) の 1.5〜2 倍ほどのものを選びます。迷ったら、いちばん高いものでも普通は困りません。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "VR (120〜250 V)",
+    "search": "スイッチングダイオード 高耐圧 BAV21 BAS21 小信号"
+  },
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-22",
+      "source": "onsemi BAS19L〜BAS21L データシート (BAS19LT1/D Rev. 22, 2026-09)",
+      "url": "https://www.onsemi.com/pdf/datasheet/bas19lt1-d.pdf",
+      "forward": {"at": "図 2 (VF と IF) の 25 °C", "points": [[0.0002, 0.5965], [0.001, 0.6633], [0.01, 0.7687], [0.05, 0.8656], [0.09, 0.9296]]},
+      "breakdown": {"note": "V(BR) の最小 ${V} V (IR = 100 µA)"},
+      "capacitance": {"at": "図 4 (容量)", "points": [[0.1, 1.472e-12], [0.5, 1.295e-12], [1, 1.116e-12], [2, 8.5e-13], [4, 5.83e-13], [7.9, 4.89e-13]]},
+      "recovery": {"trr": 5e-08, "if": 0.03, "ir": 0.03, "note": "trr の最大 50 ns (IF = IR = 30 mA、3 mA まで)"}
+    },
+    "part": {
+      "category": "スイッチングダイオード",
+      "description": "耐圧の高い小信号スイッチングダイオード ${V} V 200 mA (SOT-23、ピン1=A 3=K、ピン2は NC)。1N4148 では耐圧が足りない所に。データシート (onsemi) の代表特性から作った等価モデル",
+      "prefix": "D",
+      "pins": [{"number": "1", "name": "A", "side": "left"}, {"number": "2", "name": "NC", "side": "bottom"}, {"number": "3", "name": "K", "side": "right"}],
+      "sim": {"kind": "model", "element": "D", "pins": ["1", "3"]},
+      "footprint_name": "SOT-23",
+      "height": 1.11,
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": -0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+          {"pin": "2", "x": 0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+          {"pin": "3", "x": 0.0, "y": 0.95, "shape": "rect", "w": 0.9, "h": 0.8}
+        ]
+      },
+      "ratings": {"i_max": 0.2, "p_max": 0.225, "t_max": 150.0, "theta_ja": 556.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 120,
+      "label": "120 V",
+      "vars": {"V": "120"},
+      "fit": {"name": "BAS19", "breakdown": {"v": 120.0, "i": 0.0001}},
+      "part": {
+        "ratings": {
+          "v_max": 120.0,
+          "rows": [
+            {"name": "逆電圧", "value": "120 V (最大)"},
+            {"name": "順方向電圧 VF", "value": "1.0 V (最大)", "condition": "IF = 100 mA"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)"},
+            {"name": "接合容量", "value": "5 pF (最大)", "condition": "VR = 0 V"},
+            {"name": "逆電流 IR", "value": "0.1 µA (最大)", "condition": "VR = 100 V"},
+            {"name": "捺印", "value": "JP"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 200,
+      "label": "200 V",
+      "vars": {"V": "200"},
+      "fit": {"name": "BAS20", "breakdown": {"v": 200.0, "i": 0.0001}},
+      "part": {
+        "ratings": {
+          "v_max": 200.0,
+          "rows": [
+            {"name": "逆電圧", "value": "200 V (最大)"},
+            {"name": "順方向電圧 VF", "value": "1.0 V (最大)", "condition": "IF = 100 mA"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)"},
+            {"name": "接合容量", "value": "5 pF (最大)", "condition": "VR = 0 V"},
+            {"name": "逆電流 IR", "value": "0.1 µA (最大)", "condition": "VR = 150 V"},
+            {"name": "捺印", "value": "JR"}
+          ]
+        }
+      }
+    },
+    {
+      "key": 250,
+      "label": "250 V",
+      "vars": {"V": "250"},
+      "fit": {"name": "BAS21", "breakdown": {"v": 250.0, "i": 0.0001}},
+      "part": {
+        "ratings": {
+          "v_max": 250.0,
+          "rows": [
+            {"name": "逆電圧", "value": "250 V (最大)"},
+            {"name": "順方向電圧 VF", "value": "1.0 V (最大)", "condition": "IF = 100 mA"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)"},
+            {"name": "接合容量", "value": "5 pF (最大)", "condition": "VR = 0 V"},
+            {"name": "逆電流 IR", "value": "0.1 µA (最大)", "condition": "VR = 200 V"},
+            {"name": "捺印", "value": "JS"}
+          ]
+        }
+      }
+    }
+  ]
+}

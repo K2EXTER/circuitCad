@@ -31,11 +31,17 @@ pub struct BjtSpec {
     /// The collector-emitter voltage of the hFE curve (V; 1 V when not given).
     #[serde(default = "one_volt")]
     pub hfe_vce: f64,
+    /// How much the hFE points weigh against the voltages (4 when not given: 10 mV of VBE counts as much as 50 % of hFE; 40: as 16 %).
+    #[serde(default = "four")]
+    pub hfe_weight: f64,
     /// (IC A, VBE V) at `on_vce`.
     pub vbe_on: Vec<[f64; 2]>,
-    /// (IC A, V) at IC/IB = 10.
+    /// (IC A, V) at IC/IB = `sat_ratio`.
     pub vbe_sat: Vec<[f64; 2]>,
     pub vce_sat: Vec<[f64; 2]>,
+    /// The IC/IB of the saturation curves (10 when not given; onsemi's BC846 series: 20).
+    #[serde(default = "ten")]
+    pub sat_ratio: f64,
     /// (reverse voltage V, F): emitter-base with the collector open, collector-base with the emitter open.
     /// Empty when the data sheet gives no capacitance (BD140): no CJE / CJC, and the limits say so.
     #[serde(default)]
@@ -61,6 +67,14 @@ pub struct BjtSpec {
 
 fn one_volt() -> f64 {
     1.0
+}
+
+fn four() -> f64 {
+    4.0
+}
+
+fn ten() -> f64 {
+    10.0
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -105,9 +119,9 @@ fn on(p: &P, ic: f64, vce: f64) -> Option<(f64, f64)> {
     Some((v + ib * p.rb + (ic + ib) * p.re, ic / ib))
 }
 
-/// VBE(sat) and VCE(sat) at the pins with IC/IB = 10 (Newton on the two junction voltages).
-fn sat(p: &P, ic: f64) -> Option<(f64, f64)> {
-    let ib = ic / 10.0;
+/// VBE(sat) and VCE(sat) at the pins with IC/IB = `ratio` (Newton on the two junction voltages).
+fn sat(p: &P, ic: f64, ratio: f64) -> Option<(f64, f64)> {
+    let ib = ic / ratio;
     let f = |x: [f64; 2]| {
         let (c, b) = ev(p, x[0], x[1]);
         [(c - ic) / ic, (b - ib) / ib]
@@ -172,14 +186,14 @@ fn cost(x: &[f64], b: &BjtSpec, vaf: f64) -> f64 {
     let mut e = 0.0;
     for [ic, n] in &b.hfe_norm {
         let Some((_, h)) = on(&p, *ic, b.hfe_vce) else { return 1e6 };
-        e += 4.0 * (h / (b.hfe_peak * n)).ln().powi(2);
+        e += b.hfe_weight * (h / (b.hfe_peak * n)).ln().powi(2);
     }
     for [ic, v] in &b.vbe_on {
         let Some((m, _)) = on(&p, *ic, b.on_vce) else { return 1e6 };
         e += ((m - v) / 0.01).powi(2);
     }
     // VBE(sat) and VCE(sat) are mostly read at the same currents: each solved once
-    let sat = super::once_each(|ic| sat(&p, ic));
+    let sat = super::once_each(|ic| sat(&p, ic, b.sat_ratio));
     for [ic, v] in &b.vbe_sat {
         let Some((m, _)) = sat(*ic) else { return 1e6 };
         e += ((m - v) / 0.015).powi(2);
@@ -238,6 +252,20 @@ pub fn fit(b: &BjtSpec) -> Result<Out, String> {
             [l(ic / (v / VT).exp()), l(1.2 * top), l(ic / (v / VT).exp() * 10.0), 1.6, l(5.0 * imax), 0.5, l(0.2), l(10.0), l(0.5)]
         },
     ];
+    // with the gain weighing more the valley is narrower: the last start again with other leakages, knees and resistances
+    let mut starts = starts.to_vec();
+    if b.hfe_weight > 4.0 {
+        let from = starts[3];
+        for (ne, ikf, r) in [(1.3, 1.5, 0.1), (1.3, 5.0, 0.5), (2.2, 1.0, 0.2), (2.8, 1.5, 0.1), (1.9, 0.6, 0.6)] {
+            let mut x = from;
+            x[1] += l(1.5);
+            x[2] += (ne - 1.3) * 3.5;
+            x[3] = ne;
+            x[4] += l(ikf / 5.0);
+            x[6] = l(r);
+            starts.push(x);
+        }
+    }
     let (x, c) = super::best_of(&starts, |x0| {
         let mut f = |x: &[f64]| cost(x, b, vaf);
         let mut x0 = x0.to_vec();
@@ -310,10 +338,10 @@ pub fn fit(b: &BjtSpec) -> Result<Out, String> {
         rows.push(row("VBE", format!("IC = {}、VCE = {} V", amps(*ic), g(b.on_vce, 4)), *v, on(&p, *ic, b.on_vce).map_or(f64::NAN, |o| o.0), "V"));
     }
     for [ic, v] in &b.vbe_sat {
-        rows.push(row("VBE(sat)", format!("IC = {}、IC/IB = 10", amps(*ic)), *v, sat(&p, *ic).map_or(f64::NAN, |o| o.0), "V"));
+        rows.push(row("VBE(sat)", format!("IC = {}、IC/IB = {}", amps(*ic), g(b.sat_ratio, 4)), *v, sat(&p, *ic, b.sat_ratio).map_or(f64::NAN, |o| o.0), "V"));
     }
     for [ic, v] in &b.vce_sat {
-        rows.push(row("VCE(sat)", format!("IC = {}、IC/IB = 10", amps(*ic)), *v, sat(&p, *ic).map_or(f64::NAN, |o| o.1), "V"));
+        rows.push(row("VCE(sat)", format!("IC = {}、IC/IB = {}", amps(*ic), g(b.sat_ratio, 4)), *v, sat(&p, *ic, b.sat_ratio).map_or(f64::NAN, |o| o.1), "V"));
     }
     let (cje, vje, mje) = if b.cibo.is_empty() { (0.0, 1.0, 0.5) } else { fit_cap(&b.cibo, 10) };
     let (cjc, vjc, mjc) = if b.cobo.is_empty() { (0.0, 1.0, 0.5) } else { fit_cap(&b.cobo, 10) };

@@ -40,7 +40,7 @@ pub struct Family {
 /// Every bundled family (made once).
 pub fn families() -> &'static [Family] {
     static FAMILIES: std::sync::OnceLock<Vec<Family>> = std::sync::OnceLock::new();
-    FAMILIES.get_or_init(|| crate::ptc::families().into_iter().chain(crate::tvs::families()).chain(crate::schottky::families()).chain(crate::mosfet::families()).collect())
+    FAMILIES.get_or_init(|| crate::ptc::families().into_iter().chain(crate::tvs::families()).chain(crate::schottky::families()).chain(crate::mosfet::families()).chain(crate::fitfam::families()).chain(crate::headers::families()).collect())
 }
 
 /// The family and member a part name belongs to.

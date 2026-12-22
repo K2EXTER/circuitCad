@@ -143,6 +143,10 @@ pub struct BodyDiode {
     pub at: String,
     /// (IS A, VSD V), magnitudes.
     pub points: Vec<[f64; 2]>,
+    /// The largest emission coefficient N allowed. A graph on a linear axis or drawn by hand can rise faster than any silicon
+    /// junction (DMG2305UX: N = 3.8), and its saturation current is then a leak of µA the part does not have: N is held here.
+    #[serde(default)]
+    pub n_max: Option<f64>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -253,7 +257,19 @@ fn with_body_diode(p: &MosSpec, bd: &BodyDiode, (text, mut limits, mut rows, mut
     if a <= 0.0 {
         return Err("ボディダイオードの点で、電流を増やしても電圧が増えていません。読みを確かめてください".into());
     }
-    let (is, n) = ((-c / a).exp(), a / crate::diode::VT);
+    let (mut is, mut n, mut rs) = ((-c / a).exp(), a / crate::diode::VT, rs);
+    let read_n = n;
+    let held = bd.n_max.filter(|m| n > *m);
+    if let Some(m) = held {
+        // the rest of the rise is RS
+        n = m;
+        let a = n * crate::diode::VT;
+        let r: Vec<[f64; 3]> = bd.points.iter().map(|[i, _]| [1.0, *i, 0.0]).collect();
+        let v: Vec<f64> = bd.points.iter().map(|[i, v]| v - a * i.ln()).collect();
+        let s = crate::diode::least_squares(&r, &v, 2).ok_or("ボディダイオードの点から計算できませんでした")?;
+        rs = s[1].max(0.0);
+        is = (-s[0] / a).exp();
+    }
     let name = &p.common.name;
     let diode = if p.pch { "Dbody d s DBODY" } else { "Dbody s d DBODY" };
     let dmodel = format!(".model DBODY D(IS={} N={:.3} RS={})", g(is, 4), n, g(rs, 4));
@@ -271,13 +287,17 @@ fn with_body_diode(p: &MosSpec, bd: &BodyDiode, (text, mut limits, mut rows, mut
     for [i, vsd] in &bd.points {
         rows.push(row("VSD", format!("IS = {} (ボディダイオード)", amps(*i)), *vsd, n * crate::diode::VT * (i / is + 1.0).ln() + i * rs, "V"));
     }
-    if !(0.8..=3.0).contains(&n) {
-        notes.push(format!("ボディダイオードの N が {n:.2} になりました。点の読みを確かめてください"));
+    if !(0.8..=3.0).contains(&read_n) {
+        notes.push(format!("ボディダイオードの N が {read_n:.2} になりました。点の読みを確かめてください"));
     }
     for l in limits.iter_mut() {
         *l = l.replace("ボディダイオード (ソースからドレインへの逆向きのダイオード)、", "");
     }
-    limits.insert(2, format!("ボディダイオード: {} の {} 点に IS・N・RS を当てはめました (逆回復は扱いません)。", bd.at, bd.points.len()));
+    limits.insert(2, if held.is_some() {
+        format!("ボディダイオード: {} の {} 点に合わせました。図の傾きはシリコンの接合としては急すぎるので (N = {read_n:.1})、N = {n:.0} に止めて IS・RS で近づけています。小さい電流では図とずれます (逆回復は扱いません)。", bd.at, bd.points.len())
+    } else {
+        format!("ボディダイオード: {} の {} 点に IS・N・RS を当てはめました (逆回復は扱いません)。", bd.at, bd.points.len())
+    });
     Ok((text, limits, rows, notes))
 }
 

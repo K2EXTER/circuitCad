@@ -106,10 +106,11 @@ fn make(s: &Ser, npn: bool, pk: &(&str, &str, &str, &str, f64, f64, f64, (f64, f
         json!({"name": "PD", "value": format!("{} mW", pd * 1e3), "condition": "基準のランドに実装"}),
         json!({"name": "捺印", "value": if npn { s.mark.0 } else { s.mark.1 }}),
     ];
+    // from the top, y up: 1 and 2 below, 3 above
     let pads = json!([
-        {"pin": "1", "x": -e, "y": e1 / 2.0, "shape": "rect", "w": w, "h": h},
-        {"pin": "2", "x": e, "y": e1 / 2.0, "shape": "rect", "w": w, "h": h},
-        {"pin": "3", "x": 0.0, "y": -e1 / 2.0, "shape": "rect", "w": w3, "h": h},
+        {"pin": "1", "x": -e, "y": -e1 / 2.0, "shape": "rect", "w": w, "h": h},
+        {"pin": "2", "x": e, "y": -e1 / 2.0, "shape": "rect", "w": w, "h": h},
+        {"pin": "3", "x": 0.0, "y": e1 / 2.0, "shape": "rect", "w": w3, "h": h},
     ]);
     let part = json!({
         "name": name,

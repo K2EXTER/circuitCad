@@ -245,7 +245,8 @@ pub fn get(name: &str) -> Option<Footprint> {
                 height: None,
                 silk: vec![],
                 body: None,
-                pads: vec![pad("B", -0.95, 0.95, s, None), pad("E", 0.95, 0.95, s, None), pad("C", 0.0, -0.95, s, None)],
+                // seen from the top (y up): B and E below, C above (counter-clockwise)
+                pads: vec![pad("B", -0.95, -0.95, s, None), pad("E", 0.95, -0.95, s, None), pad("C", 0.0, 0.95, s, None)],
             }
         }
         // the TO-92 with its pins numbered left to right (2N3904: 1 = E, 2 = B, 3 = C), pin 1 square
@@ -257,7 +258,7 @@ pub fn get(name: &str) -> Option<Footprint> {
         // sheet number their pins
         "SOT-23-3" => {
             let s = PadShape::Rect { w: 0.9, h: 0.8 };
-            Footprint { name: name.into(), holes: vec![], height: None, silk: vec![], body: None, pads: vec![pad("1", -0.95, 0.95, s, None), pad("2", 0.95, 0.95, s, None), pad("3", 0.0, -0.95, s, None)] }
+            Footprint { name: name.into(), holes: vec![], height: None, silk: vec![], body: None, pads: vec![pad("1", -0.95, -0.95, s, None), pad("2", 0.95, -0.95, s, None), pad("3", 0.0, 0.95, s, None)] }
         }
         // ICs' small outlines, pins numbered (the lands of the bundled MCP6001 and AMS1117, as KiCad's): SOT-23-5/6 pins 1 to
         // 3 along one side and the rest back along the other
