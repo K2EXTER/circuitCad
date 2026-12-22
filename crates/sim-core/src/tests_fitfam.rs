@@ -2,9 +2,11 @@
 //! models were fitted to, so a slip in a graph's axis or a swapped pin shows here.
 
 use crate::*;
+use crate::ac::{AcSettings, AcSweep};
 use crate::circuit::Element;
 use crate::waveform::Waveform;
 use part_lib::PartDef;
+use part_lib::fitfam::{Check, Limit};
 use sch_core::SimKind;
 
 /// The pins of a transistor by name, wired: collector to "c", base to "b", emitter to ground.
@@ -69,219 +71,183 @@ fn saturated(p: &PartDef, s: f64, ic: f64, ib: f64) -> (f64, f64) {
     (s * r.voltage("c").unwrap(), s * r.voltage("b").unwrap())
 }
 
-/// The transistors: hFE inside the table's range at its condition, VCE(sat) and VBE(sat) under its maxima.
-#[test]
-fn fitted_transistors_meet_their_tables() {
-    // (part, NPN, (IC, VCE, hFE min, max), (IC, IB, VCE(sat) max, VBE(sat) max))
-    let t: &[(&str, bool, (f64, f64, f64, f64), (f64, f64, f64, f64))] = &[
-        ("BC846A", true, (2e-3, 5.0, 110.0, 220.0), (0.01, 0.5e-3, 0.25, 1.0)),
-        ("BC846B", true, (2e-3, 5.0, 200.0, 450.0), (0.1, 5e-3, 0.6, 1.2)),
-        ("BC847C", true, (2e-3, 5.0, 420.0, 800.0), (0.1, 5e-3, 0.6, 1.2)),
-        ("BC848B", true, (2e-3, 5.0, 200.0, 450.0), (0.01, 0.5e-3, 0.25, 1.0)),
-        ("BC856A", false, (2e-3, 5.0, 125.0, 250.0), (0.01, 0.5e-3, 0.3, 1.0)),
-        ("BC857B", false, (2e-3, 5.0, 220.0, 475.0), (0.1, 5e-3, 0.65, 1.2)),
-        ("BC858C", false, (2e-3, 5.0, 420.0, 800.0), (0.1, 5e-3, 0.65, 1.2)),
-        ("BC817-16", true, (0.1, 1.0, 100.0, 250.0), (0.5, 0.05, 0.7, 1.2)),
-        ("BC817-25", true, (0.1, 1.0, 160.0, 400.0), (0.5, 0.05, 0.7, 1.2)),
-        ("BC817-40", true, (0.1, 1.0, 250.0, 600.0), (0.5, 0.05, 0.7, 1.2)),
-        ("BC807-16", false, (0.1, 1.0, 100.0, 250.0), (0.5, 0.05, 0.7, 1.2)),
-        ("BC807-25", false, (0.1, 1.0, 160.0, 400.0), (0.5, 0.05, 0.7, 1.2)),
-        ("BC807-40", false, (0.1, 1.0, 250.0, 600.0), (0.5, 0.05, 0.7, 1.2)),
-        ("MMBT2222A", true, (0.15, 10.0, 100.0, 300.0), (0.15, 0.015, 0.3, 1.2)),
-        ("MMBT2907A", false, (0.15, 10.0, 100.0, 300.0), (0.15, 0.015, 0.4, 1.3)),
-        ("MMBT4401", true, (0.15, 1.0, 100.0, 300.0), (0.15, 0.015, 0.4, 0.95)),
-        ("MMBT4403", false, (0.15, 2.0, 100.0, 300.0), (0.15, 0.015, 0.4, 0.95)),
-        ("MMBT5551", true, (0.01, 5.0, 80.0, 250.0), (0.01, 1e-3, 0.15, 1.0)),
-        ("MMBT5401", false, (0.01, 5.0, 60.0, 240.0), (0.01, 1e-3, 0.2, 1.0)),
-        ("MMBTA06", true, (0.1, 1.0, 100.0, 1000.0), (0.1, 0.01, 0.25, 1.2)),
-        ("MMBTA56", false, (0.1, 1.0, 100.0, 1000.0), (0.1, 0.01, 0.25, 1.2)),
-        ("MMBTA42", true, (0.01, 10.0, 40.0, 1000.0), (0.02, 2e-3, 0.5, 0.9)),
-        ("BCP56-10", true, (0.15, 2.0, 63.0, 160.0), (0.5, 0.05, 0.5, 1.2)),
-        ("BCP56-16", true, (0.15, 2.0, 100.0, 250.0), (0.5, 0.05, 0.5, 1.2)),
-        ("BCP53", false, (0.15, 2.0, 40.0, 250.0), (0.5, 0.05, 0.5, 1.2)),
-        ("BCP53-10", false, (0.15, 2.0, 63.0, 160.0), (0.5, 0.05, 0.5, 1.2)),
-        ("BCP53-16", false, (0.15, 2.0, 100.0, 250.0), (0.5, 0.05, 0.5, 1.2)),
-        ("SS8050", true, (0.1, 1.0, 85.0, 300.0), (0.8, 0.08, 0.5, 1.254)), // the typical curve reads 1.254 V, above the table's 1.2 V maximum
-        ("SS8550", false, (0.1, 1.0, 85.0, 300.0), (0.8, 0.08, 0.5, 1.2)),
-        ("MMBTA92", false, (0.01, 10.0, 40.0, 1000.0), (0.02, 2e-3, 0.5, 0.9)),
-        ("SS9012", false, (0.05, 1.0, 64.0, 202.0), (0.5, 0.05, 0.6, 1.2)),
-        ("SS9014", true, (1e-3, 5.0, 60.0, 1000.0), (0.1, 5e-3, 0.3, 1.0)),
-        ("SS9018", true, (1e-3, 5.0, 28.0, 198.0), (0.01, 1e-3, 0.5, 1.0)),
-    ];
-    for &(name, npn, (ic, vce, lo, hi), (ics, ibs, vsat, vbesat)) in t {
-        let (p, s) = (part(name), if npn { 1.0 } else { -1.0 });
-        let h = gain(p, s, ic, vce);
-        assert!(h >= lo && h <= hi, "{name}: hFE {h} (table {lo} to {hi})");
-        let (vc, vb) = saturated(p, s, ics, ibs);
-        assert!(vc > 0.0 && vc < vsat && vb > 0.5 && vb < vbesat, "{name}: VCE(sat) {vc}, VBE(sat) {vb}");
+/// The ways a diode part conducts, by its pins' names: anode and cathode, as pin numbers.
+fn paths(p: &PartDef) -> Vec<(String, String)> {
+    let by = |f: &dyn Fn(&str) -> bool| p.pins.iter().filter(|q| f(&q.name)).map(|q| q.number.clone()).collect::<Vec<_>>();
+    let pairs = |a: Vec<String>, k: Vec<String>| a.iter().flat_map(|x| k.iter().map(move |y| (x.clone(), y.clone()))).collect::<Vec<_>>();
+    let (ac, plus, minus, mid) = (by(&|n| n.starts_with("AC")), by(&|n| n == "+"), by(&|n| n == "-"), by(&|n| n == "MID"));
+    if !ac.is_empty() {
+        return [pairs(ac.clone(), plus), pairs(minus, ac)].concat();
     }
+    let (a, k) = (by(&|n| n.starts_with('A')), by(&|n| n.starts_with('K')));
+    if mid.is_empty() { pairs(a, k) } else { [pairs(a, mid.clone()), pairs(mid, k)].concat() }
 }
 
-/// The MOSFETs: RDS(on) under the table's maximum at its gate voltage, off at half the smallest threshold, and the body diode
-/// (where the model has one) conducts source to drain the right way round.
-#[test]
-fn fitted_mosfets_meet_their_tables() {
-    // (part, N channel, VGS(th) min, [(VGS, ID, RDS(on) max)], VSD max at a current)
-    let t: &[(&str, bool, f64, &[(f64, f64, f64)], Option<(f64, f64)>)] = &[
-        ("2N7002", true, 1.0, &[(10.0, 0.5, 7.5), (5.0, 0.05, 7.5)], None),
-        ("BSS123", true, 1.6, &[(10.0, 0.1, 6.0)], Some((0.34, 1.3))),
-        ("BSS84", false, 0.9, &[(5.0, 0.1, 10.0)], Some((0.13, 2.2))),
-        ("SI2302CDS", true, 0.4, &[(4.5, 3.6, 0.057), (2.5, 3.1, 0.075)], Some((0.95, 1.2))),
-        ("DMG2302UK", true, 0.3, &[(4.5, 3.6, 0.09), (2.5, 3.1, 0.12)], Some((1.0, 1.2))),
-        ("DMG2305UX", false, 0.5, &[(4.5, 4.2, 0.052), (2.5, 3.4, 0.1), (1.8, 2.0, 0.2)], Some((1.0, 1.0))),
-        ("AO3407A", false, 1.4, &[(10.0, 4.3, 0.048), (4.5, 3.0, 0.078)], Some((1.0, 1.0))),
-        ("AO3402", true, 0.5, &[(10.0, 4.0, 0.052), (4.5, 3.0, 0.065), (2.5, 2.0, 0.085)], Some((1.0, 1.0))),
-        ("AO3414", true, 0.4, &[(4.5, 3.0, 0.062), (2.5, 2.8, 0.07), (1.8, 2.5, 0.085)], Some((1.0, 1.0))),
-        ("AO3416", true, 0.4, &[(4.5, 6.5, 0.022), (2.5, 5.5, 0.026), (1.8, 5.0, 0.034)], Some((1.0, 1.0))),
-        ("DMG2301L", false, 0.4, &[(4.5, 2.8, 0.12), (2.5, 2.0, 0.15)], Some((0.75, 1.2))),
-        ("AO3415A", false, 0.3, &[(4.5, 4.0, 0.041), (2.5, 4.0, 0.053), (1.8, 2.0, 0.065)], None),
-    ];
-    for &(name, n, vth, rds, vsd) in t {
-        let (p, s) = (part(name), if n { 1.0 } else { -1.0 });
-        let run = |vgs: f64, id: f64| {
-            let mut c = Circuit::new();
-            vs(&mut c, "VG", "g", s * vgs);
-            is(&mut c, "ID", "d", s * id);
-            place(&mut c, p, "Q1", &[("3", "d"), ("1", "g"), ("2", "0")]);
-            s * dc_op(&c).unwrap().voltage("d").unwrap()
-        };
-        for &(vgs, id, max) in rds {
-            let r = run(vgs, id) / id;
-            assert!(r > 0.0 && r < max, "{name}: RDS(on) {r} at {vgs} V (table {max} max)");
+/// The part's circuit with pin `a` on net "a" and pin `k` on the ground, its other pins held by a large resistor.
+fn between(p: &PartDef, a: &str, k: &str) -> Circuit {
+    let nets: Vec<(&str, &str)> = p.sim.as_ref().unwrap().pins.iter().map(|n| (n.as_str(), if n == a { "a" } else if n == k { "0" } else { "x" })).collect();
+    let mut c = Circuit::new();
+    place(&mut c, p, "D1", &nets);
+    let (x, g) = (c.node("x"), c.node("0"));
+    c.elements.push(Element::Resistor { name: "RX".into(), a: x, b: g, r: 1e13 });
+    c
+}
+
+/// The capacitance (F) from net "a" to the ground at a DC voltage, from the 1 MHz current.
+fn capacitance(mut c: Circuit, dc: f64) -> Result<f64, SimError> {
+    let (p, n) = (c.node("a"), c.node("0"));
+    c.elements.push(Element::VSource { name: "V1".into(), p, n, wave: Waveform::Dc(dc), ac: Some((1.0, 0.0)) });
+    let r = ac_analysis(&c, &AcSettings { fstart: 1e6, fstop: 1e6, sweep: AcSweep::Decade(1) })?;
+    Ok(r.signal("I(V1)").unwrap().im[0].abs() / (2.0 * std::f64::consts::PI * 1e6))
+}
+
+/// What the simulator gives for one limit of the part's table: (what, value, least, most), one or more.
+fn measured(p: &PartDef, c: &Check) -> Result<Vec<(String, f64, f64, f64)>, SimError> {
+    let inf = f64::INFINITY;
+    let most = |max: f64| c.allow.unwrap_or(max);
+    // PNP and P channel: every voltage and current the other way round
+    let s = if matches!(p.glyph.as_str(), "pnp" | "pmos") { -1.0 } else { 1.0 };
+    let v_at = |mut k: Circuit, amps: f64| -> Result<f64, SimError> {
+        is(&mut k, "I1", "a", amps);
+        Ok(dc_op(&k)?.voltage("a").unwrap())
+    };
+    let i_at = |mut k: Circuit, volts: f64| -> Result<f64, SimError> {
+        vs(&mut k, "V1", "a", volts);
+        Ok(dc_op(&k)?.element("V1").unwrap().current)
+    };
+    // a protector's lines against its ground; a diode's or a zener's cathode against its anode
+    let lines: Vec<(String, String)> = match p.pins.iter().find(|q| q.name == "GND") {
+        Some(g) => p.pins.iter().filter(|q| q.name.starts_with("IO")).map(|q| (q.number.clone(), g.number.clone())).collect(),
+        None => paths(p).into_iter().map(|(a, k)| (k, a)).collect(),
+    };
+    let way = if c.below { -1.0 } else { 1.0 };
+    let side = if c.below { " below" } else { "" };
+    let mos = |vg: Option<f64>, id: f64| -> Result<f64, SimError> {
+        let mut k = Circuit::new();
+        let g = if vg.is_some() { "g" } else { "d" };
+        if let Some(v) = vg {
+            vs(&mut k, "VG", "g", s * v);
         }
-        let mut c = Circuit::new();
-        vs(&mut c, "VG", "g", s * vth / 2.0);
-        vs(&mut c, "VD", "d", s * 10.0);
-        place(&mut c, p, "Q1", &[("3", "d"), ("1", "g"), ("2", "0")]);
-        let i = dc_op(&c).unwrap().element("VD").unwrap().current.abs();
-        assert!(i < 5e-6, "{name}: {i} A off");
-        if let Some((amps, max)) = vsd {
-            let v = -run(0.0, -amps);
-            assert!(v > 0.3 && v < max, "{name}: VSD {v} at {amps} A");
+        is(&mut k, "ID", "d", s * id);
+        place(&mut k, p, "Q1", &[("3", "d"), ("1", g), ("2", "0")]);
+        Ok(s * dc_op(&k)?.voltage("d").unwrap())
+    };
+    let nets: Vec<(&str, &str)> = p.pins.iter().map(|q| (q.number.as_str(), match q.name.as_str() { "IN" | "EN" => "in", "OUT" => "out", "GND" => "0", _ => "nc" })).collect();
+    let reg = |vin: f64, load: f64| -> Result<(f64, f64), SimError> {
+        let mut k = Circuit::new();
+        vs(&mut k, "VI", "in", vin);
+        place(&mut k, p, "U1", &nets);
+        is(&mut k, "IL", "out", -load);
+        let r = dc_op(&k)?;
+        Ok((r.voltage("out").unwrap(), r.element("VI").unwrap().current.abs()))
+    };
+    let mut out = vec![];
+    match c.limit {
+        Limit::Hfe { min, max, ic, vce } => out.push(("hFE".into(), gain(p, s, ic, vce), min, most(max.unwrap_or(inf)))),
+        Limit::Sat { vce, vbe, ic, ib } => {
+            let (vc, vb) = saturated(p, s, ic, ib);
+            out.push(("VCE(sat)".into(), vc, 1e-4, vce));
+            out.push(("VBE(sat)".into(), vb, 0.5, most(vbe.unwrap_or(1.5))));
+        }
+        Limit::Vf { max, at } => {
+            for (a, k) in paths(p) {
+                out.push((format!("VF {a}-{k}"), v_at(between(p, &a, &k), at)?, 0.1, most(max)));
+            }
+        }
+        Limit::Ir { max, vr } => {
+            for (k, a) in &lines {
+                out.push((format!("IR {k}-{a}{side}"), i_at(between(p, k, a), way * vr)?.abs(), 0.0, most(max)));
+            }
+        }
+        Limit::Cap { max, vr } => {
+            for (k, a) in &lines {
+                out.push((format!("C {k}-{a}"), capacitance(between(p, k, a), vr)?, 0.01 * max, most(max)));
+            }
+        }
+        Limit::Vz { min, max, at } => {
+            for (k, a) in &lines {
+                out.push((format!("VZ {k}-{a}{side}"), way * v_at(between(p, k, a), way * at)?, min, most(max.unwrap_or(1.3 * min))));
+            }
+        }
+        Limit::Clamp { max, at } => {
+            for (k, a) in &lines {
+                out.push((format!("VC {k}-{a}{side}"), way * v_at(between(p, k, a), way * at)?, 0.9 * max, most(max)));
+            }
+        }
+        Limit::Vth { min, max, id } => out.push(("VGS(th)".into(), mos(None, id)?, min, most(max.unwrap_or(4.0 * min)))),
+        Limit::Rds { max, vgs, id } => out.push((format!("RDS(on) at {vgs} V"), mos(Some(vgs), id)? / id, 0.1 * max, most(max))),
+        Limit::Vsd { max, at } => out.push(("VSD".into(), -mos(Some(0.0), -at)?, 0.3, most(max))),
+        Limit::Vout { min, max, vin, io } => out.push(("VOUT".into(), reg(vin, io)?.0, min, most(max))),
+        Limit::Dropout { max, io } => {
+            // the input at the nominal output (the smallest input a low-voltage LDO works from)
+            let vin = p.sim.as_ref().unwrap().params["vout"].max(1.6);
+            out.push(("dropout".into(), vin - reg(vin, io)?.0, 0.0, most(max)));
+        }
+        Limit::Iq { max } => {
+            let vout = p.sim.as_ref().unwrap().params["vout"];
+            out.push(("IQ".into(), reg(vout.max(1.5) + 1.5, 0.0)?.1, 0.0, most(max)));
         }
     }
+    Ok(out)
 }
 
-/// The diodes: VF under the table's maximum at its current, and the rated reverse voltage draws no more than the table's leakage.
+/// Every part of every readings file against the limits of its data sheet's table (`table`), not the curves its model was fitted to.
+/// 1 % past a limit is let through (a model held to the limit itself), 5 % for a leakage (a bridge's other diodes add theirs).
 #[test]
-fn fitted_diodes_meet_their_tables() {
-    // (part, anode, cathode, current, VF max, reverse voltage, leakage max)
-    let t: &[(&str, &str, &str, f64, f64, f64, f64)] = &[
-        ("S1A", "2", "1", 1.0, 1.1, 49.0, 1.1e-6),
-        ("S1M", "2", "1", 1.0, 1.1, 990.0, 5e-6),
-        ("US1D", "2", "1", 1.0, 1.13, 198.0, 5e-6), // the typical curve is above the table's 1.0 V
-        ("US1G", "2", "1", 1.0, 1.3, 395.0, 5e-6),
-        ("US1M", "2", "1", 1.0, 1.7, 990.0, 5e-6),
-        ("ES1D", "2", "1", 1.0, 0.92, 198.0, 5e-6),
-        ("1N4148W", "A", "K", 0.01, 0.855, 75.0, 1e-6),
-        ("1N4148WS", "A", "K", 0.01, 1.0, 75.0, 5e-6),
-        ("BAS16", "1", "3", 0.01, 0.855, 99.0, 1e-6),
-        ("BAS21", "1", "3", 0.1, 1.0, 200.0, 0.1e-6),
-        ("BAV99", "1", "3", 0.01, 0.855, 99.0, 1e-6),
-        ("BAV99", "3", "2", 0.01, 0.855, 99.0, 1e-6),
-        ("BAV70", "1", "3", 0.01, 0.855, 99.0, 1e-6),
-        ("BAV70", "2", "3", 0.01, 0.855, 99.0, 1e-6),
-        ("BAW56", "3", "1", 0.01, 0.855, 69.0, 2.5e-6),
-        ("BAW56", "3", "2", 0.01, 0.855, 69.0, 2.5e-6),
-        ("RS1G", "2", "1", 1.0, 1.3, 395.0, 5e-6),
-        ("RS1M", "2", "1", 1.0, 1.3, 990.0, 5e-6),
-        ("S2M", "2", "1", 1.5, 1.15, 990.0, 5e-6),
-        ("B520C", "2", "1", 5.0, 0.55, 19.8, 0.5e-3),
-        ("B560C", "2", "1", 5.0, 0.7, 59.0, 0.5e-3),
-        ("1N5819HW", "A", "K", 1.0, 0.45, 39.0, 1e-3),
-        ("BAT54S", "1", "3", 0.01, 0.4, 25.0, 2e-6),
-        ("BAT54S", "3", "2", 0.01, 0.4, 25.0, 2e-6),
-        ("BAT54C", "2", "3", 0.01, 0.4, 25.0, 2e-6),
-        ("BAT54A", "3", "1", 0.01, 0.4, 25.0, 2e-6),
-        ("BAS40", "1", "3", 0.001, 0.38, 25.0, 1e-6),
-        ("BAS70", "1", "3", 0.01, 0.75, 50.0, 0.1e-6),
-        ("S3M", "2", "1", 3.0, 1.15, 990.0, 1e-5),
-        ("S1MFL", "A", "K", 1.0, 1.1, 990.0, 1e-6),
-        ("BAS40-04", "1", "3", 0.001, 0.38, 25.0, 1e-6),
-        ("BAS40-04", "3", "2", 0.001, 0.38, 25.0, 1e-6),
-        ("BAS40-06", "3", "2", 0.001, 0.38, 25.0, 1e-6),
-        ("ABS10A", "4", "1", 1.0, 1.1, 990.0, 5e-6),
-        ("ABS10A", "2", "3", 1.0, 1.1, 990.0, 5e-6),
-        ("MB10S", "4", "1", 0.8, 1.1, 990.0, 5e-6),
-        ("MB6S", "4", "1", 0.4, 1.0, 590.0, 5e-6),
-        ("MB6S", "2", "3", 0.4, 1.0, 590.0, 5e-6),
-    ];
-    for &(name, a, k, amps, vf, vr, leak) in t {
-        let p = part(name);
-        // the model's other pins float, held by a large resistor
-        let nets: Vec<(&str, &str)> = p.sim.as_ref().unwrap().pins.iter().map(|n| (n.as_str(), if n == a { "a" } else if n == k { "0" } else { "x" })).collect();
-        let build = || {
-            let mut c = Circuit::new();
-            place(&mut c, p, "D1", &nets);
-            let (x, g) = (c.node("x"), c.node("0"));
-            c.elements.push(Element::Resistor { name: "RX".into(), a: x, b: g, r: 1e9 });
-            c
-        };
-        let mut c = build();
-        is(&mut c, "I1", "a", amps);
-        let v = dc_op(&c).unwrap().voltage("a").unwrap();
-        assert!(v > 0.2 && v <= vf, "{name} {a}-{k}: VF {v} at {amps} A (table {vf} max)");
-        let mut c = build();
-        vs(&mut c, "VR", "a", -vr);
-        let i = dc_op(&c).unwrap().element("VR").unwrap().current.abs();
-        assert!(i <= leak * 1.05, "{name} {a}-{k}: {i} A at {vr} V reverse (table {leak} max)");
+fn every_fitted_part_meets_its_table() {
+    let (mut wrong, mut n) = (vec![], 0);
+    for (name, table) in part_lib::fitfam::tables() {
+        let p = part(&name);
+        for c in &table {
+            match measured(p, c) {
+                Ok(rows) => {
+                    assert!(!rows.is_empty(), "{name}: nothing to measure for {:?}", c.limit);
+                    for (what, v, lo, hi) in rows {
+                        n += 1;
+                        let over = if matches!(c.limit, Limit::Ir { .. }) { 1.05 } else { 1.01 };
+                        if !(v >= lo * 0.99 && v <= hi * over) {
+                            wrong.push(format!("{name}: {what} {v:.4e} (table {lo} to {hi})"));
+                        }
+                    }
+                }
+                Err(e) => wrong.push(format!("{name}: {:?}: {e:?}", c.limit)),
+            }
+        }
     }
+    assert!(wrong.is_empty(), "{} of {n} limits:\n{}", wrong.len(), wrong.join("\n"));
+    assert!(n > 1000, "{n}");
 }
 
-/// Every zener of the BZT52C, BZT52C…S, BZX84C, MM3Z and MM5Z tables: its nominal voltage at the test current, and forward the table's 0.9 V or
-/// less at 10 mA.
+/// Every part solves in the circuits a beginner makes by mistake: all pins on the ground, one pin at a time on plus or minus 5 V with
+/// the rest on the ground, through 10 ohm; a regulator's shorted output is such a pin.
 #[test]
-fn fitted_zeners_hold_their_voltage() {
-    let mut n = 0;
+fn every_fitted_part_solves_miswired() {
+    let mut wrong = vec![];
     for p in part_lib::fitfam::bundled_parts() {
-        let Some(code) = p.name.strip_prefix("BZT52C").or_else(|| p.name.strip_prefix("BZX84C")).or_else(|| p.name.strip_prefix("MM3Z")).or_else(|| p.name.strip_prefix("MM5Z")) else { continue };
-        let nominal: f64 = code.trim_end_matches('S').trim_end_matches('V').replace('V', ".").parse().unwrap();
-        let izt = if nominal >= 27.0 && (!p.name.starts_with("BZT52C") || nominal < 40.0) { 2e-3 } else { 5e-3 };
-        let sim = &p.sim.as_ref().unwrap().pins;
-        let at = |amps: f64| {
+        let pins = &p.sim.as_ref().unwrap().pins;
+        for (k, volts) in std::iter::once((0, 0.0)).chain((0..pins.len()).flat_map(|k| [(k, 5.0), (k, -5.0)])) {
+            let nets: Vec<String> = (0..pins.len()).map(|i| format!("n{i}")).collect();
             let mut c = Circuit::new();
-            is(&mut c, "I1", "k", amps);
-            place(&mut c, p, "D1", &[(sim[0].as_str(), "0"), (sim[1].as_str(), "k")]);
-            dc_op(&c).unwrap().voltage("k").unwrap()
-        };
-        let v = at(izt);
-        // (the MM3Z13V is 13.25 V in its table)
-        assert!((v / nominal - 1.0).abs() < 0.025, "{}: {v} V at {izt} A", p.name);
-        let vf = -at(-0.01);
-        assert!(vf > 0.5 && vf < 0.91, "{}: VF {vf}", p.name);
-        n += 1;
+            place(&mut c, p, "X1", &pins.iter().zip(&nets).map(|(p, n)| (p.as_str(), n.as_str())).collect::<Vec<_>>());
+            vs(&mut c, "V1", "s", volts);
+            for (i, n) in nets.iter().enumerate() {
+                let (a, b) = (c.node(n), c.node(if i == k { "s" } else { "0" }));
+                c.elements.push(Element::Resistor { name: format!("R{i}"), a, b, r: 10.0 });
+            }
+            match dc_op(&c) {
+                // nothing drives more than the source through its two resistors, or gives a current of its own (a soft-kneed zener's
+                // breakdown exponential is not quite nothing at 0 V: 2 uA for the 2.0 V one)
+                Ok(r) => {
+                    let i = r.element("V1").unwrap().current.abs();
+                    if !(i <= 1.01 * volts.abs() / 10.0 + 2.5e-6) {
+                        wrong.push(format!("{}: {i} A with pin {} on {volts} V", p.name, pins[k]));
+                    }
+                }
+                Err(e) => wrong.push(format!("{}: {e:?} with pin {} on {volts} V", p.name, pins[k])),
+            }
+        }
     }
-    assert_eq!(n, 34 + 31 + 37 + 37 + 37);
-}
-
-/// Every SMF TVS: little current at its stand-off voltage, the table's VBR or a little more at the test current, and the clamping
-/// voltage or less at the peak pulse current.
-#[test]
-fn fitted_smf_diodes_clamp_like_their_table() {
-    let mut n = 0;
-    for p in part_lib::fitfam::bundled_parts().iter().filter(|p| p.name.starts_with("SMF")) {
-        let rows = &p.ratings.as_ref().unwrap().rows;
-        let nums = |row: usize, cond: bool| -> f64 {
-            let s = if cond { rows[row].condition.clone() } else { rows[row].value.clone() };
-            s.split(|c: char| !(c.is_ascii_digit() || c == '.')).find(|t| t.parse::<f64>().is_ok()).unwrap().parse().unwrap()
-        };
-        let (vrwm, ir, vbr, it, vc, ipp) = (nums(0, false), nums(0, true) * 1e-6, nums(1, false), nums(1, true) * 1e-3, nums(2, false), nums(2, true));
-        let at = |amps: f64| {
-            let mut c = Circuit::new();
-            is(&mut c, "I1", "k", amps);
-            place(&mut c, p, "D1", &[("A", "0"), ("K", "k")]);
-            dc_op(&c).unwrap().voltage("k").unwrap()
-        };
-        let (b, k) = (at(it), at(ipp));
-        assert!((b / vbr - 1.0).abs() < 0.02 && k > b && k <= vc * 1.01, "{}: {b} V at {it} A (table {vbr}), {k} V at {ipp} A (table {vc})", p.name);
-        let mut c = Circuit::new();
-        vs(&mut c, "VR", "k", vrwm);
-        place(&mut c, p, "D1", &[("A", "0"), ("K", "k")]);
-        let i = dc_op(&c).unwrap().element("VR").unwrap().current.abs();
-        assert!(i <= ir * 1.05, "{}: {i} A at {vrwm} V (table {ir} max)", p.name);
-        n += 1;
-    }
-    assert_eq!(n, 32);
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 /// The Kingbright chip LEDs: the table's typical VF at 20 mA (the graphs run a little off it), under the maximum, and dark at 1.2 V.
@@ -304,48 +270,6 @@ fn fitted_leds_light_at_their_voltage() {
         n += 1;
     }
     assert_eq!(n, 14);
-}
-
-/// Bourns' one-line and two-line ESD protectors: next to nothing at the working voltage, broken down a little above it, and the
-/// table's clamping voltage at its pulse current; the two-line ones both ways and on both pins.
-#[test]
-fn fitted_esd_protectors_clamp_both_ways() {
-    // (part, the line's pin, the ground's, working voltage, VBR min, clamping voltage at the current); a negative voltage is a line below the ground
-    let mut t: Vec<(String, &str, &str, f64, f64, f64, f64)> = vec![];
-    for (n, vw, vb, vc, i) in [("03", 3.3, 4.0, 19.0, 20.0), ("05", 5.0, 6.0, 18.3, 17.0), ("08", 8.0, 8.5, 18.5, 17.0), ("12", 12.0, 13.3, 28.3, 11.0), ("15", 15.0, 16.7, 31.8, 10.0), ("18", 18.0, 20.0, 45.0, 8.0), ("24", 24.0, 26.7, 56.0, 6.0)] {
-        t.push((format!("CDSOD323-T{n}"), "K", "A", vw, vb, vc, i));
-        for s in [1.0, -1.0] {
-            t.push((format!("CDSOD323-T{n}C"), "K", "A", s * vw, s * vb, s * vc, s * i));
-        }
-    }
-    for pin in ["1", "2"] {
-        t.push(("CDSOT23-SM712".into(), pin, "3", 12.0, 13.3, 26.0, 17.0));
-        t.push(("CDSOT23-SM712".into(), pin, "3", -7.0, -7.5, -14.0, -17.0));
-        t.push(("CDSOT23-T24CAN".into(), pin, "3", 24.0, 26.2, 40.0, 8.0));
-        t.push(("CDSOT23-T24CAN".into(), pin, "3", -24.0, -26.2, -40.0, -8.0));
-    }
-    for (name, line, gnd, vw, vb, vc, ipp) in t {
-        let p = part(&name);
-        let nets: Vec<(&str, &str)> = p.sim.as_ref().unwrap().pins.iter().map(|n| (n.as_str(), if n == line { "a" } else if n == gnd { "0" } else { "x" })).collect();
-        let build = || {
-            let mut c = Circuit::new();
-            place(&mut c, p, "D1", &nets);
-            let (x, g) = (c.node("x"), c.node("0"));
-            c.elements.push(Element::Resistor { name: "RX".into(), a: x, b: g, r: 1e9 });
-            c
-        };
-        let at = |amps: f64| {
-            let mut c = build();
-            is(&mut c, "I1", "a", amps);
-            dc_op(&c).unwrap().voltage("a").unwrap()
-        };
-        let (b, k) = (at(1e-3 * vw.signum()), at(ipp));
-        assert!((b / vb - 1.0).abs() < 0.02 && (k / vc - 1.0).abs() < 0.02, "{name} pin {line}: {b} V at 1 mA (table {vb}), {k} V at {ipp} A (table {vc})");
-        let mut c = build();
-        vs(&mut c, "VR", "a", vw);
-        let i = dc_op(&c).unwrap().element("VR").unwrap().current.abs();
-        assert!(i <= 21e-6, "{name} pin {line}: {i} A at {vw} V");
-    }
 }
 
 /// Every fixed regulator: its output inside the table's limits at a light load, the table's dropout when the input is too low, a load

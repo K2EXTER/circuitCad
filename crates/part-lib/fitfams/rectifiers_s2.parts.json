@@ -30,7 +30,7 @@
       "kind": "model",
       "element": "D",
       "name": "S2A",
-      "text": ".model S2A D(IS=9.958e-07 N=2.559 RS=0.0182 BV=50 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
+      "text": ".model S2A D(IS=9.958e-07 N=2.559 RS=0.0182 BV=50 IBV=4.004e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
       "pins": [
         "2",
         "1"
@@ -110,7 +110,7 @@
       "kind": "model",
       "element": "D",
       "name": "S2B",
-      "text": ".model S2B D(IS=9.958e-07 N=2.559 RS=0.0182 BV=100 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
+      "text": ".model S2B D(IS=9.958e-07 N=2.559 RS=0.0182 BV=100 IBV=4.004e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
       "pins": [
         "2",
         "1"
@@ -190,7 +190,7 @@
       "kind": "model",
       "element": "D",
       "name": "S2D",
-      "text": ".model S2D D(IS=9.958e-07 N=2.559 RS=0.0182 BV=200 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
+      "text": ".model S2D D(IS=9.958e-07 N=2.559 RS=0.0182 BV=200 IBV=4.004e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
       "pins": [
         "2",
         "1"
@@ -270,7 +270,7 @@
       "kind": "model",
       "element": "D",
       "name": "S2G",
-      "text": ".model S2G D(IS=9.958e-07 N=2.559 RS=0.0182 BV=400 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
+      "text": ".model S2G D(IS=9.958e-07 N=2.559 RS=0.0182 BV=400 IBV=4.004e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
       "pins": [
         "2",
         "1"
@@ -350,7 +350,7 @@
       "kind": "model",
       "element": "D",
       "name": "S2J",
-      "text": ".model S2J D(IS=9.958e-07 N=2.559 RS=0.0182 BV=600 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
+      "text": ".model S2J D(IS=9.958e-07 N=2.559 RS=0.0182 BV=600 IBV=4.004e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
       "pins": [
         "2",
         "1"
@@ -430,7 +430,7 @@
       "kind": "model",
       "element": "D",
       "name": "S2K",
-      "text": ".model S2K D(IS=9.958e-07 N=2.559 RS=0.0182 BV=800 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
+      "text": ".model S2K D(IS=9.958e-07 N=2.559 RS=0.0182 BV=800 IBV=4.004e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
       "pins": [
         "2",
         "1"
@@ -510,7 +510,7 @@
       "kind": "model",
       "element": "D",
       "name": "S2M",
-      "text": ".model S2M D(IS=9.958e-07 N=2.559 RS=0.0182 BV=1000 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
+      "text": ".model S2M D(IS=9.958e-07 N=2.559 RS=0.0182 BV=1000 IBV=4.004e-06 CJO=5.182e-11 VJ=0.7 M=0.5)",
       "pins": [
         "2",
         "1"

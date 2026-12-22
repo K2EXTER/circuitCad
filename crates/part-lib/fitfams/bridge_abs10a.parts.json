@@ -84,7 +84,7 @@
       "kind": "subckt",
       "element": "",
       "name": "ABS10A",
-      "text": ".subckt ABS10A ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=5.06e-10 N=1.622 RS=0.03888 BV=1000 IBV=5e-06 EG=1.156 XTI=2 CJO=1.784e-11 VJ=0.6 M=0.35)\n.ends ABS10A",
+      "text": ".subckt ABS10A ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=5.06e-10 N=1.622 RS=0.03888 BV=1000 IBV=4.999e-06 EG=1.156 XTI=2 CJO=1.784e-11 VJ=0.6 M=0.35)\n.ends ABS10A",
       "pins": [
         "4",
         "3",

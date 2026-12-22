@@ -92,6 +92,58 @@ pub fn vector_curves(strokes: &[crate::Stroke], fills: &[crate::Fill], area: cra
     out
 }
 
+/// Lines of one style whose ends meet (0.3 points) joined into one, whatever order the page draws them in: onsemi's S1MFL draws a
+/// curve as five pieces, the short ones last. Where more than two ends meet nothing is joined, and nothing that would turn back
+/// (two curves that run into one another at their ends).
+pub fn joined(lines: &[VectorCurve]) -> Vec<VectorCurve> {
+    let near = |a: (f32, f32), b: (f32, f32)| (a.0 - b.0).abs() < 0.3 && (a.1 - b.1).abs() < 0.3;
+    let same = |a: &VectorCurve, b: &VectorCurve| a.dashed == b.dashed && a.filled == b.filled && (a.width - b.width).abs() < 0.05;
+    let mut out: Vec<VectorCurve> = lines.to_vec();
+    let ends_at = |all: &[VectorCurve], l: &VectorCurve, p: (f32, f32)| all.iter().filter(|o| same(o, l)).map(|o| usize::from(near(o.points[0], p)) + usize::from(near(o.points[o.points.len() - 1], p))).sum::<usize>();
+    // the way a line leaves its point `a` (its next point a point or more away), and whether two such ways go on from each other
+    let way = |p: &[(f32, f32)]| {
+        let a = p[0];
+        let b = *p.iter().find(|q| (q.0 - a.0).hypot(q.1 - a.1) >= 1.0).unwrap_or(&p[p.len() - 1]);
+        let d = (b.0 - a.0).hypot(b.1 - a.1).max(1e-6);
+        ((b.0 - a.0) / d, (b.1 - a.1) / d)
+    };
+    let back = |l: &VectorCurve| l.points.iter().rev().copied().collect::<Vec<_>>();
+    let on = |u: (f32, f32), v: (f32, f32)| u.0 * v.0 + u.1 * v.1 < -0.5;
+    'again: loop {
+        for i in 0..out.len() {
+            for j in 0..out.len() {
+                if i == j || !same(&out[i], &out[j]) || out[i].points.is_empty() || out[j].points.is_empty() {
+                    continue;
+                }
+                let end = out[i].points[out[i].points.len() - 1];
+                let (first, last) = (out[j].points[0], out[j].points[out[j].points.len() - 1]);
+                if !(near(end, first) || near(end, last)) || ends_at(&out, &out[i], end) != 2 {
+                    continue;
+                }
+                let mut tail = out[j].points.clone();
+                if !near(end, first) {
+                    tail.reverse();
+                }
+                if !on(way(&back(&out[i])), way(&tail)) {
+                    continue;
+                }
+                out[i].points.extend_from_slice(&tail[1..]);
+                out.remove(j);
+                continue 'again;
+            }
+        }
+        // two pieces that both end where they meet, drawn away from there: one turned round for the next pass
+        let turn = (0..out.len()).find(|&i| {
+            let p = out[i].points[0];
+            (0..out.len()).any(|j| j != i && same(&out[i], &out[j]) && near(out[j].points[0], p) && on(way(&out[i].points), way(&out[j].points))) && ends_at(&out, &out[i], p) == 2
+        });
+        match turn {
+            Some(i) => out[i].points.reverse(),
+            None => return out,
+        }
+    }
+}
+
 /// The lines of a plot in `frame` that are curves, by their shape, each cut to the frame (less a point at its edges):
 /// 20 points long or a fifth of the frame's smaller side, whichever is more; not straight and level or upright (the
 /// grid, the frame, a tick) and not straight and under 60 points (a leader, a legend's sample); not made of level and
@@ -196,5 +248,16 @@ mod vector_tests {
         let c = plot_lines(&lines, frame);
         assert_eq!(c.len(), 2, "{c:?}");
         assert!(c.iter().all(|l| l.width == 1.5));
+    }
+
+    #[test]
+    fn pieces_of_a_curve_are_joined_and_two_curves_are_not() {
+        let line = |p: &[(f32, f32)]| VectorCurve { points: p.to_vec(), dashed: false, filled: false, width: 1.0 };
+        // drawn first, last, middle (the middle the other way round)
+        let c = joined(&[line(&[(0.0, 0.0), (5.0, 1.0), (10.0, 3.0)]), line(&[(20.0, 9.0), (25.0, 13.0), (30.0, 18.0)]), line(&[(20.1, 9.0), (15.0, 5.5), (10.0, 3.1)])]);
+        assert_eq!(c.len(), 1);
+        assert!((c[0].y_at(17.0).unwrap() - 6.9).abs() < 0.2 && c[0].points.len() == 7, "{c:?}");
+        // two diode curves that run into one another at the top stay two
+        assert_eq!(joined(&[line(&[(0.0, 50.0), (10.0, 20.0), (20.0, 0.0)]), line(&[(5.0, 50.0), (14.0, 20.0), (20.0, 0.0)])]).len(), 2);
     }
 }

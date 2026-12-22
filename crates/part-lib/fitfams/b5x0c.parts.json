@@ -30,7 +30,7 @@
       "kind": "model",
       "element": "D",
       "name": "B520C",
-      "text": ".model B520C D(IS=3.265e-06 N=1.030 RS=0.01926 BV=20 IBV=0.0005 EG=0.562 XTI=2 CJO=1.067e-09 VJ=0.2 M=0.44)",
+      "text": ".model B520C D(IS=3.265e-06 N=1.030 RS=0.01926 BV=20 IBV=0.0004967 EG=0.562 XTI=2 CJO=1.067e-09 VJ=0.2 M=0.44)",
       "pins": [
         "2",
         "1"
@@ -116,7 +116,7 @@
       "kind": "model",
       "element": "D",
       "name": "B530C",
-      "text": ".model B530C D(IS=3.265e-06 N=1.030 RS=0.01926 BV=30 IBV=0.0005 EG=0.562 XTI=2 CJO=1.067e-09 VJ=0.2 M=0.44)",
+      "text": ".model B530C D(IS=3.265e-06 N=1.030 RS=0.01926 BV=30 IBV=0.0004967 EG=0.562 XTI=2 CJO=1.067e-09 VJ=0.2 M=0.44)",
       "pins": [
         "2",
         "1"
@@ -202,7 +202,7 @@
       "kind": "model",
       "element": "D",
       "name": "B540C",
-      "text": ".model B540C D(IS=3.265e-06 N=1.030 RS=0.01926 BV=40 IBV=0.0005 EG=0.562 XTI=2 CJO=1.067e-09 VJ=0.2 M=0.44)",
+      "text": ".model B540C D(IS=3.265e-06 N=1.030 RS=0.01926 BV=40 IBV=0.0004967 EG=0.562 XTI=2 CJO=1.067e-09 VJ=0.2 M=0.44)",
       "pins": [
         "2",
         "1"
@@ -288,7 +288,7 @@
       "kind": "model",
       "element": "D",
       "name": "B550C",
-      "text": ".model B550C D(IS=3.433e-06 N=1.079 RS=0.0342 BV=50 IBV=0.0005 EG=0.507 XTI=2 CJO=8.997e-10 VJ=0.2 M=0.46)",
+      "text": ".model B550C D(IS=3.433e-06 N=1.079 RS=0.0342 BV=50 IBV=0.0004966 EG=0.507 XTI=2 CJO=8.997e-10 VJ=0.2 M=0.46)",
       "pins": [
         "2",
         "1"
@@ -374,7 +374,7 @@
       "kind": "model",
       "element": "D",
       "name": "B560C",
-      "text": ".model B560C D(IS=3.433e-06 N=1.079 RS=0.0342 BV=60 IBV=0.0005 EG=0.507 XTI=2 CJO=8.997e-10 VJ=0.2 M=0.46)",
+      "text": ".model B560C D(IS=3.433e-06 N=1.079 RS=0.0342 BV=60 IBV=0.0004966 EG=0.507 XTI=2 CJO=8.997e-10 VJ=0.2 M=0.46)",
       "pins": [
         "2",
         "1"

@@ -30,7 +30,7 @@
       "kind": "model",
       "element": "D",
       "name": "US1A",
-      "text": ".model US1A D(IS=4e-06 N=2.938 RS=0.1133 BV=50 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5 TT=1.233e-07)",
+      "text": ".model US1A D(IS=4e-06 N=2.938 RS=0.1133 BV=50 IBV=1e-06 CJO=5.182e-11 VJ=0.7 M=0.5 TT=1.233e-07)",
       "pins": [
         "2",
         "1"
@@ -119,7 +119,7 @@
       "kind": "model",
       "element": "D",
       "name": "US1B",
-      "text": ".model US1B D(IS=4e-06 N=2.938 RS=0.1133 BV=100 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5 TT=1.233e-07)",
+      "text": ".model US1B D(IS=4e-06 N=2.938 RS=0.1133 BV=100 IBV=1e-06 CJO=5.182e-11 VJ=0.7 M=0.5 TT=1.233e-07)",
       "pins": [
         "2",
         "1"
@@ -208,7 +208,7 @@
       "kind": "model",
       "element": "D",
       "name": "US1D",
-      "text": ".model US1D D(IS=4e-06 N=2.938 RS=0.1133 BV=200 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5 TT=1.233e-07)",
+      "text": ".model US1D D(IS=4e-06 N=2.938 RS=0.1133 BV=200 IBV=1e-06 CJO=5.182e-11 VJ=0.7 M=0.5 TT=1.233e-07)",
       "pins": [
         "2",
         "1"
@@ -297,7 +297,7 @@
       "kind": "model",
       "element": "D",
       "name": "US1G",
-      "text": ".model US1G D(IS=4e-06 N=3.285 RS=0.1469 BV=400 IBV=5e-06 CJO=5.182e-11 VJ=0.7 M=0.5 TT=1.233e-07)",
+      "text": ".model US1G D(IS=4e-06 N=3.285 RS=0.1469 BV=400 IBV=1e-06 CJO=5.182e-11 VJ=0.7 M=0.5 TT=1.233e-07)",
       "pins": [
         "2",
         "1"
@@ -386,7 +386,7 @@
       "kind": "model",
       "element": "D",
       "name": "US1J",
-      "text": ".model US1J D(IS=3.876e-06 N=3.751 RS=0.1665 BV=600 IBV=5e-06 CJO=2.591e-11 VJ=0.7 M=0.5 TT=1.85e-07)",
+      "text": ".model US1J D(IS=3.876e-06 N=3.751 RS=0.1665 BV=600 IBV=1.124e-06 CJO=2.591e-11 VJ=0.7 M=0.5 TT=1.85e-07)",
       "pins": [
         "2",
         "1"
@@ -475,7 +475,7 @@
       "kind": "model",
       "element": "D",
       "name": "US1K",
-      "text": ".model US1K D(IS=3.876e-06 N=3.751 RS=0.1665 BV=800 IBV=5e-06 CJO=2.591e-11 VJ=0.7 M=0.5 TT=1.85e-07)",
+      "text": ".model US1K D(IS=3.876e-06 N=3.751 RS=0.1665 BV=800 IBV=1.124e-06 CJO=2.591e-11 VJ=0.7 M=0.5 TT=1.85e-07)",
       "pins": [
         "2",
         "1"
@@ -564,7 +564,7 @@
       "kind": "model",
       "element": "D",
       "name": "US1M",
-      "text": ".model US1M D(IS=3.876e-06 N=3.751 RS=0.1665 BV=1000 IBV=5e-06 CJO=2.591e-11 VJ=0.7 M=0.5 TT=1.85e-07)",
+      "text": ".model US1M D(IS=3.876e-06 N=3.751 RS=0.1665 BV=1000 IBV=1.124e-06 CJO=2.591e-11 VJ=0.7 M=0.5 TT=1.85e-07)",
       "pins": [
         "2",
         "1"

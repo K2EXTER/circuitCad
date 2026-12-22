@@ -5,10 +5,11 @@
 //! The readings: `family` (one row of the parts list with a drum, see `drumfam`; left out for parts that are rows of their own),
 //! `base` (`fit`: a fit file's fields, `part`: the part's file without its name and model) and `variants` (one per part number: `key`
 //! and `label` for the drum, `vars` for `${NAME}` in the base's texts, and the `fit` / `part` fields it changes). `wrap` puts a fitted
-//! diode into a two-diode package (`Wrap`).
+//! diode into a two-diode package (`Wrap`). `table` holds the data sheet's limits, which every part is measured against (`Limit`).
 //!
 //! Fitting a transistor takes seconds in a debug build, so the parts are not fitted when the library is read: the ignored test
-//! `write_fitted_families` fits every variant and writes the parts and `docs/models/fitted_families.md`; a test keeps the two in step
+//! `write_fitted_families` fits the variants whose readings changed and writes the parts, `docs/models/fitted_families.md` and the lists
+//! in `docs/library.md` and `docs/features.md`; tests keep them in step
 //! (each model card is still the one its readings give).
 
 use crate::PartDef;
@@ -64,6 +65,58 @@ impl Wrap {
     }
 }
 
+/// A limit of the data sheet's table (its minimum or maximum, not the typical curves the model was fitted to). Every variant has
+/// some, and `sim-core/tests_fitfam.rs` measures every part against its own: a slip in a graph's axis, a swapped pin or a model that
+/// does not solve shows there. Amps, volts, ohms and farads, as magnitudes for a PNP or a P channel too.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(tag = "is", rename_all = "snake_case")]
+pub enum Limit {
+    /// hFE at a collector current and a collector-emitter voltage.
+    Hfe { min: f64, #[serde(default)] max: Option<f64>, ic: f64, vce: f64 },
+    /// VCE(sat), and VBE(sat) when the table has it.
+    Sat { vce: f64, #[serde(default)] vbe: Option<f64>, ic: f64, ib: f64 },
+    /// A forward voltage (every diode of the part).
+    Vf { max: f64, at: f64 },
+    /// A leakage at a reverse voltage.
+    Ir { max: f64, vr: f64 },
+    /// A capacitance at a reverse voltage.
+    Cap { max: f64, vr: f64 },
+    /// A zener or breakdown voltage at a reverse current.
+    Vz { min: f64, #[serde(default)] max: Option<f64>, at: f64 },
+    /// A clamping voltage at a pulse current.
+    Clamp { max: f64, at: f64 },
+    /// VGS(th), the gate on the drain.
+    Vth { min: f64, #[serde(default)] max: Option<f64>, id: f64 },
+    Rds { max: f64, vgs: f64, id: f64 },
+    /// The body diode's forward voltage.
+    Vsd { max: f64, at: f64 },
+    /// A regulator's output at an input voltage and a load.
+    Vout { min: f64, max: f64, vin: f64, io: f64 },
+    Dropout { max: f64, io: f64 },
+    /// A regulator's own current without a load.
+    Iq { max: f64 },
+}
+
+/// A limit as a readings file has it (`table`).
+#[derive(Clone, Debug, Deserialize)]
+pub struct Check {
+    #[serde(flatten)]
+    pub limit: Limit,
+    /// The other direction of a bidirectional part (a line below the ground).
+    #[serde(default)]
+    pub below: bool,
+    /// The model is let past the limit up to here, for the reason `because` gives (the data sheet's own typical curve is past its table).
+    #[serde(default)]
+    pub allow: Option<f64>,
+    #[serde(default)]
+    pub because: String,
+}
+
+/// Every bundled part of the files with its table.
+pub fn tables() -> Vec<(String, Vec<Check>)> {
+    FILES.iter().filter_map(|(_, t, _)| read(t).ok()).flat_map(|(_, v)| v).map(|v| (v.fit["name"].as_str().unwrap_or_default().to_string(), v.table)).collect()
+}
+
 /// One variant, the base and its own fields put together.
 #[derive(Clone, Debug, Deserialize)]
 pub struct Variant {
@@ -75,6 +128,8 @@ pub struct Variant {
     pub wrap: Option<Wrap>,
     pub fit: Value,
     pub part: Value,
+    #[serde(default)]
+    pub table: Vec<Check>,
 }
 
 /// (file name, readings, finished parts)
@@ -214,13 +269,56 @@ mod tests {
         FILES.iter().flat_map(|(n, t, _)| read(t).unwrap_or_else(|e| panic!("{n}: {e}")).1.into_iter().map(move |v| (*n, v))).collect()
     }
 
-    /// Fits every variant, writes the parts and the table of how far each model is from its readings.
+    /// FNV-1a, the line ends as git may have changed them left out.
+    fn hash(texts: &[&str]) -> String {
+        let h = texts.iter().flat_map(|t| t.bytes()).filter(|b| *b != b'\r').fold(0xcbf29ce484222325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100000001b3));
+        format!("{h:016x}")
+    }
+
+    /// What each file's parts were fitted from (`fitfams/fitted.tsv`): the readings' hash, and first the fitting code's.
+    fn stamps() -> std::collections::HashMap<String, String> {
+        let text = std::fs::read_to_string(dir().join("fitfams/fitted.tsv")).unwrap_or_default();
+        text.lines().filter_map(|l| l.split_once('\t')).map(|(a, b)| (a.to_string(), b.trim().to_string())).collect()
+    }
+
+    /// The code the parts depend on: the fits, and how a readings file becomes a part (this file down to its tests, without the
+    /// list of files).
+    fn code_hash() -> String {
+        let mut files: Vec<PathBuf> = std::fs::read_dir(dir().join("src/fit")).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|e| e == "rs") && p.file_stem().is_some_and(|s| s != "tests")).collect();
+        files.sort();
+        let mut texts: Vec<String> = files.iter().map(|p| std::fs::read_to_string(p).unwrap()).collect();
+        let me = std::fs::read_to_string(dir().join("src/fitfam.rs")).unwrap();
+        texts.push(me.split("mod tests {").next().unwrap().lines().filter(|l| !l.contains("include_str!(")).collect::<Vec<_>>().join("\n"));
+        hash(&texts.iter().map(String::as_str).collect::<Vec<_>>())
+    }
+
+    /// Fits the files whose readings changed (all of them when the fitting code did, or with FITFAM_ALL=1), and writes their parts, the
+    /// table of how far each model is from its readings, and the parts' lists in the docs.
     #[test]
-    #[ignore = "writes crates/part-lib/fitfams/*.parts.json and docs/models/fitted_families.md"]
+    #[ignore = "writes crates/part-lib/fitfams/*.parts.json, docs/models/fitted_families.md and the lists in docs/"]
     fn write_fitted_families() {
+        let old = stamps();
+        let code = code_hash();
+        let all = std::env::var("FITFAM_ALL").is_ok() || old.get("(code)") != Some(&code);
+        let path = dir().join("../../docs/models/fitted_families.md");
+        let was = std::fs::read_to_string(&path).unwrap_or_default().replace("\r\n", "\n");
+        let sections: std::collections::HashMap<&str, &str> = was.split("\n## ").skip(1).filter_map(|s| s.split_once('\n')).collect();
+        let mut stamp = format!("(code)\t{code}\n");
         let mut md = String::from("# データシートごとに当てはめたシリーズの部品 (`part-lib/fitfam.rs`)\n\n`cargo test --release -p part-lib write_fitted_families -- --ignored` が書く。読みは `crates/part-lib/fitfams/*.fam.json`。ずれは、読んだ点に対するモデルの差の最大 (電圧は mV、ほかは %)。「比べるだけ」の値 (当てはめに使わない) は入れていない。\n");
+        let mut names = vec![];
         for (name, text, _) in FILES {
-            let (_, variants) = read(text).unwrap();
+            let mine = hash(&[text]);
+            stamp += &format!("{name}\t{mine}\n");
+            let (_, variants) = read(text).unwrap_or_else(|e| panic!("{name}: {e}"));
+            names.push(variants.iter().map(|v| v.fit["name"].as_str().unwrap().to_string()).collect::<Vec<_>>());
+            if let (false, Some(s)) = (all || old.get(*name) != Some(&mine), sections.get(name)) {
+                md += &format!("\n## {name}\n{s}");
+                if !md.ends_with('\n') {
+                    md.push('\n');
+                }
+                continue;
+            }
+            println!("fitting {name}");
             let made: Vec<(PartDef, fit::Fitted)> = std::thread::scope(|s| {
                 let hs: Vec<_> = variants.iter().map(|v| s.spawn(move || (make(v).unwrap(), fitted(v).unwrap()))).collect();
                 hs.into_iter().map(|h| h.join().unwrap()).collect()
@@ -235,7 +333,83 @@ mod tests {
                 }
             }
         }
-        std::fs::write(dir().join("../../docs/models/fitted_families.md"), md).unwrap();
+        std::fs::write(path, md).unwrap();
+        std::fs::write(dir().join("fitfams/fitted.tsv"), stamp).unwrap();
+        for (file, text) in docs() {
+            std::fs::write(file, text).unwrap();
+        }
+    }
+
+    const BEGIN: &str = "<!-- fitfam.rs: ここから write_fitted_families が書く -->";
+    const END: &str = "<!-- fitfam.rs: ここまで -->";
+
+    /// The lists of these parts in the docs as they should read: docs/library.md's table and docs/features.md's count.
+    fn docs() -> Vec<(PathBuf, String)> {
+        let root = dir().join("../../docs");
+        let load = |f: &str| std::fs::read_to_string(root.join(f)).unwrap();
+        // the pins, for a package whose numbers say nothing by themselves
+        let pins = |p: &serde_json::Value| -> String {
+            let mut v: Vec<(String, String)> = p["pins"].as_array().unwrap().iter().map(|q| (q["number"].as_str().unwrap().to_string(), q["name"].as_str().unwrap().to_string())).filter(|q| q.0 != q.1).collect();
+            v.sort();
+            if v.is_empty() { String::new() } else { format!("ピン{}。", v.iter().map(|(n, m)| format!("{n}={m}")).collect::<Vec<_>>().join(" ")) }
+        };
+        let mut t = String::from("| 種類 | 部品名 | パッケージ | 説明 |\n|---|---|---|---|\n");
+        let mut count = 0;
+        for (name, text, _) in FILES {
+            let (head, variants) = read(text).unwrap_or_else(|e| panic!("{name}: {e}"));
+            count += variants.len();
+            let who = |v: &Variant| v.fit["name"].as_str().unwrap().to_string();
+            match head {
+                Some(h) => {
+                    let mut all: Vec<&Variant> = variants.iter().collect();
+                    all.sort_by(|a, b| a.key.total_cmp(&b.key));
+                    let also = if h.also.is_empty() { String::new() } else { format!("。{} も同じドラム", h.also.iter().map(|m| m.name.as_str()).collect::<Vec<_>>().join("・")) };
+                    t += &format!("| {} | {} 〜 {} ({} 個) | {} | {}。{}{also}。{} |\n", h.kind, who(all[0]), who(all[all.len() - 1]), all.len(), h.size, h.maker, h.range, pins(&variants[0].part));
+                }
+                None => {
+                    for v in &variants {
+                        // the description's first sentence without what is in brackets (the package, the pins)
+                        let mut deep = 0;
+                        let first = v.part["description"].as_str().unwrap().split('。').next().unwrap();
+                        let d: String = first.chars().filter(|c| {
+                            deep += i32::from(*c == '(');
+                            let out = deep == 0;
+                            deep -= i32::from(*c == ')');
+                            out
+                        }).collect();
+                        let d = d.replace("  ", " ").replace(" を", "を").trim().to_string();
+                        let package = v.part["footprint_name"].as_str().unwrap();
+                        let package = package.strip_prefix("D_").unwrap_or(package).split('_').next().unwrap();
+                        t += &format!("| {} | {} | {} | {d}。{} |\n", v.part["category"].as_str().unwrap(), who(v), package, pins(&v.part));
+                    }
+                }
+            }
+        }
+        let lib = load("library.md");
+        let nl = if lib.contains("\r\n") { "\r\n" } else { "\n" };
+        let (a, rest) = lib.split_once(BEGIN).expect("docs/library.md lost its fitfam.rs mark");
+        let (_, b) = rest.split_once(END).expect("docs/library.md lost its second fitfam.rs mark");
+        let lib = format!("{a}{BEGIN}{nl}{nl}{}{nl}{END}{b}", t.replace('\n', nl));
+        // "(403 個。データシートの曲線と表から"
+        let features = load("features.md");
+        let at = features.find(" 個。データシートの曲線と表から").expect("docs/features.md lost its count of the fitted parts");
+        let from = features[..at].rfind('(').unwrap() + 1;
+        let features = format!("{}{count}{}", &features[..from], &features[at..]);
+        vec![(root.join("library.md"), lib), (root.join("features.md"), features)]
+    }
+
+    /// The docs' lists and counts are the files', and every file was fitted since its readings changed (the transistors too, which the
+    /// tests do not fit again).
+    #[test]
+    fn the_parts_and_the_docs_are_up_to_date() {
+        let old = stamps();
+        for (name, text, _) in FILES {
+            assert_eq!(old.get(*name), Some(&hash(&[text])), "{name}: its readings changed: cargo test -p part-lib write_fitted_families -- --ignored");
+        }
+        for (file, text) in docs() {
+            let now = std::fs::read_to_string(&file).unwrap();
+            assert!(now.replace('\r', "") == text.replace('\r', ""), "{}: write_fitted_families was not run", file.display());
+        }
     }
 
     /// "VF 6 mV・CJ 3 %": per item, the largest distance from its readings.
@@ -267,6 +441,8 @@ mod tests {
                 assert!(!p.has_errors(), "{}: {:?}", p.name, p.validate());
                 assert!(p.footprint().unwrap().tight_pads().is_empty(), "{}", p.name);
                 assert_eq!(p.description, v.part["description"].as_str().unwrap(), "{}: write_fitted_families was not run", p.name);
+                assert!(!v.table.is_empty(), "{}: no limits from the data sheet's table", p.name);
+                assert!(v.table.iter().all(|c| c.allow.is_some() != c.because.is_empty()), "{}: `allow` and `because` go together", p.name);
                 assert!(p.sim.as_ref().is_some_and(|s| s.text.contains(".model") && s.origin.is_some()), "{}", p.name);
             }
         }

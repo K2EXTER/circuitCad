@@ -8,9 +8,9 @@
 
 | 部品 | ずれの最大 |
 |---|---|
-| BZT52C2V0 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
-| BZT52C2V4 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
-| BZT52C2V7 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C2V0 | VZ 0.0 %・ZZT 12.7 %・VF 0.0 mV |
+| BZT52C2V4 | VZ 0.0 %・ZZT 6.0 %・VF 0.0 mV |
+| BZT52C2V7 | VZ 0.0 %・ZZT 3.7 %・VF 0.0 mV |
 | BZT52C3V0 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
 | BZT52C3V3 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
 | BZT52C3V6 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
@@ -209,9 +209,9 @@
 
 | 部品 | ずれの最大 |
 |---|---|
-| BZT52C2V0S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
-| BZT52C2V4S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
-| BZT52C2V7S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZT52C2V0S | VZ 0.0 %・ZZT 12.7 %・VF 0.0 mV |
+| BZT52C2V4S | VZ 0.0 %・ZZT 6.0 %・VF 0.0 mV |
+| BZT52C2V7S | VZ 0.0 %・ZZT 3.7 %・VF 0.0 mV |
 | BZT52C3V0S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
 | BZT52C3V3S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
 | BZT52C3V6S | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
@@ -247,8 +247,8 @@
 
 | 部品 | ずれの最大 |
 |---|---|
-| BZX84C2V4 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
-| BZX84C2V7 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX84C2V4 | VZ 0.0 %・ZZT 6.0 %・VF 0.0 mV |
+| BZX84C2V7 | VZ 0.0 %・ZZT 3.7 %・VF 0.0 mV |
 | BZX84C3V0 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
 | BZX84C3V3 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
 | BZX84C3V6 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
@@ -473,12 +473,12 @@
 
 | 部品 | ずれの最大 |
 |---|---|
-| S1AFL | VF 6.8 mV・CJ 1.2 % |
-| S1BFL | VF 6.8 mV・CJ 1.2 % |
-| S1DFL | VF 6.8 mV・CJ 1.2 % |
-| S1GFL | VF 6.8 mV・CJ 1.2 % |
-| S1JFL | VF 6.8 mV・CJ 1.2 % |
-| S1MFL | VF 6.8 mV・CJ 1.2 % |
+| S1AFL | VF 6.8 mV・CJ 3.9 % |
+| S1BFL | VF 6.8 mV・CJ 3.9 % |
+| S1DFL | VF 6.8 mV・CJ 3.9 % |
+| S1GFL | VF 6.8 mV・CJ 3.9 % |
+| S1JFL | VF 6.8 mV・CJ 3.9 % |
+| S1MFL | VF 6.8 mV・CJ 3.9 % |
 
 ## bas40
 
@@ -503,14 +503,14 @@
 
 | 部品 | ずれの最大 |
 |---|---|
-| MM3Z2V4 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
-| MM3Z2V7 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
-| MM3Z3V0 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z2V4 | VZ 0.0 %・ZZT 6.0 %・ZZK 44.2 %・VF 0.0 mV |
+| MM3Z2V7 | VZ 0.0 %・ZZT 3.7 %・ZZK 41.9 %・VF 0.0 mV |
+| MM3Z3V0 | VZ 0.0 %・ZZT 0.1 %・ZZK 38.2 %・VF 0.0 mV |
 | MM3Z3V3 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
 | MM3Z3V6 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
 | MM3Z3V9 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
 | MM3Z4V3 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
-| MM3Z4V7 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| MM3Z4V7 | VZ 0.0 %・ZZT 0.0 %・ZZK 9.4 %・VF 0.0 mV |
 | MM3Z5V1 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
 | MM3Z5V6 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
 | MM3Z6V2 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
@@ -547,9 +547,9 @@
 
 | 部品 | ずれの最大 |
 |---|---|
-| MM5Z2V4 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
-| MM5Z2V7 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
-| MM5Z3V0 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| MM5Z2V4 | VZ 0.0 %・ZZT 6.0 %・VF 0.0 mV |
+| MM5Z2V7 | VZ 0.0 %・ZZT 3.7 %・VF 0.0 mV |
+| MM5Z3V0 | VZ 0.0 %・ZZT 0.1 %・VF 0.0 mV |
 | MM5Z3V3 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
 | MM5Z3V6 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
 | MM5Z3V9 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |

@@ -84,7 +84,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MB2S",
-      "text": ".subckt MB2S ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=4.938e-09 N=1.816 RS=0.05721 BV=200 IBV=5e-06 CJO=2.206e-11 VJ=1.2 M=0.33)\n.ends MB2S",
+      "text": ".subckt MB2S ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=4.938e-09 N=1.816 RS=0.05721 BV=200 IBV=4.995e-06 CJO=2.206e-11 VJ=1.2 M=0.33)\n.ends MB2S",
       "pins": [
         "4",
         "3",
@@ -226,7 +226,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MB4S",
-      "text": ".subckt MB4S ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=4.938e-09 N=1.816 RS=0.05721 BV=400 IBV=5e-06 CJO=2.206e-11 VJ=1.2 M=0.33)\n.ends MB4S",
+      "text": ".subckt MB4S ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=4.938e-09 N=1.816 RS=0.05721 BV=400 IBV=4.995e-06 CJO=2.206e-11 VJ=1.2 M=0.33)\n.ends MB4S",
       "pins": [
         "4",
         "3",
@@ -368,7 +368,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MB6S",
-      "text": ".subckt MB6S ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=4.938e-09 N=1.816 RS=0.05721 BV=600 IBV=5e-06 CJO=2.206e-11 VJ=1.2 M=0.33)\n.ends MB6S",
+      "text": ".subckt MB6S ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=4.938e-09 N=1.816 RS=0.05721 BV=600 IBV=4.995e-06 CJO=2.206e-11 VJ=1.2 M=0.33)\n.ends MB6S",
       "pins": [
         "4",
         "3",

@@ -52,7 +52,7 @@
       "kind": "model",
       "element": "D",
       "name": "S1AFL",
-      "text": ".model S1AFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=50 IBV=1e-06 EG=1.135 XTI=2 CJO=7.271e-12 VJ=0.1 M=0.2 TT=3.216e-06)",
+      "text": ".model S1AFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=50 IBV=9.946e-07 EG=1.135 XTI=2 CJO=6.573e-12 VJ=0.4 M=0.2 TT=3.216e-06)",
       "pins": [
         "A",
         "K"
@@ -165,7 +165,7 @@
       "kind": "model",
       "element": "D",
       "name": "S1BFL",
-      "text": ".model S1BFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=100 IBV=1e-06 EG=1.135 XTI=2 CJO=7.271e-12 VJ=0.1 M=0.2 TT=3.216e-06)",
+      "text": ".model S1BFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=100 IBV=9.946e-07 EG=1.135 XTI=2 CJO=6.573e-12 VJ=0.4 M=0.2 TT=3.216e-06)",
       "pins": [
         "A",
         "K"
@@ -278,7 +278,7 @@
       "kind": "model",
       "element": "D",
       "name": "S1DFL",
-      "text": ".model S1DFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=200 IBV=1e-06 EG=1.135 XTI=2 CJO=7.271e-12 VJ=0.1 M=0.2 TT=3.216e-06)",
+      "text": ".model S1DFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=200 IBV=9.946e-07 EG=1.135 XTI=2 CJO=6.573e-12 VJ=0.4 M=0.2 TT=3.216e-06)",
       "pins": [
         "A",
         "K"
@@ -391,7 +391,7 @@
       "kind": "model",
       "element": "D",
       "name": "S1GFL",
-      "text": ".model S1GFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=400 IBV=1e-06 EG=1.135 XTI=2 CJO=7.271e-12 VJ=0.1 M=0.2 TT=3.216e-06)",
+      "text": ".model S1GFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=400 IBV=9.946e-07 EG=1.135 XTI=2 CJO=6.573e-12 VJ=0.4 M=0.2 TT=3.216e-06)",
       "pins": [
         "A",
         "K"
@@ -504,7 +504,7 @@
       "kind": "model",
       "element": "D",
       "name": "S1JFL",
-      "text": ".model S1JFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=600 IBV=1e-06 EG=1.135 XTI=2 CJO=7.271e-12 VJ=0.1 M=0.2 TT=3.216e-06)",
+      "text": ".model S1JFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=600 IBV=9.946e-07 EG=1.135 XTI=2 CJO=6.573e-12 VJ=0.4 M=0.2 TT=3.216e-06)",
       "pins": [
         "A",
         "K"
@@ -617,7 +617,7 @@
       "kind": "model",
       "element": "D",
       "name": "S1MFL",
-      "text": ".model S1MFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=1000 IBV=1e-06 EG=1.135 XTI=2 CJO=7.271e-12 VJ=0.1 M=0.2 TT=3.216e-06)",
+      "text": ".model S1MFL D(IS=5.44e-09 N=1.836 RS=0.0395 BV=1000 IBV=9.946e-07 EG=1.135 XTI=2 CJO=6.573e-12 VJ=0.4 M=0.2 TT=3.216e-06)",
       "pins": [
         "A",
         "K"

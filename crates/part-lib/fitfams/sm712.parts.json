@@ -68,7 +68,7 @@
       "kind": "subckt",
       "element": "",
       "name": "CDSOT23-SM712",
-      "text": ".subckt CDSOT23-SM712 p1 p2 p3\n* each line: above the ground through a steering diode and the UP breakdown, below it the DN one\nDS1U p1 u1 SU\nDZ1U p3 u1 UP_D\nDS1D p3 d1 SD\nDZ1D p1 d1 DN_D\nCp1 p1 p3 7.5e-11\nDS2U p2 u2 SU\nDZ2U p3 u2 UP_D\nDS2D p3 d2 SD\nDZ2D p2 d2 DN_D\nCp2 p2 p3 7.5e-11\n.model UP_D D(IS=1e-12 N=1 RS=0.3196 BV=12.764 IBV=0.001 NBV=6.281)\n.model DN_D D(IS=1e-12 N=1 RS=0.1552 BV=6.9643 IBV=0.001 NBV=3.86)\n.model SU D(IS=1e-12 N=1 RS=0.3196)\n.model SD D(IS=1e-12 N=1 RS=0.1552)\n.ends CDSOT23-SM712",
+      "text": ".subckt CDSOT23-SM712 p1 p2 p3\n* each line: above the ground through a steering diode and the UP breakdown, below it the DN one\nDS1U p1 u1 SU\nDZ1U p3 u1 UP_D\nDS1D p3 d1 SD\nDZ1D p1 d1 DN_D\nCp1 p1 p3 7.5e-11\nDS2U p2 u2 SU\nDZ2U p3 u2 UP_D\nDS2D p3 d2 SD\nDZ2D p2 d2 DN_D\nCp2 p2 p3 7.5e-11\n.model UP_D D(IS=1e-12 N=1 RS=0.3196 BV=12.764 IBV=0.001 NBV=6.28)\n.model DN_D D(IS=1e-12 N=1 RS=0.1546 BV=6.9643 IBV=0.001 NBV=3.944)\n.model SU D(IS=1e-12 N=1 RS=0.3196)\n.model SD D(IS=1e-12 N=1 RS=0.1546)\n.ends CDSOT23-SM712",
       "pins": [
         "1",
         "2",
@@ -192,7 +192,7 @@
       "kind": "subckt",
       "element": "",
       "name": "CDSOT23-T24CAN",
-      "text": ".subckt CDSOT23-T24CAN p1 p2 p3\n* each line: above the ground through a steering diode and the UP breakdown, below it the DN one\nDS1U p1 u1 SU\nDZ1U p3 u1 UP_D\nDS1D p3 d1 SD\nDZ1D p1 d1 DN_D\nCp1 p1 p3 2.2e-11\nDS2U p2 u2 SU\nDZ2U p3 u2 UP_D\nDS2D p3 d2 SD\nDZ2D p2 d2 DN_D\nCp2 p2 p3 2.2e-11\n.model UP_D D(IS=1e-12 N=1 RS=0.7281 BV=25.664 IBV=0.001 NBV=8.255)\n.model DN_D D(IS=1e-12 N=1 RS=0.7281 BV=25.664 IBV=0.001 NBV=8.255)\n.model SU D(IS=1e-12 N=1 RS=0.7281)\n.model SD D(IS=1e-12 N=1 RS=0.7281)\n.ends CDSOT23-T24CAN",
+      "text": ".subckt CDSOT23-T24CAN p1 p2 p3\n* each line: above the ground through a steering diode and the UP breakdown, below it the DN one\nDS1U p1 u1 SU\nDZ1U p3 u1 UP_D\nDS1D p3 d1 SD\nDZ1D p1 d1 DN_D\nCp1 p1 p3 2.2e-11\nDS2U p2 u2 SU\nDZ2U p3 u2 UP_D\nDS2D p3 d2 SD\nDZ2D p2 d2 DN_D\nCp2 p2 p3 2.2e-11\n.model UP_D D(IS=1e-12 N=1 RS=0.7283 BV=25.664 IBV=0.001 NBV=8.24)\n.model DN_D D(IS=1e-12 N=1 RS=0.7283 BV=25.664 IBV=0.001 NBV=8.24)\n.model SU D(IS=1e-12 N=1 RS=0.7283)\n.model SD D(IS=1e-12 N=1 RS=0.7283)\n.ends CDSOT23-T24CAN",
       "pins": [
         "1",
         "2",

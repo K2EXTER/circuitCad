@@ -3,7 +3,8 @@
     "fit": {
       "kind": "diode",
       "read": "2026-12-22",
-      "bridge": true
+      "bridge": true,
+      "breakdown": {"less_is": true}
     },
     "part": {
       "category": "整流ダイオード",
@@ -60,7 +61,8 @@
             {"name": "熱抵抗 θJL", "value": "37 ℃/W", "condition": "1 素子、接合部からリードまで"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vf", "max": 1.1, "at": 1.0}, {"is": "ir", "max": 5e-06, "vr": 1000.0}]
     }
   ]
 }

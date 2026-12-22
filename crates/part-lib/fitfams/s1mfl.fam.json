@@ -14,14 +14,18 @@
     "fit": {
       "kind": "diode",
       "read": "2026-12-22",
-      "breakdown": {"note": "降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM ${V} V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)"},
+      "breakdown": {"note": "降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM ${V} V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)", "less_is": true},
       "source": "onsemi S1AFL〜S1MFL データシート (S1MFL/D Rev. 8, 2025-04)",
       "url": "https://www.onsemi.com/pdf/datasheet/s1mfl-d.pdf",
       "forward": {"at": "図 6 (順方向の代表特性) の 25 °C", "points": [[0.0015, 0.5937], [0.01, 0.6872], [0.1, 0.7977], [0.5, 0.891], [1, 0.9415], [1.8, 1.0033]]},
       "hot": {"temp": 125.0, "points": [[0.01, 0.5258], [0.1, 0.6655], [0.5, 0.7812], [1, 0.8433], [1.8, 0.9209]]},
-      "capacitance": {"at": "図 4 (接合容量の代表特性)", "points": [[0.3, 5.55e-12], [1, 4.45e-12], [4, 3.45e-12], [10, 2.91e-12], [30, 2.33e-12], [100, 1.82e-12]]},
+      "capacitance": {"at": "図 4 (接合容量の代表特性)", "points": [[0.3, 5.976e-12], [1, 4.924e-12], [4, 3.958e-12], [10, 3.412e-12], [30, 2.809e-12], [100, 2.26e-12]]},
       "recovery": {"trr": 1.304e-06, "if": 0.5, "ir": 1.0, "note": "trr の typ 1.304 µs (IF = 0.5 A、IR = 1 A、0.25 A まで)"},
-      "remarks": ["forward, hot: Fig. 6, from the left 150, 125, 100, 75, 25 C", "Fig. 2 (one curve, no temperature) reads 0.98 V at 1 A against 0.94 V in Fig. 6"]
+      "remarks": [
+        "forward, hot: Fig. 6, from the left 150, 125, 100, 75, 25 C",
+        "Fig. 2 (one curve, no temperature) reads 0.98 V at 1 A against 0.94 V in Fig. 6",
+        "capacitance: each label's own grid line (the decades are drawn uneven; by the decades alone it read 3.45 pF at 4 V against the table's typical 4 pF)"
+      ]
     },
     "part": {
       "category": "整流ダイオード",
@@ -57,7 +61,8 @@
             {"name": "捺印", "value": "1A"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vf", "max": 1.1, "at": 1.0}, {"is": "ir", "max": 1e-06, "vr": 50.0}]
     },
     {
       "key": 100,
@@ -76,7 +81,8 @@
             {"name": "捺印", "value": "1B"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vf", "max": 1.1, "at": 1.0}, {"is": "ir", "max": 1e-06, "vr": 100.0}]
     },
     {
       "key": 200,
@@ -95,7 +101,8 @@
             {"name": "捺印", "value": "1D"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vf", "max": 1.1, "at": 1.0}, {"is": "ir", "max": 1e-06, "vr": 200.0}]
     },
     {
       "key": 400,
@@ -114,7 +121,8 @@
             {"name": "捺印", "value": "1G"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vf", "max": 1.1, "at": 1.0}, {"is": "ir", "max": 1e-06, "vr": 400.0}]
     },
     {
       "key": 600,
@@ -133,7 +141,8 @@
             {"name": "捺印", "value": "1J"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vf", "max": 1.1, "at": 1.0}, {"is": "ir", "max": 1e-06, "vr": 600.0}]
     },
     {
       "key": 1000,
@@ -152,7 +161,8 @@
             {"name": "捺印", "value": "1M"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vf", "max": 1.1, "at": 1.0}, {"is": "ir", "max": 1e-06, "vr": 1000.0}]
     }
   ]
 }

@@ -45,7 +45,8 @@
             {"name": "捺印", "value": "SL"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vf", "max": 0.45, "at": 1.0}, {"is": "cap", "max": 6e-11, "vr": 4.0}, {"is": "ir", "max": 0.001, "vr": 40.0}]
     },
     {
       "fit": {
@@ -86,7 +87,8 @@
           ]
         }
       },
-      "wrap": "series"
+      "wrap": "series",
+      "table": [{"is": "vf", "max": 0.4, "at": 0.01}, {"is": "ir", "max": 2e-06, "vr": 25.0}, {"is": "cap", "max": 1e-11, "vr": 1.0}]
     },
     {
       "fit": {
@@ -127,7 +129,8 @@
           ]
         }
       },
-      "wrap": "common_cathode"
+      "wrap": "common_cathode",
+      "table": [{"is": "vf", "max": 0.4, "at": 0.01}, {"is": "ir", "max": 2e-06, "vr": 25.0}, {"is": "cap", "max": 1e-11, "vr": 1.0}]
     },
     {
       "fit": {
@@ -168,7 +171,8 @@
           ]
         }
       },
-      "wrap": "common_anode"
+      "wrap": "common_anode",
+      "table": [{"is": "vf", "max": 0.4, "at": 0.01}, {"is": "ir", "max": 2e-06, "vr": 25.0}, {"is": "cap", "max": 1e-11, "vr": 1.0}]
     },
     {
       "fit": {
@@ -208,7 +212,8 @@
             {"name": "捺印", "value": "B1"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vf", "max": 0.38, "at": 0.001}, {"is": "ir", "max": 1e-06, "vr": 25.0}, {"is": "cap", "max": 5e-12, "vr": 1.0}]
     },
     {
       "fit": {
@@ -249,7 +254,12 @@
             {"name": "捺印", "value": "BE"}
           ]
         }
-      }
+      },
+      "table": [
+        {"is": "vf", "max": 0.41, "at": 0.001, "allow": 0.44, "because": "漏れを表の最大 0.1 µA より下に止めた (is_max) ので、小さい電流の VF が 25 mV ほど高く出る"},
+        {"is": "ir", "max": 1e-07, "vr": 50.0},
+        {"is": "cap", "max": 2e-12, "vr": 0.0}
+      ]
     }
   ]
 }

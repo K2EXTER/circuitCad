@@ -118,6 +118,9 @@ pub struct Breakdown {
     pub i: f64,
     /// Where `v` and `i` come from.
     pub note: String,
+    /// `i` is the table's whole leakage at `v`: the saturation current comes off it (else the model leaks `i` + IS there).
+    #[serde(default)]
+    pub less_is: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -195,7 +198,7 @@ pub fn fit(p: &DiodeSpec) -> Result<Out, String> {
     let mut out: Vec<Row> = pts.iter().map(|[i, v]| row("VF", format!("{} (25 °C)", amps(*i)), *v, vf(is, n, rs, *i), "V")).collect();
     let mut notes = vec![];
     let mut text = match &p.zener {
-        None => format!(".model {} D(IS={} N={:.3} RS={} BV={} IBV={}", p.common.name, g(is, 4), n, g(rs, 4), g(p.breakdown.v, 4), g(p.breakdown.i, 4)),
+        None => format!(".model {} D(IS={} N={:.3} RS={} BV={} IBV={}", p.common.name, g(is, 4), n, g(rs, 4), g(p.breakdown.v, 4), g(if p.breakdown.less_is { (p.breakdown.i - is).max(p.breakdown.i * 1e-3) } else { p.breakdown.i }, 4)),
         Some(z) => {
             let mut zz = z.zz.clone();
             zz.sort_by(|a, b| a[0].total_cmp(&b[0]));

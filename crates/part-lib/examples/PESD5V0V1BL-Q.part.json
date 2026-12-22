@@ -23,11 +23,11 @@
     "kind": "subckt",
     "element": "",
     "name": "PESD5V0V1BL_Q",
-    "text": ".subckt PESD5V0V1BL_Q a k\nD1 m a PESD5V0V1BL_Q_D\nD2 m k PESD5V0V1BL_Q_D\n.model PESD5V0V1BL_Q_D D(IS=1e-12 N=1 RS=0.6358 BV=5.2227 IBV=0.005 NBV=2.358 CJO=1.1e-11 VJ=0.7 M=0.33)\n.ends PESD5V0V1BL_Q",
+    "text": ".subckt PESD5V0V1BL_Q a k\nD1 m a PESD5V0V1BL_Q_D\nD2 m k PESD5V0V1BL_Q_D\n.model PESD5V0V1BL_Q_D D(IS=1e-12 N=1 RS=0.6543 BV=5.2227 IBV=0.005 NBV=1.358 CJO=1.1e-11 VJ=0.7 M=0.33)\n.ends PESD5V0V1BL_Q",
     "pins": ["1", "2"],
     "params": {},
     "limits": [
-      "降伏 (BV = 5.223 V、IT = 5 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.636 Ω) を合わせたモデルです。",
+      "降伏 (BV = 5.223 V、IT = 5 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.654 Ω) を合わせたモデルです。",
       "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
       "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
       "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"

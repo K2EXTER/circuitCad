@@ -190,8 +190,7 @@ fn tvs_v(bv: f64, ibv: f64, nbv: f64, rs: f64, bi: bool, i: f64) -> f64 {
 /// clamping voltages hold. The capacitance is a capacitor from the line to the ground.
 fn fit_two_lines(s: &TvsSpec, below: &TvsSide) -> Result<Out, String> {
     let name = &s.common.name;
-    // a third of the table's leakage: at so little current the steering diode drops less than at IT, which leaves the breakdown more
-    let one = |n: &str, d: &TvsSide| fit_tvs(&TvsSpec { common: super::Common { name: n.into(), ..s.common.clone() }, vrwm: d.vrwm, ir: d.ir / 3.0, vbr: d.vbr, vc: d.vc, ipp: d.ipp, cj: None, bidirectional: true, below: None, ..s.clone() });
+    let one = |n: &str, d: &TvsSide| fit_tvs(&TvsSpec { common: super::Common { name: n.into(), ..s.common.clone() }, vrwm: d.vrwm, ir: d.ir, vbr: d.vbr, vc: d.vc, ipp: d.ipp, cj: None, bidirectional: true, below: None, ..s.clone() });
     let up = TvsSide { vrwm: s.vrwm, ir: s.ir, vbr: s.vbr, vc: s.vc, ipp: s.ipp };
     let (tu, _, ru, nu) = one("UP", &up)?;
     let (td, _, rd, nd) = one("DN", below)?;
@@ -233,7 +232,8 @@ pub(super) fn fit_tvs(s: &TvsSpec) -> Result<Out, String> {
     }
     // the knee's slope: IR at VRWM below the breakdown at IT, but no softer than leaves the series resistance a fifth of the
     // clamp's rise (a table's IR is a maximum, often far above the knee's: the clamp matters more)
-    let from_ir = (s.vbr - s.vrwm) / (VT * (s.it / s.ir).ln());
+    // (of a bidirectional one the other diode's forward drop is smaller at IR too, by VT for each factor of e: one less)
+    let from_ir = (s.vbr - s.vrwm) / (VT * (s.it / s.ir).ln()) - if s.bidirectional { 1.0 } else { 0.0 };
     let most = 0.8 * (s.vc - s.vbr) / (VT * (s.ipp / s.it).ln());
     let nbv = from_ir.min(most).max(0.5);
     let mut notes = vec![];
@@ -348,6 +348,21 @@ pub(super) fn fit_zener(s: &ZenerSpec) -> Result<Out, String> {
             let most = ((vf - 0.8 * VT * (i_f / IS + 1.0).ln()) / i_f).max(0.0);
             notes.push(format!("動抵抗から決めた直列抵抗 {} Ω では、順方向電圧 {} V ({}) を超えるので、{} Ω にしました (膝の動抵抗 ZZK が表より小さくなります)", g(rs, 3), g(vf, 3), amps(i_f), g(most, 3)));
             ((s.zzt - most) * s.izt, most)
+        }
+        _ => (nbvt, rs),
+    };
+    // the leakage at VR is a maximum too: a slope soft enough for ZZT alone let a 2 to 4.7 V zener through 1.5 to 8 times as much
+    // there. The slope is then the leakage's, with the rest of ZZT in the series resistance (as far as VF leaves room)
+    let (nbvt, rs) = match s.ir {
+        Some((ir, vr)) if ir > 0.0 && ir < s.izt && vr < s.vz && s.izt * ((vr - (s.vz - rs * s.izt)) / nbvt).exp() > ir => {
+            let l = (s.izt / ir).ln();
+            let most = s.vf.map_or(f64::INFINITY, |(vf, i_f)| ((vf - 0.8 * VT * (i_f / IS + 1.0).ln()) / i_f).max(0.0));
+            // rs = zzt - nbvt / izt in bv - vr = nbvt l, or the largest rs
+            let free = (s.vz - s.zzt * s.izt - vr) / (l - 1.0);
+            let r = s.zzt - free / s.izt;
+            let (nv, r) = if l > 1.0 && free > 0.0 && r <= most { (free, r.max(0.0)) } else { ((s.vz - most.min(s.zzt) * s.izt - vr) / l, most.min(s.zzt)) };
+            notes.push(format!("ZZT だけに合わせた降伏の傾きでは、漏れ電流が表の最大 {} ({} V) を超えるので、傾きを漏れ電流に合わせ、残りを直列抵抗 {} Ω にしました (ZZT は {} Ω)", amps(ir), g(vr, 3), g(r, 3), g(nv / s.izt + r, 3)));
+            (nv, r)
         }
         _ => (nbvt, rs),
     };

@@ -1,0 +1,87 @@
+{
+  "out": "mm3z",
+  "pdf": "mm3z2v4t1-d.pdf",
+  "page": 3,
+  "row": "MM3Z{c}T1G {mk} {lo} {nom} {hi} {_} {zzt} {zzk} {izk} {ir} {vr} {t0} {t1} {cp}",
+  "let": {
+    "izt": "2 if nom >= 27 else 5"
+  },
+  "family": {
+    "maker": "onsemi",
+    "series": "MM3Z",
+    "kind": "ツェナーダイオード (300 mW)",
+    "size": "SOD-323",
+    "default": "MM3Z5V1",
+    "drum": "ツェナー電圧 VZ",
+    "drum_tip": "逆向きに電流を流したとき、両端に出る電圧です。守る線の普段の電圧より少し高いものを選びます。5〜6 V のものは温度による変化がいちばん小さく、3.3 V 以下のものは角が丸くて、小さい電流では電圧がかなり下がります。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "VZ (2.4〜75 V)",
+    "search": "ツェナー 定電圧 保護 クランプ 面実装 小型 MM3Z BZX584 zener"
+  },
+  "base": {
+    "fit": {
+      "kind": "zener",
+      "read": "2026-12-22",
+      "source": "onsemi MM3ZxxxT1G シリーズ データシート (MM3Z2V4T1/D Rev. 15, 2026-02)",
+      "url": "https://www.onsemi.com/pdf/datasheet/mm3z2v4t1-d.pdf",
+      "vf": [0.9, 0.01]
+    },
+    "part": {
+      "category": "ツェナー",
+      "description": "面実装のツェナーダイオード ${V} V (${LO}〜${HI} V) 300 mW (SOD-323、帯の側がカソード K)。逆向きに ${I} mA ほど流すと、両端がほぼ一定の電圧になる。BZT52C…S より電圧の種類が多い。基準電圧・入力の保護に。データシート (onsemi) の表の値から作った等価モデル",
+      "prefix": "D",
+      "footprint_name": "D_SOD-323",
+      "height": 0.9,
+      "glyph": "zener",
+      "pins": [{"number": "K", "name": "K", "side": "right"}, {"number": "A", "name": "A", "side": "left"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "K", "x": -1.055, "y": 0.0, "shape": "rect", "w": 0.59, "h": 0.45},
+          {"pin": "A", "x": 1.055, "y": 0.0, "shape": "rect", "w": 0.59, "h": 0.45}
+        ]
+      },
+      "sim": {"kind": "subckt", "pins": ["A", "K"]},
+      "ratings": {"p_max": 0.3, "t_max": 150.0, "theta_ja": 416.0}
+    }
+  },
+  "variant": {
+    "key": "=nom",
+    "label": "{nom} V",
+    "vars": {
+      "V": "{nom}",
+      "LO": "{lo}",
+      "HI": "{hi}",
+      "I": "{izt}"
+    },
+    "fit": {
+      "name": "MM3Z{c}",
+      "vz": "=nom",
+      "izt": "=izt / 1000",
+      "zzt": "=zzt",
+      "zzk": ["=zzk", "=izk / 1000"],
+      "ir": ["=ir * 1e-6", "=vr"],
+      "cj": "=cp * 1e-12"
+    },
+    "part": {
+      "ratings": {
+        "i_max": "=round(0.3 / hi, 4)",
+        "rows": [
+          {"name": "ツェナー電圧 VZ", "value": "{lo!r}〜{hi!r} V (中心 {nom} V)", "condition": "IZT = {izt} mA"},
+          {"name": "動抵抗 ZZT", "value": "{zzt!r} Ω (最大)", "condition": "IZT = {izt} mA"},
+          {"name": "膝の動抵抗 ZZK", "value": "{zzk!r} Ω (最大)", "condition": "IZK = {izk!r} mA"},
+          {"name": "漏れ電流 IR", "value": "{ir!r} µA (最大)", "condition": "VR = {vr!r} V"},
+          {"name": "温度係数", "value": "{t0!r}〜{t1!r} mV/℃", "condition": "IZT = {izt} mA"},
+          {"name": "許容損失 PD", "value": "300 mW"},
+          {"name": "捺印", "value": "{mk!r}"},
+          {"name": "容量 C", "value": "{cp!r} pF (最大)", "condition": "VR = 0 V"}
+        ]
+      }
+    },
+    "table": [
+      {"is": "vz", "min": "=lo", "max": "=hi", "at": "=izt / 1000"},
+      {"is": "ir", "max": "=ir * 1e-6", "vr": "=vr"},
+      {"is": "cap", "max": "=cp * 1e-12", "vr": 0.0},
+      {"is": "vf", "max": 0.9, "at": 0.01}
+    ]
+  }
+}

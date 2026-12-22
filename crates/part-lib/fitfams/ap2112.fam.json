@@ -87,7 +87,8 @@
             {"name": "捺印", "value": "G3L"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vout", "min": 1.182, "max": 1.218, "vin": 2.5, "io": 0.01}, {"is": "dropout", "max": 1.1, "io": 0.6}, {"is": "iq", "max": 8e-05}]
     },
     {
       "key": 1.8,
@@ -116,7 +117,8 @@
             {"name": "捺印", "value": "G3M"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vout", "min": 1.773, "max": 1.827, "vin": 2.8, "io": 0.01}, {"is": "dropout", "max": 0.55, "io": 0.6}, {"is": "iq", "max": 8e-05}]
     },
     {
       "key": 2.5,
@@ -145,7 +147,8 @@
             {"name": "捺印", "value": "G3N"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vout", "min": 2.4625, "max": 2.5375, "vin": 3.5, "io": 0.01}, {"is": "dropout", "max": 0.4, "io": 0.6}, {"is": "iq", "max": 8e-05}]
     },
     {
       "key": 2.6,
@@ -174,7 +177,8 @@
             {"name": "捺印", "value": "G5N"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vout", "min": 2.561, "max": 2.639, "vin": 3.6, "io": 0.01}, {"is": "dropout", "max": 0.4, "io": 0.6}, {"is": "iq", "max": 8e-05}]
     },
     {
       "key": 3.3,
@@ -203,7 +207,8 @@
             {"name": "捺印", "value": "G3P"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vout", "min": 3.2505, "max": 3.3495, "vin": 4.3, "io": 0.01}, {"is": "dropout", "max": 0.4, "io": 0.6}, {"is": "iq", "max": 8e-05}]
     }
   ]
 }

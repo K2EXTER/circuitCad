@@ -18,7 +18,7 @@
       "url": "https://www.diodes.com/assets/Datasheets/ds15002.pdf",
       "is_max": 4e-06,
       "forward": {"at": "図 2 (順方向の代表特性、25 °C)", "points": [[0.015, 0.6143], [0.05, 0.6964], [0.2, 0.8437], [1, 1.0946], [3, 1.3344], [8, 1.6826]]},
-      "breakdown": {"note": "V(BR) の最小 ${V} V (IR = 5 µA)"},
+      "breakdown": {"note": "V(BR) の最小 ${V} V (IR = 5 µA)", "less_is": true},
       "capacitance": {"at": "表の CT の typ 15 pF (VR = 4 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定", "points": [[4.0, 1.5e-11]]}
     },
     "part": {
@@ -55,7 +55,8 @@
             {"name": "熱抵抗 θJT", "value": "20 ℃/W", "condition": "接合部から端子まで"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vf", "max": 1.3, "at": 1.0}, {"is": "ir", "max": 5e-06, "vr": 50.0}]
     },
     {
       "key": 100,
@@ -77,7 +78,8 @@
             {"name": "熱抵抗 θJT", "value": "20 ℃/W", "condition": "接合部から端子まで"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vf", "max": 1.3, "at": 1.0}, {"is": "ir", "max": 5e-06, "vr": 100.0}]
     },
     {
       "key": 200,
@@ -99,7 +101,8 @@
             {"name": "熱抵抗 θJT", "value": "20 ℃/W", "condition": "接合部から端子まで"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vf", "max": 1.3, "at": 1.0}, {"is": "ir", "max": 5e-06, "vr": 200.0}]
     },
     {
       "key": 400,
@@ -121,7 +124,8 @@
             {"name": "熱抵抗 θJT", "value": "20 ℃/W", "condition": "接合部から端子まで"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vf", "max": 1.3, "at": 1.0}, {"is": "ir", "max": 5e-06, "vr": 400.0}]
     },
     {
       "key": 600,
@@ -143,7 +147,8 @@
             {"name": "熱抵抗 θJT", "value": "20 ℃/W", "condition": "接合部から端子まで"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vf", "max": 1.3, "at": 1.0}, {"is": "ir", "max": 5e-06, "vr": 600.0}]
     },
     {
       "key": 800,
@@ -165,7 +170,8 @@
             {"name": "熱抵抗 θJT", "value": "20 ℃/W", "condition": "接合部から端子まで"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vf", "max": 1.3, "at": 1.0}, {"is": "ir", "max": 5e-06, "vr": 800.0}]
     },
     {
       "key": 1000,
@@ -187,7 +193,8 @@
             {"name": "熱抵抗 θJT", "value": "20 ℃/W", "condition": "接合部から端子まで"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vf", "max": 1.3, "at": 1.0}, {"is": "ir", "max": 5e-06, "vr": 1000.0}]
     }
   ]
 }

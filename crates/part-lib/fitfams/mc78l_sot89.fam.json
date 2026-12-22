@@ -30,7 +30,8 @@
       "sim": {"kind": "subckt", "pins": ["3", "2", "1"]},
       "companions": [{"name": "CIN", "kind": "C", "value": "330n", "pin": "3", "to": "GND"}, {"name": "COUT", "kind": "C", "value": "100n", "pin": "1", "to": "GND"}],
       "ratings": {"i_max": 0.1, "t_max": 150.0, "theta_ja": 55.0}
-    }
+    },
+    "table": [{"is": "vout", "min": 4.8, "max": 5.2, "vin": 10.0, "io": 0.04}, {"is": "dropout", "max": 1.87, "io": 0.04}, {"is": "iq", "max": 0.0065}]
   },
   "variants": [
     {

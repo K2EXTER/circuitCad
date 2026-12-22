@@ -620,5 +620,11 @@
    ".subckt SRN6045_6R8Y 1 2\nRdcr 1 n_dcr 47.3m TC1=3.9300e-3\nL1 n_dcr 2 6.8u ISAT=3.8000e0 LDROP=0.300\nCp 1 2 9.313p\n.ends"
   ],
   "descriptions": []
+ },
+ "PESD5V0V1BL-Q": {
+  "texts": [
+   ".subckt PESD5V0V1BL_Q a k\nD1 m a PESD5V0V1BL_Q_D\nD2 m k PESD5V0V1BL_Q_D\n.model PESD5V0V1BL_Q_D D(IS=1e-12 N=1 RS=0.6358 BV=5.2227 IBV=0.005 NBV=2.358 CJO=1.1e-11 VJ=0.7 M=0.33)\n.ends PESD5V0V1BL_Q"
+  ],
+  "descriptions": []
  }
 }

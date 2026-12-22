@@ -30,7 +30,7 @@
       "kind": "model",
       "element": "D",
       "name": "RS1A",
-      "text": ".model RS1A D(IS=4e-06 N=3.040 RS=0.07103 BV=50 IBV=5e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=3.699e-07)",
+      "text": ".model RS1A D(IS=4e-06 N=3.040 RS=0.07103 BV=50 IBV=1e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=3.699e-07)",
       "pins": [
         "2",
         "1"
@@ -115,7 +115,7 @@
       "kind": "model",
       "element": "D",
       "name": "RS1B",
-      "text": ".model RS1B D(IS=4e-06 N=3.040 RS=0.07103 BV=100 IBV=5e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=3.699e-07)",
+      "text": ".model RS1B D(IS=4e-06 N=3.040 RS=0.07103 BV=100 IBV=1e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=3.699e-07)",
       "pins": [
         "2",
         "1"
@@ -200,7 +200,7 @@
       "kind": "model",
       "element": "D",
       "name": "RS1D",
-      "text": ".model RS1D D(IS=4e-06 N=3.040 RS=0.07103 BV=200 IBV=5e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=3.699e-07)",
+      "text": ".model RS1D D(IS=4e-06 N=3.040 RS=0.07103 BV=200 IBV=1e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=3.699e-07)",
       "pins": [
         "2",
         "1"
@@ -285,7 +285,7 @@
       "kind": "model",
       "element": "D",
       "name": "RS1G",
-      "text": ".model RS1G D(IS=4e-06 N=3.040 RS=0.07103 BV=400 IBV=5e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=3.699e-07)",
+      "text": ".model RS1G D(IS=4e-06 N=3.040 RS=0.07103 BV=400 IBV=1e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=3.699e-07)",
       "pins": [
         "2",
         "1"
@@ -370,7 +370,7 @@
       "kind": "model",
       "element": "D",
       "name": "RS1J",
-      "text": ".model RS1J D(IS=4e-06 N=3.040 RS=0.07103 BV=600 IBV=5e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=6.166e-07)",
+      "text": ".model RS1J D(IS=4e-06 N=3.040 RS=0.07103 BV=600 IBV=1e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=6.166e-07)",
       "pins": [
         "2",
         "1"
@@ -455,7 +455,7 @@
       "kind": "model",
       "element": "D",
       "name": "RS1K",
-      "text": ".model RS1K D(IS=4e-06 N=3.040 RS=0.07103 BV=800 IBV=5e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=1.233e-06)",
+      "text": ".model RS1K D(IS=4e-06 N=3.040 RS=0.07103 BV=800 IBV=1e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=1.233e-06)",
       "pins": [
         "2",
         "1"
@@ -540,7 +540,7 @@
       "kind": "model",
       "element": "D",
       "name": "RS1M",
-      "text": ".model RS1M D(IS=4e-06 N=3.040 RS=0.07103 BV=1000 IBV=5e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=1.233e-06)",
+      "text": ".model RS1M D(IS=4e-06 N=3.040 RS=0.07103 BV=1000 IBV=1e-06 CJO=3.887e-11 VJ=0.7 M=0.5 TT=1.233e-06)",
       "pins": [
         "2",
         "1"

@@ -8,7 +8,8 @@
     "part": {
       "category": "ショットキー",
       "prefix": "D"
-    }
+    },
+    "table": [{"is": "vf", "max": 0.38, "at": 0.001}, {"is": "ir", "max": 1e-06, "vr": 25.0}, {"is": "cap", "max": 5e-12, "vr": 1.0}]
   },
   "variants": [
     {

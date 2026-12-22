@@ -57,7 +57,15 @@
             {"name": "静電気の耐量", "value": "30 kV", "condition": "IEC 61000-4-2"}
           ]
         }
-      }
+      },
+      "table": [
+        {"is": "vz", "min": 4.0, "at": 0.001},
+        {"is": "clamp", "max": 19.0, "at": 20.0},
+        {"is": "ir", "max": 5e-06, "vr": 3.3},
+        {"is": "vz", "min": 4.0, "at": 0.001, "below": true},
+        {"is": "clamp", "max": 19.0, "at": 20.0, "below": true},
+        {"is": "ir", "max": 5e-06, "vr": 3.3, "below": true}
+      ]
     },
     {
       "key": 5.0,
@@ -77,7 +85,15 @@
             {"name": "静電気の耐量", "value": "30 kV", "condition": "IEC 61000-4-2"}
           ]
         }
-      }
+      },
+      "table": [
+        {"is": "vz", "min": 6.0, "at": 0.001},
+        {"is": "clamp", "max": 18.3, "at": 17.0},
+        {"is": "ir", "max": 5e-06, "vr": 5.0},
+        {"is": "vz", "min": 6.0, "at": 0.001, "below": true},
+        {"is": "clamp", "max": 18.3, "at": 17.0, "below": true},
+        {"is": "ir", "max": 5e-06, "vr": 5.0, "below": true}
+      ]
     },
     {
       "key": 8.0,
@@ -97,7 +113,15 @@
             {"name": "静電気の耐量", "value": "30 kV", "condition": "IEC 61000-4-2"}
           ]
         }
-      }
+      },
+      "table": [
+        {"is": "vz", "min": 8.5, "at": 0.001},
+        {"is": "clamp", "max": 18.5, "at": 17.0},
+        {"is": "ir", "max": 2e-06, "vr": 8.0},
+        {"is": "vz", "min": 8.5, "at": 0.001, "below": true},
+        {"is": "clamp", "max": 18.5, "at": 17.0, "below": true},
+        {"is": "ir", "max": 2e-06, "vr": 8.0, "below": true}
+      ]
     },
     {
       "key": 12.0,
@@ -117,7 +141,15 @@
             {"name": "静電気の耐量", "value": "30 kV", "condition": "IEC 61000-4-2"}
           ]
         }
-      }
+      },
+      "table": [
+        {"is": "vz", "min": 13.3, "at": 0.001},
+        {"is": "clamp", "max": 28.3, "at": 11.0},
+        {"is": "ir", "max": 1e-06, "vr": 12.0},
+        {"is": "vz", "min": 13.3, "at": 0.001, "below": true},
+        {"is": "clamp", "max": 28.3, "at": 11.0, "below": true},
+        {"is": "ir", "max": 1e-06, "vr": 12.0, "below": true}
+      ]
     },
     {
       "key": 15.0,
@@ -137,7 +169,15 @@
             {"name": "静電気の耐量", "value": "30 kV", "condition": "IEC 61000-4-2"}
           ]
         }
-      }
+      },
+      "table": [
+        {"is": "vz", "min": 16.7, "at": 0.001},
+        {"is": "clamp", "max": 31.8, "at": 10.0},
+        {"is": "ir", "max": 1e-06, "vr": 15.0},
+        {"is": "vz", "min": 16.7, "at": 0.001, "below": true},
+        {"is": "clamp", "max": 31.8, "at": 10.0, "below": true},
+        {"is": "ir", "max": 1e-06, "vr": 15.0, "below": true}
+      ]
     },
     {
       "key": 18.0,
@@ -157,7 +197,15 @@
             {"name": "静電気の耐量", "value": "30 kV", "condition": "IEC 61000-4-2"}
           ]
         }
-      }
+      },
+      "table": [
+        {"is": "vz", "min": 20.0, "at": 0.001},
+        {"is": "clamp", "max": 45.0, "at": 8.0},
+        {"is": "ir", "max": 1e-06, "vr": 18.0},
+        {"is": "vz", "min": 20.0, "at": 0.001, "below": true},
+        {"is": "clamp", "max": 45.0, "at": 8.0, "below": true},
+        {"is": "ir", "max": 1e-06, "vr": 18.0, "below": true}
+      ]
     },
     {
       "key": 24.0,
@@ -177,7 +225,15 @@
             {"name": "静電気の耐量", "value": "30 kV", "condition": "IEC 61000-4-2"}
           ]
         }
-      }
+      },
+      "table": [
+        {"is": "vz", "min": 26.7, "at": 0.001},
+        {"is": "clamp", "max": 56.0, "at": 6.0},
+        {"is": "ir", "max": 1e-06, "vr": 24.0},
+        {"is": "vz", "min": 26.7, "at": 0.001, "below": true},
+        {"is": "clamp", "max": 56.0, "at": 6.0, "below": true},
+        {"is": "ir", "max": 1e-06, "vr": 24.0, "below": true}
+      ]
     }
   ]
 }

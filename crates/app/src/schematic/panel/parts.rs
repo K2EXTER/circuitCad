@@ -970,7 +970,9 @@ mod cap_family_tests {
         let index = LibIndex::new(&e.library, (0, e.library.len()));
         assert!(index.drum_defaults.iter().all(|d| d.is_some()), "every series' default part is in the library");
         let members = e.library.iter().filter(|d| part_lib::drumfam::member(&d.name).is_some()).count();
-        assert_eq!(members, 127 + 2 * (56 + 57) + 15 + 16 + 208 + 146 + 215);
+        // (every member of every series is in the library, once)
+        assert_eq!(members, part_lib::drumfam::families().iter().map(|f| f.members.len()).sum::<usize>());
+        assert!(members > 900, "{members}");
         // the members are not plain rows: the list shows one row per series
         assert!(e.library.iter().enumerate().filter(|(_, d)| part_lib::drumfam::member(&d.name).is_some()).all(|(i, _)| index.in_series[i]));
         for part in ["0ZCJ0050FF2G", "SMAJ12CA", "SS26", "PJD1NA60A", "BZT52C5V1", "BZX84C12", "SMF12A", "B540C", "BCP56-16", "BC849C", "US1M", "MB6S", "TB007-508-24BE", "PBD-2.54-2x20", "3296W-1-103LF", "APT1608SURCK", "MM5Z5V1", "CDSOD323-T05", "AMS1117-3.3", "AP2112K-3.3", "MC78M05"] {

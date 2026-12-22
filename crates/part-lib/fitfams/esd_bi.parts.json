@@ -52,14 +52,14 @@
       "kind": "subckt",
       "element": "",
       "name": "CDSOD323-T03C",
-      "text": ".subckt CDSOD323-T03C a k\nD1 m a CDSOD323-T03C_D\nD2 m k CDSOD323-T03C_D\n.model CDSOD323-T03C_D D(IS=1e-12 N=1 RS=0.3359 BV=3.4643 IBV=0.001 NBV=5.111 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T03C",
+      "text": ".subckt CDSOD323-T03C a k\nD1 m a CDSOD323-T03C_D\nD2 m k CDSOD323-T03C_D\n.model CDSOD323-T03C_D D(IS=1e-12 N=1 RS=0.3423 BV=3.4643 IBV=0.001 NBV=4.111 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T03C",
       "pins": [
         "A",
         "K"
       ],
       "params": {},
       "limits": [
-        "降伏 (BV = 3.464 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.336 Ω) を合わせたモデルです。",
+        "降伏 (BV = 3.464 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.342 Ω) を合わせたモデルです。",
         "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
         "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
         "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
@@ -164,14 +164,14 @@
       "kind": "subckt",
       "element": "",
       "name": "CDSOD323-T05C",
-      "text": ".subckt CDSOD323-T05C a k\nD1 m a CDSOD323-T05C_D\nD2 m k CDSOD323-T05C_D\n.model CDSOD323-T05C_D D(IS=1e-12 N=1 RS=0.3003 BV=5.4643 IBV=0.001 NBV=7.301 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T05C",
+      "text": ".subckt CDSOD323-T05C a k\nD1 m a CDSOD323-T05C_D\nD2 m k CDSOD323-T05C_D\n.model CDSOD323-T05C_D D(IS=1e-12 N=1 RS=0.3077 BV=5.4643 IBV=0.001 NBV=6.301 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T05C",
       "pins": [
         "A",
         "K"
       ],
       "params": {},
       "limits": [
-        "降伏 (BV = 5.464 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.3 Ω) を合わせたモデルです。",
+        "降伏 (BV = 5.464 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.308 Ω) を合わせたモデルです。",
         "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
         "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
         "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
@@ -276,14 +276,14 @@
       "kind": "subckt",
       "element": "",
       "name": "CDSOD323-T08C",
-      "text": ".subckt CDSOD323-T08C a k\nD1 m a CDSOD323-T08C_D\nD2 m k CDSOD323-T08C_D\n.model CDSOD323-T08C_D D(IS=1e-12 N=1 RS=0.2637 BV=7.9643 IBV=0.001 NBV=3.112 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T08C",
+      "text": ".subckt CDSOD323-T08C a k\nD1 m a CDSOD323-T08C_D\nD2 m k CDSOD323-T08C_D\n.model CDSOD323-T08C_D D(IS=1e-12 N=1 RS=0.2711 BV=7.9643 IBV=0.001 NBV=2.112 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T08C",
       "pins": [
         "A",
         "K"
       ],
       "params": {},
       "limits": [
-        "降伏 (BV = 7.964 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.264 Ω) を合わせたモデルです。",
+        "降伏 (BV = 7.964 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.271 Ω) を合わせたモデルです。",
         "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
         "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
         "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
@@ -388,14 +388,14 @@
       "kind": "subckt",
       "element": "",
       "name": "CDSOD323-T12C",
-      "text": ".subckt CDSOD323-T12C a k\nD1 m a CDSOD323-T12C_D\nD2 m k CDSOD323-T12C_D\n.model CDSOD323-T12C_D D(IS=1e-12 N=1 RS=0.5913 BV=12.764 IBV=0.001 NBV=7.28 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T12C",
+      "text": ".subckt CDSOD323-T12C a k\nD1 m a CDSOD323-T12C_D\nD2 m k CDSOD323-T12C_D\n.model CDSOD323-T12C_D D(IS=1e-12 N=1 RS=0.6022 BV=12.764 IBV=0.001 NBV=6.28 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T12C",
       "pins": [
         "A",
         "K"
       ],
       "params": {},
       "limits": [
-        "降伏 (BV = 12.76 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.591 Ω) を合わせたモデルです。",
+        "降伏 (BV = 12.76 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.602 Ω) を合わせたモデルです。",
         "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
         "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
         "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
@@ -500,14 +500,14 @@
       "kind": "subckt",
       "element": "",
       "name": "CDSOD323-T15C",
-      "text": ".subckt CDSOD323-T15C a k\nD1 m a CDSOD323-T15C_D\nD2 m k CDSOD323-T15C_D\n.model CDSOD323-T15C_D D(IS=1e-12 N=1 RS=0.6298 BV=16.164 IBV=0.001 NBV=9.52 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T15C",
+      "text": ".subckt CDSOD323-T15C a k\nD1 m a CDSOD323-T15C_D\nD2 m k CDSOD323-T15C_D\n.model CDSOD323-T15C_D D(IS=1e-12 N=1 RS=0.6417 BV=16.164 IBV=0.001 NBV=8.52 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T15C",
       "pins": [
         "A",
         "K"
       ],
       "params": {},
       "limits": [
-        "降伏 (BV = 16.16 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.63 Ω) を合わせたモデルです。",
+        "降伏 (BV = 16.16 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 0.642 Ω) を合わせたモデルです。",
         "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
         "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
         "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
@@ -612,14 +612,14 @@
       "kind": "subckt",
       "element": "",
       "name": "CDSOD323-T18C",
-      "text": ".subckt CDSOD323-T18C a k\nD1 m a CDSOD323-T18C_D\nD2 m k CDSOD323-T18C_D\n.model CDSOD323-T18C_D D(IS=1e-12 N=1 RS=1.385 BV=19.464 IBV=0.001 NBV=11.2 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T18C",
+      "text": ".subckt CDSOD323-T18C a k\nD1 m a CDSOD323-T18C_D\nD2 m k CDSOD323-T18C_D\n.model CDSOD323-T18C_D D(IS=1e-12 N=1 RS=1.4 BV=19.464 IBV=0.001 NBV=10.2 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T18C",
       "pins": [
         "A",
         "K"
       ],
       "params": {},
       "limits": [
-        "降伏 (BV = 19.46 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 1.39 Ω) を合わせたモデルです。",
+        "降伏 (BV = 19.46 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 1.4 Ω) を合わせたモデルです。",
         "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
         "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
         "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
@@ -724,14 +724,14 @@
       "kind": "subckt",
       "element": "",
       "name": "CDSOD323-T24C",
-      "text": ".subckt CDSOD323-T24C a k\nD1 m a CDSOD323-T24C_D\nD2 m k CDSOD323-T24C_D\n.model CDSOD323-T24C_D D(IS=1e-12 N=1 RS=2.14 BV=26.164 IBV=0.001 NBV=15.12 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T24C",
+      "text": ".subckt CDSOD323-T24C a k\nD1 m a CDSOD323-T24C_D\nD2 m k CDSOD323-T24C_D\n.model CDSOD323-T24C_D D(IS=1e-12 N=1 RS=2.158 BV=26.164 IBV=0.001 NBV=14.12 CJO=3e-12 VJ=0.7 M=0.33)\n.ends CDSOD323-T24C",
       "pins": [
         "A",
         "K"
       ],
       "params": {},
       "limits": [
-        "降伏 (BV = 26.16 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 2.14 Ω) を合わせたモデルです。",
+        "降伏 (BV = 26.16 V、IT = 1 mA で VBR) と、ピーク電流でのクランプ (直列抵抗 2.16 Ω) を合わせたモデルです。",
         "ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません。部品が壊れるかどうかはデータシートの定格で確かめます。",
         "VBR は表の値 (多くは最小値) で、実物の降伏電圧はそれより少し高いことがあります。",
         "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"

@@ -30,7 +30,7 @@
       "kind": "model",
       "element": "D",
       "name": "S1A",
-      "text": ".model S1A D(IS=7.113e-08 N=2.165 RS=0.04196 BV=50 IBV=1e-06 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
+      "text": ".model S1A D(IS=7.113e-08 N=2.165 RS=0.04196 BV=50 IBV=9.289e-07 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
       "pins": [
         "2",
         "1"
@@ -121,7 +121,7 @@
       "kind": "model",
       "element": "D",
       "name": "S1B",
-      "text": ".model S1B D(IS=7.113e-08 N=2.165 RS=0.04196 BV=100 IBV=1e-06 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
+      "text": ".model S1B D(IS=7.113e-08 N=2.165 RS=0.04196 BV=100 IBV=9.289e-07 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
       "pins": [
         "2",
         "1"
@@ -212,7 +212,7 @@
       "kind": "model",
       "element": "D",
       "name": "S1D",
-      "text": ".model S1D D(IS=7.113e-08 N=2.165 RS=0.04196 BV=200 IBV=1e-06 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
+      "text": ".model S1D D(IS=7.113e-08 N=2.165 RS=0.04196 BV=200 IBV=9.289e-07 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
       "pins": [
         "2",
         "1"
@@ -303,7 +303,7 @@
       "kind": "model",
       "element": "D",
       "name": "S1G",
-      "text": ".model S1G D(IS=7.113e-08 N=2.165 RS=0.04196 BV=400 IBV=1e-06 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
+      "text": ".model S1G D(IS=7.113e-08 N=2.165 RS=0.04196 BV=400 IBV=9.289e-07 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
       "pins": [
         "2",
         "1"
@@ -394,7 +394,7 @@
       "kind": "model",
       "element": "D",
       "name": "S1J",
-      "text": ".model S1J D(IS=7.113e-08 N=2.165 RS=0.04196 BV=600 IBV=1e-06 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
+      "text": ".model S1J D(IS=7.113e-08 N=2.165 RS=0.04196 BV=600 IBV=9.289e-07 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
       "pins": [
         "2",
         "1"
@@ -485,7 +485,7 @@
       "kind": "model",
       "element": "D",
       "name": "S1K",
-      "text": ".model S1K D(IS=7.113e-08 N=2.165 RS=0.04196 BV=800 IBV=5e-06 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
+      "text": ".model S1K D(IS=7.113e-08 N=2.165 RS=0.04196 BV=800 IBV=4.929e-06 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
       "pins": [
         "2",
         "1"
@@ -576,7 +576,7 @@
       "kind": "model",
       "element": "D",
       "name": "S1M",
-      "text": ".model S1M D(IS=7.113e-08 N=2.165 RS=0.04196 BV=1000 IBV=5e-06 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
+      "text": ".model S1M D(IS=7.113e-08 N=2.165 RS=0.04196 BV=1000 IBV=4.929e-06 EG=1.147 XTI=2 CJO=2.777e-11 VJ=0.1 M=0.22 TT=4.439e-06)",
       "pins": [
         "2",
         "1"

@@ -52,14 +52,14 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z2V4",
-      "text": ".subckt MM3Z2V4 a k\nD1 a k MM3Z2V4_D\n.model MM3Z2V4_D D(IS=1e-12 N=1.512 RS=0 BV=2.4 IBV=0.005 NBV=19.34)\n.ends MM3Z2V4",
+      "text": ".subckt MM3Z2V4 a k\nD1 a k MM3Z2V4_D\n.model MM3Z2V4_D D(IS=1e-12 N=0.8 RS=42.38 BV=2.1881 IBV=0.005 NBV=9.98 CJO=4.5e-10 VJ=0.7 M=0.33)\n.ends MM3Z2V4",
       "pins": [
         "A",
         "K"
       ],
       "params": {},
       "limits": [
-        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 2.4 V を IZT = 5 mA で、降伏の傾き NBV = 19.3、直列抵抗 0 Ω)。",
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 2.4 V を IZT = 5 mA で、降伏の傾き NBV = 9.98、直列抵抗 42.4 Ω)。",
         "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
         "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
         "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
@@ -170,14 +170,14 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z2V7",
-      "text": ".subckt MM3Z2V7 a k\nD1 a k MM3Z2V7_D\n.model MM3Z2V7_D D(IS=1e-12 N=1.512 RS=0 BV=2.7 IBV=0.005 NBV=19.34)\n.ends MM3Z2V7",
+      "text": ".subckt MM3Z2V7 a k\nD1 a k MM3Z2V7_D\n.model MM3Z2V7_D D(IS=1e-12 N=0.8 RS=42.38 BV=2.4881 IBV=0.005 NBV=10.43 CJO=4.5e-10 VJ=0.7 M=0.33)\n.ends MM3Z2V7",
       "pins": [
         "A",
         "K"
       ],
       "params": {},
       "limits": [
-        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 2.7 V を IZT = 5 mA で、降伏の傾き NBV = 19.3、直列抵抗 0 Ω)。",
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 2.7 V を IZT = 5 mA で、降伏の傾き NBV = 10.4、直列抵抗 42.4 Ω)。",
         "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
         "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
         "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
@@ -288,14 +288,14 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z3V0",
-      "text": ".subckt MM3Z3V0 a k\nD1 a k MM3Z3V0_D\n.model MM3Z3V0_D D(IS=1e-12 N=1.512 RS=0 BV=3 IBV=0.005 NBV=19.34)\n.ends MM3Z3V0",
+      "text": ".subckt MM3Z3V0 a k\nD1 a k MM3Z3V0_D\n.model MM3Z3V0_D D(IS=1e-12 N=0.8 RS=42.38 BV=2.7881 IBV=0.005 NBV=11.13 CJO=4.5e-10 VJ=0.7 M=0.33)\n.ends MM3Z3V0",
       "pins": [
         "A",
         "K"
       ],
       "params": {},
       "limits": [
-        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3 V を IZT = 5 mA で、降伏の傾き NBV = 19.3、直列抵抗 0 Ω)。",
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3 V を IZT = 5 mA で、降伏の傾き NBV = 11.1、直列抵抗 42.4 Ω)。",
         "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
         "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
         "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
@@ -406,14 +406,14 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z3V3",
-      "text": ".subckt MM3Z3V3 a k\nD1 a k MM3Z3V3_D\n.model MM3Z3V3_D D(IS=1e-12 N=1.512 RS=0 BV=3.3 IBV=0.005 NBV=18.37)\n.ends MM3Z3V3",
+      "text": ".subckt MM3Z3V3 a k\nD1 a k MM3Z3V3_D\n.model MM3Z3V3_D D(IS=1e-12 N=0.9539 RS=33.22 BV=3.1339 IBV=0.005 NBV=11.95 CJO=4.5e-10 VJ=0.7 M=0.33)\n.ends MM3Z3V3",
       "pins": [
         "A",
         "K"
       ],
       "params": {},
       "limits": [
-        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.3 V を IZT = 5 mA で、降伏の傾き NBV = 18.4、直列抵抗 0 Ω)。",
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.3 V を IZT = 5 mA で、降伏の傾き NBV = 11.9、直列抵抗 33.2 Ω)。",
         "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
         "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
         "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
@@ -524,14 +524,14 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z3V6",
-      "text": ".subckt MM3Z3V6 a k\nD1 a k MM3Z3V6_D\n.model MM3Z3V6_D D(IS=1e-12 N=1.512 RS=0 BV=3.6 IBV=0.005 NBV=17.41)\n.ends MM3Z3V6",
+      "text": ".subckt MM3Z3V6 a k\nD1 a k MM3Z3V6_D\n.model MM3Z3V6_D D(IS=1e-12 N=1.223 RS=17.21 BV=3.5139 IBV=0.005 NBV=14.08 CJO=4.5e-10 VJ=0.7 M=0.33)\n.ends MM3Z3V6",
       "pins": [
         "A",
         "K"
       ],
       "params": {},
       "limits": [
-        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.6 V を IZT = 5 mA で、降伏の傾き NBV = 17.4、直列抵抗 0 Ω)。",
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.6 V を IZT = 5 mA で、降伏の傾き NBV = 14.1、直列抵抗 17.2 Ω)。",
         "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
         "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
         "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
@@ -642,14 +642,14 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z3V9",
-      "text": ".subckt MM3Z3V9 a k\nD1 a k MM3Z3V9_D\n.model MM3Z3V9_D D(IS=1e-12 N=1.512 RS=0 BV=3.9 IBV=0.005 NBV=17.41)\n.ends MM3Z3V9",
+      "text": ".subckt MM3Z3V9 a k\nD1 a k MM3Z3V9_D\n.model MM3Z3V9_D D(IS=1e-12 N=1.282 RS=13.66 BV=3.8317 IBV=0.005 NBV=14.76 CJO=4.5e-10 VJ=0.7 M=0.33)\n.ends MM3Z3V9",
       "pins": [
         "A",
         "K"
       ],
       "params": {},
       "limits": [
-        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.9 V を IZT = 5 mA で、降伏の傾き NBV = 17.4、直列抵抗 0 Ω)。",
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.9 V を IZT = 5 mA で、降伏の傾き NBV = 14.8、直列抵抗 13.7 Ω)。",
         "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
         "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
         "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
@@ -760,14 +760,14 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z4V3",
-      "text": ".subckt MM3Z4V3 a k\nD1 a k MM3Z4V3_D\n.model MM3Z4V3_D D(IS=1e-12 N=1.512 RS=0 BV=4.3 IBV=0.005 NBV=17.41)\n.ends MM3Z4V3",
+      "text": ".subckt MM3Z4V3 a k\nD1 a k MM3Z4V3_D\n.model MM3Z4V3_D D(IS=1e-12 N=1.492 RS=1.195 BV=4.294 IBV=0.005 NBV=17.18 CJO=4.5e-10 VJ=0.7 M=0.33)\n.ends MM3Z4V3",
       "pins": [
         "A",
         "K"
       ],
       "params": {},
       "limits": [
-        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 4.3 V を IZT = 5 mA で、降伏の傾き NBV = 17.4、直列抵抗 0 Ω)。",
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 4.3 V を IZT = 5 mA で、降伏の傾き NBV = 17.2、直列抵抗 1.2 Ω)。",
         "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
         "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
         "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
@@ -878,14 +878,14 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z4V7",
-      "text": ".subckt MM3Z4V7 a k\nD1 a k MM3Z4V7_D\n.model MM3Z4V7_D D(IS=1e-12 N=1.512 RS=0 BV=4.7 IBV=0.005 NBV=15.47)\n.ends MM3Z4V7",
+      "text": ".subckt MM3Z4V7 a k\nD1 a k MM3Z4V7_D\n.model MM3Z4V7_D D(IS=1e-12 N=1.372 RS=8.333 BV=4.6583 IBV=0.005 NBV=13.86 CJO=2.6e-10 VJ=0.7 M=0.33)\n.ends MM3Z4V7",
       "pins": [
         "A",
         "K"
       ],
       "params": {},
       "limits": [
-        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 4.7 V を IZT = 5 mA で、降伏の傾き NBV = 15.5、直列抵抗 0 Ω)。",
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 4.7 V を IZT = 5 mA で、降伏の傾き NBV = 13.9、直列抵抗 8.33 Ω)。",
         "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
         "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
         "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
@@ -996,7 +996,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z5V1",
-      "text": ".subckt MM3Z5V1 a k\nD1 a k MM3Z5V1_D\n.model MM3Z5V1_D D(IS=1e-12 N=1.325 RS=11.11 BV=5.0444 IBV=0.005 NBV=9.456)\n.ends MM3Z5V1",
+      "text": ".subckt MM3Z5V1 a k\nD1 a k MM3Z5V1_D\n.model MM3Z5V1_D D(IS=1e-12 N=1.325 RS=11.11 BV=5.0444 IBV=0.005 NBV=9.456 CJO=2.25e-10 VJ=0.7 M=0.33)\n.ends MM3Z5V1",
       "pins": [
         "A",
         "K"
@@ -1114,7 +1114,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z5V6",
-      "text": ".subckt MM3Z5V6 a k\nD1 a k MM3Z5V6_D\n.model MM3Z5V6_D D(IS=1e-12 N=1.139 RS=22.22 BV=5.4889 IBV=0.005 NBV=3.438)\n.ends MM3Z5V6",
+      "text": ".subckt MM3Z5V6 a k\nD1 a k MM3Z5V6_D\n.model MM3Z5V6_D D(IS=1e-12 N=1.139 RS=22.22 BV=5.4889 IBV=0.005 NBV=3.438 CJO=2e-10 VJ=0.7 M=0.33)\n.ends MM3Z5V6",
       "pins": [
         "A",
         "K"
@@ -1232,7 +1232,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z6V2",
-      "text": ".subckt MM3Z6V2 a k\nD1 a k MM3Z6V2_D\n.model MM3Z6V2_D D(IS=1e-12 N=1.512 RS=0 BV=6.2 IBV=0.005 NBV=1.934)\n.ends MM3Z6V2",
+      "text": ".subckt MM3Z6V2 a k\nD1 a k MM3Z6V2_D\n.model MM3Z6V2_D D(IS=1e-12 N=1.512 RS=0 BV=6.2 IBV=0.005 NBV=1.934 CJO=1.85e-10 VJ=0.7 M=0.33)\n.ends MM3Z6V2",
       "pins": [
         "A",
         "K"
@@ -1350,7 +1350,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z6V8",
-      "text": ".subckt MM3Z6V8 a k\nD1 a k MM3Z6V8_D\n.model MM3Z6V8_D D(IS=1e-12 N=1.512 RS=0 BV=6.8 IBV=0.005 NBV=2.901)\n.ends MM3Z6V8",
+      "text": ".subckt MM3Z6V8 a k\nD1 a k MM3Z6V8_D\n.model MM3Z6V8_D D(IS=1e-12 N=1.512 RS=0 BV=6.8 IBV=0.005 NBV=2.901 CJO=1.55e-10 VJ=0.7 M=0.33)\n.ends MM3Z6V8",
       "pins": [
         "A",
         "K"
@@ -1468,7 +1468,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z7V5",
-      "text": ".subckt MM3Z7V5 a k\nD1 a k MM3Z7V5_D\n.model MM3Z7V5_D D(IS=1e-12 N=1.512 RS=0 BV=7.5 IBV=0.005 NBV=2.901)\n.ends MM3Z7V5",
+      "text": ".subckt MM3Z7V5 a k\nD1 a k MM3Z7V5_D\n.model MM3Z7V5_D D(IS=1e-12 N=1.512 RS=0 BV=7.5 IBV=0.005 NBV=2.901 CJO=1.4e-10 VJ=0.7 M=0.33)\n.ends MM3Z7V5",
       "pins": [
         "A",
         "K"
@@ -1586,7 +1586,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z8V2",
-      "text": ".subckt MM3Z8V2 a k\nD1 a k MM3Z8V2_D\n.model MM3Z8V2_D D(IS=1e-12 N=1.512 RS=0 BV=8.2 IBV=0.005 NBV=2.901)\n.ends MM3Z8V2",
+      "text": ".subckt MM3Z8V2 a k\nD1 a k MM3Z8V2_D\n.model MM3Z8V2_D D(IS=1e-12 N=1.512 RS=0 BV=8.2 IBV=0.005 NBV=2.901 CJO=1.35e-10 VJ=0.7 M=0.33)\n.ends MM3Z8V2",
       "pins": [
         "A",
         "K"
@@ -1704,7 +1704,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z9V1",
-      "text": ".subckt MM3Z9V1 a k\nD1 a k MM3Z9V1_D\n.model MM3Z9V1_D D(IS=1e-12 N=1.512 RS=0 BV=9.1 IBV=0.005 NBV=2.901)\n.ends MM3Z9V1",
+      "text": ".subckt MM3Z9V1 a k\nD1 a k MM3Z9V1_D\n.model MM3Z9V1_D D(IS=1e-12 N=1.512 RS=0 BV=9.1 IBV=0.005 NBV=2.901 CJO=1.3e-10 VJ=0.7 M=0.33)\n.ends MM3Z9V1",
       "pins": [
         "A",
         "K"
@@ -1822,7 +1822,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z10V",
-      "text": ".subckt MM3Z10V a k\nD1 a k MM3Z10V_D\n.model MM3Z10V_D D(IS=1e-12 N=1.437 RS=4.444 BV=9.9778 IBV=0.005 NBV=3.009)\n.ends MM3Z10V",
+      "text": ".subckt MM3Z10V a k\nD1 a k MM3Z10V_D\n.model MM3Z10V_D D(IS=1e-12 N=1.437 RS=4.444 BV=9.9778 IBV=0.005 NBV=3.009 CJO=1.3e-10 VJ=0.7 M=0.33)\n.ends MM3Z10V",
       "pins": [
         "A",
         "K"
@@ -1940,7 +1940,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z11V",
-      "text": ".subckt MM3Z11V a k\nD1 a k MM3Z11V_D\n.model MM3Z11V_D D(IS=1e-12 N=1.437 RS=4.444 BV=10.978 IBV=0.005 NBV=3.009)\n.ends MM3Z11V",
+      "text": ".subckt MM3Z11V a k\nD1 a k MM3Z11V_D\n.model MM3Z11V_D D(IS=1e-12 N=1.437 RS=4.444 BV=10.978 IBV=0.005 NBV=3.009 CJO=1.3e-10 VJ=0.7 M=0.33)\n.ends MM3Z11V",
       "pins": [
         "A",
         "K"
@@ -2058,7 +2058,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z12V",
-      "text": ".subckt MM3Z12V a k\nD1 a k MM3Z12V_D\n.model MM3Z12V_D D(IS=1e-12 N=1.195 RS=18.89 BV=11.906 IBV=0.005 NBV=1.182)\n.ends MM3Z12V",
+      "text": ".subckt MM3Z12V a k\nD1 a k MM3Z12V_D\n.model MM3Z12V_D D(IS=1e-12 N=1.195 RS=18.89 BV=11.906 IBV=0.005 NBV=1.182 CJO=1.3e-10 VJ=0.7 M=0.33)\n.ends MM3Z12V",
       "pins": [
         "A",
         "K"
@@ -2176,7 +2176,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z13V",
-      "text": ".subckt MM3Z13V a k\nD1 a k MM3Z13V_D\n.model MM3Z13V_D D(IS=1e-12 N=1.101 RS=24.44 BV=13.128 IBV=0.005 NBV=1.074)\n.ends MM3Z13V",
+      "text": ".subckt MM3Z13V a k\nD1 a k MM3Z13V_D\n.model MM3Z13V_D D(IS=1e-12 N=1.101 RS=24.44 BV=13.128 IBV=0.005 NBV=1.074 CJO=1.2e-10 VJ=0.7 M=0.33)\n.ends MM3Z13V",
       "pins": [
         "A",
         "K"
@@ -2294,7 +2294,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z15V",
-      "text": ".subckt MM3Z15V a k\nD1 a k MM3Z15V_D\n.model MM3Z15V_D D(IS=1e-12 N=1.101 RS=24.44 BV=14.878 IBV=0.005 NBV=1.074)\n.ends MM3Z15V",
+      "text": ".subckt MM3Z15V a k\nD1 a k MM3Z15V_D\n.model MM3Z15V_D D(IS=1e-12 N=1.101 RS=24.44 BV=14.878 IBV=0.005 NBV=1.074 CJO=1.1e-10 VJ=0.7 M=0.33)\n.ends MM3Z15V",
       "pins": [
         "A",
         "K"
@@ -2412,7 +2412,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z16V",
-      "text": ".subckt MM3Z16V a k\nD1 a k MM3Z16V_D\n.model MM3Z16V_D D(IS=1e-12 N=0.9146 RS=35.56 BV=16.022 IBV=0.005 NBV=0.8596)\n.ends MM3Z16V",
+      "text": ".subckt MM3Z16V a k\nD1 a k MM3Z16V_D\n.model MM3Z16V_D D(IS=1e-12 N=0.9146 RS=35.56 BV=16.022 IBV=0.005 NBV=0.8596 CJO=1.05e-10 VJ=0.7 M=0.33)\n.ends MM3Z16V",
       "pins": [
         "A",
         "K"
@@ -2530,7 +2530,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z18V",
-      "text": ".subckt MM3Z18V a k\nD1 a k MM3Z18V_D\n.model MM3Z18V_D D(IS=1e-12 N=0.8213 RS=41.11 BV=17.794 IBV=0.005 NBV=0.7521)\n.ends MM3Z18V",
+      "text": ".subckt MM3Z18V a k\nD1 a k MM3Z18V_D\n.model MM3Z18V_D D(IS=1e-12 N=0.8213 RS=41.11 BV=17.794 IBV=0.005 NBV=0.7521 CJO=1e-10 VJ=0.7 M=0.33)\n.ends MM3Z18V",
       "pins": [
         "A",
         "K"
@@ -2648,7 +2648,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z20V",
-      "text": ".subckt MM3Z20V a k\nD1 a k MM3Z20V_D\n.model MM3Z20V_D D(IS=1e-12 N=0.8 RS=42.38 BV=19.788 IBV=0.005 NBV=2.441)\n.ends MM3Z20V",
+      "text": ".subckt MM3Z20V a k\nD1 a k MM3Z20V_D\n.model MM3Z20V_D D(IS=1e-12 N=0.8 RS=42.38 BV=19.788 IBV=0.005 NBV=2.441 CJO=8.5e-11 VJ=0.7 M=0.33)\n.ends MM3Z20V",
       "pins": [
         "A",
         "K"
@@ -2766,7 +2766,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z22V",
-      "text": ".subckt MM3Z22V a k\nD1 a k MM3Z22V_D\n.model MM3Z22V_D D(IS=1e-12 N=0.8 RS=42.38 BV=21.788 IBV=0.005 NBV=2.441)\n.ends MM3Z22V",
+      "text": ".subckt MM3Z22V a k\nD1 a k MM3Z22V_D\n.model MM3Z22V_D D(IS=1e-12 N=0.8 RS=42.38 BV=21.788 IBV=0.005 NBV=2.441 CJO=8.5e-11 VJ=0.7 M=0.33)\n.ends MM3Z22V",
       "pins": [
         "A",
         "K"
@@ -2884,7 +2884,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z24V",
-      "text": ".subckt MM3Z24V a k\nD1 a k MM3Z24V_D\n.model MM3Z24V_D D(IS=1e-12 N=0.8 RS=42.38 BV=23.988 IBV=0.005 NBV=5.342)\n.ends MM3Z24V",
+      "text": ".subckt MM3Z24V a k\nD1 a k MM3Z24V_D\n.model MM3Z24V_D D(IS=1e-12 N=0.8 RS=42.38 BV=23.988 IBV=0.005 NBV=5.342 CJO=8e-11 VJ=0.7 M=0.33)\n.ends MM3Z24V",
       "pins": [
         "A",
         "K"
@@ -3002,7 +3002,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z27V",
-      "text": ".subckt MM3Z27V a k\nD1 a k MM3Z27V_D\n.model MM3Z27V_D D(IS=1e-12 N=1.4 RS=6.667 BV=26.987 IBV=0.002 NBV=5.673)\n.ends MM3Z27V",
+      "text": ".subckt MM3Z27V a k\nD1 a k MM3Z27V_D\n.model MM3Z27V_D D(IS=1e-12 N=1.4 RS=6.667 BV=26.987 IBV=0.002 NBV=5.673 CJO=7e-11 VJ=0.7 M=0.33)\n.ends MM3Z27V",
       "pins": [
         "A",
         "K"
@@ -3120,7 +3120,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z30V",
-      "text": ".subckt MM3Z30V a k\nD1 a k MM3Z30V_D\n.model MM3Z30V_D D(IS=1e-12 N=1.4 RS=6.667 BV=29.987 IBV=0.002 NBV=5.673)\n.ends MM3Z30V",
+      "text": ".subckt MM3Z30V a k\nD1 a k MM3Z30V_D\n.model MM3Z30V_D D(IS=1e-12 N=1.4 RS=6.667 BV=29.987 IBV=0.002 NBV=5.673 CJO=7e-11 VJ=0.7 M=0.33)\n.ends MM3Z30V",
       "pins": [
         "A",
         "K"
@@ -3238,7 +3238,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z33V",
-      "text": ".subckt MM3Z33V a k\nD1 a k MM3Z33V_D\n.model MM3Z33V_D D(IS=1e-12 N=1.4 RS=6.667 BV=32.987 IBV=0.002 NBV=5.673)\n.ends MM3Z33V",
+      "text": ".subckt MM3Z33V a k\nD1 a k MM3Z33V_D\n.model MM3Z33V_D D(IS=1e-12 N=1.4 RS=6.667 BV=32.987 IBV=0.002 NBV=5.673 CJO=7e-11 VJ=0.7 M=0.33)\n.ends MM3Z33V",
       "pins": [
         "A",
         "K"
@@ -3356,7 +3356,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z36V",
-      "text": ".subckt MM3Z36V a k\nD1 a k MM3Z36V_D\n.model MM3Z36V_D D(IS=1e-12 N=1.512 RS=0 BV=36 IBV=0.002 NBV=6.963)\n.ends MM3Z36V",
+      "text": ".subckt MM3Z36V a k\nD1 a k MM3Z36V_D\n.model MM3Z36V_D D(IS=1e-12 N=1.512 RS=0 BV=36 IBV=0.002 NBV=6.963 CJO=7e-11 VJ=0.7 M=0.33)\n.ends MM3Z36V",
       "pins": [
         "A",
         "K"
@@ -3474,7 +3474,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z39V",
-      "text": ".subckt MM3Z39V a k\nD1 a k MM3Z39V_D\n.model MM3Z39V_D D(IS=1e-12 N=1.4 RS=6.667 BV=38.987 IBV=0.002 NBV=9.541)\n.ends MM3Z39V",
+      "text": ".subckt MM3Z39V a k\nD1 a k MM3Z39V_D\n.model MM3Z39V_D D(IS=1e-12 N=1.4 RS=6.667 BV=38.987 IBV=0.002 NBV=9.541 CJO=4.5e-11 VJ=0.7 M=0.33)\n.ends MM3Z39V",
       "pins": [
         "A",
         "K"
@@ -3592,7 +3592,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z43V",
-      "text": ".subckt MM3Z43V a k\nD1 a k MM3Z43V_D\n.model MM3Z43V_D D(IS=1e-12 N=0.952 RS=33.33 BV=42.933 IBV=0.002 NBV=9.026)\n.ends MM3Z43V",
+      "text": ".subckt MM3Z43V a k\nD1 a k MM3Z43V_D\n.model MM3Z43V_D D(IS=1e-12 N=0.952 RS=33.33 BV=42.933 IBV=0.002 NBV=9.026 CJO=4e-11 VJ=0.7 M=0.33)\n.ends MM3Z43V",
       "pins": [
         "A",
         "K"
@@ -3710,7 +3710,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z47V",
-      "text": ".subckt MM3Z47V a k\nD1 a k MM3Z47V_D\n.model MM3Z47V_D D(IS=1e-12 N=0.8 RS=42.38 BV=46.915 IBV=0.002 NBV=9.873)\n.ends MM3Z47V",
+      "text": ".subckt MM3Z47V a k\nD1 a k MM3Z47V_D\n.model MM3Z47V_D D(IS=1e-12 N=0.8 RS=42.38 BV=46.915 IBV=0.002 NBV=9.873 CJO=4e-11 VJ=0.7 M=0.33)\n.ends MM3Z47V",
       "pins": [
         "A",
         "K"
@@ -3828,7 +3828,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z51V",
-      "text": ".subckt MM3Z51V a k\nD1 a k MM3Z51V_D\n.model MM3Z51V_D D(IS=1e-12 N=0.8 RS=42.38 BV=50.915 IBV=0.002 NBV=10.65)\n.ends MM3Z51V",
+      "text": ".subckt MM3Z51V a k\nD1 a k MM3Z51V_D\n.model MM3Z51V_D D(IS=1e-12 N=0.8 RS=42.38 BV=50.915 IBV=0.002 NBV=10.65 CJO=4e-11 VJ=0.7 M=0.33)\n.ends MM3Z51V",
       "pins": [
         "A",
         "K"
@@ -3946,7 +3946,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z56V",
-      "text": ".subckt MM3Z56V a k\nD1 a k MM3Z56V_D\n.model MM3Z56V_D D(IS=1e-12 N=0.8 RS=42.38 BV=55.915 IBV=0.002 NBV=12.19)\n.ends MM3Z56V",
+      "text": ".subckt MM3Z56V a k\nD1 a k MM3Z56V_D\n.model MM3Z56V_D D(IS=1e-12 N=0.8 RS=42.38 BV=55.915 IBV=0.002 NBV=12.19 CJO=4e-11 VJ=0.7 M=0.33)\n.ends MM3Z56V",
       "pins": [
         "A",
         "K"
@@ -4064,7 +4064,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z62V",
-      "text": ".subckt MM3Z62V a k\nD1 a k MM3Z62V_D\n.model MM3Z62V_D D(IS=1e-12 N=0.8 RS=42.38 BV=61.915 IBV=0.002 NBV=13.35)\n.ends MM3Z62V",
+      "text": ".subckt MM3Z62V a k\nD1 a k MM3Z62V_D\n.model MM3Z62V_D D(IS=1e-12 N=0.8 RS=42.38 BV=61.915 IBV=0.002 NBV=13.35 CJO=3.5e-11 VJ=0.7 M=0.33)\n.ends MM3Z62V",
       "pins": [
         "A",
         "K"
@@ -4182,7 +4182,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z68V",
-      "text": ".subckt MM3Z68V a k\nD1 a k MM3Z68V_D\n.model MM3Z68V_D D(IS=1e-12 N=0.8 RS=42.38 BV=67.915 IBV=0.002 NBV=15.29)\n.ends MM3Z68V",
+      "text": ".subckt MM3Z68V a k\nD1 a k MM3Z68V_D\n.model MM3Z68V_D D(IS=1e-12 N=0.8 RS=42.38 BV=67.915 IBV=0.002 NBV=15.29 CJO=3.5e-11 VJ=0.7 M=0.33)\n.ends MM3Z68V",
       "pins": [
         "A",
         "K"
@@ -4300,7 +4300,7 @@
       "kind": "subckt",
       "element": "",
       "name": "MM3Z75V",
-      "text": ".subckt MM3Z75V a k\nD1 a k MM3Z75V_D\n.model MM3Z75V_D D(IS=1e-12 N=0.8 RS=42.38 BV=74.915 IBV=0.002 NBV=16.45)\n.ends MM3Z75V",
+      "text": ".subckt MM3Z75V a k\nD1 a k MM3Z75V_D\n.model MM3Z75V_D D(IS=1e-12 N=0.8 RS=42.38 BV=74.915 IBV=0.002 NBV=16.45 CJO=3.5e-11 VJ=0.7 M=0.33)\n.ends MM3Z75V",
       "pins": [
         "A",
         "K"

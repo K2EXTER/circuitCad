@@ -204,6 +204,78 @@ pub fn grid_ticks(lines: &[(f32, f32)], spec: &str, log: bool, vertical: bool) -
     Ok(picked.into_iter().zip(values).map(|(i, value)| Tick { at: at[i].0, value }).collect())
 }
 
+/// The printed tick labels (value, position) moved onto the grid's `lines` (centre, thickness): a redrawn graph prints them up to
+/// 0.13 of a decade beside their lines (onsemi), and an axis may end inside a decade (Fairchild's SS9018: 0.4 to 40 mA), where the
+/// frame is no tick. Labels that all sit on a line (within a point) are taken as they are: a redrawn grid need not be exactly
+/// logarithmic (S1MFL's capacitance: read by its decades, 4 pF at 4 V came out as 3.4). Otherwise, of the axes that put two of the labels on lines near them, the one with the most labels on lines and, on a log
+/// axis, the most lines at 1 to 9 times a power of ten; of equals the one nearest the labels.
+pub fn snap_ticks(labels: &[(f64, f32)], lines: &[(f32, f32)], log: bool) -> Result<Vec<Tick>, String> {
+    let m = |v: f64| if log { v.log10() } else { v };
+    let mut l: Vec<(f64, f64, f32)> = labels.iter().filter(|t| !log || t.0 > 0.0).map(|&(v, at)| (v, m(v), at)).collect();
+    l.sort_by(|a, b| a.1.total_cmp(&b.1));
+    l.dedup_by(|a, b| a.1 == b.1);
+    let shown = || format!("数字 {} / 格子の線 {}", labels.iter().map(|t| format!("{}@{:.1}", t.0, t.1)).collect::<Vec<_>>().join(" "), lines.iter().map(|t| format!("{:.1}", t.0)).collect::<Vec<_>>().join(" "));
+    if l.len() < 2 || lines.len() < 2 {
+        return Err(format!("軸の数字か格子の線が足りません ({})", shown()));
+    }
+    let nearest = |at: f32| lines.iter().map(|q| q.0).min_by(|a, b| (a - at).abs().total_cmp(&(b - at).abs())).unwrap_or(f32::MAX);
+    let straight: Vec<Tick> = l.iter().map(|t| Tick { at: nearest(t.2), value: t.0 }).collect();
+    if straight.iter().zip(&l).all(|(k, t)| (k.at - t.2).abs() <= 1.0) && straight.windows(2).all(|w| w[0].at != w[1].at) {
+        return Ok(straight);
+    }
+    // a label's line is within a fifth of the way to the next label
+    let step = l.windows(2).map(|w| (w[1].2 - w[0].2).abs()).fold(f32::MAX, f32::min);
+    let near = |at: f32| lines.iter().map(|q| q.0).filter(move |q| (q - at).abs() <= 0.2 * step);
+    const ON: f64 = 1.0;
+    let mut best: Option<(i64, f64, f64, f64)> = None;
+    for i in 0..l.len() {
+        for j in i + 1..l.len() {
+            for a in near(l[i].2) {
+                for b in near(l[j].2) {
+                    // points of the page for one unit of m(value)
+                    let k = f64::from(b - a) / (l[j].1 - l[i].1);
+                    if k == 0.0 || !k.is_finite() || (k > 0.0) != (l[j].2 > l[i].2) {
+                        continue;
+                    }
+                    let at = |mv: f64| f64::from(a) + k * (mv - l[i].1);
+                    let on = |p: f64| lines.iter().any(|q| (f64::from(q.0) - p).abs() <= ON);
+                    if l.iter().any(|t| (at(t.1) - f64::from(t.2)).abs() > 0.2 * f64::from(step) + ON) {
+                        continue;
+                    }
+                    let mut score = 3 * l.iter().filter(|t| on(at(t.1))).count() as i64;
+                    if log {
+                        score += lines
+                            .iter()
+                            .map(|q| {
+                                let mv = l[i].1 + (f64::from(q.0) - f64::from(a)) / k;
+                                let digit = 10f64.powf(mv - mv.floor()).round();
+                                i64::from(((mv.floor() + digit.log10() - mv) * k).abs() <= ON)
+                            })
+                            .sum::<i64>();
+                    }
+                    let away: f64 = l.iter().map(|t| (at(t.1) - f64::from(t.2)).abs()).sum();
+                    if best.is_none_or(|b| score > b.0 || score == b.0 && away < b.1) {
+                        best = Some((score, away, k, f64::from(a) - k * l[i].1));
+                    }
+                }
+            }
+        }
+    }
+    let (_, _, k, c) = best.ok_or_else(|| format!("数字のそばに格子の線がありません ({})", shown()))?;
+    let ticks: Vec<Tick> = l
+        .iter()
+        .filter_map(|t| {
+            let p = c + k * t.1;
+            lines.iter().map(|q| q.0).min_by(|a, b| (f64::from(*a) - p).abs().total_cmp(&(f64::from(*b) - p).abs())).filter(|q| (f64::from(*q) - p).abs() <= ON).map(|at| Tick { at, value: t.0 })
+        })
+        .collect();
+    // two labels make a line of any two grid lines: most of the labels have to agree
+    if ticks.len() * 2 < l.len() + 1 {
+        return Err(format!("数字と格子の線が合いません。xgrid= / ygrid= に値を書くか、xt= / yt= で位置を指定してください ({})", shown()));
+    }
+    Ok(ticks)
+}
+
 /// An entry of a graph's legend: a short line of a curve's colour, and the name to its right.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LegendEntry {
@@ -522,5 +594,24 @@ mod real_pdf {
         let at25 = path.iter().min_by(|a, b| (x.value(a.0).unwrap() - 25.0).abs().total_cmp(&(x.value(b.0).unwrap() - 25.0).abs())).unwrap();
         let v = y.value(at25.1).unwrap();
         assert!((v - 5.005).abs() < 0.0015, "{v}");
+    }
+
+    /// Labels beside their lines, an axis that ends inside a decade, and a redrawn grid that is not exactly logarithmic.
+    #[test]
+    fn printed_labels_are_moved_onto_the_grid() {
+        let at = |t: &[Tick]| t.iter().map(|k| (k.value, k.at)).collect::<Vec<_>>();
+        // SS9018's hFE: 0.4 to 40 mA, only the decades drawn; the frame is no tick
+        let t = snap_ticks(&[(1.0, 374.0), (10.0, 447.5)], &[(346.2, 0.5), (375.5, 0.5), (449.1, 0.5), (493.5, 0.5)], true).unwrap();
+        assert_eq!(at(&t), [(1.0, 375.5), (10.0, 449.1)]);
+        // a full log grid whose labels are printed a tenth of a decade off: the line of 1 is the one its minor lines start from
+        let line = |v: f64| (100.0 + 60.0 * v.log10()) as f32;
+        let grid: Vec<(f32, f32)> = (0..3).flat_map(|d| (1..10).map(move |m| m as f64 * 10f64.powi(d))).chain([1000.0]).map(|v| (line(v), 0.5)).collect();
+        let t = snap_ticks(&[(1.0, line(1.0) + 5.0), (10.0, line(10.0) + 6.0), (100.0, line(100.0) + 6.0), (1000.0, line(1000.0) + 5.0)], &grid, true).unwrap();
+        assert_eq!(at(&t), [(1.0, line(1.0)), (10.0, line(10.0)), (100.0, line(100.0)), (1000.0, line(1000.0))]);
+        // S1MFL's capacitance: every label on a line, the decades of different widths
+        let t = snap_ticks(&[(1.0, 431.4), (2.0, 418.7), (5.0, 388.9), (10.0, 366.7)], &[(366.8, 0.5), (370.1, 0.5), (388.9, 0.5), (396.1, 0.5), (405.2, 0.5), (418.1, 0.5), (431.0, 1.2)], true).unwrap();
+        assert_eq!(at(&t), [(1.0, 431.0), (2.0, 418.1), (5.0, 388.9), (10.0, 366.8)]);
+        // numbers of another graph
+        assert!(snap_ticks(&[(1.0, 10.0), (10.0, 20.0)], &grid, true).is_err());
     }
 }

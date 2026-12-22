@@ -380,6 +380,20 @@ gspice` にあるときだけ実行され、無ければ何もせず通る)。�
 
 ## 当てはめ済みの面実装の売れ筋 (`fitfam.rs`、2026-12-22)
 
+足す手順 (2026-12-23 に道具にした):
+1. 表を見る: `python tools/fam.py rows FILE.pdf PAGE` (表の行と、何語目が何か)・`text`・`page` (絵)。表から `fam.json` を作るのはレシピ `tools/fam_recipes/*.json` と `fam.py make` (行の形 `MM3Z{c}T1G {mk} {lo} {nom} …`、`=izt / 1000` の式、`{nom} V` の文字。見本は mm3z.json。表が横並びなら `each` に型番を書く、s3.json)。
+2. 図を読む: `ds trace FILE.pdf fig=N xgrid=auto ygrid=auto [xlog] [ylog] strokes [rows] at=…`。`auto` は印刷された数字を格子の線に動かす (字のずれた図・桁の途中で終わる軸・桁の幅が揃わない描き直しの図)。`strokes` は格子・矢印・囲みを除いた曲線だけを出す (`all` で全部)。手元の 147 の図のうち 102 で軸と曲線がそのまま取れた。
+3. `table` に**データシートの表の最小・最大**を書く (`Limit`: `hfe`・`sat`・`vf`・`ir`・`cap`・`vz`・`clamp`・`vth`・`rds`・`vsd`・`vout`・`dropout`・`iq`)。`sim-core/tests_fitfam.rs` の `every_fitted_part_meets_its_table` が全部の部品をこれで測り、`every_fitted_part_solves_miswired` がピンを 1 本ずつ ±5 V・ほかを GND にして解けるかを見る。図が表の外なら `allow` と `because`。
+4. `cargo test -p part-lib write_fitted_families -- --ignored`: 読みが変わったファイルだけ当てはめ直し (`fitfams/fitted.tsv` に読みのハッシュ。当てはめのコードが変わったときと `FITFAM_ALL=1` は全部、30 秒)、`docs/models/fitted_families.md`・`docs/library.md` の表・`docs/features.md` の数を書く。書き忘れは `the_parts_and_the_docs_are_up_to_date` が落ちる。
+
+表の試験を全部の部品に広げて見つかったもの (1304 件の比べ、2026-12-23):
+- 2.0〜4.7 V のツェナーの漏れが表の最大の 1.1〜8 倍 (BZT52C2V0 は 1 V で 677 µA、表は 150 µA)。ZZT だけに合わせた傾きが寝すぎていた。傾きを漏れに合わせ、残りの ZZT を直列抵抗に (`fit_zener`)。部品作成フォームのツェナーも同じ。
+- MM3Z・MM5Z に容量が入っていなかった。
+- 双方向の TVS の漏れが 1.5〜4.5 倍: 相手のダイオードの順方向の落ちが漏れの電流では小さいのを数えていなかった。Bourns SMAJ・SMBJ の双方向と PESD5V0V1BL-Q の NBV も 1 小さくなった。
+- 整流とブリッジの漏れ: 表の IR に IS が足されて最大 1.8 倍 (`breakdown.less_is` で引く)。
+- BAS16・BAV99・BAV70・BAW56: 降伏を V(BR) の 100 µA に置いていて、定格の電圧で漏れが表の 40〜100 倍。漏れの点に置き直した。
+- S1MFL の容量: 桁の幅が揃わない図を桁の線だけで読み、4 V で 3.45 pF (表の代表は 4 pF)。`auto` の軸で 3.96 pF。
+
 - 1 データシート 1 ファイル `fitfams/<名前>.fam.json`: `family` (部品一覧の 1 行とドラム。無ければ部品ごとに 1 行)・`base` (`fit` = `.fit.json` の欄、`part` = 部品の JSON の欄)・`variants` (`key`・`label`・`vars`・`fit`・`part` の差)。重ね方は `fit::family_specs` と同じ。`wrap` (`series`・`common_cathode`・`common_anode`) は 2 個入りの SOT-23 (BAV99・BAV70・BAW56) に入れる。
 - トランジスタの当てはめはデバッグ版で 1 個 1 秒ほどかかるので、起動時には当てはめない。**読みを直したら `cargo test -p part-lib write_fitted_families -- --ignored`** で `*.parts.json` と `docs/models/fitted_families.md` を書き直す (忘れると `the_models_on_file_are_the_fits_of_the_readings` が落ちる。トランジスタは遅いので、この試験では説明文だけ見る)。
 - 1 回目の部品は 110 個: BZT52C (34、表だけから)・S1/US1/ES1 (18)・MB2S〜MB6S (3)・スイッチング (6) と BAS19〜21 (3)・BC846〜849 (11)・BC856〜858 (8)・BC817 (3)・BC807 (3)・MMBT… (13)・MOSFET (8)。選んだ順は JLCPCB の基本部品の在庫の多い順と秋月の売れ筋 (`docs/part-coverage.md`)。

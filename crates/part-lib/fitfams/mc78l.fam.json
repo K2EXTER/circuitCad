@@ -73,7 +73,8 @@
             {"name": "出力の雑音", "value": "40 µV (代表)", "condition": "10 Hz〜100 kHz"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vout", "min": 4.8, "max": 5.2, "vin": 10.0, "io": 0.04}, {"is": "dropout", "max": 1.87, "io": 0.04}, {"is": "iq", "max": 0.0065}]
     },
     {
       "key": 8.0,
@@ -105,7 +106,8 @@
             {"name": "出力の雑音", "value": "60 µV (代表)", "condition": "10 Hz〜100 kHz"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vout", "min": 7.7, "max": 8.3, "vin": 14.0, "io": 0.04}, {"is": "dropout", "max": 1.87, "io": 0.04}, {"is": "iq", "max": 0.0065}]
     },
     {
       "key": 9.0,
@@ -137,7 +139,8 @@
             {"name": "出力の雑音", "value": "60 µV (代表)", "condition": "10 Hz〜100 kHz"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vout", "min": 8.6, "max": 9.4, "vin": 15.0, "io": 0.04}, {"is": "dropout", "max": 1.87, "io": 0.04}, {"is": "iq", "max": 0.0065}]
     },
     {
       "key": 12.0,
@@ -169,7 +172,8 @@
             {"name": "出力の雑音", "value": "80 µV (代表)", "condition": "10 Hz〜100 kHz"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vout", "min": 11.5, "max": 12.5, "vin": 19.0, "io": 0.04}, {"is": "dropout", "max": 1.87, "io": 0.04}, {"is": "iq", "max": 0.0065}]
     },
     {
       "key": 15.0,
@@ -201,7 +205,8 @@
             {"name": "出力の雑音", "value": "90 µV (代表)", "condition": "10 Hz〜100 kHz"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vout", "min": 14.4, "max": 15.6, "vin": 23.0, "io": 0.04}, {"is": "dropout", "max": 1.87, "io": 0.04}, {"is": "iq", "max": 0.0065}]
     },
     {
       "key": 18.0,
@@ -233,7 +238,8 @@
             {"name": "出力の雑音", "value": "150 µV (代表)", "condition": "10 Hz〜100 kHz"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vout", "min": 17.3, "max": 18.7, "vin": 27.0, "io": 0.04}, {"is": "dropout", "max": 1.87, "io": 0.04}, {"is": "iq", "max": 0.0065}]
     },
     {
       "key": 24.0,
@@ -265,7 +271,8 @@
             {"name": "出力の雑音", "value": "200 µV (代表)", "condition": "10 Hz〜100 kHz"}
           ]
         }
-      }
+      },
+      "table": [{"is": "vout", "min": 23.0, "max": 25.0, "vin": 33.0, "io": 0.04}, {"is": "dropout", "max": 1.87, "io": 0.04}, {"is": "iq", "max": 0.0065}]
     }
   ]
 }

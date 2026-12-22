@@ -24,7 +24,8 @@
       },
       "sim": {"kind": "model", "element": "Q", "pins": ["3", "1", "2"]},
       "ratings": {"p_max": 0.225, "t_max": 150.0, "theta_ja": 556.0}
-    }
+    },
+    "table": [{"is": "hfe", "min": 40.0, "ic": 0.01, "vce": 10.0}, {"is": "sat", "vce": 0.5, "ic": 0.02, "ib": 0.002, "vbe": 0.9}]
   },
   "variants": [
     {

@@ -30,7 +30,7 @@
       "kind": "model",
       "element": "D",
       "name": "S3A",
-      "text": ".model S3A D(IS=1.443e-08 N=1.926 RS=0.01123 BV=50 IBV=1e-05 CJO=1.036e-10 VJ=0.7 M=0.5)",
+      "text": ".model S3A D(IS=1.443e-08 N=1.926 RS=0.01123 BV=50 IBV=9.986e-06 CJO=1.036e-10 VJ=0.7 M=0.5)",
       "pins": [
         "2",
         "1"
@@ -110,7 +110,7 @@
       "kind": "model",
       "element": "D",
       "name": "S3B",
-      "text": ".model S3B D(IS=1.443e-08 N=1.926 RS=0.01123 BV=100 IBV=1e-05 CJO=1.036e-10 VJ=0.7 M=0.5)",
+      "text": ".model S3B D(IS=1.443e-08 N=1.926 RS=0.01123 BV=100 IBV=9.986e-06 CJO=1.036e-10 VJ=0.7 M=0.5)",
       "pins": [
         "2",
         "1"
@@ -190,7 +190,7 @@
       "kind": "model",
       "element": "D",
       "name": "S3D",
-      "text": ".model S3D D(IS=1.443e-08 N=1.926 RS=0.01123 BV=200 IBV=1e-05 CJO=1.036e-10 VJ=0.7 M=0.5)",
+      "text": ".model S3D D(IS=1.443e-08 N=1.926 RS=0.01123 BV=200 IBV=9.986e-06 CJO=1.036e-10 VJ=0.7 M=0.5)",
       "pins": [
         "2",
         "1"
@@ -270,7 +270,7 @@
       "kind": "model",
       "element": "D",
       "name": "S3G",
-      "text": ".model S3G D(IS=1.443e-08 N=1.926 RS=0.01123 BV=400 IBV=1e-05 CJO=1.036e-10 VJ=0.7 M=0.5)",
+      "text": ".model S3G D(IS=1.443e-08 N=1.926 RS=0.01123 BV=400 IBV=9.986e-06 CJO=1.036e-10 VJ=0.7 M=0.5)",
       "pins": [
         "2",
         "1"
@@ -350,7 +350,7 @@
       "kind": "model",
       "element": "D",
       "name": "S3J",
-      "text": ".model S3J D(IS=1.443e-08 N=1.926 RS=0.01123 BV=600 IBV=1e-05 CJO=1.036e-10 VJ=0.7 M=0.5)",
+      "text": ".model S3J D(IS=1.443e-08 N=1.926 RS=0.01123 BV=600 IBV=9.986e-06 CJO=1.036e-10 VJ=0.7 M=0.5)",
       "pins": [
         "2",
         "1"
@@ -430,7 +430,7 @@
       "kind": "model",
       "element": "D",
       "name": "S3K",
-      "text": ".model S3K D(IS=1.443e-08 N=1.926 RS=0.01123 BV=800 IBV=1e-05 CJO=1.036e-10 VJ=0.7 M=0.5)",
+      "text": ".model S3K D(IS=1.443e-08 N=1.926 RS=0.01123 BV=800 IBV=9.986e-06 CJO=1.036e-10 VJ=0.7 M=0.5)",
       "pins": [
         "2",
         "1"
@@ -510,7 +510,7 @@
       "kind": "model",
       "element": "D",
       "name": "S3M",
-      "text": ".model S3M D(IS=1.443e-08 N=1.926 RS=0.01123 BV=1000 IBV=1e-05 CJO=1.036e-10 VJ=0.7 M=0.5)",
+      "text": ".model S3M D(IS=1.443e-08 N=1.926 RS=0.01123 BV=1000 IBV=9.986e-06 CJO=1.036e-10 VJ=0.7 M=0.5)",
       "pins": [
         "2",
         "1"

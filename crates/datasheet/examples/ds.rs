@@ -25,6 +25,9 @@
 //!     (trace, grid, colours) ... fig=N                 instead of PAGE and box=: the figure captioned "Figure N." (its plot's frame)
 //!     (trace) ... xgrid=V1,V2,.. | xgrid=LO..HI  ygrid=..   the axis from the grid's lines and the values printed at them, in
 //!                                               order (uneven values at even steps; a range spread evenly; on a log axis its decades)
+//!     (trace) ... xgrid=auto  ygrid=auto            the axis from the numbers printed at it, each moved onto its grid line (labels printed
+//!                                               beside their lines, an axis that ends inside a decade)
+//!     (trace) ... strokes [at=V1,..] [rows] [all]   the curves the page draws as vectors, exact; without the grid and arrows unless `all`
 //!     (trace) ... legend [at=V1,..]             the legend's entries (colour, name) and each named curve's values at at=
 //!
 //! Pages count from 1; positions are PDF points from the top left. `trace` reads a graph inside `box`: the axes from
@@ -42,7 +45,7 @@
 //! Readings for the bundled parts go into `crates/part-lib/fits/*.fit.json`.
 
 use datasheet::graph::{Axis, Graph, Tick, number_labels};
-use datasheet::plot_read::{frame_lines, grid_ticks, legend, legend_crossings, plot_frame};
+use datasheet::plot_read::{frame_lines, grid_ticks, legend, legend_crossings, plot_frame, snap_ticks};
 use datasheet::{Datasheet, Rect};
 
 /// The page and the box of a command: `fig=N` (the figure whose caption is "Figure N."; the box is its plot's frame with
@@ -444,7 +447,18 @@ fn main() -> Result<(), String> {
                 // xgrid= / ygrid=: the values printed at the grid's lines (labels that are pictures), `datasheet::plot_read::grid_ticks`
                 if let Some(spec) = arg(&args, if horizontal { "xgrid" } else { "ygrid" }) {
                     let lines = frame_lines(&img, k, frame, horizontal);
-                    let t = grid_ticks(&lines, spec, log, horizontal).map_err(|e| format!("{} axis: {e}", if horizontal { "x" } else { "y" }))?;
+                    let t = if spec == "auto" {
+                        // the numbers printed under the plot (left of it), each moved onto its grid line
+                        let near = |l: &&(String, f32, f32)| if horizontal { l.1 > frame.x0 - 8.0 && l.1 < frame.x1 + 8.0 && l.2 > frame.y1 + 4.0 && l.2 < frame.y1 + 22.0 } else { l.2 > frame.y0 - 8.0 && l.2 < frame.y1 + 4.0 && l.1 < frame.x0 + 2.0 && l.1 > frame.x0 - 32.0 };
+                        let mut found: Vec<(f64, f32)> = number_labels(ds.words(p)).iter().filter(near).filter_map(|l| datasheet::graph::tick_value(&l.0).map(|v| (v, if horizontal { l.1 } else { l.2 }))).collect();
+                        if args.iter().any(|a| a == "abs") {
+                            found.iter_mut().for_each(|t| t.0 = t.0.abs());
+                        }
+                        snap_ticks(&found, &lines, log)
+                    } else {
+                        grid_ticks(&lines, spec, log, horizontal)
+                    }
+                    .map_err(|e| format!("{} axis: {e}", if horizontal { "x" } else { "y" }))?;
                     eprintln!("# {}: {}", if horizontal { "xgrid" } else { "ygrid" }, t.iter().map(|t| format!("{}@{:.1}", t.value, t.at)).collect::<Vec<_>>().join(","));
                     ticks.extend(t);
                 }
@@ -576,7 +590,19 @@ fn main() -> Result<(), String> {
             // each curve crosses those values
             if args.iter().any(|a| a == "strokes") {
                 let ats: Vec<f64> = arg(&args, "at").unwrap_or("").split(',').filter_map(datasheet::graph::tick_value).collect();
-                for (n, c) in ds.vector_curves(p, bx).iter().enumerate() {
+                // the grid, the frame, arrows and label boxes are left out (`curve_lines`); `all` prints them too
+                let lines = datasheet::graph::joined(&ds.vector_curves(p, bx));
+                let curves = if args.iter().any(|a| a == "all") {
+                    lines.clone()
+                } else {
+                    // (`curve_lines` cuts a curve a point inside the frame: the whole line is read)
+                    let f = if frame == bx { plot } else { frame };
+                    lines.iter().filter(|l| !datasheet::graph::curve_lines(std::slice::from_ref(*l), f).is_empty()).cloned().collect()
+                };
+                if curves.len() < lines.len() {
+                    println!("# {} curves ({} other lines left out: the grid, arrows, boxes; `all` prints them)", curves.len(), lines.len() - curves.len());
+                }
+                for (n, c) in curves.iter().enumerate() {
                     let vals: Vec<(f64, f64)> = c.points.iter().filter_map(|q| g.value_at(q.0, q.1)).collect();
                     let (first, last) = (vals.first().copied().unwrap_or_default(), vals.last().copied().unwrap_or_default());
                     println!("# curve {n}: {} points, {} {}, from {:.4}:{:.4} to {:.4}:{:.4}", vals.len(), if c.dashed { "dashed" } else { "solid" }, if c.filled { "outline" } else { "line" }, first.0, first.1, last.0, last.1);

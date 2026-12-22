@@ -30,7 +30,7 @@
       "kind": "model",
       "element": "D",
       "name": "ES1A",
-      "text": ".model ES1A D(IS=1.598e-06 N=2.335 RS=0.02182 BV=50 IBV=5e-06 EG=1.182 XTI=2 CJO=1.316e-11 VJ=1.2 M=0.2 TT=3.699e-08)",
+      "text": ".model ES1A D(IS=1.598e-06 N=2.335 RS=0.02182 BV=50 IBV=3.402e-06 EG=1.182 XTI=2 CJO=1.316e-11 VJ=1.2 M=0.2 TT=3.699e-08)",
       "pins": [
         "2",
         "1"
@@ -121,7 +121,7 @@
       "kind": "model",
       "element": "D",
       "name": "ES1B",
-      "text": ".model ES1B D(IS=1.598e-06 N=2.335 RS=0.02182 BV=100 IBV=5e-06 EG=1.182 XTI=2 CJO=1.316e-11 VJ=1.2 M=0.2 TT=3.699e-08)",
+      "text": ".model ES1B D(IS=1.598e-06 N=2.335 RS=0.02182 BV=100 IBV=3.402e-06 EG=1.182 XTI=2 CJO=1.316e-11 VJ=1.2 M=0.2 TT=3.699e-08)",
       "pins": [
         "2",
         "1"
@@ -212,7 +212,7 @@
       "kind": "model",
       "element": "D",
       "name": "ES1C",
-      "text": ".model ES1C D(IS=1.598e-06 N=2.335 RS=0.02182 BV=150 IBV=5e-06 EG=1.182 XTI=2 CJO=1.316e-11 VJ=1.2 M=0.2 TT=3.699e-08)",
+      "text": ".model ES1C D(IS=1.598e-06 N=2.335 RS=0.02182 BV=150 IBV=3.402e-06 EG=1.182 XTI=2 CJO=1.316e-11 VJ=1.2 M=0.2 TT=3.699e-08)",
       "pins": [
         "2",
         "1"
@@ -303,7 +303,7 @@
       "kind": "model",
       "element": "D",
       "name": "ES1D",
-      "text": ".model ES1D D(IS=1.598e-06 N=2.335 RS=0.02182 BV=200 IBV=5e-06 EG=1.182 XTI=2 CJO=1.316e-11 VJ=1.2 M=0.2 TT=3.699e-08)",
+      "text": ".model ES1D D(IS=1.598e-06 N=2.335 RS=0.02182 BV=200 IBV=3.402e-06 EG=1.182 XTI=2 CJO=1.316e-11 VJ=1.2 M=0.2 TT=3.699e-08)",
       "pins": [
         "2",
         "1"
