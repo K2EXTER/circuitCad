@@ -58,8 +58,8 @@ impl SupplyPlanUi {
     }
 
     /// The answer and the circuit it is for.
-    pub(super) fn report(&self) -> Option<(&PlanReport, &String)> {
-        self.result.as_ref().and_then(|(sig, r)| r.as_ref().ok().map(|r| (r, sig)))
+    pub(super) fn report(&self) -> Option<&Result<PlanReport, String>> {
+        self.result.as_ref().map(|(_, r)| r)
     }
 
     /// The limits as typed; a box that is not a number is taken as its default.
@@ -150,6 +150,7 @@ impl SchEditor {
                 Err(e) => format!("電源の検証プランを回せませんでした: {e}"),
             };
             ui.result = Some((sig, r));
+            s.mark_made("supplyplan");
             if s.supply_plan.open {
                 s.show_plan_wave(PlanTest::LoadUp);
             }

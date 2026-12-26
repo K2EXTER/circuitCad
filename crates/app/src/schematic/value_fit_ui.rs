@@ -17,9 +17,9 @@ pub(crate) struct ValueFitUi {
     rows: Vec<Row>,
     series: Series,
     /// The answer, with the signature of the circuit it was worked out for.
-    result: Option<(String, Result<ValueFit, String>)>,
+    pub(super) result: Option<(String, Result<ValueFit, String>)>,
     /// The values the parts had before "回路図に入れる" are in the undo history; this only says it was pressed.
-    applied: bool,
+    pub(super) applied: bool,
 }
 
 impl Default for ValueFitUi {
@@ -101,6 +101,7 @@ impl SchEditor {
             };
             s.value_fit.applied = false;
             s.value_fit.result = Some((sig, r));
+            s.mark_made("valuefit");
         });
     }
 

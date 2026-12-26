@@ -84,7 +84,7 @@ impl SchEditor {
             let _ = tx.send(out.map_err(|e| vec![e.to_string()]));
         });
         let nominal = (tstop / tstep).max(1.0) + 1.0;
-        self.tran_job = Some(TranJob { watch, rx, started: std::time::Instant::now(), tstop, nominal, nodes, reduced });
+        self.tran_job = Some(TranJob { watch, rx, started: std::time::Instant::now(), tstop, nominal, nodes, reduced, made: self.made_now() });
         // the status line's left shows the run itself ("〈what〉を計算中…", `running`)
         self.status.clear();
     }
@@ -96,11 +96,14 @@ impl SchEditor {
             Ok(outcome) => {
                 let tstop = job.tstop;
                 let (nodes, nominal, secs, reduced) = (job.nodes, job.nominal, job.started.elapsed().as_secs_f64(), job.reduced);
+                let made = job.made.clone();
                 self.tran_job = None;
                 if let Ok(r) = &outcome {
                     self.note_tran_speed(r, nodes, nominal, secs, reduced);
                 }
+                self.job_made = Some(made);
                 self.finish_tran(tstop, outcome);
+                self.job_made = None;
                 if reduced && self.tran.as_ref().is_some_and(|v| v.outcome.is_ok()) {
                     self.status = i18n::trf!("{}。見ている信号だけを残しました", self.status);
                 }
@@ -303,6 +306,7 @@ impl SchEditor {
             logic_vcc,
             logic_radix,
         });
+        self.mark_made("tran");
         self.wave_mode = WaveMode::Tran;
     }
 

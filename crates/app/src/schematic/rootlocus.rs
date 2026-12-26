@@ -8,7 +8,7 @@ use std::f64::consts::TAU;
 
 /// A finished root locus.
 pub(super) struct LocusView {
-    outcome: Result<RootLocus, Vec<String>>,
+    pub(super) outcome: Result<RootLocus, Vec<String>>,
     /// Part, its unit (Ω, F, H) and the nets of the transfer function, for the titles.
     part: String,
     unit: &'static str,
@@ -155,6 +155,7 @@ impl SchEditor {
             Err(e) => format!("根軌跡に失敗: {}", e.first().cloned().unwrap_or_default()),
         };
         self.locus = Some(LocusView { outcome, part, unit, label, view: XyView::new(true), signature: self.signature() });
+        self.mark_made("rootlocus");
         self.wave_mode = WaveMode::Locus;
     }
 

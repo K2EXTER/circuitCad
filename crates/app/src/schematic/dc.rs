@@ -130,6 +130,7 @@ impl SchEditor {
             Err(e) => format!("DC解析に失敗: {}", e.first().cloned().unwrap_or_default()),
         };
         self.dc = Some(self.dc_view(outcome, None));
+        self.mark_made("dc");
     }
 
     /// The overlay data (pin voltages, wire colours) for a DC result; `fault` names the broken part when the result is a what-if.

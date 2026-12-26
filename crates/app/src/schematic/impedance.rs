@@ -5,7 +5,7 @@ use sim_core::{impedance_analysis, z_character, z_extrema, ImpedanceResult};
 
 /// A finished impedance sweep.
 pub(super) struct ZView {
-    outcome: Result<ImpedanceResult, Vec<String>>,
+    pub(super) outcome: Result<ImpedanceResult, Vec<String>>,
     /// What was looked at, for the title: "OUT" or "OUT 対 GND".
     label: String,
     plot: PlotState,
@@ -70,6 +70,7 @@ impl SchEditor {
         };
         let (lo, hi) = if f1 > f0 * 1.0001 { (f0, f1) } else { (f0 / 2.0, f0 * 2.0) };
         self.z = Some(ZView { outcome, label, plot: PlotState::log(lo.max(1e-30), hi) });
+        self.mark_made("impedance");
         self.wave_mode = WaveMode::Impedance;
     }
 

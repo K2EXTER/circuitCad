@@ -64,9 +64,13 @@
 
 ## 設計の報告書 (`report/`、2026-12-26、候補 T5)
 
-- `report/mod.rs`: 文書 (`html`: 題名・図枠の版と日付・ひとこと・目次・節) と窓 (`App::report_window`)。節 `Section { key, title, html, stale }` は、回路図 `schematic/report.rs` と基板 `board_editor/report.rs` の `report_sections` が作る。結果のある節だけが出る。結果の `signature` がいまの回路と違えば `stale` で「前のものです」と書く。
+- `report/mod.rs`: 文書 (`html`: 題名・図枠の版と日付・書き出した日時・ひとこと・目次・節) と窓 (`App::report_window`)。節 `Section { key, title, html, stale, how, verdict, tight }` は、回路図 `schematic/report.rs`・`report_more.rs` と基板 `board_editor/report.rs` の `report_sections` が作る。各関数は `Body` (中身と、まとめに出す言葉 `says`) を返し、計算が失敗したときは `Body::failed` で理由を書く (節を黙って消さない)。
+- 最初の節「まとめ」(`summary`) は、文書に入れた節の `verdict` (合否と言葉)・`tight` (限りに対する割合。50 % 以上を 5 つまで) から作る。古い結果は合否に数えない。外した節と、まだ回していない解析の名前も書く。
+- 古いかどうか: 解析の結果を入れる所で `mark_made(key)` (`schematic/made.rs`) が、回路のハッシュ (`circuit_key`) と欄の値を控える。見ているシート・図枠・付箋・要件の表は回路に数えない (`signature` は電線の色のためにシートでも変わるので、別にしてある)。別スレッドの解析は、始めたときの回路を控える (`job_made`)。目標と合否の表は行ごとに見て、古い値の行は合否を決めない。
+- `schematic/report_more.rs`: 計算の条件・モデルの前提・要件と理由・実測との比べ (スペックの実測・テスターの読み・重ねた波形の差・部品の実物の値) と、表の解析 (自己発熱・予算表・雑音の予算・電池・値の自動合わせ・突入電流・故障の一覧・誤り・漏れ・位相余裕)。位相余裕は 30° 未満を × にする。
+- `board_editor/report.rs`: 基板の絵・層の構成と設計ルール・電流と線幅・要件との照らし合わせ・DRC・発注前のチェック・熱の地図。
 - `report/chart.rs`: 白い紙の SVG のグラフ (直線・対数の軸、1・2・5 の目盛り、点が多いときは半画素ごとに最大・最小だけ残す)。過渡・AC・効率・検証プラン・SOA が使う。それ以外の解析は、波形の窓をそのまま描いた図形を `shapes_to_svg` で絵にする (`viewer_picture`。暗い地のまま)。
 - 回路図は全部のシートを `switch_sheet` で順に描いて戻す。DRC と ERC は書き出すときに点検し直し、画面の一覧は変えない。
 - 外から取り込むものは無い (テスト `the_report_of_a_sample_holds_what_was_run_and_nothing_else`)。
-- 新しい解析を足したら: 表とグラフを自分で書くなら `report_sections` に 1 行と関数、絵でよければ `others` の表に 1 行。
+- 新しい解析を足したら: 結果を入れる所に `mark_made` を 1 行。表とグラフを自分で書くなら `report_sections` に 1 行と関数、絵でよければ `others` の表と `failure_of` に 1 行。
 - 起動引数 `--report FILE.html` (ほかの引数の解析を回したあとに書いて終わる)、`--report-window`。

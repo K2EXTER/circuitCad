@@ -55,6 +55,7 @@ impl SchEditor {
                 Err(e) => format!("電池の持ち時間を出せませんでした: {e}"),
             };
             s.bat.view = Some(result);
+            s.mark_made("battery");
         });
     }
 

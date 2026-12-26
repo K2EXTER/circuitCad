@@ -5,7 +5,7 @@ use sim_core::{param_sweep, sweep_values, ParamAnalysis, ParamResult, ParamSetti
 
 /// A finished parameter sweep.
 pub(super) struct ParamView {
-    outcome: Result<ParamResult, Vec<String>>,
+    pub(super) outcome: Result<ParamResult, Vec<String>>,
     /// Frequency response (dB over Hz) instead of a transient (V over s).
     ac: bool,
     part: String,
@@ -141,6 +141,7 @@ impl SchEditor {
             PlotState::new(parse_value(&self.tran_tstop).unwrap_or(1.0))
         };
         self.param = Some(ParamView { outcome, ac: self.param_in.ac, part: self.param_in.part.clone(), node: self.param_in.node.clone(), plot });
+        self.mark_made("param");
         self.wave_mode = WaveMode::Param;
     }
 

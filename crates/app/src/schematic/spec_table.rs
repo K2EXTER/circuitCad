@@ -209,6 +209,11 @@ impl SchEditor {
             .collect()
     }
 
+    /// What was measured on the bench for each row, as typed.
+    pub(super) fn measured_texts(&self) -> Vec<String> {
+        self.specs.iter().map(|r| r.measured.clone()).collect()
+    }
+
     pub fn spec_rows(&self) -> usize {
         self.specs.len()
     }

@@ -6,7 +6,7 @@ use super::*;
 use sim_core::filterres::{filter_resonance, FilterReport};
 
 pub(crate) struct FilterResUi {
-    result: Option<Result<FilterReport, String>>,
+    pub(super) result: Option<Result<FilterReport, String>>,
     /// The filter whose curves the viewer shows.
     sel: usize,
     plot: PlotState,
@@ -60,6 +60,7 @@ impl SchEditor {
             self.wave_mode = WaveMode::FilterRes;
         }
         self.filter_res.result = Some(result);
+        self.mark_made("filterres");
     }
 
     pub(super) fn panel_filter_res(&mut self, ui: &mut egui::Ui) {

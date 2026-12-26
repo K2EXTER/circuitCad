@@ -65,6 +65,7 @@ impl SchEditor {
                 Err(e) => format!("使う人の誤りを試せませんでした: {e}"),
             };
             s.misuse.view = Some(result);
+            s.mark_made("misuse");
         });
     }
 

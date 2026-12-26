@@ -36,6 +36,7 @@ pub(super) struct ScanRun {
     pub(super) cancel: Arc<AtomicBool>,
     rx: std::sync::mpsc::Receiver<Option<Vec<ScanRow>>>,
     pub(super) started: std::time::Instant,
+    made: made::Made,
 }
 
 /// The work of a scan, as owned data: the healthy circuit, the broken ones, and the pin faults to build and solve.
@@ -290,6 +291,7 @@ impl SchEditor {
             PlotState::new(parse_value(&self.tran_tstop).unwrap_or(1.0))
         };
         self.fault_ui.wave = Some(FaultWaveView { report, plot });
+        self.mark_made("faultwave");
         self.wave_mode = WaveMode::Fault;
     }
 
@@ -445,6 +447,7 @@ impl SchEditor {
         let rows = plan.run(&AtomicUsize::new(0), &AtomicBool::new(false)).unwrap_or_default();
         self.status = format!("故障シミュレーション: {} 通りを試しました", rows.len());
         self.fault_ui.scan = rows;
+        self.mark_made("fault");
         self.fault_ui.scroll = true;
     }
 
@@ -473,7 +476,7 @@ impl SchEditor {
             sim_core::set_options(options);
             let _ = tx.send(plan.run(&d, &c));
         });
-        self.fault_ui.scan_run = Some(ScanRun { done, total, cancel, rx, started: std::time::Instant::now() });
+        self.fault_ui.scan_run = Some(ScanRun { done, total, cancel, rx, started: std::time::Instant::now(), made: self.made_now() });
         self.status = format!("故障シミュレーション: {total} 通りを試しています…") + &if skipped > 0 { format!(" (まれな {skipped} 通りは省略。「まれな故障も含める」で試せます)") } else { String::new() };
     }
 
@@ -482,9 +485,13 @@ impl SchEditor {
         let Some(run) = &self.fault_ui.scan_run else { return };
         match run.rx.try_recv() {
             Ok(Some(rows)) => {
+                self.job_made = Some(run.made.clone());
                 self.status = format!("故障シミュレーション: {} 通りを試しました", rows.len());
                 self.fault_ui.scan = rows;
+                self.mark_made("fault");
+        self.mark_made("fault");
                 self.fault_ui.scroll = true;
+                self.job_made = None;
                 self.fault_ui.scan_run = None;
             }
             Ok(None) => {

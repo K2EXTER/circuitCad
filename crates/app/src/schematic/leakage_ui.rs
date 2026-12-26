@@ -66,6 +66,7 @@ impl SchEditor {
                 Err(e) => format!("汚れの漏れの点検ができませんでした: {e}"),
             };
             s.leak.view = Some(result);
+            s.mark_made("leak");
         });
     }
 

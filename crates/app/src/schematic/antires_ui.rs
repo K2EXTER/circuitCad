@@ -6,7 +6,7 @@ use sim_core::antires::{bypass_check, AntiresReport, AntiresSettings};
 
 pub(crate) struct AntiresUi {
     target: String,
-    result: Option<Result<AntiresReport, String>>,
+    pub(super) result: Option<Result<AntiresReport, String>>,
     /// The net whose curves the viewer shows.
     sel: usize,
     plot: PlotState,
@@ -64,6 +64,7 @@ impl SchEditor {
             self.wave_mode = WaveMode::Antires;
         }
         self.antires.result = Some(result);
+        self.mark_made("antires");
     }
 
     pub(super) fn panel_antires(&mut self, ui: &mut egui::Ui) {

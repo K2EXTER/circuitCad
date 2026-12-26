@@ -423,6 +423,9 @@ pub struct SchEditor {
     value_fit: value_fit_ui::ValueFitUi,
     /// The boxes of "実測の条件" that are not saved. (`bench_cond.rs`)
     bench_cond_ui: bench_cond::BenchCondUi,
+    /// What each result was made from, by its key; `job_made` while a finished background run is being stored. (`made.rs`)
+    made: std::collections::BTreeMap<&'static str, made::Made>,
+    job_made: Option<made::Made>,
     /// "突入電流": the boxes and the last answer. (`inrush.rs`)
     inrush: inrush::InrushUi,
     /// "汚れの漏れの点検": the run's length and the last answer. (`leakage_ui.rs`)
@@ -555,6 +558,8 @@ struct TranJob {
     nodes: usize,
     /// Only some signals kept ("見ている信号だけ残して解く").
     reduced: bool,
+    /// What it was started from (`made.rs`).
+    made: made::Made,
 }
 
 struct TranView {
@@ -998,6 +1003,8 @@ impl Default for SchEditor {
             soa: Default::default(),
             value_fit: Default::default(),
             bench_cond_ui: Default::default(),
+            made: Default::default(),
+            job_made: None,
             inrush: Default::default(),
             leak: Default::default(),
             misuse: Default::default(),
@@ -1011,6 +1018,8 @@ impl Default for SchEditor {
 use lessons::ActiveLesson;
 mod hierarchy_ui;
 mod crossref;
+mod made;
+mod report_more;
 mod flow_dots;
 mod linked;
 mod preview;

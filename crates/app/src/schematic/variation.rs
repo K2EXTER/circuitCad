@@ -59,6 +59,7 @@ impl SchEditor {
             plot: PlotState::linear(lo, hi),
             temp: true,
         });
+        self.mark_made("sweep");
         self.wave_mode = WaveMode::Sweep;
     }
 
@@ -126,6 +127,7 @@ impl SchEditor {
             (self.mc_in.lo, self.mc_in.hi) = (lo, hi);
         }
         self.mc = Some(McView { outcome, worst });
+        self.mark_made("mc");
         self.wave_mode = WaveMode::Mc;
     }
 

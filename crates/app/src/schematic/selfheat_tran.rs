@@ -110,6 +110,7 @@ impl SchEditor {
             self.wave_mode = WaveMode::HeatTran;
         }
         self.heat.tran = Some(v);
+        self.mark_made("heattran");
     }
 
     /// Reads the boxes and builds the thermal nodes; what it returns solves the run (on another thread from the button).

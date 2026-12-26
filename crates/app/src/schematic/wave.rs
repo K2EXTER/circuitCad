@@ -80,6 +80,7 @@ impl SchEditor {
         self.live_snap = self.sch.clone();
         // a value that does not converge must not wipe the picture: the last good result stays, with the reason
         let mut failed: Option<String> = None;
+        let made = self.made.clone();
         if self.dc.is_some() {
             let old = self.dc.take();
             self.run_dc();
@@ -88,6 +89,7 @@ impl SchEditor {
                 && let Err(msgs) = &n.outcome {
                     failed = Some(format!("DC解析: {}", msgs.first().cloned().unwrap_or_default()));
                     self.dc = Some(o);
+                    self.made.extend(made.get_key_value("dc").map(|(k, m)| (*k, m.clone())));
                 }
         }
         match self.wave_mode {
@@ -99,6 +101,7 @@ impl SchEditor {
                         if let Err(msgs) = &n.outcome {
                             failed = Some(format!("過渡解析: {}", msgs.first().cloned().unwrap_or_default()));
                             self.tran = Some(o);
+                            self.made.extend(made.get_key_value("tran").map(|(k, m)| (*k, m.clone())));
                         } else {
                             n.selected = o.selected;
                             n.plot = o.plot;
@@ -132,6 +135,7 @@ impl SchEditor {
                         if let Err(msgs) = &n.outcome {
                             failed = Some(format!("AC解析: {}", msgs.first().cloned().unwrap_or_default()));
                             self.ac = Some(o);
+                            self.made.extend(made.get_key_value("ac").map(|(k, m)| (*k, m.clone())));
                         } else {
                             n.selected = o.selected;
                             n.plot = o.plot;

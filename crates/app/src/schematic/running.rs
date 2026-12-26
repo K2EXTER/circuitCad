@@ -100,13 +100,18 @@ impl SchEditor {
             apply(self, v);
             return;
         }
+        let made = self.made_now();
         let (tx, rx) = std::sync::mpsc::channel::<Apply>();
         let options = sim_core::options();
         std::thread::spawn(move || {
             // the simulation options are a per-thread setting
             sim_core::set_options(options);
             let v = compute();
-            let _ = tx.send(Box::new(move |s: &mut SchEditor| apply(s, v)));
+            let _ = tx.send(Box::new(move |s: &mut SchEditor| {
+                s.job_made = Some(made);
+                apply(s, v);
+                s.job_made = None;
+            }));
         });
         self.job = Some(Job { what, started: std::time::Instant::now(), rx });
         self.status.clear();

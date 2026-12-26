@@ -52,14 +52,25 @@ impl SettleUi {
     pub fn has_curves(&self) -> bool {
         self.open && matches!(self.sweep, Some((_, Ok(_))))
     }
-    /// The report's section (`crate::report`), and the circuit it is for: the last reading and the efficiency curves.
-    pub(super) fn report(&self) -> Option<(String, &String)> {
-        use crate::report::{chart, escape, paragraph, table};
-        let one = self.one.as_ref().and_then(|(s, r)| r.as_ref().ok().map(|r| (s, r)));
-        let sweep = self.sweep.as_ref().and_then(|(s, r)| r.as_ref().ok().map(|r| (s, r)));
-        let sig = one.map(|o| o.0).or(sweep.map(|s| s.0))?;
+    /// The report's section (`crate::report`): the last reading and the efficiency curves.
+    pub(super) fn report(&self) -> Option<crate::report::Body> {
+        use crate::report::{chart, escape, judged, table, Body};
+        let one = match &self.one {
+            // (a reading that did not come out says so, unless there are curves to show)
+            Some((_, Err(e))) if !matches!(self.sweep, Some((_, Ok(_)))) => return Some(Body::failed(std::slice::from_ref(e))),
+            Some((_, Ok(r))) => Some(r),
+            _ => None,
+        };
+        let sweep = match &self.sweep {
+            Some((_, Err(e))) if one.is_none() => return Some(Body::failed(std::slice::from_ref(e))),
+            Some((_, Ok(r))) => Some(r),
+            _ => None,
+        };
+        if one.is_none() && sweep.is_none() {
+            return None;
+        }
         let mut html = String::new();
-        if let Some((_, r)) = one {
+        if let Some(r) = one {
             let mut rows: Vec<Vec<String>> = vec![];
             for l in &r.loads {
                 rows.push(vec![escape(&i18n::trf!("出力 {} ({})", l.net, l.part)), escape(&format!("{} × {} = {}", eng(l.volts, "V"), eng(l.amps.abs(), "A"), eng(l.watts, "W")))]);
@@ -76,10 +87,10 @@ impl SettleUi {
             rows.extend(r.losses.iter().filter(|l| l.1 > 0.01 * sum).map(|(p, w)| vec![escape(&i18n::trf!("損失 {p}")), escape(&eng(*w, "W"))]));
             html += &table(&[i18n::tr("項目"), i18n::tr("値")], &rows);
             if !r.settled {
-                html += &paragraph(i18n::tr("時間内に落ち着きませんでした。最後の周期の値です"));
+                html += &format!("<p>{}</p>", judged(Some(false), i18n::tr("時間内に落ち着きませんでした。最後の周期の値です")));
             }
         }
-        if let Some((_, r)) = sweep {
+        if let Some(r) = sweep {
             let lines: Vec<chart::Line> = r
                 .curves
                 .iter()
@@ -94,7 +105,15 @@ impl SettleUi {
             let axis = |label: &str, unit: &str, log, plain| chart::Axis { label: label.into(), unit: unit.into(), log, plain };
             html += &format!("<h3>{}</h3>{}", escape(i18n::tr("負荷の電流と効率")), chart::Chart { x: axis(&i18n::trf!("負荷 {} の電流", r.load), "A", true, false), y: axis("", "%", false, true), lines, marks: vec![] }.svg());
         }
-        Some((html, sig))
+        let body = Body::from(html);
+        Some(match one {
+            Some(r) if !r.settled => body.says(Some(false), i18n::tr("時間内に落ち着きませんでした").into()),
+            Some(r) => match r.efficiency {
+                Some(e) => body.says(None, i18n::trf!("効率 {} %", format!("{:.1}", 100.0 * e))),
+                None => body,
+            },
+            None => body,
+        })
     }
 
     /// Ends the run on the other thread at its next step.
@@ -168,6 +187,7 @@ impl SchEditor {
                 }
             };
             s.settle.one = Some((sig, one));
+            s.mark_made("settle");
         });
     }
 
@@ -211,6 +231,7 @@ impl SchEditor {
                 Err(e) => format!("効率の曲線を作れませんでした: {e}"),
             };
             s.settle.sweep = Some((sig, r));
+            s.mark_made("curve");
         });
     }
 

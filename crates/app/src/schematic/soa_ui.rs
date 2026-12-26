@@ -19,8 +19,8 @@ impl SoaUi {
         self.result.is_some()
     }
     /// The answer and the circuit it is for.
-    pub(super) fn report(&self) -> Option<(&SoaReport, &String)> {
-        self.result.as_ref().and_then(|(sig, r)| r.as_ref().ok().map(|r| (r, sig)))
+    pub(super) fn report(&self) -> Option<&Result<SoaReport, String>> {
+        self.result.as_ref().map(|(_, r)| r)
     }
     pub fn has_curves(&self) -> bool {
         self.open && matches!(&self.result, Some((_, Ok(r))) if !r.parts.is_empty())
@@ -68,6 +68,7 @@ impl SchEditor {
             self.wave_mode = WaveMode::Soa;
         }
         self.soa.result = Some((self.signature(), result));
+        self.mark_made("soa");
     }
 
     pub(super) fn panel_soa(&mut self, ui: &mut egui::Ui) {

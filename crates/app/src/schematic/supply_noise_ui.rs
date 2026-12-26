@@ -17,7 +17,7 @@ pub(crate) struct SupplyNoiseView {
     /// The load's net.
     pub(super) load: String,
     band: usize,
-    result: Option<Result<SupplyNoise, String>>,
+    pub(super) result: Option<Result<SupplyNoise, String>>,
     /// Choosing the load's net on the sheet ("回路図で選ぶ").
     pub(super) pick: bool,
 }
@@ -71,6 +71,7 @@ impl SchEditor {
             Err(e) => format!("電源の雑音の予算を出せませんでした: {e}"),
         };
         self.supply_noise.result = Some(result);
+        self.mark_made("supplynoise");
     }
 
     /// A click while choosing the load: the net there becomes the load, and the budget is worked out.

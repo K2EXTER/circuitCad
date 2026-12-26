@@ -49,7 +49,7 @@ impl BenchCond {
     }
 
     /// What is in it, in a few words ("18 ℃・V1 に 50Ω・部品 6 個").
-    fn words(&self) -> String {
+    pub(super) fn words(&self) -> String {
         let mut w = vec![];
         if let Some(t) = room_value(&self.room) {
             w.push(format!("{t} ℃"));

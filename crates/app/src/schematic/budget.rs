@@ -27,6 +27,7 @@ impl SchEditor {
             Err(e) => format!("電源の予算表を出せませんでした: {e}"),
         };
         self.budget = Some(result);
+        self.mark_made("budget");
     }
 
     pub(super) fn panel_budget(&mut self, ui: &mut egui::Ui) {

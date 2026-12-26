@@ -14,6 +14,45 @@ pub struct Section {
     pub html: String,
     /// The schematic has changed since the result was made.
     pub stale: bool,
+    /// What the run was made with ("回路の温度 27 ℃…"); empty when there is nothing to say.
+    pub how: String,
+    /// The section in a few words for the summary, and whether it passes (None: nothing to judge).
+    pub verdict: Option<(Option<bool>, String)>,
+    /// What comes near a limit: (what, the part of the limit used, 1 = at it).
+    pub tight: Vec<(String, f64)>,
+}
+
+/// What a section says, before it has its key and title.
+#[derive(Default)]
+pub struct Body {
+    pub html: String,
+    pub verdict: Option<(Option<bool>, String)>,
+    pub tight: Vec<(String, f64)>,
+}
+
+impl From<String> for Body {
+    fn from(html: String) -> Body {
+        Body { html, ..Default::default() }
+    }
+}
+
+impl Body {
+    /// Adds the words the summary shows.
+    pub fn says(mut self, pass: Option<bool>, words: String) -> Body {
+        self.verdict = Some((pass, words));
+        self
+    }
+
+    /// An analysis that did not come out: the reasons in place of a result.
+    pub fn failed(why: &[String]) -> Body {
+        let rows: Vec<String> = why.iter().map(|w| escape(&i18n::tr_dyn(w))).collect();
+        let head = i18n::tr("計算できませんでした");
+        Body::from(format!("<p>{}</p>{}", judged(Some(false), head), list(&rows))).says(Some(false), head.to_string())
+    }
+
+    pub fn section(self, key: &'static str, title: &str) -> Section {
+        Section { key, title: title.to_string(), html: self.html, stale: false, how: String::new(), verdict: self.verdict, tight: self.tight }
+    }
 }
 
 pub fn escape(s: &str) -> String {
@@ -46,9 +85,9 @@ pub fn list(items: &[String]) -> String {
 
 const CSS: &str = "body{font-family:'BIZ UDPGothic','Yu Gothic UI','Meiryo','Hiragino Sans','Noto Sans CJK JP',sans-serif;color:#1b1f23;max-width:960px;margin:24px auto;padding:0 16px;line-height:1.6}
 h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;border-bottom:2px solid #1565c0;padding-bottom:3px;margin:34px 0 10px}h3{font-size:15px;margin:18px 0 6px}
-.meta{color:#57606a;margin:0 0 14px}.note{white-space:pre-wrap;background:#f6f8fa;padding:10px 14px;border-radius:6px}
+.meta{color:#57606a;margin:0 0 14px}.how{color:#57606a;font-size:14px;margin:0 0 8px}.note{white-space:pre-wrap;background:#f6f8fa;padding:10px 14px;border-radius:6px}
 nav{font-size:14px;margin:12px 0}nav a{margin-right:14px;color:#1565c0}
-table{border-collapse:collapse;margin:8px 0;font-size:14px}th,td{border:1px solid #d0d7de;padding:3px 9px;text-align:left}th{background:#f0f3f6}
+table{border-collapse:collapse;margin:8px 0;font-size:14px}th,td{border:1px solid #d0d7de;padding:3px 9px;text-align:left}th{background:#f0f3f6;white-space:nowrap}td{min-width:3.6em}
 figure{margin:10px 0;break-inside:avoid}figure svg{max-width:100%;height:auto}figcaption{font-size:13px;color:#333}
 #board svg{width:440px}.chart{width:100%}.chart text{font-size:11px;fill:#444}.chart .grid{stroke:#e3e6e9;fill:none}.chart .frame{fill:none;stroke:#8c959f}.chart polyline{fill:none;stroke-width:1.4;stroke-linejoin:round}
 .ok{color:#1a7f37}.bad{color:#cf222e;font-weight:bold}.stale{color:#9a6700;background:#fff8c5;padding:4px 10px;border-radius:4px;font-size:14px}
@@ -71,11 +110,93 @@ pub fn html(title: &str, meta: &[String], comment: &str, sections: &[&Section]) 
         if s.stale {
             out += &format!("<p class=\"stale\">{}</p>", escape(i18n::tr("この結果は、いまの回路図より前のものです")));
         }
+        if !s.how.is_empty() {
+            out += &format!("<p class=\"how\">{}</p>", escape(&s.how));
+        }
         out += &s.html;
         out += "</section>";
     }
     out += "</body></html>\n";
     out
+}
+
+/// From this part of a limit on, the summary names it as close.
+const NEAR: f64 = 0.5;
+
+/// The page's first section: what fails, what is old, what is close to its limit, and what was not looked at. It is made of the sections
+/// that are in the document; the titles left out by hand (`left_out`) and the analyses never run (`not_run`) are named.
+fn summary(sections: &[&Section], left_out: &[&str], not_run: &[&str]) -> Section {
+    let judged_ones = || sections.iter().filter(|s| s.verdict.is_some());
+    let bad: Vec<&&Section> = judged_ones().filter(|s| !s.stale && s.verdict.as_ref().is_some_and(|v| v.0 == Some(false))).collect();
+    let old = sections.iter().filter(|s| s.stale).count();
+    let good = judged_ones().filter(|s| !s.stale && s.verdict.as_ref().is_some_and(|v| v.0 == Some(true))).count();
+    let head = match (bad.len(), good) {
+        (0, 0) => judged(None, i18n::tr("合否を決められる結果は、まだありません")),
+        (0, _) => judged(Some(true), &i18n::trf!("確かめた {} 項目に、不合格はありません", good)),
+        (n, _) => judged(Some(false), &i18n::trf!("{} 項目に、直す所か確かめる所があります", n)),
+    };
+    let mut html = format!("<p>{head}</p>");
+    if old > 0 {
+        html += &format!("<p class=\"stale\">{}</p>", escape(&i18n::trf!("いまの回路図より前の結果が {} 項目あります。合否には数えていません", old)));
+    }
+    let rows: Vec<Vec<String>> = sections
+        .iter()
+        .filter_map(|s| {
+            let (pass, words) = s.verdict.as_ref()?;
+            let text = if s.stale { escape(&i18n::trf!("{} (前の結果)", words)) } else { judged(*pass, words) };
+            Some(vec![format!("<a href=\"#{}\">{}</a>", s.key, escape(&s.title)), text])
+        })
+        .collect();
+    if !rows.is_empty() {
+        html += &table(&[i18n::tr("項目"), i18n::tr("結果")], &rows);
+    }
+    let mut tight: Vec<(&Section, &(String, f64))> = sections.iter().filter(|s| !s.stale).flat_map(|s| s.tight.iter().map(move |t| (*s, t))).filter(|(_, t)| t.1.is_finite() && t.1 >= NEAR).collect();
+    tight.sort_by(|a, b| b.1 .1.total_cmp(&a.1 .1));
+    if !tight.is_empty() {
+        let rows: Vec<String> = tight.iter().take(5).map(|(s, (what, used))| format!("{} — {}", escape(&s.title), judged((*used > 1.0).then_some(false), &i18n::trf!("{}: 限りを 100 % として {} %", what, format!("{:.0}", 100.0 * used))))).collect();
+        html += &format!("<h3>{}</h3>{}", escape(i18n::tr("余裕の少ない所")), list(&rows));
+    }
+    if !left_out.is_empty() {
+        html += &paragraph(&i18n::trf!("この報告書から外した項目: {}", left_out.join("、")));
+    }
+    if !not_run.is_empty() {
+        html += &format!("<p class=\"how\">{}</p>", escape(&i18n::trf!("まだ回していない解析 (この回路に要らないものも入っています): {}", not_run.join("、"))));
+    }
+    Body::from(html).section("summary", i18n::tr("まとめ"))
+}
+
+/// The date and time here, "2026-12-27 14:05"; in UTC (and saying so) where the system is not asked for the local time.
+fn now_text() -> String {
+    #[cfg(windows)]
+    {
+        #[link(name = "kernel32")]
+        unsafe extern "system" {
+            fn GetLocalTime(t: *mut [u16; 8]);
+        }
+        // year, month, day of the week, day, hour, minute, second, millisecond
+        let mut t = [0u16; 8];
+        // SAFETY: SYSTEMTIME is eight u16 in a row, which is what the call fills
+        unsafe { GetLocalTime(&mut t) };
+        format!("{:04}-{:02}-{:02} {:02}:{:02}", t[0], t[1], t[3], t[4], t[5])
+    }
+    #[cfg(not(windows))]
+    {
+        let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+        let (y, m, d) = civil(secs / 86400);
+        format!("{y:04}-{m:02}-{d:02} {:02}:{:02} UTC", secs / 3600 % 24, secs / 60 % 60)
+    }
+}
+
+/// The date `days` after 1970-01-01.
+#[cfg(any(test, not(windows)))]
+fn civil(days: u64) -> (u64, u64, u64) {
+    let z = days + 719_468;
+    let (era, doe) = (z / 146_097, z % 146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    (yoe + era * 400 + u64::from(m <= 2), m, doy - (153 * mp + 2) / 5 + 1)
 }
 
 /// The window's state.
@@ -95,6 +216,8 @@ impl App {
     /// The sections there is something for, in the order of the document.
     fn report_sections(&mut self) -> Vec<Section> {
         let mut out = self.sch.report_sections();
+        // (whether the board still is the schematic's is one of the checks before ordering)
+        self.board_ed.note_schematic_diff(&self.sch);
         out.extend(self.board_ed.report_sections());
         out
     }
@@ -107,15 +230,23 @@ impl App {
     pub(crate) fn open_report(&mut self) {
         self.report.open = true;
         self.report.message = None;
-        self.report.found = self.report_sections().iter().map(|s| (s.key, s.title.clone(), s.stale)).collect();
+        let summary = ("summary", i18n::tr("まとめ").to_string(), false);
+        self.report.found = std::iter::once(summary).chain(self.report_sections().iter().map(|s| (s.key, s.title.clone(), s.stale))).collect();
     }
 
     /// The document with the sections left on.
     pub(crate) fn report_html(&mut self) -> String {
         let all = self.report_sections();
-        let used: Vec<&Section> = all.iter().filter(|s| !self.report.off.contains(s.key)).collect();
+        let (mut used, left): (Vec<&Section>, Vec<&Section>) = all.iter().partition(|s| !self.report.off.contains(s.key));
+        let left: Vec<&str> = left.iter().map(|s| s.title.as_str()).collect();
+        let first = summary(&used, &left, &self.sch.report_not_run());
+        if !self.report.off.contains("summary") {
+            used.insert(0, &first);
+        }
         let t = &self.sch.sch.title_block;
-        let meta: Vec<String> = [("版", &t.revision), ("日付", &t.date), ("作者", &t.author), ("メモ", &t.note)].iter().filter(|(_, v)| !v.trim().is_empty()).map(|(k, v)| format!("{}: {}", i18n::tr_dyn(k), v.trim())).collect();
+        let mut meta: Vec<String> = [("版", &t.revision), ("日付", &t.date), ("作者", &t.author), ("メモ", &t.note)].iter().filter(|(_, v)| !v.trim().is_empty()).map(|(k, v)| format!("{}: {}", i18n::tr_dyn(k), v.trim())).collect();
+        meta.push(i18n::trf!("書き出し: {}", now_text()));
+        meta.push(format!("circuitCad {}", env!("CARGO_PKG_VERSION")));
         html(&self.report_title(), &meta, &self.report.comment, &used)
     }
 
@@ -132,7 +263,7 @@ impl App {
         let w = &mut self.report;
         egui::Window::new(i18n::tr("設計の報告書")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(380.0).show(ctx, |ui| {
             crate::widgets::window_body(ui, |ui| {
-                ui.label(i18n::tr("回路図と、これまでに回した解析の結果を、1 つの HTML にまとめます。")).on_hover_text(i18n::tr("図も中に入っているので、1 つのファイルだけで渡せます。ブラウザで開いて、印刷から PDF にもできます。まだ回していない解析は入りません。先に回してから書き出してください"));
+                ui.label(i18n::tr("回路図と、これまでに回した解析の結果を、1 つの HTML にまとめます。")).on_hover_text(i18n::tr("最初に、合否・余裕の少ない所・まだ回していない解析のまとめが付きます。図も中に入っているので、1 つのファイルだけで渡せます。ブラウザで開いて、印刷から PDF にもできます。まだ回していない解析は入りません。先に回してから書き出してください"));
                 egui::Grid::new("report_grid").num_columns(2).show(ui, |ui| {
                     ui.label(i18n::tr("題名"));
                     ui.add(egui::TextEdit::singleline(&mut w.title).desired_width(260.0).hint_text(suggested)).on_hover_text(i18n::tr("空なら、図枠のタイトルかファイルの名前になります。版・日付・作者は「図枠」のものが入ります"));
@@ -211,6 +342,29 @@ mod tests {
         app.report.off.insert("schematic");
         let h = app.report_html();
         assert!(h.contains("class=\"stale\"") && !h.contains("id=\"schematic\""));
+        assert!(h.contains("この報告書から外した項目: 回路図"));
         assert_eq!(file_name("a/b: c"), "a-b- c");
+    }
+
+    #[test]
+    fn the_summary_counts_no_old_result_and_names_what_is_close() {
+        let part = |key, pass, words: &str, used, stale| Section { stale, tight: vec![("U1".into(), used)], ..Body::from("<p></p>".to_string()).says(pass, words.into()).section(key, key) };
+        let (good, bad, old) = (part("a", Some(true), "よし", 0.8, false), part("b", Some(false), "だめ", 0.1, false), part("c", Some(false), "前", 0.9, true));
+        let s = summary(&[&good, &old], &[], &["AC解析"]).html;
+        assert!(s.contains("確かめた 1 項目に、不合格はありません") && s.contains("1 項目あります") && s.contains("80 %") && !s.contains("90 %") && s.contains("AC解析"), "{s}");
+        let s = summary(&[&good, &bad], &[], &[]).html;
+        assert!(s.contains("1 項目に、直す所") && !s.contains("10 %"), "{s}");
+        assert_eq!((civil(0), civil(20_814), civil(19_782)), ((1970, 1, 1), (2026, 12, 27), (2024, 2, 29)));
+    }
+
+    #[test]
+    fn a_board_brings_its_layers_widths_and_the_checks_before_ordering() {
+        let mut app = App::default();
+        app.load_project(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples/order_fix.ccproj"));
+        let v = app.report_sections();
+        let get = |k: &str| v.iter().find(|s| s.key == k).unwrap();
+        assert!(get("making").html.contains("0.15 mm"));
+        assert_eq!(get("widths").verdict.as_ref().unwrap().0, Some(false));
+        assert!(get("order").html.contains("未配線") && get("order").verdict.as_ref().unwrap().0 == Some(false));
     }
 }

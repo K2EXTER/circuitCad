@@ -68,6 +68,7 @@ impl SchEditor {
                 s.wave_mode = WaveMode::Inrush;
             }
             s.inrush.view = Some(result);
+            s.mark_made("inrush");
         });
     }
 

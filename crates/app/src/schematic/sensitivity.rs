@@ -54,6 +54,7 @@ impl SchEditor {
             Err(e) => format!("感度の計算に失敗: {}", e.first().cloned().unwrap_or_default()),
         };
         self.sens = Some(SensView { outcome });
+        self.mark_made("sens");
         self.wave_mode = WaveMode::Sens;
     }
 

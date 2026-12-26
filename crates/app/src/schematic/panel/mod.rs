@@ -569,7 +569,7 @@ impl SchEditor {
     }
 
     /// Whether the analysis `key` has a result to show (a ✓ on its heading, so the learner sees what has been done).
-    fn analysis_has_result(&self, key: &str) -> bool {
+    pub(super) fn analysis_has_result(&self, key: &str) -> bool {
         match key {
             "dc" => self.dc.is_some(),
             "tran" => self.tran.is_some(),

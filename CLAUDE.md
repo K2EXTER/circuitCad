@@ -73,7 +73,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 | `guide.rs` `cat.rs` | 何を作る? (作るもの → 確かめる解析の順・レッスン・チャレンジ。表 `MAKES`) / 右下の猫 (押すと案内、区切りで次にやること。`docs/code-notes/app/guide-cat.md`) |
 | `bench_io.rs` | シリアルモニタ (実機) と計器から読む (N4。つなぐ部分は `crates/bench-io`、設定は `bench_io.json`) |
 | `bench_tab.rs` | 実機のタブ(`Mode::Bench`。組み立て → 電源投入 → 測る → 合否 → 修理 の手順と、光る基板の配置図。`docs/code-notes/app/bench-tab.md`) |
-| `report/` | 設計の報告書 (T5): 回路図・結果・合否・基板を 1 つの HTML に。文書と窓 `mod.rs`・SVG のグラフ `chart.rs`、節は `schematic/report.rs`・`board_editor/report.rs` (`docs/code-notes/app/files.md`) |
+| `report/` | 設計の報告書 (T5): 回路図・結果・合否・基板を 1 つの HTML に。文書と窓 `mod.rs`・SVG のグラフ `chart.rs`、節は `schematic/report.rs`・`report_more.rs` (条件・実測・要件・表の解析)・`board_editor/report.rs`、結果が今の回路のものか `schematic/made.rs` (`docs/code-notes/app/files.md`) |
 | `theme.rs` `widgets.rs` | 色・余白・ボタン・窓の位置の決まり(`docs/code-notes/app/ui-rules.md`) |
 | `catalog.rs` `ui_svg.rs` | 画面カタログ (`--catalog [名前]`、一覧は `docs/ui-catalog.tsv`)。画面を直すときはここで開いて撮る / 画面を Figma 用の SVG に (`--ui-svg F`)。Figma との流れ・ホットリロードは `docs/code-notes/app/dev-catalog.md` |
 | `style/` | 見た目の表 `assets/ui.css` (CSS に似た形、`sheet.rs`) を保存で画面に反映・影の DOM (`dom::scope` で範囲に印、親子のセレクタ)・F12 の調査の窓 (`inspect.rs`、値を変えると表に書き戻す・文言の変更 `text.rs` → `tools/apply_ui_text.py`・余白と読みにくい色 `aids.rs`)。前後の比べは `tools/style_compare.py`。`docs/code-notes/app/dev-catalog.md` |

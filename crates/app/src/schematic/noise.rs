@@ -170,6 +170,7 @@ impl SchEditor {
         };
         let (lo, hi) = if f1 > f0 * 1.0001 { (f0, f1) } else { (f0 / 2.0, f0 * 2.0) };
         self.noise = Some(NoiseView { outcome, selected, plot: PlotState::log(lo.max(1e-30), hi), signature: self.signature() });
+        self.mark_made("noise");
         self.wave_mode = WaveMode::Noise;
     }
 

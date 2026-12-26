@@ -17,6 +17,19 @@ impl PzSummary {
         self.signature == signature
     }
 
+    /// The report's table: the gain at low frequencies, the poles and the zeros.
+    pub(super) fn report(&self) -> crate::report::Body {
+        use crate::report::{escape, judged, paragraph, table, Body};
+        let row = |what: &str, k: usize, r: &Root| vec![escape(&format!("{} {}", i18n::tr_dyn(what), k + 1)), judged((what == "極" && r.right_half()).then_some(false), &describe(r)), escape(if r.right_half() { i18n::tr("右半面") } else { i18n::tr("左半面") })];
+        let mut rows: Vec<Vec<String>> = self.pz.poles.iter().enumerate().map(|(k, r)| row("極", k, r)).collect();
+        rows.extend(self.pz.zeros.iter().enumerate().map(|(k, r)| row("零", k, r)));
+        let db = 20.0 * self.pz.dc_gain.abs().max(1e-15).log10();
+        let html = paragraph(&i18n::trf!("{}: 低い周波数のゲイン {} dB、当てはめの誤差 {} %", self.label, format!("{db:.1}"), format!("{:.2}", self.pz.error * 100.0)))
+            + &table(&[i18n::tr("極と零"), i18n::tr("周波数"), i18n::tr("場所")], &rows);
+        let stable = !self.pz.poles.iter().any(|p| p.right_half());
+        Body::from(html).says(Some(stable), if stable { i18n::tr("すべての極が左半面 (安定)").into() } else { i18n::tr("右半面に極があります (不安定)").into() })
+    }
+
     /// The largest quality factor of the complex pairs of poles (`None`: all the poles are real).
     pub(super) fn max_q(&self) -> Option<f64> {
         self.pz.poles.iter().filter_map(|r| r.q()).reduce(f64::max)
@@ -102,6 +115,7 @@ impl SchEditor {
         let (lo, hi) = if f1 > f0 * 1.0001 { (f0, f1) } else { (f0 / 2.0, f0 * 2.0) };
         let ghost = self.ac.as_ref().and_then(|v| v.ghost.clone());
         self.ac = Some(AcView { outcome: ac_outcome, selected, plot: PlotState::log(lo.max(1e-30), hi), ghost, signature: self.signature(), loop_run: false, pz_run: true, psrr_run: false, cmrr_run: false, notes: vec![] });
+        self.mark_made("ac");
         self.wave_mode = WaveMode::Ac;
     }
 

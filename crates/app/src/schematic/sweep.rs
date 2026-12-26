@@ -60,6 +60,7 @@ impl SchEditor {
         };
         let (lo, hi) = if (b - a).abs() > 1e-12 { (a.min(b), a.max(b)) } else { (a - 1.0, a + 1.0) };
         self.sweep = Some(SweepView { outcome, selected, show_diag: true, plot: PlotState::linear(lo, hi), temp: false });
+        self.mark_made("sweep");
         self.wave_mode = WaveMode::Sweep;
     }
 
