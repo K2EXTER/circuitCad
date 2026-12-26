@@ -1,0 +1,15 @@
+# 降圧のしくみと効率のサンプル
+#  - V1 は、スイッチの代わりの 0〜10 V・100 kHz・デューティ 50 % の四角い波 (スイッチの損失は 0)
+#  - 損失は、コイルの抵抗 (DCR 0.5 Ω) と C1 の ESR だけ。負荷が重いほど、効率が下がる
+# Build: cargo run -p cli -- docs/examples/buck_losses.ccad
+new
+add V "PULSE(0 10 0 20n 20n 4.98u 10u)" as=V1 at=8,14
+add L "100u DCR=0.5" as=L1 at=20,8
+add C "22u ESR=20m" as=C1 rot=1 at=32,14
+add R 10 as=R1 rot=1 at=42,14
+net SW V1.+ L1.1
+net OUT L1.2 C1.1 R1.1
+net GND V1.- C1.2 R1.2
+save docs/examples/buck_losses.schjson
+settle
+settle amps=0.1,0.2,0.5,1,2

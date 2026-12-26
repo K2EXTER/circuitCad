@@ -353,6 +353,22 @@ fn analyses(app: &mut App, a: &Args) {
         app.sch.run_antires(a.get(i + 1).filter(|t| !t.starts_with("--")));
         app.sch.show_analysis_section("antires");
     }
+    // --settle [load]  (a switching supply solved until it has settled, and measured)
+    if let Some(i) = a.pos("--settle") {
+        if let Some(l) = a.get(i + 1).filter(|t| !t.starts_with("--")) {
+            app.sch.set_settle_load(l);
+        }
+        app.sch.run_settle(false);
+        app.sch.show_analysis_section("settle");
+    }
+    // --efficiency <amps or -> [source:volts]  (the efficiency against the load current: --efficiency 0.2,1,2 V1:9,12)
+    if let Some(i) = a.pos("--efficiency")
+        && let Some(amps) = a.get(i + 1)
+    {
+        app.sch.set_efficiency(amps, a.get(i + 2).filter(|t| !t.starts_with("--")));
+        app.sch.run_efficiency(false);
+        app.sch.show_analysis_section("settle");
+    }
     // --value-fit R1,R2  (the values of these parts that meet the spec table)
     if let Some(parts) = a.val("--value-fit") {
         app.sch.run_value_fit_of(parts);

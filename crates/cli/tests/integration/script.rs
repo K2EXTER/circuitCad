@@ -3597,6 +3597,21 @@ fn asbuilt_values_a_source_resistance_and_the_room_go_into_every_analysis_until_
 }
 
 #[test]
+fn settle_stops_by_itself_and_reads_the_efficiency_and_the_losses() {
+    // a square wave of 0 to 10 V into a coil with 0.5 ohm: 5 V less what the resistance takes
+    let sheet = "new\nadd V \"PULSE(0 10 0 50n 50n 4.95u 10u)\" as=V1\nadd L \"100u DCR=0.5\" as=L1\nadd C 22u as=C1\nadd R 10 as=R1\nnet SW V1.+ L1.1\nnet OUT L1.2 C1.1 R1.1\nnet GND V1.- C1.2 R1.2\n";
+    let (a, ok) = run(&format!("{sheet}settle step=200n\nsettle step=200n amps=0.2,0.4\nsettle load=R99\n"));
+    assert!(!ok);
+    let all: Vec<&serde_json::Value> = a.iter().filter(|v| v["cmd"] == "settle").collect();
+    let r = all[0];
+    assert_eq!((r["settled"].as_bool(), r["loads"][0]["part"].as_str(), r["losses"][0]["part"].as_str()), (Some(true), Some("R1"), Some("L1")), "{r}");
+    assert!((r["efficiency_pct"].as_f64().unwrap() - 95.0).abs() < 0.6 && (r["freq_hz"].as_f64().unwrap() - 100e3).abs() < 1.0, "{r}");
+    let p = &all[1]["curves"][0]["points"];
+    assert!(p[0]["efficiency_pct"].as_f64().unwrap() > p[1]["efficiency_pct"].as_f64().unwrap(), "{p}");
+    assert!(all[2]["error"].as_str().unwrap().contains("R99"));
+}
+
+#[test]
 fn antires_names_the_two_capacitors_and_a_change_that_helps() {
     let (a, ok) = run("new\nadd V 3.3 as=V1\nadd C 10u as=C1\nadd C 100n as=C2\nnet 3V3 V1.+ C1.1 C2.1\nnet GND V1.- C1.2 C2.2\nantires target=0.3\n");
     assert!(ok, "{a:?}");

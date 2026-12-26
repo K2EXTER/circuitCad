@@ -1,0 +1,124 @@
+{
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        8,
+        14
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "PULSE(0 10 0 20n 20n 4.98u 10u)"
+    },
+    {
+      "custom": null,
+      "footprint": "L_0805",
+      "kind": "Inductor",
+      "pos": [
+        20,
+        8
+      ],
+      "refdes": "L1",
+      "rot": 0,
+      "value": "100u DCR=0.5"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        32,
+        14
+      ],
+      "refdes": "C1",
+      "rot": 1,
+      "value": "22u ESR=20m"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        42,
+        14
+      ],
+      "refdes": "R1",
+      "rot": 1,
+      "value": "10"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        8,
+        16
+      ],
+      "refdes": "#PWR01",
+      "rot": 0,
+      "value": "GND"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        8,
+        12
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        18,
+        8
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        22,
+        8
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        32,
+        12
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        42,
+        12
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        8,
+        16
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        32,
+        16
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        42,
+        16
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": []
+}

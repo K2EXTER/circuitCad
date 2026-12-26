@@ -179,6 +179,11 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
                                         generator's output resistance, the room's temperature; in every analysis until off
   antires [target=0.5] [mount=1n]       bypass capacitors of different values on one net: the peaks where one is a coil and the other still a
                                         capacitor, and what takes them down
+  settle [step=50n] [limit=50m] [tol=0.1] [load=R3] [from=zero|dc] [amps=auto|0.1,0.5,1] [vin=V1:9,12,24]
+                                        a switching supply solved until its means over whole periods stand still (tol in %, at most 'limit'),
+                                        then read over the last periods: output, ripple, frequency, efficiency, the loss of each part; the last
+                                        periods become the result of 'tran'. With amps= / vin= the efficiency against the load current, a curve
+                                        per input voltage, each point from the settled state of the one before
   leak TSTOP [TSTEP] [from=NET,..] [to=NET,..] [uic]
                                         dirt and moisture on the board: a leak resistor (10 MΩ … 1 kΩ) between the highest-voltage nets and
                                         each transistor's gate / base in a transient of TSTOP; per pair the largest leak that breaks something
@@ -519,6 +524,7 @@ impl Session {
             "fitvalues" => self.fitvalues(args),
             "asbuilt" => self.asbuilt(args),
             "antires" => self.antires(args),
+            "settle" => self.settle(args),
             "inrush" => self.inrush(args),
             "leak" => self.leak(args),
             "unnet" => self.unnet(args),

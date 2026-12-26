@@ -1,10 +1,12 @@
 //! `fitvalues`: part values that meet the goals (`sim_core::valuefit`); `asbuilt`: the measured values, the generator's output
 //! resistance and the room's temperature in every analysis (`sim_core::asbuilt`); `antires`: the bypass capacitors' parallel
-//! resonances (`sim_core::antires`).
+//! resonances (`sim_core::antires`); `settle`: a switching supply measured once it has settled, and its efficiency against the load
+//! (`sim_core::settle`).
 
 use crate::session::{obj, opt, options, Session};
 use crate::Res;
 use serde_json::{json, Value};
+use sim_core::settle::{EfficiencySettings, SettleReading, SettleSettings};
 use sim_core::valuefit::{fit_values, FitPart, FitSettings, Series};
 use sim_core::{Spec, SpecEval, SpecKind};
 
@@ -168,5 +170,75 @@ impl Session {
             })
             .collect();
         Ok(obj(json!({"target_ohm": s.target, "nets": nets, "notes": r.notes})))
+    }
+
+    /// `settle [step=50n] [limit=50m] [tol=0.1] [load=R3] [from=zero|dc] [amps=0.1,0.5,1|auto] [vin=V1:9,12,24]`.
+    pub fn settle(&mut self, args: &[String]) -> Res {
+        let (pos, kv) = options(args);
+        if let Some(w) = pos.first() {
+            return Err(format!("settle: '{w}'? write settle [step=50n] [limit=50m] [tol=0.1] [load=R3] [from=zero|dc] [amps=auto|0.1,0.5,1] [vin=V1:9,12,24]"));
+        }
+        let positive = |key: &str, default: f64| -> Result<f64, String> { opt(&kv, key).map_or(Ok(default), |s| number(s, key).ok().filter(|v| *v > 0.0).ok_or_else(|| format!("{key}={s}: a number above 0"))) };
+        let list = |key: &str, t: &str| -> Result<Vec<f64>, String> { t.split(',').map(|x| number(x.trim(), key).ok().filter(|v| *v > 0.0).ok_or_else(|| format!("{key}: '{x}' is not a number above 0"))).collect() };
+        let base = SettleSettings {
+            tstep: positive("step", 50e-9)?,
+            limit: positive("limit", 50e-3)?,
+            tol: positive("tol", 0.1)? / 100.0,
+            uic: match opt(&kv, "from") {
+                None | Some("zero") => true,
+                Some("dc") => false,
+                Some(x) => return Err(format!("from={x}: zero (the capacitors empty) or dc (the operating point)")),
+            },
+            loads: opt(&kv, "load").map(|l| l.split(',').map(|x| x.trim().to_string()).collect()).unwrap_or_default(),
+        };
+        let c = self.circuit()?;
+        let reading = |r: &SettleReading| {
+            json!({
+                "settled": r.settled, "settled_at_s": r.settled_at, "solved_s": r.solved, "drift_pct": 100.0 * r.drift, "drift_of": r.drift_of,
+                "freq_hz": (r.freq > 0.0).then_some(r.freq), "regular": r.regular,
+                "inputs": r.inputs.iter().map(|(p, w)| json!({"part": p, "w": w})).collect::<Vec<Value>>(), "p_in_w": r.p_in,
+                "loads": r.loads.iter().map(|l| json!({"part": l.part, "net": l.net, "v": l.volts, "a": l.amps, "w": l.watts, "ripple_pp_v": l.ripple})).collect::<Vec<Value>>(), "p_out_w": r.p_out,
+                "efficiency_pct": r.efficiency.map(|e| 100.0 * e),
+                "losses": r.losses.iter().map(|(p, w)| json!({"part": p, "w": w})).collect::<Vec<Value>>(),
+            })
+        };
+        if opt(&kv, "amps").is_none() && opt(&kv, "vin").is_none() {
+            let (r, w) = sim_core::settle::settle(&c, &base, None).map_err(|e| e.to_string())?;
+            // the settled periods are what 'thd', 'spec' and the ripple checks read from now on
+            self.last_tran = Some(w);
+            return Ok(obj(reading(&r)));
+        }
+        let amps = match opt(&kv, "amps") {
+            None | Some("auto") => vec![],
+            Some(t) => list("amps", t)?,
+        };
+        let input = match opt(&kv, "vin") {
+            Some(t) => {
+                let (name, v) = t.split_once(':').ok_or("vin=V1:9,12,24: the source, a colon and its voltages")?;
+                Some((name.to_string(), list("vin", v)?))
+            }
+            None => None,
+        };
+        let r = sim_core::settle::efficiency_sweep(&c, &EfficiencySettings { base, amps, input }, None).map_err(|e| e.to_string())?;
+        let curves: Vec<Value> = r
+            .curves
+            .iter()
+            .map(|k| {
+                let points: Vec<Value> = k
+                    .points
+                    .iter()
+                    .map(|(a, p)| match p {
+                        Ok(p) => {
+                            let mut v = reading(p);
+                            v["amps"] = json!(a);
+                            v
+                        }
+                        Err(e) => json!({"amps": a, "error": e}),
+                    })
+                    .collect();
+                json!({"vin": k.vin, "points": points})
+            })
+            .collect();
+        Ok(obj(json!({"load": r.load, "curves": curves})))
     }
 }

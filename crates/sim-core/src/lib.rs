@@ -49,6 +49,7 @@ pub mod filterres;
 pub mod antires;
 pub mod asbuilt;
 pub mod valuefit;
+pub mod settle;
 pub mod inrush;
 pub mod leakage;
 pub mod tran_thermal;
