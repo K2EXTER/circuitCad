@@ -759,6 +759,7 @@ mod requirements;
 mod sheets;
 mod nettable;
 mod fieldview;
+mod report;
 mod thermalmap;
 mod noiseview;
 mod creepage;

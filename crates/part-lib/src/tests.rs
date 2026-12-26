@@ -1296,5 +1296,5 @@ fn the_safe_operating_areas_are_in_order() {
             n += 1;
         }
     }
-    assert!(n >= 17, "{n}");
+    assert!(n >= 25, "{n}");
 }

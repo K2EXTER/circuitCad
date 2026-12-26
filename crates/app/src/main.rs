@@ -24,6 +24,7 @@ mod bench_io;
 mod cat;
 mod catalog;
 mod ui_svg;
+mod report;
 mod guide;
 mod breadboard;
 mod power_on_guide;
@@ -97,6 +98,8 @@ fn tab_colors(mode: Mode) -> (egui::Color32, egui::Color32) {
 }
 
 struct App {
+    /// "設計の報告書": what goes in, and the document (`report/`).
+    report: report::ReportWindow,
     show_hints: bool,
     mode: Mode,
     sch: SchEditor,
@@ -374,7 +377,7 @@ impl App {
 
 impl Default for App {
     fn default() -> Self {
-        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), catalog: Default::default(), ui_svg_now: None, ui_svg_tree: false, ui_svg_at_shot: None, measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, project_docs: (0, 0), boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, keep_session: false, inspector: Default::default(), window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default() }
+        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), catalog: Default::default(), ui_svg_now: None, ui_svg_tree: false, ui_svg_at_shot: None, measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, project_docs: (0, 0), boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, keep_session: false, inspector: Default::default(), window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default(), report: Default::default() }
     }
 }
 
@@ -760,6 +763,10 @@ impl App {
                         }
                         ui.close();
                     }
+                    if ui.button(i18n::tr("設計の報告書…")).on_hover_text(i18n::tr("回路図・回した解析の波形と合否・部品表・基板の絵と点検を、1 つの HTML にまとめます。記録、提出、人に見せるときに。ブラウザの印刷で PDF にもできます")).clicked() {
+                        self.open_report();
+                        ui.close();
+                    }
                     if sch_mode && ui.button(i18n::tr("回路図をSVGで保存…")).on_hover_text(i18n::tr("いま見えているシートを、拡大しても粗くならない図 (SVG) にします。ブラウザや Inkscape で開けて、ブラウザの印刷から PDF にもできます。選択やグリッドは入らず、電圧・電流の表示は、出ていればそのまま入ります")).clicked() {
                         self.sch.export_svg();
                         ui.close();
@@ -1054,6 +1061,7 @@ impl App {
         self.sch.wizard_window(ui.ctx());
         self.sch.requirements_window(ui.ctx());
         self.sch.title_block_window(ui.ctx());
+        self.report_window(ui.ctx());
         egui::Panel::bottom("status").show(ui, |ui| {
             style::dom::scope(ui, "panel#status", |ui| {
             // line 1: what just happened (left) and a rotating general tip (right); line 2: what to do next

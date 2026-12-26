@@ -18,6 +18,10 @@ impl SoaUi {
     pub fn has_result(&self) -> bool {
         self.result.is_some()
     }
+    /// The answer and the circuit it is for.
+    pub(super) fn report(&self) -> Option<(&SoaReport, &String)> {
+        self.result.as_ref().and_then(|(sig, r)| r.as_ref().ok().map(|r| (r, sig)))
+    }
     pub fn has_curves(&self) -> bool {
         self.open && matches!(&self.result, Some((_, Ok(r))) if !r.parts.is_empty())
     }
@@ -32,7 +36,7 @@ fn level_color(l: Option<RatingLevel>) -> Color32 {
 }
 
 /// "100 µs" for a line of the graph.
-fn line_name(t: f64) -> String {
+pub(super) fn line_name(t: f64) -> String {
     if t == 0.0 { "DC".into() } else { eng(t, "s").replace(".000", "").replace("0.00 ", "0 ").replace("00.0 ", "00 ").replace(".00 ", " ") }
 }
 

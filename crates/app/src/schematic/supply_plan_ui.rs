@@ -57,8 +57,13 @@ impl SupplyPlanUi {
         }
     }
 
+    /// The answer and the circuit it is for.
+    pub(super) fn report(&self) -> Option<(&PlanReport, &String)> {
+        self.result.as_ref().and_then(|(sig, r)| r.as_ref().ok().map(|r| (r, sig)))
+    }
+
     /// The limits as typed; a box that is not a number is taken as its default.
-    fn limits(&self) -> PlanLimits {
+    pub(super) fn limits(&self) -> PlanLimits {
         let d = PlanLimits::default();
         let n = |k: usize| parse_value(&self.limits[k]).filter(|v| v.is_finite());
         let or = |k: usize, d: f64| n(k).filter(|v| *v > 0.0).unwrap_or(d);
@@ -75,7 +80,7 @@ impl SupplyPlanUi {
 }
 
 /// The waveform a test is read from.
-fn wave_of(r: &PlanRun, t: PlanTest) -> Option<&Move> {
+pub(super) fn wave_of(r: &PlanRun, t: PlanTest) -> Option<&Move> {
     match t {
         PlanTest::StartTime | PlanTest::Overshoot => r.start.as_ref(),
         PlanTest::LoadUp | PlanTest::Recovery => r.load_up.as_ref(),
@@ -88,7 +93,7 @@ fn wave_of(r: &PlanRun, t: PlanTest) -> Option<&Move> {
     }
 }
 
-fn cell_text(c: &PlanCell) -> String {
+pub(super) fn cell_text(c: &PlanCell) -> String {
     match c.unit {
         // (no "-0.0")
         "%" => format!("{:.1} %", if c.value.abs() < 0.05 { 0.0 } else { c.value }),

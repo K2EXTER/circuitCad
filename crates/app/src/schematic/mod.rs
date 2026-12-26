@@ -1100,6 +1100,7 @@ mod antires_ui;
 mod settle_ui;
 mod supply_plan_ui;
 mod soa_ui;
+mod report;
 mod value_fit_ui;
 mod roles_ui;
 mod inrush;

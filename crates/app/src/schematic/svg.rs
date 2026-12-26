@@ -208,6 +208,24 @@ fn add_shape(shape: &Shape, out: &mut String, bounds: &mut Option<Rect>) {
                 color = o;
             }
             let g = t.galley.size();
+            // text on several lines: each on its own
+            if t.galley.rows.len() > 1 {
+                for row in &t.galley.rows {
+                    let (at, line) = (t.pos + row.pos.to_vec2(), row.text());
+                    if !line.trim().is_empty() {
+                        out.push_str(&format!(
+                            "<text x=\"{:.2}\" y=\"{:.2}\" font-size=\"{size:.1}\" dominant-baseline=\"central\" textLength=\"{:.2}\" lengthAdjust=\"spacing\"{}>{}</text>\n",
+                            at.x,
+                            at.y + row.size.y / 2.0,
+                            row.size.x,
+                            paint("fill", color),
+                            escape(&line)
+                        ));
+                    }
+                }
+                grow(Rect::from_min_size(t.pos, g));
+                return;
+            }
             // the text keeps the width egui laid it out with (letter spacing is adjusted), so right- and centre-aligned
             // labels stay where the canvas puts them whatever font the viewer picks
             out.push_str(&format!(

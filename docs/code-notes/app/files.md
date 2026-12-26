@@ -61,3 +61,12 @@
 - `drawing_pick` 切り出した図の縮尺合わせ
 - `checklist` `ratings` 定格の表 (行を足す・消す)
 - `trial` `vendor` `zchart` `preview`
+
+## 設計の報告書 (`report/`、2026-12-26、候補 T5)
+
+- `report/mod.rs`: 文書 (`html`: 題名・図枠の版と日付・ひとこと・目次・節) と窓 (`App::report_window`)。節 `Section { key, title, html, stale }` は、回路図 `schematic/report.rs` と基板 `board_editor/report.rs` の `report_sections` が作る。結果のある節だけが出る。結果の `signature` がいまの回路と違えば `stale` で「前のものです」と書く。
+- `report/chart.rs`: 白い紙の SVG のグラフ (直線・対数の軸、1・2・5 の目盛り、点が多いときは半画素ごとに最大・最小だけ残す)。過渡・AC・効率・検証プラン・SOA が使う。それ以外の解析は、波形の窓をそのまま描いた図形を `shapes_to_svg` で絵にする (`viewer_picture`。暗い地のまま)。
+- 回路図は全部のシートを `switch_sheet` で順に描いて戻す。DRC と ERC は書き出すときに点検し直し、画面の一覧は変えない。
+- 外から取り込むものは無い (テスト `the_report_of_a_sample_holds_what_was_run_and_nothing_else`)。
+- 新しい解析を足したら: 表とグラフを自分で書くなら `report_sections` に 1 行と関数、絵でよければ `others` の表に 1 行。
+- 起動引数 `--report FILE.html` (ほかの引数の解析を回したあとに書いて終わる)、`--report-window`。

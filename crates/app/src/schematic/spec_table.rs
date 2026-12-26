@@ -198,6 +198,17 @@ impl SchEditor {
 
     /// How many rows have a bench measurement that could be compared with a simulated value right now.
     /// How many rows the spec table has (the bench guide's step 3 is done once it has some).
+    /// Every row of the table, with the boxes read.
+    pub(super) fn all_specs(&mut self) -> Vec<Spec> {
+        self.specs
+            .iter_mut()
+            .map(|r| {
+                r.sync();
+                r.spec.clone()
+            })
+            .collect()
+    }
+
     pub fn spec_rows(&self) -> usize {
         self.specs.len()
     }

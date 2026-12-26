@@ -164,6 +164,12 @@ pub fn fitted(v: &Variant) -> Result<fit::Fitted, String> {
     Ok(f)
 }
 
+/// The safe operating areas read off the data sheets' graphs, by the part's name (`fitfams/soa.json`; a graph serves a whole series).
+fn soa() -> &'static std::collections::HashMap<String, sch_core::soa::SoaRating> {
+    static S: OnceLock<std::collections::HashMap<String, sch_core::soa::SoaRating>> = OnceLock::new();
+    S.get_or_init(|| serde_json::from_str(include_str!("../fitfams/soa.json")).expect("fitfams/soa.json"))
+}
+
 /// The finished part of a variant.
 pub fn make(v: &Variant) -> Result<PartDef, String> {
     let f = fitted(v)?;
@@ -178,7 +184,11 @@ pub fn make(v: &Variant) -> Result<PartDef, String> {
     p["sim"]["text"] = json!(f.text);
     p["sim"]["limits"] = json!(f.limits);
     p["sim"]["origin"] = json!({"kind": "equivalent", "source": f.source});
-    serde_json::from_value(p).map_err(|e| format!("{}: {e}", f.part))
+    let mut p: PartDef = serde_json::from_value(p).map_err(|e| format!("{}: {e}", f.part))?;
+    if let Some(s) = soa().get(&p.name) {
+        p.ratings.get_or_insert_default().soa = Some(s.clone());
+    }
+    Ok(p)
 }
 
 /// Every part of the bundled files (read once).
@@ -395,14 +405,39 @@ mod tests {
                 assert!(!p.has_errors(), "{}: {:?}", p.name, p.validate());
                 assert!(p.footprint().unwrap().tight_pads().is_empty(), "{}", p.name);
                 assert_eq!(p.description, v.part["description"].as_str().unwrap(), "{}: write_fitted_families was not run", p.name);
+                assert_eq!(p.ratings.as_ref().and_then(|r| r.soa.as_ref()), soa().get(&p.name), "{}: write_fitted_families was not run", p.name);
                 assert!(!v.table.is_empty(), "{}: no limits from the data sheet's table", p.name);
                 assert!(v.table.iter().all(|c| c.allow.is_some() != c.because.is_empty()), "{}: `allow` and `because` go together", p.name);
                 assert!(p.sim.as_ref().is_some_and(|s| s.text.contains(".model") && s.origin.is_some()), "{}", p.name);
             }
         }
+        for (n, s) in soa() {
+            assert_eq!(s.problem(), None, "{n}");
+            assert!(bundled_parts().iter().any(|p| p.name == *n), "{n} of soa.json is no part");
+        }
         let names: std::collections::HashSet<&str> = bundled_parts().iter().map(|p| p.name.as_str()).collect();
         assert_eq!(names.len(), bundled_parts().len());
         assert!(crate::EXAMPLES.iter().all(|(k, _)| !names.contains(k.split('_').next().unwrap())), "a part is a bundled file too");
+    }
+
+    /// Whether two models are the same but for their numbers' last digits: `exp` and `ln` differ a little between Windows, Linux and
+    /// macOS, and the search ends a few tenths of a per cent apart.
+    fn same_card(a: &str, b: &str) -> bool {
+        let words = |t: &str| t.split(|c: char| c.is_whitespace() || "=()".contains(c)).map(str::to_string).collect::<Vec<_>>();
+        let (a, b) = (words(a), words(b));
+        a.len() == b.len()
+            && a.iter().zip(&b).all(|(x, y)| match (x.parse::<f64>(), y.parse::<f64>()) {
+                (Ok(x), Ok(y)) => (x - y).abs() <= 0.02 * x.abs().max(y.abs()),
+                _ => x == y,
+            })
+    }
+
+    #[test]
+    fn a_card_differs_by_more_than_the_last_digits_when_it_is_stale() {
+        let card = ".model MCH NMOS(VTO=0.6924 KP=17.03 RD=0.04593)";
+        assert!(same_card(card, ".model MCH NMOS(VTO=0.6922 KP=16.96 RD=0.04598)"));
+        assert!(!same_card(card, ".model MCH NMOS(VTO=0.6922 KP=16.0 RD=0.04598)"));
+        assert!(!same_card(card, ".model MCH PMOS(VTO=0.6924 KP=17.03 RD=0.04593)"));
     }
 
     /// The model cards on file are what the readings give. The transistors' search is slow in a debug build: two of them stand for the rest.
@@ -414,7 +449,8 @@ mod tests {
                 continue;
             }
             let p = bundled_parts().iter().find(|p| p.name == name).unwrap();
-            assert_eq!(p.sim.as_ref().unwrap().text, fitted(&v).unwrap().text, "{name}: write_fitted_families was not run");
+            let (file, fit) = (&p.sim.as_ref().unwrap().text, fitted(&v).unwrap().text);
+            assert!(same_card(file, &fit), "{name}: write_fitted_families was not run\n{file}\n{fit}");
         }
     }
 }

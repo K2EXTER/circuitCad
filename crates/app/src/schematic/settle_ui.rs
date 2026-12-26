@@ -52,6 +52,51 @@ impl SettleUi {
     pub fn has_curves(&self) -> bool {
         self.open && matches!(self.sweep, Some((_, Ok(_))))
     }
+    /// The report's section (`crate::report`), and the circuit it is for: the last reading and the efficiency curves.
+    pub(super) fn report(&self) -> Option<(String, &String)> {
+        use crate::report::{chart, escape, paragraph, table};
+        let one = self.one.as_ref().and_then(|(s, r)| r.as_ref().ok().map(|r| (s, r)));
+        let sweep = self.sweep.as_ref().and_then(|(s, r)| r.as_ref().ok().map(|r| (s, r)));
+        let sig = one.map(|o| o.0).or(sweep.map(|s| s.0))?;
+        let mut html = String::new();
+        if let Some((_, r)) = one {
+            let mut rows: Vec<Vec<String>> = vec![];
+            for l in &r.loads {
+                rows.push(vec![escape(&i18n::trf!("出力 {} ({})", l.net, l.part)), escape(&format!("{} × {} = {}", eng(l.volts, "V"), eng(l.amps.abs(), "A"), eng(l.watts, "W")))]);
+                rows.push(vec![escape(i18n::tr("リップル")), escape(&eng(l.ripple, "Vpp"))]);
+            }
+            rows.extend(r.inputs.iter().map(|(p, w)| vec![escape(&i18n::trf!("入力 {p}")), escape(&eng(*w, "W"))]));
+            if r.freq > 0.0 {
+                rows.push(vec![escape(i18n::tr("スイッチング")), escape(&eng(r.freq, "Hz"))]);
+            }
+            if let Some(e) = r.efficiency {
+                rows.push(vec![escape(i18n::tr("効率")), format!("{:.1} %", 100.0 * e)]);
+            }
+            let sum: f64 = r.losses.iter().map(|l| l.1.max(0.0)).sum();
+            rows.extend(r.losses.iter().filter(|l| l.1 > 0.01 * sum).map(|(p, w)| vec![escape(&i18n::trf!("損失 {p}")), escape(&eng(*w, "W"))]));
+            html += &table(&[i18n::tr("項目"), i18n::tr("値")], &rows);
+            if !r.settled {
+                html += &paragraph(i18n::tr("時間内に落ち着きませんでした。最後の周期の値です"));
+            }
+        }
+        if let Some((_, r)) = sweep {
+            let lines: Vec<chart::Line> = r
+                .curves
+                .iter()
+                .enumerate()
+                .map(|(k, c)| chart::Line {
+                    name: c.vin.map_or(i18n::tr("効率").to_string(), |v| i18n::trf!("入力 {}", eng(v, "V"))),
+                    pts: c.points.iter().filter_map(|(a, p)| p.as_ref().ok()?.efficiency.map(|e| [*a, 100.0 * e])).collect(),
+                    color: chart::color(k).into(),
+                    dots: true,
+                })
+                .collect();
+            let axis = |label: &str, unit: &str, log, plain| chart::Axis { label: label.into(), unit: unit.into(), log, plain };
+            html += &format!("<h3>{}</h3>{}", escape(i18n::tr("負荷の電流と効率")), chart::Chart { x: axis(&i18n::trf!("負荷 {} の電流", r.load), "A", true, false), y: axis("", "%", false, true), lines, marks: vec![] }.svg());
+        }
+        Some((html, sig))
+    }
+
     /// Ends the run on the other thread at its next step.
     pub fn stop(&mut self) {
         if let Some(w) = self.watch.take() {

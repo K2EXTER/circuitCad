@@ -104,6 +104,21 @@ impl<'a> Args<'a> {
 /// `--pdf file.pdf` / `--svg file.svg`: the shown sheet as a one-page PDF or an SVG picture, then quit (after the other options, so
 /// `--dc` figures are in it).
 fn export_sheet(app: &mut App, a: &Args) {
+    // --report-window  (the report's window, for a screenshot)
+    if a.has("--report-window") {
+        app.open_report();
+    }
+    // --report FILE.html  (the design report of what the other options have run)
+    if let Some(path) = a.val("--report") {
+        match app.save_report(std::path::Path::new(path)) {
+            Ok(()) => println!("報告書を保存しました: {path}"),
+            Err(e) => {
+                eprintln!("報告書を保存できませんでした: {e}");
+                std::process::exit(1);
+            }
+        }
+        std::process::exit(0);
+    }
     for (flag, what) in [("--pdf", "PDF"), ("--svg", "SVG")] {
         let Some(path) = a.val(flag) else { continue };
         let bytes = if flag == "--pdf" { app.sch.sheet_pdf() } else { app.sch.sheet_svg().map(String::into_bytes) };
