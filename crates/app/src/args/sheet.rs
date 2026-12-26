@@ -361,6 +361,19 @@ fn analyses(app: &mut App, a: &Args) {
         app.sch.run_settle(false);
         app.sch.show_analysis_section("settle");
     }
+    // --soa  (the transistors on their safe operating area; runs the transient first)
+    if a.pos("--soa").is_some() {
+        app.sch.run_soa();
+        app.sch.show_analysis_section("soa");
+    }
+    // --supply-plan <source:volts> [load]  (the supply's verification plan: --supply-plan V1:9,12,24)
+    if let Some(i) = a.pos("--supply-plan")
+        && let Some(input) = a.get(i + 1)
+    {
+        app.sch.set_supply_plan(input, a.get(i + 2).filter(|t| !t.starts_with("--")));
+        app.sch.run_supply_plan(false);
+        app.sch.show_analysis_section("supplyplan");
+    }
     // --efficiency <amps or -> [source:volts]  (the efficiency against the load current: --efficiency 0.2,1,2 V1:9,12)
     if let Some(i) = a.pos("--efficiency")
         && let Some(amps) = a.get(i + 1)

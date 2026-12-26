@@ -65,7 +65,68 @@
         "value": "8mΩ (最大)",
         "condition": "VGS = 10V, ID = 62A"
       }
-    ]
+    ],
+    "soa": {
+      "curves": [
+        {
+          "t": 1e-05,
+          "points": [
+            [
+              25.0,
+              430.0
+            ],
+            [
+              55.0,
+              190.0
+            ]
+          ]
+        },
+        {
+          "t": 0.0001,
+          "points": [
+            [
+              5.5,
+              430.0
+            ],
+            [
+              55.0,
+              44.0
+            ]
+          ]
+        },
+        {
+          "t": 0.001,
+          "points": [
+            [
+              2.2,
+              280.0
+            ],
+            [
+              55.0,
+              11.0
+            ]
+          ]
+        },
+        {
+          "t": 0.01,
+          "points": [
+            [
+              1.4,
+              175.0
+            ],
+            [
+              55.0,
+              4.3
+            ]
+          ]
+        }
+      ],
+      "tj": 175.0,
+      "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+    },
+    "t_max": 175.0,
+    "theta_jc": 0.75,
+    "theta_ja": 62.0
   },
   "datasheet": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf3205-datasheet-en.pdf"
 }

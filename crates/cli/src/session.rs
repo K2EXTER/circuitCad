@@ -184,6 +184,12 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
                                         then read over the last periods: output, ripple, frequency, efficiency, the loss of each part; the last
                                         periods become the result of 'tran'. With amps= / vin= the efficiency against the load current, a curve
                                         per input voltage, each point from the settled state of the one before
+  soa [temp=27]                         each transistor's voltage and current of the last 'tran' against the safe operating area of its data
+                                        sheet: 'used' is the share of the time allowed there (over 1: outside), 'without' the parts with no graph
+  supplyplan vin=V1:9,12,24 [load=I1] [full=2] [step=50n] [limit=20m] [short=1|0] [nominal=5] [volts=3] [ripple=1]
+                             [eff=80] [overshoot=5] [jump=5] [back=500u]
+                                        a supply through its start, 10 / 50 / 100 % of the load, the load and the input jumping and a short of
+                                        the output, at each input voltage: a table of passes and fails against the limits (in % of the output)
   leak TSTOP [TSTEP] [from=NET,..] [to=NET,..] [uic]
                                         dirt and moisture on the board: a leak resistor (10 MΩ … 1 kΩ) between the highest-voltage nets and
                                         each transistor's gate / base in a transient of TSTOP; per pair the largest leak that breaks something
@@ -525,6 +531,8 @@ impl Session {
             "asbuilt" => self.asbuilt(args),
             "antires" => self.antires(args),
             "settle" => self.settle(args),
+            "supplyplan" => self.supplyplan(args),
+            "soa" => self.soa(args),
             "inrush" => self.inrush(args),
             "leak" => self.leak(args),
             "unnet" => self.unnet(args),

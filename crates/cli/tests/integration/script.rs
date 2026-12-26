@@ -3612,6 +3612,39 @@ fn settle_stops_by_itself_and_reads_the_efficiency_and_the_losses() {
 }
 
 #[test]
+fn supplyplan_goes_through_the_tests_and_judges_them() {
+    // 5 V and a square wave of 5 V on top of it into a coil and a capacitor: open loop, so the output follows the input
+    let sheet = "new\nadd V 5 as=V1\nadd V \"PULSE(0 5 0 50n 50n 4.95u 10u)\" as=V2\nadd L \"100u DCR=0.3\" as=L1\nadd C \"22u ESR=20m\" as=C1\nadd R 5 as=R1\nnet VIN V1.+ V2.-\nnet A V2.+ L1.1\nnet OUT L1.2 C1.1 R1.1\nnet GND V1.- C1.2 R1.2\n";
+    let (a, ok) = run(&format!("{sheet}supplyplan vin=V1:4,5 step=400n overshoot=60 jump=20\nsupplyplan vin=V1:4,5 step=400n full=1 short=0 load=R1 overshoot=1\nsupplyplan V1\n"));
+    assert!(!ok);
+    let all: Vec<&serde_json::Value> = a.iter().filter(|v| v["cmd"] == "supplyplan").collect();
+    let test = |k: usize, name: &str| all[k]["tests"].as_array().unwrap().iter().find(|t| t["test"] == name).cloned();
+    assert_eq!((all[0]["load"].as_str(), all[0]["errors"].as_array().map(Vec::len)), (Some("R1"), Some(0)), "{}", all[0]);
+    // no regulation: 1 V less in is 1 V less out, and the coil and the capacitor ring past the output at the start
+    let v = test(0, "volts").unwrap();
+    assert_eq!((v["cells"][0]["pass"].as_bool(), v["cells"][1]["pass"].as_bool()), (Some(false), Some(false)), "{v}");
+    assert!(test(0, "short_coil").is_some() && test(1, "short_coil").is_none());
+    assert_eq!(test(1, "overshoot").unwrap()["cells"][1]["pass"].as_bool(), Some(false));
+    assert!(all[2]["error"].as_str().unwrap().contains("vin=V1:9,12,24"));
+}
+
+#[test]
+fn soa_finds_the_slow_switch_and_not_the_quick_one() {
+    let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/examples/soa_slow_switch.schjson").replace('\\', "/");
+    assert!(last(&run("soa\n").0, "soa")["error"].as_str().unwrap().contains("tran"));
+    let (a, ok) = run(&format!("open {file}\ntran 40m 20u\nsoa\nsoa temp=75\n"));
+    assert!(ok);
+    let all: Vec<&serde_json::Value> = a.iter().filter(|v| v["cmd"] == "soa").collect();
+    let used = |k: usize, part: &str| all[k]["parts"].as_array().unwrap().iter().find(|p| p["part"] == part).unwrap()["used"].as_f64().unwrap();
+    assert!(used(0, "Q1") > 1.0 && used(0, "Q2") < 0.1, "{}", all[0]);
+    // hot at the start: less is left
+    assert!(used(1, "Q1") > 1.5 * used(0, "Q1"), "{}", all[1]);
+    // and the transient run says it by itself
+    let tran = last(&a, "tran");
+    assert!(tran["peaks"].as_array().unwrap().iter().any(|p| p["ref"] == "Q1" && p["message"].as_str().unwrap().contains("SOA")), "{}", tran["peaks"]);
+}
+
+#[test]
 fn antires_names_the_two_capacitors_and_a_change_that_helps() {
     let (a, ok) = run("new\nadd V 3.3 as=V1\nadd C 10u as=C1\nadd C 100n as=C2\nnet 3V3 V1.+ C1.1 C2.1\nnet GND V1.- C1.2 C2.2\nantires target=0.3\n");
     assert!(ok, "{a:?}");

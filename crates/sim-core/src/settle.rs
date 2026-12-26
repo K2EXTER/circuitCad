@@ -219,11 +219,23 @@ pub fn load_candidates(c: &Circuit) -> Vec<String> {
         .collect()
 }
 
+/// What is kept over the whole of a stretch that is followed (`Follower::seen`): the output while the supply starts.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Seen {
+    pub t: Vec<f64>,
+    /// The voltage of one net.
+    pub v: Vec<f64>,
+    /// The largest coil current of the circuit.
+    pub coil: Vec<f64>,
+}
+
 /// A run followed until it settles.
-struct Follower<'a> {
+pub(crate) struct Follower<'a> {
     c: &'a Circuit,
     s: &'a SettleSettings,
-    run: TranRun,
+    pub(crate) run: TranRun,
+    /// While set, the voltage signal named and the coils' currents are kept.
+    pub(crate) seen: Option<(String, Seen)>,
     /// (name, signal, whether it is a current) of what must stand still.
     watched: Vec<(String, String, bool)>,
     /// The coils' two nodes; without a coil, every net against ground.
@@ -242,7 +254,7 @@ fn least(p: f64) -> f64 {
 }
 
 impl<'a> Follower<'a> {
-    fn new(c: &'a Circuit, s: &'a SettleSettings, watch: Option<Arc<TranWatch>>) -> Result<Self, SimError> {
+    pub(crate) fn new(c: &'a Circuit, s: &'a SettleSettings, watch: Option<Arc<TranWatch>>) -> Result<Self, SimError> {
         for l in &s.loads {
             if !c.elements.iter().any(|e| part_of(e.name()).eq_ignore_ascii_case(l)) {
                 return Err(SimError::Invalid(format!("負荷の {l} が、回路にありません")));
@@ -272,7 +284,7 @@ impl<'a> Follower<'a> {
         let supply = c.elements.iter().filter_map(|e| if let Element::VSource { wave, name, .. } = e { (!name.contains('.')).then(|| wave.dc_value().abs()) } else { None }).fold(0.0, f64::max);
         let fixed = source_period(c);
         let block = fixed.map_or(200.0 * s.tstep, |p| 3.0 * p);
-        let mut f = Self { c, s, run, watched, clocks, fixed, beat: fixed.map(Beat::Regular), supply, block, tail: None };
+        let mut f = Self { c, s, run, watched, clocks, fixed, beat: fixed.map(Beat::Regular), supply, block, tail: None, seen: None };
         let start = f.run.drain();
         f.keep_tail(&start);
         Ok(f)
@@ -299,13 +311,19 @@ impl<'a> Follower<'a> {
         beat_of(&w.time, &best)
     }
 
-    fn advance(&mut self, span: f64) -> Result<TranResult, SimError> {
+    pub(crate) fn advance(&mut self, span: f64) -> Result<TranResult, SimError> {
         let end = self.run.time() + span;
         self.run.extend(end + span);
         self.run.advance_to(end)?;
         let mut w = self.run.drain();
         let tail = self.tail.take();
         self.keep_tail(&w);
+        if let Some((name, seen)) = &mut self.seen {
+            let coils: Vec<&[f64]> = self.c.elements.iter().filter(|e| matches!(e, Element::Inductor { .. }) && !crate::is_board_wiring(e.name())).filter_map(|e| w.signal(&format!("I({})", e.name()))).map(|s| s.values.as_slice()).collect();
+            seen.t.extend(&w.time);
+            seen.v.extend(w.signal(name).map_or(vec![0.0; w.time.len()], |s| s.values.clone()));
+            seen.coil.extend((0..w.time.len()).map(|k| coils.iter().map(|c| c[k].abs()).fold(0.0, f64::max)));
+        }
         if let Some((t, x)) = tail {
             w.time.insert(0, t);
             w.signals.iter_mut().zip(x).for_each(|(s, x)| s.values.insert(0, x));
@@ -320,7 +338,7 @@ impl<'a> Follower<'a> {
     }
 
     /// Solves on until the means stand still, then the periods to measure.
-    fn settle(&mut self) -> Result<(SettleReading, TranResult), SimError> {
+    pub(crate) fn settle(&mut self) -> Result<(SettleReading, TranResult), SimError> {
         let t0 = self.run.time();
         let mut means: Vec<(f64, Vec<f64>)> = vec![];
         let mut r = SettleReading { drift: f64::INFINITY, ..Default::default() };
@@ -414,6 +432,37 @@ impl<'a> Follower<'a> {
             None => (0.0, true),
         };
         Ok((r, w))
+    }
+
+    /// The load that can be moved: the largest one that is a resistor or a current source.
+    pub(crate) fn movable(&self, r: &SettleReading) -> Result<LoadReading, SimError> {
+        let load = r.loads.iter().find(|l| self.c.elements.iter().any(|e| e.name() == l.part && matches!(e, Element::Resistor { .. } | Element::ISource { .. })));
+        load.cloned().ok_or_else(|| SimError::Invalid("電流を振る負荷 (GND との間の抵抗か電流源) が見つかりません。負荷の部品を選んでください".into()))
+    }
+
+    /// Makes `load` draw `amps` from now on (a resistor: at `volts`). Whether it is a resistor.
+    pub(crate) fn set_load(&mut self, load: &str, volts: f64, amps: f64) -> bool {
+        if let Some(Element::ISource { wave, .. }) = self.c.elements.iter().find(|e| e.name() == load) {
+            self.run.set_source(load, Waveform::Dc(amps.copysign(wave.dc_value())));
+            return false;
+        }
+        self.run.set_resistance(load, volts.abs() / amps);
+        true
+    }
+
+    /// `set_load`, and the settled state with it; a resistor is set once more to the voltage it settles at when that has moved.
+    pub(crate) fn settle_at(&mut self, load: &str, volts: f64, amps: f64) -> Result<(SettleReading, TranResult), SimError> {
+        let resistor = self.set_load(load, volts, amps);
+        let r = self.settle()?;
+        if resistor
+            && let Some(l) = r.0.loads.iter().find(|l| l.part == load)
+            && l.volts != 0.0
+            && (l.amps.abs() / amps - 1.0).abs() > 0.01
+        {
+            self.set_load(load, l.volts, amps);
+            return self.settle();
+        }
+        Ok(r)
     }
 
     /// The powers over the whole of `w`: per part the voltage times the current of each element of its model, sources included (an IC's
@@ -532,6 +581,15 @@ pub fn usual_amps(full: f64) -> Vec<f64> {
     [0.1, 0.2, 0.3, 0.5, 0.7, 1.0].iter().map(|x| x * full).collect()
 }
 
+/// The circuit with DC source `name` at `volts`.
+pub(crate) fn with_source(c: &Circuit, name: &str, volts: f64) -> Result<Circuit, SimError> {
+    let mut c = c.clone();
+    let e = c.elements.iter_mut().find(|e| e.name().eq_ignore_ascii_case(name));
+    let Some(Element::VSource { wave, .. }) = e else { return Err(SimError::Invalid(format!("入力の電源 {name} が、回路にありません"))) };
+    *wave = Waveform::Dc(volts);
+    Ok(c)
+}
+
 /// The efficiency against the load current, a curve per input voltage. The circuit settles once with its own load; from there the load
 /// goes from the heaviest to the lightest, each point from the settled state of the one before. The input voltages run in parallel. `watch` stops them all.
 pub fn efficiency_sweep(c: &Circuit, s: &EfficiencySettings, watch: Option<Arc<TranWatch>>) -> Result<EfficiencySweep, SimError> {
@@ -540,24 +598,17 @@ pub fn efficiency_sweep(c: &Circuit, s: &EfficiencySettings, watch: Option<Arc<T
         return Err(invalid("負荷の電流は、0 より大きい数で入れてください".into()));
     }
     let inputs: Vec<Option<f64>> = s.input.as_ref().map_or(vec![None], |(_, v)| v.iter().map(|x| Some(*x)).collect());
-    let with_input = |v: Option<f64>| -> Result<Circuit, SimError> {
-        let mut c = c.clone();
-        if let (Some(v), Some((name, _))) = (v, &s.input) {
-            let e = c.elements.iter_mut().find(|e| e.name().eq_ignore_ascii_case(name));
-            let Some(Element::VSource { wave, .. }) = e else { return Err(invalid(format!("入力の電源 {name} が、回路にありません"))) };
-            *wave = Waveform::Dc(v);
-        }
-        Ok(c)
+    let with_input = |v: Option<f64>| match (v, &s.input) {
+        (Some(v), Some((name, _))) => with_source(c, name, v),
+        _ => Ok(c.clone()),
     };
     type Curve = Result<(String, EfficiencyCurve), SimError>;
     let curves: Vec<Curve> = crate::par_map(&inputs, |vin| {
         let c = with_input(*vin)?;
         let mut f = Follower::new(&c, &s.base, watch.clone())?;
         let (first, _) = f.settle()?;
-        let load = first.loads.iter().find(|l| c.elements.iter().any(|e| e.name() == l.part && matches!(e, Element::Resistor { .. } | Element::ISource { .. })));
-        let load = load.ok_or_else(|| invalid("電流を振る負荷 (GND との間の抵抗か電流源) が見つかりません。負荷の部品を選んでください".into()))?.clone();
+        let load = f.movable(&first)?;
         let amps = if s.amps.is_empty() { usual_amps(load.amps.abs()) } else { s.amps.clone() };
-        let e = c.elements.iter().find(|e| e.name() == load.part).expect("found above");
         let mut order: Vec<usize> = (0..amps.len()).collect();
         order.sort_by(|a, b| amps[*b].total_cmp(&amps[*a]));
         let mut points: Vec<Option<(f64, Result<SettleReading, String>)>> = vec![None; amps.len()];
@@ -565,24 +616,7 @@ pub fn efficiency_sweep(c: &Circuit, s: &EfficiencySettings, watch: Option<Arc<T
             if watch.as_ref().is_some_and(|w| w.stop.load(std::sync::atomic::Ordering::Relaxed)) {
                 return Err(invalid(crate::TRAN_STOPPED.into()));
             }
-            match e {
-                Element::ISource { wave, .. } => {
-                    f.run.set_source(&load.part, Waveform::Dc(amps[k].copysign(wave.dc_value())));
-                }
-                _ => {
-                    f.run.set_resistance(&load.part, load.volts.abs() / amps[k]);
-                }
-            }
-            let mut r = f.settle().map(|(r, _)| r).map_err(|e| e.to_string());
-            // a resistor draws the current asked for only when the voltage is as it was: once more with the voltage it has now
-            if let (Element::Resistor { .. }, Ok(p)) = (e, &r)
-                && let Some(l) = p.loads.iter().find(|l| l.part == load.part)
-                && l.volts != 0.0
-                && (l.amps.abs() / amps[k] - 1.0).abs() > 0.01
-            {
-                f.run.set_resistance(&load.part, l.volts.abs() / amps[k]);
-                r = f.settle().map(|(r, _)| r).map_err(|e| e.to_string());
-            }
+            let r = f.settle_at(&load.part, load.volts, amps[k]).map(|(r, _)| r).map_err(|e| e.to_string());
             let failed = r.is_err();
             points[k] = Some((amps[k], r));
             if failed {

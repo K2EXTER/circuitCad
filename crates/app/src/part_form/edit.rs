@@ -109,6 +109,7 @@ impl PartForm {
             f.rt_ja = r.theta_ja.map(num).unwrap_or_default();
             f.rt_load = r.load_pf.map(num).unwrap_or_default();
             f.rt_zth = r.zth.iter().map(|[rr, tau]| format!("{} {}", num(*rr), num(*tau))).collect::<Vec<_>>().join("\n");
+            f.rt_soa = r.soa.iter().flat_map(|s| &s.curves).map(|c| format!("{}  {}", if c.t == 0.0 { "DC".into() } else { num(c.t) }, c.points.iter().map(|[v, i]| format!("{} {}", num(*v), num(*i))).collect::<Vec<_>>().join("  "))).collect::<Vec<_>>().join("\n");
             f.rt_rows = r.rows.iter().map(|row| format!("{} | {} | {}", row.name, row.value, row.condition)).collect::<Vec<_>>().join("\n");
             if let Some(rp) = &r.ripple {
                 f.rt_ripple = num(rp.i_rms);

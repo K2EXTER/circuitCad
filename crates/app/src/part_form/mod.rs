@@ -289,6 +289,8 @@ pub struct PartForm {
     pub rt_zth_points: String,
     pub rt_zth: String,
     pub rt_zth_msg: Option<Result<String, String>>,
+    /// A transistor's safe operating area: a line per pulse length, "100u  15 110  100 15" (`parse::soa`).
+    pub rt_soa: String,
     pub rt_rows: String,
     /// An electrolytic capacitor's rated ripple current [A rms] and the frequency it is given at, the data sheet's
     /// multiplier table (one `frequency multiplier` per line), and its endurance (hours at a temperature).
@@ -512,6 +514,7 @@ impl Default for PartForm {
             rt_zth_points: String::new(),
             rt_zth: String::new(),
             rt_zth_msg: None,
+            rt_soa: String::new(),
             sc_drawings: vec![],
             sc_starter: true,
             sc_dir: None,

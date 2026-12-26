@@ -1,12 +1,14 @@
 //! `fitvalues`: part values that meet the goals (`sim_core::valuefit`); `asbuilt`: the measured values, the generator's output
 //! resistance and the room's temperature in every analysis (`sim_core::asbuilt`); `antires`: the bypass capacitors' parallel
 //! resonances (`sim_core::antires`); `settle`: a switching supply measured once it has settled, and its efficiency against the load
-//! (`sim_core::settle`).
+//! (`sim_core::settle`); `supplyplan`: a supply through all it has to stand, judged (`sim_core::supplyplan`);
+//! `soa`: the transistors against their safe operating area (`sim_core::soa`).
 
 use crate::session::{obj, opt, options, Session};
 use crate::Res;
 use serde_json::{json, Value};
 use sim_core::settle::{EfficiencySettings, SettleReading, SettleSettings};
+use sim_core::supplyplan::{supply_plan, PlanLimits, PlanSettings};
 use sim_core::valuefit::{fit_values, FitPart, FitSettings, Series};
 use sim_core::{Spec, SpecEval, SpecKind};
 
@@ -240,5 +242,59 @@ impl Session {
             })
             .collect();
         Ok(obj(json!({"load": r.load, "curves": curves})))
+    }
+
+    /// `supplyplan vin=V1:9,12,24 [load=] [full=] [step=] [limit=] [short=] [nominal=] [volts=] [ripple=] [eff=] [overshoot=] [jump=] [back=]`.
+    pub fn supplyplan(&mut self, args: &[String]) -> Res {
+        let (pos, kv) = options(args);
+        let usage = "supplyplan vin=V1:9,12,24 [load=I1] [full=2] [step=50n] [limit=20m] [short=1|0] [nominal=5] [volts=3] [ripple=1] [eff=80] [overshoot=5] [jump=5] [back=500u]";
+        let (input, volts) = opt(&kv, "vin").and_then(|t| t.split_once(':')).filter(|_| pos.is_empty()).ok_or(usage)?;
+        let volts: Vec<f64> = volts.split(',').map(|x| number(x.trim(), "vin")).collect::<Result<_, _>>()?;
+        let may = |key: &str| opt(&kv, key).map(|s| number(s, key)).transpose();
+        let d = PlanLimits::default();
+        let limits = PlanLimits {
+            nominal: may("nominal")?,
+            volts_pct: may("volts")?.unwrap_or(d.volts_pct),
+            ripple_pct: may("ripple")?.unwrap_or(d.ripple_pct),
+            efficiency_pct: may("eff")?,
+            overshoot_pct: may("overshoot")?.unwrap_or(d.overshoot_pct),
+            step_pct: may("jump")?.unwrap_or(d.step_pct),
+            recovery: may("back")?.unwrap_or(d.recovery),
+        };
+        let base = SettleSettings {
+            tstep: may("step")?.filter(|v| *v > 0.0).unwrap_or(50e-9),
+            limit: may("limit")?.filter(|v| *v > 0.0).unwrap_or(20e-3),
+            loads: opt(&kv, "load").map(|l| vec![l.to_string()]).unwrap_or_default(),
+            ..Default::default()
+        };
+        let s = PlanSettings { base, input: input.to_string(), volts, full: may("full")?, short: opt(&kv, "short") != Some("0"), short_for: 200e-6 };
+        let r = supply_plan(&self.circuit()?, &s, None).map_err(|e| e.to_string())?;
+        let rows: Vec<Value> = r
+            .table(&limits)
+            .iter()
+            .map(|row| {
+                let cells: Vec<Value> = row.cells.iter().map(|c| c.as_ref().map_or(Value::Null, |c| json!({"value": c.value, "unit": c.unit, "pass": c.pass, "at": c.at}))).collect();
+                json!({"test": row.test.key(), "limit": row.limit, "cells": cells})
+            })
+            .collect();
+        let errors: Vec<Value> = r.runs.iter().flat_map(|x| x.errors.iter().map(|(t, e)| json!({"vin": x.vin, "from": t.key(), "error": e}))).collect();
+        Ok(obj(json!({"load": r.load, "net": r.net, "full_a": r.full, "nominal_v": r.nominal(&limits), "vin": s.volts, "tests": rows, "failures": r.failures(&limits), "errors": errors})))
+    }
+
+    /// `soa [temp=27]`: of the last `tran`.
+    pub fn soa(&mut self, args: &[String]) -> Res {
+        let (_, kv) = options(args);
+        let temp = opt(&kv, "temp").map(|t| number(t, "temp")).transpose()?.or(self.asbuilt.room_c).unwrap_or(sim_core::T_NOM_C);
+        let tr = self.last_tran.as_ref().ok_or("soa: run 'tran' first (its waveforms are checked)")?;
+        let r = sim_core::soa::soa_check(&self.sch, &self.circuit()?, tr, temp);
+        let parts: Vec<Value> = r
+            .parts
+            .iter()
+            .map(|p| {
+                let worst = p.worst.map(|w| json!({"from_s": w.from, "to_s": w.to, "at_s": w.at, "v": w.v, "a": w.i, "allowed_s": w.allowed}));
+                json!({"part": p.refdes, "what": p.what, "used": p.used(), "ok": p.used() <= 1.0, "worst": worst, "message": p.message(), "graph": p.rating.from})
+            })
+            .collect();
+        Ok(obj(json!({"temp_c": temp, "parts": parts, "without": r.without, "hint": sim_core::soa::SOA_HINT})))
     }
 }

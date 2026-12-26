@@ -141,6 +141,12 @@ pub fn check_peaks(sch: &Schematic, c: &Circuit, tr: &TranResult) -> Vec<PeakIss
         out.push(PeakIssue { refdes: refdes.to_string(), level, message, hint: hint.to_string(), t, t_peak, count, signal });
     };
 
+    // the voltage and the current at once, against the data sheet's safe operating area
+    for p in crate::soa::soa_check(sch, c, tr, crate::T_NOM_C).parts {
+        if let (Some(level), Some(w)) = (p.level(), p.worst) {
+            push(&p.refdes, level, p.message(), crate::soa::SOA_HINT, (level == RatingLevel::Over).then_some(w.from), w.at, 1, None);
+        }
+    }
     for comp in &flat.components {
         let r = comp.refdes.as_str();
         let ratings = comp.custom.as_ref().and_then(|s| s.ratings.as_ref());

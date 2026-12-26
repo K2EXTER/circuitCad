@@ -1284,3 +1284,17 @@ fn usb_isolators_keep_the_two_sides_apart() {
         }
     }
 }
+
+/// The safe operating areas read off the data sheets' graphs: in order, and no longer pulse above a shorter one.
+#[test]
+fn the_safe_operating_areas_are_in_order() {
+    let mut n = 0;
+    for (file, text) in EXAMPLES {
+        let p: PartDef = serde_json::from_str(text).unwrap();
+        if let Some(s) = p.ratings.and_then(|r| r.soa) {
+            assert_eq!(s.problem(), None, "{file}");
+            n += 1;
+        }
+    }
+    assert!(n >= 17, "{n}");
+}

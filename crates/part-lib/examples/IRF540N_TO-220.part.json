@@ -65,7 +65,55 @@
         "value": "44mΩ (最大)",
         "condition": "VGS = 10V, ID = 16A"
       }
-    ]
+    ],
+    "soa": {
+      "curves": [
+        {
+          "t": 0.0001,
+          "points": [
+            [
+              15.0,
+              110.0
+            ],
+            [
+              100.0,
+              15.0
+            ]
+          ]
+        },
+        {
+          "t": 0.001,
+          "points": [
+            [
+              4.0,
+              90.0
+            ],
+            [
+              100.0,
+              3.7
+            ]
+          ]
+        },
+        {
+          "t": 0.01,
+          "points": [
+            [
+              2.6,
+              58.0
+            ],
+            [
+              100.0,
+              0.62
+            ]
+          ]
+        }
+      ],
+      "tj": 175.0,
+      "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+    },
+    "t_max": 175.0,
+    "theta_jc": 1.15,
+    "theta_ja": 62.0
   },
   "datasheet": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf540n-datasheet-en.pdf"
 }

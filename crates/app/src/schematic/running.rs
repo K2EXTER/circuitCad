@@ -70,6 +70,7 @@ impl SchEditor {
             self.status = i18n::trf!("{}を途中で止めました。前の結果はそのままです", i18n::tr(job.what));
         }
         self.settle.stop();
+        self.supply_plan.stop();
         self.stop_tran_job();
         if let Some(run) = &self.fault_ui.scan_run {
             run.cancel.store(true, Ordering::Relaxed);

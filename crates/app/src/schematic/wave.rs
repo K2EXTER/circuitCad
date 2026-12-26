@@ -19,6 +19,8 @@ impl SchEditor {
             WaveMode::FilterRes => self.filter_res.has_curves(),
             WaveMode::Antires => self.antires.has_curves(),
             WaveMode::Settle => self.settle.has_curves(),
+            WaveMode::SupplyPlan => self.supply_plan.has_curves(),
+            WaveMode::Soa => self.soa.has_curves(),
             WaveMode::HeatTran => self.heat.tran_open && matches!(self.heat.tran, Some(Ok(_))),
         }
     }
@@ -40,6 +42,8 @@ impl SchEditor {
             WaveMode::FilterRes => self.filter_res_wave_panel(ui),
             WaveMode::Antires => self.antires_wave_panel(ui),
             WaveMode::Settle => self.settle_wave_panel(ui),
+            WaveMode::SupplyPlan => self.supply_plan_wave_panel(ui),
+            WaveMode::Soa => self.soa_wave_panel(ui),
             WaveMode::HeatTran => self.heat_tran_wave_panel(ui),
         }
     }

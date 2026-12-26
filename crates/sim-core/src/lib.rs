@@ -50,6 +50,8 @@ pub mod antires;
 pub mod asbuilt;
 pub mod valuefit;
 pub mod settle;
+pub mod supplyplan;
+pub mod soa;
 pub mod inrush;
 pub mod leakage;
 pub mod tran_thermal;

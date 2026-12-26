@@ -65,7 +65,65 @@
         "value": "22mΩ (最大)",
         "condition": "VGS = 10V, ID = 25A"
       }
-    ]
+    ],
+    "soa": {
+      "curves": [
+        {
+          "t": 1e-05,
+          "points": [
+            [
+              36.0,
+              160.0
+            ],
+            [
+              55.0,
+              104.0
+            ]
+          ]
+        },
+        {
+          "t": 0.0001,
+          "points": [
+            [
+              9.7,
+              160.0
+            ],
+            [
+              55.0,
+              28.0
+            ]
+          ]
+        },
+        {
+          "t": 0.001,
+          "points": [
+            [
+              3.1,
+              145.0
+            ],
+            [
+              55.0,
+              8.3
+            ]
+          ]
+        },
+        {
+          "t": 0.01,
+          "points": [
+            [
+              1.84,
+              83.0
+            ],
+            [
+              55.0,
+              2.85
+            ]
+          ]
+        }
+      ],
+      "tj": 175.0,
+      "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+    }
   },
   "datasheet": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44n-datasheet-en.pdf"
 }

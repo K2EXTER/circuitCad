@@ -1,0 +1,33 @@
+# 安全動作領域 (SOA) のサンプル: 48 V を 1000 µF につなぐスイッチを、ゆっくり入れるか、速く入れるか
+#  - Q1: 突入電流を減らそうと、ゲートをゆっくり (100 kΩ と 22 nF) 動かす。電流は小さいが、48 V がかかったまま何 ms も流れる
+#  - Q2: 電流を 4 Ω で抑えて、速く入れる
+#  R4・R5 は、始めにコンデンサを空にしておくため。どちらも同じ 1000 µF を充電する。電流・電圧・接合部の温度の目安は定格の中でも、Q1 は図の外に出る
+# Build: cargo run -p cli -- docs/examples/soa_slow_switch.ccad
+new
+add V 48 as=V1 at=8,14
+add V "PULSE(0 10 1m 1u 1u 100m 200m)" as=V2 at=8,34
+add C 1000u as=C1 rot=1 at=28,10
+add IRF540N as=Q1 at=28,26
+add R 100k as=R1 at=16,28
+add C 22n as=C2 rot=1 at=20,18
+add R 10k as=R4 rot=1 at=36,10
+add C 1000u as=C3 rot=1 at=52,6
+add R 10k as=R5 rot=1 at=60,6
+add R 4 as=R2 rot=1 at=52,16
+add IRF540N as=Q2 at=52,30
+add R 100 as=R3 at=42,32
+net 48V V1.+ C1.1 C3.1 R4.1 R5.1
+net D1 C1.2 R4.2 Q1.D C2.1
+net G1 Q1.G R1.2 C2.2
+net M C3.2 R5.2 R2.1
+net D2 R2.2 Q2.D
+net G2 Q2.G R3.2
+net DRV V2.+ R1.1 R3.1
+net GND V1.- V2.- Q1.S Q2.S
+footprint C1 CP_Radial_D5_P2.0
+footprint C3 CP_Radial_D5_P2.0
+footprint C2 C_Disc_5.08
+erc
+tran 40m 20u
+soa
+save docs/examples/soa_slow_switch.schjson

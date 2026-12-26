@@ -307,6 +307,7 @@ impl PartForm {
             }
             self.companions_ui(ui);
             self.zth_ui(ui);
+            self.soa_ui(ui);
             let (max_given, rows_given, rows_open) = self.ratings_progress();
             let summary = format!("入力済み: 最大定格 {max_given} / 3 項目、そのほかの情報 {rows_given} 行{}", if rows_open > 0 { format!(" (まだ調べていない項目 {rows_open} 行)") } else { String::new() });
             if max_given == 0 && rows_given == 0 {
@@ -746,6 +747,15 @@ fn pkg_label(k: PkgKind) -> &'static str {
 }
 
 impl PartForm {
+    /// "安全動作領域 (SOA)": the lines of the data sheet's graph, for the check of the voltage and current at once (`sim_core::soa`).
+    fn soa_ui(&mut self, ui: &mut egui::Ui) {
+        egui::CollapsingHeader::new(i18n::tr("安全動作領域 (SOA)")).id_salt("rt_soa").default_open(!self.rt_soa.trim().is_empty()).show(ui, |ui| {
+            ui.label(egui::RichText::new(i18n::tr("トランジスタのデータシートの「Safe Operating Area」の図 (横が電圧、縦が電流、どちらも対数) から、パルスの長さごとの線を読みます。解析の「安全動作領域 (SOA) の点検」で使います")).weak());
+            ui.label(i18n::tr("線: パルスの長さ [s]  電圧 電流  電圧 電流 …")).on_hover_text(i18n::tr("1 行に 1 本。短いパルスから順に、ずっと流せる線 (DC) は最後に。点は、平らな所から下がり始める角と、右端 (耐圧) の 2 つが基本で、途中で折れていればその点も入れます。オン抵抗で決まる左の斜めの線は要りません"));
+            ui.add(egui::TextEdit::multiline(&mut self.rt_soa).desired_rows(3).desired_width(300.0).font(egui::TextStyle::Monospace).hint_text("100u  15 110  100 15\n1m  4 90  100 3.7\n10m  2.6 58  100 0.62\nDC  1 20  100 0.2"));
+        });
+    }
+
     /// "過渡熱抵抗 (Zth)": points of the data sheet's transient thermal impedance curve, fitted to Foster stages (`sim_core::fit_foster`)
     /// that the temperature-over-time run uses for the short pulses.
     fn zth_ui(&mut self, ui: &mut egui::Ui) {

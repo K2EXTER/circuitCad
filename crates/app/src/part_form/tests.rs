@@ -189,6 +189,15 @@ mod ratings_tests {
         assert_eq!(r.zth, vec![[0.2, 1e-3], [0.6, 0.02]]);
         let back = PartForm::from_def(&def);
         assert_eq!(crate::part_form::parse::zth_stages(&back.rt_zth).unwrap(), r.zth);
+        // the safe operating area, a line per pulse length
+        f.rt_soa = "100u 15 110 100 15\nDC 1 20 100 0.2\n".into();
+        let def = f.to_def().unwrap();
+        let soa = def.ratings.clone().unwrap().soa.unwrap();
+        assert_eq!((soa.curves.len(), soa.curves[0].points[1], soa.curves[1].t, soa.tj), (2, [100.0, 15.0], 0.0, 150.0));
+        assert_eq!(PartForm::from_def(&def).to_def().unwrap().ratings.unwrap().soa, Some(soa));
+        f.rt_soa = "100u 15".into();
+        assert!(f.to_def().unwrap_err().contains("安全動作領域"));
+        f.rt_soa.clear();
         f.rt_zth = "0.2".into();
         assert!(f.to_def().unwrap_err().contains("1 行目"));
         // points read off a curve fit back to stages

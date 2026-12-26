@@ -415,6 +415,10 @@ pub struct SchEditor {
     antires: antires_ui::AntiresUi,
     /// "電源の効率と損失": the boxes and the last answers. (`settle_ui.rs`)
     pub(crate) settle: settle_ui::SettleUi,
+    /// "電源の検証プラン": the boxes, the limits and the last answer. (`supply_plan_ui.rs`)
+    supply_plan: supply_plan_ui::SupplyPlanUi,
+    /// "安全動作領域 (SOA) の点検": the last answer and the part drawn. (`soa_ui.rs`)
+    soa: soa_ui::SoaUi,
     /// "値を自動で合わせる": the parts that may move and the last answer. (`value_fit_ui.rs`)
     value_fit: value_fit_ui::ValueFitUi,
     /// The boxes of "実測の条件" that are not saved. (`bench_cond.rs`)
@@ -447,6 +451,10 @@ enum WaveMode {
     Antires,
     /// "電源の効率と損失": the efficiency curves (`settle_ui.rs`).
     Settle,
+    /// "電源の検証プラン": the output's waveforms of one test (`supply_plan_ui.rs`).
+    SupplyPlan,
+    /// "安全動作領域 (SOA) の点検": a transistor's path on its graph (`soa_ui.rs`).
+    Soa,
     /// "温度の時間変化" (`selfheat_tran.rs`).
     HeatTran,
 }
@@ -986,6 +994,8 @@ impl Default for SchEditor {
             filter_res: Default::default(),
             antires: Default::default(),
             settle: Default::default(),
+            supply_plan: Default::default(),
+            soa: Default::default(),
             value_fit: Default::default(),
             bench_cond_ui: Default::default(),
             inrush: Default::default(),
@@ -1088,6 +1098,8 @@ mod supply_noise_ui;
 mod filter_res_ui;
 mod antires_ui;
 mod settle_ui;
+mod supply_plan_ui;
+mod soa_ui;
 mod value_fit_ui;
 mod roles_ui;
 mod inrush;

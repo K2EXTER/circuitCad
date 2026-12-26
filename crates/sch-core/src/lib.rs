@@ -41,6 +41,7 @@ pub mod symbol_shapes;
 pub mod symbol_art;
 pub mod glyphs;
 pub mod zth;
+pub mod soa;
 pub use backannotate::BackAnnotation;
 pub use bus::{bus_member, bus_members, is_bus_label, parse_bus};
 pub use hierarchy::{flat_refdes, Instance, PartPlace, PortDir, SheetPort, SubRef};
@@ -1014,6 +1015,9 @@ pub struct PartRatings {
     /// A polar capacitor's voltage limits below its rated voltage (a solid tantalum's derating and reverse voltage).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub polar: Option<PolarRating>,
+    /// A transistor's safe operating area: the data sheet's graph of the current it stands at each voltage, by pulse length.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub soa: Option<soa::SoaRating>,
 }
 
 /// A polar capacitor's voltage limits as shares of its rated voltage `v_max`: `work` the highest voltage the maker
@@ -1092,7 +1096,7 @@ impl LifeRating {
 
 impl PartRatings {
     pub fn is_empty(&self) -> bool {
-        self.v_max.is_none() && self.i_max.is_none() && self.p_max.is_none() && self.t_max.is_none() && self.derate_from.is_none() && self.zth.is_empty() && self.theta_jc.is_none() && self.theta_ja.is_none() && self.load_pf.is_none() && self.rows.is_empty() && self.ripple.is_none() && self.life.is_none() && self.coil.is_none() && self.polar.is_none()
+        self.v_max.is_none() && self.i_max.is_none() && self.p_max.is_none() && self.t_max.is_none() && self.derate_from.is_none() && self.zth.is_empty() && self.theta_jc.is_none() && self.theta_ja.is_none() && self.load_pf.is_none() && self.rows.is_empty() && self.ripple.is_none() && self.life.is_none() && self.coil.is_none() && self.polar.is_none() && self.soa.is_none()
     }
 
     /// "最大定格: 電圧 40V・電流 1A・電力 1W" plus the free rows, for tooltips.

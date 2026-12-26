@@ -287,7 +287,8 @@ impl PartForm {
         let coil = self.orig.as_ref().and_then(|d| d.ratings.as_ref()).and_then(|r| r.coil.clone());
         // nor a polar capacitor's voltage limits
         let polar = self.orig.as_ref().and_then(|d| d.ratings.as_ref()).and_then(|r| r.polar.clone());
-        let r = PartRatings { v_max: num("最大電圧", &self.rt_v)?, i_max: num("最大電流", &self.rt_i)?, p_max: num("最大電力", &self.rt_p)?, t_max: num("最高温度", &self.rt_t)?, derate_from: num("電力を下げ始める温度", &self.rt_derate)?, theta_jc: num("熱抵抗 θjc", &self.rt_jc)?, theta_ja: num("熱抵抗 θja", &self.rt_ja)?, load_pf: num("負荷容量", &self.rt_load)?, zth: zth_stages(&self.rt_zth)?, rows, ripple, life, coil, polar };
+        let soa = soa(&self.rt_soa, self.orig.as_ref().and_then(|d| d.ratings.as_ref()).and_then(|r| r.soa.as_ref()), sim_core::parse_value(self.rt_t.trim()))?;
+        let r = PartRatings { v_max: num("最大電圧", &self.rt_v)?, i_max: num("最大電流", &self.rt_i)?, p_max: num("最大電力", &self.rt_p)?, t_max: num("最高温度", &self.rt_t)?, derate_from: num("電力を下げ始める温度", &self.rt_derate)?, theta_jc: num("熱抵抗 θjc", &self.rt_jc)?, theta_ja: num("熱抵抗 θja", &self.rt_ja)?, load_pf: num("負荷容量", &self.rt_load)?, zth: zth_stages(&self.rt_zth)?, rows, ripple, life, coil, polar, soa };
         Ok(Some(r).filter(|r| !r.is_empty()))
     }
 
@@ -469,6 +470,27 @@ pub(super) fn zth_stages(text: &str) -> Result<Vec<[f64; 2]>, String> {
         }
     }
     Ok(out)
+}
+
+/// The safe operating area as typed: per line a pulse length (`DC`: for good) and its `volts amps` points. The junction temperature of the
+/// graph is the one of the part being edited, else its highest (`t_max`), else 150 °C.
+pub(super) fn soa(text: &str, orig: Option<&sch_core::soa::SoaRating>, t_max: Option<f64>) -> Result<Option<sch_core::soa::SoaRating>, String> {
+    let mut curves = vec![];
+    for line in text.lines().map(str::trim).filter(|l| !l.is_empty()) {
+        let w: Vec<&str> = line.split(|c: char| c.is_whitespace() || c == ',').filter(|w| !w.is_empty()).collect();
+        let bad = || format!("安全動作領域の「{line}」は、「パルスの長さ [s] (ずっとなら DC) 電圧 電流 電圧 電流 …」で入れてください (例: 100u 15 110 100 15)");
+        let t = if w[0].eq_ignore_ascii_case("dc") { 0.0 } else { sim_core::parse_value(w[0]).filter(|t| *t > 0.0).ok_or_else(bad)? };
+        let n: Vec<f64> = w[1..].iter().map(|x| sim_core::parse_value(x)).collect::<Option<_>>().ok_or_else(bad)?;
+        if n.len() < 4 || n.len() % 2 != 0 {
+            return Err(bad());
+        }
+        curves.push(sch_core::soa::SoaCurve { t, points: n.chunks(2).map(|p| [p[0], p[1]]).collect() });
+    }
+    if curves.is_empty() {
+        return Ok(None);
+    }
+    let r = sch_core::soa::SoaRating { curves, tj: orig.map(|o| o.tj).or(t_max).unwrap_or(150.0), from: orig.map(|o| o.from.clone()).unwrap_or_default() };
+    r.problem().map_or(Ok(Some(r)), Err)
 }
 
 /// The points read off a Zth curve, one "time Zth" pair per line (seconds and K/W).

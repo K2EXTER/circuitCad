@@ -61,7 +61,7 @@ impl SettleUi {
 }
 
 /// The numbers of a text, separated by commas or spaces.
-fn numbers(text: &str, what: &str) -> Result<Vec<f64>, String> {
+pub(super) fn numbers(text: &str, what: &str) -> Result<Vec<f64>, String> {
     text.split([',', ' ', '、', '，'])
         .filter(|t| !t.is_empty())
         .map(|t| parse_value(t).filter(|v| *v > 0.0).ok_or_else(|| format!("{what}の「{t}」を、0 より大きい数で入れてください (例: 0.1, 0.5, 1)")))
@@ -170,7 +170,7 @@ impl SchEditor {
     }
 
     /// The DC sources that can be the input, the one with the highest voltage first.
-    fn settle_sources(&self) -> Vec<String> {
+    pub(super) fn settle_sources(&self) -> Vec<String> {
         let mut v: Vec<(String, f64)> = self.sch.components.iter().filter(|c| c.kind == Kind::VSource).filter_map(|c| parse_value(&c.value).map(|x| (c.refdes.clone(), x.abs()))).collect();
         v.sort_by(|a, b| b.1.total_cmp(&a.1));
         v.into_iter().map(|x| x.0).collect()

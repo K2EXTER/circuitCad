@@ -99,7 +99,65 @@
         "value": "±8V",
         "condition": ""
       }
-    ]
+    ],
+    "soa": {
+      "curves": [
+        {
+          "t": 1e-05,
+          "points": [
+            [
+              8.5,
+              34.0
+            ],
+            [
+              12.0,
+              24.0
+            ]
+          ]
+        },
+        {
+          "t": 0.0001,
+          "points": [
+            [
+              2.5,
+              34.0
+            ],
+            [
+              12.0,
+              7.5
+            ]
+          ]
+        },
+        {
+          "t": 0.001,
+          "points": [
+            [
+              1.2,
+              23.0
+            ],
+            [
+              12.0,
+              2.1
+            ]
+          ]
+        },
+        {
+          "t": 0.01,
+          "points": [
+            [
+              0.66,
+              13.5
+            ],
+            [
+              12.0,
+              0.75
+            ]
+          ]
+        }
+      ],
+      "tj": 150.0,
+      "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+    }
   },
   "datasheet": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlml6401-datasheet-en.pdf"
 }
