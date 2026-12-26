@@ -170,6 +170,10 @@ impl SchEditor {
         // a sheet brings its own tolerances: one that has none is at the defaults
         self.set_sheet_settings(Default::default());
         self.dc = None;
+        // the results still shown are of the circuit that was open before
+        self.made.clear();
+        self.ac_kept.clear();
+        self.stop_batch();
         self.fit_pending = true;
     }
 }

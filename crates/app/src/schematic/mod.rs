@@ -4,7 +4,9 @@ use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Vec
 use crate::part_form::PartForm;
 use part_lib::PartDef;
 use crate::plot::{self, PlotState, Style, Trace};
-use sim_core::{diagnose, stability_margins, minus_3db, wave_measure, 
+#[cfg(test)]
+use sim_core::stability_margins;
+use sim_core::{diagnose, minus_3db, wave_measure, 
     ac_analysis, dc_sweep, describe_source, inverter_metrics, noise_analysis, DcSweepResult, DcSweepSettings, DcSweepSignal, NoiseKind, NoiseResult, NoiseSettings, dc_op, from_schematic, format_value, monte_carlo, temp_sweep, Circuit, step_metrics, settling_times, McMeasure, McResult, McSettings, TranMetric, T_NOM_C, parse_value, spectrum as fft_spectrum, stats as signal_stats, transient, AcResult, AcSettings, AcSweep, DcResult, Spectrum,
     TranResult, TranSettings,
 };
@@ -415,6 +417,8 @@ pub struct SchEditor {
     antires: antires_ui::AntiresUi,
     /// "電源の効率と損失": the boxes and the last answers. (`settle_ui.rs`)
     pub(crate) settle: settle_ui::SettleUi,
+    /// The loop gain measured while the supply switches (`fra_ui.rs`).
+    pub(crate) fra: fra_ui::FraUi,
     /// "電源の検証プラン": the boxes, the limits and the last answer. (`supply_plan_ui.rs`)
     supply_plan: supply_plan_ui::SupplyPlanUi,
     /// "安全動作領域 (SOA) の点検": the last answer and the part drawn. (`soa_ui.rs`)
@@ -426,6 +430,9 @@ pub struct SchEditor {
     /// What each result was made from, by its key; `job_made` while a finished background run is being stored. (`made.rs`)
     made: std::collections::BTreeMap<&'static str, made::Made>,
     job_made: Option<made::Made>,
+    /// The analyses still to run for the report, and the results the AC viewer had before the one it shows. (`batch.rs`)
+    pub(crate) batch: batch::Batch,
+    ac_kept: std::collections::BTreeMap<&'static str, (AcView, made::Made)>,
     /// "突入電流": the boxes and the last answer. (`inrush.rs`)
     inrush: inrush::InrushUi,
     /// "汚れの漏れの点検": the run's length and the last answer. (`leakage_ui.rs`)
@@ -642,7 +649,7 @@ impl SchEditor {
             LastRun::Noise => self.start_noise(),
             LastRun::Sweep => self.start_sweep(),
             LastRun::Impedance => self.analyze_impedance(),
-            LastRun::Loop => self.analyze_loop(),
+            LastRun::Loop => self.run_loop(),
             LastRun::PoleZero => self.analyze_pz(),
             LastRun::Psrr => self.analyze_psrr(),
             LastRun::Cmrr => self.analyze_cmrr(),
@@ -999,12 +1006,15 @@ impl Default for SchEditor {
             filter_res: Default::default(),
             antires: Default::default(),
             settle: Default::default(),
+            fra: Default::default(),
             supply_plan: Default::default(),
             soa: Default::default(),
             value_fit: Default::default(),
             bench_cond_ui: Default::default(),
             made: Default::default(),
             job_made: None,
+            batch: Default::default(),
+            ac_kept: Default::default(),
             inrush: Default::default(),
             leak: Default::default(),
             misuse: Default::default(),
@@ -1019,6 +1029,9 @@ use lessons::ActiveLesson;
 mod hierarchy_ui;
 mod crossref;
 mod made;
+mod batch;
+pub(crate) use batch::{BatchItem, RunState};
+mod fra_ui;
 mod report_more;
 mod flow_dots;
 mod linked;

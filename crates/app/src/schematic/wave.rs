@@ -117,7 +117,8 @@ impl SchEditor {
                         }
                     }
             }
-            WaveMode::Ac if self.ac.is_some() => {
+            // (a loop gain measured on the switching circuit takes seconds: redone by hand)
+            WaveMode::Ac if self.ac.as_ref().is_some_and(|a| !(a.loop_run && self.fra_on())) => {
                 let old = self.ac.take();
                 if old.as_ref().is_some_and(|o| o.loop_run) {
                     self.run_loop();

@@ -370,7 +370,7 @@ impl Session {
             decades.push(at(f));
             f *= 10.0;
         }
-        let m = sim_core::stability_margins(&r.freq, &db, &ph);
+        let m = sim_core::loop_margins(&r.freq, &db, &ph);
         let verdict = match m.as_ref().and_then(|m| m.phase_margin.filter(|_| m.gain_crossover.is_some())) {
             Some(pm) if pm >= 45.0 => "stable with room (phase margin 45 degrees or more)",
             Some(pm) if pm >= 30.0 => "stable but ringing (phase margin 30 to 45 degrees)",

@@ -17,6 +17,7 @@ mod output;
 mod silk;
 mod noise;
 mod leakmap;
+mod advice;
 mod creepage;
 
 const DEFAULT_SIZE: (f64, f64) = (60.0, 40.0);
@@ -82,6 +83,7 @@ impl Session {
             "noisemap" => self.board_noisemap(rest),
             "leakmap" => self.board_leakmap(rest),
             "creepage" => self.board_creepage(rest),
+            "advice" => self.board_advice(rest),
             "save" => self.board_save(rest),
             "open" => self.board_open(rest),
             "check" => self.board_check(rest),

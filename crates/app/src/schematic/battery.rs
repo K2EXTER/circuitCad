@@ -21,6 +21,7 @@ impl SchEditor {
     fn battery_job(&mut self, background: bool) {
         let Some((tstop, tstep)) = self.tran_times() else {
             self.bat.view = Some(Err("過渡解析の終了時間を数値で入れてください (例: 300m)".into()));
+            self.mark_made("battery");
             return;
         };
         let time = |s: &str| if s.trim().is_empty() { Ok(0.0) } else { parse_value(s).filter(|t| *t >= 0.0).ok_or(format!("区間の時間「{s}」を、0 以上の数 (秒) で入れてください (例: 100m)")) };

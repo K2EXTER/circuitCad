@@ -91,7 +91,7 @@ impl SchEditor {
             Ok((r, _, _, _, lines)) => (Ok(r), lines),
             Err(e) => (Err(e), vec![]),
         };
-        self.ac = Some(AcView { outcome, selected, plot: PlotState::log(lo.max(1e-30), hi), ghost, signature: self.signature(), loop_run: false, pz_run: false, psrr_run: false, cmrr_run: true, notes });
+        self.show_ac(AcView { outcome, selected, plot: PlotState::log(lo.max(1e-30), hi), ghost, signature: self.signature(), loop_run: false, pz_run: false, psrr_run: false, cmrr_run: true, notes });
         self.mark_made("ac");
         self.wave_mode = WaveMode::Ac;
     }

@@ -1,0 +1,84 @@
+# ノイズと割れの点検のサンプル: 動くけれど、あとで困りやすい所をわざと作った小さいマイコンの基板 (ATtiny85・16 MHz の水晶・コネクタ)
+#  - SCK: IC を通り過ぎてから保護 (D1) に着く・GND のビアの無い所で層を変える・裏のベタの切れ目をまたぐ
+#  - LED: 水晶の下を通る   - C3 は基板の端に直角・C4 はネジ穴のすぐ横・R2 は大きいチップ・C5 は背の高い電解
+# Build: cargo run -p cli -- docs/examples/board_advice.ccad, then put the two files it saves in target/ into one project and add the
+# screw holes and the ground pour of the top (docs/code-notes/samples.md)
+new
+add ATtiny85 as=U1
+add XTAL_16MHz_3225 as=Y1
+add C 22p as=C1
+add C 22p as=C2
+add C 100n as=C3
+add C 10u as=C4
+add 35ZLJ1000M12.5X20 as=C5
+add R 1k as=R1
+add R 0.1 as=R2
+add HEADER4 as=J1
+add PESD5V0V1BL-Q as=D1
+footprint C3 C_1206
+footprint C4 C_1210
+footprint R2 R_2512
+net VIN J1.1 R2.1
+net V5 R2.2 U1.8 C3.1 C4.1 C5.1
+net SCK J1.2 U1.7 D1.1
+net LED J1.3 R1.1
+net PB0 R1.2 U1.5
+net XT1 U1.2 Y1.1 C1.1
+net XT2 U1.3 Y1.3 C2.1
+net GND J1.4 U1.4 Y1.2 Y1.4 C1.2 C2.2 C3.2 C4.2 C5.2 D1.2
+erc
+board new 60 40
+board import
+board move J1 5 22 rot=0
+board move U1 30 22
+board move Y1 30 32
+board move C1 24 33
+board move C2 36 33
+board move D1 44 22
+board move R1 38 14
+board move R2 12 6
+board move C5 50 9
+board move C3 57 24
+board move C4 12 35
+# SCK: over the cut of the bottom pour (the 5 V track below), past the IC, down and up again, and only then to D1
+board track add 5,19.46 16,19.46 18,17.5 38,17.5 38,22.64 33.6,22.64 net=SCK
+board track add 38,22.64 40,22.64 net=SCK
+board via add 40,22.64 net=SCK
+board track add 40,22.64 42.2,22.64 layer=bottom net=SCK
+board via add 42.2,22.64 net=SCK
+board track add 42.2,22.64 43.65,22 net=SCK
+# 5 V: the bottom piece cuts the ground pour in two
+board track add 14.95,6 14.95,3 47.5,3 47.5,19 55.5,19 55.5,26.5 35.5,26.5 33.6,23.91 width=0.6 net=V5
+board via add 22,3 net=V5
+board track add 22,3 22,36.9 layer=bottom width=0.8 net=V5
+board via add 22,36.9 net=V5
+board track add 22,36.9 10.5,36.9 10.5,35 width=0.4 net=V5
+# LED: under the crystal
+board track add 5,16.92 2,16.92 2,30 25,30 net=LED
+board via add 25,30 net=LED
+board track add 25,30 25,32 34,32 34,29 37.09,25 37.09,15.8 layer=bottom net=LED
+board via add 37.09,15.8 net=LED
+board track add 37.09,15.8 37.09,14 net=LED
+board track add 33.6,20.09 35.5,20.09 net=PB0
+board via add 35.5,20.09 net=PB0
+board track add 35.5,20.09 35.5,12 38.91,12 layer=bottom net=PB0
+board via add 38.91,12 net=PB0
+board track add 38.91,12 38.91,14 net=PB0
+board track add 26.4,22.64 24.6,22.64 24.6,28.5 27,28.5 28.9,30.4 28.9,31.2 23.09,31.2 23.09,33 net=XT1
+board track add 26.4,21.36 28.5,21.36 28.5,27 33,27 33,32.8 31.1,32.8 net=XT2
+board track add 33,32.8 35.09,33 net=XT2
+board track add 5,22 7,22 7,7 layer=bottom width=0.6 net=VIN
+board via add 7,7 net=VIN
+board track add 7,7 9.05,6 width=0.6 net=VIN
+board via add 38.5,33 net=GND
+board via add 28.9,34.6 net=GND
+board via add 31.1,29.6 net=GND
+board via add 24.2,20.09 net=GND
+board via add 46.5,22 net=GND
+board via add 58.5,27 net=GND
+board via add 16,35 net=GND
+board pour net=GND layer=bottom
+board drc
+board advice
+save target/board_advice.schjson
+board save target/board_advice.pcbjson

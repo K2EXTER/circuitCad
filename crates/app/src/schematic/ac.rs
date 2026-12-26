@@ -65,7 +65,7 @@ impl SchEditor {
         };
         let (lo, hi) = if f1 > f0 * 1.0001 { (f0, f1) } else { (f0 / 2.0, f0 * 2.0) };
         let ghost = self.ac.as_ref().and_then(|v| v.ghost.clone());
-        self.ac = Some(AcView { outcome, selected, plot: PlotState::log(lo.max(1e-30), hi), ghost, signature: self.signature(), loop_run: false, pz_run: false, psrr_run: false, cmrr_run: false, notes: vec![] });
+        self.show_ac(AcView { outcome, selected, plot: PlotState::log(lo.max(1e-30), hi), ghost, signature: self.signature(), loop_run: false, pz_run: false, psrr_run: false, cmrr_run: false, notes: vec![] });
         self.mark_made("ac");
         self.wave_mode = WaveMode::Ac;
     }
@@ -194,7 +194,7 @@ impl SchEditor {
                                 .take(3)
                                 .filter_map(|name| {
                                     let sg = res.signal(name).filter(|s| s.unit == "V")?;
-                                    Some((name.to_string(), stability_margins(&res.freq, &sg.db(), &sg.phase_deg())?))
+                                    Some((name.to_string(), sim_core::margins_of(name, &res.freq, &sg.db(), &sg.phase_deg())?))
                                 })
                                 .collect();
                             if !margins.is_empty() {

@@ -206,6 +206,10 @@ fn leak_map(app: &mut App, a: &Args) {
 /// `--creepage [1|2|3]`: the "沿面距離" window with the schematic's transient run (the pollution degree when given), its findings
 /// marked on the board.
 fn creepage(app: &mut App, a: &Args) {
+    // --advice: the "ノイズと割れの点検" window
+    if a.has("--advice") {
+        app.board_ed.open_advice();
+    }
     if !a.has("--creepage") {
         return;
     }

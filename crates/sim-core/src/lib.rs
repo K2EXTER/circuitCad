@@ -49,6 +49,7 @@ pub mod filterres;
 pub mod antires;
 pub mod asbuilt;
 pub mod valuefit;
+pub mod fra;
 pub mod settle;
 pub mod supplyplan;
 pub mod soa;
@@ -109,7 +110,7 @@ pub use ratings::{check_peak_temperatures, check_ratings, check_temperatures, me
 pub use ripple::{ripple_reports, RippleReport, MAX_LIFE_HOURS, RIPPLE_HEATING_AT_RATED_C};
 pub use netcurrent::{net_currents, net_currents_tran, part_currents, part_net_currents_tran, net_voltages_tran, NetStat, HEAT_WINDOW};
 pub use dc::{dc_op, dc_op_from, last_convergence_trouble, DcResult, ElementResult, SimError};
-pub use measure::{stability_margins, wave_measure, Margins, WaveMeasure};
+pub use measure::{loop_margins, margins_of, stability_margins, LOOP_SIGNAL, wave_measure, Margins, WaveMeasure};
 pub use montecarlo::{minus_3db, monte_carlo, McMeasure, McResult, McSettings, McStats, TranMetric};
 pub use mcyield::{Culprit, YieldReport};
 pub use noise::{band_rms, describe_source, integrate_psd, noise_analysis, PP_PER_RMS, source_element, NoiseContribution, NoiseKind, NoiseResult, NoiseSettings, SourceInfo};

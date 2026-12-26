@@ -1198,6 +1198,7 @@ impl App {
         self.board_ed.thermal_window(ui.ctx());
         self.board_ed.noise_window(ui.ctx());
         self.board_ed.creepage_window(ui.ctx());
+        self.board_ed.advice_window(ui.ctx());
         self.board_ed.view3d_window(ui.ctx());
         self.board_ed.lesson_window(ui.ctx());
         egui::Panel::left("board_tools").exact_size(panel_width()).resizable(false).show(ui, |ui| style::dom::scope(ui, "panel#board", |ui| self.board_ed.side_panel(ui, &self.sch)));

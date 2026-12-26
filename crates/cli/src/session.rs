@@ -532,6 +532,7 @@ impl Session {
             "antires" => self.antires(args),
             "settle" => self.settle(args),
             "supplyplan" => self.supplyplan(args),
+            "loopsw" => self.loopsw(args),
             "soa" => self.soa(args),
             "inrush" => self.inrush(args),
             "leak" => self.leak(args),

@@ -297,4 +297,42 @@ impl Session {
             .collect();
         Ok(obj(json!({"temp_c": temp, "parts": parts, "without": r.without, "hint": sim_core::soa::SOA_HINT})))
     }
+
+    /// `loopsw PART [from=NET] [load=I1] [step=50n] [limit=50m] [fmin=] [fmax=] [points=30] [level=0.5]`: the loop gain of a supply while it
+    /// switches (`sim_core::fra`).
+    pub fn loopsw(&mut self, args: &[String]) -> Res {
+        let (pos, kv) = options(args);
+        let usage = "loopsw PART [from=NET] [load=I1] [step=50n] [limit=50m] [fmin=1k] [fmax=100k] [points=30] [level=0.5]   (PART: the resistor from the output to FB; level: the signal in % of the output voltage)";
+        let c = self.circuit()?;
+        let part = match pos.as_slice() {
+            [p] => p.clone(),
+            [] => sim_core::fra::cut_candidates(&c).into_iter().next().ok_or(usage)?,
+            _ => return Err(usage.into()),
+        };
+        let may = |key: &str| opt(&kv, key).map(|s| number(s, key).ok().filter(|v| *v > 0.0).ok_or_else(|| format!("{key}={s}: a number above 0"))).transpose();
+        let s = sim_core::fra::FraSettings {
+            base: SettleSettings {
+                tstep: may("step")?.unwrap_or(50e-9),
+                limit: may("limit")?.unwrap_or(50e-3),
+                loads: opt(&kv, "load").map(|l| vec![l.to_string()]).unwrap_or_default(),
+                ..Default::default()
+            },
+            dir: sim_core::BreakDirection::from_net(&c, &part, opt(&kv, "from").unwrap_or(""))?,
+            part,
+            fmin: may("fmin")?,
+            fmax: may("fmax")?,
+            points: may("points")?.map_or(30, |v| v as usize),
+            level: may("level")?.unwrap_or(0.5) / 100.0,
+        };
+        let r = sim_core::fra::loop_gain_switching(&c, &s, None).map_err(|e| e.to_string())?;
+        let (db, ph) = (r.db(), r.phase_deg());
+        let m = sim_core::loop_margins(&r.freq, &db, &ph);
+        let points: Vec<Value> = (0..r.freq.len()).map(|k| json!({"hz": r.freq[k], "db": db[k], "phase_deg": ph[k], "spread_pct": 100.0 * r.spread[k]})).collect();
+        Ok(obj(json!({
+            "part": r.element, "signal_goes_from": r.from_net, "signal_goes_to": r.to_net, "switching_hz": (r.fsw > 0.0).then_some(r.fsw), "volts": r.volts, "signal_v_rms": r.signal, "solved_s": r.solved,
+            "gain_crossover_hz": m.as_ref().and_then(|m| m.gain_crossover), "phase_margin_deg": m.as_ref().and_then(|m| m.phase_margin.filter(|_| m.gain_crossover.is_some())),
+            "phase_crossover_hz": m.as_ref().and_then(|m| m.phase_crossover), "gain_margin_db": m.as_ref().and_then(|m| m.gain_margin.filter(|_| m.phase_crossover.is_some())),
+            "points": points, "points_left_out": r.left_out, "warnings": r.warnings,
+        })))
+    }
 }

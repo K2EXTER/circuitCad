@@ -289,6 +289,10 @@ fn analyses(app: &mut App, a: &Args) {
     {
         ac_range(app, a, i + 3);
         app.sch.set_loop_settings(part, a.word(i + 2).map_or("", dash));
+        // --loop-step 100n: the step of the run a switching supply is measured on
+        if let Some(t) = a.val("--loop-step") {
+            app.sch.set_loop_step(t);
+        }
         app.sch.analyze_loop();
     }
     // --loop-chart nyquist|nichols [plain]  (draw the loop gain of --loop that way; "plain": the Nyquist chart unsqueezed)

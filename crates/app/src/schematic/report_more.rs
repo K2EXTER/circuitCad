@@ -217,7 +217,7 @@ impl SchEditor {
             });
         }
         // the nets read with a meter
-        let dc = self.dc.as_ref().and_then(|v| v.outcome.as_ref().ok());
+        let dc = inputs.dc;
         for r in &self.bench.dc {
             let shown = if r.uncert > 0.0 { format!("{} ± {}", volts(r.volts), volts(r.uncert)) } else { volts(r.volts) };
             rows.push(match dc.and_then(|d| d.voltage(&r.net)) {
@@ -240,7 +240,7 @@ impl SchEditor {
             html += &table(&[i18n::tr("測った所"), i18n::tr("計算"), i18n::tr("実測"), i18n::tr("差"), i18n::tr("比べ")], &rows);
         }
         // the recordings: how far they are from the curve, at their own points
-        let (tran, ac) = (self.tran.as_ref().and_then(|v| v.outcome.as_ref().ok()), self.ac.as_ref().and_then(|v| v.outcome.as_ref().ok()));
+        let (tran, ac) = (inputs.tran, inputs.ac);
         let row = |name: &str, signal: &str, unit: &str, d: &[f64]| {
             let rms = (d.iter().map(|x| x * x).sum::<f64>() / d.len().max(1) as f64).sqrt();
             let most = d.iter().fold(0.0f64, |m, x| m.max(x.abs()));
@@ -292,7 +292,7 @@ impl SchEditor {
 
     /// The loop gain's margins in front of its graphs.
     pub(super) fn with_margins(&self, r: &AcResult, graphs: String) -> Body {
-        let found = r.signal("T ループゲイン").and_then(|t| stability_margins(&r.freq, &t.db(), &t.phase_deg()));
+        let found = r.signal("T ループゲイン").and_then(|t| sim_core::loop_margins(&r.freq, &t.db(), &t.phase_deg()));
         let Some(m) = found.filter(|m| m.gain_crossover.is_some()) else {
             let none = i18n::tr("計算した範囲に、ゲインが 0 dB を切る所がありません");
             return Body::from(paragraph(none) + &graphs).says(None, none.into());

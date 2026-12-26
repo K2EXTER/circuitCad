@@ -1,0 +1,24 @@
+# スイッチングしたままのループゲインのサンプル: 降圧 DC-DC の LM2596 (5V・2A) の出力のコンデンサを、ESR の低いもの (47 µF・40 mΩ) にしたもの
+#  - LM2596 は、出力のコンデンサの ESR が位相を戻すことを当てにした IC。ESR が低いと位相余裕が約 12° しか残らない
+#  - R2 と並列に 2.2 nF (フィードフォワードのコンデンサ) を足すと約 46°、C2 の ESR を 150 mΩ にしても約 46° になる
+# Build: cargo run -p cli -- docs/examples/loop_switching.ccad
+new
+add V 12 as=V1 at=8,14
+add C 470u as=C1 rot=1 at=20,14
+add LM2596-ADJ as=U1 at=38,12
+add 1N5822 as=D1 rot=3 at=56,20
+add L "33u DCR=0.04" as=L1 at=66,8
+add C "47u ESR=40m" as=C2 rot=1 at=80,14
+add R 3.07k as=R2 rot=1 at=92,10
+add R 1k as=R3 rot=1 at=92,24
+add I 2 as=I1 rot=1 at=106,14
+net VIN V1.+ C1.1 U1.1
+net SW U1.2 D1.K L1.1
+net OUT L1.2 C2.1 R2.1 I1.-
+net FB U1.4 R2.2 R3.1
+net GND V1.- C1.2 U1.3 U1.5 D1.A C2.2 R3.2 I1.+
+footprint C1 CP_Radial_D5_P2.0
+footprint C2 CP_Radial_D5_P2.0
+erc
+save docs/examples/loop_switching.schjson
+loopsw R2 step=100n

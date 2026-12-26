@@ -184,7 +184,7 @@ impl SchEditor {
 
     pub fn analyze_loop(&mut self) {
         self.last_run = LastRun::Loop;
-        self.run_loop();
+        if self.fra_on() { self.run_fra(false) } else { self.run_loop() }
     }
 
     /// A click while choosing: the body of a part = the part to cut, a pin or wire = the net on its output side.
@@ -203,6 +203,9 @@ impl SchEditor {
     }
 
     pub(super) fn run_loop(&mut self) {
+        if self.fra_on() {
+            return self.run_fra(true);
+        }
         let (Some(f0), Some(f1), Some(ppd)) = (parse_value(&self.ac_fstart), parse_value(&self.ac_fstop), parse_value(&self.ac_ppd)) else {
             self.status = "開始・終了周波数と点数/デケードを数値で入力してください (例: 10, 1Meg, 20)".into();
             return;
@@ -241,15 +244,21 @@ impl SchEditor {
                 }
             }
         };
+        self.finish_loop(outcome, (f0, f1), vec![]);
+    }
+
+    /// Shows a loop gain (or why there is none) over `f0..f1` in the AC viewer.
+    pub(super) fn finish_loop(&mut self, outcome: Result<AcResult, Vec<String>>, (f0, f1): (f64, f64), mut notes: Vec<String>) {
+        let part = self.loop_part.trim().to_string();
         let mut selected = BTreeSet::new();
         selected.insert("T ループゲイン".to_string());
         // a loop gain that never reaches 1 means the cut is not in the loop: the curves are then meaningless (-300 dB, a phase that
         // wanders to 2000°), so it is said on top in the warning colour, not folded away among the other notes
-        let mut notes = vec![];
         let mut outcome = outcome;
         if let Ok(r) = &mut outcome {
             let peak = r.signal("T ループゲイン").map_or(0.0, |t| t.mag().iter().copied().filter(|v| v.is_finite()).fold(0.0, f64::max));
-            if peak < 1.0 {
+            // (a measurement on the switching circuit says it itself: its range starts higher)
+            if peak < 1.0 && !self.fra_on() {
                 r.warnings.retain(|w| !w.starts_with("ループゲインが 1 を超えません"));
                 notes.push(if peak < 1e-5 {
                     format!("▲ {} はループの途中にありません (ループゲインがほぼ 0)。グラフの値は使えません。帰還の抵抗など、出力から入力へ戻る道にある部品を切ってください", part)
@@ -262,7 +271,7 @@ impl SchEditor {
             Ok(_) if notes.iter().any(|n| n.contains("ループの途中にありません")) => format!("ループゲイン: {} はループの途中にありません", part),
             Ok(r) => {
                 let t = r.signal("T ループゲイン").expect("T");
-                match stability_margins(&r.freq, &t.db(), &t.phase_deg()).filter(|m| m.gain_crossover.is_some()) {
+                match sim_core::loop_margins(&r.freq, &t.db(), &t.phase_deg()).filter(|m| m.gain_crossover.is_some()) {
                     Some(m) => format!("ループゲイン: 0 dB の周波数 {}、位相余裕 {:.0}°", eng(m.gain_crossover.unwrap_or(0.0), "Hz"), m.phase_margin.unwrap_or(0.0)),
                     None => "ループゲイン: 計算範囲に 0 dB の交点がありません (周波数の範囲を変えてみてください)".to_string(),
                 }
@@ -271,12 +280,13 @@ impl SchEditor {
         };
         let (lo, hi) = if f1 > f0 * 1.0001 { (f0, f1) } else { (f0 / 2.0, f0 * 2.0) };
         let ghost = self.ac.as_ref().and_then(|v| v.ghost.clone());
-        self.ac = Some(AcView { outcome, selected, plot: PlotState::log(lo.max(1e-30), hi), ghost, signature: self.signature(), loop_run: true, pz_run: false, psrr_run: false, cmrr_run: false, notes });
+        self.show_ac(AcView { outcome, selected, plot: PlotState::log(lo.max(1e-30), hi), ghost, signature: self.signature(), loop_run: true, pz_run: false, psrr_run: false, cmrr_run: false, notes });
         self.mark_made("ac");
         self.wave_mode = WaveMode::Ac;
     }
 
     pub(super) fn panel_loop(&mut self, ui: &mut egui::Ui) {
+        self.fra_boxes(ui);
         ui.horizontal(|ui| {
             ui.label(i18n::tr("切る部品"));
             ui.add(egui::TextEdit::singleline(&mut self.loop_part).desired_width(44.0).hint_text("R1"))
@@ -299,6 +309,7 @@ impl SchEditor {
                 }
             }
             if self.lit(ui.button(i18n::tr("ループゲインを実行")), "ループゲインを実行").on_hover_text(i18n::tr("帰還ループを切って、電圧と電流の試験信号を1回ずつ入れ、1周したときのゲイン (一巡伝達関数) を求めます。0 dB を横切る所の位相余裕で、安定かどうかが分かります。結果は AC解析と同じボード線図に出ます。周波数範囲・点数は AC解析の欄を共用します")).clicked() {
+                self.last_run = LastRun::Loop;
                 self.run_loop();
             }
         });

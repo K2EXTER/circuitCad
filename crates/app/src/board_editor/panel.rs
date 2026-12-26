@@ -300,6 +300,13 @@ impl BoardEditor {
                 {
                     self.open_creepage();
                 }
+                if crate::widgets::segment_row(ui, &[("ノイズと割れの点検…", None)])[0]
+                    .clone()
+                    .on_hover_text(i18n::tr("動くけれど、あとで困りやすい所を、基板の形だけから探します。速い信号の帰り道 (GND のビア・ベタの切れ目と端)、コネクタの保護の位置、水晶の下の配線、端やネジ穴のそばのセラミックコンデンサ (曲がって割れる)、大きいチップと重い部品 (はんだのひび)。なぜ悪いかと直し方も出ます"))
+                    .clicked()
+                {
+                    self.open_advice();
+                }
                 let open_notes = self.board.notes.iter().filter(|n| !n.resolved).count();
                 if crate::widgets::segment_row(ui, &[("付箋…", None)])[0]
                     .clone()

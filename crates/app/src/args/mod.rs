@@ -108,6 +108,10 @@ fn export_sheet(app: &mut App, a: &Args) {
     if a.has("--report-window") {
         app.open_report();
     }
+    // --report-run  (before --report: the analyses that fit the circuit and are missing, one after another)
+    if a.has("--report-run") {
+        app.run_report_analyses();
+    }
     // --report FILE.html  (the design report of what the other options have run)
     if let Some(path) = a.val("--report") {
         match app.save_report(std::path::Path::new(path)) {

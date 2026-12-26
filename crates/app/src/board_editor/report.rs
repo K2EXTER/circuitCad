@@ -26,6 +26,7 @@ impl BoardEditor {
         }
         add("drc", i18n::tr("基板の点検 (DRC)"), self.report_drc());
         add("order", i18n::tr("発注前のチェック"), self.report_order());
+        add("advice", i18n::tr("ノイズと割れの点検"), self.report_advice());
         if let Some(b) = self.report_heat() {
             add("heat", i18n::tr("基板の熱の地図 (目安)"), b);
         }
@@ -126,6 +127,28 @@ impl BoardEditor {
         part(i18n::tr("承知した例外"), r.waived.iter().map(|(f, why)| escape(&i18n::trf!("{} — 理由: {}", i18n::tr_dyn(&f.message), if why.trim().is_empty() { "—" } else { why }))).collect());
         part(i18n::tr("基板に無い名前 (調べていません)"), r.missing.iter().map(|m| escape(m)).collect());
         Some(Body::from(html).says(Some(n == 0), head))
+    }
+
+    /// What the board may get away with (`advice_ui.rs`), the reason once for each kind.
+    fn report_advice(&mut self) -> Body {
+        let found = self.advice_now().to_vec();
+        if found.is_empty() {
+            let none = i18n::tr("気になる所は見つかりませんでした");
+            return Body::from(paragraph(none)).says(Some(true), none.into());
+        }
+        let head = i18n::trf!("気になる所 {} 件", found.len());
+        let mut kinds: Vec<&str> = found.iter().map(|a| a.kind).collect();
+        kinds.dedup();
+        let rows: Vec<Vec<String>> = kinds
+            .iter()
+            .map(|k| {
+                let of: Vec<&pcb_core::advice::Advice> = found.iter().filter(|a| a.kind == *k).collect();
+                let what: Vec<String> = of.iter().map(|a| escape(&format!("{} ({:.1}, {:.1})", i18n::tr_dyn(&a.what), a.at.x, a.at.y))).collect();
+                vec![escape(i18n::tr(of[0].topic.label())), what.join("<br>"), escape(&i18n::tr_dyn(of[0].why)), escape(&i18n::tr_dyn(of[0].fix))]
+            })
+            .collect();
+        let html = paragraph(i18n::tr("動くけれど、あとで困りやすい所です。発注は止めません。")) + &table(&[i18n::tr("種類"), i18n::tr("どこで"), i18n::tr("なぜ"), i18n::tr("直し方")], &rows);
+        Body::from(html).says(None, head)
     }
 
     /// The checks of the order window, made now.

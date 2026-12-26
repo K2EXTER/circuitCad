@@ -69,6 +69,7 @@ impl SchEditor {
         if let Some(job) = self.job.take() {
             self.status = i18n::trf!("{}を途中で止めました。前の結果はそのままです", i18n::tr(job.what));
         }
+        self.stop_batch();
         self.settle.stop();
         self.supply_plan.stop();
         self.stop_tran_job();

@@ -532,6 +532,7 @@ pub struct BoardEditor {
     pub noise: noiseview::NoiseView,
     /// The "沿面距離" window (`creepage.rs`).
     pub creep: creepage::CreepView,
+    pub advice: advice_ui::AdviceView,
     /// The impedance (Ω) last asked for in a net window.
     z_target: f64,
     /// The net a via is placed for with the Via tool: `None` = the net of what is under the pointer (a pad, a track, a pour).
@@ -699,6 +700,7 @@ impl Default for BoardEditor {
             thermal: Default::default(),
             noise: Default::default(),
             creep: Default::default(),
+            advice: Default::default(),
             z_target: 50.0,
             via_net: None,
             last_export_dir: None,
@@ -762,6 +764,7 @@ mod fieldview;
 mod report;
 mod thermalmap;
 mod noiseview;
+mod advice_ui;
 mod creepage;
 mod file;
 mod actions;

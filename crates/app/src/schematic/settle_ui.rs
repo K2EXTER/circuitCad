@@ -8,7 +8,7 @@ use std::sync::Arc;
 pub(crate) struct SettleUi {
     /// The part that is the load; empty: found from the circuit.
     load: String,
-    tstep: String,
+    pub(super) tstep: String,
     limit: String,
     /// The currents of the curve; empty: a tenth of the load to all of it.
     amps: String,
@@ -23,7 +23,7 @@ pub(crate) struct SettleUi {
     plot: PlotState,
     pub(super) open: bool,
     /// The run on another thread, to stop it.
-    watch: Option<Arc<sim_core::TranWatch>>,
+    pub(super) watch: Option<Arc<sim_core::TranWatch>>,
 }
 
 impl Default for SettleUi {
@@ -145,7 +145,7 @@ impl SchEditor {
         }
     }
 
-    fn settle_settings(&self) -> Result<SettleSettings, String> {
+    pub(super) fn settle_settings(&self) -> Result<SettleSettings, String> {
         let num = |t: &str, what: &str, eg: &str| parse_value(t).filter(|v| *v > 0.0).ok_or_else(|| format!("{what}を、0 より大きい数で入れてください (例: {eg})"));
         Ok(SettleSettings {
             tstep: num(&self.settle.tstep, "刻み", "50n")?,

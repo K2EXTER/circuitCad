@@ -42,7 +42,8 @@ impl Sections {
 
     /// A section made of the results `runs` (the first one's conditions are written under the title).
     fn add(&mut self, key: &'static str, title: &str, body: Option<Body>, runs: &[&str]) {
-        let Some(body) = body.filter(|b| !b.html.is_empty()) else { return };
+        // (a result with no mark is of a file that was open before)
+        let Some(body) = body.filter(|b| !b.html.is_empty() && runs.iter().all(|r| self.made.contains_key(r) || *r == "curve" || *r == "settle")) else { return };
         let mut s = body.section(key, title);
         s.stale = runs.iter().any(|r| self.old(r));
         if key != "measured" {
@@ -107,14 +108,21 @@ impl SchEditor {
         out.add("requirements", i18n::tr("設計の要件と理由"), self.report_requirements(), &[]);
         out.add("dc", i18n::tr("DC動作点"), self.report_dc(), &["dc"]);
         out.add("tran", i18n::tr("過渡解析"), self.report_tran(), &["tran"]);
-        let (key, title) = self.ac.as_ref().map_or(("ac", "AC解析"), |v| match (v.loop_run, v.pz_run, v.psrr_run, v.cmrr_run) {
-            (true, ..) => ("loopgain", "ループゲイン (帰還の安定性)"),
-            (_, true, ..) => ("polezero", "極と零 (伝達関数)"),
-            (_, _, true, _) => ("psrr", "電源除去比 (PSRR)"),
-            (.., true) => ("cmrr", "同相除去比 (CMRR)"),
-            _ => ("ac", "AC解析"),
-        });
-        out.add(key, i18n::tr(title), self.report_ac(), &["ac"]);
+        // the analyses of the AC viewer: the one it shows, and the ones it showed before
+        let title = |key: &str| match key {
+            "loopgain" => "ループゲイン (帰還の安定性)",
+            "polezero" => "極と零 (伝達関数)",
+            "psrr" => "電源除去比 (PSRR)",
+            "cmrr" => "同相除去比 (CMRR)",
+            _ => "AC解析",
+        };
+        for (key, (v, m)) in &self.ac_kept {
+            out.made.insert(key, m.clone());
+            out.add(key, i18n::tr(title(key)), self.report_ac(v), &[key]);
+        }
+        if let Some(v) = &self.ac {
+            out.add(v.kind(), i18n::tr(title(v.kind())), self.report_ac(v), &["ac"]);
+        }
         out.add("settle", i18n::tr("電源の効率と損失"), self.settle.report(), &["settle", "curve"]);
         out.add("supplyplan", i18n::tr("電源の検証プラン"), self.report_plan(), &["supplyplan"]);
         out.add("soa", i18n::tr("安全動作領域 (SOA)"), self.report_soa(), &["soa"]);
@@ -160,9 +168,10 @@ impl SchEditor {
         if self.sch.components.is_empty() {
             return vec![];
         }
+        let now = self.circuit_key();
         // (the spec table and the model's assumptions are not runs; looking for a fault is for a circuit that is broken)
         let kept = |k: &str| !matches!(k, "spec" | "coverage" | "diagnose" | "valuefit");
-        panel::analysis_sections().iter().filter(|(k, ..)| kept(k) && !self.analysis_has_result(k)).map(|(_, t, _)| i18n::tr(t).split(" (").next().unwrap_or_default()).collect()
+        panel::analysis_sections().iter().filter(|(k, ..)| kept(k) && self.run_state(k, now) == batch::RunState::Missing).map(|(_, t, _)| i18n::tr(t).split(" (").next().unwrap_or_default()).collect()
     }
 
     /// Why the analysis shown in the viewer as `mode` did not come out.
@@ -298,7 +307,12 @@ impl SchEditor {
     }
 
     pub(super) fn spec_inputs(&self) -> SpecInputs<'_> {
-        SpecInputs { dc: self.dc.as_ref().and_then(|v| v.outcome.as_ref().ok()), tran: self.tran.as_ref().and_then(|v| v.outcome.as_ref().ok()), ac: self.ac.as_ref().and_then(|v| v.outcome.as_ref().ok()) }
+        let mine = |key: &str| self.made.contains_key(key);
+        SpecInputs {
+            dc: self.dc.as_ref().and_then(|v| v.outcome.as_ref().ok()),
+            tran: self.tran.as_ref().filter(|_| mine("tran")).and_then(|v| v.outcome.as_ref().ok()),
+            ac: self.ac.as_ref().filter(|_| mine("ac")).and_then(|v| v.outcome.as_ref().ok()),
+        }
     }
 
     fn report_dc(&self) -> Option<Body> {
@@ -342,8 +356,7 @@ impl SchEditor {
         Some(Body::from(html).says(says.0, says.1))
     }
 
-    fn report_ac(&self) -> Option<Body> {
-        let v = self.ac.as_ref()?;
+    fn report_ac(&self, v: &AcView) -> Option<Body> {
         let r = match &v.outcome {
             Ok(r) => r,
             Err(e) => return Some(Body::failed(e)),

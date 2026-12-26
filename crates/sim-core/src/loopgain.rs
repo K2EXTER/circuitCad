@@ -87,7 +87,7 @@ fn t_at(freq: &[f64], t: &[C64], f: f64) -> Option<C64> {
 }
 
 /// The crossover points and the point nearest to -1 of a loop gain `t` sampled at `freq` (the same crossings as
-/// `measure::stability_margins`, so the Bode table and the Nyquist and Nichols charts agree).
+/// `measure::loop_margins`, so the Bode table and the Nyquist and Nichols charts agree).
 pub fn stability_marks(freq: &[f64], t: &[C64]) -> StabilityMarks {
     let mut out = StabilityMarks::default();
     if freq.len() < 2 || freq.len() != t.len() {
@@ -95,7 +95,7 @@ pub fn stability_marks(freq: &[f64], t: &[C64]) -> StabilityMarks {
     }
     let db: Vec<f64> = t.iter().map(|t| 20.0 * t.abs().max(1e-15).log10()).collect();
     let ph = phase_deg_of(t);
-    if let Some(m) = crate::measure::stability_margins(freq, &db, &ph) {
+    if let Some(m) = crate::measure::loop_margins(freq, &db, &ph) {
         out.gain_cross = m.gain_crossover.and_then(|f| Some((f, t_at(freq, t, f)?)));
         out.phase_cross = m.phase_crossover.and_then(|f| Some((f, t_at(freq, t, f)?)));
     }
@@ -120,7 +120,7 @@ pub fn nyquist_squeeze(t: C64) -> C64 {
 }
 
 /// Phase in degrees of a sampled complex response, continuous along the sweep and starting in (-180, 180].
-fn phase_deg_of(t: &[C64]) -> Vec<f64> {
+pub(crate) fn phase_deg_of(t: &[C64]) -> Vec<f64> {
     let mut out: Vec<f64> = Vec::with_capacity(t.len());
     for t in t {
         let mut p = t.arg_deg();

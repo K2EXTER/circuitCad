@@ -110,11 +110,39 @@ fn cross_at(freq: &[f64], v: &[f64], y: &[f64], i: usize, level: f64) -> (f64, f
 /// unwrapped phase. The response is taken as the gain once around the (broken) feedback loop,
 /// so stability needs the phase to stay above -180 degrees where the gain reaches 0 dB.
 pub fn stability_margins(freq: &[f64], db: &[f64], phase_deg: &[f64]) -> Option<Margins> {
+    margins_from(freq, db, phase_deg, (phase_deg.first()? / 180.0).round())
+}
+
+/// The name the loop gain has among the signals of an AC result: its sign is known (`loop_margins`).
+pub const LOOP_SIGNAL: &str = "T ループゲイン";
+
+/// The margins of a loop gain measured by injection (`loop_gain`, `fra`): the sign is part of the measurement, so a phase that starts
+/// at -150 degrees (a compensator with a pole at 0 behind an output filter) is that, not an inverting path.
+pub fn loop_margins(freq: &[f64], db: &[f64], phase_deg: &[f64]) -> Option<Margins> {
+    // which turn the phase is on is told where it matters, at the crossover: +175 degrees there is -185, past the edge
+    let n = freq.len().min(db.len()).min(phase_deg.len());
+    let at = (0..n.saturating_sub(1)).find(|&i| db[i] >= 0.0 && db[i + 1] < 0.0).map_or(0, |i| i + 1);
+    let turns = ((phase_deg.get(at)? + 90.0) / 360.0).round();
+    let mut m = margins_from(freq, db, phase_deg, 2.0 * turns)?;
+    // the phase of a supply can dip under -180 degrees at the output filter while the gain is still high, and come back: with the phase
+    // above it at the crossover the loop is stable, and the margin that counts is the next time
+    if at > 0 && m.phase_margin.is_some_and(|p| p > 0.0) && m.gain_margin.is_some_and(|g| g < 0.0) {
+        let rest = margins_from(&freq[at..], &db[at..], &phase_deg[at..], 2.0 * turns);
+        (m.phase_crossover, m.gain_margin) = rest.map_or((None, None), |r| (r.phase_crossover, r.gain_margin));
+    }
+    Some(m)
+}
+
+/// `loop_margins` for the loop gain, `stability_margins` for any other signal of an AC result.
+pub fn margins_of(name: &str, freq: &[f64], db: &[f64], phase_deg: &[f64]) -> Option<Margins> {
+    if name == LOOP_SIGNAL { loop_margins(freq, db, phase_deg) } else { stability_margins(freq, db, phase_deg) }
+}
+
+fn margins_from(freq: &[f64], db: &[f64], phase_deg: &[f64], k: f64) -> Option<Margins> {
     let n = freq.len();
     if n < 2 || db.len() != n || phase_deg.len() != n || freq.iter().any(|f| *f <= 0.0) {
         return None;
     }
-    let k = (phase_deg[0] / 180.0).round();
     let ph: Vec<f64> = phase_deg.iter().map(|p| p - 180.0 * k).collect();
     let mut m = Margins { gain_crossover: None, phase_margin: None, phase_crossover: None, gain_margin: None, inverted: k as i64 % 2 != 0 };
     // a loop gain starts clearly above 0 dB; a flat 0 dB trace (an input source, say) is noise around the line, not a crossover
