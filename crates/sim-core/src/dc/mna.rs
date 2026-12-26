@@ -200,11 +200,12 @@ impl Compiled {
         for e in &self.ce {
             match e {
                 Ce::R { a, b, g, .. } => m.g(*a, *b, *g),
-                Ce::C { a, b, c, idx, .. } => {
+                Ce::C { a, b, c, idx, held, .. } => {
                     // open circuit at DC; companion model (conductance + history current) in transient
                     if let Some(d) = &ctx.dynamic {
-                        let geq = if d.trap { 2.0 * c / d.h } else { c / d.h };
-                        let hist = geq * d.cap_v[*idx] + if d.trap { d.cap_i[*idx] } else { 0.0 };
+                        let trap = d.trap && !held;
+                        let geq = if trap { 2.0 * c / d.h } else { c / d.h };
+                        let hist = geq * d.cap_v[*idx] + if trap { d.cap_i[*idx] } else { 0.0 };
                         m.g(*a, *b, geq);
                         m.current(*a, *b, -hist);
                     }

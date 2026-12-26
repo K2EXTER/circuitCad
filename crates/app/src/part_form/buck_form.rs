@@ -63,7 +63,7 @@ pub struct BuckInput {
     pub ovp: String,
     /// "Vout Cout bandwidth [phase margin]" of the data sheet's loop figure.
     pub loop_point: String,
-    /// "gm gcs offset slope qg": not in a data sheet.
+    /// "gm gcs offset slope qg [q_sw t_sw]": not in a data sheet.
     pub internal: String,
     pub from_figures: String,
     pub result: Option<Result<Fitted, String>>,
@@ -99,7 +99,7 @@ impl BuckInput {
             tmin: join(&[s.ton_min, s.toff_min]),
             ovp: s.ovp.map(|o| fit::num::g(o, 6)).unwrap_or_default(),
             loop_point: join(&lp),
-            internal: join(&[s.gm, s.gcs, s.comp_offset, s.slope, s.qg]),
+            internal: join(&[s.gm, s.gcs, s.comp_offset, s.slope, s.qg, s.q_sw, s.t_sw]),
             from_figures: s.from_figures.clone(),
             ..Default::default()
         }
@@ -138,10 +138,11 @@ impl BuckInput {
             _ => return Err("ループの図は「5 44u 49.4k 57」(出力 [V]・実効の出力容量 [F]・帯域 [Hz]・位相余裕 [度]、位相余裕は無くても可) で入れてください".into()),
         };
         let internal = numbers("内部の値", &self.internal)?;
-        let [gm, gcs, comp_offset, slope, qg] = match internal.as_slice() {
-            [a, b, c, d] => [*a, *b, *c, *d, 5e-9],
-            [a, b, c, d, e] => [*a, *b, *c, *d, *e],
-            _ => return Err("内部の値は「300u 4 0.5 1.5 5n」(誤差アンプの gm・電流の指令 A/V・COMP のオフセット V・スロープ補償 A・ゲートの電荷 C、最後は無くても可) で入れてください".into()),
+        let [gm, gcs, comp_offset, slope, qg, q_sw, t_sw] = match internal.as_slice() {
+            [a, b, c, d] => [*a, *b, *c, *d, 5e-9, 0.0, 0.0],
+            [a, b, c, d, e] => [*a, *b, *c, *d, *e, 0.0, 0.0],
+            [a, b, c, d, e, q, t] => [*a, *b, *c, *d, *e, *q, *t],
+            _ => return Err("内部の値は「300u 4 0.5 1.5 5n 8n 11n」(誤差アンプの gm・電流の指令 A/V・COMP のオフセット V・スロープ補償 A・ゲートの電荷 C・切り替わりの損失の電荷 C と時間 s。最後の 3 つか 2 つは無くても可) で入れてください".into()),
         };
         let opt = |label: &str, t: &str| -> Result<Option<f64>, String> { if t.trim().is_empty() { Ok(None) } else { value(label, t).map(Some) } };
         let iss = opt("SS ピンの電流", &self.iss)?;
@@ -158,7 +159,7 @@ impl BuckInput {
             "fsw": {"rt": rt, "open": open, "open_above": open_above, "short": short, "short_below": short_below},
             "ton_min": ton_min, "toff_min": toff_min,
             "ovp": opt("OVP", &self.ovp)?,
-            "gm": gm, "gcs": gcs, "comp_offset": comp_offset, "slope": slope, "qg": qg,
+            "gm": gm, "gcs": gcs, "comp_offset": comp_offset, "slope": slope, "qg": qg, "q_sw": q_sw, "t_sw": t_sw,
             "loop_point": {"vout": lvout, "cout": lcout, "bw": lbw, "pm": lpm},
         });
         let s: fit::BuckSpec = serde_json::from_value(json).map_err(|e| e.to_string())?;
@@ -274,7 +275,7 @@ impl PartForm {
             changed |= row(ui, "最小オン・オフ時間 [s]", "tON_MIN と tOFF_MIN", &mut b.tmin, "70n 140n", 110.0);
             changed |= row(ui, "OVP (基準の何倍)", "出力の過電圧で上側を止める FB の割合 (115 % なら 1.15)。空なら無し", &mut b.ovp, "1.15", 60.0);
             changed |= row(ui, "ループの図: Vout Cout 帯域 位相余裕", "データシートのループの図の条件と、そこに書かれた帯域 [Hz] と位相余裕 [度]", &mut b.loop_point, "5 44u 49.4k 57", 160.0);
-            changed |= row(ui, "内部の値 (仮): gm gcs オフセット スロープ Qg", "データシートに無い値。誤差アンプの gm [A/V]・COMP 1 V あたりの電流の指令 [A/V]・COMP のオフセット [V]・1 周期のスロープ補償 [A]・上側のゲートの電荷 [C]", &mut b.internal, "300u 4 0.5 1.5 5n", 160.0);
+            changed |= row(ui, "内部の値 (仮): gm gcs オフセット スロープ Qg 損失", "データシートに無い値。誤差アンプの gm [A/V]・COMP 1 V あたりの電流の指令 [A/V]・COMP のオフセット [V]・1 周期のスロープ補償 [A]・上側のゲートの電荷 [C]・切り替わりの損失 (1 周期に 入力電圧 × (電荷 [C] + 時間 [s] × スイッチの電流)。データシートの効率のグラフに合わせる)", &mut b.internal, "300u 4 0.5 1.5 5n 8n 11n", 160.0);
         });
         if changed {
             b.from_figures.clear();

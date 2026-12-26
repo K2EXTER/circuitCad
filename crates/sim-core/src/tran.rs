@@ -962,7 +962,8 @@ impl TranRun {
             let (cap_v, cap_i, ind_i, ind_v) = (&mut self.cap_v, &mut self.cap_i, &mut self.ind_i, &mut self.ind_v);
             for e in &cm.ce {
                 match e {
-                    Ce::C { a, b, c, idx, .. } => {
+                    Ce::C { a, b, c, idx, held, .. } => {
+                        let trap = trap && !held;
                         let vn = v(&att.x, *a) - v(&att.x, *b);
                         let geq = if trap { 2.0 * c / h } else { c / h };
                         cap_i[*idx] = geq * (vn - cap_v[*idx]) - if trap { cap_i[*idx] } else { 0.0 };
@@ -1137,5 +1138,24 @@ mod tests {
         assert!(seen["Dsmall"] > 5.0, "{seen:?}");
         assert!((seen["Dbig"] - 1e-3).abs() < 2e-4, "{seen:?}");
         assert_eq!(seen["C1"], LTE_ABS_V, "{seen:?}");
+    }
+
+    /// A capacitor straight across a source: C·dv/dt and nothing else. The current of the jump at the start used to alternate there
+    /// for good (the trapezoidal rule), hundreds of amperes that also showed in the source's current.
+    #[test]
+    fn a_capacitor_across_a_source_carries_only_what_the_source_changes() {
+        let mut c = Circuit::new();
+        let (a, b) = (c.node("a"), c.node("b"));
+        c.add(Element::vdc("V1", a, 0, 12.0));
+        c.add(Element::VSource { name: "V2".into(), p: b, n: a, wave: crate::Waveform::Sin { vo: 0.0, va: 1.0, freq: 1e3, td: 0.0, theta: 0.0, phase: 0.0 }, ac: None });
+        c.add(Element::Capacitor { name: "C1".into(), a, b: 0, c: 10e-6 });
+        c.add(Element::Capacitor { name: "C2".into(), a: b, b: 0, c: 1e-6 });
+        c.add(Element::Resistor { name: "R1".into(), a, b: 0, r: 12.0 });
+        let r = transient(&c, &TranSettings { tstop: 2e-3, tstep: 2e-6, uic: true }).unwrap();
+        let late = |n: &str| r.time.iter().zip(&r.signal(n).unwrap().values).filter(|(t, _)| **t > 1e-3).map(|(t, v)| (*t, *v)).collect::<Vec<_>>();
+        assert!(late("I(C1)").iter().all(|(_, i)| i.abs() < 1e-6));
+        // 2 pi f C V cos: 6.28 mA at the peak, half a step behind
+        let w = 2.0 * std::f64::consts::PI * 1e3;
+        assert!(late("I(C2)").iter().all(|(t, i)| (i - w * 1e-6 * (w * t).cos()).abs() < 1e-4));
     }
 }

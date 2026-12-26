@@ -4354,7 +4354,7 @@ fn write_buck_lm2596_example() {
     label(&mut s, d1, "K", "SW");
     label(&mut s, d1, "A", "GND");
     let l1 = s.add(Kind::Inductor, (75, 0), 0);
-    s.components[l1].value = "33u".into();
+    s.components[l1].value = "33u DCR=0.04".into();
     label(&mut s, l1, "1", "SW");
     label(&mut s, l1, "2", "OUT");
     let cout = s.add(Kind::Capacitor, (95, 0), 1);

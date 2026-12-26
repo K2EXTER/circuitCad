@@ -105,7 +105,10 @@ impl Catalog {
                 }
             });
             ui.horizontal(|ui| {
+                // (egui has it in debug builds only)
+                #[cfg(debug_assertions)]
                 let mut dbg = ctx.debug_on_hover();
+                #[cfg(debug_assertions)]
                 if ui.checkbox(&mut dbg, "枠を見る").on_hover_text("マウスの下のウィジェットの枠・大きさ・作られた場所を出します (egui の debug_on_hover)").changed() {
                     ctx.set_debug_on_hover(dbg);
                 }

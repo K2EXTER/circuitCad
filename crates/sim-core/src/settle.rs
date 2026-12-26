@@ -234,8 +234,6 @@ struct Follower<'a> {
     block: f64,
     /// The last point of the stretch before: the next one starts with it.
     tail: Option<(f64, Vec<f64>)>,
-    /// The sources with an ideal capacitor straight across them, with their node (see `mend`).
-    bridged: Vec<(String, usize)>,
 }
 
 /// The fewest periods in a block: one of the mains, a dozen of a converter's.
@@ -274,21 +272,7 @@ impl<'a> Follower<'a> {
         let supply = c.elements.iter().filter_map(|e| if let Element::VSource { wave, name, .. } = e { (!name.contains('.')).then(|| wave.dc_value().abs()) } else { None }).fold(0.0, f64::max);
         let fixed = source_period(c);
         let block = fixed.map_or(200.0 * s.tstep, |p| 3.0 * p);
-        let held: Vec<(String, usize)> = c
-            .elements
-            .iter()
-            .filter_map(|e| match e {
-                Element::VSource { name, p, n: 0, .. } if *p != 0 => Some((name.clone(), *p)),
-                _ => None,
-            })
-            .collect();
-        let bridged = held
-            .iter()
-            .filter(|(_, p)| held.iter().filter(|h| h.1 == *p).count() == 1)
-            .filter(|(_, p)| c.elements.iter().any(|e| matches!(e, Element::Capacitor { a, b, .. } if (*a, *b) == (*p, 0) || (*a, *b) == (0, *p))))
-            .cloned()
-            .collect();
-        let mut f = Self { c, s, run, watched, clocks, fixed, beat: fixed.map(Beat::Regular), supply, block, tail: None, bridged };
+        let mut f = Self { c, s, run, watched, clocks, fixed, beat: fixed.map(Beat::Regular), supply, block, tail: None };
         let start = f.run.drain();
         f.keep_tail(&start);
         Ok(f)
@@ -320,7 +304,6 @@ impl<'a> Follower<'a> {
         self.run.extend(end + span);
         self.run.advance_to(end)?;
         let mut w = self.run.drain();
-        self.mend(&mut w);
         let tail = self.tail.take();
         self.keep_tail(&w);
         if let Some((t, x)) = tail {
@@ -333,33 +316,6 @@ impl<'a> Follower<'a> {
     fn keep_tail(&mut self, w: &TranResult) {
         if let Some(t) = w.time.last() {
             self.tail = Some((*t, w.signals.iter().map(|s| s.values.last().copied().unwrap_or(0.0)).collect()));
-        }
-    }
-
-    /// The current of an ideal capacitor straight across an ideal source is C·dv/dt of a voltage that cannot move: nothing. The
-    /// trapezoid rule leaves the current of the first instant alternating there for good, hundreds of amperes that also show in the
-    /// source. The capacitor gets its zero, the source what the rest of the circuit takes.
-    fn mend(&self, w: &mut TranResult) {
-        for (source, node) in &self.bridged {
-            let mut sum = vec![0.0; w.time.len()];
-            for e in self.c.elements.iter().filter(|e| e.name() != source) {
-                let Some(k) = w.signals.iter().position(|s| s.name.strip_prefix("I(").and_then(|x| x.strip_suffix(')')) == Some(e.name())) else { continue };
-                if let Element::Capacitor { a, b, .. } = e
-                    && a + b == *node
-                    && a * b == 0
-                {
-                    w.signals[k].values.fill(0.0);
-                    continue;
-                }
-                terminals_of(e, 1.0, |n, sign| {
-                    if n == *node {
-                        sum.iter_mut().zip(&w.signals[k].values).for_each(|(s, x)| *s += sign * x);
-                    }
-                });
-            }
-            if let Some(s) = w.signals.iter_mut().find(|s| s.name == format!("I({source})")) {
-                s.values = sum;
-            }
         }
     }
 

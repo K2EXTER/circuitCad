@@ -115,6 +115,23 @@ pub struct BuckSpec {
     /// 5 V): not in the data sheet.
     #[serde(default = "default_qg")]
     pub qg: f64,
+    /// The switching losses, set so that the efficiency comes out as the data sheet's curves show it: per cycle VIN times `q_sw` (C:
+    /// the other gates, the switching node's capacitance) and VIN times the switch's mean current while on times `t_sw` (s: the two
+    /// edges).
+    #[serde(default)]
+    pub q_sw: f64,
+    #[serde(default)]
+    pub t_sw: f64,
+}
+
+/// The latch of the high side: a set or a reset drives `q` to 1 or 0; without either it settles to the nearer of the two (a set that
+/// came only half way, a command hovering at the edge of the pulse skipping, would otherwise leave the switch half on for the cycle). Not at time 0:
+/// two stable states would keep the operating point from converging.
+pub(super) const LATCH: &str = "Bq1 gnd q I=1m*(V(set,gnd)*(1-V(rst,gnd))*(1-V(q,gnd))-V(rst,gnd)*V(q,gnd)+limit(time*1e9,0,1)*(1-V(set,gnd))*(1-V(rst,gnd))*(step(V(q,gnd)-0.5,0.1)-V(q,gnd)))";
+
+/// The switch's mean current while it is on, over the last few cycles, as the voltage of `ih`: `i` is the current's name.
+pub(super) fn mean_on_current(i: &str, fsw_khz: f64) -> [String; 3] {
+    [format!("Bih gnd ih I=1m*V(q,gnd)*(I({i})-V(ih,gnd))"), format!("Cih ih gnd {}", g(3e-6 / fsw_khz, 4)), "Rih ih gnd 1G".into()]
 }
 
 fn default_qg() -> f64 {
@@ -205,11 +222,23 @@ pub fn buck_model(p: &BuckSpec) -> String {
     l.extend([
         "Bvcc vc0 gnd V=limit(V(vin,gnd)-0.2,0,5)".into(),
         "Vvcc vc0 vcc DC 0".into(),
-        "Bvm vin gnd I=I(Vvcc)".into(),
+        if p.q_sw > 0.0 || p.t_sw > 0.0 {
+            format!("Bvm vin gnd I=I(Vvcc)*(1+V(on,gnd)*({}+{}*V(ih,gnd))/{})", g(p.q_sw, 6), g(p.t_sw, 6), g(p.qg, 6))
+        } else {
+            "Bvm vin gnd I=I(Vvcc)".into()
+        },
         "Dbst vcc bst DBST".into(),
         "Rbst bst sw 1Meg".into(),
         "Bbok bok gnd V=step(V(bst,sw)-2.5,0.2)".into(),
     ]);
+    if p.q_sw > 0.0 || p.t_sw > 0.0 {
+        l.push(format!(
+            "* switching losses, taken from VIN with each recharge of the bootstrap capacitor: {} nC and {} ns times the switch's current (V(ih): its mean while on) a cycle, set from the data sheet's efficiency",
+            g(p.q_sw * 1e9, 3),
+            g(p.t_sw * 1e9, 3)
+        ));
+        l.extend(mean_on_current("Vhs", p.fsw.open));
+    }
     l.push(format!(
         "* the high side's gate ({} nC at 4.4 V): the driver joins it to BST (on) or to SW (off) through 2 Ohm; without a bootstrap capacitor BST does not ride up with SW and the gate cannot hold the switch on",
         g(p.qg * 1e9, 3)
@@ -309,7 +338,9 @@ pub fn buck_model(p: &BuckSpec) -> String {
         g(ipk_min, 4),
         g(p.ihs_limit, 4)
     ));
-    l.push(format!("Bic ic gnd V=limit((V(comp,gnd)-{})*{},{},{})", g(p.comp_offset, 6), g(p.gcs, 6), g(ipk_min, 6), g(p.ihs_limit, 6)));
+    l.push(format!("Bic ic gnd V=limit((V(comp,gnd)-{})*{},0,{})", g(p.comp_offset, 6), g(p.gcs, 6), g(p.ihs_limit, 6)));
+    // (the least peak is of the current itself, without the slope compensation: it sets where the skipping of cycles begins)
+    let least = if ipk_min > 0.0 { format!("*step(I(Vhs)-{},0.01)", g(ipk_min, 6)) } else { String::new() };
     let tb = format!("max({}*V(fs,gnd)*1e3,0.03)", g(p.ton_min, 6));
     let dmax = format!("(1-{}*V(fs,gnd)*1e3)", g(p.toff_min, 6));
     let mut gate = "V(on,gnd)*V(bok,gnd)".to_string();
@@ -333,10 +364,10 @@ pub fn buck_model(p: &BuckSpec) -> String {
     ));
     l.push(format!("Bset set gnd V=(1-step(V(r,gnd)-{tb},0.002))*{gate}"));
     l.push(format!(
-        "Brst rst gnd V=max(step(I(Vhs)+{}*V(r,gnd)-V(ic,gnd),0.01)*step(V(r,gnd)-{tb},0.01),max(step(V(r,gnd)-{dmax},0.01),1-V(on,gnd)*V(bok,gnd)))",
+        "Brst rst gnd V=max(step(I(Vhs)+{}*V(r,gnd)-V(ic,gnd),0.01){least}*step(V(r,gnd)-{tb},0.01),max(step(V(r,gnd)-{dmax},0.01),1-V(on,gnd)*V(bok,gnd)))",
         g(p.slope, 6)
     ));
-    l.push("Bq1 gnd q I=1m*(V(set,gnd)*(1-V(rst,gnd))*(1-V(q,gnd))-V(rst,gnd)*V(q,gnd))".into());
+    l.push(LATCH.into());
     l.extend(["Cq q gnd 20p".into(), "Rq q gnd 1G".into()]);
     // the low side
     if p.catch_diode {
@@ -355,14 +386,15 @@ pub fn buck_model(p: &BuckSpec) -> String {
     }
     let lg = if p.ipeak_min.is_some() {
         l.push("* the low side: on while the high side is off, until its current reverses (armed again by the high side)".into());
-        l.push("Bzc gnd zc I=1m*(V(q,gnd)*(1-V(zc,gnd))-(1-V(q,gnd))*step(-I(Vls)-0.02,0.01)*V(zc,gnd))".into());
+        l.push("Bzc gnd zc I=1m*(V(q,gnd)*(1-V(zc,gnd))-(1-V(q,gnd))*step(-I(Vls)-0.02,0.01)*V(zc,gnd)+limit(time*1e9,0,1)*(1-V(q,gnd))*(1-step(-I(Vls)-0.02,0.01))*(step(V(zc,gnd)-0.5,0.1)-V(zc,gnd)))".into());
         l.extend(["Czc zc gnd 20p".into(), "Rzc zc gnd 1G".into()]);
         "V(on,gnd)*(1-V(q,gnd))*V(zc,gnd)"
     } else {
         l.push("* the low side: on while the high side is off (forced continuous conduction)".into());
         "V(on,gnd)*(1-V(q,gnd))"
     };
-    l.push(format!("Blg lg gnd V={lg}"));
+    l.push("* (its gate waits for the high side's: no current straight through the two)".into());
+    l.push(format!("Blg lg gnd V={lg}*(1-step(V(gate,sw)-2,0.1))"));
     l.push(format!("* the switches ({} and {}) with their body diodes; Vhs and Vls carry the inductor's current", super::reference::ohm_text(p.rds_hs), super::reference::ohm_text(p.rds_ls)));
     l.extend([
         "Vhs vin hsi DC 0".into(),
@@ -438,9 +470,18 @@ pub fn buck_limits(p: &BuckSpec) -> Vec<String> {
     };
     v.push(format!("{mode}。"));
     v.push(format!("上側のスイッチのゲートの電荷 ({} nC、データシートに無いので仮の値) を入るたびに BST から取り、内部の 5 V を通して VIN から補います。", g(p.qg * 1e9, 3)));
+    let losses = p.q_sw > 0.0 || p.t_sw > 0.0;
+    if losses {
+        v.push(format!(
+            "切り替わりの損失は、1 周期ごとに 入力電圧 × ({} nC + {} ns × スイッチの電流) を VIN から取る形で入れてあります。データシートの効率のグラフに合うように決めた値です。波形の縁の形は、この損失には合わせていません。",
+            g(p.q_sw * 1e9, 3),
+            g(p.t_sw * 1e9, 3)
+        ));
+    }
     v.push(format!(
-        "扱わないもの: スイッチの切り替わりの時間と切り替え損失、{}周波数の拡散 (spread spectrum)、最小オン時間・オフ時間での周波数の折り返し (その代わり、そこでデューティが止まります)、過熱保護、出力の短絡でのヒカップ、温度による変化。",
-        if p.catch_diode { "" } else { "下側のゲートを動かす電流、デッドタイム、" }
+        "扱わないもの: スイッチの切り替わりの時間{}、{}周波数の拡散 (spread spectrum)、最小オン時間・オフ時間での周波数の折り返し (その代わり、そこでデューティが止まります)、過熱保護、出力の短絡でのヒカップ、温度による変化。",
+        if losses { "" } else { "と切り替え損失" },
+        if p.catch_diode { "" } else { "デッドタイム、" }
     ));
     v.push("BST と SW の間に 0.1 µF のコンデンサを付けないと、上側のスイッチが入らず出力が出ません (実物と同じ)。".into());
     if p.catch_diode {
@@ -475,6 +516,9 @@ pub fn check_buck(p: &BuckSpec) -> Result<(), String> {
         if !(v.is_finite() && v > 0.0) {
             return Err(format!("{what}は 0 より大きい数にしてください"));
         }
+    }
+    if !(p.q_sw >= 0.0 && p.t_sw >= 0.0 && p.qg > 0.0) {
+        return Err("ゲートの電荷は 0 より大きく、切り替わりの損失の電荷と時間は 0 以上にしてください".into());
     }
     if p.uvlo[1] >= p.uvlo[0] {
         return Err("UVLO は「立ち上がり 立ち下がり」の順で、立ち下がりを低くしてください".into());

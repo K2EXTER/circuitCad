@@ -62,6 +62,10 @@ pub struct BuckVmSpec {
     pub gm: f64,
     pub vramp: f64,
     pub loop_point: VmLoop,
+    /// The switching losses: each cycle takes VIN times the switch's mean current while on times this time (s), set so that the
+    /// efficiency comes out as the data sheet's curves show it.
+    #[serde(default)]
+    pub t_sw: f64,
 }
 
 /// (re, im)
@@ -176,8 +180,13 @@ pub fn buck_vm_model(p: &BuckVmSpec) -> String {
         g(p.vramp, 6),
         g(p.icl, 6)
     ));
-    l.push("Bq1 gnd q I=1m*(V(set,gnd)*(1-V(rst,gnd))*(1-V(q,gnd))-V(rst,gnd)*V(q,gnd))".into());
+    l.push(super::buck::LATCH.into());
     l.extend(["Cq q gnd 20p".into(), "Rq q gnd 1G".into()]);
+    if p.t_sw > 0.0 {
+        l.push(format!("* switching losses, taken from VIN: {} ns times the switch's current (V(ih): its mean while on) a cycle, none at 100 % duty; set from the data sheet's efficiency", g(p.t_sw * 1e9, 3)));
+        l.extend(super::buck::mean_on_current("Vsw", p.fsw));
+        l.push(format!("Bsl vin gnd I={}*V(ih,gnd)*V(on,gnd)*(1-step(V(comp,gnd)-{},0.02))", g(p.t_sw * p.fsw * 1e3, 6), g(p.vramp, 6)));
+    }
     let [[i1, v1], [i2, v2]] = p.vsat;
     l.push(format!(
         "* the Darlington switch: a diode's drop and {} in series ({} V at {} A, {} V at {} A); the catch diode is outside",
@@ -242,7 +251,10 @@ pub fn buck_vm_limits(p: &BuckVmSpec) -> Vec<String> {
         g(p.on_off.threshold, 3),
         g(p.i_stby * 1e6, 3)
     ));
-    v.push("扱わないもの: スイッチの切り替わりの時間と切り替え損失、ベースを動かす電流、電流制限が続いたときに周波数を下げる 2 段めの保護、過熱保護、温度による変化。キャッチダイオード (ショットキー) は外に付けてください (無いとスイッチが切れた瞬間に OUTPUT が大きく負に振れます)。".into());
+    if p.t_sw > 0.0 {
+        v.push(format!("切り替わりの損失は、1 周期ごとに 入力電圧 × {} ns × スイッチの電流 を VIN から取る形で入れてあります。データシートの効率のグラフに合うように決めた値で、波形の縁の形は、これには合わせていません。", g(p.t_sw * 1e9, 3)));
+    }
+    v.push("扱わないもの: スイッチの切り替わりの時間、ベースを動かす電流、電流制限が続いたときに周波数を下げる 2 段めの保護、過熱保護、温度による変化。キャッチダイオード (ショットキー) は外に付けてください (無いとスイッチが切れた瞬間に OUTPUT が大きく負に振れます)。".into());
     v.push(format!(
         "時間刻みは 1 周期の 1/50 以下 ({} kHz なら {} ns) にしてください。粗いと、スイッチの切り替わりの位置がずれて出力の平均がずれます。",
         g(p.fsw, 4),
@@ -278,6 +290,9 @@ pub fn check_buck_vm(p: &BuckVmSpec) -> Result<(), String> {
     let [[i1, v1], [i2, v2]] = p.vsat;
     if !(i1 > 0.0 && i2 > i1 && v2 > v1 && v1 > 0.0) {
         return Err("飽和電圧は、電流の小さい点から大きい点の順に 2 つ (電流 A, 電圧 V) を入れてください".into());
+    }
+    if !(p.t_sw >= 0.0) {
+        return Err("切り替わりの損失の時間は 0 以上にしてください".into());
     }
     if saturation(p).1 < 0.0 {
         return Err("飽和電圧の 2 点の傾きが、ダイオードの電圧の伸びより小さくなっています。2 点を離して読んでください".into());

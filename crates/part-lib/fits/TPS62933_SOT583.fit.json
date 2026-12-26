@@ -6,7 +6,7 @@
   "source": "TI TPS6293x データシート SLUSEA4D (2022-08 改訂) の 8.5 節 (電気的特性、TJ = 25 °C の typ)",
   "cite": "TI TPS6293x データシート SLUSEA4D の 8.5 節・9.3 節 (RT・EN・SS・PFM)",
   "url": "https://www.ti.com/lit/ds/symlink/tps62933.pdf",
-  "from_figures": "ループは図 10-7 (24 V から 5 V・3 A、6.8 µH・44 µF で帯域 49.4 kHz・位相余裕 57 度)、PFM の最小ピーク電流は表 (0.75 A)",
+  "from_figures": "ループは図 10-7 (24 V から 5 V・3 A、6.8 µH・44 µF で帯域 49.4 kHz・位相余裕 57 度)、PFM の最小ピーク電流は表 (0.75 A)。切り替わりの損失は図 10-2 の効率 (5 V 出力、入力 6・12・24 V) から",
   "vref": 0.8,
   "vref_range": [
     0.792,
@@ -53,6 +53,8 @@
   "gcs": 4.0,
   "comp_offset": 0.5,
   "slope": 1.5,
+  "q_sw": 8e-09,
+  "t_sw": 1.1e-08,
   "loop_point": {
     "vout": 5.0,
     "cout": 4.4e-05,
@@ -66,6 +68,7 @@
     "ISS 5.5 uA (tSS = CSS x 0.8 V / 5.5 uA)",
     "fSW 500 kHz with RT open (> 280 kOhm), 1200 kHz with RT to GND (< 1 kOhm), 310 kHz at 71.5 kOhm, 2100 kHz at 9.09 kOhm (table)",
     "tON_MIN 70 ns, tOFF_MIN 140 ns; OVP 115 %",
+    "q_sw 8 nC and t_sw 11 ns: from the efficiency of figure 10-2 (5 V out, 6.8 uH) up to 2 A: 93.3 / 95.6 / 94.9 % at 0.1 / 1 / 2 A from 12 V, 88.7 / 92.7 / 93.3 % from 24 V, with 27 mOhm assumed for the coil",
     "internal compensation not given: gm 300 uA/V, 4 A/V, 0.5 V offset and 1.5 A slope assumed; Rc set for the 49.4 kHz of figure 10-7 with 44 uF at 5 V"
   ]
 }

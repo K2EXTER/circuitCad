@@ -80,7 +80,9 @@ impl DcResult {
 
 pub(crate) enum Ce {
     R { name: String, a: usize, b: usize, g: f64 },
-    C { name: String, a: usize, b: usize, c: f64, idx: usize },
+    /// `held`: ideal voltage sources fix both ends (`held_nodes`), so its current changes nothing in the circuit and is C·dv/dt: taken with
+    /// backward Euler, as the trapezoidal rule would keep the first instant's current alternating there for good.
+    C { name: String, a: usize, b: usize, c: f64, idx: usize, held: bool },
     V { name: String, p: usize, n: usize, wave: Waveform, ac: Option<(f64, f64)>, br: usize },
     L { name: String, p: usize, n: usize, l: f64, br: usize, idx: usize, i0: f64, curve: Option<std::sync::Arc<crate::SatCurve>> },
     /// Mutual inductance `m` (H) between the inductors with branches `br1` / `br2` and history slots `idx1` / `idx2`.

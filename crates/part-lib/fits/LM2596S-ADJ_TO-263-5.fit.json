@@ -7,7 +7,7 @@
   "url": "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
   "description": "降圧 DC-DC コンバータ 3A・150kHz、出力を抵抗で決める ADJ 版 (TO-263-5, ピン1=VIN 2=OUTPUT 3=GND (タブも) 4=FEEDBACK 5=ON/OFF)。ネットで売られている降圧モジュールの定番。スイッチはダーリントンで、外にショットキーダイオードが要ります。出力 = 1.23V × (1 + R2/R1)。データシートの typ から作った、スイッチを入り切りする動作モデル",
   "cite": "TI LM2596 データシート SNVS124G の 7.8・7.9 節",
-  "from_figures": "スイッチの飽和電圧の 0.5 A の点は図 7-4 (25 °C、絵なので目で読んだ) の 0.82 V、3 A は表の 1.16 V。内部の補償は無いので、図 9-11・9-12 の設計例 (20 V から 5 V、32 µH・220 µF・ESR 50 mΩ) で帯域 20 kHz と仮に置いた",
+  "from_figures": "スイッチの飽和電圧の 0.5 A の点は図 7-4 (25 °C、絵なので目で読んだ) の 0.82 V、3 A は表の 1.16 V。内部の補償は無いので、図 9-11・9-12 の設計例 (20 V から 5 V、32 µH・220 µF・ESR 50 mΩ) で帯域 20 kHz と仮に置いた。切り替わりの損失は図 7-3 の効率 (3 A、出力 5 V と 12 V、入力 12〜40 V。絵なので目で読んだ) から",
   "vref": 1.23,
   "vref_range": [1.193, 1.267],
   "iq": 0.005,
@@ -19,6 +19,7 @@
   "fsw": 150.0,
   "gm": 0.001,
   "vramp": 1.0,
+  "t_sw": 7.6e-08,
   "loop_point": {"vin": 20.0, "vout": 5.0, "l": 3.2e-05, "cout": 0.00022, "esr": 0.05, "iload": 2.0, "bw": 20000.0},
   "remarks": [
     "VFB 1.23 V typ, 1.193 to 1.267 V at 25 C (7.8, VIN 4.5 to 40 V, ILOAD 0.2 to 3 A)",
@@ -27,6 +28,7 @@
     "ON/OFF threshold 1.3 V typ (low runs the part; open runs it); input current 5 uA at 2.5 V, so 500 kOhm to GND",
     "vin_min: the recommended 4.5 V (figure 7-9 is a picture); the part has no UVLO in the table",
     "gm, vramp and the crossover are not in the data sheet: assumed; Rc and Cc follow from them (fit/buck_vm.rs compensation)",
+    "t_sw 76 ns: least squares over the efficiency of figure 7-3 at 3 A (5 V out: 80 % at 12 V, 81.7 % at 24 V, 80.4 % at 40 V; 12 V out: 89.1 % at 15 V, 90.7 % at 24 V, 90 % at 40 V) with 68 uH of 40 mOhm (RIND of figure 7-6) and a 1N5822",
     "no soft start in the LM2596 (the SD/SS pin of the absolute maximum table belongs to another version)"
   ]
 }

@@ -537,6 +537,35 @@ fn the_tps62933_steps_twelve_volts_down_to_five() {
     assert!(worst < 3.5, "without CBST: {worst}");
 }
 
+/// The TPS62933's efficiency from 12 V to 5 V against the data sheet's figure 10-2: 95.6 % at 1 A, and 93.5 % at 0.3 A, where it skips
+/// cycles (switching at 500 kHz all the way down, with current straight through both switches, gave 77 % at 0.1 A).
+#[test]
+fn the_tps62933_has_the_efficiency_of_its_data_sheet() {
+    let def = part("TPS62933");
+    let runs = par_map(&[(5.0, 0.956), (16.67, 0.935)], |&(rl, want)| {
+        let mut c = Circuit::new();
+        vs(&mut c, "V1", "in", "0", 12.0);
+        place(&mut c, &def, "U1", &[("3", "in"), ("4", "0"), ("5", "sw"), ("6", "bst"), ("8", "fb"), ("2", "en"), ("1", "rt"), ("7", "ss")]);
+        for (n, a, b, f) in [("CBST", "bst", "sw", 0.1e-6), ("CSS", "ss", "0", 0.2e-9), ("COUT", "out", "0", 22e-6)] {
+            let (a, b) = (c.node(a), c.node(b));
+            c.add(Element::Capacitor { name: n.into(), a, b, c: f });
+        }
+        let (a, x, b) = (c.node("sw"), c.node("lx"), c.node("out"));
+        c.add(Element::Inductor { name: "L1".into(), a, b: x, l: 6.8e-6 });
+        c.add(Element::Resistor { name: "RL1".into(), a: x, b, r: 0.027 });
+        res(&mut c, "RFBT", "out", "fb", 52.5e3);
+        res(&mut c, "RFBB", "fb", "0", 10e3);
+        res(&mut c, "RL", "out", "0", rl);
+        // (the means may still move by half a per cent: enough here, and sooner)
+        let s = crate::settle::SettleSettings { tstep: 40e-9, limit: 0.4e-3, tol: 5e-3, loads: vec!["RL".into()], ..Default::default() };
+        (crate::settle::settle(&c, &s, None).unwrap().0, want)
+    });
+    for (r, want) in runs {
+        let e = r.efficiency.unwrap();
+        assert!((e - want).abs() < 0.012, "{e} for {want}: {r:?}");
+    }
+}
+
 /// MPS MP1584EN (peak current mode, a catch diode, the compensation outside on COMP; the data sheet's 5 V design of figure 4:
 /// 15 uH, 22 uF, 210 k and 40.2 k, COMP 100 k + 150 pF, FREQ 100 k = 900 kHz, a 1N5819) from 12 V into 5 Ohm: the internal soft
 /// start brings the reference up over 1.5 ms, so the output is 0.8 V x 0.25 / 1.5 x 6.22 = 0.83 V at 0.25 ms (the whole start takes

@@ -6,6 +6,26 @@ pub(super) fn vcrit(nvt: f64, is: f64) -> f64 {
     nvt * (nvt / (std::f64::consts::SQRT_2 * is)).ln()
 }
 
+/// The nodes whose voltage ideal voltage sources fix by themselves: ground, and what a chain of them reaches from there.
+fn held_nodes(c: &Circuit) -> Vec<bool> {
+    let mut held = vec![false; c.names.len()];
+    held[0] = true;
+    loop {
+        let mut more = false;
+        for e in &c.elements {
+            if let Element::VSource { p, n, .. } = e
+                && held[*p] != held[*n]
+            {
+                (held[*p], held[*n]) = (true, true);
+                more = true;
+            }
+        }
+        if !more {
+            return held;
+        }
+    }
+}
+
 pub(crate) fn compile(c: &Circuit) -> Compiled {
     let mut n_nodes = c.names.len();
     let mut n_br = 0;
@@ -13,6 +33,7 @@ pub(crate) fn compile(c: &Circuit) -> Compiled {
     let (mut n_caps, mut n_inds, mut n_seq) = (0, 0, 0);
     let mut seq_names: Vec<String> = vec![];
     let mut ce = vec![];
+    let held = held_nodes(c);
     let mut b_exprs: Vec<(usize, &crate::expr::Expr)> = vec![];
     // branch unknowns are numbered after all node unknowns; node count is fixed after the loop,
     // so keep branch ordinals and offset them afterwards
@@ -47,7 +68,7 @@ pub(crate) fn compile(c: &Circuit) -> Compiled {
         match e {
             Element::Resistor { name, a, b, r } => ce.push(Ce::R { name: name.clone(), a: *a, b: *b, g: 1.0 / r }),
             Element::Capacitor { name, a, b, c } => {
-                ce.push(Ce::C { name: name.clone(), a: *a, b: *b, c: *c, idx: n_caps });
+                ce.push(Ce::C { name: name.clone(), a: *a, b: *b, c: *c, idx: n_caps, held: held[*a] && held[*b] });
                 n_caps += 1;
             }
             Element::ChargeCap { name, a, b, q } => {
