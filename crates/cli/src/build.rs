@@ -1131,8 +1131,18 @@ thermal link=Q1:RS1:150[,A:B:K/W...]   (a heat resistance between two parts thro
     }
 
     pub(crate) fn circuit(&self) -> Result<sim_core::Circuit, String> {
+        self.circuit_at(None)
+    }
+
+    /// The circuit at `temp` °C (None: the room's of `asbuilt`, else 27), with the bench's conditions in it.
+    pub(crate) fn circuit_at(&self, temp: Option<f64>) -> Result<sim_core::Circuit, String> {
         let (wiring, couplings) = self.layout_parts();
-        circuit_of(&self.sch, &wiring, &couplings)
+        let c = circuit_of(&self.sch, &wiring, &couplings)?;
+        let (c, _) = self.asbuilt.apply(c, &self.sch);
+        Ok(match temp.or(self.asbuilt.room_c) {
+            Some(t) => c.at_temperature(t),
+            None => c,
+        })
     }
 
     pub fn dc(&mut self, args: &[String]) -> Res {
@@ -1140,12 +1150,9 @@ thermal link=Q1:RS1:150[,A:B:K/W...]   (a heat resistance between two parts thro
         let circuit_ok = gate.is_none();
         let (pos, kv) = options(args);
         let full = pos.iter().any(|a| a.eq_ignore_ascii_case("full"));
-        let mut c = self.circuit()?;
         // temp=: the operating point with every part at that temperature (°C; the models' own terms and the semiconductors)
-        if let Some(t) = opt(&kv, "temp") {
-            let t = sim_core::parse_value(t).filter(|x| x.is_finite()).ok_or_else(|| format!("temp={t} is not a number"))?;
-            c = c.at_temperature(t);
-        }
+        let temp = opt(&kv, "temp").map(|t| sim_core::parse_value(t).filter(|x| x.is_finite()).ok_or_else(|| format!("temp={t} is not a number"))).transpose()?;
+        let mut c = self.circuit_at(temp)?;
         let ic = opt(&kv, "ic").map(|s| apply_ic(&mut c, s)).transpose()?;
         if let Some(spec) = opt(&kv, "guess") {
             apply_guess(&mut c, spec)?;

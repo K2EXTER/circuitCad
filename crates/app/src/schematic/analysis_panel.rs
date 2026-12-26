@@ -28,6 +28,7 @@ impl SchEditor {
         if self.lit(crate::widgets::primary_button_wide(ui, None, "DC動作点を解析"), "DC動作点を解析").on_hover_text(i18n::tr("時間が経って落ち着いたときの各点の電圧と電流を求めます。回路図の各ピンの横に電圧が出るので、「思った電圧になっているか」の確認に一番よく使います")).clicked() {
             self.run_dc();
         }
+        self.bench_cond_note(ui);
         if !self.wiring.is_empty() {
             ui.horizontal(|ui| {
                 ui.colored_label(crate::theme::ok(), i18n::trf!("基板の配線抵抗を反映中 ({} ピン、結合 {} 組)", self.wiring.len(), self.couplings.len()))

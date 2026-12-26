@@ -224,3 +224,24 @@ DC の `check_ratings` に出ない、コイルの逆起電力や接点のばた
 - `transient_thermal(sch, circuit, settings, ambient)`: `thermal_parts` (主素子が MOSFET・BJT の部品と、その中のトランジスタの素子、`tran_power::package_thermal` の段) の損失 (`part_power`) を段に通し、接合部の温度を `TranRun::set_device_temperature` (`temperature::retemper` の規則でモデルを書き換え、履歴は残す) でモデルに戻す。`TranRun` を `CHUNKS` = 400 (速い段の 1/3 まで細かく、多くて 2 万) に分けて進め、片の中は片の初めの温度。接合部は周囲の温度から始める (動作点の損失をずっと続けた温度から始めると、短絡した部品が計算の前に何千度になる)。答えは普通の過渡の結果に `T(REF)` (°C)。
 - 画面は過渡解析の欄の「発熱を入れる」(`SchEditor::tran_heat`。途中で止められない)、波形の窓は V・A・W・°C の 4 つの軸 (`unit_group`)。CLI は `tran ... heat=1`。
 - テスト `tran_thermal::tests` (PJD1NA60A を 30 V・ゲート 10 V で 20 ms: 1.85 A → 1.36 A・約 100 °C、冷たいままの計算は 1.85 A のまま)・CLI `tran_with_heat_records_the_junction_temperature`。
+
+## valuefit.rs (値を自動で合わせる、2026-12-26、候補 V1)
+
+- `fit_values(sch, FitSettings { parts, goals, tran, ac, tol }, build)`: `goals` はスペックの表の行 (`Spec`)、`parts` は範囲と E 系列 (`Series`)。`build` は呼ぶ側が回路を作る関数 (基板の配線・温度・実測の条件を入れるため)。目標が読む解析だけを回す (DC・過渡・AC・最悪ケース)。
+- 探し方: 値の対数を 0〜1 にした空間で、今の値と Halton の点 (部品 1 個で 15、n 個で 14n) を並列に試し、よい 2 点から Nelder–Mead (60n 回まで) を並列に。目標は谷がいくつもあったり、範囲の半分で測れなかったりするので、最初に広く見る。
+- 外れの大きさ `goal_cost`: 範囲の真ん中 0、端 0.01、外は 0.01 + ln(1 + 外れ/幅)。測れないと 10。カットオフは比 (対数) で見る。目標に余りがあるときは今の値に近い所 (1e-4 の弱い引き)。
+- 丸め: 部品ごとに両側の近い値 (n = 1〜5 で 2・4・2・1・1 個ずつ) の組を全部試す。1 個ずつ近い値にすると、分圧の比などが外れるため。丸めた値で測り直した合否を出す。
+- 注意: 動かせるのは基本の R・C・L・直流の電源 (`movable`)。ライブラリの型番の部品は値がモデルに入っているので対象外。過渡の目標は 100〜300 回解くので、画面では `run_job` で裏に回す。
+
+## antires.rs (バイパスコンデンサの反共振、2026-12-26、候補 AA7)
+
+- `bypass_check(sch, circuit, dc, AntiresSettings { target 0.5 Ω, mount 1 nH })`: ネットごとに GND との間のコンデンサを 1 個ずつ、その素子だけ残した回路の `impedance_analysis` でインピーダンスにする (10 kHz〜200 MHz、`dc` の電圧をかけたまま: DC バイアスで減るセラミック)。ESR・ESL の無いものは `usual` の値、全部に `mount` を足す。並列にして `z_extrema` で山を見つける。
+- Q = 山 × コイル側のサセプタンスの和 (山ではコイル側とコンデンサ側が等しい)。`coil`・`cap` はそれぞれいちばん大きい部品。
+- 直し方 `remedies` は計算の上で試したもの: 小さい値を大きいほうにそろえる・小さい値を 3 倍の数・間の値 (10 倍以上離れているとき)・山のリアクタンスと同じ抵抗つきのコンデンサ。山が 3/4 未満になるものだけ、低い順。
+- 基板の電源のベタと IC の中の容量は入っていない (S7 の PDN の仕事)。
+
+## asbuilt.rs (実測の条件、2026-12-26、候補 L16)
+
+- `AsBuilt { room_c, source_ohm, actual }.apply(circuit, sch)`: 実測値は、部品の値の素子 (基本の部品は同じ名前の素子だけ、ライブラリの部品はモデルの中の同じ種類の素子全部) を 実測 ÷ 公称 倍にする。電源の出力抵抗は `V1.rs` の節点と `V1.RS` の抵抗。部屋の温度は呼ぶ側が `at_temperature` で。
+- 画面は「スペック」の下 (`schematic/bench_cond.rs`)、シートの `bench.conditions` に保存。入っている間は `SchEditor::base_circuit`・`room_circuit`・`sim_temp` が使い、`signature` にも入るので古い結果は薄くなる。故障の練習・パラメータスイープ (自分で回路を作る) と試作のタブには入らない。
+- 確かめ: 評価基板 A の F2 の立ち上がりは、公称 0.586 ms → 50 Ω と C 101 nF で 0.612 ms (実測 0.61 ms)。

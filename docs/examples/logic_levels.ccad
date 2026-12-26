@@ -1,0 +1,36 @@
+# ロジックのレベルの照合のサンプル: 5 V と 3.3 V の IC を、そのままつないだ回路
+#  - U1 (74HC244、3.3 V) の出力を U2 (74HC244、5 V) の入力へ: 3.3 V は、5 V の 74HC が確実に High と読む 3.5 V に届かない
+#  - U2 (5 V) の出力を U1 (3.3 V) の入力へ: 3.3 V の 74HC の入力は 3.8 V まで。5 V は入れられない
+#  - U3 (24LC256、3.3 V) の I²C の線を 100 kΩ で引き上げた: 立ち上がりが遅すぎる
+#  - 過渡解析では動いて見える (74HC のモデルのしきい値は電源の半分の 2.5 V)。だから、つなぐ前の点検 (エラーチェック) で見つける
+# Build: cargo run -p cli -- docs/examples/logic_levels.ccad
+new
+add V 5 as=V1
+add V 3.3 as=V2
+add V "PULSE(0 3.3 0 10n 10n 0.5m 1m)" as=V3
+add 74HC244 as=U1
+add 74HC244 as=U2
+add 24LC256-I-SN as=U3
+add 24LC256-I-SN as=U4
+add R 100k as=R1
+add R 100k as=R2
+add R 10k as=R3
+add C 100n as=C1
+add C 100n as=C2
+add C 100n as=C3
+add C 100n as=C4
+net 5V V1.+ U2.VCC C2.1
+net 3V3 V2.+ U1.VCC U3.VCC U4.VCC U4.A0 R1.1 R2.1 C1.1 C3.1 C4.1
+net GND V1.- V2.- V3.- U1.GND U2.GND U3.VSS U3.A0 U3.A1 U3.A2 U3.WP U4.VSS U4.A1 U4.A2 U4.WP C1.2 C2.2 C3.2 C4.2 R3.2
+net CLK V3.+ U1.1A1
+net UP U1.1Y1 U2.1A1
+net DOWN U2.1Y1 U1.1A2
+net OUT U1.1Y2 R3.1
+net SDA U3.SDA U4.SDA R1.2
+net SCL U3.SCL U4.SCL R2.2
+net GND U1.1OE U1.2OE U1.1A3 U1.1A4 U1.2A1 U1.2A2 U1.2A3 U1.2A4 U2.1OE U2.2OE U2.1A2 U2.1A3 U2.1A4 U2.2A1 U2.2A2 U2.2A3 U2.2A4
+nc U1.1Y3 U1.1Y4 U1.2Y1 U1.2Y2 U1.2Y3 U1.2Y4 U2.1Y2 U2.1Y3 U2.1Y4 U2.2Y1 U2.2Y2 U2.2Y3 U2.2Y4
+tidy
+save docs/examples/logic_levels.schjson
+erc
+tran 3m 5u probe=V(UP),V(DOWN),V(OUT)

@@ -17,6 +17,7 @@ impl SchEditor {
             WaveMode::Locus => self.locus.is_some(),
             WaveMode::Inrush => self.inrush.open && matches!(self.inrush.view, Some(Ok(_))),
             WaveMode::FilterRes => self.filter_res.has_curves(),
+            WaveMode::Antires => self.antires.has_curves(),
             WaveMode::HeatTran => self.heat.tran_open && matches!(self.heat.tran, Some(Ok(_))),
         }
     }
@@ -36,6 +37,7 @@ impl SchEditor {
             WaveMode::Locus => self.locus_wave_panel(ui),
             WaveMode::Inrush => self.inrush_wave_panel(ui),
             WaveMode::FilterRes => self.filter_res_wave_panel(ui),
+            WaveMode::Antires => self.antires_wave_panel(ui),
             WaveMode::HeatTran => self.heat_tran_wave_panel(ui),
         }
     }

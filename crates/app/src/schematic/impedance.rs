@@ -52,7 +52,7 @@ impl SchEditor {
         let outcome = if node.is_empty() {
             Err(vec!["見るネットの名前を入力してください (ネットラベル名など。「回路図で選ぶ」でも入れられます)".to_string()])
         } else {
-            match sim_core::from_schematic_with_layout(&self.sch, &self.wiring, &self.couplings) {
+            match self.room_circuit() {
                 Err(errs) => Err(errs.iter().map(|e| e.to_string()).collect()),
                 Ok(c) => {
                     let s = AcSettings { fstart: f0, fstop: f1, sweep: AcSweep::Decade(ppd.max(0.0) as usize) };

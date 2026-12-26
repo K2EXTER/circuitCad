@@ -1,0 +1,280 @@
+{
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        8,
+        10
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "3.3"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        20,
+        10
+      ],
+      "refdes": "C1",
+      "rot": 1,
+      "value": "10u ESR=5m ESL=0.7n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        32,
+        10
+      ],
+      "refdes": "C2",
+      "rot": 1,
+      "value": "100n ESR=20m ESL=0.6n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        44,
+        10
+      ],
+      "refdes": "C3",
+      "rot": 1,
+      "value": "1n ESR=150m ESL=0.6n"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        56,
+        10
+      ],
+      "refdes": "R1",
+      "rot": 1,
+      "value": "330"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        8,
+        28
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "value": "5"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        20,
+        28
+      ],
+      "refdes": "C4",
+      "rot": 1,
+      "value": "1u ESR=5m ESL=0.7n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        32,
+        28
+      ],
+      "refdes": "C5",
+      "rot": 1,
+      "value": "1u ESR=5m ESL=0.7n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        44,
+        28
+      ],
+      "refdes": "C6",
+      "rot": 1,
+      "value": "1u ESR=5m ESL=0.7n"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        56,
+        28
+      ],
+      "refdes": "R2",
+      "rot": 1,
+      "value": "510"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        8,
+        12
+      ],
+      "refdes": "#PWR01",
+      "rot": 0,
+      "value": "GND"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        8,
+        8
+      ],
+      "text": "3V3"
+    },
+    {
+      "pos": [
+        20,
+        8
+      ],
+      "text": "3V3"
+    },
+    {
+      "pos": [
+        32,
+        8
+      ],
+      "text": "3V3"
+    },
+    {
+      "pos": [
+        44,
+        8
+      ],
+      "text": "3V3"
+    },
+    {
+      "pos": [
+        56,
+        8
+      ],
+      "text": "3V3"
+    },
+    {
+      "pos": [
+        8,
+        26
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        20,
+        26
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        32,
+        26
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        44,
+        26
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        56,
+        26
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        8,
+        12
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        20,
+        12
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        32,
+        12
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        44,
+        12
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        56,
+        12
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        8,
+        30
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        20,
+        30
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        32,
+        30
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        44,
+        30
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        56,
+        30
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": []
+}

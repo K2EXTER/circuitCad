@@ -22,7 +22,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 
 | クレート | 役割 |
 |---|---|
-| `sch-core` | 回路図モデル(`Schematic`/`Component`/`Wire`/`Label`/`Kind`)、ネット抽出と ERC `netlist.rs`(指摘は `Problem{message,at,hint,severity}`、hintに原因と直し方)、SPICE出力 `spice.rs`・`ngspice.rs`、階層 `hierarchy.rs`・選んだ部分を子シートに `child_sheet.rs`、設計レビュー `review.rs`、部品の役割 `roles.rs`、複数の基板 `system.rs`、ハーネス `harness.rs`、試作 (`breadboard.rs`・`stripboard/`・`perfboard/`・`mount.rs`・`build_order.rs`)、ファーム (`pindefs.rs`・`firmware.rs`)、記号 `symbol_shapes.rs`・`glyphs.rs`・自分で描いた絵 `symbol_art.rs`、整える `tidy.rs`・引いた線を分ける・重なりをまとめる `wire_join.rs`、電流の点 `flow.rs`、接点 `contact.rs`。ファイルごとの一覧は `docs/code-notes/crates.md` の「ファイルの地図」 |
+| `sch-core` | 回路図モデル(`Schematic`/`Component`/`Wire`/`Label`/`Kind`)、ネット抽出と ERC `netlist.rs`(指摘は `Problem{message,at,hint,severity}`、hintに原因と直し方)、SPICE出力 `spice.rs`・`ngspice.rs`、階層 `hierarchy.rs`・選んだ部分を子シートに `child_sheet.rs`、設計レビュー `review.rs`、ロジックのレベルの照合 `logic_levels.rs` (表 `logic_levels.json`)、部品の役割 `roles.rs`、複数の基板 `system.rs`、ハーネス `harness.rs`、試作 (`breadboard.rs`・`stripboard/`・`perfboard/`・`mount.rs`・`build_order.rs`)、ファーム (`pindefs.rs`・`firmware.rs`)、記号 `symbol_shapes.rs`・`glyphs.rs`・自分で描いた絵 `symbol_art.rs`、整える `tidy.rs`・引いた線を分ける・重なりをまとめる `wire_join.rs`、電流の点 `flow.rs`、接点 `contact.rs`。ファイルごとの一覧は `docs/code-notes/crates.md` の「ファイルの地図」 |
 | `sim-core` | GUI非依存のシミュレータ。`from_schematic.rs` で回路図→`Circuit` |
 | `design-spec` | 設計の要件の表の型(`DesignSpec`)。回路図 `Schematic.requirements` と基板 `Board.place_groups`/`keep_apart` が共有 |
 | `pcb-core` | 基板モデル `model.rs`、DRC、ラッツネスト、自動配線、Gerber/Excellon/BOM出力 |
@@ -38,7 +38,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 ## sim-core (`crates/sim-core/src`) — 詳細: `docs/code-notes/sim-core.md`(目次。ファイル一覧は `sim-core/files.md`)
 - 動作点 `dc/`(build・devices・mna・newton・linalg・digital)/ 過渡 `tran.rs`(`TranRun` で続きから解く・途中で電源を変える)/ `ac.rs` / `noise.rs` / `dcsweep.rs` / `spectrum.rs`(FFT・THD)/ `temperature.rs`
 - 回路図→素子 `from_schematic.rs`(新しい部品種別はここ)/ `spice_in.rs` ライブラリ読込 / `spice_flat.rs` ベンダー形式のSPICE文の展開 / `expr.rs` 式の評価 / `netcurrent.rs` ネットごとの電流 / `dc/seq.rs` 記憶つき素子 / `waveform.rs` / `value.rs` / `options.rs` / `par.rs` 並列 / `diagnose.rs` 失敗時の原因
-- 解析 (1 ファイル 1 解析): `paramsweep` `montecarlo` `worstcase` `sensitivity` `psrr` `cmrr` `troubleshoot` `loopgain` `polezero` `rootlocus` `impedance` `measure` `stepmetrics` `power` `spec` `ratings` `ripple` `fault` `chain` `coverage` `battery` `tran_ratings` `misuse` `inrush` `budget` `supplynoise` `filterres` `adcread` `adcmeasure` `timelog` `poweron` `leakage` (汚れの漏れの点検)。何をするか・画面のファイル・CLI の命令は `docs/code-notes/sim-core/files.md` の「解析の一覧」
+- 解析 (1 ファイル 1 解析): `paramsweep` `montecarlo` `worstcase` `sensitivity` `psrr` `cmrr` `troubleshoot` `loopgain` `polezero` `rootlocus` `impedance` `measure` `stepmetrics` `power` `spec` `ratings` `ripple` `fault` `chain` `coverage` `battery` `tran_ratings` `misuse` `inrush` `budget` `supplynoise` `filterres` `antires` (バイパスコンデンサの反共振) `valuefit` (目標から部品の値) `asbuilt` (実測の条件) `adcread` `adcmeasure` `timelog` `poweron` `leakage` (汚れの漏れの点検)。何をするか・画面のファイル・CLI の命令は `docs/code-notes/sim-core/files.md` の「解析の一覧」
 - 発熱を入れた過渡解析 (接合部の温度を途中でモデルに戻す) `tran_thermal.rs`
 - 過渡の部品の電力・区間の熱と I²t・トランジスタの接合部の温度 `tran_power.rs` (`tran_ratings` の熱の指摘、CLI `tran` の `P(part)`・`V(a,b)`・`window=`)。停電の電源は `waveform.rs` の `DIP(...)`
 - 熱: `selfheat.rs` 自己発熱 / `ambient.rs` 周囲の温度を振る(自己発熱込みの最悪ケース)/ `heat_tran.rs` 温度の時間変化 / `zth.rs` 過渡熱抵抗の段(データシートの曲線に当てはめ。本体は `sch-core/zth.rs`、部品の表も使う)

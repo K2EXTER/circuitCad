@@ -24,15 +24,46 @@ impl SchEditor {
 
     /// The circuit to simulate: the schematic converted, at the temperature set in the panel.
     pub(super) fn sim_circuit(&self) -> Result<Circuit, Vec<String>> {
-        let temp = match self.temp_c.trim() {
-            "" => T_NOM_C,
-            t => match t.parse::<f64>() {
-                Ok(v) if v > -273.0 && v < 1000.0 => v,
-                _ => return Err(vec![format!("温度「{t}」を数値(℃)で入力してください (例: 27)")]),
-            },
-        };
-        let c = sim_core::from_schematic_with_layout(&self.sch, &self.wiring, &self.couplings).map_err(|errs| errs.iter().map(|e| e.to_string()).collect::<Vec<_>>())?;
+        let temp = self.sim_temp().map_err(|e| vec![e])?;
+        let c = self.base_circuit().map_err(|errs| errs.iter().map(|e| e.to_string()).collect::<Vec<_>>())?;
         Ok(c.at_temperature(temp))
+    }
+
+    /// The temperature of the runs (℃): the room's of "実測の条件" while that is on, else the box "回路の温度".
+    pub(super) fn sim_temp(&self) -> Result<f64, String> {
+        if let Some(t) = self.bench.cond.room() {
+            return Ok(t);
+        }
+        match self.temp_c.trim() {
+            "" => Ok(T_NOM_C),
+            t => match t.parse::<f64>() {
+                Ok(v) if v > -273.0 && v < 1000.0 => Ok(v),
+                _ => Err(format!("温度「{t}」を数値(℃)で入力してください (例: 27)")),
+            },
+        }
+    }
+
+    /// The circuit at 27 °C, with the board's wiring and, when "実測の条件で計算する" is on, the measured values and the generators'
+    /// resistance in it.
+    pub(super) fn base_circuit(&self) -> Result<Circuit, Vec<sim_core::ConvertError>> {
+        let c = sim_core::from_schematic_with_layout(&self.sch, &self.wiring, &self.couplings)?;
+        Ok(match self.bench.cond.active() {
+            Some(cond) => {
+                let (mut c, notes) = cond.apply(c, &self.sch);
+                c.warnings.extend(notes);
+                c
+            }
+            None => c,
+        })
+    }
+
+    /// `base_circuit` in the room of the measurement (27 °C when it is off): for the analyses that have no temperature of their own.
+    pub(super) fn room_circuit(&self) -> Result<Circuit, Vec<sim_core::ConvertError>> {
+        let c = self.base_circuit()?;
+        Ok(match self.bench.cond.room() {
+            Some(t) => c.at_temperature(t),
+            None => c,
+        })
     }
 
     /// The current each net carries at the DC operating point (for sizing the board's copper).
@@ -77,6 +108,9 @@ impl SchEditor {
         }
         for k in &self.couplings {
             s += &format!("|{}.{}~{}.{}={}", k.a.0, k.a.1, k.b.0, k.b.1, k.k);
+        }
+        if let Some(cond) = self.bench.cond.active() {
+            s += &format!("|{cond:?}");
         }
         s
     }

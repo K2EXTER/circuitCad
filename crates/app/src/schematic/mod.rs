@@ -411,6 +411,12 @@ pub struct SchEditor {
     supply_noise: supply_noise_ui::SupplyNoiseView,
     /// "フィルタの共振の点検": the LC filters' peaks, dampings and Middlebrook's condition. (`filter_res_ui.rs`)
     filter_res: filter_res_ui::FilterResUi,
+    /// "バイパスコンデンサの反共振": the target and the last answer. (`antires_ui.rs`)
+    antires: antires_ui::AntiresUi,
+    /// "値を自動で合わせる": the parts that may move and the last answer. (`value_fit_ui.rs`)
+    value_fit: value_fit_ui::ValueFitUi,
+    /// The boxes of "実測の条件" that are not saved. (`bench_cond.rs`)
+    bench_cond_ui: bench_cond::BenchCondUi,
     /// "突入電流": the boxes and the last answer. (`inrush.rs`)
     inrush: inrush::InrushUi,
     /// "汚れの漏れの点検": the run's length and the last answer. (`leakage_ui.rs`)
@@ -435,6 +441,8 @@ enum WaveMode {
     Inrush,
     /// "フィルタの共振の点検" (`filter_res_ui.rs`).
     FilterRes,
+    /// "バイパスコンデンサの反共振" (`antires_ui.rs`).
+    Antires,
     /// "温度の時間変化" (`selfheat_tran.rs`).
     HeatTran,
 }
@@ -972,6 +980,9 @@ impl Default for SchEditor {
             budget: None,
             supply_noise: supply_noise_ui::SupplyNoiseView::new(),
             filter_res: Default::default(),
+            antires: Default::default(),
+            value_fit: Default::default(),
+            bench_cond_ui: Default::default(),
             inrush: Default::default(),
             leak: Default::default(),
             misuse: Default::default(),
@@ -1061,6 +1072,7 @@ pub(crate) mod selfheat_tran;
 mod fault;
 mod spec_table;
 mod bench_data;
+mod bench_cond;
 mod bench_marks;
 mod power_ui;
 mod audio_ui;
@@ -1069,6 +1081,8 @@ mod battery;
 mod budget;
 mod supply_noise_ui;
 mod filter_res_ui;
+mod antires_ui;
+mod value_fit_ui;
 mod roles_ui;
 mod inrush;
 pub(crate) mod leakage_ui;

@@ -96,11 +96,13 @@ pub struct BenchData {
     pub ac: Vec<BenchCurve>,
     pub dc: Vec<DcReading>,
     pub logs: Vec<LogEntry>,
+    /// The bench's conditions (room, generators, measured part values) for "実測の条件で計算する". (`bench_cond.rs`)
+    pub cond: super::bench_cond::BenchCond,
 }
 
 impl BenchData {
     pub fn is_empty(&self) -> bool {
-        self.tran.is_empty() && self.ac.is_empty() && self.dc.is_empty() && self.logs.is_empty()
+        self.tran.is_empty() && self.ac.is_empty() && self.dc.is_empty() && self.logs.is_empty() && self.cond.is_empty()
     }
 }
 
@@ -188,6 +190,9 @@ pub fn with_bench(sheet: &mut serde_json::Value, bench: &BenchData) {
         if !bench.logs.is_empty() {
             v["logs"] = serde_json::Value::Array(bench.logs.iter().map(LogEntry::to_json).collect());
         }
+        if !bench.cond.is_empty() {
+            v["conditions"] = bench.cond.to_json();
+        }
         obj.insert("bench".into(), v);
     }
 }
@@ -206,7 +211,8 @@ pub fn take_bench(sheet: &mut serde_json::Value) -> BenchData {
         })
         .unwrap_or_default();
     let logs = v.get("logs").and_then(|a| a.as_array()).map(|a| a.iter().filter_map(LogEntry::from_json).collect()).unwrap_or_default();
-    BenchData { tran: list("tran"), ac: list("ac"), dc, logs }
+    let cond = v.get("conditions").map(super::bench_cond::BenchCond::from_json).unwrap_or_default();
+    BenchData { tran: list("tran"), ac: list("ac"), dc, logs, cond }
 }
 
 /// The numbers of a pasted table or a CSV file, column by column. Lines whose cells are not all numbers (headers, the

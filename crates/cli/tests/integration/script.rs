@@ -3564,3 +3564,43 @@ fn board_leakmap_for_a_given_net_and_current() {
     assert!(!ok && b.last().unwrap()["error"].as_str().unwrap().contains("both"), "{b:?}");
 }
 
+
+#[test]
+fn fitvalues_finds_values_that_can_be_bought_and_puts_them_in() {
+    let sheet = "new\nadd V 5 as=V1\nadd R 1k as=R1\nadd R 1k as=R2\nnet IN V1.+ R1.1\nnet OUT R1.2 R2.1\nnet GND V1.- R2.2\n";
+    let (a, ok) = run(&format!("{sheet}fitvalues R1=100:100k \"goal=dc_voltage out 3.2 3.4\" apply=1\ndc probe=V(OUT)\n"));
+    assert!(ok, "{a:?}");
+    let f = last(&a, "fitvalues");
+    assert_eq!((f["met"].as_bool(), f["parts"][0]["text"].as_str(), f["goals"][0]["before"]["pass"].as_bool()), (Some(true), Some("510"), Some(false)), "{f}");
+    let v = last(&a, "dc").to_string();
+    assert!(v.contains("3.31"), "{v}");
+    let (a, _) = run(&format!("{sheet}fitvalues R1\n"));
+    assert!(last(&a, "fitvalues")["error"].as_str().unwrap().contains("goal="));
+}
+
+#[test]
+fn asbuilt_values_a_source_resistance_and_the_room_go_into_every_analysis_until_off() {
+    let sheet = "new\nadd V 5 as=V1\nadd R 1k as=R1\nadd D as=D1\nnet IN V1.+ R1.1\nnet A R1.2 D1.A\nnet GND V1.- D1.K\n";
+    let volts = |extra: &str| {
+        let (a, ok) = run(&format!("{sheet}{extra}\ndc\n"));
+        assert!(ok, "{a:?}");
+        let d = last(&a, "dc");
+        (d["voltages"]["IN"].as_f64().unwrap(), d["voltages"]["A"].as_f64().unwrap())
+    };
+    let plain = volts("dc");
+    let bench = volts("asbuilt R1=1.01k rs=V1:50 room=0");
+    assert!((plain.0 - bench.0 - 0.2).abs() < 0.03, "50 ohm of the source: {plain:?} {bench:?}");
+    assert!(bench.1 > plain.1 + 0.03, "a cold diode: {plain:?} {bench:?}");
+    assert_eq!(volts("asbuilt R1=1.01k rs=V1:50 room=0\nasbuilt off"), plain);
+    let (a, _) = run(&format!("{sheet}asbuilt R9=1k\n"));
+    assert!(last(&a, "asbuilt")["error"].as_str().unwrap().contains("R9"));
+}
+
+#[test]
+fn antires_names_the_two_capacitors_and_a_change_that_helps() {
+    let (a, ok) = run("new\nadd V 3.3 as=V1\nadd C 10u as=C1\nadd C 100n as=C2\nnet 3V3 V1.+ C1.1 C2.1\nnet GND V1.- C1.2 C2.2\nantires target=0.3\n");
+    assert!(ok, "{a:?}");
+    let n = &last(&a, "antires")["nets"][0];
+    assert_eq!((n["net"].as_str(), n["over"].as_bool(), n["peaks"][0]["coil"].as_str(), n["peaks"][0]["cap"].as_str()), (Some("3V3"), Some(true), Some("C1"), Some("C2")), "{n}");
+    assert!(!n["remedies"].as_array().unwrap().is_empty(), "{n}");
+}

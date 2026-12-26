@@ -20,7 +20,7 @@ impl SchEditor {
     fn ambient_compute(&mut self) -> Result<impl FnOnce() -> Result<sim_core::AmbientSweep, String> + Send + 'static, String> {
         let num = |s: &str, what: &str| s.trim().parse::<f64>().ok().filter(|x| x.is_finite()).ok_or_else(|| i18n::trf!("{} を数値 (℃) で入力してください", what));
         let (t0, t1, step) = (num(&self.heat.amb_from, "開始")?, num(&self.heat.amb_to, "終了")?, num(&self.heat.amb_step, "刻み")?);
-        let c = sim_core::from_schematic_with_layout(&self.sch, &self.wiring, &self.couplings).map_err(|e| e.first().map(|x| x.to_string()).unwrap_or_default())?;
+        let c = self.base_circuit().map_err(|e| e.first().map(|x| x.to_string()).unwrap_or_default())?;
         let heaters = sim_core::heaters_from_schematic(&self.sch, &c, &self.copper_g());
         // with the board carried over, its matrix at the middle of the range (its h hardly moves with the air)
         let (heaters, mutual) = self.heaters_on_board(&c, heaters, 0.5 * (t0 + t1))?;

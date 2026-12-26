@@ -1,0 +1,172 @@
+//! `fitvalues`: part values that meet the goals (`sim_core::valuefit`); `asbuilt`: the measured values, the generator's output
+//! resistance and the room's temperature in every analysis (`sim_core::asbuilt`); `antires`: the bypass capacitors' parallel
+//! resonances (`sim_core::antires`).
+
+use crate::session::{obj, opt, options, Session};
+use crate::Res;
+use serde_json::{json, Value};
+use sim_core::valuefit::{fit_values, FitPart, FitSettings, Series};
+use sim_core::{Spec, SpecEval, SpecKind};
+
+fn number(s: &str, what: &str) -> Result<f64, String> {
+    sim_core::parse_value(s).filter(|v| v.is_finite()).ok_or_else(|| format!("{what}: '{s}' is not a number (write 4.7k, 100n, 1Meg)"))
+}
+
+/// `KIND TARGET LO HI [HZ]`, as the words of `spec`.
+fn goal(text: &str) -> Result<Spec, String> {
+    let w: Vec<&str> = text.split_whitespace().collect();
+    let usage = || format!("goal '{text}': write it as for 'spec': \"goal=dc_voltage OUT 3.2 3.4\" (LO or HI may be '-'; a fifth word is the frequency of ac_gain_at)");
+    if !(4..=5).contains(&w.len()) {
+        return Err(usage());
+    }
+    let kind = SpecKind::from_key(&w[0].to_ascii_lowercase()).ok_or_else(|| format!("goal: unknown kind '{}' (run 'spec' to list them)", w[0]))?;
+    let bound = |s: &str| if s == "-" { Ok(None) } else { number(s, "goal").map(Some) };
+    Ok(Spec { kind, target: w[1].to_string(), lo: bound(w[2])?, hi: bound(w[3])?, at: w.get(4).map_or(Ok(0.0), |s| number(s, "goal"))? })
+}
+
+impl Session {
+    /// `fitvalues REF[=LO:HI] .. "goal=KIND TARGET LO HI" .. [series=E24] [tran=10m[:STEP]] [uic] [ac=10:1Meg] [tol_r=1] [tol_c=10] [tol_l=10] [tol_v=0] [apply=1]`.
+    pub fn fitvalues(&mut self, args: &[String]) -> Res {
+        let usage = "fitvalues REF[=LO:HI] [REF ..] \"goal=KIND TARGET LO HI\" [\"goal=..\"] [series=E6|E12|E24|E96] [tran=10m[:10u]] [uic] [ac=10:1Meg] [tol_r=1] [tol_c=10] [tol_l=10] [tol_v=0] [temp=27] [apply=1]   (the parts are moved inside their ranges, 1/10 to 10 times the value without one, until the goals are met, then rounded to the series; apply=1 puts the values in)";
+        let (pos, kv) = options(args);
+        let uic = pos.iter().any(|w| w.eq_ignore_ascii_case("uic"));
+        let series = match opt(&kv, "series") {
+            Some(s) => Series::from_label(s).ok_or_else(|| format!("series={s}: E6, E12, E24 or E96"))?,
+            None => Series::E24,
+        };
+        let mut parts = vec![];
+        for w in pos.iter().filter(|w| !w.eq_ignore_ascii_case("uic")) {
+            let (r, range) = w.split_once('=').map_or((w.as_str(), None), |(r, x)| (r, Some(x)));
+            let c = self.sch.components.iter().find(|c| c.refdes.eq_ignore_ascii_case(r)).ok_or_else(|| format!("no part {r}"))?;
+            let now = sim_core::valuefit::movable(c).ok_or_else(|| format!("{r}: its value '{}' cannot be moved (a resistor, capacitor, coil or DC source with a plain number)", c.value))?;
+            let (lo, hi) = match range {
+                Some(x) => {
+                    let (a, b) = x.split_once(':').ok_or_else(|| format!("{w}: write the range as {r}=1k:100k"))?;
+                    (number(a, r)?, number(b, r)?)
+                }
+                None => (now / 10.0, now * 10.0),
+            };
+            parts.push(FitPart { refdes: c.refdes.clone(), lo, hi, series });
+        }
+        let nets: Vec<String> = sch_core::extract(&self.sch.flat()).into_iter().map(|n| n.name).collect();
+        let mut goals = vec![];
+        for (_, v) in kv.iter().filter(|(k, _)| k == "goal") {
+            let mut g = goal(v)?;
+            // the names as the results spell them: OUT in the operating point, V(OUT) in the waveforms
+            let bare = g.target.trim().trim_start_matches(['V', 'v']).trim_start_matches('(').trim_end_matches(')').to_string();
+            let net = nets.iter().find(|n| n.eq_ignore_ascii_case(&g.target) || (g.target.contains('(') && n.eq_ignore_ascii_case(&bare)));
+            g.target = match (net, g.kind) {
+                (Some(n), SpecKind::DcVoltage | SpecKind::DcVoltageWorst | SpecKind::AcCutoffWorst) => n.clone(),
+                (Some(n), k) if !k.target_is_part() => format!("V({n})"),
+                _ => g.target,
+            };
+            goals.push(g);
+        }
+        if parts.is_empty() || goals.is_empty() {
+            return Err(usage.into());
+        }
+        let pct = |key: &str, default: f64| -> Result<f64, String> { opt(&kv, key).map_or(Ok(default), |s| s.parse::<f64>().ok().filter(|v| (0.0..100.0).contains(v)).ok_or_else(|| format!("{key}={s}: a percentage from 0 to 100"))).map(|v| v / 100.0) };
+        let (stop, step) = opt(&kv, "tran").map_or(("10m", None), |t| t.split_once(':').map_or((t, None), |(a, b)| (a, Some(b))));
+        let tstop = number(stop, "tran")?;
+        let tstep = step.map(|s| number(s, "tran")).transpose()?.unwrap_or_else(|| sim_core::auto_tstep(tstop));
+        let (f0, f1) = opt(&kv, "ac").unwrap_or("10:1Meg").split_once(':').ok_or("ac=10:1Meg: two frequencies with a colon")?;
+        let s = FitSettings {
+            parts,
+            goals,
+            tran: sim_core::TranSettings { tstop, tstep, uic },
+            ac: sim_core::AcSettings { fstart: number(f0, "ac")?, fstop: number(f1, "ac")?, sweep: sim_core::AcSweep::Decade(30) },
+            tol: [pct("tol_r", 1.0)?, pct("tol_c", 10.0)?, pct("tol_l", 10.0)?, pct("tol_v", 0.0)?],
+        };
+        let temp = opt(&kv, "temp").map(|t| number(t, "temp")).transpose()?;
+        let (wiring, couplings) = self.layout_parts();
+        let asbuilt = self.asbuilt.clone();
+        let build = |sch: &sch_core::Schematic| -> Result<sim_core::Circuit, String> {
+            let c = sim_core::from_schematic_with_layout(sch, &wiring, &couplings).map_err(|es| es.first().map(|e| format!("{}: {}", e.refdes, e.message)).unwrap_or_default())?;
+            let (c, _) = asbuilt.apply(c, sch);
+            Ok(match temp.or(asbuilt.room_c) {
+                Some(t) => c.at_temperature(t),
+                None => c,
+            })
+        };
+        let r = fit_values(&self.sch, &s, &build)?;
+        let apply = opt(&kv, "apply").is_some_and(|v| v != "0");
+        if apply {
+            for p in &r.parts {
+                if let Some(c) = self.sch.components.iter_mut().find(|c| c.refdes == p.refdes) {
+                    c.value = sim_core::with_number(&c.value, p.rounded);
+                }
+            }
+            (self.last_dc, self.last_tran, self.last_ac, self.last_leak) = (None, None, None, None);
+        }
+        let e = |e: &SpecEval| json!({"value": e.value, "pass": e.pass, "note": e.note});
+        Ok(obj(json!({
+            "parts": r.parts.iter().map(|p| json!({"part": p.refdes, "before": p.before, "exact": p.exact, "value": p.rounded, "text": sim_core::format_value(p.rounded), "at_limit": p.at_limit})).collect::<Vec<Value>>(),
+            "goals": r.goals.iter().map(|g| json!({"kind": g.spec.kind.key(), "target": g.spec.target, "lo": g.spec.lo, "hi": g.spec.hi, "unit": g.spec.kind.unit(), "before": e(&g.before), "exact": e(&g.exact), "after": e(&g.rounded)})).collect::<Vec<Value>>(),
+            "met": r.rounded_ok(), "met_exact": r.exact_ok(), "summary": r.summary(), "runs": r.runs, "applied": apply,
+        })))
+    }
+
+    /// `asbuilt [R1=9.97k ..] [rs=V1:50,V2:50] [room=18] | asbuilt off`: in every analysis that follows; no argument shows them.
+    pub fn asbuilt(&mut self, args: &[String]) -> Res {
+        let (pos, kv) = options(args);
+        if pos.first().is_some_and(|w| w.eq_ignore_ascii_case("off")) {
+            self.asbuilt = Default::default();
+        } else {
+            let mut next = self.asbuilt.clone();
+            for (r, v) in sim_core::asbuilt::read_pairs(&pos.join(" "))? {
+                next.actual.retain(|(q, _)| !q.eq_ignore_ascii_case(&r));
+                next.actual.push((r, v));
+            }
+            if let Some(t) = opt(&kv, "rs") {
+                next.source_ohm = sim_core::asbuilt::read_pairs(t)?;
+            }
+            if let Some(t) = opt(&kv, "room") {
+                next.room_c = Some(number(t, "room")?);
+            }
+            // tried on the circuit at once: a wrong part number is told here, not in the middle of a run
+            if !next.is_empty() {
+                let (wiring, couplings) = self.layout_parts();
+                if let Ok(c) = sim_core::from_schematic_with_layout(&self.sch, &wiring, &couplings) {
+                    let (_, notes) = next.apply(c, &self.sch);
+                    if !notes.is_empty() {
+                        return Err(notes.join(" / "));
+                    }
+                }
+            }
+            self.asbuilt = next;
+        }
+        if !args.is_empty() {
+            (self.last_dc, self.last_tran, self.last_ac, self.last_leak) = (None, None, None, None);
+        }
+        let pairs = |l: &[(String, f64)]| l.iter().map(|(r, v)| (r.clone(), json!(v))).collect::<serde_json::Map<_, _>>();
+        Ok(obj(json!({"room_c": self.asbuilt.room_c, "source_ohm": pairs(&self.asbuilt.source_ohm), "actual": pairs(&self.asbuilt.actual), "on": !self.asbuilt.is_empty()})))
+    }
+
+    /// `antires [target=0.5] [mount=1n]`.
+    pub fn antires(&mut self, args: &[String]) -> Res {
+        let (_, kv) = options(args);
+        let mut s = sim_core::antires::AntiresSettings::default();
+        if let Some(t) = opt(&kv, "target") {
+            s.target = number(t, "target").ok().filter(|v| *v > 0.0).ok_or("target=0.5: the impedance no peak should pass, in ohms")?;
+        }
+        if let Some(t) = opt(&kv, "mount") {
+            s.mount = number(t, "mount").ok().filter(|v| *v >= 0.0).ok_or("mount=1n: the inductance of each capacitor's pads and vias")?;
+        }
+        let c = self.circuit()?;
+        let dc = sim_core::dc_op(&c).ok();
+        let r = sim_core::antires::bypass_check(&self.sch, &c, dc.as_ref(), &s)?;
+        let nets: Vec<Value> = r
+            .checks
+            .iter()
+            .map(|k| {
+                json!({
+                    "net": k.net, "caps": k.caps.iter().map(|c| json!({"part": c.refdes, "f": c.farad, "esr_guess": c.esr_guess, "esl_guess": c.esl_guess})).collect::<Vec<_>>(),
+                    "peaks": k.peaks.iter().map(|p| json!({"hz": p.freq, "ohm": p.ohm, "q": p.q, "coil": p.coil, "cap": p.cap, "over": p.over})).collect::<Vec<_>>(),
+                    "over": k.worst().is_some(), "remedies": k.remedies.iter().map(|x| json!({"do": x.label, "peak_ohm": x.peak})).collect::<Vec<_>>(),
+                    "summary": k.summary, "hint": k.hint,
+                })
+            })
+            .collect();
+        Ok(obj(json!({"target_ohm": s.target, "nets": nets, "notes": r.notes})))
+    }
+}

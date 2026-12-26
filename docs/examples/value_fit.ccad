@@ -1,0 +1,15 @@
+# 値を自動で合わせるサンプル: 5 V の信号を 3.3 V に分圧し、C1 で 1 kHz より上の雑音を落とす
+#  - 目標 (スペックの表): 出力 3.2〜3.4 V、-3 dB 点 0.9〜1.1 kHz、R1 の電流 1 mA まで。今の値 (10 kΩ・10 kΩ・100 nF) では外れる
+#  - 解析の「値を自動で合わせる」で R1・R2・C1 を足して「値を探す」を押す
+# Build: cargo run -p cli -- docs/examples/value_fit.ccad, then the spec table is put into the .schjson by hand ("specs")
+new
+add V "5 AC 1" as=V1
+add R 10k as=R1
+add R 10k as=R2
+add C 100n as=C1
+net IN V1.+ R1.1
+net OUT R1.2 R2.1 C1.1
+net GND V1.- R2.2 C1.2
+tidy
+save docs/examples/value_fit.schjson
+fitvalues R1 R2 C1=10n:1u "goal=dc_voltage OUT 3.2 3.4" "goal=ac_cutoff OUT 900 1.1k" "goal=dc_current R1 - 1m"

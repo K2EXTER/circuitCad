@@ -124,7 +124,7 @@ impl SchEditor {
         // what was run is what the file keeps
         self.store_links(parsed.clone());
         let links: Vec<sim_core::ThermalLink> = parsed.into_iter().map(|(a, b, theta)| sim_core::ThermalLink { a, b, theta }).collect();
-        let c = sim_core::from_schematic_with_layout(&self.sch, &self.wiring, &self.couplings).map_err(|e| e.first().map(|x| x.to_string()).unwrap_or_default())?;
+        let c = self.base_circuit().map_err(|e| e.first().map(|x| x.to_string()).unwrap_or_default())?;
         let mut nodes = sim_core::thermal_nodes_from_schematic(&self.sch, &c, &refs, &self.copper_g())?;
         let links = self.tran_nodes_on_board(&c, &mut nodes, links, ambient)?;
         let sch = self.sch.clone();

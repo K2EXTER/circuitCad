@@ -137,7 +137,7 @@ impl SchEditor {
         let circuit = if out.is_empty() {
             Err(vec!["出力ノードの名前を入力してください (ネットラベル名など。差動は A,B)".to_string()])
         } else {
-            sim_core::from_schematic_with_layout(&self.sch, &self.wiring, &self.couplings).map_err(|errs| errs.iter().map(|e| e.to_string()).collect::<Vec<_>>())
+            self.room_circuit().map_err(|errs| errs.iter().map(|e| e.to_string()).collect::<Vec<_>>())
         };
         let compute = move || {
             match circuit {

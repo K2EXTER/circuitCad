@@ -1,0 +1,197 @@
+{
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        10,
+        31
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "5 AC 1"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        9,
+        13
+      ],
+      "refdes": "R1",
+      "rot": 1,
+      "value": "10k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        13,
+        20
+      ],
+      "refdes": "R2",
+      "rot": 1,
+      "value": "10k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        18,
+        20
+      ],
+      "refdes": "C1",
+      "rot": 1,
+      "value": "100n"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        10,
+        29
+      ],
+      "refdes": "#PWR01",
+      "rot": 0,
+      "value": "IN"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        10,
+        33
+      ],
+      "refdes": "#PWR02",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        9,
+        11
+      ],
+      "refdes": "#PWR03",
+      "rot": 0,
+      "value": "IN"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        13,
+        22
+      ],
+      "refdes": "#PWR04",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        18,
+        22
+      ],
+      "refdes": "#PWR05",
+      "rot": 0,
+      "value": "GND"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        14,
+        18
+      ],
+      "text": "OUT"
+    }
+  ],
+  "layout_version": 1,
+  "specs": [
+    {
+      "at": "",
+      "hi": "3.4",
+      "kind": "dc_voltage",
+      "lo": "3.2",
+      "target": "OUT"
+    },
+    {
+      "at": "",
+      "hi": "1.1k",
+      "kind": "ac_cutoff",
+      "lo": "900",
+      "target": "V(OUT)"
+    },
+    {
+      "at": "",
+      "hi": "1m",
+      "kind": "dc_current",
+      "lo": "",
+      "target": "R1"
+    }
+  ],
+  "wires": [
+    {
+      "a": [
+        9,
+        15
+      ],
+      "b": [
+        11,
+        15
+      ]
+    },
+    {
+      "a": [
+        11,
+        15
+      ],
+      "b": [
+        11,
+        18
+      ]
+    },
+    {
+      "a": [
+        11,
+        18
+      ],
+      "b": [
+        13,
+        18
+      ]
+    },
+    {
+      "a": [
+        13,
+        18
+      ],
+      "b": [
+        14,
+        18
+      ]
+    },
+    {
+      "a": [
+        14,
+        18
+      ],
+      "b": [
+        18,
+        18
+      ]
+    }
+  ]
+}

@@ -103,6 +103,15 @@ impl SchEditor {
             .map(|r| (r.lo.clone(), r.hi.clone()))
     }
 
+    /// The rows with a target and a range: what "値を自動で合わせる" aims at. (Read from the boxes: the rows not drawn yet are not synced.)
+    pub(super) fn spec_goals(&self) -> Vec<Spec> {
+        self.specs
+            .iter()
+            .map(|r| Spec { kind: r.spec.kind, target: r.spec.target.trim().to_string(), at: parse_value(&r.at).unwrap_or(0.0), lo: parse_value(&r.lo), hi: parse_value(&r.hi) })
+            .filter(|s| !s.target.is_empty() && (s.lo.is_some() || s.hi.is_some()))
+            .collect()
+    }
+
     /// The table as it is saved with the sheet.
     pub fn spec_items(&self) -> Vec<SpecItem> {
         self.specs
@@ -468,6 +477,7 @@ impl SchEditor {
                 self.specs.clear();
             }
         });
+        self.panel_bench_cond(ui);
     }
 }
 

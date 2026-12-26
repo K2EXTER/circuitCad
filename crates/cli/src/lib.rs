@@ -22,6 +22,7 @@ mod budgetcmd;
 mod inrushcmd;
 mod leakcmd;
 mod varycmd;
+mod tunecmd;
 mod misusecmd;
 mod breadboardcmd;
 mod protocmd;

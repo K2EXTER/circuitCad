@@ -2,7 +2,7 @@
 //! missing or too small (a regulator's input and output capacitors, a reset pull-up: the part's `companions`), a crystal's two
 //! capacitors do not make its load capacitance (`PartRatings::load_pf`), an LED hangs straight off an IC's output pin, and a
 //! power inlet has no reverse-polarity protection (information only), and the capacitor on a low-noise regulator's or a
-//! reference's noise pin (SET, NR) is a high-k ceramic (piezoelectric, shrinks under DC) or an electrolytic (leaks). What a
+//! reference's noise pin (SET, NR) is a high-k ceramic (piezoelectric, shrinks under DC) or an electrolytic (leaks); the logic levels are in `logic_levels.rs`. What a
 //! part is comes from its data (companions, glyph, ratings, pin kinds), never from its name. The findings join the ERC's (`erc_all`).
 
 use crate::netlist::{Net, Problem, Severity};
@@ -20,7 +20,7 @@ const LOAD_TOLERANCE: f64 = 0.25;
 const TOO_SMALL: f64 = 0.5;
 
 /// What a two-terminal part is, by its kind or its library glyph: 'R', 'C', 'L' or 'D' (a diode of any sort).
-fn role(c: &Component) -> Option<char> {
+pub(crate) fn role(c: &Component) -> Option<char> {
     match c.kind {
         Kind::Resistor => Some('R'),
         Kind::Capacitor => Some('C'),
@@ -95,16 +95,16 @@ fn e12(pf: f64) -> f64 {
     (best * 10.0).round() / 10.0
 }
 
-struct Ctx<'a> {
+pub(crate) struct Ctx<'a> {
     s: &'a Schematic,
-    nets: &'a [Net],
-    comp: HashMap<&'a str, &'a Component>,
+    pub(crate) nets: &'a [Net],
+    pub(crate) comp: HashMap<&'a str, &'a Component>,
     net_of: HashMap<(&'a str, &'a str), usize>,
-    gnd: Option<usize>,
+    pub(crate) gnd: Option<usize>,
 }
 
 impl<'a> Ctx<'a> {
-    fn new(s: &'a Schematic, nets: &'a [Net]) -> Self {
+    pub(crate) fn new(s: &'a Schematic, nets: &'a [Net]) -> Self {
         let mut comp = HashMap::new();
         for c in &s.components {
             comp.entry(c.refdes.as_str()).or_insert(c);
@@ -119,12 +119,12 @@ impl<'a> Ctx<'a> {
         Self { s, nets, comp, net_of, gnd }
     }
 
-    fn net(&self, refdes: &str, pin: &str) -> Option<usize> {
+    pub(crate) fn net(&self, refdes: &str, pin: &str) -> Option<usize> {
         self.net_of.get(&(refdes, pin)).copied()
     }
 
     /// The nets of a two-terminal part's ends.
-    fn ends(&self, c: &Component) -> Option<(usize, usize)> {
+    pub(crate) fn ends(&self, c: &Component) -> Option<(usize, usize)> {
         let pins = c.pins();
         if pins.len() != 2 {
             return None;
@@ -143,7 +143,7 @@ impl<'a> Ctx<'a> {
     }
 
     /// The library pin `pin` of the part on the net: its name and kind.
-    fn lib_pin(&self, refdes: &str, pin: &str) -> Option<(&'a str, Option<PinKind>)> {
+    pub(crate) fn lib_pin(&self, refdes: &str, pin: &str) -> Option<(&'a str, Option<PinKind>)> {
         let sym = self.comp.get(refdes)?.custom.as_ref()?;
         sym.pins.iter().find(|q| q.number == pin).map(|q| (q.name.as_str(), q.kind))
     }
@@ -187,6 +187,7 @@ pub(crate) fn review_problems(s: &Schematic, nets: &[Net]) -> Vec<Problem> {
     out.extend(leds_on_outputs(&x));
     out.extend(power_inlets(&x));
     out.extend(noise_pins(&x));
+    out.extend(crate::logic_levels::logic_problems(&x));
     out
 }
 

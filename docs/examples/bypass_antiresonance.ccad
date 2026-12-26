@@ -1,0 +1,20 @@
+# バイパスコンデンサの反共振のサンプル
+#  - 3V3: 10 µF・100 nF・1 nF を 1 個ずつ。値をばらけさせると、間の周波数で反共振の山ができる
+#  - 5V: 1 µF を 3 個。同じ値だけなので山はできない (点検の表に出ない)
+# Build: cargo run -p cli -- docs/examples/bypass_antiresonance.ccad
+new
+add V 3.3 as=V1 at=8,10
+add C "10u ESR=5m ESL=0.7n" as=C1 rot=1 at=20,10
+add C "100n ESR=20m ESL=0.6n" as=C2 rot=1 at=32,10
+add C "1n ESR=150m ESL=0.6n" as=C3 rot=1 at=44,10
+add R 330 as=R1 rot=1 at=56,10
+add V 5 as=V2 at=8,28
+add C "1u ESR=5m ESL=0.7n" as=C4 rot=1 at=20,28
+add C "1u ESR=5m ESL=0.7n" as=C5 rot=1 at=32,28
+add C "1u ESR=5m ESL=0.7n" as=C6 rot=1 at=44,28
+add R 510 as=R2 rot=1 at=56,28
+net 3V3 V1.+ C1.1 C2.1 C3.1 R1.1
+net 5V V2.+ C4.1 C5.1 C6.1 R2.1
+net GND V1.- C1.2 C2.2 C3.2 R1.2 V2.- C4.2 C5.2 C6.2 R2.2
+save docs/examples/bypass_antiresonance.schjson
+antires

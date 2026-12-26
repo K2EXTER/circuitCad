@@ -33,7 +33,7 @@ impl SchEditor {
         let circuit = match self.sim_circuit() {
             Err(errs) => Err(errs),
             // the sweep sets the temperature itself: start from the 27 °C circuit
-            Ok(_) => sim_core::from_schematic_with_layout(&self.sch, &self.wiring, &self.couplings).map_err(|errs| errs.iter().map(|e| e.to_string()).collect::<Vec<_>>()),
+            Ok(_) => self.base_circuit().map_err(|errs| errs.iter().map(|e| e.to_string()).collect::<Vec<_>>()),
         };
         let compute = move || circuit.and_then(|c| temp_sweep(&c, a, b, st).map_err(|e| vec![e.to_string()]));
         self.run_job(background, "温度スイープ", compute, move |s, outcome| s.finish_temp_sweep(a, b, outcome));

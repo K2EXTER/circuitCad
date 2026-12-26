@@ -1,0 +1,1566 @@
+{
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        10,
+        99
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "5"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        23,
+        99
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "value": "3.3"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        12,
+        20
+      ],
+      "refdes": "V3",
+      "rot": 0,
+      "value": "PULSE(0 3.3 0 10n 10n 0.5m 1m)"
+    },
+    {
+      "custom": {
+        "glyph": "gate_buffer",
+        "name": "74HC244",
+        "pins": [
+          {
+            "name": "1OE",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "1A1",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "name": "2Y4",
+            "number": "3",
+            "side": "right"
+          },
+          {
+            "name": "1A2",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "name": "2Y3",
+            "number": "5",
+            "side": "right"
+          },
+          {
+            "name": "1A3",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "name": "2Y2",
+            "number": "7",
+            "side": "right"
+          },
+          {
+            "name": "1A4",
+            "number": "8",
+            "side": "left"
+          },
+          {
+            "name": "2Y1",
+            "number": "9",
+            "side": "right"
+          },
+          {
+            "name": "GND",
+            "number": "10",
+            "side": "bottom"
+          },
+          {
+            "name": "2A1",
+            "number": "11",
+            "side": "left"
+          },
+          {
+            "name": "1Y4",
+            "number": "12",
+            "side": "right"
+          },
+          {
+            "name": "2A2",
+            "number": "13",
+            "side": "left"
+          },
+          {
+            "name": "1Y3",
+            "number": "14",
+            "side": "right"
+          },
+          {
+            "name": "2A3",
+            "number": "15",
+            "side": "left"
+          },
+          {
+            "name": "1Y2",
+            "number": "16",
+            "side": "right"
+          },
+          {
+            "name": "2A4",
+            "number": "17",
+            "side": "left"
+          },
+          {
+            "name": "1Y1",
+            "number": "18",
+            "side": "right"
+          },
+          {
+            "name": "2OE",
+            "number": "19",
+            "side": "left"
+          },
+          {
+            "name": "VCC",
+            "number": "20",
+            "side": "top"
+          }
+        ],
+        "prefix": "U",
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "デジタルセル (行列の外で計算する素子) で作った動作モデルです。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間の電圧まで振れ、約 60Ω の抵抗を通してつながります。",
+            "遅延は、A→Y 13ns、出力許可 (OE) で出るまで 15ns、手放すまで 15ns の代表値です (4.5V・25℃ のデータシート SCLS130I の値)。",
+            "扱わないもの: 入力容量、電源電流。",
+            "使わない入力は、GND か電源につないでください (つながないと Low として扱い、OE は働いた状態になります)。"
+          ],
+          "name": "74HC244",
+          "origin": {
+            "kind": "generic",
+            "source": "ロジックの動作モデル (しきい値は電源の半分、出力は約 60 Ω、遅れは 5 V・25 °C の代表値)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20"
+          ],
+          "text": "* 74HC244 behavioural model: two groups of four non-inverting 3-state buffers, each group with its own output enable (active low). Delay 13 ns (the data sheet SCLS130, 4.5 V, 25 C typical); OE to the outputs 15 ns on and 15 ns off (TI data sheet SCLS130I, 25 C, 4.5 V typical).\n.subckt 74HC244 1oe 1a1 2y4 1a2 2y3 1a3 2y2 1a4 2y1 gnd 2a1 1y4 2a2 1y3 2a3 1y2 2a4 1y1 2oe vcc\nYg1b1 buf 1y1 0 gnd vcc 60 0.5 0 0 0 td=13n ten=15n tdis=15n oe=1oe oel=1 1a1\nYg1b2 buf 1y2 0 gnd vcc 60 0.5 0 0 0 td=13n ten=15n tdis=15n oe=1oe oel=1 1a2\nYg1b3 buf 1y3 0 gnd vcc 60 0.5 0 0 0 td=13n ten=15n tdis=15n oe=1oe oel=1 1a3\nYg1b4 buf 1y4 0 gnd vcc 60 0.5 0 0 0 td=13n ten=15n tdis=15n oe=1oe oel=1 1a4\nYg2b1 buf 2y1 0 gnd vcc 60 0.5 0 0 0 td=13n ten=15n tdis=15n oe=2oe oel=1 2a1\nYg2b2 buf 2y2 0 gnd vcc 60 0.5 0 0 0 td=13n ten=15n tdis=15n oe=2oe oel=1 2a2\nYg2b3 buf 2y3 0 gnd vcc 60 0.5 0 0 0 td=13n ten=15n tdis=15n oe=2oe oel=1 2a3\nYg2b4 buf 2y4 0 gnd vcc 60 0.5 0 0 0 td=13n ten=15n tdis=15n oe=2oe oel=1 2a4\n.ends 74HC244"
+        }
+      },
+      "footprint": "DIP-20_W7.62",
+      "kind": "Custom",
+      "pos": [
+        39,
+        25
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "74HC244"
+    },
+    {
+      "custom": {
+        "glyph": "gate_buffer",
+        "name": "74HC244",
+        "pins": [
+          {
+            "name": "1OE",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "1A1",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "name": "2Y4",
+            "number": "3",
+            "side": "right"
+          },
+          {
+            "name": "1A2",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "name": "2Y3",
+            "number": "5",
+            "side": "right"
+          },
+          {
+            "name": "1A3",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "name": "2Y2",
+            "number": "7",
+            "side": "right"
+          },
+          {
+            "name": "1A4",
+            "number": "8",
+            "side": "left"
+          },
+          {
+            "name": "2Y1",
+            "number": "9",
+            "side": "right"
+          },
+          {
+            "name": "GND",
+            "number": "10",
+            "side": "bottom"
+          },
+          {
+            "name": "2A1",
+            "number": "11",
+            "side": "left"
+          },
+          {
+            "name": "1Y4",
+            "number": "12",
+            "side": "right"
+          },
+          {
+            "name": "2A2",
+            "number": "13",
+            "side": "left"
+          },
+          {
+            "name": "1Y3",
+            "number": "14",
+            "side": "right"
+          },
+          {
+            "name": "2A3",
+            "number": "15",
+            "side": "left"
+          },
+          {
+            "name": "1Y2",
+            "number": "16",
+            "side": "right"
+          },
+          {
+            "name": "2A4",
+            "number": "17",
+            "side": "left"
+          },
+          {
+            "name": "1Y1",
+            "number": "18",
+            "side": "right"
+          },
+          {
+            "name": "2OE",
+            "number": "19",
+            "side": "left"
+          },
+          {
+            "name": "VCC",
+            "number": "20",
+            "side": "top"
+          }
+        ],
+        "prefix": "U",
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "デジタルセル (行列の外で計算する素子) で作った動作モデルです。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間の電圧まで振れ、約 60Ω の抵抗を通してつながります。",
+            "遅延は、A→Y 13ns、出力許可 (OE) で出るまで 15ns、手放すまで 15ns の代表値です (4.5V・25℃ のデータシート SCLS130I の値)。",
+            "扱わないもの: 入力容量、電源電流。",
+            "使わない入力は、GND か電源につないでください (つながないと Low として扱い、OE は働いた状態になります)。"
+          ],
+          "name": "74HC244",
+          "origin": {
+            "kind": "generic",
+            "source": "ロジックの動作モデル (しきい値は電源の半分、出力は約 60 Ω、遅れは 5 V・25 °C の代表値)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20"
+          ],
+          "text": "* 74HC244 behavioural model: two groups of four non-inverting 3-state buffers, each group with its own output enable (active low). Delay 13 ns (the data sheet SCLS130, 4.5 V, 25 C typical); OE to the outputs 15 ns on and 15 ns off (TI data sheet SCLS130I, 25 C, 4.5 V typical).\n.subckt 74HC244 1oe 1a1 2y4 1a2 2y3 1a3 2y2 1a4 2y1 gnd 2a1 1y4 2a2 1y3 2a3 1y2 2a4 1y1 2oe vcc\nYg1b1 buf 1y1 0 gnd vcc 60 0.5 0 0 0 td=13n ten=15n tdis=15n oe=1oe oel=1 1a1\nYg1b2 buf 1y2 0 gnd vcc 60 0.5 0 0 0 td=13n ten=15n tdis=15n oe=1oe oel=1 1a2\nYg1b3 buf 1y3 0 gnd vcc 60 0.5 0 0 0 td=13n ten=15n tdis=15n oe=1oe oel=1 1a3\nYg1b4 buf 1y4 0 gnd vcc 60 0.5 0 0 0 td=13n ten=15n tdis=15n oe=1oe oel=1 1a4\nYg2b1 buf 2y1 0 gnd vcc 60 0.5 0 0 0 td=13n ten=15n tdis=15n oe=2oe oel=1 2a1\nYg2b2 buf 2y2 0 gnd vcc 60 0.5 0 0 0 td=13n ten=15n tdis=15n oe=2oe oel=1 2a2\nYg2b3 buf 2y3 0 gnd vcc 60 0.5 0 0 0 td=13n ten=15n tdis=15n oe=2oe oel=1 2a3\nYg2b4 buf 2y4 0 gnd vcc 60 0.5 0 0 0 td=13n ten=15n tdis=15n oe=2oe oel=1 2a4\n.ends 74HC244"
+        }
+      },
+      "footprint": "DIP-20_W7.62",
+      "kind": "Custom",
+      "pos": [
+        61,
+        26
+      ],
+      "refdes": "U2",
+      "rot": 0,
+      "value": "74HC244"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CVCC",
+            "note": "電源のデカップリング。IC のすぐそばに",
+            "pin": "8",
+            "to": "GND",
+            "value": "100n"
+          },
+          {
+            "kind": "R",
+            "name": "RSCL",
+            "note": "I²C の引き上げ (バスに 1 組だけ)",
+            "pin": "6",
+            "to": "8",
+            "value": "4.7k"
+          },
+          {
+            "kind": "R",
+            "name": "RSDA",
+            "note": "I²C の引き上げ (バスに 1 組だけ)",
+            "pin": "5",
+            "to": "8",
+            "value": "4.7k"
+          }
+        ],
+        "name": "24LC256-I-SN",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "SCL",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "SDA",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "gap": 1,
+            "kind": "input",
+            "name": "WP",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "A0",
+            "number": "1",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "A1",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "A2",
+            "number": "3",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VCC",
+            "number": "8",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "VSS",
+            "number": "4",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "rows": [
+            {
+              "name": "電源 VCC",
+              "value": "2.5〜5.5 V"
+            },
+            {
+              "name": "I²C の速さ",
+              "value": "400 kHz まで"
+            },
+            {
+              "name": "容量",
+              "value": "32768 × 8 ビット (ページ 64 バイト)"
+            },
+            {
+              "name": "書き込みの時間",
+              "value": "5 ms (最大)"
+            },
+            {
+              "name": "書き換えの回数",
+              "value": "100 万回"
+            },
+            {
+              "name": "使える温度",
+              "value": "−40〜+85 °C"
+            }
+          ],
+          "v_max": 6.5
+        },
+        "sim": null
+      },
+      "footprint": "SOIC-8_3.9x4.9_P1.27",
+      "kind": "Custom",
+      "pos": [
+        12,
+        48
+      ],
+      "refdes": "U3",
+      "rot": 0,
+      "value": "24LC256-I-SN"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CVCC",
+            "note": "電源のデカップリング。IC のすぐそばに",
+            "pin": "8",
+            "to": "GND",
+            "value": "100n"
+          },
+          {
+            "kind": "R",
+            "name": "RSCL",
+            "note": "I²C の引き上げ (バスに 1 組だけ)",
+            "pin": "6",
+            "to": "8",
+            "value": "4.7k"
+          },
+          {
+            "kind": "R",
+            "name": "RSDA",
+            "note": "I²C の引き上げ (バスに 1 組だけ)",
+            "pin": "5",
+            "to": "8",
+            "value": "4.7k"
+          }
+        ],
+        "name": "24LC256-I-SN",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "SCL",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "SDA",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "gap": 1,
+            "kind": "input",
+            "name": "WP",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "A0",
+            "number": "1",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "A1",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "A2",
+            "number": "3",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VCC",
+            "number": "8",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "VSS",
+            "number": "4",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "rows": [
+            {
+              "name": "電源 VCC",
+              "value": "2.5〜5.5 V"
+            },
+            {
+              "name": "I²C の速さ",
+              "value": "400 kHz まで"
+            },
+            {
+              "name": "容量",
+              "value": "32768 × 8 ビット (ページ 64 バイト)"
+            },
+            {
+              "name": "書き込みの時間",
+              "value": "5 ms (最大)"
+            },
+            {
+              "name": "書き換えの回数",
+              "value": "100 万回"
+            },
+            {
+              "name": "使える温度",
+              "value": "−40〜+85 °C"
+            }
+          ],
+          "v_max": 6.5
+        },
+        "sim": null
+      },
+      "footprint": "SOIC-8_3.9x4.9_P1.27",
+      "kind": "Custom",
+      "pos": [
+        39,
+        48
+      ],
+      "refdes": "U4",
+      "rot": 0,
+      "value": "24LC256-I-SN"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        24,
+        42
+      ],
+      "refdes": "R1",
+      "rot": 1,
+      "value": "100k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        19,
+        40
+      ],
+      "refdes": "R2",
+      "rot": 1,
+      "value": "100k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        46,
+        35
+      ],
+      "refdes": "R3",
+      "rot": 1,
+      "value": "10k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        12,
+        61
+      ],
+      "refdes": "C1",
+      "rot": 1,
+      "value": "100n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        12,
+        70
+      ],
+      "refdes": "C2",
+      "rot": 1,
+      "value": "100n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        12,
+        79
+      ],
+      "refdes": "C3",
+      "rot": 1,
+      "value": "100n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        12,
+        88
+      ],
+      "refdes": "C4",
+      "rot": 1,
+      "value": "100n"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        10,
+        97
+      ],
+      "refdes": "#PWR01",
+      "rot": 0,
+      "value": "5V"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        10,
+        101
+      ],
+      "refdes": "#PWR02",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        23,
+        97
+      ],
+      "refdes": "#PWR03",
+      "rot": 0,
+      "value": "3V3"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        23,
+        101
+      ],
+      "refdes": "#PWR04",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        12,
+        22
+      ],
+      "refdes": "#PWR05",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        39,
+        37
+      ],
+      "refdes": "#PWR06",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        39,
+        13
+      ],
+      "refdes": "#PWR07",
+      "rot": 0,
+      "value": "3V3"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        61,
+        38
+      ],
+      "refdes": "#PWR08",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        61,
+        14
+      ],
+      "refdes": "#PWR09",
+      "rot": 0,
+      "value": "5V"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        12,
+        42
+      ],
+      "refdes": "#PWR10",
+      "rot": 0,
+      "value": "3V3"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        12,
+        54
+      ],
+      "refdes": "#PWR11",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        39,
+        42
+      ],
+      "refdes": "#PWR12",
+      "rot": 0,
+      "value": "3V3"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        39,
+        54
+      ],
+      "refdes": "#PWR13",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        24,
+        40
+      ],
+      "refdes": "#PWR14",
+      "rot": 0,
+      "value": "3V3"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        19,
+        38
+      ],
+      "refdes": "#PWR15",
+      "rot": 0,
+      "value": "3V3"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        46,
+        37
+      ],
+      "refdes": "#PWR16",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        12,
+        59
+      ],
+      "refdes": "#PWR17",
+      "rot": 0,
+      "value": "3V3"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        12,
+        63
+      ],
+      "refdes": "#PWR18",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        12,
+        68
+      ],
+      "refdes": "#PWR19",
+      "rot": 0,
+      "value": "5V"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        12,
+        72
+      ],
+      "refdes": "#PWR20",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        12,
+        77
+      ],
+      "refdes": "#PWR21",
+      "rot": 0,
+      "value": "3V3"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        12,
+        81
+      ],
+      "refdes": "#PWR22",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        12,
+        86
+      ],
+      "refdes": "#PWR23",
+      "rot": 0,
+      "value": "3V3"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        12,
+        90
+      ],
+      "refdes": "#PWR24",
+      "rot": 0,
+      "value": "GND"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        45,
+        33
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        13,
+        18
+      ],
+      "text": "CLK"
+    },
+    {
+      "pos": [
+        51,
+        19
+      ],
+      "text": "UP"
+    },
+    {
+      "pos": [
+        35,
+        39
+      ],
+      "text": "DOWN"
+    },
+    {
+      "pos": [
+        24,
+        45
+      ],
+      "text": "SCL"
+    },
+    {
+      "pos": [
+        8,
+        40
+      ],
+      "text": "SDA"
+    },
+    {
+      "pos": [
+        35,
+        16
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        35,
+        22
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        35,
+        24
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        35,
+        26
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        35,
+        28
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        35,
+        30
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        35,
+        32
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        35,
+        34
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        57,
+        17
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        57,
+        21
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        57,
+        23
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        57,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        57,
+        27
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        57,
+        29
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        57,
+        31
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        57,
+        33
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        57,
+        35
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        8,
+        51
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        16,
+        46
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        16,
+        48
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        16,
+        50
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        35,
+        51
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        43,
+        46
+      ],
+      "text": "3V3"
+    },
+    {
+      "pos": [
+        43,
+        48
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        43,
+        50
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "no_connects": [
+    [
+      "U1",
+      "14"
+    ],
+    [
+      "U1",
+      "12"
+    ],
+    [
+      "U1",
+      "9"
+    ],
+    [
+      "U1",
+      "7"
+    ],
+    [
+      "U1",
+      "5"
+    ],
+    [
+      "U1",
+      "3"
+    ],
+    [
+      "U2",
+      "16"
+    ],
+    [
+      "U2",
+      "14"
+    ],
+    [
+      "U2",
+      "12"
+    ],
+    [
+      "U2",
+      "9"
+    ],
+    [
+      "U2",
+      "7"
+    ],
+    [
+      "U2",
+      "5"
+    ],
+    [
+      "U2",
+      "3"
+    ]
+  ],
+  "wires": [
+    {
+      "a": [
+        43,
+        30
+      ],
+      "b": [
+        44,
+        30
+      ]
+    },
+    {
+      "a": [
+        44,
+        30
+      ],
+      "b": [
+        44,
+        33
+      ]
+    },
+    {
+      "a": [
+        44,
+        33
+      ],
+      "b": [
+        45,
+        33
+      ]
+    },
+    {
+      "a": [
+        45,
+        33
+      ],
+      "b": [
+        46,
+        33
+      ]
+    },
+    {
+      "a": [
+        12,
+        18
+      ],
+      "b": [
+        13,
+        18
+      ]
+    },
+    {
+      "a": [
+        13,
+        18
+      ],
+      "b": [
+        35,
+        18
+      ]
+    },
+    {
+      "a": [
+        43,
+        32
+      ],
+      "b": [
+        50,
+        32
+      ]
+    },
+    {
+      "a": [
+        50,
+        32
+      ],
+      "b": [
+        50,
+        19
+      ]
+    },
+    {
+      "a": [
+        50,
+        19
+      ],
+      "b": [
+        51,
+        19
+      ]
+    },
+    {
+      "a": [
+        51,
+        19
+      ],
+      "b": [
+        57,
+        19
+      ]
+    },
+    {
+      "a": [
+        65,
+        33
+      ],
+      "b": [
+        65,
+        39
+      ]
+    },
+    {
+      "a": [
+        34,
+        39
+      ],
+      "b": [
+        34,
+        20
+      ]
+    },
+    {
+      "a": [
+        34,
+        20
+      ],
+      "b": [
+        35,
+        20
+      ]
+    },
+    {
+      "a": [
+        65,
+        39
+      ],
+      "b": [
+        35,
+        39
+      ]
+    },
+    {
+      "a": [
+        35,
+        39
+      ],
+      "b": [
+        34,
+        39
+      ]
+    },
+    {
+      "a": [
+        19,
+        42
+      ],
+      "b": [
+        13,
+        42
+      ]
+    },
+    {
+      "a": [
+        13,
+        42
+      ],
+      "b": [
+        13,
+        41
+      ]
+    },
+    {
+      "a": [
+        13,
+        41
+      ],
+      "b": [
+        8,
+        41
+      ]
+    },
+    {
+      "a": [
+        8,
+        41
+      ],
+      "b": [
+        8,
+        45
+      ]
+    },
+    {
+      "a": [
+        19,
+        42
+      ],
+      "b": [
+        23,
+        42
+      ]
+    },
+    {
+      "a": [
+        23,
+        42
+      ],
+      "b": [
+        23,
+        45
+      ]
+    },
+    {
+      "a": [
+        23,
+        45
+      ],
+      "b": [
+        24,
+        45
+      ]
+    },
+    {
+      "a": [
+        24,
+        45
+      ],
+      "b": [
+        35,
+        45
+      ]
+    },
+    {
+      "a": [
+        24,
+        44
+      ],
+      "b": [
+        16,
+        44
+      ]
+    },
+    {
+      "a": [
+        16,
+        44
+      ],
+      "b": [
+        16,
+        40
+      ]
+    },
+    {
+      "a": [
+        7,
+        40
+      ],
+      "b": [
+        7,
+        47
+      ]
+    },
+    {
+      "a": [
+        7,
+        47
+      ],
+      "b": [
+        8,
+        47
+      ]
+    },
+    {
+      "a": [
+        24,
+        44
+      ],
+      "b": [
+        29,
+        44
+      ]
+    },
+    {
+      "a": [
+        29,
+        44
+      ],
+      "b": [
+        29,
+        47
+      ]
+    },
+    {
+      "a": [
+        29,
+        47
+      ],
+      "b": [
+        35,
+        47
+      ]
+    },
+    {
+      "a": [
+        16,
+        40
+      ],
+      "b": [
+        8,
+        40
+      ]
+    },
+    {
+      "a": [
+        8,
+        40
+      ],
+      "b": [
+        7,
+        40
+      ]
+    }
+  ]
+}

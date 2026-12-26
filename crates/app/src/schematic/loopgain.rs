@@ -212,7 +212,7 @@ impl SchEditor {
         let outcome = if part.is_empty() {
             Err(vec!["ループを切る部品の名前を入力してください (帰還の抵抗が一番かんたんです。「回路図で選ぶ」でも入れられます)".to_string()])
         } else {
-            match sim_core::from_schematic_with_layout(&self.sch, &self.wiring, &self.couplings) {
+            match self.room_circuit() {
                 Err(errs) => Err(errs.iter().map(|e| e.to_string()).collect()),
                 Ok(c) => {
                     // the net on the output side picks the direction; without it both are tried

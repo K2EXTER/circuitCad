@@ -60,7 +60,7 @@ impl SchEditor {
 
     pub(crate) fn run_self_heat(&mut self) -> Result<HeatView, String> {
         let ambient: f64 = self.heat.ambient.trim().parse().ok().filter(|t: &f64| *t > -273.0 && *t < 1000.0).ok_or("周囲の温度を数値(℃)で入力してください (例: 27)")?;
-        let c = sim_core::from_schematic_with_layout(&self.sch, &self.wiring, &self.couplings).map_err(|e| e.first().map(|x| x.to_string()).unwrap_or_default())?;
+        let c = self.base_circuit().map_err(|e| e.first().map(|x| x.to_string()).unwrap_or_default())?;
         let heaters = sim_core::heaters_from_schematic(&self.sch, &c, &self.copper_g());
         let (heaters, mutual) = self.heaters_on_board(&c, heaters, ambient)?;
         let first = sim_core::self_heat_coupled(&c, &heaters, ambient, &mutual).map_err(|e| e.to_string())?;

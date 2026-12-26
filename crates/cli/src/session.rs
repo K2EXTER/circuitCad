@@ -171,6 +171,14 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
                                         above stops it), and a regulator's input, heat, temperature and efficiency
   vary REF V1,V2,... COMMAND [ARGS]     the command once per value of REF (any command: tran, dc, leak ...), the answers in 'runs';
                                         REF gets its value back
+  fitvalues REF[=LO:HI] .. \"goal=KIND TARGET LO HI\" .. [series=E24] [tran=10m] [ac=10:1Meg] [apply=1]
+                                        part values that meet the goals (the kinds of 'spec'): up to 5 parts moved inside their ranges (without
+                                        one, 1/10 to 10 times the value), then rounded to E6 / E12 / E24 / E96 and measured again; apply=1 puts them in
+  asbuilt [R1=9.97k ..] [rs=V1:50] [room=18] | asbuilt off
+                                        the circuit as it stood on the bench, for comparing with a measurement: the parts' measured values, a
+                                        generator's output resistance, the room's temperature; in every analysis until off
+  antires [target=0.5] [mount=1n]       bypass capacitors of different values on one net: the peaks where one is a coil and the other still a
+                                        capacitor, and what takes them down
   leak TSTOP [TSTEP] [from=NET,..] [to=NET,..] [uic]
                                         dirt and moisture on the board: a leak resistor (10 MΩ … 1 kΩ) between the highest-voltage nets and
                                         each transistor's gate / base in a transient of TSTOP; per pair the largest leak that breaks something
@@ -282,6 +290,8 @@ pub struct Session {
     pub last_leak: Option<sim_core::leakage::LeakReport>,
     /// `board postlayout on`: analyses add the board's copper resistance in series with the pads.
     pub post_layout: bool,
+    /// `asbuilt`: the measured values, the sources' output resistance and the room's temperature, in every analysis.
+    pub(crate) asbuilt: sim_core::asbuilt::AsBuilt,
     /// `sheet name` given while the circuit still has one sheet: the name sheet 1 gets when `sheet add` makes the second.
     pub(crate) first_sheet_name: Option<String>,
 }
@@ -381,7 +391,7 @@ impl Session {
     /// A session on a library already read from `dir` (the tests read it once for all the scripts that do not write parts).
     pub fn with_library(lib_dir: std::path::PathBuf, lib: impl Into<std::sync::Arc<Vec<part_lib::PartDef>>>, lib_errors: Vec<String>) -> Self {
         let lib = lib.into();
-        Session { sch: Schematic::default(), lib, lib_dir, board: None, broken: None, cursor: (8, 8, 0), extras: serde_json::Map::new(), lib_errors, strict: false, last_dc: None, last_tran: None, last_heat_power: None, last_ac: None, last_leak: None, post_layout: false, first_sheet_name: None }
+        Session { sch: Schematic::default(), lib, lib_dir, board: None, broken: None, cursor: (8, 8, 0), extras: serde_json::Map::new(), lib_errors, strict: false, last_dc: None, last_tran: None, last_heat_power: None, last_ac: None, last_leak: None, post_layout: false, asbuilt: Default::default(), first_sheet_name: None }
     }
 
     pub fn run(&mut self, w: &[String]) -> Res {
@@ -392,6 +402,7 @@ impl Session {
         }
         if matches!(w[0].to_ascii_lowercase().as_str(), "new" | "open" | "import_ltspice" | "import_kicad") {
             self.first_sheet_name = None;
+            self.asbuilt = Default::default();
         }
         match w[0].to_ascii_lowercase().as_str() {
             "new" => {
@@ -505,6 +516,9 @@ impl Session {
             "budget" => self.budget(args),
             "supplynoise" => self.supplynoise(args),
             "filterres" => self.filterres(args),
+            "fitvalues" => self.fitvalues(args),
+            "asbuilt" => self.asbuilt(args),
+            "antires" => self.antires(args),
             "inrush" => self.inrush(args),
             "leak" => self.leak(args),
             "unnet" => self.unnet(args),

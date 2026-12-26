@@ -218,7 +218,7 @@ impl Session {
         let top: usize = opt(&kv, "top").and_then(|s| s.parse().ok()).unwrap_or(8).clamp(1, 100);
         let spread = spread_option(&kv)?;
         let gate = self.erc_gate()?;
-        let mut c = at_temp_option(self.circuit()?, &kv)?;
+        let mut c = self.circuit_at(temp_option(&kv)?)?;
         if !spread {
             c.spreads.clear();
         }
@@ -278,7 +278,7 @@ impl Session {
         let top: usize = opt(&kv, "top").and_then(|s| s.parse().ok()).unwrap_or(8).clamp(1, 100);
         let spread = spread_option(&kv)?;
         let gate = self.erc_gate()?;
-        let mut c = at_temp_option(self.circuit()?, &kv)?;
+        let mut c = self.circuit_at(temp_option(&kv)?)?;
         if !spread {
             c.spreads.clear();
         }
@@ -719,11 +719,8 @@ fn spread_option(kv: &[(String, String)]) -> Result<bool, String> {
     }
 }
 
-/// `temp=`: the circuit with every part at that temperature (°C), so that the models' temperature terms (an op-amp's offset
-/// drift, a regulator's output) take part in the variation analyses; none: as at 27 °C.
-fn at_temp_option(c: sim_core::Circuit, kv: &[(String, String)]) -> Result<sim_core::Circuit, String> {
-    match opt(kv, "temp") {
-        None => Ok(c),
-        Some(t) => sim_core::parse_value(t).filter(|x| x.is_finite()).map(|t| c.at_temperature(t)).ok_or_else(|| format!("temp={t} is not a number")),
-    }
+/// `temp=`: the temperature of every part (°C), so that the models' temperature terms (an op-amp's offset drift, a regulator's
+/// output) take part in the variation analyses; none: as at 27 °C.
+fn temp_option(kv: &[(String, String)]) -> Result<Option<f64>, String> {
+    opt(kv, "temp").map(|t| sim_core::parse_value(t).filter(|x| x.is_finite()).ok_or_else(|| format!("temp={t} is not a number"))).transpose()
 }

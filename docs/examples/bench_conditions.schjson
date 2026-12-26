@@ -1,0 +1,465 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "100k",
+    "tran_step": "5u",
+    "tran_stop": "5m",
+    "tran_uic": false
+  },
+  "bench": {
+    "conditions": {
+      "on": false,
+      "parts": {
+        "R3": "9.981k"
+      },
+      "room": "18",
+      "sources": {
+        "V1": "50"
+      }
+    }
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        10,
+        14
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "PULSE(0 1 0.1m 1u 1u 5m 10m)"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        28,
+        12
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        33,
+        17
+      ],
+      "refdes": "C1",
+      "rot": 1,
+      "value": "100n"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        46,
+        12
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        51,
+        17
+      ],
+      "refdes": "C2",
+      "rot": 1,
+      "value": "100n"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        10,
+        41
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "value": "3.319"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        10,
+        23
+      ],
+      "refdes": "R3",
+      "rot": 1,
+      "value": "10k"
+    },
+    {
+      "custom": {
+        "glyph": "diode",
+        "name": "1N4148",
+        "pins": [
+          {
+            "name": "K",
+            "number": "K",
+            "side": "right"
+          },
+          {
+            "name": "A",
+            "number": "A",
+            "side": "left"
+          }
+        ],
+        "prefix": "D",
+        "ratings": {
+          "i_max": 0.2,
+          "p_max": 0.5,
+          "rows": [
+            {
+              "condition": "IF = 10mA",
+              "name": "順方向電圧",
+              "value": "1V (最大)"
+            },
+            {
+              "name": "逆回復時間",
+              "value": "4ns"
+            },
+            {
+              "condition": "VR = 0V",
+              "name": "接合容量",
+              "value": "4pF"
+            }
+          ],
+          "v_max": 100.0
+        },
+        "shops": {
+          "digikey": "1N4148TR"
+        },
+        "sim": {
+          "element": "D",
+          "kind": "model",
+          "limits": [
+            "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay 1N4148 データシート (Document Number 81857, Rev. 1.6, 2024-11)。データシートとの比べは docs/models/diodes.md。",
+            "順方向: 図 1 (VF と Tj の代表特性) の 25 °C を読んだ 4 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+            "接合容量: CD の最大 4 pF (VR = 0 V)。曲線が無いので VJ = 0.7 V・M = 0.5 と仮定。逆電圧で小さくなります。",
+            "降伏: V(BR) の最小 100 V (IR = 100 µA)。",
+            "逆回復: trr の最大 8 ns (IF = IR = 10 mA、1 mA まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+            "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "1N4148",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Vishay 1N4148 データシート (Document Number 81857, Rev. 1.6, 2024-11)"
+          },
+          "params": {
+            "if_max": 0.2,
+            "vf_typ": 0.72,
+            "vr_max": 100.0
+          },
+          "pins": [
+            "A",
+            "K"
+          ],
+          "text": ".model 1N4148 D(IS=4.092e-09 N=1.906 RS=0.3855 BV=100 IBV=0.0001 CJO=4e-12 VJ=0.7 M=0.5 TT=1.154e-08)"
+        }
+      },
+      "footprint": "D_DO-35_P7.62",
+      "kind": "Custom",
+      "pos": [
+        15,
+        30
+      ],
+      "refdes": "D1",
+      "rot": 1,
+      "value": "1N4148"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        10,
+        16
+      ],
+      "refdes": "#PWR01",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        33,
+        19
+      ],
+      "refdes": "#PWR02",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        51,
+        19
+      ],
+      "refdes": "#PWR03",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        10,
+        39
+      ],
+      "refdes": "#PWR04",
+      "rot": 0,
+      "value": "V33"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        10,
+        43
+      ],
+      "refdes": "#PWR05",
+      "rot": 0,
+      "value": "GND"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Power",
+      "pos": [
+        10,
+        21
+      ],
+      "refdes": "#PWR06",
+      "rot": 0,
+      "value": "V33"
+    },
+    {
+      "custom": null,
+      "footprint": "",
+      "kind": "Ground",
+      "pos": [
+        15,
+        32
+      ],
+      "refdes": "#PWR07",
+      "rot": 0,
+      "value": "GND"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        50,
+        15
+      ],
+      "text": "F2"
+    },
+    {
+      "pos": [
+        13,
+        28
+      ],
+      "text": "A3"
+    },
+    {
+      "pos": [
+        11,
+        12
+      ],
+      "text": "SIG"
+    },
+    {
+      "pos": [
+        32,
+        12
+      ],
+      "text": "F1"
+    }
+  ],
+  "layout_version": 1,
+  "specs": [
+    {
+      "at": "",
+      "hi": "0.6",
+      "kind": "dc_voltage",
+      "lo": "0.5",
+      "measured": "0.5534",
+      "target": "A3"
+    }
+  ],
+  "wires": [
+    {
+      "a": [
+        48,
+        12
+      ],
+      "b": [
+        49,
+        12
+      ]
+    },
+    {
+      "a": [
+        49,
+        12
+      ],
+      "b": [
+        49,
+        15
+      ]
+    },
+    {
+      "a": [
+        49,
+        15
+      ],
+      "b": [
+        50,
+        15
+      ]
+    },
+    {
+      "a": [
+        50,
+        15
+      ],
+      "b": [
+        51,
+        15
+      ]
+    },
+    {
+      "a": [
+        10,
+        25
+      ],
+      "b": [
+        12,
+        25
+      ]
+    },
+    {
+      "a": [
+        12,
+        25
+      ],
+      "b": [
+        12,
+        28
+      ]
+    },
+    {
+      "a": [
+        12,
+        28
+      ],
+      "b": [
+        13,
+        28
+      ]
+    },
+    {
+      "a": [
+        13,
+        28
+      ],
+      "b": [
+        15,
+        28
+      ]
+    },
+    {
+      "a": [
+        10,
+        12
+      ],
+      "b": [
+        11,
+        12
+      ]
+    },
+    {
+      "a": [
+        11,
+        12
+      ],
+      "b": [
+        26,
+        12
+      ]
+    },
+    {
+      "a": [
+        30,
+        12
+      ],
+      "b": [
+        31,
+        12
+      ]
+    },
+    {
+      "a": [
+        31,
+        12
+      ],
+      "b": [
+        31,
+        15
+      ]
+    },
+    {
+      "a": [
+        31,
+        15
+      ],
+      "b": [
+        33,
+        15
+      ]
+    },
+    {
+      "a": [
+        31,
+        12
+      ],
+      "b": [
+        32,
+        12
+      ]
+    },
+    {
+      "a": [
+        32,
+        12
+      ],
+      "b": [
+        44,
+        12
+      ]
+    }
+  ]
+}
