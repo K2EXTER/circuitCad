@@ -3,12 +3,11 @@
 use super::*;
 
 impl SchEditor {
+    /// The settings of what is selected, for the left panel's band and the right-click window (each says the part in its title).
+    /// Top to bottom by how often it is used: the actions at a place that does not move with the kind of part, number and value
+    /// with what changes the value, footprint and model, the advice, then the folded rest (unused pins, shops).
     pub(crate) fn panel_properties(&mut self, ui: &mut egui::Ui) {
-        self.properties_inner(ui, true);
-    }
-
-    /// The settings of the selected part; `heading` adds the "選択中の部品" line (the panel band has its own title).
-    pub(super) fn properties_inner(&mut self, ui: &mut egui::Ui, heading: bool) {
+        self.selection_actions(ui);
         self.label_net_ui(ui);
         self.port_editor_ui(ui);
         let mut open_sheet: Option<usize> = None;
@@ -24,13 +23,11 @@ impl SchEditor {
                 let fresh = self.dc.as_ref().is_some_and(|d| d.signature == self.signature());
                 let sub_rows: Vec<(String, String)> = self.sch.components[i].sub.as_ref().map(|s| self.sch.value_rows(s.sheet)).unwrap_or_default();
                 let c = &mut self.sch.components[i];
-                if heading {
-                    ui.label(egui::RichText::new(i18n::tr("選択中の部品")).strong());
-                }
                 // the two things everyone edits first, aligned in one table
+                let label_width = text_width(ui, i18n::tr("フットプリント"));
                 let (has_refdes, has_value) = (!c.kind.is_power_symbol(), c.kind != Kind::Ground);
                 if has_refdes || has_value {
-                    egui::Grid::new(("part_main", i)).num_columns(2).spacing([8.0, 5.0]).show(ui, |ui| {
+                    egui::Grid::new(("part_main", i)).num_columns(2).min_col_width(label_width).spacing([8.0, 5.0]).show(ui, |ui| {
                         if has_refdes {
                             ui.label(i18n::tr("番号"));
                             ui.add(egui::TextEdit::singleline(&mut c.refdes).desired_width(f32::INFINITY)).on_hover_text(i18n::tr("部品番号 (R1、C2、U1 など)。同じ番号が2つあると、どちらかが解析やネットで区別できません"));
@@ -38,7 +35,19 @@ impl SchEditor {
                         }
                         if has_value {
                             ui.label(i18n::tr("値"));
-                            ui.add(egui::TextEdit::singleline(&mut c.value).desired_width(f32::INFINITY)).on_hover_text(value_hint(c.kind));
+                            // how to find the value: at the end of the value's own row
+                            if matches!(c.kind, Kind::Resistor | Kind::Capacitor | Kind::Inductor) {
+                                ui.horizontal(|ui| {
+                                    let name = i18n::tr("決め方…");
+                                    let button = text_width(ui, name) + 2.0 * ui.spacing().button_padding.x + ui.spacing().item_spacing.x;
+                                    ui.add(egui::TextEdit::singleline(&mut c.value).desired_width((ui.available_width() - button - 8.0).max(60.0))).on_hover_text(value_hint(c.kind));
+                                    if ui.button(name).on_hover_text(i18n::tr("値の決め方: この部品の値を計算で決める窓を開きます (LEDの抵抗・分圧・フィルタなど)")).clicked() {
+                                        self.wiz_open = true;
+                                    }
+                                });
+                            } else {
+                                ui.add(egui::TextEdit::singleline(&mut c.value).desired_width(f32::INFINITY)).on_hover_text(value_hint(c.kind));
+                            }
                             ui.end_row();
                         }
                         // a part of several units (a dual op amp): which unit this placement draws, and the next one to place
@@ -68,11 +77,6 @@ impl SchEditor {
                         }
                     });
                 }
-                if matches!(c.kind, Kind::Resistor | Kind::Capacitor | Kind::Inductor)
-                    && ui.small_button(i18n::tr("値の決め方…")).on_hover_text(i18n::tr("この部品の値を計算で決める窓を開きます (LEDの抵抗・分圧・フィルタなど)")).clicked()
-                {
-                    self.wiz_open = true;
-                }
                 if matches!(c.kind, Kind::Resistor | Kind::Capacitor | Kind::Inductor) {
                     let (first, rest) = match c.value.trim().split_once(char::is_whitespace) {
                         Some((f, r)) => (f.to_string(), format!(" {}", r.trim())),
@@ -87,30 +91,32 @@ impl SchEditor {
                         // one decade each way (1/10 .. 10x): wide enough to explore, fine enough at full panel width
                         let span = 1.0;
                         let mut x = (cur / base).log10().clamp(-span, span);
-                        // the slider takes the full width; the values at its two ends sit under it, so the range is readable
-                        ui.spacing_mut().slider_width = (ui.available_width() - 8.0).max(80.0);
-                        let changed = ui
-                            .add(egui::Slider::new(&mut x, -span..=span).show_value(false))
-                            .on_hover_text(
-                                i18n::tr("ドラッグして値を動かします (中央 = 今の値)。動かせる範囲は今の値の 1/10 〜 10 倍で、両端の値を下に出しています。これより大きく変えたいときは、値の欄に直接打ちます。
-下の「自動で再計算」をオンにすると、動かしながら波形や電圧が変わるのを見られます"),
-                            )
-                            .changed();
+                        // the values at the two ends sit beside the slider, so the range is readable; it gets the room they leave
+                        let mut changed = false;
                         ui.horizontal(|ui| {
-                            ui.small(format!("{}{}", format_value(base * 10f64.powf(-span)), rest));
-                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                ui.small(format!("{}{}", format_value(base * 10f64.powf(span)), rest));
-                            });
+                            ui.small(format_value(base * 10f64.powf(-span)));
+                            let high = format_value(base * 10f64.powf(span));
+                            ui.spacing_mut().slider_width = (ui.available_width() - text_width(ui, &high) - ui.spacing().item_spacing.x - 8.0).max(60.0);
+                            changed = ui
+                                .add(egui::Slider::new(&mut x, -span..=span).show_value(false))
+                                .on_hover_text(
+                                    i18n::tr("ドラッグして値を動かします (中央 = 今の値)。動かせる範囲は今の値の 1/10 〜 10 倍で、両端の値を横に出しています。これより大きく変えたいときは、値の欄に直接打ちます。
+下の「自動で再計算」をオンにすると、動かしながら波形や電圧が変わるのを見られます"),
+                                )
+                                .changed();
+                            ui.small(high);
                         });
                         if changed {
                             let v = format_value(base * 10f64.powf(x));
                             c.value = format!("{v}{rest}");
                             self.slider = Some((i, base, c.value.clone()));
                         }
-                        ui.checkbox(&mut self.live, i18n::tr("自動で再計算")).on_hover_text(i18n::tr("オンにすると、値を動かすたびに、開いている解析 (DC / 過渡 / AC) をやり直します。重い回路ではオフにしてください"));
-                        if self.live {
-                            ui.checkbox(&mut self.live_ghost, i18n::tr("変える前の線を残す")).on_hover_text(i18n::tr("オンにすると、値を動かし始める前の波形・特性を、うすい線で残します。動かした後のこい線と重ねて、どう変わったかを比べられます。波形の「いまの波形を残す」で残した線は、これで置き換わります"));
-                        }
+                        ui.horizontal_wrapped(|ui| {
+                            ui.checkbox(&mut self.live, i18n::tr("自動で再計算")).on_hover_text(i18n::tr("オンにすると、値を動かすたびに、開いている解析 (DC / 過渡 / AC) をやり直します。重い回路ではオフにしてください"));
+                            if self.live {
+                                ui.checkbox(&mut self.live_ghost, i18n::tr("変える前の線を残す")).on_hover_text(i18n::tr("オンにすると、値を動かし始める前の波形・特性を、うすい線で残します。動かした後のこい線と重ねて、どう変わったかを比べられます。波形の「いまの波形を残す」で残した線は、これで置き換わります"));
+                            }
+                        });
                     }
                 }
                 if c.kind == Kind::Pot {
@@ -222,24 +228,6 @@ impl SchEditor {
                         }
                     });
                 }
-                // where to buy this very part: reaches the shopping list and the BOM of the board
-                if !c.kind.is_power_symbol() && c.sub.is_none() && !c.sim_only && c.kind != Kind::Ground {
-                    part_group(ui, "shops", "買える店の型番", "店のページで確かめた型番だけ入れます。購入リストと部品表に出ます (空欄なら、検索リンクになります)。抵抗やコンデンサのように、ライブラリ部品ではない部品に、買う型番を付けられます。ライブラリ部品が型番を持っているときは、ここに書いた型番が優先されます。間違った型番より、空欄のほうがよいです", |ui| {
-                        egui::Grid::new(("shops", i)).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
-                            for (id, label, hint) in [("akizuki", "秋月", "秋月電子通商の商品コード (例: 100941)"), ("digikey", "DigiKey", "DigiKey で検索できる型番 (例: RC0805FR-071KL)"), ("lcsc", "LCSC", "LCSC の部品番号 (C + 数字。例: C25804)")] {
-                                let mut v = c.shops.get(id).cloned().unwrap_or_default();
-                                ui.label(label);
-                                ui.add(egui::TextEdit::singleline(&mut v).hint_text(i18n::tr("空欄 = 検索リンク")).desired_width(f32::INFINITY)).on_hover_text(hint);
-                                ui.end_row();
-                                if v.is_empty() {
-                                    c.shops.remove(id);
-                                } else {
-                                    c.shops.insert(id.to_string(), v);
-                                }
-                            }
-                        });
-                    });
-                }
                 // a switch's contact in a transient run: when it closes and opens, and how it bounces (sch_core::contact)
                 if let Some((kind, _)) = sim_core::live_logic::switch_of(c) {
                     let (closes, opens) = if kind == sim_core::live_logic::InputKind::Slide { ("B へ", "A へ戻る") } else { ("閉じる", "開く") };
@@ -268,62 +256,47 @@ impl SchEditor {
                         }
                     });
                 }
-                // the pins this part does not use: marked, ERC stops asking about them
-                if !c.kind.is_power_symbol() && c.sub.is_none() && (c.custom.is_some() || c.kind.pins().len() >= 3) {
-                    let pins: Vec<(String, String)> = match &c.custom {
-                        Some(s) => s.pins.iter().map(|p| (p.number.clone(), p.name.clone())).collect(),
-                        None => c.kind.pins().into_iter().map(|(n, _)| (n.clone(), n)).collect(),
-                    };
-                    let marked = self.sch.no_connects.iter().filter(|(r, _)| *r == c.refdes).count();
-                    part_group(ui, "nc", &i18n::trf!("使わないピン (NC) ({marked})"), "つながないピンに印を付けます。回路図に × が出て、ERC は「未接続」と言わなくなります。データシートが「開放のまま」と言うピンや、使わない出力などに付けます。つなぎ忘れとの区別が付くので、本当のミスだけが ERC に残ります。あとから線やラベルでつなぐと、ERC が印との食い違いを知らせます", |ui| {
-                        // the pins side by side, and a scroll for a part with many: the band stays short
-                        egui::ScrollArea::vertical().id_salt(("nc_pins", i)).max_height(110.0).show(ui, |ui| ui.horizontal_wrapped(|ui| {
-                            for (num, name) in &pins {
-                                let mut on = self.sch.no_connects.iter().any(|(r, p)| *r == c.refdes && p == num);
-                                let text = if name.is_empty() || name == num { num.clone() } else { format!("{num}  {name}") };
-                                if ui.checkbox(&mut on, text).on_hover_text(i18n::tr("チェックを付けると、このピンは使わない (つながない) ピンになります")).changed() {
-                                    if on {
-                                        self.sch.no_connects.push((c.refdes.clone(), num.clone()));
-                                    } else {
-                                        self.sch.no_connects.retain(|(r, p)| !(*r == c.refdes && p == num));
-                                    }
-                                }
-                            }
-                        }));
-                    });
-                }
-                // the board and model side of the part
+                // the board and model side of the part: more rows of the table above
                 if !c.kind.is_power_symbol() && c.sub.is_none() {
-                    part_group(ui, "board_model", "基板とモデル", "基板に載せる部品の形 (フットプリント) と、シミュレーションに使うモデル", |ui| {
-                        {
+                    crate::style::dom::scope_explained(ui, "group#board_model", "基板とモデル", "基板に載せる部品の形 (フットプリント) と、シミュレーションに使うモデル", |ui| {
+                        egui::Grid::new(("part_board", i)).num_columns(2).min_col_width(label_width).spacing([8.0, 5.0]).show(ui, |ui| {
+                            ui.label(i18n::tr("フットプリント"));
+                            let tip = i18n::tr("基板に載せる部品の形 (パッドの並び)。実物の部品の寸法に合わせて選びます");
+                            if c.custom.is_some() {
+                                ui.add(egui::Label::new(&c.footprint).truncate()).on_hover_text(i18n::trf!("{}\nライブラリの部品の形は、部品と一緒に決まっています。変えるときは、部品作成フォームの「部品の形」で直します", c.footprint));
+                            } else {
+                                let current = c.footprint_name();
+                                egui::ComboBox::from_id_salt(("footprint", i)).width(ui.available_width()).truncate().selected_text(current).show_ui(ui, |ui| {
+                                    for n in pcb_core::footprints::names() {
+                                        ui.selectable_value(&mut c.footprint, n.clone(), n);
+                                    }
+                                }).response.on_hover_text(tip);
+                            }
+                            ui.end_row();
                             if let Some(sym) = &c.custom {
-                                ui.label(i18n::trf!("フットプリント: {}", c.footprint));
+                                ui.label(i18n::tr("モデル"));
                                 match &sym.sim {
                                     Some(m) => {
-                                        ui.label(i18n::trf!("モデル: {}", m.name));
-                                        super::origin_ui(ui, &sym.name, m, "placed_origin");
                                         // the same model as the library part (same name, same text): its notes are the current ones,
                                         // also for a circuit saved before the notes existed or before they were reworded
                                         // (the sample refresh, tests/sample_models.rs, replaces only the model text)
                                         let from_library = self.library.iter().find(|d| d.name == sym.name && d.sim.as_ref().is_some_and(|x| x.text == m.text)).and_then(|d| d.sim.as_ref()).map(|x| &x.limits).filter(|l| !l.is_empty());
-                                        limits_ui(ui, from_library.map_or(&m.limits[..], |l| l.as_slice()), "placed_limits");
+                                        ui.add(egui::Label::new(&m.name).truncate()).on_hover_text(&m.name);
+                                        ui.end_row();
+                                        // a row of its own, so that "モデル" stays beside the name
+                                        ui.label("");
+                                        ui.vertical(|ui| super::model_notes_ui(ui, &sym.name, m, from_library.map_or(&m.limits[..], |l| l.as_slice()), "placed_origin"));
                                     }
                                     None => {
                                         ui.colored_label(crate::theme::warn(), i18n::tr("シミュレーションモデルなし"));
                                     }
                                 }
-                            } else {
-                                let current = c.footprint_name();
-                                egui::ComboBox::from_label(i18n::tr("フットプリント")).selected_text(current).show_ui(ui, |ui| {
-                                    for n in pcb_core::footprints::names() {
-                                        ui.selectable_value(&mut c.footprint, n.clone(), n);
-                                    }
-                                }).response.on_hover_text(i18n::tr("基板に載せる部品の形 (パッドの並び)。実物の部品の寸法に合わせて選びます"));
+                                ui.end_row();
                             }
-                            ui.checkbox(&mut c.sim_only, i18n::tr("シミュレーション専用 (基板に載せない)"))
-                                .on_hover_text(i18n::tr("試験用の電源や、測る相手の代わりに置いた抵抗など、実物の基板には要らない部品に付けます。付けると、基板の取り込み・部品表・購入リストに出ません (シミュレーションには使われます)"));
-                            // (the way on a board built by hand is chosen in the prototype tab, beside the part's holes: mount_choice_ui)
-                        }
+                        });
+                        ui.checkbox(&mut c.sim_only, i18n::tr("シミュレーション専用 (基板に載せない)"))
+                            .on_hover_text(i18n::tr("試験用の電源や、測る相手の代わりに置いた抵抗など、実物の基板には要らない部品に付けます。付けると、基板の取り込み・部品表・購入リストに出ません (シミュレーションには使われます)"));
+                        // (the way on a board built by hand is chosen in the prototype tab, beside the part's holes: mount_choice_ui)
                     });
                 }
                 // the parts its data sheet recommends beside it (a regulator's capacitors)
@@ -365,6 +338,53 @@ impl SchEditor {
                 } else {
                     advice_ui(ui, &*c, self.dc.as_ref(), fresh, &self.library);
                 }
+                ui.add_space(crate::theme::SPACE_S);
+                // the pins this part does not use: marked, ERC stops asking about them
+                if !c.kind.is_power_symbol() && c.sub.is_none() {
+                    let pins: Vec<(String, String)> = match &c.custom {
+                        Some(s) => s.pins.iter().map(|p| (p.number.clone(), p.name.clone())).collect(),
+                        None => c.kind.pins().into_iter().map(|(n, _)| (n.clone(), n)).collect(),
+                    };
+                    let marked = self.sch.no_connects.iter().filter(|(r, _)| *r == c.refdes).count();
+                    let title = if marked > 0 { i18n::trf!("使わないピン (NC) ({marked})") } else { i18n::tr("使わないピン (NC)").to_string() };
+                    // a part of two pins has none to spare; the marks it already has stay in reach
+                    if pins.len() >= 3 || marked > 0 {
+                        part_group(ui, "nc", &title, "つながないピンに印を付けます。回路図に × が出て、ERC は「未接続」と言わなくなります。データシートが「開放のまま」と言うピンや、使わない出力などに付けます。つなぎ忘れとの区別が付くので、本当のミスだけが ERC に残ります。あとから線やラベルでつなぐと、ERC が印との食い違いを知らせます", |ui| {
+                            // the pins side by side, and a scroll for a part with many: the band stays short
+                            egui::ScrollArea::vertical().id_salt(("nc_pins", i)).max_height(110.0).show(ui, |ui| ui.horizontal_wrapped(|ui| {
+                                for (num, name) in &pins {
+                                    let mut on = self.sch.no_connects.iter().any(|(r, p)| *r == c.refdes && p == num);
+                                    let text = if name.is_empty() || name == num { num.clone() } else { format!("{num}  {name}") };
+                                    if ui.checkbox(&mut on, text).on_hover_text(i18n::tr("チェックを付けると、このピンは使わない (つながない) ピンになります")).changed() {
+                                        if on {
+                                            self.sch.no_connects.push((c.refdes.clone(), num.clone()));
+                                        } else {
+                                            self.sch.no_connects.retain(|(r, p)| !(*r == c.refdes && p == num));
+                                        }
+                                    }
+                                }
+                            }));
+                        });
+                    }
+                }
+                // where to buy this very part: reaches the shopping list and the BOM of the board
+                if !c.kind.is_power_symbol() && c.sub.is_none() && !c.sim_only && c.kind != Kind::Ground {
+                    part_group(ui, "shops", "買える店の型番", "店のページで確かめた型番だけ入れます。購入リストと部品表に出ます (空欄なら、検索リンクになります)。抵抗やコンデンサのように、ライブラリ部品ではない部品に、買う型番を付けられます。ライブラリ部品が型番を持っているときは、ここに書いた型番が優先されます。間違った型番より、空欄のほうがよいです", |ui| {
+                        egui::Grid::new(("shops", i)).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+                            for (id, label, hint) in [("akizuki", "秋月", "秋月電子通商の商品コード (例: 100941)"), ("digikey", "DigiKey", "DigiKey で検索できる型番 (例: RC0805FR-071KL)"), ("lcsc", "LCSC", "LCSC の部品番号 (C + 数字。例: C25804)")] {
+                                let mut v = c.shops.get(id).cloned().unwrap_or_default();
+                                ui.label(label);
+                                ui.add(egui::TextEdit::singleline(&mut v).hint_text(i18n::tr("空欄 = 検索リンク")).desired_width(f32::INFINITY)).on_hover_text(hint);
+                                ui.end_row();
+                                if v.is_empty() {
+                                    c.shops.remove(id);
+                                } else {
+                                    c.shops.insert(id.to_string(), v);
+                                }
+                            }
+                        });
+                    });
+                }
             }
         if let Some(Sel::Comp(i)) = self.selected
             && i < self.sch.components.len()
@@ -400,11 +420,12 @@ impl SchEditor {
                 Err(e) => e,
             };
         }
-        // one row of actions on the selection: rotate, the clipboard, delete
+    }
+
+    /// One row of actions on the selection: rotate, the clipboard, delete.
+    fn selection_actions(&mut self, ui: &mut egui::Ui) {
         if self.has_selection() || !self.clipboard.is_empty() {
             let has = self.has_selection();
-            ui.add_space(crate::theme::SPACE_S);
-            ui.spacing_mut().item_spacing.y = crate::theme::SPACE_S;
             // one joined bar of small picture buttons: change the part, then the clipboard (the keys do the same; the names are in the hover)
             let rotatable = matches!(self.selected, Some(Sel::Comp(_)));
             let has_clip = !self.clipboard.is_empty();
@@ -458,6 +479,14 @@ impl SchEditor {
         }
     }
 
+    /// Opens the settings window of the selected part at `pos` (the right click on it, or `--part-window`).
+    pub(crate) fn open_part_window(&mut self, pos: egui::Pos2) {
+        if let Some(Sel::Comp(i)) = self.selected {
+            self.popup_serial += 1;
+            self.part_popup = Some((i, pos, self.popup_serial));
+        }
+    }
+
     /// The settings window opened by right-clicking a part: the same editor as the left panel's
     /// "選択中の部品" section, next to the part. Closes when another thing gets selected.
     pub fn part_popup_window(&mut self, ctx: &egui::Context) {
@@ -473,14 +502,19 @@ impl SchEditor {
             .id(egui::Id::new(("part_popup", serial)))
             .open(&mut open)
             .default_pos(pos + egui::vec2(12.0, 12.0))
-            .default_width(260.0)
+            .default_width(330.0)
             .show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
-                self.panel_properties(ui);
+                crate::style::dom::scope(ui, "band#props_window", |ui| self.panel_properties(ui));
             }));
         if !open || ctx.input(|i| i.key_pressed(egui::Key::Escape)) || self.selected != Some(Sel::Comp(i)) {
             self.part_popup = None;
         }
     }
+}
+
+/// The width of `text` on a button or a label.
+fn text_width(ui: &egui::Ui, text: &str) -> f32 {
+    ui.painter().layout_no_wrap(text.to_string(), egui::TextStyle::Body.resolve(ui.style()), egui::Color32::WHITE).size().x
 }
 
 /// What can be typed in the value field of a part of this kind (shown when the pointer rests on the field).
@@ -612,7 +646,9 @@ fn advice_ui(ui: &mut egui::Ui, c: &Component, dc: Option<&DcView>, fresh: bool,
         ui.add(egui::Label::new(egui::RichText::new("(?)").weak()).sense(egui::Sense::hover())).on_hover_cursor(egui::CursorIcon::Help).on_hover_ui(body);
     });
     let (text, color) = advice_verdict(c, ratings, dc, fresh);
-    ui.small(egui::RichText::new(text).color(color.unwrap_or(ui.visuals().weak_text_color())));
+    if !text.is_empty() {
+        ui.small(egui::RichText::new(text).color(color.unwrap_or(ui.visuals().weak_text_color())));
+    }
 }
 
 /// The one line under "部品選びのヒント": whether the part has twice the voltage, current and power this circuit puts on it.
@@ -622,7 +658,8 @@ fn advice_verdict(c: &Component, ratings: Option<&sch_core::PartRatings>, dc: Op
     };
     let st = sim_core::stress(res, &c.refdes);
     if st.i.is_none() || st.p.is_none() {
-        return (i18n::tr("この部品は、解析結果に個別の値がありません").to_string(), None);
+        // nothing of its own in the result (an IC's insides): the hover says so, no line here
+        return (String::new(), None);
     }
     let req = sim_core::requirement(&st, 2.0);
     let stale = if fresh { String::new() } else { i18n::tr(" (前の解析の結果)").to_string() };

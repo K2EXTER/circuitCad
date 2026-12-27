@@ -621,7 +621,7 @@ impl SchEditor {
         let title = egui::RichText::new(i18n::trf!("選択中の部品{name}")).strong();
         let open = if analyze { self.props_open_analyze } else { self.props_open };
         let (_, clicked) = crate::widgets::band_header(ui, if analyze { "props_analyze" } else { "props" }, title, open, true, |ui| {
-            crate::widgets::well(ui, |ui| self.properties_inner(ui, false));
+            crate::widgets::well(ui, |ui| self.panel_properties(ui));
         });
         if clicked {
             if analyze {
@@ -675,24 +675,56 @@ pub(super) fn origin_ui(ui: &mut egui::Ui, part: &str, m: &sch_core::SimModel, i
     ui.horizontal(|ui| {
         ui.small(egui::RichText::new(header).strong());
         ui.add(egui::Label::new(egui::RichText::new("(?)").weak()).sense(egui::Sense::hover())).on_hover_cursor(egui::CursorIcon::Help).on_hover_ui(|ui| {
-            ui.set_max_width(420.0);
-            ui.small(i18n::tr("モデルの値は、データシートの条件に近い回路を、このソフトのシミュレータで測ったものです。緑の値は、決めた幅から外れると開発のテストで止まります。"));
-            egui::Grid::new((id, "grid")).num_columns(4).striped(true).spacing([8.0, 2.0]).show(ui, |ui| {
-                for h in [i18n::tr("項目"), i18n::tr("データシート"), i18n::tr("モデル"), i18n::tr("差")] {
-                    ui.small(egui::RichText::new(h).strong());
-                }
-                ui.end_row();
-                for r in &c.rows {
-                    ui.small(i18n::tr_dyn(&r.item));
-                    ui.small(if r.target.is_empty() { &r.datasheet } else { &r.target });
-                    let model = egui::RichText::new(&r.model);
-                    ui.small(if r.tested { model.color(crate::theme::ok()) } else { model });
-                    ui.small(&r.diff);
-                    ui.end_row();
-                }
-            });
-            ui.small(i18n::tr("部品そのもののばらつき (typ と min / max の差) は、モデルの誤差より大きいことがあります。"));
+            checks_table(ui, c, id);
         });
+    });
+}
+
+/// The figures of a model beside its data sheet's (the hover of "データシートとの比べ" and "比べた値").
+fn checks_table(ui: &mut egui::Ui, c: &part_lib::model_checks::ModelChecks, id: &str) {
+    ui.set_max_width(420.0);
+    ui.small(i18n::tr("モデルの値は、データシートの条件に近い回路を、このソフトのシミュレータで測ったものです。緑の値は、決めた幅から外れると開発のテストで止まります。"));
+    egui::Grid::new((id, "grid")).num_columns(4).striped(true).spacing([8.0, 2.0]).show(ui, |ui| {
+        for h in [i18n::tr("項目"), i18n::tr("データシート"), i18n::tr("モデル"), i18n::tr("差")] {
+            ui.small(egui::RichText::new(h).strong());
+        }
+        ui.end_row();
+        for r in &c.rows {
+            ui.small(i18n::tr_dyn(&r.item));
+            ui.small(if r.target.is_empty() { &r.datasheet } else { &r.target });
+            let model = egui::RichText::new(&r.model);
+            ui.small(if r.tested { model.color(crate::theme::ok()) } else { model });
+            ui.small(&r.diff);
+            ui.end_row();
+        }
+    });
+    ui.small(i18n::tr("部品そのもののばらつき (typ と min / max の差) は、モデルの誤差より大きいことがあります。"));
+}
+
+/// A placed part's model in two short lines: what kind it is, then its source, the comparison with the data sheet and its limits,
+/// each whole in a hover (docs/model-policy.md, section 4; the library list writes them out: `origin_ui`, `limits_ui`).
+pub(super) fn model_notes_ui(ui: &mut egui::Ui, part: &str, m: &sch_core::SimModel, limits: &[String], id: &str) {
+    use sch_core::OriginKind::*;
+    let (origin, checks) = model_origin(part, m);
+    let short = match origin.as_ref().map(|o| o.kind) {
+        Some(Equivalent) => i18n::tr("データシートから作った等価モデル"),
+        Some(Vendor) => i18n::tr("メーカーのモデル"),
+        Some(Generic) => i18n::tr("一般のモデル (型番とは比べていない)"),
+        None => i18n::tr("出どころの記録なし"),
+    };
+    ui.small(short).on_hover_text(origin_kind_text(origin.as_ref()));
+    ui.horizontal_wrapped(|ui| {
+        let item = |ui: &mut egui::Ui, text: String| ui.add(egui::Label::new(egui::RichText::new(text).small().weak().underline()).sense(egui::Sense::hover())).on_hover_cursor(egui::CursorIcon::Help);
+        if let Some(src) = origin.as_ref().map(|o| o.source.as_str()).filter(|s| !s.is_empty()) {
+            item(ui, i18n::tr("出典").to_string()).on_hover_text(src);
+        }
+        if let Some(c) = checks {
+            item(ui, i18n::trf!("比べた値 ({})", c.rows.len())).on_hover_ui(|ui| checks_table(ui, c, id));
+        }
+        if !limits.is_empty() {
+            let list: Vec<String> = limits.iter().map(|l| format!("・{l}")).collect();
+            item(ui, i18n::trf!("限界 ({})", limits.len())).on_hover_text(i18n::trf!("このモデルが表していないこと\n{}", list.join("\n")));
+        }
     });
 }
 

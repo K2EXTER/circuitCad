@@ -7,6 +7,7 @@
 回路図	設計の要件	降圧コンバータの要件の窓	docs/examples/buck_converter.schjson --requirements
 回路図	ミックスド	アナログとデジタルの混ざった回路図	docs/examples/mixed_signal.schjson
 回路図	デジタルを動かす	カウンタと 7 セグメントを動かしながら見る	docs/examples/counter_7seg.schjson --live-logic
+回路図	部品の設定	選んだトランジスタの設定 (左の帯と右クリックの窓)	docs/examples/series_regulator.schjson --select Q1 --dc --part-window
 回路図	図枠	図枠の窓	docs/examples/series_regulator.schjson --title-block
 波形	過渡解析	555 の発振の波形	docs/examples/ne555_blinker.schjson --tran 3 5m --signals VCC,TH,CT,OUT
 波形	ボード線図	RC ローパスの AC 解析	docs/examples/rc_lowpass.schjson --ac 10 1Meg 100

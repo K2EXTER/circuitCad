@@ -146,6 +146,10 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     }
     if let Some(r) = a.val("--select") {
         app.sch.select_part(r);
+        // `--part-window`: with its settings window (the right click), for a picture of it
+        if a.has("--part-window") {
+            app.sch.open_part_window(egui::pos2(700.0, 200.0));
+        }
         // selecting goes to the drawing tab; `--analyze` asks for the analysis tab with the part selected
         if a.has("--analyze") {
             app.sch.show_analysis_tab();

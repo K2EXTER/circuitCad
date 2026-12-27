@@ -268,8 +268,7 @@ impl SchEditor {
             {
                 self.multi.clear();
                 self.selected = Some(Sel::Comp(i));
-                self.popup_serial += 1;
-                self.part_popup = Some((i, pos, self.popup_serial));
+                self.open_part_window(pos);
             } else if matches!(self.tool, Tool::Select)
                 && let Some(pos) = resp.interact_pointer_pos()
             {
