@@ -17,6 +17,7 @@
 基板	発注前	発注前チェックの窓	docs/examples/mixed_signal.ccproj --order
 基板	積層構成	層の積層構成の節	docs/examples/mixed_signal.ccproj --stackup
 基板	熱の地図	基板の熱の地図	docs/examples/mixed_signal.ccproj --thermal-map
+基板	ノイズと割れの点検	番号の印と指摘の一覧	docs/examples/board_advice.ccproj --advice
 基板	ノイズの地図	降圧のベタありの磁界	docs/examples/buck_noise_plane.ccproj --noise-map
 試作	ブレッドボード	ボリュームで調光、電源を入れた所	docs/examples/pot_dimmer.schjson --proto --proto-power
 試作	ブロックで書く	Arduino のスケッチをブロックで	docs/examples/arduino_blocks.schjson --proto --proto-sketch U1

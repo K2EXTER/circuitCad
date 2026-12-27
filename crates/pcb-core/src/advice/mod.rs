@@ -31,6 +31,24 @@ impl Topic {
     }
 }
 
+/// A kind of finding in a few words, the heading over its findings.
+pub fn kind_title(kind: &str) -> &'static str {
+    match kind {
+        "via_return" => "層を変える所に GND のビアが無い",
+        "slit" => "ベタの切れ目をまたぐ配線",
+        "plane_edge" => "ベタの端を走る配線",
+        "protection" => "コネクタの保護が遠い",
+        "crystal" => "水晶の下を通る配線",
+        "switching_area" => "スイッチングの銅が広い",
+        "large_chip" => "大きいチップ部品",
+        "near_screw" => "ネジ穴のそばのコンデンサ",
+        "edge_across" | "edge_near" => "基板の端のコンデンサ",
+        "near_plug" => "コネクタのそばのコンデンサ",
+        "heavy" => "重い部品",
+        _ => "",
+    }
+}
+
 /// One finding.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Advice {
