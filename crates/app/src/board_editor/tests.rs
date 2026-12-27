@@ -2509,7 +2509,8 @@ fn the_width_slider_leaves_the_net_alone_until_it_is_moved() {
         if with_class {
             e.board.net_classes.push(pcb_core::NetClass { name: "x".into(), nets: vec!["LX".into()], track_width: 0.3, ..Default::default() });
         }
-        for _ in 0..3 {
+        for tab in [0, 0, 1, 1, 2, 3] {
+            e.set_net_tab(tab);
             let mut input = egui::RawInput::default();
             input.screen_rect = Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200.0, 800.0)));
             let mut out = ctx.run_ui(input, |ui| e.net_window(ui.ctx()));
