@@ -14,7 +14,11 @@ pub(super) enum QuickTarget {
 pub(super) struct QuickHit {
     pub target: QuickTarget,
     pub title: String,
-    pub sub: String,
+    /// What it is ("オペアンプ"), and its package (empty for a basic part).
+    pub what: String,
+    pub package: String,
+    /// "★" for a favorite, "最近" for one used lately.
+    pub tag: &'static str,
 }
 
 /// State of the open quick-add box.
@@ -25,6 +29,50 @@ pub(super) struct QuickAdd {
 }
 
 const MAX_HITS: usize = 10;
+/// The box and its rows.
+const WIDTH: f32 = 600.0;
+const ROW_H: f32 = 28.0;
+
+/// What people type for a library category (English and short forms; the categories are Japanese).
+fn category_aliases(category: &str) -> &'static str {
+    match category {
+        "オペアンプ" => "op opamp op-amp operational amplifier amp",
+        "コンパレータ" => "comparator",
+        "レギュレータ" => "regulator ldo vreg 3端子",
+        "電圧基準" => "reference vref",
+        "MOSFET" => "mosfet mos fet nmos pmos",
+        "JFET" => "jfet fet",
+        "ツェナー" => "zener",
+        "ショットキー" => "schottky sbd",
+        "整流ダイオード" | "スイッチングダイオード" => "diode rectifier",
+        "保護" => "tvs esd protection fuse",
+        "ノイズ対策" => "bead ferrite choke emi",
+        "ロジックIC" => "logic gate 74hc",
+        "マイコン" => "mcu microcontroller arduino esp32 pico",
+        "センサ" => "sensor",
+        "スイッチ" => "switch button sw",
+        "アナログスイッチ" => "analog switch mux",
+        "コネクタ" => "connector usb jst",
+        "通信IC" => "uart can rs485 usb transceiver",
+        "アイソレータ" => "isolator",
+        "絶縁DC-DC" => "isolated dcdc converter",
+        "モータードライバ" => "motor driver h-bridge",
+        "電源IC" | "電源管理" => "power dcdc buck boost charger converter",
+        "メモリ・時計" => "memory eeprom rtc flash",
+        "電池" => "battery",
+        "トランス" => "transformer",
+        "ADC" => "adc converter",
+        "トライアック" => "triac",
+        "モーター" => "motor",
+        "水晶" => "crystal xtal",
+        "ブザー" => "buzzer",
+        "リレー" => "relay",
+        "タイマ" => "timer 555",
+        "オーディオアンプ" => "audio amplifier amp speaker",
+        "テストポイント" => "testpoint tp",
+        _ => "",
+    }
+}
 
 /// Other names a basic part answers to (English, symbols, what people type).
 fn aliases(k: Kind) -> &'static str {
@@ -62,7 +110,8 @@ fn field_score(text: &str, word: &str, weight: u32) -> u32 {
         weight * 2
     } else if t.split(|c: char| !c.is_alphanumeric()).any(|w| w.starts_with(word)) {
         weight * 3 / 2
-    } else if t.contains(word) {
+    } else if t.contains(word) && (!word.is_ascii() || word.len() >= 3) {
+        // (one or two letters inside a word say nothing: "op" listed every SSOP package before the op amps)
         weight
     } else {
         0
@@ -81,7 +130,7 @@ pub(super) fn quick_matches(query: &str, basic: &[Kind], library: &[PartDef], pr
         let score = score_all(&words, &[(&label, 100), (aliases(k), 70)]);
         // with no query the basic parts come after the favorites and recent parts
         if let Some(s) = score.or(words.is_empty().then_some(1)) {
-            scored.push((s, order, QuickHit { target: QuickTarget::Basic(k), title: label, sub: tip_line(k) }));
+            scored.push((s, order, QuickHit { target: QuickTarget::Basic(k), title: label, what: tip_line(k), package: String::new(), tag: "" }));
         }
         order += 1;
     }
@@ -105,7 +154,7 @@ pub(super) fn quick_matches(query: &str, basic: &[Kind], library: &[PartDef], pr
         }
         // a library part in the category of a basic part ("抵抗", "コンデンサ", "トランジスタ"...) is found by that part's words too:
         // "res" found the basic resistor but not the library ones, whose category is only in Japanese
-        let kind_words = basic.iter().filter(|k| d.category.contains(k.label().as_str())).map(|k| aliases(*k)).collect::<Vec<_>>().join(" ");
+        let kind_words = basic.iter().filter(|k| d.category.contains(k.label().as_str())).map(|k| aliases(*k)).chain([category_aliases(&d.category)]).collect::<Vec<_>>().join(" ");
         let series_words = member.map(|(s, v)| format!("{} {} {}", s.series, s.maker, part_lib::series::ohms_text(v))).unwrap_or_default();
         let footprint = d.footprint_name();
         let fields = [(d.name.as_str(), 100), (d.category.as_str(), 40), (kind_words.as_str(), 40), (footprint.as_str(), 30), (series_words.as_str(), 90)];
@@ -143,10 +192,14 @@ pub(super) fn quick_matches(query: &str, basic: &[Kind], library: &[PartDef], pr
         let boost = fav_pos(&d.name).map(|_| 400).or(recent_pos(&d.name).map(|p| 300 - p as u32)).unwrap_or(0);
         let base = if words.is_empty() { (boost > 0).then_some(1) } else if value_only { Some(180) } else { score.map(|s| if own.len() < words.len() { s + 180 } else { s }) };
         if let Some(s) = base {
-            let sim = if d.sim.is_some() { " ◎" } else { "" };
-            let star = if fav_pos(&d.name).is_some() { "★ " } else if recent_pos(&d.name).is_some() { "最近 " } else { "" };
-            let sub = format!("{star}{}・{}{sim}", if d.category.is_empty() { "その他" } else { &d.category }, d.footprint_name());
-            scored.push((s + boost, order, QuickHit { target: QuickTarget::Lib(i), title: d.name.clone(), sub }));
+            let tag = if fav_pos(&d.name).is_some() { "★" } else if recent_pos(&d.name).is_some() { "最近" } else { "" };
+            // (a series' part says its value: the number in "ERJ-3EKF5602V" is not read at a glance)
+            let what = match member {
+                Some((_, v)) => format!("{} {}Ω", i18n::tr_dyn(&d.category), format_value(v)),
+                None if d.category.is_empty() => "その他".to_string(),
+                None => d.category.clone(),
+            };
+            scored.push((s + boost, order, QuickHit { target: QuickTarget::Lib(i), title: d.name.clone(), what, package: d.footprint_name().to_string(), tag }));
         }
         order += 1;
     }
@@ -190,6 +243,45 @@ impl SchEditor {
         self.quick = None;
     }
 
+    /// One result: the symbol, the name, what it is and its package in columns.
+    fn quick_row(&self, ui: &mut egui::Ui, h: &QuickHit, sel: bool) -> egui::Response {
+        let (rect, resp) = ui.allocate_exact_size(egui::vec2(ui.available_width(), ROW_H), Sense::click());
+        let v = ui.visuals();
+        let (strong, weak) = if sel { (Color32::WHITE, Color32::from_gray(200)) } else { (v.text_color(), v.weak_text_color()) };
+        let p = ui.painter();
+        if sel {
+            p.rect_filled(rect, 4.0, crate::theme::SELECTED_BG);
+        }
+        let pic = Rect::from_center_size(Pos2::new(rect.left() + 26.0, rect.center().y), egui::vec2(40.0, 20.0));
+        let sim = match h.target {
+            QuickTarget::Basic(k) => {
+                symbols::paint_kind_preview(p, pic, k, strong);
+                !k.is_power_symbol()
+            }
+            QuickTarget::Lib(i) => self.library.get(i).is_some_and(|d| {
+                symbols::paint_lines_preview(p, pic, &symbol_lines(&d.symbol()), strong);
+                d.sim.is_some()
+            }),
+        };
+        // each text cut with "…" at its column's end
+        let cell = |x: f32, w: f32, text: &str, size: f32, color: Color32| {
+            let mut job = egui::text::LayoutJob::simple_singleline(text.to_string(), FontId::proportional(size), color);
+            job.wrap = egui::text::TextWrapping { max_width: w, max_rows: 1, break_anywhere: true, overflow_character: Some('…') };
+            let g = p.layout_job(job);
+            p.galley(Pos2::new(rect.left() + x, rect.center().y - g.size().y / 2.0), g, color);
+        };
+        cell(56.0, 170.0, &h.title, 14.0, strong);
+        cell(236.0, 130.0, &i18n::tr_dyn(&h.what), 14.0, weak);
+        cell(374.0, 150.0, &h.package, 12.0, weak);
+        if !h.tag.is_empty() {
+            cell(530.0, 34.0, &i18n::tr_dyn(h.tag), 12.0, if h.tag == "★" { crate::theme::warn() } else { weak });
+        }
+        if sim {
+            cell(WIDTH - 24.0, 20.0, "◎", 13.0, weak);
+        }
+        resp
+    }
+
     /// The quick-add box: a search field and up to ten results under it.
     pub(super) fn quick_add_ui(&mut self, ui: &mut egui::Ui) {
         let Some(mut q) = self.quick.take() else { return };
@@ -221,25 +313,45 @@ impl SchEditor {
         let mut chosen = None;
         let mut keep = true;
         egui::Area::new(egui::Id::new("quick_add")).order(egui::Order::Foreground).anchor(egui::Align2::CENTER_TOP, [0.0, 70.0]).show(&ctx, |ui| {
-            egui::Frame::popup(ui.style()).show(ui, |ui| {
-                ui.set_width(380.0);
+            egui::Frame::popup(ui.style()).inner_margin(egui::Margin::same(10)).show(ui, |ui| {
+                ui.set_width(WIDTH);
                 let before = q.query.clone();
-                let r = ui.add(egui::TextEdit::singleline(&mut q.query).desired_width(f32::INFINITY).hint_text(i18n::tr("置きたい部品の名前 (例: 抵抗、LM358、0603、op amp)")));
+                let r = ui.add(egui::TextEdit::singleline(&mut q.query).desired_width(f32::INFINITY).font(FontId::proportional(16.0)).hint_text(i18n::tr("置きたい部品の名前 (例: 抵抗、LM358、0603、op amp)")));
                 r.request_focus();
                 r.on_hover_text(i18n::tr("名前・種類・説明・ピン名・パッケージで探せます。↑↓で選び、Enter で置く部品にします。Esc でやめます"));
                 if q.query != before {
                     q.sel = 0;
                 }
+                ui.add_space(crate::theme::SPACE_S);
                 if hits.is_empty() {
-                    ui.small(i18n::tr("見つかりません。別の言葉で探すか、左の「＋ 部品を作る…」で部品をつくれます"));
+                    ui.label(egui::RichText::new(i18n::tr("見つかりません。別の言葉で探すか、左の「部品を作る…」で部品を作れます")).weak());
                 }
+                ui.spacing_mut().item_spacing.y = 1.0;
                 for (n, h) in hits.iter().enumerate() {
-                    let label = format!("{}    {}", h.title, h.sub);
-                    if ui.selectable_label(n == q.sel, label).clicked() {
+                    let r = self.quick_row(ui, h, n == q.sel);
+                    if r.clicked() {
                         chosen = Some(h.target);
                     }
+                    // the pointer picks the row it is moved over (not the one it happens to rest on while typing)
+                    if r.hovered() && ui.input(|i| i.pointer.delta() != egui::Vec2::ZERO) {
+                        q.sel = n;
+                    }
                 }
-                ui.small(i18n::tr("↑↓ 選ぶ / Enter 決める / Esc やめる"));
+                ui.add_space(crate::theme::SPACE_S);
+                ui.separator();
+                // what the picked part is, in a line of its own (always there, so that the box does not jump)
+                let about = match hits.get(q.sel).map(|h| h.target) {
+                    Some(QuickTarget::Lib(i)) => self.library.get(i).map_or("", |d| d.description.as_str()).split('。').next().unwrap_or_default().to_string(),
+                    Some(QuickTarget::Basic(_)) => i18n::tr("値を自由に決められる部品です。買える型番は、ライブラリの部品にあります").to_string(),
+                    None => String::new(),
+                };
+                ui.add(egui::Label::new(egui::RichText::new(if about.is_empty() { " ".to_string() } else { i18n::tr_dyn(&about).to_string() }).small()).truncate());
+                ui.horizontal(|ui| {
+                    ui.small(i18n::tr("↑↓ 選ぶ   Enter 置く部品にする   Esc やめる"));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.small(egui::RichText::new(i18n::tr("◎ = シミュレーションで動く")).weak());
+                    });
+                });
             });
             // a click outside closes it
             if ui.input(|i| i.pointer.any_pressed()) && !ui.rect_contains_pointer(ui.min_rect()) {
@@ -273,6 +385,12 @@ mod tests {
         assert_eq!(titles("resistor", &p)[0], "抵抗");
         assert_eq!(titles("coil", &p)[0], "コイル");
         assert_eq!(titles("lm358", &p)[0], "LM358");
+        // a category's short form finds its parts, not the packages with the letters inside (SSOP, ESOP)
+        let l = lib();
+        let first = |q: &str| quick_matches(q, Kind::PALETTE, &l, &p).into_iter().next().map(|h| h.what).unwrap_or_default();
+        for (q, what) in [("op", "オペアンプ"), ("opamp", "オペアンプ"), ("mosfet", "MOSFET"), ("zener", "ツェナー"), ("ldo", "レギュレータ"), ("relay", "リレー")] {
+            assert_eq!(first(q), what, "{q}");
+        }
         assert!(titles("0603", &p).iter().any(|t| t == "C_100n_0603"), "found through its package");
         assert!(titles("zzzz-no-such", &p).is_empty());
     }
