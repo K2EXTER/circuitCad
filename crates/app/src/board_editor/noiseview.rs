@@ -42,7 +42,7 @@ pub struct NoiseView {
     pub result: Option<Result<NoiseMap, String>>,
     pub result_e: Option<Result<EFieldMap, String>>,
     request: bool,
-    texture: Option<egui::TextureHandle>,
+    pub(super) texture: Option<egui::TextureHandle>,
     pub took_ms: f64,
 }
 
@@ -53,8 +53,9 @@ impl Default for NoiseView {
 }
 
 impl BoardEditor {
+    /// The window on the field chosen (`NoiseView::electric`; the command line sets it first).
     pub fn open_noise_view(&mut self) {
-        self.noise.open = true;
+        self.open_map(if self.noise.electric { maps::MapKind::Electric } else { maps::MapKind::Magnetic });
     }
 
     /// Whether the window asked for a map (the App then takes the currents and voltages from the schematic's transient run).
@@ -69,9 +70,7 @@ impl BoardEditor {
 
     /// The window on the leak map, asking for it at once (the schematic's "基板で確かめる").
     pub fn open_leak_map(&mut self) {
-        self.noise.open = true;
-        self.noise.leak = true;
-        self.noise.texture = None;
+        self.open_map(maps::MapKind::Leak);
         self.noise.request = true;
     }
 
@@ -198,151 +197,136 @@ impl BoardEditor {
         painter.text(Pos2::new(bar.right() + 8.0, bar.center().y), egui::Align2::LEFT_CENTER, label, font, Color32::WHITE);
     }
 
-    pub fn noise_window(&mut self, ctx: &egui::Context) {
-        if !self.noise.open {
+    /// The noise maps' and the leak map's part of the window (`maps.rs`).
+    pub(super) fn noise_body(&mut self, ui: &mut egui::Ui) {
+        if self.noise.leak {
+            self.leak_results(ui);
             return;
         }
-        let mut open = true;
-        egui::Window::new(i18n::tr("ノイズの地図")).id(egui::Id::new("noise_window")).open(&mut open).default_width(500.0).default_pos([(ctx.content_rect().right() - 540.0).max(420.0), 120.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
-            let now = if self.noise.leak { 2 } else { self.noise.electric as usize };
-            let bar = crate::widgets::segment_bar(ui, &[("磁界 (電流の輪)", None), ("電界 (電圧の変わる銅)", None), ("汚れの漏れ (表面)", None)], Some(now));
-            for (k, b) in bar.iter().enumerate() {
-                if b.clicked() && k != now {
-                    self.noise.electric = k == 1;
-                    self.noise.leak = k == 2;
-                    self.noise.texture = None;
-                }
-            }
-            bar[2].clone().on_hover_text(i18n::tr("ほこり・湿気・塩分・虫で基板の表面に電気が少し通るようになったとき、高い電圧の銅からトランジスタのゲート・ベースへ表面を伝って入る漏れの電流。回路図の「汚れの漏れの点検」の答え (どれだけの漏れで壊れるか) と合わせて、どこまで汚れると壊れるかを出します"));
-            if self.noise.leak {
-                self.leak_results(ui);
-                return;
-            }
-            bar[0].clone().on_hover_text(i18n::tr("電流が速く変わる所 (スイッチ・ダイオード・入力のコンデンサの輪) の磁界。近くのコイル・配線の輪に雑音の電圧を作ります"));
-            bar[1].clone().on_hover_text(i18n::tr("電圧が速く変わる銅 (スイッチの出力・ヒートシンクのタブ) の電界。近くのインピーダンスの高い線 (帰還・アナログの入力) に、容量を通して雑音の電流を入れます"));
-            let about = if self.noise.electric {
-                "回路図の過渡解析のネットの電圧で、電圧の変わる銅が作る電界を、基板の上の高さで計算します。銅を小さく分け、GND の銅とベタは 0 V として電荷を解くので、ベタは電界を止め、間の GND の線は盾になります。雑音を拾いやすいネット (帰還・基準・アナログ) へは、結合の容量 (pF) と入る雑音の電流も出します"
-            } else {
-                "回路図の過渡解析の電流が、基板の配線を流れて作る磁界を、基板の上の高さで計算します。電流の輪が大きいほど、磁界は強く遠くまで届きます。隣の層のベタ (GND) は配線の真下に戻りの電流を流して輪を小さくし、ベタの切れ目 (スリット) をまたぐと戻りの電流が回り道をして輪が大きくなります"
-            };
-            ui.label(egui::RichText::new(i18n::tr_dyn(about)).small());
-            ui.horizontal(|ui| {
-                ui.label(i18n::tr("帯"));
-                egui::ComboBox::from_id_salt("noise_band").selected_text(BANDS[self.noise.band].0).show_ui(ui, |ui| {
-                    for (k, b) in BANDS.iter().enumerate() {
-                        ui.selectable_value(&mut self.noise.band, k, b.0).on_hover_text(i18n::tr_dyn(b.3));
-                    }
-                });
-                ui.label(i18n::tr("高さ"));
-                ui.add(egui::DragValue::new(&mut self.noise.spec.height_mm).range(0.5..=50.0).speed(0.1).suffix(" mm"))
-                    .on_hover_text(i18n::tr("基板の面から測る高さ。近くで測るプローブを、基板の上に持つ高さです。近いほど配線 1 本ずつの形が、遠いほど電流の輪や銅の広さが効きます"));
-                ui.checkbox(&mut self.noise.spec.bottom, i18n::tr("裏面の側")).on_hover_text(i18n::tr("基板の裏面の下で計算します。ベタの層は、その向こうの配線の磁界や電界を隠します"));
-            });
-            ui.horizontal(|ui| {
-                ui.checkbox(&mut self.noise.fixed_limit, i18n::tr("届く範囲の目安"))
-                    .on_hover_text(i18n::tr("黄色い線と「届く範囲」を、この強さで測ります。違う基板や配置を比べるときは、同じ値にします。切ると、いちばん強い所より 20 dB 弱い所までを範囲にします"));
-                let why_not = (!self.noise.fixed_limit).then_some("左のチェックを入れると、自分で決めた強さで測れます");
-                if self.noise.electric {
-                    crate::widgets::unless(ui, why_not, egui::DragValue::new(&mut self.noise.limit_e).range(60.0..=240.0).speed(0.5).suffix(" dBµV/m"))
-                        .on_hover_text(i18n::tr("120 dBµV/m は 1 V/m、160 dBµV/m は 100 V/m"));
-                } else {
-                    crate::widgets::unless(ui, why_not, egui::DragValue::new(&mut self.noise.limit).range(40.0..=200.0).speed(0.5).suffix(" dBµA/m"))
-                        .on_hover_text(i18n::tr("120 dBµA/m は 1 A/m"));
+        ui.horizontal(|ui| {
+            ui.label(i18n::tr("帯"));
+            egui::ComboBox::from_id_salt("noise_band").selected_text(BANDS[self.noise.band].0).show_ui(ui, |ui| {
+                for (k, b) in BANDS.iter().enumerate() {
+                    ui.selectable_value(&mut self.noise.band, k, b.0).on_hover_text(i18n::tr_dyn(b.3));
                 }
             });
-            ui.horizontal(|ui| {
-                if ui.button(i18n::tr("計算する")).on_hover_text(i18n::tr("回路図の最後の過渡解析の、後ろ半分 (立ち上がりのあと) の電流と電圧を使います。無いか回路図が変わっていれば先に実行します。過渡解析の長さは、スイッチングの周期が何十回か入るようにしてください")).clicked() {
-                    self.noise.request = true;
-                }
-                ui.checkbox(&mut self.noise.overlay, i18n::tr("基板に重ねる")).on_hover_text(i18n::tr("強さを色で、届く範囲を黄色い線で基板に重ねます"));
-            });
+            ui.label(i18n::tr("高さ"));
+            ui.add(egui::DragValue::new(&mut self.noise.spec.height_mm).range(0.5..=50.0).speed(0.1).suffix(" mm"))
+                .on_hover_text(i18n::tr("基板の面から測る高さ。近くで測るプローブを、基板の上に持つ高さです。近いほど配線 1 本ずつの形が、遠いほど電流の輪や銅の広さが効きます"));
+            ui.checkbox(&mut self.noise.spec.bottom, i18n::tr("裏面の側")).on_hover_text(i18n::tr("基板の裏面の下で計算します。ベタの層は、その向こうの配線の磁界や電界を隠します"));
+        });
+        ui.horizontal(|ui| {
+            ui.checkbox(&mut self.noise.fixed_limit, i18n::tr("届く範囲の目安"))
+                .on_hover_text(i18n::tr("黄色い線と「届く範囲」を、この強さで測ります。違う基板や配置を比べるときは、同じ値にします。切ると、いちばん強い所より 20 dB 弱い所までを範囲にします"));
+            let why_not = (!self.noise.fixed_limit).then_some("左のチェックを入れると、自分で決めた強さで測れます");
             if self.noise.electric {
-                self.efield_results(ui);
-                return;
+                crate::widgets::unless(ui, why_not, egui::DragValue::new(&mut self.noise.limit_e).range(60.0..=240.0).speed(0.5).suffix(" dBµV/m"))
+                    .on_hover_text(i18n::tr("120 dBµV/m は 1 V/m、160 dBµV/m は 100 V/m"));
+            } else {
+                crate::widgets::unless(ui, why_not, egui::DragValue::new(&mut self.noise.limit).range(40.0..=200.0).speed(0.5).suffix(" dBµA/m"))
+                    .on_hover_text(i18n::tr("120 dBµA/m は 1 A/m"));
             }
-            match &self.noise.result {
-                None => {
-                    ui.label(egui::RichText::new(i18n::tr("「計算する」を押すと、回路図の過渡解析の電流から地図を作ります")).weak());
-                }
-                Some(Err(e)) => {
-                    ui.colored_label(crate::theme::error(), e.as_str());
-                }
-                Some(Ok(m)) => {
-                    let (flo, fhi) = (m.freqs.iter().cloned().fold(f64::INFINITY, f64::min), m.freqs.iter().cloned().fold(0.0, f64::max));
-                    ui.label(i18n::trf!(
-                        "いちばん強い所: {:.0} dBµA/m ({:.1}, {:.1} mm)・{:.0} dBµA/m 以上の面積 {:.0} mm²・周波数 {} 〜 {} の {} 本・{:.0} ms",
-                        m.max_db,
-                        m.at.x,
-                        m.at.y,
-                        m.limit_db,
-                        m.area_mm2,
-                        fmt_hz(flo),
-                        fmt_hz(fhi),
-                        m.freqs.len(),
-                        self.noise.took_ms
-                    ));
-                    let mut go: Option<Point> = None;
-                    ui.add_space(4.0);
-                    ui.strong(i18n::tr("磁界を作るネット"));
-                    egui::Grid::new("noise_nets").striped(true).show(ui, |ui| {
-                        for h in ["ネット", "強さ", "届く範囲", "電流", "ベタの上", ""] {
-                            ui.label(egui::RichText::new(i18n::tr_dyn(h)).small());
+        });
+        ui.horizontal(|ui| {
+            if ui.button(i18n::tr("計算する")).on_hover_text(i18n::tr("回路図の最後の過渡解析の、後ろ半分 (立ち上がりのあと) の電流と電圧を使います。無いか回路図が変わっていれば先に実行します。過渡解析の長さは、スイッチングの周期が何十回か入るようにしてください")).clicked() {
+                self.noise.request = true;
+            }
+            ui.checkbox(&mut self.noise.overlay, i18n::tr("基板に重ねる")).on_hover_text(i18n::tr("強さを色で、届く範囲を黄色い線で基板に重ねます"));
+        });
+        if self.noise.electric {
+            self.efield_results(ui);
+            return;
+        }
+        match &self.noise.result {
+            None => {
+                ui.label(egui::RichText::new(i18n::tr("「計算する」を押すと、回路図の過渡解析の電流から地図を作ります")).weak());
+            }
+            Some(Err(e)) => {
+                ui.colored_label(crate::theme::error(), e.as_str());
+            }
+            Some(Ok(m)) => {
+                let (flo, fhi) = (m.freqs.iter().cloned().fold(f64::INFINITY, f64::min), m.freqs.iter().cloned().fold(0.0, f64::max));
+                ui.label(i18n::trf!(
+                    "いちばん強い所: {:.0} dBµA/m ({:.1}, {:.1} mm)・{:.0} dBµA/m 以上の面積 {:.0} mm²・周波数 {} 〜 {} の {} 本・{:.0} ms",
+                    m.max_db,
+                    m.at.x,
+                    m.at.y,
+                    m.limit_db,
+                    m.area_mm2,
+                    fmt_hz(flo),
+                    fmt_hz(fhi),
+                    m.freqs.len(),
+                    self.noise.took_ms
+                ));
+                let mut go: Option<Point> = None;
+                ui.add_space(4.0);
+                ui.strong(i18n::tr("磁界を作るネット"));
+                egui::Grid::new("noise_nets").striped(true).show(ui, |ui| {
+                    for h in ["ネット", "強さ", "届く範囲", "電流", "ベタの上", ""] {
+                        ui.label(egui::RichText::new(i18n::tr_dyn(h)).small());
+                    }
+                    ui.end_row();
+                    for s in &m.sources {
+                        ui.label(&s.net).on_hover_text(i18n::tr_dyn(&s.hint));
+                        ui.label(format!("{:.0} dB", s.peak_db));
+                        ui.label(format!("{:.1} mm", s.range_mm)).on_hover_text(i18n::tr("このネットの配線から、磁界が目安の強さ以上のまま届くいちばん遠い距離"));
+                        ui.label(format!("{}A", sim_core::format_value(s.amps))).on_hover_text(i18n::tr("帯の中の電流の実効値 (いちばん多く流れる配線)"));
+                        ui.label(format!("{:.0} %", s.over_plane * 100.0)).on_hover_text(i18n::tr("配線の長さのうち、隣の層のベタの上を通る割合。ベタの上なら戻りの電流が真下を流れます"));
+                        if ui.small_button(i18n::tr("見る")).on_hover_text(i18n::tr("いちばん強い所へ移ります")).clicked() {
+                            go = Some(s.at);
                         }
                         ui.end_row();
-                        for s in &m.sources {
-                            ui.label(&s.net).on_hover_text(i18n::tr_dyn(&s.hint));
-                            ui.label(format!("{:.0} dB", s.peak_db));
-                            ui.label(format!("{:.1} mm", s.range_mm)).on_hover_text(i18n::tr("このネットの配線から、磁界が目安の強さ以上のまま届くいちばん遠い距離"));
-                            ui.label(format!("{}A", sim_core::format_value(s.amps))).on_hover_text(i18n::tr("帯の中の電流の実効値 (いちばん多く流れる配線)"));
-                            ui.label(format!("{:.0} %", s.over_plane * 100.0)).on_hover_text(i18n::tr("配線の長さのうち、隣の層のベタの上を通る割合。ベタの上なら戻りの電流が真下を流れます"));
-                            if ui.small_button(i18n::tr("見る")).on_hover_text(i18n::tr("いちばん強い所へ移ります")).clicked() {
-                                go = Some(s.at);
+                    }
+                });
+                if let Some(s) = m.sources.first() {
+                    ui.label(egui::RichText::new(i18n::trf!("{}: {}", s.net, i18n::tr_dyn(&s.hint))).small());
+                }
+                if !m.slits.is_empty() {
+                    ui.add_space(4.0);
+                    ui.strong(i18n::tr("ベタの切れ目 (スリット) をまたぐ配線"));
+                    for (k, s) in m.slits.iter().enumerate() {
+                        ui.horizontal(|ui| {
+                            let way = match s.detour_mm {
+                                Some(d) => i18n::trf!("戻りの電流は {:.0} mm 回り道", d),
+                                None => i18n::tr("ベタが切れていて戻る道がありません").to_string(),
+                            };
+                            ui.label(i18n::trf!("{} が幅 {:.1} mm の切れ目をまたぐ ({:.1}, {:.1})・{}", s.net, s.gap_mm, s.at.x, s.at.y, way));
+                            if ui.small_button(i18n::tr("見る")).on_hover_text(i18n::tr("そこへ移ります")).clicked() {
+                                go = Some(m.slits[k].at);
                             }
-                            ui.end_row();
-                        }
-                    });
-                    if let Some(s) = m.sources.first() {
-                        ui.label(egui::RichText::new(i18n::trf!("{}: {}", s.net, i18n::tr_dyn(&s.hint))).small());
-                    }
-                    if !m.slits.is_empty() {
-                        ui.add_space(4.0);
-                        ui.strong(i18n::tr("ベタの切れ目 (スリット) をまたぐ配線"));
-                        for (k, s) in m.slits.iter().enumerate() {
-                            ui.horizontal(|ui| {
-                                let way = match s.detour_mm {
-                                    Some(d) => i18n::trf!("戻りの電流は {:.0} mm 回り道", d),
-                                    None => i18n::tr("ベタが切れていて戻る道がありません").to_string(),
-                                };
-                                ui.label(i18n::trf!("{} が幅 {:.1} mm の切れ目をまたぐ ({:.1}, {:.1})・{}", s.net, s.gap_mm, s.at.x, s.at.y, way));
-                                if ui.small_button(i18n::tr("見る")).on_hover_text(i18n::tr("そこへ移ります")).clicked() {
-                                    go = Some(m.slits[k].at);
-                                }
-                            });
-                        }
-                    }
-                    if !m.victims.is_empty() {
-                        ui.add_space(4.0);
-                        ui.strong(i18n::tr("雑音を拾いやすいネット"));
-                        for v in &m.victims {
-                            ui.horizontal(|ui| {
-                                ui.label(i18n::trf!("{}: {:.0} dBµA/m (いちばん強い所より {:.0} dB 弱い)", v.net, v.db, v.below_peak_db))
-                                    .on_hover_text(i18n::tr("帰還 (FB)・基準 (REF)・センサーやアナログの入力のネットの上の、いちばん強い磁界。強い所を通るなら、配線を離すか、ベタの上を短く通します"));
-                                if ui.small_button(i18n::tr("見る")).clicked() {
-                                    go = Some(v.at);
-                                }
-                            });
-                        }
-                    }
-                    ui.label(egui::RichText::new(i18n::tr("目安です: 近くの磁界だけで、コイルの漏れ磁束・ケース・ケーブルは入りません (部品の中は本体の高さの半分を通る 1 本の道で見積もります)。同じ回路で配置や配線を変えたときの比べに使います")).small().weak());
-                    if let Some(p) = go {
-                        self.pan = Vec2::new(p.x as f32, p.y as f32);
-                        self.zoom = self.zoom.max(12.0);
+                        });
                     }
                 }
+                if !m.victims.is_empty() {
+                    ui.add_space(4.0);
+                    ui.strong(i18n::tr("雑音を拾いやすいネット"));
+                    for v in &m.victims {
+                        ui.horizontal(|ui| {
+                            ui.label(i18n::trf!("{}: {:.0} dBµA/m (いちばん強い所より {:.0} dB 弱い)", v.net, v.db, v.below_peak_db))
+                                .on_hover_text(i18n::tr("帰還 (FB)・基準 (REF)・センサーやアナログの入力のネットの上の、いちばん強い磁界。強い所を通るなら、配線を離すか、ベタの上を短く通します"));
+                            if ui.small_button(i18n::tr("見る")).clicked() {
+                                go = Some(v.at);
+                            }
+                        });
+                    }
+                }
+                ui.label(egui::RichText::new(i18n::tr("目安です: 近くの磁界だけで、コイルの漏れ磁束・ケース・ケーブルは入りません (部品の中は本体の高さの半分を通る 1 本の道で見積もります)。同じ回路で配置や配線を変えたときの比べに使います")).small().weak());
+                if let Some(p) = go {
+                    self.pan = Vec2::new(p.x as f32, p.y as f32);
+                    self.zoom = self.zoom.max(12.0);
+                }
             }
-        }));
-        if !open {
-            self.noise.open = false;
+        }
+    }
+
+    /// How the map `kind` is worked out (behind the "?" of the window).
+    pub(super) fn map_about(&self, kind: maps::MapKind) -> &'static str {
+        match kind {
+            maps::MapKind::Heat => "回路図の「自己発熱」の電力で、基板のどこが何 ℃ になるかを、基板を細かい升目に分けて計算します。銅 (ベタ・配線・パッド・ビア) は熱を広げ、表と裏の面から空気へ、対流と放射で逃げます",
+            maps::MapKind::Electric => "回路図の過渡解析のネットの電圧で、電圧の変わる銅が作る電界を、基板の上の高さで計算します。銅を小さく分け、GND の銅とベタは 0 V として電荷を解くので、ベタは電界を止め、間の GND の線は盾になります。雑音を拾いやすいネット (帰還・基準・アナログ) へは、結合の容量 (pF) と入る雑音の電流も出します",
+            maps::MapKind::Magnetic => "回路図の過渡解析の電流が、基板の配線を流れて作る磁界を、基板の上の高さで計算します。電流の輪が大きいほど、磁界は強く遠くまで届きます。隣の層のベタ (GND) は配線の真下に戻りの電流を流して輪を小さくし、ベタの切れ目 (スリット) をまたぐと戻りの電流が回り道をして輪が大きくなります",
+            maps::MapKind::Leak if self.noise.leak_custom => "選んだネットのまわりの基板の表面を、汚れで電気が少し通る膜として解きます。ほかのネットの銅は、回路図の過渡解析でそのネットとの電圧の差がいちばん大きいときの電圧で漏れを押し込みます。同じ電圧に駆動したガード (ドリブンガード) は差が 0 なので漏れを入れません",
+            maps::MapKind::Leak => "回路図の「汚れの漏れの点検」で壊れたゲート・ベースのまわりの基板の表面を、汚れで電気が少し通る膜として解きます。銅は回路のいちばん高い電圧 (そのトランジスタのソース・エミッタから見て)、GND やソースなどほかのネットの銅は漏れを受け止めます (ガード)。ゲートへ入る漏れが、回路を壊す電流に届く汚れの程度を出します",
         }
     }
 
@@ -358,7 +342,6 @@ impl BoardEditor {
             self.noise.leak_custom = true;
         }
         if self.noise.leak_custom {
-            ui.label(egui::RichText::new(i18n::tr("選んだネットのまわりの基板の表面を、汚れで電気が少し通る膜として解きます。ほかのネットの銅は、回路図の過渡解析でそのネットとの電圧の差がいちばん大きいときの電圧で漏れを押し込みます。同じ電圧に駆動したガード (ドリブンガード) は差が 0 なので漏れを入れません")).small());
             ui.horizontal(|ui| {
                 ui.label(i18n::tr("守るネット"));
                 let mut nets: Vec<String> = self.board.pads.iter().map(|p| p.net.clone()).filter(|n| !n.is_empty()).collect();
@@ -377,11 +360,9 @@ impl BoardEditor {
                 ui.add(egui::TextEdit::singleline(&mut self.noise.leak_amps).desired_width(60.0)).on_hover_text(i18n::tr("このネットに入ってよい漏れの電流 (A)。1p = 1 pA。許せる読みのずれ ÷ 節のインピーダンス"));
                 ui.label("A");
             });
-        } else {
-            ui.label(egui::RichText::new(i18n::tr("回路図の「汚れの漏れの点検」で壊れたゲート・ベースのまわりの基板の表面を、汚れで電気が少し通る膜として解きます。銅は回路のいちばん高い電圧 (そのトランジスタのソース・エミッタから見て)、GND やソースなどほかのネットの銅は漏れを受け止めます (ガード)。ゲートへ入る漏れが、回路を壊す電流に届く汚れの程度を出します")).small());
         }
         ui.horizontal(|ui| {
-            let why = if self.noise.leak_custom { "回路図の過渡解析 (まだなら実行します) の電圧を使います" } else { "回路図の最後の「汚れの漏れの点検」の答えを使います。まだなら、回路図の解析の「壊れたとき」で先に実行してください" };
+            let why = if self.noise.leak_custom { "回路図の過渡解析 (まだなら実行します) の電圧を使います" } else { "回路図の最後の「汚れの漏れの点検」の答えを使います。まだなら、回路図の解析の「故障」で先に実行してください" };
             if ui.button(i18n::tr("計算する")).on_hover_text(i18n::tr_dyn(why)).clicked() {
                 self.noise.request = true;
             }
@@ -638,7 +619,7 @@ mod tests {
             b.noise.leak_amps = "1p".into();
             b.run_leak_map(b.custom_leak_input(&waves));
             let ctx = egui::Context::default();
-            let mut out = ctx.run_ui(Default::default(), |ui| b.noise_window(ui.ctx()));
+            let mut out = ctx.run_ui(Default::default(), |ui| b.map_window(ui.ctx()));
             out.textures_delta.clear();
             b.noise.result_l.unwrap().unwrap().victims.remove(0)
         };
@@ -670,7 +651,7 @@ mod tests {
         assert!(b.shown_noise().is_some_and(|s| s.kind == 2 && s.marks.len() == 2));
         let ctx = egui::Context::default();
         let mut out = ctx.run_ui(Default::default(), |ui| {
-            b.noise_window(ui.ctx());
+            b.map_window(ui.ctx());
             let rect = ui.max_rect();
             b.draw_noise(ui.painter(), rect);
         });

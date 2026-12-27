@@ -67,7 +67,7 @@ pub(crate) struct ShownHeat {
 
 impl BoardEditor {
     pub fn open_thermal_view(&mut self) {
-        self.thermal.open = true;
+        self.open_map(maps::MapKind::Heat);
     }
 
     /// Whether the window asked for a map (the App then works out the self-heating and hands the sources to `run_thermal_map`).
@@ -283,72 +283,57 @@ impl BoardEditor {
         painter.text(Pos2::new(bar.right() + 8.0, bar.center().y), egui::Align2::LEFT_CENTER, label, font, Color32::WHITE);
     }
 
-    pub fn thermal_window(&mut self, ctx: &egui::Context) {
-        if !self.thermal.open {
-            return;
-        }
-        let mut open = true;
-        egui::Window::new(i18n::tr("熱の地図 (基板の温度)")).id(egui::Id::new("thermal_window")).open(&mut open).default_width(480.0).default_pos([420.0, 120.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
-            ui.label(egui::RichText::new(i18n::tr("回路図の「自己発熱」の電力で、基板のどこが何 ℃ になるかを、基板を細かい升目に分けて計算します。銅 (ベタ・配線・パッド・ビア) は熱を広げ、表と裏の面から空気へ、対流と放射で逃げます")).small());
-            ui.horizontal(|ui| {
-                ui.label(i18n::tr("置き方"));
-                let s = &mut self.thermal.spec;
-                egui::ComboBox::from_id_salt("thermal_orient")
-                    .selected_text(match s.orientation {
-                        Orientation::Flat => i18n::tr("平らに置く"),
-                        Orientation::Standing => i18n::tr("立てる"),
-                    })
-                    .show_ui(ui, |ui| {
-                        ui.selectable_value(&mut s.orientation, Orientation::Flat, i18n::tr("平らに置く")).on_hover_text(i18n::tr("机の上や平たい箱の中。熱い面が上を向くと空気がよく動き、下を向くと半分ほどしか冷えません"));
-                        ui.selectable_value(&mut s.orientation, Orientation::Standing, i18n::tr("立てる")).on_hover_text(i18n::tr("ラックや壁に立てる。両面とも空気が下から上へ流れます (高さは基板の縦の長さ)"));
-                    });
-                ui.label(i18n::tr("標高"));
-                ui.add(egui::DragValue::new(&mut s.altitude_m).range(0.0..=5000.0).speed(10.0).suffix(" m")).on_hover_text(i18n::tr("高い所では空気が薄く、対流で運べる熱が減ります (3000 m で約 2 割)。放射は変わりません"));
-            });
-            self.case_heat_ui(ui);
-            ui.horizontal(|ui| {
-                if crate::widgets::primary_button_wide(ui, None, "熱の地図を計算").on_hover_text(i18n::tr("回路図の自己発熱を計算し、その電力を部品のパッドから基板に入れて、温度の分布を出します。周囲の温度は回路図の「自己発熱」の値です")).clicked() {
-                    self.thermal.request = true;
+    /// The heat map's part of the window (`maps.rs`): how the board stands, the button, the hottest place, the parts.
+    pub(super) fn heat_body(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal(|ui| {
+            ui.label(i18n::tr("置き方"));
+            let s = &mut self.thermal.spec;
+            egui::ComboBox::from_id_salt("thermal_orient")
+                .selected_text(match s.orientation {
+                    Orientation::Flat => i18n::tr("平らに置く"),
+                    Orientation::Standing => i18n::tr("立てる"),
+                })
+                .show_ui(ui, |ui| {
+                    ui.selectable_value(&mut s.orientation, Orientation::Flat, i18n::tr("平らに置く")).on_hover_text(i18n::tr("机の上や平たい箱の中。熱い面が上を向くと空気がよく動き、下を向くと半分ほどしか冷えません"));
+                    ui.selectable_value(&mut s.orientation, Orientation::Standing, i18n::tr("立てる")).on_hover_text(i18n::tr("ラックや壁に立てる。両面とも空気が下から上へ流れます (高さは基板の縦の長さ)"));
+                });
+            ui.label(i18n::tr("標高"));
+            ui.add(egui::DragValue::new(&mut s.altitude_m).range(0.0..=5000.0).speed(10.0).suffix(" m")).on_hover_text(i18n::tr("高い所では空気が薄く、対流で運べる熱が減ります (3000 m で約 2 割)。放射は変わりません"));
+        });
+        self.case_heat_ui(ui);
+        ui.horizontal(|ui| {
+            if ui.button(i18n::tr("計算する")).on_hover_text(i18n::tr("回路図の自己発熱を計算し、その電力を部品のパッドから基板に入れて、温度の分布を出します。周囲の温度は回路図の「自己発熱」の値です")).clicked() {
+                self.thermal.request = true;
+            }
+            self.heat_overlay_ui(ui);
+        });
+        match &self.thermal.result {
+            None => {
+                ui.label(egui::RichText::new(i18n::tr("まだ計算していません")).weak());
+            }
+            Some(Err(e)) => {
+                ui.colored_label(crate::theme::error(), e);
+                // a circuit that only pulses has no steady power: its run over time still works
+                self.thermal_transient_ui(ui);
+            }
+            Some(Ok(m)) => {
+                if let Some(air) = &self.thermal.case_air {
+                    let room = self.thermal.spec.ambient_c;
+                    ui.label(i18n::trf!("ケースの中: 空気 {:.1} ℃・壁 {:.1} ℃ (周囲 {:.0} ℃ より {:+.1} K)。基板は {:.1} ℃ の中にいるのと同じです", air.air_c, air.wall_c, room, air.air_c - room, air.board_ambient_c))
+                        .on_hover_text(i18n::trf!(
+                            "熱 {:.2} W がケースを通って外へ出ます。熱抵抗: 中の空気 → 壁 {:.1} K/W (内側の対流 h {:.1} W/m²K)、壁 {:.2} K/W、外側 → 部屋 {:.1} K/W (対流と放射 h {:.1} W/m²K、内側の面積 {:.0} cm²)。基板の熱の約半分は空気へ、残りは放射で壁へ直接。ケースが温まる時定数 約 {} (壁の熱容量 {:.0} J/K)",
+                            air.power, air.r_air, air.h_in, air.r_wall, air.r_out, air.h_out, air.area * 1e4, fmt_time(air.tau), air.cth
+                        ));
                 }
-            });
-            match &self.thermal.result {
-                None => {
-                    ui.label(egui::RichText::new(i18n::tr("まだ計算していません")).weak());
+                let (t, at) = m.hottest();
+                ui.label(i18n::trf!("いちばん熱いのは ({:.1}, {:.1}) の {:.1} ℃ (周囲 {:.0} ℃ + {:.1} K)", at.x, at.y, t, m.ambient_c, t - m.ambient_c));
+                if m.trace_power >= 1e-3 {
+                    ui.label(i18n::trf!("配線そのものの発熱 {:.0} mW も入れています (電流² × 配線の抵抗)", m.trace_power * 1e3))
+                        .on_hover_text(i18n::tr("基板を「シミュレーションに反映」していると、パッドの配線の抵抗に流れる電流の熱を、配線の道すじに沿って基板に入れます。大電流の細い配線は、自分で温まります"));
                 }
-                Some(Err(e)) => {
-                    ui.colored_label(crate::theme::error(), e);
-                    // a circuit that only pulses has no steady power: its run over time still works
-                    ui.checkbox(&mut self.thermal.overlay, i18n::tr("基板に色を重ねる"));
-                    self.thermal_transient_ui(ui);
-                }
-                Some(Ok(m)) => {
-                    if let Some(air) = &self.thermal.case_air {
-                        let room = self.thermal.spec.ambient_c;
-                        ui.label(i18n::trf!("ケースの中: 空気 {:.1} ℃・壁 {:.1} ℃ (周囲 {:.0} ℃ より {:+.1} K)。基板は {:.1} ℃ の中にいるのと同じです", air.air_c, air.wall_c, room, air.air_c - room, air.board_ambient_c))
-                            .on_hover_text(i18n::trf!(
-                                "熱 {:.2} W がケースを通って外へ出ます。熱抵抗: 中の空気 → 壁 {:.1} K/W (内側の対流 h {:.1} W/m²K)、壁 {:.2} K/W、外側 → 部屋 {:.1} K/W (対流と放射 h {:.1} W/m²K、内側の面積 {:.0} cm²)。基板の熱の約半分は空気へ、残りは放射で壁へ直接。ケースが温まる時定数 約 {} (壁の熱容量 {:.0} J/K)",
-                                air.power, air.r_air, air.h_in, air.r_wall, air.r_out, air.h_out, air.area * 1e4, fmt_time(air.tau), air.cth
-                            ));
-                    }
-                    let (t, at) = m.hottest();
-                    ui.label(i18n::trf!("いちばん熱いのは ({:.1}, {:.1}) の {:.1} ℃ (周囲 {:.0} ℃ + {:.1} K)", at.x, at.y, t, m.ambient_c, t - m.ambient_c));
-                    if m.trace_power >= 1e-3 {
-                        ui.label(i18n::trf!("配線そのものの発熱 {:.0} mW も入れています (電流² × 配線の抵抗)", m.trace_power * 1e3))
-                            .on_hover_text(i18n::tr("基板を「シミュレーションに反映」していると、パッドの配線の抵抗に流れる電流の熱を、配線の道すじに沿って基板に入れます。大電流の細い配線は、自分で温まります"));
-                    }
-                    ui.label(egui::RichText::new(i18n::trf!("空気へ逃げる熱のしやすさ h: 表 {:.1}・裏 {:.1} W/m²K (対流と放射)。升目 {:.1} mm、{:.0} ms", m.h_top, m.h_bottom, m.grid.d, self.thermal.took_ms)).small())
-                        .on_hover_text(i18n::tr("h は温度差で変わる (温度差の 1/4 乗) ので、地図と h を交互に計算して合わせています。放射 (ソルダーレジストの放射率 0.9) は、対流と同じくらい効きます"));
-                    ui.horizontal(|ui| {
-                        ui.checkbox(&mut self.thermal.overlay, i18n::tr("基板に色を重ねる")).on_hover_text(i18n::tr("サーマルカメラのような色で、基板の温度を重ねて描きます"));
-                        let names: Vec<String> = m.layers.iter().map(|s| side_name(*s)).collect();
-                        egui::ComboBox::from_id_salt("thermal_layer").selected_text(names.get(self.thermal.layer).cloned().unwrap_or_default()).show_ui(ui, |ui| {
-                            for (k, n) in names.iter().enumerate() {
-                                if ui.selectable_value(&mut self.thermal.layer, k, n).changed() {
-                                    self.thermal.texture = None;
-                                }
-                            }
-                        });
-                    });
+                ui.label(egui::RichText::new(i18n::trf!("空気へ逃げる熱のしやすさ h: 表 {:.1}・裏 {:.1} W/m²K (対流と放射)。升目 {:.1} mm、{:.0} ms", m.h_top, m.h_bottom, m.grid.d, self.thermal.took_ms)).small())
+                    .on_hover_text(i18n::tr("h は温度差で変わる (温度差の 1/4 乗) ので、地図と h を交互に計算して合わせています。放射 (ソルダーレジストの放射率 0.9) は、対流と同じくらい効きます"));
+                egui::ScrollArea::vertical().id_salt("thermal_parts_box").max_height(230.0).auto_shrink([false, true]).show(ui, |ui| {
                     egui::Grid::new("thermal_parts").striped(true).num_columns(5).show(ui, |ui| {
                         for (h, tip) in [("部品", ""), ("電力", ""), ("部品の温度", "接合部 (部品の中) の温度。基板の銅と、部品の本体から空気への熱で決まります"), ("パッドの銅", "部品のパッドの下の銅の平均の温度"), ("自己発熱", "回路図の「自己発熱」の温度 (熱抵抗 θ の式から)。地図の値と比べます")] {
                             let r = ui.label(egui::RichText::new(i18n::tr(h)).small().strong());
@@ -366,36 +351,32 @@ impl BoardEditor {
                             ui.end_row();
                         }
                     });
-                    emf_ui(ui, &self.board, m, &mut self.thermal.emf_a, &mut self.thermal.emf_b, &mut self.thermal.emf_metal);
-                    // parts that warm each other: a "離す" requirement, one click away
-                    if !self.thermal.pairs.is_empty() {
-                        ui.separator();
-                        ui.label(egui::RichText::new(i18n::tr("熱い部品どうしが近い")).strong()).on_hover_text(i18n::tr("基板を通ってほかの部品から受ける熱が 3 K 以上で、その部品の上昇の 15 % 以上の組です。離すと、お互いに温め合う分が減ります"));
-                        let mut add = None;
-                        for (k, p) in self.thermal.pairs.iter().enumerate() {
-                            let (hot, from, rise) = if p.a_from_b >= p.b_from_a { (&p.a, p.a_from_b, p.rise_a) } else { (&p.b, p.b_from_a, p.rise_b) };
-                            let have = self.board.keep_apart.iter().any(|k| (k.a.contains(&p.a) && k.b.contains(&p.b)) || (k.a.contains(&p.b) && k.b.contains(&p.a)));
-                            ui.horizontal_wrapped(|ui| {
-                                ui.label(i18n::trf!("{} と {}: {:.1} mm。{} はもう一方から +{:.1} K (上昇の {:.0} %)", p.a, p.b, p.dist_mm, hot, from, 100.0 * from / rise.max(1e-9)));
-                                if have {
-                                    ui.label(egui::RichText::new(i18n::tr("離す要件あり")).small().weak());
-                                } else if ui.small_button(i18n::trf!("{:.0} mm 離す要件に足す", p.suggest_mm)).on_hover_text(i18n::tr("回路図の「設計の要件」に「離す」組を足します (パッドの中心どうしの距離の下限)。自動配置はこの距離を守るように並べ、DRC の要件の点検が近すぎる組を知らせます。距離は、基板が熱を広げる長さからの目安で、もう一方から受ける熱が、知らせる目安の半分になる所です")).clicked() {
-                                    add = Some(k);
-                                }
-                            });
-                        }
-                        if let Some(k) = add {
-                            self.suggest_apart(k);
-                        }
+                });
+                // parts that warm each other: a "離す" requirement, one click away
+                if !self.thermal.pairs.is_empty() {
+                    ui.separator();
+                    ui.label(egui::RichText::new(i18n::tr("熱い部品どうしが近い")).strong()).on_hover_text(i18n::tr("基板を通ってほかの部品から受ける熱が 3 K 以上で、その部品の上昇の 15 % 以上の組です。離すと、お互いに温め合う分が減ります"));
+                    let mut add = None;
+                    for (k, p) in self.thermal.pairs.iter().enumerate() {
+                        let (hot, from, rise) = if p.a_from_b >= p.b_from_a { (&p.a, p.a_from_b, p.rise_a) } else { (&p.b, p.b_from_a, p.rise_b) };
+                        let have = self.board.keep_apart.iter().any(|k| (k.a.contains(&p.a) && k.b.contains(&p.b)) || (k.a.contains(&p.b) && k.b.contains(&p.a)));
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(i18n::trf!("{} と {}: {:.1} mm。{} はもう一方から +{:.1} K (上昇の {:.0} %)", p.a, p.b, p.dist_mm, hot, from, 100.0 * from / rise.max(1e-9)));
+                            if have {
+                                ui.label(egui::RichText::new(i18n::tr("離す要件あり")).small().weak());
+                            } else if ui.small_button(i18n::trf!("{:.0} mm 離す要件に足す", p.suggest_mm)).on_hover_text(i18n::tr("回路図の「設計の要件」に「離す」組を足します (パッドの中心どうしの距離の下限)。自動配置はこの距離を守るように並べ、DRC の要件の点検が近すぎる組を知らせます。距離は、基板が熱を広げる長さからの目安で、もう一方から受ける熱が、知らせる目安の半分になる所です")).clicked() {
+                                add = Some(k);
+                            }
+                        });
                     }
-                    self.thermal_transient_ui(ui);
-                    ui.label(egui::RichText::new(i18n::tr("目安です: 風・まわりの部品・ケースで ±20〜30 % ずれます。部品の本体から空気への熱は、SOT-223 のデータシートの曲線に合わせた割合で入れています")).small().weak());
+                    if let Some(k) = add {
+                        self.suggest_apart(k);
+                    }
                 }
+                self.thermal_transient_ui(ui);
+                self.emf_fold(ui);
+                ui.label(egui::RichText::new(i18n::tr("目安です: 風・まわりの部品・ケースで ±20〜30 % ずれます。部品の本体から空気への熱は、SOT-223 のデータシートの曲線に合わせた割合で入れています")).small().weak());
             }
-        }));
-        if !open {
-            self.thermal.open = false;
-            self.thermal.overlay = false;
         }
     }
 }
@@ -446,10 +427,35 @@ impl BoardEditor {
         });
     }
 
+    /// "基板に重ねる" and the layer it shows.
+    fn heat_overlay_ui(&mut self, ui: &mut egui::Ui) {
+        ui.checkbox(&mut self.thermal.overlay, i18n::tr("基板に重ねる")).on_hover_text(i18n::tr("サーマルカメラのような色で、基板の温度を重ねて描きます"));
+        let Some(Ok(m)) = &self.thermal.result else { return };
+        let names: Vec<String> = m.layers.iter().map(|s| side_name(*s)).collect();
+        egui::ComboBox::from_id_salt("thermal_layer").selected_text(names.get(self.thermal.layer).cloned().unwrap_or_default()).show_ui(ui, |ui| {
+            for (k, n) in names.iter().enumerate() {
+                if ui.selectable_value(&mut self.thermal.layer, k, n).changed() {
+                    self.thermal.texture = None;
+                }
+            }
+        }).response.on_hover_text(i18n::tr("色で見る層"));
+    }
+
+    /// "熱起電力 (µV を測る線)", folded: only a circuit that measures µV asks for it.
+    fn emf_fold(&mut self, ui: &mut egui::Ui) {
+        let board = &self.board;
+        let ThermalView { result: Some(Ok(m)), emf_a: a, emf_b: b, emf_metal: metal, .. } = &mut self.thermal else { return };
+        let chosen = !a.is_empty() || !b.is_empty();
+        egui::CollapsingHeader::new(i18n::tr("熱起電力 (µV を測る線)")).id_salt("thermal_emf").default_open(chosen).show(ui, |ui| emf_ui(ui, board, m, a, b, metal)).header_response.on_hover_text(i18n::tr(EMF_TIP));
+    }
+
     /// "時間の変化": how long, the button, the moment shown on the board, and each part's temperature over time.
     fn thermal_transient_ui(&mut self, ui: &mut egui::Ui) {
-        ui.separator();
-        ui.label(egui::RichText::new(i18n::tr("時間の変化 (電源を入れてから)")).strong()).on_hover_text(i18n::tr("部品の電力を時刻 0 で入れたときに、基板が温まっていく様子です。部品は秒で、基板は分で温まります。銅と FR-4 の熱容量 (重さ × 比熱) と、部品の熱容量 (回路図の「温度の時間変化」の熱容量) で計算します"));
+        let run = self.thermal.transient.is_some() || matches!(self.thermal.result, Some(Err(_)));
+        egui::CollapsingHeader::new(i18n::tr("時間の変化 (電源を入れてから)")).id_salt("thermal_time").default_open(run).show(ui, |ui| self.thermal_time_body(ui)).header_response.on_hover_text(i18n::tr("部品の電力を時刻 0 で入れたときに、基板が温まっていく様子です。部品は秒で、基板は分で温まります。銅と FR-4 の熱容量 (重さ × 比熱) と、部品の熱容量 (回路図の「温度の時間変化」の熱容量) で計算します"));
+    }
+
+    fn thermal_time_body(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             if self.thermal.tran_end <= 0.0 {
                 self.thermal.tran_end = 600.0;
@@ -499,15 +505,14 @@ impl BoardEditor {
     }
 }
 
+/// What "熱起電力" is about.
+const EMF_TIP: &str = "違う金属の接点 (銅とはんだ・部品のリード) に温度差があると、1 K あたり数 µV の電圧が出ます。µV を測る回路 (ミリオームメーターの検出の線・熱電対・精密なブリッジ) では、これが信号に足されます。測る 2 本の線のネットを選ぶと、両方につながった部品ごとに、2 本の側のパッドの温度差と、出る電圧を見積もります";
+
 /// A time for people: "0.5 秒", "40 秒", "3.2 分".
 /// "熱起電力 (µV を測る線)" (N5): pick the two sense nets of a µV measurement; each part on both, the temperature difference of its
 /// pads on the two nets on this map, and the EMF that makes (`pcb_core::thermal_emf`).
 fn emf_ui(ui: &mut egui::Ui, board: &Board, m: &ThermalMap, a: &mut String, b: &mut String, metal: &mut usize) {
     use pcb_core::thermal_emf::{thermal_emf, SEEBECK_PAIRS};
-    ui.separator();
-    ui.label(egui::RichText::new(i18n::tr("熱起電力 (µV を測る線)")).strong()).on_hover_text(i18n::tr(
-        "違う金属の接点 (銅とはんだ・部品のリード) に温度差があると、1 K あたり数 µV の電圧が出ます。µV を測る回路 (ミリオームメーターの検出の線・熱電対・精密なブリッジ) では、これが信号に足されます。測る 2 本の線のネットを選ぶと、両方につながった部品ごとに、2 本の側のパッドの温度差と、出る電圧を見積もります",
-    ));
     let mut nets: Vec<&str> = board.pads.iter().map(|p| p.net.as_str()).filter(|n| !n.is_empty()).collect();
     nets.sort();
     nets.dedup();

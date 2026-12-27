@@ -22,7 +22,7 @@
 - GND のベタやソースの線で囲むと、表面の道がさえぎられて 0 になる (ガード)。
 
 ## 画面・CLI・試験
-- 画面: 基板の「③ 確認する」の「ノイズの地図…」の 3 つ目「汚れの漏れ (表面)」(`app/src/board_editor/noiseview.rs` の `leak_results`、色はオリーブ〜麦わら色 `noise_color` の kind 2)。回路図の漏れの点検の結果の「基板で確かめる」(`LeakUi::to_board`) で基板のタブに移って計算する (`main.rs`)。入力は `SchEditor::leak_board_input`。起動引数 `--leak-map [TSTOP]`。
+- 画面: 基板の「③ 確認する」の「漏れの地図…」(「基板の地図」の窓の「汚れの漏れ」のタブ)(`app/src/board_editor/noiseview.rs` の `leak_results`、色はオリーブ〜麦わら色 `noise_color` の kind 2)。回路図の漏れの点検の結果の「基板で確かめる」(`LeakUi::to_board`) で基板のタブに移って計算する (`main.rs`)。入力は `SchEditor::leak_board_input`。起動引数 `--leak-map [TSTOP]`。
 - CLI: `leak` の答えを覚え (`Session::last_leak`)、`board leakmap [map=file.csv]` (`cli/src/board/leakmap.rs`)。
 - サンプル `gate_leak_board.ccproj` (ゲートを 100 kΩ で下げた `gate_leak` と自動配置・自動配線の基板: G2 7.7 MΩ/□・G1 4.3 MΩ/□ でどちらも水の膜で壊れる、G2 は SW (自分のタブ) が 69 %、G1 は HV が 96 %) と `gate_leak_guard.ccproj` (同じ基板に GND のベタを両面: どちらも届かない)。
 - 試験: `surfleak::tests` (1 mm の隙間で 4 mm 向かい合う銅は 0.12〜0.25 □、隙間 2 倍で電流 1/1.5〜1/2.3、間の GND の線で 1 割未満、浮いたネットはガードにならない)、CLI `board_leakmap_finds_the_dirt_that_breaks_a_gate_and_a_guard_stops_it`、アプリ `noiseview::tests::the_leak_map_of_the_sample_board_shows_the_weak_gates`。

@@ -70,11 +70,16 @@ impl BoardEditor {
         }
         let conn = drc::connectivity(&self.board);
         let thin = net_widths(&self.board, &conn, &CopperSpec::default()).iter().filter(|w| w.too_thin()).count();
-        let bar = crate::widgets::segment_row(ui, &[("ネットの一覧", None)]);
+        let bar = crate::widgets::segment_row(ui, &[("ネットの一覧", None), ("電圧降下を計算", None)]);
         if bar[0].clicked() {
             self.net_table.open = true;
         }
         bar[0].clone().on_hover_text(i18n::tr("全部のネットの、配線の長さ (層ごとも)・遠回りの度合い・ビアの数・線幅・電流と推奨の線幅・ベタ・未配線の数・ネットクラスを、1つの表で見ます。回路図のDC解析・過渡解析から電流を入れることも、足りない配線を推奨幅にすることもできます。見出しのクリックで並べ替え、CSV でコピーもできます"));
+        if bar[1].clicked() {
+            let fp = copper_fingerprint(&self.board);
+            self.ir_drop = Some((fp, pcb_core::irdrop::net_drops(&self.board, &pcb_core::irdrop::IrSpec::default())));
+        }
+        bar[1].clone().on_hover_text(i18n::tr("ネットに入れた電流が流れたとき、電源の入口から各ピンまでの配線 (銅箔・ビア) で何 V 下がるかを求めます (電源と GND の両方に電流を入れると、部品に届く電圧が分かります)。配線を変えたら、もう一度押してください"));
         if thin > 0 {
             ui.colored_label(crate::theme::error(), i18n::trf!("電流に対して細いネット {thin} 本"));
         }
@@ -104,21 +109,8 @@ pub(crate) fn copper_fingerprint(b: &Board) -> f64 {
 }
 
 impl BoardEditor {
-    /// "熱": the board's heat map, the noise map and the thermal vias.
+    /// The thermal vias, when a pad that gets hot has none.
     pub(super) fn panel_heat(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
-            crate::widgets::section_heading(ui, "熱");
-            crate::icons::help(ui, "部品の熱が基板のどこをどれだけ温めるか、スイッチングの電流の磁界がどこまで届くかを調べます。熱の地図は回路図の「自己発熱」の電力から、銅 (ベタ・配線・ビア) が熱を広げ、表と裏の面から空気へ逃げる様子を計算します。部品どうしが近すぎるときの「離す」候補、電源を入れてからの時間の変化も出ます");
-        });
-        let bar = crate::widgets::segment_row(ui, &[("熱の地図…", None), ("ノイズの地図…", None)]);
-        if bar[0].clicked() {
-            self.open_thermal_view();
-        }
-        if bar[1].clicked() {
-            self.open_noise_view();
-        }
-        bar[0].clone().on_hover_text(i18n::tr("回路図の自己発熱の電力から、基板のどこが何 ℃ になるかを計算して、サーマルカメラのような色で重ねます。ベタやビアで熱がどう広がるかが分かります"));
-        bar[1].clone().on_hover_text(i18n::tr("回路図の過渡解析の電流が配線を流れて作る磁界 (スイッチングの雑音) を、基板の上の高さで計算して色で重ねます。電流の輪の大きさ・GND のベタ・ベタの切れ目 (スリット) の効きが分かります"));
         let lacking = self.thermal_lacking();
         if lacking > 0
             && ui
@@ -167,26 +159,15 @@ impl BoardEditor {
 
     /// "電圧降下" part of the width panel: the voltage the copper eats at each net's declared current.
     fn ir_drop_ui(&mut self, ui: &mut egui::Ui) {
-        ui.add_space(crate::theme::SPACE_S);
-        ui.horizontal(|ui| {
-            crate::widgets::section_heading(ui, "配線の電圧降下");
-            crate::icons::help(ui, "電流を入れたネットについて、配線の抵抗による電圧降下を調べます (電源とGNDの両方を調べると、部品に届く電圧が分かります)");
-        });
-        let bar = crate::widgets::segment_row(ui, &[("計算する", None)]);
-        if bar[0].clicked() {
-            let fp = copper_fingerprint(&self.board);
-            self.ir_drop = Some((fp, pcb_core::irdrop::net_drops(&self.board, &pcb_core::irdrop::IrSpec::default())));
-        }
-        bar[0].clone().on_hover_text(i18n::tr("上で入れた電流が流れたとき、電源の入口から各ピンまでの配線 (銅箔・ビア) で何 V 下がるかを求めます。配線を変えたら、もう一度押してください"));
         let fp = copper_fingerprint(&self.board);
         let Some((made_for, nets)) = self.ir_drop.as_ref() else {
             return;
         };
         if (made_for - fp).abs() > 1e-9 {
-            ui.colored_label(crate::theme::warn(), i18n::tr("配線か電流が変わりました。「計算する」で更新してください"));
+            ui.colored_label(crate::theme::warn(), i18n::tr("配線か電流が変わりました。「電圧降下を計算」で更新してください"));
         }
         if nets.is_empty() {
-            ui.small(i18n::tr("電流が入っているネットがありません (上の欄に A を入れてください)"));
+            ui.small(i18n::tr("電流が入っているネットがありません (「ネットの一覧」で A を入れてください)"));
         }
         for nd in nets {
             if let Some(note) = &nd.note {

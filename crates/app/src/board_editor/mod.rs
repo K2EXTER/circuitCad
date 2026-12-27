@@ -742,6 +742,7 @@ mod shoving;
 mod smoothing;
 mod padlead;
 mod livepath;
+pub mod maps;
 mod lengths;
 mod pairs;
 mod repair;

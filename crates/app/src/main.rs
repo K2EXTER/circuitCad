@@ -1195,8 +1195,7 @@ impl App {
         self.board_ed.net_window(ui.ctx());
         self.board_ed.net_table_window(ui.ctx());
         self.board_ed.field_window(ui.ctx());
-        self.board_ed.thermal_window(ui.ctx());
-        self.board_ed.noise_window(ui.ctx());
+        self.board_ed.map_window(ui.ctx());
         self.board_ed.creepage_window(ui.ctx());
         self.board_ed.advice_window(ui.ctx());
         self.board_ed.view3d_window(ui.ctx());

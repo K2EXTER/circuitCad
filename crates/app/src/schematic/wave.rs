@@ -422,7 +422,7 @@ mod tests {
         let ctx = egui::Context::default();
         let order = ["V(N$1)", "V(A)", "V(B)"];
         let mut selected: BTreeSet<String> = ["V(N$1)".to_string()].into();
-        let mut frame = |selected: &mut BTreeSet<String>, events: Vec<egui::Event>| -> Option<String> {
+        let frame = |selected: &mut BTreeSet<String>, events: Vec<egui::Event>| -> Option<String> {
             let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(300.0, 200.0))), events, ..Default::default() };
             let mut f = ctx.run_ui(input, |ui| signal_list(ui, "t", &order, selected));
             f.textures_delta.clear();
@@ -434,7 +434,7 @@ mod tests {
         frame(&mut selected, vec![]);
         frame(&mut selected, vec![egui::Event::PointerMoved(at)]);
         assert_eq!(frame(&mut selected, vec![]).as_deref(), Some("V(A)"), "under the pointer");
-        let mut click = |selected: &mut BTreeSet<String>, b| {
+        let click = |selected: &mut BTreeSet<String>, b| {
             frame(selected, press(b, true));
             frame(selected, press(b, false));
         };

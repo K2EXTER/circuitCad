@@ -31,7 +31,7 @@ impl SchEditor {
                 Ok(pcb_core::surfleak::LeakInput::from_check(r.peaks.clone(), broken, &r.drive_nets, &r.gate_volts))
             }
             Some(Err(e)) => Err(e.clone()),
-            None => Err("回路図の「汚れの漏れの点検」がまだです。回路図の解析の「壊れたとき」から先に実行してください".into()),
+            None => Err("回路図の「汚れの漏れの点検」がまだです。回路図の解析の「故障」から先に実行してください".into()),
         }
     }
 
@@ -91,7 +91,7 @@ impl SchEditor {
             ui.label(egui::RichText::new(i18n::trf!("漏れがなくても {} 件の指摘があります (数えていません)", r.baseline.len())).small().color(crate::theme::warn())).on_hover_text(r.baseline.join("\n"));
         }
         if r.paths.iter().any(|p| p.threshold.is_some())
-            && ui.button(i18n::tr("基板で確かめる")).on_hover_text(i18n::tr("基板の表面を汚れの膜として解き、高い電圧の銅から壊れるゲートへ表面を伝って入る漏れを、どこまで汚れると壊れるかで出します (基板のタブの「ノイズの地図」の「汚れの漏れ」)。ガードの線や離し方の効きが見えます")).clicked()
+            && ui.button(i18n::tr("基板で確かめる")).on_hover_text(i18n::tr("基板の表面を汚れの膜として解き、高い電圧の銅から壊れるゲートへ表面を伝って入る漏れを、どこまで汚れると壊れるかで出します (基板のタブの「漏れの地図」)。ガードの線や離し方の効きが見えます")).clicked()
         {
             self.leak.to_board = true;
         }
