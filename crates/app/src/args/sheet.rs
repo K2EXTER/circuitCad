@@ -182,7 +182,7 @@ fn windows(app: &mut App, a: &Args) {
     }
     // --adc-measures: the table of what the ADCs measure, worked out
     if a.has("--adc-measures") {
-        app.sch.open_adc_measures();
+        app.sch.open_adc_measures(a.val("--adc-measures") == Some("setup"));
     }
     if a.has("--netlist") {
         app.sch.open_netlist();

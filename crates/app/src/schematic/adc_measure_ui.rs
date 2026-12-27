@@ -14,6 +14,8 @@ pub(super) struct AdcMeasureUi {
     pub open: bool,
     results: Vec<(String, Result<MeasureReading, String>)>,
     rev: Option<u64>,
+    /// The tab shown: how each row is wired and set, not what it reads.
+    setup: bool,
 }
 
 const GAINS: [f64; 8] = [1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0, 128.0];
@@ -133,15 +135,18 @@ impl SchEditor {
             .collect();
         let names: std::collections::BTreeMap<String, String> = flat.components.iter().filter_map(|c| Some((c.refdes.clone(), c.custom.as_ref()?.name.clone()))).collect();
         let fresh = self.adc_measure_ui.rev == Some(self.rev);
-        egui::Window::new(i18n::tr("ADC で測る量の表")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(1350.0).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
-            ui.label(egui::RichText::new(i18n::tr("ADC で何をどう測るかを 1 行ずつ書きます (メーターのレンジ、センサーの読み、シャントで測る電流、マルチプレクサのチャンネルなど)。測る物 (2 つのネットの間につなぐ電圧・抵抗・電流か、回路図にある部品の値)・試す値・条件・ADC の入力と利得を入れ、「計算する」で、DC 動作点から ADC の読みと、データシートの雑音を測る量に換算した揺れ・止まって見える桁、部品の公差・温度係数・漏れによる誤差を出します。表は回路図と一緒に保存されます")).small());
+        egui::Window::new(i18n::tr("ADC で測る量の表")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(1200.0).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
+            crate::icons::help_label(ui, "ADC で何をどう測るかを、1 行ずつ書きます", "ADC で何をどう測るかを 1 行ずつ書きます (メーターのレンジ、センサーの読み、シャントで測る電流、マルチプレクサのチャンネルなど)。測る物 (2 つのネットの間につなぐ電圧・抵抗・電流か、回路図にある部品の値)・試す値・条件・ADC の入力と利得を入れ、「計算する」で、DC 動作点から ADC の読みと、データシートの雑音を測る量に換算した揺れ・止まって見える桁、部品の公差・温度係数・漏れによる誤差を出します。表は回路図と一緒に保存されます");
             if parts.is_empty() {
                 ui.colored_label(crate::theme::warn(), i18n::tr("回路図に ADC (モデルに adc_bits のある部品。ADS124S08 など) がありません"));
                 return;
             }
+            // the settings and the readings of a row side by side were wider than the screen: a tab each, with the row's name, kind and value in both
+            crate::widgets::tab_bar(ui, &mut self.adc_measure_ui.setup, &[(true, "つなぎ方", "つなぐ所・条件・ADC の入力・利得・レート"), (false, "結果", "表示の桁・揺れ・誤差・ADC の読み")]);
+            let setup = self.adc_measure_ui.setup;
             let mut remove: Option<usize> = None;
             egui::ScrollArea::both().max_height(420.0).show(ui, |ui| {
-                egui::Grid::new("adc_measure_grid").striped(true).num_columns(15).show(ui, |ui| {
+                egui::Grid::new(("adc_measure_grid", setup)).striped(true).show(ui, |ui| {
                     for (h, tip) in [
                         ("名前", ""),
                         ("測る物", "2 つのネットの間につなぐ電圧・抵抗・電流か、回路図にある部品 (抵抗・電源) の値 (センサー・ブリッジの片側など)"),
@@ -158,6 +163,10 @@ impl SchEditor {
                         ("利得", ""),
                         ("レート", "データレート (SPS)"),
                     ] {
+                        let of_result = ["桁", "揺れ (p-p)", "誤差 (公差 / 温度 / 漏れ)", "読み"].contains(&h);
+                        if !["名前", "測る物", "試す値"].contains(&h) && of_result == setup {
+                            continue;
+                        }
                         let r = ui.strong(i18n::tr(h));
                         if !tip.is_empty() {
                             r.on_hover_text(i18n::tr(tip));
@@ -185,119 +194,122 @@ impl SchEditor {
                         {
                             m.at = v;
                         }
-                        match results.iter().find(|x| x.0 == m.name).map(|x| &x.1).filter(|_| fresh) {
-                            Some(Ok(x)) => {
-                                ui.label(egui::RichText::new(x.digits.map(|d| format!("{d:.1}")).unwrap_or_else(|| "—".into())).strong());
-                                ui.label(x.noise_pp.map(|p| format!("{}{}", sim_core::format_value(p), x.unit)).unwrap_or_else(|| "—".into()));
-                                match &x.errors {
-                                    Some(e) => {
-                                        ui.label(error_cell(e, x.unit)).on_hover_text(error_detail(e, x.unit, m.dtemp));
+                        if !setup {
+                            match results.iter().find(|x| x.0 == m.name).map(|x| &x.1).filter(|_| fresh) {
+                                Some(Ok(x)) => {
+                                    ui.label(egui::RichText::new(x.digits.map(|d| format!("{d:.1}")).unwrap_or_else(|| "—".into())).strong());
+                                    ui.label(x.noise_pp.map(|p| format!("{}{}", sim_core::format_value(p), x.unit)).unwrap_or_else(|| "—".into()));
+                                    match &x.errors {
+                                        Some(e) => {
+                                            ui.label(error_cell(e, x.unit)).on_hover_text(error_detail(e, x.unit, m.dtemp));
+                                        }
+                                        None => {
+                                            ui.label("—");
+                                        }
                                     }
-                                    None => {
-                                        ui.label("—");
+                                    let clipped = x.main.clipped || x.reference.as_ref().is_some_and(|q| q.clipped);
+                                    let text = format!("{}V ({})", sim_core::format_value(x.main.vin), x.main.code);
+                                    if clipped {
+                                        ui.colored_label(crate::theme::warn(), text).on_hover_text(i18n::tr("入力が ±基準電圧 / 利得 を超えて、コードが端に張り付いています"));
+                                    } else if x.slope == 0.0 {
+                                        ui.colored_label(crate::theme::warn(), text).on_hover_text(i18n::tr("測る物を変えても読みが変わりません。つなぐ所・条件・ADC の入力を確かめます"));
+                                    } else {
+                                        ui.label(text);
                                     }
                                 }
-                                let clipped = x.main.clipped || x.reference.as_ref().is_some_and(|q| q.clipped);
-                                let text = format!("{}V ({})", sim_core::format_value(x.main.vin), x.main.code);
-                                if clipped {
-                                    ui.colored_label(crate::theme::warn(), text).on_hover_text(i18n::tr("入力が ±基準電圧 / 利得 を超えて、コードが端に張り付いています"));
-                                } else if x.slope == 0.0 {
-                                    ui.colored_label(crate::theme::warn(), text).on_hover_text(i18n::tr("測る物を変えても読みが変わりません。つなぐ所・条件・ADC の入力を確かめます"));
-                                } else {
-                                    ui.label(text);
+                                Some(Err(e)) => {
+                                    ui.colored_label(crate::theme::error(), "✖").on_hover_text(i18n::tr_dyn(e));
+                                    ui.label("");
+                                    ui.label("");
+                                    ui.label("");
+                                }
+                                None => {
+                                    ui.label("");
+                                    ui.label("");
+                                    ui.label("");
+                                    ui.label("");
                                 }
                             }
-                            Some(Err(e)) => {
-                                ui.colored_label(crate::theme::error(), "✖").on_hover_text(i18n::tr_dyn(e));
-                                ui.label("");
-                                ui.label("");
-                                ui.label("");
-                            }
-                            None => {
-                                ui.label("");
-                                ui.label("");
-                                ui.label("");
-                                ui.label("");
-                            }
-                        }
-                        ui.horizontal(|ui| match &mut m.measured {
-                            Measured::Volts { plus, minus } | Measured::Ohms { plus, minus } | Measured::Amps { plus, minus } => {
-                                for (slot, id) in [(plus, "mp"), (minus, "mm")] {
-                                    egui::ComboBox::from_id_salt((id, k)).width(70.0).selected_text(if slot.is_empty() { "—".to_string() } else { slot.clone() }).show_ui(ui, |ui| {
-                                        for n in &nets {
-                                            ui.selectable_value(slot, n.clone(), n);
+                        } else {
+                            ui.horizontal(|ui| match &mut m.measured {
+                                Measured::Volts { plus, minus } | Measured::Ohms { plus, minus } | Measured::Amps { plus, minus } => {
+                                    for (slot, id) in [(plus, "mp"), (minus, "mm")] {
+                                        egui::ComboBox::from_id_salt((id, k)).width(70.0).selected_text(if slot.is_empty() { "—".to_string() } else { slot.clone() }).show_ui(ui, |ui| {
+                                            for n in &nets {
+                                                ui.selectable_value(slot, n.clone(), n);
+                                            }
+                                        });
+                                    }
+                                }
+                                Measured::Part { part } => {
+                                    egui::ComboBox::from_id_salt(("mpart", k)).width(146.0).selected_text(if part.is_empty() { "—".to_string() } else { part.clone() }).show_ui(ui, |ui| {
+                                        for n in &valued {
+                                            ui.selectable_value(part, n.clone(), n);
                                         }
                                     });
                                 }
-                            }
-                            Measured::Part { part } => {
-                                egui::ComboBox::from_id_salt(("mpart", k)).width(146.0).selected_text(if part.is_empty() { "—".to_string() } else { part.clone() }).show_ui(ui, |ui| {
-                                    for n in &valued {
-                                        ui.selectable_value(part, n.clone(), n);
+                                Measured::Temp { part, r0, b, alpha } => {
+                                    let before = part.clone();
+                                    egui::ComboBox::from_id_salt(("mtemp", k)).width(50.0).selected_text(if part.is_empty() { "—".to_string() } else { part.clone() }).show_ui(ui, |ui| {
+                                        for n in &sensors {
+                                            ui.selectable_value(part, n.clone(), n);
+                                        }
+                                    });
+                                    // an NTC from the library brings its own R25 and B
+                                    if *part != before
+                                        && let Some((r, bb)) = sim_core::adcmeasure::sensor_law(&sch, part)
+                                    {
+                                        (*r0, *b, *alpha) = (r, bb, 0.0);
                                     }
-                                });
-                            }
-                            Measured::Temp { part, r0, b, alpha } => {
-                                let before = part.clone();
-                                egui::ComboBox::from_id_salt(("mtemp", k)).width(50.0).selected_text(if part.is_empty() { "—".to_string() } else { part.clone() }).show_ui(ui, |ui| {
-                                    for n in &sensors {
-                                        ui.selectable_value(part, n.clone(), n);
+                                    let mut r = sim_core::format_value(*r0);
+                                    if ui.add(egui::TextEdit::singleline(&mut r).desired_width(36.0)).on_hover_text(i18n::tr("基準の抵抗: NTC は 25 °C の値 (R25)、白金などの測温抵抗体は 0 °C の値 (Pt100 は 100)")).changed()
+                                        && let Some(v) = sim_core::parse_value(&r)
+                                    {
+                                        *r0 = v;
                                     }
-                                });
-                                // an NTC from the library brings its own R25 and B
-                                if *part != before
-                                    && let Some((r, bb)) = sim_core::adcmeasure::sensor_law(&sch, part)
-                                {
-                                    (*r0, *b, *alpha) = (r, bb, 0.0);
-                                }
-                                let mut r = sim_core::format_value(*r0);
-                                if ui.add(egui::TextEdit::singleline(&mut r).desired_width(36.0)).on_hover_text(i18n::tr("基準の抵抗: NTC は 25 °C の値 (R25)、白金などの測温抵抗体は 0 °C の値 (Pt100 は 100)")).changed()
-                                    && let Some(v) = sim_core::parse_value(&r)
-                                {
-                                    *r0 = v;
-                                }
-                                let mut law = if *alpha != 0.0 { format!("{alpha}") } else { format!("{b}") };
-                                if ui.add(egui::TextEdit::singleline(&mut law).desired_width(44.0)).on_hover_text(i18n::tr("NTC の B 定数 (K。3950 など) か、測温抵抗体の温度係数 (1/K。Pt100 は 0.00385)。1 より小さい数は温度係数として読みます。ライブラリの NTC を選ぶと、そのモデルから入ります")).changed()
-                                    && let Some(v) = sim_core::parse_value(&law)
-                                {
-                                    (*b, *alpha) = if v.abs() < 1.0 { (0.0, v) } else { (v, 0.0) };
-                                }
-                            }
-                        });
-                        let mut cond = m.conditions.join(", ");
-                        let resp = ui.add_sized([110.0, 20.0], egui::TextEdit::singleline(&mut cond));
-                        if resp.changed() {
-                            m.conditions = parse_conditions(&cond);
-                        }
-                        resp.on_hover_text(i18n::trf!("状態を変えられる部品: {}", if switching.is_empty() { "—".to_string() } else { switching.join(", ") }));
-                        for (slot, id) in [(&mut m.pos, "ip"), (&mut m.neg, "in")] {
-                            egui::ComboBox::from_id_salt((id, k)).width(60.0).selected_text(pin_name(slot)).show_ui(ui, |ui| {
-                                for (p, n) in &pins {
-                                    ui.selectable_value(slot, p.clone(), n);
+                                    let mut law = if *alpha != 0.0 { format!("{alpha}") } else { format!("{b}") };
+                                    if ui.add(egui::TextEdit::singleline(&mut law).desired_width(44.0)).on_hover_text(i18n::tr("NTC の B 定数 (K。3950 など) か、測温抵抗体の温度係数 (1/K。Pt100 は 0.00385)。1 より小さい数は温度係数として読みます。ライブラリの NTC を選ぶと、そのモデルから入ります")).changed()
+                                        && let Some(v) = sim_core::parse_value(&law)
+                                    {
+                                        (*b, *alpha) = if v.abs() < 1.0 { (0.0, v) } else { (v, 0.0) };
+                                    }
                                 }
                             });
-                        }
-                        ui.horizontal(|ui| {
-                            for (slot, id) in [(&mut m.ref_pos, "qp"), (&mut m.ref_neg, "qn")] {
-                                egui::ComboBox::from_id_salt((id, k)).width(55.0).selected_text(pin_name(slot)).show_ui(ui, |ui| {
-                                    ui.selectable_value(slot, String::new(), "—");
+                            let mut cond = m.conditions.join(", ");
+                            let resp = ui.add_sized([110.0, 20.0], egui::TextEdit::singleline(&mut cond));
+                            if resp.changed() {
+                                m.conditions = parse_conditions(&cond);
+                            }
+                            resp.on_hover_text(i18n::trf!("状態を変えられる部品: {}", if switching.is_empty() { "—".to_string() } else { switching.join(", ") }));
+                            for (slot, id) in [(&mut m.pos, "ip"), (&mut m.neg, "in")] {
+                                egui::ComboBox::from_id_salt((id, k)).width(60.0).selected_text(pin_name(slot)).show_ui(ui, |ui| {
                                     for (p, n) in &pins {
                                         ui.selectable_value(slot, p.clone(), n);
                                     }
                                 });
                             }
-                        });
-                        egui::ComboBox::from_id_salt(("mg", k)).width(40.0).selected_text(format!("{}", m.gain)).show_ui(ui, |ui| {
-                            for g in GAINS {
-                                ui.selectable_value(&mut m.gain, g, format!("{g}"));
-                            }
-                        });
-                        let rates = sim_core::adcread::noise_rates(names.get(&m.adc).map(String::as_str).unwrap_or(""));
-                        egui::ComboBox::from_id_salt(("mr", k)).width(50.0).selected_text(format!("{}", m.rate)).show_ui(ui, |ui| {
-                            for v in if rates.is_empty() { vec![m.rate] } else { rates } {
-                                ui.selectable_value(&mut m.rate, v, format!("{v}"));
-                            }
-                        });
+                            ui.horizontal(|ui| {
+                                for (slot, id) in [(&mut m.ref_pos, "qp"), (&mut m.ref_neg, "qn")] {
+                                    egui::ComboBox::from_id_salt((id, k)).width(55.0).selected_text(pin_name(slot)).show_ui(ui, |ui| {
+                                        ui.selectable_value(slot, String::new(), "—");
+                                        for (p, n) in &pins {
+                                            ui.selectable_value(slot, p.clone(), n);
+                                        }
+                                    });
+                                }
+                            });
+                            egui::ComboBox::from_id_salt(("mg", k)).width(40.0).selected_text(format!("{}", m.gain)).show_ui(ui, |ui| {
+                                for g in GAINS {
+                                    ui.selectable_value(&mut m.gain, g, format!("{g}"));
+                                }
+                            });
+                            let rates = sim_core::adcread::noise_rates(names.get(&m.adc).map(String::as_str).unwrap_or(""));
+                            egui::ComboBox::from_id_salt(("mr", k)).width(50.0).selected_text(format!("{}", m.rate)).show_ui(ui, |ui| {
+                                for v in if rates.is_empty() { vec![m.rate] } else { rates } {
+                                    ui.selectable_value(&mut m.rate, v, format!("{v}"));
+                                }
+                            });
+                        }
                         if ui.small_button("🗑").on_hover_text(i18n::tr("この行を消します")).clicked() {
                             remove = Some(k);
                         }
@@ -313,6 +325,7 @@ impl SchEditor {
                     && let Some(m) = self.new_adc_measure()
                 {
                     self.sch.adc_measures.push(m);
+                    self.adc_measure_ui.setup = true;
                 }
                 if ui.button(i18n::tr("計算する")).on_hover_text(i18n::tr("行ごとに、条件を入れ、試す値をつないで DC 動作点を 2 回解き (試す値と 0.1 % 多い値)、ADC の読みと揺れを出します。回路図に電源が無ければ、コネクタに来る 5V・3V3 のような名前の線から入れます")).clicked() {
                     run = true;
@@ -345,6 +358,7 @@ impl SchEditor {
         self.adc_measure_ui.open = open;
         if run {
             self.run_adc_measures();
+            self.adc_measure_ui.setup = false;
         }
     }
 
@@ -354,9 +368,10 @@ impl SchEditor {
         self.adc_measure_ui.rev = Some(self.rev);
     }
 
-    /// Open the table worked out (`--adc-measures`).
-    pub fn open_adc_measures(&mut self) {
+    /// Open the table worked out (`--adc-measures`), or at how its rows are wired (`--adc-measures setup`).
+    pub fn open_adc_measures(&mut self, setup: bool) {
         self.adc_measure_ui.open = true;
+        self.adc_measure_ui.setup = setup;
         self.run_adc_measures();
     }
 }

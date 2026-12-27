@@ -59,6 +59,15 @@ impl Step {
     }
 }
 
+/// A predicted voltage to three significant digits, as a meter's reading is compared with it ("306m").
+fn three_digits(v: f64) -> String {
+    if v == 0.0 || !v.is_finite() {
+        return sim_core::format_value(v);
+    }
+    let step = 10f64.powi(v.abs().log10().floor() as i32 - 2);
+    sim_core::format_value((v / step).round() * step)
+}
+
 /// What the tab asks the app to do (it owns the editors and the other windows).
 #[derive(Clone, Debug, PartialEq)]
 pub enum BenchAction {
@@ -274,10 +283,12 @@ impl BenchTab {
                     if ui.selectable_label(picked, name).on_hover_text(i18n::tr("選ぶと、基板の絵の上でこの部品が光ります")).clicked() {
                         self.picked_part = if picked { None } else { Some(f.refdes.clone()) };
                     }
-                    ui.label(&f.value).on_hover_text(&f.footprint);
+                    // (a long value would push the orientation out of the panel)
+                    let value = if f.value.chars().count() > 12 { format!("{}…", f.value.chars().take(11).collect::<String>()) } else { f.value.clone() };
+                    ui.label(value).on_hover_text(format!("{}\n{}", f.value, f.footprint));
                     let mut notes = vec![];
                     if let Some((m, _)) = f.mark {
-                        notes.push(i18n::trf!("向き: {}", i18n::tr(m.label())));
+                        notes.push(i18n::tr(m.label()).to_string());
                     }
                     if f.bottom {
                         notes.push(i18n::tr("裏").to_string());
@@ -309,25 +320,6 @@ impl BenchTab {
 
     fn measure_ui(&mut self, ui: &mut egui::Ui, sch: &mut SchEditor, action: &mut Option<BenchAction>) {
         ui.label(spaced("テスターを DC 電圧のレンジにして、黒い棒を GND (絵では青) に、赤い棒を測る点に当てます。").color(NOTE));
-        ui.horizontal(|ui| {
-            if ui.button(i18n::tr("測る項目を表に入れる")).on_hover_text(i18n::tr("回路図のスペック表に、入力電圧・出力電圧・電流の行を足して、DC 動作点を計算します。回路図に VIN・VOUT という名前があると、自動で選ばれます。測った値は「4. 合否」で書き込みます")).clicked() {
-                sch.add_measure_rows();
-            }
-            if ui.button(i18n::tr("DC 動作点を計算する")).on_hover_text(i18n::tr("いまの回路図で、正常ならそれぞれの点に出る電圧を計算します")).clicked() {
-                sch.analyze_dc();
-            }
-            if ui.button(i18n::tr("時間の記録…")).on_hover_text(i18n::tr("テスターや自作の DMM の長い時間の記録 (CSV) を時刻の軸で見て、ドリフト (1 時間あたり) と温度係数を出し、予測と比べます")).clicked() {
-                sch.open_time_log();
-            }
-        });
-        ui.horizontal(|ui| {
-            if ui.button(i18n::tr("計器の設定…")).on_hover_text(i18n::tr("USB や LAN でつないだ DMM (SCPI の DMM・自作の DMM) から、表の「読む」で値を直接入れる設定")).clicked() {
-                *action = Some(BenchAction::MeterSetup);
-            }
-            if ui.button(i18n::tr("シリアルモニタ…")).on_hover_text(i18n::tr("USB でつないだボードの Serial.print の出力を見て、文字を送ります")).clicked() {
-                *action = Some(BenchAction::Monitor);
-            }
-        });
         let (spec_nets, _) = sch.spec_points();
         if sch.bench_voltages().is_none() && !self.dc_asked {
             self.dc_asked = true;
@@ -346,7 +338,7 @@ impl BenchTab {
                 }
                 let running = self.running.as_ref().map(|(_, r)| r.as_slice()).unwrap_or_default();
                 if !running.is_empty() {
-                    ui.label(spaced("この回路は動き続けるので、時間とともに変わる点は、過渡解析の後半の平均と、変わる幅を出しています。テスターは平均に近い値を示し、数字が揺れることがあります。").color(NOTE));
+                    crate::icons::help_label(ui, "動き続ける回路です。「〜」は電圧の変わる幅", "時間とともに変わる点は、過渡解析の後半の平均と、変わる幅を出しています。テスターは平均に近い値を示し、数字が揺れることがあります。");
                 }
                 // ground is where the black probe goes, not a reading
                 v.retain(|(n, _)| !is_ground(n));
@@ -354,7 +346,7 @@ impl BenchTab {
                 let rank = |n: &str| (if spec_nets.iter().any(|s| s.eq_ignore_ascii_case(n)) { 0 } else if n.starts_with("N$") || n.starts_with("net") { 2 } else { 1 }, n.to_string());
                 v.sort_by_key(|(n, _)| rank(n));
                 let readings = v.iter().filter(|(n, _)| sch.dc_reading(n).is_some()).count();
-                ui.label(spaced("測った値を「実測」に入れると、予測との差と、合っているか (✔ 合う・▲ ずれ・✖ 大きくずれ) が出ます。テスターの不確かさは「4.98 ±0.02」のように書けます。入れた値は回路図と一緒に保存されます。").color(NOTE));
+                crate::icons::help_label(ui, "測った値を「実測」に入れます", "予測との差と、合っているか (✔ 合う・▲ ずれ・✖ 大きくずれ) が出ます。テスターの不確かさは「4.98 ±0.02」のように書けます。入れた値は回路図と一緒に保存されます。");
                 if readings > 0 {
                     let good = v.iter().filter(|(n, p)| {
                         let range = running.iter().find(|(m, ..)| m == n).map(|(_, mean, lo, hi)| (*mean, Some((*lo, *hi))));
@@ -364,7 +356,7 @@ impl BenchTab {
                     ui.label(egui::RichText::new(i18n::trf!("{} 点を測りました。合っているのは {} 点", readings, good.count())).strong());
                 }
                 let mut set: Vec<(String, Option<(f64, f64)>)> = vec![];
-                egui::Grid::new("bench_points").num_columns(5).striped(true).spacing([12.0, 2.0]).show(ui, |ui| {
+                egui::Grid::new("bench_points").num_columns(5).striped(true).spacing([8.0, 2.0]).show(ui, |ui| {
                     ui.label(egui::RichText::new(i18n::tr("ネット")).strong());
                     ui.label(egui::RichText::new(i18n::tr("予測")).strong());
                     ui.label(egui::RichText::new(i18n::tr("実測")).strong()).on_hover_text(i18n::tr("テスターで測った電圧 (V)。4.98 や 4.98 ±0.02 のように"));
@@ -382,8 +374,15 @@ impl BenchTab {
                         }
                         match running.iter().find(|(n, ..)| n == net) {
                             Some((_, mean, lo, hi)) => {
-                                ui.label(i18n::trf!("平均 {}V ({}V 〜 {}V で変わる)", sim_core::format_value(*mean), sim_core::format_value(*lo), sim_core::format_value(*hi)))
-                                    .on_hover_text(i18n::trf!("過渡解析の後半から出した値です。DC 動作点の {}V は、動きが止まった状態の値で、実物では出ません", sim_core::format_value(*volts)));
+                                // on two lines: on one the row was wider than the panel, and the box for the reading was out of sight
+                                ui.vertical(|ui| {
+                                    ui.spacing_mut().item_spacing.y = 0.0;
+                                    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
+                                    ui.label(format!("{}V", three_digits(*mean)));
+                                    ui.small(format!("{}V 〜 {}V", three_digits(*lo), three_digits(*hi)));
+                                })
+                                .response
+                                .on_hover_text(i18n::trf!("平均と、変わる幅です。過渡解析の後半から出しました。DC 動作点の {}V は、動きが止まった状態の値で、実物では出ません", sim_core::format_value(*volts)));
                             }
                             None => {
                                 ui.label(format!("{}V", sim_core::format_value(*volts)));
@@ -395,7 +394,7 @@ impl BenchTab {
                         let text = self.typed.entry(net.clone()).or_insert_with(|| reading.as_ref().map_or(String::new(), |r| crate::bench_io::reading_text(r.volts, Some(r.uncert))));
                         let (edit, read) = ui
                             .horizontal(|ui| {
-                                let e = ui.add(egui::TextEdit::singleline(text).desired_width(120.0).hint_text("—"));
+                                let e = ui.add(egui::TextEdit::singleline(text).desired_width(72.0).hint_text("—"));
                                 let r = ui.small_button(i18n::tr("読む")).on_hover_text(i18n::tr("つないだ計器 (DMM) から値を読んで、ここに入れます。計器は「計器の設定…」で選びます")).clicked();
                                 (e, r)
                             })
@@ -417,7 +416,7 @@ impl BenchTab {
                         match reading.filter(|_| !bad_text) {
                             Some(r) => {
                                 let (diff, agree) = crate::schematic::judge(pred, range, r.volts, r.uncert);
-                                ui.label(format!("{}{}V", if diff >= 0.0 { "+" } else { "" }, sim_core::format_value(diff)));
+                                ui.label(format!("{}{}V", if diff >= 0.0 { "+" } else { "" }, three_digits(diff)));
                                 let (mark, color, tip) = match agree {
                                     crate::schematic::Agree::Good => ("✔", crate::theme::ok(), "予測と合っています (部品の誤差・テスターの誤差の内)"),
                                     crate::schematic::Agree::Off => ("▲", crate::theme::warn(), "少しずれています。測る点・テスターのレンジ・部品の値を確かめましょう"),
@@ -442,12 +441,32 @@ impl BenchTab {
                 }
             }
         }
-        ui.separator();
+        ui.horizontal_wrapped(|ui| {
+            if ui.button(i18n::tr("DC 動作点を計算する")).on_hover_text(i18n::tr("いまの回路図で、正常ならそれぞれの点に出る電圧を計算します")).clicked() {
+                sch.analyze_dc();
+            }
+            if ui.button(i18n::tr("測る項目を表に入れる")).on_hover_text(i18n::tr("回路図のスペック表に、入力電圧・出力電圧・電流の行を足して、DC 動作点を計算します。回路図に VIN・VOUT という名前があると、自動で選ばれます。測った値は「4. 合否」で書き込みます")).clicked() {
+                sch.add_measure_rows();
+            }
+        });
+        // what helps with the measuring, in one place
+        crate::widgets::section_heading(ui, "測る道具");
+        let tools = crate::widgets::segment_row(ui, &[("計器の設定…", None), ("シリアルモニタ…", None)]);
+        if tools[0].clone().on_hover_text(i18n::tr("USB や LAN でつないだ DMM (SCPI の DMM・自作の DMM) から、表の「読む」で値を直接入れる設定")).clicked() {
+            *action = Some(BenchAction::MeterSetup);
+        }
+        if tools[1].clone().on_hover_text(i18n::tr("USB でつないだボードの Serial.print の出力を見て、文字を送ります")).clicked() {
+            *action = Some(BenchAction::Monitor);
+        }
+        let more = crate::widgets::segment_row(ui, &[("時間の記録…", None), ("オシロの波形を重ねる…", None)]);
+        if more[0].clone().on_hover_text(i18n::tr("テスターや自作の DMM の長い時間の記録 (CSV) を時刻の軸で見て、ドリフト (1 時間あたり) と温度係数を出し、予測と比べます")).clicked() {
+            sch.open_time_log();
+        }
+        if more[1].clone().on_hover_text(i18n::tr("オシロで記録した CSV を、回路図の過渡解析の波形に重ねて比べます。予測の波形がある回路図の画面に移ります")).clicked() {
+            *action = Some(BenchAction::ToSchematic("tran"));
+        }
         if ui.button(i18n::tr("学習パスの「組み立てて、性能を測る」…")).on_hover_text(i18n::tr("自分で設計した電源を作って、シミュレーションとの差を調べる、学習パスの手順の窓を開きます")).clicked() {
             *action = Some(BenchAction::MeasureGuide);
-        }
-        if ui.button(i18n::tr("オシロの波形を予測に重ねる (回路図の過渡解析)…")).on_hover_text(i18n::tr("オシロで記録した CSV を、回路図の過渡解析の波形に重ねて比べます。予測の波形がある回路図の画面に移ります")).clicked() {
-            *action = Some(BenchAction::ToSchematic("tran"));
         }
     }
 
@@ -632,6 +651,38 @@ fn repair_ui(ui: &mut egui::Ui, action: &mut Option<BenchAction>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_prediction_has_three_digits() {
+        assert_eq!([0.30568, 2.1349, -0.1, 0.0, 47.83].map(three_digits), ["306m", "2.13", "-100m", "0", "47.8"]);
+    }
+
+    /// The table of the points fits the side panel: the box for the reading was once out of sight, right of a long prediction.
+    #[test]
+    fn the_readings_fit_the_panel() {
+        let p = crate::project::load(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples/mixed_signal.ccproj")).unwrap();
+        let mut sch = SchEditor::default();
+        sch.adopt(p.schematic, None);
+        // a reading far off makes the widest row: the difference and its mark
+        for net in ["AIN", "INV", "QB1"] {
+            sch.set_dc_reading(net, Some((-0.12345, 0.001)));
+        }
+        let mut tab = BenchTab { step: Step::Measure, ..Default::default() };
+        let (ctx, mut used) = (egui::Context::default(), 0.0);
+        for _ in 0..3 {
+            let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0))), ..Default::default() }, |ui| {
+                ui.scope(|ui| {
+                    ui.set_max_width(crate::panel_width());
+                    let mut action = None;
+                    tab.measure_ui(ui, &mut sch, &mut action);
+                    used = ui.min_rect().width();
+                });
+            });
+            out.textures_delta.clear();
+        }
+        assert!(sch.bench_voltages().is_some());
+        assert!(used <= crate::panel_width() + 1.0, "{used} px wide in a panel of {}", crate::panel_width());
+    }
     use crate::{App, Mode};
 
     fn frame(ctx: &egui::Context, app: &mut App) {

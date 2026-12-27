@@ -74,58 +74,41 @@ impl BoardEditor {
         let v = &mut self.view3d;
         // beside the left panel, like the other windows (with no position it opened over the panel)
         egui::Window::new(i18n::tr("3Dで見る")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([900.0, 680.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
+            // four rows, each with what it is about: the way it is looked at, what is drawn, how, and what is looked for
+            let row_name = |ui: &mut egui::Ui, text: &str| {
+                ui.allocate_ui_with_layout(egui::vec2(52.0, ui.spacing().interact_size.y), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    ui.set_min_width(52.0);
+                    ui.label(egui::RichText::new(i18n::tr_dyn(text)).color(crate::learn::NOTE));
+                });
+            };
             ui.horizontal_wrapped(|ui| {
-                if ui.button(i18n::tr("上から")).on_hover_text(i18n::tr("真上から見ます (部品の配置・配線の確認)")).clicked() {
-                    (v.yaw, v.pitch, v.pan) = (0.0, std::f32::consts::FRAC_PI_2, Vec2::ZERO);
-                }
-                if ui.button(i18n::tr("斜め")).on_hover_text(i18n::tr("斜め上から見ます (部品の高さや立体感)")).clicked() {
-                    (v.yaw, v.pitch, v.pan) = (0.0, 0.9, Vec2::ZERO);
-                }
-                if ui.button(i18n::tr("横から")).on_hover_text(i18n::tr("真横から見ます (部品の高さや、ケースに入る高さの確認)")).clicked() {
-                    (v.yaw, v.pitch, v.pan) = (0.0, 0.12, Vec2::ZERO);
-                }
-                if ui.button(i18n::tr("裏から")).on_hover_text(i18n::tr("基板を裏返して真下から見ます (裏面の部品と配線)")).clicked() {
-                    (v.yaw, v.pitch, v.pan) = (0.0, -std::f32::consts::FRAC_PI_2, Vec2::ZERO);
-                }
-                ui.separator();
-                ui.checkbox(&mut v.show_parts, i18n::tr("部品")).on_hover_text(i18n::tr("部品の本体を表示します。形と高さはフットプリントからの目安です"));
-                ui.checkbox(&mut v.show_names, i18n::tr_ctx("3D", "部品名")).on_hover_text(i18n::tr("部品番号 (R1 など) を表示します"));
-                if ui.checkbox(&mut v.mask, i18n::tr("ソルダーレジスト")).on_hover_text(i18n::tr("基板の緑色の保護膜。オフにすると、銅箔の配線がそのまま見えます")).changed() {
-                    retex = true;
-                }
-                if ui.checkbox(&mut v.silk, i18n::tr("シルク")).on_hover_text(i18n::tr("白い印刷 (部品の枠や文字)")).changed() {
-                    retex = true;
-                }
-                ui.checkbox(&mut v.check_height, i18n::tr("ケース高さ")).on_hover_text(i18n::tr("ケースに入る高さを調べます。基板の面からこの高さを超える部品は赤くなり、高さの上限が橙の枠で見えます。0 にした面は調べません"));
-                if v.check_height {
-                    ui.add(egui::DragValue::new(&mut v.limit_top).range(0.0..=200.0).speed(0.1).prefix(i18n::tr("表 ")).suffix(" mm")).on_hover_text(i18n::tr("表側の、基板の面からケースまでの高さ (部品に使える高さ)"));
-                    ui.add(egui::DragValue::new(&mut v.limit_bottom).range(0.0..=200.0).speed(0.1).prefix(i18n::tr("裏 ")).suffix(" mm")).on_hover_text(i18n::tr("裏側の、基板の面からケースまでの高さ"));
-                    ui.add(egui::DragValue::new(&mut v.case_w).range(0.0..=500.0).speed(0.5).prefix(i18n::tr("内寸 幅 ")).suffix(" mm")).on_hover_text(i18n::tr("ケースの内側の幅。基板が入るかを調べます (縁との隙間は 0.5 mm を見込みます)。0 にすると調べません。青い枠がケースの内側です"));
-                    ui.add(egui::DragValue::new(&mut v.case_d).range(0.0..=500.0).speed(0.5).prefix(i18n::tr("奥行 ")).suffix(" mm")).on_hover_text(i18n::tr("ケースの内側の奥行 (幅と合わせて、基板の底面が入るかを調べます)"));
-                    if v.case_w > 0.0 && v.case_d > 0.0 {
-                        toward_ui(ui, &mut v.case_toward);
+                row_name(ui, "向き");
+                const FLAT: f32 = std::f32::consts::FRAC_PI_2;
+                for (name, pitch, tip) in [
+                    ("上から", FLAT, "真上から見ます (部品の配置・配線の確認)"),
+                    ("斜め", 0.9, "斜め上から見ます (部品の高さや立体感)"),
+                    ("横から", 0.12, "真横から見ます (部品の高さや、ケースに入る高さの確認)"),
+                    ("裏から", -FLAT, "基板を裏返して真下から見ます (裏面の部品と配線)"),
+                ] {
+                    if ui.button(i18n::tr(name)).on_hover_text(i18n::tr(tip)).clicked() {
+                        (v.yaw, v.pitch, v.pan) = (0.0, pitch, Vec2::ZERO);
                     }
-                }
-                ui.checkbox(&mut v.heat_on, i18n::tr("温度の色")).on_hover_text(i18n::tr("部品を温度の色で塗ります (サーマルカメラのような見え方)。温度は回路図の「自己発熱」の計算の結果で、電力 × 熱抵抗から出した目安です。基板の「熱の地図」を計算してあれば、基板の表と裏もその温度で塗り、部品はその地図の温度になります (時間の変化の時刻を選んでいれば、その時刻)。青いほど周囲の温度に近く、黄色・白いほど熱い所です。白の見た目 (GPU) と合わせると見やすくなります"));
-                ui.checkbox(&mut v.spin, i18n::tr("自動回転")).on_hover_text(i18n::tr("ゆっくり回して、いろいろな向きから見せます"));
-                if gpu::ready() {
-                    ui.checkbox(&mut v.use_gpu, i18n::tr("GPU で描く")).on_hover_text(i18n::tr("グラフィックス (GPU) で描きます。部品の形が細かくても軽く回せます。表示がおかしいときは外すと、これまでの描き方 (CPU) に戻ります"));
-                    if v.use_gpu {
-                        ui.selectable_value(&mut v.look, gpu::Look::Color, i18n::tr("色")).on_hover_text(i18n::tr("基板の絵と部品の色で描きます"));
-                        ui.selectable_value(&mut v.look, gpu::Look::Clay, i18n::tr("白")).on_hover_text(i18n::tr("基板も部品も白で描きます。形と凹凸が見やすく、熱の色を重ねるときの土台になります (ケースの高さを超えた部品の赤と、ネットの強調は残ります)"));
-                        ui.checkbox(&mut v.ao, i18n::tr("陰 (AO)")).on_hover_text(i18n::tr("面と面が寄り合う所・部品の根元・凹んだ所を暗くします (アンビエントオクルージョン)。立体の重なりが分かりやすくなります"));
-                    }
-                }
-                if ui.button(i18n::tr("更新")).on_hover_text(i18n::tr("基板エディタで変更した内容を反映します")).clicked() {
-                    stale = true;
                 }
                 if crate::widgets::unless(ui, (!selected.is_some()).then_some("部品を選ぶと、そこへ寄れます"), egui::Button::new(i18n::tr("選択部品へ寄る"))).on_hover_text(i18n::tr("基板エディタで選んでいる部品に近づきます。裏面の部品なら基板を裏返して見ます。ダブルクリックでも、部品の上なら寄れます")).clicked() {
                     v.focus = selected;
                 }
-                if ui.button(i18n::tr("PNG保存")).on_hover_text(i18n::tr("いま見えている向きの絵を画像ファイルに保存します (発注前の確認や、人に見せるときに)")).clicked() {
-                    save_png = true;
+                ui.checkbox(&mut v.spin, i18n::tr("自動回転")).on_hover_text(i18n::tr("ゆっくり回して、いろいろな向きから見せます"));
+                ui.separator();
+                if ui.button(i18n::tr("更新")).on_hover_text(i18n::tr("基板エディタで変更した内容を反映します")).clicked() {
+                    stale = true;
                 }
-                ui.menu_button(i18n::tr("SolidCraft"), |ui| {
+                ui.menu_button(i18n::tr("保存・渡す"), |ui| {
+                    if ui.button(i18n::tr("PNG保存")).on_hover_text(i18n::tr("いま見えている向きの絵を画像ファイルに保存します (発注前の確認や、人に見せるときに)")).clicked() {
+                        save_png = true;
+                        ui.close();
+                    }
+                    ui.separator();
+                    ui.label(egui::RichText::new(i18n::tr("SolidCraft (別のアプリ) が入っていれば使えます")).small());
                     if ui.button(i18n::tr("SolidCraft で開く")).on_hover_text(i18n::tr("基板・部品・銅・シルクを STEP にして、SolidCraft のアプリで開きます。寸法を測る・断面を見る・ケースの設計を続ける、などができます")).clicked() {
                         sc_action = Some(false);
                         ui.close();
@@ -134,7 +117,21 @@ impl BoardEditor {
                         sc_action = Some(true);
                         ui.close();
                     }
-                }).response.on_hover_text(i18n::tr("SolidCraft (別のアプリ) が入っていれば使えます"));
+                }).response.on_hover_text(i18n::tr("いまの絵を PNG に保存する・SolidCraft で開く"));
+                if ui.small_button(i18n::tr("操作")).on_hover_text(i18n::tr("回す・動かす・拡大の操作を開きます")).clicked() {
+                    want_help = true;
+                }
+            });
+            ui.horizontal_wrapped(|ui| {
+                row_name(ui, "出す物");
+                ui.checkbox(&mut v.show_parts, i18n::tr("部品")).on_hover_text(i18n::tr("部品の本体を表示します。形と高さはフットプリントからの目安です"));
+                ui.checkbox(&mut v.show_names, i18n::tr_ctx("3D", "部品名")).on_hover_text(i18n::tr("部品番号 (R1 など) を表示します"));
+                if ui.checkbox(&mut v.mask, i18n::tr("ソルダーレジスト")).on_hover_text(i18n::tr("基板の緑色の保護膜。オフにすると、銅箔の配線がそのまま見えます")).changed() {
+                    retex = true;
+                }
+                if ui.checkbox(&mut v.silk, i18n::tr("シルク")).on_hover_text(i18n::tr("白い印刷 (部品の枠や文字)")).changed() {
+                    retex = true;
+                }
                 if let Some(sc) = &v.scene {
                     let shown = v.net.clone().unwrap_or_else(|| "なし".into());
                     egui::ComboBox::from_id_salt("view3d_net").selected_text(i18n::trf!("ネット強調: {shown}")).show_ui(ui, |ui| {
@@ -148,10 +145,36 @@ impl BoardEditor {
                         }
                     }).response.on_hover_text(i18n::tr("選んだネットの銅 (配線・パッド・ビア) を桃色に光らせます。基板エディタで配線やパッドを選んでも、そのネットが光ります"));
                 }
-                if ui.small_button(i18n::tr("操作")).on_hover_text(i18n::tr("回す・動かす・拡大の操作を開きます")).clicked() {
-                    want_help = true;
-                }
             });
+            if gpu::ready() {
+                ui.horizontal_wrapped(|ui| {
+                    row_name(ui, "描き方");
+                    if v.use_gpu {
+                        ui.selectable_value(&mut v.look, gpu::Look::Color, i18n::tr("色")).on_hover_text(i18n::tr("基板の絵と部品の色で描きます"));
+                        ui.selectable_value(&mut v.look, gpu::Look::Clay, i18n::tr("白")).on_hover_text(i18n::tr("基板も部品も白で描きます。形と凹凸が見やすく、熱の色を重ねるときの土台になります (ケースの高さを超えた部品の赤と、ネットの強調は残ります)"));
+                        ui.checkbox(&mut v.ao, i18n::tr("陰 (AO)")).on_hover_text(i18n::tr("面と面が寄り合う所・部品の根元・凹んだ所を暗くします (アンビエントオクルージョン)。立体の重なりが分かりやすくなります"));
+                        ui.separator();
+                    }
+                    ui.checkbox(&mut v.use_gpu, i18n::tr("GPU で描く")).on_hover_text(i18n::tr("グラフィックス (GPU) で描きます。部品の形が細かくても軽く回せます。表示がおかしいときは外すと、これまでの描き方 (CPU) に戻ります"));
+                });
+            }
+            ui.horizontal_wrapped(|ui| {
+                row_name(ui, "調べる");
+                ui.checkbox(&mut v.heat_on, i18n::tr("温度の色")).on_hover_text(i18n::tr("部品を温度の色で塗ります (サーマルカメラのような見え方)。温度は回路図の「自己発熱」の計算の結果で、電力 × 熱抵抗から出した目安です。基板の「熱の地図」を計算してあれば、基板の表と裏もその温度で塗り、部品はその地図の温度になります (時間の変化の時刻を選んでいれば、その時刻)。青いほど周囲の温度に近く、黄色・白いほど熱い所です。白の見た目 (GPU) と合わせると見やすくなります"));
+                ui.checkbox(&mut v.check_height, i18n::tr("ケース")).on_hover_text(i18n::tr("ケースに入る高さと底面を調べます。基板の面からこの高さを超える部品は赤くなり、高さの上限が橙の枠で見えます。0 にした面は調べません。設計したケースの STEP を読んで、ぶつかる所を調べることもできます"));
+            });
+            if v.check_height {
+                ui.horizontal_wrapped(|ui| {
+                    row_name(ui, "");
+                    ui.add(egui::DragValue::new(&mut v.limit_top).range(0.0..=200.0).speed(0.1).prefix(i18n::tr("高さ 表 ")).suffix(" mm")).on_hover_text(i18n::tr("表側の、基板の面からケースまでの高さ (部品に使える高さ)"));
+                    ui.add(egui::DragValue::new(&mut v.limit_bottom).range(0.0..=200.0).speed(0.1).prefix(i18n::tr("裏 ")).suffix(" mm")).on_hover_text(i18n::tr("裏側の、基板の面からケースまでの高さ"));
+                    ui.add(egui::DragValue::new(&mut v.case_w).range(0.0..=500.0).speed(0.5).prefix(i18n::tr("内寸 幅 ")).suffix(" mm")).on_hover_text(i18n::tr("ケースの内側の幅。基板が入るかを調べます (縁との隙間は 0.5 mm を見込みます)。0 にすると調べません。青い枠がケースの内側です"));
+                    ui.add(egui::DragValue::new(&mut v.case_d).range(0.0..=500.0).speed(0.5).prefix(i18n::tr("奥行 ")).suffix(" mm")).on_hover_text(i18n::tr("ケースの内側の奥行 (幅と合わせて、基板の底面が入るかを調べます)"));
+                    if v.case_w > 0.0 && v.case_d > 0.0 {
+                        toward_ui(ui, &mut v.case_toward);
+                    }
+                });
+            }
             // (the rotate / pan / zoom operations are in the guide)
             if let Some(e) = &v.error {
                 ui.colored_label(crate::theme::error(), e);
@@ -269,34 +292,36 @@ impl BoardEditor {
                 }
             }
             // the case read from its STEP: read / move / turn / take away, and what it runs into
-            ui.horizontal_wrapped(|ui| {
-                if ui.small_button(i18n::tr("ケースの STEP を読む…")).on_hover_text(i18n::tr("ケースを設計した CAD の STEP を読み、基板のまわりに置きます (箱の真ん中を基板の真ん中に、底を基板の 5 mm 下に)。ケースは鋭い辺の線 (水色) で描き、ぶつかる部品は赤くなります。位置は下の数字で合わせます")).clicked()
-                    && let Some(path) = rfd::FileDialog::new().add_filter("STEP", &["step", "stp", "STEP", "STP"]).pick_file()
-                {
-                    let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-                    match std::fs::read(&path).map_err(|e| e.to_string()).and_then(|b| pcb_core::case_model::CaseModel::from_step(&b, &name, &self.board)) {
-                        Ok(c) => case_change = Some(Some(c)),
-                        Err(e) => self.status = i18n::trf!("ケースの STEP を読めません: {e}"),
+            if v.check_height || self.board.case3d.is_some() {
+                ui.horizontal_wrapped(|ui| {
+                    if ui.small_button(i18n::tr("ケースの STEP を読む…")).on_hover_text(i18n::tr("ケースを設計した CAD の STEP を読み、基板のまわりに置きます (箱の真ん中を基板の真ん中に、底を基板の 5 mm 下に)。ケースは鋭い辺の線 (水色) で描き、ぶつかる部品は赤くなります。位置は下の数字で合わせます")).clicked()
+                        && let Some(path) = rfd::FileDialog::new().add_filter("STEP", &["step", "stp", "STEP", "STP"]).pick_file()
+                    {
+                        let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+                        match std::fs::read(&path).map_err(|e| e.to_string()).and_then(|b| pcb_core::case_model::CaseModel::from_step(&b, &name, &self.board)) {
+                            Ok(c) => case_change = Some(Some(c)),
+                            Err(e) => self.status = i18n::trf!("ケースの STEP を読めません: {e}"),
+                        }
                     }
-                }
-                if let Some(c) = self.board.case3d.clone() {
-                    let s = c.size();
-                    ui.small(i18n::trf!("{} ({:.1} × {:.1} × {:.1} mm)", c.file, s[0], s[1], s[2]));
-                    let mut moved = c.clone();
-                    for (k, label) in [(0, "x "), (1, "y "), (2, "z ")] {
-                        ui.add(egui::DragValue::new(&mut moved.offset[k]).speed(0.1).prefix(label).suffix(" mm")).on_hover_text(i18n::tr("ケースの位置 (ケースの STEP の原点を、基板の座標のどこに置くか)。z は基板の裏の面が 0 です"));
+                    if let Some(c) = self.board.case3d.clone() {
+                        let s = c.size();
+                        ui.small(i18n::trf!("{} ({:.1} × {:.1} × {:.1} mm)", c.file, s[0], s[1], s[2]));
+                        let mut moved = c.clone();
+                        for (k, label) in [(0, "x "), (1, "y "), (2, "z ")] {
+                            ui.add(egui::DragValue::new(&mut moved.offset[k]).speed(0.1).prefix(label).suffix(" mm")).on_hover_text(i18n::tr("ケースの位置 (ケースの STEP の原点を、基板の座標のどこに置くか)。z は基板の裏の面が 0 です"));
+                        }
+                        if ui.small_button(i18n::tr("90° 回す")).on_hover_text(i18n::tr("ケースを上から見て左回りに 90° 回します")).clicked() {
+                            moved.rot = (moved.rot + 1) % 4;
+                        }
+                        if moved != c {
+                            case_change = Some(Some(moved));
+                        }
+                        if ui.small_button(i18n::tr("外す")).on_hover_text(i18n::tr("読んだケースを基板から外します")).clicked() {
+                            case_change = Some(None);
+                        }
                     }
-                    if ui.small_button(i18n::tr("90° 回す")).on_hover_text(i18n::tr("ケースを上から見て左回りに 90° 回します")).clicked() {
-                        moved.rot = (moved.rot + 1) % 4;
-                    }
-                    if moved != c {
-                        case_change = Some(Some(moved));
-                    }
-                    if ui.small_button(i18n::tr("外す")).on_hover_text(i18n::tr("読んだケースを基板から外します")).clicked() {
-                        case_change = Some(None);
-                    }
-                }
-            });
+                });
+            }
             if self.board.case3d.is_some() {
                 let names: Vec<&str> = scene.case_hits.iter().enumerate().filter(|(_, h)| **h).filter_map(|(i, _)| self.board.parts.get(i).map(|p| p.refdes.as_str())).collect();
                 if names.is_empty() && !scene.case_board_hit {
@@ -414,7 +439,7 @@ impl BoardEditor {
             }
             if !v.touched {
                 // what to do with the picture, until the first time it is turned or zoomed
-                let lines = ["ドラッグ: 回す  /  右ドラッグ: 動かす  /  ホイール: 拡大・縮小  /  ダブルクリック: 元の向きに戻す", "上の「ケース高さ」を入れると、ケースに入らない高さの部品が赤くなります"];
+                let lines = ["ドラッグ: 回す  /  右ドラッグ: 動かす  /  ホイール: 拡大・縮小  /  ダブルクリック: 元の向きに戻す", "上の「ケース」を入れると、ケースに入らない高さの部品が赤くなります"];
                 let font = crate::theme::canvas_font(&painter, 13.0);
                 let mut y = resp.rect.bottom() - 10.0;
                 for line in lines.iter().rev() {

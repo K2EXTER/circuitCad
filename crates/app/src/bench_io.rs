@@ -555,7 +555,7 @@ impl BenchIo {
 
     /// The setup of the meter: where, what to ask, which number; "試しに読む".
     pub fn meter_ui(&mut self, ui: &mut egui::Ui) {
-        ui.label(egui::RichText::new(i18n::tr("DMM などの計器から値を読み、実機のタブの「実測」に入れます。読むだけで、レンジやモードは計器の側で合わせてください")).small().color(crate::learn::NOTE));
+        crate::icons::help_label(ui, "計器の値を、実機のタブの「実測」に入れます", "DMM などの計器から値を読み、実機のタブの「実測」に入れます。読むだけで、レンジやモードは計器の側で合わせてください");
         egui::Grid::new("meter_grid").num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
             ui.label(i18n::tr("計器"));
             egui::ComboBox::from_id_salt("meter_preset").selected_text(i18n::tr("ひな形を選ぶ")).width(240.0).show_ui(ui, |ui| {

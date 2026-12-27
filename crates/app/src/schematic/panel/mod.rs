@@ -582,7 +582,7 @@ impl SchEditor {
     /// Opens a check of the guide: its analysis section, or its window.
     pub fn open_check(&mut self, key: &str) {
         match key {
-            "adcmeasure" => self.open_adc_measures(),
+            "adcmeasure" => self.open_adc_measures(self.sch.adc_measures.is_empty()),
             "live_logic" => self.start_live_logic(),
             "timelog" => self.open_time_log(),
             k => {

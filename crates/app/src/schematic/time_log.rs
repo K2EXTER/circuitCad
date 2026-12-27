@@ -105,7 +105,7 @@ impl SchEditor {
         let mut remove = false;
         let predicted: Vec<(String, f64)> = self.bench_voltages().unwrap_or_default();
         egui::Window::new(i18n::tr("時間の記録 (ドリフト・温度)")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([760.0, 560.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
-            ui.label(egui::RichText::new(i18n::tr("テスターや自作の DMM の、長い時間の記録 (CSV) を、時刻の軸で見ます。1 行に時刻 (10:00:01・2026-11-21T10:00:01・秒) と値を並べた記録を読み、見出しの行の名前で列を選びます。列ごとの平均・揺れ・1 時間あたりのドリフト・温度の列に対する温度係数を出し、ネットを選ぶと DC 動作点の予測と比べます")).small());
+            crate::icons::help_label(ui, "長い時間の記録 (CSV) から、ドリフトと温度係数を出します", "テスターや自作の DMM の、長い時間の記録 (CSV) を、時刻の軸で見ます。1 行に時刻 (10:00:01・2026-11-21T10:00:01・秒) と値を並べた記録を読み、見出しの行の名前で列を選びます。列ごとの平均・揺れ・1 時間あたりのドリフト・温度の列に対する温度係数を出し、ネットを選ぶと DC 動作点の予測と比べます");
             ui.horizontal(|ui| {
                 if ui.button(i18n::tr("CSV を読み込む…")).on_hover_text(i18n::tr("記録のファイル (CSV・TXT) を選んで読み込みます")).clicked()
                     && let Some(p) = rfd::FileDialog::new().add_filter("CSV", &["csv", "txt", "log"]).pick_file()

@@ -114,7 +114,7 @@ impl BoardEditor {
             if !has_currents {
                 ui.small(i18n::tr("電流はまだ入っていません。上の「DC解析の電流を入れる」か、電流の欄に打つと、その電流に要る線幅 (推奨) が出ます"));
             }
-            egui::ScrollArea::both().max_height(460.0).show(ui, |ui| {
+            egui::ScrollArea::both().max_height(560.0).min_scrolled_height(560.0).show(ui, |ui| {
                 egui::Grid::new("net_table").striped(true).spacing([12.0, 3.0]).show(ui, |ui| {
                     let cols: [(&str, SortBy, &str); 4] = [
                         ("ネット", SortBy::Name, "ネットの名前 (回路図のネット名)"),
