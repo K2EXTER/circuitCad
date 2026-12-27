@@ -376,8 +376,10 @@ mod tests {
         c.elements.push(dc("VH", half, 0.5));
         c.elements.push(Element::Vcvs { name: "EE".into(), p: ea, n: half, cp: reference, cn: fb, gain: 2.0 });
         c.elements.push(Element::Vcvs { name: "EG".into(), p: gate, n: 0, cp: ea, cn: ramp, gain: 1.0 });
-        c.elements.push(Element::Switch { name: "S1".into(), a: vin, b: sw, cp: gate, cn: 0, model: crate::circuit::SwitchModel { ron: 0.01, roff: 1e4, vt: 0.0, vw: 0.02 } });
-        c.elements.push(Element::Switch { name: "S2".into(), a: sw, b: 0, cp: 0, cn: gate, model: crate::circuit::SwitchModel { ron: 0.01, roff: 1e4, vt: 0.0, vw: 0.02 } });
+        // half way over the switches are sqrt(ron roff) = 1 ohm: with a larger roff that resistance, met in every edge, damps the
+        // filter's peak, which the averaged model does not have (8 % off there instead of 3 %)
+        c.elements.push(Element::Switch { name: "S1".into(), a: vin, b: sw, cp: gate, cn: 0, model: crate::circuit::SwitchModel { ron: 0.01, roff: 100.0, vt: 0.0, vw: 0.02 } });
+        c.elements.push(Element::Switch { name: "S2".into(), a: sw, b: 0, cp: 0, cn: gate, model: crate::circuit::SwitchModel { ron: 0.01, roff: 100.0, vt: 0.0, vw: 0.02 } });
         c.elements.push(Element::Resistor { name: "RD".into(), a: sw, b: l, r: 0.09 });
         c.elements.push(Element::Inductor { name: "L1".into(), a: l, b: out, l: 47e-6 });
         let cap = c.node("CX");
