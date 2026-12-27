@@ -196,6 +196,7 @@ impl SchEditor {
             if crate::widgets::close_x(ui, "根軌跡の表示") {
                 close = true;
             }
+            plot::help_button(ui);
         });
         match outcome {
             Err(msgs) => {

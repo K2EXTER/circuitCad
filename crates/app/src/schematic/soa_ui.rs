@@ -147,6 +147,7 @@ impl SchEditor {
             if crate::widgets::close_x(ui, "安全動作領域の図") {
                 close = true;
             }
+            plot::help_button(ui);
             ui.label(egui::RichText::new(i18n::trf!("使った割合 {:.0} %", 100.0 * p.used())).color(level_color(p.level())));
             if p.dc_from_power {
                 ui.small(i18n::tr("DC の線は定格の電力から")).on_hover_text(i18n::tr("データシートの図に DC の線が無いので、いちばん長いパルスの線を、定格の電力まで下げて使っています"));

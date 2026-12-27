@@ -188,6 +188,7 @@ impl SchEditor {
             if crate::widgets::close_x(ui, "パラメータスイープの表示") {
                 close = true;
             }
+            plot::help_button(ui);
             ui.small(if *ac { i18n::tr("縦軸: ゲイン (dB)。線の色は下の凡例のとおり") } else { i18n::tr("縦軸: 電圧。線の色は下の凡例のとおり") });
         });
         match outcome {

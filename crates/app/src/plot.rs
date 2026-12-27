@@ -78,6 +78,20 @@ fn range_boxes(ui: &mut egui::Ui, text: &mut [String; 2], cur: (f64, f64), unit:
     out
 }
 
+/// "操作" in the title row of every graph: how to zoom, move and measure, in the hover, and a click opens the guide on it. The
+/// graph's panel reads the click with `help_asked` (its own state is borrowed while the title row is drawn).
+pub fn help_button(ui: &mut egui::Ui) {
+    let tip = "ホイール = 拡大・縮小、ドラッグ = 移動、ダブルクリック = 全体、クリック = 測定カーソル。\n押すと、操作ガイドの波形の所を開きます";
+    if ui.small_button(i18n::tr("操作")).on_hover_text(i18n::tr(tip)).clicked() {
+        ui.data_mut(|d| d.insert_temp(egui::Id::new("plot_help_asked"), true));
+    }
+}
+
+/// Whether `help_button` was clicked since the last call.
+pub fn help_asked(ui: &egui::Ui) -> bool {
+    ui.data_mut(|d| d.remove_temp::<bool>(egui::Id::new("plot_help_asked"))).unwrap_or(false)
+}
+
 /// The visible range as one small button ("範囲: 0〜2m s"), which opens `scale_bar` in a popup: the range is usually set with the
 /// wheel and drags, so the boxes need not take a line of the panel.
 pub fn range_button(ui: &mut egui::Ui, st: &mut PlotState, x_unit: &str, groups: &[(usize, &str)]) {

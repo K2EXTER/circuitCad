@@ -323,10 +323,11 @@ impl SchEditor {
             if crate::widgets::close_x(ui, "検証プランの波形") {
                 close = true;
             }
+            plot::help_button(ui);
             for (k, x) in r.runs.iter().enumerate().filter(|(_, x)| wave_of(x, t).is_some()) {
                 ui.label(egui::RichText::new(i18n::trf!("■ 入力 {}", eng(x.vin, "V"))).color(plot::series(k)));
             }
-            ui.small(i18n::tr("時間 0 = 変わった瞬間。ホイールで拡大、クリックで測定カーソル"));
+            ui.small(i18n::tr("時間 0 = 変わった瞬間"));
         });
         let names: Vec<String> = r.runs.iter().map(|x| i18n::trf!("入力 {}", eng(x.vin, "V"))).collect();
         let traces: Vec<Trace> = r.runs.iter().zip(&names).enumerate().filter_map(|(k, (x, n))| wave_of(x, t).map(|m| Trace { name: n, color: plot::series(k), t: &m.wave.t, v: &m.wave.v, dots: false })).collect();

@@ -307,7 +307,8 @@ impl SchEditor {
             if crate::widgets::close_x(ui, "故障の比較") {
                 close = true;
             }
-            ui.small(i18n::tr("白い線 = 正常な回路 / 色つきの線 = 部品を壊した回路。クリックで測定カーソル"));
+            plot::help_button(ui);
+            ui.small(i18n::tr("白い線 = 正常な回路 / 色つきの線 = 部品を壊した回路"));
         });
         match report {
             Err(msgs) => {
@@ -323,6 +324,7 @@ impl SchEditor {
                 ui.horizontal_top(|ui| {
                     ui.vertical(|ui| {
                         ui.set_width(300.0);
+                        egui::ScrollArea::vertical().id_salt("fault_left").auto_shrink([false, false]).show(ui, |ui| {
                         for (k, l) in lines.iter().enumerate() {
                             if k == 0 {
                                 ui.strong(l);
@@ -333,6 +335,7 @@ impl SchEditor {
                         if let Some(w) = window {
                             ui.small(i18n::trf!("測った範囲: {} 〜 {}", eng(w.0, "s"), eng(w.1, "s")));
                         }
+                        });
                     });
                     let (rect, _) = ui.allocate_exact_size(ui.available_size(), Sense::hover());
                     match r {

@@ -182,6 +182,7 @@ impl SchEditor {
             if crate::widgets::close_x(ui, "ノイズ解析の表示") {
                 close = true;
             }
+            plot::help_button(ui);
         });
         let mut from_lf = false;
         let NoiseView { outcome, selected, plot: st, .. } = view;

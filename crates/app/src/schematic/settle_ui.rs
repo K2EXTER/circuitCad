@@ -385,12 +385,13 @@ impl SchEditor {
             if crate::widgets::close_x(ui, "効率の曲線") {
                 close = true;
             }
+            plot::help_button(ui);
             for (k, c) in r.curves.iter().enumerate() {
                 if let Some(v) = c.vin {
                     ui.label(egui::RichText::new(format!("■ {}", eng(v, "V"))).color(plot::series(k))).on_hover_text(i18n::tr("この色が、この入力の電圧の曲線です"));
                 }
             }
-            ui.small(i18n::tr("横 = 負荷の電流 / 縦 = 効率 (%)。ホイールで拡大、クリックで測定カーソル"));
+            ui.small(i18n::tr("横 = 負荷の電流 / 縦 = 効率 (%)"));
         });
         let owned: Vec<(String, Vec<f64>, Vec<f64>)> = r
             .curves

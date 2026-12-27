@@ -117,7 +117,8 @@ impl SchEditor {
             if crate::widgets::close_x(ui, "突入電流の表示") {
                 close = true;
             }
-            ui.small(i18n::tr("白い線 = 電源から流れる電流 / 色の線 = 部品のピンの電流 / 同じ色の薄い横の線 = その部品の定格。ホイールで拡大、クリックで測定カーソル"));
+            plot::help_button(ui);
+            ui.small(i18n::tr("白い線 = 電源から流れる電流 / 色の線 = 部品のピンの電流 / 同じ色の薄い横の線 = その部品の定格"));
         });
         let amps = |a: f64| format!("{}A", sim_core::format_value(a));
         ui.horizontal_top(|ui| {

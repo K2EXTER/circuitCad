@@ -72,6 +72,7 @@ impl SchEditor {
             if crate::widgets::close_x(ui, "スイープの表示") {
                 close = true;
             }
+            plot::help_button(ui);
             ui.small(if view.temp { i18n::tr("横軸: 回路の温度 (℃)。縦軸: 各ノードの電圧 (上) と電流 (下)") } else { i18n::tr("横軸: スイープした電源の電圧。縦軸: 各ノードの電圧 (上) と電流 (下)") });
         });
         let SweepView { outcome, selected, show_diag, plot: st, temp } = view;
@@ -90,6 +91,7 @@ impl SchEditor {
                 ui.horizontal_top(|ui| {
                     ui.vertical(|ui| {
                         ui.set_width(260.0);
+                        egui::ScrollArea::vertical().id_salt("sweep_left").auto_shrink([false, false]).show(ui, |ui| {
                         if let Some((name, m)) = &metrics {
                             ui.colored_label(crate::theme::warn(), i18n::trf!("{name} は反転する特性です"));
                             egui::Grid::new("inv_metrics").num_columns(2).show(ui, |ui| {
@@ -139,6 +141,7 @@ impl SchEditor {
                                     }
                                 }
                             }
+                        });
                         });
                     });
                     let (rect, _) = ui.allocate_exact_size(ui.available_size(), Sense::hover());

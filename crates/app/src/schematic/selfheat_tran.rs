@@ -216,7 +216,8 @@ impl SchEditor {
             if crate::widgets::close_x(ui, "温度の時間変化の表示") {
                 close = true;
             }
-            ui.small(i18n::tr("部品の中の温度 (℃) の時間変化。同じ色の薄い横の線 = その部品の上限 (近づいた・超えた部品だけ)。ホイールで拡大、クリックで測定カーソル"));
+            plot::help_button(ui);
+            ui.small(i18n::tr("部品の中の温度 (℃) の時間変化。同じ色の薄い横の線 = その部品の上限 (近づいた・超えた部品だけ)"));
         });
         ui.horizontal_top(|ui| {
             ui.vertical(|ui| {

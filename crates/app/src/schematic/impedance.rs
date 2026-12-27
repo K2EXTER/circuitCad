@@ -115,6 +115,7 @@ impl SchEditor {
             if crate::widgets::close_x(ui, "インピーダンスの表示") {
                 close = true;
             }
+            plot::help_button(ui);
         });
         let ZView { outcome, plot: st, .. } = view;
         match outcome {
@@ -129,6 +130,7 @@ impl SchEditor {
                 ui.horizontal_top(|ui| {
                     ui.vertical(|ui| {
                         ui.set_width(250.0);
+                        egui::ScrollArea::vertical().id_salt("impedance_left").auto_shrink([false, false]).show(ui, |ui| {
                         let (first, last) = (0, mag.len() - 1);
                         let kind = |p: f64| match z_character(p) {
                             "inductive" => "コイルのように見える",
@@ -155,6 +157,7 @@ impl SchEditor {
                                 }
                             });
                         }
+                        });
                     });
                     let (rect, _) = ui.allocate_exact_size(ui.available_size(), Sense::hover());
                     let h = rect.height() / 2.0;

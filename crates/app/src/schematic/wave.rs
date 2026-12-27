@@ -2,9 +2,20 @@
 
 use super::*;
 
+/// Every graph, in the order of their tabs.
+const ALL_WAVES: [WaveMode; 17] = [
+    WaveMode::Tran, WaveMode::Ac, WaveMode::Noise, WaveMode::Impedance, WaveMode::Sweep, WaveMode::Param, WaveMode::Mc, WaveMode::Sens, WaveMode::Locus,
+    WaveMode::Settle, WaveMode::SupplyPlan, WaveMode::Soa, WaveMode::Inrush, WaveMode::FilterRes, WaveMode::Antires, WaveMode::HeatTran, WaveMode::Fault,
+];
+
 impl SchEditor {
     pub fn has_wave(&self) -> bool {
-        match self.wave_mode {
+        self.has_wave_of(self.wave_mode)
+    }
+
+    /// Whether the graph `mode` has something to show.
+    fn has_wave_of(&self, mode: WaveMode) -> bool {
+        match mode {
             WaveMode::Tran => self.tran.is_some(),
             WaveMode::Ac => self.ac.is_some(),
             WaveMode::Noise => self.noise.is_some(),
@@ -25,8 +36,81 @@ impl SchEditor {
         }
     }
 
+    /// The name of a graph on its tab, and its key in `made` (what it was made from).
+    fn wave_tab(&self, mode: WaveMode) -> (&'static str, &'static str) {
+        match mode {
+            WaveMode::Tran => ("過渡", "tran"),
+            WaveMode::Ac => match &self.ac {
+                Some(a) if a.loop_run => ("ループゲイン", "ac"),
+                Some(a) if a.psrr_run => ("PSRR", "ac"),
+                Some(a) if a.cmrr_run => ("CMRR", "ac"),
+                Some(a) if a.pz_run => ("極と零", "ac"),
+                _ => ("AC", "ac"),
+            },
+            WaveMode::Noise => ("ノイズ", "noise"),
+            WaveMode::Impedance => ("インピーダンス", "impedance"),
+            WaveMode::Sweep => ("スイープ", "sweep"),
+            WaveMode::Mc => ("ばらつき", "mc"),
+            WaveMode::Sens => ("感度", "sens"),
+            WaveMode::Param => ("値を振る", "param"),
+            WaveMode::Fault => ("故障", "faultwave"),
+            WaveMode::Locus => ("根軌跡", "rootlocus"),
+            WaveMode::Inrush => ("突入電流", "inrush"),
+            WaveMode::FilterRes => ("フィルタ", "filterres"),
+            WaveMode::Antires => ("反共振", "antires"),
+            WaveMode::Settle => ("効率", "curve"),
+            WaveMode::SupplyPlan => ("検証プラン", "supplyplan"),
+            WaveMode::Soa => ("SOA", "soa"),
+            WaveMode::HeatTran => ("温度", "heattran"),
+        }
+    }
+
+    /// The graphs that are kept, in the order of `ALL_WAVES`.
+    fn kept_waves(&self) -> Vec<WaveMode> {
+        ALL_WAVES.iter().copied().filter(|m| self.has_wave_of(*m)).collect()
+    }
+
+    /// With two graphs or more: a tab for each, to go back to one without running it again. One made of another circuit than the
+    /// graph shown says so (▲), so that two results of different circuits are not read as one.
+    fn wave_tabs(&mut self, ui: &mut egui::Ui) {
+        let kept = self.kept_waves();
+        if kept.len() < 2 {
+            return;
+        }
+        let circuit = |e: &Self, m: WaveMode| e.made.get(e.wave_tab(m).1).map(|x| x.circuit);
+        let now = circuit(self, self.wave_mode);
+        ui.horizontal_wrapped(|ui| {
+            for m in kept {
+                let name = i18n::tr(self.wave_tab(m).0);
+                let other = circuit(self, m).zip(now).is_some_and(|(a, b)| a != b);
+                let (text, tip) = if other {
+                    (format!("▲ {name}"), i18n::tr("このグラフに切り替えます。いま出ているグラフとは、別の回路 (変える前か後) のときの結果です"))
+                } else {
+                    (name.to_string(), i18n::tr("計算した結果が残っています。押すと、このグラフに切り替えます (計算し直しません)"))
+                };
+                if ui.selectable_label(self.wave_mode == m, text).on_hover_text(tip).clicked() {
+                    self.wave_mode = m;
+                }
+            }
+        });
+    }
+
     /// Bottom panel: the waveform viewer for the most recent analysis.
     pub fn wave_panel(&mut self, ui: &mut egui::Ui) {
+        self.wave_tabs(ui);
+        self.wave_body(ui);
+        // the graph was closed (×): the next one that is kept, as the tabs of a browser do
+        if !self.has_wave()
+            && let Some(m) = self.kept_waves().first()
+        {
+            self.wave_mode = *m;
+        }
+        if plot::help_asked(ui) {
+            self.help_request = Some(crate::help::HelpTab::Waveform);
+        }
+    }
+
+    fn wave_body(&mut self, ui: &mut egui::Ui) {
         match self.wave_mode {
             WaveMode::Tran => self.tran_wave_panel(ui),
             WaveMode::Ac => self.ac_wave_panel(ui),
@@ -234,4 +318,26 @@ pub(super) fn signal_list(ui: &mut egui::Ui, id: &str, order: &[&str], selected:
             });
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The transient and the AC result of one sheet are both kept; closing the shown one brings the other.
+    #[test]
+    fn a_closed_graph_gives_way_to_the_other_kept_one() {
+        let mut e = SchEditor::default();
+        e.load_path(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples/rc_lowpass.schjson"));
+        e.run_ac();
+        e.tran_tstop = "1m".into();
+        e.run_tran();
+        assert!(e.kept_waves() == [WaveMode::Tran, WaveMode::Ac] && e.wave_mode == WaveMode::Tran);
+        assert_eq!(e.made["tran"].circuit, e.made["ac"].circuit, "of one circuit: no ▲");
+        e.tran = None;
+        let ctx = egui::Context::default();
+        let mut f = ctx.run_ui(egui::RawInput::default(), |ui| e.wave_panel(ui));
+        f.textures_delta.clear();
+        assert!(e.has_wave() && e.wave_mode == WaveMode::Ac);
+    }
 }

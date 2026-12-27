@@ -163,7 +163,8 @@ impl SchEditor {
             if crate::widgets::close_x(ui, "反共振の表示") {
                 close = true;
             }
-            ui.small(i18n::tr("0 dB = 1Ω。白 = いまの回路 / 灰色 = 目標 / 色 = 直し方 (左の一覧の ■ と同じ色)。ホイールで拡大、クリックで測定カーソル"));
+            plot::help_button(ui);
+            ui.small(i18n::tr("0 dB = 1Ω。白 = いまの回路 / 灰色 = 目標 / 色 = 直し方 (左の一覧の ■ と同じ色)"));
         });
         let target = 20.0 * parse_value(&self.antires.target).unwrap_or(0.5).max(1e-9).log10();
         let mut owned: Vec<(String, egui::Color32, Vec<f64>)> = vec![(i18n::tr("いまの回路").to_string(), Color32::from_gray(230), db(&c.ohm)), (i18n::tr("目標").to_string(), Color32::from_gray(120), vec![target; c.freq.len()])];

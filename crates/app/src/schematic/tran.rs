@@ -318,7 +318,6 @@ impl SchEditor {
         let mut close = false;
         let mut start_probe = false;
         let probing = self.noise_pick && self.pick_probe;
-        let mut open_help = false;
         let mut longer = false;
         let TranView { outcome, selected, plot: st, spectrum, spec_t0, spec_t1, spec_plot, spec_cache, thd_f0, ghost, power, parts, peaks, logic, logic_vcc, logic_radix, .. } = view;
         ui.horizontal(|ui| {
@@ -356,9 +355,7 @@ impl SchEditor {
                 ui.add(egui::TextEdit::singleline(spec_t1).desired_width(70.0)).on_hover_text(tip);
                 ui.label(i18n::tr("秒"));
             } else {
-                if ui.small_button(i18n::tr("操作")).on_hover_text(i18n::tr("波形のズーム・測定カーソル・信号の選び方を開きます")).clicked() {
-                    open_help = true;
-                }
+                plot::help_button(ui);
                 // the range of the groups that are on screen (voltage, current), as one small button
                 if let Ok(res) = &*outcome {
                     let units: Vec<&str> = res.signals.iter().filter(|s| shown_signal(&s.name) && selected.contains(&s.name)).map(|s| s.unit).collect();
@@ -386,53 +383,6 @@ impl SchEditor {
                 }
             }
             Ok(res) => {
-                // "starting from all zero" is the normal way into an oscillator: a calm note, not a warning
-                crate::widgets::warning_lines(ui, "tran_warn", &res.warnings, |w| w.contains("普通のことです"));
-                // a picture that does not move in its second half: the end time may be too short for what the circuit does (a blinker
-                // with a period of a second, seen for 20 ms, is a flat line)
-                let half = res.time.last().copied().unwrap_or(0.0) * 0.5;
-                let seen: Vec<_> = res.signals.iter().filter(|s| s.unit == "V" && shown_signal(&s.name) && selected.contains(&s.name)).collect();
-                // flat = in the second half no signal moves by more than 2% of the largest voltage on the picture
-                let scale = seen.iter().flat_map(|sg| sg.values.iter()).fold(0.0f64, |m, v| m.max(v.abs()));
-                let flat = !seen.is_empty()
-                    && seen.iter().all(|sg| {
-                        let tail: Vec<f64> = res.time.iter().zip(&sg.values).filter(|(t, _)| **t >= half).map(|(_, v)| *v).collect();
-                        let (lo, hi) = tail.iter().fold((f64::MAX, f64::MIN), |(lo, hi), v| (lo.min(*v), hi.max(*v)));
-                        !tail.is_empty() && hi - lo < 0.02 * scale + 1e-3
-                    });
-                if flat {
-                    // one short line; the reasoning sits behind the (?)
-                    ui.horizontal_wrapped(|ui| {
-                        ui.colored_label(crate::theme::warn(), i18n::tr("▲ 後半ほとんど動いていません"));
-                        crate::icons::help(ui, "回路が落ち着いたのかもしれませんが、点滅や充放電が見たいときは、終了時間が短すぎる (動きが始まる前に終わっている) ことがあります。");
-                        if ui.button(i18n::tr("終了時間を10倍にして計算し直す")).on_hover_text(i18n::tr("終了時間の欄を10倍にして、もう一度過渡解析を実行します")).clicked() {
-                            longer = true;
-                        }
-                    });
-                }
-                if !peaks.is_empty() {
-                    peak_lines(ui, peaks, st, selected);
-                }
-                if !parts.is_empty() {
-                    // open at first only when a part is past or near its rating: all-green lines are not worth the plot's height
-                    egui::CollapsingHeader::new(i18n::tr("部品の定格 (リップル電流・寿命)")).default_open(parts.iter().any(|r| r.level.is_some())).show(ui, |ui| {
-                        for r in parts.iter() {
-                            let color = match r.level {
-                                Some(sim_core::RatingLevel::Over) => crate::theme::error(),
-                                Some(sim_core::RatingLevel::Caution) => crate::theme::warn(),
-                                None => crate::theme::ok(),
-                            };
-                            ui.colored_label(color, i18n::tr_dyn(&r.message()));
-                            if !r.hint().is_empty() {
-                                ui.small(i18n::tr_dyn(&r.hint()));
-                            }
-                            if let Some(t) = r.life_text() {
-                                ui.label(t);
-                            }
-                        }
-                        crate::icons::help_small(ui, "リップル電流と寿命の見積もり", "リップル電流は、計算の後半の波形の交流分の実効値です。寿命は「温度が 10℃ 下がると 2 倍」の目安で、データシートの条件 (定格電圧・定格リップル電流) での値から見積もります。実際の寿命は、使い方で大きく変わります。定格電流のあるコイル (パワーインダクタ) は、計算の後半の電流の実効値を定格電流 (発熱で決まる) と、電流の最大を飽和電流 (インダクタンスが下がり始める) と比べます");
-                    });
-                }
                 ui.horizontal_top(|ui| {
                     let order: Vec<&str> = res.signals.iter().filter(|s| shown_signal(&s.name)).map(|s| s.name.as_str()).collect();
                     ui.vertical(|ui| {
@@ -442,6 +392,54 @@ impl SchEditor {
                         ui.set_width((100.0 + 80.0 * columns as f32).clamp(440.0, 580.0));
                         // the column scrolls as one, so the signal list is never cut off below the panel
                         egui::ScrollArea::vertical().id_salt("tran_left").auto_shrink([false, false]).show(ui, |ui| {
+                        // the notices sit in this column, not over the graph: a few of them took half its height
+                        // "starting from all zero" is the normal way into an oscillator: a calm note, not a warning
+                        crate::widgets::warning_lines(ui, "tran_warn", &res.warnings, |w| w.contains("普通のことです"));
+                        // a picture that does not move in its second half: the end time may be too short for what the circuit does (a blinker
+                        // with a period of a second, seen for 20 ms, is a flat line)
+                        let half = res.time.last().copied().unwrap_or(0.0) * 0.5;
+                        let seen: Vec<_> = res.signals.iter().filter(|s| s.unit == "V" && shown_signal(&s.name) && selected.contains(&s.name)).collect();
+                        // flat = in the second half no signal moves by more than 2% of the largest voltage on the picture
+                        let scale = seen.iter().flat_map(|sg| sg.values.iter()).fold(0.0f64, |m, v| m.max(v.abs()));
+                        let flat = !seen.is_empty()
+                            && seen.iter().all(|sg| {
+                                let tail: Vec<f64> = res.time.iter().zip(&sg.values).filter(|(t, _)| **t >= half).map(|(_, v)| *v).collect();
+                                let (lo, hi) = tail.iter().fold((f64::MAX, f64::MIN), |(lo, hi), v| (lo.min(*v), hi.max(*v)));
+                                !tail.is_empty() && hi - lo < 0.02 * scale + 1e-3
+                            });
+                        if flat {
+                            // one short line; the reasoning sits behind the (?)
+                            ui.horizontal_wrapped(|ui| {
+                                ui.colored_label(crate::theme::warn(), i18n::tr("▲ 後半ほとんど動いていません"));
+                                crate::icons::help(ui, "回路が落ち着いたのかもしれませんが、点滅や充放電が見たいときは、終了時間が短すぎる (動きが始まる前に終わっている) ことがあります。");
+                                if ui.button(i18n::tr("終了時間を10倍にして計算し直す")).on_hover_text(i18n::tr("終了時間の欄を10倍にして、もう一度過渡解析を実行します")).clicked() {
+                                    longer = true;
+                                }
+                            });
+                        }
+                        if !peaks.is_empty() {
+                            peak_lines(ui, peaks, st, selected);
+                        }
+                        if !parts.is_empty() {
+                            // open at first only when a part is past or near its rating: all-green lines are not worth the plot's height
+                            egui::CollapsingHeader::new(i18n::tr("部品の定格 (リップル電流・寿命)")).default_open(parts.iter().any(|r| r.level.is_some())).show(ui, |ui| {
+                                for r in parts.iter() {
+                                    let color = match r.level {
+                                        Some(sim_core::RatingLevel::Over) => crate::theme::error(),
+                                        Some(sim_core::RatingLevel::Caution) => crate::theme::warn(),
+                                        None => crate::theme::ok(),
+                                    };
+                                    ui.colored_label(color, i18n::tr_dyn(&r.message()));
+                                    if !r.hint().is_empty() {
+                                        ui.small(i18n::tr_dyn(&r.hint()));
+                                    }
+                                    if let Some(t) = r.life_text() {
+                                        ui.label(t);
+                                    }
+                                }
+                                crate::icons::help_small(ui, "リップル電流と寿命の見積もり", "リップル電流は、計算の後半の波形の交流分の実効値です。寿命は「温度が 10℃ 下がると 2 倍」の目安で、データシートの条件 (定格電圧・定格リップル電流) での値から見積もります。実際の寿命は、使い方で大きく変わります。定格電流のあるコイル (パワーインダクタ) は、計算の後半の電流の実効値を定格電流 (発熱で決まる) と、電流の最大を飽和電流 (インダクタンスが下がり始める) と比べます");
+                            });
+                        }
                         let bar = crate::widgets::segment_row_icons(
                             ui,
                             &[
@@ -484,7 +482,7 @@ impl SchEditor {
                             metric = t.min(5);
                         }
                         ui.add_space(crate::theme::SPACE_S);
-                        let tabs = crate::widgets::segment_bar(ui, &[("基本", None), ("ひずみ率", None), ("ステップ応答", None), ("負荷の急変", None), ("電力と効率", None), ("音で聴く", None)], Some(metric));
+                        let tabs = crate::widgets::segment_bar(ui, &[("基本", None), ("ひずみ", None), ("ステップ", None), ("負荷急変", None), ("電力", None), ("音で聴く", None)], Some(metric));
                         let tips = [
                             "平均・実効値・最小・最大・周波数など、表示している範囲の基本の値",
                             "ひずみ率 (THD): 正弦波がどれだけゆがんだか",
@@ -525,8 +523,10 @@ impl SchEditor {
                             egui::ScrollArea::horizontal().id_salt("wave_stats").show(ui, |ui| {
                                 egui::Grid::new("wave_stats_grid").striped(true).spacing([16.0, 2.0]).show(ui, |ui| {
                                     ui.label("");
+                                    // in the colours of the curves
                                     for (name, ..) in &stats {
-                                        ui.strong(name);
+                                        let k = order.iter().filter(|n| selected.contains(**n)).position(|n| n == name).unwrap_or(0);
+                                        ui.label(egui::RichText::new(name).strong().color(crate::plot::series(k)));
                                     }
                                     ui.end_row();
                                     let dash = || "—".to_string();
@@ -847,9 +847,6 @@ impl SchEditor {
                     }
                 });
             }
-        }
-        if open_help {
-            self.help_request = Some(crate::help::HelpTab::Waveform);
         }
         if start_probe {
             self.start_probe();

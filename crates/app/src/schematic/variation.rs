@@ -180,6 +180,7 @@ impl SchEditor {
             if crate::widgets::close_x(ui, "ばらつき解析の表示") {
                 close = true;
             }
+            plot::help_button(ui);
         });
         match &view.outcome {
             Err(msgs) => {
@@ -195,6 +196,7 @@ impl SchEditor {
                 ui.horizontal_top(|ui| {
                     ui.vertical(|ui| {
                         ui.set_width(300.0);
+                        egui::ScrollArea::vertical().id_salt("variation_left").auto_shrink([false, false]).show(ui, |ui| {
                         egui::Grid::new("mc_stats").num_columns(2).show(ui, |ui| {
                             let row = |ui: &mut egui::Ui, label: &str, val: String, tip: &str| {
                                 ui.label(i18n::tr_dyn(label)).on_hover_text(i18n::tr_dyn(tip));
@@ -257,6 +259,7 @@ impl SchEditor {
                                 ui.small(i18n::trf!("{top} の誤差が一番効いています。精度が必要なら、{top} を許容差の小さい部品 (1% など) にしましょう"));
                             }
                         }
+                        });
                     });
                     let (rect, _) = ui.allocate_exact_size(ui.available_size(), Sense::hover());
                     draw_histogram(ui, rect, res, &st, worst.as_ref(), (lim_lo, lim_hi));

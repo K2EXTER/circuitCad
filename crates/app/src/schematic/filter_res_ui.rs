@@ -151,7 +151,8 @@ impl SchEditor {
             if crate::widgets::close_x(ui, "フィルタの伝達の表示") {
                 close = true;
             }
-            ui.small(i18n::tr("白 = いまの回路 / 色 = ダンピングを足したとき。ホイールで拡大、クリックで測定カーソル"));
+            plot::help_button(ui);
+            ui.small(i18n::tr("白 = いまの回路 / 色 = ダンピングを足したとき"));
         });
         let mut owned: Vec<(String, egui::Color32, &[f64])> = vec![(i18n::tr("いまの回路").to_string(), Color32::from_gray(230), &c.gain_db)];
         for (k, d) in c.damping.iter().enumerate() {
