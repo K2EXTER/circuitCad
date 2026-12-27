@@ -14,11 +14,12 @@ const BAD: Color32 = crate::theme::ERROR;
 
 const INTRO: &str = "組み立てた基板に初めて電源を入れるときは、電流を制限できる電源で入れて、流れた電流を、回路図のシミュレーションで出した「正常なら流れる電流」と比べます。ショートや部品の向き違いがあっても、電流が制限されるので、部品を壊さずに気づけます。";
 const SAFETY: &str = "安全: 電流が制限の値に張り付いた (電源の CC の表示が消えない) ら、すぐ電源を切ります。熱い部品は、触らずに、手をかざすか温度計で探します。電解コンデンサは逆向きにつなぐと、ふくらんだり破裂したりします。";
-const STEPS: &[&str] = &[
-    "1. 電源を入れる前に: 拡大鏡で、はんだのブリッジ・部品の向き (電解コンデンサ・ダイオード・IC の 1 番ピン) を見ます。テスタの抵抗レンジで、電源と GND の間がショート (0Ω 付近) していないことを確かめます。",
-    "2. 電源の電圧と、電流制限を、下の値に合わせます。出力を OFF にしたまま、基板につなぎます (+ と − を確かめて)。",
-    "3. 出力を ON にして、電流の表示を見ます。最初の一瞬 CC (電流制限) の表示が出て、すぐ消えるのは、コンデンサの充電で、正常です。",
-    "4. 落ち着いた電流を、下の「測った電流」に入れて、正常な範囲と比べます。",
+/// The four steps: what to do in each; the settings are drawn under the second, the reading under the last.
+const STEPS: [(&str, &str); 4] = [
+    ("1. 電源を入れる前に見る", "拡大鏡で、はんだのブリッジ・部品の向き (電解コンデンサ・ダイオード・IC の 1 番ピン) を見ます。テスタの抵抗レンジで、電源と GND の間がショート (0Ω 付近) していないことを確かめます。"),
+    ("2. 電源を合わせて、つなぐ", "電源の電圧と電流制限を、この値に合わせます。出力を OFF にしたまま、基板につなぎます (+ と − を確かめて)。"),
+    ("3. 出力を ON にする", "電流の表示を見ます。最初の一瞬 CC (電流制限) の表示が出て、すぐ消えるのは、コンデンサの充電で、正常です。"),
+    ("4. 測った電流を比べる", "落ち着いた電流を入れると、正常な範囲と比べます。"),
 ];
 const LIMITS: &str = "範囲は、抵抗などの許容差の端と、部品のモデルに書かれたデータシートの min / max、自己発熱の分を入れた計算です。モデルの無い部品 (コネクタの先の機器、マイコンのプログラムで変わる電流) は入っていません。マイコンや無線の部品は、動きによって電流が大きく変わるので、データシートの消費電流とも比べてください。";
 
@@ -93,7 +94,7 @@ impl PowerOnGuide {
             return;
         }
         let mut open = true;
-        egui::Window::new(i18n::tr("最初の電源投入のガイド")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(560.0).default_height(680.0).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| self.contents(ui, sch)));
+        egui::Window::new(i18n::tr("最初の電源投入のガイド")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(560.0).default_height(760.0).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| self.contents(ui, sch)));
         if !open {
             self.open = false;
         }
@@ -135,10 +136,12 @@ impl PowerOnGuide {
     fn body(&mut self, ui: &mut egui::Ui, sch: &SchEditor) -> bool {
         let mut rerun = false;
         {
-            ui.label(spaced(INTRO));
-            ui.add_space(4.0);
-            ui.colored_label(WARN, i18n::tr(SAFETY));
-            ui.separator();
+            ui.horizontal(|ui| {
+                ui.label(i18n::tr("流れる電流を、計算した「正常な範囲」と比べながら入れます"));
+                crate::icons::help(ui, INTRO);
+            });
+            ui.colored_label(WARN, spaced(SAFETY));
+            ui.add_space(crate::theme::SPACE_S);
             ui.horizontal(|ui| {
                 ui.label(i18n::tr("抵抗の許容差"));
                 ui.add(egui::TextEdit::singleline(&mut self.tol_r).desired_width(36.0)).on_hover_text(i18n::tr("抵抗の値のずれの幅 (%)。ふつうのチップ抵抗は 1 % か 5 %"));
@@ -165,14 +168,23 @@ impl PowerOnGuide {
                     return rerun;
                 }
             };
-            ui.separator();
-            for st in STEPS {
-                ui.label(spaced(st).color(NOTE));
-            }
+            let step = |ui: &mut egui::Ui, k: usize| {
+                crate::widgets::section_heading(ui, STEPS[k].0);
+                ui.label(spaced(STEPS[k].1));
+            };
+            step(ui, 0);
+            step(ui, 1);
             for s in &p.supplies {
-                ui.separator();
-                crate::widgets::section_heading(ui, i18n::trf!("{} ({} V)", s.name, sim_core::format_value(s.volts)));
+                if p.supplies.len() > 1 {
+                    ui.strong(i18n::trf!("{} ({} V)", s.name, sim_core::format_value(s.volts)));
+                }
                 egui::Grid::new(("power_on_grid", &s.name)).num_columns(2).spacing([16.0, 4.0]).show(ui, |ui| {
+                    ui.label(i18n::tr("電源の電圧"));
+                    ui.colored_label(OK, egui::RichText::new(format!("{} V", sim_core::format_value(s.volts))).strong()).on_hover_text(i18n::trf!("回路図の電源 {} の電圧です", s.name));
+                    ui.end_row();
+                    ui.label(i18n::tr("電流制限に入れる値"));
+                    ui.colored_label(OK, egui::RichText::new(amps(s.limit)).strong()).on_hover_text(i18n::tr("正常な範囲の上の端の 1.5 倍を、電源のつまみで合わせやすい値に切り上げたもの (10 mA より小さくはしません)"));
+                    ui.end_row();
                     ui.label(i18n::tr("正常なら流れる電流"));
                     ui.strong(format!("{} 〜 {}", amps(s.min), amps(s.max))).on_hover_text(i18n::tr("部品の許容差の端・データシートの min / max・自己発熱を入れた範囲。組んだ基板の電流は、この中に入るはずです"));
                     ui.end_row();
@@ -184,27 +196,24 @@ impl PowerOnGuide {
                         ui.label(amps(w)).on_hover_text(i18n::tr("部品が自分の電力で温まって、値やしきい値が変わったあとの電流"));
                         ui.end_row();
                     }
-                    ui.label(i18n::tr("電流制限に入れる値"));
-                    ui.colored_label(OK, egui::RichText::new(amps(s.limit)).strong()).on_hover_text(i18n::tr("正常な範囲の上の端の 1.5 倍を、電源のつまみで合わせやすい値に切り上げたもの (10 mA より小さくはしません)"));
-                    ui.end_row();
                 });
                 if let Some(run) = s.running {
-                    ui.label(
-                        spaced(&i18n::trf!(
-                            "この回路は動き続けます (発振・パルスなど)。過渡解析の後半では、電流が {} 〜 {} の間で変わり、平均は {} です。電源の電流の表示は平均に近い値になるので、範囲は平均を中心にしています。DC 動作点の {} は、動きが止まった状態の値で、実物では流れません。",
-                            amps(run.min),
-                            amps(run.max),
-                            amps(run.mean),
-                            amps(run.dc)
-                        ))
-                        .color(WARN),
-                    )
-                    .on_hover_text(i18n::tr("過渡解析は、回路図の解析タブの過渡解析の時間で計算します (前に実行した結果があれば、それを使います)。ゆっくり動く回路は、その時間を数周期ぶんにしてから計算し直してください"));
+                    ui.horizontal(|ui| {
+                        ui.colored_label(WARN, i18n::trf!("動き続ける回路です。電流は {} 〜 {} の間で変わり、平均は {}", amps(run.min), amps(run.max), amps(run.mean)));
+                        crate::icons::help(
+                            ui,
+                            &i18n::trf!("発振・パルスなどで動き続ける回路です。電源の電流の表示は平均に近い値になるので、範囲は平均を中心にしています。DC 動作点の {} は、動きが止まった状態の値で、実物では流れません。過渡解析は、回路図の解析タブの過渡解析の時間で計算します (前に実行した結果があれば、それを使います)。ゆっくり動く回路は、その時間を数周期ぶんにしてから計算し直してください", amps(run.dc)),
+                        );
+                    });
                 }
                 if !s.parts.is_empty() {
                     let top: Vec<String> = s.parts.iter().take(3).map(|(n, lo, hi)| format!("{n} (±{})", amps(lo.abs().max(hi.abs())))).collect();
                     ui.label(egui::RichText::new(i18n::trf!("電流を動かす部品: {}", top.join("、"))).color(NOTE)).on_hover_text(i18n::tr("その部品だけを許容差の端にしたときの、電流の変わり方"));
                 }
+            }
+            step(ui, 2);
+            step(ui, 3);
+            for s in &p.supplies {
                 // the reading and its verdict
                 let entry = match self.measured.iter().position(|(n, _)| *n == s.name) {
                     Some(i) => i,
@@ -214,7 +223,7 @@ impl PowerOnGuide {
                     }
                 };
                 ui.horizontal(|ui| {
-                    ui.label(i18n::tr("測った電流"));
+                    ui.label(if p.supplies.len() > 1 { i18n::trf!("{} の測った電流", s.name) } else { i18n::tr("測った電流").to_string() });
                     ui.add(egui::TextEdit::singleline(&mut self.measured[entry].1).desired_width(60.0)).on_hover_text(i18n::tr("電源の表示か電流計で読んだ、落ち着いたあとの電流 (mA)"));
                     ui.label("mA");
                 });
@@ -243,8 +252,8 @@ impl PowerOnGuide {
             if !p.unsolved.is_empty() {
                 ui.colored_label(WARN, i18n::trf!("解けなかった部品 (表示どおりの値のまま): {}", p.unsolved.join(", ")));
             }
-            ui.separator();
-            ui.label(spaced(LIMITS).color(NOTE));
+            ui.add_space(crate::theme::SPACE_S);
+            crate::icons::help_label(ui, "この範囲に入っていないもの", LIMITS);
         }
         rerun
     }

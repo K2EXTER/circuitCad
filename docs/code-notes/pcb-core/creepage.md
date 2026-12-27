@@ -19,7 +19,7 @@
 - `gate_leak_guard.ccproj` のように GND のベタで囲む (漏れのガード) と、ベタが高い電圧の銅に 0.3 mm まで寄り、沿面距離が足りなくなる。ガードのベタも 1.4 mm (100 V、屋内) 以上離す。
 
 ## 画面・CLI・試験
-- 画面: 基板の「③ 確認する」の「沿面距離 (電圧から)…」で窓 (`app/src/board_editor/creepage.rs`)。置き場所 (防湿・乾燥 / 屋内 / 屋外・結露)・材料・基板用の列・見る電圧、「点検する」で App が回路図の過渡解析 (古ければ実行) から電圧を渡す (`SchEditor::creep_input`、`main.rs` の `take_creep_request`)。行ごとに面・ネット・電圧・今・要る・見る、指摘は DRC の一覧と基板の印にも (前の回の分は「の沿面距離」で外す)。起動引数 `--creepage [1|2|3]`。
+- 画面: 基板の「③ 確認する」の「沿面距離 (電圧から)…」で窓 (`app/src/board_editor/creepage.rs`)。置き場所 (防湿・乾燥 / 屋内 / 屋外・結露)・材料・基板用の短い距離・見る電圧 (規格の話と、直し方の続きは (?) に)、「点検する」で App が回路図の過渡解析 (古ければ実行) から電圧を渡す (`SchEditor::creep_input`、`main.rs` の `take_creep_request`)。行ごとに面・ネット・電圧・今・要る・見る、指摘は DRC の一覧と基板の印にも (前の回の分は「の沿面距離」で外す)。起動引数 `--creepage [1|2|3]`。
 - CLI: `tran` のあと `board creepage [pd=1|2|3] [group=I|II|IIIa|IIIb] [printed=1] [min_v=50]` (`cli/src/board/creepage.rs`)。
 - サンプル: `gate_leak_board.ccproj` (100 V のコネクタ V1 の足どうしが 0.84 mm で 1.4 mm 要る・DRV1 と GND)、`gate_leak_guard.ccproj` (ガードのベタが寄りすぎ)。
 - 試験: `creepage::tests` (表の列と行の間・基板の列が使えない場合・1000 V を超えると比例、2 mm の隙間に 280 V で 2.8 mm 要る・コーティングで足りる・1.2 mm の長穴で回り込む・0.5 mm は飛び越す・短い長穴は回っても足りない、50 V 以下は見ない・電圧のないネット・同じ部品のパッド・表と裏で 1 件)、CLI `board_creepage_finds_the_connector_pins_too_close_for_100_volts`、アプリ `creepage::tests::the_creepage_of_the_sample_board_finds_the_connector_pins`。

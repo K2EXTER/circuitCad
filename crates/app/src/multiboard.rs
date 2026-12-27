@@ -8,10 +8,25 @@ use crate::App;
 use sch_core::system::{BoardLink, LinkEnd};
 use sch_core::Schematic;
 
+/// The tabs of the window of the boards.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub(crate) enum BoardsTab {
+    #[default]
+    Links,
+    Place,
+    Simulate,
+    Files,
+}
+
+impl BoardsTab {
+    pub(crate) const ALL: [BoardsTab; 4] = [BoardsTab::Links, BoardsTab::Place, BoardsTab::Simulate, BoardsTab::Files];
+}
+
 /// The boards window: open or not, the name for a new board, and the link being written (board and connector of each end, pin pairs).
 #[derive(Default)]
 pub struct BoardsWindow {
     pub open: bool,
+    pub(crate) tab: BoardsTab,
     pub new_name: String,
     draft_a: (usize, String),
     draft_b: (usize, String),
@@ -535,6 +550,8 @@ impl App {
                 self.project = None;
                 self.boards.open = true;
                 self.boards.wires_of = wires_of;
+                // (the wire list is with the placing)
+                self.boards.tab = if wires_of.is_some() { BoardsTab::Place } else { BoardsTab::Links };
                 // the sample's I2C clock is 100 kHz: two periods to see the bus rise
                 self.boards.tstop = "20u".into();
                 self.mode = crate::Mode::Schematic;
@@ -575,81 +592,94 @@ impl App {
         let mut mirror = None;
         let mut drop_aliases = None;
         egui::Window::new(i18n::tr("基板どうしのつなぎ")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(560.0).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
-            ui.label(egui::RichText::new(i18n::tr("ひとつのプロジェクトに、いくつかの基板 (回路図と基板の組) を入れて、コネクタどうしのつなぎを調べます。編集できるのは選んでいる 1 枚です (切り替えても、元に戻す履歴は基板ごとに残ります)")).weak());
-            ui.separator();
-            ui.label(egui::RichText::new(i18n::tr("基板")).strong());
-            egui::Grid::new("boards_list").num_columns(4).show(ui, |ui| {
-                for k in 0..self.system.names.len() {
-                    let here = k == self.system.active;
-                    if ui.selectable_label(here, &self.system.names[k]).on_hover_text(i18n::tr("この基板を回路図と基板の画面で開きます")).clicked() && !here {
-                        switch = Some(k);
-                    }
-                    let mut n = self.system.copies[k] as u32;
-                    if ui.add(egui::DragValue::new(&mut n).range(1..=10000).prefix(i18n::tr("× ")).suffix(i18n::tr(" 枚"))).on_hover_text(i18n::tr("この基板を何枚作るか (全体の部品表の数に掛けます)")).changed() {
-                        self.system.copies[k] = n.max(1) as usize;
-                        self.system_dirty = true;
-                    }
-                    let mut name = self.system.names[k].clone();
-                    if ui.add_sized([120.0, 20.0], egui::TextEdit::singleline(&mut name)).on_hover_text(i18n::tr("基板の名前 (つなぎにも使います)")).lost_focus() && name != self.system.names[k] {
-                        rename = Some((k, name));
-                    }
-                    if crate::widgets::unless(ui, (!(self.system.names.len() > 1)).then_some("基板が 1 つだけなので外せません"), egui::Button::new(i18n::tr("外す")).small()).on_hover_text(i18n::tr("この基板をプロジェクトから外します (その基板のつなぎも消えます)")).clicked() {
-                        remove = Some(k);
-                    }
-                    ui.end_row();
-                }
-            });
-            ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut self.boards.new_name).hint_text(i18n::tr("新しい基板の名前")).desired_width(160.0));
-                if ui.button(i18n::tr("基板を足す")).on_hover_text(i18n::tr("空の回路図と基板を、この名前で足して開きます。いまの基板は、変更ごとプロジェクトの中にとっておきます")).clicked() {
-                    add = true;
-                }
-            });
-            ui.separator();
-            ui.label(egui::RichText::new(i18n::tr("つなぎ (コネクタ ↔ コネクタ)")).strong());
-            for (k, l) in self.system.links.iter().enumerate() {
-                ui.horizontal(|ui| {
-                    let pairs = if l.pairs.is_empty() { i18n::tr("同じ番号どうし").to_string() } else { l.pairs.iter().map(|(a, b)| format!("{a}-{b}")).collect::<Vec<_>>().join(" ") };
-                    ui.label(format!("{}.{} ↔ {}.{}  ({pairs})", l.a.design, l.a.refdes, l.b.design, l.b.refdes));
-                    if ui.small_button(i18n::tr("番号を逆に")).on_hover_text(i18n::tr("ピンの組を 1 番 ↔ 最後の番号の逆順にします (ソケットを向かい合わせに差す、フラットケーブルを折り返すとき)。2 列のコネクタは、押すたびに 180° 回す → 列を入れ替える → 前後逆、の順。最後に同じ番号どうしに戻ります")).clicked() {
-                        mirror = Some(k);
-                    }
-                    if ui.small_button(i18n::tr("3D で重ねる")).on_hover_text(i18n::tr("2 枚目の基板を、コネクタのピンが 1 枚目のピンの真上に来るように回して、下の「すき間」だけ上に重ねます (シールドのような積み重ね)。3D の窓に、ほかの基板も出ます")).clicked() {
-                        stack = Some(k);
-                    }
-                    if ui.small_button(i18n::tr("ケーブルでつなぐ")).on_hover_text(i18n::tr("2 枚目の基板を、1 枚目のコネクタに近い辺の外に、下の「間隔」だけ離して同じ高さに並べ、コネクタどうしが向かい合うように回します。コネクタの間の距離から、ケーブルの長さの目安 (2 割の余裕と、差し込む曲がりの 20 mm を足して 10 mm 単位に切り上げ) を出し、3D の窓にケーブルを描きます")).clicked() {
-                        cable = Some(k);
-                    }
-                    if ui.small_button(i18n::tr("消す")).clicked() {
-                        drop_link = Some(k);
-                    }
-                });
-                if let Some(mm) = l.cable {
+            let tab = &mut self.boards.tab;
+            crate::widgets::tab_bar(ui, tab, &[
+                (BoardsTab::Links, "つなぎ", "プロジェクトの基板と、コネクタどうしのつなぎ・信号の照合"),
+                (BoardsTab::Place, "3D での置き方", "基板を重ねるか、ケーブルで並べて、ぶつかる所を調べます"),
+                (BoardsTab::Simulate, "全体の計算", "すべての基板をつないだ 1 つの回路を計算します"),
+                (BoardsTab::Files, "書き出し", "全体の部品表・回路図・STEP・ケーブルの図"),
+            ]);
+            let no_links = self.system.links.is_empty().then_some("基板どうしのつなぎがまだありません。「つなぎ」のタブでつなぎを足すと押せます");
+            match self.boards.tab {
+                BoardsTab::Links => {
                     ui.horizontal(|ui| {
-                        ui.add_space(16.0);
-                        ui.label(egui::RichText::new(i18n::trf!("ケーブル {mm:.0} mm でつなぐ")).weak()).on_hover_text(i18n::tr("「ケーブルでつなぐ」で置いたときの長さの目安です。「3D で重ねる」にすると、ケーブルなし (直接差す) に戻ります"));
-                        let shown = self.boards.wires_of == Some(k);
-                        if ui.selectable_label(shown, i18n::tr("線の表")).on_hover_text(i18n::tr("このケーブルの線ごとに、両端のピン・信号・線の色・太さを表にします。色は信号で決まります (GND は黒、電源は赤、信号は順に黄・緑・青 …)。表の色を選ぶと変えられます")).clicked() {
-                            self.boards.wires_of = if shown { None } else { Some(k) };
+                        crate::widgets::heading_inline(ui, "基板");
+                        crate::icons::help(ui, "ひとつのプロジェクトに、いくつかの基板 (回路図と基板の組) を入れて、コネクタどうしのつなぎを調べます。編集できるのは選んでいる 1 枚です (切り替えても、元に戻す履歴は基板ごとに残ります)");
+                    });
+                    egui::Grid::new("boards_list").num_columns(4).show(ui, |ui| {
+                        for k in 0..self.system.names.len() {
+                            let here = k == self.system.active;
+                            if ui.selectable_label(here, &self.system.names[k]).on_hover_text(i18n::tr("この基板を回路図と基板の画面で開きます")).clicked() && !here {
+                                switch = Some(k);
+                            }
+                            let mut n = self.system.copies[k] as u32;
+                            if ui.add(egui::DragValue::new(&mut n).range(1..=10000).prefix(i18n::tr("× ")).suffix(i18n::tr(" 枚"))).on_hover_text(i18n::tr("この基板を何枚作るか (全体の部品表の数に掛けます)")).changed() {
+                                self.system.copies[k] = n.max(1) as usize;
+                                self.system_dirty = true;
+                            }
+                            let mut name = self.system.names[k].clone();
+                            if ui.add_sized([120.0, 20.0], egui::TextEdit::singleline(&mut name)).on_hover_text(i18n::tr("基板の名前 (つなぎにも使います)")).lost_focus() && name != self.system.names[k] {
+                                rename = Some((k, name));
+                            }
+                            if crate::widgets::unless(ui, (!(self.system.names.len() > 1)).then_some("基板が 1 つだけなので外せません"), egui::Button::new(i18n::tr("外す")).small()).on_hover_text(i18n::tr("この基板をプロジェクトから外します (その基板のつなぎも消えます)")).clicked() {
+                                remove = Some(k);
+                            }
+                            ui.end_row();
                         }
                     });
-                    if self.boards.wires_of == Some(k)
-                        && let Some(h) = harnesses.iter().find(|h| h.link == k)
-                    {
-                        wire_table(ui, h, &mut set_color);
-                    }
+                    ui.horizontal(|ui| {
+                        ui.add(egui::TextEdit::singleline(&mut self.boards.new_name).hint_text(i18n::tr("新しい基板の名前")).desired_width(160.0));
+                        if ui.button(i18n::tr("基板を足す")).on_hover_text(i18n::tr("空の回路図と基板を、この名前で足して開きます。いまの基板は、変更ごとプロジェクトの中にとっておきます")).clicked() {
+                            add = true;
+                        }
+                    });
+                    crate::widgets::section_heading(ui, "つなぎ (コネクタ ↔ コネクタ)");
+                    for (k, l) in self.system.links.iter().enumerate() {
+                        ui.horizontal(|ui| {
+                            let pairs = if l.pairs.is_empty() { i18n::tr("同じ番号どうし").to_string() } else { l.pairs.iter().map(|(a, b)| format!("{a}-{b}")).collect::<Vec<_>>().join(" ") };
+                            ui.label(format!("{}.{} ↔ {}.{}  ({pairs})", l.a.design, l.a.refdes, l.b.design, l.b.refdes));
+                            if ui.small_button(i18n::tr("番号を逆に")).on_hover_text(i18n::tr("ピンの組を 1 番 ↔ 最後の番号の逆順にします (ソケットを向かい合わせに差す、フラットケーブルを折り返すとき)。2 列のコネクタは、押すたびに 180° 回す → 列を入れ替える → 前後逆、の順。最後に同じ番号どうしに戻ります")).clicked() {
+                                mirror = Some(k);
+                            }
+                            if ui.small_button(i18n::tr("消す")).clicked() {
+                                drop_link = Some(k);
+                            }
+                        });
+                        if !l.aliases.is_empty() {
+                            ui.horizontal_wrapped(|ui| {
+                                ui.add_space(16.0);
+                                let list = l.aliases.iter().map(|(a, b)| format!("{}.{a} = {}.{b}", l.a.design, l.b.design)).collect::<Vec<_>>().join("、");
+                                ui.label(egui::RichText::new(i18n::trf!("同じ信号: {list}")).weak()).on_hover_text(i18n::tr("名前は違っても同じ信号として照合する組です (照合の注意の「同じ信号にする」で足します)"));
+                                if ui.small_button(i18n::tr("対応を消す")).on_hover_text(i18n::tr("このつなぎの名前の対応をすべて消し、名前どうしで照合し直します")).clicked() {
+                                    drop_aliases = Some(k);
+                                }
+                            });
                 }
-                if !l.aliases.is_empty() {
+            }
+            // the check, every frame (it is quick: the netlists of the boards)
+            let designs = self.designs();
+            let findings = sch_core::system::check(&designs, &self.system.links);
+            if self.system.links.is_empty() {
+                ui.label(egui::RichText::new(i18n::tr("つなぎを足すと、ここに照合の結果が出ます")).weak());
+            } else if findings.is_empty() {
+                ui.colored_label(crate::theme::ok(), i18n::tr("✔ どのつなぎも、両側の信号の名前が合っています"));
+            } else {
+                for f in &findings {
+                    let col = if f.severity == sch_core::Severity::Error { crate::theme::error() } else { crate::theme::warn() };
                     ui.horizontal_wrapped(|ui| {
-                        ui.add_space(16.0);
-                        let list = l.aliases.iter().map(|(a, b)| format!("{}.{a} = {}.{b}", l.a.design, l.b.design)).collect::<Vec<_>>().join("、");
-                        ui.label(egui::RichText::new(i18n::trf!("同じ信号: {list}")).weak()).on_hover_text(i18n::tr("名前は違っても同じ信号として照合する組です (照合の注意の「同じ信号にする」で足します)"));
-                        if ui.small_button(i18n::tr("対応を消す")).on_hover_text(i18n::tr("このつなぎの名前の対応をすべて消し、名前どうしで照合し直します")).clicked() {
-                            drop_aliases = Some(k);
+                        ui.colored_label(col, i18n::tr_dyn(&f.message)).on_hover_text(i18n::tr_dyn(&f.hint));
+                        let Some(x) = &f.fix else { return };
+                        let (label, tip) = match x {
+                            sch_core::system::Fix::Alias(a, b) => (i18n::tr("同じ信号にする").to_string(), i18n::trf!("「{a}」と「{b}」は名前が違うだけで同じ信号、とこのつなぎに登録します (回路図の名前は変えません)")),
+                            sch_core::system::Fix::Pairs(_) => (i18n::tr("直す").to_string(), i18n::tr("このつなぎのピンの組を逆順 (1 番 ↔ 最後の番号) にします").to_string()),
+                        };
+                        if ui.small_button(label).on_hover_text(tip).clicked() {
+                            apply_fix = Some((f.link, x.clone()));
                         }
                     });
                 }
             }
+            crate::widgets::section_heading(ui, "新しいつなぎ");
             // a new link: the board and the connector of each end (the second end starts on another board)
             let names = self.system.names.clone();
             if names.len() > 1 && self.boards.draft_b.1.is_empty() && self.boards.draft_b.0 == self.boards.draft_a.0 {
@@ -688,22 +718,53 @@ impl App {
                     add_link = true;
                 }
             });
-            ui.horizontal(|ui| {
-                ui.label(i18n::tr("3D で重ねるとき:"));
-                ui.add(egui::DragValue::new(&mut self.boards.gap).range(0.0..=100.0).speed(0.1).prefix(i18n::tr("すき間 ")).suffix(" mm"))
-                    .on_hover_text(i18n::tr("1 枚目の基板の表の面から、2 枚目の基板までの高さ。0 なら 1 枚目のコネクタの高さ (ピンヘッダにソケットを差す積み重ね)"));
-                ui.checkbox(&mut self.boards.over, i18n::tr("向かい合わせ")).on_hover_text(i18n::tr("2 枚目を裏返して、表の面どうしを向かい合わせます (両方の表にあるコネクタを差し合わせるとき)。すき間は 2 枚目の表の面まで"));
-                ui.separator();
-                ui.label(i18n::tr("ケーブルのとき:"));
+                }
+                BoardsTab::Place => {
+                    if no_links.is_some() {
+                        ui.label(egui::RichText::new(i18n::tr("まだつなぎがありません。「つなぎ」のタブでコネクタどうしをつなぐと、ここで置き方を選べます")).weak());
+                    }
+                    for (k, l) in self.system.links.iter().enumerate() {
+                        ui.horizontal(|ui| {
+                            ui.label(format!("{}.{} ↔ {}.{}", l.a.design, l.a.refdes, l.b.design, l.b.refdes));
+                            if ui.small_button(i18n::tr("3D で重ねる")).on_hover_text(i18n::tr("2 枚目の基板を、コネクタのピンが 1 枚目のピンの真上に来るように回して、下の「すき間」だけ上に重ねます (シールドのような積み重ね)。3D の窓に、ほかの基板も出ます")).clicked() {
+                                stack = Some(k);
+                            }
+                            if ui.small_button(i18n::tr("ケーブルでつなぐ")).on_hover_text(i18n::tr("2 枚目の基板を、1 枚目のコネクタに近い辺の外に、下の「間隔」だけ離して同じ高さに並べ、コネクタどうしが向かい合うように回します。コネクタの間の距離から、ケーブルの長さの目安 (2 割の余裕と、差し込む曲がりの 20 mm を足して 10 mm 単位に切り上げ) を出し、3D の窓にケーブルを描きます")).clicked() {
+                                cable = Some(k);
+                            }
+                        });
+                        if let Some(mm) = l.cable {
+                            ui.horizontal(|ui| {
+                                ui.add_space(16.0);
+                                ui.label(egui::RichText::new(i18n::trf!("ケーブル {mm:.0} mm でつなぐ")).weak()).on_hover_text(i18n::tr("「ケーブルでつなぐ」で置いたときの長さの目安です。「3D で重ねる」にすると、ケーブルなし (直接差す) に戻ります"));
+                                let shown = self.boards.wires_of == Some(k);
+                                if ui.selectable_label(shown, i18n::tr("線の表")).on_hover_text(i18n::tr("このケーブルの線ごとに、両端のピン・信号・線の色・太さを表にします。色は信号で決まります (GND は黒、電源は赤、信号は順に黄・緑・青 …)。表の色を選ぶと変えられます")).clicked() {
+                                    self.boards.wires_of = if shown { None } else { Some(k) };
+                                }
+                            });
+                            if self.boards.wires_of == Some(k)
+                                && let Some(h) = harnesses.iter().find(|h| h.link == k)
+                            {
+                                wire_table(ui, h, &mut set_color);
+                            }
+                }
+            }
+            egui::Grid::new("boards_place").num_columns(2).show(ui, |ui| {
+                ui.label(i18n::tr("3D で重ねるとき"));
+                ui.horizontal(|ui| {
+                    ui.add(egui::DragValue::new(&mut self.boards.gap).range(0.0..=100.0).speed(0.1).prefix(i18n::tr("すき間 ")).suffix(" mm"))
+                        .on_hover_text(i18n::tr("1 枚目の基板の表の面から、2 枚目の基板までの高さ。0 なら 1 枚目のコネクタの高さ (ピンヘッダにソケットを差す積み重ね)"));
+                    ui.checkbox(&mut self.boards.over, i18n::tr("向かい合わせ")).on_hover_text(i18n::tr("2 枚目を裏返して、表の面どうしを向かい合わせます (両方の表にあるコネクタを差し合わせるとき)。すき間は 2 枚目の表の面まで"));
+                });
+                ui.end_row();
+                ui.label(i18n::tr("ケーブルのとき"));
                 ui.add(egui::DragValue::new(&mut self.boards.spacing).range(1.0..=1000.0).speed(0.5).prefix(i18n::tr("間隔 ")).suffix(" mm"))
                     .on_hover_text(i18n::tr("「ケーブルでつなぐ」で、1 枚目の基板の辺から 2 枚目の基板の辺までをどれだけ離すか (ケースの中で置く距離)"));
+                ui.end_row();
             });
             ui.horizontal(|ui| {
                 if ui.button(i18n::tr("3D で全体を見る")).on_hover_text(i18n::tr("いま開いている基板の 3D の窓に、重ねたほかの基板も出します (ほかの基板は選べません)")).clicked() {
                     look = true;
-                }
-                if ui.button(i18n::tr("全体の STEP を保存…")).on_hover_text(i18n::tr("重ねた基板をすべて、それぞれの位置に置いた 1 つの STEP にします (基板ごとに部品が分かれた組み立て)。ケースの CAD で全体を確かめるのに使います")).clicked() {
-                    step = true;
                 }
             });
             if let Some(c) = &self.boards.clashes {
@@ -717,100 +778,87 @@ impl App {
                         .on_hover_text(i18n::tr("3D で描く箱どうしで調べています。すき間を広げるか、部品の位置を変えます"));
                 }
             }
-            ui.separator();
-            // the check, every frame (it is quick: the netlists of the boards)
-            let designs = self.designs();
-            let findings = sch_core::system::check(&designs, &self.system.links);
-            if self.system.links.is_empty() {
-                ui.label(egui::RichText::new(i18n::tr("つなぎを足すと、ここに照合の結果が出ます")).weak());
-            } else if findings.is_empty() {
-                ui.colored_label(crate::theme::ok(), i18n::tr("✔ どのつなぎも、両側の信号の名前が合っています"));
-            } else {
-                for f in &findings {
-                    let col = if f.severity == sch_core::Severity::Error { crate::theme::error() } else { crate::theme::warn() };
-                    ui.horizontal_wrapped(|ui| {
-                        ui.colored_label(col, i18n::tr_dyn(&f.message)).on_hover_text(i18n::tr_dyn(&f.hint));
-                        let Some(x) = &f.fix else { return };
-                        let (label, tip) = match x {
-                            sch_core::system::Fix::Alias(a, b) => (i18n::tr("同じ信号にする").to_string(), i18n::trf!("「{a}」と「{b}」は名前が違うだけで同じ信号、とこのつなぎに登録します (回路図の名前は変えません)")),
-                            sch_core::system::Fix::Pairs(_) => (i18n::tr("直す").to_string(), i18n::tr("このつなぎのピンの組を逆順 (1 番 ↔ 最後の番号) にします").to_string()),
-                        };
-                        if ui.small_button(label).on_hover_text(tip).clicked() {
-                            apply_fix = Some((f.link, x.clone()));
+                }
+                BoardsTab::Simulate => {
+                    egui::Grid::new("system_runs").num_columns(2).show(ui, |ui| {
+                        if crate::widgets::unless(ui, no_links, egui::Button::new(i18n::tr("全体をシミュレーション (DC)"))).on_hover_text(i18n::tr("すべての基板の回路図をつないで 1 つの回路にし、DC 動作点を計算します。つないだコネクタのピンごとに、両側の電圧と、ピンを流れる電流 (A から B へ) が出ます。電源の基板からほかの基板へ、どれだけ電流が流れるかが分かります")).clicked() {
+                            run = true;
                         }
-                    });
-                }
-            }
-            // the whole system simulated as one circuit
-            ui.horizontal(|ui| {
-                if crate::widgets::unless(ui, self.system.links.is_empty().then_some("基板どうしのつなぎがまだありません。上の表でつなぎを足すと押せます"), egui::Button::new(i18n::tr("全体をシミュレーション (DC)"))).on_hover_text(i18n::tr("すべての基板の回路図をつないで 1 つの回路にし、DC 動作点を計算します。つないだコネクタのピンごとに、両側の電圧と、ピンを流れる電流 (A から B へ) が出ます。電源の基板からほかの基板へ、どれだけ電流が流れるかが分かります")).clicked() {
-                    run = true;
-                }
-                if crate::widgets::unless(ui, self.system.links.is_empty().then_some("基板どうしのつなぎがまだありません。上の表でつなぎを足すと押せます"), egui::Button::new(i18n::tr("全体の回路図を保存…"))).on_hover_text(i18n::tr("すべての基板をつないだ 1 枚の回路図 (.schjson) を保存します。開くと、過渡解析・AC 解析も全体でできます。部品番号には基板の名前が付きます (R1_main)")).clicked() {
-                    merged = true;
-                }
-            });
-            match &self.boards.readings {
-                Some(Ok(list)) if !list.is_empty() => {
-                    egui::Grid::new("system_dc").striped(true).num_columns(5).show(ui, |ui| {
-                        for h in ["ピン", "A のネット", "B のネット", "電圧", "電流 (A → B)"] {
-                            ui.label(egui::RichText::new(i18n::tr(h)).strong());
-                        }
+                        ui.label("");
                         ui.end_row();
-                        for r in list {
-                            let l = &self.system.links[r.probe.link];
-                            ui.label(format!("{}.{}-{} ↔ {}.{}-{}", l.a.design, l.a.refdes, r.probe.pins.0, l.b.design, l.b.refdes, r.probe.pins.1));
-                            ui.label(&r.probe.net_a);
-                            ui.label(&r.probe.net_b);
-                            ui.label(format!("{:.3} V", r.v_a));
-                            let total = if r.probe.shared > 1 { i18n::trf!(" ({} ピンの合計)", r.probe.shared) } else { String::new() };
-                            ui.label(match r.current {
-                                Some(i) if i.abs() >= 1e-3 => format!("{:.2} mA{total}", i * 1e3),
-                                Some(i) => format!("{:.1} µA{total}", i * 1e6),
-                                None => i18n::tr("(GND どうし)").to_string(),
+                        if crate::widgets::unless(ui, no_links, egui::Button::new(i18n::tr("全体の過渡解析"))).on_hover_text(i18n::tr("すべての基板をつないだ 1 つの回路で過渡解析をして、つないだピンごとの電圧と、ピンを流れる電流の時間の変化をグラフにします。電源を入れたときの突入や、ほかの基板へ送るクロックの形が分かります")).clicked() {
+                            wave_run = Some(true);
+                        }
+                        ui.horizontal(|ui| {
+                            ui.add(egui::TextEdit::singleline(&mut self.boards.tstop).hint_text("10m").desired_width(56.0)).on_hover_text(i18n::tr("過渡解析の期間 (秒。10m = 10 ms)。空なら 10 ms"));
+                            ui.label("s");
+                        });
+                        ui.end_row();
+                        if crate::widgets::unless(ui, no_links, egui::Button::new(i18n::tr("全体の AC 解析"))).on_hover_text(i18n::tr("すべての基板をつないだ 1 つの回路で AC 解析をして、つないだピンごとの電圧の大きさと位相をグラフにします。どれかの基板の電源に「AC 振幅」(AC 1 など) が要ります。基板にまたがるフィルタや、ケーブルの先での信号の落ち方が分かります")).clicked() {
+                            wave_run = Some(false);
+                        }
+                        ui.horizontal(|ui| {
+                            ui.add(egui::TextEdit::singleline(&mut self.boards.fstart).hint_text("10").desired_width(48.0)).on_hover_text(i18n::tr("AC 解析の開始周波数 (Hz)。空なら 10 Hz"));
+                            ui.label("〜");
+                            ui.add(egui::TextEdit::singleline(&mut self.boards.fstop).hint_text("1Meg").desired_width(48.0)).on_hover_text(i18n::tr("AC 解析の終了周波数 (Hz。1Meg = 1 MHz)。空なら 1 MHz"));
+                            ui.label("Hz");
+                        });
+                        ui.end_row();
+                    });
+                    match &self.boards.readings {
+                        Some(Ok(list)) if !list.is_empty() => {
+                            egui::Grid::new("system_dc").striped(true).num_columns(5).show(ui, |ui| {
+                                for h in ["ピン", "A のネット", "B のネット", "電圧", "電流 (A → B)"] {
+                                    ui.label(egui::RichText::new(i18n::tr(h)).strong());
+                                }
+                                ui.end_row();
+                                for r in list {
+                                    let l = &self.system.links[r.probe.link];
+                                    ui.label(format!("{}.{}-{} ↔ {}.{}-{}", l.a.design, l.a.refdes, r.probe.pins.0, l.b.design, l.b.refdes, r.probe.pins.1));
+                                    ui.label(&r.probe.net_a);
+                                    ui.label(&r.probe.net_b);
+                                    ui.label(format!("{:.3} V", r.v_a));
+                                    let total = if r.probe.shared > 1 { i18n::trf!(" ({} ピンの合計)", r.probe.shared) } else { String::new() };
+                                    ui.label(match r.current {
+                                        Some(i) if i.abs() >= 1e-3 => format!("{:.2} mA{total}", i * 1e3),
+                                        Some(i) => format!("{:.1} µA{total}", i * 1e6),
+                                        None => i18n::tr("(GND どうし)").to_string(),
+                                    });
+                                    ui.end_row();
+                                }
                             });
-                            ui.end_row();
+                        }
+                        Some(Ok(_)) => {
+                            ui.label(egui::RichText::new(i18n::tr("つないだピンに、どちらかの基板で何もつながっていません")).weak());
+                        }
+                        Some(Err(e)) => {
+                            ui.colored_label(crate::theme::error(), i18n::trf!("全体の回路を解けませんでした: {e}"));
+                        }
+                        None => {}
+                    }
+                    self.system_wave_ui(ui);
+                }
+                BoardsTab::Files => {
+                    ui.vertical(|ui| {
+                        let no_cable = harnesses.is_empty().then_some("ケーブルでつなぐつなぎがありません。つなぎの「ケーブルでつなぐ」で長さを決めると押せます");
+                        if ui.button(i18n::tr("全体の部品表 (CSV) を保存…")).on_hover_text(i18n::tr("すべての基板の部品を、種類ごとに数えた表です (基板ごとの部品番号と、作る枚数を掛けた合計)。ケーブルでつなぐつなぎがあれば、ケーブルのハウジング・コンタクト・電線 (色ごとの長さ) も入ります。まとめて買うときに使います")).clicked() {
+                            bom = true;
+                        }
+                        if crate::widgets::unless(ui, no_links, egui::Button::new(i18n::tr("全体の回路図を保存…"))).on_hover_text(i18n::tr("すべての基板をつないだ 1 枚の回路図 (.schjson) を保存します。開くと、過渡解析・AC 解析も全体でできます。部品番号には基板の名前が付きます (R1_main)")).clicked() {
+                            merged = true;
+                        }
+                        if ui.button(i18n::tr("全体の STEP を保存…")).on_hover_text(i18n::tr("重ねた基板をすべて、それぞれの位置に置いた 1 つの STEP にします (基板ごとに部品が分かれた組み立て)。ケースの CAD で全体を確かめるのに使います")).clicked() {
+                            step = true;
+                        }
+                        if crate::widgets::unless(ui, no_cable, egui::Button::new(i18n::tr("ケーブルの図 (SVG) を保存…"))).on_hover_text(i18n::tr("ケーブルごとに、両端のコネクタとピン・信号、線の色と長さ、相手のハウジングとコンタクトを描いた配線図です。印刷して、ケーブルを作るときと確かめるときに使います")).clicked() {
+                            harness_save = Some(true);
+                        }
+                        if crate::widgets::unless(ui, no_cable, egui::Button::new(i18n::tr("線の表 (CSV) を保存…"))).on_hover_text(i18n::tr("ケーブルの線ごとに 1 行 (色・AWG・長さ・両端のピンと信号) の表です。切る・圧着する・テスターで確かめるときの一覧に")).clicked() {
+                            harness_save = Some(false);
                         }
                     });
                 }
-                Some(Ok(_)) => {
-                    ui.label(egui::RichText::new(i18n::tr("つないだピンに、どちらかの基板で何もつながっていません")).weak());
-                }
-                Some(Err(e)) => {
-                    ui.colored_label(crate::theme::error(), i18n::trf!("全体の回路を解けませんでした: {e}"));
-                }
-                None => {}
             }
-            // the transient and the AC sweep of the whole system, as curves pin by pin
-            let no_links = self.system.links.is_empty().then_some("基板どうしのつなぎがまだありません。上の表でつなぎを足すと押せます");
-            ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut self.boards.tstop).hint_text("10m").desired_width(56.0)).on_hover_text(i18n::tr("過渡解析の期間 (秒。10m = 10 ms)。空なら 10 ms"));
-                ui.label("s");
-                if crate::widgets::unless(ui, no_links, egui::Button::new(i18n::tr("全体の過渡解析"))).on_hover_text(i18n::tr("すべての基板をつないだ 1 つの回路で過渡解析をして、つないだピンごとの電圧と、ピンを流れる電流の時間の変化をグラフにします。電源を入れたときの突入や、ほかの基板へ送るクロックの形が分かります")).clicked() {
-                    wave_run = Some(true);
-                }
-                ui.separator();
-                ui.add(egui::TextEdit::singleline(&mut self.boards.fstart).hint_text("10").desired_width(48.0)).on_hover_text(i18n::tr("AC 解析の開始周波数 (Hz)。空なら 10 Hz"));
-                ui.label("〜");
-                ui.add(egui::TextEdit::singleline(&mut self.boards.fstop).hint_text("1Meg").desired_width(48.0)).on_hover_text(i18n::tr("AC 解析の終了周波数 (Hz。1Meg = 1 MHz)。空なら 1 MHz"));
-                ui.label("Hz");
-                if crate::widgets::unless(ui, no_links, egui::Button::new(i18n::tr("全体の AC 解析"))).on_hover_text(i18n::tr("すべての基板をつないだ 1 つの回路で AC 解析をして、つないだピンごとの電圧の大きさと位相をグラフにします。どれかの基板の電源に「AC 振幅」(AC 1 など) が要ります。基板にまたがるフィルタや、ケーブルの先での信号の落ち方が分かります")).clicked() {
-                    wave_run = Some(false);
-                }
-            });
-            self.system_wave_ui(ui);
-            ui.horizontal(|ui| {
-                if ui.button(i18n::tr("全体の部品表 (CSV) を保存…")).on_hover_text(i18n::tr("すべての基板の部品を、種類ごとに数えた表です (基板ごとの部品番号と、作る枚数を掛けた合計)。ケーブルでつなぐつなぎがあれば、ケーブルのハウジング・コンタクト・電線 (色ごとの長さ) も入ります。まとめて買うときに使います")).clicked() {
-                    bom = true;
-                }
-                let no_cable = harnesses.is_empty().then_some("ケーブルでつなぐつなぎがありません。つなぎの「ケーブルでつなぐ」で長さを決めると押せます");
-                if crate::widgets::unless(ui, no_cable, egui::Button::new(i18n::tr("ケーブルの図 (SVG) を保存…"))).on_hover_text(i18n::tr("ケーブルごとに、両端のコネクタとピン・信号、線の色と長さ、相手のハウジングとコンタクトを描いた配線図です。印刷して、ケーブルを作るときと確かめるときに使います")).clicked() {
-                    harness_save = Some(true);
-                }
-                if crate::widgets::unless(ui, no_cable, egui::Button::new(i18n::tr("線の表 (CSV) を保存…"))).on_hover_text(i18n::tr("ケーブルの線ごとに 1 行 (色・AWG・長さ・両端のピンと信号) の表です。切る・圧着する・テスターで確かめるときの一覧に")).clicked() {
-                    harness_save = Some(false);
-                }
-            });
             match &self.boards.message {
                 Some(Ok(m)) => {
                     ui.colored_label(crate::theme::ok(), m);
@@ -977,6 +1025,20 @@ mod tests {
         assert_eq!(parse_pairs("").unwrap(), vec![]);
         assert_eq!(parse_pairs("1-1 2:3, 4=4").unwrap(), vec![("1".into(), "1".into()), ("2".into(), "3".into()), ("4".into(), "4".into())]);
         assert!(parse_pairs("1-").is_err());
+    }
+
+    #[test]
+    fn every_tab_of_the_window_draws() {
+        let mut app = App::default();
+        app.open_cable_sample();
+        assert_eq!(app.boards.tab, BoardsTab::Place, "the sample opens at its wire list");
+        let ctx = egui::Context::default();
+        for tab in BoardsTab::ALL {
+            app.boards.tab = tab;
+            let mut out = ctx.run_ui(Default::default(), |ui| app.boards_window(ui.ctx()));
+            out.textures_delta.clear();
+        }
+        assert!(app.boards.open);
     }
 
     /// An edit on a board, a switch to another and back: the edit can still be undone there. A renamed board keeps its steps; a project

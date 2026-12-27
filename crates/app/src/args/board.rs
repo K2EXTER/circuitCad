@@ -109,7 +109,9 @@ pub(super) fn apply(app: &mut App, a: &Args) {
         view3d(app, a);
     }
     if a.has("--order") {
-        app.board_ed.open_order();
+        // `--order N`: its tab, from 1 (the check, the picture, the files, the shopping list)
+        let tab = a.num::<usize>("--order").and_then(|n| crate::board_editor::OrderTab::ALL.get(n.wrapping_sub(1)).copied()).unwrap_or_default();
+        app.board_ed.open_order_at(tab);
     }
     // --nets: the window with the table of the nets
     if a.has("--nets") {

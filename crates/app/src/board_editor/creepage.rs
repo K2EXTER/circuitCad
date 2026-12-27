@@ -53,8 +53,12 @@ impl BoardEditor {
         let mut go = None;
         egui::Window::new(i18n::tr("沿面距離")).id(egui::Id::new("creepage_window")).open(&mut open).default_width(460.0).default_pos([(ctx.content_rect().right() - 500.0).max(420.0), 140.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             let c = &mut self.creep;
-            ui.label(egui::RichText::new(i18n::tr("電圧のかかる銅どうしが、基板の表面を伝ってどれだけ離れているかを、電圧と置き場所の汚れで決まる距離 (IEC 60664-1 の表) と比べます。電圧は回路図の過渡解析から")).small());
             ui.horizontal(|ui| {
+                ui.label(i18n::tr("電圧に対して、銅が近すぎる所を探します"));
+                crate::icons::help(ui, "電圧のかかる銅どうしが、基板の表面を伝ってどれだけ離れているかを、電圧と置き場所の汚れで決まる距離 (IEC 60664-1 の表 F.4) と比べます。電圧は回路図の過渡解析から取ります。家電 (IEC 60335-1) や電源 (IEC 62368-1) など製品の規格が決める距離があれば、そちらに従います");
+            });
+            ui.add_space(crate::theme::SPACE_S);
+            egui::Grid::new("creep_settings").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
                 ui.label(i18n::tr("置き場所"));
                 let now = c.settings.pollution.clamp(1, 3) as usize - 1;
                 let bar = crate::widgets::segment_bar(ui, &[("防湿・乾燥", None), ("屋内", None), ("屋外・結露", None)], Some(now));
@@ -68,8 +72,7 @@ impl BoardEditor {
                         c.settings.pollution = k as u8 + 1;
                     }
                 }
-            });
-            ui.horizontal(|ui| {
+                ui.end_row();
                 ui.label(i18n::tr("基板の材料"));
                 let name = |m: Material| match m {
                     Material::I => i18n::tr("I (セラミックなど)"),
@@ -84,14 +87,17 @@ impl BoardEditor {
                 })
                 .response
                 .on_hover_text(i18n::tr("材料の焦げにくさ (CTI) の組。ふつうのガラスエポキシ (FR-4) は IIIa、安い紙フェノールは IIIb です。データシートや基板屋の仕様に CTI が書いてあります"));
-            });
-            ui.horizontal(|ui| {
-                ui.checkbox(&mut c.settings.printed, i18n::tr("基板用の列を使う"))
+                ui.end_row();
+                ui.label("");
+                ui.checkbox(&mut c.settings.printed, i18n::tr("表の、基板用の短い距離を使う"))
                     .on_hover_text(i18n::tr("規格の表には、プリント基板の表面用の短い列があります (汚れの程度 1・2 で、材料 IIIb を除く)。製品の規格がそれを認めるときに使います。屋外 (汚れの程度 3) にはありません"));
+                ui.end_row();
                 ui.label(i18n::tr("見る電圧"));
-                ui.add(egui::DragValue::new(&mut c.settings.min_volts).range(0.0..=1000.0).speed(1.0).suffix(" V"))
+                ui.add(egui::DragValue::new(&mut c.settings.min_volts).range(0.0..=1000.0).speed(1.0).suffix(i18n::tr(" V を超える組")))
                     .on_hover_text(i18n::tr("これを超える電圧の組だけを見ます。汚れで表面が焦げて短絡する (トラッキング) のは、主にコンセントや母線の電圧です"));
+                ui.end_row();
             });
+            ui.add_space(crate::theme::SPACE_S);
             if crate::widgets::primary_button_wide(ui, None, "点検する").on_hover_text(i18n::tr("回路図の過渡解析 (まだなら実行します) から、ネットどうしの間のいちばん大きい電圧を取り、表と裏の面で銅の隙間を測ります")).clicked() {
                 c.request = true;
             }
@@ -103,15 +109,15 @@ impl BoardEditor {
                 Some(Ok(r)) => {
                     let used = c.used;
                     if r.findings.is_empty() {
-                        ui.label(i18n::trf!("{} 組を測り、どれも足りています ({})", r.pairs_checked, used.label()));
+                        ui.colored_label(crate::theme::ok(), i18n::trf!("✔ {} 組を測り、どれも足りています ({})", r.pairs_checked, used.label()));
                     } else {
-                        ui.label(i18n::trf!("{} 組を測り、{} か所が短い ({})", r.pairs_checked, r.findings.len(), used.label()));
+                        ui.colored_label(crate::theme::warn(), i18n::trf!("▲ {} 組を測り、{} か所が短い ({})", r.pairs_checked, r.findings.len(), used.label()));
                         egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
                             egui::Grid::new("creep_rows").num_columns(5).striped(true).spacing([10.0, 2.0]).show(ui, |ui| {
                                 ui.strong(i18n::tr("ネット"));
                                 ui.strong(i18n::tr("電圧"));
-                                ui.strong(i18n::tr("今"));
-                                ui.strong(i18n::tr("要る"));
+                                ui.strong(i18n::tr("今の距離"));
+                                ui.strong(i18n::tr("要る距離"));
                                 ui.label("");
                                 ui.end_row();
                                 for f in &r.findings {
@@ -131,18 +137,14 @@ impl BoardEditor {
                         if r.findings.iter().any(|f| f.around_slot) {
                             ui.label(egui::RichText::new(i18n::tr("* スリットを回り込んだ道の長さ")).small());
                         }
-                        ui.label(
-                            egui::RichText::new(i18n::trf!(
-                                "直し方: 銅を離す・間に幅 {} mm 以上のスリット (切り込み) を入れる・防湿コーティングをかける (置き場所を「防湿・乾燥」として扱えます)。部品の足どうしは形で決まるので、スリットかコーティングで守ります",
-                                pcb_core::creepage::groove_mm(used.pollution)
-                            ))
-                            .small(),
-                        );
+                        ui.horizontal(|ui| {
+                            ui.label(egui::RichText::new(i18n::trf!("直し方: 銅を離すか、間に幅 {} mm 以上のスリットを入れます", pcb_core::creepage::groove_mm(used.pollution))).color(crate::learn::NOTE));
+                            crate::icons::help(ui, "スリットは基板の切り込みです。防湿コーティングをかけても守れます (置き場所を「防湿・乾燥」として扱えます)。部品の足どうしの距離は部品の形で決まるので、スリットかコーティングで守ります");
+                        });
                     }
                     if !r.unknown.is_empty() {
                         ui.label(egui::RichText::new(i18n::trf!("回路図に電圧のないネット (見ていません): {}", r.unknown.join(", "))).small().color(crate::theme::warn()));
                     }
-                    ui.label(egui::RichText::new(i18n::tr("値は IEC 60664-1 の表 F.4 です。家電 (IEC 60335-1) や電源 (IEC 62368-1) など製品の規格が決める距離があれば、そちらに従います")).small());
                 }
             }
         }));

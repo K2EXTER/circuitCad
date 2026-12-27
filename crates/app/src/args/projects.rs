@@ -22,6 +22,9 @@ pub(super) fn multiboard_sample(app: &mut App, a: &Args) {
     if a.has("--system-ac") {
         app.run_system_wave(false);
     }
+    if ["--system-dc", "--system-tran", "--system-ac"].iter().any(|f| a.has(f)) {
+        app.boards.tab = crate::multiboard::BoardsTab::Simulate;
+    }
     // with --3d: the main board's 3D view with the stacked sensor board in it
     if a.has("--3d") {
         app.boards.open = false;
@@ -37,6 +40,10 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     // `--boards`: the window of the boards and their links (the check and its fixes)
     if a.has("--boards") {
         app.boards.open = true;
+        // `--boards N`: its tab, from 1 (the links, the 3D placing, the simulation, the files)
+        if let Some(t) = a.num::<usize>("--boards").and_then(|n| crate::multiboard::BoardsTab::ALL.get(n.wrapping_sub(1))) {
+            app.boards.tab = *t;
+        }
     }
     // `--select R1` also picks the part of a project's schematic (the board and the 3D view show it: the linked pick)
     if let Some(r) = a.val("--select") {

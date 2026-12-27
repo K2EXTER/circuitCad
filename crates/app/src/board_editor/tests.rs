@@ -663,6 +663,27 @@ mod order_flow {
         assert!(fab::ready(&e.order.checks), "{:?}", e.order.checks.iter().map(|c| &c.title).collect::<Vec<_>>());
     }
 
+    /// What must be fixed comes first with its explanation open, every tab draws, and an edit after the check is noticed.
+    #[test]
+    fn the_checks_are_in_the_order_of_their_weight_and_every_tab_draws() {
+        let mut e = routed_editor();
+        e.board.tracks.clear();
+        e.open_order();
+        let rank = |l: Level| [Level::Error, Level::Warn, Level::Info, Level::Ok].iter().position(|x| *x == l);
+        assert!(e.order.checks.windows(2).all(|w| rank(w[0].level) <= rank(w[1].level)));
+        assert_eq!((e.order.checks[0].level, e.order.shown), (Level::Error, Some(0)));
+        let ctx = egui::Context::default();
+        for tab in super::super::OrderTab::ALL {
+            e.order.tab = tab;
+            let mut out = ctx.run_ui(Default::default(), |ui| e.order_window(ui.ctx()));
+            out.textures_delta.clear();
+        }
+        assert!(e.order.preview.is_some(), "the picture is made when its tab opens");
+        assert_eq!(e.order.checked_rev, e.rev);
+        e.checkpoint();
+        assert_ne!(e.order.checked_rev, e.rev);
+    }
+
     #[test]
     fn choosing_a_fab_and_applying_it_changes_the_rules_and_drawing_defaults() {
         let mut e = routed_editor();
