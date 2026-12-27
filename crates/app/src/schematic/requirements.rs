@@ -64,7 +64,7 @@ ui.add(egui::DragValue::new(v).speed(speed).range(0.0..=1000.0).suffix(suffix).m
 
 /// The columns of the nets table: the details toggle, then what a row says (the delete button follows without a width).
 const NET_HEADS: [&str; 8] = ["", "名前", "ネット (, 区切り)", "役割", "線幅", "間隔", "電流", "理由"];
-const NET_COLS: [f32; 8] = [90.0, 124.0, 140.0, 164.0, 76.0, 76.0, 68.0, 210.0];
+const NET_COLS: [f32; 8] = [90.0, 160.0, 160.0, 164.0, 76.0, 76.0, 68.0, 360.0];
 
 /// A cell of a fixed width, its content at the left, so that the rows of the nets table line up without a grid (a grid cannot hold
 /// a row's details under it across all its columns).
@@ -376,7 +376,7 @@ pub fn requirements_window(&mut self, ctx: &egui::Context) {
         let mut changed = false;
         let (mut run_dc, mut apply_now) = (false, false);
         let (mut run_bp, mut apply_bp) = (false, false);
-        egui::Window::new(i18n::tr("設計の要件")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([1080.0, 480.0]).vscroll(true).hscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
+        egui::Window::new(i18n::tr("設計の要件")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([1290.0, 480.0]).vscroll(true).hscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.horizontal(|ui| {
                 crate::icons::help_label(ui, "回路の「こう作りたい」を書く表 (全シートで1つ)", "回路の「こう作りたい」を、ここに表で書いておきます。全シートで1つの表です。基板に取り込むと、ネットのクラス・電流・部品の組・距離のチェックになります。");
                 ui.add_space(12.0);

@@ -12,7 +12,7 @@
 //! worked on, `draw.rs` the parts and wires drawn, `power.rs` the board with the power on, `instruments.rs` the meter and the scope,
 //! `strip_view.rs` the stripboard and perfboard, `live.rs` the circuit running in time, `tests.rs` the tests.
 
-use crate::learn::{spaced, NOTE};
+use crate::learn::NOTE;
 use crate::schematic::SchEditor;
 use eframe::egui::{self, Color32, Pos2, Rect, Stroke, Vec2};
 use sch_core::breadboard::{auto_layout, board_nets, check, moved, unjoined, net_at, rotated, with_wire, without_wire, wire_end_moved, BoardNets, Hole, Layout, Look, Problem, Rail};

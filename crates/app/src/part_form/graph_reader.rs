@@ -844,7 +844,6 @@ impl GraphReader {
     /// The panel. `shown` is the page on screen; returns false when the reading should be dropped.
     pub fn ui(&mut self, ui: &mut egui::Ui, shown: usize) -> bool {
         let mut keep = true;
-        ui.label(egui::RichText::new(i18n::tr("1. 横軸の目盛りの数字を 2 つ以上クリック → 2. 縦軸の目盛りの数字を 2 つ以上クリック → 3. 曲線の上をクリックして点を取る (「曲線をたどる」なら 1 回のクリックで曲線の端から端まで)。数字が文字でない図は、目盛りの線をクリックして値を入れます。拡大すると正確に取れます")).small());
         // nothing placed yet: the reading goes with the page turned to (another graph of the list)
         if shown != self.page && self.x.ticks.is_empty() && self.y.ticks.is_empty() && self.points.is_empty() {
             self.page = shown;
@@ -857,20 +856,22 @@ impl GraphReader {
                 }
             });
         }
-        self.grid_ui(ui);
+        // --- step 1: the axes
+        ui.horizontal(|ui| {
+            crate::widgets::heading_inline(ui, "① 軸の目盛りを入れる");
+            crate::icons::help(ui, "横軸・縦軸の順に、目盛りの数字を 2 つ以上ずつクリックします。数字が文字でない図は、目盛りの線をクリックして値を入れます。拡大すると正確に取れます");
+        });
         let mode = self.mode;
-        let set_mode = |ui: &mut egui::Ui, m: Mode, label: &str, tip: &str, me: &mut Option<Mode>| {
-            if ui.selectable_label(mode == Some(m), i18n::tr(label)).on_hover_text(i18n::tr(tip)).clicked() {
-                *me = if mode == Some(m) { None } else { Some(m) };
-            }
-        };
         for (axis, m, name, tip) in [
-            (&mut self.x, Mode::XTick, "横軸の目盛りを足す", "ページの横軸の目盛りの数字をクリックすると、その位置と値を目盛りにします (数字の真ん中が目盛りの位置)。数字でない所をクリックしたら、下の欄に値を入れます"),
-            (&mut self.y, Mode::YTick, "縦軸の目盛りを足す", "ページの縦軸の目盛りの数字をクリックすると、その位置と値を目盛りにします。格子が対数どおりでない図は、数字の付いた目盛りを全部足すと、隣の目盛りの間で読みます"),
+            (&mut self.x, Mode::XTick, "横軸", "ページの横軸の目盛りの数字をクリックすると、その位置と値を目盛りにします (数字の真ん中が目盛りの位置)。数字でない所をクリックしたら、下の欄に値を入れます"),
+            (&mut self.y, Mode::YTick, "縦軸", "ページの縦軸の目盛りの数字をクリックすると、その位置と値を目盛りにします。格子が対数どおりでない図は、数字の付いた目盛りを全部足すと、隣の目盛りの間で読みます"),
         ] {
-            ui.separator();
             ui.horizontal_wrapped(|ui| {
-                set_mode(ui, m, name, tip, &mut self.mode);
+                ui.label(i18n::tr(name));
+                let on = mode == Some(m);
+                if ui.add(egui::Button::new(if on { i18n::tr("クリックして入れる…") } else { i18n::tr("目盛りを足す") }).selected(on)).on_hover_text(i18n::tr(tip)).clicked() {
+                    self.mode = if on { None } else { Some(m) };
+                }
                 ui.checkbox(&mut axis.log, i18n::tr("対数")).on_hover_text(i18n::tr("目盛りが 1・10・100 のように 10 倍ずつの軸なら入れます"));
                 egui::ComboBox::from_id_salt((name, "scale")).selected_text(i18n::tr(SCALES[axis.scale].0)).show_ui(ui, |ui| {
                     for (i, (s, _)) in SCALES.iter().enumerate() {
@@ -881,14 +882,18 @@ impl GraphReader {
                 .on_hover_text(i18n::tr("軸の単位の接頭語。軸が mA なら m を選ぶと、目盛りの「10」を 0.01 (A) として読みます"));
             });
             let mut remove = None;
-            ui.horizontal_wrapped(|ui| {
-                for (i, (_, text)) in axis.ticks.iter_mut().enumerate() {
-                    ui.add(egui::TextEdit::singleline(text).desired_width(66.0).hint_text(i18n::tr("値"))).on_hover_text(i18n::tr("目盛りの値。ページの数字をそのまま (10、0.1、1E-3、10m など)"));
-                    if ui.small_button("×").on_hover_text(i18n::tr("この目盛りを消します")).clicked() {
-                        remove = Some(i);
+            if !axis.ticks.is_empty() {
+                ui.horizontal_wrapped(|ui| {
+                    for (i, (_, text)) in axis.ticks.iter_mut().enumerate() {
+                        // as wide as the number: a cut-off "0.0001" would read as another value
+                    let width = (text.chars().count() as f32 * 8.0 + 8.0).max(36.0);
+                    ui.add(egui::TextEdit::singleline(text).desired_width(width).hint_text(i18n::tr("値"))).on_hover_text(i18n::tr("目盛りの値。ページの数字をそのまま (10、0.1、1E-3、10m など)"));
+                        if ui.small_button("×").on_hover_text(i18n::tr("この目盛りを消します")).clicked() {
+                            remove = Some(i);
+                        }
                     }
-                }
-            });
+                });
+            }
             if let Some(i) = remove {
                 axis.ticks.remove(i);
             }
@@ -905,33 +910,47 @@ impl GraphReader {
                 Err(_) => {}
             }
         }
-        ui.separator();
-        ui.horizontal_wrapped(|ui| {
-            set_mode(ui, Mode::Points, "点を取る", "曲線の上をクリックすると点を足します。ポインタの所の値が、そばに出ます", &mut self.mode);
-            ui.label(i18n::trf!("{} 点", self.points.len()));
-            ui.checkbox(&mut self.snap, i18n::tr("曲線に合わせる")).on_hover_text(i18n::tr("クリックした所の上下 6 pt に曲線 (黒か色の線) があれば、その線の真ん中に点を置きます。灰色の格子・枠の線・グラフの中の文字は曲線として扱いません。曲線が重なっている所は、外して自分で置いてください"));
-            if !self.points.is_empty() && ui.small_button(i18n::tr("最後の点を消す")).on_hover_text(i18n::tr("最後に取った点を消します")).clicked() {
-                self.points.pop();
-            }
-            if !self.points.is_empty() && ui.small_button(i18n::tr("点を全部消す")).on_hover_text(i18n::tr("取った点を全部消します (目盛りは残します)")).clicked() {
-                self.points.clear();
-                self.traced.clear();
-            }
+        self.grid_ui(ui);
+        // --- step 2: the curve, one way at a time with the settings of that way
+        crate::widgets::group_gap(ui);
+        ui.horizontal(|ui| {
+            crate::widgets::heading_inline(ui, "② 曲線を読む");
+            crate::icons::help(ui, "ふつうは「曲線をたどる」で、曲線の上を 1 回クリックします。別の曲線に移ってしまうときは「両端を指定」、それでも取れないときは「点を置いて合わせる」か「点を取る」を使います");
         });
-        ui.horizontal_wrapped(|ui| {
-            set_mode(ui, Mode::Trace, "曲線をたどる", "曲線の上を 1 回クリックすると、その曲線を左右の端までたどり、長さに沿って同じ間隔で点を足します。曲線の色 (黒・赤・青 …) を見分け、交わる所では向きの続く方をたどり、細い矢印の線や矢じりには乗りません。破線と実線が入れ替わる所 (別の曲線に移った所) で止め、ほかの線と重なって進んだ所とともに橙の丸で知らせます。たどった線はページに赤く出ます。途中で折り返す曲線は、折り返しの手前までです", &mut self.mode);
-            ui.label(i18n::tr("点の数"));
-            ui.add(egui::DragValue::new(&mut self.trace_n).range(3..=60)).on_hover_text(i18n::tr("1 本の曲線から取る点の数。曲線の長さに沿って同じ間隔で並べます (急な所にも点が入ります)"));
-            if !self.traced.is_empty() && ui.small_button(i18n::tr("最後の曲線を消す")).on_hover_text(i18n::tr("最後にたどった曲線と、その点を消します")).clicked() {
-                self.remove_last_trace();
+        const WAYS: [[(Mode, &str, &str); 2]; 2] = [
+            [
+                (Mode::Trace, "曲線をたどる", "曲線の上を 1 回クリックすると、その曲線を左右の端までたどり、長さに沿って同じ間隔で点を足します。曲線の色 (黒・赤・青 …) を見分け、交わる所では向きの続く方をたどり、細い矢印の線や矢じりには乗りません。破線と実線が入れ替わる所 (別の曲線に移った所) で止め、ほかの線と重なって進んだ所とともに橙の丸で知らせます。たどった線はページに赤く出ます。途中で折り返す曲線は、折り返しの手前までです"),
+                (Mode::Between, "両端を指定", "曲線の始点と終点を 1 回ずつクリックすると、その間でインクの上を通る道のうち、いちばん滑らかで線から外れない道を探して曲線を取ります。破線の切れ目は線の続きとして越え、交わる所はまっすぐ抜け、細い矢印の線や格子の線は避けます。束になった所や破線が実線に重なる所で、1 回のクリックのたどりが別の曲線に移るときに使います。端は近くの曲線の太さの線に寄せます。見つからなければ知らせます"),
+            ],
+            [
+                (Mode::Through, "点を置いて合わせる", "曲線の線の上に、両端と曲がる所ごとに 1 点をクリックで置き、「合わせる」を押すと、その点を通る滑らかな曲線を線のインクに乗せて点を取ります。点はいちばん近い線に乗るので、隣の曲線より読みたい曲線の近くに置きます。たどれない曲線 (破線が別の線と何度も交わる) に使います"),
+                (Mode::Points, "点を取る", "曲線の上をクリックすると点を足します。ポインタの所の値が、そばに出ます"),
+            ],
+        ];
+        for row in &WAYS {
+            let lit = row.iter().position(|w| mode == Some(w.0));
+            for (w, r) in row.iter().zip(crate::widgets::segment_bar(ui, &[(row[0].1, None), (row[1].1, None)], lit)) {
+                if r.on_hover_text(i18n::tr(w.2)).clicked() {
+                    self.mode = if mode == Some(w.0) { None } else { Some(w.0) };
+                }
             }
-            ui.checkbox(&mut self.pale, i18n::tr("薄い線")).on_hover_text(i18n::tr("薄い灰色や淡い色の曲線をたどります (ふつうは黒か濃い色の線だけを曲線として扱います)。クリックした所のいちばん近い線の色を覚え、その色だけをたどるので、色の違う格子や隣の曲線には移りません。名前で選ぶときにも使います"));
-            ui.checkbox(&mut self.fit, i18n::tr("インクに合わせる")).on_hover_text(i18n::tr("たどった線を、少ない点 (両端と曲がる所) とそこでの向きで決まる滑らかな曲線にして、線のインクに乗せ直します。破線の切れ目・交わる線・矢じりで揺れた所がならされます"));
-        });
-        ui.horizontal_wrapped(|ui| {
-            set_mode(ui, Mode::Between, "両端を指定", "曲線の始点と終点を 1 回ずつクリックすると、その間でインクの上を通る道のうち、いちばん滑らかで線から外れない道を探して曲線を取ります。破線の切れ目は線の続きとして越え、交わる所はまっすぐ抜け、細い矢印の線や格子の線は避けます。束になった所や破線が実線に重なる所で、1 回のクリックのたどりが別の曲線に移るときに使います。端は近くの曲線の太さの線に寄せます。見つからなければ知らせます", &mut self.mode);
-            set_mode(ui, Mode::Through, "点を置いて合わせる", "曲線の線の上に、両端と曲がる所ごとに 1 点をクリックで置き、「合わせる」を押すと、その点を通る滑らかな曲線を線のインクに乗せて点を取ります。点はいちばん近い線に乗るので、隣の曲線より読みたい曲線の近くに置きます。たどれない曲線 (破線が別の線と何度も交わる) に使います", &mut self.mode);
-            if self.mode == Some(Mode::Through) || !self.marks.is_empty() {
+        }
+        match self.mode {
+            Some(Mode::Points) => {
+                ui.checkbox(&mut self.snap, i18n::tr("曲線に合わせる")).on_hover_text(i18n::tr("クリックした所の上下 6 pt に曲線 (黒か色の線) があれば、その線の真ん中に点を置きます。灰色の格子・枠の線・グラフの中の文字は曲線として扱いません。曲線が重なっている所は、外して自分で置いてください"));
+            }
+            Some(Mode::Trace | Mode::Between | Mode::Through) => {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(i18n::tr("点の数"));
+                    ui.add(egui::DragValue::new(&mut self.trace_n).range(3..=60)).on_hover_text(i18n::tr("1 本の曲線から取る点の数。曲線の長さに沿って同じ間隔で並べます (急な所にも点が入ります)"));
+                    ui.checkbox(&mut self.pale, i18n::tr("薄い線")).on_hover_text(i18n::tr("薄い灰色や淡い色の曲線をたどります (ふつうは黒か濃い色の線だけを曲線として扱います)。クリックした所のいちばん近い線の色を覚え、その色だけをたどるので、色の違う格子や隣の曲線には移りません。名前で選ぶときにも使います"));
+                    ui.checkbox(&mut self.fit, i18n::tr("インクに合わせる")).on_hover_text(i18n::tr("たどった線を、少ない点 (両端と曲がる所) とそこでの向きで決まる滑らかな曲線にして、線のインクに乗せ直します。破線の切れ目・交わる線・矢じりで揺れた所がならされます"));
+                });
+            }
+            _ => {}
+        }
+        if self.mode == Some(Mode::Through) || !self.marks.is_empty() {
+            ui.horizontal_wrapped(|ui| {
                 let why_not = (self.marks.len() < 2).then_some("曲線の上に、両端の 2 点以上を置いてください");
                 if crate::widgets::unless(ui, why_not, egui::Button::new(i18n::tr("合わせる"))).on_hover_text(i18n::tr("置いた点を通る滑らかな曲線を線のインクに乗せて、点を取ります")).clicked() {
                     self.want_fit = Some(std::mem::take(&mut self.marks));
@@ -939,8 +958,8 @@ impl GraphReader {
                 if !self.marks.is_empty() && ui.small_button(i18n::tr("置いた点を消す")).on_hover_text(i18n::tr("「両端を指定」「点を置いて合わせる」で置いた点を消します")).clicked() {
                     self.marks.clear();
                 }
-            }
-        });
+            });
+        }
         ui.horizontal_wrapped(|ui| {
             ui.label(i18n::tr("名前で選ぶ"));
             ui.add(egui::TextEdit::singleline(&mut self.label).desired_width(110.0).hint_text("25°C")).on_hover_text(i18n::tr("読みたい曲線の名前を、図の中の文字のとおりに入れます (25°C、IL = 500mA、(2) など。空白は無視します)。図の下の注にある文字なら (「(2) Tj = 25 °C; typical」の 25°C)、その番号 (2) が付いた曲線を取ります"));
@@ -955,16 +974,17 @@ impl GraphReader {
                 self.want_label = Some(self.label.clone());
             }
         });
-        ui.horizontal_wrapped(|ui| {
-            let why_not = self.plot().is_none().then_some("先に横軸と縦軸の目盛りを入れてください");
-            if crate::widgets::unless(ui, why_not, egui::Button::new(i18n::tr("全部の曲線を読む")))
-                .on_hover_text(i18n::tr("枠の中の曲線を全部いっぺんに見つけ (破線も、交わる所と格子の上も)、図の中の文字と引き出し線から名前を付けて、色の線と番号で出します。読みたい曲線を 1 回クリックするか、番号のボタンを押すと、その曲線の点を取ります"))
-                .clicked()
-            {
-                self.want_all = true;
-            }
-            // the curves found by it, by number and name (the colour of each on the page)
-            if !self.candidate_names.is_empty() {
+        let why_not = self.plot().is_none().then_some("先に横軸と縦軸の目盛りを入れてください");
+        let many = crate::widgets::segment_row(ui, &[("全部の曲線を読む", why_not), ("凡例を読む", why_not)]);
+        if many[0].clone().on_hover_text(i18n::tr("枠の中の曲線を全部いっぺんに見つけ (破線も、交わる所と格子の上も)、図の中の文字と引き出し線から名前を付けて、色の線と番号で出します。読みたい曲線を 1 回クリックするか、番号のボタンを押すと、その曲線の点を取ります")).clicked() {
+            self.want_all = true;
+        }
+        if many[1].clone().on_hover_text(i18n::tr("枠の中の凡例 (短い色の線と、その右の名前) を読み、名前のボタンを並べます。絵の名前は文字認識で読むので、少し時間がかかり、読み違えることがあります")).clicked() {
+            self.want_legend = true;
+        }
+        if !self.candidate_names.is_empty() {
+            ui.horizontal_wrapped(|ui| {
+                // the curves found by it, by number and name (the colour of each on the page)
                 let mut take = None;
                 for (i, name) in self.candidate_names.iter().enumerate() {
                     let text = match name {
@@ -978,8 +998,31 @@ impl GraphReader {
                 if let Some(i) = take {
                     self.take_candidate_at(i);
                 }
-            }
-        });
+            });
+        }
+        self.legend_ui(ui);
+        if !self.points.is_empty() {
+            ui.horizontal_wrapped(|ui| {
+                ui.strong(i18n::trf!("{} 点", self.points.len()));
+                if !self.points.is_empty() && ui.small_button(i18n::tr("最後の点を消す")).on_hover_text(i18n::tr("最後に取った点を消します")).clicked() {
+                    self.points.pop();
+                }
+                if !self.traced.is_empty() && ui.small_button(i18n::tr("最後の曲線を消す")).on_hover_text(i18n::tr("最後にたどった曲線と、その点を消します")).clicked() {
+                    self.remove_last_trace();
+                }
+                if !self.points.is_empty() && ui.small_button(i18n::tr("全部消す")).on_hover_text(i18n::tr("取った点を全部消します (目盛りは残します)")).clicked() {
+                    self.points.clear();
+                    self.traced.clear();
+                }
+            });
+        }
+        // (what the last reading said, over the values: under them it was out of sight)
+        if let Some((ok, m)) = &self.msg {
+            ui.colored_label(if *ok { crate::theme::ok() } else { crate::theme::error() }, m);
+        }
+        // --- step 3: the values, and where they go
+        crate::widgets::group_gap(ui);
+        crate::widgets::heading_inline(ui, "③ 値を使う");
         ui.horizontal_wrapped(|ui| {
             ui.checkbox(&mut self.shift.on, i18n::tr("表の値に寄せる")).on_hover_text(i18n::tr("図が最大値 (max) の曲線しかないときなどに、読んだ曲線を表の 1 点 (typ) に合わせて全体をずらします。例: BT136 のオンの電圧の図は max なので、IT = 5 A で VT = 1.4 V (表の typ) に寄せる"));
             if self.shift.on {
@@ -1000,10 +1043,13 @@ impl GraphReader {
         match self.values() {
             Ok(v) => {
                 let lines: Vec<String> = v.iter().map(|(a, b)| format!("{} {}", short(*a), short(*b))).collect();
-                egui::ScrollArea::vertical().id_salt("graph_points").max_height(120.0).show(ui, |ui| {
-                    ui.monospace(lines.join("\n"));
-                });
                 ui.horizontal_wrapped(|ui| {
+                    if let Some(d) = self.dest
+                        && ui.button(i18n::tr(d.button())).on_hover_text(i18n::tr("取った点を、部品作成フォームの欄に入れます (前の中身は置き換えます)")).clicked()
+                    {
+                        self.out = Some(GraphOut { dest: d, points: v.clone(), page: self.page, by: String::new(), normalized: false, vce: None });
+                        self.msg = Some((true, i18n::trf!("{} 点をフォームに入れました", v.len())));
+                    }
                     if ui.button(i18n::tr("写す (1 行 1 点)")).on_hover_text(i18n::tr("「値 値」の行にして、クリップボードに写します")).clicked() {
                         ui.ctx().copy_text(lines.join("\n"));
                         self.msg = Some((true, i18n::trf!("{} 点を写しました", v.len())));
@@ -1013,20 +1059,14 @@ impl GraphReader {
                         ui.ctx().copy_text(format!("[{}]", items.join(", ")));
                         self.msg = Some((true, i18n::trf!("{} 点を .fit.json の形で写しました", v.len())));
                     }
-                    if let Some(d) = self.dest
-                        && ui.button(i18n::tr(d.button())).on_hover_text(i18n::tr("取った点を、部品作成フォームの欄に入れます (前の中身は置き換えます)")).clicked()
-                    {
-                        self.out = Some(GraphOut { dest: d, points: v.clone(), page: self.page, by: String::new(), normalized: false, vce: None });
-                        self.msg = Some((true, i18n::trf!("{} 点をフォームに入れました", v.len())));
-                    }
+                });
+                egui::ScrollArea::vertical().id_salt("graph_points").max_height(120.0).show(ui, |ui| {
+                    ui.monospace(lines.join("\n"));
                 });
             }
             Err(e) => {
                 ui.colored_label(crate::theme::info(), e);
             }
-        }
-        if let Some((ok, m)) = &self.msg {
-            ui.colored_label(if *ok { crate::theme::ok() } else { crate::theme::error() }, m);
         }
         ui.horizontal_wrapped(|ui| {
             if ui.button(i18n::tr("目盛りから始め直す")).on_hover_text(i18n::tr("目盛りと点を消して、いま出ているページの別の図を読み始めます (送り先の欄はそのまま)")).clicked() {
@@ -1041,26 +1081,31 @@ impl GraphReader {
 }
 
 impl GraphReader {
-    /// 「数字が絵の図」: the figure's number and the values at the grid, and the legend's curves to take by name.
+    /// 「数字が絵の図」: the figure's number and the values at the grid.
     fn grid_ui(&mut self, ui: &mut egui::Ui) {
-        ui.separator();
-        ui.label(egui::RichText::new(i18n::tr("数字が絵の図 (クリックで数字が取れない図)")).strong()).on_hover_text(i18n::tr("目盛りの数字や凡例が文字でなく絵の図 (ADI など) は、図の番号と、格子の線に印刷された値を書くと、枠と格子の線を見つけて目盛りを置きます"));
+        egui::CollapsingHeader::new(i18n::tr("数字が絵の図 (クリックで数字が取れない)")).id_salt("graph_grid").show(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(i18n::tr("図"));
+                ui.add(egui::TextEdit::singleline(&mut self.fig).desired_width(36.0).hint_text("33")).on_hover_text(i18n::tr("図の見出しの番号 (「Figure 33.」なら 33)。空なら、欄から開いたグラフか、いま出ているページのいちばん大きいグラフ"));
+                ui.label(i18n::tr("横の値"));
+                ui.add(egui::TextEdit::singleline(&mut self.xgrid).desired_width(100.0).hint_text("10..10M")).on_hover_text(i18n::tr("横軸の格子の線に印刷された値。左から順に「-40,-5,25,85,125」(値が等間隔でなくてよい。枠の線は数えない)、または両端「0..50」。対数の軸 (下の「対数」に印) は桁の範囲「10..10M」で、桁の線を細かい線の中から探します"));
+                ui.label(i18n::tr("縦の値"));
+                ui.add(egui::TextEdit::singleline(&mut self.ygrid).desired_width(100.0).hint_text("-120..0")).on_hover_text(i18n::tr("縦軸の格子の線に印刷された値。下から順に並べるか、両端「4.95..5.05」。対数の軸は「1..10k」"));
+                if ui.button(i18n::tr("格子に目盛りを置く")).on_hover_text(i18n::tr("図の枠と格子の線を見つけ、入れた値をその線に置きます。対数の軸は、先に下の「対数」に印を付けてください。横も縦も空なら、図のまわりに印刷された数字を読んで、それぞれの線に合わせます")).clicked() {
+                    self.want_grid = Some(self.grid_ask());
+                }
+            });
+        })
+        .header_response
+        .on_hover_text(i18n::tr("目盛りの数字や凡例が文字でなく絵の図 (ADI など) は、図の番号と、格子の線に印刷された値を書くと、枠と格子の線を見つけて目盛りを置きます"));
+    }
+
+    /// "凡例を読む": the legend's curves, to take by name.
+    fn legend_ui(&mut self, ui: &mut egui::Ui) {
+        if self.legend.is_empty() {
+            return;
+        }
         ui.horizontal_wrapped(|ui| {
-            ui.label(i18n::tr("図"));
-            ui.add(egui::TextEdit::singleline(&mut self.fig).desired_width(36.0).hint_text("33")).on_hover_text(i18n::tr("図の見出しの番号 (「Figure 33.」なら 33)。空なら、欄から開いたグラフか、いま出ているページのいちばん大きいグラフ"));
-            ui.label(i18n::tr("横の値"));
-            ui.add(egui::TextEdit::singleline(&mut self.xgrid).desired_width(100.0).hint_text("10..10M")).on_hover_text(i18n::tr("横軸の格子の線に印刷された値。左から順に「-40,-5,25,85,125」(値が等間隔でなくてよい。枠の線は数えない)、または両端「0..50」。対数の軸 (下の「対数」に印) は桁の範囲「10..10M」で、桁の線を細かい線の中から探します"));
-            ui.label(i18n::tr("縦の値"));
-            ui.add(egui::TextEdit::singleline(&mut self.ygrid).desired_width(100.0).hint_text("-120..0")).on_hover_text(i18n::tr("縦軸の格子の線に印刷された値。下から順に並べるか、両端「4.95..5.05」。対数の軸は「1..10k」"));
-            if ui.button(i18n::tr("格子に目盛りを置く")).on_hover_text(i18n::tr("図の枠と格子の線を見つけ、入れた値をその線に置きます。対数の軸は、先に下の「対数」に印を付けてください。横も縦も空なら、図のまわりに印刷された数字を読んで、それぞれの線に合わせます")).clicked() {
-                self.want_grid = Some(self.grid_ask());
-            }
-        });
-        ui.horizontal_wrapped(|ui| {
-            let why_not = (self.plot().is_none()).then_some("先に横軸と縦軸の目盛りを入れてください");
-            if crate::widgets::unless(ui, why_not, egui::Button::new(i18n::tr("凡例を読む"))).on_hover_text(i18n::tr("枠の中の凡例 (短い色の線と、その右の名前) を読み、名前のボタンを並べます。絵の名前は文字認識で読むので、少し時間がかかり、読み違えることがあります")).clicked() {
-                self.want_legend = true;
-            }
             let mut take = None;
             for (i, e) in self.legend.iter().enumerate() {
                 // the square in the curve's colour (dark ones too), the name in the panel's text colour
@@ -1110,6 +1155,29 @@ fn json_number(v: f64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The window draws in every way of reading, with a graph read and with nothing yet.
+    #[test]
+    fn the_window_draws_in_every_mode() {
+        let ctx = egui::Context::default();
+        for ticks in [false, true] {
+            let mut g = GraphReader::new(0, Some(Dest::DiodeForward));
+            if ticks {
+                for (m, p, v) in [(Mode::XTick, (10.0, 100.0), "0"), (Mode::XTick, (110.0, 100.0), "1"), (Mode::YTick, (0.0, 90.0), "0.0001"), (Mode::YTick, (0.0, 10.0), "1")] {
+                    g.mode = Some(m);
+                    g.click(p, Some((v, p)));
+                }
+                g.add_trace(vec![(10.0, 90.0), (110.0, 10.0)]);
+                assert!(g.values().is_ok_and(|v| !v.is_empty()));
+            }
+            for m in [None, Some(Mode::XTick), Some(Mode::YTick), Some(Mode::Points), Some(Mode::Trace), Some(Mode::Between), Some(Mode::Through)] {
+                g.mode = m;
+                let mut out = ctx.run_ui(Default::default(), |ui| assert!(g.ui(ui, 0)));
+                out.textures_delta.clear();
+                assert_eq!(g.mode, m);
+            }
+        }
+    }
 
     #[test]
     fn a_max_curve_is_moved_onto_the_tables_value_and_a_wrong_tick_is_told() {

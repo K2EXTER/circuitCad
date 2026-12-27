@@ -137,7 +137,7 @@ impl BoardEditor {
         }
         let mut open = true;
         egui::Window::new(i18n::tr("断面と電界 (インピーダンス)")).id(egui::Id::new("field_window")).open(&mut open).default_width(640.0).default_pos([420.0, 120.0]).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
-            ui.small(i18n::tr("配線の断面のまわりの電界を、断面を細かい格子に分けて解き (電界ソルバ)、特性インピーダンスを求めます。銅はエッチング後の台形、外層はレジストをかぶった、仕上がりの形で解きます"));
+            crate::icons::help_label(ui, "線幅と層から、特性インピーダンスを求めます", "配線の断面のまわりの電界を、断面を細かい格子に分けて解き (電界ソルバ)、特性インピーダンスを求めます。銅はエッチング後の台形、外層はレジストをかぶった、仕上がりの形で解きます");
             let table = self.board.layer_table().is_some();
             let layers = self.board.copper_layers();
             let fv = &mut self.field_view;
@@ -212,7 +212,9 @@ impl BoardEditor {
                 let r = fs::solve(&s, &sec);
                 let row = |ui: &mut egui::Ui, name: &str, tip: &str, v: String| {
                     ui.label(i18n::tr_dyn(name)).on_hover_text(i18n::tr_dyn(tip));
-                    ui.label(egui::RichText::new(v).strong());
+                    // the answer asked for stands out of the figures that explain it
+                    let main = name == "特性インピーダンス Z0" || name == "差動インピーダンス";
+                    ui.label(if main { egui::RichText::new(v).strong().size(18.0).color(crate::theme::ok()) } else { egui::RichText::new(v) });
                     ui.end_row();
                 };
                 egui::Grid::new("field_results").num_columns(2).spacing([16.0, 4.0]).show(ui, |ui| {

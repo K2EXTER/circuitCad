@@ -155,7 +155,7 @@ impl BreadboardView {
         }
         let mut open = true;
         let ctx = ui.ctx().clone();
-        egui::Window::new(i18n::tr("組む順と通電")).id(egui::Id::new("strip_build_steps")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(460.0).default_height(560.0).vscroll(true).show(&ctx, |ui| crate::widgets::window_body(ui, |ui| self.build_contents(ui, sch, l)));
+        egui::Window::new(i18n::tr("組む順と通電")).id(egui::Id::new("strip_build_steps")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(460.0).default_height(420.0).vscroll(true).show(&ctx, |ui| crate::widgets::window_body(ui, |ui| self.build_contents(ui, sch, l)));
         if !open {
             self.build.open = false;
             self.build.step = None;
@@ -170,7 +170,8 @@ impl BreadboardView {
     /// The steps, each with its parts in the order to solder them and what to read once it is powered.
     fn build_contents(&mut self, ui: &mut egui::Ui, sch: &mut SchEditor, l: &StripLayout) {
         {
-            ui.label(spaced("区画を 1 つずつ組んで、そのたびに電源を入れて確かめます。おかしな所があっても、いま付けた区画の数個の部品を見れば済みます。電源の入口の区画から順に並べ、区画の中は背の低い部品から (コネクタ・リレーは最後)。電源を入れる前に、テスターの抵抗レンジで電源の線と GND がショートしていないことを確かめ、電流を制限できる電源で入れます。").color(NOTE));
+            crate::icons::help_label(ui, "区画を 1 つずつ組み、そのたびに電源を入れて確かめます", "おかしな所があっても、いま付けた区画の数個の部品を見れば済みます。電源の入口の区画から順に並べ、区画の中は背の低い部品から (コネクタ・リレーは最後) です。");
+            ui.colored_label(crate::theme::warn(), i18n::tr("電源を入れる前に、電源の線と GND がショートしていないことを、テスターの抵抗レンジで確かめます。電流を制限できる電源で入れます"));
             let Some(steps) = self.build_result(sch, l).cloned() else {
                 ui.horizontal(|ui| {
                     ui.spinner();

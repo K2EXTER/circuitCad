@@ -818,7 +818,7 @@ impl SheetView {
         {
             let mut keep = true;
             let mut keep_open = true;
-            egui::Window::new(i18n::tr("グラフから点を読む")).open(&mut keep_open).default_pos([8.0, 56.0]).default_size([crate::PANEL_WIDTH - 20.0, 460.0]).resizable(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
+            egui::Window::new(i18n::tr("グラフから点を読む")).open(&mut keep_open).default_pos([8.0, 56.0]).default_size([crate::PANEL_WIDTH - 20.0, 760.0]).resizable(true).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
                 keep = g.ui(ui, d.page);
             }));
             if !keep || !keep_open {
@@ -1495,40 +1495,46 @@ impl Opened {
             if self.search.is_some() && ui.button(i18n::tr("消す")).on_hover_text(i18n::tr("検索の結果と枠を消します")).clicked() {
                 self.search = None;
             }
+            ui.menu_button(i18n::tr("見出しへ"), |ui| {
+                for h in HEADINGS {
+                    if ui.button(h.label()).on_hover_text(i18n::trf!("{} (英語・日本語の見出しを探します)", h.help())).clicked() {
+                        self.search = Search::new(h.queries(), Some(h.label()));
+                        ui.close();
+                    }
+                }
+            })
+            .response
+            .on_hover_text(i18n::tr("ピン配置・外形寸法・絶対最大定格などの見出しのあるページへ飛びます"));
         });
         if start {
             self.search = Search::new(Query::new(&self.query).into_iter().collect(), None);
         }
-        ui.horizontal_wrapped(|ui| {
-            if ui.button(i18n::tr("ピン表を囲む")).on_hover_text(i18n::tr("ページの上でピン表をドラッグで囲むと、番号と名前を読み取ります。読み取った内容は確認して、ピン表に入れます")).clicked() {
-                self.selecting = true;
-                self.target = None;
-                self.graph = None;
+        // what to do with the page: read its pin table, its graph, or be shown how to read it
+        let guide_open = self.guide.is_some();
+        let lit = if self.selecting { Some(0) } else if self.graph.is_some() { Some(1) } else { guide_open.then_some(2) };
+        let bar = crate::widgets::segment_bar(ui, &[("ピン表を囲む", None), ("グラフから点を読む", None), ("読み方の案内", None)], lit);
+        if bar[0].clone().on_hover_text(i18n::tr("ページの上でピン表をドラッグで囲むと、番号と名前を読み取ります。読み取った内容は確認して、ピン表に入れます")).clicked() {
+            self.selecting = true;
+            self.target = None;
+            self.graph = None;
+        }
+        // (a press while a graph is being read would throw its points away)
+        if bar[1].clone().on_hover_text(i18n::tr("いま出ているページのグラフで、軸の目盛りを 2 つずつクリックしてから曲線の上をクリックすると、点の値を読みます。読んだ点は写したり、部品作成フォームの欄に入れたりできます")).clicked() && self.graph.is_none() {
+            self.target = None;
+            self.selecting = false;
+            self.graph = Some(GraphReader::new(self.page, None));
+        }
+        if bar[2]
+            .clone()
+            .on_hover_text(i18n::tr("データシートを、どの順に・どこを読めばよいかを、8 つの手順で案内します (絶対最大定格、推奨動作条件、min・typ・max と条件、グラフ …)。手順ごとに、このデータシートのその見出しのページへ飛びます"))
+            .clicked()
+        {
+            self.guide = if guide_open { None } else { Some(0) };
+            if !guide_open {
+                let s = &crate::ds_reading::STEPS[0];
+                self.search = Search::new(s.terms.iter().filter_map(|t| Query::new(t)).collect(), Some(s.title));
             }
-            if ui.button(i18n::tr("グラフから点を読む")).on_hover_text(i18n::tr("いま出ているページのグラフで、軸の目盛りを 2 つずつクリックしてから曲線の上をクリックすると、点の値を読みます。読んだ点は写したり、部品作成フォームの欄に入れたりできます")).clicked() {
-                self.target = None;
-                self.selecting = false;
-                self.graph = Some(GraphReader::new(self.page, None));
-            }
-            let guide_open = self.guide.is_some();
-            if ui
-                .selectable_label(guide_open, i18n::tr("読み方の案内"))
-                .on_hover_text(i18n::tr("データシートを、どの順に・どこを読めばよいかを、8 つの手順で案内します (絶対最大定格、推奨動作条件、min・typ・max と条件、グラフ …)。手順ごとに、このデータシートのその見出しのページへ飛びます"))
-                .clicked()
-            {
-                self.guide = if guide_open { None } else { Some(0) };
-                if !guide_open {
-                    let s = &crate::ds_reading::STEPS[0];
-                    self.search = Search::new(s.terms.iter().filter_map(|t| Query::new(t)).collect(), Some(s.title));
-                }
-            }
-            ui.small(i18n::tr("見出しへ"));
-            for h in HEADINGS {
-                if ui.small_button(h.label()).on_hover_text(i18n::trf!("{} (英語・日本語の見出しを探します)", h.help())).clicked() {
-                    self.search = Search::new(h.queries(), Some(h.label()));
-                }
-            }
-        });
+        }
         self.guide_ui(ui);
         // a few pages per frame
         let mut picked = None;
