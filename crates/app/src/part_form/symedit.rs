@@ -5,7 +5,13 @@
 
 use super::pintable::{rows_of, text_of, PinRow};
 use super::*;
+use crate::canvas_theme::{col, Role};
 use sch_core::SymLayout;
+
+/// The height of the canvas.
+const CANVAS_H: f32 = 380.0;
+/// Pixels per grid step the wheel can reach.
+const ZOOM: std::ops::RangeInclusive<f32> = 5.0..=90.0;
 
 /// Where a pin dropped at `g` (symbol grid units, y down) goes: the side of the box it is nearest to, and its place
 /// among the other pins of that side (0 = before the first one).
@@ -100,23 +106,68 @@ impl PartForm {
         }
         let dragging = ui.input(|i| i.pointer.any_down());
         let (_, ex, _, ey) = self.sym_draw_view((0.0, ex, 0.0, ey), dragging && self.sym_draw.tool != symdraw::DrawTool::Pins);
-        let w = ui.available_width().min(560.0);
-        let scale = ((w - 40.0) / (2.0 * ex)).min(320.0 / (2.0 * ey)).clamp(6.0, 22.0);
-        let h = 2.0 * ey * scale + 10.0;
-        let (rect, _) = ui.allocate_exact_size(Vec2::new(w, h), Sense::hover());
-        let painter = ui.painter_at(rect);
-        painter.rect_filled(rect, 2.0, Color32::from_rgb(248, 245, 236));
+        // a canvas as the schematic's: its colours and its grid, the wheel zooms about the pointer, a drag on an empty place (or the
+        // middle button) moves it
+        let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), CANVAS_H), Sense::hover());
+        self.sym_draw.canvas = rect;
         let c = rect.center();
-        let to = |p: (f32, f32)| Pos2::new(c.x + p.0 * scale, c.y + p.1 * scale);
-        let from = |q: Pos2| ((q.x - c.x) / scale, (q.y - c.y) / scale);
-        let ink = Color32::from_rgb(120, 30, 30);
+        let fit = ((rect.width() - 40.0) / (2.0 * ex)).min((rect.height() - 50.0) / (2.0 * ey)).clamp(6.0, 34.0);
+        let (mut scale, mut mid) = self.sym_draw.view.unwrap_or((fit, [0.0, 0.0]));
+        let pins_tool = self.sym_draw.tool == symdraw::DrawTool::Pins;
+        let back = ui.interact(rect, ui.id().with("sym_pan"), if pins_tool { Sense::drag() } else { Sense::hover() });
+        if ui.rect_contains_pointer(rect) {
+            // (used up here, so that the tab does not scroll as well)
+            let dy = ui.input_mut(|i| std::mem::take(&mut i.smooth_scroll_delta).y);
+            if let Some(q) = ui.input(|i| i.pointer.hover_pos()).filter(|_| dy != 0.0) {
+                let new = (scale * (dy * 0.004).exp()).clamp(*ZOOM.start(), *ZOOM.end());
+                for (m, off) in mid.iter_mut().zip([q.x - c.x, q.y - c.y]) {
+                    *m += off / scale - off / new;
+                }
+                scale = new;
+                self.sym_draw.view = Some((scale, mid));
+            }
+            let pan = ui.input(|i| if i.pointer.middle_down() { i.pointer.delta() } else { Vec2::ZERO }) + if back.dragged() { back.drag_delta() } else { Vec2::ZERO };
+            if pan != Vec2::ZERO {
+                mid = [mid[0] - pan.x / scale, mid[1] - pan.y / scale];
+                self.sym_draw.view = Some((scale, mid));
+            }
+        }
+        let painter = ui.painter_at(rect);
+        painter.rect_filled(rect, 4.0, col(Role::Bg));
+        let to = |p: (f32, f32)| Pos2::new(c.x + (p.0 - mid[0]) * scale, c.y + (p.1 - mid[1]) * scale);
+        let from = |q: Pos2| ((q.x - c.x) / scale + mid[0], (q.y - c.y) / scale + mid[1]);
+        let ink = col(Role::Part);
+        let hot_ink = col(Role::Selection);
+        // the grid: the schematic's steps, and between them the finer steps the drawing snaps to; the two axes through the middle
+        let (g0, g1) = (from(rect.left_top()), from(rect.right_bottom()));
+        for (a, b) in [((g0.0, 0.0), (g1.0, 0.0)), ((0.0, g0.1), (0.0, g1.1))] {
+            painter.line_segment([to(a), to(b)], Stroke::new(1.0, col(Role::Grid).gamma_multiply(0.5)));
+        }
+        let mut dots = egui::epaint::Mesh::default();
+        let fine = if pins_tool { 1.0 } else { self.sym_draw.snap };
+        for (step, size, dim) in [(fine, 1.0, 0.6), (1.0, 2.0, 1.0)] {
+            if step * scale < 7.0 {
+                continue;
+            }
+            for x in (g0.0 / step).ceil() as i32..=(g1.0 / step).floor() as i32 {
+                for y in (g0.1 / step).ceil() as i32..=(g1.1 / step).floor() as i32 {
+                    dots.add_colored_rect(Rect::from_center_size(to((x as f32 * step, y as f32 * step)), Vec2::splat(size)), col(Role::Grid).gamma_multiply(dim));
+                }
+            }
+        }
+        painter.add(egui::Shape::mesh(dots));
+        if lay.hw > 0 && !sym.art.as_ref().is_some_and(|a| a.no_box) {
+            painter.rect_filled(Rect::from_two_pos(to((-lay.hw as f32, -lay.hh as f32)), to((lay.hw as f32, lay.hh as f32))), 0.0, col(Role::PartFill));
+        }
         // the symbol as the sheet draws it (a box, or the standard shape of a diode, a transistor ...)
         for (a, b) in crate::schematic::symbol_lines(&sym) {
-            painter.line_segment([to((a[0], a[1])), to((b[0], b[1]))], Stroke::new(1.6, ink));
+            painter.line_segment([to((a[0], a[1])), to((b[0], b[1]))], Stroke::new(2.0, ink));
         }
         // a standard shape has no box to write the names in (its body is 0 wide): they go by the lead's end
         let boxed = lay.hw > 0;
-        let font = FontId::proportional(11.0);
+        let font = crate::theme::canvas_font(&painter, (scale * 0.62).clamp(9.0, 24.0));
+        let small = crate::theme::canvas_font(&painter, (scale * 0.5).clamp(8.0, 18.0));
+        let name_ink = col(Role::PartName);
         let mut moved: Option<(String, PinSide, usize)> = None;
         let mut gap_change: Option<(String, i32)> = None;
         for (i, p) in lay.pins.iter().enumerate() {
@@ -126,11 +177,15 @@ impl PartForm {
             // is 0 wide): there only the outer part of the lead, one grid step long, is the pin's own
             let inner = if boxed { edge } else { tip + (edge - tip).normalized() * scale };
             let hit = Rect::from_two_pos(tip, inner).expand(scale * 0.7);
-            let pins_tool = self.sym_draw.tool == symdraw::DrawTool::Pins;
             let resp = ui.interact(hit, ui.id().with(("sym_pin", i)), if pins_tool { Sense::click_and_drag() } else { Sense::hover() });
             let hot = resp.hovered() || resp.dragged();
             if boxed || hot {
-                painter.line_segment([tip, inner], Stroke::new(if hot { 3.0 } else { 1.6 }, if hot { crate::theme::ACCENT } else { ink }));
+                painter.line_segment([tip, inner], Stroke::new(if hot { 3.5 } else { 2.0 }, if hot { hot_ink } else { ink }));
+            }
+            // the end the wires meet: what the pins' tool takes hold of
+            painter.circle(tip, if hot { 5.0 } else { 3.5 }, if hot { hot_ink } else { col(Role::Bg) }, Stroke::new(1.5, if hot { hot_ink } else { ink }));
+            if hot && pins_tool {
+                ui.ctx().set_cursor_icon(if resp.dragged() { egui::CursorIcon::Grabbing } else { egui::CursorIcon::Grab });
             }
             // the name inside the box next to its lead, the number by the lead outside
             let (name_at, name_align, num_align) = match p.side {
@@ -142,24 +197,33 @@ impl PartForm {
             if sym.art.as_ref().is_some_and(|a| a.no_names) {
                 // the names are left out of a drawn symbol
             } else if boxed {
-                painter.text(name_at, name_align, &p.name, font.clone(), Color32::from_gray(40));
+                painter.text(name_at, name_align, &p.name, font.clone(), if hot { hot_ink } else { name_ink });
             } else {
                 let (at, align) = match p.side {
-                    PinSide::Left => (tip - Vec2::new(4.0, 0.0), Align2::RIGHT_CENTER),
-                    PinSide::Right => (tip + Vec2::new(4.0, 0.0), Align2::LEFT_CENTER),
-                    PinSide::Top => (tip - Vec2::new(0.0, 3.0), Align2::CENTER_BOTTOM),
-                    PinSide::Bottom => (tip + Vec2::new(0.0, 3.0), Align2::CENTER_TOP),
+                    PinSide::Left => (tip - Vec2::new(8.0, 0.0), Align2::RIGHT_CENTER),
+                    PinSide::Right => (tip + Vec2::new(8.0, 0.0), Align2::LEFT_CENTER),
+                    PinSide::Top => (tip - Vec2::new(0.0, 7.0), Align2::CENTER_BOTTOM),
+                    PinSide::Bottom => (tip + Vec2::new(0.0, 7.0), Align2::CENTER_TOP),
                 };
-                painter.text(at, align, &p.name, font.clone(), Color32::from_gray(40));
+                painter.text(at, align, &p.name, font.clone(), if hot { hot_ink } else { name_ink });
             }
             let mid = tip + (inner - tip) / 2.0;
             let num_at = if matches!(p.side, PinSide::Left | PinSide::Right) { mid - Vec2::new(0.0, 2.0) } else { mid + Vec2::new(3.0, 0.0) };
-            painter.text(num_at, num_align, &p.number, FontId::proportional(10.0), Color32::from_gray(110));
+            painter.text(num_at, num_align, &p.number, small.clone(), col(Role::PinNumber));
             let gap = sym.pins.iter().find(|s| s.number == p.number).map_or(0, |s| s.gap);
             if let Some(q) = resp.interact_pointer_pos().filter(|_| resp.dragged()) {
                 let (side, before) = drop_at(&lay, &p.number, from(q));
                 draw_drop_mark(&painter, &lay, &p.number, side, before, &to);
-                painter.circle_filled(q, 4.0, crate::theme::ACCENT);
+                // the pin itself, following the pointer, turned to the side it would go to
+                let inward = match side {
+                    PinSide::Left => Vec2::new(1.0, 0.0),
+                    PinSide::Right => Vec2::new(-1.0, 0.0),
+                    PinSide::Top => Vec2::new(0.0, 1.0),
+                    PinSide::Bottom => Vec2::new(0.0, -1.0),
+                };
+                painter.line_segment([q, q + inward * 2.0 * scale], Stroke::new(3.0, hot_ink.gamma_multiply(0.7)));
+                painter.circle_filled(q, 5.0, hot_ink);
+                painter.text(q - inward * 12.0, Align2::CENTER_CENTER, &p.number, small.clone(), hot_ink);
             }
             if let Some(q) = resp.interact_pointer_pos().filter(|_| resp.drag_stopped()) {
                 let (side, before) = drop_at(&lay, &p.number, from(q));
@@ -196,23 +260,20 @@ impl PartForm {
                 r.gap = (r.gap as i32 + d).clamp(0, MAX_GAP as i32) as u8;
             }
         }
-        ui.horizontal_wrapped(|ui| {
-            if self.sym_draw.tool == symdraw::DrawTool::Pins {
-                ui.small(i18n::tr("ピンをドラッグで動かす・右クリックで空き"));
-            } else {
-                ui.small(i18n::tr("絵の上でドラッグして描く・選ぶ (Esc で「選ぶ」、Delete で消す)"));
-            }
-            let custom = rows.iter().any(|r| !r.side.is_empty() || r.gap > 0);
-            if crate::widgets::unless(ui, (!custom).then_some("いまは自動の配置です"), egui::Button::new(i18n::tr("自動の配置に戻す")).small()).on_hover_text(i18n::tr("向きと空きを全部消して、自動の配置 (前半が左、後半が右) に戻します。ピンの行の順番はそのままです")).clicked() {
-                for r in rows.iter_mut() {
-                    r.side.clear();
-                    r.gap = 0;
-                }
-            }
-        });
         if rows != before {
-            self.pins_text = text_of(&rows);
+            self.sym_draw.pin_undo.push(std::mem::replace(&mut self.pins_text, text_of(&rows)));
         }
+        // the line at the canvas's foot: what a drag does, and where the pointer is
+        let bar = Rect::from_min_max(Pos2::new(rect.left(), rect.bottom() - 22.0), rect.right_bottom());
+        painter.rect_filled(bar, 0.0, col(Role::TextChip));
+        let line = FontId::proportional(12.0);
+        let what = if pins_tool { "ピンをドラッグ = 別の辺・順番へ、右クリック = 空き、ホイール = 拡大、何も無い所をドラッグ = 移動" } else { "ドラッグ = 描く・動かす、Esc = 選ぶ、Delete = 消す、ホイール = 拡大、中ボタン = 移動" };
+        painter.text(bar.left_center() + Vec2::new(8.0, 0.0), Align2::LEFT_CENTER, i18n::tr(what), line.clone(), col(Role::Value));
+        if let Some(q) = ui.input(|i| i.pointer.hover_pos()).filter(|q| rect.contains(*q)) {
+            let g = from(q);
+            painter.text(bar.right_center() - Vec2::new(8.0, 0.0), Align2::RIGHT_CENTER, format!("X {:.1}  Y {:.1}", g.0, g.1), line, col(Role::Value));
+        }
+        ui.painter().rect_stroke(rect, 4.0, ui.visuals().widgets.noninteractive.bg_stroke, egui::StrokeKind::Inside);
         if self.sym_draw.tool != symdraw::DrawTool::Pins || !self.sym_art.is_empty() {
             self.sym_draw_fields(ui);
         }
@@ -237,4 +298,64 @@ fn draw_drop_mark(painter: &egui::Painter, lay: &SymLayout, dragged: &str, side:
         PinSide::Bottom => ((at, hh), (at, hh + 2.0)),
     };
     painter.line_segment([to(a), to(b)], Stroke::new(3.0, crate::theme::warn()));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// On the canvas as a mouse does it: a pin dragged from the left to the right side, Ctrl+Z, the wheel about the pointer, and a
+    /// drag on an empty place, which moves the view and no pin.
+    #[test]
+    fn the_canvas_drags_pins_undoes_zooms_and_moves() {
+        let ctx = egui::Context::default();
+        let mut f = PartForm { pins_text: "1 IN left\n2 GND left\n3 OUT right\n4 VCC right".into(), name: "X".into(), ..PartForm::default() };
+        f.sym_draw.view = Some((20.0, [0.0, 0.0]));
+        let frame = |f: &mut PartForm, events: Vec<egui::Event>| {
+            let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(700.0, 600.0))), events, ..Default::default() };
+            let mut out = ctx.run_ui(input, |ui| f.symbol_layout_ui(ui));
+            out.textures_delta.clear();
+        };
+        let none = egui::Modifiers::NONE;
+        let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: none };
+        let drag = |f: &mut PartForm, a: Pos2, b: Pos2| {
+            frame(f, vec![egui::Event::PointerMoved(a)]);
+            frame(f, vec![button(a, true)]);
+            for t in [0.3, 0.7, 1.0] {
+                frame(f, vec![egui::Event::PointerMoved(a + (b - a) * t)]);
+            }
+            frame(f, vec![button(b, false)]);
+            frame(f, vec![]);
+        };
+        frame(&mut f, vec![]);
+        let lay = f.to_def().unwrap().symbol().layout();
+        let mid = f.sym_draw.canvas.center();
+        let at = |p: (i32, i32)| mid + Vec2::new(p.0 as f32, p.1 as f32) * 20.0;
+        let start = f.pins_text.clone();
+        let tip = |n: &str| lay.pins.iter().find(|p| p.number == n).unwrap().tip;
+        // pin 1 below pin 4 on the right
+        let below = tip("4");
+        drag(&mut f, at(tip("1")), at((below.0, below.1 + 1)));
+        let sides = |f: &PartForm| rows_of(&f.pins_text).iter().map(|r| (r.number.clone(), r.side.clone())).collect::<Vec<_>>();
+        assert_eq!(sides(&f).last(), Some(&("1".to_string(), "right".to_string())), "{}", f.pins_text);
+        frame(&mut f, vec![egui::Event::Key { key: egui::Key::Z, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::COMMAND }]);
+        assert_eq!(f.pins_text, start);
+        // an empty place: the view moves with the pointer
+        let empty = f.sym_draw.canvas.left_top() + Vec2::new(30.0, 30.0);
+        drag(&mut f, empty, empty + Vec2::new(40.0, 20.0));
+        let (scale, m) = f.sym_draw.view.unwrap();
+        assert!(f.pins_text == start && scale == 20.0 && m[0] < -0.5 && m[1] < -0.2, "{m:?}");
+        // the wheel: larger, the point under the pointer stays there
+        let q = mid + Vec2::new(100.0, 50.0);
+        let under = |v: (f32, [f32; 2])| (v.1[0] + 100.0 / v.0, v.1[1] + 50.0 / v.0);
+        frame(&mut f, vec![egui::Event::PointerMoved(q)]);
+        let before = f.sym_draw.view.unwrap();
+        frame(&mut f, vec![egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: Vec2::new(0.0, 60.0), phase: egui::TouchPhase::Move, modifiers: none }]);
+        for _ in 0..10 {
+            frame(&mut f, vec![]);
+        }
+        let after = f.sym_draw.view.unwrap();
+        let (a, b) = (under(before), under(after));
+        assert!(after.0 > before.0 && (a.0 - b.0).abs() < 0.01 && (a.1 - b.1).abs() < 0.01, "{before:?} {after:?}");
+    }
 }

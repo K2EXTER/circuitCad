@@ -24,16 +24,16 @@ pub enum DrawTool {
     Text,
 }
 
-/// The tools as they are offered: the tool, its label and what it does.
-const TOOLS: &[(DrawTool, &str, &str)] = &[
-    (DrawTool::Pins, "ピン", "ピンをドラッグして、別の辺や順番に動かします。右クリックで前に空きを入れます"),
-    (DrawTool::Select, "選ぶ", "絵の線や文字をクリックで選び、ドラッグで動かします。Shift を押しながらで足して選びます。Delete で消し、矢印キーで 1 目盛り動かします"),
-    (DrawTool::Line, "線", "ドラッグで線を引きます。前の線の終わりから引くと、折れ線としてつながります"),
-    (DrawTool::Rect, "四角", "ドラッグで、角から角へ四角を描きます"),
-    (DrawTool::Circle, "円", "ドラッグで、中心から外へ円を描きます"),
-    (DrawTool::Arc, "円弧", "ドラッグで、中心から外へ半円を描きます (指した向きから左回りに 180°)。角度は下の欄で直せます"),
-    (DrawTool::Poly, "多角形", "クリックで角を 1 つずつ置きます。ダブルクリック (または最初の角をクリック・Enter) で閉じます。Esc でやめます"),
-    (DrawTool::Text, "文字", "クリックした所に文字を置きます。中身は下の欄で書きます"),
+/// The tools as they are offered: the tool, its picture, its label and what it does.
+const TOOLS: &[(DrawTool, Option<crate::icons::Icon>, &str, &str)] = &[
+    (DrawTool::Pins, Some(crate::icons::Icon::PadTh), "ピン", "ピンをドラッグして、別の辺や順番に動かします。右クリックで前に空きを入れます"),
+    (DrawTool::Select, Some(crate::icons::Icon::Select), "選ぶ", "絵の線や文字をクリックで選び、ドラッグで動かします。Shift を押しながらで足して選びます。Delete で消し、矢印キーで 1 目盛り動かします"),
+    (DrawTool::Line, Some(crate::icons::Icon::Silk), "線", "ドラッグで線を引きます。前の線の終わりから引くと、折れ線としてつながります"),
+    (DrawTool::Rect, Some(crate::icons::Icon::OutlineRect), "四角", "ドラッグで、角から角へ四角を描きます"),
+    (DrawTool::Circle, Some(crate::icons::Icon::Hole), "円", "ドラッグで、中心から外へ円を描きます"),
+    (DrawTool::Arc, Some(crate::icons::Icon::Rotate), "円弧", "ドラッグで、中心から外へ半円を描きます (指した向きから左回りに 180°)。角度は下の欄で直せます"),
+    (DrawTool::Poly, Some(crate::icons::Icon::OutlinePoly), "多角形", "クリックで角を 1 つずつ置きます。ダブルクリック (または最初の角をクリック・Enter) で閉じます。Esc でやめます"),
+    (DrawTool::Text, Some(crate::icons::Icon::Text), "文字", "クリックした所に文字を置きます。中身は下の欄で書きます"),
 ];
 
 /// The grids a point snaps to, in schematic grid steps (the pins sit on whole steps).
@@ -61,11 +61,17 @@ pub struct SymDraw {
     pub poly: Vec<[f32; 2]>,
     /// Where the right click landed (grid units), for the menu of a side or a corner.
     menu_at: Option<[f32; 2]>,
+    /// The canvas as the wheel and the drags left it: pixels per grid step and the point at its middle. None: the whole symbol, fitted.
+    pub view: Option<(f32, [f32; 2])>,
+    /// Where the canvas was drawn last (the screen).
+    pub canvas: Rect,
+    /// The pin text before each change made on the picture, the last one on top.
+    pub pin_undo: Vec<String>,
 }
 
 impl Default for SymDraw {
     fn default() -> Self {
-        Self { tool: DrawTool::Pins, sel: vec![], snap: 0.5, undo: vec![], drag: None, frozen: None, last_line: None, grip: None, gdrag: false, poly: vec![], menu_at: None }
+        Self { tool: DrawTool::Pins, sel: vec![], snap: 0.5, undo: vec![], drag: None, frozen: None, last_line: None, grip: None, gdrag: false, poly: vec![], menu_at: None, view: None, canvas: Rect::NOTHING, pin_undo: vec![] }
     }
 }
 
@@ -223,25 +229,51 @@ impl SymDraw {
 }
 
 impl PartForm {
-    /// The row of tools over the symbol's picture, and the drawing's own switches (the box, the pin names).
+    /// The bar of tools over the symbol's canvas, as over the schematic; then the grid, the whole view and undo.
     pub(super) fn sym_draw_tools(&mut self, ui: &mut egui::Ui) {
         let d = &mut self.sym_draw;
-        ui.horizontal_wrapped(|ui| {
-            for (tool, label, tip) in TOOLS {
-                if ui.selectable_label(d.tool == *tool, i18n::tr(label)).on_hover_text(i18n::tr(tip)).clicked() {
-                    d.tool = *tool;
-                    d.drag = None;
-                    d.last_line = None;
-                    d.poly.clear();
+        let items: Vec<_> = TOOLS.iter().map(|t| (t.1, t.2, None)).collect();
+        for (t, r) in TOOLS.iter().zip(crate::widgets::segment_row_icons(ui, &items, TOOLS.iter().position(|t| t.0 == d.tool))) {
+            if r.on_hover_text(i18n::tr(t.3)).clicked() {
+                d.tool = t.0;
+                d.drag = None;
+                d.last_line = None;
+                d.poly.clear();
+            }
+        }
+        let pins = d.tool == DrawTool::Pins;
+        let rows = super::pintable::rows_of(&self.pins_text);
+        let custom = rows.iter().any(|r| !r.side.is_empty() || r.gap > 0);
+        ui.horizontal(|ui| {
+            // Ctrl+Z for the pins, while no box is being typed in (the drawing tools have theirs)
+            let nothing = if pins { d.pin_undo.is_empty() } else { !d.can_undo(&self.sym_art) };
+            let key = pins && ui.rect_contains_pointer(ui.clip_rect()) && !ui.ctx().egui_wants_keyboard_input() && ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::Z));
+            if crate::widgets::unless(ui, nothing.then_some("戻す操作がありません"), egui::Button::new(i18n::tr("元に戻す"))).on_hover_text(i18n::tr("絵の上でした操作を、ひとつ前に戻します (Ctrl+Z)")).clicked() || key {
+                if !pins {
+                    d.undo(&mut self.sym_art);
+                } else if let Some(t) = d.pin_undo.pop() {
+                    self.pins_text = t;
                 }
             }
-            ui.separator();
-            ui.label(i18n::tr("目盛り"));
-            egui::ComboBox::from_id_salt("sym_draw_snap").selected_text(format!("{}", d.snap)).width(56.0).show_ui(ui, |ui| {
-                for s in SNAPS {
-                    ui.selectable_value(&mut d.snap, *s, format!("{s}"));
+            if crate::widgets::unless(ui, d.view.is_none().then_some("いまは全体が見えています"), egui::Button::new(i18n::tr("全体"))).on_hover_text(i18n::tr("記号の全体が見える大きさに戻します")).clicked() {
+                d.view = None;
+            }
+            if crate::widgets::unless(ui, (!custom).then_some("いまは自動の配置です"), egui::Button::new(i18n::tr("自動の配置に戻す"))).on_hover_text(i18n::tr("向きと空きを全部消して、前半のピンを左、後半を右に並べます")).clicked() {
+                let mut rows = rows;
+                for r in rows.iter_mut() {
+                    r.side.clear();
+                    r.gap = 0;
                 }
-            }).response.on_hover_text(i18n::tr("絵の点が付く目盛りです。1 が回路図の 1 目盛り (ピンの間は 2 目盛り) です"));
+                d.pin_undo.push(std::mem::replace(&mut self.pins_text, super::pintable::text_of(&rows)));
+            }
+            if !pins {
+                ui.label(i18n::tr("目盛り"));
+                egui::ComboBox::from_id_salt("sym_draw_snap").selected_text(format!("{}", d.snap)).width(56.0).show_ui(ui, |ui| {
+                    for s in SNAPS {
+                        ui.selectable_value(&mut d.snap, *s, format!("{s}"));
+                    }
+                }).response.on_hover_text(i18n::tr("絵の点が付く目盛りです。1 が回路図の 1 目盛り (ピンの間は 2 目盛り) です"));
+            }
         });
     }
 
@@ -249,7 +281,7 @@ impl PartForm {
     /// back; `scale` is pixels per grid step.
     pub(super) fn sym_draw_canvas(&mut self, ui: &mut egui::Ui, rect: Rect, to: &dyn Fn((f32, f32)) -> Pos2, from: &dyn Fn(Pos2) -> (f32, f32), scale: f32) {
         let painter = ui.painter_at(rect);
-        let accent = crate::theme::ACCENT;
+        let accent = crate::canvas_theme::col(crate::canvas_theme::Role::Selection);
         // the picked pieces over the drawing
         for &i in &self.sym_draw.sel {
             if let Some(s) = self.sym_art.shapes.get(i) {
@@ -541,9 +573,6 @@ impl PartForm {
         ui.horizontal_wrapped(|ui| {
             if crate::widgets::unless(ui, d.sel.is_empty().then_some("先に絵を選んでください"), egui::Button::new(i18n::tr("消す"))).on_hover_text(i18n::tr("選んだ線や文字を消します (Delete)")).clicked() {
                 d.remove(art);
-            }
-            if crate::widgets::unless(ui, (!d.can_undo(art)).then_some("戻す操作がありません"), egui::Button::new(i18n::tr("元に戻す"))).on_hover_text(i18n::tr("ひとつ前に戻します (Ctrl+Z)")).clicked() {
-                d.undo(art);
             }
             if crate::widgets::unless(ui, art.is_empty().then_some("絵はまだありません"), egui::Button::new(i18n::tr("絵を全部消す"))).on_hover_text(i18n::tr("描いた絵と、箱・ピンの名前の設定を全部消して、ふつうの記号に戻します (元に戻すで戻せます)")).clicked() {
                 d.checkpoint(art);
