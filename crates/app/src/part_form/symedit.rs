@@ -116,10 +116,9 @@ impl PartForm {
         let pins_tool = self.sym_draw.tool == symdraw::DrawTool::Pins;
         let back = ui.interact(rect, ui.id().with("sym_pan"), if pins_tool { Sense::drag() } else { Sense::hover() });
         if ui.rect_contains_pointer(rect) {
-            // (used up here, so that the tab does not scroll as well)
-            let dy = ui.input_mut(|i| std::mem::take(&mut i.smooth_scroll_delta).y);
-            if let Some(q) = ui.input(|i| i.pointer.hover_pos()).filter(|_| dy != 0.0) {
-                let new = (scale * (dy * 0.004).exp()).clamp(*ZOOM.start(), *ZOOM.end());
+            let turn = wheel(ui);
+            if let Some(q) = ui.input(|i| i.pointer.hover_pos()).filter(|_| turn != 1.0) {
+                let new = (scale * turn).clamp(*ZOOM.start(), *ZOOM.end());
                 for (m, off) in mid.iter_mut().zip([q.x - c.x, q.y - c.y]) {
                     *m += off / scale - off / new;
                 }
@@ -278,6 +277,12 @@ impl PartForm {
             self.sym_draw_fields(ui);
         }
     }
+}
+
+/// How many times larger the wheel makes a canvas this frame (1.0: not turned). Used up here, so that the tab under the canvas does
+/// not scroll as well: call it with the pointer over the canvas.
+pub(super) fn wheel(ui: &egui::Ui) -> f32 {
+    (ui.input_mut(|i| std::mem::take(&mut i.smooth_scroll_delta).y) * 0.004).exp()
 }
 
 /// The place a dragged pin would go: a short bar where its lead will be, between the pins it falls between.

@@ -94,6 +94,8 @@ pub struct PadEdit {
     pub poly: Vec<(f64, f64)>,
     /// Write the dimensions of what is picked on the picture.
     pub dims: bool,
+    /// Write how far what is picked is from the part's centre (the origin), across and up.
+    pub from_origin: bool,
     /// Where the right click landed (mm), for the menu of a silk shape's side or corner.
     menu_at: Option<(f64, f64)>,
     /// The grid in mm (one of `SNAPS`).
@@ -105,6 +107,8 @@ pub struct PadEdit {
     frozen: Option<View>,
     /// While a box is dragged on an empty spot (picks the pads inside), or a silk piece is drawn: its two corners in mm.
     band: Option<((f64, f64), (f64, f64))>,
+    /// The canvas as the wheel and the middle button left it; None: the whole footprint, fitted.
+    view: Option<View>,
     /// Where the picture was drawn last and how (the tests point at a pad with it).
     shown: Option<(Rect, View)>,
 }
@@ -185,7 +189,7 @@ impl PadEdit {
         let fp = pkg.build(name)?;
         let pads = fp.pads.iter().map(|p| parse::pad_spec(&fp, p)).collect();
         let holes = fp.holes.iter().map(|h| HoleSpec { x: h.pos.x, y: h.pos.y, drill: h.drill, slot: h.slot, slot_v: h.slot_v }).collect();
-        Ok(PadEdit { pads, holes, silk: vec![], sel: None, multi: vec![], hole: None, silk_sel: None, tool: PadTool::Select, vsel: None, vdrag: false, poly: vec![], dims: true, menu_at: None, snap: 0.05, undo: vec![], drag: None, frozen: None, band: None, shown: None })
+        Ok(PadEdit { pads, holes, silk: vec![], sel: None, multi: vec![], hole: None, silk_sel: None, tool: PadTool::Select, vsel: None, vdrag: false, poly: vec![], dims: true, from_origin: true, menu_at: None, snap: 0.05, undo: vec![], drag: None, frozen: None, band: None, view: None, shown: None })
     }
 
     /// The pads as the part's package.
@@ -619,6 +623,41 @@ impl PadEdit {
         vec![]
     }
 
+    /// How far the shown pad (or the picked hole or silk corner) is from the part's centre, across and up: the numbers a data sheet's
+    /// land pattern gives from its centre lines. On the pad's outer sides,
+    /// clear of the other pads; beyond the size's dimensions where those are (above and at the left).
+    pub fn origin_dimensions(&self, text: f64, gap: f64) -> Vec<Dimension> {
+        let (x, y, hw, hh) = if let Some(p) = self.sel.and_then(|i| self.pads.get(i)) {
+            let (w, h) = p.pad_shape().map(|s| s.size()).unwrap_or((p.w, p.h));
+            (p.x, p.y, w / 2.0, h / 2.0)
+        } else if let Some(h) = self.hole.and_then(|i| self.holes.get(i)) {
+            if self.dims {
+                // (`dimensions` writes a hole's place already)
+                return vec![];
+            }
+            (h.x, h.y, h.drill / 2.0, h.drill / 2.0)
+        } else if let Some((x, y)) = self.vsel.and_then(|h| self.handle_point(h)) {
+            (x, y, 0.0, 0.0)
+        } else {
+            return vec![];
+        };
+        let mk = |dir: DimDir, off: f64| {
+            let mut d = Dimension::new(Point::new(0.0, 0.0), Point::new(x, y), off, dir);
+            d.text_height = text;
+            d
+        };
+        let beyond = if self.dims { 2.9 * gap } else { gap };
+        let mut v = vec![];
+        if x.abs() > 1e-9 {
+            v.push(mk(DimDir::Horizontal, if y >= 0.0 { y + hh + beyond } else { y - hh - gap }));
+        }
+        if y.abs() > 1e-9 {
+            // (the offset to the left of +y is -x)
+            v.push(mk(DimDir::Vertical, if x < 0.0 { -(x - hw - beyond) } else { -(x + hw + gap) }));
+        }
+        v
+    }
+
     /// The box round the pads, holes and silk: (x0, y0, x1, y1) mm.
     fn bounds(&self) -> (f64, f64, f64, f64) {
         let mut b = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
@@ -686,12 +725,11 @@ impl PartForm {
         let Some(mut e) = self.pad_edit.take() else { return };
         let mut stop = false;
         ui.horizontal_wrapped(|ui| {
-            ui.colored_label(crate::theme::warn(), i18n::tr("パッドを絵で直しています (下の寸法・標準の形・追加のパッドの欄は使われません)。"));
+            ui.label(egui::RichText::new(i18n::tr("寸法の欄の代わりに、この絵のパッドを使います")).small());
             if ui.button(i18n::tr("寸法に戻す")).on_hover_text(i18n::tr("絵で直したパッドを捨てて、寸法の欄 (または標準の形) から作るのに戻します。描いたシルクは残ります")).clicked() {
                 stop = true;
             }
         });
-        ui.small(i18n::tr("クリックで選び (Shift で足して選ぶ・何もない所からドラッグで囲んで選ぶ)、ドラッグで動かします (矢印キーでも 1 目盛り)。座標は部品の中心から mm、右が +X・上が +Y。Delete で消し、Ctrl+Z で元に戻します"));
         tools(ui, &mut e);
         canvas(ui, &mut e, &body_silk);
         fields(ui, &mut e);
@@ -700,48 +738,112 @@ impl PartForm {
     }
 }
 
-/// The tools over the picture: pick, draw a silk line or circle.
+/// A length as the canvas writes it: two decimals, or three when the third says something (0.635).
+fn length_text(mm: f64) -> String {
+    let t = format!("{mm:.3}");
+    t.strip_suffix('0').map(str::to_string).unwrap_or(t)
+}
+
+/// The tools of the canvas.
+const TOOLS: &[(PadTool, crate::icons::Icon, &str, &str)] = &[
+    (PadTool::Select, crate::icons::Icon::Select, "選ぶ", "パッド・穴・シルクの線をクリックで選び、ドラッグで動かします"),
+    (PadTool::SilkLine, crate::icons::Icon::Silk, "シルクの線", "ドラッグでシルク (部品の印刷) の線を引きます。外形や向きの印を、データシートの絵のとおりに描くときに"),
+    (PadTool::SilkRect, crate::icons::Icon::OutlineRect, "シルクの四角", "ドラッグで、角から角へシルクの四角を描きます (部品の外形に)。あとで角を動かす・足す・辺を円弧にすることができます"),
+    (PadTool::SilkCircle, crate::icons::Icon::Hole, "シルクの円", "ドラッグで、中心から外へシルクの円を描きます (1 番ピンの印・丸い部品の外形に)"),
+    (PadTool::SilkPoly, crate::icons::Icon::OutlinePoly, "シルクの多角形", "クリックで角を 1 つずつ置きます。ダブルクリック (または最初の角をクリック・Enter) で閉じます。Esc でやめます"),
+];
+
+/// The bar of tools over the canvas, as over the board; under it what is added and taken away, undo, the whole view and the grid.
 fn tools(ui: &mut egui::Ui, e: &mut PadEdit) {
+    let items: Vec<_> = TOOLS.iter().map(|t| (Some(t.1), t.2, None)).collect();
+    for (t, r) in TOOLS.iter().zip(crate::widgets::segment_row_icons(ui, &items, TOOLS.iter().position(|t| t.0 == e.tool))) {
+        if r.on_hover_text(i18n::tr(t.3)).clicked() {
+            e.tool = t.0;
+            e.band = None;
+            e.poly.clear();
+        }
+    }
     ui.horizontal_wrapped(|ui| {
-        for (tool, label, tip) in [
-            (PadTool::Select, "選ぶ", "パッド・穴・シルクの線をクリックで選び、ドラッグで動かします"),
-            (PadTool::SilkLine, "シルクの線", "ドラッグでシルク (部品の印刷) の線を引きます。外形や向きの印を、データシートの絵のとおりに描くときに"),
-            (PadTool::SilkRect, "シルクの四角", "ドラッグで、角から角へシルクの四角を描きます (部品の外形に)。あとで角を動かす・足す・辺を円弧にすることができます"),
-            (PadTool::SilkCircle, "シルクの円", "ドラッグで、中心から外へシルクの円を描きます (1 番ピンの印・丸い部品の外形に)"),
-            (PadTool::SilkPoly, "シルクの多角形", "クリックで角を 1 つずつ置きます。ダブルクリック (または最初の角をクリック・Enter) で閉じます。Esc でやめます"),
-        ] {
-            if ui.selectable_label(e.tool == tool, i18n::tr(label)).on_hover_text(i18n::tr(tip)).clicked() {
-                e.tool = tool;
-                e.band = None;
-                e.poly.clear();
-            }
+        if ui.button(i18n::tr("＋ パッド")).on_hover_text(i18n::tr("選んだパッドを写して、となりに置きます (並んだパッドなら同じ間隔で次へ)。ピン番号は次の番号になります。何も選んでいなければ最後のパッドを写します")).clicked() {
+            e.add();
+        }
+        if ui.button(i18n::tr("＋ 穴")).on_hover_text(i18n::tr("めっきなしの穴 (位置決めの足・ねじの穴) を、パッドの右に足します。ドラッグで動かし、径は下の欄で直します")).clicked() {
+            e.add_hole();
+        }
+        let none = e.picked_pads().is_empty() && e.hole.is_none() && e.silk_sel.is_none();
+        if crate::widgets::unless(ui, none.then_some("先にパッドか穴かシルクを選んでください"), egui::Button::new(i18n::tr("消す"))).on_hover_text(i18n::tr("選んだパッド・穴・シルクを消します (Delete)")).clicked() {
+            e.remove();
+        }
+        if crate::widgets::unless(ui, (!e.can_undo()).then_some("戻す操作がありません"), egui::Button::new(i18n::tr("元に戻す"))).on_hover_text(i18n::tr("ひとつ前に戻します (Ctrl+Z)")).clicked() {
+            e.undo();
+        }
+        if crate::widgets::unless(ui, e.view.is_none().then_some("いまは全体が見えています"), egui::Button::new(i18n::tr("全体"))).on_hover_text(i18n::tr("パッドと穴の全体が見える大きさに戻します")).clicked() {
+            e.view = None;
         }
         ui.separator();
-        ui.checkbox(&mut e.dims, i18n::tr("寸法を出す")).on_hover_text(i18n::tr("選んだものの寸法を絵に書きます: 2 つのパッドの間 (ピッチ)、パッドの大きさ、シルクの大きさ、穴の位置 (部品の中心から)。何も選んでいなければ、パッドの並びの端から端まで"));
+        ui.label(i18n::tr("目盛り"));
+        egui::ComboBox::from_id_salt("pad_snap").selected_text(format!("{} mm", e.snap)).width(80.0).show_ui(ui, |ui| {
+            for s in SNAPS {
+                ui.selectable_value(&mut e.snap, *s, format!("{s} mm"));
+            }
+        }).response.on_hover_text(i18n::tr("ドラッグと矢印キーで動かすときの目盛りです。データシートの寸法の細かさに合わせます (0.635 と 1.27 は 1.27 mm ピッチの半分と 1 つ)"));
+        ui.checkbox(&mut e.dims, i18n::tr("寸法")).on_hover_text(i18n::tr("選んだものの寸法を絵に書きます: 2 つのパッドの間 (ピッチ)、パッドの大きさ、シルクの大きさ、穴の位置 (部品の中心から)。何も選んでいなければ、パッドの並びの端から端まで"));
+        ui.checkbox(&mut e.from_origin, i18n::tr("原点から")).on_hover_text(i18n::tr("選んだパッド・穴・シルクの角が、部品の中心 (原点) から横と縦に何 mm の所にあるかを、緑の寸法で書きます。データシートの推奨ランドパターンの、中心線からの寸法と見比べます。ドラッグ中も数字が付いてきます"));
     });
 }
 
 /// The picture: pads (pin 1 orange, the picked ones outlined), holes, the silkscreen, the centre cross, and the pointer's position.
 fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints::FpLine]) {
-    let (resp, painter) = ui.allocate_painter(Vec2::new(ui.available_width().min(460.0), 260.0), Sense::click_and_drag());
+    let (resp, painter) = ui.allocate_painter(Vec2::new(ui.available_width(), 380.0), Sense::click_and_drag());
     let r = resp.rect;
     painter.rect_filled(r, 2.0, Color32::from_rgb(18, 22, 18));
-    let view = e.frozen.unwrap_or_else(|| {
+    let c = r.center();
+    let mut view = e.frozen.or(e.view).unwrap_or_else(|| {
         let (x0, y0, x1, y1) = e.bounds();
-        let scale = ((r.width() as f64 - 40.0) / (x1 - x0).max(0.5)).min((r.height() as f64 - 40.0) / (y1 - y0).max(0.5)).min(80.0) as f32;
+        // room round it for the dimension lines, and for the bar at the foot
+        let scale = ((r.width() as f64 - 180.0) / (x1 - x0).max(0.5)).min((r.height() as f64 - 170.0) / (y1 - y0).max(0.5)).min(80.0) as f32;
         View { cx: (x0 + x1) / 2.0, cy: (y0 + y1) / 2.0, scale }
     });
+    // the wheel zooms about the pointer; the middle button, or Alt with a drag as on the board, moves the view
+    let alt = ui.input(|i| i.modifiers.alt);
+    if e.frozen.is_none() && ui.rect_contains_pointer(r) {
+        let turn = super::symedit::wheel(ui);
+        if let Some(q) = ui.input(|i| i.pointer.hover_pos()).filter(|_| turn != 1.0) {
+            let new = (view.scale * turn).clamp(3.0, 600.0);
+            let k = (1.0 / view.scale - 1.0 / new) as f64;
+            view = View { cx: view.cx + (q.x - c.x) as f64 * k, cy: view.cy - (q.y - c.y) as f64 * k, scale: new };
+            e.view = Some(view);
+        }
+        let pan = ui.input(|i| if i.pointer.middle_down() || alt && i.pointer.primary_down() { i.pointer.delta() } else { Vec2::ZERO });
+        if pan != Vec2::ZERO {
+            view.cx -= (pan.x / view.scale) as f64;
+            view.cy += (pan.y / view.scale) as f64;
+            e.view = Some(view);
+        }
+    }
     e.shown = Some((r, view));
-    let c = r.center();
     let to = |x: f64, y: f64| Pos2::new(c.x + ((x - view.cx) as f32) * view.scale, c.y - ((y - view.cy) as f32) * view.scale);
     let from = |p: Pos2| (view.cx + ((p.x - c.x) / view.scale) as f64, view.cy - ((p.y - c.y) / view.scale) as f64);
     let painter = painter.with_clip_rect(r);
     let picked_col = Color32::from_rgb(255, 220, 60);
-    // the part's centre (the origin of the coordinates)
-    let o = to(0.0, 0.0);
-    for (a, b) in [(Vec2::new(-6.0, 0.0), Vec2::new(6.0, 0.0)), (Vec2::new(0.0, -6.0), Vec2::new(0.0, 6.0))] {
-        painter.line_segment([o + a, o + b], Stroke::new(1.0, Color32::from_gray(110)));
+    // the grid: millimetres, between them the steps things snap to, and the axes through the part's centre (the origin)
+    let grey = Color32::from_gray(70);
+    let (x0, y1) = from(r.left_top());
+    let (x1, y0) = from(r.right_bottom());
+    painter.line_segment([to(x0, 0.0), to(x1, 0.0)], Stroke::new(1.0, grey.gamma_multiply(0.7)));
+    painter.line_segment([to(0.0, y0), to(0.0, y1)], Stroke::new(1.0, grey.gamma_multiply(0.7)));
+    let mut dots = egui::epaint::Mesh::default();
+    for (step, size, col) in [(e.snap, 1.0, grey), (1.0, 2.0, Color32::from_gray(110))] {
+        if step * view.scale as f64 <= 8.0 {
+            continue;
+        }
+        for i in (x0 / step).ceil() as i64..=(x1 / step).floor() as i64 {
+            for j in (y0 / step).ceil() as i64..=(y1 / step).floor() as i64 {
+                dots.add_colored_rect(Rect::from_center_size(to(i as f64 * step, j as f64 * step), Vec2::splat(size)), col);
+            }
+        }
     }
+    painter.add(egui::Shape::mesh(dots));
     // the body's outline (grey: it comes from the body boxes, not from here)
     for l in body_silk {
         painter.line_segment([to(l.a.x, l.a.y), to(l.b.x, l.b.y)], Stroke::new(1.0, Color32::from_gray(120)));
@@ -770,7 +872,7 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
             let w = if e.sel == Some(i) { 2.0 } else { 1.5 };
             painter.rect_stroke(rect.expand(3.0), 2.0, Stroke::new(w, picked_col), egui::StrokeKind::Outside);
         }
-        painter.text(ctr, Align2::CENTER_CENTER, &p.pin, FontId::proportional(11.0), Color32::WHITE);
+        painter.text(ctr, Align2::CENTER_CENTER, &p.pin, crate::theme::canvas_font(&painter, (size.min_elem() * 0.55).clamp(10.0, 26.0)), Color32::WHITE);
     }
     for (i, h) in e.holes.iter().enumerate() {
         let (a, b) = pcb_core::slot_ends(pcb_core::Point::new(h.x, h.y), h.drill, h.slot, h.slot_v);
@@ -810,15 +912,18 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
         painter.circle_stroke(to(e.poly[0].0, e.poly[0].1), 5.0, Stroke::new(1.5, picked_col));
     }
     // the dimensions of what is picked, the size of the text kept on the screen
-    if e.dims && e.drag.is_none() {
-        let dim_col = Color32::from_rgb(120, 200, 255);
-        let text_mm = 11.0 / view.scale as f64;
-        for d in e.dimensions(text_mm, 14.0 / view.scale as f64) {
+    let text_mm = 11.0 / view.scale as f64;
+    let gap_mm = 14.0 / view.scale as f64;
+    // (from the origin also while a pad is dragged: the numbers follow it)
+    let sizes = if e.dims && e.drag.is_none() { e.dimensions(text_mm, gap_mm) } else { vec![] };
+    let places = if e.from_origin { e.origin_dimensions(text_mm, gap_mm) } else { vec![] };
+    for (list, dim_col) in [(sizes, Color32::from_rgb(120, 200, 255)), (places, Color32::from_rgb(150, 225, 140))] {
+        for d in list {
             let dr = d.drawing();
             for [a, b] in &dr.lines {
                 painter.line_segment([to(a.x, a.y), to(b.x, b.y)], Stroke::new(1.0, dim_col));
             }
-            let galley = painter.layout_no_wrap(dr.text.clone(), FontId::proportional(11.0), dim_col);
+            let galley = painter.layout_no_wrap(length_text(d.length()), FontId::proportional(11.0), dim_col);
             let at = to(dr.text_at.x, dr.text_at.y);
             // turned with the dimension line (a vertical one reads from below), centred on its place
             let ang = -(dr.angle.to_radians()) as f32;
@@ -831,7 +936,7 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
     painter.rect_stroke(r, 2.0, Stroke::new(1.0, Color32::from_gray(80)), egui::StrokeKind::Inside);
 
     let shift_down = ui.input(|i| i.modifiers.shift);
-    if let Some(pos) = resp.interact_pointer_pos() {
+    if let Some(pos) = resp.interact_pointer_pos().filter(|_| !alt) {
         let (x, y) = from(pos);
         // where the button went down: a drag starts only after the pointer has moved a few pixels
         let (px, py) = from(ui.input(|i| i.pointer.press_origin()).unwrap_or(pos));
@@ -1042,33 +1147,16 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
         (None, Some((x, y))) => format!("X {x:.2}  Y {y:.2} mm"),
         _ => String::new(),
     };
-    painter.text(r.left_bottom() + Vec2::new(6.0, -6.0), Align2::LEFT_BOTTOM, text, FontId::proportional(11.0), Color32::from_gray(200));
+    // the bar at the foot: what a drag does, and where the pointer (or the dragged pad) is
+    let bar = Rect::from_min_max(Pos2::new(r.left(), r.bottom() - 22.0), r.right_bottom());
+    painter.rect_filled(bar, 0.0, Color32::from_black_alpha(190));
+    let what = if e.tool == PadTool::Select { "クリック = 選ぶ (Shift で足す)、空いた所から = 囲む、ホイール = 拡大、中ボタン = 移動" } else { "ドラッグ = 描く (多角形はクリックで角)、ホイール = 拡大、中ボタン = 移動" };
+    painter.text(bar.left_center() + Vec2::new(8.0, 0.0), Align2::LEFT_CENTER, i18n::tr(what), FontId::proportional(12.0), Color32::from_gray(200));
+    painter.text(bar.right_center() - Vec2::new(8.0, 0.0), Align2::RIGHT_CENTER, text, FontId::proportional(12.0), Color32::from_gray(220));
 }
 
 /// The boxes of the picked pad (or hole, or silk piece), the grid and the buttons.
 fn fields(ui: &mut egui::Ui, e: &mut PadEdit) {
-    ui.horizontal_wrapped(|ui| {
-        if ui.button(i18n::tr("パッドを足す")).on_hover_text(i18n::tr("選んだパッドを写して、となりに置きます (並んだパッドなら同じ間隔で次へ)。ピン番号は次の番号になります。何も選んでいなければ最後のパッドを写します")).clicked() {
-            e.add();
-        }
-        if ui.button(i18n::tr("穴を足す")).on_hover_text(i18n::tr("めっきなしの穴 (位置決めの足・ねじの穴) を、パッドの右に足します。ドラッグで動かし、径は下の欄で直します")).clicked() {
-            e.add_hole();
-        }
-        let none = e.picked_pads().is_empty() && e.hole.is_none() && e.silk_sel.is_none();
-        if crate::widgets::unless(ui, none.then_some("先にパッドか穴かシルクを選んでください"), egui::Button::new(i18n::tr("消す"))).on_hover_text(i18n::tr("選んだパッド・穴・シルクを消します (Delete)")).clicked() {
-            e.remove();
-        }
-        if crate::widgets::unless(ui, (!e.can_undo()).then_some("戻す操作がありません"), egui::Button::new(i18n::tr("元に戻す"))).on_hover_text(i18n::tr("ひとつ前に戻します (Ctrl+Z)")).clicked() {
-            e.undo();
-        }
-        ui.separator();
-        ui.label(i18n::tr("目盛り"));
-        egui::ComboBox::from_id_salt("pad_snap").selected_text(format!("{} mm", e.snap)).width(80.0).show_ui(ui, |ui| {
-            for s in SNAPS {
-                ui.selectable_value(&mut e.snap, *s, format!("{s} mm"));
-            }
-        }).response.on_hover_text(i18n::tr("ドラッグと矢印キーで動かすときの目盛りです。データシートの寸法の細かさに合わせます (0.635 と 1.27 は 1.27 mm ピッチの半分と 1 つ)"));
-    });
     let n_picked = e.picked_pads().len();
     if n_picked >= 2 {
         ui.horizontal_wrapped(|ui| {
@@ -1430,5 +1518,67 @@ mod tests {
         frame(&mut f, vec![egui::Event::Key { key: egui::Key::Z, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::COMMAND }]);
         let p = &f.pad_edit.as_ref().unwrap().pads[1];
         assert_eq!((p.x, p.y), (x0, y0));
+    }
+
+    /// A pad's place from the part's centre is written as two dimensions; a pad on an axis has only the other one.
+    #[test]
+    fn the_place_from_the_origin_is_written() {
+        let mut f = chip_form();
+        f.start_pad_edit();
+        let e = f.pad_edit.as_mut().unwrap();
+        assert!(e.origin_dimensions(0.5, 0.3).is_empty(), "nothing picked");
+        e.sel = Some(1);
+        (e.pads[1].x, e.pads[1].y) = (1.5, -0.4);
+        let len = |e: &PadEdit| e.origin_dimensions(0.5, 0.3).iter().map(|d| (d.length() * 1000.0).round() / 1000.0).collect::<Vec<_>>();
+        assert_eq!(len(e), [1.5, 0.4]);
+        assert_eq!([1.5, 0.635, 2.7].map(length_text), ["1.50", "0.635", "2.70"]);
+        // the lines are off the pad: X under it, Y at its right
+        let (w, h) = e.pads[1].pad_shape().unwrap().size();
+        let d = e.origin_dimensions(0.5, 0.3);
+        let has = |d: &Dimension, on: &dyn Fn(Point) -> bool| d.drawing().lines.iter().any(|l| on(l[0]) && on(l[1]));
+        assert!(has(&d[0], &|p| (p.y - (-0.4 - h / 2.0 - 0.3)).abs() < 1e-6), "{:?}", d[0].drawing());
+        assert!(has(&d[1], &|p| (p.x - (1.5 + w / 2.0 + 0.3)).abs() < 1e-6), "{:?}", d[1].drawing());
+        // at the upper left they go outwards, beyond the size's
+        (e.pads[1].x, e.pads[1].y) = (-1.5, 0.4);
+        let d = e.origin_dimensions(0.5, 0.3);
+        assert!(has(&d[0], &|p| p.y > 0.4 + h / 2.0 + 0.6) && has(&d[1], &|p| p.x < -1.5 - w / 2.0 - 0.6));
+        e.pads[1].y = 0.0;
+        assert_eq!(len(e), [1.5]);
+    }
+
+    /// The wheel zooms about the pointer, the middle button moves the view, and no pad is moved by either.
+    #[test]
+    fn the_wheel_and_the_middle_button_change_only_the_view() {
+        let mut f = chip_form();
+        f.start_pad_edit();
+        let ctx = egui::Context::default();
+        let frame = |f: &mut PartForm, events: Vec<egui::Event>| {
+            let screen_rect = Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(900.0, 700.0)));
+            let mut out = ctx.run_ui(egui::RawInput { screen_rect, events, ..Default::default() }, |ui| f.pad_edit_ui(ui));
+            out.textures_delta.clear();
+        };
+        frame(&mut f, vec![]);
+        let pads = f.pad_edit.as_ref().unwrap().pads.clone();
+        let shown = |f: &PartForm| f.pad_edit.as_ref().unwrap().shown.unwrap();
+        let (r, first) = shown(&f);
+        let off = Vec2::new(80.0, -40.0);
+        let q = r.center() + off;
+        frame(&mut f, vec![egui::Event::PointerMoved(q)]);
+        frame(&mut f, vec![egui::Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: Vec2::new(0.0, 60.0), phase: egui::TouchPhase::Move, modifiers: Default::default() }]);
+        // (the wheel's turn arrives smoothed, over several frames)
+        for _ in 0..60 {
+            frame(&mut f, vec![]);
+        }
+        let (_, near) = shown(&f);
+        let under = |v: View| (v.cx + (off.x / v.scale) as f64, v.cy - (off.y / v.scale) as f64);
+        let (a, b) = (under(first), under(near));
+        assert!(near.scale > first.scale && (a.0 - b.0).abs() < 1e-3 && (a.1 - b.1).abs() < 1e-3, "{first:?} {near:?}");
+        let button = |pressed| egui::Event::PointerButton { pos: q, button: egui::PointerButton::Middle, pressed, modifiers: Default::default() };
+        frame(&mut f, vec![button(true)]);
+        frame(&mut f, vec![egui::Event::PointerMoved(q + Vec2::new(30.0, 0.0))]);
+        frame(&mut f, vec![button(false)]);
+        let (_, moved) = shown(&f);
+        assert!((near.cx - moved.cx - (30.0 / near.scale) as f64).abs() < 1e-3, "{near:?} {moved:?}");
+        assert_eq!(f.pad_edit.as_ref().unwrap().pads, pads);
     }
 }

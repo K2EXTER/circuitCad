@@ -38,7 +38,8 @@ fn default_text_height() -> f64 {
     1.2
 }
 
-/// Gap between a measured point and the start of its extension line, and how far the extension line runs past the dimension line.
+/// Gap between a measured point and the start of its extension line, and how far the extension line runs past the dimension line, for
+/// the default text height (they grow and shrink with the text, as the arrow heads do).
 const GAP: f64 = 0.5;
 const PAST: f64 = 1.0;
 /// The arrow heads' length for the default text height: they grow and shrink with the text (a footprint's small dimensions).
@@ -86,18 +87,20 @@ impl Dimension {
         let t = (self.b.x - self.a.x) * ux + (self.b.y - self.a.y) * uy;
         let (pa, pb) = (base, Point::new(base.x + ux * t, base.y + uy * t));
         let mut lines = vec![[pa, pb]];
+        let k = self.text_height / default_text_height();
+        let (gap, past) = (GAP * k, PAST * k);
         // extension lines from each measured point to just past the dimension line
         for (from, to) in [(self.a, pa), (self.b, pb)] {
             let (dx, dy) = (to.x - from.x, to.y - from.y);
             let l = dx.hypot(dy);
-            if l > GAP {
+            if l > gap {
                 let (ex, ey) = (dx / l, dy / l);
-                lines.push([Point::new(from.x + ex * GAP, from.y + ey * GAP), Point::new(to.x + ex * PAST, to.y + ey * PAST)]);
+                lines.push([Point::new(from.x + ex * gap, from.y + ey * gap), Point::new(to.x + ex * past, to.y + ey * past)]);
             }
         }
         // arrow heads pointing out to the extension lines (inwards when the length is too short to hold them)
         let sign = if t >= 0.0 { 1.0 } else { -1.0 };
-        let arrow = ARROW * self.text_height / default_text_height();
+        let arrow = ARROW * k;
         let inside = t.abs() >= 2.5 * arrow;
         for (tip, out) in [(pa, -sign), (pb, sign)] {
             let back = if inside { -out } else { out };
@@ -116,7 +119,7 @@ impl Dimension {
             angle += 180.0;
         }
         let away = if self.offset >= 0.0 { 1.0 } else { -1.0 };
-        let d = 0.4 + self.text_height / 2.0;
+        let d = 0.4 * k + self.text_height / 2.0;
         let mid = Point::new((pa.x + pb.x) / 2.0 + nx * away * d, (pa.y + pb.y) / 2.0 + ny * away * d);
         DimDrawing { lines, text: format!("{:.2}", self.length()), text_at: mid, angle }
     }
