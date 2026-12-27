@@ -212,6 +212,13 @@ impl PartForm {
                 self.pick_button(ui, datasheet_view::Target::Name, "PDFから選ぶ");
             });
             ui.end_row();
+            ui.label(i18n::tr("説明"));
+            ui.text_edit_singleline(&mut self.description).on_hover_text(i18n::tr("一覧で部品にポインタを置いたときに出る説明"));
+            ui.end_row();
+        });
+        // what has a good first value: a new part can be saved without a look at it
+        egui::CollapsingHeader::new(i18n::tr("カテゴリ・番号の頭文字・値・記号の形・データシートの URL")).id_salt("part_basic_more").default_open(editing).show(ui, |ui| {
+        egui::Grid::new("part_basic_more_grid").num_columns(2).show(ui, |ui| {
             ui.label(i18n::tr("カテゴリ"));
             ui.text_edit_singleline(&mut self.category).on_hover_text(i18n::tr("一覧のグループ名 (例: オペアンプ、トランジスタ)"));
             ui.end_row();
@@ -225,47 +232,30 @@ impl PartForm {
             let sym = self.to_def().ok().map(|d| d.symbol());
             glyph_pick::glyph_combo(ui, "part_glyph", &mut self.glyph, sym.as_ref());
             ui.end_row();
-            ui.label(i18n::tr("説明"));
-            ui.text_edit_singleline(&mut self.description).on_hover_text(i18n::tr("一覧で部品にポインタを置いたときに出る説明"));
-            ui.end_row();
             ui.label(i18n::tr("データシートURL"));
             ui.text_edit_singleline(&mut self.datasheet).on_hover_text(i18n::tr("データシート (メーカーの仕様書) の URL。あとで見返すためのメモです"));
             ui.end_row();
         });
+        }).header_response.on_hover_text(i18n::tr("ふつうは、はじめから入っている値のままで構いません。部品の一覧での置き場所や、回路図での見え方を変えたいときに"));
         self.sheet_record_ui(ui);
         self.sheet_candidates(ui);
         ui.add_space(6.0);
         self.quick_ui(ui, glyph);
-        if !editing && matches!(self.ptype, Some(PartType::Ic | PartType::Transistor | PartType::Diode | PartType::Connector)) {
-            self.order_guide(ui, "ひな形を使わないときの順番:");
-        }
         // the data sheet's figures come after the name and the easy-make box: the same order for every kind of part
         ui.add_space(8.0);
         ui.separator();
         ui.horizontal(|ui| {
             crate::widgets::section_heading(ui, "データシートの数字 (定格)");
             crate::icons::help(ui, "部品を追加するときは、メーカーのデータシートを開いて調べます。見る表は 2 つです: 「絶対最大定格 (Absolute Maximum Ratings)」 = 超えると壊れる値、「電気的特性 (Electrical Characteristics)」 = 動作中の代表的な値。調べて入れておくと、回路のシミュレーション結果と比べて、超えそうなときに警告できます");
+            let (max_given, rows_given, rows_open) = self.ratings_progress();
+            let summary = format!("入力済み: 最大定格 {max_given} / 3 項目、そのほかの情報 {rows_given} 行{}", if rows_open > 0 { format!(" (まだ調べていない項目 {rows_open} 行)") } else { String::new() });
+            if max_given == 0 && rows_given == 0 {
+                ui.label(egui::RichText::new(i18n::tr("まだ空です")).small().color(crate::theme::warn())).on_hover_text(i18n::tr("空のまま保存もできますが、定格のチェックと「部品選びのヒント」が使えません。データシートを開いて、調べてみましょう"));
+            } else {
+                ui.label(egui::RichText::new(i18n::tr_dyn(&summary)).small().weak());
+            }
         });
         self.tab_ratings(ui);
-    }
-
-    /// "What to fill in next": the order of the tabs as links that open them, in a box (like the sections of ④) so that
-    /// it reads as a guide and not as a stray line between the fields (a lone "入力の順番 (?)" was easy to miss).
-    fn order_guide(&mut self, ui: &mut egui::Ui, lead: &str) {
-        ui.group(|ui| {
-            ui.set_width(ui.available_width());
-            ui.horizontal_wrapped(|ui| {
-                ui.label(i18n::tr_dyn(lead));
-                ui.label(i18n::tr("定格 (下)")).on_hover_text(i18n::tr("この画面の下の「データシートの数字 (定格)」です"));
-                for (tab, label, tip) in FORM_TABS.iter().skip(1) {
-                    ui.label("→");
-                    if ui.link(i18n::tr(label)).on_hover_text(i18n::tr(tip)).clicked() {
-                        self.tab = *tab;
-                    }
-                }
-                crate::icons::help(ui, "データシートを見ながら、定格 → ② シミュレーション → ③ ピン → ④ 部品の形 の順に入れます。SPICE モデルを ② に貼ると、ピンも自動で入るので、③ では確かめるだけで済みます。タブの名前を押すと、そのタブを開きます");
-            });
-        });
     }
 
     /// The data sheet's ratings, the last part of the first tab.
@@ -308,15 +298,9 @@ impl PartForm {
             self.companions_ui(ui);
             self.zth_ui(ui);
             self.soa_ui(ui);
-            let (max_given, rows_given, rows_open) = self.ratings_progress();
-            let summary = format!("入力済み: 最大定格 {max_given} / 3 項目、そのほかの情報 {rows_given} 行{}", if rows_open > 0 { format!(" (まだ調べていない項目 {rows_open} 行)") } else { String::new() });
-            if max_given == 0 && rows_given == 0 {
-                ui.colored_label(crate::theme::warn(), i18n::tr("定格がまだ空です")).on_hover_text(i18n::tr("空のまま保存もできますが、定格のチェックと「部品選びのヒント」が使えません。データシートを開いて、調べてみましょう"));
-            } else {
-                ui.label(i18n::tr_dyn(&summary));
-            }
+            let (max_given, rows_given, _) = self.ratings_progress();
             if self.datasheet.trim().is_empty() && (max_given > 0 || rows_given > 0) {
-                ui.colored_label(crate::theme::warn(), i18n::tr("データシートの URL が空です")).on_hover_text(i18n::tr("調べた元を残しておくと、あとで見返せます (上の「データシートURL」)"));
+                ui.colored_label(crate::theme::warn(), i18n::tr("データシートの URL が空です")).on_hover_text(i18n::tr("調べた元を残しておくと、あとで見返せます (上の「カテゴリ・番号の頭文字…」を開いた所の「データシートURL」)"));
             }
     }
 

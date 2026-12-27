@@ -323,6 +323,8 @@ impl PartForm {
         ui.horizontal_wrapped(|ui| {
             crate::icons::help_label(ui, "ピン", "1行が1本のピンです。番号はパッケージのパッドの番号 (データシートのピン番号)、名前は回路図に出る名前です。向きは記号のどちらの辺に出すかで、「自動」なら前半が左、後半が右になります。NC は未接続のピンです。「モデルの端子」は、貼った SPICE モデルの端子が、どのピンにあたるかです (選ばないピンは、シミュレーションではどこにもつながりません)");
         });
+        // (sideways inside its column when it is wider, as with a model's nodes: it used to push the whole window wider)
+        egui::ScrollArea::horizontal().id_salt("pin_table_box").auto_shrink([false, true]).show(ui, |ui| {
         egui::Grid::new("pin_table").num_columns(if roles.is_empty() { 8 } else { 9 }).spacing([8.0, 4.0]).striped(true).show(ui, |ui| {
             ui.small("");
             ui.small(i18n::tr("番号"));
@@ -342,7 +344,7 @@ impl PartForm {
                 let before = rows[i].number.clone();
                 // min_size: a text box in a grid column (not the last) otherwise stays as narrow as the column's first frame
                 let r = ui
-                    .add(egui::TextEdit::singleline(&mut rows[i].number).desired_width(52.0).min_size(egui::vec2(52.0, 0.0)).font(egui::TextStyle::Monospace))
+                    .add(egui::TextEdit::singleline(&mut rows[i].number).desired_width(42.0).min_size(egui::vec2(42.0, 0.0)).font(egui::TextStyle::Monospace))
                     .on_hover_text(if twice { i18n::tr("同じ番号のピンがあります。番号は重ならないようにします") } else { i18n::tr("パッドの番号 (データシートのピン番号。BGA なら A1 のような名前)。同じ番号は2つ使えません") });
                 if r.changed() {
                     clean(&mut rows[i].number);
@@ -354,7 +356,7 @@ impl PartForm {
                     }
                 }
                 let name_edit = ui
-                    .add(egui::TextEdit::singleline(&mut rows[i].name).desired_width(130.0).min_size(egui::vec2(130.0, 0.0)).font(egui::TextStyle::Monospace))
+                    .add(egui::TextEdit::singleline(&mut rows[i].name).desired_width(112.0).min_size(egui::vec2(112.0, 0.0)).font(egui::TextStyle::Monospace))
                     .on_hover_text(i18n::tr("ピンの名前 (IN・GND・OUT・IN+ など)。回路図の部品に出ます"));
                 if name_edit.changed() {
                     clean(&mut rows[i].name);
@@ -383,12 +385,13 @@ impl PartForm {
                 let guess = sch_core::PinKind::guess_from_name(&rows[i].name);
                 let shown = match (rows[i].kind, guess) {
                     (Some(k), _) => i18n::tr(k.label()).to_string(),
-                    (None, Some(g)) => i18n::trf!("指定なし ({}?)", i18n::tr(g.label())),
+                    (None, Some(g)) => i18n::trf!("{}?", i18n::tr(g.label())),
                     (None, None) => i18n::tr("指定なし").to_string(),
                 };
                 egui::ComboBox::from_id_salt(("pin_kind", i))
                     .selected_text(shown)
-                    .width(96.0)
+                    .width(128.0)
+                    .truncate()
                     .show_ui(ui, |ui| {
                         ui.selectable_value(&mut rows[i].kind, None, i18n::tr("指定なし"));
                         for k in sch_core::PinKind::ALL {
@@ -435,6 +438,7 @@ impl PartForm {
                 });
                 ui.end_row();
             }
+        });
         });
         if let Some((a, b)) = swap {
             rows.swap(a, b);

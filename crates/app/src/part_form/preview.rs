@@ -47,6 +47,13 @@ impl PartForm {
     pub(super) fn save_bar(&mut self, ui: &mut egui::Ui, built: &Result<PartDef, String>) -> Option<PartDef> {
         let mut saved = None;
         ui.horizontal(|ui| {
+            // the way through the tabs, always at this place
+            if let Some((tab, label, tip)) = FORM_TABS.iter().position(|t| t.0 == self.tab).and_then(|k| FORM_TABS.get(k + 1)) {
+                if ui.button(i18n::trf!("次へ: {}", i18n::tr(label))).on_hover_text(i18n::tr(tip)).clicked() {
+                    self.tab = *tab;
+                }
+                ui.add_space(crate::theme::SPACE_S);
+            }
             let def = match built {
                 Ok(d) => d,
                 Err(_) => {
@@ -60,7 +67,9 @@ impl PartForm {
             let issues: Vec<Issue> = def.validate();
             let (errors, notes) = (issues.iter().filter(|i| i.error).count(), issues.iter().filter(|i| !i.error).count());
             if errors > 0 {
-                ui.colored_label(crate::theme::error(), i18n::trf!("保存の前に直すこと {errors} 件"));
+                // (what they are is in the right column; a blank form starts with some, so no alarm here)
+                let lines: Vec<String> = issues.iter().filter(|i| i.error).map(|i| format!("・{}", i18n::tr_dyn(&i.message))).collect();
+                ui.label(i18n::trf!("あと {errors} 件で保存できます")).on_hover_text(lines.join("\n"));
             }
             if notes > 0 {
                 ui.colored_label(crate::theme::warn(), i18n::trf!("注意 {notes} 件"));
