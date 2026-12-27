@@ -432,6 +432,8 @@ pub struct SchEditor {
     bench_cond_ui: bench_cond::BenchCondUi,
     /// What each result was made from, by its key; `job_made` while a finished background run is being stored. (`made.rs`)
     made: std::collections::BTreeMap<&'static str, made::Made>,
+    /// How many results have come in (`mark_made`): the report window looks again when it moves.
+    pub(crate) made_count: u64,
     job_made: Option<made::Made>,
     /// The analyses still to run for the report, and the results the AC viewer had before the one it shows. (`batch.rs`)
     pub(crate) batch: batch::Batch,
@@ -1017,6 +1019,7 @@ impl Default for SchEditor {
             value_fit: Default::default(),
             bench_cond_ui: Default::default(),
             made: Default::default(),
+            made_count: 0,
             job_made: None,
             batch: Default::default(),
             ac_kept: Default::default(),

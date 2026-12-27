@@ -200,6 +200,9 @@ fn civil(days: u64) -> (u64, u64, u64) {
     (yoe + era * 400 + u64::from(m <= 2), m, doy - (153 * mp + 2) / 5 + 1)
 }
 
+/// Between the rows of the window's two lists.
+const ROW_GAP: f32 = 3.0;
+
 /// The window's state.
 #[derive(Default)]
 pub struct ReportWindow {
@@ -215,6 +218,8 @@ pub struct ReportWindow {
     items: Vec<BatchItem>,
     ticked: std::collections::BTreeSet<&'static str>,
     rev: Option<u64>,
+    /// The results (`SchEditor::made_count`) the lists were made with.
+    seen: u64,
 }
 
 impl App {
@@ -234,6 +239,7 @@ impl App {
 
     pub(crate) fn open_report(&mut self) {
         self.report.open = true;
+        self.report.seen = self.sch.made_count;
         self.report.message = None;
         self.look_at_analyses();
         let summary = ("summary", i18n::tr("まとめ").to_string(), false);
@@ -275,14 +281,23 @@ impl App {
         self.sch.finish_batch();
     }
 
-    /// "まとめて回す" in the window: the analyses that are missing or old, and how far the queue is.
-    fn batch_boxes(&mut self, ui: &mut egui::Ui) {
+    /// The left column: the analyses that are missing or old, to run one after another; or how far the queue is.
+    fn batch_boxes(&mut self, ui: &mut egui::Ui, height: f32) {
+        let tip = i18n::tr("この回路に合う解析のうち、まだ回していないものと、回路を変える前に回したもの。解析のタブの欄に入っている値 (時間・周波数・負荷など) で回します。測るネットや部品を選ぶ解析 (ノイズ・ばらつきなど) は、一度回したものだけが出ます");
+        ui.horizontal(|ui| {
+            crate::widgets::heading_inline(ui, "① 解析をそろえる");
+            crate::icons::help(ui, &tip);
+        });
         if self.sch.batch_busy() {
+            let (done, total) = (self.sch.batch.started().saturating_sub(1), self.sch.batch.total);
+            ui.add(egui::ProgressBar::new(done as f32 / total.max(1) as f32).text(format!("{done} / {total}")));
             ui.horizontal(|ui| {
                 ui.spinner();
-                let what = self.sch.running().map_or("", |r| i18n::tr(r.what));
-                ui.label(i18n::trf!("{} / {}: {}", self.sch.batch.started(), self.sch.batch.total, what));
-                if ui.small_button(i18n::tr("止める")).on_hover_text(i18n::tr("いまの解析をやめて、残りも回しません。終わった分の結果は残ります")).clicked() {
+                ui.label(self.sch.running().map_or("", |r| i18n::tr(r.what)));
+            });
+            // (in a row of its own: a column stretches a bare button over its width)
+            ui.horizontal(|ui| {
+                if ui.button(i18n::tr("止める")).on_hover_text(i18n::tr("いまの解析をやめて、残りも回しません。終わった分の結果は残ります")).clicked() {
                     self.sch.stop_running();
                 }
             });
@@ -291,28 +306,64 @@ impl App {
         let w = &mut self.report;
         let open: Vec<&BatchItem> = w.items.iter().filter(|i| i.state != RunState::Done).collect();
         if open.is_empty() {
+            ui.label(egui::RichText::new(i18n::tr("✔ この回路に合う解析は、そろっています")).color(crate::theme::ok()));
             return;
         }
-        ui.label(egui::RichText::new(i18n::tr("まだの解析・古い解析")).strong()).on_hover_text(i18n::tr("この回路に合う解析のうち、まだ回していないものと、回路を変える前に回したもの。解析のタブの欄に入っている値 (時間・周波数・負荷など) で回します。測るネットや部品を選ぶ解析 (ノイズ・ばらつきなど) は、一度回したものだけが出ます"));
-        for i in open {
-            let mut on = w.ticked.contains(i.key);
-            ui.horizontal(|ui| {
-                if ui.checkbox(&mut on, i.title).changed() {
-                    if on { w.ticked.insert(i.key) } else { w.ticked.remove(i.key) };
-                }
-                if i.state == RunState::Old {
-                    ui.label(egui::RichText::new(i18n::tr("古い")).small().color(crate::theme::warn()));
-                }
-                if i.heavy {
-                    ui.label(egui::RichText::new(i18n::tr("時間がかかる")).small().weak()).on_hover_text(i18n::tr("数十秒から数分。はじめは印を外してあります"));
-                }
-            });
-        }
+        egui::ScrollArea::vertical().id_salt("report_runs").max_height(height).auto_shrink([false, true]).show(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = ROW_GAP;
+            for i in open {
+                let mut on = w.ticked.contains(i.key);
+                ui.horizontal(|ui| {
+                    if ui.checkbox(&mut on, i.title).changed() {
+                        if on { w.ticked.insert(i.key) } else { w.ticked.remove(i.key) };
+                    }
+                    if i.state == RunState::Old {
+                        ui.label(egui::RichText::new(i18n::tr("古い")).small().color(crate::theme::warn())).on_hover_text(i18n::tr("回路を変える前の結果です"));
+                    }
+                    if i.heavy {
+                        ui.label(egui::RichText::new(i18n::tr("時間がかかる")).small().weak()).on_hover_text(i18n::tr("数十秒から数分。はじめは印を外してあります"));
+                    }
+                });
+            }
+        });
+        ui.add_space(crate::theme::SPACE_S);
         let why = w.ticked.is_empty().then_some("回す解析を 1 つ以上選んでください");
-        if crate::widgets::unless(ui, why, egui::Button::new(i18n::tr("選んだ解析をまとめて回す"))).on_hover_text(i18n::tr("上から順に回します。終わると、下の「入れるもの」に加わります")).clicked() {
-            self.sch.start_batch(&w.ticked);
-        }
-        ui.separator();
+        let run = i18n::trf!("選んだ {} 件を回す", w.ticked.len());
+        ui.horizontal(|ui| {
+            if crate::widgets::unless(ui, why, egui::Button::new(run)).on_hover_text(i18n::tr("上から順に回します。終わると、右の「入れるもの」に加わります")).clicked() {
+                self.sch.start_batch(&w.ticked);
+            }
+        });
+    }
+
+    /// The right column: what goes into the document. Returns whether to look again for what there is.
+    fn section_boxes(&mut self, ui: &mut egui::Ui, height: f32) -> bool {
+        let w = &mut self.report;
+        let mut again = false;
+        ui.horizontal(|ui| {
+            crate::widgets::heading_inline(ui, "② 入れるもの");
+            again = ui.small_button(i18n::tr("見直す")).on_hover_text(i18n::tr("窓を開いたあとに回路図や基板を直したとき、一覧と「古い結果」の印を今のものにします (解析を回したときは、ひとりでに入ります)")).clicked();
+            let all = w.off.is_empty();
+            let (name, tip) = if all { ("全部外す", "全部の印を外します。少しだけ入れるときに") } else { ("全部入れる", "全部に印を付けます") };
+            if ui.small_button(i18n::tr(name)).on_hover_text(i18n::tr(tip)).clicked() {
+                w.off = if all { w.found.iter().map(|f| f.0).collect() } else { Default::default() };
+            }
+        });
+        egui::ScrollArea::vertical().id_salt("report_parts").max_height(height).auto_shrink([false, true]).show(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = ROW_GAP;
+            for (key, title, stale) in &w.found {
+                let mut on = !w.off.contains(key);
+                ui.horizontal(|ui| {
+                    if ui.checkbox(&mut on, title).changed() {
+                        if on { w.off.remove(key) } else { w.off.insert(key) };
+                    }
+                    if *stale {
+                        ui.label(egui::RichText::new(i18n::tr("古い結果")).small().color(crate::theme::warn())).on_hover_text(i18n::tr("この結果のあとで回路図が変わりました。もう一度回すと新しくなります。このまま書き出すと、古いことを書き添えます"));
+                    }
+                });
+            }
+        });
+        again
     }
 
     pub(crate) fn report_window(&mut self, ctx: &egui::Context) {
@@ -322,41 +373,50 @@ impl App {
         if !self.report.open {
             return;
         }
-        if self.report.rev != Some(self.sch.rev) && !self.sch.batch_busy() {
-            self.look_at_analyses();
+        if !self.sch.batch_busy() {
+            if self.report.seen != self.sch.made_count && self.sch.running().is_none() {
+                // an analysis was run beside the open window: its result is in the lists at once
+                self.open_report();
+            } else if self.report.rev != Some(self.sch.rev) {
+                self.look_at_analyses();
+            }
         }
         let (mut open, mut save, mut again) = (true, false, false);
         let suggested = self.report_title();
-        egui::Window::new(i18n::tr("設計の報告書")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(380.0).show(ctx, |ui| {
+        // the lists scroll in what the screen leaves, so that the save button is never under its edge
+        let height = (ctx.content_rect().height() - 380.0).clamp(140.0, 470.0);
+        egui::Window::new(i18n::tr("設計の報告書")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(600.0).show(ctx, |ui| {
             crate::widgets::window_body(ui, |ui| {
-                ui.label(i18n::tr("回路図と、これまでに回した解析の結果を、1 つの HTML にまとめます。")).on_hover_text(i18n::tr("最初に、合否・余裕の少ない所・まだ回していない解析のまとめが付きます。図も中に入っているので、1 つのファイルだけで渡せます。ブラウザで開いて、印刷から PDF にもできます。まだ回していない解析は、下でまとめて回せます"));
-                self.batch_boxes(ui);
+                ui.horizontal(|ui| {
+                    ui.label(i18n::tr("回路図と解析の結果を、1 つの HTML にまとめます。"));
+                    crate::icons::help(ui, &i18n::tr("最初に、合否・余裕の少ない所・まだ回していない解析のまとめが付きます。図も中に入っているので、1 つのファイルだけで渡せます。ブラウザで開いて、印刷から PDF にもできます。まだ回していない解析は、下でまとめて回せます"));
+                });
                 let w = &mut self.report;
                 egui::Grid::new("report_grid").num_columns(2).show(ui, |ui| {
                     ui.label(i18n::tr("題名"));
-                    ui.add(egui::TextEdit::singleline(&mut w.title).desired_width(260.0).hint_text(suggested)).on_hover_text(i18n::tr("空なら、図枠のタイトルかファイルの名前になります。版・日付・作者は「図枠」のものが入ります"));
+                    ui.add(egui::TextEdit::singleline(&mut w.title).desired_width(f32::INFINITY).hint_text(suggested)).on_hover_text(i18n::tr("空なら、図枠のタイトルかファイルの名前になります。版・日付・作者は「図枠」のものが入ります"));
                     ui.end_row();
                     ui.label(i18n::tr("ひとこと"));
-                    ui.add(egui::TextEdit::multiline(&mut w.comment).desired_rows(3).desired_width(260.0)).on_hover_text(i18n::tr("題名の下に入る文。何を作ったか、分かったこと、残っていること"));
+                    ui.add(egui::TextEdit::multiline(&mut w.comment).desired_rows(2).desired_width(f32::INFINITY).hint_text(i18n::tr("何を作ったか、分かったこと、残っていること"))).on_hover_text(i18n::tr("題名の下に入る文。空でも構いません"));
                     ui.end_row();
                 });
-                ui.horizontal(|ui| {
-                    ui.label(egui::RichText::new(i18n::tr("入れるもの")).strong());
-                    again = ui.small_button(i18n::tr("見直す")).on_hover_text(i18n::tr("窓を開いたあとに回した解析も、一覧に入れます")).clicked();
+                ui.separator();
+                ui.columns(2, |c| {
+                    self.batch_boxes(&mut c[0], height);
+                    again = self.section_boxes(&mut c[1], height);
                 });
-                for (key, title, stale) in &w.found {
-                    let mut on = !w.off.contains(key);
-                    ui.horizontal(|ui| {
-                        if ui.checkbox(&mut on, title).changed() {
-                            if on { w.off.remove(key) } else { w.off.insert(key) };
-                        }
-                        if *stale {
-                            ui.label(egui::RichText::new(i18n::tr("古い結果")).small().color(crate::theme::warn())).on_hover_text(i18n::tr("この結果のあとで回路図が変わりました。もう一度回すと新しくなります。このまま書き出すと、古いことを書き添えます"));
-                        }
-                    });
-                }
-                let why = (w.found.iter().all(|(k, ..)| w.off.contains(k))).then_some("入れるものを 1 つ以上選んでください");
-                save = crate::widgets::primary_button(ui, why, "HTML で保存…").on_hover_text(i18n::tr("保存する場所を選びます。保存したら、ブラウザで開きます")).clicked();
+                ui.separator();
+                let w = &mut self.report;
+                let used: Vec<_> = w.found.iter().filter(|(k, ..)| !w.off.contains(k)).collect();
+                let old = used.iter().filter(|f| f.2).count();
+                ui.horizontal(|ui| {
+                    let why = used.is_empty().then_some("入れるものを 1 つ以上選んでください");
+                    save = crate::widgets::primary_button(ui, why, "HTML で保存…").on_hover_text(i18n::tr("保存する場所を選びます。保存したら、ブラウザで開きます")).clicked();
+                    ui.label(egui::RichText::new(i18n::trf!("{} 項目を入れます", used.len())).weak());
+                    if old > 0 {
+                        ui.colored_label(crate::theme::warn(), i18n::trf!("▲ 古い結果が {old} 項目あります"));
+                    }
+                });
                 match &w.message {
                     Some(Ok(m)) => {
                         ui.label(egui::RichText::new(m).small().color(crate::theme::ok()));
@@ -412,6 +472,21 @@ mod tests {
         assert!(h.contains("class=\"stale\"") && !h.contains("id=\"schematic\""));
         assert!(h.contains("この報告書から外した項目: 回路図"));
         assert_eq!(file_name("a/b: c"), "a-b- c");
+    }
+
+    /// With the window open, an analysis run beside it is in its lists in the next frame.
+    #[test]
+    fn a_result_that_comes_in_is_put_in_the_open_window() {
+        let mut app = App::default();
+        app.sch.load_path(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples/rc_lowpass_measured.schjson"));
+        app.open_report();
+        let has = |app: &App| (app.report.found.iter().any(|f| f.0 == "dc"), app.report.items.iter().any(|i| i.key == "dc" && i.state == RunState::Done));
+        assert_eq!(has(&app), (false, false));
+        app.sch.analyze_dc();
+        let ctx = egui::Context::default();
+        let mut f = ctx.run_ui(egui::RawInput::default(), |ui| app.report_window(ui.ctx()));
+        f.textures_delta.clear();
+        assert_eq!(has(&app), (true, true));
     }
 
     #[test]

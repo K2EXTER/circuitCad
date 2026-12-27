@@ -52,5 +52,6 @@ impl SchEditor {
     pub(super) fn mark_made(&mut self, key: &'static str) {
         let m = self.job_made.clone().unwrap_or_else(|| self.made_now());
         self.made.insert(key, m);
+        self.made_count += 1;
     }
 }

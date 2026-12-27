@@ -74,5 +74,6 @@
 - 外から取り込むものは無い (テスト `the_report_of_a_sample_holds_what_was_run_and_nothing_else`)。
 - 新しい解析を足したら: 結果を入れる所に `mark_made` を 1 行。表とグラフを自分で書くなら `report_sections` に 1 行と関数、絵でよければ `others` の表と `failure_of` に 1 行。
 - まとめて回す (`schematic/batch.rs`): `batch_items` が、この回路に合う解析と一度回した解析を、まだ・古い・済みに分ける。`ORDER` の順に、前のものが終わったら次を始める (`poll_batch`)。過渡解析を使う解析 (SOA・雑音の予算) は、過渡解析のあと。解析を足したら `ORDER` と `start_analysis` に 1 行。
+- 報告書の窓 (2026-12-27): 上に題名とひとこと、左の列「① 解析をそろえる」(`batch_boxes`)、右の列「② 入れるもの」(`section_boxes`)、下に保存。2 つの列は画面の高さに合わせて中で動くので、保存のボタンはいつも見える。解析の結果が入ると (`made_count` が進むと) 一覧を作り直す。回路図や基板を直しただけのときは「見直す」。
 - AC の画面を共有する解析 (AC・ループゲイン・PSRR・CMRR・極と零) は、別の種類が来たとき、前のものを `ac_kept` に残す (`show_ac`)。報告書には両方が出る。ファイルを開くと `made` と `ac_kept` を空にし、前のファイルの結果は入れない。
 - 起動引数 `--report-run` (合う解析を回す。`--report` の前に)、`--report FILE.html` (ほかの引数の解析を回したあとに書いて終わる)、`--report-window`。
