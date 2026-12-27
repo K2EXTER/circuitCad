@@ -283,6 +283,24 @@ fn signal_kind(name: &str) -> usize {
     }
 }
 
+/// One name of `signal_list`, exactly `size`: drawn here because a `Button` grows by its outline and by its text, so that a chosen
+/// one stood out of the row by a pixel. `colour`: of its curve, when it is chosen.
+fn signal_cell(ui: &mut egui::Ui, size: egui::Vec2, text: &str, colour: Option<Color32>) -> egui::Response {
+    let (rect, r) = ui.allocate_exact_size(size, Sense::click());
+    r.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Checkbox, ui.is_enabled(), colour.is_some(), text));
+    let look = ui.style().interact(&r);
+    let (fill, stroke, ink) = match colour {
+        Some(c) => (c.gamma_multiply(if r.hovered() { 0.32 } else { 0.2 }), Stroke::new(1.0, c.gamma_multiply(0.7)), c),
+        None => (look.weak_bg_fill, look.bg_stroke, look.text_color()),
+    };
+    ui.painter().rect(rect, 4.0, fill, stroke, egui::StrokeKind::Inside);
+    let mut job = egui::text::LayoutJob::simple_singleline(text.to_string(), egui::TextStyle::Button.resolve(ui.style()), ink);
+    job.wrap = egui::text::TextWrapping { max_width: size.x - 8.0, max_rows: 1, break_anywhere: true, overflow_character: Some('…') };
+    let g = ui.painter().layout_job(job);
+    ui.painter().galley(rect.center() - g.size() / 2.0, g, ink);
+    r
+}
+
 /// The signals to draw, picked by a click on a name. One kind at a time (voltages, currents, powers, with how many are chosen), the
 /// names in columns of one width and in an order that stays: a click moves nothing under the pointer. A chosen name has its curve's
 /// colour (its place among the chosen, in `order`), so the plot and the list agree. A right click leaves that signal alone. The one
@@ -333,23 +351,25 @@ pub(super) fn signal_list(ui: &mut egui::Ui, id: &str, order: &[&str], selected:
     const ROW: f32 = 22.0;
     const LINES: f32 = 5.0;
     egui::ScrollArea::vertical().id_salt(("signal_list", id, kind)).max_height(LINES * (ROW + GAP)).auto_shrink([false, true]).show(ui, |ui| {
-        let room = ui.available_width() - 6.0;
-        let columns = (((room + GAP) / (widest + 14.0 + GAP)).floor() as usize).clamp(2, 6);
-        let width = (room - GAP * (columns - 1) as f32) / columns as f32;
+        // the room as wide as the bars above; with more rows than show, a little less for the scroll bar
+        let fit = |room: f32| (((room + GAP) / (widest + 14.0 + GAP)).floor() as usize).clamp(2, 6);
+        let mut room = ui.available_width().floor();
+        if shown.len().div_ceil(fit(room)) > LINES as usize {
+            room -= 6.0;
+        }
+        let columns = fit(room);
+        // whole pixels, the ones left over to the first columns: every row has the same edges and the last one ends at the room's
+        let inner = (room - GAP * (columns - 1) as f32) as usize;
+        let width = |k: usize| (inner / columns + usize::from(k < inner % columns)) as f32;
         ui.spacing_mut().item_spacing = egui::vec2(GAP, GAP);
         let mut alone: Option<&str> = None;
         for row in shown.chunks(columns) {
             ui.horizontal(|ui| {
-                for name in row {
+                for (k, name) in row.iter().enumerate() {
                     let on = selected.contains(*name);
                     let colour = on.then(|| crate::plot::series(order.iter().filter(|n| selected.contains(**n)).position(|n| n == name).unwrap_or(0)));
                     // a name made here ("T ループゲイン", "合計") is shown in the screen's language; the key stays the Japanese
-                    let text = egui::RichText::new(i18n::tr_dyn(name));
-                    let button = match colour {
-                        Some(c) => egui::Button::new(text.color(c)).fill(c.gamma_multiply(0.2)).stroke(Stroke::new(1.0, c.gamma_multiply(0.7))),
-                        None => egui::Button::new(text),
-                    };
-                    let r = ui.add_sized([width, ROW], button.truncate());
+                    let r = signal_cell(ui, egui::vec2(width(k), ROW), i18n::tr_dyn(name).as_ref(), colour);
                     if r.contains_pointer() {
                         ui.data_mut(|d| d.insert_temp(peek_id(), name.to_string()));
                     }
