@@ -635,8 +635,8 @@ fn drum_turn(ui: &mut egui::Ui, id: egui::Id, resp: &egui::Response, selected: &
 
 /// A drum of named rows to open one from (the analysis tab's "すべての解析"): `rows` shown at once, each item `(name, side)` with the
 /// name on the left and `side` (its group) dim on the right; `lit` the item drawn in the accent colour (the open one), `marked` the
-/// items with a ★ at their right. The wheel, a drag or a click on another row turns it; a click on the middle row or Enter over it
-/// opens the middle item (the second value). `star` is the room kept at the middle row's right for a button the caller puts there.
+/// items with a ★ at their right. The wheel or a drag turns it and opens nothing; a click on a row turns to it and
+/// opens it, Enter over the drum opens the middle item (the second value). `star` is the room kept at the middle row's right for a button the caller puts there.
 #[allow(clippy::too_many_arguments)]
 pub fn drum_list(ui: &mut egui::Ui, id: egui::Id, items: &[(String, String)], selected: &mut usize, rows: usize, lit: Option<usize>, marked: &[bool], star: f32) -> (egui::Response, bool) {
     const ROW: f32 = 22.0;
@@ -653,10 +653,10 @@ pub fn drum_list(ui: &mut egui::Ui, id: egui::Id, items: &[(String, String)], se
         && let Some(p) = resp.interact_pointer_pos()
     {
         let k = ((p.y - rect.center().y) / ROW).round() as i32;
-        if k == 0 {
+        // (a click past the first or the last item is on nothing)
+        if let Some(i) = selected.checked_add_signed(k as isize).filter(|i| *i < n) {
+            *selected = i;
             open = true;
-        } else {
-            *selected = (*selected as i32 + k).clamp(0, n as i32 - 1) as usize;
         }
     }
     if resp.hovered() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
@@ -674,17 +674,18 @@ pub fn drum_list(ui: &mut egui::Ui, id: egui::Id, items: &[(String, String)], se
     let last = ((pos + half + 1.0).ceil() as usize).min(n - 1);
     for (i, (name, side)) in items.iter().enumerate().take(last + 1).skip(first) {
         let off = i as f32 - pos;
-        let fade = 0.25 + 0.75 * (1.0 - off.abs() / (half + 0.5)).clamp(0.0, 1.0);
+        // (never so dim that the outer rows cannot be read: they are there to be clicked)
+        let fade = 0.55 + 0.45 * (1.0 - off.abs() / (half + 0.5)).clamp(0.0, 1.0);
         let middle = off.abs() < 0.5;
         let y = rect.center().y + off * ROW;
         let base = if lit == Some(i) { crate::theme::info() } else { v.text_color() };
         let size = if middle { 15.0 } else { 14.0 };
         // the group dim at the right, left of the ★ (the middle row's star button, or the mark of a kept one): on the first row of
-        // its group and on the middle row, so it reads as a heading and does not repeat down the drum
+        // its group only, so it reads as a heading and leaves the names their room
         let right = rect.max.x - 6.0 - star;
         let first_of_group = i == 0 || items[i - 1].1 != *side;
         let mut room = right - rect.min.x - 8.0;
-        if first_of_group || middle {
+        if first_of_group {
             let g = painter.layout_no_wrap(side.clone(), egui::FontId::proportional(12.0), v.weak_text_color().gamma_multiply(fade));
             room -= g.size().x + 10.0;
             painter.galley(egui::pos2(right - g.size().x, y - g.size().y / 2.0), g, egui::Color32::PLACEHOLDER);
@@ -804,9 +805,9 @@ mod drum_list_tests {
         vec![vec![egui::Event::PointerMoved(p)], vec![b(true)], vec![b(false)]]
     }
 
-    /// A click on another row turns the drum to it and opens nothing; a click on the middle row opens it.
+    /// A click on a row opens that row, at the middle or off it; past the last item it opens nothing.
     #[test]
-    fn a_click_off_the_middle_turns_and_on_it_opens() {
+    fn a_click_opens_the_row_under_it() {
         let ctx = egui::Context::default();
         let mut sel = 5;
         let (rect, _) = frame(&ctx, &mut sel, vec![]);
@@ -814,10 +815,11 @@ mod drum_list_tests {
         for ev in click(rect.center() + egui::vec2(0.0, 2.0 * 22.0)) {
             opened |= frame(&ctx, &mut sel, ev).1;
         }
-        assert_eq!((sel, opened), (7, false), "two rows down");
-        for ev in click(rect.center()) {
+        assert_eq!((sel, opened), (7, true), "two rows down");
+        (sel, opened) = (11, false);
+        for ev in click(rect.center() + egui::vec2(0.0, 2.0 * 22.0)) {
             opened |= frame(&ctx, &mut sel, ev).1;
         }
-        assert_eq!((sel, opened), (7, true), "the middle row opens");
+        assert_eq!((sel, opened), (11, false), "past the last item");
     }
 }

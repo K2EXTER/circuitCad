@@ -38,6 +38,8 @@ const ANALYSIS_SECTIONS: &[(&str, &str, &str)] = &[
 
 /// How many analyses can be pinned (★) to the top of the analysis tab.
 const MAX_ANALYSIS_PINS: usize = 6;
+/// The group buttons of the analysis list side by side.
+const GROUPS_IN_ROW: usize = 4;
 
 /// The analysis sections (key, title, what it shows), for the command palette.
 pub fn analysis_sections() -> &'static [(&'static str, &'static str, &'static str)] {
@@ -45,12 +47,16 @@ pub fn analysis_sections() -> &'static [(&'static str, &'static str, &'static st
 }
 
 /// The analyses in groups by what they are for: (heading, when to use them, section keys). Every key of `ANALYSIS_SECTIONS` is in one group.
+/// The headings are short: they are the buttons over the drum (`GROUPS_IN_ROW` in a row).
 const ANALYSIS_GROUPS: &[(&str, &str, &[&str])] = &[
-    ("基本", "まずここから。電圧・電流 (DC)、時間の変化 (過渡)、周波数の特性 (AC) を見ます", &["dc", "tran", "ac"]),
-    ("値を振って調べる", "入力・部品の値・温度・ばらつきを変えて、結果がどれだけ動くかを見ます", &["sweep", "param", "valuefit", "variation"]),
-    ("周波数と安定性", "帰還が安定か、電源の揺れや雑音がどれだけ出るか、ネットのインピーダンスを、周波数ごとに見ます", &["loopgain", "polezero", "rootlocus", "psrr", "cmrr", "noise", "supplynoise", "filterres", "antires", "impedance"]),
-    ("確かめる", "目標の値に合っているか、部品が熱くならないか、計算が何を前提にしているかを確かめます", &["spec", "budget", "settle", "supplyplan", "soa", "inrush", "misuse", "battery", "selfheat", "coverage"]),
-    ("壊れたとき", "実物が動かないときの原因探しと、部品が壊れたら回路がどうなるかの練習です", &["diagnose", "fault", "leak"]),
+    ("基本", "まずここから。電圧・電流 (DC)、時間の変化 (過渡)、周波数の特性 (AC)、入力を変えたときの出力 (スイープ) を見ます", &["dc", "tran", "ac", "sweep"]),
+    ("値を決める", "部品の値をいくつにするか、値がばらついたらどれだけずれるかを調べます", &["param", "valuefit", "variation"]),
+    ("安定性", "帰還のある回路 (電源・アンプ) が振動しないかを、周波数ごとに見ます", &["loopgain", "polezero", "rootlocus", "impedance"]),
+    ("雑音と揺れ", "雑音や電源の揺れが、出力にどれだけ出るかを見ます", &["noise", "psrr", "cmrr", "supplynoise", "filterres", "antires"]),
+    ("電源", "電源の効率・余裕・突入電流・電池の持ち時間を調べます", &["settle", "supplyplan", "budget", "inrush", "battery"]),
+    ("定格と熱", "部品が熱くなりすぎないか、間違った使い方や一瞬の負担で壊れないかを確かめます", &["selfheat", "soa", "misuse"]),
+    ("合否と前提", "目標の値に合っているかと、計算が何を前提にしているかを確かめます", &["spec", "coverage"]),
+    ("故障", "実物が動かないときの原因探しと、部品が壊れたら回路がどうなるかの練習です", &["diagnose", "fault", "leak"]),
 ];
 
 /// The picture before an analysis's title: what the analysis shows (None for the model assumptions, which no picture says well).
@@ -206,6 +212,8 @@ impl SchEditor {
                             self.analysis_section(ui, k, t, h, lesson);
                         }
                     }
+                    // the result and its warnings right under the analyses, above the long list
+                    self.panel_results(ui);
                     crate::style::dom::scope(ui, "group#analyses", |ui| self.analysis_list(ui));
                 } else {
                     let mut shown = 0;
@@ -227,8 +235,8 @@ impl SchEditor {
                     if shown == 0 {
                         ui.weak(i18n::tr("その言葉に合う解析はありません"));
                     }
+                    self.panel_results(ui);
                 }
-                self.panel_results(ui);
             }
         }
         self.result_windows(ui.ctx());
@@ -475,13 +483,13 @@ impl SchEditor {
         }
     }
 
-    /// "すべての解析": every analysis as one line under its group, with a ★ to keep it in the panel. A click on the name
-    /// opens it above (under the pinned ones).
+    /// "すべての解析": a button for each group, which turns the drum of all the analyses to it, and the drum. A click on a name
+    /// opens it above (under the pinned ones), a ★ keeps it in the panel. Open from the start: what there is to run is in sight.
     fn analysis_list(&mut self, ui: &mut egui::Ui) {
         crate::widgets::group_gap(ui);
         let title = i18n::trf!("すべての解析 ({})", ANALYSIS_SECTIONS.len());
-        let hint = "全部の解析を、用途ごとの順にドラムに並べます。ホイールかドラッグで回し、真ん中の行をクリック (か Enter) すると上に開きます。☆ を押すと、いつも上に出しておけます (★ は 6 個まで)";
-        crate::widgets::section_header(ui, egui::Id::new("analysis_all_list"), self.analysis_pins.is_empty(), &title, hint, |ui| self.analysis_rows(ui));
+        let hint = "全部の解析を、用途ごとの順にドラムに並べます。上の分類のボタンを押すと、その分類の所まで回ります。名前をクリックすると上に開きます。☆ を押すと、いつも上に出しておけます (★ は 6 個まで)";
+        crate::widgets::section_header(ui, egui::Id::new("analysis_all_list"), true, &title, hint, |ui| self.analysis_rows(ui));
     }
 
     fn analysis_rows(&mut self, ui: &mut egui::Ui) {
@@ -501,14 +509,29 @@ impl SchEditor {
         {
             sel = l;
         }
+        // the groups: a click turns the drum to the group's first analysis; the one at the middle is lit
+        let group_of = |k: usize| ANALYSIS_GROUPS.iter().position(|(h, ..)| rows.get(k).is_some_and(|r| r.3 == *h));
+        let here = group_of(sel);
+        for (n, groups) in ANALYSIS_GROUPS.chunks(GROUPS_IN_ROW).enumerate() {
+            let base = n * GROUPS_IN_ROW;
+            let names: Vec<(&str, Option<&str>)> = groups.iter().map(|(h, ..)| (*h, None)).collect();
+            let on = here.and_then(|g| g.checked_sub(base)).filter(|g| *g < groups.len());
+            for ((heading, when, _), r) in groups.iter().zip(crate::widgets::segment_bar(ui, &names, on)) {
+                if r.on_hover_text(i18n::tr(when)).clicked()
+                    && let Some(first) = rows.iter().position(|r| r.3 == *heading)
+                {
+                    sel = first;
+                }
+            }
+        }
         const STAR: f32 = 22.0;
         let (resp, open) = crate::widgets::drum_list(ui, id, &items, &mut sel, 9, lit, &marked, STAR);
         let Some(&(k, _, hint, _)) = rows.get(sel) else { return };
         // the hint of the row under the pointer
         let under = resp.hover_pos().map(|p| (sel as i32 + ((p.y - resp.rect.center().y) / 22.0).round() as i32).clamp(0, rows.len() as i32 - 1) as usize);
         let tip = match under.and_then(|u| rows.get(u)) {
-            Some((_, _, h, _)) if under != Some(sel) => i18n::tr(h).to_string(),
-            _ => i18n::trf!("{}\n(真ん中の行のクリックか Enter で開きます。ホイールかドラッグで回します)", i18n::tr(hint)),
+            Some((_, _, h, _)) => i18n::trf!("{}\n(クリックで開きます。ホイールかドラッグで回します)", i18n::tr(h)),
+            None => i18n::trf!("{}\n(クリックで開きます。ホイールかドラッグで回します)", i18n::tr(hint)),
         };
         let rect = resp.rect;
         resp.on_hover_text(tip);
@@ -527,7 +550,7 @@ impl SchEditor {
             }
             self.analysis_pins_changed = true;
         }
-        if open {
+        if open && let Some((k, ..)) = rows.get(sel) {
             self.show_analysis_section(k);
         }
         let lit_now = rows.iter().position(|(k, ..)| self.focus_section == Some(*k));
