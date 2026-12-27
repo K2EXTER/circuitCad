@@ -107,16 +107,6 @@ impl SchEditor {
                         // tables; the column scrolls as one so nothing is cut off at the panel's bottom
                         ui.set_width(360.0);
                         egui::ScrollArea::vertical().id_salt("ac_left").auto_shrink([false, false]).show(ui, |ui| {
-                        // (as in the transient viewer: the notices in this column, the graph keeps its height)
-                        for n in notes.iter() {
-                            // a note that says the result cannot be used is in the warning colour
-                            if n.starts_with('▲') {
-                                ui.colored_label(crate::theme::warn(), i18n::tr_dyn(n));
-                            } else {
-                                ui.label(i18n::tr_dyn(n));
-                            }
-                        }
-                        crate::widgets::warning_lines(ui, "ac_warn", &res.warnings, |_| false);
                         let bar = crate::widgets::segment_row_icons(
                             ui,
                             &[
@@ -149,6 +139,17 @@ impl SchEditor {
                         }
                         bar[2].clone().on_hover_text(i18n::tr("選んでいる特性のコピーを、うすい色で残します。部品の値を変えて計算し直すと、変える前 (うすい線) と後 (こい線) を重ねて比べられます。残した後は、もう一度押すと消えます"));
                         wave::signal_list(ui, "ac", &order, selected);
+                        // (under the list, so that the list stays at its place whatever there is to say)
+                        // (as in the transient viewer: the notices in this column, the graph keeps its height)
+                        for n in notes.iter() {
+                            // a note that says the result cannot be used is in the warning colour
+                            if n.starts_with('▲') {
+                                ui.colored_label(crate::theme::warn(), i18n::tr_dyn(n));
+                            } else {
+                                ui.label(i18n::tr_dyn(n));
+                            }
+                        }
+                        crate::widgets::warning_lines(ui, "ac_warn", &res.warnings, |_| false);
                         ui.add_space(crate::theme::SPACE_S);
                         // -3dB point: one column per signal
                         let corner: Vec<(String, String)> = order

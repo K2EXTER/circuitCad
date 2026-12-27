@@ -124,24 +124,8 @@ impl SchEditor {
                         if ui.button(i18n::tr("選択をクリア")).on_hover_text(i18n::tr("選んだ信号を、すべて外します")).clicked() {
                             selected.clear();
                         }
-                        egui::ScrollArea::vertical().show(ui, |ui| {
-                            let sel_order: Vec<&str> = names.iter().filter(|s| selected.contains(&s.name)).map(|s| s.name.as_str()).collect();
-                            for sg in &names {
-                                let mut on = selected.contains(&sg.name);
-                                let color = sel_order.iter().position(|n| *n == sg.name).map(|i| crate::plot::series(i));
-                                let text = match color {
-                                    Some(c) if on => egui::RichText::new(&sg.name).color(c),
-                                    _ => egui::RichText::new(&sg.name),
-                                };
-                                if ui.checkbox(&mut on, text).changed() {
-                                    if on {
-                                        selected.insert(sg.name.clone());
-                                    } else {
-                                        selected.remove(&sg.name);
-                                    }
-                                }
-                            }
-                        });
+                        let order: Vec<&str> = names.iter().map(|s| s.name.as_str()).collect();
+                        wave::signal_list(ui, "sweep", &order, selected);
                         });
                     });
                     let (rect, _) = ui.allocate_exact_size(ui.available_size(), Sense::hover());

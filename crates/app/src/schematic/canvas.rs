@@ -87,6 +87,8 @@ impl SchEditor {
         self.draw_flow_dots(&painter, rect);
         self.draw_live_logic(&painter, rect);
         self.draw_linked(&painter, rect);
+        self.draw_wave_peek(&painter, rect);
+        self.wave_peek = None; // told anew by the graph panel each frame
         self.draw_requirement_frames(&painter, rect);
         self.view_overlay(ui, rect);
         self.draw_labels(&painter, rect);

@@ -75,12 +75,17 @@ impl SchEditor {
             painter.line_segment([at(w.a), at(w.b)], Stroke::new(4.5, LINK.gamma_multiply(0.55)));
         }
         // a ring round every part picked there (as the board names them: `R1_CH1` on a copy of a child sheet)
+        self.ring_parts(painter, rect, LINK, |name| self.linked.parts().any(|r| r == name));
+    }
+
+    /// A ring round the parts of this sheet whose name (`sch_core::flat_refdes`) `is` one looked for.
+    pub(super) fn ring_parts(&self, painter: &egui::Painter, rect: Rect, color: Color32, is: impl Fn(&str) -> bool) {
         let path = self.current_path();
-        for c in self.sch.components.iter().filter(|c| c.sub.is_none() && self.linked.parts().any(|r| r == sch_core::flat_refdes(&c.refdes, &path))) {
+        for c in self.sch.components.iter().filter(|c| c.sub.is_none() && is(&sch_core::flat_refdes(&c.refdes, &path))) {
             let ext = comp_extents(c);
             let (x0, x1, y0, y1) = sheet_box(c.kind, ext, c.pos, c.rot).unwrap_or((c.pos.0 as f32 - 2.0, c.pos.0 as f32 + 2.0, c.pos.1 as f32 - 1.0, c.pos.1 as f32 + 1.0));
             let r = Rect::from_min_max(self.to_screen(rect, (x0, y0)), self.to_screen(rect, (x1, y1))).expand(6.0);
-            painter.rect_stroke(r, 4.0, Stroke::new(2.5, LINK), egui::StrokeKind::Outside);
+            painter.rect_stroke(r, 4.0, Stroke::new(2.5, color), egui::StrokeKind::Outside);
         }
     }
 }

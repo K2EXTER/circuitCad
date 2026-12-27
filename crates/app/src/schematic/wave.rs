@@ -99,6 +99,8 @@ impl SchEditor {
     pub fn wave_panel(&mut self, ui: &mut egui::Ui) {
         self.wave_tabs(ui);
         self.wave_body(ui);
+        // the signal under the pointer in the list: the canvas, drawn after this panel, lights it
+        self.wave_peek = ui.data_mut(|d| d.remove_temp::<String>(peek_id()));
         // the graph was closed (×): the next one that is kept, as the tabs of a browser do
         if !self.has_wave()
             && let Some(m) = self.kept_waves().first()
@@ -265,57 +267,109 @@ fn ac_ghost(v: &AcView) -> Option<Ghost> {
     (!sigs.is_empty()).then(|| Ghost { x: res.freq.clone(), sigs })
 }
 
-/// The checkboxes that pick which signals are drawn, side by side, in a box about three lines high that scrolls (a sheet with
-/// forty nets used to push the tables under it off the panel). With many signals a filter box comes first; the chosen ones are
-/// listed first so they stay in view. The colour of a chosen name is its curve's colour (its place among the chosen, in
-/// `order`), so the plot and the list agree.
+/// Where `signal_list` leaves the signal under the pointer for `wave_panel` (`SchEditor::wave_peek`).
+fn peek_id() -> egui::Id {
+    egui::Id::new("signal_peek")
+}
+
+/// 0 voltages, 1 currents, 2 powers, by the name ("I(R1)", "P(Q1)").
+fn signal_kind(name: &str) -> usize {
+    if name.starts_with("I(") || name.starts_with("I ") {
+        1
+    } else if name.starts_with("P(") {
+        2
+    } else {
+        0
+    }
+}
+
+/// The signals to draw, picked by a click on a name. One kind at a time (voltages, currents, powers, with how many are chosen), the
+/// names in columns of one width and in an order that stays: a click moves nothing under the pointer. A chosen name has its curve's
+/// colour (its place among the chosen, in `order`), so the plot and the list agree. A right click leaves that signal alone. The one
+/// under the pointer is lit on the sheet (`SchEditor::wave_peek`), so that "N$3" can be told without a name of its own.
 pub(super) fn signal_list(ui: &mut egui::Ui, id: &str, order: &[&str], selected: &mut BTreeSet<String>) {
+    let count = |k: usize| order.iter().filter(|n| signal_kind(n) == k).count();
+    let kinds: Vec<usize> = (0..3).filter(|k| count(*k) > 0).collect();
+    let kind_id = egui::Id::new(("signal_kind", id));
+    let mut kind: usize = ui.data_mut(|d| d.get_temp(kind_id)).filter(|k| kinds.contains(k)).or_else(|| kinds.first().copied()).unwrap_or(0);
+    if kinds.len() > 1 {
+        let names: Vec<String> = kinds
+            .iter()
+            .map(|k| {
+                let on = order.iter().filter(|n| signal_kind(n) == *k && selected.contains(**n)).count();
+                format!("{} {on}/{}", i18n::tr(["電圧", "電流", "電力"][*k]), count(*k))
+            })
+            .collect();
+        let items: Vec<(&str, Option<&str>)> = names.iter().map(|n| (n.as_str(), None)).collect();
+        let tips = ["ネットの電圧を選びます。数字は「選んだ数 / 全部の数」です", "部品を流れる電流を選びます。数字は「選んだ数 / 全部の数」です", "部品の電力を選びます。数字は「選んだ数 / 全部の数」です"];
+        for (k, r) in kinds.iter().zip(crate::widgets::segment_bar(ui, &items, kinds.iter().position(|k| *k == kind))) {
+            if r.on_hover_text(i18n::tr(tips[*k])).clicked() {
+                kind = *k;
+            }
+        }
+        ui.data_mut(|d| d.insert_temp(kind_id, kind));
+    }
     let filter_id = egui::Id::new(("signal_filter", id));
     let mut filter: String = ui.data_mut(|d| d.get_temp(filter_id)).unwrap_or_default();
-    if order.len() > 12 {
+    if count(kind) > 12 {
         ui.add(egui::TextEdit::singleline(&mut filter).hint_text(i18n::tr("信号の名前で絞り込み (例: OUT)")).desired_width(f32::INFINITY))
-            .on_hover_text(i18n::tr("名前の一部を入れると、その文字を含む信号だけが並びます (大文字と小文字は区別しません)。選んでいる信号はいつも先頭に出ます"));
+            .on_hover_text(i18n::tr("名前の一部を入れると、その文字を含む信号だけが並びます (大文字と小文字は区別しません)"));
         ui.data_mut(|d| d.insert_temp(filter_id, filter.clone()));
+    } else {
+        filter.clear();
     }
     let needle = filter.trim().to_lowercase();
-    let colour_of = |name: &str, selected: &BTreeSet<String>| order.iter().filter(|n| selected.contains(**n)).position(|n| *n == name).map(|i| crate::plot::series(i));
-    let mut shown: Vec<&str> = order.iter().copied().filter(|n| selected.contains(*n)).collect();
-    shown.extend(order.iter().copied().filter(|n| !selected.contains(*n) && (needle.is_empty() || n.to_lowercase().contains(&needle))));
-    // currents ("I(R1)") and a part's power ("P(Q1)") on lines of their own under the voltages, each with a small heading, when
-    // there is more than one kind
-    let is_current = |n: &str| n.starts_with("I(") || n.starts_with("I ");
-    let (currents, others): (Vec<&str>, Vec<&str>) = shown.into_iter().partition(|n| is_current(n));
-    let (powers, others): (Vec<&str>, Vec<&str>) = others.into_iter().partition(|n| n.starts_with("P("));
-    let both = [&others, &currents, &powers].iter().filter(|v| !v.is_empty()).count() > 1;
-    egui::ScrollArea::vertical().id_salt(("signal_list", id)).max_height(84.0).auto_shrink([false, true]).show(ui, |ui| {
-        let mut rows = [("電圧", others), ("電流", currents), ("電力", powers)];
-        // a row with a chosen signal first, so the box (about three lines) keeps the chosen ones in view
-        rows.sort_by_key(|(_, names)| !names.iter().any(|n| selected.contains(*n)));
-        for (heading, names) in rows {
-            if names.is_empty() {
-                continue;
-            }
-            ui.horizontal_wrapped(|ui| {
-                if both {
-                    ui.label(egui::RichText::new(i18n::tr(heading)).small().weak());
-                }
-                for name in names {
-                    let mut on = selected.contains(name);
+    // the nets with a name first; the numbered ones (N$3), known only by where they are, after them
+    let mut shown: Vec<&str> = order.iter().copied().filter(|n| signal_kind(n) == kind && (needle.is_empty() || n.to_lowercase().contains(&needle))).collect();
+    shown.sort_by_key(|n| n.contains("(N$"));
+    if shown.is_empty() && !needle.is_empty() {
+        ui.weak(i18n::tr("その文字を含む信号はありません"));
+        return;
+    }
+    // columns as wide as the longest name (a very long one is cut, whole in its hover)
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let widest = shown.iter().map(|n| ui.painter().layout_no_wrap(i18n::tr_dyn(n).to_string(), font.clone(), Color32::WHITE).size().x).fold(0.0, f32::max);
+    const GAP: f32 = 4.0;
+    const ROW: f32 = 22.0;
+    const LINES: f32 = 5.0;
+    egui::ScrollArea::vertical().id_salt(("signal_list", id, kind)).max_height(LINES * (ROW + GAP)).auto_shrink([false, true]).show(ui, |ui| {
+        let room = ui.available_width() - 6.0;
+        let columns = (((room + GAP) / (widest + 14.0 + GAP)).floor() as usize).clamp(2, 6);
+        let width = (room - GAP * (columns - 1) as f32) / columns as f32;
+        ui.spacing_mut().item_spacing = egui::vec2(GAP, GAP);
+        let mut alone: Option<&str> = None;
+        for row in shown.chunks(columns) {
+            ui.horizontal(|ui| {
+                for name in row {
+                    let on = selected.contains(*name);
+                    let colour = on.then(|| crate::plot::series(order.iter().filter(|n| selected.contains(**n)).position(|n| n == name).unwrap_or(0)));
                     // a name made here ("T ループゲイン", "合計") is shown in the screen's language; the key stays the Japanese
-                    let shown = i18n::tr_dyn(name);
-                    let text = match colour_of(name, selected) {
-                        Some(c) if on => egui::RichText::new(shown).color(c),
-                        _ => egui::RichText::new(shown),
+                    let text = egui::RichText::new(i18n::tr_dyn(name));
+                    let button = match colour {
+                        Some(c) => egui::Button::new(text.color(c)).fill(c.gamma_multiply(0.2)).stroke(Stroke::new(1.0, c.gamma_multiply(0.7))),
+                        None => egui::Button::new(text),
                     };
-                    if ui.checkbox(&mut on, text).changed() {
+                    let r = ui.add_sized([width, ROW], button.truncate());
+                    if r.contains_pointer() {
+                        ui.data_mut(|d| d.insert_temp(peek_id(), name.to_string()));
+                    }
+                    let r = r.on_hover_text(i18n::trf!("{name}\nクリック = グラフに出す・外す、右クリック = これだけにする。\nマウスを当てている間、回路図でその場所が光ります"));
+                    if r.clicked() {
                         if on {
-                            selected.insert(name.to_string());
+                            selected.remove(*name);
                         } else {
-                            selected.remove(name);
+                            selected.insert(name.to_string());
                         }
+                    }
+                    if r.secondary_clicked() {
+                        alone = Some(name);
                     }
                 }
             });
+        }
+        if let Some(n) = alone {
+            selected.clear();
+            selected.insert(n.to_string());
         }
     });
 }
@@ -339,5 +393,50 @@ mod tests {
         let mut f = ctx.run_ui(egui::RawInput::default(), |ui| e.wave_panel(ui));
         f.textures_delta.clear();
         assert!(e.has_wave() && e.wave_mode == WaveMode::Ac);
+    }
+
+    /// The voltages of a few nets in the list: a click shows one, another takes it off, a right click leaves it alone, and the one
+    /// under the pointer is handed to the sheet. A click does not move the names.
+    #[test]
+    fn a_click_picks_a_signal_and_a_right_click_leaves_it_alone() {
+        let ctx = egui::Context::default();
+        let order = ["V(N$1)", "V(A)", "V(B)"];
+        let mut selected: BTreeSet<String> = ["V(N$1)".to_string()].into();
+        let mut frame = |selected: &mut BTreeSet<String>, events: Vec<egui::Event>| -> Option<String> {
+            let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(300.0, 200.0))), events, ..Default::default() };
+            let mut f = ctx.run_ui(input, |ui| signal_list(ui, "t", &order, selected));
+            f.textures_delta.clear();
+            ctx.data_mut(|d| d.remove_temp(peek_id()))
+        };
+        // the named nets come first: A is at the top left
+        let at = Pos2::new(20.0, 14.0);
+        let press = |button, pressed| vec![egui::Event::PointerButton { pos: at, button, pressed, modifiers: Default::default() }];
+        frame(&mut selected, vec![]);
+        frame(&mut selected, vec![egui::Event::PointerMoved(at)]);
+        assert_eq!(frame(&mut selected, vec![]).as_deref(), Some("V(A)"), "under the pointer");
+        let mut click = |selected: &mut BTreeSet<String>, b| {
+            frame(selected, press(b, true));
+            frame(selected, press(b, false));
+        };
+        click(&mut selected, egui::PointerButton::Primary);
+        assert_eq!(selected.iter().collect::<Vec<_>>(), ["V(A)", "V(N$1)"]);
+        click(&mut selected, egui::PointerButton::Secondary);
+        assert_eq!(selected.iter().collect::<Vec<_>>(), ["V(A)"]);
+        click(&mut selected, egui::PointerButton::Primary);
+        assert!(selected.is_empty(), "the same place again takes it off");
+    }
+
+    /// The signal under the pointer is found on the sheet: a voltage as its net's wires and pins, a current as its part.
+    #[test]
+    fn a_peeked_signal_is_found_on_the_sheet() {
+        let mut e = SchEditor::default();
+        e.load_path(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples/rc_lowpass.schjson"));
+        e.wave_peek = Some("V(N$2)".into());
+        let net = e.peeked_net().expect("the net");
+        assert_eq!((net.name.as_deref(), net.pins.len()), (Some("N$2"), 2));
+        assert!(!net.wires.is_empty());
+        e.wave_peek = Some("I(R1)".into());
+        assert!(e.peeked_net().is_none());
+        assert_eq!(e.peeked_part(), Some("R1"));
     }
 }

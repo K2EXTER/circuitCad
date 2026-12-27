@@ -434,14 +434,8 @@ impl SchEditor {
         }
     }
 
-    /// The net through the grid point under the pointer: its wires under a wide glow, a ring on each pin and label of it (on
-    /// this sheet; labels of the same name join the places they name), and its name by the pointer. Found again only when the
-    /// pointer moves to another grid point or the schematic changes.
-    pub(super) fn draw_net_glow(&mut self, painter: &egui::Painter, rect: Rect, snapped: Pt, sp: Pos2) {
-        if self.net_glow.as_ref().is_none_or(|(p, r, _)| *p != snapped || *r != self.rev) {
-            self.net_glow = Some((snapped, self.rev, sch_core::net_parts_at(&self.sch, snapped)));
-        }
-        let Some((_, _, Some(net))) = &self.net_glow else { return };
+    /// A net's wires under a wide glow, a ring on each pin and label of it.
+    fn paint_net(&self, painter: &egui::Painter, rect: Rect, net: &sch_core::NetParts) {
         let col = crate::theme::highlight().gamma_multiply(0.45);
         let to = |p: Pt| self.to_screen(rect, (p.0 as f32, p.1 as f32));
         let w = (self.zoom * 0.35).clamp(4.0, 10.0);
@@ -451,6 +445,45 @@ impl SchEditor {
         for p in net.pins.iter().chain(&net.labels) {
             painter.circle_stroke(to(*p), (self.zoom * 0.4).clamp(5.0, 11.0), Stroke::new(2.0, crate::theme::highlight()));
         }
+    }
+
+    /// The net of the voltage under the pointer in the graph's list, on this sheet; found again only for another one or a changed sheet.
+    pub(super) fn peeked_net(&mut self) -> Option<&sch_core::NetParts> {
+        let name = self.wave_peek.as_deref()?.strip_prefix("V(")?.strip_suffix(')')?.to_string();
+        if self.peek_net.as_ref().is_none_or(|(n, r, _)| *n != name || *r != self.rev) {
+            let spots = self.sch.wires.iter().map(|w| w.a).chain(self.sch.labels.iter().map(|l| l.pos)).chain(self.sch.components.iter().flat_map(|c| c.pins().into_iter().map(|(_, p)| p)));
+            let at = spots.collect::<BTreeSet<Pt>>().into_iter().find(|p| net_at(&self.sch, *p).is_some_and(|n| n == name));
+            let net = at.and_then(|p| sch_core::net_parts_at(&self.sch, p));
+            self.peek_net = Some((name, self.rev, net));
+        }
+        self.peek_net.as_ref()?.2.as_ref()
+    }
+
+    /// The part of the current or power under the pointer in the graph's list ("I(R1)", "P(Q1)").
+    pub(super) fn peeked_part(&self) -> Option<&str> {
+        let s = self.wave_peek.as_deref()?;
+        ["I(", "P(", "T("].iter().find_map(|p| s.strip_prefix(p))?.strip_suffix(')')
+    }
+
+    /// What is under the pointer in the graph's list, lit where it is on the sheet.
+    pub(super) fn draw_wave_peek(&mut self, painter: &egui::Painter, rect: Rect) {
+        if let Some(net) = self.peeked_net().cloned() {
+            self.paint_net(painter, rect, &net);
+        }
+        if let Some(part) = self.peeked_part() {
+            self.ring_parts(painter, rect, crate::theme::highlight(), |r| r == part);
+        }
+    }
+
+    /// The net through the grid point under the pointer: its wires under a wide glow, a ring on each pin and label of it (on
+    /// this sheet; labels of the same name join the places they name), and its name by the pointer. Found again only when the
+    /// pointer moves to another grid point or the schematic changes.
+    pub(super) fn draw_net_glow(&mut self, painter: &egui::Painter, rect: Rect, snapped: Pt, sp: Pos2) {
+        if self.net_glow.as_ref().is_none_or(|(p, r, _)| *p != snapped || *r != self.rev) {
+            self.net_glow = Some((snapped, self.rev, sch_core::net_parts_at(&self.sch, snapped)));
+        }
+        let Some((_, _, Some(net))) = &self.net_glow else { return };
+        self.paint_net(painter, rect, net);
         // its name (and how far it reaches) beside the pointer
         let places = net.labels.len();
         let text = match &net.name {

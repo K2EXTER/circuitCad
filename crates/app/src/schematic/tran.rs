@@ -392,6 +392,41 @@ impl SchEditor {
                         ui.set_width((100.0 + 80.0 * columns as f32).clamp(440.0, 580.0));
                         // the column scrolls as one, so the signal list is never cut off below the panel
                         egui::ScrollArea::vertical().id_salt("tran_left").auto_shrink([false, false]).show(ui, |ui| {
+                        let bar = crate::widgets::segment_row_icons(
+                            ui,
+                            &[
+                                (Some(crate::icons::Icon::Pick), if probing { "選択中… (Esc)" } else { "回路図で選ぶ" }, None),
+                                (None, "選択をクリア", selected.is_empty().then_some("選んだ点がありません")),
+                                (None, if ghost.is_some() { "前の波形を消す" } else { "いまの波形を残す" }, None),
+                            ],
+                            probing.then_some(0),
+                        );
+                        if bar[0].clicked() {
+                            start_probe = true;
+                        }
+                        bar[0].clone().on_hover_text(i18n::tr("押してから回路図をクリックします。ピンや配線 = その点の電圧、部品の本体 (Shift+ピンでも可) = その部品の電流の波形が追加されます。何か所でも続けて選べます (Esc か右クリックで終了)"));
+                        if bar[1].clicked() {
+                            selected.clear();
+                        }
+                        bar[1].clone().on_hover_text(i18n::tr("選んだ信号を、すべて外します"));
+                        if bar[2].clicked() {
+                            if ghost.is_some() {
+                                *ghost = None;
+                            } else {
+                                let sigs = order
+                                    .iter()
+                                    .filter(|n| selected.contains(**n))
+                                    .filter_map(|n| res.signal(n))
+                                    .map(|sg| GhostSig { base: sg.name.clone(), name: format!("{} (前)", sg.name), group: unit_group(sg.unit), v: sg.values.clone() })
+                                    .collect();
+                                *ghost = Some(Ghost { x: res.time.clone(), sigs });
+                            }
+                        }
+                        bar[2].clone().on_hover_text(i18n::tr("選んでいる波形のコピーを、うすい色で残します。部品の値を変えて計算し直すと、変える前 (うすい線) と後 (こい線) を重ねて比べられます。残した後は、もう一度押すと消えます"));
+                        // the signals to show, side by side so a short list takes a line or two (it used to sit at the bottom and
+                        // was cut off by the panel's edge)
+                        wave::signal_list(ui, "tran", &order, selected);
+                        // (under the list, so that the list stays at its place whatever there is to say)
                         // the notices sit in this column, not over the graph: a few of them took half its height
                         // "starting from all zero" is the normal way into an oscillator: a calm note, not a warning
                         crate::widgets::warning_lines(ui, "tran_warn", &res.warnings, |w| w.contains("普通のことです"));
@@ -440,40 +475,6 @@ impl SchEditor {
                                 crate::icons::help_small(ui, "リップル電流と寿命の見積もり", "リップル電流は、計算の後半の波形の交流分の実効値です。寿命は「温度が 10℃ 下がると 2 倍」の目安で、データシートの条件 (定格電圧・定格リップル電流) での値から見積もります。実際の寿命は、使い方で大きく変わります。定格電流のあるコイル (パワーインダクタ) は、計算の後半の電流の実効値を定格電流 (発熱で決まる) と、電流の最大を飽和電流 (インダクタンスが下がり始める) と比べます");
                             });
                         }
-                        let bar = crate::widgets::segment_row_icons(
-                            ui,
-                            &[
-                                (Some(crate::icons::Icon::Pick), if probing { "選択中… (Esc)" } else { "回路図で選ぶ" }, None),
-                                (None, "選択をクリア", selected.is_empty().then_some("選んだ点がありません")),
-                                (None, if ghost.is_some() { "前の波形を消す" } else { "いまの波形を残す" }, None),
-                            ],
-                            probing.then_some(0),
-                        );
-                        if bar[0].clicked() {
-                            start_probe = true;
-                        }
-                        bar[0].clone().on_hover_text(i18n::tr("押してから回路図をクリックします。ピンや配線 = その点の電圧、部品の本体 (Shift+ピンでも可) = その部品の電流の波形が追加されます。何か所でも続けて選べます (Esc か右クリックで終了)"));
-                        if bar[1].clicked() {
-                            selected.clear();
-                        }
-                        bar[1].clone().on_hover_text(i18n::tr("選んだ信号を、すべて外します"));
-                        if bar[2].clicked() {
-                            if ghost.is_some() {
-                                *ghost = None;
-                            } else {
-                                let sigs = order
-                                    .iter()
-                                    .filter(|n| selected.contains(**n))
-                                    .filter_map(|n| res.signal(n))
-                                    .map(|sg| GhostSig { base: sg.name.clone(), name: format!("{} (前)", sg.name), group: unit_group(sg.unit), v: sg.values.clone() })
-                                    .collect();
-                                *ghost = Some(Ghost { x: res.time.clone(), sigs });
-                            }
-                        }
-                        bar[2].clone().on_hover_text(i18n::tr("選んでいる波形のコピーを、うすい色で残します。部品の値を変えて計算し直すと、変える前 (うすい線) と後 (こい線) を重ねて比べられます。残した後は、もう一度押すと消えます"));
-                        // the signals to show, side by side so a short list takes a line or two (it used to sit at the bottom and
-                        // was cut off by the panel's edge)
-                        wave::signal_list(ui, "tran", &order, selected);
                         // which table to show: the basic figures or one of the detailed ones, one at a time (they used to be a table
                         // and four folds stacked under it, which pushed everything below off the panel)
                         let metric_id = egui::Id::new("tran_metric");

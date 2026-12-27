@@ -385,6 +385,9 @@ pub struct SchEditor {
     pick_hover: Option<(Pt, Option<String>)>,
     /// The net under the pointer, lit on the sheet (`draw_net_glow`): the grid point and the schematic's revision it was found for.
     net_glow: Option<(Pt, u64, Option<sch_core::NetParts>)>,
+    /// The signal under the pointer in the graph's list ("V(OUT)", "I(R1)"), lit on the sheet; and the net found for it.
+    wave_peek: Option<String>,
+    peek_net: Option<(String, u64, Option<sch_core::NetParts>)>,
     /// Grid points of the picked output / reference nodes, drawn as rings.
     noise_marks: Vec<(Pt, bool)>,
     /// The analysis section the marks belong to (`noise`, `impedance`, `polezero`, `supplynoise`): drawn only while it is open.
@@ -938,6 +941,8 @@ impl Default for SchEditor {
             pick_probe: false,
             pick_hover: None,
             net_glow: None,
+            wave_peek: None,
+            peek_net: None,
             noise_marks: vec![],
             noise_marks_for: "",
             wave_mode: WaveMode::Tran,
