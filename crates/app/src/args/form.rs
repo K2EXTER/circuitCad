@@ -41,9 +41,15 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     if let Some(k) = a.val("--form-guide").and_then(|k| k.parse::<usize>().ok()) {
         app.sch.guide_in_form_pdf(k);
     }
-    // --kicad-lib <file>: the "KiCadから取り込み" window on that library
+    // --kicad-lib <file>[|part]: the "KiCadから取り込み" window on that library, that part chosen
     if let Some(f) = a.val("--kicad-lib") {
+        let (f, part) = f.split_once('|').unwrap_or((f, ""));
         app.sch.open_kicad_import_file(std::path::Path::new(f));
+        app.sch.choose_kicad_part(part);
+    }
+    // --lib-sync: the "ライブラリの部品の更新" window (the placed parts older than the library)
+    if a.has("--lib-sync") {
+        app.sch.open_lib_sync();
     }
     // --sim-settings: the "シミュレーション設定" window
     if a.has("--sim-settings") {

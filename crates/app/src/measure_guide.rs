@@ -2,7 +2,7 @@
 //! the bench measurements, and puts the measurement rows into the spec table, where the typed readings are compared
 //! with the simulation (`SchEditor::add_measure_rows`).
 
-use crate::learn::{spaced, NOTE};
+use crate::learn::{spaced, Progress, NOTE};
 use eframe::egui::{self, Color32};
 
 #[derive(Default)]
@@ -24,21 +24,22 @@ pub enum GuideAction {
 
 const WARN: Color32 = crate::theme::WARN;
 
-/// The ticks of the two steps the program cannot see (the parts list made, the board built), kept with the window's state.
-fn ticked_id(step: usize) -> egui::Id {
-    egui::Id::new(("measure_guide_ticked", step))
+/// The ticks of the two steps the program cannot see (the parts list made, the board built), kept with the learning progress.
+fn tick_key(step: usize) -> String {
+    format!("measure:{step}")
 }
 
 impl MeasureGuide {
-    /// `rows`: the rows of the spec table; `compared`: how many have a reading compared with the simulation; `done`: the step is
-    /// finished (three readings).
-    pub fn show(&mut self, ctx: &egui::Context, done: bool, compared: usize, rows: usize) -> Option<GuideAction> {
+    /// `rows`: the rows of the spec table; `compared`: how many have a reading compared with the simulation. The step is finished
+    /// at three (`progress`, which also keeps the ticks).
+    pub fn show(&mut self, ctx: &egui::Context, progress: &mut Progress, compared: usize, rows: usize) -> Option<GuideAction> {
         if !self.open {
             return None;
         }
         let mut open = true;
         let mut action = None;
-        let ticked = |step: usize| ctx.data_mut(|d| *d.get_persisted_mut_or_insert_with(ticked_id(step), || false));
+        let done = progress.is_done("build_psu");
+        let ticked = |step: usize| progress.ticked(&tick_key(step));
         // what is done: 1 and 2 by the learner's tick, 3 when the table has rows, 4 when a reading is in, 5 when three are compared
         // (once the step is finished it stays finished, whatever schematic is open now)
         let state = if done { [true; 5] } else { [ticked(0), ticked(1), rows > 0, compared > 0, false] };
@@ -60,10 +61,10 @@ impl MeasureGuide {
                     opened = Some(k);
                 }
             };
-            let tick = |ui: &mut egui::Ui, k: usize, text: &str| {
-                let mut on = ui.ctx().data_mut(|d| *d.get_persisted_mut_or_insert_with(ticked_id(k), || false));
+            let mut tick = |ui: &mut egui::Ui, k: usize, text: &str| {
+                let mut on = progress.ticked(&tick_key(k));
                 if ui.checkbox(&mut on, i18n::tr_dyn(text)).on_hover_text(i18n::tr("済んだら印をつけます。次の手順が開きます")).changed() {
-                    ui.ctx().data_mut(|d| d.insert_persisted(ticked_id(k), on));
+                    progress.set_tick(&tick_key(k), on);
                 }
             };
             step(ui, 0, "1. 部品表を作る", &mut |ui| {

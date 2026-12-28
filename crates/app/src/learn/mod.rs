@@ -20,6 +20,8 @@ pub use window::{welcome_card, LearnWindow};
 #[derive(Default)]
 pub struct Progress {
     done: BTreeSet<String>,
+    /// The boxes ticked in the hands-on checklists ("solder:0:2": guide, task, check), kept so the work can go on another day.
+    ticks: BTreeSet<String>,
     file: Option<PathBuf>,
     /// The first-launch welcome card has been answered (never shown again); kept by `reset`.
     welcomed: bool,
@@ -36,12 +38,12 @@ impl Progress {
     /// Reads the record; a missing or unreadable file is an empty record (nothing is lost by starting over).
     pub fn load(file: &Path) -> Self {
         let json = std::fs::read_to_string(file).ok().and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok());
-        let done = json
-            .as_ref()
-            .and_then(|v| v.get("done").and_then(|d| d.as_array()).map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()))
-            .unwrap_or_default();
+        let list = |key: &str| -> BTreeSet<String> {
+            json.as_ref().and_then(|v| v.get(key)?.as_array()).map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default()
+        };
+        let (done, ticks) = (list("done"), list("ticks"));
         let welcomed = json.as_ref().and_then(|v| v.get("welcomed")).and_then(|w| w.as_bool()).unwrap_or(false);
-        Self { done, file: Some(file.to_path_buf()), welcomed, error: None }
+        Self { done, ticks, file: Some(file.to_path_buf()), welcomed, error: None }
     }
 
     /// True until the welcome card has been answered once. A learner who already finished a lesson never sees it.
@@ -58,6 +60,18 @@ impl Progress {
 
     pub fn is_done(&self, id: &str) -> bool {
         self.done.contains(id)
+    }
+
+    /// Whether this box of a hands-on checklist is ticked.
+    pub fn ticked(&self, key: &str) -> bool {
+        self.ticks.contains(key)
+    }
+
+    /// Ticks or clears a box of a hands-on checklist, and saves.
+    pub fn set_tick(&mut self, key: &str, on: bool) {
+        if if on { self.ticks.insert(key.to_string()) } else { self.ticks.remove(key) } {
+            self.save();
+        }
     }
 
     #[cfg(test)]
@@ -78,12 +92,13 @@ impl Progress {
     /// Forgets everything (the "最初からやり直す" button).
     pub fn reset(&mut self) {
         self.done.clear();
+        self.ticks.clear();
         self.save();
     }
 
     fn save(&mut self) {
         let Some(file) = &self.file else { return };
-        let json = serde_json::json!({ "version": 1, "done": self.done.iter().collect::<Vec<_>>(), "welcomed": self.welcomed });
+        let json = serde_json::json!({ "version": 1, "done": self.done.iter().collect::<Vec<_>>(), "ticks": self.ticks.iter().collect::<Vec<_>>(), "welcomed": self.welcomed });
         let result = file
             .parent()
             .map_or(Ok(()), std::fs::create_dir_all)

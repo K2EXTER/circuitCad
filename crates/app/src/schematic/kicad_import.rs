@@ -40,6 +40,165 @@ impl KicadImport {
     }
 }
 
+/// The room of the list of parts, at the left of the window.
+const LIST_W: f32 = 230.0;
+const LIST_H: f32 = 460.0;
+
+/// What is in the window.
+impl KicadImport {
+    /// The parts of the file, narrowed by the search box.
+    fn list_ui(&mut self, ui: &mut egui::Ui) {
+        ui.add(egui::TextEdit::singleline(&mut self.filter).desired_width(f32::INFINITY).hint_text(i18n::tr("検索 (例: LM358、OPAMP)"))).on_hover_text(i18n::tr("名前・説明に含まれる文字で絞り込みます"));
+        let f = self.filter.to_lowercase();
+        let mut clicked = None;
+        let mut shown = 0;
+        egui::ScrollArea::vertical().max_height(LIST_H - 30.0).min_scrolled_height(LIST_H - 30.0).auto_shrink([false, true]).id_salt("kicad_list").show(ui, |ui| {
+            for (i, s) in self.syms.iter().enumerate() {
+                if !f.is_empty() && !s.name.to_lowercase().contains(&f) && !s.description.to_lowercase().contains(&f) {
+                    continue;
+                }
+                shown += 1;
+                let label = format!("{}{} ({}ピン)", if self.added.contains(&s.name) { "✔ " } else { "" }, s.name, s.pins.len());
+                if ui.selectable_label(self.sel == Some(i), label).on_hover_text(&s.description).clicked() {
+                    clicked = Some(i);
+                }
+            }
+        });
+        if shown == 0 {
+            ui.weak(i18n::tr("合う部品がありません"));
+        }
+        if let Some(i) = clicked {
+            self.select(i);
+        }
+    }
+
+    /// The chosen part: what it is, how it will look, what goes with it, and the button that adds it (true: pressed).
+    fn part_ui(&mut self, ui: &mut egui::Ui) -> bool {
+        let Some(s) = self.sel.and_then(|i| self.syms.get(i)).cloned() else {
+            // the list reads as plain text: say that a part is to be picked from it
+            ui.colored_label(crate::theme::info(), i18n::tr("← 取り込む部品を、一覧から1つ選んでください"));
+            self.messages_ui(ui);
+            return false;
+        };
+        ui.horizontal_wrapped(|ui| {
+            crate::widgets::heading_inline(ui, &s.name);
+            ui.weak(i18n::trf!("{} ピン", s.pins.len()));
+            ui.label(&s.description);
+        });
+        if self.alone {
+            crate::icons::help_label(
+                ui,
+                "フットプリントだけから作ります。ピンの名前は番号のままです",
+                "追加したあと、ライブラリ部品の「編集…」でピンに名前を付けてください。同じ名前にしたピン (USB-C の 4 つの GND など) は、ピンの表の「同じ名前をまとめる」で 1 本にできます。",
+            );
+        }
+        // how it will look: the symbol (KiCad's drawing when the pins line up, else the box or the chosen symbol) and the pads
+        let shape = make_symbol(self, &s);
+        let mut why_not = None;
+        ui.columns(2, |c| {
+            crate::widgets::section_heading(&mut c[0], "回路図の記号");
+            crate::widgets::section_heading(&mut c[1], if self.fp.is_some() { "パッド" } else { "パッド (仮)" });
+            match &shape {
+                Ok(def) => {
+                    crate::part_form::symbol_preview(&mut c[0], def);
+                    if let Ok(fp) = def.footprint() {
+                        crate::part_form::footprint_preview(&mut c[1], &fp);
+                    }
+                    let (text, long) = if def.symbol_art.is_some() {
+                        ("KiCad の絵のまま", "ピンの位置も KiCad と同じです。あとで部品の「編集…」の「③ ピン」で絵を直せます")
+                    } else if s.drawing.as_ref().is_some_and(|d| !d.raw.is_empty()) && self.glyph.is_empty() {
+                        ("KiCad の絵は合わせられないので、箱で描きます", "このソフトのピンは箱の辺に 2 目盛り (2.54 mm) おきに並びます。KiCad の記号のピンが 2.54 mm の格子から外れている・同じ辺で出っ張りが違う・ユニットが複数ある、などのときは合わせられません")
+                    } else {
+                        ("", "")
+                    };
+                    if !text.is_empty() {
+                        crate::icons::help_small(&mut c[0], text, long);
+                    }
+                }
+                Err(e) => {
+                    c[0].colored_label(crate::theme::error(), i18n::tr_dyn(e));
+                    why_not = Some("この組み合わせでは部品を作れません。上の赤い行を見てください");
+                }
+            }
+        });
+        ui.add_space(4.0);
+        egui::Grid::new("kicad_with").num_columns(2).show(ui, |ui| {
+            ui.label(i18n::tr("記号の形"));
+            let sym = kicad::to_part(&s, None).ok().map(|d| d.symbol());
+            crate::part_form::glyph_combo(ui, "kicad_glyph", &mut self.glyph, sym.as_ref());
+            ui.end_row();
+            ui.label(i18n::tr("フットプリント"));
+            ui.vertical(|ui| self.footprint_ui(ui, &s));
+            ui.end_row();
+            if let Some((name, _)) = &self.step {
+                ui.label(i18n::tr("3D の形"));
+                ui.checkbox(&mut self.use_step, name).on_hover_text(i18n::tr("zip に入っていた STEP ファイルを、この部品の3Dの形にします (基板の「3Dで見る」に出ます)。パッドの上に、基板の面に立てて置きます。大きなファイルは三角形を間引いて保存します"));
+                ui.end_row();
+            } else if self.from_zip {
+                ui.label(i18n::tr("3D の形"));
+                crate::icons::help_label(ui, "この zip には入っていません", "ダウンロードのとき STEP も選ぶと、3D の形まで取り込めます。Ultra Librarian や SnapEDA は、ダウンロードの画面で 3D モデルにチェックを入れたときだけ STEP を zip に入れます");
+                ui.end_row();
+            }
+        });
+        ui.add_space(4.0);
+        let add = crate::widgets::primary_button(ui, why_not, "ライブラリに追加").on_hover_text(i18n::tr("選んだ部品を、ライブラリに保存します")).clicked();
+        self.messages_ui(ui);
+        add
+    }
+
+    /// The footprint that goes with the part: the one in use, a file to read, and the others of the zip.
+    fn footprint_ui(&mut self, ui: &mut egui::Ui, s: &KicadSymbol) {
+        ui.horizontal(|ui| {
+            if self.zip_fps.len() > 1 {
+                let mut pick = None;
+                egui::ComboBox::from_id_salt("kicad_zip_fp").selected_text(if self.fp.is_some() { self.fp_file.as_str() } else { i18n::tr("選んでください") }).show_ui(ui, |ui| {
+                    for (i, f) in self.zip_fps.iter().enumerate() {
+                        if ui.selectable_label(self.fp.as_ref().is_some_and(|c| c.name == f.name), &f.name).clicked() {
+                            pick = Some(i);
+                        }
+                    }
+                }).response.on_hover_text(i18n::tr("zip に複数のフットプリントが入っています。この部品に合うものを選びます"));
+                if let Some(i) = pick {
+                    self.fp_file = self.zip_fps[i].name.clone();
+                    self.fp = Some(self.zip_fps[i].clone());
+                }
+            } else if self.fp.is_some() {
+                ui.label(&self.fp_file);
+            } else {
+                ui.colored_label(crate::theme::warn(), i18n::tr("未選択")).on_hover_text(i18n::tr("仮のパッド (2.54mm の1列) になります。基板に使うなら、フットプリントを選んでください"));
+            }
+            if ui.button(i18n::tr("ファイルを選ぶ…")).on_hover_text(i18n::tr("対応する .kicad_mod ファイルを選びます。選ばないと仮のパッド (2.54mm の1列) になります。基板に使うなら必ず選んでください")).clicked()
+                && let Some(p) = rfd::FileDialog::new().add_filter("KiCad フットプリント", &["kicad_mod"]).pick_file()
+            {
+                match std::fs::read_to_string(&p).map_err(|e| e.to_string()).and_then(|s| kicad::parse_footprint(&s)) {
+                    Ok(fp) => {
+                        self.fp_file = fp.name.clone();
+                        self.fp = Some(fp);
+                        self.msg.clear();
+                    }
+                    Err(e) => self.msg = format!("フットプリントを読めません: {e}"),
+                }
+            }
+            if self.fp.is_some() && ui.small_button(i18n::tr("外す")).on_hover_text(i18n::tr("フットプリントを使わず、仮のパッドにします")).clicked() {
+                self.fp = None;
+            }
+        });
+        if !self.alone && self.fp.is_none() && !s.footprint.is_empty() {
+            ui.small(i18n::trf!("KiCad の指定: {}", s.footprint));
+        }
+    }
+
+    /// What the last add did, and what went wrong.
+    fn messages_ui(&self, ui: &mut egui::Ui) {
+        if let Some(d) = &self.done {
+            ui.colored_label(crate::theme::ok(), d);
+        }
+        if !self.msg.is_empty() {
+            ui.colored_label(crate::theme::error(), &self.msg);
+        }
+    }
+}
+
 impl SchEditor {
     pub(super) fn open_kicad_import(&mut self) {
         let Some(p) = rfd::FileDialog::new()
@@ -98,116 +257,38 @@ impl SchEditor {
         }
     }
 
+    /// Chooses the part of this name in the open window (`--kicad-lib FILE|PART`).
+    pub fn choose_kicad_part(&mut self, name: &str) {
+        if let Some(k) = self.kicad.as_mut()
+            && let Some(i) = k.syms.iter().position(|s| s.name == name)
+        {
+            k.select(i);
+        }
+    }
+
     pub(super) fn kicad_window(&mut self, ctx: &egui::Context) {
         let Some(mut k) = self.kicad.take() else { return };
         let mut open = true;
         let mut add = false;
-        egui::Window::new(i18n::tr("KiCadから取り込み")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(460.0).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
-            ui.label(i18n::trf!("{} ({} 個の部品)", k.file, k.syms.len()));
-            let mut clicked = None;
-            ui.small(i18n::tr("ピン配置とフットプリントのパッドを取り込みます (zip なら、中の 3D モデルも)。記号の絵も、ピンの並びを合わせられれば取り込みます。シミュレーションモデルは取り込みません。"));
+        egui::Window::new(i18n::tr("KiCadから取り込み")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(720.0).default_height(560.0).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.label(i18n::tr("検索"));
-                ui.add(egui::TextEdit::singleline(&mut k.filter).hint_text(i18n::tr("例: LM358、OPAMP"))).on_hover_text(i18n::tr("名前・説明に含まれる文字で絞り込みます"));
+                ui.label(i18n::trf!("{} ({} 個の部品)", k.file, k.syms.len()));
+                crate::icons::help(ui, "ピン配置とフットプリントのパッドを取り込みます (zip なら、中の 3D モデルも)。記号の絵も、ピンの並びを合わせられれば取り込みます。シミュレーションモデルは取り込みません。");
             });
-            let f = k.filter.to_lowercase();
-            egui::ScrollArea::vertical().max_height(220.0).id_salt("kicad_list").show(ui, |ui| {
-                for (i, s) in k.syms.iter().enumerate() {
-                    if !f.is_empty() && !s.name.to_lowercase().contains(&f) && !s.description.to_lowercase().contains(&f) {
-                        continue;
-                    }
-                    let label = format!("{}{} ({}ピン)", if k.added.contains(&s.name) { "✔ " } else { "" }, s.name, s.pins.len());
-                    if ui.selectable_label(k.sel == Some(i), label).on_hover_text(&s.description).clicked() {
-                        clicked = Some(i);
-                    }
-                }
-            });
-            if let Some(i) = clicked {
-                k.select(i);
+            ui.separator();
+            // a file with one part has nothing to choose from
+            if k.syms.len() == 1 {
+                add = k.part_ui(ui);
+                return;
             }
-            if k.sel.is_none() {
-                // the list reads as plain text: say that a part is to be picked from it
-                ui.colored_label(crate::theme::info(), i18n::tr("↑ 取り込む部品を、一覧から1つ選んでください"));
-            }
-            if let Some(s) = k.sel.and_then(|i| k.syms.get(i)) {
-                ui.separator();
-                ui.label(egui::RichText::new(&s.name).strong());
-                if !s.description.is_empty() {
-                    ui.small(&s.description);
-                }
-                if k.alone {
-                    ui.colored_label(crate::theme::info(), i18n::tr("フットプリントだけから作ります。ピンの名前はパッドの番号のままなので、追加したあと、ライブラリ部品の「編集…」でピンに名前を付けてください。同じ名前にしたピン (USB-C の 4 つの GND など) は、ピンの表の「同じ名前をまとめる」で 1 本にできます。"));
-                } else if !s.footprint.is_empty() {
-                    ui.small(i18n::trf!("KiCad が指定するフットプリント: {}", s.footprint));
-                }
-            }
-            ui.horizontal(|ui| {
-                if ui.button(i18n::tr("フットプリントを選ぶ…")).on_hover_text(i18n::tr("対応する .kicad_mod ファイルを選びます。選ばないと仮のパッド (2.54mm の1列) になります。基板に使うなら必ず選んでください")).clicked()
-                    && let Some(p) = rfd::FileDialog::new().add_filter("KiCad フットプリント", &["kicad_mod"]).pick_file()
-                {
-                    match std::fs::read_to_string(&p).map_err(|e| e.to_string()).and_then(|s| kicad::parse_footprint(&s)) {
-                        Ok(fp) => {
-                            k.fp_file = fp.name.clone();
-                            k.fp = Some(fp);
-                            k.msg.clear();
-                        }
-                        Err(e) => k.msg = format!("フットプリントを読めません: {e}"),
-                    }
-                }
-                if k.fp.is_some() && ui.small_button(i18n::tr("外す")).on_hover_text(i18n::tr("フットプリントを使わず、仮のパッドにします")).clicked() {
-                    k.fp = None;
-                }
-                ui.small(if k.fp.is_some() { format!("使う: {}", k.fp_file) } else { "未選択 (仮のパッド)".into() });
-            });
-            if k.zip_fps.len() > 1 {
-                let mut pick = None;
-                egui::ComboBox::from_label(i18n::tr("zip の中のフットプリント")).selected_text(if k.fp.is_some() { k.fp_file.clone() } else { "選んでください".into() }).show_ui(ui, |ui| {
-                    for (i, f) in k.zip_fps.iter().enumerate() {
-                        if ui.selectable_label(k.fp.as_ref().is_some_and(|c| c.name == f.name), &f.name).clicked() {
-                            pick = Some(i);
-                        }
-                    }
-                }).response.on_hover_text(i18n::tr("zip に複数のフットプリントが入っています。この部品に合うものを選びます"));
-                if let Some(i) = pick {
-                    k.fp_file = k.zip_fps[i].name.clone();
-                    k.fp = Some(k.zip_fps[i].clone());
-                }
-            }
-            if let Some((name, _)) = &k.step {
-                ui.checkbox(&mut k.use_step, i18n::trf!("3D の形に使う: {name}")).on_hover_text(i18n::tr("zip に入っていた STEP ファイルを、この部品の3Dの形にします (基板の「3Dで見る」に出ます)。パッドの上に、基板の面に立てて置きます。大きなファイルは三角形を間引いて保存します"));
-            } else if k.from_zip {
-                ui.small(i18n::tr("この zip には 3D モデル (STEP) が入っていません。ダウンロードのとき STEP も選ぶと、3D の形まで取り込めます")).on_hover_text(i18n::tr("Ultra Librarian や SnapEDA は、ダウンロードの画面で 3D モデルにチェックを入れたときだけ STEP を zip に入れます"));
-            }
-            if let Some(s) = k.sel.and_then(|i| k.syms.get(i)) {
-                ui.horizontal(|ui| {
-                    ui.label(i18n::tr("記号の形"));
-                    let sym = kicad::to_part(s, None).ok().map(|d| d.symbol());
-                    crate::part_form::glyph_combo(ui, "kicad_glyph", &mut k.glyph, sym.as_ref());
+            ui.horizontal_top(|ui| {
+                ui.allocate_ui_with_layout(egui::vec2(LIST_W, LIST_H), egui::Layout::top_down(egui::Align::Min), |ui| {
+                    ui.set_width(LIST_W);
+                    k.list_ui(ui);
                 });
-                // the symbol as it will be drawn: KiCad's drawing when the pins line up, else the box (or the chosen symbol)
-                if let Ok(def) = make_symbol(&k, s) {
-                    if def.symbol_art.is_some() {
-                        ui.small(i18n::tr("記号は KiCad の絵のまま取り込みます (ピンの位置も KiCad と同じ)。あとで部品の「編集…」の「③ ピン」で絵を直せます"));
-                    } else if s.drawing.as_ref().is_some_and(|d| !d.raw.is_empty()) && k.glyph.is_empty() {
-                        ui.small(i18n::tr("KiCad の絵は、ピンの並びを合わせられないので取り込まず、箱で描きます"))
-                            .on_hover_text(i18n::tr("このソフトのピンは箱の辺に 2 目盛り (2.54 mm) おきに並びます。KiCad の記号のピンが 2.54 mm の格子から外れている・同じ辺で出っ張りが違う・ユニットが複数ある、などのときは合わせられません"));
-                    }
-                    crate::part_form::symbol_preview(ui, &def);
-                }
-            }
-            if crate::widgets::unless(ui, (!k.sel.is_some()).then_some("先に一覧から部品を選んでください"), egui::Button::new(i18n::tr("ライブラリに追加")))
-                .on_hover_text(i18n::tr("選んだ部品を、ライブラリに保存します"))
-                .on_disabled_hover_text(i18n::tr("まだ部品を選んでいません。上の一覧から、取り込む部品を1つ選んでください"))
-                .clicked()
-            {
-                add = true;
-            }
-            if let Some(d) = &k.done {
-                ui.colored_label(crate::theme::ok(), d);
-            }
-            if !k.msg.is_empty() {
-                ui.colored_label(crate::theme::error(), &k.msg);
-            }
+                ui.separator();
+                ui.vertical(|ui| add = k.part_ui(ui));
+            });
         }));
         if add && let Some(s) = k.sel.and_then(|i| k.syms.get(i)) {
             match make_part(&k, s) {
@@ -236,9 +317,9 @@ impl SchEditor {
     }
 }
 
-/// The part's symbol for the preview (without the footprint, which may not be chosen yet).
+/// The part for the preview: with the footprint chosen so far (made-up pads without one), without the STEP model (slow to read).
 fn make_symbol(k: &KicadImport, s: &KicadSymbol) -> Result<part_lib::PartDef, String> {
-    let mut def = kicad::to_part(s, None)?;
+    let mut def = kicad::to_part(s, k.fp.as_ref())?;
     if !k.glyph.is_empty() {
         with_glyph(&mut def, &k.glyph);
     }
@@ -299,7 +380,18 @@ mod tests {
             done: None,
             msg: String::new(),
         };
-        k.select(0);
+        // drawn with nothing chosen and with the part chosen
+        let ctx = egui::Context::default();
+        for chosen in [false, true] {
+            if chosen {
+                k.select(0);
+            }
+            let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+                k.list_ui(ui);
+                assert!(!k.part_ui(ui), "nothing is pressed");
+            });
+            out.textures_delta.clear();
+        }
         assert_eq!(k.fp_file, "D1", "the only footprint of the zip goes with the symbol");
         let def = make_part(&k, &k.syms[0]).unwrap();
         assert_eq!((def.name.as_str(), def.pins.len(), def.footprint_name.as_deref()), ("D1", 2, Some("D1")));

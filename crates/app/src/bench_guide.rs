@@ -4,7 +4,6 @@
 
 use crate::learn::{spaced, Progress, NOTE};
 use eframe::egui::{self, Color32};
-use std::collections::BTreeSet;
 
 pub struct Task {
     pub title: &'static str,
@@ -180,50 +179,75 @@ pub fn guide(id: &str) -> Option<&'static Guide> {
 pub struct BenchGuide {
     /// The guide shown, if any.
     pub open: Option<&'static str>,
-    /// Ticked boxes: (guide id, task, check).
-    ticks: BTreeSet<(&'static str, usize, usize)>,
+    /// The task the learner opened (None: the first one with a box left), and a count bumped when a task is opened, so the others
+    /// fold (their ids change; the opened one is the default open).
+    task_open: Option<usize>,
+    round: u32,
+    /// The tasks finished in the last frame: one that has just been finished hands over to the next.
+    was_done: Vec<bool>,
     /// The power-on step's button was pressed: the caller opens the first power-on guide (`power_on_guide.rs`) for the schematic.
     pub want_power_on: bool,
 }
 
+/// The key of a box in the learning progress, which keeps the ticks.
+fn tick_key(id: &str, task: usize, check: usize) -> String {
+    format!("{id}:{task}:{check}")
+}
+
+/// The boxes ticked of a task.
+fn ticked(progress: &Progress, g: &Guide, task: usize) -> usize {
+    (0..g.tasks[task].checks.len()).filter(|&c| progress.ticked(&tick_key(g.id, task, c))).count()
+}
+
 impl BenchGuide {
     pub fn show_guide(&mut self, id: &str) {
-        self.open = guide(id).map(|g| g.id);
+        *self = BenchGuide { open: guide(id).map(|g| g.id), round: self.round + 1, ..Default::default() };
     }
 
     /// Draws the open guide. Returns the guide's id when the last box was just ticked (the caller records it).
-    pub fn show(&mut self, ctx: &egui::Context, progress: &Progress) -> Option<&'static str> {
+    pub fn show(&mut self, ctx: &egui::Context, progress: &mut Progress) -> Option<&'static str> {
         let g = self.open.and_then(guide)?;
         let total: usize = g.tasks.iter().map(|t| t.checks.len()).sum();
+        let state: Vec<bool> = (0..g.tasks.len()).map(|t| ticked(progress, g, t) == g.tasks[t].checks.len()).collect();
+        let open_task = self.task_open.or_else(|| state.iter().position(|d| !d));
+        let round = self.round;
         let mut open = true;
-        let mut finished = None;
-        let at = egui::pos2((ctx.content_rect().right() - 600.0).max(0.0), 40.0);
-        egui::Window::new(i18n::tr(g.title)).open(&mut open).default_pos(at).default_pos(crate::widgets::beside_panel()).default_width(580.0).default_height(700.0).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
+        let mut opened = None;
+        egui::Window::new(i18n::tr(g.title)).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(580.0).default_height(640.0).vscroll(true).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.label(spaced(g.intro));
             ui.add_space(4.0);
             ui.colored_label(WARN, i18n::tr(g.safety));
-            let ticked = self.ticks.iter().filter(|(id, _, _)| *id == g.id).count();
-            ui.add(egui::ProgressBar::new(ticked as f32 / total.max(1) as f32).text(i18n::trf!("チェック {ticked} / {total}")));
-            ui.separator();
+            ui.add_space(4.0);
+            let n: usize = (0..g.tasks.len()).map(|t| ticked(progress, g, t)).sum();
+            ui.add(egui::ProgressBar::new(n as f32 / total.max(1) as f32).text(i18n::trf!("チェック {n} / {total}")));
+            if n == total || progress.is_done(g.id) {
+                ui.colored_label(OK, i18n::tr("できました! 学習パスのこの項目は完了です"));
+            }
+            ui.add_space(4.0);
+            // one task open at a time, the first unfinished one by itself: the learner works at the bench and looks at one step
             for (ti, task) in g.tasks.iter().enumerate() {
-                ui.strong(i18n::tr(task.title));
-                ui.label(spaced(task.detail).color(NOTE));
-                if task.is_power_on() && ui.button(i18n::tr("電流制限の値と、正常な電流の範囲を見る…")).on_hover_text(i18n::tr("いまの回路図から、電源に入れる電流制限の値と、正常なら流れる電流の範囲を出す「最初の電源投入のガイド」を開きます")).clicked() {
-                    self.want_power_on = true;
-                }
-                for (ci, check) in task.checks.iter().enumerate() {
-                    let key = (g.id, ti, ci);
-                    let mut on = self.ticks.contains(&key);
-                    if ui.checkbox(&mut on, i18n::tr(check)).on_hover_text(i18n::tr("やり終えたら、チェックを入れます。全部入れると、学習パスのこの項目が完了になります")).changed() {
-                        if on {
-                            self.ticks.insert(key);
-                        } else {
-                            self.ticks.remove(&key);
+                let id = egui::Id::new(("bench_task", g.id, ti, round));
+                let is_open = |ctx: &egui::Context| egui::collapsing_header::CollapsingState::load(ctx, id).map(|s| s.is_open());
+                let was = is_open(ui.ctx()).unwrap_or(open_task == Some(ti));
+                let count = i18n::trf!("チェック {} / {}", ticked(progress, g, ti), task.checks.len());
+                crate::widgets::section_header_marked(ui, id, open_task == Some(ti), task.title, &count, None, state[ti], |ui| {
+                    ui.label(spaced(task.detail).color(NOTE));
+                    if task.is_power_on() && ui.button(i18n::tr("電流制限の値と、正常な電流の範囲を見る…")).on_hover_text(i18n::tr("いまの回路図から、電源に入れる電流制限の値と、正常なら流れる電流の範囲を出す「最初の電源投入のガイド」を開きます")).clicked() {
+                        self.want_power_on = true;
+                    }
+                    for (ci, check) in task.checks.iter().enumerate() {
+                        let key = tick_key(g.id, ti, ci);
+                        let mut on = progress.ticked(&key);
+                        if ui.checkbox(&mut on, i18n::tr(check)).on_hover_text(i18n::tr("やり終えたら、チェックを入れます (アプリを閉じても残ります)。全部入れると、学習パスのこの項目が完了になります")).changed() {
+                            progress.set_tick(&key, on);
                         }
                     }
+                });
+                if !was && is_open(ui.ctx()) == Some(true) {
+                    opened = Some(ti);
                 }
-                ui.add_space(6.0);
             }
+            ui.add_space(4.0);
             ui.separator();
             egui::CollapsingHeader::new(i18n::tr("うまくいかないとき")).show(ui, |ui| {
                 for (what, look) in g.trouble {
@@ -233,29 +257,32 @@ impl BenchGuide {
                     });
                 }
             });
-            ui.add_space(4.0);
-            ui.label(spaced(g.limits).color(NOTE));
-            if progress.is_done(g.id) || self.ticks.iter().filter(|(id, _, _)| *id == g.id).count() == total {
-                ui.separator();
-                ui.colored_label(OK, i18n::tr("できました! 学習パスのこの項目は完了です"));
-            }
+            crate::icons::help_small(ui, "このガイドの範囲", g.limits);
         }));
-        let ticked = self.ticks.iter().filter(|(id, _, _)| *id == g.id).count();
-        if ticked == total && !progress.is_done(g.id) {
-            finished = Some(g.id);
+        if opened.is_some() {
+            self.task_open = opened;
+            self.round += 1;
+        } else if self.task_open.is_some_and(|t| state[t] && self.was_done.get(t) == Some(&false)) {
+            // the task has just been finished: the next one opens by itself (a finished one opened again to read stays open)
+            self.task_open = None;
+            self.round += 1;
+        } else if self.task_open.is_none() && self.was_done.len() == state.len() && self.was_done != state {
+            self.round += 1;
         }
+        self.was_done = state;
+        let finished = (0..g.tasks.len()).all(|t| ticked(progress, g, t) == g.tasks[t].checks.len()) && !progress.is_done(g.id);
         if !open {
             self.open = None;
         }
-        finished
+        finished.then_some(g.id)
     }
 
     #[cfg(test)]
-    pub fn tick_all_for_test(&mut self, id: &str) {
+    pub fn tick_all_for_test(progress: &mut Progress, id: &str) {
         if let Some(g) = guide(id) {
             for (ti, t) in g.tasks.iter().enumerate() {
                 for ci in 0..t.checks.len() {
-                    self.ticks.insert((g.id, ti, ci));
+                    progress.set_tick(&tick_key(g.id, ti, ci), true);
                 }
             }
         }
@@ -267,7 +294,7 @@ mod tests {
     use super::*;
 
     /// Draws the open window once (a frame of egui) and returns what `show` answered.
-    fn frame(ctx: &egui::Context, g: &mut BenchGuide, progress: &Progress) -> Option<&'static str> {
+    fn frame(ctx: &egui::Context, g: &mut BenchGuide, progress: &mut Progress) -> Option<&'static str> {
         let mut out = None;
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0))), ..Default::default() };
         let mut frame = ctx.run_ui(input, |ui| {
@@ -282,15 +309,38 @@ mod tests {
         let ctx = egui::Context::default();
         let mut progress = Progress::default();
         let mut g = BenchGuide::default();
-        assert_eq!(frame(&ctx, &mut g, &progress), None, "nothing is open");
+        assert_eq!(frame(&ctx, &mut g, &mut progress), None, "nothing is open");
         g.show_guide("solder");
-        assert_eq!(frame(&ctx, &mut g, &progress), None, "nothing is ticked yet");
-        g.tick_all_for_test("bootload");
-        assert_eq!(frame(&ctx, &mut g, &progress), None, "the ticks of another guide do not count");
-        g.tick_all_for_test("solder");
-        assert_eq!(frame(&ctx, &mut g, &progress), Some("solder"));
+        assert_eq!(frame(&ctx, &mut g, &mut progress), None, "nothing is ticked yet");
+        BenchGuide::tick_all_for_test(&mut progress, "bootload");
+        assert_eq!(frame(&ctx, &mut g, &mut progress), None, "the ticks of another guide do not count");
+        BenchGuide::tick_all_for_test(&mut progress, "solder");
+        assert_eq!(frame(&ctx, &mut g, &mut progress), Some("solder"));
         progress.mark("solder");
-        assert_eq!(frame(&ctx, &mut g, &progress), None, "recorded once");
+        assert_eq!(frame(&ctx, &mut g, &mut progress), None, "recorded once");
+    }
+
+    /// A task whose boxes are all ticked folds and the next one opens; one opened by hand stays open though it is finished.
+    #[test]
+    fn a_finished_task_hands_over_to_the_next() {
+        let ctx = egui::Context::default();
+        let mut progress = Progress::default();
+        let mut g = BenchGuide::default();
+        g.show_guide("solder");
+        frame(&ctx, &mut g, &mut progress);
+        let open = |g: &BenchGuide, t: usize| egui::collapsing_header::CollapsingState::load(&ctx, egui::Id::new(("bench_task", "solder", t, g.round))).is_some_and(|s| s.is_open());
+        assert!(open(&g, 0) && !open(&g, 1));
+        for c in 0..SOLDER.tasks[0].checks.len() {
+            progress.set_tick(&tick_key("solder", 0, c), true);
+        }
+        frame(&ctx, &mut g, &mut progress);
+        frame(&ctx, &mut g, &mut progress);
+        assert!(!open(&g, 0) && open(&g, 1));
+        g.task_open = Some(0);
+        g.round += 1;
+        frame(&ctx, &mut g, &mut progress);
+        frame(&ctx, &mut g, &mut progress);
+        assert!(open(&g, 0) && !open(&g, 1));
     }
 
     #[test]

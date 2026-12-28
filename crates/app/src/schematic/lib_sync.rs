@@ -36,8 +36,13 @@ impl SchEditor {
             .on_hover_text(i18n::tr("回路図に置いた部品は、置いたときのライブラリの部品の写し (ピン・モデル・定格・店の型番) を持っています。そのあとライブラリの部品にモデルが付いたり直ったりした部品を並べ、置いた部品を新しくできます"))
             .clicked()
         {
-            self.lib_sync.open = true;
+            self.open_lib_sync();
         }
+    }
+
+    /// Opens the window (`--lib-sync` for screenshots, and the button above).
+    pub fn open_lib_sync(&mut self) {
+        self.lib_sync.open = true;
     }
 
     /// The window: each part, what differs, and the buttons to bring it up to date.
@@ -48,12 +53,18 @@ impl SchEditor {
         let found = self.stale_parts();
         let mut open = true;
         let mut update: Option<Vec<String>> = None;
+        let mut goto = None;
         egui::Window::new(i18n::tr("ライブラリの部品の更新")).open(&mut open).default_pos(crate::widgets::beside_panel()).default_width(480.0).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             if found.is_empty() {
                 ui.colored_label(crate::theme::ok(), i18n::tr("✔ 置いた部品は、どれもライブラリと同じです"));
                 return;
             }
-            ui.label(egui::RichText::new(i18n::tr("置いたあとでライブラリの部品が変わった部品です。新しくすると、部品の場所・向き・部品番号・値はそのままで、モデル・定格・店の型番などがライブラリの今のものになります (元に戻すで戻せます)。ピンの並びが違う部品は、配線が外れないよう、ピンだけ前のままにします")).small());
+            crate::icons::help_label(
+                ui,
+                "置いたあとで、ライブラリの部品が変わりました",
+                "新しくすると、部品の場所・向き・部品番号・値はそのままで、モデル・定格・店の型番などがライブラリの今のものになります (元に戻すで戻せます)。ピンの並びが違う部品は、配線が外れないよう、ピンだけ前のままにします",
+            );
+            ui.add_space(4.0);
             egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
                 egui::Grid::new("lib_sync_grid").striped(true).num_columns(4).show(ui, |ui| {
                     for h in ["部品", "ライブラリの部品", "変わった所", ""] {
@@ -61,13 +72,19 @@ impl SchEditor {
                     }
                     ui.end_row();
                     for s in &found {
-                        ui.monospace(&s.refdes);
-                        ui.label(&s.part);
-                        let mut what: Vec<String> = s.changes.iter().map(|c| i18n::tr_dyn(c).to_string()).collect();
-                        if s.pins_differ {
-                            what.push(i18n::tr("ピンは前のまま (置き直すと新しいピンに)").to_string());
+                        if ui.link(&s.refdes).on_hover_text(i18n::tr("回路図のこの部品を見せます")).clicked() {
+                            goto = Some(s.refdes.clone());
                         }
-                        ui.label(what.join("、"));
+                        ui.label(&s.part);
+                        // what is said of the pins once: that they stay as they are
+                        let what: Vec<String> = s.changes.iter().filter(|c| !(s.pins_differ && **c == "ピン")).map(|c| i18n::tr_dyn(c).to_string()).collect();
+                        ui.horizontal(|ui| {
+                            ui.label(what.join("、"));
+                            if s.pins_differ {
+                                ui.colored_label(crate::theme::warn(), i18n::tr("ピンは前のまま"))
+                                    .on_hover_text(i18n::tr("ライブラリの部品はピンの並びが変わっています。配線が外れないよう、ピンはいまのままにします。新しいピンにするには、部品を消して置き直してください"));
+                            }
+                        });
                         if ui.small_button(i18n::tr("新しくする")).on_hover_text(i18n::tr("この部品だけ、ライブラリの今の版にします")).clicked() {
                             update = Some(vec![s.refdes.clone()]);
                         }
@@ -75,11 +92,15 @@ impl SchEditor {
                     }
                 });
             });
-            if ui.button(i18n::trf!("全部を新しくする ({} 個)", found.len())).on_hover_text(i18n::tr("並んだ部品を全部、ライブラリの今の版にします")).clicked() {
+            ui.add_space(4.0);
+            if crate::widgets::primary_button(ui, None, &i18n::trf!("全部を新しくする ({} 個)", found.len())).on_hover_text(i18n::tr("並んだ部品を全部、ライブラリの今の版にします")).clicked() {
                 update = Some(found.iter().map(|s| s.refdes.clone()).collect());
             }
         }));
         self.lib_sync.open = open;
+        if let Some(r) = goto {
+            self.goto_part(&r);
+        }
         if let Some(refs) = update {
             let library = self.library.clone();
             let r = refresh_checked(&mut self.sch, &library, &refs);

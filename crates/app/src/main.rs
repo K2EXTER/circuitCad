@@ -622,7 +622,7 @@ impl App {
         self.proto_lesson_frame(ui.ctx());
         // the hands-on checklists: every box ticked records the item
         self.boards_window(ui.ctx());
-        if let Some(id) = self.bench.show(ui.ctx(), &self.progress) {
+        if let Some(id) = self.bench.show(ui.ctx(), &mut self.progress) {
             self.progress.mark(id);
         }
         if std::mem::take(&mut self.bench.want_power_on) {
@@ -637,7 +637,7 @@ impl App {
         if compared >= 3 {
             self.progress.mark("build_psu");
         }
-        if let Some(learn_action) = self.measure.show(ui.ctx(), self.progress.is_done("build_psu"), compared, self.sch.spec_rows()) {
+        if let Some(learn_action) = self.measure.show(ui.ctx(), &mut self.progress, compared, self.sch.spec_rows()) {
             match learn_action {
                 measure_guide::GuideAction::AddRows => {
                     self.mode = Mode::Schematic;

@@ -115,7 +115,7 @@ impl TablePanel {
 
     /// "列2: 1 | 2 | 3": a column with the first cells in it, to tell the columns apart.
     fn column_label(&self, c: usize) -> String {
-        let samples: Vec<String> = self.table.cells.iter().map(|r| r[c].as_str()).filter(|s| !s.is_empty()).take(3).map(|s| s.chars().take(8).collect()).collect();
+        let samples: Vec<String> = self.table.cells.iter().map(|r| r[c].as_str()).filter(|s| !s.is_empty()).take(3).enumerate().map(|(k, s)| s.chars().take(if k == 0 { 14 } else { 8 }).collect()).collect();
         format!("列{}: {}", c + 1, samples.join(" | "))
     }
 
@@ -149,29 +149,29 @@ impl TablePanel {
         } else {
             ui.small(i18n::trf!("p.{} の表を読みました ({} 行 × {} 列)", self.page + 1, self.table.cells.len(), self.table.columns));
         }
-        if self.as_drawing {
-        } else if !self.guessed {
+        if !self.as_drawing && !self.guessed {
             ui.colored_label(crate::theme::warn(), i18n::tr("ピン番号の列が見つかりませんでした。下で、番号の列と名前の列を選んでください"));
         }
         let labels: Vec<String> = (0..self.table.columns).map(|c| self.column_label(c)).collect();
         let (mut num, mut name) = (self.num_col, self.name_col);
         if !self.as_drawing {
-        egui::Grid::new("pin_import_cols").num_columns(2).show(ui, |ui| {
-            let choices = [
-                ("番号の列", &mut num, "ピン番号 (1, 2, 3 …) が並んでいる列。パッケージごとに列があるときは、使うパッケージの列を選びます。番号と名前が1つのセルにあるときは、名前の列にも同じ列を選びます"),
-                ("名前の列", &mut name, "ピンの名前 (VCC、GND、1IN+ …) が並んでいる列"),
-            ];
-            for (label, col, tip) in choices {
-                ui.label(i18n::tr(label));
-                let shown = labels.get(*col).cloned().unwrap_or_default();
-                egui::ComboBox::from_id_salt(label).selected_text(shown).width(240.0).show_ui(ui, |ui| {
-                    for (c, text) in labels.iter().enumerate() {
-                        ui.selectable_value(col, c, text);
-                    }
-                }).response.on_hover_text(i18n::tr(tip));
-                ui.end_row();
-            }
-        });
+            egui::Grid::new("pin_import_cols").num_columns(2).show(ui, |ui| {
+                let choices = [
+                    ("番号の列", &mut num, "ピン番号 (1, 2, 3 …) が並んでいる列。パッケージごとに列があるときは、使うパッケージの列を選びます。番号と名前が1つのセルにあるときは、名前の列にも同じ列を選びます"),
+                    ("名前の列", &mut name, "ピンの名前 (VCC、GND、1IN+ …) が並んでいる列"),
+                ];
+                for (label, col, tip) in choices {
+                    ui.label(i18n::tr(label));
+                    let shown = labels.get(*col).cloned().unwrap_or_default();
+                    egui::ComboBox::from_id_salt(label).selected_text(shown).width(ui.available_width().min(290.0)).show_ui(ui, |ui| {
+                        for (c, text) in labels.iter().enumerate() {
+                            ui.selectable_value(col, c, text);
+                        }
+                    }).response.on_hover_text(i18n::tr(tip));
+                    ui.end_row();
+                }
+            });
+            self.table_ui(ui, num, name);
         }
         let changed = (num, name) != (self.num_col, self.name_col);
         (self.num_col, self.name_col) = (num, name);
@@ -182,36 +182,46 @@ impl TablePanel {
         ui.add(egui::TextEdit::multiline(&mut self.text).desired_rows(10).desired_width(f32::INFINITY).font(egui::TextStyle::Monospace))
             .on_hover_text(i18n::tr("1行に「番号 名前」。読み違いがあれば、ここで直してから入れます。向き (left/right) は、入れたあとに「③ ピン」で書き足せます"));
         self.compare_ui(ui, current);
-        egui::CollapsingHeader::new(i18n::tr("読み取った表")).id_salt("pin_import_raw").show(ui, |ui| {
-            egui::ScrollArea::both().max_height(160.0).show(ui, |ui| {
+        let why_not = (self.lines() == 0).then_some("取り込むピンがありません。上に表を貼るか、データシートから囲んでください");
+        ui.add_space(4.0);
+        if crate::widgets::primary_button_wide(ui, why_not, "ピン表に置き換える").on_hover_text(i18n::tr("「③ ピン」のピン表を、この内容に置き換えます。いまの内容は消えます")).clicked() {
+            action = Action::Apply(PinMode::Replace);
+        }
+        let no_check = why_not.or(self.as_drawing.then_some("図から読んだピンは、あとで読み直して比べることができません。比べるときは表を囲んでください"));
+        let r = crate::widgets::segment_row(ui, &[("あとに足す", why_not), ("比べるだけ", no_check), ("やめる", None)]);
+        if r[0].clone().on_hover_text(i18n::tr("いまのピン表に、この内容を足します。同じ番号の行は、いまのままにします")).clicked() {
+            action = Action::Apply(PinMode::Append);
+        }
+        if r[1].clone().on_hover_text(i18n::tr("いまのピン表は変えずに、この表と食い違いがないかを見ます。このあとピン表を直すたびに、「③ ピン」で比べ直します")).clicked() {
+            action = Action::Apply(PinMode::CheckOnly);
+        }
+        if r[2].clicked() {
+            action = Action::Cancel;
+        }
+        action
+    }
+
+    /// The table as it was read, the two columns in use in colour: which column is which is seen here, not in the pull-downs.
+    fn table_ui(&self, ui: &mut egui::Ui, num: usize, name: usize) {
+        egui::CollapsingHeader::new(i18n::tr("読み取った表")).id_salt("pin_import_raw").default_open(true).show(ui, |ui| {
+            egui::ScrollArea::both().max_height(130.0).show(ui, |ui| {
                 egui::Grid::new("pin_import_grid").striped(true).show(ui, |ui| {
                     for r in self.table.cells.iter().take(40) {
-                        for c in r {
-                            ui.small(c.chars().take(14).collect::<String>());
+                        for (c, cell) in r.iter().enumerate() {
+                            let text = egui::RichText::new(cell.chars().take(14).collect::<String>()).small();
+                            ui.label(if c == num {
+                                text.color(crate::theme::info())
+                            } else if c == name {
+                                text.color(crate::theme::ok())
+                            } else {
+                                text.weak()
+                            });
                         }
                         ui.end_row();
                     }
                 });
             });
         });
-        // wrapped: the window sits over the left panel and is about as narrow
-        ui.horizontal_wrapped(|ui| {
-            let ok = self.lines() > 0;
-            if crate::widgets::unless(ui, (!ok).then_some("取り込むピンがありません。上に表を貼るか、データシートから囲んでください"), egui::Button::new(i18n::tr("ピン表に置き換える"))).on_hover_text(i18n::tr("「③ ピン」のピン表を、この内容に置き換えます。いまの内容は消えます")).clicked() {
-                action = Action::Apply(PinMode::Replace);
-            }
-            if crate::widgets::unless(ui, (!ok).then_some("取り込むピンがありません。上に表を貼るか、データシートから囲んでください"), egui::Button::new(i18n::tr("ピン表のあとに足す"))).on_hover_text(i18n::tr("いまのピン表に、この内容を足します。同じ番号の行は、いまのままにします")).clicked() {
-                action = Action::Apply(PinMode::Append);
-            }
-            let why_not = if !ok { Some("取り込むピンがありません。上に表を貼るか、データシートから囲んでください") } else if self.as_drawing { Some("図から読んだピンは、あとで読み直して比べることができません。比べるときは表を囲んでください") } else { None };
-            if crate::widgets::unless(ui, why_not, egui::Button::new(i18n::tr("この表と比べるだけ"))).on_hover_text(i18n::tr("いまのピン表は変えずに、この表と食い違いがないかを見ます。このあとピン表を直すたびに、「③ ピン」で比べ直します")).clicked() {
-                action = Action::Apply(PinMode::CheckOnly);
-            }
-            if ui.button(i18n::tr("やめる")).clicked() {
-                action = Action::Cancel;
-            }
-        });
-        action
     }
 
     /// How the pins in the form compare with those of the table (as they stand in the box below).
@@ -224,7 +234,9 @@ impl TablePanel {
         if c.diffs.is_empty() {
             ui.colored_label(crate::theme::ok(), i18n::trf!("いまのピン表と比べると、{} 本すべて一致しています", c.same));
         } else {
-            ui.colored_label(crate::theme::warn(), i18n::trf!("いまのピン表と比べると、一致 {} 本、食い違い {} 件", c.same, c.diffs.len()));
+            ui.colored_label(crate::theme::warn(), i18n::trf!("いまのピン表と比べると、一致 {} 本、食い違い {} 件", c.same, c.diffs.len())).on_hover_text(
+                c.diffs.iter().take(12).map(|d| format!("{}: {} → {}", d.number, d.form.as_deref().unwrap_or("(なし)"), d.pdf.as_deref().unwrap_or("(なし)"))).collect::<Vec<_>>().join("\n"),
+            );
         }
     }
 }

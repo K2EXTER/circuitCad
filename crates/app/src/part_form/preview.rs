@@ -142,7 +142,7 @@ pub(crate) fn symbol_preview(ui: &mut egui::Ui, def: &PartDef) {
     }
 }
 
-pub(super) fn footprint_preview(ui: &mut egui::Ui, fp: &pcb_core::footprints::Footprint) {
+pub(crate) fn footprint_preview(ui: &mut egui::Ui, fp: &pcb_core::footprints::Footprint) {
     // room round the part for the dimensions of the pad under the pointer (above, to the right, the pitch below)
     let (resp, painter) = ui.allocate_painter(Vec2::new(ui.available_width().min(420.0), 230.0), Sense::hover());
     let r = resp.rect;

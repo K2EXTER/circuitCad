@@ -26,12 +26,17 @@ fn progress_is_saved_and_read_back() {
     assert_eq!(p.count(), 0, "a missing file is an empty record");
     assert!(p.mark("divider") && p.mark("led"));
     assert!(!p.mark("divider"), "marking again is not new");
+    p.set_tick("solder:0:1", true);
+    p.set_tick("solder:0:2", true);
+    p.set_tick("solder:0:2", false);
     assert!(p.error.is_none(), "{:?}", p.error);
     let q = Progress::load(&f);
+    assert!(q.ticked("solder:0:1") && !q.ticked("solder:0:2"), "the ticks of a checklist are kept");
     assert!(q.is_done("divider") && q.is_done("led") && !q.is_done("buck") && q.count() == 2);
     let mut q = q;
     q.reset();
     assert_eq!(Progress::load(&f).count(), 0);
+    assert!(!Progress::load(&f).ticked("solder:0:1"));
     let _ = std::fs::remove_dir_all(f.parent().unwrap());
 }
 
