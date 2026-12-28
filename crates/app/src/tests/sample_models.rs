@@ -10,13 +10,6 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-/// Samples that carry a model of their own on purpose: (file, part, why).
-const OWN_MODELS: &[(&str, &str, &str)] = &[
-    ("diode_recovery.schjson", "1N4007", "the reverse recovery lesson adds CJO and TT (the library model has no charge storage)"),
-    ("diode_recovery.schjson", "UF4007", "the reverse recovery lesson adds CJO and TT"),
-    ("diode_recovery.schjson", "1N5819", "the reverse recovery lesson adds CJO"),
-];
-
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples")
 }
@@ -45,7 +38,8 @@ struct Stale {
     pins_differ: bool,
 }
 
-/// Every placed part (on any sheet) with the name of a library part and another model text, leaving out `OWN_MODELS`.
+/// Every placed part (on any sheet) with the name of a library part and another model text. A sample with a model of its own on purpose gives the
+/// part a name of its own (`diode_recovery`), so it is not taken for the library's part.
 fn stale_copies() -> Vec<Stale> {
     fn walk(v: &serde_json::Value, out: &mut Vec<(String, String, Vec<String>)>) {
         match v {
@@ -71,8 +65,7 @@ fn stale_copies() -> Vec<Stale> {
         walk(&json, &mut copies);
         for (part, text, pins) in copies {
             let Some((now, now_pins)) = lib.get(&part) else { continue };
-            let own = OWN_MODELS.iter().any(|(f, p, _)| *f == file && *p == part);
-            if !own && text != *now && !stale.iter().any(|s: &Stale| s.file == file && s.part == part && s.text == text) {
+            if text != *now && !stale.iter().any(|s: &Stale| s.file == file && s.part == part && s.text == text) {
                 stale.push(Stale { file: file.clone(), part, text, pins_differ: pins != *now_pins });
             }
         }
@@ -87,20 +80,9 @@ fn sample_models_match_the_library() {
     assert!(
         stale.is_empty(),
         "these samples carry an older model than the library part (cargo test -p app refresh_sample_models -- --ignored, \
-         or list a deliberate variant in OWN_MODELS):\n{}",
+         or give a deliberate variant a name of its own):\n{}",
         list.join("\n")
     );
-}
-
-/// Every sample that names a part in `OWN_MODELS` still has that part with its own model, so the list does not go stale.
-#[test]
-fn own_models_are_still_their_own() {
-    let lib = library();
-    for (file, part, _) in OWN_MODELS {
-        let text = std::fs::read_to_string(root().join(file)).unwrap();
-        let copy = serde_json::from_str::<sch_core::Schematic>(&text).unwrap().components.into_iter().find_map(|c| c.custom.filter(|s| s.name == *part).and_then(|s| s.sim)).unwrap();
-        assert_ne!(copy.text, lib[*part].0, "{file}: {part} has the library model now; take it out of OWN_MODELS");
-    }
 }
 
 /// `text` (a sample file) with `"kind": "model"` turned into `"subckt"` in every `sim` object that holds the model string

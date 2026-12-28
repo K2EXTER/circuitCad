@@ -1956,7 +1956,11 @@ fn write_diode_recovery_example() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
     let find = |n: &str, model: &str| {
         let mut d = part_lib::EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<part_lib::PartDef>(t).unwrap()).find(|d| d.name == n).unwrap();
-        d.sim.as_mut().unwrap().text = model.into();
+        let sim = d.sim.as_mut().unwrap();
+        sim.text = model.into();
+        sim.limits = vec!["レッスン用に、逆回復が見えるよう、接合容量 CJO や蓄積時間 TT を足したモデルです。ライブラリの部品のモデルとは違います。".into()];
+        // a name of its own: under the library's name it would be offered the library's model, and the lesson would show nothing
+        d.name = format!("{n} (逆回復つき)");
         d
     };
     let diodes = [
@@ -1976,7 +1980,8 @@ fn write_diode_recovery_example() {
         s.components[r].value = "10".into();
         label(&mut s, r, "1", "DRIVE");
         label(&mut s, r, "2", &format!("A{}", k + 1));
-        let d = s.add_custom(def.symbol(), &def.default_value(), &def.footprint_name(), (40, y), 0);
+        let value = def.name.split(' ').next().unwrap();
+        let d = s.add_custom(def.symbol(), value, &def.footprint_name(), (40, y), 0);
         label(&mut s, d, "A", &format!("A{}", k + 1));
         label(&mut s, d, "K", "GND");
     }

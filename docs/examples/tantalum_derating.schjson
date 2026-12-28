@@ -293,9 +293,6 @@
           "t_max": 125.0,
           "v_max": 25.0
         },
-        "shops": {
-          "digikey": "T491C226K025AT"
-        },
         "sim": {
           "element": "",
           "kind": "subckt",
@@ -402,9 +399,6 @@
           ],
           "t_max": 125.0,
           "v_max": 16.0
-        },
-        "shops": {
-          "digikey": "T491B106K016AT"
         },
         "sim": {
           "element": "",

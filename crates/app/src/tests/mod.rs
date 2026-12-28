@@ -5,6 +5,7 @@ mod flow;
 mod mixed;
 mod uln2803a;
 mod sample_models;
+mod sample_parts;
 mod sim_snapshot;
 
 use super::*;

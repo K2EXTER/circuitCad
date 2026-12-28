@@ -175,7 +175,50 @@
             "side": "bottom"
           }
         ],
-        "sim": null
+        "sim": null,
+        "shops": {
+          "lcsc": "C14877"
+        },
+        "programming": [
+          {
+            "name": "ISP (SPI)",
+            "pins": [
+              "PC6/RESET",
+              "PB3",
+              "PB4",
+              "PB5",
+              "VCC",
+              "GND"
+            ]
+          },
+          {
+            "name": "UART ブートローダ",
+            "pins": [
+              "PD0",
+              "PD1",
+              "VCC",
+              "GND"
+            ]
+          }
+        ],
+        "companions": [
+          {
+            "name": "RRST",
+            "kind": "R",
+            "value": "10k",
+            "pin": "29",
+            "to": "4",
+            "note": "RESET のプルアップ"
+          },
+          {
+            "name": "CVCC",
+            "kind": "C",
+            "value": "100n",
+            "pin": "4",
+            "to": "GND",
+            "note": "VCC のバイパス。VCC のピンごとに 1 個"
+          }
+        ]
       }
     },
     {
@@ -226,9 +269,16 @@
           "limits": [
             "等価回路 (Rm=40Ω, Lm=9.895mH, Cm=10fF, C0=3pF) だけで、温度や駆動レベルによる周波数の変化、負荷容量による引き込みは扱いません。",
             "マイコン内部の発振回路 (反転アンプ) はないので、このモデルだけでは発振しません。"
-          ]
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "水晶の等価回路の代表値"
+          }
         },
-        "glyph": "crystal"
+        "glyph": "crystal",
+        "ratings": {
+          "load_pf": 18.0
+        }
       }
     },
     {

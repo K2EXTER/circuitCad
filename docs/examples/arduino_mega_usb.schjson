@@ -515,7 +515,47 @@
             "side": "top"
           }
         ],
-        "sim": null
+        "sim": null,
+        "programming": [
+          {
+            "name": "ISP (SPI)",
+            "pins": [
+              "RESET",
+              "PB2",
+              "PB3",
+              "PB1",
+              "VCC",
+              "GND"
+            ]
+          },
+          {
+            "name": "UART0 ブートローダ",
+            "pins": [
+              "PE0",
+              "PE1",
+              "VCC",
+              "GND"
+            ]
+          }
+        ],
+        "companions": [
+          {
+            "name": "RRST",
+            "kind": "R",
+            "value": "10k",
+            "pin": "30",
+            "to": "10",
+            "note": "RESET のプルアップ"
+          },
+          {
+            "name": "CVCC",
+            "kind": "C",
+            "value": "100n",
+            "pin": "10",
+            "to": "GND",
+            "note": "VCC のバイパス。VCC のピンごとに 1 個"
+          }
+        ]
       }
     },
     {
@@ -613,7 +653,34 @@
             "side": "bottom"
           }
         ],
-        "sim": null
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "CH340G",
+          "text": ".subckt CH340G vcc gnd dp dm txd v3 dtr\n* current drawn from the supply: about 10 mA at 5 V\nRiq vcc gnd 500\n* the USB inputs: nothing flows in\nRdp dp gnd 1G\nRdm dm gnd 1G\n* the USB receiver: D+ above D- by 0.2 V or more is a 1, below -0.2 V a 0 (in between, a smooth in-between level)\nBrx rx gnd V=V(vcc,gnd)*step(V(dp,dm),0.2)\nRtx rx txd 100\n* V3: the internal 3.3 V regulator (it needs 0.1 uF outside), never above the supply minus 0.2 V\nBv3 v3i gnd V=min(3.3,max(V(vcc,gnd)-0.2,0))\nRv3 v3i v3 10\n* DTR idles high\nBdtr d gnd V=V(vcc,gnd)\nRdtr d dtr 100\n.ends CH340G",
+          "pins": [
+            "16",
+            "1",
+            "5",
+            "6",
+            "2",
+            "4",
+            "13"
+          ],
+          "params": {},
+          "limits": [
+            "ピンの外から見た動きだけを真似た仮のモデルです。USB の受信 (D+ と D− の差が 0.2V 以上で TXD が High、−0.2V 以下で Low)、V3 (3.3V の内部電源)、DTR (ふだん High)、電源の電流 (約 10mA) だけを持ちます。",
+            "USB のプロトコル (パケット・アドレス・CRC)、ボーレートの生成、RXD 入力、RTS・CTS などのモデム線、12MHz の水晶の発振、リセット動作は含みません。実機の動作の確認には使えません。",
+            "受信の判定は理想的です。同相ノイズは完全に打ち消され、入力の同相電圧の範囲 (実物は 0.8〜2.5V ほど)、ヒステリシス、遅れ (伝搬遅延) は含みません。ノイズに強いかの傾向を見る目的で使ってください。"
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "ピンの電気的な動きだけの動作モデル"
+          }
+        },
+        "shops": {
+          "lcsc": "C14267"
+        }
       }
     },
     {
@@ -707,9 +774,16 @@
           "limits": [
             "等価回路 (Rm=40Ω, Lm=9.895mH, Cm=10fF, C0=3pF) だけで、温度や駆動レベルによる周波数の変化、負荷容量による引き込みは扱いません。",
             "マイコン内部の発振回路 (反転アンプ) はないので、このモデルだけでは発振しません。"
-          ]
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "水晶の等価回路の代表値"
+          }
         },
-        "glyph": "crystal"
+        "glyph": "crystal",
+        "ratings": {
+          "load_pf": 18.0
+        }
       }
     },
     {
@@ -760,9 +834,16 @@
           "limits": [
             "等価回路 (Rm=40Ω, Lm=17.59mH, Cm=10fF, C0=3pF) だけで、温度や駆動レベルによる周波数の変化、負荷容量による引き込みは扱いません。",
             "マイコン内部の発振回路 (反転アンプ) はないので、このモデルだけでは発振しません。"
-          ]
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "水晶の等価回路の代表値"
+          }
         },
-        "glyph": "crystal"
+        "glyph": "crystal",
+        "ratings": {
+          "load_pf": 18.0
+        }
       }
     },
     {

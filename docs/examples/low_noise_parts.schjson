@@ -407,9 +407,6 @@
           "t_max": 125.0,
           "v_max": 10.0
         },
-        "shops": {
-          "digikey": "T491A106K010AT"
-        },
         "sim": {
           "element": "",
           "kind": "subckt",
