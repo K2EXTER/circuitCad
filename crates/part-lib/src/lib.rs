@@ -1558,6 +1558,20 @@ pub fn install_examples(dir: &Path) -> std::io::Result<()> {
         }
         done.insert(key);
     }
+    // whatever the steps above left behind: a copy that is some earlier bundled version, or a mix of them, field by field
+    // (`shipped.rs`). Once per version of the part
+    for (name, seen) in shipped::table() {
+        let Some((_, text)) = EXAMPLES.iter().find(|(n, _)| *n == name) else { continue };
+        let key = format!("{name}+fields-{}", model_checks::fingerprint(text));
+        if done.contains(&key) {
+            continue;
+        }
+        let file = dir.join(format!("{name}{FILE_SUFFIX}"));
+        if !fresh.contains(&file) && std::fs::read_to_string(&file).is_ok_and(|t| shipped::is_unedited_earlier(&t, text, &seen)) {
+            std::fs::write(&file, text)?;
+        }
+        done.insert(key);
+    }
     replace_unedited_copies(dir, &mut done)?;
     if done.len() != before || !marker.exists() {
         std::fs::write(&marker, done.into_iter().collect::<Vec<_>>().join("\n"))?;
@@ -1588,6 +1602,7 @@ pub mod passive;
 pub mod placed;
 pub mod ptc;
 pub mod series;
+pub mod shipped;
 pub mod slide;
 pub mod bead;
 pub mod lands;

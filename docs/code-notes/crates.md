@@ -117,7 +117,7 @@ CLAUDE.md のクレートの表にあった、ファイルごとの説明。CLAU
 - ROHM のデジタルトランジスタ (DTC・DTA の 023〜144 × 3 パッケージ) `digitr.rs`
 - JST の基板用ヘッダ (XH・PH・VH・ZH・SH・EH・NH のトップ入りとサイド入り、極数ごと) をカタログの表から作る `jst.rs`
 - 面実装の売れ筋 (ツェナー・整流・スイッチング・ブリッジ・小信号トランジスタ・MOSFET・チップ LED・静電気の保護・レギュレータ) を、読みの表 `fitfams/*.fam.json` と当てはめ済みの `*.parts.json` から出す `fitfam.rs`
-- 部品の表の最小・最大 (`part_tables.json` とシリーズの分) を集める `tables.rs`、メーカーの推奨ランドの寸法 (`lands.json`) と比べる `lands.rs`
+- 部品の表の最小・最大 (`part_tables.json` とシリーズの分) を集める `tables.rs`、メーカーの推奨ランドの寸法 (`lands.json`) と比べる `lands.rs`、手を入れていない古い写しを見分ける `shipped.rs` (`shipped_fields.json`)
 - 2.54 mm のピンヘッダとソケット・端子台・半固定抵抗を図面 1 枚ずつから極数・抵抗値ごとに作る `headers.rs`
 - 足の並びが鏡でないかの点検 (上から見て反時計回り) `winding_tests.rs`
 - 部品を 1 ファイル (`.ccpart`) で渡す `bundle.rs`
