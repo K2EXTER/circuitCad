@@ -284,7 +284,7 @@ pub(super) fn draw_requirement_frames(&self, painter: &egui::Painter, rect: Rect
         let mut frames: Vec<Frame> = vec![];
         for (k, g) in spec.groups.iter().enumerate() {
             if let Some(r) = self.frame_of(rect, &g.parts).filter(|r| r.intersects(rect)) {
-                let text = if g.max_dist > 0.0 { format!("近くに置く: {} ({} mm 以内)", g.name, g.max_dist) } else { format!("近くに置く: {}", g.name) };
+                let text = if g.max_dist > 0.0 { i18n::trf!("近くに置く: {} ({} mm 以内)", g.name, g.max_dist) } else { i18n::trf!("近くに置く: {}", g.name) };
                 frames.push(Frame { r, text, col: FRAME_COLORS[k % FRAME_COLORS.len()], filled: true, apart: None });
             }
         }
@@ -292,7 +292,7 @@ pub(super) fn draw_requirement_frames(&self, painter: &egui::Painter, rect: Rect
             let col = FRAME_COLORS[(k + spec.groups.len() + 3) % FRAME_COLORS.len()];
             for (side, names) in [("A", &a.a), ("B", &a.b)] {
                 if let Some(r) = self.frame_of(rect, names).filter(|r| r.intersects(rect)) {
-                    frames.push(Frame { r, text: format!("離す {side}"), col, filled: false, apart: Some(k) });
+                    frames.push(Frame { r, text: i18n::trf!("離す {side}"), col, filled: false, apart: Some(k) });
                 }
             }
         }
@@ -325,7 +325,7 @@ pub(super) fn draw_requirement_frames(&self, painter: &egui::Painter, rect: Rect
                 let side = d.rot90() * 4.0;
                 painter.add(egui::Shape::convex_polygon(vec![p, p - d * 9.0 + side, p - d * 9.0 - side], col, Stroke::NONE));
             }
-            let text = format!("離す {}: {} mm 以上", a.name, a.min_dist);
+            let text = i18n::trf!("離す {}: {} mm 以上", a.name, a.min_dist);
             let g = painter.layout_no_wrap(text, FontId::proportional(12.0), Color32::WHITE);
             // beside the line (above it, or left of an upright one), not over it: the line and the parts under it stay seen
             let size = g.size() + Vec2::new(8.0, 3.0);

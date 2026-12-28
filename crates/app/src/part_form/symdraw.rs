@@ -232,7 +232,7 @@ impl PartForm {
     /// The bar of tools over the symbol's canvas, as over the schematic; then the grid, the whole view and undo.
     pub(super) fn sym_draw_tools(&mut self, ui: &mut egui::Ui) {
         let d = &mut self.sym_draw;
-        let items: Vec<_> = TOOLS.iter().map(|t| (t.1, t.2, None)).collect();
+        let items: Vec<_> = TOOLS.iter().map(|t| (t.1, i18n::tr_ctx("記号", t.2), None)).collect();
         for (t, r) in TOOLS.iter().zip(crate::widgets::segment_row_icons(ui, &items, TOOLS.iter().position(|t| t.0 == d.tool))) {
             if r.on_hover_text(i18n::tr(t.3)).clicked() {
                 d.tool = t.0;

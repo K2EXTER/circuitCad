@@ -1,0 +1,807 @@
+# crates/app/src/actions.rs
+選んだ部分を子シートにする	Make the selection a child sheet
+選んだ部品と、そのあいだの線を新しいシートに移し、元の場所にそのシートの箱を置く (外とつながる線はポートとラベルでつなぐ。つながりは変えない)	Moves the selected parts and the wires between them to a new sheet and puts that sheet's box in their place (wires that lead outside are joined with ports and labels; the connections do not change)
+何を作る? (確かめる順の案内)	What do you want to make? (which checks, in order)
+作るもの (電源・アンプ・センサー …) を選ぶと、確かめる解析を順に並べ、関連のレッスンとチャレンジを出す	Pick what you are making (supply, amplifier, sensor …) to list the analyses to check in order, with related lessons and challenges
+シリアルモニタ (実機)	Serial Monitor (real board)
+USB でつないだボード・計器と文字をやりとりする (Serial.print の出力を見る・文字を送る)	Exchanges text with a board or meter connected by USB (see Serial.print output, send text)
+計器から読む	Read from a meter
+DMM などの計器 (SCPI・自作の DMM) の値を読み、実機のタブの「実測」に入れる設定	Settings for reading values from a meter such as a DMM (SCPI or home-made) into "Real" in the Bench tab
+# crates/app/src/args/board.rs
+--part {name}: その名前の部品がライブラリにありません	--part {name}: the library has no part with that name
+# crates/app/src/args/mod.rs
+報告書を保存しました: {path}	Saved the report: {path}
+報告書を保存できませんでした: {e}	Could not save the report: {e}
+# crates/app/src/bench_io.rs
+改行 (\\n) を付けます。Arduino の IDE の「改行のみ (Newline)」と同じで、多くのスケッチと SCPI の機器はこれ	Adds a newline (\\n). Same as "Newline" in the Arduino IDE; most sketches and SCPI instruments use this
+\\r\\n を付けます。Arduino の IDE の「CR および LF の両方」	Adds \\r\\n. "Both NL & CR" in the Arduino IDE
+\\r だけを付けます	Adds only \\r
+何も付けずに送ります (1 文字ずつ読むスケッチ用)	Sends with nothing added (for sketches that read one character at a time)
+── {} につなぎました ──	── Connected to {} ──
+── {} を切りました ──	── Disconnected from {} ──
+接続が閉じました	The connection was closed
+── 書き込みのあいだ、ポートを空けます ──	── Port released during the upload ──
+前の読みが終わっていません。少し待ってからもう一度押してください	The previous reading has not finished. Wait a moment and press again
+計器の接続が切れました (書き込みのためにポートを空けたか、ケーブルが抜けました)	The connection to the meter was lost (the port was released for an upload, or the cable was unplugged)
+ポートを閉じます。ほかのソフト (Arduino IDE・書き込みのツール) が使えるようになります	Closes the port so that other software (Arduino IDE, upload tools) can use it
+つなぐ	Connect
+ポートを開きます。Arduino は開いたときにリセットされ、スケッチが最初から動きます	Opens the port. An Arduino resets when the port is opened, and its sketch starts from the beginning
+来た行の頭に、つないでからの秒 (ミリ秒まで) を付けます。送ってくる間隔や、いつ何が起きたかが分かります	Puts the seconds since connecting (to the millisecond) at the start of each received line. Shows the sending interval and when things happened
+ここまでの出力を消します	Clears the output so far
+保存…	Save…
+ここまでの出力をテキストのファイルに保存します (CSV の行なら「時間の記録」で読めます)	Saves the output so far to a text file (CSV lines can be read in "Time log")
+保存できませんでした: {e}	Could not save: {e}
+書き込みのあいだ、ポートを空けています。終わったら、つなぎ直します	The port is released during the upload. It reconnects when the upload is done
+先に「つなぐ」でポートを開いてください	Open the port with "Connect" first
+送る文字 (Enter で送る、↑ で前に送った行)	Text to send (Enter sends, ↑ brings back sent lines)
+送る行の終わりに付ける文字	Characters added to the end of each sent line
+入れた文字をボードに送ります (スケッチは Serial.read で受け取ります)	Sends the typed text to the board (the sketch receives it with Serial.read)
+計器の値を、実機のタブの「実測」に入れます	Puts meter readings into "Real" in the Bench tab
+DMM などの計器から値を読み、実機のタブの「実測」に入れます。読むだけで、レンジやモードは計器の側で合わせてください	Reads a value from a meter such as a DMM and puts it into "Real" in the Bench tab. It only reads, so set the range and mode on the meter itself
+計器	Meter
+ひな形を選ぶ	Choose a preset
+よく使う計器の命令と、答えの読み方を入れます	Fills in the command of a common meter and how to read its answer
+つなぐ先	Connect to
+か LAN の IP	or LAN IP
+シリアルポート (COM5 など) か、LAN の計測器の IP アドレス (192.168.1.20。ポートは 5025)。シリアルモニタと同じポートなら、モニタの接続を使います	A serial port (such as COM5) or the IP address of an instrument on the LAN (192.168.1.20; port 5025). If it is the Serial Monitor's port, the monitor's connection is used
+命令	Command
+(なし: 送ってくる行を読む)	(none: read the lines it sends)
+値を聞く命令 (1 行)。SCPI の DMM は MEAS:VOLT:DC?。空なら命令を送らず、次に来た行を読みます	The command that asks for a value (1 line). For an SCPI DMM, MEAS:VOLT:DC?. If empty, no command is sent and the next line that arrives is read
+最後の数	Last number
+答えの行のどの数が値か。空なら最後の数。数字なら何番目の欄 (0 が最初、コンマ・空白で区切る)。文字なら「名前=値」の名前 (例: value)	Which number in the answer line is the value. Empty means the last number. A number means which field (0 is the first; fields are separated by commas or spaces). Text means the name in "name=value" (e.g. value)
+揺れ	Scatter
+計器が値の揺れ (標準偏差) も送るなら、その欄 (例: sd)。実測の「±」に入ります。空なら入れません	If the meter also sends the scatter (standard deviation) of the value, its field (e.g. sd). It goes into the "±" of "Real". If empty, it is not filled in
+試しに読む	Test read
+計器に聞いて、答えを 1 回読みます (3 秒まで待ちます。待つあいだも画面は動きます)	Asks the meter and reads the answer once (waits up to 3 seconds; the screen keeps working meanwhile)
+記録	Log
+記録のあいだは変えられません。止めてから変えてください	This cannot be changed while logging. Stop logging first
+ 秒ごと	 s interval
+何秒ごとに読むか。計器が 1 回に掛ける時間 (Ladder Lab の DMM の meas 10 は約 1 秒) より長く	How many seconds between readings. Make it longer than the meter takes for one reading (meas 10 on the Ladder Lab DMM takes about 1 second)
+記録を始める	Start logging
+計器を決まった間隔で読み続け、「時間の記録」の新しい記録に 1 行ずつ足します (平均・揺れ・ドリフト・温度係数)。窓を閉じても続きます	Keeps reading the meter at a fixed interval, adding one row at a time to a new log in "Time log" (average, scatter, drift, temperature coefficient). Continues even if you close the window
+記録を止める	Stop logging
+読み続けるのをやめます。それまでの行は「時間の記録」に残ります	Stops the repeated reading. The rows so far stay in "Time log"
+「{}」に {} 行	"{}": {} rows
+ (読めなかった回 {})	 (failed readings: {})
+シリアルポート (Windows は COM3 など)。右の ▼ で、いまつながっているポートから選べます	Serial port (COM3 etc. on Windows). Use ▼ on the right to choose from the ports connected now
+シリアルポートがありません。ボードを USB でつなぎ、データの線がある USB ケーブルか確かめてください	No serial port found. Connect the board by USB and check that the USB cable has data wires
+一覧を更新	Refresh list
+いまパソコンにつながっているシリアルポートの一覧	The serial ports connected to the computer now
+通信の速さ (bps)。相手と同じ値に。Arduino はスケッチの Serial.begin(9600) の数	Communication speed (bps). Use the same value as the other side. For Arduino, it is the number in the sketch's Serial.begin(9600)
+# crates/app/src/bench_tab.rs
+基板の画面に切り替えます	Switches to the board view
+動き続ける回路です。「〜」は電圧の変わる幅	This circuit keeps running. "〜" shows the range over which the voltage changes
+時間とともに変わる点は、過渡解析の後半の平均と、変わる幅を出しています。テスターは平均に近い値を示し、数字が揺れることがあります。	For points that change over time, the average and the range of change in the second half of the transient analysis are shown. A multimeter shows a value close to the average, and the digits may jump around.
+測った値を「実測」に入れます	Enter the measured value in "Real"
+予測との差と、合っているか (✔ 合う・▲ ずれ・✖ 大きくずれ) が出ます。テスターの不確かさは「4.98 ±0.02」のように書けます。入れた値は回路図と一緒に保存されます。	Shows the difference from the prediction and whether it matches (✔ match, ▲ off, ✖ far off). You can write the multimeter's uncertainty like "4.98 ±0.02". The values you enter are saved with the schematic.
+平均と、変わる幅です。過渡解析の後半から出しました。DC 動作点の {}V は、動きが止まった状態の値で、実物では出ません	The average and the range of change, taken from the second half of the transient analysis. The DC operating point's {}V is the value with the circuit stopped, which the real circuit does not show
+読む	Read
+つないだ計器 (DMM) から値を読んで、ここに入れます。計器は「計器の設定…」で選びます	Reads the value from the connected meter (DMM) and puts it here. Choose the meter in "Meter settings…"
+測る道具	Measuring tools
+計器の設定…	Meter settings…
+シリアルモニタ…	Serial Monitor…
+USB や LAN でつないだ DMM (SCPI の DMM・自作の DMM) から、表の「読む」で値を直接入れる設定	Settings for filling in values directly with "Read" in the table, from a DMM connected by USB or LAN (an SCPI DMM or a home-made DMM)
+USB でつないだボードの Serial.print の出力を見て、文字を送ります	Shows the Serial.print output of a board connected by USB, and sends text to it
+オシロの波形を重ねる…	Overlay scope waveforms…
+# crates/app/src/board_editor/advice_ui.rs
+ノイズと割れの点検	Noise and cracking check
+速い信号の帰り道・コネクタの保護・水晶の下・スイッチングのネットの広さ	Return paths of fast signals, connector protection, under crystals, size of switching nets
+基板の端とネジ穴のそばのセラミックコンデンサ・大きいチップ・重い部品	Ceramic capacitors near board edges and screw holes, large chips, heavy parts
+動くけれど、あとで困りやすい所です。発注は止めません	These work, but tend to cause trouble later. They do not stop you from ordering
+ノイズは、速い信号の帰り道・コネクタの保護・水晶の下・スイッチングのネットの広さ。割れは、基板の端とネジ穴のそばのセラミックコンデンサ・大きいチップ・重い部品。速い信号は、ネットクラスの役割と立ち上がり、ネットの名前 (CLK・SCK・SW など)、配線の長さから選びます	Noise covers return paths of fast signals, connector protection, the area under crystals and the size of switching nets. Cracking covers ceramic capacitors near board edges and screw holes, large chips and heavy parts. Fast signals are picked from the net class role and rise time, the net name (CLK, SCK, SW etc.) and the track length
+V カットか、手で割って切り離す	V-cut, or snapped apart by hand
+割るときに基板がしなるので、端から 5 mm まで見ます。外すと、削って切り出す基板として 2 mm まで見ます	The board bends when it is snapped apart, so the check covers up to 5 mm from the edge. Off, the board is treated as milled out and the check covers up to 2 mm
+✔ 気になる所は見つかりませんでした	✔ Nothing of concern found
+その場所へ移ります (基板の上の印と同じ番号です)	Goes to that spot (same number as the mark on the board)
+直し方: {}	How to fix: {}
+# crates/app/src/board_editor/creepage.rs
+沿面距離: {} 組を測り、{} か所が短い ({})	Creepage: measured {} pairs, {} too short ({})
+沿面距離: {e}	Creepage: {e}
+沿面距離	Creepage
+電圧に対して、銅が近すぎる所を探します	Finds places where copper is too close for the voltage
+電圧のかかる銅どうしが、基板の表面を伝ってどれだけ離れているかを、電圧と置き場所の汚れで決まる距離 (IEC 60664-1 の表 F.4) と比べます。電圧は回路図の過渡解析から取ります。家電 (IEC 60335-1) や電源 (IEC 62368-1) など製品の規格が決める距離があれば、そちらに従います	Compares how far apart copper areas under voltage are along the board surface with the distance set by the voltage and the contamination of the location (IEC 60664-1, Table F.4). The voltages come from the schematic's transient analysis. If a product standard such as the one for home appliances (IEC 60335-1) or power supplies (IEC 62368-1) sets a distance, follow that instead
+置き場所	Location
+防湿・乾燥	Coated / dry
+屋内	Indoors
+屋外・結露	Outdoors / condensation
+汚れの程度 1: 乾いてきれいな所、または防湿コーティングをかけた基板。いちばん短くてよい	Pollution degree 1: a dry, clean place, or a board with a moisture-proof (conformal) coating. The shortest distance is allowed
+汚れの程度 2: ふつうの屋内。ほこりはあっても電気を通さず、ときどき結露する	Pollution degree 2: ordinary indoors. There may be dust, but it does not conduct; condensation now and then
+汚れの程度 3: 室外機・台所・工場。電気を通す汚れ (塩分・油・虫) と結露がある	Pollution degree 3: outdoor units, kitchens, factories. Conductive contamination (salt, oil, insects) and condensation
+基板の材料	Board material
+I (セラミックなど)	I (ceramic etc.)
+IIIa (ふつうの FR-4)	IIIa (ordinary FR-4)
+IIIb (紙フェノール)	IIIb (paper phenolic)
+材料の焦げにくさ (CTI) の組。ふつうのガラスエポキシ (FR-4) は IIIa、安い紙フェノールは IIIb です。データシートや基板屋の仕様に CTI が書いてあります	The group for how well the material resists tracking (CTI). Ordinary glass epoxy (FR-4) is IIIa; cheap paper phenolic is IIIb. The CTI is given in the datasheet or the board maker's specifications
+表の、基板用の短い距離を使う	Use the table's shorter distances for boards
+規格の表には、プリント基板の表面用の短い列があります (汚れの程度 1・2 で、材料 IIIb を除く)。製品の規格がそれを認めるときに使います。屋外 (汚れの程度 3) にはありません	The standard's table has a column of shorter distances for printed board surfaces (pollution degrees 1 and 2, except material IIIb). Use it when the product standard allows it. There is none for outdoors (pollution degree 3)
+見る電圧	Voltages to check
+ V を超える組	 V (pairs above this)
+これを超える電圧の組だけを見ます。汚れで表面が焦げて短絡する (トラッキング) のは、主にコンセントや母線の電圧です	Only pairs above this voltage are checked. The surface charring and shorting because of contamination (tracking) happens mainly at mains and DC bus voltages
+点検する	Check
+回路図の過渡解析 (まだなら実行します) から、ネットどうしの間のいちばん大きい電圧を取り、表と裏の面で銅の隙間を測ります	Takes the largest voltage between each pair of nets from the schematic's transient analysis (runs it if not done yet) and measures the copper gaps on the top and bottom surfaces
+✔ {} 組を測り、どれも足りています ({})	✔ Measured {} pairs, all far enough apart ({})
+▲ {} 組を測り、{} か所が短い ({})	▲ Measured {} pairs, {} too short ({})
+今の距離	Distance now
+要る距離	Distance needed
+表と裏	Top and bottom
+ ({p} の足どうし)	 (between pins of {p})
+見る	Show
+いちばん狭い所へ移ります	Goes to the narrowest place
+* スリットを回り込んだ道の長さ	* Length of the path around a slot
+直し方: 銅を離すか、間に幅 {} mm 以上のスリットを入れます	How to fix: move the copper apart, or put a slot at least {} mm wide between
+スリットは基板の切り込みです。防湿コーティングをかけても守れます (置き場所を「防湿・乾燥」として扱えます)。部品の足どうしの距離は部品の形で決まるので、スリットかコーティングで守ります	A slot is a cut through the board. A moisture-proof coating also protects it (the location can then be treated as "Coated / dry"). The distance between pins of one part is set by the part's shape, so protect it with a slot or coating
+回路図に電圧のないネット (見ていません): {}	Nets with no voltage in the schematic (not checked): {}
+# crates/app/src/board_editor/fieldview.rs
+線幅と層から、特性インピーダンスを求めます	Finds the characteristic impedance from the track width and layer
+配線の層。基準のベタと間の材料は、層構成の表から決まります (外層はいちばん近いベタの上、内層は上下のいちばん近いベタの間。間に信号の層があっても、その先のベタまで)	The track's layer. The reference pour and the material between come from the layer stack table (an outer layer is above the nearest pour; an inner layer is between the nearest pours above and below; signal layers in between are skipped up to the next pour)
+誘電率・層の間隔・銅箔は、左パネルの「層構成 (層数・材料)」の層ごとの表から。ここではエッチングとレジストだけを変えられます	The dielectric constant, layer spacing and copper come from the table for each layer in "Layer stack (layers, material)" in the left panel. Here you can change only the etching and solder mask
+この層: 基準のベタまで {:.3} mm、誘電率 {:.2}、銅箔 {:.1} µm	This layer: {:.3} mm to the reference pour, dielectric constant {:.2}, copper {:.1} µm
+この層: 上下のベタの間 {:.3} mm (下のベタから配線まで {:.3} mm)、誘電率 下 {:.2}・上 {:.2}、銅箔 {:.1} µm	This layer: {:.3} mm between the pours above and below ({:.3} mm from the lower pour to the track), dielectric constant {:.2} below, {:.2} above, copper {:.1} µm
+# crates/app/src/board_editor/layer_table.rs
+この表は {} 層のものです。今の {total} 層に合わないので、使っていません	This table is for {} layers. It does not match the current {total} layers, so it is not used
+{total} 層の例に作り直す	Remake from the {total}-layer example
+今の層数の、よくある 1.6 mm の積層構成の例で表を作り直します	Remakes the table from an example of a common 1.6 mm stackup with the current number of layers
+この層の銅箔の仕上がりの厚さ。1 oz = 35 µm、½ oz = 17.5 µm。外層はめっきを含めた厚さです	Finished copper thickness of this layer. 1 oz = 35 µm, ½ oz = 17.5 µm. On outer layers this includes the plating
+この層は GND や電源のベタ (基準面) です。隣の層の配線は、いちばん近いベタを基準にします。どの層もベタでなければ、隣の銅の層を基準にします	This layer is a GND or supply copper pour (reference plane). Tracks on neighboring layers use the nearest pour as reference. If no layer is a pour, the next copper layer is the reference
+プリプレグ	Prepreg
+コア	Core
+コアは両面に銅の付いた硬い板、プリプレグはそれを貼り合わせる樹脂のシート。計算ではどちらも材料の厚さと誘電率だけを使います (名前は発注先の表と見比べるため)	Core is a rigid sheet with copper on both sides; prepreg is the resin sheet that bonds them. The calculation uses only the thickness and dielectric constant of either (the name is for comparing with the fab's table)
+この材料の層の厚さ (上下の銅の間)。発注先の積層構成の表の値を入れます	Thickness of this material layer (between the copper above and below). Enter the value from the fab's stackup table
+この材料の比誘電率。FR-4 のプリプレグは 4.2〜4.4、コアは 4.5〜4.7 ほどで、周波数で少し下がります	Relative dielectric constant of this material. FR-4 prepreg is about 4.2–4.4 and core about 4.5–4.7; it falls slightly with frequency
+ベタでない層の配線の基準と、50 Ω になる線幅 (電界ソルバ、1 本の配線):	Reference for tracks on layers that are not pours, and the width for 50 Ω (field solver, single track):
+できない	not possible
+{}: 外層、ベタまで {:.3} mm → 50 Ω {w}	{}: outer layer, {:.3} mm to the pour → 50 Ω {w}
+{}: 内層、{} → 50 Ω {w}	{}: inner layer, {} → 50 Ω {w}
+外層はいちばん近いベタの上 (マイクロストリップ)、内層は上下のいちばん近いベタの間 (ストリップライン)。間に信号の層があれば、その先のベタまでの距離で、間の材料の誘電率は厚さで平均します。どの層もベタでなければ、隣の銅の層を基準にします	An outer layer is above the nearest pour (microstrip); an inner layer is between the nearest pours above and below (stripline). If signal layers lie between, the distance goes to the next pour, and the dielectric constant of the materials between is averaged by thickness. If no layer is a pour, the next copper layer is the reference
+基板の厚さ {:.3} mm (銅を含む)	Board thickness {:.3} mm (including copper)
+銅箔と材料の層の厚さの合計。発注するときの板厚 (1.6 mm など) と合っているか見てください。熱の地図は、この層の間隔で解きます	Total thickness of the copper and material layers. Check that it matches the board thickness you order (such as 1.6 mm). The thermal map is solved with these layer spacings
+例に戻す	Back to the example
+この層数の、よくある 1.6 mm の積層構成の例に戻します (外層と隣のベタの間に 0.2 mm のプリプレグ)。発注先ごとに違うので、公式ページの値に直してください	Goes back to an example of a common 1.6 mm stackup with this number of layers (0.2 mm prepreg between the outer layer and the next pour). It differs from fab to fab, so change it to the values on the fab's official page
+上下のベタの真ん中 ({:.3} mm ずつ)	midway between the pours above and below ({:.3} mm each)
+ベタまで 上 {above:.3} · 下 {below:.3} mm	{above:.3} mm to the pour above, {below:.3} mm to the pour below
+# crates/app/src/board_editor/lesson.rs
+「発注の準備…」を押して、「① チェック」を見ます。✖ は直さないと発注できない所、▲ は発注はできるけれど、たぶん意図と違う所です。項目をクリックすると、理由と直し方が出て、基板のその場所に飛びます。この基板には、わざと直す所がいくつもあります	Press "Prepare order…" and look at "① Check". ✖ marks things you must fix before you can order; ▲ marks things that can be ordered but are probably not what you meant. Click an item to see the reason and how to fix it, and to jump to that spot on the board. This board has several things to fix on purpose
+# crates/app/src/board_editor/livepath.rs
+銅箔どうし	Copper to copper
+# crates/app/src/board_editor/maps.rs
+基板と部品が何 ℃ になるか	How many ℃ the board and parts reach
+ノイズ (磁界)	Noise (magnetic)
+電流の輪が作る磁界が、どこまで届くか	How far the magnetic field made by current loops reaches
+ノイズ (電界)	Noise (electric)
+電圧の変わる銅が、どのネットに雑音を入れるか	Which nets pick up noise from copper whose voltage changes
+汚れの漏れ	Contamination leakage
+表面が汚れたとき、どこからゲートや入力へ電気が漏れるか	Where current leaks from into gates and inputs when the surface is contaminated
+基板の地図	Board maps
+地図で見る	Show as a map
+基板の上に色を重ねて見ます。熱: 回路図の「自己発熱」の電力で、どこが何 ℃ になるか。ノイズ: スイッチングの電流と電圧が作る磁界・電界が、どこまで届くか。漏れ: 汚れと湿気で、表面を伝ってどこへ電気が漏れるか。窓の上のタブで切り替えられます。基板に重なるのは 1 つずつです	Shows colors over the board. Heat: how many ℃ each place reaches with the power from the schematic's "Self-heating". Noise: how far the magnetic and electric fields made by switching currents and voltages reach. Leakage: where current leaks along the surface through contamination and moisture. Switch with the tabs at the top of the window. Only one is laid over the board at a time
+回路図の過渡解析の電流と電圧が作る磁界・電界 (スイッチングの雑音) を、基板の上の高さで計算して色で重ねます。電流の輪の大きさ・GND のベタ・ベタの切れ目 (スリット) の効き方が分かります	Calculates the magnetic and electric fields (switching noise) made by the currents and voltages of the schematic's transient analysis, at a height above the board, and overlays them in color. Shows the effect of current loop size, GND copper pours and gaps (slits) in a pour
+ほこり・湿気・塩分で基板の表面に電気が少し通るようになったとき、高い電圧の銅からゲートや計器の入力へ漏れる道を色で重ねます	Overlays in color the paths of leakage from high-voltage copper to gates and meter inputs when dust, moisture or salt makes the board surface slightly conductive
+ノイズの地図…	Noise map…
+漏れの地図…	Leakage map…
+# crates/app/src/board_editor/mod.rs
+基板: 「回路図から取り込み」で部品を配置します	Board: place parts with "Import from schematic"
+# crates/app/src/board_editor/netclass.rs
+基板の層の数と、材料・層の間隔 (誘電率・層の間隔・銅箔)。インピーダンスと熱の地図に使います	Number of board layers and the material and spacing (dielectric constant, layer spacing, copper). Used for impedance and the thermal map
+層ごとに入れる (発注先の積層構成)	Enter layer by layer (the fab's stackup)
+銅箔の層ごとの厚さとベタ (基準面) か、層の間の材料 (コア・プリプレグ) ごとの厚さと誘電率を、発注先の積層構成の表のとおりに入れます。内層の配線が上下のベタの真ん中にない (オフセット)、上と下で材料が違う、外層と隣のベタの間が薄い、などがインピーダンスと熱の地図に入ります。入れはじめは、その層数のよくある 1.6 mm の例です	Enter the thickness of each copper layer and whether it is a pour (reference plane), and the thickness and dielectric constant of each material (core, prepreg) between layers, as in the fab's stackup table. Then the impedance and thermal map include inner tracks that are not midway between the pours (offset), different materials above and below, a thin layer between an outer layer and the next pour, and so on. It starts with an example of a common 1.6 mm stackup with that number of layers
+# crates/app/src/board_editor/netwindow.rs
+基板に従う (入)	Follow board (on)
+基板に従う (切)	Follow board (off)
+基板全体の設定に従っています	Follows the board-wide settings
+このクラスだけ変えています	Changed for this class only
+外径 	Outer 
+目安の {} ns	estimate, {} ns
+線幅の例外	Track width exceptions
+クラスの線幅とは別の太さにしたい区間 (ピッチの細い IC のピンに入る所だけ細くする、など) を登録します。登録した区間は、上のスライダー・「細い配線を太くする」・電流とインピーダンスのチェックの対象になりません。区間は基板上の位置で決まるので、その配線を動かすと例外から外れます	Registers sections that should have a different width from the class (e.g. thinner only where entering fine-pitch IC pins). Registered sections are skipped by the slider above, "Widen thin tracks", and the current and impedance checks. Sections are fixed by position on the board, so moving the track takes it out of the exception
+選んだ配線を例外にする	Make selected tracks an exception
+電流と推奨の線幅、線幅のスライダー、例外の区間	Current and recommended width, width slider, exception sections
+この線幅の特性インピーダンスと、目標にする線幅	Characteristic impedance at this track width, and the target width
+ルール	Rules
+役割、間隔、ビア。このネットのクラスの配線ルール	Role, spacing, vias. Routing rules for this net's class
+{r:.2} mm 以上	{r:.2} mm or more
+いちばん細い配線	Thinnest track
+✖ {t:.2} mm で、足りません	✖ {t:.2} mm, too thin
+✔ {t:.2} mm で、足ります	✔ {t:.2} mm, enough
+{:.2} mm (基板全体の設定)	{:.2} mm (board-wide setting)
+このネットには、配線もクラスもまだありません。「ルール」タブの「このネット専用のクラスを作る」か、配線を引くと、スライダーが使えます	This net has no tracks or class yet. Use "Make a class for this net" in the "Rules" tab, or route a track, to use the slider
+推奨より細い	Thinner than recommended
+電流を入れると、推奨の線幅と、足りているかが出ます	Enter a current to see the recommended width and whether the track is wide enough
+細い配線を太くする	Widen thin tracks
+これから引く幅にする	Use for new tracks
+{v:.2} mm (基板全体の設定)	{v:.2} mm (board-wide setting)
+約 {z:.0} Ω (式の目安)	About {z:.0} Ω (formula estimate)
+▲ 目標から {off:.0}% ずれています	▲ {off:.0}% off the target
+✔ 目標どおり	✔ On target
+クラスの目標から 10 % 以内です	Within 10 % of the class's target
+いまは、基板全体の設定で整えます	Now shaped with the board-wide settings
+# crates/app/src/board_editor/noiseview.rs
+電源線を伝わる雑音の規格 (伝導妨害) の帯。スイッチング電源の基本波と高調波が入ります	The band of the standards for noise carried along supply wires (conducted emissions). Contains the fundamental and harmonics of switching supplies
+スイッチングの基本波の付近。低い周波数ほど磁界の雑音が近くの部品やコイルに入りやすい帯です	Around the switching fundamental. The band where magnetic noise most easily gets into nearby parts and coils
+放射の規格の低い側。スイッチの立ち上がりの速さで決まります。過渡解析の刻みを細かく (1 ns 程度) しないと出ません	The low end of the radiated emission standards. Set by how fast the switch edges are. It does not appear unless the transient time step is fine (about 1 ns)
+守るネットを選んでください (例: ADC の入力)	Choose the net to protect (e.g. an ADC input)
+許せる漏れの電流を 0 より大きい値で入れてください (例: 1p = 1 pA)	Enter an allowed leakage current greater than 0 (e.g. 1p = 1 pA)
+{} のゲート ← {}	Gate of {} ← {}
+スリット	Slit
+汚れの漏れの電流 (いちばん多い所から)・黄色い線 = 1/10	Leakage current through contamination (from the largest spot), yellow line = 1/10
+ノイズの地図 (電界)・黄色い線 = {:.0} dBµV/m	Noise map (electric field), yellow line = {:.0} dBµV/m
+ノイズの地図 (磁界)・黄色い線 = {:.0} dBµA/m	Noise map (magnetic field), yellow line = {:.0} dBµA/m
+帯	Band
+基板の面から測る高さ。近くで測るプローブを、基板の上に持つ高さです。近いほど配線 1 本ずつの形が、遠いほど電流の輪や銅の広さが効きます	Height above the board surface, like the height at which you hold a near-field probe. Closer, the shape of each track shows; farther, the size of current loops and copper areas matters
+裏面の側	Bottom side
+基板の裏面の下で計算します。ベタの層は、その向こうの配線の磁界や電界を隠します	Calculates below the bottom of the board. Copper pour layers hide the magnetic and electric fields of tracks beyond them
+届く範囲の目安	Level for reach
+黄色い線と「届く範囲」を、この強さで測ります。違う基板や配置を比べるときは、同じ値にします。切ると、いちばん強い所より 20 dB 弱い所までを範囲にします	The yellow line and "Reach" are measured at this strength. Use the same value when comparing different boards or placements. When off, the range goes down to 20 dB below the strongest spot
+左のチェックを入れると、自分で決めた強さで測れます	Tick the box on the left to measure at a strength you choose
+120 dBµV/m は 1 V/m、160 dBµV/m は 100 V/m	120 dBµV/m is 1 V/m, 160 dBµV/m is 100 V/m
+120 dBµA/m は 1 A/m	120 dBµA/m is 1 A/m
+回路図の最後の過渡解析の、後ろ半分 (立ち上がりのあと) の電流と電圧を使います。無いか回路図が変わっていれば先に実行します。過渡解析の長さは、スイッチングの周期が何十回か入るようにしてください	Uses the currents and voltages in the second half (after start-up) of the schematic's last transient analysis. If there is none or the schematic has changed, it is run first. Make the transient analysis long enough for several tens of switching periods
+基板に重ねる	Overlay on board
+強さを色で、届く範囲を黄色い線で基板に重ねます	Overlays the strength in color and the reach as a yellow line on the board
+「計算する」を押すと、回路図の過渡解析の電流から地図を作ります	Press "Calculate" to make the map from the currents of the schematic's transient analysis
+いちばん強い所: {:.0} dBµA/m ({:.1}, {:.1} mm)・{:.0} dBµA/m 以上の面積 {:.0} mm²・周波数 {} 〜 {} の {} 本・{:.0} ms	Strongest spot: {:.0} dBµA/m ({:.1}, {:.1} mm); area at {:.0} dBµA/m or more: {:.0} mm²; {} to {}, {} frequencies; {:.0} ms
+磁界を作るネット	Nets making the magnetic field
+強さ	Strength
+届く範囲	Reach
+ベタの上	Over pour
+このネットの配線から、磁界が目安の強さ以上のまま届くいちばん遠い距離	The farthest distance from this net's tracks at which the magnetic field is still at or above the reach level
+帯の中の電流の実効値 (いちばん多く流れる配線)	RMS current in the band (in the track carrying the most)
+配線の長さのうち、隣の層のベタの上を通る割合。ベタの上なら戻りの電流が真下を流れます	Share of the track length that runs over a copper pour on the next layer. Over a pour, the return current flows directly below
+いちばん強い所へ移ります	Goes to the strongest spot
+ベタの切れ目 (スリット) をまたぐ配線	Tracks crossing a gap (slit) in the pour
+戻りの電流は {:.0} mm 回り道	the return current detours {:.0} mm
+ベタが切れていて戻る道がありません	the pour is cut and there is no return path
+{} が幅 {:.1} mm の切れ目をまたぐ ({:.1}, {:.1})・{}	{} crosses a {:.1} mm wide gap ({:.1}, {:.1}): {}
+そこへ移ります	Goes there
+雑音を拾いやすいネット	Nets that pick up noise easily
+{}: {:.0} dBµA/m (いちばん強い所より {:.0} dB 弱い)	{}: {:.0} dBµA/m ({:.0} dB below the strongest spot)
+帰還 (FB)・基準 (REF)・センサーやアナログの入力のネットの上の、いちばん強い磁界。強い所を通るなら、配線を離すか、ベタの上を短く通します	The strongest magnetic field over feedback (FB), reference (REF), sensor and analog input nets. If one passes through a strong area, move the track away or run it short over a pour
+目安です: 近くの磁界だけで、コイルの漏れ磁束・ケース・ケーブルは入りません (部品の中は本体の高さの半分を通る 1 本の道で見積もります)。同じ回路で配置や配線を変えたときの比べに使います	An estimate: only the nearby magnetic field, without inductor leakage flux, the case or cables (the inside of a part is estimated as a single path at half its body height). Use it to compare placements and tracks of the same circuit
+回路図の過渡解析のネットの電圧で、電圧の変わる銅が作る電界を、基板の上の高さで計算します。銅を小さく分け、GND の銅とベタは 0 V として電荷を解くので、ベタは電界を止め、間の GND の線は盾になります。雑音を拾いやすいネット (帰還・基準・アナログ) へは、結合の容量 (pF) と入る雑音の電流も出します	Calculates, at a height above the board, the electric field made by copper whose voltage changes, using the net voltages of the schematic's transient analysis. The copper is split into small pieces and the charges are solved with GND copper and pours at 0 V, so pours stop the electric field and GND tracks in between act as shields. For nets that pick up noise easily (feedback, reference, analog), the coupling capacitance (pF) and the noise current are also given
+回路図の過渡解析の電流が、基板の配線を流れて作る磁界を、基板の上の高さで計算します。電流の輪が大きいほど、磁界は強く遠くまで届きます。隣の層のベタ (GND) は配線の真下に戻りの電流を流して輪を小さくし、ベタの切れ目 (スリット) をまたぐと戻りの電流が回り道をして輪が大きくなります	Calculates, at a height above the board, the magnetic field made by the currents of the schematic's transient analysis flowing in the board's tracks. The larger the current loop, the stronger the field and the farther it reaches. A copper pour (GND) on the next layer carries the return current directly below the track and makes the loop small; crossing a gap (slit) in the pour makes the return current detour and the loop larger
+選んだネットのまわりの基板の表面を、汚れで電気が少し通る膜として解きます。ほかのネットの銅は、回路図の過渡解析でそのネットとの電圧の差がいちばん大きいときの電圧で漏れを押し込みます。同じ電圧に駆動したガード (ドリブンガード) は差が 0 なので漏れを入れません	Solves the board surface around the chosen net as a film that conducts slightly because of contamination. Copper of other nets pushes leakage in with the voltage at the moment of its largest difference from that net in the schematic's transient analysis. A guard driven to the same voltage (driven guard) has no difference, so it adds no leakage
+回路図の「汚れの漏れの点検」で壊れたゲート・ベースのまわりの基板の表面を、汚れで電気が少し通る膜として解きます。銅は回路のいちばん高い電圧 (そのトランジスタのソース・エミッタから見て)、GND やソースなどほかのネットの銅は漏れを受け止めます (ガード)。ゲートへ入る漏れが、回路を壊す電流に届く汚れの程度を出します	Solves the board surface around the gates and bases that failed in the schematic's "Contamination leakage check" as a film that conducts slightly because of contamination. The copper is at the circuit's highest voltage (seen from that transistor's source or emitter), and copper of other nets such as GND and the source takes up the leakage (guard). Shows the level of contamination at which leakage into the gate reaches the current that breaks the circuit
+壊れたゲートから	From failed gates
+ネットと電流を指定	Choose net and current
+回路図の「汚れの漏れの点検」で壊れたゲート・ベースと、壊れる漏れの電流を使います	Uses the gates and bases that failed in the schematic's "Contamination leakage check" and the leakage currents that break them
+漏れを入れたくないネット (計器の入力・高い抵抗の節) と、許せる漏れの電流を自分で決めます。許せる電流 = 許せる読みのずれ ÷ その節のインピーダンス (1 µV ÷ 1 MΩ = 1 pA)	You choose the net to keep leakage out of (a meter input, a high-resistance node) and the allowed leakage current. Allowed current = allowed reading error ÷ impedance of the node (1 µV ÷ 1 MΩ = 1 pA)
+守るネット	Net to protect
+漏れを入れたくないネット。計器の入力・ADC の入力・高い抵抗でつながる節など	The net to keep leakage out of: a meter input, an ADC input, a node connected through high resistance, etc.
+許せる漏れ	Allowed leakage
+このネットに入ってよい漏れの電流 (A)。1p = 1 pA。許せる読みのずれ ÷ 節のインピーダンス	Leakage current (A) allowed into this net. 1p = 1 pA. Allowed reading error ÷ impedance of the node
+回路図の過渡解析 (まだなら実行します) の電圧を使います	Uses the voltages of the schematic's transient analysis (runs it if not done yet)
+回路図の最後の「汚れの漏れの点検」の答えを使います。まだなら、回路図の解析の「故障」で先に実行してください	Uses the result of the schematic's last "Contamination leakage check". If not done yet, run it first in "Faults" of the schematic's analyses
+漏れの電流の通り道を色で、いちばん多い所の 1/10 を黄色い線で基板に重ねます	Overlays the leakage paths in color on the board, with a yellow line at 1/10 of the largest spot
+「計算する」を押すと、地図を作ります	Press "Calculate" to make the map
+電流を超える表面の抵抗	Surface resistance that exceeds the current
+その汚れ	Contamination at that point
+多く漏れ込むネット	Nets leaking in most
+壊れ始める表面の抵抗	Surface resistance where it starts to fail
+高い電圧の銅からゲートへの表面の道が、ガード (GND やソースの銅) で全部さえぎられています	All surface paths from high-voltage copper to the gate are blocked by guards (GND or source copper)
+表面の抵抗がこれより下がると、{} へ {}A より多く漏れ込みます。表面の抵抗が 1Ω/□ なら {}A、きれいな基板 (1 TΩ/□) で {}A (抵抗に反比例)	Below this surface resistance, more than {@2}A leaks into {@1}. At a surface resistance of 1Ω/□ it is {@3}A, and on a clean board (1 TΩ/□) {@4}A (inversely proportional to the resistance)
+表面の抵抗がこれより下がると、ゲートへ {}A より多く漏れ込み、回路の点検で壊れた漏れに届きます。表面の抵抗が 1Ω/□ なら {}A (抵抗に反比例)	Below this surface resistance, more than {}A leaks into the gate, reaching the leakage that broke the circuit in the check. At a surface resistance of 1Ω/□ it is {}A (inversely proportional to the resistance)
+きれいでも超える	Exceeded even when clean
+{} (表面の抵抗 {}Ω/□ 程度) で、許せる漏れを超えます。{}	{} (surface resistance about {}Ω/□) exceeds the allowed leakage. {}
+新しいきれいな基板でも超えます。このネットを同じ電圧に駆動したガードの銅 (ドリブンガード) で囲む・離す・スリットを入れる・コーティングで湿気を防ぐ。部品自身の足どうし (分圧の抵抗など) の表面はガードで防げないので、大きいサイズの部品にする	Even a new, clean board exceeds it. Surround this net with guard copper driven to the same voltage (driven guard), move it away, add a slot, or keep moisture out with a coating. A guard cannot protect the surface between a part's own pins (such as a divider resistor), so use a larger part
+ガードで囲む・離す・コーティングで、汚れに強くできます	A guard, more distance or a coating makes it tougher against contamination
+{} (表面の抵抗 {}Ω/□ 程度) で壊れます。{}	{} (surface resistance about {}Ω/□) makes it fail. {}
+ふつうに起こる汚れで壊れる弱い所です。高い電圧の銅とゲートの間に GND やソースの線 (ガード) を通す、離す、スリットを入れる、ゲートを下げる抵抗を小さくする	A weak spot that fails with contamination that commonly happens. Run a GND or source track (guard) between the high-voltage copper and the gate, move them apart, add a slot, or lower the resistor that pulls the gate down
+水の膜や塩分まで汚れないと壊れません	Fails only with contamination as heavy as a water film or salt
+水の膜でも大丈夫	OK even with a water film
+{} {:.0}% (隙間 {:.1} mm)	{} {:.0}% (gap {:.1} mm)
+漏れがいちばん多く入る所へ移ります	Goes to where the most leakage enters
+基板の表と裏に銅のないゲート: {}	Gates with no copper on the top or bottom of the board: {}
+汚れの程度の目安: {} ({:.0} ms)。表面の抵抗の値は、ソルダーレジスト・フラックスの残り・ほこり・湿気・塩分で桁で変わる目安です。同じ回路で配置や配線を変えたときの比べに使います	Estimated level of contamination: {} ({:.0} ms). Surface resistance values are rough guides that change by orders of magnitude with solder mask, flux residue, dust, moisture and salt. Use them to compare placements and tracks of the same circuit
+「計算する」を押すと、回路図の過渡解析の電圧から地図を作ります	Press "Calculate" to make the map from the voltages of the schematic's transient analysis
+いちばん強い所: {:.0} dBµV/m ({:.1}, {:.1} mm)・{:.0} dBµV/m 以上の面積 {:.0} mm²・周波数 {} 〜 {} の {} 本・銅を {:.1} mm の {} 個に分けて {:.0} ms	Strongest spot: {:.0} dBµV/m ({:.1}, {:.1} mm); area at {:.0} dBµV/m or more: {:.0} mm²; {} to {}, {} frequencies; copper split into {@10} pieces of {@9} mm; {:.0} ms
+電界を作るネット	Nets making the electric field
+銅の広さ	Copper area
+このネットの銅から、電界が目安の強さ以上のまま届くいちばん遠い距離	The farthest distance from this net's copper at which the electric field is still at or above the reach level
+帯の中の電圧の実効値	RMS voltage in the band
+このネットの銅 (パッド・配線・ベタ) の広さ。表と裏の合計	Copper area of this net (pads, tracks, pours). Total of top and bottom
+雑音を拾いやすいネットへの結合	Coupling to nets that pick up noise easily
+{} → {}: {:.3} pF・雑音電流 {}A	{} → {}: {:.3} pF, noise current {}A
+いちばん多く入る所へ移ります	Goes to where the most enters
+目安です: 回路の GND を遠くの 0 V とし、基板の FR-4 は層の間の誘電率として入れています。部品の本体・ヒートシンク・ケース・ケーブルは入りません。同じ回路で配置や銅の形を変えたときの比べに使います	An estimate: the circuit's GND is taken as 0 V at a distance, and the board's FR-4 is included as the dielectric constant between layers. Part bodies, heatsinks, the case and cables are not included. Use it to compare placements and copper shapes of the same circuit
+# crates/app/src/board_editor/order.rs
+店のボタンで、その店の部品のページ (型番が分かるもの) か、検索のページ (分からないもの) が開きます。買う前に、店のページで値と大きさを確かめます	A shop button opens that shop's page for the part (if the part number is known) or a search page (if not). Before buying, check the value and size on the shop's page
+必要 {need} 個 + 予備 {extra} 個	Need {need} + {extra} spare
+発注先	Fab
+最新の仕様	Latest specifications
+発注先のページを開きます。発注の前に、必ず最新の値を確認してください	Opens the fab's page. Always check the latest values before ordering
+① チェック	① Check
+発注の前に直す所を探します	Finds what to fix before ordering
+② 出来上がり	② Finished board
+書き出すファイルを読み戻した、出来上がりの絵	A picture of the finished board, read back from the files to be exported
+③ 書き出し	③ Export
+基板の工場に渡すファイルを作って、注文の手順を見ます	Makes the files for the board factory and shows how to order
+購入リスト	Shopping list
+基板に載せる部品を買うための一覧	A list for buying the parts that go on the board
+チェックのあとで、基板が変わりました	The board has changed since the check
+✖ 直す所が {errors} 件あります	✖ Things to fix: {errors}
+▲ 発注できますが、見ておく所が {warns} 件あります	▲ You can order, but there are things to look at: {warns}
+✔ 直すところはありません。次に進めます	✔ Nothing to fix. You can go on to the next step
+直さないと発注できない所	Must be fixed before ordering
+見ておく所	Worth a look
+知っておくこと	Good to know
+問題のない所	No problems
+押すと、理由と直し方を出します	Press to see the reason and how to fix it
+チェックのあとで、基板が変わりました。「① チェック」でもう一度チェックしてください	The board has changed since the check. Check again in "① Check"
+「① チェック」の ✖ を直すと書き出せます	You can export after you fix the ✖ items in "① Check"
+{} で注文する手順	How to order from {}
+# crates/app/src/board_editor/pad_dims.rs
+穴 φ{}	Hole φ{}
+# crates/app/src/board_editor/panel.rs
+回路図のこれらの部品の形 (フットプリント) を、リード部品のものにして、取り込み直します: 抵抗は 10.16 mm 間隔、コンデンサはディスク形 (5.08 mm)、ダイオードは DO-35、LED は 5 mm、トランジスタは TO-92。部品の位置は残りますが、パッドが大きくなるので、配置と配線は直しが要ることがあります。形は、回路図で部品を選んだ「フットプリント」の欄でも 1 個ずつ変えられます	Changes these parts' footprints in the schematic to leaded ones and imports again: resistors at 10.16 mm spacing, disc capacitors (5.08 mm), DO-35 diodes, 5 mm LEDs, TO-92 transistors. Part positions are kept, but the pads get larger, so placement and tracks may need fixing. You can also change footprints one by one in the "Footprint" field after selecting a part in the schematic
+四角い面実装のパッドの角を、短い辺の 25% (大きくても 0.25 mm) の半径で丸めます (KiCad と IPC-7351 の既定)。前の版で 0.25 mm より大きく丸めたパッドも 0.25 mm に直します。細かいピッチの IC (0.5 mm 以下) や 45° に置いた部品では、四角の角どうしがいちばん近く、発注先の最小間隔を割ることがあります。丸めると角のすき間が広がり、DRC・ベタの逃げ・ガーバーもその形で作ります。穴のあるパッドの四角 (1 番ピンの印) は、四角と分かるように角を 0.1 mm だけ丸めます。「元に戻す」で戻せます	Rounds the corners of rectangular SMD pads with a radius of 25% of the short side (at most 0.25 mm) (the KiCad and IPC-7351 default). Pads rounded more than 0.25 mm by an earlier version are also set to 0.25 mm. On fine-pitch ICs (0.5 mm or less) or parts placed at 45°, the square corners are the closest points and may break the fab's minimum clearance. Rounding widens the gap at the corners, and DRC, copper pour clearances and Gerbers use that shape too. Square pads with holes (the pin 1 mark) have their corners rounded by only 0.1 mm so they still look square. Undo restores them
+沿面距離…	Creepage…
+ノイズと割れの点検…	Noise and cracking check…
+高い電圧の銅どうしが、基板の表面を伝ってどれだけ離れているかを、回路図の電圧と置き場所の汚れ (屋内・屋外) で決まる距離 (IEC 60664-1) と比べます。汚れと湿気で表面が焦げて短絡する (トラッキング) のを防ぐ点検です	Compares how far apart high-voltage copper areas are along the board surface with the distance set by the schematic's voltages and the contamination of the location (indoors, outdoors) (IEC 60664-1). This check prevents the surface from charring and shorting because of contamination and moisture (tracking)
+動くけれど、あとで困りやすい所を、基板の形だけから探します。速い信号の帰り道 (GND のビア・ベタの切れ目と端)、コネクタの保護の位置、水晶の下の配線、端やネジ穴のそばのセラミックコンデンサ (曲がって割れる)、大きいチップと重い部品 (はんだのひび)。なぜ悪いかと直し方も出ます	Finds, from the board's shape alone, places that work but tend to cause trouble later: return paths of fast signals (GND vias, gaps and edges of pours), position of connector protection, tracks under crystals, ceramic capacitors near edges and screw holes (they crack when bent), large chips and heavy parts (solder cracks). Also shows why it is bad and how to fix it
+この部品をじかにはんだ付けせず、基板にはんだ付けしたピンソケット (メスのピンヘッダ 1×{n}) 2 本に差します。部品表と買う物の表にピンソケットが入り、3D では部品がソケットの高さ ({:.1} mm) だけ上がります。あとで抜いて別の基板に使えます。基板ファイルに保存されます	Instead of soldering this part directly, plugs it into 2 pin sockets (female pin headers 1×{n}) soldered to the board. The pin sockets are added to the BOM and shopping list, and in 3D the part is raised by the socket height ({:.1} mm). You can pull it out later and use it on another board. Saved in the board file
+ピンソケットに差す	Plug into pin sockets
+{r} をピンソケットに差します	{r} plugs into pin sockets
+{r} をじかにはんだ付けします	{r} is soldered directly
+# crates/app/src/board_editor/report.rs
+層の構成と設計ルール	Layer stack and design rules
+電流と線幅	Current and track width
+要件の表と基板の照らし合わせ	Requirements table compared with the board
+基板の点検 (DRC)	Board check (DRC)
+発注前のチェック	Pre-order check
+基板の熱の地図 (目安)	Board thermal map (guide)
+外形 {:.1} × {:.1} mm、部品 {} 個	Outline {:.1} × {:.1} mm, {} parts
+裏 (裏返して見たところ)	Bottom (seen turned over)
+銅	Copper
+ (ベタの層)	 (copper pour layer)
+銅 {} 層、厚さ {} mm	{} copper layers, {} mm thick
+材料と厚さ	Material and thickness
+銅 {} 層。層ごとの厚さの表は決めていません (厚さ {} mm として計算)	{} copper layers. No table of layer thicknesses is set (calculated as {} mm thick)
+銅どうしの間隔	Copper to copper clearance
+銅から基板の端まで	Copper to board edge
+ビアの穴	Via hole
+ビアの銅の輪	Via annular ring
+設計ルール	Design rules
+ルールの下限	Rule minimum
+この基板でいちばん小さい所	Smallest on this board
+配線なし (ベタだけか、まだ)	No tracks (pour only, or not routed yet)
+電流の決まっているネットだけ。要る線幅は、銅箔 35 µm・温度上昇 10 ℃ の外層 (IPC-2221) の目安です。	Only nets with a set current. The width needed is an estimate for an outer layer with 35 µm copper and a 10 ℃ rise (IPC-2221).
+要る線幅	Width needed
+ほか {} 本	{} more
+電流の決まっている {} 本に、細すぎる配線はありません	None of the {} nets with a set current has a track that is too thin
+細すぎるネット {} 本	Nets that are too thin: {}
+調べた {} 件は、どれも守れています	All {} checked items are met
+守れていないもの {} 件	Not met: {}
+守れていないもの	Not met
+{} — 理由: {}	{} — reason: {}
+基板に無い名前 (調べていません)	Names not on the board (not checked)
+気になる所は見つかりませんでした	Nothing of concern found
+気になる所 {} 件	Points of concern: {}
+動くけれど、あとで困りやすい所です。発注は止めません。	These work, but tend to cause trouble later. They do not stop you from ordering.
+どこで	Where
+なぜ	Why
+直し方	How to fix
+止まる所はありません	Nothing stops the order
+直さないと発注できない所 {} 件、確かめる所 {} 件	Must be fixed before ordering: {}, to check: {}
+発注先は選んでいません (どこでも通りやすい値で調べています)	No fab chosen (checked with values that most fabs accept)
+発注先: {}	Fab: {}
+参考	Info
+よし	OK
+結果	Result
+違反はありません	No violations
+違反 {n} 件	Violations: {n}
+いちばん熱いのは ({:.1}, {:.1}) の {:.1} ℃ (周囲 {:.0} ℃)	The hottest spot is at ({:.1}, {:.1}): {:.1} ℃ (ambient {:.0} ℃)
+表の銅の温度。暗い色 {:.0} ℃ から明るい色 {:.0} ℃	Temperature of the top copper. Dark is {:.0} ℃, bright is {:.0} ℃
+発熱	Heat
+接合部	Junction
+いちばん熱い所 {} ℃ (周囲 {} ℃)	Hottest spot {} ℃ (ambient {} ℃)
+# crates/app/src/board_editor/thermalmap.rs
+色で見る層	Layer shown in color
+熱起電力 (µV を測る線)	Thermal EMF (lines that measure µV)
+違う金属の接点 (銅とはんだ・部品のリード) に温度差があると、1 K あたり数 µV の電圧が出ます。µV を測る回路 (ミリオームメーターの検出の線・熱電対・精密なブリッジ) では、これが信号に足されます。測る 2 本の線のネットを選ぶと、両方につながった部品ごとに、2 本の側のパッドの温度差と、出る電圧を見積もります	Where different metals meet (copper and solder, part leads), a temperature difference gives a voltage of a few µV per 1 K. In circuits that measure µV (sense lines of a milliohm meter, thermocouples, precision bridges) this adds to the signal. Choose the nets of the 2 measuring lines, and for each part connected to both, the temperature difference between its pads on the two sides and the resulting voltage are estimated
+ネットを選ぶ	Choose a net
+測る線の 1 本目のネット (例: 電流検出の抵抗の + 側の検出の線)	Net of the 1st measuring line (e.g. the sense line on the + side of a current sense resistor)
+測る線の 2 本目のネット (例: - 側の検出の線)	Net of the 2nd measuring line (e.g. the sense line on the - side)
+接点の金属の組み合わせ (ゼーベック係数)	Pair of metals at the contact (Seebeck coefficient)
+1 本目の側	Line 1 side
+2 本目の側	Line 2 side
+熱起電力	Thermal EMF
+合わせて最大 {:.2} µV (向きによっては打ち消し合います)	At most {:.2} µV in total (may cancel out depending on direction)
+部品ごとの熱起電力の大きさの和です。符号は金属と、ループを回る向きで決まるので、実際は打ち消し合って小さくなることもあります	The sum of the sizes of each part's thermal EMF. The sign depends on the metals and the direction around the loop, so in practice they may cancel and be smaller
+・減らすには: 熱い部品を、2 本の線の両方から同じ距離にするか遠ざける。検出の 2 点を同じ金属・同じ温度にする (並べて置く・同じ銅の面に)。電流の向きを反転して 2 回測り、平均する (熱起電力は向きで変わらないので消えます)	• To reduce it: keep hot parts at the same distance from both lines, or far away. Make the 2 sense points the same metal and the same temperature (side by side, on the same copper area). Reverse the current, measure twice and average (the thermal EMF does not change with the direction, so it cancels)
+# crates/app/src/board_editor/view3d/window.rs
+保存・渡す	Save / share
+いまの絵を PNG に保存する・SolidCraft で開く	Save this picture as PNG, open in SolidCraft
+出す物	Show
+調べる	Inspect
+ケース	Case
+ケースに入る高さと底面を調べます。基板の面からこの高さを超える部品は赤くなり、高さの上限が橙の枠で見えます。0 にした面は調べません。設計したケースの STEP を読んで、ぶつかる所を調べることもできます	Checks the height that fits in a case and the footprint area. Parts taller than this above the board surface turn red, and the height limit shows as an orange frame. A side set to 0 is not checked. You can also read the STEP file of a designed case and check for collisions
+高さ 表 	Height: top 
+上の「ケース」を入れると、ケースに入らない高さの部品が赤くなります	Turn on "Case" above to turn parts that do not fit in the case red
+# crates/app/src/board_editor/width.rs
+電圧降下を計算	Calculate voltage drop
+ネットに入れた電流が流れたとき、電源の入口から各ピンまでの配線 (銅箔・ビア) で何 V 下がるかを求めます (電源と GND の両方に電流を入れると、部品に届く電圧が分かります)。配線を変えたら、もう一度押してください	Finds how many volts are lost in the tracks (copper and vias) from the supply entry to each pin when the currents entered for the nets flow (enter currents for both the supply and GND to see the voltage that reaches the parts). Press it again after changing tracks
+配線か電流が変わりました。「電圧降下を計算」で更新してください	Tracks or currents changed. Press "Calculate voltage drop" to update
+電流が入っているネットがありません (「ネットの一覧」で A を入れてください)	No net has a current (enter A in "Net list")
+# crates/app/src/breadboard/build_steps.rs
+区画を 1 つずつ組み、そのたびに電源を入れて確かめます	Build one section at a time and power up to check each time
+おかしな所があっても、いま付けた区画の数個の部品を見れば済みます。電源の入口の区画から順に並べ、区画の中は背の低い部品から (コネクタ・リレーは最後) です。	If something is wrong, you only need to look at the few parts of the section you just added. Sections are listed starting from the supply entry, and within a section from the lowest parts up (connectors and relays last).
+電源を入れる前に、電源の線と GND がショートしていないことを、テスターの抵抗レンジで確かめます。電流を制限できる電源で入れます	Before powering up, check with the multimeter's resistance range that the supply line and GND are not shorted. Use a supply that can limit the current
+# crates/app/src/breadboard/mate_ui.rs
+変換基板 (パッドを指定)	Adapter board (choose pads)
+変換基板のピン数・列の間隔と、部品のピンが載るパッドの番号を指定します (例: SOT-23 を SOT-23-6 → DIP 6 の変換基板のパッド 1・3・5 に)。ピンの無いパッドは空きのピンとして穴を使います	Sets the adapter board's pin count, row spacing and the pad numbers the part's pins sit on (e.g. a SOT-23 on pads 1, 3 and 5 of a SOT-23-6 → DIP 6 adapter board). Pads with no pin still take up holes as empty pins
+ピン 	Pins 
+変換基板のピン数 (DIP 6 なら 6)	Number of pins on the adapter board (6 for DIP 6)
+ピンが 2 列 (DIP) の変換基板。外すと 1 列 (SIP)	An adapter board with 2 rows of pins (DIP). Off means 1 row (SIP)
+ 穴	 holes
+2 列の間の穴の数 (2 = 0.2 インチ幅、3 = 0.3 インチ幅)	Number of holes between the 2 rows (2 = 0.2 inch wide, 3 = 0.3 inch wide)
+パッド (例 1,3,5)	Pads (e.g. 1,3,5)
+部品のピン 1 から順に、載るパッドの番号をカンマで区切って書きます (パッドの番号は DIP と同じで、1 列目を下へ、2 列目を上へ)。空ならピン n をパッド n に	Write the pad number for each pin of the part, starting from pin 1, separated by commas (pads are numbered as on a DIP: down the 1st row, up the 2nd). If empty, pin n goes on pad n
+この指定は使えません ({}): 自動の付け方で並べます	This setting cannot be used ({}): laid out with the automatic mounting
+# crates/app/src/breadboard/sketch_ui.rs
+Pico 2 のマイコン (RP2350) の本物の命令は動かせません。circuitCad の読み方で動かします	The real machine code of the Pico 2's microcontroller (RP2350) cannot be run. It runs with circuitCad's own reading of the sketch
+# crates/app/src/breadboard/strip_view.rs
+ブレッドボードの差し替えは、元に戻せません (ストリップ基板・ユニバーサル基板は戻せます)	Moves on the breadboard cannot be undone (stripboard and perfboard can)
+ピン交換	Swap pins
+部品のピンを、同じ部品の別のピンへドラッグすると、2 本のピンのネットを入れ替えます (マイコンの GPIO どうし、ドライバのチャンネルどうしなど、配線しやすい方へ)。回路図の線の端とラベルも入れ替わります。2 本のピンに付いていた線は消えるので、つなぐ線を見て引き直します (「自動配線」でも)。基板は元に戻すで、回路図は回路図のタブの元に戻すで戻せます	Drag a part's pin to another pin of the same part to swap the nets of the 2 pins (between GPIOs of a microcontroller, channels of a driver, etc., whichever is easier to wire). The schematic's wire ends and labels are swapped too. The wires on the 2 pins are deleted, so look at the connection lines and draw them again (or use "Autoroute"). Undo restores the board; Undo in the schematic tab restores the schematic
+部品の絵を表示します。隠すと線だけが見え、線の通り道を追いやすくなります	Shows the pictures of the parts. Hide them to see only the wires, which makes their paths easier to follow
+表の被覆線	Top insulated wire
+部品の面に通す被覆線を表示します (色はネットの色)	Shows the insulated wires on the part side (in the color of their net)
+部品の面に通す、被覆の無いすずめっき線を表示します	Shows the bare tinned wires on the part side
+銅の面 (裏) のすずめっき線を表示します。表から見ているときは点線で透けて見えます	Shows the tinned wires on the copper side (bottom). Seen from the top, they show through as dotted lines
+裏の被覆線	Bottom insulated wire
+銅の面 (裏) に這わせる被覆線を表示します	Shows the insulated wires run on the copper side (bottom)
+クリックでたたみます / ひらきます。部品と線の種類ごとの目で、画面に出すかを切り替えます (基板の層のように。表と裏のどちらから見ても同じ)。隠した線は「消す」でも消えません。明るい四角が「オン」(見えている) です	Click to fold / unfold. The eye of each kind of part and wire sets whether it is shown (like the layers of a board; the same seen from the top or the bottom). Hidden wires are not deleted by "Delete" either. A bright square means on (shown)
+隠している部品や線があります。開くと、どれかが分かります	Some parts or wires are hidden. Unfold to see which
+下の部品と線を、まとめて出す / 隠す。全部が出ているときだけ明るくなります	Show / hide the parts and wires below at once. Lit only when all of them are shown
+部品のピンを、同じ部品の別のピンへドラッグすると、ネットを入れ替えます (回路図も)。2 本のピンの線は消えます / Ctrl+Z で基板を戻す	Drag a part's pin to another pin of the same part to swap the nets (in the schematic too). The wires on the 2 pins are deleted / Ctrl+Z restores the board
+裏のチップ {} を動かしました (元に戻すで戻せます)	Moved the bottom chip {} (you can undo it)
+(つながり無し)	(not connected)
+{} のピン {} と {} のネットを入れ替えました (回路図も)。2 本のピンの線は消したので、つなぐ線を見て引き直してください。基板は Ctrl+Z、回路図は回路図のタブの元に戻すで戻せます	Swapped the nets of {}'s pins {} and {} (in the schematic too). The wires on the 2 pins were deleted, so look at the connection lines and draw them again. Ctrl+Z restores the board; Undo in the schematic tab restores the schematic
+# crates/app/src/canvas_theme.rs
+置けない	Cannot place
+ドラッグ中の部品がほかの部品に重なっているとき (そこで離すと元の場所に戻ります)	When the part being dragged overlaps another part (release it there and it goes back to where it was)
+# crates/app/src/files.rs
+無題	Untitled
+プロジェクト {n} (回路図と基板をまとめて)	project {n} (schematic and board together)
+プロジェクト (回路図と基板をまとめて。保存先を選びます)	project (schematic and board together; you choose where to save)
+基板 {n} (回路図は別のファイル)	board {n} (the schematic is a separate file)
+基板だけ (.pcbjson。保存先を選びます)	board only (.pcbjson; you choose where to save)
+回路図 {n} (基板は別のファイル)	schematic {n} (the board is a separate file)
+回路図だけ (.schjson。保存先を選びます)	schematic only (.schjson; you choose where to save)
+新規にすると、いまのプロジェクトの回路図と基板は消えます (ファイルはそのまま)。	Starting new clears the schematic and board of the current project (the files stay as they are).
+(プロジェクトから離れました。プロジェクトのファイルはそのままです)	(You left the project. The project file stays as it is)
+circuitCad のファイル	circuitCad files
+プロジェクト (回路図と基板)	Project (schematic and board)
+ファイルを 1 つ開くと、いまのプロジェクトから離れます (プロジェクトのファイルはそのまま)。	Opening a single file leaves the current project (the project file stays as it is).
+# crates/app/src/main.rs
+{} を計器から読んでいます…	Reading {} from the meter…
+計器の記録	Meter log
+計器を {} 秒ごとに読んで「{}」に記録します (時間の記録の窓)	Reading the meter every {} seconds and logging it in "{}" (Time log window)
+{} を計器から読みました: {}V	Read {} from the meter: {}V
+計器から読めませんでした: {}	Could not read from the meter: {}
+画面を SVG に書き出しました: {}	Exported the screen as SVG: {}
+SVG を書けません ({}): {e}	Can't write the SVG ({}): {e}
+保存先: {target}	Saves to: {target}
+「保存」が書くファイルです。プロジェクト (.ccproj) を開いているときは、どのタブからでも回路図と基板をまとめて保存します。プロジェクトでないときは、いま見ているタブの回路図 (.schjson) か基板 (.pcbjson) を保存します	The file "Save" writes. While a project (.ccproj) is open, the schematic and board are saved together from any tab. Otherwise, the schematic (.schjson) or board (.pcbjson) of the tab you are looking at is saved
+回路図と基板を空にして、新しく始めます (いまのプロジェクトから離れます。ファイルは消えません)	Clears the schematic and board and starts new ones (leaves the current project; the files are not deleted)
+いまの回路図を空にして、新しく始めます (基板はそのまま)	Clears the current schematic and starts a new one (the board stays as it is)
+いまの基板を空にして、新しく始めます (回路図はそのまま)	Clears the current board and starts a new one (the schematic stays as it is)
+保存したファイルを開きます: プロジェクト (.ccproj、回路図と基板をまとめたもの)・回路図 (.schjson)・基板 (.pcbjson)	Opens a saved file: a project (.ccproj, schematic and board together), a schematic (.schjson) or a board (.pcbjson)
+{target} に上書き保存します。まだ保存していなければ、保存先を選びます	Saves over the file: {target}. If it has not been saved yet, you choose where to save
+{target} を、別の名前で保存します	Saves under another name: {target}
+回路図と基板をプロジェクトにまとめて保存…	Save schematic and board together as a project…
+回路図と基板を 1 つのファイル (.ccproj) にまとめて保存します。そのあとは、どのタブの「保存」(Ctrl+S) でも、まとめて保存されます	Saves the schematic and board together in one file (.ccproj). After that, "Save" (Ctrl+S) in any tab saves both together
+設計の報告書…	Design report…
+回路図・回した解析の波形と合否・部品表・基板の絵と点検を、1 つの HTML にまとめます。記録、提出、人に見せるときに。ブラウザの印刷で PDF にもできます	Puts the schematic, the waveforms and pass/fail of the analyses you ran, the BOM, and the board's pictures and checks into one HTML file. For your records, for handing in, or for showing to others. You can also make a PDF by printing from the browser
+回路図のタブで使えます	Available in the schematic tab
+レッスンを始めると、いまの回路図は閉じます。	Starting a lesson closes the current schematic.
+チャレンジを始めると、いまの回路図は閉じます。	Starting a challenge closes the current schematic.
+# crates/app/src/multiboard.rs
+つなぎ	Connections
+プロジェクトの基板と、コネクタどうしのつなぎ・信号の照合	The project's boards, the connections between connectors, and signal matching
+3D での置き方	Placement in 3D
+基板を重ねるか、ケーブルで並べて、ぶつかる所を調べます	Stack the boards or lay them side by side with cables, and check for collisions
+全体の計算	Whole system
+すべての基板をつないだ 1 つの回路を計算します	Calculates all the boards connected as one circuit
+書き出し	Export
+全体の部品表・回路図・STEP・ケーブルの図	BOM, schematic, STEP and cable drawing for the whole system
+基板どうしのつなぎがまだありません。「つなぎ」のタブでつなぎを足すと押せます	There are no board-to-board connections yet. Add one in the "Connections" tab to enable this
+新しいつなぎ	New connection
+まだつなぎがありません。「つなぎ」のタブでコネクタどうしをつなぐと、ここで置き方を選べます	No connections yet. Connect connectors in the "Connections" tab to choose the placement here
+3D で重ねるとき	When stacked in 3D
+ケーブルのとき	When using a cable
+# crates/app/src/plot.rs
+ホイール = 拡大・縮小、ドラッグ = 移動、ダブルクリック = 全体、クリック = 測定カーソル。\n押すと、操作ガイドの波形の所を開きます	Wheel = zoom, drag = move, double-click = fit all, click = measuring cursor.\nPress to open the waveform section of the operation guide
+    A〜B の平均 {}	    A–B average {}
+  熱 {}	  Heat {}
+  電荷 {}  I²t {}	  Charge {}  I²t {}
+  実効値 {}	  RMS {}
+# crates/app/src/report/mod.rs
+計算できませんでした	Could not calculate
+この結果は、いまの回路図より前のものです	This result is older than the current schematic
+合否を決められる結果は、まだありません	There are no results yet that can be judged pass or fail
+確かめた {} 項目に、不合格はありません	None of the {} items checked failed
+{} 項目に、直す所か確かめる所があります	{} items have something to fix or check
+いまの回路図より前の結果が {} 項目あります。合否には数えていません	{} items have results older than the current schematic. They are not counted in the pass/fail
+{} (前の結果)	{} (earlier result)
+{}: 限りを 100 % として {} %	{}: {} % of the limit (limit = 100 %)
+余裕の少ない所	Smallest margins
+この報告書から外した項目: {}	Items left out of this report: {}
+まだ回していない解析 (この回路に要らないものも入っています): {}	Analyses not run yet (including ones this circuit may not need): {}
+まとめ	Summary
+設計の報告書	Design report
+書き出し: {}	Exported: {}
+この回路に合う解析のうち、まだ回していないものと、回路を変える前に回したもの。解析のタブの欄に入っている値 (時間・周波数・負荷など) で回します。測るネットや部品を選ぶ解析 (ノイズ・ばらつきなど) は、一度回したものだけが出ます	Of the analyses that suit this circuit, those not run yet and those run before the circuit changed. They run with the values in the fields of the Analysis tab (time, frequency, load etc.). Analyses where you choose a net or part to measure (noise, variation etc.) appear only if you have run them once
+① 解析をそろえる	① Complete the analyses
+止める	Stop
+いまの解析をやめて、残りも回しません。終わった分の結果は残ります	Stops the current analysis and does not run the rest. Finished results are kept
+✔ この回路に合う解析は、そろっています	✔ All the analyses that suit this circuit are done
+古い	Old
+回路を変える前の結果です	This result is from before the circuit changed
+時間がかかる	Takes time
+数十秒から数分。はじめは印を外してあります	Tens of seconds to a few minutes. Unticked at first
+回す解析を 1 つ以上選んでください	Choose at least one analysis to run
+選んだ {} 件を回す	Run the {} selected
+上から順に回します。終わると、右の「入れるもの」に加わります	Runs them from the top. When done, they are added to "What to include" on the right
+② 入れるもの	② What to include
+見直す	Refresh
+窓を開いたあとに回路図や基板を直したとき、一覧と「古い結果」の印を今のものにします (解析を回したときは、ひとりでに入ります)	If you changed the schematic or board after opening the window, updates the list and the "Old result" marks (results of analyses you run are added by themselves)
+全部外す	Clear all
+全部の印を外します。少しだけ入れるときに	Clears all the ticks, for when you want to include only a few
+全部入れる	Include all
+全部に印を付けます	Ticks everything
+古い結果	Old result
+この結果のあとで回路図が変わりました。もう一度回すと新しくなります。このまま書き出すと、古いことを書き添えます	The schematic has changed since this result. Run it again to update it. If you export it as is, the report says that it is old
+回路図と解析の結果を、1 つの HTML にまとめます。	Puts the schematic and analysis results into one HTML file.
+最初に、合否・余裕の少ない所・まだ回していない解析のまとめが付きます。図も中に入っているので、1 つのファイルだけで渡せます。ブラウザで開いて、印刷から PDF にもできます。まだ回していない解析は、下でまとめて回せます	It starts with a summary of pass/fail, the smallest margins and the analyses not run yet. The pictures are inside too, so one file is all you need to hand over. You can open it in a browser and print it to PDF. Analyses not run yet can be run together below
+題名	Title
+空なら、図枠のタイトルかファイルの名前になります。版・日付・作者は「図枠」のものが入ります	If empty, the title in the title block or the file name is used. The revision, date and author come from "Title block"
+ひとこと	Comment
+何を作ったか、分かったこと、残っていること	What you made, what you learned, what is left to do
+題名の下に入る文。空でも構いません	Text that goes under the title. It may be left empty
+入れるものを 1 つ以上選んでください	Choose at least one item to include
+HTML で保存…	Save as HTML…
+保存する場所を選びます。保存したら、ブラウザで開きます	Choose where to save. It opens in the browser once saved
+{} 項目を入れます	Items to include: {}
+▲ 古い結果が {old} 項目あります	▲ Old results: {old}
+# crates/app/src/session.rs
+前回開いていたファイルが見つかりませんでした (動かしたか消した): {}	The file open last time was not found (moved or deleted): {}
+前回の続きを開きました: {} (設定の「ファイル」で切れます)	Opened where you left off: {} (turn this off under "File" in Settings)
+。見つからなかったもの: {}	. Not found: {}
+# crates/app/src/settings_window.rs
+猫	Cat
+「もう言わない」にした話を戻す ({})	Bring back "Don't say this again" topics ({})
+猫に「もう言わない」と言った話を、また言うようにします	Lets the cat talk again about topics you told it "Don't say this again"
+起動したとき	At startup
+前回開いていたファイルとタブを開き直す	Reopen the files and tab from last time
+アプリを閉じたときに開いていた回路図・基板・プロジェクトと、見ていたタブ (回路図・試作・基板・実機) とシートを、次に普通に起動したとき開き直します。ファイルを指定して起動したときは開き直しません。保存していない作業が残っていたときは、先に「復元しますか?」と聞きます	The next time you start the app normally, reopens the schematic, board and project that were open when you closed it, with the tab (Schematic, Prototype, Board, Bench) and sheet you were looking at. They are not reopened if you start the app with a file. If unsaved work was left, it first asks whether to restore it
+# crates/app/src/source_form.rs
+停電の始まり	Outage start
+停電の長さ	Outage length
+残る割合	Fraction left
+停電の始まりは 0 以上、長さは正、残る割合は 0〜1 にしてください	Make the outage start 0 or more, the length positive, and the fraction left 0 to 1
+停電・瞬停を入れる	Add a power outage or dip
+過渡解析の途中で、この電源を止めるか下げます (コンセントの瞬停・電圧の低下)。電源が戻ったときに回路がどうなるかを見ます	Stops or lowers this supply partway through the transient analysis (a brief mains outage or a voltage dip). Shows what the circuit does when the supply comes back
+始まり [s]	Start [s]
+電源が止まる (下がる) 時刻。例: 100m	Time at which the supply stops (or drops). E.g. 100m
+長さ [s]	Length [s]
+止まっている時間。例: 20m (60 Hz の 1 周期は 16.7m)	How long it stays off. E.g. 20m (one cycle at 60 Hz is 16.7m)
+0 で停電、0.7 で 7 割の電圧に下がります (瞬時電圧低下)	0 is an outage; 0.7 drops to 70% of the voltage (voltage dip)
+# crates/app/src/toolbar.rs
+実機のタブには、取り消す操作がありません (測った値は回路図の仕様の表に入ります)	The Bench tab has nothing to undo (measured values go into the schematic's Specifications table)
+保存先: {}	Saves to: {}
+このタブの並べ方・測った値は、回路図のファイルに入ります	This tab's layout and measured values are kept in the schematic file
+取り消す操作がありません	Nothing to undo
+やり直す操作がありません	Nothing to redo
+計算 ({})	Run ({})
+最後に動かした解析を、いまの回路で計算します (初めは DC 動作点)。ほかの解析は、左のパネルの「解析」のタブから選びます\nショートカット: F5	Runs the last analysis again on the current circuit (at first, the DC operating point). Choose other analyses from the "Analysis" tab in the left panel\nShortcut: F5
+{}\nショートカット: {}	{}\nShortcut: {}
+# crates/bench-io/src/lib.rs
+つなぐ先がありません。シリアルポート (例: COM5) か、LAN の計測器のアドレス (例: 192.168.1.20) を入れてください	No connection is set. Enter a serial port (e.g. COM5) or the address of an instrument on the LAN (e.g. 192.168.1.20)
+シリアルの速さ (ボーレート) が 0 です。つなぐ機器と同じ値 (Arduino の Serial.begin の値。例: 9600・115200) にしてください	The serial speed (baud rate) is 0. Set it to the same value as the connected device (the value in Arduino's Serial.begin, e.g. 9600 or 115200)
+{addr} が見つかりません ({err})。IP アドレスと、計測器の LAN の設定を確かめてください	{addr} not found ({err}). Check the IP address and the instrument's LAN settings
+{addr} が見つかりません	{addr} not found
+{addr} につながりません ({err})。計測器の電源・LAN ケーブル・IP アドレスと、計測器の設定で「LAN の SCPI (ソケット、ポート 5025)」が有効かを確かめてください	Can't connect to {addr} ({err}). Check the instrument's power, LAN cable and IP address, and that "SCPI over LAN (socket, port 5025)" is enabled in its settings
+{port} はほかのソフトが使っています ({err})。Arduino IDE のシリアルモニタ・書き込み中のツール・ほかの窓のモニタを閉じてから開いてください	{port} is in use by other software ({err}). Close the Arduino IDE's Serial Monitor, any upload tool and monitors in other windows, then open it again
+{port} が見つかりません ({err})。USB ケーブルを挿し直し、「ポート」の一覧を更新してください (データの線が無い充電用のケーブルでは出ません)	{port} not found ({err}). Unplug and replug the USB cable and refresh the "Port" list (it does not appear with a charge-only cable that has no data wires)
+{port} を開けません ({err})	Can't open {port} ({err})
+相手が接続を切りました	The other side closed the connection
+読めなくなりました ({err})。USB ケーブルが抜けたか、機器がリセットされました	Can't read any more ({err}). The USB cable was unplugged, or the device was reset
+送れませんでした ({e})	Could not send ({e})
+レンジを超えています ({line})。レンジを上げるか、測る点を確かめてください	Over range ({line}). Raise the range, or check the point you are measuring
+機器が命令を受け付けませんでした: {line}	The device did not accept the command: {line}
+ (最後の行: {l})	 (last line: {l})
+{} から {:.1} 秒、数の入った答えが来ませんでした{last}。命令 (例: MEAS:VOLT:DC?)・速さ・改行の設定を確かめてください	{}: no answer containing a number within {:.1} seconds{last}. Check the command (e.g. MEAS:VOLT:DC?), speed and line ending settings
+SCPI の DMM (DC 電圧)	SCPI DMM (DC voltage)
+SCPI の命令が通る卓上の DMM (Keysight・Rigol・Siglent・OWON など)。USB の仮想シリアルか LAN (ポート 5025) で。答えは 1 行の数 (+1.234567E+00)	A bench DMM that takes SCPI commands (Keysight, Rigol, Siglent, OWON etc.), by USB virtual serial port or LAN (port 5025). The answer is a one-line number (+1.234567E+00)
+SCPI の DMM (直流電流)	SCPI DMM (DC current)
+SCPI の DMM の直流電流のレンジ。テスト棒を電流の端子に挿し替えてから	The DC current range of an SCPI DMM. First move the test leads to the current terminals
+Ladder Lab の DMM	Ladder Lab DMM
+自作の DMM (Ladder Lab)。115200 bps。「meas 10」で 10 回の平均を読み、行の value= が値、sd= が揺れ (標準偏差)。モードは先に「mode dcv」などで	A home-made DMM (Ladder Lab). 115200 bps. "meas 10" reads the average of 10 readings; in the line, value= is the value and sd= is the scatter (standard deviation). Set the mode first, e.g. with "mode dcv"
+自分で送ってくる機器	Device that sends by itself
+命令なしで、数の入った行を送り続ける機器 (Arduino の Serial.println(値) など)。次に来た行の最後の数を読みます	A device that keeps sending lines with numbers without a command (such as Arduino's Serial.println(value)). Reads the last number in the next line that arrives
+# crates/pcb-core/src/advice/cracks.rs
+セラミックコンデンサは曲げに弱く、基板がわずかにしなるだけで中にひびが入ります。見た目では分からず、あとで湿気が入ってショートし、焼けることがあります	Ceramic capacitors are weak against bending, and even a slight bend of the board cracks them inside. The crack cannot be seen, and later moisture gets in, shorts it, and it may burn
+{} は大きいチップ部品です ({code})	{} is a large chip part ({code})
+基板は、温まるとセラミックより大きく伸びます。大きいチップほど両端のはんだに力がかかり、温度の上下をくり返すと、はんだにひびが入ります	When it warms up, a board expands more than ceramic. The larger the chip, the more force on the solder at both ends, and repeated temperature changes crack the solder
+小さいサイズを並べて使うか、端子の軟らかい品 (樹脂電極・金属の足つき) を選びます。熱くなる部品のそばを避けます	Use several smaller ones side by side, or choose a type with soft terminations (resin electrodes, metal leads). Keep it away from parts that get hot
+コンデンサ {} ({code:04}) が、ネジ穴の縁から {:.1} mm にあります	Capacitor {} ({code:04}) is {:.1} mm from the edge of a screw hole
+ネジ穴の縁から 5 mm 以上離します。ネジを締めるときと、基板をケースに押し込むときに、いちばんしなる所です	Keep it at least 5 mm from the edge of the screw hole. This is where the board bends most when you tighten the screw or push the board into the case
+コンデンサ {} ({code:04}) が、基板の端から {:.1} mm で、端に直角に向いています	Capacitor {} ({code:04}) is {:.1} mm from the board edge and at right angles to it
+部品の長いほうを基板の端と平行にするか、端から離します (V カットや手で割る基板は 5 mm 以上)。割るときの曲げの力は、端に直角の向きにかかります	Turn the part's long side parallel to the board edge, or move it away from the edge (at least 5 mm for boards that are V-cut or snapped by hand). The bending force of snapping acts at right angles to the edge
+コンデンサ {} ({code:04}) が、基板の端から {:.1} mm にあります	Capacitor {} ({code:04}) is {:.1} mm from the board edge
+基板の端から離します (V カットや手で割る基板は 5 mm 以上、削って切り出す基板は 2 mm 以上)	Move it away from the board edge (at least 5 mm for boards that are V-cut or snapped by hand, at least 2 mm for boards that are milled out)
+コンデンサ {} ({code:04}) が、コネクタ {} の足から {d:.1} mm にあります	Capacitor {} ({code:04}) is {d:.1} mm from a pin of connector {}
+コネクタから離すか、0805 以下の小さいサイズにします。抜き差しのたびに、コネクタのまわりの基板がしなります	Move it away from the connector, or use a small size of 0805 or less. The board around a connector bends every time you plug or unplug it
+、いちばん近いネジ穴まで {near:.0} mm あります	, and the nearest screw hole is {near:.0} mm away
+、基板を支えるネジ穴がありません	, and there is no screw hole to support the board
+{} は大きくて重い部品です (本体 {w:.0} × {h:.0} mm){hold}	{} is a large, heavy part (body {w:.0} × {h:.0} mm){hold}
+重い部品は、振動や落下のたびに足の根元のはんだを揺さぶり、輪の形のひび (はんだクラック) を作ります。動く機械の基板で、いちばん多い故障の 1 つです	With every vibration or drop, a heavy part shakes the solder at the base of its leads and makes ring-shaped cracks (solder cracks). This is one of the most common failures of boards in moving machines
+本体を接着剤 (シリコーン) か結束バンドで基板に留め、近くにネジ穴を置きます。穴のある足は、両面のパッドとスルーホールにすると強くなります	Fix the body to the board with adhesive (silicone) or a cable tie, and place a screw hole nearby. Leads in holes are stronger with pads on both sides and plated through-holes
+# crates/pcb-core/src/advice/emc.rs
+立ち上がりに対して長い配線	track is long for its rise time
+スイッチングするネット	switching net
+立ち上がりが速いと決めたネット	net set as having fast edges
+クロックや速い通信の名前のネット	net named like a clock or fast bus
+いちばん近い GND のビアまで {near:.1} mm	The nearest GND via is {near:.1} mm away
+GND のビアがありません	There is no GND via
+ (ほかに {} か所)	 ({} more places)
+{net} ({}) が、ビアで層を変えています。{far}{more}	{net} ({}) changes layers at a via. {far}{more}
+速い信号の帰りの電流は、配線のすぐ下のベタを流れます。信号だけが層を変えると、帰りの電流は遠くのビアまで回り道をし、その輪がアンテナになります	The return current of a fast signal flows in the copper pour right below the track. If only the signal changes layers, the return current detours to a distant via, and that loop becomes an antenna
+信号のビアのすぐ横 (3 mm 以内) に、GND のビアを 1 つ置きます	Place one GND via right beside the signal via (within 3 mm)
+{net} ({why}) の配線が、ベタの切れ目 (幅 約 {gap:.1} mm) をまたいでいます。帰りの電流の回り道は、片道でも {round:.0} mm ほど	The track of {net} ({why}) crosses a gap in the copper pour (about {gap:.1} mm wide). The return current's detour is about {round:.0} mm one way alone
+帰りの電流は、配線の真下のベタを流れます。切れ目があると、そこを大きく回り道し、その輪がノイズを出し、まわりの雑音も拾います	The return current flows in the copper pour directly below the track. At a gap it makes a big detour, and that loop gives off noise and also picks up noise from around it
+配線を切れ目の無い所に移すか、切れ目を作っている裏の配線を短くしてベタをつなぎます。基板の「ノイズの地図」で、回り道の長さを見られます	Move the track to where there is no gap, or shorten the bottom track that makes the gap so the pour is joined. The board's "Noise map" shows the length of the detour
+{net} ({}) の配線が、ベタの端から {EDGE_MM} mm 以内を {run:.0} mm 走っています	The track of {net} ({}) runs for {run:.0} mm within {EDGE_MM} mm of the edge of the copper pour
+ベタの端では、配線の電界と磁界がベタの外へ回り込み、基板の端から外に出やすくなります	At the edge of a pour, the track's electric and magnetic fields wrap around outside the pour and escape easily from the board edge
+配線をベタの内側に 1 mm 以上入れるか、ベタを広げます。基板の端に沿わせるなら、端に GND のビアを並べます	Move the track at least 1 mm inside the pour, or widen the pour. If it must follow the board edge, line the edge with GND vias
+{net}: コネクタ {} から、保護の {} ({d:.1} mm) より先に {ic} ({x:.1} mm) に着きます	{net}: from connector {}, it reaches {ic} ({x:.1} mm) before the protection part {} ({d:.1} mm)
+{net}: 保護の {} が、コネクタ {} から {d:.1} mm 離れています	{net}: the protection part {} is {d:.1} mm away from connector {}
+静電気やサージは、保護の部品に着く前に、途中の配線から基板じゅうに広がります。配線のコイル分のために、離れた保護の部品は間に合いません	Static electricity and surges spread over the board from the track before they reach the protection part. Because of the track's inductance, a protection part far away does not act in time
+保護の部品 (TVS・ESD) をコネクタのすぐ横に置き、配線は コネクタ → 保護 → IC の順に通します。GND へは太く短く	Place the protection part (TVS, ESD) right beside the connector, and route connector → protection → IC in that order. Make the path to GND wide and short
+水晶 {} の下 ({}) を、{net} の配線が通っています	A track of {net} runs under crystal {} ({})
+水晶の回路は、とても小さい電流で振動しています。下を通る信号が結合すると、周波数が揺れたり、発振が止まったりします。逆に、水晶の信号が、その配線に乗って外に出ることもあります	A crystal circuit oscillates with a very small current. If a signal passing below couples into it, the frequency wanders or the oscillation stops. The crystal's signal may also ride out on that track
+配線を水晶の外に回します。水晶の下は、GND のベタだけにします	Route the track around the crystal. Keep only a GND copper pour under it
+スイッチングのネット {net} のベタが {area:.0} mm² あります	The copper pour of switching net {net} is {area:.0} mm²
+電圧が速く上下する銅は、面積に比例して、まわりの配線や外へ電界の雑音を出します	Copper whose voltage swings fast gives off electric field noise to nearby tracks and the outside, in proportion to its area
+電流を流すのに要る幅だけにして、ベタを小さくします。放熱は、電圧の動かない GND や入力側の銅で取ります	Make the pour small, only as wide as the current needs. Spread the heat through copper whose voltage does not move, such as GND or the input side
+# crates/pcb-core/src/advice/mod.rs
+ノイズ (EMC)	Noise (EMC)
+割れとはんだのひび	Part and solder cracks
+層を変える所に GND のビアが無い	No GND via where a signal changes layers
+ベタの切れ目をまたぐ配線	Track crossing a gap in the pour
+ベタの端を走る配線	Track running along the edge of the pour
+コネクタの保護が遠い	Connector protection too far away
+水晶の下を通る配線	Track passing under a crystal
+スイッチングの銅が広い	Large switching copper area
+大きいチップ部品	Large chip part
+ネジ穴のそばのコンデンサ	Capacitor near a screw hole
+基板の端のコンデンサ	Capacitor at the board edge
+コネクタのそばのコンデンサ	Capacitor near a connector
+重い部品	Heavy part
+# crates/pcb-core/src/assembly.rs
+ピンソケット 1x{n}	Pin socket 1x{n}
+# crates/pcb-core/src/creepage.rs
+・基板の列	, board column
+汚れの程度 {}・材料 {}{printed}	pollution degree {}, material {}{printed}
+ (スリットを回り込んでも)	 (even around the slot)
+。1000 V を超える分は表の外で、比例で見ています	. Above 1000 V is outside the table and is taken in proportion
+同じ部品 {r} のパッドどうしで、部品の形で決まる隙間です。パッドの間に幅 {} mm 以上のスリットを入れるか、防湿コーティングをかけます (汚れの程度 1 として扱えます)	This gap is between pads of the same part {r}, set by the part's shape. Put a slot at least {} mm wide between the pads, or apply a moisture-proof coating (can then be treated as pollution degree 1)
+銅を離すか、間に幅 {} mm 以上のスリットを入れるか、防湿コーティングをかけます (汚れの程度 1 として扱えます)	Move the copper apart, put a slot at least {} mm wide between, or apply a moisture-proof coating (can then be treated as pollution degree 1)
+{side} {} と {} の沿面距離 {:.2} mm{round} が、{:.0} V に要る {:.2} mm ({}) より短いです{beyond}。汚れと湿気で表面を電気が伝い、焦げた道 (トラッキング) ができて短絡するおそれがあります。{fix}	{side}: the creepage distance between {} and {} is {:.2} mm{round}, but {:.0} V needs {:.2} mm ({}){beyond}. With contamination and moisture, current may run along the surface, burn a charred path (tracking) and cause a short. {fix}
+ネットの電圧がありません。回路図の過渡解析が要ります	There are no net voltages. The schematic's transient analysis is needed
+# crates/pcb-core/src/efield.rs
+電圧の波形がありません。回路図で過渡解析を実行してから計算してください	There are no voltage waveforms. Run the transient analysis in the schematic before calculating
+基板に銅がありません	The board has no copper
+銅を {n} 個に分けることになり、多すぎて計算できません	The copper would have to be split into {n} pieces, too many to calculate
+基板のネットに、帯の中で電圧の変わるものがありません (回路図と基板のネットの名前が同じか確かめてください)	No net on the board changes voltage within the band (check that the net names in the schematic and board are the same)
+銅の電荷を解けませんでした (銅の形が重なりすぎています)	Could not solve the charges on the copper (the copper shapes overlap too much)
+電圧が速く変わる銅が {copper:.0} mm² あります。熱に要る分だけの広さにし、雑音を拾いやすい線・コネクタ・ケーブルから離します。間に GND の銅を置くと電界を止められます	Copper with fast-changing voltage covers {copper:.0} mm². Keep only the area needed for heat, and keep it away from lines that pick up noise easily, connectors and cables. GND copper in between stops the electric field
+{} の電圧の変化が {:.2} pF で {} に入り、帯の雑音電流は {}A。インピーダンス 10 kΩ のネットなら {}V。間に GND の銅 (ガード) を通すか、離すか、{} の銅を小さくします	Voltage changes on {} enter through {:.2} pF into {}, and the noise current in the band is {}A. On a net with an impedance of 10 kΩ that is {}V. Run GND copper (guard) between them, move them apart, or make the copper of {} smaller
+# crates/pcb-core/src/noisemap.rs
+電流の波形がありません。回路図で過渡解析を実行してから計算してください	There are no current waveforms. Run the transient analysis in the schematic before calculating
+電流の流れる配線が見つかりません。基板の部品とネットが回路図と同じか (回路図から取り込み)、配線がつながっているか確かめてください	No tracks carrying current were found. Check that the board's parts and nets match the schematic (Import from schematic) and that the tracks are connected
+スリット (ベタの切れ目) の上を {crossings} か所で渡っています。戻りの電流が切れ目を回り道して、電流の輪が大きくなります。配線を切れ目を避けて引くか、切れ目をなくすか、渡る所にコンデンサ (つなぎ) を置きます	Crosses slits (gaps in the copper pour) at {crossings} places. The return current detours around the gap and the current loop gets larger. Route the track around the gap, remove the gap, or place a capacitor (stitching) where it crosses
+このネットのベタ	This net's pour
+{what}の {:.0}% しかほかのネットのベタ (基準面) の上を通っていません。隣の層に GND のベタを敷くと、戻りの電流が配線の真下を流れ、磁界が小さくなります	{what}: only {:.0}% runs over another net's copper pour (reference plane). With a GND pour on the next layer, the return current flows directly below the track and the magnetic field gets smaller
+電流の輪を小さくします: 入力のコンデンサ・スイッチ・ダイオードを寄せて、配線を短く太く、行きと帰りを重ねます	Make the current loop small: bring the input capacitor, switch and diode close together, keep tracks short and wide, and overlap the outgoing and return paths
+この帯 ({f_lo} 〜 {f_hi} Hz) には、過渡解析の長さと刻みで決まる周波数の点がありません (間隔 {df:.3e} Hz・上限 {:.3e} Hz)。過渡解析を長く (低い帯) か、刻みを細かく (高い帯) してください	This band ({f_lo} to {f_hi} Hz) has none of the frequency points set by the length and step of the transient analysis (spacing {df:.3e} Hz, upper limit {:.3e} Hz). Make the transient analysis longer (for a low band) or its step finer (for a high band)
+この帯に、{what}の変化がありません (直流だけか、帯の外)	{what}: no change in this band (DC only, or outside the band)
+# crates/pcb-core/src/shape_script.rs
+後ろの端がいちばん奥のパッドの中心より後ろに出る長さ (mm。パッドが本体の後ろに出ていれば負)	How far the rear end extends behind the center of the rearmost pad (mm; negative if the pads extend behind the body)
+本体の長さ (つまみの動く向き x、mm)	Body length (x, the direction the knob moves, mm)
+本体の奥行き (y、mm)	Body depth (y, mm)
+本体の高さ (基板の面から、mm)	Body height (from the board surface, mm)
+つまみの幅 (動く向き x、mm)	Knob width (x, the direction it moves, mm)
+つまみの厚さ (上向きなら y、横向きなら z、mm)	Knob thickness (y if it points up, z if sideways, mm)
+つまみの出る長さ (本体の面から、mm)	How far the knob sticks out (from the body surface, mm)
+つまみの中心の x (本体の中心から、mm。片側に寄った位置)	x of the knob center (from the body center, mm; its position when moved to one side)
+横向きのつまみの中心の高さ (基板の面から、mm)	Height of the center of a sideways knob (from the board surface, mm)
+つまみの向き (上なら 0、−y なら −2、+y なら 2)	Knob direction (0 for up, −2 for −y, 2 for +y)
+本体の中心の x (パッドの範囲の中心から、mm)	x of the body center (from the center of the pad area, mm)
+本体の中心の y (パッドの範囲の中心から、mm)	y of the body center (from the center of the pad area, mm)
+スライドスイッチ (つまみは上か横)	Slide switch (knob on top or side)
+side は 0 (上)・−2 (−y)・2 (+y) のどれかにしてください	side must be 0 (up), −2 (−y) or 2 (+y)
+寸法が合いません: つまみ (knob_x ± knob_w の半分) が本体の長さの外に出ています	Dimensions do not fit: the knob (knob_x ± half of knob_w) extends beyond the body length
+寸法が合いません: 上向きのつまみの厚さ (knob_d) は本体の奥行きより小さくしてください	Dimensions do not fit: the thickness of an upward knob (knob_d) must be smaller than the body depth
+寸法が合いません: 横向きのつまみ (knob_z ± knob_d の半分) は、基板の面から本体の上までに入れてください	Dimensions do not fit: a sideways knob (knob_z ± half of knob_d) must lie between the board surface and the top of the body
+# crates/pcb-core/src/surfleak.rs
+きれい	Clean
+新しい基板・乾いた空気	New board, dry air
+ほこり・湿気	Dust, moisture
+屋内で数年・梅雨の湿気	A few years indoors, rainy-season humidity
+汚れ・結露	Dirt, condensation
+室外機・台所・結露する所	Outdoor units, kitchens, places with condensation
+水の膜・塩分・虫	Water film, salt, insects
+海の近く・水滴・虫の死骸やふん	Near the sea, water drops, dead insects or droppings
+許せる漏れの電流を 0 より大きい値で入れてください (例: 10p)	Enter an allowed leakage current greater than 0 (e.g. 10p)
+回路図の過渡解析にネット {net} の電圧がありません	The schematic's transient analysis has no voltage for net {net}
+漏れで壊れるゲート・ベースがありません。回路図の「汚れの漏れの点検」で壊れる組が出たときに計算できます	No gate or base fails from leakage. This can be calculated when the schematic's "Contamination leakage check" finds a failing pair
+# crates/pcb-core/src/thermal_emf.rs
+銅とはんだ	Copper and solder
+銅のパッドと、はんだ (鉛フリーも鉛入りも)。ふつうの面実装の部品とリード部品の銅のリード	Copper pads and solder (lead-free or leaded). Ordinary SMD parts and the copper leads of leaded parts
+銅とコバール	Copper and Kovar
+銅と、コバール・42 アロイのリード (一部の IC の足、ガラス封止のダイオード・リードスイッチ)。銅とはんだの 10 倍以上	Copper and Kovar or Alloy 42 leads (some IC leads, glass-sealed diodes and reed switches). More than 10 times copper and solder
+銅とマンガニン	Copper and manganin
+銅と、電流検出の抵抗の抵抗体 (マンガニン)。端子の 2 か所の温度差で出ます	Copper and the element of a current sense resistor (manganin). Comes from the temperature difference between the 2 terminals
+合わせて最大 {:.2} µV	At most {:.2} µV in total
+ネット「{n}」のパッドが基板にありません。測る 2 本の線 (検出の線) のネットの名前を確かめてください	The board has no pads on net "{n}". Check the net names of the 2 measuring lines (sense lines)
+2 本の線に、違うネットを選んでください (熱起電力は、2 本の線の接点の温度差で出ます)	Choose different nets for the 2 lines (thermal EMF comes from the temperature difference between the contacts of the 2 lines)
+「{a}」と「{b}」の両方につながった部品がありません。測る 2 本の線のネットを選んでください (例: 電流検出の抵抗の両端の検出の線)	No part is connected to both "{a}" and "{b}". Choose the nets of the 2 measuring lines (e.g. the sense lines at the two ends of a current sense resistor)
+# crates/sch-core/src/child_sheet.rs
+子シートの中の部品は、さらに子シートにはできません (上のシートで使ってください)	Parts inside a child sheet cannot be made into another child sheet (use this on the parent sheet)
+シートの記号 (箱) は子シートに入れられません。箱を選ばずにやり直してください	A sheet symbol (box) cannot go into a child sheet. Try again without selecting the box
+部品を選んでから使ってください	Select parts first
+シートの記号を置けませんでした	Could not place the sheet symbol
+子シートにすると、つながりが変わってしまうので、やめました (バスや、名前の重なるラベルがあると起きます)	Making this a child sheet would change the connections, so it was cancelled (this happens with buses or labels with the same name)
+# crates/sch-core/src/contact.rs
+{}s で閉じ	closes at {}s
+、{}s で開く	, opens at {}s
+ (そのたびに {} 回ばたつく、{}s)	 (bounces {} times each, {}s)
+# crates/sch-core/src/logic_levels.rs
+{} (電源 {})	{} (supply {})
+プルアップ {} ({})	Pull-up {} ({})
+{} の中のプルアップ ({})	Pull-up inside {} ({})
+。相手のピンを出力にしない使い方なら、そのままで構いません	. If you never use the other pin as an output, you can leave it as is
+{} に、耐えられる電圧を超える信号が入ります: {} → {} まで	{} gets a signal above the voltage it can take: {} → limit {}
+{} は {} で動いていて、このピンの電圧は {} までです (データシート: {})。超えると、中の保護ダイオードを通って電源へ電流が流れ込み、熱くなったり壊れたりします。間にレベル変換を入れるか (片方向なら抵抗 2 本の分圧、I²C なら BSS138 と抵抗)、信号の側の電源・プルアップを {} に合わせましょう{maybe}	{} runs at {}, and this pin can take up to {} (datasheet: {}). Above that, current flows into the supply through the internal protection diode, and the part gets hot or fails. Put a level shifter in between (a 2-resistor divider if one-way, a BSS138 and resistors for I²C), or match the supply or pull-up on the signal side to {}{maybe}
+{} が High と読まないことがあります: {} → {} 以上が必要	{} may not read this as High: {} → needs {} or more
+{} は電源 {} で、確実に High と読む電圧 (VIH) は {} 以上です (データシート: {})。中間の電圧でも、たまたま動くことはありますが、温度や部品の差で読み違えます。{} を {} の電源で動かすか、しきい値の低い HCT の品 (VIH 2.0 V) かレベル変換を間に入れましょう	{} has a {} supply, and the voltage it surely reads as High (VIH) is {} or more (datasheet: {}). An in-between voltage may happen to work, but it is misread with changes in temperature or part variation. Run {} from a {} supply, or put an HCT part with a low threshold (VIH 2.0 V) or a level shifter in between
+I²C の線 {name} のプルアップ {} が大きすぎます: 立ち上がり 約 {:.1} µs (1 µs まで)	The pull-up {} on I²C line {name} is too large: rise time about {:.1} µs (limit 1 µs)
+I²C の線は、プルアップの抵抗が線の容量を充電して High に戻ります。100 kHz では 1 µs、400 kHz では 0.3 µs までに上がる必要があります。容量は、IC のピン 1 本 10 pF と短い配線 20 pF で 約 {:.0} pF と見積もりました (配線が長いともっと増えます)。{:.0} kΩ 以下、ふつうは 4.7kΩ か 2.2kΩ にしましょう	An I²C line goes back to High as the pull-up resistor charges the line's capacitance. It must rise within 1 µs at 100 kHz and 0.3 µs at 400 kHz. The capacitance was estimated at about {:.0} pF from 10 pF per IC pin and 20 pF for short wiring (longer wiring adds more). Use {:.0} kΩ or less, normally 4.7kΩ or 2.2kΩ
+I²C の線 {name} のプルアップが小さすぎます: 合わせて {}、Low のとき {:.1} mA	The pull-up on I²C line {name} is too small: {} combined, {:.1} mA when Low
+I²C の IC が Low に引ける電流は、規格で 3 mA (0.4 V のとき) です。それより多いと Low が下がりきらず、読み違えます。{} の電源なら、並んだ抵抗を合わせて {} 以上にしましょう。モジュールを何枚もつなぐと、中のプルアップが並列になって小さくなります	The standard lets an I²C IC pull 3 mA to Low (at 0.4 V). With more than that, Low does not go down far enough and is misread. With a {} supply, make the parallel resistors {} or more combined. When you connect several modules, their internal pull-ups are in parallel and the resistance gets smaller
+{} の出力から 約 {:.0} mA 流れます (1 本 {:.0} mA まで): {}	About {@2} mA flows from the output of {@1} (limit {@3} mA per pin): {@4}
+IC の出力ピンが流せる電流には限りがあります (データシート: {})。超えると、High の電圧が下がり、熱で傷みます。抵抗を大きくするか、トランジスタか MOSFET を間に入れて、そちらに流しましょう	The current an IC output pin can give is limited (datasheet: {}). Above that, the High voltage drops and heat damages the part. Use a larger resistor, or put a transistor or MOSFET in between to carry the current
+# crates/sch-core/src/mount.rs
+変換基板のピン数 {} が合いません (2 列なら偶数)	The adapter board's pin count {} does not fit (it must be even for 2 rows)
+変換基板のピン数 {} が部品のピン数 {leads} より少ない	The adapter board's pin count {} is less than the part's pin count {leads}
+パッドの番号が {} 個です。部品のピン 1〜{leads} の順に {leads} 個書いてください	There are {} pad numbers. Write {leads} of them, in the order of the part's pins 1 to {leads}
+パッド {p} は変換基板のパッド 1〜{} にありません	Pad {p} is not among the adapter board's pads 1 to {}
+同じパッドに 2 つのピンは載りません	Two pins cannot sit on the same pad
+{package} を {pins} ピンの SIP 変換基板{}に載せ、丸ピンの連結ソケット 1×{pins} に差す{}	Mount {package} on a {pins}-pin SIP adapter board{} and plug it into a 1×{pins} turned-pin strip socket{}
+{package} を DIP {pins} ピン ({}) の変換基板{}に載せ、丸ピンの連結ソケット 1×{} を 2 本に差す{}	Mount {package} on a DIP {pins}-pin ({}) adapter board{} and plug it into two 1×{} turned-pin strip sockets{}
+ (パッド {} は空き)	 (pads {} are empty)
+のパッド {} 	, pads {},
+# crates/sch-core/src/review.rs
+{where_} (雑音を決めるピン) にコンデンサがありません (情報)	{where_} (a pin that sets the noise) has no capacitor (info)
+このピンのコンデンサは、基準の電圧の雑音を低い周波数まで落とすためのものです。無いと、データシートの雑音の値になりません。値と種類はデータシートの推奨に (フィルムか C0G)	The capacitor on this pin filters the noise of the reference voltage down to low frequencies. Without it, you do not get the noise value in the datasheet. Use the value and type the datasheet recommends (film or C0G)
+{where_} (雑音を決めるピン) の {}{value} は {code} のセラミックです	{where_} (a pin that sets the noise): {}{value} is a {code} ceramic capacitor
+{code} などの高誘電率の積層セラミックは、基板の振動や叩いた音で電圧が出て (圧電の鳴き)、それが出力の雑音になります。DC の電圧で容量も減り、雑音を落とす周波数が上がります。ここには、フィルム (PPS・PEN) か、小さい値なら C0G を使いましょう	High-permittivity multilayer ceramics such as {code} generate a voltage from board vibration or knocks (piezoelectric effect), and it becomes noise on the output. Their capacitance also drops with DC voltage, which raises the frequency at which noise is filtered. Use film (PPS, PEN) here, or C0G for small values
+{where_} (雑音を決めるピン) の {}{value} は{kind}コンデンサです	{where_} (a pin that sets the noise): the type of capacitor {}{value} is {kind}
+電解・タンタルのコンデンサは漏れ電流が µA ほどあり、温度や時間で変わります。雑音を決めるピンは小さな電流で電圧を作るので、漏れがそのまま出力の電圧のずれと、ゆっくりした揺れになります。フィルム (PPS・PEN) か C0G を使いましょう	Electrolytic and tantalum capacitors have a leakage current of around a µA, which changes with temperature and time. A pin that sets the noise makes its voltage with a small current, so the leakage appears directly as an output voltage error and slow drift. Use film (PPS, PEN) or C0G
+{where_} (雑音を決めるピン) の {}{value} の種類が分かりません (情報)	{where_} (a pin that sets the noise): the type of {}{value} is unknown (info)
+ここには、振動で電圧が出ず (圧電の鳴きが無い)、漏れの少ないフィルム (PPS・PEN) か C0G を使います。X7R・X5R のセラミックや電解コンデンサは避けましょう。ライブラリの C0G の部品に替えると、この情報は消えます	Use film (PPS, PEN) or C0G here: they give no voltage from vibration (no piezoelectric effect) and have little leakage. Avoid X7R and X5R ceramics and electrolytic capacitors. This message goes away if you change it to a C0G part from the library
+# crates/sch-core/src/soa.rs
+SOA の線と、図の接合部の温度 (25 °C より上) が要ります	The SOA lines and the chart's junction temperature (above 25 °C) are needed
+SOA の {name} の線には、0 より大きい (電圧, 電流) の点が 2 つ以上要ります	SOA line {name} needs at least 2 (voltage, current) points greater than 0
+SOA の {name} の線は、電圧の小さい順に、電流が増えないように入れてください	Enter SOA line {name} in order of increasing voltage, with the current never rising
+SOA の線は、パルスの短い順に、DC を最後に並べてください	List the SOA lines from the shortest pulse, with DC last
+SOA の {} s の線が、短いパルスの線より上にあります	The SOA line for {} s is above the line for a shorter pulse
+# crates/sch-core/src/strip_edit.rs
+同じピンです。入れ替える相手のピンへドラッグしてください	This is the same pin. Drag to the pin you want to swap with
+{refdes} が基板にありません	{refdes} is not on the board
+{refdes} のピン {a} と {b} の両方が基板にありません	Pins {a} and {b} of {refdes} are not both on the board
+変換基板の空きのパッドは、部品のピンではないので入れ替えられません	An empty pad of the adapter board is not a pin of the part, so it cannot be swapped
+{refdes} のピン {a} と {b} は同じネット ({}) です。入れ替えても変わりません	Pins {a} and {b} of {refdes} are on the same net ({}). Swapping them changes nothing
+{refdes} が回路図にありません	{refdes} is not in the schematic
+{refdes} は子シートの写しの部品です。1 枚のシートがすべての写しを描くので、ピンは入れ替えられません	{refdes} is a part in a copy of a child sheet. One sheet draws all the copies, so its pins cannot be swapped

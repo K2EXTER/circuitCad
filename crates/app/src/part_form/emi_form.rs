@@ -384,12 +384,12 @@ impl PartForm {
                     ui.add(egui::TextEdit::singleline(v).hint_text(hint).desired_width(220.0));
                     ui.end_row();
                 };
-                text(ui, "メーカー・シリーズ", "部品の説明に入ります", &mut s.maker, "Murata");
-                text(ui, "", "シリーズの名前 (BLM18PG など)", &mut s.series, "BLM18PG");
-                text(ui, "用途", "説明に入る用途 (電源ライン用 など)", &mut s.feature, "電源ライン用");
-                text(ui, "大きさ・フットプリント名", "説明に入る大きさ (0603 (1608)) と、基板のフットプリントの名前", &mut s.size, "0603 (1608)");
-                text(ui, "", "フットプリントの名前", &mut s.footprint, "FB_0603_Murata");
-                text(ui, "製品ページ", "{part} が型番に置き換わります (部品のデータシートの欄に入ります)", &mut s.url, "https://…?partno={part}");
+                text(ui, i18n::tr("メーカー・シリーズ"), i18n::tr("部品の説明に入ります"), &mut s.maker, "Murata");
+                text(ui, "", i18n::tr("シリーズの名前 (BLM18PG など)"), &mut s.series, "BLM18PG");
+                text(ui, i18n::tr("用途"), i18n::tr("説明に入る用途 (電源ライン用 など)"), &mut s.feature, i18n::tr("電源ライン用"));
+                text(ui, i18n::tr("大きさ・フットプリント名"), i18n::tr("説明に入る大きさ (0603 (1608)) と、基板のフットプリントの名前"), &mut s.size, "0603 (1608)");
+                text(ui, "", i18n::tr("フットプリントの名前"), &mut s.footprint, "FB_0603_Murata");
+                text(ui, i18n::tr("製品ページ"), i18n::tr("{part} が型番に置き換わります (部品のデータシートの欄に入ります)"), &mut s.url, "https://…?partno={part}");
                 ui.label(i18n::tr("ランド (中心・幅・高さ) と本体 [mm]")).on_hover_text(i18n::tr("ランドの中心の位置 (部品の中心から) と大きさ、本体の長さ・幅・高さ。データシートの推奨ランドの図から"));
                 ui.horizontal(|ui| {
                     for v in [&mut s.pad.x, &mut s.pad.w, &mut s.pad.h, &mut s.body.l, &mut s.body.w, &mut s.body.h] {

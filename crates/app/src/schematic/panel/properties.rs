@@ -496,7 +496,7 @@ impl SchEditor {
             return;
         }
         let c = &self.sch.components[i];
-        let title = if c.kind.is_power_symbol() { "部品の設定".to_string() } else { format!("部品の設定: {}", c.refdes) };
+        let title = if c.kind.is_power_symbol() { i18n::tr("部品の設定").to_string() } else { i18n::trf!("部品の設定: {}", c.refdes) };
         let mut open = true;
         egui::Window::new(title)
             .id(egui::Id::new(("part_popup", serial)))

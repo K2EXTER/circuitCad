@@ -58,7 +58,7 @@ impl KicadImport {
                     continue;
                 }
                 shown += 1;
-                let label = format!("{}{} ({}ピン)", if self.added.contains(&s.name) { "✔ " } else { "" }, s.name, s.pins.len());
+                let label = i18n::trf!("{}{} ({}ピン)", if self.added.contains(&s.name) { "✔ " } else { "" }, s.name, s.pins.len());
                 if ui.selectable_label(self.sel == Some(i), label).on_hover_text(&s.description).clicked() {
                     clicked = Some(i);
                 }

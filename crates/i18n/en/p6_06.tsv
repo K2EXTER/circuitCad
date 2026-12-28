@@ -1,0 +1,957 @@
+# crates/app/src/schematic/ac.rs
+選択中… (Esc)	Picking… (Esc)
+# crates/app/src/schematic/acts.rs
+先に、子シートにする部品を選んでください	First select the parts to put in the child sheet
+など	, etc.
+{}{} の {} 個を「{}」にしました。ポート: {}。箱をダブルクリックすると中を開けます (元に戻すは Ctrl+Z)	Put {}{} ({} parts) into the child sheet "{}". Ports: {}. Double-click the box to open it (Ctrl+Z to undo)
+# crates/app/src/schematic/adc_measure_ui.rs
+ADC で何をどう測るかを、1 行ずつ書きます	One row for each thing the ADC measures, and how
+つなぎ方	Connection
+つなぐ所・条件・ADC の入力・利得・レート	Where it connects, conditions, ADC inputs, gain, rate
+表示の桁・揺れ・誤差・ADC の読み	Displayed digits, variation, error, ADC reading
+# crates/app/src/schematic/analysis_panel.rs
+基板の銅箔 (配線・ビア・ベタ) の抵抗とインダクタンスを、電源の入口から各ピンの手前に直列に入れて解析しています。インダクタンスはACや速い変化で効きます。近くを並んで走る別のネットの配線とは、磁気の結合 (相互インダクタンス) も入れてあり、行きと帰りが近いほどループのインダクタンスが小さくなります。配線を変えたら、基板の「回路図に反映」で反映し直してください。ネットの電圧は入口側の値で、部品のピンの電圧は少し低くなります	The analysis puts the resistance and inductance of the board copper (tracks, vias, copper pours) in series from the supply entry to just before each pin. Inductance matters in AC and fast changes. Magnetic coupling (mutual inductance) with tracks of other nets running alongside is included too; the closer the outgoing and return paths, the smaller the loop inductance. After changing the tracks, apply it again with the board's "Apply to schematic". Net voltages are the entry-side values; part pin voltages are a little lower
+コンデンサの電圧などを 0 の状態から始めます。電源を入れた直後の立ち上がりを見たいときに使います。値に IC= を書いたコンデンサは、その電圧から始めます	Starts with capacitor voltages and so on at 0. Use this to see the rise right after power-on. A capacitor with IC= in its value starts from that voltage
+発熱を入れる	Include heating
+トランジスタ (MOSFET・バイポーラ) が自分の損失で温まるのを、計算の途中でモデルに戻します。熱くなった MOSFET は電流が減り、エミッタ抵抗のないバイポーラは電流が増えます (熱暴走の始まり)。接合部の温度は波形の一覧の T(Q1) に °C で出ます。熱の伝わり方はデータシートの過渡熱抵抗、無ければ形の目安。27 °C から始めます	While it calculates, the heating of the transistors (MOSFET, bipolar) by their own loss is fed back into the models. A hot MOSFET carries less current; a bipolar without an emitter resistor carries more (the start of thermal runaway). The junction temperature appears in the waveform list as T(Q1), in °C. Heat flow uses the datasheet's transient thermal impedance, or a typical value for the package if there is none. It starts from 27 °C
+ノイズを測るノードの名前。「A,B」と書くと A と B の電位差を測ります。\n名前が分からないときは下の「回路図で選ぶ」を使うと、クリックするだけで入力できます	Name of the node where noise is measured. Write "A,B" to measure the potential difference between A and B.\nIf you don't know the name, use "Pick in schematic" below to fill it in with a click
+# crates/app/src/schematic/antires_ui.rs
+目標のインピーダンスを、0 より大きい数 (Ω) で入れてください (例: 0.5)	Enter the target impedance as a number greater than 0 (Ω) (e.g. 0.5)
+バイパスコンデンサの反共振: {} 本のネットとも、目標の下です	Bypass capacitor anti-resonance: all {} nets are below the target
+バイパスコンデンサの反共振: {} 本のネットのうち {n} 本に、目標を超える山があります	Bypass capacitor anti-resonance: of {} nets, {n} have a peak above the target
+反共振の点検ができませんでした: {e}	The anti-resonance check could not be done: {e}
+電源のインピーダンスをこれより下に保ちます。目安は「許せる電圧の揺れ ÷ 電流の変化」。3.3V の 5% (0.165V) で電流が 0.3A 変わるなら 約 0.5Ω です	The supply impedance is kept below this. A rough guide is "allowed voltage swing ÷ current change". If 5% of 3.3V (0.165V) is allowed and the current changes by 0.3A, it is about 0.5Ω
+GND との間に値の違うコンデンサが 2 個以上あるネットを全部調べ、並べたときのインピーダンスの山を探します。目標を超えた山には、直し方を計算して効く順に並べます	Checks every net that has 2 or more capacitors of different values to GND, and looks for impedance peaks when they are in parallel. For a peak above the target, it calculates fixes and lists them with the most effective first
+コンデンサは、ある周波数から上ではコイルとして働きます (ESL と配線の分)。10µF がもうコイルになり、100nF がまだコンデンサの間の周波数で、2 つは並列に共振して、インピーダンスが 1 個のときより高くなります。これが反共振です。山は、損失 (ESR) が小さいほど、値が離れているほど高くなります。同じ値を何個も並べると起きません。ネットの名前を押すと、グラフを出します	Above a certain frequency a capacitor acts as an inductor (its ESL plus the tracks). At frequencies where the 10µF is already an inductor and the 100nF is still a capacitor, the two resonate in parallel and the impedance becomes higher than with just one. This is anti-resonance. The lower the loss (ESR) and the further apart the values, the higher the peak. It does not happen with several capacitors of the same value. Click a net name to show its graph
+コンデンサが並んだネット。押すとグラフに出します	Nets with capacitors in parallel. Click to show the graph
+インピーダンスの山の高さ。目標を超えたものは ⚠	Height of the impedance peak. ⚠ marks those above the target
+山の周波数	Peak frequency
+共振の鋭さ。大きいほど損失が足りません	Sharpness of the resonance. A large value means too little loss
+作っている 2 個	The 2 that cause it
+コイルとして働いている部品 と、コンデンサとして働いている部品	The part acting as an inductor, and the part acting as a capacitor
+山は {}	peak {}
+山なし	no peak
+{} のコンデンサのインピーダンス	Impedance of the capacitors on {}
+縦は 1Ω を 0 dB とした大きさ。−20 dB が 0.1Ω、+20 dB が 10Ω です	The vertical axis is the magnitude with 1Ω as 0 dB. −20 dB is 0.1Ω, +20 dB is 10Ω
+反共振の表示	Anti-resonance view
+0 dB = 1Ω。白 = いまの回路 / 灰色 = 目標 / 色 = 直し方 (左の一覧の ■ と同じ色)	0 dB = 1Ω. White = current circuit / gray = target / colors = fixes (same color as the ■ in the list on the left)
+いまの回路	Current circuit
+# crates/app/src/schematic/batch.rs
+ばらつき	Variation
+解析を {} 件回しました	Ran {} analyses
+# crates/app/src/schematic/bench_cond.rs
+{r} に {}	{r}: {}
+部品 {n} 個	{n} parts
+実測の条件で計算中 ({})	Calculating with measured conditions ({})
+回路図の値ではなく、「スペック」の「実測の条件」に入れた部屋の温度・発生器の出力抵抗・部品の実測値で計算しています。回路図の値は変わっていません	The calculation uses the room temperature, generator output resistance and measured part values entered in "Measured conditions" under "Spec", not the schematic values. The schematic values have not changed
+回路図の値での計算に戻します。入れた値は残ります	Goes back to calculating with the schematic values. What you entered is kept
+先に下の「実測の条件」に、部屋の温度か、測った部品の値を入れてください	First enter the room temperature or a measured part value in "Measured conditions" below
+実測の条件で計算する	Use measured conditions
+組んだ基板の値と比べるとき、シミュレーションの側を実物の条件に合わせます。部屋の温度・発生器の出力抵抗・部品を測った値を、全部の解析に入れます。回路図の値は変わりません	To compare with the board you built, this matches the simulation to the real conditions. The room temperature, the generator's output resistance and the measured part values go into every analysis. The schematic values do not change
+実測とのずれには、部品の値や部屋の温度で説明できる分があります。たとえばダイオードの電圧は 10 ℃ 低いと約 20 mV 高くなり、発生器の 50 Ω は、1 kΩ のフィルタの立ち上がりを数 % 遅くします。それを入れてもまだ残る差が、モデルや測り方の差です。DC・過渡・AC・ノイズ・ばらつきなどに効きます。故障の練習とパラメータスイープは、回路図の値のままです	Part of the difference from a measurement can be explained by part values and room temperature. For example, a diode voltage is about 20 mV higher when it is 10 ℃ colder, and a generator's 50 Ω slows the rise of a 1 kΩ filter by a few %. The difference still left after including these comes from the model or the way of measuring. It applies to DC, transient, AC, noise, variation and so on. Fault practice and the parameter sweep keep the schematic values
+実測の条件を入れました。解析をやり直すと、結果に入ります	Measured conditions are on. Run the analyses again to include them in the results
+回路図の値に戻しました。解析をやり直すと、結果に入ります	Back to the schematic values. Run the analyses again to include them in the results
+実測の条件	Measured conditions
+部屋の温度	Room temperature
+測ったときの部屋の温度。空欄なら「回路の温度」(標準 27 ℃) のままです	Room temperature when you measured. If empty, "Circuit temperature" (27 ℃ by default) is used
+発生器や電源の中の抵抗。信号発生器はほとんどが 50 Ω です。安定化電源は空欄 (0 Ω) のままで構いません	Resistance inside the generator or supply. Most signal generators are 50 Ω. For a regulated supply you can leave it empty (0 Ω)
+この電源の出力抵抗 (Ω)。信号発生器なら 50	Output resistance of this source (Ω). 50 for a signal generator
+基板に付ける前にテスタで測った値 (9.97k、101n のように)。空欄なら回路図の値です	Value measured with a multimeter before mounting on the board (such as 9.97k or 101n). If empty, the schematic value is used
+測った値を並べて、まとめて入れます。表計算の「部品番号・値」の 2 列を貼り付けてもかまいません	List measured values and enter them all at once. You can also paste two columns, "refdes, value", from a spreadsheet
+まとめて入れる	Enter all
+左に並べた値を、上の表に入れます	Puts the values listed on the left into the table above
+回路図にない部品か、値を測れない種類です: {}	Not in the schematic, or a kind whose value cannot be measured: {}
+# crates/app/src/schematic/crossref.rs
+同じネットが続くシート: {}。クリックでそのシートを開きます	Sheets where the same net continues: {}. Click to open that sheet
+# crates/app/src/schematic/draw.rs
+雑音を見たい電源の線 (負荷のネット) をクリック (Esc: 中止)	Click the supply line (load net) whose noise you want to see (Esc: cancel)
+# crates/app/src/schematic/fault.rs
+白い線 = 正常な回路 / 色つきの線 = 部品を壊した回路	White line = normal circuit / colored lines = circuit with a broken part
+# crates/app/src/schematic/filter_res_ui.rs
+フィルタの共振の点検: {} 個とも山は抑えられています	Filter resonance check: the peaks of all {} filters are under control
+フィルタの共振の点検: {} 個のうち {ringing} 個に直す所があります	Filter resonance check: of {} filters, {ringing} need fixing
+フィルタの共振の点検ができませんでした: {e}	The filter resonance check could not be done: {e}
+電源の線のコイル・フェライトビーズと、その先のコンデンサ (LC のフィルタ) を探し、共振で雑音を持ち上げる山の高さ・周波数・Q を出します。抑えるダンピングを 2 通り回路で試し、DC-DC の入力のフィルタなら Middlebrook の条件も見ます。DC-DC があれば、先に過渡解析を実行します	Finds inductors and ferrite beads in the supply lines and the capacitors after them (LC filters), and gives the height, frequency and Q of the peak where resonance raises the noise. It tries 2 kinds of damping in the circuit, and for the input filter of a DC-DC it also checks the Middlebrook condition. If there is a DC-DC, transient analysis is run first
+ダンピングの値は回路で試した結果です。電解コンデンサは ESR が案の値に近いもの (データシートの 100 kHz の ESR) を選びます。山の高さは部品の損失 (DCR・ESR) で決まるので、値に書いておくと実物に近くなります。フィルタの名前を押すと、伝達のグラフを出します	The damping values are results tried in the circuit. Choose an electrolytic capacitor whose ESR (the 100 kHz ESR in the datasheet) is close to the suggested value. The peak height depends on the losses of the parts (DCR, ESR), so writing them in the values brings it closer to the real circuit. Click a filter name to show its transfer graph
+コイル・ビーズと、その先から GND へのコンデンサ。押すとグラフに出します	An inductor or bead, and the capacitor from there to GND. Click to show the graph
+入力から出力への伝達がいちばん大きい周波数 f0	Frequency f0 where the transfer from input to output is largest
+f0 で、低い周波数より何 dB 大きく出すか。2 dB 以上は ⚠	How many dB larger the output is at f0 than at low frequencies. ⚠ at 2 dB or more
+共振の鋭さ。山の高さの倍率とほぼ同じ	Sharpness of the resonance. About the same as the gain at the peak
+√(L/C)。ダンピングの抵抗はこれを基準に決めます	√(L/C). The damping resistance is chosen based on this
+出力 Z の山	Output Z peak
+電源を切ってフィルタの出力から見たインピーダンスの山 (≈ Q·Z0)。DC-DC の入力の負性抵抗と比べる値	Peak of the impedance seen from the filter output with the supply off (≈ Q·Z0). Compared with the negative resistance of the DC-DC input
+DC-DC の入力のフィルタのとき: 負性抵抗 Vin²/Pin がフィルタの出力インピーダンスの山より何 dB 大きいか。10 dB 以上ほしい	For the input filter of a DC-DC: how many dB larger the negative resistance Vin²/Pin is than the peak of the filter's output impedance. You want 10 dB or more
+フィルタの伝達: {} ({} → {})	Filter transfer: {} ({} → {})
+0 dB = 入ったのと同じ大きさで出る。0 dB より上の山は、その周波数の雑音を大きくしています	0 dB = comes out the same size as it went in. A peak above 0 dB makes the noise at that frequency larger
+フィルタの伝達の表示	Filter transfer view
+白 = いまの回路 / 色 = ダンピングを足したとき	White = current circuit / color = with damping added
+# crates/app/src/schematic/firmware_ui.rs
+書き込むシリアルポート (Windows は COM3 など)。▼ で、いまつながっているポートから選べます	Serial port to upload through (COM3 etc. on Windows). Use ▼ to choose from the ports connected now
+シリアルモニタ	Serial Monitor
+書き込んだボードの Serial.print の出力を見ます (上のポートにつなぎます)。書き込むあいだはポートを空け、終わったらつなぎ直します	Shows the Serial.print output of the board you uploaded to (connects to the port above). The port is released during an upload and reconnected afterwards
+# crates/app/src/schematic/fra_ui.rs
+信号を入れる抵抗が見つかりません。「切る部品」に、出力から帰還の点 (FB) へ行く抵抗 (分圧の上側) を入れてください	Can't find the resistor for injecting the signal. In "Part to break", enter the resistor that goes from the output to the feedback point (FB) (the upper divider resistor)
+下の周波数を、0 より大きい数で入れてください (例: 1k)	Enter the lower frequency as a number greater than 0 (e.g. 1k)
+スイッチングしたままのループゲイン	Loop gain while switching
+{} のスイッチングのまま	Switching at {}
+スイッチングしない回路	Non-switching circuit
+{how}、{} の {} 側に {} (実効値) の信号を入れて測りました	{how}: measured at {}, on its {} side, by injecting a signal of {} (RMS)
+DC-DC (スイッチング電源) は、止まった点のまわりの小信号の解析 (AC) では、ループを測れません。これを入れると、電源を実際に動かしたまま、帰還の線に小さい信号を入れて、周波数ごとのゲインと位相を測ります (実機の周波数特性分析器と同じ測り方)。DC-DC の部品がある回路では、はじめから入っています	The loop of a DC-DC (switching supply) cannot be measured with a small-signal analysis around a fixed point (AC). With this on, the supply is actually kept running while a small signal is injected into the feedback line, and gain and phase are measured at each frequency (the same way as a real frequency response analyzer). It is on from the start for circuits with a DC-DC part
+スイッチングしたまま測る	Measure while switching
+過渡解析の刻みの上限 (秒)。スイッチングの 1 周期の 1/50 くらい。「電源の効率と損失」の刻みと同じ欄です	Upper limit of the transient step (s). About 1/50 of one switching period. This is the same field as the step in "Supply efficiency and loss"
+下の周波数	Lower frequency
+測るいちばん低い周波数。空欄なら、スイッチングの周波数の 1/200。下げるほど、計算が長くなります。上は、スイッチングの周波数の 0.45 倍までです	Lowest frequency to measure. If empty, 1/200 of the switching frequency. The lower it is, the longer the calculation. The upper end is 0.45 times the switching frequency
+# crates/app/src/schematic/hint.rs
+雑音を見たい電源の線 (LDO の出力など) をクリックします。そこから電源までの鎖で予算を出します。Esc で中止	Click the supply line whose noise you want to see (such as an LDO output). The budget is made for the chain from there to the supply. Esc to cancel
+電圧が想定と違う所から疑ってみましょう。次は過渡解析 (波形)・AC解析 (周波数特性)・ノイズ解析を試せます。回路が完成したら「基板」タブへ	Start by suspecting places where the voltage differs from what you expected. Next you can try transient analysis (waveforms), AC analysis (frequency response) and noise analysis. When the circuit is done, go to the "Board" tab
+# crates/app/src/schematic/inrush.rs
+{} ({}V): ピーク {}A	{} ({}V): peak {}A
+波形と表を下の窓で見る	See the waveform and table in the window below
+電流の波形と、部品ごとのピーク・定格の表を、回路図の下の波形の窓に出します	Shows the current waveform and a table of each part's peak and rating in the waveform window below the schematic
+電流の波形と表は、下の波形の窓にあります	The current waveform and table are in the waveform window below
+突入電流: 電源を入れた瞬間の電流	Inrush current: current the moment power is turned on
+突入電流の表示	Inrush current view
+白い線 = 電源から流れる電流 / 色の線 = 部品のピンの電流 / 同じ色の薄い横の線 = その部品の定格	White line = current from the supply / colored lines = part pin currents / thin horizontal line of the same color = that part's rating
+{} ({}V): ピーク {} ({}s)	{} ({}V): peak {} ({}s)
+グラフの線の色	Line color in the graph
+部品のデータの電流の定格。無ければ —	Current rating in the part data. — if there is none
+{} の定格	{} rating
+# crates/app/src/schematic/interact.rs
+部品が重なる所では離せないので、元の場所に戻しました	Parts can't be dropped where they overlap, so they went back to where they were
+# crates/app/src/schematic/kicad_import.rs
+検索 (例: LM358、OPAMP)	Search (e.g. LM358, OPAMP)
+合う部品がありません	No matching part
+← 取り込む部品を、一覧から1つ選んでください	← Choose one part to import from the list
+{} ピン	{} pins
+フットプリントだけから作ります。ピンの名前は番号のままです	Made from the footprint only. Pin names stay as numbers
+追加したあと、ライブラリ部品の「編集…」でピンに名前を付けてください。同じ名前にしたピン (USB-C の 4 つの GND など) は、ピンの表の「同じ名前をまとめる」で 1 本にできます。	After adding it, name the pins with "Edit…" on the library part. Pins given the same name (such as the 4 GND pins of USB-C) can be made into one with "Merge same names" in the pin table.
+パッド (仮)	Pads (temporary)
+KiCad の絵のまま	Keep KiCad's drawing
+ピンの位置も KiCad と同じです。あとで部品の「編集…」の「③ ピン」で絵を直せます	Pin positions are also the same as in KiCad. You can fix the drawing later in "③ Pins" of the part's "Edit…"
+KiCad の絵は合わせられないので、箱で描きます	KiCad's drawing can't be matched, so it is drawn as a box
+このソフトのピンは箱の辺に 2 目盛り (2.54 mm) おきに並びます。KiCad の記号のピンが 2.54 mm の格子から外れている・同じ辺で出っ張りが違う・ユニットが複数ある、などのときは合わせられません	In this app, pins sit every 2 grid steps (2.54 mm) along the sides of the box. It can't be matched when, for example, the pins of the KiCad symbol are off the 2.54 mm grid, stick out by different lengths on the same side, or the symbol has several units
+この組み合わせでは部品を作れません。上の赤い行を見てください	A part can't be made from this combination. See the red line above
+3D の形	3D shape
+この zip には入っていません	Not in this zip
+ダウンロードのとき STEP も選ぶと、3D の形まで取り込めます。Ultra Librarian や SnapEDA は、ダウンロードの画面で 3D モデルにチェックを入れたときだけ STEP を zip に入れます	If you also choose STEP when downloading, the 3D shape is imported too. Ultra Librarian and SnapEDA put the STEP in the zip only when you check the 3D model on the download screen
+未選択	Not selected
+仮のパッド (2.54mm の1列) になります。基板に使うなら、フットプリントを選んでください	It will get temporary pads (one 2.54mm row). To use it on a board, choose a footprint
+ファイルを選ぶ…	Choose file…
+KiCad の指定: {}	Specified by KiCad: {}
+KiCad のライブラリ (.kicad_sym / .lib)、フットプリント (.kicad_mod) か、メーカーの zip	KiCad library (.kicad_sym / .lib), footprint (.kicad_mod) or a manufacturer's zip
+ピン配置とフットプリントのパッドを取り込みます (zip なら、中の 3D モデルも)。記号の絵も、ピンの並びを合わせられれば取り込みます。シミュレーションモデルは取り込みません。	Imports the pinout and the footprint pads (and the 3D model inside, for a zip). The symbol drawing is imported too if the pin layout can be matched. Simulation models are not imported.
+# crates/app/src/schematic/leakage_ui.rs
+回路図の「汚れの漏れの点検」がまだです。回路図の解析の「故障」から先に実行してください	The schematic's "Contamination leakage check" has not been run yet. Run it first from "Faults" in the schematic analyses
+計算する時間を 0 より大きい数 (秒) で入れてください (例: 100m)	Enter the time to calculate as a number greater than 0 (seconds) (e.g. 100m)
+汚れの漏れの点検	Contamination leakage check
+汚れの漏れ: 一番弱いのは {} → {} ({} 以下で壊れます)	Contamination leakage: the weakest is {} → {} (breaks at {} or less)
+汚れの漏れ: 1kΩ の漏れでも壊れる所はありません	Contamination leakage: nothing breaks even with a 1kΩ leak
+汚れの漏れの点検ができませんでした: {e}	The contamination leakage check could not be done: {e}
+計算する時間	Time to calculate
+1 回の過渡解析の長さ (秒)。電源を入れてから、ふだんの切り替え (上下のトランジスタを順に入れる) が一通り入る長さにします。1 か所につき 4〜5 回計算します	Length of one transient analysis (s). Make it long enough to cover power-on and one full round of normal switching (turning the high-side and low-side transistors on in turn). Each place is calculated 4 to 5 times
+漏れの弱い所を探す	Find places weak to leakage
+高い電圧のネットと、トランジスタのゲート・ベースの間に、汚れの漏れの抵抗 (10MΩ〜1kΩ) を入れて過渡解析し、部品が壊れ始める抵抗を探します。値が大きいほど、少しの汚れで壊れる弱い所です	Puts a contamination leakage resistance (10MΩ to 1kΩ) between high-voltage nets and transistor gates or bases, runs transient analysis, and finds the resistance where a part starts to break. The larger the value, the weaker the place: a little contamination breaks it
+漏れがなくても {} 件の指摘があります (数えていません)	There are {} findings even without leakage (not counted)
+基板で確かめる	Check on the board
+基板の表面を汚れの膜として解き、高い電圧の銅から壊れるゲートへ表面を伝って入る漏れを、どこまで汚れると壊れるかで出します (基板のタブの「漏れの地図」)。ガードの線や離し方の効きが見えます	Solves the board surface as a film of contamination and shows how dirty it must get for the leakage across the surface, from high-voltage copper to a weak gate, to break something ("Leakage map" on the board tab). You can see the effect of guard tracks and spacing
+どこから → どこへ	From → to
+壊れ始める漏れ	Leakage where it starts to break
+壊れる部品	Part that breaks
+この抵抗の漏れで約 {}A 流れ込みます。きれいな基板の表面は 1000MΩ 以上ですが、ほこり・塩分・虫・湿気で MΩ から kΩ まで下がります。{}\n\n{}	With this leakage resistance about {}A flows in. A clean board surface is 1000MΩ or more, but dust, salt, insects and humidity bring it down from MΩ to kΩ. {}\n\n{}
+1MΩ 前後で壊れるのは、湿った汚れで起こりうる弱い所です。ゲートを下げる抵抗を小さくする、パターンを離す・スリットを入れる、防湿のコーティングで強くなります	Breaking at around 1MΩ is a weakness that damp contamination can really trigger. Make it stronger by lowering the gate pull-down resistor, moving tracks apart or adding a slit, or using a conformal coating
+かなり汚れないと届きません	It takes heavy contamination to get this low
+1kΩ でも壊れない	Does not break even at 1kΩ
+# crates/app/src/schematic/lib_sync.rs
+置いたあとで、ライブラリの部品が変わりました	The library part changed after this was placed
+新しくすると、部品の場所・向き・部品番号・値はそのままで、モデル・定格・店の型番などがライブラリの今のものになります (元に戻すで戻せます)。ピンの並びが違う部品は、配線が外れないよう、ピンだけ前のままにします	Updating keeps the position, orientation, refdes and value, and takes the model, ratings, shop part numbers and so on from the current library (Undo reverts it). For parts whose pin order differs, the pins stay as before so wires do not come off
+回路図のこの部品を見せます	Shows this part on the schematic
+ピンは前のまま	Pins stay as before
+ライブラリの部品はピンの並びが変わっています。配線が外れないよう、ピンはいまのままにします。新しいピンにするには、部品を消して置き直してください	The pin order of the library part has changed. The pins stay as they are now so that wires do not come off. To get the new pins, delete the part and place it again
+。{} は新しい記号の形だとピンが線から外れるので、記号の形は前のままにしました	. With the new symbol shape the pins of {} would come off the wires, so the symbol shape was left as before
+。{} は新しくするとピンが線から外れるので、前のままです (置き直してください)	. Updating {} would take its pins off the wires, so it was left as before (place it again)
+# crates/app/src/schematic/misuse_ui.rs
+試す誤りがありません。電源 (− が GND の直流の電圧源) か、コネクタ (J・P・CN の部品かピンヘッダ) につながった線が要ります	There are no mistakes to try. You need a supply (a DC voltage source with − at GND) or a wire going to a connector (a J, P or CN part, or a pin header)
+使う人の誤り	User mistakes
+使う人の誤り: {} 件とも安全です	User mistakes: all {} are safe
+使う人の誤り: {} 件のうち {bad} 件で部品が危ない	User mistakes: of {}, {bad} put parts at risk
+使う人の誤りを試せませんでした: {e}	Could not try the user mistakes: {e}
+試す誤りがありません。電源 (− が GND の直流の電圧源) か、コネクタ (J・P・CN の部品かピンヘッダ) につながった線があると、逆につなぐ・高すぎる電源・ショートを試せます	There are no mistakes to try. With a supply (a DC voltage source with − at GND) or a wire going to a connector (a J, P or CN part, or a pin header), you can try reverse connection, too high a supply, and shorts
+電源の + と − を逆につないだとき。電池の向きの間違い・センタープラスとマイナスの AC アダプタの取り違えで起きます	When the supply's + and − are connected the wrong way round. It happens when a battery is put in backwards, or a center-positive and a center-negative AC adapter are mixed up
+決めた電圧より高い電源をつないだとき。5V の回路に 9V・12V の AC アダプタをつなぐ間違いです。電圧は下の欄で変えられます	When a supply higher than the intended voltage is connected, such as plugging a 9V or 12V AC adapter into a 5V circuit. The voltage can be changed in the field below
+コネクタに出る線を GND にショートしたとき (0.01 Ω)。ケーブルの差し間違い・ドライバーで触った・つないだ先の故障で起きます	When a wire going to a connector is shorted to GND (0.01 Ω). It happens with a wrongly plugged cable, a slip of a screwdriver, or a fault in what is connected
+高すぎる電源	Supply too high
+試す電圧 (V)。空欄なら、いまの電圧の次によく使う電圧 (3.3 → 5 → 9 → 12 → 15 → 24 V)	Voltage to try (V). If empty, the next common voltage above the current one (3.3 → 5 → 9 → 12 → 15 → 24 V)
+誤りを入れて、部品が無事か見る	Make the mistakes and see if the parts survive
+印を付けた誤りを 1 つずつ回路に入れて DC 動作点を解き、正しい回路のときには無かった定格の超え (電圧・電流・電力、IC の電源ピンの最大電圧と逆電圧) を探します。ヒューズがある回路は、電源を入れてから 1 秒の過渡解析で切れるかも見て、切れたあとの状態で確かめます	Puts each checked mistake into the circuit one at a time, solves the DC operating point, and looks for parts over their ratings that were fine in the correct circuit (voltage, current, power, and the max and reverse voltage of IC supply pins). If the circuit has a fuse, it also runs 1 second of transient analysis from power-on to see whether the fuse blows, and checks the state after it blows
+# crates/app/src/schematic/noise.rs
+ノイズ解析 (熱雑音・ショット雑音・1/f 雑音)	Noise analysis (thermal noise, shot noise, 1/f noise)
+データシートの「0.1 Hz〜10 Hz の雑音」と同じ測り方: この帯の実効値の 6.6 倍 (雑音がこの幅に収まっている時間が 99.9 %)。低ノイズの電源・電圧基準で効く、1/f 雑音の大きさです	Measured the same way as the "0.1 Hz to 10 Hz noise" in datasheets: 6.6 times the RMS value in this band (the noise stays within this width 99.9 % of the time). It is the size of the 1/f noise, which matters for low-noise supplies and voltage references
+0.1〜10 Hz の雑音も出す	Also show 0.1 to 10 Hz noise
+開始の周波数を 0.1 Hz にして計算し直します。データシートの「0.1 Hz〜10 Hz の雑音 (µVp-p)」と比べられます	Recalculates with a start frequency of 0.1 Hz. You can compare it with the "0.1 Hz to 10 Hz noise (µVp-p)" in the datasheet
+1/f 雑音	1/f noise
+# crates/app/src/schematic/panel/mod.rs
+値を自動で合わせる (目標から部品の値)	Fit values automatically (part values from targets)
+スペックの表に書いた目標を満たすように、選んだ部品の値をコンピューターが探します。見つけた値は、買える値 (E24 など) に丸めて、もう一度解析して確かめます。「出力を 3.3V にするには何 Ω？」に答えます	The computer looks for values of the chosen parts that meet the targets written in the spec table. The values found are rounded to ones you can buy (E24 etc.) and analyzed again to confirm. It answers questions like "how many Ω for a 3.3V output?"
+電源の雑音の予算 (DC-DC → フィルタ → LDO)	Supply noise budget (DC-DC → filter → LDO)
+電源から負荷までの鎖 (DC-DC → LC やビーズのフィルタ → LDO) で、スイッチングのリップルが段ごとにどれだけ下がり、LDO などの部品の雑音と合わせて負荷の所の雑音がいくつになるかを表にします。どの段が決め手か、フィルタが共振で持ち上げていないかも出ます	For the chain from the supply to the load (DC-DC → LC or bead filter → LDO), makes a table of how much each stage lowers the switching ripple, and how large the noise at the load is together with the noise of parts such as the LDO. It also shows which stage decides the result, and whether a filter raises the noise by resonance
+フィルタの共振の点検 (LC・ビーズ)	Filter resonance check (LC, beads)
+電源の線のコイル・フェライトビーズとコンデンサ (LC のフィルタ) が、共振でかえって雑音を持ち上げていないかを見ます。山の高さ・周波数・Q と、抑えるダンピング (電解コンデンサの ESR・コイルに並べる抵抗) の値を回路で試して出します。DC-DC の入力のフィルタは、発振しないための Middlebrook の条件も	Checks whether an inductor or ferrite bead in the supply line and its capacitor (an LC filter) actually raise the noise by resonance. Gives the peak's height, frequency and Q, and the damping values that suppress it (ESR of an electrolytic capacitor, resistor across the inductor), tried in the circuit. For the input filter of a DC-DC, also the Middlebrook condition for not oscillating
+値の違うコンデンサを同じ電源に並べると、大きいほうのコイル分と小さいほうの容量が共振して、ある周波数で電源のインピーダンスがかえって上がります。その山の周波数と高さ、どの 2 個が作っているか、下げる直し方を、回路図だけで出します	When capacitors of different values are in parallel on the same supply, the inductive part of the larger one and the capacitance of the smaller one resonate, and at some frequency the supply impedance actually goes up. From the schematic alone, this gives the frequency and height of that peak, which 2 parts cause it, and fixes that lower it
+電源の効率と損失 (落ち着くまで解く)	Supply efficiency and loss (solve until settled)
+DC-DC コンバーター (スイッチング電源) を、出力が落ち着くまで自動で解いて、最後の周期で効率・リップル・部品ごとの損失を測ります。終了時間を自分で決める必要はありません。負荷の電流と入力の電圧を変えた、効率の曲線も描けます	Solves a DC-DC converter (switching supply) automatically until the output settles, and measures the efficiency, ripple and loss of each part over the last periods. You do not have to choose the stop time. It can also draw efficiency curves for different load currents and input voltages
+電源の検証プラン (合否の表)	Supply verification plan (pass/fail table)
+作った電源が、入力の電圧がいちばん低い・高いとき、負荷が急に変わったとき、出力がショートしたときも大丈夫かを、まとめて試して 1 枚の合否の表にします。起動の行き過ぎ・出力のずれ・リップル・効率・急変の落ち込みと戻る時間が出ます	Tests in one go whether the supply you made is still fine at the lowest and highest input voltage, when the load changes suddenly and when the output is shorted, and makes one pass/fail table. Shows start-up overshoot, output error, ripple, efficiency, and the dip and recovery time of a load step
+安全動作領域 (SOA) の点検	Safe operating area (SOA) check
+トランジスタに、電圧と電流が同時に大きくかかる瞬間 (ゆっくりしたスイッチの切り替わり・コンデンサの突入・短絡) があると、別々には定格の中でも壊れます。過渡解析の動きを、データシートの安全動作領域の図に重ねて、外に出ていないかを見ます	A transistor breaks if there are moments with high voltage and high current at the same time (slow switching, capacitor inrush, a short), even when each alone is within its rating. This overlays the movement in the transient analysis on the datasheet's safe operating area graph and checks that it does not go outside
+電源を逆につなぐ、決めた電圧より高い電源をつなぐ、コネクタに出る線を GND にショートする、といった使う人の間違いを回路に入れて、部品が定格を超えないか、ヒューズや逆接続の保護が働くかを確かめます。保護が足りないときは、足す部品の案を出します	Puts user mistakes into the circuit, such as connecting the supply backwards, connecting a supply higher than intended, or shorting a connector wire to GND, and checks whether parts stay within their ratings and whether the fuse and reverse-polarity protection work. If the protection is not enough, it suggests parts to add
+汚れの漏れの点検 (ゲートへの漏れ)	Contamination leakage check (leakage to gates)
+ほこり・塩分・虫・湿気で、高い電圧のパターンとトランジスタのゲート・ベースの間に電気が漏れると、ゲートが勝手に上がって同時オンや半分オンになります。漏れの抵抗を入れて過渡解析し、どこが何 Ω の漏れで壊れ始めるかを、弱い順に並べます。室外機など汚れる所の基板の修理や設計に	When dust, salt, insects or humidity lets current leak between high-voltage tracks and the gate or base of a transistor, the gate rises by itself and causes shoot-through or a half-on state. This puts in leakage resistances, runs transient analysis, and lists where it starts to break and at how many Ω, weakest first. For repairing and designing boards in dirty places such as outdoor units
+まずここから。電圧・電流 (DC)、時間の変化 (過渡)、周波数の特性 (AC)、入力を変えたときの出力 (スイープ) を見ます	Start here: voltages and currents (DC), change over time (transient), frequency response (AC), and the output as the input changes (sweep)
+値を決める	Choose values
+部品の値をいくつにするか、値がばらついたらどれだけずれるかを調べます	Find what value a part should have, and how far the result moves when values vary
+安定性	Stability
+帰還のある回路 (電源・アンプ) が振動しないかを、周波数ごとに見ます	Checks at each frequency whether a circuit with feedback (supply, amplifier) will oscillate
+雑音と揺れ	Noise and ripple
+雑音や電源の揺れが、出力にどれだけ出るかを見ます	Shows how much noise and supply ripple reach the output
+電源の効率・余裕・突入電流・電池の持ち時間を調べます	Checks a supply's efficiency, headroom, inrush current and battery life
+定格と熱	Ratings and heat
+部品が熱くなりすぎないか、間違った使い方や一瞬の負担で壊れないかを確かめます	Checks that parts do not get too hot, and do not break from misuse or a momentary stress
+合否と前提	Pass/fail and assumptions
+目標の値に合っているかと、計算が何を前提にしているかを確かめます	Check whether the targets are met, and what the calculation assumes
+作るもの (電源・アンプ・センサー …) を選ぶと、確かめる解析を順に並べ、関連のレッスンとチャレンジを出します	Choose what you are making (supply, amplifier, sensor…) to list the analyses to check in order, with related lessons and challenges
+全部の解析を、用途ごとの順にドラムに並べます。上の分類のボタンを押すと、その分類の所まで回ります。名前をクリックすると上に開きます。☆ を押すと、いつも上に出しておけます (★ は 6 個まで)	All analyses on a drum, ordered by purpose. The category buttons above turn it to that category. Click a name to open it at the top. Click ☆ to keep one always at the top (up to 6 ★)
+{}\n(クリックで開きます。ホイールかドラッグで回します)	{}\n(Click to open. Turn it with the mouse wheel or by dragging)
+データシートから作った等価モデル	Equivalent model made from the datasheet
+メーカーのモデル	Manufacturer's model
+一般のモデル (型番とは比べていない)	Generic model (not compared with the part number)
+出どころの記録なし	Source not recorded
+出典	Source
+比べた値 ({})	Compared values ({})
+限界 ({})	Limits ({})
+このモデルが表していないこと\n{}	What this model does not cover\n{}
+# crates/app/src/schematic/panel/parts.rs
+◎ モデルあり	◎ Has model
+シミュレーションモデルがあります。回路図に置いて解析できます	Has a simulation model. You can place it on the schematic and analyze it
+モデルなし	No model
+シミュレーションモデルがありません (基板設計用)。解析では使えません	No simulation model (for board design). It can't be used in analyses
+{} {} ({} {})。{} 個の型番から、耐圧 ({}〜{})・容量・大きさを選べます (部品を選んで、下の欄で切り替えます)	{} {} ({} {}). Has {} part numbers: choose the voltage rating ({} to {}), capacitance and size (select the part and switch in the fields below)
+{} {} ({}、{})。{} 個の型番から、{} を選べます (部品を選んで、下の欄で切り替えます)	{} {} ({}, {}). Has {} part numbers: choose the {} (select the part and switch in the field below)
+耐圧	Voltage rating
+定格電圧。かかる電圧より 2 割以上高いものを選びます (タンタルは定格の半分までで使うのが推奨)。薄い行は、いまの容量では作られていない耐圧。ホイール・上下のドラッグ・上下の行のクリックで回します	Rated voltage. Choose one at least 20% higher than the voltage applied (for tantalum, using up to half the rating is recommended). Faint rows are voltage ratings not made in the current capacitance. Turn it with the mouse wheel, a drag up or down, or a click on a row above or below
+容量。E6 (1・1.5・2.2・3.3・4.7・6.8) の値です。薄い行は、いまの耐圧では作られていない容量	Capacitance, in E6 values (1, 1.5, 2.2, 3.3, 4.7, 6.8). Faint rows are capacitances not made in the current voltage rating
+ケースの大きさ (インチ (メートル))。同じ耐圧と容量でも、大きいほど直流電圧で容量が減りにくくなります (温度補償用 C0G・CH は減りません)。薄い行は、いまの耐圧と容量では作られていない大きさ	Case size (inch (metric)). For the same voltage rating and capacitance, a larger one loses less capacitance under DC voltage (temperature-compensating C0G and CH do not lose any). Faint rows are sizes not made in the current voltage rating and capacitance
+ケースの大きさ。同じ耐圧と容量でも、大きいほど ESR が低くリップル電流を多く流せます。薄い行は、いまの耐圧と容量では作られていない大きさ	Case size. For the same voltage rating and capacitance, a larger one has lower ESR and can carry more ripple current. Faint rows are sizes not made in the current voltage rating and capacitance
+有効数字 (カラーコードの 1・2 本目、E96 なら 3 本目まで)。薄い行は、この大きさでは作られていない値。ホイール・上下のドラッグ・上下の行のクリックで回します	Significant figures (the colour code's 1st and 2nd bands, up to the 3rd for E96). Faint rows are values not made in this size. Turn it with the mouse wheel, a drag up or down, or a click on a row above or below
+桁 (カラーコードの乗数の帯)。有効数字 × 桁 が抵抗値です。薄い行は作られていない値 ({})	Multiplier (the colour code's multiplier band). Figures × multiplier is the resistance. Faint rows are values not made ({})
+大きさ ({})。同じ値でも、大きいほど電力を多く流せます (いまは {} W)。薄い行は、その大きさでは作られていない値	Size ({}). For the same value, a larger one can take more power (now {} W). Faint rows are sizes in which this value is not made
+細かい値: 有効数字のドラムに E96 (1 桁に 96 個、±1 % の抵抗によくある並び) も入れます。外すと E24 (1 桁に 24 個) だけ	Finer values: adds E96 (96 values a decade, the usual series of ±1 % resistors) to the figures' drum. Off: E24 only (24 a decade)
+# crates/app/src/schematic/panel/properties.rs
+決め方…	Calculate…
+値の決め方: この部品の値を計算で決める窓を開きます (LEDの抵抗・分圧・フィルタなど)	How to choose the value: opens a window to calculate this part's value (LED resistor, divider, filter, etc.)
+ドラッグして値を動かします (中央 = 今の値)。動かせる範囲は今の値の 1/10 〜 10 倍で、両端の値を横に出しています。これより大きく変えたいときは、値の欄に直接打ちます。\n下の「自動で再計算」をオンにすると、動かしながら波形や電圧が変わるのを見られます	Drag to move the value (center = current value). The range is 1/10 to 10 times the current value; the end values are shown at the sides. For bigger changes, type into the value field directly.\nTurn on "Auto recalculate" below to watch waveforms and voltages change as you drag
+B へ	To B
+A へ戻る	Back to A
+接点の動き (過渡解析)	Contact motion (transient analysis)
+過渡解析の間に、接点を決めた時刻に動かします。本物の接点は、閉じたときも開いたときも 1 ms ほどばたつきます (チャタリング)。コイルを切る接点がばたつくと、そのたびに逆起電力のはね上がりが出ます。リレーの接点も、この押しボタンで代わりに描けます。ほかの解析 (DC動作点・AC など) は、離した状態のままです	Moves the contact at set times during the transient analysis. A real contact bounces for about 1 ms both when it closes and when it opens. If a contact that switches off a coil bounces, a back-EMF spike appears each time. Relay contacts can also be drawn with this push button. The other analyses (DC operating point, AC, etc.) keep it in the released state
+過渡解析で接点を動かす	Move the contact in transient analysis
+チェックを付けると、過渡解析で下の時刻に接点が動きます。外すと、ずっと離したまま (開いたまま) です	When checked, the contact moves at the times below in the transient analysis. When unchecked, it stays released (open)
+接点が動く時刻 (過渡解析の始まりから)	Time when the contact moves (from the start of the transient analysis)
+接点が元に戻る時刻。0 なら戻りません	Time when the contact goes back. 0 means it does not go back
+ばたつく回数	Bounces
+動いたあと、元の側に戻ってはまた動く回数。小さいスイッチやリレーで数回、0 ならばたつきません	How many times it goes back to the old side and over again after moving. A few for small switches and relays; 0 means no bounce
+ばたつく時間	Bounce time
+ばたつきが続く時間。多くの接点で 0.5〜5 ms。1 回ごとに短くなります	How long the bouncing lasts. 0.5 to 5 ms for most contacts. Each bounce is shorter than the last
+{}\nライブラリの部品の形は、部品と一緒に決まっています。変えるときは、部品作成フォームの「部品の形」で直します	{}\nThe shape of a library part is fixed with the part. To change it, edit "Part shape" in the part editor
+# crates/app/src/schematic/pindefs_ui.rs
+マイコンボードのピンにつながる信号を、ファームに渡します	Passes the signals on the microcontroller board's pins to the firmware
+# crates/app/src/schematic/polezero.rs
+右半面	Right half-plane
+左半面	Left half-plane
+{}: 低い周波数のゲイン {} dB、当てはめの誤差 {} %	{}: gain at low frequency {} dB, fitting error {} %
+場所	Location
+すべての極が左半面 (安定)	All poles in the left half-plane (stable)
+右半面に極があります (不安定)	Poles in the right half-plane (unstable)
+# crates/app/src/schematic/quick.rs
+整流ダイオード	Rectifier diode
+スイッチングダイオード	Switching diode
+保護	Protection
+ノイズ対策	Noise suppression
+通信IC	Interface IC
+アイソレータ	Isolator
+絶縁DC-DC	Isolated DC-DC
+モータードライバ	Motor driver
+電源IC	Power IC
+メモリ・時計	Memory / clock
+タイマ	Timer
+オーディオアンプ	Audio amplifier
+テストポイント	Test point
+最近	Recent
+見つかりません。別の言葉で探すか、左の「部品を作る…」で部品を作れます	Nothing found. Try other words, or make a part with "Create part…" on the left
+値を自由に決められる部品です。買える型番は、ライブラリの部品にあります	A part whose value you can set freely. Part numbers you can buy are among the library parts
+↑↓ 選ぶ   Enter 置く部品にする   Esc やめる	↑↓ choose   Enter make it the part to place   Esc cancel
+◎ = シミュレーションで動く	◎ = works in simulation
+# crates/app/src/schematic/report.rs
+定格の指摘	Rating findings
+定格の指摘なし	No rating findings
+定格に近いもの {n} 件	{n} near the rating
+定格を超えたもの {o} 件	{o} over the rating
+目標と合否	Targets and pass/fail
+実測との比べ	Comparison with measurements
+計算の条件	Calculation conditions
+回路図の点検 (ERC)	Schematic check (ERC)
+設計の要件と理由	Design requirements and reasons
+電源の効率と損失	Supply efficiency and loss
+電源の検証プラン	Supply verification plan
+電源の予算表	Power budget
+電源の雑音の予算	Supply noise budget
+値を自動で合わせる	Fit values automatically
+フィルタの共振	Filter resonance
+バイパスコンデンサの反共振	Bypass capacitor anti-resonance
+温度の時間変化	Temperature over time
+故障を順に試した結果	Results of trying faults in turn
+使う人の誤り (逆接続など)	User mistakes (reverse connection etc.)
+モデルの前提	Model assumptions
+部品表	Bill of materials
+エラー {errors} 件、注意 {warnings} 件	{errors} errors, {warnings} cautions
+参考と、承知した例外	Notes and accepted exceptions
+「描きかけの範囲」が {} か所あり、その中は点検していません	There are {} "unfinished" areas; nothing inside them was checked
+前の回路の値です。解析し直すと合否が出ます	These are values of the previous circuit. Run the analysis again to get pass/fail
+不合格 {bad} 個、合格 {good} 個	{bad} failed, {good} passed
+合格 {good} 個	{good} passed
+、まだ決まらない {open} 個	, {open} not decided yet
+測る所	Measured at
+範囲	Range
+計算した時間: {} 〜 {}	Time calculated: {} to {}
+全部合格	All passed
+不合格が {bad} 個	{bad} failed
+試験	Test
+入力 {}	Input {}
+出力 {} {} (負荷 {}、全負荷 {})	Output {} {} (load {}, full load {})
+起動	Start-up
+計算した動き	Calculated movement
+図のデータが無い部品: {}	Parts without graph data: {}
+限りを超えた部品 {over} 個	{over} parts over the limit
+図のある {} 個は、どれも限りの内側	All {} parts with a graph are inside the limits
+図のある部品がありません	No part has a graph
+# crates/app/src/schematic/report_more.rs
+回路の温度 {} ℃	Circuit temperature {} ℃
+電源を入れた瞬間から (コンデンサは空)	From the moment power is turned on (capacitors empty)
+トランジスタの発熱を入れて計算	Calculated with transistor heating
+許容差 R ±{} %・C ±{} %・L ±{} %・電源 ±{} %	Tolerance R ±{} %, C ±{} %, L ±{} %, supply ±{} %
+電源の部品がありません	There is no supply part
+電源と信号	Supplies and signals
+いまの回路の温度の欄: {} ℃ (結果ごとの温度は、その項目に書いてあります)	Circuit temperature field now: {} ℃ (the temperature of each result is written in its section)
+基板の配線の抵抗とインダクタンスは入れていません (配線は 0 Ω)	Resistance and inductance of the board tracks are not included (tracks are 0 Ω)
+基板の配線の抵抗とインダクタンスを入れています ({} か所)	Resistance and inductance of the board tracks are included ({} places)
+配線どうしの磁気の結合を入れています ({} 組)	Magnetic coupling between tracks is included ({} pairs)
+「実測の条件で計算する」が入っています: {}	"Use measured conditions" is on: {}
+計算の設定を変えています: 相対誤差 {}・電圧 {}・電流 {}・GMIN {}・過渡の誤差 {}	Calculation settings have been changed: relative error {}, voltage {}, current {}, GMIN {}, transient error {}
+計算に入っていない部品	Parts not in the calculation
+モデルがないので、回路にないものとして計算しています	They have no model, so they are calculated as if not in the circuit
+汎用の標準値で計算した部品	Parts calculated with generic standard values
+型番の特性ではなく、標準の値で計算しています	Calculated with standard values, not the characteristics of the part number
+モデルに注意書きがある部品	Parts with notes on their models
+シミュレーション専用の部品	Simulation-only parts
+試験用の電源や、つなぐ相手の代わりです。基板には載りません	Test supplies and stand-ins for what gets connected. They do not go on the board
+モデルのない部品も、汎用の値の部品もありません	No parts without models and no parts with generic values
+汎用の値の部品 {} 個、注意書きのある部品 {} 個	Generic values: {} parts; with notes: {} parts
+計算に入っていない部品が {} 個あります	{} parts are not in the calculation
+決めたこと	Decision
+{} を {} mm 以内に置く	Place {} within {} mm
+{} を近くに置く	Place {} close together
+{} と {} を {} mm 以上離す	Keep {} and {} at least {} mm apart
+{} は {} のバイパス ({} mm 以内)	{} is the bypass of {} (within {} mm)
+置き方と配線	Placement and routing
+何を	What
+回路図に無い名前	Names not in the schematic
+計算の値がまだありません	No calculated value yet
+ ({} 個の平均、{} 〜 {})	 (average of {}, {} to {})
+測った所	Measured at
+比べ	Match
+測った波形と周波数特性	Measured waveforms and frequency responses
+比べた信号をグラフに出していれば、過渡解析と AC 解析のグラフに重ねてあります。	If the compared signal is shown on the graph, they are overlaid on the transient and AC analysis graphs.
+比べた信号	Compared signal
+比べた点	Points compared
+差の実効値	RMS difference
+いちばん大きい差	Largest difference
+時間の記録	Time records
+{} ({} 点)	{} ({} points)
+{} の出力抵抗	Output resistance of {}
+測ったときの条件と、部品の実物の値	Conditions when measured, and actual part values
+計算に入れています。	They are included in the calculation.
+計算には入れていません (回路図の値のままです)。	They are not included in the calculation (the schematic values are used).
+何の	Item
+回路図の値	Schematic value
+測った値	Measured value
+{} 個を比べて、大きく違う所はありません	Compared {}; no large differences
+{} 個のうち {} 個が大きく違います	Of {}, {} differ a lot
+計算した範囲に、ゲインが 0 dB を切る所がありません	The gain does not cross 0 dB in the calculated range
+計算した範囲で、位相が −180° に届きません	The phase does not reach −180° in the calculated range
+位相余裕は 45° 以上がよく使われる目安です。0° 以下なら発振します。	A phase margin of 45° or more is a common guide. At 0° or less it oscillates.
+位相余裕 {} (発振します)	Phase margin {} (oscillates)
+位相余裕 {} (少なすぎます。目安は 45° 以上)	Phase margin {} (too small; aim for 45° or more)
+位相余裕 {}	Phase margin {}
+周囲の温度 {} ℃。熱抵抗を入れていない部品は、パッケージの大きさからの目安です。	Ambient temperature {} ℃. For parts without a thermal resistance entered, it is estimated from the package size.
+ほか {} 個	{} more
+温まって動いた電圧	Voltages that moved with heating
+冷えているとき	Cold
+温まったあと	Warmed up
+いちばん熱いのは {} の {} ℃。上限の内側	The hottest is {} at {} ℃. Within the limits
+温度の上限を超えた部品 {} 個	{} parts over the temperature limit
+電源のレールが見つかりませんでした	No supply rails found
+{} 超過 ({})	{} over ({})
+{}・{t:.0} ℃	{}, {t:.0} ℃
+あと流せる電流	Current left
+レール {} 本、流しすぎのものはありません	{} rails, none overloaded
+レール {} 本。定格の分かる電源がありません	{} rails. No supply with a known rating
+流しすぎのレール {} 本	{} overloaded rails
+負荷 {}、帯 {} 〜 {}	Load {}, band {} to {}
+段	Stage
+下げた	Reduction
+{} の合計 {}	Total at {}: {}
+電池が {} になったとき (残り {} %)	When the battery reaches {} ({} % left)
+電池の終わりまで	Until the battery is empty
+持ち時間	Run time
+前の値	Previous value
+計算の値	Calculated value
+使う値	Value to use
+前	Before
+使う値で	With values to use
+回路図に入れてあります。	They are in the schematic.
+回路図には、まだ入れていません。	They are not in the schematic yet.
+使う値で、目標を全部満たします	The values to use meet all the targets
+使う値では、満たせない目標があります	Some targets can't be met with the values to use
+{}: 落ち着いたあと {}、I²t {}	{}: after settling {}, I²t {}
+電源の抵抗 {}	Supply resistance {}
+電源と通り道の部品	Supply and parts in the path
+ピーク {}。定格を超えた部品 {} 個	Peak {}. {} parts over the rating
+ピーク {}	Peak {}
+{} 通りの故障のうち、ほかの部品も危なくなるのは {} 通り	Of {} faults, {} also put other parts at risk
+計算できない (大きな電流か、不安定)	Can't calculate (large current or unstable)
+故障	Faults
+いちばん動いた電圧	Voltage that moved most
+危ない部品	Parts at risk
+安全	Safe
+危ない	At risk
+{} 件とも、定格を超える部品はありません	All {}: no part goes over its rating
+{} 件のうち {} 件で部品が危ない	Of {}, {} put parts at risk
+誤り	Mistake
+何が起きるか	What happens
+湿った汚れで壊れる所は見つかりません	No place found that damp contamination would break
+湿った汚れで壊れうる所 {} か所	{} places that damp contamination could break
+# crates/app/src/schematic/running.rs
+あと約 {}	about {} left
+ここまでの進み方からの目安です。波形が速く変わる所では、刻みが細かくなって遅れます	Estimated from the progress so far. Where the waveform changes quickly, the steps get finer and it slows down
+# crates/app/src/schematic/selfheat_tran.rs
+{}: 最高 {:.1} ℃ (上限 {:.0} ℃)	{}: max {:.1} ℃ (limit {:.0} ℃)
+{}: 最高 {:.1} ℃	{}: max {:.1} ℃
+グラフと表を下の窓で見る	See the graph and table in the window below
+温度の時間変化のグラフと、部品ごとの電力・熱抵抗・熱容量・上限の表を、回路図の下の波形の窓に出します	Shows a graph of temperature over time, and a table of each part's power, thermal resistance, heat capacity and limit, in the waveform window below the schematic
+温度のグラフと表は、下の波形の窓にあります	The temperature graph and table are in the waveform window below
+温度の時間変化の表示	Temperature over time view
+部品の中の温度 (℃) の時間変化。同じ色の薄い横の線 = その部品の上限 (近づいた・超えた部品だけ)	Temperature inside the parts (℃) over time. Thin horizontal line of the same color = that part's limit (only for parts near or over it)
+{} の上限	{} limit
+塗る時刻 (秒)。グラフの測定カーソル A がその時刻です。グラフをクリックしても変わります	Time to color (s). It is the time of measurement cursor A on the graph. Clicking the graph also changes it
+# crates/app/src/schematic/settle_ui.rs
+出力 {} ({})	Output {} ({})
+入力 {p}	Input {p}
+スイッチング	Switching
+損失 {p}	Loss {p}
+時間内に落ち着きませんでした。最後の周期の値です	It did not settle in time. These are the values of the last periods
+負荷の電流と効率	Load current and efficiency
+負荷 {} の電流	Current of load {}
+時間内に落ち着きませんでした	Did not settle in time
+効率 {} %	Efficiency {} %
+{what}の「{t}」を、0 より大きい数で入れてください (例: 0.1, 0.5, 1)	Enter a number greater than 0 for "{t}" in {what} (e.g. 0.1, 0.5, 1)
+{what}を、0 より大きい数で入れてください (例: {eg})	Enter {what} as a number greater than 0 (e.g. {eg})
+最長	Time limit
+落ち着くまでの過渡解析	Transient analysis until settled
+落ち着きました ({} で)。効率 {:.1} %。波形は、最後の周期です	Settled (in {}). Efficiency {:.1} %. The waveforms are the last periods
+落ち着きました ({} で)。負荷の部品が見つからないので、効率は出していません	Settled (in {}). No load part was found, so there is no efficiency
+時間内に落ち着きませんでした。最後の周期の値を出しています	It did not settle in time. Showing the values of the last periods
+測れませんでした: {e}	Could not measure it: {e}
+入力の電圧を振る電源 (直流の電圧源) が、回路にありません	The circuit has no supply (DC voltage source) for sweeping the input voltage
+効率の曲線	Efficiency curve
+効率の曲線: いちばん良いのは {} のときの {:.1} %	Efficiency curve: the best is at {}, with {:.1} %
+効率の曲線: 測れた点がありません	Efficiency curve: no point could be measured
+効率の曲線を作れませんでした: {e}	Could not make the efficiency curve: {e}
+電力を受け取る部品 (出力と GND の間の抵抗か電流源)。「自動」は、いちばん電力を使っているものです	The part that receives the power (a resistor or current source between the output and GND). "Auto" is the one using the most power
+計算の刻みの最大 (秒)。スイッチングの 1 周期の 1/40 くらい。500 kHz なら 50n	Largest calculation step (s). About 1/40 of one switching period. 50n for 500 kHz
+回路の中の時間 (秒) で、ここまで解いても落ち着かなければ止めます。ふつうは、これよりずっと早く止まります	Time in the circuit (s). If it has not settled by then, it stops. Normally it stops much earlier
+落ち着くまで解いて測る	Solve until settled and measure
+電源を入れたところから解き、出力の電圧と入力の電流の平均が動かなくなったら止めて、最後の周期で測ります。終了時間を決める必要はありません	Solves from power-on, stops when the averages of the output voltage and input current no longer move, and measures over the last periods. You do not have to choose the stop time
+DC-DC コンバーターの電圧は、いつも細かく揺れています。そこで 1 周期ごとの平均を見て、動かなくなったら「落ち着いた」とします。損失は、部品に入った電力から出た電力を引いた、熱になる分です。IC の損失は、モデルに入っている分 (スイッチの抵抗・切り替わり・自分で使う電流) だけです。コイルの鉄損は入っていません。コイルの抵抗は、値に DCR=0.05 のように書くか、型番の部品を使うと入ります	The voltages of a DC-DC converter are always rippling a little. So it looks at the average of each period and calls it "settled" when that stops moving. Loss is the power going into a part minus the power coming out: the part that becomes heat. The loss of an IC is only what is in its model (switch resistance, switching, its own supply current). The core loss of inductors is not included. The resistance of an inductor is included if you write it in the value like DCR=0.05, or use a part with a part number
+曲線の点にする電流 (A)。例: 0.1, 0.5, 1, 2。空なら、回路図の負荷の 1/10 から 1 倍までの 6 点です	Currents for the points of the curve (A). E.g. 0.1, 0.5, 1, 2. If empty, 6 points from 1/10 to 1 times the load in the schematic
+電圧を変える電源	Supply whose voltage changes
+入力の電圧 (V)。例: 9, 12, 24。電圧ごとに 1 本の曲線になります。空なら回路図の値のままです	Input voltage (V). E.g. 9, 12, 24. Each voltage gives one curve. If empty, the schematic value is used
+負荷の電流を変えながら効率を測り、グラフにします。重いほうから軽いほうへ、前の点の落ち着いた状態から続けて解くので、点ごとに電源を入れ直すより速く済みます	Measures the efficiency while changing the load current, and makes a graph. It goes from heavy to light load, continuing from the settled state of the previous point, so it is faster than powering up again for each point
+測ったあとで回路が変わりました	The circuit changed after the measurement
+効率の曲線 (負荷 {})	Efficiency curve (load {})
+負荷の電流。押すと、その点の損失の内訳を下に出します	Load current. Click to show the loss breakdown of that point below
+出力の電圧の平均	Average output voltage
+熱になる電力の合計	Total power that becomes heat
+時間内に落ち着きませんでした。「最長」を延ばすか、この電流を出せる電源かを確かめてください	It did not settle in time. Increase "Time limit", or check whether the supply can deliver this current
+{} のときの損失	Losses at {}
+軽い負荷では、IC が自分で使う電力の割合が増えて効率が下がります。重い負荷では、電流の 2 乗で増える抵抗の損失が効いてきます	At light load, the power the IC itself uses becomes a larger share and the efficiency drops. At heavy load, resistive loss, which grows with the square of the current, takes over
+この色が、この入力の電圧の曲線です	This color is the curve for this input voltage
+横 = 負荷の電流 / 縦 = 効率 (%)	Horizontal = load current / vertical = efficiency (%)
+✓ 電源を入れて {} で落ち着きました	✓ Settled in {} after power-on
+⚠ {} まで解いても、{} がまだ動いています ({:.1} %)	⚠ Solved up to {}, but {} is still moving ({:.1} %)
+「最長」を延ばしてください。延ばしても止まらないときは、発振・過電流の保護のくり返し (ヒカップ) を疑い、「過渡解析」の波形で出力を見てください	Increase "Time limit". If it still does not stop, suspect oscillation or repeated overcurrent protection (hiccup), and look at the output in the "Transient analysis" waveforms
+出力の揺れの、いちばん高い所といちばん低い所の差	Difference between the highest and lowest points of the output ripple
+周期が一定でない	Period not constant
+軽い負荷でパルスを間引いているか、比較器でオン・オフする方式です。たくさんのパルスの平均で測っています	It is skipping pulses at light load, or switches on and off with a comparator. The values are averages over many pulses
+出力の電力 ÷ 入力の電力。残りは熱になります	Output power ÷ input power. The rest becomes heat
+# crates/app/src/schematic/soa_ui.rs
+過渡解析が失敗しました: {}	Transient analysis failed: {}
+過渡解析の終了時間を入れてください	Enter the transient analysis end time
+安全動作領域の点検: トランジスタがありません	Safe operating area check: there are no transistors
+安全動作領域の点検: 図のデータを持つトランジスタがありません	Safe operating area check: no transistor has graph data
+安全動作領域を点検できませんでした: {e}	The safe operating area could not be checked: {e}
+過渡解析の波形 (無ければ先に回します) で、トランジスタごとに、かかる電圧と流れる電流を、データシートの安全動作領域の図に重ねます	Uses the transient analysis waveforms (runs it first if there are none) to overlay each transistor's voltage and current on the datasheet's safe operating area graph
+トランジスタは、電圧と電流が別々には定格の中でも、同時に大きいと壊れます。安全動作領域 (SOA) の図は、縦が電流、横が電圧で、線ごとに「この長さのパルスなら、ここまで」を表します。電圧が高いほど、熱だけで決まるより早く壊れます (電流が 1 か所に集まるため)。スイッチの切り替わりのように一瞬なら通れて、ゆっくり動かすと壊れる場所があります。「使った割合」は、その場所で許される時間のうち、実際にいた時間の割合です。100% を超えたら図の外です。短い休みをはさんだくり返しの平均の温度は、過渡解析の「接合部の温度」で見てください	A transistor breaks when voltage and current are high at the same time, even if each is within its rating. In the safe operating area (SOA) graph, the vertical axis is current, the horizontal axis is voltage, and each line means "up to here for a pulse of this length". At higher voltages it breaks sooner than heat alone would suggest (because the current gathers in one spot). There are regions it can pass through in an instant, as in fast switching, but that break it if it moves slowly. "Used" is the time it actually spent there as a share of the time allowed there. Over 100% is outside the graph. For the average temperature of repeated pulses with short rests, see "Junction temperature" in the transient analysis
+点検したあとで回路が変わりました	The circuit changed after the check
+押すと、図を出します	Click to show the graph
+使った割合	Used
+許される時間のうち、図の DC の線の外にいた時間の割合。100% を超えると、壊れるおそれがあります	Time spent outside the DC line of the graph, as a share of the time allowed. Over 100% it may break
+いちばん厳しい所	Worst point
+その瞬間の電圧と電流	Voltage and current at that moment
+いた時間	Time there
+DC の線の外にいた、ひと続きの時間	The unbroken time spent outside the DC line
+部品の編集の「データシートの情報」の「安全動作領域 (SOA)」に、データシートの図の線を入れると点検できます。無い部品も、熱だけは過渡解析の指摘で見ています	To check a part, enter the lines of the datasheet graph in "Safe operating area (SOA)" under "Datasheet info" in the part editor. For parts without them, the transient analysis findings still check the heat
+{} の安全動作領域	Safe operating area of {}
+安全動作領域の図	Safe operating area graph
+使った割合 {:.0} %	Used {:.0} %
+DC の線は定格の電力から	DC line from rated power
+データシートの図に DC の線が無いので、いちばん長いパルスの線を、定格の電力まで下げて使っています	The datasheet graph has no DC line, so the line of the longest pulse is lowered to the rated power and used instead
+色の線 = その長さのパルスで許される所 (データシート) / 白 = 計算した動き / ○ = いちばん厳しい瞬間	Colored lines = allowed for a pulse of that length (datasheet) / white = calculated movement / ○ = worst moment
+ずっと居られます	can stay forever
+{} まで	up to {}
+# crates/app/src/schematic/supply_noise_ui.rs
+データシートの雑音 (µV rms) と同じ帯。スイッチングの周波数がこれより上なら、リップルは入りません	The same band as datasheet noise (µV rms). If the switching frequency is above it, the ripple is not included
+スイッチングの周波数 (数百 kHz) とその少し上まで。ふつうはこれ	Up to the switching frequency (hundreds of kHz) and a little above. The usual choice
+スイッチングの高調波とスパイクまで。部品のモデルの雑音は平らとして入れてあるので、高い周波数では多めに出ます	Up to the switching harmonics and spikes. The noise in the part models is flat, so it comes out a little high at high frequencies
+過渡解析を実行できませんでした	Could not run the transient analysis
+電源の雑音の予算: {} の合計 {}	Supply noise budget: total at {}: {}
+電源の雑音の予算を出せませんでした: {e}	Could not make the supply noise budget: {e}
+GND は電圧の基準なので負荷のネットにできません。電源の線 (LDO の出力など) をクリックしてください	GND is the voltage reference, so it can't be the load net. Click a supply line (such as an LDO output)
+負荷のネット	Load net
+雑音を見たい電源の線 (LDO の出力など)。ここから電源までを、LDO・DC-DC・コイル・ビーズ・抵抗をたどって鎖にします	The supply line whose noise you want to see (such as an LDO output). From here to the supply, the LDOs, DC-DCs, inductors, beads and resistors are followed to make a chain
+候補	Candidates
+押してから回路図のピンや配線をクリックすると、そのネットを負荷にして、すぐ計算します	Press this, then click a pin or wire in the schematic: that net becomes the load and it calculates right away
+雑音を見たい電源の線をクリックしてください	Click the supply line whose noise you want to see
+最後の過渡解析の後ろ半分から、鎖のネットごとのスイッチングのリップルを読み、DC-DC を理想の電源に置き換えたノイズ解析で、LDO などの段の自分の雑音を出します。過渡解析が無いか回路図が変わっていれば、先に実行します。過渡解析は、スイッチングの周期が数百回入る長さで	Reads the switching ripple of each net in the chain from the second half of the last transient analysis, and gets the own noise of stages such as the LDO from a noise analysis with the DC-DC replaced by an ideal supply. If there is no transient analysis or the schematic has changed, it is run first. Make the transient analysis long enough for a few hundred switching periods
+スイッチングの周波数: {}	Switching frequency: {}
+鎖のネット。電源から負荷の順	Nets in the chain, from the supply to the load
+そのネットに来る前の段	The stage just before that net
+√(リップル² + 雑音²)	√(ripple² + noise²)
+その段がスイッチングの周波数の線を何 dB 下げたか	How many dB that stage lowered the switching frequency line
+過渡解析の、帯の中のリップルの実効値 (スイッチングの線と高調波・揺れ)	RMS value of the ripple within the band in the transient analysis (switching line, harmonics and variation)
+スイッチングの周波数の線の振幅	Amplitude of the switching frequency line
+後ろ半分の最大と最小の差。スパイク込み	Difference between max and min in the second half, spikes included
+その段までの部品の雑音 (熱・ショット・1/f) の帯の実効値。DC-DC を理想の電源にして計算	RMS value within the band of the noise (thermal, shot, 1/f) of the parts up to that stage. Calculated with the DC-DC as an ideal supply
+⚠ は、その段が受け取ったより大きく出している周波数 (LC の共振で持ち上げている)	⚠ marks a frequency that the stage puts out larger than it received (raised by LC resonance)
+いちばん多いのは {}	The largest is {}
+目安です: リップルは過渡解析の波形から、雑音はノイズ解析からで、2 つは無関係として二乗で足しています。部品のモデルの雑音は、データシートの帯の外も平らとして入れてあります	This is a rough guide: ripple comes from the transient analysis waveforms and noise from the noise analysis, and the two are added as squares, as if unrelated. The noise in the part models is flat even outside the datasheet's band
+# crates/app/src/schematic/supply_plan_ui.rs
+入力の電源 (直流の電圧源) が、回路にありません	The circuit has no input supply (DC voltage source)
+全負荷の電流を、0 より大きい数で入れてください (例: 2)	Enter the full-load current as a number greater than 0 (e.g. 2)
+刻みを、0 より大きい数で入れてください (例: 50n)	Enter the step as a number greater than 0 (e.g. 50n)
+電源の検証プラン: 全部合格です	Supply verification plan: all passed
+電源の検証プラン: 不合格が {n} 個あります	Supply verification plan: {n} failed
+電源の検証プランを回せませんでした: {e}	Could not run the supply verification plan: {e}
+例: 9,12,24	e.g. 9,12,24
+入力の電圧 (V)。いちばん低い・ふつう・いちばん高い、の 3 つを入れるのが目安です。空なら回路図の値だけで回します	Input voltages (V). As a guide, enter 3: lowest, normal and highest. If empty, only the schematic value is run
+電流を変える負荷 (出力と GND の間の抵抗か電流源)	The load whose current changes (a resistor or current source between the output and GND)
+全負荷	Full load
+この電源から取り出したい、いちばん大きい電流 (A)。空なら回路図の負荷の電流です。1/10・半分・全部の 3 つで測ります	The largest current you want from this supply (A). If empty, the load current in the schematic. It is measured at 1/10, half and full load
+決めた出力の電圧。空なら、真ん中の入力・全負荷で測った値を基準にします	The intended output voltage. If empty, the value measured at the middle input and full load is the reference
+出力のずれ	Output error
+平均の電圧が、ここまでずれてよい	How far the average voltage may be off
+出力の揺れ (山から谷まで) の、出力の電圧に対する割合	Output ripple (peak to peak) as a share of the output voltage
+効率の下限	Minimum efficiency
+全負荷での効率。空なら合否を出しません	Efficiency at full load. If empty, there is no pass/fail
+起動の行き過ぎ	Start-up overshoot
+起動で、出力がここまで超えてよい	How far the output may go over at start-up
+急変の落ち込み・跳ね上がり	Dip / jump on a sudden change
+負荷や入力が急に変わったときの、出力の動き	How the output moves when the load or input changes suddenly
+戻る時間	Recovery time
+負荷が急に変わってから、1% 以内に戻るまで (例: 500u)	From the sudden load change until it is back within 1% (e.g. 500u)
+短絡も試す	Also try a short
+出力を 20mΩ で 200µs 短絡し、外して戻るかを見ます。保護の動き方は IC によって違い、モデルに入っていないことがあるので、参考の値です	Shorts the output with 20mΩ for 200µs, removes it, and sees whether the output comes back. How the protection works differs by IC and may not be in the model, so the value is for reference
+まとめて試す	Run all
+入力の電圧ごとに、起動・3 つの負荷・負荷の急変・入力の急変・短絡を続けて解き、合否の表にします。数十秒〜数分かかります (止める: Esc)	For each input voltage, solves start-up, 3 loads, a load step, an input step and a short one after another, and makes a pass/fail table. Takes tens of seconds to a few minutes (to stop: Esc)
+電源を作ったら、ふつうの負荷で電圧が出ただけでは足りません。入力が低い・高いとき、負荷が急に変わったとき、出力がショートしたときも大丈夫かを、1 回で調べます。合格の範囲は、あとから変えても計算し直しません。行の名前を押すと、その試験の出力の波形が出ます。温度・部品のばらつきは入っていません	When you make a supply, getting the voltage at a normal load is not enough. This checks in one go that it is also fine when the input is low or high, when the load changes suddenly, and when the output is shorted. You can change the pass ranges later without recalculating. Click a row name to see the output waveform of that test. Temperature and part variation are not included
+✓ 全部合格	✓ All passed
+× 不合格が {bad} 個	× {bad} failed
+入力の電圧。波形の色と同じです	Input voltage. Same color as the waveform
+入力 {} の「{}」から先は解けませんでした: {}	Input {}: could not solve from "{}" onward: {}
+{}: 出力 {}	{}: output {}
+検証プランの波形	Verification plan waveforms
+■ 入力 {}	■ Input {}
+時間 0 = 変わった瞬間	Time 0 = moment of the change
+# crates/app/src/schematic/symbols.rs
+部品が重なっています。ここで離すと元の場所に戻ります	Parts overlap. If you drop here, they go back to where they were
+# crates/app/src/schematic/time_log.rs
+揺れ (sd)	Variation (sd)
+長い時間の記録 (CSV) から、ドリフトと温度係数を出します	Finds drift and temperature coefficient from a long time record (CSV)
+# crates/app/src/schematic/tran.rs
+{}。見ている信号だけを残しました	{}. Only the signals you are viewing were kept
+過渡解析が失敗しました: {} (回路図の「過渡解析」で原因を確かめてください)	Transient analysis failed: {} (check the cause in "Transient analysis" on the schematic)
+過渡解析に電流の流れる部品がありません	No part carries current in the transient analysis
+ひずみ	Distortion
+ステップ	Step
+負荷急変	Load step
+⚠ 一瞬だけ定格を超える部品 ({over})	⚠ Parts over their rating for a moment ({over})
+⚠ 一瞬だけ定格に近づく部品	⚠ Parts near their rating for a moment
+波形をいちばん大きい瞬間に拡大し、測定カーソル A を置き、その電圧を波形に出します	Zooms the waveform to the largest moment, puts measurement cursor A there, and shows that voltage on the waveform
+一瞬だけの定格の超え	Momentary over-rating
+過渡解析の波形の各時刻で、トランジスタの Vce・Vds とダイオードの逆電圧を最大定格と、電流を定格と、IC のピンをその時の電源と GND と比べます (多くの IC は GND − 0.5 V 〜 電源 + 0.5 V)。コイルを切った瞬間の逆起電力や、接点のばたつき (チャタリング) のたびのはね上がりは、DC動作点の定格のチェックには出ません。回数は、限度を超えた別々の回数です。接点のばたつきは、押しボタン・スライドスイッチの「接点の動き」で入れられます	At each time of the transient waveforms, compares transistor Vce and Vds and diode reverse voltage with their max ratings, currents with their ratings, and IC pins with the supply and GND at that moment (for most ICs, GND − 0.5 V to supply + 0.5 V). The back EMF when a coil is switched off, and the spikes at each contact bounce, do not show up in the DC operating point's rating check. The count is the number of separate times the limit was passed. Contact bounce can be added with "Contact motion" of a push button or slide switch
+# crates/app/src/schematic/tran_estimate.rs
+約 {}・約 {}	about {}, about {}
+1 秒未満	under 1 s
+{:.0} 秒	{:.0} s
+{:.1} 時間	{:.1} hours
+1 MB 未満	under 1 MB
+見積もり: {}	Estimate: {}
+前の過渡解析の速さから出した目安です: {:.0} 点 × {} 信号。点は「終了 ÷ 刻み」に、前の解析で刻みが細かくなった分を掛けたもの。{} 秒か {} MB を超えそうなときは、始める前に聞きます	A rough guide from the speed of the previous transient analysis: {:.0} points × {} signals. Points are "Stop ÷ Step" times how much finer the steps became in the previous run. If it looks like passing {} s or {} MB, it asks before starting
+長い過渡解析	Long transient analysis
+この過渡解析は {} かかりそうです。	This transient analysis will probably take {}.
+{:.0} 点 × {} 信号 (前の解析の速さからの目安)	{:.0} points × {} signals (estimated from the speed of the previous run)
+そのまま解く	Solve anyway
+全部の信号を残して解きます。解いている間も、状態の行の「止める (Esc)」で止められます	Solves and keeps all signals. You can stop it while solving with "Stop (Esc)" in the status line
+波形の窓で選んでいる {} 本の信号だけを残して解きます (約 {})。ほかのネットの波形は、あとで見られません。時間は同じくらいかかります	Solves and keeps only the {} signals chosen in the waveform window (about {}). You can't see the waveforms of other nets afterwards. It takes about the same time
+ネットの電圧だけを残し、部品の電流と部品の中の点は残さずに解きます。時間は同じくらいかかります	Solves and keeps only the net voltages, not the part currents or the points inside parts. It takes about the same time
+見ている信号だけ残して解く	Keep only the viewed signals
+解きません。終了時間を短くするか、刻みを粗くすると速くなります	Does not solve. A shorter stop time or a coarser step makes it faster
+# crates/app/src/schematic/value_fit_ui.rs
+{} の範囲「{} 〜 {}」を数値で入れてください (例: 1k 〜 100k)	Enter the range "{@2} to {@3}" of {@1} as numbers (e.g. 1k to 100k)
+過渡解析の終了時間を数値で入れてください	Enter the transient analysis end time as a number
+AC解析の周波数と点数を数値で入れてください	Enter numbers for the frequency and points of the AC analysis
+値が見つかりました ({} 回解析)。「回路図に入れる」で反映できます	Values found ({} analyses). Use "Put in schematic" to apply them
+目標を全部は満たせませんでした ({} 回解析)	Could not meet all the targets ({} analyses)
+値を合わせられませんでした: {e}	Could not fit the values: {e}
+回路図に入れました: {} (Ctrl+Z で戻せます)	Put in the schematic: {} (Ctrl+Z to undo)
+目標を書く	Write targets
+「スペック」の表を開きます。測る所と、下限・上限を書きます。両方書くと、真ん中を狙います	Opens the "Spec" table. Write what to measure and its lower and upper limits. If you write both, it aims for the middle
+目標はスペックの表のものを使います。動かす部品は、目標に効くものを選びます (どれが効くかは「温度とばらつき」の「感度」で分かります)。目標が 1 つなら部品も 1 つ、2 つなら 2 つが目安です。過渡解析の目標があると、解析を数十〜数百回くり返すので時間がかかります。先に過渡解析の終了時間を短くしておきましょう	The targets are those in the spec table. For the parts to change, choose ones that affect the target ("Sensitivity" in "Temperature and variation" shows which do). As a guide, 1 part for 1 target and 2 parts for 2 targets. With a transient analysis target it takes time, as the analysis is repeated tens to hundreds of times. Shorten the transient analysis stop time first
+動かす部品	Parts to change
+＋ 部品を足す	+ Add part
+値を動かしてよい部品 (抵抗・コンデンサ・コイル・直流の電源)。{MAX_PARTS} 個まで。範囲には今の値の 1/10 〜 10 倍が入ります	Parts whose value may change (resistor, capacitor, inductor, DC supply). Up to {MAX_PARTS}. The range is filled with 1/10 to 10 times the current value
+回路図で選んでいる部品を足します	Adds the part selected on the schematic
+ここより小さくはしません (例: 1k)。流してよい電流や、手持ちの部品で決めます	It will not go below this (e.g. 1k). Decide it from the current you can allow or the parts you have
+ここより大きくはしません (例: 100k)	It will not go above this (e.g. 100k)
+この部品は動かさない	Do not change this part
+先に「目標を書く」で、測る所と範囲を 1 つ以上書いてください	First write at least one thing to measure and its range with "Write targets"
+動かす部品を足してください	Add a part to change
+丸める先	Round to
+買える値の並び。E6 はコンデンサ、E24 はふつうの抵抗、E96 は 1% の抵抗。数字は 1〜10 の間にある値の数です	Series of values you can buy. E6 is for capacitors, E24 for ordinary resistors, E96 for 1% resistors. The number is how many values there are between 1 and 10
+値を探す	Find values
+部品の値を動かしながら解析をくり返し、目標を満たす値を探します。回路図はまだ変わりません	Repeats the analysis while changing the part values, and looks for values that meet the targets. The schematic does not change yet
+今	Now
+目標にいちばん合う値	Value that fits the targets best
+買える値に丸めたもの	Rounded to a value you can buy
+もう入れてあります	Already in the schematic
+探したあとで回路が変わりました。もう一度「値を探す」を押してください	The circuit changed after the search. Press "Find values" again
+回路図に入れる	Put in schematic
+「使う値」を回路図の部品に入れます。Ctrl+Z で戻せます	Puts the "Value to use" into the schematic parts. Ctrl+Z undoes it
+# crates/app/src/schematic/wave.rs
+スイープ	Sweep
+値を振る	Vary value
+反共振	Anti-resonance
+検証プラン	Verification plan
+このグラフに切り替えます。いま出ているグラフとは、別の回路 (変える前か後) のときの結果です	Switches to this graph. It is a result for a different circuit (before or after a change) from the graph shown now
+計算した結果が残っています。押すと、このグラフに切り替えます (計算し直しません)	The calculated result is kept. Click to switch to this graph (it is not recalculated)
+ネットの電圧を選びます。数字は「選んだ数 / 全部の数」です	Choose net voltages. The numbers are "chosen / total"
+部品を流れる電流を選びます。数字は「選んだ数 / 全部の数」です	Choose currents through parts. The numbers are "chosen / total"
+部品の電力を選びます。数字は「選んだ数 / 全部の数」です	Choose part powers. The numbers are "chosen / total"
+名前の一部を入れると、その文字を含む信号だけが並びます (大文字と小文字は区別しません)	Type part of a name to list only the signals that contain it (case does not matter)
+その文字を含む信号はありません	No signal contains that text
+{name}\nクリック = グラフに出す・外す、右クリック = これだけにする。\nマウスを当てている間、回路図でその場所が光ります	{name}\nClick = show on or remove from the graph, right-click = show only this.\nWhile the mouse is over it, that place lights up on the schematic
+# crates/app/src/schematic/wizard.rs
+電源の LC フィルタ (コイルとコンデンサ)	Supply LC filter (inductor and capacitor)
+電源の線にコイルとコンデンサを入れて、DC-DC のスイッチングの雑音などを下げるときの C を、下げたい周波数と量から決めます。共振の山と、それを抑えるダンピングの部品も出します	When you put an inductor and a capacitor in a supply line to lower noise such as DC-DC switching noise, this finds C from the frequency and the amount to lower. It also gives the resonance peak and the damping parts that suppress it
+下げたい周波数 (kHz)	Frequency to lower (kHz)
+下げたい雑音の周波数。DC-DC の後ろならスイッチング周波数 (データシートの値)	Frequency of the noise to lower. After a DC-DC, the switching frequency (datasheet value)
+下げたい量 (dB)	Reduction (dB)
+その周波数で何 dB 下げるか。20 dB = 1/10、40 dB = 1/100。1 段なら 60 dB くらいまで	How many dB to lower at that frequency. 20 dB = 1/10, 40 dB = 1/100. Up to about 60 dB with one stage
+コイル (µH)	Inductor (µH)
+手持ちか選んだコイルのインダクタンス。電源の線なら 1〜22 µH がよく使われます	Inductance of the inductor you have or chose. 1 to 22 µH is common for supply lines
+電源の電圧 (V)	Supply voltage (V)
+フィルタを通る電源の電圧 (負荷の抵抗と共振の Q を出すのに使う)	Voltage of the supply that goes through the filter (used for the load resistance and the resonance Q)
+フィルタを通って負荷に流れる電流の最大値。コイルの飽和電流を決める	Largest current through the filter to the load. It sets the inductor's saturation current
+# crates/sim-core/src/antires.rs
+GND のネットがありません	There is no GND net
+値の違うコンデンサが 2 個以上、GND との間に並んだネットがありません (同じ値だけなら、反共振は起きません)	No net has 2 or more capacitors of different values to GND (with the same value only, anti-resonance does not happen)
+{} は ESR・ESL が書かれていないので、よくある値で計算しました (1 µF 以上のセラミック 5 mΩ・0.7 nH、100 nF 20 mΩ・0.6 nH、33 µF 以上の電解 0.3 Ω・8 nH)。値に「100n ESR=20m ESL=0.6n」と書くか、ライブラリの型番の部品にすると、実物に近くなります	{} has no ESR or ESL written, so common values were used (ceramic of 1 µF or more 5 mΩ, 0.7 nH; 100 nF 20 mΩ, 0.6 nH; electrolytic of 33 µF or more 0.3 Ω, 8 nH). Write "100n ESR=20m ESL=0.6n" in the value, or use a library part with a part number, to get closer to the real circuit
+コンデンサまでの配線とビアは、1 個あたり {} と見ています。基板の電源のベタと IC の中の容量は入っていません	The tracks and vias to each capacitor are taken as {} each. The board's supply copper pour and the capacitance inside ICs are not included
+{names} を {} と同じ {} にそろえる	Change {names} to the same value as {}, {}
+{names} と同じ {} を 3 倍の数に増やす	Use 3 times as many {} capacitors like {names}
+間の値の {} を 1 個足す	Add one {} capacitor, a value in between
+{} と {} の直列を 1 組足す (ESR が {} くらいのコンデンサ 1 個でも)	Add one series pair of {} and {} (or a single capacitor with an ESR of about {})
+{} のコイル分と {} の容量が {} で反共振し、インピーダンスが {} に上がります (目標 {})	The inductive part of {} and the capacitance of {} anti-resonate at {}, raising the impedance to {} (target {})
+{net} のコンデンサ: {list}。{} はこの周波数ではもうコイルとして働き、{} はまだコンデンサなので、2 つが並列の共振 (反共振) を作ります (Q {:.1})。IC の電流がこの周波数の成分を持つと、電源が大きく揺れます。小さい値を 1 個だけ混ぜるより、同じ値をいくつも並べるか、損失 (ESR) のあるものを足すほうが平らになります{}	Capacitors on {net}: {list}. At this frequency {} already acts as an inductor while {} is still a capacitor, so the two form a parallel resonance (anti-resonance) (Q {:.1}). If the IC current has a component at this frequency, the supply swings a lot. Several capacitors of the same value, or adding one with some loss (ESR), give a flatter result than mixing in a single small one{}
+。いちばん効くのは「{}」で、山は {} になります	. The most effective fix is "{}", which brings the peak to {}
+。いちばん効くのは「{}」で、山は無くなります	. The most effective fix is "{}", which removes the peak
+反共振の山は {} で {}。目標 {} の下です	The anti-resonance peak is {@2} at {@1}. Below the target of {@3}
+反共振の山はありません	There is no anti-resonance peak
+{net} のコンデンサ: {list}	Capacitors on {net}: {list}
+# crates/sim-core/src/asbuilt.rs
+{r}: 電圧源がないので、出力抵抗を入れられません	{r}: there is no voltage source, so the output resistance can't be added
+{r}: 回路図にない部品です	{r}: this part is not in the schematic
+{r}: 実測の値を入れられるのは、抵抗・コンデンサ・コイルです	{r}: measured values can be entered for resistors, capacitors and inductors
+{r}: 回路図の値「{}」が数字ではないので、実測の値と比べられません	{r}: the schematic value "{}" is not a number, so it can't be compared with the measured value
+{r}: 実測の値は 0 より大きい数にしてください	{r}: the measured value must be greater than 0
+{r}: このモデルの値は変えられません (電圧で変わる式のモデルなど)	{r}: the value of this model can't be changed (such as a model whose formula depends on voltage)
+「R1=9.97k, C1=101n」のように、部品番号と値を組で並べてください	List pairs of refdes and value, like "R1=9.97k, C1=101n"
+{} の値「{}」を数字で入れてください (例: 9.97k)	Enter the value "{@2}" of {@1} as a number (e.g. 9.97k)
+# crates/sim-core/src/designcalc.rs
+下げたい周波数	Frequency to lower
+下げたい量	Reduction
+100 dB を超える量は 1 段の LC では無理です (部品と配線の寄生で 60〜80 dB あたりが限界)。2 段にするか、LDO と組み合わせましょう	More than 100 dB is not possible with a one-stage LC (parasitics of parts and tracks limit it to about 60 to 80 dB). Use 2 stages, or combine it with an LDO
+計算上の C	Calculated C
+使う C (E6, 切り上げ)	C to use (E6, rounded up)
+共振周波数 f0	Resonant frequency f0
+{}Hz で下がる量	Reduction at {}Hz
+{real_db:.1} dB ({:.4} 倍)	{real_db:.1} dB ({:.4} times)
+特性インピーダンス Z0 = √(L/C)	Characteristic impedance Z0 = √(L/C)
+負荷の抵抗 (電圧 ÷ 電流)	Load resistance (voltage ÷ current)
+共振の Q (負荷だけで)	Resonance Q (load only)
+{q:.1} (山の高さ 約 {:.0} dB)	{q:.1} (peak height about {:.0} dB)
+ダンピング (C に並べる)	Damping (across C)
+{}F と {} を直列	{}F and {} in series
+コイルの飽和電流	Inductor saturation current
+{:.0} mA 以上 (負荷の 1.3 倍)	{:.0} mA or more (1.3 times the load)
+LC のローパスは共振周波数 f0 = 1 ÷ (2π√(LC)) より上で 1 ÷ ((f/f0)² − 1) 倍、つまり 10 倍の周波数ごとに 40 dB 下がります	Above the resonant frequency f0 = 1 ÷ (2π√(LC)), an LC low-pass passes 1 ÷ ((f/f0)² − 1) times, that is, it falls 40 dB for every 10 times in frequency
+{db} dB は {:.0} 倍なので (f/f0)² = {:.0} + 1、f0 = {}Hz ÷ √{:.0} = {}Hz	{db} dB is a factor of {:.0}, so (f/f0)² = {:.0} + 1 and f0 = {}Hz ÷ √{:.0} = {}Hz
+C = 1 ÷ ((2π f0)² × L) = 1 ÷ ((2π × {}Hz)² × {}H) = {}F。買いやすい E6 (1・1.5・2.2・3.3・4.7・6.8) の大きいほうに丸めると f0 が下がり、よく下がる側になります	C = 1 ÷ ((2π f0)² × L) = 1 ÷ ((2π × {}Hz)² × {}H) = {}F. Rounding up to an easy-to-buy E6 value (1, 1.5, 2.2, 3.3, 4.7, 6.8) lowers f0, which reduces the noise more
+共振では L と C が打ち消し合い、Q = 負荷の抵抗 ÷ Z0 = {} ÷ {} = {q:.1} 倍に持ち上がります	At resonance L and C cancel out, and the signal is raised by Q = load resistance ÷ Z0 = {} ÷ {} = {q:.1} times
+抑えるには C に「4 倍の C と Z0 の約 0.6 倍の抵抗の直列」を並べます (Cd = {}F・Rd = {})。電解コンデンサなら ESR を Rd の代わりにできます	To suppress it, put "4 times C in series with a resistor of about 0.6 times Z0" across C (Cd = {}F, Rd = {}). With an electrolytic capacitor, its ESR can take the place of Rd
+共振で f0 ({}Hz) 付近の雑音が約 {:.0} dB 持ち上がります。ダンピングを入れるか、ESR が Z0 くらいの電解コンデンサを並べましょう	Resonance raises noise near f0 ({}Hz) by about {:.0} dB. Add damping, or put an electrolytic capacitor with an ESR of about Z0 in parallel
+f0 が 1 kHz より低いと、負荷の急な変化で電圧が大きく揺れ、L と C も大きくなります。コイルを大きくするか、下げる量を控えめにしましょう	If f0 is below 1 kHz, a sudden load change swings the voltage a lot, and L and C get large. Use a larger inductor or ask for less reduction
+60 dB を超えると、コンデンサの ESL やコイルの巻線の容量、配線の結合で、計算ほど下がりません。2 段に分けるのが確実です	Above 60 dB, the capacitor's ESL, the inductor's winding capacitance and coupling between tracks keep it from falling as much as calculated. Splitting it into 2 stages is the sure way
+セラミックコンデンサは DC の電圧で容量が減ります (X5R・X7R の小さいものは半分以下にも)。電圧をかけたときの容量で選びましょう	Ceramic capacitors lose capacitance under DC voltage (small X5R and X7R ones can fall below half). Choose by the capacitance with the voltage applied
+コイルの直流抵抗 (DCR) で電圧が下がります: {i_ma} mA × DCR。また、DC-DC の入力に入れるときは、入力が負性抵抗に見えるので発振することがあります	The inductor's DC resistance (DCR) drops the voltage: {i_ma} mA × DCR. Also, at the input of a DC-DC it may oscillate, because the input looks like a negative resistance
+回路図に置いたら、解析の「フィルタの共振の点検」で山の高さとダンピングを、AC 解析で下がり方を確かめられます	Once it is in the schematic, you can check the peak height and damping with "Filter resonance check" in the analyses, and the reduction with AC analysis
+コイルが飽和 (電流が飽和電流を超える): インダクタンスが急に減り、ほとんど下がらなくなります	Inductor saturates (current over the saturation current): the inductance falls suddenly and there is hardly any reduction
+C が断線・容量抜け: f0 が上がり、下げたい周波数でほとんど下がりません	C open or lost capacitance: f0 rises and there is hardly any reduction at the wanted frequency
+ダンピングが無い: f0 付近の雑音や負荷の変化で出力がリンギングし、元より悪くなることがあります	No damping: noise near f0 or load changes make the output ring, and it can be worse than without the filter
+C がショート: 電源が GND に短絡され、コイルと前段に大電流が流れます	C shorted: the supply is shorted to GND and a large current flows in the inductor and the stage before it
+# crates/sim-core/src/diagnose.rs
+{u} はオペアンプの電源が逆です (V+ が V− より低い)。V+ に高い方、V− に低い方 (単電源なら GND) をつなぎましょう。実物は、逆につなぐと大きな電流が流れて壊れます	The op-amp supply of {u} is reversed (V+ is lower than V−). Connect the higher voltage to V+ and the lower one to V− (GND for a single supply). A real part connected backwards draws a large current and breaks
+# crates/sim-core/src/filterres.rs
+{} は外して、{net} を 0 V の電源として計算しました (過渡解析を実行すると、その平均の電圧にします)	{} was removed and {net} was calculated as a 0 V supply (after a transient analysis, its average voltage is used)
+低い周波数で出力に何も届きません (フィルタではないか、つながっていません)	Nothing reaches the output at low frequency (it is not a filter, or it is not connected)
+電源のフィルタ (コイルかフェライトビーズと、その先から GND へのコンデンサ) が回路図にありません	The schematic has no supply filter (an inductor or ferrite bead, with a capacitor from there to GND)
+{}: ネットが回路にありません	{}: the net is not in the circuit
+{}: 出力インピーダンスを計算できません: {e}	{}: the output impedance can't be calculated: {e}
+{} と {} の直列 (ESR がこの値の電解コンデンサ) を {} と GND の間に	{} and {} in series (an electrolytic capacitor with this ESR) between {} and GND
+{} の抵抗を {} に並列に	a {} resistor across {}
+{} の入力のフィルタ {}: 過渡解析を実行すると、{conv} の入力の負性抵抗と比べます (Middlebrook の条件)	Input filter of {}, {}: run a transient analysis to compare it with the negative resistance of the {conv} input (Middlebrook condition)
+{} の入力の電力が過渡解析から読めません ({} の電流が記録されていません)	The input power of {} can't be read from the transient analysis (the current of {} was not recorded)
+{} で +{peak_db:.0} dB → {} (ESR {}) を {} に	at {}: +{peak_db:.0} dB → add {} (ESR {}) on {}
+{} で +{peak_db:.0} dB	at {}: +{peak_db:.0} dB
+山は抑えられています	The peak is under control
+。{} と発振します	. Oscillates with {}
+。{} と発振の恐れ	. May oscillate with {}
+100 倍以上	more than 100 times
+{q:.1} 倍	{q:.1} times
+{} の共振はよく抑えられています (山 {peak_db:.1} dB)。この周波数の雑音を持ち上げません	The resonance at {} is well suppressed (peak {peak_db:.1} dB). It does not raise the noise at this frequency
+{} で {peak_db:.0} dB 持ち上げます ({qs}): この近くの雑音は、フィルタを通ると {times}になります。損失の小さい部品 (MLCC・低い周波数のビーズ) どうしの LC は、こうなりがちです。Z0 = √(L/C) ≈ {}	Raises {peak_db:.0} dB at {} ({qs}): noise near here becomes {times} as large after the filter. An LC of low-loss parts (MLCC, a bead at low frequency) tends to do this. Z0 = √(L/C) ≈ {}
+。{} に損失 (コイルの DCR・コンデンサの ESR) が入っていないので、山は実物より高く出ています。値に「10u DCR=30m」「22u ESR=5m」のようにデータシートの値を書くと近くなります	. {} has no loss written (inductor DCR, capacitor ESR), so the peak comes out higher than in the real circuit. Write the datasheet values, like "10u DCR=30m" or "22u ESR=5m", to get closer
+。直し方: {} (山は {:.1} dB に)	. Fix: {} (peak becomes {:.1} dB)
+。または {} (山は {:.1} dB。ただし 10·f0 での下げが {:.0} dB に減ります)	. Or {} (peak {:.1} dB, but the reduction at 10·f0 falls to {:.0} dB)
+。{} の入力は −{} の負性抵抗 ({:.2} V・{})	. The input of {} is a negative resistance of −{} ({:.2} V, {})
+。フィルタの出力インピーダンスはそれより {:.0} dB 低く、Middlebrook の条件を満たします	. The filter's output impedance is {:.0} dB lower than that, so the Middlebrook condition is met
+。フィルタの出力インピーダンスの山 ({}) がそれより大きく、Middlebrook の条件を満たしません: DC-DC の制御とフィルタが合わさって発振します (過渡解析で {} が揺れ続けていないか見てください)	. The peak of the filter's output impedance ({}) is larger than that, so the Middlebrook condition is not met: the DC-DC control and the filter together oscillate (check in the transient analysis that {} does not keep swinging)
+。フィルタの出力インピーダンスの山 ({}) との差は {:.1} dB しかありません (10 dB 以上ほしい): DC-DC の制御とフィルタが合わさって発振することがあります	. The peak of the filter's output impedance ({}) is only {:.1} dB away from it (you want 10 dB or more): the DC-DC control and the filter together may oscillate
+。上のダンピングで {d:.0} dB	. With the damping above, {d:.0} dB
+。足りなければ {} の容量を {} 以上に (コイルはそのまま)	. If that is not enough, make the capacitance on {} at least {} (keep the inductor)
+。入力の電圧がいちばん低いとき・負荷がいちばん重いときに |Rin| は最小です	. |Rin| is smallest at the lowest input voltage and the heaviest load
+# crates/sim-core/src/fra.rs
+内部エラー: V({name}) が結果にありません	Internal error: V({name}) is missing from the results
+信号を入れる部品「{part}」がありません。出力から帰還の点 (FB) へ行く抵抗を選んでください	There is no part "{part}" to inject the signal at. Choose the resistor from the output to the feedback point (FB)
+「{part}」は抵抗ではありません。出力から帰還の点 (FB) へ行く抵抗 (分圧の上側) を選んでください	"{part}" is not a resistor. Choose the resistor from the output to the feedback point (FB) (the upper divider resistor)
+「{name}」は、出力と帰還の点 (FB) の間の抵抗ではありません (分圧の上側の抵抗を選んでください)	"{name}" is not a resistor between the output and the feedback point (FB) (choose the upper divider resistor)
+「{name}」の端が電源につながっているので、ループを測れません。出力から帰還の点へ行く抵抗を選んでください	One end of "{name}" is connected to a supply, so the loop can't be measured. Choose the resistor from the output to the feedback point
+{} まで解いても落ち着かないので、ループを測れません (動いているのは {})。「落ち着くまで解いて測る」で確かめてください	It has not settled even after solving up to {}, so the loop can't be measured ({} is still moving). Check it with "Solve until settled and measure"
+スイッチングの間隔がそろっていない (軽い負荷での間引き・バースト) ので、ループを測れません。負荷を重くしてください	The switching interval is not even (pulse skipping or bursts at light load), so the loop can't be measured. Make the load heavier
+スイッチングの周波数 ({}Hz) の半分より上は測れないので、{}Hz までにしました	Above half the switching frequency ({}Hz) can't be measured, so the upper end was set to {}Hz
+スイッチングしない回路です。下の周波数を入れるか、ふつうのループゲインを使ってください	This circuit does not switch. Enter the lower frequency, or use the normal loop gain
+刻みが粗いので、{}Hz までにしました (刻みを細かくすると、上まで測れます)	The step is coarse, so the upper end was set to {}Hz (a finer step lets it measure higher)
+測る周波数の範囲が狭すぎます。下の周波数を下げるか、上の周波数を上げてください	The frequency range to measure is too narrow. Lower the lower frequency or raise the upper one
+入れた信号のとおりに出力が動かず、ループを測れません。ループが発振している (出力が、スイッチングとは別に揺れている) かもしれません。過渡解析で出力の波形を確かめてください	The output does not follow the injected signal, so the loop can't be measured. The loop may be oscillating (the output swings apart from the switching). Check the output waveform with transient analysis
+{} 点のうち {rough} 点は、信号の大きさを変えると答えが {:.0} % より変わったので外しました。出力フィルタの共振の山か、ループが不安定に近い所です	Of {} points, {rough} were left out because the answer changed by more than {:.0} % when the signal size changed. They are at the resonance peak of the output filter or where the loop is close to unstable
+この範囲ではループゲインが 1 を超えません。下の周波数を下げてみてください。それでも超えないなら、選んだ抵抗が帰還のループの途中にないか、出力側のネットが逆かもしれません	The loop gain does not go above 1 in this range. Try reducing the lower frequency. If it still does not, the chosen resistor may not be in the feedback loop, or the output-side net may be the wrong one
+# crates/sim-core/src/leakage.rs
+漏れのない回路の過渡解析ができませんでした: {e}	The transient analysis of the circuit without leakage failed: {e}
+ネット {n} が見つかりません	Net {n} not found
+5 V を超える電圧のネットがありません。漏れで困るほどの電圧がない回路です	No net has a voltage above 5 V. This circuit has no voltage high enough for leakage to matter
+トランジスタ (MOSFET・バイポーラ) のゲート・ベースがありません	There is no transistor (MOSFET, bipolar) gate or base
+# crates/sim-core/src/misuse.rs
+{s} を逆につなぐ	Connect {s} backwards
+{s} に {} V をつなぐ	Connect {} V to {s}
+{n} を GND にショート	Short {n} to GND
+{} の {pin} に、逆向きに {:.1} V かかっています (多くの IC は −0.3 V まで)	{} {pin} has {:.1} V in reverse (many ICs allow only down to −0.3 V)
+電源の入口に、逆接続の保護 (直列のショットキーダイオードか P チャネル MOSFET) を入れます。	Put reverse-polarity protection (a series Schottky diode or a P-channel MOSFET) at the supply input.
+{} の {pin} に {:.1} V かかっています。最大 {} V を超えています	{} {pin} has {:.1} V. This is over the max of {} V
+入口に、電圧を抑える部品 (ツェナーダイオードか TVS と、その前の抵抗かヒューズ) を入れるか、入力の電圧の範囲が広い部品を選びます。	Put a part that limits the voltage at the input (a Zener diode or TVS, with a resistor or fuse before it), or choose a part with a wider input voltage range.
+DC動作点を解けませんでした (誤りを入れる前の回路): {e}	Could not solve the DC operating point (the circuit before the mistake): {e}
+「{}」を回路に入れられません (その電源・ネットがありません)	"{}" can't be put into the circuit (that supply or net does not exist)
+電源の入口に直列のショットキーダイオード (1N5819 など) を入れると、逆につないでも電流が流れません。電圧が 0.3〜0.4 V 下がります	With a series Schottky diode (such as 1N5819) at the supply input, no current flows even if it is connected backwards. The voltage drops by 0.3 to 0.4 V
+電圧を下げたくないときは、P チャネル MOSFET (AO3401A など) の逆接続保護にします (レッスン 21)	If you do not want the voltage drop, use reverse-polarity protection with a P-channel MOSFET (such as AO3401A) (lesson 21)
+入口に、決まった電圧で電流を逃がすツェナーダイオードか TVS を入れ、その前に抵抗かヒューズを入れて、逃がす電流を制限します	Put a Zener diode or TVS, which diverts current at a set voltage, at the input, with a resistor or fuse before it to limit the diverted current
+レギュレータの入力の最大電圧が大きい部品 (7805 は 35 V まで) を入口に置くと、高い電源でも中の IC は守られます	With a regulator that has a high max input voltage at the input (up to 35 V for the 7805), the ICs inside are protected even from a high supply
+コネクタに出る線に直列の抵抗 (100〜470 Ω) を入れると、ショートしても電流が制限されます	With a series resistor (100 to 470 Ω) in the wire going to the connector, the current is limited even if it is shorted
+電源の入口にヒューズを入れると、誤りで大きな電流が流れたときに切れて、ほかの部品を守ります (レッスン「保護回路」)	A fuse at the supply input blows when a mistake causes a large current, and protects the other parts (lesson "Protection circuits")
+危険: 状態が定まりません。実機では大きな電流が流れ、部品が壊れるおそれがあります	Dangerous: the state is undefined. In reality a large current may flow and break parts
+安全: 定格を超える部品は新しく出ません	Safe: no new part goes over its rating
+注意: 余裕がなくなる部品があります	Caution: some parts lose their margin
+危険: 定格を超える部品があり、壊れるおそれがあります	Dangerous: some parts are over their rating and may break
+{} が {}s で切れて、回路を守りました	{} blew at {}s and protected the circuit
+電源の電流: {}A → {}A	Supply current: {}A → {}A
+# crates/sim-core/src/noise.rs
+1/f 雑音 (ゆらぎの雑音)	1/f noise (flicker noise)
+半導体の中の欠陥に電子が出入りして、電流がゆっくり揺らぎます。周波数が低いほど大きく (密度は 1/√f)、数 Hz〜1 kHz で白色雑音を上回ります。大きさはモデルの KF・AF (KF·I^AF/f)。	Electrons move in and out of defects in the semiconductor, so the current fluctuates slowly. It is larger at lower frequencies (density 1/√f), and exceeds white noise below a few Hz to 1 kHz. Its size comes from KF and AF of the model (KF·I^AF/f).
+電流を小さくするか、1/f 雑音の小さい品種 (データシートの 1/f の角の周波数が低いもの・0.1〜10 Hz の雑音が小さいもの) を選びます。チョッパ安定化のオペアンプは 1/f 雑音がほとんどありません。	Lower the current, or choose a type with low 1/f noise (a low 1/f corner frequency or low 0.1 to 10 Hz noise in the datasheet). Chopper-stabilized op-amps have almost no 1/f noise.
+部品のモデルの雑音	Noise of the part model
+IC の中の雑音を、データシートの雑音の密度 (nV/√Hz) どおりにモデルに入れたものです。データシートに 0.1〜10 Hz の雑音があるモデルは、低い周波数で 1/f に上がります。	The noise inside the IC, put into the model to match the noise density in the datasheet (nV/√Hz). Models whose datasheet gives 0.1 to 10 Hz noise rise as 1/f at low frequencies.
+雑音の小さい品種を選びます。LDO・電圧基準なら、雑音を下げるピン (NR・SET) のコンデンサを大きくすると減る品種が多くあります。	Choose a type with low noise. For LDOs and voltage references, many types get quieter with a larger capacitor on the noise reduction pin (NR, SET).
+# crates/sim-core/src/ratings.rs
+{} に逆向きに {:.2} V かかっています (定格 {} V の {:.0}%、許されるのは短い時間だけ {:.0}% まで)	{} has {:.2} V across it in reverse; against its rating of {} V that is {:.0}% (up to {:.0}% is allowed, for a short time only)
+極性のあるコンデンサです。1 番ピン (+、本体の帯の側) を電圧の高い側につなぎます。逆向きに電圧がかかり続けると、ショートして発熱・発火することがあります。	This capacitor has polarity. Connect pin 1 (+, the side with the band on the body) to the higher voltage. If a reverse voltage stays on it, it may short, heat up and catch fire.
+{} の電圧 {:.1} V は、定格 {} V の {:.0}% です (メーカーの推奨は {:.0}% 以下)	The voltage on {} is {:.1} V; against its rating of {} V that is {:.0}% (the manufacturer recommends {:.0}% or less)
+固体タンタルは、電源を入れた瞬間の突入電流や電圧の山でショートして燃えることがあり、定格の半分ほどで使うよう勧められています。定格電圧の高い品 (いまの 2 倍) にするか、アルミ電解・セラミックにします。	Solid tantalum capacitors can short and burn from the inrush current at power-on or a voltage peak, so using them at about half the rating is recommended. Use one with a higher rated voltage (2 times the current one), or change to aluminum electrolytic or ceramic.
+# crates/sim-core/src/settle.rs
+負荷の {l} が、回路にありません	Load {l} is not in the circuit
+{} まで解きましたが、スイッチングが始まりません。EN・UVLO のピンと入力の電圧を確かめてください	Solved up to {}, but the switching does not start. Check the EN and UVLO pins and the input voltage
+電流を振る負荷 (GND との間の抵抗か電流源) が見つかりません。負荷の部品を選んでください	No load for sweeping the current (a resistor or current source to GND) was found. Choose the load part
+基板の銅	Board copper
+入力の電源 {name} が、回路にありません	Input supply {name} is not in the circuit
+負荷の電流は、0 より大きい数で入れてください	Enter the load current as a number greater than 0
+# crates/sim-core/src/sketch/mod.rs
+ピン {p} はありません (Pico 2 は GP0〜GP28 の 0〜28。A0〜A2 は 26〜28 の別名、LED_BUILTIN は 25)	There is no pin {p} (the Pico 2 has 0 to 28 for GP0 to GP28. A0 to A2 are other names for 26 to 28, and LED_BUILTIN is 25)
+# crates/sim-core/src/sketch/parse.rs
+波かっこの閉じ忘れがあります	A closing brace is missing
+# crates/sim-core/src/soa.rs
+{}: 安全動作領域 (SOA) の DC の線の中だけで動いています	{}: stays inside the DC line of the safe operating area (SOA)
+超えています。壊れるおそれがあります	over the limit. It may break
+余裕があります	there is margin
+{} が、{} {}V・{}A を通って {} の間、安全動作領域 (SOA) の DC の線の外にいます。許される時間の {:.0} % を使い、{end}	{}: passing through {} {}V, {}A, it is outside the DC line of the safe operating area (SOA) for {}. It uses {:.0} % of the allowed time: {end}
+トランジスタに高い電圧がかかったまま、大きな電流が流れています。電圧が高いほど、流してよい電流と時間は減ります。時間を短くする (ゲートを速く動かす)、電流を減らす (コンデンサを小さくする・抵抗を直列に入れる)、安全動作領域の広い部品 (DC の線がある、リニア用) に替える、のどれかで減らします。	A large current flows while a high voltage is across the transistor. The higher the voltage, the less current and time are allowed. Reduce it in one of these ways: make the time shorter (drive the gate faster), lower the current (smaller capacitor, series resistor), or change to a part with a wider safe operating area (one for linear use, with a DC line).
+# crates/sim-core/src/spice_in.rs
+{inst}: モデルの「* flicker {el}」は抵抗ではありません。1/f 雑音は抵抗の雑音にだけ付けられます	{inst}: "* flicker {el}" in the model is not a resistor. 1/f noise can only be added to the noise of a resistor
+{inst}: モデルの「* flicker {el}」の素子 {el} がモデルの中にありません	{inst}: the element {el} of "* flicker {el}" in the model is not in the model
+# crates/sim-core/src/supplynoise.rs
+電源 {p}	Supply {p}
+フィルタ {part}	Filter {part}
+フィルタ {part} + {}	Filter {part} + {}
+ネット {load} が回路図にありません	Net {load} is not in the schematic
+負荷のネットに GND は選べません。電源の線 (LDO の出力など) を選んでください	GND can't be chosen as the load net. Choose a supply line (such as an LDO output)
+{load} から電源 (GND につながる電圧源) までたどれません。LDO・DC-DC・コイル・ビーズ・抵抗でつながっているか確かめてください	Can't trace from {load} to a supply (a voltage source connected to GND). Check that they are connected through LDOs, DC-DCs, inductors, beads or resistors
+帯は 0 より大きく、下の端より上の端を高くしてください (1 MHz は 1Meg と書きます。1M は 1 mHz です)	The band must be above 0, with the upper end higher than the lower end (write 1 MHz as 1Meg; 1M is 1 mHz)
+{net} の波形が過渡解析にありません (全部のネットを記録して実行し直してください)	The waveform of {net} is not in the transient analysis (run it again recording all nets)
+最後の過渡解析に、鎖のネットの電圧がありません。過渡解析を実行してから計算してください	The last transient analysis has no voltages for the nets in the chain. Run a transient analysis before calculating
+過渡解析の後ろ半分が短く、{} より低い周波数は見えません (長く実行すると低い所まで見えます)	The second half of the transient analysis is short, so frequencies below {} can't be seen (a longer run shows lower ones)
+{net} の雑音を計算できません: {e}	The noise of {net} can't be calculated: {e}
+鎖の始まり。この電源そのもののリップルは、電源の波形のとおりです	Start of the chain. The ripple of this supply itself is as in its waveform
+{} でスイッチング。出力のリップルは {} (振幅)、スパイク込みの p-p {}。後ろの段がこれをどれだけ下げるかが鍵です	Switches at {}. The output ripple is {} (amplitude), p-p with spikes {}. What matters is how much the later stages lower this
+スイッチングの周波数が分かりません	The switching frequency is not known
+スイッチングの周波数で {a:.0} dB しか下げていません。角の周波数がスイッチングに近いか、コイル・ビーズがその周波数で効いていません (フェライトビーズは数百 kHz ではほとんど抵抗になりません)。LC の L か C を大きくします	Lowers the switching frequency by only {a:.0} dB. Either the corner frequency is close to the switching, or the inductor or bead does not work at that frequency (a ferrite bead has almost no resistance at hundreds of kHz). Make L or C of the LC larger
+スイッチングの周波数で {a:.0} dB 下げます	Lowers the switching frequency by {a:.0} dB
+このフィルタの効きは、前のネットにスイッチングの線が無いので測れません	The effect of this filter can't be measured, because there is no switching line on the net before it
+。ただし {} で {g:.0} dB 持ち上げています (LC の共振)。電解コンデンサ (ESR のある) を並べるか、コイルに抵抗を並べてダンピングします (値は「フィルタの共振の点検」で)	. However, it raises {g:.0} dB at {} (LC resonance). Damp it with an electrolytic capacitor (with ESR) in parallel, or a resistor across the inductor (get the values from "Filter resonance check")
+スイッチングの周波数の除去 (PSRR) {a:.0} dB	Rejection at the switching frequency (PSRR) {a:.0} dB
+前のネットにスイッチングの線が無いので、除去 (PSRR) は測れません	The rejection (PSRR) can't be measured, because there is no switching line on the net before it
+。自分の雑音 {}	. Its own noise {}
+。出力にはリップルの方が多く残っています: LDO の PSRR は高い周波数で下がるので、前に LC のフィルタを入れるか、高い周波数の PSRR の高い LDO にします	. More ripple than noise is left on the output: the PSRR of an LDO falls at high frequencies, so put an LC filter before it or use an LDO with high PSRR at high frequencies
+。{} で {g:.0} dB 持ち上げています	. Raises {g:.0} dB at {}
+{} では、スイッチングのリップル ({}) が部品の雑音 ({}) より大きく、合計 {}。フィルタの段を足すか、スイッチングの周波数で効く段 (LC・高い周波数の PSRR の高い LDO) を強くすると下がります	At {}, the switching ripple ({}) is larger than the noise of the parts ({}); total {}. Adding a filter stage, or strengthening a stage that works at the switching frequency (LC, an LDO with high PSRR at high frequencies), lowers it
+{} では、部品の雑音 ({}{}) が決め手で、リップルは {} まで下がっています。合計 {}。下げるには雑音の小さい LDO か、雑音を下げるピン (SET・NR) のコンデンサを大きくします	At {}, the noise of the parts ({}{}) decides the result, and the ripple is down to {}. Total {}. To lower it, use an LDO with less noise or a larger capacitor on the noise reduction pin (SET, NR)
+、いちばん多いのは {t}	, the largest is {t}
+{} のリップルは {} (スパイク込みの p-p {})	The ripple of {} is {} (p-p with spikes {})
+# crates/sim-core/src/supplyplan.rs
+起動の時間	Start-up time
+電源を入れてから、出力が落ち着いた電圧の 1% (リップルのほうが大きければリップル) 以内に入って出なくなるまで。参考の値です	From power-on until the output enters and stays within 1% of the settled voltage (or within the ripple, if that is larger). For reference
+起動で出力がいちばん高くなった所の、決めた電圧からの超え。大きいと、つないだ IC の最大定格を超えます	How far the output went above the intended voltage at its highest point during start-up. If large, it exceeds the max rating of the connected ICs
+全負荷・半分・1/10 の負荷のうち、出力の平均がいちばんずれた所	Among full, half and 1/10 load, where the output average is furthest off
+3 つの負荷のうち、出力の揺れ (山から谷まで) がいちばん大きい所。コンデンサの ESR や容量で決まります	Among the 3 loads, where the output ripple (peak to peak) is largest. It depends on the ESR and capacitance of the capacitors
+効率 (全負荷)	Efficiency (full load)
+全負荷のときの 出力の電力 ÷ 入力の電力。下限を書いたときだけ合否を出します	Output power ÷ input power at full load. Pass/fail is given only when a minimum is written
+負荷の急増	Load step up
+負荷の電流が 1/10 から全部へ一瞬で増えたときの、出力の落ち込み。出力のコンデンサが足りないと大きくなります	Output dip when the load current goes from 1/10 to full in an instant. It gets large when the output capacitance is not enough
+負荷の急減	Load step down
+負荷の電流が全部から 1/10 へ一瞬で減ったときの、出力の跳ね上がり。コイルに残った電気が行き場を失って上がります	Output jump when the load current goes from full to 1/10 in an instant. The energy left in the inductor has nowhere to go and raises it
+負荷が変わってから、落ち着いた電圧の 1% (リップルのほうが大きければリップル) 以内に戻るまで。急増と急減の長いほう	From the load change until the output is back within 1% of the settled voltage (or within the ripple, if that is larger). The longer of step up and step down
+入力の急上昇	Input step up
+入力がいちばん低い電圧からいちばん高い電圧へ 10µs で上がったときの、出力の跳ね上がり (全負荷)	Output jump when the input rises from the lowest to the highest voltage in 10µs (full load)
+入力の急低下	Input step down
+入力がいちばん高い電圧からいちばん低い電圧へ 10µs で下がったときの、出力の落ち込み (全負荷)	Output dip when the input falls from the highest to the lowest voltage in 10µs (full load)
+短絡のコイル電流	Inductor current in a short
+出力を 20mΩ で短絡している間の、コイルの電流のいちばん大きい値。コイルの飽和電流と比べてください。参考の値です: 実物の IC が持つ「止まって再起動」や「周波数を下げる」保護は、モデルに入っていないことがあります	Largest inductor current while the output is shorted with 20mΩ. Compare it with the inductor's saturation current. For reference: protection in the real IC such as "stop and restart" or "lower the frequency" may not be in the model
+短絡後の出力	Output after a short
+短絡を外して落ち着いたあとの、出力のずれ。参考の値です: 実物の保護の動き方は、IC のデータシートで確かめてください	Output error after the short is removed and it has settled. For reference: check the IC datasheet for how the real protection works
+入力の電圧を、0 より大きい数で 1 つ以上入れてください	Enter at least one input voltage as a number greater than 0
+全負荷の電流は、0 より大きい数で入れてください	Enter the full-load current as a number greater than 0
+負荷のネットが見つかりません	The load net was not found
+負荷の {l} は、GND との間の抵抗か電流源ではありません	Load {l} is not a resistor or current source to GND
+入力 {} V で、出力 {} に電圧が出ません	With an input of {} V, no voltage appears at the output {}
+{}A のとき	at {}A
+いちばん高い所 {:.3} V	Highest {:.3} V
+いちばん低い所 {:.3} V	Lowest {:.3} V
+落ち着きません	Does not settle
+急増	step up
+急減	step down
+戻ります	Recovers
+戻りません	Does not recover
+{back}。いちばん高い所 {:.3} V	{back}. Highest {:.3} V
+{} % まで	up to {} %
+{e} % 以上	{e} % or more
+# crates/sim-core/src/tran.rs
+{name}: 初期電圧 IC={v} を置けませんでした (ほかのコンデンサの IC= と輪になって食い違っています)。{got:.4} V から始めました	{name}: the initial voltage IC={v} could not be set (it conflicts with the IC= of other capacitors in a loop). It started from {got:.4} V
+# crates/sim-core/src/tran_ratings.rs
+ ({n} 回)	 ({n} times)
+コイル (リレー・ソレノイド・モーター) の電流を切った瞬間の逆起電力か、接点のばたつき (チャタリング) で切れるたびのはね上がりです。コイルにフライバックダイオード (カソードを + 側に) を並べるか、TVS・RC スナバで抑えます。ばたつくたびに繰り返すので、1 回なら耐えても回数で壊れます。	This is the back EMF at the moment the current of a coil (relay, solenoid, motor) is switched off, or a spike each time a bouncing contact opens. Suppress it with a flyback diode across the coil (cathode to the + side), or a TVS or RC snubber. It repeats with every bounce, so even if the part survives one, many of them break it.
+。最初は {}s、いちばん大きいのは {}s	. The first is at {}s and the largest at {}s
+{r} の {what} が一瞬 {} V になり、最大定格 {} V を超えています{}	{what} of {r} momentarily reaches {} V, over its max rating of {} V{}
+{r} の {what} が一瞬 {} V になり、最大定格 {} V の {:.0}% です (余裕が少ないです)	{what} of {r} momentarily reaches {} V; against its max rating of {} V that is {:.0}% (little margin)
+電圧には、最大定格の 8 割以下に収まるように余裕をとります。はね上がりを抑える (フライバックダイオード・TVS・スナバ) か、耐圧の大きい部品を選びます。	Keep voltages at 80% of the max rating or less. Suppress the spike (flyback diode, TVS, snubber) or choose a part with a higher voltage rating.
+{r} の電流が一瞬 {}A になり、定格 {}A の {:.0} 倍です{}	The current in {r} momentarily reaches {}A; against its rating of {}A that is {:.0} times{}
+定格の電流は流し続けられる値です。一瞬だけなら、データシートのパルスの定格 (IDM・IFSM など) まで流せます。それも超えるなら、電流を制限する抵抗を入れるか、大きい部品にします。	The rated current is the value that can flow continuously. For a moment, it can go up to the pulse rating in the datasheet (IDM, IFSM, etc.). If it exceeds that too, add a resistor to limit the current or use a larger part.
+{r} の電流が一瞬 {}A になり、定格 {}A を超えます{}	The current in {r} momentarily reaches {}A, over its rating of {}A{}
+定格の電流は流し続けられる値です。一瞬だけなら、データシートのパルスの定格 (IDM・IFSM など) と、その長さで確かめます。	The rated current is the value that can flow continuously. For a moment, check it against the pulse rating in the datasheet (IDM, IFSM, etc.) and its duration.
+データシートの過渡熱抵抗から	from the datasheet's transient thermal impedance
+形 ({}) の目安から	from the typical value for the package ({})
+{r} の損失が一瞬 {} W になり (この間の熱 {} J)、接合部が {} °C まで上がる見込みです ({how}。最大 {} °C){}	The loss in {r} momentarily reaches {} W ({} J of heat in that time), and the junction is expected to rise to {} °C ({how}; max {} °C){}
+トランジスタに電圧がかかったまま大きな電流が流れています (上下の同時オン・半オン・短絡・コイルを切る瞬間)。短い時間なら耐えられる量をデータシートの安全動作領域 (SOA) の図で確かめ、同時オンを防ぐ・電流を制限する・大きい部品にする、のどれかで減らします。熱の伝わり方が形の目安のときは、データシートの過渡熱抵抗 (Zth) を部品に入れると正確になります。	A large current flows while voltage is across the transistor (shoot-through, half-on, a short, or the moment a coil is switched off). Check in the datasheet's safe operating area (SOA) graph how much it can stand for a short time, and reduce it by preventing shoot-through, limiting the current, or using a larger part. When the heat flow is a typical value for the package, entering the datasheet's transient thermal impedance (Zth) in the part makes it accurate.
+{r} が終わりの所でも {} W を出し続けています。このまま続けば、接合部は約 {} °C になる見込みです (熱抵抗 {} °C/W。今の計算の終わりでは {} °C。最大 {} °C)	{r} is still putting out {} W at the end. If this goes on, the junction is expected to reach about {} °C (thermal resistance {} °C/W; {} °C at the end of this run; max {} °C)
+計算の時間が短く、温まりきる前に終わっていますが、損失が止まらなければ壊れます。半分オン (ゲートが少しだけ上がっている・ゲートへの漏れ) か、電流を流し続けるつもりの部品なら放熱 (銅の面積・ヒートシンク) と部品の大きさを見直します。	The run is short and ends before the part has fully warmed up, but it will break if the loss does not stop. Either it is half on (the gate is slightly raised, or leakage to the gate), or, if the part is meant to carry current continuously, review the heat sinking (copper area, heatsink) and the part size.
+{r} (LED) に逆向きに一瞬 {} V かかります。LED の逆耐圧は 5 V 程度です{}	{r} (LED) momentarily has {} V across it in reverse. An LED can only take about 5 V in reverse{}
+LED に逆向きの保護ダイオードを並べるか、はね上がりの元 (コイルを切る所) を抑えます。	Put a protection diode in the opposite direction across the LED, or suppress the source of the spike (where a coil is switched off).
+{r} に一瞬 {} V かかります。小さいチップコンデンサの耐圧は 16〜50 V 程度が多いです{}	{r} momentarily has {} V across it. Small chip capacitors are often rated for only 16 to 50 V{}
+かかる電圧の 2 倍ほどの耐圧がある品を選ぶか、はね上がりを抑えます。	Choose one rated for about 2 times the voltage applied, or suppress the spike.
+ (ほかに {} 本)	 ({} more pins)
+電源より {} V 高い	{} V above the supply
+GND より {} V 低い	{} V below GND
+{} の {pin} ピンが一瞬 {} V ({side}) になります。多くの IC のピンは GND − 0.5 V 〜 電源 + 0.5 V までです{}{more}	The {pin} pin of {} momentarily reaches {} V ({side}). Most IC pins allow GND − 0.5 V to supply + 0.5 V{}{more}
+ピンの中の保護ダイオードに電流が流れ込み、IC が壊れる・ラッチアップする・誤動作する原因です。はね上がりの元 (コイルを切る所) にフライバックダイオードを入れ、ピンの前に直列の抵抗 (1〜10 kΩ) と、電源・GND へのクランプのダイオードか TVS を入れます。保護ダイオードに流せる電流はデータシートの「入力クランプ電流」(74HC で ±20 mA) です。{}	Current flows into the protection diodes inside the pin, which can break the IC, latch it up or make it misbehave. Put a flyback diode at the source of the spike (where a coil is switched off), and a series resistor (1 to 10 kΩ) before the pin with clamp diodes to the supply and GND, or a TVS. The current the protection diodes can take is the "input clamp current" in the datasheet (±20 mA for 74HC). {}
+マイナスの電圧は、コイルの電流を切ったときの逆起電力によく出ます。	A negative voltage often comes from the back EMF when the current of a coil is switched off.
+# crates/sim-core/src/valuefit.rs
+買える値に丸めても、目標を全部満たします	All targets are met even after rounding to values you can buy
+計算どおりの値なら満たしますが、買える値に丸めると外れます。E 系列を細かくする (E96)、動かす部品を 1 つ増やす、目標の幅を広げる、のどれかを試しましょう	The exact calculated values meet them, but values rounded to ones you can buy do not. Try a finer E series (E96), one more part to change, or a wider target range
+この範囲では、目標を全部は満たせません。いちばん近い値を出しています	Not all targets can be met in this range. Showing the closest values
+。{} は範囲の端に来ました。範囲を広げると届くかもしれません	. {} reached the end of its range. A wider range might get there
+。測れない目標があります (ネットの名前と解析の範囲を確かめましょう)	. Some targets can't be measured (check the net names and the analysis range)
+。動かす部品を変えるか増やしましょう	. Change the parts to change, or add more
+目標がありません。スペックの表に、測る所と範囲を 1 つ以上入れてください	There are no targets. Enter at least one thing to measure and its range in the spec table
+目標「{} {}」に範囲がありません。下限か上限を入れてください	Target "{} {}" has no range. Enter a lower or upper limit
+動かす部品を 1〜{MAX_PARTS} 個選んでください	Choose 1 to {MAX_PARTS} parts to change
+部品 {} が見つかりません	Part {} not found
+{} の値「{}」は動かせません。値が数字の抵抗・コンデンサ・コイル・直流の電源を選んでください	The value "{@2}" of {@1} can't be changed. Choose a resistor, capacitor, inductor or DC supply whose value is a number
+{} の範囲は、0 より大きい下限と、それより大きい上限にしてください	For the range of {}, use a lower limit greater than 0 and an upper limit greater than that
+{} が 2 回選ばれています	{} is chosen twice
+どの値でも、目標「{} {}」を測れませんでした: {}	Target "{} {}" could not be measured with any value: {}
+# crates/sim-core/src/waveform.rs
+DIP の「{w}」を数値にできません	Cannot turn "{w}" of DIP into a number
+DIP(始まり 長さ [残る割合]) の形で、波形のあとに書きます (例: SIN(0 141 60) DIP(300m 40m) は 0.3 s から 40 ms の停電、DIP(300m 100m 0.7) は 7 割への電圧低下)	Write it after the waveform in the form DIP(start length [remaining]) (e.g. SIN(0 141 60) DIP(300m 40m) is a 40 ms power cut from 0.3 s; DIP(300m 100m 0.7) is a voltage dip to 70%)
+{usage}。始まりは 0 以上、長さは正、残る割合は 0〜1 です	{usage}. The start must be 0 or more, the length positive, and the remaining share 0 to 1

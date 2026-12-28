@@ -299,7 +299,7 @@ impl SchEditor {
                             l.on_hover_text(i18n::tr_dyn(&c.at));
                         }
                     }
-                    ui.label(egui::RichText::new(if row.limit.is_empty() { i18n::tr("参考").to_string() } else { row.limit.clone() }).small().weak());
+                    ui.label(egui::RichText::new(if row.limit.is_empty() { i18n::tr("参考").to_string() } else { i18n::tr_dyn(&row.limit) }).small().weak());
                     ui.end_row();
                 }
             });

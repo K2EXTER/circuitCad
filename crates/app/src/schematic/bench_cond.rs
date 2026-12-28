@@ -59,7 +59,7 @@ impl BenchCond {
         if n > 0 {
             w.push(i18n::trf!("部品 {n} 個"));
         }
-        w.join("・")
+        w.join(if i18n::is_ja() { "・" } else { ", " })
     }
 }
 

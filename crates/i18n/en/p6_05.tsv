@@ -1,0 +1,778 @@
+# crates/app/src/catalog.rs
+ui-catalog.tsv の {} 行目: タブで区切った 4 列 (グループ・名前・説明・引数。引数は無くてよい) が要ります ({} 列でした)	Line {} of ui-catalog.tsv: needs 4 tab-separated columns (group, name, description, arguments; the arguments may be left out), but it had {}
+画面カタログ (開発用)	Screen catalog (for development)
+再読込	Reload
+docs/ui-catalog.tsv を読み直します (画面を足すのにビルドは要りません)	Rereads docs/ui-catalog.tsv (no build is needed to add a screen)
+いまの画面を最初から開き直します (コードを直したあとに)	Opens the current screen again from the start (after you change the code)
+枠を見る	Show frames
+マウスの下のウィジェットの枠・大きさ・作られた場所を出します (egui の debug_on_hover)	Shows the frame, size and source location of the widget under the mouse (egui's debug_on_hover)
+いまの画面を、Figma で部品を動かせる SVG (窓ごとのレイヤー、文字は文字のまま) に書き出します	Writes the current screen as an SVG whose parts can be moved in Figma (one layer per window, text kept as text)
+egui の色・余白・文字の大きさをその場で変える窓。気に入った値は theme.rs に写します (再起動で戻ります)	A window to change egui's colors, spacing and text sizes on the spot. Copy the values you like into theme.rs (a restart resets them)
+Style (開発用)	Style (for development)
+# crates/app/src/part_form/buck_form.rs
+内部の値は「300u 4 0.5 1.5 5n 8n 11n」(誤差アンプの gm・電流の指令 A/V・COMP のオフセット V・スロープ補償 A・ゲートの電荷 C・切り替わりの損失の電荷 C と時間 s。最後の 3 つか 2 つは無くても可) で入れてください	Enter the internal values as "300u 4 0.5 1.5 5n 8n 11n" (error amplifier gm, current command A/V, COMP offset V, slope compensation A, gate charge C, and switching loss charge C and time s; the last 3 or 2 may be left out)
+内部の値 (仮): gm gcs オフセット スロープ Qg 損失	Internal values (provisional): gm gcs offset slope Qg loss
+データシートに無い値。誤差アンプの gm [A/V]・COMP 1 V あたりの電流の指令 [A/V]・COMP のオフセット [V]・1 周期のスロープ補償 [A]・上側のゲートの電荷 [C]・切り替わりの損失 (1 周期に 入力電圧 × (電荷 [C] + 時間 [s] × スイッチの電流)。データシートの効率のグラフに合わせる)	Values not in the datasheet. Error amplifier gm [A/V], current command per 1 V of COMP [A/V], COMP offset [V], slope compensation per cycle [A], high-side gate charge [C], switching loss (per cycle: input voltage × (charge [C] + time [s] × switch current); fit it to the efficiency graph in the datasheet)
+# crates/app/src/part_form/datasheet_view.rs
+穴の図 (PC Hole Layout・取付穴寸法図) を、下のページでドラッグして囲んでください (穴と寸法の数字が入り、ほかの図が入らないように)	On the page below, drag a box around the hole drawing (PC Hole Layout, mounting hole dimensions). Include the holes and the dimension numbers, and keep other drawings out
+どの図か決められません。図の番号 (「Figure 33.」なら 33) を入れてください	Can't tell which figure to use. Enter the figure number (33 for "Figure 33.")
+図のまわりに目盛りの数字が見つかりません。格子の線に印刷された値を、横と縦の欄に書いてください	No scale numbers were found around the graph. Write the values printed at the grid lines in the horizontal and vertical boxes
+「Figure {}.」の見出しが見つかりません。図の番号を確かめてください (見出しが文字でない PDF では、ページを出して番号を空にします)	The heading "Figure {}." was not found. Check the figure number (in a PDF whose headings are not text, show the page and leave the number empty)
+ページを描けませんでした	Could not draw the page
+図の枠 (上下と左右の線で囲んだ四角) が見つかりません。枠の無い図には使えないので、目盛りの線をクリックして値を入れてください	The graph frame (a box of top, bottom, left and right lines) was not found. This can't be used on a graph without a frame, so click the scale lines and enter their values
+横軸	Horizontal axis
+縦軸	Vertical axis
+「{}」の色の曲線が見つかりません (ほかの曲線の下に隠れているかもしれません)。曲線を直接クリックしてください	No curve in the color of "{}" was found (it may be hidden under another curve). Click the curve directly
+ピン配置・外形寸法・絶対最大定格などの見出しのあるページへ飛びます	Jumps to the pages with headings such as pin configuration, package dimensions and absolute maximum ratings
+# crates/app/src/part_form/elcap_lineup.rs
+。面実装の推奨ランドの表 ({} ケース: {}) も読みました。フォームに入れる行のランドになります	. Also read the table of recommended lands for surface mounting ({} cases: {}). They become the lands of the row you put into the form
+。同梱のシリーズの表と違うケースがあります (データシートが新しい版かもしれません): {}	. Some cases differ from the bundled series table (the datasheet may be a newer version): {}
+{} をフォームに入れました (容量 {} µF・{} V・φ{} × {} mm)	Put {} into the form ({} µF, {} V, φ{} × {} mm)
+。パッドはデータシートの推奨ランド (ケース {}: ランドの間 {}・長さ {}・幅 {} mm) にしました。1 番ピンが + です。「ピンとモデルを作る」のあと、定格 (耐圧・リップル電流) を入れて保存します	. The pads are the datasheet's recommended lands (case {}: gap between lands {}, length {}, width {} mm). Pin 1 is +. After "Create pins and model", add the ratings (voltage rating, ripple current) and save
+。「ピンとモデルを作る」のあと、パッケージ (リードの間隔) と定格 (耐圧・リップル電流) を入れて保存します	. After "Create pins and model", add the package (lead spacing) and ratings (voltage rating, ripple current) and save
+# crates/app/src/part_form/emi_form.rs
+巻線 A の始め	Start of winding A
+巻線 A の終わり	End of winding A
+巻線 B の始め	Start of winding B
+巻線 B の終わり	End of winding B
+{label}「{}」を数で入れてください (例: 0.1、350m)	Enter {label} "{}" as a number (e.g. 0.1, 350m)
+{label} {} 行目「{}」: 「MHz の周波数 値」の形で書きます (例: 100 230 210)	{label} line {} "{}": write it as "frequency in MHz, then values" (e.g. 100 230 210)
+{label}の段の数は 1〜4 の整数で	The number of stages for {label} must be a whole number from 1 to 4
+{label}の段の数は 1〜4 で	The number of stages for {label} must be 1 to 4
+100 MHz の |Z|	|Z| at 100 MHz
+表の {} Ω {} (100 MHz)	{} Ω {} in the table (100 MHz)
+定格電流 (125 ℃)	Rated current (125 °C)
+定格 {} A、	rated {} A, 
+{what} {z}({rated}直流抵抗 {}Ω 以下)。データシートのインピーダンスの曲線から作った等価モデル	{what} {z}({rated}DC resistance {}Ω max). Behavioral model made from the impedance curves in the datasheet
+曲線	Curve
+チップフェライトビーズ	Chip ferrite bead
+直流抵抗	DC resistance
+データシートの Z-f の図 (|Z| と R)	Z-f graph in the datasheet (|Z| and R)
+データシートの{label}の図	{label} graph in the datasheet
+コモンモードチョーク	Common mode choke
+直流抵抗 (巻線 1 つ)	DC resistance (one winding)
+コモンモード	Common mode
+ディファレンシャルモード	Differential mode
+S21 のポートの Ω	S21 port impedance (Ω)
+|Z| の曲線が見つかりません	No |Z| curve found
+曲線から読めた点が少なすぎます	Too few points could be read from the curve
+{n} 点を読みました (縦の軸は{}、曲線は {colours})。|Z| は一番上の曲線、R は |Z| の山で |Z| に重なる曲線として選んでいます。違っていたら「R と X を入れ替える」で直せます	Read {n} points (the vertical axis is {}, the curves are {colours}). |Z| is taken as the top curve, and R as the curve that meets |Z| at its peak. If this is wrong, fix it with "Swap R and X"
+等間隔	evenly spaced
+製品ページの仕様の表とインピーダンスの周波数特性の図 (|Z|・R)	Specification table and impedance vs. frequency graph (|Z|, R) on the product page
+製品ページの図 (SVG) を部品作成の「製品ページの図を読む」で読んだ	Read from the product page graph (SVG) with "Read product page graph" in the part form
+新しい表を作りました。上の欄に 1 つめの値を入れ、「いまの欄を行に足す」を押します	Made a new table. Enter the first value in the fields above, then press "Add current fields as row"
+部品名 (型番) を入れてください	Enter the part name (part number)
+シリーズの表には |Z| と R の両方の曲線が要ります (曲線の欄を「MHz |Z| R」の 3 つの数で)	The series table needs both the |Z| and R curves (3 numbers per line, "MHz |Z| R", in the curve field)
+定格電流 (85 ℃)	Rated current (85 °C)
+先にシリーズの表を開くか、新しく作ってください	First open a series table or make a new one
+{name} の行を置き換えました ({} 行)	Replaced the row for {name} ({} rows)
+{name} を足しました ({} 行)	Added {name} ({} rows)
+値違いをまとめて作る (シリーズの表)	Make many values at once (series table)
+同じシリーズのビーズを 1 つの表にして、まとめて部品にします	Puts beads of one series in one table and makes them all into parts
+同じシリーズ (形・ランドが同じで値だけ違う) のビーズを、1 値 = 1 行の表にします。上の欄に 1 つずつ値を入れて (製品ページの図を読むと速い)「いまの欄を行に足す」を押し、最後に「全部を部品にする」でライブラリに保存します。表は *.bead.json に保存でき、同梱の BLM18PG・BLM18AG と同じ形です (開いて値を足すこともできます)	Makes a table of beads of the same series (same shape and lands, only the value differs), with one row per value. Enter the values one by one in the fields above (reading the product page graph is quick) and press "Add current fields as row"; at the end, save them to the library with "Make all into parts". The table can be saved as *.bead.json, in the same form as the bundled BLM18PG and BLM18AG (you can also open it later and add values)
+新しい表	New table
+空の表を作ります。形とランドの初めの値は 0603 (1608) のビーズです	Makes an empty table. The shape and lands start as a 0603 (1608) bead
+同梱の {} を開く	Open bundled {}
+同梱のシリーズの表を開きます。行をフォームに入れて中身を見たり、写して別の表の元にしたりできます	Opens the table of a bundled series. You can load its rows into the form to look at them, or copy it as the start of another table
+{} の表を開きました ({} 行)	Opened the {} table ({} rows)
+表を開く…	Open table…
+保存したシリーズの表 (*.bead.json) を開きます	Opens a saved series table (*.bead.json)
+{} を開きました ({} 行)	Opened {} ({} rows)
+メーカー・シリーズ	Maker, series
+部品の説明に入ります	Goes into the part description
+シリーズの名前 (BLM18PG など)	Series name (e.g. BLM18PG)
+用途	Use
+説明に入る用途 (電源ライン用 など)	The use written in the description (e.g. for power lines)
+電源ライン用	for power lines
+大きさ・フットプリント名	Size, footprint name
+説明に入る大きさ (0603 (1608)) と、基板のフットプリントの名前	The size written in the description (0603 (1608)) and the name of the board footprint
+フットプリントの名前	Footprint name
+製品ページ	Product page
+{part} が型番に置き換わります (部品のデータシートの欄に入ります)	{part} is replaced by the part number (this goes into the part's datasheet field)
+ランド (中心・幅・高さ) と本体 [mm]	Lands (center, width, height) and body [mm]
+ランドの中心の位置 (部品の中心から) と大きさ、本体の長さ・幅・高さ。データシートの推奨ランドの図から	Position of the land centers (from the part center) and land size, and the body length, width and height. Take them from the recommended land drawing in the datasheet
+この行の値と曲線を上の欄に入れ、モデルを作ってずれを見ます	Puts this row's values and curves into the fields above, makes the model and shows the differences
+この行を表から消します	Deletes this row from the table
+いまの欄を行に足す	Add current fields as row
+部品名・100 MHz の |Z|・直流抵抗・定格電流と、|Z| と R の曲線を 1 行にします。同じ型番の行は置き換えます	Makes one row from the part name, |Z| at 100 MHz, DC resistance, rated current and the |Z| and R curves. A row with the same part number is replaced
+表に行がありません	The table has no rows
+表を保存…	Save table…
+表を *.bead.json に保存します (あとで開いて値を足せます)	Saves the table as *.bead.json (you can open it later and add values)
+{} に保存しました	Saved to {}
+全部を部品にする ({n} 個)	Make all into parts ({n})
+表の全部の行を、曲線に合わせたモデルと、表の共通の形・ランドで部品にして、ライブラリに保存します	Makes every row of the table into a part, with a model fitted to its curves and the table's shared shape and lands, and saves them to the library
+インピーダンスの曲線から	From impedance curves
+データシートや製品ページの「インピーダンスの周波数特性」の曲線の点を入れると、L‖R‖C の段を直列にした等価回路を曲線に合わせます (同梱の BLM18PG・DLW21SN と同じ作り)。製品ページの図をブラウザで SVG として保存すれば、「製品ページの図を読む」で点を自動で読みます	Enter points of the "impedance vs. frequency" curves from the datasheet or product page, and an equivalent circuit of L‖R‖C stages in series is fitted to them (made the same way as the bundled BLM18PG and DLW21SN). If you save the product page graph as SVG in your browser, "Read product page graph" reads the points for you
+フェライトビーズ	Ferrite bead
+2 端子。|Z| と抵抗分 R の曲線から	2 terminals. From the curves of |Z| and its resistive part R
+4 端子 (巻線 2 つ)。コモンモードとディファレンシャルモードの曲線から	4 terminals (2 windings). From the common mode and differential mode curves
+DLW21SN900SQ2 の例を入れる	Insert the DLW21SN900SQ2 example
+BLM18PG221SN1 の例を入れる	Insert the BLM18PG221SN1 example
+同梱の部品と同じ値と曲線を入れて、モデルを作ります	Enters the same values and curves as the bundled part and makes the model
+ピンを A1・A2・B1・B2 にする	Set pins to A1, A2, B1, B2
+ピンを 2 端子にする	Set pins to 2 terminals
+記号・ピン・部品番号の文字 (FB・L) を、この部品のものにします (番号はデータシートの図に合わせて「③ ピン」で直してください)	Sets the symbol, pins and refdes prefix (FB, L) for this part (match the pin numbers to the datasheet drawing in "③ Pins")
+直流抵抗 [Ω] (巻線 1 つ)	DC resistance [Ω] (one winding)
+直流抵抗 [Ω]	DC resistance [Ω]
+表の DC Resistance の最大	Maximum DC Resistance in the table
+定格電流 [A] 85 ℃・125 ℃	Rated current [A] at 85 °C, 125 °C
+表の Rated Current。片方だけの表なら片方だけ	Rated Current in the table. If the table has only one of them, enter just that one
+100 MHz の |Z| [Ω]・許容差	|Z| at 100 MHz [Ω], tolerance
+表の Impedance (at 100MHz) と、その許容差の書き方 (比べるだけ)	Impedance (at 100MHz) in the table, and its tolerance as written (for comparison only)
+段の数: コモン・ディファレンシャル	Stages: common, differential
+曲線に合わせる L‖R‖C の段の数 (1〜4)。山が 1 つなら 1、肩があれば 2	Number of L‖R‖C stages fitted to the curve (1 to 4). 1 if there is one peak, 2 if there is a shoulder
+段の数	Stages
+曲線に合わせる L‖R‖C の段の数 (1〜4)。同梱のビーズは 3	Number of L‖R‖C stages fitted to the curve (1 to 4). The bundled beads use 3
+コモンモードの曲線 (1 行に「MHz |Z|」)	Common mode curve ("MHz |Z|" on each line)
+曲線 (1 行に「MHz |Z| R」。R は省略可)	Curve ("MHz |Z| R" on each line; R may be left out)
+製品ページの図を読む…	Read product page graph…
+製品ページのインピーダンスの図をブラウザで SVG として保存したファイルから、|Z| (と R) の曲線を読みます。軸は目盛りの数から、曲線は線の色で分けます	Reads the |Z| (and R) curves from the product page's impedance graph, saved as an SVG file in your browser. The axes come from the scale numbers, and the curves are told apart by line color
+R と X を入れ替える	Swap R and X
+読んだ図の R と X の曲線を取り違えていたら、入れ替えて読み直します	If the R and X curves of the graph were mixed up, swaps them and reads again
+ディファレンシャルモードの曲線 (「MHz |Z|」か「MHz dB」)	Differential mode curve ("MHz |Z|" or "MHz dB")
+ディファレンシャルモードの |Z| の図を SVG から読みます	Reads the differential mode |Z| graph from an SVG
+ディファレンシャルモードの曲線が S21 (通過の dB、負の数) のとき、そのポートのインピーダンス (差動の Sdd21 は 100)。|Z| の曲線なら空に	When the differential mode curve is S21 (transmission in dB, negative numbers), the impedance of its ports (100 for differential Sdd21). Leave empty for a |Z| curve
+電源用 (線の間の容量)	For power lines (capacitance between the lines)
+トロイダルの電源用チョーク: ディファレンシャルモードの共振を 2 本の線の間の容量として入れます (|Z| の曲線と段 1 つで)	Toroidal chokes for power lines: models the differential mode resonance as a capacitance between the two lines (with a |Z| curve and 1 stage)
+曲線に等価回路を合わせ、曲線の点とモデルの値を並べます	Fits the equivalent circuit to the curves and lists the curve points next to the model's values
+# crates/app/src/part_form/glyph_pick.rs
+双方向 TVS ダイオード	Bidirectional TVS diode
+三角形が向かい合う形。極性なし。ピン名 1 2 (または A K)	Two triangles facing each other. No polarity. Pin names 1 2 (or A K)
+ブリッジダイオード	Bridge rectifier
+ピン名 AC1 AC2 + - (AC1 は左・AC2 は右・+ は上・- は下)	Pin names AC1 AC2 + - (AC1 left, AC2 right, + top, - bottom)
+トライアック	Triac
+ピン名 MT2 (上) G (左) MT1 (下)	Pin names MT2 (top) G (left) MT1 (bottom)
+ピン名 A1 A2 (1 つめの巻線) と B1 B2 (2 つめ)。点は A1 と B1 の側	Pin names A1 A2 (first winding) and B1 B2 (second). The dots are on the A1 and B1 side
+切り替えスイッチ (2 回路)	Changeover switch (2 circuits)
+ピン名 A1 COM1 B1 A2 COM2 B2 (番号 1〜6)。2 つの接点が一緒に動きます (点線)。モデルに位置の電源 Vpos を持つと、「動かしながら見る」でクリックで切り替えます	Pin names A1 COM1 B1 A2 COM2 B2 (numbers 1 to 6). The two contacts move together (dotted line). If the model has a position source Vpos, a click switches it in "Run and watch"
+切り替えスイッチ (4 回路)	Changeover switch (4 circuits)
+ピン名 A1 COM1 B1 … A4 COM4 B4 (番号 1〜12)。4 つの接点が一緒に動きます (点線)。モデルに位置の電源 Vpos を持つと、「動かしながら見る」でクリックで切り替えます	Pin names A1 COM1 B1 … A4 COM4 B4 (numbers 1 to 12). The four contacts move together (dotted line). If the model has a position source Vpos, a click switches it in "Run and watch"
+# crates/app/src/part_form/graph_reader.rs
+表の値に寄せる: {what}「{t}」が数字として読めません	Shift to table value: {what} "{t}" can't be read as a number
+相手の列の値	other column's value
+表の値	table value
+格子の線に目盛りを置きました ({})。青い線が目盛りの数字に合っているか確かめて、曲線を 1 回クリックするか、「凡例を読む」で名前から選んでください	Placed the scale on the grid lines ({}). Check that the blue lines match the scale numbers, then click a curve once or choose one by name with "Read legend"
+格子の線に目盛りを置きました。もう一方の軸の値も入れてください	Placed the scale on the grid lines. Enter the values of the other axis too
+凡例が見つかりません (枠の中に、短い色の線とその右の名前が並んだもの)。曲線を直接クリックしてください	No legend found (short colored lines inside the frame with a name to the right of each). Click a curve directly
+凡例の曲線が {} 本あります。読みたい名前を押してください。同じ色の名前は区別できません	The legend has {} curves. Press the name you want to read. Names in the same color can't be told apart
+表の値に寄せる: {e}	Shift to table value: {e}
+数字が格子の線からずれて印刷されていたので、目盛りは線に合わせました	The numbers were printed off the grid lines, so the scale was matched to the lines
+枠の中に曲線が見つかりませんでした。曲線を直接クリックしてください	No curves were found inside the frame. Click a curve directly
+曲線が {n} 本見つかりました (名前の分かったもの {named} 本、破線 {dashed} 本)。読みたい曲線を色の線の上で 1 回クリックするか、下の番号のボタンを押してください	Found {n} curves ({named} with a known name, {dashed} dashed). Click the colored line of the curve you want once, or press its number button below
+名前は図の中の文字と引き出し線から推しています。違うことがあるので、ページで確かめてください	The names are guessed from the text and leader lines in the graph. They can be wrong, so check them on the page
+始点を置きました。同じ曲線のもう一方の端をクリックしてください	Start point placed. Click the other end of the same curve
+{} 点を置きました。曲線の両端と、曲がる所ごとに 1 点を線の上に置いて「合わせる」を押してください	Placed {} points. Put one point on the line at each end of the curve and at every bend, then press "Fit"
+破線と実線が入れ替わる所で止めました (その先は別の曲線です)。もっと先まで読むなら「両端を指定」で終点もクリックしてください	Stopped where the line changes between dashed and solid (beyond that it is another curve). To read further, use "Set both ends" and click the end point too
+ほかの線と重なって進んだ所が {} か所あります。橙の丸の間を確かめてください	In {} places the trace ran on top of another line. Check the parts between the orange circles
+両端を結ぶ曲線が見つかりませんでした (2 つの端が別の曲線の上にあるか、間で線が途切れるか急に曲がります)。端を置き直すか、「点を置いて合わせる」で曲がる所にも点を置いてください	No curve joining the two ends was found (the ends may be on different curves, or the line breaks or bends sharply between them). Place the ends again, or use "Place points and fit" and put points at the bends too
+点のそばに曲線が見つかりません。点を曲線の線の上に置いてください	No curve was found near the point. Place the points on the line of the curve
+ほとんど同じくらい通りやすい別の道が {} か所あります (2 本の曲線が浅い角度で交わるか、接しています)。橙の丸のあたりで、赤い線が読みたい曲線の上を通っているか確かめてください。違っていたら「点を置いて合わせる」で、その間にも点を置いてください	There are {} places with another path that is almost as easy to follow (two curves cross at a shallow angle or touch). Near the orange circles, check that the red line runs along the curve you want. If not, use "Place points and fit" and put points in between as well
+① 軸の目盛りを入れる	① Enter the axis scale
+横軸・縦軸の順に、目盛りの数字を 2 つ以上ずつクリックします。数字が文字でない図は、目盛りの線をクリックして値を入れます。拡大すると正確に取れます	For the horizontal axis and then the vertical axis, click two or more scale numbers each. If the numbers in the graph are not text, click the scale lines and enter the values. Zoom in for better accuracy
+クリックして入れる…	Enter by clicking…
+目盛りを足す	Add scale marks
+目盛り {} の位置が、ほかの目盛りの並びと合いません。隣の図の数字や別の軸の数字を取っていないか確かめてください	The position of scale mark {} does not fit in line with the others. Check that you did not take a number from a neighboring graph or from the other axis
+② 曲線を読む	② Read a curve
+ふつうは「曲線をたどる」で、曲線の上を 1 回クリックします。別の曲線に移ってしまうときは「両端を指定」、それでも取れないときは「点を置いて合わせる」か「点を取る」を使います	Normally use "Trace curve" and click once on the curve. If it moves onto another curve, use "Set both ends"; if that fails too, use "Place points and fit" or "Take points"
+曲線の上を 1 回クリックすると、その曲線を左右の端までたどり、長さに沿って同じ間隔で点を足します。曲線の色 (黒・赤・青 …) を見分け、交わる所では向きの続く方をたどり、細い矢印の線や矢じりには乗りません。破線と実線が入れ替わる所 (別の曲線に移った所) で止め、ほかの線と重なって進んだ所とともに橙の丸で知らせます。たどった線はページに赤く出ます。途中で折り返す曲線は、折り返しの手前までです	One click on a curve traces it to its left and right ends and adds points at equal spacing along its length. It tells curve colors apart (black, red, blue …), at crossings follows the direction that continues, and does not move onto thin arrow lines or arrowheads. It stops where the line changes between dashed and solid (where it moved onto another curve), and marks that with an orange circle, as well as places where it ran on top of another line. The traced line is shown red on the page. A curve that turns back is traced up to the turn
+両端を指定	Set both ends
+曲線の始点と終点を 1 回ずつクリックすると、その間でインクの上を通る道のうち、いちばん滑らかで線から外れない道を探して曲線を取ります。破線の切れ目は線の続きとして越え、交わる所はまっすぐ抜け、細い矢印の線や格子の線は避けます。束になった所や破線が実線に重なる所で、1 回のクリックのたどりが別の曲線に移るときに使います。端は近くの曲線の太さの線に寄せます。見つからなければ知らせます	Click the start and the end of the curve once each, and among the paths over the ink between them it looks for the one that is smoothest and stays on the line. It crosses the gaps of a dashed line as part of the line, goes straight through crossings, and avoids thin arrow lines and grid lines. Use it when a one-click trace moves onto another curve, where curves are bunched or a dashed line lies on a solid one. The ends snap to a nearby line as thick as a curve. You are told if nothing is found
+点を置いて合わせる	Place points and fit
+曲線の線の上に、両端と曲がる所ごとに 1 点をクリックで置き、「合わせる」を押すと、その点を通る滑らかな曲線を線のインクに乗せて点を取ります。点はいちばん近い線に乗るので、隣の曲線より読みたい曲線の近くに置きます。たどれない曲線 (破線が別の線と何度も交わる) に使います	Click to put one point on the line of the curve at each end and at every bend, then press "Fit": a smooth curve through those points is laid on the ink of the line and points are taken from it. Each point snaps to the nearest line, so place it nearer to the curve you want than to its neighbors. Use it for curves that can't be traced (a dashed line that crosses other lines many times)
+薄い線	Faint lines
+薄い灰色や淡い色の曲線をたどります (ふつうは黒か濃い色の線だけを曲線として扱います)。クリックした所のいちばん近い線の色を覚え、その色だけをたどるので、色の違う格子や隣の曲線には移りません。名前で選ぶときにも使います	Traces light gray or pale curves (normally only black or strongly colored lines are treated as curves). It remembers the color of the line nearest to your click and follows only that color, so it does not move onto a grid or a neighboring curve of another color. It is used when choosing by name too
+インクに合わせる	Fit to ink
+たどった線を、少ない点 (両端と曲がる所) とそこでの向きで決まる滑らかな曲線にして、線のインクに乗せ直します。破線の切れ目・交わる線・矢じりで揺れた所がならされます	Turns the traced line into a smooth curve set by a few points (the ends and the bends) and their directions, and lays it back on the ink of the line. This smooths out wobbles at dash gaps, crossing lines and arrowheads
+曲線の上に、両端の 2 点以上を置いてください	Place two or more points on the curve, including both ends
+合わせる	Fit
+置いた点を通る滑らかな曲線を線のインクに乗せて、点を取ります	Lays a smooth curve through the placed points onto the ink of the line and takes points from it
+置いた点を消す	Clear placed points
+「両端を指定」「点を置いて合わせる」で置いた点を消します	Clears the points placed with "Set both ends" and "Place points and fit"
+名前で選ぶ	Choose by name
+読みたい曲線の名前を、図の中の文字のとおりに入れます (25°C、IL = 500mA、(2) など。空白は無視します)。図の下の注にある文字なら (「(2) Tj = 25 °C; typical」の 25°C)、その番号 (2) が付いた曲線を取ります	Enter the name of the curve you want, exactly as the text in the graph (25°C, IL = 500mA, (2) etc.; spaces are ignored). If the text is in the note under the graph (25°C in "(2) Tj = 25 °C; typical"), the curve marked with that number (2) is taken
+左の欄に曲線の名前を入れてください	Enter the curve name in the box on the left
+その曲線を取る	Take that curve
+名前の文字のそばの曲線 (引き出し線があればその先の曲線、凡例なら同じ色の曲線) を端までたどって点を取ります。先に横軸と縦軸の目盛りを入れてください	Traces the curve next to the name (the curve at the end of its leader line if it has one, or the curve of the same color for a legend) to its ends and takes points. First enter the scale marks of the horizontal and vertical axes
+先に横軸と縦軸の目盛りを入れてください	First enter the scale marks of the horizontal and vertical axes
+全部の曲線を読む	Read all curves
+凡例を読む	Read legend
+枠の中の曲線を全部いっぺんに見つけ (破線も、交わる所と格子の上も)、図の中の文字と引き出し線から名前を付けて、色の線と番号で出します。読みたい曲線を 1 回クリックするか、番号のボタンを押すと、その曲線の点を取ります	Finds all the curves inside the frame at once (dashed ones too, and through crossings and over the grid), names them from the text and leader lines in the graph, and shows them as colored lines with numbers. Click the curve you want once, or press its number button, to take its points
+枠の中の凡例 (短い色の線と、その右の名前) を読み、名前のボタンを並べます。絵の名前は文字認識で読むので、少し時間がかかり、読み違えることがあります	Reads the legend inside the frame (short colored lines with a name to the right of each) and shows a button for each name. Names that are pictures are read by character recognition, so this takes a little time and may misread them
+この番号の曲線の点を取ります (ページの同じ番号の色の線)	Takes the points of the curve with this number (the colored line with the same number on the page)
+全部消す	Clear all
+③ 値を使う	③ Use the values
+表の値に寄せる	Shift to table value
+図が最大値 (max) の曲線しかないときなどに、読んだ曲線を表の 1 点 (typ) に合わせて全体をずらします。例: BT136 のオンの電圧の図は max なので、IT = 5 A で VT = 1.4 V (表の typ) に寄せる	Shifts the whole curve so that it meets one point of the table (typ), for example when the graph has only a maximum (max) curve. Example: the on-state voltage graph of the BT136 is max, so shift it to VT = 1.4 V at IT = 5 A (typ in the table)
+1 列目を	Column 1
+2 列目を	Column 2
+下の点の一覧の、どちらの列の値をずらすか。もう一方の列の値で場所を決めます	Which column of the point list below to shift. The value in the other column sets the place
+相手の列が	where the other column is
+表の値の条件 (BT136 なら IT = 5)。点の一覧と同じ単位で入れます	The condition of the table value (IT = 5 for the BT136). Enter it in the same unit as the point list
+の所で	to
+表の値 (BT136 なら VT typ = 1.4)	The table value (VT typ = 1.4 for the BT136)
+掛け算で	by ratio
+差を足す代わりに、比を掛けて寄せます (容量・利得のように、値に比例してずれるもの)	Multiplies by a ratio instead of adding a difference (for things that shift in proportion to their value, such as capacitance or gain)
+数字が絵の図 (クリックで数字が取れない)	Graph with numbers as pictures (clicking can't pick up a number)
+図	Figure
+図の見出しの番号 (「Figure 33.」なら 33)。空なら、欄から開いたグラフか、いま出ているページのいちばん大きいグラフ	The number in the figure heading (33 for "Figure 33."). If empty, uses the graph opened from the field, or the largest graph on the page now shown
+横の値	Horizontal values
+横軸の格子の線に印刷された値。左から順に「-40,-5,25,85,125」(値が等間隔でなくてよい。枠の線は数えない)、または両端「0..50」。対数の軸 (下の「対数」に印) は桁の範囲「10..10M」で、桁の線を細かい線の中から探します	The values printed at the grid lines of the horizontal axis. Either list them from the left, "-40,-5,25,85,125" (they need not be evenly spaced; do not count the frame lines), or give both ends, "0..50". For a log axis (tick "Log" below), give a range of decades, "10..10M", and the decade lines are found among the fine lines
+縦の値	Vertical values
+縦軸の格子の線に印刷された値。下から順に並べるか、両端「4.95..5.05」。対数の軸は「1..10k」	The values printed at the grid lines of the vertical axis. List them from the bottom, or give both ends, "4.95..5.05". For a log axis, "1..10k"
+格子に目盛りを置く	Place scale on grid
+図の枠と格子の線を見つけ、入れた値をその線に置きます。対数の軸は、先に下の「対数」に印を付けてください。横も縦も空なら、図のまわりに印刷された数字を読んで、それぞれの線に合わせます	Finds the graph frame and grid lines and puts the values you entered on those lines. For a log axis, tick "Log" below first. If both horizontal and vertical are empty, it reads the numbers printed around the graph and matches them to the lines
+目盛りの数字や凡例が文字でなく絵の図 (ADI など) は、図の番号と、格子の線に印刷された値を書くと、枠と格子の線を見つけて目盛りを置きます	For graphs whose scale numbers and legend are pictures, not text (ADI etc.): enter the figure number and the values printed at the grid lines, and it finds the frame and grid lines and places the scale
+「{}」の曲線 (この色の線) を左から右へ読み、点を取ります	Reads the "{}" curve (the line in this color) from left to right and takes points
+# crates/app/src/part_form/hole_read.rs
+穴を {n} 個読みました (縮尺は入れた長さから)。	Read {n} holes (scale from the length you entered).
+穴を {n} 個読みました (縮尺は図の寸法 {} から)。	Read {n} holes (scale from the dimension {} in the drawing).
+番号の読めない穴 {unnumbered} 個に、続きの番号を付けました。	Gave the next free numbers to {unnumbered} holes whose number could not be read.
+穴の径が書かれていない穴 {drawn} 個は、図の円の大きさから測りました。	For {drawn} holes with no diameter written, it was measured from the size of the circle in the drawing.
+図の寸法 {} は、どの穴の間の長さにも合いません (図が縮尺どおりでないかもしれません)。	The dimension {} in the drawing does not match the distance between any holes (the drawing may not be to scale).
+データシートの図と見比べて、位置・径・番号を直してください。	Compare with the datasheet drawing and correct the positions, diameters and numbers.
+先に「データシート (PDF) を開く…」で、穴の図が載っている PDF を開いてください	First open a PDF with the hole drawing, using "Open datasheet (PDF)…"
+穴の図から読む…	Read from hole drawing…
+スイッチ・コネクタ・リレーなど足の通る部品の「穴の図」(PC Hole Layout・取付穴寸法図) を、データシートの窓で囲んで読みます。図の中の円を穴とし、穴の間の寸法の数字から縮尺を、「6−φ1.4」のような書き込みから穴の径を、そばの番号からピン番号を取ります。読めたパッドは「絵で直す」で開くので、図と見比べて直してください	Box the "hole drawing" (PC Hole Layout, mounting hole dimensions) of a through-hole part such as a switch, connector or relay in the datasheet window to read it. Circles in the drawing become holes, the scale comes from the dimensions between holes, the hole diameters from notes such as "6−φ1.4", and the pin numbers from the numbers next to the holes. The pads open in "Edit on drawing", so compare them with the datasheet and correct them
+穴の図を読めません: {e}	Cannot read the hole drawing: {e}
+この知らせを閉じます	Closes this message
+いちばん近い 2 つの穴の間	Between the two closest holes
+図の寸法から縮尺が取れないときや、縮尺どおりでない図のとき、いちばん近い 2 つの穴の中心の間の長さ (ピッチ) をデータシートの図から入れます	When the scale can't be taken from the dimensions, or the drawing is not to scale, enter the distance between the centers of the two closest holes (the pitch) from the datasheet drawing
+この長さで読み直す	Read again with this length
+同じ囲みの穴の図を、この長さを縮尺にして読み直します	Reads the hole drawing in the same box again, using this length for the scale
+# crates/app/src/part_form/kind.rs
+オペアンプ・レギュレータ・マイコンなど。足が2列に並ぶ (SOIC・DIP) 形を例に、ピン・パッケージ・本体の外形が入ります。QFN や放熱パッドは「④ 部品の形」で選びます	Op-amps, regulators, microcontrollers etc. Fills in the pins, package and body outline of a dual-row (SOIC, DIP) part as an example. Choose QFN or a thermal pad in "④ Part shape"
+2 つの電圧を比べて High / Low を出す IC。記号は三角形に段の印、ピンは 2 回路入りの 8 ピン (LM393 と同じ並び: 1 回路めを記号に、2 回路めはユニット B)	An IC that compares two voltages and outputs High or Low. The symbol is a triangle with a step mark, and the pins are those of a dual 8-pin part (same order as the LM393: the first circuit in the symbol, the second as unit B)
+ベース電流でコレクタ→エミッタの電流を制御する。負荷を GND 側で切り替える。足が1列の形 (TO-92 など) を例に入ります	The base current controls the collector→emitter current. Switches the load on the GND side. Fills in a single-row package (e.g. TO-92) as an example
+整流・スイッチングダイオード	Rectifier / switching diode
+電流を一方向に流す。足が2本の形 (DO-35 など) を例に入り、カソードの棒も付きます	Lets current flow one way. Fills in a 2-lead package (e.g. DO-35) as an example, with a cathode band
+光るダイオード。記号に光の矢印が付きます	A diode that emits light. The symbol gets light arrows
+サージ・静電気を吸収する保護用のダイオード	A protection diode that absorbs surges and static electricity
+光を受けて電流を流すダイオード	A diode that passes current when it receives light
+積層セラミックコンデンサ	Multilayer ceramic capacitor
+タンタルコンデンサ	Tantalum capacitor
+チップ抵抗	Chip resistor
+面実装の小さい抵抗 (0603・0805 など)	Small surface-mount resistor (0603, 0805 etc.)
+リード付き抵抗	Leaded resistor
+足を基板の穴に通す抵抗	Resistor whose leads go through holes in the board
+チップコイル	Chip inductor
+面実装のチップインダクタ	Surface-mount chip inductor
+リード付きコイル	Leaded inductor
+足を基板の穴に通すコイル	Inductor whose leads go through holes in the board
+水晶・発振子	Crystal / resonator
+水晶・セラミック発振子。記号の形が水晶になり、ピンは X1・GND・X2・GND の 4 つ (2 端子のものは「③ ピン」で 2 つに)	Crystal or ceramic resonator. The symbol shape becomes a crystal with 4 pins: X1, GND, X2, GND (for 2-terminal parts, make it 2 in "③ Pins")
+コネクタ 1列 (ピンヘッダ)	Connector, 1 row (pin header)
+コネクタ 2列 (2×N ヘッダ)	Connector, 2 rows (2×N header)
+3 端子レギュレータ	3-terminal regulator
+充電 IC	Charger IC
+そのほかの IC	Other IC
+抵抗・コイル	Resistors, inductors
+NTC サーミスタ	NTC thermistor
+作る部品	Part to make
+作る部品を選ぶと、記号・ピン・パッケージ・本体・部品番号の頭文字に、その部品の例が入ります。データシートの値からモデルを作る「かんたん作成」のある部品は、その入力欄も下に出ます。入れたあとは、どれも自由に変えられます (記号は下の「記号の形」、ピンは「③ ピン」、形は「④ 部品の形」)。一覧に無い部品は、いちばん近いものを選ぶか、選ばずにそのまま入れます	Choose the part to make, and an example of it is filled in for the symbol, pins, package, body and refdes prefix. For parts with "Quick create", which makes a model from datasheet values, its fields appear below too. You can change anything afterwards (the symbol in "Symbol shape" below, pins in "③ Pins", shape in "④ Part shape"). If your part is not in the list, choose the closest one, or just fill in the form without choosing
+探す (例: MOSFET、コンデンサ)	Search (e.g. MOSFET, capacitor)
+名前の一部を入れると、一覧を絞ります	Type part of a name to narrow the list
+かんたん作成: {}	Quick create: {}
+「{name}」にすると、入力したピン表・パッケージ・本体などが、その初期値に置き換わります。	Choosing "{name}" replaces the pin table, package, body etc. you entered with its defaults.
+入力した内容を捨てて、選んだ部品の初期値にします	Discards what you entered and uses the defaults for the chosen part
+# crates/app/src/part_form/linear.rs
+0.1〜10 Hz の雑音	0.1–10 Hz noise
+0.1〜10 Hz の雑音は正の値 (V p-p) にしてください (例: 3u)	The 0.1–10 Hz noise must be a positive value (V p-p) (e.g. 3u)
+部品作成フォームで入れた値	Values entered in the part form
+雑音は「50u 10 100k」(rms [V] と 帯域の下・上 [Hz]) か、密度 1 つ (3u = 3 µV/√Hz) で入れてください (データシートに無ければ空)	Enter noise as "50u 10 100k" (rms [V] and lower and upper bandwidth [Hz]) or a single density (3u = 3 µV/√Hz) (leave empty if the datasheet does not give it)
+0.1〜10 Hz の雑音 [Vp-p]	0.1–10 Hz noise [Vp-p]
+入力換算の 0.1〜10 Hz の peak-to-peak (表の「0.1 Hz to 10 Hz」。3u = 3 µVp-p)。入れると、雑音が低い周波数で 1/f に上がる形になります (空でも可)	Input-referred peak-to-peak noise from 0.1 to 10 Hz ("0.1 Hz to 10 Hz" in the table; 3u = 3 µVp-p). If entered, the noise rises as 1/f at low frequencies (may be left empty)
+「rms [V] 帯域の下 上 [Hz]」(50u 10 100k) か、密度 1 つ (3u = 3 µV/√Hz)。データシートに無ければ空 (雑音なしで作る)	"rms [V] lower upper bandwidth [Hz]" (50u 10 100k) or a single density (3u = 3 µV/√Hz). Leave empty if the datasheet does not give it (the model is made without noise)
+# crates/app/src/part_form/padedit.rs
+四角。基板では、面実装は角丸と同じ既定の丸み、穴のあるパッドは角を 0.1 mm だけ丸めます (1 番ピンの印に)	Rectangle. On the board, surface-mount pads get the same default corner rounding as rounded pads, and pads with a hole get corners rounded by only 0.1 mm (to mark pin 1)
+選んだパッドの中心を、いちばん左のパッドの X に揃えます	Aligns the centers of the selected pads to the X of the leftmost pad
+選んだパッドの中心を、いちばん右のパッドの X に揃えます	Aligns the centers of the selected pads to the X of the rightmost pad
+選んだパッドの中心を、いちばん上のパッドの Y に揃えます	Aligns the centers of the selected pads to the Y of the top pad
+選んだパッドの中心を、いちばん下のパッドの Y に揃えます	Aligns the centers of the selected pads to the Y of the bottom pad
+縦の中心	Center X
+選んだパッドの中心を、左右の真ん中の X に揃えます (縦に 1 列に並びます)	Aligns the centers of the selected pads to the X midway between left and right (they form one vertical column)
+横の中心	Center Y
+選んだパッドの中心を、上下の真ん中の Y に揃えます (横に 1 列に並びます)	Aligns the centers of the selected pads to the Y midway between top and bottom (they form one horizontal row)
+左右の端のパッドはそのままで、間のパッドを同じ間隔に並べます	Keeps the leftmost and rightmost pads in place and spaces the pads between them evenly
+上下の端のパッドはそのままで、間のパッドを同じ間隔に並べます	Keeps the top and bottom pads in place and spaces the pads between them evenly
+寸法の欄の代わりに、この絵のパッドを使います	Uses the pads of this drawing instead of the dimension fields
+絵で直したパッドを捨てて、寸法の欄 (または標準の形) から作るのに戻します。描いたシルクは残ります	Discards the pads edited in the picture and goes back to making them from the dimension fields (or the standard shape). The silkscreen you drew stays
+パッド・穴・シルクの線をクリックで選び、ドラッグで動かします	Click to select pads, holes and silkscreen lines, and drag to move them
+シルクの線	Silkscreen line
+ドラッグでシルク (部品の印刷) の線を引きます。外形や向きの印を、データシートの絵のとおりに描くときに	Drag to draw a silkscreen line (printing on the board). For drawing the outline or an orientation mark as in the datasheet drawing
+シルクの四角	Silkscreen rectangle
+ドラッグで、角から角へシルクの四角を描きます (部品の外形に)。あとで角を動かす・足す・辺を円弧にすることができます	Drag from corner to corner to draw a silkscreen rectangle (for the part outline). Later you can move or add corners and turn sides into arcs
+シルクの円	Silkscreen circle
+ドラッグで、中心から外へシルクの円を描きます (1 番ピンの印・丸い部品の外形に)	Drag outward from the center to draw a silkscreen circle (for a pin 1 mark or the outline of a round part)
+シルクの多角形	Silkscreen polygon
+クリックで角を 1 つずつ置きます。ダブルクリック (または最初の角をクリック・Enter) で閉じます。Esc でやめます	Click to place the corners one by one. Double-click (or click the first corner, or press Enter) to close it. Esc cancels
+＋ パッド	+ Pad
+＋ 穴	+ Hole
+めっきなしの穴 (位置決めの足・ねじの穴) を、パッドの右に足します。ドラッグで動かし、径は下の欄で直します	Adds an unplated hole (for a locating peg or screw) to the right of the pads. Drag to move it, and set its diameter in the fields below
+先にパッドか穴かシルクを選んでください	Select a pad, hole or silkscreen item first
+選んだパッド・穴・シルクを消します (Delete)	Deletes the selected pads, holes and silkscreen (Delete)
+いまは全体が見えています	Everything is already in view
+パッドと穴の全体が見える大きさに戻します	Goes back to the size where all pads and holes are in view
+寸法	Dimensions
+選んだものの寸法を絵に書きます: 2 つのパッドの間 (ピッチ)、パッドの大きさ、シルクの大きさ、穴の位置 (部品の中心から)。何も選んでいなければ、パッドの並びの端から端まで	Writes the dimensions of the selection on the drawing: the distance between two pads (pitch), pad size, silkscreen size, and hole position (from the part center). With nothing selected, from end to end of the pad array
+原点から	From origin
+選んだパッド・穴・シルクの角が、部品の中心 (原点) から横と縦に何 mm の所にあるかを、緑の寸法で書きます。データシートの推奨ランドパターンの、中心線からの寸法と見比べます。ドラッグ中も数字が付いてきます	Shows in green how many mm the corners of the selected pads, holes and silkscreen are from the part center (origin), across and up. Compare them with the dimensions from the center line in the datasheet's recommended land pattern. The numbers follow while you drag
+この角を消す	Delete this corner
+角を消して、両どなりの辺を 1 本の直線にします (図形が面でなくなるときは消せません)	Deletes the corner and joins the sides next to it into one straight line (not possible if the shape would no longer have an area)
+この辺を直線にする	Make this side straight
+この辺を円弧にする	Make this side an arc
+辺を直線と円弧で入れ替えます。円弧は、真ん中の丸い印をドラッグしてふくらみを変えます	Switches the side between a straight line and an arc. Drag the round mark in the middle of an arc to change its bulge
+ここに角を足す	Add a corner here
+辺のこの場所に角を足します (ダブルクリックでも足せます)	Adds a corner at this place on the side (double-click works too)
+シルクの図形を選んでから、辺や角を右クリックします	Select a silkscreen shape, then right-click a side or corner
+クリック = 選ぶ (Shift で足す)、空いた所から = 囲む、ホイール = 拡大、中ボタン = 移動	Click = select (Shift adds), drag from an empty place = box select, wheel = zoom, middle button = pan
+ドラッグ = 描く (多角形はクリックで角)、ホイール = 拡大、中ボタン = 移動	Drag = draw (for a polygon, click the corners), wheel = zoom, middle button = pan
+{} 個のパッドを	{} pads:
+等間隔は 3 個から	Even spacing needs 3 or more
+めっきなしの穴	Unplated hole
+穴の中心の横の位置。部品の中心から右が +	Horizontal position of the hole center. + is to the right of the part center
+穴の中心の縦の位置。部品の中心から上が +	Vertical position of the hole center. + is up from the part center
+穴の直径。位置決めの足より 0.1〜0.2 mm 大きくします	Hole diameter. Make it 0.1–0.2 mm larger than the locating peg
+長穴にするときの全体の長さ (0 で丸い穴)。穴径より長くします	Overall length when it is a slot (0 = round hole). Must be longer than the hole diameter
+縦の長穴	Vertical slot
+長穴を縦 (Y の向き) にします。外すと横です	Makes the slot vertical (along Y). Horizontal when off
+線の始まりの横の位置	Horizontal position of the line start
+線の始まりの縦の位置 (上が +)	Vertical position of the line start (+ is up)
+線の終わりの横の位置	Horizontal position of the line end
+線の終わりの縦の位置 (上が +)	Vertical position of the line end (+ is up)
+シルクの図形 (角 {} 個)	Silkscreen shape ({} corners)
+円弧の中ほど	Middle of arc
+角	Corner
+選んだ点の横の位置	Horizontal position of the selected point
+選んだ点の縦の位置 (上が +)	Vertical position of the selected point (+ is up)
+角 (四角の印) をドラッグで動かす・辺をダブルクリックで角を足す・右クリックで辺を円弧に	Drag a corner (square mark) to move it, double-click a side to add a corner, right-click a side to make it an arc
+パッド・穴・シルクを選ぶと、ここで位置と大きさを数字で直せます	Select a pad, hole or silkscreen item to edit its position and size as numbers here
+# crates/app/src/part_form/parse.rs
+安全動作領域の「{line}」は、「パルスの長さ [s] (ずっとなら DC) 電圧 電流 電圧 電流 …」で入れてください (例: 100u 15 110 100 15)	Enter "{line}" of the safe operating area as "pulse length [s] (DC if continuous) voltage current voltage current …" (e.g. 100u 15 110 100 15)
+# crates/app/src/part_form/pin_import.rs
+あとに足す	Append
+比べるだけ	Compare only
+# crates/app/src/part_form/pintable.rs
+1行が1本のピンです。番号はパッケージのパッドの番号 (データシートのピン番号)、名前は回路図に出る名前です。向きは記号のどちらの辺に出すかで、「自動」なら前半が左、後半が右になります。NC は未接続のピンです。「モデルの端子」は、貼った SPICE モデルの端子が、どのピンにあたるかです (選ばないピンは、シミュレーションではどこにもつながりません)	Each row is one pin. The number is the package's pad number (the pin number in the datasheet), the name is what the schematic shows. The side is which edge of the symbol the pin is on; with "Auto", the first half go left and the second half right. NC is an unconnected pin. "Model terminal" is the terminal of the pasted SPICE model that belongs to the pin (a pin with none chosen is connected to nothing in the simulation)
+部品の形が寸法から作る形 (DIP・QFP など) なので、ピンを減らすとパッドと合わなくなります。④ 部品の形の「絵で直す」にしてから使えます	The part shape is made from dimensions (DIP, QFP etc.), so with fewer pins it would no longer match the pads. Switch to "Edit on drawing" in ④ Part shape first
+同じ名前をまとめる ({} 本減る)	Merge same names ({} fewer)
+同じ名前のピン (USB-C の 4 つの GND、2 つの D+ など) を 1 本にします。残るのは上の行の番号で、消える番号のパッドはその番号のパッドになり、基板ではラッツネストでつながります。重なったパッドは 1 つにします。NC のピンはまとめません	Merges pins with the same name (the 4 GND or 2 D+ pins of USB-C etc.) into one. The number of the top row stays; pads with the removed numbers take that number and are joined by the ratsnest on the board. Overlapping pads become one. NC pins are not merged
+{} 本のピンをまとめました ({})	Merged {} pins ({})
+# crates/app/src/part_form/preview.rs
+次へ: {}	Next: {}
+入力に誤りがあります (右の赤い行)	There are errors in the input (red lines on the right)
+入力に誤りがあります。右の赤い行を直すと押せます	There are errors in the input. Fix the red lines on the right to enable this
+あと {errors} 件で保存できます	{errors} left to fix before you can save
+注意 {notes} 件	Cautions: {notes}
+「{}」をこの内容で書き換えます。すでに回路図に置いた部品は、そのままです (新しく置く部品から変わります)。名前を変えて押すと、別の部品として追加します	Overwrites "{}" with this content. Parts already placed in the schematic stay as they are (new placements use the change). If you change the name and press this, it is added as a separate part
+この部品をライブラリに保存して、すぐに回路図で使えるようにします	Saves this part to the library so you can use it in the schematic right away
+直すことが残っています。右の赤い行を直すと押せます	Some things still need fixing. Fix the red lines on the right to enable this
+「{n}」とは別の部品として追加します	Adds it as a separate part from "{n}"
+名前を変えたので、元の部品は残り、新しい部品が増えます	You changed the name, so the original part stays and a new part is added
+パッドにカーソルを合わせると寸法	Hover over a pad for its dimensions
+# crates/app/src/part_form/ratings.rs
+解析の結果がこの値を超えていないかの点検 (定格の点検) に使います	Used to check that analysis results do not exceed this value (rating check)
+自己発熱の計算と、その温度の点検に使います	Used to calculate self-heating and check its temperature
+放熱板や基板の銅を付けたときの温度の計算に使います	Used to calculate the temperature with a heatsink or board copper attached
+ERC が、水晶の両端のコンデンサがこの値に合っているかを見ます	ERC checks that the capacitors at both ends of the crystal match this value
+過渡解析のあと、流れたリップル電流の点検と寿命の見積もりに使います	Used after a transient analysis to check the ripple current that flowed and to estimate lifetime
+最大電圧 VDS [V]	Max voltage VDS [V]
+最大電圧 VCEO [V]	Max voltage VCEO [V]
+定格電圧 [V]	Rated voltage [V]
+最大電流 ID [A]	Max current ID [A]
+最大電流 IC [A]	Max current IC [A]
+最大ツェナー電流 IZM [A]	Maximum zener current IZM [A]
+平均順電流 IF(AV) [A]	Average forward current IF(AV) [A]
+定格電流 [A]	Rated current [A]
+定格電流 (1 ピン) [A]	Rated current (per pin) [A]
+許容損失 PD [W]	Power dissipation PD [W]
+許容損失 Ptot [W]	Power dissipation Ptot [W]
+定格電力 [W]	Rated power [W]
+負荷容量 CL [pF]	Load capacitance CL [pF]
+この行を消します (入れた値も消えます)。「＋ 項目を足す」で戻せます	Deletes this row (and the value you entered). You can bring it back with "+ Add item"
+データシートの項目の名前 (例: 順方向電圧 Vf)。この行は記録として残り、部品の一覧でポインタを置いたときに出ます	Name of the datasheet item (e.g. forward voltage Vf). This row is kept as a record and is shown when you hover over the part in the part list
+データシートのまま書き写します (例: 0.9V / 100〜300)。空の行は、まだ調べていない項目として残ります	Copy it just as the datasheet has it (e.g. 0.9V / 100–300). Empty rows stay as items you have not looked up yet
+その値の条件 (例: IF = 1A、25 ℃)。※ から後ろは、調べる所のメモです (保存されません)	The condition for the value (e.g. IF = 1A, 25 °C). Text after ※ is a note on where to look (it is not saved)
+リップル電流の周波数の補正係数	Frequency correction factors for ripple current
+＋ 項目を足す	+ Add item
+点検・解析に使う項目	Items used in checks and analyses
+調べるとよい項目 ({})	Items worth looking up ({})
+全部足す	Add all
+この種類の部品で調べるとよい項目を、全部並べます。データシートを見て値を書き込みます (すでにある行はそのまま)	Lists all the items worth looking up for this kind of part. Read the datasheet and write in the values (existing rows stay as they are)
+自由な項目 (名前を打つ)	Free item (type a name)
+名前・値・条件を自分で打つ行を足します。記録として残りますが、点検や解析には使われません	Adds a row where you type the name, value and condition yourself. It is kept as a record, but not used in checks or analyses
+定格の表に行を足します。「点検」の印のある行は、ソフトが点検や解析に使います。それ以外の行は記録です	Adds a row to the ratings table. Rows marked "Check" are used by the software in checks and analyses. The other rows are records
+# crates/app/src/part_form/refldo.rs
+出力の 0.1〜10 Hz の peak-to-peak (表の「Low frequency noise」。REF50xx は 3 µVpp/V × 出力 = 7.5u)。入れると、雑音が低い周波数で 1/f に上がる形になり、上の出力雑音の帯域の値とも合うように白色の部分を決めます (空でも可)	Peak-to-peak output noise from 0.1 to 10 Hz ("Low frequency noise" in the table; for the REF50xx, 3 µVpp/V × output = 7.5u). If entered, the noise rises as 1/f at low frequencies, and the white part is set so that it also agrees with the bandwidth value of the output noise above (may be left empty)
+# crates/app/src/part_form/simple_kinds.rs
+{}: p.{} の表の行 (VZ {} V、IZT {}、ZZT {} Ω{}、ZZK {} Ω を {}、IR {} を {} V)	{}: table row on p.{} (VZ {} V, IZT {}, ZZT {} Ω{}, ZZK {} Ω at {}, IR {} at {} V)
+{what} がこの行から読めませんでした	{what} could not be read from this row
+ (その電流 IF が読めないので入れてください)	 (its current IF can't be read, so enter it)
+順方向電圧 VF が表に見つかりませんでした (空でも作れます)	Forward voltage VF was not found in the table (it can be made without it)
+VOL の電流が条件「{}」から読めません	The VOL current can't be read from the condition "{}"
+シンク電流	Sink current
+出力の漏れ電流	Output leakage current
+電源電流はパッケージ ({per} 回路) ぶんの値として、1 回路は {} にしました。表が 1 回路の値なら直してください	The supply current was taken as the value for the package ({per} circuits), so one circuit was set to {}. Correct it if the table gives the value for one circuit
+電圧利得 {}: {}{}	Voltage gain {}: {}{}
+ (単位が読めないので V/mV とした)	 (unit unreadable, so taken as V/mV)
+電圧利得 AVD の typ が表に見つかりません	The typ of the voltage gain AVD was not found in the table
+応答時間 {} (オーバードライブ {}): {}	Response time {} (overdrive {}): {}
+応答時間 {} (小さいオーバードライブ、2 つの長いほう。オーバードライブの量は条件から読めないので {} V にしました。表の文で確かめてください): {}	Response time {} (small overdrive, the longer of the two. The overdrive can't be read from the conditions, so it was set to {} V. Check the text in the table): {}
+応答時間 (大きい入力) {}: {}	Response time (large input) {}: {}
+小さいオーバードライブの応答時間が表に見つかりません	The response time for a small overdrive was not found in the table
+応答時間 (TTL の入力) {}: {}	Response time (TTL input) {}: {}
+入力範囲の上限 VCC − {} V: {}	Upper limit of input range VCC − {} V: {}
+応答時間の測定回路 (プルアップの電圧・抵抗・判定の電圧) は、表の上の条件の文を見て入れてください (空なら 5 V・5.1 kΩ・1.4 V)	For the response time test circuit (pull-up voltage, resistance and threshold voltage), read the conditions above the table and enter them (if empty, 5 V, 5.1 kΩ and 1.4 V)
+{label} は、値とその条件の 2 つとも入れてください (使わないなら 2 つとも空に)	{label}: enter both the value and its condition (leave both empty if not used)
+ツェナーダイオード {} V。逆向きで電圧を一定に保つ	Zener diode {} V. Holds the voltage constant in reverse
+ツェナー電圧 VZ	Zener voltage VZ
+試験電流 IZT	Test current IZT
+動抵抗 ZZT	Dynamic resistance ZZT
+膝の動抵抗 ZZK と IZK	Knee dynamic resistance ZZK and IZK
+順方向電圧 VF と IF	Forward voltage VF and IF
+漏れ電流 IR と VR	Leakage current IR and VR
+電圧利得「{t}」が読めません。表の書き方のまま (200 V/mV)、dB (106 dB)、倍の数 (200k) のどれかで入れてください	Can't read the voltage gain "{t}". Enter it as in the table (200 V/mV), in dB (106 dB), or as a ratio (200k)
+オフセット電圧	Offset voltage
+コンパレータ。オープンコレクタ出力なのでプルアップ抵抗が要ります (IN− が IN+ より高いとき Low)。	Comparator. The output is open collector, so it needs a pull-up resistor (Low when IN− is higher than IN+).
+オフセット電圧の最大	Maximum offset voltage
+バイアス電流の最大	Maximum bias current
+プルアップの電圧	Pull-up voltage
+プルアップの抵抗	Pull-up resistance
+出力の判定の電圧	Output threshold voltage
+電源電流の最大	Maximum supply current
+入力範囲の上限	Upper limit of input range
+型番ごとの行の表 (型番と VZ の列) が見つかりませんでした。値は下の欄に手で入れてください	No table with one row per part number (with part number and VZ columns) was found. Enter the values in the fields below by hand
+表に {} 行あります (p.{})。下の「表の行」で型番を選んでください (部品の名前が型番で始まっていれば、その行を選びます)	The table has {} rows (p.{}). Choose the part number in "Table row" below (if the part name starts with a part number, that row is chosen)
+「{name}」の名前の付いた表が見つからないので、どの表の値も使います。型番ごとに表が分かれたデータシートでは、部品の名前を型番にしてから読んでください	No table named "{name}" was found, so values from any table are used. If the datasheet has separate tables per part number, set the part name to the part number before reading
+型番の末尾が CA のように、どちら向きの電圧もクランプするもの。記号も双方向 (三角形が向かい合う形) にします	Clamps voltage in both directions, like part numbers ending in CA. The symbol becomes bidirectional too (two triangles facing each other)
+表の VZ・IZT・ZZT から	From VZ, IZT and ZZT in the table
+データシートの電気的特性の表の 1 行 (その型番の行) を写します。ツェナー電圧 VZ とその試験電流 IZT、そこでの動抵抗 ZZT (Zener Impedance)、膝の動抵抗 ZZK とその電流 IZK、順方向電圧 VF とその電流 IF、漏れ電流 IR とその逆電圧 VR です。VZ・IZT・ZZT があれば作れ、残りは空でも構いません。代表特性のグラフ (動抵抗 対 電流) まで合わせた同梱の 1N47xx より粗いモデルです	Copy one row (the row of your part number) from the electrical characteristics table in the datasheet: the zener voltage VZ and its test current IZT, the dynamic resistance there ZZT (Zener Impedance), the knee dynamic resistance ZZK and its current IZK, the forward voltage VF and its current IF, and the leakage current IR and its reverse voltage VR. VZ, IZT and ZZT are enough; the rest may be left empty. The model is coarser than the bundled 1N47xx, which are also fitted to the typical graph (dynamic resistance vs. current)
+開いているデータシートの型番ごとの表 (VZ・IZT・ZZT・ZZK…) から、部品の名前の型番の行を入れます。順方向電圧 VF は定格の表から探します	Fills in the row whose part number matches the part name, from the per-part table (VZ, IZT, ZZT, ZZK…) in the open datasheet. The forward voltage VF is looked up in the ratings table
+1N4733A の例を入れる	Insert the 1N4733A example
+1N4733A (5.1 V、1 W) の表の値を入れます	Enters the table values of the 1N4733A (5.1 V, 1 W)
+表の行	Table row
+PDF の表の型番。選ぶとその行の値を欄に入れ、部品の名前もその型番にします	Part numbers in the PDF table. Choosing one puts that row's values in the fields and sets the part name to that part number
+VZ [V]・IZT [A]	VZ [V], IZT [A]
+ツェナー電圧 (表の公称値) と、その試験電流	Zener voltage (nominal value in the table) and its test current
+試験電流 IZT での動抵抗 (電流が変わったときの電圧の変わりやすさ。表の最大値)	Dynamic resistance at the test current IZT (how easily the voltage changes when the current changes; the maximum in the table)
+ZZK [Ω]・IZK [A]	ZZK [Ω], IZK [A]
+膝 (降伏し始める所) の動抵抗と、その電流 (省略可)。小さい電流で使うときの電圧の下がり方が決まります	Dynamic resistance at the knee (where breakdown starts) and its current (optional). It sets how the voltage drops when used at small currents
+VF [V]・IF [A]	VF [V], IF [A]
+順方向電圧と、その電流 (省略可。表の最大値)	Forward voltage and its current (optional; the maximum in the table)
+IR [A]・VR [V]	IR [A], VR [V]
+漏れ電流と、その逆電圧 (省略可。モデルの値と比べるだけ)	Leakage current and its reverse voltage (optional; only compared with the model's value)
+表の typ の値から	From the typ values in the table
+データシートの「電気的特性」の表の typ の値を、同梱のコンパレータ (LM393・LM339) と同じひな形に入れます。入力のオフセットとバイアス電流、電圧利得、応答時間 (小さいオーバードライブと大きい入力)、出力の Low の電圧とシンク電流、電源電流です。出力はオープンコレクタ (プルアップ抵抗が要る形) です。プッシュプル出力のコンパレータには、まだ合いません。応答時間の測定回路 (プルアップ 5 V・5.1 kΩ、1.4 V で判定) は、空なら TI の表の条件にします	Puts the typ values of the "Electrical characteristics" table in the datasheet into the same template as the bundled comparators (LM393, LM339): input offset and bias current, voltage gain, response time (small overdrive and large input), Low output voltage and sink current, and supply current. The output is open collector (it needs a pull-up resistor). Comparators with a push-pull output are not supported yet. If the response time test circuit (pull-up 5 V and 5.1 kΩ, threshold 1.4 V) is left empty, the conditions of TI's table are used
+開いているデータシートの電気的特性の表から、25 ℃ の typ を探して欄に入れます。型番ごとに表が分かれているもの (LM393B と LM2903B など) は、部品の名前の型番の表を使います	Finds the typ values at 25 °C in the electrical characteristics table of the open datasheet and puts them in the fields. If there are separate tables per part number (LM393B and LM2903B etc.), the table for the part number in the part name is used
+LM393 の例を入れる	Insert the LM393 example
+同梱の LM393 と同じ値 (TI の表) を入れます	Enters the same values as the bundled LM393 (TI's table)
+入力オフセット電圧 VIO。2m (= 2 mV) のように	Input offset voltage VIO. For example 2m (= 2 mV)
+入力バイアス電流 IIB。ピンから流れ出る向き (PNP 入力) は負の数で (-25n)。max は大きさ	Input bias current IIB. Negative when it flows out of the pin (PNP input) (-25n). max is the magnitude
+電圧利得 AVD	Voltage gain AVD
+大信号の電圧利得。表のまま「200 V/mV」、または dB、倍の数	Large-signal voltage gain. As in the table, "200 V/mV", or in dB, or as a ratio
+応答時間 [s]・オーバードライブ [V]	Response time [s], overdrive [V]
+小さいオーバードライブ (しきい値をどれだけ超えたか) での応答時間	Response time with a small overdrive (how far the input goes past the threshold)
+応答時間 (大きい入力) [s]	Response time (large input) [s]
+TTL レベルの大きい入力での応答時間。空なら上の 1/4	Response time with a large, TTL-level input. If empty, 1/4 of the value above
+測定回路: プルアップ [V]・[Ω]・判定 [V]	Test circuit: pull-up [V], [Ω], threshold [V]
+応答時間の測定条件。出力のプルアップの電圧と抵抗、出力がこの電圧を横切るまでを測る。空なら 5 V・5.1 kΩ・1.4 V	Test conditions for the response time: the output pull-up voltage and resistance, and the voltage the output has to cross. If empty, 5 V, 5.1 kΩ and 1.4 V
+VOL [V]・その電流 [A]	VOL [V], its current [A]
+出力が Low のときの電圧と、そのシンク電流	Voltage when the output is Low, and its sink current
+シンク電流 [A]	Sink current [A]
+出力が吸い込める最大の電流 (IOL、VOL = 1.5 V の typ)	Largest current the output can sink (IOL, typ at VOL = 1.5 V)
+出力の漏れ電流 IOH [A]	Output leakage current IOH [A]
+出力が High (オフ) のときの漏れ電流 (省略可)	Leakage current when the output is High (off) (optional)
+電源電流 (1 回路) typ・max [A]	Supply current (1 circuit) typ, max [A]
+コンパレータ 1 回路ぶんの電源電流。2 回路入りの表の値は 2 で割ります	Supply current of one comparator circuit. For a dual part, divide the table value by 2
+入力範囲の上限: VCC から [V]	Upper limit of input range: below VCC [V]
+同相入力電圧の範囲が、電源より何 V 下で終わるか (VCC − 1.5 V なら 1.5)。空なら 1.5	How many V below the supply the common-mode input range ends (1.5 for VCC − 1.5 V). If empty, 1.5
+# crates/app/src/part_form/symdraw.rs
+ピンをドラッグして、別の辺や順番に動かします。右クリックで前に空きを入れます	Drag a pin to move it to another side or place. Right-click to leave a gap before it
+絵の線や文字をクリックで選び、ドラッグで動かします。Shift を押しながらで足して選びます。Delete で消し、矢印キーで 1 目盛り動かします	Click to select lines and text of the drawing, and drag to move them. Hold Shift to add to the selection. Delete removes them, and the arrow keys move them by 1 grid step
+ドラッグで線を引きます。前の線の終わりから引くと、折れ線としてつながります	Drag to draw a line. Start at the end of the last line to join them into a polyline
+ドラッグで、角から角へ四角を描きます	Drag from corner to corner to draw a rectangle
+ドラッグで、中心から外へ円を描きます	Drag outward from the center to draw a circle
+円弧	Arc
+ドラッグで、中心から外へ半円を描きます (指した向きから左回りに 180°)。角度は下の欄で直せます	Drag outward from the center to draw a half circle (180° counterclockwise from the direction you point). You can change the angles in the fields below
+クリックした所に文字を置きます。中身は下の欄で書きます	Places text where you click. Write the text in the field below
+絵の上でした操作を、ひとつ前に戻します (Ctrl+Z)	Undoes the last step made on the drawing (Ctrl+Z)
+記号の全体が見える大きさに戻します	Goes back to the size where the whole symbol is in view
+向きと空きを全部消して、前半のピンを左、後半を右に並べます	Clears all sides and gaps, and puts the first half of the pins on the left and the second half on the right
+絵の点が付く目盛りです。1 が回路図の 1 目盛り (ピンの間は 2 目盛り) です	The grid the points of the drawing snap to. 1 is one schematic grid step (pins are 2 steps apart)
+角を消して、両どなりを 1 本の直線にします (線は 2 点、図形は 3 つの角より少なくはできません)	Deletes the corner and joins the points next to it with a straight line (a line can't have fewer than 2 points, nor a shape fewer than 3 corners)
+辺を直線と円弧で入れ替えます。円弧は、真ん中の丸い印をドラッグしてふくらみを変えます (四角は角の図形になります)	Switches the side between a straight line and an arc. Drag the round mark in the middle of an arc to change its bulge (a rectangle becomes a shape with corners)
+線や図形を 1 つ選んでから、辺や角を右クリックします	Select one line or shape, then right-click a side or corner
+箱を描く	Draw box
+ピンが付く四角い箱を描きます。外すと、描いた絵が部品の形になります (ピンの線は箱の辺まで残ります)	Draws the rectangular box the pins attach to. When off, your drawing is the shape of the part (the pin lines still reach to the sides of the box)
+ピンの名前を書く	Write pin names
+箱の内側にピンの名前を書きます。絵と重なるときに外します (番号はいつも書きます)	Writes the pin names inside the box. Turn it off when they overlap the drawing (the numbers are always written)
+箱の大きさ	Box size
+横 	W 
+箱の横の半分 (回路図の目盛り)。0 はピンの数に合わせます。絵が入るように広げると、上下のピンも広がります	Half the width of the box (in schematic grid steps). 0 fits the number of pins. If you widen it to hold the drawing, the top and bottom pins spread too
+縦 	H 
+箱の縦の半分 (回路図の目盛り)。0 はピンの数に合わせます	Half the height of the box (in schematic grid steps). 0 fits the number of pins
+先に絵を選んでください	Select part of the drawing first
+選んだ線や文字を消します (Delete)	Deletes the selected lines and text (Delete)
+絵はまだありません	Nothing drawn yet
+絵を全部消す	Clear drawing
+描いた絵と、箱・ピンの名前の設定を全部消して、ふつうの記号に戻します (元に戻すで戻せます)	Clears the whole drawing and the box and pin name settings, and goes back to the normal symbol (you can undo this)
+線 ({} 点)	Line ({} points)
+点の横の位置 (回路図の目盛り、右が +)	Horizontal position of the point (in schematic grid steps, + is right)
+点の縦の位置 (回路図の目盛り、下が +)	Vertical position of the point (in schematic grid steps, + is down)
+1 つ目の角の横の位置	Horizontal position of the first corner
+1 つ目の角の縦の位置 (下が +)	Vertical position of the first corner (+ is down)
+向かいの角の横の位置	Horizontal position of the opposite corner
+向かいの角の縦の位置 (下が +)	Vertical position of the opposite corner (+ is down)
+中心の横の位置	Horizontal position of the center
+中心の縦の位置 (下が +)	Vertical position of the center (+ is down)
+半径 (回路図の目盛り)	Radius (in schematic grid steps)
+から 	From 
+始まりの角度。0° が右、90° が上で、左回りに「まで」の角度へ描きます	Start angle. 0° is right and 90° is up; the arc is drawn counterclockwise to the "To" angle
+まで 	To 
+終わりの角度。0° が右、90° が上	End angle. 0° is right, 90° is up
+図形 (角 {} 個)	Shape ({} corners)
+選んだ点の横の位置 (回路図の目盛り)	Horizontal position of the selected point (in schematic grid steps)
+選んだ点の縦の位置 (下が +)	Vertical position of the selected point (+ is down)
+書く文字です。回転しても読める向きで書きます	The text to write. It is kept readable even when the symbol is rotated
+文字の中心の横の位置	Horizontal position of the text center
+文字の中心の縦の位置 (下が +)	Vertical position of the text center (+ is down)
+文字の高さ (回路図の目盛り)。ピンの名前は 0.7 くらいです	Text height (in schematic grid steps). Pin names are about 0.7
+絵を 1 つ選ぶと、ここで位置と大きさを数字で直せます	Select one item of the drawing to edit its position and size as numbers here
+# crates/app/src/part_form/symedit.rs
+回路図の記号で、ピンをどの辺のどこに出すかを、絵の上で決めます。ピンをドラッグすると、別の辺や別の順番に動きます (表の行の順番と「向き」も変わります)。ピンを右クリックすると、その前に空きを入れられます (電源ピンを信号から離す、データシートの絵に合わせる など)。ダイオードやトランジスタのような決まった形の記号は、ピンの辺が合わないと箱で描かれます。上の「線」「四角」「円」「円弧」「文字」で、記号の絵を自由に描けます (描くと決まった形の記号の代わりにその絵になります。箱とピンの名前は消せます)	Decide on the drawing where each pin comes out of the schematic symbol. Drag a pin to move it to another side or another place (the order of the table rows and the "Side" change too). Right-click a pin to leave empty places before it (to set the supply pins apart from the signals, or to match the datasheet's drawing). A fixed symbol such as a diode or transistor is drawn as a box when its pins are not on the sides it needs. With "Line", "Square", "Circle", "Arc" and "Text" above you can draw the symbol freely (your drawing then replaces the fixed symbol; the box and pin names can be hidden)
+ピンをドラッグ = 別の辺・順番へ、右クリック = 空き、ホイール = 拡大、何も無い所をドラッグ = 移動	Drag a pin = to another side or place, right-click = gap, wheel = zoom, drag an empty place = pan
+ドラッグ = 描く・動かす、Esc = 選ぶ、Delete = 消す、ホイール = 拡大、中ボタン = 移動	Drag = draw or move, Esc = select, Delete = delete, wheel = zoom, middle button = pan
+# crates/app/src/part_form/tabs.rs
+コンデンサ・抵抗・コイル	Capacitor, resistor, inductor
+コンデンサ・抵抗・コイルを、データシートの数値 (値・ESR・ESL・DCR など) から作ります。名前・値・説明・ピン・形も入ります	Makes a capacitor, resistor or inductor from datasheet numbers (value, ESR, ESL, DCR etc.). The name, value, description, pins and shape are filled in too
+温度で抵抗が変わる NTC サーミスタのモデルを、R25 と B 定数から作ります	Makes a model of an NTC thermistor, whose resistance changes with temperature, from R25 and the B constant
+ダイオード (整流・スイッチング・ショットキー・LED) のモデルを、データシートの数値から作ります	Makes a model of a diode (rectifier, switching, Schottky, LED) from datasheet numbers
+サージ・静電気を吸収する TVS ダイオードのモデルを、表の値から作ります	Makes a model of a TVS diode, which absorbs surges and static electricity, from table values
+ツェナーダイオードのモデルを、表の値 (ツェナー電圧・試験電流・動抵抗) から作ります	Makes a model of a zener diode from table values (zener voltage, test current, dynamic resistance)
+フォトダイオードのモデルを、データシートの表の値から作ります	Makes a model of a photodiode from table values in the datasheet
+MOSFET のモデルを、データシートの表の値 (VGS(th)・RDS(on)・容量) から作ります	Makes a model of a MOSFET from table values in the datasheet (VGS(th), RDS(on), capacitances)
+バイポーラトランジスタのモデルを、データシートのグラフの点から作ります	Makes a model of a bipolar transistor from points on the datasheet graphs
+ダーリントン (TIP120 など、2 個入り) のモデルを、データシートのグラフから作ります	Makes a model of a Darlington (TIP120 etc., two in one) from the datasheet graphs
+オペアンプのモデルを、データシートの表の値 (利得・GBW・スルーレート・オフセットなど) から作ります	Makes a model of an op-amp from table values in the datasheet (gain, GBW, slew rate, offset etc.)
+オープンコレクタ出力のコンパレータ (LM393・LM339 など) のモデルを、表の値 (オフセット・応答時間・VOL・シンク電流) から作ります	Makes a model of a comparator with an open-collector output (LM393, LM339 etc.) from table values (offset, response time, VOL, sink current)
+固定・可変の 3 端子レギュレータ (78xx・LM317・LDO) のモデルを、表の値から作ります	Makes a model of a fixed or adjustable 3-terminal regulator (78xx, LM317, LDO) from table values
+NR・TEMP ピンつきの電圧基準 (REF50xx など) のモデルを、表の値から作ります	Makes a model of a voltage reference with NR and TEMP pins (REF50xx etc.) from table values
+SET ピンの電流で出力を決める LDO (LT3045 など) のモデルを、表の値から作ります	Makes a model of an LDO whose output is set by the SET pin current (LT3045 etc.) from table values
+スイッチ内蔵の降圧 DC-DC (TPS62933 など) のモデルを、表の値から作ります	Makes a model of a step-down DC-DC with a built-in switch (TPS62933 etc.) from table values
+フォトカプラ (PC817 など) のモデルを、データシートのグラフから作ります	Makes a model of a photocoupler (PC817 etc.) from the datasheet graphs
+コイル 1 つ・接点 1 つのリレーのモデルを、表の値から作ります	Makes a model of a relay with 1 coil and 1 contact from table values
+ビーズ・チョーク	Bead, choke
+フェライトビーズ・コモンモードチョークのモデルを、インピーダンスの曲線 (製品ページの図の SVG から読める) から作ります。値違いをシリーズの表にしてまとめて作れます	Makes a model of a ferrite bead or common mode choke from its impedance curves (which can be read from the SVG of the product page graph). Different values can be put in a series table and made all at once
+水晶・セラミック発振子のモデルを、表の値から作ります (記号の形が「水晶」になります)	Makes a model of a crystal or ceramic resonator from table values (the symbol shape becomes "Crystal")
+リチウムイオン充電 IC の「外から見た動き」のモデルとピンを、データシートの数字から作ります。市販の SPICE モデルが無い IC に使えます	Makes a model of how a lithium-ion charger IC behaves seen from outside, and its pins, from datasheet numbers. Useful for ICs with no SPICE model available
+入力と、出力ごとの論理式から、ロジック IC (ゲートの組み合わせ) のピンとモデルを作ります。真理値表がその場で出ます	Makes the pins and model of a logic IC (a combination of gates) from its inputs and a logic expression for each output. The truth table is shown right away
+かんたん作成	Quick create
+データシートの表やグラフの値を入れると、シミュレーションのモデル (ひな形によってはピンも) を作ります。ひな形は「作る部品」で決まりますが、ここで別のものに変えられます (記号やパッケージはそのまま)。欄の初めの値は例です。ひな形の無い部品は、定格 → ② シミュレーション → ③ ピン → ④ 部品の形 の順に入れます	Enter values from the datasheet's tables and graphs, and it makes a simulation model (and, with some templates, the pins). The template follows "Part to make", but you can change it here (the symbol and package stay as they are). The values first shown in the fields are examples. For parts with no template, fill in Ratings → ② Simulation → ③ Pins → ④ Part shape in this order
+ひな形: {name}	Template: {name}
+いまの記号に合うもの	Fits the current symbol
+全部のひな形から選びます。ひな形は、記号やパッケージとは別に選べます	Choose from all templates. The template can be chosen separately from the symbol and package
+ひな形の入力欄をしまいます。入れた値は残ります	Hides the template's fields. The values you entered are kept
+このひな形は「{preset}」の記号とピンの名前を使います	This template uses the symbol and pin names of "{preset}"
+プリセット「{preset}」を入れる	Apply preset "{preset}"
+記号・ピン・パッケージ・本体が、そのプリセットの初期値に置き換わります (名前や定格はそのまま)	The symbol, pins, package and body are replaced by the preset's defaults (the name and ratings stay as they are)
+記号の形を水晶にし、ピンを X1・GND・X2・GND の 4 つにします (2 端子のものは、③ ピンで 2 つに)。入力欄がここに出ます	Sets the symbol shape to crystal and the pins to X1, GND, X2, GND (for 2-terminal parts, make it 2 in ③ Pins). The input fields appear here
+カテゴリ・番号の頭文字・値・記号の形・データシートの URL	Category, refdes prefix, value, symbol shape, datasheet URL
+ふつうは、はじめから入っている値のままで構いません。部品の一覧での置き場所や、回路図での見え方を変えたいときに	Normally you can leave these as they are. Change them to choose where the part goes in the part list or how it looks in the schematic
+まだ空です	Still empty
+空のまま保存もできますが、定格のチェックと「部品選びのヒント」が使えません。データシートを開いて、調べてみましょう	You can save it empty, but the rating check and "Part selection hints" will not work. Open the datasheet and look things up
+選ぶと、その種類の部品に要る行が並び、「＋ 項目を足す」に調べるとよい項目が出ます	When you choose one, the rows needed for that kind of part are listed, and "+ Add item" shows the items worth looking up
+データシートの URL が空です	The datasheet URL is empty
+調べた元を残しておくと、あとで見返せます (上の「カテゴリ・番号の頭文字…」を開いた所の「データシートURL」)	If you record where you looked things up, you can check it again later ("Datasheet URL", after opening "Category, refdes prefix…" above)
+いまのパッドを絵の上で 1 つずつ直します。クリックで選び、ドラッグで動かし、形 (角丸・四角・長円・円)・大きさ・穴を数字で直し、パッドを足す・消すことができます。まとめて選んで揃える・めっきなしの穴を動かす・シルクの線と円を描くこともここでします。データシートの推奨ランドが、寸法の欄で作れない並びのときに	Edit the current pads one by one on the drawing. Click to select, drag to move, set shape (rounded, rectangle, oval, circle), size and hole as numbers, and add or delete pads. You can also select several and align them, move unplated holes, and draw silkscreen lines and circles here. For when the datasheet's recommended land pattern is a layout the dimension fields cannot make
+安全動作領域 (SOA)	Safe operating area (SOA)
+トランジスタのデータシートの「Safe Operating Area」の図 (横が電圧、縦が電流、どちらも対数) から、パルスの長さごとの線を読みます。解析の「安全動作領域 (SOA) の点検」で使います	Read the line for each pulse length from the "Safe Operating Area" graph in the transistor's datasheet (voltage across, current up, both log). Used by the "Safe operating area (SOA) check" analysis
+線: パルスの長さ [s]  電圧 電流  電圧 電流 …	Lines: pulse length [s]  voltage current  voltage current …
+1 行に 1 本。短いパルスから順に、ずっと流せる線 (DC) は最後に。点は、平らな所から下がり始める角と、右端 (耐圧) の 2 つが基本で、途中で折れていればその点も入れます。オン抵抗で決まる左の斜めの線は要りません	One line per row. Start with the shortest pulse, and put the continuous line (DC) last. Two points are the basics: the corner where the flat part starts to fall, and the right end (voltage rating); if the line bends in between, add that point too. The slanted line on the left, set by the on-resistance, is not needed
+# crates/app/src/style/dom.rs
+見た目の表 (ui.css) で開け閉めできるようにした所です	The style sheet (ui.css) made this part collapsible
+# crates/app/src/style/inspect.rs
+ボタン	Button
+チェックボックス	Checkbox
+ラジオボタン	Radio button
+リンク	Link
+入力欄	Input field
+数値	Number
+スライダー	Slider
+タブ	Tab
+画像	Image
+進み具合	Progress
+メニューの項目	Menu item
+この範囲を選びます	Selects this area
+間と大きさ	Spacing and size
+並べ方	Layout
+題	Title
+クリックできる所	Clickable area
+見た目の調査	Style inspector
+この表を保存すると、0.5 秒ほどで画面に効きます。ここで値を変えたときも、この表に書き戻します	When you save this sheet, the screen follows in about 0.5 seconds. Values you change here are written back to this sheet too
+exe に組み込んだ表 (値を変えると、アプリのデータのフォルダに ui.css を作って書きます)	The sheet built into the exe (when you change a value, ui.css is made in the app's data folder and written there)
+読めない所: {e}	Can't read: {e}
+選んだ部品	Selected part
+画面全体 (:root)	Whole screen (:root)
+画面の部品をクリック… (Esc でやめる)	Click a part of the screen… (Esc to cancel)
+画面から選ぶ	Pick from screen
+押してから画面の部品をクリックすると、その部品に当てはまる行が出ます (Ctrl+Shift+C でも)。いちばん上の窓の、いちばん小さい部品か範囲が選ばれます	Press this, then click a part of the screen, to list the rules that apply to it (or press Ctrl+Shift+C). The smallest part or area of the topmost window is picked
+値を探す (名前か説明)	Search values (name or description)
+下のプロパティを、値の名前 (gap・fill など) か説明の言葉 (余白・色 など) で絞り込みます	Narrows the properties below by value name (gap, fill etc.) or by words in the description (margin, color etc.)
+まだ選んでいません。画面から選ぶか、上のアウトラインの行を押します。どの部品でも選べます	Nothing selected yet. Pick from the screen, or press a line of the outline above. Any part can be picked
+選んだもの	Selection
+写す	Copy
+ファイルと行をクリップボードに写します (直してほしいとき、この行を添えて頼めます)	Copies the file and line to the clipboard (add this line when you ask someone to fix it)
+部品どうし {} × {}・ボタンの中 {} × {}・高さ {}・字下げ {}	Between parts {} × {}, inside buttons {} × {}, height {}, indent {}
+この範囲の中で使われている間 (表の gap・padding・min-height・indent、無ければ画面全体の item-gap・row-gap・button-padding・interact-height・indent)	The spacing used inside this area (gap, padding, min-height and indent in the sheet; if not given, item-gap, row-gap, button-padding, interact-height and indent of the whole screen)
+余白を見る	Show spacing
+選んだものと、まわりの部品・範囲の縁までの距離を画面に描きます (橙の線と数。単位は画面の点)。範囲の縁は橙の枠、ほかの部品は青	Draws on the screen the distances from the selection to the parts around it and to the edge of its area (orange lines and numbers, in screen points). The edge of the area is an orange frame, other parts are blue
+表で名前の付いていない部品です。下の値は、入っている範囲 (場所) のもので、その中の印の付いた所 (主なボタン・見出し・区切りなど) とその中の部品に効きます	This part has no name in the sheet. The values below belong to the area (place) it is in, and apply to the marked things in that area (main buttons, headings, dividers etc.) and the parts inside them
+アウトライン ({})	Outline ({})
+印の付いた範囲がまだありません	No marked areas yet
+プロパティ	Properties
+書く先	Write to
+まだ表に無い値を変えたとき、どの行に書くか: この種類とクラスのもの全部、いまの状態のときだけ、名前の付いた先祖の中だけ、いまの場所そのものだけ。もう表にある値 (太字) は、その値のある行で変わります	Which rule to write when you change a value not yet in the sheet: everything of this kind and class, only in the current state, only inside a named ancestor, or only this very place. A value already in the sheet (bold) changes in the rule that holds it
+当てはまる行 ({})	Matching rules ({})
+{} 行目	Line {}
+この範囲を開け閉めできる帯に入れる・隠す。切り替えの列とタブはプルダウンにもできます。選ぶと、「書く先」の行に collapsible・open・display・as をまとめて書きます (そのまま、で消します)。閉じた範囲や隠した範囲は画面から選べなくなりますが、上のアウトラインからは選べます	Puts this area in a collapsible bar or hides it. Segment rows and tabs can also become a drop-down. Your choice writes collapsible, open, display and as together in the "Write to" rule ("As is" removes them). A closed or hidden area can no longer be picked from the screen, but you can pick it from the outline above
+読みにくい: 文字と地のコントラストが {r:.1}:1 (4.5:1 以上に)	Hard to read: the contrast between text and background is {r:.1}:1 (make it 4.5:1 or more)
+表の {} 行目のこの行の値です。変えるとその行が変わります	The value of this rule, on line {} of the sheet. Changing it changes that rule
+先祖 {sel}	Ancestor {sel}
+この場所を囲む範囲の行 ({line} 行目) の値を受け継いでいます。ここで変えると、「書く先」の行に書きます	Inherits the value of the rule for an area around this place (line {line}). If you change it here, it is written to the "Write to" rule
+画面全体のトークンの値です。押すと「画面全体」のタブを開きます (そこで変えると、同じトークンを使う全部が変わります)。ここで変えると、「書く先」の行に書きます	The value of a whole-screen token. Press to open the "Whole screen" tab (a change there affects everything that uses the same token). If you change it here, it is written to the "Write to" rule
+既定	Default
+表にもトークンにも無く、コードに書いた値です。ここで変えると、「書く先」の行に書きます	A value written in the code, in neither the sheet nor the tokens. If you change it here, it is written to the "Write to" rule
+この値を表から消します。消すと、もっと広く当てはまる行の値か、既定の値に戻ります (「元に戻す」で戻せます)	Removes this value from the sheet. It goes back to the value of a rule that applies more widely, or to the default ("Undo" brings it back)
+{tip} (もっと当てはまる行の値が効いています)	{tip} (the value of a more specific rule is in effect)
+画面全体の決まり。パネルの明るさ (設定 → 表示) によって :root.light か :root.dark の値が上に重なります	Rules for the whole screen. The values of :root.light or :root.dark are laid over them, depending on the panel brightness (Settings → Show)
+▲ {t} の文字が {g} の地の上で読みにくい: {r:.1}:1 (4.5:1 以上に)	▲ {t} text is hard to read on the {g} background: {r:.1}:1 (make it 4.5:1 or more)
+読みにくい組 (4.5:1 未満): {}	Hard-to-read pairs (below 4.5:1): {}
+(コードでは「{original}」)	("{original}" in the code)
+文言の変更は日本語の画面だけです (英語の画面は訳の表 crates/i18n/en/*.tsv から出ます)	Text can be changed only on the Japanese screen (the English screen comes from the translation tables crates/i18n/en/*.tsv)
+文字がまだ同じです	The text is still the same
+書き換える	Rewrite
+この文字を出すように、表の横の ui-text.tsv に書き、すぐ画面に出します。コードに入れるには python tools/apply_ui_text.py。数を埋めた文やコードで組み立てた文は、元の文と合わないので変わりません (そのときはコードを直します)	Writes to ui-text.tsv, next to the sheet, that this text is to be shown, and shows it right away. To put it in the code, run python tools/apply_ui_text.py. Text with numbers filled in or put together by code does not match the original, so it does not change (edit the code in that case)
+ui-text.tsv からこの変更を外し、コードの文に戻します	Removes this change from ui-text.tsv and goes back to the text in the code
+文言を書き換えました: {}	Changed the text: {}
+この窓で変えた値はまだありません	No values changed in this window yet
+この窓で変えた表を 1 つ前に戻します (窓の上で Ctrl+Z)。ドラッグ 1 回は 1 つ。表をエディタで直した分も、戻すと戻ります	Undoes the last change to the sheet made in this window (Ctrl+Z over the window). One drag counts as one change. Edits you made to the sheet in an editor are undone too
+元に戻した変更はありません	No undone changes
+元に戻した変更をもう一度 (窓の上で Ctrl+Y)	Does the undone change again (Ctrl+Y over the window)
+見た目の表を 1 つ前に戻しました	Undid the last change to the style sheet
+見た目の表の変更をやり直しました	Redid the change to the style sheet
+見た目の表を書き換えました	Changed the style sheet
+表の色…	Sheet colors…
+表のトークンの色です。選ぶと var(名前) と書き、トークンを変えると一緒に変わります	The token colors of the sheet. Choosing one writes var(name), so it changes together with the token
+表にある色 (トークン) の見本から選びます	Choose from samples of the colors (tokens) in the sheet
+トークンの名前 (var) で書いた値です。変えるときは右の欄で書き換えるか、「画面全体」のタブでトークンの値を	This value is written as a token name (var). To change it, rewrite it in the box on the right, or change the token's value in the "Whole screen" tab
+# crates/app/src/style/mod.rs
+アプリのデータのフォルダが分かりません	The app's data folder is not known
+見た目の表を書けません ({}): {e}	Can't write the style sheet ({}): {e}
+見た目の表に読めない所があります ({} か所。最初: {e})	Parts of the style sheet can't be read ({} places; first: {e})
+見た目の表を読めません ({}): {e}	Can't read the style sheet ({}): {e}
+見た目の表を読み直しました: {}	Reloaded the style sheet: {}
+見た目の表に読めない所があります ({} か所。最初: {e})。そこは前の値のまま	Parts of the style sheet can't be read ({} places; first: {e}). Those keep their previous values
+文字の色	Text color
+ボタンなどの地の色	Background color of buttons etc.
+マウスを当てたときの地の色	Background color when the mouse is over it
+押している間の地の色	Background color while pressed
+ボタンなどの縁 (太さ 色)	Border of buttons etc. (width color)
+角の丸み (px)	Corner rounding (px)
+ボタンの中の余白 (横 縦)	Padding inside buttons (horizontal vertical)
+部品どうしの間 (横 縦)	Gap between parts (horizontal vertical)
+ボタンや入力欄の高さ	Height of buttons and input fields
+字下げの幅	Indent width
+文字の大きさ (小さい文字はその 12/14)	Text size (small text is 12/14 of it)
+この範囲の地の色 (枠で囲む)	Background color of this area (drawn as a box)
+枠の内側の余白 (横 縦)	Padding inside the box (horizontal vertical)
+枠の角の丸み	Corner rounding of the box
+枠の縁 (太さ 色)	Border of the box (width color)
+中身を並べる向き: row (横)・row-wrap (横、はみ出したら折り返す)・column (縦)	Direction of the contents: row (across), row-wrap (across, wrapping when it does not fit), column (down)
+縦に並んだ中身のそろえ方: left・center・right	Alignment of contents stacked in a column: left, center, right
+この範囲の幅	Width of this area
+この範囲の幅の下限	Minimum width of this area
+この範囲の幅の上限	Maximum width of this area
+この範囲の前に空けるすき間 (縦に並ぶ所では上)	Space before this area (above it in a column)
+この範囲の後に空けるすき間 (縦に並ぶ所では下)	Space after this area (below it in a column)
+縦に並んだ範囲の順 (小さい数が上。同じ親の中で order を書いた範囲どうしが入れ替わる)	Order of areas stacked in a column (smaller numbers on top; areas with order in the same parent change places)
+区切りと帯の色 (section・band・折りたたみにした範囲。section:open のように状態ごとに書ける)	Color of dividers and bars (section, band and areas made collapsible; can be written per state, such as section:open)
+区切りと帯の、カーソルを置いたときの色	Color of dividers and bars when the cursor is over them
+true で、この範囲を開け閉めできる帯の中に入れる	true puts this area inside a collapsible bar
+開け閉めの帯の題 (collapsible のとき。無ければ範囲の名前)	Title of the collapsible bar (with collapsible; if not given, the name of the area)
+最初に開いておくか (区切りと collapsible の範囲)	Whether it starts open (dividers and collapsible areas)
+true で、中の区切りを開くとほかの区切りを閉じる	true closes the other dividers when one inside is opened
+同じ名前を書いた範囲を 1 つの折りたたみにまとめる (帯は最初の 1 つの上、題は title か組の名前)	Groups the areas that have the same name here into one collapsible (the bar goes above the first one, and its title is title or the group name)
+none で、この範囲を隠す	none hides this area
+dropdown で、切り替えの列 (segment) とタブ (tabs) をプルダウンにする	dropdown turns a segment row (segment) or tabs (tabs) into a drop-down
+# crates/app/src/style/sheet.rs
+{} 行目: 「{{」に対応する「}}」がありません	Line {}: no matching "}}" for "{{"
+{} 行目: 「{{」の前にセレクタがありません	Line {}: no selector before "{{"
+{} 行目: 「{}」に「:」がありません (「名前: 値;」の形で)	Line {}: "{}" has no ":" (write it as "name: value;")
+{} 行目: 「{{ … }}」の外に文字があります	Line {}: there is text outside "{{ … }}"
+折りたたみ (開いて始まる)	Collapsible (starts open)
+折りたたみ (閉じて始まる)	Collapsible (starts closed)
+隠す	Hide
+# crates/app/src/style/text.rs
+文言の変更を読み直しました ({} か所): {}	Reloaded the text changes ({} places): {}
+文言の変更を書けません ({}): {e}	Can't write the text changes ({}): {e}
+# crates/datasheet/src/graph/mod.rs
+曲線の点がありません	The curve has no points
+{} が曲線の範囲 ({}〜{}) の外です。曲線のある所の値を入れてください	{} is outside the range of the curve ({} to {}). Enter a value where the curve exists
+曲線の値が 0 の所では掛け算で寄せられません	Can't shift by ratio where the curve's value is 0
+# crates/datasheet/src/holes.rs
+穴 (図の中の円) が 2 つ以上見つかりません。穴の図だけを囲んでください	Fewer than 2 holes (circles in the drawing) were found. Box only the hole drawing
+穴の間の寸法の数字が 2 つ以上読めません。穴の間の長さを 1 つ入れてください (例: 2.5)	Fewer than 2 dimensions between holes could be read. Enter one distance between holes (e.g. 2.5)
+穴の図を囲んでください (囲みが小さすぎます)	Drag a box around the hole drawing (the box is too small)
+穴の間の長さは 0 より大きくしてください	The distance between holes must be greater than 0
+穴が 2 つ以上見つかりません	Fewer than 2 holes were found
+# crates/datasheet/src/murata.rs
+インピーダンスと ESR の図の枠が見つかりません	The frame of the impedance and ESR graph was not found
+インピーダンスの図の線が短すぎます (|Z| {} 点・ESR {} 点)	The lines in the impedance graph are too short (|Z| {} points, ESR {} points)
+型番 (GR…) が見つかりません。村田の Electrical Characteristics Data ではないようです	No part number (GR…) was found. This does not seem to be Murata's Electrical Characteristics Data
+型番の行が読めません: {}	Can't read the part number line: {}
+容量が読めません: {}	Can't read the capacitance: {}
+定格電圧が読めません: {}	Can't read the rated voltage: {}
+寸法 (L・W・T) が読めません	Can't read the dimensions (L, W, T)
+横の軸	Horizontal axis
+縦の軸	Vertical axis
+{what}の目盛り {} が、両端 ({} と {}) の間の位置にありません (読み違い)	{what}: scale mark {} is not placed between the two ends ({} and {}) (misread)
+{what}の両端の目盛りが読めません (読めた目盛り {v:?})	{what}: can't read the scale marks at both ends (marks read: {v:?})
+# crates/datasheet/src/pick.rs
+曲線の名前 (図の中の文字: 25°C など) を入れてください	Enter the curve name (text in the graph, such as 25°C)
+「{query}」と書かれた文字が、図の中にも図のまわりの注にもありません。図の中の文字のとおりに入れてください	The text "{query}" is neither in the graph nor in the notes around it. Enter it exactly as the text in the graph
+注の ({}) は見つかりましたが、図の中にその番号がありません	The note ({}) was found, but its number is not in the graph
+「{}」のそばに線が見つかりません	No line was found near "{}"
+「{}」は図の中にありますが、そのそば (25 pt 以内) に曲線が見つかりません。曲線を 1 回クリックしてたどってください	"{}" is in the graph, but no curve was found near it (within 25 pt). Click the curve once to trace it
+# crates/datasheet/src/plot_curves.rs
+グラフの枠が見つかりません (図の枠線が無いか、ほかの線と重なっています)	The graph frame was not found (the graph has no border lines, or they overlap other lines)
+# crates/datasheet/src/plot_read.rs
+格子の線が {m} 本しか見つかりません ({})。枠の中の縦・横の線に値を置くので、格子の無い図には使えません	Only {m} grid lines were found ({}). Values are placed on the vertical and horizontal lines inside the frame, so this can't be used on a graph without a grid
+「{lo}」が数字として読めません	"{lo}" can't be read as a number
+「{hi}」が数字として読めません	"{hi}" can't be read as a number
+{spec}: 対数の範囲は桁から桁へ (10..1M のように 10 倍の何乗か離れた 2 つ) で書きます	{spec}: write a log range from decade to decade (two values a power of 10 apart, such as 10..1M)
+「{s}」が数字として読めません	"{s}" can't be read as a number
+値を 2 つ以上書いてください (-40,25,125 や 0..50)	Write two or more values (-40,25,125 or 0..50)
+値が {n} 個、格子の線が {m} 本です ({})。線より値が多いので、線 1 本に値 1 つ (端の枠の線を除く) で書いてください	There are {n} values but {m} grid lines ({}). That is more values than lines, so write one value per line (not counting the frame lines at the edges)
+値 (桁) が {n} 個ですが、{m} 本の格子の線から桁の線が {} 本見つかりました ({})。両端の値 (枠の左右・上下の数字) を確かめてください	There are {n} values (decades), but {} decade lines were found among the {m} grid lines ({}). Check the values at both ends (the numbers at the left and right, or top and bottom, of the frame)
+値が {n} 個ですが、{m} 本の格子の線に等間隔に並ぶ {n} 本が見つかりません ({})。数字の付いた線の値を全部、左 (下) から書いてください	There are {n} values, but {n} evenly spaced lines were not found among the {m} grid lines ({}). Write all the values of the numbered lines, from the left (bottom)
+数字 {} / 格子の線 {}	numbers {} / grid lines {}
+軸の数字か格子の線が足りません ({})	Not enough axis numbers or grid lines ({})
+数字のそばに格子の線がありません ({})	No grid lines near the numbers ({})
+数字と格子の線が合いません。xgrid= / ygrid= に値を書くか、xt= / yt= で位置を指定してください ({})	The numbers and grid lines do not match. Write the values in xgrid= / ygrid=, or give the positions with xt= / yt= ({})
+# crates/datasheet/src/svg.rs
+SVG の図ではありません (<svg がありません)。ブラウザで図の SVG を保存したファイルを使ってください	This is not an SVG graph (there is no <svg). Use a file made by saving the graph's SVG in your browser
+# crates/datasheet/src/taiyo.rs
+インピーダンスと ESR の図がありません。太陽誘電のスペックシート (特性データ) ではないようです	There is no impedance and ESR graph. This does not seem to be a Taiyo Yuden spec sheet (characteristics data)
+寸法 (L寸法・W寸法・T寸法) が読めません。特性データだけの PDF ではなく、スペックシート (…_SS.pdf) を使ってください	Can't read the dimensions (L, W, T). Use the spec sheet (…_SS.pdf), not a PDF with only characteristics data
+インピーダンスの図の見出しがありません	The impedance graph has no heading
+インピーダンスの図の目盛りが読めません	Can't read the scale of the impedance graph
+インピーダンスの図の線が 2 本ありません ({} 本)	The impedance graph does not have 2 lines ({} found)
+DC バイアスの図の目盛りが読めません	Can't read the scale of the DC bias graph
+型番 (MSAS…・MLAS… など) が見つかりません。太陽誘電のスペックシートではないようです	No part number (MSAS…, MLAS… etc.) was found. This does not seem to be a Taiyo Yuden spec sheet
+型番の下の行が読めません: {}	Can't read the line below the part number: {}
+大きさ {} の inch の呼び名が分かりません	The inch size code for size {} is not known
+# crates/datasheet/src/zf_chart.rs
+周波数の目盛り (1M・10M・1G のような、単位の文字の付いた数) が見つかりません。製品ページのインピーダンスの図を SVG で保存したものを使ってください	No frequency scale (numbers with a unit letter, such as 1M, 10M, 1G) was found. Use the impedance graph from the product page saved as SVG
+周波数の目盛りから軸を決められません	Can't work out the axis from the frequency scale
+インピーダンスの目盛り (縦の軸の数) が見つかりません	No impedance scale (numbers on the vertical axis) was found
+インピーダンスの目盛りから軸を決められません	Can't work out the axis from the impedance scale
+色の付いた曲線が見つかりません (灰色と黒は目盛りの線として除きます)	No colored curve was found (gray and black are left out as scale lines)

@@ -191,7 +191,7 @@ impl SchEditor {
         });
         });
         for h in b.hops.iter().skip(1) {
-            ui.label(egui::RichText::new(i18n::trf!("{}: {}", h.stage.label(), i18n::tr_dyn(&h.hint))).small());
+            ui.label(egui::RichText::new(format!("{}: {}", i18n::tr_dyn(&h.stage.label()), i18n::tr_dyn(&h.hint))).small());
         }
         for n in &b.notes {
             ui.label(egui::RichText::new(i18n::tr_dyn(n)).small().weak());

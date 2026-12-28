@@ -67,7 +67,7 @@ impl App {
                 ui,
                 &mut tab,
                 &[
-                    (SettingsTab::Look, "表示", "言語・画面の大きさ・ヒントと豆知識・アイコン・線の縁"),
+                    (SettingsTab::Look, i18n::tr_ctx("設定", "表示"), "言語・画面の大きさ・ヒントと豆知識・アイコン・線の縁"),
                     (SettingsTab::Input, "操作", "マウスのホイールでの拡大・縮小と、回路図・基板・3D の連動"),
                     (SettingsTab::Files, "ファイル", "自動保存と、図枠の作者"),
                     (SettingsTab::Board, "基板", "基板エディタの初めの値"),

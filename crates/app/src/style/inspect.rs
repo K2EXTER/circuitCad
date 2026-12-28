@@ -632,7 +632,7 @@ impl Inspector {
                 continue;
             }
             // (a search opens what it finds)
-            let head = egui::CollapsingHeader::new(i18n::tr_dyn(title)).id_salt(("style_group", *title)).default_open(true);
+            let head = egui::CollapsingHeader::new(i18n::tr_ctx("見た目", title)).id_salt(("style_group", *title)).default_open(true);
             let head = if words.is_empty() { head } else { head.open(Some(true)) };
             head.show(ui, |ui| {
                 egui::Grid::new(("style_props", *title)).num_columns(4).spacing(GRID_GAP).show(ui, |ui| {
@@ -673,7 +673,7 @@ impl Inspector {
 
     /// The shape as one choice: `collapsible`, `open`, `display` and `as` written together in the rule of 「書く先」.
     fn shape_row(&mut self, ui: &mut egui::Ui, sheet: &Sheet, chain: &[El], target: &str) {
-        ui.monospace(i18n::tr("形"));
+        ui.monospace(i18n::tr_ctx("見た目", "形"));
         let now = sheet::Shape::of(&sheet.applied(chain), &super::tokens());
         let mut pick = now;
         egui::ComboBox::from_id_salt("style_shape").width(180.0).selected_text(i18n::tr_dyn(now.label())).show_ui(ui, |ui| {

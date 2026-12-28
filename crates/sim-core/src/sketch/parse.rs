@@ -239,7 +239,7 @@ impl P {
         let mut v = vec![];
         while !self.eat("}") {
             if self.peek().is_none() {
-                return Err((self.line(), "{ に対応する } がありません".into()));
+                return Err((self.line(), "波かっこの閉じ忘れがあります".into()));
             }
             v.push(self.stmt()?);
         }

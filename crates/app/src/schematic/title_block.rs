@@ -24,7 +24,7 @@ impl SchEditor {
             if label.is_empty() {
                 painter.text(Pos2::new(frame.left() + 8.0, y + 2.0), Align2::LEFT_TOP, text, font, ink);
             } else {
-                painter.text(Pos2::new(frame.left() + 8.0, y + 2.0), Align2::LEFT_TOP, label, font.clone(), Color32::from_gray(110));
+                painter.text(Pos2::new(frame.left() + 8.0, y + 2.0), Align2::LEFT_TOP, i18n::tr(label), font.clone(), Color32::from_gray(110));
                 painter.text(Pos2::new(frame.left() + 56.0, y + 2.0), Align2::LEFT_TOP, text, font, ink);
             }
             y += size + 10.0;
@@ -57,8 +57,8 @@ impl SchEditor {
                     ("作者", &mut t.author, "あなたの名前"),
                     ("メモ", &mut t.note, "ひとこと。例: 試作 1 回目"),
                 ] {
-                    ui.label(label);
-                    ui.add(egui::TextEdit::singleline(field).desired_width(220.0)).on_hover_text(hint);
+                    ui.label(i18n::tr(label));
+                    ui.add(egui::TextEdit::singleline(field).desired_width(220.0)).on_hover_text(i18n::tr(hint));
                     ui.end_row();
                 }
             });

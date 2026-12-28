@@ -199,7 +199,7 @@ pub(super) const THEVENIN: Lesson = Lesson {
         Step {
             tab: PanelTab::Draw,
             title: "RL を 0.001 にして (ショートして)、短絡電流を測る",
-            detail: "RL の値を 0.001 (ほぼ 0Ω。ショートと同じ) にして「DC動作点を解析」。RL に 10mA が流れます。これが短絡電流です。RTH = 開放電圧 ÷ 短絡電流 = 5V ÷ 10mA = 500Ω。左の回路を GND の側から見ると、R1 と R2 の並列 (1k と 1k で 500Ω) と同じです。",
+            detail: "RL の値を 0.001 (ほぼ 0Ω。ショートと同じ) にして「DC動作点を解析」。RL に 10mA が流れます。これが短絡電流です。RTH = 開放電圧 ÷ 短絡電流 = 5V ÷ 10mA = 500Ω。左の回路を A と GND の 2 つの端から見ると、R1 と R2 の並列 (1k と 1k で 500Ω) と同じです。",
             done: thevenin_short,
         },
         Step {

@@ -51,3 +51,15 @@ PWM 出力	PWM output
 # 並べるときの区切り (breadboard/panel.rs)
 、	, 
 // ブロックで作ったスケッチ	// Sketch made from blocks
+# 用語集の名前 (glossary.rs)
+キルヒホッフの法則	Kirchhoff's laws
+テブナンの定理	Thevenin's theorem
+リアクタンス	Reactance
+正弦波	Sine wave
+ラッチ	Latch
+フリップフロップ	Flip-flop
+カウンタ	Counter
+# 電源の検証プランの表の値の後ろ (sim-core/supplyplan.rs)
+{} とき {} mVpp	{}: {} mVpp
+# 漏れの地図の表の見出し (board_editor/noiseview.rs)
+ゲート	Gate

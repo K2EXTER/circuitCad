@@ -126,7 +126,7 @@ impl BoardEditor {
                         self.sort_header(ui, name, by, tip);
                     }
                     for l in &layers {
-                        ui.strong(l.as_str()).on_hover_text(i18n::trf!("{l}の配線の長さ (mm)"));
+                        ui.strong(i18n::tr_dyn(l)).on_hover_text(i18n::trf!("{l}の配線の長さ (mm)"));
                     }
                     self.sort_header(ui, "遠回り", SortBy::Detour, "配線の長さ ÷ パッドを直線で結んだ最短の長さ。1.0 前後がいちばん短く (途中で枝分かれすると 1 より少し小さくなることもあります)、大きいほど遠回り。ベタのあるネットは出しません");
                     self.sort_header(ui, "ビア", SortBy::Vias, "このネットのビア (層をつなぐ穴) の数");

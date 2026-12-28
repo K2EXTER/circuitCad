@@ -121,7 +121,7 @@ SolidCraft が形を作れませんでした: {}	SolidCraft could not make the s
 {} のピン「{}」が部品にありません	Pin "{}" of {} is not on the part
 {} のつなぎ先のピン「{}」が部品にありません	The pin "{}" that {} connects to is not on the part
 # crates/sch-core/src/lib.rs
-ボリューム (可変抵抗)	Potentiometer (variable resistor)
+ボリューム (可変抵抗)	Potentiometer
 温度 {}	Temperature {}
 # crates/sch-core/src/netlist.rs
 出力どうしがつながっています: {}	Outputs are connected together: {}

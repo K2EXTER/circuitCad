@@ -324,7 +324,7 @@ fn advice(m: &Misuse, has_fuse: bool) -> Vec<String> {
     let mut out = match m {
         Misuse::Reverse(_) => vec![
             "電源の入口に直列のショットキーダイオード (1N5819 など) を入れると、逆につないでも電流が流れません。電圧が 0.3〜0.4 V 下がります".to_string(),
-            "電圧を下げたくないときは、P チャネル MOSFET (AO3401A など) の逆接続保護にします (サンプル「逆接続の保護」)".to_string(),
+            "電圧を下げたくないときは、P チャネル MOSFET (AO3401A など) の逆接続保護にします (レッスン 21)".to_string(),
         ],
         Misuse::Over(..) => vec![
             "入口に、決まった電圧で電流を逃がすツェナーダイオードか TVS を入れ、その前に抵抗かヒューズを入れて、逃がす電流を制限します".to_string(),

@@ -92,14 +92,14 @@ impl Catalog {
         }
         let mut pick = self.pending.take().and_then(|n| self.entries.iter().position(|e| e.name == n));
         let mut open = self.open;
-        egui::Window::new("画面カタログ (開発用)").open(&mut open).default_pos([ctx.content_rect().right() - 340.0, 80.0]).default_width(320.0).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
+        egui::Window::new(i18n::tr("画面カタログ (開発用)")).open(&mut open).default_pos([ctx.content_rect().right() - 340.0, 80.0]).default_width(320.0).show(ctx, |ui| crate::widgets::window_body(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut self.filter).hint_text("絞り込み").desired_width(150.0));
-                if ui.button("再読込").on_hover_text("docs/ui-catalog.tsv を読み直します (画面を足すのにビルドは要りません)").clicked() {
+                ui.add(egui::TextEdit::singleline(&mut self.filter).hint_text(i18n::tr("絞り込み")).desired_width(150.0));
+                if ui.button(i18n::tr("再読込")).on_hover_text(i18n::tr("docs/ui-catalog.tsv を読み直します (画面を足すのにビルドは要りません)")).clicked() {
                     self.reload();
                 }
                 if let Some(i) = self.current
-                    && ui.button("もう一度").on_hover_text("いまの画面を最初から開き直します (コードを直したあとに)").clicked()
+                    && ui.button(i18n::tr("もう一度")).on_hover_text(i18n::tr("いまの画面を最初から開き直します (コードを直したあとに)")).clicked()
                 {
                     pick = Some(i);
                 }
@@ -109,14 +109,14 @@ impl Catalog {
                 #[cfg(debug_assertions)]
                 let mut dbg = ctx.debug_on_hover();
                 #[cfg(debug_assertions)]
-                if ui.checkbox(&mut dbg, "枠を見る").on_hover_text("マウスの下のウィジェットの枠・大きさ・作られた場所を出します (egui の debug_on_hover)").changed() {
+                if ui.checkbox(&mut dbg, i18n::tr("枠を見る")).on_hover_text(i18n::tr("マウスの下のウィジェットの枠・大きさ・作られた場所を出します (egui の debug_on_hover)")).changed() {
                     ctx.set_debug_on_hover(dbg);
                 }
-                if ui.button("SVG").on_hover_text("いまの画面を、Figma で部品を動かせる SVG (窓ごとのレイヤー、文字は文字のまま) に書き出します").clicked() {
+                if ui.button("SVG").on_hover_text(i18n::tr("いまの画面を、Figma で部品を動かせる SVG (窓ごとのレイヤー、文字は文字のまま) に書き出します")).clicked() {
                     let name = self.current.and_then(|i| self.entries.get(i)).map_or("画面".to_string(), |e| e.name.clone());
                     self.svg_request = rfd::FileDialog::new().add_filter("SVG", &["svg"]).set_file_name(format!("{name}.svg")).save_file();
                 }
-                ui.checkbox(&mut self.style_open, "Style").on_hover_text("egui の色・余白・文字の大きさをその場で変える窓。気に入った値は theme.rs に写します (再起動で戻ります)");
+                ui.checkbox(&mut self.style_open, "Style").on_hover_text(i18n::tr("egui の色・余白・文字の大きさをその場で変える窓。気に入った値は theme.rs に写します (再起動で戻ります)"));
             });
             if let Some(e) = &self.error {
                 ui.colored_label(ui.visuals().error_fg_color, e);
@@ -143,7 +143,7 @@ impl Catalog {
         self.open = open;
         if self.style_open {
             let theme = ctx.theme();
-            egui::Window::new("Style (開発用)").open(&mut self.style_open).vscroll(true).show(ctx, |ui| ctx.style_ui(ui, theme));
+            egui::Window::new(i18n::tr("Style (開発用)")).open(&mut self.style_open).vscroll(true).show(ctx, |ui| ctx.style_ui(ui, theme));
         }
         pick.map(|i| {
             self.current = Some(i);

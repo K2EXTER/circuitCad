@@ -279,7 +279,7 @@ pub fn family_specs(v: &serde_json::Value) -> Result<Vec<serde_json::Value>, Str
             let mut var = var.clone();
             let vars: Vec<(String, String)> = match var.as_object_mut().and_then(|o| o.remove("vars")) {
                 Some(Value::Object(m)) => m.into_iter().map(|(k, x)| (k, x.as_str().map_or_else(|| x.to_string(), str::to_string))).collect(),
-                Some(_) => return Err("vars は {\"名前\": \"文字\"} の形にしてください".into()),
+                Some(_) => return Err("vars は、名前と文字の組 (JSON のオブジェクト) にしてください".into()),
                 None => Vec::new(),
             };
             let mut s = base.clone();

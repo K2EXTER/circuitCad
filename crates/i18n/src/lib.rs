@@ -425,15 +425,22 @@ pub fn tr_dyn(s: &str) -> String {
     if let Some(hit) = CACHE.lock().unwrap().as_ref().and_then(|c| c.get(s).cloned()) {
         return hit.unwrap_or_else(|| s.to_string());
     }
-    let t = table();
-    let found = t
-        .free_order
-        .iter()
-        .map(|&i| &t.templates[i])
-        .find_map(|t| capture(&t.ja, s).and_then(|v| fill(&t.ja, &t.en, &v)))
-        .or_else(|| tr_marked(s))
-        .or_else(|| tr_lines(s));
-    if found.is_none() {
+    let outer = SCANS.with(|c| c.get().is_none().then(|| c.set(Some(MAX_SCANS))).is_some());
+    let whole = tr_template(s).or_else(|| tr_marked(s)).or_else(|| tr_lines(s));
+    let found = match whole {
+        Some(e) if all_english(&e) => Some(e),
+        // some of it stayed Japanese: a text the code put together from several keys
+        w => tr_list(s).or_else(|| tr_joined(s)).or(w),
+    };
+    let tired = SCANS.with(|c| c.get()) == Some(0);
+    if outer {
+        SCANS.with(|c| c.set(None));
+    } else if tired {
+        // a part of a longer text, given up for its sake: on its own it may still be found
+        return found.unwrap_or_else(|| s.to_string());
+    }
+    // the whole text only, not the pieces tried on the way
+    if outer && !found.as_deref().is_some_and(all_english) {
         note_missing(s);
     }
     let mut cache = CACHE.lock().unwrap();
@@ -443,6 +450,100 @@ pub fn tr_dyn(s: &str) -> String {
     }
     c.insert(s.to_string(), found.clone());
     found.unwrap_or_else(|| s.to_string())
+}
+
+/// How often the formatted keys may be gone through for one text (each time a fraction of a millisecond): a long text without
+/// a key, cut in every way, took over a second and the screen stood still.
+const MAX_SCANS: u32 = 120;
+
+thread_local! {
+    /// What is left of `MAX_SCANS` for the text being translated; `None` between texts.
+    static SCANS: std::cell::Cell<Option<u32>> = const { std::cell::Cell::new(None) };
+}
+
+/// Nothing Japanese is left, the marks "。、「」" included (`has_japanese` looks at the letters only).
+fn all_english(s: &str) -> bool {
+    !has_japanese(s) && !s.contains(['。', '、', '「', '」'])
+}
+
+/// The formatted key this text was made from: the one with the most fixed text whose English has no Japanese left in it,
+/// else the first that fits.
+fn tr_template(s: &str) -> Option<String> {
+    if !SCANS.with(|c| c.get().is_none_or(|n| n > 0 && { c.set(Some(n - 1)); true })) {
+        return None;
+    }
+    let t = table();
+    let mut first = None;
+    let mut tried = 0;
+    for tp in t.free_order.iter().map(|&i| &t.templates[i]) {
+        if let Some(en) = capture(&tp.ja, s).and_then(|v| fill(&tp.ja, &tp.en, &v)) {
+            if all_english(&en) {
+                return Some(en);
+            }
+            first.get_or_insert(en);
+            tried += 1;
+            if tried == 4 {
+                break;
+            }
+        }
+    }
+    first
+}
+
+/// A text put together from several keys ("… dB 下げます" + "。ただし {} で…" + " (ほかに {} 本)"): cut where such pieces begin, and
+/// each stretch translated by its own key, the longest first. Only when every piece has one: half a translation is no help.
+fn tr_joined(s: &str) -> Option<String> {
+    const MAX_PIECES: usize = 14;
+    if s.contains('\n') {
+        return None;
+    }
+    let cuts = |marks: &[&str]| {
+        let mut c: Vec<usize> = s.char_indices().map(|(i, _)| i).filter(|&i| i == 0 || marks.iter().any(|m| s[i..].starts_with(m))).collect();
+        c.push(s.len());
+        c
+    };
+    let mut at = cuts(&["。", "、", " ("]);
+    if at.len() > MAX_PIECES + 1 {
+        at = cuts(&["。"]);
+    }
+    if at.len() < 3 || at.len() > MAX_PIECES + 1 {
+        return None;
+    }
+    let mut out = String::new();
+    let mut i = 0;
+    while i + 1 < at.len() {
+        // not the whole text again: that is what did not work
+        let (j, en) = (i + 1..at.len()).rev().filter(|&j| j - i + 1 < at.len()).find_map(|j| tr_piece(&s[at[i]..at[j]]).map(|e| (j, e)))?;
+        out.push_str(&en);
+        i = j;
+    }
+    Some(out)
+}
+
+/// One piece of `tr_joined`, entirely in English or not at all.
+fn tr_piece(p: &str) -> Option<String> {
+    if all_english(p) {
+        return Some(p.to_string());
+    }
+    let known = |t: &str| lookup_exact(t).map(str::to_string).or_else(|| tr_template(t)).filter(|e| all_english(e));
+    known(p).or_else(|| match p.strip_prefix('。') {
+        Some("") => Some(".".to_string()),
+        Some(rest) => {
+            let en = if all_english(rest) { rest.to_string() } else { known(rest)? };
+            Some(format!(". {}", en.trim_start()))
+        }
+        None => None,
+    })
+}
+
+/// A list joined with "・" ("C1・C2・R1"), when every item is known or needs no translation.
+fn tr_list(s: &str) -> Option<String> {
+    let items: Vec<&str> = s.split('・').collect();
+    if items.len() < 2 || items.iter().any(|i| i.trim().is_empty()) {
+        return None;
+    }
+    let en: Vec<String> = items.iter().map(|i| if has_japanese(i) { lookup_exact(i).map(str::to_string) } else { Some(i.to_string()) }).collect::<Option<_>>()?;
+    Some(en.join(", "))
 }
 
 /// A text with a mark put in front of a known one ("⚠ ① 基本", "● 基板パターン"): the mark is kept and the rest translated.
@@ -563,6 +664,17 @@ mod tests {
             assert_ne!(en, ja, "{ja}");
             assert!(en.contains("42"), "{en}");
         }
+        // texts put together from several keys come out whole, or keep what has no key
+        for ja in [
+            "スイッチングの周波数で 67 dB 下げます。ただし 11kHz で 22 dB 持ち上げています (LC の共振)。電解コンデンサ (ESR のある) を並べるか、コイルに抵抗を並べてダンピングします (値は「フィルタの共振の点検」で)",
+            "スイッチングの周波数の除去 (PSRR) 80 dB。自分の雑音 2.54uV rms",
+            "16kHz で +29 dB → 40uF (ESR 610mΩ) を VIN に。U1 と発振します",
+        ] {
+            let en = tr_dyn(ja);
+            assert!(all_english(&en), "{en}");
+        }
+        assert_eq!(tr_dyn("C1・C2・R1"), "C1, C2, R1");
+        assert!(tr_dyn("16kHz で +29 dB。表に無い変な文です").contains("表に無い変な文です"));
         // a changed wording shows on the Japanese screen only (this test owns the language while it runs)
         let pairs = parse_overrides(&format!("# 試し\n{}\n", override_line("上書きの試し", "書き換えた\n2 行目")));
         assert_eq!(pairs, vec![("上書きの試し".to_string(), "書き換えた\n2 行目".to_string())]);
