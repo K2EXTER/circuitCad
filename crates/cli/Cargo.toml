@@ -21,4 +21,5 @@ serde_json = "1.0.151"
 sim-core = { version = "0.1.0", path = "../sim-core" }
 
 [dev-dependencies]
+i18n = { version = "0.1.0", path = "../i18n" }
 zip = "8.6.0"

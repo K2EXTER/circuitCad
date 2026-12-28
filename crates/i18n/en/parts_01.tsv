@@ -1,0 +1,665 @@
+# description
+3.3 V (3.0〜3.6 V) の電源で使うときは VBUS と VDD をつなぐ	When using it from a 3.3 V (3.0 to 3.6 V) supply, connect VBUS and VDD together
+5 V から点けるときの抵抗は (5 − 3.3) ÷ 電流 (10 mA なら 170 Ω)	To light it from 5 V, the resistor is (5 − 3.3) ÷ current (170 Ω for 10 mA)
+3.3 V だけで動く CAN トランシーバ (SOIC-8)	CAN transceiver that runs from 3.3 V alone (SOIC-8)
+4 V で駆動でき、マイコンからリレー・モーター・LED を入れ切りする秋月の定番	A popular part from Akizuki that can be driven with 4 V, for switching relays, motors and LEDs from a microcontroller
+5 V の CAN トランシーバ TJA1051T (SOIC-8)	5 V CAN transceiver TJA1051T (SOIC-8)
+3.3 V の RS-485 トランシーバ (20 Mbps、SOIC-8)	3.3 V RS-485 transceiver (20 Mbps, SOIC-8)
+3.3 V の RS-485 トランシーバ (250 kbps、SOIC-8)	3.3 V RS-485 transceiver (250 kbps, SOIC-8)
+5 V の RS-485 トランシーバ (SOIC-8)	5 V RS-485 transceiver (SOIC-8)
+3.3 V のマイコンで 5 V 電源の本品を選ぶときは High が足りない (3.5 V 以上) ので、同じ電源で使うか 74HC4051 を	If this part runs from 5 V and a 3.3 V microcontroller drives its select pins, High is not high enough (it needs 3.5 V or more), so run both from the same supply or use the 74HC4051
+3.3 V のマイコンで LED テープ・モーター・電源の入り切りに	For switching LED strips, motors and supplies from a 3.3 V microcontroller
+24 V のリレーやソレノイドのスイッチに	For switching 24 V relays and solenoids
+3.3 V の電源で使うときは VBUS と VDD をつないで 3.3 V へ	When using it from a 3.3 V supply, connect VBUS and VDD together to 3.3 V
+24 V の電源を間違ってつないでも降伏しない 26.2 V からで、8 A のサージを 40 V に抑える	It breaks down only from 26.2 V, so it does not conduct even if a 24 V supply is connected by mistake, and it clamps an 8 A surge to 40 V
+24 V の電源側のスイッチに	For high-side switching of a 24 V supply
+4.5 V の駆動で 0.1 Ω 台	On-resistance in the 0.1 Ω range with 4.5 V drive
+5.5 V までは 10 nA 以下しか流れず、静電気 (±25 kV (接触)・±30 kV (気中) IEC 61000-4-2) を GND へ逃がす	Up to 5.5 V no more than 10 nA flows, and it diverts static electricity (±25 kV (contact), ±30 kV (air) IEC 61000-4-2) to GND
+5.25 V までは 150 nA 以下しか流れず、静電気 (±15 kV (気中)・±8 kV (接触) IEC 61000-4-2 レベル 4) を GND へ逃がす	Up to 5.25 V no more than 150 nA flows, and it diverts static electricity (±15 kV (air), ±8 kV (contact) IEC 61000-4-2 level 4) to GND
+5.25 V までは 150 nA 以下しか流れず、静電気 (±15 kV (気中)・±8 kV (接触) IEC 61000-4-2 レベル 4、本体で ±15 kV (接触)) を GND へ逃がす	Up to 5.25 V no more than 150 nA flows, and it diverts static electricity (±15 kV (air), ±8 kV (contact) IEC 61000-4-2 level 4; ±15 kV (contact) for the device itself) to GND
+3.3 V やリチウム電池 1 本の電源側のスイッチに	For high-side switching of a 3.3 V supply or a single lithium cell
+3.3 V 専用	3.3 V only
+5 V 電源で、3.3 V のマイコンに直接つなげる CAN トランシーバ TJA1051T/3 (SOIC-8)	CAN transceiver TJA1051T/3 with a 5 V supply that connects directly to a 3.3 V microcontroller (SOIC-8)
+3.3 V・5 V の RS-232 変換 (2 系統、SOIC-16)	RS-232 converter for 3.3 V and 5 V (2 channels, SOIC-16)
+3.3 V・5 V の電源側のスイッチに	For high-side switching of a 3.3 V or 5 V supply
+4 W (90 ℃まで。それより高い周囲温度では直線で下げ、175 ℃で 0)、この値で使える電圧 0.141 V (√(電力×抵抗値))、温度係数 0〜+25 ppm/K、使える温度 -65〜170 ℃	4 W (up to 90 °C; above that ambient it is derated linearly to 0 at 175 °C), usable voltage at this value 0.141 V (√(power × resistance)), temperature coefficient 0 to +25 ppm/K, operating temperature -65 to 170 °C
+0.25 W (70 ℃まで。それより高い周囲温度では直線で下げ、155 ℃で 0)、この値で使える電圧 {} V (√(電力×抵抗値) と素子の最高電圧 300 V の小さいほう)、温度係数 0〜−{} ppm/K、使える温度 -55〜155 ℃	0.25 W (up to 70 °C; above that ambient it is derated linearly to 0 at 155 °C), usable voltage at this value {} V (the smaller of √(power × resistance) and the element's maximum voltage 300 V), temperature coefficient 0 to −{} ppm/K, operating temperature -55 to 155 °C
+0.25 W (70 ℃まで。それより高い周囲温度では直線で下げ、155 ℃で 0)、この値で使える電圧 {} V (√(電力×抵抗値) と素子の最高電圧 300 V の小さいほう)、温度係数 +350〜−450 ppm/K、使える温度 -55〜155 ℃	0.25 W (up to 70 °C; above that ambient it is derated linearly to 0 at 155 °C), usable voltage at this value {} V (the smaller of √(power × resistance) and the element's maximum voltage 300 V), temperature coefficient +350 to −450 ppm/K, operating temperature -55 to 155 °C
+9 g のマイクロサーボ (SG90 などと同じ大きさの目安。4.8〜6 V、0.1 秒で 60°)	9 g micro servo (a rough guide for the same size as the SG90 and similar. 4.8 to 6 V, 60° in 0.1 s)
+32.768 kHz の水晶を OSCI・OSCO につなぐ (OSCI に小さいトリマか数 pF のコンデンサを GND へ入れて合わせる)	Connect a 32.768 kHz crystal to OSCI and OSCO (adjust it with a small trimmer capacitor or a few pF from OSCI to GND)
+2.54 mm ピッチの 40 ピン、列の間は 17.78 mm (0.7 インチ) で、ブレッドボードの中央の溝をまたいで差す	40 pins at 2.54 mm pitch with 17.78 mm (0.7 inch) between the rows; it plugs in across the center groove of a breadboard
+1.0 mm ピッチの面実装	1.0 mm pitch surface mount
+100 mΩ 未満 (50〜91 mΩ) も作られているが、温度係数が大きく (+250〜+600 ppm/K) 型番の無い値が多いので入れていない	Values below 100 mΩ (50 to 91 mΩ) are also made, but they are not included because their temperature coefficient is large (+250 to +600 ppm/K) and many values have no part number
+3 to 8 デコーダ (DIP-16)	3-to-8 decoder (DIP-16)
+2 to 4 デコーダ ×2 (DIP-16)	2-to-4 decoder ×2 (DIP-16)
+8 to 1 データセレクタ (マルチプレクサ、DIP-16)	8-to-1 data selector (multiplexer, DIP-16)
+0.25 µA ほどで動くので、コイン電池で何年も持つ	It runs on about 0.25 µA, so a coin cell lasts for years
+0.22 Ω なら {} V・{} A まで	With 0.22 Ω: up to {} V, {} A
+0.1 Ω なら ±3.2 A まで、0.1 mA 刻み	With 0.1 Ω: up to ±3.2 A in 0.1 mA steps
+2 つの信号のどちらかが Low なら Low にする所に	For places where the output should be Low if either of two signals is Low
+2 つの電源のうち高い方を取る・ダイオードの OR に	For taking the higher of two supplies (diode OR)
+7805 の仲間の面実装版	Surface-mount version of the 7805 family
+7 セグメント LED 表示器 1 桁 (0.56 インチ、赤、カソードコモン)	7-segment LED display, 1 digit (0.56 inch, red, common cathode)
+4 チャネル × 2 組のアナログの切り替え (SOIC-16)	Analog switch, 4 channels × 2 sets (SOIC-16)
+8 チャネルのアナログの切り替え (マルチプレクサ、SOIC-16)	8-channel analog switch (multiplexer, SOIC-16)
+8 ビット D フリップフロップ (3 ステート出力、DIP-20)	8-bit D flip-flop (3-state outputs, DIP-20)
+8 ビット シリアルイン・パラレルアウト シフトレジスタ (DIP-14)	8-bit serial-in, parallel-out shift register (DIP-14)
+8 ビット シリアルイン・パラレルアウト シフトレジスタ (ラッチ・3 ステート出力つき)	8-bit serial-in, parallel-out shift register (with latch and 3-state outputs)
+8 ビット バッファ (3 ステート出力、4 個ずつ 2 組、DIP-20)	8-bit buffer (3-state outputs, 2 groups of 4, DIP-20)
+8 ビット パラレルイン・シリアルアウト シフトレジスタ (DIP-16)	8-bit parallel-in, serial-out shift register (DIP-16)
+8 ビット ラッチ (3 ステート出力、DIP-20)	8-bit latch (3-state outputs, DIP-20)
+4 ビット 全加算器 (DIP-16)	4-bit full adder (DIP-16)
+8 ビット 双方向バストランシーバ (3 ステート、DIP-20)	8-bit bidirectional bus transceiver (3-state, DIP-20)
+4 ビット 同期バイナリカウンタ (DIP-16)	4-bit synchronous binary counter (DIP-16)
+4 ビット 非同期 (リップル) カウンタ ×2 (DIP-14)	4-bit asynchronous (ripple) counter ×2 (DIP-14)
+4 ビットのフラッシュ型 AD コンバータ (教材用の動作モデル、DIP-8)	4-bit flash A/D converter (behavioral model for teaching, DIP-8)
+4 ビットの逐次比較型 AD コンバータ (教材用の動作モデル、DIP-10)	4-bit successive-approximation A/D converter (behavioral model for teaching, DIP-10)
+16 ピン SOIC ワイド (RW-16、本体 7.5 × 10.3 mm): 1 VBUS1, 2 GND1, 3 VDD1, 4 PDEN, 5 SPU, 6 UD-, 7 UD+, 8 GND1, 9 GND2, 10 DD+, 11 DD-, 12 PIN, 13 SPD, 14 VDD2, 15 GND2, 16 VBUS2	16-pin wide SOIC (RW-16, body 7.5 × 10.3 mm): 1 VBUS1, 2 GND1, 3 VDD1, 4 PDEN, 5 SPU, 6 UD-, 7 UD+, 8 GND1, 9 GND2, 10 DD+, 11 DD-, 12 PIN, 13 SPD, 14 VDD2, 15 GND2, 16 VBUS2
+20 ピン SOIC ワイド、沿面距離を延ばした版 (RI-20-1、本体 7.5 × 15.4 mm): 1 VBUS1, 2 GND1, 3 VDD1, 4 GND1, 5 {}, 6 {}, 7 GND1, 8 UD+, 9 UD-, 10 GND1, 11 GND2, 12 DD+, 13 DD-, 14 PGOOD, 15 {}, 16 {}, 17 GND2, 18 VDD2, 19 GND2, 20 VBUS2	20-pin wide SOIC with increased creepage distance (RI-20-1, body 7.5 × 15.4 mm): 1 VBUS1, 2 GND1, 3 VDD1, 4 GND1, 5 {}, 6 {}, 7 GND1, 8 UD+, 9 UD-, 10 GND1, 11 GND2, 12 DD+, 13 DD-, 14 PGOOD, 15 {}, 16 {}, 17 GND2, 18 VDD2, 19 GND2, 20 VBUS2
+20 ピン SSOP (RS-20、本体 5.3 × 7.2 mm、0.65 mm ピッチ): 1 VBUS1, 2 GND1, 3 VDD1, 4 GND1, 5 {}, 6 {}, 7 GND1, 8 UD+, 9 UD-, 10 GND1, 11 GND2, 12 DD+, 13 DD-, 14 PGOOD, 15 {}, 16 {}, 17 GND2, 18 VDD2, 19 GND2, 20 VBUS2	20-pin SSOP (RS-20, body 5.3 × 7.2 mm, 0.65 mm pitch): 1 VBUS1, 2 GND1, 3 VDD1, 4 GND1, 5 {}, 6 {}, 7 GND1, 8 UD+, 9 UD-, 10 GND1, 11 GND2, 12 DD+, 13 DD-, 14 PGOOD, 15 {}, 16 {}, 17 GND2, 18 VDD2, 19 GND2, 20 VBUS2
+32 ワード × 8 ビットの読み出し専用メモリ (教材用の動作モデル、DIP-16)	Read-only memory, 32 words × 8 bits (behavioral model for teaching, DIP-16)
+10 以上の入力は全部消灯	Inputs of 10 or more turn all segments off
+2 列のピンの基板 (Raspberry Pi の 2×20 など) を載せる所に	For mounting boards with two rows of pins (such as the 2×20 of a Raspberry Pi)
+1 回に書けるのは 64 バイトまでで、書いた後 5 ms ほど待つ	Up to 64 bytes can be written at a time; wait about 5 ms after each write
+7 回路のダーリントン・ドライバ 50V 500mA (DIP-16)	7-channel Darlington driver 50V 500mA (DIP-16)
+4 回路のハーフ H ブリッジ (DC モーター 2 個かステッピングモーター 1 個) 600mA・36V (DIP-16)	4-channel half-H bridge (2 DC motors or 1 stepper motor) 600mA, 36V (DIP-16)
+4 回路入りコンパレータ (SOIC-14、チャネル 1 を記号に: 1OUT = 1、1IN− = 6、1IN+ = 7)	Quad comparator (SOIC-14; the symbol shows channel 1: 1OUT = 1, 1IN− = 6, 1IN+ = 7)
+2 回路目は COM2=8 がリセットで 9 (RST2)、セットで 7 (SET2)	In the second circuit, COM2=8 connects to 9 (RST2) when reset and to 7 (SET2) when set
+1 回路目は COM1=3 がリセットで 2 (RST1)、セットで 4 (SET1) につながる	In the first circuit, COM1=3 connects to 2 (RST1) when reset and to 4 (SET1) when set
+2 接点の切り替えが 3 組 (SPDT × 3、SOIC-16)	Three 2-way switches (SPDT × 3, SOIC-16)
+# companion
+2 本とも要る (差す向きで片方だけが使われる)	Both are needed (only one is used, depending on which way the plug is inserted)
+# description
+1 本の信号線を静電気とサージから守る	Protects one signal line from static electricity and surges
+4 本の線と VBUS を 1 個で守る	Protects 4 lines and VBUS with one part
+2 本の線をそれぞれ GND へクランプする (VBUS の足は無い)	Clamps each of 2 lines to GND (there is no VBUS pin)
+4 極 (BM04B-SRSS-TB) は Qwiic・STEMMA QT の I²C の線 (GND・3.3V・SDA・SCL の順) に使われる	The 4-pin version (BM04B-SRSS-TB) is used for the I²C wires of Qwiic and STEMMA QT (in the order GND, 3.3V, SDA, SCL)
+12 段 非同期 (リップル) カウンタ (DIP-16)	12-stage asynchronous (ripple) counter (DIP-16)
+1 番ピンは角いパッドと本体の角の点 (ハウジングの No.1 の印と合わせる)	Pin 1 has the square pad and the dot at the corner of the body (matches the No.1 mark on the housing)
+1A までは流れ続け、約 1.5A 以上で溶断する	It carries up to 1A continuously and blows at about 1.5A or more
+3D の形は SolidCraft のひな形 (DC ジャック) で作ったもので、口は −x の向き (部品を回して基板の縁に向ける) です	The 3D shape was made from a SolidCraft template (DC jack), and the opening faces −x (rotate the part so it faces the board edge)
+74HC161 と同じですが、CLR は同期クリアです (CLK の立ち上がりで、CLR が Low なら 0 に戻ります。LOAD に優先)	Same as the 74HC161, but CLR is a synchronous clear (on the rising edge of CLK, it returns to 0 if CLR is Low. This takes priority over LOAD)
+100MHz 付近のノイズを熱にして止める	Stops noise around 100MHz by turning it into heat
+12MHz 水晶振動子 (3.2x2.5mm 4パッド、負荷容量 18pF 程度 (CH340G の 12MHz 用))	12MHz crystal (3.2x2.5mm, 4 pads, load capacitance about 18pF (for the 12MHz of the CH340G))
+16MHz 水晶振動子 (3.2x2.5mm 4パッド、負荷容量 18pF 程度)	16MHz crystal (3.2x2.5mm, 4 pads, load capacitance about 18pF)
+1N4148 では耐圧が足りない所に	For places where the voltage rating of the 1N4148 is not enough
+2N7002 で耐圧が足りない所 (48 V の信号など) に	For places where the voltage rating of the 2N7002 is not enough (48 V signals and so on)
+2N7002 の改良品 (オン抵抗が小さい)	Improved 2N7002 (lower on-resistance)
+2N3906 の面実装版で、MMBT3904 と対になる PNP	Surface-mount version of the 2N3906, the PNP that pairs with the MMBT3904
+1N4148 の面実装版で、いちばんよく使われる	Surface-mount version of the 1N4148, and the most widely used one
+2N5457 の面実装版で、小信号のアンプ・定電流・アナログスイッチに	Surface-mount version of the 2N5457, for small-signal amplifiers, constant-current sources and analog switches
+2N2222A・PN2222A の面実装版	Surface-mount version of the 2N2222A / PN2222A
+1N4148W より小さい	Smaller than the 1N4148W
+1N4001〜1N4007 の面実装版で、ほかのメーカーの M1〜M7 と同じ役目 (M7 = 1000 V)	Surface-mount version of the 1N4001 to 1N4007, with the same role as other makers' M1 to M7 (M7 = 1000 V)
+1N5819・B5819W の面実装版で、SS14 より小さい	Surface-mount version of the 1N5819 / B5819W, smaller than the SS14
+2N3904・BC337 とピン配置が違うので注意	Note that the pinout differs from the 2N3904 and BC337
+1OE または 2OE が Low の組だけ、入力 A の値を出力 Y に出します	Only the group whose 1OE or 2OE is Low passes the value of input A to output Y
+2SA733 とコンプリメンタリ	Complementary to the 2SA733
+5V のピンは USB から 5 V を出す	The 5V pin outputs 5 V from USB
+10V 駆動	10V drive
+10V 駆動 (5V ではオン抵抗が大きい)	10V drive (the on-resistance is large at 5V)
+10V 駆動 (5V のマイコンから直には向かない)	10V drive (not suited to direct drive from a 5V microcontroller)
+10V 駆動、オン抵抗 {} mΩ 以下	10V drive, on-resistance {} mΩ or less
+10V 駆動、オン抵抗 {} Ω 以下	10V drive, on-resistance {} Ω or less
+3V3 のピンは 3.3 V を出す (300 mA まで)	The 3V3 pin outputs 3.3 V (up to 300 mA)
+3V未満は定電流の1/5でプリチャージ → 定電流 → 4.2Vの定電圧	Below 3V it precharges at 1/5 of the constant current → constant current → constant voltage of 4.2V
+7W (2 倍の電力) の品なら {} W	The 7W (double power) version: {} W
+150kHz の PWM でスイッチを入り切りして、入力電圧を下げます	It switches on and off with 150kHz PWM to step the input voltage down
+# companion
+100kΩ で 900kHz	900kHz with 100kΩ
+# description
+10lx で約15kΩ、100lx で約4kΩ、暗所で1MΩ	About 15kΩ at 10lx, about 4kΩ at 100lx, 1MΩ in the dark
+0〜26 V の線を測れる	Can measure lines from 0 to 26 V
+12〜24 V の電源側のスイッチに	For high-side switching of a 12 to 24 V supply
+4.5〜55 V、レールtoレール出力	4.5 to 55 V, rail-to-rail output
+2〜6V で動作	Operates from 2 to 6V
+2〜6V で動作 (DIP-16)	Operates from 2 to 6V (DIP-16)
+2〜6V で動作 表面実装 (SOIC) 版	Operates from 2 to 6V, surface-mount (SOIC) version
+1セル 4.2V / 2セル 8.4V を CS 端子で切替 (開放=4.2V、VREG につなぐ=8.4V、GND=停止)	The CS pin selects 1 cell 4.2V / 2 cells 8.4V (open=4.2V, connected to VREG=8.4V, GND=stop)
+8ビットAVRマイコン 8ピン (SOIC-8 208mil)	8-bit AVR microcontroller, 8 pins (SOIC-8 208mil)
+8ビットAVRマイコン (256KB フラッシュ、8KB SRAM、4KB EEPROM、TQFP-100、0.5mm ピッチ)	8-bit AVR microcontroller (256KB flash, 8KB SRAM, 4KB EEPROM, TQFP-100, 0.5mm pitch)
+8ビットAVRマイコン (TQFP-32, 0.8mmピッチ)	8-bit AVR microcontroller (TQFP-32, 0.8mm pitch)
+2列のピンヘッダ 2×3 (ピッチ 2.54 mm)	Pin header, 2 rows, 2×3 (2.54 mm pitch)
+1番ピンは角いパッドと、本体の点	Pin 1 has the square pad and the dot on the body
++ から − へ電流が流れると回る	It turns when current flows from + to −
++ と − に電圧をかけるだけで鳴る (自分で音の信号を作らなくてよい)	It sounds just by applying a voltage across + and − (no need to generate an audio signal yourself)
++ の足が長い	The + lead is longer
+A を GND、B を電源にすると、COM が 0 / 1 を出す (プルダウンの抵抗が要らない)	With A to GND and B to the supply, COM outputs 0 / 1 (no pull-down resistor needed)
+A3〜A0 と B3〜B0 と、下からの桁上げ CIN を足して、和 S3〜S0 と、上への桁上げ COUT を出します	Adds A3 to A0, B3 to B0 and the carry in from below, CIN, and outputs the sum S3 to S0 and the carry out, COUT
+A4〜A0 のアドレスで決まる 8 ビットの値を、D7〜D0 に出します	Outputs the 8-bit value selected by the address A4 to A0 on D7 to D0
+A/B が Low なら A の 4 本が、High なら B の 4 本が、Y に出ます	When A/B is Low the 4 A inputs appear on Y; when High the 4 B inputs do
+AC 電源の入口のノイズフィルタに (定格 0.7A (70℃)、直流抵抗 350mΩ 以下、250V AC)	For the noise filter at an AC supply input (rated 0.7A (70°C), DC resistance 350mΩ or less, 250V AC)
+ACS712-05B ホール電流センサ ±5A (SOIC-8, 絶縁)	ACS712-05B Hall current sensor ±5A (SOIC-8, isolated)
+ADC の入力を 8 つに増やす・音声の切り替えに	For expanding an ADC input to 8 channels or switching audio
+ADI (旧 LTC) LT3045 20 V・500 mA の超低雑音・高 PSRR の LDO (12 ピン MSOP、裏の放熱パッドは GND)	ADI (formerly LTC) LT3045 20 V, 500 mA ultra-low-noise, high-PSRR LDO (12-pin MSOP, the thermal pad underneath is GND)
+ADI ADG2712 pA 級の低リーク 4 回路 SPST アナログスイッチ (LGA-16、2x2 mm)	ADI ADG2712 quad SPST analog switch with pA-level low leakage (LGA-16, 2x2 mm)
+ADI ADuM3160 USB のフル/ロースピードのデジタルアイソレータ (2.5 kV rms、基本絶縁)	ADI ADuM3160 full/low-speed USB digital isolator (2.5 kV rms, basic insulation)
+ADI ADuM4160 USB のフル/ロースピードのデジタルアイソレータ (5 kV rms、強化絶縁)	ADI ADuM4160 full/low-speed USB digital isolator (5 kV rms, reinforced insulation)
+ADI {} 20 V・{} mA の低雑音 CMOS LDO (PG 付き)、出力 {} V 固定	ADI {} 20 V, {} mA low-noise CMOS LDO (with PG), fixed {} V output
+ADI {} 20 V・{} mA の低雑音 CMOS LDO (PG 付き)、可変 (ADJ を 1.22 V に保つ、出力 = 1.22 V × (1 + R1/R2))	ADI {} 20 V, {} mA low-noise CMOS LDO (with PG), adjustable (holds ADJ at 1.22 V, output = 1.22 V × (1 + R1/R2))
+ADI {} USB 2.0 のハイスピード対応のアイソレータ (3.75 kV rms)	ADI {} USB 2.0 isolator with high-speed support (3.75 kV rms)
+ADI {} USB 2.0 のハイスピード対応のアイソレータ (5.7 kV rms、強化絶縁)	ADI {} USB 2.0 isolator with high-speed support (5.7 kV rms, reinforced insulation)
+ADI {} {} V・200 mA の低雑音 CMOS LDO、出力 {} V 固定	ADI {} {} V, 200 mA low-noise CMOS LDO, fixed {} V output
+ADI {} {} V・200 mA の低雑音 CMOS LDO、可変 (ADJ を 1.2 V に保つ、出力 = 1.2 V × (1 + R1/R2))	ADI {} {} V, 200 mA low-noise CMOS LDO, adjustable (holds ADJ at 1.2 V, output = 1.2 V × (1 + R1/R2))
+ADJ は OUT につなぐ (OUT と GND の間の分圧の中点へ)	Connect ADJ to OUT (to the midpoint of the divider between OUT and GND)
+ADuM3160 とピン配置が同じで、絶縁が強い	Same pinout as the ADuM3160, with stronger insulation
+ADuM3165/3166 とピン配置が同じで、沿面距離の長いパッケージ	Same pinout as the ADuM3165/3166, in a package with a longer creepage distance
+AEC-Q200 の認定品もある (メーカーに問い合わせ)	AEC-Q200 qualified versions are also available (ask the maker)
+AEC-Q200、−55〜150 ℃	AEC-Q200, −55 to 150 °C
+AEC-Q200・耐硫化	AEC-Q200, sulfur resistant
+AIN の電圧を、CLK の立ち上がりで読み取り、D3〜D0 に 2 進数で出します	Reads the voltage on AIN at the rising edge of CLK and outputs it in binary on D3 to D0
+AMS1117・LM1117 と同じ足の並びで、入力は 20 V まで	Same pin order as the AMS1117 / LM1117, with an input of up to 20 V
+AO3400A よりゲートの容量が小さく (235 pF)、速く切り替えられる	Lower gate capacitance than the AO3400A (235 pF), so it switches faster
+AP2112K LDO レギュレータ {} V 600 mA、EN つき (SOT-23-5、ピン1=IN 2=GND 3=EN 4=NC 5=OUT)	AP2112K LDO regulator {} V 600 mA, with EN (SOT-23-5, pin 1=IN 2=GND 3=EN 4=NC 5=OUT)
+ATtiny85 (ATTINY85-20PU: 8 ビット AVR、DIP-8、8 KB のフラッシュ)	ATtiny85 (ATTINY85-20PU: 8-bit AVR, DIP-8, 8 KB flash)
+AVDD〜AVSS 2.7〜5.25 V、AVSS は DGND に対して -2.625〜0 V にできる	AVDD to AVSS 2.7 to 5.25 V; AVSS can be -2.625 to 0 V relative to DGND
+AVR (ATmega328P・ATtiny85 など) の書き込み用 ISP ヘッダ	ISP header for programming an AVR (ATmega328P, ATtiny85 and so on)
+Analog Devices ADR4525 2.5 V 電圧基準 (SOIC-8)	Analog Devices ADR4525 2.5 V voltage reference (SOIC-8)
+Arduino Mega 2560 互換のマイコンボード (ATmega2560、5 V、USB 給電)	Microcontroller board compatible with the Arduino Mega 2560 (ATmega2560, 5 V, USB powered)
+Arduino Nano 互換のマイコンボード (ATmega328P、5 V、USB 給電)	Microcontroller board compatible with the Arduino Nano (ATmega328P, 5 V, USB powered)
+Arduino Uno 互換のマイコンボード (ATmega328P、5 V、USB 給電)	Microcontroller board compatible with the Arduino Uno (ATmega328P, 5 V, USB powered)
+Arduino ではコレクタを抵抗で 5 V に引き、コレクタの電圧を analogRead で読む	With an Arduino, pull the collector up to 5 V with a resistor and read the collector voltage with analogRead
+Arduino の 3 つの PWM のピンから抵抗を 1 本ずつ通して、色を混ぜる	Mix colors by driving it from three PWM pins of an Arduino, with one resistor for each
+Arduino の定番のモータードライバ	The standard motor driver for Arduino
+Arduino の小さいロボットのモジュールの定番	The standard choice in modules for small Arduino robots
+Arduino 公式のスターターキットの MOSFET	The MOSFET in the official Arduino starter kit
+A・B (B が上の桁) の 2 進数で選んだ 1 本の出力 Y0〜Y3 だけが Low になります (負論理)	Only the one output of Y0 to Y3 selected by the binary number on A and B (B is the higher bit) goes Low (active low)
+A・B (B が上の桁、2 つの組で共通) で選んだ C0〜C3 の 1 本が、Y に出ます	The one input of C0 to C3 selected by A and B (B is the higher bit, shared by the two groups) appears on Y
+A・B の 2 本で X0〜X3 と Y0〜Y3 の同じ番号を選び、X・Y につなぐ	The two pins A and B select the same number from X0 to X3 and Y0 to Y3 and connect them to X and Y
+A・B・C (C が最上位) で選んだ D0〜D7 の 1 本が、Y に出ます (W は Y の反対)	The one input of D0 to D7 selected by A, B and C (C is the highest bit) appears on Y (W is the inverse of Y)
+A・B・C (C が最上位) の 2 進数で選んだ 1 本の出力 Y0〜Y7 だけが Low になります (負論理)	Only the one output of Y0 to Y7 selected by the binary number on A, B and C (C is the highest bit) goes Low (active low)
+A・B・C がそれぞれ 1 組を動かし、Low で X の側、High で Y の側が COM につながる	A, B and C each control one switch: Low connects the X side to COM, High connects the Y side
+A・B・C の 3 本で CH0〜CH7 の 1 つを選んで COM とつなぐ	The three pins A, B and C select one of CH0 to CH7 and connect it to COM
+A・B・C の波形は 120° ずつ遅れ (B は -120°、C は -240°)、N を基準にそれぞれ 10Vrms (ピーク 14.14V) の正弦波です	Waveforms A, B and C each lag by 120° (B by -120°, C by -240°), and each is a 10Vrms (14.14V peak) sine wave relative to N
+B グレード: 初期誤差 ±0.02%、2 ppm/°C (A グレード ±0.04%、4 ppm/°C)	B grade: initial error ±0.02%, 2 ppm/°C (A grade ±0.04%, 4 ppm/°C)
+B ピンに電圧源をつなぎ、1V = 100G (10mT) として磁界を与える	Connect a voltage source to the B pin to apply a magnetic field, with 1V = 100G (10mT)
+BAS40 より耐圧が高く、容量が小さい	Higher voltage rating and lower capacitance than the BAS40
+BAT85 のいまの名前	The current name of the BAT85
+BAT54A より漏れと容量が小さい	Lower leakage and capacitance than the BAT54A
+BAT54S より漏れと容量が小さく、ADC の入力の保護に向く	Lower leakage and capacitance than the BAT54S, well suited to protecting ADC inputs
+BC547 と対になる PNP	The PNP that pairs with the BC547
+BC547 より大きな電流 (リレー・モーター・LED の列) を流せる	Can carry more current than the BC547 (relays, motors, rows of LEDs)
+BC557B と同じ特性で耐圧が 65 V	Same characteristics as the BC557B with a 65 V rating
+BC846〜BC848 の相手 (コンプリメンタリ)	The counterpart (complementary) of the BC846 to BC848
+BCD → 7 セグメントのデコーダ・ドライバ (ラッチつき、DIP-16、4000 シリーズ)	BCD → 7-segment decoder/driver (with latch, DIP-16, 4000 series)
+BL を Low にすると全部消灯	Setting BL Low turns all segments off
+# companion
+BST と SW の間に 100nF	100nF between BST and SW
+BYPASS に 10µF で電源のノイズを 50dB 除く	10µF on BYPASS rejects 50dB of supply noise
+# description
+BZT52C の小型版	Smaller version of the BZT52C
+BZT52C…S より電圧の種類が多い	Comes in more voltages than the BZT52C…S
+BZX584C と同じ大きさ (1.2×0.8 mm) で、とても小さい	Same size as the BZX584C (1.2×0.8 mm), very small
+Bel Fuse {} 復帰形ヒューズ (ポリマー PTC、{} ({}) の面実装、{} V)	Bel Fuse {} resettable fuse (polymer PTC, {} ({}) surface mount, {} V)
+Bourns MF-MSMF150/24X 復帰形ヒューズ (PTC、1812 の面実装、24 V)	Bourns MF-MSMF150/24X resettable fuse (PTC, 1812 surface mount, 24 V)
+Bourns SRN6045 パワーインダクタ (半シールド) {} µH ±{} %	Bourns SRN6045 power inductor (semi-shielded) {} µH ±{} %
+Bourns SRN4018 パワーインダクタ (半シールド・小型 4 mm 角) {} µH ±{} %	Bourns SRN4018 power inductor (semi-shielded, small 4 mm square) {} µH ±{} %
+Bourns SRR1260 パワーインダクタ (シールド・大電流 12.5 mm 角) {} µH ±{} %	Bourns SRR1260 power inductor (shielded, high current, 12.5 mm square) {} µH ±{} %
+Bourns {} TVS ダイオード (双方向、SMA (DO-214AC) の面実装、400 W)	Bourns {} TVS diode (bidirectional, SMA (DO-214AC) surface mount, 400 W)
+Bourns {} TVS ダイオード (双方向、SMB (DO-214AA) の面実装、600 W)	Bourns {} TVS diode (bidirectional, SMB (DO-214AA) surface mount, 600 W)
+Bourns {} TVS ダイオード (片方向、SMA (DO-214AC) の面実装、400 W)	Bourns {} TVS diode (unidirectional, SMA (DO-214AC) surface mount, 400 W)
+Bourns {} TVS ダイオード (片方向、SMB (DO-214AA) の面実装、600 W)	Bourns {} TVS diode (unidirectional, SMB (DO-214AA) surface mount, 600 W)
+Bourns {} 半固定抵抗 ({} 回転、上から回す) {} MΩ、±10 %、0.5 W	Bourns {} trimmer ({}-turn, top adjust) {} MΩ, ±10 %, 0.5 W
+Bourns {} 半固定抵抗 ({} 回転、上から回す) {} kΩ、±10 %、0.5 W	Bourns {} trimmer ({}-turn, top adjust) {} kΩ, ±10 %, 0.5 W
+Bourns {} 半固定抵抗 ({} 回転、上から回す) {} Ω、±10 %、0.5 W	Bourns {} trimmer ({}-turn, top adjust) {} Ω, ±10 %, 0.5 W
+CAN の 2 本の線 (CANH・CANL) を静電気とサージから守る (SOT-23、双方向)	Protects the two CAN lines (CANH, CANL) from static electricity and surges (SOT-23, bidirectional)
+CC1 (A5)・CC2 (B5) はそれぞれ 5.1 kΩ で GND に落とす (これがないと Type-C の充電器は 5 V を出さない。部品を選んで「推奨の周辺部品を置く」で置ける)	Pull CC1 (A5) and CC2 (B5) each down to GND with 5.1 kΩ (without this a Type-C charger does not output 5 V. Select the part and use "Place recommended companion parts" to add them)
+# companion
+CC2 も同じく 5.1 kΩ で GND に	CC2 also goes to GND through 5.1 kΩ
+CC1 を 5.1 kΩ で GND に (USB の受け側 = 電源をもらう側の印)	CC1 to GND through 5.1 kΩ (this marks the USB sink = the side that receives power)
+# description
+CLK の立ち上がりで、A と B の AND が QA に入り、QA→QB→…→QH と 1 つずつ進みます	On the rising edge of CLK, the AND of A and B enters QA, and the data moves one step along QA→QB→…→QH
+CLK の立ち上がりで、D の値が Q に出ます	On the rising edge of CLK, the value of D appears on Q
+CLK の立ち上がりで、ENP と ENT が両方 High のとき数え、LOAD が Low なら A〜D を取り込みます	On the rising edge of CLK, it counts when ENP and ENT are both High, and loads A to D if LOAD is Low
+CLK の立ち上がりで、ENP と ENT が両方 High のとき数え、LOAD が Low なら A〜D を取り込みます (LOAD は ENP・ENT に優先)	On the rising edge of CLK, it counts when ENP and ENT are both High, and loads A to D if LOAD is Low (LOAD takes priority over ENP and ENT)
+CLK の立ち下がりで、QA が反転し、QA の立ち下がりで QB が反転し、…と順に繰り上がります (0〜15 を数える)	On the falling edge of CLK QA toggles, on the falling edge of QA QB toggles, and so on, carrying upward (counts 0 to 15)
+CLK_INH が High だとクロックが止まります	The clock stops while CLK_INH is High
+CLR は Low で非同期にクリア (負論理)	CLR clears asynchronously when Low (active low)
+CLR を High にすると、すぐ 0 に戻ります	Setting CLR High returns it to 0 immediately
+CO は Q0〜Q4 の間 High (10 進カウンタの桁上げ)	CO is High during Q0 to Q4 (carry of the decade counter)
+COM が A か B のどちらかにつながる	COM connects to either A or B
+COM はクランプ用で、誘導性の負荷 (リレーなど) の電源につなぐ	COM is for clamping; connect it to the supply of the inductive load (such as a relay)
+CP の立ち上がりごとに、出力 Q0〜Q9 のうち 1 つだけが High になり、順に進みます (Q9 の次は Q0)	On each rising edge of CP, only one of the outputs Q0 to Q9 is High, moving along in order (Q0 follows Q9)
+CP の立ち下がりごとに、Q1 が反転し、Q1 の立ち下がりで Q2 が反転し、…と順に繰り上がります (0〜4095 を数える)	On each falling edge of CP Q1 toggles, on the falling edge of Q1 Q2 toggles, and so on, carrying upward (counts 0 to 4095)
+CS は 10 kΩ で VCC へ引き上げる	Pull CS up to VCC with 10 kΩ
+CT のコンデンサで周波数、FB の分圧で出力の電圧 (1.25V で比べる)、VCC と Ipk の間の抵抗で電流制限 (0.3V)	The capacitor on CT sets the frequency, the divider on FB sets the output voltage (compared with 1.25V), and the resistor between VCC and Ipk sets the current limit (0.3V)
+CTR は個体で違い、表は 100% 以上だけを保証します	CTR varies from part to part; the table guarantees only 100% or more
+CTS / DSR / RI / DCD / DTR / RTS は、名前の上線 (アクティブ Low) を省いて書いてある	CTS / DSR / RI / DCD / DTR / RTS are written without the overbar (active low) on their names
+CdS 光センサ(LDR) GL5528 相当 (2端子 + 光量ピン)	CdS light sensor (LDR), GL5528 equivalent (2 terminals + light level pin)
+D C B A の 2 進数 (0〜9) を、7 セグメント LED の SEG_A〜SEG_G (データシートの a〜g) に出します (High で点灯、共通カソード用)	Outputs the binary number D C B A (0 to 9) on SEG_A to SEG_G (a to g in the datasheet) for a 7-segment LED (High lights a segment, for common cathode)
+D0〜D53・A0〜A15	D0 to D53, A0 to A15
+D0〜D13・A0〜A5 (SDA・SCL は A4・A5 と同じピン)	D0 to D13, A0 to A5 (SDA and SCL are the same pins as A4 and A5)
+D+・D- の終端・プルアップ・プルダウンは中にあり直列抵抗は要らない	The termination, pull-ups and pull-downs for D+ and D- are inside, so no series resistors are needed
+D+・D− が無いので通信はできない	There is no D+ or D−, so it cannot carry data
+DC ジャックや端子台の後ろ (電源の入口) に置き、VRWM が電源電圧より少し高いものを選ぶ	Place it right after the DC jack or terminal block (the supply input), and choose one whose VRWM is slightly higher than the supply voltage
+DC バイアス (直流電圧で容量が下がる) は、型番ごとの曲線がカタログに無いので入れていません	DC bias (capacitance drops with DC voltage) is not included, because the catalog has no curve for each part number
+DC バイアス (直流電圧で容量が下がる) は、型番ごとの曲線がデータシートに無いので入れていません	DC bias (capacitance drops with DC voltage) is not included, because the datasheet has no curve for each part number
+DC モーター 2 個かステッピングモーター 1 個を、マイコンの 2 本ずつの信号で正転・逆転・ブレーキ・空転	Drives 2 DC motors or 1 stepper motor forward, in reverse, braking or coasting, with two microcontroller signals each
+DC モーター 2 個を、マイコンの IN1・IN2 (向き) と PWM (速さ) で正転・逆転・ブレーキ・空転	Drives 2 DC motors forward, in reverse, braking or coasting, with IN1 and IN2 (direction) and PWM (speed) from a microcontroller
+DC-DC コンバータの制御 IC 3〜40V・スイッチ 1.5A・100kHz まで (DIP-8, ピン1=SC スイッチのコレクタ 2=SE スイッチのエミッタ 3=CT タイミングのコンデンサ 4=GND 5=FB 比べる入力 6=VCC 7=Ipk 電流の検出 8=DC ドライバのコレクタ)	DC-DC converter control IC, 3 to 40V, 1.5A switch, up to 100kHz (DIP-8, pin 1=SC switch collector 2=SE switch emitter 3=CT timing capacitor 4=GND 5=FB comparator input 6=VCC 7=Ipk current sense 8=DC driver collector)
+DCR 76 mΩ 以下 (typ 69 mΩ)、定格電流 3.5 A (温度上昇 40 K)、飽和電流 5.45 A (インダクタンスが 30 % 下がる電流。10 % 下がるのは 2.75 A)、自己共振周波数 40 MHz	DCR 76 mΩ or less (typ 69 mΩ), rated current 3.5 A (40 K temperature rise), saturation current 5.45 A (current at which the inductance drops by 30 %; it drops by 10 % at 2.75 A), self-resonant frequency 40 MHz
+DCR は表の typ (±30 %)	DCR is the typ value in the table (±30 %)
+DCR は表の typ の +20 % (表の ±20 % の上)	DCR is the typ value in the table +20 % (the upper end of the table's ±20 %)
+DCジャック (外径 5.5 mm・中心 2.1 mm のプラグを差す電源の口) 風のスルーホール部品の【見本】	[Example] A through-hole part like a DC jack (a power socket for a plug with 5.5 mm outer diameter and 2.1 mm center)
+DIN (11・10) に TX、DOUT (14・7) が RS-232 の送信、RIN (13・8) が受信、ROUT (12・9) を RX へ	TX goes to DIN (11, 10), DOUT (14, 7) is the RS-232 transmit side, RIN (13, 8) is the receive side, and ROUT (12, 9) goes to RX
+DIR が High のとき A から B へ、Low のとき B から A へ、値を渡します	Passes values from A to B when DIR is High, and from B to A when it is Low
+DNC (1・8) はどこにもつながない、NC (7) は内部で未接続	Leave DNC (1, 8) unconnected; NC (7) is not connected internally
+DTC114E と対	Pairs with the DTC114E
+E24 だけ (E96 の値は型番が無い)	E24 only (E96 values have no part number)
+E24 は標準品、E96 は受注生産 (シリーズの一覧の注)	E24 values are standard items; E96 values are made to order (note in the series list)
+EN は使わなければ VIN に	Connect EN to VIN if unused
+EN は内部で 1 MΩ プルダウン (High で動く)	EN has an internal 1 MΩ pull-down (runs when High)
+EN は開放だと止まるので、使わないなら IN へつなぐ	The device stops when EN is open, so connect EN to IN if you do not use it
+EN は開放で動く (VIN からの分圧で UVLO を上げられる)	The device runs when EN is open (a divider from VIN can raise the UVLO)
+EN12 (データシートの 1,2EN) が High の間、1Y・2Y は 1A・2A の通り (High で VCC2 側、Low で GND 側) に動く	While EN12 (1,2EN in the datasheet) is High, 1Y and 2Y follow 1A and 2A (High drives to VCC2, Low drives to GND)
+EP (中央のパッド) は VSS につなぐ	Connect EP (the center pad) to VSS
+ESP32・STM32 など 3.3 V のマイコンの CAN の定番 (VP230 の印)	The standard CAN part for 3.3 V microcontrollers such as ESP32 and STM32 (marked VP230)
+ESR {} Ω 以下 (100 kHz・25 ℃)、漏れ電流 {} µA 以下、許容リップル電流 {} mA rms (100 kHz・25 ℃)	ESR {} Ω or less (100 kHz, 25 °C), leakage current {} µA or less, allowable ripple current {} mA rms (100 kHz, 25 °C)
+ESR は電解より小さめですが、耐圧の 2 倍以上の余裕を見ないと、ショートして燃えることがあります	ESR is somewhat lower than an electrolytic's, but unless you leave a voltage margin of at least 2 times it can short and catch fire
+ESR 約 {} mΩ・ESL 約 {} nH (自己共振 約 {} GHz)	ESR about {} mΩ, ESL about {} nH (self-resonance about {} GHz)
+ESR 約 {} mΩ・ESL 約 {} nH (自己共振 約 {} MHz)	ESR about {} mΩ, ESL about {} nH (self-resonance about {} MHz)
+ESR・ESL が小さく、容量の温度変化や電圧による変化も小さいので、フィルタやタイミング回路に向きます	Low ESR and ESL, and capacitance changes little with temperature or voltage, so it suits filters and timing circuits
+# companion
+EVDD0 のバイパス	Bypass for EVDD0
+# description
+Enn Corp. ピンヘッダ 1 列 (2.54 mm)、{} 極 (3 A)	Enn Corp. pin header, 1 row (2.54 mm), {}-pin (3 A)
+Enn Corp. ピンヘッダ 2 列 (2.54 mm)、{}×2 極 (3 A)	Enn Corp. pin header, 2 rows (2.54 mm), {}×2-pin (3 A)
+# companion
+FREQ の抵抗	Resistor for FREQ
+# description
+G (ストローブ) が Low のときだけ動き、High だと Y は Low、W は High	It works only while G (strobe) is Low; when High, Y is Low and W is High
+G (ストローブ) が Low のときだけ動き、High だと全部 High	It works only while G (strobe) is Low; when High, all outputs are High
+G (ストローブ) が Low のときだけ動き、High だと全部 Low	It works only while G (strobe) is Low; when High, all outputs are Low
+G (ストローブ、組ごと) が Low のときだけ動き、High だと Y は Low	It works only while G (strobe, one per group) is Low; when High, Y is Low
+G1 が High で G2A・G2B が Low のときだけ動き、そうでないと全部 High	It works only while G1 is High and G2A and G2B are Low; otherwise all outputs are High
+GCT USB4105: 16 ピンの面実装 (USB 2.0)、シェルの足 4 本は長穴	GCT USB4105: 16-pin surface mount (USB 2.0), the 4 shell legs go in slots
+GCT USB4110: 16 ピンの面実装 (USB 2.0)、シェルの足 4 本も面実装 (穴なし)	GCT USB4110: 16-pin surface mount (USB 2.0), the 4 shell legs are also surface mount (no holes)
+GCT USB4135: 6 ピンの面実装 (電源だけ)、シェルの足 4 本も面実装 (穴なし)	GCT USB4135: 6-pin surface mount (power only), the 4 shell legs are also surface mount (no holes)
+GCT USB4125: 6 ピンの面実装 (電源だけ: VBUS・GND・CC1・CC2)、シェルの足 4 本は長穴	GCT USB4125: 6-pin surface mount (power only: VBUS, GND, CC1, CC2), the 4 shell legs go in slots
+GCT USB4085: 16 本の足を穴に差す (USB 2.0、0.85 mm 間隔で 2 列)、シェルの足 4 本は長穴	GCT USB4085: 16 through-hole legs (USB 2.0, 2 rows at 0.85 mm spacing), the 4 shell legs go in slots
+GCT USB4115: 縦向き (基板に立てる)、24 ピンの面実装 (USB 3.2 Gen2 まで)、シェルの足 4 本は穴	GCT USB4115: vertical (stands up from the board), 24-pin surface mount (up to USB 3.2 Gen2), the 4 shell legs go in holes
+GND のピンを + の電源に、入力を電源から 3V 以上下げると ON、0.5V 以内で OFF	Connect the GND pin to the + supply; it turns ON when the input is pulled 3V or more below the supply, and OFF when within 0.5V of it
+GND は全部 GND につなぐ (パスコンは 2・11 ピンの GND へ。ほかの GND ピンはパスコン向きではない)	Connect all GND pins to GND (bypass capacitors go to the GND on pins 2 and 11; the other GND pins are not suited to bypassing)
+GND1 (2・8 ピン) と GND2 (9・15 ピン) は中でつながっていて、両方を GND につなぐ	GND1 (pins 2, 8) and GND2 (pins 9, 15) are each joined inside; connect both pins of each to that side's GND
+HRO TYPE-C-31-M-12 とほぼ同じ形 (信号のパッドが 0.3 mm 短い)	Almost the same shape as the HRO TYPE-C-31-M-12 (the signal pads are 0.3 mm shorter)
+HT7333-A 低消費電流LDO 3.3V 250mA (SOT-89, ピン1=GND 2=VIN 3=VOUT、裏のタブは VIN)	HT7333-A low-quiescent-current LDO 3.3V 250mA (SOT-89, pin 1=GND 2=VIN 3=VOUT, the tab underneath is VIN)
+High のときは何も出しません (Hi-Z)	When High, it outputs nothing (Hi-Z)
+High の組の出力は何も出しません (Hi-Z)	The outputs of a group that is High output nothing (Hi-Z)
+# companion
+IC のすぐそばに	Right next to the IC
+# description
+IDSS 1〜5 mA (代表 3 mA)、VGS(off) −0.5〜−6 V	IDSS 1 to 5 mA (typical 3 mA), VGS(off) −0.5 to −6 V
+IN (1・2・3) と OUT (11・12) は同じパッドのまとまり、放熱パッドはピン 9 (GND) につなぐ	IN (1, 2, 3) and OUT (11, 12) are each one group of pads; connect the thermal pad to pin 9 (GND)
+INH を High にすると全部切れる	Setting INH High turns all switches off
+INT はオープンドレインで、入力が変わると Low になる	INT is open-drain and goes Low when an input changes
+INT・CLKOUT はオープンドレインで、使うなら引き上げる	INT and CLKOUT are open-drain; pull them up if you use them
+IP2332 (英集芯 Injoinic) 単セル リチウムイオン 同期降圧 充電IC (ESOP-8、裏のパッドはGND)	IP2332 (Injoinic) single-cell lithium-ion synchronous buck charger IC (ESOP-8, the pad underneath is GND)
+IRRAD ピンに電圧源をつなぎ、1V = 1mW/cm² として光の強さを与える	Connect a voltage source to the IRRAD pin to set the light intensity, with 1V = 1mW/cm²
+IRRAD ピンに電圧源をつなぎ、1V = 1mW/cm² として光の強さを与える (約 50µA/mW/cm²、波長 950nm)	Connect a voltage source to the IRRAD pin to set the light intensity, with 1V = 1mW/cm² (about 50µA/mW/cm², wavelength 950nm)
+I²C で 8 本の入出力を増やす IC (SOIC-16 ワイド)	IC that adds 8 I/O lines over I²C (SOIC-16 wide)
+I²C でつなぐ 256 Kbit (32 KB) の EEPROM 24LC256-I/SN (Microchip、2.5〜5.5 V) (SOIC-8)	256 Kbit (32 KB) I²C EEPROM 24LC256-I/SN (Microchip, 2.5 to 5.5 V) (SOIC-8)
+I²C でつなぐ 256 Kbit (32 KB) の EEPROM CAT24C256WI (onsemi、1.8〜5.5 V、1 MHz) (SOIC-8)	256 Kbit (32 KB) I²C EEPROM CAT24C256WI (onsemi, 1.8 to 5.5 V, 1 MHz) (SOIC-8)
+I²C でつなぐ時計 (リアルタイムクロック) PCF8563T/5 (SOIC-8)	I²C clock (real-time clock) PCF8563T/5 (SOIC-8)
+I²C で電流・電圧・電力を読む IC (SOIC-8)	IC that reads current, voltage and power over I²C (SOIC-8)
+# companion
+I²C の引き上げ (バスに 1 組だけ)	I²C pull-up (only one set per bus)
+# description
+JFET入力デュアルオペアンプ (SOIC-8)	JFET-input dual op-amp (SOIC-8)
+JLCPCB の基本部品で、自分の基板で USB から電源をもらう・USB で通信するときの定番	A JLCPCB basic part, and the standard choice for taking power from USB or communicating over USB on your own board
+JST EH シリーズのサイド入り (基板と平行に横から差す)の基板用ヘッダ、{} 極	JST EH series side-entry (plugs in from the side, parallel to the board) board header, {}-pin
+JST EH シリーズのトップ入り (上から差す)の基板用ヘッダ、{} 極	JST EH series top-entry (plugs in from above) board header, {}-pin
+JST NH シリーズのサイド入り (基板と平行に横から差す)の基板用ヘッダ、{} 極	JST NH series side-entry (plugs in from the side, parallel to the board) board header, {}-pin
+JST NH シリーズのトップ入り (上から差す)の基板用ヘッダ、{} 極	JST NH series top-entry (plugs in from above) board header, {}-pin
+JST PH シリーズのサイド入り (基板と平行に横から差す)の基板用ヘッダ、{} 極	JST PH series side-entry (plugs in from the side, parallel to the board) board header, {}-pin
+JST PH シリーズのトップ入り (上から差す)の基板用ヘッダ、{} 極	JST PH series top-entry (plugs in from above) board header, {}-pin
+JST SH シリーズのサイド入り (基板と平行に横から差す)の基板用ヘッダ、{} 極	JST SH series side-entry (plugs in from the side, parallel to the board) board header, {}-pin
+JST SH シリーズのトップ入り (上から差す)の基板用ヘッダ、{} 極	JST SH series top-entry (plugs in from above) board header, {}-pin
+JST VH シリーズのトップ入り (上から差す)の基板用ヘッダ、{} 極	JST VH series top-entry (plugs in from above) board header, {}-pin
+JST XH シリーズのサイド入り (基板と平行に横から差す)の基板用ヘッダ、{} 極	JST XH series side-entry (plugs in from the side, parallel to the board) board header, {}-pin
+JST XH シリーズのトップ入り (上から差す)の基板用ヘッダ、{} 極	JST XH series top-entry (plugs in from above) board header, {}-pin
+JST ZH シリーズのサイド入り (基板と平行に横から差す)の基板用ヘッダ、{} 極	JST ZH series side-entry (plugs in from the side, parallel to the board) board header, {}-pin
+JST ZH シリーズのトップ入り (上から差す)の基板用ヘッダ、{} 極	JST ZH series top-entry (plugs in from above) board header, {}-pin
+K の印のある側がカソードで、電流を決める抵抗を必ず直列に入れる (3.3 V なら 330 Ω〜1 kΩ ほど)	The side with the K mark is the cathode; always put a resistor in series to set the current (about 330 Ω to 1 kΩ for 3.3 V)
+KEMET T491 汎用の固体タンタル (MnO2) 100 µF ±10 % 6.3 V (ケース M、EIA 3528-15、3.5 × 2.8 × 1.4 mm)	KEMET T491 general-purpose solid tantalum (MnO2) 100 µF ±10 % 6.3 V (case M, EIA 3528-15, 3.5 × 2.8 × 1.4 mm)
+KEMET T491 汎用の固体タンタル (MnO2) {} µF ±10 % {} V (ケース A、EIA 3216-18、3.2 × 1.6 × 1.6 mm)	KEMET T491 general-purpose solid tantalum (MnO2) {} µF ±10 % {} V (case A, EIA 3216-18, 3.2 × 1.6 × 1.6 mm)
+KEMET T491 汎用の固体タンタル (MnO2) {} µF ±10 % {} V (ケース B、EIA 3528-21、3.5 × 2.8 × 1.9 mm)	KEMET T491 general-purpose solid tantalum (MnO2) {} µF ±10 % {} V (case B, EIA 3528-21, 3.5 × 2.8 × 1.9 mm)
+KEMET T491 汎用の固体タンタル (MnO2) {} µF ±10 % {} V (ケース C、EIA 6032-28、6 × 3.2 × 2.5 mm)	KEMET T491 general-purpose solid tantalum (MnO2) {} µF ±10 % {} V (case C, EIA 6032-28, 6 × 3.2 × 2.5 mm)
+KEMET T491 汎用の固体タンタル (MnO2) {} µF ±10 % {} V (ケース D、EIA 7343-31、7.3 × 4.3 × 2.8 mm)	KEMET T491 general-purpose solid tantalum (MnO2) {} µF ±10 % {} V (case D, EIA 7343-31, 7.3 × 4.3 × 2.8 mm)
+KEMET T491 汎用の固体タンタル (MnO2) {} µF ±10 % {} V (ケース S、EIA 3216-12、3.2 × 1.6 × 1.1 mm)	KEMET T491 general-purpose solid tantalum (MnO2) {} µF ±10 % {} V (case S, EIA 3216-12, 3.2 × 1.6 × 1.1 mm)
+KEMET T491 汎用の固体タンタル (MnO2) {} µF ±10 % {} V (ケース T、EIA 3528-12、3.5 × 2.8 × 1.1 mm)	KEMET T491 general-purpose solid tantalum (MnO2) {} µF ±10 % {} V (case T, EIA 3528-12, 3.5 × 2.8 × 1.1 mm)
+KEMET T491 汎用の固体タンタル (MnO2) {} µF ±10 % {} V (ケース U、EIA 6032-15、6 × 3.2 × 1.4 mm)	KEMET T491 general-purpose solid tantalum (MnO2) {} µF ±10 % {} V (case U, EIA 6032-15, 6 × 3.2 × 1.4 mm)
+KEMET T491 汎用の固体タンタル (MnO2) {} µF ±10 % {} V (ケース V、EIA 7343-20、7.3 × 4.3 × 1.8 mm)	KEMET T491 general-purpose solid tantalum (MnO2) {} µF ±10 % {} V (case V, EIA 7343-20, 7.3 × 4.3 × 1.8 mm)
+KEMET T491 汎用の固体タンタル (MnO2) {} µF ±10 % {} V (ケース X、EIA 7343-43、7.3 × 4.3 × 4 mm)	KEMET T491 general-purpose solid tantalum (MnO2) {} µF ±10 % {} V (case X, EIA 7343-43, 7.3 × 4.3 × 4 mm)
+KOA CF1/4 炭素皮膜のリード線付き抵抗 ±5% 1/4 W	KOA CF1/4 carbon film leaded resistor ±5% 1/4 W
+KOA MF1/4D 金属皮膜のリード線付き抵抗 ±1% 1/4 W	KOA MF1/4D metal film leaded resistor ±1% 1/4 W
+KOA {} 厚膜チップ抵抗 ±1% {} ({})	KOA {} thick film chip resistor ±1% {} ({})
+KOA {} 厚膜チップ抵抗 ±1% {} ({}) {} MΩ ±1%	KOA {} thick film chip resistor ±1% {} ({}) {} MΩ ±1%
+KOA {} 厚膜チップ抵抗 ±1% {} ({}) {} kΩ ±1%	KOA {} thick film chip resistor ±1% {} ({}) {} kΩ ±1%
+KOA {} 厚膜チップ抵抗 ±1% {} ({}) {} Ω ±1%	KOA {} thick film chip resistor ±1% {} ({}) {} Ω ±1%
+KOA {} 酸化金属皮膜の低抵抗 (リード線) ±5% {} W {} mΩ ±5%	KOA {} metal oxide film low-value resistor (leaded) ±5% {} W {} mΩ ±5%
+KOA {} 酸化金属皮膜の低抵抗 (リード線) ±5% {} W {} Ω ±5%	KOA {} metal oxide film low-value resistor (leaded) ±5% {} W {} Ω ±5%
+KOA も曲げ済みの品 (M 形の 10 mm・12.5 mm) を出している	KOA also sells versions with pre-bent leads (M-type forming, 10 mm and 12.5 mm)
+KYOCERA と京セラは京セラ株式会社の登録商標です	KYOCERA and its Japanese-script name are registered trademarks of KYOCERA Corporation
+L78L05 三端子レギュレータ 5V 100mA (TO-92, ピン1=OUT 2=GND 3=IN)	L78L05 3-terminal regulator 5V 100mA (TO-92, pin 1=OUT 2=GND 3=IN)
+LE が High のあいだは、その直前の値を保ちます	While LE is High, it holds the value from just before
+LE が High の間、出力 Q は入力 D に追従し (透明)、LE が Low になると、そのときの値を保ちます	While LE is High, output Q follows input D (transparent); when LE goes Low, it holds the value at that moment
+LED1 は 5mA の定電流で充電中に点灯、LED2 は満充電で点灯	LED1 lights with a constant 5mA during charging, and LED2 lights when fully charged
+LED_BUILTIN (GP25) はボードの上の LED で、ピンには出ていない	LED_BUILTIN (GP25) is the LED on the board and is not brought out to a pin
+LED・小さいスピーカーのスイッチに	For switching LEDs and small speakers
+LM339 と同じチップで、−55〜125 ℃で特性を保証した品 (入力バイアス電流 max 100 nA)	The same chip as the LM339, with characteristics guaranteed from −55 to 125 °C (input bias current max 100 nA)
+LM358 と同じ中身で、使える温度が −40〜+105 °C と広い版	The same circuit as the LM358, in a version with a wider operating temperature of −40 to +105 °C
+LM317 の負の版で、出力 = −1.25V × (1 + R2 ÷ R1) (R1 は OUT と ADJ の間、R2 は ADJ と GND の間)	The negative version of the LM317; output = −1.25V × (1 + R2 ÷ R1) (R1 is between OUT and ADJ, R2 is between ADJ and GND)
+LM337 三端子の負の可変レギュレータ −1.2〜−37V 1.5A (TO-220, ピン1=ADJ 2=IN (放熱板も) 3=OUT)	LM337 3-terminal adjustable negative regulator −1.2 to −37V 1.5A (TO-220, pin 1=ADJ 2=IN (also the tab) 3=OUT)
+LM317 可変三端子レギュレータ 1.25〜37V 1.5A (TO-220, ピン1=ADJ 2=OUT 3=IN)	LM317 3-terminal adjustable regulator 1.25 to 37V 1.5A (TO-220, pin 1=ADJ 2=OUT 3=IN)
+LM7809 固定出力 9V 3端子レギュレータ 1.5A (TO-220, ピン1=IN 2=GND 3=OUT)	LM7809 fixed 9V output 3-terminal regulator 1.5A (TO-220, pin 1=IN 2=GND 3=OUT)
+LM35 温度センサ(出力 10mV/℃、4〜30V 電源、TO-92, ピン1=+Vs 2=Vout 3=GND)	LM35 temperature sensor (output 10mV/°C, 4 to 30V supply, TO-92, pin 1=+Vs 2=Vout 3=GND)
+LM317L 出力電圧を抵抗で決める 3 端子レギュレータ 1.25〜37 V・100 mA (TO-92、1 = ADJ・2 = OUT・3 = IN)	LM317L 3-terminal regulator with output voltage set by resistors, 1.25 to 37 V, 100 mA (TO-92, 1 = ADJ, 2 = OUT, 3 = IN)
+LM393・LM2903 の次世代の「B」版で、オフセットが小さく (typ 0.37 mV)、電源電流が少なく、応答が速い	The next-generation "B" version of the LM393 / LM2903, with lower offset (typ 0.37 mV), lower supply current and faster response
+LT を Low にすると全部点灯 (ランプテスト)	Setting LT Low lights all segments (lamp test)
+LXから2.2µHのコイルを通してBATへ	From LX through a 2.2µH inductor to BAT
+Low のときは何も出しません (Hi-Z)	When Low, it outputs nothing (Hi-Z)
+MB10S より薄くて熱が逃げやすく、電流も多い	Thinner than the MB10S, sheds heat more easily and carries more current
+MC7905 (7905) 三端子の負のレギュレータ −5V 1A (TO-220, ピン1=GND 2=IN (放熱板も) 3=OUT。7805 とピンの並びが違う)	MC7905 (7905) 3-terminal negative regulator −5V 1A (TO-220, pin 1=GND 2=IN (also the tab) 3=OUT. The pin order differs from the 7805)
+MC78L00A 三端子レギュレータ {} V 100 mA (TO-92、ピン1=OUT 2=GND 3=IN)	MC78L00A 3-terminal regulator {} V 100 mA (TO-92, pin 1=OUT 2=GND 3=IN)
+MC78M00 三端子レギュレータ {} V 500 mA (DPAK/TO-252 の面実装、ピン1=IN 2=GND (タブ) 3=OUT)	MC78M00 3-terminal regulator {} V 500 mA (DPAK/TO-252 surface mount, pin 1=IN 2=GND (tab) 3=OUT)
+MCP73831 リチウムイオン電池 1セル リニア充電IC (SOT-23-5, ピン1=STAT 2=VSS 3=VBAT 4=VDD 5=PROG)	MCP73831 single-cell lithium-ion battery linear charger IC (SOT-23-5, pin 1=STAT 2=VSS 3=VBAT 4=VDD 5=PROG)
+MCP1700-3302 低消費電流LDO 3.3V 250mA (SOT-23, ピン1=GND 2=VOUT 3=VIN)	MCP1700-3302 low-quiescent-current LDO 3.3V 250mA (SOT-23, pin 1=GND 2=VOUT 3=VIN)
+MEJ2 シリーズのデータシートの表と図から作った、スイッチングを平均した等価モデル (リップルは正弦波で足してある)	Switching-averaged equivalent model made from the tables and graphs of the MEJ2 series datasheet (ripple is added as a sine wave)
+MMBF5457 N チャネル JFET 25V (SOT-23、ピン 1 = D・2 = S・3 = G。D と S は入れ替えてよい)	MMBF5457 N-channel JFET 25V (SOT-23, pin 1 = D, 2 = S, 3 = G. D and S may be swapped)
+MOSX の 1 Ω 未満は ±5 % だけ (±2 % は 0.22 Ω から)	MOSX values below 1 Ω come only in ±5 % (±2 % starts from 0.22 Ω)
+MR を High にすると Q0 に戻ります	Setting MR High returns it to Q0
+MR を High にすると、すぐ 0 に戻ります	Setting MR High returns it to 0 immediately
+Murata LQH3NPN パワーインダクタ (巻線・磁性樹脂のシールド 3 mm 角) {} µH ±{} %	Murata LQH3NPN power inductor (wire-wound, magnetic resin shield, 3 mm square) {} µH ±{} %
+Murata {} 絶縁型 DC-DC コンバータ {} → {} {} (2W、SIP-7、ピン1=+VIN 2=−VIN 5=−VOUT 7=+VOUT)	Murata {} isolated DC-DC converter {} → {} {} (2W, SIP-7, pin 1=+VIN 2=−VIN 5=−VOUT 7=+VOUT)
+Murata {} 絶縁型 DC-DC コンバータ {} → ±{} ±{} (2W、SIP-7、ピン1=+VIN 2=−VIN 5=−VOUT 6=0V 7=+VOUT)	Murata {} isolated DC-DC converter {} → ±{} ±{} (2W, SIP-7, pin 1=+VIN 2=−VIN 5=−VOUT 6=0V 7=+VOUT)
+Murata チップフェライトビーズ {}Ω (100MHz) 0603 (1608)	Murata chip ferrite bead {}Ω (100MHz) 0603 (1608)
+Murata 信号用コモンモードチョーク 90Ω (100MHz) 0805 (2012)	Murata common mode choke for signal lines 90Ω (100MHz) 0805 (2012)
+N を回路のGNDにつなぐと、3つの電源として使えます	Connect N to the circuit's GND to use it as three supplies
+N チャネル MOSFET {} V {} A (SOT-23、ピン1=G 2=S 3=D)	N-channel MOSFET {} V {} A (SOT-23, pin 1=G 2=S 3=D)
+N チャネル MOSFET {} V {} mA (SOT-23、ピン1=G 2=S 3=D)	N-channel MOSFET {} V {} mA (SOT-23, pin 1=G 2=S 3=D)
+N チャネル MOSFET {} {} (SOT-23, ピン1=G 2=S 3=D)	N-channel MOSFET {} {} (SOT-23, pin 1=G 2=S 3=D)
+N チャネル パワーMOSFET {} {} ({}, ピン1=G 2=D 3=S)	N-channel power MOSFET {} {} ({}, pin 1=G 2=D 3=S)
+NC の 2 本はつながなくてよい	The two NC pins may be left unconnected
+NDS7002A N チャネル MOSFET 60V 0.28A (SOT-23、ピン 1 = G・2 = S・3 = D)	NDS7002A N-channel MOSFET 60V 0.28A (SOT-23, pin 1 = G, 2 = S, 3 = D)
+NDT3055L N チャネル MOSFET 60V 4A ロジックレベル (SOT-223、ピン 1 = G・2 = D (タブも D)・3 = S)	NDT3055L N-channel MOSFET 60V 4A logic level (SOT-223, pin 1 = G, 2 = D (the tab is also D), 3 = S)
+NPN ダーリントン・トランジスタ 4 個入り 100V 4A (SIP-10, ピン1・10=E 2・4・6・8=B 3・5・7・9=C)	NPN Darlington transistor array, 4 in one package, 100V 4A (SIP-10, pin 1, 10=E 2, 4, 6, 8=B 3, 5, 7, 9=C)
+NPN ダーリントン・パワートランジスタ 60V 5A (TO-220, ピン1=B 2=C 3=E)	NPN Darlington power transistor 60V 5A (TO-220, pin 1=B 2=C 3=E)
+NPN トランジスタ 25 V 1.5 A (TO-92、ピン1=E 2=B 3=C)	NPN transistor 25 V 1.5 A (TO-92, pin 1=E 2=B 3=C)
+NPN トランジスタ 45 V 500 mA、hFE {}〜{} (SOT-23、ピン1=B 2=E 3=C)	NPN transistor 45 V 500 mA, hFE {} to {} (SOT-23, pin 1=B 2=E 3=C)
+NPN トランジスタ {} V {} mA (SOT-23、ピン1=B 2=E 3=C)	NPN transistor {} V {} mA (SOT-23, pin 1=B 2=E 3=C)
+NPN パワートランジスタ 80V 1.5A (TO-126, ピン1=E 2=C 3=B)	NPN power transistor 80V 1.5A (TO-126, pin 1=E 2=C 3=B)
+NPN 汎用トランジスタ 25V 500mA (SOT-23, ピン1=B 2=E 3=C)	NPN general-purpose transistor 25V 500mA (SOT-23, pin 1=B 2=E 3=C)
+NPN 汎用トランジスタ 45V 800mA (TO-92, ピン1=C 2=B 3=E)	NPN general-purpose transistor 45V 800mA (TO-92, pin 1=C 2=B 3=E)
+NPN 汎用トランジスタ 40V 600mA (TO-92, ピン1=E 2=B 3=C)	NPN general-purpose transistor 40V 600mA (TO-92, pin 1=E 2=B 3=C)
+NPN 汎用トランジスタ 50V 150mA、GR ランク (hFE 200〜400) (TO-92, ピン1=E 2=C 3=B)	NPN general-purpose transistor 50V 150mA, GR rank (hFE 200 to 400) (TO-92, pin 1=E 2=C 3=B)
+NPN 汎用トランジスタ 50V 150mA、K ランク (hFE 300〜600) (TO-92, ピン1=E 2=C 3=B)	NPN general-purpose transistor 50V 150mA, K rank (hFE 300 to 600) (TO-92, pin 1=E 2=C 3=B)
+NPN 汎用トランジスタ (SOT-23, ピン1=B 2=E 3=C)	NPN general-purpose transistor (SOT-23, pin 1=B 2=E 3=C)
+NPN 汎用トランジスタ (TO-92, ピン1=E 2=B 3=C)	NPN general-purpose transistor (TO-92, pin 1=E 2=B 3=C)
+NPN 汎用トランジスタ BC547B (TO-92, ピン1=C 2=B 3=E)	NPN general-purpose transistor BC547B (TO-92, pin 1=C 2=B 3=E)
+NTC は 100µA を流して電池の温度を見ます (使わないときは 10kΩ を GND へ)	NTC sources 100µA to monitor the battery temperature (if unused, connect 10kΩ to GND)
+NTC サーミスタ 10kΩ (25℃)・B定数 3950K (2端子)	NTC thermistor 10kΩ (25°C), B constant 3950K (2 terminals)
+NTC サーミスタ {}Ω ±1 % (25 ℃)・B25/85 {} K ±1 % (Vishay NTCS0805E3、0805 のチップ、ガラス保護)	NTC thermistor {}Ω ±1 % (25 °C), B25/85 {} K ±1 % (Vishay NTCS0805E3, 0805 chip, glass protected)
+Nichicon UHE アルミ電解コンデンサ {} µF ±20 % {} V (105 ℃・{} 時間、小形・低インピーダンス)	Nichicon UHE aluminum electrolytic capacitor {} µF ±20 % {} V (105 °C, {} hours, small, low impedance)
+Nichicon UPW アルミ電解コンデンサ {} µF ±20 % {} V (105 ℃・{} 時間、小形・低インピーダンス・スイッチング電源向け)	Nichicon UPW aluminum electrolytic capacitor {} µF ±20 % {} V (105 °C, {} hours, small, low impedance, for switching supplies)
+Nichicon UVR アルミ電解コンデンサ {} µF ±20 % {} V (85 ℃・2000 時間、汎用・小形)	Nichicon UVR aluminum electrolytic capacitor {} µF ±20 % {} V (85 °C, 2000 hours, general-purpose, small)
+Nチャネル MOSFET 60V 200mA (TO-92)	N-channel MOSFET 60V 200mA (TO-92)
+Nチャネル MOSFET 30V (SOT-23)	N-channel MOSFET 30V (SOT-23)
+Nチャネル パワー MOSFET 60V 5A (PW-Mold のリード品、ピン1=G 2=D 3=S、放熱板は D)	N-channel power MOSFET 60V 5A (leaded PW-Mold, pin 1=G 2=D 3=S, the heatsink tab is D)
+OE が High だと QA〜QH は何も出しません (Hi-Z)	When OE is High, QA to QH output nothing (Hi-Z)
+OE が High だと両側とも何も出しません (Hi-Z)	When OE is High, neither side outputs anything (Hi-Z)
+OE が High だと出力は何も出しません (Hi-Z)	When OE is High, the outputs output nothing (Hi-Z)
+OE が High の組だけ、入力 A の値を出力 Y に出します	Only a gate whose OE is High passes the value of input A to output Y
+OE が Low のとき出力が出て、High なら Hi-Z です	The outputs are active when OE is Low, and Hi-Z when it is High
+OE が Low の組だけ、入力 A の値を出力 Y に出します	Only a gate whose OE is Low passes the value of input A to output Y
+OUTS は OUT のそばで出力に、EN/UV は使わなければ IN に、PGFB は使わなければ IN に、ILIM は使わなければ GND に (GND との抵抗で電流制限 = 150 mA·kΩ ÷ 抵抗)	Connect OUTS to the output close to OUT; if unused, connect EN/UV to IN, PGFB to IN, and ILIM to GND (a resistor to GND sets the current limit = 150 mA·kΩ ÷ resistance)
+Omron B3F-1000 タクトスイッチ (6 × 6 mm、高さ 4.3 mm、押す力 0.98 N、押している間だけ閉じる)	Omron B3F-1000 tactile switch (6 × 6 mm, height 4.3 mm, operating force 0.98 N, closed only while pressed)
+P チャネル MOSFET −50 V −130 mA (SOT-23、ピン1=G 2=S 3=D)	P-channel MOSFET −50 V −130 mA (SOT-23, pin 1=G 2=S 3=D)
+P チャネル MOSFET −12V −4.3A (SOT-23, ピン1=G 2=S 3=D)	P-channel MOSFET −12V −4.3A (SOT-23, pin 1=G 2=S 3=D)
+P チャネル MOSFET −{} V −{} A (SOT-23、ピン1=G 2=S 3=D)	P-channel MOSFET −{} V −{} A (SOT-23, pin 1=G 2=S 3=D)
+P チャネル パワーMOSFET -100V -23A (TO-220, ピン1=G 2=D 3=S)	P-channel power MOSFET -100V -23A (TO-220, pin 1=G 2=D 3=S)
+P121〜P124・P137 は入力専用、P60〜P63 は N-ch オープンドレイン	P121 to P124 and P137 are input only; P60 to P63 are N-ch open-drain
+PANJIT の {} シリーズ	PANJIT {} series
+PDEN (4 ピン) は VDD1 へ (普段の動作)	Connect PDEN (pin 4) to VDD1 (normal operation)
+PESD5V0V1BL-Q 双方向の ESD 保護ダイオード 5 V (DFN1006-2 / SOD882、端子の間隔 0.65 mm、車載 AEC-Q101、ESD ±30 kV)	PESD5V0V1BL-Q bidirectional ESD protection diode 5 V (DFN1006-2 / SOD882, terminal spacing 0.65 mm, automotive AEC-Q101, ESD ±30 kV)
+# companion
+PG のプルアップ (VOUT へ)	Pull-up for PG (to VOUT)
+# description
+PG はオープンドレイン (プルアップ抵抗が要る)	PG is open-drain (needs a pull-up resistor)
+PGOOD は両側の電源が UVLO より上で クロックがあるとき High	PGOOD is High when the supplies on both sides are above UVLO and the clock is present
+PIN (12 ピン) は上流のプルアップを入れる入力で、すぐつなぐなら VDD2 へ、つなぐ時を遅らせるならマイコンの出力へ	PIN (pin 12) is the input that turns on the upstream pull-up; connect it to VDD2 to attach right away, or to a microcontroller output to delay attaching
+PNP ダーリントン・パワートランジスタ 60V 5A (TO-220, ピン1=B 2=C 3=E)	PNP Darlington power transistor 60V 5A (TO-220, pin 1=B 2=C 3=E)
+PNP トランジスタ −25 V −1.5 A (TO-92、ピン1=E 2=B 3=C)	PNP transistor −25 V −1.5 A (TO-92, pin 1=E 2=B 3=C)
+PNP トランジスタ −20 V −500 mA (TO-92、ピン1=E 2=B 3=C)	PNP transistor −20 V −500 mA (TO-92, pin 1=E 2=B 3=C)
+PNP トランジスタ −45 V −500 mA、hFE {}〜{} (SOT-23、ピン1=B 2=E 3=C)	PNP transistor −45 V −500 mA, hFE {} to {} (SOT-23, pin 1=B 2=E 3=C)
+PNP トランジスタ −{} V −{} mA (SOT-23、ピン1=B 2=E 3=C)	PNP transistor −{} V −{} mA (SOT-23, pin 1=B 2=E 3=C)
+PNP パワートランジスタ 80V 1.5A (TO-126, ピン1=E 2=C 3=B)	PNP power transistor 80V 1.5A (TO-126, pin 1=E 2=C 3=B)
+PNP 汎用トランジスタ 25V 500mA (SOT-23, ピン1=B 2=E 3=C。S8050 の相補)	PNP general-purpose transistor 25V 500mA (SOT-23, pin 1=B 2=E 3=C. Complementary to the S8050)
+PNP 汎用トランジスタ (SOT-23, ピン1=B 2=E 3=C)	PNP general-purpose transistor (SOT-23, pin 1=B 2=E 3=C)
+PNP 汎用トランジスタ (TO-92, ピン1=E 2=B 3=C)	PNP general-purpose transistor (TO-92, pin 1=E 2=B 3=C)
+PNP 汎用トランジスタ {} (TO-92, ピン1=C 2=B 3=E)	PNP general-purpose transistor {} (TO-92, pin 1=C 2=B 3=E)
+PRE・CLR は負論理の非同期セット/リセット	PRE and CLR are active-low asynchronous set/reset
+Panasonic FK アルミ電解コンデンサ {} µF ±20 % {} V (105 ℃・{} 時間、面実装 (V チップ)・低インピーダンス)	Panasonic FK aluminum electrolytic capacitor {} µF ±20 % {} V (105 °C, {} hours, surface mount (V-chip), low impedance)
+Panasonic FR-A アルミ電解コンデンサ {} µF ±20 % {} V (105 ℃・{} 時間、低 ESR)	Panasonic FR-A aluminum electrolytic capacitor {} µF ±20 % {} V (105 °C, {} hours, low ESR)
+Panasonic TQ2-L2-5V 信号用リレー、2 コイルラッチ、2 回路 (2 Form C)	Panasonic TQ2-L2-5V signal relay, 2-coil latching, 2 circuits (2 Form C)
+Panasonic {} 厚膜チップ抵抗 ±1% {} ({})	Panasonic {} thick film chip resistor ±1% {} ({})
+Panasonic {} 厚膜チップ抵抗 ±1% {} ({}) 1 MΩ ±1%	Panasonic {} thick film chip resistor ±1% {} ({}) 1 MΩ ±1%
+Panasonic {} 厚膜チップ抵抗 ±1% {} ({}) {} kΩ ±1%	Panasonic {} thick film chip resistor ±1% {} ({}) {} kΩ ±1%
+Panasonic {} 厚膜チップ抵抗 ±1% {} ({}) {} Ω ±1%	Panasonic {} thick film chip resistor ±1% {} ({}) {} Ω ±1%
+Pチャネル MOSFET -30V (SOT-23)	P-channel MOSFET -30V (SOT-23)
+Q1 は 2 分周、Q12 は 4096 分周	Q1 divides by 2, and Q12 divides by 4096
+QH' は最後の段の出力 (つなげて長くできます)	QH' is the output of the last stage (chain it to make the register longer)
+R は 5 V 系の信号なので、3.3 V のマイコンには SN65HVD72 を	R is a 5 V signal, so use the SN65HVD72 with a 3.3 V microcontroller
+RCO は ENT が High で QA〜QD が全部 High のとき High	RCO is High when ENT is High and QA to QD are all High
+RCO は ENT が High で QA〜QD が全部 High のとき High (桁上げ)	RCO is High when ENT is High and QA to QD are all High (carry)
+RE と DE をつないで 1 本のピンで送受信を切り替える使い方が定番	The usual way is to tie RE and DE together and switch between transmit and receive with one pin
+REF が 2.495V になるようカソード電流が流れる	Cathode current flows so that REF stays at 2.495V
+# companion
+REGC と VSS の間に 0.47〜1 µF (データシート p.18 の Caution 3)	0.47 to 1 µF between REGC and VSS (Caution 3 on p.18 of the datasheet)
+RESET のプルアップ	Pull-up for RESET
+RESET のプルアップ (RESET を入出力に使うなら不要)	Pull-up for RESET (not needed if RESET is used as an I/O pin)
+# description
+RGB LED 5 mm (カソード共通、透明レンズ) WP154A4SUREQBFZGC	RGB LED 5 mm (common cathode, clear lens) WP154A4SUREQBFZGC
+ROHM GMR50 金属板シャント抵抗 (電流検出) 4 W ±1% 2010 (5025) {} mΩ ±1%	ROHM GMR50 metal plate shunt resistor (current sensing) 4 W ±1% 2010 (5025) {} mΩ ±1%
+ROHM {} series のデータシートの表と図から作った等価モデル	Equivalent model made from the tables and graphs of the ROHM {} series datasheet
+ROHM {} 厚膜チップ抵抗 <高電力> ±1% {} ({})	ROHM {} thick film chip resistor <high power> ±1% {} ({})
+ROHM {} 厚膜チップ抵抗 <高電力> ±1% {} ({}) {} MΩ ±1%	ROHM {} thick film chip resistor <high power> ±1% {} ({}) {} MΩ ±1%
+ROHM {} 厚膜チップ抵抗 <高電力> ±1% {} ({}) {} kΩ ±1%	ROHM {} thick film chip resistor <high power> ±1% {} ({}) {} kΩ ±1%
+ROHM {} 厚膜チップ抵抗 <高電力> ±1% {} ({}) {} Ω ±1%	ROHM {} thick film chip resistor <high power> ±1% {} ({}) {} Ω ±1%
+RP2350 の本物の命令は動かせない	The real instructions of the RP2350 cannot be run
+RS-485 で許される −7〜+12 V では何もせず、上は 13.3 V・下は −7.5 V を超えると降伏して、17 A のサージを +26 V・−14 V に抑える	It does nothing within the −7 to +12 V allowed on RS-485; above 13.3 V or below −7.5 V it breaks down and clamps a 17 A surge to +26 V and −14 V
+RS-485 の 2 本の線 (A・B) を静電気とサージから守る (SOT-23)	Protects the two RS-485 lines (A, B) from static electricity and surges (SOT-23)
+RSET に並べた CSET が雑音を下げる (起動は 2.3 × RSET × CSET)	CSET in parallel with RSET lowers the noise (startup takes 2.3 × RSET × CSET)
+RTRICK 端子の抵抗でプリチャージ電流を設定 (50kで20%、開放で100%)	The resistor on the RTRICK pin sets the precharge current (20% with 50k, 100% when open)
+RXD は 5 V の信号なので、3.3 V のマイコンには TJA1051T/3 を	RXD is a 5 V signal, so use the TJA1051T/3 with a 3.3 V microcontroller
+Raspberry Pi Pico 2 のマイコンボード (RP2350、3.3 V、USB 給電)	Raspberry Pi Pico 2 microcontroller board (RP2350, 3.3 V, USB powered)
+Ron 典型 1.8 Ω (最大 4 Ω)	Ron typically 1.8 Ω (maximum 4 Ω)
+Ron 約 9 Ω (5V)	Ron about 9 Ω (5V)
+Rubycon ZLJ アルミ電解コンデンサ {} µF ±20 % {} V (105 ℃・{} 時間、高リプル・長寿命・低インピーダンス)	Rubycon ZLJ aluminum electrolytic capacitor {} µF ±20 % {} V (105 °C, {} hours, high ripple current, long life, low impedance)
+S1 (1.8 µs) より速く、US1 (75 ns) より遅い	Faster than the S1 (1.8 µs) and slower than the US1 (75 ns)
+S8050 より電流の大きい版	Higher-current version of the S8050
+S9012・S9013 の組として、中国製のキットや古いラジオによく使われる	As the S9012 / S9013 pair, often used in Chinese-made kits and old radios
+S1・{} で電流が足りない電源の整流・逆接続の保護に	For rectification and reverse polarity protection in supplies where the current of the S1 / {} is not enough
+SBU1・SBU2 は USB 2.0 では使わない	SBU1 and SBU2 are not used with USB 2.0
+SCL・SDA は 4.7 kΩ ほどで VCC へ引き上げる (バスに 1 組)	Pull SCL and SDA up to VCC with about 4.7 kΩ (one set per bus)
+SCL・SDA も 4.7 kΩ ほどで引き上げる	Pull SCL and SDA up with about 4.7 kΩ too
+SENSE は OUT につなぐ (分圧で出力を上げられる)	Connect SENSE to OUT (a divider can raise the output)
+SENSE は負荷のそばで OUT につなぐ	Connect SENSE to OUT close to the load
+SER のデータが SRCLK の立ち上がりで 1 つずつ入り、RCLK の立ち上がりで QA〜QH に出ます	Data on SER shifts in one bit at a time on the rising edge of SRCLK, and appears on QA to QH on the rising edge of RCLK
+SH/LD が High で CLK が立ち上がるたびに、SER から入って、A→B→…→H と進み、QH に出ます (QH_N は QH の反対)	Each time CLK rises while SH/LD is High, data enters from SER, moves along A→B→…→H and comes out on QH (QH_N is the inverse of QH)
+SH/LD が Low のあいだ、A〜H の値がすぐに取り込まれます (非同期)	While SH/LD is Low, the values of A to H are loaded immediately (asynchronous)
+SHT31 温湿度センサーのモジュール (I²C、アドレス 0x44。ADR を VIN につなぐと 0x45。2.4〜5.5 V。SCL・SDA は基板の上の 10 kΩ で VIN へ引き上げ、ADR は 10 kΩ で GND へ。ピンは 1 列 2.54 mm で VIN・GND・SCL・SDA・ADR)	SHT31 temperature and humidity sensor module (I²C, address 0x44, or 0x45 with ADR connected to VIN. 2.4 to 5.5 V. SCL and SDA are pulled up to VIN by 10 kΩ on the board, and ADR goes to GND through 10 kΩ. The pins are one 2.54 mm row: VIN, GND, SCL, SDA, ADR)
+SM712 はほかのメーカーにも同じ役目のものがある	Other makers also have SM712 parts with the same role
+SMAJ より小さく、場所の無い基板の電源の入口に	Smaller than the SMAJ, for the supply input of boards with little space
+SOIC-8 (1 VOUT、2 ADJ、3・6 GND、4 NC、5 EN、7 PG、8 VIN、裏の放熱パッドは GND。同じ名前の足は 1 つのピンにまとめた)	SOIC-8 (1 VOUT, 2 ADJ, 3 and 6 GND, 4 NC, 5 EN, 7 PG, 8 VIN, the thermal pad underneath is GND. Pins with the same name are merged into one pin)
+SOIC-8 (1 VOUT、2 SENSE、3・6 GND、4 NC、5 EN、7 PG、8 VIN、裏の放熱パッドは GND。同じ名前の足は 1 つのピンにまとめた)	SOIC-8 (1 VOUT, 2 SENSE, 3 and 6 GND, 4 NC, 5 EN, 7 PG, 8 VIN, the thermal pad underneath is GND. Pins with the same name are merged into one pin)
+SOIC-8 (1・2 VOUT、3 ADJ、4 GND、5 EN、6 SS、7・8 VIN、裏の放熱パッドは GND。同じ名前の足は 1 つのピンにまとめた)	SOIC-8 (1 and 2 VOUT, 3 ADJ, 4 GND, 5 EN, 6 SS, 7 and 8 VIN, the thermal pad underneath is GND. Pins with the same name are merged into one pin)
+SOIC-8 (1・2 VOUT、3 SENSE、4 GND、5 EN、6 SS、7・8 VIN、裏の放熱パッドは GND。同じ名前の足は 1 つのピンにまとめた)	SOIC-8 (1 and 2 VOUT, 3 SENSE, 4 GND, 5 EN, 6 SS, 7 and 8 VIN, the thermal pad underneath is GND. Pins with the same name are merged into one pin)
+SOT-23-5 (DBV): 1 IN、2 GND、3 EN、4 N/C、5 OUT	SOT-23-5 (DBV): 1 IN, 2 GND, 3 EN, 4 N/C, 5 OUT
+SP3232・MAX3232 はほかのメーカーにも同じ並びのものがある	Other makers also have SP3232 / MAX3232 parts with the same pinout
+SPD から電流を引き出すと負荷のトルク (1mA = 1mN·m): 電流源の + を GND、− を SPD につなぐ	Drawing current from SPD applies load torque (1mA = 1mN·m): connect the + of a current source to GND and the − to SPD
+SPD ピン (シミュレーション専用) の電圧が回転数 (1V = 1000rpm)	The voltage on the SPD pin (simulation only) is the speed (1V = 1000rpm)
+SPI でつなぐ 128 Mbit (16 MB) のフラッシュメモリ (SOIC-8 の幅広 208 mil)	128 Mbit (16 MB) SPI flash memory (SOIC-8, wide 208 mil)
+SPU (5 ピン) と SPD (13 ピン) を同じに: フルスピードは SPU を VDD1・SPD を VDD2 へ、ロースピードは両方を GND に	Set SPU (pin 5) and SPD (pin 13) to the same speed: for full speed, SPU to VDD1 and SPD to VDD2; for low speed, both to GND
+SRCLR は Low でシフトレジスタをクリア (出力のラッチは RCLK まで変わりません)	SRCLR clears the shift register when Low (the output latch does not change until RCLK)
+SS と GND の間のコンデンサでソフトスタート (時間 = CSS × 0.8 V ÷ 5.5 µA、6.8 nF 以上)	The capacitor between SS and GND sets the soft start (time = CSS × 0.8 V ÷ 5.5 µA, 6.8 nF or more)
+SS は開放で起動 380 µs、GND にはつながない	With SS open, startup takes 380 µs; do not connect it to GND
+SS8050 の相手で、S8550 より電流の大きい版	The counterpart of the SS8050, a higher-current version of the S8550
+SS49E リニアホールセンサ (TO-92, ピン1=+Vs 2=GND 3=Vout + 磁界ピン)	SS49E linear Hall sensor (TO-92, pin 1=+Vs 2=GND 3=Vout + magnetic field pin)
+SS52〜SS56 と同じ役目	Same role as the SS52 to SS56
+START を High にして CLK を入れると、START を下げたときの AIN を保持して、次の 4 クロックで D3 から D0 の順に 1 ビットずつ決め、5 クロック目に EOC が High になります	Set START High and clock CLK: it holds AIN from the moment START goes Low, decides one bit at a time from D3 to D0 over the next 4 clocks, and EOC goes High on the 5th clock
+STAT は充電中だけ Low になるオープンドレインとして扱います(実物の High/Hi-Z の区別は無し)	STAT is modeled as an open-drain output that is Low only while charging (the High/Hi-Z distinction of the real part is not modeled)
+STBY を Low でスタンバイ	Set STBY Low for standby
+STMicroelectronics {} ESD 保護アレイ ({} 本の線 と VBUS、{})	STMicroelectronics {} ESD protection array ({} lines and VBUS, {})
+Same Sky ねじ式の端子台 (5.08 mm)、{} 極 (16 A・250 V)	Same Sky screw terminal block (5.08 mm), {}-pin (16 A, 250 V)
+Susumu {} 薄膜チップ抵抗 精密 ±0.1% ±25 ppm/℃ {} ({}) {} MΩ ±0.1%	Susumu {} thin film chip resistor, precision ±0.1% ±25 ppm/°C {} ({}) {} MΩ ±0.1%
+Susumu {} 薄膜チップ抵抗 精密 ±0.1% ±25 ppm/℃ {} ({}) {} kΩ ±0.1%	Susumu {} thin film chip resistor, precision ±0.1% ±25 ppm/°C {} ({}) {} kΩ ±0.1%
+Susumu {} 薄膜チップ抵抗 精密 ±0.1% ±25 ppm/℃ {} ({}) {} Ω ±0.1%	Susumu {} thin film chip resistor, precision ±0.1% ±25 ppm/°C {} ({}) {} Ω ±0.1%
+TDK C 積層セラミックコンデンサ 10pF ±0.5pF 50 V C0G {} ({})	TDK C multilayer ceramic capacitor 10pF ±0.5pF 50 V C0G {} ({})
+TDK C 積層セラミックコンデンサ {} ±{} % 50 V {} {} ({})	TDK C multilayer ceramic capacitor {} ±{} % 50 V {} {} ({})
+TDK C 積層セラミックコンデンサ {}µF ±{} % {} V {} {} ({})	TDK C multilayer ceramic capacitor {}µF ±{} % {} V {} {} ({})
+TDK CGA 積層セラミックコンデンサ 10pF ±0.5pF {} V NP0 {} ({})	TDK CGA multilayer ceramic capacitor 10pF ±0.5pF {} V NP0 {} ({})
+TDK CGA 積層セラミックコンデンサ (車載・150 ℃品) 10pF ±0.5pF 50 V NP0 0603 (1608)	TDK CGA multilayer ceramic capacitor (automotive, 150 °C) 10pF ±0.5pF 50 V NP0 0603 (1608)
+TDK CGA 積層セラミックコンデンサ (車載・150 ℃品) {} ±5% 50 V NP0 0603 (1608)	TDK CGA multilayer ceramic capacitor (automotive, 150 °C) {} ±5% 50 V NP0 0603 (1608)
+TDK CGA 積層セラミックコンデンサ (車載・150 ℃品) {}µF ±10% {} V {} {} ({})	TDK CGA multilayer ceramic capacitor (automotive, 150 °C) {}µF ±10% {} V {} {} ({})
+TDK CGA 積層セラミックコンデンサ {} ±{} % {} V {} {} ({})	TDK CGA multilayer ceramic capacitor {} ±{} % {} V {} {} ({})
+TDK CGA 積層セラミックコンデンサ {}µF ±{} % {} V {} {} ({})	TDK CGA multilayer ceramic capacitor {}µF ±{} % {} V {} {} ({})
+TDK Product Center の製品ページ (Characteristic Graph) で確かめた (2026-12-14)	Checked against the TDK Product Center product page (Characteristic Graph) (2026-12-14)
+TDK Product Center の製品ページ (生産中) の特性の図のデータ (CSV、2026 年 11 月時点) と、カタログ「積層セラミックチップコンデンサ CGA シリーズ 温度保証用」(2023 年 8 月) で確かめた (2026-11-24)	Checked against the characteristic graph data on the TDK Product Center product page (in production) (CSV, as of November 2026) and the catalog "Multilayer Ceramic Chip Capacitors CGA Series, Temperature Guarantee" (August 2023) (2026-11-24)
+TDK {} パワーインダクタ (巻線フェライト・磁性樹脂のシールド {} mm 角) {} µH ±{} %	TDK {} power inductor (wire-wound ferrite, magnetic resin shield, {} mm square) {} µH ±{} %
+TDK のカタログ「Commercial grade, general (Up to 75V) C series」(mlcc_commercial_general_en、2026 年 12 月) の Capacitance range table で確かめた (2026-12-15)	Checked against the Capacitance range table in the TDK catalog "Commercial grade, general (Up to 75V) C series" (mlcc_commercial_general_en, December 2026) (2026-12-15)
+TDK は TDK 株式会社の登録商標です	TDK is a registered trademark of TDK Corporation
+TEMP (3) は 25 ℃ で 575 mV、2.64 mV/℃ の温度の出力 (約 60 kΩ)	TEMP (3) is a temperature output of 575 mV at 25 °C, 2.64 mV/°C (about 60 kΩ)
+TEMP(温度検出)・熱制限・再充電は扱いません	TEMP (temperature sensing), thermal limiting and recharge are not modeled
+TI ADS124S08 24 bit ΔΣ ADC (12 入力、PGA、2.5 V 基準内蔵、4 kSPS)	TI ADS124S08 24-bit ΔΣ ADC (12 inputs, PGA, built-in 2.5 V reference, 4 kSPS)
+TI ADS124S08 24 bit ΔΣ ADC (12 入力、PGA、IDAC、2.5 V 基準内蔵)	TI ADS124S08 24-bit ΔΣ ADC (12 inputs, PGA, IDAC, built-in 2.5 V reference)
+TI LP5907MFX-4.5 低雑音 LDO、出力 4.5 V 固定、250 mA	TI LP5907MFX-4.5 low-noise LDO, fixed 4.5 V output, 250 mA
+TI REF5025 2.5 V 低雑音・低ドリフトの電圧基準 (SOIC-8)	TI REF5025 2.5 V low-noise, low-drift voltage reference (SOIC-8)
+TI TMUX1101 低リーク SPST アナログスイッチ (SOT-23-5 / SC70-5)	TI TMUX1101 low-leakage SPST analog switch (SOT-23-5 / SC70-5)
+TI TPS62933 3.8〜30 V 入力・3 A の同期整流の降圧 DC-DC コンバータ (SOT583、8 ピン)	TI TPS62933 synchronous buck DC-DC converter, 3.8 to 30 V input, 3 A (SOT583, 8 pins)
+TI 製のモデルが見つからないので、データシートの値に合わせた自作の等価モデル (入力抵抗 + NPN 2段 + クランプダイオード)	No model made by TI was found, so this is our own equivalent model matched to the datasheet values (input resistor + 2 NPN stages + clamp diode)
+TJA1050 の後継で同じピンの並び	Successor to the TJA1050 with the same pin order
+TL431 可変シャント・レギュレータ(基準電圧 2.495V、SOT-23, ピン1=CATHODE 2=REF 3=ANODE)	TL431 adjustable shunt regulator (reference voltage 2.495V, SOT-23, pin 1=CATHODE 2=REF 3=ANODE)
+TMP36 温度センサ(出力 0.5V + 10mV/℃、2.7〜5.5V 電源、TO-92, ピン1=+Vs 2=Vout 3=GND)	TMP36 temperature sensor (output 0.5V + 10mV/°C, 2.7 to 5.5V supply, TO-92, pin 1=+Vs 2=Vout 3=GND)
+# programming
+TOOL0 (E2 Lite などの 1 線のデバッグと書き込み)	TOOL0 (1-wire debugging and programming with E2 Lite and similar)
+# description
+TP4056 リチウムイオン電池 1セル リニア充電IC (ESOP-8, ピン1=TEMP 2=PROG 3=GND 4=VCC 5=BAT 6=/STDBY 7=/CHRG 8=CE、裏のパッドはGND)	TP4056 single-cell lithium-ion battery linear charger IC (ESOP-8, pin 1=TEMP 2=PROG 3=GND 4=VCC 5=BAT 6=/STDBY 7=/CHRG 8=CE, the pad underneath is GND)
+TP5100 降圧スイッチング式 リチウムイオン充電IC (QFN-16 4x4)	TP5100 buck switching lithium-ion charger IC (QFN-16 4x4)
+TQFP-32 (PBS、本体 5x5、0.5 mm ピッチ)	TQFP-32 (PBS, body 5x5, 0.5 mm pitch)
+TRIM/NR (5) に 1 µF を付けると雑音が半分に下がり、抵抗で出力を ±15 mV ほど微調整できる	1 µF on TRIM/NR (5) halves the noise, and a resistor can fine-tune the output by about ±15 mV
+TS は電池の温度検出 (GND につなぐと無効)	TS senses the battery temperature (connect it to GND to disable)
+Texas Instruments TPD2E2U06DRL ESD 保護アレイ (2 本の線、SOT-5X3 (DRL))	Texas Instruments TPD2E2U06DRL ESD protection array (2 lines, SOT-5X3 (DRL))
+# companion
+Type-C の仕様 (Rd)	Required by the Type-C specification (Rd)
+# programming
+UART ブートローダ	UART bootloader
+UART0 ブートローダ	UART0 bootloader
+# description
+UD+ / UD- が USB の D+ / D-、TXD / RXD がシリアル、XI / XO に 12MHz の水晶 (両端に 22pF 前後)、V3 は電源が 5V のとき 0.1µF を GND へ、DTR は Arduino の自動リセットに使う	UD+ / UD- are USB D+ / D-, TXD / RXD are the serial lines, XI / XO take a 12MHz crystal (about 22pF on each end), V3 needs 0.1µF to GND when the supply is 5V, and DTR is used for the Arduino auto-reset
+US1 より速くて電圧の落ちも小さい	Faster than the US1, with a smaller voltage drop
+USB 2.0 (480 Mb/s まで) の D+・D− と VBUS を 1 個で守る定番	The standard part for protecting D+, D− and VBUS of USB 2.0 (up to 480 Mb/s) in one package
+USB 2.0 だけなら開けておく	Leave open for USB 2.0 only
+USB 2.0 などの差動の信号線に (定格 330mA、直流抵抗 0.35Ω 以下、50V)	For differential signal lines such as USB 2.0 (rated 330mA, DC resistance 0.35Ω or less, 50V)
+USB 3 の 4 組 (TX1±・TX2±・RX1±・RX2±) もピンにある	The 4 USB 3 pairs (TX1±, TX2±, RX1±, RX2±) also have pins
+USB 2.0 の D+・D− のほか、5 V までの信号線 2 本に	For USB 2.0 D+ and D−, or two signal lines of up to 5 V
+USB Type-C の受け口 (メス)	USB Type-C receptacle (female)
+USB Type-C の受け口 (メス、USB 2.0、16 ピンの面実装と 4 本のシェルの足)	USB Type-C receptacle (female, USB 2.0, 16-pin surface mount and 4 shell legs)
+USB の 5 V の口の保護などに	For protecting USB 5 V ports and so on
+USB の 5 V の口・電池・モーターの線の保護などに	For protecting USB 5 V ports, batteries, motor wires and so on
+USB の D+・D- を絶縁して PC と機器の GND を切り離す	Isolates USB D+ and D- to separate the GND of the PC from that of the device
+USB の口 2 つの D+・D−、または USB 1 つと別の信号 2 本に	For D+ and D− of 2 USB ports, or 1 USB port and 2 other signals
+USB の口のすぐそばに置き、IO1 に D+、IO2 に D− を通す (1 と 6、3 と 4 は同じ線)	Place it right next to the USB port, with D+ through IO1 and D− through IO2 (1 and 6, and 3 and 4, are the same line)
+USB の口のすぐそばに置き、IO1 に D+、IO2 に D− を通す (1 と 6、3 と 4 は同じ線: 線をパッドの上で通り抜けさせる)	Place it right next to the USB port, with D+ through IO1 and D− through IO2 (1 and 6, and 3 and 4, are the same line: run the track straight through over the pads)
+USB4125 の穴のない版	Version of the USB4125 without holes
+USB-シリアル変換 IC (WCH、SOP-16、1.27mm ピッチ)	USB-to-serial converter IC (WCH, SOP-16, 1.27mm pitch)
+USBLC6-2SC6 の小さい版 (1.6 mm 角、0.5 mm 間隔)	Small version of the USBLC6-2SC6 (1.6 mm square, 0.5 mm spacing)
+USBコネクタ風のスルーホール部品の【見本】	[Example] A through-hole part like a USB connector
+USB・CAN などの差動の信号線に (100MHz で約 90Ω、定格 370mA、直流抵抗 0.3Ω 以下、50V)	For differential signal lines such as USB and CAN (about 90Ω at 100MHz, rated 370mA, DC resistance 0.3Ω or less, 50V)
+# companion
+V+ の電圧をためる	Stores the V+ voltage
+# description
+VBUS は USB の 5 V に、GND は GND のベタへ短く	Connect VBUS to the USB 5 V, and GND to the GND copper pour with a short path
+VBUS は合わせて {} A まで	VBUS carries up to {} A in total
+VBUS を 5 V (4.5〜5.5 V) にすると 中の LDO が VDD に 3.3 V を作る	With VBUS at 5 V (4.5 to 5.5 V), the internal LDO makes 3.3 V on VDD
+VBUS を 5 V (4.5〜5.5 V) にすると中の LDO が VDD に 3.3 V を作る	With VBUS at 5 V (4.5 to 5.5 V), the internal LDO makes 3.3 V on VDD
+# companion
+VBUS1 を GND1 へ 0.1µF (低 ESR、データシートの PCB LAYOUT)	0.1µF from VBUS1 to GND1 (low ESR, PCB LAYOUT in the datasheet)
+VBUS1 を GND1 へ 0.1µF (低 ESR、データシートのピン表)	0.1µF from VBUS1 to GND1 (low ESR, pin table in the datasheet)
+# description
+VCC (8 番) と GND (4 番) に電源 (1.8〜5.5 V) が要り、無いと動かない	VCC (pin 8) and GND (pin 4) need a supply (1.8 to 5.5 V); it does not work without one
+# companion
+VCC のバイパス	Bypass for VCC
+VCC のピンごとに 1 個	One for each VCC pin
+VCC2 (モーターの電源) と GND の間に 100nF	100nF between VCC2 (motor supply) and GND
+VCC1 (ロジックの電源) と GND の間に 100nF	100nF between VCC1 (logic supply) and GND
+# description
+VDD と EVDD0、VSS と EVSS0 はそれぞれ同じ電位に	Keep VDD and EVDD0 at the same potential, and VSS and EVSS0 at the same potential
+# companion
+VDD のバイパス	Bypass for VDD
+VDD1 を GND1 へ 0.1µF (中の 3.3 V の LDO に要る、データシートの PCB LAYOUT)	0.1µF from VDD1 to GND1 (needed by the internal 3.3 V LDO, PCB LAYOUT in the datasheet)
+VDD1 を GND1 へ 0.1µF (中の 3.3 V の LDO に要る、データシートのピン表)	0.1µF from VDD1 to GND1 (needed by the internal 3.3 V LDO, pin table in the datasheet)
+# description
+VDD−VSS 絶対最大 6 V	VDD−VSS absolute maximum 6 V
+VEE は、信号が 0 V〜VDD なら GND へ、マイナスも通すなら負の電源へ	Connect VEE to GND if the signal is 0 V to VDD, or to a negative supply if it also goes negative
+VF {} V typ / {} V max ({} mA)、最大電流 {} mA	VF {} V typ / {} V max ({} mA), maximum current {} mA
+VIN はピン1,4,5,16、LX はピン2,3 をまとめて「VIN」「LX」として扱います (パッドは同じ接続)	VIN pins 1,4,5,16 and LX pins 2,3 are grouped as "VIN" and "LX" (the pads have the same connections)
+VIO (5 番ピン) にマイコンの電源 (3.3 V) をつなぐと、TXD・RXD・S がその電圧になる	Connect the microcontroller's supply (3.3 V) to VIO (pin 5), and TXD, RXD and S work at that voltage
+# companion
+VIO のデカップリング	Decoupling for VIO
+VM の 0.1µF をピンのそばに	Put the 0.1µF for VM close to the pin
+# description
+VQFN-32 (RHB、5x5、0.5 mm ピッチ)	VQFN-32 (RHB, 5x5, 0.5 mm pitch)
+# companion
+VSS と GND の間に 100nF	100nF between VSS and GND
+Vcc に 0.1µF (応用回路は 10µF も)	0.1µF on Vcc (the application circuit also has 10µF)
+# description
+Vishay 1N4728A〜1N4761A のデータシートの表の値 (VZ {} V を {} mA、動抵抗 ZZT {} Ω typ・ZZK {} Ω を 1 mA) から作った等価モデル (2026-12-06 に確かめた)	Equivalent model made from the table values in the Vishay 1N4728A to 1N4761A datasheet (VZ {} V at {} mA, dynamic resistance ZZT {} Ω typ, ZZK {} Ω at 1 mA) (checked 2026-12-06)
+Vishay 1N4728A〜1N4761A のデータシートの表の値 (VZ {} V を {} mA、動抵抗 ZZT {} Ω typ・ZZK {} Ω を {} µA) から作った等価モデル (2026-12-06 に確かめた)	Equivalent model made from the table values in the Vishay 1N4728A to 1N4761A datasheet (VZ {} V at {} mA, dynamic resistance ZZT {} Ω typ, ZZK {} Ω at {} µA) (checked 2026-12-06)
+Vishay {} ヒューズ抵抗 (過負荷で焼き切れて開く、燃えない金属皮膜、リード線) ±5% {} W {} kΩ ±5%	Vishay {} fusible resistor (burns open on overload, non-flammable metal film, leaded) ±5% {} W {} kΩ ±5%
+Vishay {} ヒューズ抵抗 (過負荷で焼き切れて開く、燃えない金属皮膜、リード線) ±5% {} W {} mΩ ±5%	Vishay {} fusible resistor (burns open on overload, non-flammable metal film, leaded) ±5% {} W {} mΩ ±5%
+Vishay {} ヒューズ抵抗 (過負荷で焼き切れて開く、燃えない金属皮膜、リード線) ±5% {} W {} Ω ±5%	Vishay {} fusible resistor (burns open on overload, non-flammable metal film, leaded) ±5% {} W {} Ω ±5%
+Vishay {} 厚膜チップ抵抗 ±1% {} ({})	Vishay {} thick film chip resistor ±1% {} ({})
+Vishay {} 厚膜チップ抵抗 ±1% {} ({}) {} MΩ ±1%	Vishay {} thick film chip resistor ±1% {} ({}) {} MΩ ±1%
+Vishay {} 厚膜チップ抵抗 ±1% {} ({}) {} kΩ ±1%	Vishay {} thick film chip resistor ±1% {} ({}) {} kΩ ±1%
+Vishay {} 厚膜チップ抵抗 ±1% {} ({}) {} Ω ±1%	Vishay {} thick film chip resistor ±1% {} ({}) {} Ω ±1%
+# companion
+V− の電圧をためる	Stores the V− voltage
+# description
+WP を High にすると書き込みを禁止、使わなければ GND へ	Setting WP High disables writing; connect it to GND if unused
+Würth Elektronik WE-CMB XS 電源用コモンモードチョーク 10mH (リード付き、トロイダル)	Würth Elektronik WE-CMB XS common mode choke for power lines 10mH (leaded, toroidal)
+Würth Elektronik WE-CNSW 信号用コモンモードチョーク 1206 (3216)	Würth Elektronik WE-CNSW common mode choke for signal lines 1206 (3216)
+Würth Elektronik WE-LHMI 4020 パワーインダクタ (一体成形・シールド) 3.3 µH ±20 %	Würth Elektronik WE-LHMI 4020 power inductor (molded, shielded) 3.3 µH ±20 %
+X7R の大きい容量は、定格の電圧で容量が半分以下になることがあります	Large X7R values can lose more than half their capacitance at the rated voltage
+X5R・X7R などの大きい容量は、定格の電圧で容量が半分以下になることがあります	Large values in X5R, X7R and so on can lose more than half their capacitance at the rated voltage
+XC6206P332MR 低消費電流 CMOS LDO 3.3V 200mA (SOT-23, ピン1=GND 2=VOUT 3=VIN。マーキング 662K の定番)	XC6206P332MR low-quiescent-current CMOS LDO 3.3V 200mA (SOT-23, pin 1=GND 2=VOUT 3=VIN. The popular part marked 662K)
+XH と同じピッチの、低い (トップ入りで 6 mm) コネクタ	A low connector (6 mm for top entry) with the same pitch as XH
+XH より小さく、リチウムポリマー電池の線・小さな基板どうしのつなぎでよく使う	Smaller than XH, often used for lithium polymer battery leads and for connecting small boards
+YH ピンソケット 1 列 (2.54 mm)、{} 極 (3 A・250 V)	YH pin socket, 1 row (2.54 mm), {}-pin (3 A, 250 V)
+YH ピンソケット 2 列 (2.54 mm)、{}×2 極 (3 A・250 V)	YH pin socket, 2 rows (2.54 mm), {}×2-pin (3 A, 250 V)
+Yageo {} セメント抵抗 (横置き・リード線) ±5% {} W 1 MΩ ±5%	Yageo {} cement resistor (horizontal, leaded) ±5% {} W 1 MΩ ±5%
+Yageo {} セメント抵抗 (横置き・リード線) ±5% {} W {} kΩ ±5%	Yageo {} cement resistor (horizontal, leaded) ±5% {} W {} kΩ ±5%
+Yageo {} セメント抵抗 (横置き・リード線) ±5% {} W {} mΩ ±5%	Yageo {} cement resistor (horizontal, leaded) ±5% {} W {} mΩ ±5%
+Yageo {} セメント抵抗 (横置き・リード線) ±5% {} W {} Ω ±5%	Yageo {} cement resistor (horizontal, leaded) ±5% {} W {} Ω ±5%
+Yageo {} 厚膜チップ抵抗 車載品 ±1% {} ({})	Yageo {} thick film chip resistor, automotive ±1% {} ({})
+Yageo {} 厚膜チップ抵抗 車載品 ±1% {} ({}) {} MΩ ±1%	Yageo {} thick film chip resistor, automotive ±1% {} ({}) {} MΩ ±1%
+Yageo {} 厚膜チップ抵抗 車載品 ±1% {} ({}) {} kΩ ±1%	Yageo {} thick film chip resistor, automotive ±1% {} ({}) {} kΩ ±1%
+Yageo {} 厚膜チップ抵抗 車載品 ±1% {} ({}) {} Ω ±1%	Yageo {} thick film chip resistor, automotive ±1% {} ({}) {} Ω ±1%
+Yageo {} 薄膜チップ抵抗 精密 ±0.1% ±25 ppm/℃ {} ({}) {} MΩ ±0.1%	Yageo {} thin film chip resistor, precision ±0.1% ±25 ppm/°C {} ({}) {} MΩ ±0.1%
+Yageo {} 薄膜チップ抵抗 精密 ±0.1% ±25 ppm/℃ {} ({}) {} kΩ ±0.1%	Yageo {} thin film chip resistor, precision ±0.1% ±25 ppm/°C {} ({}) {} kΩ ±0.1%
+Yageo {} 薄膜チップ抵抗 精密 ±0.1% ±25 ppm/℃ {} ({}) {} Ω ±0.1%	Yageo {} thin film chip resistor, precision ±0.1% ±25 ppm/°C {} ({}) {} Ω ±0.1%
+Yageo {} 電流検出用の低抵抗 (厚膜) ±1% {} ({}) {} W {} mΩ ±1%	Yageo {} low-value resistor for current sensing (thick film) ±1% {} ({}) {} W {} mΩ ±1%
+a〜g と dp の 8 つの LED のカソードが COM (ピン 3 と 8、中でつながる) にまとまる	The cathodes of the 8 LEDs a to g and dp are joined at COM (pins 3 and 8, connected inside)
+fT 1.1 GHz で、FM ラジオ・ワイヤレスマイクの発振と増幅の定番	With an fT of 1.1 GHz, the standard choice for oscillators and amplifiers in FM radios and wireless microphones
+hFE が大きく雑音が小さい (NF 0.9 dB)	High hFE and low noise (NF 0.9 dB)
+tanδ {} 以下 (120 Hz・20 ℃)、許容リップル電流 {} mA rms (120 Hz・85 ℃)	tanδ {} or less (120 Hz, 20 °C), allowable ripple current {} mA rms (120 Hz, 85 °C)
+{} ({}×{} mm、{} mm ピッチ)	{} ({}×{} mm, {} mm pitch)
+{} A までは流れ続け、{} A 以上で切れる (高い抵抗になる)	Carries up to {} A continuously and trips (becomes a high resistance) at {} A or more
+{} LDO {} 1A (SOT-223, ピン1=GND 2=OUT 3=IN、タブはOUT)	{} LDO {} 1A (SOT-223, pin 1=GND 2=OUT 3=IN, the tab is OUT)
+{} LDO レギュレータ {} V 1 A (SOT-223、ピン1=GND 2=OUT 3=IN、タブは OUT)	{} LDO regulator {} V 1 A (SOT-223, pin 1=GND 2=OUT 3=IN, the tab is OUT)
+{} V までの線に: {} V を超えると降伏して、{} A のサージを {} V ほどに抑える	For lines up to {} V: above {} V it breaks down and clamps a {} A surge to about {} V
+{} V までの線をサージ・静電気から守る: {} V ({} mA) を超えると降伏して、{} A のサージを {} V に抑える	Protects lines up to {} V from surges and static electricity: above {} V ({} mA) it breaks down and clamps a {} A surge to {} V
+{} V までの線をサージ・静電気から守る: ふだんは {} mA 以下しか流れず、{} V (10 mA) を超えると降伏して、{} A のサージ (10/1000 µs) を {} V に抑える	Protects lines up to {} V from surges and static electricity: normally no more than {} mA flows; above {} V (10 mA) it breaks down and clamps a {} A surge (10/1000 µs) to {} V
+{} V までの線をサージ・静電気から守る: ふだんは {} µA 以下しか流れず、{} V ({} mA) を超えると降伏して、{} A のサージ (10/1000 µs) を {} V に抑える	Protects lines up to {} V from surges and static electricity: normally no more than {} µA flows; above {} V ({} mA) it breaks down and clamps a {} A surge (10/1000 µs) to {} V
+{} W ({} ℃まで。それより高い周囲温度では直線で下げ、{} ℃で 0)、この値で使える電圧 {} V (√(電力×抵抗値) と素子の最高電圧 {} V の小さいほう)、温度係数 ±{} ppm/K、使える温度 -55〜{} ℃	{} W (up to {} °C; above that ambient it is derated linearly to 0 at {} °C), usable voltage at this value {} V (the smaller of √(power × resistance) and the element's maximum voltage {} V), temperature coefficient ±{} ppm/K, operating temperature -55 to {} °C
+{} W ({} ℃まで。それより高い周囲温度では直線で下げ、{} ℃で 0)、この値で使える電圧 {} V (√(電力×抵抗値))、温度係数 ±{} ppm/K、使える温度 -{}〜{} ℃	{} W (up to {} °C; above that ambient it is derated linearly to 0 at {} °C), usable voltage at this value {} V (√(power × resistance)), temperature coefficient ±{} ppm/K, operating temperature -{} to {} °C
+{} mA までは流れ続け、{} A 以上で切れる (高い抵抗になる)	Carries up to {} mA continuously and trips (becomes a high resistance) at {} A or more

@@ -1,0 +1,1120 @@
+# limit
+部品ごとの違い (オフセット ±4.5 mV、電源電流 50 µA〜170 µA。データシートの min〜max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)	Part-to-part variation (offset ±4.5 mV, supply current 50 µA to 170 µA; datasheet min to max) is used only in tolerance and worst-case analyses (normal analyses use typ)
+部品ごとの違い (オフセット ±5 µV、バイアス電流 42.5 pA〜150 pA (入力ごと)、電源電流 840 µA〜910 µA。データシートの max、min が無いものは typ から) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)	Part-to-part variation (offset ±5 µV, bias current 42.5 pA to 150 pA (per input), supply current 840 µA to 910 µA; datasheet max, and from typ where there is no min) is used only in tolerance and worst-case analyses (normal analyses use typ)
+部品ごとの違い (オフセット ±{} mV、バイアス電流 {} nA〜{} nA (入力ごと)、電源電流 {} mA〜{} mA。データシートの max、min が無いものは typ から) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)	Part-to-part variation (offset ±{} mV, bias current {} nA to {} nA (per input), supply current {} mA to {} mA; datasheet max, and from typ where there is no min) is used only in tolerance and worst-case analyses (normal analyses use typ)
+部品ごとの違い (オフセット ±{} mV、電源電流 〜{} µA) は、ばらつき・最悪ケースの解析でだけ入ります	Part-to-part variation (offset ±{} mV, supply current up to {} µA) is used only in tolerance and worst-case analyses
+部品ごとの違い (基準電圧 {}〜{} V はデータシートの min と max、ADJ の電流 {}〜{} µA は typ〜max。min は無い) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)	Part-to-part differences (reference voltage {} to {} V from the datasheet min and max, ADJ current {} to {} µA from typ to max; there is no min) appear only in variation and worst-case analyses (normal analyses use typ)
+部品の「接点の動き (過渡解析)」で、切り替える時刻とばたつく回数を入れると、過渡解析で跳ねます	Enter the switching time and the number of bounces in the part's "Contact motion (transient analysis)", and the contact bounces in transient analysis
+部品の「接点の動き (過渡解析)」で、押す・離す時刻とばたつく回数を入れると、過渡解析で跳ねます	Enter the press and release times and the number of bounces in the part's "Contact motion (transient analysis)", and the contact bounces in transient analysis
+部品は口のすぐそばに置き、GND を短く太くつなぎます	Place the part right next to the connector, and make the GND connection short and wide
+長い時間 (数時間) を過渡解析で見るときは、時間刻みを大きくしてください	To look at a long time (several hours) in transient analysis, use a larger time step
+長い時間 (時間〜日単位) を過渡解析で見るときは、時間刻みを大きくしてください	To look at a long time (hours to days) in transient analysis, use a larger time step
+閉じた接点は 50 mΩ (接触抵抗の最大)、開いた接点は 1000 MΩ (絶縁抵抗の最小)	A closed contact is 50 mΩ (maximum contact resistance) and an open contact is 1000 MΩ (minimum insulation resistance)
+降伏: V(BR) の最小 40 V (IR = 1 mA)	Breakdown: minimum V(BR) 40 V (IR = 1 mA)
+降伏: V(BR) の最小 {} V (IR = {} µA)	Breakdown: minimum V(BR) {} V (IR = {} µA)
+降伏: 表の V(BR) の min {} V (IR = 100 µA)	Breakdown: table min V(BR) {} V (IR = 100 µA)
+降伏: 表の V(BR)R の min 30 V (IR = 10 µA)	Breakdown: table min V(BR)R 30 V (IR = 10 µA)
+降伏: 逆電圧の最大 {} V での漏れが表の最大 ({} µA) になる所に置いた (V(BR) の最小も {} V)	Breakdown: placed where the leakage at the maximum reverse voltage {} V equals the table maximum ({} µA) (the minimum V(BR) is also {} V)
+降伏: 降伏はデータシートに無いので、定格の 1000 V の 1.1 倍に仮に置いた (電流は表の IR の最大 10 µA)	Breakdown: breakdown is not in the datasheet, so it is provisionally placed at 1.1 times the 1000 V rating (its current is the table's maximum IR, 10 µA)
+降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM {} V に置いた (電流は表の IR の最大 {} mA。実物は、ふつうこれより高い電圧で降伏します)	Breakdown: breakdown is not in the datasheet, so it is placed at the maximum repetitive reverse voltage VRRM {} V (its current is the table's maximum IR, {} mA; a real part usually breaks down at a higher voltage)
+降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM {} V に置いた (電流は表の IR の最大 {} µA)	Breakdown: breakdown is not in the datasheet, so it is placed at the maximum repetitive reverse voltage VRRM {} V (its current is the table's maximum IR, {} µA)
+降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM {} V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)	Breakdown: breakdown is not in the datasheet, so it is placed at the maximum repetitive reverse voltage VRRM {} V (its current is the table's maximum IR; a real part usually breaks down at a higher voltage)
+降伏: 降伏はデータシートに無いので、逆電圧の最大 VR 30 V に置いた (電流 10 µA。表の IR は 25 V で max 2 µA)	Breakdown: breakdown is not in the datasheet, so it is placed at the maximum reverse voltage VR 30 V (current 10 µA; the table's IR is max 2 µA at 25 V)
+降伏: 降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 {} µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)	Breakdown: breakdown is not in the datasheet, so it is placed at the absolute maximum reverse voltage 5 V (its current is the table's maximum IR, {} µA; a real LED is easily damaged by reverse voltage, so do not exceed 5 V)
+降伏: 降伏はデータシートに無いので、非繰り返しの最大逆電圧 VRSM {} V に置いた (電流は表の IR の最大 10 µA)	Breakdown: breakdown is not in the datasheet, so it is placed at the maximum non-repetitive reverse voltage VRSM {} V (its current is the table's maximum IR, 10 µA)
+降伏: 降伏はデータシートに無いので、非繰り返しの最大逆電圧 VRSM {} V に置いた (電流は表の IR の最大 {} mA)	Breakdown: breakdown is not in the datasheet, so it is placed at the maximum non-repetitive reverse voltage VRSM {} V (its current is the table's maximum IR, {} mA)
+降伏: 降伏は繰り返しの最大逆電圧 {} V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)	Breakdown: breakdown is placed at the maximum repetitive reverse voltage {} V (its current is the table's maximum IR; a real part usually breaks down at a higher voltage)
+降圧のスイッチングは「LX の平均の電圧」に置き換えた平均化モデルです	This is an averaged model: the buck switching is replaced with "the average voltage of LX"
+電圧が変わっても動きません	It does not change when the voltage changes
+電圧と周波数は部品の中に固定されています (相電圧 10Vrms・50Hz)	The voltage and frequency are fixed inside the part (phase voltage 10Vrms, 50Hz)
+電圧と電流は DTC114E と向きが逆 (GND のピンが一番高い電圧)	Voltages and currents are in the opposite direction to the DTC114E (the GND pin is at the highest voltage)
+電圧・温度で変わります (最大 13 Ω、85℃ で 15.5 Ω)	It changes with voltage and temperature (max 13 Ω, 15.5 Ω at 85°C)
+電圧・温度・電源電圧で変わります (最大 4 Ω、85℃ で 4.9 Ω)	It changes with voltage, temperature and supply voltage (max 4 Ω, 4.9 Ω at 85°C)
+電圧源をつなぎ、その電圧で明るさ [lx] (1V = 100 lx)を与えます	Connect a voltage source; its voltage sets the brightness [lx] (1V = 100 lx)
+電圧源をつなぎ、その電圧で磁束密度 [G] (1V = 100G, 正負あり。極性で出力が上下)を与えます	Connect a voltage source; its voltage sets the magnetic flux density [G] (1V = 100G, positive or negative; the polarity moves the output up or down)
+電気と機械を1つの回路にした、理想化したモデルです	This is an idealized model that puts the electrical and mechanical sides into one circuit
+電池の中身は、残量を蓄える巨大なコンデンサと、残量で決まる電圧のBソース、内部抵抗の組み合わせです	Inside, the battery is a huge capacitor that stores the remaining charge, a B source whose voltage is set by the remaining charge, and an internal resistance
+電池の中身は、残量を蓄える巨大なコンデンサと、残量で電圧が決まる電圧源、内部抵抗の組み合わせです	Inside, the battery is a huge capacitor that stores the remaining charge, a voltage source whose voltage is set by the remaining charge, and an internal resistance
+電流 I = 1mA × (V ÷ 22V)^11.7 の、1 本の式で表した簡単なモデルです	This is a simple model with a single equation, current I = 1mA × (V ÷ 22V)^11.7
+電流が大きいと起こる磁気飽和 (インダクタンスの低下) は扱いません	Magnetic saturation at high current (inductance drop) is not modeled
+電流と鳴り始める電圧は、品番で大きく違います (5V で 20〜40mA ほど)	The current and the voltage where it starts to sound differ greatly by part number (about 20 to 40mA at 5V)
+電流によるコアの飽和 (定格電流 {} mA)は入っていません	Core saturation from the current (rated current {} mA) is not included
+電流の制限・温度・起動の時間は入っていません	The current limit, temperature and startup time are not included
+電流の式 ({} ÷ R) は代表値です	The current equation ({} ÷ R) is a typical value
+電流の指令は表の 9 A/V、スロープ補償 1 周期 0.5 A は表に無いので仮の値です	The current command is 9 A/V from the table; the slope compensation of 0.5 A per period is not in the table, so it is an assumed value
+電流は止まっているときの約 8 mA だけで、回っているときの数百 mA (電源の電圧が下がってマイコンがリセットする、よくある失敗) は扱いません	The current is only the approx. 8 mA drawn at standstill; the several hundred mA drawn while moving (which pulls the supply voltage down and resets the microcontroller, a common failure) is not modeled
+電流を切る (電圧を外す) と冷えて、元の {} Ω に戻ります	When the current is cut (voltage removed), it cools down and returns to the original {} Ω
+電流を流しすぎると実物は測定値がずれます	With too much current, the reading of a real part shifts
+電流制限は、表の「ピーク電流 2.2 A」と「入力 35 V の短絡電流 0.2 A」を、入出力の差 10 V と 35 V (短絡は出力 0 V) で直線につないだ	The current limit joins the table's "peak current 2.2 A" and "short-circuit current 0.2 A at 35 V input" with a straight line between input-output differences of 10 V and 35 V (the short circuit is at 0 V output)
+電流制限は、表の「ピーク電流 2.2 A」と「入力 35 V の短絡電流 0.6 A」を、入出力の差 10 V と 35 V で直線につないだ (図の曲線は直線ではない)	The current limit joins the table's "peak current 2.2 A" and "short-circuit current 0.6 A at 35 V input" with a straight line between input-output differences of 10 V and 35 V (the curve in the figure is not straight)
+電流制限は図 3 (25 °C) の 2.1 A (入出力の差 9 V) と 0.3 A (30 V) を直線でつないだ	The current limit joins 2.1 A (input-output difference 9 V) and 0.3 A (30 V) from Fig. 3 (25 °C) with a straight line
+電流制限は図 (2) の VIN = 3.3〜6 V の曲線 (差 1.2 V で約 450 mA、出力が下がるほど減り、短絡で約 100 mA。表の ISHORT typ 100 mA と合う)	The current limit is the VIN = 3.3 to 6 V curve of figure (2) (about 450 mA at a difference of 1.2 V, falling as the output drops, and about 100 mA when shorted; this agrees with the table's ISHORT typ 100 mA)
+電流制限は表の 2.2 A (差 15 V 以下) と 0.4 A (差 40 V) を直線につないだ	The current limit joins the table's 2.2 A (difference 15 V or less) and 0.4 A (difference 40 V) with a straight line
+電流制限は表のピーク出力電流 290 mA (代表、VI − VO ≤ 35 V) を、差によらず一定にした	The current limit is the table's peak output current 290 mA (typ, VI − VO ≤ 35 V), kept constant whatever the difference
+電流制限は表のピーク電流 2.2 A (差 15 V 以下) と 0.4 A (差 40 V) を直線でつないだ	The current limit joins the table's peak current 2.2 A (difference 15 V or less) and 0.4 A (difference 40 V) with a straight line
+電源が 10V なら約 1/2.5 (260/210ns) と速くなりますが、ここでは電源によらず一定です	With a 10V supply it is faster, at about 1/2.5 of the delay (260/210ns), but here it is constant whatever the supply
+電源が高いほど小さくなりますが、ここでは一定です	It gets smaller as the supply gets higher, but here it is constant
+電源の GND と VCC を基準に動き、入力のしきい値は電源電圧の半分、出力は電源電圧まで振れ、約 60Ω の抵抗を通してつながります	It works relative to the supply's GND and VCC; the input threshold is half the supply voltage, and the output swings to the supply voltage through a resistance of about 60Ω
+電源の電流 (レセシブ {} mA、ドミナント {} mA)	Supply current (recessive {} mA, dominant {} mA)
+電源の電流と、駆動するトランジスタの選び方を確かめるためのモデルです	This model is for checking the supply current and the choice of the driving transistor
+電源の電流は 12 Mbps で通信中の typ (各側 6 mA)	The supply current is the typ value while communicating at 12 Mbps (6 mA per side)
+電源の電流は、ハイスピードで待ち (idle) の typ (各側 48 mA)	The supply current is the typ value while waiting (idle) at high speed (48 mA per side)
+電源を入れたら、MR を一度 High にして、Q0 から数え始めるようにしてください (電源に 0.1µF、GND に 100kΩ をつなぐと、電源投入時に MR が一瞬 High になります)	After power-on, take MR High once so that counting starts from Q0 (with 0.1µF to the supply and 100kΩ to GND, MR goes High for a moment at power-on)
+電源を入れた瞬間 (DC の動作点) は冷えているものとし、熱は時刻 0 から溜まります	At the moment of power-on (the DC operating point) it is taken as cold, and heat builds up from time 0
+電源を切ってまた入れても、プログラムは最初からやり直しません (止まっていた所から続きます)	Turning the power off and on again does not restart the program from the beginning (it continues from where it stopped)
+電荷注入 (0.23 pC)、容量 (約 6 pF)、切り替え時間 (約 300 ns) は扱いません	Charge injection (0.23 pC), capacitance (about 6 pF) and switching time (about 300 ns) are not modeled
+電荷注入、容量、切り替え時間は扱いません	Charge injection, capacitance and switching time are not modeled
+順方向: Forward Current vs. Forward Voltage の図 (Ta = 25 °C) を読んだ {} 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read from the Forward Current vs. Forward Voltage graph (Ta = 25 °C) ({} points) (the same calculation as for diodes in the Create part form)
+順方向: Vishay の図 2 (順方向の代表特性) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read at 25 °C from Vishay's Fig. 2 (typical forward characteristics) (9 points) (the same calculation as for diodes in the Create part form)
+順方向: 図 2 (1 素子の順方向の代表特性、25 °C、パルス) を読んだ 10 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read from Fig. 2 (typical forward characteristics of 1 element, 25 °C, pulsed) (10 points) (the same calculation as for diodes in the Create part form)
+順方向: 図 1 (B520C〜B540C の順方向の代表特性) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read at 25 °C from Fig. 1 (typical forward characteristics of B520C to B540C) (6 points) (the same calculation as for diodes in the Create part form)
+順方向: 図 4 (B550C・B560C の順方向の代表特性) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read at 25 °C from Fig. 4 (typical forward characteristics of B550C and B560C) (6 points) (the same calculation as for diodes in the Create part form)
+順方向: 図 2 (VF と IF) の 25 °C を読んだ 5 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read at 25 °C from Fig. 2 (VF and IF) (5 points) (the same calculation as for diodes in the Create part form)
+順方向: 図 1 (VF と Tj の代表特性) の 25 °C を読んだ 4 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read at 25 °C from Fig. 1 (typical characteristics of VF and Tj) (4 points) (the same calculation as for diodes in the Create part form)
+順方向: 図 2 (順方向の代表特性、25 °C) の US1A〜US1D の曲線 (1 A で 1.10 V。表の最大 1.0 V より高いが、図に合わせた) を読んだ 5 点に合わせました	Forward: fitted to the points read from the US1A to US1D curve in Fig. 2 (typical forward characteristics, 25 °C) (1.10 V at 1 A; higher than the table maximum 1.0 V, but the figure was followed) (5 points)
+順方向: 図 2 (順方向の代表特性、25 °C) の US1G の曲線 を読んだ 5 点に合わせました	Forward: fitted to the points read from the US1G curve in Fig. 2 (typical forward characteristics, 25 °C) (5 points)
+順方向: 図 2 (順方向の代表特性、25 °C) の US1J〜US1M の曲線 を読んだ 5 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read from the US1J to US1M curve in Fig. 2 (typical forward characteristics, 25 °C) (5 points) (the same calculation as for diodes in the Create part form)
+順方向: 図 2 (順方向の代表特性、25 °C) を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read from Fig. 2 (typical forward characteristics, 25 °C) (6 points) (the same calculation as for diodes in the Create part form)
+順方向: 図 2 (順方向の代表特性、25 °C) を読んだ 6 点に合わせました	Forward: fitted to the points read from Fig. 2 (typical forward characteristics, 25 °C) (6 points)
+順方向: 図 2 (順方向の代表特性。BAT42 と BAT43 で共通) の 25 °C、0.1〜50 mA (それより上は曲線が折れ曲がるので使わない。モデルは 100 mA で 0.71 V (図 0.69 V)、200 mA で 1.10 V で、図の 0.83 V・表の max 1.0 V より大きい) を読んだ 8 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read at 25 °C, 0.1 to 50 mA, from Fig. 2 (typical forward characteristics, shared by BAT42 and BAT43) (above that the curve bends, so it is not used; the model gives 0.71 V at 100 mA (figure 0.69 V) and 1.10 V at 200 mA, more than the figure's 0.83 V and the table max 1.0 V) (8 points) (the same calculation as for diodes in the Create part form)
+順方向: 図 4 (順方向の代表特性。FR101〜FR107-STR で共通) の 25 °C、定格の 2 倍の 2 A まで を読んだ 7 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read at 25 °C from Fig. 4 (typical forward characteristics, shared by FR101 to FR107-STR), up to 2 A, twice the rating (7 points) (the same calculation as for diodes in the Create part form)
+順方向: 図 3 (順方向の代表特性。UF4001〜UF4004) の 25 °C を読んだ 7 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read at 25 °C from Fig. 3 (typical forward characteristics, UF4001 to UF4004) (7 points) (the same calculation as for diodes in the Create part form)
+順方向: 図 4 (順方向の代表特性。UF4005〜UF4007) の 25 °C を読んだ 8 点に合わせました	Forward: fitted to the points read at 25 °C from Fig. 4 (typical forward characteristics, UF4005 to UF4007) (8 points)
+順方向: 図 3 (順方向の代表特性。{}〜{} の実線) の 25 °C を読んだ {} 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read at 25 °C from Fig. 3 (typical forward characteristics, solid line for {} to {}) ({} points) (the same calculation as for diodes in the Create part form)
+順方向: 図 3 (順方向の代表特性。{}・{} の破線) の 25 °C を読んだ {} 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read at 25 °C from Fig. 3 (typical forward characteristics, dashed line for {} and {}) ({} points) (the same calculation as for diodes in the Create part form)
+順方向: 図 1 (順方向電圧) の 25 °C を読んだ 6 点に合わせました	Forward: fitted to the points read at 25 °C from Fig. 1 (forward voltage) (6 points)
+順方向: 図 2 (順方向電圧と周囲の温度) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read at 25 °C from Fig. 2 (forward voltage and ambient temperature) (6 points) (the same calculation as for diodes in the Create part form)
+順方向: 図 1 (順方向電圧の代表特性) の 25 °C を読んだ 7 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read at 25 °C from Fig. 1 (typical forward voltage) (7 points) (the same calculation as for diodes in the Create part form)
+順方向: 図 7 (順方向電圧の代表特性。1N5817〜1N5819 で共通) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read at 25 °C from Fig. 7 (typical forward voltage, shared by 1N5817 to 1N5819) (9 points) (the same calculation as for diodes in the Create part form)
+順方向: 図 2 の 25 °C の typ の曲線 (2) を 0.75〜1.1 V で 8 点読み、IS を 3 pA に止めて N = 1.495・RS = 0.58 Ω を当てはめた (曲線との差 14 mV rms、最大 19 mV)	Forward: 8 points were read at 0.75 to 1.1 V from the 25 °C typ curve (2) in Fig. 2, and N = 1.495 and RS = 0.58 Ω were fitted with IS held at 3 pA (difference from the curve 14 mV rms, max 19 mV)
+順方向: 図 {} (1 素子の順方向の代表特性) の 25 °C を読んだ {} 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read at 25 °C from Fig. {} (typical forward characteristics of 1 element) ({} points) (the same calculation as for diodes in the Create part form)
+順方向: 図 {} (順方向の代表特性) の 25 °C を読んだ {} 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read at 25 °C from Fig. {} (typical forward characteristics) ({} points) (the same calculation as for diodes in the Create part form)
+順方向: 図 {} (順方向電圧) の 25 °C を読んだ {} 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read at 25 °C from Fig. {} (forward voltage) ({} points) (the same calculation as for diodes in the Create part form)
+順方向: 表の VF の typ (0.1・1・10・30・100 mA、25 °C) を読んだ 5 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)	Forward: IS, N and RS were fitted to the points read from the table's typ VF (0.1, 1, 10, 30 and 100 mA, 25 °C) (5 points) (the same calculation as for diodes in the Create part form)
+順方向電圧は、1 °C あたり約 {}〜{} mV 下がります	The forward voltage drops by about {} to {} mV per 1 °C
+飽和: 表の VCE(sat) {} V に、逆方向の電流増幅率 BR を合わせました	Saturation: the reverse current gain BR was fitted to the table's VCE(sat) {} V
+飽和電圧: 図 5-1 (入力電流 250・350・500 µA での VCE(sat)) の飽和している所 (1.6 V 未満) で、モデルはデータシートより -0.03〜+0.16 V です	Saturation voltage: in the saturated part (below 1.6 V) of Fig. 5-1 (VCE(sat) at input currents of 250, 350 and 500 µA), the model is -0.03 to +0.16 V from the datasheet
+駆動の Q1 は同じ作りで 10 分の 1 の大きさと仮定しました (データシートに無い)	The driver Q1 was assumed to have the same structure at 1/10 of the size (not in the datasheet)
+高い周波数 (数百 MHz 以上) では実物と違います	At high frequencies (several hundred MHz and above) it differs from the real part
+高い周波数でのモードの変換 (ディファレンシャルからコモンへ) も再現しません	Mode conversion at high frequencies (differential to common) is not reproduced either
+鳴っているときの平均の電流 (5V で約 30mA) を、167Ω の抵抗で表しています	The average current while sounding (about 30mA at 5V) is represented by a 167Ω resistor
+# rating value
+1.5 A (代表)、1.0 A (最小)	1.5 A (typ), 1.0 A (min)
+0.8 A (広い銅箔)、0.5 A (小さいパッド)	0.8 A (large copper area), 0.5 A (small pads)
+1.1 GHz (代表)	1.1 GHz (typ)
+# rating condition
+60 Hz の半波 1 回	One 60 Hz half cycle
+50 Hz、5 mA、2 秒	50 Hz, 5 mA, 2 seconds
+10 Hz〜100 kHz	10 Hz to 100 kHz
+100 Hz〜1 kHz、100 mA	100 Hz to 1 kHz, 100 mA
+100 MHz、±25 %	100 MHz, ±25 %
+100 MHz、標準	100 MHz, standard
+# rating value
+12 Mbps (フル) か 1.5 Mbps (ロー)、ピンで固定	12 Mbps (full) or 1.5 Mbps (low), fixed by a pin
+0.7 V (代表)、0.5〜0.9 V	0.7 V (typ), 0.5 to 0.9 V
+565 V peak (交流の両極)、846 V peak (強化絶縁)	565 V peak (bipolar AC), 846 V peak (reinforced insulation)
+565 V peak (交流の両極)、849 V peak (直流・基本絶縁)	565 V peak (bipolar AC), 849 V peak (DC, basic insulation)
+650 V rms (基本)・600 V rms (強化)、1057 V dc (基本)	650 V rms (basic), 600 V rms (reinforced), 1057 V dc (basic)
+650 V rms (基本)・600 V rms (強化)、1660 V dc (基本)・830 V dc (強化)	650 V rms (basic), 600 V rms (reinforced), 1660 V dc (basic), 830 V dc (reinforced)
+# rating condition
+48 V × 5 A (USB PD の最大)	48 V × 5 A (USB PD maximum)
+0 V、1 MHz	0 V, 1 MHz
+# rating value
+1.5 V・1.2 V (代表)	1.5 V, 1.2 V (typ)
+200 W (10/1000 µs)、1000 W (8/20 µs)	200 W (10/1000 µs), 1000 W (8/20 µs)
+# rating condition
+0.5 W になる電圧と 300 V の小さいほう	The smaller of 300 V and the voltage that gives 0.5 W
+10 kHz、0.1 mA	10 kHz, 0.1 mA
+# rating value
+32.768 kHz、負荷容量 8 pF	32.768 kHz, load capacitance 8 pF
+250 kbps (代表)	250 kbps (typ)
+5 kΩ (代表)	5 kΩ (typ)
+# rating condition
+5.1 kΩ で 5 V に引き上げ	Pulled up to 5 V with 5.1 kΩ
+# rating value
+100 kΩ で VSYS に	To VSYS through 100 kΩ
+5 mA (レセシブ)・50 mA (ドミナント)	5 mA (recessive), 50 mA (dominant)
+21 mA (ロー・フル)・48 mA (ハイ) の代表、待機 1.7 mA (上流)	21 mA (low / full speed), 48 mA (high speed) typ, standby 1.7 mA (upstream)
+10 mA (代表)、待機 370 µA	10 mA (typ), standby 370 µA
+6 mA (代表)・8 mA (最大) ずつ	6 mA (typ), 8 mA (max) each
+40 mA (絶対最大)	40 mA (absolute maximum)
+42 mA (送信、代表)・26 mA (受信だけ)	42 mA (transmitting, typ), 26 mA (receive only)
+300 mA 以下を推奨	300 mA or less recommended
+750 mV・650 mV (代表)	750 mV, 650 mV (typ)
+# rating condition
+25 mm 角の銅箔、周囲 25 ℃ (リード 75 ℃ なら 500 mW)	25 mm square copper area, ambient 25 °C (500 mW with the leads at 75 °C)
+# rating value
+8.0 mm・7.7 mm 以上 (RI-16 は沿面 8.3 mm)	8.0 mm, 7.7 mm or more (RI-16: creepage 8.3 mm)
+# rating condition
+20 ms ごと	Every 20 ms
+220 mΩ〜1 Ω の溶断特性の図から (当てはめ)	From the fusing characteristic graph for 220 mΩ to 1 Ω (fitted)
+# rating value
+2.5 nV/℃ (代表)・15 nV/℃ (最大)	2.5 nV/°C (typ), 15 nV/°C (max)
+5.8 nV/√Hz (代表)	5.8 nV/√Hz (typ)
+22 pF (代表)、30 pF (最大)	22 pF (typ), 30 pF (max)
+# rating condition
+125 °C で 0 W	0 W at 125 °C
+# rating value
+55 µA (代表)、停止中 0.01 µA	55 µA (typ), 0.01 µA when shut down
+10 µA、パワーダウン 1 µA	10 µA, power-down 1 µA
+0.7 µV (代表)・5 µV (最大)	0.7 µV (typ), 5 µV (max)
+1.8 µs (代表)	1.8 µs (typ)
+1.3 µs (代表)、2 µs (最大)	1.3 µs (typ), 2 µs (max)
+15 µs (立ち上がり・立ち下がり)	15 µs (rise and fall)
+51 × 21 mm・厚さ 1 mm	51 × 21 mm, 1 mm thick
+32768 × 8 ビット (ページ 64 バイト)	32768 × 8 bits (64-byte pages)
+# rating condition
+1 Ω〜15 Ω の溶断特性の図から (当てはめ)	From the fusing characteristic graph for 1 Ω to 15 Ω (fitted)
+25 ℃ (型番の F)	25 °C (the F in the part number)
+25 ℃、10 mA	25 °C, 10 mA
+23 ℃、30 分で切れない	23 °C, does not trip in 30 minutes
+20 ℃、1 巻線	20 °C, 1 winding
+25 ℃、IO = 40 mA	25 °C, IO = 40 mA
+# rating value
+100 万回	1 million times
+20 倍 (26dB)、ピン 1・8 の間に 10µF で 200 倍 (46dB)	20x (26dB), 200x (46dB) with 10µF between pins 1 and 8
+# rating condition
+2 倍の電流で数百 ms〜数 s	Several hundred ms to several s at 2 times the current
+4 回路動作	4 circuits operating
+1 巻線	1 winding
+1 本あたり	Per pin
+1 素子、接合部からリードまで	1 element, junction to lead
+# rating value
+100% (最小)	100% (min)
+# rating condition
+8/20 µs の 8 A (5 A では 36 V)	8 A, 8/20 µs (36 V at 5 A)
+8/20 µs の 17 A (1 A では +19 V・−11 V)	17 A, 8/20 µs (+19 V / −11 V at 1 A)
+8/20 µs の {} A (1 A では最大 {} V)	{} A, 8/20 µs (max {} V at 1 A)
+# rating value
+1.2A (1 ch、平均)、ピーク 2A (20ms・デューティ 20% 以下)・3.2A (10ms 単発)	1.2A (1 ch, average), peak 2A (20ms, duty 20% or less) / 3.2A (single 10ms pulse)
+1.5A (1 ブリッジ、実効)、ピーク 2A	1.5A (1 bridge, RMS), peak 2A
+2A (1 ブリッジ、直流)、ピーク 3A	2A (1 bridge, DC), peak 3A
+4A (DC)・6A (パルス)	4A (DC), 6A (pulse)
+5A (パルス 20A)	5A (pulse 20A)
+1.5A (ピーク、最大定格)	1.5A (peak, maximum rating)
+3.3A (代表) で止めて 1.35ms 後に戻る	Stops at 3.3A (typ) and recovers after 1.35ms
+4.7A (代表)、4.0A (最小)	4.7A (typ), 4.0A (min)
+# rating condition
+60Hz の半波 1 回	One 60Hz half cycle
+# rating value
+3K/W (全波)	3K/W (full wave)
+6V (最大定格)	6V (maximum rating)
+0.1V (標準)、0.25V (最大)	0.1V (standard), 0.25V (max)
+# rating condition
+3V、軸を止めたとき	3V, with the shaft held still
+# rating value
+2W (1 回路)・4W (4 回路の合計)	2W (1 circuit), 4W (total of 4 circuits)
+20W (Tc=25°C)、外気だけでは θ 125°C/W	20W (Tc=25°C); θ 125°C/W in free air only
+25W (ケース 75 °C)	25W (case 75 °C)
+10kHz (OSC 開放。ポンプは 5kHz)	10kHz (OSC open; the pump runs at 5kHz)
+100kHz まで (CT 1nF で 33kHz)	Up to 100kHz (33kHz with CT 1nF)
+100kHz〜1.5MHz (FREQ の抵抗で。100kΩ で 900kHz)	100kHz to 1.5MHz (set by the FREQ resistor; 900kHz with 100kΩ)
+10kΩ (7〜13kΩ)	10kΩ (7 to 13kΩ)
+50mA (中のトランジスタは 100mA)	50mA (the internal transistor: 100mA)
+1.28mA (代表、新しいチップ)	1.28mA (typ, new chip)
+600mA (連続)・1.2A (100 µs 以下)	600mA (continuous), 1.2A (100 µs or less)
+60mA (連続、最大定格)	60mA (continuous, maximum rating)
+325mW (6V・8Ω・ひずみ 10%)	325mW (6V, 8Ω, distortion 10%)
+350mW (25°C から 2.8mW/°C で下げる)	350mW (derated by 2.8mW/°C above 25°C)
+500mW (D タイプ)	500mW (D type)
+50°C から 5.5mW/°C で下げる	Derated by 5.5mW/°C above 50°C
+170µA (5V・無負荷、最大 500µA)	170µA (5V, no load, max 500µA)
+3.5µA (代表)、7µA (最大)	3.5µA (typ), 7µA (max)
+# rating condition
+100µs、120pps	100µs, 120pps
+# rating value
+10µs・9µs (代表)	10µs, 9µs (typ)
+55Ω (5V・20mA、最大 100Ω)	55Ω (5V, 20mA, max 100Ω)
+# rating condition
+0〜100 %RH	0 to 100 %RH
+# rating value
+180〜460 (B ランク)	180 to 460 (B rank)
+85〜300 (C・D などの段で選り分け)	85 to 300 (sorted into ranks such as C and D)
+200〜400 (GR)	200 to 400 (GR)
+300〜600 (K ランク)	300 to 600 (K rank)
+110〜800 (ランクで違う)	110 to 800 (depends on the rank)
+100〜630 (ランクで違う。-25 は 160〜400、-40 は 250〜630)	100 to 630 (depends on the rank; -25 is 160 to 400, -40 is 250 to 630)
+120〜800 (ランクで違う。B は 180〜460)	120 to 800 (depends on the rank; B is 180 to 460)
+# rating condition
+0〜0.8 A	0 to 0.8 A
+# rating value
+2〜4 V (typ {} V)	2 to 4 V (typ {} V)
+1.5〜3 V (ドミナント)	1.5 to 3 V (dominant)
+4.5〜55 V (単電源)	4.5 to 55 V (single supply)
+1.8〜5.5 V (時計だけなら 1.0 V から)	1.8 to 5.5 V (from 1.0 V for the clock only)
+3.0〜5.5 V、VDD1・VDD2 は 3.0〜3.6 V (最大定格 6.5 V)	3.0 to 5.5 V; VDD1 and VDD2 3.0 to 3.6 V (maximum rating 6.5 V)
+544〜2400 µs で 0〜180°	0 to 180° for 544 to 2400 µs
+0.03〜0.12 Ω	0.03 to 0.12 Ω
+# rating condition
+0〜90 ℃	0 to 90 °C
+# rating value
+50〜600%	50 to 600%
+100〜600% (GB ランク)	100 to 600% (GB rank)
+1.5〜10V (3.5V 以下は LV を GND に)	1.5 to 10V (at 3.5V or less, connect LV to GND)
+3〜32V (単電源)	3 to 32V (single supply)
+3〜26V (単電源)、±1.5〜±13V	3 to 26V (single supply), ±1.5 to ±13V
+3〜24V DC・1〜50mA	3 to 24V DC, 1 to 50mA
+0〜+25 ppm/K	0 to +25 ppm/K
+0〜−{} ppm/K	0 to −{} ppm/K
+480・12・1.5 Mbps を自動で	480, 12 or 1.5 Mbps, automatic
+2.5・4・5・11mA (代表)、10・10・10・25mA (最大)	2.5, 4, 5, 11mA (typ); 10, 10, 10, 25mA (max)
+# rating condition
++15 / −40 %、−55〜150 ℃	+15 / −40 %, −55 to 150 °C
+# rating value
++13.3 V・−7.5 V (最小)	+13.3 V, −7.5 V (min)
++350〜−450 ppm/K	+350 to −450 ppm/K
+# rating condition
+-40〜85 °C	-40 to 85 °C
+# rating value
+-0.2〜26V	-0.2 to 26V
+-40〜125℃	-40 to 125°C
+-55〜+125 °C (ハイスピードで LDO を使うと上限が下がる: 片側 110 °C・両側 100 °C)	-55 to +125 °C (lower upper limit when the LDO is used at high speed: 110 °C on one side, 100 °C on both sides)
+-3.5〜-2.5 mV/℃	-3.5 to -2.5 mV/°C
+-2〜-4V	-2 to -4V
+-{} 〜 +85 ℃	-{} to +85 °C
+-{}〜+{} °C	-{} to +{} °C
+-{}〜+{} ℃	-{} to +{} °C
+-{}〜{} mV/℃	-{} to {} mV/°C
+-{}〜{} ℃	-{} to {} °C
+# rating condition
+A5・B5 のピンごと	Each of pins A5 and B5
+ADC の電流で約 30 mV ずれる	Shifts by about 30 mV because of the ADC current
+ADC_VREF は 3.3 V から 200 Ω と 2.2 µF	ADC_VREF comes from 3.3 V through 200 Ω and 2.2 µF
+# source
+ADI ADG2712 データシート Rev. 0 の 5 V 単電源・25 °C の典型値	Typical values at 5 V single supply, 25 °C, from the ADI ADG2712 datasheet Rev. 0
+ADI ADP7102 データシート Rev. E の表 1 (SPECIFICATIONS)	ADI ADP7102 datasheet Rev. E, Table 1 (SPECIFICATIONS)
+ADI ADP7118 データシート Rev. H の表 1 (SPECIFICATIONS)	ADI ADP7118 datasheet Rev. H, Table 1 (SPECIFICATIONS)
+ADI ADP7142 データシート Rev. K の表 1 (SPECIFICATIONS)	ADI ADP7142 datasheet Rev. K, Table 1 (SPECIFICATIONS)
+ADI ADP7104 データシート Rev. L の表 1 (SPECIFICATIONS)	ADI ADP7104 datasheet Rev. L, Table 1 (SPECIFICATIONS)
+ADI ADR4520/4525/4530/4533/4540/4550 データシート Rev. 0、表 4 (ADR4525)	ADI ADR4520/4525/4530/4533/4540/4550 datasheet Rev. 0, Table 4 (ADR4525)
+ADI ADuM3160 のデータシート Rev. Aの表 (電気的特性・パッケージの特性・ピン表) の typ	typ values from the tables of the ADI ADuM3160 datasheet Rev. A (electrical characteristics, package characteristics, pin table)
+ADI ADuM4160 のデータシート Rev. Dの表 (電気的特性・パッケージの特性・ピン表) の typ	typ values from the tables of the ADI ADuM4160 datasheet Rev. D (electrical characteristics, package characteristics, pin table)
+ADI LT3045 データシート Rev. D の電気的特性 (TA = 25 °C、VIN = 2 V、ILOAD = 1 mA、VOUT = 1.3 V。雑音と PSRR は ILOAD = 500 mA、COUT = 10 µF)	ADI LT3045 datasheet Rev. D, electrical characteristics (TA = 25 °C, VIN = 2 V, ILOAD = 1 mA, VOUT = 1.3 V; noise and PSRR at ILOAD = 500 mA, COUT = 10 µF)
+ADI {} のデータシート Rev. 0の表 (電気的特性・パッケージの特性・ピン表) の typ	typ values from the tables of the ADI {} datasheet Rev. 0 (electrical characteristics, package characteristics, pin table)
+# rating value
+ADJ {} V ({}〜{} V)、出力 = {} V × (1 + R1/R2)	ADJ {} V ({} to {} V), output = {} V × (1 + R1/R2)
+# rating condition
+ATtiny85V は 1.8 V から	ATtiny85V: from 1.8 V
+# source
+AVDD = 3.3 V、DVDD = IOVDD = 3.3 V、25 °C	AVDD = 3.3 V, DVDD = IOVDD = 3.3 V, 25 °C
+# rating condition
+AWG #{} の電線で	With AWG #{} wire
+# source
+Advanced Monolithic Systems AMS1117 データシートの ELECTRICAL CHARACTERISTICS	Advanced Monolithic Systems AMS1117 datasheet, ELECTRICAL CHARACTERISTICS
+Alpha & Omega {} データシート (Rev. {}, {})	Alpha & Omega {} datasheet (Rev. {}, {})
+Analog Devices ADA4522-1/ADA4522-2/ADA4522-4 データシート Rev. I (2025-03) の表 2 (VSY = 5 V)	Analog Devices ADA4522-1/ADA4522-2/ADA4522-4 datasheet Rev. I (2025-03), Table 2 (VSY = 5 V)
+Arduino Mega 2560 のピン配置と、ATmega2560 の出力抵抗・プルアップの代表値	Arduino Mega 2560 pinout, and typical output resistance and pull-up values of the ATmega2560
+Arduino Nano のピン配置と、ATmega328P の出力抵抗・プルアップの代表値	Arduino Nano pinout, and typical output resistance and pull-up values of the ATmega328P
+Arduino Uno のピン配置と、ATmega328P の出力抵抗・プルアップの代表値	Arduino Uno pinout, and typical output resistance and pull-up values of the ATmega328P
+# rating name
+BST と SW の間	Between BST and SW
+# source
+Bel Fuse {} Series データシート (Rev. {} {}) の電気的特性の表・寸法・推奨パッド ({} の行)	Bel Fuse {} Series datasheet (Rev. {} {}): electrical characteristics table, dimensions, recommended pads ({} row)
+Bourns CDSOD323-TxxC シリーズ データシート (表は 2 ページにわたる Electrical & Thermal Characteristics)	Bourns CDSOD323-TxxC series datasheet (the table is the 2-page Electrical & Thermal Characteristics)
+Bourns MF-MSMF Series データシートの電気的特性の表 (MF-MSMF150/24X の行) と推奨パッド (Style 2)	Bourns MF-MSMF Series datasheet: electrical characteristics table (MF-MSMF150/24X row) and recommended pads (Style 2)
+Bourns SMAJ Transient Voltage Suppressor Diode Series データシート (REV. 09/20) の電気的特性の表 ({} の行の VRWM・IR・VBR・IT・VC・IPP)	Electrical characteristics table of the Bourns SMAJ Transient Voltage Suppressor Diode Series datasheet (REV. 09/20) (VRWM, IR, VBR, IT, VC, IPP in row {})
+Bourns SMBJ Transient Voltage Suppressor Diode Series データシート (REV. 09/20) の電気的特性の表 ({} の行の VRWM・IR・VBR・IT・VC・IPP)	Electrical characteristics table of the Bourns SMBJ Transient Voltage Suppressor Diode Series datasheet (REV. 09/20) (VRWM, IR, VBR, IT, VC, IPP in row {})
+Bourns {} のデータシート (データシート {} ({} Series)) のインダクタンス・DCR・飽和電流・自己共振周波数・Q	Inductance, DCR, saturation current, self-resonant frequency and Q from the Bourns {} datasheet (datasheet {} ({} Series))
+Bourns {} データシート	Bourns {} datasheet
+# rating name
+B定数	B constant
+# rating condition
+CANH・CANL (人体モデル)	CANH, CANL (human body model)
+D+・D−・SBU などのピンごと	Each pin, such as D+, D− and SBU
+DC (6mm 角のタクトスイッチの代表値)	DC (typical value for a 6mm square tactile switch)
+DC (小形のスライドスイッチの代表値)	DC (typical value for a small slide switch)
+# source
+Diodes Inc. BAV16W / 1N4148W データシート (DS30086 Rev. 32-2, 2026-10)	Diodes Inc. BAV16W / 1N4148W datasheet (DS30086 Rev. 32-2, 2026-10)
+Diodes Inc. DB101〜DB107 データシート (DS21211 Rev. 5-3)	Diodes Inc. DB101 to DB107 datasheet (DS21211 Rev. 5-3)
+Diodes Inc. {} データシート ({} Rev. {}, {})	Diodes Inc. {} datasheet ({} Rev. {}, {})
+Diodes Inc. {}〜{} データシート ({} Rev. {}, {})	Diodes Inc. {} to {} datasheet ({} Rev. {}, {})
+# rating name
+E の電流 (全部の回路の合計)	E current (total of all circuits)
+# source
+EIC FR101〜FR107-STR データシート (Rev. 03, October 29, 2020)	EIC FR101 to FR107-STR datasheet (Rev. 03, October 29, 2020)
+ESR・ESL・DC バイアスは型番ごとの値がカタログに無い (2026-12-15)	The catalog has no ESR, ESL or DC bias values for each part number (2026-12-15)
+ESR・ESL・DC バイアスは型番ごとの値がデータシートに無い (2026-12-15)	The datasheet has no ESR, ESL or DC bias values for each part number (2026-12-15)
+# rating condition
+FR4 の基板、パッド 16 mm² 以上	On an FR4 board, pads of 16 mm² or more
+FR-5 の基板、最小のパッド	On an FR-5 board, minimum pads
+# source
+Fairchild (onsemi) PN2222A データシート (Rev. 1.1.0, 2014-07) の表と、MMBT2222A/PZT2222A データシート (Rev. 1.1.0, 2014-07) の代表特性	Tables of the Fairchild (onsemi) PN2222A datasheet (Rev. 1.1.0, 2014-07) and typical characteristics of the MMBT2222A/PZT2222A datasheet (Rev. 1.1.0, 2014-07)
+# rating condition
+Fig.13 (PJD の単発のパルス、RθJC = {} °C/W で割った値) から	From Fig.13 (PJD single pulse, divided by RθJC = {} °C/W)
+Fig.15 (PJN の単発のパルス、RθJC = 41.7 °C/W で割った値) から	From Fig.15 (PJN single pulse, divided by RθJC = 41.7 °C/W)
+Fig.13 (PJU の単発のパルス、RθJC = {} °C/W で割った値) から	From Fig.13 (PJU single pulse, divided by RθJC = {} °C/W)
+Fig.14 (PJW の単発のパルス、RθJC = 37.9 °C/W で割った値) から	From Fig.14 (PJW single pulse, divided by RθJC = 37.9 °C/W)
+GND につなぐと 3.3 V が止まる	Connecting it to GND turns off the 3.3 V
+GND につなぐとリセット	Connecting it to GND resets the board
+GND のピン全部で	All GND pins together
+GP26〜GP29 (ADC) は 3V3 + 約 0.3 V を超えないこと	GP26 to GP29 (ADC) must not exceed 3V3 + about 0.3 V
+# rating value
+High 1.5 V 以上、Low 0.4 V 以下	High 1.5 V or more, Low 0.4 V or less
+High は 0.7 VDD 以上、Low は 0.8 V 以下	High 0.7 VDD or more, Low 0.8 V or less
+# source
+Holtek HT73xx シリーズ データシート Rev. 1.80 (2019-03-19) の HT7333 の表	HT7333 table in the Holtek HT73xx series datasheet Rev. 1.80 (2019-03-19)
+# rating name
+IC (1 回路)	IC (1 circuit)
+# check
+IC (IF = 10 mA、VCE = 10 V)	IC (IF = 10 mA, VCE = 10 V)
+# rating condition
+IC = 0.2 mA、RS = 2 kΩ、1 kHz	IC = 0.2 mA, RS = 2 kΩ, 1 kHz
+IC = {} mA、IB = {} mA	IC = {} mA, IB = {} mA
+IC = {} mA、VCE = {} V	IC = {} mA, VCE = {} V
+IC = −{} mA、IB = −{} mA	IC = −{} mA, IB = −{} mA
+IC = −{} mA、VCE = −{} V	IC = −{} mA, VCE = −{} V
+IEC 61000-4-2 (接触)	IEC 61000-4-2 (contact)
+IF = 1 A (0.1 A で 0.32 V、3 A で 0.75 V)	IF = 1 A (0.32 V at 0.1 A, 0.75 V at 3 A)
+IF = 0.5 A、IR = 1 A	IF = 0.5 A, IR = 1 A
+IF = 1 mA (10 mA で {} V、{} mA で 1.0 V)	IF = 1 mA ({} V at 10 mA, 1.0 V at {} mA)
+IF = 10 mA ({} mA で {} V)	IF = 10 mA (at {} mA: {} V)
+IF = {} A (整流の電流は 2 素子を通る)	IF = {} A (the rectified current passes through 2 elements)
+IO = 800 mA (100 mA で 0.95 V)	IO = 800 mA (0.95 V at 100 mA)
+IPP = {} A、{} µs	IPP = {} A, {} µs
+IZT = {} mA、1 kHz	IZT = {} mA, 1 kHz
+# source
+Infineon (IR) {} データシート ({} 版)	Infineon (IR) {} datasheet ({} edition)
+Infineon {} データシート (Rev. 2.1, {})	Infineon {} datasheet (Rev. 2.1, {})
+International Rectifier (Infineon) IRF9540NPbF データシート (PD-94790A)	International Rectifier (Infineon) IRF9540NPbF datasheet (PD-94790A)
+International Rectifier (Infineon) IRLZ44NPbF データシート (PD-94831, 2003-11-11)	International Rectifier (Infineon) IRLZ44NPbF datasheet (PD-94831, 2003-11-11)
+International Rectifier IRLB8721PbF データシート (PD-97390, 2009-04)	International Rectifier IRLB8721PbF datasheet (PD-97390, 2009-04)
+I²C の応答は Sensirion のデータシート (SHT3x-DIS) のコマンド・測定の時間・CRC に合わせた avr-sim の側の動き	The I²C responses are avr-sim behavior that follows the commands, measurement times and CRC in the Sensirion datasheet (SHT3x-DIS)
+JCET (江蘇長電) S8550 データシート (版 B、2012-01)	JCET S8550 datasheet (edition B, 2012-01)
+JCET (江蘇長電) S8050 データシート (版 D、2014-10)	JCET S8050 datasheet (edition D, 2014-10)
+KOA CF1/4 のデータシートの公称値と許容差 (KOA のデータシート CF (KOA Speer、寸法と型番 9/1/20・定格 10/28/30) と Appendix C (包装、08/13/26) で確かめた (2026-11-13))	Nominal values and tolerances from the KOA CF1/4 datasheet (checked against the KOA datasheet CF (KOA Speer, dimensions and part numbers 9/1/20, ratings 10/28/30) and Appendix C (packaging, 08/13/26) (2026-11-13))
+KOA MF1/4D のデータシートの公称値と許容差 (KOA のデータシート MF, MFS, RK (KOA Speer、寸法と型番 6/5/25・定格 6/2/25。Mouser が置いている KOA の PDF) と Appendix C (包装、08/13/26) で確かめた (2026-11-13))	Nominal values and tolerances from the KOA MF1/4D datasheet (checked against the KOA datasheet MF, MFS, RK (KOA Speer, dimensions and part numbers 6/5/25, ratings 6/2/25; the KOA PDF hosted by Mouser) and Appendix C (packaging, 08/13/26) (2026-11-13))
+KOA {} のデータシートの公称値と許容差 (KOA Speer のデータシート MOS reduced size metal oxide power type leaded resistor (11/9/24) の寸法・型番の作り方・定格の表・ディレーティングの図・表面の温度上昇の図で確かめた (2026-12-21)。型番は販売店の MOSX1/2CT52AR22J・MOSX2CT52AR22J で形を確かめた)	Nominal values and tolerances from the KOA {} datasheet (checked against the dimensions, part numbering, ratings table, derating graph and surface temperature rise graph of the KOA Speer datasheet MOS reduced size metal oxide power type leaded resistor (11/9/24) (2026-12-21); the form of the part number was checked with the distributors' MOSX1/2CT52AR22J and MOSX2CT52AR22J)
+KOA {} のデータシートの公称値と許容差 (KOA のデータシート RK73H (KOA Speer、寸法 10/26/25・定格 01/27/26) と Appendix A (包装、10/27/26)・Appendix B (ランド、04/15/26) で確かめた (2026-11-13))	Nominal values and tolerances from the KOA {} datasheet (checked against the KOA datasheet RK73H (KOA Speer, dimensions 10/26/25, ratings 01/27/26), Appendix A (packaging, 10/27/26) and Appendix B (land patterns, 04/15/26) (2026-11-13))
+Kingbright WP154A4SUREQBFZGC データシート (DSAJ8687 Rev V.11A)	Kingbright WP154A4SUREQBFZGC datasheet (DSAJ8687 Rev V.11A)
+Kingbright WP7113QBC/D データシート (DSAG3481 (2025))	Kingbright WP7113QBC/D datasheet (DSAG3481 (2025))
+Kingbright {} データシート ({} Rev {} ({}))	Kingbright {} datasheet ({} Rev {} ({}))
+Kingbright {} データシート ({} Rev {}, {})	Kingbright {} datasheet ({} Rev {}, {})
+Kingbright {} データシート ({})	Kingbright {} datasheet ({})
+# rating condition
+LM35D, 単電源	LM35D, single supply
+# source
+Lite-On LTV-8X7 シリーズ データシート (Spec No. DS-70-96-0016, Rev. U)	Lite-On LTV-8X7 series datasheet (Spec No. DS-70-96-0016, Rev. U)
+# rating value
+Low 50 mA・High −4 mA (最大定格)	Low 50 mA, High −4 mA (maximum rating)
+# source
+MPS MP1584 データシート Rev. 1.0 (2011-08-08) の電気的特性の表 (VIN = 12 V、TA = 25 °C の typ) と周波数の式	MPS MP1584 datasheet Rev. 1.0 (2011-08-08): electrical characteristics table (typ at VIN = 12 V, TA = 25 °C) and the frequency equation
+Microchip MCP1700 データシート DS20001826C の DC CHARACTERISTICS	Microchip MCP1700 datasheet DS20001826C, DC CHARACTERISTICS
+Murata DLW21SN900SQ2 仕様書 JEFL243C-0003X-01 (EFLC0003) と製品ページの S パラメータ	Murata DLW21SN900SQ2 specification JEFL243C-0003X-01 (EFLC0003) and the S-parameters on the product page
+Murata LQH3NPN のデータシート (仕様書 JELF243A-0114Q-01 (LQH3NPN□□□□JR□ REFERENCE SPECIFICATION)) のインダクタンス・DCR・飽和電流・自己共振周波数	Inductance, DCR, saturation current and self-resonant frequency from the Murata LQH3NPN datasheet (specification JELF243A-0114Q-01 (LQH3NPN□□□□JR□ REFERENCE SPECIFICATION))
+Murata MEJ2 のデータシート (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023)) のセレクションガイド・許容範囲の図・効率の図 (MEJ2S15 の緑)	Selection guide, tolerance envelope graph and efficiency graph (green line, MEJ2S15) from the Murata MEJ2 datasheet (Murata Power Solutions MEJ2 series datasheet KDC_MEJ2_M01 (2023))
+Murata MEJ2 のデータシート (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023)) のセレクションガイド・許容範囲の図・効率の図 ({} の赤)	Selection guide, tolerance envelope graph and efficiency graph (red line, {}) from the Murata MEJ2 datasheet (Murata Power Solutions MEJ2 series datasheet KDC_MEJ2_M01 (2023))
+Murata MEJ2 のデータシート (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023)) のセレクションガイド・許容範囲の図・効率の図 ({} の青)	Selection guide, tolerance envelope graph and efficiency graph (blue line, {}) from the Murata MEJ2 datasheet (Murata Power Solutions MEJ2 series datasheet KDC_MEJ2_M01 (2023))
+Murata MEJ2 のデータシート (Murata Power Solutions MEJ2 シリーズ データシート KDC_MEJ2_M01 (2023)) のセレクションガイド・許容範囲の図・効率の図 ({} の黒)	Selection guide, tolerance envelope graph and efficiency graph (black line, {}) from the Murata MEJ2 datasheet (Murata Power Solutions MEJ2 series datasheet KDC_MEJ2_M01 (2023))
+Murata {} の村田製作所の製品ページ (仕様の表とインピーダンスの周波数特性の図 |Z|・R)	Murata product page for {} (specification table and impedance vs. frequency graph, |Z| and R)
+NXP TJA1051 データシート (Rev. 9、2017-11-28)	NXP TJA1051 datasheet (Rev. 9, 2017-11-28)
+Nexperia BAV199 データシート (Product data sheet v.4、2023-04-01)、表 7 (Characteristics) と図 2 (順方向の電流と電圧、25 °C の typ の曲線)	Nexperia BAV199 datasheet (Product data sheet v.4, 2023-04-01), Table 7 (Characteristics) and Fig. 2 (forward current and voltage, 25 °C typ curve)
+Nexperia PESD5V0V1BL-Q データシート (Product data sheet, v.1, September 2022) の電気的特性の表	Electrical characteristics table of the Nexperia PESD5V0V1BL-Q datasheet (Product data sheet, v.1, September 2022)
+Nichicon UHE series のデータシート e-uhe.pdf (UHE series、CAT.8100M)の容量とインピーダンス	Capacitance and impedance from the Nichicon UHE series datasheet e-uhe.pdf (UHE series, CAT.8100M)
+Nichicon UPW series のデータシート e-upw.pdf (UPW series、CAT.8100N)の容量とインピーダンス	Capacitance and impedance from the Nichicon UPW series datasheet e-upw.pdf (UPW series, CAT.8100N)
+Nichicon UVR series のデータシート e-uvr.pdf (UVR series、CAT.8100M)の容量とtanδ	Capacitance and tanδ from the Nichicon UVR series datasheet e-uvr.pdf (UVR series, CAT.8100M)
+PANJIT {} データシート ({}, {})	PANJIT {} datasheet ({}, {})
+# check
+PG (出力を 85 % に押さえた)	PG (output held at 85 %)
+# source
+Panasonic FK series のデータシート ABA0000C1181.pdf (FK series、10-Feb-26)の容量とインピーダンス	Capacitance and impedance from the Panasonic FK series datasheet ABA0000C1181.pdf (FK series, 10-Feb-26)
+Panasonic FR-A series のデータシート ABA0000C1259 (FR-A series、01-Sep-25)の容量とインピーダンス	Capacitance and impedance from the Panasonic FR-A series datasheet ABA0000C1259 (FR-A series, 01-Sep-25)
+Panasonic TQ relays データシート ASCTB14E 202507、Coil data の Standard contact: 2 coil latching の表 (5 V の行、20 °C) と Specifications の表 (接触抵抗・絶縁抵抗・動作時間)	Panasonic TQ relays datasheet ASCTB14E 202507: Coil data table for Standard contact: 2 coil latching (5 V row, 20 °C) and Specifications table (contact resistance, insulation resistance, operate time)
+Panasonic {} のデータシートの公称値と許容差 (Panasonic のデータシート AOA0000C304 (29-May-25) の Ratings・Dimensions・型番の説明と、ランドパターンの資料 DMM0000COL17 で確かめた (2026-11-12))	Nominal values and tolerances from the Panasonic {} datasheet (checked against Ratings, Dimensions and the part number explanation in the Panasonic datasheet AOA0000C304 (29-May-25), and the land pattern document DMM0000COL17 (2026-11-12))
+R1 = 240 Ω (OUT−ADJ)、R2 = 720 Ω (ADJ−GND) で出力約 5 V	With R1 = 240 Ω (OUT−ADJ) and R2 = 720 Ω (ADJ−GND), output about 5 V
+ROHM DTA114E シリーズ データシート (20241002 Rev.008)	ROHM DTA114E series datasheet (20241002 Rev.008)
+ROHM GMR50 のデータシートの公称値と許容差 (ROHM のデータシート GMR50 HJ シリーズ (2026.03.27 Rev. GMR50-IA-007J) の形名・表 1・表 2・定格・外形寸法・特性と、シリーズの一覧 GMR series (2026.03 Rev.002) で確かめた (2026-11-24)。推奨ランドはデータシートに無いので、寸法から計算した)	Nominal values and tolerances from the ROHM GMR50 datasheet (checked against the part numbering, Table 1, Table 2, ratings, package dimensions and characteristics in the ROHM datasheet GMR50 HJ series (2026.03.27 Rev. GMR50-IA-007J), and the series list GMR series (2026.03 Rev.002) (2026-11-24); the datasheet has no recommended land pattern, so it was calculated from the dimensions)
+ROHM MCR01S のデータシートの公称値と許容差 (ROHM のデータシート MCR01S MQP series (2025.10.01 Rev.MCR01S-IA-006E)・シリーズの一覧 (MCRS, MCRE, MCR series、2026.09 Rev.002)・ランドはアプリケーションノート No.67AN023E Rev.010 (2026 年 1 月) で確かめた (2026-11-13))	Nominal values and tolerances from the ROHM MCR01S datasheet (checked against the ROHM datasheet MCR01S MQP series (2025.10.01 Rev.MCR01S-IA-006E), the series list (MCRS, MCRE, MCR series, 2026.09 Rev.002), and for the land pattern the application note No.67AN023E Rev.010 (2026-01) (2026-11-13))
+ROHM {} のデータシートの公称値と許容差 (ROHM のデータシート {} EQP series (2025.10.01 {})・シリーズの一覧 (MCRS, MCRE, MCR series、2026.09 Rev.002)・ランドはアプリケーションノート No.67AN023E Rev.010 (2026 年 1 月) で確かめた (2026-11-13))	Nominal values and tolerances from the ROHM {} datasheet (checked against the ROHM datasheet {} EQP series (2025.10.01 {}), the series list (MCRS, MCRE, MCR series, 2026.09 Rev.002), and for the land pattern the application note No.67AN023E Rev.010 (2026-01) (2026-11-13))
+# rating condition
+RP2350 の分を含む	Includes the RP2350
+RS-232 の端子 (人体モデル)	RS-232 pins (human body model)
+# source
+Raspberry Pi Pico 2 Datasheet (Release 5) のピン配置・電源の回路 (5.4)・ADC (5.3) と、RP2350 の出力抵抗・プルアップの代表値	Raspberry Pi Pico 2 Datasheet (Release 5): pinout, power circuit (5.4) and ADC (5.3), and typical output resistance and pull-up values of the RP2350
+Renesas (Intersil) ICL7660, ICL7660A データシート FN3072 Rev.7.00 (2010-10-05) の電気的特性 (V+ = 5 V・25 °C の typ) と図 2・5	Renesas (Intersil) ICL7660, ICL7660A datasheet FN3072 Rev.7.00 (2010-10-05): electrical characteristics (typ at V+ = 5 V, 25 °C) and Figs. 2 and 5
+Rubycon ZLJ series のデータシート ZLJ.pdf (ZLJ series、カタログ 80〜83 ページ)の容量とインピーダンス	Capacitance and impedance from the Rubycon ZLJ series datasheet ZLJ.pdf (ZLJ series, catalog pages 80 to 83)
+# rating value
+SDA 3 mA・INT 1 mA・CLKOUT 1 mA (最小)	SDA 3 mA, INT 1 mA, CLKOUT 1 mA (min)
+# source
+ST L298 データシート DS0218 Rev 5 の表 5 (VS = 42 V、VSS = 5 V、Tj = 25 °C の typ) と表 3	ST L298 datasheet DS0218 Rev 5, Table 5 (typ at VS = 42 V, VSS = 5 V, Tj = 25 °C) and Table 3
+ST {} データシート ({} Rev 7、{} 年 {} 月) の電気的特性の表 (VBR・VF・クランプ電圧・容量)	ST {} datasheet ({} Rev 7, {}-{}), electrical characteristics table (VBR, VF, clamping voltage, capacitance)
+Sharp PC817X シリーズ データシート (Sheet No. D2-A03101EN)	Sharp PC817X series datasheet (Sheet No. D2-A03101EN)
+Susumu {} のデータシートの公称値と許容差 (Susumu のカタログ「Metal thin film chip resistors (the highest precision) RG series」の電気的特性・寸法・低減曲線の表で確かめた (2026-11-23)。推奨ランドはカタログに無いので、寸法表 (L・W・下面の電極 b) から IPC-7351 の式で計算した)	Nominal values and tolerances from the Susumu {} datasheet (checked against the electrical characteristics, dimensions and derating curve table in the Susumu catalog "Metal thin film chip resistors (the highest precision) RG series" (2026-11-23); the catalog has no recommended land pattern, so it was calculated with the IPC-7351 equations from the dimension table (L, W, bottom electrode b))
+TA = 25 °C、ILOAD = 0、CL = 1 µF、VIN = VOUT + 0.2 V〜18 V	TA = 25 °C, ILOAD = 0, CL = 1 µF, VIN = VOUT + 0.2 V to 18 V
+TDK VLS3015CX のデータシート (カタログ Inductors for power circuits VLS-CX-1 series (VLS3015CX-1 type)) のインダクタンス・DCR・飽和電流・自己共振周波数	Inductance, DCR, saturation current and self-resonant frequency from the TDK VLS3015CX datasheet (catalog Inductors for power circuits VLS-CX-1 series (VLS3015CX-1 type))
+TDK VLS5045EX のデータシート (カタログ Inductors for power circuits VLS-EX series (VLS5045EX type)) のインダクタンス・DCR・飽和電流・自己共振周波数	Inductance, DCR, saturation current and self-resonant frequency from the TDK VLS5045EX datasheet (catalog Inductors for power circuits VLS-EX series (VLS5045EX type))
+TDK {} の カタログの容量の表 (大きさ・特性・耐圧・容量・許容差・厚さ)	TDK {}: capacitance table in the catalog (size, characteristic, rated voltage, capacitance, tolerance, thickness)
+TDK {} の 製品ページの Characteristic Graph (|Z|・ESR・DC Bias) の点 (ESR と ESL は |Z| に自己共振の 3 倍まで合わせた) (2026-12-14)	TDK {}: points of the Characteristic Graph (|Z|, ESR, DC Bias) on the product page (ESR and ESL were fitted to |Z| up to 3 times the self-resonant frequency) (2026-12-14)
+TDK {} の製品ページの特性の図のデータ (|Z| と ESR の周波数特性の CSV、2026 年 11 月時点) から読み取った値	TDK {}: values read from the characteristic graph data on the product page (CSV of |Z| and ESR against frequency, as of 2026-11)
+TDK {} の製品ページの特性の図のデータ (|Z|・ESR・DC バイアス特性の CSV、2026 年 11 月時点) から読み取った値	TDK {}: values read from the characteristic graph data on the product page (CSV of |Z|, ESR and DC bias characteristic, as of 2026-11)
+TI ADS124S0x データシート SBAS660C (2016-08、2017-06 改訂)、7.5 節 Electrical Characteristics (アナログ入力・基準電圧入力・電源電流の表) と 9.6.1.6 節 (REF レジスタのリセット値 10h)	TI ADS124S0x datasheet SBAS660C (2016-08, revised 2017-06), section 7.5 Electrical Characteristics (tables of analog inputs, reference inputs and supply current) and section 9.6.1.6 (REF register reset value 10h)
+TI DRV8833 データシート SLVSAR1E (2015-07 改訂) の 7.5 節の表 (TA = 25 °C の typ) と表 2・表 3	TI DRV8833 datasheet SLVSAR1E (revised 2015-07), section 7.5 table (typ at TA = 25 °C) and Tables 2 and 3
+TI L293, L293D データシート SLRS008D (2016-01) の 6.5 Electrical Characteristics の typ と 6.3	TI L293, L293D datasheet SLRS008D (2016-01), typ values in 6.5 Electrical Characteristics, and 6.3
+TI LM386 データシート SNAS545D (2023-08 改訂) の 6.5 節 (VS = 6 V の typ)、8.3・9.2 節の中の抵抗、図 6-1・6-3	TI LM386 datasheet SNAS545D (revised 2023-08), section 6.5 (typ at VS = 6 V), internal resistors in sections 8.3 and 9.2, and Figs. 6-1 and 6-3
+TI LM2596 データシート SNVS124G (2023-03 改訂) の 7.8・7.9 節 (TJ = 25 °C の typ)	TI LM2596 datasheet SNVS124G (revised 2023-03), sections 7.8 and 7.9 (typ at TJ = 25 °C)
+TI LM237/LM337 データシート SLVS047L (2015-01 改訂) の 7.5 節 (|VI − VO| = 5 V、IO = 0.5 A、TJ = 25 °C の typ)	TI LM237/LM337 datasheet SLVS047L (revised 2015-01), section 7.5 (typ at |VI − VO| = 5 V, IO = 0.5 A, TJ = 25 °C)
+TI LM139/LM239/LM339/LM2901 データシート (SLCS006Z、2025-05 改訂)	TI LM139/LM239/LM339/LM2901 datasheet (SLCS006Z, revised 2025-05)
+TI LMx93x・LM2903x データシート (JAJSIA8AH、2025-04 改訂。英語版 SLCS005)	TI LMx93x, LM2903x datasheet (JAJSIA8AH, revised 2025-04; English version SLCS005)
+TI LP5907 データシート SNVS798Q (2025-07 改訂)、5.5 節	TI LP5907 datasheet SNVS798Q (revised 2025-07), section 5.5
+TI MAX3232 データシート (SLLS410O、2021-06)	TI MAX3232 datasheet (SLLS410O, 2021-06)
+TI MC33063A/MC34063A データシート SLLS636N (2015-01 改訂) の 7.5〜7.8 節 (25 °C の typ) と図 2〜4	TI MC33063A/MC34063A datasheet SLLS636N (revised 2015-01), sections 7.5 to 7.8 (typ at 25 °C) and Figs. 2 to 4
+TI REF50 データシート SBOS410O (2025-10 改訂) の 6.5 節 (REF50xxI・REF50xxAI)	TI REF50 datasheet SBOS410O (revised 2025-10), section 6.5 (REF50xxI, REF50xxAI)
+TI SN65176B・SN75176B データシート (SLLS101I、2025-08)	TI SN65176B, SN75176B datasheet (SLLS101I, 2025-08)
+TI TL431/TL432 データシート SLVS543S (2024-05 改訂) の 6.5 節 (TL431C)	TI TL431/TL432 datasheet SLVS543S (revised 2024-05), section 6.5 (TL431C)
+TI TMUX1101 データシート SCDS410D (Rev. D) の 25 °C の典型値	Typical values at 25 °C from the TI TMUX1101 datasheet SCDS410D (Rev. D)
+TI TPD2E2U06 データシート (SLLSEG9C、2019 年 12 月改訂) の電気的特性の表 (VBR・VF・クランプ電圧・容量)	TI TPD2E2U06 datasheet (SLLSEG9C, revised 2019-12), electrical characteristics table (VBR, VF, clamping voltage, capacitance)
+TI TPS6293x データシート SLUSEA4D (2022-08 改訂) の 8.5 節 (電気的特性、TJ = 25 °C の typ)	TI TPS6293x datasheet SLUSEA4D (revised 2022-08), section 8.5 (electrical characteristics, typ at TJ = 25 °C)
+TI UA78L データシート SLVS010X (2023-06 改訂) の 6.7 節 (UA78L05、新しいチップ)	TI UA78L datasheet SLVS010X (revised 2023-06), section 6.7 (UA78L05, new chip)
+TI ULN2003A データシート (SLRS027T, 2025-03)	TI ULN2003A datasheet (SLRS027T, 2025-03)
+TI ULN2803A データシートの代表値 (出力の飽和電圧、クランプダイオード、入力電流)	Typical values from the TI ULN2803A datasheet (output saturation voltage, clamp diodes, input current)
+TI {} データシート {} ({} 改訂) の {} 節	TI {} datasheet {} (revised {}), section {}
+TI {}({} 改訂)	TI {} (revised {})
+TI {}・{}・{} データシート ({}、{})	TI {}, {}, {} datasheet ({}, {})
+Torex XC6206 シリーズ データシート ETR03005-009 の ELECTRICAL CHARACTERISTICS と Electrical Characteristics Chart の 3.3 V の行	Torex XC6206 series datasheet ETR03005-009: ELECTRICAL CHARACTERISTICS and the 3.3 V row of the Electrical Characteristics Chart
+# rating condition
+UL は 300 V	UL: 300 V
+# source
+UTC 2SC945 データシート (QW-R201-005.E、2020)	UTC 2SC945 datasheet (QW-R201-005.E, 2020)
+# rating condition
+VBUS のピン全部で	All VBUS pins together
+VCE = 5 V、Ee = 1 mW/cm²、940 nm	VCE = 5 V, Ee = 1 mW/cm², 940 nm
+VCE = 5 V、IC = 1 mA、RL = 1 kΩ	VCE = 5 V, IC = 1 mA, RL = 1 kΩ
+VDD 5 V なら High 3.5 V 以上	At VDD 5 V, High is 3.5 V or more
+# check
+VDD1 (中の LDO)	VDD1 (internal LDO)
+# rating condition
+VDS = VGS、ID = 250 µA	VDS = VGS, ID = 250 µA
+VGS = 5 V、ID = 50 mA	VGS = 5 V, ID = 50 mA
+VGS = {} V、ID = {} A	VGS = {} V, ID = {} A
+VGS = −{} V、ID = −{} A	VGS = −{} V, ID = −{} A
+# source
+VI = 10 V、IO = 40 mA	VI = 10 V, IO = 40 mA
+VIN = 4.3 V、IOUT = 40 mA	VIN = 4.3 V, IOUT = 40 mA
+VIN = 5.5 V、VEN = 1.2 V、IOUT = 1 mA、CIN = COUT = 1 µF	VIN = 5.5 V, VEN = 1.2 V, IOUT = 1 mA, CIN = COUT = 1 µF
+VIN = 3〜15 V、IL = 0 mA、25 °C	VIN = 3 to 15 V, IL = 0 mA, 25 °C
+VIN = VOUT + 1 V、IOUT = 30 mA	VIN = VOUT + 1 V, IOUT = 30 mA
+VIN = VR + 1 V、ILOAD = 100 µA	VIN = VR + 1 V, ILOAD = 100 µA
+VIN = {} V、IOUT = 10 mA、25 °C	VIN = {} V, IOUT = 10 mA, 25 °C
+VIN − VOUT = 5 V、IOUT = {} mA	VIN − VOUT = 5 V, IOUT = {} mA
+# rating condition
+VOL = 0.4 V、VDD 5 V	VOL = 0.4 V, VDD 5 V
+VR = 0 V、1 MHz	VR = 0 V, 1 MHz
+VR = {} V、25 ℃	VR = {} V, 25 °C
+VR = {} V、25 ℃ (100 ℃ では 20 mA)	VR = {} V, 25 °C (20 mA at 100 °C)
+VR = {} V、25 ℃ ({} ℃ では {} µA)	VR = {} V, 25 °C (at {} °C: {} µA)
+VSYS の電圧で変わる	Changes with the VSYS voltage
+# source
+Vishay 1N4728A〜1N4761A のデータシート (Vishay 1N4728A〜1N4761A データシート (Document Number 85816, Rev. 2.7, 2024-11)) の表の VZ・IZT・ZZT・ZZK・IZK・VF	VZ, IZT, ZZT, ZZK, IZK and VF in the table of the Vishay 1N4728A to 1N4761A datasheet (Vishay 1N4728A to 1N4761A datasheet (Document Number 85816, Rev. 2.7, 2024-11))
+Vishay BAT42・BAT43 データシート (Document Number 85660, Rev. 2.2, 12-May-2025)	Vishay BAT42, BAT43 datasheet (Document Number 85660, Rev. 2.2, 12-May-2025)
+Vishay BPW34, BPW34S データシート (Document Number 81521, Rev. 2.1, 2011-08)	Vishay BPW34, BPW34S datasheet (Document Number 81521, Rev. 2.1, 2011-08)
+Vishay IRF520 データシート (S21-0819-Rev. C, 2021-08-02)	Vishay IRF520 datasheet (S21-0819-Rev. C, 2021-08-02)
+Vishay MB2S・MB4S・MB6S データシート (Document Number 88661, Revision 31-Oct-2025)	Vishay MB2S, MB4S, MB6S datasheet (Document Number 88661, Revision 31-Oct-2025)
+Vishay NTCS0805E3 データシート (Document Number 29044, Revision 22-Jun-2026) の ELECTRICAL DATA AND ORDERING INFORMATION の表	Vishay NTCS0805E3 datasheet (Document Number 29044, Revision 22-Jun-2026), ELECTRICAL DATA AND ORDERING INFORMATION table
+Vishay SMF5V0A〜SMF58A データシート (Document Number 85881, Rev. 2.4, 04-Jul-2023)	Vishay SMF5V0A to SMF58A datasheet (Document Number 85881, Rev. 2.4, 04-Jul-2023)
+Vishay Si2302CDS データシート (Document Number 68645, S12-2336 Rev. D, 2012-10)	Vishay Si2302CDS datasheet (Document Number 68645, S12-2336 Rev. D, 2012-10)
+Vishay {} のデータシートの公称値と許容差 (Vishay のデータシート D/CRCW e3 (Document Number 20035、Revision 14-Apr-2026) で確かめた (2026-11-13))	Nominal values and tolerances from the Vishay {} datasheet (checked against the Vishay datasheet D/CRCW e3 (Document Number 20035, Revision 14-Apr-2026) (2026-11-13))
+Vishay {} のデータシートの公称値と許容差 (Vishay のデータシート NFR25, NFR25H (Document 28737, Rev. 06-Sep-16) の技術仕様の表・寸法・型番・ディレーティング・溶断特性の図で確かめた (2026-12-18))	Nominal values and tolerances from the Vishay {} datasheet (checked against the technical specification table, dimensions, part numbers, derating and fusing characteristic graphs in the Vishay datasheet NFR25, NFR25H (Document 28737, Rev. 06-Sep-16) (2026-12-18))
+Vishay {} データシート (Document Number {}, Rev. {}, {})	Vishay {} datasheet (Document Number {}, Rev. {}, {})
+Vishay {}〜{} データシート (Document Number {}, Revision {})	Vishay {} to {} datasheet (Document Number {}, Revision {})
+WeEn BT136-600E データシート (2018-03-14) の表 6 (Tj = 25 °C の typ) と図 10	WeEn BT136-600E datasheet (2018-03-14), Table 6 (typ at Tj = 25 °C) and Fig. 10
+Würth Elektronik 744821110 データシート (WE-CMB XS、改版 004.000、2023-07-03)	Würth Elektronik 744821110 datasheet (WE-CMB XS, revision 004.000, 2023-07-03)
+Würth Elektronik 744232090 データシート (WE-CNSW、改版 006.002、2021-02-10)	Würth Elektronik 744232090 datasheet (WE-CNSW, revision 006.002, 2021-02-10)
+Würth Elektronik 74437324033 データシート (WE-LHMI、003.000) の電気的特性の表	Electrical characteristics table of the Würth Elektronik 74437324033 datasheet (WE-LHMI, 003.000)
+Yageo {} のデータシートの公称値と許容差 (Yageo のデータシート AC series 0201 to 2512 (Product specification、Nov. 17, 2023 V.11) と、ランドは Yageo の Chip resistors Mounting (Feb. 13, 2018 V.10。Yageo のサイトで見つからず、Octopart が置いている Yageo の PDF) で確かめた (2026-11-13))	Nominal values and tolerances from the Yageo {} datasheet (checked against the Yageo datasheet AC series 0201 to 2512 (Product specification, Nov. 17, 2023 V.11), and for the land pattern Yageo's Chip resistors Mounting (Feb. 13, 2018 V.10; not found on Yageo's site, so the Yageo PDF hosted by Octopart) (2026-11-13))
+Yageo {} のデータシートの公称値と許容差 (Yageo のデータシート CURRENT SENSOR - LOW TCR PT series (Product specification、Sep. 09, 2025 V.4) の型番・寸法・電気的特性の表・ディレーティングの図と、7W の品の電力は Yageo の型番ごとの仕様のページ (PT0402FR-7W0R22L 0.125 W・PT0603FR-7W0R22L 0.2 W・PT0805FR-7W0R22L 0.25 W・PT1206FR-7W0R22L 0.5 W・PT2010FK-7W0R1L 1 W・PT2512FK-7W0R22L 2 W)、ランドは Yageo の Chip resistors Mounting (Feb. 13, 2018 V.10) で確かめた (2026-12-21))	Nominal values and tolerances from the Yageo {} datasheet (checked against the part numbers, dimensions, electrical characteristics table and derating graph in the Yageo datasheet CURRENT SENSOR - LOW TCR PT series (Product specification, Sep. 09, 2025 V.4), for the power of the 7W versions Yageo's specification page for each part number (PT0402FR-7W0R22L 0.125 W, PT0603FR-7W0R22L 0.2 W, PT0805FR-7W0R22L 0.25 W, PT1206FR-7W0R22L 0.5 W, PT2010FK-7W0R1L 1 W, PT2512FK-7W0R22L 2 W), and for the land pattern Yageo's Chip resistors Mounting (Feb. 13, 2018 V.10) (2026-12-21))
+Yageo {} のデータシートの公称値と許容差 (Yageo のデータシート Cement Resistors SQP Series / NSP Series (Product specification、Apr. 10, 2026 V.5) の型番・寸法・ディレーティングの曲線・電気的特性の表で確かめた (2026-12-15))	Nominal values and tolerances from the Yageo {} datasheet (checked against the part numbers, dimensions, derating curve and electrical characteristics table in the Yageo datasheet Cement Resistors SQP Series / NSP Series (Product specification, Apr. 10, 2026 V.5) (2026-12-15))
+Yageo {} のデータシートの公称値と許容差 (Yageo のデータシート RT series 0100 to 2512 (Product specification、Feb. 12, 2026 V.17) の電気的特性の表 (表 2) と寸法の表 (表 1) で確かめた (2026-11-23)。ランドは同じ大きさの AC と同じ Yageo の Chip resistors Mounting の推奨 (RT のデータシートはその資料を参照する))	Nominal values and tolerances from the Yageo {} datasheet (checked against the electrical characteristics table (Table 2) and dimension table (Table 1) in the Yageo datasheet RT series 0100 to 2512 (Product specification, Feb. 12, 2026 V.17) (2026-11-23); the land pattern is the one recommended in the same Yageo Chip resistors Mounting as for the AC of the same size (the RT datasheet refers to that document))
+onsemi 2N7000 / 2N7002 / NDS7002A データシート (2N7000/D) の電気的特性の表 (NDS7002A の行)	onsemi 2N7000 / 2N7002 / NDS7002A datasheet (2N7000/D), electrical characteristics table (NDS7002A row)
+onsemi 4N35 データシート (4N35/D, Rev. P0, September 2022)	onsemi 4N35 datasheet (4N35/D, Rev. P0, September 2022)
+onsemi 1N4728A Series データシート (1N4728A/D Rev. 2, 2002-01) と Vishay 1N4728A〜1N4761A データシート (Document Number 85816, Rev. 2.7, 2024-11)	onsemi 1N4728A Series datasheet (1N4728A/D Rev. 2, 2002-01) and Vishay 1N4728A to 1N4761A datasheet (Document Number 85816, Rev. 2.7, 2024-11)
+onsemi 1N4148WS / 1N4448WS / 1N914BWS データシート (1N4148WS/D Rev. 4, 2024-11)	onsemi 1N4148WS / 1N4448WS / 1N914BWS datasheet (1N4148WS/D Rev. 4, 2024-11)
+onsemi (Fairchild) {} データシート (Rev. A4, 2002-11)	onsemi (Fairchild) {} datasheet (Rev. A4, 2002-11)
+onsemi BC556B/BC557A,B,C/BC558B データシート (BC556B/D Rev. 3, 2007-03)	onsemi BC556B/BC557A,B,C/BC558B datasheet (BC556B/D Rev. 3, 2007-03)
+onsemi BC546B/BC547A,B,C/BC548B,C データシート (BC546/D Rev. 8, 2021-08)	onsemi BC546B/BC547A,B,C/BC548B,C datasheet (BC546/D Rev. 8, 2021-08)
+onsemi BZX84C シリーズ データシート (BZX84C2V4LT1/D)	onsemi BZX84C series datasheet (BZX84C2V4LT1/D)
+onsemi MC7800 シリーズ データシート MC7800/D Rev. 29 の MC78xxC の表 (MC7805C・MC7809C・MC7812C)	onsemi MC7800 series datasheet MC7800/D Rev. 29, MC78xxC tables (MC7805C, MC7809C, MC7812C)
+onsemi MC7900 シリーズ データシート MC7900/D の MC7905B・MC7905C の表 (VI = −10 V、IO = 500 mA、TJ = 25 °C の typ) と図 3	onsemi MC7900 series datasheet MC7900/D, MC7905B and MC7905C tables (typ at VI = −10 V, IO = 500 mA, TJ = 25 °C) and Fig. 3
+onsemi MMBF5457 データシート (MMBF5457/D Rev. 1、2023-01) の電気的特性の表	onsemi MMBF5457 datasheet (MMBF5457/D Rev. 1, 2023-01), electrical characteristics table
+onsemi MOC3010M〜MOC3023M データシート MOC3023M/D の電気的特性の表 (TA = 25 °C の typ) と図 2・図 3	onsemi MOC3010M to MOC3023M datasheet MOC3023M/D, electrical characteristics table (typ at TA = 25 °C) and Figs. 2 and 3
+onsemi NCP1117 データシート (NCP1117/D Rev. 31, 2021-08) の ELECTRICAL CHARACTERISTICS	onsemi NCP1117 datasheet (NCP1117/D Rev. 31, 2021-08), ELECTRICAL CHARACTERISTICS
+onsemi NDT3055L データシート (NDT3055L/D) の電気的特性の表	onsemi NDT3055L datasheet (NDT3055L/D), electrical characteristics table
+onsemi TIP120〜TIP122 / TIP125〜TIP127 データシート (TIP120/D Rev. 10, 2024-06)	onsemi TIP120 to TIP122 / TIP125 to TIP127 datasheet (TIP120/D Rev. 10, 2024-06)
+onsemi {} シリーズ データシート ({} Rev. {}, {})	onsemi {} series datasheet ({} Rev. {}, {})
+onsemi {} データシート ({} Rev. {}, {})	onsemi {} datasheet ({} Rev. {}, {})
+onsemi {} データシート ({})	onsemi {} datasheet ({})
+onsemi {}〜{} データシート ({} Rev. {}, {})	onsemi {} to {} datasheet ({} Rev. {}, {})
+onsemi {}・-25L・-40L データシート ({} Rev. {}, {})	onsemi {}, -25L, -40L datasheet ({} Rev. {}, {})
+onsemi {}・{} データシート ({} Rev. {}, {})	onsemi {}, {} datasheet ({} Rev. {}, {})
+# rating condition
+regulation に必要	Needed for regulation
+{} (PJF の単発のパルス、RθJC = {} °C/W で割った値) から	From {} (PJF single pulse, divided by RθJC = {} °C/W)
+{} (PJP の単発のパルス、RθJC = {} °C/W で割った値) から	From {} (PJP single pulse, divided by RθJC = {} °C/W)
+# rating value
+{} ({}〜{})	{} ({} to {})
+{} (代表)	{} (typ)
+{} (代表)、{} (最大)	{} (typ), {} (max)
+{} (最小)	{} (min)
+{} A (代表)	{} A (typ)
+{} V (代表)	{} V (typ)
+{} V (代表)、1.5 V (最小)	{} V (typ), 1.5 V (min)
+{} V (代表)、{} V (最大)	{} V (typ), {} V (max)
+{} V (代表値)	{} V (typ)
+{} V (最大)、{} V (代表)	{} V (max), {} V (typ)
+{} V (最小)	{} V (min)
+{} V rms (1 分)	{} V rms (1 minute)
+{} dB (代表)	{} dB (typ)
+{} kΩ ({}〜{} kΩ)	{} kΩ ({} to {} kΩ)
+{} mA (代表)	{} mA (typ)
+{} mV (代表)	{} mV (typ)
+{} pF (代表)	{} pF (typ)
+{} pF (最大)、{} pF (代表)	{} pF (max), {} pF (typ)
+{} µV (代表)	{} µV (typ)
+{} µs (5 mV のオーバードライブ)・0.3 µs (TTL)	{} µs (5 mV overdrive), 0.3 µs (TTL)
+# rating condition
+{} × {} mm の銅箔に実装	Mounted on a {} × {} mm copper area
+# rating value
+{} Ω (最大)、{} Ω (代表)	{} Ω (max), {} Ω (typ)
+# rating condition
+{} ℃で 0 W へ直線で下げる	Derated linearly to 0 W at {} °C
+{} ℃まで	Up to {} °C
+# check
+{} の電流 (側 {} なし)	{} current (without side {})
+# rating condition
+{} ユニットロード	{} unit load
+# rating value
+{} 台	{} units
+# rating condition
+{} 年	{} years
+# rating value
+{}µA (代表)	{}µA (typ)
+# rating condition
+{}℃ で {}	{@2} at {@1}°C
+# rating value
+{}〜{}	{} to {}
+{}〜{} (typ {})	{} to {} (typ {})
+{}〜{} (代表 {})	{} to {} (typ {})
+{}〜{} V	{} to {} V
+{}〜{} V (中心 {} V)	{} to {} V (center {} V)
+{}〜{} V (代表 {} V)	{} to {} V (typ {} V)
+# rating condition
+{}〜{} mA	{} to {} mA
+# rating value
+{}〜{} mV/℃	{} to {} mV/°C
+{}〜{} s	{} to {} s
+{}〜{}Ω	{} to {}Ω
+{}〜{}℃	{} to {}°C
+{}～{} Ω	{} to {} Ω
+# rating condition
+±15 %、−55〜150 ℃	±15 %, −55 to 150 °C
+# rating value
+±5.4 V (代表)、±5 V (最小)	±5.4 V (typ), ±5 V (min)
+±0.2 V 以内	Within ±0.2 V
+±25 kV (接触)・±30 kV (気中) IEC 61000-4-2	±25 kV (contact), ±30 kV (air) IEC 61000-4-2
+±30 kV (接触放電)	±30 kV (contact discharge)
+±15 kV (気中)・±8 kV (接触) IEC 61000-4-2 レベル 4	±15 kV (air), ±8 kV (contact) IEC 61000-4-2 level 4
+±15 kV (気中)・±8 kV (接触) IEC 61000-4-2 レベル 4、本体で ±15 kV (接触)	±15 kV (air), ±8 kV (contact) IEC 61000-4-2 level 4; ±15 kV (contact) for the part itself
+±100 mA (最大定格)	±100 mA (maximum rating)
+±320 mV まで (4 段で選ぶ)	Up to ±320 mV (selectable in 4 steps)
+±0.3 nA (代表)、±100 nA (最大)	±0.3 nA (typ), ±100 nA (max)
+±0.4V (最大定格)	±0.4V (maximum rating)
+±4〜±18V	±4 to ±18V
+±{}℃ (代表)	±{}°C (typ)
+# rating name
+γ値	γ value
+# rating value
+−70 mV・−150 mV (代表)	−70 mV, −150 mV (typ)
+−30 〜 +80 ℃	−30 to +80 °C
+−1.25V (−1.213〜−1.287V)	−1.25V (−1.213 to −1.287V)
+−50mA (中のトランジスタは −100mA)	−50mA (the internal transistor: −100mA)
+−7〜+12 V (最大定格 −{}〜+{} V)	−7 to +12 V (maximum rating −{} to +{} V)
+−55〜+150 ℃	−55 to +150 °C
+−40〜+105°C	−40 to +105°C
+−10〜+70℃	−10 to +70°C
+−40〜+{} °C	−40 to +{} °C
+# rating condition
+−55〜{} ℃ で +{} %・−{} %	−55 to {} °C: +{} %, −{} %
+−55〜{} ℃ で ±{} %	−55 to {} °C: ±{} %
+# rating value
+−0.40〜−0.95V (typ −0.55V)	−0.40 to −0.95V (typ −0.55V)
+−{} V (最大)、−{} V (代表)	−{} V (max), −{} V (typ)
+−{}〜+{}	−{} to +{}
+−{}〜+{} V	−{} to +{} V
+−{}〜{} ℃	−{} to {} °C
+−{}〜−{}	−{} to −{}
+−{}〜−{} V	−{} to −{} V
+−{}〜−{} V (代表 −{} V)	−{} to −{} V (typ −{} V)
+# rating name
+つなげる台数	Number of devices on the bus
+はね (バウンス)	Bounce
+オフの漏れ	Off leakage
+オフ電圧 VDRM	Off-state voltage VDRM
+# check
+オンの電圧 VTM	On-state voltage VTM
+# rating name
+オン電圧 VT	On-state voltage VT
+# rating condition
+ガラスエポキシ基板、1.3 mm 角のパッド	Glass epoxy board, 1.3 mm square pads
+# check
+クランプの VF (350 mA)	Clamp VF (350 mA)
+# rating name
+クランプの逆電圧	Clamp reverse voltage
+クランプダイオードの耐圧	Clamp diode withstand voltage
+# check
+グラウンド電流 (最大の負荷)	Ground current (maximum load)
+グラウンド電流 (無負荷)	Ground current (no load)
+# rating name
+ゲートの順方向の電流	Forward gate current
+# check
+ゲートトリガ電圧 VGT	Gate trigger voltage VGT
+# rating name
+ゲートトリガ電流 IGT	Gate trigger current IGT
+ゲート・ソース間電圧	Gate-source voltage
+ゲート電圧の最大	Maximum gate voltage
+# check
+コモンモード |Z|	Common-mode |Z|
+# rating name
+コモンモードのインピーダンス	Common-mode impedance
+コレクタ-エミッタ間電圧 VCEO	Collector-emitter voltage VCEO
+# rating condition
+コレクタに 6 cm² の銅箔	6 cm² copper area on the collector
+# rating name
+コレクタ・ベース間 VCBO	Collector-base voltage VCBO
+コレクタ損失	Collector power dissipation
+コレクタ飽和電圧	Collector saturation voltage
+サージ電流	Surge current
+# rating condition
+ショットキーダイオードを通って VSYS へ	To VSYS through a Schottky diode
+# rating name
+スイッチの電流	Switch current
+スイッチの電流制限	Switch current limit
+スイッチングの周波数	Switching frequency
+スピーカー	Speaker
+# check
+スリープの電源電流 IVMQ	Sleep supply current IVMQ
+# rating name
+ゼロ磁界出力	Zero-field output
+ゼロ電流出力	Zero-current output
+ターンオン・ターンオフ時間	Turn-on / turn-off time
+# check
+ディファレンシャルモード |Z|	Differential-mode |Z|
+# source
+デモ用のスイッチ (実在の部品ではない)	Demo switch (not a real part)
+デモ用の降圧 IC (実在の部品ではない)	Demo buck IC (not a real part)
+# rating condition
+デューティ 1/10・パルス幅 0.1 ms	Duty 1/10, pulse width 0.1 ms
+# rating name
+データの保持	Data retention
+# soa
+データシートのSafe Operating Area の図 (Ta = 25 °C) を目で読んだ値	Values read off by eye from the Safe Operating Area graph in the datasheet (Ta = 25 °C)
+# source
+データシートの公称の特性 (感度・変換の式) だけの動作モデル	Behavioral model of only the nominal characteristics in the datasheet (sensitivity, conversion equation)
+# soa
+データシートの図 9 (Ta = 25 °C、{} °C/W) を目で読んだ値	Values read off by eye from Fig. 9 of the datasheet (Ta = 25 °C, {} °C/W)
+データシートの図 {} (Ta = 25 °C) を目で読んだ値	Values read off by eye from Fig. {} of the datasheet (Ta = 25 °C)
+データシートの図 {} (Tc = 25 °C) を目で読んだ値	Values read off by eye from Fig. {} of the datasheet (Tc = 25 °C)
+データシートの図 {} を目で読んだ値	Values read off by eye from Fig. {} of the datasheet
+データシートの安全動作領域の図 (Tc = 25 °C) を目で読んだ値	Values read off by eye from the safe operating area graph in the datasheet (Tc = 25 °C)
+# rating name
+トランジション周波数	Transition frequency
+# rating condition
+ドミナント、負荷 60 Ω	Dominant, load 60 Ω
+# rating name
+ドライバの出力	Driver output
+ドライバの差の電圧	Driver differential voltage
+ドレイン・ゲート間電圧	Drain-gate voltage
+バスの差の電圧	Bus differential voltage
+バスの耐圧	Bus withstand voltage
+バスの電圧	Bus voltage
+バリスタ電圧 V1mA	Varistor voltage V1mA
+# rating condition
+ヒステリシス 50 mV (代表)	Hysteresis 50 mV (typ)
+# source
+ピンごとの電源と抵抗だけの形	Only the supply and resistance of each pin
+ピンの電気的な動きだけの動作モデル	Behavioral model of only the electrical behavior of the pins
+# rating name
+ピンの電流	Pin current
+ピークの繰り返しサージ電流 ITSM	Peak repetitive surge current ITSM
+ピークパルス電力 PPPM	Peak pulse power PPPM
+ピークパルス電流 IPPM	Peak pulse current IPPM
+ピーク出力電流	Peak output current
+ピーク電力	Peak power
+ピーク電流	Peak current
+# check
+ブリッジの電圧の落ち (1 A)	Bridge voltage drop (1 A)
+# rating name
+ベース・エミッタ間電圧	Base-emitter voltage
+# rating condition
+ボードの上の昇降圧の電源 (RT6150) の入力	Input of the on-board buck-boost supply (RT6150)
+# source
+モジュールの抵抗 (引き上げ 10 kΩ・ADR の引き下げ) と待機の電流だけの回路	Circuit of only the module's resistors (10 kΩ pull-ups, ADR pull-down) and standby current
+# rating name
+モーターの電源 VM	Motor supply VM
+モーターの電源 VS	Motor supply VS
+# check
+リップル除去 (高い周波数)	Ripple rejection (high frequency)
+# rating condition
+リードの本体から 4 mm の所を周囲の温度に保ったとき	With the leads held at ambient temperature 4 mm from the body
+# source
+ロジックの動作モデル (しきい値は電源の半分、出力は約 60 Ω、遅れは 5 V・25 °C の代表値)	Logic behavioral model (threshold at half the supply, output about 60 Ω, delay is the typical value at 5 V, 25 °C)
+ロジックの動作モデル (しきい値は電源の半分、出力抵抗 60 Ω、遅れは一定の見積もり)	Logic behavioral model (threshold at half the supply, output resistance 60 Ω, delay is a constant estimate)
+# rating name
+ロジックの電源 VSS	Logic supply VSS
+ロジックの電源 Vcc	Logic supply Vcc
+# source
+一般的な品の概算	Rough values for a common part
+# rating value
+上 1.35V・下 1.2V (1A、代表)	High side 1.35V, low side 1.2V (1A, typ)
+上 1.4V・下 1.2V (600mA、typ)	High side 1.4V, low side 1.2V (600mA, typ)
+上 200mΩ・下 160mΩ (代表)	High side 200mΩ, low side 160mΩ (typ)
+上と下の合計 0.5Ω (代表、VM 5V)	High side + low side total 0.5Ω (typ, VM 5V)
+# rating condition
+上り・下り	Rising, falling
+上り・下り、VCC 3.3 V	Rising, falling, VCC 3.3 V
+# check
+上側のオン抵抗 RDS(ON)	High-side on-resistance RDS(ON)
+上側の飽和電圧 VCEsat(H)	High-side saturation voltage VCEsat(H)
+下側のオン抵抗 RDS(ON)	Low-side on-resistance RDS(ON)
+下側の飽和電圧 VCEsat(L)	Low-side saturation voltage VCEsat(L)
+# rating condition
+両端いっぱいに使ったとき (ワイパが端に近いと、もっと小さい)	When using the full resistance between the ends (less when the wiper is near an end)
+両端の間	Between the ends
+中で 3 MΩ が GND へ引く (開放で停止)	Pulled to GND internally through 3 MΩ (off when left open)
+# rating name
+主波長	Dominant wavelength
+# rating condition
+主端子 3V	Main terminals 3V
+# rating name
+交流の入力 (実効値)	AC input (RMS)
+# source
+京セラ (KYOCERA AVX) {} の データシートの容量の表 (大きさ・耐圧・容量・厚さ)	KYOCERA AVX {}: capacitance table in the datasheet (size, rated voltage, capacitance, thickness)
+# rating condition
+代表	Typ
+代表 (最大は 1050・400・240 Ω)	Typ (max 1050, 400, 240 Ω)
+代表値	Typical value
+何本かの極に分けて流すときも、1 極ごとにこの値まで	Up to this value per pole even when the current is split over several poles
+# rating name
+使える電圧	Working voltage
+保持電流 IH	Holding current IH
+信号の電源 VIO	Signal supply VIO
+# check
+停止中の電流	Shutdown current
+# rating name
+光度	Luminous intensity
+光電流 I(ON)	Photocurrent I(ON)
+# check
+光電流 Ira ({} mW/cm²)	Photocurrent Ira ({} mW/cm²)
+# rating name
+入出力の差	Input-output difference
+# rating condition
+入出力の差 5 V	Input-output difference 5 V
+# rating name
+入出力電圧差の最小	Minimum input-output voltage difference
+# check
+入力に戻るリップル	Ripple reflected to the input
+# rating name
+入力のバイアス電流	Input bias current
+入力の雑音	Input noise
+入力の順電流 IF	Input forward current IF
+# rating condition
+入力は 2.5 V 以上が要るため	Because the input needs 2.5 V or more
+# check
+入力オフセット	Input offset
+入力換算の雑音(0.1〜10 Hz の p-p)	Input-referred noise (0.1 to 10 Hz p-p)
+入力換算の雑音(低い周波数)	Input-referred noise (low frequency)
+# rating condition
+全回路の合計の許容は、パッケージの損失で決まる	The allowed total for all circuits is set by the package power dissipation
+# check
+全容量 (1 V)	Total capacitance (1 V)
+# rating condition
+全波、放熱板 107 °C 以下	Full wave, heatsink 107 °C or less
+# rating value
+内蔵 8 MHz	Internal 8 MHz
+# check
+出力のリップル	Output ripple
+# rating name
+出力の吸い込み電流	Output sink current
+# check
+出力の変化 (低温)	Output change (cold)
+出力の変化 (山)	Output change (peak)
+出力の変化 (高温)	Output change (hot)
+出力の温度係数	Output temperature coefficient
+# rating name
+出力の雑音	Output noise
+出力の電圧降下	Output voltage drop
+出力の電流 (1 回路)	Output current (per circuit)
+出力の飽和電圧 VCE(sat) (代表値)	Output saturation voltage VCE(sat) (typical value)
+# check
+出力の飽和電圧 Vsat(U+L)	Output saturation voltage Vsat(U+L)
+出力雑音 (0.1〜10 Hz)	Output noise (0.1 to 10 Hz)
+# rating name
+出力電圧 VCE (最大)	Output voltage VCE (max)
+出力電流 (1回路、連続)	Output current (1 circuit, continuous)
+出力電流 IF(AV)	Output current IF(AV)
+出力電流 IO	Output current IO
+# check
+分圧で上げた出力	Output raised with a divider
+# rating name
+切り替えの時間	Switching time
+# rating condition
+初め (抜き差しの試験のあとは 50 mΩ 以下)	Initial (50 mΩ or less after the mating test)
+# rating name
+制限電圧	Clamping voltage
+# source
+動作モデル (分圧・比較器・フリップフロップ)	Behavioral model (divider, comparators, flip-flop)
+# check
+動作中の電源電流 IVM	Operating supply current IVM
+動抵抗 (5 mA)	Dynamic resistance (5 mA)
+動抵抗 ZZK ({} mA)	Dynamic resistance ZZK ({} mA)
+# rating condition
+取り付け穴 4 つ ⌀2.1 mm (11.4 × 48.26 mm の間隔)	4 mounting holes ⌀2.1 mm (spaced 11.4 × 48.26 mm)
+# rating name
+受信のしきい値	Receiver threshold
+受信の入力抵抗	Receiver input resistance
+# check
+可変品 ADP7102ARDZ-R7 の出力	Output of the adjustable version ADP7102ARDZ-R7
+# rating condition
+同時に何回路も流すと減る (図 5-4)	Less when several circuits conduct at the same time (Fig. 5-4)
+同時に流す回路の合計	Total of the circuits conducting at the same time
+# rating name
+同相電圧範囲	Common-mode voltage range
+吸収エネルギー	Absorbed energy
+# rating condition
+周囲 25 ℃ (θJA はここから計算)	Ambient 25 °C (θJA is calculated from this)
+周囲 30 ℃、広い銅箔	Ambient 30 °C, large copper area
+# rating name
+周囲温度	Ambient temperature
+# source
+命令は avr-sim (simavr の ATtiny85) が動かす	avr-sim (simavr's ATtiny85) runs the instructions
+# rating condition
+図 2、25 °C	Fig. 2, 25 °C
+# check
+基準電圧の変化 (低温)	Reference voltage change (cold)
+基準電圧の変化 (高温)	Reference voltage change (hot)
+# source
+外から見た動き (充電の 3 段階と表示) の動作モデル	Behavioral model of the behavior seen from outside (3 charging stages and indicators)
+太陽誘電 {} の スペックシートの Electrical Characteristics Data (DC バイアス特性・|Z| と ESR の周波数特性) の図の線 (ベクター) の点 (2026-12-14)	Taiyo Yuden {}: points of the graph lines (vector) in Electrical Characteristics Data (DC bias characteristic, and |Z| and ESR against frequency) in the spec sheet (2026-12-14)
+学習用の理想のスイッチ (6mm 角のタクトスイッチの足の位置)	Ideal switch for learning (pin positions of a 6mm square tactile switch)
+学習用の理想のスイッチ (2.54mm 間隔の 3 ピンのスライドスイッチ)	Ideal switch for learning (3-pin slide switch with 2.54mm pitch)
+# rating name
+守る電圧 VRWM	Standoff voltage VRWM
+# rating condition
+定格 (データシートはピンごとの内訳なし)	Rated value (the datasheet gives no breakdown by pin)
+# rating value
+定格の 85 ℃まで 50 %・125 ℃まで 33 %	50 % of the rating up to 85 °C, 33 % up to 125 °C
+# rating name
+実効のオン電流 IT(RMS)	RMS on-state current IT(RMS)
+容量 C	Capacitance C
+容量 CD	Capacitance CD
+# check
+容量 CD ({} V)	Capacitance CD ({} V)
+# rating name
+容量 CT	Capacitance CT
+導体抵抗	Conductor resistance
+巻線の発熱の目安	Rough guide to winding heating
+帰還電圧	Feedback voltage
+# rating condition
+待ち (idle)	Waiting (idle)
+# check
+待機の VM の電流 IM(STB)	Standby VM current IM(STB)
+# rating name
+待機の電流	Standby current
+# check
+応答時間 (出力 High → Low)	Response time (output High → Low)
+応答時間 (出力 Low → High)	Response time (output Low → High)
+応答時間 TTL (出力 High → Low)	Response time, TTL (output High → Low)
+応答時間 TTL (出力 Low → High)	Response time, TTL (output Low → High)
+# rating name
+抜き差しの回数	Mating cycles
+抵抗の両端の電圧	Voltage across the resistor
+# rating condition
+押す力 0.98 N	Operating force 0.98 N
+# rating name
+拘束電流	Stall current
+接合容量	Junction capacitance
+# check
+接合容量 ({} V)	Junction capacitance ({} V)
+# rating condition
+接合部からリードまで (代表)	Junction to lead (typ)
+接合部から端子まで	Junction to terminal
+# source
+新しいチップ (CSO:RFB) の値がある行はそれ	Rows that have a value for the new chip (CSO:RFB) use it
+新日本無線 NJM4558/4559 データシート (Ver.2013-11-05)	New Japan Radio NJM4558/4559 datasheet (Ver.2013-11-05)
+# rating name
+明抵抗	Light resistance
+暗抵抗	Dark resistance
+暗電流 ICEO	Dark current ICEO
+# check
+暗電流 Iro (10 V)	Dark current Iro (10 V)
+# rating name
+書き換えの回数	Write cycles
+書き込みの時間	Write time
+最大電流 (1 セグメント)	Maximum current (1 segment)
+最小の負荷電流	Minimum load current
+最小カソード電流	Minimum cathode current
+# source
+村田製作所 {} の Electrical Characteristics Data (DC バイアス特性・|Z| と ESR の周波数特性、2026 年 11 月時点) の図を読み取った値	Murata {}: values read from the graphs in Electrical Characteristics Data (DC bias characteristic, and |Z| and ESR against frequency, as of 2026-11)
+村田製作所 {} シリーズの仕様書 ({}) の定格・寸法・推奨ランド ({} の行)	Murata {} series specification ({}): ratings, dimensions, recommended land pattern ({} row)
+東芝 TB6612FNG データシート (2026-05-13 版) の電気的特性の表 (Ta = 25 °C、Vcc = 3 V、VM = 5 V の typ) と H-SW の制御の表	Toshiba TB6612FNG datasheet (2026-05-13 edition), electrical characteristics table (typ at Ta = 25 °C, Vcc = 3 V, VM = 5 V) and the H-SW control table
+東芝 TLP785,TLP785F データシート (2012-02-20)	Toshiba TLP785,TLP785F datasheet (2012-02-20)
+東芝 {} データシート ({})	Toshiba {} datasheet ({})
+止まっているときの電流と信号の入力だけの回路	Circuit of only the current at standstill and the signal input
+# rating name
+水晶	Crystal
+# source
+水晶の等価回路の代表値	Typical values of a crystal equivalent circuit
+# rating condition
+汚損度 2	Pollution degree 2
+# rating name
+消費電力	Power dissipation
+# check
+温度による変化 (低温)	Change with temperature (cold)
+温度による変化 (高温)	Change with temperature (hot)
+# rating condition
+温度上昇 40 K	Temperature rise 40 K
+温度上昇 55 K 以下	Temperature rise 55 K or less
+温度補償用 0 ± 30 ppm/℃	For temperature compensation, 0 ± 30 ppm/°C
+温度補償用 0 ± 30 ppm/℃ (−55〜150 ℃)	For temperature compensation, 0 ± 30 ppm/°C (−55 to 150 °C)
+温度補償用 0 ± 30 ppm/℃ (－55～125 ℃)	For temperature compensation, 0 ± 30 ppm/°C (−55 to 125 °C)
+# rating name
+測れる線の電圧	Measurable line voltage
+測定の時間	Measurement time
+湿度	Humidity
+溶断特性	Fusing characteristic
+漏れ電流 IR	Leakage current IR
+点く LED の電流 IFT	LED trigger current IFT
+# rating condition
+無負荷	No load
+# rating name
+無負荷回転数	No-load speed
+熱抵抗 (接合–外気)	Thermal resistance (junction to ambient)
+熱抵抗 (接合部-周囲)	Thermal resistance (junction to ambient)
+熱抵抗 Rth(j-mb)	Thermal resistance Rth(j-mb)
+熱抵抗 θJT	Thermal resistance θJT
+熱時定数	Thermal time constant
+# source
+理想に近い変圧器 (巻線の抵抗と漏れインダクタンス) の概算	Rough values for a nearly ideal transformer (winding resistance and leakage inductance)
+理想の電源	Ideal source
+# rating condition
+目安	Rough guide
+# source
+直流モーターの簡単な等価回路	Simple equivalent circuit of a DC motor
+# rating name
+直流電流増幅率 hFE	DC current gain hFE
+# rating condition
+短い時間だけ	Only for a short time
+# rating name
+短絡光電流	Short-circuit photocurrent
+# check
+短絡電流 Ik (1 mW/cm²)	Short-circuit current Ik (1 mW/cm²)
+# rating name
+空間距離・沿面距離	Clearance and creepage distance
+# source
+簡単な式で表した概算	Rough values from a simple equation
+# rating name
+精度	Accuracy
+# rating value
+約 50 kΩ で 3.3 V に	To 3.3 V through about 50 kΩ
+# rating condition
+細い電線では電流を少なく見る	With thinner wire, allow less current
+# check
+絶縁の漏れ電流	Insulation leakage current
+# rating name
+絶縁の試験電圧	Insulation test voltage
+絶縁耐圧	Isolation voltage
+# rating condition
+続けてかけない	Do not apply continuously
+線と GND の間、0 V	Between line and GND, 0 V
+# rating name
+繰り返しピークのオフ電圧 VDRM	Repetitive peak off-state voltage VDRM
+# rating condition
+繰り返し精度 高	High repeatability
+# rating name
+膝の動抵抗 ZZK	Knee dynamic resistance ZZK
+# check
+膝の電圧 (5.5 mA)	Knee voltage (5.5 mA)
+膝の電圧 (41 µA)	Knee voltage (41 µA)
+# rating condition
+自己の温度上昇を含める	Including its own temperature rise
+自己共振 約 {} GHz で	At self-resonance, about {} GHz
+# rating name
+色度 (x, y)	Chromaticity (x, y)
+# source
+見本の値 (代表的な例。実際の部品のデータシートの値ではない)	Sample values (a typical example, not values from the datasheet of a real part)
+角度はパルスの幅から (Arduino の Servo ライブラリの 544〜2400 µs)	The angle comes from the pulse width (544 to 2400 µs, as in Arduino's Servo library)
+# rating name
+許容損失 PD	Power dissipation PD
+# source
+誤差・ドリフトは入っていない	Error and drift are not included
+# rating value
+読み出し 12 mA (104 MHz)・書き込みと消去 20 mA	Read 12 mA (104 MHz), write and erase 20 mA
+読み出し 1 mA・書き込み 3 mA・待機 2 µA (最大)	Read 1 mA, write 3 mA, standby 2 µA (max)
+# rating condition
+負荷 3 kΩ	Load 3 kΩ
+負荷 54 Ω	Load 54 Ω
+負荷 45〜65 Ω	Load 45 to 65 Ω
+# rating value
+赤 1.9 V・青 3.3 V・緑 3.3 V (typ)	Red 1.9 V, blue 3.3 V, green 3.3 V (typ)
+赤 30・青 30・緑 25 mA	Red 30, blue 30, green 25 mA
+赤 75・青 120・緑 102.5 mW	Red 75, blue 120, green 102.5 mW
+赤 340・青 190・緑 280 ℃/W	Red 340, blue 190, green 280 °C/W
+# source
+赤色 LED の等価モデル (WP7113ID の値) を 8 つ	8 red LED equivalent models (WP7113ID values)
+# rating condition
+超えると巻線が焼ける	Above this the winding burns out
+送受信とも有効、無負荷	Driver and receiver both enabled, no load
+# rating name
+逆回復時間	Reverse recovery time
+逆電流	Reverse current
+# check
+逆電流 ({} V)	Reverse current ({} V)
+# rating value
+速断形 (F)	Fast-acting (F)
+# rating condition
+連続	Continuous
+# rating name
+連続の動作電圧	Continuous working voltage
+連続印加電圧	Continuous applied voltage
+過電流の保護	Overcurrent protection
+遮断容量	Breaking capacity
+遷移周波数 fT	Transition frequency fT
+選ぶピンの電圧	Select pin voltage
+# check
+開放電圧 Vo (1 mW/cm²)	Open-circuit voltage Vo (1 mW/cm²)
+雑音の密度 (100 Hz)	Noise density (100 Hz)
+雑音の密度 ({} kHz)	Noise density ({} kHz)
+# rating name
+雑音指数 NF	Noise figure NF
+# check
+電圧の上がり (1 → {} mA)	Voltage rise (1 → {} mA)
+# rating name
+電流 (ほかのピン)	Current (other pins)
+# source
+電流の式は代表値	The current equation is a typical value
+# rating name
+電流伝達率 CTR	Current transfer ratio CTR
+# check
+電流制限 (山)	Current limit (peak)
+# rating name
+電流制限の検出	Current limit sense
+# rating condition
+電源が切れているときも	Even when the power is off
+# rating name
+電源の電流	Supply current
+電源電圧 V+	Supply voltage V+
+電源電圧 VCC	Supply voltage VCC
+電源電圧 VS	Supply voltage VS
+静止電流	Quiescent current
+静電気の耐量	ESD withstand
+非繰り返しサージ電流	Non-repetitive surge current
+順方向電圧 (1 セグメント)	Forward voltage (1 segment)
+順方向電圧 (1 素子)	Forward voltage (1 element)
+# check
+順方向電圧 (1 素子、{} A)	Forward voltage (1 element, {} A)
+順方向電圧 (表、1 素子、1 A)	Forward voltage (table, 1 element, 1 A)
+順方向電圧 (表、{} A)	Forward voltage (table, {} A)
+順方向電圧 (表、{} mA)	Forward voltage (table, {} mA)
+# rating name
+順方向電圧 VF (1 素子)	Forward voltage VF (1 element)
+飽和電圧 VCE(sat)	Saturation voltage VCE(sat)
+# rating condition
+－55～125 ℃ で +22 %・－33 %	−55 to 125 °C: +22 %, −33 %
+－55～{} ℃ で ±{} %	−55 to {} °C: ±{} %

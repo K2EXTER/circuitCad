@@ -167,7 +167,10 @@ pub(super) fn quick_matches(query: &str, basic: &[Kind], library: &[PartDef], pr
         // pin names count only when one is typed in full, and the description only at the start of its words: "res" listed every
         // chip with a RESET pin (an ADC, the microcontrollers, the 555) and nothing about resistors
         let score = score_all(&own, &fields).or_else(|| {
-            let text = d.description.to_lowercase();
+            let mut text = d.description.to_lowercase();
+            if !i18n::is_ja() {
+                text = format!("{text}\n{}", i18n::tr_text(&d.description).to_lowercase());
+            }
             // Japanese has no spaces between words: a Japanese word may sit anywhere in the text
             let in_text = |w: &str| if w.is_ascii() { text.split(|c: char| !c.is_ascii_alphanumeric()).any(|t| t.starts_with(w)) } else { text.contains(w) };
             let pin_or_text = |w: &String| {
@@ -341,7 +344,7 @@ impl SchEditor {
                 ui.separator();
                 // what the picked part is, in a line of its own (always there, so that the box does not jump)
                 let about = match hits.get(q.sel).map(|h| h.target) {
-                    Some(QuickTarget::Lib(i)) => self.library.get(i).map_or("", |d| d.description.as_str()).split('。').next().unwrap_or_default().to_string(),
+                    Some(QuickTarget::Lib(i)) => self.library.get(i).map_or("", |d| i18n::first_sentence(&d.description)).trim_end_matches('。').to_string(),
                     Some(QuickTarget::Basic(_)) => i18n::tr("値を自由に決められる部品です。買える型番は、ライブラリの部品にあります").to_string(),
                     None => String::new(),
                 };

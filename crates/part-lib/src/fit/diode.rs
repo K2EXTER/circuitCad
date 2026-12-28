@@ -292,7 +292,8 @@ pub fn fit(p: &DiodeSpec) -> Result<Out, String> {
         limits.push(format!("温度: {from}に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 {lo:.1}〜{hi:.1} mV 下がります。"));
     }
     if let Some(r) = &p.recovery {
-        limits.push(format!("逆回復: {} から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。", r.note));
+        let which = if r.note.contains("typ") { "typ の値です。実物には、これより遅いものもあります" } else { "max の値なので、実物はふつう、これより速く戻ります" };
+        limits.push(format!("逆回復: {} から、蓄積時間 TT を決めました ({which})。", r.note));
     } else if let Some(s) = &p.no_recovery {
         limits.push(s.clone());
     } else {

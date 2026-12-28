@@ -1,0 +1,67 @@
+# series
+厚膜チップ抵抗 ±1% {} ({})	Thick-film chip resistor ±1% {} ({})
+とても小さく、手はんだは難しい	Very small, hard to solder by hand
+Panasonic のデータシート AOA0000C304 (29-May-25) の Ratings・Dimensions・型番の説明と、ランドパターンの資料 DMM0000COL17 で確かめた (2026-11-12)	Checked against the Ratings, Dimensions and part-number explanation in the Panasonic datasheet AOA0000C304 (29-May-25) and the land pattern document DMM0000COL17 (2026-11-12)
+KOA のデータシート RK73H (KOA Speer、寸法 10/26/25・定格 01/27/26) と Appendix A (包装、10/27/26)・Appendix B (ランド、04/15/26) で確かめた (2026-11-13)	Checked against the KOA datasheet RK73H (KOA Speer, dimensions 10/26/25, ratings 01/27/26), Appendix A (packaging, 10/27/26) and Appendix B (lands, 04/15/26) (2026-11-13)
+厚膜チップ抵抗 <高電力> ±1% {} ({})	Thick-film chip resistor <high power> ±1% {} ({})
+ROHM のデータシート MCR01S MQP series (2025.10.01 Rev.MCR01S-IA-006E)・シリーズの一覧 (MCRS, MCRE, MCR series、2026.09 Rev.002)・ランドはアプリケーションノート No.67AN023E Rev.010 (2026 年 1 月) で確かめた (2026-11-13)	Checked against the ROHM datasheet MCR01S MQP series (2025.10.01 Rev.MCR01S-IA-006E) and the series list (MCRS, MCRE, MCR series, 2026.09 Rev.002); lands from application note No.67AN023E Rev.010 (January 2026) (2026-11-13)
+ROHM のデータシート {} EQP series (2025.10.01 {})・シリーズの一覧 (MCRS, MCRE, MCR series、2026.09 Rev.002)・ランドはアプリケーションノート No.67AN023E Rev.010 (2026 年 1 月) で確かめた (2026-11-13)	Checked against the ROHM datasheet {} EQP series (2025.10.01 {}) and the series list (MCRS, MCRE, MCR series, 2026.09 Rev.002); lands from application note No.67AN023E Rev.010 (January 2026) (2026-11-13)
+Vishay のデータシート D/CRCW e3 (Document Number 20035、Revision 14-Apr-2026) で確かめた (2026-11-13)	Checked against the Vishay datasheet D/CRCW e3 (Document Number 20035, Revision 14-Apr-2026) (2026-11-13)
+厚膜チップ抵抗 車載品 ±1% {} ({})	Thick-film chip resistor, automotive ±1% {} ({})
+Yageo のデータシート AC series 0201 to 2512 (Product specification、Nov. 17, 2023 V.11) と、ランドは Yageo の Chip resistors Mounting (Feb. 13, 2018 V.10。Yageo のサイトで見つからず、Octopart が置いている Yageo の PDF) で確かめた (2026-11-13)	Checked against the Yageo datasheet AC series 0201 to 2512 (Product specification, Nov. 17, 2023 V.11); lands from Yageo's Chip resistors Mounting (Feb. 13, 2018 V.10; not found on Yageo's site, so the Yageo PDF hosted by Octopart) (2026-11-13)
+薄膜チップ抵抗 精密 ±0.1% ±25 ppm/℃ {} ({})	Thin-film chip resistor, precision ±0.1% ±25 ppm/°C {} ({})
+Yageo のデータシート RT series 0100 to 2512 (Product specification、Feb. 12, 2026 V.17) の電気的特性の表 (表 2) と寸法の表 (表 1) で確かめた (2026-11-23)	Checked against the electrical characteristics table (Table 2) and the dimension table (Table 1) of the Yageo datasheet RT series 0100 to 2512 (Product specification, Feb. 12, 2026 V.17) (2026-11-23)
+ランドは同じ大きさの AC と同じ Yageo の Chip resistors Mounting の推奨 (RT のデータシートはその資料を参照する)	The lands follow the recommendation in Yageo's Chip resistors Mounting, the same as the AC of the same size (the RT datasheet refers to that document)
+Susumu のカタログ「Metal thin film chip resistors (the highest precision) RG series」の電気的特性・寸法・低減曲線の表で確かめた (2026-11-23)	Checked against the electrical characteristics, dimensions and derating curve in the Susumu catalog "Metal thin film chip resistors (the highest precision) RG series" (2026-11-23)
+推奨ランドはカタログに無いので、寸法表 (L・W・下面の電極 b) から IPC-7351 の式で計算した	The catalog gives no recommended lands, so they were calculated from the dimension table (L, W, bottom electrode b) with the IPC-7351 formulas
+耐硫化	Sulfur-resistant
+炭素皮膜のリード線付き抵抗 ±5% 1/4 W	Leaded carbon film resistor ±5% 1/4 W
+ブレッドボードの定番	A breadboard standard
+KOA のデータシート CF (KOA Speer、寸法と型番 9/1/20・定格 10/28/30) と Appendix C (包装、08/13/26) で確かめた (2026-11-13)	Checked against the KOA datasheet CF (KOA Speer, dimensions and part numbers 9/1/20, ratings 10/28/30) and Appendix C (packaging, 08/13/26) (2026-11-13)
+金属皮膜のリード線付き抵抗 ±1% 1/4 W	Leaded metal film resistor ±1% 1/4 W
+精度が要るときに	For when accuracy matters
+KOA のデータシート MF, MFS, RK (KOA Speer、寸法と型番 6/5/25・定格 6/2/25。Mouser が置いている KOA の PDF) と Appendix C (包装、08/13/26) で確かめた (2026-11-13)	Checked against the KOA datasheet MF, MFS, RK (KOA Speer, dimensions and part numbers 6/5/25, ratings 6/2/25; the KOA PDF hosted by Mouser) and Appendix C (packaging, 08/13/26) (2026-11-13)
+金属板シャント抵抗 (電流検出) 4 W ±1% 2010 (5025)	Metal plate shunt resistor (current sensing) 4 W ±1% 2010 (5025)
+ROHM のデータシート GMR50 HJ シリーズ (2026.03.27 Rev. GMR50-IA-007J) の形名・表 1・表 2・定格・外形寸法・特性と、シリーズの一覧 GMR series (2026.03 Rev.002) で確かめた (2026-11-24)	Checked against the part numbering, Table 1, Table 2, ratings, dimensions and characteristics in the ROHM datasheet GMR50 HJ series (2026.03.27 Rev. GMR50-IA-007J) and the series list GMR series (2026.03 Rev.002) (2026-11-24)
+推奨ランドはデータシートに無いので、寸法から計算した	The datasheet gives no recommended lands, so they were calculated from the dimensions
+セメント抵抗 (横置き・リード線) ±5% {} W	Cement resistor (horizontal, leaded) ±5% {} W
+Yageo のデータシート Cement Resistors SQP Series / NSP Series (Product specification、Apr. 10, 2026 V.5) の型番・寸法・ディレーティングの曲線・電気的特性の表で確かめた (2026-12-15)	Checked against the part numbers, dimensions, derating curve and electrical characteristics table in the Yageo datasheet Cement Resistors SQP Series / NSP Series (Product specification, Apr. 10, 2026 V.5) (2026-12-15)
+ヒューズ抵抗 (過負荷で焼き切れて開く、燃えない金属皮膜、リード線) ±5% {} W	Fusible resistor (burns open on overload, flameproof metal film, leaded) ±5% {} W
+Vishay のデータシート NFR25, NFR25H (Document 28737, Rev. 06-Sep-16) の技術仕様の表・寸法・型番・ディレーティング・溶断特性の図で確かめた (2026-12-18)	Checked against the technical specifications table, dimensions, part numbers, derating and fusing characteristic graphs in the Vishay datasheet NFR25, NFR25H (Document 28737, Rev. 06-Sep-16) (2026-12-18)
+電流検出用の低抵抗 (厚膜) ±1% {} ({}) {} W	Low-value resistor for current sensing (thick film) ±1% {} ({}) {} W
+Yageo のデータシート CURRENT SENSOR - LOW TCR PT series (Product specification、Sep. 09, 2025 V.4) の型番・寸法・電気的特性の表・ディレーティングの図と、7W の品の電力は Yageo の型番ごとの仕様のページ (PT0402FR-7W0R22L 0.125 W・PT0603FR-7W0R22L 0.2 W・PT0805FR-7W0R22L 0.25 W・PT1206FR-7W0R22L 0.5 W・PT2010FK-7W0R1L 1 W・PT2512FK-7W0R22L 2 W)、ランドは Yageo の Chip resistors Mounting (Feb. 13, 2018 V.10) で確かめた (2026-12-21)	Checked against the part numbers, dimensions, electrical characteristics table and derating graph in the Yageo datasheet CURRENT SENSOR - LOW TCR PT series (Product specification, Sep. 09, 2025 V.4); the power of the 7W parts from Yageo's specification page for each part number (PT0402FR-7W0R22L 0.125 W, PT0603FR-7W0R22L 0.2 W, PT0805FR-7W0R22L 0.25 W, PT1206FR-7W0R22L 0.5 W, PT2010FK-7W0R1L 1 W, PT2512FK-7W0R22L 2 W); lands from Yageo's Chip resistors Mounting (Feb. 13, 2018 V.10) (2026-12-21)
+酸化金属皮膜の低抵抗 (リード線) ±5% {} W	Low-value metal oxide film resistor (leaded) ±5% {} W
+KOA Speer のデータシート MOS reduced size metal oxide power type leaded resistor (11/9/24) の寸法・型番の作り方・定格の表・ディレーティングの図・表面の温度上昇の図で確かめた (2026-12-21)	Checked against the dimensions, part numbering, ratings table, derating graph and surface temperature rise graph in the KOA Speer datasheet MOS reduced size metal oxide power type leaded resistor (11/9/24) (2026-12-21)
+型番は販売店の MOSX1/2CT52AR22J・MOSX2CT52AR22J で形を確かめた	The form of the part number was confirmed with MOSX1/2CT52AR22J and MOSX2CT52AR22J at distributors
+# family
+小形・低インピーダンス	Small, low impedance
+高リプル・長寿命・低インピーダンス	High ripple, long life, low impedance
+汎用・小形	General purpose, small
+小形・低インピーダンス・スイッチング電源向け	Small, low impedance, for switching supplies
+面実装 (V チップ)・低インピーダンス	Surface mount (V-chip), low impedance
+低 ESR	Low ESR
+タンタル	Tantalum
+汎用の固体タンタル (MnO2)	General-purpose solid tantalum (MnO2)
+村田製作所	Murata
+積層セラミック	Multilayer ceramic
+一般用 ({}: −55〜{} ℃ で ±{} %)	General purpose ({}: ±{@3} % over −55 to {@2} °C)
+一般用 (C0G: 温度補償用 0 ± 30 ppm/℃、CH: 温度補償用 0 ± 60 ppm/℃ (20〜85 ℃))	General purpose (C0G: temperature compensating 0 ± 30 ppm/°C, CH: temperature compensating 0 ± 60 ppm/°C (20 to 85 °C))
+車載用 (AEC-Q200)・高温 (150 ℃まで) (NP0: 温度補償用 0 ± 30 ppm/℃ (−55〜150 ℃))	Automotive (AEC-Q200), high temperature (up to 150 °C) (NP0: temperature compensating 0 ± 30 ppm/°C (−55 to 150 °C))
+車載用 (AEC-Q200)・高温 (150 ℃まで) (X8R: −55〜150 ℃ で ±15 %、X8L: −55〜150 ℃ で +15 %・−40 %)	Automotive (AEC-Q200), high temperature (up to 150 °C) (X8R: ±15 % over −55 to 150 °C, X8L: +15 %/−40 % over −55 to 150 °C)
+太陽誘電	Taiyo Yuden
+一般用 (X7T: −55〜125 ℃ で +22 %・−33 %)	General purpose (X7T: +22 %/−33 % over −55 to 125 °C)
+京セラ (KYOCERA AVX)	KYOCERA (KYOCERA AVX)
+一般用 (X7R: －55～125 ℃ で ±15 %)	General purpose (X7R: ±15 % over −55 to 125 °C)
+一般用 (民生、75 V まで) (C0G: 温度補償用 0 ± 30 ppm/℃ (－55～125 ℃))	General purpose (consumer, up to 75 V) (C0G: temperature compensating 0 ± 30 ppm/°C (−55 to 125 °C))
+一般用 (民生、75 V まで) (X5R: －55～85 ℃ で ±15 %、X5S: －55～85 ℃ で ±22 %)	General purpose (consumer, up to 75 V) (X5R: ±15 % over −55 to 85 °C, X5S: ±22 % over −55 to 85 °C)
+一般用 (民生、75 V まで) ({}: －55～{} ℃ で ±{} %)	General purpose (consumer, up to 75 V) ({}: ±{@3} % over −55 to {@2} °C)
+一般用 (民生、75 V まで) (X7S: －55～125 ℃ で ±22 %、X7T: －55～125 ℃ で +22 %・－33 %)	General purpose (consumer, up to 75 V) (X7S: ±22 % over −55 to 125 °C, X7T: +22 %/−33 % over −55 to 125 °C)
+# sentences the older keys cover only as part of a longer text
+起動: EN から出力の 90 % まで {} µs	Startup: {} µs from EN to 90 % of the output
+入力が {} V (UVLO) を超え、EN が {} V を超えると動きます (しきい値のヒステリシスは入れていない。EN は使わなければ VIN へ)	It runs when the input is above {} V (UVLO) and EN is above {} V (threshold hysteresis is not modeled; tie EN to VIN if unused)
+{} A で {} s 以内に切れる (表の最大)	Trips within {@2} s at {@1} A (the table's maximum)
+{} mA で {} s 以内に切れる (表の最大)	Trips within {@2} s at {@1} mA (the table's maximum)
+{} ℃ では {} mA まで (暑い所では早く切れる)	Up to {@2} mA at {@1} °C (it trips sooner in hot places)
+{} ℃ では {} A まで (暑い所では早く切れる)	Up to {@2} A at {@1} °C (it trips sooner in hot places)
+抵抗 {}～{} Ω、切れているときの電力 {} W	Resistance {} to {} Ω, power when tripped {} W
+抵抗 {} Ω ±{} %	Resistance {} Ω ±{} %

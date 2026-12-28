@@ -89,7 +89,7 @@ impl SchEditor {
                                         crate::widgets::heading_inline(ui, fam.to_string()).on_hover_text(i18n::tr_dyn(family_tip(fam)));
                                         for &i in parts {
                                             let sel = self.tool == Tool::Place && self.place_lib == Some(i);
-                                            if ui.selectable_label(sel, &self.library[i].name).on_hover_text(i18n::tr_dyn(&lib_hover(&self.library[i]))).clicked() {
+                                            if ui.selectable_label(sel, &self.library[i].name).on_hover_ui(|ui| lib_hover_ui(ui, &self.library[i])).clicked() {
                                                 chosen = Some(i);
                                                 ui.close();
                                             }
@@ -171,11 +171,11 @@ impl SchEditor {
                 let combo_width = ui.available_width() - 76.0;
                 egui::ComboBox::from_id_salt("lib_cat")
                     .width(combo_width)
-                    .selected_text(if self.lib.cat.is_empty() { "すべてのカテゴリ".to_string() } else { self.lib.cat.clone() })
+                    .selected_text(if self.lib.cat.is_empty() { i18n::tr("すべてのカテゴリ").to_string() } else { i18n::tr_dyn(&self.lib.cat) })
                     .show_ui(ui, |ui| {
                         ui.selectable_value(&mut self.lib.cat, String::new(), i18n::tr("すべてのカテゴリ"));
                         for c in cats {
-                            ui.selectable_value(&mut self.lib.cat, c.clone(), c);
+                            ui.selectable_value(&mut self.lib.cat, c.clone(), i18n::tr_dyn(c));
                         }
                     }).response.on_hover_text(i18n::tr("ライブラリ部品の分類。選んだ分類だけを一覧に出します"));
                 ui.checkbox(&mut self.lib.sim_only, i18n::tr("◎のみ")).on_hover_text(i18n::tr("◎ は、シミュレーションモデルのある部品の印です。入れると、◎ の部品だけを表示します (◎ のない部品は、基板づくり用です)"));
@@ -204,7 +204,9 @@ impl SchEditor {
                         .or_else(|| part_lib::capfamily::member(&d.name).map(|(f, _)| format!("{} {} {} {}", f.series, f.maker, f.kind, f.feature)))
                         .or_else(|| part_lib::drumfam::member(&d.name).map(|(f, _)| format!("{} {} {} {} {}", f.series, f.maker, f.kind, f.size, f.search)))
                         .unwrap_or_default();
-                    match_rank(&f, &d.name, &[cat_of(i), pins.as_str(), d.footprint_name().as_str(), series.as_str()], &d.description).map(|r| (r, i))
+                    // on the English screen the English words find a part too
+                    let (cat_en, text_en) = if i18n::is_ja() { Default::default() } else { (i18n::tr_dyn(cat_of(i)), i18n::tr_text(&d.description)) };
+                    match_rank(&f, &d.name, &[cat_of(i), pins.as_str(), d.footprint_name().as_str(), series.as_str(), cat_en.as_str()], &format!("{}\n{text_en}", d.description)).map(|r| (r, i))
                 })
                 .collect();
             ranked.sort_by_key(|(rank, _)| *rank);
@@ -242,7 +244,8 @@ impl SchEditor {
                             None => (format!("{}{mark}", d.name), lib_hover(d)),
                         },
                     };
-                    if (pic | ui.selectable_label(selected, label)).on_hover_text(hover).clicked() {
+                    // translated only when it is shown: the list has a hover for every row
+                    if (pic | ui.selectable_label(selected, label)).on_hover_ui(|ui| _ = ui.label(i18n::tr_text(&hover))).clicked() {
                         chosen = Some(i);
                     }
                     if let Some((s, _)) = part_lib::series::member(&d.name) {
@@ -260,7 +263,7 @@ impl SchEditor {
                 if !filtering {
                     for (title, ids, tip) in [("★ お気に入り", &favs, "☆ を押した部品"), ("最近使った部品", &recents, "最近置いた部品 (新しい順)")] {
                         if !ids.is_empty() {
-                            ui.label(egui::RichText::new(title).small().strong()).on_hover_text(tip);
+                            ui.label(egui::RichText::new(i18n::tr(title)).small().strong()).on_hover_text(i18n::tr(tip));
                             for &i in ids {
                                 row(ui, i, sel(i), &self.lib.prefs);
                             }
@@ -335,13 +338,13 @@ impl SchEditor {
                     // the first sentence of the description; the rest, where the model comes from and the pins fold under "詳しく", so a long
                     // description (a maker's series runs to ten lines) does not push the list and the buttons out of the panel. A capacitor
                     // family's card already says the series on its top line and the value on its drums: the sentence would repeat them
-                    let first = if family.is_some() { "" } else { d.description.split_inclusive('。').next().unwrap_or("").trim() };
+                    let first = if family.is_some() { "" } else { i18n::first_sentence(&d.description) };
                     if !first.is_empty() {
-                        ui.add(egui::Label::new(egui::RichText::new(first).small()).wrap()).on_hover_text(&d.description);
+                        ui.add(egui::Label::new(egui::RichText::new(i18n::tr_text(first)).small()).wrap()).on_hover_ui(|ui| _ = ui.label(i18n::tr_text(&d.description)));
                     }
                     egui::CollapsingHeader::new(i18n::tr("詳しく")).id_salt("lib_details").default_open(false).show(ui, |ui| {
                         if first.len() < d.description.trim().len() {
-                            ui.small(&d.description);
+                            ui.small(i18n::tr_text(&d.description));
                         }
                         if let Some(m) = &d.sim {
                             super::origin_ui(ui, &d.name, m, "lib_origin");
@@ -444,6 +447,10 @@ impl SchEditor {
             self.choose_library_part(i);
         }
     }
+}
+
+fn lib_hover_ui(ui: &mut egui::Ui, d: &part_lib::PartDef) {
+    ui.label(i18n::tr_text(&lib_hover(d)));
 }
 
 /// Tooltip of a library part: its description, then what its model leaves out.

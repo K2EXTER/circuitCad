@@ -578,7 +578,7 @@ fn advice_ui(ui: &mut egui::Ui, c: &Component, dc: Option<&DcView>, fresh: bool,
         if let Some(r) = ratings.filter(|r| !r.is_empty()) {
             crate::widgets::section_heading(ui, "データシートの情報");
             for l in r.summary().lines() {
-                ui.label(i18n::trf!("・{l}"));
+                ui.label(i18n::tr_text(&format!("・{l}")));
             }
         } else if c.custom.is_some() {
             ui.label(i18n::tr("この部品には、定格 (データシートの情報) が入っていません。「＋ 部品を作る」の部品フォームの「データシートの情報」で入れられます"));
@@ -619,7 +619,7 @@ fn advice_ui(ui: &mut egui::Ui, c: &Component, dc: Option<&DcView>, fresh: bool,
             Some(r) => {
                 let ok = sim_core::meets(&req, r, true);
                 let (text, color) = if ok { ("✔ この部品は、2 倍の余裕を満たしています", crate::theme::ok()) } else { ("✖ この部品は、2 倍の余裕を満たしていません (いずれかの最大定格が足りない、または不明です)", crate::theme::error()) };
-                ui.colored_label(color, text);
+                ui.colored_label(color, i18n::tr(text));
             }
             None => {
                 ui.label(i18n::tr("この部品の定格が分からないので、判定できません。データシートで、上の条件を満たすか確かめてください"));

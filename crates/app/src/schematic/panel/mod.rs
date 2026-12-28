@@ -690,7 +690,7 @@ pub(super) fn origin_ui(ui: &mut egui::Ui, part: &str, m: &sch_core::SimModel, i
         line.on_hover_text(i18n::tr("このモデルが何から作られたか、データシートとどれだけ合うかは、まだ記録がありません。結果は目安として使い、大事な値はデータシートで確かめてください"));
     }
     if let Some(src) = origin.as_ref().map(|o| o.source.as_str()).filter(|s| !s.is_empty()) {
-        ui.small(i18n::trf!("出典: {}", src));
+        ui.small(i18n::trf!("出典: {}", i18n::tr_text(src)));
     }
     let Some(c) = checks else { return };
     // a heading whose hover holds the table, not a fold: it sits in the part's band, which folds already (at most two levels)
@@ -714,7 +714,7 @@ fn checks_table(ui: &mut egui::Ui, c: &part_lib::model_checks::ModelChecks, id: 
         ui.end_row();
         for r in &c.rows {
             ui.small(i18n::tr_dyn(&r.item));
-            ui.small(if r.target.is_empty() { &r.datasheet } else { &r.target });
+            ui.small(i18n::tr_text(if r.target.is_empty() { &r.datasheet } else { &r.target }));
             let model = egui::RichText::new(&r.model);
             ui.small(if r.tested { model.color(crate::theme::ok()) } else { model });
             ui.small(&r.diff);
@@ -739,14 +739,14 @@ pub(super) fn model_notes_ui(ui: &mut egui::Ui, part: &str, m: &sch_core::SimMod
     ui.horizontal_wrapped(|ui| {
         let item = |ui: &mut egui::Ui, text: String| ui.add(egui::Label::new(egui::RichText::new(text).small().weak().underline()).sense(egui::Sense::hover())).on_hover_cursor(egui::CursorIcon::Help);
         if let Some(src) = origin.as_ref().map(|o| o.source.as_str()).filter(|s| !s.is_empty()) {
-            item(ui, i18n::tr("出典").to_string()).on_hover_text(src);
+            item(ui, i18n::tr("出典").to_string()).on_hover_text(i18n::tr_text(src));
         }
         if let Some(c) = checks {
             item(ui, i18n::trf!("比べた値 ({})", c.rows.len())).on_hover_ui(|ui| checks_table(ui, c, id));
         }
         if !limits.is_empty() {
             let list: Vec<String> = limits.iter().map(|l| format!("・{l}")).collect();
-            item(ui, i18n::trf!("限界 ({})", limits.len())).on_hover_text(i18n::trf!("このモデルが表していないこと\n{}", list.join("\n")));
+            item(ui, i18n::trf!("限界 ({})", limits.len())).on_hover_text(i18n::trf!("このモデルが表していないこと\n{}", i18n::tr_text(&list.join("\n"))));
         }
     });
 }
@@ -760,6 +760,6 @@ pub(super) fn limits_ui(ui: &mut egui::Ui, limits: &[String], _id: &str) {
     let list: Vec<String> = limits.iter().map(|l| format!("・{l}")).collect();
     ui.horizontal(|ui| {
         ui.small(egui::RichText::new(i18n::trf!("このモデルの限界 ({})", limits.len())).strong());
-        crate::icons::help(ui, &list.join("\n"));
+        crate::icons::help(ui, &i18n::tr_text(&list.join("\n")));
     });
 }

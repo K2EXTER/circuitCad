@@ -228,6 +228,9 @@ struct Table {
     exact: HashMap<String, String>,
     templates: Vec<Template>,
     by_key: HashMap<String, usize>,
+    /// The keys by their text with every word that holds a digit (and every placeholder) replaced by `#`: how a text whose numbers differ finds its key
+    /// without going through them all (`tr_shape`).
+    by_shape: HashMap<String, Vec<usize>>,
     /// The templates tried by `tr_dyn`, the one with the most fixed text first.
     free_order: Vec<usize>,
 }
@@ -283,6 +286,10 @@ fn table() -> &'static Table {
                     let (js, es) = merge_runs(js, es);
                     let lit_len = js.iter().map(|s| if let Seg::Lit(l) = s { l.chars().count() } else { 0 }).sum();
                     t.by_key.insert(ja.clone(), t.templates.len());
+                    if lit_len >= 2 {
+                        let shape: String = js.iter().map(|s| if let Seg::Lit(l) = s { l.as_str() } else { "0" }).collect();
+                        t.by_shape.entry(number_shape(&shape)).or_default().push(t.templates.len());
+                    }
                     t.templates.push(Template { ja: js, en: es, lit_len });
                 }
                 t.exact.entry(ja).or_insert(en);
@@ -297,6 +304,11 @@ fn table() -> &'static Table {
 
 fn lookup_exact(s: &str) -> Option<&'static str> {
     table().exact.get(s).map(|e| e.as_str())
+}
+
+/// A text without a Japanese word may still have the Japanese marks ("IF = 0.5 A、IR = 1 A", "−40〜105 ℃").
+fn ascii_marks(s: &str) -> String {
+    if s.contains(['、', '〜']) { s.replace('、', ", ").replace('〜', "–") } else { s.to_string() }
 }
 
 fn has_japanese(s: &str) -> bool {
@@ -415,8 +427,11 @@ pub fn tr_dyn(s: &str) -> String {
     if let Some(o) = overridden(s) {
         return o.to_string();
     }
-    if is_ja() || !has_japanese(s) {
+    if is_ja() {
         return s.to_string();
+    }
+    if !has_japanese(s) {
+        return ascii_marks(s);
     }
     if let Some(e) = lookup_exact(s) {
         return e.to_string();
@@ -426,11 +441,12 @@ pub fn tr_dyn(s: &str) -> String {
         return hit.unwrap_or_else(|| s.to_string());
     }
     let outer = SCANS.with(|c| c.get().is_none().then(|| c.set(Some(MAX_SCANS))).is_some());
-    let whole = tr_template(s).or_else(|| tr_marked(s)).or_else(|| tr_lines(s));
+    let quick = tr_shape(s).or_else(|| tr_sentences(s, false));
+    let whole = quick.or_else(|| tr_template(s)).or_else(|| tr_marked(s)).or_else(|| tr_lines(s));
     let found = match whole {
         Some(e) if all_english(&e) => Some(e),
         // some of it stayed Japanese: a text the code put together from several keys
-        w => tr_list(s).or_else(|| tr_joined(s)).or(w),
+        w => tr_list(s).or_else(|| tr_sentences(s, true)).or_else(|| tr_joined(s)).or(w),
     };
     let tired = SCANS.with(|c| c.get()) == Some(0);
     if outer {
@@ -488,6 +504,81 @@ fn tr_template(s: &str) -> Option<String> {
         }
     }
     first
+}
+
+/// The text with every word that holds a digit replaced by `#`: a number, a part's name ("村田 GRM1882C1H102JA01、φ10 × 12.5 mm" →
+/// "村田 #、φ# × # mm").
+fn number_shape(s: &str) -> String {
+    let word = |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+' | '/' | '_');
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(c) = rest.chars().next() {
+        let end = if c.is_ascii_alphanumeric() { rest.find(|c| !word(c)).unwrap_or(rest.len()) } else { c.len_utf8() };
+        let w = &rest[..end];
+        out.push_str(if w.contains(|c: char| c.is_ascii_digit()) { "#" } else { w });
+        rest = &rest[end..];
+    }
+    out
+}
+
+/// The text of a key whose placeholders stand for numbers or part names, entirely in English or not at all.
+fn tr_shape(s: &str) -> Option<String> {
+    let t = table();
+    t.by_shape.get(&number_shape(s))?.iter().map(|&i| &t.templates[i]).find_map(|tp| capture(&tp.ja, s).and_then(|v| fill(&tp.ja, &tp.en, &v))).filter(|e| all_english(e))
+}
+
+/// The sentences of a text: cut after each "。" that is not inside brackets.
+fn sentences(s: &str) -> Vec<&str> {
+    let (mut out, mut from, mut depth) = (vec![], 0, 0i32);
+    for (i, c) in s.char_indices() {
+        match c {
+            '(' | '「' | '（' => depth += 1,
+            ')' | '」' | '）' => depth = (depth - 1).max(0),
+            '。' if depth == 0 => {
+                out.push(&s[from..i + c.len_utf8()]);
+                from = i + c.len_utf8();
+            }
+            _ => {}
+        }
+    }
+    out.push(&s[from..]);
+    out.retain(|p| !p.trim().is_empty());
+    out
+}
+
+/// The first sentence of a text, its "。" included.
+pub fn first_sentence(s: &str) -> &str {
+    sentences(s).first().map_or("", |p| p.trim())
+}
+
+/// A text of several lines from different places (a part's tooltip: its description, its ratings, what its model leaves out), each line
+/// translated on its own: a line without a key stays Japanese and does not hold back the others.
+pub fn tr_text(s: &str) -> String {
+    if is_ja() {
+        return s.to_string();
+    }
+    s.split('\n').map(tr_dyn).collect::<Vec<_>>().join("\n")
+}
+
+/// Prose put together from sentences that each have a key (a part's description, what its model leaves out): only when all have one.
+/// A sentence's key is written with or without its "。". `deep` looks for a sentence's key in every way, not only the quick ones.
+fn tr_sentences(s: &str, deep: bool) -> Option<String> {
+    if s.contains('\n') {
+        return None;
+    }
+    let (mark, body) = s.strip_prefix('・').map_or(("", s), |b| ("• ", b));
+    let known = |t: &str| if all_english(t) { Some(t.to_string()) } else { lookup_exact(t).map(str::to_string).filter(|e| all_english(e)).or_else(|| tr_shape(t)) };
+    let mut out = vec![];
+    for p in sentences(body) {
+        let p = p.trim();
+        let bare = p.strip_suffix('。');
+        let mut en = known(p).or_else(|| known(bare?)).or_else(|| (deep && p.len() < s.len()).then(|| tr_dyn(bare.unwrap_or(p))).filter(|e| all_english(e)))?.trim().to_string();
+        if bare.is_some() && !en.ends_with(['.', '!', '?', ':']) {
+            en.push('.');
+        }
+        out.push(en);
+    }
+    (!out.is_empty()).then(|| format!("{mark}{}", out.join(" ")))
 }
 
 /// A text put together from several keys ("… dB 下げます" + "。ただし {} で…" + " (ほかに {} 本)"): cut where such pieces begin, and
@@ -675,6 +766,13 @@ mod tests {
         }
         assert_eq!(tr_dyn("C1・C2・R1"), "C1, C2, R1");
         assert!(tr_dyn("16kHz で +29 dB。表に無い変な文です").contains("表に無い変な文です"));
+        // a part's text: a key a sentence, one key for the texts that differ in their numbers; a line without a key stays as it is
+        let part = "抵抗 7.7 Ω ±20 %。85 ℃ では 5.6 mA まで (暑い所では早く切れる)。";
+        assert_eq!(tr_dyn(part), "Resistance 7.7 Ω ±20 %. Up to 5.6 mA at 85 °C (it trips sooner in hot places).");
+        assert_eq!(tr_text(&format!("自作の部品だよ\n{part}")).lines().next(), Some("自作の部品だよ"));
+        assert_eq!(tr_dyn("IF = 0.5 A、−40〜105 ℃"), "IF = 0.5 A, −40–105 ℃");
+        assert_eq!(number_shape("村田 GRM1882C1H102JA01、φ10 × 12.5 mm"), "村田 #、φ# × # mm");
+        assert_eq!(first_sentence("保護 (5 V。静電気も) に。安い"), "保護 (5 V。静電気も) に。");
         // a changed wording shows on the Japanese screen only (this test owns the language while it runs)
         let pairs = parse_overrides(&format!("# 試し\n{}\n", override_line("上書きの試し", "書き換えた\n2 行目")));
         assert_eq!(pairs, vec![("上書きの試し".to_string(), "書き換えた\n2 行目".to_string())]);

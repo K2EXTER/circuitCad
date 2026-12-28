@@ -1,0 +1,567 @@
+# description
+帯の側がカソード K で、信号に K、GND に A をつなぐ	The band side is the cathode K; connect K to the signal and A to GND
+帯の側がカソード K で、守る線の + に K、GND に A をつなぐ	The band side is the cathode K; connect K to the + of the line to protect and A to GND
+平たい面実装のブリッジダイオード 1000 V 1 A (SOPA-4、ABS)	Flat surface-mount bridge rectifier 1000 V 1 A (SOPA-4, ABS)
+年月日・時分秒を数え続ける	Keeps counting the date and the time (year, month, day, hours, minutes, seconds)
+店の 1N4007W・A7 と同じ役目で、SMA の S1・M7 の半分の場所で済む	Does the same job as the 1N4007W / A7 sold in shops, in half the space of an SMA S1 / M7
+従来品は新規設計に勧められていない	The older type is not recommended for new designs
+必ずデータシートで確認してください	Always check the datasheet
+応答時間 {} µs (5 mV のオーバードライブ)・300 ns (大きい入力)、電源電流 {} µA/回路	Response time {} µs (5 mV overdrive), 300 ns (large input), supply current {} µA/circuit
+手はんだしやすい大きさ	A size that is easy to solder by hand
+手はんだしやすい大きさ {} MΩ ±1%	A size that is easy to solder by hand, {} MΩ ±1%
+手はんだしやすい大きさ {} kΩ ±1%	A size that is easy to solder by hand, {} kΩ ±1%
+手はんだしやすい大きさ {} Ω ±1%	A size that is easy to solder by hand, {} Ω ±1%
+手はんだで変換基板に載せられる版	The version that can be hand-soldered onto an adapter board
+手はんだは難しいので、基板の組み立てを頼むとき向け	Hard to solder by hand, so it suits boards you have assembled for you
+抵抗 10kΩ (寄生インダクタンス 1n・並列容量 100f)	Resistor 10kΩ (parasitic inductance 1n, parallel capacitance 100f)
+抵抗 0.03〜0.12 Ω、切れているときの電力 1.0 W	Resistance 0.03 to 0.12 Ω, power when tripped 1.0 W
+抵抗が数 Ω あるので、小さな電流の線 (センサー・信号線・小さな電源) の保護に	Its resistance is several Ω, so it suits lines with small currents (sensors, signal lines, small supplies)
+抵抗値の印字あり	The resistance is printed on the part
+抵抗値の印字なし	The resistance is not printed on the part
+抵抗値は本体に文字で印字	The resistance is printed on the body in characters
+抵抗値は裏の電極に 4 端子で当てて測った値なので、2 端子のランドでは銅とはんだの抵抗が足される	The resistance is measured with 4 terminals on the bottom electrodes, so a 2-terminal land pattern adds the resistance of the copper and solder
+抵抗入りトランジスタ (デジタルトランジスタ) NPN 50V 100mA、R1 = R2 = 10kΩ (TO-92, ピン1=GND 2=OUT 3=IN。秋月の DTC114EL)	Transistor with built-in resistors (digital transistor) NPN 50V 100mA, R1 = R2 = 10kΩ (TO-92, pin 1=GND 2=OUT 3=IN. DTC114EL sold by Akizuki)
+抵抗入りトランジスタ (デジタルトランジスタ) NPN 50V {}、R1 = R2 = {}Ω ({} / ROHM {}、ピン1=IN 2=GND 3=OUT、捺印 {})	Transistor with built-in resistors (digital transistor) NPN 50V {}, R1 = R2 = {}Ω ({} / ROHM {}, pin 1=IN 2=GND 3=OUT, marking {})
+抵抗入りトランジスタ (デジタルトランジスタ) PNP 50V {}、R1 = R2 = {}Ω ({} / ROHM {}、ピン1=IN 2=GND 3=OUT、捺印 {})	Transistor with built-in resistors (digital transistor) PNP 50V {}, R1 = R2 = {}Ω ({} / ROHM {}, pin 1=IN 2=GND 3=OUT, marking {})
+抵抗入りトランジスタ (デジタルトランジスタ) PNP −50V −100mA、R1 = R2 = 10kΩ (TO-92, ピン1=GND 2=OUT 3=IN。秋月の DTA114EL)	Transistor with built-in resistors (digital transistor) PNP −50V −100mA, R1 = R2 = 10kΩ (TO-92, pin 1=GND 2=OUT 3=IN. DTA114EL sold by Akizuki)
+押しボタン (タクトスイッチ 6mm 角、押している間だけ閉じる)	Push button (tactile switch, 6mm square, closed only while pressed)
+押す力違いは B3F-1002 (1.47 N)・1005 (2.55 N)、高さ違いは B3F-1020 (5.0 mm) など	Other operating forces: B3F-1002 (1.47 N), 1005 (2.55 N); other heights: B3F-1020 (5.0 mm) and so on
+拡張の使い方 (1000 時間で抵抗値の変化 2 % まで) なら {} W まで使えるが、ここでは標準 ({} W、1 % まで) の値を定格にした	In extended operation (resistance change up to 2 % in 1000 hours) it can be used up to {} W, but here the rating is the standard value ({} W, change up to 1 %)
+振動に強い品 (末尾 V) は別の型番で、ランドも違います	The vibration-resistant version (suffix V) has a different part number and a different land pattern
+接点 Ag + Au クラッド、接触抵抗 50 mΩ 以下、最小開閉 10 µA 10 mV、絶縁抵抗 1000 MΩ 以上	Contacts Ag + Au clad, contact resistance 50 mΩ or less, minimum switching load 10 µA 10 mV, insulation resistance 1000 MΩ or more
+接点の足は本体の前へ曲がって出て、本体の下の固定の足 (2 本) より 2.4 mm 前で基板に入る	The contact legs bend out toward the front of the body and enter the board 2.4 mm in front of the fixing legs (2) under the body
+接点は片側に寄っている	The contacts are toward one side
+故障シミュレーションで巻線の断線・レアショートと軸のロックを試せる	Fault simulation lets you try an open winding, shorted turns and a locked shaft
+数値は代表値	The numbers are typical values
+数値は概算	The numbers are approximate
+数十 kHz までのスイッチング・スナバに	For switching up to several tens of kHz, and for snubbers
+整流したあとの高い電圧・ニキシー管の陽極の側に	For high voltages after rectification, and the anode side of Nixie tubes
+整流したあとの高い電圧・ニキシー管・高圧の信号に	For high voltages after rectification, Nixie tubes and high-voltage signals
+整流ダイオード {} 3A (DO-201AD, 帯の側がカソード K)	Rectifier diode {} 3A (DO-201AD, the band side is the cathode K)
+整流ダイオード {} 1A (DO-41、帯の側がカソード K)	Rectifier diode {} 1A (DO-41, the band side is the cathode K)
+文字の液晶 (1602) の I²C 変換の基板に載っているもの	The one on the I²C adapter boards for character LCDs (1602)
+日本の入門書・オーディオの定番	A standard choice in Japanese beginner books and audio
+日本の入門書・キットの定番で、2SA1015 とコンプリメンタリ	A standard choice in Japanese beginner books and kits, and the complement of the 2SA1015
+日本電産 (Nidec Components) の小形スライドスイッチ MFS シリーズ、4 回路 2 接点 (4PDT)	Nidec Components small slide switch, MFS series, 4 poles 2 contacts (4PDT)
+日本電産 (Nidec Components) の小形スライドスイッチ MFS シリーズ、2 回路 2 接点 (DPDT)	Nidec Components small slide switch, MFS series, 2 poles 2 contacts (DPDT)
+日本電産 (Nidec Components) の小形スライドスイッチ MFS シリーズ、1 回路 2 接点 (SPDT)	Nidec Components small slide switch, MFS series, 1 pole 2 contacts (SPDT)
+昇圧・降圧・反転 (負電圧) のどれにも組める定番	A standard part that can be built as step-up, step-down or inverting (negative voltage)
+明るいほど抵抗が下がる	The brighter the light, the lower the resistance
+明るさ・しきい値・LCD のコントラストの調整に	For adjusting brightness, thresholds and LCD contrast
+昔からの定番で、MAX485・SP485 と同じピンの並び	A long-time standard, with the same pinout as the MAX485 and SP485
+書く前に 4 KB ごとに消す	Erase in 4 KB blocks before writing
+最大の過負荷電圧 {} V、絶縁の耐電圧 {} V	Maximum overload voltage {} V, insulation withstand voltage {} V
+最大電流 赤・青 30 mA、緑 25 mA	Maximum current red and blue 30 mA, green 25 mA
+末尾の 2 文字は TDK の表のまま (厚さ・包装の記号)	The last 2 characters are as in TDK's table (thickness and packaging codes)
+本体 3.2 +0.3/−0.1 × 1.6 +0.3/−0.1 mm、厚さ 1.6 +0.3/−0.1 mm	Body 3.2 +0.3/−0.1 × 1.6 +0.3/−0.1 mm, thickness 1.6 +0.3/−0.1 mm
+本体 14 × 3.5 × 高さ 4 mm、つまみ 2 × 厚さ 1.5 mm (動き 2 mm)	Body 14 × 3.5 × 4 mm high, knob 2 × 1.5 mm thick (travel 2 mm)
+本体 4.45 × 4.06 × 高さ 1.8 mm、パッドはデータシートの推奨ランド (1.5 × 2.4 mm、内側の間 2.2 mm、外の端から端 5.2 mm)	Body 4.45 × 4.06 × 1.8 mm high, pads from the datasheet's recommended land pattern (1.5 × 2.4 mm, inner gap 2.2 mm, outer edge to outer edge 5.2 mm)
+本体 (白い角形のセラミックのケース) の長さ L {} ± {} mm、幅 W {} ± 1.0 mm、高さ H {} ± 1 mm、リード径 {} mm、リードの長さ 32 ± 3 mm (データシートの {} の寸法)	Body (white rectangular ceramic case): length L {} ± {} mm, width W {} ± 1.0 mm, height H {} ± 1 mm, lead diameter {} mm, lead length 32 ± 3 mm ({} dimensions in the datasheet)
+本体 {} × {} mm、厚さ {} mm	Body {} × {} mm, thickness {} mm
+本体 {} × {} mm、厚さ {} mm (カタログの寸法)	Body {} × {} mm, thickness {} mm (catalog dimensions)
+本体 {} × {} mm、厚さ {} mm (データシートの {} の寸法)	Body {} × {} mm, thickness {} mm ({} dimensions in the datasheet)
+本体 {} × {} mm、厚さ {} mm (データシートの寸法)	Body {} × {} mm, thickness {} mm (datasheet dimensions)
+本体 {} × {} × 高さ {} mm、つまみ {} × {} mm が本体から {} mm 上に出る (動き {} mm)	Body {} × {} × {} mm high; the {} × {} mm knob stands {} mm above the body (travel {} mm)
+本体 {} × {} × 高さ {} mm、つまみ {} × 厚さ {} mm (中心は基板から {} mm、動き {} mm)	Body {} × {} × {} mm high, knob {} × {} mm thick (center {} mm above the board, travel {} mm)
+本体 {} × {} × 高さ {} mm、パッドはデータシートの推奨ランド ({} × {} mm、中心の間隔 {} mm)	Body {} × {} × {} mm high, pads from the datasheet's recommended land pattern ({} × {} mm, center spacing {} mm)
+本体 {}±{} × {}±{} mm、厚さ {} mm	Body {}±{} × {}±{} mm, thickness {} mm
+本体 {}±{} × {}±{} mm、厚さ {}±{} mm	Body {}±{} × {}±{} mm, thickness {}±{} mm
+本体 {}±{} × {}±{} mm、厚さ ≤{} mm	Body {}±{} × {}±{} mm, thickness ≤{} mm
+本体の印 + − ~ ~ の足に合わせる (ピン 1 = +、2 = −、3・4 = 交流)	Match the legs to the + − ~ ~ marks on the body (pin 1 = +, 2 = −, 3 and 4 = AC)
+本体の印 − + のある側の足がピン 2・1、反対の側が交流 (3・4)	The legs on the side with the − + marks on the body are pins 2 and 1; the opposite side is AC (3 and 4)
+本体の外形はカタログの寸法 (長さ {} mm × 奥行き {} mm、高さ {} mm)	The body outline uses the catalog dimensions (length {} mm × depth {} mm, height {} mm)
+本体の長さ L 6.1 mm (+0.7/−0.5)、塗装を含む C 最大 7.1 mm、径 D 2.3 ± 0.3 mm、リード径 0.6 mm (データシートの CF1/4 の寸法)	Body length L 6.1 mm (+0.7/−0.5), maximum C including the coating 7.1 mm, diameter D 2.3 ± 0.3 mm, lead diameter 0.6 mm (CF1/4 dimensions in the datasheet)
+本体の長さ L 6.3 ± 0.5 mm、塗装を含む C 最大 7.1 mm、径 D 2.3 ± 0.3 mm、リード径 0.6 mm (データシートの MF1/4 の寸法)	Body length L 6.3 ± 0.5 mm, maximum C including the coating 7.1 mm, diameter D 2.3 ± 0.3 mm, lead diameter 0.6 mm (MF1/4 dimensions in the datasheet)
+本体の長さ L {} ± {} mm、端のふくらみを含む C 最大 {} mm、径 D {} ± 0.5 mm、リード径 {} mm (データシートの {} の寸法)	Body length L {} ± {} mm, maximum C including the bulges at the ends {} mm, diameter D {} ± 0.5 mm, lead diameter {} mm ({} dimensions in the datasheet)
+本体の長さ L1 最大 6.5 mm、径 D 最大 2.5 mm、リード径 0.58 ± 0.05 mm、灰色の難燃塗装 (データシートの寸法)	Body length L1 max 6.5 mm, diameter D max 2.5 mm, lead diameter 0.58 ± 0.05 mm, gray flame-retardant coating (datasheet dimensions)
+本体の長さはカタログの表に無いので、端のピンから半ピッチ (1.25 mm) の目安	The body length is not in the catalog table, so it is estimated as half a pitch (1.25 mm) beyond the end pins
+村田の Electrical Characteristics Data (2026 年 11 月時点) と製品ページ (生産中) で確かめた (2026-11-13)	Checked against Murata's Electrical Characteristics Data (as of November 2026) and the product page (in production) (2026-11-13)
+村田の Electrical Characteristics Data と製品ページ (生産中) で確かめた (2026-12-14)	Checked against Murata's Electrical Characteristics Data and the product page (in production) (2026-12-14)
+村田製作所 GRM 積層セラミックコンデンサ {} ±5% 50 V CH 0603 (1608)	Murata GRM multilayer ceramic capacitor {} ±5% 50 V CH 0603 (1608)
+村田製作所 GRM 積層セラミックコンデンサ {} ±0.25pF {} V C0G 0402 (1005)	Murata GRM multilayer ceramic capacitor {} ±0.25pF {} V C0G 0402 (1005)
+村田製作所 GRM 積層セラミックコンデンサ {} ±{} % {} V {} {} ({})	Murata GRM multilayer ceramic capacitor {} ±{} % {} V {} {} ({})
+村田製作所 GRM 積層セラミックコンデンサ {}µF ±{} % {} V {} {} ({})	Murata GRM multilayer ceramic capacitor {}µF ±{} % {} V {} {} ({})
+村田製作所 GRM 積層セラミックコンデンサ {}µF ±{}% {} V {} {} ({})	Murata GRM multilayer ceramic capacitor {}µF ±{}% {} V {} {} ({})
+村田製作所 {} チップ形の過電流保護用 PTC サーミスタ (ポジスタ、セラミック、{} ({}) の面実装、{} V)	Murata {} chip PTC thermistor for overcurrent protection (POSISTOR, ceramic, {} ({}) surface mount, {} V)
+極性があります: 1 番ピン (四角いパッド) が +	It has polarity: pin 1 (square pad) is +
+極性があります: 1 番ピン (本体の帯の側) が +	It has polarity: pin 1 (the side with the band on the body) is +
+極性があります: 1 番ピンが + (本体の上面の黒い印の側が −)	It has polarity: pin 1 is + (the side with the black mark on top of the body is −)
+極性なし	No polarity
+標準の電力 (型番の 07) の品は {} W	The standard-power version (07 in the part number) is {} W
+横形 (つまみが基板と平行に {} mm 出る)	Horizontal (the knob sticks out {} mm parallel to the board)
+横形 (つまみが基板と平行に、ピン {}・{}・{} の側へ {} mm 出る)	Horizontal (the knob sticks out parallel to the board, on the side of pins {}, {}, {}, by {} mm)
+橙色のチップ LED (明るい橙、{} ({}×{} mm)、AlGaInP) {}	Orange chip LED (bright orange, {} ({}×{} mm), AlGaInP) {}
+残量 20% の状態から始まり、充電器をつなぐと残量が増え、満充電 (4.2V) で止まります	Starts at 20% charge; connecting a charger raises the charge, and it stops when full (4.2V)
+比較器 1 個で済むかわりに、変換にクロックが要ります	It needs only 1 comparator, but in return the conversion needs a clock
+汎用整流ダイオード 50V 1A (DO-41、帯の側がカソード K)	General-purpose rectifier diode 50V 1A (DO-41, the band side is the cathode K)
+沿面距離を延ばした版 ADuM4160BRIZ (RI-16-1、本体 12.8 mm 長) もある	There is also the ADuM4160BRIZ, a version with longer creepage distance (RI-16-1, body 12.8 mm long)
+注文の前に TDK のサイトで確かめてください	Check on TDK's site before ordering
+注文の前に TY-COMPAS で確かめてください	Check on TY-COMPAS before ordering
+注文の前に京セラ AVX のサイトで確かめてください	Check on KYOCERA AVX's site before ordering
+混んだ基板の基準電圧・入力の保護に	For reference voltages and input protection on crowded boards
+温度が上がると抵抗が下がる	The resistance falls as the temperature rises
+温度に対して直線に近く、正確	Accurate and nearly linear with temperature
+温度係数は 20〜60 ℃の値	The temperature coefficient is for 20 to 60 °C
+温度係数は巻線・皮膜とも ±300 ppm/K (巻線は ±100 ppm/K の品もある)	The temperature coefficient is ±300 ppm/K for both wirewound and film types (some wirewound ones are ±100 ppm/K)
+温度特性 X8L (+15 / −40 %、−55〜150 ℃)、AEC-Q200	Temperature characteristic X8L (+15 / −40 %, −55 to 150 °C), AEC-Q200
+温度特性 X8R (±15 %、−55〜150 ℃)、AEC-Q200	Temperature characteristic X8R (±15 %, −55 to 150 °C), AEC-Q200
+温度補償用 (CH) で、直流電圧で容量はほとんど変わりません (データシートの DC バイアス特性は 0 % のまま)	This is a temperature-compensating type (CH), so its capacitance hardly changes with DC voltage (the datasheet's DC bias characteristic stays at 0 %)
+温度補償用 (NP0: 0±30 ppm/℃) で、直流電圧で容量はほとんど変わりません	This is a temperature-compensating type (NP0: 0±30 ppm/°C), so its capacitance hardly changes with DC voltage
+測りたいネットにつなぎます	Connect it to the net you want to measure
+漏れ 25℃ 典型 0.1〜0.3 pA、最大 ±20 pA (85℃ 典型 8 pA)	Leakage at 25°C: typ 0.1 to 0.3 pA, max ±20 pA (at 85°C: typ 8 pA)
+漏れと容量が小さい	Low leakage and capacitance
+熱くなる部品なので、本体を基板から数 mm 浮かせ、まわりの部品から離して付けると安心	It gets hot, so it is safer to mount the body a few mm above the board and away from other parts
+熱はタブの銅に逃がすので、タブの銅を広く	Heat escapes through the copper at the tab, so make the tab copper large
+熱制限・タイマは扱いません	The thermal limit and timer are not modeled
+熱抵抗 {} K/W	Thermal resistance {} K/W
+熱放散定数 3.5 mW/K、最大 210 mW (25 ℃)、使える温度 −55〜+150 ℃	Dissipation constant 3.5 mW/K, max 210 mW (25 °C), usable temperature −55 to +150 °C
+状態を内部に持つセルで作った簡易モデル (遅延 14ns。出力は約 60Ω)	A simple model made with cells that hold their state inside (delay 14ns. Output about 60Ω)
+画像・音・記録の置き場所や、ESP32・RP2350 のプログラムの置き場所の定番	A standard place to store images, sound and logs, and the programs of the ESP32 and RP2350
+番号は 1 2 / 3 4 / 5 6 と2つの列をまたいで振ります (IC の DIP の反時計回りとは違います)	Pins are numbered across the two rows, 1 2 / 3 4 / 5 6 (unlike the counterclockwise numbering of a DIP IC)
+番号は 1・2 / 3・4 … と横に進む	Numbers run across: 1, 2 / 3, 4 …
+発振そのもの(マイコンの発振回路)は扱わない	The oscillation itself (the microcontroller's oscillator circuit) is not modeled
+白色 LED 5 mm (T-1 3/4、InGaN、拡散レンズ) WP7113QWC/D	White LED 5 mm (T-1 3/4, InGaN, diffused lens) WP7113QWC/D
+白金測温抵抗体 Pt100 (0℃ で 100Ω、2端子、クラスB)	Platinum resistance temperature detector Pt100 (100Ω at 0°C, 2 terminals, class B)
+直流電圧で容量が下がります (データシートの DC バイアス特性): 定格 50 V の 25 % (12.5 V) で {} %、50 % で {} %、100 % で -{} %	Capacitance falls with DC voltage (the datasheet's DC bias characteristic). For the 50 V rating: at 25 % (12.5 V) {} %, at 50 % {} %, at 100 % -{} %
+直流電圧で容量が下がります (データシートの DC バイアス特性): 定格 {} V の 25 % ({} V) で -{} %、50 % で -{} %、100 % で -{} %	Capacitance falls with DC voltage (the datasheet's DC bias characteristic). For the {} V rating: at 25 % ({} V) -{} %, at 50 % -{} %, at 100 % -{} %
+直流電圧で容量が下がります (データシートの DC バイアス特性): 定格 {} V の 25 % ({} V) で {} %、50 % で -{} %、100 % で -{} %	Capacitance falls with DC voltage (the datasheet's DC bias characteristic). For the {} V rating: at 25 % ({} V) {} %, at 50 % -{} %, at 100 % -{} %
+直流電圧で容量が下がります (製品ページの DC バイアス特性): 定格 {} V の 25 % ({} V) で -{} %、50 % で -{} %、100 % で -{} %	Capacitance falls with DC voltage (the product page's DC bias characteristic). For the {} V rating: at 25 % ({} V) -{} %, at 50 % -{} %, at 100 % -{} %
+相手はハウジング H□P-SHF-AA	Mates with housing H□P-SHF-AA
+相手はハウジング PHR-n	Mates with housing PHR-n
+相手はハウジング SHR-nV-S(-B)	Mates with housing SHR-nV-S(-B)
+短時間の過負荷は定格の 5 倍の電力を 5 秒	Short-time overload: 5 times the rated power for 5 seconds
+磁界ゼロで電源の半分、磁界に比例して出力が振れる(5Vで 1.4mV/G)	Half the supply at zero field; the output swings in proportion to the field (1.4mV/G at 5V)
+秋月で売れている GB ランク (CTR 100〜600%)	The GB rank sold by Akizuki (CTR 100 to 600%)
+秋月の定番 (2SC945L-K-T92)	A standard part at Akizuki (2SC945L-K-T92)
+穴 φ1.6 mm・5.08 mm ピッチ、長さ {} mm × 奥行き 10.25 mm、高さ 14 mm	Holes φ1.6 mm, 5.08 mm pitch, length {} mm × depth 10.25 mm, height 14 mm
+穴とピッチは部品作成フォームのリード部品の目安と同じ考え方: 穴径 {} mm = リード径 {} mm + 余裕 0.25 mm を 0.1 mm に切り上げ、パッド径 {} mm = 穴 + 銅の輪 0.4 mm × 2	Holes and pitch follow the same idea as the part form's guide for leaded parts: hole diameter {} mm = lead diameter {} mm + 0.25 mm margin, rounded up to 0.1 mm; pad diameter {} mm = hole + 0.4 mm copper ring × 2
+穴にすずめっき線を輪にしてはんだ付けすると、クリップのプローブをつかませられます(ピンヘッダの 1 本を立ててもよい)	Solder a loop of tinned wire into the hole and a clip probe can grab it (a single pin of a pin header also works)
+穴の位置と径 (φ{}) はカタログの基板の穴の図から	Hole positions and diameter (φ{}) are from the catalog's board hole drawing
+穴の間隔 10.16 mm (400 mil) = 本体の長さ L の最大 6.8 mm + 両側の曲げしろ (リード径 + 1 mm) の 10.0 mm 以上の 2.54 mm の倍数	Hole spacing 10.16 mm (400 mil) = the multiple of 2.54 mm at or above 10.0 mm, which is the maximum body length L 6.8 mm + the bending allowance on both sides (lead diameter + 1 mm)
+穴の間隔 10.16 mm (400 mil) = 本体の長さ L1 の最大 6.5 mm + 両側の曲げしろ (リード径 + 1 mm) の 9.7 mm 以上の 2.54 mm の倍数	Hole spacing 10.16 mm (400 mil) = the multiple of 2.54 mm at or above 9.7 mm, which is the maximum body length L1 6.5 mm + the bending allowance on both sides (lead diameter + 1 mm)
+穴の間隔 {} mm = 本体の長さ L の最大 {} mm + 両側の曲げしろ (リード径 + 1 mm) 以上の 2.54 mm の倍数	Hole spacing {} mm = the multiple of 2.54 mm at or above the maximum body length L {} mm + the bending allowance on both sides (lead diameter + 1 mm)
+穴の間隔 {} mm = 端のふくらみを含む長さ C の最大 {} mm + 両側の曲げしろ (リード径 + 1 mm) の {} mm 以上の 2.54 mm の倍数	Hole spacing {@1} mm = the multiple of 2.54 mm at or above {@3} mm, which is the maximum length C including the bulges at the ends {@2} mm + the bending allowance on both sides (lead diameter + 1 mm)
+穴は φ0.7 ±0.03 の上の端	The holes are at the upper limit of φ0.7 ±0.03
+等価回路 (直列の R-L-C に並列容量 C0) で、AC解析をすると直列共振 {} と少し上の並列共振が見える	An equivalent circuit (series R-L-C with parallel capacitance C0); AC analysis shows the series resonance {} and the parallel resonance slightly above it
+簡易モデル	Simple model
+簡易モデル: 分圧抵抗 + コンパレータ2個 + ラッチ + 出力段 (出力 High は Vcc−1.7 V)	Simple model: divider resistors + 2 comparators + latch + output stage (output High is Vcc−1.7 V)
+簡易モデルで、温度による抵抗の変化と、交換して使うことは含まない	A simple model; the change of resistance with temperature and replacing the part are not included
+簡易モデルで、繰り返しのサージによる劣化と、容量・応答の遅さは含まない	A simple model; wear from repeated surges, capacitance and response delay are not included
+精度が要るときに {} MΩ ±1%	For when you need accuracy, {} MΩ ±1%
+精度が要るときに {} kΩ ±1%	For when you need accuracy, {} kΩ ±1%
+精度が要るときに {} Ω ±1%	For when you need accuracy, {} Ω ±1%
+継続電流 150 mA (25℃)	Continuous current 150 mA (25°C)
+緑色 LED 5 mm (T-1 3/4、GaP、拡散レンズ) WP7113SGD	Green LED 5 mm (T-1 3/4, GaP, diffused lens) WP7113SGD
+緑色のチップ LED (青みのある明るい緑、0603 (1.6×0.8 mm)、InGaN) APT1608ZGC	Green chip LED (bright bluish green, 0603 (1.6×0.8 mm), InGaN) APT1608ZGC
+緑色のチップ LED (黄緑がかった緑、0603 (1.6×0.8 mm)、GaP) APT1608SGC	Green chip LED (yellowish green, 0603 (1.6×0.8 mm), GaP) APT1608SGC
+緑色のチップ LED (黄緑がかった緑、{} ({}×{} mm)、AlGaInP) {}	Green chip LED (yellowish green, {} ({}×{} mm), AlGaInP) {}
+線から GND へのクランプ電圧は 1 A で 9.7 V・5 A で 12.4 V (代表値)	Clamping voltage from line to GND is 9.7 V at 1 A and 12.4 V at 5 A (typical values)
+線から GND へのクランプ電圧は 1 A で 12 V・5 A で 17 V (最大)	Clamping voltage from line to GND is 12 V at 1 A and 17 V at 5 A (maximum)
+線の両端に 120 Ω を入れる	Put 120 Ω at both ends of the line
+線の容量は {} pF (最大 {} pF) と小さく、速い信号を乱さない	The line capacitance is small, {} pF (max {} pF), so it does not disturb fast signals
+線は 1 本につき 1 つのパッド	One pad for each line
+線間電圧 (A-B など) は √3 倍の約 17.3Vrms (ピーク 24.5V) になります	The line-to-line voltage (A-B etc.) is √3 times this, about 17.3Vrms (peak 24.5V)
+縦形 (つまみが上)	Vertical (knob on top)
+耐圧の 2 倍ほどの余裕を見て選び、逆向きにつなぐと壊れます	Choose one with a voltage rating about 2 times what you need; it is destroyed if connected backward
+耐圧の高い NPN トランジスタ {} V 600 mA (SOT-23、ピン1=B 2=E 3=C)	High-voltage NPN transistor {} V 600 mA (SOT-23, pin 1=B 2=E 3=C)
+耐圧の高い PNP トランジスタ −150 V −500 mA (SOT-23、ピン1=B 2=E 3=C)	High-voltage PNP transistor −150 V −500 mA (SOT-23, pin 1=B 2=E 3=C)
+耐圧の高い小信号スイッチングダイオード {} V 200 mA (SOT-23、ピン1=A 3=K、ピン2は NC)	High-voltage small-signal switching diode {} V 200 mA (SOT-23, pin 1=A 3=K, pin 2 is NC)
+耐電圧 {} V、過負荷は定格の電圧の 2.5 倍	Withstand voltage {} V, overload 2.5 times the rated voltage
+色の帯 5 本 (3 桁 + 乗数 + 許容差の茶)	5 color bands (3 digits + multiplier + brown for tolerance)
+色の帯 4 本 (2 桁 + 乗数 + 許容差の金)	4 color bands (2 digits + multiplier + gold for tolerance)
+色の帯 4 本 (2 桁 + 乗数 + 許容差の金) と、見分けるための 5 本目の白	4 color bands (2 digits + multiplier + gold for tolerance) and a white 5th band for identification
+色の帯 4 本 (2 桁 + 乗数 + 許容差の金) と、見分けるための 5 本目の紫	4 color bands (2 digits + multiplier + gold for tolerance) and a violet 5th band for identification
+表の定格電流は Isat と Itemp の max. (typ. はその 1.1 倍ほど) を使った	The rated current uses the max. of Isat and Itemp in the table (typ. is about 1.1 times that)
+# companion
+表の試験条件 (入力に 0.1 µF)	The table's test condition (0.1 µF at the input)
+表の試験条件 (出力に 1 µF)	The table's test condition (1 µF at the output)
+# description
+裏のサーマルパッドは AVSS につなぐ (ピン27と同じネット)	Connect the thermal pad on the bottom to AVSS (the same net as pin 27)
+補償は COMP ピンに外付け、周波数は FREQ の抵抗で決めます	Compensation is external, on the COMP pin; the frequency is set by the resistor on FREQ
+# companion
+設計例 (12〜24 V → 5 V・3 A、500 kHz) の値	Values of the design example (12 to 24 V → 5 V, 3 A, 500 kHz)
+設計例は 22 µF × 2 (実効 44 µF)	The design example uses 22 µF × 2 (effective 44 µF)
+# description
+許容差は K (±10 %) で、J (±5 %、1 µF 以下)・M (±20 %) もあります	The tolerance is K (±10 %); J (±5 %, 1 µF or less) and M (±20 %) also exist
+試作のタブで「本物の命令で動かす」スケッチから Wire で読むと、周りの温度と、つまみの湿度を返す (コマンド・測定の時間・CRC はデータシートどおり)	When a sketch run with "Run the real chip's instructions" in the Prototype tab reads it over Wire, it returns the ambient temperature and the humidity set by the knob (commands, measurement time and CRC follow the datasheet)
+試作のタブでスケッチ (Arduino の C の小さな部分) を書くと、電源を入れたときに回路と一緒に動く: D0〜D13・A0〜A7 は出力 (25Ω で 0 / 5 V)・入力・INPUT_PULLUP (35 kΩ)、analogRead は 0〜1023、analogWrite は本物と同じ 490 Hz のパルス	Write a sketch (a small part of Arduino C) in the Prototype tab and it runs together with the circuit when you turn on the power: D0 to D13 and A0 to A7 work as output (0 / 5 V through 25Ω), input and INPUT_PULLUP (35 kΩ), analogRead gives 0 to 1023, and analogWrite makes 490 Hz pulses like the real board
+試作のタブでスケッチ (Arduino の C の小さな部分、Arduino-Pico のピン番号: GP15 は 15) を書くと、電源を入れたときに回路と一緒に動く: GP0〜GP22・GP26〜GP28 は出力 (25Ω で 0 / 3.3 V)・入力・INPUT_PULLUP (50 kΩ)、A0〜A2 (GP26〜GP28) の analogRead は 0〜1023、analogWrite はどのピンでも 1 kHz のパルス	Write a sketch (a small part of Arduino C, with Arduino-Pico pin numbers: GP15 is 15) in the Prototype tab and it runs together with the circuit when you turn on the power: GP0 to GP22 and GP26 to GP28 work as output (0 / 3.3 V through 25Ω), input and INPUT_PULLUP (50 kΩ), analogRead on A0 to A2 (GP26 to GP28) gives 0 to 1023, and analogWrite makes 1 kHz pulses on any pin
+試作のタブでスケッチを書くと、電源を入れたときに回路と一緒に動く (「本物の命令で動かす」で arduino-cli のコンパイルと {} の命令)	Write a sketch in the Prototype tab and it runs together with the circuit when you turn on the power ("Run the real chip's instructions" uses arduino-cli to compile and runs {} instructions)
+試作のタブでスケッチを書くと、電源を入れたとき回路と一緒に動く (ATTinyCore のピン番号: 0〜5 が PB0〜PB5、A0〜A3 は 5・2・4・3 の別名、LED_BUILTIN は 1、analogWrite は 0・1・4)	Write a sketch in the Prototype tab and it runs together with the circuit when you turn on the power (ATTinyCore pin numbers: 0 to 5 are PB0 to PB5, A0 to A3 are other names for 5, 2, 4, 3, LED_BUILTIN is 1, analogWrite works on 0, 1, 4)
+試作のタブで電源を入れると、軸の向きと角度が絵で出る	Turn on the power in the Prototype tab and a picture shows the direction and angle of the shaft
+詳しい特性 (DC バイアス・ESR の周波数特性) が要るときは、京セラ AVX の SpiCAT (spicat.kyocera-avx.com) で型番のモデルを取ってきて、「部品の取り込み」で読み込んでください (SPICE の文が読めます。S パラメータ (.s2p) は今は読めません)	If you need detailed characteristics (DC bias, ESR vs frequency), get the model for the part number from KYOCERA AVX's SpiCAT (spicat.kyocera-avx.com) and load it with "Import part" (SPICE text can be read. S-parameters (.s2p) cannot be read yet)
+詳しい特性 (DC バイアス・ESR の周波数特性) は、TDK Product Center の型番のページの Characteristic Graph で見られます	Detailed characteristics (DC bias, ESR vs frequency) are shown in the Characteristic Graph on the part number's page at TDK Product Center
+負荷が 10 % より軽いと出力が上がり、無負荷で 2 倍近くになるので、10 % 以上の負荷をつなぐ (出力のコンデンサは 10µF まで)	With a load lighter than 10 % the output rises, to nearly 2 times at no load, so connect a load of 10 % or more (output capacitor up to 10µF)
+負荷を A・B・C だけにつなぐ (Nを使わない) 使い方もできます (そのときは N をGNDに落とすだけで構いません)	You can also connect the load only to A, B and C (without using N) (in that case, just tie N to GND)
+赤 (AlGaInP) 1.9 V・青 (InGaN) 3.3 V・緑 (InGaN) 3.3 V (20 mA、typ)	Red (AlGaInP) 1.9 V, blue (InGaN) 3.3 V, green (InGaN) 3.3 V (20 mA, typ)
+赤 (高輝度)色 LED 5 mm (T-1 3/4、GaAlAs、透明レンズ) WP7113SRC/DU	Red (high brightness) LED 5 mm (T-1 3/4, GaAlAs, clear lens) WP7113SRC/DU
+赤い「L298N モジュール」の IC で、DC モーター 2 個かステッピングモーター 1 個を IN と EN の信号で動かします	The IC on the red "L298N modules"; it drives 2 DC motors or 1 stepper motor with the IN and EN signals
+赤色 LED 5 mm (T-1 3/4、GaAsP/GaP、拡散レンズ) WP7113ID	Red LED 5 mm (T-1 3/4, GaAsP/GaP, diffused lens) WP7113ID
+赤色のチップ LED (明るい赤、{} ({}×{} mm)、AlGaInP) {}	Red chip LED (bright red, {} ({}×{} mm), AlGaInP) {}
+赤色のチップ LED (標準の赤、{} ({}×{} mm)、GaAsP/GaP) {}	Red chip LED (standard red, {} ({}×{} mm), GaAsP/GaP) {}
+趣味の電子工作でいちばんよく使う電線と基板のコネクタ (電源・モーター・センサーの線)	The wire-to-board connector used most in hobby electronics (for supply, motor and sensor wires)
+足が 0.85 mm 間隔と狭いので、手はんだは細いこてで (パッドの間 0.2 mm)	The leg spacing is narrow, 0.85 mm, so use a fine tip to solder by hand (0.2 mm between pads)
+足の長さ 3.4 mm の型番で、1.6 mm の基板用 (0.6〜1.2 mm の基板は B□B-ZR、穴と外形は同じ)	This part number has 3.4 mm legs, for 1.6 mm boards (for 0.6 to 1.2 mm boards use B□B-ZR; the holes and outline are the same)
+足の長さ 3.4 mm の型番で、1.6 mm の基板用 (0.6〜1.2 mm の基板は S□B-ZR)	This part number has 3.4 mm legs, for 1.6 mm boards (for 0.6 to 1.2 mm boards use S□B-ZR)
+足は千鳥 (2 番だけ 1.5 mm 奥)	The legs are staggered (only pin 2 is 1.5 mm further back)
+軽い負荷では PFM で効率を保つ	Keeps its efficiency at light load with PFM
+逆につなぐと壊れます	It is destroyed if connected backward
+逆向きに {} mA ほど流すと、両端がほぼ一定の電圧になる	With about {} mA flowing in reverse, the voltage across it is nearly constant
+逆向きの電圧は順方向に流して抑える (電源の逆接続の短い間の保護にも)	A reverse voltage is held down by forward conduction (also protects for a short time against a reversed supply)
+逆回復が遅いので、数 kHz を超えるスイッチングには US1・ES1 かショットキーを	Its reverse recovery is slow, so for switching above a few kHz use US1, ES1 or a Schottky
+逆方向で定電圧	Constant voltage in reverse
+逆方向で定電圧を作る	Makes a constant voltage in reverse
+逆電流が pA〜nA と小さく、測定器の入力のクランプ (AVSS と AVDD へ逃がす) に使う	Its reverse current is small, pA to nA; used to clamp the inputs of measuring instruments (diverting to AVSS and AVDD)
+速い通信用	For fast communication
+遅い代わりに線の反射やノイズに強い	Slower, but in return robust against line reflections and noise
+遅くてよければ SN65HVD72 の方が扱いやすい	If slow is fine, the SN65HVD72 is easier to use
+遅延は 5V・15pF の代表値です	The delay is the typical value at 5V, 15pF
+遅延は、データシートに 4.5V の代表値が無く、5V・15pF の代表値で近似しています	The datasheet has no typical delay at 4.5V, so it is approximated with the typical value at 5V, 15pF
+銅だけで部品は付かないので、部品表・実装リスト・購入リストには出ません	It is only copper with no part mounted, so it does not appear in the bill of materials, the placement list or the shopping list
+開ループ利得 106 dB、GBW 5.25 MHz(位相余裕 56°)、スルーレート 20 V/µs、電源電流 1.4 mA/回路	Open-loop gain 106 dB, GBW 5.25 MHz (phase margin 56°), slew rate 20 V/µs, supply current 1.4 mA/circuit
+開ループ利得 145 dB、GBW 2.7 MHz(位相余裕 64°)、スルーレート 1.3 V/µs、電源電流 840 µA/回路	Open-loop gain 145 dB, GBW 2.7 MHz (phase margin 64°), slew rate 1.3 V/µs, supply current 840 µA/circuit
+降圧 DC-DC コンバータ 3A・28V・周波数 100kHz〜1.5MHz (SOIC-8 の裏に放熱パッド、ピン1=SW 2=EN 3=COMP 4=FB 5=GND 6=FREQ 7=VIN 8=BST)	Step-down DC-DC converter 3A, 28V, frequency 100kHz to 1.5MHz (SOIC-8 with a thermal pad on the bottom, pin 1=SW 2=EN 3=COMP 4=FB 5=GND 6=FREQ 7=VIN 8=BST)
+降圧 DC-DC コンバータ 3A・150kHz、出力を抵抗で決める ADJ 版 (TO-263-5, ピン1=VIN 2=OUTPUT 3=GND (タブも) 4=FEEDBACK 5=ON/OFF)	Step-down DC-DC converter 3A, 150kHz, ADJ version with the output set by resistors (TO-263-5, pin 1=VIN 2=OUTPUT 3=GND (also the tab) 4=FEEDBACK 5=ON/OFF)
+離れた 2 つのパッドは基板の上で線でつなぐ (ラッツネストが出る)	Connect the 2 separate pads with a track on the board (a ratsnest line is shown)
+難燃 (UL94 V-0 相当)	Flame retardant (equivalent to UL94 V-0)
+電圧が低いうちは電流をほとんど流さず、約 22V (1mA) を超えると電流が急に増えて、電圧の上昇を止める	While the voltage is low almost no current flows; above about 22V (1mA) the current rises sharply and stops the voltage from rising
+電圧で入り切りするスイッチ(学習用)	Voltage-controlled switch (for learning)
+電子ブザー (発振回路入り、5V、直径 12 mm、足の間隔 7.6 mm)	Electronic buzzer (built-in oscillator, 5V, diameter 12 mm, leg spacing 7.6 mm)
+電池 1 本や 1.8 V のロジックで動かす所に	For running from a single battery cell or 1.8 V logic
+電池で動く ESP32・センサーの電源の定番	A standard supply for battery-powered ESP32 boards and sensors
+電池で動く機器の電源側のスイッチ・逆接続の保護に	For high-side switches and reverse-connection protection in battery-powered devices
+電池と外部電源のように、2 つの電源の高い方を小さい落ちで取る所に	For taking the higher of two supplies, such as a battery and an external supply, with a small drop
+電池の電源の入り切りに	For switching battery power on and off
+電池や AC アダプタから、小さい回路の電源を作る	Makes the supply for a small circuit from a battery or AC adapter
+電池や USB の電源の逆流防止・小さい DC-DC の還流に	For blocking reverse current in battery or USB supplies, and as the freewheeling diode of small DC-DC converters
+電流が大きいほど速く切れる (時間-電流特性)	The larger the current, the faster it blows (time-current characteristic)
+電流は 42 mA と多め	It draws a lot of current, 42 mA
+電流を IP+ から IP- へ流すと、出力が Vcc/2 を中心に 185mV/A で振れる	When current flows from IP+ to IP-, the output swings 185mV/A around Vcc/2
+電流を切って冷えると元に戻る	It recovers when the current is cut and it cools
+電流を検出する抵抗は、電圧を測る線をパッドの内側の端から別に引き出す (ケルビン接続) と、パッドとはんだの抵抗が測る値に入らない	For current-sense resistors, bring out the voltage sense lines separately from the inner edges of the pads (Kelvin connection), and the resistance of the pads and solder stays out of the measured value
+電源 2〜36 V	Supply 2 to 36 V
+電源 2〜30 V (絶対最大 36 V)	Supply 2 to 30 V (absolute maximum 36 V)
+電源 2〜36 V、周囲温度 −40〜{} ℃	Supply 2 to 36 V, ambient temperature −40 to {} °C
+電源 ±4〜±18 V (両電源)、入力は電源から 1 V ほど内側まで	Supply ±4 to ±18 V (dual supply), inputs to within about 1 V of the supplies
+電源の + の側に小さい抵抗 (0.1 Ω など) を入れ、その両端を IN+・IN− へ	Put a small resistor (0.1 Ω or so) in the + side of the supply and connect its two ends to IN+ and IN−
+電源の +V から −V を作るチャージポンプ 1.5〜10V・出力抵抗 55Ω (DIP-8, ピン1=NC 2=CAP+ 3=GND 4=CAP− 5=VOUT 6=LV 7=OSC 8=V+)	Charge pump that makes −V from a +V supply, 1.5 to 10V, output resistance 55Ω (DIP-8, pin 1=NC 2=CAP+ 3=GND 4=CAP− 5=VOUT 6=LV 7=OSC 8=V+)
+# companion
+電源のそばに	Near the supply
+電源のデカップリング	Supply decoupling
+電源の入るときに選ばれないように	Keeps it from being selected while the supply comes up
+# description
+電源の入口や、ショートしたら止めたい線に入れる	Put it at the supply input, or in a line you want cut off if there is a short
+電源の入口・モーター・リレーの出口に	For power inputs, motors and relay outputs
+電源の整流・逆接続の保護に	For supply rectification and reverse-connection protection
+電源の逆接続の保護・降圧 DC-DC の還流に	For reverse-connection protection of supplies and as the freewheeling diode of step-down DC-DC converters
+電源は 3〜18V で、出力は電源電圧まで振れます	The supply is 3 to 18V, and the output swings to the supply voltage
+電源を切っても残る設定や記録の置き場所に	For storing settings and logs that must remain when the power is off
+電源トランス {} → {} {} (EIコア基板実装タイプの想定。ピン1-2=1次側 3-4=2次側)	Power transformer {} → {} {} (assumes a board-mount EI-core type. Pins 1-2 = primary, 3-4 = secondary)
+電源ライン用 (大きな電流向け、直流抵抗が小さい) (定格 {} A ({}℃)、直流抵抗 {}Ω 以下)	For power lines (for large currents, low DC resistance) (rated {} A ({}°C), DC resistance {}Ω or less)
+電源側のスイッチに	For high-side switches
+電源側のスイッチ・プッシュプルの出力に	For high-side switches and push-pull outputs
+電源側のスイッチ・増幅に	For high-side switches and amplification
+電源電圧が満点の基準になります	The supply voltage is the full-scale reference
+電線 AWG #32〜#28 (コンタクト SSH-003T-P0.2-H)	Wire AWG #32 to #28 (contact SSH-003T-P0.2-H)
+電線 AWG #{}〜#{} (コンタクト {}・{})	Wire AWG #{} to #{} (contacts {}, {})
+電線の口は 1 番ピンを左に見て下 (基板の縁に向けて置く)	With pin 1 on the left, the wire opening faces the bottom (place it facing the board edge)
+電線をねじで締めて留める口 (AWG 24〜12、2.5 mm²、むき 7 mm、ねじ M3)	Clamps wires with screws (AWG 24 to 12, 2.5 mm², strip 7 mm, M3 screws)
+# companion
+電解	Electrolytic
+# description
+青色 LED 5 mm (T-1 3/4、InGaN、拡散レンズ) WP7113QBC/D	Blue LED 5 mm (T-1 3/4, InGaN, diffused lens) WP7113QBC/D
+青色のチップ LED (青、{} ({}×{} mm)、InGaN) {}	Blue chip LED (blue, {} ({}×{} mm), InGaN) {}
+静電気の保護入り	With built-in ESD protection
+非安定・単安定の動作をシミュレーションできます	Astable and monostable operation can be simulated
+面実装のショットキーバリアダイオード 40 V 1 A (SOD-123、帯の側がカソード K)	Surface-mount Schottky barrier diode 40 V 1 A (SOD-123, the band side is the cathode K)
+面実装のショットキーバリアダイオード {} V 5 A (SMC、帯の側がカソード K)	Surface-mount Schottky barrier diode {} V 5 A (SMC, the band side is the cathode K)
+面実装のツェナーダイオード {} V ({}〜{} V) 250 mW (SOT-23、ピン1=A 3=K、ピン2は NC)	Surface-mount Zener diode {} V ({} to {} V) 250 mW (SOT-23, pin 1=A 3=K, pin 2 is NC)
+面実装のツェナーダイオード {} V ({}〜{} V) {} mW ({}、帯の側がカソード K)	Surface-mount Zener diode {} V ({} to {} V) {} mW ({}, the band side is the cathode K)
+面実装のブリッジダイオード 1000 V 0.8 A (MBS)	Surface-mount bridge rectifier 1000 V 0.8 A (MBS)
+面実装のブリッジダイオード {} V 0.5 A (MBS/TO-269AA)	Surface-mount bridge rectifier {} V 0.5 A (MBS/TO-269AA)
+面実装の小信号スイッチングダイオード {} V {} mA ({}、帯の側がカソード K)	Surface-mount small-signal switching diode {} V {} mA ({}, the band side is the cathode K)
+面実装の整流ダイオード {} V 1 A (SMA、帯の側がカソード K)	Surface-mount rectifier diode {} V 1 A (SMA, the band side is the cathode K)
+面実装の整流ダイオード {} V 1.5 A (SMB、帯の側がカソード K)	Surface-mount rectifier diode {} V 1.5 A (SMB, the band side is the cathode K)
+面実装の整流ダイオード {} V 3 A (SMC、帯の側がカソード K)	Surface-mount rectifier diode {} V 3 A (SMC, the band side is the cathode K)
+面実装の超高速整流ダイオード {} V 1 A、逆回復 {} ns (SMA、帯の側がカソード K)	Surface-mount ultrafast rectifier diode {} V 1 A, reverse recovery {} ns (SMA, the band side is the cathode K)
+面実装の高速整流ダイオード {} V 1 A、逆回復 {} ns (SMA、帯の側がカソード K)	Surface-mount fast rectifier diode {} V 1 A, reverse recovery {} ns (SMA, the band side is the cathode K)
+順方向電圧が低いので、逆流の防止・クランプ・検波に	Its forward voltage is low, so it suits blocking reverse current, clamping and detection
+順方向電圧が低いので、逆流の防止・クランプ・電池の切り替えに	Its forward voltage is low, so it suits blocking reverse current, clamping and battery switchover
+順方向電圧が低く、電源の整流・逆流防止に	Its forward voltage is low; for supply rectification and blocking reverse current
+# companion
+飽和電流は 4 A 以上の品を	Choose one with a saturation current of 4 A or more
+高い周波数のための小さいコンデンサ (VIN と GND のすぐそば)	Small capacitor for high frequencies (right next to VIN and GND)
+# description
+高い電圧のスイッチング電源の整流・スナバに (逆回復 max 500ns)	For rectification and snubbers in high-voltage switching supplies (reverse recovery max 500ns)
+高い電圧の信号・ニキシー管や表示の駆動に	For high-voltage signals and driving Nixie tubes and displays
+高さは 2.7 µH までが 1.88 mm、3.3 µH からが 1.80 mm (最大)	The height is 1.88 mm up to 2.7 µH and 1.80 mm from 3.3 µH (maximum)
+高さはウエハー 3.2 mm + ピン 6 mm	Height: wafer 3.2 mm + pins 6 mm
+高グレード REF5025ID: 初期精度 ±0.05 %、3 ppm/℃ max (標準グレード REF5025AID: ±0.1 %、8 ppm/℃)	High grade REF5025ID: initial accuracy ±0.05 %, 3 ppm/°C max (standard grade REF5025AID: ±0.1 %, 8 ppm/°C)
+高周波の NPN トランジスタ 15 V 50 mA (TO-92、ピン1=E 2=B 3=C)	High-frequency NPN transistor 15 V 50 mA (TO-92, pin 1=E 2=B 3=C)
+高耐圧の NPN トランジスタ {} V 500 mA (SOT-23、ピン1=B 2=E 3=C)	High-voltage NPN transistor {} V 500 mA (SOT-23, pin 1=B 2=E 3=C)
+高耐圧の PNP トランジスタ −{} V −500 mA (SOT-23、ピン1=B 2=E 3=C)	High-voltage PNP transistor −{} V −500 mA (SOT-23, pin 1=B 2=E 3=C)
+黄色 LED 5 mm (T-1 3/4、GaAsP/GaP、拡散レンズ) WP7113SYD	Yellow LED 5 mm (T-1 3/4, GaAsP/GaP, diffused lens) WP7113SYD
+黄色のチップ LED (明るい黄、{} ({}×{} mm)、AlGaInP) {}	Yellow chip LED (bright yellow, {} ({}×{} mm), AlGaInP) {}
+# limit
+5.45 A で 30 %・2.75 A で 10 % 下がり、表の Isat と合います	It falls 30 % at 5.45 A and 10 % at 2.75 A, which agrees with Isat in the table
+1.5 Mbps の 5 mA や、待ちの間の少ない電流は扱いません	The 5 mA at 1.5 Mbps and the small standby current are not modeled
+25 °C の漏れ電流は表に無い (125 °C で 0.1 mA) ので、オフのときは 1 GΩ とした	The leakage current at 25 °C is not in the table (0.1 mA at 125 °C), so the off state is 1 GΩ
+85 °C は表の VF の温度係数 (赤 −1.9、青・緑 −3 mV/℃) から	85 °C is from the temperature coefficients of VF in the table (red −1.9, blue and green −3 mV/°C)
+27 ℃ では表の typ のままです	At 27 °C the table's typ values are used as is
+1 きざみ (電源 5V で 312.5mV) よりずっと小さいので、ふつうは答えは変わりませんが、AIN がきざみの境目から 20mV 以内だと、オフセットで 1 つずれた答えになります	This is much smaller than 1 step (312.5mV at a 5V supply), so the answer usually does not change, but if AIN is within 20mV of a step boundary the offset makes the answer off by 1
+1 個ずつの違い (±{} %) は、「温度とばらつき」のばらつき解析と最悪ケースで動きます	Part-to-part differences (±{} %) move in the variation analysis and worst case of "Temperature and variation"
+4 個の個体差は入っていません	Differences between the 4 diodes are not included
+15 個の比較器 (しきい値が電源の k/16 のセル) と、15 個の D フリップフロップ、エンコーダでできています	It is made of 15 comparators (cells whose thresholds are k/16 of the supply), 15 D flip-flops and an encoder
+4 回路が 1 つのパッケージに入っています (ベース i1〜i4、コレクタ o1〜o4、共通のエミッタ E)	4 circuits are in one package (bases i1 to i4, collectors o1 to o4, common emitter E)
+7 回路が 1 つのパッケージに入っています (入力 i1〜i7、出力 o1〜o7、共通のエミッタ E、COM)	7 circuits are in one package (inputs i1 to i7, outputs o1 to o7, common emitter E, COM)
+1 段ごとの遅れが足されて、リップル (繰り上がりが順に伝わる) 特有のずれが出ます	The delay of each stage adds up, giving the skew typical of a ripple counter (the carry passes along in turn)
+3 色それぞれのダイオードを、Forward Current vs. Forward Voltage の図 (25 °C、2〜30 mA、緑は 20 mA まで) に ±0.7 % で合わせました	The diode of each of the 3 colors was fitted to the Forward Current vs. Forward Voltage graph (25 °C, 2 to 30 mA, green up to 20 mA) within ±0.7 %
+22V で 1mA、43V で 2.5A に合わせてあります	Fitted to 1mA at 22V and 2.5A at 43V
+3V3 は 0.1 Ω の向こうの 3.3 V、VSYS は USB の 5 V からダイオードの 0.3 V を引いたものです	3V3 is 3.3 V behind 0.1 Ω, and VSYS is the USB 5 V minus 0.3 V for the diode
+3V3_EN と RUN を GND にしても止まりません	It does not stop even if 3V3_EN and RUN are tied to GND
+3V3・AREF・VIN・RST のピンと、ピンの電流の上限 (40 mA) の点検は、どちらでも扱いません	The 3V3, AREF, VIN and RST pins, and checks of the pin current limit (40 mA), are not modeled either way
+150kHz で実際にスイッチを入り切りする動作モデルです	A behavioral model that really switches on and off at 150kHz
+0℃より低い温度では出力は 0V になります(実物は負電源が必要)	Below 0°C the output is 0V (the real part needs a negative supply)
+0.1〜10 Hz の雑音 690nV p-p (表に無いので、図 5-1 の 10 Hz の 16 nV/√Hz と表の 1 kHz の 5 nV/√Hz を 1/f の形でつないで出した値): 雑音が 103 Hz より下で 1/f に上がる形にして合わせました (ノイズ解析の「0.1〜10 Hz」で見られます)	Noise from 0.1 to 10 Hz, 690nV p-p (not in the table, so it was obtained by joining the 16 nV/√Hz at 10 Hz in figure 5-1 and the 5 nV/√Hz at 1 kHz in the table with a 1/f shape): fitted by making the noise rise as 1/f below 103 Hz (you can see it with "0.1 to 10 Hz" in the noise analysis)
+0.1〜10 Hz の雑音 117nV p-p (表の Peak-to-Peak Voltage Noise 117 nV p-p、0.1〜10 Hz。チョッパなので 1/f は無い) は、平らな雑音だけでほぼ同じになるので、1/f の上がりは入れていません	Noise from 0.1 to 10 Hz, 117nV p-p (Peak-to-Peak Voltage Noise 117 nV p-p, 0.1 to 10 Hz, in the table. It is a chopper, so there is no 1/f): flat noise alone gives nearly the same value, so no 1/f rise is included
+0.1〜10 Hz の雑音 9.24µV p-p (5.9 節の表の Input voltage noise 1.4 µVrms (0.1〜10 Hz、TL07xC) × 6.6。1 kHz の 37 nV/√Hz が 10 kHz で 21 nV/√Hz に下がるとおり、1/f の上がりが 1 kHz まで残る): 雑音が 448 Hz より下で 1/f に上がる形にして合わせました (ノイズ解析の「0.1〜10 Hz」で見られます)	Noise from 0.1 to 10 Hz, 9.24µV p-p (Input voltage noise 1.4 µVrms (0.1 to 10 Hz, TL07xC) in the table of section 5.9 × 6.6. The 1/f rise remains up to 1 kHz, as shown by 37 nV/√Hz at 1 kHz falling to 21 nV/√Hz at 10 kHz): fitted by making the noise rise as 1/f below 448 Hz (you can see it with "0.1 to 10 Hz" in the noise analysis)
+0.1〜10 Hz の雑音 6.1µV p-p (表の Input Noise Voltage 6.1 µVp-p (f = 0.1〜10 Hz)): 雑音が 307 Hz より下で 1/f に上がる形にして合わせました (ノイズ解析の「0.1〜10 Hz」で見られます)	Noise from 0.1 to 10 Hz, 6.1µV p-p (Input Noise Voltage 6.1 µVp-p (f = 0.1 to 10 Hz) in the table): fitted by making the noise rise as 1/f below 307 Hz (you can see it with "0.1 to 10 Hz" in the noise analysis)
+0.1〜10 Hz の雑音 7.5µV p-p (表の Low Frequency noise 3 µVpp/V × 2.5 V (REF50xxI, 6.5)): 雑音が 70.7 Hz より下で 1/f に上がる形にして合わせました (ノイズ解析の「0.1〜10 Hz」で見られます)	Noise from 0.1 to 10 Hz, 7.5µV p-p (Low Frequency noise 3 µVpp/V × 2.5 V in the table (REF50xxI, 6.5)): fitted by making the noise rise as 1/f below 70.7 Hz (you can see it with "0.1 to 10 Hz" in the noise analysis)
+0.25・0.5・1 mW/cm² の IC − VCE の図に ±10 % ほどで合わせました	Fitted to the IC − VCE graph at 0.25, 0.5 and 1 mW/cm² within about ±10 %
+2乗則の JFET (NJF) で、IDSS 3 mA (VDS 15 V) と、ID 100 µA のときの VGS −2.5 V から、ピンチオフ −3.06 V・BETA 0.31 mA/V² を決めました	A square-law JFET (NJF); the pinch-off −3.06 V and BETA 0.31 mA/V² were set from IDSS 3 mA (VDS 15 V) and VGS −2.5 V at ID 100 µA
+8回路を同時に使ったときの発熱 (パッケージの許容損失) は扱いません	Heating when all 8 circuits are used at once (the package's power dissipation) is not modeled
+1次側と2次側は絶縁されています (回路図上で別のネット)	The primary and secondary sides are isolated (separate nets on the schematic)
+3相が完全にそろった (平衡した) 状態だけを扱います	Only the perfectly balanced 3-phase state is modeled
+A と B の差は VCC (3.3 V) を超えないので、100 Ω の負荷では表の typ 2.5 V より 0.06 V 低くなります	The difference between A and B does not exceed VCC (3.3 V), so with a 100 Ω load it is 0.06 V lower than the table's typ 2.5 V
+AC 解析でも、直流の動作点での容量が使われます	AC analysis also uses the capacitance at the DC operating point
+AIN から見えるのは、START が High の間だけ 100Ω + 100pF です	AIN sees 100Ω + 100pF, and only while START is High
+AIN が GND〜VCC の外に出ると、0 か 15 に張り付きます	If AIN goes outside GND to VCC, the result sticks at 0 or 15
+AIN の入力抵抗は無限大 (電流が流れない)、比較器にヒステリシスやオフセットはありません	The input resistance of AIN is infinite (no current flows), and the comparators have no hysteresis or offset
+B を決めた範囲の外では、データシートの抵抗-温度表とずれます	Outside the range where B was set, it differs from the resistance-temperature table in the datasheet
+B 定数 (B25/85)の式で近似しています	Approximated by the B constant (B25/85) formula
+BST と SW の間に 0.1 µF のコンデンサを付けないと、上側のスイッチが入らず出力が出ません (実物と同じ)	Without a 0.1 µF capacitor between BST and SW, the high-side switch doesn't turn on and there is no output (same as the real part)
+B定数(3950K)の式で近似しています	Approximated by the B constant (3950K) formula
+C1〜C4 が無かったり値が違ったりしても動いてしまうので、実物では必ず入れてください	It works even if C1 to C4 are missing or have different values, so be sure to fit them on the real circuit
+CAP+ と CAP− の間のコンデンサ (C1) を、V+ と GND の間で充電し、GND と VOUT の間へつなぎ替えるので、VOUT は −V+ に近づきます	The capacitor between CAP+ and CAP− (C1) is charged between V+ and GND, then switched over to between GND and VOUT, so VOUT approaches −V+
+CD74HC283 のデータシートは、4.5V では最大値だけを載せていて (CIN→S0 32ns など)、5V・負荷 15pF の代表値 (CIN→S0 13ns、S3 19ns、A・B→S 18ns、COUT 16ns) をもとにしました	The CD74HC283 datasheet gives only maximum values at 4.5V (CIN→S0 32ns etc.), so the model is based on the typical values at 5V, 15pF load (CIN→S0 13ns, S3 19ns, A/B→S 18ns, COUT 16ns)
+CLK から D0〜D3・EOC の遅れは 20ns の一定値です	The delay from CLK to D0 to D3 and EOC is a fixed 20ns
+CLK の High・Low の幅 (最小 16ns)、A・B のセットアップ時間 (20ns) とホールド時間 (5ns) を点検し、足りないと過渡解析が警告を出します (TI のデータシート SCLS115G、4.5V・25℃)	The High and Low widths of CLK (minimum 16ns) and the setup time (20ns) and hold time (5ns) of A and B are checked, and the transient analysis warns if they are too short (TI datasheet SCLS115G, 4.5V, 25°C)
+CLK の High・Low の幅 (最小 16ns)、SER のセットアップ時間 (8ns) とホールド時間 (5ns) を点検し、足りないと過渡解析が警告を出します (TI のデータシート SCLS116H、4.5V・25℃)	The High and Low widths of CLK (minimum 16ns) and the setup time (8ns) and hold time (5ns) of SER are checked, and the transient analysis warns if they are too short (TI datasheet SCLS116H, 4.5V, 25°C)
+CLK の High・Low の幅は、データシート (SCLS143E、4.5V) の最小 16ns より短いと警告します	It warns if the High or Low width of CLK is shorter than the datasheet's (SCLS143E, 4.5V) minimum of 16ns
+CLK の High・Low の幅は、データシートの最小 16ns より短いと警告します	It warns if the High or Low width of CLK is shorter than the datasheet's minimum of 16ns
+CLK_INH を Low にするのが、CLK が High の間だと、実物と同じように、クロックの立ち上がりと見なされて 1 つずれます	If CLK_INH goes Low while CLK is High, it counts as a rising clock edge and shifts by one, as in the real part
+CLR→Q は各段の遅れで近似しています (データシートは 17ns)	CLR→Q is approximated by the delay of each stage (17ns in the datasheet)
+COM へのクランプダイオードは無く、各回路のコレクタとエミッタの間のダイオードだけです	There is no clamp diode to COM, only the diode between the collector and emitter of each circuit
+COM を未接続にすると、クランプは働きません	If COM is left unconnected, the clamp does not work
+CP から出力までの遅れ (12 + 8 = 20ns) は、データシートの 19ns (5V、15pF の代表値) とほぼ同じです	The delay from CP to the output (12 + 8 = 20ns) is almost the same as the datasheet's 19ns (typical value at 5V, 15pF)
+CP の High・Low の幅は、データシート (SN74HC4040、SCLS160E、4.5V) の最小 18ns より短いと警告します	It warns if the High or Low width of CP is shorter than the datasheet's (SN74HC4040, SCLS160E, 4.5V) minimum of 18ns
+CP の High・Low の幅は、データシート (TI CD74HC4017、4.5V) の最小 16ns より短いと警告します	It warns if the High or Low width of CP is shorter than the datasheet's (TI CD74HC4017, 4.5V) minimum of 16ns
+CP は立ち上がりで数えます	It counts on the rising edge of CP
+CT の下のしきい値 0.75 V、ドライバのベースの電流 2 mA とドライバの大きさ (出力のトランジスタの 1/20) はデータシートに無いので仮に置いた	The lower threshold of CT 0.75 V, the driver's base current 2 mA and the driver's size (1/20 of the output transistor) are not in the datasheet, so they are assumed
+CTR の個体差: 表の CTR は IF = 5 mA・VCE = 5 V で 50〜600% (IC 2.5〜30 mA)	Part-to-part CTR differences: the table's CTR at IF = 5 mA, VCE = 5 V is 50 to 600% (IC 2.5 to 30 mA)
+CTR の個体差: 表の CTR は IF = 5 mA・VCE = 5 V で GB ランクが 100〜600% (ランクなしは 50〜600%)	Part-to-part CTR differences: the table's CTR at IF = 5 mA, VCE = 5 V is 100 to 600% for rank GB (50 to 600% without a rank)
+CTR の個体差: 表の CTR は IF = 10 mA・VCE = 10 V で min 100% (max は無い)	Part-to-part CTR differences: the table's CTR at IF = 10 mA, VCE = 10 V is min 100% (no max)
+CTR の個体差: 表の IC は IF = 5 mA・VCE = 5 V で 2.5〜30 mA (CTR 50〜600%)	Part-to-part CTR differences: the table's IC at IF = 5 mA, VCE = 5 V is 2.5 to 30 mA (CTR 50 to 600%)
+Callendar-Van Dusen の式のうち 0℃ 以上の範囲だけを扱います	Only the 0°C and above range of the Callendar-Van Dusen equation is modeled
+Cib (エミッタ側) はデータシートに無いので入れていません (小さい電流で速く出ます)	Cib (the emitter side) is not in the datasheet, so it is not included (at small currents the model is faster than the real part)
+D フリップフロップは、クロックの立ち上がりで入力を取り込みます	The D flip-flops take in the input on the rising edge of the clock
+D+・D- は、入力の容量・漏れ・プルアップ・プルダウンだけです	D+ and D- have only input capacitance, leakage, pull-up and pull-down
+DC Current Gain の図 (VCE = 6 V) はランクの書いていない 1 本 (平らな所で 215) なので、形だけを使い、高さは秋月の売る K ランク (300〜600) の真ん中あたり 420 に置きました	The DC Current Gain graph (VCE = 6 V) is a single line with no rank given (215 in the flat part), so only its shape is used, and the height was put at 420, about the middle of the K rank (300 to 600) that Akizuki sells
+DC の動作点の「部品の定格」で、定格の 50 % を超える電圧と逆向きの電圧を指摘します	"Part ratings" at the DC operating point points out voltages above 50 % of the rating and reverse voltages
+DC を SC につなぐ (ダーリントン)、DC を抵抗で VCC へ (エミッタ接地)、DC と SC を VCC へ (エミッタフォロワ、降圧) のつなぎ方で、それぞれの飽和電圧になります	The saturation voltage follows the way you connect them: DC to SC (Darlington), DC to VCC through a resistor (common emitter), or DC and SC to VCC (emitter follower, step-down)
+DC バイアスは C(V) = C0 × (0 + 1.00 / (1 + (V / {} V)²)) を電荷の式にしたもので、製品ページの曲線との差は最大 {} ポイント (0〜{} V)	The DC bias uses C(V) = C0 × (0 + 1.00 / (1 + (V / {} V)²)) turned into a charge equation. It differs from the product page's curve by up to {} points (0 to {} V)
+DC バイアスは C(V) = C0 × ({} + {} / (1 + (V / {} V)²) − {} / (1 + (V / {} V)²)) を電荷の式にしたもので、データシートの曲線との差は最大 {} ポイント (0〜{} V)	The DC bias uses C(V) = C0 × ({} + {} / (1 + (V / {} V)²) − {} / (1 + (V / {} V)²)) turned into a charge equation. It differs from the datasheet's curve by up to {} points (0 to {} V)
+DC バイアスは C(V) = C0 × ({} + {} / (1 + (V / {} V)²)) を電荷の式にしたもので、データシートの曲線との差は最大 {} ポイント (0〜{} V)	The DC bias uses C(V) = C0 × ({} + {} / (1 + (V / {} V)²)) turned into a charge equation. It differs from the datasheet's curve by up to {} points (0 to {} V)
+DCR はデータシートの最大値です	The DCR is the datasheet's maximum value
+DC解析や解析の開始点では、残量は満充電として扱います (時間 0 だけ残量を 1 に固定しています)	DC analysis and the starting point of an analysis treat the battery as fully charged (the charge is fixed at 1 only at time 0)
+DIR を切り替えるとき、実物は先に切ってから入れる (切り替えの間に両方が出ない) ようになっています	When DIR changes, the real part switches off before switching on (so both sides are never driven during the changeover)
+EN は {} µA で引き下げ (しきい値のヒステリシスは入れていない。EN は使わなければ VIN へ)	EN is pulled down by {} µA (threshold hysteresis is not included. If you don't use EN, connect it to VIN)
+EN を浮かせると動く (データシート) ので、中の引き上げは 1 µA と仮に置いた	The part runs with EN floating (datasheet), so the internal pull-up is assumed to be 1 µA
+ESD のような非常に速いパルスには、専用の部品 (TVS ダイオードなど) を使います	For very fast pulses such as ESD, use a dedicated part (such as a TVS diode)
+ESD のパルスの耐量と、配線のインダクタンスによる電圧の上乗せは入っていません	The ESD pulse withstand rating and the extra voltage from track inductance are not included
+ESD・サージのパルスの耐量 (ピーク電力・エネルギー) と、温度による降伏電圧の変化は入っていません	Pulse ratings for ESD and surges (peak power, energy) and the change of breakdown voltage with temperature are not included
+ESL (リードと巻き取りのインダクタンス) はデータシートに無いので入れていません	ESL (inductance of the leads and winding) is not in the datasheet, so it is not included
+ESL (自己インダクタンス) はデータシートに無いので入れていません	ESL (self-inductance) is not in the datasheet, so it is not included
+ESR と ESL は、データシートの |Z| の曲線のいちばん低い所 (自己共振 約 {} MHz で |Z| 約 {} mΩ) から決めた一定の値です	ESR and ESL are constant values set from the lowest point of the datasheet's |Z| curve (|Z| at self-resonance: about {} MHz, about {} mΩ)
+ESR と ESL は、型番ごとの値がカタログに無いので、同梱の村田 GRM の値から出した目安 (ESL は大きさごとの中央値、ESR は C0G と高誘電率系それぞれの容量に対する傾き) (自己共振 約 {} MHz で |Z| 約 {} mΩ) から決めた一定の値です	ESR and ESL are constant values set from estimates based on the bundled Murata GRM values, because the catalog has no values per part number (ESL is the median for each size, ESR is the trend against capacitance for C0G and for high-permittivity types) (|Z| at self-resonance: about {} MHz, about {} mΩ)
+ESR と ESL は、型番ごとの値がデータシートに無いので、同梱の村田 GRM の値から出した目安 (ESL は大きさごとの中央値、ESR は C0G と高誘電率系それぞれの容量に対する傾き) (自己共振 約 {} MHz で |Z| 約 {} mΩ) から決めた一定の値です	ESR and ESL are constant values set from estimates based on the bundled Murata GRM values, because the datasheet has no values per part number (ESL is the median for each size, ESR is the trend against capacitance for C0G and for high-permittivity types) (|Z| at self-resonance: about {} MHz, about {} mΩ)
+ESR と ESL は、製品ページの |Z| の周波数特性 (CSV) に、容量を公称のまま 自己共振の 3 倍の周波数まで合わせた一定の値です (自己共振 約 {} GHz、ずれは最大 {} %)	ESR and ESL are constant values fitted to the product page's |Z| frequency characteristic (CSV) up to 3 times the self-resonant frequency, with the capacitance kept at nominal (self-resonance about {} GHz, difference up to {} %)
+ESR と ESL は、製品ページの |Z| の周波数特性 (CSV) に、容量を公称のまま 自己共振の 3 倍の周波数まで合わせた一定の値です (自己共振 約 {} MHz、ずれは最大 {} %)	ESR and ESL are constant values fitted to the product page's |Z| frequency characteristic (CSV) up to 3 times the self-resonant frequency, with the capacitance kept at nominal (self-resonance about {} MHz, difference up to {} %)
+ESR と ESL は、製品ページの |Z| の周波数特性 (CSV、バイアス無し) に、容量を公称のまま自己共振の 3 倍の周波数まで合わせた一定の値です (自己共振 約 {} MHz、ずれは最大 {} %)	ESR and ESL are constant values fitted to the product page's |Z| frequency characteristic (CSV, no bias) up to 3 times the self-resonant frequency, with the capacitance kept at nominal (self-resonance about {} MHz, difference up to {} %)
+ESR と ESL は、製品ページの |Z| の曲線に自己共振の 3 倍まで合わせた値 (自己共振 約 {} MHz で |Z| 約 {} mΩ) から決めた一定の値です	ESR and ESL are constant values set by fitting the product page's |Z| curve up to 3 times the self-resonant frequency (|Z| at self-resonance: about {} MHz, about {} mΩ)
+ESR は、データシートの 120 Hz・20 ℃の tanδ の最大 {} から ESR = tanδ ÷ (2π × 120 Hz × C) で求めた値 ({} mΩ) を、全部の周波数で一定にしています	The ESR is found from the datasheet's maximum tanδ {} at 120 Hz, 20 °C with ESR = tanδ ÷ (2π × 120 Hz × C), giving {} mΩ, held constant at all frequencies
+ESR は、データシートの 100 kHz・20 ℃のインピーダンス {} Ω から容量のリアクタンス ({} mΩ) を除いた値 ({} mΩ) を、全部の周波数で一定にしています	The ESR is the datasheet impedance {} Ω at 100 kHz, 20 °C minus the capacitive reactance ({} mΩ), giving {} mΩ, held constant at all frequencies
+ESR はデータシートの 100 kHz・25 ℃の最大値 {} Ω を、全部の周波数で一定にしています	The ESR is the datasheet's maximum value {} Ω at 100 kHz, 25 °C, held constant at all frequencies
+Early 電圧 VAF 100 V は、IC – VCE の図の傾きは IB を決めたときの曲線で、ダーリントンの 2 段の効果が混じるので、仮に 100 V としました	The Early voltage VAF 100 V is assumed, because the slope in the IC – VCE graph is from curves at a set IB and mixes in the effect of the Darlington's 2 stages
+Early 電圧 VAF 200 V は、Static Characteristics の図の線が VCE 1〜16 V で平らで、傾きが読めないので仮定	The Early voltage VAF 200 V is assumed, because the lines in the Static Characteristics graph are flat from VCE 1 to 16 V and the slope cannot be read
+Early 電圧 VAF 240 V は、h パラメータ − IC の図の GR の hoe (1 mA、VCE = 12 V で 3.9 µS) から	The Early voltage VAF 240 V is from hoe of GR in the h-parameter − IC graph (3.9 µS at 1 mA, VCE = 12 V)
+Early 電圧 VAF 100 V は、データシートに出力の特性 (hoe や出力特性の図) が無いので、BC547 と同じく仮に 100 V としました (出力抵抗はこの値で決まります)	The Early voltage VAF 100 V is assumed, as for the BC547, because the datasheet has no output characteristic (hoe or an output characteristic graph) (this value sets the output resistance)
+Early 電圧 VAF 100 V は、データシートに出力の特性 (hoe や出力特性の図) が無いので、仮に 100 V としました (出力抵抗はこの値で決まります)	The Early voltage VAF 100 V is assumed, because the datasheet has no output characteristic (hoe or an output characteristic graph) (this value sets the output resistance)
+Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、仮に 100 V としました	The Early voltage VAF 100 V is assumed, because the datasheet has no output characteristic
+Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定	The Early voltage VAF 100 V, common for small-signal transistors, is assumed, because the datasheet has no output characteristic
+Early 電圧 VAF 52 V は、出力特性 (IC−VCE の図) の IB = −80・−120 µA の線の傾きから (2〜8 V で 54・51 V)	The Early voltage VAF 52 V is from the slope of the IB = −80 and −120 µA lines in the output characteristic (IC−VCE graph) (54 and 51 V over 2 to 8 V)
+Early 電圧 VAF 105 V は、出力特性 (Static Characteristic) の IB = 100・200 µA の線の傾きから (2〜16 V で 105・110 V)	The Early voltage VAF 105 V is from the slope of the IB = 100 and 200 µA lines in the output characteristic (Static Characteristic) (105 and 110 V over 2 to 16 V)
+Early 電圧 VAF {} V は、hoe ({}〜{} µmho、1 mA) の中ほどから	The Early voltage VAF {} V is from the middle of hoe ({} to {} µmho, 1 mA)
+FILTER ピンと GND の間に外付けコンデンサ(コンデンサなしなら 80kHz 相当は再現しません)をつけると、1.7kΩとのローパスになります	An external capacitor between the FILTER pin and GND forms a low-pass filter with 1.7kΩ (without a capacitor, the 80kHz bandwidth is not reproduced)
+FREQ を開放したときの周波数はデータシートに無いので、300 kΩ を越えたら 335 kHz とした	The frequency with FREQ open is not in the datasheet, so above 300 kΩ it is 335 kHz
+G→Y はここでは 18ns になります	G→Y is 18ns here
+G→Y はここでは {} になります (データシートより遅い)	G→Y is {} here (slower than the datasheet)
+High にするにはプルアップ抵抗が要ります (IN− が IN+ より高いとき Low)	It needs a pull-up resistor to go High (Low when IN− is higher than IN+)
+IC − VCE の図 (0〜10 V、Ta = 25 °C) の IF = 2・5・10 mA の線の平らな所 に K と Early 電圧 VAF (1.35e+04 V) を合わせ、電流伝達率 CTR は IF = 5mA・VCE = 5V で約 213% です	K and the Early voltage VAF (1.35e+04 V) were fitted to the flat parts of the IF = 2, 5 and 10 mA lines in the IC − VCE graph (0 to 10 V, Ta = 25 °C); the current transfer ratio CTR is about 213% at IF = 5mA, VCE = 5V
+IC/IF − IF の図 (VCE = 5 V) の CTR は比べるだけにしました (IC − VCE の図と同じ個体の曲線で 5〜10 mA では合うが、このモデルの CTR は IF によらない 1 つの値なので、1 mA より小さい IF と 15 mA の山は合わない)	The CTR in the IC/IF − IF graph (VCE = 5 V) was used only for comparison (it agrees at 5 to 10 mA with the curves of the same sample in the IC − VCE graph, but this model's CTR is a single value independent of IF, so IF below 1 mA and the peak at 15 mA do not match)
+IDSS と VGS(off) は個体で大きくばらつきます (IDSS 1〜5 mA、VGS(off) −0.5〜−6 V)	IDSS and VGS(off) vary greatly from part to part (IDSS 1 to 5 mA, VGS(off) −0.5 to −6 V)
+IN- が IN+ より高い(逆向きの電流)と、出力は 0 付近のままです	If IN- is higher than IN+ (reverse current), the output stays near 0
+Ipk の電圧 (VCC − Ipk) が 0.3 V を越えると CT を急いで充電して、その周期のオンを早く終えます	When the Ipk voltage (VCC − Ipk) exceeds 0.3 V, CT is charged quickly and the on time of that cycle ends early
+LE の High の幅 (最小 16ns)、LE が下がる前のデータのセットアップ時間 (10ns) と後のホールド時間 (10ns) を点検し、足りないと過渡解析が警告を出します	The High width of LE (minimum 16ns), the data setup time before LE falls (10ns) and the hold time after it (10ns) are checked, and the transient analysis warns if they are too short
+LED の電流が 10 mA を越えると点きます	It turns on when the LED current exceeds 10 mA
+LT・BL からの経路 (250〜400ns) も同じ値で近似しています	The paths from LT and BL (250 to 400ns) are also approximated with the same value
+MPS MP1584 データシート Rev. 1.0 の電気的特性の表 の表の typ から作った、実際にスイッチを入り切りする動作モデルです (基準電圧 0.8 V、スイッチのオン抵抗 0.15 Ω、電流制限 4.7 A、最小オン時間 100 ns・最小オフ時間 100 ns)	A behavioral model that really switches on and off, made from the typ values in the electrical characteristics table of the MPS MP1584 datasheet Rev. 1.0 (reference voltage 0.8 V, switch on-resistance 0.15 Ω, current limit 4.7 A, minimum on time 100 ns, minimum off time 100 ns)
+MT2 と MT1 の間はスイッチと両向きのダイオードで、オンの電圧は {} V ({} A)・{} V ({} A) を通ります	Between MT2 and MT1 there is a switch with diodes in both directions; the on voltage passes through {} V ({} A) and {} V ({} A)
+NR (TRIM/NR) ピン: 内部のバンドギャップ 1.2 V から 10 kΩ を通って増幅器の入力、そこから 1 kΩ でピン (データシートのブロック図)	NR (TRIM/NR) pin: the internal 1.2 V bandgap goes through 10 kΩ to the amplifier input, and from there through 1 kΩ to the pin (the datasheet's block diagram)
+OE の切り替えの遅れは表しません	The switching delay of OE is not modeled
+ON/OFF ピンが 1.3 V より高いと止まり (80 µA)、開放か GND で動きます	It stops when the ON/OFF pin is above 1.3 V (80 µA), and runs when the pin is open or at GND
+OSC ピンのコンデンサは中の 12 pF に足され、周波数を下げます	A capacitor on the OSC pin adds to the internal 12 pF and lowers the frequency
+PDEN は電源を入れたときに読むピンですが、ここでは常に見ています	PDEN is a pin read at power-on, but here it is always watched
+PG (オープンドレイン、オン抵抗 200 Ω) は、SENSE が目標の 92 % を下回るか止まっている間 Low (上がりと下がりのしきい値の違いは入れていない)	PG (open drain, on-resistance 200 Ω) is Low while SENSE is below 92 % of the target or the regulator is off (the difference between the rising and falling thresholds is not included)
+PGOOD は両側の VDD が UVLO を超えたら High (クロックはあるものとする)	PGOOD goes High when VDD on both sides exceeds UVLO (the clock is assumed to be present)
+PN2222A のデータシート (Rev. 1.1.0) には typ もグラフも無いので、表が同じ (min・max がすべて同じ) SOT-23・SOT-223 版 MMBT2222A/PZT2222A のデータシートの代表特性 (25 °C) を使いました	The PN2222A datasheet (Rev. 1.1.0) has no typ values or graphs, so the typical characteristics (25 °C) in the datasheet of the MMBT2222A/PZT2222A, the SOT-23 and SOT-223 versions with the same table (all min and max are equal), were used
+PRE・CLR は負論理 (Low で働く) の非同期入力です	PRE and CLR are active-low (they act when Low) asynchronous inputs
+PSRR の 100 Hz・1 kHz は ADP7104 の図 34 (VOUT = 3.3 V、VIN = 4.8 V) から読んだ (10・100 kHz は表の値、ほかの電圧の品にも同じ値を使った)	PSRR at 100 Hz and 1 kHz was read from figure 34 of the ADP7104 (VOUT = 3.3 V, VIN = 4.8 V) (10 and 100 kHz are table values; the same values are used for the other voltage versions)
+PSRR の 100 Hz・1 kHz は図 31 (VOUT = 5 V、ヘッドルーム 2 V) から読んだ (10 kHz 以上は表の VIN = 7 V・VOUT = 5 V の値で、ほかの電圧の品にも同じ値を使った)	PSRR at 100 Hz and 1 kHz was read from figure 31 (VOUT = 5 V, headroom 2 V) (10 kHz and above are the table values at VIN = 7 V, VOUT = 5 V; the same values are used for the other voltage versions)
+PSRR は 120 Hz が CSET 4.7 µF、ほかは 0.47 µF の値で、CSET による違いは入れていない	PSRR at 120 Hz is for CSET 4.7 µF and the rest for 0.47 µF; differences due to CSET are not included
+RESET のピン (PB5) は普通のピンとして扱い、ヒューズ・ピンの電流の上限 (40 mA) の点検は扱いません	The RESET pin (PB5) is treated as an ordinary pin; fuses and checks of the pin current limit (40 mA) are not modeled
+ROHM DTA114E シリーズ (Rev.008) の図と表 (25 °C) から作った等価モデルです	An equivalent model made from the graphs and tables (25 °C) of the ROHM DTA114E series (Rev.008)
+ROHM DTC114E series (Rev.005) の図と表 (25 °C) から作った等価モデルです	An equivalent model made from the graphs and tables (25 °C) of the ROHM DTC114E series (Rev.005)
+ROHM {} series のデータシートの表と図 (25 °C) から作った等価モデルです	An equivalent model made from the tables and graphs (25 °C) in the ROHM {} series datasheet
+Renesas ICL7660 データシート FN3072 の電気的特性 の値から作った、実際にスイッチを入り切りする動作モデルです (発振 10 kHz、ポンプはその半分の 5 kHz)	A behavioral model that really switches on and off, made from the electrical characteristics in the Renesas ICL7660 datasheet FN3072 (oscillator 10 kHz; the pump runs at half that, 5 kHz)
+SENSE をつながないと出力は上がりきるので、必ず OUT か分圧につないでください (SENSE に流れ込む電流 {} µA)	With SENSE unconnected the output rises all the way, so always connect it to OUT or the divider (current flowing into SENSE: {} µA)
+SENSE/ADJ ピンを {} V に保ちます: OUT につなぐと出力 {} V、OUT と GND の間の分圧 (R1・R2) を通すと出力 = {} V × (1 + R1/R2)	The SENSE/ADJ pin is held at {} V: connected to OUT, the output is {} V; through a divider between OUT and GND (R1, R2), the output = {} V × (1 + R1/R2)
+SPU と SPD が違うときの扱いは入っていません	The case where SPU and SPD differ is not included
+SRCLK を RCLK の前に入れる時間 (19ns) と、SRCLR のセットアップ・パルス幅は点検しません	The time SRCLK must come before RCLK (19ns), and the setup time and pulse width of SRCLR, are not checked
+SRCLK・RCLK の High・Low の幅 (最小 16ns) と、SER のセットアップ時間 (SRCLK の前 20ns) は点検します	The High and Low widths of SRCLK and RCLK (minimum 16ns) and the setup time of SER (20ns before SRCLK) are checked
+SRCLR→QH' (18ns) も同じ値で近似しています	SRCLR→QH' (18ns) is also approximated with the same value
+SS ピンと GND の間の CSS で 0.6 V × CSS ÷ 1.15 µA だけ長くなります (SS を GND につながないこと)	CSS between the SS pin and GND lengthens it by 0.6 V × CSS ÷ 1.15 µA (do not connect SS to GND)
+ST L298 データシート DS0218 Rev 5 の表の typ と真理値表から作った動作モデルです	A behavioral model made from the typ values and truth table in the ST L298 datasheet DS0218 Rev 5
+START を High にしたままにすると、保持せずに追従し続けます	If START is left High, it keeps tracking and does not hold
+STAT は High と Hi-Z を区別しません	STAT does not distinguish High from Hi-Z
+TI DRV8833 データシート SLVSAR1E の表の typ と真理値表から作った動作モデルです	A behavioral model made from the typ values and truth table in the TI DRV8833 datasheet SLVSAR1E
+TI L293, L293D データシート SLRS008D の表の typ と真理値表から作った動作モデルです	A behavioral model made from the typ values and truth table in the TI L293, L293D datasheet SLRS008D
+TI LM386 データシート SNAS545D の 6.5 節 の値から、データシートの中の回路と同じ形で作った動作モデルです (ゲイン 21 倍・ピン 1 と 8 の間にコンデンサで 201 倍、帯域 300 kHz、出力は電源の半分のあたり)	A behavioral model made from the values in section 6.5 of the TI LM386 datasheet SNAS545D, in the same form as the internal circuit in the datasheet (gain 21, or 201 with a capacitor between pins 1 and 8; bandwidth 300 kHz; the output sits around half the supply)
+TI LM2596 データシート SNVS124G の 7.8・7.9 節 の表の typ から作った、実際にスイッチを入り切りする動作モデルです (基準電圧 1.23 V、150 kHz、スイッチの飽和電圧 0.82 V (0.5 A)・1.16 V (3 A)、電流制限 4.5 A)	A behavioral model that really switches on and off, made from the typ values in the tables of sections 7.8 and 7.9 of the TI LM2596 datasheet SNVS124G (reference voltage 1.23 V, 150 kHz, switch saturation voltage 0.82 V (0.5 A) and 1.16 V (3 A), current limit 4.5 A)
+TI MC34063A データシート SLLS636N の 7.5〜7.8 節 の値から作った、実際にスイッチを入り切りする動作モデルです (比べる電圧 1.25 V、CT の充電 35 µA・放電 220 µA、電流制限の検出 0.3 V)	A behavioral model that really switches on and off, made from the values in sections 7.5 to 7.8 of the TI MC34063A datasheet SLLS636N (comparator reference 1.25 V, CT charge 35 µA and discharge 220 µA, current limit sense 0.3 V)
+TI TPS6293x データシート SLUSEA4D の 8.5 節・9.3 節 (RT・EN・SS・PFM) の表の typ から作った、実際にスイッチを入り切りする動作モデルです (基準電圧 0.8 V、オン抵抗 0.076 Ω と 0.032 Ω、電流制限 ピーク 5 A・谷 3.8 A、最小オン時間 70 ns・最小オフ時間 140 ns)	A behavioral model that really switches on and off, made from the typ values in the tables of sections 8.5 and 9.3 (RT, EN, SS, PFM) of the TI TPS6293x datasheet SLUSEA4D (reference voltage 0.8 V, on-resistance 0.076 Ω and 0.032 Ω, current limit peak 5 A and valley 3.8 A, minimum on time 70 ns, minimum off time 140 ns)
+TI のモデルではなく、データシートの値に合わせた自作の等価モデルです	This is not TI's model but our own equivalent model fitted to the datasheet values
+TIP120 と同じ一般的な値を仮に置きました	The same general values as the TIP120 were put in for now
+TXD を Low のままにしたときの時間切れ (TXD dominant time-out)、遅れ、傾きの制御、受信のヒステリシス、熱による停止は入っていません	The timeout when TXD stays Low (TXD dominant time-out), delays, slope control, receiver hysteresis and thermal shutdown are not included
+USB のプロトコル (パケット・アドレス・CRC)、ボーレートの生成、RXD 入力、RTS・CTS などのモデム線、12MHz の水晶の発振、リセット動作は含みません	The USB protocol (packets, addresses, CRC), baud rate generation, the RXD input, modem lines such as RTS and CTS, the 12MHz crystal oscillator and reset behavior are not included
+USB の受信 (D+ と D− の差が 0.2V 以上で TXD が High、−0.2V 以下で Low)、V3 (3.3V の内部電源)、DTR (ふだん High)、電源の電流 (約 10mA) だけを持ちます	It has only USB reception (TXD is High when D+ minus D− is 0.2V or more, Low at −0.2V or less), V3 (the internal 3.3V supply), DTR (normally High) and the supply current (about 10mA)
+USB の通信 (D+・D- の信号を反対の側へ伝えること、遅れ、ドライバ) は入っていません	USB communication (passing the D+ and D- signals to the other side, delays, drivers) is not included
+UVLO にヒステリシスはなく、立ち上がりと立ち下がりの間の 1 つのしきい値にしてあります	UVLO has no hysteresis; it uses a single threshold between the rising and falling ones
+V+ が 3.5〜7.2 V のときだけ動きます	It works only when V+ is 3.5 to 7.2 V
+VBR は表の最小値で、実物の降伏電圧はそれより少し高いことがあります	VBR is the table's minimum value; the real breakdown voltage can be a little higher
+VBUS を 5 V にしたまま VDD に外から 3.3 V より高い電圧をかける使い方 (データシートに無い) では、電流を吸い込みます	If VDD is driven from outside above 3.3 V while VBUS stays at 5 V (a use not in the datasheet), it sinks current
+VIN (ピン 1・4・5・16) と LX (ピン 2・3) は、それぞれ1つのピンにまとめてあります	VIN (pins 1, 4, 5, 16) and LX (pins 2, 3) are each combined into one pin
+VM の動作中の電流は表に無く (スタンバイの 1 µA max だけ)、1 µA にした	The operating current of VM is not in the table (only the 1 µA max in standby), so it was set to 1 µA
+VOS は表の 0.7 µV から、出力を 2.5 V に保つのに要る入力 (2.5 V ÷ 開ループ利得、0.14 µV) を引いた 0.56 µV、IB は表の 50 pA から入力抵抗 (100 GΩ) の漏れを引いた 42.5 pA (どちらも同じ測り方で表の値になる)	VOS is 0.56 µV: the table's 0.7 µV minus the input needed to hold the output at 2.5 V (2.5 V ÷ open-loop gain, 0.14 µV). IB is 42.5 pA: the table's 50 pA minus the leakage of the input resistance (100 GΩ) (both give the table value when measured the same way)
+VSYS に外から電源をつないだときの昇降圧の動き、ピンの電流の上限 (12 mA まで設定) の点検も扱いません	The buck-boost operation when an external supply is connected to VSYS, and checks of the pin current limit (settable up to 12 mA), are not modeled either
+WeEn BT136-600E データシートの表 6 の表の typ から作ったトライアックの動作モデルです	A behavioral model of a triac made from the typ values in table 6 of the WeEn BT136-600E datasheet
+circuitCad の読み方 (本物の命令でない方) では、命令にかかる時間・割り込み・ライブラリも扱いません	With circuitCad's interpreter (not the real chip's instructions), the time instructions take, interrupts and libraries are not modeled either
+circuitCad の読み方のとき: 命令にかかる時間・割り込み・タイマー・ライブラリは扱いません	With circuitCad's interpreter: the time instructions take, interrupts, timers and libraries are not modeled
+circuitCad の読み方のスケッチ (Wire が無い) からは読めません	It cannot be read from a sketch run by circuitCad's interpreter (which has no Wire)
+gfs は VGS = 0 で 1.96 mS (表は 1〜5 mS)	gfs is 1.96 mS at VGS = 0 (1 to 5 mS in the table)
+hFE − IC の図 (VCE = 6 V、25 °C) はランクの書いていない 1 本 (2 mA で 139、Y ランクの高さ) なので、形だけを使い、高さは h パラメータ − IC の図の GR の hfe (2 mA で 307) に置きました	The hFE − IC graph (VCE = 6 V, 25 °C) is a single line with no rank given (139 at 2 mA, the height of the Y rank), so only its shape is used, and the height was put at hfe of GR in the h-parameter − IC graph (307 at 2 mA)
+hFE はその図 3 (VCE = 5 V) の値です	hFE is the value in that figure 3 (VCE = 5 V)
+onsemi MOC3023M/D の電気的特性の表 の表の typ から作ったフォトトライアックの動作モデルです	A behavioral model of a phototriac made from the typ values in the electrical characteristics table of onsemi MOC3023M/D
+onsemi の図 4 (Izt) では約 −2.2 mV/°C、図 2 の範囲は 3.3 V で約 −1.1〜−2.9 mV/°C	In onsemi's figure 4 (Izt) it is about −2.2 mV/°C; the range in figure 2 at 3.3 V is about −1.1 to −2.9 mV/°C
+onsemi の図 2 では 12 V で約 +7〜+9 mV/°C	In onsemi's figure 2 it is about +7 to +9 mV/°C at 12 V
+onsemi の図 4 では 1 mA で約 +0.6、20 mA で約 +1.1 mV/°C (5.1 V あたりは電流で符号が変わる境目)	In onsemi's figure 4 it is about +0.6 mV/°C at 1 mA and about +1.1 mV/°C at 20 mA (around 5.1 V is the boundary where the sign changes with current)
+{} A で {} s (表の最大) に合わせ、ほかの電流の切れる時間は時定数の式からの目安です (データシートの「切れる時間と電流」の図とは少しずれます)	It is fitted to trip at {} A in {} s (table maximum). Trip times at other currents are estimates from the time constant formula (they differ a little from the datasheet's "trip time vs current" graph)
+{} W より小さい電力では切れません (図の帯は {} W から)	It does not blow at powers below {} W (the band in the graph starts at {} W)
+{} mA で {} s (表の最大) に合わせ、ほかの電流の切れる時間は時定数の式からの目安です (データシートの「切れる時間と電流」の図とは少しずれます)	It is fitted to trip at {} mA in {} s (table maximum). Trip times at other currents are estimates from the time constant formula (they differ a little from the datasheet's "trip time vs current" graph)
+「本物の命令で動かす」ならこれらも動きます	With "Run the real chip's instructions" these work too
+「本物の命令で動かす」ならこれらも動きます (クロックは内蔵の 8 MHz)	With "Run the real chip's instructions" these work too (the clock is the internal 8 MHz)
+ここでは、それを含めていません	That is not included here
+ここでは手放す (25ns) のが出る (23ns) より 2ns 遅いので、切り替えの一瞬に両側の出力が同時に出ることがありますが、同じ値なので衝突の警告にはなりません	Here, releasing (25ns) is 2ns slower than driving (23ns), so both sides may drive at the same time for a moment at the changeover, but the values are the same, so there is no conflict warning
+このモデルは、そのままでは跳ねません	As is, this model does not bounce
+このモデルは、どちらの向きでも抵抗として電流を流します	This model passes current as a resistance in either direction
+このモデルは一度に切り替わります	This model switches over all at once
+このモデルは下がりません (「DCバイアスで下がる量」に入れると反映できます)	This model does not (enter it in "DC bias drop" to include it)
+このモデルは跳ねません	This model does not bounce
+このモデルは電源の 0.2V 内側で飽和します	This model saturates 0.2V inside the supplies
+この値の図 (220 mΩ〜1 Ω) の帯の中ほどに合わせ、帯の幅 (同じ電力で 5〜100 倍ほど違う) は入っていません	Fitted to about the middle of the band in the graph for this value (220 mΩ to 1 Ω); the width of the band (a factor of about 5 to 100 at the same power) is not included
+この値の図 (1 Ω〜15 Ω) の帯の中ほどに合わせ、帯の幅 (同じ電力で 5〜100 倍ほど違う) は入っていません	Fitted to about the middle of the band in the graph for this value (1 Ω to 15 Ω); the width of the band (a factor of about 5 to 100 at the same power) is not included
+この値の図 ({} Ω 以上) の帯の中ほどに合わせ、帯の幅 (同じ電力で 5〜100 倍ほど違う) は入っていません	Fitted to about the middle of the band in the graph for this value ({} Ω or more); the width of the band (a factor of about 5 to 100 at the same power) is not included
+この部品の大事な所なので、順方向の当てはめより先に決めた	This is the key point of this part, so it was set before the forward fit
+この部品は学習用の低い電圧で、実機の代わりにはなりません	This part uses a low voltage for learning and does not replace real equipment
+しきい値 (電源の 2/3 と 1/3) と出力 (High は電源 −1.7V) を再現します	It reproduces the thresholds (2/3 and 1/3 of the supply) and the output (High is the supply −1.7V)
+しきい値のすぐ上の小さい電流は、2乗則なので実物と違います	Small currents just above the threshold differ from the real part, because the model is square-law
+つながっている側は 0.05Ω、もう一方は 1GΩ の理想のスイッチです	An ideal switch with 0.05Ω on the connected side and 1GΩ on the other
+つながっている側は接触抵抗の最大値 20mΩ、もう一方は絶縁抵抗の最小値 {}Ω のスイッチです	A switch whose connected side has the maximum contact resistance 20mΩ and whose other side has the minimum insulation resistance {}Ω
+つながないと 0	Unconnected, it is 0
+つながないと 0 として扱います	Unconnected, it is treated as 0
+つながなければ真ん中です	Unconnected, it is at the middle
+つながる組をアドレスと INH で選び、オン抵抗は電源 (VDD − VEE) で変わります (表の 5 V で 470 Ω・10 V で 180 Ω・15 V で 125 Ω に合わせた)	The connected pair is chosen by the address and INH, and the on-resistance changes with the supply (VDD − VEE) (fitted to the table's 470 Ω at 5 V, 180 Ω at 10 V, 125 Ω at 15 V)
+とくにディファレンシャルモードの電流が大きいと、実物のコモンモードのインピーダンスは下がります	With a large differential-mode current in particular, the real common-mode impedance falls
+どの入力・基準・利得を使うかはレジスタの設定なので、そこで選びます	Which input, reference and gain are used is a register setting, so choose them there
+どの回路も同じモデルです	All the circuits use the same model
+ばらつき・最悪ケースの解析で ±{} µV/℃ の間で動き、温度を 27 ℃ から変えたときに効きます	In the variation and worst-case analyses it moves within ±{} µV/°C, and takes effect when the temperature is changed from 27 °C
+ふつうの解析 (DC・過渡など) では、A 側につないだまま計算します (「接点の動き (過渡解析)」を入れたときの過渡解析は除く)	Ordinary analyses (DC, transient etc.) are calculated with the switch left on the A side (except a transient analysis with "Contact motion (transient analysis)" turned on)
+ふつうの解析 (DC・過渡など) では、離したまま (開いた状態) で計算します	Ordinary analyses (DC, transient etc.) are calculated with the switch left released (open)
+ほかの値にしたいときは、部品を複製して、サブサーキットの中の SIN(...) の 14.142 (ピーク電圧) と 50 (周波数) を書き換えてください	For other values, duplicate the part and change 14.142 (peak voltage) and 50 (frequency) in SIN(...) inside the subcircuit
+ほかの出力電圧やコンデンサでは、帯域は出力電圧と容量に反比例して変わります	With other output voltages or capacitors, the bandwidth changes in inverse proportion to the output voltage and the capacitance
+ほぼ理想の3相電源です	An almost ideal 3-phase supply
+アラートのピン・リセットのピン・測定の精度のばらつきは扱いません	The alert pin, the reset pin and variations in measurement accuracy are not modeled
+オフの漏れは 1 TΩ の固定 (0.2 V で約 0.2 pA)	The off leakage is a fixed 1 TΩ (about 0.2 pA at 0.2 V)
+オフセット以外の温度による変化、電源電圧による応答時間の変化、チャネルどうしの影響も扱いません (2 つ目以降のチャネルは、同じモデルをチャネル (ユニット) ごとに置きます)	Temperature changes other than the offset, the change of response time with supply voltage, and interaction between channels are not modeled either (for the second and later channels, place the same model for each channel (unit))
+オフセット誤差・温度ドリフト・ノイズ(21mV 程度)・帯域(80kHz)は扱いません	Offset error, temperature drift, noise (about 21mV) and bandwidth (80kHz) are not modeled
+オンの電圧の 0.6 A の点は図 3 の 2.94 V (目で読んだ)	The 0.6 A point of the on voltage is 2.94 V from figure 3 (read off by eye)
+オン抵抗は 5 V 単電源の 25℃ 典型値 (9 Ω) の固定です	The on-resistance is fixed at the typical value for a single 5 V supply at 25°C (9 Ω)
+オン抵抗は 5 V 単電源・25℃ の典型値 (1.8 Ω) の固定です	The on-resistance is fixed at the typical value for a single 5 V supply at 25°C (1.8 Ω)
+オン抵抗は信号の電圧で変わらないものとしています (実物は電圧で変わり、ひずみのもとになります)	The on-resistance is assumed not to change with the signal voltage (in the real part it does, which causes distortion)
+キャッチダイオード (ショットキー) は外に付けてください (無いとスイッチが切れた瞬間に OUTPUT が大きく負に振れます)	Add an external catch diode (Schottky) (without it, OUTPUT swings far negative the moment the switch turns off)
+クランプダイオードは COM の電圧 (リレーなどの電源) へつなぐと、誘導性の負荷が切れるときの逆起電力を吸収します	Connect the clamp diodes to the COM voltage (the supply of the relay etc.) and they absorb the back EMF when an inductive load turns off
+クロックの High・Low の幅 (最小 16ns) とデータのセットアップ時間 (20ns) を点検し、足りないと過渡解析が警告を出します (出力の不定は表さず、どちらかに決めます)	The High and Low widths of the clock (minimum 16ns) and the data setup time (20ns) are checked, and the transient analysis warns if they are too short (an undefined output is not shown; it settles on one or the other)
+クロックの High・Low の幅 (最小 16ns)、セットアップ時間 (20ns) とホールド時間 (5ns) を点検し、足りないと過渡解析が警告を出します (出力の不定は表さず、どちらかに決めます)	The High and Low widths of the clock (minimum 16ns), the setup time (20ns) and the hold time (5ns) are checked, and the transient analysis warns if they are too short (an undefined output is not shown; it settles on one or the other)
+ゲイン 9 倍より下では実物は発振しやすいですが、このモデルは発振しません	Below a gain of 9 the real part oscillates easily, but this model does not
+ゲートどうしだけをつなぐ配線は、回路の方程式に入りません (波形には電圧が出ます)	Wires that connect only gates to each other do not enter the circuit equations (their voltage still appears in the waveforms)
+ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です	The gate capacitances are constant values from the typ Ciss and Crss (CGS = Ciss − Crss, CGD = Crss)
+ゲートの接合 (G→S と G→D のダイオード) を足してあり、ゲートを順方向にすると電流が流れ、−25 V で降伏します	The gate junctions (the G→S and G→D diodes) are added, so current flows when the gate is forward biased, and they break down at −25 V
+ゲートの電流が象限ごとの IGT (T2+ G+ 2.5 mA・T2+ G− 4 mA・T2− G− 5 mA・T2− G+ 11 mA) を越えると点きます	It turns on when the gate current exceeds the IGT of each quadrant (T2+ G+ 2.5 mA, T2+ G− 4 mA, T2− G− 5 mA, T2− G+ 11 mA)
+ゲートは MT1 との間の両向きのダイオード (IGT で 0.7 V)	The gate is diodes in both directions to MT1 (0.7 V at IGT)
+ゲートを「デジタルセル」(行列の外で評価する素子) で表したモデルです	A model that represents the gates with "digital cells" (elements evaluated outside the matrix)
+コアの損失は、両端の間の抵抗 {}Ω (データシートの Q {} ({} MHz) から求めた) で表します: コイルにかかる電圧の 2 乗に比例して熱になります	The core loss is represented by a resistance {}Ω across the terminals (found from the datasheet's Q {} ({} MHz)): it turns into heat in proportion to the square of the voltage across the inductor
+コイルとダイオードを付け忘れると、出力が出ません	If you forget the inductor and diode, there is no output
+コイルの電圧が 3.75 V (定格の 75 %。データシートのセット・リセットの電圧の最大) を超えると切り替わり、電流を切ってもその状態を保つ接点 (セット: COM1–SET1・COM2–SET2、リセット: COM1–RST1・COM2–RST2)	Contacts that switch when the coil voltage exceeds 3.75 V (75 % of the rating, the maximum set and reset voltage in the datasheet) and keep that state when the current is cut (set: COM1–SET1, COM2–SET2; reset: COM1–RST1, COM2–RST2)
+コモンモード (1 MHz〜950 MHz) とディファレンシャルモード (300 MHz〜3 GHz) の曲線に合わせたものです	Fitted to the common-mode (1 MHz to 950 MHz) and differential-mode (300 MHz to 3 GHz) curves
+コモンモード (1 MHz〜700 MHz) とディファレンシャルモード (5 MHz〜700 MHz) の曲線に合わせたものです	Fitted to the common-mode (1 MHz to 700 MHz) and differential-mode (5 MHz to 700 MHz) curves
+コモンモード (3 kHz〜15 MHz) とディファレンシャルモード (3 kHz〜5 MHz) の曲線に合わせたものです	Fitted to the common-mode (3 kHz to 15 MHz) and differential-mode (3 kHz to 5 MHz) curves
+コレクタとエミッタの間のダイオード: データシートに特性が無いので、TIP120 と同じ一般的な値を仮に置きました	Diode between collector and emitter: the datasheet has no characteristic, so the same general values as the TIP120 were put in for now
+コレクタとエミッタの間のダイオード: データシートに特性が無いので、前のモデルと同じ一般的な値 (IS = 1 nA、N = 1.5、RS = 0.05 Ω) を仮に置きました	Diode between collector and emitter: the datasheet has no characteristic, so the same general values as the previous model (IS = 1 nA, N = 1.5, RS = 0.05 Ω) were put in for now
+コレクタとエミッタの間のダイオード: データシートに特性が無い寄生のダイオード (電流を流す用途には使わない、とデータシート)	Diode between collector and emitter: a parasitic diode with no characteristic in the datasheet (the datasheet says not to use it to carry current)
+コレクタ電流は光の強さに比例し (図の 0.02〜5 mW/cm² で傾き 1)、1 mW/cm² で 2.5 mA (VCE = 5 V、表の typ)	The collector current is proportional to the light intensity (slope 1 over 0.02 to 5 mW/cm² in the graph), 2.5 mA at 1 mW/cm² (VCE = 5 V, the table's typ)
+コンパレータ2つとラッチ、出力段を部品で組んだ簡易モデルです	A simple model with 2 comparators, a latch and an output stage built from parts
+サンプルホールド: START が High の間は AIN に追従し (100Ω と 100pF)、START が Low になった瞬間の電圧を保持して、その電圧を変換します	Sample and hold: while START is High it tracks AIN (100Ω and 100pF); it holds the voltage at the moment START goes Low and converts that voltage
+シミュレーションのツェナー電圧は温度で変わりません	The simulated Zener voltage does not change with temperature
+シミュレーション専用ピン IRRAD (基板には出ません): 電圧源をつなぎ、その電圧で光の強さ [mW/cm²] を与えます (1V = 1mW/cm²)	Simulation-only pin IRRAD (not on the board): connect a voltage source, and its voltage gives the light intensity [mW/cm²] (1V = 1mW/cm²)
+シミュレーション専用ピン(基板には出ません)	Simulation-only pin (not on the board)
+シミュレータの注意: 計算を収めるための小さな導電 (GMIN、1e-12 S) が、接合の両端と各ノードと GND の間に入ります	Simulator note: a small conductance that helps the calculation converge (GMIN, 1e-12 S) is placed across each junction and between each node and GND
+シャント抵抗は別に置いてください(例: 10mΩ に 3A で 30mV → 1.5V)	Place the shunt resistor separately (e.g. 3A through 10mΩ is 30mV → 1.5V)
+シュミットトリガのセルで表したモデルです	A model made with Schmitt trigger cells
+スイッチ 4 つの抵抗は 1 つ 3.115 Ω + 14.65 Ω ÷ (V+ − 0.934 V) (5 V で 6.718 Ω)	The resistance of the 4 switches is 3.115 Ω + 14.65 Ω ÷ (V+ − 0.934 V) each (6.718 Ω at 5 V)
+スイッチの切り替えの速さは、制御の電圧が 0.5〜4.5V の間でなめらかに変わる動きで表しています	The switching speed is represented by a smooth change while the control voltage goes between 0.5 and 4.5V
+スイッチはデータシートのブロック図のとおり、出力のトランジスタ (SC・SE) とドライバ (DC) の 2 つです	As in the datasheet's block diagram, the switch is two transistors: the output transistor (SC, SE) and the driver (DC)
+スイッチはバイポーラ (飽和電圧 上 1.35 V (1 A)・2 V (2 A)、下 1.2 V (1 A)・1.7 V (2 A))	The switches are bipolar (saturation voltage: high side 1.35 V (1 A) and 2 V (2 A), low side 1.2 V (1 A) and 1.7 V (2 A))
+スイッチをつなぐときは、チャタリングをとるフィルタとシュミットトリガ (74HC14 など) を前に入れてください	When connecting a switch, put a debounce filter and a Schmitt trigger (74HC14 etc.) in front
+スイッチング時間 (ターンオン・ターンオフの遅れ) と、出力の漏れ電流 (最大 50µA)、温度による変化は扱いません	Switching times (turn-on and turn-off delays), output leakage current (max 50µA) and changes with temperature are not modeled
+スロープ補償 1 周期 0.5 A は表に無いので仮の値	The slope compensation of 0.5 A per cycle is not in the table, so it is an assumed value
+セグメントごとに赤色 LED (WP7113ID と同じ値) の等価モデルを入れただけの、一般的なモデルです	A generic model that just has the equivalent model of a red LED (the same values as the WP7113ID) for each segment
+セラミックコンデンサは、直流の電圧をかけると容量が下がります	Ceramic capacitors lose capacitance when a DC voltage is applied
+ソフトスタートは無いので、電源を入れた直後はデューティ 100 % でコイルの電流が電流制限まで上がり、出力が少し行き過ぎます (実物も同じ)	There is no soft-start, so right after power-on the inductor current rises to the current limit at 100 % duty and the output overshoots a little (the real part does too)
+ダイオード: 開放電圧 0.35 V (1 mW/cm²) から IS を決めました (N = 1: データシートに開放電圧は 1 つ (350 mV) しか無いので N = 1 と置いた。開放電圧の温度係数 (表の −2.6 mV/K) とほぼ合う)	Diode: IS was set from the open-circuit voltage 0.35 V (1 mW/cm²) (N = 1: the datasheet has only 1 open-circuit voltage (350 mV), so N = 1 was assumed. It roughly agrees with the temperature coefficient of the open-circuit voltage (−2.6 mV/K in the table))
+ダイオードは SW から GND へ、カソードを SW 側につけます	Connect the diode between SW and GND, with the cathode on the SW side
+ダーリントン接続 (入力の抵抗 2700Ω、駆動の Q1、出力の Q2、内蔵の抵抗 7200Ω・3000Ω。データシートのブロック図の値) を 1 つの回路として解き、図 5-1 (入力電流 250・350・500 µA での VCE(sat)) と 図 5-6 (入力電流と入力電圧、出力は開放、25 °C) に、出力の Q2 の IS・BF・ISE・NE・IKF・BR・RB・RE・RC を当てはめました (hFE の図は無いので、増幅率は飽和の曲線が立ち上がる所から決まります)	The Darlington connection (input resistor 2700Ω, driver Q1, output Q2, built-in resistors 7200Ω and 3000Ω, from the datasheet's block diagram) was solved as one circuit, and the output Q2's IS, BF, ISE, NE, IKF, BR, RB, RE and RC were fitted to figure 5-1 (VCE(sat) at input currents of 250, 350 and 500 µA) and figure 5-6 (input current vs input voltage, output open, 25 °C) (there is no hFE graph, so the gain is set by where the saturation curves start to rise)
+ダーリントン接続 (駆動の Q1、出力の Q2、内蔵の抵抗 R1 = 4500Ω・R2 = 300Ω。データシートの図の値) を 1 つの回路として解き、hFE – IC (VCE = 2 V) (2 個合わせた hFE)・IC – VBE (VCE = 2 V)、VCE(sat) – IC・VBE(sat) – IC (IC/IB = 500) (VBE、VBE(sat)、VCE(sat)) に、出力の Q2 の IS・BF・ISE・NE・IKF・BR・RB・RE・RC を当てはめました	The Darlington connection (driver Q1, output Q2, built-in resistors R1 = 4500Ω and R2 = 300Ω from the datasheet drawing) was solved as one circuit, and the output Q2's IS, BF, ISE, NE, IKF, BR, RB, RE and RC were fitted to hFE – IC (VCE = 2 V) (combined hFE), and to IC – VBE (VCE = 2 V), VCE(sat) – IC and VBE(sat) – IC (IC/IB = 500) (VBE, VBE(sat), VCE(sat))
+ダーリントン接続 (駆動の Q1、出力の Q2、内蔵の抵抗 R1 = 8000Ω・R2 = 120Ω。データシートの図の値) を 1 つの回路として解き、図 9 (2 個合わせた hFE)・図 11 (VBE、VBE(sat)、VCE(sat)) に、出力の Q2 の IS・BF・ISE・NE・IKF・BR・RB・RE・RC を当てはめました	The Darlington connection (driver Q1, output Q2, built-in resistors R1 = 8000Ω and R2 = 120Ω from the datasheet drawing) was solved as one circuit, and the output Q2's IS, BF, ISE, NE, IKF, BR, RB, RE and RC were fitted to figure 9 (combined hFE) and figure 11 (VBE, VBE(sat), VCE(sat))
+チャージポンプは、V+・V− の ±5.5 V が最初からある形です	The charge pump is modeled with its ±5.5 V on V+ and V− present from the start
+ツェナー電圧: 表の公称 12 V (21 mA) に合わせ、onsemi の図 7 (動抵抗とツェナー電圧の代表特性、25 °C、60 Hz) の動抵抗から出した電流による電圧の上がりに、降伏の傾き NBV を合わせました (動抵抗は NBV·VT / I + RS)	Zener voltage: set to the table's nominal 12 V (21 mA), and the breakdown slope NBV was fitted to the rise of voltage with current obtained from the dynamic resistance in onsemi's figure 7 (typical dynamic resistance vs Zener voltage, 25 °C, 60 Hz) (the dynamic resistance is NBV·VT / I + RS)
+ツェナー電圧: 表の公称 {} V ({} mA) に合わせ、onsemi の図 7 (動抵抗とツェナー電圧の代表特性、25 °C、60 Hz) の動抵抗から出した電流による電圧の上がりと、onsemi の図 8 (公称の 80 % の電圧の代表値) の膝の点に、降伏の傾き NBV を合わせました (動抵抗は NBV·VT / I + RS)	Zener voltage: set to the table's nominal {} V ({} mA), and the breakdown slope NBV was fitted to the rise of voltage with current obtained from the dynamic resistance in onsemi's figure 7 (typical dynamic resistance vs Zener voltage, 25 °C, 60 Hz) and to the knee point in onsemi's figure 8 (typical values at 80 % of the nominal voltage) (the dynamic resistance is NBV·VT / I + RS)

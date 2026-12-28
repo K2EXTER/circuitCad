@@ -714,6 +714,7 @@ version = "0.1.0"
 dependencies = [
  "datasheet",
  "design-spec",
+ "i18n",
  "image",
  "part-lib",
  "pcb-core",
