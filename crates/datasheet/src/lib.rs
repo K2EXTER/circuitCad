@@ -38,6 +38,7 @@ pub mod pin_list;
 pub mod lead_pins;
 pub mod holes;
 pub mod revision;
+pub mod rt_table;
 pub mod svg;
 pub mod zf_chart;
 pub mod murata;
@@ -131,7 +132,7 @@ impl Datasheet {
         let cell = self.words.get(page)?;
         Some(cell.get_or_init(|| {
             let pages = self.pdf.pages();
-            let empty = || text::PageText { words: vec![], blind: vec![], strokes: vec![], fills: vec![] };
+            let empty = || text::PageText { words: vec![], blind: vec![], strokes: vec![], fills: vec![], boxes: vec![] };
             let Some(p) = pages.get(page) else { return empty() };
             catch_unwind(AssertUnwindSafe(|| text::read_words(p))).unwrap_or_else(|_| empty())
         }))
@@ -157,6 +158,11 @@ impl Datasheet {
     /// page (`graph::curves_in`).
     pub fn strokes(&self, page: usize) -> &[Stroke] {
         self.page_text(page).map_or(&[], |t| &t.strokes)
+    }
+
+    /// The upright rectangles a page fills (the pads of a footprint drawing).
+    pub fn boxes(&self, page: usize) -> &[Rect] {
+        self.page_text(page).map_or(&[], |t| &t.boxes)
     }
 
     /// The shapes a page fills with many points (`Fill`): curves drawn as their outlines.

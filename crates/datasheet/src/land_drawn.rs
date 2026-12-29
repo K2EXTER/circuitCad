@@ -8,7 +8,7 @@
 //! one that is wrong.
 
 use crate::land::LandPattern;
-use crate::text::{Fill, Rect, Stroke, Word, normalize};
+use crate::text::{Rect, Stroke, Word, normalize};
 
 /// How far from the page's heading the figure is looked for (points).
 const REACH: f32 = 300.0;
@@ -18,12 +18,12 @@ const FIT: f64 = 0.03;
 /// (IRLML6344's, 5 %).
 const STRETCH: f64 = 0.08;
 
-/// The upright rectangles drawn on a page inside `area`: closed ones, and ones made of four lines.
-fn rectangles(strokes: &[Stroke], fills: &[Fill], area: Rect) -> Vec<Rect> {
+/// The upright rectangles drawn on a page inside `area`: filled ones, closed ones, and ones made of four lines.
+fn rectangles(strokes: &[Stroke], boxes: &[Rect], area: Rect) -> Vec<Rect> {
     let inside = |p: &(f32, f32)| p.0 >= area.x0 && p.0 <= area.x1 && p.1 >= area.y0 && p.1 <= area.y1;
     // (from, to, at): the lines across and the lines down
     let (mut across, mut down): (Vec<[f32; 3]>, Vec<[f32; 3]>) = (vec![], vec![]);
-    let paths = strokes.iter().filter(|s| !s.dashed).map(|s| &s.points[..]).chain(fills.iter().flat_map(|f| f.outlines.iter().map(|o| &o[..])).filter(|o| o.len() <= 6));
+    let paths = strokes.iter().filter(|s| !s.dashed).map(|s| &s.points[..]);
     for p in paths {
         for w in p.windows(2).filter(|w| inside(&w[0]) && inside(&w[1])) {
             let ((ax, ay), (bx, by)) = (w[0], w[1]);
@@ -36,6 +36,12 @@ fn rectangles(strokes: &[Stroke], fills: &[Fill], area: Rect) -> Vec<Rect> {
     }
     let near = |a: f32, b: f32| (a - b).abs() < 0.8;
     let mut out: Vec<Rect> = vec![];
+    let known = |out: &[Rect], r: &Rect| out.iter().any(|o| near(o.x0, r.x0) && near(o.x1, r.x1) && near(o.y0, r.y0) && near(o.y1, r.y1));
+    for b in boxes.iter().filter(|b| inside(&(b.x0, b.y0)) && inside(&(b.x1, b.y1))) {
+        if !known(&out, b) {
+            out.push(*b);
+        }
+    }
     for (i, t) in across.iter().enumerate() {
         for b in across[i + 1..].iter().filter(|b| near(t[0], b[0]) && near(t[1], b[1])) {
             let (y0, y1) = (t[2].min(b[2]), t[2].max(b[2]));
@@ -45,7 +51,7 @@ fn rectangles(strokes: &[Stroke], fills: &[Fill], area: Rect) -> Vec<Rect> {
             let side = |x: f32| down.iter().any(|d| near(d[2], x) && near(d[0], y0) && near(d[1], y1));
             if side(t[0]) && side(t[1]) {
                 let r = Rect { x0: t[0], y0, x1: t[1], y1 };
-                if !out.iter().any(|o| near(o.x0, r.x0) && near(o.x1, r.x1) && near(o.y0, r.y0) && near(o.y1, r.y1)) {
+                if !known(&out, &r) {
                     out.push(r);
                 }
             }
@@ -147,9 +153,9 @@ fn sized(l: &Layout, sizes: &[f64]) -> Option<([f64; 4], (f64, f64))> {
             if (t / s - 1.0).abs() > STRETCH {
                 continue;
             }
-            // (printed both as the pitch and as the span before another number that happens to be as near)
+            // (printed both as the pitch and as the span before another number that happens to be as near; else the pitch, else the span)
             let both = sizes.iter().map(|v| (*v, (v / (l.pitch * t) - 1.0).abs())).find(|v| v.1 < FIT && steps[1] > 1.0 && sizes.iter().any(|o| (o / (v.0 * steps[1]) - 1.0).abs() < 0.002));
-            let Some(pitch) = both.or_else(|| least(steps.iter().map(|k| at(l.pitch * k, t).map(|v| (v.0 / k, v.1))).collect())) else { continue };
+            let Some(pitch) = both.or_else(|| steps.iter().find_map(|k| at(l.pitch * k, t).map(|v| (v.0 / k, v.1)))) else { continue };
             found.push(([*len, *width, pitch.0, row.0], (s, t), row.1 + pitch.1 + (t / s - 1.0).abs()));
         }
     }
@@ -162,10 +168,10 @@ fn sized(l: &Layout, sizes: &[f64]) -> Option<([f64; 4], (f64, f64))> {
 }
 
 /// The land pattern drawn near a heading of the page (`headings`: where "Recommended Footprint" and its like stand).
-pub fn drawn_land(page: usize, words: &[Word], strokes: &[Stroke], fills: &[Fill], headings: &[Rect], page_height: f32) -> Option<LandPattern> {
+pub fn drawn_land(page: usize, words: &[Word], strokes: &[Stroke], boxes: &[Rect], headings: &[Rect], page_height: f32) -> Option<LandPattern> {
     for h in headings {
         let area = Rect { x0: h.x0 - 120.0, y0: h.y0 - REACH, x1: h.x1 + 120.0, y1: h.y1 + REACH };
-        let rects = rectangles(strokes, fills, area);
+        let rects = rectangles(strokes, boxes, area);
         // the groups of equal rectangles
         let same = |a: &Rect, b: &Rect| (a.x1 - a.x0 - b.x1 + b.x0).abs() < 0.8 && (a.y1 - a.y0 - b.y1 + b.y0).abs() < 0.8;
         let mut groups: Vec<Vec<Rect>> = vec![];
@@ -279,11 +285,14 @@ mod tests {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../microohm-meter");
         // (file, page, pins, length, width, pitch, row): onsemi's SOIC-8 and Micro8, IR's Micro3 twice (one of them stretched),
         // onsemi's SOT-23 with its letters drawn as lines; none for MPS's, which says it is not to scale
-        let want: [(&str, usize, u32, [f64; 4]); 5] = [
+        let want: [(&str, usize, u32, [f64; 4]); 7] = [
             ("lm2904.pdf", 13, 8, [1.52, 0.6, 1.27, 5.5]),
             ("lm2904.pdf", 14, 8, [0.8, 0.48, 0.65, 4.45]),
             ("irlml6344.pdf", 8, 3, [0.972, 0.802, 0.95, 1.77]),
             ("irlml6401.pdf", 7, 3, [0.972, 0.802, 0.95, 1.77]),
+            // ST's grey pads
+            ("usblc6-2.pdf", 13, 6, [1.2, 0.6, 0.95, 2.3]),
+            ("usblc6-2.pdf", 15, 6, [0.99, 0.3, 0.5, 1.61]),
             ("bss138.pdf", 6, 3, [0.95, 0.56, 0.95, 1.95]),
         ];
         for (f, page, pins, v) in want {

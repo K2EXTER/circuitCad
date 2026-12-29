@@ -51,7 +51,7 @@ pub use reference::ReferenceSpec;
 pub use simple::ZenerSpec;
 pub use regulator::{RegulatorSpec, ShuntSpec};
 pub use setldo::SetLdoSpec;
-pub use simple::{CrystalSpec, NtcSpec, RelaySpec, TvsSpec, ntc_b_from_table};
+pub use simple::{CrystalSpec, NtcSpec, RelaySpec, TvsSpec, ntc_b_from_table, ntc_r};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 

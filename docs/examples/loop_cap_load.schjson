@@ -299,7 +299,9 @@
               "name": "トランジション周波数",
               "value": "300MHz"
             }
-          ]
+          ],
+          "theta_jc": 83.3,
+          "theta_ja": 200.0
         },
         "glyph": "npn"
       }

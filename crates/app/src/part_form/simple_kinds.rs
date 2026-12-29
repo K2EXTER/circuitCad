@@ -37,6 +37,9 @@ pub struct NtcInput {
     /// "°C Ω" lines of the R-T table (optional).
     pub table: String,
     pub dissipation: String,
+    /// The resistance-temperature columns of the open PDF, for picking a part when its name is none of theirs.
+    pub columns: Vec<datasheet::rt_table::RtColumn>,
+    pub found: Vec<(bool, String)>,
     pub result: Option<Result<Fitted, String>>,
     pub message: Option<(bool, String)>,
 }
@@ -44,6 +47,44 @@ pub struct NtcInput {
 impl NtcInput {
     pub fn example() -> NtcInput {
         NtcInput { r25: "10k".into(), b: "3950".into(), b_range: "B25/50".into(), table: "0 32.6k\n25 10k\n50 3.59k\n100 680".into(), dissipation: "2".into(), ..Default::default() }
+    }
+
+    /// The boxes from a column of a data sheet's table: R25, B25/85 worked out from the table (its two temperatures, the way the
+    /// makers name it; empty without them, so that the points below decide), and the points a step of 25 °C apart, enough to see
+    /// where the B equation leaves the table.
+    pub fn fill_from_column(&mut self, c: &datasheet::rt_table::RtColumn) {
+        let short = |v: f64| fit::num::g(v, 6);
+        self.r25 = c.r25().map_or(String::new(), short);
+        let b = c.b(25.0, 85.0);
+        self.b = b.map_or(String::new(), |b| format!("{b:.0}"));
+        self.b_range = if b.is_some() { "B25/85".into() } else { String::new() };
+        let picked: Vec<String> = c.points.iter().filter(|p| (-25.0..=125.0).contains(&p.0) && p.0 % 25.0 == 0.0).map(|(t, r)| format!("{} {}", short(*t), short(*r))).collect();
+        self.table = picked.join("\n");
+        let part = c.part.as_deref().unwrap_or("型番の無い列");
+        self.found = vec![(true, format!("p.{} の抵抗-温度表の {part}: {} 点 ({}〜{} °C)。B25/85 は表の 25 °C と 85 °C の値から計算しました", c.page + 1, c.points.len(), short(c.points[0].0), short(c.points[c.points.len() - 1].0)))];
+    }
+
+    /// The column to take: the part's own by its name, else the one whose 25 °C resistance is the one in the box, else the only one.
+    fn column_for(&self, name: &str) -> Option<usize> {
+        let one = |f: &dyn Fn(&datasheet::rt_table::RtColumn) -> bool| {
+            let hits: Vec<usize> = (0..self.columns.len()).filter(|i| f(&self.columns[*i])).collect();
+            if let [i] = hits[..] { Some(i) } else { None }
+        };
+        let r25 = num("", &self.r25, false).ok();
+        one(&|c| c.is_for(name)).or_else(|| one(&|c| matches!((c.r25(), r25), (Some(a), Some(b)) if (a / b - 1.0).abs() < 0.01))).or_else(|| (self.columns.len() == 1).then_some(0))
+    }
+
+    /// Reads the table's columns: the part's own into the boxes, else says how to choose.
+    pub fn fill_from_columns(&mut self, columns: Vec<datasheet::rt_table::RtColumn>, name: &str) {
+        self.columns = columns;
+        match self.column_for(name) {
+            Some(i) => {
+                let c = self.columns[i].clone();
+                self.fill_from_column(&c);
+            }
+            None if self.columns.is_empty() => self.found = vec![(false, "抵抗-温度表が見つかりません (温度の列と、温度が上がると下がる抵抗の列のある表を探します)。R25 と B 定数を表から入れてください".into())],
+            None => self.found = vec![(false, format!("抵抗-温度表に {} 品あります。下の「表の列」で選ぶか、部品の名前を型番にしてから読んでください", self.columns.len()))],
+        }
     }
 
     pub fn spec(&self, part: &str, source: &str) -> Result<fit::NtcSpec, String> {
@@ -734,6 +775,27 @@ impl PartForm {
         }
     }
 
+    /// The NTC boxes from the open PDF's resistance-temperature table.
+    pub(super) fn ntc_read_pdf(&mut self) {
+        let Some(ds) = self.sheet.datasheet() else { return };
+        let columns = ds.rt_columns();
+        self.ntc.fill_from_columns(columns, &self.name);
+    }
+
+    /// The same, and made (`--form-ntc-pdf`); what was found goes to stderr.
+    pub fn ntc_from_pdf_and_make(&mut self) {
+        self.ntc_read_pdf();
+        for (ok, l) in &self.ntc.found {
+            eprintln!("ntc {}: {l}", if *ok { "found" } else { "missing" });
+        }
+        self.simple_make(Simple::Ntc);
+        if let Some(Ok(f)) = &self.ntc.result {
+            for r in &f.rows {
+                eprintln!("ntc row {} {}: table {} model {}", r.item, r.at, r.datasheet, r.model);
+            }
+        }
+    }
+
     /// The TVS box read from the open PDF's table and made (`--form-tvs-pdf`); what was found goes to stderr.
     pub fn tvs_from_pdf_and_make(&mut self) {
         let sheet = &self.sheet;
@@ -818,8 +880,35 @@ impl PartForm {
 
     pub(super) fn ntc_ui(&mut self, ui: &mut egui::Ui) {
         crate::icons::help_small(ui, "25 ℃ の抵抗と B 定数から", "データシートの表の「25 ℃ の抵抗 (R25)」と「B 定数 (B25/50 や B25/85)」を入れると、シミュレーションの温度で抵抗が変わるモデルを作ります (同梱の NTC_10k_B3950 と同じ形)。抵抗-温度表があれば何点か入れると、B の式とのずれが分かります");
-        if ui.button(i18n::tr("10kΩ・B3950 の例を入れる")).on_hover_text(i18n::tr("同梱の NTC_10k_B3950 と同じ値を入れます")).clicked() {
-            self.simple_example_and_make(Simple::Ntc);
+        ui.horizontal_wrapped(|ui| {
+            if self.sheet.has_doc() && ui.button(i18n::tr("PDF の抵抗-温度表から読む")).on_hover_text(i18n::tr("開いているデータシートの「温度ごとの抵抗値」の表から、部品の名前の型番の列を探して、25 ℃ の抵抗・B25/85・何点かの抵抗を入れます。入れた値は表と見比べてください")).clicked() {
+                self.ntc_read_pdf();
+            }
+            if ui.button(i18n::tr("10kΩ・B3950 の例を入れる")).on_hover_text(i18n::tr("同梱の NTC_10k_B3950 と同じ値を入れます")).clicked() {
+                self.simple_example_and_make(Simple::Ntc);
+            }
+        });
+        if self.ntc.columns.len() > 1 {
+            let mut pick = None;
+            ui.horizontal(|ui| {
+                ui.label(i18n::tr("表の列")).on_hover_text(i18n::tr("PDF の抵抗-温度表の型番と 25 ℃ の抵抗。選ぶとその列の値を欄に入れます"));
+                let label = |c: &datasheet::rt_table::RtColumn| format!("{}  {}Ω", c.part.as_deref().unwrap_or("—"), c.r25().map_or("—".into(), part_lib::passive::eng));
+                let now = self.ntc.column_for(&self.name).map_or("—".to_string(), |i| label(&self.ntc.columns[i]));
+                egui::ComboBox::from_id_salt("ntc_table_column").selected_text(now).width(220.0).height(320.0).show_ui(ui, |ui| {
+                    for (i, c) in self.ntc.columns.iter().enumerate() {
+                        if ui.selectable_label(false, label(c)).clicked() {
+                            pick = Some(i);
+                        }
+                    }
+                });
+            });
+            if let Some(i) = pick {
+                let c = self.ntc.columns[i].clone();
+                self.ntc.fill_from_column(&c);
+            }
+        }
+        for (ok, line) in &self.ntc.found {
+            ui.colored_label(if *ok { crate::theme::ok() } else { crate::theme::warn() }, egui::RichText::new(line).small());
         }
         let n = &mut self.ntc;
         egui::Grid::new("ntc_inputs").num_columns(2).show(ui, |ui| {
@@ -1102,6 +1191,25 @@ mod tests {
     }
 
     /// No B but a table: B is the one that fits it, its range said.
+    #[test]
+    fn an_ntc_reads_its_column_of_the_table() {
+        use datasheet::rt_table::RtColumn;
+        let r = |r25: f64, b: f64, part: &str| RtColumn { page: 9, part: Some(part.into()), points: (-8..=30).map(|k| (5.0 * k as f64, fit::ntc_r(r25, b, 5.0 * k as f64))).collect() };
+        let all = vec![r(4700.0, 3977.0, "NTCLE100E3472***"), r(10e3, 3977.0, "NTCLE100E3103***")];
+        let mut n = NtcInput::default();
+        n.fill_from_columns(all.clone(), "NTCLE100E3103JB0");
+        assert_eq!((n.r25.as_str(), n.b.as_str(), n.b_range.as_str(), n.table.lines().count()), ("10000", "3977", "B25/85", 7), "{}", n.table);
+        assert!(n.found[0].0 && n.found[0].1.contains("p.10"));
+        assert!(n.spec("X", "test").is_ok());
+        // by the resistance in the box; neither: says to choose
+        let mut n = NtcInput { r25: "4.7k".into(), ..Default::default() };
+        n.fill_from_columns(all.clone(), "MY_NTC");
+        assert_eq!(n.r25, "4700");
+        let mut n = NtcInput::default();
+        n.fill_from_columns(all, "MY_NTC");
+        assert!(n.r25.is_empty() && !n.found[0].0);
+    }
+
     #[test]
     fn an_ntc_without_b_takes_it_from_its_table() {
         let n = NtcInput { r25: "10k".into(), b: String::new(), table: "0 32.6k\n50 3.59k".into(), ..Default::default() };

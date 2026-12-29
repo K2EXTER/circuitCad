@@ -481,7 +481,7 @@ impl crate::Datasheet {
         let (w, h) = self.page_size(p)?;
         let words = self.words_with_drawn_at(p, crate::Rect { x0: 0.0, y0: h * 0.3, x1: w, y1: h * 0.85 });
         let at: Vec<crate::Rect> = words.iter().filter(|w| normalize(&w.text).starts_with("footprint")).map(|w| w.rect).collect();
-        crate::land_drawn::drawn_land(p, &words, self.strokes(p), self.fills(p), &at, h)
+        crate::land_drawn::drawn_land(p, &words, self.strokes(p), self.boxes(p), &at, h)
     }
 
     /// The land patterns of every page with a land pattern heading that has one.
@@ -503,7 +503,7 @@ impl crate::Datasheet {
                 land_pattern(p, self.words(p), h).or_else(|| ltc_land(p, self.words(p), h)).or_else(|| nexperia_land(p, self.words(p), &boxed)).or_else(|| {
                     // else the pads as drawn, to the scale of the sizes printed beside them
                     let at: Vec<crate::Rect> = self.search_page_any(p, &q).iter().filter(|h| !h.in_contents).map(|h| h.rect).collect();
-                    crate::land_drawn::drawn_land(p, self.words(p), self.strokes(p), self.fills(p), &at, h)
+                    crate::land_drawn::drawn_land(p, self.words(p), self.strokes(p), self.boxes(p), &at, h)
                 })
             })
             .collect()

@@ -77,6 +77,8 @@
     "v_max": 40,
     "i_max": 0.6,
     "p_max": 0.625,
+    "theta_jc": 83.3,
+    "theta_ja": 200.0,
     "rows": [
       {
         "name": "電流増幅率 hFE",

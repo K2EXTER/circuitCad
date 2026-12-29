@@ -156,6 +156,7 @@ struct Collector {
     letters: Vec<Letter>,
     strokes: Vec<Stroke>,
     fills: Vec<Fill>,
+    boxes: Vec<Rect>,
     /// Glyphs without Unicode, each as a letter of the Private Use Area (`U+E000` + its place in `keys`).
     blind: Vec<Letter>,
     keys: Vec<GlyphKey>,
@@ -199,6 +200,15 @@ impl Device<'_> for Collector {
                 Flat::Close => {}
             });
             outlines.retain(|o| o.len() >= 3);
+            // a filled upright rectangle: a pad of a footprint drawing (ST's grey ones), kept for `land_drawn`
+            for o in outlines.iter().filter(|o| (4..=5).contains(&o.len())) {
+                let on = |v: f32, a: f32, b: f32| (v - a).abs() < 0.3 || (v - b).abs() < 0.3;
+                let r = o.iter().fold(Rect { x0: f32::MAX, y0: f32::MAX, x1: f32::MIN, y1: f32::MIN }, |r, p| Rect { x0: r.x0.min(p.0), y0: r.y0.min(p.1), x1: r.x1.max(p.0), y1: r.y1.max(p.1) });
+                let (w, h) = (r.x1 - r.x0, r.y1 - r.y0);
+                if (3.0..150.0).contains(&w) && (3.0..150.0).contains(&h) && o.iter().all(|p| on(p.0, r.x0, r.x1) && on(p.1, r.y0, r.y1)) {
+                    self.boxes.push(r);
+                }
+            }
             // a filled rectangle or a dot is no curve: only shapes with some points are kept
             if outlines.iter().map(Vec::len).sum::<usize>() >= 12 {
                 self.fills.push(Fill { outlines });
@@ -300,6 +310,8 @@ pub(crate) struct PageText {
     pub blind: Vec<Word>,
     pub strokes: Vec<Stroke>,
     pub fills: Vec<Fill>,
+    /// The upright rectangles the page fills.
+    pub boxes: Vec<Rect>,
 }
 
 /// Reads the words of a page.
@@ -315,7 +327,7 @@ pub(crate) fn read_words(page: &Page<'_>) -> PageText {
     );
     let mut c = Collector::default();
     interpret_page(page, &mut ctx, &mut c);
-    PageText { words: group(&c.letters), blind: group(&c.blind), strokes: c.strokes, fills: c.fills }
+    PageText { words: group(&c.letters), blind: group(&c.blind), strokes: c.strokes, fills: c.fills, boxes: c.boxes }
 }
 
 /// Joins letters that follow each other on one baseline into words.

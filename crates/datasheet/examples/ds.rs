@@ -159,6 +159,12 @@ fn main() -> Result<(), String> {
                 println!("p.{} {:?} pins {} pad {:.2}x{:.2} pitch {:?} row {:?} quad {} ep {:?}", l.page + 1, l.family, l.pins, l.pad_l, l.pad_w, l.pitch, l.row, l.quad, l.ep);
             }
         }
+        "rt" => {
+            // ds rt FILE: the resistance-temperature columns of an NTC's tables (`rt_table`), with B25/85
+            for c in ds.rt_columns() {
+                println!("p.{} {} {} points R25 {:?} B25/85 {:.1?} from {:?} to {:?}", c.page + 1, c.part.as_deref().unwrap_or("-"), c.points.len(), c.r25(), c.b(25.0, 85.0), c.points[0], c.points[c.points.len() - 1]);
+            }
+        }
         "caselands" => {
             // ds caselands FILE: a surface-mount electrolytic capacitor's lands by case (`case_land`)
             for c in ds.case_lands() {

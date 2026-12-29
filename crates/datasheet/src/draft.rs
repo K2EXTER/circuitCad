@@ -62,7 +62,8 @@ pub fn package_of(word: &str) -> Option<(&'static str, Option<u32>)> {
         if tail.is_empty() {
             return Some((f, lead));
         }
-        if let Ok(n) = tail.parse::<u32>()
+        // ("SOT23-6L", ST: the L says leads)
+        if let Ok(n) = tail.strip_suffix('l').unwrap_or(tail).parse::<u32>()
             && lead.is_none()
             && (1..=400).contains(&n)
         {

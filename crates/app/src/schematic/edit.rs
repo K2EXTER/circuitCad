@@ -286,10 +286,10 @@ impl SchEditor {
                     }
                 }
                 // the thermistor (--new-part resistor), crystal and TVS (--new-part diode) boxes, the model put into ②
-                "ntc" | "crystal" | "tvs" | "tvs-pdf" | "relay" | "zener" | "comparator" | "zener-pdf" | "comparator-pdf" => {
+                "ntc" | "ntc-pdf" | "crystal" | "tvs" | "tvs-pdf" | "relay" | "zener" | "comparator" | "zener-pdf" | "comparator-pdf" => {
                     use crate::part_form::simple_kinds::Simple;
                     let k = match what {
-                        "ntc" => Simple::Ntc,
+                        "ntc" | "ntc-pdf" => Simple::Ntc,
                         "crystal" => Simple::Crystal,
                         "relay" => Simple::Relay,
                         "zener" | "zener-pdf" => Simple::Zener,
@@ -310,6 +310,8 @@ impl SchEditor {
                     }
                     if what == "tvs-pdf" {
                         f.tvs_from_pdf_and_make();
+                    } else if what == "ntc-pdf" {
+                        f.ntc_from_pdf_and_make();
                     } else if what.ends_with("-pdf") {
                         f.simple_from_pdf_and_make(k);
                     } else {
