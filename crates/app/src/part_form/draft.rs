@@ -131,7 +131,7 @@ fn is_dual(family: &str) -> bool {
 }
 
 /// The pin of an exposed pad in a pin table: a row named as one ("EP", "PAD", "THERMAL PAD", "EXPOSED PAD", "PowerPAD").
-fn exposed_pad_pin(pins: &str) -> Option<String> {
+pub(super) fn exposed_pad_pin(pins: &str) -> Option<String> {
     pins.lines().find_map(|l| {
         let mut t = l.split_whitespace();
         let (num, name) = (t.next()?, t.next()?.to_ascii_uppercase());
@@ -364,6 +364,8 @@ impl PartForm {
                 None => self.pins_text.lines().filter_map(|l| l.split_whitespace().next().map(str::to_string)).collect(),
             };
             // the draft's own pins must fit; the form's (a template's) may be the person's to change, so the name alone will do
+            // (pads of an earlier draft's drawing do not stay on another package)
+            self.pad_edit = None;
             let fp = builtin_footprint(p, Some(&numbers)).or_else(|| if pins.is_none() { builtin_footprint(p, None) } else { None });
             if let Some(fp) = fp {
                 self.fp_preset = fp.clone();
@@ -376,6 +378,8 @@ impl PartForm {
                     self.pins_text = self.pins_text.lines().filter(|l| l.split_whitespace().next() != Some(t.as_str())).collect::<Vec<_>>().join("\n");
                     how += &format!("。{t} は 2 番と同じピン (タブ) なので、2 番のパッドにまとめました");
                 }
+                done.push(how);
+            } else if let Some(how) = d.shaped_land().and_then(|l| self.apply_shaped_land(&p.name, l)) {
                 done.push(how);
             } else if let Some(sides) = datasheet::draft::no_lead_sides(p.family) {
                 done.push(self.apply_no_lead(p, sides, d.land(), s.as_ref()));
@@ -694,7 +698,13 @@ impl PartForm {
                 }
                 ui.end_row();
                 // its land pattern
-                if let Some(l) = d.land() {
+                if let Some(l) = d.shaped_land() {
+                    ui.label("");
+                    ui.add(egui::Label::new(egui::RichText::new(i18n::trf!("推奨ランドパターン: {}", super::draft_land::describe(l))).small()).wrap())
+                        .on_hover_text(i18n::tr("データシートの図に描かれたパッドの並びと、そばの寸法の数字を合わせて読みました。組み込みの形があるパッケージ (TO-252・TO-263・SOT-223) では組み込みの形を使うので、この寸法と見比べてください。無ければ、この寸法のパッドを「絵で直す」に入れます"));
+                    page_button(ui, Some(l.page), &mut go);
+                    ui.end_row();
+                } else if let Some(l) = d.land() {
                     ui.label("");
                     let ep = l.ep.map_or(String::new(), |(w, h)| i18n::trf!("、放熱パッド {:.2} × {:.2} mm", w, h));
                     if l.pins == 2 {
@@ -879,7 +889,7 @@ mod tests {
         assert_eq!(fp.pads.len(), 17);
 
         // TI's WSON-8 land, a pin table that names the pad already
-        let land = LandPattern { page: 48, family: Some("wson"), pins: 8, pad_l: 0.5, pad_w: 0.25, pitch: Some(0.5), row: Some(1.9), quad: false, ep: Some((0.9, 1.6)), ep_pin: Some("9".into()) };
+        let land = LandPattern { page: 48, family: Some("wson"), pins: 8, pad_l: 0.5, pad_w: 0.25, pitch: Some(0.5), row: Some(1.9), quad: false, ep: Some((0.9, 1.6)), ep_pin: Some("9".into()), ..Default::default() };
         let mut f = PartForm { pins_text: "1 OUT1\n2 IN1-\n3 IN1+\n4 GND\n5 IN2+\n6 IN2-\n7 OUT2\n8 VCC\n9 PAD".into(), ..Default::default() };
         let p = PackageName { name: "WSON".into(), family: "wson", pins: None, count: 1, page: 0 };
         let how = f.apply_no_lead(&p, 2, Some(&land), None);
@@ -898,7 +908,7 @@ mod tests {
     /// them and 0.7 mm across, their centres 0.7 mm apart.
     #[test]
     fn a_two_pad_footprint_drawing_fills_the_form() {
-        let land = LandPattern { page: 8, family: Some("sod-882"), pins: 2, pad_l: 0.4, pad_w: 0.7, pitch: None, row: Some(0.7), quad: false, ep: None, ep_pin: None };
+        let land = LandPattern { page: 8, family: Some("sod-882"), pins: 2, pad_l: 0.4, pad_w: 0.7, pitch: None, row: Some(0.7), quad: false, ep: None, ep_pin: None, ..Default::default() };
         let p = PackageName { name: "SOD-882".into(), family: "sod-882", pins: None, count: 1, page: 0 };
         let mut f = PartForm { fp_preset: "D_SOD-123".into(), pins_text: "1 K
 2 A".into(), ..Default::default() };

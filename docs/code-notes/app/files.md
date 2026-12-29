@@ -57,7 +57,7 @@
 - `refldo` 電圧基準・SET ピンの LDO を表の typ から
 - `buck_form` 降圧 DC-DC を表の typ から
 - `logic` ロジック IC を論理式から
-- `draft` データシートから下書き
+- `draft` データシートから下書き (タブや縦横の違う形のパッドは `draft_land`)
 - `drawing_pick` 切り出した図の縮尺合わせ
 - `checklist` `ratings` 定格の表 (行を足す・消す)
 - `trial` `vendor` `zchart` `preview`

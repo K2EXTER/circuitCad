@@ -138,7 +138,7 @@ pub struct DimTable {
 }
 
 /// Two families that are one package under two names.
-fn same_package(a: &str, b: &str) -> bool {
+pub fn same_package(a: &str, b: &str) -> bool {
     let one = |f: &str| match f {
         "pdip" => "dip".to_string(),
         "so" => "soic".to_string(),

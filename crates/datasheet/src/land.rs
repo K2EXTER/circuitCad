@@ -5,11 +5,12 @@
 //! bare sizes inside the rows, with its pin number ("17" of 16 pins) written in it. Drawings that write their sizes without
 //! counts, or draw them as lines, are not read.
 
+use crate::land_sides::Tab;
 use crate::draft::{PackageName, no_lead_sides, package_of};
 use crate::text::{Word, normalize};
 
-/// A land pattern read off a page: pads in one or two rows, or on four sides.
-#[derive(Clone, Debug, PartialEq)]
+/// A land pattern read off a page: pads in one or two rows, on four sides, or in a row facing a tab.
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct LandPattern {
     pub page: usize,
     /// The package the page is about (from its title lines), if it says.
@@ -27,6 +28,11 @@ pub struct LandPattern {
     /// The exposed pad in the middle: its size across the rows (x) and along them (y), mm, and its pin number.
     pub ep: Option<(f64, f64)>,
     pub ep_pin: Option<String>,
+    /// On four sides, when the sides are not all alike: the pads on the left (as on the right) and on the top (as at the bottom),
+    /// and the distance between the centres of the top and the bottom ones (`row` is the left and the right ones').
+    pub sides: Option<(u32, u32, f64)>,
+    /// The tab the row of `pins` leads faces (DPAK, D2PAK, SOT-223).
+    pub tab: Option<Tab>,
 }
 
 impl LandPattern {
@@ -37,7 +43,7 @@ impl LandPattern {
 
     /// Pins on four sides of equal length (the form's "クアッド").
     pub fn four_sided(&self) -> bool {
-        self.quad && self.row.is_some() && self.pins.is_multiple_of(4)
+        self.quad && self.row.is_some() && self.sides.is_none() && self.pins.is_multiple_of(4)
     }
 
     /// Fits the package `p` (its family, and its pin count when it says one).
@@ -176,7 +182,7 @@ pub fn land_pattern(page: usize, words: &[Word], page_height: f32) -> Option<Lan
         _ => None,
     };
     let ep_pin = ep.map(|_| ep_pin);
-    Some(LandPattern { page, family, pins, pad_l, pad_w, pitch, row, quad, ep, ep_pin })
+    Some(LandPattern { page, family, pins, pad_l, pad_w, pitch, row, quad, ep, ep_pin, ..Default::default() })
 }
 
 /// A size of an LTC (Analog Devices) drawing: "3.55 ±0.05", "0.50" over "BSC", "3.20 – 3.45", "5.10" over "(.201)" over "MIN",
@@ -267,7 +273,7 @@ pub fn ltc_land(page: usize, words: &[Word], page_height: f32) -> Option<LandPat
         _ => None,
     };
     let quad = family.and_then(no_lead_sides) == Some(4);
-    Some(LandPattern { page, family, pins, pad_l, pad_w, pitch: Some(pitch), row: Some(row), quad, ep, ep_pin: ep.map(|_| (pins + 1).to_string()) })
+    Some(LandPattern { page, family, pins, pad_l, pad_w, pitch: Some(pitch), row: Some(row), quad, ep, ep_pin: ep.map(|_| (pins + 1).to_string()), ..Default::default() })
 }
 
 /// "(2×)" → 2: how many of a size there are, as Nexperia writes it beside or under the size.
@@ -329,7 +335,7 @@ pub fn nexperia_land(page: usize, words: &[Word], boxed: &dyn Fn(&Word) -> bool)
         return None;
     }
     let family = words.iter().filter(|w| on_line(w, caption) && w.rect.x0 > caption.rect.x1).find_map(|w| package_of(&normalize(&w.text)).map(|p| p.0));
-    Some(LandPattern { page, family, pins: 2, pad_l: along, pad_w: across, pitch: None, row: Some(*centres), quad: false, ep: None, ep_pin: None })
+    Some(LandPattern { page, family, pins: 2, pad_l: along, pad_w: across, pitch: None, row: Some(*centres), quad: false, ep: None, ep_pin: None, ..Default::default() })
 }
 
 /// Whether the word at `r` (page points) stands in a drawn frame in the picture `img` of its page (`k` pixels per point): a
@@ -499,12 +505,16 @@ impl crate::Datasheet {
                     let Some(img) = img.get_or_init(|| self.render(p, 3.0).ok()) else { return false };
                     framed(img, img.width as f32 / self.page_size(p).map_or(1.0, |s| s.0), &w.rect)
                 };
-                // TI's bracketed sizes with counts, else LTC's sizes with tolerances, else Nexperia's soldering footprint
-                land_pattern(p, self.words(p), h).or_else(|| ltc_land(p, self.words(p), h)).or_else(|| nexperia_land(p, self.words(p), &boxed)).or_else(|| {
-                    // else the pads as drawn, to the scale of the sizes printed beside them
-                    let at: Vec<crate::Rect> = self.search_page_any(p, &q).iter().filter(|h| !h.in_contents).map(|h| h.rect).collect();
-                    crate::land_drawn::drawn_land(p, self.words(p), self.strokes(p), self.boxes(p), &at, h)
-                })
+                // the pads as drawn, to the scale of the sizes printed beside them
+                let at: Vec<crate::Rect> = self.search_page_any(p, &q).iter().filter(|h| !h.in_contents).map(|h| h.rect).collect();
+                let own = crate::land_drawn::drawn_land(p, self.words(p), self.strokes(p), self.boxes(p), &at, h);
+                // a tab is only told by the drawing (the counts and sizes of TI's TO-252 look like two rows)
+                if own.as_ref().is_some_and(|l| l.tab.is_some()) {
+                    return own;
+                }
+                // TI's bracketed sizes with counts, else LTC's sizes with tolerances, else Nexperia's soldering footprint, else the
+                // drawing's
+                land_pattern(p, self.words(p), h).or_else(|| ltc_land(p, self.words(p), h)).or_else(|| nexperia_land(p, self.words(p), &boxed)).or(own)
             })
             .collect()
     }
@@ -591,7 +601,7 @@ mod tests {
         ];
         let frame = |f: &Word| f.text == "0.7" && f.rect.y0 == 141.0;
         let l = nexperia_land(8, &words, &frame).expect("the footprint");
-        assert_eq!(l, LandPattern { page: 8, family: Some("sod-882"), pins: 2, pad_l: 0.4, pad_w: 0.7, pitch: None, row: Some(0.7), quad: false, ep: None, ep_pin: None });
+        assert_eq!(l, LandPattern { page: 8, family: Some("sod-882"), pins: 2, pad_l: 0.4, pad_w: 0.7, pitch: None, row: Some(0.7), quad: false, ep: None, ep_pin: None, ..Default::default() });
         assert!(l.dual());
         // without a framed size the centres are not known: nothing is guessed
         assert!(nexperia_land(8, &words, &|_| false).is_none());
@@ -650,7 +660,7 @@ mod tests {
             w("(R0.05)", 182.0, 353.0), w("(5.4)", 306.0, 368.0), w("SCALE:8X", 297.0, 400.0),
         ];
         let l = land_pattern(22, &words, 792.0).unwrap();
-        assert_eq!(l, LandPattern { page: 22, family: Some("soic"), pins: 14, pad_l: 1.55, pad_w: 0.6, pitch: Some(1.27), row: Some(5.4), quad: false, ep: None, ep_pin: None });
+        assert_eq!(l, LandPattern { page: 22, family: Some("soic"), pins: 14, pad_l: 1.55, pad_w: 0.6, pitch: Some(1.27), row: Some(5.4), quad: false, ep: None, ep_pin: None, ..Default::default() });
         assert!(l.dual());
         assert!(l.fits(&PackageName { name: "SOIC-14".into(), family: "soic", pins: Some(14), count: 1, page: 0 }));
         assert!(!l.fits(&PackageName { name: "SOIC-8".into(), family: "soic", pins: Some(8), count: 1, page: 0 }));
@@ -685,7 +695,7 @@ mod tests {
             w("(R0.05)", 174.0, 389.0), w("(0.58)", 246.0, 392.0), w("TYP", 269.0, 392.0), w("(2.8)", 291.0, 406.0),
         ];
         let l = land_pattern(40, &words, 792.0).unwrap();
-        assert_eq!(l, LandPattern { page: 40, family: Some("wqfn"), pins: 16, pad_l: 0.6, pad_w: 0.24, pitch: Some(0.5), row: Some(2.8), quad: true, ep: Some((1.68, 1.68)), ep_pin: Some("17".into()) });
+        assert_eq!(l, LandPattern { page: 40, family: Some("wqfn"), pins: 16, pad_l: 0.6, pad_w: 0.24, pitch: Some(0.5), row: Some(2.8), quad: true, ep: Some((1.68, 1.68)), ep_pin: Some("17".into()), ..Default::default() });
         assert!(l.four_sided() && !l.dual());
     }
 

@@ -8,15 +8,16 @@
 //! one that is wrong.
 
 use crate::land::LandPattern;
+use crate::land_sides::{four_sides, tabbed};
 use crate::text::{Rect, Stroke, Word, normalize};
 
 /// How far from the page's heading the figure is looked for (points).
 const REACH: f32 = 300.0;
 /// How far a printed size may be from the drawn one, in parts of it.
-const FIT: f64 = 0.03;
+pub(crate) const FIT: f64 = 0.03;
 /// How far the scale along the rows may be from the one across them: a figure stretched one way as it was placed on its page
 /// (IRLML6344's, 5 %).
-const STRETCH: f64 = 0.08;
+pub(crate) const STRETCH: f64 = 0.08;
 
 /// The upright rectangles drawn on a page inside `area`: filled ones, closed ones, and ones made of four lines.
 fn rectangles(strokes: &[Stroke], boxes: &[Rect], area: Rect) -> Vec<Rect> {
@@ -42,6 +43,20 @@ fn rectangles(strokes: &[Stroke], boxes: &[Rect], area: Rect) -> Vec<Rect> {
             out.push(*b);
         }
     }
+    // a pad with rounded corners: a closed line all of whose points are on the sides or by the corners
+    for s in strokes.iter().filter(|s| !s.dashed && s.points.len() >= 8 && s.points.iter().all(inside)) {
+        let (a, b) = (s.points[0], s.points[s.points.len() - 1]);
+        let r = s.points.iter().fold(Rect { x0: f32::MAX, y0: f32::MAX, x1: f32::MIN, y1: f32::MIN }, |r, p| Rect { x0: r.x0.min(p.0), y0: r.y0.min(p.1), x1: r.x1.max(p.0), y1: r.y1.max(p.1) });
+        let (w, h) = (r.x1 - r.x0, r.y1 - r.y0);
+        let corner = 0.3 * w.min(h);
+        let by = |v: f32, lo: f32, hi: f32, d: f32| (v - lo).min(hi - v) < d;
+        let on = |p: &(f32, f32)| by(p.0, r.x0, r.x1, 0.2) || by(p.1, r.y0, r.y1, 0.2) || (by(p.0, r.x0, r.x1, corner) && by(p.1, r.y0, r.y1, corner));
+        // (a circle's nearest point is 0.15 of its size from each corner)
+        let cornered = [(r.x0, r.y0), (r.x1, r.y0), (r.x0, r.y1), (r.x1, r.y1)].iter().all(|c| s.points.iter().any(|p| (p.0 - c.0).abs().max((p.1 - c.1).abs()) < 0.12 * w.min(h)));
+        if near(a.0, b.0) && near(a.1, b.1) && (2.5..150.0).contains(&w) && (2.5..150.0).contains(&h) && s.points.iter().all(on) && cornered && !known(&out, &r) {
+            out.push(r);
+        }
+    }
     for (i, t) in across.iter().enumerate() {
         for b in across[i + 1..].iter().filter(|b| near(t[0], b[0]) && near(t[1], b[1])) {
             let (y0, y1) = (t[2].min(b[2]), t[2].max(b[2]));
@@ -51,6 +66,15 @@ fn rectangles(strokes: &[Stroke], boxes: &[Rect], area: Rect) -> Vec<Rect> {
             let side = |x: f32| down.iter().any(|d| near(d[2], x) && near(d[0], y0) && near(d[1], y1));
             if side(t[0]) && side(t[1]) {
                 let r = Rect { x0: t[0], y0, x1: t[1], y1 };
+                if !known(&out, &r) {
+                    out.push(r);
+                }
+            }
+            // rounded corners (TI's pads: four lines and four arcs): every line as much shorter at both ends as the others stand off it
+            let round = |r: f32| r > 0.8 && r < 0.35 * (y1 - y0).min(t[1] - t[0] + 2.0 * r);
+            let edge = |x: f32, out_of: f32| down.iter().map(|d| (d, (x - d[2]) * out_of)).find(|(d, r)| round(*r) && near(d[0], y0 + r) && near(d[1], y1 - r)).map(|(d, _)| d[2]);
+            if let (Some(x0), Some(x1)) = (edge(t[0], 1.0), edge(t[1], -1.0)) {
+                let r = Rect { x0, y0, x1, y1 };
                 if !known(&out, &r) {
                     out.push(r);
                 }
@@ -115,22 +139,31 @@ fn layout(pads: &[Rect]) -> Option<Layout> {
     }
 }
 
-/// The sizes printed: "7.0", "2.742", and the millimetres of "0.024(0.61)".
+/// The sizes printed in `area`, each value once: "7.0", "2.742", and the millimetres of "0.024(0.61)".
 fn printed(words: &[Word], area: Rect) -> Vec<f64> {
     let mut out = vec![];
     for w in words.iter().filter(|w| w.rect.x1 > area.x0 && w.rect.x0 < area.x1 && w.rect.y1 > area.y0 && w.rect.y0 < area.y1) {
         for t in w.text.split(|c: char| !(c.is_ascii_digit() || c == '.')) {
-            if let Ok(v) = t.parse::<f64>()
-                && v > 0.0
-                && v < 60.0
-            {
-                out.push(v);
-            }
+            // (the OCR reads a drawn "3.80" as "3180": the point as a thin 1)
+            let pointed = match t.as_bytes() {
+                [a, b'1', b, c] => format!("{}.{}{}", *a as char, *b as char, *c as char).parse::<f64>().ok(),
+                _ => None,
+            };
+            out.extend(t.parse::<f64>().ok().into_iter().chain(pointed).filter(|v| *v > 0.0 && *v < 60.0));
         }
     }
     out.sort_by(f64::total_cmp);
     out.dedup();
     out
+}
+
+/// The package the page is titled with: the first name in its top quarter, a raised letter joined ("D" "2PAK").
+fn family_of(words: &[Word], page_height: f32) -> Option<&'static str> {
+    let top: Vec<Word> = words.iter().filter(|w| w.rect.y1 < page_height * 0.25).cloned().collect();
+    let clean = |t: &str| normalize(t).replace('−', "-");
+    let named = |t: &str| t.split(['(', ')', ',']).find_map(|t| crate::draft::package_of(t).map(|p| p.0));
+    let joined = |w: &Word| top.iter().find(|n| (n.rect.x0 - w.rect.x1).abs() < 2.0 && n.rect.y0 < w.rect.y1 && n.rect.y1 > w.rect.y0).and_then(|n| named(&format!("{}{}", clean(&w.text), clean(&n.text))));
+    top.iter().find_map(|w| named(&clean(&w.text))).or_else(|| top.iter().find_map(joined))
 }
 
 /// The layout in the printed sizes: (length, width, pitch, row) in mm, and the scales (mm per point) across the rows and along
@@ -169,6 +202,7 @@ fn sized(l: &Layout, sizes: &[f64]) -> Option<([f64; 4], (f64, f64))> {
 
 /// The land pattern drawn near a heading of the page (`headings`: where "Recommended Footprint" and its like stand).
 pub fn drawn_land(page: usize, words: &[Word], strokes: &[Stroke], boxes: &[Rect], headings: &[Rect], page_height: f32) -> Option<LandPattern> {
+    let family = family_of(words, page_height);
     for h in headings {
         let area = Rect { x0: h.x0 - 120.0, y0: h.y0 - REACH, x1: h.x1 + 120.0, y1: h.y1 + REACH };
         let rects = rectangles(strokes, boxes, area);
@@ -182,7 +216,34 @@ pub fn drawn_land(page: usize, words: &[Word], strokes: &[Stroke], boxes: &[Rect
             }
         }
         let mut found: Vec<(LandPattern, f32)> = vec![];
-        for g in groups.iter().filter(|g| (3..=200).contains(&g.len())) {
+        let far = |r: &Rect| ((h.x0 + h.x1 - r.x0 - r.x1) / 2.0).hypot(h.y0 - (r.y0 + r.y1) / 2.0);
+        let around = |all: Rect| printed(words, Rect { x0: all.x0 - 70.0, y0: all.y0 - 55.0, x1: all.x1 + 70.0, y1: all.y1 + 55.0 });
+        // on four sides: a group and the one of the same pads turned a quarter
+        let size = |r: &Rect| (r.x1 - r.x0, r.y1 - r.y0);
+        let mut ring: Vec<usize> = vec![];
+        for (i, a) in groups.iter().enumerate().filter(|(_, g)| g.len() >= 4 && size(&g[0]).0 > size(&g[0]).1) {
+            let turned = |b: &Vec<Rect>| b.len() >= 4 && (size(&a[0]).0 - size(&b[0]).1).abs() < 0.8 && (size(&a[0]).1 - size(&b[0]).0).abs() < 0.8;
+            let Some(j) = groups.iter().position(turned) else { continue };
+            let Some(f) = four_sides(a, &groups[j], around) else { continue };
+            ring.extend([i, j]);
+            // the exposed pad: a rectangle in the middle whose sides are printed
+            let near = |d: f32| around(f.all).into_iter().find(|v| (v / (d as f64 * f.scale) - 1.0).abs() < FIT);
+            let centred = |r: &&Rect| (r.x0 + r.x1 - f.all.x0 - f.all.x1).abs() < 4.0 && (r.y0 + r.y1 - f.all.y0 - f.all.y1).abs() < 4.0;
+            let ep = rects.iter().filter(centred).find_map(|r| Some((near(size(r).0)?, near(size(r).1)?))).filter(|e| e.0 < f.span_x - f.len && e.1 < f.span_y - f.len && e.0 > f.len);
+            let pins = 2 * (f.left + f.top) as u32;
+            let even = f.left == f.top && (f.span_x - f.span_y).abs() < 1e-9;
+            let sides = (!even).then_some((f.left as u32, f.top as u32, f.span_y));
+            found.push((LandPattern { page, family, pins, pad_l: f.len, pad_w: f.width, pitch: Some(f.pitch), row: Some(f.span_x), quad: true, ep, ep_pin: ep.map(|_| (pins + 1).to_string()), sides, tab: None }, far(&f.all)));
+        }
+        // a row of leads and a tab
+        for g in groups.iter().filter(|g| (2..=9).contains(&g.len())) {
+            for t in groups.iter().filter(|t| t.len() == 1).map(|t| &t[0]) {
+                if let Some(t) = tabbed(g, t, around) {
+                    found.push((LandPattern { page, family, pins: t.leads as u32, pad_l: t.len, pad_w: t.width, pitch: Some(t.pitch), tab: Some(t.tab), ..Default::default() }, far(&t.all)));
+                }
+            }
+        }
+        for g in groups.iter().enumerate().filter(|(i, g)| (3..=200).contains(&g.len()) && !ring.contains(i)).map(|g| g.1) {
             let Some(l) = layout(g) else { continue };
             let ends = |f: fn(f32, f32) -> f32, v: &dyn Fn(&Rect) -> f32| g.iter().map(v).fold(v(&g[0]), f);
             let all = Rect { x0: ends(f32::min, &|r| r.x0), y0: ends(f32::min, &|r| r.y0), x1: ends(f32::max, &|r| r.x1), y1: ends(f32::max, &|r| r.y1) };
@@ -201,13 +262,7 @@ pub fn drawn_land(page: usize, words: &[Word], strokes: &[Stroke], boxes: &[Rect
                 let (across, along) = (near(across, scale.0)?, near(along, scale.1)?);
                 (across < row - pad_l).then_some((across, along))
             });
-            let family = words
-                .iter()
-                .filter(|w| w.rect.y1 < page_height * 0.25)
-                .flat_map(|w| normalize(&w.text).replace('−', "-").split(['(', ')', ',']).map(str::to_string).collect::<Vec<_>>())
-                .find_map(|t| crate::draft::package_of(&t).map(|p| p.0));
-            let far = ((h.x0 + h.x1) / 2.0 - cx).hypot(h.y0 - cy);
-            found.push((LandPattern { page, family, pins: l.pins as u32, pad_l, pad_w, pitch: Some(pitch), row: Some(row), quad: false, ep, ep_pin: ep.map(|_| (l.pins + 1).to_string()) }, far));
+            found.push((LandPattern { page, family, pins: l.pins as u32, pad_l, pad_w, pitch: Some(pitch), row: Some(row), quad: false, ep, ep_pin: ep.map(|_| (l.pins + 1).to_string()), ..Default::default() }, far(&all)));
         }
         if let Some((l, _)) = found.into_iter().min_by(|a, b| a.1.total_cmp(&b.1)) {
             return Some(l);
@@ -300,6 +355,26 @@ mod tests {
             let l = ds.land_patterns().into_iter().find(|l| l.page + 1 == page).unwrap_or_else(|| panic!("{f} p.{page}"));
             let got = [l.pad_l, l.pad_w, l.pitch.unwrap(), l.row.unwrap()];
             assert!(l.pins == pins && got.iter().zip(v).all(|(a, b)| (a - b).abs() < 0.025), "{f} p.{page}: {l:?}");
+        }
+        // four sides: TI's WQFN-16, from the drawing alone, as its numbers with counts say
+        if let Ok(ds) = crate::Datasheet::open_file(&dir.join("lm139.pdf")) {
+            let at: Vec<Rect> = ds.search_page_any(40, &crate::Heading::LandPattern.queries()).iter().map(|h| h.rect).collect();
+            let l = drawn_land(40, ds.words(40), ds.strokes(40), ds.boxes(40), &at, 792.0).expect("WQFN");
+            assert_eq!((l.quad, l.pins, l.pad_l, l.pad_w, l.pitch, l.ep), (true, 16, 0.6, 0.24, Some(0.5), Some((1.68, 1.68))), "{l:?}");
+            assert!((l.row.unwrap() - 2.8).abs() < 0.01 && l.sides.is_none(), "{l:?}");
+        }
+        // tabs: (file, page, family, leads, length, width, pitch, the tab across, along, between the centres)
+        let tabs: [(&str, usize, &str, u32, [f64; 6]); 3] = [
+            ("mc7900-d.pdf", 14, "d2pak", 2, [3.504, 1.016, 5.08, 8.38, 10.49, 16.155 - (3.504 + 8.38) / 2.0]),
+            ("lm337.pdf", 21, "to-252", 2, [2.75, 1.0, 4.58, 6.15, 5.55, 6.7]),
+            ("NDT3055L-D.pdf", 5, "sot-223", 3, [2.0, 1.5, 2.3, 2.0, 3.8, 6.3]),
+        ];
+        for (f, page, family, leads, v) in tabs {
+            let Ok(ds) = crate::Datasheet::open_file(&dir.join(f)) else { continue };
+            let l = ds.land_patterns().into_iter().find(|l| l.page + 1 == page).unwrap_or_else(|| panic!("{f} p.{page}"));
+            let t = l.tab.unwrap_or_else(|| panic!("{f}: no tab, {l:?}"));
+            let got = [l.pad_l, l.pad_w, l.pitch.unwrap(), t.across, t.along, t.dist];
+            assert!(l.family == Some(family) && l.pins == leads && got.iter().zip(v).all(|(a, b)| (a - b).abs() < 0.01), "{f} p.{page}: {l:?}");
         }
         if let Ok(ds) = crate::Datasheet::open_file(&dir.join("MP1584EN-LF-Z.pdf")) {
             assert!(ds.land_patterns().is_empty());

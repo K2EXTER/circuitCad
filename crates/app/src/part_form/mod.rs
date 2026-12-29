@@ -619,6 +619,7 @@ mod step3d;
 mod solidcraft;
 mod drawing_pick;
 mod draft;
+mod draft_land;
 mod template;
 mod trial;
 #[cfg(test)]

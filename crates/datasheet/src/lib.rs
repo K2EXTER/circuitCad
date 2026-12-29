@@ -12,6 +12,7 @@ mod dimensions;
 pub mod draft;
 pub mod pin_diagram;
 pub mod land_drawn;
+pub mod land_sides;
 pub mod land;
 pub mod case_land;
 pub mod absmax;
