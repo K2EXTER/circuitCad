@@ -240,6 +240,7 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
   board autoplace
   board move REF X Y [rot=0..3]        put one part at X Y mm (its origin; wiring is not moved)
   board route [net=NAME] [lead=MM] [bridge=0]   (neighbouring pads of one part and net, e.g. two LX pins, are strapped into one piece first; bridge=0 leaves that out)
+                                         when connections stay open the nets settle among themselves who gives way (negotiate=0: not)
   board drc
   board status
   board currents [tran] [from=F] [widen]  take the net currents (DC point, or with tran the RMS of the settled part of the last tran), show the track width each needs, optionally thicken thin tracks

@@ -256,7 +256,7 @@ impl Session {
             Some(g) => num(g)?,
             None => RouteOptions::default().grid,
         };
-        let ro = RouteOptions { grid, pad_lead: (lead > 0.0).then_some(lead), outer_only: opt(&kv, "layers") == Some("outer"), no_vias: opt(&kv, "vias") == Some("0"), grid_ladder: opt(&kv, "ladder") != Some("0"), ..RouteOptions::default() };
+        let ro = RouteOptions { grid, pad_lead: (lead > 0.0).then_some(lead), outer_only: opt(&kv, "layers") == Some("outer"), no_vias: opt(&kv, "vias") == Some("0"), grid_ladder: opt(&kv, "ladder") != Some("0"), negotiate: opt(&kv, "negotiate") != Some("0"), ..RouteOptions::default() };
         let rep = pcb_core::autoroute::autoroute_sized(board, &ro, only.as_deref());
         let aligned = if lead > 0.0 && rep.routed > 0 {
             let new: Vec<usize> = (before..board.tracks.len()).collect();

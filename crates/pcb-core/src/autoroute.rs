@@ -6,8 +6,9 @@
 //! design rules. Each route is checked with the DRC and thrown away if it makes things worse,
 //! so the router never leaves a board in a state it could not leave itself.
 //!
-//! It does not rip up and retry: connections it cannot place are reported and stay as airwires
-//! for the user to finish by hand (or after moving parts).
+//! One run does not rip up what it has made; when runs in different orders all leave connections open, the whole board is
+//! routed by negotiation instead (`negotiate`). What cannot be placed is reported and stays as airwires for the user to
+//! finish by hand (or after moving parts).
 
 use crate::drc::{connectivity, point_rect, point_seg, shape_geo, violations_of_added, Geo};
 use crate::geom::inside_polygon;
@@ -15,6 +16,8 @@ use crate::model::*;
 use crate::ratsnest::Airwire;
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
+
+pub mod negotiate;
 
 #[derive(Clone, Debug)]
 pub struct RouteOptions {
@@ -49,13 +52,15 @@ pub struct RouteOptions {
     pub grid_ladder: bool,
     /// Before a route of the whole board, a short wire is drawn out of the pins of the fine-pitch ICs (see `breakout`).
     pub breakout: bool,
+    /// When connections of the whole board stay open, let the nets settle among themselves who gives way (see `negotiate`).
+    pub negotiate: bool,
     /// Nets this run leaves alone (a sensing line that was routed on its own terms is not routed again with vias).
     pub skip: Vec<String>,
 }
 
 impl Default for RouteOptions {
     fn default() -> Self {
-        Self { track_width: 0.25, via_diameter: 0.6, via_drill: 0.3, grid: 0.2, follow: None, pad_lead: None, clearance: None, outer_only: false, only_layers: None, no_vias: false, via_cost: 3.0, bend_cost: 0.4, pour_layer_cost: 1.2, grid_ladder: true, breakout: true, skip: vec![] }
+        Self { track_width: 0.25, via_diameter: 0.6, via_drill: 0.3, grid: 0.2, follow: None, pad_lead: None, clearance: None, outer_only: false, only_layers: None, no_vias: false, via_cost: 3.0, bend_cost: 0.4, pour_layer_cost: 1.2, grid_ladder: true, breakout: true, negotiate: true, skip: vec![] }
     }
 }
 
@@ -124,6 +129,15 @@ pub fn autoroute_sized(board: &mut Board, opt: &RouteOptions, only_net: Option<&
     if report.failed.is_empty() {
         return report;
     }
+    // first with the nets settling among themselves who gives way: on a crowded board that connects the most by far
+    if opt.negotiate {
+        let mut b = before.clone();
+        let settled = route_negotiated(&mut b, &plain);
+        if settled.failed.len() < report.failed.len() {
+            *board = b;
+            return settled;
+        }
+    }
     let mut second = before;
     if crate::breakout::breakout(&mut second, opt.track_width).stubs == 0 {
         return report;
@@ -151,10 +165,8 @@ fn route_sized(board: &mut Board, opt: &RouteOptions, only_net: Option<&str>) ->
     report
 }
 
-/// One pass of `autoroute_sized` on one grid: the nets with a role, a width of their own or the like first, in the order of their roles,
-/// then the rest.
-fn route_pass(board: &mut Board, opt: &RouteOptions, only_net: Option<&str>) -> RouteReport {
-    let mut report = RouteReport::default();
+/// The nets that have options of their own, with the place of their role: see `route_pass`.
+fn own_terms(board: &Board, opt: &RouteOptions, only_net: Option<&str>) -> Vec<(u8, String, RouteOptions)> {
     // the nets that are routed on their own terms: a width from the current, the width / via / clearance of the net class, or a role that
     // asks for something of the route; first, in the order of their roles (a big current, switching, sensing, analog, logic)
     let mut special: Vec<(u8, String, RouteOptions)> = vec![];
@@ -190,9 +202,57 @@ fn route_pass(board: &mut Board, opt: &RouteOptions, only_net: Option<&str>) -> 
         }
     }
     special.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)));
+    special
+}
+
+/// Whether a net's own options are ones the plain run would not keep to: a sensing line with no via, a layer it must stay on.
+fn is_hard(o: &RouteOptions, opt: &RouteOptions) -> bool {
+    (o.no_vias && !opt.no_vias) || (o.only_layers.is_some() && opt.only_layers.is_none())
+}
+
+/// The whole board by negotiation (`negotiate`). What asks for more than a width of its own is made first and stays, as in the other
+/// runs: the wires between two parts with a width of theirs, and the nets of a class with a role (a sensing line, a switching node). The
+/// rest settle among themselves, each with its width and clearance; what is still open then is tried one by one.
+fn route_negotiated(board: &mut Board, opt: &RouteOptions) -> RouteReport {
+    let open = pad_ratsnest(board).len();
+    let mut made = RouteReport::default();
+    let mut failed: Vec<Airwire> = vec![];
+    route_links(board, opt, None, true, &mut made, &mut failed);
+    let mut own: Vec<(String, RouteOptions)> = vec![];
+    let mut leave = opt.skip.clone();
+    for (_, n, o) in own_terms(board, opt, None) {
+        if is_hard(&o, opt) || board.class_of(&n).is_some_and(|c| c.is_special()) {
+            autoroute(board, &o, Some(&n));
+            if is_hard(&o, opt) {
+                leave.push(n);
+            }
+        } else {
+            own.push((n, o));
+        }
+    }
+    let grid = if opt.grid_ladder { opt.grid.min(MIN_LADDER_GRID) } else { opt.grid };
+    negotiate::negotiate_best(board, &RouteOptions { grid, skip: leave, ..opt.clone() }, &own);
+    let mut report = route_sized(board, opt, None);
+    report.routed = open.saturating_sub(report.failed.len());
+    // the wide wires that were made
+    let conn = connectivity(board);
+    for (n, o) in own.iter().filter(|(_, o)| o.track_width > opt.track_width + 1e-9) {
+        let wide = board.tracks.iter().enumerate().any(|(i, t)| (t.width - o.track_width).abs() < 1e-9 && conn.track_net(i) == Some(n));
+        if wide && !report.wide.iter().any(|w| w.0 == *n) {
+            report.wide.push((n.clone(), o.track_width));
+        }
+    }
+    report
+}
+
+/// One pass of `autoroute_sized` on one grid: the nets with a role, a width of their own or the like first, in the order of their roles,
+/// then the rest.
+fn route_pass(board: &mut Board, opt: &RouteOptions, only_net: Option<&str>) -> RouteReport {
+    let mut report = RouteReport::default();
+    let special = own_terms(board, opt, only_net);
     // the plain run, to fall back on when the wide tracks take room that other connections needed (not when a role asks for something
     // the plain run would not keep to: a sensing line with no via)
-    let hard = special.iter().any(|(_, _, o)| (o.no_vias && !opt.no_vias) || (o.only_layers.is_some() && opt.only_layers.is_none()));
+    let hard = special.iter().any(|(_, _, o)| is_hard(o, opt));
     let plain = (!special.is_empty() && !hard).then(|| {
         let mut b = board.clone();
         let r = autoroute(&mut b, opt, only_net);
@@ -202,7 +262,7 @@ fn route_pass(board: &mut Board, opt: &RouteOptions, only_net: Option<&str>) -> 
     for (_, n, o) in &special {
         let r = autoroute(board, o, Some(n));
         report.routed += r.routed;
-        if (o.no_vias && !opt.no_vias) || (o.only_layers.is_some() && opt.only_layers.is_none()) {
+        if is_hard(o, opt) {
             hard_failed.extend(r.failed.iter().cloned());
         }
         if r.routed > 0 && o.track_width > opt.track_width + 1e-9 {
@@ -210,7 +270,7 @@ fn route_pass(board: &mut Board, opt: &RouteOptions, only_net: Option<&str>) -> 
         }
     }
     // (the sensing lines were routed with their own options above; the plain run must not route them again, with vias)
-    let leave: Vec<String> = special.iter().filter(|(_, _, o)| (o.no_vias && !opt.no_vias) || (o.only_layers.is_some() && opt.only_layers.is_none())).map(|(_, n, _)| n.clone()).collect();
+    let leave: Vec<String> = special.iter().filter(|(_, _, o)| is_hard(o, opt)).map(|(_, n, _)| n.clone()).collect();
     let rest = autoroute(board, &RouteOptions { skip: leave, ..opt.clone() }, only_net);
     report.routed += rest.routed;
     report.failed = rest.failed;
@@ -237,18 +297,7 @@ const RETRY_BUDGET: std::time::Duration = std::time::Duration::from_secs(12);
 fn autoroute_mode(board: &mut Board, opt: &RouteOptions, only_net: Option<&str>, slide: bool, first: &[String]) -> RouteReport {
     let mut report = RouteReport::default();
     let mut failed: Vec<Airwire> = vec![];
-    // the wires between two parts that the requirements give a width of their own: made first, each with its width (the rest of the net
-    // is joined to them afterwards)
-    for l in board.link_widths.clone().iter().filter(|l| only_net.is_none_or(|n| n == l.net) && !opt.skip.contains(&l.net)) {
-        let Some(w) = link_airwire(board, l) else { continue };
-        // (a width that does not fit - a thick wire into the pad of a small IC - falls back to the net's own width: the connection is made)
-        let made = route_airwire_mode(board, &w, &RouteOptions { track_width: l.width, ..opt.clone() }, slide) || (l.width > opt.track_width + 1e-9 && route_airwire_mode(board, &w, opt, slide));
-        if made {
-            report.routed += 1;
-        } else {
-            failed.push(w);
-        }
-    }
+    route_links(board, opt, only_net, slide, &mut report, &mut failed);
     loop {
         // pad to pad: a via the user placed on a net is no end of a connection (the route starts and ends on pads)
         let mut wires: Vec<Airwire> = pad_ratsnest(board)
@@ -268,6 +317,21 @@ fn autoroute_mode(board: &mut Board, opt: &RouteOptions, only_net: Option<&str>,
     }
     report.failed = failed;
     report
+}
+
+/// The wires between two parts that the requirements give a width of their own: made first, each with its width (the rest of the net
+/// is joined to them afterwards).
+fn route_links(board: &mut Board, opt: &RouteOptions, only_net: Option<&str>, slide: bool, report: &mut RouteReport, failed: &mut Vec<Airwire>) {
+    for l in board.link_widths.clone().iter().filter(|l| only_net.is_none_or(|n| n == l.net) && !opt.skip.contains(&l.net)) {
+        let Some(w) = link_airwire(board, l) else { continue };
+        // (a width that does not fit - a thick wire into the pad of a small IC - falls back to the net's own width: the connection is made)
+        let made = route_airwire_mode(board, &w, &RouteOptions { track_width: l.width, ..opt.clone() }, slide) || (l.width > opt.track_width + 1e-9 && route_airwire_mode(board, &w, opt, slide));
+        if made {
+            report.routed += 1;
+        } else {
+            failed.push(w);
+        }
+    }
 }
 
 /// The connection a width for the wire between two parts asks for: the nearest two pads of the net, one on each part. `None` when the
