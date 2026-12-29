@@ -676,7 +676,9 @@ pub fn regulator_limits(p: &RegulatorSpec) -> Vec<String> {
             match rr_shape(p) {
                 // the model's rejection at the decades of the graph
                 Some(sh) => format!(
-                    "高い周波数では、データシートのグラフに合わせて下がる: {}",
+                    "{}: {}",
+                    // a graph's point above 1 kHz: the list that follows starts below it, where the rejection is higher
+                    if p.rr_f > 1e3 { "周波数による違いはデータシートのグラフに合わせた" } else { "高い周波数では、データシートのグラフに合わせて下がる" },
                     [1e3, 1e4, 1e5].iter().filter(|f| **f <= p.rr_curve.iter().map(|q| q[0]).fold(0.0, f64::max) * 1.5).map(|&f| format!("{} kHz で {:.0} dB", g(f / 1e3, 3), sh.rejection(f))).collect::<Vec<_>>().join("、")
                 ),
                 None => "どの周波数でも同じとした".to_string(),

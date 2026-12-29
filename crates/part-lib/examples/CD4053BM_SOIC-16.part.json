@@ -1,7 +1,7 @@
 {
  "name": "CD4053BM",
  "category": "アナログスイッチ",
- "description": "2 接点の切り替えが 3 組 (SPDT × 3、SOIC-16)。A・B・C がそれぞれ 1 組を動かし、Low で X の側、High で Y の側が COM につながる。信号の向きの入れ替え・ゲインの切り替えに。INH を High にすると全部切れる。VEE は、信号が 0 V〜VDD なら GND へ、マイナスも通すなら負の電源へ。使わない INH は GND へ。3.3 V のマイコンで 5 V 電源の本品を選ぶときは High が足りない (3.5 V 以上) ので、同じ電源で使うか 74HC4051 を。データシート (TI) の表から作った動作モデル",
+ "description": "2 接点の切り替えが 3 組 (SPDT × 3、SOIC-16)。A・B・C がそれぞれ 1 組を動かし、Low で X の側、High で Y の側が COM につながる。信号の向きの入れ替え・ゲインの切り替えに。INH を High にすると全部切れる。VEE は、信号が 0 V〜VDD なら GND へ、マイナスも通すなら負の電源へ。使わない INH は GND へ。3.3 V のマイコンで 5 V 電源の本品を選ぶときは High が足りない (3.5 V 以上が要る)。5 V で使うなら、2 V から High と読む 74HCT4053 を。3.3 V までの信号なら、マイコンと同じ 3.3 V の電源で 74HC4053 を。データシート (TI) の表から作った動作モデル",
  "datasheet": "https://www.ti.com/lit/ds/symlink/cd4053b.pdf",
  "prefix": "U",
  "value": "CD4053BM",

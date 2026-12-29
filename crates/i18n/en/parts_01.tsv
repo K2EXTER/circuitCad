@@ -7,7 +7,9 @@
 3.3 V の RS-485 トランシーバ (20 Mbps、SOIC-8)	3.3 V RS-485 transceiver (20 Mbps, SOIC-8)
 3.3 V の RS-485 トランシーバ (250 kbps、SOIC-8)	3.3 V RS-485 transceiver (250 kbps, SOIC-8)
 5 V の RS-485 トランシーバ (SOIC-8)	5 V RS-485 transceiver (SOIC-8)
-3.3 V のマイコンで 5 V 電源の本品を選ぶときは High が足りない (3.5 V 以上) ので、同じ電源で使うか 74HC4051 を	If this part runs from 5 V and a 3.3 V microcontroller drives its select pins, High is not high enough (it needs 3.5 V or more), so run both from the same supply or use the 74HC4051
+3.3 V のマイコンで 5 V 電源の本品を選ぶときは High が足りない (3.5 V 以上が要る)	If this part runs from 5 V and a 3.3 V microcontroller drives its select pins, High is not high enough (it needs 3.5 V or more)
+5 V で使うなら、2 V から High と読む {} を	To stay at 5 V, use the {}, which reads 2 V or more as High
+3.3 V までの信号なら、マイコンと同じ 3.3 V の電源で {} を	For signals up to 3.3 V, use the {} on the same 3.3 V supply as the microcontroller
 3.3 V のマイコンで LED テープ・モーター・電源の入り切りに	For switching LED strips, motors and supplies from a 3.3 V microcontroller
 24 V のリレーやソレノイドのスイッチに	For switching 24 V relays and solenoids
 3.3 V の電源で使うときは VBUS と VDD をつないで 3.3 V へ	When using it from a 3.3 V supply, connect VBUS and VDD together to 3.3 V

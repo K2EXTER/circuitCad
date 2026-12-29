@@ -84,7 +84,7 @@
 ゲート −2.5 V でオン	Turns on at a gate voltage of −2.5 V
 ゲートの中に 1.8 kΩ があるので切り替えは遅い (数 µs)	There is 1.8 kΩ inside the gate, so switching is slow (a few µs)
 ゲートの容量が小さく (130 pF)、マイコンから速く切り替えられる	The gate capacitance is small (130 pF), so a microcontroller can switch it quickly
-ゲートの感度の高い E 品 (IGT 10mA 以下) で、4 つの象限すべてで点きます	This is the E version with a sensitive gate (IGT 10mA or less), and it triggers in all 4 quadrants
+ゲートの感度の高い E 品で、4 つの象限すべてで点きます (IGT は 10mA 以下、T2− で G+ の象限だけ 25mA 以下)	This is the E version with a sensitive gate, and it triggers in all 4 quadrants (IGT is 10mA or less, but up to 25mA in the T2− G+ quadrant)
 ゲートは −4.5 V 以上かける (−2.5 V 駆動なら AO3401A)	Drive the gate with −4.5 V or more (for −2.5 V drive, use AO3401A)
 コイル 5 V・40 mA (125 Ω、200 mW)	Coil 5 V, 40 mA (125 Ω, 200 mW)
 コイル 10uH (DCR 150m・並列容量 1.583p)	Inductor 10uH (DCR 150m, parallel capacitance 1.583p)

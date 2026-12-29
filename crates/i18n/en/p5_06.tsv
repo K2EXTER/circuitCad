@@ -139,6 +139,7 @@ NR ピン: バンドギャップの電圧は 0 より大きく出力以下、抵
 TEMP ピンの出力抵抗は 0 より大きくしてください	The TEMP pin output resistance must be greater than 0
 # crates/part-lib/src/fit/regulator.rs
 再現しているもの: {out}、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、{}電流制限 (入出力の差で変わる)、リップル除去 {} dB ({} Hz{at10}。{})、出力雑音 {} nV/√Hz (平ら)。	Reproduced: {out}, line regulation, load regulation, dropout, {}current limit (varies with the input-output difference), ripple rejection {} dB ({} Hz{at10}. {}), output noise {} nV/√Hz (flat).
+周波数による違いはデータシートのグラフに合わせた: {}	the change with frequency matches the datasheet graph: {}
 高い周波数では、データシートのグラフに合わせて下がる: {}	falls at higher frequencies to match the datasheet graph: {}
 {} kHz で {:.0} dB	at {} kHz: {:.0} dB
 どの周波数でも同じとした	assumed the same at all frequencies
