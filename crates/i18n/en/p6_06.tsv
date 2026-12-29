@@ -211,12 +211,12 @@ DC-DC コンバーター (スイッチング電源) を、出力が落ち着く�
 部品の値をいくつにするか、値がばらついたらどれだけずれるかを調べます	Find what value a part should have, and how far the result moves when values vary
 安定性	Stability
 帰還のある回路 (電源・アンプ) が振動しないかを、周波数ごとに見ます	Checks at each frequency whether a circuit with feedback (supply, amplifier) will oscillate
-雑音と揺れ	Noise and ripple
+雑音と揺れ	Noise
 雑音や電源の揺れが、出力にどれだけ出るかを見ます	Shows how much noise and supply ripple reach the output
 電源の効率・余裕・突入電流・電池の持ち時間を調べます	Checks a supply's efficiency, headroom, inrush current and battery life
-定格と熱	Ratings and heat
+定格と熱	Ratings
 部品が熱くなりすぎないか、間違った使い方や一瞬の負担で壊れないかを確かめます	Checks that parts do not get too hot, and do not break from misuse or a momentary stress
-合否と前提	Pass/fail and assumptions
+合否と前提	Pass/fail
 目標の値に合っているかと、計算が何を前提にしているかを確かめます	Check whether the targets are met, and what the calculation assumes
 作るもの (電源・アンプ・センサー …) を選ぶと、確かめる解析を順に並べ、関連のレッスンとチャレンジを出します	Choose what you are making (supply, amplifier, sensor…) to list the analyses to check in order, with related lessons and challenges
 全部の解析を、用途ごとの順にドラムに並べます。上の分類のボタンを押すと、その分類の所まで回ります。名前をクリックすると上に開きます。☆ を押すと、いつも上に出しておけます (★ は 6 個まで)	All analyses on a drum, ordered by purpose. The category buttons above turn it to that category. Click a name to open it at the top. Click ☆ to keep one always at the top (up to 6 ★)

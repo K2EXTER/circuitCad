@@ -169,7 +169,7 @@ IIIb (紙フェノール)	IIIb (paper phenolic)
 電流の輪が作る磁界が、どこまで届くか	How far the magnetic field made by current loops reaches
 ノイズ (電界)	Noise (electric)
 電圧の変わる銅が、どのネットに雑音を入れるか	Which nets pick up noise from copper whose voltage changes
-汚れの漏れ	Contamination leakage
+汚れの漏れ	Leakage
 表面が汚れたとき、どこからゲートや入力へ電気が漏れるか	Where current leaks from into gates and inputs when the surface is contaminated
 基板の地図	Board maps
 地図で見る	Show as a map

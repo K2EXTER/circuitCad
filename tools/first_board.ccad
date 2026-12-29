@@ -1,0 +1,17 @@
+# The board of the walkthrough "はじめての1枚" (docs/first-board.html): pot_dimmer placed by hand on 38 x 24 mm.
+# Run by tools/gen_screenshots.ps1 -Guide.
+open docs/examples/pot_dimmer.schjson
+erc
+board new 38 24
+board import
+board move V1 5 11 rot=2
+board move VR1 15 16
+board move Q1 17 6 rot=2
+board move R1 26 6
+board move D1 32 13 rot=1
+board pour
+board route
+board drc
+board save target/first_board.pcbjson
+project new target/first_board.ccproj
+project add target/first_board.ccproj main docs/examples/pot_dimmer.schjson board=target/first_board.pcbjson

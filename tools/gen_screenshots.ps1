@@ -2,12 +2,15 @@
 #   powershell -File tools/gen_screenshots.ps1               # all of them
 #   powershell -File tools/gen_screenshots.ps1 -Only waveform  # one (name without .png)
 #   powershell -File tools/gen_screenshots.ps1 -Lang en        # the English screen, into docs/images/en (README.en.md)
+#   powershell -File tools/gen_screenshots.ps1 -Guide          # the walkthrough's pictures, into docs/images/guide (needs ccad: cargo build -p cli)
+# After the README's pictures the crops of the web page (spot/) are cut from them, by tools/gen_spots.py.
 # Needs a built app: cargo build -p app   (or -Exe path\to\circuitCad.exe, e.g. a release build).
 # Add a picture by adding a line to $shots: name, then the app's arguments (see crates/app/src/args/).
 param(
     [string]$Exe = "",
     [string]$Only = "",
-    [string]$Lang = ""
+    [string]$Lang = "",
+    [switch]$Guide
 )
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -44,6 +47,31 @@ $shots = [ordered]@{
     "blocks"                 = @("$ex\arduino_blocks.schjson", "--proto", "--proto-sketch", "U1")
 }
 
+if ($Guide) {
+    # the walkthrough "docs/first-board.html": one circuit from the schematic to the first power-on
+    Push-Location $root
+    & "target\debug\ccad.exe" "tools\first_board.ccad" | Out-Null
+    $ok = $LASTEXITCODE -eq 0
+    Pop-Location
+    if (-not $ok) { throw "tools\first_board.ccad failed (cargo build -p cli)" }
+    $out = Join-Path $out "guide"
+    $first = Join-Path $root "target\first_board.ccproj"
+    $shots = [ordered]@{
+        "schematic" = @("$ex\pot_dimmer.schjson")
+        "dc"        = @("$ex\pot_dimmer.schjson", "--dc")
+        "proto"     = @("$ex\pot_dimmer.schjson", "--proto", "--proto-power")
+        "board"     = @($first, "--drc")
+        "3d"        = @($first, "--3d")
+        "order"     = @($first, "--order")
+        "assemble"  = @($first, "--bench-tab", "assemble")
+        "poweron"   = @($first, "--bench-tab", "power_on")
+    }
+}
+
+# the pointer out of the way: a net under it would light up in the picture
+Add-Type -AssemblyName System.Windows.Forms
+[System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point(0, 5000)
+
 $failed = @()
 foreach ($name in $shots.Keys) {
     if ($Only -ne "" -and $name -ne $Only) { continue }
@@ -62,5 +90,6 @@ foreach ($name in $shots.Keys) {
         Write-Host ("ok       {0}  ({1:N0} KB)" -f $name, ((Get-Item $png).Length / 1KB))
     }
 }
+if (-not $Guide -and $Only -eq "") { python (Join-Path $PSScriptRoot "gen_spots.py") }
 if ($failed.Count -gt 0) { exit 1 }
 

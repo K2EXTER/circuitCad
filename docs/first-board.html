@@ -55,7 +55,7 @@ a{color:var(--accent)}
   <div class="flow">
     <a href="#s1">1 回路図</a><i>→</i><a href="#s2">2 シミュレーション</a><i>→</i><a href="#s3">3 試作</a><i>→</i><a href="#s4">4 基板</a><i>→</i><a href="#s5">5 3D</a><i>→</i><a href="#s6">6 発注</a><i>→</i><a href="#s7">7 組み立て</a><i>→</i><a href="#s8">8 電源投入</a>
   </div>
-  <p class="tip"><strong>準備:</strong> <a href="https://github.com/K2EXTER/circuitCad/releases/latest">リリースページ</a>から zip をダウンロードして展開し、<code>circuitCad.exe</code> を起動します。インストールは要りません。画面の上に <span class="ui">回路図</span> <span class="ui">試作</span> <span class="ui">基板パターン</span> <span class="ui">実機</span> の 4 つのタブが、作る順に並んでいます。このページも、この順に進みます。</p>
+  <p class="tip"><strong>準備:</strong> <a href="https://github.com/K2EXTER/circuitCad/releases/latest">リリースページ</a>から zip をダウンロードして展開し、<code>circuitCad.exe</code> を起動します。インストールは要りません。画面の上に <span class="ui">回路図</span> <span class="ui">試作</span> <span class="ui">基板</span> <span class="ui">実機</span> の 4 つのタブが、作る順に並んでいます。このページも、この順に進みます。</p>
 </header>
 
 <section id="s1">
@@ -88,7 +88,7 @@ a{color:var(--accent)}
   <ol>
     <li>画面の上の <span class="ui">試作</span> タブを開きます。回路図の部品が、ブレッドボードのどの穴に差さるか、自動で並んでいます。左の「部品と差す穴」の一覧は、実物のブレッドボードに差すときの手順書になります。</li>
     <li>ポインタを穴に合わせると、つながっている穴が黄色く光ります。部品やジャンパー線はドラッグで差し替えられます。回路図と違う差し方をすると、赤い丸と一覧で知らせます。</li>
-    <li><span class="ui">電源を入れる</span> を押すと、差したとおりの回路が動きます。LED が光ります。</li>
+    <li>「電源」の <span class="ui">入</span> を押すと、差したとおりの回路が動きます。LED が光ります。</li>
     <li>左の「つまみ」の <strong>VR1</strong> を動かすか、絵の上のボリュームをドラッグやホイールで回すと、LED の明るさが変わります。電源の電圧 (V1) や周りの温度も、動かしたまま変えられます。</li>
   </ol>
   <figure><img src="images/guide/proto.png" alt="試作のタブ。ブレッドボードに部品が差してあり、電源を入れて LED が光っている。左に電源・ボリューム・温度のつまみ" loading="lazy" width="1920" height="947"><figcaption>電源を入れたところ。「回路図どおりにつながっています」と、定格を超えた部品がないことが出ている</figcaption></figure>
@@ -97,39 +97,39 @@ a{color:var(--accent)}
 
 <section id="s4">
   <h2><span class="n">4</span>基板にする</h2>
-  <p class="tab">タブ: 基板パターン</p>
+  <p class="tab">タブ: 基板</p>
   <ol>
-    <li><span class="ui">基板パターン</span> タブを開き、左の「手順 (上から順に)」の <span class="ui">回路図から取り込み</span> を押します。部品が基板の上に入り、つなぐ相手が細い線 (ラッツネスト) で出ます。</li>
+    <li><span class="ui">基板</span> タブを開き、左の「手順 (上から順に)」の <span class="ui">回路図から取り込み</span> を押します。部品が基板の上に入り、つなぐ相手が細い線 (ラッツネスト) で出ます。</li>
     <li><span class="ui">① 部品を並べる</span> で自動で配置します。そのあと、部品をドラッグして、線が交わらないように並べ直します (<kbd>R</kbd> で回転)。下の絵は、手で並べ直したものです。</li>
-    <li><span class="ui">② 自動配線</span> で、線 (パターン) を引きます。手で引くこともできます。</li>
+    <li><span class="ui">② 自動で配線</span> の <span class="ui">GND ベタ</span>、<span class="ui">全部つなぐ</span> の順に押して、線 (パターン) を引きます。手で引くこともできます。</li>
     <li><span class="ui">③ 確認する</span> の <span class="ui">DRC を実行</span> で、線どうしの間隔や太さが決まりを守っているかを点検します。この例は「DRC: 違反 0 件」です。</li>
   </ol>
-  <figure><img src="images/guide/board.png" alt="基板パターンのタブ。38 × 24 mm の基板に 5 個の部品が並び、赤い線で配線されている。左に手順の一覧" loading="lazy" width="1920" height="947"><figcaption>配線まで終えた基板 (38 × 24 mm、2 層。裏面は GND のベタ)。左の手順に ✓ が付いていく</figcaption></figure>
+  <figure><img src="images/guide/board.png" alt="基板のタブ。38 × 24 mm の基板に 5 個の部品が並び、赤い線で配線されている。左に手順の一覧" loading="lazy" width="1920" height="947"><figcaption>配線まで終えた基板 (38 × 24 mm、2 層。裏面は GND のベタ)。左の手順に ✓ が付いていく</figcaption></figure>
   <p class="tip"><strong>表と裏:</strong> 画面の左上に、いま作業している面 (赤は表) が出ます。<kbd>L</kbd> キーで作業する面を切り替え、もう一方の面は薄く表示されます。右上の「表示とロック」で、層ごとの表示を切り替えられます。</p>
 </section>
 
 <section id="s5">
   <h2><span class="n">5</span>3D で見る</h2>
-  <p class="tab">タブ: 基板パターン → ④ 発注する → 3Dで見る</p>
+  <p class="tab">タブ: 基板 → ④ 発注する → 3Dで見る</p>
   <ol>
     <li><span class="ui">④ 発注する</span> の <span class="ui">3Dで見る…</span> で、出来上がりを立体で見ます。ドラッグで回し、ホイールで拡大します。</li>
-    <li>部品の高さが分かります。ケースに入れるなら、上の <span class="ui">ケース高さ</span> を入れると、入らない部品が赤くなります。</li>
+    <li>部品の高さが分かります。ケースに入れるなら、上の <span class="ui">ケース</span> にチェックを入れて高さを決めると、入らない部品が赤くなります。</li>
   </ol>
   <figure><img src="images/guide/3d.png" alt="3D で見る窓。緑の基板に、ボリューム・ヘッダ・トランジスタ・抵抗・LED が載っている" loading="lazy" width="1920" height="947"><figcaption>3D の窓。STEP にも書き出せるので、ほかの CAD でケースを作るときに使えます</figcaption></figure>
 </section>
 
 <section id="s6">
   <h2><span class="n">6</span>発注データを出す</h2>
-  <p class="tab">タブ: 基板パターン → ④ 発注する → 発注の準備</p>
+  <p class="tab">タブ: 基板 → ④ 発注する → 発注の準備</p>
   <ol>
-    <li><span class="ui">発注の準備…</span> を開きます。上から順に進む窓です。</li>
-    <li><strong>1. 発注先を選ぶ</strong>: JLCPCB・PCBWay・OSH Park から選び、<span class="ui">ルールをこの発注先に合わせる</span> を押します。決まっていなければ「標準 (安全側)」のままで構いません。</li>
-    <li><strong>2. 発注前のチェック</strong>: 基板の大きさ、部品が基板の上にあるか、未配線、DRC、線の太さと電流などを確かめます。✓ が並び、「直すところはありません。次に進めます」と出れば OK です。</li>
-    <li><strong>3. 出来上がりを見る</strong>: <span class="ui">プレビューを作る</span> で、届く基板の姿を見ます。</li>
-    <li><strong>4. 製造ファイルを書き出す</strong>: フォルダを選ぶと、Gerber (銅・シルク・外形)、ドリル、部品表 (BOM)、部品の位置のファイルと、それをまとめた zip ができます。この zip を発注先のページにアップロードします。</li>
+    <li><span class="ui">発注の準備…</span> を開きます。上のタブを <strong>① チェック → ② 出来上がり → ③ 書き出し</strong> の順に進みます。</li>
+    <li><strong>発注先</strong>: JLCPCB・PCBWay・OSH Park から選び、<span class="ui">ルールをこの発注先に合わせる</span> を押します。決まっていなければ「標準 (安全側)」のままで構いません。</li>
+    <li><strong>① チェック</strong>: 基板の大きさ、部品が基板の上にあるか、未配線、DRC、線の太さと電流などを確かめます。✓ が並び、「直すところはありません。次に進めます」と出れば OK です。</li>
+    <li><strong>② 出来上がり</strong>: 届く基板の姿を見ます。</li>
+    <li><strong>③ 書き出し</strong>: フォルダを選ぶと、Gerber (銅・シルク・外形)、ドリル、部品表 (BOM)、部品の位置のファイルと、それをまとめた zip ができます。この zip を発注先のページにアップロードします。</li>
   </ol>
-  <figure><img src="images/guide/order.png" alt="発注の準備の窓。発注先の選択、発注前のチェックの ✓ の一覧、プレビューと書き出しのボタン" loading="lazy" width="1920" height="947"><figcaption>発注の準備。いちばん下の「部品の購入リスト」から、買う部品の一覧も作れます</figcaption></figure>
-  <p class="tip warn"><strong>注意:</strong> circuitCad はアルファ版で、このソフトで作ったデータで基板を発注した実績はまだありません。初めての発注は少ない枚数で試し、発注先のサイトのプレビュー (ガーバービューア) でも必ず確かめてください。</p>
+  <figure><img src="images/guide/order.png" alt="発注の準備の窓。発注先の選択、チェック・出来上がり・書き出し・購入リストのタブ、✓ の一覧" loading="lazy" width="1920" height="947"><figcaption>発注の準備。「購入リスト」のタブから、買う部品の一覧も作れます</figcaption></figure>
+  <p class="tip warn"><strong>注意:</strong> circuitCad はアルファ版で、このソフトで作ったデータで発注し、組んで測った基板は、小さな評価基板 1 枚だけです。初めての発注は少ない枚数で試し、発注先のサイトのプレビュー (ガーバービューア) でも必ず確かめてください。</p>
 </section>
 
 <section id="s7">
@@ -159,8 +159,8 @@ a{color:var(--accent)}
 <section>
   <h2>この先へ</h2>
   <ul>
-    <li><strong>基礎から学ぶ:</strong> メニュー <span class="ui">学ぶ</span> → <span class="ui">学習パス</span>。オームの法則から、安定化電源・Arduino 互換ボード・修理まで、9 本の道があります。</li>
-    <li><strong>ほかのサンプル:</strong> <span class="ui">ファイル</span> → <span class="ui">サンプル回路を開く</span> に、130 本以上の回路があります。部品 41 個の総合デモには、手で配線した基板も付いています。</li>
+    <li><strong>基礎から学ぶ:</strong> メニュー <span class="ui">学ぶ</span> → <span class="ui">学習パス</span>。オームの法則から、安定化電源・Arduino 互換ボード・修理まで、11 本の道があります。</li>
+    <li><strong>ほかのサンプル:</strong> <span class="ui">ファイル</span> → <span class="ui">サンプル回路を開く</span> に、100 本以上の回路があります。部品 41 個の総合デモには、手で配線した基板も付いています。</li>
     <li><strong>操作で迷ったら:</strong> <kbd>F1</kbd> で操作ガイドが開きます。<kbd>Ctrl</kbd>+<kbd>K</kbd> で、操作を名前で探せます。</li>
     <li><strong>機能の一覧:</strong> <a href="./#features">紹介ページの「機能の一覧」</a>と、<a href="https://github.com/K2EXTER/circuitCad#readme">README</a>。</li>
     <li>分かりにくかった所は、<a href="https://github.com/K2EXTER/circuitCad/issues">Issues</a> で教えてください。</li>

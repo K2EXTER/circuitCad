@@ -5,8 +5,8 @@
 # routed and checked, the 3D view, the bench tab (assembly, first power-on), then a second sample (arduino_blocks): an Arduino
 # sketch written with blocks, a block dragged in and undone, the power on and its button held (the running block lights).
 # The screen coordinates below are absolute, for a maximized window on a 1920x1080 screen. The button places differ by language
-# (the words are of different widths), so each language has its own table: ja taken 2026-11-19 (alpha.12, the blocks scene
-# 2026-11-28), en taken 2026-11-28. After a UI change, check them again with screenshots (tools/screenrec.ps1 FullShot).
+# (the words are of different widths), so each language has its own table: both taken
+# 2026-12-29 (alpha.14). After a UI change, check them again with screenshots (tools/screenrec.ps1 FullShot).
 # The real mouse is used: do not touch it until it ends. A copy of the exe is started (a running exe blocks the next build).
 param([ValidateSet("ja", "en")][string]$Lang = "ja", [string]$Exe = "", [int]$Width = 960, [int]$Fps = 6)
 
@@ -24,31 +24,31 @@ $frames = Join-Path $root "target\demo-live-frames"
 $out = if ($Lang -eq "en") { "docs\images\demo-live-en.gif" } else { "docs\images\demo-live.gif" }
 
 # the blocks sample has no Japanese in its sketch (no comment line; it sends "presses: "), so both languages open it as it is
-$blocks = "docs\examplesrduino_blocks.schjson"
+$blocks = "docs\examples\arduino_blocks.schjson"
 
 # where to click, by language: [x, y] (a drag: [x1, y1, x2, y2])
 $P = @{
     ja = @{
-        AnalysisTab = 123, 72; AutoCalc = 27, 195; RunDc = 190, 253; DrawTab = 48, 72; Vr1 = 1054, 333
-        Knob1 = 141, 357, 250, 357; Knob2 = 250, 357, 200, 357
-        ProtoTab = 78, 36; PowerOn = 61, 242; BreadKnob1 = 879, 340, 760, 340; BreadKnob2 = 879, 340, 950, 340
-        BoardTab = 159, 36; Import = 199, 102; Place = 199, 221; MoveD1 = 1172, 628, 1225, 628; MoveVr1 = 1016, 527, 1016, 585
-        Deselect = 1600, 850; Step2 = 80, 446; Pour = 75, 278; Route = 199, 278; Step3 = 80, 468; Drc = 199, 305
-        Step4 = 80, 654; View3d = 106, 338; Turn1 = 860, 450, 1000, 420; Turn2 = 1000, 420, 800, 440; Close3d = 1293, 99
-        BenchTab = 228, 36; Fit1 = 21, 357; Fit2 = 21, 383; PowerStep = 88, 123
-        SketchWindow = 253, 296; WaitChip = 677, 259, 520, 475; SketchUndo = 475, 198; CloseSketch = 1884, 98
-        SketchPower = 152, 248; Button = 963, 525
+        AnalysisTab = 123, 79; AutoCalc = 26, 214; RunDc = 190, 272; DrawTab = 48, 79; Vr1 = 1054, 338
+        Knob1 = 141, 313, 250, 313; Knob2 = 250, 313, 200, 313
+        ProtoTab = 93, 40; PowerOn = 152, 254; BreadKnob1 = 879, 343, 760, 343; BreadKnob2 = 879, 343, 950, 343
+        BoardTab = 139, 40; Import = 198, 115; Place = 200, 310; MoveD1 = 1172, 615, 1200, 615; MoveVr1 = 960, 615, 960, 573
+        Deselect = 1600, 850; Step2 = 80, 536; Pour = 75, 367; Route = 199, 367; Step3 = 80, 558; Drc = 196, 394
+        Step4 = 80, 750; View3d = 106, 427; Turn1 = 860, 450, 1000, 420; Turn2 = 1000, 420, 800, 440; Close3d = 1294, 98
+        BenchTab = 210, 40; Fit1 = 21, 393; Fit2 = 21, 418; PowerStep = 88, 130
+        SketchWindow = 253, 302; WaitChip = 677, 259, 520, 475; SketchUndo = 475, 198; CloseSketch = 1884, 98
+        SketchPower = 152, 254; Button = 964, 530
     }
     en = @{
-        AnalysisTab = 122, 73; AutoCalc = 27, 202; RunDc = 190, 260; DrawTab = 48, 74; Vr1 = 1054, 333
-        Knob1 = 135, 302, 250, 302; Knob2 = 250, 302, 200, 302
-        ProtoTab = 124, 38; PowerOn = 163, 256; BreadKnob1 = 879, 340, 760, 340; BreadKnob2 = 879, 340, 950, 340
-        BoardTab = 200, 38; Import = 199, 104; Place = 199, 326; MoveD1 = 1172, 612, 1225, 612; MoveVr1 = 1016, 527, 1016, 585
-        Deselect = 1600, 850; Step2 = 80, 558; Pour = 75, 389; Route = 199, 389; Step3 = 80, 585; Drc = 199, 404
-        Step4 = 80, 789; View3d = 106, 439; Turn1 = 860, 450, 1000, 420; Turn2 = 1000, 420, 800, 440; Close3d = 1430, 102
-        BenchTab = 274, 38; Fit1 = 21, 420; Fit2 = 21, 447; PowerStep = 73, 131
-        SketchWindow = 226, 303; WaitChip = 692, 268, 520, 505; SketchUndo = 462, 207; CloseSketch = 1880, 102
-        SketchPower = 163, 256; Button = 963, 525
+        AnalysisTab = 121, 81; AutoCalc = 26, 217; RunDc = 190, 276; DrawTab = 48, 81; Vr1 = 1054, 338
+        Knob1 = 135, 316, 250, 316; Knob2 = 250, 316, 200, 316
+        ProtoTab = 125, 41; PowerOn = 163, 263; BreadKnob1 = 879, 343, 760, 343; BreadKnob2 = 879, 343, 950, 343
+        BoardTab = 200, 40; Import = 198, 117; Place = 200, 340; MoveD1 = 1172, 615, 1200, 615; MoveVr1 = 960, 615, 960, 573
+        Deselect = 1600, 850; Step2 = 80, 572; Pour = 75, 403; Route = 199, 403; Step3 = 80, 598; Drc = 196, 418
+        Step4 = 80, 780; View3d = 106, 454; Turn1 = 860, 450, 1000, 420; Turn2 = 1000, 420, 800, 440; Close3d = 1290, 102
+        BenchTab = 261, 40; Fit1 = 21, 427; Fit2 = 21, 454; PowerStep = 78, 137
+        SketchWindow = 226, 310; WaitChip = 692, 268, 520, 505; SketchUndo = 462, 207; CloseSketch = 1880, 102
+        SketchPower = 163, 263; Button = 964, 531
     }
 }[$Lang]
 
@@ -111,7 +111,7 @@ try {
     C $P.Import; Pause 1500                         # import from the schematic
     C $P.Place; Pause 2000                          # place the parts, decide the outline
     D $P.MoveD1 900; Pause 500                      # D1 a little right
-    D $P.MoveVr1 900; Pause 500                     # VR1 down, clear of Q1
+    D $P.MoveVr1 900; Pause 500                     # VR1 up: its body clear of the edge
     C $P.Deselect; Pause 600                        # deselect (the panel goes back to the steps)
 
     Mark $T.Route

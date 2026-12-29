@@ -228,6 +228,13 @@ pub fn col(r: Role) -> Color32 {
     CURRENT.with(|p| p.get().get(r))
 }
 
+/// The line at the top left of a canvas that says what the tool does: readable on the dark and on the paper ground, wrapped at the edge.
+pub fn legend(painter: &eframe::egui::Painter, rect: eframe::egui::Rect, text: &str) {
+    let col = col(Role::Value);
+    let text = painter.layout(text.to_string(), eframe::egui::FontId::proportional(13.0), col, rect.width() - 24.0);
+    painter.galley(rect.left_top() + eframe::egui::vec2(12.0, 10.0), text, col);
+}
+
 pub fn palette() -> Palette {
     CURRENT.with(|p| p.get())
 }

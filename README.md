@@ -4,7 +4,7 @@
 
 **回路図を描いて、動かして、ブレッドボードで試して、基板を発注し、届いた基板に電源を入れるまで。電子回路を学びながら、1本の無料のアプリで。**
 
-![ボリュームで LED の明るさを変える回路で、DC 解析、ブレッドボードで電源を入れてボリュームを回す、基板の取り込み・自動配線・DRC、3D 表示、実機のタブの組み立てと電源投入までを、実際に操作して見せる録画 (約80秒)](docs/images/demo-live.gif)
+![ボリュームで LED の明るさを変える回路で、DC 解析、ブレッドボードで電源を入れてボリュームを回す、基板の取り込み・自動配線・DRC、3D 表示、実機のタブの組み立てと電源投入までを、実際に操作して見せる録画 (約110秒)](docs/images/demo-live.gif)
 
 [**⬇ Windows 版をダウンロード**](https://github.com/K2EXTER/circuitCad/releases) (アルファ版・インストール不要。zip を展開して `circuitCad.exe` を起動) · [紹介ページ](https://k2exter.github.io/circuitCad/) · [ブラウザで一部を試す](https://k2exter.github.io/circuitCad/try/)
 

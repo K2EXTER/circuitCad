@@ -615,7 +615,7 @@ impl BenchTab {
             Step::Measure | Step::Judge => "黄: 測る点 (赤い棒)　青: GND (黒い棒)",
             Step::Repair => "症状から原因を探すのは、回路図の上で行います",
         };
-        painter.text(rect.left_top() + egui::vec2(12.0, 10.0), egui::Align2::LEFT_TOP, i18n::tr(legend), egui::FontId::proportional(13.0), Color32::from_gray(210));
+        crate::canvas_theme::legend(&painter, rect, i18n::tr(legend));
         if let Some(i) = hovered {
             let p = &board.parts[i];
             let side = if p.side == Side::Bottom { i18n::tr(" (裏)").to_string() } else { String::new() };
@@ -655,6 +655,28 @@ mod tests {
     #[test]
     fn a_prediction_has_three_digits() {
         assert_eq!([0.30568, 2.1349, -0.1, 0.0, 47.83].map(three_digits), ["306m", "2.13", "-100m", "0", "47.8"]);
+    }
+
+    /// The rows of the first power-on wrap in the side panel: they were once cut off at its right edge.
+    #[test]
+    fn the_power_on_step_fits_the_panel() {
+        let p = crate::project::load(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples/mixed_signal.ccproj")).unwrap();
+        let mut sch = SchEditor::default();
+        sch.adopt(p.schematic, None);
+        let mut guide = PowerOnGuide::default();
+        guide.ensure_run(&sch);
+        let (ctx, mut used) = (egui::Context::default(), 0.0);
+        for _ in 0..3 {
+            let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0))), ..Default::default() }, |ui| {
+                ui.scope(|ui| {
+                    ui.set_max_width(crate::panel_width());
+                    guide.contents(ui, &sch);
+                    used = ui.min_rect().width();
+                });
+            });
+            out.textures_delta.clear();
+        }
+        assert!(used <= crate::panel_width() + 1.0, "{used} px wide in a panel of {}", crate::panel_width());
     }
 
     /// The table of the points fits the side panel: the box for the reading was once out of sight, right of a long prediction.

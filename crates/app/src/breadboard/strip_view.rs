@@ -1184,8 +1184,7 @@ impl BreadboardView {
             _ if back => format!("{} {}", i18n::tr("裏 (はんだの面、左右が逆):"), i18n::tr(self.strip_legend())),
             _ => i18n::tr(self.strip_legend()).to_string(),
         };
-        let legend = painter.layout(legend, egui::FontId::proportional(13.0), Color32::from_gray(210), rect.width() - 24.0);
-        painter.galley(rect.left_top() + Vec2::new(12.0, 10.0), legend, Color32::from_gray(210));
+        crate::canvas_theme::legend(&painter, rect, &legend);
         if self.strip.back {
             self.strip_back(sch, &l, &response, &painter, origin, pitch, stale);
             self.view().buttons(ui, rect);

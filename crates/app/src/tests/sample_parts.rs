@@ -3,6 +3,7 @@
 
 use part_lib::placed::{refresh_checked, stale};
 use sch_core::{Component, Schematic};
+use crate::{board_editor::BoardEditor, schematic::SchEditor};
 use serde_json::{json, Value};
 
 fn examples() -> std::path::PathBuf {
@@ -76,4 +77,63 @@ fn write_sample_parts() {
     }
     let out = std::env::var("SAMPLE_PARTS_OUT").expect("SAMPLE_PARTS_OUT");
     std::fs::write(out, serde_json::to_string(&json!({"changes": changes, "notes": notes})).unwrap()).unwrap();
+}
+
+/// Every board of the sample projects with its schematic: (file, the JSON pointer to the board, the editor of each).
+fn boards(lib: &[part_lib::PartDef]) -> Vec<(String, String, SchEditor, BoardEditor)> {
+    let mut out = vec![];
+    for (file, at, s) in schematics().into_iter().filter(|(f, _, _)| f.ends_with(".ccproj")) {
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(examples().join(&file)).unwrap()).unwrap();
+        let at = at.replace("/schematic", "/board");
+        let Some(b) = v.pointer(&at).filter(|b| !b.is_null()) else { continue };
+        let mut sch = SchEditor::default();
+        sch.library = lib.to_vec().into();
+        sch.adopt(s, None);
+        let mut ed = BoardEditor::default();
+        ed.adopt(serde_json::from_value(b.clone()).unwrap(), None);
+        out.push((file, at, sch, ed));
+    }
+    out
+}
+
+/// A board keeps its own copy of the footprints and 3D shapes: when a bundled part is corrected, a sample that is opened would say
+/// that its board differs from the schematic.
+#[test]
+fn the_sample_boards_match_their_schematics() {
+    let old: Vec<String> = boards(&library())
+        .into_iter()
+        .filter_map(|(file, at, sch, mut ed)| {
+            let d = ed.schematic_diff(&sch);
+            (!d.is_empty()).then(|| format!("{file} {at}: {}", d.summary()))
+        })
+        .collect();
+    assert!(old.is_empty(), "run cargo test -p app write_sample_boards -- --ignored, then look at the boards:\n{}", old.join("\n"));
+}
+
+/// Takes the parts again on the sample boards that differ (where they are, their tracks as they are), unless that adds a violation or
+/// an open connection.
+#[test]
+#[ignore]
+fn write_sample_boards() {
+    for (file, at, sch, mut ed) in boards(&library()) {
+        let d = ed.schematic_diff(&sch);
+        if d.is_empty() {
+            continue;
+        }
+        let (what, blocking) = (d.summary(), d.blocking());
+        let count = |b: &pcb_core::Board| (pcb_core::drc::check_final(b).len(), pcb_core::ratsnest::ratsnest(b).len());
+        let before = count(&ed.board);
+        ed.import_from_schematic(&sch);
+        let after = count(&ed.board);
+        let left = ed.schematic_diff(&sch).summary();
+        println!("{file} {at}: {what}; (violations, open) {before:?} -> {after:?}; left: {left}; {}", ed.status);
+        if blocking || after.0 > before.0 || after.1 > before.1 {
+            println!("    NOT written");
+            continue;
+        }
+        let path = examples().join(&file);
+        let mut v: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        *v.pointer_mut(&at).unwrap() = serde_json::to_value(&ed.board).unwrap();
+        std::fs::write(path, serde_json::to_string_pretty(&v).unwrap()).unwrap();
+    }
 }

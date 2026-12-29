@@ -498,7 +498,7 @@ impl BreadboardView {
             Tool::Meter => i18n::tr("テスター: 赤い棒 → 黒い棒の順に穴をクリック。電圧は左に出ます"),
             Tool::Scope => i18n::tr("オシロ: 探り針を当てる穴をクリック。波形は左に出ます"),
         };
-        painter.text(rect.left_top() + Vec2::new(12.0, 10.0), egui::Align2::LEFT_TOP, legend, egui::FontId::proportional(13.0), Color32::from_gray(210));
+        crate::canvas_theme::legend(&painter, rect, legend);
         self.view().buttons(ui, rect);
     }
 }

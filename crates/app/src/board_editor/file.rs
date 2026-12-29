@@ -384,12 +384,27 @@ pub(super) fn library_changes(board: &pcb_core::Board, parts: &[NetlistPart], na
         let want = names.iter().find(|(r, _)| *r == p.refdes).and_then(|(_, n)| n.as_deref());
         let Some(def) = library_part(library, want, &p.footprint) else { continue };
         let Some(stored) = board.footprints.iter().find(|f| f.name == p.footprint) else { continue };
-        let fp_differs = def.footprint().ok().is_some_and(|fp| serde_json::to_value(&fp).ok() != serde_json::to_value(stored).ok());
+        let fp_differs = def.footprint().ok().is_some_and(|fp| match (serde_json::to_value(&fp), serde_json::to_value(stored)) {
+            (Ok(a), Ok(b)) => !same_shape(&a, &b),
+            _ => true,
+        });
         if fp_differs || def.model3d.as_ref() != board.models3d.get(&p.footprint) {
             out.push(p.refdes.clone());
         }
     }
     out
+}
+
+/// The same values, with numbers taken as equal within a millionth (of a mm): a board read back from its file can hold a coordinate
+/// one rounding step off, which is no other footprint.
+fn same_shape(a: &serde_json::Value, b: &serde_json::Value) -> bool {
+    use serde_json::Value;
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) => matches!((x.as_f64(), y.as_f64()), (Some(x), Some(y)) if (x - y).abs() < 1e-6),
+        (Value::Array(x), Value::Array(y)) => x.len() == y.len() && x.iter().zip(y).all(|(x, y)| same_shape(x, y)),
+        (Value::Object(x), Value::Object(y)) => x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| same_shape(v, w))),
+        _ => a == b,
+    }
 }
 
 /// What differs between the schematic and the board (see `BoardEditor::schematic_diff`).
@@ -414,6 +429,22 @@ mod library_tests {
         let mut with_body = def.clone();
         with_body.body = Some(BodySpec { shape: "rect".into(), w: 3.9, h: 4.9, x: 0.0, y: 0.0, mark: BodyMark::Dot, mark_pin: "1".into(), color_code: None });
         assert_eq!(library_changes(&board, &parts, &names, &[with_body]), vec!["U1".to_string()], "a new outline");
+
+        let mut rounded = board.clone();
+        for (k, off) in [(0, 1e-13), (1, 0.01)] {
+            let mut v = serde_json::to_value(&board.footprints).unwrap();
+            fn nudge(v: &mut serde_json::Value, off: f64) {
+                match v {
+                    serde_json::Value::Number(n) if n.is_f64() => *v = (n.as_f64().unwrap() + off).into(),
+                    serde_json::Value::Array(a) => a.iter_mut().for_each(|v| nudge(v, off)),
+                    serde_json::Value::Object(o) => o.values_mut().for_each(|v| nudge(v, off)),
+                    _ => {}
+                }
+            }
+            nudge(&mut v, off);
+            rounded.footprints = serde_json::from_value(v).unwrap();
+            assert_eq!(library_changes(&rounded, &parts, &names, std::slice::from_ref(&def)).len(), k, "a rounding step is no change, 0.01 mm is");
+        }
 
         let mut with_shape = def.clone();
         with_shape.model3d = Some(pcb_core::mesh::Mesh3d { vertices: vec![[0.0; 3], [1.0, 0.0, 0.0], [0.0, 1.0, 1.0]], triangles: vec![[0, 1, 2]], tri_color: vec![0], palette: vec![[1, 1, 1]] });

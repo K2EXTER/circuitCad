@@ -136,13 +136,13 @@ impl PowerOnGuide {
     fn body(&mut self, ui: &mut egui::Ui, sch: &SchEditor) -> bool {
         let mut rerun = false;
         {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label(i18n::tr("流れる電流を、計算した「正常な範囲」と比べながら入れます"));
                 crate::icons::help(ui, INTRO);
             });
             ui.colored_label(WARN, spaced(SAFETY));
             ui.add_space(crate::theme::SPACE_S);
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label(i18n::tr("抵抗の許容差"));
                 ui.add(egui::TextEdit::singleline(&mut self.tol_r).desired_width(36.0)).on_hover_text(i18n::tr("抵抗の値のずれの幅 (%)。ふつうのチップ抵抗は 1 % か 5 %"));
                 ui.label("%");
@@ -198,7 +198,7 @@ impl PowerOnGuide {
                     }
                 });
                 if let Some(run) = s.running {
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         ui.colored_label(WARN, i18n::trf!("動き続ける回路です。電流は {} 〜 {} の間で変わり、平均は {}", amps(run.min), amps(run.max), amps(run.mean)));
                         crate::icons::help(
                             ui,
