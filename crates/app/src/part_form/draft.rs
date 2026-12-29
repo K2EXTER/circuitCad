@@ -169,7 +169,8 @@ impl FormDraft {
     /// The recommended land pattern of the chosen package (its family and pin count), when the data sheet draws it in two rows or
     /// on four sides. An exposed pad's pin may be among the pins counted (16 pins and the pad as pin 17).
     pub(super) fn land(&self) -> Option<&LandPattern> {
-        let p = self.packages.get(self.package)?;
+        // (a DIP goes through the board: the land drawn for it is for its surface-mount version, MOC3021's "S" suffix)
+        let p = self.packages.get(self.package).filter(|p| !matches!(p.family, "dip" | "pdip"))?;
         let n = self.pin_count();
         let pins_fit = |l: &LandPattern| n.is_none_or(|n| n == l.pins || (l.ep.is_some() && n == l.pins + 1));
         self.lands.iter().find(|l| (l.dual() || l.four_sided()) && l.family == Some(p.family) && pins_fit(l))

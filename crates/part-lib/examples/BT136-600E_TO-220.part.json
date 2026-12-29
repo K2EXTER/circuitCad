@@ -56,6 +56,8 @@
   "ratings": {
     "v_max": 600,
     "i_max": 4,
+    "theta_jc": 3.0,
+    "theta_ja": 60.0,
     "rows": [
       {
         "name": "繰り返しピークのオフ電圧 VDRM",

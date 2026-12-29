@@ -505,6 +505,11 @@ impl SheetView {
         self.doc.as_ref().map(|d| d.ds.thermal()).unwrap_or_default()
     }
 
+    /// The power derating curves drawn in the open PDF (`Datasheet::derating_curves`; none when no PDF is open).
+    pub fn derating_curves(&self) -> Vec<datasheet::thermal::ThermalRow> {
+        self.doc.as_ref().map(|d| d.ds.derating_curves()).unwrap_or_default()
+    }
+
     /// The part numbers of `name`'s family in the open PDF and the output voltages it lists as options (none when no PDF
     /// is open; `Datasheet::part_numbers`, `voltage_options`).
     pub fn part_numbers(&self, name: &str) -> (Vec<(String, usize)>, Vec<f64>) {

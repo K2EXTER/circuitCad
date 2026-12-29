@@ -286,7 +286,7 @@ impl PartForm {
             if self.sheet.has_doc() {
                 if ui
                     .button(i18n::tr("PDF の熱の表から読む"))
-                    .on_hover_text(i18n::tr("開いているデータシートの熱特性の表 (Thermal Resistance, Junction to Ambient / Case / Lead) と、絶対最大定格の許容損失の低減 (Derate above 25°C 5.0 mW/°C: 1 ÷ 5.0 mW/°C = 200 K/W) から、θja・θjc・電力を下げ始める温度を入れます"))
+                    .on_hover_text(i18n::tr("開いているデータシートの熱特性の表 (Thermal Resistance, Junction to Ambient / Case / Lead) と、絶対最大定格の許容損失の低減 (Derate above 25°C 5.0 mW/°C: 1 ÷ 5.0 mW/°C = 200 K/W。文で書かれていなければ、低減曲線の図の傾き) から、θja・θjc・電力を下げ始める温度を入れます"))
                     .clicked()
                 {
                     self.fill_heat_from_pdf();

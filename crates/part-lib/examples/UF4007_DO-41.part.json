@@ -65,6 +65,7 @@
     "v_max": 1000,
     "i_max": 1,
     "p_max": 1,
+    "theta_ja": 60.0,
     "rows": [
       {
         "name": "順方向電圧",

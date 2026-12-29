@@ -63,7 +63,8 @@
               "value": "30A"
             }
           ],
-          "v_max": 1000.0
+          "v_max": 1000.0,
+          "theta_ja": 65.0
         },
         "sim": {
           "element": "D",
@@ -131,7 +132,8 @@
               "value": "30A"
             }
           ],
-          "v_max": 1000.0
+          "v_max": 1000.0,
+          "theta_ja": 65.0
         },
         "sim": {
           "element": "D",
@@ -199,7 +201,8 @@
               "value": "30A"
             }
           ],
-          "v_max": 1000.0
+          "v_max": 1000.0,
+          "theta_ja": 65.0
         },
         "sim": {
           "element": "D",
@@ -267,7 +270,8 @@
               "value": "30A"
             }
           ],
-          "v_max": 1000.0
+          "v_max": 1000.0,
+          "theta_ja": 65.0
         },
         "sim": {
           "element": "D",

@@ -7,9 +7,11 @@ use hayro::{PixmapSettings, RenderCache, RenderSettings, render};
 use std::cell::OnceCell;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
+mod derating;
 mod dimensions;
 pub mod draft;
 pub mod pin_diagram;
+pub mod land_drawn;
 pub mod land;
 pub mod case_land;
 pub mod absmax;

@@ -75,7 +75,8 @@
               "value": "30A",
               "condition": "8.3ms"
             }
-          ]
+          ],
+          "theta_ja": 65.0
         },
         "glyph": "diode"
       }

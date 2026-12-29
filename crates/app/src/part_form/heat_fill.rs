@@ -90,7 +90,12 @@ pub fn heat_from_rows(rows: &[ThermalRow], family: Option<&str>) -> HeatRead {
 impl PartForm {
     /// 「PDF の熱の表から読む」: the open PDF's thermal figures into the ratings fields (the ones found; the others stay).
     pub(super) fn fill_heat_from_pdf(&mut self) {
-        let h = heat_from_rows(&self.sheet.thermal(), self.package_family().as_deref());
+        let mut rows = self.sheet.thermal();
+        // a derating that is only drawn (候補 Q2): its pages are drawn and read, so not when one is written
+        if !rows.iter().any(|r| r.from_derating && r.to == To::Ambient) {
+            rows.extend(self.sheet.derating_curves());
+        }
+        let h = heat_from_rows(&rows, self.package_family().as_deref());
         if let Some(v) = h.ja {
             self.rt_ja = short(v);
         }

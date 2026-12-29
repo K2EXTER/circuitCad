@@ -176,13 +176,13 @@ fn number(t: &str) -> Option<f64> {
 
 /// The factor to K/W of a thermal resistance unit ("°C/W", "K/W", "℃/W"); None for another word.
 fn per_watt(t: &str) -> bool {
-    let t: String = t.chars().filter(|c| !matches!(c, '°' | '˚' | 'º' | '℃')).collect();
+    let t: String = t.chars().filter(|c| !matches!(c, '°' | '˚' | 'º' | '℃' | '\u{f0b0}')).collect();
     matches!(t.as_str(), "c/w" | "k/w" | "/w")
 }
 
 /// W/K of a derating unit ("mW/°C" 1e-3, "W/°C" 1); None for another word.
 fn per_kelvin(t: &str) -> Option<f64> {
-    let t: String = t.chars().filter(|c| !matches!(c, '°' | '˚' | 'º' | '℃')).collect();
+    let t: String = t.chars().filter(|c| !matches!(c, '°' | '˚' | 'º' | '℃' | '\u{f0b0}')).collect();
     match t.as_str() {
         "mw/c" | "mw/k" | "mw/" => Some(1e-3),
         "w/c" | "w/k" | "w/" => Some(1.0),
@@ -199,7 +199,8 @@ fn to_of(tokens: &[String]) -> Option<To> {
     if let Some(j) = words.iter().position(|w| w.starts_with("junction")) {
         for w in &words[j + 1..] {
             match *w {
-                w if w.starts_with("ambient") => return Some(To::Ambient),
+                // ("Junction-to-Air … Case 846A", onsemi's LM2904: the case is the package's number)
+                w if w.starts_with("ambient") || w == "air" => return Some(To::Ambient),
                 w if w.starts_with("case") => return Some(To::Case),
                 w if w.starts_with("lead") => return Some(To::Lead),
                 w if w.starts_with("top") && psi => return Some(To::PsiTop),
@@ -233,11 +234,76 @@ fn to_of(tokens: &[String]) -> Option<To> {
     None
 }
 
+/// NXP's and WeEn's symbols ("Rth(j-a)", "Rth(j-mb)" to the mounting base, "Rth(j-sp)" to the solder point), whose tables have a
+/// min, a typ and a max column. The R may be a word of its own, the rest its subscript.
+fn nxp_symbol(t: &str) -> Option<To> {
+    let t = t.replace(['−', '–'], "-");
+    match t.strip_prefix('r').unwrap_or(&t) {
+        "th(j-a)" => Some(To::Ambient),
+        "th(j-c)" | "th(j-mb)" => Some(To::Case),
+        "th(j-sp)" | "th(j-lead)" => Some(To::Lead),
+        _ => None,
+    }
+}
+
+/// A table with a row per package and a column per figure (Analog Devices' "Package Type θJA θJC ΨJB Unit" over "8-Lead SOIC
+/// 48.5 58.4 31.3 °C/W", MPS's "Thermal Resistance θJA θJC"): a row for each figure, its cells the packages.
+fn tables_by_package(page: usize, lines: &[Vec<&Word>]) -> Vec<ThermalRow> {
+    let centre = |w: &Word| (w.rect.x0 + w.rect.x1) / 2.0;
+    // a package's name, MPS's "SOIC8E" (with an exposed pad) with its family beside it
+    let package = |t: &str| match crate::draft::package_of(t) {
+        Some(_) => Some(t.to_string()),
+        None => t.strip_suffix('E').and_then(crate::draft::package_of).map(|(f, _)| format!("{t} ({})", f.to_uppercase())),
+    };
+    let mut out = vec![];
+    for (i, head) in lines.iter().enumerate() {
+        // the headings: two symbols or more on a line without a value
+        let toks: Vec<String> = head.iter().map(|w| normalize(&w.text)).collect();
+        let heads: Vec<(To, f32, &str)> = head.iter().zip(&toks).filter_map(|(w, t)| (t.starts_with(['θ', 'ψ']) && t.chars().count() == 3).then(|| to_of(std::slice::from_ref(t))).flatten().map(|to| (to, centre(w), w.text.trim()))).collect();
+        if heads.len() < 2 || toks.iter().any(|t| !t.starts_with('(') && number(t).is_some()) {
+            continue;
+        }
+        let mut cells: Vec<Vec<(String, Option<f64>)>> = vec![vec![]; heads.len()];
+        let mut last = head[0].baseline();
+        for l in &lines[i + 1..] {
+            let t: Vec<String> = l.iter().map(|w| normalize(&w.text)).collect();
+            if l[0].baseline() - last > 22.0 {
+                break;
+            }
+            let Some(u) = t.iter().position(|t| per_watt(t)) else { continue };
+            // its words from the package's name back ("8-Lead SOIC"), left of the first heading; the other column of the page is not in it
+            // (a name not in the list, "TSOT", is the last word before the values)
+            let left = |w: &Word| centre(w) < heads[0].1 - 15.0 && w.text.chars().any(char::is_alphabetic);
+            let Some(name) = l[..u].iter().rposition(|w| left(w) && package(w.text.trim()).is_some()).or_else(|| l[..u].iter().rposition(|w| left(w))) else { break };
+            last = l[0].baseline();
+            let printed = package(l[name].text.trim()).unwrap_or_else(|| l[name].text.trim().to_string());
+            let package = match name.checked_sub(1).map(|k| l[k].text.trim()) {
+                Some(before) if normalize(before).ends_with("lead") => format!("{before} {printed}"),
+                _ => printed,
+            };
+            for (k, h) in heads.iter().enumerate() {
+                let v = l[name + 1..u].iter().filter(|w| (centre(w) - h.1).abs() < 15.0).find_map(|w| number(&normalize(&w.text)));
+                cells[k].push((package.clone(), v));
+            }
+        }
+        // (a table of packages: one of the names is known)
+        if !cells[0].iter().any(|(p, _)| p.split_whitespace().any(|t| crate::draft::package_of(t.trim_matches(['(', ')'])).is_some())) {
+            continue;
+        }
+        for ((to, _, symbol), cells) in heads.iter().zip(cells) {
+            let Some(v) = cells.iter().find_map(|c| c.1) else { continue };
+            let text = format!("{symbol} {}", cells.iter().map(|(p, v)| format!("{p} {}", v.map_or("-".into(), |v| v.to_string()))).collect::<Vec<_>>().join("、"));
+            out.push(ThermalRow { page, to: *to, k_per_w: v, text, from_derating: false, derate_from: None, columns: cells.len(), per_package: true, cells });
+        }
+    }
+    out
+}
+
 /// The thermal resistances of one page, in the order printed.
 pub fn read(page: usize, words: &[Word]) -> Vec<ThermalRow> {
     let placed = lines(words);
     let lines: Vec<Vec<String>> = placed.iter().map(|l| l.iter().map(|w| normalize(&w.text)).collect()).collect();
-    let mut out = vec![];
+    let mut out = tables_by_package(page, &placed);
     for (i, toks) in lines.iter().enumerate() {
         let text = toks.join(" ");
         // the Japanese derating, in a note under the table ("Ta≧25℃の場合は、9.6mW/℃で軽減。", ROHM): the slope and its unit
@@ -290,7 +356,10 @@ pub fn read(page: usize, words: &[Word]) -> Vec<ThermalRow> {
             out.push(ThermalRow { page, to: if case == Some(true) { To::Case } else { To::Ambient }, k_per_w: 1.0 / slope, text: text.clone(), from_derating: true, derate_from: from, columns: 1, per_package: false, cells: vec![] });
             continue;
         }
-        let symbol = toks.iter().any(|t| {
+        // (a subscript printed as a word of its own is on a line of its own, a few points lower)
+        let y = placed[i][0].baseline();
+        let nxp = placed[i.saturating_sub(1)..(i + 2).min(placed.len())].iter().flatten().filter(|w| (w.baseline() - y).abs() < 7.0).find_map(|w| nxp_symbol(&normalize(&w.text)));
+        let symbol = nxp.is_some() || toks.iter().any(|t| {
             let t = t.trim_matches(|c: char| !c.is_alphanumeric());
             // "rθjc(top)" too
             ["rθja", "rθjc", "rθjl", "rθjb", "rthja", "rthjc", "rthjl", "rthjb", "θja", "θjc", "θjl", "θjb", "rja", "rjc", "rjl", "rqja", "rqjc", "rqjl", "ψjt", "ψjb", "psijt", "psijb"].iter().any(|s| t == *s || t.strip_prefix(s).is_some_and(|r| r.starts_with('(')))
@@ -312,11 +381,11 @@ pub fn read(page: usize, words: &[Word]) -> Vec<ThermalRow> {
         };
         // the value nearest before the unit (the max of "typ max"), not a note's number ("Note 1")
         let Some(v) = (0..u).rev().take(2).find_map(|k| if k > 0 && toks[k - 1].trim_start_matches('(') == "note" { None } else { number(&toks[k]) }) else { continue };
-        let Some(to) = to_of(toks) else { continue };
+        let Some(to) = nxp.or_else(|| to_of(toks)) else { continue };
         let columns = toks[..u].iter().filter(|t| number(t).is_some() || matches!(t.as_str(), "-" | "—" | "–")).count();
         // TI's words: "junction-to-ambient thermal resistance", the kind before "thermal resistance"
         let ti = matches!((text.find("junction-to"), text.find("thermal resistance")), (Some(j), Some(t)) if j < t);
-        let per_package = columns >= 3 || (columns >= 2 && ti);
+        let per_package = nxp.is_none() && columns >= 3 || (nxp.is_none() && columns >= 2 && ti);
         // a value per package: each with its column's heading
         let cells = if columns >= 2 {
             let heads = column_heads(&placed, i);
@@ -356,6 +425,27 @@ mod tests {
 
     fn line(texts: &[&str], y: f32) -> Vec<Word> {
         texts.iter().enumerate().map(|(i, t)| Word::for_test(t, 60.0 + 40.0 * i as f32, y, 95.0 + 40.0 * i as f32, y + 8.0)).collect()
+    }
+
+    #[test]
+    fn a_table_with_a_row_per_package_and_nxps_symbols() {
+        // Analog Devices: the figures across, the packages down; the first row's text starts in the other column of the page
+        let at = |t: &str, x: f32, y: f32| Word::for_test(t, x, y, x + 5.0 * t.chars().count() as f32, y + 8.0);
+        let mut w = vec![at("θJA", 430.0, 100.0), at("θJC", 470.0, 100.0), at("ΨJB", 510.0, 100.0)];
+        for (y, n, p, v) in [(112.0, "6-Lead", "LFCSP", ["72.1", "42.3", "47.1"]), (124.0, "5-Lead", "TSOT", ["170", "N/A", "43"]), (136.0, "8-Lead", "SOIC", ["52.7", "41.5", "32.7"])] {
+            w.extend([at(n, 330.0, y), at(p, 362.0, y), at(v[0], 428.0, y), at(v[1], 468.0, y), at(v[2], 508.0, y), at("°C/W", 550.0, y)]);
+        }
+        let rows = read(0, &w);
+        assert_eq!(rows.iter().map(|r| r.to).collect::<Vec<_>>(), [To::Ambient, To::Case, To::PsiBoard], "{rows:?}");
+        assert_eq!(rows[0].for_package("soic").map(|r| r.k_per_w), Some(52.7), "{rows:?}");
+        assert_eq!(rows[0].cells.len(), 3, "{rows:?}");
+        // WeEn: the symbol's subscript lower on its own, min typ max
+        let mut w = line(&["R", "thermal", "resistance", "-", "60", "-", "K/W"], 100.0);
+        w.push(at("th(j-a)", 64.0, 104.7));
+        let rows = read(0, &w);
+        assert_eq!(rows.iter().map(|r| (r.to, r.k_per_w, r.per_package)).collect::<Vec<_>>(), [(To::Ambient, 60.0, false)]);
+        // to the air, in a package whose number is a "case"
+        assert_eq!(read(0, &line(&["Junction-to-Air", "Case", "846A", "238", "°C/W"], 100.0))[0].to, To::Ambient);
     }
 
     #[test]

@@ -471,12 +471,27 @@ impl crate::Datasheet {
         (0..self.page_count()).flat_map(|p| chip_sizes(p, self.words(p))).collect()
     }
 
+    /// The land pattern of an onsemi "MECHANICAL CASE OUTLINE" page whose figures are drawn whole as lines, the letters too: the
+    /// heading and the sizes read by the OCR, the pads as drawn.
+    fn land_in_lines(&self, p: usize) -> Option<LandPattern> {
+        let outline = self.words(p).windows(3).any(|w| ["mechanical", "case", "outline"].iter().zip(w).all(|(k, w)| normalize(&w.text) == *k));
+        if !outline {
+            return None;
+        }
+        let (w, h) = self.page_size(p)?;
+        let words = self.words_with_drawn_at(p, crate::Rect { x0: 0.0, y0: h * 0.3, x1: w, y1: h * 0.85 });
+        let at: Vec<crate::Rect> = words.iter().filter(|w| normalize(&w.text).starts_with("footprint")).map(|w| w.rect).collect();
+        crate::land_drawn::drawn_land(p, &words, self.strokes(p), self.fills(p), &at, h)
+    }
+
     /// The land patterns of every page with a land pattern heading that has one.
     pub fn land_patterns(&self) -> Vec<LandPattern> {
         let q = crate::Heading::LandPattern.queries();
         (0..self.page_count())
-            .filter(|&p| self.search_page_any(p, &q).iter().any(|h| !h.in_contents))
             .filter_map(|p| {
+                if !self.search_page_any(p, &q).iter().any(|h| !h.in_contents) {
+                    return self.land_in_lines(p);
+                }
                 let h = self.page_size(p).map_or(842.0, |s| s.1);
                 // the page's picture, drawn only when a size is asked whether it stands in a frame
                 let img: std::cell::OnceCell<Option<crate::PageImage>> = std::cell::OnceCell::new();
@@ -485,7 +500,11 @@ impl crate::Datasheet {
                     framed(img, img.width as f32 / self.page_size(p).map_or(1.0, |s| s.0), &w.rect)
                 };
                 // TI's bracketed sizes with counts, else LTC's sizes with tolerances, else Nexperia's soldering footprint
-                land_pattern(p, self.words(p), h).or_else(|| ltc_land(p, self.words(p), h)).or_else(|| nexperia_land(p, self.words(p), &boxed))
+                land_pattern(p, self.words(p), h).or_else(|| ltc_land(p, self.words(p), h)).or_else(|| nexperia_land(p, self.words(p), &boxed)).or_else(|| {
+                    // else the pads as drawn, to the scale of the sizes printed beside them
+                    let at: Vec<crate::Rect> = self.search_page_any(p, &q).iter().filter(|h| !h.in_contents).map(|h| h.rect).collect();
+                    crate::land_drawn::drawn_land(p, self.words(p), self.strokes(p), self.fills(p), &at, h)
+                })
             })
             .collect()
     }

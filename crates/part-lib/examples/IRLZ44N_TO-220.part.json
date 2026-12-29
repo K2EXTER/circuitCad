@@ -54,6 +54,8 @@
     "v_max": 55,
     "i_max": 47,
     "p_max": 110,
+    "theta_jc": 1.4,
+    "theta_ja": 62.0,
     "rows": [
       {
         "name": "しきい値電圧",

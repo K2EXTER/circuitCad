@@ -66,6 +66,7 @@
   "ratings": {
     "i_max": 0.178,
     "p_max": 1,
+    "theta_ja": 110.0,
     "rows": [
       {
         "name": "ツェナー電圧",
