@@ -1282,6 +1282,12 @@ fn a_draft_from_real_data_sheets() {
         assert_eq!(l.family, Some("tssop"));
         assert_eq!((f.pitch, f.row, f.len, f.width), (0.65, 5.8, 1.5, 0.45), "{done:?}");
         assert!(done.iter().any(|x| x.contains("推奨ランドパターン (p.36)")), "{done:?}");
+        // each of the four has the drawing's page beside it, the pins their table's
+        use super::{datasheet_view::Target, origin::{Field, Origin}};
+        for t in [Target::Pitch, Target::Row, Target::PadLen, Target::PadWidth] {
+            assert_eq!(f.origin_of(Field::Of(t)), Some(&Origin::Pdf(35, String::new())), "{t:?}");
+        }
+        assert!(matches!(f.origin_of(Field::Pins), Some(Origin::Pdf(..))));
     }
 }
 

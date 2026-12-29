@@ -122,6 +122,7 @@ impl PartForm {
             }
         }
         f.kind_from_part();
+        f.all_origins(super::origin::Origin::Opened);
         f
     }
 

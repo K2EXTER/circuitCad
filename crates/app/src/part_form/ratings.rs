@@ -66,6 +66,22 @@ impl PartForm {
         }
     }
 
+    /// The text in the box of an item.
+    pub(super) fn rt_text(&self, id: &str) -> &str {
+        match id {
+            "max_v" => &self.rt_v,
+            "max_i" => &self.rt_i,
+            "max_p" => &self.rt_p,
+            "max_t" => &self.rt_t,
+            "derate" => &self.rt_derate,
+            "theta_jc" => &self.rt_jc,
+            "theta_ja" => &self.rt_ja,
+            "load" => &self.rt_load,
+            "ripple" => &self.rt_ripple,
+            _ => &self.rt_life_h,
+        }
+    }
+
     /// The items a part of this kind starts with: the ones its data sheet has and the checks use (a resistor has no
     /// maximum current, a connector no thermal resistance).
     pub(super) fn rt_defaults(&self) -> &'static [&'static str] {
@@ -92,20 +108,7 @@ impl PartForm {
     /// Whether the row of an item is in the table: it holds a value, it was added, or the kind of part starts with it
     /// and it was not removed.
     pub(super) fn rt_shows(&self, id: &'static str) -> bool {
-        let filled = !match id {
-            "max_v" => &self.rt_v,
-            "max_i" => &self.rt_i,
-            "max_p" => &self.rt_p,
-            "max_t" => &self.rt_t,
-            "derate" => &self.rt_derate,
-            "theta_jc" => &self.rt_jc,
-            "theta_ja" => &self.rt_ja,
-            "load" => &self.rt_load,
-            "ripple" => &self.rt_ripple,
-            _ => &self.rt_life_h,
-        }
-        .trim()
-        .is_empty();
+        let filled = !self.rt_text(id).trim().is_empty();
         filled || self.rt_added.contains(&id) || (self.rt_defaults().contains(&id) && !self.rt_removed.contains(&id))
     }
 
@@ -160,8 +163,14 @@ impl PartForm {
         egui::Grid::new("part_ratings_grid").num_columns(5).show(ui, |ui| {
             for it in shown {
                 ui.label(i18n::tr(self.rt_label(it))).on_hover_text(i18n::tr(it.tip));
-                ui.add(egui::TextEdit::singleline(self.rt_field(it.id)).desired_width(80.0).min_size(egui::vec2(80.0, 0.0))).on_hover_text(i18n::tr(it.example));
-                ui.horizontal(|ui| match it.id {
+                let r = ui.add(egui::TextEdit::singleline(self.rt_field(it.id)).desired_width(80.0).min_size(egui::vec2(80.0, 0.0))).on_hover_text(i18n::tr(it.example));
+                let field = super::origin::Field::rating(it.id);
+                if r.changed() {
+                    self.by_hand(field);
+                }
+                ui.horizontal(|ui| {
+                    self.origin_mark(ui, field);
+                    match it.id {
                     "max_v" => self.pick_button(ui, datasheet_view::Target::MaxV, "PDFから選ぶ"),
                     "max_i" => self.pick_button(ui, datasheet_view::Target::MaxI, "PDFから選ぶ"),
                     "max_p" => self.pick_button(ui, datasheet_view::Target::MaxP, "PDFから選ぶ"),
@@ -174,6 +183,7 @@ impl PartForm {
                         ui.add(egui::TextEdit::singleline(&mut self.rt_life_t).desired_width(50.0).min_size(egui::vec2(50.0, 0.0))).on_hover_text(i18n::tr("その寿命が決められている温度。最高使用温度 (105 など)"));
                     }
                     _ => {}
+                    }
                 });
                 ui.label(egui::RichText::new(i18n::tr("点検")).small().weak()).on_hover_text(i18n::tr(it.used));
                 if ui.small_button("×").on_hover_text(i18n::tr("この行を消します (入れた値も消えます)。「＋ 項目を足す」で戻せます")).clicked() {

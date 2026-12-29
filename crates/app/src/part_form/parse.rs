@@ -358,7 +358,11 @@ impl PartForm {
         }
         // pins that only exist as extra pads (the shell, say) are not part of the package's row of pads
         let n = self.orig_pad_count(&pins).unwrap_or_else(|| pins.iter().filter(|p| !p.sim_only && !extra_pads.iter().any(|e| e.pin == p.number)).count());
+        let listed = if self.fp_preset.trim().is_empty() && self.pad_edit.is_none() && !(self.keep_package && self.orig.is_some()) { self.listed_package(&pins, n)? } else { None };
         let package = match self.pkg {
+            _ if listed.is_some() => listed.unwrap_or(PackageSpec::Explicit { pads: vec![], holes: vec![] }),
+            // (only its list of pads: not made here while something else gives the pads)
+            PkgKind::Grid => PackageSpec::Explicit { pads: vec![], holes: vec![] },
             PkgKind::Chip2 => PackageSpec::Chip2 { pitch: self.pitch, pad_len: self.len, pad_width: self.width },
             PkgKind::Dual => PackageSpec::Dual {
                 pins: n,

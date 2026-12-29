@@ -22,7 +22,7 @@ pub enum FormRequest {
     PrintPads,
 }
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, PartialEq, Debug, serde::Serialize, serde::Deserialize)]
 pub enum PkgKind {
     Chip2,
     Dual,
@@ -30,10 +30,12 @@ pub enum PkgKind {
     Row,
     /// Two rows of through-hole pins numbered across (2xN headers): `PackageSpec::DoubleRow`.
     Row2,
+    /// Balls in a grid (BGA): the pin table's numbers say which (`pkg_dims.rs`).
+    Grid,
 }
 
 /// The tabs of the form.
-#[derive(Clone, Copy, PartialEq, Debug)]
+#[derive(Clone, Copy, PartialEq, Debug, serde::Serialize, serde::Deserialize)]
 pub enum FormTab {
     Basic,
     Pins,
@@ -49,7 +51,7 @@ const FORM_TABS: &[(FormTab, &str, &str)] = &[
 ];
 
 /// What kind of part: the first question of the form.
-#[derive(Clone, Copy, PartialEq, Debug)]
+#[derive(Clone, Copy, PartialEq, Debug, serde::Serialize, serde::Deserialize)]
 pub enum PartType {
     Ic,
     Transistor,
@@ -70,7 +72,7 @@ const PART_TYPES: &[(PartType, &str, &str)] = &[
     (PartType::Connector, "コネクタ", "ピンヘッダ・端子台など、足が1列に並ぶ部品"),
 ];
 
-#[derive(Clone, Copy, PartialEq, Debug)]
+#[derive(Clone, Copy, PartialEq, Debug, serde::Serialize, serde::Deserialize)]
 pub enum SimChoice {
     None,
     Model,
@@ -78,7 +80,7 @@ pub enum SimChoice {
 }
 
 /// How the body outline was fitted to the pads, so it can follow when the pins or the pitch change.
-#[derive(Clone, Copy, PartialEq, Debug)]
+#[derive(Clone, Copy, PartialEq, Debug, serde::Serialize, serde::Deserialize)]
 pub enum BodyFit {
     /// Over the two rows of a dual IC.
     Dual,
@@ -141,6 +143,24 @@ pub struct PartForm {
     pub pad_d: f64,
     pub drill: f64,
     pub tht: bool,
+    /// Four unlike sides: the pins on the left (0 = all four alike) and between the centres of the top and bottom pads.
+    pub quad_side: usize,
+    pub span_y: f64,
+    /// A 2-row connector: flat pads (no holes), and numbered down one row and then the other.
+    pub row2_smd: bool,
+    pub row2_along: bool,
+    /// A BGA's columns and rows, and the columns and rows left out in the middle.
+    pub grid_cols: usize,
+    pub grid_rows: usize,
+    pub grid_gap: (usize, usize),
+    /// How the boxes give the distance of two rows of pads (`pkg_dims.rs`).
+    pub apart_by: pkg_dims::ApartBy,
+    /// The dimension whose box is pointed at or typed in: the picture shows it brighter.
+    dim_hot: Option<datasheet_view::Target>,
+    /// Where the values came from, each with the value it was noted for; the field 「未確認」 showed last (`origin.rs`).
+    pub(super) origins: Vec<(origin::Field, String, origin::Origin)>,
+    origin_at: Option<origin::Field>,
+    origin_scroll: bool,
     /// The exposed pad under an IC (QFN, ESOP, SOT-223 tab): its pin, width and length. The pin must be in the pin table.
     pub thermal_on: bool,
     pub thermal_pin: String,
@@ -328,8 +348,6 @@ pub struct PartForm {
     /// "ひな形から作る": the template picked (None = the one that fits the footprint) and the dimensions changed from its usual ones.
     pub sc_template: Option<pcb_core::shape_script::Template>,
     pub sc_dims: std::collections::BTreeMap<String, f64>,
-    /// Where the numbers that were clicked in the PDF came from (field, page, text).
-    pub sources: Vec<pdf_input::Source>,
     /// What the last click in the PDF did: (worked, message).
     pub pick_msg: Option<(bool, String)>,
     /// What 「表とグラフから全部読む」 read, a line a field: (field, read, line).
@@ -415,6 +433,18 @@ impl Default for PartForm {
             pitch: 1.27,
             row: 5.4,
             span: 8.4,
+            quad_side: 0,
+            span_y: 8.4,
+            row2_smd: false,
+            row2_along: false,
+            grid_cols: 8,
+            grid_rows: 8,
+            grid_gap: (0, 0),
+            apart_by: Default::default(),
+            dim_hot: None,
+            origins: vec![],
+            origin_at: None,
+            origin_scroll: false,
             len: 1.55,
             width: 0.6,
             pad_d: 1.7,
@@ -543,7 +573,6 @@ impl Default for PartForm {
             spice_message: None,
             trial_message: None,
             sheet: datasheet_view::SheetView::default(),
-            sources: vec![],
             pick_msg: None,
             graph_all: vec![],
             draft: None,
@@ -606,6 +635,9 @@ mod parse;
 mod chip;
 mod chip_land;
 mod sheet_record;
+mod origin;
+pub mod keep;
+mod pkg_dims;
 mod unit_model;
 mod vendor;
 mod diode;
@@ -644,6 +676,7 @@ impl PartForm {
     /// Draws the form. Returns a finished definition when the user presses save.
     pub fn ui(&mut self, ui: &mut egui::Ui, library: &[PartDef]) -> Option<PartDef> {
         self.follow_body();
+        self.dim_hot = None;
         let built = self.to_def();
         self.look_for_doubles(&built, library);
         self.sheet.take_dropped(ui.ctx());

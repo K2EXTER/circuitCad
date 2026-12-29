@@ -1,3 +1,5 @@
+use super::datasheet_view::Target;
+use super::origin::Field;
 use super::*;
 
 /// A template that makes the model (and, for some, the pins) from data sheet figures: the name on its button, what it
@@ -433,6 +435,18 @@ impl PartForm {
 
     /// The tab of the pins.
     pub(super) fn tab_pins(&mut self, ui: &mut egui::Ui) {
+        let before = self.pins_text.clone();
+        self.pins_tab_ui(ui);
+        if self.pins_text != before {
+            self.by_hand(Field::Pins);
+        }
+    }
+
+    fn pins_tab_ui(&mut self, ui: &mut egui::Ui) {
+            ui.horizontal(|ui| {
+                ui.label(egui::RichText::new(i18n::tr("ピン表")).strong());
+                self.origin_mark(ui, Field::Pins);
+            });
             if self.sheet.has_doc() {
                 if crate::widgets::primary_button_wide(ui, None, "PDFのピン表を囲んで取り込む・比べる").on_hover_text(i18n::tr("データシートの窓で、ピン表をドラッグで囲みます。番号と名前を読み取り、確認してからこのピン表に入れます (置き換え・あとに足す)。「比べるだけ」を選ぶと、ピン表は変えずに、食い違いを探します")).clicked() {
                     self.pick_msg = None;
@@ -516,6 +530,7 @@ impl PartForm {
                         (PkgKind::Quad, "足が四方に並ぶ IC (QFP、QFN など)"),
                         (PkgKind::Row, "足が1列に並ぶ部品 (ピンヘッダ、コネクタなど)。ランドパターンが無いリード付き部品は、外形寸法から決める欄も出ます"),
                         (PkgKind::Row2, "足が2列に並ぶヘッダ・ボックスヘッダ (2×N)。番号は 1 2 / 3 4 / … と列をまたぎます (IC の DIP は反時計回りなので「デュアル」で作ります)"),
+                        (PkgKind::Grid, "裏一面に球が格子に並ぶ IC (BGA・WLCSP)。番号は A1・B2 のように、行の文字と列の数字です"),
                     ] {
                         if ui.selectable_label(self.fp_preset.is_empty() && self.pkg == k, i18n::tr(pkg_label(k))).on_hover_text(i18n::tr(tip)).clicked() {
                             self.set_pkg(k);
@@ -543,14 +558,16 @@ impl PartForm {
                     self.thru_ui(ui);
                 }
             });
-            if matches!(self.pkg, PkgKind::Dual | PkgKind::Quad) {
+            if self.takes_thermal() {
                 ui.checkbox(&mut self.thermal_on, i18n::tr("放熱パッド (ICの裏の大きなパッド) を付ける")).on_hover_text(i18n::tr("QFN・ESOP・SOT-223 などの、裏や中央にある大きなパッド。ここで大きさとピン番号を入れると、パッケージの中心に置きます。ピン表にもそのピンの行を足してください (例: 9 GND)。発注前チェックで、サーマルビアが足りないと注意します"));
                 if self.thermal_on {
                     ui.horizontal_wrapped(|ui| {
                         ui.label(i18n::tr("ピン番号"));
                         ui.add(egui::TextEdit::singleline(&mut self.thermal_pin).desired_width(40.0).min_size(egui::vec2(40.0, 0.0)).hint_text("9")).on_hover_text(i18n::tr("放熱パッドのピン番号。ピン表にある番号にします (GND につなぐことが多い)"));
-                        ui.add(egui::DragValue::new(&mut self.thermal_w).speed(0.01).range(0.1..=50.0).prefix(i18n::tr("幅 ")).suffix(" mm")).on_hover_text(i18n::tr("データシートの推奨ランドパターンの、放熱パッドの幅"));
-                        ui.add(egui::DragValue::new(&mut self.thermal_h).speed(0.01).range(0.1..=50.0).prefix(i18n::tr("長さ ")).suffix(" mm")).on_hover_text(i18n::tr("データシートの推奨ランドパターンの、放熱パッドの長さ"));
+                        for (t, label, tip) in [(Target::ThermalW, "幅", "データシートの推奨ランドパターンの、放熱パッドの幅"), (Target::ThermalH, "長さ", "データシートの推奨ランドパターンの、放熱パッドの長さ")] {
+                            ui.label(i18n::tr(label));
+                            self.dim_box(ui, t, 0.1, tip);
+                        }
                     });
                 }
             }
@@ -581,47 +598,14 @@ impl PartForm {
         });
     }
 
-    /// The dimensions of the chosen package kind, two to a row: a label and its box.
-    fn pad_dimensions(&mut self, ui: &mut egui::Ui) {
-        let mut rows: Vec<(&str, &mut f64)> = vec![("ピッチ", &mut self.pitch)];
-        match self.pkg {
-            PkgKind::Chip2 => rows.extend([("パッド長", &mut self.len), ("パッド幅", &mut self.width)]),
-            PkgKind::Dual => {
-                rows.extend([("列間隔", &mut self.row), ("パッド長", &mut self.len), ("パッド幅", &mut self.width)]);
-                if self.tht {
-                    rows.push(("穴径", &mut self.drill));
-                }
-            }
-            PkgKind::Quad => rows.extend([("対向パッド間隔", &mut self.span), ("パッド長", &mut self.len), ("パッド幅", &mut self.width)]),
-            PkgKind::Row => rows.extend([("パッド径", &mut self.pad_d), ("穴径", &mut self.drill)]),
-            PkgKind::Row2 => rows.extend([("列間隔", &mut self.row), ("パッド径", &mut self.pad_d), ("穴径", &mut self.drill)]),
-        }
-        egui::Grid::new("pad_dims").num_columns(4).spacing([8.0, 4.0]).show(ui, |ui| {
-            let n = rows.len();
-            for (i, (label, v)) in rows.into_iter().enumerate() {
-                ui.label(i18n::tr(label));
-                ui.add(egui::DragValue::new(v).speed(0.01).range(0.0..=100.0).suffix(" mm")).on_hover_text(i18n::tr(pkg_tip(label)));
-                if i % 2 == 1 || i + 1 == n {
-                    ui.end_row();
-                }
-            }
-        });
-        if self.pkg == PkgKind::Dual {
-            ui.checkbox(&mut self.tht, i18n::tr("スルーホール(DIP)")).on_hover_text(i18n::tr("足を基板の穴に通す形 (DIP) にします。オフなら面実装 (表面にはんだ付け)"));
-        }
-    }
-
     /// 2. 本体: the height from the side view and the outline of the top view, with the orientation mark.
     fn body_section(&mut self, ui: &mut egui::Ui) {
         ui.group(|ui| {
             ui.set_width(ui.available_width());
             ui.label(egui::RichText::new(i18n::tr("本体 (シルクの外形と高さ)")).strong()).on_hover_text(i18n::tr("外形は、基板のシルク (白い線) になります。高さはシルクには出ず、3D表示とケースに入るかの確認に使います"));
             ui.horizontal_wrapped(|ui| {
-                // 0 means "not given": say so instead of a height of 0.00 mm, which read like a value
-                let unset = self.height == 0.0;
-                let dv = egui::DragValue::new(&mut self.height).speed(0.01).range(0.0..=100.0).prefix(i18n::tr("高さ "));
-                let dv = if unset { dv.custom_formatter(|_, _| i18n::tr("未入力").to_string()) } else { dv.suffix(" mm") };
-                ui.add(dv).on_hover_text(i18n::tr("データシートの側面図の、基板からの本体の高さ。0 のままなら、3D表示は名前から推測します。ケースに入るかの確認と、3D表示の本体の高さに使います"));
+                ui.label(i18n::tr("高さ"));
+                self.dim_box(ui, Target::Height, 0.0, "データシートの側面図の、基板からの本体の高さ。0 のままなら、3D表示は名前から推測します。ケースに入るかの確認と、3D表示の本体の高さに使います");
                 ui.small(i18n::tr("データシートの側面図から"));
             });
             ui.checkbox(&mut self.body_on, i18n::tr("シルクに本体の外形 (上面図の幅×長さ) を描く")).on_hover_text(i18n::tr("データシートの外形寸法 (3面図の上面図) の、部品の本体の大きさを入れます。基板のシルク (白い線) に本体の輪郭が出て、向きの印 (1番ピンの点・カソードの棒・＋) も付きます。パッドに重なる所は自動で避けます。3D表示でも、この幅×長さ×上の高さの本体になります"));
@@ -636,13 +620,16 @@ impl PartForm {
                     self.body_circle = true;
                 }
                 ui.horizontal_wrapped(|ui| {
+                    let label = if self.body_circle { "直径" } else { "幅" };
+                    ui.label(i18n::tr(label));
+                    self.dim_box(ui, Target::BodyW, 0.1, body_tip(label));
+                    if !self.body_circle {
+                        ui.label(i18n::tr("長さ"));
+                        self.dim_box(ui, Target::BodyH, 0.1, body_tip("長さ"));
+                    }
                     let dv = |ui: &mut egui::Ui, label: &str, v: &mut f64, lo: f64| {
                         ui.add(egui::DragValue::new(v).speed(0.01).range(lo..=100.0).prefix(format!("{} ", i18n::tr(label))).suffix(" mm")).on_hover_text(i18n::tr(body_tip(label)));
                     };
-                    dv(ui, if self.body_circle { "直径" } else { "幅" }, &mut self.body_w, 0.1);
-                    if !self.body_circle {
-                        dv(ui, "長さ", &mut self.body_h, 0.1);
-                    }
                     dv(ui, "中心X", &mut self.body_x, -100.0);
                     dv(ui, "中心Y", &mut self.body_y, -100.0);
                 });
@@ -673,6 +660,11 @@ impl PartForm {
 }
 
 
+/// The id of an easy-make box as the table has it.
+pub(super) fn template_id(id: &str) -> Option<&'static str> {
+    TEMPLATES.iter().map(|t| t.id).find(|t| *t == id)
+}
+
 /// Hover text of a package dimension box of the part form (data sheet "recommended land pattern").
 pub(super) fn pkg_tip(label: &str) -> &'static str {
     match label {
@@ -680,7 +672,10 @@ pub(super) fn pkg_tip(label: &str) -> &'static str {
         "パッド長" => "はんだ付けする銅の四角 (パッド) の長さ。データシートの推奨ランドパターンの値",
         "パッド幅" => "パッドの幅。足の幅より少し広くします",
         "列間隔" => "向かい合う足の列の中心どうしの間隔 (mm)。DIP の 0.3 インチ幅なら 7.62、2列のピンヘッダなら 2.54",
-        "対向パッド間隔" => "向かい合うパッドの外側から外側まで (または中心から中心まで) の距離。データシートの推奨寸法を見ます",
+        "対向パッド間隔" => "向かい合う辺のパッドの間隔 (mm)。どこからどこまでかは「間隔の測り方」で選びます (はじめは中心から中心まで)",
+        "左右のパッドの間隔" => "左の辺のパッドと右の辺のパッドの間隔 (mm)。どこからどこまでかは「間隔の測り方」で選びます",
+        "上下のパッドの間隔" => "上の辺のパッドと下の辺のパッドの間隔 (mm)。どこからどこまでかは「間隔の測り方」で選びます",
+        "パッドの間隔" => "2 つのパッドの間隔 (mm)。どこからどこまでかは「間隔の測り方」で選びます (はじめは中心から中心まで)",
         "パッド径" => "パッド (丸い銅) の直径",
         "穴径" => "スルーホールの穴の直径。足の太さ + 0.2〜0.3mm",
         _ => "データシートの推奨ランドパターンの寸法 (mm)",
@@ -734,6 +729,7 @@ fn pkg_label(k: PkgKind) -> &'static str {
         PkgKind::Quad => "クアッド (QFP)",
         PkgKind::Row => "1列 (ヘッダ)",
         PkgKind::Row2 => "2列 (ヘッダ 2×N)",
+        PkgKind::Grid => "格子 (BGA)",
     }
 }
 

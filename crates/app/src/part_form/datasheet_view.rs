@@ -26,6 +26,8 @@ pub enum Target {
     PadLen,
     PadWidth,
     Span,
+    /// Between the pads of the top and the bottom side, when they are not as far apart as the left and the right ones.
+    SpanY,
     PadDia,
     Drill,
     BodyW,
@@ -39,13 +41,14 @@ pub enum Target {
 }
 
 impl Target {
-    pub const ALL: [Target; 16] = [
+    pub const ALL: [Target; 17] = [
         Target::Name,
         Target::Pitch,
         Target::Row,
         Target::PadLen,
         Target::PadWidth,
         Target::Span,
+        Target::SpanY,
         Target::PadDia,
         Target::Drill,
         Target::BodyW,
@@ -70,6 +73,7 @@ impl Target {
             Target::PadLen => "パッド長",
             Target::PadWidth => "パッド幅",
             Target::Span => "対向パッド間隔",
+            Target::SpanY => "上下のパッドの間隔",
             Target::PadDia => "パッド径",
             Target::Drill => "穴径",
             Target::BodyW => "本体の幅",
@@ -267,6 +271,16 @@ impl SheetView {
                 self.msg = format!("{}: {e}", path.display());
             }
         }
+    }
+
+    /// Closes the window; the data sheet stays open for the form.
+    pub fn shut(&mut self) {
+        self.open = false;
+    }
+
+    /// The file of the open data sheet.
+    pub fn path(&self) -> Option<&Path> {
+        self.doc.as_ref().map(|d| d.path.as_path())
     }
 
     pub fn has_doc(&self) -> bool {

@@ -4,7 +4,7 @@
 use crate::PinDef;
 use sch_core::PinSide;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum Topology {
     /// The charge current is passed straight from VIN to BAT (TP4056, MCP73831).
     Linear,
@@ -12,7 +12,7 @@ pub enum Topology {
     Buck,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum CurrentSetting {
     /// The datasheet gives one current (no pin to set it).
     Fixed,
@@ -20,7 +20,7 @@ pub enum CurrentSetting {
     Resistor,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct ChargerTemplate {
     pub topology: Topology,
     /// Number of cells in series; the float voltage is `cells * cell_voltage`.

@@ -3,8 +3,7 @@
 use super::datasheet_view::{Picked, Target};
 use super::*;
 
-/// Where a value came from: the field, the page (from 0) and the text that was clicked.
-pub type Source = (Target, usize, String);
+use super::origin::{Field, Origin};
 
 impl PartForm {
     /// Takes what was clicked in the data sheet window, if anything, and puts it in its field.
@@ -27,6 +26,7 @@ impl PartForm {
             PinMode::CheckOnly => (true, format!("ピン表は変えずに、p.{} の表 ({read} 本) と比べます。結果は「③ ピン」に出ます", imp.page + 1)),
             mode => {
                 self.pins_text = super::pin_import::merged(&self.pins_text, &imp.lines, mode == PinMode::Append);
+                self.set_origin(Field::Pins, Origin::Pdf(imp.page, String::new()));
                 let n = self.pins_text.lines().filter(|l| !l.trim().is_empty()).count();
                 let how = if mode == PinMode::Append { "あとに足しました" } else { "入れました" };
                 (true, format!("ピン表に p.{} の {read} 本のピンを{how} (合計 {n} 本)。向き (left/right) は「③ ピン」で書き足せます", imp.page + 1))
@@ -369,25 +369,12 @@ impl PartForm {
         };
         let x = c.value;
         match p.target {
-            Target::Pitch => self.pitch = x,
-            Target::Row => self.row = x,
-            Target::PadLen => self.len = x,
-            Target::PadWidth => self.width = x,
-            Target::Span => self.span = x,
-            Target::PadDia => self.pad_d = x,
-            Target::Drill => self.drill = x,
-            Target::BodyW => self.body_w = x,
-            Target::BodyH => self.body_h = x,
-            Target::Height => self.height = x,
             Target::MaxV => self.rt_v = number_text(x),
             Target::MaxI => self.rt_i = number_text(x),
             Target::MaxP => self.rt_p = number_text(x),
-            Target::ThermalW => self.thermal_w = x,
-            Target::ThermalH => self.thermal_h = x,
-            Target::Name => {}
+            t => self.put_field(t, x),
         }
-        self.sources.retain(|s| s.0 != p.target);
-        self.sources.push((p.target, p.page, p.text.clone()));
+        self.set_origin(Field::Of(p.target), Origin::Pdf(p.page, p.text.clone()));
         let unit = match q {
             datasheet::Quantity::Length => "mm",
             datasheet::Quantity::Voltage => "V",
@@ -404,7 +391,10 @@ impl PartForm {
         if !self.sheet.has_doc() {
             return;
         }
-        let from = self.sources.iter().find(|s| s.0 == target).map(|s| (s.1, s.2.clone()));
+        let from = match self.origin_of(Field::Of(target)) {
+            Some(Origin::Pdf(page, word)) if !word.is_empty() => Some((*page, word.clone())),
+            _ => None,
+        };
         let label = match &from {
             Some((page, _)) => format!("{text} ✓p.{}", page + 1),
             None => text.to_string(),
@@ -479,7 +469,7 @@ mod tests {
         let mut f = PartForm::default();
         pick(&mut f, Target::Pitch, "0.65", Some("mm"));
         assert_eq!(f.pitch, 0.65);
-        assert_eq!(f.sources, [(Target::Pitch, 4, "0.65".to_string())]);
+        assert_eq!(f.origin_of(Field::Of(Target::Pitch)), Some(&Origin::Pdf(4, "0.65".into())));
         assert!(f.pick_msg.as_ref().is_some_and(|(ok, m)| *ok && m.contains("p.5")));
         // inches written after the number
         pick(&mut f, Target::Row, ".300", Some("in"));
@@ -491,7 +481,7 @@ mod tests {
         assert!(f.pick_msg.as_ref().unwrap().1.contains("単位が書かれていない"));
         // the same field again replaces its source
         pick(&mut f, Target::Pitch, "1.27", None);
-        assert_eq!(f.sources.iter().filter(|s| s.0 == Target::Pitch).count(), 1);
+        assert_eq!(f.origins.iter().filter(|o| o.0 == Field::Of(Target::Pitch)).count(), 1);
         assert_eq!(f.pitch, 1.27);
     }
 
@@ -505,7 +495,7 @@ mod tests {
         pick(&mut f, Target::Pitch, "30V", None);
         assert_eq!(f.pitch, before);
         assert!(f.pick_msg.as_ref().unwrap().1.contains("長さ"));
-        assert!(f.sources.is_empty());
+        assert!(f.origins.is_empty());
     }
 
     #[test]

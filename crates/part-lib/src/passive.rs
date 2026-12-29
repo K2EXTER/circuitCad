@@ -6,7 +6,7 @@ use crate::PinDef;
 use sch_core::PinSide;
 use std::f64::consts::PI;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum PassiveKind {
     Capacitor,
     Resistor,

@@ -20,6 +20,7 @@ pcb-core = { version = "0.1.0", path = "../pcb-core" }
 rfd = "0.17.2"
 sch-core = { version = "0.1.0", path = "../sch-core" }
 image = { version = "0.25", default-features = false, features = ["png"] }
+serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 sim-core = { version = "0.1.0", path = "../sim-core" }
 avr-sim = { version = "0.1.0", path = "../avr-sim" }

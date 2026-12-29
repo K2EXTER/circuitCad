@@ -22,6 +22,17 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     if let Some(t) = a.val("--form-tab") {
         app.sch.set_form_tab(t);
     }
+    // --form-drafts DIR: the parts half made are kept in DIR (a picture's launch keeps none); --form-resume ID: that one is opened
+    if let Some(d) = a.val("--form-drafts") {
+        app.sch.part_drafts.use_dir(d.into());
+        if let Some(id) = a.val("--form-resume") {
+            app.sch.resume_form(id);
+        }
+    }
+    // --form-pkg bga|quad|rect|dual|row2|smd2|chip: the package kind of the package tab (made from its numbers)
+    if let Some(t) = a.val("--form-pkg") {
+        app.sch.set_form_pkg(t);
+    }
     if let Some(t) = a.val("--form-template") {
         app.sch.set_form_template(t);
     }

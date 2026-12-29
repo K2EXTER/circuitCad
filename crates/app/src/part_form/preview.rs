@@ -15,7 +15,8 @@ impl PartForm {
         symbol_preview(ui, def);
         crate::widgets::section_heading(ui, "部品の形 (実寸比)");
         if let Ok(fp) = def.footprint() {
-            footprint_preview(ui, &fp);
+            let dims = if self.tab == FormTab::Package { self.dims_on(&fp) } else { vec![] };
+            footprint_preview_with(ui, &fp, &dims, self.dim_hot);
             if let Some(h) = fp.height {
                 ui.small(i18n::trf!("本体の高さ {h:.2} mm"));
             }
@@ -54,6 +55,7 @@ impl PartForm {
                 }
                 ui.add_space(crate::theme::SPACE_S);
             }
+            self.unchecked_button(ui);
             let def = match built {
                 Ok(d) => d,
                 Err(_) => {
@@ -144,6 +146,11 @@ pub(crate) fn symbol_preview(ui: &mut egui::Ui, def: &PartDef) {
 }
 
 pub(crate) fn footprint_preview(ui: &mut egui::Ui, fp: &pcb_core::footprints::Footprint) {
+    footprint_preview_with(ui, fp, &[], None);
+}
+
+/// The same with the form's dimensions round the part (`pkg_dims.rs`); `hot` is the one whose box is pointed at.
+fn footprint_preview_with(ui: &mut egui::Ui, fp: &pcb_core::footprints::Footprint, dims: &[super::pkg_dims::Dim], hot: Option<datasheet_view::Target>) {
     // room round the part for the dimensions of the pad under the pointer (above, to the right, the pitch below)
     let (resp, painter) = ui.allocate_painter(Vec2::new(ui.available_width().min(420.0), 230.0), Sense::hover());
     let r = resp.rect;
@@ -216,6 +223,8 @@ pub(crate) fn footprint_preview(ui: &mut egui::Ui, fp: &pcb_core::footprints::Fo
         let painter = painter.with_clip_rect(r);
         pitch_dim(&painter, fp, k, &to);
         crate::board_editor::pad_dims::draw(&painter, ctr, scale, &p.shape, p.drill, &toward);
+    } else if !dims.is_empty() {
+        super::pkg_dims::draw_dims(&painter.with_clip_rect(r), dims, hot, Rect::from_two_pos(to(x0, y0), to(x1, y1)), &to);
     } else if !fp.pads.is_empty() {
         painter.text(r.left_bottom() + Vec2::new(6.0, -4.0), Align2::LEFT_BOTTOM, i18n::tr("パッドにカーソルを合わせると寸法"), FontId::proportional(11.0), Color32::from_gray(140));
     }

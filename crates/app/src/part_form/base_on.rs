@@ -38,6 +38,7 @@ impl PartForm {
         }
         let mut f = PartForm::from_def(&def);
         f.name.clear();
+        f.all_origins(super::origin::Origin::Guess(format!("元にした部品 {from} の値の写し")));
         f.copy_of = Some(from);
         f
     }

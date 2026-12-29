@@ -22,6 +22,41 @@ impl SchEditor {
         }
     }
 
+    /// Opens a part form; one that is open already is kept as a draft first.
+    pub(super) fn open_form(&mut self, form: PartForm) {
+        self.put_form_away();
+        self.form = Some(form);
+    }
+
+    /// Closes the part form, keeping what is in it (also when the program closes).
+    pub fn put_form_away(&mut self) {
+        if let Some(f) = self.form.take()
+            && let Some(name) = self.part_drafts.put_away(&f)
+        {
+            let name = if name.is_empty() { i18n::tr("名前なし").to_string() } else { name };
+            self.status = i18n::trf!("作りかけの部品 ({name}) を残しました。「部品を作る…」の下の「作りかけの部品」から続きを開けます");
+        }
+        if let Some(e) = &self.part_drafts.error {
+            self.status = i18n::trf!("作りかけの部品を残せませんでした: {e}");
+        }
+    }
+
+    /// Opens a part half made (`part_form/keep.rs`).
+    pub fn resume_form(&mut self, id: &str) {
+        self.put_form_away();
+        match self.part_drafts.resume(id) {
+            Ok(f) => self.form = Some(f),
+            Err(e) => self.status = i18n::trf!("作りかけの部品を開けませんでした: {e}"),
+        }
+    }
+
+    /// `--form-pkg KIND`: the form's package kind, for a screenshot.
+    pub fn set_form_pkg(&mut self, kind: &str) {
+        if let Some(f) = self.form.as_mut() {
+            f.example_package(kind);
+        }
+    }
+
     /// Opens the new-part form (for scripts and screenshots).
     /// Switches the open new-part form to a tab (`--form-tab <name>`).
     pub fn set_form_tab(&mut self, name: &str) {
@@ -62,14 +97,14 @@ impl SchEditor {
     /// Opens a library part in the part form (`--edit-part <name>`, as its 編集 button does).
     pub fn edit_part_in_form(&mut self, name: &str) {
         if let Some(d) = self.library.iter().find(|d| d.name.eq_ignore_ascii_case(name)).cloned() {
-            self.form = Some(crate::part_form::PartForm::from_def(&d));
+            self.open_form(crate::part_form::PartForm::from_def(&d));
         }
     }
 
     /// A new part from a library part in the part form (`--base-part <name>`, as its 「元にして作る…」 button does).
     pub fn base_part_in_form(&mut self, name: &str) {
         if let Some(d) = self.library.iter().find(|d| d.name.eq_ignore_ascii_case(name)).cloned() {
-            self.form = Some(crate::part_form::PartForm::based_on(&d));
+            self.open_form(crate::part_form::PartForm::based_on(&d));
         }
     }
 
@@ -385,7 +420,7 @@ impl SchEditor {
 
     /// Opens the new-part form already set to a kind of part (`--new-part <kind>`).
     pub fn open_part_form_for(&mut self, kind: &str) {
-        self.form = Some(PartForm::for_type(kind));
+        self.open_form(PartForm::for_type(kind));
         self.panel_tab = PanelTab::Draw;
     }
 

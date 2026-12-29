@@ -178,6 +178,8 @@ pub struct SchEditor {
     /// The value typed in the library card when the chosen part belongs to a series (`part_lib::series`): "4.7k".
     series_value: String,
     form: Option<PartForm>,
+    /// The parts half made in the form, kept in files (`part_form/keep.rs`).
+    pub part_drafts: crate::part_form::keep::Keeper,
     /// The "import from KiCad" window (symbol list and optional footprint).
     kicad: Option<kicad_import::KicadImport>,
     dc: Option<DcView>,
@@ -815,6 +817,7 @@ impl Default for SchEditor {
             place_lib: None,
             series_value: String::new(),
             form: None,
+            part_drafts: Default::default(),
             kicad: None,
             dc: None,
             show_i: true,

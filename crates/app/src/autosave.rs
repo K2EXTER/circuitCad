@@ -26,7 +26,7 @@ pub(super) struct Found {
     pub saved_at: u64,
 }
 
-fn now_secs() -> u64 {
+pub(crate) fn now_secs() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
@@ -77,14 +77,19 @@ pub(super) fn find(dir: &Path) -> Option<Found> {
 impl Found {
     /// "3 分前" and the like, for the question.
     pub fn age_text(&self) -> String {
-        let secs = now_secs().saturating_sub(self.saved_at);
-        match self.saved_at {
-            0 => "前回".into(),
-            _ if secs < 90 => "1 分以内".into(),
-            _ if secs < 3600 => format!("{} 分前", secs / 60),
-            _ if secs < 86400 => format!("{} 時間前", secs / 3600),
-            _ => format!("{} 日前", secs / 86400),
-        }
+        age_text(self.saved_at)
+    }
+}
+
+/// How long ago `saved_at` (seconds since 1970, 0 = not known) was, in words.
+pub(crate) fn age_text(saved_at: u64) -> String {
+    let secs = now_secs().saturating_sub(saved_at);
+    match saved_at {
+        0 => "前回".into(),
+        _ if secs < 90 => "1 分以内".into(),
+        _ if secs < 3600 => format!("{} 分前", secs / 60),
+        _ if secs < 86400 => format!("{} 時間前", secs / 3600),
+        _ => format!("{} 日前", secs / 86400),
     }
 }
 

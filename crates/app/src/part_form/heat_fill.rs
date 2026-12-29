@@ -7,6 +7,7 @@
 
 use super::PartForm;
 use super::graph_reader::short;
+use super::origin::{Field, Origin};
 use datasheet::thermal::{ThermalRow, To, on_large_copper};
 
 /// What was taken from the rows, and a line for each figure (read or why not).
@@ -96,14 +97,19 @@ impl PartForm {
             rows.extend(self.sheet.derating_curves());
         }
         let h = heat_from_rows(&rows, self.package_family().as_deref());
+        let page = |to: To, v: Option<f64>| rows.iter().filter(|r| r.to == to).find(|r| v.is_none_or(|v| (r.k_per_w - v).abs() < 1e-9)).or_else(|| rows.iter().find(|r| r.to == to)).map_or(0, |r| r.page);
+        let (ja_page, jc_page, fall_page) = (page(To::Ambient, h.ja), page(To::Case, h.jc), rows.iter().find(|r| r.from_derating && r.derate_from.is_some()).map_or(0, |r| r.page));
         if let Some(v) = h.ja {
             self.rt_ja = short(v);
+            self.set_origin(Field::Rating("theta_ja"), Origin::Pdf(ja_page, String::new()));
         }
         if let Some(v) = h.jc {
             self.rt_jc = short(v);
+            self.set_origin(Field::Rating("theta_jc"), Origin::Pdf(jc_page, String::new()));
         }
         if let Some(t) = h.derate_from {
             self.rt_derate = short(t);
+            self.set_origin(Field::Rating("derate"), Origin::Pdf(fall_page, String::new()));
         }
         add_rows(&mut self.rt_rows, &h.rows);
         self.rt_heat_msg = h.lines;

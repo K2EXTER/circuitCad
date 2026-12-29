@@ -109,18 +109,27 @@ impl PartForm {
         }
     }
 
-    /// The package fields that have a value from the data sheet's drawings, for the kind of package chosen.
-    pub(super) fn package_targets(&self) -> Vec<Target> {
+    /// The dimensions of the pads of the chosen package kind.
+    pub(super) fn pad_targets(&self) -> Vec<Target> {
         use Target as T;
-        let mut targets = match self.pkg {
+        match self.pkg {
             PkgKind::Chip2 => vec![T::Pitch, T::PadLen, T::PadWidth],
             PkgKind::Dual if self.tht => vec![T::Pitch, T::Row, T::PadLen, T::PadWidth, T::Drill],
             PkgKind::Dual => vec![T::Pitch, T::Row, T::PadLen, T::PadWidth],
+            PkgKind::Quad if self.quad_side > 0 => vec![T::Pitch, T::Span, T::SpanY, T::PadLen, T::PadWidth],
             PkgKind::Quad => vec![T::Pitch, T::Span, T::PadLen, T::PadWidth],
             PkgKind::Row => vec![T::Pitch, T::PadDia, T::Drill],
+            PkgKind::Row2 if self.row2_smd => vec![T::Pitch, T::Row, T::PadLen, T::PadWidth],
             PkgKind::Row2 => vec![T::Pitch, T::Row, T::PadDia, T::Drill],
-        };
-        if matches!(self.pkg, PkgKind::Dual | PkgKind::Quad) && self.thermal_on {
+            PkgKind::Grid => vec![T::Pitch, T::PadDia],
+        }
+    }
+
+    /// The package fields that have a value from the data sheet's drawings, for the kind of package chosen.
+    pub(super) fn package_targets(&self) -> Vec<Target> {
+        use Target as T;
+        let mut targets = self.pad_targets();
+        if self.takes_thermal() && self.thermal_on {
             targets.extend([T::ThermalW, T::ThermalH]);
         }
         targets.push(T::Height);
@@ -131,25 +140,6 @@ impl PartForm {
             }
         }
         targets
-    }
-
-    /// The value in the field of a package target (mm).
-    fn field_value(&self, t: Target) -> f64 {
-        match t {
-            Target::Pitch => self.pitch,
-            Target::Row => self.row,
-            Target::PadLen => self.len,
-            Target::PadWidth => self.width,
-            Target::Span => self.span,
-            Target::PadDia => self.pad_d,
-            Target::Drill => self.drill,
-            Target::BodyW => self.body_w,
-            Target::BodyH => self.body_h,
-            Target::Height => self.height,
-            Target::ThermalW => self.thermal_w,
-            Target::ThermalH => self.thermal_h,
-            _ => 0.0,
-        }
     }
 
     /// For each dimension typed in: (field, value, where it was found: the page and the text of the number). None where

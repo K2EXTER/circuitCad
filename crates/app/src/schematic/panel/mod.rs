@@ -432,14 +432,27 @@ impl SchEditor {
                     Ok(p) => {
                         self.reload_library();
                         self.status = format!("ライブラリに保存しました: {}", p.display());
+                        self.part_drafts.saved(&def.name);
                     }
                     Err(e) => {
                         self.status = format!("保存失敗: {e}");
                         self.form = Some(form);
                     }
                 },
-                None if open => self.form = Some(form),
-                None => {}
+                None if open => {
+                    self.part_drafts.tick(&form, false);
+                    // (a change typed just before the hand rests is written too: a frame comes without an event)
+                    ui.ctx().request_repaint_after(std::time::Duration::from_secs(3));
+                    self.form = Some(form);
+                }
+                None => {
+                    let status = std::mem::take(&mut self.status);
+                    self.form = Some(form);
+                    self.put_form_away();
+                    if self.status.is_empty() {
+                        self.status = status;
+                    }
+                }
             }
         }
         self.kicad_window(ui.ctx());

@@ -466,6 +466,7 @@ impl App {
         if ui.ctx().input(|i| i.viewport().close_requested()) && (self.closing_ok || !self.dirty()) {
             autosave::clear(&autosave::default_dir());
             self.remember_session();
+            self.sch.put_form_away();
         }
         self.follow_project();
         self.update_window_title(ui.ctx());
@@ -1254,6 +1255,9 @@ fn main() -> eframe::Result {
             // a launch that only takes a picture or opens the catalog leaves the user's last session alone
             let automated = args.iter().any(|a| a == "--screenshot" || a == "--catalog" || a == "--ui-svg");
             app.keep_session = !automated;
+            if !automated && !args.iter().any(|a| a == "--form-drafts") {
+                app.sch.part_drafts.use_dir(autosave::default_dir().with_file_name("part-drafts"));
+            }
             let mut reopened = false;
             if !opens_something {
                 app.look_for_recovery();

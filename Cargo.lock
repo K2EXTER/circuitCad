@@ -232,6 +232,7 @@ dependencies = [
  "pcb-core",
  "rfd",
  "sch-core",
+ "serde",
  "serde_json",
  "sim-core",
  "ttf-parser",

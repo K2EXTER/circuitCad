@@ -407,11 +407,11 @@ impl SchEditor {
             }
             if let Some(d) = edit_part {
                 self.status = format!("{} を編集します。保存すると書き換わります", d.name);
-                self.form = Some(PartForm::from_def(&d));
+                self.open_form(PartForm::from_def(&d));
             }
             if let Some(d) = base_part {
                 self.status = i18n::trf!("{} を元に、新しい部品を作ります", d.name);
-                self.form = Some(PartForm::based_on(&d));
+                self.open_form(PartForm::based_on(&d));
             }
             // the library folder in one row: read it again, or open it (where the parts are saved; the path is in the hover)
             let folder = self.lib.dir.display().to_string();
@@ -439,7 +439,7 @@ impl SchEditor {
         let bar = crate::widgets::segment_row(ui, &[("部品を作る…", None), ("選択を保存…", (!has).then_some("先に回路図で部品を選んでください")), ("スニペット…", None)]);
         let make = self.lit(bar[0].clone(), "＋ 部品を作る…").on_hover_text(i18n::tr("ライブラリにない部品を、データシートを見ながら自分で作って追加します (記号・部品の形・シミュレーションモデル・定格)。JSON や KiCad のファイルからの追加も、開いた窓の「読み込む…」からできます"));
         if make.clicked() {
-            self.form = Some(PartForm::default());
+            self.open_form(PartForm::default());
         }
         if bar[1].clone().on_hover_text(i18n::tr("選んだ部品・線・ラベルをファイル (スニペット) に保存します。電源回路やLED点灯回路など、よく使う部分を別の回路でも使えます")).clicked() {
             self.save_snippet_dialog();
@@ -447,6 +447,7 @@ impl SchEditor {
         if bar[2].clone().on_hover_text(i18n::tr("保存したスニペットを選んで、いまの回路の空いた所に置きます。部品番号は新しくなります。置いたあと、ドラッグで動かせます")).clicked() {
             self.load_snippet_dialog();
         }
+        self.drafts_ui(ui);
         if let Some(end) = list_end {
             let used = ui.cursor().top() - end;
             ui.data_mut(|d| d.insert_temp(below_id, used));
@@ -907,6 +908,66 @@ fn palette_cell(ui: &mut egui::Ui, width: f32, kind: Kind, text: &str, selected:
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
+impl SchEditor {
+    /// The parts half made and the ones saved last, under the part buttons (nothing while there are none).
+    fn drafts_ui(&mut self, ui: &mut egui::Ui) {
+        let k = &self.part_drafts;
+        // a part deleted or renamed since is not offered
+        let recent: Vec<String> = k.recent.iter().filter(|n| self.library.iter().any(|d| d.name == **n)).cloned().collect();
+        if k.drafts.is_empty() && recent.is_empty() {
+            return;
+        }
+        let label = if k.drafts.is_empty() { i18n::tr("最近作った部品…").to_string() } else { i18n::trf!("作りかけの部品 ({})…", k.drafts.len()) };
+        let (drafts, asked) = (k.drafts.clone(), k.asked.clone());
+        let (mut open, mut remove, mut edit) = (None, None, None);
+        // (stays open on a click inside: × asks once more in its place)
+        let stay = egui::containers::menu::MenuConfig::new().close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);
+        egui::containers::menu::MenuButton::new(label).config(stay).ui(ui, |ui| {
+            egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+                if !drafts.is_empty() {
+                    ui.label(egui::RichText::new(i18n::tr("作りかけ")).small().weak());
+                }
+                for d in &drafts {
+                    ui.horizontal(|ui| {
+                        let sure = asked.as_deref() == Some(d.id.as_str());
+                        if ui.small_button(if sure { i18n::tr("消す") } else { "×" }).on_hover_text(if sure { i18n::tr("もう一度押すと、この作りかけを消します (元に戻せません)") } else { i18n::tr("この作りかけを消します (もう一度確かめます)") }).clicked() {
+                            remove = Some((d.id.clone(), sure));
+                        }
+                        let name = if d.name.is_empty() { i18n::tr("(名前なし)") } else { d.name.as_str() };
+                        let age = i18n::tr_dyn(&crate::autosave::age_text(d.saved_at)).to_string();
+                        if ui.button(format!("{name}  —  {age}")).on_hover_text(i18n::tr("続きから開きます。入れた値・ピン・パッド・モデル・値の出どころの印が戻り、データシートの PDF も、同じ場所にあれば開き直します")).clicked() {
+                            open = Some(d.id.clone());
+                            ui.close();
+                        }
+                    });
+                }
+                if !recent.is_empty() {
+                    ui.label(egui::RichText::new(i18n::tr("最近作った部品 (ライブラリに保存済み)")).small().weak());
+                }
+                for n in &recent {
+                    if ui.button(n).on_hover_text(i18n::tr("この部品を編集します。保存すると書き換わります")).clicked() {
+                        edit = Some(n.clone());
+                        ui.close();
+                    }
+                }
+            });
+        })
+        .0
+        .on_hover_text(i18n::tr("部品を作る窓は、閉じても中身が残ります。ここから続きを開けます。最近作った部品を直すこともできます"));
+        match remove {
+            Some((id, true)) => self.part_drafts.remove(&id),
+            Some((id, false)) => self.part_drafts.asked = Some(id),
+            None => {}
+        }
+        if let Some(id) = open {
+            self.resume_form(&id);
+        }
+        if let Some(n) = edit {
+            self.edit_part_in_form(&n);
+        }
+    }
+}
+
 #[cfg(test)]
 mod drum_tests {
     #[test]
@@ -1004,6 +1065,84 @@ mod cap_family_tests {
             out.textures_delta.clear();
             assert!(width <= crate::PANEL_WIDTH + 0.5, "{part}: the panel grew to {width}");
         }
+    }
+}
+
+#[cfg(test)]
+mod draft_tests {
+    use super::*;
+
+    /// Where a text is drawn (the first one that starts with it).
+    fn text_at(shapes: &[egui::epaint::ClippedShape], text: &str) -> Option<egui::Pos2> {
+        fn find(s: &egui::Shape, text: &str) -> Option<egui::Pos2> {
+            match s {
+                egui::Shape::Text(t) if t.galley.text().starts_with(text) => Some(t.visual_bounding_rect().center()),
+                egui::Shape::Vec(v) => v.iter().find_map(|s| find(s, text)),
+                _ => None,
+            }
+        }
+        shapes.iter().find_map(|c| find(&c.shape, text))
+    }
+
+    /// The window is closed on a part half made: it is in the list under the part buttons, a click there goes on with it, × twice
+    /// removes it, and the panel does not grow.
+    #[test]
+    fn a_closed_form_is_opened_again_from_the_list() {
+        let dir = std::env::temp_dir().join(format!("ccad-drafts-click-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let mut e = SchEditor::default();
+        e.part_drafts.use_dir(dir.clone());
+        let ctx = egui::Context::default();
+        crate::startup::install_japanese_font(&ctx);
+        // one frame of the panel alone, with a click or not; what was drawn
+        let mut frame = |e: &mut SchEditor, events: Vec<egui::Event>| {
+            let mut width = 0.0;
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0))), events, ..Default::default() };
+            let mut out = ctx.run_ui(input, |ui| {
+                width = egui::Panel::left("sch_tools").default_size(crate::PANEL_WIDTH).show(ui, |ui| e.side_panel(ui)).response.rect.width();
+            });
+            out.textures_delta.clear();
+            assert!(width <= crate::PANEL_WIDTH + 0.5, "the panel grew to {width}");
+            out.shapes
+        };
+        let mut click = |e: &mut SchEditor, text: &str| {
+            let mut shapes = vec![];
+            // (a list that opens or shuts moves what is below it for some frames)
+            for _ in 0..10 {
+                shapes = frame(e, vec![]);
+            }
+            if text.is_empty() {
+                return;
+            }
+            let pos = text_at(&shapes, text).unwrap_or_else(|| panic!("{text} is not drawn"));
+            frame(e, vec![egui::Event::PointerMoved(pos)]);
+            for pressed in [true, false] {
+                frame(e, vec![egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() }]);
+            }
+            frame(e, vec![]);
+        };
+        click(&mut e, "部品を作る…");
+        assert!(e.form.is_some());
+        // the form settles in its first frames
+        click(&mut e, "");
+        e.form.as_mut().unwrap().name = "HALF1".into();
+        e.put_form_away();
+        assert!(e.form.is_none() && e.status.contains("HALF1"), "{}", e.status);
+        click(&mut e, "作りかけの部品 (1)");
+        click(&mut e, "HALF1");
+        assert_eq!(e.form.as_ref().map(|f| f.name.as_str()), Some("HALF1"));
+        // another part opened over it: the first is kept
+        e.form.as_mut().unwrap().value = "5V".into();
+        e.edit_part_in_form("2N3904");
+        assert_eq!(e.part_drafts.drafts.len(), 1);
+        e.put_form_away();
+        assert_eq!(e.part_drafts.drafts.len(), 1, "the opened part was not changed");
+        click(&mut e, "作りかけの部品 (1)");
+        click(&mut e, "×");
+        assert_eq!(e.part_drafts.drafts.len(), 1, "asked first");
+        click(&mut e, "消す");
+        assert!(e.part_drafts.drafts.is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
 

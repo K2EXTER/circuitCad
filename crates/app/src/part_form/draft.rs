@@ -4,6 +4,8 @@
 //! optocoupler, a photodiode or a Darlington the values of its electrical characteristics table (into that kind's box). Everything is listed with the page it came from and a box to leave it out, and goes in only
 //! when the person presses the button: these are guesses from a document's layout, to be checked.
 
+use super::datasheet_view::Target;
+use super::origin::{Field, Origin};
 use super::*;
 use datasheet::draft::{DimTable, FoundPins, PackageName};
 use datasheet::absmax::Rating;
@@ -204,6 +206,34 @@ pub(super) struct Sizes {
     pub ep: Option<(f64, f64)>,
 }
 
+/// What the sheet itself writes for the package's dimensions: (the box, the number, its page), of the parts of the draft put in.
+/// The land drawing's come first; the rest of the pads is worked out from the leads.
+fn given(d: &FormDraft, s: Option<&Sizes>, pkg: PkgKind) -> Vec<(Target, Option<f64>, usize)> {
+    let mut v = vec![];
+    if let Some(l) = d.land().filter(|_| d.use_[2]) {
+        let mut put = |t, x| v.push((t, x, l.page));
+        // two pads have no pitch: the box holds the distance of the two
+        put(Target::Pitch, if pkg == PkgKind::Chip2 { l.row.or(l.pitch) } else { l.pitch });
+        put(Target::Row, l.row);
+        put(Target::Span, l.row);
+        put(Target::PadLen, Some(l.pad_l));
+        put(Target::PadWidth, Some(l.pad_w));
+        put(Target::ThermalW, l.ep.map(|e| e.0));
+        put(Target::ThermalH, l.ep.map(|e| e.1));
+    }
+    if let (Some(s), Some(t)) = (s, d.dims()) {
+        if d.use_[2] && pkg != PkgKind::Chip2 {
+            v.push((Target::Pitch, s.pitch, t.page));
+            v.push((Target::ThermalW, s.ep.map(|e| e.0), t.page));
+            v.push((Target::ThermalH, s.ep.map(|e| e.1), t.page));
+        }
+        if d.use_[4] {
+            v.extend([(Target::BodyW, s.body_w, t.page), (Target::BodyH, s.body_l, t.page), (Target::Height, s.height, t.page)]);
+        }
+    }
+    v
+}
+
 pub(super) fn sizes(t: &DimTable) -> Sizes {
     let typ = |s: &str| t.get(s).and_then(|d| d.typical());
     if let (Some(a), Some(b), Some(c), Some(g), None) = (typ("A"), typ("B"), typ("C"), typ("G"), typ("e"))
@@ -347,12 +377,15 @@ impl PartForm {
                 (_, true) => "ピン配置の図か一覧".to_string(),
                 (_, false) => "表".to_string(),
             };
+            self.set_origin(Field::Pins, if d.pins_usual.is_some() { Origin::Guess("そのパッケージのよくある並び".into()) } else { Origin::Pdf(p.page, String::new()) });
             match &d.pins_usual {
                 Some((pkg, _, what)) => done.push(format!("ピン: {pkg} の{what}のよくある並び ({})。データシートの図で確かめてください", super::pin_import::lines_with_kinds(&p.pins, &[]).replace('\n', "・"))),
                 None => done.push(format!("ピン: p.{} の{from}から {} 本", p.page + 1, p.pins.len())),
             }
         }
         let s = d.dims().map(sizes);
+        let before = self.origin_values();
+        let pins_from = self.origin_of(Field::Pins).filter(|_| d.use_[3]).cloned();
         if d.use_[2]
             && let Some(p) = d.packages.get(d.package)
         {
@@ -440,6 +473,11 @@ impl PartForm {
                 done.push(format!("高さ: {h:.2} mm (寸法表の最大)"));
             }
         }
+        self.note_package(&before, &given(d, s.as_ref(), self.pkg));
+        // the package may have joined the tab to pin 2 or added the exposed pad's line: the pins are still the ones read
+        if let Some(o) = pins_from {
+            self.set_origin(Field::Pins, o);
+        }
         if d.use_[6] {
             let m = d.max_ratings();
             let mut put = vec![];
@@ -450,8 +488,14 @@ impl PartForm {
                     put.push(format!("{} {}{unit}{from}", r.symbol, passive::eng(r.value)));
                 }
             }
+            for (k, t) in [Target::MaxV, Target::MaxI, Target::MaxP].into_iter().enumerate() {
+                if let Some(r) = m[k] {
+                    self.set_origin(Field::Of(t), Origin::Pdf(r.page, r.symbol.clone()));
+                }
+            }
             if let Some(r) = m[3] {
                 self.rt_t = format!("{}", r.value);
+                self.set_origin(Field::Rating("max_t"), Origin::Pdf(r.page, r.symbol.clone()));
                 put.push(format!("{} {} ℃", r.symbol, r.value));
             }
             if let Some(p) = m.iter().flatten().next() {

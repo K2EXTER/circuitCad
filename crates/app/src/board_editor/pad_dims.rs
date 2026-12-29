@@ -4,7 +4,7 @@
 
 use super::*;
 
-const COL: Color32 = Color32::from_rgb(120, 175, 235);
+pub(crate) const COL: Color32 = Color32::from_rgb(120, 175, 235);
 /// How far (px) the dimension line is from the pad's edge, and how far the extension lines run past it.
 const GAP: f32 = 14.0;
 const OVERSHOOT: f32 = 4.0;
@@ -130,7 +130,12 @@ pub(crate) fn draw(painter: &egui::Painter, c: Pos2, z: f32, shape: &PadShape, d
 /// A dimension line from `a` to `b` with an arrow at each end pointing out to the extension lines. Too short for the arrows
 /// between them, the arrows are outside, pointing in (as in a drawing).
 pub(crate) fn dim_line(painter: &egui::Painter, a: Pos2, b: Pos2) {
-    let stroke = Stroke::new(1.2, COL);
+    dim_line_in(painter, a, b, COL);
+}
+
+/// The same in another colour.
+pub(crate) fn dim_line_in(painter: &egui::Painter, a: Pos2, b: Pos2, col: Color32) {
+    let stroke = Stroke::new(1.2, col);
     let v = b - a;
     let len = v.length();
     if len < 1e-3 {
@@ -139,26 +144,35 @@ pub(crate) fn dim_line(painter: &egui::Painter, a: Pos2, b: Pos2) {
     let u = v / len;
     if len >= 2.0 * ARROW + 4.0 {
         painter.line_segment([a, b], stroke);
-        arrow(painter, a, -u);
-        arrow(painter, b, u);
+        arrow_in(painter, a, -u, col);
+        arrow_in(painter, b, u, col);
     } else {
         painter.line_segment([a - u * (ARROW + 8.0), b + u * (ARROW + 8.0)], stroke);
-        arrow(painter, a, u);
-        arrow(painter, b, -u);
+        arrow_in(painter, a, u, col);
+        arrow_in(painter, b, -u, col);
     }
 }
 
 /// A filled arrow head with its tip at `tip`, pointing along `dir`.
 fn arrow(painter: &egui::Painter, tip: Pos2, dir: Vec2) {
+    arrow_in(painter, tip, dir, COL);
+}
+
+fn arrow_in(painter: &egui::Painter, tip: Pos2, dir: Vec2, col: Color32) {
     let back = tip - dir * ARROW;
     let side = Vec2::new(-dir.y, dir.x) * (ARROW * 0.35);
-    painter.add(egui::Shape::convex_polygon(vec![tip, back + side, back - side], COL, Stroke::NONE));
+    painter.add(egui::Shape::convex_polygon(vec![tip, back + side, back - side], col, Stroke::NONE));
 }
 
 /// The text of a dimension on a dark plate (the copper under it is busy), anchored at `at`; `angle` turns it about that point
 /// (−90°: upright, reading from below).
 pub(crate) fn text(painter: &egui::Painter, at: Pos2, align: egui::Align2, s: &str, angle: f32) {
-    let galley = painter.layout_no_wrap(s.to_string(), egui::FontId::proportional(FONT), COL);
+    text_in(painter, at, align, s, angle, COL);
+}
+
+/// The same in another colour.
+pub(crate) fn text_in(painter: &egui::Painter, at: Pos2, align: egui::Align2, s: &str, angle: f32, col: Color32) {
+    let galley = painter.layout_no_wrap(s.to_string(), egui::FontId::proportional(FONT), col);
     let size = galley.size();
     // the corner of the unturned text box, from the anchor
     let off = align.pos_in_rect(&Rect::from_min_size(Pos2::ZERO, size)).to_vec2();
@@ -170,5 +184,5 @@ pub(crate) fn text(painter: &egui::Painter, at: Pos2, align: egui::Align2, s: &s
         .map(|v| corner + turn(v))
         .collect();
     painter.add(egui::Shape::convex_polygon(plate, Color32::from_black_alpha(170), Stroke::NONE));
-    painter.add(egui::epaint::TextShape::new(corner, galley, COL).with_angle(angle));
+    painter.add(egui::epaint::TextShape::new(corner, galley, col).with_angle(angle));
 }
