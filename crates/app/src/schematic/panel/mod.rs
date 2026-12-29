@@ -418,6 +418,7 @@ impl SchEditor {
                         self.save_pad_print(&d);
                     }
                 }
+                Some(crate::part_form::FormRequest::OpenTry) => self.try_open = form.take_try(),
                 None => {}
             }
             // several parts made at once (every voltage of a regulator)

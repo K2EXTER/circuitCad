@@ -7,10 +7,30 @@ impl SchEditor {
         // `rev` keeps counting up: the board's "differs from the schematic" cache is keyed by it, and a sheet that
         // started again from 0 could look unchanged to it
         let (rev, doc) = (self.rev, self.doc);
+        // a part being made is not of this circuit: it is kept, and so is the list of the parts half made
+        self.put_form_away();
+        let drafts = std::mem::take(&mut self.part_drafts);
         *self = SchEditor::default();
+        self.part_drafts = drafts;
         self.rev = rev + 1;
         self.saved_rev = self.rev;
         self.doc = doc + 1;
+    }
+
+    /// Opens the circuit a part was tried in (`part_form/try_circuit.rs`) and solves it; the part being made stays as a draft.
+    pub fn open_try(&mut self, t: crate::part_form::TryCircuit) {
+        let kept = self.put_form_away();
+        self.adopt(t.sch, None);
+        self.set_tran_settings(&format_value(t.tstop), "");
+        self.set_tran_signals(&t.nets.join(","));
+        self.analyze_tran();
+        self.set_tran_signals(&t.nets.join(","));
+        // (it has no file yet: closing asks)
+        self.saved_rev = self.rev.wrapping_sub(1);
+        self.status = i18n::trf!("試す回路「{}」を開きました。値を変えて、もう一度計算できます", i18n::tr(t.title));
+        if kept {
+            self.status += i18n::tr("。作っていた部品は「作りかけの部品」にあります");
+        }
     }
 
     pub fn save(&mut self, as_new: bool) {
@@ -175,6 +195,24 @@ impl SchEditor {
         self.ac_kept.clear();
         self.stop_batch();
         self.fit_pending = true;
+    }
+}
+
+#[cfg(test)]
+mod try_tests {
+    use super::*;
+
+    /// A part's circuit opened: it is on the sheet, solved, its nets shown, and closing asks to save it.
+    #[test]
+    fn the_circuit_a_part_was_tried_in_opens_solved() {
+        let mut e = SchEditor::default();
+        e.edit_part_in_form("2N3904");
+        e.try_form_part(true);
+        assert!(e.form.is_none());
+        assert!(e.sch.components.iter().any(|c| c.custom.as_ref().is_some_and(|s| s.name == "2N3904")));
+        let v = e.tran.as_ref().expect("solved");
+        assert!(v.outcome.is_ok() && v.selected.contains("V(OUT)"), "{:?}", v.selected);
+        assert!(e.path.is_none() && e.dirty(), "{}", e.status);
     }
 }
 

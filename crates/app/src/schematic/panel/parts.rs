@@ -1137,6 +1137,15 @@ mod draft_tests {
         assert_eq!(e.part_drafts.drafts.len(), 1);
         e.put_form_away();
         assert_eq!(e.part_drafts.drafts.len(), 1, "the opened part was not changed");
+        // a new sheet or a sample opened meanwhile: the part being made is kept, and so is the list
+        let id = e.part_drafts.drafts[0].id.clone();
+        e.resume_form(&id);
+        e.form.as_mut().unwrap().value = "9V".into();
+        e.new_file();
+        assert!(e.form.is_none() && e.part_drafts.drafts.len() == 1);
+        e.resume_form(&id);
+        assert_eq!(e.form.as_ref().map(|f| f.value.as_str()), Some("9V"));
+        e.put_form_away();
         click(&mut e, "作りかけの部品 (1)");
         click(&mut e, "×");
         assert_eq!(e.part_drafts.drafts.len(), 1, "asked first");

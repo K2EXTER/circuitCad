@@ -29,6 +29,13 @@ pub(super) fn apply(app: &mut App, a: &Args) {
             app.sch.resume_form(id);
         }
     }
+    // --form-arrange: 「役割で並べる」 on the form's pins; --form-try [open]: 「試す回路」 (and the circuit opened)
+    if a.has("--form-arrange") {
+        app.sch.arrange_form_pins();
+    }
+    if a.has("--form-try") {
+        app.sch.try_form_part(a.after("--form-try") == Some("open"));
+    }
     // --form-paste FILE: 「写した表を貼る」 with the file's text in it
     if let Some(t) = a.val("--form-paste").and_then(|f| std::fs::read_to_string(f).ok()) {
         app.sch.paste_pins_in_form(t);

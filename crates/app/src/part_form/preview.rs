@@ -33,6 +33,7 @@ impl PartForm {
                 ui.add_space(crate::theme::SPACE_S);
             }
             self.unchecked_button(ui);
+            self.try_button(ui);
             let def = match built {
                 Ok(d) => d,
                 Err(_) => {

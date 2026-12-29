@@ -20,6 +20,8 @@ pub enum FormRequest {
     Use(String),
     /// Save the full-size print of the part's pads (`pcb_core::print_check`).
     PrintPads,
+    /// Open the circuit the part was tried in as a schematic of its own.
+    OpenTry,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug, serde::Serialize, serde::Deserialize)]
@@ -157,6 +159,8 @@ pub struct PartForm {
     pub apart_by: pkg_dims::ApartBy,
     /// The dimension whose box is pointed at or typed in: the picture shows it brighter.
     dim_hot: Option<datasheet_view::Target>,
+    /// 「試す回路」: the last circuit solved, while its window is open (`try_circuit.rs`).
+    try_out: Option<Result<try_circuit::TryCircuit, String>>,
     /// 「写した表を貼る」 while its window is open (`pin_paste.rs`).
     pin_paste: Option<pin_paste::PinPaste>,
     /// Where the values came from, each with the value it was noted for; the field 「未確認」 showed last (`origin.rs`).
@@ -444,6 +448,7 @@ impl Default for PartForm {
             grid_gap: (0, 0),
             apart_by: Default::default(),
             dim_hot: None,
+            try_out: None,
             pin_paste: None,
             origins: vec![],
             origin_at: None,
@@ -640,6 +645,7 @@ mod chip_land;
 mod sheet_record;
 mod origin;
 mod card;
+mod try_circuit;
 mod pin_paste;
 pub mod keep;
 mod pkg_dims;
@@ -657,6 +663,7 @@ mod base_on;
 mod padedit;
 mod glyph_pick;
 pub use glyph_pick::glyph_combo;
+pub use try_circuit::TryCircuit;
 pub(crate) use preview::{footprint_preview, symbol_preview};
 mod zchart;
 mod thru;
@@ -688,6 +695,7 @@ impl PartForm {
         self.sheet.window(ui.ctx());
         self.draft_window(ui.ctx());
         self.pin_paste_window(ui.ctx());
+        self.try_window(ui.ctx());
         self.take_pdf_pick();
         self.take_pdf_pins();
         self.take_pdf_graph();

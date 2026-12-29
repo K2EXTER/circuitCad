@@ -180,6 +180,8 @@ pub struct SchEditor {
     form: Option<PartForm>,
     /// The parts half made in the form, kept in files (`part_form/keep.rs`).
     pub part_drafts: crate::part_form::keep::Keeper,
+    /// The circuit a part was tried in, to be opened (the program asks about unsaved changes first).
+    pub try_open: Option<crate::part_form::TryCircuit>,
     /// The "import from KiCad" window (symbol list and optional footprint).
     kicad: Option<kicad_import::KicadImport>,
     dc: Option<DcView>,
@@ -818,6 +820,7 @@ impl Default for SchEditor {
             series_value: String::new(),
             form: None,
             part_drafts: Default::default(),
+            try_open: None,
             kicad: None,
             dc: None,
             show_i: true,

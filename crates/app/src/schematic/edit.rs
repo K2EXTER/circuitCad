@@ -29,16 +29,20 @@ impl SchEditor {
     }
 
     /// Closes the part form, keeping what is in it (also when the program closes).
-    pub fn put_form_away(&mut self) {
+    /// Returns whether there is a draft of it.
+    pub fn put_form_away(&mut self) -> bool {
+        let mut kept = false;
         if let Some(f) = self.form.take()
             && let Some(name) = self.part_drafts.put_away(&f)
         {
             let name = if name.is_empty() { i18n::tr("名前なし").to_string() } else { name };
             self.status = i18n::trf!("作りかけの部品 ({name}) を残しました。「部品を作る…」の下の「作りかけの部品」から続きを開けます");
+            kept = true;
         }
         if let Some(e) = &self.part_drafts.error {
             self.status = i18n::trf!("作りかけの部品を残せませんでした: {e}");
         }
+        kept
     }
 
     /// Opens a part half made (`part_form/keep.rs`).
@@ -47,6 +51,23 @@ impl SchEditor {
         match self.part_drafts.resume(id) {
             Ok(f) => self.form = Some(f),
             Err(e) => self.status = i18n::trf!("作りかけの部品を開けませんでした: {e}"),
+        }
+    }
+
+    /// `--form-arrange`: the form's pins laid out by what they do.
+    pub fn arrange_form_pins(&mut self) {
+        if let Some(f) = self.form.as_mut() {
+            f.arrange_pins();
+        }
+    }
+
+    /// `--form-try [open]`: the form's part in its usual circuit, and that circuit opened.
+    pub fn try_form_part(&mut self, open: bool) {
+        if let Some(f) = self.form.as_mut() {
+            f.try_part();
+            if open && let Some(t) = f.take_try() {
+                self.open_try(t);
+            }
         }
     }
 

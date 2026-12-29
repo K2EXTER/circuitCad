@@ -437,7 +437,7 @@ impl PartForm {
     pub(super) fn tab_pins(&mut self, ui: &mut egui::Ui) {
         let before = self.pins_text.clone();
         self.pins_tab_ui(ui);
-        if self.pins_text != before {
+        if self.pins_text != before && self.origin_of(Field::Pins).is_none() {
             self.by_hand(Field::Pins);
         }
     }

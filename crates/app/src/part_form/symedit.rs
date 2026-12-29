@@ -75,6 +75,42 @@ pub(super) fn move_pin(rows: &mut Vec<PinRow>, lay: &SymLayout, number: &str, si
 }
 
 impl PartForm {
+    /// 「役割で並べる」: the pins by what they do (`sch_core::pin_plan`), in the pin table: the sides, the order and the gaps. Not done
+    /// for a standard shape (a transistor, a diode).
+    pub(super) fn arrange_by_role(&mut self) -> Result<String, String> {
+        let rows: Vec<PinRow> = super::pintable::rows_of(&self.pins_text);
+        let pins: Vec<sch_core::SymPin> = rows.iter().map(|r| sch_core::SymPin { number: r.number.clone(), name: r.name.clone(), side: PinSide::Left, sim_only: r.sim, gap: 0, kind: r.kind, unit: r.unit }).collect();
+        // a standard shape (a transistor, a diode) has its pins where the shape's leads are; only an op amp's follow the same rules
+        let fixed = self.to_def().is_ok_and(|d| {
+            let s = d.symbol();
+            s.is_two_lead_glyph() || sch_core::glyphs::body_glyph(&s).is_some_and(|g| !matches!(g, "opamp" | "comparator"))
+        });
+        if fixed {
+            return Err(i18n::tr("この部品は決まった形の記号 (トランジスタやダイオードなど) で描かれていて、ピンの辺もその形に合わせてあるので、そのままにしました").to_string());
+        }
+        let plan = sch_core::pin_plan::plan(&pins);
+        let word = |s: PinSide| match s {
+            PinSide::Left => "left",
+            PinSide::Right => "right",
+            PinSide::Top => "top",
+            PinSide::Bottom => "bottom",
+        };
+        let new: Vec<PinRow> = plan.iter().map(|p| PinRow { side: word(p.side).into(), gap: p.gap, ..rows[p.from].clone() }).collect();
+        // (the same pins in another order: where they came from does not change)
+        let from = self.origin_of(super::origin::Field::Pins).cloned();
+        self.pins_text = super::pintable::text_of(&new);
+        if let Some(o) = from {
+            self.set_origin(super::origin::Field::Pins, o);
+        }
+        let count = |s: PinSide| plan.iter().filter(|p| p.side == s).count();
+        Ok(i18n::trf!("ピンを役割で並べました: 上 {} 本・下 {} 本・左 {} 本・右 {} 本。直したいピンはドラッグで動かせます", count(PinSide::Top), count(PinSide::Bottom), count(PinSide::Left), count(PinSide::Right)))
+    }
+
+    /// The same from the command line.
+    pub fn arrange_pins(&mut self) {
+        self.pin_csv_msg = Some(self.arrange_by_role());
+    }
+
     /// The symbol editor of the pin tab.
     pub(super) fn symbol_layout_ui(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
@@ -308,6 +344,40 @@ fn draw_drop_mark(painter: &egui::Painter, lay: &SymLayout, dragged: &str, side:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Every bundled part's pins by what they do: the part stays the same part (its pads, its model's terminals), a standard shape stays
+    /// one, and a chip gets its supplies on top and its grounds at the bottom.
+    #[test]
+    fn arranging_the_bundled_parts_changes_only_the_symbol() {
+        let lib = crate::schematic::SchEditor::default().library.clone();
+        let (mut done, mut kept) = (0, 0);
+        for d in lib.iter().filter(|d| d.symbol_art.is_none() && part_lib::drumfam::member(&d.name).is_none() && part_lib::series::member(&d.name).is_none()) {
+            let mut f = PartForm::from_def(d);
+            let before = f.to_def().unwrap();
+            match f.arrange_by_role() {
+                Ok(_) => done += 1,
+                Err(_) => {
+                    kept += 1;
+                    assert_eq!(serde_json::to_value(f.to_def().unwrap()).unwrap(), serde_json::to_value(&before).unwrap(), "{}", d.name);
+                    continue;
+                }
+            }
+            let after = f.to_def().unwrap_or_else(|e| panic!("{}: {e}", d.name));
+            assert_eq!(serde_json::to_value(&after.package).unwrap(), serde_json::to_value(&before.package).unwrap(), "{}", d.name);
+            assert_eq!(after.sim.as_ref().map(|m| &m.pins), before.sim.as_ref().map(|m| &m.pins), "{}", d.name);
+            let key = |d: &part_lib::PartDef| {
+                let mut v: Vec<_> = d.pins.iter().map(|p| (p.number.clone(), p.name.clone(), p.kind, p.unit, p.sim_only)).collect();
+                v.sort_by(|a, b| a.0.cmp(&b.0));
+                v
+            };
+            assert_eq!(key(&after), key(&before), "{}", d.name);
+            // an op amp is still drawn as one: inputs left, output right
+            if sch_core::glyphs::body_glyph(&before.symbol()).is_some() {
+                assert!(after.pins.iter().all(|p| p.side == Some(match p.name.trim_start_matches(|c: char| c.is_ascii_digit()) { n if n.starts_with("OUT") => PinSide::Right, n if n.starts_with("IN") => PinSide::Left, _ => p.side.unwrap() })), "{}: {:?}", d.name, after.pins);
+            }
+        }
+        assert!(done > 100 && kept > 5, "{done} arranged, {kept} kept");
+    }
 
     /// On the canvas as a mouse does it: a pin dragged from the left to the right side, Ctrl+Z, the wheel about the pointer, and a
     /// drag on an empty place, which moves the view and no pin.

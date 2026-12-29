@@ -454,6 +454,13 @@ impl App {
         }
         // results computed on other threads (the transient analysis, the fault scan), whatever tab is shown
         self.sch.poll_jobs(ui.ctx());
+        // the circuit a part was tried in: opened once the person has said what to do with unsaved changes
+        if let Some(t) = self.sch.try_open.take()
+            && self.confirm_unsaved_one(true, "開くと、いまの回路図は置き換わります。")
+        {
+            self.sch.open_try(t);
+            self.mode = Mode::Schematic;
+        }
         // closing the window with unsaved changes: ask first
         if ui.ctx().input(|i| i.viewport().close_requested()) && !self.closing_ok && self.dirty() {
             ui.ctx().send_viewport_cmd(egui::ViewportCommand::CancelClose);

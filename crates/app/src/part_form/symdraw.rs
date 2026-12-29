@@ -244,6 +244,7 @@ impl PartForm {
         let pins = d.tool == DrawTool::Pins;
         let rows = super::pintable::rows_of(&self.pins_text);
         let custom = rows.iter().any(|r| !r.side.is_empty() || r.gap > 0);
+        let mut arrange = false;
         ui.horizontal(|ui| {
             // Ctrl+Z for the pins, while no box is being typed in (the drawing tools have theirs)
             let nothing = if pins { d.pin_undo.is_empty() } else { !d.can_undo(&self.sym_art) };
@@ -257,6 +258,16 @@ impl PartForm {
             }
             if crate::widgets::unless(ui, d.view.is_none().then_some("いまは全体が見えています"), egui::Button::new(i18n::tr("全体"))).on_hover_text(i18n::tr("記号の全体が見える大きさに戻します")).clicked() {
                 d.view = None;
+            }
+            let why = if rows.is_empty() {
+                Some("ピン表が空です")
+            } else if !self.sym_art.shapes.is_empty() {
+                Some("自分で描いた絵のある記号です。ピンを動かすと、絵と合わなくなります")
+            } else {
+                None
+            };
+            if crate::widgets::unless(ui, why, egui::Button::new(i18n::tr("役割で並べる"))).on_hover_text(i18n::tr("ピンの種類と名前から、読みやすい配置の案を作ります: 電源は上、GND は下、入力と制御は左、出力は右。同じ役割のピン (PA0〜PA7、SPI、アナログ入力など) はまとめて、間を空けます。気に入らない所は、ピンをドラッグして直せます。「元に戻す」で前の配置に戻ります")).clicked() {
+                arrange = true;
             }
             if crate::widgets::unless(ui, (!custom).then_some("いまは自動の配置です"), egui::Button::new(i18n::tr("自動の配置に戻す"))).on_hover_text(i18n::tr("向きと空きを全部消して、前半のピンを左、後半を右に並べます")).clicked() {
                 let mut rows = rows;
@@ -275,6 +286,15 @@ impl PartForm {
                 }).response.on_hover_text(i18n::tr("絵の点が付く目盛りです。1 が回路図の 1 目盛り (ピンの間は 2 目盛り) です"));
             }
         });
+        if arrange {
+            let before = self.pins_text.clone();
+            let done = self.arrange_by_role();
+            if done.is_ok() {
+                self.sym_draw.pin_undo.push(before);
+                self.sym_draw.view = None;
+            }
+            self.pin_csv_msg = Some(done);
+        }
     }
 
     /// Picks, moves and draws on the picture `rect` (only for the drawing tools). `to` / `from` turn grid units into the screen and

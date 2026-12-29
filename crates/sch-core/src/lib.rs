@@ -35,6 +35,7 @@ pub mod build_order;
 pub mod pindefs;
 pub mod firmware;
 pub mod adc_measure;
+pub mod pin_plan;
 pub mod tidy;
 mod wire_join;
 pub mod symbol_shapes;
