@@ -433,6 +433,10 @@ impl SchEditor {
                 self.basic_open = false;
             }
         }
+        // (no part is made while the model of another is drawn)
+        if self.in_desk {
+            return;
+        }
         // below the (closed by default) library list, outside it, so a newcomer can find them without opening anything
         // make or reuse a part: one bar (the parts library's own buttons, then the snippet pair that works on the selection)
         let has = self.has_selection();

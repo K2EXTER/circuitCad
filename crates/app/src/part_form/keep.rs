@@ -60,7 +60,7 @@ keep_fields!(PartForm:
     rt_v rt_i rt_p rt_t rt_derate rt_jc rt_ja rt_load rt_zth_points rt_zth rt_soa rt_rows rt_ripple rt_ripple_f rt_ripple_table
     rt_life_h rt_life_t rt_kind
     model3d step_base step_file step_src_base model3d_src step_rot step_center step_drop
-    sym_art silk);
+    sym_art silk model_sheet);
 keep_fields!(super::mosfet::MosInput: vth vth_id rds ciss crss gfs hot);
 keep_fields!(super::bjt::BjtInput: hfe hfe_vce vbe_on on_vce vbe_sat vce_sat cobo cibo ft ft_typ vaf fit_nf);
 keep_fields!(super::linear::OpampInput: aol gbw sr vos vos_max vos_drift ib ib_max iq iq_min iq_max rin hu hl isc en noise_lf noise_lf_from ro pm meas_vs meas_vs_hi);

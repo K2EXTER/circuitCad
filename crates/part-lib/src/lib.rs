@@ -107,6 +107,9 @@ pub struct PartDef {
     /// The symbol as drawn in the part form (`sch_core::symbol_art`): lines, circles and words instead of the standard glyph.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub symbol_art: Option<sch_core::symbol_art::SymArt>,
+    /// The equivalent circuit the model was drawn as (`sch_core::model_sheet`), to go on with it later. The simulation uses `sim`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model_sheet: Option<sch_core::model_sheet::ModelSheet>,
     /// Lines and circles drawn on the silkscreen by hand (mm, the footprint's frame, +y up), besides the body's outline.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub silk: Vec<SilkShape>,

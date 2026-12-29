@@ -59,13 +59,19 @@ impl SchEditor {
     }
 
     pub fn canvas(&mut self, ui: &mut egui::Ui) {
+        if self.desk.is_some() {
+            self.desk_canvas(ui);
+            return;
+        }
         self.track_history(ui);
         self.live_update();
         self.live_logic_frame(ui);
         if self.live_waiting {
             ui.ctx().request_repaint_after(std::time::Duration::from_millis(30));
         }
-        self.sheet_tabs(ui);
+        if !self.in_desk {
+            self.sheet_tabs(ui);
+        }
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
         let rect = resp.rect;
         painter.rect_filled(rect, 0.0, crate::canvas_theme::col(crate::canvas_theme::Role::Bg));

@@ -180,6 +180,10 @@ pub struct SchEditor {
     form: Option<PartForm>,
     /// The parts half made in the form, kept in files (`part_form/keep.rs`).
     pub part_drafts: crate::part_form::keep::Keeper,
+    /// The model of the part being made, drawn as a circuit in place of this one (`model_desk.rs`), and whether this editor is that
+    /// drawing's (no part forms, no analyses in it).
+    pub desk: Option<model_desk::ModelDesk>,
+    pub in_desk: bool,
     /// The circuit a part was tried in, to be opened (the program asks about unsaved changes first).
     pub try_open: Option<crate::part_form::TryCircuit>,
     /// The "import from KiCad" window (symbol list and optional footprint).
@@ -821,6 +825,8 @@ impl Default for SchEditor {
             form: None,
             part_drafts: Default::default(),
             try_open: None,
+            desk: None,
+            in_desk: false,
             kicad: None,
             dc: None,
             show_i: true,
@@ -1141,6 +1147,7 @@ mod value_fit_ui;
 mod roles_ui;
 mod inrush;
 pub(crate) mod leakage_ui;
+mod model_desk;
 mod misuse_ui;
 mod for_bench;
 mod requirements;

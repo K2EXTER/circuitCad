@@ -62,6 +62,7 @@ impl PartForm {
             .join("\n");
         f.companions_text = PartForm::companions_text_of(&def.companions, &def.pins);
         f.sym_art = def.symbol_art.clone().unwrap_or_default();
+        f.model_sheet = def.model_sheet.clone();
         f.silk = def.silk.clone();
         match &def.package {
             PackageSpec::Chip2 { pitch, pad_len, pad_width } => {

@@ -743,6 +743,7 @@ pub fn to_part(sym: &KicadSymbol, fp: Option<&KicadFootprint>) -> Result<PartDef
         description.push_str(" (KiCad から取り込み。シミュレーションモデルはありません。)");
     }
     Ok(PartDef {
+        model_sheet: None,
         silk: vec![],
         symbol_art,
         height: None,

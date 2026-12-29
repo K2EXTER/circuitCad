@@ -35,6 +35,7 @@ pub mod build_order;
 pub mod pindefs;
 pub mod firmware;
 pub mod adc_measure;
+pub mod model_sheet;
 pub mod pin_plan;
 pub mod tidy;
 mod wire_join;
@@ -1156,7 +1157,7 @@ fn trim_float(v: f64) -> String {
     s.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Default, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CustomSymbol {
     pub name: String,
     pub prefix: String,

@@ -22,6 +22,8 @@ pub enum FormRequest {
     PrintPads,
     /// Open the circuit the part was tried in as a schematic of its own.
     OpenTry,
+    /// Draw the model as a circuit (`schematic/model_desk.rs`).
+    DrawModel,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug, serde::Serialize, serde::Deserialize)]
@@ -159,6 +161,8 @@ pub struct PartForm {
     pub apart_by: pkg_dims::ApartBy,
     /// The dimension whose box is pointed at or typed in: the picture shows it brighter.
     dim_hot: Option<datasheet_view::Target>,
+    /// The model drawn as a circuit (`drawn_model.rs`), saved with the part.
+    pub model_sheet: Option<sch_core::model_sheet::ModelSheet>,
     /// 「試す回路」: the last circuit solved, while its window is open (`try_circuit.rs`).
     try_out: Option<Result<try_circuit::TryCircuit, String>>,
     /// 「写した表を貼る」 while its window is open (`pin_paste.rs`).
@@ -448,6 +452,7 @@ impl Default for PartForm {
             grid_gap: (0, 0),
             apart_by: Default::default(),
             dim_hot: None,
+            model_sheet: None,
             try_out: None,
             pin_paste: None,
             origins: vec![],
@@ -646,6 +651,7 @@ mod sheet_record;
 mod origin;
 mod card;
 mod try_circuit;
+mod drawn_model;
 mod pin_paste;
 pub mod keep;
 mod pkg_dims;
@@ -664,6 +670,8 @@ mod padedit;
 mod glyph_pick;
 pub use glyph_pick::glyph_combo;
 pub use try_circuit::TryCircuit;
+#[cfg(test)]
+pub(crate) use {trial::Trial, try_circuit::try_circuit};
 pub(crate) use preview::{footprint_preview, symbol_preview};
 mod zchart;
 mod thru;

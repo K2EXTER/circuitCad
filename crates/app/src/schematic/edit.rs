@@ -24,6 +24,10 @@ impl SchEditor {
 
     /// Opens a part form; one that is open already is kept as a draft first.
     pub(super) fn open_form(&mut self, form: PartForm) {
+        if self.in_desk {
+            self.status = i18n::tr("モデルの図を描いているあいだは、ほかの部品を作れません。先に部品へ戻ってください").to_string();
+            return;
+        }
         self.put_form_away();
         self.form = Some(form);
     }
@@ -32,6 +36,7 @@ impl SchEditor {
     /// Returns whether there is a draft of it.
     pub fn put_form_away(&mut self) -> bool {
         let mut kept = false;
+        self.fold_desk();
         if let Some(f) = self.form.take()
             && let Some(name) = self.part_drafts.put_away(&f)
         {

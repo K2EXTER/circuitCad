@@ -33,11 +33,11 @@ pub fn unsupported_notes(text: &str) -> Vec<String> {
         } else if low.starts_with(".include") || low.starts_with(".lib") {
             add(format!("「{}」で別ファイルを読む書き方は使えません。そのファイルの中身も貼ってください", l.split_whitespace().next().unwrap_or("")));
         }
-        // JFET / mutual inductor / transmission line / switches and the like: not read
+        // current-controlled switches, digital and other elements: read in a few forms only
         if !low.starts_with('.')
-            && let Some(c @ ('K' | 'T' | 'W' | 'O' | 'U' | 'Z')) = l.chars().next().map(|c| c.to_ascii_uppercase())
+            && let Some(c @ ('W' | 'U' | 'Z')) = l.chars().next().map(|c| c.to_ascii_uppercase())
         {
-            add(format!("素子 {c} (「{}」) は未対応です。読めるのは R C L V I E G F H D Q J M S B と、X (入れ子) です", l.split_whitespace().next().unwrap_or("")));
+            add(format!("素子 {c} (「{}」) は未対応です。読めるのは R C L V I E G F H D Q J M S B K T O と、X (入れ子) です", l.split_whitespace().next().unwrap_or("")));
         }
     }
     notes
@@ -145,10 +145,11 @@ R2 out gnd 1k
         let n = unsupported_notes(".func f(x) {x*2}
 .subckt A 1 2
 K1 L1 L2 0.9
+W1 1 2 V1 SWX
 G1 1 2 value={V(1)}
 .ends");
         assert!(n.iter().any(|s| s.contains(".func")), "{n:?}");
-        assert!(n.iter().any(|s| s.contains("K")), "{n:?}");
+        assert!(n.iter().any(|s| s.contains("素子 W")) && !n.iter().any(|s| s.contains("素子 K")), "{n:?}");
         // VALUE= is read now (as a behavioural source), so it is not listed
         assert!(!n.iter().any(|s| s.contains("VALUE")), "{n:?}");
     }

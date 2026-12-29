@@ -206,6 +206,7 @@ impl Session {
         let part = PartDef {
             silk: vec![],
             symbol_art: None,
+            model_sheet: None,
             name: name.clone(),
             category: opt(&kv, "category").unwrap_or("取り込み").to_string(),
             description: format!("メーカーのモデル {} (.subckt {sub}) をそのまま使う部品。取り込んだ人の手元の部品で、再配布できないことがあります。ピンの位置・パッケージは取り込み時の仮のもの", std::path::Path::new(file).file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default()),

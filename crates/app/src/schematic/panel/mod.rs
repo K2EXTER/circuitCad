@@ -96,6 +96,10 @@ mod properties;
 
 impl SchEditor {
     pub fn side_panel(&mut self, ui: &mut egui::Ui) {
+        if self.desk.is_some() {
+            self.desk_panel(ui);
+            return;
+        }
         // the tabs and the tools (the drawing tab) or the search (the analysis tab) stay at the top: only the part lists, the selected
         // part's settings and the analyses scroll between them and the checks at the bottom
         egui::Panel::top("sch_panel_head").show_separator_line(false).frame(egui::Frame::NONE.inner_margin(egui::Margin { left: 0, right: 0, top: 0, bottom: 6 })).resizable(false).show(ui, |ui| {
@@ -391,6 +395,7 @@ impl SchEditor {
         if let Some(mut form) = self.form.take() {
             let mut open = true;
             let mut saved = None;
+            let mut draw = false;
             // beside the left panel and as tall as the screen allows, so a long tab (the package, the ratings) shows whole
             let tall = (ui.ctx().content_rect().height() - crate::widgets::beside_panel().y - 40.0).clamp(560.0, 900.0);
             egui::Window::new(if form.editing().is_some() { i18n::tr("部品を編集") } else { i18n::tr("部品を作成") }).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([980.0, tall]).resizable(true).show(ui.ctx(), |ui| crate::widgets::window_body(ui, |ui| {
@@ -419,6 +424,7 @@ impl SchEditor {
                     }
                 }
                 Some(crate::part_form::FormRequest::OpenTry) => self.try_open = form.take_try(),
+                Some(crate::part_form::FormRequest::DrawModel) => draw = true,
                 None => {}
             }
             // several parts made at once (every voltage of a regulator)
@@ -445,6 +451,9 @@ impl SchEditor {
                     // (a change typed just before the hand rests is written too: a frame comes without an event)
                     ui.ctx().request_repaint_after(std::time::Duration::from_secs(3));
                     self.form = Some(form);
+                    if draw {
+                        self.open_desk();
+                    }
                 }
                 None => {
                     let status = std::mem::take(&mut self.status);

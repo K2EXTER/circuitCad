@@ -7,6 +7,9 @@ use crate::actions::Act;
 impl SchEditor {
     /// Does the operation; false when it is not one of the schematic's.
     pub fn run_act(&mut self, act: Act) -> bool {
+        if let Some(d) = self.desk.as_mut() {
+            return d.run_act(act);
+        }
         match act {
             Act::Undo => self.undo(),
             Act::Redo => self.redo(),
@@ -37,6 +40,9 @@ impl SchEditor {
 
     /// Why an operation cannot be done now (the palette shows it instead of hiding the row).
     pub fn why_not(&self, act: Act) -> Option<&'static str> {
+        if let Some(d) = &self.desk {
+            return d.why_not(act);
+        }
         let empty = self.sch.components.is_empty();
         match act {
             Act::Rerun | Act::Erc | Act::PowerOn | Act::Tidy if empty => Some("回路図に部品がありません"),

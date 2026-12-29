@@ -490,6 +490,10 @@ impl SchEditor {
     /// The settings window opened by right-clicking a part: the same editor as the left panel's
     /// "選択中の部品" section, next to the part. Closes when another thing gets selected.
     pub fn part_popup_window(&mut self, ctx: &egui::Context) {
+        if let Some(d) = self.desk.as_mut() {
+            d.part_popup_window(ctx);
+            return;
+        }
         let Some((i, pos, serial)) = self.part_popup else { return };
         if self.selected != Some(Sel::Comp(i)) || i >= self.sch.components.len() {
             self.part_popup = None;

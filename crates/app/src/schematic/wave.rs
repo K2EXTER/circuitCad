@@ -10,6 +10,10 @@ const ALL_WAVES: [WaveMode; 17] = [
 
 impl SchEditor {
     pub fn has_wave(&self) -> bool {
+        // (the results are of the circuit under the drawing)
+        if self.drawing_model() {
+            return false;
+        }
         self.has_wave_of(self.wave_mode)
     }
 

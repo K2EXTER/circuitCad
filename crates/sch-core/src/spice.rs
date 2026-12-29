@@ -47,10 +47,33 @@ pub fn to_spice_for(s: &Schematic, title: &str, dialect: Dialect) -> String {
 
     let mut out = String::new();
     let _ = writeln!(out, "* {title}");
+    let b = body(s, &nd);
+    out.push_str(&b.cards);
+    out.push_str(&b.models);
+    out.push_str(&b.subckts);
+    out.push_str(".end\n");
+    match dialect {
+        Dialect::Generic => out,
+        // the whole deck: a switch part's card sits at the top level and its model in the model text
+        Dialect::Ngspice => crate::ngspice::convert_text(&out),
+    }
+}
+
+/// The parts of a sheet as cards: the elements, the `.model` lines they use, and the subcircuits of the library parts.
+pub(crate) struct Body {
+    pub cards: String,
+    pub models: String,
+    pub subckts: String,
+}
+
+/// The cards of a flat sheet; `nd` gives the node a part's pin is on.
+pub(crate) fn body(s: &Schematic, nd: &dyn Fn(&str, &str) -> String) -> Body {
+    let mut out = String::new();
+    let mut element_models = String::new();
     let mut diode_models = false;
     let mut npn_models = false;
     let mut included: BTreeSet<String> = BTreeSet::new();
-    let mut model_text = String::new();
+    let (mut model_text, mut subckts) = (String::new(), String::new());
     for (ci, c) in s.components.iter().enumerate() {
         let r = &c.refdes;
         match c.kind {
@@ -137,6 +160,16 @@ pub fn to_spice_for(s: &Schematic, title: &str, dialect: Dialect) -> String {
                 if !per_unit && s.repeat_unit(ci) {
                     continue;
                 }
+                if let Some((card, model)) = c.custom.as_ref().and_then(|x| {
+                    let nodes: Vec<String> = x.pins.iter().map(|p| nd(r, &p.number)).collect();
+                    crate::model_sheet::cards(x, r, c.value.trim(), &nodes)
+                }) {
+                    let _ = writeln!(out, "{card}");
+                    if !model.is_empty() {
+                        let _ = writeln!(element_models, "{model}");
+                    }
+                    continue;
+                }
                 let Some((sym, sim)) = c.custom.as_ref().and_then(|x| Some((x, x.sim.as_ref()?))) else {
                     let _ = writeln!(out, "* {r} ({}): シミュレーションモデルなし", c.value);
                     continue;
@@ -156,26 +189,23 @@ pub fn to_spice_for(s: &Schematic, title: &str, dialect: Dialect) -> String {
                 };
                 let _ = writeln!(out, "{inst} {} {}", nodes.join(" "), sim.name);
                 if included.insert(sim.name.to_ascii_lowercase()) {
-                    model_text.push_str(sim.text.trim_end());
-                    model_text.push('\n');
+                    let to = if sim.kind == SimKind::Model { &mut model_text } else { &mut subckts };
+                    to.push_str(sim.text.trim_end());
+                    to.push('\n');
                 }
             }
             Kind::Header(_) | Kind::Ground | Kind::Power => {}
         }
     }
+    let mut models = element_models;
     if diode_models {
-        out.push_str(".model DDEF D\n.model DLED D(IS=1e-18 N=2 RS=5)\n");
+        models.push_str(".model DDEF D\n.model DLED D(IS=1e-18 N=2 RS=5)\n");
     }
     if npn_models {
-        out.push_str(".model QNPN NPN(BF=200)\n");
+        models.push_str(".model QNPN NPN(BF=200)\n");
     }
-    out.push_str(&model_text);
-    out.push_str(".end\n");
-    match dialect {
-        Dialect::Generic => out,
-        // the whole deck: a switch part's card sits at the top level and its model in the model text
-        Dialect::Ngspice => crate::ngspice::convert_text(&out),
-    }
+    models.push_str(&model_text);
+    Body { cards: out, models, subckts }
 }
 
 /// A source value split at its outage `DIP(start length [level])` (circuitCad's own: the wave before it is scaled to `level`, 0 by

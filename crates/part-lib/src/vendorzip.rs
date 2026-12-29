@@ -426,6 +426,7 @@ impl VendorIndex {
         let part = PartDef {
             silk: vec![],
             symbol_art: None,
+            model_sheet: None,
             name: e.part_number.clone(),
             category: "コンデンサ".into(),
             description: g.description,

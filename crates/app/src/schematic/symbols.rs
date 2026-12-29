@@ -244,6 +244,10 @@ impl SchEditor {
         for l in &self.sch.labels {
             pts.push(l.pos);
         }
+        // a port with its flag, on whichever side of the point it is drawn
+        for p in &self.sch.ports {
+            pts.extend([(p.pos.0 - 3, p.pos.1), (p.pos.0 + 3, p.pos.1)]);
+        }
         if pts.is_empty() {
             return;
         }

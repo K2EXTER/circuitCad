@@ -5,6 +5,9 @@ use super::*;
 impl SchEditor {
     /// A tip for what to try next, based on what is on screen.
     pub fn hint(&self) -> String {
+        if self.drawing_model() {
+            return "部品のモデルを描いています。だいだい色の札が部品のピンです。素子をつないだら、左の「モデルにして部品に戻る」を押します".into();
+        }
         if self.noise_pick && self.pick_probe {
             return "ピンや配線をクリックで電圧、部品の本体をクリックで電流の波形を追加します (Shift+ピンでも電流)。続けて何か所でも追加できます。Esc か右クリックで終了".into();
         }

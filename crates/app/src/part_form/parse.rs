@@ -421,6 +421,7 @@ impl PartForm {
         let mut def = PartDef {
             silk: self.pad_edit.as_ref().map_or_else(|| self.silk.clone(), |e| e.silk.clone()),
             symbol_art: Some(self.sym_art.clone()).filter(|a| !a.is_empty()),
+            model_sheet: self.model_sheet.clone(),
             name: self.name.trim().to_string(),
             category: self.category.trim().to_string(),
             description: self.description.clone(),

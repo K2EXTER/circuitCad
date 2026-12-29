@@ -657,6 +657,7 @@ fn write_chip_examples() {
         let def = PartDef {
             silk: vec![],
             symbol_art: None,
+            model_sheet: None,
             name: name.clone(),
             category: t.kind.label().into(),
             description: format!("{}{}{note}", g.description, if name.starts_with("CE_") { " 電解コンデンサ: 極性があります (四角いパッド・記号の + が プラス側)。耐圧の 2 倍ほどの余裕を見て選び、逆向きにつなぐと壊れます。" } else if name.starts_with("CT_") { " タンタルコンデンサ: 極性があります (記号の + が プラス側)。ESR は電解より小さめですが、耐圧の 2 倍以上の余裕を見ないと、ショートして燃えることがあります。" } else if name.starts_with("CF_") { " フィルムコンデンサ: 極性はありません。ESR・ESL が小さく、容量の温度変化や電圧による変化も小さいので、フィルタやタイミング回路に向きます。" } else { "" }),

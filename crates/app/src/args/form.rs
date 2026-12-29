@@ -29,6 +29,11 @@ pub(super) fn apply(app: &mut App, a: &Args) {
             app.sch.resume_form(id);
         }
     }
+    // --form-draw [N [done]]: 「等価回路を描く」 with example N on it; done: made into the model
+    if let Some(i) = a.all("--form-draw").next() {
+        let w = |k: usize| a.words::<1>(i + k).map(|w| w[0].to_string());
+        app.sch.draw_model_from_args(w(1).and_then(|n| n.parse().ok()), w(2).as_deref() == Some("done"));
+    }
     // --form-arrange: 「役割で並べる」 on the form's pins; --form-try [open]: 「試す回路」 (and the circuit opened)
     if a.has("--form-arrange") {
         app.sch.arrange_form_pins();

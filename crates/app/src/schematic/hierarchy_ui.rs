@@ -79,9 +79,11 @@ impl SchEditor {
             };
             let galley = painter.layout_no_wrap(text, crate::theme::canvas_font(&painter, 13.0), PORT_TEXT);
             let (w, h) = (galley.size().x, 8.0);
-            let pts = vec![p, p + Vec2::new(6.0, -h), p + Vec2::new(12.0 + w, -h), p + Vec2::new(12.0 + w, h), p + Vec2::new(6.0, h)];
+            // (in a model's drawing the terminals at the left have their flags outwards, off the wires)
+            let out = if self.in_desk && port.dir == PortDir::Io && self.sch.ports.iter().map(|q| q.pos.0).min() == Some(port.pos.0) && self.sch.ports.iter().any(|q| q.pos.0 != port.pos.0) { -1.0 } else { 1.0 };
+            let pts: Vec<Pos2> = [(0.0, 0.0), (6.0, -h), (12.0 + w, -h), (12.0 + w, h), (6.0, h)].iter().map(|(x, y)| p + Vec2::new(out * x, *y)).collect();
             painter.add(egui::Shape::convex_polygon(pts, PORT_FILL, egui::Stroke::new(if sel { 2.5 } else { 1.2 }, if sel { Color32::from_rgb(0, 80, 220) } else { PORT_EDGE })));
-            painter.galley(p + Vec2::new(9.0, -galley.size().y / 2.0), galley, PORT_TEXT);
+            painter.galley(p + Vec2::new(if out < 0.0 { -9.0 - w } else { 9.0 }, -galley.size().y / 2.0), galley, PORT_TEXT);
         }
     }
 
