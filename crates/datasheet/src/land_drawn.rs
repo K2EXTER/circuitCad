@@ -139,11 +139,40 @@ fn layout(pads: &[Rect]) -> Option<Layout> {
     }
 }
 
+/// Numbers printed up the page, whose letters come as words of their own ("6" ".7" one over the other, ST's): each joined from
+/// the bottom, and the words that are in them. Pin numbers one over another have no point and are left.
+fn turned_numbers(words: &[&Word]) -> (Vec<String>, Vec<usize>) {
+    let part = |w: &Word| w.text.chars().count() <= 2 && w.text.chars().all(|c| c.is_ascii_digit() || c == '.');
+    let mid = |w: &Word| (w.rect.x0 + w.rect.x1) / 2.0;
+    // (their boxes run into one another by up to half a letter)
+    let above = |w: &Word, next: &Word| (-0.6 * (w.rect.y1 - w.rect.y0)..1.5).contains(&(w.rect.y0 - next.rect.y1)) && next.rect.y0 < w.rect.y0;
+    let mut order: Vec<usize> = (0..words.len()).filter(|i| part(words[*i])).collect();
+    order.sort_by(|a, b| words[*b].rect.y1.total_cmp(&words[*a].rect.y1));
+    let (mut out, mut taken): (Vec<String>, Vec<usize>) = (vec![], vec![]);
+    for &i in &order {
+        if taken.contains(&i) {
+            continue;
+        }
+        let mut chain = vec![i];
+        while let Some(&n) = order.iter().find(|&&n| !chain.contains(&n) && (mid(words[n]) - mid(words[chain[0]])).abs() < 1.5 && above(words[chain[chain.len() - 1]], words[n])) {
+            chain.push(n);
+        }
+        let text: String = chain.iter().map(|n| words[*n].text.as_str()).collect();
+        if chain.len() >= 2 && text.matches('.').count() == 1 && text.parse::<f64>().is_ok() {
+            out.push(text);
+            taken.extend(chain);
+        }
+    }
+    (out, taken)
+}
+
 /// The sizes printed in `area`, each value once: "7.0", "2.742", and the millimetres of "0.024(0.61)".
 fn printed(words: &[Word], area: Rect) -> Vec<f64> {
     let mut out = vec![];
-    for w in words.iter().filter(|w| w.rect.x1 > area.x0 && w.rect.x0 < area.x1 && w.rect.y1 > area.y0 && w.rect.y0 < area.y1) {
-        for t in w.text.split(|c: char| !(c.is_ascii_digit() || c == '.')) {
+    let here: Vec<&Word> = words.iter().filter(|w| w.rect.x1 > area.x0 && w.rect.x0 < area.x1 && w.rect.y1 > area.y0 && w.rect.y0 < area.y1).collect();
+    let (upward, taken) = turned_numbers(&here);
+    for t in here.iter().enumerate().filter(|(i, _)| !taken.contains(i)).map(|(_, w)| w.text.as_str()).chain(upward.iter().map(String::as_str)) {
+        for t in t.split(|c: char| !(c.is_ascii_digit() || c == '.')) {
             // (the OCR reads a drawn "3.80" as "3180": the point as a thin 1)
             let pointed = match t.as_bytes() {
                 [a, b'1', b, c] => format!("{}.{}{}", *a as char, *b as char, *c as char).parse::<f64>().ok(),
@@ -202,8 +231,10 @@ fn sized(l: &Layout, sizes: &[f64]) -> Option<([f64; 4], (f64, f64))> {
 
 /// The land pattern drawn near a heading of the page (`headings`: where "Recommended Footprint" and its like stand).
 pub fn drawn_land(page: usize, words: &[Word], strokes: &[Stroke], boxes: &[Rect], headings: &[Rect], page_height: f32) -> Option<LandPattern> {
-    let family = family_of(words, page_height);
+    let titled = family_of(words, page_height);
     for h in headings {
+        // the package in the page's title, else in the figure's own ("Figure 36. LQFP48 - Footprint example")
+        let family = titled.or_else(|| words.iter().filter(|w| (w.rect.y0 - h.y0).abs() < 3.0).find_map(|w| crate::draft::package_of(&w.text).map(|p| p.0)));
         let area = Rect { x0: h.x0 - 120.0, y0: h.y0 - REACH, x1: h.x1 + 120.0, y1: h.y1 + REACH };
         let rects = rectangles(strokes, boxes, area);
         // the groups of equal rectangles
@@ -235,8 +266,8 @@ pub fn drawn_land(page: usize, words: &[Word], strokes: &[Stroke], boxes: &[Rect
             let sides = (!even).then_some((f.left as u32, f.top as u32, f.span_y));
             found.push((LandPattern { page, family, pins, pad_l: f.len, pad_w: f.width, pitch: Some(f.pitch), row: Some(f.span_x), quad: true, ep, ep_pin: ep.map(|_| (pins + 1).to_string()), sides, tab: None }, far(&f.all)));
         }
-        // a row of leads and a tab
-        for g in groups.iter().filter(|g| (2..=9).contains(&g.len())) {
+        // a row of leads and a tab (not the resist's openings round the pads of four sides, two of them and a third, ST's LQFP32)
+        for g in groups.iter().filter(|g| (2..=9).contains(&g.len()) && ring.is_empty()) {
             for t in groups.iter().filter(|t| t.len() == 1).map(|t| &t[0]) {
                 if let Some(t) = tabbed(g, t, around) {
                     found.push((LandPattern { page, family, pins: t.leads as u32, pad_l: t.len, pad_w: t.width, pitch: Some(t.pitch), tab: Some(t.tab), ..Default::default() }, far(&t.all)));
@@ -333,6 +364,14 @@ mod tests {
         assert_eq!((l.pins, l.pitch, l.ep, l.ep_pin.as_deref()), (6, Some(0.55), Some((1.0, 1.6)), Some("7")), "{l:?}");
     }
 
+    #[test]
+    fn a_number_up_the_page_is_joined_and_pin_numbers_are_not() {
+        let w = |t: &str, x: f32, y0: f32, y1: f32| Word::plain(t, Rect { x0: x, y0, x1: x + 5.0, y1 });
+        // ST's "6.7", from the bottom; pins 1 to 3 down a side
+        let words = [w("6", 394.8, 201.8, 210.8), w(".7", 394.8, 194.3, 205.8), w("1", 200.0, 100.0, 109.0), w("2", 200.0, 110.0, 119.0), w("3", 200.0, 120.0, 129.0)];
+        assert_eq!(printed(&words, Rect { x0: 0.0, y0: 0.0, x1: 600.0, y1: 800.0 }), [1.0, 2.0, 3.0, 6.7]);
+    }
+
     /// The sheets at hand (`microohm-meter/`, not in the repository), against the numbers printed in their figures.
     #[test]
     #[ignore]
@@ -340,7 +379,8 @@ mod tests {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../microohm-meter");
         // (file, page, pins, length, width, pitch, row): onsemi's SOIC-8 and Micro8, IR's Micro3 twice (one of them stretched),
         // onsemi's SOT-23 with its letters drawn as lines; none for MPS's, which says it is not to scale
-        let want: [(&str, usize, u32, [f64; 4]); 7] = [
+        let want: [(&str, usize, u32, [f64; 4]); 8] = [
+            ("stm32g030c6.pdf", 87, 20, [1.35, 0.4, 0.65, 5.75]),
             ("lm2904.pdf", 13, 8, [1.52, 0.6, 1.27, 5.5]),
             ("lm2904.pdf", 14, 8, [0.8, 0.48, 0.65, 4.45]),
             ("irlml6344.pdf", 8, 3, [0.972, 0.802, 0.95, 1.77]),
@@ -363,11 +403,23 @@ mod tests {
             assert_eq!((l.quad, l.pins, l.pad_l, l.pad_w, l.pitch, l.ep), (true, 16, 0.6, 0.24, Some(0.5), Some((1.68, 1.68))), "{l:?}");
             assert!((l.row.unwrap() - 2.8).abs() < 0.01 && l.sides.is_none(), "{l:?}");
         }
+        // ST's LQFP32 (the resist drawn round each side) and LQFP48
+        if let Ok(ds) = crate::Datasheet::open_file(&dir.join("stm32g030c6.pdf")) {
+            let all = ds.land_patterns();
+            // (its SO8N is not to scale, by a tenth between its sizes, and does not say so)
+            assert!(all.iter().all(|l| l.page + 1 != 85));
+            for (page, pins, v) in [(91, 32, [1.2, 0.45, 0.8, 8.6]), (94, 48, [1.2, 0.3, 0.5, 8.5])] {
+                let l = all.iter().find(|l| l.page + 1 == page).unwrap_or_else(|| panic!("p.{page}"));
+                let got = [l.pad_l, l.pad_w, l.pitch.unwrap(), l.row.unwrap()];
+                assert!(l.family == Some("lqfp") && l.four_sided() && l.pins == pins && got.iter().zip(v).all(|(a, b)| (a - b).abs() < 0.01), "p.{page}: {l:?}");
+            }
+        }
         // tabs: (file, page, family, leads, length, width, pitch, the tab across, along, between the centres)
-        let tabs: [(&str, usize, &str, u32, [f64; 6]); 3] = [
+        let tabs: [(&str, usize, &str, u32, [f64; 6]); 4] = [
             ("mc7900-d.pdf", 14, "d2pak", 2, [3.504, 1.016, 5.08, 8.38, 10.49, 16.155 - (3.504 + 8.38) / 2.0]),
             ("lm337.pdf", 21, "to-252", 2, [2.75, 1.0, 4.58, 6.15, 5.55, 6.7]),
             ("NDT3055L-D.pdf", 5, "sot-223", 3, [2.0, 1.5, 2.3, 2.0, 3.8, 6.3]),
+            ("lm2576-d.pdf", 28, "d2pak", 5, [3.05, 1.016, 1.702, 8.38, 10.49, 16.02 - (3.05 + 8.38) / 2.0]),
         ];
         for (f, page, family, leads, v) in tabs {
             let Ok(ds) = crate::Datasheet::open_file(&dir.join(f)) else { continue };

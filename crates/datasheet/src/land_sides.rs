@@ -166,7 +166,8 @@ pub fn tabbed(leads: &[Rect], tab: &Rect, sizes: impl Fn(Rect) -> Vec<f64>) -> O
         }
     }
     // (in inches alone, or the inches under the millimetres: a lead pitch under 0.6 is not a tabbed package's)
-    best.map(|b| b.1).filter(|t| t.pitch > 0.6)
+    // and nothing of a size no such package has (numbers of a page taken for millimetres: 34 and 48)
+    best.map(|b| b.1).filter(|t| t.pitch > 0.6 && t.pitch < 12.0 && t.len < 10.0 && t.width < 6.0 && t.tab.along < 25.0 && t.tab.across < 25.0)
 }
 
 #[cfg(test)]
