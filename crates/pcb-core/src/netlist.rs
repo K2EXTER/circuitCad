@@ -89,7 +89,13 @@ pub fn import_hints_report(board: &mut Board, hints: &NetHints) -> (usize, usize
 /// Synchronise the board with the netlist: add new parts (outside the board, ready to be
 /// dragged in), update value/footprint of existing ones while keeping their position,
 /// remove parts that left the schematic, and assign nets to pads.
+/// A net that only got another name takes its pours, vias and rules along (`changes::changes` tells what will change before it is done).
 pub fn import(board: &mut Board, parts: &[NetlistPart], nets: &[NetlistNet]) -> ImportReport {
+    crate::changes::import_but(board, parts, nets, &[])
+}
+
+/// The import itself: the parts and the nets of the pads.
+pub(crate) fn take(board: &mut Board, parts: &[NetlistPart], nets: &[NetlistNet]) -> ImportReport {
     let mut rep = ImportReport::default();
 
     let gone: Vec<String> =

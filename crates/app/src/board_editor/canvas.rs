@@ -33,6 +33,7 @@ impl BoardEditor {
         self.draw_highlight(&painter, rect, conn.as_deref());
         self.draw_overlays(&painter, rect);
         self.draw_advice(&painter, rect);
+        self.draw_import_marks(&painter, rect);
         self.draw_layer_badge(&painter, rect);
         self.draw_dimensions(&painter, rect);
         self.draw_live_drc(&painter, rect, ui.input(|i| i.pointer.hover_pos()));

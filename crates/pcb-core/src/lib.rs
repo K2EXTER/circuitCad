@@ -13,6 +13,7 @@ pub mod autoroute;
 pub mod body;
 mod connectors;
 pub mod bridge;
+pub mod changes;
 pub mod case;
 pub mod case_model;
 pub mod case_shape;

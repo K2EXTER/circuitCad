@@ -80,6 +80,7 @@ impl BoardEditor {
     }
 
     pub fn side_panel(&mut self, ui: &mut egui::Ui, sch: &SchEditor) {
+        self.import_window(ui.ctx(), sch);
         // the 手順 / 手で描く tabs stay at the top (as the schematic's 作図 / 解析); what is under them scrolls
         egui::Panel::top("board_panel_head").frame(egui::Frame::NONE.inner_margin(egui::Margin { left: 0, right: 0, top: 0, bottom: 6 })).resizable(false).show(ui, |ui| {
             crate::widgets::tab_bar(
@@ -107,8 +108,8 @@ impl BoardEditor {
             }
             if self.panel_tab == PanelTab::Steps {
             // the first thing to press, so it is not inside a fold
-            if crate::widgets::primary_button_wide(ui, None, "回路図から取り込み").on_hover_text(i18n::tr("回路図の部品とつながり (ネット) を基板に読み込みます。部品が並び、つなぐべき所に黄色の線 (未配線) が出ます。回路図を直したらもう一度押します")).clicked() {
-                self.import_from_schematic(sch);
+            if crate::widgets::primary_button_wide(ui, None, "回路図から取り込み").on_hover_text(i18n::tr("回路図の部品とつながり (ネット) を基板に読み込みます。部品が並び、つなぐべき所に黄色の線 (未配線) が出ます。回路図を直したらもう一度押します。部品のある基板では、何が変わるかの一覧が先に出て、入れない変更を外せます")).clicked() {
+                self.ask_import(sch);
             }
                 let diff = self.schematic_diff(sch).clone();
                 if !diff.is_empty() {

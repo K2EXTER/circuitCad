@@ -412,6 +412,8 @@ pub struct BoardEditor {
     pub post_layout_on: Option<f64>,
     violations: Vec<drc::Violation>,
     import_notes: Vec<String>,
+    /// 「回路図から取り込む前の確認」 while it is open (`import_ask.rs`).
+    import_ask: Option<import_ask::ImportAsk>,
     /// Counts changes (one per `checkpoint`) and replaced boards; `saved_rev` is its value when the board was last saved or opened.
     pub rev: u64,
     saved_rev: u64,
@@ -635,6 +637,7 @@ impl Default for BoardEditor {
             post_layout_on: None,
             violations: vec![],
             import_notes: vec![],
+            import_ask: None,
             rev: 0,
             saved_rev: 0,
             sync_cache: None,
@@ -731,6 +734,7 @@ const BG: Color32 = Color32::from_rgb(18, 22, 18);
 
 // The editor is one type spread over several files; the child modules see its private fields.
 mod history;
+mod import_ask;
 mod view;
 mod width;
 mod raster3d;

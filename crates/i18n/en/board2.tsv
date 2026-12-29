@@ -138,7 +138,7 @@ DRC の指摘は、クリックするとその場所に飛びます。直した�
 手で描く	Draw by hand
 ツールで基板に自分で描き込みます。作業する層・グリッド・層構成もここです	Draw on the board yourself with the tools. The working layer, grid and layer stackup are here too
 回路図から取り込み	Import from schematic
-回路図の部品とつながり (ネット) を基板に読み込みます。部品が並び、つなぐべき所に黄色の線 (未配線) が出ます。回路図を直したらもう一度押します	Loads the schematic's parts and connections (nets) onto the board. The parts are laid out and yellow lines (unrouted) show what to connect. Press again after changing the schematic
+回路図の部品とつながり (ネット) を基板に読み込みます。部品が並び、つなぐべき所に黄色の線 (未配線) が出ます。回路図を直したらもう一度押します。部品のある基板では、何が変わるかの一覧が先に出て、入れない変更を外せます	Loads the schematic's parts and connections (nets) onto the board. The parts are laid out and yellow lines (unrouted) show what to connect. Press again after changing the schematic On a board that has parts already, a list of what will change comes first, and you can leave changes out.
 回路図と違います: {}	Differs from schematic: {}
 取り込んだあとに、回路図が変わったか、基板が変わりました。「回路図から取り込み」を押すと、基板の部品の位置と配線は残したまま、値・形・つながりが回路図に合わせて更新されます	The schematic or the board changed after import. Press "Import from schematic" to update values, packages and connections to match the schematic, keeping part positions and tracks on the board
 手順 (上から順に)	Steps (from the top)

@@ -13,12 +13,44 @@ impl Session {
         Ok(obj(json!({"width": size.0, "height": size.1})))
     }
 
-    pub(super) fn board_import(&mut self, _rest: &[String]) -> Res {
+    pub(super) fn board_import(&mut self, rest: &[String]) -> Res {
+        // board import [dry=1] [leave=R3,U1,OLDNET]: with dry=1 only what would change; leave= the changes of these parts (or of these
+        // nets' names) out
+        let (_, kv) = options(rest);
+        let dry = opt(&kv, "dry") == Some("1");
+        let leave: Vec<String> = opt(&kv, "leave").map(|l| l.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()).unwrap_or_default();
         let gate = self.erc_gate()?;
         let circuit_ok = gate.is_none();
         let (parts, nets) = self.netlist_of();
         if parts.is_empty() {
             return Err("the schematic has no parts to import".into());
+        }
+        use pcb_core::changes::{changes, Change, What};
+        let none = Board::new("board", DEFAULT_SIZE.0, DEFAULT_SIZE.1);
+        let all = changes(self.board.as_ref().unwrap_or(&none), &parts, &nets);
+        let named = |c: &Change, n: &String| c.refdes == *n || matches!(&c.what, What::Rename { from, to, .. } if from == n || to == n);
+        if let Some(n) = leave.iter().find(|n| !all.iter().any(|c| named(c, n))) {
+            return Err(format!("leave={n}: nothing of that name would change (`board import dry=1` lists the changes)"));
+        }
+        let (left, taken): (Vec<Change>, Vec<Change>) = all.into_iter().partition(|c| leave.iter().any(|n| named(c, n)));
+        if dry {
+            let shown = |c: &Change| {
+                let mut v = match &c.what {
+                    What::Add { value, footprint } => json!({"change": "add", "part": c.refdes, "value": value, "footprint": footprint}),
+                    What::Remove { value, footprint } => json!({"change": "remove", "part": c.refdes, "value": value, "footprint": footprint}),
+                    What::Value { from, to } => json!({"change": "value", "part": c.refdes, "from": from, "to": to}),
+                    What::Footprint { from, to } => json!({"change": "footprint", "part": c.refdes, "from": from, "to": to}),
+                    What::Shape { footprint, parts } => json!({"change": "shape", "footprint": footprint, "parts": parts}),
+                    What::Net { pin, from, to } => json!({"change": "net", "part": c.refdes, "pin": pin, "from": from, "to": to}),
+                    What::Rename { from, to, pins } => json!({"change": "rename_net", "from": from, "to": to, "pins": pins}),
+                };
+                if c.tracks > 0 {
+                    v["tracks"] = json!(c.tracks);
+                }
+                v
+            };
+            return Ok(obj(json!({"dry": true, "circuit_ok": circuit_ok, "changes": taken.iter().map(shown).collect::<Vec<_>>(), "left_out": left.len(),
+                "note": "tracks: tracks that end on the pads concerned (left hanging by a remove, to be drawn again for a net). `leave=R3,OLDNET` keeps the board as it is for those."})));
         }
         let board = self.board.get_or_insert_with(|| Board::new("board", DEFAULT_SIZE.0, DEFAULT_SIZE.1));
         // library parts bring their own footprint; the footprints whose land is only roughly right are worked out again from the
@@ -44,7 +76,7 @@ impl Session {
                 }
             }
         }
-        let rep = netlist::import(board, &parts, &nets);
+        let rep = pcb_core::changes::import_but(board, &parts, &nets, &left);
         netlist::import_shops(board, &shops_of(&self.sch));
         netlist::import_swaps(board, &swaps);
         let sheets: Vec<(String, String)> = self.sch.flat().components.iter().filter(|c| !c.kind.is_power_symbol() && !c.sim_only).map(|c| (c.refdes.clone(), self.sch.sheet_name(sch_core::sheet_of(c.pos).0))).collect();

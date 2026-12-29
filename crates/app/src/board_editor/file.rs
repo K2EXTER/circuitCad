@@ -172,7 +172,7 @@ impl BoardEditor {
     }
 
     /// The parts and nets of the schematic as the board import sees them.
-    fn netlist_of(sch: &sch_core::Schematic) -> (Vec<NetlistPart>, Vec<NetlistNet>) {
+    pub(super) fn netlist_of(sch: &sch_core::Schematic) -> (Vec<NetlistPart>, Vec<NetlistNet>) {
         let sch = &*sch.flat();
         let parts: Vec<NetlistPart> = sch
             // a part of several units once (its first placement, Q6)
@@ -280,6 +280,13 @@ impl BoardEditor {
     }
 
     pub fn import_from_schematic(&mut self, sch_ed: &SchEditor) {
+        self.import_but(sch_ed, &[]);
+    }
+
+    /// The same but for the changes in `leave` (`import_ask.rs`): what they name stays as it is on the board.
+    pub(super) fn import_but(&mut self, sch_ed: &SchEditor, leave: &[pcb_core::changes::Change]) {
+        self.import_ask = None;
+        let old_shape = |name: &str| leave.iter().any(|c| matches!(&c.what, pcb_core::changes::What::Shape { footprint, .. } if footprint == name));
         let sch = &*sch_ed.sch.flat();
         let (parts, nets) = Self::netlist_of(sch);
         // library parts bring their own footprint
@@ -307,7 +314,7 @@ impl BoardEditor {
             if let Some(spec) = c.custom.as_ref().and_then(|sym| part_lib::swap_for(&sym.name, &sch_ed.library)) {
                 swaps.push((c.refdes.clone(), spec));
             }
-            if let Some(def) = found
+            if let Some(def) = found.filter(|d| !old_shape(&d.footprint_name()))
                 && let Ok(fp) = def.footprint() {
                     let shape = (def.name.clone(), serde_json::to_value(&fp).ok(), def.model3d.is_some());
                     match by_footprint.get(&def.footprint_name()) {
@@ -340,7 +347,7 @@ impl BoardEditor {
                     }
                 }
         }
-        let rep = netlist::import(&mut self.board, &parts, &nets);
+        let rep = pcb_core::changes::import_but(&mut self.board, &parts, &nets, leave);
         let shops: Vec<_> = sch.components.iter().map(|c| (c.refdes.clone(), c.shop_numbers())).collect();
         netlist::import_shops(&mut self.board, &shops);
         netlist::import_swaps(&mut self.board, &swaps);
@@ -364,6 +371,9 @@ impl BoardEditor {
             self.fit_pending = true;
         }
         self.status = format!("取り込み完了: 追加 {} / 更新 {} / 削除 {} / 警告 {}", rep.added.len(), rep.updated, rep.removed.len(), rep.warnings.len());
+        if !leave.is_empty() {
+            self.status += &i18n::trf!(" (外した {} 件は、基板のままです)", leave.len());
+        }
     }
 }
 

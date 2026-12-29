@@ -231,7 +231,7 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
                                         tran_* / ac_* = signal name as the answer shows it (V(OUT)); at= takes 1k, 10k ...
  Board
   board new [W H]                       empty board (mm), default 60 40
-  board import                          parts and nets from the schematic (creates the board if needed)
+  board import [dry=1] [leave=R3,NET]   parts and nets from the schematic (creates the board if needed); dry=1: only what would change; leave= keeps the board as it is for those
   board pour [net=GND]                  the GND pour of the editor (bottom copper + a via per surface pad); do it BEFORE autoplace: the poured net then drops out of the placement and the parts sit closer
   board stitch [net=GND] [pitch=5] [mode=grid|fence]   stitching vias where the net is poured on two layers (grid over the overlap, or a fence along the edge); do it AFTER route
   board fiducials [d=1.0] [open=3.0] [remove=1]   three pick-and-place marks near the corners (only for machine assembly)

@@ -213,6 +213,10 @@ fn creepage(app: &mut App, a: &Args) {
         app.board_ed.open_advice();
         app.board_ed.advice.crack = a.val("--advice") == Some("crack");
     }
+    // --import-ask: 「回路図から取り込む前の確認」, when the schematic differs from the board
+    if a.has("--import-ask") {
+        app.board_ed.open_import_ask(&app.sch);
+    }
     if !a.has("--creepage") {
         return;
     }

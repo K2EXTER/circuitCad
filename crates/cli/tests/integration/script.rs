@@ -3652,3 +3652,21 @@ fn antires_names_the_two_capacitors_and_a_change_that_helps() {
     assert_eq!((n["net"].as_str(), n["over"].as_bool(), n["peaks"][0]["coil"].as_str(), n["peaks"][0]["cap"].as_str()), (Some("3V3"), Some(true), Some("C1"), Some("C2")), "{n}");
     assert!(!n["remedies"].as_array().unwrap().is_empty(), "{n}");
 }
+
+/// `board import dry=1` tells what would change without changing it, and `leave=` keeps a part of the board as it is.
+#[test]
+fn an_import_can_be_looked_at_and_taken_in_part() {
+    let (a, ok) = ccad(
+        "new\nadd V 5 as=V1\nadd R 1k as=R1\nadd R 2k as=R2\nnet VCC V1.+ R1.1\nnet MID R1.2 R2.1\nnet GND V1.- R2.2\nboard import\nboard import dry=1\nvalue R1 3k\nvalue R2 4k\nboard import dry=1\nboard import leave=R2\nboard import dry=1\n",
+        Flags::default(),
+    );
+    assert!(ok, "{a:?}");
+    let dry: Vec<&Value> = a.iter().filter(|v| v["dry"] == true).collect();
+    assert_eq!(dry[0]["changes"], serde_json::json!([]));
+    assert_eq!(dry[1]["changes"], serde_json::json!([{"change": "value", "part": "R1", "from": "1k", "to": "3k"}, {"change": "value", "part": "R2", "from": "2k", "to": "4k"}]));
+    // only R2 is left to do
+    assert_eq!(dry[2]["changes"], serde_json::json!([{"change": "value", "part": "R2", "from": "2k", "to": "4k"}]));
+    let (a, ok) = ccad("new\nadd R 1k as=R1\nadd R 2k as=R2\nnet A R1.1 R2.1\nboard import dry=1\nboard import\nboard import leave=R9\n", Flags::default());
+    assert_eq!(a.iter().find(|v| v["dry"] == true).unwrap()["changes"].as_array().unwrap().len(), 2, "both are to be added");
+    assert!(!ok && a.last().unwrap()["error"].as_str().unwrap().contains("R9"), "{a:?}");
+}

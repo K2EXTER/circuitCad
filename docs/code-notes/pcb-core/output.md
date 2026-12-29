@@ -2,7 +2,7 @@
 
 (`docs/code-notes/pcb-core.md` の目次から分けた。内容は元のまま)
 
-- `netlist.rs` 回路図→基板の取込 / `parts.rs` `place_part` / `footprints.rs`・`package.rs` フットプリント
+- `netlist.rs` 回路図→基板の取込・`changes.rs` 取り込むと変わることの一覧と、選んだ分だけの取り込み / `parts.rs` `place_part` / `footprints.rs`・`package.rs` フットプリント
 - `fab.rs` 発注先プリセット(`PRESETS`)と発注前チェック(`preflight`)。`preflight` には料金の枠(`FabPreset.cheap_size`、JLCPCB・PCBWay は 100×100 mm。超えると Info、ブロックしない)と配線の電圧降下(`net_currents` を入れたネットで最悪のパッドが `MAX_DROP_V`=0.1 V 超なら Warn)も入る。回路図と基板の食い違いは `schematic_sync_check`(アプリが `SchDiff` から作って先頭に入れる。ネットの違い・部品の追加/削除は Error、値・形だけなら Warn) / `gerber_view.rs` 書き出したガーバー・ドリルを読み戻して絵にする(`Preview`)
 - 部品のシルクの極性の印(`parts.rs` の `set_part`): 外形を持たないフットプリント(ライブラリ部品のダイオードなど、パッドだけのもの)は、パッドを囲む四角の枠になる。そのうち**パッドが `K` と `A` の 2 つだけで、2 つのパッドの間に 2 mm 以上のすき間がある**ものには、カソード側(`K` のパッドの内側 0.5 mm)に、枠を横切る太さ 0.3 mm の線(帯)を足す(DO-35 など。0805 のような小さい部品には足さない)。内蔵の `D_DO-35_7.62` と `LED_5mm` は、自前の外形と帯を持つので触らない。
 - `footprints.rs` の IC の小さな形 (2026-11-17、部品作成の下書きが使う): `SOT-23-3`・`TO-92-3` (`SOT-23`・`TO-92` と同じ位置でパッドが番号。基本の NPN 記号は B/E/C の方を使う)、`SOT-23-5`・`SOT-23-6` (1〜3 が片側、残りが反対側を戻る。同梱の MCP6001 のランド)、`SOT-223` (3 本とタブ。タブは 2 番のパッド: KiCad の TabPin2、同梱の AMS1117 のランド)、`TO-220-3` (立てた 3 本、2.54 mm、穴 1.1、同梱の LM7805)。
