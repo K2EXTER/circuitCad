@@ -219,6 +219,7 @@ impl SchEditor {
             let recents: Vec<usize> = self.lib.prefs.recent.iter().filter_map(by_name).filter(|i| !favs.contains(i)).collect();
             let mut toggle_fav: Option<String> = None;
             let mut edit_part: Option<PartDef> = None;
+            let mut base_part: Option<PartDef> = None;
             let mut export_part: Option<PartDef> = None;
             let mut delete_part: Option<String> = None;
             let mut row = |ui: &mut egui::Ui, i: usize, selected: bool, prefs: &library::LibPrefs| {
@@ -363,9 +364,12 @@ impl SchEditor {
                         });
                     }).header_response.on_hover_text(i18n::tr("部品の説明の全文、モデルの出どころと限界、ピン表"));
                     // the buttons that change the part file, last: choosing a part and its value comes first
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         if ui.small_button(i18n::tr("編集…")).on_hover_text(i18n::tr("この部品を部品作成の窓で開いて、ピン・部品の形・モデル・定格などを直します。保存すると書き換わります (名前を変えると別の部品として追加)")).clicked() {
                             edit_part = Some(d.clone());
+                        }
+                        if ui.small_button(i18n::tr("元にして作る…")).on_hover_text(i18n::tr("この部品のピン・記号・部品の形・モデル・定格を写した、新しい部品を作ります。同じパッケージ・同じピンの並びの部品を足すとき、型番・値・データシートだけ変えれば済みます。元の部品は変わりません")).clicked() {
+                            base_part = Some(d.clone());
                         }
                         if ui.small_button(i18n::tr("1 ファイルで書き出す…")).on_hover_text(i18n::tr("ほかの人に渡すため、部品 (ピン・部品の形・モデル・定格・3D の形・メーカーの STEP・データシートの版と読んだ値) を 1 つの .ccpart ファイルにします。受け取った人は「部品を読み込む」で追加します。データシートの PDF は入りません")).clicked() {
                             export_part = Some(d.clone());
@@ -404,6 +408,10 @@ impl SchEditor {
             if let Some(d) = edit_part {
                 self.status = format!("{} を編集します。保存すると書き換わります", d.name);
                 self.form = Some(PartForm::from_def(&d));
+            }
+            if let Some(d) = base_part {
+                self.status = i18n::trf!("{} を元に、新しい部品を作ります", d.name);
+                self.form = Some(PartForm::based_on(&d));
             }
             // the library folder in one row: read it again, or open it (where the parts are saved; the path is in the hover)
             let folder = self.lib.dir.display().to_string();

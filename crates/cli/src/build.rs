@@ -266,6 +266,14 @@ impl Session {
 
     pub fn part(&self, args: &[String]) -> Res {
         let name = args.first().ok_or("part NAME")?;
+        // `part print NAME FILE.svg`: the full-size print of its pads, to lay the real part on
+        if name == "print" {
+            let [_, part, file] = args else { return Err("part print NAME FILE.svg   (the part's pads and holes at 1:1 with their pin numbers and a 50 mm scale: print it at 100 % and lay the real part on it)".into()) };
+            let d = self.find_part(part)?;
+            let svg = pcb_core::print_check::print_footprint_svg(&d.footprint()?, &d.name)?;
+            std::fs::write(file, &svg).map_err(|e| format!("{file}: {e}"))?;
+            return Ok(obj(json!({"file": file, "part": d.name, "ruler_mm": pcb_core::print_check::RULER_MM})));
+        }
         if let Some(k) = basic_kind(name) {
             let pins: Vec<Value> = k.pins().iter().map(|(n, _)| json!({"pin": n, "name": n})).collect();
             return Ok(obj(json!({"name": k.label(), "basic": true, "prefix": k.prefix(), "default_value": k.default_value(), "footprint": k.default_footprint(), "pins": pins, "simulates": true})));

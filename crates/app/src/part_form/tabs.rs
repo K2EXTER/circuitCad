@@ -477,6 +477,13 @@ impl PartForm {
                     self.start_pad_edit();
                 }
                 self.hole_read_ui(ui);
+                let ready = self.to_def().ok().is_some_and(|d| d.footprint().is_ok_and(|f| !f.pads.is_empty()));
+                if crate::widgets::unless(ui, (!ready).then_some("パッドがまだ作れません。右の赤い行を直すと押せます"), egui::Button::new(i18n::tr("原寸の図…")))
+                    .on_hover_text(i18n::tr("この部品のパッドと穴を 1:1 で白い紙に描いた図 (SVG) を保存します。「実際のサイズ」で印刷し、届いた実物を当てると、基板を作る前にパッドの間違いが分かります。50 mm の目盛りで、縮んでいないかも確かめられます"))
+                    .clicked()
+                {
+                    self.request = Some(FormRequest::PrintPads);
+                }
             });
             self.hole_read_msg_ui(ui);
             if let Some(err) = self.pad_edit_error.take() {

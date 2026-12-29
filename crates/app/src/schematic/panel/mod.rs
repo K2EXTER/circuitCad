@@ -375,6 +375,16 @@ impl SchEditor {
         }
     }
 
+    /// The full-size print of a part's pads, into a file the person chooses.
+    pub(super) fn save_pad_print(&mut self, d: &part_lib::PartDef) {
+        let name = format!("{}-fullsize.svg", d.name.trim());
+        let Some(p) = rfd::FileDialog::new().add_filter("SVG", &["svg"]).set_file_name(name).save_file() else { return };
+        self.status = match d.footprint().and_then(|f| pcb_core::print_check::print_footprint_svg(&f, &d.name)).and_then(|s| std::fs::write(&p, s).map_err(|e| e.to_string())) {
+            Ok(()) => i18n::trf!("原寸の図を保存しました: {} (ブラウザで開き、「実際のサイズ」で印刷します)", p.display()),
+            Err(e) => i18n::trf!("原寸の図を保存できませんでした: {e}"),
+        };
+    }
+
     /// The windows of the part form and the KiCad import (nothing is drawn in the panel itself, so no gap or line goes before it: a
     /// line was left under the part buttons).
     pub(super) fn panel_forms(&mut self, ui: &mut egui::Ui) {
@@ -384,7 +394,7 @@ impl SchEditor {
             // beside the left panel and as tall as the screen allows, so a long tab (the package, the ratings) shows whole
             let tall = (ui.ctx().content_rect().height() - crate::widgets::beside_panel().y - 40.0).clamp(560.0, 900.0);
             egui::Window::new(if form.editing().is_some() { i18n::tr("部品を編集") } else { i18n::tr("部品を作成") }).open(&mut open).default_pos(crate::widgets::beside_panel()).default_size([980.0, tall]).resizable(true).show(ui.ctx(), |ui| crate::widgets::window_body(ui, |ui| {
-                saved = form.ui(ui);
+                saved = form.ui(ui, &self.library);
             }));
             // the file buttons of the form: the library belongs to the editor
             match form.request.take() {
@@ -396,6 +406,18 @@ impl SchEditor {
                     }
                 }
                 Some(crate::part_form::FormRequest::ImportKicad) => self.open_kicad_import(),
+                Some(crate::part_form::FormRequest::Use(name)) => {
+                    if let Some(k) = self.library.iter().position(|d| d.name == name) {
+                        self.choose_library_part(k);
+                        self.status = i18n::trf!("ライブラリの {name} を選びました。回路図をクリックすると置けます");
+                        open = false;
+                    }
+                }
+                Some(crate::part_form::FormRequest::PrintPads) => {
+                    if let Ok(d) = form.to_def() {
+                        self.save_pad_print(&d);
+                    }
+                }
                 None => {}
             }
             // several parts made at once (every voltage of a regulator)

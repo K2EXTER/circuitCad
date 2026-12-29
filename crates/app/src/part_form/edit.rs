@@ -177,7 +177,7 @@ impl PartForm {
 
     /// The part this form was opened from (None = a new part).
     pub fn editing(&self) -> Option<&str> {
-        self.orig.as_ref().map(|d| d.name.as_str())
+        self.orig.as_ref().filter(|_| self.copy_of.is_none()).map(|d| d.name.as_str())
     }
 
     /// The number of pads the opened part's package has, while the pin table still lists the same pins in

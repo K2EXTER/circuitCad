@@ -77,6 +77,7 @@ impl PartForm {
             if issues.is_empty() {
                 ui.colored_label(crate::theme::ok(), i18n::tr("✔ 問題は見つかりません"));
             }
+            self.doubles_note(ui);
             let replaces = self.editing() == Some(def.name.as_str());
             let (label, tip) = if replaces {
                 ("保存して上書き", "「{}」をこの内容で書き換えます。すでに回路図に置いた部品は、そのままです (新しく置く部品から変わります)。名前を変えて押すと、別の部品として追加します")

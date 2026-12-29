@@ -10,12 +10,16 @@ use pcb_core::package::{HoleSpec, PackageSpec, PadSpec};
 use sch_core::{LifeRating, PartRatings, PinSide, RippleRating, SimKind, SimModel, SpecRow};
 
 /// What the form asks the editor to do, because the editor owns the library: add a part from a file.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub enum FormRequest {
     /// Read a `.part.json` into the library.
     ImportJson,
     /// Open the KiCad import window.
     ImportKicad,
+    /// Close the form and choose this part of the library instead.
+    Use(String),
+    /// Save the full-size print of the part's pads (`pcb_core::print_check`).
+    PrintPads,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -356,6 +360,9 @@ pub struct PartForm {
     pub cmp: simple_kinds::ComparatorInput,
     /// The library part being edited (None = a new part), see `edit.rs`.
     pub orig: Option<PartDef>,
+    /// The library part this new one was made from (`base_on.rs`), and the parts of the library like it.
+    pub copy_of: Option<String>,
+    pub doubles: base_on::Doubles,
     /// Keep the package of `orig` as it is (a pad list written by hand): the dimensions of the package tab do not describe it.
     pub keep_package: bool,
     /// "穴の図から読む": the last reading of a PC hole layout (`hole_read.rs`).
@@ -556,6 +563,8 @@ impl Default for PartForm {
             zener: Default::default(),
             cmp: Default::default(),
             orig: None,
+            copy_of: None,
+            doubles: Default::default(),
             keep_package: false,
             hole_read: Default::default(),
             pad_edit: None,
@@ -607,6 +616,7 @@ mod symdraw;
 pub use symdraw::DrawTool;
 mod padtable;
 mod hole_read;
+mod base_on;
 mod padedit;
 mod glyph_pick;
 pub use glyph_pick::glyph_combo;
@@ -632,9 +642,10 @@ use parse::*;
 
 impl PartForm {
     /// Draws the form. Returns a finished definition when the user presses save.
-    pub fn ui(&mut self, ui: &mut egui::Ui) -> Option<PartDef> {
+    pub fn ui(&mut self, ui: &mut egui::Ui, library: &[PartDef]) -> Option<PartDef> {
         self.follow_body();
         let built = self.to_def();
+        self.look_for_doubles(&built, library);
         self.sheet.take_dropped(ui.ctx());
         self.sheet.window(ui.ctx());
         self.draft_window(ui.ctx());
@@ -682,6 +693,7 @@ impl PartForm {
         ui.add_space(4.0);
         self.sheet.message(ui);
         self.pick_message(ui);
+        self.copy_note(ui, &built);
         // the two columns fill the window's height (a fixed height left the bottom of a long tab cut off above
         // empty space when the window was taller, and hid more of it when the window was shorter)
         // the save bar first, at the bottom of the window: the columns take what is left above it
@@ -709,7 +721,8 @@ impl PartForm {
                 self.preview_pane(ui, &built);
             });
         });
-        saved
+        // a part that is in the library already is saved when the person says so
+        self.ask_about_doubles(saved).or_else(|| self.doubles_window(ui.ctx()))
     }
 }
 

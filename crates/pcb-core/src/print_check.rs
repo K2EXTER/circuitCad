@@ -54,12 +54,49 @@ fn wrap(text: &str, width: f64, font: f64) -> Vec<String> {
     out
 }
 
+/// The print of one part's pads (候補 Q22), to lay the part on before it is on any board: the pads and holes with their pin
+/// numbers, and the silk of the body.
+pub fn print_footprint_svg(fp: &crate::footprints::Footprint, name: &str) -> Result<String, String> {
+    if fp.pads.is_empty() {
+        return Err("部品にパッドがないので、当てて確かめるものがありません。先に部品の形を決めてください".into());
+    }
+    let mut lo = Point::new(f64::MAX, f64::MAX);
+    let mut hi = Point::new(f64::MIN, f64::MIN);
+    let mut reach = |x: f64, y: f64| {
+        (lo.x, lo.y) = (lo.x.min(x), lo.y.min(y));
+        (hi.x, hi.y) = (hi.x.max(x), hi.y.max(y));
+    };
+    for p in &fp.pads {
+        let (w, h) = p.shape.size();
+        reach(p.pos.x - w / 2.0, p.pos.y - h / 2.0);
+        reach(p.pos.x + w / 2.0, p.pos.y + h / 2.0);
+    }
+    for l in &fp.silk {
+        reach(l.a.x, l.a.y);
+        reach(l.b.x, l.b.y);
+    }
+    let mut b = Board::new(name, 1.0, 1.0);
+    let refdes = "\u{200b}";
+    b.add_footprint(fp.clone());
+    b.set_part(Part { refdes: refdes.into(), value: String::new(), footprint: fp.name.clone(), pos: Point::new(0.0, 0.0), rot: 0, side: Side::Top })?;
+    b.outline = vec![lo, Point::new(hi.x, lo.y), hi, Point::new(lo.x, hi.y)];
+    page(&b, Side::Top, true)
+}
+
 /// The print of side `side` (Top or Bottom; the through holes are on both).
 pub fn print_check_svg(board: &Board, side: Side) -> Result<String, String> {
-    let (lo, hi) = board.bounds().ok_or("基板に外形がないので、原寸の図を作れません。先に外形を決めてください")?;
+    if board.bounds().is_none() {
+        return Err("基板に外形がないので、原寸の図を作れません。先に外形を決めてください".into());
+    }
     if board.pads.is_empty() {
         return Err("基板に部品がないので、当てて確かめるものがありません。先に回路図から部品を取り込んでください".into());
     }
+    page(board, side, false)
+}
+
+/// The page. `part`: the pads of one part: no board edge, but its silk and pin numbers.
+fn page(board: &Board, side: Side, part: bool) -> Result<String, String> {
+    let (lo, hi) = board.bounds().ok_or("外形がありません")?;
     let mirror = side == Side::Bottom;
     let (bw, bh) = (hi.x - lo.x, hi.y - lo.y);
     let w = (bw + 2.0 * MARGIN).max(MIN_W).max(RULER_MM + 2.0 * MARGIN);
@@ -72,7 +109,7 @@ pub fn print_check_svg(board: &Board, side: Side) -> Result<String, String> {
     let to = |p: Point| (if mirror { x0 + (hi.x - p.x) } else { x0 + (p.x - lo.x) }, y0 + (hi.y - p.y));
     let mut s = String::new();
     let _ = write!(s, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{}mm\" height=\"{}mm\" viewBox=\"0 0 {} {}\" font-family=\"sans-serif\">", n(w), n(h), n(w), n(h));
-    let what = if mirror { "裏面 (下から見た図)" } else { "表面" };
+    let what = if part { "パッド (上から見た図)" } else if mirror { "裏面 (下から見た図)" } else { "表面" };
     let _ = write!(s, "<title>{} 原寸の確かめ ({what})</title>", esc(&board.name));
     let _ = write!(s, "<rect x=\"0\" y=\"0\" width=\"{}\" height=\"{}\" fill=\"#fff\"/>", n(w), n(h));
     let title = format!("原寸の確かめ: {}{what}", if board.name.is_empty() { String::new() } else { format!("{} の", board.name) });
@@ -80,7 +117,7 @@ pub fn print_check_svg(board: &Board, side: Side) -> Result<String, String> {
     for (k, line) in lines.iter().enumerate() {
         let _ = write!(s, "<text x=\"{}\" y=\"{}\" font-size=\"{STEP_FONT}\">{}</text>", n(MARGIN), n(MARGIN + 10.0 + k as f64 * STEP_PITCH), esc(line));
     }
-    if board.outline.len() >= 3 {
+    if board.outline.len() >= 3 && !part {
         let pts: Vec<String> = board.outline.iter().map(|p| { let (a, b) = to(*p); format!("{},{}", n(a), n(b)) }).collect();
         let _ = write!(s, "<polygon points=\"{}\" fill=\"none\" stroke=\"#888\" stroke-width=\"0.2\"/>", pts.join(" "));
     }
@@ -103,12 +140,27 @@ pub fn print_check_svg(board: &Board, side: Side) -> Result<String, String> {
             let _ = write!(s, "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"#fff\"/>", n(cx - sw / 2.0), n(cy - sh / 2.0), n(sw), n(sh), n(d / 2.0));
         }
     }
+    if part {
+        for l in &board.silk {
+            let ((x1, y1), (x2, y2)) = (to(l.a), to(l.b));
+            let _ = write!(s, "<line x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\" stroke=\"#888\" stroke-width=\"0.12\"/>", n(x1), n(y1), n(x2), n(y2));
+        }
+        // the pin numbers, white on the pad (red beside the hole of a leaded one), as big as the pad lets them
+        for pad in &board.pads {
+            let (cx, cy) = to(pad.pos);
+            let (pw, ph) = pad.shape.size();
+            let wide = 0.6 * pad.pin.chars().count().max(1) as f64;
+            let size = (0.8 * ph).min(0.9 * pw / wide).clamp(0.2, 1.4);
+            let (x, y, colour) = if pad.drill.is_some() { (cx + pw / 2.0 + 0.7, cy, "#c03030") } else { (cx, cy, "#fff") };
+            let _ = write!(s, "<text x=\"{}\" y=\"{}\" font-size=\"{}\" fill=\"{colour}\" text-anchor=\"middle\">{}</text>", n(x), n(y + 0.35 * size), n(if pad.drill.is_some() { 1.2 } else { size }), esc(&pad.pin));
+        }
+    }
     for h in &board.holes {
         let (cx, cy) = to(h.pos);
         let _ = write!(s, "<circle cx=\"{}\" cy=\"{}\" r=\"{}\" fill=\"none\" stroke=\"#000\" stroke-width=\"0.15\"/>", n(cx), n(cy), n(h.drill / 2.0));
     }
     // the references, beside each part's pads (above them), so they do not cover a pad
-    let mut refs: Vec<&str> = board.pads.iter().filter(|p| !p.refdes.is_empty() && (p.drill.is_some() || p.side == side)).map(|p| p.refdes.as_str()).collect();
+    let mut refs: Vec<&str> = board.pads.iter().filter(|p| !part && !p.refdes.is_empty() && (p.drill.is_some() || p.side == side)).map(|p| p.refdes.as_str()).collect();
     refs.sort_unstable();
     refs.dedup();
     for r in refs {
@@ -179,6 +231,21 @@ mod tests {
             assert!(lines.iter().all(|l| width(l) <= MIN_W - 2.0 * MARGIN), "{lines:?}");
             assert_eq!(lines.concat(), t);
         }
+    }
+
+    /// One part's pads: at their own size with their numbers, its body's silk, no board edge.
+    #[test]
+    fn a_parts_own_pads_are_printed_at_full_size() {
+        let fp = crate::footprints::get("SOT-23").unwrap();
+        let s = print_footprint_svg(&fp, "AO3400A").unwrap();
+        let (w, h) = fp.pads[0].shape.size();
+        assert_eq!(s.matches(&format!("width=\"{}\" height=\"{}\"", n(w), n(h))).count(), fp.pads.len(), "{s}");
+        assert!(s.contains("AO3400A") && !s.contains("<polygon") && s.contains(">50<"));
+        for p in &fp.pads {
+            assert!(s.contains(&format!(">{}</text>", p.pin)), "pin {}", p.pin);
+        }
+        let none = crate::footprints::Footprint { pads: vec![], ..fp };
+        assert!(print_footprint_svg(&none, "X").is_err());
     }
 
     /// The check before ordering says to print it, once the board has parts.

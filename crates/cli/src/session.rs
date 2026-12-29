@@ -14,6 +14,7 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
   open FILE.schjson / save FILE.schjson
   parts [WORDS]                         search the part library (name, category, description)
   part NAME                             pins (number + name) of a library part or a basic type (R C L D LED V I NPN)
+  part print NAME FILE.svg              its pads at 1:1 with the pin numbers and a 50 mm scale, to print and lay the real part on
   part import FILE [name=NAME] [subckt=SUB] [pins=A,B,..] [map=1,2,..] [package=PART]
                                         make a library part from a maker's SPICE .subckt (a plain-text file you downloaded):
                                         pins = the symbol's pin names in the subcircuit's node order, map = their pin numbers,

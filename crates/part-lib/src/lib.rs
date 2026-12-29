@@ -1603,6 +1603,7 @@ pub mod placed;
 pub mod ptc;
 pub mod series;
 pub mod shipped;
+pub mod similar;
 pub mod slide;
 pub mod bead;
 pub mod lands;

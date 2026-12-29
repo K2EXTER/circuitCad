@@ -8,6 +8,10 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     if let Some(n) = a.val("--edit-part") {
         app.sch.edit_part_in_form(n);
     }
+    // --base-part <name>: a new part made from a library part
+    if let Some(n) = a.val("--base-part") {
+        app.sch.base_part_in_form(n);
+    }
     // --form-art <file>: a drawn symbol and hand-drawn silk (`{"symbol_art": …, "silk": […]}`, as in a part file) into the open form
     if let Some(f) = a.val("--form-art") {
         app.sch.form_art_from_file(f);
@@ -33,6 +37,9 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     // --form-name <part number>: the form's name (the row or the table a data sheet is read for)
     if let Some(n) = a.val("--form-name") {
         app.sch.name_form(n);
+    }
+    if a.has("--form-save-ask") {
+        app.sch.form_save_ask();
     }
     if let Some(t) = a.val("--form-find") {
         app.sch.find_in_form_pdf(t);
