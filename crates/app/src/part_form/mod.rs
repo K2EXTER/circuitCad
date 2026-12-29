@@ -3,7 +3,7 @@
 use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Vec2};
 use part_lib::passive::{self, PassiveKind, PassiveTemplate};
 use part_lib::templates::{ChargerTemplate, CurrentSetting, Topology};
-use part_lib::{Issue, PartDef, PinDef};
+use part_lib::{PartDef, PinDef};
 use pcb_core::footprints::Footprint;
 use pcb_core::body::{BodyMark, BodySpec};
 use pcb_core::package::{HoleSpec, PackageSpec, PadSpec};
@@ -157,6 +157,8 @@ pub struct PartForm {
     pub apart_by: pkg_dims::ApartBy,
     /// The dimension whose box is pointed at or typed in: the picture shows it brighter.
     dim_hot: Option<datasheet_view::Target>,
+    /// 「写した表を貼る」 while its window is open (`pin_paste.rs`).
+    pin_paste: Option<pin_paste::PinPaste>,
     /// Where the values came from, each with the value it was noted for; the field 「未確認」 showed last (`origin.rs`).
     pub(super) origins: Vec<(origin::Field, String, origin::Origin)>,
     origin_at: Option<origin::Field>,
@@ -442,6 +444,7 @@ impl Default for PartForm {
             grid_gap: (0, 0),
             apart_by: Default::default(),
             dim_hot: None,
+            pin_paste: None,
             origins: vec![],
             origin_at: None,
             origin_scroll: false,
@@ -636,6 +639,8 @@ mod chip;
 mod chip_land;
 mod sheet_record;
 mod origin;
+mod card;
+mod pin_paste;
 pub mod keep;
 mod pkg_dims;
 mod unit_model;
@@ -682,6 +687,7 @@ impl PartForm {
         self.sheet.take_dropped(ui.ctx());
         self.sheet.window(ui.ctx());
         self.draft_window(ui.ctx());
+        self.pin_paste_window(ui.ctx());
         self.take_pdf_pick();
         self.take_pdf_pins();
         self.take_pdf_graph();
@@ -727,10 +733,11 @@ impl PartForm {
         self.sheet.message(ui);
         self.pick_message(ui);
         self.copy_note(ui, &built);
+        let card = self.card(&built);
         // the two columns fill the window's height (a fixed height left the bottom of a long tab cut off above
         // empty space when the window was taller, and hid more of it when the window was shorter)
         // the save bar first, at the bottom of the window: the columns take what is left above it
-        let saved = egui::Panel::bottom("part_form_save").resizable(false).show(ui, |ui| self.save_bar(ui, &built)).inner;
+        let saved = egui::Panel::bottom("part_form_save").resizable(false).show(ui, |ui| self.save_bar(ui, &built, &card)).inner;
         let h = (ui.available_height() - 4.0).max(280.0);
         ui.horizontal_top(|ui| {
             let right_w = 370.0;
@@ -751,7 +758,7 @@ impl PartForm {
             ui.separator();
             ui.allocate_ui_with_layout(Vec2::new(right_w, h), egui::Layout::top_down(egui::Align::Min), |ui| {
                 ui.set_width(right_w);
-                self.preview_pane(ui, &built);
+                self.preview_pane(ui, &built, &card);
             });
         });
         // a part that is in the library already is saved when the person says so

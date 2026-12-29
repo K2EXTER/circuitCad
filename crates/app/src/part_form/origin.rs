@@ -46,7 +46,7 @@ impl Field {
         Target::from_label(key).map(Field::Of).or_else(|| ITEMS.iter().find(|i| i.id == key).map(|i| Field::Rating(i.id)))
     }
 
-    fn label(self) -> &'static str {
+    pub(super) fn label(self) -> &'static str {
         match self {
             Field::Of(t) => t.label(),
             Field::Pins => "ピン表",
@@ -148,17 +148,27 @@ impl PartForm {
         let place = |f: &Field| all.iter().position(|g| g == f);
         let after = self.origin_at.as_ref().and_then(place);
         let next = list.iter().find(|f| after.is_none_or(|a| place(f) > Some(a))).or(list.first()).copied();
+        self.origin_at = None;
         if let Some(f) = next {
-            self.tab = f.tab();
-            self.origin_scroll = true;
+            self.show_field(f);
         }
-        self.origin_at = next;
+    }
+
+    /// Opens the tab of a field and scrolls to it.
+    pub(super) fn show_field(&mut self, f: Field) {
+        self.tab = f.tab();
+        (self.origin_at, self.origin_scroll) = (Some(f), true);
     }
 
     /// The mark beside a field: the page it was read from (a click goes there), 推定, ✓ (typed or checked), or ? (not checked; a
     /// click says it is right).
     pub(super) fn origin_mark(&mut self, ui: &mut egui::Ui, f: Field) {
         if self.origin_value(f).is_empty() {
+            // (an empty box has no mark, but the card may point at it)
+            if self.origin_at == Some(f) && self.origin_scroll {
+                ui.scroll_to_cursor(Some(egui::Align::Center));
+                self.origin_scroll = false;
+            }
             return;
         }
         let origin = self.origin_of(f).cloned();

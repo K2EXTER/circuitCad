@@ -1095,7 +1095,7 @@ mod draft_tests {
         let ctx = egui::Context::default();
         crate::startup::install_japanese_font(&ctx);
         // one frame of the panel alone, with a click or not; what was drawn
-        let mut frame = |e: &mut SchEditor, events: Vec<egui::Event>| {
+        let frame = |e: &mut SchEditor, events: Vec<egui::Event>| {
             let mut width = 0.0;
             let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400.0, 900.0))), events, ..Default::default() };
             let mut out = ctx.run_ui(input, |ui| {
@@ -1105,7 +1105,7 @@ mod draft_tests {
             assert!(width <= crate::PANEL_WIDTH + 0.5, "the panel grew to {width}");
             out.shapes
         };
-        let mut click = |e: &mut SchEditor, text: &str| {
+        let click = |e: &mut SchEditor, text: &str| {
             let mut shapes = vec![];
             // (a list that opens or shuts moves what is below it for some frames)
             for _ in 0..10 {

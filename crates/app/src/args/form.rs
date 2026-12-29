@@ -29,6 +29,10 @@ pub(super) fn apply(app: &mut App, a: &Args) {
             app.sch.resume_form(id);
         }
     }
+    // --form-paste FILE: 「写した表を貼る」 with the file's text in it
+    if let Some(t) = a.val("--form-paste").and_then(|f| std::fs::read_to_string(f).ok()) {
+        app.sch.paste_pins_in_form(t);
+    }
     // --form-pkg bga|quad|rect|dual|row2|smd2|chip: the package kind of the package tab (made from its numbers)
     if let Some(t) = a.val("--form-pkg") {
         app.sch.set_form_pkg(t);

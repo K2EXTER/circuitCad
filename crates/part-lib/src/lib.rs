@@ -174,6 +174,19 @@ pub struct SheetValueRecord {
 pub struct Issue {
     pub error: bool,
     pub message: String,
+    pub at: IssueAt,
+}
+
+/// The part of the definition an issue is about (the tab of the part form where it is put right).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum IssueAt {
+    /// The name, the number's letter, the symbol's shape.
+    Basic,
+    /// The pins, and which of them the model's terminals are.
+    Pins,
+    /// The pads and the body.
+    Package,
+    Model,
 }
 
 /// Glyphs that draw a standard body (diode, transistor ...) inside the box; the pins keep their box positions.
@@ -267,24 +280,25 @@ impl PartDef {
     /// Everything that can be checked without a simulator.
     pub fn validate(&self) -> Vec<Issue> {
         let mut v = vec![];
-        let mut err = |m: String| v.push(Issue { error: true, message: m });
+        let mut err = |at: IssueAt, m: String| v.push(Issue { error: true, message: m, at });
+        // (all of them about the pads)
         let mut warns = vec![];
 
         if self.name.trim().is_empty() {
-            err("部品名が空です。データシートの型番などを入れてください (例: LM358、2N3904)".into());
+            err(IssueAt::Basic, "部品名が空です。データシートの型番などを入れてください (例: LM358、2N3904)".into());
         }
         if self.prefix.trim().is_empty() {
-            err("部品番号の頭文字が空です。抵抗なら R、コンデンサなら C、IC なら U のように入れてください".into());
+            err(IssueAt::Basic, "部品番号の頭文字が空です。抵抗なら R、コンデンサなら C、IC なら U のように入れてください".into());
         }
         if self.pins.is_empty() {
-            err("ピンがありません".into());
+            err(IssueAt::Pins, "ピンがありません".into());
         }
         let mut seen = std::collections::HashSet::new();
         for p in &self.pins {
             if p.number.trim().is_empty() {
-                err("番号が空のピンがあります".into());
+                err(IssueAt::Pins, "番号が空のピンがあります".into());
             } else if !seen.insert(p.number.as_str()) {
-                err(format!("ピン番号 {} が重複しています", p.number));
+                err(IssueAt::Pins, format!("ピン番号 {} が重複しています", p.number));
             }
         }
 
@@ -293,26 +307,26 @@ impl PartDef {
             let chip = ["capacitor", "electrolytic", "resistor", "inductor"].contains(&self.glyph.as_str());
             if chip {
                 if sides.len() != 2 || !sides.contains(&PinSide::Left) || !sides.contains(&PinSide::Right) {
-                    err("glyph (コンデンサ・抵抗・コイルの記号) は、左右に 1 本ずつの 2 ピンの部品だけに使えます".into());
+                    err(IssueAt::Basic, "glyph (コンデンサ・抵抗・コイルの記号) は、左右に 1 本ずつの 2 ピンの部品だけに使えます".into());
                 }
             } else if !BODY_GLYPHS.contains(&self.glyph.as_str()) {
-                err(format!("glyph「{}」は capacitor / electrolytic / resistor / inductor / {} のどれかにしてください", self.glyph, BODY_GLYPHS.join(" / ")));
+                err(IssueAt::Basic, format!("glyph「{}」は capacitor / electrolytic / resistor / inductor / {} のどれかにしてください", self.glyph, BODY_GLYPHS.join(" / ")));
             }
         }
 
         if let Some(b) = &self.body {
             let names: Vec<&str> = self.pins.iter().map(|p| p.number.as_str()).chain(self.pins.iter().map(|p| p.name.as_str())).collect();
             if let Err(e) = b.validate(&names) {
-                err(e);
+                err(IssueAt::Package, e);
             }
         }
 
         match self.footprint() {
-            Err(e) => err(format!("package: {e}")),
+            Err(e) => err(IssueAt::Package, format!("package: {e}")),
             Ok(fp) => {
                 for p in self.pins.iter().filter(|p| !p.sim_only) {
                     if !fp.pads.iter().any(|pad| pad.pin == p.number) {
-                        err(format!("ピン {} ({}) に対応するパッドがパッケージにありません", p.number, p.name));
+                        err(IssueAt::Package, format!("ピン {} ({}) に対応するパッドがパッケージにありません", p.number, p.name));
                     }
                 }
                 // one line for all of them (an 8-pin package with one op-amp drawn gave three lines)
@@ -342,21 +356,21 @@ impl PartDef {
         if let Some(sim) = &self.sim {
             for p in &sim.pins {
                 if !self.pins.iter().any(|d| &d.number == p) {
-                    err(format!("sim.pins の {p} が記号のピンにありません"));
+                    err(IssueAt::Pins, format!("sim.pins の {p} が記号のピンにありません"));
                 }
             }
             // a model of one unit (Q6): every unit's pins in the model's order, on the symbol, as many as the model's
             let units = self.pins.iter().map(|p| p.unit).max().map_or(1, |u| u as usize + 1);
             if !sim.units.is_empty() {
                 if sim.units.len() != units {
-                    err(format!("sim.units は {} 個 (ユニットの数) にしてください (今は {} 個)", units, sim.units.len()));
+                    err(IssueAt::Pins, format!("sim.units は {} 個 (ユニットの数) にしてください (今は {} 個)", units, sim.units.len()));
                 }
                 for (k, u) in sim.units.iter().enumerate() {
                     if u.len() != sim.pins.len() {
-                        err(format!("sim.units のユニット {} のピンの数 {} が sim.pins の数 {} と違います", sch_core::CustomSymbol::unit_letter(k as u8), u.len(), sim.pins.len()));
+                        err(IssueAt::Pins, format!("sim.units のユニット {} のピンの数 {} が sim.pins の数 {} と違います", sch_core::CustomSymbol::unit_letter(k as u8), u.len(), sim.pins.len()));
                     }
                     for p in u.iter().filter(|p| !self.pins.iter().any(|d| &&d.number == p)) {
-                        err(format!("sim.units のユニット {} の {p} が記号のピンにありません", sch_core::CustomSymbol::unit_letter(k as u8)));
+                        err(IssueAt::Pins, format!("sim.units のユニット {} の {p} が記号のピンにありません", sch_core::CustomSymbol::unit_letter(k as u8)));
                     }
                 }
             }
@@ -364,24 +378,24 @@ impl PartDef {
             match sim.kind {
                 SimKind::Model => {
                     if sim.element.trim().is_empty() {
-                        err("sim.element (D, Q, M, J など) が必要です".into());
+                        err(IssueAt::Model, "sim.element (D, Q, M, J など) が必要です".into());
                     }
                     let ok = lower.lines().any(|l| {
                         let mut t = l.split_whitespace();
                         t.next() == Some(".model") && t.next().is_some_and(|n| n.eq_ignore_ascii_case(&sim.name))
                     });
                     if !ok {
-                        err(format!("sim.text に .model {} がありません", sim.name));
+                        err(IssueAt::Model, format!("sim.text に .model {} がありません", sim.name));
                     }
                 }
                 SimKind::Subckt => match subckt_ports(&sim.text, &sim.name) {
-                    None => err("sim.text に .subckt 行がありません".into()),
+                    None => err(IssueAt::Model, "sim.text に .subckt 行がありません".into()),
                     Some((name, ports)) => {
                         if !name.eq_ignore_ascii_case(&sim.name) {
-                            err(format!("sim.name {} と .subckt 名 {name} が違います", sim.name));
+                            err(IssueAt::Model, format!("sim.name {} と .subckt 名 {name} が違います", sim.name));
                         }
                         if ports != sim.pins.len() {
-                            err(format!("サブサーキットのポート数 {ports} と sim.pins の数 {} が違います", sim.pins.len()));
+                            err(IssueAt::Pins, format!("サブサーキットのポート数 {ports} と sim.pins の数 {} が違います", sim.pins.len()));
                         }
                     }
                 },
@@ -394,7 +408,7 @@ impl PartDef {
             let more = if wrong.len() > 1 { format!(" ほか {} か所", wrong.len() - 1) } else { String::new() };
             warns.push(format!("ランドが {} の推奨 ({}) と違います: {first}{more}。上から見た図か、裏から見た図 (ピンの並びが鏡になる) かと、ピッチを確かめてください", land.package, land.from));
         }
-        v.extend(warns.into_iter().map(|m| Issue { error: false, message: m }));
+        v.extend(warns.into_iter().map(|m| Issue { error: false, message: m, at: IssueAt::Package }));
         v
     }
 

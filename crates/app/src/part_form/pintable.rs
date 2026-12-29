@@ -5,7 +5,7 @@
 use super::*;
 
 /// Shown for a terminal that has no pin yet (also what is written into `sim_pins`, so the form says what is missing).
-const OPEN: &str = "?";
+pub(super) const OPEN: &str = "?";
 
 const SIDES: [(&str, &str); 5] = [("", "自動"), ("left", "左"), ("right", "右"), ("top", "上"), ("bottom", "下")];
 
@@ -130,7 +130,7 @@ pub(super) fn csv_of(rows: &[PinRow]) -> String {
 }
 
 /// The cells of one CSV line ("a,\"b,c\",d": a quoted cell may hold commas and doubled quotes).
-fn csv_cells(line: &str) -> Vec<String> {
+pub(super) fn csv_cells(line: &str) -> Vec<String> {
     let mut cells = vec![String::new()];
     let mut quoted = false;
     let mut chars = line.chars().peekable();
@@ -150,7 +150,7 @@ fn csv_cells(line: &str) -> Vec<String> {
 
 /// Which column a heading names: our own words, the Japanese of the table, and KiCad's pin table ("Number", "Name",
 /// "Orientation", "Electrical Type").
-fn csv_column(head: &str) -> Option<usize> {
+pub(super) fn csv_column(head: &str) -> Option<usize> {
     let h = head.trim().to_lowercase();
     let h = h.as_str();
     Some(match h {
@@ -164,7 +164,7 @@ fn csv_column(head: &str) -> Option<usize> {
     })
 }
 
-fn csv_side(s: &str) -> Option<&'static str> {
+pub(super) fn csv_side(s: &str) -> Option<&'static str> {
     Some(match s.trim().to_lowercase().as_str() {
         "" | "自動" | "auto" => "",
         "left" | "l" | "左" => "left",
@@ -177,7 +177,7 @@ fn csv_side(s: &str) -> Option<&'static str> {
 
 /// A kind from its word (`in`), its name on screen (入力), or KiCad's electrical type ("input", "power_in",
 /// "No connect"); an empty cell is no kind.
-fn csv_kind(s: &str) -> Result<Option<sch_core::PinKind>, ()> {
+pub(super) fn csv_kind(s: &str) -> Result<Option<sch_core::PinKind>, ()> {
     use sch_core::PinKind::*;
     let t = s.trim().to_lowercase().replace([' ', '-'], "_");
     if t.is_empty() || t == "指定なし" {
@@ -451,7 +451,7 @@ impl PartForm {
                 }
             }
         }
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.button(i18n::tr("＋ ピンを足す")).on_hover_text(i18n::tr("表の最後に、空のピンを1行足します。番号は、いまの最大の番号の次になります")).clicked() {
                 let next = rows.iter().filter_map(|r| r.number.parse::<u32>().ok()).max().map_or(1, |m| m + 1);
                 // when every pin is on one side (a header), the new one goes there too instead of splitting the box
@@ -484,6 +484,9 @@ impl PartForm {
                     }
                     Err(e) => self.pin_csv_msg = Some(Err(e)),
                 }
+            }
+            if ui.button(i18n::tr("写した表を貼る…")).on_hover_text(i18n::tr("表計算・Web のページ・PDF からコピーしたピンの表を、そのまま貼って読みます。どの列が番号・名前・種類かは、自動で決めて、違っていれば表の上で選び直せます")).clicked() {
+                self.pin_paste = Some(super::pin_paste::PinPaste::new(String::new()));
             }
             let twin_count = twins(&rows);
             if twin_count > 0 {

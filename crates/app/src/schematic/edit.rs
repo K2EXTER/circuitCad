@@ -50,6 +50,13 @@ impl SchEditor {
         }
     }
 
+    /// `--form-paste FILE`: a copied pin table in the form's paste window.
+    pub fn paste_pins_in_form(&mut self, text: String) {
+        if let Some(f) = self.form.as_mut() {
+            f.paste_pins(text);
+        }
+    }
+
     /// `--form-pkg KIND`: the form's package kind, for a screenshot.
     pub fn set_form_pkg(&mut self, kind: &str) {
         if let Some(f) = self.form.as_mut() {

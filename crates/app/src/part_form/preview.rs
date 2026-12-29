@@ -3,49 +3,26 @@ use super::*;
 impl PartForm {
     /// The right-hand side: the symbol and the footprint drawn to scale, what is wrong, and the save button.
     /// The right column: the symbol, the footprint and what `validate` says about the part.
-    pub(super) fn preview_pane(&mut self, ui: &mut egui::Ui, built: &Result<PartDef, String>) {
-        let def = match built {
-            Ok(d) => d,
-            Err(e) => {
-                ui.colored_label(crate::theme::error(), i18n::tr_dyn(e));
-                return;
+    pub(super) fn preview_pane(&mut self, ui: &mut egui::Ui, built: &Result<PartDef, String>, card: &[super::card::Line]) {
+        if let Ok(def) = built {
+            crate::widgets::section_heading(ui, "回路図の記号");
+            symbol_preview(ui, def);
+            crate::widgets::section_heading(ui, "部品の形 (実寸比)");
+            if let Ok(fp) = def.footprint() {
+                let dims = if self.tab == FormTab::Package { self.dims_on(&fp) } else { vec![] };
+                footprint_preview_with(ui, &fp, &dims, self.dim_hot);
+                if let Some(h) = fp.height {
+                    ui.small(i18n::trf!("本体の高さ {h:.2} mm"));
+                }
             }
-        };
-        crate::widgets::section_heading(ui, "回路図の記号");
-        symbol_preview(ui, def);
-        crate::widgets::section_heading(ui, "部品の形 (実寸比)");
-        if let Ok(fp) = def.footprint() {
-            let dims = if self.tab == FormTab::Package { self.dims_on(&fp) } else { vec![] };
-            footprint_preview_with(ui, &fp, &dims, self.dim_hot);
-            if let Some(h) = fp.height {
-                ui.small(i18n::trf!("本体の高さ {h:.2} mm"));
-            }
+            ui.add_space(4.0);
         }
-        let issues: Vec<Issue> = def.validate();
-        // what stops the save, then what is only worth a look, each under its own small heading; an "error" here only
-        // means "cannot be saved yet" (a blank form starts with some), so it is worded as a to-do. The list takes the
-        // rest of the column: the save button is in the bar under both columns and no longer moves with it
-        ui.add_space(4.0);
-        egui::ScrollArea::vertical().id_salt("part_form_issues").auto_shrink([false, false]).show(ui, |ui| {
-            for (error, head, color) in [(true, "保存の前に直すこと", crate::theme::error()), (false, "注意", crate::theme::warn())] {
-                let lines: Vec<&Issue> = issues.iter().filter(|i| i.error == error).collect();
-                if lines.is_empty() {
-                    continue;
-                }
-                ui.label(egui::RichText::new(i18n::tr(head)).small().strong().color(color));
-                for i in lines {
-                    ui.horizontal_top(|ui| {
-                        ui.colored_label(color, "•");
-                        ui.add(egui::Label::new(egui::RichText::new(i18n::tr_dyn(&i.message)).color(color)).wrap());
-                    });
-                }
-            }
-        });
+        self.card_ui(ui, card);
     }
 
     /// The bar under both columns: how many notes there are (the lines are in the right column) and the save button,
     /// always in the same place. Returns the finished part when save is pressed.
-    pub(super) fn save_bar(&mut self, ui: &mut egui::Ui, built: &Result<PartDef, String>) -> Option<PartDef> {
+    pub(super) fn save_bar(&mut self, ui: &mut egui::Ui, built: &Result<PartDef, String>, card: &[super::card::Line]) -> Option<PartDef> {
         let mut saved = None;
         ui.horizontal(|ui| {
             // the way through the tabs, always at this place
@@ -66,18 +43,20 @@ impl PartForm {
                     return;
                 }
             };
-            let issues: Vec<Issue> = def.validate();
-            let (errors, notes) = (issues.iter().filter(|i| i.error).count(), issues.iter().filter(|i| !i.error).count());
+            use super::card::Level;
+            // (what they are is in the card at the right)
+            let count = |l: Level| card.iter().filter(|x| x.level == l).count();
+            let hover = |l: Level| card.iter().filter(|x| x.level == l).map(|x| format!("・{}", i18n::tr_dyn(&x.text))).collect::<Vec<_>>().join("\n");
+            let (errors, notes) = (count(Level::Stop), count(Level::Caution));
             if errors > 0 {
-                // (what they are is in the right column; a blank form starts with some, so no alarm here)
-                let lines: Vec<String> = issues.iter().filter(|i| i.error).map(|i| format!("・{}", i18n::tr_dyn(&i.message))).collect();
-                ui.label(i18n::trf!("あと {errors} 件で保存できます")).on_hover_text(lines.join("\n"));
+                ui.label(i18n::trf!("あと {errors} 件で保存できます")).on_hover_text(hover(Level::Stop));
             }
             if notes > 0 {
-                ui.colored_label(crate::theme::warn(), i18n::trf!("注意 {notes} 件"));
+                ui.colored_label(crate::theme::warn(), i18n::trf!("注意 {notes} 件")).on_hover_text(hover(Level::Caution));
             }
-            if issues.is_empty() {
-                ui.colored_label(crate::theme::ok(), i18n::tr("✔ 問題は見つかりません"));
+            if errors + notes == 0 {
+                // (with something left to look at in the card, only that it can be saved)
+                ui.colored_label(crate::theme::ok(), if card.is_empty() { i18n::tr("✔ 問題は見つかりません") } else { i18n::tr("✔ 保存できます") });
             }
             self.doubles_note(ui);
             let replaces = self.editing() == Some(def.name.as_str());
