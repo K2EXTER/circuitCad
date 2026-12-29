@@ -49,7 +49,7 @@
   "sim": {
     "kind": "subckt",
     "name": "4N35",
-    "text": ".subckt 4N35 a k e c\n* input LED; the output transistor's base gets K times the LED current (CTR = K x BF x (1 + VCE/VAF))\nVsen a an DC 0\nDled an k DLED\nBb e b I=0.006795*I(Vsen)\nQo c b e QPT\n.model DLED D(IS=6.76e-15 N=1.609 RS=2.688 BV=6 IBV=1e-05 CJO=3e-11 VJ=0.7 M=0.5)\n.model QPT NPN(IS=1e-14 BF=200 BR=2.049 VAF=107.6 TF=2.274e-08)\n.ends 4N35",
+    "text": ".subckt 4N35 a k e c\n* input LED; the output transistor's base gets K x I / (1 + I1/I + I/I2) of the LED current I (the CTR peaks at sqrt(I1 x I2))\nVsen a an DC 0\nDled an k DLED\nBb e b I=0.008916*max(I(Vsen),0)*max(I(Vsen),0)/(max(I(Vsen),0)+0.00208+max(I(Vsen),0)*max(I(Vsen),0)/0.3537)\nQo c b e QPT\n.model DLED D(IS=6.76e-15 N=1.609 RS=2.688 BV=6 IBV=1e-05 CJO=3e-11 VJ=0.7 M=0.5)\n.model QPT NPN(IS=1e-14 BF=200 BR=1.94 VAF=148.2 TF=2.274e-08)\n.ends 4N35",
     "pins": [
       "1",
       "2",
@@ -63,10 +63,11 @@
     "limits": [
       "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi 4N35 データシート (4N35/D, Rev. P0, September 2022)。データシートとの比べは docs/models/transistors.md。",
       "入力の LED: 図 1 (LED の順方向電流と電圧) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました。端子間容量 30pF。",
-      "出力: LED の電流の K 倍をトランジスタのベースに流します。図 7 (コレクタ電流と VCE、25 °C) の IF = 5・10・20 mA の線の平らな所 (VCE 3〜9 V。20 mA は 4 V から) に K と Early 電圧 VAF (108 V) を合わせ、電流伝達率 CTR は IF = 5mA・VCE = 5V で約 141% です。内部のトランジスタの hFE は外から見えないので BF = 200 と置きました (仮の値。外から見えるのは CTR = K × BF だけ)。",
-      "CTR の個体差: 表の CTR は IF = 10 mA・VCE = 10 V で min 100% (max は無い)。実物は表の 100% 以上 のどこかで、このモデルは 1 つの値です。図 2 (CTR と IF、VCE = 5 V) の CTR は比べるだけにしました (図 7 と同じ個体の曲線で 5〜10 mA では合うが、このモデルの CTR は IF によらない 1 つの値なので、小さい IF と 30 mA の山は合わない)。",
+      "出力: LED の電流に応じた電流をトランジスタのベースに流します。図 7 (コレクタ電流と VCE、25 °C) の IF = 5・10・20 mA の線の平らな所 (VCE 3〜9 V。20 mA は 4 V から) に大きさと Early 電圧 VAF (148 V) を合わせ、電流伝達率 CTR は IF = 5mA・VCE = 5V で約 128% です。内部のトランジスタの hFE は外から見えないので BF = 200 と置きました (仮の値。外から見えるのは CTR = K × BF だけ)。",
+      "CTR の IF による変化: ベースの電流を K × IF ÷ (1 + I1/IF + IF/I2) とし、図 2 (CTR と IF、VCE = 5 V) と出力の図の両方に合わせました (K = 0.008916、I1 = 2.08 mA、I2 = 353.7 mA)。VCE = 5V で、1mA では約 60%、5mA では約 128%、20mA では約 158%。読んだ範囲は 500 µA〜50 mA で、その外は式を延ばした値です。",
+      "CTR の個体差: 表の CTR は IF = 10 mA・VCE = 10 V で min 100% (max は無い)。実物は表の 100% 以上 のどこかで、このモデルは 1 つの値です。",
       "飽和: 表の VCE(sat) 0.043 V に、逆方向の電流増幅率 BR を合わせました。応答: 表のターンオン時間 typ 10 µs (IC = 2 mA、VCC = 10 V、RL = 100 Ω) を立ち上がりと見た fc ≈ 0.35 / 10 µs の 35 kHz から、通過時間 TF を決めました (立ち上がり・立ち下がりは数 µs)。",
-      "扱わないもの: ベースのピン 6 (開放として。RBE をつないだ速さと CTR の変化は図 4・5・10・11)、暗電流 (表の ICEO は max 50 nA)、温度による CTR の変化 (図 3)、CTR の IF による変化 (図 2 の山の形)、入力と出力の間の容量 (表の CISO 0.2 pF)、絶縁耐圧 (5000 VACrms)。入力と出力の絶縁は、回路図では GND を分けることで表します。",
+      "扱わないもの: ベースのピン 6 (開放として。RBE をつないだ速さと CTR の変化は図 4・5・10・11)、暗電流 (表の ICEO は max 50 nA)、温度による CTR の変化 (図 3)、入力と出力の間の容量 (表の CISO 0.2 pF)、絶縁耐圧 (5000 VACrms)。入力と出力の絶縁は、回路図では GND を分けることで表します。",
       "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
     ]
   },

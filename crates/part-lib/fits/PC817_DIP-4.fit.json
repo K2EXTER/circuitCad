@@ -123,7 +123,7 @@
     80000.0,
     "表のカットオフ周波数 (VCE = 5 V、IC = 2 mA、RL = 100 Ω)"
   ],
-  "leaves_out": "暗電流 (表の ICEO は max 100 nA)、温度による CTR の変化 (図 9。25 °C から 75 °C で約 30% 下がる)、CTR の IF による変化 (図 6 の山の形)、入力と出力の間の容量 (表の Cf 0.6 pF)、絶縁耐圧 (5 kV)",
+  "leaves_out": "暗電流 (表の ICEO は max 100 nA)、温度による CTR の変化 (図 9。25 °C から 75 °C で約 30% 下がる)、入力と出力の間の容量 (表の Cf 0.6 pF)、絶縁耐圧 (5 kV)",
   "remarks": [
     "the figures disagree on the CTR: Figure 6 (CTR against IF) peaks near 680 % at 2.5 mA, a high-rank sample; Figure 8 (output curves) gives 106 % at 5 mA and 125 % at 10 and 20 mA. The model follows Figure 8, which also gives the output's slope (VAF); Figure 6 is compared only (read by eye on the rendered page, 1.3 px/pt)",
     "led: Figure 7, the 25 C curve (the middle of five: 75, 50, 25, 0, -25 C from the left), read with `ds trace ... rows` at 1 to 50 mA (at 1 mA the 50 C curve is not found; the order from the spacing). The table's VF typ is 1.2 V at 20 mA, the figure 1.254 V",

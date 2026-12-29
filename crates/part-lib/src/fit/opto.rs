@@ -123,7 +123,8 @@ pub struct OptocouplerSpec {
     /// Output points (IF A, VCE V, IC A) on the flat part of the output curves (VCE ≥ about 2 V), and where from.
     pub output: Vec<[f64; 3]>,
     pub output_at: String,
-    /// CTR read off another figure: (IF A, CTR %) and where from. Compared only (often another sample or rank).
+    /// CTR read off another figure: (IF A, CTR %) at VCE = 5 V, in the order of IF, and where from. Fitted when it is of the
+    /// same sample as the output curves (`same_sample`), else compared only (another rank).
     #[serde(default)]
     pub ctr_curve: Vec<[f64; 2]>,
     #[serde(default)]
@@ -144,11 +145,95 @@ pub struct OptocouplerSpec {
     pub leaves_out: String,
 }
 
+/// The base current of the output transistor for an LED current I: K·I/(1 + I1/I + I/I2). The CTR falls on both sides of a
+/// peak at √(I1·I2), as the data sheets' curves do; without a shape it is K·I.
+#[derive(Clone, Copy)]
+struct Drive {
+    k: f64,
+    /// (I1, I2) in A.
+    shape: Option<(f64, f64)>,
+}
+
+impl Drive {
+    fn ib(&self, i: f64) -> f64 {
+        self.k * self.shape.map_or(i, |(i1, i2)| i * i / (i + i1 + i * i / i2))
+    }
+}
+
 /// IC of the output transistor on the flat part: BF·IB·(1 − VBC/VAF) as the simulator's Gummel-Poon has it (VBC =
 /// VBE − VCE, VBE from the transistor's IS of 1e-14).
-fn ic_flat(k: f64, bf: f64, vaf: f64, i_f: f64, vce: f64) -> f64 {
-    let iff = k * i_f * bf;
+fn ic_flat(d: Drive, bf: f64, vaf: f64, i_f: f64, vce: f64) -> f64 {
+    let iff = d.ib(i_f) * bf;
     iff * (1.0 + (vce - VT * (iff / 1e-14).ln()) / vaf)
+}
+
+/// The CTR (%) of a curve at `i`, between its points on logarithmic axes; none outside them.
+fn ctr_on(curve: &[[f64; 2]], i: f64) -> Option<f64> {
+    curve.windows(2).find(|w| w[0][0] <= i && i <= w[1][0]).map(|w| {
+        let t = (i / w[0][0]).ln() / (w[1][0] / w[0][0]).ln();
+        (w[0][1].ln() + t * (w[1][1] / w[0][1]).ln()).exp()
+    })
+}
+
+/// True when the CTR curve is of the same sample as the output curves: they agree within 30 % wherever both were read.
+/// A curve of another rank (PC817: 560 % against 106 % at 5 mA) has another shape too, so it is only compared.
+fn same_sample(p: &OptocouplerSpec) -> bool {
+    let mut seen = false;
+    for &[i_f, vce, ic] in &p.output {
+        // the point of this IF nearest to the 5 V the CTR figures are drawn at
+        if p.output.iter().any(|o| o[0] == i_f && (o[1] - 5.0).abs() < (vce - 5.0).abs()) {
+            continue;
+        }
+        if let Some(c) = ctr_on(&p.ctr_curve, i_f) {
+            seen = true;
+            if (ic / i_f * 100.0 / c).ln().abs() > 1.3f64.ln() {
+                return false;
+            }
+        }
+    }
+    seen
+}
+
+/// K and VAF for a CTR that does not change with IF: least squares on ln IC over a grid of VAF.
+fn fit_flat(p: &OptocouplerSpec, bf: f64) -> (Drive, f64) {
+    let (mut best, mut kbest, mut vafbest) = (f64::INFINITY, 0.0, 0.0);
+    for j in 0..400 {
+        let vaf = 5.0 * (1.02f64).powi(j);
+        // K from the mean of ln(IC / IC with K = 1) (the base-emitter voltage moves with K only through a logarithm: twice)
+        let mut k = 1.0;
+        for _ in 0..2 {
+            let lk: f64 = p.output.iter().map(|[i_f, vce, ic]| (ic / ic_flat(Drive { k, shape: None }, bf, vaf, *i_f, *vce)).ln()).sum::<f64>() / p.output.len() as f64;
+            k *= lk.exp();
+        }
+        let e: f64 = p.output.iter().map(|[i_f, vce, ic]| (ic_flat(Drive { k, shape: None }, bf, vaf, *i_f, *vce) / ic).ln().powi(2)).sum();
+        if e < best {
+            (best, kbest, vafbest) = (e, k, vaf);
+        }
+    }
+    (Drive { k: kbest, shape: None }, vafbest)
+}
+
+/// K, I1, I2 and VAF together: least squares on ln IC over the output points and the points of the CTR curve (each set
+/// weighs the same, however many points were read).
+fn fit_shaped(p: &OptocouplerSpec, curve: &[[f64; 2]], bf: f64, from: (Drive, f64)) -> (Drive, f64) {
+    let of = |x: &[f64]| {
+        let at = |j: usize, lo: f64, hi: f64| x[j].exp().clamp(lo, hi);
+        (Drive { k: x[0].exp(), shape: Some((at(1, 1e-6, 1.0), at(2, 1e-4, 100.0))) }, at(3, 5.0, 1e4))
+    };
+    let mut err = |x: &[f64]| {
+        let (d, vaf) = of(x);
+        let mean = |sum: f64, n: usize| if n == 0 { 0.0 } else { sum / n as f64 };
+        let out: f64 = p.output.iter().map(|[i, v, ic]| (ic_flat(d, bf, vaf, *i, *v) / ic).ln().powi(2)).sum();
+        let ctr: f64 = curve.iter().map(|[i, c]| (ic_flat(d, bf, vaf, *i, 5.0) / (i * c / 100.0)).ln().powi(2)).sum();
+        let e = mean(out, p.output.len()) + mean(ctr, curve.len());
+        if e.is_finite() { e } else { 1e9 }
+    };
+    let mut x = vec![(from.0.k * 1.5).ln(), 3e-3f64.ln(), 50e-3f64.ln(), from.1.ln()];
+    // started again from where it stopped: the simplex can fold up on the way
+    for _ in 0..4 {
+        x = super::num::nelder_mead(&mut err, &x, 4000, 8000, 1e-9, 1e-12).0;
+    }
+    of(&x)
 }
 
 /// VCE(sat) of a Gummel-Poon transistor (IS, BF, BR; no resistances) with base current `ib` and collector current `ic`:
@@ -176,37 +261,35 @@ pub fn fit_optocoupler(p: &OptocouplerSpec) -> Result<Out, String> {
     let (is, n) = ((-c / a).exp(), a / VT);
     let vf = |i: f64| n * VT * (i / is + 1.0).ln() + rs * i;
     let bf = p.bf.0;
-    // K and VAF: least squares on ln IC over a grid of VAF
-    let (mut best, mut kbest, mut vafbest) = (f64::INFINITY, 0.0, 0.0);
-    for j in 0..400 {
-        let vaf = 5.0 * (1.02f64).powi(j);
-        // K from the mean of ln(IC / IC with K = 1) (the base-emitter voltage moves with K only through a logarithm: twice)
-        let mut k = 1.0;
-        for _ in 0..2 {
-            let lk: f64 = p.output.iter().map(|[i_f, vce, ic]| (ic / ic_flat(k, bf, vaf, *i_f, *vce)).ln()).sum::<f64>() / p.output.len() as f64;
-            k *= lk.exp();
-        }
-        let e: f64 = p.output.iter().map(|[i_f, vce, ic]| (ic_flat(k, bf, vaf, *i_f, *vce) / ic).ln().powi(2)).sum();
-        if e < best {
-            (best, kbest, vafbest) = (e, k, vaf);
-        }
-    }
-    let (k, vaf) = (kbest, vafbest);
+    // how the CTR moves with IF: from the CTR curve when it is of the same sample, and from the output curves' own currents
+    let fitted_curve: &[[f64; 2]] = if same_sample(p) { &p.ctr_curve } else { &[] };
+    let mut currents: Vec<f64> = p.output.iter().map(|o| o[0]).chain(fitted_curve.iter().map(|c| c[0])).collect();
+    currents.sort_by(f64::total_cmp);
+    currents.dedup();
+    let flat = fit_flat(p, bf);
+    // two shape currents and a height need three LED currents
+    let (d, vaf) = if currents.len() >= 3 { fit_shaped(p, fitted_curve, bf, flat) } else { flat };
     // BR so that VCE(sat) is the table's (bisection in log)
     let [vs_v, vs_if, vs_ic] = p.vce_sat;
     let (mut lo, mut hi) = (1e-3f64, 1e3f64);
     for _ in 0..80 {
         let mid = (lo * hi).sqrt();
         // more BR, lower VCE(sat)
-        if vce_sat(bf, mid, k * vs_if, vs_ic) > vs_v { lo = mid } else { hi = mid }
+        if vce_sat(bf, mid, d.ib(vs_if), vs_ic) > vs_v { lo = mid } else { hi = mid }
     }
     let br = (lo * hi).sqrt();
     // TF from the cut-off: the base is fed by a current source, so its pole is 1 / (2π BF TF)
     let tf = 1.0 / (2.0 * std::f64::consts::PI * p.fc.0 * bf);
     let name = &p.common.name;
+    let base = match d.shape {
+        // the LED's current only counts forwards (the bottom would reach 0 at I = -I1)
+        Some((i1, i2)) => format!("{}*max(I(Vsen),0)*max(I(Vsen),0)/(max(I(Vsen),0)+{}+max(I(Vsen),0)*max(I(Vsen),0)/{})", g(d.k, 4), g(i1, 4), g(i2, 4)),
+        None => format!("{}*I(Vsen)", g(d.k, 4)),
+    };
     let text = format!(
-        ".subckt {name} a k e c\n* input LED; the output transistor's base gets K times the LED current (CTR = K x BF x (1 + VCE/VAF))\nVsen a an DC 0\nDled an k DLED\nBb e b I={}*I(Vsen)\nQo c b e QPT\n.model DLED D(IS={} N={} RS={} BV={} IBV=1e-05 CJO={} VJ=0.7 M=0.5)\n.model QPT NPN(IS=1e-14 BF={} BR={} VAF={} TF={})\n.ends {name}",
-        g(k, 4),
+        ".subckt {name} a k e c\n* input LED; the output transistor's base gets {}\nVsen a an DC 0\nDled an k DLED\nBb e b I={}\nQo c b e QPT\n.model DLED D(IS={} N={} RS={} BV={} IBV=1e-05 CJO={} VJ=0.7 M=0.5)\n.model QPT NPN(IS=1e-14 BF={} BR={} VAF={} TF={})\n.ends {name}",
+        if d.shape.is_some() { "K x I / (1 + I1/I + I/I2) of the LED current I (the CTR peaks at sqrt(I1 x I2))" } else { "K times the LED current (CTR = K x BF x (1 + VCE/VAF))" },
+        base,
         g(is, 4),
         g(n, 4),
         g(rs, 4),
@@ -223,28 +306,46 @@ pub fn fit_optocoupler(p: &OptocouplerSpec) -> Result<Out, String> {
         r.compare_only = true;
         rows.push(r);
     }
-    rows.extend(p.output.iter().map(|[i_f, vce, ic]| row("IC", format!("IF = {}、VCE = {} V", amps(*i_f), g(*vce, 4)), *ic, ic_flat(k, bf, vaf, *i_f, *vce), "A")));
+    rows.extend(p.output.iter().map(|[i_f, vce, ic]| row("IC", format!("IF = {}、VCE = {} V", amps(*i_f), g(*vce, 4)), *ic, ic_flat(d, bf, vaf, *i_f, *vce), "A")));
     for [i_f, ctr] in &p.ctr_curve {
-        let mut r = row("CTR", format!("IF = {}、VCE = 5 V ({})", amps(*i_f), p.ctr_curve_at), *ctr, ic_flat(k, bf, vaf, *i_f, 5.0) / i_f * 100.0, "%");
-        r.compare_only = true;
+        let mut r = row("CTR", format!("IF = {}、VCE = 5 V ({})", amps(*i_f), p.ctr_curve_at), *ctr, ic_flat(d, bf, vaf, *i_f, 5.0) / i_f * 100.0, "%");
+        r.compare_only = fitted_curve.is_empty();
         rows.push(r);
     }
-    rows.push(row("VCE(sat)", format!("IF = {}、IC = {}", amps(vs_if), amps(vs_ic)), vs_v, vce_sat(bf, br, k * vs_if, vs_ic), "V"));
+    rows.push(row("VCE(sat)", format!("IF = {}、IC = {}", amps(vs_if), amps(vs_ic)), vs_v, vce_sat(bf, br, d.ib(vs_if), vs_ic), "V"));
     let mut notes = vec![];
     for r in rows.iter().filter(|r| !r.compare_only && ((r.unit == "V" && (r.model - r.datasheet).abs() >= 0.03) || (r.unit != "V" && r.error_pct().abs() > 15.0))) {
-        notes.push(format!("{} が {} で {:+.1}% ずれています。CTR を電流によらない比 (と Early 効果) とした形では、ここまでは合わせきれません", r.item, r.at, r.error_pct()));
+        notes.push(format!("{} が {} で {:+.1}% ずれています。CTR の形を 1 つの式 (と Early 効果) で表すので、ここまでは合わせきれません", r.item, r.at, r.error_pct()));
     }
-    let ctr5 = ic_flat(k, bf, vaf, 5e-3, 5.0) / 5e-3 * 100.0;
+    let ctr = |i: f64| ic_flat(d, bf, vaf, i, 5.0) / i * 100.0;
+    let ctr5 = ctr(5e-3);
+    let (lowest, highest) = (currents[0], currents[currents.len() - 1]);
     let limits = vec![
         format!("データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: {}。データシートとの比べは docs/models/transistors.md。", p.common.source),
         format!("入力の LED: {} を読んだ {} 点に、IS・N・RS を当てはめました。端子間容量 {}F。", p.led_at, p.led.len(), crate::passive::eng(p.led_cap)),
-        format!("出力: LED の電流の K 倍をトランジスタのベースに流します。{} に K と Early 電圧 VAF ({} V) を合わせ、電流伝達率 CTR は IF = 5mA・VCE = 5V で約 {:.0}% です。内部のトランジスタの hFE は外から見えないので BF = {} と置きました ({})。", p.output_at, g(vaf, 3), ctr5, g(bf, 4), p.bf.1),
+        format!("出力: LED の電流に応じた電流をトランジスタのベースに流します。{} に大きさと Early 電圧 VAF ({} V) を合わせ、電流伝達率 CTR は IF = 5mA・VCE = 5V で約 {:.0}% です。内部のトランジスタの hFE は外から見えないので BF = {} と置きました ({})。", p.output_at, g(vaf, 3), ctr5, g(bf, 4), p.bf.1),
+        match d.shape {
+            Some((i1, i2)) => format!(
+                "CTR の IF による変化: ベースの電流を K × IF ÷ (1 + I1/IF + IF/I2) とし、{}に合わせました (K = {}、I1 = {}、I2 = {})。VCE = 5V で、1mA では約 {:.0}%、5mA では約 {:.0}%、20mA では約 {:.0}%。読んだ範囲は {}〜{} で、その外は式を延ばした値です。",
+                if fitted_curve.is_empty() { "出力の図の IF ごとの電流".to_string() } else { format!("{} と出力の図の両方", p.ctr_curve_at) },
+                g(d.k, 4),
+                amps(i1),
+                amps(i2),
+                ctr(1e-3),
+                ctr5,
+                ctr(20e-3),
+                amps(lowest),
+                amps(highest)
+            ),
+            None => "CTR は IF によらない 1 つの値です (読んだ IF が 2 つ以下なので、変わり方は決められません)。IF が小さいとき、実物の CTR はこれより低くなります。".into(),
+        },
         format!(
             "CTR の個体差: {}。実物は表の {} のどこかで、このモデルは 1 つの値です。{}",
             p.ctr_note,
             if p.ctr_range[1] > 0.0 { format!("{:.0}〜{:.0}%", p.ctr_range[0], p.ctr_range[1]) } else { format!("{:.0}% 以上", p.ctr_range[0]) },
             match (p.ctr_curve.is_empty(), p.ctr_curve_note.is_empty()) {
                 (true, _) => String::new(),
+                _ if !fitted_curve.is_empty() => String::new(),
                 (false, true) => format!("{} の CTR は別の個体 (高いランク) の曲線で、比べるだけにしました。", p.ctr_curve_at),
                 (false, false) => format!("{} の CTR は比べるだけにしました ({})。", p.ctr_curve_at, p.ctr_curve_note),
             }
@@ -254,4 +355,42 @@ pub fn fit_optocoupler(p: &OptocouplerSpec) -> Result<Out, String> {
         LAST_WORD.into(),
     ];
     Ok((text, limits, rows, notes))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn spec(file: &str) -> OptocouplerSpec {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("fits").join(file);
+        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+    }
+
+    /// The CTR follows the data sheet's curve from 0.5 mA up, past its peak.
+    #[test]
+    fn the_ctr_follows_the_led_current() {
+        for file in ["LTV-817_DIP-4.fit.json", "4N35_DIP-6.fit.json", "TLP785_DIP-4.fit.json"] {
+            let (_, _, rows, _) = fit_optocoupler(&spec(file)).unwrap();
+            let ctr: Vec<&Row> = rows.iter().filter(|r| r.item == "CTR").collect();
+            assert!(ctr.len() >= 6, "{file}");
+            for r in ctr {
+                assert!(!r.compare_only && r.error_pct().abs() < 20.0, "{file} {}: {} against {}", r.at, r.model, r.datasheet);
+            }
+        }
+    }
+
+    /// PC817's CTR figure is of a higher rank than its output curves: it is not fitted, and the shape is the output curves' own.
+    #[test]
+    fn a_curve_of_another_rank_is_only_compared() {
+        let p = spec("PC817_DIP-4.fit.json");
+        assert!(!same_sample(&p));
+        let (text, _, rows, _) = fit_optocoupler(&p).unwrap();
+        assert!(rows.iter().filter(|r| r.item == "CTR").all(|r| r.compare_only) && text.contains("Bb e b I=") && text.contains("max(I(Vsen),0)/") && text.contains("BV=6 "));
+        assert!(rows.iter().filter(|r| r.item == "IC").all(|r| r.error_pct().abs() < 5.0));
+        // two LED currents do not give a shape
+        let mut two = p;
+        two.output.retain(|o| o[0] < 0.015);
+        let (text, limits, ..) = fit_optocoupler(&two).unwrap();
+        assert!(text.contains("*I(Vsen)\nQo") && limits.iter().any(|l| l.contains("IF によらない")), "{text} {limits:#?}");
+    }
 }

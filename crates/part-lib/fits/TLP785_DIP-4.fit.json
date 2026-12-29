@@ -35,13 +35,12 @@
     [0.05, 125.0]
   ],
   "ctr_curve_at": "IC/IF − IF の図 (VCE = 5 V)",
-  "ctr_curve_note": "IC − VCE の図と同じ個体の曲線で 5〜10 mA では合うが、このモデルの CTR は IF によらない 1 つの値なので、1 mA より小さい IF と 15 mA の山は合わない",
   "ctr_range": [100.0, 600.0],
   "ctr_note": "表の CTR は IF = 5 mA・VCE = 5 V で GB ランクが 100〜600% (ランクなしは 50〜600%)",
   "bf": [200.0, "仮の値。外から見えるのは CTR = K × BF だけ"],
   "vce_sat": [0.2, 0.001, 0.0002],
   "fc": [117000.0, "表の立ち上がり時間 typ 2 µs と立ち下がり時間 typ 3 µs (VCC = 10 V、IC = 2 mA、RL = 1.9 kΩ) の立ち上がりから fc ≈ 0.35 / 3 µs (速い方の 2 µs は負荷の抵抗の分を含まないので遅い方)"],
-  "leaves_out": "暗電流 (表の ICEO は typ 10 nA、24 V)、温度による CTR の変化、CTR の IF による変化 (IC/IF − IF の図の山の形)、入力と出力の間の容量、絶縁耐圧 (5000 Vrms)",
+  "leaves_out": "暗電流 (表の ICEO は typ 10 nA、24 V)、温度による CTR の変化、入力と出力の間の容量、絶縁耐圧 (5000 Vrms)",
   "remarks": [
     "the copy Akizuki Denshi hosts of Toshiba's Japanese TLP785 data sheet (2012-02-20); the graphs (all typical, as page 13 says) read by eye on the rendered pages (2 px/pt) from the grid lines",
     "led: page 13, IF - VF (25 C); the table's VF typ 1.15 V at 10 mA (1.0 to 1.3)",

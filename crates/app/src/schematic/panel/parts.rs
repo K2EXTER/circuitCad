@@ -124,8 +124,7 @@ impl SchEditor {
         let chosen_series = self.place_lib.and_then(|k| self.library.get(k)).and_then(|d| part_lib::series::member(&d.name)).map(|(x, _)| x);
         let chosen_family = self.place_lib.and_then(|k| self.library.get(k)).and_then(|d| part_lib::capfamily::member(&d.name)).map(|(x, _)| x.series.clone());
         let chosen_drum = self.place_lib.and_then(|k| self.library.get(k)).and_then(|d| part_lib::drumfam::member(&d.name)).map(|(x, _)| x.series.clone());
-        let reps: Vec<usize> = part_lib::series::bundled()
-            .iter()
+        let reps: Vec<usize> = part_lib::series::all()
             .zip(&index.series_defaults)
             .filter_map(|(s, &default)| {
                 let line_chosen = chosen_series.is_some_and(|c| !s.line.is_empty() && c.line == s.line && c.maker == s.maker);
@@ -312,6 +311,7 @@ impl SchEditor {
             }
             // the part number to switch to: another value of a series, another voltage, capacitance or case of a capacitor family
             let mut switch_to: Option<String> = None;
+            let (mut open_series, mut delete_series): (Option<String>, Option<String>) = (None, None);
             if let Some(d) = self.place_lib.and_then(|k| self.library.get(k)) {
                 let member = part_lib::series::member(&d.name);
                 let family = part_lib::capfamily::member(&d.name);
@@ -374,8 +374,34 @@ impl SchEditor {
                         if ui.small_button(i18n::tr("1 ファイルで書き出す…")).on_hover_text(i18n::tr("ほかの人に渡すため、部品 (ピン・部品の形・モデル・定格・3D の形・メーカーの STEP・データシートの版と読んだ値) を 1 つの .ccpart ファイルにします。受け取った人は「部品を読み込む」で追加します。データシートの PDF は入りません")).clicked() {
                             export_part = Some(d.clone());
                         }
+                        if let Some((s, _)) = member {
+                            let own = part_lib::own_series::is_own(s);
+                            let (label, tip) = if own {
+                                ("シリーズを直す…", "自分で作ったこのシリーズの、型番の作り方・値の範囲・定格を直します")
+                            } else {
+                                ("元にシリーズを作る…", "このシリーズのパッドと本体を写して、別のメーカーや別の許容差のシリーズを作ります。型番の作り方と値の範囲を入れると、全部の値の部品がまとめてできます")
+                            };
+                            if ui.small_button(i18n::tr(label)).on_hover_text(i18n::tr(tip)).clicked() {
+                                open_series = Some(s.series.clone());
+                            }
+                        }
                     });
-                    if member.is_some() || family.is_some() {
+                    let own_series = member.filter(|(s, _)| part_lib::own_series::is_own(s)).map(|(s, _)| s.series.clone());
+                    if let Some(n) = own_series {
+                        if self.lib.delete.as_deref() == Some(n.as_str()) {
+                            ui.horizontal(|ui| {
+                                ui.colored_label(crate::theme::error(), i18n::tr("本当に削除しますか?"));
+                                if ui.small_button(i18n::tr("削除する")).on_hover_text(i18n::tr("このシリーズのファイルをライブラリのフォルダから消します。元に戻せません。回路図や基板に置いた部品は、そのまま残ります")).clicked() {
+                                    delete_series = Some(n);
+                                }
+                                if ui.small_button(i18n::tr("やめる")).clicked() {
+                                    self.lib.delete = None;
+                                }
+                            });
+                        } else if ui.small_button(i18n::tr("シリーズを削除…")).on_hover_text(i18n::tr("自分で作ったこのシリーズを、全部の値ごとライブラリから消します (押したあとに、もう一度確かめます)")).clicked() {
+                            self.lib.delete = Some(n);
+                        }
+                    } else if member.is_some() || family.is_some() {
                         // a bundled series is not a file in the library folder: there is nothing to delete (a capacitor family's
                         // part comes back from its table when a file of the same name is deleted)
                     } else if self.lib.delete.as_deref() == Some(d.name.as_str()) {
@@ -401,6 +427,13 @@ impl SchEditor {
             if let Some(n) = delete_part {
                 self.lib.delete = None;
                 self.delete_library_part(&n);
+            }
+            if let Some(n) = open_series {
+                self.open_series_form(&n);
+            }
+            if let Some(n) = delete_series {
+                self.lib.delete = None;
+                self.delete_own_series(&n);
             }
             if let Some(d) = export_part {
                 self.export_part_bundle(&d);
@@ -547,7 +580,7 @@ impl LibIndex {
         cats.sort();
         cats.dedup();
         let by_name: std::collections::HashMap<&str, usize> = library.iter().enumerate().map(|(i, d)| (d.name.as_str(), i)).collect();
-        let series_defaults = part_lib::series::bundled().iter().map(|s| by_name.get(s.part_name(s.default_value()).as_str()).copied()).collect();
+        let series_defaults = part_lib::series::all().map(|s| by_name.get(s.part_name(s.default_value()).as_str()).copied()).collect();
         let family_defaults: Vec<Option<usize>> = part_lib::capfamily::bundled().iter().map(|f| by_name.get(f.default.as_str()).copied()).collect();
         let drum_defaults: Vec<Option<usize>> = part_lib::drumfam::families().iter().map(|f| by_name.get(f.default.as_str()).copied()).collect();
         let plain_count = in_series.iter().filter(|x| !**x).count();

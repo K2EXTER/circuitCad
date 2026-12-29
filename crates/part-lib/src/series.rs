@@ -247,8 +247,18 @@ pub fn bundled_parts() -> &'static [PartDef] {
     PARTS.get_or_init(|| std::thread::scope(|scope| bundled().iter().map(|s| scope.spawn(|| s.expand())).collect::<Vec<_>>().into_iter().flat_map(|h| h.join().unwrap()).collect()))
 }
 
+/// Every series: the bundled ones, then the user's own (`own_series.rs`).
+pub fn all() -> impl Iterator<Item = &'static SeriesDef> {
+    bundled().iter().chain(crate::own_series::all())
+}
+
 /// The series a part belongs to and its value, by the part's name (`ERJ-3EKF1002V` → (ERJ-3EKF, 10 000)).
 pub fn member(name: &str) -> Option<(&'static SeriesDef, f64)> {
+    bundled_member(name).or_else(|| crate::own_series::member(name))
+}
+
+/// `member` among the bundled series only.
+pub fn bundled_member(name: &str) -> Option<(&'static SeriesDef, f64)> {
     static INDEX: OnceLock<HashMap<String, (usize, f64)>> = OnceLock::new();
     let index = INDEX.get_or_init(|| {
         let mut m = HashMap::new();
@@ -262,18 +272,18 @@ pub fn member(name: &str) -> Option<(&'static SeriesDef, f64)> {
     index.get(name).map(|&(k, v)| (&bundled()[k], v))
 }
 
-/// The bundled series of the same line as `s` (`SeriesDef::line`), smallest first (by rated power, then size); `s` alone when it
+/// The series of the same line as `s` (`SeriesDef::line`), smallest first (by rated power, then size); `s` alone when it
 /// has no line.
 pub fn siblings(s: &SeriesDef) -> Vec<&'static SeriesDef> {
-    let mut v: Vec<&SeriesDef> = bundled().iter().filter(|x| if s.line.is_empty() { x.series == s.series } else { x.line == s.line && x.maker == s.maker }).collect();
+    let mut v: Vec<&SeriesDef> = all().filter(|x| if s.line.is_empty() { x.series == s.series } else { x.line == s.line && x.maker == s.maker }).collect();
     v.sort_by(|a, b| a.p_max.total_cmp(&b.p_max).then(a.size.cmp(&b.size)));
     v
 }
 
 /// The series that stands for its line in the library list until another size is picked: the 0603 one, else the smallest.
-pub fn line_default(s: &SeriesDef) -> &'static SeriesDef {
+pub fn line_default(s: &'static SeriesDef) -> &'static SeriesDef {
     let v = siblings(s);
-    v.iter().find(|x| x.size == "0603").or(v.first()).copied().unwrap_or_else(|| by_name(&s.series).expect("a bundled series"))
+    v.iter().find(|x| x.size == "0603").or(v.first()).copied().unwrap_or(s)
 }
 
 impl SeriesDef {
@@ -291,9 +301,9 @@ impl SeriesDef {
     }
 }
 
-/// A bundled series by its name ("ERJ-3EKF", any case).
+/// A series by its name ("ERJ-3EKF", any case).
 pub fn by_name(name: &str) -> Option<&'static SeriesDef> {
-    bundled().iter().find(|s| s.series.eq_ignore_ascii_case(name))
+    all().find(|s| s.series.eq_ignore_ascii_case(name))
 }
 
 /// A resistance as people write it: `4.7k`, `4k7`, `10R`, `1M` (mega, not milli: nobody means 1 mΩ here), `2.2MΩ`, `100 ohm`.
@@ -595,6 +605,11 @@ impl SeriesDef {
 
     /// The part of one value.
     pub fn part(&self, v: f64) -> PartDef {
+        self.try_part(v).unwrap_or_else(|e| panic!("series {}: {e}", self.series))
+    }
+
+    /// The part of one value, or why its fields do not make a part (a series file written by hand).
+    pub fn try_part(&self, v: f64) -> Result<PartDef, String> {
         let Varying { name, description, value, sub, text, limits, rows, v_max, power } = self.varying(v);
         let json = serde_json::json!({
             "name": name,
@@ -621,7 +636,7 @@ impl SeriesDef {
             "glyph": "resistor",
             "body": self.outline
         });
-        serde_json::from_value(json).unwrap_or_else(|e| panic!("series {}: part {name}: {e}", self.series))
+        serde_json::from_value(json).map_err(|e| format!("{name}: {e}"))
     }
 
     /// One part for every value.

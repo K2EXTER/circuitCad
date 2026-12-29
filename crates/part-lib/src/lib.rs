@@ -470,10 +470,10 @@ pub fn load_dir(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
 }
 
 /// The library as the program uses it: the parts in `dir`, then every part of the bundled series (`series.rs`, and the capacitors'
-/// stored table rows `elcap::bundled_parts`, `tantalum::bundled_parts`, `mlcc::bundled_parts`, the resettable fuses `ptc::bundled_parts`, the TVS diodes `tvs::bundled_parts`, the ESD arrays `esdarray::bundled_parts` the JST headers `jst::bundled_parts` the fitted series `fitfam::bundled_parts` and the headers, terminal blocks and trimmers `headers::bundled_parts`) whose name no file in `dir` already uses (a user's own copy of a series part wins). The series parts are not written to `dir`.
+/// stored table rows, after the user's own series in `dir` (`own_series.rs`): `elcap::bundled_parts`, `tantalum::bundled_parts`, `mlcc::bundled_parts`, the resettable fuses `ptc::bundled_parts`, the TVS diodes `tvs::bundled_parts`, the ESD arrays `esdarray::bundled_parts` the JST headers `jst::bundled_parts` the fitted series `fitfam::bundled_parts` and the headers, terminal blocks and trimmers `headers::bundled_parts`) whose name no file in `dir` already uses (a user's own copy of a series part wins). The series parts are not written to `dir`.
 pub fn load_library(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
     // the bundled tables are made on their own threads while the folder is read (each is made once)
-    let (mut parts, errors) = std::thread::scope(|sc| {
+    let (mut parts, mut errors) = std::thread::scope(|sc| {
         sc.spawn(|| elcap::bundled_parts().len());
         sc.spawn(|| tantalum::bundled_parts().len());
         sc.spawn(|| mlcc::bundled_parts().len());
@@ -488,7 +488,11 @@ pub fn load_library(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
         sc.spawn(|| headers::bundled_parts().len());
         load_dir(dir)
     });
-    let have: std::collections::HashSet<String> = parts.iter().map(|p| p.name.clone()).collect();
+    errors.extend(own_series::use_dir(dir));
+    let mut have: std::collections::HashSet<String> = parts.iter().map(|p| p.name.clone()).collect();
+    let own: Vec<PartDef> = own_series::parts().iter().filter(|p| !have.contains(&p.name)).cloned().collect();
+    have.extend(own.iter().map(|p| p.name.clone()));
+    parts.extend(own);
     parts.extend(series::bundled_parts().iter().chain(elcap::bundled_parts()).chain(tantalum::bundled_parts()).chain(mlcc::bundled_parts()).chain(ptc::bundled_parts()).chain(tvs::bundled_parts()).chain(schottky::bundled_parts()).chain(mosfet::bundled_parts()).chain(digitr::bundled_parts()).chain(jst::bundled_parts()).chain(fitfam::bundled_parts()).chain(headers::bundled_parts()).chain(esdarray::bundled_parts()).filter(|p| !have.contains(&p.name)).cloned());
     (parts, errors)
 }
@@ -1618,6 +1622,7 @@ pub mod model_checks;
 pub mod passive;
 pub mod placed;
 pub mod ptc;
+pub mod own_series;
 pub mod series;
 pub mod shipped;
 pub mod similar;

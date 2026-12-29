@@ -19,7 +19,7 @@ pub struct OptoInput {
     pub led_vr: String,
     /// (IF, VCE, IC) lines on the flat part of the output curves.
     pub output: String,
-    /// (IF, CTR %) lines of the CTR curve (compared only); may be empty.
+    /// (IF, CTR %) lines of the CTR curve (fitted when it is of the same sample as the output curves); may be empty.
     pub ctr_curve: String,
     /// The table's CTR min and max (%).
     pub ctr_min: String,
@@ -190,7 +190,7 @@ impl OptoInput {
             "bf": [200.0, "仮の値。外から見えるのは CTR = K × BF だけ"],
             "vce_sat": [vce_sat, num("VCE(sat) の IF", &self.sat_if)?, num("VCE(sat) の IC", &self.sat_ic)?],
             "fc": [fc, "入力したカットオフ周波数"],
-            "leaves_out": "暗電流、温度による CTR の変化、CTR の IF による変化 (CTR の図の山の形)、入力と出力の間の容量、絶縁耐圧",
+            "leaves_out": "暗電流、温度による CTR の変化、入力と出力の間の容量、絶縁耐圧",
         });
         serde_json::from_value(json).map_err(|e| e.to_string())
     }
@@ -387,7 +387,7 @@ impl PartForm {
             });
             ui.label("");
             ui.end_row();
-            curve_row(ui, has_doc, "CTR の曲線: IF CTR%", "比べるだけ。1 行に「IF [A] CTR [%]」。空でも作れます", &mut o.ctr_curve, "1m 520\n5m 560", Dest::OptoCtr, &mut start);
+            curve_row(ui, has_doc, "CTR の曲線: IF CTR%", "CTR と IF の図 (VCE = 5 V) の点。1 行に「IF [A] CTR [%]」。出力の点と同じ個体の図なら、IF による CTR の変化に合わせます (3 割より離れていれば、別のランクの図として比べるだけ)。空でも作れます", &mut o.ctr_curve, "1m 520\n5m 560", Dest::OptoCtr, &mut start);
             ui.end_row();
         });
         ui.horizontal_wrapped(|ui| {

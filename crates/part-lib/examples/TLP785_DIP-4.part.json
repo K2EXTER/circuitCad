@@ -39,7 +39,7 @@
   "sim": {
     "kind": "subckt",
     "name": "TLP785",
-    "text": ".subckt TLP785 a k e c\n* input LED; the output transistor's base gets K times the LED current (CTR = K x BF x (1 + VCE/VAF))\nVsen a an DC 0\nDled an k DLED\nBb e b I=0.01063*I(Vsen)\nQo c b e QPT\n.model DLED D(IS=4.052e-15 N=1.511 RS=3.044 BV=5 IBV=1e-05 CJO=3e-11 VJ=0.7 M=0.5)\n.model QPT NPN(IS=1e-14 BF=200 BR=0.009593 VAF=1.35e+04 TF=6.801e-09)\n.ends TLP785",
+    "text": ".subckt TLP785 a k e c\n* input LED; the output transistor's base gets K x I / (1 + I1/I + I/I2) of the LED current I (the CTR peaks at sqrt(I1 x I2))\nVsen a an DC 0\nDled an k DLED\nBb e b I=0.01983*max(I(Vsen),0)*max(I(Vsen),0)/(max(I(Vsen),0)+0.002861+max(I(Vsen),0)*max(I(Vsen),0)/0.02516)\nQo c b e QPT\n.model DLED D(IS=4.052e-15 N=1.511 RS=3.044 BV=5 IBV=1e-05 CJO=3e-11 VJ=0.7 M=0.5)\n.model QPT NPN(IS=1e-14 BF=200 BR=0.02203 VAF=280.2 TF=6.801e-09)\n.ends TLP785",
     "pins": [
       "1",
       "2",
@@ -49,10 +49,11 @@
     "limits": [
       "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: 東芝 TLP785,TLP785F データシート (2012-02-20)。データシートとの比べは docs/models/transistors.md。",
       "入力の LED: IF − VF の図 (Ta = 25 °C) を読んだ 5 点に、IS・N・RS を当てはめました。端子間容量 30pF。",
-      "出力: LED の電流の K 倍をトランジスタのベースに流します。IC − VCE の図 (0〜10 V、Ta = 25 °C) の IF = 2・5・10 mA の線の平らな所 に K と Early 電圧 VAF (1.35e+04 V) を合わせ、電流伝達率 CTR は IF = 5mA・VCE = 5V で約 213% です。内部のトランジスタの hFE は外から見えないので BF = 200 と置きました (仮の値。外から見えるのは CTR = K × BF だけ)。",
-      "CTR の個体差: 表の CTR は IF = 5 mA・VCE = 5 V で GB ランクが 100〜600% (ランクなしは 50〜600%)。実物は表の 100〜600% のどこかで、このモデルは 1 つの値です。IC/IF − IF の図 (VCE = 5 V) の CTR は比べるだけにしました (IC − VCE の図と同じ個体の曲線で 5〜10 mA では合うが、このモデルの CTR は IF によらない 1 つの値なので、1 mA より小さい IF と 15 mA の山は合わない)。",
+      "出力: LED の電流に応じた電流をトランジスタのベースに流します。IC − VCE の図 (0〜10 V、Ta = 25 °C) の IF = 2・5・10 mA の線の平らな所 に大きさと Early 電圧 VAF (280 V) を合わせ、電流伝達率 CTR は IF = 5mA・VCE = 5V で約 227% です。内部のトランジスタの hFE は外から見えないので BF = 200 と置きました (仮の値。外から見えるのは CTR = K × BF だけ)。",
+      "CTR の IF による変化: ベースの電流を K × IF ÷ (1 + I1/IF + IF/I2) とし、IC/IF − IF の図 (VCE = 5 V) と出力の図の両方に合わせました (K = 0.01983、I1 = 2.861 mA、I2 = 25.16 mA)。VCE = 5V で、1mA では約 103%、5mA では約 227%、20mA では約 208%。読んだ範囲は 500 µA〜50 mA で、その外は式を延ばした値です。",
+      "CTR の個体差: 表の CTR は IF = 5 mA・VCE = 5 V で GB ランクが 100〜600% (ランクなしは 50〜600%)。実物は表の 100〜600% のどこかで、このモデルは 1 つの値です。",
       "飽和: 表の VCE(sat) 0.2 V に、逆方向の電流増幅率 BR を合わせました。応答: 表の立ち上がり時間 typ 2 µs と立ち下がり時間 typ 3 µs (VCC = 10 V、IC = 2 mA、RL = 1.9 kΩ) の立ち上がりから fc ≈ 0.35 / 3 µs (速い方の 2 µs は負荷の抵抗の分を含まないので遅い方) の 117 kHz から、通過時間 TF を決めました (立ち上がり・立ち下がりは数 µs)。",
-      "扱わないもの: 暗電流 (表の ICEO は typ 10 nA、24 V)、温度による CTR の変化、CTR の IF による変化 (IC/IF − IF の図の山の形)、入力と出力の間の容量、絶縁耐圧 (5000 Vrms)。入力と出力の絶縁は、回路図では GND を分けることで表します。",
+      "扱わないもの: 暗電流 (表の ICEO は typ 10 nA、24 V)、温度による CTR の変化、入力と出力の間の容量、絶縁耐圧 (5000 Vrms)。入力と出力の絶縁は、回路図では GND を分けることで表します。",
       "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
     ],
     "origin": {

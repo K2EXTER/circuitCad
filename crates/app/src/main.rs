@@ -119,6 +119,8 @@ struct App {
     progress: learn::Progress,
     learn: learn::LearnWindow,
     glossary: glossary::GlossaryWindow,
+    /// The practice at reading a resistor's colour bands (「学ぶ」).
+    color_practice: learn::ColorPractice,
     /// The screen catalog for development (`--catalog`, catalog.rs).
     catalog: catalog::Catalog,
     /// Where to write the window as an SVG at the end of this frame (the catalog's button, or `--ui-svg` with the screenshot; ui_svg.rs).
@@ -377,7 +379,7 @@ impl App {
 
 impl Default for App {
     fn default() -> Self {
-        Self { welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), catalog: Default::default(), ui_svg_now: None, ui_svg_tree: false, ui_svg_at_shot: None, measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, project_docs: (0, 0), boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, keep_session: false, inspector: Default::default(), window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default(), report: Default::default() }
+        Self { color_practice: Default::default(), welcome: false, show_hints: true, mode: Mode::Schematic, sch: SchEditor::default(), board_ed: BoardEditor::default(), req_view: (true, true, true, true), link_selection: true, last_focus: Default::default(), smooth_edges_running: true, smooth_edges: true, shot_path: None, help: help::Help::default(), progress: learn::Progress::default(), learn: learn::LearnWindow::default(), glossary: glossary::GlossaryWindow::default(), catalog: Default::default(), ui_svg_now: None, ui_svg_tree: false, ui_svg_at_shot: None, measure: measure_guide::MeasureGuide::default(), bench: bench_guide::BenchGuide::default(), proto: None, power_on: Default::default(), bench_tab: Default::default(), bench_io: Default::default(), guide: Default::default(), cat: Default::default(), breadboard: Default::default(), auto_shot: None, project: None, system: project::System::default(), system_dirty: false, project_docs: (0, 0), boards: multiboard::BoardsWindow::default(), histories: Default::default(), closing_ok: false, keep_session: false, inspector: Default::default(), window_title: String::new(), recovery: None, last_autosave: std::time::Instant::now(), autosaved_at: None, palette: Default::default(), palette_recent: vec![], prefs: prefs::Prefs::default(), settings_open: false, settings_tab: Default::default(), report: Default::default() }
     }
 }
 
@@ -583,6 +585,7 @@ impl App {
             self.glossary.open_at(word);
         }
         self.catalog_window(ui.ctx());
+        self.color_practice.show(ui.ctx());
         match self.glossary.show(ui.ctx()) {
             Some(glossary::Target::Schematic(i)) => {
                 self.mode = Mode::Schematic;
@@ -870,6 +873,10 @@ impl App {
                             self.sch.start_live_logic();
                         }
                         self.mode = Mode::Schematic;
+                        ui.close();
+                    }
+                    if ui.button(i18n::tr("抵抗の色を読む練習…")).on_hover_text(i18n::tr("リード線付き抵抗の色の帯 (カラーコード) を見て、抵抗値を答える練習です。4 本と 5 本の帯があり、間違えると、桁の違い・反対の端から読んだ、などを教えます")).clicked() {
+                        self.color_practice.open_at(None);
                         ui.close();
                     }
                     if ui.button(i18n::tr("用語集・索引…")).on_hover_text(i18n::tr("電子回路の言葉と、このソフトの言葉を、読みと説明つきで引けます。語を選ぶと、その語が出てくるレッスンも分かります")).clicked() {

@@ -38,7 +38,6 @@
     [0.02, 259.0]
   ],
   "ctr_curve_at": "図 5 (IF = 5 mA で 1 とした CTR と IF、VCE = 5 V) に、図 6 の IF = 5 mA・VCE = 5 V の 318% を掛けた",
-  "ctr_curve_note": "図 5 の形は CTR が IF で変わることを表すが、このモデルの CTR は IF によらない 1 つの値なので、小さい IF では合わない",
   "ctr_range": [50.0, 600.0],
   "ctr_note": "表の CTR は IF = 5 mA・VCE = 5 V で 50〜600% (IC 2.5〜30 mA)。ランクで分けて売られます (LTV-817A 80〜160% など)",
   "bf": [
@@ -50,7 +49,7 @@
     80000.0,
     "表のカットオフ周波数 (VCC = 5 V、IC = 2 mA、RL = 100 Ω、−3 dB)"
   ],
-  "leaves_out": "暗電流 (表の ICEO は max 100 nA)、温度による CTR の変化 (図 7。25 °C から 100 °C で約 45% 下がる)、CTR の IF による変化 (図 5 の山の形。1 mA では図 6 の約半分)、入力と出力の間の容量 (表の Cf 0.6 pF)、絶縁耐圧",
+  "leaves_out": "暗電流 (表の ICEO は max 100 nA)、温度による CTR の変化 (図 7。25 °C から 100 °C で約 45% 下がる)、入力と出力の間の容量 (表の Cf 0.6 pF)、絶縁耐圧",
   "remarks": [
     "the figures of page 11 (Figures 4 to 6) are pictures drawn over older vector figures (their text, with other axes, is still in the page): `ds trace ... strokes` reads the hidden ones. They were read from the rendered page instead (`ds render ... scale=8` and a column or row of pixels at each value; the curves are told apart by their grey), the axes placed by the visible labels and checked on the grid lines",
     "led: Figure 4, the 25 C curve (the middle of five: 115, 75, 25, 0, -55 C left to right), 0.5 to 50 mA; the table's VF typ 1.2 V at 20 mA (the curve: 1.25 V)",

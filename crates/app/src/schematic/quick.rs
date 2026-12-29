@@ -138,8 +138,7 @@ pub(super) fn quick_matches(query: &str, basic: &[Kind], library: &[PartDef], pr
     let typed: Vec<f64> = words.iter().filter_map(|w| part_lib::series::parse_ohms(w)).collect();
     // the one value each series shows, worked out once (a series has hundreds of parts): the value typed when the series makes
     // it, else its default value
-    let shown_value: std::collections::HashMap<&str, f64> = part_lib::series::bundled()
-        .iter()
+    let shown_value: std::collections::HashMap<&str, f64> = part_lib::series::all()
         .map(|s| (s.series.as_str(), typed.iter().copied().find(|t| s.makes(*t)).unwrap_or_else(|| s.default_value())))
         .collect();
     for (i, d) in library.iter().enumerate() {

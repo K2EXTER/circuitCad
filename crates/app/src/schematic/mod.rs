@@ -1122,6 +1122,7 @@ pub(crate) mod panel;
 pub(crate) use panel::analysis_sections;
 mod coverage;
 mod selfheat;
+pub mod series_form;
 mod board_heat;
 mod ambient_ui;
 pub(crate) use board_heat::BoardHeat;

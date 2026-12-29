@@ -527,6 +527,7 @@ fn source(part: &str) -> &'static str {
         "BSS138" => "onsemi BSS138 データシート (BSS138/D Rev. 7, 2024-04)。25 °C",
         "PC817" => "Sharp PC817X シリーズ データシート (Sheet No. D2-A03101EN)。25 °C",
         "LTV-817" => "Lite-On LTV-8X7 シリーズ データシート (Spec No. DS-70-96-0016, Rev. U)。25 °C",
+        "TLP785" => "東芝 TLP785,TLP785F データシート (2012-02-20)",
         "4N35" => "onsemi 4N35 データシート (4N35/D, Rev. P0, September 2022)。25 °C",
         "AO3401A" => "Alpha & Omega AO3401A データシート (Rev. 3.1, 2023-12)。25 °C",
         _ => "Alpha & Omega AO3400A データシート (Rev. 3.1, 2023-07)。25 °C",
@@ -774,14 +775,18 @@ net CO Q1.C RC.1
         tol: Some(0.15 * 15.88),
     });
     v.push(Row { part: "LTV-817", item: "VCE(sat)".into(), ds: [None, Some(0.1), None], unit: "V", at: "IF = 20 mA、IC = 1 mA (表の typ)".into(), measure: Box::new(|| coupler_sat("LTV-817", 20e-3, 1e-3)), tol: Some(0.03) });
+    ctr(&mut v, "LTV-817", "VCE = 5 V。図 5 の形 × 図 6 の 318%", &[(0.5e-3, 44.0), (1e-3, 88.0), (2e-3, 162.0), (20e-3, 259.0)]);
     // 4N35: the LED (Figure 1 and the table), the output current at VCE = 5 V (Figure 7) and the table's CTR min at VCE = 10 V,
-    // VCE(sat) (Figure 8 at 25 C and the table's max). One CTR for all IF: 5 mA sits 11 % high, 20 mA 9 % low
+    // VCE(sat) (Figure 8 at 25 C and the table's max). 
     v.push(Row { part: "4N35", item: "LED の VF (10 mA)".into(), ds: [None, Some(1.2), Some(1.5)], unit: "V", at: "表の typ・max (図 1 の 25 °C は 1.19 V)".into(), measure: Box::new(|| coupler("4N35", 10e-3, 5.0).1), tol: Some(0.03) });
     for (i_f, typ) in [(5e-3, 6.342), (10e-3, 14.68), (20e-3, 31.04)] {
         v.push(Row { part: "4N35", item: format!("IC (IF = {} mA)", i_f * 1e3), ds: [None, Some(typ), None], unit: "mA", at: "VCE = 5 V。図 7 (グラフから読んだ)".into(), measure: Box::new(move || coupler("4N35", i_f, 5.0).0 * 1e3), tol: Some(0.15 * typ) });
     }
     v.push(Row { part: "4N35", item: "IC (IF = 10 mA、VCE = 10 V)".into(), ds: [Some(10.0), None, None], unit: "mA", at: "表の CTR の min 100% (max は無い)".into(), measure: Box::new(|| coupler("4N35", 10e-3, 10.0).0 * 1e3), tol: None });
     v.push(Row { part: "4N35", item: "VCE(sat)".into(), ds: [None, Some(0.043), Some(0.3)], unit: "V", at: "IF = 10 mA、IC = 0.5 mA (図 8 の 25 °C と表の max)".into(), measure: Box::new(|| coupler_sat("4N35", 10e-3, 0.5e-3)), tol: Some(0.02) });
+    ctr(&mut v, "4N35", "VCE = 5 V。図 2", &[(0.5e-3, 35.68), (1e-3, 60.38), (2e-3, 89.41), (30e-3, 170.4), (50e-3, 148.5)]);
+    // TLP785: only the CTR figure (IC/IF against IF)
+    ctr(&mut v, "TLP785", "VCE = 5 V。IC/IF − IF の図", &[(0.5e-3, 65.0), (1e-3, 100.0), (2e-3, 140.0), (15e-3, 240.0), (50e-3, 125.0)]);
     // ULN2003A (channel 1): VCE(sat) at the table's input and collector currents (test circuit 6-5; Figure 5-1 is fitted and
     // the model sits 0.07 to 0.14 V low there), the input current at 3.85 V with the output open (6-4), the clamp diode (6-8)
     for (ii, ic, typ, max) in [(250e-6, 0.1, 0.9, 1.1), (350e-6, 0.2, 1.0, 1.3), (500e-6, 0.35, 1.2, 1.6)] {
@@ -813,6 +818,19 @@ fn uln_input(vi: f64) -> f64 {
 /// The ULN2003A's clamp diode: the voltage from output 1 to COM carrying `i` (the input open, E with COM).
 fn uln_clamp(i: f64) -> f64 {
     probes(&format!("new\nadd ULN2003A as=U1\nadd I {i} as=IF\nnet OUT IF.+ U1.OUT1\nnet GND IF.- U1.COM U1.E\n"), &["V(OUT)"])[0]
+}
+
+/// Rows of the CTR (%) against the LED current, read off the curve of the same sample as the output figure.
+fn ctr(v: &mut Vec<Row>, part: &'static str, at: &str, points: &[(f64, f64)]) {
+    v.extend(points.iter().map(|&(i_f, typ)| Row {
+        part,
+        item: format!("CTR (IF = {} mA)", i_f * 1e3),
+        ds: [None, Some(typ), None],
+        unit: "%",
+        at: at.into(),
+        measure: Box::new(move || coupler(part, i_f, 5.0).0 / i_f * 100.0),
+        tol: Some(0.18 * typ),
+    }));
 }
 
 /// (IC, VF) of an optocoupler (pins A, K, E, C) with `i_f` into its LED and `vce` across its output.

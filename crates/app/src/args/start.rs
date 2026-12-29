@@ -81,6 +81,10 @@ pub(super) fn windows(app: &mut App, a: &Args) {
     if a.has("--measure-guide") {
         app.measure.open = true;
     }
+    // --color-practice: the practice at reading colour bands, on a fixed question
+    if a.has("--color-practice") {
+        app.color_practice.open_at(Some(7));
+    }
     // --glossary [term]: the glossary window, on a term
     if a.has("--glossary") {
         app.glossary.open_at(a.after("--glossary").unwrap_or(""));

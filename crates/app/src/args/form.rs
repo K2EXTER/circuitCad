@@ -81,6 +81,10 @@ pub(super) fn apply(app: &mut App, a: &Args) {
         app.sch.open_kicad_import_file(std::path::Path::new(f));
         app.sch.choose_kicad_part(part);
     }
+    // --series-form <series>: the window that makes a series of one's own, from that series
+    if let Some(n) = a.val("--series-form") {
+        app.sch.open_series_form(n);
+    }
     // --lib-sync: the "ライブラリの部品の更新" window (the placed parts older than the library)
     if a.has("--lib-sync") {
         app.sch.open_lib_sync();

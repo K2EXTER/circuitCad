@@ -177,6 +177,8 @@ pub(crate) struct LibUi {
     pub(super) index: Option<std::sync::Arc<panel::parts::LibIndex>>,
     /// The library part the learner pressed 削除 for and has not yet confirmed.
     pub(super) delete: Option<String>,
+    /// The window that makes or changes a series of one's own.
+    pub(super) series_form: Option<series_form::SeriesForm>,
 }
 
 impl LibUi {
@@ -191,6 +193,7 @@ impl LibUi {
             open: false,
             index: None,
             delete: None,
+            series_form: None,
         }
     }
 }

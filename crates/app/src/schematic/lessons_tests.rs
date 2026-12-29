@@ -2308,9 +2308,9 @@ fn the_photocoupler_basics_lesson_ticks_and_its_numbers_hold() {
     e.run_dc();
     e.update_lesson();
     assert_eq!(progress(&e), 1, "{}", e.status);
-    // CTR about 110 % (the data sheet's output curves): the output current is 1.1 times the input current
+    // CTR about 115 % at 11.5 mA (the data sheet's output curves)
     let (i_in, i_out) = ((5.0 - v(&e, "LEDA")) / 330.0, (5.0 - v(&e, "OUT")) / 220.0);
-    assert!((v(&e, "LEDA") - 1.19).abs() < 0.05 && (i_out / i_in - 1.09).abs() < 0.05, "ctr {i_in} {i_out}");
+    assert!((v(&e, "LEDA") - 1.19).abs() < 0.05 && (i_out / i_in - 1.15).abs() < 0.03, "ctr {i_in} {i_out}");
     e.run_sweep();
     e.update_lesson();
     assert_eq!(progress(&e), 2, "{}", e.status);
@@ -2318,7 +2318,9 @@ fn the_photocoupler_basics_lesson_ticks_and_its_numbers_hold() {
         let r = e.sweep.as_ref().unwrap().outcome.as_ref().unwrap();
         let o = &r.signal("V(OUT)").unwrap().values;
         let at = |x: f64| o[r.x.iter().position(|v| *v >= x - 1e-9).unwrap()];
-        assert!(at(0.5) > 4.99 && (at(3.0) - 3.60).abs() < 0.05 && (at(5.0) - 2.22).abs() < 0.05, "linear fall");
+        assert!(at(0.5) > 4.99 && (at(3.0) - 3.68).abs() < 0.05 && (at(5.0) - 2.08).abs() < 0.05, "falls");
+        // 2 V: 2.7 mA in, 2.2 mA out (the CTR falls with the LED current)
+        assert!((at(2.0) - 4.52).abs() < 0.05, "gentle at first");
     }
     set_value(&mut e, "R2", "1k");
     e.run_dc();

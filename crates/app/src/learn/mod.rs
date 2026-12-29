@@ -6,11 +6,13 @@ use eframe::egui::{self, Color32};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
+mod color_code;
 mod paths;
 mod window;
 #[cfg(test)]
 mod tests;
 
+pub use color_code::ColorPractice;
 pub use paths::PATHS;
 pub use window::{welcome_card, LearnWindow};
 

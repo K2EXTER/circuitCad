@@ -43,7 +43,6 @@
     [0.05, 148.5]
   ],
   "ctr_curve_at": "図 2 (CTR と IF、VCE = 5 V)",
-  "ctr_curve_note": "図 7 と同じ個体の曲線で 5〜10 mA では合うが、このモデルの CTR は IF によらない 1 つの値なので、小さい IF と 30 mA の山は合わない",
   "ctr_range": [100.0, 0.0],
   "ctr_note": "表の CTR は IF = 10 mA・VCE = 10 V で min 100% (max は無い)",
   "bf": [
@@ -55,7 +54,7 @@
     35000.0,
     "表のターンオン時間 typ 10 µs (IC = 2 mA、VCC = 10 V、RL = 100 Ω) を立ち上がりと見た fc ≈ 0.35 / 10 µs"
   ],
-  "leaves_out": "ベースのピン 6 (開放として。RBE をつないだ速さと CTR の変化は図 4・5・10・11)、暗電流 (表の ICEO は max 50 nA)、温度による CTR の変化 (図 3)、CTR の IF による変化 (図 2 の山の形)、入力と出力の間の容量 (表の CISO 0.2 pF)、絶縁耐圧 (5000 VACrms)",
+  "leaves_out": "ベースのピン 6 (開放として。RBE をつないだ速さと CTR の変化は図 4・5・10・11)、暗電流 (表の ICEO は max 50 nA)、温度による CTR の変化 (図 3)、入力と出力の間の容量 (表の CISO 0.2 pF)、絶縁耐圧 (5000 VACrms)",
   "remarks": [
     "the data sheet is marked Product Preview (Rev. P0); its tables and figures are used as typical values",
     "led: Figure 1, the 25 C curve (the middle of five: 100, 85, 25, 0, -55 C from the left), read with `ds trace microohm-meter/4n35-d.pdf 4 box=80,90,300,250 x=0.5,1.0,1.5,2.0 y=1,10,100 ylog strokes rows at=1,2,5,10,20,50`. The table's VF typ is 1.20 V at 10 mA, the figure 1.193 V",

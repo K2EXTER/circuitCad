@@ -392,6 +392,7 @@ impl SchEditor {
     /// The windows of the part form and the KiCad import (nothing is drawn in the panel itself, so no gap or line goes before it: a
     /// line was left under the part buttons).
     pub(super) fn panel_forms(&mut self, ui: &mut egui::Ui) {
+        self.series_window(ui.ctx());
         if let Some(mut form) = self.form.take() {
             let mut open = true;
             let mut saved = None;
