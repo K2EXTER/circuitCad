@@ -165,6 +165,12 @@ fn main() -> Result<(), String> {
                 println!("p.{} {} {} points R25 {:?} B25/85 {:.1?} from {:?} to {:?}", c.page + 1, c.part.as_deref().unwrap_or("-"), c.points.len(), c.r25(), c.b(25.0, 85.0), c.points[0], c.points[c.points.len() - 1]);
             }
         }
+        "dims" => {
+            // ds dims FILE: the package dimension tables, each with the package its page is titled with
+            for t in ds.dimension_tables() {
+                println!("p.{} {:?}{} {}", t.page + 1, t.package, if t.from_inch { " inch" } else { "" }, t.rows.iter().map(|(k, v)| format!("{k} {:.2}", v.typical().unwrap_or(0.0))).collect::<Vec<_>>().join(" "));
+            }
+        }
         "caselands" => {
             // ds caselands FILE: a surface-mount electrolytic capacitor's lands by case (`case_land`)
             for c in ds.case_lands() {

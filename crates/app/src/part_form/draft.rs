@@ -24,7 +24,8 @@ pub struct FormDraft {
     /// The pins are the usual order of the package (a MOSFET or transistor whose sheet numbers no lead), not read from the
     /// sheet: the package's name, the parts that order was seen on, and the kind ("MOSFET", "トランジスタ"). Not ticked until the person checks the drawing.
     pub pins_usual: Option<(String, &'static str, &'static str)>,
-    pub dims: Option<DimTable>,
+    /// The dimension tables of the package drawings; `dims` is the chosen package's.
+    pub dim_tables: Vec<DimTable>,
     /// The recommended land patterns of the data sheet (one per package it draws).
     pub lands: Vec<LandPattern>,
     /// The rows of the absolute maximum ratings table, and of the recommended operating conditions (for a current the first lacks).
@@ -166,6 +167,14 @@ impl FormDraft {
         [pick(r, v), pick(r, i).or_else(|| pick(&self.recommended, i)), pick(r, p), pick(r, &["TJ", "Tj"])]
     }
 
+    /// The dimension table of the chosen package (the first when no package was found).
+    pub(super) fn dims(&self) -> Option<&DimTable> {
+        match self.packages.get(self.package) {
+            Some(p) => datasheet::draft::table_for(&self.dim_tables, p),
+            None => self.dim_tables.first(),
+        }
+    }
+
     /// The recommended land pattern of the chosen package (its family and pin count), when the data sheet draws it in two rows or
     /// on four sides. An exposed pad's pin may be among the pins counted (16 pins and the pad as pin 17).
     pub(super) fn land(&self) -> Option<&LandPattern> {
@@ -179,6 +188,8 @@ impl FormDraft {
 
 /// The body's width across the rows, its length along them, its height, the lead span tip to tip, a foot's length and a lead's width,
 /// from a dimension table (the letters differ between makers: the span is the largest of E / H / HE, the body the smallest of E / E1).
+/// onsemi's older drawings (Motorola's letters: SOIC-8's case 751) go another way: A the body's length, B its width, C the height,
+/// D a lead's width, G the pitch, K the foot, S the span.
 pub(super) struct Sizes {
     pub body_w: Option<f64>,
     pub body_l: Option<f64>,
@@ -195,6 +206,13 @@ pub(super) struct Sizes {
 
 pub(super) fn sizes(t: &DimTable) -> Sizes {
     let typ = |s: &str| t.get(s).and_then(|d| d.typical());
+    if let (Some(a), Some(b), Some(c), Some(g), None) = (typ("A"), typ("B"), typ("C"), typ("G"), typ("e"))
+        && c < a
+        && c < b
+    {
+        let range = |s: &str| t.get(s).and_then(|d| d.range());
+        return Sizes { body_w: Some(b), body_l: Some(a), height: t.get("C").and_then(|d| d.max.or(d.typical())), pitch: Some(g), span: range("S").filter(|r| r.1 > b + 0.2), foot: range("K").filter(|r| r.1 < 0.5 * b), lead_w: range("D"), e: None, ep: None };
+    }
     let across: Vec<(&str, f64)> = ["E", "E1", "H", "HE"].iter().filter_map(|s| typ(s).map(|v| (*s, v))).collect();
     let span_sym = across.iter().filter(|(s, _)| *s != "E1").max_by(|a, b| a.1.total_cmp(&b.1)).map(|a| a.0);
     let body_w = across.iter().filter(|(s, _)| matches!(*s, "E" | "E1")).map(|a| a.1).fold(None, |m: Option<f64>, v| Some(m.map_or(v, |m| m.min(v))));
@@ -278,7 +296,7 @@ impl PartForm {
         };
         // the pins of that package, in a table of a column per package
         let pin_pick = packages.get(package).and_then(|k| pins_of_package(&pin_sources, k)).unwrap_or(0);
-        let dims = ds.dimension_table();
+        let dim_tables = ds.dimension_tables();
         let lands = ds.land_patterns();
         // a table with a column per part number ("TIP120, TIP121, TIP122") gives the named part's column
         let ratings = ds.absolute_maximum_of(name.as_deref());
@@ -286,7 +304,7 @@ impl PartForm {
         let model = has_model(kind);
         let p_type = ds.p_type();
         let use_pins = !pin_sources.is_empty() && pins_usual.is_none();
-        let mut d = FormDraft { use_: [name.is_some(), kind.is_some(), !packages.is_empty(), use_pins, dims.is_some(), model, false], name, kind, packages, package, pin_sources, pin_pick, pins_agree, pins_usual, dims, lands, ratings, recommended, p_type, open: true };
+        let mut d = FormDraft { use_: [name.is_some(), kind.is_some(), !packages.is_empty(), use_pins, !dim_tables.is_empty(), model, false], name, kind, packages, package, pin_sources, pin_pick, pins_agree, pins_usual, dim_tables, lands, ratings, recommended, p_type, open: true };
         d.use_[6] = d.max_ratings().iter().any(Option::is_some);
         Some(d)
     }
@@ -334,7 +352,7 @@ impl PartForm {
                 None => done.push(format!("ピン: p.{} の{from}から {} 本", p.page + 1, p.pins.len())),
             }
         }
-        let s = d.dims.as_ref().map(sizes);
+        let s = d.dims().map(sizes);
         if d.use_[2]
             && let Some(p) = d.packages.get(d.package)
         {
@@ -415,7 +433,7 @@ impl PartForm {
             }
             if let Some(h) = s.height {
                 self.height = h;
-                done.push(format!("高さ: {h:.2} mm (寸法表の A の最大)"));
+                done.push(format!("高さ: {h:.2} mm (寸法表の最大)"));
             }
         }
         if d.use_[6] {
@@ -744,8 +762,9 @@ impl PartForm {
                 }
                 ui.end_row();
                 // body
-                crate::widgets::unless(ui, (!d.dims.is_some()).then_some("本体の寸法を読めませんでした"), egui::Checkbox::new(&mut d.use_[4], i18n::tr("本体の寸法")));
-                match &d.dims {
+                let table = d.dims().cloned();
+                crate::widgets::unless(ui, table.is_none().then_some("本体の寸法を読めませんでした"), egui::Checkbox::new(&mut d.use_[4], i18n::tr("本体の寸法")));
+                match &table {
                     Some(t) => {
                         let s = sizes(t);
                         let f = |v: Option<f64>| v.map_or("—".to_string(), |v| format!("{v:.2}"));
@@ -813,10 +832,20 @@ mod tests {
     type Row<'a> = (&'a str, Option<f64>, Option<f64>, Option<f64>);
 
     fn table(rows: &[Row]) -> DimTable {
-        DimTable { page: 0, from_inch: false, rows: rows.iter().map(|(s, a, n, b)| (s.to_string(), Dim { min: *a, nom: *n, max: *b })).collect() }
+        DimTable { page: 0, from_inch: false, rows: rows.iter().map(|(s, a, n, b)| (s.to_string(), Dim { min: *a, nom: *n, max: *b })).collect(), package: None }
     }
 
     /// The letters of the dimension table, as JEDEC writes them (E the span, E1 the body) and as onsemi does (E the body, H the span).
+    /// onsemi's SOIC-8 (case 751, LM2904): A is the body's length and C the height; the modern letters beside it.
+    #[test]
+    fn motorolas_letters_give_the_same_sizes() {
+        let r = |s: &'static str, a: f64, b: f64| (s, Some(a), None, Some(b));
+        let s = sizes(&table(&[r("A", 4.8, 5.0), r("B", 3.8, 4.0), r("C", 1.35, 1.75), r("D", 0.33, 0.51), ("G", None, Some(1.27), None), r("H", 0.1, 0.25), r("J", 0.19, 0.25), r("K", 0.4, 1.27), r("S", 5.8, 6.2)]));
+        let near = |a: Option<f64>, b: f64| a.is_some_and(|a| (a - b).abs() < 1e-9);
+        assert!(near(s.body_w, 3.9) && near(s.body_l, 4.9) && near(s.height, 1.75) && near(s.pitch, 1.27));
+        assert_eq!((s.span, s.foot, s.lead_w), (Some((5.8, 6.2)), Some((0.4, 1.27)), Some((0.33, 0.51))));
+    }
+
     #[test]
     fn sizes_from_both_ways_of_lettering() {
         let jedec = table(&[("A", Some(1.35), None, Some(1.75)), ("b", Some(0.31), None, Some(0.51)), ("D", Some(4.8), Some(4.9), Some(5.0)), ("E", Some(5.8), Some(6.0), Some(6.2)), ("E1", Some(3.8), Some(3.9), Some(4.0)), ("e", None, Some(1.27), None), ("L", Some(0.4), None, Some(1.27))]);

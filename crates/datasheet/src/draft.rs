@@ -133,6 +133,29 @@ pub struct DimTable {
     pub from_inch: bool,
     /// (symbol as written, "A1", "e", "E1"; the row), in the table's order.
     pub rows: Vec<(String, Dim)>,
+    /// The package its page is titled with ("SOIC−8 NB"): the family, and the pins when it says them.
+    pub package: Option<(&'static str, Option<u32>)>,
+}
+
+/// Two families that are one package under two names.
+fn same_package(a: &str, b: &str) -> bool {
+    let one = |f: &str| match f {
+        "pdip" => "dip".to_string(),
+        "so" => "soic".to_string(),
+        "dpak" => "to-252".to_string(),
+        "d2pak" => "to-263".to_string(),
+        f => f.to_string(),
+    };
+    one(a) == one(b)
+}
+
+/// The table of the package `p` among a sheet's: the one whose page is titled with it (its family, and its pins when both say
+/// them). When no page names a package, the first; when the pages name others only, none: another package's body is worse than
+/// no body.
+pub fn table_for<'a>(tables: &'a [DimTable], p: &PackageName) -> Option<&'a DimTable> {
+    let fits = |t: &&DimTable| t.package.is_some_and(|(f, n)| same_package(f, p.family) && n.is_none_or(|n| p.pins.is_none_or(|m| n == m)));
+    // (with the pins said first: "SOIC-8" before a bare "SOIC")
+    tables.iter().find(|t| fits(t) && t.package.is_some_and(|k| k.1.is_some() && k.1 == p.pins)).or_else(|| tables.iter().find(fits)).or_else(|| if tables.iter().all(|t| t.package.is_none()) { tables.first() } else { None })
 }
 
 impl DimTable {
@@ -232,7 +255,7 @@ pub fn dimension_table(page: usize, words: &[Word]) -> Option<DimTable> {
             rows.push((sym, dim));
         }
     }
-    (rows.len() >= 3).then_some(DimTable { page, from_inch, rows })
+    (rows.len() >= 3).then_some(DimTable { page, from_inch, rows, package: None })
 }
 
 /// The part of a page above its foot (the copyright and links at the bottom).
@@ -267,11 +290,23 @@ impl Datasheet {
 
     /// The dimension table of the package drawing (the first page with a package or land pattern heading that has one; else any page).
     pub fn dimension_table(&self) -> Option<DimTable> {
+        self.dimension_tables().into_iter().next()
+    }
+
+    /// The dimension tables of every page that has one, in the same order, each with the package its page is titled with
+    /// ([`table_for`] picks a package's).
+    pub fn dimension_tables(&self) -> Vec<DimTable> {
         let mut pages = self.dimension_pages();
         pages.extend((0..self.page_count()).filter(|p| !pages.contains(p)).collect::<Vec<_>>());
         // a table with a size over 100 mm is not a part's (numbers misread, by the OCR on a scan)
         let plausible = |t: &DimTable| t.rows.iter().all(|(_, d)| d.typical().is_none_or(|v| v <= 100.0));
-        pages.into_iter().find_map(|p| dimension_table(p, self.words(p)).filter(plausible))
+        // the title: the first package name in the page's top quarter
+        let titled = |p: usize| {
+            let h = self.page_size(p).map_or(842.0, |s| s.1);
+            let top: Vec<Word> = self.words(p).iter().filter(|w| w.rect.y1 < 0.25 * h).cloned().collect();
+            lines(&top).into_iter().flatten().flat_map(|w| normalize(&w.text).replace('−', "-").split(['(', ')', ',', '/']).map(str::to_string).collect::<Vec<_>>()).find_map(|t| package_of(&t))
+        };
+        pages.into_iter().filter_map(|p| dimension_table(p, self.words(p)).filter(plausible).map(|t| DimTable { package: titled(p), ..t })).collect()
     }
 
     /// The pin table under a "Pin Configuration" heading: from each such heading down to the page's end, read as a table. Of the first
@@ -509,6 +544,19 @@ mod tests {
     }
 
     /// Millimetres and inches side by side: the millimetre columns are read. Inches alone are converted.
+    #[test]
+    fn a_packages_own_table_is_taken() {
+        let t = |page: usize, package: Option<(&'static str, Option<u32>)>| DimTable { page, from_inch: false, rows: vec![], package };
+        let p = |family: &'static str, pins: Option<u32>| PackageName { name: family.to_uppercase(), family, pins, count: 1, page: 0 };
+        // onsemi's LM2904: PDIP-8, SOIC-8, and Micro8, a name that is not known
+        let all = [t(11, Some(("pdip", Some(8)))), t(12, Some(("soic", Some(8)))), t(13, None)];
+        let page = |k: &PackageName| table_for(&all, k).map(|t| t.page);
+        assert_eq!((page(&p("soic", Some(8))), page(&p("so", None)), page(&p("dip", Some(8)))), (Some(12), Some(12), Some(11)));
+        assert_eq!((page(&p("soic", Some(14))), page(&p("tssop", Some(8)))), (None, None));
+        // no page names a package: the first
+        assert_eq!(table_for(&[t(3, None), t(4, None)], &p("soic", None)).map(|t| t.page), Some(3));
+    }
+
     #[test]
     fn a_dimension_table_with_inches() {
         let w = |t: &str, x: f32, y: f32| Word::for_test(t, x, y, x + 5.0 * t.chars().count() as f32, y + 8.0);

@@ -75,7 +75,7 @@ PDF のグラフから読む	Read from PDF graph
 、パッドは寸法表から IPC の式で {:.2} × {:.2} mm・列の間 {:.2} mm (推奨ランドパターンがあれば見比べてください)	, pads from the dimension table with the IPC formulas {:.2} × {:.2} mm, row spacing {:.2} mm (compare with the recommended land pattern if there is one)
 パッケージ: {} は組み込みの形が無いので、「④ 部品の形」で寸法を入れてください	Package: {} has no built-in shape, so enter the dimensions in "④ Part shape"
 本体: {w:.2} × {l:.2} mm	Body: {w:.2} × {l:.2} mm
-高さ: {h:.2} mm (寸法表の A の最大)	Height: {h:.2} mm (max of A in the dimension table)
+高さ: {h:.2} mm (寸法表の最大)	Height: {h:.2} mm (maximum in the dimension table)
  (p.{} の推奨動作条件の最大)	 (max of the recommended operating conditions on p.{})
 定格: p.{} の絶対最大定格から {}	Ratings: {@2} from the absolute maximum ratings on p.{@1}
 熱: {}	Heat: {}
