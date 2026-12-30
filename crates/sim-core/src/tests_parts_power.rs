@@ -342,6 +342,50 @@ fn table_crystals_resonate_at_their_frequencies() {
     }
 }
 
+/// The ferrite beads shown with a drum (`part_lib::bead::families`): each model's |Z| against the curve its row holds, at every
+/// frequency read off the catalogue (within 25 %, most within 10 %).
+#[test]
+fn table_beads_follow_their_curves() {
+    let parts = part_lib::bead::bundled_parts();
+    let rows: Vec<_> = part_lib::bead::Series::drums().iter().flat_map(|s| s.rows.iter().map(move |r| (s, r))).collect();
+    let worst = par_map(&rows, |&(s, r)| {
+        let def = parts.iter().find(|p| p.name == r.part).unwrap();
+        let mut c = Circuit::new();
+        let a = c.node("a");
+        c.add(Element::ISource { name: "I1".into(), from: 0, to: a, wave: Waveform::Dc(0.0), ac: Some((1.0, 0.0)) });
+        place(&mut c, def, "FB1", &[("1", "a"), ("2", "0")]);
+        s.freqs_mhz.iter().zip(&r.zc).fold(0.0f64, |w, (mhz, z)| {
+            let f = mhz * 1e6;
+            let x = ac_analysis(&c, &AcSettings { fstart: f, fstop: f, sweep: AcSweep::Decade(1) }).unwrap();
+            let v = x.signal("V(a)").unwrap();
+            w.max((v.re[0].hypot(v.im[0]) / z - 1.0).abs())
+        })
+    });
+    for ((_, r), w) in rows.iter().zip(&worst) {
+        assert!(*w < 0.25, "{}: {:.0} % off its curve", r.part, w * 100.0);
+    }
+    assert!(worst.iter().filter(|w| **w < 0.1).count() * 3 > worst.len() * 2, "{worst:?}");
+}
+
+/// The NTC thermistors made from the table (`part_lib::ntc`): the resistance at 25 °C and at each temperature the table gives a B to.
+#[test]
+fn table_thermistors_follow_their_b_constants() {
+    for s in part_lib::ntc::bundled() {
+        for (name, r25, _, b, _, _) in s.sizes.iter().flat_map(|z| &z.rows) {
+            let def = part_lib::ntc::bundled_parts().iter().find(|p| &p.name == name).unwrap();
+            let mut c = Circuit::new();
+            vs(&mut c, "V1", "a", "0", 0.1);
+            place(&mut c, def, "RT1", &[("1", "a"), ("2", "0")]);
+            let ohms = |t: f64| 0.1 / dc_op(&c.at_temperature(t)).unwrap().element("V1").unwrap().current.abs();
+            assert!((ohms(25.0) / r25 - 1.0).abs() < 1e-3, "{name}: {} Ohm", ohms(25.0));
+            for (t, b) in s.b_to.iter().zip(b) {
+                let want = r25 * (b * (1.0 / (t + 273.15) - 1.0 / 298.15)).exp();
+                assert!((ohms(*t) / want - 1.0).abs() < 4e-3, "{name} at {t}: {} Ohm for {want}", ohms(*t));
+            }
+        }
+    }
+}
+
 /// Bourns MF-MSMF150/24X (a PTC, resettable): 1 A (below its 1.5 A hold) flows on; 5 A (over its 3 A trip) trips it within a few
 /// seconds, and then only what keeps it near 1 W flows (about 0.2 A at 5 V).
 #[test]

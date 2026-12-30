@@ -1723,6 +1723,7 @@ pub mod varistor;
 pub mod crd;
 pub mod crystal;
 pub mod relay;
+pub mod ntc;
 pub mod rarray;
 pub mod edlc;
 pub mod sources;

@@ -3,8 +3,13 @@
 //! |Z| and R curves read off the product page's chart at the same frequencies), in a `*.bead.json`
 //! (`crates/part-lib/beads/`). A part number picks its row; the model is fitted to the row's curves by the bead fit of
 //! `ccad fit` (`fit::emi`, L‖R‖C sections in series with the DC resistance).
+//!
+//! A series of many values (TDK's MMZ1608, one per material: `beads/MMZ1608.drums.json`) is one row of the parts list with a drum:
+//! its parts are not files of their own but one list, `MMZ1608.parts.json`, fitted and written by the ignored test
+//! `write_drum_beads` (a fit is too slow to run when the library is read).
 
 use crate::PartDef;
+use crate::drumfam::{Family, Member};
 use crate::fit::emi::{AtFreq, BeadSpec, Curve};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -37,6 +42,9 @@ pub struct Series {
     pub footprint: String,
     /// "0603 (1608)"
     pub size: String,
+    /// What the rated current is said for, when the table names no temperature ("カタログの最大"); else empty.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub rated_at: String,
     /// How the curves were read (kept with the model's remarks).
     pub reading: String,
     /// The number of L‖R‖C sections fitted to each curve.
@@ -74,12 +82,46 @@ pub struct Row {
     /// Rated current at 85 °C and at 125 °C (A); the table may give only the second.
     pub i85: Option<f64>,
     pub i125: Option<f64>,
+    /// The height (mm) where it is not the series'.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub h: Option<f64>,
     /// |Z| and R (Ω) at `freqs_mhz`.
     pub zc: Vec<f64>,
     pub rc: Vec<f64>,
 }
 
 const BUNDLED: &[&str] = &[include_str!("../beads/BLM18PG.bead.json"), include_str!("../beads/BLM18AG.bead.json")];
+
+/// The series shown with a drum: their tables, and the finished parts.
+const DRUMS: (&str, &str) = (include_str!("../beads/MMZ1608.drums.json"), include_str!("../beads/MMZ1608.parts.json"));
+
+/// The parts of the series with a drum.
+pub fn bundled_parts() -> &'static [PartDef] {
+    static PARTS: std::sync::OnceLock<Vec<PartDef>> = std::sync::OnceLock::new();
+    PARTS.get_or_init(|| serde_json::from_str(DRUMS.1).unwrap_or_default())
+}
+
+/// The series with a drum as families of the parts list.
+pub fn families() -> Vec<Family> {
+    Series::drums()
+        .iter()
+        .map(|s| {
+            let members: Vec<Member> = s.rows.iter().map(|r| Member { name: r.part.clone(), key: r.z, label: format!("{} Ω ({}{})", g(r.z), amps(r.i85.or(r.i125).unwrap_or(0.0)), r.h.filter(|h| *h != s.body.h).map_or(String::new(), |h| format!("、高さ {} mm", g(h)))) }).collect();
+            Family {
+                maker: s.maker.clone(),
+                series: s.series.clone(),
+                kind: format!("フェライトビーズ ({})", s.use_),
+                size: s.size.clone(),
+                default: members.iter().find(|m| m.key == 120.0).or(members.get(members.len() / 2)).map(|m| m.name.clone()).unwrap_or_default(),
+                range: format!("100 MHz のインピーダンス ({}〜{} Ω)", g(members[0].key), g(members[members.len() - 1].key)),
+                members,
+                drum: "インピーダンス (定格電流)",
+                drum_tip: "100 MHz でのインピーダンスと、かっこ内は流してよい直流の電流。大きいほどノイズを止めますが、直流抵抗が増え、速い信号の角も丸くします。シリーズの最後の文字は材料で、効く周波数が違います。ホイール・上下のドラッグ・上下の行のクリックで回します",
+                search: "フェライトビーズ チップビーズ ferrite bead ノイズ EMI 0603",
+            }
+        })
+        .collect()
+}
 
 fn g(x: f64) -> String {
     let s = format!("{:.4}", x);
@@ -98,10 +140,16 @@ impl Series {
         BUNDLED.iter().map(|t| serde_json::from_str(t).expect("a bundled *.bead.json")).collect()
     }
 
+    /// The bundled series shown with a drum.
+    pub fn drums() -> &'static [Series] {
+        static ALL: std::sync::OnceLock<Vec<Series>> = std::sync::OnceLock::new();
+        ALL.get_or_init(|| serde_json::from_str(DRUMS.0).unwrap_or_default())
+    }
+
     /// The bundled row of a part number (the packaging letter at the end, "#" or "D", may be left on).
     pub fn find(part: &str) -> Option<(Series, Row)> {
         let up = part.trim().trim_end_matches('#').to_ascii_uppercase();
-        Series::bundled().into_iter().find_map(|s| {
+        Series::bundled().into_iter().chain(Series::drums().iter().cloned()).find_map(|s| {
             let r = s.rows.iter().find(|r| up == r.part || (up.starts_with(&r.part) && up.len() == r.part.len() + 1))?.clone();
             Some((s, r))
         })
@@ -121,13 +169,16 @@ impl Series {
                 remarks: vec![self.reading.clone()],
             },
             rdc: r.rdc,
-            impedance: Curve { at: "製品ページの Z-f の図 (|Z| と R)".into(), points: pts(&r.zc), r: pts(&r.rc), s21_ref: None, sections: self.sections.max(1) },
+            impedance: Curve { at: if self.rated_at.is_empty() { "製品ページの Z-f の図 (|Z| と R)" } else { "カタログの Z-f の図 (|Z| と R)" }.into(), points: pts(&r.zc), r: pts(&r.rc), s21_ref: None, sections: self.sections.max(1) },
             z_table: Some(AtFreq { value: r.z, f: 1e8, note: format!("表の {} Ω {} (100 MHz)", g(r.z), r.tol) }),
             i_rated: r.i85.or(r.i125),
         }
     }
 
-    fn rated_text(r: &Row) -> String {
+    fn rated_text(&self, r: &Row) -> String {
+        if let (false, Some(a)) = (self.rated_at.is_empty(), r.i85.or(r.i125)) {
+            return amps(a);
+        }
         match (r.i85, r.i125) {
             (Some(a), _) => format!("{} (85℃)", amps(a)),
             (None, Some(b)) => format!("{} (125℃)", amps(b)),
@@ -142,7 +193,7 @@ impl Series {
             g(r.z),
             self.size,
             self.feature,
-            Self::rated_text(r),
+            self.rated_text(r),
             g(r.rdc),
             self.series,
             self.rows.len(),
@@ -199,7 +250,7 @@ impl Series {
             zc.push(at(z, f).ok_or_else(miss)?);
             rc.push(at(r, f).ok_or_else(miss)?);
         }
-        Ok(Row { part: part.into(), z: z100, tol: tol.into(), rdc, i85, i125, zc: zc.iter().map(|v| round4(*v)).collect(), rc: rc.iter().map(|v| round4(*v)).collect() })
+        Ok(Row { part: part.into(), z: z100, tol: tol.into(), rdc, i85, i125, h: None, zc: zc.iter().map(|v| round4(*v)).collect(), rc: rc.iter().map(|v| round4(*v)).collect() })
     }
 }
 
@@ -224,7 +275,7 @@ pub fn make_in(s: &Series, r: &Row) -> Result<PartDef, String> {
     ];
     for (i, t) in [(r.i85, "85 ℃"), (r.i125, "125 ℃")] {
         if let Some(i) = i {
-            rows.push(json!({"name": "定格電流", "value": amps(i), "condition": t}));
+            rows.push(json!({"name": "定格電流", "value": amps(i), "condition": if s.rated_at.is_empty() { t } else { &s.rated_at }}));
         }
     }
     rows.push(json!({"name": "使える温度", "value": format!("−{}〜{} ℃", g(-s.temp[0]), g(s.temp[1])), "condition": ""}));
@@ -241,7 +292,7 @@ pub fn make_in(s: &Series, r: &Row) -> Result<PartDef, String> {
             {"pin": "2", "x": s.pad.x, "y": 0.0, "shape": "rect", "w": s.pad.w, "h": s.pad.h}
         ]},
         "footprint_name": s.footprint,
-        "height": s.body.h,
+        "height": r.h.unwrap_or(s.body.h),
         "body": {"shape": "rect", "w": s.body.l, "h": s.body.w},
         "sim": {
             "kind": "subckt",
@@ -265,6 +316,14 @@ mod tests {
     fn worst(s: &Series, r: &Row) -> f64 {
         let f = crate::fit::fit(&crate::fit::Spec::Bead(s.spec(r))).unwrap();
         f.rows.iter().filter(|x| !x.compare_only).map(|x| x.error_pct().abs()).fold(0.0, f64::max)
+    }
+
+    /// The largest gaps of the model's |Z| from the curve, and of its R, both in % of the curve's |Z| there.
+    fn gaps(s: &Series, r: &Row) -> (f64, f64) {
+        let f = crate::fit::fit(&crate::fit::Spec::Bead(s.spec(r))).unwrap();
+        let n = s.freqs_mhz.len();
+        let most = |rows: &[crate::fit::Row]| rows.iter().zip(&r.zc).map(|(x, z)| ((x.model - x.datasheet) / z * 100.0).abs()).fold(0.0, f64::max);
+        (most(&f.rows[..n]), most(&f.rows[n..2 * n]))
     }
 
     /// Every row has its curves at every frequency, a part number made from its |Z| ("221" = 22 × 10¹ Ω), and a curve
@@ -327,6 +386,40 @@ mod tests {
         let p = make("BLM18AG471SN1").unwrap();
         assert_eq!((p.value.as_deref(), p.prefix.as_str()), (Some("470Ω"), "FB"));
         assert_eq!(p.ratings.as_ref().and_then(|r| r.i_max), Some(0.55));
+    }
+
+    /// The drums' parts on file are the tables' rows, and each table agrees with its curves: |Z| at 100 MHz within the tolerance, the
+    /// part number's code, R never above |Z|. (`sim-core`'s `table_beads_follow_their_curves` measures every model.)
+    #[test]
+    fn the_drums_parts_are_their_rows() {
+        let rows: Vec<(&Series, &Row)> = Series::drums().iter().flat_map(|s| s.rows.iter().map(move |r| (s, r))).collect();
+        assert!(rows.len() > 40);
+        assert_eq!(rows.iter().map(|x| x.1.part.as_str()).collect::<Vec<_>>(), bundled_parts().iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), "run write_drum_beads");
+        for ((s, r), p) in rows.iter().zip(bundled_parts()) {
+            assert!(!p.has_errors(), "{}: {:?}", p.name, p.validate());
+            assert_eq!(p.description, s.description(r), "{}: run write_drum_beads", p.name);
+            assert_eq!((r.zc.len(), r.rc.len()), (s.freqs_mhz.len(), s.freqs_mhz.len()), "{}", r.part);
+            let code = &r.part[s.series.len()..s.series.len() + 3];
+            assert_eq!(code[..2].parse::<f64>().unwrap() * 10f64.powi(code[2..].parse().unwrap()), r.z, "{}", r.part);
+            let at100 = r.zc[s.freqs_mhz.iter().position(|f| *f == 100.0).unwrap()];
+            assert!((at100 / r.z - 1.0).abs() < 0.25, "{}: {at100} Ω at 100 MHz", r.part);
+            assert!(r.rc.iter().zip(&r.zc).all(|(a, b)| a <= &(b * 1.01)), "{}: R above |Z|", r.part);
+        }
+    }
+
+    /// Fits every row of the drums and writes `beads/MMZ1608.parts.json`:
+    /// `cargo test -p part-lib write_drum_beads -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn write_drum_beads() {
+        let rows: Vec<(&Series, &Row)> = Series::drums().iter().flat_map(|s| s.rows.iter().map(move |r| (s, r))).collect();
+        let made = pcb_core::par::par_map(&rows, |(s, r)| (make_in(s, r).unwrap(), gaps(s, r)));
+        for (p, w) in &made {
+            println!("{}: |Z| {:.1} %, R {:.1} % of |Z|", p.name, w.0, w.1);
+        }
+        let lines: Vec<String> = made.iter().map(|(p, _)| serde_json::to_string(p).unwrap()).collect();
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("beads/MMZ1608.parts.json");
+        std::fs::write(path, format!("[\n{}\n]\n", lines.join(",\n"))).unwrap();
     }
 
     #[test]
