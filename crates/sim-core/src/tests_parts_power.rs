@@ -665,6 +665,45 @@ fn the_fixed_lm2596_give_their_voltages() {
     }
 }
 
+/// The onsemi LM2576 (52 kHz) at 3 A: each voltage, and the table's typical efficiency within 3 points
+/// (100 uH of 50 mOhm and a 1N5822; the one switching loss is set over all of them). The template runs in the LM2596's tests, and the
+/// models are the readings' to the character (`part_lib::fit`), so this is only run after a change to either.
+#[test]
+#[ignore = "10 s: run after a change to fit/buck_vm.rs or LM2576.family.fit.json"]
+fn the_lm2576_give_their_voltages_and_their_efficiency() {
+    let diode = part("1N5822");
+    let given = par_map(&[("LM2576TV-ADJ", 5.0, 12.0, 0.77), ("LM2576TV-5", 5.0, 12.0, 0.77), ("LM2576D2T-12", 12.0, 15.0, 0.88), ("LM2576D2T-15", 15.0, 18.0, 0.88)], |&(name, want, vin, eff)| {
+        let mut c = Circuit::new();
+        vs(&mut c, "V1", "in", "0", vin);
+        let fb = if name.ends_with("ADJ") { "fb" } else { "out" };
+        place(&mut c, &part(name), "U1", &[("1", "in"), ("2", "sw"), ("3", "0"), ("4", fb), ("5", "0")]);
+        place(&mut c, &diode, "D1", &[("K", "sw"), ("A", "0")]);
+        if fb == "fb" {
+            res(&mut c, "R2", "out", "fb", 6.12e3);
+            res(&mut c, "R1", "fb", "0", 2e3);
+        }
+        let (a, b) = (c.node("out"), c.node("esr"));
+        c.add(Element::Capacitor { name: "COUT".into(), a, b, c: 680e-6 });
+        res(&mut c, "RESR", "esr", "0", 0.05);
+        let (a, x, b) = (c.node("sw"), c.node("lx"), c.node("out"));
+        c.add(Element::Inductor { name: "L1".into(), a, b: x, l: 100e-6 });
+        c.add(Element::Resistor { name: "RL1".into(), a: x, b, r: 0.05 });
+        res(&mut c, "RL", "out", "0", want / 3.0);
+        let s = crate::settle::SettleSettings { tstep: 385e-9, limit: 8e-3, tol: 2e-3, loads: vec!["RL".into()], ..Default::default() };
+        let (r, t) = crate::settle::settle(&c, &s, None).unwrap();
+        let out = t.signal("V(out)").unwrap();
+        let from = t.time[t.time.len() - 1] - 10.0 / 52e3;
+        let k: Vec<usize> = (0..t.time.len()).filter(|&k| t.time[k] >= from).collect();
+        let area: f64 = k.windows(2).map(|w| out.values[w[0]] * (t.time[w[1]] - t.time[w[0]])).sum();
+        (name, want, area / (t.time[k[k.len() - 1]] - t.time[k[0]]), eff, r.efficiency.unwrap())
+    });
+    for (name, want, vo, eff, e) in given {
+        println!("{name}: {vo} V, {e}");
+        assert!((vo / want - 1.0).abs() < 0.03, "{name}: {vo} V");
+        assert!((e - eff).abs() < 0.03, "{name}: {e} for {eff}");
+    }
+}
+
 /// The REF50xx of the other voltages measure as their data sheet's one table (2 V over the output, no load).
 #[test]
 fn the_ref50xx_give_their_voltages_and_their_noise() {

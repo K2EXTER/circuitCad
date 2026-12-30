@@ -1,0 +1,340 @@
+{
+  "family": {
+    "drum": "出力電圧",
+    "drum_tip": "出力の電圧です。つなぐ相手 (マイコンやセンサ) の電源電圧に合わせます。入力は、これにドロップアウト電圧を足したより高くします。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "maker": "STMicroelectronics",
+    "kind": "LDO レギュレータ (0.8 A)",
+    "series": "LD1117V",
+    "size": "TO-220",
+    "default": "LD1117V33",
+    "range": "出力 (1.8〜5 V)",
+    "search": "三端子 レギュレータ LDO 1117 LM1117 AMS1117 低損失 電源 1.8V 3.3V 5V"
+  },
+  "base": {
+    "fit": {
+      "kind": "regulator",
+      "read": "2026-12-30",
+      "source": "STMicroelectronics LD1117 データシート (DocID2572 Rev 38, 2025-01) の電気的特性の表。25 °C",
+      "url": "https://www.st.com/resource/en/datasheet/ld1117.pdf",
+      "from_figures": "電流制限は表の 950 mA (代表、入出力の差 5 V) を、差によらず一定にした (図は無い)",
+      "vdo0": 0.986,
+      "rdo": 0.143,
+      "iq": 0.005,
+      "rout": 0.00125,
+      "ilim": [
+        {
+          "diff": 5.0,
+          "amps": 0.95
+        },
+        {
+          "diff": 15.0,
+          "amps": 0.95
+        }
+      ],
+      "rr": 75.0,
+      "rr_f": 120.0,
+      "noise": {
+        "rms": 0.0001,
+        "f_low": 10.0,
+        "f_high": 10000.0
+      }
+    },
+    "part": {
+      "category": "レギュレータ",
+      "prefix": "U",
+      "description": "LD1117 LDO レギュレータ ${V} V 0.8 A (足つきの TO-220、ピン1=GND 2=OUT 3=IN、タブは OUT)。足の並びは 7805 (IN・GND・OUT) と違うので、そのままは差し替えられません。入力は出力より 1.2 V 以上高く、15 V まで。データシート (ST) の表の値から作った等価モデル",
+      "footprint_name": "TO-220-3",
+      "pins": [
+        {
+          "number": "3",
+          "name": "IN",
+          "side": "left"
+        },
+        {
+          "number": "2",
+          "name": "OUT",
+          "side": "right"
+        },
+        {
+          "number": "1",
+          "name": "GND",
+          "side": "bottom"
+        }
+      ],
+      "package": {
+        "type": "single_row",
+        "pins": 3,
+        "pitch": 2.54,
+        "pad_d": 2.0,
+        "drill": 1.1
+      },
+      "sim": {
+        "kind": "subckt",
+        "pins": [
+          "3",
+          "1",
+          "2"
+        ]
+      },
+      "companions": [
+        {
+          "name": "CIN",
+          "kind": "C",
+          "value": "100n",
+          "pin": "3",
+          "to": "GND"
+        },
+        {
+          "name": "COUT",
+          "kind": "C",
+          "value": "10u",
+          "pin": "2",
+          "to": "GND",
+          "note": "出力は 10µF 以上 (安定のため)"
+        }
+      ],
+      "ratings": {
+        "v_max": 15.0,
+        "i_max": 0.8,
+        "t_max": 125.0,
+        "theta_ja": 50.0
+      }
+    }
+  },
+  "variants": [
+    {
+      "key": 1.8,
+      "label": "1.8 V",
+      "vars": {
+        "V": "1.8"
+      },
+      "fit": {
+        "name": "LD1117V18",
+        "cite": "STMicroelectronics LD1117 データシートの表 4",
+        "vout": 1.8,
+        "vrange": [
+          1.78,
+          1.82
+        ],
+        "vin0": 3.8,
+        "line": 0.000212766,
+        "remarks": [
+          "line = 1e-3 / 4.7 (typ 1 mV, VIN 3.3 to 8 V)",
+          "rout = 1e-3 / 0.8 (typ 1 mV, 0 to 800 mA)",
+          "dropout: a line through the typ 1.00 V at 0.1 A, 1.05 at 0.5 A, 1.10 at 0.8 A",
+          "noise 100 uV, 10 Hz to 10 kHz (typ)"
+        ]
+      },
+      "part": {
+        "sim": {
+          "params": {
+            "vout": 1.8,
+            "dropout": 1.1
+          }
+        },
+        "ratings": {
+          "rows": [
+            {
+              "name": "出力電圧",
+              "value": "1.78〜1.82 V",
+              "condition": "25 ℃、10 mA"
+            },
+            {
+              "name": "ドロップアウト電圧",
+              "value": "1.1 V (代表)、1.2 V (最大)",
+              "condition": "IO = 800 mA (100 mA で 1.0 V)"
+            },
+            {
+              "name": "ロード・レギュレーション",
+              "value": "1 mV (代表)",
+              "condition": "0〜0.8 A"
+            },
+            {
+              "name": "電流制限",
+              "value": "950 mA (代表)、800 mA (最小)",
+              "condition": "入出力の差 5 V"
+            },
+            {
+              "name": "静止電流",
+              "value": "5 mA (代表)、10 mA (最大)"
+            }
+          ]
+        }
+      },
+      "table": [
+        {
+          "is": "vout",
+          "min": 1.78,
+          "max": 1.82,
+          "vin": 3.8,
+          "io": 0.01
+        },
+        {
+          "is": "dropout",
+          "max": 1.2,
+          "io": 0.8
+        },
+        {
+          "is": "iq",
+          "max": 0.01
+        }
+      ]
+    },
+    {
+      "key": 3.3,
+      "label": "3.3 V",
+      "vars": {
+        "V": "3.3"
+      },
+      "fit": {
+        "name": "LD1117V33",
+        "cite": "STMicroelectronics LD1117 データシートの表 6",
+        "vout": 3.3,
+        "vrange": [
+          3.267,
+          3.333
+        ],
+        "vin0": 5.3,
+        "line": 9.7561e-05,
+        "remarks": [
+          "line = 1e-3 / 10.25 (typ 1 mV, VIN 4.75 to 15 V)",
+          "rout = 1e-3 / 0.8 (typ 1 mV, 0 to 800 mA)",
+          "dropout: a line through the typ 1.00 V at 0.1 A, 1.05 at 0.5 A, 1.10 at 0.8 A",
+          "noise 100 uV, 10 Hz to 10 kHz (typ)"
+        ]
+      },
+      "part": {
+        "sim": {
+          "params": {
+            "vout": 3.3,
+            "dropout": 1.1
+          }
+        },
+        "ratings": {
+          "rows": [
+            {
+              "name": "出力電圧",
+              "value": "3.267〜3.333 V",
+              "condition": "25 ℃、10 mA"
+            },
+            {
+              "name": "ドロップアウト電圧",
+              "value": "1.1 V (代表)、1.2 V (最大)",
+              "condition": "IO = 800 mA (100 mA で 1.0 V)"
+            },
+            {
+              "name": "ロード・レギュレーション",
+              "value": "1 mV (代表)",
+              "condition": "0〜0.8 A"
+            },
+            {
+              "name": "電流制限",
+              "value": "950 mA (代表)、800 mA (最小)",
+              "condition": "入出力の差 5 V"
+            },
+            {
+              "name": "静止電流",
+              "value": "5 mA (代表)、10 mA (最大)"
+            }
+          ]
+        }
+      },
+      "table": [
+        {
+          "is": "vout",
+          "min": 3.267,
+          "max": 3.333,
+          "vin": 5.3,
+          "io": 0.01
+        },
+        {
+          "is": "dropout",
+          "max": 1.2,
+          "io": 0.8
+        },
+        {
+          "is": "iq",
+          "max": 0.01
+        }
+      ]
+    },
+    {
+      "key": 5.0,
+      "label": "5 V",
+      "vars": {
+        "V": "5"
+      },
+      "fit": {
+        "name": "LD1117V50",
+        "cite": "STMicroelectronics LD1117 データシートの表 7",
+        "vout": 5.0,
+        "vrange": [
+          4.95,
+          5.05
+        ],
+        "vin0": 7.0,
+        "line": 0.000117647,
+        "remarks": [
+          "line = 1e-3 / 8.5 (typ 1 mV, VIN 6.5 to 15 V)",
+          "rout = 1e-3 / 0.8 (typ 1 mV, 0 to 800 mA)",
+          "dropout: a line through the typ 1.00 V at 0.1 A, 1.05 at 0.5 A, 1.10 at 0.8 A",
+          "noise 100 uV, 10 Hz to 10 kHz (typ)"
+        ]
+      },
+      "part": {
+        "sim": {
+          "params": {
+            "vout": 5.0,
+            "dropout": 1.1
+          }
+        },
+        "ratings": {
+          "rows": [
+            {
+              "name": "出力電圧",
+              "value": "4.95〜5.05 V",
+              "condition": "25 ℃、10 mA"
+            },
+            {
+              "name": "ドロップアウト電圧",
+              "value": "1.1 V (代表)、1.2 V (最大)",
+              "condition": "IO = 800 mA (100 mA で 1.0 V)"
+            },
+            {
+              "name": "ロード・レギュレーション",
+              "value": "1 mV (代表)",
+              "condition": "0〜0.8 A"
+            },
+            {
+              "name": "電流制限",
+              "value": "950 mA (代表)、800 mA (最小)",
+              "condition": "入出力の差 5 V"
+            },
+            {
+              "name": "静止電流",
+              "value": "5 mA (代表)、10 mA (最大)"
+            }
+          ]
+        }
+      },
+      "table": [
+        {
+          "is": "vout",
+          "min": 4.95,
+          "max": 5.05,
+          "vin": 7.0,
+          "io": 0.01
+        },
+        {
+          "is": "dropout",
+          "max": 1.2,
+          "io": 0.8
+        },
+        {
+          "is": "iq",
+          "max": 0.01
+        }
+      ]
+    }
+  ]
+}

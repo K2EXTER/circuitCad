@@ -75,6 +75,7 @@ fn rows() -> Vec<Row> {
     v.extend(temp_rows());
     v.extend(ripple_rows());
     v.extend(lm317l_rows());
+    v.extend(ld1117v_rows());
     v.extend(adp_rows());
     // each part's rows together (the report makes a table per run of one part, and `checks::write` keeps one per part)
     let order: Vec<&str> = v.iter().map(|r| r.part).fold(vec![], |mut o, p| {
@@ -684,6 +685,7 @@ fn source(part: &str) -> &'static str {
         "XC6206P332MR" => "Torex XC6206 シリーズ データシート ETR03005-009 の ELECTRICAL CHARACTERISTICS と 3.3 V の行 (Electrical Characteristics Chart)。VIN = 4.3 V、IOUT = 30 mA、25 °C。代表特性の図は 3.0 V 品",
         "MCP1700-3302" => "Microchip MCP1700 データシート DS20001826C の DC CHARACTERISTICS。VIN = VR + 1 V、ILOAD = 100 µA",
         "HT7333-A" => "Holtek HT73xx データシート Rev. 1.80 (2019-03-19) の HT7333 の表。VIN = 4.3 V、IOUT = 40 mA、25 °C",
+        "LD1117V" => "STMicroelectronics LD1117 データシート (DocID2572 Rev 38) の表 8 (可変版)。25 °C。R1 = 240 Ω (OUT−ADJ)、R2 = 720 Ω (ADJ−GND) で出力約 5 V",
         "LM317L" => "TI LM317L データシート SLCS144G (2026-08 改訂) の 5.6 節 (新しいチップ CSO:RFB の値がある行はそれ)。VIN − VOUT = 5 V、IOUT = 40 mA。R1 = 240 Ω (OUT−ADJ)、R2 = 720 Ω (ADJ−GND) で出力約 5 V",
         "LM317" => "TI LM317 データシート SLVS044Z (2025-04 改訂) の 6.6 節。VIN − VOUT = 5 V、IOUT = 10 mA。R1 = 240 Ω (OUT−ADJ)、R2 = 720 Ω (ADJ−GND) で出力約 5 V",
         "ADP7142ARDZ-5.0" => "ADI ADP7142 データシート Rev. K の表 1。VIN = VOUT + 1 V、IOUT = 10 mA、CIN = COUT = 2.2 µF、25 °C",
@@ -979,6 +981,26 @@ fn lm317l_rows() -> Vec<Row> {
         Row { part: p, item: "電流制限", ds: [Some(0.16), Some(0.29), None], unit: "A", at: "ピーク出力電流、VI − VO ≤ 35 V (新しいチップ。出力を 4.9 V に押さえ、入力 15 V)", measure: Box::new(move || into_held_output(set(15.0, 0.0), 4.9)), tol: Some(0.03) },
         Row { part: p, item: "リップル除去", ds: [None, Some(55.0), None], unit: "dB", at: "VO = 10 V、f = 120 Hz、ADJ のコンデンサ無し (R2 = 1680 Ω、入力 15 V)", measure: Box::new(move || ripple_db(adjustable("LM317L", 15.0, 0.0, 1680.0, 10.0), 15.0, 120.0)), tol: Some(3.0) },
         Row { part: p, item: "出力雑音", ds: [None, Some(50.0), None], unit: "µVrms", at: "10 µV/V × 5 V、10 Hz〜10 kHz", measure: Box::new(move || noise_rms(set(10.0, 0.0), 10.0, 10e3) * 1e6), tol: Some(10.0) },
+    ]
+}
+
+/// The LD1117V (TO-220, 800 mA, a low dropout): its table's rows, measured as the LM317's.
+fn ld1117v_rows() -> Vec<Row> {
+    let p = "LD1117V";
+    let set = |vin: f64, iload: f64| adjustable("LD1117V", vin, iload, 720.0, 5.0);
+    let reference = move |vin: f64, iload: f64| {
+        let a = run(&format!("{}dc probe=V(out),V(adj)\n", set(vin, iload)));
+        let d = answers(&a, "dc")[0];
+        probe(d, "V(out)") - probe(d, "V(adj)")
+    };
+    vec![
+        Row { part: p, item: "基準電圧 (OUT − ADJ)", ds: [Some(1.238), Some(1.25), Some(1.262)], unit: "V", at: "VIN − VO = 2 V、IO = 10 mA", measure: Box::new(move || reference(7.0, 0.01)), tol: Some(0.002) },
+        Row { part: p, item: "ライン・レギュレーション", ds: [None, Some(0.035), Some(0.2)], unit: "%", at: "VIN − VO = 1.5〜13.75 V、IO = 10 mA (入力 6.55 V と 18.8 V で比べた)", measure: Box::new(move || (reference(18.8, 0.01) / reference(6.55, 0.01) - 1.0) * 100.0), tol: Some(0.01) },
+        Row { part: p, item: "ロード・レギュレーション", ds: [None, Some(0.1), Some(0.4)], unit: "%", at: "VIN − VO = 3 V、IO = 10〜800 mA", measure: Box::new(move || (1.0 - reference(8.0, 0.8) / reference(8.0, 0.01)) * 100.0), tol: Some(0.03) },
+        Row { part: p, item: "ドロップアウト (800 mA)", ds: [None, Some(1.1), Some(1.2)], unit: "V", at: "IO = 800 mA (入力 5 V で、出力との差)", measure: Box::new(move || 5.0 - vout(set(5.0, 0.8))), tol: Some(0.05) },
+        Row { part: p, item: "電流制限", ds: [Some(0.8), Some(0.95), Some(1.3)], unit: "A", at: "VIN − VO = 5 V (出力を 4.9 V に押さえた)", measure: Box::new(move || into_held_output(set(9.9, 0.0), 4.9)), tol: Some(0.03) },
+        Row { part: p, item: "リップル除去", ds: [Some(60.0), Some(75.0), None], unit: "dB", at: "f = 120 Hz、VIN − VO = 3 V (出力 1.25 V の設定で)", measure: Box::new(move || ripple_db(adjustable("LD1117V", 4.25, 0.0, 0.01, 1.25), 4.25, 120.0)), tol: Some(3.0) },
+        Row { part: p, item: "出力雑音", ds: [None, Some(150.0), None], unit: "µVrms", at: "0.003 % × 5 V、10 Hz〜10 kHz", measure: Box::new(move || noise_rms(set(10.0, 0.0), 10.0, 10e3) * 1e6), tol: Some(30.0) },
     ]
 }
 

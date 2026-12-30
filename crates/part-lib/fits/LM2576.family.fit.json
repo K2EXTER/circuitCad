@@ -1,0 +1,172 @@
+{
+  "family": "onsemi LM2576 (3 A、52 kHz の降圧。足つきの TO-220 (TV、足を前後に曲げた形) と TO-263-5 (D2T)。3.3 V は生産中止なので入れない)",
+  "base": {
+    "kind": "buckvm",
+    "read": "2026-12-30",
+    "url": "https://www.onsemi.com/pdf/datasheet/lm2576-d.pdf",
+    "source": "onsemi LM2576 データシート (LM2576/D Rev. 11, 2025-04) の ELECTRICAL CHARACTERISTICS (TJ = 25 °C の typ)",
+    "cite": "onsemi LM2576 データシート (LM2576/D Rev. 11) の ELECTRICAL CHARACTERISTICS",
+    "from_figures": "スイッチの飽和電圧の 0.5 A の点は図 9 (25 °C) の 0.943 V、3 A は表の 1.5 V。動き始める入力電圧 3.5 V は図 11 (可変版、25 °C)。内部の補償は表に無いので、設計例 (15 V から 5 V・3 A、100 µH・680 µF) に ESR 50 mΩ を仮に置いて帯域 7 kHz とした。切り替わりの損失は、表の効率 4 つ (3 A で 3.3 V 75 %・5 V 77 %・12 V 88 %・15 V 88 %) に、0.05 Ω のコイルと 1N5822 を使ったとして合わせた。固定版の FEEDBACK の中の分圧の抵抗 (図 1 で 5 V 版は 3.1 kΩ + 1 kΩ) に流れる電流は入れていない",
+    "iq": 0.005,
+    "i_stby": 8e-05,
+    "vin_min": 3.5,
+    "on_off": {
+      "threshold": 1.3,
+      "pull": 333000.0
+    },
+    "vsat": [
+      [
+        0.5,
+        0.943
+      ],
+      [
+        3.0,
+        1.5
+      ]
+    ],
+    "icl": 5.8,
+    "fsw": 52.0,
+    "gm": 0.001,
+    "vramp": 1.0,
+    "t_sw": 3.2e-07,
+    "loop_point": {
+      "vin": 15.0,
+      "vout": 5.0,
+      "l": 0.0001,
+      "cout": 0.00068,
+      "esr": 0.05,
+      "iload": 3.0,
+      "bw": 7000.0
+    },
+    "description": "降圧 DC-DC コンバータ 3A・52kHz、${WHAT} (${PKG}, ピン1=VIN 2=OUTPUT 3=GND (タブも) 4=FEEDBACK 5=ON/OFF)。${FB}スイッチはダーリントンで、外にショットキーダイオードとコイル (100µH 前後) と大きめの出力コンデンサ (680µF 以上) が要ります。入力 ${LO}〜40V。データシートの typ から作った、スイッチを入り切りする動作モデル",
+    "remarks": [
+      "${V} typ, limits at 25 C over VIN and 0.5 to 3 A; fosc 52 kHz typ; Vsat 1.5 V typ (1.8 max) at 3 A; ICL 5.8 A typ (4.2 to 6.9)",
+      "max duty 98 % typ in the table; the model goes to 100 %",
+      "IQ 5 mA typ, standby 80 uA typ; ON/OFF: 1.4 V typ to turn off, 1.2 V typ to turn on, 1.3 V between them; 15 uA at 5 V, so 333 kOhm",
+      "gm, vramp, the ESR and the crossover are not in the data sheet: assumed; Rc and Cc follow from them (fit/buck_vm.rs compensation)",
+      "t_sw 320 ns: least squares of the loss over the table's four efficiencies (that it is larger than the LM2596's 76 ns fits its slower switch); the four come out 73, 78.5, 87 and 89 %"
+    ]
+  },
+  "variants": [
+    {
+      "part": "LM2576TV-ADJ_TO-220-5",
+      "name": "LM2576TV-ADJ",
+      "vars": {
+        "V": "VFB 1.23 V",
+        "WHAT": "出力を抵抗で決める可変版",
+        "PKG": "足つきの TO-220-5",
+        "FB": "出力 = 1.23V × (1 + R2/R1)。",
+        "LO": "4.5"
+      },
+      "vref": 1.23,
+      "vref_range": [
+        1.193,
+        1.267
+      ],
+      "loop_point": {
+        "vin": 15.0,
+        "vout": 5.0
+      }
+    },
+    {
+      "part": "LM2576TV-5_TO-220-5",
+      "name": "LM2576TV-5",
+      "vars": {
+        "V": "VOUT 5 V",
+        "WHAT": "出力 5V 固定",
+        "PKG": "足つきの TO-220-5",
+        "FB": "FEEDBACK は出力 (コイルとコンデンサのつなぎ目) に直接つなぎます (分圧の抵抗は中にある)。",
+        "LO": "8"
+      },
+      "vref": 5.0,
+      "vref_range": [
+        4.8,
+        5.2
+      ],
+      "loop_point": {
+        "vin": 15.0,
+        "vout": 5.0
+      }
+    },
+    {
+      "part": "LM2576D2T-ADJ_TO-263-5",
+      "name": "LM2576D2T-ADJ",
+      "vars": {
+        "V": "VFB 1.23 V",
+        "WHAT": "出力を抵抗で決める可変版",
+        "PKG": "TO-263-5",
+        "FB": "出力 = 1.23V × (1 + R2/R1)。",
+        "LO": "4.5"
+      },
+      "vref": 1.23,
+      "vref_range": [
+        1.193,
+        1.267
+      ],
+      "loop_point": {
+        "vin": 15.0,
+        "vout": 5.0
+      }
+    },
+    {
+      "part": "LM2576D2T-5_TO-263-5",
+      "name": "LM2576D2T-5",
+      "vars": {
+        "V": "VOUT 5 V",
+        "WHAT": "出力 5V 固定",
+        "PKG": "TO-263-5",
+        "FB": "FEEDBACK は出力 (コイルとコンデンサのつなぎ目) に直接つなぎます (分圧の抵抗は中にある)。",
+        "LO": "8"
+      },
+      "vref": 5.0,
+      "vref_range": [
+        4.8,
+        5.2
+      ],
+      "loop_point": {
+        "vin": 15.0,
+        "vout": 5.0
+      }
+    },
+    {
+      "part": "LM2576D2T-12_TO-263-5",
+      "name": "LM2576D2T-12",
+      "vars": {
+        "V": "VOUT 12 V",
+        "WHAT": "出力 12V 固定",
+        "PKG": "TO-263-5",
+        "FB": "FEEDBACK は出力 (コイルとコンデンサのつなぎ目) に直接つなぎます (分圧の抵抗は中にある)。",
+        "LO": "15"
+      },
+      "vref": 12.0,
+      "vref_range": [
+        11.52,
+        12.48
+      ],
+      "loop_point": {
+        "vin": 25.0,
+        "vout": 12.0
+      }
+    },
+    {
+      "part": "LM2576D2T-15_TO-263-5",
+      "name": "LM2576D2T-15",
+      "vars": {
+        "V": "VOUT 15 V",
+        "WHAT": "出力 15V 固定",
+        "PKG": "TO-263-5",
+        "FB": "FEEDBACK は出力 (コイルとコンデンサのつなぎ目) に直接つなぎます (分圧の抵抗は中にある)。",
+        "LO": "18"
+      },
+      "vref": 15.0,
+      "vref_range": [
+        14.4,
+        15.6
+      ],
+      "loop_point": {
+        "vin": 30.0,
+        "vout": 15.0
+      }
+    }
+  ]
+}

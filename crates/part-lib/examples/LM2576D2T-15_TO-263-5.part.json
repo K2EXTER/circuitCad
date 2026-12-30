@@ -1,0 +1,152 @@
+{
+  "name": "LM2576D2T-15",
+  "category": "レギュレータ",
+  "description": "降圧 DC-DC コンバータ 3A・52kHz、出力 15V 固定 (TO-263-5, ピン1=VIN 2=OUTPUT 3=GND (タブも) 4=FEEDBACK 5=ON/OFF)。FEEDBACK は出力 (コイルとコンデンサのつなぎ目) に直接つなぎます (分圧の抵抗は中にある)。スイッチはダーリントンで、外にショットキーダイオードとコイル (100µH 前後) と大きめの出力コンデンサ (680µF 以上) が要ります。入力 18〜40V。データシートの typ から作った、スイッチを入り切りする動作モデル",
+  "prefix": "U",
+  "footprint_name": "TO-263-5",
+  "pins": [
+    {
+      "number": "1",
+      "name": "VIN",
+      "side": "left"
+    },
+    {
+      "number": "5",
+      "name": "ON/OFF",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "OUTPUT",
+      "side": "right"
+    },
+    {
+      "number": "4",
+      "name": "FB",
+      "side": "right"
+    },
+    {
+      "number": "3",
+      "name": "GND",
+      "side": "bottom"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -3.404,
+        "y": -6.485,
+        "shape": "rect",
+        "w": 1.016,
+        "h": 3.05
+      },
+      {
+        "pin": "2",
+        "x": -1.702,
+        "y": -6.485,
+        "shape": "rect",
+        "w": 1.016,
+        "h": 3.05
+      },
+      {
+        "pin": "3",
+        "x": 0.0,
+        "y": -6.485,
+        "shape": "rect",
+        "w": 1.016,
+        "h": 3.05
+      },
+      {
+        "pin": "4",
+        "x": 1.702,
+        "y": -6.485,
+        "shape": "rect",
+        "w": 1.016,
+        "h": 3.05
+      },
+      {
+        "pin": "5",
+        "x": 3.404,
+        "y": -6.485,
+        "shape": "rect",
+        "w": 1.016,
+        "h": 3.05
+      },
+      {
+        "pin": "3",
+        "x": 0.0,
+        "y": 3.82,
+        "shape": "rect",
+        "w": 10.49,
+        "h": 8.38
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "LM2576D2T-15",
+    "text": ".subckt LM2576D2T-15 vin out gnd fb onoff\n* ON/OFF: on below 1.3 V; pulled low inside through 333 kΩ (an open pin runs the part); no switching below 3.5 V in\nRonf onoff gnd 333000\nBon on gnd V=step(1.3-V(onoff,gnd),0.02)*step(V(vin,gnd)-3.5,0.05)\n* supply current: 5 mA running, 80 uA turned off (the switch's base drive is not counted)\nBq vin gnd I=(8e-05+0.00492*V(on,gnd))*tanh(V(vin,gnd))\n* the clock: a ramp from 0 to 1 V over each cycle of 52 kHz\nBr r gnd V=time*52000-floor(time*52000)\n* the reference's difference from part to part (0 V; the variation analyses move it over the data sheet's range)\nVtol vt gnd DC 0\n* spread Vtol -0.6 0.6 vout (data sheet: FB 14.4 to 15.6 V)\nBref ref gnd V=15+V(vt,gnd)\n* error amplifier: 1000 uA/V into COMP and the internal compensation 2.434 kΩ + 107 nF (set for a crossover at 7 kHz with 30 V to 15 V, 100 uH, 680 uF, ESR 0.05 Ω)\nBea gnd comp I=limit(0.001*(V(ref,gnd)-V(fb,gnd)),-200u,200u)\nRc comp cz 2434.39\nCc cz gnd 1.07118e-07\nRcl comp gnd 100Meg\nBcl comp gnd I=10*(max(V(comp,gnd)-1.1,0)+min(V(comp,gnd),0))+(1-V(on,gnd))*V(comp,gnd)*1m\nRfb fb gnd 100Meg\n* the switch: set at the start of each cycle, reset when the ramp passes COMP (100 % duty when COMP is above the ramp) or its current reaches the limit 5.8 A\nBset set gnd V=(1-step(V(r,gnd)-0.02,0.002))*V(on,gnd)\nBrst rst gnd V=max(step(1*V(r,gnd)-V(comp,gnd),0.005)*step(V(r,gnd)-0.02,0.002),max(step(I(Vsw)-5.8,0.05),1-V(on,gnd)))\nBq1 gnd q I=1m*(V(set,gnd)*(1-V(rst,gnd))*(1-V(q,gnd))-V(rst,gnd)*V(q,gnd)+limit(time*1e9,0,1)*(1-V(set,gnd))*(1-V(rst,gnd))*(step(V(q,gnd)-0.5,0.1)-V(q,gnd)))\nCq q gnd 20p\nRq q gnd 1G\n* switching losses, taken from VIN: 320 ns times the switch's current (V(ih): its mean while on) a cycle, none at 100 % duty; set from the data sheet's efficiency\nBih gnd ih I=1m*V(q,gnd)*(I(Vsw)-V(ih,gnd))\nCih ih gnd 5.769e-08\nRih ih gnd 1G\nBsl vin gnd I=0.01664*V(ih,gnd)*V(on,gnd)*(1-step(V(comp,gnd)-1,0.02))\n* the Darlington switch: a diode's drop and 0.2043 Ω in series (0.943 V at 0.5 A, 1.5 V at 3 A); the catch diode is outside\nVsw vin swa DC 0\nDsat swa swb DSAT\nSsw swb out q gnd SWQ\n.model DSAT D(IS=3.732e-15 N=1 RS=0.204273)\n.model SWQ SW(RON=0.001 ROFF=1e8 VT=0.5 VW=0.1)\n.ends LM2576D2T-15",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "limits": [
+      "onsemi LM2576 データシート (LM2576/D Rev. 11) の ELECTRICAL CHARACTERISTICS の表の typ から作った、実際にスイッチを入り切りする動作モデルです (基準電圧 15 V、52 kHz、スイッチの飽和電圧 0.943 V (0.5 A)・1.5 V (3 A)、電流制限 5.8 A)。デューティ比、コイルのリップル電流、外のダイオードの導通 (軽い負荷では電流の途切れる不連続モード)、出力のリップル、スイッチの導通損失が波形に出ます。",
+      "表に無い値は図から: スイッチの飽和電圧の 0.5 A の点は図 9 (25 °C) の 0.943 V、3 A は表の 1.5 V。動き始める入力電圧 3.5 V は図 11 (可変版、25 °C)。内部の補償は表に無いので、設計例 (15 V から 5 V・3 A、100 µH・680 µF) に ESR 50 mΩ を仮に置いて帯域 7 kHz とした。切り替わりの損失は、表の効率 4 つ (3 A で 3.3 V 75 %・5 V 77 %・12 V 88 %・15 V 88 %) に、0.05 Ω のコイルと 1N5822 を使ったとして合わせた。固定版の FEEDBACK の中の分圧の抵抗 (図 1 で 5 V 版は 3.1 kΩ + 1 kΩ) に流れる電流は入れていない。",
+      "制御は電圧モード (時計ののこぎり波と誤差アンプの出力を比べる) です。内部の補償はデータシートに無いので、誤差アンプ 1000 µA/V・2.434 kΩ と 107 nF (零点は出力の LC の共振 0.61 kHz)・のこぎり波 1 V と仮に置き、データシートの設計例 (30 V から 15 V・3 A、100 µH・680 µF・ESR 0.05 Ω) で帯域 7 kHz (位相余裕 52 度) になるようにしました。入力電圧で帯域が変わり (入力に比例)、ESR の小さいセラミックの出力コンデンサでは位相が足りず発振しやすいのは、実物の電圧モードと同じです。",
+      "ON/OFF ピンが 1.3 V より高いと止まり (80 µA)、開放か GND で動きます。ソフトスタートは無いので、電源を入れた直後はデューティ 100 % でコイルの電流が電流制限まで上がり、出力が少し行き過ぎます (実物も同じ)。",
+      "切り替わりの損失は、1 周期ごとに 入力電圧 × 320 ns × スイッチの電流 を VIN から取る形で入れてあります。データシートの効率のグラフに合うように決めた値で、波形の縁の形は、これには合わせていません。",
+      "扱わないもの: スイッチの切り替わりの時間、ベースを動かす電流、電流制限が続いたときに周波数を下げる 2 段めの保護、過熱保護、温度による変化。キャッチダイオード (ショットキー) は外に付けてください (無いとスイッチが切れた瞬間に OUTPUT が大きく負に振れます)。",
+      "時間刻みは 1 周期の 1/50 以下 (52 kHz なら 385 ns) にしてください。粗いと、スイッチの切り替わりの位置がずれて出力の平均がずれます。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "onsemi LM2576 データシート (LM2576/D Rev. 11, 2025-04) の ELECTRICAL CHARACTERISTICS (TJ = 25 °C の typ)"
+    }
+  },
+  "ratings": {
+    "v_max": 40,
+    "i_max": 3,
+    "t_max": 125,
+    "theta_ja": 70,
+    "rows": [
+      {
+        "name": "入力電圧",
+        "value": "18〜40V (最大定格 45V)"
+      },
+      {
+        "name": "出力電圧",
+        "value": "15V (14.4〜15.6V)"
+      },
+      {
+        "name": "スイッチング周波数",
+        "value": "52kHz (47〜58kHz)"
+      },
+      {
+        "name": "スイッチの飽和電圧",
+        "value": "1.5V (代表)、1.8V (最大)",
+        "condition": "3A"
+      },
+      {
+        "name": "スイッチの電流制限",
+        "value": "5.8A (代表)、4.2A (最小)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CIN",
+      "kind": "C",
+      "value": "100u",
+      "pin": "1",
+      "to": "GND",
+      "note": "電解。データシートの試験回路 (図 15) は 100µF 75V"
+    }
+  ],
+  "datasheet": "https://www.onsemi.com/pdf/datasheet/lm2576-d.pdf"
+}

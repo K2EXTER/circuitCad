@@ -317,7 +317,7 @@ fn fitted_leds_light_at_their_voltage() {
 #[test]
 fn fitted_regulators_hold_their_output() {
     // (prefix, rated load, the largest dropout there, quiescent current max)
-    let t: &[(&str, f64, f64, f64)] = &[("AMS1117", 0.8, 1.3, 0.011), ("NCP1117ST", 0.8, 1.2, 0.01), ("AP2112K", 0.6, 1.3, 80e-6), ("MC78L", 0.04, 1.8, 6.5e-3), ("MC78M", 0.35, 2.1, 6.5e-3)];
+    let t: &[(&str, f64, f64, f64)] = &[("AMS1117", 0.8, 1.3, 0.011), ("NCP1117ST", 0.8, 1.2, 0.01), ("LD1117", 0.8, 1.2, 0.01), ("AP2112K", 0.6, 1.3, 80e-6), ("MC78L", 0.04, 1.8, 6.5e-3), ("MC78M", 0.35, 2.1, 6.5e-3)];
     let mut n = 0;
     for p in part_lib::fitfam::bundled_parts() {
         let Some(&(_, amps, drop, iq)) = t.iter().find(|x| p.name.starts_with(x.0)) else { continue };
@@ -355,7 +355,7 @@ fn fitted_regulators_hold_their_output() {
         assert!(i > amps && i < 2.5, "{}: {i} A into a short", p.name);
         n += 1;
     }
-    assert_eq!(n, 4 + 7 + 5 + 8 + 6);
+    assert_eq!(n, 4 + 7 + 7 + 5 + 8 + 6);
 }
 
 /// The AP2112K stops with EN low (its output falls, its input current with it).

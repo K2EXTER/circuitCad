@@ -1,0 +1,102 @@
+{
+  "name": "LD1117V",
+  "category": "レギュレータ",
+  "description": "LD1117V 可変の低損失レギュレータ 1.25〜13.8V 0.8A (足つきの TO-220、ピン1=ADJ 2=OUT 3=IN、LM317 と同じ並び)。出力 = 1.25V × (1 + R2/R1) + 60µA × R2 (R1: OUT-ADJ間、R2: ADJ-GND間)。R1 は 120Ω (最小の負荷電流 5mA を流すため)。入力は出力より 1.2V 以上高く、15V まで (LM317 は 40V まで)。データシートの typ から作った等価モデル",
+  "prefix": "U",
+  "footprint_name": "TO-220-3",
+  "pins": [
+    {
+      "number": "3",
+      "name": "IN",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "OUT",
+      "side": "right"
+    },
+    {
+      "number": "1",
+      "name": "ADJ",
+      "side": "bottom"
+    }
+  ],
+  "package": {
+    "type": "single_row",
+    "pins": 3,
+    "pitch": 2.54,
+    "pad_d": 2.0,
+    "drill": 1.1
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "LD1117V",
+    "text": ".subckt LD1117V in adj out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa adj in adj 1\nRlf lfa lf 1.59Meg\nClf lf adj 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz adj 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt adj DC 0\n* spread Vtol -0.012 0.012 vref (data sheet: 1.238 to 1.262 V)\nBtgt t0 adj V=1.25+-0.000142118*(V(lf,adj)-6.25)+0.000177828*(V(in,adj)-6.25)+V(vt,adj)\nEn tgt t0 nz adj 92.1526\n* the ceiling the input leaves (the dropout)\nBdo ind adj V=V(in,adj)-0.986-0.141418*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 adj tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 adj 1k\nEy1 y1 adj yh1 adj 0.001\nEc1 c1 adj tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u adj V=(V(c1,adj)-V(out,adj))/0.001582\nBlim cl adj V=limit(0.95+0*(V(in,adj)-V(out,adj)-5),0.95,0.95)\nEx2 xh2 adj u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 adj 1k\nEy2 y2 adj yh2 adj 0.001\nEc2 uc adj u y2 1\nBc2 c2 adj V=V(out,adj)+0.001582*V(uc,adj)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o adj c2 adj 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.001582\nRsink out adj 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in adj I=max(I(Vs)-max(V(out,adj),0)/100000,0)\n* adjustment pin current (out of ADJ)\nIadj in adj DC 6e-05\n* spread Iadj 6e-05 0.00012 iadj (data sheet: typ 60 uA, max 120 uA; no min, so from typ)\n.model DREG D(IS=1e-12 N=1)\n.ends LD1117V",
+    "pins": [
+      "3",
+      "1",
+      "2"
+    ],
+    "params": {
+      "vref": 1.25,
+      "dropout": 1.129
+    },
+    "limits": [
+      "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: STMicroelectronics LD1117 データシートの表 8。データシートとの比べは docs/models/regulators.md。",
+      "再現しているもの: 基準 1.25 V (OUT − ADJ)、ADJ の電流 60 µA、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、電流制限 (入出力の差で変わる)、リップル除去 75 dB (120 Hz、出力 1.25 V の設定で。どの周波数でも同じとした)、出力雑音 375.188 nV/√Hz (平ら)。",
+      "データシートの表に無い値: 電流制限は表の 950 mA (代表、入出力の差 5 V) を、差によらず一定にした (図は無い)。",
+      "部品ごとの違い (基準電圧 1.238〜1.262 V はデータシートの min と max、ADJ の電流 60〜120 µA は typ〜max。min は無い) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+      "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+      "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性、最小負荷電流 (2 mA)。",
+      "最終の確認は、メーカーの公式モデルで行ってください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "STMicroelectronics LD1117 データシート (DocID2572 Rev 38, 2025-01) の電気的特性の表。25 °C"
+    }
+  },
+  "ratings": {
+    "v_max": 15,
+    "i_max": 0.8,
+    "t_max": 125,
+    "theta_ja": 50,
+    "rows": [
+      {
+        "name": "基準電圧",
+        "value": "1.25V (1.238〜1.262V)",
+        "condition": "25℃、10mA"
+      },
+      {
+        "name": "ドロップアウト電圧",
+        "value": "1.1V (代表)、1.2V (最大)",
+        "condition": "IO = 800mA"
+      },
+      {
+        "name": "ADJ の電流",
+        "value": "60µA (代表)、120µA (最大)"
+      },
+      {
+        "name": "最小の負荷電流",
+        "value": "2mA (代表)、5mA (最大)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CIN",
+      "kind": "C",
+      "value": "100n",
+      "pin": "3",
+      "to": "GND"
+    },
+    {
+      "name": "COUT",
+      "kind": "C",
+      "value": "10u",
+      "pin": "2",
+      "to": "GND",
+      "note": "出力は 10µF 以上 (安定のため)"
+    }
+  ],
+  "datasheet": "https://www.st.com/resource/en/datasheet/ld1117.pdf"
+}

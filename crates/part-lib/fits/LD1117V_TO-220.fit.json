@@ -1,0 +1,49 @@
+{
+  "kind": "regulator",
+  "read": "2026-12-30",
+  "source": "STMicroelectronics LD1117 データシート (DocID2572 Rev 38, 2025-01) の電気的特性の表。25 °C",
+  "url": "https://www.st.com/resource/en/datasheet/ld1117.pdf",
+  "vdo0": 0.986,
+  "rdo": 0.143,
+  "rout": 0.001582,
+  "ilim": [
+    {
+      "diff": 5.0,
+      "amps": 0.95
+    },
+    {
+      "diff": 15.0,
+      "amps": 0.95
+    }
+  ],
+  "rr": 75.0,
+  "rr_f": 120.0,
+  "noise": {
+    "rms": 3.75e-05,
+    "f_low": 10.0,
+    "f_high": 10000.0
+  },
+  "part": "LD1117V_TO-220",
+  "name": "LD1117V",
+  "cite": "STMicroelectronics LD1117 データシートの表 8",
+  "adjustable": true,
+  "vout": 1.25,
+  "vrange": [
+    1.238,
+    1.262
+  ],
+  "line": 3.571e-05,
+  "iadj": 6e-05,
+  "iadj_max": 0.00012,
+  "min_load": 0.002,
+  "rr_vout": 1.25,
+  "from_figures": "電流制限は表の 950 mA (代表、入出力の差 5 V) を、差によらず一定にした (図は無い)",
+  "remarks": [
+    "line = 0.035 % x 1.25 / 12.25 (VIN - VO 1.5 to 13.75 V)",
+    "rout = 0.1 % x 1.25 / 0.79 (10 to 800 mA)",
+    "dropout: a line through the typ 1.00 V at 0.1 A, 1.05 at 0.5 A, 1.10 at 0.8 A",
+    "noise 0.003 % of the output, 10 Hz to 10 kHz",
+    "iadj 60 uA typ, 120 max; minimum load 2 mA typ, 5 max",
+    "the table's ripple rejection (75 dB typ) does not name the output voltage: taken at the reference"
+  ]
+}

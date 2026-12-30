@@ -12766,6 +12766,56 @@
       }
     ]
   },
+  "LTV-827": {
+    "fingerprint": "aa9e92ca2675d443",
+    "source": "Lite-On LTV-8X7 シリーズ データシート (Spec No. DS-70-96-0016, Rev. U)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "IC (IF = 5 mA、回路 A)",
+        "datasheet": "2.500 / 15.880 / 30.000 mA",
+        "target": "15.880 mA",
+        "condition": "VCE = 5 V、ピン 1・2 → 8・7。typ は図 6 (CTR 318% の個体)、min・max は表 (ランクの幅)",
+        "model": "15.855 mA",
+        "diff": "-0.0248 mA",
+        "tested": true
+      },
+      {
+        "item": "IC (IF = 5 mA、回路 B)",
+        "datasheet": "2.500 / 15.880 / 30.000 mA",
+        "target": "15.880 mA",
+        "condition": "VCE = 5 V、ピン 3・4 → 6・5。typ は図 6 (CTR 318% の個体)、min・max は表 (ランクの幅)",
+        "model": "15.855 mA",
+        "diff": "-0.0248 mA",
+        "tested": true
+      }
+    ]
+  },
+  "LTV-847": {
+    "fingerprint": "2e3882d862c261db",
+    "source": "Lite-On LTV-8X7 シリーズ データシート (Spec No. DS-70-96-0016, Rev. U)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "IC (IF = 5 mA、回路 A)",
+        "datasheet": "2.500 / 15.880 / 30.000 mA",
+        "target": "15.880 mA",
+        "condition": "VCE = 5 V、ピン 1・2 → 16・15。typ は図 6 (CTR 318% の個体)、min・max は表 (ランクの幅)",
+        "model": "15.855 mA",
+        "diff": "-0.0248 mA",
+        "tested": true
+      },
+      {
+        "item": "IC (IF = 5 mA、回路 D)",
+        "datasheet": "2.500 / 15.880 / 30.000 mA",
+        "target": "15.880 mA",
+        "condition": "VCE = 5 V、ピン 7・8 → 10・9。typ は図 6 (CTR 318% の個体)、min・max は表 (ランクの幅)",
+        "model": "15.855 mA",
+        "diff": "-0.0248 mA",
+        "tested": true
+      }
+    ]
+  },
   "MCP1700-3302": {
     "fingerprint": "3a2f7184a6e79e18",
     "source": "Microchip MCP1700 データシート DS20001826C の DC CHARACTERISTICS。VIN = VR + 1 V、ILOAD = 100 µA",

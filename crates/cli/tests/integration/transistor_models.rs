@@ -546,7 +546,7 @@ fn source(part: &str) -> &'static str {
         "2N7000" => "onsemi 2N7000/2N7002/NDS7002A データシート (NDS7002A/D Rev. 11, 2025-03)。25 °C",
         "BSS138" => "onsemi BSS138 データシート (BSS138/D Rev. 7, 2024-04)。25 °C",
         "PC817" => "Sharp PC817X シリーズ データシート (Sheet No. D2-A03101EN)。25 °C",
-        "LTV-817" => "Lite-On LTV-8X7 シリーズ データシート (Spec No. DS-70-96-0016, Rev. U)。25 °C",
+        "LTV-817" | "LTV-827" | "LTV-847" => "Lite-On LTV-8X7 シリーズ データシート (Spec No. DS-70-96-0016, Rev. U)。25 °C",
         "TLP785" => "東芝 TLP785,TLP785F データシート (2012-02-20)",
         "4N35" => "onsemi 4N35 データシート (4N35/D, Rev. P0, September 2022)。25 °C",
         "AO3401A" => "Alpha & Omega AO3401A データシート (Rev. 3.1, 2023-12)。25 °C",
@@ -800,6 +800,21 @@ net CO Q1.C RC.1
     });
     v.push(Row { part: "LTV-817", item: "VCE(sat)".into(), ds: [None, Some(0.1), None], unit: "V", at: "IF = 20 mA、IC = 1 mA (表の typ)".into(), measure: Box::new(|| coupler_sat("LTV-817", 20e-3, 1e-3)), tol: Some(0.03) });
     ctr(&mut v, "LTV-817", "VCE = 5 V。図 5 の形 × 図 6 の 318%", &[(0.5e-3, 44.0), (1e-3, 88.0), (2e-3, 162.0), (20e-3, 259.0)]);
+    // the two- and four-channel parts of the same data sheet: the first and the last channel, by the pins of its connection diagram
+    for (part, channel, [a, k, e, c]) in [("LTV-827", "A", [1, 2, 7, 8]), ("LTV-827", "B", [3, 4, 5, 6]), ("LTV-847", "A", [1, 2, 15, 16]), ("LTV-847", "D", [7, 8, 9, 10])] {
+        v.push(Row {
+            part,
+            item: format!("IC (IF = 5 mA、回路 {channel})"),
+            ds: [Some(2.5), Some(15.88), Some(30.0)],
+            unit: "mA",
+            at: format!("VCE = 5 V、ピン {a}・{k} → {c}・{e}。typ は図 6 (CTR 318% の個体)、min・max は表 (ランクの幅)"),
+            measure: Box::new(move || {
+                let net = format!("new\nadd {part} as=U1\nadd I 0.005 as=IF\nadd V 5 as=VC\nnet A IF.+ U1.{a}\nnet C VC.+ U1.{c}\nnet GND IF.- U1.{k} U1.{e} VC.-\n");
+                probes(&net, &["I(VC)"])[0].abs() * 1e3
+            }),
+            tol: Some(0.15 * 15.88),
+        });
+    }
     // 4N35: the LED (Figure 1 and the table), the output current at VCE = 5 V (Figure 7) and the table's CTR min at VCE = 10 V,
     // VCE(sat) (Figure 8 at 25 C and the table's max). 
     v.push(Row { part: "4N35", item: "LED の VF (10 mA)".into(), ds: [None, Some(1.2), Some(1.5)], unit: "V", at: "表の typ・max (図 1 の 25 °C は 1.19 V)".into(), measure: Box::new(|| coupler("4N35", 10e-3, 5.0).1), tol: Some(0.03) });

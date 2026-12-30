@@ -712,3 +712,24 @@
 | MC78M12 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
 | MC78M15 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
 | MC78M18 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+
+## ld1117v
+
+出典: STMicroelectronics LD1117 データシート (DocID2572 Rev 38, 2025-01) の電気的特性の表。25 °C
+
+| 部品 | ずれの最大 |
+|---|---|
+| LD1117V18 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| LD1117V33 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| LD1117V50 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+
+## ld1117s
+
+出典: STMicroelectronics LD1117 データシート (DocID2572 Rev 38, 2025-01) の電気的特性の表。25 °C
+
+| 部品 | ずれの最大 |
+|---|---|
+| LD1117S18 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| LD1117S25 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| LD1117S33 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| LD1117S50 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
