@@ -148,14 +148,14 @@ pub struct OptocouplerSpec {
 /// The base current of the output transistor for an LED current I: K·I/(1 + I1/I + I/I2). The CTR falls on both sides of a
 /// peak at √(I1·I2), as the data sheets' curves do; without a shape it is K·I.
 #[derive(Clone, Copy)]
-struct Drive {
-    k: f64,
+pub(super) struct Drive {
+    pub(super) k: f64,
     /// (I1, I2) in A.
-    shape: Option<(f64, f64)>,
+    pub(super) shape: Option<(f64, f64)>,
 }
 
 impl Drive {
-    fn ib(&self, i: f64) -> f64 {
+    pub(super) fn ib(&self, i: f64) -> f64 {
         self.k * self.shape.map_or(i, |(i1, i2)| i * i / (i + i1 + i * i / i2))
     }
 }
@@ -238,7 +238,7 @@ fn fit_shaped(p: &OptocouplerSpec, curve: &[[f64; 2]], bf: f64, from: (Drive, f6
 
 /// VCE(sat) of a Gummel-Poon transistor (IS, BF, BR; no resistances) with base current `ib` and collector current `ic`:
 /// both junctions on, solved in closed form.
-fn vce_sat(bf: f64, br: f64, ib: f64, ic: f64) -> f64 {
+pub(super) fn vce_sat(bf: f64, br: f64, ib: f64, ic: f64) -> f64 {
     // Ebers-Moll: IC = IS(ef - er) - IS/BR er, IB = IS/BF ef + IS/BR er (IS cancels in the ratio of the exponentials)
     // with x = IS·ef, y = IS·er: x − y(1 + 1/BR) = ic, x/BF + y/BR = ib
     let a = 1.0 + 1.0 / br;

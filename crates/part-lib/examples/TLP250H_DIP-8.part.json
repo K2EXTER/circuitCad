@@ -1,0 +1,123 @@
+{
+  "name": "TLP250H",
+  "category": "ドライバ",
+  "description": "IGBT・MOSFET のゲートを動かすフォトカプラ 2.5A (DIP-8。2=アノード 3=カソード 5=GND 6=VO 8=VCC、1・4・7 はつながない)。マイコンの側と電気的に分けたまま、LED を点けると出力が VCC の側、消すと GND の側につながる。TLP250 の改良版で、消費電流が小さく速く、電源が低いときは出力を Low にして MOSFET を守る (UVLO)。8 と 5 の間に 0.1 µF のコンデンサが必ず要る。データシート (東芝) の typ から作った動作モデル",
+  "datasheet": "https://akizukidenshi.com/goodsaffix/TLP250H.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-8_W7.62",
+  "pins": [
+    {
+      "number": "2",
+      "name": "A",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "K",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "1",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "4",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "6",
+      "name": "VO",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "8",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "5",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "TLP250H",
+    "text": ".subckt TLP250H nc1 a k nc4 gnd vo nc7 vcc\nVsen a an DC 0\nDled an k DLED\n* the supply: awake above 8.7 V, asleep below 8.4 V\nBen e0 0 V=step(V(vcc,gnd)-8.7+0.3*V(en),0.02)\nRen e0 en 1k\nCen en 0 100p\n* the light (0 or 1) and, after the delays of 0.25 and 0.25 us, the output's side\nBon on 0 V=step(I(Vsen)-0.001*(1-0.2*V(s)),2e-05)*V(en)\nBs 0 s I=1n*(V(on)*2.7726e+06*(1-V(s))-(1-V(on))*2.7726e+06*V(s))\nCs s 0 1n\nRs s 0 1G\nBx x 0 V=step(V(s)-0.5,0.0347)\n* the totem pole: the voltage left across each switch, and the current it bends towards\nBh vcc vo I=V(x)*(max(V(vcc,vo)-1.242,0)/0.8508/sqrt(1+pow(max(V(vcc,vo)-1.242,0)/0.8508/3.932,2))+V(vcc,vo)*10u)\nBl vo gnd I=(1-V(x))*(max(V(vo,gnd)-0.0406,0)/0.7973/sqrt(1+pow(max(V(vo,gnd)-0.0406,0)/0.7973/3.821,2))+V(vo,gnd)*10u)\nDh vo vcc DCL\nDl gnd vo DCL\nBcc vcc gnd I=limit(V(vcc,gnd)/5,0,1)*(0.0018+0.0001*V(x))\nRnc_nc1 nc1 gnd 1G\nRnc_nc4 nc4 gnd 1G\nRnc_nc7 nc7 gnd 1G\n.model DLED D(IS=1.256e-22 N=1.299 RS=2.835 BV=5 IBV=1e-05 CJO=4.5e-11 VJ=0.7 M=0.5)\n.model DCL D(IS=1e-12 N=1 RS=0.1)\n.ends TLP250H",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: 東芝 TLP250H データシート (2014-05-12 Rev.3.0)。データシートとの比べは docs/models/optocouplers.md。",
+      "入力の LED: 表の VF typ 1.57 V (IF = 10 mA) に、図のある兄弟の TLP250 の曲線の形を合わせたもの を読んだ 8 点に、IS・N・RS を当てはめました。端子間容量 45pF。",
+      "LED の電流が 1 mA (表の IFLH の typ) を越えると出力が High、その 80% を下回ると Low になります (データシートに無いので仮の値。表の VFHL typ 1.47 V は、このあたりの電流の順電圧)。IFLH の max は大きいので、設計は推奨の電流で点けてください。",
+      "伝達遅延は Low→High 0.25 µs、High→Low 0.25 µs (表は 100〜500 ns で typ が無いので、その間に置いた値)。出力の切り替わりは約 50 ns (表の tr・tf の typ)。",
+      "出力: High は VCC より 1.24 V + 0.851 Ω × 電流だけ低く、Low は GND より 0.0406 V + 0.797 Ω × 電流だけ高くなり、電流は約 3.93 A (High)・3.82 A (Low) で頭打ちです (表の VOH・VOL (±15 V、RL = 200 Ω) と IOPH・IOPL の 2 点の typ)。MOSFET のゲートの充電の速さはここで決まります。ピーク電流の定格はこれより小さいので、ゲート抵抗で抑えてください。",
+      "電源電流: 出力 High で 1.9 mA、Low で 1.8 mA。電源が 8.7 V を越えるまで、また 8.4 V を下回ると、LED に関係なく出力は Low です (UVLO)。",
+      "扱わないもの: 電源 35 V を越えたときの破壊、入力と出力の間の容量と瞬時同相除去、温度による変化、絶縁耐圧 (3750 Vrms)。入力と出力の絶縁は、回路図では GND を分けることで表します。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "東芝 TLP250H データシート (2014-05-12 Rev.3.0)"
+    }
+  },
+  "ratings": {
+    "v_max": 35,
+    "i_max": 2.5,
+    "p_max": 0.26,
+    "rows": [
+      {
+        "name": "電源 VCC",
+        "value": "10〜30V (最大 35V)"
+      },
+      {
+        "name": "出力のピーク電流",
+        "value": "±2.5A (最大)"
+      },
+      {
+        "name": "LED の電流 IF",
+        "value": "推奨 6.5〜10mA"
+      },
+      {
+        "name": "動作周波数",
+        "value": "250kHz (最大)"
+      },
+      {
+        "name": "絶縁耐圧",
+        "value": "3750Vrms"
+      }
+    ]
+  }
+}

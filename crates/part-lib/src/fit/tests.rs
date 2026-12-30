@@ -151,7 +151,7 @@ fn the_templates_give_the_bundled_op_amps_and_regulators_exactly() {
         let back = edit::edit_part(part, f).unwrap();
         assert!(same_but_the_last_digit(&back, part), "{}: writing the model back changes the file", f.part);
     }
-    assert_eq!(n, 88, "since 2026-12-30 the other voltages of the MC79xx (6), the HT73xx-A (7), the XC6206 (2), the REF50xx (6) and the LM2596 (3) and the NJM4559; the MC34063A, the ICL7660, the LM386, 9 op amps (ADA4522-1 since 2026-11-23, LM2904 and NJM4558 since 2026-12-06), 39 regulators (LM317L, XC6206P332MR, HT7333-A, the negative MC7905 and LM337; the 26 ADI ADP7142, ADP7118, ADP7102 and ADP7104 since 2026-12-15), the TL431, the REF5025, the LT3045, the bucks TPS62933 (P6), LM2596-ADJ and MP1584EN, the motor drivers DRV8833, L298N, TB6612FNG and L293D, the BT136-600E and the MOC3021M");
+    assert_eq!(n, 89, "since 2026-12-30 the TLP3062, the other voltages of the MC79xx (6), the HT73xx-A (7), the XC6206 (2), the REF50xx (6) and the LM2596 (3) and the NJM4559; the MC34063A, the ICL7660, the LM386, 9 op amps (ADA4522-1 since 2026-11-23, LM2904 and NJM4558 since 2026-12-06), 39 regulators (LM317L, XC6206P332MR, HT7333-A, the negative MC7905 and LM337; the 26 ADI ADP7142, ADP7118, ADP7102 and ADP7104 since 2026-12-15), the TL431, the REF5025, the LT3045, the bucks TPS62933 (P6), LM2596-ADJ and MP1584EN, the motor drivers DRV8833, L298N, TB6612FNG and L293D, the BT136-600E and the MOC3021M");
 }
 
 /// The transistors one data sheet gives with only their voltage different (TIP121, TIP122 … BD137) have no fit of their own: their
@@ -209,6 +209,10 @@ fn each_reading_has_a_row_and_the_rows_stay_near_the_readings() {
             }
             Spec::Photodiode(p) => p.light_points.len() + usize::from(p.isc.is_some()) + 1 + usize::from(p.voc_tc.is_some()) + 1 + p.capacitance.len(),
             Spec::Optocoupler(o) => o.led.len() + usize::from(o.led_typ.is_some()) + o.output.len() + o.ctr_curve.len() + 1,
+            // the LED's points, and what the output's figures and table give
+            Spec::PhotoDarlington(o) => o.led.vf.len() + o.output.len() + o.ctr_curve.len() + 2,
+            Spec::PhotoRelay(o) => o.led.vf.len() + 1 + o.ron_temp.as_ref().map_or(0, |t| t.points.len()) + o.t_on.len() + o.t_off.len(),
+            Spec::OptoDriver(o) => o.led.vf.len() + 2 + o.high.peak.len() + o.low.peak.len(),
             Spec::Mos(m) => {
                 let threshold = if m.transfer.is_some() { usize::from(m.vth_range.is_some()) } else { 1 };
                 threshold + m.transfer.as_ref().map_or(0, |t| t.points.len()) + m.rds.len() + 2 + m.gfs.map_or(0, |_| 1) + m.body_diode.as_ref().map_or(0, |b| b.points.len()) + m.rds_temp.as_ref().map_or(0, |t| t.points.len())

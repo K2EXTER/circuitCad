@@ -1,0 +1,110 @@
+{
+  "name": "TLP3062",
+  "category": "トライアック",
+  "description": "ゼロクロス型のフォトトライアックカプラ 600V 100mA (DIP-6、ピン1=A 2=K 4・6=主端子、3・5 はつながない)。マイコンの LED の電流でトライアック (BT136 など) のゲートを動かし、交流 100V・200V の側と電気的に分けます。交流のゼロの近くでだけ点くので、入り切りのノイズが小さい (ヒーターやランプのオン・オフ向き。調光には MOC3021M のようなゼロクロスの無い型を使う)。データシートの typ から作った動作モデル。いま売られている後継は TLP3062A",
+  "datasheet": "https://akizukidenshi.com/goodsaffix/TLP3062(S)_datasheet_en_20101001.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-6_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "A",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "K",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "6",
+      "name": "MT2",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "5",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "4",
+      "name": "MT1",
+      "side": "right",
+      "kind": "passive"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 6,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "TLP3062",
+    "text": ".subckt TLP3062 a k nc mt1 sub mt2\n* main terminals: a switch (off: 6e+10 ohm) and the on-state diodes both ways\nVt mt2 ta DC 0\nSt ta tb s mt1 SWT\nDp tb mt1 DON\nDn mt1 tb DON\n* the LED: triggers past 5 mA\nVled a la DC 0\nDled la k DLED\n* zero-cross: it only triggers while the voltage across it is below 50 V\nBtr tr mt1 V=(step(I(Vled)-0.005,0.00025))*step(50-abs(V(mt2,mt1)),2.5)\n* on while triggered; off when the current falls below IH 0.6 mA (below IL 0.6 mA until it has once passed IL)\nBrs rs mt1 V=min(step(0.0006-abs(I(Vt)),6e-05)+(1-V(lt,mt1))*step(0.0006-abs(I(Vt)),6e-05),1)\nBs mt1 s I=1m*(V(tr,mt1)*(1-V(s,mt1))-(1-V(tr,mt1))*V(rs,mt1)*V(s,mt1))\nCs s mt1 20p\nRs s mt1 1G\nBl mt1 lt I=1m*(V(s,mt1)*step(abs(I(Vt))-0.0006,6e-05)*(1-V(lt,mt1))-(1-V(s,mt1))*V(lt,mt1))\nCl lt mt1 20p\nRl lt mt1 1G\nRnc_nc nc mt1 1G\nRnc_sub sub mt1 1G\n.model SWT SW(RON=0.001 ROFF=6e+10 VT=0.5 VW=0.1)\n.model DON D(IS=1.519e-26 N=1 RS=2.22754)\n.model DLED D(IS=3.922e-13 N=1.826 RS=1.82797)\n.ends TLP3062",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "limits": [
+      "東芝 TLP3062(S) の電気的特性の表 の表の typ から作ったフォトトライアックの動作モデルです。MT2 と MT1 の間はスイッチと両向きのダイオードで、オンの電圧は 1.44 V (0.01 A)・1.7 V (0.1 A) を通ります。",
+      "表に無い値: LED の順電圧は IF − VF の図。オンの電圧の図は無く、10 mA の 1.44 V は、MOC3021M の図と同じ傾き (約 2.2 Ω) と仮に置いた値。",
+      "LED の電流が 5 mA を越えると点きます。",
+      "ゼロクロス型: 主端子の間の電圧が 50 V (表のインヒビット電圧 VIH の max。typ は無い) より小さいときだけ点きます。交流の途中で LED を点けると、次のゼロの近くまで待ってから点きます。位相制御 (調光) には使えません。",
+      "点いたあとは、トリガーを外しても電流が保持電流 IH 0.6 mA より大きい間はオンのまま (交流ではゼロを横切るところで消えます)。点いてすぐは、電流が一度ラッチング電流 IL 0.6 mA を越えるまで、トリガーを外すと消えます。",
+      "扱わないもの: 耐圧 600 V を越えたときのブレークオーバー、dV/dt や転流での誤点弧、点くまでの遅れと切り替わりの時間、温度による変化。誘導性の負荷にはスナバ (抵抗とコンデンサ) を付けてください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "東芝 TLP3061(S)・TLP3062(S)・TLP3063(S) データシート (2010-10-01)"
+    }
+  },
+  "ratings": {
+    "v_max": 600,
+    "i_max": 0.1,
+    "rows": [
+      {
+        "name": "オフ電圧 VDRM",
+        "value": "600V"
+      },
+      {
+        "name": "オンの電流 IT(RMS)",
+        "value": "100mA"
+      },
+      {
+        "name": "LED の電流 IF",
+        "value": "50mA (最大)、推奨 15〜25mA"
+      },
+      {
+        "name": "点く LED の電流 IFT",
+        "value": "5mA (代表)・10mA (最大)"
+      },
+      {
+        "name": "インヒビット電圧 VIH",
+        "value": "50V (最大)"
+      },
+      {
+        "name": "絶縁耐圧",
+        "value": "5000Vrms"
+      }
+    ]
+  }
+}

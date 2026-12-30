@@ -1552,3 +1552,115 @@ fn rohms_digital_transistors_meet_their_tables() {
         }
     }
 }
+
+/// A pulse from 0 V that starts at `td` and lasts `pw`, once.
+fn pulse(c: &mut Circuit, name: &str, node: &str, v: f64, td: f64, pw: f64) {
+    let p = c.node(node);
+    c.add(Element::VSource { name: name.into(), p, n: 0, wave: Waveform::Pulse { v1: 0.0, v2: v, td, tr: 1e-8, tf: 1e-8, pw, per: 1e3 }, ac: None });
+}
+
+/// The first time after `from` at which `sig` passes `level` (upwards or downwards).
+fn cross(t: &TranResult, sig: &str, from: f64, level: f64, up: bool) -> f64 {
+    let s = t.signal(sig).unwrap();
+    (1..t.time.len()).find(|&k| t.time[k] > from && ((s.values[k] >= level) == up)).map_or(f64::NAN, |k| t.time[k])
+}
+
+/// The photorelays at their data sheets' switching conditions (VDD = 20 V, RL = 200 Ohm): closed after tON, open after tOFF,
+/// slower with a small LED current; the pair of MOSFETs carries both directions, the single one conducts backwards when off.
+#[test]
+fn photorelays_close_and_open_in_their_data_sheets_times() {
+    // (part, IF, VF at it, tON, tOFF): tOFF is one value for all currents, so 20 %
+    let cases = [("TLP241A", 10e-3, 1.27, 2.7e-3, 0.28e-3), ("TLP241A", 3e-3, 1.22, 8.2e-3, 0.26e-3), ("TLP241B", 5e-3, 1.58, 0.9e-3, 0.08e-3), ("TLP225A", 10e-3, 1.15, 1e-3, 1e-3)];
+    let times = par_map(&cases, |&(name, i, vf, ton, toff)| {
+        let mut c = Circuit::new();
+        pulse(&mut c, "VF", "f", 5.0, 0.1e-3, 3.0 * ton);
+        res(&mut c, "RF", "f", "la", (5.0 - vf) / i);
+        vs(&mut c, "VDD", "v", "0", 20.0);
+        res(&mut c, "RL", "v", "o", 200.0);
+        place(&mut c, &part(name), "U1", &[("1", "la"), ("2", "0"), ("3", "0"), ("4", "o")]);
+        let t = transient(&c, &TranSettings { tstop: 0.1e-3 + 3.0 * ton + 3.0 * toff, tstep: toff / 50.0, uic: false }).unwrap();
+        let off = 0.1e-3 + 3.0 * ton;
+        (cross(&t, "V(o)", 0.1e-3, 2.0, false) - 0.1e-3, cross(&t, "V(o)", off, 18.0, true) - off)
+    });
+    for (&(name, i, _, ton, toff), (on, off)) in cases.iter().zip(times) {
+        assert!((on / ton - 1.0).abs() < 0.15, "{name} at {i} A: closes after {on} s, not {ton}");
+        assert!((off / toff - 1.0).abs() < 0.25, "{name} at {i} A: opens after {off} s, not {toff}");
+    }
+    // backwards: the AC types block it, the DC type's body diode does not
+    let back = par_map(&["TLP241A", "TLP225A"], |name| {
+        let mut c = Circuit::new();
+        vs(&mut c, "VDD", "v", "0", -20.0);
+        res(&mut c, "RL", "v", "o", 200.0);
+        res(&mut c, "RF", "la", "0", 1e3);
+        place(&mut c, &part(name), "U1", &[("1", "la"), ("2", "0"), ("3", "0"), ("4", "o")]);
+        v(&dc_op(&c).unwrap(), "o")
+    });
+    assert!(back[0] < -19.9 && back[1] > -1.0, "{back:?}");
+}
+
+/// The gate drivers: the output follows the LED after the delay and drives a 10 nF gate through 20 Ohm; below 0.8 of IFLH it
+/// stays low. The TLP250H keeps its output low while the supply is under 8.7 V, the TLP250 does not.
+#[test]
+fn gate_drivers_follow_their_led_after_the_delay() {
+    let run = |name: &str, i: f64, vcc: f64| {
+        let mut c = Circuit::new();
+        pulse(&mut c, "VF", "f", 5.0, 1e-6, 10e-6);
+        res(&mut c, "RF", "f", "la", 3.4 / i);
+        vs(&mut c, "VCC", "v", "0", vcc);
+        res(&mut c, "RG", "o", "g", 20.0);
+        let g = c.node("g");
+        c.add(Element::Capacitor { name: "CG".into(), a: g, b: 0, c: 10e-9 });
+        place(&mut c, &part(name), "U1", &[("1", "n1"), ("2", "la"), ("3", "0"), ("4", "n4"), ("5", "0"), ("6", "o"), ("7", "n7"), ("8", "v")]);
+        transient(&c, &TranSettings { tstop: 16e-6, tstep: 10e-9, uic: false }).unwrap()
+    };
+    for (name, td) in [("TLP250", 0.15e-6), ("TLP250H", 0.25e-6)] {
+        let t = run(name, 8e-3, 15.0);
+        let (up, down) = (cross(&t, "V(o)", 1e-6, 7.5, true) - 1e-6, cross(&t, "V(o)", 11e-6, 7.5, false) - 11e-6);
+        assert!((up / td - 1.0).abs() < 0.3 && (down / td - 1.0).abs() < 0.3, "{name}: {up} s up, {down} s down");
+        let g = t.signal("V(g)").unwrap();
+        let at = |s: f64| g.values[t.time.iter().position(|&x| x >= s).unwrap()];
+        assert!(at(10.9e-6) > 12.0 && at(15.9e-6) < 1.0, "{name}: gate {} V on, {} V off", at(10.9e-6), at(15.9e-6));
+        let peak = |i: f64, vcc: f64| run(name, i, vcc).signal("V(o)").unwrap().values.iter().cloned().fold(f64::MIN, f64::max);
+        assert!(peak(0.7e-3, 15.0) < 1.0, "{name}: 0.7 mA does not turn it on");
+        assert_eq!(peak(8e-3, 8.0) > 4.0, name == "TLP250", "{name} on 8 V: only the H version waits for its supply");
+    }
+}
+
+/// The TLP627M's switching at the table's condition (VCC = 10 V, IC = 10 mA, RL = 100 Ohm; tr 60 us, tf 30 us typ), and the
+/// zero-cross TLP3062: lit in the middle of a half wave it waits for the next zero, where the MOC3021M closes at once.
+#[test]
+fn the_darlington_is_slow_and_the_zero_cross_triac_waits() {
+    let mut c = Circuit::new();
+    pulse(&mut c, "VF", "f", 5.0, 0.1e-3, 1e-3);
+    res(&mut c, "RF", "f", "la", (5.0 - 1.08) / 0.12e-3);
+    vs(&mut c, "VCC", "v", "0", 10.0);
+    res(&mut c, "RL", "v", "o", 100.0);
+    place(&mut c, &part("TLP627M"), "U1", &[("1", "la"), ("2", "0"), ("3", "0"), ("4", "o")]);
+    let t = transient(&c, &TranSettings { tstop: 2e-3, tstep: 2e-6, uic: false }).unwrap();
+    let o = t.signal("V(o)").unwrap();
+    let low = o.values.iter().cloned().fold(f64::MAX, f64::min);
+    let swing = 10.0 - low;
+    assert!((0.8..1.3).contains(&swing), "about 10 mA: {swing} V over 100 Ohm");
+    let fall = cross(&t, "V(o)", 0.1e-3, 10.0 - 0.9 * swing, false) - cross(&t, "V(o)", 0.1e-3, 10.0 - 0.1 * swing, false);
+    let rise = cross(&t, "V(o)", 1.1e-3, 10.0 - 0.1 * swing, true) - cross(&t, "V(o)", 1.1e-3, 10.0 - 0.9 * swing, true);
+    assert!((30e-6..70e-6).contains(&fall) && (30e-6..70e-6).contains(&rise), "tr {fall} s, tf {rise} s");
+
+    let lit = par_map(&["TLP3062", "MOC3021M"], |name| {
+        let mut c = Circuit::new();
+        let ac = c.node("ac");
+        c.add(Element::VSource { name: "VAC".into(), p: ac, n: 0, wave: Waveform::Sin { vo: 0.0, va: 141.0, freq: 50.0, td: 0.0, theta: 0.0, phase: 0.0 }, ac: None });
+        // lit at 4 ms (134 V), off at 24 ms: the last half wave runs to 30 ms
+        pulse(&mut c, "VLED", "p", 5.0, 4e-3, 20e-3);
+        res(&mut c, "RLED", "p", "la", 220.0);
+        res(&mut c, "RL", "ac", "m", 3.3e3);
+        place(&mut c, &part(name), "U1", &[("1", "la"), ("2", "0"), ("3", "nc3"), ("4", "0"), ("5", "nc5"), ("6", "m")]);
+        let t = transient(&c, &TranSettings { tstop: 36e-3, tstep: 20e-6, uic: true }).unwrap();
+        let i = t.signal("I(RL)").unwrap();
+        let most = |a: f64, b: f64| (0..t.time.len()).filter(|&k| t.time[k] >= a && t.time[k] < b).map(|k| i.values[k].abs()).fold(0.0, f64::max);
+        // (50 V, the inhibit voltage, is 1.2 ms before the zero)
+        [most(4.5e-3, 8.6e-3), most(11e-3, 19e-3), most(24.5e-3, 26e-3), most(31e-3, 36e-3)]
+    });
+    let [z, r] = [lit[0], lit[1]];
+    assert!(z[0] < 1e-3 && z[1] > 0.035 && z[2] > 0.035 && z[3] < 1e-3, "zero-cross: {z:?}");
+    assert!(r[0] > 0.035 && r[1] > 0.035 && r[3] < 1e-3, "random: {r:?}");
+}

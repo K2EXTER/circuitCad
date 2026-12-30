@@ -1,0 +1,92 @@
+{
+  "name": "TLP627M",
+  "category": "センサ",
+  "description": "ダーリントン出力のフォトカプラ TLP627M (DIP-4。1=アノード 2=カソード 3=エミッタ 4=コレクタ、PC817 と同じ並び)。LED に 1 mA 流すだけで出力に数十 mA (電流伝達率 CTR 約 7000%) を流せ、耐圧 300 V なので、リレーや高い電圧の負荷を直接動かせる。その代わりオンのときに 0.8〜1 V 残り、普通のフォトカプラより 10 倍以上遅い。データシート (東芝) の代表特性から作った等価モデル",
+  "datasheet": "https://akizukidenshi.com/goodsaffix/TLP627M.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-4_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "A",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "K",
+      "side": "left"
+    },
+    {
+      "number": "3",
+      "name": "E",
+      "side": "right"
+    },
+    {
+      "number": "4",
+      "name": "C",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 4,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "TLP627M",
+    "text": ".subckt TLP627M a k e c\n* input LED; the first transistor's base gets K x I / (1 + I1/I + I/I2) of the LED current I, the second one is its emitter follower\nVsen a an DC 0\nDled an k DLED\nBb e b I=0.01416*max(I(Vsen),0)*max(I(Vsen),0)/(max(I(Vsen),0)+6.848e-05+max(I(Vsen),0)*max(I(Vsen),0)/0.001179)\nQ1 c b m QP1\nQ2 c m x QP2\nRe x e 0.2995\n.model DLED D(IS=8.43e-19 N=1.278 RS=2.507 BV=5 IBV=1e-05 CJO=3e-11 VJ=0.7 M=0.5)\n.model QP1 NPN(IS=1e-14 BF=100 BR=1 TF=1.4e-07)\n.model QP2 NPN(IS=2.335e-15 BF=100 BR=1 TF=1.4e-07)\n.ends TLP627M",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "limits": [
+      "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: 東芝 TLP627M データシート (2018-12-06 Rev.1.0)。データシートとの比べは docs/models/optocouplers.md。",
+      "入力の LED: IF − VF の図 (Ta = 25 °C) を読んだ 7 点に、IS・N・RS を当てはめました。端子間容量 30pF。",
+      "出力: LED の電流に応じた電流を、2 段のトランジスタ (ダーリントン) のベースに流します。IC/IF − IF の図 (VCE = 1.2 V) と IC − VCE の図 (0.4〜2 V、Ta = 25 °C) に合わせ、CTR は 0.25mA で約 9722%、1mA で約 7536%、5mA で約 2749%。1 段の hFE は外から見えないので 100 と置きました (仮の値)。CTR の個体差: 表の CTR は IF = 1 mA・VCE = 1 V で min 1000%、typ 6000%。",
+      "コレクタの電圧による電流の増え方は入れていません (図が 2 V までしか無く、延ばすと高い電圧で大きくなりすぎるため)。",
+      "飽和: 2 段目のベース-エミッタの電圧が残るので、VCE(sat) は普通のフォトカプラ (0.1〜0.2 V) より高い 0.83 V (10 mA) と 0.98 V (100 mA) です。ロジックの Low にするときは注意してください。",
+      "応答: 1 段ごとの時定数を 14 µs と置きました (表の立ち上がり時間 typ 60 µs・立ち下がり typ 30 µs (VCC = 10 V、IC = 10 mA、RL = 100 Ω) の間になる値)。普通のフォトカプラより 10 倍以上遅い部品です。",
+      "扱わないもの: 暗電流、温度による CTR の変化、コレクタ-エミッタ間の容量 (表の CCE 900 pF)、逆向き (エミッタからコレクタ) の耐圧 0.3 V、絶縁耐圧 (5000 Vrms)。入力と出力の絶縁は、回路図では GND を分けることで表します。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "東芝 TLP627M データシート (2018-12-06 Rev.1.0)"
+    }
+  },
+  "ratings": {
+    "v_max": 300,
+    "i_max": 0.15,
+    "p_max": 0.15,
+    "rows": [
+      {
+        "name": "VCEO",
+        "value": "300V"
+      },
+      {
+        "name": "IF",
+        "value": "50mA (最大)"
+      },
+      {
+        "name": "IC",
+        "value": "150mA (最大)"
+      },
+      {
+        "name": "CTR",
+        "value": "1000% 以上 (代表 6000%)",
+        "condition": "IF = 1mA, VCE = 1V"
+      },
+      {
+        "name": "絶縁耐圧",
+        "value": "5000Vrms"
+      }
+    ]
+  }
+}

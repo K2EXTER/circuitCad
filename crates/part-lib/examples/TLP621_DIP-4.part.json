@@ -1,0 +1,92 @@
+{
+  "name": "TLP621",
+  "category": "センサ",
+  "description": "フォトカプラ TLP621 (DIP-4。1=アノード 2=カソード 3=エミッタ 4=コレクタ、PC817 と同じ並び)。入力の LED の電流に比例した電流を、出力のトランジスタに流す (電流伝達率 CTR、ここでは約 120%)。入力と出力は電気的に絶縁される。もとは東芝の品番で、いま店にあるのは Isocom 製 (GB ランクは CTR 100〜600%)。データシート (Isocom) の代表特性から作った等価モデルで、CTR はランクと個体で大きく違います",
+  "datasheet": "https://akizukidenshi.com/goodsaffix/tlp621(Isocom%20Components).pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-4_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "A",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "K",
+      "side": "left"
+    },
+    {
+      "number": "3",
+      "name": "E",
+      "side": "right"
+    },
+    {
+      "number": "4",
+      "name": "C",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 4,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "TLP621",
+    "text": ".subckt TLP621 a k e c\n* input LED; the output transistor's base gets K x I / (1 + I1/I + I/I2) of the LED current I (the CTR peaks at sqrt(I1 x I2))\nVsen a an DC 0\nDled an k DLED\nBb e b I=0.00621*max(I(Vsen),0)*max(I(Vsen),0)/(max(I(Vsen),0)+0.000967+max(I(Vsen),0)*max(I(Vsen),0)/0.2061)\nQo c b e QPT\n.model DLED D(IS=4.111e-13 N=1.773 RS=4.513 BV=6 IBV=1e-05 CJO=3e-11 VJ=0.7 M=0.5)\n.model QPT NPN(IS=1e-14 BF=200 BR=0.004809 VAF=25.85 TF=6.801e-09)\n.ends TLP621",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "limits": [
+      "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Isocom TLP621 データシート (DD93203、2017-01-17)。データシートとの比べは docs/models/transistors.md。",
+      "入力の LED: IF − VF の図 (Ta = 25 °C) を読んだ 5 点に、IS・N・RS を当てはめました。端子間容量 30pF。",
+      "出力: LED の電流に応じた電流をトランジスタのベースに流します。IC − VCE の図 (Ta = 25 °C) の IF = 5・10・20 mA の線の平らな所 に大きさと Early 電圧 VAF (25.9 V) を合わせ、電流伝達率 CTR は IF = 5mA・VCE = 5V で約 119% です。内部のトランジスタの hFE は外から見えないので BF = 200 と置きました (仮の値。外から見えるのは CTR = K × BF だけ)。",
+      "CTR の IF による変化: ベースの電流を K × IF ÷ (1 + I1/IF + IF/I2) とし、CTR − IF の図 (VCE = 5 V) と出力の図の両方に合わせました (K = 0.00621、I1 = 967 µA、I2 = 206.1 mA)。VCE = 5V で、1mA では約 74%、5mA では約 119%、20mA では約 126%。読んだ範囲は 1 mA〜45 mA で、その外は式を延ばした値です。",
+      "CTR の個体差: 表の CTR は IF = 5 mA・VCE = 5 V で 50〜600% (GB ランク 100〜600%、GR 100〜300%、BL 200〜600%)。実物は表の 50〜600% のどこかで、このモデルは 1 つの値です。",
+      "飽和: 表の VCE(sat) 0.269 V に、逆方向の電流増幅率 BR を合わせました。応答: 表の立ち下がり時間 typ 3 µs (VCE = 10 V、IC = 2 mA、RL = 100 Ω。立ち上がりは 2 µs) から fc ≈ 0.35 / 3 µs の 117 kHz から、通過時間 TF を決めました (立ち上がり・立ち下がりは数 µs)。",
+      "扱わないもの: 暗電流、温度による CTR の変化、入力と出力の間の容量、絶縁耐圧 (5300 Vrms)。入力と出力の絶縁は、回路図では GND を分けることで表します。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Isocom TLP621 データシート (DD93203、2017-01-17)"
+    }
+  },
+  "ratings": {
+    "v_max": 55,
+    "i_max": 0.05,
+    "p_max": 0.15,
+    "rows": [
+      {
+        "name": "VCEO",
+        "value": "55V"
+      },
+      {
+        "name": "IF",
+        "value": "50mA (最大)"
+      },
+      {
+        "name": "IC",
+        "value": "50mA (最大)"
+      },
+      {
+        "name": "CTR",
+        "value": "50〜600%",
+        "condition": "IF = 5mA, VCE = 5V"
+      },
+      {
+        "name": "絶縁耐圧",
+        "value": "5300Vrms"
+      }
+    ]
+  }
+}

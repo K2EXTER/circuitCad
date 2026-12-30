@@ -13,6 +13,7 @@ mod isolator_models;
 mod mcp;
 mod motor_models;
 mod opamp_models;
+mod opto_models;
 mod regulator_models;
 mod script;
 mod transistor_models;

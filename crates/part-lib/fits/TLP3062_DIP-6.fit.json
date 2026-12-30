@@ -1,0 +1,74 @@
+{
+  "kind": "triac",
+  "part": "TLP3062_DIP-6",
+  "name": "TLP3062",
+  "read": "2026-12-30",
+  "source": "東芝 TLP3061(S)・TLP3062(S)・TLP3063(S) データシート (2010-10-01)",
+  "url": "https://akizukidenshi.com/goodsaffix/TLP3062(S)_datasheet_en_20101001.pdf",
+  "description": "ゼロクロス型のフォトトライアックカプラ 600V 100mA (DIP-6、ピン1=A 2=K 4・6=主端子、3・5 はつながない)。マイコンの LED の電流でトライアック (BT136 など) のゲートを動かし、交流 100V・200V の側と電気的に分けます。交流のゼロの近くでだけ点くので、入り切りのノイズが小さい (ヒーターやランプのオン・オフ向き。調光には MOC3021M のようなゼロクロスの無い型を使う)。データシートの typ から作った動作モデル。いま売られている後継は TLP3062A",
+  "cite": "東芝 TLP3062(S) の電気的特性の表",
+  "from_figures": "LED の順電圧は IF − VF の図。オンの電圧の図は無く、10 mA の 1.44 V は、MOC3021M の図と同じ傾き (約 2.2 Ω) と仮に置いた値",
+  "pins": [
+    "a",
+    "k",
+    "nc",
+    "mt1",
+    "sub",
+    "mt2"
+  ],
+  "mt1": "mt1",
+  "mt2": "mt2",
+  "on_state": [
+    [
+      0.01,
+      1.44
+    ],
+    [
+      0.1,
+      1.7
+    ]
+  ],
+  "ih": 0.0006,
+  "led": {
+    "anode": "a",
+    "cathode": "k",
+    "vf": [
+      [
+        0.0002,
+        0.9445
+      ],
+      [
+        0.001,
+        1.0268
+      ],
+      [
+        0.005,
+        1.1109
+      ],
+      [
+        0.01,
+        1.1485
+      ],
+      [
+        0.02,
+        1.1959
+      ],
+      [
+        0.05,
+        1.3
+      ]
+    ],
+    "ift": 0.005
+  },
+  "idrm": [
+    600,
+    1e-08
+  ],
+  "vdrm": 600,
+  "vih": 50,
+  "remarks": [
+    "VTM 1.7 V typ (max 3.0) at 100 mA, IH 0.6 mA typ, IFT 5 mA typ (max 10), IDRM 10 nA typ, inhibit voltage max 50 V (no typ)",
+    "LED: `ds trace` page 4 (50 mA by eye)",
+    "the sheet is of the (S) version, not of today's TLP3062A"
+  ]
+}

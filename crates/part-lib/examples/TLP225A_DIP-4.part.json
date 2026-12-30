@@ -1,0 +1,95 @@
+{
+  "name": "TLP225A",
+  "category": "リレー",
+  "description": "フォトリレー (MOSFET 出力の半導体リレー) 60V 500mA、直流だけ (DIP-4。1=アノード 2=カソード 3=ソース 4=ドレイン)。LED を点けると出力が約 0.8 Ω でつながる。接点が無いので音がせず摩耗もしないが、入り切りに 1 ms ほどかかる。負荷の + 側をドレイン (ピン 4) に。メーカーは新規設計に勧めていない品 (店の在庫で買える)。データシート (東芝) の typ から作った動作モデル",
+  "datasheet": "https://akizukidenshi.com/goodsaffix/TLP225A_datasheet_ja_20140901.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-4_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "A",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "K",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "4",
+      "name": "D",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "S",
+      "side": "right",
+      "kind": "passive"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 4,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "TLP225A",
+    "text": ".subckt TLP225A a k s d\nVsen a an DC 0\nDled an k DLED\n* the MOSFETs' gate (0 to 1): charged above 3 mA of LED current, discharged below 1.5 mA\nBg 0 g I=1u*(step(I(Vsen)-0.003,6e-05)*693.15*(1-V(g))-step(0.0015-I(Vsen),3e-05)*693.15*V(g))\nCg g 0 1u\nRg g 0 1G\nBsw d s I=V(d,s)*(step(V(g)-0.5,0.02)/(0.8)+5.5e-11)\nDbody s d DBODY\n.model DLED D(IS=6.152e-13 N=1.876 RS=1.626 BV=5 IBV=1e-05 CJO=3e-11 VJ=0.7 M=0.5)\n.model DBODY D(IS=1e-12 N=1 RS=0.1)\n.ends TLP225A",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "limits": [
+      "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: 東芝 TLP225A データシート (2014-09-01、新規設計非推奨)。データシートとの比べは docs/models/optocouplers.md。",
+      "入力の LED: IF − VF の図 (Ta = 25 °C) を読んだ 7 点に、IS・N・RS を当てはめました。端子間容量 30pF。",
+      "LED の電流が 3 mA (表の IFT の typ) を越えるとオンに、1.5 mA を下回るとオフに向かいます (表に IFC は無いので、IFT の半分と置きました)。個体差があるので、設計は推奨の電流で点けてください。",
+      "オン抵抗 800 mΩ (25 °C)、温度では変わりません。オフのときの漏れは 60 V で 3.3nA、端子間の容量はデータシートに無いので入れていません。",
+      "オンになるまで約 1 ms (IF = 10 mA。LED の電流が小さいほど遅い)、オフになるまで約 1 ms (表は max 2 ms だけで typ が無いので、その半分と置いた値)。中の太陽電池でゲートをゆっくり充電するので、PWM のような速い入り切りには使えません。",
+      "出力は MOSFET 1 つです。ソース (ピン 3) からドレイン (ピン 4) へは寄生ダイオードで流れてしまうので、直流だけに使い、ドレインを + 側につなぎます。",
+      "扱わないもの: 耐圧 60 V を越えたときの破壊、入力と出力の間の容量、LED の光でオンになった後の負荷短絡からの保護 (元々ありません)、絶縁耐圧 (2500 Vrms)、温度によるオン抵抗の変化。入力と出力の絶縁は、回路図では GND を分けることで表します。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "東芝 TLP225A データシート (2014-09-01、新規設計非推奨)"
+    }
+  },
+  "ratings": {
+    "v_max": 60,
+    "i_max": 0.5,
+    "rows": [
+      {
+        "name": "オフのときの耐圧 VOFF",
+        "value": "60V"
+      },
+      {
+        "name": "オンの電流 ION",
+        "value": "500mA (直流だけ)"
+      },
+      {
+        "name": "LED の電流 IF",
+        "value": "50mA (最大)、推奨 12〜30mA"
+      },
+      {
+        "name": "オン抵抗 RON",
+        "value": "0.8Ω (代表)・1.1Ω (最大)",
+        "condition": "IF = 10mA, ION = 500mA"
+      },
+      {
+        "name": "絶縁耐圧",
+        "value": "2500Vrms"
+      }
+    ]
+  }
+}

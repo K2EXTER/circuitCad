@@ -1,0 +1,122 @@
+{
+  "name": "TLP250",
+  "category": "ドライバ",
+  "description": "IGBT・MOSFET のゲートを動かすフォトカプラ 1.5A (DIP-8。2=アノード 3=カソード 5=GND 6・7=VO 8=VCC、1・4 はつながない)。マイコンの側と電気的に分けたまま、LED を点けると出力が VCC の側、消すと GND の側につながる。インバーターの上側の MOSFET のゲートを動かす定番。出力はバイポーラなので VCC より約 2 V 低い。8 と 5 の間に 0.1 µF のコンデンサが必ず要る。データシート (東芝) の typ から作った動作モデル",
+  "datasheet": "https://akizukidenshi.com/goodsaffix/TLP250.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-8_W7.62",
+  "pins": [
+    {
+      "number": "2",
+      "name": "A",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "K",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "1",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "4",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "6",
+      "name": "VO",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "VO",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "8",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "5",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "TLP250",
+    "text": ".subckt TLP250 nc1 a k nc4 gnd vo vo2 vcc\nVsen a an DC 0\nDled an k DLED\n* the light (0 or 1) and, after the delays of 0.15 and 0.15 us, the output's side\nBon on 0 V=step(I(Vsen)-0.0012*(1-0.2*V(s)),2.4e-05)\nBs 0 s I=1n*(V(on)*4.621e+06*(1-V(s))-(1-V(on))*4.621e+06*V(s))\nCs s 0 1n\nRs s 0 1G\nBx x 0 V=step(V(s)-0.5,0.0578)\n* the totem pole: the voltage left across each switch, and the current it bends towards\nBh vcc vo I=V(x)*(max(V(vcc,vo)-2.131,0)/1.079/sqrt(1+pow(max(V(vcc,vo)-2.131,0)/1.079/3,2))+V(vcc,vo)*10u)\nBl vo gnd I=(1-V(x))*(max(V(vo,gnd)-0.7538,0)/0.6508/sqrt(1+pow(max(V(vo,gnd)-0.7538,0)/0.6508/3,2))+V(vo,gnd)*10u)\nDh vo vcc DCL\nDl gnd vo DCL\nBcc vcc gnd I=limit(V(vcc,gnd)/5,0,1)*(0.0075+-0.0005*V(x))\nRnc_nc1 nc1 gnd 1G\nRnc_nc4 nc4 gnd 1G\nRvo2 vo2 vo 1m\n.model DLED D(IS=3.385e-23 N=1.299 RS=2.835 BV=5 IBV=1e-05 CJO=4.5e-11 VJ=0.7 M=0.5)\n.model DCL D(IS=1e-12 N=1 RS=0.1)\n.ends TLP250",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: 東芝 TLP250 データシート (2007-10-01)。データシートとの比べは docs/models/optocouplers.md。",
+      "入力の LED: IF − VF の図 (Ta = 25 °C) を読んだ 8 点に、IS・N・RS を当てはめました。端子間容量 45pF。",
+      "LED の電流が 1.2 mA (表の IFLH の typ) を越えると出力が High、その 80% を下回ると Low になります (データシートに無いので仮の値)。IFLH の max は大きいので、設計は推奨の電流で点けてください。",
+      "伝達遅延は Low→High 0.15 µs、High→Low 0.15 µs (表の typ、IF = 8 mA・RL = 200 Ω)。出力の切り替わりは約 50 ns (表に値が無いので仮の値)。",
+      "出力: High は VCC より 2.13 V + 1.08 Ω × 電流だけ低く、Low は GND より 0.754 V + 0.651 Ω × 電流だけ高くなり、電流は約 3 A (High)・3 A (Low) で頭打ちです (表の VOH・VOL (±15 V、RL = 200 Ω) と IOPH・IOPL の typ。頭打ちの電流は表に無いので 3 A と仮に置いた)。MOSFET のゲートの充電の速さはここで決まります。ピーク電流の定格はこれより小さいので、ゲート抵抗で抑えてください。",
+      "電源電流: 出力 High で 7 mA、Low で 7.5 mA。低電圧で止める機能 (UVLO) はありません。電源が低くても出力は動くので、MOSFET が半分だけオンにならないよう電源の電圧に注意してください。",
+      "扱わないもの: 電源 35 V を越えたときの破壊、入力と出力の間の容量と瞬時同相除去、温度による変化、絶縁耐圧 (2500 Vrms)。入力と出力の絶縁は、回路図では GND を分けることで表します。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "東芝 TLP250 データシート (2007-10-01)"
+    }
+  },
+  "ratings": {
+    "v_max": 35,
+    "i_max": 1.5,
+    "rows": [
+      {
+        "name": "電源 VCC",
+        "value": "10〜35V (推奨 15〜30V)"
+      },
+      {
+        "name": "出力のピーク電流",
+        "value": "±1.5A (最大)"
+      },
+      {
+        "name": "LED の電流 IF",
+        "value": "20mA (最大)、推奨 7〜10mA"
+      },
+      {
+        "name": "動作周波数",
+        "value": "25kHz (最大)"
+      },
+      {
+        "name": "絶縁耐圧",
+        "value": "2500Vrms"
+      }
+    ]
+  }
+}

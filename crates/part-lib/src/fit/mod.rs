@@ -24,6 +24,7 @@ mod mos;
 pub mod num;
 pub mod opamp;
 mod opto;
+mod optoout;
 pub mod reference;
 pub mod regulator;
 pub mod setldo;
@@ -47,6 +48,7 @@ pub use triac::TriacSpec;
 pub use mos::{Caps, MosSpec};
 pub use opamp::OpampSpec;
 pub use opto::{OptocouplerSpec, PhotodiodeSpec};
+pub use optoout::{OptoDriverSpec, PhotoDarlingtonSpec, PhotoRelaySpec};
 pub use reference::ReferenceSpec;
 pub use simple::ZenerSpec;
 pub use regulator::{RegulatorSpec, ShuntSpec};
@@ -67,6 +69,9 @@ pub enum Spec {
     Darlington(darlington::DarlingtonSpec),
     Photodiode(opto::PhotodiodeSpec),
     Optocoupler(opto::OptocouplerSpec),
+    PhotoDarlington(optoout::PhotoDarlingtonSpec),
+    PhotoRelay(optoout::PhotoRelaySpec),
+    OptoDriver(optoout::OptoDriverSpec),
     Opamp(opamp::OpampSpec),
     Comparator(comparator::ComparatorSpec),
     AudioAmp(audioamp::AudioAmpSpec),
@@ -182,6 +187,9 @@ impl Spec {
             Spec::Darlington(s) => &s.common,
             Spec::Photodiode(s) => &s.common,
             Spec::Optocoupler(s) => &s.common,
+            Spec::PhotoDarlington(s) => &s.common,
+            Spec::PhotoRelay(s) => &s.common,
+            Spec::OptoDriver(s) => &s.common,
             Spec::Opamp(s) => &s.common,
             Spec::Comparator(s) => &s.common,
             Spec::AudioAmp(s) => &s.common,
@@ -361,6 +369,9 @@ pub fn fit(spec: &Spec) -> Result<Fitted, String> {
         Spec::Darlington(s) => darlington::fit(s)?,
         Spec::Photodiode(s) => opto::fit_photodiode(s)?,
         Spec::Optocoupler(s) => opto::fit_optocoupler(s)?,
+        Spec::PhotoDarlington(s) => optoout::fit_photodarlington(s)?,
+        Spec::PhotoRelay(s) => optoout::fit_photorelay(s)?,
+        Spec::OptoDriver(s) => optoout::fit_optodriver(s)?,
         Spec::Opamp(s) => opamp::fit(s)?,
         Spec::Comparator(s) => comparator::fit(s)?,
         Spec::AudioAmp(s) => audioamp::fit_audioamp(s)?,

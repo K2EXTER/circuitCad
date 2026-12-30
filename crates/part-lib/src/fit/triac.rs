@@ -52,6 +52,9 @@ pub struct TriacSpec {
     pub idrm: Option<[f64; 2]>,
     /// The repetitive peak off-state voltage (V), for the notes.
     pub vdrm: f64,
+    /// A zero-cross type: the voltage (V) across it above which it does not trigger.
+    #[serde(default)]
+    pub vih: Option<f64>,
 }
 
 const VT: f64 = 0.025_85;
@@ -90,7 +93,7 @@ pub(crate) fn diode_through(points: &[[f64; 2]]) -> (f64, f64, f64) {
 }
 
 /// The diode's voltage at `i`.
-fn diode_v((is, n, rs): (f64, f64, f64), i: f64) -> f64 {
+pub(super) fn diode_v((is, n, rs): (f64, f64, f64), i: f64) -> f64 {
     n * VT * (i / is).ln() + rs * i
 }
 
@@ -132,6 +135,13 @@ pub fn triac_model(p: &TriacSpec) -> String {
         format!("step(I(Vled)-{},{})", g(led.ift, 6), g(0.05 * led.ift, 6))
     } else {
         "0".into()
+    };
+    let trig = match p.vih {
+        Some(v) => {
+            l.push(format!("* zero-cross: it only triggers while the voltage across it is below {} V", g(v, 3)));
+            format!("({trig})*step({}-abs(V({m2},{m1})),{})", g(v, 4), g(0.05 * v, 4))
+        }
+        None => trig,
     };
     l.push(format!("Btr tr {m1} V={trig}"));
     l.push(format!(
@@ -192,6 +202,9 @@ pub fn triac_limits(p: &TriacSpec) -> Vec<String> {
     }
     if let Some(led) = &p.led {
         v.push(format!("LED の電流が {} mA を越えると点きます。", g(led.ift * 1e3, 3)));
+    }
+    if let Some(vih) = p.vih {
+        v.push(format!("ゼロクロス型: 主端子の間の電圧が {} V (表のインヒビット電圧 VIH の max。typ は無い) より小さいときだけ点きます。交流の途中で LED を点けると、次のゼロの近くまで待ってから点きます。位相制御 (調光) には使えません。", g(vih, 3)));
     }
     let il = p.il.unwrap_or(p.ih);
     v.push(format!(

@@ -1,0 +1,117 @@
+{
+  "kind": "optodriver",
+  "part": "TLP250H_DIP-8",
+  "name": "TLP250H",
+  "read": "2026-12-30",
+  "source": "東芝 TLP250H データシート (2014-05-12 Rev.3.0)",
+  "url": "https://akizukidenshi.com/goodsaffix/TLP250H.pdf",
+  "description": "IGBT・MOSFET のゲートを動かすフォトカプラ 2.5A (DIP-8。2=アノード 3=カソード 5=GND 6=VO 8=VCC、1・4・7 はつながない)。マイコンの側と電気的に分けたまま、LED を点けると出力が VCC の側、消すと GND の側につながる。TLP250 の改良版で、消費電流が小さく速く、電源が低いときは出力を Low にして MOSFET を守る (UVLO)。8 と 5 の間に 0.1 µF のコンデンサが必ず要る。データシート (東芝) の typ から作った動作モデル",
+  "pins": [
+    "nc1",
+    "a",
+    "k",
+    "nc4",
+    "gnd",
+    "vo",
+    "nc7",
+    "vcc"
+  ],
+  "led": {
+    "vf": [
+      [
+        1e-05,
+        1.306
+      ],
+      [
+        5e-05,
+        1.3594
+      ],
+      [
+        0.0002,
+        1.4103
+      ],
+      [
+        0.0007,
+        1.4504
+      ],
+      [
+        0.002,
+        1.4904
+      ],
+      [
+        0.005,
+        1.5253
+      ],
+      [
+        0.01,
+        1.5704
+      ],
+      [
+        0.015,
+        1.593
+      ]
+    ],
+    "at": "表の VF typ 1.57 V (IF = 10 mA) に、図のある兄弟の TLP250 の曲線の形を合わせたもの",
+    "cap": 4.5e-11,
+    "vr": 5.0
+  },
+  "iflh": 0.001,
+  "hysteresis": [
+    0.8,
+    "データシートに無いので仮の値。表の VFHL typ 1.47 V は、このあたりの電流の順電圧"
+  ],
+  "t_plh": 2.5e-07,
+  "t_phl": 2.5e-07,
+  "times_at": "表は 100〜500 ns で typ が無いので、その間に置いた値",
+  "t_edge": [
+    5e-08,
+    "表の tr・tf の typ"
+  ],
+  "high": {
+    "light": [
+      0.0685,
+      1.3
+    ],
+    "peak": [
+      [
+        2.2,
+        3.5
+      ],
+      [
+        3.4,
+        7.0
+      ]
+    ]
+  },
+  "low": {
+    "light": [
+      0.0745,
+      0.1
+    ],
+    "peak": [
+      [
+        2.4,
+        2.5
+      ],
+      [
+        3.5,
+        7.0
+      ]
+    ]
+  },
+  "output_at": "表の VOH・VOL (±15 V、RL = 200 Ω) と IOPH・IOPL の 2 点の typ",
+  "icc": [
+    0.0019,
+    0.0018
+  ],
+  "uvlo": [
+    8.7,
+    8.4
+  ],
+  "vcc_max": 35,
+  "leaves_out": "入力と出力の間の容量と瞬時同相除去、温度による変化、絶縁耐圧 (3750 Vrms)",
+  "remarks": [
+    "the data sheet has no graphs: the LED's shape is the TLP250's, moved down by 44 mV to the table's VF",
+    "VOH 13.7 V and VOL -14.9 V typ at +-15 V, 200 Ohm"
+  ]
+}
