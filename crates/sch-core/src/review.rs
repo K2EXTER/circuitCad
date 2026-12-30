@@ -213,10 +213,11 @@ fn dielectric(c: &Component) -> Dielectric {
     if rated.is_some_and(|r| r.polar.is_some()) || sym.name.starts_with("CT_") {
         return Dielectric::Electrolytic("タンタル");
     }
-    if glyph_of(c) == "electrolytic" || rated.is_some_and(|r| r.life.is_some() || r.ripple.is_some()) {
+    let row = rated.and_then(|r| r.rows.iter().find(|q| q.name == "温度特性" || q.name == "誘電体")).map(|q| q.value.trim().to_ascii_uppercase());
+    // (a film capacitor has a ripple current too, and names its dielectric)
+    if glyph_of(c) == "electrolytic" || (row.is_none() && rated.is_some_and(|r| r.life.is_some() || r.ripple.is_some())) {
         return Dielectric::Electrolytic("電解");
     }
-    let row = rated.and_then(|r| r.rows.iter().find(|q| q.name == "温度特性" || q.name == "誘電体")).map(|q| q.value.trim().to_ascii_uppercase());
     match row {
         // EIA class 2 and 3 codes: a letter for the low temperature, a digit for the high one, a letter for the change
         Some(v) if v.len() == 3 && matches!(v.as_bytes()[0], b'X' | b'Y' | b'Z') && v.as_bytes()[1].is_ascii_digit() => Dielectric::HighK(v),

@@ -470,13 +470,14 @@ pub fn load_dir(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
 }
 
 /// The library as the program uses it: the parts in `dir`, then every part of the bundled series (`series.rs`, and the capacitors'
-/// stored table rows, after the user's own series in `dir` (`own_series.rs`): `elcap::bundled_parts`, `tantalum::bundled_parts`, `mlcc::bundled_parts`, the resettable fuses `ptc::bundled_parts`, the TVS diodes `tvs::bundled_parts`, the ESD arrays `esdarray::bundled_parts` the JST headers `jst::bundled_parts` the fitted series `fitfam::bundled_parts` and the headers, terminal blocks and trimmers `headers::bundled_parts`, the sockets, jacks and holders `shop_parts::bundled_parts`) whose name no file in `dir` already uses (a user's own copy of a series part wins). The series parts are not written to `dir`.
+/// stored table rows, after the user's own series in `dir` (`own_series.rs`): `elcap::bundled_parts`, `tantalum::bundled_parts`, `mlcc::bundled_parts`, `film::bundled_parts`, the resettable fuses `ptc::bundled_parts`, the TVS diodes `tvs::bundled_parts`, the ESD arrays `esdarray::bundled_parts` the JST headers `jst::bundled_parts` the fitted series `fitfam::bundled_parts` and the headers, terminal blocks and trimmers `headers::bundled_parts`, the sockets, jacks and holders `shop_parts::bundled_parts`) whose name no file in `dir` already uses (a user's own copy of a series part wins). The series parts are not written to `dir`.
 pub fn load_library(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
     // the bundled tables are made on their own threads while the folder is read (each is made once)
     let (mut parts, mut errors) = std::thread::scope(|sc| {
         sc.spawn(|| elcap::bundled_parts().len());
         sc.spawn(|| tantalum::bundled_parts().len());
         sc.spawn(|| mlcc::bundled_parts().len());
+        sc.spawn(|| film::bundled_parts().len());
         sc.spawn(|| capfamily::bundled().len());
         sc.spawn(|| ptc::bundled_parts().len());
         sc.spawn(|| tvs::bundled_parts().len());
@@ -494,7 +495,7 @@ pub fn load_library(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
     let own: Vec<PartDef> = own_series::parts().iter().filter(|p| !have.contains(&p.name)).cloned().collect();
     have.extend(own.iter().map(|p| p.name.clone()));
     parts.extend(own);
-    parts.extend(series::bundled_parts().iter().chain(elcap::bundled_parts()).chain(tantalum::bundled_parts()).chain(mlcc::bundled_parts()).chain(ptc::bundled_parts()).chain(tvs::bundled_parts()).chain(schottky::bundled_parts()).chain(mosfet::bundled_parts()).chain(digitr::bundled_parts()).chain(jst::bundled_parts()).chain(fitfam::bundled_parts()).chain(headers::bundled_parts()).chain(shop_parts::bundled_parts()).chain(esdarray::bundled_parts()).filter(|p| !have.contains(&p.name)).cloned());
+    parts.extend(series::bundled_parts().iter().chain(elcap::bundled_parts()).chain(tantalum::bundled_parts()).chain(mlcc::bundled_parts()).chain(film::bundled_parts()).chain(ptc::bundled_parts()).chain(tvs::bundled_parts()).chain(schottky::bundled_parts()).chain(mosfet::bundled_parts()).chain(digitr::bundled_parts()).chain(jst::bundled_parts()).chain(fitfam::bundled_parts()).chain(headers::bundled_parts()).chain(shop_parts::bundled_parts()).chain(esdarray::bundled_parts()).filter(|p| !have.contains(&p.name)).cloned());
     (parts, errors)
 }
 
@@ -823,6 +824,23 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("1N4746A_DO-41", include_str!("../examples/1N4746A_DO-41.part.json")),
     ("1N4747A_DO-41", include_str!("../examples/1N4747A_DO-41.part.json")),
     ("1N4749A_DO-41", include_str!("../examples/1N4749A_DO-41.part.json")),
+    ("1N4729A_DO-41", include_str!("../examples/1N4729A_DO-41.part.json")),
+    ("1N4741A_DO-41", include_str!("../examples/1N4741A_DO-41.part.json")),
+    ("1N4743A_DO-41", include_str!("../examples/1N4743A_DO-41.part.json")),
+    ("1N4745A_DO-41", include_str!("../examples/1N4745A_DO-41.part.json")),
+    ("1N4748A_DO-41", include_str!("../examples/1N4748A_DO-41.part.json")),
+    ("1N4750A_DO-41", include_str!("../examples/1N4750A_DO-41.part.json")),
+    ("1N4751A_DO-41", include_str!("../examples/1N4751A_DO-41.part.json")),
+    ("1N4752A_DO-41", include_str!("../examples/1N4752A_DO-41.part.json")),
+    ("1N4753A_DO-41", include_str!("../examples/1N4753A_DO-41.part.json")),
+    ("1N4754A_DO-41", include_str!("../examples/1N4754A_DO-41.part.json")),
+    ("1N4755A_DO-41", include_str!("../examples/1N4755A_DO-41.part.json")),
+    ("1N4756A_DO-41", include_str!("../examples/1N4756A_DO-41.part.json")),
+    ("1N4757A_DO-41", include_str!("../examples/1N4757A_DO-41.part.json")),
+    ("1N4758A_DO-41", include_str!("../examples/1N4758A_DO-41.part.json")),
+    ("1N4759A_DO-41", include_str!("../examples/1N4759A_DO-41.part.json")),
+    ("1N4760A_DO-41", include_str!("../examples/1N4760A_DO-41.part.json")),
+    ("1N4761A_DO-41", include_str!("../examples/1N4761A_DO-41.part.json")),
     ("LM7805_TO-220", include_str!("../examples/LM7805_TO-220.part.json")),
     ("L78L05_TO-92", include_str!("../examples/L78L05_TO-92.part.json")),
     ("AMS1117-3.3_SOT-223", include_str!("../examples/AMS1117-3.3_SOT-223.part.json")),
@@ -1041,6 +1059,12 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("L298N_Multiwatt15", include_str!("../examples/L298N_Multiwatt15.part.json")),
     ("BT136-600E_TO-220", include_str!("../examples/BT136-600E_TO-220.part.json")),
     ("MOC3021M_DIP-6", include_str!("../examples/MOC3021M_DIP-6.part.json")),
+    ("MOC3010M_DIP-6", include_str!("../examples/MOC3010M_DIP-6.part.json")),
+    ("MOC3011M_DIP-6", include_str!("../examples/MOC3011M_DIP-6.part.json")),
+    ("MOC3012M_DIP-6", include_str!("../examples/MOC3012M_DIP-6.part.json")),
+    ("MOC3020M_DIP-6", include_str!("../examples/MOC3020M_DIP-6.part.json")),
+    ("MOC3022M_DIP-6", include_str!("../examples/MOC3022M_DIP-6.part.json")),
+    ("MOC3023M_DIP-6", include_str!("../examples/MOC3023M_DIP-6.part.json")),
     ("XC6206P332MR_SOT-23", include_str!("../examples/XC6206P332MR_SOT-23.part.json")),
     ("XC6206P302MR_SOT-23", include_str!("../examples/XC6206P302MR_SOT-23.part.json")),
     ("XC6206P502MR_SOT-23", include_str!("../examples/XC6206P502MR_SOT-23.part.json")),
@@ -1687,6 +1711,7 @@ pub mod slide;
 pub mod bead;
 pub mod lands;
 pub mod tables;
+pub mod film;
 pub mod tantalum;
 pub mod templates;
 pub mod thru_hole;

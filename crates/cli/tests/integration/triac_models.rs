@@ -30,13 +30,24 @@ struct Row {
     tested: bool,
 }
 
+/// The LED current (A) the table guarantees each coupler closes at (IFT max).
+fn ift(part: &str) -> f64 {
+    match part {
+        "MOC3020M" => 30e-3,
+        "MOC3010M" | "MOC3021M" => 15e-3,
+        "MOC3011M" | "MOC3022M" => 10e-3,
+        "MOC3012M" | "MOC3023M" => 5e-3,
+        _ => unreachable!("{part}"),
+    }
+}
+
 /// The operating point's voltage of `probe`. ccad's current source pulls its current in at its − pin and pushes it out of its + pin.
 fn measure(r: &Row) -> f64 {
     let c = match (r.part, r.what) {
         ("BT136-600E", What::On(i)) => format!("add BT136-600E as=Q1\nadd I {i} as=IM\nadd I 20m as=IG\nnet A Q1.MT2 IM.+\nnet G Q1.G IG.+\nnet GND Q1.MT1 IM.- IG.-\n"),
         ("BT136-600E", What::Gate(i)) => format!("add BT136-600E as=Q1\nadd I {i} as=IG\nadd R 1k as=RL\nnet A Q1.MT2 RL.1\nnet G Q1.G IG.+\nnet GND Q1.MT1 IG.- RL.2\n"),
-        ("MOC3021M", What::On(i)) => format!("add MOC3021M as=U1\nadd I {i} as=IM\nadd I 20m as=IF\nnet A U1.MT2 IM.+\nnet L U1.A IF.+\nnet GND U1.MT1 IM.- IF.- U1.K\n"),
-        ("MOC3021M", What::Led(i)) => format!("add MOC3021M as=U1\nadd I {i} as=IF\nnet L U1.A IF.+\nnet GND U1.K IF.- U1.MT1 U1.MT2\n"),
+        (p, What::On(i)) => format!("add {p} as=U1\nadd I {i} as=IM\nadd I {} as=IF\nnet A U1.MT2 IM.+\nnet L U1.A IF.+\nnet GND U1.MT1 IM.- IF.- U1.K\n", ift(p)),
+        (p, What::Led(i)) => format!("add {p} as=U1\nadd I {i} as=IF\nnet L U1.A IF.+\nnet GND U1.K IF.- U1.MT1 U1.MT2\n"),
         _ => unreachable!(),
     };
     let probe = match r.what {
@@ -52,7 +63,7 @@ fn measure(r: &Row) -> f64 {
 
 fn rows() -> Vec<Row> {
     let r = |part, item, at, what, datasheet, tested| Row { part, item, at, what, datasheet, tested };
-    vec![
+    let mut v = vec![
         r("BT136-600E", "オンの電圧 VT", "IT = 5 A (表 6)", What::On(5.0), 1.4, true),
         r("BT136-600E", "オンの電圧 VT", "IT = 2 A (図 10 の 25 °C max から)", What::On(2.0), 1.22, true),
         r("BT136-600E", "ゲートトリガ電圧 VGT", "IG = IGT 2.5 mA (表 6)", What::Gate(2.5e-3), 0.7, true),
@@ -62,7 +73,13 @@ fn rows() -> Vec<Row> {
         r("MOC3021M", "LED の順電圧 VF", "IF = 10 mA (図 2)", What::Led(10e-3), 1.2, true),
         r("MOC3021M", "LED の順電圧 VF", "IF = 10 mA (表の typ)", What::Led(10e-3), 1.15, false),
         r("MOC3021M", "LED の順電圧 VF", "IF = 100 mA (図 2)", What::Led(0.1), 1.59, true),
-    ]
+    ];
+    // its siblings: one table and the same figures; closed at each one's own IFT max
+    for p in ["MOC3010M", "MOC3011M", "MOC3012M", "MOC3020M", "MOC3022M", "MOC3023M"] {
+        v.push(r(p, "オンの電圧 VTM", "ITM = 100 mA、IF = IFT の max (表)", What::On(0.1), 1.8, true));
+        v.push(r(p, "LED の順電圧 VF", "IF = 10 mA (図 2)", What::Led(10e-3), 1.2, true));
+    }
+    v
 }
 
 fn pct(model: f64, ds: f64) -> String {
@@ -91,9 +108,8 @@ fn write_triac_model_report() {
     let mut tables: Vec<(String, String, Vec<part_lib::model_checks::CheckRow>)> = vec![];
     for (r, m) in rows.iter().zip(values) {
         if tables.last().is_none_or(|t| t.0 != r.part) {
-            let file = part_lib::EXAMPLES.iter().find(|(_, t)| serde_json::from_str::<part_lib::PartDef>(t).is_ok_and(|d| d.name == r.part)).unwrap().0;
-            let fit: Value = serde_json::from_str(&std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../part-lib/fits/{file}.fit.json"))).unwrap()).unwrap();
-            let source = fit["source"].as_str().unwrap_or_default().to_string();
+            let def = part_lib::EXAMPLES.iter().filter_map(|(_, t)| serde_json::from_str::<part_lib::PartDef>(t).ok()).find(|d| d.name == r.part).unwrap();
+            let source = def.sim.and_then(|s| s.origin).map(|o| o.source).unwrap_or_default();
             body += &format!("\n## {}\n\nデータシート: {source}\n\n| 項目 | 条件・図や表 | データシート | モデル | 差 |\n|---|---|---|---|---|\n", r.part);
             tables.push((r.part.to_string(), source, vec![]));
         }
@@ -114,7 +130,7 @@ fn write_triac_model_report() {
         "# 同梱のトライアックとフォトトライアックカプラのモデルとデータシートの比べ\n\n\
          `crates/cli/tests/integration/triac_models.rs` が作る表(`cargo test -p cli --test integration -- --ignored write_triac_model_report`)。\
          方針は `docs/model-policy.md`、モデルを作るのは `ccad fit`(`kind: triac`、読みは `crates/part-lib/fits/` にある)。\n\n\
-         - モデルの値は、ゲートに 20 mA (MOC3021M は LED に 20 mA) 流して点けたまま、MT2 から MT1 へ電流を流して circuitCad の動作点で測った電圧。\n\
+         - モデルの値は、ゲートに 20 mA (MOC30xxM は LED に IFT の max) 流して点けたまま、MT2 から MT1 へ電流を流して circuitCad の動作点で測った電圧。\n\
          - 合格の幅は ±5 %。図と表で値の違うものは、図に合わせ、表の値は比べるだけ。\n\
          - 点く・消える (トリガー・保持電流・交流のゼロで消える) は `crates/sim-core/src/tests_parts_power.rs` が過渡解析で確かめる。\n{body}"
     );

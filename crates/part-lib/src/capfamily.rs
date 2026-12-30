@@ -1,8 +1,8 @@
 //! The bundled capacitor series made from their tables (`elcap::bundled_parts`, `tantalum::bundled_parts`,
-//! `mlcc::bundled_parts`): each series (a ceramic one by its temperature characteristic) as a family of part numbers by rated
+//! `mlcc::bundled_parts`, `film::bundled_parts`): each series (a ceramic one by its temperature characteristic) as a family of part numbers by rated
 //! voltage, capacitance and case, for the library list to show as one row and pick from.
 
-use crate::{elcap, mlcc, tantalum};
+use crate::{elcap, film, mlcc, tantalum};
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
@@ -12,7 +12,7 @@ pub struct Member {
     pub name: String,
     pub volts: f64,
     pub cap_uf: f64,
-    /// The case as the list shows it ("φ8 × 11.5", "B (3528)").
+    /// The case as the list shows it ("φ8 × 11.5", "B (3528)"; a film's lead spacing and box "5: 2.5×6.5×7.2").
     pub size: String,
 }
 
@@ -21,7 +21,7 @@ pub struct Member {
 pub struct Family {
     pub maker: String,
     pub series: String,
-    /// "電解", "タンタル" or "積層セラミック" (the capacitor families of the parts list).
+    /// "電解", "タンタル", "フィルム" or "積層セラミック" (the capacitor families of the parts list).
     pub kind: &'static str,
     /// What the series is ("小形・低インピーダンス").
     pub feature: String,
@@ -62,10 +62,7 @@ impl Family {
     /// Every case of the family, smallest first (by the numbers in the size: the metric code in brackets, else φD × L).
     pub fn all_sizes(&self) -> Vec<String> {
         let mut s: Vec<&str> = self.members.iter().map(|m| m.size.as_str()).collect();
-        s.sort_by(|a, b| {
-            let (ka, kb) = (size_key(a), size_key(b));
-            ka.iter().zip(&kb).map(|(x, y)| x.total_cmp(y)).find(|o| o.is_ne()).unwrap_or(ka.len().cmp(&kb.len())).then(a.cmp(b))
-        });
+        s.sort_by(|a, b| size_order(a, b));
         s.dedup();
         s.into_iter().map(String::from).collect()
     }
@@ -106,12 +103,16 @@ pub fn bundled() -> &'static [Family] {
                 }
             }
         }
+        for s in film::bundled() {
+            let members = s.rows().iter().map(|r| Member { name: r.part.to_ascii_uppercase(), volts: r.vdc, cap_uf: r.cap_uf, size: r.size() }).collect();
+            out.push(family(&s.maker, &s.series, "フィルム", &format!("{} {}", s.dielectric, s.feature), std::slice::from_ref(&s.default), members));
+        }
         out
     })
 }
 
 fn family(maker: &str, series: &str, kind: &'static str, feature: &str, bundle: &[String], mut members: Vec<Member>) -> Family {
-    members.sort_by(|a, b| a.volts.total_cmp(&b.volts).then(a.cap_uf.total_cmp(&b.cap_uf)).then(a.size.cmp(&b.size)));
+    members.sort_by(|a, b| a.volts.total_cmp(&b.volts).then(a.cap_uf.total_cmp(&b.cap_uf)).then_with(|| size_order(&a.size, &b.size)));
     members.dedup_by(|a, b| a.name == b.name);
     let default = bundle.iter().map(|b| b.to_ascii_uppercase()).find(|b| members.iter().any(|m| &m.name == b)).or_else(|| members.get(members.len() / 2).map(|m| m.name.clone())).unwrap_or_default();
     Family { maker: maker.into(), series: series.into(), kind, feature: feature.into(), default, members }
@@ -146,17 +147,24 @@ fn num(x: f64) -> String {
     s.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
+/// Cases from small to large by their numbers, then by name.
+fn size_order(a: &str, b: &str) -> std::cmp::Ordering {
+    let (ka, kb) = (size_key(a), size_key(b));
+    ka.iter().zip(&kb).map(|(x, y)| x.total_cmp(y)).find(|o| o.is_ne()).unwrap_or(ka.len().cmp(&kb.len())).then(a.cmp(b))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn every_stored_row_is_a_part_and_a_member() {
-        let parts: Vec<&crate::PartDef> = elcap::bundled_parts().iter().chain(tantalum::bundled_parts()).chain(crate::mlcc::bundled_parts()).collect();
+        let parts: Vec<&crate::PartDef> = elcap::bundled_parts().iter().chain(tantalum::bundled_parts()).chain(crate::mlcc::bundled_parts()).chain(film::bundled_parts()).collect();
         let members: usize = bundled().iter().map(|f| f.members.len()).sum();
         let cased = |s: &tantalum::Series| s.rows.iter().filter(|r| s.cases.iter().any(|c| c.code == r.2)).count();
         let rows: usize = elcap::Series::bundled().iter().map(|s| s.rows.len()).sum::<usize>() + tantalum::Series::bundled().iter().map(cased).sum::<usize>()
-            + crate::mlcc::Series::bundled().iter().map(|s| s.rows.iter().filter(|r| s.land(r).is_some()).count()).sum::<usize>();
+            + crate::mlcc::Series::bundled().iter().map(|s| s.rows.iter().filter(|r| s.land(r).is_some()).count()).sum::<usize>()
+            + film::bundled().iter().map(|s| s.rows.len()).sum::<usize>();
         assert_eq!(parts.len(), rows, "a stored row could not be made");
         assert_eq!(members, rows, "a part number twice");
         for p in parts {
@@ -179,7 +187,7 @@ mod tests {
         assert_eq!(t.nearest(50.0, 100.0, "").map(|m| m.cap_uf), Some(22.0), "the largest of 50 V (the X case)");
         for f in bundled() {
             for m in &f.members {
-                assert!(elcap::is_e6(m.cap_uf) || f.kind == "タンタル" || elcap::Series::named(&f.series).is_some_and(|s| s.bundle.iter().any(|b| b.eq_ignore_ascii_case(&m.name))), "{} {}", m.name, m.cap_uf);
+                assert!(elcap::is_e6(m.cap_uf) || matches!(f.kind, "タンタル" | "フィルム") || elcap::Series::named(&f.series).is_some_and(|s| s.bundle.iter().any(|b| b.eq_ignore_ascii_case(&m.name))), "{} {}", m.name, m.cap_uf);
             }
         }
     }

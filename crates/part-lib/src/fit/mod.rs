@@ -233,7 +233,7 @@ impl Spec {
             .into_iter()
             .map(|s| {
                 let part = s.get("part").and_then(|p| p.as_str()).unwrap_or("?").to_string();
-                serde_json::from_value(s).map_err(|e| format!("{} ({part}): {e} (kind は diode / bjt / mos / darlington / photodiode / optocoupler / opamp / comparator / audioamp / regulator / shunt / reference / setldo / buck / buckvm / gated / chargepump / hbridge / triac / ntc / crystal / tvs / zener / relay / bead / cmchoke / rs485 / can / mux。形は crates/part-lib/fits/ の例を見てください)", path.display()))
+                serde_json::from_value(s).map_err(|e| format!("{} ({part}): {e} (kind は diode / bjt / mos / darlington / photodiode / optocoupler / photodarlington / photorelay / optodriver / opamp / comparator / audioamp / regulator / shunt / reference / setldo / buck / buckvm / gated / chargepump / hbridge / triac / ntc / crystal / tvs / zener / relay / bead / cmchoke / rs485 / can / mux。形は crates/part-lib/fits/ の例を見てください)", path.display()))
             })
             .collect()
     }

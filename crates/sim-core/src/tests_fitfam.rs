@@ -254,11 +254,11 @@ fn miswired(p: &PartDef, passive: bool) -> Vec<String> {
         }
         match dc_op(&c) {
             // nothing drives more than the source through its two resistors, or gives a current of its own (a soft-kneed zener's
-            // breakdown exponential is not quite nothing at 0 V: 4 uA for the 1N4730A)
+            // breakdown exponential is not quite nothing at 0 V: 4 uA for the 1N4730A, 6.4 uA for the 1N4729A)
             Ok(r) => {
                 let i = r.element("V1").unwrap().current.abs();
                 // (a regulator without an input: its reference's or ADJ's tens of microamps)
-                let own = if p.category == "レギュレータ" { 1e-4 } else { 5e-6 };
+                let own = if p.category == "レギュレータ" { 1e-4 } else { 7e-6 };
                 if passive && !(i <= 1.01 * volts.abs() / 10.0 + own) {
                     wrong.push(format!("{}: {i} A with pin {} on {volts} V", p.name, pins[k]));
                 }
