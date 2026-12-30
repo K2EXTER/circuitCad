@@ -124,6 +124,24 @@ pub(super) fn fit_crystal(s: &CrystalSpec) -> Result<Out, String> {
     let lm = 1.0 / (w * w * c1);
     let name = &s.common.name;
     let text = format!(".subckt {name} a b\nRm a n1 {}\nLm n1 n2 {}\nCm n2 b {}\nC0 a b {}\n.ends {name}", g(s.esr, 4), g(lm, 6), g(c1, 6), g(s.c0, 4));
+    // a clock crystal's coil and capacitor are gigaohms at its frequency: the solver's own leak at each node (1e-12 S) would move its
+    // resonance by hundreds of ppm. The same branch at a 100 000th of the impedance, seen through a 1:1 voltage and its current / 1e5
+    let text = if s.f < 1e6 {
+        let k = 1e5;
+        format!(
+            ".subckt {name} a b\n* Rm {} ohm, Lm {} H, Cm {} F, at a 100000th of their impedance (the solver's leak at the nodes between them)\nE1 m b a b 1\nVs m n0 DC 0\nRm n0 n1 {}\nLm n1 n2 {}\nCm n2 b {}\nF1 a b Vs {}\nC0 a b {}\n.ends {name}",
+            g(s.esr, 4),
+            g(lm, 6),
+            g(c1, 6),
+            g(s.esr / k, 4),
+            g(lm / k, 8),
+            g(c1 * k, 6),
+            g(1.0 / k, 4),
+            g(s.c0, 4)
+        )
+    } else {
+        text
+    };
     let model_fs = 1.0 / (2.0 * std::f64::consts::PI * (lm * c1).sqrt());
     let mut rows = vec![row("直列共振", "Rm-Lm-Cm".into(), fs / 1e6, model_fs / 1e6, "MHz")];
     if let Some(cl) = s.cl.filter(|c| *c > 0.0) {
@@ -413,7 +431,7 @@ pub(super) fn fit_zener(s: &ZenerSpec) -> Result<Out, String> {
     Ok((text, limits, rows, notes))
 }
 
-/// A relay with one coil and one contact: a changeover (COM, NO, NC) or a make contact (COM, NO).
+/// A relay with one coil that falls back: `poles` changeover (COM, NO, NC) or make contacts (COM, NO).
 #[derive(Clone, Debug, Deserialize)]
 pub struct RelaySpec {
     #[serde(flatten)]
@@ -438,6 +456,12 @@ pub struct RelaySpec {
     /// A make contact only (1 Form A: COM and NO); else a changeover (1 Form C).
     #[serde(default)]
     pub make_only: bool,
+    /// The number of contacts that move together (0 and 1: one).
+    #[serde(default)]
+    pub poles: usize,
+    /// The coil works one way round only (a relay with a magnet, whose data sheet marks + and −).
+    #[serde(default)]
+    pub polar: bool,
 }
 
 /// The contacts' model: closed by the latch's 1 V level, open below.
@@ -464,17 +488,28 @@ pub(super) fn fit_relay(s: &RelaySpec) -> Result<Out, String> {
     };
     let (top, trel) = (s.operate_t.unwrap_or(0.0).max(0.0), s.release_t.unwrap_or(0.0).max(0.0));
     let name = &s.common.name;
-    let pins = if s.make_only { "a b com no" } else { "a b com no nc" };
+    let mut pins = String::from("a b");
+    for k in 1..=s.poles.max(1) {
+        let n = if k == 1 { String::new() } else { k.to_string() };
+        pins += &if s.make_only { format!(" com{n} no{n}") } else { format!(" com{n} no{n} nc{n}") };
+    }
     // the latch sees the coil's current times its resistance: with an inductance that is the voltage across the resistor
     let (coil, sense) = match s.coil_l.filter(|l| *l > 0.0) {
-        Some(l) => (format!("Rc a n {}\nLc n b {}", g(s.coil_r, 5), g(l, 4)), "abs(V(a,n))"),
-        None => (format!("Rc a b {}", g(s.coil_r, 5)), "abs(V(a,b))"),
+        Some(l) => (format!("Rc a n {}\nLc n b {}", g(s.coil_r, 5), g(l, 4)), if s.polar { "V(a,n)" } else { "abs(V(a,n))" }),
+        None => (format!("Rc a b {}", g(s.coil_r, 5)), if s.polar { "V(a,b)" } else { "abs(V(a,b))" }),
     };
     let (op, rel) = (g(s.operate_v, 5), g(s.release_v, 5));
     let delays = format!("{}{}", if top > 0.0 { format!(" tplh={}", g(top, 4)) } else { String::new() }, if trel > 0.0 { format!(" tphl={}", g(trel, 4)) } else { String::new() });
-    let nc = if s.make_only { String::new() } else { "Snc com nc qb 0 SWC\n".into() };
+    let way = if s.polar { "+ on a" } else { "either polarity" };
+    let mut nc = if s.make_only { String::new() } else { "Snc com nc qb 0 SWC\n".to_string() };
+    for k in 2..=s.poles {
+        nc += &format!("Sno{k} com{k} no{k} q 0 SWC\n");
+        if !s.make_only {
+            nc += &format!("Snc{k} com{k} nc{k} qb 0 SWC\n");
+        }
+    }
     let text = format!(
-        ".subckt {name} {pins}\n* the coil (either polarity)\n{coil}\n* operates above {op} V on the coil, releases below {rel} V: a latch with that hysteresis (1 V levels, threshold 0.75)\n\
+        ".subckt {name} {pins}\n* the coil ({way})\n{coil}\n* operates above {op} V on the coil, releases below {rel} V: a latch with that hysteresis (1 V levels, threshold 0.75)\n\
          Bs s 0 V=0.75+({sense}-{op})/{op}\nBr r 0 V=0.75+({rel}-{sense})/{op}\nVh hi 0 1\nYlat srlatch q qb 0 hi 60 0.75 0 0 0{delays} s r hi 0 0\n\
          * the contacts: closed {} ohm, open {} ohm\nSno com no q 0 SWC\n{nc}.model SWC SW(RON={} ROFF={} VT=0.5 VW=0.1)\n.ends {name}",
         g(ron, 4),
@@ -505,6 +540,12 @@ pub(super) fn fit_relay(s: &RelaySpec) -> Result<Out, String> {
         },
         "動作・復帰電圧は表の最大・最小 (保証の値) で、実物はその間のどこかで動きます。".into(),
     ];
+    if s.poles > 1 {
+        limits.push(format!("{} 回路の接点は、いっしょに動きます。", s.poles));
+    }
+    if s.polar {
+        limits.push("コイルには向きがあります (+ と − を逆にすると動きません)。".into());
+    }
     if s.coil_l.is_none_or(|l| l <= 0.0) {
         limits.push("コイルのインダクタンスが無いので、切ったときの逆起電力は出ません。トランジスタで駆動するときの保護のダイオードは、このモデルで要らないように見えても付けます。".into());
     }

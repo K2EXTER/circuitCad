@@ -261,6 +261,8 @@ impl RelayInput {
             release_t: opt("復帰時間", &self.release_t, false)?,
             coil_l: opt("コイルのインダクタンス", &self.coil_l, false)?,
             make_only: self.make_only,
+            poles: 1,
+            polar: false,
         })
     }
 }

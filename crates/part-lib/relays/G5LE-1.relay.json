@@ -1,0 +1,119 @@
+{
+  "maker": "オムロン",
+  "coil": "falls",
+  "checked": "2026-12-30",
+  "poles": 1,
+  "size": "足つき (22.5 × 16.5 mm)",
+  "operate": 0.75,
+  "release": 0.1,
+  "operate_t": 0.01,
+  "release_t": 0.005,
+  "contact_r": 0.1,
+  "contact_max": "250 V AC・125 V DC、10 A",
+  "smallest": "100 mA 5 V DC (目安)",
+  "temp": [
+    -25,
+    85
+  ],
+  "body": [
+    22.5,
+    16.5,
+    19.0
+  ],
+  "datasheet": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5le.pdf",
+  "source": "オムロン G5LE データシート (コイルの表は K100-E1-06)",
+  "series": "G5LE-1",
+  "kind": "パワーリレー (1 回路、10 A)",
+  "default": "G5LE-1-DC5",
+  "contact": "1 回路の切り替え、10 A 120 V AC・8 A 30 V DC",
+  "pins": [
+    [
+      "2",
+      "COIL",
+      "left",
+      "a"
+    ],
+    [
+      "5",
+      "COIL",
+      "left",
+      "b"
+    ],
+    [
+      "1",
+      "COM",
+      "right",
+      "com"
+    ],
+    [
+      "3",
+      "NO",
+      "right",
+      "no"
+    ],
+    [
+      "4",
+      "NC",
+      "right",
+      "nc"
+    ]
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -8.7,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 2.5,
+        "h": 2.5,
+        "drill": 1.3
+      },
+      {
+        "pin": "2",
+        "x": -6.7,
+        "y": -6.0,
+        "shape": "circle",
+        "w": 2.5,
+        "h": 2.5,
+        "drill": 1.3
+      },
+      {
+        "pin": "3",
+        "x": 5.5,
+        "y": -6.0,
+        "shape": "circle",
+        "w": 2.5,
+        "h": 2.5,
+        "drill": 1.3
+      },
+      {
+        "pin": "4",
+        "x": 5.5,
+        "y": 6.0,
+        "shape": "circle",
+        "w": 2.5,
+        "h": 2.5,
+        "drill": 1.3
+      },
+      {
+        "pin": "5",
+        "x": -6.7,
+        "y": 6.0,
+        "shape": "circle",
+        "w": 2.5,
+        "h": 2.5,
+        "drill": 1.3
+      }
+    ],
+    "holes": []
+  },
+  "footprint": "Relay_SPDT_Omron_G5LE-1",
+  "note": "コイルは 2・5 (向きは無い)、COM=1・NO=3・NC=4。",
+  "rows": [
+    ["G5LE-1-DC5", [5, 63, 8.5]],
+    ["G5LE-1-DC12", [12, 360, 20.4]],
+    ["G5LE-1-DC24", [24, 1440, 40.8]]
+  ]
+}

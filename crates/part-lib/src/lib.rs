@@ -1721,6 +1721,8 @@ pub mod tables;
 pub mod film;
 pub mod varistor;
 pub mod crd;
+pub mod crystal;
+pub mod relay;
 pub mod rarray;
 pub mod edlc;
 pub mod sources;

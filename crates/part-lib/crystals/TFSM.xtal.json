@@ -1,0 +1,50 @@
+{
+  "maker": "CTS",
+  "series": "TFSM",
+  "kind": "時計用の水晶振動子 (円筒形、面実装)",
+  "size": "6.2 × 2.1 mm の円筒",
+  "default": "TFSM262P32K7680",
+  "constants": "C1・C0 はデータシートの代表値、R1 は最大値 (40 kΩ) です。",
+  "tolerance": "±20 ppm (25 ℃)。温度で −0.034 ppm/℃² (25 ℃ が頂点)",
+  "temp": "−10〜+60 ℃",
+  "drive": "1.0 µW (最大)",
+  "note": "時計 IC やマイコンの RTC の発振に使います。缶をのせる大きなパッドは、どこにもつながない固定用です。",
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": 3.875,
+        "y": 1.27,
+        "shape": "rect",
+        "w": 2.5,
+        "h": 1.0
+      },
+      {
+        "pin": "2",
+        "x": 3.875,
+        "y": -1.27,
+        "shape": "rect",
+        "w": 2.5,
+        "h": 1.0
+      },
+      {
+        "pin": "",
+        "x": -2.125,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 6.0,
+        "h": 2.5
+      }
+    ],
+    "holes": []
+  },
+  "footprint": "Crystal_SMD_CTS_TFSM",
+  "height": 2.2,
+  "datasheet": "https://docs.rs-online.com/dab3/0900766b81674849.pdf",
+  "source": "CTS TFSM データシート (008-0566-0 Rev. C)",
+  "checked": "2026-12-30",
+  "rows": [
+    ["TFSM262P32K7680", "32.768kHz", [0.032768, 40000, 3.0, 1.0, 12.5]]
+  ]
+}

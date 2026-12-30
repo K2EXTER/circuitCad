@@ -1,0 +1,113 @@
+{
+  "maker": "Panasonic",
+  "size": "足つき DIP-10 (14 × 9 mm)",
+  "poles": 2,
+  "polar": true,
+  "operate": 0.75,
+  "operate_t": 0.003,
+  "release_t": 0.003,
+  "contact_r": 0.05,
+  "contact": "2 回路の切り替え、1 A 30 V DC・0.5 A 125 V AC",
+  "contact_max": "110 V DC・125 V AC、1 A",
+  "smallest": "10 µA 10 mV DC (目安)",
+  "temp": [
+    -40,
+    70
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 10,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 1.0
+  },
+  "footprint": "Relay_TQ2_THT",
+  "body": [
+    9.0,
+    14.0,
+    5.0
+  ],
+  "datasheet": "https://assets.rs-online.com/v1698859793/Datasheets/b1e2e8f98503850506abda7e66dd6670.pdf",
+  "source": "Panasonic (旧 NAIS) TQ RELAYS データシート",
+  "checked": "2026-12-30",
+  "series": "TQ2",
+  "kind": "信号用リレー (2 回路)",
+  "default": "TQ2-5V",
+  "coil": "falls",
+  "release": 0.1,
+  "pins": [
+    [
+      "1",
+      "COIL+",
+      "left",
+      "a"
+    ],
+    [
+      "10",
+      "COIL-",
+      "left",
+      "b"
+    ],
+    [
+      "5",
+      "NC",
+      "left",
+      ""
+    ],
+    [
+      "6",
+      "NC",
+      "left",
+      ""
+    ],
+    [
+      "3",
+      "COM1",
+      "right",
+      "com"
+    ],
+    [
+      "4",
+      "NO1",
+      "right",
+      "no"
+    ],
+    [
+      "2",
+      "NC1",
+      "right",
+      "nc"
+    ],
+    [
+      "8",
+      "COM2",
+      "right",
+      "com2"
+    ],
+    [
+      "7",
+      "NO2",
+      "right",
+      "no2"
+    ],
+    [
+      "9",
+      "NC2",
+      "right",
+      "nc2"
+    ]
+  ],
+  "note": "コイルは 1 が +、10 が − (向きがある)。1 回路目は COM=3・NC=2・NO=4、2 回路目は COM=8・NC=9・NO=7。",
+  "rows": [
+    ["TQ2-3V", [3, 64.3, 4.5]],
+    ["TQ2-4.5V", [4.5, 144.6, 6.7]],
+    ["TQ2-5V", [5, 178, 7.5]],
+    ["TQ2-6V", [6, 257, 9]],
+    ["TQ2-9V", [9, 579, 13.5]],
+    ["TQ2-12V", [12, 1028, 18]],
+    ["TQ2-24V", [24, 2880, 36]],
+    ["TQ2-48V", [48, 7680, 57.6]]
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "maker": "オムロン",
+  "coil": "falls",
+  "checked": "2026-12-30",
+  "poles": 2,
+  "size": "足つき DIP-16 の並び (20.5 × 10.1 mm)",
+  "operate": 0.75,
+  "release": 0.05,
+  "operate_t": 0.007,
+  "release_t": 0.003,
+  "smallest": "10 µA 10 mV DC (目安)",
+  "pins": [
+    [
+      "1",
+      "COIL",
+      "left",
+      "a"
+    ],
+    [
+      "16",
+      "COIL",
+      "left",
+      "b"
+    ],
+    [
+      "4",
+      "COM1",
+      "right",
+      "com"
+    ],
+    [
+      "8",
+      "NO1",
+      "right",
+      "no"
+    ],
+    [
+      "6",
+      "NC1",
+      "right",
+      "nc"
+    ],
+    [
+      "13",
+      "COM2",
+      "right",
+      "com2"
+    ],
+    [
+      "9",
+      "NO2",
+      "right",
+      "no2"
+    ],
+    [
+      "11",
+      "NC2",
+      "right",
+      "nc2"
+    ]
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -8.89,
+        "y": -3.81,
+        "shape": "rect",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0
+      },
+      {
+        "pin": "4",
+        "x": -1.27,
+        "y": -3.81,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0
+      },
+      {
+        "pin": "6",
+        "x": 3.81,
+        "y": -3.81,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0
+      },
+      {
+        "pin": "8",
+        "x": 8.89,
+        "y": -3.81,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0
+      },
+      {
+        "pin": "9",
+        "x": 8.89,
+        "y": 3.81,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0
+      },
+      {
+        "pin": "11",
+        "x": 3.81,
+        "y": 3.81,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0
+      },
+      {
+        "pin": "13",
+        "x": -1.27,
+        "y": 3.81,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0
+      },
+      {
+        "pin": "16",
+        "x": -8.89,
+        "y": 3.81,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0
+      }
+    ],
+    "holes": []
+  },
+  "footprint": "Relay_DPDT_Omron_G5V-2",
+  "body": [
+    20.5,
+    10.1,
+    11.5
+  ],
+  "note": "コイルは 1・16 (向きは無い)。1 回路目は COM=4・NC=6・NO=8、2 回路目は COM=13・NC=11・NO=9。",
+  "datasheet": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5v_2.pdf",
+  "source": "オムロン G5V-2 データシート (K046-E1-06)",
+  "series": "G5V-2-H1",
+  "kind": "信号用リレー (2 回路、高感度)",
+  "default": "G5V-2-H1-DC5",
+  "contact_r": 0.1,
+  "contact": "2 回路の切り替え、1 A 24 V DC・0.5 A 125 V AC",
+  "contact_max": "125 V DC・125 V AC、1 A",
+  "temp": [
+    -25,
+    70
+  ],
+  "rows": [
+    ["G5V-2-H1-DC5", [5, 166.7, 9.0]],
+    ["G5V-2-H1-DC12", [12, 960, 21.6]],
+    ["G5V-2-H1-DC24", [24, 2880, 43.2]],
+    ["G5V-2-H1-DC48", [48, 7680, 72.0]]
+  ]
+}

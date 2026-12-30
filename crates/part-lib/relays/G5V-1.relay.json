@@ -1,0 +1,137 @@
+{
+  "maker": "オムロン",
+  "coil": "falls",
+  "checked": "2026-12-30",
+  "series": "G5V-1",
+  "kind": "信号用リレー (1 回路)",
+  "size": "足つき (12.5 × 7.5 mm)",
+  "default": "G5V-1-DC5",
+  "poles": 1,
+  "operate": 0.8,
+  "release": 0.1,
+  "operate_t": 0.005,
+  "release_t": 0.005,
+  "contact_r": 0.1,
+  "contact": "1 回路の切り替え、1 A 24 V DC・0.5 A 125 V AC",
+  "contact_max": "60 V DC・125 V AC、1 A",
+  "smallest": "1 mA 5 V DC (目安)",
+  "temp": [
+    -40,
+    70
+  ],
+  "pins": [
+    [
+      "2",
+      "COIL",
+      "left",
+      "a"
+    ],
+    [
+      "9",
+      "COIL",
+      "left",
+      "b"
+    ],
+    [
+      "5",
+      "COM",
+      "right",
+      "com"
+    ],
+    [
+      "6",
+      "COM",
+      "right",
+      "com'"
+    ],
+    [
+      "10",
+      "NO",
+      "right",
+      "no"
+    ],
+    [
+      "1",
+      "NC",
+      "right",
+      "nc"
+    ]
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -5.08,
+        "y": -2.54,
+        "shape": "rect",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "2",
+        "x": -2.54,
+        "y": -2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "5",
+        "x": 5.08,
+        "y": -2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "6",
+        "x": 5.08,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "9",
+        "x": -2.54,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      },
+      {
+        "pin": "10",
+        "x": -5.08,
+        "y": 2.54,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 1.0
+      }
+    ],
+    "holes": []
+  },
+  "footprint": "Relay_SPDT_Omron_G5V-1",
+  "body": [
+    12.5,
+    7.5,
+    10.0
+  ],
+  "note": "コイルは 2・9 (向きは無い)、COM=5 と 6 (中でつながっている)、NC=1、NO=10。",
+  "datasheet": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g5v_1.pdf",
+  "source": "オムロン G5V-1 データシート",
+  "rows": [
+    ["G5V-1-DC3", [3, 60, 6]],
+    ["G5V-1-DC5", [5, 167, 10]],
+    ["G5V-1-DC6", [6, 240, 12]],
+    ["G5V-1-DC9", [9, 540, 18]],
+    ["G5V-1-DC12", [12, 960, 24]],
+    ["G5V-1-DC24", [24, 3840, 48]]
+  ]
+}

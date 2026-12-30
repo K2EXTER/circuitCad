@@ -244,6 +244,104 @@ fn the_tq2_l2_5v_latches_on_a_pulse_and_stays() {
     assert!(at("set2", 4.5e-3) > 0.99 && at("rst2", 4.5e-3) < 1e-3, "the second contact moves with the first");
 }
 
+/// The relays made from the coil tables (`part_lib::relay`), each at its rated voltage: the table's current; the contacts moved at
+/// the must-operate voltage and back (or, for a latching one, still there) below the must-release one, on every pole.
+#[test]
+fn table_relays_move_their_contacts_at_the_tables_voltages() {
+    use part_lib::relay::Coil;
+    let jobs: Vec<_> = part_lib::relay::bundled().iter().flat_map(|s| s.rows.iter().map(move |r| (s, r))).collect();
+    par_map(&jobs, |&(s, (name, [volts, ohms, _]))| {
+        let def = part_lib::relay::bundled_parts().iter().find(|p| &p.name == name).unwrap();
+        // the pin of a port, and each pole's contacts
+        let pin = |port: &str| s.pins.iter().find(|p| p.3 == port).map(|p| p.0.as_str());
+        let falls = s.coil == Coil::Falls;
+        let circuit = |coil: Waveform, reset: Waveform| {
+            let mut c = Circuit::new();
+            for (net, w) in [("p", coil), ("r", reset)] {
+                let n = c.node(net);
+                c.add(Element::VSource { name: format!("V{net}"), p: n, n: 0, wave: w, ac: None });
+            }
+            vs(&mut c, "Vcom", "com", "0", 1.0);
+            let nets: Vec<(&str, String)> = s
+                .pins
+                .iter()
+                .map(|(number, _, _, port)| {
+                    let net = match port.trim_end_matches('\'') {
+                        "a" | "cp" | "setp" => "p".into(),
+                        "b" | "cn" | "setn" | "rstn" => "0".into(),
+                        "rstp" => "r".into(),
+                        x if x.starts_with("com") => "com".into(),
+                        x => x.to_string(),
+                    };
+                    (number.as_str(), net)
+                })
+                .collect();
+            let nets: Vec<(&str, &str)> = nets.iter().map(|(p, n)| (*p, n.as_str())).collect();
+            place(&mut c, def, "K1", &nets);
+            for x in s.pins.iter().filter(|p| ["no", "nc", "set", "rst"].iter().any(|k| p.3.starts_with(k)) && !p.3.starts_with("setp") && !p.3.starts_with("setn") && !p.3.starts_with("rstp") && !p.3.starts_with("rstn")) {
+                res(&mut c, &format!("R{}", x.3), &x.3, "0", 1e3);
+            }
+            c
+        };
+        let on = circuit(Waveform::Dc(*volts), Waveform::Dc(0.0));
+        let r = dc_op(&on).unwrap();
+        let ma = r.element("Vp").unwrap().current.abs();
+        assert!((ma * ohms / volts - 1.0).abs() < 0.005, "{name}: {ma} A in the coil");
+        // up past the operate voltage at 1 ms, below the release voltage from 41 ms (a latching one is reset at 61 ms)
+        let step = |from: f64, to: f64, td: f64, pw: f64| Waveform::Pulse { v1: from, v2: to, td, tr: 1e-5, tf: 1e-5, pw, per: 1.0 };
+        let (up, down) = (1.02 * s.operate * volts, 0.9 * s.release * volts);
+        let (coil, reset) = match s.coil {
+            Coil::Falls => (step(down, up, 1e-3, 40e-3), Waveform::Dc(0.0)),
+            Coil::TwoLatching => (step(0.0, up, 1e-3, 40e-3), step(0.0, up, 61e-3, 20e-3)),
+            Coil::OneLatching => (Waveform::Pwl(vec![(0.0, 0.0), (1e-3, 0.0), (1.01e-3, up), (41e-3, up), (41.01e-3, 0.0), (61e-3, 0.0), (61.01e-3, -up), (81e-3, -up), (81.01e-3, 0.0)]), Waveform::Dc(0.0)),
+        };
+        let t = transient(&circuit(coil, reset), &TranSettings { tstop: 90e-3, tstep: 2e-4, uic: false }).unwrap();
+        let at = |net: &str, when: f64| t.signal(&format!("V({net})")).unwrap().values[t.time.iter().position(|x| *x >= when).unwrap()];
+        for k in 1..=s.poles {
+            let n = if k == 1 && falls { String::new() } else { k.to_string() };
+            let (made, broken) = if falls { (format!("no{n}"), format!("nc{n}")) } else { (format!("set{n}"), format!("rst{n}")) };
+            assert!(pin(&made).is_some(), "{name}: {made}");
+            // before, just before the operate time is over, after it, after the coil is let go, at the end
+            for (when, want) in [(0.5e-3, false), (1e-3 + 0.8 * s.operate_t, false), (1e-3 + 1.2 * s.operate_t, true), (41e-3 + 1.2 * s.release_t, !falls), (85e-3, false)] {
+                assert_eq!(at(&made, when) > 0.99, want, "{name}: {made} at {} ms: {} V", when * 1e3, at(&made, when));
+                if pin(&broken).is_some() {
+                    assert_eq!(at(&broken, when) > 0.99, !want, "{name}: {broken} at {} ms", when * 1e3);
+                }
+            }
+        }
+    });
+}
+
+/// The crystals and ceramic resonators made from the tables (`part_lib::crystal`): at its nominal frequency a crystal is the
+/// inductance its load capacitance needs; at its series resonance a resonator is its R1, with its two capacitors to the middle lead.
+#[test]
+fn table_crystals_resonate_at_their_frequencies() {
+    for s in part_lib::crystal::bundled() {
+        for (name, _, [mhz, r1, _, _, cl]) in &s.rows {
+            let def = part_lib::crystal::bundled_parts().iter().find(|p| &p.name == name).unwrap();
+            let f = mhz * 1e6;
+            let mut c = Circuit::new();
+            let a = c.node("a");
+            c.add(Element::ISource { name: "I1".into(), from: 0, to: a, wave: Waveform::Dc(0.0), ac: Some((1.0, 0.0)) });
+            res(&mut c, "Rdc", "a", "0", 1e12);
+            if s.resonator {
+                place(&mut c, def, "Y1", &[("1", "a"), ("2", "0"), ("3", "0")]);
+            } else {
+                place(&mut c, def, "Y1", &[("1", "a"), ("2", "0")]);
+            }
+            let r = ac_analysis(&c, &AcSettings { fstart: f, fstop: f, sweep: AcSweep::Decade(1) }).unwrap();
+            let z = r.signal("V(a)").unwrap();
+            let (re, im) = (z.re[0], z.im[0]);
+            if s.resonator {
+                assert!((re.hypot(im) / r1 - 1.0).abs() < 0.03, "{name}: {re} + j{im} Ohm");
+            } else {
+                let want = 1.0 / (2.0 * std::f64::consts::PI * f * cl * 1e-12);
+                assert!((im / want - 1.0).abs() < 0.04, "{name}: {re} + j{im} Ohm for j{want}");
+            }
+        }
+    }
+}
+
 /// Bourns MF-MSMF150/24X (a PTC, resettable): 1 A (below its 1.5 A hold) flows on; 5 A (over its 3 A trip) trips it within a few
 /// seconds, and then only what keeps it near 1 W flows (about 0.2 A at 5 V).
 #[test]

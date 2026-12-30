@@ -111,6 +111,7 @@ CLAUDE.md のクレートの表にあった、ファイルごとの説明。CLAU
 - フィルムコンデンサを表 `films/*.film.json` から作る `film.rs` (WIMA MKS2・MKP-X2・MKP-Y2・KEMET R76)
 - バリスタを表 `varistors/*.var.json` から作る `varistor.rs` (Bourns MOV-10D・MOV-14D)
 - 定電流ダイオードを表 `crds/*.crd.json` から作る `crd.rs` (SEMITEC E シリーズ)
+- リレーを表 `relays/*.relay.json` から作る `relay.rs`、水晶とセラロックを表 `crystals/*.xtal.json` から作る `crystal.rs`
 - 集合抵抗 `rarray.rs` (Bourns 4600X) と電気二重層コンデンサ `edlc.rs` (KEMET FT)
 - 積層セラミック (村田 GRM の E6、DC バイアスつき) を `mlccs/*.mlcc.json` から作る `mlcc.rs`(`ccad mlcc`)
 - 復帰形ヒューズ (PTC。Bel Fuse 0ZC□ の面実装 7 シリーズと村田 PRG18BC・PRG21AR・PRG21BC) を `ptcs/*.ptc.json` から作る `ptc.rs`

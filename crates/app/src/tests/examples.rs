@@ -4784,6 +4784,56 @@ fn write_crd_led_example() {
     std::fs::write(root.join("crd_led.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
 }
 
+/// Generates docs/examples/relay_srd.schjson: a 3.3 V pin turns the coil of an SRD-05VDC-SL-C on through a PN2222A, its contact
+/// moves 12 V from one lamp (an LED with a resistor) to the other. 60 ms of transient:
+/// `cargo test -p app write_relay_srd_example -- --ignored`
+#[test]
+#[ignore]
+fn write_relay_srd_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let lib = |name: &str| -> part_lib::PartDef { part_lib::EXAMPLES.iter().filter_map(|(_, t)| serde_json::from_str::<part_lib::PartDef>(t).ok()).find(|p| p.name == name).unwrap() };
+    let mut s = sch_core::Schematic::default();
+    for (y, value, net) in [(0, "5", "V5"), (16, "PULSE(0 3.3 5m 1u 1u 30m 100m)", "PIN"), (32, "12", "V12")] {
+        let v = s.add(Kind::VSource, (0, y), 0);
+        s.components[v].value = value.into();
+        label(&mut s, v, "+", net);
+        label(&mut s, v, "-", "GND");
+    }
+    let relay = part_lib::relay::bundled_parts().iter().find(|p| p.name == "SRD-05VDC-SL-C").unwrap();
+    let k = s.add_custom(relay.symbol(), &relay.default_value(), &relay.footprint_name(), (50, 8), 0);
+    for (pin, net) in [("2", "V5"), ("5", "COIL"), ("1", "V12"), ("3", "ON"), ("4", "OFF")] {
+        label(&mut s, k, pin, net);
+    }
+    let q = lib("PN2222A");
+    let q1 = s.add_custom(q.symbol(), &q.default_value(), &q.footprint_name(), (30, 24), 0);
+    for (name, net) in [("B", "BASE"), ("C", "COIL"), ("E", "GND")] {
+        let pin = q.pins.iter().find(|p| p.name == name).unwrap().number.clone();
+        label(&mut s, q1, &pin, net);
+    }
+    let d = lib("1N4007");
+    let d1 = s.add_custom(d.symbol(), &d.default_value(), &d.footprint_name(), (30, 0), 0);
+    label(&mut s, d1, "A", "COIL");
+    label(&mut s, d1, "K", "V5");
+    let rb = s.add(Kind::Resistor, (16, 24), 0);
+    s.components[rb].value = "330".into();
+    label(&mut s, rb, "1", "PIN");
+    label(&mut s, rb, "2", "BASE");
+    for (y, from, mid) in [(0, "ON", "LED1"), (20, "OFF", "LED2")] {
+        let r = s.add(Kind::Resistor, (72, y), 0);
+        s.components[r].value = "1k".into();
+        s.components[r].footprint = "R_Axial_10.16".into();
+        label(&mut s, r, "1", from);
+        label(&mut s, r, "2", mid);
+        let l = s.add(Kind::Led, (92, y), 0);
+        label(&mut s, l, "A", mid);
+        label(&mut s, l, "K", "GND");
+    }
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "60m".into(), tran_step: "100u".into(), ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("relay_srd.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
 /// Generates docs/examples/ac_input_protection.schjson: the entry of a device on 100 V AC (141 V peak, 50 Hz): a 1 kV surge on the
 /// top of the wave comes through 10 Ohm of wiring, a MOV-14D271K varistor holds it near 455 V, an X2 capacitor (0.1 uF) lies across
 /// the line with its 1 MOhm discharge resistor, a Y2 capacitor (4700 pF) goes to the earthed case. 20 ms of transient at 5 us:
