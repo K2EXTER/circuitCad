@@ -573,6 +573,27 @@ impl Datasheet {
         (0..self.pages).find_map(|p| figures::darlington_resistors(self.words(p)).map(|(a, b)| (a, b, p)))
     }
 
+    /// The plots of a page found by their frames (`plot_read::page_frames`), for graphs without a "Figure N." caption, each with its
+    /// frame: those with numbers on both axes or a grid of six lines each way (a table or a box of text has neither), the inner one of
+    /// two (a page's border).
+    pub fn page_plots(&self, page: usize) -> Vec<(figures::Figure, Rect)> {
+        let Some((pw, ph)) = self.page_size(page) else { return vec![] };
+        let Ok(img) = self.render(page, 4.0) else { return vec![] };
+        let k = img.width as f32 / pw;
+        let whole = Rect { x0: 0.0, y0: 0.0, x1: pw, y1: ph };
+        let plots: Vec<(figures::Figure, Rect)> = plot_read::page_frames(&img, k, whole)
+            .into_iter()
+            .map(|r| (figures::Figure::of_frame(page, r, self.words(page)), r))
+            .filter(|(f, r)| {
+                axes::read(self.words(page), f.area, f.rect).is_some_and(|a| a.x.axis().problem().is_none() && a.y.axis().problem().is_none())
+                    || (plot_read::frame_lines(&img, k, *r, true).len() >= 6 && plot_read::frame_lines(&img, k, *r, false).len() >= 6)
+            })
+            .collect();
+        let holds = |o: &Rect, r: &Rect| o.x0 <= r.x0 + 2.0 && o.x1 >= r.x1 - 2.0 && o.y0 <= r.y0 + 2.0 && o.y1 >= r.y1 - 2.0;
+        let inner: Vec<bool> = plots.iter().map(|(_, r)| !plots.iter().any(|(_, s)| s != r && holds(r, s))).collect();
+        plots.into_iter().zip(inner).filter(|(_, i)| *i).map(|(p, _)| p).collect()
+    }
+
     /// The axes of a figure's graph read from its tick labels (`axes::read`).
     /// When the tick labels are drawn as lines rather than letters, they are read off the drawn graph by the OCR
     /// (`ocr`, Windows only), and the axis titles turned up the page off the picture turned a quarter.

@@ -2,6 +2,10 @@
 //!
 //!     cargo run -p datasheet --example ds -- text   FILE.pdf PAGE              the words of a page, line by line, with x
 //!     cargo run -p datasheet --example ds -- figures FILE.pdf                  the graph captions, the curve each shows, the side of its graph
+//!     cargo run -p datasheet --example ds -- plots FILE.pdf [PAGE]             the plots found by their frames (no caption needed), with a title
+//!     cargo run -p datasheet --example ds -- read FILE.pdf fig=3 [curve=25] at=V1,.. [rows]   the values of a figure's curves by their
+//!                                               names, [x, y] ready for a readings file; fig=WORDS of the title, or PAGE plot=N of `plots`;
+//!                                               x=LO..HI y=LO..HI [xlog] [ylog]: the frame's edges, where the axes' numbers are not read
 //!     cargo run -p datasheet --example ds -- axes FILE.pdf                     the axes read from the tick labels of each graph the form uses
 //!     cargo run -p datasheet --example ds -- pick FILE.pdf                     the curve each graph's field would take, and the label it was taken by
 //!     cargo run -p datasheet --example ds -- ocr FILE.pdf PAGE                 the words the OCR of Windows reads off the drawn page
@@ -48,20 +52,71 @@ use datasheet::graph::{Axis, Graph, Tick, number_labels};
 use datasheet::plot_read::{frame_lines, grid_ticks, legend, legend_crossings, plot_frame, snap_ticks};
 use datasheet::{Datasheet, Rect};
 
+/// The figure a command names: `fig=N` by its caption's number, `fig=WORDS` by words of its caption or title (all of them; the plots
+/// without a caption too), `PAGE plot=N` the N-th plot of the page (`ds plots`). With the frame when it was found by it.
+fn the_figure(ds: &Datasheet, args: &[String]) -> Result<Option<(datasheet::figures::Figure, Option<Rect>)>, String> {
+    let page = args.get(2).and_then(|p| p.parse::<usize>().ok()).filter(|p| *p >= 1);
+    if let Some(n) = arg(args, "plot") {
+        let p = page.ok_or("plot=N wants the PAGE before it")?;
+        let k = n.parse::<usize>().ok().filter(|k| *k >= 1).ok_or("plot=N (from 1)")?;
+        let all = ds.page_plots(p - 1);
+        let found = all.len();
+        return all.into_iter().nth(k - 1).map(|(f, r)| Some((f, Some(r)))).ok_or_else(|| format!("plot={k}: page {p} has {found} plots (ds plots FILE lists them)"));
+    }
+    let Some(n) = arg(args, "fig") else { return Ok(None) };
+    let figs = ds.figures();
+    if let Some(f) = datasheet::plot_read::figure(&figs, n) {
+        return Ok(Some((f.clone(), None)));
+    }
+    let words: Vec<String> = n.to_lowercase().split_whitespace().map(str::to_string).collect();
+    let is = |t: &str| {
+        let t = t.to_lowercase();
+        !words.is_empty() && words.iter().all(|w| t.contains(w.as_str()))
+    };
+    let mut hits: Vec<(datasheet::figures::Figure, Option<Rect>)> = figs.iter().filter(|f| is(&f.caption)).map(|f| (f.clone(), None)).collect();
+    if hits.is_empty() && n.chars().any(char::is_alphabetic) {
+        let pages = page.map_or(0..ds.page_count(), |p| p - 1..p);
+        hits = pages.flat_map(|p| ds.page_plots(p)).filter(|(f, _)| is(&f.caption)).map(|(f, r)| (f, Some(r))).collect();
+    }
+    match hits.len() {
+        0 => Err(format!("fig={n}: no caption \"Figure {n}.\" and no title with these words (ds figures FILE, ds plots FILE)")),
+        1 => Ok(hits.pop().map(Some).unwrap()),
+        _ => Err(format!("fig={n}: {}: {}", hits.len(), hits.iter().map(|(f, _)| format!("p.{} \"{}\"", f.page + 1, f.caption)).collect::<Vec<_>>().join(", "))),
+    }
+}
+
+/// `at` on a curve given as (x, y) in values, along its points: straight between two on the page, so in the logarithm on a log axis.
+/// Every crossing (a curve that turns back has more than one).
+fn crossings(values: &[(f64, f64)], at: f64, (log_x, log_y): (bool, bool)) -> Vec<f64> {
+    let lx = |v: f64| if log_x { v.ln() } else { v };
+    let ly = |v: f64| if log_y { v.ln() } else { v };
+    let mut out: Vec<f64> = vec![];
+    for w in values.windows(2) {
+        let (a, b, t) = (lx(w[0].0), lx(w[1].0), lx(at));
+        if a == b || (t - a) * (t - b) > 0.0 {
+            continue;
+        }
+        let y = ly(w[0].1) + (ly(w[1].1) - ly(w[0].1)) * (t - a) / (b - a);
+        let y = if log_y { y.exp() } else { y };
+        if !out.iter().any(|o| (o / y - 1.0).abs() < 1e-3) {
+            out.push(y);
+        }
+    }
+    out
+}
+
 /// The page and the box of a command: `fig=N` (the figure whose caption is "Figure N."; the box is its plot's frame with
 /// room for the tick labels, and the frame), else PAGE and `box=`.
 fn locate(ds: &Datasheet, args: &[String]) -> Result<(usize, Option<Rect>, Option<Rect>), String> {
-    let Some(n) = arg(args, "fig") else {
+    let Some((f, given)) = the_figure(ds, args)? else {
         let p = args.get(2).and_then(|p| p.parse::<usize>().ok()).filter(|p| *p >= 1).ok_or("PAGE (from 1), or fig=N")?;
         return Ok((p - 1, rect(arg(args, "box")), None));
     };
-    let figs = ds.figures();
-    let f = datasheet::plot_read::figure(&figs, n)
-        .ok_or_else(|| format!("fig={n}: no caption \"Figure {n}.\" (ds figures FILE lists them)"))?;
+    let n = arg(args, "fig").or(arg(args, "plot")).unwrap_or_default();
     let img = ds.render(f.page, 4.0)?;
     let k = img.width as f32 / ds.page_size(f.page).map_or(1.0, |s| s.0);
     let a = f.area;
-    let frame = plot_frame(&img, k, a);
+    let frame = given.or_else(|| plot_frame(&img, k, a));
     // the frame and its labels: the vertical axis's left of it, the horizontal axis's below
     let b = frame.map_or(a, |r| Rect { x0: (r.x0 - 50.0).max(a.x0), y0: (r.y0 - 8.0).max(a.y0), x1: (r.x1 + 14.0).min(a.x1), y1: (r.y1 + 30.0).min(a.y1) });
     eprintln!("# fig {n}: p.{} box={:.1},{:.1},{:.1},{:.1}{}", f.page + 1, b.x0, b.y0, b.x1, b.y1, frame.map_or(String::new(), |r| format!(" frame={:.1},{:.1},{:.1},{:.1}", r.x0, r.y0, r.x1, r.y1)));
@@ -100,20 +155,21 @@ fn main() -> Result<(), String> {
             // `table`: with the words drawn by glyphs without Unicode, recovered by the OCR (`Datasheet::table_words`)
             let mut w = if args.iter().any(|a| a == "table") { ds.table_words(p) } else { ds.words(p).to_vec() };
             w.sort_by(|a, b| ((a.rect.y0 + a.rect.y1) / 2.0).total_cmp(&((b.rect.y0 + b.rect.y1) / 2.0)).then(a.rect.x0.total_cmp(&b.rect.x0)));
-            let mut last = f32::MIN;
-            let mut line = String::new();
+            // a line: the words within 2.5 points of its first one's height, from left to right (cells set a point higher or lower than
+            // the rest of their row stay in their place)
+            let middle = |x: &datasheet::Word| (x.rect.y0 + x.rect.y1) / 2.0;
+            let mut lines: Vec<Vec<&datasheet::Word>> = vec![];
             for x in &w {
-                let y = (x.rect.y0 + x.rect.y1) / 2.0;
-                if (y - last).abs() > 2.5 {
-                    if !line.is_empty() {
-                        println!("{line}");
-                    }
-                    line = format!("{y:6.1}:");
-                    last = y;
+                match lines.last_mut() {
+                    Some(l) if (middle(x) - middle(l[0])).abs() <= 2.5 => l.push(x),
+                    _ => lines.push(vec![x]),
                 }
-                line += &format!(" [{:.0}]{}", x.rect.x0, x.text);
             }
-            println!("{line}");
+            for l in &mut lines {
+                let y = middle(l[0]);
+                l.sort_by(|a, b| a.rect.x0.total_cmp(&b.rect.x0));
+                println!("{y:6.1}:{}", l.iter().map(|x| format!(" [{:.0}]{}", x.rect.x0, x.text)).collect::<String>());
+            }
         }
         "absmax" => {
             for r in ds.absolute_maximum_of(ds.name_candidates().first().map(String::as_str)) {
@@ -777,8 +833,8 @@ fn main() -> Result<(), String> {
             let img = ds.render(p, 4.0)?;
             let k = img.width as f32 / ds.page_size(p).map_or(1.0, |s| s.0);
             // the axes read off the tick labels place the grid's lines and give the values (noaxes: without them)
-            let figs = ds.figures();
-            let axes = if args.iter().any(|a| a == "noaxes") { None } else { arg(&args, "fig").and_then(|n| datasheet::plot_read::figure(&figs, n)).and_then(|f| ds.figure_axes(f)) };
+            let figs = the_figure(&ds, &args)?;
+            let axes = if args.iter().any(|a| a == "noaxes") { None } else { arg(&args, "fig").or(arg(&args, "plot")).and_then(|_| figs.as_ref()).and_then(|(f, _)| ds.figure_axes(f)) };
             // (`picture`: read off the picture even where the page draws its curves as lines)
             let plot = if args.iter().any(|a| a == "picture") {
                 datasheet::plot_curves::read_plot(&img, k, frame, ds.words(p), axes.as_ref(), datasheet::graph::Colour::Any)
@@ -815,6 +871,75 @@ fn main() -> Result<(), String> {
             if let Some(out) = arg(&args, "overlay") {
                 let paths: Vec<(&[(f32, f32)], [u8; 3])> = plot.curves.iter().enumerate().map(|(n, c)| (c.path.as_slice(), COLOURS[n % 8])).collect();
                 overlay(&img, k, b.unwrap_or(frame), &paths, out)?;
+            }
+        }
+        // plots FILE [PAGE]: the plots found by their frames, with their titles
+        "plots" => {
+            let pages = args.get(2).and_then(|p| p.parse::<usize>().ok()).map_or(0..ds.page_count(), |p| p.max(1) - 1..p);
+            for p in pages {
+                for (n, (f, r)) in ds.page_plots(p).iter().enumerate() {
+                    let axes = if ds.figure_axes(f).is_some() { "" } else { " [axes not read: read with x=LO..HI y=LO..HI]" };
+                    println!("p.{} plot={} {} ({:.0},{:.0},{:.0},{:.0}){axes}", p + 1, n + 1, f.caption, r.x0, r.y0, r.x1, r.y1);
+                }
+            }
+        }
+        // read FILE (fig=N | fig=WORDS | PAGE plot=N) [curve=NAME] at=V1,V2,.. [rows]: the curves' values, ready for a readings file:
+        // the axes from the tick labels put on the grid, the curves named by their labels and arrows
+        "read" => {
+            let Some((f, given)) = the_figure(&ds, &args)? else { return Err("read FILE fig=N | fig=WORDS | PAGE plot=N".into()) };
+            let img = ds.render(f.page, 4.0)?;
+            let k = img.width as f32 / ds.page_size(f.page).map_or(1.0, |s| s.0);
+            let frame = given.or_else(|| plot_frame(&img, k, f.area)).ok_or("no frame of a plot there (ds trace with box=)")?;
+            // x=LO..HI y=LO..HI [xlog] [ylog]: what the frame's edges are, when the numbers at the axes cannot be read
+            let edges = |key: &str, a: f32, b: f32| -> Option<datasheet::axes::ReadAxis> {
+                let (lo, hi) = arg(&args, key)?.split_once("..")?;
+                let (lo, hi) = (lo.parse::<f64>().ok()?, hi.parse::<f64>().ok()?);
+                Some(datasheet::axes::ReadAxis { ticks: vec![(a, format!("{lo}")), (b, format!("{hi}"))], log: args.iter().any(|a| *a == format!("{key}log")), prefix: 1.0 })
+            };
+            let (axes, moved) = match (edges("x", frame.x0, frame.x1), edges("y", frame.y1, frame.y0)) {
+                (Some(x), Some(y)) => (datasheet::axes::ReadAxes { x, y }, 0.0),
+                _ => ds.axes_on_grid(&f, ds.figure_axes(&f).ok_or("the axes' numbers could not be read: give the frame's edges, x=0..1.4 y=0.01..100 ylog")?),
+            };
+            let plot = datasheet::plot_curves::read_plot_lines(&img, k, frame, ds.words(f.page), Some(&axes), datasheet::graph::Colour::Any, &ds.vector_curves(f.page, frame));
+            let ends = |a: &datasheet::axes::ReadAxis| format!("{}..{}{}", a.ticks.first().map_or("?", |t| &t.1), a.ticks.last().map_or("?", |t| &t.1), if a.log { " log" } else { "" });
+            println!("# p.{} \"{}\": x {}, y {} (labels moved onto the grid by {moved:.1} pt)", f.page + 1, f.caption, ends(&axes.x), ends(&axes.y));
+            let rows = args.iter().any(|a| a == "rows");
+            let at: Vec<f64> = arg(&args, "at").unwrap_or_default().split(',').filter_map(|v| v.trim().parse().ok()).collect();
+            let plain = |t: &str| t.to_lowercase().replace([' ', '°', '℃'], "");
+            let want = arg(&args, "curve").map(plain);
+            // "25" is not the 125 °C curve, nor the -25 °C one
+            let named = |name: &str, w: &str| {
+                let name = plain(name);
+                name.match_indices(w).any(|(i, _)| {
+                    let (before, after) = (name[..i].chars().last(), name[i + w.len()..].chars().next());
+                    let digit = |c: Option<char>| c.is_some_and(|c| c.is_ascii_digit());
+                    !(w.starts_with(|c: char| c.is_ascii_digit()) && (digit(before) || matches!(before, Some('-' | '−' | '.')))) && !(w.ends_with(|c: char| c.is_ascii_digit()) && digit(after))
+                })
+            };
+            let mut shown = 0;
+            for (n, c) in plot.curves.iter().enumerate() {
+                let name = c.name.clone().unwrap_or_default();
+                if want.as_ref().is_some_and(|w| !named(&name, w) && n.to_string() != *w) {
+                    continue;
+                }
+                if c.values.is_empty() {
+                    continue;
+                }
+                shown += 1;
+                let values: Vec<(f64, f64)> = if rows { c.values.iter().map(|v| (v.1, v.0)).collect() } else { c.values.clone() };
+                let logs = if rows { (axes.y.log, axes.x.log) } else { (axes.x.log, axes.y.log) };
+                let at: Vec<f64> = if at.is_empty() { values.iter().step_by((values.len() / 12).max(1)).map(|v| v.0).collect() } else { at.clone() };
+                let points: Vec<String> = at
+                    .iter()
+                    .filter_map(|&v| match crossings(&values, v, logs).as_slice() {
+                        [] => None,
+                        ys => Some(ys.iter().map(|y| if rows { format!("[{:.4e}, {v}]", y) } else { format!("[{v}, {:.4e}]", y) }).collect::<Vec<_>>().join(" | ")),
+                    })
+                    .collect();
+                println!("{n} \"{name}\"{} {}", if c.dashed { " dashed" } else { "" }, points.join(", "));
+            }
+            if shown == 0 {
+                return Err(format!("no such curve; the plot has: {}", plot.curves.iter().enumerate().map(|(n, c)| format!("{n} \"{}\"", c.name.clone().unwrap_or_default())).collect::<Vec<_>>().join(", ")));
             }
         }
         // dashes FILE (PAGE box= | fig=N) [stroke=PT] [overlay=OUT.png]: the dashed and dotted curves found as rows of

@@ -46,8 +46,95 @@ fn longest_run(img: &PageImage, at: i64, from: i64, to: i64, across: bool) -> (i
 /// The frame of the plot inside `area` (page points): straight black lines across 40 % of the area or more, grouped by
 /// where they start and end (within 4 points); a group whose top and bottom lines are joined by black lines down both
 /// ends (over 80 % of the height) is a frame, and the largest frame is the plot's. A page's rule (no sides) is not one.
-/// None without such a frame 30 points high or more.
+/// None without such a frame 30 points high or more. A line of the graph above or below that ends at the same places (the bottom
+/// of its frame, inside `area`) is passed over: the frame is the highest between two of the lines that has its sides.
 pub fn plot_frame(img: &PageImage, px_per_pt: f32, area: Rect) -> Option<Rect> {
+    let size = |r: &Rect| (r.x1 - r.x0) * (r.y1 - r.y0);
+    area_frames(img, px_per_pt, area).into_iter().max_by(|a, b| size(a).total_cmp(&size(b)))
+}
+
+/// Every frame of a page (page points) as wide as an eighth of it or more, from top to bottom and left to right: plots, tables and
+/// boxes, also one inside another. Of graphs one below the other each its own, though their lines end at the same places: a frame
+/// goes as far as the lines down its two ends.
+pub fn page_frames(img: &PageImage, px_per_pt: f32, page: Rect) -> Vec<Rect> {
+    let k = px_per_pt;
+    let (w, h) = (((page.x1 * k) as i64).min(img.width as i64 - 1), ((page.y1 * k) as i64).min(img.height as i64 - 1));
+    let near = |a: i64, b: i64| (a - b).abs() as f32 <= 4.0 * k;
+    // every run of a row, not the longest only: graphs side by side
+    let mut lines: Vec<(i64, i64, i64)> = vec![];
+    for y in 0..=h {
+        for (a, b) in runs(img, y, 0, w, true) {
+            if (b - a) as f32 >= 0.125 * w as f32 && !lines.iter().rev().take(40).any(|l| (l.0 - y).abs() <= 1 && near(l.1, a) && near(l.2, b)) {
+                lines.push((y, a, b));
+            }
+        }
+    }
+    let mut ends: Vec<(i64, i64)> = vec![];
+    for l in &lines {
+        if !ends.iter().any(|e| near(e.0, l.1) && near(e.1, l.2)) {
+            ends.push((l.1, l.2));
+        }
+    }
+    let mut out: Vec<Rect> = vec![];
+    for (a, b) in ends {
+        let ys: Vec<i64> = lines.iter().filter(|l| near(l.1, a) && near(l.2, b)).map(|l| l.0).collect();
+        let down = |x: i64| -> Vec<(i64, i64)> {
+            let mut all: Vec<(i64, i64)> = (-2..=2).flat_map(|d| runs(img, x + d, 0, h, false)).filter(|r| (r.1 - r.0) as f32 >= 30.0 * k).collect();
+            all.sort();
+            all
+        };
+        let (left, right) = (down(a), down(b));
+        for l in &left {
+            for r in &right {
+                let (t, u) = (l.0.max(r.0), l.1.min(r.1));
+                // the lines of the group at the top and at the bottom of the two sides
+                let at = |y: i64| ys.iter().copied().filter(|v| (v - y).abs() as f32 <= 2.0 * k).min_by_key(|v| (v - y).abs());
+                // one of the two may be broken by labels set over it (WIMA's impedance figures), if both sides end there together
+                let together = |p: i64, q: i64| (p - q).abs() <= 3;
+                let (t, u) = match (at(t), at(u)) {
+                    (Some(t), Some(u)) => (t, u),
+                    (Some(t), None) if together(l.1, r.1) => (t, u),
+                    (None, Some(u)) if together(l.0, r.0) => (t, u),
+                    _ => continue,
+                };
+                if ((u - t) as f32) < 30.0 * k {
+                    continue;
+                }
+                let f = Rect { x0: a as f32 / k, y0: t as f32 / k, x1: b as f32 / k, y1: u as f32 / k };
+                if !out.iter().any(|o| (o.x0 - f.x0).abs() < 4.0 && (o.x1 - f.x1).abs() < 4.0 && (o.y0 - f.y0).abs() < 4.0 && (o.y1 - f.y1).abs() < 4.0) {
+                    out.push(f);
+                }
+            }
+        }
+    }
+    out.sort_by(|a, b| if (a.y0 - b.y0).abs() < 20.0 { a.x0.total_cmp(&b.x0) } else { a.y0.total_cmp(&b.y0) });
+    out
+}
+
+/// The runs of [`black`] pixels along a row (`across`) or a column, as [`longest_run`] takes them.
+fn runs(img: &PageImage, at: i64, from: i64, to: i64, across: bool) -> Vec<(i64, i64)> {
+    let mut out = vec![];
+    let (mut start, mut last) = (None::<i64>, i64::MIN / 2);
+    for a in from..=to {
+        let (x, y) = if across { (a, at) } else { (at, a) };
+        if black(img, x, y) {
+            if a - last > 3 {
+                if let Some(s) = start {
+                    out.push((s, last));
+                }
+                start = Some(a);
+            }
+            last = a;
+        }
+    }
+    if let Some(s) = start {
+        out.push((s, last));
+    }
+    out
+}
+
+/// The frames inside `area` whose lines run over 40 % of its width or more.
+fn area_frames(img: &PageImage, px_per_pt: f32, area: Rect) -> Vec<Rect> {
     let k = px_per_pt;
     let (x0, x1) = (((area.x0 * k) as i64).max(0), ((area.x1 * k) as i64).min(img.width as i64 - 1));
     let (y0, y1) = (((area.y0 * k) as i64).max(0), ((area.y1 * k) as i64).min(img.height as i64 - 1));
@@ -58,19 +145,20 @@ pub fn plot_frame(img: &PageImage, px_per_pt: f32, area: Rect) -> Option<Rect> {
         let r = longest_run(img, x + d, top, bottom, false);
         (r.1 - r.0) as f32 >= 0.8 * (bottom - top) as f32
     });
-    let mut best: Option<(i64, Rect)> = None;
+    let mut out: Vec<Rect> = vec![];
     for (_, r) in &rows {
         let ys: Vec<i64> = rows.iter().filter(|(_, s)| near(s.0, r.0) && near(s.1, r.1)).map(|(y, _)| *y).collect();
-        let (top, bottom) = (ys[0], ys[ys.len() - 1]);
-        if ((bottom - top) as f32) < 30.0 * k || !side(r.0, top, bottom) || !side(r.1, top, bottom) {
-            continue;
-        }
-        let size = (r.1 - r.0) * (bottom - top);
-        if best.as_ref().is_none_or(|b| size > b.0) {
-            best = Some((size, Rect { x0: r.0 as f32 / k, y0: top as f32 / k, x1: r.1 as f32 / k, y1: bottom as f32 / k }));
+        // the lines, each once (a line is several rows of the picture thick)
+        let tops: Vec<i64> = ys.iter().enumerate().filter(|(i, y)| *i == 0 || *y - ys[i - 1] > 2).map(|(_, y)| *y).collect();
+        let bottoms: Vec<i64> = ys.iter().enumerate().filter(|(i, y)| *i + 1 == ys.len() || ys[i + 1] - *y > 2).map(|(_, y)| *y).collect();
+        // from the outermost pair inwards, a few lines at each end
+        let mut pairs: Vec<(i64, i64)> = tops.iter().take(6).flat_map(|t| bottoms.iter().rev().take(6).map(move |b| (*t, *b))).filter(|(t, b)| (b - t) as f32 >= 30.0 * k).collect();
+        pairs.sort_by_key(|(t, b)| t - b);
+        if let Some((top, bottom)) = pairs.into_iter().find(|&(t, b)| side(r.0, t, b) && side(r.1, t, b)) {
+            out.push(Rect { x0: r.0 as f32 / k, y0: top as f32 / k, x1: r.1 as f32 / k, y1: bottom as f32 / k });
         }
     }
-    best.map(|b| b.1)
+    out
 }
 
 /// The figure captioned "Figure N." (or "Fig. N"): `n` as printed ("33", "5a").
@@ -464,6 +552,27 @@ mod tests {
                 img.rgba[i..i + 3].copy_from_slice(&c);
             }
         }
+    }
+
+    /// Two graphs one below the other whose lines end at the same places: the area of the lower one takes in the bottom line of the
+    /// upper one, and the frame is still the lower one's; the page has both, though labels break the lower one's bottom line.
+    #[test]
+    fn a_graph_under_another_of_the_same_width_has_its_own_frame() {
+        let mut img = paper(400, 260);
+        for (top, bottom) in [(20, 100), (140, 220)] {
+            for x in (100..=250).step_by(30) {
+                paint(&mut img, x, top, x, bottom, [0, 0, 0]);
+            }
+            for y in (top..=bottom).step_by(20) {
+                paint(&mut img, 100, y, 250, y, [0, 0, 0]);
+            }
+        }
+        let f = plot_frame(&img, 1.0, Rect { x0: 60.0, y0: 95.0, x1: 300.0, y1: 240.0 }).unwrap();
+        assert!((f.y0 - 140.0).abs() < 1.0 && (f.y1 - 220.0).abs() < 1.0, "{f:?}");
+        paint(&mut img, 130, 220, 200, 220, [255, 255, 255]);
+        let all = page_frames(&img, 1.0, Rect { x0: 0.0, y0: 0.0, x1: 400.0, y1: 260.0 });
+        assert_eq!(all.len(), 2, "{all:?}");
+        assert!((all[1].y1 - 220.0).abs() < 1.0 && (all[0].y1 - 100.0).abs() < 1.0, "{all:?}");
     }
 
     #[test]

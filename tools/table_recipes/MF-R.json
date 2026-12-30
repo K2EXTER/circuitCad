@@ -1,0 +1,63 @@
+{
+  "out": "crates/part-lib/ptcs/MF-R.ptc.json",
+  "pdf": "mf-r.pdf",
+  "page": "1",
+  "row": "MF-R{k} {vmax} {imax} {hold} {trip} {r0} {r0x} {r1} {itest} {ttest} {pd}",
+  "join": [
+    {
+      "page": "3",
+      "row": "{w} {b} {pitch} {_} {_} {thick} {dia} MF-R{k} {style:1} {_}",
+      "on": [
+        "k"
+      ]
+    },
+    {
+      "page": "4",
+      "row": "MF-R{k} {m40} / {_} {m20} / {_} {z} / {_} {h23} / {_} {h40} / {_} {h50} / {_} {h60} / {_} {h70} / {_} {h85} / {_}",
+      "on": [
+        "k"
+      ]
+    }
+  ],
+  "check": [
+    "near(trip, 2 * hold, 1)",
+    "r0 < r0x <= r1 * 1.001",
+    "h23 == hold",
+    "m40 >= m20 >= z >= h23 >= h40 >= h50 >= h60 >= h70 >= h85",
+    "itest > trip"
+  ],
+  "all": [
+    "count == 26"
+  ],
+  "item": {
+    "part": "MF-R{k!s}",
+    "hold": "=hold",
+    "trip": "=trip",
+    "vmax": "=vmax",
+    "imax": "=imax",
+    "pd": "=pd",
+    "test": [
+      "=itest",
+      "=ttest"
+    ],
+    "rmin": "=r0",
+    "rmax": "=r1",
+    "height": "=b",
+    "hot": [
+      [
+        "=60",
+        "=h60"
+      ],
+      [
+        "=85",
+        "=h85"
+      ]
+    ],
+    "lead": [
+      "=w",
+      "=thick",
+      "=pitch",
+      "=dia"
+    ]
+  }
+}

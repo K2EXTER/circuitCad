@@ -393,11 +393,16 @@ gspice` にあるときだけ実行され、無ければ何もせず通る)。�
 ## 当てはめ済みの面実装の売れ筋 (`fitfam.rs`、2026-12-22)
 
 足す手順 (2026-12-23 に道具にした):
+0. データシートを落とす: `python tools/getds.py look URL …` (先頭の 4 バイトだけ聞いて、PDF かどうかと大きさを出す。保存しない) → 使う人に名前・サイト・大きさを見せて OK をもらう → `getds.py get`。見ていない URL は `get` できない。出どころは `microohm-meter/sources.tsv` に残る。TDK と太陽誘電は断る (人がブラウザで保存する)。
 1. 表を見る: `python tools/fam.py rows FILE.pdf PAGE` (表の行と、何語目が何か)・`text`・`page` (絵)。表から `fam.json` を作るのはレシピ `tools/fam_recipes/*.json` と `fam.py make` (行の形 `MM3Z{c}T1G {mk} {lo} {nom} …`、`=izt / 1000` の式、`{nom} V` の文字。見本は mm3z.json。表が横並びなら `each` に型番を書く、s3.json)。
-2. 図を読む: `ds trace FILE.pdf fig=N xgrid=auto ygrid=auto [xlog] [ylog] strokes [rows] at=…`。`auto` は印刷された数字を格子の線に動かす (字のずれた図・桁の途中で終わる軸・桁の幅が揃わない描き直しの図)。`strokes` は格子・矢印・囲みを除いた曲線だけを出す (`all` で全部)。手元の 147 の図のうち 102 で軸と曲線がそのまま取れた。
+2. 図を読む: まず `ds read FILE.pdf fig=N curve=25 at=V1,V2,… [rows]` (曲線をラベルと矢印の名前で選び、`[x, y]` をそのまま写せる形で出す)。見出しに番号が無ければ `ds plots FILE.pdf` で図を並べ、`fig="見出しの言葉"` か `PAGE plot=N` で選ぶ。軸の数字が読めない図は、枠の端の値を `x=1e5..1e8 y=0.001..10 xlog ylog` で渡す。出た曲線は `ds curves … fig=N overlay=OUT.png` の絵で 1 度確かめる (WIMA MKP-X2 のように、斜めの字の白い囲みが線を切っている図では、囲みの端を曲線と取り違える)。そういう図や透かしの重なる図は `ds trace`: `ds trace FILE.pdf fig=N xgrid=auto ygrid=auto [xlog] [ylog] strokes [rows] at=…`。`auto` は印刷された数字を格子の線に動かす (字のずれた図・桁の途中で終わる軸・桁の幅が揃わない描き直しの図)。`strokes` は格子・矢印・囲みを除いた曲線だけを出す (`all` で全部)。手元の 147 の図のうち 102 で軸と曲線がそのまま取れた。
 3. `table` に**データシートの表の最小・最大**を書く (`Limit`: `hfe`・`sat`・`vf`・`ir`・`cap`・`vz`・`clamp`・`vth`・`rds`・`vsd`・`vout`・`dropout`・`iq`)。`sim-core/tests_fitfam.rs` の `every_part_meets_its_table` が全部の部品をこれで測り、`every_part_solves_miswired` がピンを 1 本ずつ ±5 V・ほかを GND にして解けるかを見る。図が表の外なら `allow` と `because`。
 4. `cargo test -p part-lib write_fitted_families -- --ignored`: 読みが変わったファイルだけ当てはめ直し (`fitfams/fitted.tsv` に読みのハッシュ。当てはめのコードが変わったときと `FITFAM_ALL=1` は全部、30 秒)、`docs/models/fitted_families.md`・`docs/library.md` の表・`docs/features.md` の数を書く。書き忘れは `the_parts_and_the_docs_are_up_to_date` が落ちる。
 5. 足とランド: `python tools/land.py 部品 … -o OUT.png [--pdf FILE.pdf ページ x0,y0,x1,y1]`。部品のパッド (橙) に、メーカーの推奨ランド (青い線) を**寸法の数字から**描いて重ね、違いを文字でも出す。PDF は寸法を読むために横に並べるだけ。
+
+- **1 行 1 型番の表のシリーズ** (`films/`・`varistors/`・`ptcs/` など、当てはめの要らないもの) は `tools/table.py` (2026-12-30): レシピ `tools/table_recipes/*.json` に、行の形 (`row`)・別の表との突き合わせ (`join`)・計算 (`let`)・点検 (`check` は行ごと、`all` は表全体)・ファイルの 1 行 (`item`) を書く。`table.py lines FILE.pdf PAGE` で行を見て、`make` で書き、`check` で今のファイルと比べる (PDF が手元にあるときだけ)。点検は「メーカーが 2 か所に書いた数」を比べる: 型番と値、かけ算とその答え、2 つの表。1 つでも合わなければ何も書かない。R76・MKS2・MKP-X2・MKP-Y2・MOV-10D・MOV-14D・MF-R の 911 行が、手で写した今の表と同じになる。R76 は同じ品番 (R76MW4220…30) が 2 つの大きさで載っている (データシートの誤りらしい) のもこれで分かった。
+- 行がばらけて見えたら `ds text` を使う: 文字の高さが少しずれた欄も、2.5 pt 以内なら 1 行にまとめて左から並べる (2026-12-30 まで、高さの順のまま出していて、欄が行の終わりへ飛んだ)。
+- **新しい種類の部品** (`src/<名前>.rs` に `bundled_parts()` と、ドラムの行なら `families()`) は `sources.rs` の `SOURCES` に 1 行足すだけ。ライブラリ・部品一覧・全部の部品のテストが、そこから取る。足し忘れると `every_module_that_makes_parts_is_entered` が落ちる。
 
 **図と寸法の数字が食い違ったら寸法を使う**: ランドの図は縮尺どおりとは限らない (onsemi の SOT-89 CASE 528AG は 1.50 mm のピッチを、同じ図の 2.00 mm を物差しにすると 1.70 mm に描いている)。図から測った長さを `lands.json` に入れない。
 

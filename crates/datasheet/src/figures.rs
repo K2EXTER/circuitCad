@@ -49,6 +49,23 @@ pub struct Figure {
     numbers: (usize, usize),
 }
 
+impl Figure {
+    /// A plot found by its frame (`plot_read::page_frames`), without a caption of its own: its title is the text nearest above the
+    /// frame (or, with none, below its tick labels), and its area the frame with room for the tick labels.
+    pub fn of_frame(page: usize, frame: Rect, words: &[Word]) -> Figure {
+        let near = |y0: f32, y1: f32| {
+            let mut w: Vec<&Word> = words.iter().filter(|w| w.rect.y0 >= y0 && w.rect.y1 <= y1 && w.rect.x1 > frame.x0 - 40.0 && w.rect.x0 < frame.x1 + 20.0).collect();
+            w.sort_by(|a, b| a.rect.x0.total_cmp(&b.rect.x0));
+            w.iter().map(|w| w.text.as_str()).collect::<Vec<_>>().join(" ")
+        };
+        let has_words = |t: &String| t.chars().filter(|c| c.is_alphabetic()).count() > 3;
+        let caption = [near(frame.y0 - 16.0, frame.y0 - 1.0), near(frame.y0 - 28.0, frame.y0 - 12.0), near(frame.y1 + 12.0, frame.y1 + 30.0), near(frame.y1 + 26.0, frame.y1 + 44.0)].into_iter().find(has_words).unwrap_or_default();
+        let area = Rect { x0: frame.x0 - 50.0, y0: frame.y0 - 8.0, x1: frame.x1 + 14.0, y1: frame.y1 + 24.0 };
+        let curves = curves(&caption);
+        Figure { page, rect: Rect { x0: frame.x0, y0: area.y1, x1: frame.x1, y1: area.y1 + 8.0 }, caption, curves, area, other: area, numbers: (0, 0) }
+    }
+}
+
 /// How far a graph reaches from its caption (points).
 const GRAPH_REACH: f32 = 230.0;
 

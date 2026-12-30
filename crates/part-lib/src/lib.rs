@@ -469,27 +469,16 @@ pub fn load_dir(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
     (parts, errors)
 }
 
-/// The library as the program uses it: the parts in `dir`, then every part of the bundled series (`series.rs`, and the capacitors'
-/// stored table rows, after the user's own series in `dir` (`own_series.rs`): `elcap::bundled_parts`, `tantalum::bundled_parts`, `mlcc::bundled_parts`, `film::bundled_parts`, the resettable fuses `ptc::bundled_parts`, the varistors `varistor::bundled_parts`, the resistor networks `rarray::bundled_parts`, the double-layer capacitors `edlc::bundled_parts`, the TVS diodes `tvs::bundled_parts`, the ESD arrays `esdarray::bundled_parts` the JST headers `jst::bundled_parts` the fitted series `fitfam::bundled_parts` and the headers, terminal blocks and trimmers `headers::bundled_parts`, the sockets, jacks and holders `shop_parts::bundled_parts`) whose name no file in `dir` already uses (a user's own copy of a series part wins). The series parts are not written to `dir`.
+/// The library as the program uses it: the parts in `dir`, the user's own series in `dir` (`own_series.rs`), then every part of the
+/// bundled tables (`sources.rs`) whose name no file in `dir` already uses (a user's own copy of a series part wins). The tables' parts
+/// are not written to `dir`.
 pub fn load_library(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
     // the bundled tables are made on their own threads while the folder is read (each is made once)
     let (mut parts, mut errors) = std::thread::scope(|sc| {
-        sc.spawn(|| elcap::bundled_parts().len());
-        sc.spawn(|| tantalum::bundled_parts().len());
-        sc.spawn(|| mlcc::bundled_parts().len());
-        sc.spawn(|| film::bundled_parts().len());
+        for s in sources::SOURCES {
+            sc.spawn(|| (s.parts)().len());
+        }
         sc.spawn(|| capfamily::bundled().len());
-        sc.spawn(|| ptc::bundled_parts().len());
-        sc.spawn(|| varistor::bundled_parts().len());
-        sc.spawn(|| rarray::bundled_parts().len());
-        sc.spawn(|| tvs::bundled_parts().len());
-        sc.spawn(|| schottky::bundled_parts().len());
-        sc.spawn(|| mosfet::bundled_parts().len());
-        sc.spawn(|| digitr::bundled_parts().len());
-        sc.spawn(|| jst::bundled_parts().len());
-        sc.spawn(|| fitfam::bundled_parts().len());
-        sc.spawn(|| headers::bundled_parts().len());
-        sc.spawn(|| shop_parts::bundled_parts().len());
         load_dir(dir)
     });
     errors.extend(own_series::use_dir(dir));
@@ -497,7 +486,7 @@ pub fn load_library(dir: &Path) -> (Vec<PartDef>, Vec<String>) {
     let own: Vec<PartDef> = own_series::parts().iter().filter(|p| !have.contains(&p.name)).cloned().collect();
     have.extend(own.iter().map(|p| p.name.clone()));
     parts.extend(own);
-    parts.extend(series::bundled_parts().iter().chain(elcap::bundled_parts()).chain(tantalum::bundled_parts()).chain(mlcc::bundled_parts()).chain(film::bundled_parts()).chain(ptc::bundled_parts()).chain(varistor::bundled_parts()).chain(rarray::bundled_parts()).chain(edlc::bundled_parts()).chain(tvs::bundled_parts()).chain(schottky::bundled_parts()).chain(mosfet::bundled_parts()).chain(digitr::bundled_parts()).chain(jst::bundled_parts()).chain(fitfam::bundled_parts()).chain(headers::bundled_parts()).chain(shop_parts::bundled_parts()).chain(esdarray::bundled_parts()).filter(|p| !have.contains(&p.name)).cloned());
+    parts.extend(sources::SOURCES.iter().flat_map(|s| (s.parts)()).filter(|p| !have.contains(&p.name)).cloned());
     (parts, errors)
 }
 
@@ -1717,6 +1706,7 @@ pub mod film;
 pub mod varistor;
 pub mod rarray;
 pub mod edlc;
+pub mod sources;
 pub mod tantalum;
 pub mod templates;
 pub mod thru_hole;

@@ -1,7 +1,7 @@
 //! Series made from a maker's table whose part numbers differ in one rated value, shown in the parts list as one row with one
 //! drum on the part's card: the resettable fuses by hold current (`ptc.rs`) and the TVS diodes by stand-off voltage
 //! (`tvs.rs`). Each table module makes its families; this one gathers them so the parts list handles every such series
-//! the same way (a new kind of table adds itself to `families` and nothing in the app changes).
+//! the same way (a new kind of table is entered in `sources.rs` and nothing in the app changes).
 
 /// One part number of a family, as the drum lists it.
 #[derive(Clone, Debug, PartialEq, serde::Deserialize)]
@@ -40,7 +40,7 @@ pub struct Family {
 /// Every bundled family (made once).
 pub fn families() -> &'static [Family] {
     static FAMILIES: std::sync::OnceLock<Vec<Family>> = std::sync::OnceLock::new();
-    FAMILIES.get_or_init(|| crate::ptc::families().into_iter().chain(crate::varistor::families()).chain(crate::rarray::families()).chain(crate::edlc::families()).chain(crate::tvs::families()).chain(crate::schottky::families()).chain(crate::mosfet::families()).chain(crate::fitfam::families()).chain(crate::headers::families()).chain(crate::shop_parts::families()).collect())
+    FAMILIES.get_or_init(|| crate::sources::SOURCES.iter().filter_map(|s| s.families).flat_map(|f| f()).collect())
 }
 
 /// The family and member a part name belongs to.

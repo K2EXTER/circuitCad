@@ -1,0 +1,56 @@
+{
+  "out": "crates/part-lib/varistors/MOV-10D.var.json",
+  "pdf": "mov10d.pdf",
+  "page": "1",
+  "row": "MOV-10D{k:4} {vac:#} {vdc:#} {lo:#} {nom:#} {hi:#} {ic:#} {vc:#} {imax:#} {joule:#} {pf:#}",
+  "join": [
+    {
+      "page": "2",
+      "drop": [
+        "\\(\\.\\d+\\)",
+        "^(?!MOV).*?(?=MOV-10D\\d)"
+      ],
+      "on": [
+        "k"
+      ],
+      "row": [
+        "{t:#} {a:#} {_:#} {_:#} {_:#} {_:#} {_:#} {_:#} MOV-10D{k:4}",
+        "{_:#} {_:#} {t:#} {a:#} {_:#} {_:#} {_:#} {_:#} MOV-10D{_:4} MOV-10D{k:4}",
+        "{t:#} {a:#} {_:#} {_:#} {_:#} {_:#} {_} MOV-10D{k:4}"
+      ]
+    }
+  ],
+  "let": {
+    "end": "[500, 4.0] if nom <= 68 else [2500, 2.8]"
+  },
+  "skip": "k == '821K'",
+  "check": [
+    "nom == code(k)",
+    "near(lo, nom * 0.9, 3) and near(hi, nom * 1.1, 3)",
+    "vac < vdc < nom < vc"
+  ],
+  "all": [
+    "count == 29"
+  ],
+  "sort": [
+    "nom"
+  ],
+  "item": [
+    "MOV-10D{k!s}",
+    [
+      "=vac",
+      "=vdc",
+      "=nom",
+      "=ic",
+      "=vc",
+      "=imax",
+      "=joule",
+      "=pf",
+      "=t",
+      "=a",
+      "=15.5",
+      "=end[0]",
+      "=round(end[1] * hi)"
+    ]
+  ]
+}

@@ -101,8 +101,8 @@ pub fn all() -> Vec<(String, Vec<Check>)> {
 pub fn modelled_parts() -> Vec<crate::PartDef> {
     let mut seen = std::collections::HashSet::new();
     let files = crate::EXAMPLES.iter().filter_map(|(_, t)| serde_json::from_str::<crate::PartDef>(t).ok());
-    let made = [crate::fitfam::bundled_parts(), crate::tvs::bundled_parts(), crate::schottky::bundled_parts(), crate::mosfet::bundled_parts(), crate::digitr::bundled_parts(), crate::ptc::bundled_parts(), crate::esdarray::bundled_parts()];
-    files.chain(made.into_iter().flatten().cloned()).filter(|p| p.sim.is_some() && seen.insert(p.name.clone())).collect()
+    let made = crate::sources::SOURCES.iter().filter(|s| s.each_tested).flat_map(|s| (s.parts)());
+    files.chain(made.cloned()).filter(|p| p.sim.is_some() && seen.insert(p.name.clone())).collect()
 }
 
 #[cfg(test)]

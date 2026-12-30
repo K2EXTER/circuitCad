@@ -1,0 +1,59 @@
+{
+  "out": "crates/part-lib/films/R76.film.json",
+  "pdf": "KEM_F3034_R76.pdf",
+  "page": "10-24",
+  "row": "{vdc} {vac} {cap} {t} {h} {l} {s} {dv} {k0} {ipk} {esl} {esr} {irms} {rth} {_} R76{v:1}{q:1}{c:4}(1){x}(2)",
+  "join": [
+    {
+      "page": "3-4",
+      "row": "{s} ±0.4 {t} {_} {h} {_} {l} {_} {dia} ±0.05",
+      "on": [
+        "s",
+        "t",
+        "h",
+        "l"
+      ]
+    }
+  ],
+  "let": {
+    "f": "round(c % 1000)",
+    "zeros": "round(c // 1000)"
+  },
+  "check": [
+    "near(cap, f * 10 ** zeros * 1e-6, 2)",
+    "vdc == {'I': 250, 'M': 400, 'P': 630, 'Q': 1000, 'T': 1600, 'U': 2000}[v]",
+    "s == {'D': 7.5, 'F': 10, 'I': 15, 'N': 22.5, 'R': 27.5, 'W': 37.5}[q]",
+    "near(k0, 2 * vdc * dv, 5)",
+    "near(ipk, cap * dv, 12) or abs(ipk - cap * dv) <= 1",
+    "esl == {7.5: 8, 10: 9, 15: 10, 22.5: 16, 27.5: 18, 37.5: 20}[s]",
+    "irms ** 2 * esr / 1000 * rth < 26"
+  ],
+  "all": [
+    "count == 602"
+  ],
+  "sort": [
+    "vdc",
+    "cap",
+    "s"
+  ],
+  "item": [
+    "R76{v!s}{q!s}{c!s}SE{x!s}J",
+    [
+      "=vdc",
+      "=vac",
+      "=cap",
+      "=t",
+      "=h",
+      "=l",
+      "=s",
+      "=dia",
+      "=dv",
+      "=esr",
+      "=esl",
+      "=irms",
+      "=rth"
+    ]
+  ],
+  "skip": "v == 'M' and c == 4220 and t == 19",
+  "note": "the data sheet prints R76MW4220(1)30(2) for two boxes (16 x 28.5 and 19 x 32 mm): the first is kept, as its neighbours grow"
+}
