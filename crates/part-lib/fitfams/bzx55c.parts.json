@@ -1,0 +1,4035 @@
+[
+  {
+    "name": "BZX55C2V4",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 2.4 V (2.28〜2.56 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C2V4",
+      "text": ".subckt BZX55C2V4 a k\nD1 a k BZX55C2V4_D\n.model BZX55C2V4_D D(IS=1e-12 N=0.8 RS=4.809 BV=2.376 IBV=0.005 NBV=11.56)\n.ends BZX55C2V4",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 2.4 V を IZT = 5 mA で、降伏の傾き NBV = 11.6、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.1953,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "2.28〜2.56 V (中心 2.4 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "85 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "50 µA (最大)",
+          "condition": "VR = 1 V、25 ℃ (150 ℃ では 100 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "-0.09〜-0.06 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C2V7",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 2.7 V (2.5〜2.9 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C2V7",
+      "text": ".subckt BZX55C2V7 a k\nD1 a k BZX55C2V7_D\n.model BZX55C2V7_D D(IS=1e-12 N=0.8 RS=4.809 BV=2.676 IBV=0.005 NBV=10.43)\n.ends BZX55C2V7",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 2.7 V を IZT = 5 mA で、降伏の傾き NBV = 10.4、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.1724,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "2.5〜2.9 V (中心 2.7 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "85 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "10 µA (最大)",
+          "condition": "VR = 1 V、25 ℃ (150 ℃ では 50 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "-0.09〜-0.06 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C3V0",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 3 V (2.8〜3.2 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C3V0",
+      "text": ".subckt BZX55C3V0 a k\nD1 a k BZX55C3V0_D\n.model BZX55C3V0_D D(IS=1e-12 N=0.8 RS=4.809 BV=2.976 IBV=0.005 NBV=10.72)\n.ends BZX55C3V0",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3 V を IZT = 5 mA で、降伏の傾き NBV = 10.7、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.1562,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "2.8〜3.2 V (中心 3 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "85 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "4 µA (最大)",
+          "condition": "VR = 1 V、25 ℃ (150 ℃ では 40 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "-0.08〜-0.05 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C3V3",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 3.3 V (3.1〜3.5 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C3V3",
+      "text": ".subckt BZX55C3V3 a k\nD1 a k BZX55C3V3_D\n.model BZX55C3V3_D D(IS=1e-12 N=0.8 RS=4.809 BV=3.276 IBV=0.005 NBV=11.25)\n.ends BZX55C3V3",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.3 V を IZT = 5 mA で、降伏の傾き NBV = 11.3、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.1429,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "3.1〜3.5 V (中心 3.3 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "85 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "2 µA (最大)",
+          "condition": "VR = 1 V、25 ℃ (150 ℃ では 40 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "-0.08〜-0.05 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C3V6",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 3.6 V (3.4〜3.8 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C3V6",
+      "text": ".subckt BZX55C3V6 a k\nD1 a k BZX55C3V6_D\n.model BZX55C3V6_D D(IS=1e-12 N=0.8 RS=4.809 BV=3.576 IBV=0.005 NBV=12.74)\n.ends BZX55C3V6",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.6 V を IZT = 5 mA で、降伏の傾き NBV = 12.7、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.1316,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "3.4〜3.8 V (中心 3.6 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "85 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "2 µA (最大)",
+          "condition": "VR = 1 V、25 ℃ (150 ℃ では 40 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "-0.08〜-0.05 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C3V9",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 3.9 V (3.7〜4.1 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C3V9",
+      "text": ".subckt BZX55C3V9 a k\nD1 a k BZX55C3V9_D\n.model BZX55C3V9_D D(IS=1e-12 N=0.8 RS=4.809 BV=3.876 IBV=0.005 NBV=14.22)\n.ends BZX55C3V9",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.9 V を IZT = 5 mA で、降伏の傾き NBV = 14.2、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.122,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "3.7〜4.1 V (中心 3.9 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "85 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "2 µA (最大)",
+          "condition": "VR = 1 V、25 ℃ (150 ℃ では 40 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "-0.08〜-0.05 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C4V3",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 4.3 V (4〜4.6 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C4V3",
+      "text": ".subckt BZX55C4V3 a k\nD1 a k BZX55C4V3_D\n.model BZX55C4V3_D D(IS=1e-12 N=2.23 RS=0 BV=4.3 IBV=0.005 NBV=14.51)\n.ends BZX55C4V3",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 4.3 V を IZT = 5 mA で、降伏の傾き NBV = 14.5、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.1087,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "4〜4.6 V (中心 4.3 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "75 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 1 V、25 ℃ (150 ℃ では 20 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "-0.06〜-0.03 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C4V7",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 4.7 V (4.4〜5 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C4V7",
+      "text": ".subckt BZX55C4V7 a k\nD1 a k BZX55C4V7_D\n.model BZX55C4V7_D D(IS=1e-12 N=2.23 RS=0 BV=4.7 IBV=0.005 NBV=11.6)\n.ends BZX55C4V7",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 4.7 V を IZT = 5 mA で、降伏の傾き NBV = 11.6、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.1,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "4.4〜5 V (中心 4.7 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "60 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 1 V、25 ℃ (150 ℃ では 10 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "-0.05〜0.02 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C5V1",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 5.1 V (4.8〜5.4 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C5V1",
+      "text": ".subckt BZX55C5V1 a k\nD1 a k BZX55C5V1_D\n.model BZX55C5V1_D D(IS=1e-12 N=2.23 RS=0 BV=5.1 IBV=0.005 NBV=6.769)\n.ends BZX55C5V1",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 5.1 V を IZT = 5 mA で、降伏の傾き NBV = 6.77、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0926,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "4.8〜5.4 V (中心 5.1 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "35 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "550 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 1 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "-0.02〜0.02 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C5V6",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 5.6 V (5.2〜6 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C5V6",
+      "text": ".subckt BZX55C5V6 a k\nD1 a k BZX55C5V6_D\n.model BZX55C5V6_D D(IS=1e-12 N=2.23 RS=0 BV=5.6 IBV=0.005 NBV=4.835)\n.ends BZX55C5V6",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 5.6 V を IZT = 5 mA で、降伏の傾き NBV = 4.84、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0833,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "5.2〜6 V (中心 5.6 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "25 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "450 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 1 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "-0.05〜0.05 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C6V2",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 6.2 V (5.8〜6.6 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C6V2",
+      "text": ".subckt BZX55C6V2 a k\nD1 a k BZX55C6V2_D\n.model BZX55C6V2_D D(IS=1e-12 N=2.23 RS=0 BV=6.2 IBV=0.005 NBV=1.934)\n.ends BZX55C6V2",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 6.2 V を IZT = 5 mA で、降伏の傾き NBV = 1.93、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0758,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "5.8〜6.6 V (中心 6.2 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "10 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "200 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 2 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.03〜0.06 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C6V8",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 6.8 V (6.4〜7.2 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C6V8",
+      "text": ".subckt BZX55C6V8 a k\nD1 a k BZX55C6V8_D\n.model BZX55C6V8_D D(IS=1e-12 N=2.23 RS=0 BV=6.8 IBV=0.005 NBV=1.547)\n.ends BZX55C6V8",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 6.8 V を IZT = 5 mA で、降伏の傾き NBV = 1.55、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0694,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "6.4〜7.2 V (中心 6.8 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "8 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "150 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 3 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.03〜0.07 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C7V5",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 7.5 V (7〜7.9 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C7V5",
+      "text": ".subckt BZX55C7V5 a k\nD1 a k BZX55C7V5_D\n.model BZX55C7V5_D D(IS=1e-12 N=2.23 RS=0 BV=7.5 IBV=0.005 NBV=1.354)\n.ends BZX55C7V5",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 7.5 V を IZT = 5 mA で、降伏の傾き NBV = 1.35、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0633,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "7〜7.9 V (中心 7.5 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "7 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "50 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 5 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.03〜0.07 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C8V2",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 8.2 V (7.7〜8.7 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C8V2",
+      "text": ".subckt BZX55C8V2 a k\nD1 a k BZX55C8V2_D\n.model BZX55C8V2_D D(IS=1e-12 N=2.23 RS=0 BV=8.2 IBV=0.005 NBV=1.354)\n.ends BZX55C8V2",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 8.2 V を IZT = 5 mA で、降伏の傾き NBV = 1.35、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0575,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "7.7〜8.7 V (中心 8.2 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "7 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "50 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 6.2 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.03〜0.08 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C9V1",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 9.1 V (8.5〜9.6 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C9V1",
+      "text": ".subckt BZX55C9V1 a k\nD1 a k BZX55C9V1_D\n.model BZX55C9V1_D D(IS=1e-12 N=2.23 RS=0 BV=9.1 IBV=0.005 NBV=1.934)\n.ends BZX55C9V1",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 9.1 V を IZT = 5 mA で、降伏の傾き NBV = 1.93、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0521,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "8.5〜9.6 V (中心 9.1 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "10 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "50 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 6.8 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.03〜0.09 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C10",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 10 V (9.4〜10.6 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C10",
+      "text": ".subckt BZX55C10 a k\nD1 a k BZX55C10_D\n.model BZX55C10_D D(IS=1e-12 N=1.858 RS=1.25 BV=9.9938 IBV=0.005 NBV=2.659)\n.ends BZX55C10",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 10 V を IZT = 5 mA で、降伏の傾き NBV = 2.66、直列抵抗 1.25 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0472,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "9.4〜10.6 V (中心 10 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "15 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "70 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 7.5 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.03〜0.1 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C11",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 11 V (10.4〜11.6 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C11",
+      "text": ".subckt BZX55C11 a k\nD1 a k BZX55C11_D\n.model BZX55C11_D D(IS=1e-12 N=0.8 RS=4.809 BV=10.976 IBV=0.005 NBV=2.938)\n.ends BZX55C11",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 11 V を IZT = 5 mA で、降伏の傾き NBV = 2.94、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0431,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "10.4〜11.6 V (中心 11 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "20 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "70 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 8.2 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.03〜0.11 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C12",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 12 V (11.4〜12.7 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C12",
+      "text": ".subckt BZX55C12 a k\nD1 a k BZX55C12_D\n.model BZX55C12_D D(IS=1e-12 N=1.487 RS=2.5 BV=11.988 IBV=0.005 NBV=3.385)\n.ends BZX55C12",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 12 V を IZT = 5 mA で、降伏の傾き NBV = 3.38、直列抵抗 2.5 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0394,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "11.4〜12.7 V (中心 12 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "20 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "90 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 9.1 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.03〜0.11 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C13",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 13 V (12.4〜14.1 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C13",
+      "text": ".subckt BZX55C13 a k\nD1 a k BZX55C13_D\n.model BZX55C13_D D(IS=1e-12 N=0.8 RS=4.809 BV=12.976 IBV=0.005 NBV=4.098)\n.ends BZX55C13",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 13 V を IZT = 5 mA で、降伏の傾き NBV = 4.1、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0355,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "12.4〜14.1 V (中心 13 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "26 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "110 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 10 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.03〜0.11 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C15",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 15 V (13.8〜15.6 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C15",
+      "text": ".subckt BZX55C15 a k\nD1 a k BZX55C15_D\n.model BZX55C15_D D(IS=1e-12 N=0.8 RS=4.809 BV=14.976 IBV=0.005 NBV=4.872)\n.ends BZX55C15",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 15 V を IZT = 5 mA で、降伏の傾き NBV = 4.87、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0321,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "13.8〜15.6 V (中心 15 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "30 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "110 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 11 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.03〜0.11 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C16",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 16 V (15.3〜17.1 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C16",
+      "text": ".subckt BZX55C16 a k\nD1 a k BZX55C16_D\n.model BZX55C16_D D(IS=1e-12 N=0.8 RS=4.809 BV=15.976 IBV=0.005 NBV=6.806)\n.ends BZX55C16",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 16 V を IZT = 5 mA で、降伏の傾き NBV = 6.81、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0292,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "15.3〜17.1 V (中心 16 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "40 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "170 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 12 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.03〜0.11 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C18",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 18 V (16.8〜19.1 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C18",
+      "text": ".subckt BZX55C18 a k\nD1 a k BZX55C18_D\n.model BZX55C18_D D(IS=1e-12 N=0.8 RS=4.809 BV=17.976 IBV=0.005 NBV=8.74)\n.ends BZX55C18",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 18 V を IZT = 5 mA で、降伏の傾き NBV = 8.74、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0262,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "16.8〜19.1 V (中心 18 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "50 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "170 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 13 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.03〜0.11 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C20",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 20 V (18.8〜21.2 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C20",
+      "text": ".subckt BZX55C20 a k\nD1 a k BZX55C20_D\n.model BZX55C20_D D(IS=1e-12 N=0.8 RS=4.809 BV=19.976 IBV=0.005 NBV=9.707)\n.ends BZX55C20",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 20 V を IZT = 5 mA で、降伏の傾き NBV = 9.71、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0236,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "18.8〜21.2 V (中心 20 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "55 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "220 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 15 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.03〜0.11 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C22",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 22 V (20.8〜23.3 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C22",
+      "text": ".subckt BZX55C22 a k\nD1 a k BZX55C22_D\n.model BZX55C22_D D(IS=1e-12 N=0.8 RS=4.809 BV=21.976 IBV=0.005 NBV=9.707)\n.ends BZX55C22",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 22 V を IZT = 5 mA で、降伏の傾き NBV = 9.71、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0215,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "20.8〜23.3 V (中心 22 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "55 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "220 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 16 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.04〜0.12 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C24",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 24 V (22.8〜25.6 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C24",
+      "text": ".subckt BZX55C24 a k\nD1 a k BZX55C24_D\n.model BZX55C24_D D(IS=1e-12 N=0.8 RS=4.809 BV=23.976 IBV=0.005 NBV=14.54)\n.ends BZX55C24",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 24 V を IZT = 5 mA で、降伏の傾き NBV = 14.5、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0195,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "22.8〜25.6 V (中心 24 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "220 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 18 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.04〜0.12 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C27",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 27 V (25.1〜28.9 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C27",
+      "text": ".subckt BZX55C27 a k\nD1 a k BZX55C27_D\n.model BZX55C27_D D(IS=1e-12 N=0.8 RS=4.809 BV=26.976 IBV=0.005 NBV=14.54)\n.ends BZX55C27",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 27 V を IZT = 5 mA で、降伏の傾き NBV = 14.5、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0173,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "25.1〜28.9 V (中心 27 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "220 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 20 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.04〜0.12 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C30",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 30 V (28〜32 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C30",
+      "text": ".subckt BZX55C30 a k\nD1 a k BZX55C30_D\n.model BZX55C30_D D(IS=1e-12 N=0.8 RS=4.809 BV=29.976 IBV=0.005 NBV=14.54)\n.ends BZX55C30",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 30 V を IZT = 5 mA で、降伏の傾き NBV = 14.5、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0156,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "28〜32 V (中心 30 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "220 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 22 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.04〜0.12 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C33",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 33 V (31〜35 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C33",
+      "text": ".subckt BZX55C33 a k\nD1 a k BZX55C33_D\n.model BZX55C33_D D(IS=1e-12 N=0.8 RS=4.809 BV=32.976 IBV=0.005 NBV=14.54)\n.ends BZX55C33",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 33 V を IZT = 5 mA で、降伏の傾き NBV = 14.5、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0143,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "31〜35 V (中心 33 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "220 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 24 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.04〜0.12 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C36",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 36 V (34〜38 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C36",
+      "text": ".subckt BZX55C36 a k\nD1 a k BZX55C36_D\n.model BZX55C36_D D(IS=1e-12 N=0.8 RS=4.809 BV=35.976 IBV=0.005 NBV=14.54)\n.ends BZX55C36",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 36 V を IZT = 5 mA で、降伏の傾き NBV = 14.5、直列抵抗 4.81 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0132,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "34〜38 V (中心 36 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "80 Ω (最大)",
+          "condition": "IZT = 5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "220 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 27 V、25 ℃ (150 ℃ では 2 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.04〜0.12 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C39",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 39 V (37〜41 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 2.5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C39",
+      "text": ".subckt BZX55C39 a k\nD1 a k BZX55C39_D\n.model BZX55C39_D D(IS=1e-12 N=2.23 RS=0 BV=39 IBV=0.0025 NBV=8.703)\n.ends BZX55C39",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 39 V を IZT = 2.5 mA で、降伏の傾き NBV = 8.7、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0122,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "37〜41 V (中心 39 V)",
+          "condition": "IZT = 2.5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "90 Ω (最大)",
+          "condition": "IZT = 2.5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 30 V、25 ℃ (150 ℃ では 5 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.04〜0.12 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C43",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 43 V (40〜46 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 2.5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C43",
+      "text": ".subckt BZX55C43 a k\nD1 a k BZX55C43_D\n.model BZX55C43_D D(IS=1e-12 N=2.23 RS=0 BV=43 IBV=0.0025 NBV=8.703)\n.ends BZX55C43",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 43 V を IZT = 2.5 mA で、降伏の傾き NBV = 8.7、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0109,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "40〜46 V (中心 43 V)",
+          "condition": "IZT = 2.5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "90 Ω (最大)",
+          "condition": "IZT = 2.5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "600 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 33 V、25 ℃ (150 ℃ では 5 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.04〜0.12 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C47",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 47 V (44〜50 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 2.5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C47",
+      "text": ".subckt BZX55C47 a k\nD1 a k BZX55C47_D\n.model BZX55C47_D D(IS=1e-12 N=2.23 RS=0 BV=47 IBV=0.0025 NBV=10.64)\n.ends BZX55C47",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 47 V を IZT = 2.5 mA で、降伏の傾き NBV = 10.6、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.01,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "44〜50 V (中心 47 V)",
+          "condition": "IZT = 2.5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "110 Ω (最大)",
+          "condition": "IZT = 2.5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "700 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 36 V、25 ℃ (150 ℃ では 5 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.04〜0.12 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C51",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 51 V (48〜54 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 2.5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C51",
+      "text": ".subckt BZX55C51 a k\nD1 a k BZX55C51_D\n.model BZX55C51_D D(IS=1e-12 N=2.23 RS=0 BV=51 IBV=0.0025 NBV=12.09)\n.ends BZX55C51",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 51 V を IZT = 2.5 mA で、降伏の傾き NBV = 12.1、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0093,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "48〜54 V (中心 51 V)",
+          "condition": "IZT = 2.5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "125 Ω (最大)",
+          "condition": "IZT = 2.5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "700 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 39 V、25 ℃ (150 ℃ では 10 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.04〜0.12 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C56",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 56 V (52〜60 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 2.5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C56",
+      "text": ".subckt BZX55C56 a k\nD1 a k BZX55C56_D\n.model BZX55C56_D D(IS=1e-12 N=2.23 RS=0 BV=56 IBV=0.0025 NBV=13.06)\n.ends BZX55C56",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 56 V を IZT = 2.5 mA で、降伏の傾き NBV = 13.1、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0083,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "52〜60 V (中心 56 V)",
+          "condition": "IZT = 2.5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "135 Ω (最大)",
+          "condition": "IZT = 2.5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1000 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 43 V、25 ℃ (150 ℃ では 10 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.04〜0.12 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C62",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 62 V (58〜66 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 2.5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C62",
+      "text": ".subckt BZX55C62 a k\nD1 a k BZX55C62_D\n.model BZX55C62_D D(IS=1e-12 N=2.23 RS=0 BV=62 IBV=0.0025 NBV=14.51)\n.ends BZX55C62",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 62 V を IZT = 2.5 mA で、降伏の傾き NBV = 14.5、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0076,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "58〜66 V (中心 62 V)",
+          "condition": "IZT = 2.5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "150 Ω (最大)",
+          "condition": "IZT = 2.5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1000 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 47 V、25 ℃ (150 ℃ では 10 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.04〜0.12 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C68",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 68 V (64〜72 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 2.5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C68",
+      "text": ".subckt BZX55C68 a k\nD1 a k BZX55C68_D\n.model BZX55C68_D D(IS=1e-12 N=2.23 RS=0 BV=68 IBV=0.0025 NBV=19.34)\n.ends BZX55C68",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 68 V を IZT = 2.5 mA で、降伏の傾き NBV = 19.3、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0069,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "64〜72 V (中心 68 V)",
+          "condition": "IZT = 2.5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "200 Ω (最大)",
+          "condition": "IZT = 2.5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1000 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 51 V、25 ℃ (150 ℃ では 10 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.04〜0.12 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "BZX55C75",
+    "category": "ツェナー",
+    "description": "足つきのツェナーダイオード 75 V (70〜79 V) 500 mW (DO-35、帯の側がカソード K)。逆向きに 2.5 mA ほど流すと、両端がほぼ一定の電圧になる。1 W の 1N47xxA より小さく、少ない電流で使える。基準電圧・入力の保護に。データシート (Vishay) の表の値から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/85604/bzx55.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -3.81,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 3.81,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-35_P7.62",
+    "height": 2.0,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "BZX55C75",
+      "text": ".subckt BZX55C75 a k\nD1 a k BZX55C75_D\n.model BZX55C75_D D(IS=1e-12 N=2.23 RS=0 BV=75 IBV=0.0025 NBV=24.18)\n.ends BZX55C75",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 75 V を IZT = 2.5 mA で、降伏の傾き NBV = 24.2、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0063,
+      "p_max": 0.5,
+      "t_max": 175.0,
+      "theta_ja": 300.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "70〜79 V (中心 75 V)",
+          "condition": "IZT = 2.5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "250 Ω (最大)",
+          "condition": "IZT = 2.5 mA、1 kHz"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1500 Ω (最大)",
+          "condition": "IZK = 0.5 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.1 µA (最大)",
+          "condition": "VR = 56 V、25 ℃ (150 ℃ では 10 µA)"
+        },
+        {
+          "name": "温度係数",
+          "value": "0.04〜0.12 %/℃"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "500 mW",
+          "condition": "リードの本体から 4 mm の所が 25 ℃"
+        }
+      ]
+    },
+    "glyph": "zener"
+  }
+]

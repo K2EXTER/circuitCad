@@ -1,0 +1,498 @@
+[
+  {
+    "name": "WP710A10ID",
+    "category": "LED",
+    "description": "赤色の LED 3 mm (T-1、標準の赤、拡散レンズ、GaAsP/GaP) WP710A10ID。VF 1.9 V typ / 2.3 V max (10 mA)、最大電流 30 mA。足の短い側がカソードで、電流を決める抵抗を必ず直列に入れる。データシート (Kingbright) の代表特性から作った等価モデル",
+    "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/WP710A10ID.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.27,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.27,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "LED_3mm",
+    "height": 5.4,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "WP710A10ID",
+      "text": ".model WP710A10ID D(IS=1.942e-13 N=2.832 RS=8.318 BV=5 IBV=1e-05 EG=2.253 XTI=2 CJO=1.5e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Kingbright WP710A10ID データシート (DSAL0505 Rev V.12A, 08/11/2023)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: Forward Current vs. Forward Voltage の図 (Ta = 25 °C) を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の容量 C の typ 15 pF (曲線が無いので VJ と M は決め打ち)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)。",
+        "温度: 同じ図の 85 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.6〜2.4 mV 下がります。",
+        "逆回復は扱いません (データシートに trr は無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Kingbright WP710A10ID データシート (DSAL0505 Rev V.12A, 08/11/2023)"
+      }
+    },
+    "ratings": {
+      "v_max": 5.0,
+      "i_max": 0.03,
+      "p_max": 0.075,
+      "t_max": 125.0,
+      "theta_ja": 680.0,
+      "rows": [
+        {
+          "name": "順方向電圧",
+          "value": "1.9 V (typ)・2.3 V (max)",
+          "condition": "IF = 10 mA"
+        },
+        {
+          "name": "光度",
+          "value": "12 mcd (min)・30 mcd (typ)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "主波長",
+          "value": "617 nm",
+          "condition": "IF = 10 mA"
+        },
+        {
+          "name": "ピーク電流",
+          "value": "160 mA",
+          "condition": "デューティ 1/10・パルス幅 0.1 ms"
+        },
+        {
+          "name": "温度係数 (VF)",
+          "value": "-1.9 mV/℃",
+          "condition": "IF = 10 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "680 ℃/W",
+          "condition": "FR4 の基板、パッド 16 mm² 以上"
+        }
+      ]
+    },
+    "glyph": "led",
+    "body": {
+      "shape": "circle",
+      "w": 3.2,
+      "h": 0.0,
+      "x": 0.0,
+      "y": 0.0,
+      "mark": "bar",
+      "mark_pin": "K"
+    }
+  },
+  {
+    "name": "WP710A10SYD",
+    "category": "LED",
+    "description": "黄色の LED 3 mm (T-1、高輝度、拡散レンズ、AlGaInP) WP710A10SYD。VF 2 V typ / 2.5 V max (20 mA)、最大電流 30 mA。足の短い側がカソードで、電流を決める抵抗を必ず直列に入れる。データシート (Kingbright) の代表特性から作った等価モデル",
+    "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/WP710A10SYD.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.27,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.27,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "LED_3mm",
+    "height": 5.4,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "WP710A10SYD",
+      "text": ".model WP710A10SYD D(IS=6.978e-19 N=1.991 RS=2.523 BV=5 IBV=1e-05 EG=2.454 XTI=2 CJO=2.5e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Kingbright WP710A10SYD データシート (DSAL0560 Rev V.8B, 01/08/2021)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: Forward Current vs. Forward Voltage の図 (Ta = 25 °C) を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の容量 C の typ 25 pF (曲線が無いので VJ と M は決め打ち)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)。",
+        "温度: 同じ図の 85 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.8〜2.5 mV 下がります。",
+        "逆回復は扱いません (データシートに trr は無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Kingbright WP710A10SYD データシート (DSAL0560 Rev V.8B, 01/08/2021)"
+      }
+    },
+    "ratings": {
+      "v_max": 5.0,
+      "i_max": 0.03,
+      "p_max": 0.075,
+      "t_max": 115.0,
+      "theta_ja": 780.0,
+      "rows": [
+        {
+          "name": "順方向電圧",
+          "value": "2 V (typ)・2.5 V (max)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "光度",
+          "value": "480 mcd (min)・900 mcd (typ)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "主波長",
+          "value": "590 nm",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "ピーク電流",
+          "value": "150 mA",
+          "condition": "デューティ 1/10・パルス幅 0.1 ms"
+        },
+        {
+          "name": "温度係数 (VF)",
+          "value": "-2 mV/℃",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "780 ℃/W",
+          "condition": "FR4 の基板、パッド 16 mm² 以上"
+        }
+      ]
+    },
+    "glyph": "led",
+    "body": {
+      "shape": "circle",
+      "w": 3.2,
+      "h": 0.0,
+      "x": 0.0,
+      "y": 0.0,
+      "mark": "bar",
+      "mark_pin": "K"
+    }
+  },
+  {
+    "name": "WP710A10SGD",
+    "category": "LED",
+    "description": "緑色の LED 3 mm (T-1、昔ながらの黄緑、拡散レンズ、GaP) WP710A10SGD。VF 2.2 V typ / 2.5 V max (20 mA)、最大電流 25 mA。足の短い側がカソードで、電流を決める抵抗を必ず直列に入れる。データシート (Kingbright) の代表特性から作った等価モデル",
+    "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/WP710A10SGD.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.27,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.27,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "LED_3mm",
+    "height": 5.4,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "WP710A10SGD",
+      "text": ".model WP710A10SGD D(IS=3.742e-25 N=1.416 RS=14.34 BV=5 IBV=1e-05 EG=2.43 XTI=2 CJO=1.5e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Kingbright WP710A10SGD データシート (DSAL0544 Rev V.7B, 05/04/2020)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: Forward Current vs. Forward Voltage の図 (Ta = 25 °C) を読んだ 8 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の容量 C の typ 15 pF (曲線が無いので VJ と M は決め打ち)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)。",
+        "温度: 同じ図の 85 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.9〜2.3 mV 下がります。",
+        "逆回復は扱いません (データシートに trr は無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Kingbright WP710A10SGD データシート (DSAL0544 Rev V.7B, 05/04/2020)"
+      }
+    },
+    "ratings": {
+      "v_max": 5.0,
+      "i_max": 0.025,
+      "p_max": 0.0625,
+      "t_max": 110.0,
+      "theta_ja": 680.0,
+      "rows": [
+        {
+          "name": "順方向電圧",
+          "value": "2.2 V (typ)・2.5 V (max)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "光度",
+          "value": "18 mcd (min)・40 mcd (typ)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "主波長",
+          "value": "568 nm",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "ピーク電流",
+          "value": "140 mA",
+          "condition": "デューティ 1/10・パルス幅 0.1 ms"
+        },
+        {
+          "name": "温度係数 (VF)",
+          "value": "-2 mV/℃",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "680 ℃/W",
+          "condition": "FR4 の基板、パッド 16 mm² 以上"
+        }
+      ]
+    },
+    "glyph": "led",
+    "body": {
+      "shape": "circle",
+      "w": 3.2,
+      "h": 0.0,
+      "x": 0.0,
+      "y": 0.0,
+      "mark": "bar",
+      "mark_pin": "K"
+    }
+  },
+  {
+    "name": "WP710A10QBC-D",
+    "category": "LED",
+    "description": "青色の LED 3 mm (T-1、高輝度、透明レンズ、InGaN) WP710A10QBC/D。VF 3.3 V typ / 4 V max (20 mA)、最大電流 30 mA。足の短い側がカソードで、電流を決める抵抗を必ず直列に入れる。3.3 V の電源では暗いか点かないことがある。データシート (Kingbright) の代表特性から作った等価モデル",
+    "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/WP710A10QBC-D.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.27,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.27,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "LED_3mm",
+    "height": 5.4,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "WP710A10QBC-D",
+      "text": ".model WP710A10QBC-D D(IS=4.114e-12 N=5.058 RS=18.54 BV=5 IBV=5e-05 EG=3.717 XTI=2)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Kingbright WP710A10QBC/D データシート (DSAL0520 Rev V.13B, 03/25/2025)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: Forward Current vs. Forward Voltage の図 (Ta = 25 °C) を読んだ 7 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: データシートに容量が無いので入れない。",
+        "降伏: 降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 50 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)。",
+        "温度: 同じ図の 85 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 2.7〜3.9 mV 下がります。",
+        "逆回復は扱いません (データシートに trr は無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Kingbright WP710A10QBC/D データシート (DSAL0520 Rev V.13B, 03/25/2025)"
+      }
+    },
+    "ratings": {
+      "v_max": 5.0,
+      "i_max": 0.03,
+      "p_max": 0.12,
+      "t_max": 115.0,
+      "theta_ja": 640.0,
+      "rows": [
+        {
+          "name": "順方向電圧",
+          "value": "3.3 V (typ)・4 V (max)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "光度",
+          "value": "1300 mcd (min)・2300 mcd (typ)",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "主波長",
+          "value": "465 nm",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "ピーク電流",
+          "value": "150 mA",
+          "condition": "デューティ 1/10・パルス幅 0.1 ms"
+        },
+        {
+          "name": "温度係数 (VF)",
+          "value": "-3 mV/℃",
+          "condition": "IF = 20 mA"
+        },
+        {
+          "name": "熱抵抗 θJA",
+          "value": "640 ℃/W",
+          "condition": "FR4 の基板、パッド 16 mm² 以上"
+        }
+      ]
+    },
+    "glyph": "led",
+    "body": {
+      "shape": "circle",
+      "w": 3.2,
+      "h": 0.0,
+      "x": 0.0,
+      "y": 0.0,
+      "mark": "bar",
+      "mark_pin": "K"
+    }
+  }
+]

@@ -1,0 +1,522 @@
+[
+  {
+    "name": "SB520",
+    "category": "ショットキー",
+    "description": "足つきのショットキーバリアダイオード 20 V 5 A (DO-201AD、帯の側がカソード K)。1N5822 (3 A) より大きい電流に。電源の逆接続の保護・降圧 DC-DC の還流・太陽電池の逆流防止に。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88721/sb520.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.5,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.5,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-201AD_P15.24",
+    "height": 5.3,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "SB520",
+      "text": ".model SB520 D(IS=1.118e-06 N=0.820 RS=0.03367 BV=20 IBV=0.0004989 EG=0.608 XTI=2 CJO=1.331e-09 VJ=0.4 M=0.37)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay SB520〜SB560 データシート (Document Number 88721, 19-Oct-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (SB520〜SB540 の順方向の代表特性) の 25 °C を読んだ 5 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (SB520〜SB540 の容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏は繰り返しの最大逆電圧 20 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.1〜1.3 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SB520〜SB560 データシート (Document Number 88721, 19-Oct-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 20.0,
+      "i_max": 5.0,
+      "t_max": 150.0,
+      "theta_ja": 25.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.48 V (最大)、0.49 V (代表)",
+          "condition": "IF = 5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.5 mA (最大)",
+          "condition": "VR = 20 V、25 ℃ (100 ℃ では 50 mA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "220 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "8 ℃/W",
+          "condition": "接合部からリード (本体から 9.5 mm) まで"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  },
+  {
+    "name": "SB530",
+    "category": "ショットキー",
+    "description": "足つきのショットキーバリアダイオード 30 V 5 A (DO-201AD、帯の側がカソード K)。1N5822 (3 A) より大きい電流に。電源の逆接続の保護・降圧 DC-DC の還流・太陽電池の逆流防止に。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88721/sb520.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.5,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.5,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-201AD_P15.24",
+    "height": 5.3,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "SB530",
+      "text": ".model SB530 D(IS=1.118e-06 N=0.820 RS=0.03367 BV=30 IBV=0.0004989 EG=0.608 XTI=2 CJO=1.331e-09 VJ=0.4 M=0.37)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay SB520〜SB560 データシート (Document Number 88721, 19-Oct-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (SB520〜SB540 の順方向の代表特性) の 25 °C を読んだ 5 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (SB520〜SB540 の容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏は繰り返しの最大逆電圧 30 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.1〜1.3 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SB520〜SB560 データシート (Document Number 88721, 19-Oct-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 30.0,
+      "i_max": 5.0,
+      "t_max": 150.0,
+      "theta_ja": 25.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.48 V (最大)、0.49 V (代表)",
+          "condition": "IF = 5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.5 mA (最大)",
+          "condition": "VR = 30 V、25 ℃ (100 ℃ では 50 mA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "220 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "8 ℃/W",
+          "condition": "接合部からリード (本体から 9.5 mm) まで"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  },
+  {
+    "name": "SB540",
+    "category": "ショットキー",
+    "description": "足つきのショットキーバリアダイオード 40 V 5 A (DO-201AD、帯の側がカソード K)。1N5822 (3 A) より大きい電流に。電源の逆接続の保護・降圧 DC-DC の還流・太陽電池の逆流防止に。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88721/sb520.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.5,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.5,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-201AD_P15.24",
+    "height": 5.3,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "SB540",
+      "text": ".model SB540 D(IS=1.118e-06 N=0.820 RS=0.03367 BV=40 IBV=0.0004989 EG=0.608 XTI=2 CJO=1.331e-09 VJ=0.4 M=0.37)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay SB520〜SB560 データシート (Document Number 88721, 19-Oct-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (SB520〜SB540 の順方向の代表特性) の 25 °C を読んだ 5 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (SB520〜SB540 の容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏は繰り返しの最大逆電圧 40 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.1〜1.3 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SB520〜SB560 データシート (Document Number 88721, 19-Oct-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 40.0,
+      "i_max": 5.0,
+      "t_max": 150.0,
+      "theta_ja": 25.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.48 V (最大)、0.49 V (代表)",
+          "condition": "IF = 5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.5 mA (最大)",
+          "condition": "VR = 40 V、25 ℃ (100 ℃ では 50 mA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "220 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "8 ℃/W",
+          "condition": "接合部からリード (本体から 9.5 mm) まで"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  },
+  {
+    "name": "SB550",
+    "category": "ショットキー",
+    "description": "足つきのショットキーバリアダイオード 50 V 5 A (DO-201AD、帯の側がカソード K)。1N5822 (3 A) より大きい電流に。電源の逆接続の保護・降圧 DC-DC の還流・太陽電池の逆流防止に。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88721/sb520.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.5,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.5,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-201AD_P15.24",
+    "height": 5.3,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "SB550",
+      "text": ".model SB550 D(IS=4.294e-05 N=1.592 RS=0.03634 BV=50 IBV=0.0004571 EG=0.698 XTI=2 CJO=1.115e-09 VJ=0.2 M=0.33)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay SB520〜SB560 データシート (Document Number 88721, 19-Oct-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (SB550・SB560 の順方向の代表特性) の 25 °C を読んだ 8 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (SB550・SB560 の容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏は繰り返しの最大逆電圧 50 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 150 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.9〜1.2 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SB520〜SB560 データシート (Document Number 88721, 19-Oct-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 50.0,
+      "i_max": 5.0,
+      "t_max": 150.0,
+      "theta_ja": 25.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.65 V (最大)、0.66 V (代表)",
+          "condition": "IF = 5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.5 mA (最大)",
+          "condition": "VR = 50 V、25 ℃ (100 ℃ では 25 mA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "220 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "8 ℃/W",
+          "condition": "接合部からリード (本体から 9.5 mm) まで"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  },
+  {
+    "name": "SB560",
+    "category": "ショットキー",
+    "description": "足つきのショットキーバリアダイオード 60 V 5 A (DO-201AD、帯の側がカソード K)。1N5822 (3 A) より大きい電流に。電源の逆接続の保護・降圧 DC-DC の還流・太陽電池の逆流防止に。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88721/sb520.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.5,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.5,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-201AD_P15.24",
+    "height": 5.3,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "SB560",
+      "text": ".model SB560 D(IS=4.294e-05 N=1.592 RS=0.03634 BV=60 IBV=0.0004571 EG=0.698 XTI=2 CJO=1.115e-09 VJ=0.2 M=0.33)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay SB520〜SB560 データシート (Document Number 88721, 19-Oct-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (SB550・SB560 の順方向の代表特性) の 25 °C を読んだ 8 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (SB550・SB560 の容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏は繰り返しの最大逆電圧 60 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 150 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.9〜1.2 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay SB520〜SB560 データシート (Document Number 88721, 19-Oct-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 60.0,
+      "i_max": 5.0,
+      "t_max": 150.0,
+      "theta_ja": 25.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.65 V (最大)、0.66 V (代表)",
+          "condition": "IF = 5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.5 mA (最大)",
+          "condition": "VR = 60 V、25 ℃ (100 ℃ では 25 mA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "220 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "8 ℃/W",
+          "condition": "接合部からリード (本体から 9.5 mm) まで"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  }
+]

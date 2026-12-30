@@ -41,6 +41,9 @@ pub struct Series {
     pub height: f64,
     /// The lands: the gap between them, their length along the part and their width (mm), and where they come from.
     pub land: (f64, f64, f64),
+    /// A leaded part (P6KE): the holes' pitch, the pads' diameter and the drill (mm); `land` is not used then.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lead: Option<(f64, f64, f64)>,
     pub land_note: String,
     pub rows: Vec<Row>,
 }
@@ -65,7 +68,7 @@ impl Row {
     }
 }
 
-const BUNDLED: &[&str] = &[include_str!("../tvss/SMAJ.tvs.json"), include_str!("../tvss/SMBJ.tvs.json")];
+const BUNDLED: &[&str] = &[include_str!("../tvss/SMAJ.tvs.json"), include_str!("../tvss/SMBJ.tvs.json"), include_str!("../tvss/P6KE.tvs.json")];
 
 impl Series {
     /// The bundled series (a file that does not read is a bug: the test reads them all).
@@ -168,6 +171,14 @@ pub fn make(s: &Series, r: &Row, bi: bool) -> Result<PartDef, String> {
             json!({"shape": "rect", "w": s.body.0, "h": s.body.1, "x": 0.0, "y": 0.0, "mark": "bar", "mark_pin": "K"}),
         )
     };
+    let (pads, foot) = match s.lead {
+        Some((pitch, d, drill)) => {
+            let hole = |pin: &str, x: f64, shape: &str| json!({"pin": pin, "x": x, "y": 0.0, "shape": shape, "w": d, "h": d, "drill": drill});
+            let (a, b) = if bi { ("1", "2") } else { ("K", "A") };
+            (json!([hole(a, -pitch / 2.0, "rect"), hole(b, pitch / 2.0, "circle")]), format!("D_{pkg}_P{}", g(pitch)))
+        }
+        None => (pads, format!("D_{pkg}_{}", s.maker)),
+    };
     let vf = s.vf.iter().find(|(upto, _)| r.vrwm() <= *upto + 1e-9).map(|(_, v)| *v);
     let way = if bi {
         "どちら向きの電圧もクランプする (極性なし)。交流の線や、+ と − が入れ替わることのある線に".to_string()
@@ -175,8 +186,9 @@ pub fn make(s: &Series, r: &Row, bi: bool) -> Result<PartDef, String> {
         "帯の側がカソード K で、守る線の + に K、GND に A をつなぐ。逆向きの電圧は順方向に流して抑える (電源の逆接続の短い間の保護にも)".to_string()
     };
     let description = format!(
-        "{maker} {name} TVS ダイオード ({dir}、{size} の面実装、{ppk} W)。{vrwm} V までの線をサージ・静電気から守る: ふだんは {ir} 以下しか流れず、{vbr} V ({it} mA) を超えると降伏して、{ipp} A のサージ (10/1000 µs) を {vc} V に抑える。{way}。DC ジャックや端子台の後ろ (電源の入口) に置き、VRWM が電源電圧より少し高いものを選ぶ。データシート ({maker} {series}) の表から作った等価モデル",
+        "{maker} {name} TVS ダイオード ({dir}、{size} の{mount}、{ppk} W)。{vrwm} V までの線をサージ・静電気から守る: ふだんは {ir} 以下しか流れず、{vbr} V ({it} mA) を超えると降伏して、{ipp} A のサージ (10/1000 µs) を {vc} V に抑える。{way}。DC ジャックや端子台の後ろ (電源の入口) に置き、VRWM が電源電圧より少し高いものを選ぶ。データシート ({maker} {series}) の表から作った等価モデル",
         maker = s.maker,
+        mount = if s.lead.is_some() { "足つき" } else { "面実装" },
         dir = if bi { "双方向" } else { "片方向" },
         size = s.size,
         ppk = g(s.ppk_w),
@@ -192,10 +204,13 @@ pub fn make(s: &Series, r: &Row, bi: bool) -> Result<PartDef, String> {
         json!({"name": "動作電圧 VRWM", "value": format!("{} V", g(r.vrwm())), "condition": format!("漏れ電流 {} 以下", ua(r.ir(bi)))}),
         json!({"name": "降伏電圧 VBR", "value": format!("{}〜{} V", g(r.3), g(r.4)), "condition": format!("IT = {} mA", g(r.5))}),
         json!({"name": "クランプ電圧 VC", "value": format!("{} V (最大)", g(r.8)), "condition": format!("IPP = {} A、10/1000 µs", g(r.9))}),
-        json!({"name": "クランプ電圧 VC", "value": format!("{} V (最大)", g(r.10)), "condition": format!("IPP = {} A、8/20 µs", g(r.11))}),
         json!({"name": "ピークパルス電力 PPK", "value": format!("{} W", g(s.ppk_w)), "condition": "10/1000 µs (1 ms)、25 ℃ から下げる"}),
         json!({"name": "定常の電力 PM(AV)", "value": format!("{} W", g(s.pm_w)), "condition": "リードが 75 ℃"}),
     ];
+    // (a table without the 8/20 µs columns has 0 there)
+    if r.10 > 0.0 {
+        rows.insert(3, json!({"name": "クランプ電圧 VC", "value": format!("{} V (最大)", g(r.10)), "condition": format!("IPP = {} A、8/20 µs", g(r.11))}));
+    }
     if !bi {
         rows.push(json!({"name": "順方向サージ電流 IFSM", "value": format!("{} A", g(s.ifsm_a)), "condition": "8.3 ms の半波 1 回"}));
         if let Some(v) = vf {
@@ -217,7 +232,7 @@ pub fn make(s: &Series, r: &Row, bi: bool) -> Result<PartDef, String> {
         "glyph": glyph,
         "pins": pins,
         "package": {"type": "explicit", "pads": pads, "holes": []},
-        "footprint_name": format!("D_{pkg}_{}", s.maker),
+        "footprint_name": foot,
         "height": s.height,
         "body": mark,
         "sim": {
@@ -248,7 +263,7 @@ mod tests {
         let mut n = 0;
         for s in &series {
             for r in &s.rows {
-                assert!(r.3 < r.4 && r.6 < r.3 && r.3 < r.8 && r.8 < r.10 && r.9 < r.11, "{}: the columns are out of order", r.0);
+                assert!(r.3 < r.4 && r.6 < r.3 && r.3 < r.8 && (r.10 == 0.0 || r.8 < r.10 && r.9 < r.11), "{}: the columns are out of order", r.0);
                 for bi in [false, true] {
                     let p = make(s, r, bi).unwrap_or_else(|e| panic!("{e}"));
                     assert!(!p.has_errors(), "{}: {:?}", p.name, p.validate());
@@ -261,7 +276,7 @@ mod tests {
                 }
             }
         }
-        assert_eq!(n, 2 * (56 + 57));
+        assert_eq!(n, 2 * (56 + 57 + 43));
         assert_eq!(bundled_parts().len(), n);
         let names: std::collections::HashSet<&str> = bundled_parts().iter().map(|p| p.name.as_str()).collect();
         assert_eq!(names.len(), n, "part numbers are not repeated");

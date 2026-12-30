@@ -4784,6 +4784,34 @@ fn write_crd_led_example() {
     std::fs::write(root.join("crd_led.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
 }
 
+/// Generates docs/examples/reset_max809.schjson: a 5 V supply that comes up, sags to 4.2 V for 50 ms and comes back, watched by a
+/// MAX809M (4.38 V). 1.2 s of transient:
+/// `cargo test -p app write_reset_max809_example -- --ignored`
+#[test]
+#[ignore]
+fn write_reset_max809_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let mut s = sch_core::Schematic::default();
+    let v1 = s.add(Kind::VSource, (0, 10), 0);
+    s.components[v1].value = "PWL(0 0 50m 5 600m 5 610m 4.2 660m 4.2 670m 5)".into();
+    label(&mut s, v1, "+", "VCC");
+    label(&mut s, v1, "-", "GND");
+    let p = part_lib::supervisor::bundled_parts().iter().find(|p| p.name == "MAX809M").unwrap();
+    let u = s.add_custom(p.symbol(), &p.default_value(), &p.footprint_name(), (24, 10), 0);
+    for (pin, net) in [("3", "VCC"), ("2", "RESET"), ("1", "GND")] {
+        label(&mut s, u, pin, net);
+    }
+    // the microcontroller's reset pin: its pull-up
+    let r = s.add(Kind::Resistor, (44, 10), 0);
+    s.components[r].value = "50k".into();
+    label(&mut s, r, "1", "VCC");
+    label(&mut s, r, "2", "RESET");
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "1.2".into(), tran_step: "1m".into(), ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("reset_max809.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
 /// Generates docs/examples/relay_srd.schjson: a 3.3 V pin turns the coil of an SRD-05VDC-SL-C on through a PN2222A, its contact
 /// moves 12 V from one lamp (an LED with a resistor) to the other. 60 ms of transient:
 /// `cargo test -p app write_relay_srd_example -- --ignored`

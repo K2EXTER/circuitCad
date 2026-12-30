@@ -1,0 +1,252 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "1m",
+    "tran_stop": "1.2",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        0,
+        10
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "PWL(0 0 50m 5 600m 5 610m 4.2 660m 4.2 670m 5)"
+    },
+    {
+      "custom": {
+        "name": "MAX809M",
+        "pins": [
+          {
+            "name": "VCC",
+            "number": "3",
+            "side": "top"
+          },
+          {
+            "kind": "output",
+            "name": "RESET",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "name": "GND",
+            "number": "1",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "rows": [
+            {
+              "condition": "VCC が下がるとき、25 ℃",
+              "name": "しきい値 VTH",
+              "value": "4.38 V (4.31〜4.45 V)"
+            },
+            {
+              "condition": "VCC が戻ってから RESET が High になるまで",
+              "name": "リセットの時間",
+              "value": "140〜460 ms"
+            },
+            {
+              "condition": "100 mV 下がったとき",
+              "name": "落ちてから RESET まで",
+              "value": "10 µs (代表)"
+            },
+            {
+              "condition": "0〜70 ℃",
+              "name": "電源電圧",
+              "value": "1.0〜5.5 V"
+            },
+            {
+              "condition": "VCC = 3.3 V",
+              "name": "電源電流",
+              "value": "0.5 µA (代表)、1.2 µA (最大)"
+            },
+            {
+              "name": "出力の電流",
+              "value": "20 mA (絶対最大)"
+            }
+          ],
+          "t_max": 125.0,
+          "theta_ja": 301.0,
+          "v_max": 6.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの表から作った等価モデルです (メーカーのモデルではありません)。しきい値 4.38 V (25 ℃ の typ)、電源電流 0.5 µA (3.3 V)、出力の抵抗は表の最大の電圧から Low 93.7 Ω・High 1.83e+03 Ω。",
+            "リセットの時間は表に最小 140 ms と最大 460 ms しか無いので、間の 250 ms にしました。実物はこの間のどこかです。途中で電源がまた下がると、時間は初めから数え直します。",
+            "しきい値の個体差 (4.31〜4.45 V) は、ばらつき・最悪ケースの解析でだけ入ります。",
+            "動作点から始める解析では、電源がずっと入っていたものとして RESET は High です。電源を入れた瞬間を見るには、電源を PULSE か PWL で 0 V から上げます。",
+            "扱わないもの: しきい値の温度による変化 (30 ppm/℃)、VCC が 1 V より低いときの出力、µs の短い落ち込みを無視する特性の細かい形。"
+          ],
+          "name": "MAX809M",
+          "origin": {
+            "kind": "equivalent",
+            "source": "onsemi MAX809/MAX810 シリーズ データシート (MAX809S/D Rev. 30, 2024-06)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3"
+          ],
+          "text": ".subckt MAX809M gnd reset vcc\n* the supply current (0.5 uA at 3.3 V)\nBq vcc gnd I=0.15u*max(V(vcc,gnd),0)\n* the threshold's difference from part to part (0 V; only the variation analyses move it)\nVtol vt gnd DC 0\n* spread Vtol -0.07 0.07 vth (data sheet: 4.31 to 4.45 V at 25 C)\nBok ok gnd V=step(V(vcc,gnd)-V(vt,gnd)-4.38,0.005)\n* the time-out: 1 nF charged to 1 V in 250 ms while VCC is good, emptied (about 10 us to act) when it is not\nCt t gnd 1n\nBt gnd t I=V(ok,gnd)*4e-09*(1-step(V(t,gnd)-1.2,0.05))-(1-V(ok,gnd))*18u*V(t,gnd)\n* the output, push-pull: 93.7 ohm down, 1.83e+03 ohm up; it is good from 1 V of VCC\nBh h gnd V=step(V(t,gnd)-1,0.02)*V(ok,gnd)\nBo reset gnd I=step(V(vcc,gnd)-0.8,0.2)*(V(h,gnd)*(V(reset,gnd)-V(vcc,gnd))/1832+(1-V(h,gnd))*V(reset,gnd)/93.75)\nRl reset gnd 1G\n.ends MAX809M"
+        }
+      },
+      "footprint": "SOT-23",
+      "kind": "Custom",
+      "pos": [
+        24,
+        10
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "MAX809M"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        44,
+        10
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "50k"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        0,
+        5
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        0,
+        15
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        24,
+        3
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        31,
+        10
+      ],
+      "text": "RESET"
+    },
+    {
+      "pos": [
+        24,
+        17
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        39,
+        10
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        49,
+        10
+      ],
+      "text": "RESET"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        0,
+        8
+      ],
+      "b": [
+        0,
+        5
+      ]
+    },
+    {
+      "a": [
+        0,
+        12
+      ],
+      "b": [
+        0,
+        15
+      ]
+    },
+    {
+      "a": [
+        24,
+        6
+      ],
+      "b": [
+        24,
+        3
+      ]
+    },
+    {
+      "a": [
+        28,
+        10
+      ],
+      "b": [
+        31,
+        10
+      ]
+    },
+    {
+      "a": [
+        24,
+        14
+      ],
+      "b": [
+        24,
+        17
+      ]
+    },
+    {
+      "a": [
+        42,
+        10
+      ],
+      "b": [
+        39,
+        10
+      ]
+    },
+    {
+      "a": [
+        46,
+        10
+      ],
+      "b": [
+        49,
+        10
+      ]
+    }
+  ]
+}

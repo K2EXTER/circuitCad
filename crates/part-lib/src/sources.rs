@@ -36,6 +36,8 @@ pub const SOURCES: &[Source] = &[
     source("crystal", crate::crystal::bundled_parts, Some(crate::crystal::families), true),
     source("bead", crate::bead::bundled_parts, Some(crate::bead::families), false),
     source("ntc", crate::ntc::bundled_parts, Some(crate::ntc::families), true),
+    source("shuntref", crate::shuntref::bundled_parts, Some(crate::shuntref::families), true),
+    source("supervisor", crate::supervisor::bundled_parts, Some(crate::supervisor::families), true),
     source("rarray", crate::rarray::bundled_parts, Some(crate::rarray::families), false),
     source("edlc", crate::edlc::bundled_parts, Some(crate::edlc::families), true),
     source("tvs", crate::tvs::bundled_parts, Some(crate::tvs::families), true),

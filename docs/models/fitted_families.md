@@ -733,3 +733,108 @@
 | LD1117S25 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
 | LD1117S33 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
 | LD1117S50 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+
+## bzx55c
+
+出典: Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)
+
+| 部品 | ずれの最大 |
+|---|---|
+| BZX55C2V4 | VZ 0.0 %・ZZT 24.0 %・VF 0.0 mV |
+| BZX55C2V7 | VZ 0.0 %・ZZT 30.9 %・VF 0.0 mV |
+| BZX55C3V0 | VZ 0.0 %・ZZT 29.1 %・VF 0.0 mV |
+| BZX55C3V3 | VZ 0.0 %・ZZT 25.9 %・VF 0.0 mV |
+| BZX55C3V6 | VZ 0.0 %・ZZT 16.9 %・VF 0.0 mV |
+| BZX55C3V9 | VZ 0.0 %・ZZT 7.9 %・VF 0.0 mV |
+| BZX55C4V3 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX55C4V7 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX55C5V1 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX55C5V6 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX55C6V2 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX55C6V8 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX55C7V5 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX55C8V2 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX55C9V1 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZX55C10 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZX55C11 | VZ 0.0 %・ZZT 0.0 %・ZZK 15.4 %・VF 0.0 mV |
+| BZX55C12 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZX55C13 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.7 %・VF 0.0 mV |
+| BZX55C15 | VZ 0.0 %・ZZT 0.0 %・ZZK 18.9 %・VF 0.0 mV |
+| BZX55C16 | VZ 0.0 %・ZZT 0.0 %・ZZK 6.3 %・VF 0.0 mV |
+| BZX55C18 | VZ 0.0 %・ZZT 0.0 %・ZZK 35.7 %・VF 0.0 mV |
+| BZX55C20 | VZ 0.0 %・ZZT 0.0 %・ZZK 16.3 %・VF 0.0 mV |
+| BZX55C22 | VZ 0.0 %・ZZT 0.0 %・ZZK 16.3 %・VF 0.0 mV |
+| BZX55C24 | VZ 0.0 %・ZZT 0.0 %・ZZK 73.1 %・VF 0.0 mV |
+| BZX55C27 | VZ 0.0 %・ZZT 0.0 %・ZZK 73.1 %・VF 0.0 mV |
+| BZX55C30 | VZ 0.0 %・ZZT 0.0 %・ZZK 73.1 %・VF 0.0 mV |
+| BZX55C33 | VZ 0.0 %・ZZT 0.0 %・ZZK 73.1 %・VF 0.0 mV |
+| BZX55C36 | VZ 0.0 %・ZZT 0.0 %・ZZK 73.1 %・VF 0.0 mV |
+| BZX55C39 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX55C43 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX55C47 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX55C51 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX55C56 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX55C62 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| BZX55C68 | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| BZX55C75 | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+
+## sb5x0
+
+出典: Vishay SB520〜SB560 データシート (Document Number 88721, 19-Oct-09)
+
+| 部品 | ずれの最大 |
+|---|---|
+| SB520 | VF 10.6 mV・CJ 2.4 % |
+| SB530 | VF 10.6 mV・CJ 2.4 % |
+| SB540 | VF 10.6 mV・CJ 2.4 % |
+| SB550 | VF 58.3 mV・CJ 2.9 % |
+| SB560 | VF 58.3 mV・CJ 2.9 % |
+
+## tip31
+
+出典: onsemi TIP31A〜TIP32C データシート (TIP31A/D Rev. 17, 2024-06)
+
+| 部品 | ずれの最大 |
+|---|---|
+| TIP31A | hFE 4.5 %・VBE 13.4 mV・VBE(sat) 8.0 mV・VCE(sat) 23.7 mV・Cibo 0.4 %・Cobo 1.0 % |
+| TIP31B | hFE 4.5 %・VBE 13.4 mV・VBE(sat) 8.0 mV・VCE(sat) 23.7 mV・Cibo 0.4 %・Cobo 1.0 % |
+| TIP31C | hFE 4.5 %・VBE 13.4 mV・VBE(sat) 8.0 mV・VCE(sat) 23.7 mV・Cibo 0.4 %・Cobo 1.0 % |
+
+## tip32
+
+出典: onsemi TIP31A〜TIP32C データシート (TIP31A/D Rev. 17, 2024-06)
+
+| 部品 | ずれの最大 |
+|---|---|
+| TIP32A | hFE 4.5 %・VBE 13.4 mV・VBE(sat) 8.0 mV・VCE(sat) 23.7 mV・Cibo 0.4 %・Cobo 1.0 % |
+| TIP32B | hFE 4.5 %・VBE 13.4 mV・VBE(sat) 8.0 mV・VCE(sat) 23.7 mV・Cibo 0.4 %・Cobo 1.0 % |
+| TIP32C | hFE 4.5 %・VBE 13.4 mV・VBE(sat) 8.0 mV・VCE(sat) 23.7 mV・Cibo 0.4 %・Cobo 1.0 % |
+
+## tip41
+
+出典: onsemi TIP41B〜TIP42C データシート (TIP41A/D Rev. 12, 2024-06)
+
+| 部品 | ずれの最大 |
+|---|---|
+| TIP41B | hFE 14.4 %・VBE 7.7 mV・VBE(sat) 12.1 mV・VCE(sat) 32.6 mV・Cibo 0.4 %・Cobo 0.4 % |
+| TIP41C | hFE 14.4 %・VBE 7.7 mV・VBE(sat) 12.1 mV・VCE(sat) 32.6 mV・Cibo 0.4 %・Cobo 0.4 % |
+
+## tip42
+
+出典: onsemi TIP41B〜TIP42C データシート (TIP41A/D Rev. 12, 2024-06)
+
+| 部品 | ずれの最大 |
+|---|---|
+| TIP42A | hFE 14.4 %・VBE 7.7 mV・VBE(sat) 12.1 mV・VCE(sat) 32.6 mV・Cibo 0.4 %・Cobo 0.4 % |
+| TIP42C | hFE 14.4 %・VBE 7.7 mV・VBE(sat) 12.1 mV・VCE(sat) 32.6 mV・Cibo 0.4 %・Cobo 0.4 % |
+
+## led_3mm
+
+出典: Kingbright WP710A10ID データシート (DSAL0505 Rev V.12A, 08/11/2023)
+
+| 部品 | ずれの最大 |
+|---|---|
+| WP710A10ID | VF 33.9 mV・CJ 0.0 % |
+| WP710A10SYD | VF 31.4 mV・CJ 0.0 % |
+| WP710A10SGD | VF 13.2 mV・CJ 0.0 % |
+| WP710A10QBC-D | VF 52.7 mV |

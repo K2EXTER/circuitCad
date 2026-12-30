@@ -386,6 +386,52 @@ fn table_thermistors_follow_their_b_constants() {
     }
 }
 
+/// The LM4040 references fed through a resistor from 3 V above: the table's voltage at its current, its change from 1 to 15 mA, and a
+/// voltage that falls when the current is under the minimum.
+#[test]
+fn the_lm4040_hold_their_voltages() {
+    for p in part_lib::shuntref::bundled_parts() {
+        let (k, a) = if p.name.contains("IZ") { ("2", "3") } else { ("1", "2") };
+        let volts = |amps: f64| {
+            let mut c = Circuit::new();
+            let n = c.node("k");
+            c.add(Element::ISource { name: "I1".into(), from: 0, to: n, wave: Waveform::Dc(amps), ac: None });
+            place(&mut c, p, "U1", &[(k, "k"), (a, "0")]);
+            v(&dc_op(&c).unwrap(), "k")
+        };
+        let vr: f64 = match p.name.rsplit('-').next().unwrap() { "2.0" => 2.048, "4.1" => 4.096, "8.2" => 8.192, x => x.parse().unwrap() };
+        let at = if vr > 6.0 { 150e-6 } else { 100e-6 };
+        assert!((volts(at) - vr).abs() < 1e-4, "{}: {} V", p.name, volts(at));
+        let rise = (volts(15e-3) - volts(1e-3)) * 1e3;
+        assert!((2.4..8.1).contains(&rise), "{}: {rise} mV", p.name);
+        assert!(volts(30e-6) < 0.9 * vr, "{} starved: {} V", p.name, volts(30e-6));
+    }
+}
+
+/// The MAX809: the output is low while the supply comes up and for the time-out after it, high then, low within some 10 µs when the supply
+/// falls below the threshold, and the time starts again when it comes back.
+#[test]
+fn the_max809_holds_the_reset_until_the_supply_is_good() {
+    let jobs: Vec<&PartDef> = part_lib::supervisor::bundled_parts().iter().collect();
+    par_map(&jobs, |p| {
+        let vth = part_lib::supervisor::families()[0].members.iter().find(|m| m.name == p.name).unwrap().key;
+        let (good, bad) = (vth + 0.1, vth - 0.1);
+        let mut c = Circuit::new();
+        let n = c.node("vcc");
+        let wave = Waveform::Pwl(vec![(0.0, 0.0), (1e-3, good), (0.4, good), (0.4 + 1e-6, bad), (0.41, bad), (0.41 + 1e-6, good)]);
+        c.add(Element::VSource { name: "V1".into(), p: n, n: 0, wave, ac: None });
+        res(&mut c, "RL", "rst", "0", 1e6);
+        place(&mut c, p, "U1", &[("1", "0"), ("2", "rst"), ("3", "vcc")]);
+        let t = transient(&c, &TranSettings { tstop: 0.8, tstep: 1e-3, uic: false }).unwrap();
+        let s = t.signal("V(rst)").unwrap();
+        let at = |when: f64| s.values[t.time.iter().position(|x| *x >= when).unwrap()];
+        for (when, high) in [(0.1, false), (0.23, false), (0.27, true), (0.39, true), (0.4 + 100e-6, false), (0.6, false), (0.7, true)] {
+            assert_eq!(at(when) > 0.9 * bad, high, "{} at {when} s: {} V", p.name, at(when));
+            assert!(high || at(when) < 0.3, "{} at {when} s: {} V", p.name, at(when));
+        }
+    });
+}
+
 /// Bourns MF-MSMF150/24X (a PTC, resettable): 1 A (below its 1.5 A hold) flows on; 5 A (over its 3 A trip) trips it within a few
 /// seconds, and then only what keeps it near 1 W flows (about 0.2 A at 5 V).
 #[test]

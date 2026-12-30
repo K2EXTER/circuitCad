@@ -1,0 +1,314 @@
+{
+  "family": {
+    "maker": "onsemi",
+    "series": "TIP42",
+    "kind": "PNP パワートランジスタ (6 A)",
+    "size": "TO-220",
+    "default": "TIP42C",
+    "drum": "コレクタ・エミッタ間の電圧 VCEO",
+    "drum_tip": "コレクタとエミッタの間にかけてよい電圧の最大です。回路の最大の電圧より余裕を見て選びます。電圧のほかの特性は同じです。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "VCEO (60〜100 V)",
+    "search": "PNP パワートランジスタ 足つき 放熱板 オーディオ 出力 リニア電源 モーター TIP42 2SC 2SA"
+  },
+  "base": {
+    "fit": {
+      "kind": "bjt",
+      "read": "2026-12-31",
+      "pnp": true,
+      "hfe_absolute": true,
+      "hfe_peak": 1.0,
+      "hfe_weight": 40.0,
+      "fit_nf": true,
+      "source": "onsemi TIP41B〜TIP42C データシート (TIP41A/D Rev. 12, 2024-06)",
+      "url": "https://www.onsemi.com/pdf/datasheet/tip41a-d.pdf",
+      "figs": {
+        "hfe": "図 8",
+        "on": "図 10",
+        "cap": "図 7"
+      },
+      "hfe_note": "表の hFE は 15〜75 (IC = 3 A、VCE = 4 V) と幅が広いので、図 8 (VCE = 2 V、25 °C) の値をそのまま使いました。NPN と PNP で同じ図です。実物の hFE は個体で大きく違います。",
+      "hfe_vce": 2.0,
+      "hfe_norm": [
+        [
+          0.07,
+          100.7
+        ],
+        [
+          0.1,
+          103.8
+        ],
+        [
+          0.2,
+          105.4
+        ],
+        [
+          0.3,
+          103.0
+        ],
+        [
+          0.5,
+          94.2
+        ],
+        [
+          0.7,
+          85.8
+        ],
+        [
+          1,
+          74.5
+        ],
+        [
+          1.5,
+          59.1
+        ],
+        [
+          2,
+          48.9
+        ],
+        [
+          3,
+          35.4
+        ],
+        [
+          4,
+          27.2
+        ],
+        [
+          5,
+          21.6
+        ]
+      ],
+      "on_vce": 4.0,
+      "vbe_on": [
+        [
+          0.1,
+          0.6343
+        ],
+        [
+          0.2,
+          0.6694
+        ],
+        [
+          0.3,
+          0.6911
+        ],
+        [
+          0.5,
+          0.72
+        ],
+        [
+          1,
+          0.7849
+        ],
+        [
+          2,
+          0.8987
+        ],
+        [
+          3,
+          1.0111
+        ],
+        [
+          4,
+          1.1242
+        ]
+      ],
+      "vbe_sat": [
+        [
+          0.1,
+          0.676
+        ],
+        [
+          0.2,
+          0.7077
+        ],
+        [
+          0.3,
+          0.7286
+        ],
+        [
+          0.5,
+          0.7617
+        ],
+        [
+          1,
+          0.8257
+        ],
+        [
+          2,
+          0.9411
+        ],
+        [
+          3,
+          1.0565
+        ],
+        [
+          4,
+          1.1762
+        ]
+      ],
+      "vce_sat": [
+        [
+          0.3,
+          0.0458
+        ],
+        [
+          0.5,
+          0.0631
+        ],
+        [
+          1,
+          0.1148
+        ],
+        [
+          2,
+          0.2316
+        ],
+        [
+          3,
+          0.3501
+        ],
+        [
+          4,
+          0.4596
+        ],
+        [
+          5,
+          0.578
+        ]
+      ],
+      "cibo": [
+        [
+          0.5,
+          1.62e-10
+        ],
+        [
+          1,
+          1.431e-10
+        ],
+        [
+          2,
+          1.243e-10
+        ],
+        [
+          5,
+          1e-10
+        ]
+      ],
+      "cobo": [
+        [
+          1,
+          9.03e-11
+        ],
+        [
+          2,
+          8.13e-11
+        ],
+        [
+          5,
+          6.82e-11
+        ],
+        [
+          10,
+          5.88e-11
+        ],
+        [
+          20,
+          5.05e-11
+        ]
+      ],
+      "ft_typ": 3000000.0,
+      "vaf": [
+        100.0,
+        "データシートに出力の特性が無いので、仮に 100 V としました"
+      ],
+      "remarks": [
+        "hFE: figure 8's middle curve (25 C; the reader's label had slipped to the lowest one, checked on the rendered page)",
+        "VBE from 0.1 A up: below, the drawn lines rise 110 mV a decade",
+        "fT: the table's min 3 MHz (no typ)",
+        "the data sheet draws one set of figures for the NPN and the PNP"
+      ]
+    },
+    "part": {
+      "category": "トランジスタ",
+      "prefix": "Q",
+      "glyph": "pnp",
+      "description": "PNP パワートランジスタ −${V} V −6 A (TO-220、ピン1=B 2=C 3=E、放熱板は C)。放熱板を付けて 65 W まで (無しでは 2 W)。リニア電源・モーター・オーディオの出力に。ダーリントン (TIP120 など) より飽和電圧が低い代わりに、ベース電流が多く要る (コレクタ電流の 1/10 ほど)。TIP41 が相手 (コンプリメンタリ)。データシート (onsemi) の表と代表特性から作った等価モデル",
+      "footprint_name": "TO-220-3",
+      "pins": [
+        {
+          "number": "1",
+          "name": "B",
+          "side": "left"
+        },
+        {
+          "number": "2",
+          "name": "C",
+          "side": "top"
+        },
+        {
+          "number": "3",
+          "name": "E",
+          "side": "bottom"
+        }
+      ],
+      "package": {
+        "type": "single_row",
+        "pins": 3,
+        "pitch": 2.54,
+        "pad_d": 2.0,
+        "drill": 1.1
+      },
+      "sim": {
+        "kind": "model",
+        "element": "Q",
+        "pins": [
+          "2",
+          "1",
+          "3"
+        ]
+      },
+      "ratings": {
+        "i_max": 6.0,
+        "p_max": 65.0,
+        "t_max": 150.0,
+        "theta_jc": 1.67,
+        "theta_ja": 57,
+        "rows": [
+          {
+            "name": "電流増幅率 hFE",
+            "value": "30 (最小)",
+            "condition": "IC = 0.3 A、VCE = 4 V"
+          },
+          {
+            "name": "電流増幅率 hFE",
+            "value": "15〜75",
+            "condition": "IC = 3 A、VCE = 4 V"
+          },
+          {
+            "name": "飽和電圧 VCE(sat)",
+            "value": "1.5 V (最大)",
+            "condition": "IC = 6 A、IB = 600 mA"
+          },
+          {
+            "name": "コレクタ電流 (ピーク)",
+            "value": "10 A"
+          },
+          {
+            "name": "遮断周波数 fT",
+            "value": "3 MHz (最小)",
+            "condition": "IC = 0.5 A、VCE = 10 V"
+          },
+          {
+            "name": "熱抵抗",
+            "value": "接合部〜ケース 1.67 ℃/W、周囲 57 ℃/W"
+          }
+        ]
+      }
+    }
+  },
+  "variants": [
+    {"key": 60, "label": "60 V (TIP42A)", "vars": {"V": "60"}, "fit": {"name": "TIP42A"}, "part": {"ratings": {"v_max": 60.0}}, "table": [{"is": "hfe", "min": 15.0, "max": 75.0, "ic": 3.0, "vce": 4.0}, {"is": "sat", "vce": 1.5, "ic": 6.0, "ib": 0.6}]},
+    {"key": 100, "label": "100 V (TIP42C)", "vars": {"V": "100"}, "fit": {"name": "TIP42C"}, "part": {"ratings": {"v_max": 100.0}}, "table": [{"is": "hfe", "min": 15.0, "max": 75.0, "ic": 3.0, "vce": 4.0}, {"is": "sat", "vce": 1.5, "ic": 6.0, "ib": 0.6}]}
+  ]
+}

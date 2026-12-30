@@ -1,0 +1,473 @@
+[
+  {
+    "name": "TIP31A",
+    "category": "トランジスタ",
+    "description": "NPN パワートランジスタ 60 V 3 A (TO-220、ピン1=B 2=C 3=E、放熱板は C)。放熱板を付けて 40 W まで (無しでは 2 W)。リニア電源・モーター・オーディオの出力に。ダーリントン (TIP120 など) より飽和電圧が低い代わりに、ベース電流が多く要る (コレクタ電流の 1/10 ほど)。TIP32 が相手 (コンプリメンタリ)。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/tip31a-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "TIP31A",
+      "text": ".model TIP31A NPN(IS=1.071e-11 BF=575.6 NF=1.059 VAF=100 IKF=0.2333 ISE=8.183e-12 NE=1.381 BR=26.28 RB=0 RE=0.1208 RC=0 CJE=3.218e-10 VJE=0.6 MJE=0.52 CJC=3.109e-10 VJC=0.8 MJC=0.48 TF=5.305e-08)",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi TIP31A〜TIP32C データシート (TIP31A/D Rev. 17, 2024-06)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 8 (hFE の電流による変化)・図 10 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 10〜50 (IC = 3 A、VCE = 4 V) と幅が広いので、図 8 (VCE = 2 V、25 °C) の値をそのまま使いました。NPN と PNP で同じ図です。実物の hFE は個体で大きく違います。",
+        "容量: 図 7 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の typ 3 MHz から TF を決めました。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、仮に 100 V としました。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi TIP31A〜TIP32C データシート (TIP31A/D Rev. 17, 2024-06)"
+      }
+    },
+    "ratings": {
+      "v_max": 60.0,
+      "i_max": 3.0,
+      "p_max": 40.0,
+      "t_max": 150.0,
+      "theta_jc": 3.125,
+      "theta_ja": 62.5,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "25 (最小)",
+          "condition": "IC = 1 A、VCE = 4 V"
+        },
+        {
+          "name": "電流増幅率 hFE",
+          "value": "10〜50",
+          "condition": "IC = 3 A、VCE = 4 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "1.2 V (最大)",
+          "condition": "IC = 3 A、IB = 375 mA"
+        },
+        {
+          "name": "コレクタ電流 (ピーク)",
+          "value": "5 A"
+        },
+        {
+          "name": "遮断周波数 fT",
+          "value": "3 MHz (最小)",
+          "condition": "IC = 0.5 A、VCE = 10 V"
+        },
+        {
+          "name": "熱抵抗",
+          "value": "接合部〜ケース 3.125 ℃/W、周囲 62.5 ℃/W"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                58.8,
+                5.0
+              ],
+              [
+                60.0,
+                5.0
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                38.2,
+                5.0
+              ],
+              [
+                60.0,
+                1.91
+              ]
+            ]
+          },
+          {
+            "t": 0.005,
+            "points": [
+              [
+                27.7,
+                5.0
+              ],
+              [
+                60.0,
+                0.691
+              ]
+            ]
+          },
+          {
+            "t": 0.0,
+            "points": [
+              [
+                13.1,
+                3.0
+              ],
+              [
+                40.0,
+                0.99
+              ],
+              [
+                60.0,
+                0.403
+              ]
+            ]
+          }
+        ],
+        "tj": 150.0,
+        "from": "データシートの図 5 (TJ ≤ 150 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "npn"
+  },
+  {
+    "name": "TIP31B",
+    "category": "トランジスタ",
+    "description": "NPN パワートランジスタ 80 V 3 A (TO-220、ピン1=B 2=C 3=E、放熱板は C)。放熱板を付けて 40 W まで (無しでは 2 W)。リニア電源・モーター・オーディオの出力に。ダーリントン (TIP120 など) より飽和電圧が低い代わりに、ベース電流が多く要る (コレクタ電流の 1/10 ほど)。TIP32 が相手 (コンプリメンタリ)。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/tip31a-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "TIP31B",
+      "text": ".model TIP31B NPN(IS=1.071e-11 BF=575.6 NF=1.059 VAF=100 IKF=0.2333 ISE=8.183e-12 NE=1.381 BR=26.28 RB=0 RE=0.1208 RC=0 CJE=3.218e-10 VJE=0.6 MJE=0.52 CJC=3.109e-10 VJC=0.8 MJC=0.48 TF=5.305e-08)",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi TIP31A〜TIP32C データシート (TIP31A/D Rev. 17, 2024-06)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 8 (hFE の電流による変化)・図 10 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 10〜50 (IC = 3 A、VCE = 4 V) と幅が広いので、図 8 (VCE = 2 V、25 °C) の値をそのまま使いました。NPN と PNP で同じ図です。実物の hFE は個体で大きく違います。",
+        "容量: 図 7 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の typ 3 MHz から TF を決めました。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、仮に 100 V としました。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi TIP31A〜TIP32C データシート (TIP31A/D Rev. 17, 2024-06)"
+      }
+    },
+    "ratings": {
+      "v_max": 80.0,
+      "i_max": 3.0,
+      "p_max": 40.0,
+      "t_max": 150.0,
+      "theta_jc": 3.125,
+      "theta_ja": 62.5,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "25 (最小)",
+          "condition": "IC = 1 A、VCE = 4 V"
+        },
+        {
+          "name": "電流増幅率 hFE",
+          "value": "10〜50",
+          "condition": "IC = 3 A、VCE = 4 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "1.2 V (最大)",
+          "condition": "IC = 3 A、IB = 375 mA"
+        },
+        {
+          "name": "コレクタ電流 (ピーク)",
+          "value": "5 A"
+        },
+        {
+          "name": "遮断周波数 fT",
+          "value": "3 MHz (最小)",
+          "condition": "IC = 0.5 A、VCE = 10 V"
+        },
+        {
+          "name": "熱抵抗",
+          "value": "接合部〜ケース 3.125 ℃/W、周囲 62.5 ℃/W"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                71.0,
+                5.0
+              ],
+              [
+                80.0,
+                3.87
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                38.2,
+                5.0
+              ],
+              [
+                80.0,
+                1.03
+              ]
+            ]
+          },
+          {
+            "t": 0.005,
+            "points": [
+              [
+                27.7,
+                5.0
+              ],
+              [
+                80.0,
+                0.331
+              ]
+            ]
+          },
+          {
+            "t": 0.0,
+            "points": [
+              [
+                13.1,
+                3.0
+              ],
+              [
+                40.0,
+                0.99
+              ],
+              [
+                80.0,
+                0.213
+              ]
+            ]
+          }
+        ],
+        "tj": 150.0,
+        "from": "データシートの図 5 (TJ ≤ 150 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "npn"
+  },
+  {
+    "name": "TIP31C",
+    "category": "トランジスタ",
+    "description": "NPN パワートランジスタ 100 V 3 A (TO-220、ピン1=B 2=C 3=E、放熱板は C)。放熱板を付けて 40 W まで (無しでは 2 W)。リニア電源・モーター・オーディオの出力に。ダーリントン (TIP120 など) より飽和電圧が低い代わりに、ベース電流が多く要る (コレクタ電流の 1/10 ほど)。TIP32 が相手 (コンプリメンタリ)。データシート (onsemi) の表と代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/tip31a-d.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "B",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "C",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "E",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "model",
+      "element": "Q",
+      "name": "TIP31C",
+      "text": ".model TIP31C NPN(IS=1.071e-11 BF=575.6 NF=1.059 VAF=100 IKF=0.2333 ISE=8.183e-12 NE=1.381 BR=26.28 RB=0 RE=0.1208 RC=0 CJE=3.218e-10 VJE=0.6 MJE=0.52 CJC=3.109e-10 VJC=0.8 MJC=0.48 TF=5.305e-08)",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi TIP31A〜TIP32C データシート (TIP31A/D Rev. 17, 2024-06)。データシートとの比べは docs/models/fitted_families.md。",
+        "直流: 図 8 (hFE の電流による変化)・図 10 (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。表の hFE は 10〜50 (IC = 3 A、VCE = 4 V) と幅が広いので、図 8 (VCE = 2 V、25 °C) の値をそのまま使いました。NPN と PNP で同じ図です。実物の hFE は個体で大きく違います。",
+        "容量: 図 7 の Cibo・Cobo に CJE・CJC を当てはめました。速さ: fT の typ 3 MHz から TF を決めました。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、仮に 100 V としました。",
+        "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi TIP31A〜TIP32C データシート (TIP31A/D Rev. 17, 2024-06)"
+      }
+    },
+    "ratings": {
+      "v_max": 100.0,
+      "i_max": 3.0,
+      "p_max": 40.0,
+      "t_max": 150.0,
+      "theta_jc": 3.125,
+      "theta_ja": 62.5,
+      "rows": [
+        {
+          "name": "電流増幅率 hFE",
+          "value": "25 (最小)",
+          "condition": "IC = 1 A、VCE = 4 V"
+        },
+        {
+          "name": "電流増幅率 hFE",
+          "value": "10〜50",
+          "condition": "IC = 3 A、VCE = 4 V"
+        },
+        {
+          "name": "飽和電圧 VCE(sat)",
+          "value": "1.2 V (最大)",
+          "condition": "IC = 3 A、IB = 375 mA"
+        },
+        {
+          "name": "コレクタ電流 (ピーク)",
+          "value": "5 A"
+        },
+        {
+          "name": "遮断周波数 fT",
+          "value": "3 MHz (最小)",
+          "condition": "IC = 0.5 A、VCE = 10 V"
+        },
+        {
+          "name": "熱抵抗",
+          "value": "接合部〜ケース 3.125 ℃/W、周囲 62.5 ℃/W"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                71.0,
+                5.0
+              ],
+              [
+                100.0,
+                2.39
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                38.2,
+                5.0
+              ],
+              [
+                100.0,
+                0.64
+              ]
+            ]
+          },
+          {
+            "t": 0.005,
+            "points": [
+              [
+                27.7,
+                5.0
+              ],
+              [
+                100.0,
+                0.187
+              ]
+            ]
+          },
+          {
+            "t": 0.0,
+            "points": [
+              [
+                13.1,
+                3.0
+              ],
+              [
+                40.0,
+                0.99
+              ],
+              [
+                100.0,
+                0.13
+              ]
+            ]
+          }
+        ],
+        "tj": 150.0,
+        "from": "データシートの図 5 (TJ ≤ 150 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "npn"
+  }
+]

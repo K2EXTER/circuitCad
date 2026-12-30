@@ -1,0 +1,86 @@
+{
+  "family": {
+    "maker": "Kingbright",
+    "series": "WP710A10",
+    "kind": "LED (色ちがい、足つき)",
+    "size": "3 mm (T-1)",
+    "default": "WP710A10ID",
+    "drum": "色 (主波長)",
+    "drum_tip": "光の色です。色で順方向電圧 VF が違い (赤・黄・緑は約 2 V、青は約 3.3 V)、同じ抵抗でも流れる電流が変わります。3.3 V の電源では、青は暗いか点かないことがあります。mcd は 20 mA での明るさの代表値で、大きいほど少ない電流で済みます。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "色 (赤・黄・緑・青)",
+    "search": "LED 発光ダイオード 3mm 砲弾型 足つき T-1 赤 緑 青 黄 表示 ランプ"
+  },
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-31",
+      "no_recovery": "逆回復は扱いません (データシートに trr は無い)。"
+    },
+    "part": {
+      "category": "LED",
+      "prefix": "D",
+      "glyph": "led",
+      "footprint_name": "LED_3mm",
+      "height": 5.4,
+      "body": {
+        "shape": "circle",
+        "w": 3.2,
+        "h": 0.0,
+        "mark": "bar",
+        "mark_pin": "K"
+      },
+      "pins": [
+        {
+          "number": "K",
+          "name": "K",
+          "side": "right"
+        },
+        {
+          "number": "A",
+          "name": "A",
+          "side": "left"
+        }
+      ],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {
+            "pin": "K",
+            "x": -1.27,
+            "y": 0.0,
+            "shape": "rect",
+            "w": 1.8,
+            "h": 1.8,
+            "drill": 0.9
+          },
+          {
+            "pin": "A",
+            "x": 1.27,
+            "y": 0.0,
+            "shape": "circle",
+            "w": 1.8,
+            "h": 1.8,
+            "drill": 0.9
+          }
+        ]
+      },
+      "sim": {
+        "kind": "model",
+        "element": "D",
+        "pins": [
+          "A",
+          "K"
+        ]
+      },
+      "ratings": {
+        "v_max": 5.0
+      }
+    }
+  },
+  "variants": [
+    {"key": -617, "label": "赤 617 nm (VF 1.9 V、30 mcd)", "fit": {"name": "WP710A10ID", "source": "Kingbright WP710A10ID データシート (DSAL0505 Rev V.12A, 08/11/2023)", "url": "https://www.kingbrightusa.com/images/catalog/SPEC/WP710A10ID.pdf", "forward": {"at": "Forward Current vs. Forward Voltage の図 (Ta = 25 °C)", "points": [[0.0005, 1.6], [0.001, 1.641], [0.002, 1.694], [0.005, 1.802], [0.01, 1.903], [0.015, 1.953]]}, "hot": {"temp": 85.0, "points": [[0.0005, 1.486], [0.001, 1.527], [0.002, 1.58], [0.005, 1.688], [0.01, 1.789], [0.015, 1.839]]}, "breakdown": {"v": 5.0, "i": 9.999999999999999e-06, "note": "降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)"}, "capacitance": {"at": "表の容量 C の typ 15 pF (曲線が無いので VJ と M は決め打ち)", "points": [[0.0, 1.5e-11]]}, "remarks": ["forward: the figure's curve (ds trace strokes)", "hot: the 25 C curve moved by the table's temperature coefficient -1.9 mV/C to 85 C"]}, "part": {"description": "赤色の LED 3 mm (T-1、標準の赤、拡散レンズ、GaAsP/GaP) WP710A10ID。VF 1.9 V typ / 2.3 V max (10 mA)、最大電流 30 mA。足の短い側がカソードで、電流を決める抵抗を必ず直列に入れる。データシート (Kingbright) の代表特性から作った等価モデル", "ratings": {"i_max": 0.03, "p_max": 0.075, "t_max": 125.0, "theta_ja": 680.0, "rows": [{"name": "順方向電圧", "value": "1.9 V (typ)・2.3 V (max)", "condition": "IF = 10 mA"}, {"name": "光度", "value": "12 mcd (min)・30 mcd (typ)", "condition": "IF = 20 mA"}, {"name": "主波長", "value": "617 nm", "condition": "IF = 10 mA"}, {"name": "ピーク電流", "value": "160 mA", "condition": "デューティ 1/10・パルス幅 0.1 ms"}, {"name": "温度係数 (VF)", "value": "-1.9 mV/℃", "condition": "IF = 10 mA"}, {"name": "熱抵抗 θJA", "value": "680 ℃/W", "condition": "FR4 の基板、パッド 16 mm² 以上"}]}}, "table": [{"is": "vf", "max": 2.3, "at": 0.01}]},
+    {"key": -590, "label": "黄 590 nm (VF 2 V、900 mcd)", "fit": {"name": "WP710A10SYD", "source": "Kingbright WP710A10SYD データシート (DSAL0560 Rev V.8B, 01/08/2021)", "url": "https://www.kingbrightusa.com/images/catalog/SPEC/WP710A10SYD.pdf", "forward": {"at": "Forward Current vs. Forward Voltage の図 (Ta = 25 °C)", "points": [[0.0005, 1.769], [0.001, 1.796], [0.002, 1.83], [0.005, 1.891], [0.01, 1.944], [0.015, 1.978], [0.02, 2.005], [0.025, 2.024], [0.029, 2.04]]}, "hot": {"temp": 85.0, "points": [[0.0005, 1.649], [0.001, 1.676], [0.002, 1.71], [0.005, 1.771], [0.01, 1.824], [0.015, 1.858], [0.02, 1.885], [0.025, 1.904], [0.029, 1.92]]}, "breakdown": {"v": 5.0, "i": 9.999999999999999e-06, "note": "降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)"}, "capacitance": {"at": "表の容量 C の typ 25 pF (曲線が無いので VJ と M は決め打ち)", "points": [[0.0, 2.5e-11]]}, "remarks": ["forward: the figure's curve (ds trace strokes)", "hot: the 25 C curve moved by the table's temperature coefficient -2.0 mV/C to 85 C"]}, "part": {"description": "黄色の LED 3 mm (T-1、高輝度、拡散レンズ、AlGaInP) WP710A10SYD。VF 2 V typ / 2.5 V max (20 mA)、最大電流 30 mA。足の短い側がカソードで、電流を決める抵抗を必ず直列に入れる。データシート (Kingbright) の代表特性から作った等価モデル", "ratings": {"i_max": 0.03, "p_max": 0.075, "t_max": 115.0, "theta_ja": 780.0, "rows": [{"name": "順方向電圧", "value": "2 V (typ)・2.5 V (max)", "condition": "IF = 20 mA"}, {"name": "光度", "value": "480 mcd (min)・900 mcd (typ)", "condition": "IF = 20 mA"}, {"name": "主波長", "value": "590 nm", "condition": "IF = 20 mA"}, {"name": "ピーク電流", "value": "150 mA", "condition": "デューティ 1/10・パルス幅 0.1 ms"}, {"name": "温度係数 (VF)", "value": "-2 mV/℃", "condition": "IF = 20 mA"}, {"name": "熱抵抗 θJA", "value": "780 ℃/W", "condition": "FR4 の基板、パッド 16 mm² 以上"}]}}, "table": [{"is": "vf", "max": 2.5, "at": 0.02}]},
+    {"key": -568, "label": "緑 568 nm (VF 2.2 V、40 mcd)", "fit": {"name": "WP710A10SGD", "source": "Kingbright WP710A10SGD データシート (DSAL0544 Rev V.7B, 05/04/2020)", "url": "https://www.kingbrightusa.com/images/catalog/SPEC/WP710A10SGD.pdf", "forward": {"at": "Forward Current vs. Forward Voltage の図 (Ta = 25 °C)", "points": [[0.0005, 1.786], [0.001, 1.821], [0.002, 1.867], [0.005, 1.941], [0.01, 2.03], [0.015, 2.118], [0.02, 2.203], [0.025, 2.287]]}, "hot": {"temp": 85.0, "points": [[0.0005, 1.666], [0.001, 1.701], [0.002, 1.747], [0.005, 1.821], [0.01, 1.91], [0.015, 1.998], [0.02, 2.083], [0.025, 2.167]]}, "breakdown": {"v": 5.0, "i": 9.999999999999999e-06, "note": "降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 10 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)"}, "capacitance": {"at": "表の容量 C の typ 15 pF (曲線が無いので VJ と M は決め打ち)", "points": [[0.0, 1.5e-11]]}, "remarks": ["forward: the figure's curve (ds trace strokes)", "hot: the 25 C curve moved by the table's temperature coefficient -2.0 mV/C to 85 C"]}, "part": {"description": "緑色の LED 3 mm (T-1、昔ながらの黄緑、拡散レンズ、GaP) WP710A10SGD。VF 2.2 V typ / 2.5 V max (20 mA)、最大電流 25 mA。足の短い側がカソードで、電流を決める抵抗を必ず直列に入れる。データシート (Kingbright) の代表特性から作った等価モデル", "ratings": {"i_max": 0.025, "p_max": 0.0625, "t_max": 110.0, "theta_ja": 680.0, "rows": [{"name": "順方向電圧", "value": "2.2 V (typ)・2.5 V (max)", "condition": "IF = 20 mA"}, {"name": "光度", "value": "18 mcd (min)・40 mcd (typ)", "condition": "IF = 20 mA"}, {"name": "主波長", "value": "568 nm", "condition": "IF = 20 mA"}, {"name": "ピーク電流", "value": "140 mA", "condition": "デューティ 1/10・パルス幅 0.1 ms"}, {"name": "温度係数 (VF)", "value": "-2 mV/℃", "condition": "IF = 20 mA"}, {"name": "熱抵抗 θJA", "value": "680 ℃/W", "condition": "FR4 の基板、パッド 16 mm² 以上"}]}}, "table": [{"is": "vf", "max": 2.5, "at": 0.02}]},
+    {"key": -465, "label": "青 465 nm (VF 3.3 V、2300 mcd)", "fit": {"name": "WP710A10QBC-D", "source": "Kingbright WP710A10QBC/D データシート (DSAL0520 Rev V.13B, 03/25/2025)", "url": "https://www.kingbrightusa.com/images/catalog/SPEC/WP710A10QBC-D.pdf", "forward": {"at": "Forward Current vs. Forward Voltage の図 (Ta = 25 °C)", "points": [[0.002, 2.663], [0.005, 2.812], [0.01, 3.008], [0.015, 3.164], [0.02, 3.307], [0.025, 3.415], [0.029, 3.489]]}, "hot": {"temp": 85.0, "points": [[0.002, 2.483], [0.005, 2.632], [0.01, 2.828], [0.015, 2.984], [0.02, 3.127], [0.025, 3.235], [0.029, 3.309]]}, "breakdown": {"v": 5.0, "i": 4.9999999999999996e-05, "note": "降伏はデータシートに無いので、逆電圧の絶対最大定格 5 V に置いた (電流は表の IR の最大 50 µA。実物の LED は逆電圧に弱いので、5 V を超えないようにします)"}, "capacitance": {"at": "データシートに容量が無いので入れない", "points": []}, "remarks": ["forward: the figure's curve (ds trace strokes)", "hot: the 25 C curve moved by the table's temperature coefficient -3.0 mV/C to 85 C"]}, "part": {"description": "青色の LED 3 mm (T-1、高輝度、透明レンズ、InGaN) WP710A10QBC/D。VF 3.3 V typ / 4 V max (20 mA)、最大電流 30 mA。足の短い側がカソードで、電流を決める抵抗を必ず直列に入れる。3.3 V の電源では暗いか点かないことがある。データシート (Kingbright) の代表特性から作った等価モデル", "ratings": {"i_max": 0.03, "p_max": 0.12, "t_max": 115.0, "theta_ja": 640.0, "rows": [{"name": "順方向電圧", "value": "3.3 V (typ)・4 V (max)", "condition": "IF = 20 mA"}, {"name": "光度", "value": "1300 mcd (min)・2300 mcd (typ)", "condition": "IF = 20 mA"}, {"name": "主波長", "value": "465 nm", "condition": "IF = 20 mA"}, {"name": "ピーク電流", "value": "150 mA", "condition": "デューティ 1/10・パルス幅 0.1 ms"}, {"name": "温度係数 (VF)", "value": "-3 mV/℃", "condition": "IF = 20 mA"}, {"name": "熱抵抗 θJA", "value": "640 ℃/W", "condition": "FR4 の基板、パッド 16 mm² 以上"}]}}, "table": [{"is": "vf", "max": 4.0, "at": 0.02}]}
+  ]
+}

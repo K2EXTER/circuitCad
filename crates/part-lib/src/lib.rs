@@ -1724,6 +1724,8 @@ pub mod crd;
 pub mod crystal;
 pub mod relay;
 pub mod ntc;
+pub mod shuntref;
+pub mod supervisor;
 pub mod rarray;
 pub mod edlc;
 pub mod sources;
