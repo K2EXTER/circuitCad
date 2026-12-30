@@ -1,0 +1,288 @@
+{
+  "family": "TI REF50xx の REF5025 のほかの電圧 (SOIC-8、6 品。REF5025 は REF5025_SOIC-8.fit.json)",
+  "base": {
+    "kind": "reference",
+    "read": "2026-12-30",
+    "source": "TI REF50 データシート SBOS410O (2025-10 改訂) の 6.5 節 (REF50xxI・REF50xxAI)。TA = 25 °C、ILOAD = 0、CL = 1 µF、VIN = VOUT + 0.2 V〜18 V",
+    "cite": "TI REF50 データシート SBOS410O (2025-10 改訂) の 6.5 節と 8.2 節のブロック図",
+    "url": "https://www.ti.com/lit/ds/symlink/ref5025.pdf",
+    "from_figures": "PSRR の周波数特性は図 6-5 (100 Hz 以下 140 dB、1 kHz 以上で下がる)、ドロップアウトは図 6-6 (25 ℃、無負荷 0.02 V・10 mA で約 0.56 V)、吸い込みの短絡電流は図 6-12 (25 ℃ で約 20 mA。表は吐き出しの 25 mA だけ)、出力電圧と温度は図 6-4 (10 ℃ ごとに画素から読んだ)、NR の内部抵抗とバンドギャップ 1.2 V はブロック図 (図 8-1)、1 µF で雑音が半分になるのは 8.3 節の文。どの図もシリーズで共通のもの (6.7 節) を使った",
+    "line_ppm_v": 1.0,
+    "load_src_ppm_ma": 20.0,
+    "load_snk_ppm_ma": 20.0,
+    "iq": 0.0008,
+    "iq_max": 0.001,
+    "vdo0": 0.02,
+    "rdo": 54.0,
+    "isc_src": 0.025,
+    "isc_snk": 0.02,
+    "psrr": [
+      [
+        100,
+        140
+      ],
+      [
+        470.6,
+        137.3
+      ],
+      [
+        1361.6,
+        127.2
+      ],
+      [
+        3744.3,
+        109.2
+      ],
+      [
+        11099,
+        82.9
+      ],
+      [
+        32418,
+        54.3
+      ],
+      [
+        97074,
+        26.7
+      ]
+    ],
+    "nr": {
+      "vbg": 1.2,
+      "r_bg": 10000.0,
+      "r_pin": 1000.0,
+      "noise_left": 0.5
+    },
+    "temp_pin": {
+      "v25": 0.575,
+      "slope": 0.00264,
+      "r_out": 60000.0
+    },
+    "temp": {
+      "points": [
+        [
+          -40,
+          0.0001113
+        ],
+        [
+          -30,
+          0.0001159
+        ],
+        [
+          -20,
+          0.0001101
+        ],
+        [
+          -10,
+          9.39e-05
+        ],
+        [
+          0,
+          5.72e-05
+        ],
+        [
+          10,
+          2.59e-05
+        ],
+        [
+          20,
+          6.2e-06
+        ],
+        [
+          25,
+          2.7e-06
+        ],
+        [
+          30,
+          3.5e-06
+        ],
+        [
+          40,
+          1.12e-05
+        ],
+        [
+          50,
+          2.47e-05
+        ],
+        [
+          60,
+          3.86e-05
+        ],
+        [
+          75,
+          6.1e-05
+        ],
+        [
+          90,
+          7.88e-05
+        ],
+        [
+          100,
+          8.73e-05
+        ],
+        [
+          110,
+          9.43e-05
+        ],
+        [
+          125,
+          0.0001043
+        ]
+      ],
+      "from": "TI の図 6-4、出力電圧の精度と温度を 10 ℃ ごとに画素から読み、直線でつないだ"
+    },
+    "description": "TI ${P} ${V} V 低雑音・低ドリフトの電圧基準 (SOIC-8)。入力 ${LO}〜18 V、出力 ±10 mA (吐き出し・吸い込み)。高グレード ${P}ID: 初期精度 ±0.05 %、3 ppm/℃ max (標準グレード ${P}AID: ±0.1 %、8 ppm/℃)。出力には 1〜50 µF (ESR 1〜1.5 Ω)、入力には 1〜10 µF のコンデンサ。TRIM/NR (5) に 1 µF を付けると雑音が半分に下がり、抵抗で出力を微調整できる。TEMP (3) は 25 ℃ で 575 mV、2.64 mV/℃ の温度の出力 (約 60 kΩ)。DNC (1・8) はどこにもつながない、NC (7) は内部で未接続。",
+    "remarks": [
+      "vrange = ${V} V +- 0.05 % (high grade initial accuracy)",
+      "noise = 0.9 uVrms/V x ${V} V, 10 Hz to 1 kHz; 0.1 to 10 Hz 3 uVpp/V x ${V} V (table)",
+      "line 1 ppm/V, load 20 ppm/mA typ both ways, iq 0.8 mA typ and 1 mA max, ISC 25 mA: one table for the series",
+      "dropout, PSRR, sink short circuit and temperature: the figures of 6.7, the same readings as the bundled REF5025",
+      "the block diagram (figure 8-1): 1.2 V bandgap, 10 k and 1 k, the gain from 1.2 V to the output"
+    ]
+  },
+  "variants": [
+    {
+      "part": "REF5020_SOIC-8",
+      "name": "REF5020",
+      "vars": {
+        "P": "REF5020",
+        "V": "2.048",
+        "LO": "2.7"
+      },
+      "vout": 2.048,
+      "vrange": [
+        2.046976,
+        2.049024
+      ],
+      "vin0": 4.048,
+      "noise": {
+        "rms": 1.8432e-06,
+        "f_low": 10.0,
+        "f_high": 1000.0
+      },
+      "noise_lf": {
+        "pp": 6.144e-06,
+        "from": "表の Low Frequency noise 3 µVpp/V × 2.048 V (REF50xxI, 6.5)"
+      }
+    },
+    {
+      "part": "REF5030_SOIC-8",
+      "name": "REF5030",
+      "vars": {
+        "P": "REF5030",
+        "V": "3",
+        "LO": "3.2"
+      },
+      "vout": 3.0,
+      "vrange": [
+        2.9985,
+        3.0015
+      ],
+      "vin0": 5.0,
+      "noise": {
+        "rms": 2.7e-06,
+        "f_low": 10.0,
+        "f_high": 1000.0
+      },
+      "noise_lf": {
+        "pp": 9e-06,
+        "from": "表の Low Frequency noise 3 µVpp/V × 3 V (REF50xxI, 6.5)"
+      }
+    },
+    {
+      "part": "REF5040_SOIC-8",
+      "name": "REF5040",
+      "vars": {
+        "P": "REF5040",
+        "V": "4.096",
+        "LO": "4.296"
+      },
+      "vout": 4.096,
+      "vrange": [
+        4.093952,
+        4.098048
+      ],
+      "vin0": 6.096,
+      "noise": {
+        "rms": 3.6864e-06,
+        "f_low": 10.0,
+        "f_high": 1000.0
+      },
+      "noise_lf": {
+        "pp": 1.2288e-05,
+        "from": "表の Low Frequency noise 3 µVpp/V × 4.096 V (REF50xxI, 6.5)"
+      }
+    },
+    {
+      "part": "REF5045_SOIC-8",
+      "name": "REF5045",
+      "vars": {
+        "P": "REF5045",
+        "V": "4.5",
+        "LO": "4.7"
+      },
+      "vout": 4.5,
+      "vrange": [
+        4.49775,
+        4.50225
+      ],
+      "vin0": 6.5,
+      "noise": {
+        "rms": 4.05e-06,
+        "f_low": 10.0,
+        "f_high": 1000.0
+      },
+      "noise_lf": {
+        "pp": 1.35e-05,
+        "from": "表の Low Frequency noise 3 µVpp/V × 4.5 V (REF50xxI, 6.5)"
+      }
+    },
+    {
+      "part": "REF5050_SOIC-8",
+      "name": "REF5050",
+      "vars": {
+        "P": "REF5050",
+        "V": "5",
+        "LO": "5.2"
+      },
+      "vout": 5.0,
+      "vrange": [
+        4.9975,
+        5.0025
+      ],
+      "vin0": 7.0,
+      "noise": {
+        "rms": 4.5e-06,
+        "f_low": 10.0,
+        "f_high": 1000.0
+      },
+      "noise_lf": {
+        "pp": 1.5e-05,
+        "from": "表の Low Frequency noise 3 µVpp/V × 5 V (REF50xxI, 6.5)"
+      }
+    },
+    {
+      "part": "REF5010_SOIC-8",
+      "name": "REF5010",
+      "vars": {
+        "P": "REF5010",
+        "V": "10",
+        "LO": "10.2"
+      },
+      "vout": 10.0,
+      "vrange": [
+        9.995,
+        10.005
+      ],
+      "vin0": 12.0,
+      "noise": {
+        "rms": 9e-06,
+        "f_low": 10.0,
+        "f_high": 1000.0
+      },
+      "noise_lf": {
+        "pp": 3e-05,
+        "from": "表の Low Frequency noise 3 µVpp/V × 10 V (REF50xxI, 6.5)"
+      }
+    }
+  ]
+}

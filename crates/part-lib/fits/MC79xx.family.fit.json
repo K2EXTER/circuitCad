@@ -1,0 +1,298 @@
+{
+  "family": "onsemi MC7900 の MC7905 のほかの電圧 (TO-220、6 品。MC7905 は MC7905_TO-220.fit.json)。版ごとの違いは variants に",
+  "base": {
+    "kind": "regulator",
+    "read": "2026-12-30",
+    "negative": true,
+    "source": "onsemi MC7900 シリーズ データシート MC7900/D の ${T}の表 (VI = −${VI} V、IO = 500 mA、TJ = 25 °C の typ) と図 3",
+    "url": "https://www.onsemi.com/pdf/datasheet/mc7900-d.pdf",
+    "description": "${P} 三端子の負のレギュレータ −${V}V 1A (TO-220, ピン1=GND 2=IN (放熱板も) 3=OUT。78${V2} とピンの並びが違う)。−${LO}〜−${HI}V の入力から −${V}V を作ります。オペアンプの両電源の負の側に。データシートの typ から作った等価モデル",
+    "cite": "onsemi MC7900 シリーズ データシート (MC7900/D) の ${T}の表",
+    "from_figures": "ドロップアウトは表の 1.3 V (1 A) を 1.0 V + 0.3 Ω × 電流 と分けた (分け方は仮)。電流制限は図 3 (25 °C) の 2.1 A (入出力の差 9 V) と 0.3 A (30 V) を直線でつないだ",
+    "vdo0": 1.0,
+    "rdo": 0.3,
+    "ilim": [
+      {
+        "diff": 9.0,
+        "amps": 2.1
+      },
+      {
+        "diff": 30.0,
+        "amps": 0.3
+      }
+    ],
+    "rr_f": 120.0,
+    "temp": {
+      "from": "onsemi MC7900/D の表の ΔVO/ΔT −1.0 mV/℃ (出力電圧の平均の温度係数、〜125 ℃) を直線に。温度が上がると出力の絶対値が増える (図 6 の −6 V 品も同じ向き)"
+    },
+    "remarks": [
+      "VO −${V} V typ at 25 C; the numbers of the ${T} table (typ, TJ 25 C)",
+      "line = ${LMV} mV / ${LDV} V (IO 100 mA, the wider range)",
+      "rout = ${RMV} mV / 1.495 A (5 mA to 1.5 A)",
+      "dropout 1.3 V typ at 1 A, split as 1.0 V + 0.3 ohm (assumed), as the bundled MC7905",
+      "figure 3 (the peak output current against the input - output difference) is one graph for the series",
+      "temp: -1.0 mV/C typ (IO 5 mA), so the magnitude grows",
+      "the model is the positive template turned over (negative: true); vout is a magnitude"
+    ]
+  },
+  "variants": [
+    {
+      "part": "MC7906_TO-220",
+      "name": "MC7906",
+      "vars": {
+        "P": "MC7906",
+        "T": "MC7906C ",
+        "VI": "11",
+        "V": "6",
+        "V2": "06",
+        "LO": "8",
+        "HI": "25",
+        "LMV": "9",
+        "LDV": "17",
+        "RMV": "13"
+      },
+      "vout": 6.0,
+      "vrange": [
+        5.75,
+        6.25
+      ],
+      "vin0": 11.0,
+      "line": 0.000529412,
+      "rout": 0.00869565,
+      "iq": 0.0043,
+      "rr": 65.0,
+      "noise": {
+        "rms": 4.5e-05,
+        "f_low": 10.0,
+        "f_high": 100000.0
+      },
+      "temp": {
+        "points": [
+          [
+            0.0,
+            -0.00416667
+          ],
+          [
+            125.0,
+            0.0166667
+          ]
+        ]
+      }
+    },
+    {
+      "part": "MC7908_TO-220",
+      "name": "MC7908",
+      "vars": {
+        "P": "MC7908",
+        "T": "MC7908C ",
+        "VI": "14",
+        "V": "8",
+        "V2": "08",
+        "LO": "10.5",
+        "HI": "25",
+        "LMV": "12",
+        "LDV": "14.5",
+        "RMV": "26"
+      },
+      "vout": 8.0,
+      "vrange": [
+        7.7,
+        8.3
+      ],
+      "vin0": 14.0,
+      "line": 0.000827586,
+      "rout": 0.0173913,
+      "iq": 0.0043,
+      "rr": 62.0,
+      "noise": {
+        "rms": 5.2e-05,
+        "f_low": 10.0,
+        "f_high": 100000.0
+      },
+      "temp": {
+        "points": [
+          [
+            0.0,
+            -0.003125
+          ],
+          [
+            125.0,
+            0.0125
+          ]
+        ]
+      }
+    },
+    {
+      "part": "MC7912_TO-220",
+      "name": "MC7912",
+      "vars": {
+        "P": "MC7912",
+        "T": "MC7912B・MC7912C ",
+        "VI": "19",
+        "V": "12",
+        "V2": "12",
+        "LO": "14.5",
+        "HI": "30",
+        "LMV": "13",
+        "LDV": "15.5",
+        "RMV": "46"
+      },
+      "vout": 12.0,
+      "vrange": [
+        11.5,
+        12.5
+      ],
+      "vin0": 19.0,
+      "line": 0.00083871,
+      "rout": 0.0307692,
+      "iq": 0.0044,
+      "rr": 61.0,
+      "noise": {
+        "rms": 7.5e-05,
+        "f_low": 10.0,
+        "f_high": 100000.0
+      },
+      "temp": {
+        "points": [
+          [
+            0.0,
+            -0.00208333
+          ],
+          [
+            125.0,
+            0.00833333
+          ]
+        ]
+      }
+    },
+    {
+      "part": "MC7915_TO-220",
+      "name": "MC7915",
+      "vars": {
+        "P": "MC7915",
+        "T": "MC7915B・MC7915C ",
+        "VI": "23",
+        "V": "15",
+        "V2": "15",
+        "LO": "17.5",
+        "HI": "30",
+        "LMV": "14",
+        "LDV": "12.5",
+        "RMV": "68"
+      },
+      "vout": 15.0,
+      "vrange": [
+        14.4,
+        15.6
+      ],
+      "vin0": 23.0,
+      "line": 0.00112,
+      "rout": 0.0454849,
+      "iq": 0.0044,
+      "rr": 60.0,
+      "noise": {
+        "rms": 9e-05,
+        "f_low": 10.0,
+        "f_high": 100000.0
+      },
+      "temp": {
+        "points": [
+          [
+            0.0,
+            -0.00166667
+          ],
+          [
+            125.0,
+            0.00666667
+          ]
+        ]
+      }
+    },
+    {
+      "part": "MC7918_TO-220",
+      "name": "MC7918",
+      "vars": {
+        "P": "MC7918",
+        "T": "MC7918C ",
+        "VI": "27",
+        "V": "18",
+        "V2": "18",
+        "LO": "21",
+        "HI": "33",
+        "LMV": "25",
+        "LDV": "12",
+        "RMV": "110"
+      },
+      "vout": 18.0,
+      "vrange": [
+        17.3,
+        18.7
+      ],
+      "vin0": 27.0,
+      "line": 0.00208333,
+      "rout": 0.0735786,
+      "iq": 0.0045,
+      "rr": 59.0,
+      "noise": {
+        "rms": 0.00011,
+        "f_low": 10.0,
+        "f_high": 100000.0
+      },
+      "temp": {
+        "points": [
+          [
+            0.0,
+            -0.00138889
+          ],
+          [
+            125.0,
+            0.00555556
+          ]
+        ]
+      }
+    },
+    {
+      "part": "MC7924_TO-220",
+      "name": "MC7924",
+      "vars": {
+        "P": "MC7924",
+        "T": "MC7924B・MC7924C ",
+        "VI": "33",
+        "V": "24",
+        "V2": "24",
+        "LO": "27",
+        "HI": "38",
+        "LMV": "31",
+        "LDV": "11",
+        "RMV": "150"
+      },
+      "vout": 24.0,
+      "vrange": [
+        23,
+        25
+      ],
+      "vin0": 33.0,
+      "line": 0.00281818,
+      "rout": 0.100334,
+      "iq": 0.0046,
+      "rr": 56.0,
+      "noise": {
+        "rms": 0.00017,
+        "f_low": 10.0,
+        "f_high": 100000.0
+      },
+      "temp": {
+        "points": [
+          [
+            0.0,
+            -0.00104167
+          ],
+          [
+            125.0,
+            0.00416667
+          ]
+        ]
+      }
+    }
+  ]
+}

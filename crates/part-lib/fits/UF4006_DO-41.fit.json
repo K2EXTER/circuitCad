@@ -1,0 +1,100 @@
+{
+  "kind": "diode",
+  "part": "UF4006_DO-41",
+  "name": "UF4006",
+  "read": "2026-12-30",
+  "source": "Vishay UF4001〜UF4007 データシート (Document Number 88755, Revision 06-Apr-2020)",
+  "url": "https://www.vishay.com/docs/88755/uf4001.pdf",
+  "description": "ファストリカバリ整流ダイオード 800V 1A (DO-41, 帯の側がカソード K)。スイッチング電源の整流に (逆回復 max 75ns)。データシート (Vishay) の代表特性から作った等価モデル",
+  "forward": {
+    "at": "図 4 (順方向の代表特性。UF4005〜UF4007) の 25 °C",
+    "points": [
+      [
+        0.015,
+        0.6378
+      ],
+      [
+        0.02,
+        0.6617
+      ],
+      [
+        0.05,
+        0.7619
+      ],
+      [
+        0.1,
+        0.855
+      ],
+      [
+        0.2,
+        0.9767
+      ],
+      [
+        0.5,
+        1.1748
+      ],
+      [
+        1.0,
+        1.3991
+      ],
+      [
+        2.0,
+        1.5996
+      ]
+    ]
+  },
+  "is_max": 8e-06,
+  "breakdown": {
+    "less_is": true,
+    "v": 800.0,
+    "i": 1e-05,
+    "note": "降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 800 V に置いた (電流は表の IR の最大 10 µA)"
+  },
+  "capacitance": {
+    "at": "図 7 (接合容量の代表特性)",
+    "points": [
+      [
+        0.2,
+        2.732e-11
+      ],
+      [
+        0.5,
+        2.435e-11
+      ],
+      [
+        1.0,
+        2.189e-11
+      ],
+      [
+        2.0,
+        1.968e-11
+      ],
+      [
+        4.0,
+        1.649e-11
+      ],
+      [
+        10.0,
+        1.264e-11
+      ],
+      [
+        20.0,
+        1.026e-11
+      ],
+      [
+        50.0,
+        7.63e-12
+      ]
+    ]
+  },
+  "recovery": {
+    "trr": 7.5e-08,
+    "if": 0.5,
+    "ir": 1.0,
+    "note": "表の trr の最大 75 ns (UF4005〜UF4007。IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"
+  },
+  "remarks": [
+    "the readings of the bundled UF4007: one graph and one table for these types; only VRRM and trr differ",
+    "breakdown: no VRSM is given; VRRM 800 V is used"
+  ]
+}

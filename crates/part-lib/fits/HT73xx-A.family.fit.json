@@ -1,0 +1,259 @@
+{
+  "family": "Holtek HT73xx-A の HT7333-A のほかの電圧 (SOT-89、7 品。HT7333-A は HT7333-A_SOT-89.fit.json)",
+  "base": {
+    "kind": "regulator",
+    "read": "2026-12-30",
+    "url": "https://www.holtek.com/webapi/116711/HT73xxv180.pdf",
+    "source": "Holtek HT73xx シリーズ データシート Rev. 1.80 (2019-03-19) の ${T} の表。VIN = ${VI} V、IOUT = 40 mA",
+    "cite": "Holtek HT73xx データシート Rev. 1.80 の ${T}, +${V}V Output Type の表 (VIN = ${VI} V、IOUT = 40 mA、25 °C)",
+    "iout0": 0.04,
+    "vdo0": 0.0,
+    "iq": 3.5e-06,
+    "rr": 40.0,
+    "rr_f": 100.0,
+    "description": "${P} 低消費電流LDO ${V}V ${IM}mA (SOT-89, ピン1=GND 2=VIN 3=VOUT、裏のタブは VIN)。入力 12V まで、待機の電流 3.5 µA。電池で動くマイコン・センサーの電源に。ドロップアウト約 ${DO} V (40 mA)。データシート (Holtek) の typ から作った等価モデル (電流制限とリップル除去はデータシートに無いので仮の値)",
+    "from_figures": "このデータシートには代表特性の図も、電流制限・リップル除去・雑音の値も無いので、電流制限は表の「最大出力電流 ${IM} mA 以上」の 1.2 倍の ${IL} mA (入出力の差によらない)、リップル除去は同じ種類の小さい CMOS の LDO (MCP1700 44 dB、XC6206 41 dB) くらいの 40 dB (100 Hz) と仮に置いた。実物のこの 2 つは、メーカーの値が無いので確かめていない",
+    "remarks": [
+      "the table of the ${T} (+${V} V) type; no characteristic curves in the data sheet",
+      "line = 0.2e-2 * ${V} (table typ 0.2 %/V)",
+      "rout = 45 mV over 1 to ${LI} mA (typ)",
+      "rdo = VDROP typ ${DO} V / 40 mA (measured where VOUT is 2 % low)",
+      "iq: table ISS typ 3.5 uA, no load",
+      "ilim, rr: not in the data sheet (assumed, as the bundled HT7333-A; the from_figures text says so)",
+      "temperature: +-0.7 mV/C without a sign, so no temperature curve"
+    ]
+  },
+  "variants": [
+    {
+      "part": "HT7318-A_SOT-89",
+      "name": "HT7318-A",
+      "vars": {
+        "P": "HT7318-A",
+        "T": "HT7318",
+        "V": "1.8",
+        "VI": "2.8",
+        "IM": "150",
+        "IL": "180",
+        "LI": "60",
+        "DO": "0.17"
+      },
+      "vout": 1.8,
+      "vrange": [
+        1.746,
+        1.854
+      ],
+      "vin0": 2.8,
+      "line": 0.0036,
+      "rout": 0.762712,
+      "rdo": 4.25,
+      "ilim": [
+        {
+          "diff": 1.0,
+          "amps": 0.18
+        },
+        {
+          "diff": 4.3,
+          "amps": 0.18
+        }
+      ]
+    },
+    {
+      "part": "HT7325-A_SOT-89",
+      "name": "HT7325-A",
+      "vars": {
+        "P": "HT7325-A",
+        "T": "HT7325",
+        "V": "2.5",
+        "VI": "3.5",
+        "IM": "180",
+        "IL": "216",
+        "LI": "60",
+        "DO": "0.11"
+      },
+      "vout": 2.5,
+      "vrange": [
+        2.425,
+        2.575
+      ],
+      "vin0": 3.5,
+      "line": 0.005,
+      "rout": 0.762712,
+      "rdo": 2.75,
+      "ilim": [
+        {
+          "diff": 1.0,
+          "amps": 0.216
+        },
+        {
+          "diff": 4.3,
+          "amps": 0.216
+        }
+      ]
+    },
+    {
+      "part": "HT7327-A_SOT-89",
+      "name": "HT7327-A",
+      "vars": {
+        "P": "HT7327-A",
+        "T": "HT7327",
+        "V": "2.7",
+        "VI": "3.7",
+        "IM": "200",
+        "IL": "240",
+        "LI": "80",
+        "DO": "0.1"
+      },
+      "vout": 2.7,
+      "vrange": [
+        2.619,
+        2.781
+      ],
+      "vin0": 3.7,
+      "line": 0.0054,
+      "rout": 0.56962,
+      "rdo": 2.5,
+      "ilim": [
+        {
+          "diff": 1.0,
+          "amps": 0.24
+        },
+        {
+          "diff": 4.3,
+          "amps": 0.24
+        }
+      ]
+    },
+    {
+      "part": "HT7330-A_SOT-89",
+      "name": "HT7330-A",
+      "vars": {
+        "P": "HT7330-A",
+        "T": "HT7330",
+        "V": "3.0",
+        "VI": "4",
+        "IM": "250",
+        "IL": "300",
+        "LI": "80",
+        "DO": "0.095"
+      },
+      "vout": 3.0,
+      "vrange": [
+        2.91,
+        3.09
+      ],
+      "vin0": 4.0,
+      "line": 0.006,
+      "rout": 0.56962,
+      "rdo": 2.375,
+      "ilim": [
+        {
+          "diff": 1.0,
+          "amps": 0.3
+        },
+        {
+          "diff": 4.3,
+          "amps": 0.3
+        }
+      ]
+    },
+    {
+      "part": "HT7335-A_SOT-89",
+      "name": "HT7335-A",
+      "vars": {
+        "P": "HT7335-A",
+        "T": "HT7335",
+        "V": "3.5",
+        "VI": "4.5",
+        "IM": "250",
+        "IL": "300",
+        "LI": "80",
+        "DO": "0.08"
+      },
+      "vout": 3.5,
+      "vrange": [
+        3.395,
+        3.605
+      ],
+      "vin0": 4.5,
+      "line": 0.007,
+      "rout": 0.56962,
+      "rdo": 2.0,
+      "ilim": [
+        {
+          "diff": 1.0,
+          "amps": 0.3
+        },
+        {
+          "diff": 4.3,
+          "amps": 0.3
+        }
+      ]
+    },
+    {
+      "part": "HT7341-A_SOT-89",
+      "name": "HT7341-A",
+      "vars": {
+        "P": "HT7341-A",
+        "T": "HT7341",
+        "V": "4.15",
+        "VI": "5.15",
+        "IM": "250",
+        "IL": "300",
+        "LI": "80",
+        "DO": "0.06"
+      },
+      "vout": 4.15,
+      "vrange": [
+        4.025,
+        4.275
+      ],
+      "vin0": 5.15,
+      "line": 0.0083,
+      "rout": 0.56962,
+      "rdo": 1.5,
+      "ilim": [
+        {
+          "diff": 1.0,
+          "amps": 0.3
+        },
+        {
+          "diff": 4.3,
+          "amps": 0.3
+        }
+      ]
+    },
+    {
+      "part": "HT7350-A_SOT-89",
+      "name": "HT7350-A",
+      "vars": {
+        "P": "HT7350-A",
+        "T": "HT7350",
+        "V": "5.0",
+        "VI": "6",
+        "IM": "250",
+        "IL": "300",
+        "LI": "100",
+        "DO": "0.06"
+      },
+      "vout": 5.0,
+      "vrange": [
+        4.85,
+        5.15
+      ],
+      "vin0": 6.0,
+      "line": 0.01,
+      "rout": 0.454545,
+      "rdo": 1.5,
+      "ilim": [
+        {
+          "diff": 1.0,
+          "amps": 0.3
+        },
+        {
+          "diff": 4.3,
+          "amps": 0.3
+        }
+      ]
+    }
+  ]
+}

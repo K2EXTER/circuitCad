@@ -1,0 +1,67 @@
+{
+  "kind": "diode",
+  "part": "FR104_DO-41",
+  "name": "FR104",
+  "read": "2026-12-30",
+  "source": "EIC FR101〜FR107-STR データシート (Rev. 03, October 29, 2020)",
+  "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2436/FR101%20-%20FR107-STR_Rev.3.pdf",
+  "description": "ファストリカバリ整流ダイオード 400V 1A (DO-41, 帯の側がカソード K)。高い電圧のスイッチング電源の整流・スナバに (逆回復 max 150ns)。データシート (EIC) の代表特性から作った等価モデル",
+  "forward": {
+    "at": "図 4 (順方向の代表特性。FR101〜FR107-STR で共通) の 25 °C、定格の 2 倍の 2 A まで",
+    "points": [
+      [
+        0.02,
+        0.6255
+      ],
+      [
+        0.05,
+        0.6753
+      ],
+      [
+        0.1,
+        0.7239
+      ],
+      [
+        0.2,
+        0.7876
+      ],
+      [
+        0.5,
+        0.8867
+      ],
+      [
+        1.0,
+        0.9911
+      ],
+      [
+        2.0,
+        1.1241
+      ]
+    ]
+  },
+  "breakdown": {
+    "less_is": true,
+    "v": 400.0,
+    "i": 5e-06,
+    "note": "降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 400 V に置いた (電流は表の IR の最大 5 µA)"
+  },
+  "capacitance": {
+    "at": "表の CJ の typ 50 pF (1 MHz、逆電圧 4 V。グラフは無いので 1 点)",
+    "points": [
+      [
+        4.0,
+        5e-11
+      ]
+    ]
+  },
+  "recovery": {
+    "trr": 1.5e-07,
+    "if": 0.5,
+    "ir": 1.0,
+    "note": "表の trr の最大 150 ns (FR101〜FR104。IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"
+  },
+  "remarks": [
+    "the readings of the bundled FR107: one graph and one table for these types; only VRRM and trr differ",
+    "breakdown: no VRSM is given; VRRM 400 V is used"
+  ]
+}

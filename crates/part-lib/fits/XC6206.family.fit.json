@@ -1,0 +1,143 @@
+{
+  "family": "Torex XC6206 の XC6206P332MR のほかの電圧 (SOT-23、3.0・5.0 V)",
+  "base": {
+    "kind": "regulator",
+    "read": "2026-12-30",
+    "source": "Torex XC6206 シリーズ データシート ETR03005-009 の ELECTRICAL CHARACTERISTICS と Electrical Characteristics Chart の ${V} V の行。VIN = VOUT + 1 V、IOUT = 30 mA",
+    "cite": "Torex XC6206 シリーズ データシート ETR03005-009 の ELECTRICAL CHARACTERISTICS と ${V} V の行 (VIN = ${VI} V、IOUT = 30 mA)",
+    "vdo0": 0.0,
+    "iq": 1e-06,
+    "rr": 41.3,
+    "rr_f": 100.0,
+    "temp": {
+      "points": [
+        [
+          -40.0,
+          -0.0063
+        ],
+        [
+          25.0,
+          0.0
+        ],
+        [
+          85.0,
+          -0.0056
+        ]
+      ],
+      "from": "Torex XC6206 の図 (6) (XC6206P302、IOUT 1〜100 mA の 4 本) を 3.0 V に対する割合にした: −40 ℃ で 2.964 V、25 ℃ で 2.983 V、85 ℃ で約 2.966 V"
+    },
+    "rr_curve": [
+      [
+        20.0,
+        54.7
+      ],
+      [
+        50.0,
+        47.0
+      ],
+      [
+        100.0,
+        41.3
+      ],
+      [
+        200.0,
+        35.5
+      ],
+      [
+        500.0,
+        28.4
+      ],
+      [
+        1000.0,
+        23.3
+      ],
+      [
+        2000.0,
+        19.0
+      ],
+      [
+        5000.0,
+        15.8
+      ],
+      [
+        8000.0,
+        14.2
+      ]
+    ],
+    "description": "${P} 低消費電流 CMOS LDO ${V}V 200mA (SOT-23, ピン1=GND 2=VOUT 3=VIN。3.3 V の XC6206P332MR と同じ並び)。ドロップアウト約 ${DO} V (100 mA)、短絡すると約 100 mA に絞るフォールドバックの電流制限。データシートの typ から作った等価モデル (グラウンド電流 1 µA、ライン・ロード・レギュレーション、電流制限、リップル除去)",
+    "from_figures": "${FIG}ロード・レギュレーションは図 (1) の 25 ℃ で 200 mA に約 10 mV 下がるのを読んだ (表は max だけ)。電流制限は図 (2) の VIN = 3.3〜6 V の曲線 (差 1.2 V で約 450 mA、出力が下がるほど減り、短絡で約 100 mA。表の ISHORT typ 100 mA と合う)。リップル除去の周波数特性は図 (11) の IOUT = 10 mA から読んだ点。温度は図 (6)",
+    "rout": 0.05,
+    "remarks": [
+      "vrange = ${V} * (0.98, 1.02) (accuracy 2: standard)",
+      "line = 0.05e-2 * ${V} (table typ 0.05 %/V)",
+      "rdo: the chart (read off the drawn page, its cells are merged): Vdif1 typ ${D1} mV at 30 mA, Vdif2 typ ${D2} mV at 100 mA",
+      "iq: table IDD typ 1.0 uA",
+      "ilim: figure (2) XC6206P302 at 25 C: peak 450 mA, short about 100 mA (the chart: 100 mA typ)",
+      "noise: not in the data sheet"
+    ]
+  },
+  "variants": [
+    {
+      "part": "XC6206P302MR_SOT-23",
+      "name": "XC6206P302MR",
+      "vars": {
+        "P": "XC6206P302MR",
+        "V": "3.0",
+        "VI": "4",
+        "DO": "0.25",
+        "D1": "75",
+        "D2": "250",
+        "FIG": "代表特性の図はこの 3.0 V 品のもの。"
+      },
+      "vout": 3.0,
+      "vrange": [
+        2.94,
+        3.06
+      ],
+      "vin0": 4.0,
+      "line": 0.0015,
+      "rdo": 2.5,
+      "ilim": [
+        {
+          "diff": 1.2,
+          "amps": 0.45
+        },
+        {
+          "diff": 3.0,
+          "amps": 0.1
+        }
+      ]
+    },
+    {
+      "part": "XC6206P502MR_SOT-23",
+      "name": "XC6206P502MR",
+      "vars": {
+        "P": "XC6206P502MR",
+        "V": "5.0",
+        "VI": "6",
+        "DO": "0.175",
+        "D1": "50",
+        "D2": "175",
+        "FIG": "代表特性の図は 3.0 V 品 (XC6206P302) のものだけなので、形をそれから借りた: "
+      },
+      "vout": 5.0,
+      "vrange": [
+        4.9,
+        5.1
+      ],
+      "vin0": 6.0,
+      "line": 0.0025,
+      "rdo": 1.75,
+      "ilim": [
+        {
+          "diff": 1.2,
+          "amps": 0.45
+        },
+        {
+          "diff": 5.0,
+          "amps": 0.1
+        }
+      ]
+    }
+  ]
+}

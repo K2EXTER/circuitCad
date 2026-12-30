@@ -639,6 +639,46 @@ fn the_lm2596_steps_twenty_volts_down_to_five() {
     assert!(worst < 0.1, "turned off: {worst}");
 }
 
+/// The LM2596 with a fixed output, FEEDBACK straight to the output: 3.3 V, 5 V and 12 V at 1 A, from 20 V and 25 V.
+#[test]
+fn the_fixed_lm2596_give_their_voltages() {
+    let diode = part("1N5822");
+    let given = par_map(&[("LM2596-3.3", 3.3, 20.0), ("LM2596-5.0", 5.0, 20.0), ("LM2596-12", 12.0, 25.0)], |&(name, want, vin)| {
+        let mut c = Circuit::new();
+        vs(&mut c, "V1", "in", "0", vin);
+        place(&mut c, &part(name), "U1", &[("1", "in"), ("2", "sw"), ("3", "0"), ("4", "out"), ("5", "0")]);
+        place(&mut c, &diode, "D1", &[("K", "sw"), ("A", "0")]);
+        let (a, b) = (c.node("out"), c.node("esr"));
+        c.add(Element::Capacitor { name: "COUT".into(), a, b, c: 220e-6 });
+        res(&mut c, "RESR", "esr", "0", 0.05);
+        let (a, b) = (c.node("sw"), c.node("out"));
+        c.add(Element::Inductor { name: "L1".into(), a, b, l: 32e-6 });
+        res(&mut c, "RL", "out", "0", want);
+        let t = transient(&c, &TranSettings { tstop: 1.2e-3, tstep: 200e-9, uic: true }).unwrap();
+        let out = t.signal("V(out)").unwrap();
+        let k: Vec<usize> = (0..t.time.len()).filter(|&k| t.time[k] >= 1.0e-3).collect();
+        let area: f64 = k.windows(2).map(|w| out.values[w[0]] * (t.time[w[1]] - t.time[w[0]])).sum();
+        (name, want, area / (t.time[k[k.len() - 1]] - t.time[k[0]]))
+    });
+    for (name, want, vo) in given {
+        assert!((vo / want - 1.0).abs() < 0.02, "{name}: {vo}");
+    }
+}
+
+/// The REF50xx of the other voltages measure as their data sheet's one table (2 V over the output, no load).
+#[test]
+fn the_ref50xx_give_their_voltages_and_their_noise() {
+    for (name, v) in [("REF5020", 2.048), ("REF5030", 3.0), ("REF5040", 4.096), ("REF5045", 4.5), ("REF5050", 5.0), ("REF5010", 10.0)] {
+        let sim = part(name).sim.unwrap();
+        let t = crate::model_meas::ReferenceTest { vout: v, vin0: v + 2.0, nr: true, temp_pin: true, load: 10e-3, expected_dropout: 0.56, noise_band: (10.0, 1e3), noise_lf: true };
+        let m = crate::model_meas::reference(&sim.name, &sim.text, &t).unwrap();
+        for (key, want, tol) in [("vout", v, 1e-4), ("line", 1.0, 0.05), ("load_src", 20.0, 0.03), ("dropout", 0.56, 0.03), ("noise", 0.9e-6 * v, 0.05), ("noise_lf", 3e-6 * v, 0.1)] {
+            let got = m.iter().find(|x| x.key == key).unwrap_or_else(|| panic!("{name}: no {key}")).value;
+            assert!((got / want - 1.0).abs() < tol, "{name} {key}: {got:e} for {want:e}");
+        }
+    }
+}
+
 /// The MC34063A in its data sheet's voltage-inverting converter (figure 8: 5 V in, CT 1500 pF, 88 uH, RSC 0.24 Ohm, R1 953,
 /// R2 8.2 k, a 1N5819; the IC's GND on the output): -12 V at 100 mA (the output capacitor 33 uF, not 1000, to settle
 /// sooner). And its switch in the Darlington connection with FB low (the switch on while CT charges): 1.0 V at 1 A.

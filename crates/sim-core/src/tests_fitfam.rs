@@ -110,7 +110,7 @@ fn capacitance(mut c: Circuit, dc: f64) -> Result<f64, SimError> {
 /// −1 for a PNP, a P channel or a negative regulator: every voltage and current the other way round.
 fn polarity(p: &PartDef) -> f64 {
     let text = p.sim.as_ref().map_or("", |s| s.text.as_str()).to_uppercase();
-    let negative = matches!(p.glyph.as_str(), "pnp" | "pmos") || text.contains(" PNP(") || text.contains(" PMOS(") || p.name.starts_with("MC79") || p.name.starts_with("TIP125");
+    let negative = matches!(p.glyph.as_str(), "pnp" | "pmos") || text.contains(" PNP(") || text.contains(" PMOS(") || p.name.starts_with("MC79") || ["TIP125", "TIP126", "TIP127"].contains(&p.name.as_str());
     if negative { -1.0 } else { 1.0 }
 }
 

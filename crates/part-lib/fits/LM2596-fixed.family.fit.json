@@ -1,0 +1,104 @@
+{
+  "family": "TI LM2596 の出力の固定の版 (TO-263-5、3.3・5.0・12 V。ADJ は LM2596S-ADJ_TO-263-5.fit.json)",
+  "base": {
+    "kind": "buckvm",
+    "read": "2026-12-30",
+    "url": "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
+    "from_figures": "スイッチの飽和電圧の 0.5 A の点は図 7-4 (25 °C、絵なので目で読んだ) の 0.82 V、3 A は表の 1.16 V。内部の補償は無いので、図 9-11・9-12 の設計例 (20 V から 5 V、32 µH・220 µF・ESR 50 mΩ) で帯域 20 kHz と仮に置いた。切り替わりの損失は図 7-3 の効率 (3 A、出力 5 V と 12 V、入力 12〜40 V。絵なので目で読んだ) から。FEEDBACK の中の分圧の抵抗に流れる電流は表に無いので入れていない",
+    "iq": 0.005,
+    "i_stby": 8e-05,
+    "vin_min": 4.5,
+    "on_off": {
+      "threshold": 1.3,
+      "pull": 500000.0
+    },
+    "vsat": [
+      [
+        0.5,
+        0.82
+      ],
+      [
+        3.0,
+        1.16
+      ]
+    ],
+    "icl": 4.5,
+    "fsw": 150.0,
+    "gm": 0.001,
+    "vramp": 1.0,
+    "t_sw": 7.6e-08,
+    "loop_point": {
+      "vin": 20.0,
+      "vout": 5.0,
+      "l": 3.2e-05,
+      "cout": 0.00022,
+      "esr": 0.05,
+      "iload": 2.0,
+      "bw": 20000.0
+    },
+    "source": "TI LM2596 データシート SNVS124G (2023-03 改訂) の ${S} 節と 7.9 節 (TJ = 25 °C の typ)",
+    "cite": "TI LM2596 データシート SNVS124G の ${S} 節と 7.9 節",
+    "description": "降圧 DC-DC コンバータ 3A・150kHz、出力 ${V}V 固定 (TO-263-5, ピン1=VIN 2=OUTPUT 3=GND (タブも) 4=FEEDBACK 5=ON/OFF)。FEEDBACK は出力 (コイルとコンデンサのつなぎ目) に直接つなぎます (分圧の抵抗は中にある)。スイッチはダーリントンで、外にショットキーダイオードが要ります。入力 ${LO}〜40V。データシートの typ から作った、スイッチを入り切りする動作モデル",
+    "remarks": [
+      "VOUT ${V} V typ at 25 C, VIN ${LO} to 40 V, ILOAD 0.2 to 3 A (table ${S}); vref is the output itself: FEEDBACK is tied to it, the divider inside is part of the error amplifier here",
+      "fO, VSAT, ICL, IQ, ISTBY, ON/OFF: the table for all versions (7.9), as the bundled LM2596-ADJ",
+      "the switching loss (t_sw), the loop's crossover and the 32 uH, 220 uF of the loop point: as the bundled LM2596-ADJ (assumed)"
+    ]
+  },
+  "variants": [
+    {
+      "part": "LM2596S-3.3_TO-263-5",
+      "name": "LM2596-3.3",
+      "vars": {
+        "V": "3.3",
+        "S": "7.5",
+        "LO": "4.75"
+      },
+      "vref": 3.3,
+      "vref_range": [
+        3.168,
+        3.432
+      ],
+      "loop_point": {
+        "vin": 20.0,
+        "vout": 3.3
+      }
+    },
+    {
+      "part": "LM2596S-5.0_TO-263-5",
+      "name": "LM2596-5.0",
+      "vars": {
+        "V": "5.0",
+        "S": "7.6",
+        "LO": "7"
+      },
+      "vref": 5.0,
+      "vref_range": [
+        4.8,
+        5.2
+      ],
+      "loop_point": {
+        "vin": 20.0,
+        "vout": 5.0
+      }
+    },
+    {
+      "part": "LM2596S-12_TO-263-5",
+      "name": "LM2596-12",
+      "vars": {
+        "V": "12",
+        "S": "7.7",
+        "LO": "15"
+      },
+      "vref": 12.0,
+      "vref_range": [
+        11.52,
+        12.48
+      ],
+      "loop_point": {
+        "vin": 25.0,
+        "vout": 12.0
+      }
+    }
+  ]
+}

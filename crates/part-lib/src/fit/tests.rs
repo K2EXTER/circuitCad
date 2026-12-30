@@ -151,7 +151,27 @@ fn the_templates_give_the_bundled_op_amps_and_regulators_exactly() {
         let back = edit::edit_part(part, f).unwrap();
         assert!(same_but_the_last_digit(&back, part), "{}: writing the model back changes the file", f.part);
     }
-    assert_eq!(n, 63, "the MC34063A, the ICL7660, the LM386, 9 op amps (ADA4522-1 since 2026-11-23, LM2904 and NJM4558 since 2026-12-06), 39 regulators (LM317L, XC6206P332MR, HT7333-A, the negative MC7905 and LM337; the 26 ADI ADP7142, ADP7118, ADP7102 and ADP7104 since 2026-12-15), the TL431, the REF5025, the LT3045, the bucks TPS62933 (P6), LM2596-ADJ and MP1584EN, the motor drivers DRV8833, L298N, TB6612FNG and L293D, the BT136-600E and the MOC3021M");
+    assert_eq!(n, 88, "since 2026-12-30 the other voltages of the MC79xx (6), the HT73xx-A (7), the XC6206 (2), the REF50xx (6) and the LM2596 (3) and the NJM4559; the MC34063A, the ICL7660, the LM386, 9 op amps (ADA4522-1 since 2026-11-23, LM2904 and NJM4558 since 2026-12-06), 39 regulators (LM317L, XC6206P332MR, HT7333-A, the negative MC7905 and LM337; the 26 ADI ADP7142, ADP7118, ADP7102 and ADP7104 since 2026-12-15), the TL431, the REF5025, the LT3045, the bucks TPS62933 (P6), LM2596-ADJ and MP1584EN, the motor drivers DRV8833, L298N, TB6612FNG and L293D, the BT136-600E and the MOC3021M");
+}
+
+/// The transistors one data sheet gives with only their voltage different (TIP121, TIP122 … BD137) have no fit of their own: their
+/// model is the fitted sibling's under their name, and their safe area ends at their own voltage.
+#[test]
+fn transistors_that_differ_by_their_voltage_have_their_siblings_model() {
+    let part = |name: &str| -> crate::PartDef {
+        let (_, t) = crate::EXAMPLES.iter().find(|(f, _)| f.split('_').next() == Some(name)).unwrap_or_else(|| panic!("{name}"));
+        serde_json::from_str(t).unwrap()
+    };
+    for (of, name, volts) in [("TIP120", "TIP121", 80.0), ("TIP120", "TIP122", 100.0), ("TIP125", "TIP126", 80.0), ("TIP125", "TIP127", 100.0), ("BD139", "BD135", 45.0), ("BD139", "BD137", 60.0)] {
+        let (a, b) = (part(of), part(name));
+        let (sa, sb) = (a.sim.unwrap(), b.sim.unwrap());
+        assert_eq!(sb.text, sa.text.replace(of, name), "{name}");
+        assert_eq!((sb.name.as_str(), &sb.pins, &sb.limits), (name, &sa.pins, &sa.limits), "{name}");
+        let r = b.ratings.unwrap();
+        assert_eq!(r.v_max, Some(volts), "{name}");
+        let soa = r.soa.unwrap();
+        assert!(soa.curves.iter().all(|c| c.points.last().unwrap()[0] == volts), "{name}: {soa:?}");
+    }
 }
 
 #[test]
