@@ -46,6 +46,9 @@ pub struct Series {
     pub leads: Vec<LeadRule>,
     /// A surface-mount series' cases: the maker's board lands and the base plate by case (instead of `leads`).
     pub smd: Vec<SmdRule>,
+    /// Where the lands of `smd` come from when they are not this maker's own ("ランドは…の推奨"). Empty: the maker's.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub smd_note: String,
     /// How the part number is extended for cut or formed leads and tape (shown in the description).
     pub order_note: String,
     /// How a part number is made from the values, for a table without them (Rubycon: "{V}ZLJ{C}M{O}{D}X{L}" makes
@@ -279,7 +282,7 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
                 body,
                 format!("本体 φ{} × {} mm ({plate}ケース記号 {})", g(r.d_mm), g(r.l_mm), c.code),
                 "1 番ピンが + (本体の上面の黒い印の側が −)".to_string(),
-                format!("ランドはメーカーの推奨 (ランドの間 {} mm・長さ {} mm・幅 {} mm)。", g(c.a), g(c.b), g(c.c)),
+                format!("{} (ランドの間 {} mm・長さ {} mm・幅 {} mm)。", if s.smd_note.is_empty() { "ランドはメーカーの推奨" } else { &s.smd_note }, g(c.a), g(c.b), g(c.c)),
             )
         }
         None => {
@@ -576,7 +579,7 @@ pub fn bundled_parts() -> &'static [PartDef] {
     PARTS.get_or_init(|| Series::bundled().iter().flat_map(|s| s.rows.iter().filter_map(move |r| make(s, r).ok())).collect())
 }
 
-const BUNDLED: &[&str] = &[include_str!("../elcaps/UHE.elcap.json"), include_str!("../elcaps/ZLJ.elcap.json"), include_str!("../elcaps/UVR.elcap.json"), include_str!("../elcaps/UPW.elcap.json"), include_str!("../elcaps/FK.elcap.json"), include_str!("../elcaps/FR.elcap.json")];
+const BUNDLED: &[&str] = &[include_str!("../elcaps/UHE.elcap.json"), include_str!("../elcaps/ZLJ.elcap.json"), include_str!("../elcaps/UVR.elcap.json"), include_str!("../elcaps/UPW.elcap.json"), include_str!("../elcaps/FK.elcap.json"), include_str!("../elcaps/FR.elcap.json"), include_str!("../elcaps/UPM.elcap.json"), include_str!("../elcaps/UWT.elcap.json"), include_str!("../elcaps/ZLH.elcap.json"), include_str!("../elcaps/YXJ.elcap.json")];
 
 #[cfg(test)]
 mod tests {
@@ -710,6 +713,45 @@ mod tests {
         assert!(leakage_mismatches(&s, std::slice::from_ref(&r)).is_empty());
         assert_eq!((s.life_hours(8.0, 11.5, 16.0), s.life_hours(12.5, 25.0, 50.0), s.life_hours(18.0, 40.0, 100.0)), (Some(3000.0), Some(7000.0), Some(8000.0)));
         assert!(s.bundle.iter().all(|b| crate::EXAMPLES.iter().any(|e| e.0 == b)), "every bundled UPW part is in EXAMPLES");
+    }
+
+    /// The series added on 2026-12-30: Nichicon UPM and UWT, Rubycon ZLH and YXJ. A row of each against its data sheet, and every
+    /// stored row makes a part.
+    #[test]
+    fn upm_uwt_zlh_and_yxj_follow_their_data_sheets() {
+        for (name, rows) in [("UPM", 162), ("UWT", 72), ("ZLH", 89), ("YXJ", 92)] {
+            let s = Series::named(name).unwrap();
+            assert_eq!(s.rows.len(), rows, "{name}");
+            for r in &s.rows {
+                let p = make(&s, r).unwrap_or_else(|e| panic!("{e}"));
+                assert!(p.validate().iter().all(|i| !i.error), "{}: {:?}", p.name, p.validate());
+                assert_eq!(Series::for_part(&r.part).map(|x| x.series).as_deref(), Some(name));
+                if !s.part_pattern.is_empty() {
+                    assert_eq!(s.name(r).as_deref(), Some(r.part.as_str()));
+                }
+            }
+            assert!(leakage_mismatches(&s, &s.rows).is_empty(), "{name}");
+        }
+        let row = |s: &Series, part: &str| s.rows.iter().find(|r| r.part == part).unwrap_or_else(|| panic!("{part}")).clone();
+        // the ripple current is the 10 to 200 kHz column (550 mA), not the 120 Hz one; the chart's coefficients at 470 uF
+        let s = Series::named("UPM").unwrap();
+        let r = row(&s, "UPM0J471MPD");
+        assert_eq!((r.ripple_a, r.ripple_freq_hz, r.d_mm, r.l_mm, r.impedance[0].2), (0.55, 100e3, 8.0, 15.0, 0.14));
+        let k: Vec<f64> = s.coeffs(470.0, 6.3).iter().map(|c| (c.1 * 100.0).round() / 100.0).collect();
+        assert_eq!(k, [0.8, 0.86, 0.94, 1.0]);
+        // surface mount, from tan δ, and it says whose lands they are
+        let s = Series::named("UWT").unwrap();
+        let p = make(&s, &row(&s, "UWT1C100MCL1GB")).unwrap();
+        assert_eq!(p.footprint_name.as_deref(), Some("CP_Elec_4x5.4_Nichicon"));
+        assert!(p.description.contains("Panasonic の V チップ") && !p.description.contains("メーカーの推奨 (ランド"), "{}", p.description);
+        assert_eq!(s.coeffs(10.0, 16.0)[4], (10000.0, 1.5));
+        let s = Series::named("ZLH").unwrap();
+        assert_eq!(row(&s, "25ZLH1000MEFC10X23").impedance[0].2, 0.018);
+        assert_eq!((s.life_hours(6.3, 11.0, 25.0), s.life_hours(8.0, 20.0, 25.0), s.life_hours(10.0, 20.0, 25.0)), (Some(6000.0), Some(8000.0), Some(10000.0)));
+        let s = Series::named("YXJ").unwrap();
+        assert_eq!((row(&s, "35YXJ1000M12.5X20").ripple_a, row(&s, "50YXJ100M8X11.5").impedance[0].2), (1.9, 0.17));
+        assert_eq!((s.coeffs(100.0, 63.0)[0].1, s.coeffs(100.0, 50.0)[0].1, s.coeffs(4700.0, 10.0)[0].1), (0.42, 0.7, 0.8));
+        assert_eq!((s.life_hours(5.0, 11.0, 10.0), s.life_hours(5.0, 11.0, 16.0), s.life_hours(8.0, 11.5, 6.3), s.life_hours(16.0, 25.0, 25.0)), (Some(4000.0), Some(5000.0), Some(6000.0), Some(10000.0)));
     }
 
     /// Panasonic FK (surface mount): the maker's lands by case (D: 1.8 apart, 3.2 long, 1.6 wide), the base plate, the life

@@ -1,0 +1,86 @@
+{
+  "series": "RK73H2E",
+  "line": "RK73H",
+  "maker": "KOA",
+  "category": "抵抗",
+  "summary": "厚膜チップ抵抗 ±1% 1210 (3225)",
+  "size": "1210",
+  "datasheet": "https://www.koaspeer.com/pdfs/RK73H.pdf",
+  "checked": "KOA のデータシート RK73H (KOA Speer、寸法 10/26/25・定格 01/27/26) で確かめた (2026-12-30)。ランドは KOA の推奨の表 (Appendix B) が手元に無いので、寸法から計算した",
+  "values": {
+    "sets": [
+      "E24",
+      "E96"
+    ],
+    "min": 1.0,
+    "max": 10000000.0
+  },
+  "mpn": "RK73H2ETTD{code}F",
+  "code": "sig3",
+  "tolerance_pct": 1.0,
+  "tc_ppm": 100.0,
+  "p_max": 0.5,
+  "v_limit": 200.0,
+  "v_overload": 400.0,
+  "derate_from_c": 70.0,
+  "derate_zero_c": 155.0,
+  "temp_min_c": -55.0,
+  "temp_max_c": 155.0,
+  "bands": [
+    {
+      "min": 1.0,
+      "max": 9.76,
+      "tc_ppm": 200
+    },
+    {
+      "min": 10,
+      "max": 1000000.0,
+      "tc_ppm": 100
+    },
+    {
+      "min": 1020000.0,
+      "max": 5600000.0,
+      "tc_ppm": 200
+    },
+    {
+      "min": 5620000.0,
+      "max": 10000000.0,
+      "tc_ppm": 400
+    }
+  ],
+  "quality": [
+    "AEC-Q200"
+  ],
+  "height": 0.6,
+  "footprint_name": "R_1210_KOA",
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -1.5525,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.005,
+        "h": 2.81,
+        "drill": null,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "2",
+        "x": 1.5525,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.005,
+        "h": 2.81,
+        "drill": null,
+        "slot": 0.0,
+        "slot_v": false
+      }
+    ],
+    "holes": []
+  },
+  "land": "ランドはデータシートの寸法から IPC-7351 の式で計算した (つま先 0.35 mm・かかと −0.05 mm・横 0 mm): パッドの内側の間 2.1、外側の端から端 4.11、パッドの幅 2.81 mm。KOA の推奨の表の値ではない (同じ式を 1206 に当てると外側 4.11・内側 2.10 mm で、KOA の推奨 4.0・2.2 mm に近い)",
+  "body": "本体 3.2 × 2.6 mm、厚さ 0.6 mm (データシートの寸法)。包装は TD (4 mm ピッチの紙テープ)。ほかの包装も中身は同じ部品"
+}

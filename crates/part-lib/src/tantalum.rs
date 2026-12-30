@@ -70,6 +70,9 @@ pub struct Case {
     pub land_l: f64,
     pub land_s: f64,
     pub p_max_mw: f64,
+    /// Where the land comes from when it is not the maker's Table 2.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub land_note: String,
 }
 
 /// A row as the series' file holds it (the columns of `Series::rows`).
@@ -180,7 +183,7 @@ fn make_row(s: &Series, part: &str, r: &Row, tol: f64) -> Result<PartDef, String
     let temps: Vec<String> = s.ripple_k.iter().map(|k| g(k.0)).collect();
     let df_esr = r.df_pct / 100.0 / (2.0 * std::f64::consts::PI * 120.0 * r.cap_uf * 1e-6);
     let desc = format!(
-        "{maker} {series} {feature} {cap} µF ±{tol} % {v} V (ケース {code}、EIA {eia}、{l} × {w} × {h} mm)。ESR {esr} Ω 以下 (100 kHz・25 ℃)、漏れ電流 {leak} µA 以下、許容リップル電流 {r25} mA rms (100 kHz・25 ℃)。極性があります: 1 番ピン (本体の帯の側) が +。逆につなぐと壊れます。使う電圧は定格の {work} % 以下 ({rt} ℃まで) が推奨です。ランドは KEMET の Table 2 の Level B (標準)。{order}{source} で確かめた ({checked})",
+        "{maker} {series} {feature} {cap} µF ±{tol} % {v} V (ケース {code}、EIA {eia}、{l} × {w} × {h} mm)。ESR {esr} Ω 以下 (100 kHz・25 ℃)、漏れ電流 {leak} µA 以下、許容リップル電流 {r25} mA rms (100 kHz・25 ℃)。極性があります: 1 番ピン (本体の帯の側) が +。逆につなぐと壊れます。使う電圧は定格の {work} % 以下 ({rt} ℃まで) が推奨です。{land}。{order}{source} で確かめた ({checked})",
         maker = s.maker,
         series = s.series,
         feature = s.feature,
@@ -197,6 +200,7 @@ fn make_row(s: &Series, part: &str, r: &Row, tol: f64) -> Result<PartDef, String
         r25 = ripple(0),
         work = pct(work),
         rt = g(s.rated_temp),
+        land = if c.land_note.is_empty() { "ランドは KEMET の Table 2 の Level B (標準)" } else { &c.land_note },
         order = s.order_note,
         source = s.source,
         checked = s.checked,
@@ -302,8 +306,11 @@ mod tests {
         // ±20 %, and a part the table does not have
         assert!(make(&s, "T491B226M016AT").unwrap().sim.unwrap().text.contains("* spread C1 17.6u 26.4u"));
         assert!(make(&s, "T491B227K016AT").is_err());
-        // a case without its lands in the series' table (the data sheet's Table 2 has no E)
-        assert!(make(&s, "T491E108K004AT").is_err());
+        // the data sheet's Table 2 has no E: its land is D's (the same length and terminals) with the terminal's own width
+        let e = make(&s, "T491E477K006AT").unwrap();
+        assert_eq!(e.footprint_name.as_deref(), Some("CT_7360-38"));
+        assert!(e.description.contains("ケース E が無い"), "{}", e.description);
+        assert_eq!(e.package, crate::PackageSpec::Chip2 { pitch: 6.24, pad_len: 2.37, pad_width: 4.13 });
         // the low-profile and tall cases have them
         let x = make(&s, "T491X337K004AT").unwrap();
         assert_eq!(x.footprint_name.as_deref(), Some("CT_7343-43"));

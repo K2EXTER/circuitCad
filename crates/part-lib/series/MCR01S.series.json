@@ -6,13 +6,13 @@
   "summary": "厚膜チップ抵抗 <高電力> ±1% 0402 (1005)",
   "size": "0402",
   "datasheet": "https://fscdn.rohm.com/en/products/databook/datasheet/passive/resistor/chip_resistor/mcr01s-e.pdf",
-  "checked": "ROHM のデータシート MCR01S MQP series (2025.10.01 Rev.MCR01S-IA-006E)・シリーズの一覧 (MCRS, MCRE, MCR series、2026.09 Rev.002)・ランドはアプリケーションノート No.67AN023E Rev.010 (2026 年 1 月) で確かめた (2026-11-13)",
+  "checked": "ROHM のデータシート MCR01S MQP series (2025.10.01 Rev.MCR01S-IA-006E)・シリーズの一覧 (MCRS, MCRE, MCR series、2026.09 Rev.002)・ランドはアプリケーションノート No.67AN023E Rev.010 (2026 年 1 月) で確かめた (2026-11-13)。1〜9.1 Ω の特殊コード L の行 (E24・±250 ppm/K) は 2026-12-30 に英語版の表 1 で確かめた",
   "values": {
     "sets": [
       "E24",
       "E96"
     ],
-    "min": 10.0,
+    "min": 1.0,
     "max": 10000000.0
   },
   "mpn": "MCR01SMQPF{code}",
@@ -26,7 +26,17 @@
   "derate_zero_c": 155.0,
   "temp_min_c": -55.0,
   "temp_max_c": 155.0,
-  "bands": [],
+  "bands": [
+    {
+      "min": 1.0,
+      "max": 9.99,
+      "tc_ppm": 250.0,
+      "sets": [
+        "E24"
+      ],
+      "mpn": "MCR01SMQPFL{code}"
+    }
+  ],
   "quality": [
     "AEC-Q200"
   ],

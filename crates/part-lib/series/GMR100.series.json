@@ -1,0 +1,140 @@
+{
+  "series": "GMR100",
+  "line": "GMR",
+  "maker": "ROHM",
+  "category": "抵抗",
+  "summary": "金属板シャント抵抗 (電流検出) 7 W ±1% 2512 (6432)",
+  "size": "2512",
+  "datasheet": "https://fscdn.rohm.com/en/products/databook/datasheet/passive/resistor/chip_resistor/gmr100-e.pdf",
+  "checked": "ROHM のデータシート GMR100 HJ series (2026.03.05 Rev. GMR100J-IA-006E) の形名・表 1・表 2・定格・外形寸法と、シリーズの一覧 GMR series (2026.03 Rev.002、AEC-Q200) で確かめた (2026-12-30)。推奨ランドはデータシートに無いので、寸法から計算した",
+  "values": {
+    "sets": [],
+    "min": 0.005,
+    "max": 0.22
+  },
+  "mpn": "GMR100HJBF{code}",
+  "code": "",
+  "tolerance_pct": 1.0,
+  "tc_ppm": 20.0,
+  "p_max": 7.0,
+  "v_limit": 0.0,
+  "v_overload": 0.0,
+  "derate_from_c": 70.0,
+  "derate_zero_c": 170.0,
+  "temp_min_c": -65.0,
+  "temp_max_c": 170.0,
+  "bands": [
+    {
+      "min": 0.005,
+      "max": 0.00999,
+      "tc_ppm": 50.0,
+      "tc_text": "0〜+50",
+      "p_max": null
+    }
+  ],
+  "quality": [
+    "AEC-Q200"
+  ],
+  "height": 0.4,
+  "footprint_name": "R_2512_ROHM_GMR100",
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.065,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 3.23,
+        "h": 3.45,
+        "drill": null,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "2",
+        "x": 2.065,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 3.23,
+        "h": 3.45,
+        "drill": null,
+        "slot": 0.0,
+        "slot_v": false
+      }
+    ],
+    "holes": []
+  },
+  "land": "ランドはデータシートに推奨が無いので寸法から計算した: 外側は IPC-7351 の式 (L 6.15〜6.65・W 2.95〜3.45、つま先 0.35 mm) で 7.36 mm、内側の間は電極の間 b の公称 0.90 mm (式のままでは電極の公差が大きく狭くなりすぎ、はんだがつながる。GMR50 と同じ決め方): パッド 3.23 × 3.45 mm、中心の間 4.13 mm",
+  "body": "本体 6.40 × 3.20 mm、厚さ 0.40 mm (データシートの寸法)。上面に 4 桁の印字 (10 mΩ 以下は mΩ の小数点に L: 5L00、それより上は Ω の小数点に R: R020)。定格電力 7 W は端子の温度 (Tk) で 70 ℃まで (周囲の温度ではない。基板の銅で端子を冷やす)、170 ℃で 0。データシートはもう 1 つの定格として、端子 110 ℃まで 5 W も示している (110 ℃より上はこちらのほうが多く流せる)。温度係数は 20〜60 ℃の値。値ごとに型番の製品仕様 (JA・JB・JC)・カスタム・特殊品番の記号が変わる (表 2)。包装は H (エンボステープ 8 mm ピッチ、2,000 個)。12 mΩ と 24 mΩ は表のカスタムの欄が空白で型番を決められないので入れていない。抵抗値は裏の電極に 4 端子で当てて測った値なので、2 端子のランドでは銅とはんだの抵抗が足される",
+  "list": [
+    {
+      "ohms": 0.005,
+      "mpn": "GMR100HJAAFD5L00"
+    },
+    {
+      "ohms": 0.0062,
+      "mpn": "GMR100HJAFT6L20"
+    },
+    {
+      "ohms": 0.01,
+      "mpn": "GMR100HJBFA10L0"
+    },
+    {
+      "ohms": 0.015,
+      "mpn": "GMR100HJBFER015"
+    },
+    {
+      "ohms": 0.02,
+      "mpn": "GMR100HJBFHR020"
+    },
+    {
+      "ohms": 0.022,
+      "mpn": "GMR100HJBFIR022"
+    },
+    {
+      "ohms": 0.033,
+      "mpn": "GMR100HJBFMR033"
+    },
+    {
+      "ohms": 0.039,
+      "mpn": "GMR100HJBFOR039"
+    },
+    {
+      "ohms": 0.04,
+      "mpn": "GMR100HJBAFAR040"
+    },
+    {
+      "ohms": 0.047,
+      "mpn": "GMR100HJBFQR047"
+    },
+    {
+      "ohms": 0.05,
+      "mpn": "GMR100HJBAFBR050"
+    },
+    {
+      "ohms": 0.056,
+      "mpn": "GMR100HJBFSR056"
+    },
+    {
+      "ohms": 0.062,
+      "mpn": "GMR100HJBFTR062"
+    },
+    {
+      "ohms": 0.075,
+      "mpn": "GMR100HJBFVR075"
+    },
+    {
+      "ohms": 0.1,
+      "mpn": "GMR100HJCFAR100"
+    },
+    {
+      "ohms": 0.2,
+      "mpn": "GMR100HJCFHR200"
+    },
+    {
+      "ohms": 0.22,
+      "mpn": "GMR100HJCFIR220"
+    }
+  ]
+}

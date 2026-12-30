@@ -927,8 +927,8 @@ fn the_tdk_cga_x8r_and_x8l_lose_capacitance_with_dc_bias() {
 /// bias is 3.3 uH at none, 10 % less at 2.75 A and 30 % less at 5.45 A (the table's two saturation currents).
 #[test]
 fn the_wurth_coil_loses_inductance_as_its_data_sheet_shows() {
-    let def = part("74437324033");
-    let l_at = |bias: f64| {
+    let l_at = |name: &str, bias: f64| {
+        let def = part(name);
         let mut c = Circuit::new();
         place(&mut c, &def, "L1", &[("1", "a"), ("2", "0")]);
         let a = c.node("a");
@@ -939,9 +939,18 @@ fn the_wurth_coil_loses_inductance_as_its_data_sheet_shows() {
         // the imaginary part is w L (the DCR is the real part)
         s.im[0] / (2.0 * std::f64::consts::PI * 1e5)
     };
-    for (bias, want) in [(0.0, 3.3e-6), (2.75, 0.9 * 3.3e-6), (5.45, 0.7 * 3.3e-6)] {
-        let l = l_at(bias);
-        assert!((l / want - 1.0).abs() < 0.02, "{bias} A: {l} H, want {want}");
+    // the Murata multilayer LQM2HPN2R2MG0L falls sooner: its figure's 20 °C curve passes 1.79 uH at 0.4 A and 0.81 uH at 1 A
+    for (name, bias, want) in [
+        ("74437324033", 0.0, 3.3e-6),
+        ("74437324033", 2.75, 0.9 * 3.3e-6),
+        ("74437324033", 5.45, 0.7 * 3.3e-6),
+        ("LQM2HPN2R2MG0L", 0.0, 2.2e-6),
+        ("LQM2HPN2R2MG0L", 0.4, 1.79e-6),
+        ("LQM2HPN2R2MG0L", 0.53, 0.7 * 2.2e-6),
+        ("LQM2HPN2R2MG0L", 1.0, 0.81e-6),
+    ] {
+        let l = l_at(name, bias);
+        assert!((l / want - 1.0).abs() < 0.02, "{name} {bias} A: {l} H, want {want}");
     }
 }
 

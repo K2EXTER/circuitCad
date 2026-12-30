@@ -1,0 +1,104 @@
+{
+  "series": "CFB1/2",
+  "maker": "KOA",
+  "category": "抵抗",
+  "summary": "炭素皮膜のリード線付き抵抗 ±5% 1/2 W (普通の大きさ)",
+  "size": "リード線",
+  "datasheet": "https://www.koaspeer.com/pdfs/CF.pdf",
+  "checked": "KOA のデータシート CF (KOA Speer、寸法と型番 9/1/20・定格の表) で確かめた (2026-12-30)",
+  "values": {
+    "sets": [
+      "E24"
+    ],
+    "min": 2.2,
+    "max": 5100000.0
+  },
+  "mpn": "CFB1/2CT52A{code}J",
+  "code": "sig2",
+  "tolerance_pct": 5.0,
+  "tc_ppm": 450.0,
+  "p_max": 0.5,
+  "v_limit": 400.0,
+  "v_overload": 800.0,
+  "derate_from_c": 70.0,
+  "derate_zero_c": 155.0,
+  "temp_min_c": -55.0,
+  "temp_max_c": 155.0,
+  "bands": [
+    {
+      "min": 2.2,
+      "max": 100000.0,
+      "tc_ppm": 450.0,
+      "tc_text": "+350〜−450"
+    },
+    {
+      "min": 110000.0,
+      "max": 1000000.0,
+      "tc_ppm": 700.0,
+      "tc_text": "0〜−700"
+    },
+    {
+      "min": 1100000.0,
+      "max": 2200000.0,
+      "tc_ppm": 1000.0,
+      "tc_text": "0〜−1000"
+    },
+    {
+      "min": 2400000.0,
+      "max": 5100000.0,
+      "tc_ppm": 1300.0,
+      "tc_text": "0〜−1300"
+    }
+  ],
+  "quality": [],
+  "height": 4.0,
+  "footprint_name": "R_Axial_L9.0_D3.5_P15.24_KOA",
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -7.62,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "2",
+        "x": 7.62,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0,
+        "slot": 0.0,
+        "slot_v": false
+      }
+    ],
+    "holes": []
+  },
+  "land": "穴とピッチは部品作成フォームのリード部品の目安と同じ考え方: 穴径 1.0 mm = リード径 0.7 mm + 余裕 0.25 mm を 0.1 mm に切り上げ、パッド径 1.8 mm = 穴 + 銅の輪 0.4 mm × 2。穴の間隔 15.24 mm = 本体の長さ L の最大 10.0 mm + 両側の曲げしろ (リード径 + 1 mm) 以上の 2.54 mm の倍数。メーカーの推奨ランドではない",
+  "body": "本体の長さ L 9.0 ± 1.0 mm、塗装を含む C 最大 11.0 mm、径 D 3.5 ± 0.5 mm、リード径 0.7 mm (データシートの CFB1/2 の寸法)。小形の CFS1/2 より大きく、同じ電力で熱くなりにくい。色の帯 4 本 (2 桁 + 乗数 + 許容差の金)。包装は T52A (52 mm 間隔のテープ、Ammo 箱) で、テープからはがせば中身は同じ部品",
+  "outline": {
+    "shape": "rect",
+    "w": 10.0,
+    "h": 4.0,
+    "x": 0.0,
+    "y": 0.0,
+    "mark": "none",
+    "mark_pin": "",
+    "color_code": {
+      "bands": 4,
+      "tolerance_pct": 5.0,
+      "body": [
+        215,
+        185,
+        140
+      ]
+    }
+  }
+}

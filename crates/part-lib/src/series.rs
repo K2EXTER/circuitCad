@@ -45,6 +45,12 @@ pub struct Band {
     pub tc_text: Option<String>,
     #[serde(default)]
     pub p_max: Option<f64>,
+    /// The E series made in this range when they are fewer than the series' own (KOA RK73H1H: only E24 below 10 Ω and above 1 MΩ).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sets: Option<Vec<String>>,
+    /// The part number of this range when it is written another way (ROHM MCRS: the special code `L` from 1 Ω to 9.1 Ω).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mpn: Option<String>,
 }
 
 /// One value of a series made only in listed values, with its own part number (ROHM GMR50: 18 values from 5 mΩ to 220 mΩ, the
@@ -232,6 +238,33 @@ const BUNDLED: &[(&str, &str)] = &[
     ("MOSX1/2", include_str!("../series/MOSX1_2.series.json")),
     ("MOSX1", include_str!("../series/MOSX1.series.json")),
     ("MOSX2", include_str!("../series/MOSX2.series.json")),
+    ("GMR100", include_str!("../series/GMR100.series.json")),
+    ("GMR320", include_str!("../series/GMR320.series.json")),
+    ("RK73H1H", include_str!("../series/RK73H1H.series.json")),
+    ("RK73H2E", include_str!("../series/RK73H2E.series.json")),
+    ("RK73HW2H", include_str!("../series/RK73HW2H.series.json")),
+    ("RK73HW3A", include_str!("../series/RK73HW3A.series.json")),
+    ("RK73HW3A2", include_str!("../series/RK73HW3A2.series.json")),
+    ("CFS1/2", include_str!("../series/CFS1_2.series.json")),
+    ("CFB1/2", include_str!("../series/CFB1_2.series.json")),
+    ("MF1/4L", include_str!("../series/MF1_4L.series.json")),
+    ("MF1/2D", include_str!("../series/MF1_2D.series.json")),
+    ("MF1/2L", include_str!("../series/MF1_2L.series.json")),
+    ("SQP15A", include_str!("../series/SQP15A.series.json")),
+    ("SQP20A", include_str!("../series/SQP20A.series.json")),
+    ("SQP25A", include_str!("../series/SQP25A.series.json")),
+    ("SQP30A", include_str!("../series/SQP30A.series.json")),
+    ("SQP40A", include_str!("../series/SQP40A.series.json")),
+    ("NSP200", include_str!("../series/NSP200.series.json")),
+    ("NSP300", include_str!("../series/NSP300.series.json")),
+    ("NSP500", include_str!("../series/NSP500.series.json")),
+    ("NSP700", include_str!("../series/NSP700.series.json")),
+    ("NSP10A", include_str!("../series/NSP10A.series.json")),
+    ("NSP15A", include_str!("../series/NSP15A.series.json")),
+    ("NSP20A", include_str!("../series/NSP20A.series.json")),
+    ("NSP25A", include_str!("../series/NSP25A.series.json")),
+    ("NSP30A", include_str!("../series/NSP30A.series.json")),
+    ("NSP40A", include_str!("../series/NSP40A.series.json")),
 ];
 
 /// The bundled series, read once.
@@ -294,7 +327,9 @@ impl SeriesDef {
         let same = v.iter().filter(|x| x.size == self.size).count() > 1;
         if same || self.size.is_empty() {
             let p = format!("{:.3}", self.p_max);
-            format!("{}W", p.trim_end_matches('0').trim_end_matches('.'))
+            let p = format!("{}W", p.trim_end_matches('0').trim_end_matches('.'));
+            // two of one size among other sizes (KOA RK73H 2512, 1 W and 2 W): the size too
+            if v.iter().any(|x| x.size != self.size) && !self.size.is_empty() { format!("{} {p}", self.size) } else { p }
         } else {
             self.size.clone()
         }
@@ -357,22 +392,13 @@ impl SeriesDef {
             v.sort_by(f64::total_cmp);
             return v;
         }
-        let mut mantissas: Vec<u16> = vec![];
-        for set in &self.values.sets {
-            match set.as_str() {
-                "E24" => mantissas.extend(E24),
-                "E96" => mantissas.extend(E96),
-                _ => {}
-            }
-        }
-        mantissas.sort_unstable();
-        mantissas.dedup();
+        let mantissas = mantissas(true);
         let mut out = vec![];
         // decades from 0.01 Ω to 100 MΩ cover every chip resistor
         for exp in -4..=6 {
             for &m in &mantissas {
                 let v = value_of(m, exp);
-                if v >= self.values.min * (1.0 - 1e-9) && v <= self.values.max * (1.0 + 1e-9) {
+                if v >= self.values.min * (1.0 - 1e-9) && v <= self.values.max * (1.0 + 1e-9) && self.set_has(m, v) {
                     out.push(v);
                 }
             }
@@ -399,7 +425,7 @@ impl SeriesDef {
         if let Some(l) = self.listed(v) {
             return l.mpn.clone();
         }
-        self.mpn.replace("{code}", &self.code(v).unwrap_or_else(|| ohms_text(v)))
+        self.band(v).and_then(|b| b.mpn.as_ref()).unwrap_or(&self.mpn).replace("{code}", &self.code(v).unwrap_or_else(|| ohms_text(v)))
     }
 
     /// The listed value `v` (within 0.05 %), for a series made in listed values.
@@ -431,7 +457,13 @@ impl SeriesDef {
             return false;
         }
         let (m, d) = split(v);
-        (compose(m, d) / v - 1.0).abs() < 5e-4 && self.values.sets.iter().any(|set| match set.as_str() {
+        (compose(m, d) / v - 1.0).abs() < 5e-4 && self.set_has(m, v)
+    }
+
+    /// Are the figures `m` in one of the E series made at the value `v` (its band's own, else the series')?
+    fn set_has(&self, m: u16, v: f64) -> bool {
+        let sets = self.band(v).and_then(|b| b.sets.as_ref()).unwrap_or(&self.values.sets);
+        sets.iter().any(|set| match set.as_str() {
             "E24" => E24.contains(&m),
             "E96" => E96.contains(&m),
             _ => false,
@@ -856,7 +888,7 @@ mod tests {
         assert_eq!(names(erj()), ["0201", "0402", "0603", "0805"]);
         assert_eq!(line_default(by_name("ERJ-6ENF").unwrap()).series, "ERJ-3EKF");
         // the cement resistors are all leaded: told apart by their power
-        assert_eq!(names(by_name("SQP500").unwrap()), ["2W", "3W", "5W", "7W", "10W"]);
+        assert_eq!(names(by_name("SQP500").unwrap()), ["2W", "3W", "5W", "7W", "10W", "15W", "20W", "25W", "30W", "40W"]);
         // a series alone
         assert_eq!(names(by_name("CF1/4").unwrap()).len(), 1);
         // every series of a line by one maker, and its default in it
@@ -1146,15 +1178,19 @@ mod tests {
     fn rohm_mcrs_follows_its_data_sheets() {
         // (series, 10 kΩ part, values, rated power, limiting voltage, gap A, overall B, width C of the application note)
         let table = [
-            ("MCR01S", "MCR01SMQPF1002", 114 * 6 + 1, 0.1, 75.0, 0.5, 1.3, 0.5),
-            ("MCR03S", "MCR03SEQPF1002", 114 * 6 + 1, 0.125, 150.0, 1.0, 2.0, 0.8),
-            ("MCR10S", "MCR10SEQPF1002", 114 * 5 + 37, 0.25, 200.0, 1.2, 2.6, 1.15),
-            ("MCR18S", "MCR18SEQPF1002", 114 * 5 + 37, 0.4, 200.0, 2.2, 4.0, 1.5),
+            ("MCR01S", "MCR01SMQPF1002", 24 + 114 * 6 + 1, 0.1, 75.0, 0.5, 1.3, 0.5),
+            ("MCR03S", "MCR03SEQPF1002", 24 + 114 * 6 + 1, 0.125, 150.0, 1.0, 2.0, 0.8),
+            ("MCR10S", "MCR10SEQPF1002", 24 + 114 * 5 + 37, 0.25, 200.0, 1.2, 2.6, 1.15),
+            ("MCR18S", "MCR18SEQPF1002", 24 + 114 * 5 + 37, 0.4, 200.0, 2.2, 4.0, 1.5),
         ];
         for (series, ten_k, count, p, v, a, b, c) in table {
             let s = by_name(series).unwrap();
             assert_eq!(s.part_name(10_000.0), ten_k);
             assert_eq!(s.part_name(10.0), ten_k.replace("1002", "10R0"));
+            // 1 Ω to 9.1 Ω: the special code L, only E24, ±250 ppm/K
+            assert_eq!(s.part_name(4.7), ten_k.replace("1002", "L4R70"));
+            assert_eq!((s.tc_at(4.7), s.tc_at(10.0)), (250.0, 100.0));
+            assert!(s.makes(9.1) && !s.makes(9.09) && s.makes(90.9));
             assert_eq!(s.values().len(), count, "{series}");
             assert_eq!(s.power_at(1000.0), p);
             assert_eq!(s.rated_voltage(1e6), (p * 1e6_f64).sqrt().min(v));
@@ -1276,6 +1312,87 @@ mod tests {
         for d in bundled_parts() {
             assert!(names.insert(d.name.clone()), "{} twice", d.name);
             assert_eq!(member(&d.name).map(|(s, v)| s.part_name(v)), Some(d.name.clone()));
+        }
+    }
+
+    /// KOA RK73H in 0201 and from 1210 up: the ratings table's power, voltage and values, and a land calculated from the sizes.
+    #[test]
+    fn koa_rk73h_in_the_other_sizes() {
+        // (series, 10 kΩ part, power, voltage, power falls from, gap, overall, width)
+        let table = [
+            ("RK73H1H", "RK73H1HTTCM1002F", 0.05, 25.0, 70.0, 0.31, 1.06, 0.36),
+            ("RK73H2E", "RK73H2ETTD1002F", 0.5, 200.0, 70.0, 2.1, 4.11, 2.81),
+            ("RK73HW2H", "RK73HW2HTTE1002F", 0.75, 200.0, 70.0, 3.5, 5.91, 2.71),
+            ("RK73HW3A", "RK73HW3ATTE1002F", 1.0, 200.0, 70.0, 4.8, 7.21, 3.31),
+            ("RK73HW3A2", "RK73HW3A2TTE1002F", 2.0, 200.0, 95.0, 4.8, 7.21, 3.31),
+        ];
+        for (series, ten_k, p, v, from, a, b, c) in table {
+            let s = by_name(series).unwrap();
+            assert_eq!((s.part_name(10_000.0).as_str(), s.power_at(1e3), s.rated_voltage(1e7), s.derate_from_c), (ten_k, p, v, from));
+            let fp = s.part(1000.0).footprint().unwrap();
+            let (l, r) = (&fp.pads[0], &fp.pads[1]);
+            let (w, h) = l.shape.size();
+            assert!(((r.pos.x - l.pos.x) - w - a).abs() < 1e-9 && ((r.pos.x - l.pos.x) + w - b).abs() < 1e-9 && (h - c).abs() < 1e-9, "{series}");
+        }
+        // 0201 below 10 Ω and above 1 MΩ: only E24
+        let s = by_name("RK73H1H").unwrap();
+        assert!(s.makes(1.0) && s.makes(9.1) && !s.makes(9.09) && s.makes(1.02e3) && s.makes(1e6) && !s.makes(1.02e6) && s.makes(1.1e6));
+        assert_eq!(s.values().len(), 24 + 114 * 5 + 24 + 1);
+        assert_eq!((s.tc_at(4.7), s.tc_at(1e3)), (400.0, 200.0));
+        // the two 2512 ones are told apart by their power on the size drum
+        assert_eq!(siblings(s).iter().map(|x| x.size_label()).collect::<Vec<_>>(), ["0201", "0402", "0603", "0805", "1206", "1210", "2010", "2512 1W", "2512 2W"]);
+    }
+
+    /// The larger leaded ones: KOA's half watt carbon and metal film, Yageo's 15 to 40 W cement and its non-inductive NSP.
+    #[test]
+    fn half_watt_and_large_cement_resistors() {
+        // (series, a value, its part number, power, voltage limit, first and last value, hole pitch)
+        let table = [
+            ("CFS1/2", 4.7e3, "CFS1/2CT52A472J", 0.5, 350.0, 1.0, 5.1e6, 10.16),
+            ("CFB1/2", 4.7e3, "CFB1/2CT52A472J", 0.5, 400.0, 2.2, 5.1e6, 15.24),
+            ("MF1/4L", 4.7, "MF1/4LCT52A4R70F", 0.25, 250.0, 1.0, 10.0, 10.16),
+            ("MF1/2D", 4.7e3, "MF1/2DCT52A4701F", 0.5, 350.0, 10.0, 5.11e6, 15.24),
+            ("MF1/2L", 4.7, "MF1/2LCT52A4R70F", 0.5, 350.0, 1.0, 10.0, 15.24),
+            ("SQP15A", 22.0, "SQP15AJB-22R", 15.0, 500.0, 0.1, 680.0, 53.34),
+            ("SQP20A", 22.0, "SQP20AJB-22R", 20.0, 500.0, 0.15, 1000.0, 71.12),
+            ("SQP25A", 22.0, "SQP25AJB-22R", 25.0, 1000.0, 0.15, 1000.0, 71.12),
+            ("SQP30A", 22.0, "SQP30AJB-22R", 30.0, 1000.0, 0.15, 1000.0, 86.36),
+            ("SQP40A", 22.0, "SQP40AJB-22R", 40.0, 1000.0, 0.15, 1000.0, 99.06),
+            ("NSP200", 0.1, "NSP200JB-0R1", 2.0, 0.0, 0.082, 10.0, 22.86),
+            ("NSP500", 0.1, "NSP500JB-0R1", 5.0, 0.0, 0.03, 39.0, 27.94),
+            ("NSP10A", 22.0, "NSP10AJB-22R", 10.0, 0.0, 0.27, 100.0, 53.34),
+            ("NSP40A", 22.0, "NSP40AJB-22R", 40.0, 0.0, 0.36, 160.0, 99.06),
+        ];
+        for (series, v, name, p, limit, lo, hi, pitch) in table {
+            let s = by_name(series).unwrap_or_else(|| panic!("{series}"));
+            assert_eq!((s.part_name(v).as_str(), s.power_at(v), s.v_limit), (name, p, limit));
+            let vals = s.values();
+            assert_eq!((vals[0], vals[vals.len() - 1]), (lo, hi), "{series}");
+            let part = s.part(v);
+            assert!(part.validate().iter().all(|i| !i.error), "{series}: {:?}", part.validate());
+            let fp = part.footprint().unwrap();
+            assert!((fp.pads[1].pos.x - fp.pads[0].pos.x - pitch).abs() < 1e-9, "{series} {}", fp.pads[1].pos.x - fp.pads[0].pos.x);
+            // the body fits between the holes
+            assert!(fp.body.as_ref().unwrap().w + 2.0 < pitch, "{series}");
+        }
+        // the 15 W and larger ones give their power only up to 25 °C
+        assert_eq!((by_name("SQP15A").unwrap().derate_from_c, by_name("NSP700").unwrap().derate_from_c), (25.0, 40.0));
+        assert_eq!(siblings(by_name("NSP200").unwrap()).len(), 10);
+    }
+
+    /// The larger ROHM shunts are on GMR50's row: 7 W (17 values) and 10 W (4 values) up to 70 °C at the terminal.
+    #[test]
+    fn rohm_gmr100_and_gmr320() {
+        let (a, b) = (by_name("GMR100").unwrap(), by_name("GMR320").unwrap());
+        assert_eq!((a.values().len(), b.values().len()), (17, 4));
+        assert_eq!((a.part_name(0.0062).as_str(), a.part_name(0.05).as_str(), b.part_name(0.1).as_str()), ("GMR100HJAFT6L20", "GMR100HJBAFBR050", "GMR320HJCFAR100"));
+        assert_eq!((a.tc_label(0.005).as_str(), a.tc_label(0.01).as_str(), b.tc_label(0.01).as_str()), ("0〜+50", "±20", "±25"));
+        assert!((a.rated_voltage(0.01) - 0.07f64.sqrt()).abs() < 1e-12);
+        assert_eq!(siblings(a).iter().map(|s| s.size_label()).collect::<Vec<_>>(), ["2010", "2512", "2817"]);
+        for s in [a, b] {
+            for d in s.expand() {
+                assert!(d.validate().iter().all(|i| !i.error), "{}", d.name);
+            }
         }
     }
 

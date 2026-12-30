@@ -1,0 +1,80 @@
+{
+  "series": "MF1/2L",
+  "maker": "KOA",
+  "category": "抵抗",
+  "summary": "金属皮膜のリード線付き抵抗 ±1% 1/2 W 1〜10 Ω",
+  "size": "リード線",
+  "datasheet": "https://www.koaspeer.com/pdfs/MF-MFS-RK.pdf",
+  "checked": "KOA のデータシート MF, MFS, RK (KOA Speer、寸法と型番 11/14/26・定格の表) で確かめた (2026-12-30)",
+  "values": {
+    "sets": [
+      "E24",
+      "E96"
+    ],
+    "min": 1.0,
+    "max": 10.0
+  },
+  "mpn": "MF1/2LCT52A{code}F",
+  "code": "sig3",
+  "tolerance_pct": 1.0,
+  "tc_ppm": 200.0,
+  "p_max": 0.5,
+  "v_limit": 350.0,
+  "v_overload": 700.0,
+  "derate_from_c": 70.0,
+  "derate_zero_c": 155.0,
+  "temp_min_c": -55.0,
+  "temp_max_c": 155.0,
+  "bands": [],
+  "quality": [],
+  "height": 3.9,
+  "footprint_name": "R_Axial_L9.0_D3.5_P15.24_KOA",
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -7.62,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 0.9,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "2",
+        "x": 7.62,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 0.9,
+        "slot": 0.0,
+        "slot_v": false
+      }
+    ],
+    "holes": []
+  },
+  "land": "穴とピッチは部品作成フォームのリード部品の目安と同じ考え方: 穴径 0.9 mm = リード径 0.6 mm + 余裕 0.25 mm を 0.1 mm に切り上げ、パッド径 1.7 mm = 穴 + 銅の輪 0.4 mm × 2。穴の間隔 15.24 mm = 本体の長さ L の最大 10.0 mm + 両側の曲げしろ (リード径 + 1 mm) 以上の 2.54 mm の倍数。メーカーの推奨ランドではない",
+  "body": "本体の長さ L 9.0 ± 1.0 mm、塗装を含む C 最大 11.1 mm、径 D 3.5 ± 0.4 mm、リード径 0.6 mm (データシートの寸法)。色の帯 5 本 (3 桁 + 乗数 + 許容差の茶)。型番の L は温度係数 ±200 ppm/K の品 (10 Ω 以上の ±100 ppm/K の品は MF1/2D)。包装は T52A (52 mm 間隔のテープ、Ammo 箱)",
+  "outline": {
+    "shape": "rect",
+    "w": 10.0,
+    "h": 3.9,
+    "x": 0.0,
+    "y": 0.0,
+    "mark": "none",
+    "mark_pin": "",
+    "color_code": {
+      "bands": 5,
+      "tolerance_pct": 1.0,
+      "body": [
+        110,
+        165,
+        215
+      ]
+    }
+  }
+}

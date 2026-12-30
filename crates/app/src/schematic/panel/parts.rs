@@ -766,7 +766,25 @@ fn series_value_drums(ui: &mut egui::Ui, s: &part_lib::series::SeriesDef, now: f
     let here = part_lib::series::by_name(&s.series)?;
     let mut switch = None;
     if !s.list.is_empty() {
-        // a series made only in listed values (ROHM GMR50, 5 mΩ to 220 mΩ): a button for each instead of the drums
+        // a series made only in listed values (ROHM GMR50, 5 mΩ to 220 mΩ): a button for each instead of the drums, and one for
+        // each size of its line (another size keeps the value if it is made there, else goes to the nearest)
+        let sizes = part_lib::series::siblings(s);
+        if sizes.len() > 1 {
+            ui.horizontal_wrapped(|ui| {
+                ui.small(i18n::tr("大きさ"));
+                for x in sizes {
+                    let on = x.series == s.series;
+                    let tip = i18n::trf!("{} ({} W)。値は {}", x.series, x.p_max, x.range_text());
+                    if ui.selectable_label(on, x.size_label()).on_hover_text(tip).clicked()
+                        && !on
+                        && let Some((v, _)) = x.nearest(now)
+                    {
+                        switch = Some((x, v));
+                        *text = ohms_text(v);
+                    }
+                }
+            });
+        }
         ui.horizontal_wrapped(|ui| {
             for v in s.values() {
                 let on = (v / now - 1.0).abs() < 1e-9;
@@ -816,7 +834,8 @@ fn series_value_drums(ui: &mut egui::Ui, s: &part_lib::series::SeriesDef, now: f
             let v = compose(figures[mi], decades[di]);
             let labels: Vec<String> = sizes.iter().map(|x| x.size_label()).collect();
             let usable: Vec<bool> = sizes.iter().map(|x| x.makes(v)).collect();
-            crate::widgets::drum(ui, id.with("sizes"), &labels, &usable, &mut si, 64.0).on_hover_text(i18n::trf!(
+            let width = if labels.iter().any(|l| l.len() > 5) { 80.0 } else { 64.0 };
+            crate::widgets::drum(ui, id.with("sizes"), &labels, &usable, &mut si, width).on_hover_text(i18n::trf!(
                 "大きさ ({})。同じ値でも、大きいほど電力を多く流せます (いまは {} W)。薄い行は、その大きさでは作られていない値",
                 sizes.iter().map(|x| x.series.as_str()).collect::<Vec<_>>().join("・"),
                 turned(si).p_max

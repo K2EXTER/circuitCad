@@ -361,9 +361,26 @@ pub fn frequency_in(h: &str) -> Option<f64> {
     number(&head[start..]).map(|v| v * k)
 }
 
+/// The frequency of a header that gives a range ("10 to 200kHz", read as 200 kHz): the usual 100 kHz when it is inside.
+fn usual_in_range(header: &str, to: f64) -> f64 {
+    let low = header.to_lowercase();
+    let from = ["to", "~", "～", "〜"].iter().find_map(|s| {
+        let before = &low[..low.rfind(s)?];
+        let digits: String = before.trim_end().chars().rev().take_while(|c| c.is_ascii_digit() || *c == '.').collect();
+        number(&digits.chars().rev().collect::<String>())
+    });
+    let unit = if to >= 1e3 { 1e3 } else { 1.0 };
+    if from.is_some_and(|a| a * unit <= 100e3) && to > 100e3 { 100e3 } else { to }
+}
+
 fn role(header: &str, cells: &[&str]) -> Role {
     let h = squash(header);
     let decimals = cells.iter().filter(|c| c.contains('.')).count() * 2 > cells.len();
+    // the cells before the words: a caption over the whole table ("Rated Ripple Current (mA rms / 105 °C, 100 kHz)", Rubycon
+    // ZLH) leaves one of its words over the case sizes
+    if cells.iter().filter(|c| case_size(c).is_some()).count() * 2 > cells.len() {
+        return Role::Case;
+    }
     if h.contains("ripple") || h.contains("リップル") {
         // in mA when the header says so, or (its unit lost) when the values are what mA would be: a table's ripple
         // currents in A are below 20, in mA mostly above
@@ -372,9 +389,6 @@ fn role(header: &str, cells: &[&str]) -> Role {
         let big = vals.get(vals.len() / 2).is_some_and(|m| *m >= 20.0);
         let ma = h.contains("ma") || (!h.contains("arms") && !h.contains("(a") && big);
         return Role::Ripple(ma, frequency_in(header).unwrap_or(100e3), temperature_in(header).unwrap_or(105.0));
-    }
-    if cells.iter().filter(|c| case_size(c).is_some()).count() * 2 > cells.len() {
-        return Role::Case;
     }
     if h.contains("leakage") || h.contains("漏れ") || h.contains("µa") || h.contains("μa") {
         return Role::Leak;
@@ -535,7 +549,7 @@ pub fn volts_of_part(part: &str) -> Option<f64> {
 pub fn electrolytic(tables: &[Lineup]) -> Vec<ElcapRow> {
     let mut out = vec![];
     for t in tables {
-        let roles: Vec<Role> = (0..t.headers.len())
+        let mut roles: Vec<Role> = (0..t.headers.len())
             .map(|i| {
                 let cells: Vec<&str> = t.rows.iter().map(|r| r.cells[i].as_str()).filter(|c| !c.is_empty()).collect();
                 if t.rows.iter().all(|r| r.cells[i].is_empty() || r.cells[i] == r.part) && !cells.is_empty() {
@@ -544,6 +558,17 @@ pub fn electrolytic(tables: &[Lineup]) -> Vec<ElcapRow> {
                 role(&t.headers[i], &cells)
             })
             .collect();
+        // "Rated Ripple (mArms)" written once over two columns lands on one of them (Nichicon UPM: "105℃/ 10 to 200kHz" and
+        // "105℃/ 120Hz"): the other, beside it with a frequency and a temperature of its own, is a ripple current too
+        for i in 0..roles.len() {
+            let beside = [i.checked_sub(1), Some(i + 1)].into_iter().flatten().find_map(|k| match roles.get(k) {
+                Some(Role::Ripple(ma, ..)) => Some(*ma),
+                _ => None,
+            });
+            if let (Role::Other, Some(ma), Some(f), Some(temp)) = (roles[i], beside, frequency_in(&t.headers[i]), temperature_in(&t.headers[i])) {
+                roles[i] = Role::Ripple(ma, usual_in_range(&t.headers[i], f), temp);
+            }
+        }
         // no capacitance header: the first number column left of the case size
         let cap_col = roles.iter().position(|r| *r == Role::Cap).or_else(|| {
             let case = roles.iter().position(|r| *r == Role::Case)?;
@@ -582,7 +607,9 @@ pub fn electrolytic(tables: &[Lineup]) -> Vec<ElcapRow> {
                     Role::TanD => row.tan_d = Some(v),
                     Role::Leak => row.leak_ua = Some(v),
                     Role::Z(t, f) => row.impedance.push((t, f, v)),
-                    Role::Ripple(ma, f, t) => {
+                    // two columns (Nichicon UPM: "10 to 200 kHz" and "120 Hz"): the higher frequency's, the one the series'
+                    // coefficients are 1 at
+                    Role::Ripple(ma, f, t) if row.ripple_a.is_none() || f > row.ripple_freq_hz => {
                         row.ripple_a = Some(if ma { v / 1000.0 } else { v });
                         row.ripple_freq_hz = f;
                         row.ripple_temp_c = t;
@@ -860,6 +887,29 @@ mod tests {
         };
         let z = zener(&[t]);
         assert_eq!((z[0].vz, z[0].izt, z[0].zzt, z[0].zzt_typ), (5.1, Some(0.049), Some(7.0), false));
+    }
+
+    /// Nichicon UPM's two ripple currents under one heading: the 10 to 200 kHz column, not the 120 Hz one right of it. Rubycon
+    /// ZLH's caption over the table leaves "Ripple" over the case sizes: they stay the case.
+    #[test]
+    fn two_ripple_columns_and_a_caption_over_the_table() {
+        let row = |part: &str, cells: &[&str]| LineupRow { part: part.into(), cells: cells.iter().map(|c| c.to_string()).collect(), group: String::new(), mark: String::new() };
+        let headers = |h: &[&str]| h.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        let upm = Lineup {
+            page: 1,
+            headers: headers(&["Capacitance （µF）", "Case Size φD×L（mm）", "tan δ", "Impedance 20℃/ 100kHz", "105℃/ 10 to 200kHz", "Rated Ripple （mArms） 105℃/ 120Hz", "Part Number"]),
+            rows: vec![row("UPM0J471MPD", &["470", "8×15", "0.22", "0.14", "550", "440", "UPM0J471MPD"]), row("UPM0J102MPD", &["1000", "10×20", "0.22", "0.075", "950", "820", "UPM0J102MPD"])],
+        };
+        let r = electrolytic(&[upm]);
+        assert_eq!(r.iter().map(|r| (r.ripple_a, r.ripple_freq_hz, r.ripple_temp_c)).collect::<Vec<_>>(), [(Some(0.55), 100e3, 105.0), (Some(0.95), 100e3, 105.0)]);
+        let zlh = Lineup {
+            page: 1,
+            headers: headers(&["静電容量 (μF)", "Ripple φD×L (mm)", "Current（mA 定格リプル Rated Ripple", "r.m.s./105℃, 20℃, 100kHz"]),
+            rows: vec![row("", &["68", "5×11", "345", "0.220"]), row("", &["150", "6.3×11", "540", "0.094"])],
+        };
+        let r = electrolytic(&[zlh]);
+        assert_eq!((r.len(), r[1].d_mm, r[1].ripple_a), (2, 6.3, Some(0.54)));
+        assert_eq!((usual_in_range("120Hz", 120.0), usual_in_range("10 to 50kHz", 50e3), usual_in_range("10～200kHz", 200e3)), (120.0, 50e3, 100e3));
     }
 
     #[test]

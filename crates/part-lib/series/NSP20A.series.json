@@ -1,0 +1,71 @@
+{
+  "series": "NSP20A",
+  "line": "NSP",
+  "maker": "Yageo",
+  "category": "抵抗",
+  "summary": "無誘導のセメント抵抗 (横置き・リード線) ±5% 20 W",
+  "size": "リード線",
+  "datasheet": "https://yageogroup.com/content/datasheet/asset/file/YAGEO-SQP_NSP_DATASHEET",
+  "checked": "Yageo のデータシート Cement Resistors SQP Series / NSP Series (Product specification、Apr. 10, 2026 V.5) の型番・寸法・ディレーティングの曲線・電気的特性の表で確かめた (2026-12-30)",
+  "values": {
+    "sets": [
+      "E24"
+    ],
+    "min": 0.36,
+    "max": 160.0
+  },
+  "mpn": "NSP20AJB-{code}",
+  "code": "rkmt",
+  "tolerance_pct": 5.0,
+  "tc_ppm": 300.0,
+  "p_max": 20.0,
+  "v_limit": 0.0,
+  "v_overload": 0.0,
+  "derate_from_c": 25.0,
+  "derate_zero_c": 275.0,
+  "temp_min_c": -55.0,
+  "temp_max_c": 155.0,
+  "bands": [],
+  "quality": [],
+  "height": 13.5,
+  "footprint_name": "R_Axial_NSP20A_L65_P71.12_Yageo",
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -35.56,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.9,
+        "h": 1.9,
+        "drill": 1.1,
+        "slot": 0.0,
+        "slot_v": false
+      },
+      {
+        "pin": "2",
+        "x": 35.56,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.9,
+        "h": 1.9,
+        "drill": 1.1,
+        "slot": 0.0,
+        "slot_v": false
+      }
+    ],
+    "holes": []
+  },
+  "land": "穴とピッチは部品作成フォームのリード部品の目安と同じ考え方: 穴径 1.1 mm = リード径 0.8 mm + 余裕 0.25 mm を 0.1 mm に切り上げ、パッド径 1.9 mm = 穴 + 銅の輪 0.4 mm × 2。穴の間隔 71.12 mm = 本体の長さ L の最大 65.0 mm + 両側の曲げしろ (リード径 + 1 mm) 以上の 2.54 mm の倍数。熱くなる部品なので、本体を基板から数 mm 浮かせ、まわりの部品から離して付けると安心。メーカーの推奨ランドではない",
+  "body": "本体 (白い角形のセラミックのケース) の長さ L 60 ± 5 mm、幅 W 12.5 ± 1 mm、高さ H 12.5 ± 1 mm、リード径 0.8 mm、リードの長さ 32 ± 3 mm (データシートの NSP20A の寸法)。無誘導の巻線 (行きと帰りで磁界を打ち消す巻き方で、普通の巻線の SQP よりインダクタンスが小さい。スイッチング回路の電流検出やスナバ、アンプのダミーロードに向く。残るインダクタンスの大きさはデータシートに無い)。温度係数は ±300 ppm/K。絶縁の耐電圧 1000 V。定格の電力で本体の温度は周囲より約 250 ℃上がる (データシートの温度上昇の曲線から読んだ目安)",
+  "outline": {
+    "shape": "rect",
+    "w": 65.0,
+    "h": 13.5,
+    "x": 0.0,
+    "y": 0.0,
+    "mark": "none",
+    "mark_pin": ""
+  }
+}
