@@ -1,0 +1,115 @@
+{
+  "kind": "mos",
+  "part": "MTB060P06I3_TO-251",
+  "name": "MTB060P06I3",
+  "pch": true,
+  "read": "2026-12-30",
+  "url": "https://akizukidenshi.com/goodsaffix/MTB060P06I3.pdf",
+  "description": "P チャネル パワーMOSFET -60V -16.7A (TO-251、ピン1=G 2=D 3=S)。4.5 V で駆動でき、12 V・24 V のハイサイドスイッチや電源の逆接続の保護に。秋月で買える足つきの品。データシート (CYStech) の代表特性から作った等価モデル (レベル1 + 直列抵抗、ボディダイオードつき)",
+  "source": "CYStech MTB060P06I3 データシート (C796I3, 2019-03-25)",
+  "vth_range": [
+    1.0,
+    2.5,
+    0.00025
+  ],
+  "transfer": {
+    "at": "Typical Transfer Characteristics の図 (VDS = −10 V)",
+    "vds": 10.0,
+    "points": [
+      [
+        2.25,
+        2.9
+      ],
+      [
+        2.5,
+        5.79
+      ],
+      [
+        2.75,
+        9.19
+      ],
+      [
+        3.0,
+        13.15
+      ]
+    ]
+  },
+  "rds": [
+    [
+      10.0,
+      8.0,
+      0.057
+    ],
+    [
+      4.5,
+      6.0,
+      0.063
+    ]
+  ],
+  "caps": {
+    "ciss": 1.402e-09,
+    "coss": 6.5e-11,
+    "crss": 5.1e-11
+  },
+  "gfs": [
+    9.0,
+    10.0,
+    7.0
+  ],
+  "body_diode": {
+    "at": "Reverse Drain Current vs Source-Drain Voltage の図の 25 °C (目で読んだ)",
+    "points": [
+      [
+        1.0,
+        0.761
+      ],
+      [
+        2.0,
+        0.793
+      ],
+      [
+        5.0,
+        0.842
+      ],
+      [
+        10.0,
+        0.899
+      ],
+      [
+        15.0,
+        0.952
+      ],
+      [
+        20.0,
+        0.997
+      ]
+    ]
+  },
+  "rds_temp": {
+    "at": "Drain-Source On-State Resistance vs Junction Temperature の図 (VGS = −10 V、ID = −8 A)",
+    "vgs": 10.0,
+    "id": 8.0,
+    "points": [
+      [
+        50.0,
+        1.1847
+      ],
+      [
+        75.0,
+        1.3348
+      ],
+      [
+        100.0,
+        1.5108
+      ],
+      [
+        125.0,
+        1.711
+      ]
+    ]
+  },
+  "remarks": [
+    "the table (magnitudes): VGS(th) 1.0 to 2.5 V (no typ), RDS(on) 57 typ 75 max mohm (10 V, 8 A), 63 typ 90 max (4.5 V, 6 A), gFS 9 S typ (10 V, 7 A), Ciss 1402, Coss 65, Crss 51 pF typ (30 V), VSD 0.94 typ 1.3 max V (16 A)",
+    "transfer and rds_temp: the PDF's vector curves (`ds read`); body_diode: by eye on the rendered page (the plot's frame is not found)"
+  ]
+}

@@ -1022,6 +1022,13 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("NJM4559_DIP-8", include_str!("../examples/NJM4559_DIP-8.part.json")),
     ("2SC945_TO-92", include_str!("../examples/2SC945_TO-92.part.json")),
     ("2SK4017_PW-MOLD", include_str!("../examples/2SK4017_PW-MOLD.part.json")),
+    ("KSA992_TO-92", include_str!("../examples/KSA992_TO-92.part.json")),
+    ("MTB060P06I3_TO-251", include_str!("../examples/MTB060P06I3_TO-251.part.json")),
+    ("MTP4835I3_TO-251", include_str!("../examples/MTP4835I3_TO-251.part.json")),
+    ("NJM4580_DIP-8", include_str!("../examples/NJM4580_DIP-8.part.json")),
+    ("2SK2880_TO-92S", include_str!("../examples/2SK2880_TO-92S.part.json")),
+    ("2SK2881_TO-92S", include_str!("../examples/2SK2881_TO-92S.part.json")),
+    ("LBR-127HLD", include_str!("../examples/LBR-127HLD.part.json")),
     ("TLP785_DIP-4", include_str!("../examples/TLP785_DIP-4.part.json")),
     ("TLP3062_DIP-6", include_str!("../examples/TLP3062_DIP-6.part.json")),
     ("TLP250H_DIP-8", include_str!("../examples/TLP250H_DIP-8.part.json")),
@@ -1704,6 +1711,7 @@ pub mod lands;
 pub mod tables;
 pub mod film;
 pub mod varistor;
+pub mod crd;
 pub mod rarray;
 pub mod edlc;
 pub mod sources;

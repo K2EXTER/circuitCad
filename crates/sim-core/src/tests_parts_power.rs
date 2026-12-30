@@ -1698,3 +1698,88 @@ fn varistors_leave_the_line_alone_and_clamp_a_surge() {
     let top = t.signal("V(a)").unwrap().values.iter().cloned().fold(0.0, f64::max);
     assert!((400.0..460.0).contains(&top), "the surge is held near 455 V: {top} V");
 }
+
+/// The current regulating diodes (SEMITEC E series) hold their current from the knee to the highest voltage, fall with the
+/// temperature, and conduct like a diode the other way round.
+#[test]
+fn current_regulating_diodes_hold_their_current() {
+    let at = |def: &PartDef, volts: f64, temp: f64| {
+        let mut c = Circuit::new();
+        let a = c.node("a");
+        c.add(Element::VSource { name: "V1".into(), p: a, n: 0, wave: Waveform::Dc(volts), ac: None });
+        res(&mut c, "R1", "a", "b", 1.0);
+        place(&mut c, def, "D1", &[("A", "b"), ("K", "0")]);
+        volts - v(&dc_op(&c.at_temperature(temp)).unwrap(), "b")
+    };
+    let parts = part_lib::crd::bundled_parts();
+    for s in part_lib::crd::bundled() {
+        for (name, x, _) in &s.rows {
+            let def = parts.iter().find(|p| &p.name == name).unwrap();
+            let ma = |volts: f64, temp: f64| at(def, volts, temp) * 1e3;
+            let ip = ma(10.0, 25.0);
+            assert!((ip / x[0] - 1.0).abs() < 0.01, "{name}: {ip} mA at 10 V, not {}", x[0]);
+            // the table: at least 80 % at the knee voltage, at most 1.1 times at the highest one
+            assert!(ma(x[3], 25.0) > 0.79 * x[0], "{name} at its knee: {}", ma(x[3], 25.0));
+            assert!((0.99..1.1).contains(&(ma(x[4], 25.0) / ip)), "{name} at {} V", x[4]);
+            let tc = (ma(10.0, 75.0) / ip - 1.0) / 50.0 * 100.0;
+            assert!((x[5]..=x[6]).contains(&tc), "{name}: {tc} %/C");
+        }
+    }
+    let e103 = parts.iter().find(|p| p.name == "E-103").unwrap();
+    // the figure (its sample holds 9.4 mA): 43 %, 73 %, 86 % of the current at 1, 2, 3 V
+    for (volts, k) in [(1.0, 0.43), (2.0, 0.727), (3.0, 0.86)] {
+        let got = at(e103, volts, 25.0) / 10e-3;
+        assert!((got - k).abs() < 0.04, "{volts} V: {got}, not {k}");
+    }
+    // what it takes in during a transient run is the voltage across it times its current
+    let mut c = Circuit::new();
+    let a = c.node("a");
+    c.add(Element::VSource { name: "V1".into(), p: a, n: 0, wave: Waveform::Dc(12.0), ac: None });
+    place(&mut c, e103, "D1", &[("A", "a"), ("K", "0")]);
+    let t = transient(&c, &TranSettings { tstop: 1e-3, tstep: 1e-4, uic: false }).unwrap();
+    let p = *crate::tran_power::part_power(&c, &t, "D1").unwrap().last().unwrap();
+    assert!((p - 0.12).abs() < 0.002, "{p} W");
+    // backwards: tens of mA under a volt
+    assert!(at(e103, -1.0, 25.0) < -30e-3);
+}
+
+/// The photoreflector LBR-127HLD with the reflecting card in front (REFL 1 V): the light current of the figures, nothing without
+/// it, and the table's response time in its order.
+#[test]
+fn the_photoreflector_sees_the_card() {
+    let def = part("LBR-127HLD");
+    let circuit = |refl: Waveform, i_f: f64, vcc: f64, rl: f64| {
+        let mut c = Circuit::new();
+        let (a, r) = (c.node("a"), c.node("refl"));
+        c.add(Element::ISource { name: "IF".into(), from: 0, to: a, wave: Waveform::Dc(i_f), ac: None });
+        c.add(Element::VSource { name: "VR".into(), p: r, n: 0, wave: refl, ac: None });
+        let vc = c.node("vcc");
+        c.add(Element::VSource { name: "VCC".into(), p: vc, n: 0, wave: Waveform::Dc(vcc), ac: None });
+        res(&mut c, "RL", "vcc", "c", rl);
+        place(&mut c, &def, "U1", &[("1", "a"), ("2", "0"), ("3", "0"), ("4", "c"), ("L", "refl")]);
+        c
+    };
+    let ic = |refl: f64, i_f: f64, vce: f64| {
+        let r = dc_op(&circuit(Waveform::Dc(refl), i_f, vce, 1.0)).unwrap();
+        ((vce - v(&r, "c")) * 1e6, v(&r, "a"))
+    };
+    for (i_f, ua) in [(4e-3, 46.0), (7e-3, 100.0), (20e-3, 390.0), (30e-3, 625.0)] {
+        let got = ic(1.0, i_f, 2.0).0;
+        assert!((got / ua - 1.0).abs() < 0.08, "IF {i_f}: {got} uA, not {ua}");
+    }
+    // the slope of IC against VCE: 260 uA at 0.5 V, 350 at 11.5 V (15 mA)
+    let slope = ic(1.0, 15e-3, 11.5).0 / ic(1.0, 15e-3, 0.5).0;
+    assert!((slope - 1.346).abs() < 0.08, "{slope}");
+    let (seen, vf) = ic(1.0, 20e-3, 5.0);
+    assert!(seen > 200.0, "the table's min 0.2 mA: {seen}");
+    assert!((vf - 1.2).abs() < 0.03, "VF {vf}");
+    assert!(ic(0.0, 20e-3, 5.0).0 < 1.0);
+    // the card gone by at 1 ms: the collector's rise through 1 kOhm, 10 to 90 %
+    let c = circuit(Waveform::Pulse { v1: 0.0, v2: 2.2, td: 0.2e-3, tr: 1e-7, tf: 1e-7, pw: 0.5e-3, per: 1.0 }, 20e-3, 5.0, 1e3);
+    let t = transient(&c, &TranSettings { tstop: 1e-3, tstep: 0.5e-6, uic: false }).unwrap();
+    let vc = &t.signal("V(c)").unwrap().values;
+    let low = vc.iter().cloned().fold(f64::MAX, f64::min);
+    let when = |k: f64| (0..t.time.len()).find(|&i| t.time[i] > 0.7e-3 && vc[i] > low + k * (5.0 - low)).map(|i| t.time[i]).unwrap();
+    let rise = when(0.9) - when(0.1);
+    assert!((8e-6..25e-6).contains(&rise), "{rise} s, the table's 15 us");
+}

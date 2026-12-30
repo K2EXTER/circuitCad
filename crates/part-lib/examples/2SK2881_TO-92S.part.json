@@ -1,0 +1,129 @@
+{
+  "name": "2SK2881",
+  "category": "JFET",
+  "description": "N チャネル JFET -50V 20mA、低雑音 (足つき、ピン1=S 2=G 3=D。D と S は入れ替えてよい)。IDSS 1〜12 mA (ランク C〜E)、|yfs| 15 mS と大きく、雑音指数 1 dB。マイク・ピックアップの初段の増幅やアナログスイッチに。秋月で買える足つきの JFET。データシート (イサハヤ) の特性図から作った等価モデル",
+  "prefix": "Q",
+  "footprint_name": "TO-92S_P2.5",
+  "pins": [
+    {
+      "number": "2",
+      "name": "G",
+      "side": "left"
+    },
+    {
+      "number": "3",
+      "name": "D",
+      "side": "top"
+    },
+    {
+      "number": "1",
+      "name": "S",
+      "side": "bottom"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.5,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "2",
+        "x": 0.0,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "3",
+        "x": 2.5,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.8
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "2SK2881",
+    "text": ".subckt 2SK2881 d g s\n* the sample of the ID-VDS figure: IDSS 4 mA at 10 V; the square law through VGS 0 to -0.3 V\nJ1 d g s JCH\n* the gate junctions (the J element has none), breakdown at the rated -50 V\nDgs g s DG\nDgd g d DG\n.model JCH NJF(BETA=0.0153 VTO=-0.503 LAMBDA=0.0034 CGS=15p CGD=5p)\n.model DG D(IS=1e-14 N=1 BV=50 IBV=1e-5)\n.ends 2SK2881",
+    "pins": [
+      "3",
+      "2",
+      "1"
+    ],
+    "limits": [
+      "データシートの特性図の例の個体に合わせた等価モデルです (メーカーのモデルではありません)。出典: イサハヤ電子 2SK2881 データシート の表と特性図。",
+      "2乗則の JFET (NJF) で、ID − VDS の図の個体 (IDSS 4 mA。表の標準) の VGS 0〜−0.3 V の 7 本に、BETA 15.3 mA/V²・ピンチオフ −0.50 V・LAMBDA 0.0034 を合わせました。ゲートの容量は表の Ciss 20 pF と、表に無いので仮の Crss 5 pF の一定の値です。",
+      "IDSS と VGS(OFF) はランクと個体で大きく違います (IDSS 1 mA の品は約 −0.2 V、10 mA の品は約 −0.75 V)。実物は IDSS を測って選ぶか、ソースの抵抗でばらつきに強い回路にしてください。",
+      "ゲートの接合 (G→S と G→D のダイオード) を足してあり、ゲートを順方向にすると電流が流れ、−50 V で降伏します。",
+      "扱わないもの: 雑音 (1/f 成分)、容量の電圧による変化、耐圧・許容損失を超えたときの破壊。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "イサハヤ電子 2SK2881 データシート"
+    }
+  },
+  "ratings": {
+    "v_max": 50,
+    "i_max": 0.02,
+    "p_max": 0.45,
+    "t_max": 150,
+    "rows": [
+      {
+        "name": "ゲート・ドレイン間電圧",
+        "value": "-50V"
+      },
+      {
+        "name": "ドレイン電流",
+        "value": "20mA (最大)"
+      },
+      {
+        "name": "IDSS",
+        "value": "1〜12mA (標準 4mA)。ランク C 1.0〜3.0、D 2.5〜6.0、E 5.0〜12",
+        "condition": "VDS = 10V, VGS = 0"
+      },
+      {
+        "name": "カットオフ電圧 VGS(OFF)",
+        "value": "-0.1〜-3V",
+        "condition": "VDS = 10V, ID = 10µA"
+      },
+      {
+        "name": "順伝達アドミタンス",
+        "value": "15mS (標準)、6mS (最小)",
+        "condition": "VDS = 10V, VGS = 0"
+      },
+      {
+        "name": "雑音指数",
+        "value": "1dB (標準)、2.5dB (最大)",
+        "condition": "VDS = 10V, ID = 1mA, 100Hz, RG = 1kΩ"
+      },
+      {
+        "name": "オン抵抗",
+        "value": "70Ω (標準)",
+        "condition": "IDSS = 5mA の品"
+      }
+    ]
+  },
+  "datasheet": "https://akizukidenshi.com/goodsaffix/2sk2881.pdf",
+  "value": "MMBF5457",
+  "glyph": "njf",
+  "height": 5.5,
+  "body": {
+    "shape": "rect",
+    "w": 4.0,
+    "h": 2.5,
+    "x": 0.0,
+    "y": 0.0
+  }
+}

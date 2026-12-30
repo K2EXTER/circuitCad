@@ -11277,6 +11277,121 @@
       }
     ]
   },
+  "KSA992": {
+    "fingerprint": "9f0a95c5f6be1c99",
+    "source": "onsemi KSA992 データシート (KSA992/D Rev. 5, 2026-01)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "hFE (0.1 mA)",
+        "datasheet": "150.0 / 502.3 / —",
+        "target": "502.3",
+        "condition": "VCE = 6 V。typ は図 3の相対値 × 1 (図の hFE そのもの (25 °C))。min / max は表",
+        "model": "497.2",
+        "diff": "-5.066",
+        "tested": true
+      },
+      {
+        "item": "hFE (1 mA)",
+        "datasheet": "300.0 / 488.0 / 600.0",
+        "target": "488.0",
+        "condition": "VCE = 6 V。typ は図 3の相対値 × 1 (図の hFE そのもの (25 °C))。min / max は表",
+        "model": "494.9",
+        "diff": "+6.887",
+        "tested": true
+      },
+      {
+        "item": "hFE (10 mA)",
+        "datasheet": "— / 410.5 / —",
+        "target": "410.5",
+        "condition": "VCE = 6 V。typ は図 3の相対値 × 1 (図の hFE そのもの (25 °C))。min / max は表",
+        "model": "407.1",
+        "diff": "-3.388",
+        "tested": true
+      },
+      {
+        "item": "hFE (30 mA)",
+        "datasheet": "— / 299.3 / —",
+        "target": "299.3",
+        "condition": "VCE = 6 V。typ は図 3の相対値 × 1 (図の hFE そのもの (25 °C))。min / max は表",
+        "model": "287.8",
+        "diff": "-11.486",
+        "tested": true
+      },
+      {
+        "item": "VBE (1 mA)",
+        "datasheet": "— / 0.6100 / — V",
+        "target": "0.6100 V",
+        "condition": "VCE = 6 V、図 4 と表 (グラフから読んだ)",
+        "model": "0.6099 V",
+        "diff": "-0.0001 V",
+        "tested": true
+      },
+      {
+        "item": "VBE(sat) (1 mA)",
+        "datasheet": "— / 0.6510 / — V",
+        "target": "0.6510 V",
+        "condition": "IC/IB = 10。typ は図 4 と表、min / max は表",
+        "model": "0.6511 V",
+        "diff": "+0.0001 V",
+        "tested": true
+      },
+      {
+        "item": "VBE(sat) (10 mA)",
+        "datasheet": "— / 0.7440 / — V",
+        "target": "0.7440 V",
+        "condition": "IC/IB = 10。typ は図 4 と表、min / max は表",
+        "model": "0.7396 V",
+        "diff": "-0.0044 V",
+        "tested": true
+      },
+      {
+        "item": "VBE(sat) (30 mA)",
+        "datasheet": "— / 0.8200 / — V",
+        "target": "0.8200 V",
+        "condition": "IC/IB = 10。typ は図 4 と表、min / max は表",
+        "model": "0.8208 V",
+        "diff": "+0.0008 V",
+        "tested": true
+      },
+      {
+        "item": "VCE(sat) (1 mA)",
+        "datasheet": "— / 0.0567 / — V",
+        "target": "0.0567 V",
+        "condition": "IC/IB = 10。typ は図 4 と表、max は表",
+        "model": "0.0563 V",
+        "diff": "-0.0004 V",
+        "tested": true
+      },
+      {
+        "item": "VCE(sat) (10 mA)",
+        "datasheet": "— / 0.1005 / 0.3000 V",
+        "target": "0.1005 V",
+        "condition": "IC/IB = 10。typ は図 4 と表、max は表",
+        "model": "0.1023 V",
+        "diff": "+0.0018 V",
+        "tested": true
+      },
+      {
+        "item": "VCE(sat) (30 mA)",
+        "datasheet": "— / 0.1918 / — V",
+        "target": "0.1918 V",
+        "condition": "IC/IB = 10。typ は図 4 と表、max は表",
+        "model": "0.1928 V",
+        "diff": "+0.0010 V",
+        "tested": true
+      },
+      {
+        "item": "Cobo (30 V)",
+        "datasheet": "— / 2.040 / 3.000 pF",
+        "target": "2.040 pF",
+        "condition": "VCB = 30 V、IE = 0。typ は図 5、max は表",
+        "model": "2.112 pF",
+        "diff": "+0.0723 pF",
+        "tested": true
+      }
+    ]
+  },
   "L298N": {
     "fingerprint": "810f8659585f29bb",
     "source": "ST L298 データシート DS0218 Rev 5 の表 5 (VS = 42 V、VSS = 5 V、Tj = 25 °C の typ) と表 3",
@@ -15301,6 +15416,56 @@
       }
     ]
   },
+  "MTB060P06I3": {
+    "fingerprint": "85a03203467ba04c",
+    "source": "CYStech MTB060P06I3 データシート (C796I3, 2019-03-25)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "RDS(on) (100 °C ÷ 25 °C)",
+        "datasheet": "— / 1.511 / —",
+        "target": "1.511",
+        "condition": "|VGS| = 10 V、|ID| = 8 A、RDS(on) − Tj の図 (オン抵抗の温度変化)",
+        "model": "1.521",
+        "diff": "+0.0102",
+        "tested": true
+      },
+      {
+        "item": "RDS(on) (125 °C ÷ 25 °C)",
+        "datasheet": "— / 1.711 / —",
+        "target": "1.711",
+        "condition": "|VGS| = 10 V、|ID| = 8 A、RDS(on) − Tj の図 (オン抵抗の温度変化)",
+        "model": "1.702",
+        "diff": "-0.0087",
+        "tested": true
+      }
+    ]
+  },
+  "MTP4835I3": {
+    "fingerprint": "8613b45db677ce81",
+    "source": "CYStech MTP4835I3 データシート (C830I3, 2018-07-27)。25 °C",
+    "date": "2026-11-14",
+    "rows": [
+      {
+        "item": "RDS(on) (100 °C ÷ 25 °C)",
+        "datasheet": "— / 1.283 / —",
+        "target": "1.283",
+        "condition": "|VGS| = 10 V、|ID| = 10 A、RDS(on) − Tj の図 (オン抵抗の温度変化)",
+        "model": "1.289",
+        "diff": "+0.0065",
+        "tested": true
+      },
+      {
+        "item": "RDS(on) (145 °C ÷ 25 °C)",
+        "datasheet": "— / 1.454 / —",
+        "target": "1.454",
+        "condition": "|VGS| = 10 V、|ID| = 10 A、RDS(on) − Tj の図 (オン抵抗の温度変化)",
+        "model": "1.456",
+        "diff": "+0.0019",
+        "tested": true
+      }
+    ]
+  },
   "NE5532": {
     "fingerprint": "79696e23528127c5",
     "source": "TI SLOS075K(2025-12 改訂)",
@@ -15384,6 +15549,94 @@
         "target": "16 nV/√Hz",
         "condition": "図 5-1: f = 10 Hz で 16 nV/√Hz(図から)",
         "model": "16.007 nV/√Hz",
+        "diff": "0%",
+        "tested": true
+      }
+    ]
+  },
+  "NJM4580": {
+    "fingerprint": "00b762039637a962",
+    "source": "新日本無線 NJM4580(Ver.2012-09-14)",
+    "date": "2026-11-11",
+    "rows": [
+      {
+        "item": "開ループ利得",
+        "datasheet": "90.0 dB / 110.0 dB / —",
+        "target": "110.0 dB",
+        "condition": "表 AV: RL ≥ 2 kΩ、VO = ±10 V",
+        "model": "109.8 dB",
+        "diff": "-0.2",
+        "tested": true
+      },
+      {
+        "item": "GBW(単位利得の周波数)",
+        "datasheet": "— / 15 MHz / —",
+        "target": "15 MHz",
+        "condition": "表 GB: f = 10 kHz",
+        "model": "14.999 MHz",
+        "diff": "0%",
+        "tested": true
+      },
+      {
+        "item": "スルーレート",
+        "datasheet": "— / 5.00 V/µs / —",
+        "target": "5.00 V/µs",
+        "condition": "表 SR: RL ≥ 2 kΩ",
+        "model": "4.88 V/µs",
+        "diff": "-2%",
+        "tested": true
+      },
+      {
+        "item": "入力オフセット電圧",
+        "datasheet": "— / 300 µV / 3 mV",
+        "target": "300 µV",
+        "condition": "表 VIO(絶対値)",
+        "model": "299.999 µV",
+        "diff": "0%",
+        "tested": true
+      },
+      {
+        "item": "入力バイアス電流",
+        "datasheet": "— / 100 nA / 500 nA",
+        "target": "100 nA",
+        "condition": "表 IB",
+        "model": "99.940 nA",
+        "diff": "0%",
+        "tested": true
+      },
+      {
+        "item": "電源電流(1 回路)",
+        "datasheet": "— / 3 mA / 4.500 mA",
+        "target": "3 mA",
+        "condition": "表 ICC: 2 回路で 6 / 9 mA を 2 で割った値",
+        "model": "3 mA",
+        "diff": "0%",
+        "tested": true
+      },
+      {
+        "item": "出力の振れ幅(正の電源から)",
+        "datasheet": "— / 1.500 V / 3 V",
+        "target": "1.500 V",
+        "condition": "表 VOM: RL ≥ 2 kΩ で ±13.5 V typ、±12 V min(電源からの距離に直した)",
+        "model": "1.438 V",
+        "diff": "-4%",
+        "tested": true
+      },
+      {
+        "item": "出力の振れ幅(負の電源から)",
+        "datasheet": "— / 1.500 V / 3 V",
+        "target": "1.500 V",
+        "condition": "表 VOM(負側)",
+        "model": "1.536 V",
+        "diff": "+2%",
+        "tested": true
+      },
+      {
+        "item": "入力換算の雑音(1 kHz)",
+        "datasheet": "— / 3.300 nV/√Hz / —",
+        "target": "3.300 nV/√Hz",
+        "condition": "入力換算雑音電圧 対 周波数の図: 約 500 Hz から上で 3.3 nV/√Hz",
+        "model": "3.300 nV/√Hz",
         "diff": "0%",
         "tested": true
       }

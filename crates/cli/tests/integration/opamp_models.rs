@@ -141,6 +141,19 @@ const NE5532: &[Row] = &[
     Row { item: Item::NoiseAt { hz: 10.0 }, supply: s(30.0, true), min: None, typ: Some(16e-9), max: None, at: "図 5-1: f = 10 Hz で 16 nV/√Hz(図から)" },
 ];
 
+/// NJM4580: New Japan Radio, Ver.2012-09-14, the table at ±15 V and the figures. Read 2026-12-30.
+const NJM4580: &[Row] = &[
+    Row { item: Item::Aol { rl: 2e3 }, supply: s(30.0, true), min: Some(90.0), typ: Some(110.0), max: None, at: "表 AV: RL ≥ 2 kΩ、VO = ±10 V" },
+    Row { item: Item::Gbw, supply: s(30.0, true), min: None, typ: Some(15e6), max: None, at: "表 GB: f = 10 kHz" },
+    Row { item: Item::Slew { step: 10.0, rl: 2e3 }, supply: s(30.0, true), min: None, typ: Some(5.0), max: None, at: "表 SR: RL ≥ 2 kΩ" },
+    Row { item: Item::Offset, supply: s(30.0, true), min: None, typ: Some(0.3e-3), max: Some(3e-3), at: "表 VIO(絶対値)" },
+    Row { item: Item::Bias, supply: s(30.0, true), min: None, typ: Some(100e-9), max: Some(500e-9), at: "表 IB" },
+    Row { item: Item::Supply, supply: s(30.0, true), min: None, typ: Some(3e-3), max: Some(4.5e-3), at: "表 ICC: 2 回路で 6 / 9 mA を 2 で割った値" },
+    Row { item: Item::SwingHigh { rl: 2e3 }, supply: s(30.0, true), min: None, typ: Some(1.5), max: Some(3.0), at: "表 VOM: RL ≥ 2 kΩ で ±13.5 V typ、±12 V min(電源からの距離に直した)" },
+    Row { item: Item::SwingLow { rl: 2e3, to_rail: false }, supply: s(30.0, true), min: None, typ: Some(1.5), max: Some(3.0), at: "表 VOM(負側)" },
+    Row { item: Item::Noise1k, supply: s(30.0, true), min: None, typ: Some(3.3e-9), max: None, at: "入力換算雑音電圧 対 周波数の図: 約 500 Hz から上で 3.3 nV/√Hz" },
+];
+
 /// MCP6001 / MCP6002: Microchip DS20001733L, DC and AC electrical specifications.
 const MCP600X: &[Row] = &[
     Row { item: Item::Aol { rl: 10e3 }, supply: s(5.5, false), min: Some(88.0), typ: Some(112.0), max: None, at: "DC: AOL、VOUT = 0.3 V〜VDD − 0.3 V" },
@@ -177,6 +190,7 @@ const PARTS: &[Part] = &[
     Part { name: "LM324", vplus: "V+", vminus: "V-", source: "TI SLOS066AE(2025-09 改訂)", rows: LM324 },
     Part { name: "TL072", vplus: "V+", vminus: "V-", source: "TI SLOS080W(2025-07 改訂)", rows: TL072 },
     Part { name: "NE5532", vplus: "V+", vminus: "V-", source: "TI SLOS075K(2025-12 改訂)", rows: NE5532 },
+    Part { name: "NJM4580", vplus: "V+", vminus: "V-", source: "新日本無線 NJM4580(Ver.2012-09-14)", rows: NJM4580 },
     Part { name: "MCP6001", vplus: "VDD", vminus: "VSS", source: "Microchip DS20001733L", rows: MCP600X },
     Part { name: "MCP6002", vplus: "VDD", vminus: "VSS", source: "Microchip DS20001733L", rows: MCP600X },
     Part { name: "ADA4522-1", vplus: "V+", vminus: "V-", source: "Analog Devices ADA4522 Rev. I (2025-03)", rows: ADA4522 },

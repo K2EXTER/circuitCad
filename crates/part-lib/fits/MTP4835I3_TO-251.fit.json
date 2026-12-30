@@ -1,0 +1,124 @@
+{
+  "kind": "mos",
+  "part": "MTP4835I3_TO-251",
+  "name": "MTP4835I3",
+  "pch": true,
+  "read": "2026-12-30",
+  "url": "https://akizukidenshi.com/goodsaffix/MTP4835I3.pdf",
+  "description": "P チャネル パワーMOSFET -30V -40A (TO-251、ピン1=G 2=D 3=S)。オン抵抗が 17 mΩ と小さく、4.5 V で駆動できる。5 V・12 V のハイサイドスイッチや電源の逆接続の保護に。秋月で買える足つきの品。データシート (CYStech) の代表特性から作った等価モデル (レベル1 + 直列抵抗、ボディダイオードつき)",
+  "source": "CYStech MTP4835I3 データシート (C830I3, 2018-07-27)",
+  "vth_range": [
+    1.0,
+    2.5,
+    0.00025
+  ],
+  "transfer": {
+    "at": "Typical Transfer Characteristics の図 (VDS = −10 V)",
+    "vds": 10.0,
+    "points": [
+      [
+        2.25,
+        4.99
+      ],
+      [
+        2.5,
+        8.35
+      ],
+      [
+        2.75,
+        14.3
+      ],
+      [
+        3.0,
+        20.1
+      ],
+      [
+        3.5,
+        31.99
+      ],
+      [
+        4.0,
+        44.84
+      ]
+    ]
+  },
+  "rds": [
+    [
+      10.0,
+      10.0,
+      0.017
+    ],
+    [
+      4.5,
+      6.0,
+      0.026
+    ]
+  ],
+  "caps": {
+    "ciss": 1.718e-09,
+    "coss": 1.4e-10,
+    "crss": 1.14e-10
+  },
+  "gfs": [
+    12.0,
+    10.0,
+    10.0
+  ],
+  "body_diode": {
+    "at": "Reverse Drain Current vs Source-Drain Voltage の図の 25 °C",
+    "points": [
+      [
+        0.2,
+        0.6729
+      ],
+      [
+        1.0,
+        0.7235
+      ],
+      [
+        2.0,
+        0.7515
+      ],
+      [
+        5.0,
+        0.8041
+      ],
+      [
+        10.0,
+        0.8559
+      ]
+    ]
+  },
+  "rds_temp": {
+    "at": "Drain-Source On-State Resistance vs Junction Temperature の図 (VGS = −10 V、ID = −10 A)",
+    "vgs": 10.0,
+    "id": 10.0,
+    "points": [
+      [
+        50.0,
+        1.0967
+      ],
+      [
+        75.0,
+        1.1985
+      ],
+      [
+        100.0,
+        1.2828
+      ],
+      [
+        125.0,
+        1.3881
+      ],
+      [
+        145.0,
+        1.4543
+      ]
+    ]
+  },
+  "remarks": [
+    "the table (magnitudes): VGS(th) 1.0 min 1.4 typ 2.5 max V, RDS(on) 17 typ 25 max mohm (10 V, 10 A), 26 typ 35 max (4.5 V, 6 A), gFS 12 S typ (10 V, 10 A), Ciss 1718, Coss 140, Crss 114 pF typ (15 V), VSD 0.79 typ 1.2 max V (5 A)",
+    "the curves from the PDF's vector lines (`ds read`)",
+    "vth: the typ 1.4 V is at 250 uA; the transfer curve puts the square law's threshold at 1.6 V, and it is the one fitted (the currents above an ampere matter for a switch)"
+  ]
+}

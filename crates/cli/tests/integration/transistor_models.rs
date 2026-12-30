@@ -80,7 +80,24 @@ struct Bjt {
 
 const GEOMETRIC_MEAN: &str = "表の min と max の幾何平均。データシートに typ は無い";
 
-static BJTS: [Bjt; 15] = [
+static BJTS: [Bjt; 16] = [
+    // KSA992: hFE itself at VCE = 6 V; the VBE(on) is the table's one point
+    Bjt {
+        part: "KSA992",
+        pnp: true,
+        figs: ("図 3", "図 4 と表", "図 5"),
+        peak: 1.0,
+        peak_basis: "図の hFE そのもの (25 °C)",
+        vce: 6.0,
+        hfe_norm: &[(0.1e-3, 502.3), (0.3e-3, 500.8), (1e-3, 488.0), (3e-3, 459.7), (10e-3, 410.5), (20e-3, 355.1), (30e-3, 299.3), (40e-3, 236.8)],
+        hfe_rows: &[(0.1e-3, Some(150.0), None), (1e-3, Some(300.0), Some(600.0)), (10e-3, None, None), (30e-3, None, None)],
+        vbe_on: &[(1e-3, 0.61)],
+        vbe_sat: &[(1e-3, 0.651, None, None), (10e-3, 0.744, None, None), (30e-3, 0.820, None, None)],
+        vce_sat: &[(1e-3, Some(0.0567), None), (10e-3, Some(0.1005), Some(0.3)), (30e-3, Some(0.1918), None)],
+        cobo: Some((30.0, 2.04, Some(3.0))),
+        cibo: None,
+        steep_from: None,
+    },
     Bjt {
         part: "2N3904",
         pnp: false,
@@ -501,6 +518,9 @@ struct Row {
 fn source(part: &str) -> &'static str {
     match part {
         "2N3904" => "onsemi 2N3903/2N3904 データシート (2N3903/D Rev. 9, 2021-08)。25 °C",
+        "KSA992" => "onsemi KSA992 データシート (KSA992/D Rev. 5, 2026-01)。25 °C",
+        "MTB060P06I3" => "CYStech MTB060P06I3 データシート (C796I3, 2019-03-25)。25 °C",
+        "MTP4835I3" => "CYStech MTP4835I3 データシート (C830I3, 2018-07-27)。25 °C",
         "2N3906" => "onsemi 2N3906 データシート (2N3906/D Rev. 4, 2010-02)。25 °C",
         "PN2222A" => "Fairchild PN2222A データシート (Rev. 1.1.0, 2014-07) の表、MMBT2222A/PZT2222A (Rev. 1.1.0) の代表特性。25 °C",
         "S8050" => "JCET S8050 データシート (版 D、2014-10)。25 °C",
@@ -658,6 +678,8 @@ net CO Q1.C RC.1
         // IRF3205: RDS(on) typ 6.06 mohm read off Fig 1 (between 33 and 82 A), the table's max 8.0 mohm at 62 A
         Power { part: "IRF3205", sign: 1.0, vth: (2.0, 4.0), rmax: 0.008, on: (10.0, 62.0, 0.00606), diode: Some(((0.5, 0.693), 1.3)) },
         Power { part: "IRF9540N", sign: -1.0, vth: (2.0, 4.0), rmax: 0.117, on: (10.0, 11.0, 0.1128), diode: Some(((0.5, 0.7224), 1.6)) },
+        Power { part: "MTB060P06I3", sign: -1.0, vth: (1.0, 2.5), rmax: 0.075, on: (10.0, 8.0, 0.057), diode: Some(((5.0, 0.842), 1.3)) },
+        Power { part: "MTP4835I3", sign: -1.0, vth: (1.0, 2.5), rmax: 0.025, on: (10.0, 10.0, 0.017), diode: Some(((5.0, 0.8041), 1.2)) },
     ];
     for Power { part, sign: s, vth: (lo, hi), rmax, on: (vgs, id, rtyp), diode } in power {
         v.push(Row { part, item: "しきい値 VGS(th)".into(), ds: [Some(lo), None, Some(hi)], unit: "V", at: "|VDS| = |VGS|、|ID| = 250 µA (表は min・max だけ)".into(), measure: Box::new(move || vth(part, s * 250e-6).abs()), tol: None });
@@ -666,12 +688,12 @@ net CO Q1.C RC.1
             item: format!("RDS(on) (|VGS| = {vgs} V)"),
             ds: [None, Some(rtyp * 1e3), Some(rmax * 1e3)],
             unit: "mΩ",
-            at: format!("|ID| = {id} A。typ は図 1 の直線部分の傾き、max は表"),
+            at: format!("|ID| = {id} A。{}", if part.starts_with("MT") { "表の typ・max" } else { "typ は図 1 の直線部分の傾き、max は表" }),
             measure: Box::new(move || rds(part, s * vgs, s * id) * 1e3),
             tol: Some(0.15 * rtyp * 1e3),
         });
         if let Some(((is_lo, vsd_lo), vsd_max)) = diode {
-            v.push(Row { part, item: format!("VSD ({is_lo} A)"), ds: [None, Some(vsd_lo), None], unit: "V", at: "ボディダイオード、図 7 の 25 °C".into(), measure: Box::new(move || vsd(part, s * is_lo)), tol: Some(0.02) });
+            v.push(Row { part, item: format!("VSD ({is_lo} A)"), ds: [None, Some(vsd_lo), None], unit: "V", at: format!("ボディダイオード、{}の 25 °C", if part.starts_with("MT") { "VSD − IDR の図" } else { "図 7 " }), measure: Box::new(move || vsd(part, s * is_lo)), tol: Some(0.02) });
             v.push(Row { part, item: format!("VSD ({id} A)"), ds: [None, None, Some(vsd_max)], unit: "V", at: "ボディダイオード、表の max".into(), measure: Box::new(move || vsd(part, s * id)), tol: None });
         }
     }
@@ -720,7 +742,9 @@ net CO Q1.C RC.1
     }
     // every MOSFET: the on resistance's rise with the junction temperature (the data sheets' normalized RDS(on) against Tj, at
     // its own gate voltage and current), the series resistances' TC1 / TC2 fitted to it. A P channel with negative signs
-    let hot: [(&'static str, f64, f64, f64, &'static str, [(f64, f64); 2]); 12] = [
+    let hot: [(&'static str, f64, f64, f64, &'static str, [(f64, f64); 2]); 14] = [
+        ("MTB060P06I3", 10.0, 8.0, -1.0, "RDS(on) − Tj の図", [(100.0, 1.5108), (125.0, 1.711)]),
+        ("MTP4835I3", 10.0, 10.0, -1.0, "RDS(on) − Tj の図", [(100.0, 1.2828), (145.0, 1.4543)]),
         ("2N7000", 10.0, 0.5, 1.0, "Figure 3", [(100.0, 1.535), (125.0, 1.735)]),
         ("BSS138", 10.0, 0.22, 1.0, "Figure 3", [(100.0, 1.484), (150.0, 1.833)]),
         ("AO3400A", 10.0, 5.7, 1.0, "Figure 4", [(100.0, 1.405), (125.0, 1.550)]),

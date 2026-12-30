@@ -119,6 +119,35 @@ fn the_jfet_has_its_idss_and_pinch_off_and_a_gate_junction() {
     assert!((0.4..0.8).contains(&vg), "the gate junction holds the gate at {vg} V");
 }
 
+/// The JFETs with leads follow the ID-VDS figures of their data sheets (2SK2880, 2SK2881: one sample each) and switch with the
+/// table's on resistance.
+#[test]
+fn the_2sk_jfets_follow_their_figures() {
+    let run = |name: &str, vg: f64, vd: f64| {
+        let mut c = Circuit::new();
+        vs(&mut c, "Vd", "vd", "0", vd);
+        vs(&mut c, "Vg", "g", "0", vg);
+        res(&mut c, "Rd", "vd", "d", 1.0);
+        place(&mut c, &part(name), "Q1", &[("1", "0"), ("2", "g"), ("3", "d")]);
+        (vd - v(&dc_op(&c).unwrap(), "d")) * 1e3
+    };
+    for (name, tol, points) in [
+        ("2SK2880", 0.25, &[(0.0, 3.35), (-0.2, 2.6), (-0.4, 2.0), (-0.6, 1.4), (-0.8, 1.0), (-1.0, 0.5)][..]),
+        ("2SK2881", 0.25, &[(0.0, 4.0), (-0.05, 3.3), (-0.1, 2.65), (-0.15, 2.0), (-0.2, 1.55), (-0.25, 1.05), (-0.3, 0.65)][..]),
+    ] {
+        for &(vg, ma) in points {
+            let got = run(name, vg, 10.0);
+            assert!((got - ma).abs() < tol, "{name} at {vg} V: {got} mA, not {ma}");
+        }
+        assert!(run(name, -4.0, 10.0).abs() < 1e-4, "{name} is off");
+    }
+    // the on resistance near VDS = 0: 250 and 70 Ohm typ
+    for (name, ohm) in [("2SK2880", 250.0), ("2SK2881", 70.0)] {
+        let got = 0.02 / (run(name, 0.0, 0.02) * 1e-3);
+        assert!((got / ohm - 1.0).abs() < 0.15, "{name}: {got} Ohm, not {ohm}");
+    }
+}
+
 #[test]
 fn bipolar_parts_have_their_stated_gain_and_pinout() {
     // (part, pin of C, pin of B, pin of E, the range of hFE from the model)

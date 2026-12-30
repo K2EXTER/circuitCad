@@ -1,0 +1,322 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "50u",
+    "tran_stop": "24m",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        0,
+        10
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "PWL(0 0 24m 24)"
+    },
+    {
+      "custom": {
+        "glyph": "diode",
+        "name": "E-103",
+        "pins": [
+          {
+            "name": "A",
+            "number": "A",
+            "side": "left"
+          },
+          {
+            "name": "K",
+            "number": "K",
+            "side": "right"
+          }
+        ],
+        "prefix": "D",
+        "ratings": {
+          "p_max": 0.3,
+          "rows": [
+            {
+              "condition": "10 V、25 ℃",
+              "name": "ピンチオフ電流",
+              "value": "10 mA (8〜12 mA)"
+            },
+            {
+              "condition": "電流が標準の 80 % 以上になる電圧",
+              "name": "肩の電圧 Vk",
+              "value": "3.5 V"
+            },
+            {
+              "name": "最大の電圧",
+              "value": "30 V"
+            },
+            {
+              "condition": "60 ℃ まで。150 ℃ で 0",
+              "name": "定格電力",
+              "value": "300 mW"
+            },
+            {
+              "name": "逆向きの電流",
+              "value": "50 mA (最大)"
+            },
+            {
+              "name": "温度係数",
+              "value": "−0.45〜−0.25 %/℃"
+            },
+            {
+              "name": "使える温度",
+              "value": "−30〜150 ℃"
+            }
+          ],
+          "t_max": 150.0,
+          "theta_ja": 220.0,
+          "v_max": 30.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "電流 I = 10 mA × tanh(0.4503 × V)。標準のピンチオフ電流 (10 V) と、代表特性の図で電流が 80 % になる電圧 2.44 V を通します (表の肩の電圧 3.5 V は、80 % になる電圧の最大です)。肩より上は電圧によらず一定です (表の比の最大は 1.1)。",
+            "電流の個体差 (8〜12 mA) は、ばらつき・最悪ケースの解析でだけ入ります。温度係数は表の範囲 (−0.45〜−0.25 %/°C) の真ん中 −0.35 %/°C です。発熱で電流が変わる様子は、自己発熱の解析で見られます。",
+            "逆向きのダイオードの電圧は、データシートに数値が無いので普通のシリコンのダイオードの値です。容量、最大の電圧を越えたときの降伏は入っていません。"
+          ],
+          "name": "E_103",
+          "origin": {
+            "kind": "equivalent",
+            "source": "SEMITEC E シリーズ データシート (E-103 の行)"
+          },
+          "params": {},
+          "pins": [
+            "A",
+            "K"
+          ],
+          "text": ".subckt E_103 a k\n* 10 mA at 10 V, 80 % of it at 2.44 V (figure), -0.35 %/C\nVip ip k DC 10\n* spread Vip 8 12 ピンチオフ電流 (data sheet: min 〜 max)\nBi a k I=1m*V(ip,k)*tanh(0.4503*max(V(a,k),0))*(1+(-0.0035)*(temp-25))\n* the other way round it is a plain diode\nDrev k a DREV\n.model DREV D(IS=1e-12 N=1.2 RS=1)\n.ends E_103"
+        }
+      },
+      "footprint": "D_DO-35_P7.62",
+      "kind": "Custom",
+      "pos": [
+        20,
+        0
+      ],
+      "refdes": "D1",
+      "rot": 0,
+      "value": "E-103"
+    },
+    {
+      "custom": null,
+      "footprint": "R_Axial_10.16",
+      "kind": "Resistor",
+      "pos": [
+        20,
+        20
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "1.2k"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        40,
+        0
+      ],
+      "refdes": "D2",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        40,
+        20
+      ],
+      "refdes": "D3",
+      "rot": 0,
+      "value": "LED"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        0,
+        5
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        0,
+        15
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        15,
+        0
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        25,
+        0
+      ],
+      "text": "LED1"
+    },
+    {
+      "pos": [
+        15,
+        20
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        25,
+        20
+      ],
+      "text": "LED2"
+    },
+    {
+      "pos": [
+        35,
+        0
+      ],
+      "text": "LED1"
+    },
+    {
+      "pos": [
+        45,
+        0
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        35,
+        20
+      ],
+      "text": "LED2"
+    },
+    {
+      "pos": [
+        45,
+        20
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        0,
+        8
+      ],
+      "b": [
+        0,
+        5
+      ]
+    },
+    {
+      "a": [
+        0,
+        12
+      ],
+      "b": [
+        0,
+        15
+      ]
+    },
+    {
+      "a": [
+        18,
+        0
+      ],
+      "b": [
+        15,
+        0
+      ]
+    },
+    {
+      "a": [
+        22,
+        0
+      ],
+      "b": [
+        25,
+        0
+      ]
+    },
+    {
+      "a": [
+        18,
+        20
+      ],
+      "b": [
+        15,
+        20
+      ]
+    },
+    {
+      "a": [
+        22,
+        20
+      ],
+      "b": [
+        25,
+        20
+      ]
+    },
+    {
+      "a": [
+        38,
+        0
+      ],
+      "b": [
+        35,
+        0
+      ]
+    },
+    {
+      "a": [
+        42,
+        0
+      ],
+      "b": [
+        45,
+        0
+      ]
+    },
+    {
+      "a": [
+        38,
+        20
+      ],
+      "b": [
+        35,
+        20
+      ]
+    },
+    {
+      "a": [
+        42,
+        20
+      ],
+      "b": [
+        45,
+        20
+      ]
+    }
+  ]
+}

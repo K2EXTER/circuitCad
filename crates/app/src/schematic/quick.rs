@@ -44,6 +44,7 @@ fn category_aliases(category: &str) -> &'static str {
         "JFET" => "jfet fet",
         "ツェナー" => "zener",
         "ショットキー" => "schottky sbd",
+        "定電流ダイオード" => "crd current regulating diode constant",
         "整流ダイオード" | "スイッチングダイオード" => "diode rectifier",
         "保護" => "tvs esd protection fuse",
         "ノイズ対策" => "bead ferrite choke emi",

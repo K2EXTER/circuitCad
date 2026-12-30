@@ -1,0 +1,145 @@
+{
+  "name": "LBR-127HLD",
+  "category": "センサ",
+  "description": "フォトリフレクタ (反射型の光センサ) LBR-127HLD。赤外線の LED とフォトトランジスタが並び、前に来た物の反射で検出する。白い紙で反射が多く、黒い線で少ないので、ライントレーサや紙・回転の検出に。1 mm ほどまで近づけて使う。ピン1=LED のアノード (長い足) 2=カソード 3=エミッタ (長い足) 4=コレクタ + 反射のピン。REFL ピンに電圧源をつなぎ、1V = 標準の反射板が 1 mm 前にあるとき、0V = 何も無いときとして与える。Arduino では LED に 220 Ω ほど、コレクタを 10 kΩ ほどで 5 V に引いて電圧を analogRead で読む。データシート (Letex) の代表特性から作った等価モデル",
+  "datasheet": "https://akizukidenshi.com/goodsaffix/lbr127hld.pdf",
+  "prefix": "U",
+  "pins": [
+    {
+      "number": "1",
+      "name": "A",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "K",
+      "side": "left"
+    },
+    {
+      "number": "4",
+      "name": "C",
+      "side": "right"
+    },
+    {
+      "number": "3",
+      "name": "E",
+      "side": "right"
+    },
+    {
+      "number": "L",
+      "name": "REFL",
+      "side": "bottom",
+      "sim_only": true
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": 2.05,
+        "y": -1.27,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.9
+      },
+      {
+        "pin": "2",
+        "x": 2.05,
+        "y": 1.27,
+        "shape": "circle",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.9
+      },
+      {
+        "pin": "3",
+        "x": -2.05,
+        "y": -1.27,
+        "shape": "circle",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.9
+      },
+      {
+        "pin": "4",
+        "x": -2.05,
+        "y": 1.27,
+        "shape": "circle",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.9
+      }
+    ]
+  },
+  "footprint_name": "LBR-127HLD",
+  "height": 5.6,
+  "body": {
+    "shape": "rect",
+    "w": 8.7,
+    "h": 4.5,
+    "x": 0.0,
+    "y": 0.0
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "LBR127HLD",
+    "text": "* REFL pin: 1 V = the standard reflecting card 1 mm in front (0 V = nothing in front, 0.1 V = the card just gone by)\n.subckt LBR127HLD a k e c r\nRr r 0 100Meg\nVs a a1 DC 0\nDIR a1 k MIR\n* the light current against the LED current (figure: VCE = 2 V): 24 uA/mA * IF^2 / (IF + 4.5 mA), divided by the hFE 400 and the Early effect at 2 V\nBph c b I=max(V(r),0)*0.0235*max(I(Vs),0)*max(I(Vs),0)/(max(I(Vs),0)+4m)/420\nQ1 c b e QPT\n.model MIR D(IS=1.3e-14 N=1.6 RS=2 CJO=30p)\n.model QPT NPN(IS=1e-14 BF=400 VAF=30 RC=50 BR=1 CJC=15p CJE=5p)\n.ends LBR127HLD",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "L"
+    ],
+    "limits": [
+      "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Letex LBR-127HLD データシート (特性図と表)。",
+      "光電流は LED の電流で決まり (図の 4〜30 mA に ±5 % ほどで合わせた。20 mA で約 400 µA、VCE = 2 V)、REFL の電圧に比例します。表の最小は 0.2 mA (20 mA、VCE = 5 V) で、実物の感度は大きくばらつきます。応答の速さは、表の 15 µs (IC 1 mA、負荷 1 kΩ) に近い容量を仮に入れました。",
+      "REFL の目安 (図、反射板まで 1 mm): 板の端が真上から 1 mm かぶると 1 V、ちょうど端で約 0.5 V、1 mm 外れると約 0.1 V。黒い紙や、もっと離れたときの値はデータシートに無いので、実物で測って決めてください。",
+      "扱わないもの: 反射する物までの距離・材質・周りの明るさ (REFL の値に含めて考えます)、反射が無いときの漏れ (表の最大 1 µA)、温度による変化、暗電流 (表の最大 100 nA)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Letex LBR-127HLD データシート"
+    }
+  },
+  "ratings": {
+    "v_max": 30,
+    "i_max": 0.02,
+    "t_max": 85,
+    "rows": [
+      {
+        "name": "LED の順電流",
+        "value": "60mA (最大)"
+      },
+      {
+        "name": "LED の順電圧",
+        "value": "1.2V (標準)、1.5V (最大)",
+        "condition": "IF = 20mA"
+      },
+      {
+        "name": "LED の逆電圧",
+        "value": "5V (最大)"
+      },
+      {
+        "name": "コレクタ・エミッタ間電圧",
+        "value": "30V (最大)"
+      },
+      {
+        "name": "光電流",
+        "value": "0.2mA (最小)",
+        "condition": "IF = 20mA, VCE = 5V"
+      },
+      {
+        "name": "応答時間",
+        "value": "15µs (標準)",
+        "condition": "IC = 1mA, RL = 1kΩ"
+      },
+      {
+        "name": "使える温度",
+        "value": "−25〜85℃"
+      }
+    ]
+  }
+}

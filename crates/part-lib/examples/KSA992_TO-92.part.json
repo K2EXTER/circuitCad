@@ -1,0 +1,114 @@
+{
+  "name": "KSA992",
+  "category": "トランジスタ",
+  "description": "PNP 低雑音トランジスタ -120V -50mA、F ランク (hFE 300〜600) (TO-92、ピン1=E 2=C 3=B)。耐圧が高く、オーディオの差動増幅・プリアンプの定番 (2SA992 の置き換え)。ピン配置は 2SC1815・2SC945 と同じで、2N3906・BC557 とは違う。データシート (onsemi) の表と代表特性から作った等価モデル",
+  "prefix": "Q",
+  "footprint_name": "TO-92_inline",
+  "pins": [
+    {
+      "number": "3",
+      "name": "B",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "C",
+      "side": "bottom"
+    },
+    {
+      "number": "1",
+      "name": "E",
+      "side": "top"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.54,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "2",
+        "x": 0,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "3",
+        "x": 2.54,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      }
+    ]
+  },
+  "sim": {
+    "kind": "model",
+    "element": "Q",
+    "name": "KSA992",
+    "text": ".model KSA992 PNP(IS=2.747e-13 BF=510 NF=1.071 VAF=75 IKF=0.03492 ISE=4.334e-16 NE=1.200 BR=31.33 RB=8.861 RE=1.251 RC=2.741 CJC=9.314e-12 VJC=0.1 MJC=0.26 TF=1.592e-09)",
+    "pins": [
+      "2",
+      "3",
+      "1"
+    ],
+    "limits": [
+      "データシートの表と代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi KSA992 データシート (KSA992/D Rev. 5, 2026-01)。データシートとの比べは docs/models/transistors.md。",
+      "直流: 図 3 (hFE) (hFE の電流による変化)・図 4 (VBE(sat)、VCE(sat)) と表の VBE(on) (VBE、VBE(sat)、VCE(sat)) に、IS・BF・NF (VBE の傾き)・ISE・NE・IKF・BR・RB・RE・RC を当てはめました。図 3 の hFE そのもの (25 °C、VCE = -6 V、1 mA で 488)。F ランク (300〜600) と FB ランク (430〜600) の両方に入る値です。実物の hFE は、ランクと個体で違います。",
+      "容量: 図 5 の Cob の Cobo に CJC を決めました。Cib (エミッタ側) はデータシートに無いので入れていません (小さい電流で速く出ます)。速さ: fT の typ 100 MHz から TF を決めました。Early 電圧 VAF 75 V は、図 1 (IC - VCE) の IB = 0.6・0.8 µA の線の 10 V と 60 V から。",
+      "扱わないもの: 蓄積時間 (逆方向の蓄積 TR は入れていない。飽和から抜ける速さは実物と違います)、雑音の 1/f 成分、温度によるパラメータの変化はシミュレータの標準の式、耐圧・定格電流・許容損失を超えても壊れません。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "onsemi KSA992 データシート (KSA992/D Rev. 5, 2026-01)"
+    }
+  },
+  "ratings": {
+    "v_max": 120,
+    "i_max": 0.05,
+    "p_max": 0.5,
+    "t_max": 150,
+    "theta_ja": 250,
+    "rows": [
+      {
+        "name": "VCEO",
+        "value": "-120V"
+      },
+      {
+        "name": "IC",
+        "value": "-50mA"
+      },
+      {
+        "name": "電流増幅率 hFE",
+        "value": "300〜600 (F ランク。FB は 430〜600)",
+        "condition": "IC = -1mA, VCE = -6V"
+      },
+      {
+        "name": "コレクタ飽和電圧",
+        "value": "0.09V (標準)、0.3V (最大)",
+        "condition": "IC = -10mA, IB = -1mA"
+      },
+      {
+        "name": "トランジション周波数",
+        "value": "100MHz (標準)、50MHz (最小)",
+        "condition": "IC = -1mA, VCE = -6V"
+      },
+      {
+        "name": "雑音指数",
+        "value": "7dB (標準)",
+        "condition": "IC = -1mA, VCE = -5V, RS = 100kΩ, 1kHz"
+      }
+    ]
+  },
+  "datasheet": "https://www.onsemi.com/pdf/datasheet/ksa992-d.pdf"
+}

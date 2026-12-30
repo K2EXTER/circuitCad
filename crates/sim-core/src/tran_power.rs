@@ -8,7 +8,8 @@ use crate::tran::TranResult;
 
 /// The power `refdes` takes in at each recorded moment (W): over the elements of the part (the part itself, or `refdes.*` inside its
 /// model), the voltage across each resistor, diode, transistor and switch times its current. Capacitors and inductors store energy
-/// rather than turn it to heat and are left out, so are sources. `None` when a voltage or a current it needs was not recorded
+/// rather than turn it to heat and are left out, so are sources, but for the behavioural current source of a part with two terminals
+/// that lies right between them (a current regulating diode: it is the part itself). `None` when a voltage or a current it needs was not recorded
 /// (a run that kept only its probes) or the part has no such element.
 pub fn part_power(c: &Circuit, tr: &TranResult, refdes: &str) -> Option<Vec<f64>> {
     let n = tr.time.len();
@@ -22,12 +23,18 @@ pub fn part_power(c: &Circuit, tr: &TranResult, refdes: &str) -> Option<Vec<f64>
     let inner = format!("{refdes}.");
     let mut total = vec![0.0; n];
     let mut any = false;
-    for e in c.elements.iter().filter(|e| e.name() == refdes || (e.name().starts_with(&inner) && !crate::is_board_wiring(e.name()))) {
+    let own: Vec<&Element> = c.elements.iter().filter(|e| e.name() == refdes || (e.name().starts_with(&inner) && !crate::is_board_wiring(e.name()))).collect();
+    let is_inner = |i: usize| i != 0 && c.names.get(i).is_some_and(|n| n.starts_with(&inner));
+    let mut outer: Vec<usize> = own.iter().flat_map(|e| e.nodes()).filter(|&i| !is_inner(i)).collect();
+    outer.sort_unstable();
+    outer.dedup();
+    for e in own {
         let (a, b) = match e {
             Element::Resistor { a, b, .. } | Element::Switch { a, b, .. } => (*a, *b),
             Element::Diode { a, k, .. } => (*a, *k),
             Element::Mosfet { d, s, .. } => (*d, *s),
             Element::Bjt { c, e, .. } => (*c, *e),
+            Element::BSource { p, n, voltage: false, .. } if outer.len() == 2 && !is_inner(*p) && !is_inner(*n) => (*p, *n),
             _ => continue,
         };
         let (va, vb, i) = (node(a)?, node(b)?, tr.signal(&format!("I({})", e.name()))?);

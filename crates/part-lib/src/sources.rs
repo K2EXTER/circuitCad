@@ -31,6 +31,7 @@ pub const SOURCES: &[Source] = &[
     source("film", crate::film::bundled_parts, None, false),
     source("ptc", crate::ptc::bundled_parts, Some(crate::ptc::families), true),
     source("varistor", crate::varistor::bundled_parts, Some(crate::varistor::families), true),
+    source("crd", crate::crd::bundled_parts, Some(crate::crd::families), true),
     source("rarray", crate::rarray::bundled_parts, Some(crate::rarray::families), false),
     source("edlc", crate::edlc::bundled_parts, Some(crate::edlc::families), true),
     source("tvs", crate::tvs::bundled_parts, Some(crate::tvs::families), true),

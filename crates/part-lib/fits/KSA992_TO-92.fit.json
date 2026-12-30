@@ -1,0 +1,143 @@
+{
+  "kind": "bjt",
+  "part": "KSA992_TO-92",
+  "name": "KSA992",
+  "pnp": true,
+  "read": "2026-12-30",
+  "source": "onsemi KSA992 データシート (KSA992/D Rev. 5, 2026-01)",
+  "url": "https://www.onsemi.com/pdf/datasheet/ksa992-d.pdf",
+  "description": "PNP 低雑音トランジスタ -120V -50mA、F ランク (hFE 300〜600) (TO-92、ピン1=E 2=C 3=B)。耐圧が高く、オーディオの差動増幅・プリアンプの定番 (2SA992 の置き換え)。ピン配置は 2SC1815・2SC945 と同じで、2N3906・BC557 とは違う。データシート (onsemi) の表と代表特性から作った等価モデル",
+  "figs": {
+    "hfe": "図 3 (hFE)",
+    "on": "図 4 (VBE(sat)、VCE(sat)) と表の VBE(on)",
+    "cap": "図 5 の Cob"
+  },
+  "hfe_peak": 1.0,
+  "hfe_absolute": true,
+  "hfe_note": "図 3 の hFE そのもの (25 °C、VCE = -6 V、1 mA で 488)。F ランク (300〜600) と FB ランク (430〜600) の両方に入る値です。実物の hFE は、ランクと個体で違います。",
+  "fit_nf": true,
+  "hfe_weight": 40.0,
+  "hfe_vce": 6.0,
+  "hfe_norm": [
+    [
+      0.0001,
+      502.3
+    ],
+    [
+      0.0003,
+      500.8
+    ],
+    [
+      0.001,
+      488.0
+    ],
+    [
+      0.003,
+      459.7
+    ],
+    [
+      0.01,
+      410.5
+    ],
+    [
+      0.02,
+      355.1
+    ],
+    [
+      0.03,
+      299.3
+    ],
+    [
+      0.04,
+      236.8
+    ]
+  ],
+  "on_vce": 6.0,
+  "vbe_on": [
+    [
+      0.001,
+      0.61
+    ]
+  ],
+  "vbe_sat": [
+    [
+      0.0002,
+      0.599
+    ],
+    [
+      0.001,
+      0.651
+    ],
+    [
+      0.003,
+      0.69
+    ],
+    [
+      0.01,
+      0.744
+    ],
+    [
+      0.02,
+      0.783
+    ],
+    [
+      0.03,
+      0.82
+    ]
+  ],
+  "vce_sat": [
+    [
+      0.001,
+      0.0567
+    ],
+    [
+      0.003,
+      0.0665
+    ],
+    [
+      0.01,
+      0.1005
+    ],
+    [
+      0.02,
+      0.1506
+    ],
+    [
+      0.03,
+      0.1918
+    ]
+  ],
+  "cibo": [],
+  "cobo": [
+    [
+      2.0,
+      4.383e-12
+    ],
+    [
+      10.0,
+      2.715e-12
+    ],
+    [
+      30.0,
+      2.04e-12
+    ],
+    [
+      95.0,
+      1.613e-12
+    ]
+  ],
+  "ft_typ": 100000000.0,
+  "vaf": [
+    75.0,
+    "図 1 (IC - VCE) の IB = 0.6・0.8 µA の線の 10 V と 60 V から"
+  ],
+  "remarks": [
+    "every curve from the PDF's vector lines (`ds read`), 25 C, sizes without the sign",
+    "hfe: Figure 3 (VCE = -6 V); 50 mA (about 140) left out, a steep fall the model cannot follow",
+    "vbe_on: the table's typ (IC -1 mA, VCE -6 V), 0.61 V",
+    "vbe_sat, vce_sat: Figure 4 (IC = 10 IB); the figure's 0.100 V at 10 mA, the table's typ 0.09 V",
+    "cobo: Figure 5; the table: 2 pF typ, 3 max at 30 V",
+    "ft_typ: the table's typ 100 MHz at 1 mA (Figure 6: 94 MHz at 1 mA, 193 MHz at 10 mA): the model has it at every current, so above 3 mA it is slower than the part",
+    "vaf: Figure 1, IB 0.6 uA: 0.307 mA at 10 V, 0.483 at 60 V; 0.8 uA: 0.416 and 0.633 mA; about 76 and 86 V"
+  ]
+}

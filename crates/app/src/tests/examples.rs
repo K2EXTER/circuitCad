@@ -4751,6 +4751,39 @@ fn write_triac_lamp_example() {
     std::fs::write(root.join("triac_lamp.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
 }
 
+/// Generates docs/examples/crd_led.schjson: a red LED fed through a current regulating diode (E-103, 10 mA) next to the same LED
+/// with a 1.2 kOhm resistor, the supply rising from 0 to 24 V in 24 ms (1 ms = 1 V):
+/// `cargo test -p app write_crd_led_example -- --ignored`
+#[test]
+#[ignore]
+fn write_crd_led_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let mut s = sch_core::Schematic::default();
+    let v1 = s.add(Kind::VSource, (0, 10), 0);
+    s.components[v1].value = "PWL(0 0 24m 24)".into();
+    label(&mut s, v1, "+", "VCC");
+    label(&mut s, v1, "-", "GND");
+    let p = part_lib::crd::bundled_parts().iter().find(|p| p.name == "E-103").unwrap();
+    let u = s.add_custom(p.symbol(), &p.default_value(), &p.footprint_name(), (20, 0), 0);
+    label(&mut s, u, "A", "VCC");
+    label(&mut s, u, "K", "LED1");
+    let r = s.add(Kind::Resistor, (20, 20), 0);
+    s.components[r].value = "1.2k".into();
+    // 0.22 W over the run (0.4 W at 24 V): more than a chip resistor takes
+    s.components[r].footprint = "R_Axial_10.16".into();
+    label(&mut s, r, "1", "VCC");
+    label(&mut s, r, "2", "LED2");
+    for (y, net) in [(0, "LED1"), (20, "LED2")] {
+        let d = s.add(Kind::Led, (40, y), 0);
+        label(&mut s, d, "A", net);
+        label(&mut s, d, "K", "GND");
+    }
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "24m".into(), tran_step: "50u".into(), ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("crd_led.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
 /// Generates docs/examples/ac_input_protection.schjson: the entry of a device on 100 V AC (141 V peak, 50 Hz): a 1 kV surge on the
 /// top of the wave comes through 10 Ohm of wiring, a MOV-14D271K varistor holds it near 455 V, an X2 capacitor (0.1 uF) lies across
 /// the line with its 1 MOhm discharge resistor, a Y2 capacitor (4700 pF) goes to the earthed case. 20 ms of transient at 5 us:
