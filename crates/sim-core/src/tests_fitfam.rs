@@ -417,6 +417,46 @@ fn a_trimmer_divides_by_its_position() {
     }
 }
 
+/// The panel potentiometer divides as the trimmers do; the DIP switch closes the ones SET names (5 V: 1 and 3) and none when SET is
+/// left open; the holders give their cells' voltage (`part_lib::shop_parts`).
+#[test]
+fn the_shop_parts_with_a_model_work() {
+    let part = |name: &str| part_lib::shop_parts::bundled_parts().iter().find(|p| p.name == name).unwrap();
+    let wiper = |pos: f64| {
+        let mut c = Circuit::new();
+        vs(&mut c, "V1", "cw", 5.0);
+        vs(&mut c, "VP", "pos", pos);
+        place(&mut c, part("JH16K6B103L20KC"), "RV1", &[("1", "0"), ("2", "w"), ("3", "cw"), ("P", "pos")]);
+        dc_op(&c).unwrap().voltage("w").unwrap()
+    };
+    assert!((wiper(0.8) - 4.0).abs() < 0.01 && wiper(0.0) < 0.01, "{} {}", wiper(0.8), wiper(0.0));
+    let closed = |set: Option<f64>| -> Vec<bool> {
+        let mut c = Circuit::new();
+        vs(&mut c, "V1", "vcc", 5.0);
+        if let Some(v) = set {
+            vs(&mut c, "VS", "set", v);
+        }
+        place(&mut c, part("EDS104SZ"), "SW1", &[("1", "a"), ("2", "b"), ("3", "c"), ("4", "d"), ("8", "vcc"), ("7", "vcc"), ("6", "vcc"), ("5", "vcc"), ("S", "set")]);
+        for n in ["a", "b", "c", "d"] {
+            let (x, g) = (c.node(n), c.node("0"));
+            c.elements.push(Element::Resistor { name: format!("R{n}"), a: x, b: g, r: 10e3 });
+        }
+        let r = dc_op(&c).unwrap();
+        ["a", "b", "c", "d"].map(|n| r.voltage(n).unwrap() > 2.5).to_vec()
+    };
+    assert_eq!(closed(Some(5.0)), [true, false, true, false]);
+    assert_eq!(closed(Some(8.0)), [false, false, false, true]);
+    assert_eq!(closed(None), [false; 4]);
+    for (name, volts) in [("BH-321-2P24", 3.1), ("CH25-2032LF", 3.0), ("CH29-2032LF", 3.0)] {
+        let mut c = Circuit::new();
+        place(&mut c, part(name), "BT1", &[("1", "p"), ("2", "0")]);
+        let (x, g) = (c.node("p"), c.node("0"));
+        c.elements.push(Element::Resistor { name: "RL".into(), a: x, b: g, r: 100e3 });
+        let v = dc_op(&c).unwrap().voltage("p").unwrap();
+        assert!((v - volts).abs() < 0.06, "{name}: {v}");
+    }
+}
+
 /// An op amp wired with its supply the wrong way round: no operating point, and the hint names it and what to do.
 #[test]
 fn a_reversed_op_amp_is_named() {

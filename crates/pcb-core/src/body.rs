@@ -300,8 +300,10 @@ pub fn body_lines(body: &BodySpec, pads: &[FpPad]) -> Vec<FpLine> {
             }
         }
         BodyMark::Plus => {
-            // beside the marked pad's lead, inside the body; the arms are 0.5 mm
-            let (px, py) = if ux != 0.0 { (cx + ux * 0.6 * hw, cy + 0.55 * hh) } else { (cx - 0.55 * hw, cy + uy * 0.6 * hh) };
+            // beside the marked pad's lead, inside the body; the arms are 0.5 mm. Two pads at the same end (a battery box): on
+            // the marked one's half, not the other's
+            let beside = |d: f64, half: f64, usual: f64| if d.abs() > 0.2 * half { d.signum() } else { usual };
+            let (px, py) = if ux != 0.0 { (cx + ux * 0.6 * hw, cy + beside(dy, hh, 1.0) * 0.55 * hh) } else { (cx + beside(dx, hw, -1.0) * 0.55 * hw, cy + uy * 0.6 * hh) };
             let a = 0.25;
             out.push(FpLine { a: pt(px - a, py), b: pt(px + a, py) });
             out.push(FpLine { a: pt(px, py - a), b: pt(px, py + a) });
@@ -347,6 +349,10 @@ mod tests {
         assert!(lines.len() > 60, "{}", lines.len());
         // the + is on the pin 1 side (left)
         assert!(lines.iter().rev().take(2).all(|l| l.a.x < 0.0 && l.b.x < 0.0));
+        // both leads at the right end of a battery box: the + on the lower one's half
+        let ends = vec![pad("1", 27.0, -7.0, 2.0, 2.0), pad("2", 27.0, 7.0, 2.0, 2.0)];
+        let battery = BodySpec { shape: "rect".into(), w: 58.8, h: 32.8, ..circle.clone() };
+        assert!(body_lines(&battery, &ends).iter().rev().take(2).all(|l| l.a.x > 0.0 && l.a.y < 0.0));
         // a bar on the pin 1 side is a chord of the circle
         let bar = body_lines(&BodySpec { mark: BodyMark::Bar, ..circle.clone() }, &pads);
         let chord = bar.last().unwrap();
