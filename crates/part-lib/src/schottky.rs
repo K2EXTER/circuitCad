@@ -1,6 +1,6 @@
 //! Schottky barrier rectifiers made from the makers' tables and typical curves: one file per data sheet in `schottkys/`
 //! (`*.schottky.json`), one row per reverse voltage. Vishay SS12〜SS16 (1 A, SMA), SS22〜SS26 (2 A, SMB) and SS32〜SS36
-//! (3 A, SMC): the rectifiers of a power input, a buck converter's catch diode and reverse-polarity protection. Like the TVS
+//! (3 A, SMC), and the 90 and 100 V SS2H9, SS2H10, SS3H9 and SS3H10: the rectifiers of a power input, a buck converter's catch diode and reverse-polarity protection. Like the TVS
 //! diodes (`tvs.rs`) the parts are made when the library is read, and each data sheet is one row of the parts list with a
 //! drum of its reverse voltages (`drumfam`).
 //!
@@ -40,6 +40,13 @@ pub struct Series {
     pub theta_note: String,
     /// The maximum reverse current at the rated voltage, 25 °C (mA).
     pub ir_max_ma: f64,
+    /// The typical one of the reverse figure (mA): the model's breakdown starts with it instead of the maximum, for a part whose
+    /// saturation current alone is near the maximum (SS2H9 to SS3H10).
+    #[serde(default)]
+    pub ir_typ_ma: Option<f64>,
+    /// The temperature `Group::ir_100_ma` is given at (°C).
+    #[serde(default = "hundred")]
+    pub ir_hot_temp: f64,
     /// The footprint: its name, the pads' centre distance, their length along the part and their width (mm), the height (mm).
     pub footprint: String,
     pub pitch: f64,
@@ -48,6 +55,10 @@ pub struct Series {
     pub height: f64,
     pub groups: Vec<Group>,
     pub rows: Vec<Row>,
+}
+
+fn hundred() -> f64 {
+    100.0
 }
 
 /// The parts one pair of typical curves is for.
@@ -81,6 +92,8 @@ const BUNDLED: &[&str] = &[
     include_str!("../schottkys/SS1.schottky.json"),
     include_str!("../schottkys/SS2.schottky.json"),
     include_str!("../schottkys/SS3.schottky.json"),
+    include_str!("../schottkys/SS2H.schottky.json"),
+    include_str!("../schottkys/SS3H.schottky.json"),
 ];
 
 /// The bundled fits a group may take its readings from.
@@ -150,7 +163,7 @@ pub fn families() -> Vec<Family> {
                 drum: "逆電圧 VRRM (順方向電圧 VF)",
                 drum_tip: "VRRM は逆向きにかけてよい電圧の最大。回路の最大の電圧 (入力の電源電圧 + 揺れ) より 1.5〜2 倍ほど高いものを選びます。かっこは定格の電流を流したときの順方向電圧の最大で、低いほど損失 (VF × 電流) が小さい。耐圧の高いものほど VF が高い。ホイール・上下のドラッグ・上下の行のクリックで回します",
                 range: format!("VRRM ({}〜{} V)", g(lo), g(hi)),
-                search: "ショットキー 整流 ダイオード 逆流防止 還流 キャッチ 降圧 DC-DC SS14 SS34",
+                search: "ショットキー 整流 ダイオード 逆流防止 還流 キャッチ 降圧 DC-DC SS14 SS34 SS210 SS310 100V",
             }
         })
         .collect()
@@ -193,7 +206,7 @@ fn spec_value(s: &Series, r: &Row) -> Result<Value, String> {
             NO_RECOVERY.to_string(),
         ),
     };
-    let ir = s.ir_max_ma;
+    let (ir, which) = s.ir_typ_ma.map_or((s.ir_max_ma, "表の IR の最大"), |i| (i, "図の IR の代表値"));
     let mut v = json!({
         "kind": "diode",
         "part": r.0,
@@ -203,7 +216,7 @@ fn spec_value(s: &Series, r: &Row) -> Result<Value, String> {
         "url": s.datasheet,
         "description": format!("{} ショットキーバリアダイオード {}V {}A ({}、帯の側がカソード K)。データシート ({}) の代表特性から作った等価モデル", r.0, g(r.2), g(s.if_av), s.size_short(), s.maker),
         "forward": forward,
-        "breakdown": {"v": r.2, "i": ir * 1e-3, "note": format!("降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM {} V に置いた (電流は表の IR の最大 {} mA。実物は、ふつうこれより高い電圧で降伏します)", g(r.2), g(ir))},
+        "breakdown": {"v": r.2, "i": ir * 1e-3, "note": format!("降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM {} V に置いた (電流は{which} {} mA。実物は、ふつうこれより高い電圧で降伏します)", g(r.2), g(ir))},
         "capacitance": capacitance,
         "no_recovery": no_recovery,
     });
@@ -227,7 +240,7 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
     let rows = vec![
         json!({"name": "順方向電圧 VF", "value": format!("{} V (最大)", vf_text(grp.vf_max)), "condition": format!("IF = {} A、パルスで測る", g(s.if_av))}),
         json!({"name": "逆電流 IR", "value": format!("{} mA (最大)", g(s.ir_max_ma)), "condition": format!("VR = {} V、25 ℃", g(r.2))}),
-        json!({"name": "逆電流 IR", "value": format!("{} mA (最大)", g(grp.ir_100_ma)), "condition": format!("VR = {} V、100 ℃ (温度で大きく増える)", g(r.2))}),
+        json!({"name": "逆電流 IR", "value": format!("{} mA (最大)", g(grp.ir_100_ma)), "condition": format!("VR = {} V、{} ℃ (温度で大きく増える)", g(r.2), g(s.ir_hot_temp))}),
         json!({"name": "サージ電流 IFSM", "value": format!("{} A", g(s.ifsm)), "condition": "8.3 ms の半波 1 回"}),
         json!({"name": "熱抵抗 θJA", "value": format!("{} ℃/W (代表)", g(s.theta_ja)), "condition": s.theta_note}),
         json!({"name": "熱抵抗 θJL", "value": format!("{} ℃/W (代表)", g(s.theta_jl)), "condition": "接合部からリードまで"}),
@@ -279,7 +292,8 @@ mod tests {
                 let f = fitted(s, r).unwrap();
                 for row in f.rows.iter().filter(|x| !x.compare_only) {
                     let lim = if row.at.contains("25 °C") {
-                        1.5
+                        // (the 100 V parts' curve bends once more at small currents than one diode does: 16 mV at 15 mA)
+                        if s.ir_hot_temp > 100.0 { 4.5 } else { 1.5 }
                     } else if row.item == "CJ" {
                         12.0
                     } else {
@@ -314,7 +328,7 @@ mod tests {
                 n += 1;
             }
         }
-        assert_eq!(n, 15);
+        assert_eq!(n, 19);
         let names: std::collections::HashSet<&str> =
             bundled_parts().iter().map(|p| p.name.as_str()).collect();
         assert_eq!(names.len(), n, "part numbers are not repeated");

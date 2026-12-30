@@ -71,6 +71,10 @@ pub struct Row {
     pub r_tol: Option<f64>,
     /// The height above the board (mm).
     pub height: f64,
+    /// A part with leads (Bourns MF-R): the body's width and thickness, the lead spacing and diameter (mm); the series' `body` and
+    /// `land` are not used then.
+    #[serde(default)]
+    pub lead: Option<[f64; 4]>,
     /// The hold current at higher temperatures: (°C, A).
     #[serde(default)]
     pub hot: Vec<(f64, f64)>,
@@ -90,6 +94,7 @@ const BUNDLED: &[&str] = &[
     include_str!("../ptcs/PRG18BC.ptc.json"),
     include_str!("../ptcs/PRG21AR.ptc.json"),
     include_str!("../ptcs/PRG21BC.ptc.json"),
+    include_str!("../ptcs/MF-R.ptc.json"),
 ];
 
 impl Series {
@@ -114,7 +119,7 @@ pub fn families() -> Vec<Family> {
             let mut rows: Vec<&Row> = s.rows.iter().collect();
             rows.sort_by(|a, b| a.hold.total_cmp(&b.hold).then(a.vmax.total_cmp(&b.vmax)).then(a.part.cmp(&b.part)));
             let (members, default) = crate::drumfam::order(
-                rows.iter().map(|r| (Member { name: r.part.clone(), key: r.hold, label: format!("{} {}V", amps(r.hold), sig(r.vmax)) }, format!("高さ{}mm", sig(r.height)))).collect(),
+                rows.iter().map(|r| (Member { name: r.part.clone(), key: r.hold, label: format!("{} {}V", amps(r.hold), sig(r.vmax)) }, r.lead.map_or(format!("高さ{}mm", sig(r.height)), |l| format!("足φ{}mm", sig(l[3]))))).collect(),
             );
             let kind = if s.kind == "ceramic" { "過電流保護用 PTC サーミスタ (ポジスタ)" } else { "復帰形ヒューズ (ポリマー PTC)" };
             let maker = if s.maker == "Murata" { "村田製作所".to_string() } else { s.maker.clone() };
@@ -216,11 +221,22 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
     let x = gap / 2.0 + len / 2.0;
     let x = (x * 1000.0).round() / 1000.0;
     let pad = |pin: &str, x: f64| json!({"pin": pin, "x": x, "y": 0.0, "shape": "rect", "w": len, "h": wid});
+    let (pads, body) = match r.lead {
+        Some([w, t, pitch, dia]) => {
+            let up = |v: f64| (v * 10.0 - 1e-9).ceil() / 10.0;
+            let drill = up(dia + crate::thru_hole::HOLE_CLEARANCE);
+            let ring = up(drill + 2.0 * crate::thru_hole::ANNULAR_RING);
+            let hole = |pin: &str, x: f64| json!({"pin": pin, "x": x, "y": 0.0, "shape": "circle", "w": ring, "h": ring, "drill": drill});
+            (vec![hole("1", -pitch / 2.0), hole("2", pitch / 2.0)], (w, t))
+        }
+        None => (vec![pad("1", -x), pad("2", x)], s.body),
+    };
+    let mount = if r.lead.is_some() { s.size.clone() } else { format!("{} の面実装", s.size) };
     let maker = if s.maker == "Murata" { "村田製作所" } else { s.maker.as_str() };
     let what = if ceramic {
-        format!("チップ形の過電流保護用 PTC サーミスタ (ポジスタ、セラミック、{} の面実装、{} V)", s.size, sig(r.vmax))
+        format!("チップ形の過電流保護用 PTC サーミスタ (ポジスタ、セラミック、{mount}、{} V)", sig(r.vmax))
     } else {
-        format!("復帰形ヒューズ (ポリマー PTC、{} の面実装、{} V)", s.size, sig(r.vmax))
+        format!("復帰形ヒューズ (ポリマー PTC、{mount}、{} V)", sig(r.vmax))
     };
     let hot = hold_hot(s, r).map(|(t, a)| format!("{} ℃ では {} まで (暑い所では早く切れる)。", sig(t), amps(a))).unwrap_or_default();
     let trip_time = match r.test {
@@ -294,7 +310,7 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
         "抵抗は表の最小の値です。周囲の温度による保持電流の変化 (高温で小さくなる) と、何度も切れたあとの抵抗の上がりは入っていません。".into()
     });
     limits.push("最終の確認は、メーカーのデータシートで行ってください。".into());
-    let tag = if ceramic { format!("PTC_{}_Murata_{}", s.size.split(' ').next().unwrap_or(""), s.series) } else { format!("Fuse_{}_Bel_{}", s.size.split(' ').next().unwrap_or(""), s.series) };
+    let tag = if let Some([w, _, pitch, _]) = r.lead { format!("Fuse_PTC_Radial_W{}_P{}", sig(w), sig(pitch)) } else if ceramic { format!("PTC_{}_Murata_{}", s.size.split(' ').next().unwrap_or(""), s.series) } else { format!("Fuse_{}_Bel_{}", s.size.split(' ').next().unwrap_or(""), s.series) };
     let v = json!({
         "name": r.part,
         "category": "保護",
@@ -304,10 +320,10 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
         "value": r.part,
         "glyph": "resistor",
         "pins": [{"number": "1", "name": "1", "side": "left"}, {"number": "2", "name": "2", "side": "right"}],
-        "package": {"type": "explicit", "pads": [pad("1", -x), pad("2", x)], "holes": []},
+        "package": {"type": "explicit", "pads": pads, "holes": []},
         "footprint_name": tag,
         "height": r.height,
-        "body": {"shape": "rect", "w": s.body.0, "h": s.body.1, "x": 0.0, "y": 0.0, "mark": "none"},
+        "body": {"shape": "rect", "w": body.0, "h": body.1, "x": 0.0, "y": 0.0, "mark": "none"},
         "sim": {
             "kind": "subckt",
             "name": sub,
@@ -327,7 +343,7 @@ mod tests {
 
     /// Every table reads, every row makes a clean part (valid, pads apart), and the time constants are of a part's size: 1 s
     /// for Murata's chips up to 100 s for Bel's (a 0.1 A part whose trip time is given at 8 A heats far faster than the
-    /// single time constant would keep up near its trip current).
+    /// single time constant would keep up near its trip current) and 220 s for Bourns' MF-R005 (0.05 A, timed at 0.5 A).
     #[test]
     fn every_ptc_row_makes_a_part() {
         let series = Series::bundled();
@@ -339,14 +355,14 @@ mod tests {
                 assert!(!p.has_errors(), "{}: {:?}", r.part, p.validate());
                 assert!(p.footprint().unwrap().tight_pads().is_empty(), "{}", r.part);
                 let (_, tau, _, _) = heat(s, r).unwrap();
-                assert!((0.5..120.0).contains(&tau), "{}: τ = {tau} s", r.part);
+                assert!((0.5..230.0).contains(&tau), "{}: τ = {tau} s", r.part);
                 n += 1;
             }
         }
-        assert_eq!(n, 127);
-        assert_eq!(bundled_parts().len(), 127);
+        assert_eq!(n, 153);
+        assert_eq!(bundled_parts().len(), 153);
         let names: std::collections::HashSet<&str> = bundled_parts().iter().map(|p| p.name.as_str()).collect();
-        assert_eq!(names.len(), 127, "part numbers are not repeated");
+        assert_eq!(names.len(), 153, "part numbers are not repeated");
     }
 
     /// Each series is one family whose drum rows all differ (0ZCM0008FF2G and FA2G only by their height), and every part
@@ -368,7 +384,7 @@ mod tests {
     #[test]
     fn the_bourns_part_is_what_its_row_would_make() {
         let s = Series { maker: "Bourns".into(), series: "MF-MSMF".into(), kind: "polymer".into(), size: "1812".into(), datasheet: String::new(), source: String::new(), body: (4.6, 3.24), land: (3.1, 1.68, 2.95), temp: (-40.0, 85.0), derate85: vec![], trip_point: None, trip_note: String::new(), rows: vec![] };
-        let r = Row { part: "MF-MSMF150/24X".into(), hold: 1.5, trip: 3.0, vmax: 24.0, imax: 20.0, pd: Some(1.0), test: Some((8.0, 1.5)), rmin: 0.03, rmax: Some(0.12), r_tol: None, height: 1.6, hot: vec![], cold: vec![] };
+        let r = Row { part: "MF-MSMF150/24X".into(), hold: 1.5, trip: 3.0, vmax: 24.0, imax: 20.0, pd: Some(1.0), test: Some((8.0, 1.5)), rmin: 0.03, rmax: Some(0.12), r_tol: None, height: 1.6, lead: None, hot: vec![], cold: vec![] };
         let (_, text) = model(&s, &r).unwrap();
         let bundled: PartDef = serde_json::from_str(crate::EXAMPLES.iter().find(|e| e.0 == "MF-MSMF150_24X").map(|e| e.1).unwrap()).unwrap();
         let lines = |t: &str| t.lines().filter(|l| l.starts_with("Cx") || l.starts_with("Rl")).map(str::to_string).collect::<Vec<_>>();
