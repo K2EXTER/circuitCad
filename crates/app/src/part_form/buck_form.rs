@@ -67,6 +67,8 @@ pub struct BuckInput {
     pub internal: String,
     pub from_figures: String,
     pub result: Option<Result<Fitted, String>>,
+    /// The model measured against the boxes (M3).
+    pub measured: Option<Result<Vec<super::measure_model::CompareRow>, String>>,
     pub message: Option<(bool, String)>,
 }
 
@@ -202,6 +204,7 @@ impl PartForm {
         let (name, source) = (self.linear_name("BUCK"), self.linear_source());
         self.buck.result = Some(self.buck.spec(&name, &source).and_then(|s| fit::fit(&fit::Spec::Buck(s))));
         self.buck.message = None;
+        self.buck.measured = None;
     }
 
     /// The TPS62933 example in the boxes and made (`--form-buck-example`, which also sets its pins and puts the model into ②).
@@ -299,6 +302,12 @@ impl PartForm {
             super::mosfet::fit_table(ui, "buck_rows", f);
         }
         Self::result_box(ui, &self.buck.result, &self.buck.message);
+        if matches!(self.buck.result, Some(Ok(_)))
+            && ui.button(i18n::tr("モデルを測ってデータシートと比べる")).on_hover_text(i18n::tr("作ったモデルで、ループの図の出力電圧のコンバータを短い過渡解析で動かし、FB の電圧・周波数・オン抵抗・電流制限・電源電流を測って、入れた値と並べます。ずれが 5 % を超える所は橙色。数秒かかります")).clicked()
+        {
+            self.buck_measure();
+        }
+        super::measure_model::measured_table(ui, "buck_measured", &self.buck.measured);
     }
 }
 

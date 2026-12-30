@@ -3,6 +3,8 @@
 
 use super::*;
 
+mod measure;
+
 /// What is typed into the logic box.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LogicInput {
@@ -343,6 +345,7 @@ impl Logic {
 impl PartForm {
     /// Fill the pins, the model and the description from the logic box.
     pub(super) fn apply_logic(&mut self) {
+        self.logic_measured = None;
         let name = self.name.trim().replace(' ', "_");
         if name.is_empty() {
             self.logic.message = i18n::tr("先に、上の「部品名」を入れてください (モデルの名前になります)").to_string();
@@ -479,6 +482,13 @@ C = A & B".into();
                     ui.small(i18n::tr_dyn(&self.logic.message));
                 }
             });
+            if self.sim == SimChoice::Subckt
+                && !self.logic.message.is_empty()
+                && ui.button(i18n::tr("モデルを動かして式と比べる")).on_hover_text(i18n::tr("作ったモデルの入力を順に変えて動かし (フリップフロップはクロックも)、出力が式のとおりか、遅延が入れた値かを確かめます。違えば、最初に違った入力を出します")).clicked()
+            {
+                self.logic_measure();
+            }
+            super::measure_model::measured_table(ui, "logic_measured", &self.logic_measured);
         }
     }
 }

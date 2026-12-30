@@ -174,10 +174,6 @@ pub(super) fn apply(app: &mut App, a: &Args) {
             app.sch.linear_in_form(what);
         }
     }
-    // --form-measure: the op amp and regulator models of the form measured against their boxes (after an example)
-    if a.has("--form-measure") {
-        app.sch.measure_in_form();
-    }
     // --form-bjt-example: the transistor section with the 2N3904 example, fitted
     if a.has("--form-bjt-example") {
         app.sch.bjt_in_form(false);
@@ -185,6 +181,10 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     // --form-logic-example [counter]: the logic IC box (--new-part ic) with the half adder (or a counter), made into pins and a model
     if a.has("--form-logic-example") {
         app.sch.logic_in_form(a.val("--form-logic-example") == Some("counter"));
+    }
+    // --form-measure: the models made in the form measured against their boxes, the report card open (after an example)
+    if a.has("--form-measure") {
+        app.sch.measure_in_form();
     }
     // --form-save DIR without --form-graph-all: the part as the form has it (after the examples above) saved, and quit
     if !a.has("--form-graph-all")

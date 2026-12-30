@@ -362,6 +362,13 @@ pub struct PartForm {
     pub pick_msg: Option<(bool, String)>,
     /// What 「表とグラフから全部読む」 read, a line a field: (field, read, line).
     pub(super) graph_all: Vec<(graph_reader::Dest, bool, String)>,
+    /// The graphs whose points went into fields, and the pages of the report card's rows (`sheet_page.rs`).
+    graphs_read: Vec<sheet_page::GraphRead>,
+    page_cache: sheet_page::PageCache,
+    /// The report card is open from the first (`--form-measure`).
+    report_open: bool,
+    /// The logic IC's model run against its expressions (`logic/measure.rs`).
+    logic_measured: Option<Result<Vec<measure_model::CompareRow>, String>>,
     /// The draft read from the whole data sheet, while its window is open (`draft.rs`).
     pub(super) draft: Option<draft::FormDraft>,
     /// The pin table of the data sheet the pins are compared with, and the last comparison.
@@ -588,6 +595,10 @@ impl Default for PartForm {
             sheet: datasheet_view::SheetView::default(),
             pick_msg: None,
             graph_all: vec![],
+            graphs_read: vec![],
+            page_cache: Default::default(),
+            report_open: false,
+            logic_measured: None,
             draft: None,
             pin_ref: None,
             pin_check: None,
@@ -627,6 +638,7 @@ mod bjt;
 mod darlington;
 mod linear;
 mod measure_model;
+mod sheet_page;
 mod opto;
 mod table_fill;
 mod heat_fill;

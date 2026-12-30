@@ -128,6 +128,8 @@ pub struct ReferenceInput {
     pub from_figures: String,
     pub temp_from: String,
     pub result: Option<Result<Fitted, String>>,
+    /// The model measured against the boxes (M3).
+    pub measured: Option<Result<Vec<super::measure_model::CompareRow>, String>>,
     pub message: Option<(bool, String)>,
 }
 
@@ -238,6 +240,8 @@ pub struct SetLdoInput {
     pub iq_temp_from: String,
     pub from_figures: String,
     pub result: Option<Result<Fitted, String>>,
+    /// The model measured against the boxes (M3).
+    pub measured: Option<Result<Vec<super::measure_model::CompareRow>, String>>,
     pub message: Option<(bool, String)>,
 }
 
@@ -395,11 +399,13 @@ impl PartForm {
                 let name = self.linear_name("VREF");
                 self.vref.result = Some(self.vref.spec(&name, &source).and_then(|s| fit::fit(&fit::Spec::Reference(s))));
                 self.vref.message = None;
+                self.vref.measured = None;
             }
             RefLdo::SetLdo => {
                 let name = self.linear_name("LDO");
                 self.setldo.result = Some(self.setldo.spec(&name, &source).and_then(|s| fit::fit(&fit::Spec::SetLdo(s))));
                 self.setldo.message = None;
+                self.setldo.measured = None;
             }
         }
     }
@@ -432,13 +438,16 @@ impl PartForm {
         self.linear_apply(&f, &roles)
     }
 
+    fn refldo_made(&self, k: RefLdo) -> bool {
+        matches!(if k == RefLdo::Reference { &self.vref.result } else { &self.setldo.result }, Some(Ok(_)))
+    }
+
     fn refldo_buttons(&mut self, ui: &mut egui::Ui, k: RefLdo) {
         ui.horizontal(|ui| {
             if ui.button(i18n::tr("モデルを作る")).on_hover_text(i18n::tr("入れた値をひな形に入れてモデルを作り、PSRR の点とモデルの値を並べます")).clicked() {
                 self.refldo_make(k);
             }
-            let made = matches!(if k == RefLdo::Reference { &self.vref.result } else { &self.setldo.result }, Some(Ok(_)));
-            if made && ui.button(i18n::tr("「② シミュレーション」に入れる")).on_hover_text(i18n::tr("作ったモデルと注記を、シミュレーションのタブに入れます。ピンは名前で探します (使わないピンの欄が空なら、そのピンは要りません)")).clicked() {
+            if self.refldo_made(k) && ui.button(i18n::tr("「② シミュレーション」に入れる")).on_hover_text(i18n::tr("作ったモデルと注記を、シミュレーションのタブに入れます。ピンは名前で探します (使わないピンの欄が空なら、そのピンは要りません)")).clicked() {
                 let msg = Some(match self.refldo_apply(k) {
                     Ok(m) => (true, m),
                     Err(e) => (false, e),
@@ -453,6 +462,13 @@ impl PartForm {
             super::mosfet::fit_table(ui, if k == RefLdo::Reference { "vref_rows" } else { "setldo_rows" }, f);
         }
         Self::result_box(ui, result, message);
+        if self.refldo_made(k)
+            && ui.button(i18n::tr("モデルを測ってデータシートと比べる")).on_hover_text(i18n::tr("作ったモデルを試験の回路に入れて、出力・レギュレーション・ドロップアウト・短絡電流・電源電流・雑音を測り、入れた値と並べます。ずれが 5 % を超える所は橙色")).clicked()
+        {
+            if k == RefLdo::Reference { self.reference_measure() } else { self.setldo_measure() }
+        }
+        let (id, m) = if k == RefLdo::Reference { ("vref_measured", &self.vref.measured) } else { ("setldo_measured", &self.setldo.measured) };
+        super::measure_model::measured_table(ui, id, m);
     }
 
     /// A row of the grid: the label with its tip, then the boxes. Returns whether a box was changed.

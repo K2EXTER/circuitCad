@@ -241,6 +241,9 @@ impl PartForm {
                 // a regulator's curve gives a value or two: the line says which, or why it was not used
                 Ok(out) if matches!(d, Dest::RegDropout | Dest::RegRipple | Dest::RegNoise) => {
                     let line = self.reg.take_graph(d, &out.points, out.page);
+                    if line.is_ok() {
+                        self.note_graph(d, &out.points, out.page);
+                    }
                     let by = if out.by.is_empty() { String::new() } else { format!(" ({})", out.by) };
                     match line {
                         Ok(l) => self.graph_all.push((d, true, format!("{l}{by}"))),
@@ -306,6 +309,7 @@ impl PartForm {
     /// Puts points read off a graph in their field.
     pub(super) fn put_graph(&mut self, out: &super::graph_reader::GraphOut) {
         use super::graph_reader::{Dest, short};
+        self.note_graph(out.dest, &out.points, out.page);
         match out.dest {
             Dest::DiodeForward => {
                 // the fit wants currents 1.5 times apart or more: a traced curve has points close together at its top

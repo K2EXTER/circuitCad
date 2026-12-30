@@ -641,6 +641,13 @@ impl SheetView {
         Err(why)
     }
 
+    /// The first graph of the open PDF whose caption says it shows `curve`: its page and the graph's name.
+    pub fn figure_of(&mut self, curve: datasheet::figures::Curve) -> Option<(usize, String)> {
+        let d = self.doc.as_mut()?;
+        let figures = d.figures.get_or_insert_with(|| d.ds.figures());
+        datasheet::figures::showing(figures, curve).first().map(|f| (f.page, f.caption.clone()))
+    }
+
     /// The points the person sent to the form since the last call.
     pub fn take_graph(&mut self) -> Option<GraphOut> {
         self.doc.as_mut().and_then(|d| d.graph.as_mut()).and_then(|g| g.take_out())

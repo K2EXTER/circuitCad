@@ -4,14 +4,21 @@
 //!
 //! Each function returns the measured figures by name; a figure the model cannot give (no unity-gain crossing, no
 //! operating point) is left out rather than failing the rest.
+//!
+//! The voltage reference and the SET-pin LDO are in `refldo.rs`, the synchronous buck (a transient analysis) in `buck.rs`.
 
 use crate::*;
+
+mod buck;
+mod refldo;
+pub use buck::{BuckTest, buck};
+pub use refldo::{ReferenceTest, SetLdoTest, reference, setldo};
 
 /// One figure measured on a model, with the circuit it was measured in.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Measured {
     /// What it is ("aol", "gbw", "sr", "vos", "ib", "iq", "hu", "hl", "isc", "en", "pm"; "vout", "line", "load", "iq",
-    /// "dropout", "ilim", "rr").
+    /// "dropout", "ilim", "rr"; those of a reference, a SET-pin LDO and a buck: see their functions).
     pub key: &'static str,
     pub value: f64,
     /// The test conditions, in words.

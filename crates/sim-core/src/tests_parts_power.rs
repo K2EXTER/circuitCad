@@ -1002,6 +1002,9 @@ fn the_negative_regulators_give_minus_five_volts() {
     let (o1, o2) = (v(&r, "o1"), v(&r, "o2"));
     assert!((o1 + 5.0).abs() < 0.05, "MC7905: {o1}");
     assert!((o2 + 5.05).abs() < 0.05, "LM337: {o2}");
+    // M8: the MC7905's -1.0 mV/C (its data sheet's table): 98 mV further from 0 V at 125 °C than at 27 °C
+    let hot = v(&dc_op(&c.at_temperature(125.0)).unwrap(), "o1");
+    assert!((hot - o1 + 0.098).abs() < 2e-3, "MC7905 at 125 C: {hot}");
 }
 
 #[test]
