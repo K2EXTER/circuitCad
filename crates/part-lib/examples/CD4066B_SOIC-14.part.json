@@ -1,0 +1,168 @@
+{
+  "name": "CD4066BM",
+  "category": "アナログスイッチ",
+  "description": "電気で入り切りするスイッチが 4 個 (SOIC-14、4000 シリーズ)。CTL を High にすると IO と OI がつながり、Low で切れる。音声やセンサの信号の切り替え、電子ボリューム、サンプル・ホールドに。どちらの向きにも通る。信号は VSS〜VDD の間だけ。オン抵抗は 5 V の電源で 470 Ω ほどと大きく、電源が高いほど小さい。使わない CTL は GND へ。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd4066b.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-14_P1.27",
+  "height": 1.75,
+  "pins": [
+    {
+      "number": "1",
+      "name": "AIO",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "AOI",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "BOI",
+      "side": "right",
+      "kind": "passive",
+      "unit": 1
+    },
+    {
+      "number": "4",
+      "name": "BIO",
+      "side": "left",
+      "kind": "passive",
+      "unit": 1
+    },
+    {
+      "number": "5",
+      "name": "CTLB",
+      "side": "left",
+      "kind": "input",
+      "unit": 1
+    },
+    {
+      "number": "6",
+      "name": "CTLC",
+      "side": "left",
+      "kind": "input",
+      "unit": 2
+    },
+    {
+      "number": "7",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "CIO",
+      "side": "left",
+      "kind": "passive",
+      "unit": 2
+    },
+    {
+      "number": "9",
+      "name": "COI",
+      "side": "right",
+      "kind": "passive",
+      "unit": 2
+    },
+    {
+      "number": "10",
+      "name": "DOI",
+      "side": "right",
+      "kind": "passive",
+      "unit": 3
+    },
+    {
+      "number": "11",
+      "name": "DIO",
+      "side": "left",
+      "kind": "passive",
+      "unit": 3
+    },
+    {
+      "number": "12",
+      "name": "CTLD",
+      "side": "left",
+      "kind": "input",
+      "unit": 3
+    },
+    {
+      "number": "13",
+      "name": "CTLA",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 14,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 20.0,
+    "t_max": 125.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "3〜18 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "オン抵抗",
+        "value": "470 Ω (代表)、1050 Ω (最大)",
+        "condition": "5 V、25 ℃"
+      },
+      {
+        "name": "オン抵抗",
+        "value": "180 Ω・125 Ω (代表)",
+        "condition": "10 V・15 V"
+      },
+      {
+        "name": "流せる電流",
+        "value": "±10 mA",
+        "condition": "推奨"
+      }
+    ],
+    "theta_ja": 109.7
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "CD4066B",
+    "text": "* CD4066B: four switches; the on resistance falls with the supply through the table's 470, 180 and 125 ohm at 5, 10 and 15 V\n* (SCHS051J, 25 C typical); the control's threshold at 0.45 of the supply (on from 0.7, off below 1 V)\n.subckt CD4066B p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14\nBro ro p7 V=44.2553+996.424/max(V(p14,p7)-(2.65957),0.5)\nRro ro p7 1Meg\nBsA p1 p2 I=V(p1,p2)*(step(V(p13,p7)-0.45*V(p14,p7),0.1)*step(V(p14,p7)-2.5,0.1)/V(ro,p7)+1e-11)\nCiA p1 p7 8p\nCoA p2 p7 8p\nRiA p1 p7 1e11\nRoA p2 p7 1e11\nRcA p13 p7 1e9\nBsB p4 p3 I=V(p4,p3)*(step(V(p5,p7)-0.45*V(p14,p7),0.1)*step(V(p14,p7)-2.5,0.1)/V(ro,p7)+1e-11)\nCiB p4 p7 8p\nCoB p3 p7 8p\nRiB p4 p7 1e11\nRoB p3 p7 1e11\nRcB p5 p7 1e9\nBsC p8 p9 I=V(p8,p9)*(step(V(p6,p7)-0.45*V(p14,p7),0.1)*step(V(p14,p7)-2.5,0.1)/V(ro,p7)+1e-11)\nCiC p8 p7 8p\nCoC p9 p7 8p\nRiC p8 p7 1e11\nRoC p9 p7 1e11\nRcC p6 p7 1e9\nBsD p11 p10 I=V(p11,p10)*(step(V(p12,p7)-0.45*V(p14,p7),0.1)*step(V(p14,p7)-2.5,0.1)/V(ro,p7)+1e-11)\nCiD p11 p7 8p\nCoD p10 p7 8p\nRiD p11 p7 1e11\nRoD p10 p7 1e11\nRcD p12 p7 1e9\n.ends CD4066B",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。オン抵抗は電源で変わります (5 V で 470 Ω・10 V で 180 Ω・15 V で 125 Ω)。",
+      "オン抵抗は信号の電圧で変わらないものとしています (実物は変わり、ひずみのもとになります)。端子の容量 8 pF は見積もりです。切り替えの時間 (5 V で 35 ns)・制御の信号の漏れこみ・オフの漏れの温度による増え方は入っていません。信号が電源の外に出ても、モデルはそのまま通します (実物は壊れることがあります)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD4066B データシート (SCHS051J、2024-08)"
+    }
+  }
+}

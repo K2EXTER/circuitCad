@@ -1,0 +1,115 @@
+{
+  "name": "PIC12F683-I/P",
+  "category": "マイコン",
+  "description": "8 ピンの 8 ビットマイコン PIC12F683-I/P (Microchip、DIP-8)。プログラム 2048 語・RAM 128 バイト・EEPROM 256 バイト、10 ビットの ADC 4 本と PWM 1 本。小さい回路の定番。内蔵の発振器 (8 MHz まで) で、水晶は要らない。GP3 は入力だけ。電源 2.0〜5.5 V。モデルなし (プログラムの命令はシミュレーションできない)。書き込みは PICkit などで、ICSP の 5 本から",
+  "datasheet": "https://ww1.microchip.com/downloads/en/devicedoc/41211d.pdf",
+  "prefix": "U",
+  "value": "PIC12F683-I/P",
+  "footprint_name": "DIP-8_W7.62",
+  "pins": [
+    {
+      "number": "7",
+      "name": "GP0/AN0/ICSPDAT",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "6",
+      "name": "GP1/AN1/ICSPCLK",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "5",
+      "name": "GP2/AN2/CCP1",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "4",
+      "name": "GP3/MCLR/VPP",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "GP4/AN3",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "2",
+      "name": "GP5/T1CKI",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "1",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "programming": [
+    {
+      "name": "ICSP",
+      "pins": [
+        "GP3/MCLR/VPP",
+        "VDD",
+        "VSS",
+        "GP0/AN0/ICSPDAT",
+        "GP1/AN1/ICSPCLK"
+      ]
+    }
+  ],
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "1",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RMCLR",
+      "kind": "R",
+      "value": "10k",
+      "pin": "4",
+      "to": "1",
+      "note": "MCLR の引き上げ (GP3 を MCLR として使うとき)"
+    }
+  ],
+  "ratings": {
+    "v_max": 6.5,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "2.0〜5.5 V"
+      },
+      {
+        "name": "ピンの電流",
+        "value": "25 mA (絶対最大)"
+      },
+      {
+        "name": "クロック",
+        "value": "20 MHz まで"
+      }
+    ]
+  }
+}

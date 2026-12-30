@@ -1,0 +1,112 @@
+{
+  "name": "LM311",
+  "category": "コンパレータ",
+  "description": "出力を別の電源につなげるコンパレータ (DIP-8、1 個入り)。IN+ と IN− を比べ、IN− が高いとき出力のトランジスタがオンになる。出力はコレクタ (COL) とエミッタ (EMIT) の両方が外に出ていて、ふつうは EMIT を GND へ、COL をプルアップ抵抗で好きな電圧 (40 V まで) へ。±15 V で比べて 5 V のロジックへ渡せる。50 mA まで流せるのでリレーやランプも動かせる。電源は ±15 V でも 5 V 1 つでもよい。BAL と STRB はふつう開放 (2 本をつないでおくと発振しにくい)。応答 115〜165 ns。データシート (TI) の表から作った等価モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm311.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-8_W7.62",
+  "glyph": "box",
+  "pins": [
+    {
+      "number": "2",
+      "name": "IN+",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "IN-",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "COL",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "1",
+      "name": "EMIT",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "8",
+      "name": "VCC+",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "VCC-",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "5",
+      "name": "BAL",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "6",
+      "name": "STRB",
+      "side": "left",
+      "kind": "passive"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 36.0,
+    "i_max": 0.05,
+    "t_max": 150.0,
+    "rows": [
+      {
+        "name": "電源電圧 (VCC+ と VCC− の間)",
+        "value": "36 V (絶対最大)"
+      },
+      {
+        "name": "COL と VCC− の間",
+        "value": "40 V (絶対最大)"
+      },
+      {
+        "name": "応答時間",
+        "value": "115 ns (Low→High)・165 ns (High→Low)、代表",
+        "condition": "5 mV のオーバードライブ、500 Ω で 5 V へ"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "LM311",
+    "text": "* LM311 from the data sheet's typical values (SLCS007K, +-15 V, 25 C)\n.subckt LM311 inp inn col emit vp vn bal strb\n* input: offset 2 mV, bias 100 nA into the pins\nVos inp i1 DC 0.002\n* spread Vos -0.0075 0.0075 offset (data sheet: max 7.5 mV either way)\nIbp inp vn DC 1e-07\nIbn inn vn DC 1e-07\n* spread Ibp 1e-07 2.5e-07 ib+ (data sheet: typ 100 nA, max 250 nA; no min, so from typ)\n* spread Ibn 1e-07 2.5e-07 ib- (data sheet: typ 100 nA, max 250 nA; no min, so from typ)\n* decision: gm into Cp || Rp: 140 ns (between the table's 115 and 165) to the middle at 5 mV of overdrive, gain 200 V/mV; the node\n* clamped to +-1 V. The strobe: more than 2 mA drawn from its pin holds the output off\nRst vp strb 300\nRbal vp bal 300\nBgm 0 n0 I=limit(1.25*V(inn,i1),-0.025,0.025)-0.1*step(V(vp,strb)/300-2m,0.2m)\nRp n0 0 533\nCp n0 0 1n\nBcl n0 0 I=1000*(max(V(n0)-1,0)+min(V(n0)+1,0))\n* output: a transistor between the two pins, 0.23 V at 8 mA and 0.75 V at 50 mA\nBout col emit I=limit((V(n0)+0.05)/0.1,0,1)*max(V(col,emit)-0.131,0)/12.4\nRlk col emit 1.75e11\n* supply current: 4.1 mA, and 1 mA more while the output is on\nBiq vp vn I=(4.1m+1m*limit((V(n0)+0.05)/0.1,0,1))*tanh(max(V(vp,vn),0))\n.ends LM311",
+    "pins": [
+      "2",
+      "3",
+      "7",
+      "1",
+      "8",
+      "4",
+      "5",
+      "6"
+    ],
+    "limits": [
+      "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。応答は、5 mV のオーバードライブで 140 ns (表の Low→High 115 ns と High→Low 165 ns の間)、利得 200 V/mV、入力オフセット 2 mV、バイアス電流 100 nA、出力の Low 電圧 0.23 V (8 mA)・0.75 V (50 mA)、電源電流 5.1 mA。部品ごとの違い (オフセット ±7.5 mV など) は、ばらつき・最悪ケースの解析でだけ入ります。",
+      "STRB の足から 2 mA より多く抜くと、出力がオフになります (表の条件は 3 mA)。BAL と STRB の中の抵抗 (300 Ω) は表に無いので置いた値です。BAL でのオフセットの調整は扱いません。",
+      "扱わないもの: 入力できる電圧の範囲 (±15 V の電源で −14.7〜13.8 V) を超えたときの動き、出力の短絡の電流の制限、温度による変化。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LM111・LM211・LM311 データシート (SLCS007K、2017-03)"
+    }
+  }
+}

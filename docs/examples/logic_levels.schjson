@@ -460,7 +460,33 @@
           ],
           "v_max": 6.5
         },
-        "sim": null
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "EEPROM_24LC256",
+          "text": ".subckt EEPROM_24LC256 a0 a1 a2 vss sda scl wp vcc\n* the chip between transfers (about 1 uA); what it keeps and says on the bus is the real chip's side (avr-sim's c/i2c_parts.c)\nRq vcc vss 5Meg\nRa0 a0 vss 100Meg\nRa1 a1 vss 100Meg\nRa2 a2 vss 100Meg\nRsda sda vss 100Meg\nRscl scl vss 100Meg\nRwp wp vss 100Meg\n.ends EEPROM_24LC256",
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "params": {},
+          "limits": [
+            "読み書きは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire) が、I²C で行います。circuitCad の読み方のスケッチ (Wire が無い) からは読み書きできません。",
+            "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。書いたあとの 5 ms は、実物と同じで応答しません。WP が High なら書き込みを無視します。",
+            "中身は、電源を入れ直しても残ります (アプリを閉じると消えます)。初めは全部 FF です。",
+            "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。"
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "Microchip 24LC256 データシート (DS20001203W) の書き込みの時間・ページ・アドレスに合わせた avr-sim の側の動き"
+          }
+        }
       },
       "footprint": "SOIC-8_3.9x4.9_P1.27",
       "kind": "Custom",
@@ -582,7 +608,33 @@
           ],
           "v_max": 6.5
         },
-        "sim": null
+        "sim": {
+          "kind": "subckt",
+          "element": "",
+          "name": "EEPROM_24LC256",
+          "text": ".subckt EEPROM_24LC256 a0 a1 a2 vss sda scl wp vcc\n* the chip between transfers (about 1 uA); what it keeps and says on the bus is the real chip's side (avr-sim's c/i2c_parts.c)\nRq vcc vss 5Meg\nRa0 a0 vss 100Meg\nRa1 a1 vss 100Meg\nRa2 a2 vss 100Meg\nRsda sda vss 100Meg\nRscl scl vss 100Meg\nRwp wp vss 100Meg\n.ends EEPROM_24LC256",
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "params": {},
+          "limits": [
+            "読み書きは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire) が、I²C で行います。circuitCad の読み方のスケッチ (Wire が無い) からは読み書きできません。",
+            "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。書いたあとの 5 ms は、実物と同じで応答しません。WP が High なら書き込みを無視します。",
+            "中身は、電源を入れ直しても残ります (アプリを閉じると消えます)。初めは全部 FF です。",
+            "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。"
+          ],
+          "origin": {
+            "kind": "generic",
+            "source": "Microchip 24LC256 データシート (DS20001203W) の書き込みの時間・ページ・アドレスに合わせた avr-sim の側の動き"
+          }
+        }
       },
       "footprint": "SOIC-8_3.9x4.9_P1.27",
       "kind": "Custom",

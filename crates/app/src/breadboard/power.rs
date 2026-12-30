@@ -1,5 +1,6 @@
 //! The board with the power on: the ratings, the live run (`live.rs`), the buzzers, the LEDs lit and the knobs turned.
 
+use super::live::I2cKind;
 use super::*;
 
 impl BreadboardView {
@@ -85,7 +86,7 @@ impl BreadboardView {
                     // the sensors a real chip reads over I2C (W5 ⑤): the room's temperature and the humidity knob
                     lv.room_c = self.temp_c.unwrap_or_else(|| sch.board_temp());
                     lv.humidity = self.humidity.unwrap_or(HUMIDITY);
-                    add_sensors(&mut lv, &sch.sch, &nets);
+                    add_sensors(&mut lv, &sch.sch, &nets, &self.eeproms);
                     // the microcontroller boards with their sketches (B6 ⑤)
                     for refdes in sketch_ui::boards(&sch.sch) {
                         // a chip without USB (the ATtiny85) runs on its VCC and GND pins
@@ -138,6 +139,12 @@ impl BreadboardView {
             return;
         }
         lv.frame(ui.input(|i| i.time));
+        // an EEPROM keeps its bytes when the supply is cut and the run starts again
+        for s in lv.sensors.iter().filter(|s| !s.bytes.is_empty()) {
+            if self.eeproms.get(&s.refdes).is_none_or(|b| *b != s.bytes) {
+                self.eeproms.insert(s.refdes.clone(), s.bytes.clone());
+            }
+        }
         if let Some(w) = self.watch.as_mut() {
             w.check(sch, lv, false);
             // a part that has just burnt fails in the circuit (an LED or a resistor opens, a transistor shorts): run on without it
@@ -220,7 +227,7 @@ impl BreadboardView {
                 restart = r.drag_stopped() || !r.dragged();
             }
         });
-        if !lv.sensors.is_empty() {
+        if lv.sensors.iter().any(|s| s.kind == I2cKind::Sht31) {
             let mut rh = lv.humidity;
             ui.horizontal(|ui| {
                 ui.label(i18n::tr("周りの湿度"));
@@ -233,16 +240,18 @@ impl BreadboardView {
                     self.humidity = Some(rh);
                 }
             });
-            // a sensor only the real chip reads: say so where it is not read
+        }
+        if !lv.sensors.is_empty() {
+            // a part only the real chip reads: say so where it is not read
             let read: Vec<&str> = lv.sensors.iter().filter(|s| !s.on.is_empty()).map(|s| s.refdes.as_str()).collect();
             let waiting = lv.mcus.iter().any(|m| m.waiting);
             for s in lv.sensors.iter().filter(|s| !read.contains(&s.refdes.as_str())) {
                 let why = if lv.mcus.iter().all(|m| m.real.is_none() && !m.waiting) {
-                    i18n::trf!("{} (SHT31) は I²C で読むセンサーです。読むには、スケッチの欄で「本物の命令で動かす」を選んでください", s.refdes)
+                    i18n::trf!("{} は I²C でマイコンと話す部品です。使うには、スケッチの欄で「本物の命令で動かす」を選んでください", s.refdes)
                 } else if waiting {
                     continue;
                 } else {
-                    i18n::trf!("{} (SHT31) の SDA・SCL が、マイコンの SDA・SCL (Nano は A4・A5、Mega は D20・D21) につながっていません", s.refdes)
+                    i18n::trf!("{} の SDA・SCL が、マイコンの SDA・SCL (UNO・Nano は A4・A5、Mega は D20・D21) につながっていません", s.refdes)
                 };
                 ui.label(egui::RichText::new(why).color(crate::theme::warn()));
             }
@@ -373,15 +382,16 @@ pub(super) fn buzzer_volts(sch: &SchEditor, l: &RunBoard, nets: &BoardNets, lv: 
 /// The air's humidity the sensors measure until the knob is turned (%RH).
 const HUMIDITY: f64 = 50.0;
 
-/// The SHT31 modules of the schematic, with the nets of their pins on the board, to the run (read by a real chip over I2C).
-pub(crate) fn add_sensors(lv: &mut Live, sch: &sch_core::Schematic, nets: &BoardNets) {
+/// The I2C parts of the schematic (SHT31 modules, EEPROMs with what they hold), with the nets of their pins on the board, to the run
+/// (read by a real chip), and the servos.
+pub(crate) fn add_sensors(lv: &mut Live, sch: &sch_core::Schematic, nets: &BoardNets, eeproms: &std::collections::BTreeMap<String, Vec<u8>>) {
     for c in sch.components.iter() {
         let pin = |name: &str| {
             let number = c.custom.as_ref()?.pins.iter().find(|p| p.name == name)?.number.clone();
             nets.pins.get(&(c.refdes.clone(), number)).cloned()
         };
-        if is_sht31(c) {
-            lv.add_sht31(c.refdes.clone(), ["VIN", "GND", "SCL", "SDA", "ADR"].map(pin));
+        if let Some(kind) = c.custom.as_ref().and_then(|s| s.sim.as_ref()).and_then(|m| I2cKind::of(&m.name)) {
+            lv.add_i2c(c.refdes.clone(), kind, kind.pins().iter().map(|n| pin(n)).collect(), eeproms.get(&c.refdes).cloned().unwrap_or_default());
         } else if is_servo(c) {
             // a servo's shaft follows the pulses on its SIG
             lv.add_servo(c.refdes.clone(), ["GND", "V+", "SIG"].map(pin));
@@ -392,9 +402,4 @@ pub(crate) fn add_sensors(lv: &mut Live, sch: &sch_core::Schematic, nets: &Board
 /// A servo (`MICRO_SERVO`): its shaft turns to the angle of the pulses on its SIG.
 fn is_servo(c: &sch_core::Component) -> bool {
     c.custom.as_ref().and_then(|s| s.sim.as_ref()).is_some_and(|m| m.name == "MICRO_SERVO")
-}
-
-/// An SHT31 module (`SHT31_MODULE`): a real chip reads it over I2C.
-fn is_sht31(c: &sch_core::Component) -> bool {
-    c.custom.as_ref().and_then(|s| s.sim.as_ref()).is_some_and(|m| m.name == "SHT31_MODULE")
 }

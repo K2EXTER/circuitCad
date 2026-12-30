@@ -3,6 +3,9 @@
 // SHT3x (Sensirion's data sheet "SHT3x-DIS", sections 4.3 to 4.12): 16-bit commands, written after the address; a measurement's
 // result is six bytes (temperature, CRC, humidity, CRC) read after it is done. While a measurement runs, or with no result to
 // give, the sensor does not acknowledge its address for reading, as the real one does.
+//
+// A serial EEPROM of the 24 series (Microchip's 24LC256 and 24LC02B): one or two address bytes, then the data into a page buffer that wraps
+// inside the page; the stop starts the write, and until it is done the chip does not acknowledge its address.
 #include <stdlib.h>
 #include <string.h>
 #include "i2c_parts.h"
@@ -30,11 +33,31 @@ typedef struct {
 	int heater;
 } sht3x_t;
 
+typedef struct {
+	uint8_t addr;
+	int any;            // answers at all eight addresses 0x50..0x57 (its address pins are not connected: 24LC02B)
+	int present, wp;
+	uint32_t size, page;
+	int naddr;          // address bytes: 1 up to 256 bytes, else 2
+	uint8_t * mem;
+	uint32_t ptr;
+	int got;            // address bytes heard in this write
+	uint8_t buf[128];   // the page buffer, and which of its bytes were given
+	uint8_t given[128];
+	int ndata;
+	uint64_t busy_until;
+	uint32_t writes;    // how many writes it has done
+} eeprom_t;
+
 struct ccavr_i2c_t {
 	avr_t * avr;
 	avr_irq_t * in;
 	sht3x_t sht[MAX_PARTS];
 	int n;
+	eeprom_t ee[MAX_PARTS];
+	int nee;
+	// the EEPROM the master addressed (-1: none)
+	int ee_sel;
 	// the part the master addressed (-1: none), and whether it reads
 	int selected;
 	int reading;
@@ -123,10 +146,71 @@ static void reply(ccavr_i2c_t * b, uint8_t msg, uint8_t addr, uint8_t data) {
 	avr_raise_irq(b->in, avr_twi_irq_msg(msg, addr, data));
 }
 
+// the stop after a write: the page goes into the memory (not with WP high), and the chip is busy
+static void ee_commit(ccavr_i2c_t * b, eeprom_t * e) {
+	if (e->ndata == 0) return;
+	if (!e->wp) {
+		uint32_t base = e->ptr / e->page * e->page;
+		for (uint32_t i = 0; i < e->page; i++)
+			if (e->given[i]) e->mem[base + i] = e->buf[i];
+		e->busy_until = b->avr->cycle + ms(b->avr, 5.0);
+		e->writes++;
+	}
+	e->ndata = 0;
+}
+
+// returns whether the message was for an EEPROM
+static int ee_twi(ccavr_i2c_t * b, avr_twi_msg_irq_t m) {
+	uint8_t msg = m.u.twi.msg, addr = m.u.twi.addr;
+	if ((msg & TWI_COND_STOP) && b->ee_sel >= 0) {
+		ee_commit(b, &b->ee[b->ee_sel]);
+		b->ee_sel = -1;
+	}
+	if (msg & TWI_COND_START) {
+		// a start without a stop before it: what was given is dropped (only the stop starts a write)
+		if (b->ee_sel >= 0) b->ee[b->ee_sel].ndata = 0;
+		b->ee_sel = -1;
+		for (int i = 0; i < b->nee; i++) {
+			eeprom_t * e = &b->ee[i];
+			int mine = e->any ? (addr >> 4) == 0xA : e->addr == (addr >> 1);
+			if (!e->present || !mine || b->avr->cycle < e->busy_until) continue;
+			b->ee_sel = i;
+			b->reading = addr & 1;
+			e->got = 0;
+			e->ndata = 0;
+			memset(e->given, 0, sizeof e->given);
+			reply(b, TWI_COND_ACK, addr, 1);
+			return 1;
+		}
+		return 0;
+	}
+	if (b->ee_sel < 0) return 0;
+	eeprom_t * e = &b->ee[b->ee_sel];
+	if ((msg & TWI_COND_WRITE) && !b->reading) {
+		uint8_t d = m.u.twi.data;
+		if (e->got < e->naddr) {
+			e->ptr = e->got == 0 ? d : (e->ptr << 8 | d);
+			if (++e->got == e->naddr) e->ptr %= e->size;
+		} else {
+			uint32_t base = e->ptr / e->page * e->page, at = e->ptr - base;
+			e->buf[at] = d;
+			e->given[at] = 1;
+			e->ndata++;
+			e->ptr = base + (at + 1) % e->page;
+		}
+		reply(b, TWI_COND_ACK, addr, 1);
+	} else if ((msg & TWI_COND_READ) && b->reading) {
+		reply(b, TWI_COND_READ, addr, e->mem[e->ptr]);
+		e->ptr = (e->ptr + 1) % e->size;
+	}
+	return 1;
+}
+
 static void on_twi(struct avr_irq_t * irq, uint32_t value, void * param) {
 	ccavr_i2c_t * b = param; (void)irq;
 	avr_twi_msg_irq_t m;
 	m.u.v = value;
+	if (ee_twi(b, m)) { b->selected = -1; return; }
 	uint8_t msg = m.u.twi.msg, addr = m.u.twi.addr;
 	if (msg & TWI_COND_STOP) b->selected = -1;
 	if (msg & TWI_COND_START) {
@@ -175,11 +259,50 @@ ccavr_i2c_t * i2c_parts_new(avr_t * avr) {
 	b->avr = avr;
 	b->in = in;
 	b->selected = -1;
+	b->ee_sel = -1;
 	avr_irq_register_notify(out, on_twi, b);
 	return b;
 }
 
-void i2c_parts_free(ccavr_i2c_t * b) { free(b); }
+void i2c_parts_free(ccavr_i2c_t * b) {
+	if (!b) return;
+	for (int i = 0; i < b->nee; i++) free(b->ee[i].mem);
+	free(b);
+}
+
+int i2c_eeprom_add(ccavr_i2c_t * b, uint8_t addr, int any, uint32_t size, uint32_t page) {
+	if (!b || b->nee >= MAX_PARTS || page == 0 || page > 128 || size < page) return 0;
+	uint8_t * mem = malloc(size);
+	if (!mem) return 0;
+	memset(mem, 0xff, size);
+	eeprom_t * e = &b->ee[b->nee++];
+	memset(e, 0, sizeof *e);
+	e->addr = addr; e->any = any; e->size = size; e->page = page; e->mem = mem;
+	e->naddr = size > 256 ? 2 : 1;
+	return 1;
+}
+
+static eeprom_t * ee_at(ccavr_i2c_t * b, uint8_t addr) {
+	if (b)
+		for (int i = 0; i < b->nee; i++)
+			if (b->ee[i].addr == addr) return &b->ee[i];
+	return NULL;
+}
+
+void i2c_eeprom_set(ccavr_i2c_t * b, uint8_t addr, int present, int wp) {
+	eeprom_t * e = ee_at(b, addr);
+	if (!e) return;
+	e->present = present;
+	e->wp = wp;
+}
+
+uint8_t * i2c_eeprom_mem(ccavr_i2c_t * b, uint8_t addr, uint32_t * size, uint32_t * writes) {
+	eeprom_t * e = ee_at(b, addr);
+	if (!e) return NULL;
+	*size = e->size;
+	*writes = e->writes;
+	return e->mem;
+}
 
 int i2c_sht3x_add(ccavr_i2c_t * b, uint8_t addr) {
 	if (!b || b->n >= MAX_PARTS) return 0;

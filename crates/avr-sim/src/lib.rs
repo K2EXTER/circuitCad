@@ -36,6 +36,9 @@ unsafe extern "C" {
     fn ccavr_take_serial(c: *mut CcAvr, out: *mut u8, max: u32) -> u32;
     fn ccavr_sht3x_add(c: *mut CcAvr, addr: u8) -> i32;
     fn ccavr_sht3x_set(c: *mut CcAvr, addr: u8, present: i32, temp_c: f64, rh: f64);
+    fn ccavr_eeprom_add(c: *mut CcAvr, addr: u8, any: i32, size: u32, page: u32) -> i32;
+    fn ccavr_eeprom_set(c: *mut CcAvr, addr: u8, present: i32, wp: i32);
+    fn ccavr_eeprom_mem(c: *mut CcAvr, addr: u8, size: *mut u32, writes: *mut u32) -> *mut u8;
 }
 
 /// simavr's states of the core (`cpu_Done`, `cpu_Crashed`: it stopped).
@@ -170,6 +173,32 @@ impl Avr {
     /// What the SHT3x at `addr` measures now, and whether it answers at all (`present`: powered, on the bus, the bus pulled up).
     pub fn set_sht3x(&mut self, addr: u8, present: bool, temp_c: f64, rh: f64) {
         unsafe { ccavr_sht3x_set(self.c, addr, present as i32, temp_c, rh.clamp(0.0, 100.0)) }
+    }
+
+    /// A 24-series serial EEPROM of `size` bytes in pages of `page` (at most 128) on the chip's I2C bus, holding `bytes` (the rest erased,
+    /// 0xFF), at the 7-bit address, or at all of 0x50..0x57 (`any`: its address pins are not connected). False when there is no room.
+    pub fn add_eeprom(&mut self, addr: u8, any: bool, size: u32, page: u32, bytes: &[u8]) -> bool {
+        if unsafe { ccavr_eeprom_add(self.c, addr, any as i32, size, page) } == 0 {
+            return false;
+        }
+        let (mut n, mut w) = (0, 0);
+        let mem = unsafe { ccavr_eeprom_mem(self.c, addr, &mut n, &mut w) };
+        if !mem.is_null() {
+            unsafe { std::slice::from_raw_parts_mut(mem, n as usize) }.iter_mut().zip(bytes).for_each(|(m, b)| *m = *b);
+        }
+        true
+    }
+
+    /// Whether the EEPROM at `addr` answers (powered, on the bus, the bus pulled up) and its WP pin (high: writes do nothing).
+    pub fn set_eeprom(&mut self, addr: u8, present: bool, wp: bool) {
+        unsafe { ccavr_eeprom_set(self.c, addr, present as i32, wp as i32) }
+    }
+
+    /// What the EEPROM at `addr` holds and how many writes it has done (None: no such part).
+    pub fn eeprom(&self, addr: u8) -> Option<(&[u8], u32)> {
+        let (mut n, mut w) = (0, 0);
+        let mem = unsafe { ccavr_eeprom_mem(self.c, addr, &mut n, &mut w) };
+        (!mem.is_null()).then(|| (unsafe { std::slice::from_raw_parts(mem, n as usize) }, w))
     }
 
     /// The pin changes since the last call, oldest first.

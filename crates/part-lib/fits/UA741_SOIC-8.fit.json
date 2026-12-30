@@ -1,0 +1,31 @@
+{
+  "kind": "opamp",
+  "part": "UA741_SOIC-8",
+  "name": "UA741CD",
+  "read": "2026-12-31",
+  "source": "TI µA741 データシート (SLOS094H、2026-02)",
+  "url": "https://www.ti.com/lit/ds/symlink/ua741.pdf",
+  "cite": "TI µA741 データシート (SLOS094H、2026-02) の 5.4 節・5.6 節と図 5-7",
+  "about": "オペアンプの教科書に必ず出てくる 741 (SOIC-8、1 個入り)。入力は電源から 2 V 内側までなので、±12〜±15 V の両電源で使う (5 V 1 つでは動かない)。遅い (GBW 1 MHz、0.5 V/µs) ので、音声より上の信号や新しい設計には NJM4580・TL072 などを。ピン 1・5 は、他社や古い品ではオフセットの調整用。TI の今の品は中身が新しく、入力の電流 (0.01 nA) と電源電流 (0.13 mA) が、昔からの 741 (約 80 nA・1.7 mA) よりずっと小さい。",
+  "aol_db": 106.0,
+  "gbw": 1000000.0,
+  "sr": 500000.0,
+  "vos": 0.0003,
+  "vos_max": 0.006,
+  "ib": 1e-11,
+  "ib_max": 5e-07,
+  "iq": 0.00013,
+  "iq_max": 0.0028,
+  "rin": "540G",
+  "hu": 0.0125,
+  "hl": 0.0125,
+  "isc": 0.08,
+  "en": 2.5e-08,
+  "ro": 25.0,
+  "remarks": [
+    "the table 5.4 (uA741C, +-15 V, 25 C): VIO 0.3 / 6 mV, IIB 0.01 / 500 nA, AVD 200 V/mV, ri 540 Gohm, IOS +-80 mA, ICC 0.13 / 2.8 mA; 5.6: SR 0.5 V/us",
+    "gbw: figure 5-7 crosses 0 dB at 1 MHz (the rise time 0.3 us of 5.6 says 1.2 MHz)",
+    "hu, hl, ro: VOM +-14.95 V at 10 kohm and +-14.8 V at 2 kohm (table 5.5, uA741Y): 0.0125 V and 25 ohm. The figures 5-3 and 5-4 (IIB about 100 nA, +-14 V) are those of the older chip: the table's numbers are used",
+    "en: not in the data sheet, 25 nV/rtHz is taken"
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "name": "AS6C62256-55PCN",
+  "category": "メモリ・時計",
+  "description": "32 K × 8 ビットの SRAM (62256、DIP-28 の幅 15.24 mm)。アドレス A0〜A14 で選んだ 8 ビットを、すぐに読み書きできるメモリ。電源を切ると中身は消える。自作の CPU やレトロなマイコンの主記憶の定番。CE と WE を Low にすると書き込み、CE と OE を Low にすると読み出し。電源 2.7〜5.5 V。使わない上のアドレスは GND へ。シミュレーションで本当に読み書きできる。データシート (Alliance Memory) の表から作った動作モデル",
+  "datasheet": "https://www.alliancememory.com/wp-content/uploads/AS6C62256-23-March-2016-rev1.2.pdf",
+  "prefix": "U",
+  "value": "AS6C62256-55PCN",
+  "footprint_name": "DIP-28_W15.24",
+  "pins": [
+    {
+      "number": "10",
+      "name": "A0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "A1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "A2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "A3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "A4",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "A5",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "A6",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "A7",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "25",
+      "name": "A8",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "24",
+      "name": "A9",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "21",
+      "name": "A10",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "23",
+      "name": "A11",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "A12",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "26",
+      "name": "A13",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "1",
+      "name": "A14",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "D0",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "12",
+      "name": "D1",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "13",
+      "name": "D2",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "15",
+      "name": "D3",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "16",
+      "name": "D4",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "17",
+      "name": "D5",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "18",
+      "name": "D6",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "19",
+      "name": "D7",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "20",
+      "name": "CE",
+      "side": "right",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "22",
+      "name": "OE",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "27",
+      "name": "WE",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "28",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "14",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 28,
+    "pitch": 2.54,
+    "row_spacing": 15.24,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "28",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "AS6C62256",
+    "text": "* AS6C62256: a 32 K x 8 static RAM. 55 ns from the address, 30 ns from OE (rev 1.2, the table's largest); the write pulse at least 45 ns, the\n* data 25 ns before its end\n.subckt AS6C62256 a14 a12 a7 a6 a5 a4 a3 a2 a1 a0 d0 d1 d2 gnd d3 d4 d5 d6 d7 ceb a10 oeb a11 a9 a8 a13 web vcc\n* the write: CE and WE low. The read: CE and OE low and WE high\nYwr nor wr 0 gnd vcc 60 0.3 0 0 0 ceb web\nYrdn inv nwe 0 gnd vcc 60 0.3 0 0 0 web\nYrd nor rd 0 gnd vcc 60 0.3 0 0 0 ceb oeb nwe\n* 15 address lines, 8 bits: what a word holds at the start may be written as table=<hex>,<hex>,... from the address 0 on\nYmem ram 0 0 gnd vcc 60 0.3 0 0 0 td=55n ten=30n tdis=20n tsu=25n tw=45n oe=rd we=wr outs=d0,d1,d2,d3,d4,d5,d6,d7 dins=d0,d1,d2,d3,d4,d5,d6,d7 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14\n.ends AS6C62256",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28"
+    ],
+    "limits": [
+      "データシートの表から作った動作モデルです。アドレスから 55 ns・OE から 30 ns で出て、20 ns で放します (表の最大値)。書き込みの幅が 45 ns より短い・データが 25 ns 前に届いていないと警告します。",
+      "入力の High と Low は電源の 30 % (5 V で 1.5 V) で分けます。データの足は、読むときだけ出力になります。",
+      "電源を入れたときの中身は、実物では決まっていません。モデルは 0 から始まります (電源を切って入れ直しても、計算の途中では消えません)。初めの中身は、モデルの文に table=<16 進数>,… を足すと決められます。",
+      "扱わないもの: 電源電流 (代表 15 mA)、アドレスのセットアップ時間の点検、入力の容量。書き込み中にアドレスを変えると、変えた先にも書かれます (実物と同じ)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Alliance Memory AS6C62256 データシート (rev 1.2、2016-03)"
+    }
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "t_max": 70.0,
+    "rows": [
+      {
+        "name": "電源 VCC",
+        "value": "2.7〜5.5 V"
+      },
+      {
+        "name": "読み出しの時間",
+        "value": "55 ns (最大)"
+      },
+      {
+        "name": "中身を保つ電圧",
+        "value": "1.5 V (最小)"
+      },
+      {
+        "name": "待機の電流",
+        "value": "1 µA (代表)"
+      }
+    ]
+  }
+}

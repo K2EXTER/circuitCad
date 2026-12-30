@@ -1,0 +1,111 @@
+{
+  "name": "PIC12F1822-I/P",
+  "category": "マイコン",
+  "description": "8 ピンの 8 ビットマイコン PIC12F1822-I/P (Microchip、DIP-8)。PIC12F683 の新しい世代で、足の並びは同じ。プログラム 2048 語・RAM 128 バイト・EEPROM 256 バイト、内蔵 32 MHz、UART・I²C・SPI・10 ビットの ADC 4 本。RA3 は入力だけ。電源 1.8〜5.5 V。モデルなし (プログラムの命令はシミュレーションできない)。書き込みは PICkit などで、ICSP の 5 本から",
+  "datasheet": "https://ww1.microchip.com/downloads/en/devicedoc/40001413e.pdf",
+  "prefix": "U",
+  "value": "PIC12F1822-I/P",
+  "footprint_name": "DIP-8_W7.62",
+  "pins": [
+    {
+      "number": "7",
+      "name": "RA0/AN0/ICSPDAT",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "6",
+      "name": "RA1/AN1/ICSPCLK",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "5",
+      "name": "RA2/AN2/CCP1",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "4",
+      "name": "RA3/MCLR/VPP",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "RA4/AN3",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "2",
+      "name": "RA5/T1CKI",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "1",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "programming": [
+    {
+      "name": "ICSP",
+      "pins": [
+        "RA3/MCLR/VPP",
+        "VDD",
+        "VSS",
+        "RA0/AN0/ICSPDAT",
+        "RA1/AN1/ICSPCLK"
+      ]
+    }
+  ],
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "1",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RMCLR",
+      "kind": "R",
+      "value": "10k",
+      "pin": "4",
+      "to": "1",
+      "note": "MCLR の引き上げ (RA3 を MCLR として使うとき)"
+    }
+  ],
+  "ratings": {
+    "v_max": 6.5,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "1.8〜5.5 V"
+      },
+      {
+        "name": "クロック",
+        "value": "32 MHz まで (内蔵)"
+      }
+    ]
+  }
+}

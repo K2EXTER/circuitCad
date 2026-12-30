@@ -1,0 +1,191 @@
+{
+  "name": "ATF22V10C-15PU",
+  "category": "ロジックIC",
+  "description": "論理を書き込んで使う IC (PLD) ATF22V10C-15PU (Microchip、DIP-24 の幅 7.62 mm)。入力 12 本と入出力 10 本の間の論理式と、フリップフロップ 10 個を自分で決められる。74HC のゲートを何個も並べる代わりに 1 個で済み、自作の CPU のアドレスの割り振りの定番。論理式を WinCUPL で書き、書き込み器 (TL866 など) で書く。1 番はクロック兼入力。4 番はパワーダウンの入力にもなる。電源 5 V ±10 %。モデルなし (書き込んだ論理はシミュレーションできない。同じ論理を 74HC のゲートで組めば試せる)",
+  "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/doc0735.pdf",
+  "prefix": "U",
+  "value": "ATF22V10C-15PU",
+  "footprint_name": "DIP-24_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "CLK/IN1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "IN2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "IN3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "IN4/PD",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "IN5",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "IN6",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "IN7",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "IN8",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "IN9",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "IN10",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "IN11",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "IN13",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "23",
+      "name": "IO23",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "22",
+      "name": "IO22",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "21",
+      "name": "IO21",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "20",
+      "name": "IO20",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "19",
+      "name": "IO19",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "18",
+      "name": "IO18",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "17",
+      "name": "IO17",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "16",
+      "name": "IO16",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "15",
+      "name": "IO15",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "14",
+      "name": "IO14",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "24",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "12",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 24,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "24",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    }
+  ],
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源 VCC",
+        "value": "4.5〜5.5 V"
+      },
+      {
+        "name": "遅れ",
+        "value": "15 ns (最大)"
+      },
+      {
+        "name": "書き換えの回数",
+        "value": "100 回"
+      }
+    ]
+  }
+}

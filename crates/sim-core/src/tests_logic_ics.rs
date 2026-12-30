@@ -846,3 +846,137 @@ fn the_adc4_sar_comparator_has_an_offset_that_spreads_and_moves_the_edges() {
     let s = c.spreads.iter().find(|s| s.element.eq_ignore_ascii_case("U1.Voff")).expect("the offset spreads");
     assert!((s.lo + 0.02).abs() < 1e-12 && (s.hi - 0.02).abs() < 1e-12, "{s:?}");
 }
+
+/// The logic of the CD4000 series on 5, 9 and 15 V: the gates' tables, the 4013 halving its clock, the 4017 stepping and coming back,
+/// the 4060 dividing by 16.
+#[test]
+fn the_cd4000_logic_follows_its_tables() {
+    let wired = |name: &str, vdd: f64| {
+        let mut c = Circuit::new();
+        let def = place(&mut c, name);
+        let (v, g) = (node(&mut c, "VDD"), node(&mut c, "VSS"));
+        c.add(Element::vdc("Vdd", v, 0, vdd));
+        c.add(Element::Resistor { name: "Rg".into(), a: g, b: 0, r: 1e-3 });
+        (c, def)
+    };
+    for vdd in [5.0, 9.0, 15.0] {
+        for (name, n, two) in [("CD4011B", 4, true), ("CD4093B", 4, true), ("CD4069UB", 6, false)] {
+            for u in 1..=n {
+                for k in 0..4 {
+                    let (a, b) = (k & 1 == 1, k & 2 == 2);
+                    let (mut c, _) = wired(name, vdd);
+                    source(&mut c, "Va", &format!("{u}A"), &format!("{}", f64::from(a as u8) * vdd));
+                    if two {
+                        source(&mut c, "Vb", &format!("{u}B"), &format!("{}", f64::from(b as u8) * vdd));
+                    }
+                    load(&mut c, &format!("{u}Y"));
+                    let high = dc_op(&c).unwrap().voltage(&format!("p_{u}Y")).unwrap() > vdd / 2.0;
+                    assert_eq!(high, if two { !(a && b) } else { !a }, "{name} gate {u} {a} {b}");
+                }
+            }
+        }
+        // the 4013's Q follows D at the rising edge; QB back to D halves the clock
+        let (mut c, _) = wired("CD4013B", vdd);
+        source(&mut c, "Vclk", "1CLK", &format!("PULSE(0 {vdd} 1u 10n 10n 1u 2u)"));
+        for p in ["1SET", "1RESET", "2SET", "2D", "2CLK"] {
+            source(&mut c, &format!("V{p}"), p, "0");
+        }
+        source(&mut c, "V2r", "2RESET", &format!("{vdd}"));
+        let (d, qb) = (node(&mut c, "1D"), node(&mut c, "1QB"));
+        c.add(Element::Resistor { name: "Rfb".into(), a: d, b: qb, r: 1.0 });
+        load(&mut c, "1Q");
+        load(&mut c, "2QB");
+        let r = transient(&c, &TranSettings { tstop: 10e-6, tstep: 50e-9, uic: false }).unwrap();
+        let q: Vec<bool> = (1..5).map(|k| at(&r, "1Q", 0.5e-6 + 2e-6 * k as f64) > vdd / 2.0).collect();
+        assert_eq!(q, [q[0], !q[0], q[0], !q[0]], "{vdd} V");
+        assert!(at(&r, "2QB", 9e-6) > 0.9 * vdd);
+        // the 4017: one output after the other; RESET from Q4 makes it count four
+        let (mut c, _) = wired("CD4017B", vdd);
+        source(&mut c, "Vclk", "CLK", &format!("PULSE(0 {vdd} 2u 10n 10n 1u 2u)"));
+        source(&mut c, "Vinh", "INH", "0");
+        let (rst, q4) = (node(&mut c, "RESET"), node(&mut c, "Q4"));
+        c.add(Element::Resistor { name: "Rfb".into(), a: rst, b: q4, r: 1.0 });
+        for k in 0..10 {
+            load(&mut c, &format!("Q{k}"));
+        }
+        let r = transient(&c, &TranSettings { tstop: 20e-6, tstep: 50e-9, uic: false }).unwrap();
+        for j in 0..9usize {
+            let t = 1.8e-6 + 2e-6 * j as f64;
+            let on: Vec<usize> = (0..10).filter(|k| at(&r, &format!("Q{k}"), t) > vdd / 2.0).collect();
+            assert_eq!(on, [j % 4], "after {j} clocks on {vdd} V");
+        }
+        // the 4060: Q4 is the 16th part of the input
+        let (mut c, _) = wired("CD4060B", vdd);
+        source(&mut c, "Vclk", "PI", &format!("PULSE(0 {vdd} 1u 10n 10n 0.5u 1u)"));
+        source(&mut c, "Vr", "RESET", "0");
+        load(&mut c, "Q4");
+        load(&mut c, "Q14");
+        let r = transient(&c, &TranSettings { tstop: 30e-6, tstep: 50e-9, uic: false }).unwrap();
+        for (t, high) in [(8.2e-6, false), (9.3e-6, true), (16.2e-6, true), (17.3e-6, false)] {
+            assert_eq!(at(&r, "Q4", t) > vdd / 2.0, high, "Q4 at {t} on {vdd} V");
+        }
+    }
+}
+
+/// The CD4060B's own oscillator (R from POB, C from PO, Rs to PI) runs at about 1 / (2.2 R C), and a CD4093B gate with one resistor and one
+/// capacitor at R C ln of its thresholds.
+#[test]
+fn the_cd4060_and_the_cd4093_oscillate() {
+    let mut c = Circuit::new();
+    place(&mut c, "CD4060B");
+    let (v, g) = (node(&mut c, "VDD"), node(&mut c, "VSS"));
+    c.add(Element::vdc("Vdd", v, 0, 5.0));
+    c.add(Element::Resistor { name: "Rg".into(), a: g, b: 0, r: 1e-3 });
+    source(&mut c, "Vr", "RESET", "PWL(0 5 20u 5 21u 0)");
+    let (x, po, pob, pi) = (c.node("x"), node(&mut c, "PO"), node(&mut c, "POB"), node(&mut c, "PI"));
+    c.add(Element::Resistor { name: "R1".into(), a: pob, b: x, r: 47e3 });
+    c.add(Element::Resistor { name: "R2".into(), a: x, b: pi, r: 470e3 });
+    c.add(Element::Capacitor { name: "C1".into(), a: x, b: po, c: 1e-9 });
+    load(&mut c, "Q4");
+    let r = transient(&c, &TranSettings { tstop: 8e-3, tstep: 2e-6, uic: false }).unwrap();
+    let rises = |r: &TranResult, pin: &str| -> Vec<f64> {
+        let s = &r.signal(&format!("V(p_{pin})")).unwrap().values;
+        (1..s.len()).filter(|&k| s[k - 1] < 2.5 && s[k] >= 2.5).map(|k| r.time[k]).collect()
+    };
+    let period = |t: &[f64]| (t[t.len() - 1] - t[1]) / (t.len() - 2) as f64;
+    let p = period(&rises(&r, "PO"));
+    assert!((p / (2.2 * 47e3 * 1e-9) - 1.0).abs() < 0.08, "{p}");
+    assert!((period(&rises(&r, "Q4")) / (16.0 * p) - 1.0).abs() < 0.03);
+
+    let mut c = Circuit::new();
+    place(&mut c, "CD4093B");
+    let (v, g) = (node(&mut c, "VDD"), node(&mut c, "VSS"));
+    c.add(Element::vdc("Vdd", v, 0, 5.0));
+    c.add(Element::Resistor { name: "Rg".into(), a: g, b: 0, r: 1e-3 });
+    source(&mut c, "Vb", "1B", "PWL(0 0 10u 0 11u 5)");
+    let (a, y) = (node(&mut c, "1A"), node(&mut c, "1Y"));
+    c.add(Element::Resistor { name: "R1".into(), a, b: y, r: 100e3 });
+    c.add(Element::Capacitor { name: "C1".into(), a, b: 0, c: 1e-9 });
+    let r = transient(&c, &TranSettings { tstop: 1e-3, tstep: 0.5e-6, uic: false }).unwrap();
+    let want = 1e-4 * ((0.62f64 / 0.42).ln() + (0.58f64 / 0.38).ln());
+    assert!((period(&rises(&r, "1Y")) / want - 1.0).abs() < 0.05);
+}
+
+/// The CD4066B: about the table's resistance when on, nothing when off, at 5, 10 and 15 V.
+#[test]
+fn the_cd4066_switches_through_its_on_resistance() {
+    for (vdd, ron) in [(5.0, 470.0), (10.0, 180.0), (15.0, 125.0)] {
+        for (sw, on) in ["A", "B", "C", "D"].into_iter().flat_map(|s| [(s, true), (s, false)]) {
+            let mut c = Circuit::new();
+            place(&mut c, "CD4066B");
+            let (v, g) = (node(&mut c, "VDD"), node(&mut c, "VSS"));
+            c.add(Element::vdc("Vdd", v, 0, vdd));
+            c.add(Element::Resistor { name: "Rg".into(), a: g, b: 0, r: 1e-3 });
+            source(&mut c, "Vc", &format!("CTL{sw}"), &format!("{}", if on { 0.7 * vdd } else { 1.0 }));
+            source(&mut c, "Vs", &format!("{sw}IO"), "1");
+            let o = node(&mut c, &format!("{sw}OI"));
+            c.add(Element::Resistor { name: "RL".into(), a: o, b: 0, r: 10e3 });
+            let x = dc_op(&c).unwrap().voltage(&format!("p_{sw}OI")).unwrap();
+            if on {
+                assert!(((1.0 / x - 1.0) * 10e3 / ron - 1.0).abs() < 0.03, "{sw} {vdd}: {x}");
+            } else {
+                assert!(x < 1e-3, "{sw} {vdd}: {x}");
+            }
+        }
+    }
+}

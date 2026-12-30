@@ -41,7 +41,7 @@ pub(crate) struct DCell {
     pub oe: Option<usize>,
     pub oe_low: bool,
     pub od: bool,
-    /// The look-up table of a `Lut` cell.
+    /// The look-up table of a `Lut` cell; what a `Ram` cell holds at the start.
     pub table: Option<std::sync::Arc<Vec<bool>>>,
 }
 
@@ -51,6 +51,9 @@ pub(crate) struct Dig {
     pub lv: Vec<bool>,
     /// Per input: the level at the last evaluation of its cell.
     pub seen: Vec<bool>,
+    /// What the `Ram` cells were given since the start of the run, by cell and address (shared until the next write, so that a copy of
+    /// the state costs nothing).
+    pub ram: std::sync::Arc<std::collections::HashMap<(usize, u32), bool>>,
     /// Per input on an analog node: the input as a fraction of the cell's supply.
     pub afrac: Vec<f64>,
     /// Per cell: the stored state of a memory kind.
@@ -268,6 +271,32 @@ impl Compiled {
             Lut => {
                 let addr = now.iter().enumerate().fold(0usize, |a, (k, b)| a | (usize::from(*b) << k));
                 c.table.as_ref().and_then(|t| t.get(addr)).copied().unwrap_or(false)
+            }
+            Ram => {
+                let n = c.ins.len() - 2;
+                let addr = now[..n].iter().enumerate().fold(0usize, |a, (k, b)| a | (usize::from(*b) << k));
+                let (rise, fall) = (started && now[n + 1] && !before[n + 1], started && before[n + 1] && !now[n + 1]);
+                if let Some(te) = te {
+                    // the end of the write: how long the data was there before it, how long the pulse was
+                    if fall {
+                        self.timing_edge(d, ci, te, &[n]);
+                        let start = d.last_rise[ci];
+                        if c.tw > 0.0 && start > -1e29 && te - start < c.tw - 1e-15 && self.powered(d, ci) {
+                            self.note_violation(d, ci, crate::TimingKind::PulseWidth, te, te - start, c.tw);
+                        }
+                        d.last_fall[ci] = te;
+                    } else if rise {
+                        d.last_rise[ci] = te;
+                    }
+                }
+                let key = (ci, addr as u32);
+                let kept = d.ram.get(&key).copied().or_else(|| c.table.as_ref().and_then(|t| t.get(addr)).copied()).unwrap_or(false);
+                if now[n + 1] && now[n] != kept {
+                    std::sync::Arc::make_mut(&mut d.ram).insert(key, now[n]);
+                }
+                let q = if now[n + 1] { now[n] } else { kept };
+                d.st[ci] = q;
+                q
             }
             _ => {
                 let old = d.st[ci];

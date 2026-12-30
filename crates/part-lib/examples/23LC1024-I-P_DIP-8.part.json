@@ -1,0 +1,107 @@
+{
+  "name": "23LC1024-I/P",
+  "category": "メモリ・時計",
+  "description": "SPI でつなぐ 1 Mbit (128 KB) の SRAM 23LC1024-I/P (Microchip、DIP-8、2.5〜5.5 V)。マイコンの RAM が足りないとき、測ったデータや音をためる置き場所に。待ち時間なしで何度でも書けるが、電源を切ると消える。ふつうの SPI (4 本) なら SIO2 は開放か VCC へ、HOLD は VCC へ。20 MHz まで。モデルなし (通信の中身はシミュレーションできない)",
+  "datasheet": "https://ww1.microchip.com/downloads/aemDocuments/documents/MPD/ProductDocuments/DataSheets/23A1024-23LC1024-1-Mbit-SPI-Serial-SRAM-with-SDI-and-SQI-Interface-DS20005142.pdf",
+  "prefix": "U",
+  "value": "23LC1024-I/P",
+  "footprint_name": "DIP-8_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "CS",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "SCK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "SI/SIO0",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "2",
+      "name": "SO/SIO1",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "3",
+      "name": "SIO2",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "7",
+      "name": "HOLD/SIO3",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "8",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "8",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RCS",
+      "kind": "R",
+      "value": "10k",
+      "pin": "1",
+      "to": "8",
+      "note": "CS の引き上げ (マイコンが動き出すまで選ばれないように)"
+    }
+  ],
+  "ratings": {
+    "v_max": 6.5,
+    "rows": [
+      {
+        "name": "電源 VCC",
+        "value": "2.5〜5.5 V"
+      },
+      {
+        "name": "クロック",
+        "value": "20 MHz まで"
+      },
+      {
+        "name": "容量",
+        "value": "131072 × 8 ビット"
+      },
+      {
+        "name": "待機の電流",
+        "value": "4 µA (代表)"
+      }
+    ]
+  }
+}

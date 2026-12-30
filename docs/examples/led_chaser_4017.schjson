@@ -1,0 +1,1236 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "0.5m",
+    "tran_stop": "0.6",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -45,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "9"
+    },
+    {
+      "custom": {
+        "name": "LMC555",
+        "pins": [
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "1",
+            "side": "bottom"
+          },
+          {
+            "kind": "input",
+            "name": "TRIG",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "kind": "output",
+            "name": "OUT",
+            "number": "3",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "RESET",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "CONT",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "THRES",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "open_drain",
+            "name": "DISCH",
+            "number": "7",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "V+",
+            "number": "8",
+            "side": "top"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "i_max": 0.1,
+          "rows": [
+            {
+              "name": "電源電圧",
+              "value": "1.5〜15 V"
+            },
+            {
+              "condition": "5 V",
+              "name": "電源電流",
+              "value": "0.18 mA (代表)"
+            },
+            {
+              "name": "出力の電流",
+              "value": "100 mA (絶対最大)"
+            },
+            {
+              "condition": "5 V",
+              "name": "一番高い周波数",
+              "value": "2.4 MHz (代表)"
+            }
+          ],
+          "t_max": 150.0,
+          "v_max": 15.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。しきい値は電源の 2/3 と 1/3、トリガから出力まで 150 ns、電源電流 0.18 mA (5 V)。",
+            "出力の抵抗は表の電圧から: 5 V で Low 37.5 Ω・High 150 Ω、12 V で 20 Ω・70 Ω。放電のスイッチは 15 Ω (5 V)。",
+            "中の分圧の抵抗 (100 kΩ × 3) は表に無いので置いた値です。CONT に外から電圧をかけるときだけ関わります。",
+            "扱わないもの: しきい値の個体差 (5 V で CONT 2.9〜3.8 V。時間は 1.0〜1.2 ms、代表 1.1 ms)、温度による変化 (75 ppm/℃)、切り替わりの一瞬の電源電流。"
+          ],
+          "name": "LMC555",
+          "origin": {
+            "kind": "equivalent",
+            "source": "TI LMC555 データシート (SNAS558O、2026-11)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "text": "* LMC555: a divider of three equal resistors, two comparators, a latch and a CMOS output stage (SNAS558O, 25 C typical)\n.subckt LMC555 gnd trig out rst ctl thres disch vcc\n* the divider: 2/3 and 1/3 of the supply (100 kohm each is a guess; the table gives the voltages only)\nRd1 vcc ctl 100k\nRd2 ctl low 100k\nRd3 low gnd 100k\nRin1 trig gnd 1e12\nRin2 thres gnd 1e12\nRin3 rst gnd 1e12\n* the comparators' levels for the latch, as fractions of the supply\nBs s gnd V=V(vcc,gnd)*limit(0.5+100*(V(low)-V(trig)),0,1)\nBt t gnd V=V(vcc,gnd)*limit(0.5+100*(V(thres)-V(ctl)),0,1)\nBr r gnd V=V(vcc,gnd)*limit(0.5+100*(V(rst,gnd)-0.72),0,1)\nRs s gnd 1Meg\nRt t gnd 1Meg\nRr r gnd 1Meg\n* the trigger wins over the threshold, the reset over both; 150 ns from the trigger to the output\nYns inv ns 0 gnd vcc 60 0.5 0 0 0 s\nYrt and rt 0 gnd vcc 60 0.5 0 0 0 t ns\nYl srlatch q qb gnd vcc 60 0.5 0 0 1 td=150n s rt 0 0 r\nRq q gnd 1Meg\nRqb qb gnd 1Meg\n* the output: 0.3 V at 8 mA sinking (5 V), 0.3 V at 2 mA sourcing; stronger on 12 V (20 ohm and 70 ohm)\nBol out gnd I=V(out,gnd)*step(V(qb,gnd)-0.5*V(vcc,gnd),0.1)/(7.5+150/max(V(vcc,gnd),1))\nBoh vcc out I=V(vcc,out)*step(V(q,gnd)-0.5*V(vcc,gnd),0.1)/(12.9+685.7/max(V(vcc,gnd),1))\n* the discharge switch: 150 mV at 10 mA (5 V)\nBd disch gnd I=V(disch,gnd)*(step(V(qb,gnd)-0.5*V(vcc,gnd),0.1)/15+1e-10)\n* the supply current beside the divider's: 180 uA in all at 5 V\nBiq vcc gnd I=130u*tanh(V(vcc,gnd))+max(V(vcc,gnd),0)*3.4u\n.ends LMC555"
+        }
+      },
+      "footprint": "DIP-8_W7.62",
+      "kind": "Custom",
+      "pos": [
+        -10,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "LMC555"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -15,
+        25
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "10k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        10,
+        25
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "47k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        35,
+        25
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "1u"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        -40,
+        25
+      ],
+      "refdes": "C2",
+      "rot": 0,
+      "value": "10n"
+    },
+    {
+      "custom": {
+        "glyph": "counter",
+        "name": "CD4017B",
+        "pins": [
+          {
+            "kind": "output",
+            "name": "Q5",
+            "number": "1",
+            "side": "right"
+          },
+          {
+            "kind": "output",
+            "name": "Q1",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "kind": "output",
+            "name": "Q0",
+            "number": "3",
+            "side": "right"
+          },
+          {
+            "kind": "output",
+            "name": "Q2",
+            "number": "4",
+            "side": "right"
+          },
+          {
+            "kind": "output",
+            "name": "Q6",
+            "number": "5",
+            "side": "right"
+          },
+          {
+            "kind": "output",
+            "name": "Q7",
+            "number": "6",
+            "side": "right"
+          },
+          {
+            "kind": "output",
+            "name": "Q3",
+            "number": "7",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VSS",
+            "number": "8",
+            "side": "bottom"
+          },
+          {
+            "kind": "output",
+            "name": "Q8",
+            "number": "9",
+            "side": "right"
+          },
+          {
+            "kind": "output",
+            "name": "Q4",
+            "number": "10",
+            "side": "right"
+          },
+          {
+            "kind": "output",
+            "name": "Q9",
+            "number": "11",
+            "side": "right"
+          },
+          {
+            "kind": "output",
+            "name": "CO",
+            "number": "12",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "INH",
+            "number": "13",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "CLK",
+            "number": "14",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "RESET",
+            "number": "15",
+            "side": "left"
+          },
+          {
+            "kind": "power_in",
+            "name": "VDD",
+            "number": "16",
+            "side": "top"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "rows": [
+            {
+              "condition": "推奨",
+              "name": "電源電圧",
+              "value": "3〜18 V"
+            },
+            {
+              "condition": "5 V、出力が 0.4 V 下がる・上がるところ",
+              "name": "出力の電流",
+              "value": "±1 mA (代表)"
+            },
+            {
+              "condition": "10 V、0.5 V",
+              "name": "出力の電流",
+              "value": "±2.6 mA (代表)"
+            }
+          ],
+          "t_max": 125.0,
+          "v_max": 20.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分 (表は 30〜70 %)、出力は電源の 2 つのピンの間を振れます。",
+            "出力は 400 Ω を通してつながります (表の 5 V の代表値 1 mA で 0.4 V)。電源が高いほど強くなり、10 V では約 190 Ω ですが、ここでは一定です。5 V では LED を直接光らせるには弱すぎます。",
+            "遅れは 5 V の代表値 (CLK → Q 325 ns、CO 300 ns) で一定です (10 V で 135 ns・125 ns)。CLK の幅が 200 ns (5 V の推奨の最小) より短いと警告します。5 V では 2.5 MHz まで。",
+            "電源を入れたときのカウントは、実物では決まっていません (モデルは Q0 から)。決めたいときは、コンデンサと抵抗で RESET を一瞬 High にします。",
+            "扱わないもの: 入力容量、電源電流 (代表 0.02〜0.04 µA)。",
+            "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+          ],
+          "name": "CD4017B",
+          "origin": {
+            "kind": "equivalent",
+            "source": "TI CD4017B データシート (SCHS027C、2004-02)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16"
+          ],
+          "text": "* CD4017B: a five-stage Johnson counter and ten decoding gates; the clock goes through a Schmitt trigger. Clock to a decoded output\n* 325 ns, to the carry 300 ns; the clock at least 200 ns high and low (SCHS027C, 5 V, 25 C)\n.subckt CD4017B q5 q1 q0 q2 q6 q7 q3 gnd q8 q4 q9 co inh clk mr vcc\nYsc schmitt sc 0 gnd vcc 400 0.5 0.1 0 0 clk\nYni inv ninh 0 gnd vcc 400 0.5 0 0 0 inh\nYck and ck 0 gnd vcc 400 0.5 0 0 0 sc ninh\nYF1 dff j1 jb1 gnd vcc 400 0.5 0 0 0 td=245n tw=200n jb5 ck 0 mr\nYF2 dff j2 jb2 gnd vcc 400 0.5 0 0 0 td=245n tw=200n j1 ck 0 mr\nYF3 dff j3 jb3 gnd vcc 400 0.5 0 0 0 td=245n tw=200n j2 ck 0 mr\nYF4 dff j4 jb4 gnd vcc 400 0.5 0 0 0 td=245n tw=200n j3 ck 0 mr\nYF5 dff j5 jb5 gnd vcc 400 0.5 0 0 0 td=245n tw=200n j4 ck 0 mr\nYQ0 nor q0 0 gnd vcc 400 0.5 0 0 0 td=80n j1 j5\nYQ1 and q1 0 gnd vcc 400 0.5 0 0 0 td=80n j1 jb2\nYQ2 and q2 0 gnd vcc 400 0.5 0 0 0 td=80n j2 jb3\nYQ3 and q3 0 gnd vcc 400 0.5 0 0 0 td=80n j3 jb4\nYQ4 and q4 0 gnd vcc 400 0.5 0 0 0 td=80n j4 jb5\nYQ5 and q5 0 gnd vcc 400 0.5 0 0 0 td=80n j5 j1\nYQ6 and q6 0 gnd vcc 400 0.5 0 0 0 td=80n jb1 j2\nYQ7 and q7 0 gnd vcc 400 0.5 0 0 0 td=80n jb2 j3\nYQ8 and q8 0 gnd vcc 400 0.5 0 0 0 td=80n jb3 j4\nYQ9 and q9 0 gnd vcc 400 0.5 0 0 0 td=80n jb4 j5\nYCO buf co 0 gnd vcc 400 0.5 0 0 0 td=55n jb5\n.ends CD4017B"
+        }
+      },
+      "footprint": "DIP-16_W7.62",
+      "kind": "Custom",
+      "pos": [
+        30,
+        0
+      ],
+      "refdes": "U2",
+      "rot": 0,
+      "value": "CD4017B"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        65,
+        -15
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        90,
+        -15
+      ],
+      "refdes": "D1",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        65,
+        -5
+      ],
+      "refdes": "R4",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        90,
+        -5
+      ],
+      "refdes": "D2",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        65,
+        5
+      ],
+      "refdes": "R5",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        90,
+        5
+      ],
+      "refdes": "D3",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        65,
+        15
+      ],
+      "refdes": "R6",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        90,
+        15
+      ],
+      "refdes": "D4",
+      "rot": 0,
+      "value": "LED"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        -45,
+        -5
+      ],
+      "text": "9V"
+    },
+    {
+      "pos": [
+        -45,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -10,
+        -9
+      ],
+      "text": "9V"
+    },
+    {
+      "pos": [
+        -17,
+        -1
+      ],
+      "text": "9V"
+    },
+    {
+      "pos": [
+        -10,
+        9
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -17,
+        1
+      ],
+      "text": "CONT"
+    },
+    {
+      "pos": [
+        -3,
+        1
+      ],
+      "text": "DIS"
+    },
+    {
+      "pos": [
+        -17,
+        3
+      ],
+      "text": "CAP"
+    },
+    {
+      "pos": [
+        -17,
+        -3
+      ],
+      "text": "CAP"
+    },
+    {
+      "pos": [
+        -3,
+        -1
+      ],
+      "text": "CLK"
+    },
+    {
+      "pos": [
+        -20,
+        25
+      ],
+      "text": "9V"
+    },
+    {
+      "pos": [
+        -10,
+        25
+      ],
+      "text": "DIS"
+    },
+    {
+      "pos": [
+        5,
+        25
+      ],
+      "text": "DIS"
+    },
+    {
+      "pos": [
+        15,
+        25
+      ],
+      "text": "CAP"
+    },
+    {
+      "pos": [
+        30,
+        25
+      ],
+      "text": "CAP"
+    },
+    {
+      "pos": [
+        40,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -45,
+        25
+      ],
+      "text": "CONT"
+    },
+    {
+      "pos": [
+        -35,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        30,
+        -16
+      ],
+      "text": "9V"
+    },
+    {
+      "pos": [
+        30,
+        16
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        23,
+        0
+      ],
+      "text": "CLK"
+    },
+    {
+      "pos": [
+        23,
+        -2
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        23,
+        2
+      ],
+      "text": "Q4"
+    },
+    {
+      "pos": [
+        37,
+        -6
+      ],
+      "text": "Q0"
+    },
+    {
+      "pos": [
+        37,
+        -8
+      ],
+      "text": "Q1"
+    },
+    {
+      "pos": [
+        37,
+        -4
+      ],
+      "text": "Q2"
+    },
+    {
+      "pos": [
+        37,
+        2
+      ],
+      "text": "Q3"
+    },
+    {
+      "pos": [
+        37,
+        6
+      ],
+      "text": "Q4"
+    },
+    {
+      "pos": [
+        60,
+        -15
+      ],
+      "text": "Q0"
+    },
+    {
+      "pos": [
+        70,
+        -15
+      ],
+      "text": "L0"
+    },
+    {
+      "pos": [
+        85,
+        -15
+      ],
+      "text": "L0"
+    },
+    {
+      "pos": [
+        95,
+        -15
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        60,
+        -5
+      ],
+      "text": "Q1"
+    },
+    {
+      "pos": [
+        70,
+        -5
+      ],
+      "text": "L1"
+    },
+    {
+      "pos": [
+        85,
+        -5
+      ],
+      "text": "L1"
+    },
+    {
+      "pos": [
+        95,
+        -5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        60,
+        5
+      ],
+      "text": "Q2"
+    },
+    {
+      "pos": [
+        70,
+        5
+      ],
+      "text": "L2"
+    },
+    {
+      "pos": [
+        85,
+        5
+      ],
+      "text": "L2"
+    },
+    {
+      "pos": [
+        95,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        60,
+        15
+      ],
+      "text": "Q3"
+    },
+    {
+      "pos": [
+        70,
+        15
+      ],
+      "text": "L3"
+    },
+    {
+      "pos": [
+        85,
+        15
+      ],
+      "text": "L3"
+    },
+    {
+      "pos": [
+        95,
+        15
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "no_connects": [
+    [
+      "U2",
+      "1"
+    ],
+    [
+      "U2",
+      "5"
+    ],
+    [
+      "U2",
+      "6"
+    ],
+    [
+      "U2",
+      "9"
+    ],
+    [
+      "U2",
+      "11"
+    ],
+    [
+      "U2",
+      "12"
+    ]
+  ],
+  "wires": [
+    {
+      "a": [
+        -45,
+        -2
+      ],
+      "b": [
+        -45,
+        -5
+      ]
+    },
+    {
+      "a": [
+        -45,
+        2
+      ],
+      "b": [
+        -45,
+        5
+      ]
+    },
+    {
+      "a": [
+        -10,
+        -6
+      ],
+      "b": [
+        -10,
+        -9
+      ]
+    },
+    {
+      "a": [
+        -14,
+        -1
+      ],
+      "b": [
+        -17,
+        -1
+      ]
+    },
+    {
+      "a": [
+        -10,
+        6
+      ],
+      "b": [
+        -10,
+        9
+      ]
+    },
+    {
+      "a": [
+        -14,
+        1
+      ],
+      "b": [
+        -17,
+        1
+      ]
+    },
+    {
+      "a": [
+        -6,
+        1
+      ],
+      "b": [
+        -3,
+        1
+      ]
+    },
+    {
+      "a": [
+        -14,
+        3
+      ],
+      "b": [
+        -17,
+        3
+      ]
+    },
+    {
+      "a": [
+        -14,
+        -3
+      ],
+      "b": [
+        -17,
+        -3
+      ]
+    },
+    {
+      "a": [
+        -6,
+        -1
+      ],
+      "b": [
+        -3,
+        -1
+      ]
+    },
+    {
+      "a": [
+        -17,
+        25
+      ],
+      "b": [
+        -20,
+        25
+      ]
+    },
+    {
+      "a": [
+        -13,
+        25
+      ],
+      "b": [
+        -10,
+        25
+      ]
+    },
+    {
+      "a": [
+        8,
+        25
+      ],
+      "b": [
+        5,
+        25
+      ]
+    },
+    {
+      "a": [
+        12,
+        25
+      ],
+      "b": [
+        15,
+        25
+      ]
+    },
+    {
+      "a": [
+        33,
+        25
+      ],
+      "b": [
+        30,
+        25
+      ]
+    },
+    {
+      "a": [
+        37,
+        25
+      ],
+      "b": [
+        40,
+        25
+      ]
+    },
+    {
+      "a": [
+        -42,
+        25
+      ],
+      "b": [
+        -45,
+        25
+      ]
+    },
+    {
+      "a": [
+        -38,
+        25
+      ],
+      "b": [
+        -35,
+        25
+      ]
+    },
+    {
+      "a": [
+        30,
+        -13
+      ],
+      "b": [
+        30,
+        -16
+      ]
+    },
+    {
+      "a": [
+        30,
+        13
+      ],
+      "b": [
+        30,
+        16
+      ]
+    },
+    {
+      "a": [
+        26,
+        0
+      ],
+      "b": [
+        23,
+        0
+      ]
+    },
+    {
+      "a": [
+        26,
+        -2
+      ],
+      "b": [
+        23,
+        -2
+      ]
+    },
+    {
+      "a": [
+        26,
+        2
+      ],
+      "b": [
+        23,
+        2
+      ]
+    },
+    {
+      "a": [
+        34,
+        -6
+      ],
+      "b": [
+        37,
+        -6
+      ]
+    },
+    {
+      "a": [
+        34,
+        -8
+      ],
+      "b": [
+        37,
+        -8
+      ]
+    },
+    {
+      "a": [
+        34,
+        -4
+      ],
+      "b": [
+        37,
+        -4
+      ]
+    },
+    {
+      "a": [
+        34,
+        2
+      ],
+      "b": [
+        37,
+        2
+      ]
+    },
+    {
+      "a": [
+        34,
+        6
+      ],
+      "b": [
+        37,
+        6
+      ]
+    },
+    {
+      "a": [
+        63,
+        -15
+      ],
+      "b": [
+        60,
+        -15
+      ]
+    },
+    {
+      "a": [
+        67,
+        -15
+      ],
+      "b": [
+        70,
+        -15
+      ]
+    },
+    {
+      "a": [
+        88,
+        -15
+      ],
+      "b": [
+        85,
+        -15
+      ]
+    },
+    {
+      "a": [
+        92,
+        -15
+      ],
+      "b": [
+        95,
+        -15
+      ]
+    },
+    {
+      "a": [
+        63,
+        -5
+      ],
+      "b": [
+        60,
+        -5
+      ]
+    },
+    {
+      "a": [
+        67,
+        -5
+      ],
+      "b": [
+        70,
+        -5
+      ]
+    },
+    {
+      "a": [
+        88,
+        -5
+      ],
+      "b": [
+        85,
+        -5
+      ]
+    },
+    {
+      "a": [
+        92,
+        -5
+      ],
+      "b": [
+        95,
+        -5
+      ]
+    },
+    {
+      "a": [
+        63,
+        5
+      ],
+      "b": [
+        60,
+        5
+      ]
+    },
+    {
+      "a": [
+        67,
+        5
+      ],
+      "b": [
+        70,
+        5
+      ]
+    },
+    {
+      "a": [
+        88,
+        5
+      ],
+      "b": [
+        85,
+        5
+      ]
+    },
+    {
+      "a": [
+        92,
+        5
+      ],
+      "b": [
+        95,
+        5
+      ]
+    },
+    {
+      "a": [
+        63,
+        15
+      ],
+      "b": [
+        60,
+        15
+      ]
+    },
+    {
+      "a": [
+        67,
+        15
+      ],
+      "b": [
+        70,
+        15
+      ]
+    },
+    {
+      "a": [
+        88,
+        15
+      ],
+      "b": [
+        85,
+        15
+      ]
+    },
+    {
+      "a": [
+        92,
+        15
+      ],
+      "b": [
+        95,
+        15
+      ]
+    }
+  ]
+}

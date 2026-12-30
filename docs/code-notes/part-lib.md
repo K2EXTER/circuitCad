@@ -146,6 +146,11 @@ gspice` にあるときだけ実行され、無ければ何もせず通る)。�
 - **TDK のビーズと NTC** (2026-12-30、写しの資料から。`2704781.pdf` は 2018 年 5 月、`DOC038113316.pdf` は 2017 年 12 月の版): 値の多いビーズは `beads/MMZ1608.drums.json` (材料ごとに 1 シリーズ) と、当てはめ済みの部品 `beads/MMZ1608.parts.json`。表を変えたら `cargo test -p part-lib write_drum_beads -- --ignored --nocapture` (ずれを出す。4 段で約 8 秒)。曲線はベクターなので `ds trace … strokes` でそのまま読み、Z² = R² + X² と 100 MHz の表の値で確かめた。D・F の材料と Y の 15 Ω は、4 段の等価回路では曲線から 25〜70 % ずれるので入れていない (低い周波数で R がほとんど 0 で、急に立ち上がる)。
 - `ntc.rs` (`ntcs/NTCG.ntc.json`): 表に B が 3 つの範囲であるので、指数を `B0·x + C·x²` (x = 1/T − 1/298.15) にして 3 つとも通す。1 つの B の式より低い温度まで合う見込み (メーカーの抵抗-温度表は資料に無く、確かめていない)。B25/75 の列は誤植が 3 つある (4134 など) ので使わない。大きさ・抵抗・B が同じ品は、許容差のいちばん小さい品と 0.5 % 品だけ。モデルの式は `ntc_of` (ADC の測る量) が読める形のまま。
 - **足つきの半導体と基準電圧・リセット IC** (2026-12-31、159 個): 当てはめのシリーズ `bzx55c`・`sb5x0`・`tip31`・`tip32`・`tip41`・`tip42`・`led_3mm` (`fitfams/`)、TVS の P6KE (`tvs.rs` の `lead` で足つき。8/20 µs の列が無い表は 0)、LM4040 `shuntref.rs`、MAX809 `supervisor.rs` (どちらも行が少ないので表はソースの中)。
+- **定番 IC・メモリ・マイコン** (2026-12-31、36 個): 1 つずつの部品 (`examples/`)。SOIC の名前は実際の型番 (CD4011BM・LM311D・LMC555CM・UA741CD・TL494CD)。測る試験は `sim-core/tests_logic_ics.rs` (CD4000)・`tests_classic_ics.rs` (LMC555・LM311・TL494・並列のメモリ)、UA741 は `fits/`。
+  - CD4000 の古い PDF (CD4011・4017・4060・4093) は文字の無い画像なので、表は絵で読んだ。出力の 400 Ω は、5 V の代表値 1 mA で 0.4 V から。
+  - UA741 の PDF (2026-02) は、表が今のシリコン (IB 0.01 nA・ICC 0.13 mA)、代表特性の図が昔のもの (IB 約 100 nA・±14 V) で食い違う。表の数字を使った。GBW だけは図 5-7 の 1 MHz。
+  - TL494 の発振は、本文の式 1/(RT·CT) だと 8.3 kHz、表の代表値は 10 kHz。表に合わせた (山 2.61 V・充電 3.36 V/RT・放電 4.4 mA)。山の電圧は、DTC 2.5 V・FB 3.4 V で止まるという表の値から。
+  - PIC と ATF22V10C と SPI のメモリはモデルなし。`getds.py get` は名指しした物だけ保存する (前は名前なしで、前に見ただけの物まで落としていた)。
   - TIP の図 8 (hFE) は `ds read` がラベルを 1 本下の曲線に付けた (25 ℃ は 3 本の真ん中)。TIP41 の図 8 は横軸の数字も読めず、枠の座標を `xt=`・`yt=` で渡した。
   - SB550・SB560 の順方向は、0.2 A より上だけに合わせると N = 2.7・IS = 1.8 mA になり、逆電流が表の 0.5 mA を越えた (`every_part_meets_its_table` が見つけた)。0.02 A からの点を入れると N = 1.6 で収まる。
   - MAX809 のリセットの時間は、表に min 140 ms・max 460 ms しか無いので 250 ms と置いた。コンデンサを一定の電流で充電する形なので、途中で電源が落ちると数え直す。
@@ -405,7 +410,7 @@ gspice` にあるときだけ実行され、無ければ何もせず通る)。�
 ## 当てはめ済みの面実装の売れ筋 (`fitfam.rs`、2026-12-22)
 
 足す手順 (2026-12-23 に道具にした):
-0. データシートを落とす: `python tools/getds.py look URL …` (先頭の 4 バイトだけ聞いて、PDF かどうかと大きさを出す。保存しない) → 使う人に名前・サイト・大きさを見せて OK をもらう → `getds.py get`。見ていない URL は `get` できない。出どころは `microohm-meter/sources.tsv` に残る。TDK と太陽誘電は断る (人がブラウザで保存する)。
+0. データシートを落とす: `python tools/getds.py look URL …` (先頭の 4 バイトだけ聞いて、PDF かどうかと大きさを出す。保存しない) → 使う人に名前・サイト・大きさを見せて OK をもらう → `getds.py get URL …` (OK をもらった物だけを名指しする)。見ていない URL は `get` できない。出どころは `microohm-meter/sources.tsv` に残る。TDK と太陽誘電は断る (人がブラウザで保存する)。
 1. 表を見る: `python tools/fam.py rows FILE.pdf PAGE` (表の行と、何語目が何か)・`text`・`page` (絵)。表から `fam.json` を作るのはレシピ `tools/fam_recipes/*.json` と `fam.py make` (行の形 `MM3Z{c}T1G {mk} {lo} {nom} …`、`=izt / 1000` の式、`{nom} V` の文字。見本は mm3z.json。表が横並びなら `each` に型番を書く、s3.json)。
 2. 図を読む: まず `ds read FILE.pdf fig=N curve=25 at=V1,V2,… [rows]` (曲線をラベルと矢印の名前で選び、`[x, y]` をそのまま写せる形で出す)。見出しに番号が無ければ `ds plots FILE.pdf` で図を並べ、`fig="見出しの言葉"` か `PAGE plot=N` で選ぶ。軸の数字が読めない図は、枠の端の値を `x=1e5..1e8 y=0.001..10 xlog ylog` で渡す。出た曲線は `ds curves … fig=N overlay=OUT.png` の絵で 1 度確かめる (WIMA MKP-X2 のように、斜めの字の白い囲みが線を切っている図では、囲みの端を曲線と取り違える)。そういう図や透かしの重なる図は `ds trace`: `ds trace FILE.pdf fig=N xgrid=auto ygrid=auto [xlog] [ylog] strokes [rows] at=…`。`auto` は印刷された数字を格子の線に動かす (字のずれた図・桁の途中で終わる軸・桁の幅が揃わない描き直しの図)。`strokes` は格子・矢印・囲みを除いた曲線だけを出す (`all` で全部)。手元の 147 の図のうち 102 で軸と曲線がそのまま取れた。
 3. `table` に**データシートの表の最小・最大**を書く (`Limit`: `hfe`・`sat`・`vf`・`ir`・`cap`・`vz`・`clamp`・`vth`・`rds`・`vsd`・`vout`・`dropout`・`iq`)。`sim-core/tests_fitfam.rs` の `every_part_meets_its_table` が全部の部品をこれで測り、`every_part_solves_miswired` がピンを 1 本ずつ ±5 V・ほかを GND にして解けるかを見る。図が表の外なら `allow` と `because`。

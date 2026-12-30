@@ -16,7 +16,7 @@ use crate::learn::NOTE;
 use crate::schematic::SchEditor;
 use eframe::egui::{self, Color32, Pos2, Rect, Stroke, Vec2};
 use sch_core::breadboard::{auto_layout, board_nets, check, moved, unjoined, net_at, rotated, with_wire, without_wire, wire_end_moved, BoardNets, Hole, Layout, Look, Problem, Rail};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 mod live;
 mod flow_dots;
@@ -164,6 +164,8 @@ pub struct BreadboardView {
     temp_c: Option<f64>,
     /// The air's humidity the SHT31 modules measure (%RH, None = 50 %): kept when the run starts again.
     humidity: Option<f64>,
+    /// What the EEPROMs on the board hold, by refdes (like the real ones, through the supply being cut).
+    eeproms: BTreeMap<String, Vec<u8>>,
     /// Switches to move once the circuit starts running (`--proto-flip SW1,SW2`, for screenshots).
     pub flip_on_start: Vec<String>,
     /// The buzzers' tone through the speakers, and whether the learner turned it off.

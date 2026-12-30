@@ -1,0 +1,171 @@
+{
+  "name": "PIC16F1827-I/P",
+  "category": "マイコン",
+  "description": "18 ピンの 8 ビットマイコン PIC16F1827-I/P (Microchip、DIP-18)。プログラム 4096 語・RAM 384 バイト・EEPROM 256 バイト、内蔵 32 MHz、UART・I²C 2 組・10 ビットの ADC 12 本・PWM 4 本。昔の PIC16F84A・16F628A と電源と ICSP の足が同じ位置で、置き換えの定番。RA5 は入力だけ。電源 1.8〜5.5 V。モデルなし (プログラムの命令はシミュレーションできない)。書き込みは PICkit などで、ICSP の 5 本から",
+  "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/41391D.pdf",
+  "prefix": "U",
+  "value": "PIC16F1827-I/P",
+  "footprint_name": "DIP-18_W7.62",
+  "pins": [
+    {
+      "number": "17",
+      "name": "RA0/AN0",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "18",
+      "name": "RA1/AN1",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "1",
+      "name": "RA2/AN2",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "2",
+      "name": "RA3/AN3",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "3",
+      "name": "RA4/AN4",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "4",
+      "name": "RA5/MCLR/VPP",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "RA6/OSC2",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "16",
+      "name": "RA7/OSC1",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "6",
+      "name": "RB0/INT/CCP1",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "7",
+      "name": "RB1/AN11/SDA1/RX",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "8",
+      "name": "RB2/AN10/TX",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "9",
+      "name": "RB3/AN9",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "10",
+      "name": "RB4/AN8/SCL1",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "11",
+      "name": "RB5/AN7",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "12",
+      "name": "RB6/AN5/ICSPCLK",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "13",
+      "name": "RB7/AN6/ICSPDAT",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "14",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "5",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 18,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "programming": [
+    {
+      "name": "ICSP",
+      "pins": [
+        "RA5/MCLR/VPP",
+        "VDD",
+        "VSS",
+        "RB7/AN6/ICSPDAT",
+        "RB6/AN5/ICSPCLK"
+      ]
+    }
+  ],
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "14",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RMCLR",
+      "kind": "R",
+      "value": "10k",
+      "pin": "4",
+      "to": "14",
+      "note": "MCLR の引き上げ (RA5 を MCLR として使うとき)"
+    }
+  ],
+  "ratings": {
+    "v_max": 6.5,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "1.8〜5.5 V"
+      },
+      {
+        "name": "クロック",
+        "value": "32 MHz まで (内蔵)"
+      }
+    ]
+  }
+}

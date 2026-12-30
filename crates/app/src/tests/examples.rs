@@ -11,6 +11,20 @@ fn label(s: &mut sch_core::Schematic, idx: usize, pin: &str, text: &str) {
     s.labels.push(sch_core::Label { pos: end, text: text.into() });
 }
 
+/// The same for a pin of an IC taller than wide, whose corner pins `label` would lead up and down over the others: straight out of the side
+/// the pin is on.
+fn label_ic(s: &mut sch_core::Schematic, idx: usize, pin: &str, text: &str) {
+    let (_, pt) = s.components[idx].pins().into_iter().find(|(n, _)| n == pin).unwrap_or_else(|| panic!("pin {pin}"));
+    let c = s.components[idx].pos;
+    let half = s.components[idx].pins().iter().map(|(_, p)| (p.0 - c.0).abs()).max().unwrap_or(0);
+    if (pt.0 - c.0).abs() < half {
+        return label(s, idx, pin, text);
+    }
+    let end = (pt.0 + 3 * (pt.0 - c.0).signum(), pt.1);
+    s.wires.push(Wire { a: pt, b: end });
+    s.labels.push(sch_core::Label { pos: end, text: text.into() });
+}
+
 /// Generates docs/examples/rlc_board.pcbjson from the RLC example schematic:
 /// `cargo test -p app write_example_board -- --ignored`
 #[test]
@@ -5222,6 +5236,125 @@ void loop() {
   delay(wait);
 }
 ";
+
+/// The running light of the textbooks on a 9 V battery: an LMC555 (about 14 Hz) clocks a CD4017B, whose Q4 goes back to RESET, so that four
+/// LEDs light one after the other; and a TL494 whose two outputs work in turn at 5 kHz, their width set by the voltage on DTC.
+/// `cargo test -p app write_classic_ic_examples -- --ignored`
+#[test]
+#[ignore]
+fn write_classic_ic_examples() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let chip = |s: &mut sch_core::Schematic, name: &str, at: (i32, i32), pins: &[(&str, &str)]| {
+        let p = library_part(name);
+        let u = s.add_custom(p.symbol(), &p.default_value(), &p.footprint_name(), at, 0);
+        for (pin, net) in pins {
+            label_ic(s, u, pin, net);
+        }
+        // the pins left open on purpose
+        for (n, _) in s.components[u].pins() {
+            if !pins.iter().any(|(p, _)| *p == n) {
+                s.no_connects.push((s.components[u].refdes.clone(), n));
+            }
+        }
+    };
+    let two = |s: &mut sch_core::Schematic, kind: Kind, value: &str, at: (i32, i32), a: (&str, &str), b: (&str, &str)| {
+        let c = s.add(kind, at, 0);
+        if !value.is_empty() {
+            s.components[c].value = value.into();
+        }
+        label_pin(s, c, a.0, a.1);
+        label_pin(s, c, b.0, b.1);
+    };
+    let save = |s: &sch_core::Schematic, name: &str, stop: &str, step: &str| {
+        let mut v = serde_json::to_value(s).unwrap();
+        let settings = crate::schematic::SheetSettings { tran_stop: stop.into(), tran_step: step.into(), ..Default::default() };
+        crate::schematic::with_settings(&mut v, &settings);
+        std::fs::write(root.join(name), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+    };
+    let mut s = sch_core::Schematic::default();
+    two(&mut s, Kind::VSource, "9", (-45, 0), ("+", "9V"), ("-", "GND"));
+    chip(&mut s, "LMC555", (-10, 0), &[("8", "9V"), ("4", "9V"), ("1", "GND"), ("5", "CONT"), ("7", "DIS"), ("6", "CAP"), ("2", "CAP"), ("3", "CLK")]);
+    two(&mut s, Kind::Resistor, "10k", (-15, 25), ("1", "9V"), ("2", "DIS"));
+    two(&mut s, Kind::Resistor, "47k", (10, 25), ("1", "DIS"), ("2", "CAP"));
+    two(&mut s, Kind::Capacitor, "1u", (35, 25), ("1", "CAP"), ("2", "GND"));
+    two(&mut s, Kind::Capacitor, "10n", (-40, 25), ("1", "CONT"), ("2", "GND"));
+    chip(&mut s, "CD4017B", (30, 0), &[("16", "9V"), ("8", "GND"), ("14", "CLK"), ("13", "GND"), ("15", "Q4"), ("3", "Q0"), ("2", "Q1"), ("4", "Q2"), ("7", "Q3"), ("10", "Q4")]);
+    for k in 0..4 {
+        let y = -15 + 10 * k;
+        two(&mut s, Kind::Resistor, "1k", (65, y), ("1", &format!("Q{k}")), ("2", &format!("L{k}")));
+        two(&mut s, Kind::Led, "", (90, y), ("A", &format!("L{k}")), ("K", "GND"));
+    }
+    save(&s, "led_chaser_4017.schjson", "0.6", "0.5m");
+
+    let mut s = sch_core::Schematic::default();
+    two(&mut s, Kind::VSource, "PWL(0 0 50u 12)", (-50, 0), ("+", "12V"), ("-", "GND"));
+    two(&mut s, Kind::VSource, "PWL(0 0 0.5m 0 3m 2.8)", (-50, 25), ("+", "DTC"), ("-", "GND"));
+    chip(&mut s, "TL494", (0, 0), &[("12", "12V"), ("7", "GND"), ("1", "GND"), ("16", "GND"), ("2", "REF"), ("15", "REF"), ("14", "REF"), ("13", "REF"), ("4", "DTC"), ("5", "CT"), ("6", "RT"), ("8", "OUT1"), ("11", "OUT2"), ("9", "GND"), ("10", "GND")]);
+    two(&mut s, Kind::Resistor, "12k", (-25, 30), ("1", "RT"), ("2", "GND"));
+    two(&mut s, Kind::Capacitor, "10n", (0, 30), ("1", "CT"), ("2", "GND"));
+    two(&mut s, Kind::Resistor, "1k", (40, -5), ("1", "12V"), ("2", "OUT1"));
+    two(&mut s, Kind::Resistor, "1k", (40, 10), ("1", "12V"), ("2", "OUT2"));
+    save(&s, "tl494_pwm.schjson", "3m", "2u");
+}
+
+/// The sketch of the EEPROM sample: how often the chip was started, kept in a 24LC256 (avr-sim's tests/firmware/boot_count.ino).
+pub const BOOT_COUNT_SKETCH: &str = include_str!("../../../avr-sim/tests/firmware/boot_count.ino");
+
+/// The EEPROM sample: a bare ATmega328P-PU on 5 V with its crystal, and a 24LC256 on its I2C bus that keeps the count of the starts; the LED
+/// on D13 blinks that many times. The real instructions run. `cargo test -p app write_eeprom_boot_count_example -- --ignored`
+#[test]
+#[ignore]
+fn write_eeprom_boot_count_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let mut s = sch_core::Schematic::default();
+    let v1 = s.add(Kind::VSource, (-50, 0), 0);
+    s.components[v1].value = "5".into();
+    label_pin(&mut s, v1, "+", "5V");
+    label_pin(&mut s, v1, "-", "GND");
+    let chip = |s: &mut sch_core::Schematic, name: &str, at: (i32, i32), pins: &[(&str, &str)]| {
+        let p = library_part(name);
+        let u = s.add_custom(p.symbol(), &p.default_value(), &p.footprint_name(), at, 0);
+        for (pin, net) in pins {
+            label_ic(s, u, pin, net);
+        }
+        // the pins left open on purpose
+        for (n, _) in s.components[u].pins() {
+            if !pins.iter().any(|(p, _)| *p == n) {
+                s.no_connects.push((s.components[u].refdes.clone(), n));
+            }
+        }
+        s.components[u].refdes.clone()
+    };
+    let u1 = chip(&mut s, "ATMEGA328P-PU", (0, 0), &[("7", "5V"), ("20", "5V"), ("8", "GND"), ("22", "GND"), ("1", "RESET"), ("9", "X1"), ("10", "X2"), ("19", "OUT"), ("27", "SDA"), ("28", "SCL")]);
+    chip(&mut s, "24LC256-I/P", (55, -5), &[("8", "5V"), ("4", "GND"), ("1", "GND"), ("2", "GND"), ("3", "GND"), ("7", "GND"), ("5", "SDA"), ("6", "SCL")]);
+    let x = part_lib::crystal::bundled_parts().iter().find(|p| p.name.starts_with("HC49US-16")).unwrap();
+    let y = s.add_custom(x.symbol(), &x.default_value(), &x.footprint_name(), (-5, 65), 0);
+    label_pin(&mut s, y, "1", "X1");
+    label_pin(&mut s, y, "2", "X2");
+    for (value, at, a, b) in [("10k", (-50, 30), "5V", "RESET"), ("4.7k", (55, 20), "5V", "SDA"), ("4.7k", (55, 30), "5V", "SCL"), ("330", (55, 40), "OUT", "LEDA")] {
+        let r = s.add(Kind::Resistor, at, 0);
+        s.components[r].value = value.into();
+        label_pin(&mut s, r, "1", a);
+        label_pin(&mut s, r, "2", b);
+    }
+    let d = s.add(Kind::Led, (80, 40), 0);
+    label_pin(&mut s, d, "A", "LEDA");
+    label_pin(&mut s, d, "K", "GND");
+    for (value, at, a) in [("100n", (-50, 45), "5V"), ("22p", (-20, 45), "X1"), ("22p", (10, 45), "X2")] {
+        let c = s.add(Kind::Capacitor, at, 0);
+        s.components[c].value = value.into();
+        label_pin(&mut s, c, "1", a);
+        label_pin(&mut s, c, "2", "GND");
+    }
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings {
+        sketches: [(u1.clone(), BOOT_COUNT_SKETCH.to_string())].into_iter().collect(),
+        sketch_real: [u1].into_iter().collect(),
+        ..Default::default()
+    };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("eeprom_boot_count.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
 
 /// The ATtiny85 sample (W5 ③): an ATtiny85 (DIP-8) on a 5 V bench supply, an LED on PB1 (330 ohm) blinking at the pace a
 /// potentiometer on A1 (PB2) sets. `cargo test -p app write_attiny85_example -- --ignored`

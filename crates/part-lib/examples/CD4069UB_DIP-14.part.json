@@ -1,0 +1,197 @@
+{
+  "name": "CD4069UB",
+  "category": "ロジックIC",
+  "description": "インバータ (NOT) が 6 個 (DIP-14、4000 シリーズ)。入力と逆を出す。発振回路や、信号の向きをそろえるのに。4000 シリーズは 3〜18 V で動くので、9 V の電池や 12 V のままで使える。そのかわり 74HC より遅く、出力が弱い (5 V で 1 mA ほど)。ピンの並びは 74HC04 と同じ。データシート (TI) の表から作った動作モデル (遅延 55 ns、5 V)",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd4069ub.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-14_W7.62",
+  "glyph": "gate_not",
+  "swap": {
+    "gates": [
+      [
+        "1",
+        "2"
+      ],
+      [
+        "3",
+        "4"
+      ],
+      [
+        "5",
+        "6"
+      ],
+      [
+        "9",
+        "8"
+      ],
+      [
+        "11",
+        "10"
+      ],
+      [
+        "13",
+        "12"
+      ]
+    ]
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "1A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "1Y",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "2A",
+      "side": "left",
+      "unit": 1,
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "2Y",
+      "side": "right",
+      "unit": 1,
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "3A",
+      "side": "left",
+      "unit": 2,
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "3Y",
+      "side": "right",
+      "unit": 2,
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "4Y",
+      "side": "right",
+      "unit": 3,
+      "kind": "output"
+    },
+    {
+      "number": "9",
+      "name": "4A",
+      "side": "left",
+      "unit": 3,
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "5Y",
+      "side": "right",
+      "unit": 4,
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "5A",
+      "side": "left",
+      "unit": 4,
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "6Y",
+      "side": "right",
+      "unit": 5,
+      "kind": "output"
+    },
+    {
+      "number": "13",
+      "name": "6A",
+      "side": "left",
+      "unit": 5,
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 14,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 20.0,
+    "t_max": 125.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "3〜18 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±1 mA (代表)",
+        "condition": "5 V、出力が 0.4 V 下がる・上がるところ"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±2.6 mA (代表)",
+        "condition": "10 V、0.5 V"
+      }
+    ],
+    "theta_ja": 57.9
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "CD4069UB",
+    "text": "* CD4069UB: six inverter cells. Delay 55 ns (SCHS054E, 5 V, 50 pF, 25 C typical)\n.subckt CD4069UB a1 y1 a2 y2 a3 y3 gnd y4 a4 y5 a5 y6 a6 vcc\nY1 inv y1 0 gnd vcc 400 0.5 0 0 0 td=55n a1\nY2 inv y2 0 gnd vcc 400 0.5 0 0 0 td=55n a2\nY3 inv y3 0 gnd vcc 400 0.5 0 0 0 td=55n a3\nY4 inv y4 0 gnd vcc 400 0.5 0 0 0 td=55n a4\nY5 inv y5 0 gnd vcc 400 0.5 0 0 0 td=55n a5\nY6 inv y6 0 gnd vcc 400 0.5 0 0 0 td=55n a6\n.ends CD4069UB",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分 (表は 30〜70 %)、出力は電源の 2 つのピンの間を振れます。",
+      "出力は 400 Ω を通してつながります (表の 5 V の代表値 1 mA で 0.4 V)。電源が高いほど強くなり、10 V では約 190 Ω ですが、ここでは一定です。5 V では LED を直接光らせるには弱すぎます。",
+      "遅れは 5 V・50 pF の代表値 55 ns で一定です (10 V で 30 ns)。",
+      "実物はバッファの無い (UB) 型で、入力と出力を抵抗でつなぐとゆるやかな増幅器としても働きます。このモデルは High か Low だけなので、増幅器としての使い方と、水晶の発振回路の始まりは試せません。",
+      "扱わないもの: 入力容量、電源電流 (代表 0.02〜0.04 µA)。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD4069UB データシート (SCHS054E、2019-01)"
+    }
+  }
+}

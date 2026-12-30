@@ -1,0 +1,172 @@
+{
+  "name": "CD4017B",
+  "category": "ロジックIC",
+  "description": "10 進カウンタ (DIP-16、4000 シリーズ)。CLK の立ち上がりごとに、Q0〜Q9 のうち 1 本だけが順に High になる。555 と組んで LED を順に光らせる回路の定番。RESET を High にすると Q0 に戻る。途中の出力を RESET へつなぐと、2〜9 で折り返す。INH を High にすると止まる (使わないときは GND へ)。4000 シリーズは 3〜18 V で動くので、9 V の電池や 12 V のままで使える。そのかわり 74HC より遅く、出力が弱い (5 V で 1 mA ほど)。ピンの並びは 74HC4017 と同じ。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd4017b.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "glyph": "counter",
+  "pins": [
+    {
+      "number": "1",
+      "name": "Q5",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "2",
+      "name": "Q1",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "Q0",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "4",
+      "name": "Q2",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "Q6",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "Q7",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "Q3",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "Q8",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "Q4",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "Q9",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "12",
+      "name": "CO",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "13",
+      "name": "INH",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "CLK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "RESET",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "16",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 20.0,
+    "t_max": 125.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "3〜18 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±1 mA (代表)",
+        "condition": "5 V、出力が 0.4 V 下がる・上がるところ"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±2.6 mA (代表)",
+        "condition": "10 V、0.5 V"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "CD4017B",
+    "text": "* CD4017B: a five-stage Johnson counter and ten decoding gates; the clock goes through a Schmitt trigger. Clock to a decoded output\n* 325 ns, to the carry 300 ns; the clock at least 200 ns high and low (SCHS027C, 5 V, 25 C)\n.subckt CD4017B q5 q1 q0 q2 q6 q7 q3 gnd q8 q4 q9 co inh clk mr vcc\nYsc schmitt sc 0 gnd vcc 400 0.5 0.1 0 0 clk\nYni inv ninh 0 gnd vcc 400 0.5 0 0 0 inh\nYck and ck 0 gnd vcc 400 0.5 0 0 0 sc ninh\nYF1 dff j1 jb1 gnd vcc 400 0.5 0 0 0 td=245n tw=200n jb5 ck 0 mr\nYF2 dff j2 jb2 gnd vcc 400 0.5 0 0 0 td=245n tw=200n j1 ck 0 mr\nYF3 dff j3 jb3 gnd vcc 400 0.5 0 0 0 td=245n tw=200n j2 ck 0 mr\nYF4 dff j4 jb4 gnd vcc 400 0.5 0 0 0 td=245n tw=200n j3 ck 0 mr\nYF5 dff j5 jb5 gnd vcc 400 0.5 0 0 0 td=245n tw=200n j4 ck 0 mr\nYQ0 nor q0 0 gnd vcc 400 0.5 0 0 0 td=80n j1 j5\nYQ1 and q1 0 gnd vcc 400 0.5 0 0 0 td=80n j1 jb2\nYQ2 and q2 0 gnd vcc 400 0.5 0 0 0 td=80n j2 jb3\nYQ3 and q3 0 gnd vcc 400 0.5 0 0 0 td=80n j3 jb4\nYQ4 and q4 0 gnd vcc 400 0.5 0 0 0 td=80n j4 jb5\nYQ5 and q5 0 gnd vcc 400 0.5 0 0 0 td=80n j5 j1\nYQ6 and q6 0 gnd vcc 400 0.5 0 0 0 td=80n jb1 j2\nYQ7 and q7 0 gnd vcc 400 0.5 0 0 0 td=80n jb2 j3\nYQ8 and q8 0 gnd vcc 400 0.5 0 0 0 td=80n jb3 j4\nYQ9 and q9 0 gnd vcc 400 0.5 0 0 0 td=80n jb4 j5\nYCO buf co 0 gnd vcc 400 0.5 0 0 0 td=55n jb5\n.ends CD4017B",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分 (表は 30〜70 %)、出力は電源の 2 つのピンの間を振れます。",
+      "出力は 400 Ω を通してつながります (表の 5 V の代表値 1 mA で 0.4 V)。電源が高いほど強くなり、10 V では約 190 Ω ですが、ここでは一定です。5 V では LED を直接光らせるには弱すぎます。",
+      "遅れは 5 V の代表値 (CLK → Q 325 ns、CO 300 ns) で一定です (10 V で 135 ns・125 ns)。CLK の幅が 200 ns (5 V の推奨の最小) より短いと警告します。5 V では 2.5 MHz まで。",
+      "電源を入れたときのカウントは、実物では決まっていません (モデルは Q0 から)。決めたいときは、コンデンサと抵抗で RESET を一瞬 High にします。",
+      "扱わないもの: 入力容量、電源電流 (代表 0.02〜0.04 µA)。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD4017B データシート (SCHS027C、2004-02)"
+    }
+  }
+}

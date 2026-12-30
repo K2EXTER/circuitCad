@@ -1,0 +1,266 @@
+{
+  "name": "AT28C256-15PU",
+  "category": "メモリ・時計",
+  "description": "32 K × 8 ビットの EEPROM (28C256、DIP-28 の幅 15.24 mm)。電源を切っても中身が残り、5 V だけで書き換えられる。自作の CPU のプログラムの置き場所や、変換の表に使う。足の並びは SRAM の 62256 と同じ。読むときは CE と OE を Low・WE を High。書くときは CE と WE を Low にし、書いたあと 10 ms ほど待つ。普通は書き込み器 (TL866 など) で書いてから差す。電源 5 V ±10 %。シミュレーションで本当に読み書きできる。データシート (Microchip) の表から作った動作モデル",
+  "datasheet": "https://ww1.microchip.com/downloads/aemDocuments/documents/MPD/ProductDocuments/DataSheets/AT28C256-Industrial-Grade-256-Kbit-Paged-Parallel-EEPROM-Data-Sheet-DS20006386.pdf",
+  "prefix": "U",
+  "value": "AT28C256-15PU",
+  "footprint_name": "DIP-28_W15.24",
+  "pins": [
+    {
+      "number": "10",
+      "name": "A0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "A1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "A2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "A3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "A4",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "A5",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "A6",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "A7",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "25",
+      "name": "A8",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "24",
+      "name": "A9",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "21",
+      "name": "A10",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "23",
+      "name": "A11",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "A12",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "26",
+      "name": "A13",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "1",
+      "name": "A14",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "D0",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "12",
+      "name": "D1",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "13",
+      "name": "D2",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "15",
+      "name": "D3",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "16",
+      "name": "D4",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "17",
+      "name": "D5",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "18",
+      "name": "D6",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "19",
+      "name": "D7",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "20",
+      "name": "CE",
+      "side": "right",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "22",
+      "name": "OE",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "27",
+      "name": "WE",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "28",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "14",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 28,
+    "pitch": 2.54,
+    "row_spacing": 15.24,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "28",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "AT28C256",
+    "text": "* AT28C256-15: a 32 K x 8 parallel EEPROM. 150 ns from the address, 70 ns from OE, 50 ns to let go (DS20006386B, the table's largest);\n* the write pulse at least 100 ns, the data 50 ns before its end. Erased (all ones) at the start\n.subckt AT28C256 a14 a12 a7 a6 a5 a4 a3 a2 a1 a0 d0 d1 d2 gnd d3 d4 d5 d6 d7 ceb a10 oeb a11 a9 a8 a13 web vcc\n* the write: CE and WE low. The read: CE and OE low and WE high\nYwr nor wr 0 gnd vcc 60 0.3 0 0 0 ceb web\nYrdn inv nwe 0 gnd vcc 60 0.3 0 0 0 web\nYrd nor rd 0 gnd vcc 60 0.3 0 0 0 ceb oeb nwe\n* 15 address lines, 8 bits: what a word holds at the start may be written as table=<hex>,<hex>,... from the address 0 on\nYmem ram 0 0 gnd vcc 60 0.3 0 0 0 td=150n ten=70n tdis=50n tsu=50n tw=100n oe=rd we=wr fill=1 outs=d0,d1,d2,d3,d4,d5,d6,d7 dins=d0,d1,d2,d3,d4,d5,d6,d7 a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14\n.ends AT28C256",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28"
+    ],
+    "limits": [
+      "データシートの表から作った動作モデルです。アドレスから 150 ns・OE から 70 ns で出て、50 ns で放します (表の最大値)。書き込みの幅が 100 ns より短い・データが 50 ns 前に届いていないと警告します。",
+      "入力の High と Low は電源の 30 % (5 V で 1.5 V) で分けます。データの足は、読むときだけ出力になります。",
+      "中身は消した状態 (全部 FF) から始まります。プログラムや表を入れるには、モデルの文の Ymem の行に table=<16 進数>,<16 進数>,… を足します (アドレス 0 から順に 1 バイトずつ)。シミュレーションで書いた中身は、計算が終わると元に戻ります。",
+      "書いたあとの待ち時間 (最大 10 ms。その間に読むと、書いた値の逆の D7 が出る) は入っていません: モデルではすぐ読めますが、実物では待つか D7 を見て確かめてください。64 バイトまとめての書き込みと、書き込み保護の手順も扱いません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Microchip AT28C256 データシート (DS20006386B、2022-09)"
+    }
+  },
+  "ratings": {
+    "v_max": 6.25,
+    "t_max": 85.0,
+    "rows": [
+      {
+        "name": "電源 VCC",
+        "value": "4.5〜5.5 V"
+      },
+      {
+        "name": "読み出しの時間",
+        "value": "150 ns (最大)"
+      },
+      {
+        "name": "書き込みの時間",
+        "value": "10 ms (最大)"
+      },
+      {
+        "name": "書き換えの回数",
+        "value": "1 万回"
+      }
+    ]
+  }
+}

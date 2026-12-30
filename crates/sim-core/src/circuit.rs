@@ -266,6 +266,10 @@ pub enum CellKind {
     Srlatch,
     /// One output bit of a look-up table: the inputs are the address (the first is the lowest bit), `table[address]` is the output.
     Lut,
+    /// One bit of every word of a memory that can be written (an SRAM): the inputs are the address (the first is the lowest bit), then
+    /// the data and the write enable (high: the addressed bit takes the data, for as long as it is high). `table` is what it holds
+    /// at the start of a run.
+    Ram,
     Schmitt,
 }
 

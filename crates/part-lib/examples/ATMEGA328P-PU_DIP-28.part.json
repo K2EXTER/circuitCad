@@ -1,0 +1,313 @@
+{
+  "name": "ATMEGA328P-PU",
+  "category": "マイコン",
+  "description": "ATmega328P-PU (8 ビット AVR、DIP-28 の幅 7.62 mm、32 KB のフラッシュ)。Arduino UNO に載っているマイコンそのもので、ブレッドボードに直接差して使える。試作のタブでスケッチを書くと、回路と一緒に動く。ピンの名前は Arduino の番号 (D13 など) とマイコンの足の名前 (PB5 など)。「本物の命令で動かす」なら Arduino UNO としてコンパイルした命令で動く。VCC (7 番) と AVCC (20 番) に 5 V、GND (8・22 番) を両方つなぐ。実物を UNO と同じに動かすには、9・10 番に 16 MHz の水晶と 22 pF 2 個、RESET に 10 kΩ の引き上げ、UNO のブートローダの書き込みが要る",
+  "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf",
+  "prefix": "U",
+  "value": "ATMEGA328P-PU",
+  "footprint_name": "DIP-28_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "RESET/PC6",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "XTAL1/PB6",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "10",
+      "name": "XTAL2/PB7",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "D0/PD0/RXD",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "3",
+      "name": "D1/PD1/TXD",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "4",
+      "name": "D2/PD2/INT0",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "5",
+      "name": "D3/PD3/INT1",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "6",
+      "name": "D4/PD4/T0",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "11",
+      "name": "D5/PD5/OC0B",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "12",
+      "name": "D6/PD6/OC0A",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "13",
+      "name": "D7/PD7",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "14",
+      "name": "D8/PB0",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "15",
+      "name": "D9/PB1/OC1A",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "16",
+      "name": "D10/PB2/SS",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "17",
+      "name": "D11/PB3/MOSI",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "18",
+      "name": "D12/PB4/MISO",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "19",
+      "name": "D13/PB5/SCK",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "23",
+      "name": "A0/PC0",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "24",
+      "name": "A1/PC1",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "25",
+      "name": "A2/PC2",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "26",
+      "name": "A3/PC3",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "27",
+      "name": "A4/PC4/SDA",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "28",
+      "name": "A5/PC5/SCL",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "7",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "20",
+      "name": "AVCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "21",
+      "name": "AREF",
+      "side": "top",
+      "kind": "passive"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "22",
+      "name": "GND2",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 28,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "programming": [
+    {
+      "name": "ISP (SPI)",
+      "pins": [
+        "RESET/PC6",
+        "D11/PB3/MOSI",
+        "D12/PB4/MISO",
+        "D13/PB5/SCK",
+        "VCC",
+        "GND"
+      ]
+    },
+    {
+      "name": "UART ブートローダ",
+      "pins": [
+        "D0/PD0/RXD",
+        "D1/PD1/TXD",
+        "VCC",
+        "GND"
+      ]
+    }
+  ],
+  "companions": [
+    {
+      "name": "RRST",
+      "kind": "R",
+      "value": "10k",
+      "pin": "1",
+      "to": "7",
+      "note": "RESET の引き上げ"
+    },
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "7",
+      "to": "GND",
+      "note": "VCC のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "CAVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "20",
+      "to": "GND",
+      "note": "AVCC のバイパス"
+    },
+    {
+      "name": "CAREF",
+      "kind": "C",
+      "value": "100n",
+      "pin": "21",
+      "to": "GND",
+      "note": "AREF のコンデンサ (外から電圧をかけないとき)"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "ATMEGA328P",
+    "text": ".subckt ATMEGA328P reset d0 d1 d2 d3 d4 vcc gnd xtal1 xtal2 d5 d6 d7 d8 d9 d10 d11 d12 d13 avcc aref gnd2 a0 a1 a2 a3 a4 a5\n* ATmega328P for the sketch beside the circuit, as the ATtiny85's model: each of D0..D13 and A0..A5 is a source behind a resistor. The sketch\n* (or the real chip, avr-sim) sets the source VpDn (0 to 5 V: TranRun::set_source) and RpDn (an output 25 ohm, an input 1 Gohm, the pull-up\n* 35 kohm); the pin follows its share of VCC, so a chip without its supply drives nothing. About 10 mA at 16 MHz and 5 V.\nVpD0 cd0 gnd DC 0\nBpD0 sd0 gnd V=V(cd0,gnd)*max(V(vcc,gnd),0)/5\nRpD0 sd0 d0 1G\nVpD1 cd1 gnd DC 0\nBpD1 sd1 gnd V=V(cd1,gnd)*max(V(vcc,gnd),0)/5\nRpD1 sd1 d1 1G\nVpD2 cd2 gnd DC 0\nBpD2 sd2 gnd V=V(cd2,gnd)*max(V(vcc,gnd),0)/5\nRpD2 sd2 d2 1G\nVpD3 cd3 gnd DC 0\nBpD3 sd3 gnd V=V(cd3,gnd)*max(V(vcc,gnd),0)/5\nRpD3 sd3 d3 1G\nVpD4 cd4 gnd DC 0\nBpD4 sd4 gnd V=V(cd4,gnd)*max(V(vcc,gnd),0)/5\nRpD4 sd4 d4 1G\nVpD5 cd5 gnd DC 0\nBpD5 sd5 gnd V=V(cd5,gnd)*max(V(vcc,gnd),0)/5\nRpD5 sd5 d5 1G\nVpD6 cd6 gnd DC 0\nBpD6 sd6 gnd V=V(cd6,gnd)*max(V(vcc,gnd),0)/5\nRpD6 sd6 d6 1G\nVpD7 cd7 gnd DC 0\nBpD7 sd7 gnd V=V(cd7,gnd)*max(V(vcc,gnd),0)/5\nRpD7 sd7 d7 1G\nVpD8 cd8 gnd DC 0\nBpD8 sd8 gnd V=V(cd8,gnd)*max(V(vcc,gnd),0)/5\nRpD8 sd8 d8 1G\nVpD9 cd9 gnd DC 0\nBpD9 sd9 gnd V=V(cd9,gnd)*max(V(vcc,gnd),0)/5\nRpD9 sd9 d9 1G\nVpD10 cd10 gnd DC 0\nBpD10 sd10 gnd V=V(cd10,gnd)*max(V(vcc,gnd),0)/5\nRpD10 sd10 d10 1G\nVpD11 cd11 gnd DC 0\nBpD11 sd11 gnd V=V(cd11,gnd)*max(V(vcc,gnd),0)/5\nRpD11 sd11 d11 1G\nVpD12 cd12 gnd DC 0\nBpD12 sd12 gnd V=V(cd12,gnd)*max(V(vcc,gnd),0)/5\nRpD12 sd12 d12 1G\nVpD13 cd13 gnd DC 0\nBpD13 sd13 gnd V=V(cd13,gnd)*max(V(vcc,gnd),0)/5\nRpD13 sd13 d13 1G\nVpA0 ca0 gnd DC 0\nBpA0 sa0 gnd V=V(ca0,gnd)*max(V(vcc,gnd),0)/5\nRpA0 sa0 a0 1G\nVpA1 ca1 gnd DC 0\nBpA1 sa1 gnd V=V(ca1,gnd)*max(V(vcc,gnd),0)/5\nRpA1 sa1 a1 1G\nVpA2 ca2 gnd DC 0\nBpA2 sa2 gnd V=V(ca2,gnd)*max(V(vcc,gnd),0)/5\nRpA2 sa2 a2 1G\nVpA3 ca3 gnd DC 0\nBpA3 sa3 gnd V=V(ca3,gnd)*max(V(vcc,gnd),0)/5\nRpA3 sa3 a3 1G\nVpA4 ca4 gnd DC 0\nBpA4 sa4 gnd V=V(ca4,gnd)*max(V(vcc,gnd),0)/5\nRpA4 sa4 a4 1G\nVpA5 ca5 gnd DC 0\nBpA5 sa5 gnd V=V(ca5,gnd)*max(V(vcc,gnd),0)/5\nRpA5 sa5 a5 1G\nRq vcc gnd 500\nRgnd gnd gnd2 0.01\nRav avcc gnd 25k\nRar aref gnd 32k\nRrst reset vcc 40k\nRx1 xtal1 gnd 100Meg\nRx2 xtal2 gnd 100Meg\n.ends ATMEGA328P",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28"
+    ],
+    "limits": [
+      "ピンの出力は VCC × (0 か 1) の 25 Ω、入力は 1 GΩ、INPUT_PULLUP は 35 kΩ。入力の High / Low は 2.5 V で分け、analogRead は 5 V を基準にします (VCC が 5 V のときの値)。AREF の電圧は見ません。",
+      "水晶が無くても、RESET を Low にしても、16 MHz で動き続けます。実物は水晶 (または内蔵の 8 MHz の設定) と RESET の引き上げが要ります。",
+      "AVCC をつながなくても analogRead は動きますが、実物では必ず VCC へつなぎます。",
+      "circuitCad の読み方のとき: 命令にかかる時間・割り込み・タイマー・ライブラリは扱いません。「本物の命令で動かす」ならこれらも動きます。ピンの電流の上限 (40 mA) の点検は扱いません。",
+      "電源を切ってまた入れても、プログラムは最初からやり直しません (止まっていた所から続きます)。"
+    ],
+    "origin": {
+      "kind": "generic",
+      "source": "ピンごとの電源と抵抗だけの形。命令は avr-sim (simavr の ATmega328P) が動かす"
+    }
+  },
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源",
+        "value": "1.8〜5.5 V",
+        "condition": "16 MHz なら約 3.8 V 以上"
+      },
+      {
+        "name": "ピンの電流",
+        "value": "40 mA (絶対最大)"
+      },
+      {
+        "name": "クロック",
+        "value": "20 MHz まで",
+        "condition": "4.5 V 以上"
+      },
+      {
+        "name": "メモリ",
+        "value": "フラッシュ 32 KB・RAM 2 KB・EEPROM 1 KB"
+      }
+    ]
+  }
+}

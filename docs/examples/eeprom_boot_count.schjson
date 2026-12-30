@@ -1,0 +1,1382 @@
+{
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -50,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "5"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "R",
+            "name": "RRST",
+            "note": "RESET の引き上げ",
+            "pin": "1",
+            "to": "7",
+            "value": "10k"
+          },
+          {
+            "kind": "C",
+            "name": "CVCC",
+            "note": "VCC のバイパス。IC のすぐそばに",
+            "pin": "7",
+            "to": "GND",
+            "value": "100n"
+          },
+          {
+            "kind": "C",
+            "name": "CAVCC",
+            "note": "AVCC のバイパス",
+            "pin": "20",
+            "to": "GND",
+            "value": "100n"
+          },
+          {
+            "kind": "C",
+            "name": "CAREF",
+            "note": "AREF のコンデンサ (外から電圧をかけないとき)",
+            "pin": "21",
+            "to": "GND",
+            "value": "100n"
+          }
+        ],
+        "name": "ATMEGA328P-PU",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "RESET/PC6",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "XTAL1/PB6",
+            "number": "9",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "XTAL2/PB7",
+            "number": "10",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D0/PD0/RXD",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D1/PD1/TXD",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D2/PD2/INT0",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D3/PD3/INT1",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D4/PD4/T0",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D5/PD5/OC0B",
+            "number": "11",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D6/PD6/OC0A",
+            "number": "12",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D7/PD7",
+            "number": "13",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D8/PB0",
+            "number": "14",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D9/PB1/OC1A",
+            "number": "15",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D10/PB2/SS",
+            "number": "16",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D11/PB3/MOSI",
+            "number": "17",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D12/PB4/MISO",
+            "number": "18",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "D13/PB5/SCK",
+            "number": "19",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A0/PC0",
+            "number": "23",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A1/PC1",
+            "number": "24",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A2/PC2",
+            "number": "25",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A3/PC3",
+            "number": "26",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A4/PC4/SDA",
+            "number": "27",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A5/PC5/SCL",
+            "number": "28",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VCC",
+            "number": "7",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "AVCC",
+            "number": "20",
+            "side": "top"
+          },
+          {
+            "kind": "passive",
+            "name": "AREF",
+            "number": "21",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "8",
+            "side": "bottom"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND2",
+            "number": "22",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "programming": [
+          {
+            "name": "ISP (SPI)",
+            "pins": [
+              "RESET/PC6",
+              "D11/PB3/MOSI",
+              "D12/PB4/MISO",
+              "D13/PB5/SCK",
+              "VCC",
+              "GND"
+            ]
+          },
+          {
+            "name": "UART ブートローダ",
+            "pins": [
+              "D0/PD0/RXD",
+              "D1/PD1/TXD",
+              "VCC",
+              "GND"
+            ]
+          }
+        ],
+        "ratings": {
+          "rows": [
+            {
+              "condition": "16 MHz なら約 3.8 V 以上",
+              "name": "電源",
+              "value": "1.8〜5.5 V"
+            },
+            {
+              "name": "ピンの電流",
+              "value": "40 mA (絶対最大)"
+            },
+            {
+              "condition": "4.5 V 以上",
+              "name": "クロック",
+              "value": "20 MHz まで"
+            },
+            {
+              "name": "メモリ",
+              "value": "フラッシュ 32 KB・RAM 2 KB・EEPROM 1 KB"
+            }
+          ],
+          "v_max": 5.5
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "ピンの出力は VCC × (0 か 1) の 25 Ω、入力は 1 GΩ、INPUT_PULLUP は 35 kΩ。入力の High / Low は 2.5 V で分け、analogRead は 5 V を基準にします (VCC が 5 V のときの値)。AREF の電圧は見ません。",
+            "水晶が無くても、RESET を Low にしても、16 MHz で動き続けます。実物は水晶 (または内蔵の 8 MHz の設定) と RESET の引き上げが要ります。",
+            "AVCC をつながなくても analogRead は動きますが、実物では必ず VCC へつなぎます。",
+            "circuitCad の読み方のとき: 命令にかかる時間・割り込み・タイマー・ライブラリは扱いません。「本物の命令で動かす」ならこれらも動きます。ピンの電流の上限 (40 mA) の点検は扱いません。",
+            "電源を切ってまた入れても、プログラムは最初からやり直しません (止まっていた所から続きます)。"
+          ],
+          "name": "ATMEGA328P",
+          "origin": {
+            "kind": "generic",
+            "source": "ピンごとの電源と抵抗だけの形。命令は avr-sim (simavr の ATmega328P) が動かす"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28"
+          ],
+          "text": ".subckt ATMEGA328P reset d0 d1 d2 d3 d4 vcc gnd xtal1 xtal2 d5 d6 d7 d8 d9 d10 d11 d12 d13 avcc aref gnd2 a0 a1 a2 a3 a4 a5\n* ATmega328P for the sketch beside the circuit, as the ATtiny85's model: each of D0..D13 and A0..A5 is a source behind a resistor. The sketch\n* (or the real chip, avr-sim) sets the source VpDn (0 to 5 V: TranRun::set_source) and RpDn (an output 25 ohm, an input 1 Gohm, the pull-up\n* 35 kohm); the pin follows its share of VCC, so a chip without its supply drives nothing. About 10 mA at 16 MHz and 5 V.\nVpD0 cd0 gnd DC 0\nBpD0 sd0 gnd V=V(cd0,gnd)*max(V(vcc,gnd),0)/5\nRpD0 sd0 d0 1G\nVpD1 cd1 gnd DC 0\nBpD1 sd1 gnd V=V(cd1,gnd)*max(V(vcc,gnd),0)/5\nRpD1 sd1 d1 1G\nVpD2 cd2 gnd DC 0\nBpD2 sd2 gnd V=V(cd2,gnd)*max(V(vcc,gnd),0)/5\nRpD2 sd2 d2 1G\nVpD3 cd3 gnd DC 0\nBpD3 sd3 gnd V=V(cd3,gnd)*max(V(vcc,gnd),0)/5\nRpD3 sd3 d3 1G\nVpD4 cd4 gnd DC 0\nBpD4 sd4 gnd V=V(cd4,gnd)*max(V(vcc,gnd),0)/5\nRpD4 sd4 d4 1G\nVpD5 cd5 gnd DC 0\nBpD5 sd5 gnd V=V(cd5,gnd)*max(V(vcc,gnd),0)/5\nRpD5 sd5 d5 1G\nVpD6 cd6 gnd DC 0\nBpD6 sd6 gnd V=V(cd6,gnd)*max(V(vcc,gnd),0)/5\nRpD6 sd6 d6 1G\nVpD7 cd7 gnd DC 0\nBpD7 sd7 gnd V=V(cd7,gnd)*max(V(vcc,gnd),0)/5\nRpD7 sd7 d7 1G\nVpD8 cd8 gnd DC 0\nBpD8 sd8 gnd V=V(cd8,gnd)*max(V(vcc,gnd),0)/5\nRpD8 sd8 d8 1G\nVpD9 cd9 gnd DC 0\nBpD9 sd9 gnd V=V(cd9,gnd)*max(V(vcc,gnd),0)/5\nRpD9 sd9 d9 1G\nVpD10 cd10 gnd DC 0\nBpD10 sd10 gnd V=V(cd10,gnd)*max(V(vcc,gnd),0)/5\nRpD10 sd10 d10 1G\nVpD11 cd11 gnd DC 0\nBpD11 sd11 gnd V=V(cd11,gnd)*max(V(vcc,gnd),0)/5\nRpD11 sd11 d11 1G\nVpD12 cd12 gnd DC 0\nBpD12 sd12 gnd V=V(cd12,gnd)*max(V(vcc,gnd),0)/5\nRpD12 sd12 d12 1G\nVpD13 cd13 gnd DC 0\nBpD13 sd13 gnd V=V(cd13,gnd)*max(V(vcc,gnd),0)/5\nRpD13 sd13 d13 1G\nVpA0 ca0 gnd DC 0\nBpA0 sa0 gnd V=V(ca0,gnd)*max(V(vcc,gnd),0)/5\nRpA0 sa0 a0 1G\nVpA1 ca1 gnd DC 0\nBpA1 sa1 gnd V=V(ca1,gnd)*max(V(vcc,gnd),0)/5\nRpA1 sa1 a1 1G\nVpA2 ca2 gnd DC 0\nBpA2 sa2 gnd V=V(ca2,gnd)*max(V(vcc,gnd),0)/5\nRpA2 sa2 a2 1G\nVpA3 ca3 gnd DC 0\nBpA3 sa3 gnd V=V(ca3,gnd)*max(V(vcc,gnd),0)/5\nRpA3 sa3 a3 1G\nVpA4 ca4 gnd DC 0\nBpA4 sa4 gnd V=V(ca4,gnd)*max(V(vcc,gnd),0)/5\nRpA4 sa4 a4 1G\nVpA5 ca5 gnd DC 0\nBpA5 sa5 gnd V=V(ca5,gnd)*max(V(vcc,gnd),0)/5\nRpA5 sa5 a5 1G\nRq vcc gnd 500\nRgnd gnd gnd2 0.01\nRav avcc gnd 25k\nRar aref gnd 32k\nRrst reset vcc 40k\nRx1 xtal1 gnd 100Meg\nRx2 xtal2 gnd 100Meg\n.ends ATMEGA328P"
+        }
+      },
+      "footprint": "DIP-28_W7.62",
+      "kind": "Custom",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "ATMEGA328P-PU"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CVCC",
+            "note": "電源のバイパス。IC のすぐそばに",
+            "pin": "8",
+            "to": "GND",
+            "value": "100n"
+          },
+          {
+            "kind": "R",
+            "name": "RSCL",
+            "note": "I²C の引き上げ (バスに 1 組だけ)",
+            "pin": "6",
+            "to": "8",
+            "value": "4.7k"
+          },
+          {
+            "kind": "R",
+            "name": "RSDA",
+            "note": "I²C の引き上げ (バスに 1 組だけ)",
+            "pin": "5",
+            "to": "8",
+            "value": "4.7k"
+          }
+        ],
+        "name": "24LC256-I/P",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "SCL",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "SDA",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "gap": 1,
+            "kind": "input",
+            "name": "WP",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "A0",
+            "number": "1",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "A1",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "A2",
+            "number": "3",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VCC",
+            "number": "8",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "VSS",
+            "number": "4",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "rows": [
+            {
+              "name": "電源 VCC",
+              "value": "2.5〜5.5 V"
+            },
+            {
+              "name": "I²C の速さ",
+              "value": "400 kHz まで"
+            },
+            {
+              "name": "容量",
+              "value": "32768 × 8 ビット (ページ 64 バイト)"
+            },
+            {
+              "name": "書き込みの時間",
+              "value": "5 ms (最大)"
+            },
+            {
+              "name": "書き換えの回数",
+              "value": "100 万回"
+            },
+            {
+              "name": "使える温度",
+              "value": "−40〜+85 °C"
+            }
+          ],
+          "v_max": 6.5
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "読み書きは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire) が、I²C で行います。circuitCad の読み方のスケッチ (Wire が無い) からは読み書きできません。",
+            "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。書いたあとの 5 ms は、実物と同じで応答しません。WP が High なら書き込みを無視します。",
+            "中身は、電源を入れ直しても残ります (アプリを閉じると消えます)。初めは全部 FF です。",
+            "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。"
+          ],
+          "name": "EEPROM_24LC256",
+          "origin": {
+            "kind": "generic",
+            "source": "Microchip 24LC256 データシート (DS20001203W) の書き込みの時間・ページ・アドレスに合わせた avr-sim の側の動き"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "text": ".subckt EEPROM_24LC256 a0 a1 a2 vss sda scl wp vcc\n* the chip between transfers (about 1 uA); what it keeps and says on the bus is the real chip's side (avr-sim's c/i2c_parts.c)\nRq vcc vss 5Meg\nRa0 a0 vss 100Meg\nRa1 a1 vss 100Meg\nRa2 a2 vss 100Meg\nRsda sda vss 100Meg\nRscl scl vss 100Meg\nRwp wp vss 100Meg\n.ends EEPROM_24LC256"
+        }
+      },
+      "footprint": "DIP-8_W7.62",
+      "kind": "Custom",
+      "pos": [
+        55,
+        -5
+      ],
+      "refdes": "U2",
+      "rot": 0,
+      "value": "24LC256-I/P"
+    },
+    {
+      "custom": {
+        "glyph": "crystal",
+        "name": "HC49US-16MHz",
+        "pins": [
+          {
+            "name": "X1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "X2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "Y",
+        "ratings": {
+          "load_pf": 20.0,
+          "rows": [
+            {
+              "condition": "±30 ppm (25 ℃)",
+              "name": "周波数",
+              "value": "16 MHz"
+            },
+            {
+              "name": "負荷容量 CL",
+              "value": "20 pF"
+            },
+            {
+              "name": "直列抵抗 R1",
+              "value": "40 Ω"
+            },
+            {
+              "name": "並列容量 C0",
+              "value": "7 pF"
+            },
+            {
+              "name": "使える温度",
+              "value": "−10〜+70 ℃"
+            },
+            {
+              "name": "駆動レベル",
+              "value": "0.5 mW (最大)"
+            }
+          ]
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "等価回路 (Rm = 40 Ω、Lm = 9.898mH、Cm = 10fF、C0 = 7pF、Q ≈ 24873) だけで、温度や駆動レベルによる周波数の変化は入っていません。負荷容量による引き込みは等価回路の式のとおりです。",
+            "R1 と C0 はデータシートの最大値 (実物はふつう小さい) です。C1 は表に無いので、10 fF と仮に置きました。C1 で変わるのは共振の鋭さと、負荷容量による周波数のずれの大きさです。",
+            "マイコンの中の発振回路 (反転アンプ) はないので、このモデルだけでは発振しません。AC 解析で共振を見るか、発振回路と組んで使います。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "HC49US_16MHz",
+          "origin": {
+            "kind": "equivalent",
+            "source": "ECS HC-49US データシート"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt HC49US_16MHz a b\nRm a n1 40\nLm n1 n2 0.00989831\nCm n2 b 1e-14\nC0 a b 7e-12\n.ends HC49US_16MHz"
+        }
+      },
+      "footprint": "Crystal_HC49-US_P4.88",
+      "kind": "Custom",
+      "pos": [
+        -5,
+        65
+      ],
+      "refdes": "Y1",
+      "rot": 0,
+      "value": "16MHz"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -50,
+        30
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "10k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        55,
+        20
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "4.7k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        55,
+        30
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "value": "4.7k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        55,
+        40
+      ],
+      "refdes": "R4",
+      "rot": 0,
+      "value": "330"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        80,
+        40
+      ],
+      "refdes": "D1",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        -50,
+        45
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "100n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        -20,
+        45
+      ],
+      "refdes": "C2",
+      "rot": 0,
+      "value": "22p"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        10,
+        45
+      ],
+      "refdes": "C3",
+      "rot": 0,
+      "value": "22p"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        -50,
+        -5
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        -50,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -2,
+        -17
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        0,
+        -17
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        -1,
+        17
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        1,
+        17
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -8,
+        -10
+      ],
+      "text": "RESET"
+    },
+    {
+      "pos": [
+        -8,
+        -8
+      ],
+      "text": "X1"
+    },
+    {
+      "pos": [
+        -8,
+        -6
+      ],
+      "text": "X2"
+    },
+    {
+      "pos": [
+        8,
+        -1
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        8,
+        9
+      ],
+      "text": "SDA"
+    },
+    {
+      "pos": [
+        8,
+        11
+      ],
+      "text": "SCL"
+    },
+    {
+      "pos": [
+        55,
+        -14
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        55,
+        4
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        62,
+        -7
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        62,
+        -5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        62,
+        -3
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        48,
+        -2
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        48,
+        -6
+      ],
+      "text": "SDA"
+    },
+    {
+      "pos": [
+        48,
+        -8
+      ],
+      "text": "SCL"
+    },
+    {
+      "pos": [
+        -10,
+        65
+      ],
+      "text": "X1"
+    },
+    {
+      "pos": [
+        0,
+        65
+      ],
+      "text": "X2"
+    },
+    {
+      "pos": [
+        -55,
+        30
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        -45,
+        30
+      ],
+      "text": "RESET"
+    },
+    {
+      "pos": [
+        50,
+        20
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        20
+      ],
+      "text": "SDA"
+    },
+    {
+      "pos": [
+        50,
+        30
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        30
+      ],
+      "text": "SCL"
+    },
+    {
+      "pos": [
+        50,
+        40
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        60,
+        40
+      ],
+      "text": "LEDA"
+    },
+    {
+      "pos": [
+        75,
+        40
+      ],
+      "text": "LEDA"
+    },
+    {
+      "pos": [
+        85,
+        40
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -55,
+        45
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        -45,
+        45
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -25,
+        45
+      ],
+      "text": "X1"
+    },
+    {
+      "pos": [
+        -15,
+        45
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        5,
+        45
+      ],
+      "text": "X2"
+    },
+    {
+      "pos": [
+        15,
+        45
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "no_connects": [
+    [
+      "U1",
+      "2"
+    ],
+    [
+      "U1",
+      "3"
+    ],
+    [
+      "U1",
+      "4"
+    ],
+    [
+      "U1",
+      "5"
+    ],
+    [
+      "U1",
+      "6"
+    ],
+    [
+      "U1",
+      "11"
+    ],
+    [
+      "U1",
+      "12"
+    ],
+    [
+      "U1",
+      "13"
+    ],
+    [
+      "U1",
+      "14"
+    ],
+    [
+      "U1",
+      "15"
+    ],
+    [
+      "U1",
+      "16"
+    ],
+    [
+      "U1",
+      "17"
+    ],
+    [
+      "U1",
+      "18"
+    ],
+    [
+      "U1",
+      "23"
+    ],
+    [
+      "U1",
+      "24"
+    ],
+    [
+      "U1",
+      "25"
+    ],
+    [
+      "U1",
+      "26"
+    ],
+    [
+      "U1",
+      "21"
+    ]
+  ],
+  "sketch_real": [
+    "U1"
+  ],
+  "sketches": {
+    "U1": "// 24LC256 (I2C の EEPROM、アドレス 0x50) に、動き出した回数を残します。\n// 電源を切って入れ直すと 1 つ増え、D13 の LED がその回数だけ光ります\n#include <Wire.h>\n\nconst byte EE = 0x50;\n\nbyte readByte(unsigned int addr) {\n  Wire.beginTransmission(EE);\n  Wire.write(addr >> 8);    // アドレスは上の桁から 2 バイト\n  Wire.write(addr & 0xFF);\n  Wire.endTransmission(false);\n  Wire.requestFrom(EE, (byte)1);\n  return Wire.read();\n}\n\nvoid writeByte(unsigned int addr, byte value) {\n  Wire.beginTransmission(EE);\n  Wire.write(addr >> 8);\n  Wire.write(addr & 0xFF);\n  Wire.write(value);\n  Wire.endTransmission();\n  delay(5);                 // 書き終わるまで待つ (最大 5 ms)\n}\n\nvoid setup() {\n  pinMode(LED_BUILTIN, OUTPUT);\n  Serial.begin(9600);\n  Wire.begin();\n  byte count = readByte(0);\n  if (count == 0xFF) count = 0;   // 何も書いていない EEPROM は 0xFF\n  count++;\n  writeByte(0, count);\n  Serial.print(\"start \");\n  Serial.println(count);\n  for (byte i = 0; i < count; i++) {\n    digitalWrite(LED_BUILTIN, HIGH);\n    delay(200);\n    digitalWrite(LED_BUILTIN, LOW);\n    delay(300);\n  }\n}\n\nvoid loop() {\n}\n"
+  },
+  "wires": [
+    {
+      "a": [
+        -50,
+        -2
+      ],
+      "b": [
+        -50,
+        -5
+      ]
+    },
+    {
+      "a": [
+        -50,
+        2
+      ],
+      "b": [
+        -50,
+        5
+      ]
+    },
+    {
+      "a": [
+        -2,
+        -14
+      ],
+      "b": [
+        -2,
+        -17
+      ]
+    },
+    {
+      "a": [
+        0,
+        -14
+      ],
+      "b": [
+        0,
+        -17
+      ]
+    },
+    {
+      "a": [
+        -1,
+        14
+      ],
+      "b": [
+        -1,
+        17
+      ]
+    },
+    {
+      "a": [
+        1,
+        14
+      ],
+      "b": [
+        1,
+        17
+      ]
+    },
+    {
+      "a": [
+        -5,
+        -10
+      ],
+      "b": [
+        -8,
+        -10
+      ]
+    },
+    {
+      "a": [
+        -5,
+        -8
+      ],
+      "b": [
+        -8,
+        -8
+      ]
+    },
+    {
+      "a": [
+        -5,
+        -6
+      ],
+      "b": [
+        -8,
+        -6
+      ]
+    },
+    {
+      "a": [
+        5,
+        -1
+      ],
+      "b": [
+        8,
+        -1
+      ]
+    },
+    {
+      "a": [
+        5,
+        9
+      ],
+      "b": [
+        8,
+        9
+      ]
+    },
+    {
+      "a": [
+        5,
+        11
+      ],
+      "b": [
+        8,
+        11
+      ]
+    },
+    {
+      "a": [
+        55,
+        -11
+      ],
+      "b": [
+        55,
+        -14
+      ]
+    },
+    {
+      "a": [
+        55,
+        1
+      ],
+      "b": [
+        55,
+        4
+      ]
+    },
+    {
+      "a": [
+        59,
+        -7
+      ],
+      "b": [
+        62,
+        -7
+      ]
+    },
+    {
+      "a": [
+        59,
+        -5
+      ],
+      "b": [
+        62,
+        -5
+      ]
+    },
+    {
+      "a": [
+        59,
+        -3
+      ],
+      "b": [
+        62,
+        -3
+      ]
+    },
+    {
+      "a": [
+        51,
+        -2
+      ],
+      "b": [
+        48,
+        -2
+      ]
+    },
+    {
+      "a": [
+        51,
+        -6
+      ],
+      "b": [
+        48,
+        -6
+      ]
+    },
+    {
+      "a": [
+        51,
+        -8
+      ],
+      "b": [
+        48,
+        -8
+      ]
+    },
+    {
+      "a": [
+        -7,
+        65
+      ],
+      "b": [
+        -10,
+        65
+      ]
+    },
+    {
+      "a": [
+        -3,
+        65
+      ],
+      "b": [
+        0,
+        65
+      ]
+    },
+    {
+      "a": [
+        -52,
+        30
+      ],
+      "b": [
+        -55,
+        30
+      ]
+    },
+    {
+      "a": [
+        -48,
+        30
+      ],
+      "b": [
+        -45,
+        30
+      ]
+    },
+    {
+      "a": [
+        53,
+        20
+      ],
+      "b": [
+        50,
+        20
+      ]
+    },
+    {
+      "a": [
+        57,
+        20
+      ],
+      "b": [
+        60,
+        20
+      ]
+    },
+    {
+      "a": [
+        53,
+        30
+      ],
+      "b": [
+        50,
+        30
+      ]
+    },
+    {
+      "a": [
+        57,
+        30
+      ],
+      "b": [
+        60,
+        30
+      ]
+    },
+    {
+      "a": [
+        53,
+        40
+      ],
+      "b": [
+        50,
+        40
+      ]
+    },
+    {
+      "a": [
+        57,
+        40
+      ],
+      "b": [
+        60,
+        40
+      ]
+    },
+    {
+      "a": [
+        78,
+        40
+      ],
+      "b": [
+        75,
+        40
+      ]
+    },
+    {
+      "a": [
+        82,
+        40
+      ],
+      "b": [
+        85,
+        40
+      ]
+    },
+    {
+      "a": [
+        -52,
+        45
+      ],
+      "b": [
+        -55,
+        45
+      ]
+    },
+    {
+      "a": [
+        -48,
+        45
+      ],
+      "b": [
+        -45,
+        45
+      ]
+    },
+    {
+      "a": [
+        -22,
+        45
+      ],
+      "b": [
+        -25,
+        45
+      ]
+    },
+    {
+      "a": [
+        -18,
+        45
+      ],
+      "b": [
+        -15,
+        45
+      ]
+    },
+    {
+      "a": [
+        8,
+        45
+      ],
+      "b": [
+        5,
+        45
+      ]
+    },
+    {
+      "a": [
+        12,
+        45
+      ],
+      "b": [
+        15,
+        45
+      ]
+    }
+  ]
+}

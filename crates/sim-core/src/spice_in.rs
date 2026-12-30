@@ -663,6 +663,7 @@ fn add_flat_subckt(c: &mut Circuit, inst: &str, sub_name: &str, text: &str, node
                     "srlatch" => K::Srlatch,
                     "schmitt" => K::Schmitt,
                     "lut" | "rom" => K::Lut,
+                    "ram" => K::Ram,
                     other => return Err(format!("{name}: デジタルセルの種類 {other} が分かりません")),
                 };
                 let (out, outb, vss, vcc) = (local(c, t[2]), local(c, t[3]), local(c, t[4]), local(c, t[5]));
@@ -674,11 +675,17 @@ fn add_flat_subckt(c: &mut Circuit, inst: &str, sub_name: &str, text: &str, node
                 let (mut oe, mut oe_low, mut od) = (None, false, false);
                 let mut ins: Vec<usize> = vec![];
                 // lut / rom: outs=<node>,<node>,... (bit 0 first) and table=<hex>,<hex>,... (one word per address, bit k to output k)
+                // ram: outs= the same, dins=<node>,... (the data to write, bit 0 first), we=<node> (high writes), table= what it holds
+                // at the start (the rest of the words are 0, or all ones with fill=1)
                 let (mut outs, mut words): (Vec<usize>, Option<Vec<u64>>) = (vec![], None);
+                let (mut dins, mut we, mut fill): (Vec<usize>, Option<usize>, bool) = (vec![], None, false);
                 for w in &t[11..] {
                     if let Some((key, value)) = w.split_once('=') {
                         match key.to_ascii_lowercase().as_str() {
                             "outs" => outs = value.split(',').map(|n| local(c, n)).collect(),
+                            "dins" if kind == K::Ram => dins = value.split(',').map(|n| local(c, n)).collect(),
+                            "we" if kind == K::Ram => we = Some(local(c, value)),
+                            "fill" if kind == K::Ram => fill = value == "1",
                             "table" => {
                                 let mut v = vec![];
                                 for h in value.split(',') {
@@ -704,13 +711,17 @@ fn add_flat_subckt(c: &mut Circuit, inst: &str, sub_name: &str, text: &str, node
                     }
                 }
                 let sup = crate::CellSupply { vss, vcc, rout: val(t[6])?, vt: val(t[7])?, vh: val(t[8])?, set_low: t[9] == "1", reset_low: t[10] == "1", tplh, tphl, tsu, th, tw, ten, tdis, oe, oe_low, od };
-                if kind != K::Lut {
+                if !matches!(kind, K::Lut | K::Ram) {
                     if !outs.is_empty() || words.is_some() {
                         return Err(format!("{name}: outs= と table= が使えるのは lut / rom だけです"));
                     }
                     c.add(Element::Cell { name, kind, ins, out, outb, sup, table: None });
                 } else {
                     // one cell per output bit, all reading the same address inputs
+                    let (Some(we), true) = (we.or((kind == K::Lut).then_some(0)), kind == K::Lut || (!outs.is_empty() && dins.len() == outs.len())) else {
+                        return Err(format!("{name}: ram には、outs= と同じ数の dins= (書き込むデータ) と we= (High で書き込む) が要ります"));
+                    };
+                    let words = if kind == K::Ram { Some(words.unwrap_or_default()) } else { words };
                     let words = words.ok_or_else(|| format!("{name}: lut / rom には table=<16 進数>,<16 進数>,... (アドレス順) が要ります"))?;
                     if ins.is_empty() || ins.len() > 16 {
                         return Err(format!("{name}: lut / rom のアドレス入力は 1〜16 本にしてください ({} 本)", ins.len()));
@@ -726,9 +737,10 @@ fn add_flat_subckt(c: &mut Circuit, inst: &str, sub_name: &str, text: &str, node
                     }
                     let many = outs.len() > 1;
                     for (k, o) in outs.iter().enumerate() {
-                        let table: Vec<bool> = (0..1usize << ins.len()).map(|a| words.get(a).is_some_and(|w| w >> k & 1 == 1)).collect();
+                        let table: Vec<bool> = (0..1usize << ins.len()).map(|a| words.get(a).map_or(fill, |w| w >> k & 1 == 1)).collect();
                         let nm = if many { format!("{name}.{k}") } else { name.clone() };
-                        c.add(Element::Cell { name: nm, kind, ins: ins.clone(), out: *o, outb: 0, sup, table: Some(std::sync::Arc::new(table)) });
+                        let ins = if kind == K::Ram { ins.iter().copied().chain([dins[k], we]).collect() } else { ins.clone() };
+                        c.add(Element::Cell { name: nm, kind, ins, out: *o, outb: 0, sup, table: Some(std::sync::Arc::new(table)) });
                     }
                 }
             }

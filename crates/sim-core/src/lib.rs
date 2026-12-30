@@ -169,6 +169,8 @@ mod tests_logic;
 #[cfg(test)]
 mod tests_logic_ics;
 #[cfg(test)]
+mod tests_classic_ics;
+#[cfg(test)]
 mod tests_mos;
 #[cfg(test)]
 mod tests_parts;

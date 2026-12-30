@@ -1,0 +1,149 @@
+{
+  "name": "24LC256-I/P",
+  "category": "メモリ・時計",
+  "description": "I²C でつなぐ 256 Kbit (32 KB) の EEPROM 24LC256-I/P (Microchip、DIP-8、2.5〜5.5 V)。電源を切っても残る設定や記録の置き場所に。試作のタブで「本物の命令で動かす」を選ぶと、マイコンのスケッチから本当に読み書きできる。アドレスは 0x50〜0x57 (A0〜A2 を GND か VCC へ。1 組のバスに 8 個まで)。WP を High にすると書き込みを禁止、使わなければ GND へ。SCL・SDA は 4.7 kΩ ほどで VCC へ引き上げる。1 回に書けるのは 64 バイトまで (ページをまたがない) で、書いたあと 5 ms ほど待つ",
+  "datasheet": "https://ww1.microchip.com/downloads/aemDocuments/documents/MPD/ProductDocuments/DataSheets/24AA256-24LC256-24FC256-Data-Sheet-20001203W.pdf",
+  "prefix": "U",
+  "value": "24LC256-I/P",
+  "footprint_name": "DIP-8_W7.62",
+  "pins": [
+    {
+      "number": "6",
+      "name": "SCL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "SDA",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "7",
+      "name": "WP",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "1",
+      "name": "A0",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "A1",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "A2",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "8",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "6",
+      "to": "8",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "5",
+      "to": "8",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "EEPROM_24LC256",
+    "text": ".subckt EEPROM_24LC256 a0 a1 a2 vss sda scl wp vcc\n* the chip between transfers (about 1 uA); what it keeps and says on the bus is the real chip's side (avr-sim's c/i2c_parts.c)\nRq vcc vss 5Meg\nRa0 a0 vss 100Meg\nRa1 a1 vss 100Meg\nRa2 a2 vss 100Meg\nRsda sda vss 100Meg\nRscl scl vss 100Meg\nRwp wp vss 100Meg\n.ends EEPROM_24LC256",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "読み書きは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire) が、I²C で行います。circuitCad の読み方のスケッチ (Wire が無い) からは読み書きできません。",
+      "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。書いたあとの 5 ms は、実物と同じで応答しません。WP が High なら書き込みを無視します。",
+      "中身は、電源を入れ直しても残ります (アプリを閉じると消えます)。初めは全部 FF です。",
+      "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。"
+    ],
+    "origin": {
+      "kind": "generic",
+      "source": "Microchip 24LC256 データシート (DS20001203W) の書き込みの時間・ページ・アドレスに合わせた avr-sim の側の動き"
+    }
+  },
+  "ratings": {
+    "v_max": 6.5,
+    "rows": [
+      {
+        "name": "電源 VCC",
+        "value": "2.5〜5.5 V"
+      },
+      {
+        "name": "I²C の速さ",
+        "value": "400 kHz まで"
+      },
+      {
+        "name": "容量",
+        "value": "32768 × 8 ビット (ページ 64 バイト)"
+      },
+      {
+        "name": "書き込みの時間",
+        "value": "5 ms (最大)"
+      },
+      {
+        "name": "書き換えの回数",
+        "value": "100 万回"
+      },
+      {
+        "name": "使える温度",
+        "value": "−40〜+85 °C"
+      }
+    ]
+  }
+}

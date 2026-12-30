@@ -193,3 +193,8 @@ uint32_t ccavr_take_serial(ccavr_t * c, uint8_t * out, uint32_t max) {
 // an SHT3x on the I2C bus at the 7-bit address (0 when the chip has no TWI or no room is left), and what it measures now
 int ccavr_sht3x_add(ccavr_t * c, uint8_t addr) { return i2c_sht3x_add(c->i2c, addr); }
 void ccavr_sht3x_set(ccavr_t * c, uint8_t addr, int present, double temp_c, double rh) { i2c_sht3x_set(c->i2c, addr, present, temp_c, rh); }
+
+// a 24-series EEPROM on the I2C bus (i2c_parts.h)
+int ccavr_eeprom_add(ccavr_t * c, uint8_t addr, int any, uint32_t size, uint32_t page) { return i2c_eeprom_add(c->i2c, addr, any, size, page); }
+void ccavr_eeprom_set(ccavr_t * c, uint8_t addr, int present, int wp) { i2c_eeprom_set(c->i2c, addr, present, wp); }
+uint8_t * ccavr_eeprom_mem(ccavr_t * c, uint8_t addr, uint32_t * size, uint32_t * writes) { return i2c_eeprom_mem(c->i2c, addr, size, writes); }

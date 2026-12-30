@@ -1,0 +1,171 @@
+{
+  "name": "TL494",
+  "category": "DC-DC",
+  "description": "電源用の PWM 制御 IC (DIP-16)。のこぎり波の発振器・5 V の基準・誤差アンプ 2 つ・200 mA の出力 2 つが入り、外付けのトランジスタと合わせて、降圧・昇圧・プッシュプルの電源を作れる。PC の電源や自作の安定化電源の定番。周波数は約 1.2 ÷ (RT × CT) (12 kΩ と 0.01 µF で 10 kHz)。FB か DTC の電圧を上げるほどパルスが短くなる。OUTCTRL を GND へつなぐと 2 つの出力が同時に、REF へつなぐと交互に動く。電源 7〜40 V。使わない誤差アンプは IN+ を GND、IN− を REF へ。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/tl494.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "1IN+",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "1IN-",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "FB",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "4",
+      "name": "DTC",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "CT",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "6",
+      "name": "RT",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "7",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "C1",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "9",
+      "name": "E1",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "10",
+      "name": "E2",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "11",
+      "name": "C2",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "12",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "13",
+      "name": "OUTCTRL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "REF",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "15",
+      "name": "2IN-",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "16",
+      "name": "2IN+",
+      "side": "left",
+      "kind": "input"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 41.0,
+    "i_max": 0.25,
+    "t_max": 125.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "7〜40 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "200 mA (推奨)、250 mA (絶対最大)",
+        "condition": "1 出力"
+      },
+      {
+        "name": "発振の周波数",
+        "value": "1〜300 kHz",
+        "condition": "推奨"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "TL494",
+    "text": "* TL494 from the data sheet's typical values (SLVS074J, 25 C)\n.subckt TL494 ip1 in1 fb dtc ct rt gnd c1 e1 e2 c2 vcc oc ref in2 ip2\n* the 5 V reference, off below about 6.5 V of supply; 6 mV from 1 to 10 mA, 35 mA into a short\nBon on gnd V=5*step(V(vcc,gnd)-6.5,0.2)\nRon on gnd 1Meg\nBref gnd ref I=limit((V(on,gnd)-V(ref,gnd))/0.67,0,0.035)\nRref ref gnd 100k\n* the oscillator: RT sets the current into CT; up to 2.61 V and back in about 6 us (10 nF): 10 kHz with 12 kohm and 10 nF\nBrt r0 gnd V=3.36*V(on,gnd)/5\nRrt r0 rt 100\nBch gnd ct I=max(V(r0,rt),0)/100*limit(4-V(ct,gnd),0,1)\nVl vl gnd DC 5\nBa a gnd V=5*limit(0.5+50*(V(ct,gnd)-2.61),0,1)\nBb b gnd V=5*limit(0.5+50*(0.05-V(ct,gnd)),0,1)\nRa a gnd 1Meg\nRb b gnd 1Meg\nYos srlatch q nq gnd vl 60 0.5 0 0 0 a b 0 0 0\nRq q gnd 1Meg\nBdis ct gnd I=0.0044*limit(V(q,gnd)/5,0,1)*tanh(max(V(ct,gnd),0)/0.02)\n* the dead-time comparator (its input plus 0.11 V) and the PWM comparator (the feedback less 0.79 V): 2.5 V and 3.4 V stop the pulses\nBdt d gnd V=5*limit(0.5+50*(V(ct,gnd)-V(dtc,gnd)-0.11),0,1)\nBpw p gnd V=5*limit(0.5+50*(V(ct,gnd)-V(fb,gnd)+0.79),0,1)\nRd d gnd 1Meg\nRp p gnd 1Meg\nRdt dtc gnd 1e9\nYg and g 0 gnd vl 60 0.5 0 0 0 td=200n d p nq on\n* the steering flip-flop changes sides at the end of every pulse; OUTPUT CTRL low lets both outputs follow\nYng inv ng 0 gnd vl 60 0.5 0 0 0 g\nYff tff f nf gnd vl 60 0.5 0 0 0 vl ng 0 0\nBoc x gnd V=5*step(V(oc,gnd)-2,0.1)\nRx x gnd 1Meg\nRoc oc gnd 1.5k\nYnx inv nx 0 gnd vl 60 0.5 0 0 0 x\nYh1 or h1 0 gnd vl 60 0.5 0 0 0 f nx\nYh2 or h2 0 gnd vl 60 0.5 0 0 0 nf nx\nYo1 and o1 0 gnd vl 60 0.5 0 0 0 g h1\nYo2 and o2 0 gnd vl 60 0.5 0 0 0 g h2\nRo1 o1 gnd 1Meg\nRo2 o2 gnd 1Meg\n* the output switches: 0.5 V at 200 mA, 4 uA at 40 V when off\nBq1 c1 e1 I=V(c1,e1)*(step(V(o1,gnd)-2.5,0.5)/2.5+1e-7)\nBq2 c2 e2 I=V(c2,e2)*(step(V(o2,gnd)-2.5,0.5)/2.5+1e-7)\n* the error amplifiers: gain 80 dB, 800 kHz, offset 2 mV, bias 0.2 uA; they only pull FEEDBACK up (2 mA), 0.7 mA pulls it down\nVo1 ip1 i1 DC 0.002\nVo2 ip2 i2 DC 0.002\n* spread Vo1 -0.01 0.01 offset1 (data sheet: max 10 mV either way)\n* spread Vo2 -0.01 0.01 offset2 (data sheet: max 10 mV either way)\nIb1 ip1 gnd DC -2e-07\nIb2 in1 gnd DC -2e-07\nIb3 ip2 gnd DC -2e-07\nIb4 in2 gnd DC -2e-07\nBg1 gnd n1 I=limit(5.03m*V(i1,in1),-0.005,0.005)-0.01*(max(V(n1,gnd)-4.5,0)+min(V(n1,gnd)+0.1,0))\nRn1 n1 gnd 1.99Meg\nCn1 n1 gnd 1n\nBg2 gnd n2 I=limit(5.03m*V(i2,in2),-0.005,0.005)-0.01*(max(V(n2,gnd)-4.5,0)+min(V(n2,gnd)+0.1,0))\nRn2 n2 gnd 1.99Meg\nCn2 n2 gnd 1n\nBs1 gnd fb I=limit((V(n1,gnd)-V(fb,gnd))/100,0,0.002)*V(on,gnd)/5\nBs2 gnd fb I=limit((V(n2,gnd)-V(fb,gnd))/100,0,0.002)*V(on,gnd)/5\nBsk fb gnd I=0.0007*tanh(max(V(fb,gnd),0)/0.05)\nRfb fb gnd 1e9\nRct ct gnd 1e9\n* standby supply current\nBiq vcc gnd I=0.0016*tanh(max(V(vcc,gnd),0)/3)\n.ends TL494",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。周波数は表の代表値 10 kHz (12 kΩ・0.01 µF) に合わせました。データシートの式 1 ÷ (RT × CT) だと 8.3 kHz で、表と 2 割違います。最大のデューティは 1 出力あたり約 45 % (交互に動かすとき)。",
+      "のこぎり波の頂点は 2.61 V: DTC が 2.5 V、FB が 3.4 V でパルスが止まる、という表の代表値から決めました。本文は約 3 V と書いています。",
+      "誤差アンプ: 利得 80 dB、800 kHz、オフセット 2 mV、FB を持ち上げる電流 2 mA、下げる電流 0.7 mA。基準は 5 V、短絡で 35 mA。オフセットの個体差 (±10 mV) はばらつき・最悪ケースの解析でだけ入ります。基準の個体差 (±5 %) は入っていません。",
+      "出力のスイッチは 2.5 Ω (200 mA で 0.5 V)。エミッタ (E1・E2) から取り出す使い方 (表は 200 mA で 1.65 V) では、実物はもっと電圧を失います。立ち上がりの時間 (70 ns) と、出力の電流の制限は入っていません。",
+      "電源が 7 V より低いときに止まる電圧は、表に数字が無いので 6.5 V と置きました。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI TL494 データシート (SLVS074J、2026-09)"
+    }
+  }
+}

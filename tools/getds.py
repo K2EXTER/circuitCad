@@ -1,7 +1,8 @@
 """Data sheets into microohm-meter/ (not in git: they are the makers'), looked at before they are fetched.
 
     python tools/getds.py look URL [URL ...]     is there a PDF, and how large: four bytes are asked for and nothing is saved
-    python tools/getds.py get [URL ...]          save the PDFs that were looked at (all of them: none named)
+    python tools/getds.py get URL [URL ...]      save these PDFs, looked at before (--all: every one looked at and not fetched yet, those of
+                                                 earlier days as well)
     python tools/getds.py list                   what is there and where it came from
 
 `look` first, show the names, the sites and the sizes, and `get` only what was agreed to: `get` refuses an address that was not
@@ -80,9 +81,11 @@ def look(urls):
 
 def get(urls):
     seen = json.loads(LOOKED.read_text(encoding="utf-8")) if LOOKED.exists() else {}
-    urls = urls or list(seen)
+    if urls == ["--all"]:
+        urls = list(seen)
     if not urls:
-        sys.exit("nothing was looked at (getds.py look URL)")
+        # what was looked at on another day and not agreed to is still in the list: nothing is fetched without its name
+        sys.exit("name the addresses to fetch (or --all). Looked at and not fetched yet:\n" + "\n".join(seen))
     ok = True
     for i, url in enumerate(urls):
         if url not in seen:

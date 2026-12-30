@@ -82,11 +82,45 @@ pub struct Live {
     servo_time: f64,
 }
 
-/// An SHT31 module on the board (`SHT31_MODULE`): the nets of its VIN, GND, SCL, SDA, ADR, and the real chips whose I2C bus it is
-/// on (the board's refdes and the address it answers at).
+/// What a part on the I2C bus is to a real chip that reads it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum I2cKind {
+    /// An SHT31 module (`SHT31_MODULE`).
+    Sht31,
+    /// A 24-series EEPROM: its bytes, its page, whether it answers at all of 0x50..0x57, the lowest supply it runs on.
+    Eeprom { size: u32, page: u32, any: bool, vmin: f64 },
+}
+
+impl I2cKind {
+    /// The kind of a part by its model's name.
+    pub fn of(model: &str) -> Option<I2cKind> {
+        Some(match model {
+            "SHT31_MODULE" => I2cKind::Sht31,
+            "EEPROM_24LC256" => I2cKind::Eeprom { size: 32768, page: 64, any: false, vmin: 2.5 },
+            "EEPROM_CAT24C256" => I2cKind::Eeprom { size: 32768, page: 64, any: false, vmin: 1.8 },
+            "EEPROM_24LC02B" => I2cKind::Eeprom { size: 256, page: 8, any: true, vmin: 2.5 },
+            _ => return None,
+        })
+    }
+
+    /// The names of its pins, in the order of `I2cSensor::nets`: supply, ground, SCL, SDA, then the address pins and WP.
+    pub fn pins(self) -> &'static [&'static str] {
+        match self {
+            I2cKind::Sht31 => &["VIN", "GND", "SCL", "SDA", "ADR"],
+            I2cKind::Eeprom { .. } => &["VCC", "VSS", "SCL", "SDA", "A0", "A1", "A2", "WP"],
+        }
+    }
+}
+
+/// A part on the I2C bus (`I2cKind`): the nets of its pins, and the real chips whose I2C bus it is on (the board's refdes and the
+/// address it answers at).
 pub struct I2cSensor {
     pub refdes: String,
-    nets: [Option<String>; 5],
+    pub kind: I2cKind,
+    /// An EEPROM's bytes as a chip last left them (empty: erased), and the count of its writes then.
+    pub bytes: Vec<u8>,
+    writes: u32,
+    nets: Vec<Option<String>>,
     pub on: Vec<(String, u8)>,
 }
 
@@ -106,17 +140,26 @@ fn net_volts(run: &TranRun, net: &Option<String>) -> f64 {
 impl I2cSensor {
     /// Whether it answers on its bus: powered, and SDA and SCL held high (pulled up) between the transfers.
     fn answers(&self, run: &TranRun) -> bool {
-        let [vin, gnd, scl, sda, _] = &self.nets;
+        let (vin, gnd, scl, sda) = (&self.nets[0], &self.nets[1], &self.nets[2], &self.nets[3]);
         let v = net_volts(run, vin) - net_volts(run, gnd);
         let high = |n: &Option<String>| net_volts(run, n) - net_volts(run, gnd) > 0.7 * v;
-        (SHT_VMIN..=SHT_VMAX).contains(&v) && high(sda) && high(scl)
+        let vmin = if let I2cKind::Eeprom { vmin, .. } = self.kind { vmin } else { SHT_VMIN };
+        (vmin..=SHT_VMAX).contains(&v) && high(sda) && high(scl)
     }
 
-    /// The address it answers at: 0x45 with ADR high, else 0x44.
+    /// Whether its pin `k` (of `nets`) is high now.
+    fn high(&self, run: &TranRun, k: usize) -> bool {
+        let g = net_volts(run, &self.nets[1]);
+        self.nets[k].is_some() && net_volts(run, &self.nets[k]) - g > 0.5 * (net_volts(run, &self.nets[0]) - g)
+    }
+
+    /// The address it answers at: an SHT31's 0x45 with ADR high, else 0x44; an EEPROM's 0x50 and its A0..A2.
     fn address(&self, run: &TranRun) -> u8 {
-        let [vin, gnd, _, _, adr] = &self.nets;
-        let g = net_volts(run, gnd);
-        if adr.is_some() && net_volts(run, adr) - g > 0.5 * (net_volts(run, vin) - g) { 0x45 } else { 0x44 }
+        match self.kind {
+            I2cKind::Sht31 => 0x44 + u8::from(self.high(run, 4)),
+            I2cKind::Eeprom { any: true, .. } => 0x50,
+            I2cKind::Eeprom { .. } => 0x50 + (0..3).map(|k| u8::from(self.high(run, 4 + k)) << k).sum::<u8>(),
+        }
     }
 }
 
@@ -151,7 +194,7 @@ fn avr_board(b: sim_core::sketch::Board) -> &'static avr_sim::BoardDef {
     match b {
         sim_core::sketch::Board::Nano => &avr_sim::NANO,
         sim_core::sketch::Board::Mega => &avr_sim::MEGA,
-        sim_core::sketch::Board::Uno => &avr_sim::UNO,
+        sim_core::sketch::Board::Uno | sim_core::sketch::Board::Mega328 => &avr_sim::UNO,
         sim_core::sketch::Board::Tiny85 => &avr_sim::TINY85,
         // never asked for: `Board::has_real_chip` keeps the Pico 2 to circuitCad's reading
         sim_core::sketch::Board::Pico2 => unreachable!("the Pico 2 has no real chip here"),
@@ -279,10 +322,10 @@ impl Live {
         self.pending_supply.insert(refdes.to_string(), [vcc, gnd]);
     }
 
-    /// An SHT31 module and the nets of its VIN, GND, SCL, SDA, ADR: a real chip whose SDA and SCL are on its SCL and SDA reads it
-    /// (from when its program starts).
-    pub fn add_sht31(&mut self, refdes: String, nets: [Option<String>; 5]) {
-        self.sensors.push(I2cSensor { refdes, nets, on: vec![] });
+    /// A part on the I2C bus and the nets of its pins (`I2cKind::pins`): a real chip whose SDA and SCL are on its SCL and SDA reads it
+    /// (from when its program starts). `bytes`: what an EEPROM holds already.
+    pub fn add_i2c(&mut self, refdes: String, kind: I2cKind, nets: Vec<Option<String>>, bytes: Vec<u8>) {
+        self.sensors.push(I2cSensor { refdes, kind, bytes, writes: 0, nets, on: vec![] });
     }
 
     /// The program of a waiting board has been built: the chip starts now (from its reset). An image the chip cannot take leaves it
@@ -299,7 +342,11 @@ impl Live {
             for s in &mut self.sensors {
                 if s.nets[3].as_deref() == Some(sda.as_str()) && s.nets[2].as_deref() == Some(scl.as_str()) {
                     let addr = s.address(run);
-                    if chip.avr.add_sht3x(addr) {
+                    let added = match s.kind {
+                        I2cKind::Sht31 => chip.avr.add_sht3x(addr),
+                        I2cKind::Eeprom { size, page, any, .. } => chip.avr.add_eeprom(addr, any, size, page, &s.bytes),
+                    };
+                    if added {
                         s.on.push((m.refdes.clone(), addr));
                     }
                 }
@@ -316,7 +363,7 @@ impl Live {
     fn run_mcus(&mut self) {
         let Some(run) = self.run.as_mut() else { return };
         let now = run.time();
-        let (sensors, room, rh) = (&self.sensors, self.room_c, self.humidity);
+        let (sensors, room, rh) = (&mut self.sensors, self.room_c, self.humidity);
         for m in &mut self.mcus {
             // a chip without its supply stands still, its pins let go (its time stops: it goes on from there when powered)
             if let Some([vcc, gnd]) = &m.supply
@@ -359,15 +406,29 @@ impl Live {
             }
             if let Some(nano) = m.real.as_mut() {
                 use sim_core::sketch::{Drive, Io};
-                for s in sensors {
+                for s in sensors.iter() {
                     for (_, addr) in s.on.iter().filter(|(r, _)| *r == m.refdes) {
-                        nano.avr.set_sht3x(*addr, s.answers(run), room, rh);
+                        match s.kind {
+                            I2cKind::Sht31 => nano.avr.set_sht3x(*addr, s.answers(run), room, rh),
+                            I2cKind::Eeprom { .. } => nano.avr.set_eeprom(*addr, s.answers(run), s.high(run, 7)),
+                        }
                     }
                 }
                 let mut io = RunIo { run, refdes: &m.refdes, board: m.board, nets: &m.nets };
                 // the chip runs to now with the circuit's voltages as they are; what its pins did on the way drives the next step
                 let volts: Vec<f64> = (0..m.board.pins() as u8).map(|p| io.volts(p)).collect();
                 let outs = nano.advance(now - m.real_from, |p| volts[p as usize]);
+                // what an EEPROM was given stays in it
+                for s in sensors.iter_mut().filter(|s| s.kind != I2cKind::Sht31) {
+                    for (_, addr) in s.on.iter().filter(|(r, _)| *r == m.refdes) {
+                        if let Some((bytes, writes)) = nano.avr.eeprom(*addr)
+                            && writes != s.writes
+                        {
+                            s.writes = writes;
+                            s.bytes = bytes.to_vec();
+                        }
+                    }
+                }
                 for (pin, o) in outs.iter().enumerate() {
                     let d = match *o {
                         avr_sim::PinOut::Input => Drive::Input,
@@ -915,11 +976,16 @@ mod tests {
 
     /// The board running the real chip with the program `elf`, the sensors on its I2C bus as the proto tab adds them.
     fn with_program(e: &crate::schematic::SchEditor, elf: &[u8]) -> Live {
+        with_program_and(e, elf, &Default::default())
+    }
+
+    /// The same with EEPROMs that hold bytes already (by refdes).
+    fn with_program_and(e: &crate::schematic::SchEditor, elf: &[u8], held: &BTreeMap<String, Vec<u8>>) -> Live {
         let l = sch_core::breadboard::auto_layout(&e.sch);
         let nets = sch_core::breadboard::board_nets(&e.sch, &l);
         let leds: Vec<String> = e.sch.components.iter().filter(|c| c.kind == sch_core::Kind::Led).map(|c| c.refdes.clone()).collect();
         let mut live = Live::start(e.board_circuit(&nets, None).unwrap(), &leds, vec![], &[]);
-        crate::breadboard::power::add_sensors(&mut live, &e.sch, &nets);
+        crate::breadboard::power::add_sensors(&mut live, &e.sch, &nets, held);
         let image = avr_sim::read_elf(elf).unwrap();
         for refdes in crate::breadboard::sketch_ui::boards(&e.sch) {
             if let Some((vcc, gnd)) = crate::breadboard::sketch_ui::supply_nets(&e.sch, &refdes, &nets) {
@@ -1064,6 +1130,32 @@ void loop() {{ delay(100); }}"));
         assert!(live.sensors[0].on.is_empty());
         run_for(&mut live, 0.3);
         assert!(serial(&live).contains("no sensor") && !serial(&live).contains("t="), "{:?}", serial(&live));
+    }
+
+    /// The bare ATmega328P with a 24LC256: its program counts how often it was started in the EEPROM, and the LED blinks that many
+    /// times. What the EEPROM holds goes into the next run.
+    #[test]
+    fn the_atmega328p_counts_its_starts_in_the_eeprom() {
+        let elf = include_bytes!("../../../avr-sim/tests/firmware/boot_count.elf");
+        let e = sample("eeprom_boot_count.schjson");
+        let mut held: BTreeMap<String, Vec<u8>> = BTreeMap::new();
+        for start in 1..=3 {
+            // what the run before left in the EEPROM goes in (`power.rs` hands it over the same way)
+            let mut live = with_program_and(&e, elf, &held);
+            assert_eq!(live.mcus[0].board, sim_core::sketch::Board::Mega328);
+            assert_eq!(live.sensors[0].on, [("U1".to_string(), 0x50)]);
+            let (mut blinks, mut lit) = (0, false);
+            for _ in 0..150 {
+                live.advance(0.02);
+                let now = live.current("D1").unwrap_or(0.0) > 2e-3;
+                blinks += usize::from(now && !lit);
+                lit = now;
+            }
+            let serial = live.mcus[0].real.as_ref().unwrap().serial.clone();
+            assert!(serial.contains(&format!("start {start}\r\n")), "{serial:?}");
+            assert_eq!(blinks, start, "the LED");
+            held.insert("U2".into(), live.sensors[0].bytes.clone());
+        }
     }
 
     /// The ATtiny85 sample (W5 ③) in circuitCad's reading: the LED on PB1 blinks at the knob's pace; with its bench supply at 0 V

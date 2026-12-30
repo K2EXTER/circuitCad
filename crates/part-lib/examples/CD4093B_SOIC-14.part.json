@@ -1,0 +1,196 @@
+{
+  "name": "CD4093BM",
+  "category": "ロジックIC",
+  "description": "クワッド 2 入力 NAND、入力がシュミットトリガ (SOIC-14、4000 シリーズ)。ゆっくり変わる電圧やノイズのある信号でも、きれいに切り替わる。抵抗とコンデンサを 1 つずつ足すだけで発振器になる。4000 シリーズは 3〜18 V で動くので、9 V の電池や 12 V のままで使える。そのかわり 74HC より遅く、出力が弱い (5 V で 1 mA ほど)。ピンの並びは CD4011B と同じ。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd4093b.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-14_P1.27",
+  "height": 1.75,
+  "glyph": "gate_schmitt",
+  "swap": {
+    "gates": [
+      [
+        "1",
+        "2",
+        "3"
+      ],
+      [
+        "5",
+        "6",
+        "4"
+      ],
+      [
+        "8",
+        "9",
+        "10"
+      ],
+      [
+        "12",
+        "13",
+        "11"
+      ]
+    ],
+    "inputs": [
+      0,
+      1
+    ]
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "1A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "1B",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "1Y",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "4",
+      "name": "2Y",
+      "side": "right",
+      "unit": 1,
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "2A",
+      "side": "left",
+      "unit": 1,
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "2B",
+      "side": "left",
+      "unit": 1,
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "3A",
+      "side": "left",
+      "unit": 2,
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "3B",
+      "side": "left",
+      "unit": 2,
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "3Y",
+      "side": "right",
+      "unit": 2,
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "4Y",
+      "side": "right",
+      "unit": 3,
+      "kind": "output"
+    },
+    {
+      "number": "12",
+      "name": "4A",
+      "side": "left",
+      "unit": 3,
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "4B",
+      "side": "left",
+      "unit": 3,
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 14,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 20.0,
+    "t_max": 125.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "3〜18 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±1 mA (代表)",
+        "condition": "5 V、出力が 0.4 V 下がる・上がるところ"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±2.6 mA (代表)",
+        "condition": "10 V、0.5 V"
+      }
+    ],
+    "theta_ja": 86.0
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "CD4093B",
+    "text": "* CD4093B: a Schmitt trigger at each input, then NAND. VP 2.9 V, VN 1.9 V at 5 V (typical, the other input high): 0.58 and 0.38 of the\n* supply; the delay 190 ns (SCHS115D, 5 V, 50 pF, 25 C typical)\n.subckt CD4093B a1 b1 y1 y2 a2 b2 gnd a3 b3 y3 y4 a4 b4 vcc\nYsa1 schmitt sa1 0 gnd vcc 400 0.48 0.1 0 0 a1\nYsb1 schmitt sb1 0 gnd vcc 400 0.48 0.1 0 0 b1\nY1 nand y1 0 gnd vcc 400 0.5 0 0 0 td=190n sa1 sb1\nYsa2 schmitt sa2 0 gnd vcc 400 0.48 0.1 0 0 a2\nYsb2 schmitt sb2 0 gnd vcc 400 0.48 0.1 0 0 b2\nY2 nand y2 0 gnd vcc 400 0.5 0 0 0 td=190n sa2 sb2\nYsa3 schmitt sa3 0 gnd vcc 400 0.48 0.1 0 0 a3\nYsb3 schmitt sb3 0 gnd vcc 400 0.48 0.1 0 0 b3\nY3 nand y3 0 gnd vcc 400 0.5 0 0 0 td=190n sa3 sb3\nYsa4 schmitt sa4 0 gnd vcc 400 0.48 0.1 0 0 a4\nYsb4 schmitt sb4 0 gnd vcc 400 0.48 0.1 0 0 b4\nY4 nand y4 0 gnd vcc 400 0.5 0 0 0 td=190n sa4 sb4\n.ends CD4093B",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "limits": [
+      "入力が切り替わる電圧は、上がるとき電源の 58 %、下がるとき 38 % です (表の 5 V の代表値 2.9 V と 1.9 V。10 V では 5.9 V と 3.9 V)。実物は個体で大きく違います (5 V で 2.2〜3.6 V と 0.9〜2.8 V) から、これで作った発振器の周期もその分ばらつきます。",
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分 (表は 30〜70 %)、出力は電源の 2 つのピンの間を振れます。",
+      "出力は 400 Ω を通してつながります (表の 5 V の代表値 1 mA で 0.4 V)。電源が高いほど強くなり、10 V では約 190 Ω ですが、ここでは一定です。5 V では LED を直接光らせるには弱すぎます。",
+      "遅れは 5 V・50 pF の代表値 190 ns で一定です (10 V で 90 ns)。",
+      "扱わないもの: 入力容量、電源電流 (代表 0.02〜0.04 µA)。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD4093B データシート (SCHS115D、2003-09)"
+    }
+  }
+}

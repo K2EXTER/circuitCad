@@ -47,6 +47,8 @@
 - `crd_led.schjson`(生成 `write_crd_led_example`、2026-12-30): 電源 PWL 0→24 V (24 ms、1 ms = 1 V) に、定電流ダイオード E-103 + 赤 LED と、1.2 kΩ (足つき) + 赤 LED を並べたもの。過渡 24 ms・50 µs。E-103 の側は約 6 V から上で 10 mA のまま、抵抗の側は 24 V で約 18 mA
 - `relay_srd.schjson` (生成 `write_relay_srd_example`、2026-12-30): 3.3 V のパルス (5〜35 ms) → 330 Ω → PN2222A → SRD-05VDC-SL-C のコイル (5 V、1N4007 を逆並列)。接点は 12 V を LED1 (NO) と LED2 (NC) に切り替える。約 10 ms で動き 5 ms で戻る。R1 を 47 kΩ にするとコイルが 0.8 V しか受けず動かない。
 - `reset_max809.schjson` (生成 `write_reset_max809_example`、2026-12-31): VCC が PWL で 0→5 V (50 ms)、600〜670 ms に 4.2 V へ落ち込む。MAX809M (4.38 V) の RESET は約 0.29 秒で High、落ちて Low、戻って約 0.92 秒で High。R1 50 kΩ はマイコンのプルアップ。
+- `led_chaser_4017.schjson`・`tl494_pwm.schjson` (生成 `write_classic_ic_examples`、2026-12-31): LMC555 (10 kΩ・47 kΩ・1 µF、約 14 Hz) → CD4017B (Q4 → RESET で 4 進) → LED 4 つ、9 V。TL494 は 12 kΩ・10 nF で 10 kHz、DTC を 0 → 2.8 V に上げてパルスが短くなり 2.5 V で止まる (プッシュプル)。
+- `eeprom_boot_count.schjson` (生成 `write_eeprom_boot_count_example`、2026-12-31): 裸の ATmega328P-PU (16 MHz の水晶・22 pF 2 つ・RESET 10 kΩ) と 24LC256。スケッチは `crates/avr-sim/tests/firmware/boot_count.ino` をそのまま入れる (本物の命令で動かす)。試験 `the_atmega328p_counts_its_starts_in_the_eeprom` が 3 回起動して、LED の光る回数を数える。
 - 出力コンデンサの置き換え比較は `buck_cout_electrolytic.schjson` / `buck_cout_ceramic.schjson`(`buck_converter` のC1だけを電解 `CE_100u_16V` / セラミック `C_10u_0805` に替えたもの、生成 `write_buck_cout_examples`。ESRが効いてリップルは電解の方が大きい)。
 - インピーダンス比較は `cap_impedance.schjson`(1Ωの直列抵抗ごとに電解/セラミック/並列をつなぎ、AC解析で V(ZE/ZC/ZP)≒|Z|。低域は電解、1MHz以上はセラミックが低い。生成 `write_cap_impedance_example`)。
 - 電池は `part-lib/examples/{CR2032,AA_ALKALINE,LIION_18650}.part.json`(残量を蓄える巨大なC+残量で決まる電圧のBソース+内部抵抗。時間0だけ `Bpull` で残量を1に固定してDC解析でも満充電になる。サンプル `coin_cell_led.schjson`、レッスン10)。

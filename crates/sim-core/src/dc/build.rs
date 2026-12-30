@@ -259,6 +259,7 @@ pub(crate) fn compile(c: &Circuit) -> Compiled {
     let analog_out_cells: Vec<usize> = analog_out.iter().enumerate().filter(|(_, b)| **b).map(|(i, _)| i).collect();
     let dstat = DigStatic { groups, cell_group, analog_cells, analog_out, analog_out_cells };
     let dig = std::cell::RefCell::new(Dig {
+        ram: Default::default(),
         lv: vec![false; total_nodes + 1],
         seen: vec![false; n_cell_in],
         afrac: vec![0.0; n_cell_in],

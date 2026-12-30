@@ -1,0 +1,117 @@
+{
+  "name": "LMC555CM",
+  "category": "タイマ",
+  "description": "CMOS のタイマー 555 (SOIC-8)。NE555 と同じピンで差し替えられる。電源は 1.5〜15 V、電流は 5 V で 0.18 mA と少なく、電池の回路に向く。出力の High は電源の近くまで上がり、入力にほとんど電流が流れないので、大きい抵抗で長い時間を作れる。そのかわり出力は弱め (5 V で吸い込み 8 mA・はき出し 2 mA が目安)。リレーなどはトランジスタを足す。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lmc555.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-8_P1.27",
+  "height": 1.75,
+  "pins": [
+    {
+      "number": "1",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "TRIG",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "OUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "4",
+      "name": "RESET",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "CONT",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "6",
+      "name": "THRES",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "DISCH",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "8",
+      "name": "V+",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 15.0,
+    "i_max": 0.1,
+    "t_max": 150.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "1.5〜15 V"
+      },
+      {
+        "name": "電源電流",
+        "value": "0.18 mA (代表)",
+        "condition": "5 V"
+      },
+      {
+        "name": "出力の電流",
+        "value": "100 mA (絶対最大)"
+      },
+      {
+        "name": "一番高い周波数",
+        "value": "2.4 MHz (代表)",
+        "condition": "5 V"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "LMC555",
+    "text": "* LMC555: a divider of three equal resistors, two comparators, a latch and a CMOS output stage (SNAS558O, 25 C typical)\n.subckt LMC555 gnd trig out rst ctl thres disch vcc\n* the divider: 2/3 and 1/3 of the supply (100 kohm each is a guess; the table gives the voltages only)\nRd1 vcc ctl 100k\nRd2 ctl low 100k\nRd3 low gnd 100k\nRin1 trig gnd 1e12\nRin2 thres gnd 1e12\nRin3 rst gnd 1e12\n* the comparators' levels for the latch, as fractions of the supply\nBs s gnd V=V(vcc,gnd)*limit(0.5+100*(V(low)-V(trig)),0,1)\nBt t gnd V=V(vcc,gnd)*limit(0.5+100*(V(thres)-V(ctl)),0,1)\nBr r gnd V=V(vcc,gnd)*limit(0.5+100*(V(rst,gnd)-0.72),0,1)\nRs s gnd 1Meg\nRt t gnd 1Meg\nRr r gnd 1Meg\n* the trigger wins over the threshold, the reset over both; 150 ns from the trigger to the output\nYns inv ns 0 gnd vcc 60 0.5 0 0 0 s\nYrt and rt 0 gnd vcc 60 0.5 0 0 0 t ns\nYl srlatch q qb gnd vcc 60 0.5 0 0 1 td=150n s rt 0 0 r\nRq q gnd 1Meg\nRqb qb gnd 1Meg\n* the output: 0.3 V at 8 mA sinking (5 V), 0.3 V at 2 mA sourcing; stronger on 12 V (20 ohm and 70 ohm)\nBol out gnd I=V(out,gnd)*step(V(qb,gnd)-0.5*V(vcc,gnd),0.1)/(7.5+150/max(V(vcc,gnd),1))\nBoh vcc out I=V(vcc,out)*step(V(q,gnd)-0.5*V(vcc,gnd),0.1)/(12.9+685.7/max(V(vcc,gnd),1))\n* the discharge switch: 150 mV at 10 mA (5 V)\nBd disch gnd I=V(disch,gnd)*(step(V(qb,gnd)-0.5*V(vcc,gnd),0.1)/15+1e-10)\n* the supply current beside the divider's: 180 uA in all at 5 V\nBiq vcc gnd I=130u*tanh(V(vcc,gnd))+max(V(vcc,gnd),0)*3.4u\n.ends LMC555",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。しきい値は電源の 2/3 と 1/3、トリガから出力まで 150 ns、電源電流 0.18 mA (5 V)。",
+      "出力の抵抗は表の電圧から: 5 V で Low 37.5 Ω・High 150 Ω、12 V で 20 Ω・70 Ω。放電のスイッチは 15 Ω (5 V)。",
+      "中の分圧の抵抗 (100 kΩ × 3) は表に無いので置いた値です。CONT に外から電圧をかけるときだけ関わります。",
+      "扱わないもの: しきい値の個体差 (5 V で CONT 2.9〜3.8 V。時間は 1.0〜1.2 ms、代表 1.1 ms)、温度による変化 (75 ppm/℃)、切り替わりの一瞬の電源電流。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LMC555 データシート (SNAS558O、2026-11)"
+    }
+  }
+}
