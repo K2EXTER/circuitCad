@@ -108,7 +108,8 @@ CLAUDE.md のクレートの表にあった、ファイルごとの説明。CLAU
 - ツェナーダイオードを同じく(`zeners/*.zener.json`)作る `zener.rs`
 - フェライトビーズを値ごとの曲線の表 (`beads/*.bead.json`、村田 BLM18PG・BLM18AG) から作る `bead.rs`
 - タンタルコンデンサをデータシートの表を写した `tantalums/*.tant.json` から作る `tantalum.rs`
-- フィルムコンデンサを表 `films/*.film.json` から作る `film.rs` (WIMA MKS2・KEMET R76)
+- フィルムコンデンサを表 `films/*.film.json` から作る `film.rs` (WIMA MKS2・MKP-X2・MKP-Y2・KEMET R76)
+- バリスタを表 `varistors/*.var.json` から作る `varistor.rs` (Bourns MOV-10D・MOV-14D)
 - 積層セラミック (村田 GRM の E6、DC バイアスつき) を `mlccs/*.mlcc.json` から作る `mlcc.rs`(`ccad mlcc`)
 - 復帰形ヒューズ (PTC。Bel Fuse 0ZC□ の面実装 7 シリーズと村田 PRG18BC・PRG21AR・PRG21BC) を `ptcs/*.ptc.json` から作る `ptc.rs`
 - 電解・タンタル・セラミックの表の行をシリーズごとの耐圧・容量・大きさの家族にする `capfamily.rs`(起動時に部品に。部品一覧で 1 行)(KEMET T491。定格の `polar` で DC の定格の点検が使う電圧を見る)。絶縁型 DC-DC モジュール (村田 MEJ2) をセレクションガイドの表と図(`isodcdc/*.isodcdc.json`)から作る `isodcdc.rs`(`ccad fit …isodcdc.json`)。KiCad の記号・フットプリント・回路図の取り込み(`kicad*.rs`)

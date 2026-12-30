@@ -1,0 +1,576 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "5u",
+    "tran_stop": "20m",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        0,
+        20
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "SIN(0 141 50)"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "value": "PULSE(0 1000 5m 1u 30u 10u 1)"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        20,
+        0
+      ],
+      "refdes": "R1",
+      "rot": 1,
+      "value": "10"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        60,
+        20
+      ],
+      "refdes": "R2",
+      "rot": 1,
+      "value": "1Meg"
+    },
+    {
+      "custom": {
+        "glyph": "resistor",
+        "name": "MOV-14D271K",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "RV",
+        "ratings": {
+          "p_max": 0.6,
+          "rows": [
+            {
+              "condition": "最大",
+              "name": "続けて使える電圧",
+              "value": "交流 175 V rms・直流 225 V"
+            },
+            {
+              "condition": "直流 1 mA",
+              "name": "バリスタ電圧 V1mA",
+              "value": "270 V ±10 %"
+            },
+            {
+              "condition": "50 A、8/20 µs",
+              "name": "制限電圧",
+              "value": "455 V (最大)"
+            },
+            {
+              "condition": "8/20 µs、1 回",
+              "name": "サージ電流",
+              "value": "4500 A"
+            },
+            {
+              "condition": "1 回",
+              "name": "吸収エネルギー",
+              "value": "70 J"
+            },
+            {
+              "condition": "1 kHz",
+              "name": "容量",
+              "value": "888 pF (代表)"
+            },
+            {
+              "name": "使える温度",
+              "value": "−40〜105 ℃"
+            }
+          ],
+          "t_max": 105.0,
+          "v_max": 225.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "電流 I = 1 mA × (V ÷ 270 V)^22.48 と直列の抵抗 0.3618 Ω です。1 mA の電圧の公称値と、表の制限電圧の最大 (50 A で 455 V)、V-I の図の右端 (1000 A で 861 V、目で読んだ) を通します。守る側から見て厳しい (電圧が高く残る) 値です。",
+            "1 mA の電圧の個体差 ±10 % (243〜297 V) は、ばらつき・最悪ケースの解析でだけ入ります。1 mA より小さい漏れ電流は、式を延ばしたおおよその値です。",
+            "サージ電流 4500 A と吸収エネルギー 70 J を越えても、シミュレーションでは壊れません。繰り返しのサージで弱っていくこと、応答の遅れ (数十 ns)、足のインダクタンスも入っていません。"
+          ],
+          "name": "MOV_14D271K",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Bourns MOV-14DxxxK データシート (MOV-14D271K の行)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt MOV_14D271K a b\n* I = 1 mA (V / 270 V)^22.48 either way, 0.3618 ohm in series, 888 pF across it\nVref vr b DC 270\n* spread Vref 243 297 1 mA の電圧 (data sheet: ±10 %)\nBm a m I=1m*pwrs(V(a,m)/max(V(vr,b),1),22.48)\nCp a m 888p\nRm m b 0.3618\n.ends MOV_14D271K"
+        }
+      },
+      "footprint": "RV_Disc_D16.5_T4.2_P7.5",
+      "kind": "Custom",
+      "pos": [
+        40,
+        20
+      ],
+      "refdes": "RV1",
+      "rot": 1,
+      "value": "MOV-14D271K"
+    },
+    {
+      "custom": {
+        "glyph": "capacitor",
+        "name": "MKX2AW31004B00KSSD",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "C",
+        "ratings": {
+          "rows": [
+            {
+              "condition": "50・60 Hz",
+              "name": "定格電圧",
+              "value": "交流 305 V・直流 560 V (直流は連続の目安)"
+            },
+            {
+              "name": "安全規格",
+              "value": "X2 (IEC 60384-14、VDE・UL 認定)"
+            },
+            {
+              "name": "誘電体",
+              "value": "ポリプロピレン (PP)"
+            },
+            {
+              "condition": "ピーク電流で 10 A",
+              "name": "電圧の変わる速さ dV/dt",
+              "value": "100 V/µs (最大)"
+            },
+            {
+              "condition": "25 ℃ほど、最大",
+              "name": "tanδ",
+              "value": "1 kHz で 0.18 % 以下 (0.1 µF まで)・0.2 % 以下 (それより上)"
+            },
+            {
+              "condition": "共振点のインピーダンス (図、おおよその目安)",
+              "name": "ESR",
+              "value": "90mΩ"
+            },
+            {
+              "condition": "共振周波数から",
+              "name": "ESL",
+              "value": "4.163nH"
+            },
+            {
+              "name": "使える温度",
+              "value": "−55〜105 ℃"
+            }
+          ],
+          "t_max": 105.0,
+          "v_max": 560.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "ESR 90mΩ と ESL 4.163nH は、データシートの「インピーダンスと周波数」の図の、いちばん低い所を両端の容量で読み、間を直線 (対数) でつないだ値です。図はメーカーも「おおよその目安」としています。",
+            "損失は 1 つの抵抗で表すので、低い周波数の損失 (tanδ 1 kHz で 0.18 % 以下 (0.1 µF まで)・0.2 % 以下 (それより上)) は実物より小さく出ます。漏れ電流は入れていません (絶縁抵抗は数 GΩ 以上)。",
+            "容量の許容差 (±10 %) は、ばらつき・最悪ケースの解析でだけ入ります。温度による容量の変化は入れていません (このデータシートに値がありません)。電圧では変わりません。",
+            "電圧・交流電圧・dV/dt の定格を越えても、シミュレーションでは壊れません。直流の定格電圧は「部品の定格」で点検します。交流の電圧と dV/dt は自分で確かめてください。"
+          ],
+          "name": "MKX2AW31004B00KSSD",
+          "origin": {
+            "kind": "equivalent",
+            "source": "WIMA MKP-X2 データシート (03.26、72〜76 ページ)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt MKX2AW31004B00KSSD 1 2\nLesl 1 n_l 4.163n\nResr n_l n_c 90m\nC1 n_c 2 100n\n* spread C1 90n 110n 容量 (data sheet: ±10 %)\n.ends"
+        }
+      },
+      "footprint": "C_Rect_L18_W5_P15",
+      "kind": "Custom",
+      "pos": [
+        50,
+        0
+      ],
+      "refdes": "C1",
+      "rot": 1,
+      "value": "100n"
+    },
+    {
+      "custom": {
+        "glyph": "capacitor",
+        "name": "MKY22W14703F00KSSD",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "C",
+        "ratings": {
+          "rows": [
+            {
+              "condition": "50・60 Hz",
+              "name": "定格電圧",
+              "value": "交流 300 V・直流 1000 V (直流は連続の目安)"
+            },
+            {
+              "name": "安全規格",
+              "value": "Y2 (IEC 60384-14、VDE・UL 認定)"
+            },
+            {
+              "name": "誘電体",
+              "value": "ポリプロピレン (PP)"
+            },
+            {
+              "condition": "ピーク電流で 0.5 A",
+              "name": "電圧の変わる速さ dV/dt",
+              "value": "100 V/µs (最大)"
+            },
+            {
+              "condition": "25 ℃ほど、最大",
+              "name": "tanδ",
+              "value": "1 kHz で 0.18 % 以下 (0.1 µF まで)・0.2 % 以下 (それより上)"
+            },
+            {
+              "condition": "共振点のインピーダンス (図、おおよその目安)",
+              "name": "ESR",
+              "value": "259.818mΩ"
+            },
+            {
+              "condition": "共振周波数から",
+              "name": "ESL",
+              "value": "4.881nH"
+            },
+            {
+              "name": "使える温度",
+              "value": "−55〜105 ℃"
+            }
+          ],
+          "t_max": 105.0,
+          "v_max": 1000.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "ESR 259.818mΩ と ESL 4.881nH は、データシートの「インピーダンスと周波数」の図の、いちばん低い所を両端の容量で読み、間を直線 (対数) でつないだ値です。図はメーカーも「おおよその目安」としています。",
+            "損失は 1 つの抵抗で表すので、低い周波数の損失 (tanδ 1 kHz で 0.18 % 以下 (0.1 µF まで)・0.2 % 以下 (それより上)) は実物より小さく出ます。漏れ電流は入れていません (絶縁抵抗は数 GΩ 以上)。",
+            "容量の許容差 (±10 %) は、ばらつき・最悪ケースの解析でだけ入ります。温度による容量の変化は入れていません (このデータシートに値がありません)。電圧では変わりません。",
+            "電圧・交流電圧・dV/dt の定格を越えても、シミュレーションでは壊れません。直流の定格電圧は「部品の定格」で点検します。交流の電圧と dV/dt は自分で確かめてください。"
+          ],
+          "name": "MKY22W14703F00KSSD",
+          "origin": {
+            "kind": "equivalent",
+            "source": "WIMA MKP-Y2 データシート (03.26、77〜80 ページ)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt MKY22W14703F00KSSD 1 2\nLesl 1 n_l 4.881n\nResr n_l n_c 259.818m\nC1 n_c 2 4.7n\n* spread C1 4.23n 5.17n 容量 (data sheet: ±10 %)\n.ends"
+        }
+      },
+      "footprint": "C_Rect_L13_W5_P10",
+      "kind": "Custom",
+      "pos": [
+        80,
+        20
+      ],
+      "refdes": "C2",
+      "rot": 1,
+      "value": "4.7n"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        0,
+        15
+      ],
+      "text": "AC"
+    },
+    {
+      "pos": [
+        0,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        0,
+        -5
+      ],
+      "text": "SRC"
+    },
+    {
+      "pos": [
+        0,
+        5
+      ],
+      "text": "AC"
+    },
+    {
+      "pos": [
+        20,
+        -5
+      ],
+      "text": "SRC"
+    },
+    {
+      "pos": [
+        20,
+        5
+      ],
+      "text": "LINE"
+    },
+    {
+      "pos": [
+        60,
+        15
+      ],
+      "text": "LINE"
+    },
+    {
+      "pos": [
+        60,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        40,
+        15
+      ],
+      "text": "LINE"
+    },
+    {
+      "pos": [
+        40,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        50,
+        -5
+      ],
+      "text": "LINE"
+    },
+    {
+      "pos": [
+        50,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        80,
+        15
+      ],
+      "text": "LINE"
+    },
+    {
+      "pos": [
+        80,
+        25
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        0,
+        18
+      ],
+      "b": [
+        0,
+        15
+      ]
+    },
+    {
+      "a": [
+        0,
+        22
+      ],
+      "b": [
+        0,
+        25
+      ]
+    },
+    {
+      "a": [
+        0,
+        -2
+      ],
+      "b": [
+        0,
+        -5
+      ]
+    },
+    {
+      "a": [
+        0,
+        2
+      ],
+      "b": [
+        0,
+        5
+      ]
+    },
+    {
+      "a": [
+        20,
+        -2
+      ],
+      "b": [
+        20,
+        -5
+      ]
+    },
+    {
+      "a": [
+        20,
+        2
+      ],
+      "b": [
+        20,
+        5
+      ]
+    },
+    {
+      "a": [
+        60,
+        18
+      ],
+      "b": [
+        60,
+        15
+      ]
+    },
+    {
+      "a": [
+        60,
+        22
+      ],
+      "b": [
+        60,
+        25
+      ]
+    },
+    {
+      "a": [
+        40,
+        18
+      ],
+      "b": [
+        40,
+        15
+      ]
+    },
+    {
+      "a": [
+        40,
+        22
+      ],
+      "b": [
+        40,
+        25
+      ]
+    },
+    {
+      "a": [
+        50,
+        -2
+      ],
+      "b": [
+        50,
+        -5
+      ]
+    },
+    {
+      "a": [
+        50,
+        2
+      ],
+      "b": [
+        50,
+        5
+      ]
+    },
+    {
+      "a": [
+        80,
+        18
+      ],
+      "b": [
+        80,
+        15
+      ]
+    },
+    {
+      "a": [
+        80,
+        22
+      ],
+      "b": [
+        80,
+        25
+      ]
+    }
+  ]
+}

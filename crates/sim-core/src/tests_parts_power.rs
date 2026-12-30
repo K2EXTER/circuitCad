@@ -1664,3 +1664,37 @@ fn the_darlington_is_slow_and_the_zero_cross_triac_waits() {
     assert!(z[0] < 1e-3 && z[1] > 0.035 && z[2] > 0.035 && z[3] < 1e-3, "zero-cross: {z:?}");
     assert!(r[0] > 0.035 && r[1] > 0.035 && r[3] < 1e-3, "random: {r:?}");
 }
+
+/// A varistor from the table (MOV-14D271K) across a 100 V AC line: next to nothing flows at the line's peak, and a 50 A surge is
+/// held at the data sheet's highest clamping voltage; every one of the series holds its own at its test current.
+#[test]
+fn varistors_leave_the_line_alone_and_clamp_a_surge() {
+    let of = |name: &str| part_lib::varistor::bundled_parts().iter().find(|p| p.name == name).unwrap();
+    let across = |def: &PartDef, i: f64| {
+        let mut c = Circuit::new();
+        let a = c.node("a");
+        c.add(Element::ISource { name: "I1".into(), from: 0, to: a, wave: Waveform::Dc(i), ac: None });
+        res(&mut c, "R1", "a", "0", 1e6);
+        place(&mut c, def, "RV1", &[("1", "a"), ("2", "0")]);
+        v(&dc_op(&c).unwrap(), "a")
+    };
+    for s in part_lib::varistor::bundled() {
+        for (name, x) in &s.rows {
+            let got = across(of(name), x[3]);
+            assert!((got / x[4] - 1.0).abs() < 0.02, "{name}: {got} V at {} A, not {}", x[3], x[4]);
+        }
+    }
+    let mut c = Circuit::new();
+    let (l, s) = (c.node("l"), c.node("s"));
+    c.add(Element::VSource { name: "VAC".into(), p: l, n: 0, wave: Waveform::Sin { vo: 0.0, va: 141.4, freq: 50.0, td: 0.0, theta: 0.0, phase: 0.0 }, ac: None });
+    // a 3 kV surge through 60 Ohm at the top of the wave
+    res(&mut c, "RL", "s", "a", 60.0);
+    c.add(Element::VSource { name: "VS".into(), p: s, n: l, wave: Waveform::Pulse { v1: 0.0, v2: 3e3, td: 5e-3, tr: 1e-6, tf: 10e-6, pw: 10e-6, per: 1.0 }, ac: None });
+    place(&mut c, of("MOV-14D271K"), "RV1", &[("1", "a"), ("2", "0")]);
+    let t = transient(&c, &TranSettings { tstop: 20e-3, tstep: 10e-6, uic: false }).unwrap();
+    let i = t.signal("I(RL)").unwrap();
+    let quiet = (0..t.time.len()).filter(|&k| t.time[k] < 4.9e-3 || t.time[k] > 6e-3).map(|k| i.values[k].abs()).fold(0.0, f64::max);
+    assert!(quiet < 1e-3, "under 1 mA on 100 V AC: {quiet} A");
+    let top = t.signal("V(a)").unwrap().values.iter().cloned().fold(0.0, f64::max);
+    assert!((400.0..460.0).contains(&top), "the surge is held near 455 V: {top} V");
+}

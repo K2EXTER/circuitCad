@@ -4751,6 +4751,40 @@ fn write_triac_lamp_example() {
     std::fs::write(root.join("triac_lamp.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
 }
 
+/// Generates docs/examples/ac_input_protection.schjson: the entry of a device on 100 V AC (141 V peak, 50 Hz): a 1 kV surge on the
+/// top of the wave comes through 10 Ohm of wiring, a MOV-14D271K varistor holds it near 455 V, an X2 capacitor (0.1 uF) lies across
+/// the line with its 1 MOhm discharge resistor, a Y2 capacitor (4700 pF) goes to the earthed case. 20 ms of transient at 5 us:
+/// `cargo test -p app write_ac_input_protection_example -- --ignored`
+#[test]
+#[ignore]
+fn write_ac_input_protection_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let find = |n: &str| part_lib::film::bundled_parts().iter().chain(part_lib::varistor::bundled_parts()).find(|p| p.name == n).unwrap_or_else(|| panic!("{n}"));
+    let mut s = sch_core::Schematic::default();
+    for (at, value, plus, minus) in [((0, 20), "SIN(0 141 50)", "AC", "GND"), ((0, 0), "PULSE(0 1000 5m 1u 30u 10u 1)", "SRC", "AC")] {
+        let v = s.add(Kind::VSource, at, 0);
+        s.components[v].value = value.into();
+        label(&mut s, v, "+", plus);
+        label(&mut s, v, "-", minus);
+    }
+    for (at, value, a, z) in [((20, 0), "10", "SRC", "LINE"), ((60, 20), "1Meg", "LINE", "GND")] {
+        let r = s.add(Kind::Resistor, at, 1);
+        s.components[r].value = value.into();
+        label(&mut s, r, "1", a);
+        label(&mut s, r, "2", z);
+    }
+    for (at, name) in [((40, 20), "MOV-14D271K"), ((50, 0), "MKX2AW31004B00KSSD"), ((80, 20), "MKY22W14703F00KSSD")] {
+        let p = find(name);
+        let u = s.add_custom(p.symbol(), &p.default_value(), &p.footprint_name(), at, 1);
+        label(&mut s, u, "1", "LINE");
+        label(&mut s, u, "2", "GND");
+    }
+    let mut v = serde_json::to_value(&s).unwrap();
+    let settings = crate::schematic::SheetSettings { tran_stop: "20m".into(), tran_step: "5u".into(), ..Default::default() };
+    crate::schematic::with_settings(&mut v, &settings);
+    std::fs::write(root.join("ac_input_protection.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+}
+
 /// Generates docs/examples/buck_mp1584.schjson: the MPS MP1584EN, the buck of the small cheap step-down modules, as the data
 /// sheet's figure 4 (5 V): 12 V in, EN from the divider 100 k / 24.9 k (on above about 7.5 V), FREQ 100 k (900 kHz), BST 100 nF,
 /// a 1N5819 catch diode, 15 uH, 22 uF, R1 210 k and R2 40.2 k (0.8 V x 6.22 = 5 V), COMP 100 k + 150 pF; a 1 A current source as the load. The

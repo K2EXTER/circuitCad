@@ -19,6 +19,9 @@ pub struct Series {
     pub dielectric: String,
     /// What the series is for, in the part's description.
     pub feature: String,
+    /// A safety capacitor's class and approvals ("X2 (IEC 60384-14 …)"): it is rated and listed by its AC voltage. Empty for the others.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub class: String,
     /// What to know when using it, after the numbers in the description.
     pub usage: String,
     pub datasheet: String,
@@ -77,7 +80,7 @@ impl Row {
     }
 }
 
-const BUNDLED: &[&str] = &[include_str!("../films/MKS2.film.json"), include_str!("../films/R76.film.json")];
+const BUNDLED: &[&str] = &[include_str!("../films/MKS2.film.json"), include_str!("../films/R76.film.json"), include_str!("../films/MKP-X2.film.json"), include_str!("../films/MKP-Y2.film.json")];
 
 /// The bundled series (`crates/part-lib/films/`).
 pub fn bundled() -> &'static [Series] {
@@ -101,6 +104,11 @@ fn up(v: f64, step: f64) -> f64 {
 }
 
 impl Series {
+    /// The voltage the parts list sorts and shows a row by: the DC one, a safety capacitor's AC one.
+    pub fn list_volts(&self, r: &Row) -> f64 {
+        if self.class.is_empty() { r.vdc } else { r.vac }
+    }
+
     pub fn rows(&self) -> Vec<Row> {
         self.rows
             .iter()
@@ -136,14 +144,13 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
     let pad = up(drill + 2.0 * crate::thru_hole::ANNULAR_RING, 0.1);
     let hole = |pin: &str, x: f64, shape: &str| json!({"pin": pin, "x": x, "y": 0.0, "shape": shape, "w": pad, "h": pad, "drill": drill, "slot": 0.0, "slot_v": false});
     let range = format!("{}〜{} ℃", g(s.temp[0]).replace('-', "−"), g(s.temp[1]));
+    let volts = if s.class.is_empty() { format!("直流 {} V・交流 {} V", g(r.vdc), g(r.vac)) } else { format!("交流 {} V・直流 {} V (直流は連続の目安)", g(r.vac), g(r.vdc)) };
     let desc = format!(
-        "{} {} {} フィルムコンデンサ {cap} ±{} % 直流 {} V・交流 {} V ({})。足の間隔 {} mm、本体 {} × {} × {} mm (長さ × 厚さ × 高さ)。極性はありません。{}。{}。穴径 {} mm・パッド径 {} mm は足の径 {} mm からの目安 (メーカーの推奨ではない)。{} で確かめた ({})",
+        "{} {} {} フィルムコンデンサ {cap} ±{} % {volts} ({})。足の間隔 {} mm、本体 {} × {} × {} mm (長さ × 厚さ × 高さ)。極性はありません。{}。{}。穴径 {} mm・パッド径 {} mm は足の径 {} mm からの目安 (メーカーの推奨ではない)。{} で確かめた ({})",
         s.maker,
         s.series,
         s.dielectric,
         g(s.tol_pct),
-        g(r.vdc),
-        g(r.vac),
         s.feature,
         g(r.pitch),
         g(r.l),
@@ -158,13 +165,16 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
         s.checked
     );
     let mut rows = vec![
-        json!({"name": "定格電圧", "value": format!("直流 {} V・交流 {} V", g(r.vdc), g(r.vac)), "condition": format!("{} ℃まで。その上は 1 ℃ごとに {} % 下げる。交流は 50 Hz", g(s.rated_temp), g(s.derate_pct))}),
+        json!({"name": "定格電圧", "value": volts, "condition": if s.derate_pct > 0.0 { format!("{} ℃まで。その上は 1 ℃ごとに {} % 下げる。交流は 50 Hz", g(s.rated_temp), g(s.derate_pct)) } else { "50・60 Hz".into() }}),
         json!({"name": "誘電体", "value": s.dielectric, "condition": ""}),
         json!({"name": "電圧の変わる速さ dV/dt", "value": format!("{} V/µs (最大)", g(r.dvdt)), "condition": format!("ピーク電流で {} A", g((r.dvdt * r.cap_uf * 10.0).round() / 10.0))}),
         json!({"name": "tanδ", "value": s.tan_d, "condition": "25 ℃ほど、最大"}),
         json!({"name": "ESR", "value": format!("{esr}Ω"), "condition": if from_figure { "共振点のインピーダンス (図、おおよその目安)" } else { "100 kHz、最大" }}),
         json!({"name": "ESL", "value": format!("{esl}H"), "condition": if from_figure { "共振周波数から" } else { "代表値" }}),
     ];
+    if !s.class.is_empty() {
+        rows.insert(1, json!({"name": "安全規格", "value": s.class, "condition": ""}));
+    }
     if r.i_rms > 0.0 {
         rows.push(json!({"name": "流せる電流", "value": format!("{} A rms", g(r.i_rms)), "condition": "100 kHz・85 ℃、中の温度の上がり約 20 ℃まで"}));
         rows.push(json!({"name": "熱抵抗", "value": format!("{} K/W", g(r.rth)), "condition": "最大"}));
@@ -232,6 +242,14 @@ mod tests {
                 n += 1;
                 let b = r.part.as_bytes();
                 let digit = |k: usize| f64::from(b[k] - b'0');
+                if !s.class.is_empty() {
+                    // MKX2AW 3 100 4: the decade (3 → 0.1 µF), three figures, the lead spacing
+                    let pitch = match b[10] { b'2' => 7.5, b'3' => 10.0, b'4' => 15.0, b'5' => 22.5, b'6' => 27.5, b'7' => 37.5, _ => 0.0 };
+                    let cap = (digit(7) + digit(8) / 10.0 + digit(9) / 100.0) * 10f64.powf(digit(6) - 4.0);
+                    assert!(r.pitch == pitch && (r.cap_uf / cap - 1.0).abs() < 0.001, "{}", r.part);
+                    assert!(r.l > r.pitch && r.h > 7.0 && (3e-9..30e-9).contains(&r.esl), "{}", r.part);
+                    continue;
+                }
                 let (volts, cap) = if s.series == "MKS2" {
                     // MKS2 C 0 3 1001: the decade (3 → 0.1 µF) and four figures ("1001" is 1.0, "4701" 4.7)
                     let v = match b[4] { b'C' => 63.0, b'D' => 100.0, b'F' => 250.0, b'G' => 400.0, b'J' => 630.0, _ => 0.0 };
@@ -249,7 +267,7 @@ mod tests {
             }
             assert!(s.rows.iter().any(|r| r.0 == s.default), "{}", s.series);
         }
-        assert_eq!(n, 65 + 602);
+        assert_eq!(n, 65 + 602 + 101 + 55);
     }
 
     /// The MKS 2's figure at its two ends: 0.01 µF is lowest at 19.8 MHz with 0.19 Ohm, 4.7 µF at 0.71 MHz with 8.9 mOhm.

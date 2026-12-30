@@ -401,7 +401,7 @@ impl SchEditor {
                         } else if ui.small_button(i18n::tr("シリーズを削除…")).on_hover_text(i18n::tr("自分で作ったこのシリーズを、全部の値ごとライブラリから消します (押したあとに、もう一度確かめます)")).clicked() {
                             self.lib.delete = Some(n);
                         }
-                    } else if member.is_some() || family.is_some() {
+                    } else if member.is_some() || family.is_some() || part_lib::drumfam::member(&d.name).is_some() {
                         // a bundled series is not a file in the library folder: there is nothing to delete (a capacitor family's
                         // part comes back from its table when a file of the same name is deleted)
                     } else if self.lib.delete.as_deref() == Some(d.name.as_str()) {

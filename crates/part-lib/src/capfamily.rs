@@ -104,7 +104,7 @@ pub fn bundled() -> &'static [Family] {
             }
         }
         for s in film::bundled() {
-            let members = s.rows().iter().map(|r| Member { name: r.part.to_ascii_uppercase(), volts: r.vdc, cap_uf: r.cap_uf, size: r.size() }).collect();
+            let members = s.rows().iter().map(|r| Member { name: r.part.to_ascii_uppercase(), volts: s.list_volts(r), cap_uf: r.cap_uf, size: r.size() }).collect();
             out.push(family(&s.maker, &s.series, "フィルム", &format!("{} {}", s.dielectric, s.feature), std::slice::from_ref(&s.default), members));
         }
         out
