@@ -1,0 +1,114 @@
+[
+  {
+    "name": "TSAL6200",
+    "category": "LED",
+    "description": "赤外線の LED 5 mm (940 nm、せまい ±17°) TSAL6200。リモコンの送信や、物が横切ったのを見つけるセンサーに。光は目に見えない (スマートフォンのカメラには写ることが多い)。連続で 100 mA、短いパルスなら 1 A まで。足の短い側がカソードで、電流を決める抵抗を必ず直列に入れる。リモコンの受光 TSOP38238 と組。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/81010/tsal6200.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -1.27,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 1.27,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.8,
+          "h": 1.8,
+          "drill": 0.9,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "LED_5mm_TSAL",
+    "height": 8.7,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "TSAL6200",
+      "text": ".model TSAL6200 D(IS=4.509e-19 N=1.198 RS=1 BV=5 IBV=1e-05 CJO=4e-11 VJ=0.7 M=0.5)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay TSAL6200 データシート (Document Number 81010, Rev. 2.4, 2014-03)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 4 (順方向電流と電圧、パルス 100 µs) を読んだ 5 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 表の Cj の typ 40 pF (0 V。曲線が無いので VJ と M は決め打ち)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、逆電圧の最大 5 V に置いた (電流は表の IR の最大 10 µA)。",
+        "逆回復は扱いません (データシートに trr は無い)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay TSAL6200 データシート (Document Number 81010, Rev. 2.4, 2014-03)"
+      }
+    },
+    "ratings": {
+      "v_max": 5.0,
+      "i_max": 0.1,
+      "p_max": 0.16,
+      "t_max": 100.0,
+      "theta_ja": 230.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.35 V (代表)、1.6 V (最大)",
+          "condition": "IF = 100 mA"
+        },
+        {
+          "name": "放射の強さ",
+          "value": "72 mW/sr (代表)",
+          "condition": "IF = 100 mA"
+        },
+        {
+          "name": "波長",
+          "value": "940 nm"
+        },
+        {
+          "name": "ピーク電流",
+          "value": "200 mA",
+          "condition": "デューティ 1/2、パルス 100 µs"
+        }
+      ]
+    },
+    "glyph": "led",
+    "body": {
+      "shape": "circle",
+      "w": 5.8,
+      "h": 0.0,
+      "x": 0.0,
+      "y": 0.0,
+      "mark": "bar",
+      "mark_pin": "K"
+    }
+  }
+]

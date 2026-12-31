@@ -1,0 +1,157 @@
+{
+  "name": "INA226AIDGSR",
+  "category": "センサ",
+  "description": "I²C で電流・電圧・電力を読む IC (VSSOP-10)。INA219 より細かく、抵抗の両端は 2.5 µV 刻み (±81.92 mV まで)、線の電圧は 1.25 mV 刻みで 0〜36 V。電圧は VBUS の足で測るので、負荷の側へつなぐ。0.1 Ω なら ±0.8 A、0.01 Ω なら ±8 A まで。決めた値を超えると ALERT (オープンドレイン) が Low になる。アドレスは 0x40〜0x4F (A0・A1 の先で決まる。両方 GND で 0x40)。足が細かいので、ブレッドボードではモジュールを使う。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/ina226.pdf",
+  "prefix": "U",
+  "footprint_name": "VSSOP-10_P0.5",
+  "height": 1.1,
+  "package": {
+    "type": "dual",
+    "pins": 10,
+    "pitch": 0.5,
+    "row_spacing": 4.4,
+    "pad_len": 1.45,
+    "pad_width": 0.3
+  },
+  "pins": [
+    {
+      "number": "10",
+      "name": "IN+",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "IN-",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "VBUS",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "SCL",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "SDA",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "3",
+      "name": "ALERT",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "2",
+      "name": "A0",
+      "side": "right",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "1",
+      "name": "A1",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "VS",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "7",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 6.0,
+    "t_max": 150.0,
+    "rows": [
+      {
+        "name": "電源 VS",
+        "value": "2.7〜5.5 V (最大定格 6 V)"
+      },
+      {
+        "name": "測れる線の電圧",
+        "value": "0〜36 V"
+      },
+      {
+        "name": "抵抗の両端の電圧",
+        "value": "±81.92 mV まで"
+      },
+      {
+        "name": "電源の電流",
+        "value": "330 µA (代表)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVS",
+      "kind": "C",
+      "value": "100n",
+      "pin": "6",
+      "to": "GND",
+      "note": "電源のデカップリング。IC のすぐそばに"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "5",
+      "to": "6",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "4",
+      "to": "6",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "I2C_INA226",
+    "text": ".subckt I2C_INA226 a1 a0 alert sda scl vs gnd vbus inm inp\n* its side of the bus is the real chip's (avr-sim's c/i2c_sensors.c), which moves the sources and resistances here\nBq vs gnd I=330u*tanh(max(V(vs,gnd),0)/2)\nBip inp gnd I=0.1u*tanh(max(V(inp,gnd),0))\nBim inm gnd I=0.1u*tanh(max(V(inm,gnd),0))\nRvb vbus gnd 830k\n* ALERT: an open drain, on while Valert is 1\nValert al gnd DC 0\nBal alert gnd I=V(alert,gnd)*(limit(V(al,gnd),0,1)/60+1e-9)\nRa0 a0 gnd 100Meg\nRa1 a1 gnd 100Meg\nRsda sda gnd 100Meg\nRscl scl gnd 100Meg\n.ends I2C_INA226",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "limits": [
+      "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+      "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+      "値は 1 回の変換が終わったときのものです (実物は変換の間の平均)。",
+      "平均の回数と変換の時間・キャリブレーションによる電流と電力の計算・ALERT の 5 種類の条件・ラッチも動きます。",
+      "扱わないもの: 測定の誤差と雑音。",
+      "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI INA226 データシート (SBOS547C、2026-08)"
+    }
+  }
+}

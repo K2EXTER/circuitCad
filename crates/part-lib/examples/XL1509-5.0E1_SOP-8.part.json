@@ -1,0 +1,193 @@
+{
+  "name": "XL1509-5.0",
+  "category": "レギュレータ",
+  "description": "降圧 DC-DC コンバータ 2A・150kHz、出力 5V 固定 (SOP-8、ピン1=VIN 2=SW 3=FB 4=EN 5〜8=GND)。小さい安い降圧モジュールによく載っている。LM2596 と同じ使い方で、外にショットキーダイオードとコイル (68µH)・出力コンデンサ (180µF 以上) が要る。FB は出力 (コイルとコンデンサのつなぎ目) に直接つなぐ。入力 7〜40V。EN は Low か開放で動く (High で止まる)。データシートの typ から作った、スイッチを入り切りする動作モデル",
+  "datasheet": "https://www.xlsemi.com/datasheet/XL1509-EN.pdf",
+  "prefix": "U",
+  "footprint_name": "SOP-8_XL1509",
+  "height": 1.75,
+  "pins": [
+    {
+      "number": "1",
+      "name": "VIN",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "EN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "SW",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "3",
+      "name": "FB",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.7,
+        "y": 1.905,
+        "shape": "rect",
+        "w": 1.55,
+        "h": 0.6
+      },
+      {
+        "pin": "2",
+        "x": -2.7,
+        "y": 0.635,
+        "shape": "rect",
+        "w": 1.55,
+        "h": 0.6
+      },
+      {
+        "pin": "3",
+        "x": -2.7,
+        "y": -0.635,
+        "shape": "rect",
+        "w": 1.55,
+        "h": 0.6
+      },
+      {
+        "pin": "4",
+        "x": -2.7,
+        "y": -1.905,
+        "shape": "rect",
+        "w": 1.55,
+        "h": 0.6
+      },
+      {
+        "pin": "5",
+        "x": 2.7,
+        "y": -1.905,
+        "shape": "rect",
+        "w": 1.55,
+        "h": 0.6
+      },
+      {
+        "pin": "5",
+        "x": 2.7,
+        "y": -0.635,
+        "shape": "rect",
+        "w": 1.55,
+        "h": 0.6
+      },
+      {
+        "pin": "5",
+        "x": 2.7,
+        "y": 0.635,
+        "shape": "rect",
+        "w": 1.55,
+        "h": 0.6
+      },
+      {
+        "pin": "5",
+        "x": 2.7,
+        "y": 1.905,
+        "shape": "rect",
+        "w": 1.55,
+        "h": 0.6
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "XL1509-5.0",
+    "text": ".subckt XL1509-5.0 vin out gnd fb onoff\n* ON/OFF: on below 1.1 V; pulled low inside through 500 kΩ (an open pin runs the part); no switching below 4.5 V in\nRonf onoff gnd 500000\nBon on gnd V=step(1.1-V(onoff,gnd),0.02)*step(V(vin,gnd)-4.5,0.05)\n* supply current: 2 mA running, 80 uA turned off (the switch's base drive is not counted)\nBq vin gnd I=(8e-05+0.00192*V(on,gnd))*tanh(V(vin,gnd))\n* the clock: a ramp from 0 to 1 V over each cycle of 150 kHz\nBr r gnd V=time*150000-floor(time*150000)\n* the reference's difference from part to part (0 V; the variation analyses move it over the data sheet's range)\nVtol vt gnd DC 0\n* spread Vtol -0.2 0.2 vout (data sheet: FB 4.8 to 5.2 V)\nBref ref gnd V=5+V(vt,gnd)\n* error amplifier: 1000 uA/V into COMP and the internal compensation 3.471 kΩ + 31.9 nF (set for a crossover at 10 kHz with 12 V to 5 V, 68 uH, 180 uF, ESR 0.05 Ω)\nBea gnd comp I=limit(0.001*(V(ref,gnd)-V(fb,gnd)),-200u,200u)\nRc comp cz 3470.89\nCc cz gnd 3.18749e-08\nRcl comp gnd 100Meg\nBcl comp gnd I=10*(max(V(comp,gnd)-1.1,0)+min(V(comp,gnd),0))+(1-V(on,gnd))*V(comp,gnd)*1m\nRfb fb gnd 100Meg\n* the switch: set at the start of each cycle, reset when the ramp passes COMP (100 % duty when COMP is above the ramp) or its current reaches the limit 4 A\nBset set gnd V=(1-step(V(r,gnd)-0.02,0.002))*V(on,gnd)\nBrst rst gnd V=max(step(1*V(r,gnd)-V(comp,gnd),0.005)*step(V(r,gnd)-0.02,0.002),max(step(I(Vsw)-4,0.05),1-V(on,gnd)))\nBq1 gnd q I=1m*(V(set,gnd)*(1-V(rst,gnd))*(1-V(q,gnd))-V(rst,gnd)*V(q,gnd)+limit(time*1e9,0,1)*(1-V(set,gnd))*(1-V(rst,gnd))*(step(V(q,gnd)-0.5,0.1)-V(q,gnd)))\nCq q gnd 20p\nRq q gnd 1G\n* switching losses, taken from VIN: 95 ns times the switch's current (V(ih): its mean while on) a cycle, none at 100 % duty; set from the data sheet's efficiency\nBih gnd ih I=1m*V(q,gnd)*(I(Vsw)-V(ih,gnd))\nCih ih gnd 2e-08\nRih ih gnd 1G\nBsl vin gnd I=0.01425*V(ih,gnd)*V(on,gnd)*(1-step(V(comp,gnd)-1,0.02))\n* the Darlington switch: a diode's drop and 0.1428 Ω in series (0.95 V at 0.5 A, 1.2 V at 2 A); the catch diode is outside\nVsw vin swa DC 0\nDsat swa swb DSAT\nSsw swb out q gnd SWQ\n.model DSAT D(IS=8.666e-16 N=1 RS=0.142776)\n.model SWQ SW(RON=0.001 ROFF=1e8 VT=0.5 VW=0.1)\n.ends XL1509-5.0",
+    "pins": [
+      "1",
+      "2",
+      "5",
+      "3",
+      "4"
+    ],
+    "limits": [
+      "XLSEMI XL1509 データシート Rev 2.6 の電気的特性の表 の表の typ から作った、実際にスイッチを入り切りする動作モデルです (基準電圧 5 V、150 kHz、スイッチの飽和電圧 0.95 V (0.5 A)・1.2 V (2 A)、電流制限 4 A)。デューティ比、コイルのリップル電流、外のダイオードの導通 (軽い負荷では電流の途切れる不連続モード)、出力のリップル、スイッチの導通損失が波形に出ます。",
+      "表に無い値は図から: スイッチの飽和電圧は表に 2 A の 1.2 V しか無いので、0.5 A では 0.95 V と仮に置いた。内部の補償は書かれていないので、応用回路 (12 V から 5 V、68 µH・180 µF) で帯域 10 kHz と仮に置いた。切り替わりの損失は表の効率 (12 V から 5 V・2 A で 82 %) から。",
+      "制御は電圧モード (時計ののこぎり波と誤差アンプの出力を比べる) です。内部の補償はデータシートに無いので、誤差アンプ 1000 µA/V・3.471 kΩ と 31.9 nF (零点は出力の LC の共振 1.44 kHz)・のこぎり波 1 V と仮に置き、データシートの設計例 (12 V から 5 V・2 A、68 µH・180 µF・ESR 0.05 Ω) で帯域 10 kHz (位相余裕 24 度) になるようにしました。入力電圧で帯域が変わり (入力に比例)、ESR の小さいセラミックの出力コンデンサでは位相が足りず発振しやすいのは、実物の電圧モードと同じです。",
+      "ON/OFF ピンが 1.1 V より高いと止まり (80 µA)、開放か GND で動きます。ソフトスタートは無いので、電源を入れた直後はデューティ 100 % でコイルの電流が電流制限まで上がり、出力が少し行き過ぎます (実物も同じ)。",
+      "切り替わりの損失は、1 周期ごとに 入力電圧 × 95 ns × スイッチの電流 を VIN から取る形で入れてあります。データシートの効率のグラフに合うように決めた値で、波形の縁の形は、これには合わせていません。",
+      "扱わないもの: スイッチの切り替わりの時間、ベースを動かす電流、電流制限が続いたときに周波数を下げる 2 段めの保護、過熱保護、温度による変化。キャッチダイオード (ショットキー) は外に付けてください (無いとスイッチが切れた瞬間に OUTPUT が大きく負に振れます)。",
+      "時間刻みは 1 周期の 1/50 以下 (150 kHz なら 133 ns) にしてください。粗いと、スイッチの切り替わりの位置がずれて出力の平均がずれます。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "XLSEMI XL1509 データシート (Rev 2.6)"
+    }
+  },
+  "ratings": {
+    "v_max": 40,
+    "i_max": 2,
+    "t_max": 125,
+    "theta_ja": 100,
+    "rows": [
+      {
+        "name": "入力電圧",
+        "value": "7〜40V"
+      },
+      {
+        "name": "出力電圧",
+        "value": "5V (4.8〜5.2V)"
+      },
+      {
+        "name": "スイッチング周波数",
+        "value": "150kHz (127〜173kHz)"
+      },
+      {
+        "name": "スイッチの電流制限",
+        "value": "4A (代表)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CIN",
+      "kind": "C",
+      "value": "470u",
+      "pin": "1",
+      "to": "GND",
+      "note": "電解。入力のすぐそばに"
+    },
+    {
+      "name": "CIN2",
+      "kind": "C",
+      "value": "1u",
+      "pin": "1",
+      "to": "GND",
+      "note": "セラミック"
+    },
+    {
+      "name": "L1",
+      "kind": "L",
+      "value": "68u",
+      "pin": "2",
+      "to": "3",
+      "note": "応用回路の値"
+    },
+    {
+      "name": "COUT",
+      "kind": "C",
+      "value": "180u",
+      "pin": "3",
+      "to": "GND",
+      "note": "応用回路の値 (低い ESR の電解)"
+    }
+  ]
+}

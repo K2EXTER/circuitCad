@@ -1,0 +1,103 @@
+{
+  "name": "WS2812B",
+  "category": "LED",
+  "description": "信号 1 本で色を変えられるフルカラー LED (5 × 5 mm の面実装)。NeoPixel と呼ばれるテープや輪の中身。DOUT を次の DIN へつないで何個でも並べられる。電源は 3.5〜5.3 V で (数が多いときは、マイコンとは別の電源から)。5 V で使うと信号の High は 3.5 V 以上要るので、3.3 V のマイコンからはレベル変換 (74AHCT125 など) を入れる。最初の 1 個の DIN に 330 Ω ほどの抵抗を入れる。モデルなし (色の信号はシミュレーションできない)",
+  "datasheet": "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf",
+  "prefix": "D",
+  "footprint_name": "WS2812B_5x5",
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.45,
+        "y": 1.65,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "2",
+        "x": -2.45,
+        "y": -1.65,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "3",
+        "x": 2.45,
+        "y": -1.65,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "4",
+        "x": 2.45,
+        "y": 1.65,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      }
+    ]
+  },
+  "body": {
+    "shape": "rect",
+    "w": 5.0,
+    "h": 5.0
+  },
+  "pins": [
+    {
+      "number": "4",
+      "name": "DIN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "DOUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "1",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "3",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.3,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "3.5〜5.3 V"
+      },
+      {
+        "name": "信号の High",
+        "value": "0.7 × VDD 以上"
+      },
+      {
+        "name": "信号の速さ",
+        "value": "800 kb/s"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "1",
+      "to": "GND",
+      "note": "電源のバイパス。LED 1 個に 1 つ、すぐそばに"
+    }
+  ]
+}

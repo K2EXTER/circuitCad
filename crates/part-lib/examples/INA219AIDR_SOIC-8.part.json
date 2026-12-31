@@ -1,117 +1,144 @@
 {
- "name": "INA219AIDR",
- "category": "センサ",
- "description": "I²C で電流・電圧・電力を読む IC (SOIC-8)。電源の + の側に小さい抵抗 (0.1 Ω など) を入れ、その両端を IN+・IN− へ。0〜26 V の線を測れる。アドレスは 0x40〜0x4F (A0・A1 の先で決まる。両方 GND で 0x40)。0.1 Ω なら ±3.2 A まで、0.1 mA 刻み。モデルなし (通信の中身はシミュレーションできない)",
- "datasheet": "https://www.ti.com/lit/ds/symlink/ina219.pdf",
- "prefix": "U",
- "value": "INA219AIDR",
- "footprint_name": "SOIC-8_3.9x4.9_P1.27",
- "height": 1.75,
- "package": {
-  "type": "dual",
-  "pins": 8,
-  "pitch": 1.27,
-  "row_spacing": 5.4,
-  "pad_len": 1.55,
-  "pad_width": 0.6
- },
- "pins": [
-  {
-   "number": "8",
-   "name": "IN+",
-   "side": "left",
-   "kind": "input"
+  "name": "INA219AIDR",
+  "category": "センサ",
+  "description": "I²C で電流・電圧・電力を読む IC (SOIC-8)。電源の + の側に小さい抵抗 (0.1 Ω など) を入れ、その両端を IN+・IN− へ。0〜26 V の線を測れる。アドレスは 0x40〜0x4F (A0・A1 の先で決まる。両方 GND で 0x40)。0.1 Ω なら ±3.2 A まで、0.1 mA 刻み。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/ina219.pdf",
+  "prefix": "U",
+  "value": "INA219AIDR",
+  "footprint_name": "SOIC-8_3.9x4.9_P1.27",
+  "height": 1.75,
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
   },
-  {
-   "number": "7",
-   "name": "IN-",
-   "side": "left",
-   "kind": "input"
+  "pins": [
+    {
+      "number": "8",
+      "name": "IN+",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "IN-",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "SCL",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "SDA",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "2",
+      "name": "A0",
+      "side": "right",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "1",
+      "name": "A1",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "VS",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "6",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 6.0,
+    "t_max": 150.0,
+    "rows": [
+      {
+        "name": "電源 VS",
+        "value": "3〜5.5 V (最大定格 6 V)"
+      },
+      {
+        "name": "測れる線の電圧",
+        "value": "0〜26 V"
+      },
+      {
+        "name": "抵抗の両端の電圧",
+        "value": "±320 mV まで (4 段で選ぶ)"
+      },
+      {
+        "name": "使える温度",
+        "value": "−40〜+125 °C"
+      }
+    ]
   },
-  {
-   "number": "4",
-   "name": "SCL",
-   "side": "right",
-   "kind": "input"
-  },
-  {
-   "number": "3",
-   "name": "SDA",
-   "side": "right",
-   "kind": "bidir"
-  },
-  {
-   "number": "2",
-   "name": "A0",
-   "side": "right",
-   "kind": "input",
-   "gap": 1
-  },
-  {
-   "number": "1",
-   "name": "A1",
-   "side": "right",
-   "kind": "input"
-  },
-  {
-   "number": "5",
-   "name": "VS",
-   "side": "top",
-   "kind": "power_in"
-  },
-  {
-   "number": "6",
-   "name": "GND",
-   "side": "bottom",
-   "kind": "power_in"
+  "companions": [
+    {
+      "name": "CVS",
+      "kind": "C",
+      "value": "100n",
+      "pin": "5",
+      "to": "GND",
+      "note": "電源のデカップリング。IC のすぐそばに"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "4",
+      "to": "5",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "3",
+      "to": "5",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "I2C_INA219",
+    "text": ".subckt I2C_INA219 a1 a0 sda scl vs gnd inm inp\n* its side of the bus is the real chip's (avr-sim's c/i2c_sensors.c), which moves the sources and resistances here\nBq vs gnd I=0.7m*tanh(max(V(vs,gnd),0)/2)\n* IN+: 20 uA; IN-: 20 uA and 320 kohm\nBip inp gnd I=20u*tanh(max(V(inp,gnd),0))\nBim inm gnd I=20u*tanh(max(V(inm,gnd),0))\nRim inm gnd 320k\nRa0 a0 gnd 100Meg\nRa1 a1 gnd 100Meg\nRsda sda gnd 100Meg\nRscl scl gnd 100Meg\n.ends I2C_INA219",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+      "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+      "測る電流は IN+ と IN− の間の電圧から、線の電圧は IN− から読みます。値は 1 回の変換が終わったときのものです (実物は変換の間の平均)。",
+      "4 段の範囲 (±40〜320 mV)・平均の回数と変換の時間・キャリブレーションによる電流と電力の計算・変換の終わりの印 (CNVR)・あふれの印 (OVF) も動きます。",
+      "扱わないもの: 測定の誤差と雑音、分解能の設定 (いつも 12 ビット)。",
+      "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI INA219 データシート (SBOS448G、2015-12)"
+    }
   }
- ],
- "ratings": {
-  "v_max": 6.0,
-  "t_max": 150.0,
-  "rows": [
-   {
-    "name": "電源 VS",
-    "value": "3〜5.5 V (最大定格 6 V)"
-   },
-   {
-    "name": "測れる線の電圧",
-    "value": "0〜26 V"
-   },
-   {
-    "name": "抵抗の両端の電圧",
-    "value": "±320 mV まで (4 段で選ぶ)"
-   },
-   {
-    "name": "使える温度",
-    "value": "−40〜+125 °C"
-   }
-  ]
- },
- "companions": [
-  {
-   "name": "CVS",
-   "kind": "C",
-   "value": "100n",
-   "pin": "5",
-   "to": "GND",
-   "note": "電源のデカップリング。IC のすぐそばに"
-  },
-  {
-   "name": "RSCL",
-   "kind": "R",
-   "value": "4.7k",
-   "pin": "4",
-   "to": "5",
-   "note": "I²C の引き上げ (バスに 1 組だけ)"
-  },
-  {
-   "name": "RSDA",
-   "kind": "R",
-   "value": "4.7k",
-   "pin": "3",
-   "to": "5",
-   "note": "I²C の引き上げ (バスに 1 組だけ)"
-  }
- ]
 }

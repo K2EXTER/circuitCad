@@ -1,0 +1,161 @@
+{
+  "name": "HX711",
+  "category": "ADC",
+  "description": "はかり (ロードセル) の電圧を読む 24 ビットの ADC (SOP-16)。電子ばかりの工作の定番。ロードセルのブリッジを INA+・INA− へつなぐと 128 倍か 64 倍に増やして測る (B の側は 32 倍)。1 秒に 10 回か 80 回 (RATE が Low か High)。マイコンとは DOUT と PD_SCK の 2 本でつなぐ (I²C ではない)。中の発振器を使うなら XI は GND へ、使わないレギュレータの VFB は AGND へ。モデルなし (測るところと通信はシミュレーションできない)",
+  "datasheet": "https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-16_P1.27",
+  "height": 1.6,
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "pins": [
+    {
+      "number": "8",
+      "name": "INA+",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "INA-",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "INB+",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "INB-",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "VBG",
+      "side": "left",
+      "kind": "passive",
+      "gap": 1
+    },
+    {
+      "number": "2",
+      "name": "BASE",
+      "side": "left",
+      "kind": "output"
+    },
+    {
+      "number": "4",
+      "name": "VFB",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "DOUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "PD_SCK",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "RATE",
+      "side": "right",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "14",
+      "name": "XI",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "XO",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "1",
+      "name": "VSUP",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "3",
+      "name": "AVDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "16",
+      "name": "DVDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "5",
+      "name": "AGND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源 AVDD・DVDD",
+        "value": "2.6〜5.5 V"
+      },
+      {
+        "name": "電源 VSUP",
+        "value": "2.7〜5.5 V"
+      },
+      {
+        "name": "入力の範囲",
+        "value": "±20 mV",
+        "condition": "128 倍、AVDD 5 V"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CDVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "16",
+      "to": "GND",
+      "note": "電源のバイパス"
+    },
+    {
+      "name": "CAVDD",
+      "kind": "C",
+      "value": "10u",
+      "pin": "3",
+      "to": "GND",
+      "note": "アナログの電源のコンデンサ"
+    },
+    {
+      "name": "CVBG",
+      "kind": "C",
+      "value": "100n",
+      "pin": "6",
+      "to": "GND",
+      "note": "基準の電圧のコンデンサ"
+    }
+  ]
+}

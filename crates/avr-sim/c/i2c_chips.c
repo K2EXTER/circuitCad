@@ -284,7 +284,8 @@ static void run(chips_t * b, chip_t * c) {
 	case CHIP_MCP4725: if (c->busy && b->avr->cycle >= c->t) c->busy = 0; break;
 	case CHIP_ADS1115: adc_run(b, c); break;
 	case CHIP_MCP23017: port_run(c); break;
-	default: rtc_run(b, c); break;
+	case CHIP_DS1307: case CHIP_DS3231: rtc_run(b, c); break;
+	default: sensors_run(b, c); break;
 	}
 }
 
@@ -297,7 +298,8 @@ static void power_on(chips_t * b, chip_t * c) {
 		c->busy = c->hits = c->alert = 0;
 		break;
 	case CHIP_MCP23017: port_reset(c); break;
-	default: c->t = b->avr->cycle + b->avr->frequency; break; // (the battery keeps the registers)
+	case CHIP_DS1307: case CHIP_DS3231: c->t = b->avr->cycle + b->avr->frequency; break; // (the battery keeps the registers)
+	default: sensors_reset(b, c); break;
 	}
 }
 
@@ -373,6 +375,7 @@ void chips_out(chips_t * b, chip_t * c, double * out) {
 		out[2] = (m[0x0f] >> 3) & 1;
 		break;
 	}
+	default: sensors_out(c, out); break;
 	}
 }
 
@@ -405,7 +408,8 @@ int chips_twi(chips_t * b, avr_twi_msg_irq_t m) {
 		case CHIP_MCP4725: dac_write(b, c, d); break;
 		case CHIP_ADS1115: adc_write(b, c, d); break;
 		case CHIP_MCP23017: port_write(c, d); break;
-		default: rtc_write(b, c, d); break;
+		case CHIP_DS1307: case CHIP_DS3231: rtc_write(b, c, d); break;
+		default: sensors_write(b, c, d); break;
 		}
 		c->got++;
 		reply(b, TWI_COND_ACK, addr, 1);
@@ -415,7 +419,8 @@ int chips_twi(chips_t * b, avr_twi_msg_irq_t m) {
 		case CHIP_MCP4725: v = dac_read(c, c->got); break;
 		case CHIP_ADS1115: v = adc_read(c, c->got); break;
 		case CHIP_MCP23017: v = port_reads(c); break;
-		default: v = rtc_read(c); break;
+		case CHIP_DS1307: case CHIP_DS3231: v = rtc_read(c); break;
+		default: v = sensors_read(c); break;
 		}
 		c->got++;
 		reply(b, TWI_COND_READ, addr, v);

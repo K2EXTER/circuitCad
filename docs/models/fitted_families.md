@@ -883,3 +883,32 @@
 |---|---|
 | BCX5616Q | hFE 5.4 %・VBE 4.6 mV・VBE(sat) 17.8 mV・VCE(sat) 6.3 mV・Cibo 0.5 %・Cobo 2.4 % |
 | BCX5316Q | hFE 2.3 %・VBE 7.1 mV・VBE(sat) 17.6 mV・VCE(sat) 6.9 mV・Cibo 0.9 %・Cobo 7.2 % |
+
+## th_bjt
+
+出典: onsemi (Fairchild) 2N5550 データシート (Rev. 1.4, 2015-02)
+
+| 部品 | ずれの最大 |
+|---|---|
+| 2N5550 | hFE 4.3 %・VBE 3.9 mV・VBE(sat) 5.4 mV・VCE(sat) 5.1 mV・Cibo 0.3 %・Cobo 1.9 % |
+| 2N5401 | hFE 17.2 %・VBE 22.8 mV・VBE(sat) 29.0 mV・VCE(sat) 3.7 mV・Cobo 0.6 % |
+| MPSA42 | hFE 2.5 %・VBE 12.7 mV・VBE(sat) 5.7 mV・VCE(sat) 14.4 mV・Cibo 0.4 %・Cobo 8.9 % |
+| MPSA43 | hFE 2.5 %・VBE 12.7 mV・VBE(sat) 5.7 mV・VCE(sat) 14.4 mV・Cibo 0.4 %・Cobo 8.9 % |
+| 2N3055 | hFE 16.6 %・VBE 7.5 mV・VBE(sat) 11.5 mV・VCE(sat) 8.5 mV |
+| MJ2955 | hFE 2.0 %・VBE 17.5 mV・VBE(sat) 39.6 mV・VCE(sat) 44.1 mV |
+
+## bs170
+
+出典: Diodes Inc. BS170P データシート (DS37978 Rev. 1-2, 2015-05)
+
+| 部品 | ずれの最大 |
+|---|---|
+| BS170P | VGS(th) 0.0 mV・RDS(on) 0.0 %・Ciss 0.0 %・Crss 0.0 % |
+
+## ir_led
+
+出典: Vishay TSAL6200 データシート (Document Number 81010, Rev. 2.4, 2014-03)
+
+| 部品 | ずれの最大 |
+|---|---|
+| TSAL6200 | VF 3.7 mV・CJ 0.0 % |

@@ -1,0 +1,138 @@
+{
+  "name": "100DP1T1B1M2QE",
+  "category": "スイッチ",
+  "description": "トグルスイッチ 2 回路 2 接点 (DPDT、E-Switch 100 シリーズ、ON-ON)。レバーを倒して切り替え、倒した側に止まる。基板に差す足で、レバーは上に出る。ねじ (1/4-40) で箱のパネルにも付く。2 組が同時に切り替わる: + と − をいっしょに切る、モーターの向きを変えるときに。回路図の「デジタル回路を動かす」では、クリックで切り替わる。ふつうの解析では A 側",
+  "datasheet": "https://configured-product-images.s3.amazonaws.com/Datasheets/100.pdf",
+  "prefix": "SW",
+  "glyph": "switch_dpdt",
+  "footprint_name": "SW_Toggle_DPDT_100",
+  "height": 20.0,
+  "pins": [
+    {
+      "number": "3",
+      "name": "A1",
+      "side": "right"
+    },
+    {
+      "number": "2",
+      "name": "COM1",
+      "side": "left"
+    },
+    {
+      "number": "1",
+      "name": "B1",
+      "side": "right"
+    },
+    {
+      "number": "6",
+      "name": "A2",
+      "side": "right",
+      "gap": 1
+    },
+    {
+      "number": "5",
+      "name": "COM2",
+      "side": "left",
+      "gap": 2
+    },
+    {
+      "number": "4",
+      "name": "B2",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -4.7,
+        "y": -2.415,
+        "shape": "rect",
+        "w": 3.0,
+        "h": 3.0,
+        "drill": 1.85
+      },
+      {
+        "pin": "2",
+        "x": 0.0,
+        "y": -2.415,
+        "shape": "circle",
+        "w": 3.0,
+        "drill": 1.85
+      },
+      {
+        "pin": "3",
+        "x": 4.7,
+        "y": -2.415,
+        "shape": "circle",
+        "w": 3.0,
+        "drill": 1.85
+      },
+      {
+        "pin": "4",
+        "x": -4.7,
+        "y": 2.415,
+        "shape": "circle",
+        "w": 3.0,
+        "drill": 1.85
+      },
+      {
+        "pin": "5",
+        "x": 0.0,
+        "y": 2.415,
+        "shape": "circle",
+        "w": 3.0,
+        "drill": 1.85
+      },
+      {
+        "pin": "6",
+        "x": 4.7,
+        "y": 2.415,
+        "shape": "circle",
+        "w": 3.0,
+        "drill": 1.85
+      }
+    ]
+  },
+  "body": {
+    "shape": "rect",
+    "w": 12.7,
+    "h": 11.4,
+    "x": 0.0,
+    "y": 0.0
+  },
+  "ratings": {
+    "v_max": 120.0,
+    "i_max": 5.0,
+    "rows": [
+      {
+        "name": "定格",
+        "value": "AC120V 5A・DC28V 5A",
+        "condition": "銀の接点、抵抗負荷"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "SW100DP1T1B1M2QE",
+    "text": ".subckt SW100DP1T1B1M2QE b1 com1 a1 b2 com2 a2\n* the lever is at B while Vpos is 1 V (0 V = at A): the live logic view of the schematic flips it on a click\nS1 com1 a1 pos 0 SWTOA\nS2 com1 b1 pos 0 SWTOB\nS3 com2 a2 pos 0 SWTOA\nS4 com2 b2 pos 0 SWTOB\nVpos pos 0 0\n.model SWTOA SW(RON=0.01 ROFF=1G VT=0.5 VW=-0.1)\n.model SWTOB SW(RON=0.01 ROFF=1G VT=0.5 VW=0.1)\n.ends SW100DP1T1B1M2QE",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "limits": [
+      "つながっている側は接触抵抗の最大値 10 mΩ、もう一方は絶縁抵抗の最小値 1 GΩ のスイッチです。",
+      "切り替える瞬間の接点の跳ね (チャタリング) は入っていません。部品の「接点の動き (過渡解析)」で、切り替える時刻とばたつく回数を入れると、過渡解析で跳ねます。",
+      "ふつうの解析 (DC・過渡など) では、A 側につないだまま計算します。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "E-Switch 100 シリーズ データシート (2024)"
+    }
+  }
+}

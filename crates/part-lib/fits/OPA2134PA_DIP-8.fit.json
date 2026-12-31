@@ -1,0 +1,29 @@
+{
+  "kind": "opamp",
+  "part": "OPA2134PA_DIP-8",
+  "name": "OPA2134PA",
+  "read": "2026-12-31",
+  "url": "https://www.ti.com/lit/ds/symlink/opa2134.pdf",
+  "source": "TI OPA134・OPA2134・OPA4134 データシート (SBOS058B、2024-11)",
+  "cite": "TI SBOS058B の 5.7 節",
+  "about": "FET 入力の音声用デュアルオペアンプ (DIP-8、2 個入り)。ひずみがとても小さく、入力電流も pA と小さい。オーディオの差し替えの定番。±2.5〜±18 V。",
+  "aol_db": 120.0,
+  "gbw": 8000000.0,
+  "sr": 20000000.0,
+  "vos": 0.001,
+  "vos_max": 0.0035,
+  "ib": 5e-12,
+  "ib_max": 1e-10,
+  "iq": 0.004,
+  "iq_max": 0.005,
+  "rin": "1e13",
+  "hu": 1.2,
+  "hl": 0.5,
+  "isc": 0.033,
+  "en": 8e-09,
+  "ro": 10.0,
+  "vos_drift": 2e-06,
+  "remarks": [
+    "5.7 (+-15 V, 25 C): the table's typ; isc: between 36 mA (sourcing) and 30 mA (sinking)"
+  ]
+}

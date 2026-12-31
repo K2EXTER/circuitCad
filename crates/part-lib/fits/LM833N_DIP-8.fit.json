@@ -1,0 +1,31 @@
+{
+  "kind": "opamp",
+  "part": "LM833N_DIP-8",
+  "name": "LM833N",
+  "read": "2026-12-31",
+  "url": "https://www.ti.com/lit/ds/symlink/lm833-n.pdf",
+  "source": "TI LM833-N データシート (SNOSBD8E、2012-05)",
+  "cite": "TI SNOSBD8E の DC・AC・DESIGN の表",
+  "about": "低雑音のデュアルオペアンプ (DIP-8、2 個入り)。音声の定番で、NE5532 と同じように使える。入力の電流が 500 nA と大きいので、100 kΩ のような大きい抵抗とは合わない。±5〜±15 V の両電源で使う。",
+  "aol_db": 110.0,
+  "gbw": 15000000.0,
+  "sr": 7000000.0,
+  "vos": 0.0003,
+  "vos_max": 0.005,
+  "ib": 5e-07,
+  "ib_max": 1e-06,
+  "iq": 0.0025,
+  "iq_max": 0.004,
+  "rin": "300k",
+  "hu": 1.5,
+  "hl": 1.5,
+  "isc": 0.035,
+  "en": 4.5e-09,
+  "ro": 37.0,
+  "pm": 60.0,
+  "vos_drift": 2e-06,
+  "remarks": [
+    "DC, AC and DESIGN tables (+-15 V, 25 C): VOS 0.3 / 5 mV, IB 500 / 1000 nA, AV 110 dB, VOM +-13.5 V (10 k), IQ 5 / 8 mA for both, SR 7 V/us, GBW 15 MHz at 100 kHz, phase margin 60",
+    "isc, rin: not in the tables; 35 mA assumed, the NE5532's 300 k; ro: the 27 ohm of the schematic and the transistor's"
+  ]
+}

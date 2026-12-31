@@ -1,0 +1,296 @@
+{
+  "base": {
+    "fit": {
+      "kind": "bjt",
+      "read": "2026-12-31",
+      "hfe_absolute": true,
+      "hfe_peak": 1.0,
+      "hfe_weight": 40.0,
+      "fit_nf": true
+    },
+    "part": {
+      "category": "トランジスタ",
+      "prefix": "Q",
+      "footprint_name": "TO-92_inline",
+      "pins": [{"number": "2", "name": "B", "side": "left"}, {"number": "3", "name": "C", "side": "top"}, {"number": "1", "name": "E", "side": "bottom"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": -2.54, "y": 0.0, "shape": "rect", "w": 1.6, "h": 1.6, "drill": 0.8},
+          {"pin": "2", "x": 0.0, "y": 0.0, "shape": "circle", "w": 1.6, "drill": 0.8},
+          {"pin": "3", "x": 2.54, "y": 0.0, "shape": "circle", "w": 1.6, "drill": 0.8}
+        ]
+      },
+      "sim": {"kind": "model", "element": "Q", "pins": ["3", "2", "1"]},
+      "ratings": {"t_max": 150.0}
+    }
+  },
+  "variants": [
+    {
+      "fit": {
+        "name": "2N5550",
+        "pnp": false,
+        "source": "onsemi (Fairchild) 2N5550 データシート (Rev. 1.4, 2015-02)",
+        "url": "https://www.onsemi.com/pdf/datasheet/2n5550-d.pdf",
+        "figs": {"hfe": "図 1", "on": "図 2〜4", "cap": "図 6"},
+        "hfe_note": "表の hFE は 60〜250 (10 mA、5 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "hfe_vce": 5.0,
+        "on_vce": 5.0,
+        "vaf": [100.0, "データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定"],
+        "ft_typ": 200000000.0,
+        "hfe_norm": [[0.0012, 155.2], [0.002, 155.2], [0.005, 154.9], [0.01, 153.2], [0.015, 149.1], [0.02, 139.5], [0.03, 115.0]],
+        "vce_sat": [[0.002, 0.0665], [0.005, 0.0665], [0.01, 0.0707], [0.02, 0.0836], [0.05, 0.1191]],
+        "vbe_sat": [[0.002, 0.6807], [0.005, 0.7127], [0.01, 0.7396], [0.02, 0.7694], [0.05, 0.8128], [0.1, 0.8529]],
+        "vbe_on": [[0.002, 0.6613], [0.005, 0.6854], [0.01, 0.705], [0.02, 0.7288], [0.05, 0.7749]],
+        "cibo": [[0.5, 1.751e-11], [1, 1.555e-11], [2, 1.335e-11], [4, 1.096e-11], [5, 1.028e-11]],
+        "cobo": [[0.5, 4.63e-12], [1, 3.96e-12], [2, 3.34e-12], [4, 2.81e-12], [8, 2.2e-12]],
+        "remarks": [
+          "VCE(sat): the second line from below in Fig. 2 (25 C; the reader had named the lowest one 125 C)",
+          "fT: Fig. 8, |hfe| 10 at 20 MHz and 10 mA",
+          "hFE to 30 mA: the fall beyond is steeper than Gummel-Poon can follow"
+        ]
+      },
+      "part": {
+        "glyph": "npn",
+        "description": "高い電圧に耐える NPN トランジスタ 140 V 600 mA (TO-92、ピン1=E 2=B 3=C)。真空管まわり・ニキシー管・電話の回線など、100 V 前後を切り替える回路に。2N5401 が相手 (コンプリメンタリ)。データシート (onsemi) の表と代表特性から作った等価モデル",
+        "ratings": {
+          "v_max": 140.0,
+          "i_max": 0.6,
+          "p_max": 0.625,
+          "theta_ja": 200.0,
+          "rows": [
+            {"name": "電流増幅率 hFE", "value": "60〜250", "condition": "IC = 10 mA、VCE = 5 V"},
+            {"name": "コレクタ・ベース間 VCBO", "value": "160 V"},
+            {"name": "飽和電圧 VCE(sat)", "value": "0.25 V (最大)", "condition": "IC = 50 mA、IB = 5 mA"},
+            {"name": "遷移周波数 fT", "value": "100〜300 MHz"}
+          ]
+        }
+      },
+      "table": [
+        {"is": "hfe", "min": 60.0, "max": 250.0, "ic": 0.01, "vce": 5.0},
+        {"is": "sat", "vce": 0.15, "ic": 0.01, "ib": 0.001},
+        {"is": "sat", "vce": 0.25, "ic": 0.05, "ib": 0.005}
+      ]
+    },
+    {
+      "fit": {
+        "name": "2N5401",
+        "pnp": true,
+        "source": "onsemi (Fairchild) 2N5401 データシート (Rev. 2.1, 2016-05)",
+        "url": "https://www.onsemi.com/pdf/datasheet/2n5401-d.pdf",
+        "figs": {"hfe": "図 1", "on": "図 2・3", "cap": "図 4"},
+        "hfe_note": "表の hFE は 60〜240 (10 mA、5 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "hfe_vce": 5.0,
+        "on_vce": 5.0,
+        "vaf": [100.0, "データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定"],
+        "ft_typ": 170000000.0,
+        "hfe_norm": [[0.005, 169.3], [0.01, 169.1], [0.03, 162.6], [0.05, 154.5], [0.1, 136.4]],
+        "vce_sat": [[0.005, 0.0507], [0.01, 0.0529], [0.03, 0.0707], [0.05, 0.0847], [0.1, 0.1209], [0.2, 0.2034]],
+        "vbe_sat": [[0.005, 0.6646], [0.01, 0.6941], [0.03, 0.7421], [0.05, 0.7656], [0.1, 0.7986], [0.2, 0.8353]],
+        "vbe_on": [[0.005, 0.6124], [0.01, 0.6206], [0.05, 0.6503], [0.1, 0.6682]],
+        "cobo": [[3, 1.154e-11], [10, 6.09e-12], [30, 3.08e-12], [60, 2e-12]],
+        "remarks": ["fT: Fig. 5, 171 MHz at 10 mA", "no input capacitance in the data sheet"]
+      },
+      "part": {
+        "glyph": "pnp",
+        "description": "高い電圧に耐える PNP トランジスタ −150 V −600 mA (TO-92、ピン1=E 2=B 3=C)。100 V 前後の回路の + 側のスイッチや、オーディオの出力の前の段に。名前の後ろが -C の品は足の並びが違う (1=E 2=C 3=B)。2N5551・2N5550 が相手 (コンプリメンタリ)。データシート (onsemi) の表と代表特性から作った等価モデル",
+        "ratings": {
+          "v_max": 150.0,
+          "i_max": 0.6,
+          "p_max": 0.625,
+          "theta_ja": 200.0,
+          "rows": [
+            {"name": "電流増幅率 hFE", "value": "60〜240", "condition": "IC = −10 mA、VCE = −5 V"},
+            {"name": "コレクタ・ベース間 VCBO", "value": "−160 V"},
+            {"name": "飽和電圧 VCE(sat)", "value": "−0.5 V (最大)", "condition": "IC = −50 mA、IB = −5 mA"},
+            {"name": "遷移周波数 fT", "value": "100〜400 MHz"}
+          ]
+        }
+      },
+      "table": [
+        {"is": "hfe", "min": 60.0, "max": 240.0, "ic": 0.01, "vce": 5.0},
+        {"is": "sat", "vce": 0.2, "ic": 0.01, "ib": 0.001},
+        {"is": "sat", "vce": 0.5, "ic": 0.05, "ib": 0.005}
+      ]
+    },
+    {
+      "fit": {
+        "name": "MPSA42",
+        "pnp": false,
+        "source": "onsemi MPSA42・MPSA43 データシート (MPSA42/D)",
+        "url": "https://www.onsemi.com/pdf/datasheet/mpsa42-d.pdf",
+        "figs": {"hfe": "図 1", "on": "図 3", "cap": "図 2"},
+        "hfe_note": "表の hFE は最小だけ (40、10 mA、10 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "hfe_vce": 10.0,
+        "on_vce": 10.0,
+        "vaf": [100.0, "データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定"],
+        "ft_typ": 50000000.0,
+        "hfe_norm": [[0.0001, 68.0], [0.0003, 70.0], [0.001, 72.0], [0.003, 75.0], [0.01, 80.0], [0.015, 82.0]],
+        "vce_sat": [[0.001, 0.105], [0.005, 0.1061], [0.01, 0.1179], [0.02, 0.171]],
+        "vbe_sat": [[0.001, 0.6401], [0.002, 0.6651], [0.005, 0.698], [0.01, 0.723], [0.02, 0.7479]],
+        "vbe_on": [[0.001, 0.6124], [0.002, 0.6291], [0.005, 0.6508], [0.01, 0.6654], [0.02, 0.6812]],
+        "cibo": [[0.2, 4.324e-11], [0.5, 3.889e-11], [1, 3.505e-11], [3, 2.811e-11], [5, 2.492e-11]],
+        "cobo": [[0.2, 4.26e-12], [0.5, 3.61e-12], [1, 3.04e-12], [3, 2.29e-12], [10, 1.55e-12], [30, 8e-13], [100, 4.9e-13]],
+        "remarks": ["hFE: Fig. 1 read by eye (the plot has no frame the reader finds), to 15 mA", "fT: the table's min 50 MHz (no typ)"]
+      },
+      "part": {
+        "glyph": "npn",
+        "description": "とても高い電圧に耐える NPN トランジスタ 300 V 500 mA (TO-92、ピン1=E 2=B 3=C)。ニキシー管の桁や、200 V 前後の回路の小さいスイッチに。電流は 30 mA くらいまでで使う (それより上は hFE が急に下がる)。高い電圧は、低い電流でも感電します。データシート (onsemi) の表と代表特性から作った等価モデル",
+        "ratings": {
+          "v_max": 300.0,
+          "i_max": 0.5,
+          "p_max": 0.625,
+          "theta_ja": 200.0,
+          "rows": [
+            {"name": "電流増幅率 hFE", "value": "40 (最小)", "condition": "IC = 10 mA、VCE = 10 V"},
+            {"name": "飽和電圧 VCE(sat)", "value": "0.5 V (最大)", "condition": "IC = 20 mA、IB = 2 mA"},
+            {"name": "遷移周波数 fT", "value": "50 MHz (最小)"}
+          ]
+        }
+      },
+      "table": [{"is": "hfe", "min": 40.0, "max": 1000.0, "ic": 0.01, "vce": 10.0}, {"is": "sat", "vce": 0.5, "ic": 0.02, "ib": 0.002}]
+    },
+    {
+      "fit": {
+        "name": "MPSA43",
+        "pnp": false,
+        "source": "onsemi MPSA42・MPSA43 データシート (MPSA42/D)",
+        "url": "https://www.onsemi.com/pdf/datasheet/mpsa42-d.pdf",
+        "figs": {"hfe": "図 1", "on": "図 3", "cap": "図 2"},
+        "hfe_note": "表の hFE は最小だけ (40、10 mA、10 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "hfe_vce": 10.0,
+        "on_vce": 10.0,
+        "vaf": [100.0, "データシートに出力の特性が無いので、小信号のトランジスタでよくある 100 V と仮定"],
+        "ft_typ": 50000000.0,
+        "hfe_norm": [[0.0001, 68.0], [0.0003, 70.0], [0.001, 72.0], [0.003, 75.0], [0.01, 80.0], [0.015, 82.0]],
+        "vce_sat": [[0.001, 0.105], [0.005, 0.1061], [0.01, 0.1179], [0.02, 0.171]],
+        "vbe_sat": [[0.001, 0.6401], [0.002, 0.6651], [0.005, 0.698], [0.01, 0.723], [0.02, 0.7479]],
+        "vbe_on": [[0.001, 0.6124], [0.002, 0.6291], [0.005, 0.6508], [0.01, 0.6654], [0.02, 0.6812]],
+        "cibo": [[0.2, 4.324e-11], [0.5, 3.889e-11], [1, 3.505e-11], [3, 2.811e-11], [5, 2.492e-11]],
+        "cobo": [[0.2, 4.26e-12], [0.5, 3.61e-12], [1, 3.04e-12], [3, 2.29e-12], [10, 1.55e-12], [30, 8e-13], [100, 4.9e-13]],
+        "remarks": ["hFE: Fig. 1 read by eye (the plot has no frame the reader finds), to 15 mA", "fT: the table's min 50 MHz (no typ)"]
+      },
+      "part": {
+        "glyph": "npn",
+        "description": "とても高い電圧に耐える NPN トランジスタ 200 V 500 mA (TO-92、ピン1=E 2=B 3=C)。ニキシー管の桁や、200 V 前後の回路の小さいスイッチに。電流は 30 mA くらいまでで使う (それより上は hFE が急に下がる)。高い電圧は、低い電流でも感電します。データシート (onsemi) の表と代表特性から作った等価モデル",
+        "ratings": {
+          "v_max": 200.0,
+          "i_max": 0.5,
+          "p_max": 0.625,
+          "theta_ja": 200.0,
+          "rows": [
+            {"name": "電流増幅率 hFE", "value": "40 (最小)", "condition": "IC = 10 mA、VCE = 10 V"},
+            {"name": "飽和電圧 VCE(sat)", "value": "0.4 V (最大)", "condition": "IC = 20 mA、IB = 2 mA"},
+            {"name": "遷移周波数 fT", "value": "50 MHz (最小)"}
+          ]
+        }
+      },
+      "table": [{"is": "hfe", "min": 40.0, "max": 1000.0, "ic": 0.01, "vce": 10.0}, {"is": "sat", "vce": 0.4, "ic": 0.02, "ib": 0.002}]
+    },
+    {
+      "fit": {
+        "name": "2N3055",
+        "pnp": false,
+        "source": "onsemi 2N3055・MJ2955 データシート (2N3055/D Rev. 7, 2024-10)",
+        "url": "https://www.onsemi.com/pdf/datasheet/2n3055-d.pdf",
+        "figs": {"hfe": "図 3", "on": "図 7", "cap": "なし"},
+        "hfe_note": "表の hFE は 20〜70 (4 A、4 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "hfe_vce": 4.0,
+        "on_vce": 4.0,
+        "vaf": [100.0, "データシートに出力の特性が無いので、仮に 100 V としました"],
+        "ft_typ": 2500000.0,
+        "hfe_norm": [[0.15, 117.8], [0.3, 118.6], [0.5, 111.1], [1, 90.3], [2, 61.6], [4, 36.2], [7, 19.0]],
+        "vce_sat": [[0.15, 0.0418], [0.3, 0.0538], [0.5, 0.0649], [1, 0.096], [2, 0.1606], [4, 0.3004], [7, 0.5135]],
+        "vbe_sat": [[0.15, 0.6682], [0.3, 0.7015], [0.5, 0.7263], [1, 0.7737], [2, 0.8642], [4, 1.0479]],
+        "vbe_on": [[0.15, 0.6307], [0.3, 0.6611], [0.5, 0.681], [1, 0.7298], [2, 0.7987], [4, 0.9471]],
+        "remarks": [
+          "fT: the table's min 2.5 MHz (no typ); no capacitances in the data sheet",
+          "the package seen from above: the case drawing's bottom view turned over"
+        ]
+      },
+      "part": {
+        "glyph": "npn",
+        "description": "金属の缶の大きいパワートランジスタ NPN 60 V 15 A (TO-3、ピン1=B 2=E、缶が C)。昔からの実験用電源とアンプの定番。放熱器に付けて使う (115 W はケースを 25 ℃ に保てたとき)。缶がコレクタなので、放熱器とは絶縁シートで離す。MJ2955 が相手 (コンプリメンタリ)。データシート (onsemi) の表と代表特性から作った等価モデル",
+        "ratings": {
+          "v_max": 60.0,
+          "i_max": 15.0,
+          "p_max": 115.0,
+          "t_max": 200.0,
+          "theta_jc": 1.52,
+          "rows": [
+            {"name": "電流増幅率 hFE", "value": "20〜70", "condition": "IC = 4 A、VCE = 4 V"},
+            {"name": "飽和電圧 VCE(sat)", "value": "1.1 V (最大)", "condition": "IC = 4 A、IB = 400 mA"},
+            {"name": "許容損失", "value": "115 W", "condition": "ケース 25 ℃"}
+          ]
+        },
+        "footprint_name": "TO-3",
+        "height": 8.5,
+        "pins": [{"number": "1", "name": "B", "side": "left"}, {"number": "3", "name": "C", "side": "top"}, {"number": "2", "name": "E", "side": "bottom"}],
+        "package": {
+          "type": "explicit",
+          "pads": [
+            {"pin": "1", "x": 1.815, "y": -5.46, "shape": "rect", "w": 3.0, "h": 3.0, "drill": 1.3},
+            {"pin": "2", "x": 1.815, "y": 5.46, "shape": "circle", "w": 3.0, "drill": 1.3},
+            {"pin": "3", "x": -15.075, "y": 0.0, "shape": "circle", "w": 8.0, "drill": 4.2},
+            {"pin": "3", "x": 15.075, "y": 0.0, "shape": "circle", "w": 8.0, "drill": 4.2}
+          ]
+        },
+        "sim": {"kind": "model", "element": "Q", "pins": ["3", "1", "2"]}
+      },
+      "table": [{"is": "hfe", "min": 20.0, "max": 70.0, "ic": 4.0, "vce": 4.0}, {"is": "sat", "vce": 1.1, "ic": 4.0, "ib": 0.4}]
+    },
+    {
+      "fit": {
+        "name": "MJ2955",
+        "pnp": true,
+        "source": "onsemi 2N3055・MJ2955 データシート (2N3055/D Rev. 7, 2024-10)",
+        "url": "https://www.onsemi.com/pdf/datasheet/2n3055-d.pdf",
+        "figs": {"hfe": "図 4", "on": "図 8", "cap": "なし"},
+        "hfe_note": "表の hFE は 20〜70 (4 A、4 V)。図の値をそのまま使いました。実物の hFE は個体で大きく違います。",
+        "hfe_vce": 4.0,
+        "on_vce": 4.0,
+        "vaf": [100.0, "データシートに出力の特性が無いので、仮に 100 V としました"],
+        "ft_typ": 2500000.0,
+        "hfe_norm": [[0.15, 128.3], [0.3, 116.1], [0.5, 102.4], [1, 76.7], [2, 51.8], [4, 31.1], [7, 19.6]],
+        "vce_sat": [[0.15, 0.0374], [0.3, 0.0506], [0.5, 0.0708], [1, 0.1148], [2, 0.2334], [4, 0.5621], [7, 0.8731]],
+        "vbe_sat": [[0.15, 0.6502], [0.3, 0.6983], [0.5, 0.7396], [1, 0.8066], [2, 0.9181], [4, 1.2255]],
+        "vbe_on": [[0.15, 0.6502], [0.3, 0.6983], [0.5, 0.7396]],
+        "remarks": [
+          "fT: the table's min 2.5 MHz (no typ); no capacitances in the data sheet",
+          "the package seen from above: the case drawing's bottom view turned over",
+          "Fig. 8's VBE at VCE = 4 V runs on the VBE(sat) line up to 0.5 A: those points are used; the hFE curve is the middle one (25 C)"
+        ]
+      },
+      "part": {
+        "glyph": "pnp",
+        "description": "金属の缶の大きいパワートランジスタ PNP −60 V −15 A (TO-3、ピン1=B 2=E、缶が C)。昔からの実験用電源とアンプの定番。放熱器に付けて使う (115 W はケースを 25 ℃ に保てたとき)。缶がコレクタなので、放熱器とは絶縁シートで離す。2N3055 が相手 (コンプリメンタリ)。データシート (onsemi) の表と代表特性から作った等価モデル",
+        "ratings": {
+          "v_max": 60.0,
+          "i_max": 15.0,
+          "p_max": 115.0,
+          "t_max": 200.0,
+          "theta_jc": 1.52,
+          "rows": [
+            {"name": "電流増幅率 hFE", "value": "20〜70", "condition": "IC = −4 A、VCE = −4 V"},
+            {"name": "飽和電圧 VCE(sat)", "value": "−1.1 V (最大)", "condition": "IC = −4 A、IB = −400 mA"},
+            {"name": "許容損失", "value": "115 W", "condition": "ケース 25 ℃"}
+          ]
+        },
+        "footprint_name": "TO-3",
+        "height": 8.5,
+        "pins": [{"number": "1", "name": "B", "side": "left"}, {"number": "3", "name": "C", "side": "top"}, {"number": "2", "name": "E", "side": "bottom"}],
+        "package": {
+          "type": "explicit",
+          "pads": [
+            {"pin": "1", "x": 1.815, "y": -5.46, "shape": "rect", "w": 3.0, "h": 3.0, "drill": 1.3},
+            {"pin": "2", "x": 1.815, "y": 5.46, "shape": "circle", "w": 3.0, "drill": 1.3},
+            {"pin": "3", "x": -15.075, "y": 0.0, "shape": "circle", "w": 8.0, "drill": 4.2},
+            {"pin": "3", "x": 15.075, "y": 0.0, "shape": "circle", "w": 8.0, "drill": 4.2}
+          ]
+        },
+        "sim": {"kind": "model", "element": "Q", "pins": ["3", "1", "2"]}
+      },
+      "table": [{"is": "hfe", "min": 20.0, "max": 70.0, "ic": 4.0, "vce": 4.0}, {"is": "sat", "vce": 1.1, "ic": 4.0, "ib": 0.4}]
+    }
+  ]
+}

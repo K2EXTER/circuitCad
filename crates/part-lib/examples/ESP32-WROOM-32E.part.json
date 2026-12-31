@@ -1,0 +1,682 @@
+{
+  "name": "ESP32-WROOM-32E",
+  "category": "マイコン",
+  "description": "Wi-Fi と Bluetooth の付いたマイコン ESP32 のモジュール (Espressif、18 × 25.5 mm、基板のアンテナ付き)。電源は 3.0〜3.6 V で、無線を使うときの電流の山のため 500 mA 以上出せる電源にする。足は 3.3 V まで (5 V をつながない)。EN は 10 kΩ で 3.3 V へ引き上げ、1 µF で GND へ (浮かせない)。書き込むときは IO0 を GND にして EN で起こす。SENSOR_VP・SENSOR_VN・IO34・IO35 は入力だけ (中の引き上げもない)。IO12 は起動のとき High にしない。アンテナの下と周りには、銅も部品も置かない。モデルなし (プログラムと無線はシミュレーションできない)",
+  "datasheet": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf",
+  "prefix": "U",
+  "footprint_name": "ESP32-WROOM-32E",
+  "height": 3.1,
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -8.75,
+        "y": 5.26,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "2",
+        "x": -8.75,
+        "y": 3.99,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "3",
+        "x": -8.75,
+        "y": 2.72,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "4",
+        "x": -8.75,
+        "y": 1.45,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "5",
+        "x": -8.75,
+        "y": 0.18,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "6",
+        "x": -8.75,
+        "y": -1.09,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "7",
+        "x": -8.75,
+        "y": -2.36,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "8",
+        "x": -8.75,
+        "y": -3.63,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "9",
+        "x": -8.75,
+        "y": -4.9,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "10",
+        "x": -8.75,
+        "y": -6.17,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "11",
+        "x": -8.75,
+        "y": -7.44,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "12",
+        "x": -8.75,
+        "y": -8.71,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "13",
+        "x": -8.75,
+        "y": -9.98,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "14",
+        "x": -8.75,
+        "y": -11.25,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "15",
+        "x": -5.715,
+        "y": -12.5,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 1.5
+      },
+      {
+        "pin": "16",
+        "x": -4.445,
+        "y": -12.5,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 1.5
+      },
+      {
+        "pin": "17",
+        "x": -3.175,
+        "y": -12.5,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 1.5
+      },
+      {
+        "pin": "18",
+        "x": -1.905,
+        "y": -12.5,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 1.5
+      },
+      {
+        "pin": "19",
+        "x": -0.635,
+        "y": -12.5,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 1.5
+      },
+      {
+        "pin": "20",
+        "x": 0.635,
+        "y": -12.5,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 1.5
+      },
+      {
+        "pin": "21",
+        "x": 1.905,
+        "y": -12.5,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 1.5
+      },
+      {
+        "pin": "22",
+        "x": 3.175,
+        "y": -12.5,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 1.5
+      },
+      {
+        "pin": "23",
+        "x": 4.445,
+        "y": -12.5,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 1.5
+      },
+      {
+        "pin": "24",
+        "x": 5.715,
+        "y": -12.5,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 1.5
+      },
+      {
+        "pin": "25",
+        "x": 8.75,
+        "y": -11.25,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "26",
+        "x": 8.75,
+        "y": -9.98,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "27",
+        "x": 8.75,
+        "y": -8.71,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "28",
+        "x": 8.75,
+        "y": -7.44,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "29",
+        "x": 8.75,
+        "y": -6.17,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "30",
+        "x": 8.75,
+        "y": -4.9,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "31",
+        "x": 8.75,
+        "y": -3.63,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "32",
+        "x": 8.75,
+        "y": -2.36,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "33",
+        "x": 8.75,
+        "y": -1.09,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "34",
+        "x": 8.75,
+        "y": 0.18,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "35",
+        "x": 8.75,
+        "y": 1.45,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "36",
+        "x": 8.75,
+        "y": 2.72,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "37",
+        "x": 8.75,
+        "y": 3.99,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "38",
+        "x": 8.75,
+        "y": 5.26,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.9
+      },
+      {
+        "pin": "39",
+        "x": -2.9,
+        "y": -3.86,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.9
+      },
+      {
+        "pin": "39",
+        "x": -2.9,
+        "y": -2.46,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.9
+      },
+      {
+        "pin": "39",
+        "x": -2.9,
+        "y": -1.06,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.9
+      },
+      {
+        "pin": "39",
+        "x": -1.5,
+        "y": -3.86,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.9
+      },
+      {
+        "pin": "39",
+        "x": -1.5,
+        "y": -2.46,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.9
+      },
+      {
+        "pin": "39",
+        "x": -1.5,
+        "y": -1.06,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.9
+      },
+      {
+        "pin": "39",
+        "x": -0.1,
+        "y": -3.86,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.9
+      },
+      {
+        "pin": "39",
+        "x": -0.1,
+        "y": -2.46,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.9
+      },
+      {
+        "pin": "39",
+        "x": -0.1,
+        "y": -1.06,
+        "shape": "rect",
+        "w": 0.9,
+        "h": 0.9
+      }
+    ]
+  },
+  "body": {
+    "shape": "rect",
+    "w": 18.0,
+    "h": 25.5
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "3V3",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "3",
+      "name": "EN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "SENSOR_VP",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "SENSOR_VN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "IO34",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "IO35",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "IO32",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "9",
+      "name": "IO33",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "10",
+      "name": "IO25",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "11",
+      "name": "IO26",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "12",
+      "name": "IO27",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "13",
+      "name": "IO14",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "14",
+      "name": "IO12",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "15",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "16",
+      "name": "IO13",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "17",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "18",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "19",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "20",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "21",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "22",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "23",
+      "name": "IO15",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "24",
+      "name": "IO2",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "25",
+      "name": "IO0",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "26",
+      "name": "IO4",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "27",
+      "name": "IO16",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "28",
+      "name": "IO17",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "29",
+      "name": "IO5",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "30",
+      "name": "IO18",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "31",
+      "name": "IO19",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "32",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "33",
+      "name": "IO21",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "34",
+      "name": "RXD0",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "35",
+      "name": "TXD0",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "36",
+      "name": "IO22",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "37",
+      "name": "IO23",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "38",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "39",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 3.6,
+    "rows": [
+      {
+        "name": "電源 3V3",
+        "value": "3.0〜3.6 V"
+      },
+      {
+        "name": "電源に要る電流",
+        "value": "500 mA 以上"
+      },
+      {
+        "name": "使える温度",
+        "value": "−40〜85 ℃ (105 ℃ の型番もある)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CIN",
+      "kind": "C",
+      "value": "22u",
+      "pin": "2",
+      "to": "GND",
+      "note": "電源のためのコンデンサ"
+    },
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "2",
+      "to": "GND",
+      "note": "電源のバイパス。モジュールのすぐそばに"
+    },
+    {
+      "name": "REN",
+      "kind": "R",
+      "value": "10k",
+      "pin": "3",
+      "to": "2",
+      "note": "EN の引き上げ"
+    },
+    {
+      "name": "CEN",
+      "kind": "C",
+      "value": "1u",
+      "pin": "3",
+      "to": "GND",
+      "note": "電源が落ち着いてから起こすための遅れ"
+    }
+  ]
+}

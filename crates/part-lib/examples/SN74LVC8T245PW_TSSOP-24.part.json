@@ -1,0 +1,248 @@
+{
+  "name": "SN74LVC8T245PW",
+  "category": "ロジックIC",
+  "description": "電圧の違う 2 つの側をつなぐ 8 ビットのバス トランシーバ (TSSOP-24)。向きを DIR で決める: High で A → B、Low で B → A。OE が High だと両側とも何も出さない。A の側は VCCA、B の側は VCCB の電圧で動き、どちらも 1.65〜5.5 V で、どちらが高くてもよい。TXS0108E と違って出力が強く (±24 mA)、速い。DIR と OE は VCCA の電圧で動かす。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74lvc8t245.pdf",
+  "prefix": "U",
+  "footprint_name": "TSSOP-24_P0.65",
+  "height": 1.2,
+  "pins": [
+    {
+      "number": "2",
+      "name": "DIR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "22",
+      "name": "OE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "A1",
+      "side": "left",
+      "kind": "bidir",
+      "gap": 1
+    },
+    {
+      "number": "4",
+      "name": "A2",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "5",
+      "name": "A3",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "6",
+      "name": "A4",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "7",
+      "name": "A5",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "8",
+      "name": "A6",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "9",
+      "name": "A7",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "10",
+      "name": "A8",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "21",
+      "name": "B1",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "20",
+      "name": "B2",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "19",
+      "name": "B3",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "18",
+      "name": "B4",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "17",
+      "name": "B5",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "16",
+      "name": "B6",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "15",
+      "name": "B7",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "14",
+      "name": "B8",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "1",
+      "name": "VCCA",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "23",
+      "name": "VCCB",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "24",
+      "name": "VCCB",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "11",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "12",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "13",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 24,
+    "pitch": 0.65,
+    "row_spacing": 5.8,
+    "pad_len": 1.5,
+    "pad_width": 0.45
+  },
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源 VCCA・VCCB",
+        "value": "1.65〜5.5 V"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±24 mA (3 V)・±32 mA (4.5 V)"
+      },
+      {
+        "name": "遅れ",
+        "value": "0.5〜4.4 ns",
+        "condition": "3.3 V → 5 V"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CA",
+      "kind": "C",
+      "value": "100n",
+      "pin": "1",
+      "to": "GND",
+      "note": "電源のバイパス"
+    },
+    {
+      "name": "CB",
+      "kind": "C",
+      "value": "100n",
+      "pin": "23",
+      "to": "GND",
+      "note": "電源のバイパス"
+    },
+    {
+      "name": "ROE",
+      "kind": "R",
+      "value": "10k",
+      "pin": "22",
+      "to": "1",
+      "note": "電源がそろうまで止めておく"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "SN74LVC8T245",
+    "text": ".subckt SN74LVC8T245 vcca dir a1 a2 a3 a4 a5 a6 a7 a8 gnd gnd2 gnd3 b8 b7 b6 b5 b4 b3 b2 b1 oe vccb vccb2\n* the inputs are read against the supply of their own side, the outputs swing to the supply of the other\nBdir dirh gnd V=step(V(dir,gnd)-0.5*V(vcca,gnd),0.05)\nBoe oeh gnd V=step(V(oe,gnd)-0.5*V(vcca,gnd),0.05)\nBon on gnd V=step(V(vcca,gnd)-1.2,0.1)*step(V(vccb,gnd)-1.2,0.1)\nBab eab gnd V=V(vccb,gnd)*V(on,gnd)*V(dirh,gnd)*(1-V(oeh,gnd))\nBba eba gnd V=V(vcca,gnd)*V(on,gnd)*(1-V(dirh,gnd))*(1-V(oeh,gnd))\nBxa1 xa1 gnd V=V(vccb,gnd)*step(V(a1,gnd)-0.5*V(vcca,gnd),0.05)\nBxb1 xb1 gnd V=V(vcca,gnd)*step(V(b1,gnd)-0.5*V(vccb,gnd),0.05)\nYab1 buf b1 0 gnd vccb 17 0.5 0 0 0 td=3n ten=4n tdis=4n oe=eab xa1\nYba1 buf a1 0 gnd vcca 20 0.5 0 0 0 td=3n ten=4n tdis=4n oe=eba xb1\nRa1 a1 gnd 100Meg\nRb1 b1 gnd 100Meg\nBxa2 xa2 gnd V=V(vccb,gnd)*step(V(a2,gnd)-0.5*V(vcca,gnd),0.05)\nBxb2 xb2 gnd V=V(vcca,gnd)*step(V(b2,gnd)-0.5*V(vccb,gnd),0.05)\nYab2 buf b2 0 gnd vccb 17 0.5 0 0 0 td=3n ten=4n tdis=4n oe=eab xa2\nYba2 buf a2 0 gnd vcca 20 0.5 0 0 0 td=3n ten=4n tdis=4n oe=eba xb2\nRa2 a2 gnd 100Meg\nRb2 b2 gnd 100Meg\nBxa3 xa3 gnd V=V(vccb,gnd)*step(V(a3,gnd)-0.5*V(vcca,gnd),0.05)\nBxb3 xb3 gnd V=V(vcca,gnd)*step(V(b3,gnd)-0.5*V(vccb,gnd),0.05)\nYab3 buf b3 0 gnd vccb 17 0.5 0 0 0 td=3n ten=4n tdis=4n oe=eab xa3\nYba3 buf a3 0 gnd vcca 20 0.5 0 0 0 td=3n ten=4n tdis=4n oe=eba xb3\nRa3 a3 gnd 100Meg\nRb3 b3 gnd 100Meg\nBxa4 xa4 gnd V=V(vccb,gnd)*step(V(a4,gnd)-0.5*V(vcca,gnd),0.05)\nBxb4 xb4 gnd V=V(vcca,gnd)*step(V(b4,gnd)-0.5*V(vccb,gnd),0.05)\nYab4 buf b4 0 gnd vccb 17 0.5 0 0 0 td=3n ten=4n tdis=4n oe=eab xa4\nYba4 buf a4 0 gnd vcca 20 0.5 0 0 0 td=3n ten=4n tdis=4n oe=eba xb4\nRa4 a4 gnd 100Meg\nRb4 b4 gnd 100Meg\nBxa5 xa5 gnd V=V(vccb,gnd)*step(V(a5,gnd)-0.5*V(vcca,gnd),0.05)\nBxb5 xb5 gnd V=V(vcca,gnd)*step(V(b5,gnd)-0.5*V(vccb,gnd),0.05)\nYab5 buf b5 0 gnd vccb 17 0.5 0 0 0 td=3n ten=4n tdis=4n oe=eab xa5\nYba5 buf a5 0 gnd vcca 20 0.5 0 0 0 td=3n ten=4n tdis=4n oe=eba xb5\nRa5 a5 gnd 100Meg\nRb5 b5 gnd 100Meg\nBxa6 xa6 gnd V=V(vccb,gnd)*step(V(a6,gnd)-0.5*V(vcca,gnd),0.05)\nBxb6 xb6 gnd V=V(vcca,gnd)*step(V(b6,gnd)-0.5*V(vccb,gnd),0.05)\nYab6 buf b6 0 gnd vccb 17 0.5 0 0 0 td=3n ten=4n tdis=4n oe=eab xa6\nYba6 buf a6 0 gnd vcca 20 0.5 0 0 0 td=3n ten=4n tdis=4n oe=eba xb6\nRa6 a6 gnd 100Meg\nRb6 b6 gnd 100Meg\nBxa7 xa7 gnd V=V(vccb,gnd)*step(V(a7,gnd)-0.5*V(vcca,gnd),0.05)\nBxb7 xb7 gnd V=V(vcca,gnd)*step(V(b7,gnd)-0.5*V(vccb,gnd),0.05)\nYab7 buf b7 0 gnd vccb 17 0.5 0 0 0 td=3n ten=4n tdis=4n oe=eab xa7\nYba7 buf a7 0 gnd vcca 20 0.5 0 0 0 td=3n ten=4n tdis=4n oe=eba xb7\nRa7 a7 gnd 100Meg\nRb7 b7 gnd 100Meg\nBxa8 xa8 gnd V=V(vccb,gnd)*step(V(a8,gnd)-0.5*V(vcca,gnd),0.05)\nBxb8 xb8 gnd V=V(vcca,gnd)*step(V(b8,gnd)-0.5*V(vccb,gnd),0.05)\nYab8 buf b8 0 gnd vccb 17 0.5 0 0 0 td=3n ten=4n tdis=4n oe=eab xa8\nYba8 buf a8 0 gnd vcca 20 0.5 0 0 0 td=3n ten=4n tdis=4n oe=eba xb8\nRa8 a8 gnd 100Meg\nRb8 b8 gnd 100Meg\nRdir dir gnd 100Meg\nRoe oe gnd 100Meg\nRqa vcca gnd 1Meg\nRqb vccb gnd 1Meg\nRg2 gnd2 gnd 0.01\nRg3 gnd3 gnd 0.01\nRv2 vccb2 vccb 0.01\n.ends SN74LVC8T245",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 入力のしきい値は、それぞれの側の電源の半分です。出力は約 17〜20 Ω (表の 24 mA で 0.55 V 以下から) を通してつながります。",
+      "遅れは 3 ns で一定です (表は 3.3 V → 5 V で 0.5〜4.4 ns。電源が低いともっと遅い)。片方の電源が無いと、両側とも何も出しません。",
+      "扱わないもの: 入力容量、電源電流の変化。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74LVC8T245 データシート (SCES584D、2026-05)"
+    }
+  }
+}

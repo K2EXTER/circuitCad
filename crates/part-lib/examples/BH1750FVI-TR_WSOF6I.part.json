@@ -1,0 +1,206 @@
+{
+  "name": "BH1750FVI-TR",
+  "category": "センサ",
+  "description": "I²C でつなぐ明るさ (照度) のセンサー (WSOF6I)。1〜65535 lx を、計算なしで読める (値 ÷ 1.2 が lx)。学習キットの GY-302 の基板の中身。電源は 2.4〜3.6 V で、5 V の線に直接つながない (基板のモジュールには 3.3 V のレギュレータが付いている)。アドレスは ADDR が Low で 0x23、High で 0x5C。DVI は電源より少し遅れて (1 µs 以上) High にする。明るさは、シミュレーション専用のピン LUX (基板には出ない) の電圧で与える: 1 V が 1000 lx。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://www.farnell.com/datasheets/1813320.pdf",
+  "prefix": "U",
+  "footprint_name": "WSOF6I_BH1750",
+  "height": 0.75,
+  "land_unverified": true,
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -0.5,
+        "y": -1.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.8
+      },
+      {
+        "pin": "2",
+        "x": 0,
+        "y": -1.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.8
+      },
+      {
+        "pin": "3",
+        "x": 0.5,
+        "y": -1.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.8
+      },
+      {
+        "pin": "4",
+        "x": 0.5,
+        "y": 1.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.8
+      },
+      {
+        "pin": "5",
+        "x": 0,
+        "y": 1.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.8
+      },
+      {
+        "pin": "6",
+        "x": -0.5,
+        "y": 1.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 0.8
+      }
+    ]
+  },
+  "body": {
+    "shape": "rect",
+    "w": 1.6,
+    "h": 2.6
+  },
+  "pins": [
+    {
+      "number": "6",
+      "name": "SCL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "SDA",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "2",
+      "name": "ADDR",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "5",
+      "name": "DVI",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "LUX",
+      "name": "LUX",
+      "side": "right",
+      "sim_only": true
+    },
+    {
+      "number": "1",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "3",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 4.5,
+    "rows": [
+      {
+        "name": "電源 VCC",
+        "value": "2.4〜3.6 V (最大定格 4.5 V)"
+      },
+      {
+        "name": "測れる明るさ",
+        "value": "1〜65535 lx"
+      },
+      {
+        "name": "読みの確かさ",
+        "value": "0.96〜1.44 倍 (代表 1.2)"
+      },
+      {
+        "name": "測る時間",
+        "value": "120 ms (高い分解能)・16 ms (4 lx 刻み)"
+      },
+      {
+        "name": "電源の電流",
+        "value": "120 µA (代表)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "1",
+      "to": "GND",
+      "note": "電源のデカップリング。IC のすぐそばに"
+    },
+    {
+      "name": "RDVI",
+      "kind": "R",
+      "value": "1k",
+      "pin": "5",
+      "to": "1",
+      "note": "DVI を遅らせる抵抗 (下のコンデンサと組)"
+    },
+    {
+      "name": "CDVI",
+      "kind": "C",
+      "value": "1u",
+      "pin": "5",
+      "to": "GND",
+      "note": "DVI を遅らせるコンデンサ"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "6",
+      "to": "1",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "4",
+      "to": "1",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "I2C_BH1750",
+    "text": ".subckt I2C_BH1750 vcc addr gnd sda dvi scl lux\n* its side of the bus is the real chip's (avr-sim's c/i2c_sensors.c), which moves the sources and resistances here\nBq vcc gnd I=120u*tanh(max(V(vcc,gnd),0)/2)\nRadr addr gnd 100Meg\nRdvi dvi gnd 100Meg\nRlux lux gnd 100Meg\nRsda sda gnd 100Meg\nRscl scl gnd 100Meg\n.ends I2C_BH1750",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "LUX"
+    ],
+    "limits": [
+      "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+      "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+      "明るさは、シミュレーション専用ピン LUX (基板には出ません) の電圧で与えます (1 V が 1000 lx、0.1 V が 100 lx)。つながないと 0 lx です。",
+      "続けて測る・1 回だけ測る、3 つの分解能、測る時間を変えて感度を変えるしくみも動きます。",
+      "扱わないもの: 光の色による感度の違い、測定の誤差 (いつも 1.2 倍ちょうど)、向き。",
+      "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "ROHM BH1750FVI データシート (11046EDT01、2011-11 Rev.D)"
+    }
+  }
+}

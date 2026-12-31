@@ -1,0 +1,56 @@
+{
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-31",
+      "no_recovery": "逆回復は扱いません (データシートに trr は無い)。"
+    },
+    "part": {
+      "category": "LED",
+      "prefix": "D",
+      "glyph": "led",
+      "footprint_name": "LED_5mm_TSAL",
+      "height": 8.7,
+      "body": {"shape": "circle", "w": 5.8, "h": 0.0, "mark": "bar", "mark_pin": "K"},
+      "pins": [{"number": "K", "name": "K", "side": "right"}, {"number": "A", "name": "A", "side": "left"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "K", "x": -1.27, "y": 0.0, "shape": "rect", "w": 1.8, "h": 1.8, "drill": 0.9},
+          {"pin": "A", "x": 1.27, "y": 0.0, "shape": "circle", "w": 1.8, "h": 1.8, "drill": 0.9}
+        ]
+      },
+      "sim": {"kind": "model", "element": "D", "pins": ["A", "K"]},
+      "ratings": {"v_max": 5.0}
+    }
+  },
+  "variants": [
+    {
+      "fit": {
+        "name": "TSAL6200",
+        "source": "Vishay TSAL6200 データシート (Document Number 81010, Rev. 2.4, 2014-03)",
+        "url": "https://www.vishay.com/docs/81010/tsal6200.pdf",
+        "forward": {"at": "図 4 (順方向電流と電圧、パルス 100 µs)", "points": [[0.003, 1.1342], [0.01, 1.1721], [0.03, 1.2284], [0.1, 1.3406], [0.3, 1.5704]]},
+        "breakdown": {"v": 5.0, "i": 1e-05, "note": "降伏はデータシートに無いので、逆電圧の最大 5 V に置いた (電流は表の IR の最大 10 µA)"},
+        "capacitance": {"at": "表の Cj の typ 40 pF (0 V。曲線が無いので VJ と M は決め打ち)", "points": [[0.0, 4e-11]]},
+        "remarks": ["forward: Fig. 4 (ds read, rows)"]
+      },
+      "part": {
+        "description": "赤外線の LED 5 mm (940 nm、せまい ±17°) TSAL6200。リモコンの送信や、物が横切ったのを見つけるセンサーに。光は目に見えない (スマートフォンのカメラには写ることが多い)。連続で 100 mA、短いパルスなら 1 A まで。足の短い側がカソードで、電流を決める抵抗を必ず直列に入れる。リモコンの受光 TSOP38238 と組。データシート (Vishay) の代表特性から作った等価モデル",
+        "ratings": {
+          "i_max": 0.1,
+          "p_max": 0.16,
+          "t_max": 100.0,
+          "theta_ja": 230.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.35 V (代表)、1.6 V (最大)", "condition": "IF = 100 mA"},
+            {"name": "放射の強さ", "value": "72 mW/sr (代表)", "condition": "IF = 100 mA"},
+            {"name": "波長", "value": "940 nm"},
+            {"name": "ピーク電流", "value": "200 mA", "condition": "デューティ 1/2、パルス 100 µs"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.6, "at": 0.1}, {"is": "ir", "max": 1e-05, "vr": 5.0}]
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "name": "MCP41100-I/P",
+  "category": "抵抗",
+  "description": "SPI で動かす電子ボリューム 100 kΩ (DIP-8)。256 段。マイコンから音量や基準の電圧を変えるときに。PA0 と PB0 が両端、PW0 が動く足 (数 0 で PB0 の側、255 で PA0 の側。電源を入れたときは真ん中の 128)。両端の電圧は GND〜VDD の間だけ。シミュレーション専用の CODE ピンに電圧源をつなぐと、0〜1 V が数 0〜255 になる (つながなければ 128)。抵抗の値は ±20〜30 % ばらつくので、分圧で使うほうが正確。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/11195c.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-8_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "CS",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "SCK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "SI",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "CODE",
+      "name": "CODE",
+      "side": "left",
+      "gap": 1,
+      "sim_only": true
+    },
+    {
+      "number": "5",
+      "name": "PA0",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "6",
+      "name": "PW0",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "7",
+      "name": "PB0",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "8",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 5.5,
+    "i_max": 0.001,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "2.7〜5.5 V"
+      },
+      {
+        "name": "全体の抵抗",
+        "value": "100 kΩ (70〜130 kΩ)"
+      },
+      {
+        "name": "動く足の抵抗",
+        "value": "125 Ω (代表)",
+        "condition": "5.5 V"
+      },
+      {
+        "name": "動く足の電流",
+        "value": "±1 mA まで"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "8",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "MCP41100",
+    "text": ".subckt MCP41100 cs sck si vss pa pw pb vdd code\n* 100 kohm in 256 steps, the wiper at the count CODE sets: 0 to 1 V for 0 to 255 (the middle, 128, with nothing on it)\nVm m 0 DC 0.50196\nRm m code 1Meg\nBn n 0 V=floor(limit(V(code),0,1)*255+0.5)\nRn n 0 1Meg\nBa pa x I=V(pa,x)/(100k*(256-V(n))/256)\nBb x pb I=V(x,pb)/(100k*max(V(n),0.02)/256)\nRw x pw 125\nCa pa vss 11p\nCb pb vss 11p\nCw pw vss 5.6p\nRvdd vdd vss 500Meg\nRcs cs vss 100Meg\nRsck sck vss 100Meg\nRsi si vss 100Meg\n.ends MCP41100",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "CODE"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+      "数は SPI では変わりません。シミュレーション専用ピン CODE (基板には出ません) の電圧 0〜1 V で、数 0〜255 を与えます。過渡解析で CODE を PWL の電源にすると、動かしたときの様子が見られます。",
+      "扱わないもの: 段のばらつき (±1 LSB)、抵抗の温度による変化 (800 ppm/℃)、両端の電圧が電源の外に出たとき、切り替えの雑音。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Microchip MCP41XXX/42XXX データシート (DS11195C、2003)"
+    }
+  }
+}

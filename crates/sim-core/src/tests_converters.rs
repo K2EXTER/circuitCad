@@ -80,7 +80,13 @@ fn run_buck(b: &Buck) -> SettleReading {
     let out = if b.fb.is_some() { "out" } else { "fb" };
     c.add(Element::Inductor { name: "L1".into(), a: sw, b: lx, l: b.l });
     r(&mut c, "RL1", "lx", out, b.dcr);
-    cap(&mut c, "COUT", out, b.cout, "0");
+    // (an electrolytic with its ESR for the one whose compensation counts on it)
+    if b.name.starts_with("XL1509") {
+        cap(&mut c, "COUT", out, b.cout, "esr");
+        r(&mut c, "RESR", "esr", "0", 0.05);
+    } else {
+        cap(&mut c, "COUT", out, b.cout, "0");
+    }
     cap(&mut c, "CBST", "bst", 100e-9, "sw");
     if let Some((hi, lo)) = b.fb {
         r(&mut c, "R1", "out", "fb", hi);
@@ -95,11 +101,11 @@ fn run_buck(b: &Buck) -> SettleReading {
             cap(&mut c, "CP", "comp", 47e-12, "0");
             diode(&mut c, "sw", "0");
         }
-        "TPS5430DDA" => diode(&mut c, "sw", "0"),
+        "TPS5430DDA" | "XL1509-3.3" | "XL1509-5.0" | "XL1509-12" => diode(&mut c, "sw", "0"),
         "TPS563201DDC" => r(&mut c, "REN", "vin", "en", 10e3),
         _ => {}
     }
-    settle(&c, &SettleSettings { tstep: 40e-9, limit: 1.5e-3, tol: 5e-3, loads: vec!["RL".into()], ..Default::default() }, None).unwrap().0
+    settle(&c, &SettleSettings { tstep: 40e-9, limit: if b.name.starts_with("XL1509") { 6e-3 } else { 1.5e-3 }, tol: 5e-3, loads: vec!["RL".into()], ..Default::default() }, None).unwrap().0
 }
 
 /// The first ones are run each time.
@@ -118,6 +124,9 @@ const BUCKS: &[Buck] = &[
     Buck { name: "AP63200WU", vin: 12.0, l: 6.8e-6, dcr: 0.03, cout: 44e-6, fb: Some((157e3, 30e3)), amps: 0.1, vout: 4.99, eff: 0.918, quick: ("Bss gnd ssi I=1n*", "Bss gnd ssi I=1n*20*") },
     Buck { name: "AP63200WU", vin: 12.0, l: 6.8e-6, dcr: 0.03, cout: 44e-6, fb: Some((157e3, 30e3)), amps: 1.0, vout: 4.99, eff: 0.942, quick: ("Bss gnd ssi I=1n*", "Bss gnd ssi I=1n*20*") },
     Buck { name: "AP63200WU", vin: 12.0, l: 6.8e-6, dcr: 0.03, cout: 44e-6, fb: Some((157e3, 30e3)), amps: 1.9, vout: 4.99, eff: 0.913, quick: ("Bss gnd ssi I=1n*", "Bss gnd ssi I=1n*20*") },
+    Buck { name: "XL1509-5.0", vin: 12.0, l: 68e-6, dcr: 0.05, cout: 180e-6, fb: None, amps: 2.0, vout: 5.0, eff: 0.82, quick: ("", "") },
+    Buck { name: "XL1509-3.3", vin: 12.0, l: 68e-6, dcr: 0.05, cout: 180e-6, fb: None, amps: 2.0, vout: 3.3, eff: 0.75, quick: ("", "") },
+    Buck { name: "XL1509-12", vin: 25.0, l: 68e-6, dcr: 0.05, cout: 180e-6, fb: None, amps: 2.0, vout: 12.0, eff: 0.9, quick: ("", "") },
 ];
 
 fn check(rows: &[Buck]) {

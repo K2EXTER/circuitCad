@@ -1,0 +1,71 @@
+{
+  "base": {
+    "fit": {
+      "kind": "mos",
+      "read": "2026-12-31"
+    },
+    "part": {
+      "category": "MOSFET",
+      "prefix": "Q",
+      "footprint_name": "SOT-23_MOS",
+      "height": 1.11,
+      "pins": [{"number": "1", "name": "G", "side": "left"}, {"number": "3", "name": "D", "side": "top"}, {"number": "2", "name": "S", "side": "bottom"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": -0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+          {"pin": "2", "x": 0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+          {"pin": "3", "x": 0.0, "y": 0.95, "shape": "rect", "w": 0.9, "h": 0.8}
+        ]
+      },
+      "sim": {"kind": "subckt", "element": "M", "pins": ["3", "1", "2"]},
+      "ratings": {"t_max": 150.0}
+    }
+  },
+  "variants": [
+    {
+      "fit": {
+        "name": "BS170P",
+        "pch": false,
+        "source": "Diodes Inc. BS170P データシート (DS37978 Rev. 1-2, 2015-05)",
+        "url": "https://www.diodes.com/assets/Datasheets/BS170P.pdf",
+        "vth": [1.9, 0.001],
+        "rds": [[10.0, 0.25, 3.26], [5.0, 0.25, 5.6]],
+        "caps": {"ciss": 3.1e-11, "coss": 9e-12, "crss": 2.2e-12},
+        "gfs": [0.2, 10.0, 0.2],
+        "remarks": [
+          "the figures are pictures, read by eye on an enlarged page: VGS(th) where the transfer curve leaves the axis (the table has only 0.8 to 3 V), RDS(on) at 0.25 A, the capacitances at 25 V (the table's typ Ciss of 60 pF at 10 V is twice the figure's 31 pF: the figure used)",
+          "the pin numbers are ours, as the 2N7000's: the data sheet names the leads only, seen from the rounded side D G S"
+        ]
+      },
+      "part": {
+        "glyph": "nmos",
+        "footprint_name": "TO-92_2N7000",
+        "height": 4.0,
+        "pins": [{"number": "2", "name": "G", "side": "left"}, {"number": "3", "name": "D", "side": "top"}, {"number": "1", "name": "S", "side": "bottom"}],
+        "package": {
+          "type": "explicit",
+          "pads": [
+            {"pin": "1", "x": -2.54, "y": 0, "shape": "rect", "w": 1.6, "h": 1.6, "drill": 0.8},
+            {"pin": "2", "x": 0, "y": 0, "shape": "circle", "w": 1.6, "drill": 0.8},
+            {"pin": "3", "x": 2.54, "y": 0, "shape": "circle", "w": 1.6, "drill": 0.8}
+          ]
+        },
+        "sim": {"kind": "subckt", "element": "M", "pins": ["3", "2", "1"]},
+        "description": "N チャネル MOSFET 60 V 270 mA (E-Line、TO-92 と同じ大きさ、ピン1=S 2=G 3=D)。2N7000 と同じ使い道の小さいスイッチ。ゲートは 10 V が目安で、5 V だとオン抵抗が 2 倍近くになる。型番は丸い面に印字してあり、丸い面から見て左から D・G・S。ほかのメーカーの BS170 は足の向きが違うことがあるので、必ずデータシートで確かめる。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+        "ratings": {
+          "v_max": 60.0,
+          "i_max": 0.27,
+          "p_max": 0.625,
+          "theta_ja": 200.0,
+          "rows": [
+            {"name": "しきい値電圧 VGS(th)", "value": "0.8〜3.0 V", "condition": "ID = 1 mA"},
+            {"name": "オン抵抗 RDS(on)", "value": "5 Ω (最大)", "condition": "VGS = 10 V、ID = 200 mA"},
+            {"name": "ゲート・ソース間電圧", "value": "±20 V (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vth", "min": 0.8, "max": 3.0, "id": 0.001}, {"is": "rds", "max": 5.0, "vgs": 10.0, "id": 0.2}]
+    }
+  ]
+}

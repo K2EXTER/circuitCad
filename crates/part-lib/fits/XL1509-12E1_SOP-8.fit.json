@@ -1,0 +1,50 @@
+{
+  "kind": "buckvm",
+  "part": "XL1509-12E1_SOP-8",
+  "name": "XL1509-12",
+  "read": "2026-12-31",
+  "url": "https://www.xlsemi.com/datasheet/XL1509-EN.pdf",
+  "source": "XLSEMI XL1509 データシート (Rev 2.6)",
+  "cite": "XLSEMI XL1509 データシート Rev 2.6 の電気的特性の表",
+  "description": "降圧 DC-DC コンバータ 2A・150kHz、出力 12V 固定 (SOP-8、ピン1=VIN 2=SW 3=FB 4=EN 5〜8=GND)。小さい安い降圧モジュールによく載っている。LM2596 と同じ使い方で、外にショットキーダイオードとコイル (68µH)・出力コンデンサ (180µF 以上) が要る。FB は出力 (コイルとコンデンサのつなぎ目) に直接つなぐ。入力 15〜40V。EN は Low か開放で動く (High で止まる)。データシートの typ から作った、スイッチを入り切りする動作モデル",
+  "from_figures": "スイッチの飽和電圧は表に 2 A の 1.2 V しか無いので、0.5 A では 0.95 V と仮に置いた。内部の補償は書かれていないので、応用回路 (12 V から 5 V、68 µH・180 µF) で帯域 10 kHz と仮に置いた。切り替わりの損失は表の効率 (12 V から 5 V・2 A で 82 %) から",
+  "vref": 12.0,
+  "vref_range": [
+    11.52,
+    12.48
+  ],
+  "iq": 0.002,
+  "i_stby": 8e-05,
+  "vin_min": 4.5,
+  "on_off": {
+    "threshold": 1.1,
+    "pull": 500000.0
+  },
+  "vsat": [
+    [
+      0.5,
+      0.95
+    ],
+    [
+      2.0,
+      1.2
+    ]
+  ],
+  "icl": 4.0,
+  "fsw": 150.0,
+  "gm": 0.001,
+  "vramp": 1.0,
+  "t_sw": 9.5e-08,
+  "loop_point": {
+    "vin": 24.0,
+    "vout": 12.0,
+    "l": 6.8e-05,
+    "cout": 0.00018,
+    "esr": 0.05,
+    "iload": 2.0,
+    "bw": 10000.0
+  },
+  "remarks": [
+    "the table (25 C): IS 2 mA typ, 80 uA shut down, 150 kHz, ILIM 4 A typ, EN 1.4 V off and 0.8 V on (1.1 V taken), 5 uA into EN at 2.5 V, VCE 1.2 V typ at 2 A"
+  ]
+}

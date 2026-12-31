@@ -107,6 +107,12 @@ impl I2cKind {
             "I2C_MCP23017" => I2cKind::Chip(Chip::Mcp23017),
             "I2C_DS1307" => I2cKind::Chip(Chip::Ds1307),
             "I2C_DS3231" => I2cKind::Chip(Chip::Ds3231),
+            "I2C_INA219" => I2cKind::Chip(Chip::Ina219),
+            "I2C_INA226" => I2cKind::Chip(Chip::Ina226),
+            "I2C_LM75B" => I2cKind::Chip(Chip::Lm75),
+            "I2C_BH1750" => I2cKind::Chip(Chip::Bh1750),
+            "I2C_BME280" => I2cKind::Chip(Chip::Bme280),
+            "I2C_PCA9685" => I2cKind::Chip(Chip::Pca9685),
             _ => return None,
         })
     }
@@ -124,6 +130,15 @@ impl I2cKind {
                 "GPB2", "GPB3", "GPB4", "GPB5", "GPB6", "GPB7",
             ],
             I2cKind::Chip(Chip::Ds1307 | Chip::Ds3231) => &["VCC", "GND", "SCL", "SDA"],
+            I2cKind::Chip(Chip::Ina219) => &["VS", "GND", "SCL", "SDA", "A0", "A1", "IN+", "IN-"],
+            I2cKind::Chip(Chip::Ina226) => &["VS", "GND", "SCL", "SDA", "A0", "A1", "IN+", "IN-", "VBUS"],
+            I2cKind::Chip(Chip::Lm75) => &["VS", "GND", "SCL", "SDA", "A0", "A1", "A2"],
+            I2cKind::Chip(Chip::Bh1750) => &["VCC", "GND", "SCL", "SDA", "ADDR", "DVI", "LUX"],
+            I2cKind::Chip(Chip::Bme280) => &["VDD", "GND", "SCL", "SDA", "SDO", "CSB", "VDDIO"],
+            I2cKind::Chip(Chip::Pca9685) => &[
+                "VDD", "VSS", "SCL", "SDA", "A0", "A1", "A2", "A3", "A4", "A5", "OE", "LED0", "LED1", "LED2", "LED3", "LED4", "LED5", "LED6", "LED7", "LED8",
+                "LED9", "LED10", "LED11", "LED12", "LED13", "LED14", "LED15",
+            ],
         }
     }
 
@@ -137,6 +152,20 @@ impl I2cKind {
             I2cKind::Chip(Chip::Mcp23017) => 1.8,
             I2cKind::Chip(Chip::Ds1307) => 4.5,
             I2cKind::Chip(Chip::Ds3231) => 2.3,
+            I2cKind::Chip(Chip::Ina219 | Chip::Lm75) => 3.0,
+            I2cKind::Chip(Chip::Ina226) => 2.7,
+            I2cKind::Chip(Chip::Bh1750) => 2.4,
+            I2cKind::Chip(Chip::Bme280) => 1.71,
+            I2cKind::Chip(Chip::Pca9685) => 2.3,
+        }
+    }
+
+    /// The highest supply it stands (V): the two sensors of the phones' kind are dead at 5 V.
+    fn vmax(self) -> f64 {
+        match self {
+            I2cKind::Chip(Chip::Bh1750) => 4.5,
+            I2cKind::Chip(Chip::Bme280) => 4.25,
+            _ => SHT_VMAX,
         }
     }
 }
@@ -159,6 +188,8 @@ pub struct I2cSensor {
 /// The lowest supply an SHT3x runs on, and the most it is given before it is taken for dead (its rating, 5.5 V, is the watch's).
 const SHT_VMIN: f64 = 2.15;
 const SHT_VMAX: f64 = 6.0;
+/// The air pressure the sensors measure (Pa; the standard atmosphere).
+const PRESSURE: f64 = 101_325.0;
 
 /// A net's voltage now (ground 0 V, a pin on no net 0 V).
 fn net_volts(run: &TranRun, net: &Option<String>) -> f64 {
@@ -176,7 +207,7 @@ impl I2cSensor {
     }
 
     fn powered(&self, run: &TranRun) -> bool {
-        (self.kind.vmin()..=SHT_VMAX).contains(&self.supply(run))
+        (self.kind.vmin()..=self.kind.vmax()).contains(&self.supply(run))
     }
 
     /// Whether it answers on its bus: powered, and SDA and SCL held high (pulled up) between the transfers.
@@ -184,18 +215,31 @@ impl I2cSensor {
         let (gnd, scl, sda) = (&self.nets[1], &self.nets[2], &self.nets[3]);
         let v = self.supply(run);
         let high = |n: &Option<String>| net_volts(run, n) - net_volts(run, gnd) > 0.7 * v;
-        // (a port expander held in reset is silent: its RESET pin has to be tied high)
-        self.powered(run) && high(sda) && high(scl) && (self.kind != I2cKind::Chip(Chip::Mcp23017) || self.high(run, 7))
+        // a pin that has to be tied high for the part to answer: the port expander's RESET, the light sensor's DVI, the BME280's CSB (I2C and
+        // not SPI)
+        let tied = match self.kind {
+            I2cKind::Chip(Chip::Mcp23017) => self.high(run, 7),
+            I2cKind::Chip(Chip::Bh1750) => self.high(run, 5),
+            I2cKind::Chip(Chip::Bme280) => self.high(run, 5) && self.high(run, 6),
+            _ => true,
+        };
+        self.powered(run) && high(sda) && high(scl) && tied
     }
 
     /// What a register part's pins see of the circuit now (`Avr::set_chip`).
-    fn sees(&self, run: &TranRun, chip: Chip, room_c: f64) -> Vec<f64> {
+    fn sees(&self, run: &TranRun, chip: Chip, room_c: f64, humidity: f64) -> Vec<f64> {
         let gnd = net_volts(run, &self.nets[1]);
+        let volts = |k: usize| net_volts(run, &self.nets[k]) - gnd;
         match chip {
             Chip::Ads1115 => (5..9).map(|k| net_volts(run, &self.nets[k]) - gnd).chain([self.supply(run)]).collect(),
             Chip::Mcp23017 => (8..24).chain([7]).map(|k| f64::from(u8::from(self.high(run, k)))).collect(),
-            Chip::Ds3231 => vec![room_c],
-            Chip::Mcp4725 | Chip::Ds1307 => vec![],
+            Chip::Ds3231 | Chip::Lm75 => vec![room_c],
+            // the INA219 measures the bus at IN-, the INA226 at a pin of its own
+            Chip::Ina219 => vec![volts(6) - volts(7), volts(7)],
+            Chip::Ina226 => vec![volts(6) - volts(7), volts(8)],
+            Chip::Bh1750 => vec![volts(6) * 1000.0],
+            Chip::Bme280 => vec![room_c, humidity, PRESSURE],
+            Chip::Mcp4725 | Chip::Ds1307 | Chip::Pca9685 => vec![],
         }
     }
 
@@ -211,6 +255,9 @@ impl I2cSensor {
             } else if matches!(chip, Chip::Ds1307 | Chip::Ds3231) {
                 out[0] = 1.0;
             }
+        } else if chip == Chip::Pca9685 && self.high(run, 10) {
+            // OE high: all low
+            out[..16].fill(0.0);
         }
         if self.did == Some(out) {
             return;
@@ -224,8 +271,20 @@ impl I2cSensor {
                 run.set_resistance(&name("Rout"), if out[1] == 0.0 { 1.0 } else { 1e9 });
                 run.set_resistance(&name("Rpd"), [1e9, 1e3, 1e5, 5e5][out[1] as usize & 3]);
             }
-            Chip::Ads1115 => {
+            Chip::Ads1115 | Chip::Ina226 | Chip::Lm75 => {
                 run.set_source(&name("Valert"), Waveform::Dc(out[0]));
+            }
+            Chip::Ina219 | Chip::Bh1750 | Chip::Bme280 => {}
+            Chip::Pca9685 => {
+                // another frequency, or the drive turned round, sets them all again
+                let now = run.time();
+                for k in (0..16).filter(|k| was.is_none_or(|w| w[*k] != out[*k] || w[16..] != out[16..])) {
+                    let d = out[k];
+                    let wave = if d <= 0.0 || d >= 1.0 { Waveform::Dc(d.round() * vdd) } else { pulses(now, d, out[16], vdd) };
+                    run.set_source(&name(&format!("Vp{k}")), wave);
+                    // an open drain that is high all the time lets go
+                    run.set_resistance(&name(&format!("Rp{k}")), if out[17] == 1.0 || d < 1.0 { 30.0 } else { PIN_INPUT_OHM });
+                }
             }
             Chip::Mcp23017 => {
                 for k in (0..18).filter(|k| was.is_none_or(|w| w[*k] != out[*k])) {
@@ -258,6 +317,15 @@ impl I2cSensor {
         self.nets[k].is_some() && net_volts(run, &self.nets[k]) - g > 0.5 * (net_volts(run, &self.nets[0]) - g)
     }
 
+    /// Where an address pin goes: 0 GND, 1 the supply, 2 SDA, 3 SCL.
+    fn four_ways(&self, run: &TranRun, k: usize) -> u8 {
+        match &self.nets[k] {
+            n if n.is_some() && *n == self.nets[3] => 2,
+            n if n.is_some() && *n == self.nets[2] => 3,
+            _ => u8::from(self.high(run, k)),
+        }
+    }
+
     /// The number its pins A0, A1, A2 make.
     fn pins_of_address(&self, run: &TranRun) -> u8 {
         (0..3).map(|k| u8::from(self.high(run, 4 + k)) << k).sum()
@@ -278,6 +346,12 @@ impl I2cSensor {
             },
             I2cKind::Chip(Chip::Mcp23017) => 0x20 + self.pins_of_address(run),
             I2cKind::Chip(Chip::Ds1307 | Chip::Ds3231) => 0x68,
+            // each of A0 and A1 on GND, VS, SDA or SCL
+            I2cKind::Chip(Chip::Ina219 | Chip::Ina226) => 0x40 | self.four_ways(run, 5) << 2 | self.four_ways(run, 4),
+            I2cKind::Chip(Chip::Lm75) => 0x48 + self.pins_of_address(run),
+            I2cKind::Chip(Chip::Bh1750) => if self.high(run, 4) { 0x5C } else { 0x23 },
+            I2cKind::Chip(Chip::Bme280) => 0x76 + u8::from(self.high(run, 4)),
+            I2cKind::Chip(Chip::Pca9685) => 0x40 + (0..6).map(|k| u8::from(self.high(run, 4 + k)) << k).sum::<u8>(),
         }
     }
 }
@@ -531,7 +605,7 @@ impl Live {
                         match s.kind {
                             I2cKind::Sht31 => nano.avr.set_sht3x(*addr, s.answers(run), room, rh),
                             I2cKind::Eeprom { .. } => nano.avr.set_eeprom(*addr, s.answers(run), s.high(run, 7)),
-                            I2cKind::Chip(c) => nano.avr.set_chip(*addr, s.powered(run), s.answers(run), &s.sees(run, c, room)),
+                            I2cKind::Chip(c) => nano.avr.set_chip(*addr, s.powered(run), s.answers(run), &s.sees(run, c, room, rh)),
                         }
                     }
                 }
@@ -793,14 +867,20 @@ impl Live {
     /// The pulses on a net from a microcontroller's pin driving it: their width (s) and how many a second.
     fn pulses_on(&self, net: &str) -> Option<(f64, f64)> {
         use sim_core::sketch::Drive;
-        self.mcus.iter().find_map(|m| {
-            let pin = m.nets.iter().position(|n| n.as_deref().is_some_and(|n| n.eq_ignore_ascii_case(net)))?;
+        let on = |n: &Option<String>| n.as_deref().is_some_and(|n| n.eq_ignore_ascii_case(net));
+        // a PWM chip's output, told over I2C
+        let told = self.sensors.iter().filter(|s| s.kind == I2cKind::Chip(Chip::Pca9685)).find_map(|s| {
+            let (out, k) = (s.did?, s.nets[11..].iter().position(on)?);
+            (out[k] > 0.0 && out[k] < 1.0).then(|| (out[k] / out[16], out[16]))
+        });
+        told.or_else(|| self.mcus.iter().find_map(|m| {
+            let pin = m.nets.iter().position(on)?;
             let drive = if m.real.is_some() { m.drives.get(pin)? } else { m.machine.as_ref()?.drives.get(pin)? };
             match *drive {
                 Drive::Pwm { duty, hz } if hz > 0.0 => Some((duty / hz, hz)),
                 _ => None,
             }
-        })
+        }))
     }
 
     /// The servos move towards their pulses' angles by the circuit's time since the last frame.
@@ -1357,6 +1437,48 @@ void loop() {{ delay(100); }}"));
         assert!((v - 3.75).abs() < 0.02, "{v}");
         let text = live.mcus[0].real.as_ref().unwrap().serial.clone();
         assert!(text.contains("diff 7F FF") && text.contains("ain1 0 0"), "{text}");
+    }
+
+    fn lines(live: &Live) -> Vec<String> {
+        live.mcus[0].real.as_ref().unwrap().serial.lines().map(|l| l.trim().to_string()).collect()
+    }
+
+    /// The weather sample: both sensors run on the Nano's 3.3 V and answer; the sketch's own formulas give back the room and the light.
+    #[test]
+    fn the_weather_sample_tells_the_room() {
+        let mut live = with_program(&sample("weather_bme280.schjson"), include_bytes!("../../../avr-sim/tests/firmware/weather.elf"));
+        assert!(live.error.is_none(), "{:?}", live.error);
+        let on: Vec<u8> = live.sensors.iter().flat_map(|s| s.on.iter().map(|o| o.1)).collect();
+        assert_eq!(on, [0x76, 0x23]);
+        (live.room_c, live.humidity) = (27.0, 62.0);
+        run_for(&mut live, 0.4);
+        assert_eq!(lines(&live)[0], "27.0 C  62.0 %  1013.2 hPa  300 lx");
+    }
+
+    /// The power meter sample: 12 V through 0.1 ohm into 220 ohm.
+    #[test]
+    fn the_ina219_sample_measures_its_load() {
+        let mut live = with_program(&sample("power_meter_ina219.schjson"), include_bytes!("../../../avr-sim/tests/firmware/power_meter.elf"));
+        assert_eq!(live.sensors[0].on, [("U1".to_string(), 0x40)]);
+        run_for(&mut live, 0.6);
+        let l = lines(&live);
+        let n: Vec<f64> = l.last().unwrap().split_whitespace().filter_map(|w| w.parse().ok()).collect();
+        assert!((n[0] - 11.99).abs() < 0.015 && (n[1] - 54.5).abs() < 0.2 && (n[2] - 0.65).abs() < 0.01, "{l:?}");
+    }
+
+    /// The servo board sample: the PCA9685 is told over I2C, and its pulses turn the servos and dim the LED.
+    #[test]
+    fn the_pca9685_turns_its_servos() {
+        let mut live = with_program(&sample("servo_board_pca9685.schjson"), include_bytes!("../../../avr-sim/tests/firmware/servo_board.elf"));
+        assert!(live.error.is_none(), "{:?}", live.error);
+        assert_eq!((live.sensors[0].on.len(), live.servos.len()), (1, 2));
+        run_for(&mut live, 0.6);
+        let at = |live: &Live| (live.servos[0].angle, live.servos[1].angle);
+        let (a, b) = at(&live);
+        assert!((a - 30.0).abs() < 1.5 && (b - 150.0).abs() < 1.5, "{a} {b}");
+        run_for(&mut live, 0.9);
+        let (a, b) = at(&live);
+        assert!((a - 150.0).abs() < 1.5 && (b - 30.0).abs() < 1.5, "{a} {b}");
     }
 
     /// The stepping motor sample in circuitCad's reading: the ULN2003A pulls the four windings down one after the other, never more than two

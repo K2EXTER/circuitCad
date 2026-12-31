@@ -1,0 +1,94 @@
+{
+  "name": "100SP1T1B1M2QE",
+  "category": "スイッチ",
+  "description": "トグルスイッチ 1 回路 2 接点 (SPDT、E-Switch 100 シリーズ、ON-ON)。レバーを倒して切り替え、倒した側に止まる。基板に差す足で、レバーは上に出る。ねじ (1/4-40) で箱のパネルにも付く。COM (真ん中の足) が A か B のどちらかにつながる: 電源の入り切りや、2 つの信号の切り替えに。回路図の「デジタル回路を動かす」では、クリックで切り替わる。ふつうの解析では A 側",
+  "datasheet": "https://configured-product-images.s3.amazonaws.com/Datasheets/100.pdf",
+  "prefix": "SW",
+  "glyph": "switch_spdt",
+  "footprint_name": "SW_Toggle_SPDT_100",
+  "height": 20.0,
+  "pins": [
+    {
+      "number": "3",
+      "name": "A",
+      "side": "right"
+    },
+    {
+      "number": "2",
+      "name": "COM",
+      "side": "left"
+    },
+    {
+      "number": "1",
+      "name": "B",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -4.7,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 3.0,
+        "h": 3.0,
+        "drill": 1.85
+      },
+      {
+        "pin": "2",
+        "x": 0.0,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 3.0,
+        "drill": 1.85
+      },
+      {
+        "pin": "3",
+        "x": 4.7,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 3.0,
+        "drill": 1.85
+      }
+    ]
+  },
+  "body": {
+    "shape": "rect",
+    "w": 12.7,
+    "h": 6.86,
+    "x": 0.0,
+    "y": 0.0
+  },
+  "ratings": {
+    "v_max": 120.0,
+    "i_max": 5.0,
+    "rows": [
+      {
+        "name": "定格",
+        "value": "AC120V 5A・DC28V 5A",
+        "condition": "銀の接点、抵抗負荷"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "SW100SP1T1B1M2QE",
+    "text": ".subckt SW100SP1T1B1M2QE b com a\n* the lever is at B while Vpos is 1 V (0 V = at A): the live logic view of the schematic flips it on a click\nS1 com a pos 0 SWTOA\nS2 com b pos 0 SWTOB\nVpos pos 0 0\n.model SWTOA SW(RON=0.01 ROFF=1G VT=0.5 VW=-0.1)\n.model SWTOB SW(RON=0.01 ROFF=1G VT=0.5 VW=0.1)\n.ends SW100SP1T1B1M2QE",
+    "pins": [
+      "1",
+      "2",
+      "3"
+    ],
+    "limits": [
+      "つながっている側は接触抵抗の最大値 10 mΩ、もう一方は絶縁抵抗の最小値 1 GΩ のスイッチです。",
+      "切り替える瞬間の接点の跳ね (チャタリング) は入っていません。部品の「接点の動き (過渡解析)」で、切り替える時刻とばたつく回数を入れると、過渡解析で跳ねます。",
+      "ふつうの解析 (DC・過渡など) では、A 側につないだまま計算します。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "E-Switch 100 シリーズ データシート (2024)"
+    }
+  }
+}

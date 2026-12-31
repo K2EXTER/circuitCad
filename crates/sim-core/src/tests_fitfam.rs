@@ -264,7 +264,7 @@ fn miswired(p: &PartDef, passive: bool) -> Vec<String> {
                 }
             }
             // known: an op amp whose V+ is below its V− (`diagnose` says so), and the 9 V ADP710x with its input below the ground
-            Err(_) if p.category == "オペアンプ" && p.pins.iter().any(|q| q.number == pins[k] && (matches!(q.name.as_str(), "V+" | "VDD") && volts < 0.0 || matches!(q.name.as_str(), "V-" | "VSS") && volts > 0.0)) => {}
+            Err(_) if matches!(p.category.as_str(), "オペアンプ" | "オーディオアンプ") && p.pins.iter().any(|q| q.number == pins[k] && (matches!(q.name.as_str(), "V+" | "VDD") && volts < 0.0 || matches!(q.name.as_str(), "V-" | "VSS") && volts > 0.0)) => {}
             Err(_) if p.name.starts_with("ADP710") && p.name.contains("-9.0") && volts < 0.0 => {}
             Err(e) => wrong.push(format!("{}: {e:?} with pin {} on {volts} V", p.name, pins[k])),
         }

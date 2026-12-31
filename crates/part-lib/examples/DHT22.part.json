@@ -1,0 +1,86 @@
+{
+  "name": "DHT22 (AM2303)",
+  "category": "センサ",
+  "description": "温度と湿度のセンサー (足は 2.54 mm の 1 列、4 本)。学習キットの DHT11 の、より細かく測れる版で、足の並びも同じ。1 本の線 DATA で読む専用のやりかた (I²C ではない)。−40〜125 ℃ ±0.2 ℃、0〜100 % ±2 % (代表)。2 秒に 1 回まで。DATA は 4.7〜10 kΩ で電源へ引き上げる。3 番の足は使わない。モデルなし (測定と通信はシミュレーションできない。スケッチで試すなら SHT31 か BME280)",
+  "datasheet": "https://cdn-shop.adafruit.com/datasheets/DHT22.pdf",
+  "prefix": "U",
+  "footprint_name": "DHT22_SIP-4",
+  "height": 25.1,
+  "package": {
+    "type": "single_row",
+    "pins": 4,
+    "pitch": 2.54,
+    "pad_d": 1.6,
+    "drill": 0.8
+  },
+  "body": {
+    "shape": "rect",
+    "w": 15.1,
+    "h": 7.7
+  },
+  "pins": [
+    {
+      "number": "2",
+      "name": "DATA",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "3",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "1",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 6.0,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "3.3〜6 V"
+      },
+      {
+        "name": "温度の確かさ",
+        "value": "±0.2 ℃ (代表)"
+      },
+      {
+        "name": "湿度の確かさ",
+        "value": "±2 % (最大 ±5 %)"
+      },
+      {
+        "name": "測る間隔",
+        "value": "2 秒 (平均)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "RDATA",
+      "kind": "R",
+      "value": "10k",
+      "pin": "2",
+      "to": "1",
+      "note": "DATA の引き上げ"
+    },
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "1",
+      "to": "GND",
+      "note": "電源のバイパス"
+    }
+  ]
+}

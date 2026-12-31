@@ -1,0 +1,34 @@
+{
+  "kind": "opamp",
+  "part": "TL084CN_DIP-14",
+  "name": "TL084CN",
+  "read": "2026-12-31",
+  "url": "https://www.ti.com/lit/ds/symlink/tl081.pdf",
+  "source": "TI TL081・TL082・TL084 データシート (SLOS081O、2025-09)",
+  "cite": "TI SLOS081O の 5.8・5.9 節 (TL08xC。短絡電流は C の表に無いので、同じ中身の TL07xH の値)",
+  "aol_db": 106.02,
+  "gbw": 5250000.0,
+  "sr": 20000000.0,
+  "vos": 0.003,
+  "vos_max": 0.01,
+  "ib": 6.5e-11,
+  "ib_max": 2e-10,
+  "iq": 0.0014,
+  "iq_max": 0.0025,
+  "rin": "1e12",
+  "hu": 1.4,
+  "hl": 1.4,
+  "isc": 0.026,
+  "en": 3.7e-08,
+  "noise_lf": {
+    "pp": 9.24e-06,
+    "from": "5.9 節の表の Input voltage noise 1.4 µVrms (0.1〜10 Hz、TL07xC) × 6.6。1 kHz の 37 nV/√Hz と両方に合わせたので、10 kHz では約 31 nV/√Hz になり、表の 21 nV/√Hz より大きい"
+  },
+  "ro": 100.0,
+  "pm": 56.0,
+  "vos_drift": 1.8e-05,
+  "about": "JFET 入力のクワッドオペアンプ (DIP-14、4 個入り)。TL074 と同じ仲間で、今の品は中身も同じ。±5〜±15 V の両電源で使う。",
+  "remarks": [
+    "5.8 and 5.9 give the TL07xC's values (GBW 5.25 MHz, 20 V/us, 200 V/mV, 3 mV, 65 pA, 1.4 mA, 37 nV at 1 kHz, 56 degrees): the TL072's readings"
+  ]
+}

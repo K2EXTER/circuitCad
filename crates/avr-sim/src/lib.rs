@@ -23,6 +23,18 @@ pub enum Chip {
     /// than 1 Hz, else 0; the DS3231's 32 kHz output on.
     Ds1307 = 3,
     Ds3231 = 4,
+    /// Current and power monitors. In: the volts from IN+ to IN-, the volts of the bus. Out (INA226): 1 while ALERT is pulled low.
+    Ina219 = 5,
+    Ina226 = 6,
+    /// A temperature sensor with a thermostat. In: deg C. Out: 1 while O.S. is pulled low.
+    Lm75 = 7,
+    /// An ambient light sensor. In: lux.
+    Bh1750 = 8,
+    /// Temperature, humidity and pressure. In: deg C, %RH, Pa.
+    Bme280 = 9,
+    /// Sixteen PWM outputs. Out: the share of the time each is high, their frequency (Hz), and 1 while they drive high as well (else open
+    /// drain).
+    Pca9685 = 10,
 }
 
 /// How many values `Avr::chip_out` tells.

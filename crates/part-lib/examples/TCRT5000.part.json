@@ -1,0 +1,146 @@
+{
+  "name": "TCRT5000",
+  "category": "センサ",
+  "description": "フォトリフレクタ (反射型の光センサ) TCRT5000。赤外線の LED とフォトトランジスタが並び、前に来た物の反射で検出する。ライントレースのロボットの定番で、白い紙と黒い線を見分ける。いちばんよく見えるのは 2.5 mm 前、15 mm ほどまで使える。REFL ピン (シミュレーション専用) に電圧源をつなぎ、1V = 表の試験の鏡 (5 mm 前) の反射、0V = 何も無いときとして与える。Arduino では LED に 220 Ω、コレクタを 10 kΩ で 5 V に引いて電圧を analogRead で読む。データシート (Vishay) の代表特性から作った等価モデル",
+  "datasheet": "https://www.vishay.com/docs/83760/tcrt5000.pdf",
+  "prefix": "U",
+  "footprint_name": "TCRT5000",
+  "height": 7.0,
+  "pins": [
+    {
+      "number": "A",
+      "name": "A",
+      "side": "left"
+    },
+    {
+      "number": "K",
+      "name": "K",
+      "side": "left"
+    },
+    {
+      "number": "C",
+      "name": "C",
+      "side": "right"
+    },
+    {
+      "number": "E",
+      "name": "E",
+      "side": "right"
+    },
+    {
+      "number": "L",
+      "name": "REFL",
+      "side": "bottom",
+      "sim_only": true
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "C",
+        "x": -2.75,
+        "y": 1.27,
+        "shape": "rect",
+        "w": 1.8,
+        "h": 1.8,
+        "drill": 1.0
+      },
+      {
+        "pin": "A",
+        "x": 2.75,
+        "y": 1.27,
+        "shape": "circle",
+        "w": 1.8,
+        "drill": 1.0
+      },
+      {
+        "pin": "E",
+        "x": -2.75,
+        "y": -1.27,
+        "shape": "circle",
+        "w": 1.8,
+        "drill": 1.0
+      },
+      {
+        "pin": "K",
+        "x": 2.75,
+        "y": -1.27,
+        "shape": "circle",
+        "w": 1.8,
+        "drill": 1.0
+      }
+    ],
+    "holes": [
+      {
+        "x": 0.0,
+        "y": 1.9,
+        "drill": 2.5
+      },
+      {
+        "x": 0.0,
+        "y": -1.9,
+        "drill": 2.5
+      },
+      {
+        "x": -4.65,
+        "y": -2.45,
+        "drill": 1.0
+      }
+    ]
+  },
+  "body": {
+    "shape": "rect",
+    "w": 10.2,
+    "h": 5.8,
+    "x": 0.0,
+    "y": 0.0
+  },
+  "ratings": {
+    "v_max": 70,
+    "i_max": 0.1,
+    "t_max": 100,
+    "rows": [
+      {
+        "name": "LED の順電流",
+        "value": "60 mA (最大)"
+      },
+      {
+        "name": "LED の順電圧",
+        "value": "1.25 V (代表)",
+        "condition": "IF = 60 mA"
+      },
+      {
+        "name": "コレクタの電流",
+        "value": "1 mA (代表)、0.5〜2.1 mA",
+        "condition": "IF = 10 mA、VCE = 5 V、鏡まで 12 mm (基板から)"
+      },
+      {
+        "name": "いちばんよく見える距離",
+        "value": "2.5 mm"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "TCRT5000",
+    "text": ".subckt TCRT5000 a k c e r\n* REFL pin: 1 V = the mirror of the data sheet's test (5 mm in front of the lenses)\nRr r 0 100Meg\nVs a a1 DC 0\nDIR a1 k MIR\n* the light current against the LED current (Fig. 6, VCE = 5 V): 0.106 x IF^2 / (IF + 0.85 mA), over the hFE and the Early effect at 5 V\nBph c b I=max(V(r),0)*0.106*max(I(Vs),0)*max(I(Vs),0)/(max(I(Vs),0)+0.85m)/420\nQ1 c b e QPT\n.model MIR D(IS=1.75e-16 N=1.32 RS=0.9 BV=5 IBV=1e-05 CJO=17p)\n.model QPT NPN(IS=1e-14 BF=400 VAF=100 RC=30 BR=1 CJC=15p CJE=5p)\n.ends TCRT5000",
+    "pins": [
+      "A",
+      "K",
+      "C",
+      "E",
+      "L"
+    ],
+    "limits": [
+      "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。",
+      "光電流は図 6 (LED の電流 0.5〜50 mA、VCE = 5 V) に 10 % 以内で合わせ、REFL の電圧に比例します。表の範囲は 0.5〜2.1 mA で、実物の感度は大きくばらつきます。",
+      "REFL の目安 (図 9、同じ物を前後に動かしたとき): 2.5 mm で最大。そこを基準に 1 mm で 0.8 倍、5 mm で 0.8 倍、8 mm で 0.5 倍、12 mm で 0.27 倍。白い紙・黒い線の値はデータシートに無いので、実物で測って決めてください。",
+      "扱わないもの: 周りの明るさ、反射する物の色 (REFL の値に含めて考えます)、温度による変化、暗電流 (最大 200 nA)。容量は仮の値です。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Vishay TCRT5000 データシート (Document Number 83760, Rev. 1.7, 2009-08)"
+    }
+  }
+}

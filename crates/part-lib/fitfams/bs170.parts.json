@@ -1,0 +1,114 @@
+[
+  {
+    "name": "BS170P",
+    "category": "MOSFET",
+    "description": "N チャネル MOSFET 60 V 270 mA (E-Line、TO-92 と同じ大きさ、ピン1=S 2=G 3=D)。2N7000 と同じ使い道の小さいスイッチ。ゲートは 10 V が目安で、5 V だとオン抵抗が 2 倍近くになる。型番は丸い面に印字してあり、丸い面から見て左から D・G・S。ほかのメーカーの BS170 は足の向きが違うことがあるので、必ずデータシートで確かめる。データシート (Diodes Inc.) の代表特性から作った等価モデル",
+    "datasheet": "https://www.diodes.com/assets/Datasheets/BS170P.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "1",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_2N7000",
+    "height": 4.0,
+    "sim": {
+      "kind": "model",
+      "element": "M",
+      "name": "BS170P",
+      "text": ".model BS170P NMOS(VTO=1.759 KP=0.1001 RD=2.024 CGS=2.88e-11 CGD=2.2e-12)",
+      "pins": [
+        "3",
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Diodes Inc. BS170P データシート (DS37978 Rev. 1-2, 2015-05)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) に直列抵抗 RD を足し、しきい値 VGS(th) と、ゲート電圧ごとのオン抵抗 RDS(on) (2 点) に合わせました。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "扱わないもの: ボディダイオード (ソースからドレインへの逆向きのダイオード)、出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、温度によるオン抵抗の増加、耐圧・定格電流を超えたときの破壊。大電流の飽和領域では、2乗則なので実物より電流が大きく出ます。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Diodes Inc. BS170P データシート (DS37978 Rev. 1-2, 2015-05)"
+      }
+    },
+    "ratings": {
+      "v_max": 60.0,
+      "i_max": 0.27,
+      "p_max": 0.625,
+      "t_max": 150.0,
+      "theta_ja": 200.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "0.8〜3.0 V",
+          "condition": "ID = 1 mA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "5 Ω (最大)",
+          "condition": "VGS = 10 V、ID = 200 mA"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±20 V (最大)"
+        }
+      ]
+    },
+    "glyph": "nmos"
+  }
+]

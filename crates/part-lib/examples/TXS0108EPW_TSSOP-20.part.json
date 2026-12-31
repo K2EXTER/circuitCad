@@ -1,0 +1,219 @@
+{
+  "name": "TXS0108EPW",
+  "category": "ロジックIC",
+  "description": "電圧の違う信号をつなぐ双方向のレベル変換 8 本 (TSSOP-20)。3.3 V のマイコンと 5 V の部品をつなぐ小さい基板の中身。向きを決める足は要らず、どちらからも送れる。A の側が低い電圧 (1.4〜3.6 V)、B の側が高い電圧 (1.65〜5.5 V) で、VCCA は VCCB 以下にする。OE を High (VCCA) にすると働く。中に引き上げの抵抗があるので、外の引き上げはふつう要らない。LED のように電流の要る物は動かせない。長い線や大きい容量では、うまく動かないことがある。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/txs0108e.pdf",
+  "prefix": "U",
+  "footprint_name": "TSSOP-20_P0.65",
+  "height": 1.2,
+  "pins": [
+    {
+      "number": "1",
+      "name": "A1",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "3",
+      "name": "A2",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "4",
+      "name": "A3",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "5",
+      "name": "A4",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "6",
+      "name": "A5",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "7",
+      "name": "A6",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "8",
+      "name": "A7",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "9",
+      "name": "A8",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "10",
+      "name": "OE",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "20",
+      "name": "B1",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "18",
+      "name": "B2",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "17",
+      "name": "B3",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "16",
+      "name": "B4",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "15",
+      "name": "B5",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "14",
+      "name": "B6",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "13",
+      "name": "B7",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "12",
+      "name": "B8",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "2",
+      "name": "VCCA",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "19",
+      "name": "VCCB",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "11",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 20,
+    "pitch": 0.65,
+    "row_spacing": 5.8,
+    "pad_len": 1.5,
+    "pad_width": 0.45
+  },
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源 VCCA",
+        "value": "1.4〜3.6 V"
+      },
+      {
+        "name": "電源 VCCB",
+        "value": "1.65〜5.5 V"
+      },
+      {
+        "name": "出力の電流",
+        "value": "Low で 0.4〜0.6 mA (0.4〜0.55 V)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CA",
+      "kind": "C",
+      "value": "100n",
+      "pin": "2",
+      "to": "GND",
+      "note": "電源のバイパス"
+    },
+    {
+      "name": "CB",
+      "kind": "C",
+      "value": "100n",
+      "pin": "19",
+      "to": "GND",
+      "note": "電源のバイパス"
+    },
+    {
+      "name": "ROE",
+      "kind": "R",
+      "value": "10k",
+      "pin": "10",
+      "to": "GND",
+      "note": "電源がそろうまで止めておく (使うときはマイコンか VCCA で High に)"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "TXS0108E",
+    "text": ".subckt TXS0108E a1 vcca a2 a3 a4 a5 a6 a7 a8 oe gnd b8 b7 b6 b5 b4 b3 b2 vccb b1\n* TXS0108E: each channel is a pass switch between the ports and a pull-up at each (40 kohm while low, 4 kohm while high), helped for a moment on the way up\nBoe oeh gnd V=step(V(oe,gnd)-0.5*V(vcca,gnd),0.05)*step(V(vcca,gnd)-1.2,0.1)*step(V(vccb,gnd)-1.4,0.1)\nRoeh oeh gnd 1Meg\nRoe oe gnd 100Meg\nRqa vcca gnd 2Meg\nRqb vccb gnd 2Meg\n* channel 1\nBs1 a1 b1 I=V(oeh,gnd)*V(a1,b1)/150*step(0.45*V(vcca,gnd)-min(V(a1,gnd),V(b1,gnd)),0.05)\nBpa1 vcca a1 I=V(oeh,gnd)*max(V(vcca,a1),0)*(25u+step(V(a1,gnd)-0.5*V(vcca,gnd),0.1)*(225u+12m*step(V(vcca,a1)-0.15,0.05)*step(V(b1,gnd)-0.5*V(vcca,gnd),0.1)))\nBpb1 vccb b1 I=V(oeh,gnd)*max(V(vccb,b1),0)*(25u+step(V(b1,gnd)-0.5*V(vcca,gnd),0.1)*(225u+12m*step(V(vccb,b1)-0.15,0.05)*step(V(a1,gnd)-0.5*V(vcca,gnd),0.1)))\nCa1 a1 gnd 6p\nCb1 b1 gnd 5.5p\nRza1 a1 gnd 100Meg\nRzb1 b1 gnd 100Meg\n* channel 2\nBs2 a2 b2 I=V(oeh,gnd)*V(a2,b2)/150*step(0.45*V(vcca,gnd)-min(V(a2,gnd),V(b2,gnd)),0.05)\nBpa2 vcca a2 I=V(oeh,gnd)*max(V(vcca,a2),0)*(25u+step(V(a2,gnd)-0.5*V(vcca,gnd),0.1)*(225u+12m*step(V(vcca,a2)-0.15,0.05)*step(V(b2,gnd)-0.5*V(vcca,gnd),0.1)))\nBpb2 vccb b2 I=V(oeh,gnd)*max(V(vccb,b2),0)*(25u+step(V(b2,gnd)-0.5*V(vcca,gnd),0.1)*(225u+12m*step(V(vccb,b2)-0.15,0.05)*step(V(a2,gnd)-0.5*V(vcca,gnd),0.1)))\nCa2 a2 gnd 6p\nCb2 b2 gnd 5.5p\nRza2 a2 gnd 100Meg\nRzb2 b2 gnd 100Meg\n* channel 3\nBs3 a3 b3 I=V(oeh,gnd)*V(a3,b3)/150*step(0.45*V(vcca,gnd)-min(V(a3,gnd),V(b3,gnd)),0.05)\nBpa3 vcca a3 I=V(oeh,gnd)*max(V(vcca,a3),0)*(25u+step(V(a3,gnd)-0.5*V(vcca,gnd),0.1)*(225u+12m*step(V(vcca,a3)-0.15,0.05)*step(V(b3,gnd)-0.5*V(vcca,gnd),0.1)))\nBpb3 vccb b3 I=V(oeh,gnd)*max(V(vccb,b3),0)*(25u+step(V(b3,gnd)-0.5*V(vcca,gnd),0.1)*(225u+12m*step(V(vccb,b3)-0.15,0.05)*step(V(a3,gnd)-0.5*V(vcca,gnd),0.1)))\nCa3 a3 gnd 6p\nCb3 b3 gnd 5.5p\nRza3 a3 gnd 100Meg\nRzb3 b3 gnd 100Meg\n* channel 4\nBs4 a4 b4 I=V(oeh,gnd)*V(a4,b4)/150*step(0.45*V(vcca,gnd)-min(V(a4,gnd),V(b4,gnd)),0.05)\nBpa4 vcca a4 I=V(oeh,gnd)*max(V(vcca,a4),0)*(25u+step(V(a4,gnd)-0.5*V(vcca,gnd),0.1)*(225u+12m*step(V(vcca,a4)-0.15,0.05)*step(V(b4,gnd)-0.5*V(vcca,gnd),0.1)))\nBpb4 vccb b4 I=V(oeh,gnd)*max(V(vccb,b4),0)*(25u+step(V(b4,gnd)-0.5*V(vcca,gnd),0.1)*(225u+12m*step(V(vccb,b4)-0.15,0.05)*step(V(a4,gnd)-0.5*V(vcca,gnd),0.1)))\nCa4 a4 gnd 6p\nCb4 b4 gnd 5.5p\nRza4 a4 gnd 100Meg\nRzb4 b4 gnd 100Meg\n* channel 5\nBs5 a5 b5 I=V(oeh,gnd)*V(a5,b5)/150*step(0.45*V(vcca,gnd)-min(V(a5,gnd),V(b5,gnd)),0.05)\nBpa5 vcca a5 I=V(oeh,gnd)*max(V(vcca,a5),0)*(25u+step(V(a5,gnd)-0.5*V(vcca,gnd),0.1)*(225u+12m*step(V(vcca,a5)-0.15,0.05)*step(V(b5,gnd)-0.5*V(vcca,gnd),0.1)))\nBpb5 vccb b5 I=V(oeh,gnd)*max(V(vccb,b5),0)*(25u+step(V(b5,gnd)-0.5*V(vcca,gnd),0.1)*(225u+12m*step(V(vccb,b5)-0.15,0.05)*step(V(a5,gnd)-0.5*V(vcca,gnd),0.1)))\nCa5 a5 gnd 6p\nCb5 b5 gnd 5.5p\nRza5 a5 gnd 100Meg\nRzb5 b5 gnd 100Meg\n* channel 6\nBs6 a6 b6 I=V(oeh,gnd)*V(a6,b6)/150*step(0.45*V(vcca,gnd)-min(V(a6,gnd),V(b6,gnd)),0.05)\nBpa6 vcca a6 I=V(oeh,gnd)*max(V(vcca,a6),0)*(25u+step(V(a6,gnd)-0.5*V(vcca,gnd),0.1)*(225u+12m*step(V(vcca,a6)-0.15,0.05)*step(V(b6,gnd)-0.5*V(vcca,gnd),0.1)))\nBpb6 vccb b6 I=V(oeh,gnd)*max(V(vccb,b6),0)*(25u+step(V(b6,gnd)-0.5*V(vcca,gnd),0.1)*(225u+12m*step(V(vccb,b6)-0.15,0.05)*step(V(a6,gnd)-0.5*V(vcca,gnd),0.1)))\nCa6 a6 gnd 6p\nCb6 b6 gnd 5.5p\nRza6 a6 gnd 100Meg\nRzb6 b6 gnd 100Meg\n* channel 7\nBs7 a7 b7 I=V(oeh,gnd)*V(a7,b7)/150*step(0.45*V(vcca,gnd)-min(V(a7,gnd),V(b7,gnd)),0.05)\nBpa7 vcca a7 I=V(oeh,gnd)*max(V(vcca,a7),0)*(25u+step(V(a7,gnd)-0.5*V(vcca,gnd),0.1)*(225u+12m*step(V(vcca,a7)-0.15,0.05)*step(V(b7,gnd)-0.5*V(vcca,gnd),0.1)))\nBpb7 vccb b7 I=V(oeh,gnd)*max(V(vccb,b7),0)*(25u+step(V(b7,gnd)-0.5*V(vcca,gnd),0.1)*(225u+12m*step(V(vccb,b7)-0.15,0.05)*step(V(a7,gnd)-0.5*V(vcca,gnd),0.1)))\nCa7 a7 gnd 6p\nCb7 b7 gnd 5.5p\nRza7 a7 gnd 100Meg\nRzb7 b7 gnd 100Meg\n* channel 8\nBs8 a8 b8 I=V(oeh,gnd)*V(a8,b8)/150*step(0.45*V(vcca,gnd)-min(V(a8,gnd),V(b8,gnd)),0.05)\nBpa8 vcca a8 I=V(oeh,gnd)*max(V(vcca,a8),0)*(25u+step(V(a8,gnd)-0.5*V(vcca,gnd),0.1)*(225u+12m*step(V(vcca,a8)-0.15,0.05)*step(V(b8,gnd)-0.5*V(vcca,gnd),0.1)))\nBpb8 vccb b8 I=V(oeh,gnd)*max(V(vccb,b8),0)*(25u+step(V(b8,gnd)-0.5*V(vcca,gnd),0.1)*(225u+12m*step(V(vccb,b8)-0.15,0.05)*step(V(a8,gnd)-0.5*V(vcca,gnd),0.1)))\nCa8 a8 gnd 6p\nCb8 b8 gnd 5.5p\nRza8 a8 gnd 100Meg\nRzb8 b8 gnd 100Meg\n.ends TXS0108E",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 1 本ごとに、両側をつなぐスイッチと、両側の引き上げ (Low の間は 40 kΩ、High では 4 kΩ、上がる途中だけ強い) で作ってあります。",
+      "どちらかの側を Low に引くと、もう片方も Low になります。両側とも放すと、それぞれの電源まで上がります。",
+      "扱わないもの: 遅れの正確な値 (数 ns〜数十 ns で動きます)、容量が大きいときの誤動作、VCCA が VCCB より高いとき。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI TXS0108E データシート (SCES642L、2024-11)"
+    }
+  }
+}

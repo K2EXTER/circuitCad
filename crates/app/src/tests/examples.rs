@@ -5497,6 +5497,163 @@ fn write_bus_part_examples() {
     save(&s, "boost_lm2577.schjson", crate::schematic::SheetSettings { tran_stop: "15m".into(), tran_step: "1u".into(), tran_uic: true, ..Default::default() });
 }
 
+/// The sketches of the I2C sensor samples (run by avr-sim's and the live view's tests as well).
+pub const WEATHER_SKETCH: &str = include_str!("../../../avr-sim/tests/firmware/weather.ino");
+pub const POWER_METER_SKETCH: &str = include_str!("../../../avr-sim/tests/firmware/power_meter.ino");
+pub const SERVO_BOARD_SKETCH: &str = include_str!("../../../avr-sim/tests/firmware/servo_board.ino");
+
+/// The samples of the sensors and amplifiers of 2026-12-31: on a Nano's I2C the BME280 and the BH1750 (at 3.3 V), the INA219 measuring a load,
+/// and the PCA9685 turning two servos and dimming an LED; an infrared remote's burst heard by a TSOP38238; a strain gauge's bridge read by an
+/// INA128; and the LM1875 driving 8 ohm. `cargo test -p app write_sensor_and_amp_examples -- --ignored`
+#[test]
+#[ignore]
+fn write_sensor_and_amp_examples() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let chip = |s: &mut sch_core::Schematic, name: &str, at: (i32, i32), pins: &[(&str, &str)]| {
+        let family = part_lib::fitfam::bundled_parts().iter().find(|p| p.name == name).cloned();
+        let p = family.unwrap_or_else(|| library_part(name));
+        let u = s.add_custom(p.symbol(), &p.default_value(), &p.footprint_name(), at, 0);
+        for q in &p.pins {
+            match pins.iter().find(|(n, _)| *n == q.name || *n == q.number) {
+                Some((_, net)) => label_ic(s, u, &q.number, net),
+                // left open on purpose
+                None => s.no_connects.push((s.components[u].refdes.clone(), q.number.clone())),
+            }
+        }
+        s.components[u].refdes.clone()
+    };
+    let two = |s: &mut sch_core::Schematic, kind: Kind, value: &str, at: (i32, i32), a: (&str, &str), b: (&str, &str)| {
+        let c = s.add(kind, at, 0);
+        if !value.is_empty() {
+            s.components[c].value = value.into();
+        }
+        label_pin(s, c, a.0, a.1);
+        label_pin(s, c, b.0, b.1);
+        c
+    };
+    let r = |s: &mut sch_core::Schematic, value: &str, at: (i32, i32), a: &str, b: &str| two(s, Kind::Resistor, value, at, ("1", a), ("2", b));
+    let c = |s: &mut sch_core::Schematic, value: &str, at: (i32, i32), a: &str, b: &str| two(s, Kind::Capacitor, value, at, ("1", a), ("2", b));
+    let v = |s: &mut sch_core::Schematic, value: &str, at: (i32, i32), a: &str, b: &str| two(s, Kind::VSource, value, at, ("+", a), ("-", b));
+    let save = |s: &sch_core::Schematic, name: &str, settings: crate::schematic::SheetSettings| {
+        let mut v = serde_json::to_value(s).unwrap();
+        crate::schematic::with_settings(&mut v, &settings);
+        std::fs::write(root.join(name), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+    };
+    let real = |u: &str, text: &str| crate::schematic::SheetSettings {
+        sketches: [(u.to_string(), text.to_string())].into_iter().collect(),
+        sketch_real: [u.to_string()].into_iter().collect(),
+        ..Default::default()
+    };
+
+    // the weather: both sensors on the Nano's 3.3 V
+    let mut s = sch_core::Schematic::default();
+    let u = chip(&mut s, "ARDUINO_NANO", (0, 0), &[("3V3", "3V3"), ("4", "GND"), ("29", "GND"), ("A4", "SDA"), ("A5", "SCL")]);
+    chip(&mut s, "BME280", (65, -10), &[("VDD", "3V3"), ("VDDIO", "3V3"), ("GND", "GND"), ("SCL", "SCL"), ("SDA", "SDA"), ("SDO", "GND"), ("CSB", "3V3")]);
+    chip(&mut s, "BH1750FVI-TR", (65, 25), &[("VCC", "3V3"), ("GND", "GND"), ("SCL", "SCL"), ("SDA", "SDA"), ("ADDR", "GND"), ("DVI", "DVI"), ("LUX", "LUX")]);
+    let light = v(&mut s, "0.3", (105, 25), "LUX", "GND");
+    s.components[light].sim_only = true;
+    r(&mut s, "1k", (105, 0), "3V3", "DVI");
+    c(&mut s, "1u", (105, 10), "DVI", "GND");
+    r(&mut s, "4.7k", (0, 40), "3V3", "SDA");
+    r(&mut s, "4.7k", (0, 50), "3V3", "SCL");
+    c(&mut s, "100n", (65, 45), "3V3", "GND");
+    c(&mut s, "100n", (65, 55), "3V3", "GND");
+    save(&s, "weather_bme280.schjson", real(&u, WEATHER_SKETCH));
+
+    // the power meter: a bench supply through 0.1 ohm into a load
+    let mut s = sch_core::Schematic::default();
+    let u = chip(&mut s, "ARDUINO_NANO", (0, 0), &[("5V", "5V"), ("4", "GND"), ("29", "GND"), ("A4", "SDA"), ("A5", "SCL")]);
+    chip(&mut s, "INA219AIDR", (65, 0), &[("VS", "5V"), ("GND", "GND"), ("SCL", "SCL"), ("SDA", "SDA"), ("A0", "GND"), ("A1", "GND"), ("IN+", "SUP"), ("IN-", "LOAD")]);
+    v(&mut s, "12", (105, 0), "SUP", "GND");
+    let shunt = r(&mut s, "0.1", (105, 20), "SUP", "LOAD");
+    let load = r(&mut s, "220", (105, 30), "LOAD", "GND");
+    s.components[shunt].footprint = "R_2512".into();
+    s.components[load].footprint = "R_2512".into();
+    r(&mut s, "4.7k", (0, 40), "5V", "SDA");
+    r(&mut s, "4.7k", (0, 50), "5V", "SCL");
+    c(&mut s, "100n", (65, 40), "5V", "GND");
+    save(&s, "power_meter_ina219.schjson", real(&u, POWER_METER_SKETCH));
+
+    // the servo board
+    let mut s = sch_core::Schematic::default();
+    let u = chip(&mut s, "ARDUINO_NANO", (0, 0), &[("5V", "5V"), ("4", "GND"), ("29", "GND"), ("A4", "SDA"), ("A5", "SCL")]);
+    let mut pins = vec![("VDD", "5V"), ("VSS", "GND"), ("SCL", "SCL"), ("SDA", "SDA"), ("OE", "GND"), ("EXTCLK", "GND"), ("LED0", "SIG0"), ("LED1", "SIG1"), ("LED15", "LIGHT")];
+    pins.extend(["A0", "A1", "A2", "A3", "A4", "A5"].map(|a| (a, "GND")));
+    chip(&mut s, "PCA9685PW", (65, 0), &pins);
+    chip(&mut s, "MICRO_SERVO", (115, -20), &[("1", "GND"), ("2", "VM"), ("3", "SIG0")]);
+    chip(&mut s, "MICRO_SERVO", (115, 5), &[("1", "GND"), ("2", "VM"), ("3", "SIG1")]);
+    v(&mut s, "5", (145, -10), "VM", "GND");
+    let bulk = c(&mut s, "470u", (145, 10), "VM", "GND");
+    s.components[bulk].footprint = "CP_Radial_D10.0mm_P5.00mm".into();
+    r(&mut s, "330", (110, 30), "LIGHT", "LEDA");
+    two(&mut s, Kind::Led, "", (135, 30), ("A", "LEDA"), ("K", "GND"));
+    r(&mut s, "4.7k", (0, 40), "5V", "SDA");
+    r(&mut s, "4.7k", (0, 50), "5V", "SCL");
+    c(&mut s, "100n", (65, 45), "5V", "GND");
+    save(&s, "servo_board_pca9685.schjson", real(&u, SERVO_BOARD_SKETCH));
+
+    // the remote control: 38 kHz and the code in two transistors one above the other; RS turns the LED's 100 mA into its light four metres off (40 mW/sr at least)
+    let mut s = sch_core::Schematic::default();
+    v(&mut s, "5", (-40, 0), "5V", "GND");
+    v(&mut s, "PULSE(0 5 0 0.2u 0.2u 8.5u 26.316u)", (-40, 20), "CARRIER", "GND");
+    v(&mut s, "PULSE(0 5 0.5m 1u 1u 0.6m 1.2m)", (-40, 40), "CODE", "GND");
+    let rl = r(&mut s, "39", (0, -20), "5V", "LA");
+    s.components[rl].footprint = "R_1206".into();
+    chip(&mut s, "TSAL6200", (25, -20), &[("A", "LA"), ("K", "LK")]);
+    r(&mut s, "1k", (0, 0), "CARRIER", "B1");
+    chip(&mut s, "PN2222A", (25, 0), &[("B", "B1"), ("C", "LK"), ("E", "MID")]);
+    r(&mut s, "1k", (0, 20), "CODE", "B2");
+    chip(&mut s, "PN2222A", (25, 20), &[("B", "B2"), ("C", "MID"), ("E", "IR")]);
+    let rs = r(&mut s, "0.025", (25, 40), "IR", "GND");
+    s.components[rs].sim_only = true;
+    chip(&mut s, "TSOP38238", (70, 0), &[("VS", "5V"), ("GND", "GND"), ("OUT", "OUT"), ("IR", "IR")]);
+    c(&mut s, "100n", (70, 25), "5V", "GND");
+    save(&s, "ir_remote_tsop38238.schjson", crate::schematic::SheetSettings { tran_stop: "4m".into(), tran_step: "1u".into(), ..Default::default() });
+
+    // the strain gauge
+    let mut s = sch_core::Schematic::default();
+    v(&mut s, "5", (-60, 0), "VCC", "GND");
+    v(&mut s, "5", (-60, 20), "GND", "VEE");
+    r(&mut s, "350", (-20, -10), "VCC", "SP");
+    r(&mut s, "350", (-20, 10), "SP", "GND");
+    r(&mut s, "350", (5, -10), "VCC", "SN");
+    r(&mut s, "349.3", (5, 10), "SN", "GND");
+    chip(&mut s, "INA128P", (45, 0), &[("IN+", "SP"), ("IN-", "SN"), ("RG1", "RGA"), ("RG2", "RGB"), ("OUT", "OUT"), ("REF", "GND"), ("V+", "VCC"), ("V-", "VEE")]);
+    r(&mut s, "499", (45, -25), "RGA", "RGB");
+    r(&mut s, "10k", (80, 0), "OUT", "GND");
+    c(&mut s, "100n", (45, 30), "VCC", "GND");
+    c(&mut s, "100n", (45, 40), "VEE", "GND");
+    save(&s, "strain_gauge_ina128.schjson", Default::default());
+
+    // the 20 W amplifier: the data sheet's circuit
+    let mut s = sch_core::Schematic::default();
+    v(&mut s, "25", (-60, -10), "VCC", "GND");
+    v(&mut s, "25", (-60, 10), "GND", "VEE");
+    v(&mut s, "SIN(0 0.8 1k)", (-60, 30), "IN", "GND");
+    c(&mut s, "2.2u", (-25, 0), "IN", "INP");
+    r(&mut s, "22k", (-25, 15), "INP", "GND");
+    chip(&mut s, "LM1875T", (15, 0), &[("IN+", "INP"), ("IN-", "FB"), ("OUT", "OUT"), ("V+", "VCC"), ("V-", "VEE")]);
+    // on a heat sink of 2 deg C/W (3 deg C/W inside)
+    let amp = s.components.iter_mut().rfind(|c| c.refdes == "U1").unwrap();
+    amp.heatsink = 2.0;
+    r(&mut s, "20k", (15, -25), "OUT", "FB");
+    r(&mut s, "1k", (15, 25), "FB", "FBC");
+    let low = c(&mut s, "22u", (15, 35), "FBC", "GND");
+    s.components[low].footprint = "CP_Radial_D5.0mm_P2.00mm".into();
+    r(&mut s, "1", (50, -10), "OUT", "ZOB");
+    let zobel = c(&mut s, "220n", (50, 5), "ZOB", "GND");
+    s.components[zobel].footprint = "C_1206".into();
+    let speaker = r(&mut s, "8", (75, 0), "OUT", "GND");
+    s.components[speaker].footprint = "TerminalBlock_1x02_P5.08mm".into();
+    for (k, rail) in ["VCC", "VEE"].into_iter().enumerate() {
+        let small = c(&mut s, "100n", (50 + 25 * k as i32, 25), rail, "GND");
+        s.components[small].footprint = "C_1206".into();
+        let big = c(&mut s, "100u", (50 + 25 * k as i32, 35), rail, "GND");
+        s.components[big].footprint = "CP_Radial_D10.0mm_P5.00mm".into();
+    }
+    save(&s, "audio_lm1875.schjson", crate::schematic::SheetSettings { tran_stop: "20m".into(), tran_step: "5u".into(), ..Default::default() });
+}
+
 /// The ATtiny85 sample (W5 ③): an ATtiny85 (DIP-8) on a 5 V bench supply, an LED on PB1 (330 ohm) blinking at the pace a
 /// potentiometer on A1 (PB2) sets. `cargo test -p app write_attiny85_example -- --ignored`
 #[test]

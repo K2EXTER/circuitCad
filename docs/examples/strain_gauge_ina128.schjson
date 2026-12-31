@@ -1,0 +1,737 @@
+{
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -60,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "5"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -60,
+        20
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "value": "5"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -20,
+        -10
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "350"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -20,
+        10
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "350"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        5,
+        -10
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "value": "350"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        5,
+        10
+      ],
+      "refdes": "R4",
+      "rot": 0,
+      "value": "349.3"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CVP",
+            "note": "電源のすぐそばに",
+            "pin": "7",
+            "to": "GND",
+            "value": "100n"
+          },
+          {
+            "kind": "C",
+            "name": "CVN",
+            "note": "電源のすぐそばに",
+            "pin": "4",
+            "to": "GND",
+            "value": "100n"
+          }
+        ],
+        "name": "INA128P",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "IN+",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "IN-",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "gap": 1,
+            "kind": "passive",
+            "name": "RG1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "RG2",
+            "number": "8",
+            "side": "left"
+          },
+          {
+            "kind": "output",
+            "name": "OUT",
+            "number": "6",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "REF",
+            "number": "5",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "V+",
+            "number": "7",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "V-",
+            "number": "4",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "rows": [
+            {
+              "name": "電源電圧",
+              "value": "±2.25〜±18 V"
+            },
+            {
+              "name": "オフセット",
+              "value": "±10 µV ± 100 µV ÷ G (代表)"
+            },
+            {
+              "name": "CMRR",
+              "value": "86 dB (G = 1)・125 dB (G = 100) (代表)"
+            },
+            {
+              "name": "帯域",
+              "value": "1.3 MHz (G = 1)・200 kHz (G = 100)"
+            }
+          ],
+          "theta_ja": 46.1,
+          "v_max": 36.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 中の 3 つのアンプの形で作ってあるので、RG の抵抗を変えると倍率と帯域が変わります。",
+            "表の値: 倍率 1 + 50 kΩ/RG、帯域 1.3 MHz (G = 1)・200 kHz (G = 100)・20 kHz (G = 1000)、4 V/µs、出力は電源から 1.4 V まで、短絡電流 +6/−15 mA。工場 (CSO) で少し違い、SHE の値を使いました。",
+            "扱わないもの: 雑音、オフセットの温度による変化、倍率の誤差、CMRR の周波数による変化。"
+          ],
+          "name": "INA128",
+          "origin": {
+            "kind": "equivalent",
+            "source": "TI INA128・INA129 データシート (SBOS051G、2026-01)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "text": ".subckt INA128 rg1 inn inp vn ref out vp rg2\n* INA128 from the data sheet's typical values (SBOS051G, 25 C, +-15 V): three amplifiers, the gain set by the resistor between the RG pins\n* supply current 700 uA; bias currents 2 nA\nBiq vp vn I=0.0007*tanh(max(V(vp,vn),0)/2)\nIb1 inp vn DC 2n\nIb2 inn vn DC 2n\nRd inp inn 10G\n* offset, referred to the input: 10 uV and 100 uV over the gain\nVos1 inp ip DC 1e-05\n* spread Vos1 -5e-05 5e-05 offset (data sheet: max 50 uV at high gain)\nVos2 xoo xo DC 0.0001\n* spread Vos2 -0.0005 0.0005 offset-output (data sheet: max 500 uV over the gain)\n* the two input amplifiers: each moves its output until its RG pin is at its input (20 MHz of gain-bandwidth), 25 kohm of feedback each\nBg1 0 a1 I=limit(1.2566m*(V(inn)-V(rg1)),-1m,1m)\nCa1 a1 0 10p\nRa1 a1 0 1e10\nBc1 a1 0 I=0.01*(max(V(a1)-V(vp)+0.7,0)+min(V(a1)-V(vn)-0.7,0))\nEb1 b1 0 a1 0 1\nRf1 b1 rg1 25k\nBg2 0 a2 I=limit(1.2566m*(V(ip)-V(rg2)),-1m,1m)\nCa2 a2 0 10p\nRa2 a2 0 1e10\nBc2 a2 0 I=0.01*(max(V(a2)-V(vp)+0.7,0)+min(V(a2)-V(vn)-0.7,0))\nEb2 b2 0 a2 0 1\nRf2 b2 rg2 25k\nRrg rg1 rg2 1e12\n* the difference amplifier: 1.3 MHz, 4 V/us; the common mode 86 dB down at a gain of 1\nBd xo 0 V=V(b2)-V(b1)+V(ref)+2.5e-05*(V(inp)+V(inn)-V(vp)-V(vn))\nBs 0 o1 I=limit(8.168u*(V(xoo)-V(o1)),-4u,4u)\nCo1 o1 0 1p\nRo1 o1 0 1e12\n* the output: 1.4 V from either supply, 6 mA out and 15 mA in at most\nBo vp out I=max(limit((limit(V(o1),V(vn)+1.4,V(vp)-1.4)-V(out))/10,-0.015,0.006),0)\nBo2 vn out I=min(limit((limit(V(o1),V(vn)+1.4,V(vp)-1.4)-V(out))/10,-0.015,0.006),0)\nRref ref 0 1e9\n.ends INA128"
+        }
+      },
+      "footprint": "DIP-8_W7.62",
+      "kind": "Custom",
+      "pos": [
+        45,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "INA128P"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        45,
+        -25
+      ],
+      "refdes": "R5",
+      "rot": 0,
+      "value": "499"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        80,
+        0
+      ],
+      "refdes": "R6",
+      "rot": 0,
+      "value": "10k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        45,
+        30
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "100n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        45,
+        40
+      ],
+      "refdes": "C2",
+      "rot": 0,
+      "value": "100n"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        -60,
+        -5
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        -60,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -60,
+        15
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -60,
+        25
+      ],
+      "text": "VEE"
+    },
+    {
+      "pos": [
+        -25,
+        -10
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        -15,
+        -10
+      ],
+      "text": "SP"
+    },
+    {
+      "pos": [
+        -25,
+        10
+      ],
+      "text": "SP"
+    },
+    {
+      "pos": [
+        -15,
+        10
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        0,
+        -10
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        10,
+        -10
+      ],
+      "text": "SN"
+    },
+    {
+      "pos": [
+        0,
+        10
+      ],
+      "text": "SN"
+    },
+    {
+      "pos": [
+        10,
+        10
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        38,
+        -4
+      ],
+      "text": "SP"
+    },
+    {
+      "pos": [
+        38,
+        -2
+      ],
+      "text": "SN"
+    },
+    {
+      "pos": [
+        38,
+        2
+      ],
+      "text": "RGA"
+    },
+    {
+      "pos": [
+        38,
+        4
+      ],
+      "text": "RGB"
+    },
+    {
+      "pos": [
+        52,
+        -1
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        52,
+        1
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        45,
+        -10
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        45,
+        10
+      ],
+      "text": "VEE"
+    },
+    {
+      "pos": [
+        40,
+        -25
+      ],
+      "text": "RGA"
+    },
+    {
+      "pos": [
+        50,
+        -25
+      ],
+      "text": "RGB"
+    },
+    {
+      "pos": [
+        75,
+        0
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        85,
+        0
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        40,
+        30
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        50,
+        30
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        40,
+        40
+      ],
+      "text": "VEE"
+    },
+    {
+      "pos": [
+        50,
+        40
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        -60,
+        -2
+      ],
+      "b": [
+        -60,
+        -5
+      ]
+    },
+    {
+      "a": [
+        -60,
+        2
+      ],
+      "b": [
+        -60,
+        5
+      ]
+    },
+    {
+      "a": [
+        -60,
+        18
+      ],
+      "b": [
+        -60,
+        15
+      ]
+    },
+    {
+      "a": [
+        -60,
+        22
+      ],
+      "b": [
+        -60,
+        25
+      ]
+    },
+    {
+      "a": [
+        -22,
+        -10
+      ],
+      "b": [
+        -25,
+        -10
+      ]
+    },
+    {
+      "a": [
+        -18,
+        -10
+      ],
+      "b": [
+        -15,
+        -10
+      ]
+    },
+    {
+      "a": [
+        -22,
+        10
+      ],
+      "b": [
+        -25,
+        10
+      ]
+    },
+    {
+      "a": [
+        -18,
+        10
+      ],
+      "b": [
+        -15,
+        10
+      ]
+    },
+    {
+      "a": [
+        3,
+        -10
+      ],
+      "b": [
+        0,
+        -10
+      ]
+    },
+    {
+      "a": [
+        7,
+        -10
+      ],
+      "b": [
+        10,
+        -10
+      ]
+    },
+    {
+      "a": [
+        3,
+        10
+      ],
+      "b": [
+        0,
+        10
+      ]
+    },
+    {
+      "a": [
+        7,
+        10
+      ],
+      "b": [
+        10,
+        10
+      ]
+    },
+    {
+      "a": [
+        41,
+        -4
+      ],
+      "b": [
+        38,
+        -4
+      ]
+    },
+    {
+      "a": [
+        41,
+        -2
+      ],
+      "b": [
+        38,
+        -2
+      ]
+    },
+    {
+      "a": [
+        41,
+        2
+      ],
+      "b": [
+        38,
+        2
+      ]
+    },
+    {
+      "a": [
+        41,
+        4
+      ],
+      "b": [
+        38,
+        4
+      ]
+    },
+    {
+      "a": [
+        49,
+        -1
+      ],
+      "b": [
+        52,
+        -1
+      ]
+    },
+    {
+      "a": [
+        49,
+        1
+      ],
+      "b": [
+        52,
+        1
+      ]
+    },
+    {
+      "a": [
+        45,
+        -7
+      ],
+      "b": [
+        45,
+        -10
+      ]
+    },
+    {
+      "a": [
+        45,
+        7
+      ],
+      "b": [
+        45,
+        10
+      ]
+    },
+    {
+      "a": [
+        43,
+        -25
+      ],
+      "b": [
+        40,
+        -25
+      ]
+    },
+    {
+      "a": [
+        47,
+        -25
+      ],
+      "b": [
+        50,
+        -25
+      ]
+    },
+    {
+      "a": [
+        78,
+        0
+      ],
+      "b": [
+        75,
+        0
+      ]
+    },
+    {
+      "a": [
+        82,
+        0
+      ],
+      "b": [
+        85,
+        0
+      ]
+    },
+    {
+      "a": [
+        43,
+        30
+      ],
+      "b": [
+        40,
+        30
+      ]
+    },
+    {
+      "a": [
+        47,
+        30
+      ],
+      "b": [
+        50,
+        30
+      ]
+    },
+    {
+      "a": [
+        43,
+        40
+      ],
+      "b": [
+        40,
+        40
+      ]
+    },
+    {
+      "a": [
+        47,
+        40
+      ],
+      "b": [
+        50,
+        40
+      ]
+    }
+  ]
+}

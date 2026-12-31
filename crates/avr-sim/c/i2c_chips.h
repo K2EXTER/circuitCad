@@ -1,12 +1,12 @@
 // More parts on the chip's I2C bus, each a set of registers behind a pointer: a DAC (MCP4725), an ADC (ADS1115), a port expander
-// (MCP23017) and two clocks (DS1307, DS3231). What their pins see of the circuit is given (`i2c_chip_set`), what they do to it is
+// (MCP23017), two clocks (DS1307, DS3231), and the measuring parts and the PWM of i2c_sensors.c. What their pins see of the circuit is given (`i2c_chip_set`), what they do to it is
 // asked for (`i2c_chip_out`). See i2c_parts.h for the bus.
 #pragma once
 #include <stdint.h>
 #include "sim_avr.h"
 #include "avr_twi.h"
 
-enum { CHIP_MCP4725 = 0, CHIP_ADS1115, CHIP_MCP23017, CHIP_DS1307, CHIP_DS3231 };
+enum { CHIP_MCP4725 = 0, CHIP_ADS1115, CHIP_MCP23017, CHIP_DS1307, CHIP_DS3231, CHIP_INA219, CHIP_INA226, CHIP_LM75, CHIP_BH1750, CHIP_BME280, CHIP_PCA9685 };
 
 #define CHIP_IN 17
 #define CHIP_OUT 18
@@ -32,6 +32,10 @@ typedef struct {
 	uint8_t snap[64];      // the clock's registers as a read found them
 	uint8_t seen[2];       // the ports as last read or captured, for the interrupt on change
 	int irq[2];
+	// the parts of i2c_sensors.c: their registers by the address, or as words, and whether a result is ready
+	uint8_t r8[256];
+	uint16_t w16[8];
+	int ready;
 } chip_t;
 
 typedef struct {
@@ -52,3 +56,12 @@ void chips_set(chips_t * b, chip_t * c, int powered, int present, const double *
 // input pulled up, 2 low, 3 high; then INTA and INTB: 0 low, 1 high, 2 let go. The clocks: SQW let go (1) or low (0), its frequency
 // when it is a square wave faster than 1 Hz (else 0), the 32 kHz output on
 void chips_out(chips_t * b, chip_t * c, double * out);
+
+// i2c_sensors.c. `in`: INA219 and INA226 the volts from IN+ to IN- and of the bus; LM75 the temperature; BH1750 the light in lux; BME280 the
+// temperature, the humidity in percent and the pressure in pascals; PCA9685 none. `out`: INA226 and LM75 the alert (O.S.) pin pulled low;
+// PCA9685 the share of the time each of the sixteen is high, their frequency, and whether they drive high as well (else open drain)
+void sensors_reset(chips_t * b, chip_t * c);
+void sensors_run(chips_t * b, chip_t * c);
+void sensors_write(chips_t * b, chip_t * c, uint8_t d);
+uint8_t sensors_read(chip_t * c);
+void sensors_out(chip_t * c, double * out);

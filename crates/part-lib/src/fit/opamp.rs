@@ -153,10 +153,17 @@ pub fn model(p: &OpampSpec) -> String {
         src = "p2";
     }
     let lim = format!("limit((V(n)-V(out))/{},{},{})", g(p.ro, 6), g(-p.isc, 6), g(p.isc, 6));
+    // a power amplifier's headroom shrinks with a supply too low for it, and its current with it (else the two clamps pull against each
+    // other on a dead supply, and the output's amperes with them)
+    let power = p.hu + p.hl > 5.0;
+    let alive = if power { format!("*limit(V(vp,vn)/{},0,1)", g(p.hu + p.hl, 6)) } else { String::new() };
+    let headroom = |name: &str, h: f64| {
+        if power { format!("B{name} V=min({},max(V(vp,vn),0)/2)", g(h, 6)) } else { format!("V{name} DC {}", g(h, 6)) }
+    };
     l.extend([
         "* output swing: clamped hu below vp and hl above vn".into(),
         "Eu u 0 vp 0 1".into(),
-        format!("Vhu u uh DC {}", g(p.hu, 6)),
+        headroom("hu u uh", p.hu),
         format!("Ex1 x1 0 {src} uh 1000"),
         "D1 x1 y1 DLIM".into(),
         "Ry1 y1 0 1k".into(),
@@ -167,7 +174,7 @@ pub fn model(p: &OpampSpec) -> String {
         "Dtop n0 ut DLIM".into(),
         "Vbot l lb DC 0.5".into(),
         "Dbot lb n0 DLIM".into(),
-        format!("Vhl lh l DC {}", g(p.hl, 6)),
+        headroom("hl lh l", p.hl),
         "Ex2 x2 0 lh n1 1000".into(),
         "D2 x2 y2 DLIM".into(),
         "Ry2 y2 0 1k".into(),
@@ -175,8 +182,8 @@ pub fn model(p: &OpampSpec) -> String {
         "Ec2 n 0 n1 y2k 1".into(),
         "* output: ro, current limited to the short-circuit current, taken from vp (source) and returned to vn (sink)".into(),
         // the output current, split smoothly (step) so that the sum is it with a smooth slope at 0
-        format!("Bsrc vp out I={lim}*step({lim},1u)"),
-        format!("Bsnk out vn I=-{lim}*step(-{lim},1u)"),
+        format!("Bsrc vp out I={lim}*step({lim},1u){alive}"),
+        format!("Bsnk out vn I=-{lim}*step(-{lim},1u){alive}"),
         "* quiescent current of one amplifier".into(),
         format!("Iq vp vn DC {}", g(p.iq, 6)),
         iq_spread(p),

@@ -1,4 +1,5 @@
 [
+  {"parts": ["SN74AHCT*"], "supply": ["VCC"], "vih_v": 2.0, "vil_v": 0.8, "max_v": 5.5, "i_max": 0.008, "source": "TI SN74AHCT125: 入力は電源によらず 5.5 V まで"},
   {"parts": ["74HCT*", "SN74HCT*"], "supply": ["VCC"], "vih_v": 2.0, "vil_v": 0.8, "over": 0.5, "i_max": 0.025, "source": "TI SN74HCT"},
   {"parts": ["74HC*", "SN74HC*", "CD74HC*"], "supply": ["VCC"], "vih": 0.7, "vil": 0.3, "over": 0.5, "i_max": 0.025, "source": "TI CD74HC4017: VCC 4.5 V で VIH 3.15 V・VIL 1.35 V"},
   {"parts": ["CD4511*"], "supply": ["VDD"], "vih": 0.7, "vil": 0.3, "over": 0.5, "i_max": 0.025, "source": "TI CD4511B: 5 V で 3.5 V・1.5 V"},
@@ -13,6 +14,11 @@
   {"parts": ["PCF8574*"], "supply": ["VCC"], "open_drain": ["SDA", "SCL", "INT"], "vih": 0.7, "vil": 0.3, "over": 0.5, "source": "TI PCF8574: VIH 0.7 VCC、入力は VCC + 0.5 V まで"},
   {"parts": ["PCF8563*"], "supply": ["VDD"], "pins": ["SCL", "SDA", "INT", "CLKOUT"], "open_drain": ["SDA", "SCL", "INT", "CLKOUT"], "vih": 0.7, "vil": 0.3, "max_v": 6.5, "source": "NXP PCF8563: VIH 0.7 VDD、入力は 6.5 V まで"},
   {"parts": ["INA219*"], "supply": ["VS"], "pins": ["SCL", "SDA", "A0", "A1"], "open_drain": ["SDA", "SCL"], "vih": 0.7, "vil": 0.3, "max_v": 6.0, "source": "TI INA219: VIH 0.7 VS、入力は 6 V まで"},
+  {"parts": ["INA226*"], "supply": ["VS"], "pins": ["SCL", "SDA", "ALERT", "A0", "A1"], "open_drain": ["SDA", "SCL", "ALERT"], "vih": 0.7, "vil": 0.3, "max_v": 6.0, "source": "TI INA226: VIH 0.7 VS、入力は 6 V まで"},
+  {"parts": ["LM75B*"], "supply": ["VS"], "pins": ["SCL", "SDA", "O.S."], "open_drain": ["SDA", "SCL", "O.S."], "vih": 0.7, "vil": 0.3, "max_v": 6.5, "source": "TI LM75B: VIH 0.7 VS、入力は 6.5 V まで"},
+  {"parts": ["PCA9685*"], "supply": ["VDD"], "pins": ["SCL", "SDA", "OE", "A0", "A1", "A2", "A3", "A4", "A5"], "open_drain": ["SDA"], "vih": 0.7, "vil": 0.3, "max_v": 5.5, "source": "NXP PCA9685: VIH 0.7 VDD、入力は 5.5 V まで"},
+  {"parts": ["BME280*"], "supply": ["VDDIO"], "pins": ["SDO", "CSB"], "vih": 0.8, "vil": 0.2, "over": 0.3, "source": "Bosch BME280: VIH 0.8 VDDIO、入力は VDDIO + 0.3 V まで"},
+  {"parts": ["WS2812B*"], "supply": ["VDD"], "vih": 0.7, "vil": 0.3, "over": 0.5, "source": "Worldsemi WS2812B: VIH 0.7 VDD、入力は VDD + 0.5 V まで"},
   {"parts": ["24LC256*"], "supply": ["VCC"], "open_drain": ["SDA", "SCL"], "vih": 0.7, "vil": 0.3, "over": 1.0, "source": "Microchip 24LC256: VIH 0.7 VCC、入力は VCC + 1 V まで"},
   {"parts": ["CAT24C256*"], "supply": ["VCC"], "open_drain": ["SDA", "SCL"], "vih": 0.7, "vil": 0.3, "over": 0.5, "source": "onsemi CAT24C256: 入力は VCC + 0.5 V まで"},
   {"parts": ["W25Q*"], "supply": ["VCC"], "vih": 0.7, "vil": 0.3, "over": 0.4, "source": "Winbond W25Q128JV: 入力は VCC + 0.4 V まで"},

@@ -1,0 +1,181 @@
+{
+  "name": "MCP2515-I/SO",
+  "category": "通信",
+  "description": "SPI でつなぐ CAN のコントローラ (SOIC-18)。Arduino など CAN を持たないマイコンで CAN 通信をするときの定番 (CAN のモジュールの中身)。CAN の線には直接つながず、TXCAN・RXCAN を CAN トランシーバ (TJA1050・SN65HVD230 など) へ。OSC1・OSC2 に水晶 (モジュールは 8 MHz か 16 MHz。スケッチの設定と合わせる)。TX0RTS〜TX2RTS と RX0BF・RX1BF は使わなくてよい。モデルなし (通信はシミュレーションできない)",
+  "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP2515-Stand-Alone-CAN-Controller-with-SPI-20001801J.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-18W_P1.27",
+  "package": {
+    "type": "dual",
+    "pins": 18,
+    "pitch": 1.27,
+    "row_spacing": 9.3,
+    "pad_len": 2.0,
+    "pad_width": 0.6
+  },
+  "pins": [
+    {
+      "number": "16",
+      "name": "CS",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "SCK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "SI",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "SO",
+      "side": "left",
+      "kind": "output"
+    },
+    {
+      "number": "12",
+      "name": "INT",
+      "side": "left",
+      "kind": "output"
+    },
+    {
+      "number": "17",
+      "name": "RESET",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "OSC1",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "7",
+      "name": "OSC2",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "1",
+      "name": "TXCAN",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "2",
+      "name": "RXCAN",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "CLKOUT/SOF",
+      "side": "right",
+      "kind": "output",
+      "gap": 1
+    },
+    {
+      "number": "4",
+      "name": "TX0RTS",
+      "side": "right",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "5",
+      "name": "TX1RTS",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "TX2RTS",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "RX0BF",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "RX1BF",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "18",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "2.7〜5.5 V (最大定格 7 V)"
+      },
+      {
+        "name": "CAN の速さ",
+        "value": "1 Mb/s まで"
+      },
+      {
+        "name": "SPI の速さ",
+        "value": "10 MHz まで"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "18",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RRST",
+      "kind": "R",
+      "value": "10k",
+      "pin": "17",
+      "to": "18",
+      "note": "RESET の引き上げ"
+    },
+    {
+      "name": "COSC1",
+      "kind": "C",
+      "value": "22p",
+      "pin": "8",
+      "to": "GND",
+      "note": "水晶の負荷コンデンサ (水晶に合わせる)"
+    },
+    {
+      "name": "COSC2",
+      "kind": "C",
+      "value": "22p",
+      "pin": "7",
+      "to": "GND",
+      "note": "水晶の負荷コンデンサ (水晶に合わせる)"
+    }
+  ],
+  "height": 2.65
+}

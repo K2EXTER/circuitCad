@@ -227,13 +227,13 @@ impl BreadboardView {
                 restart = r.drag_stopped() || !r.dragged();
             }
         });
-        if lv.sensors.iter().any(|s| s.kind == I2cKind::Sht31) {
+        if lv.sensors.iter().any(|s| matches!(s.kind, I2cKind::Sht31 | I2cKind::Chip(avr_sim::Chip::Bme280))) {
             let mut rh = lv.humidity;
             ui.horizontal(|ui| {
                 ui.label(i18n::tr("周りの湿度"));
                 if ui
                     .add(egui::Slider::new(&mut rh, 0.0..=100.0).suffix(" %RH").max_decimals(0))
-                    .on_hover_text(i18n::tr("湿度のセンサー (SHT31) が測る空気の湿度です。動かしたまま変えられます (温度は下の「周りの温度」)"))
+                    .on_hover_text(i18n::tr("湿度のセンサー (SHT31・BME280) が測る空気の湿度です。動かしたまま変えられます (温度は下の「周りの温度」)"))
                     .changed()
                 {
                     lv.humidity = rh;

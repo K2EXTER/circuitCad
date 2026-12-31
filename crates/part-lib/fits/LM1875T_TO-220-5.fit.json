@@ -1,0 +1,30 @@
+{
+  "kind": "opamp",
+  "part": "LM1875T_TO-220-5",
+  "name": "LM1875T",
+  "read": "2026-12-31",
+  "url": "https://www.ti.com/lit/ds/symlink/lm1875.pdf",
+  "source": "TI LM1875 データシート (SNAS524A、2004-05)",
+  "cite": "TI SNAS524A の電気的特性の表",
+  "about": "音声用のパワーアンプ 20 W (TO-220-5、ピン1=+IN 2=−IN 3=−VEE 4=OUT 5=VCC、放熱板は −VEE)。大きい電流を出せるオペアンプの形で、±25 V の電源から 4〜8 Ω のスピーカーを直接鳴らす。10 倍以上のゲインで使う (それより小さいと発振する)。放熱器が必ず要る (20 W 出すとき、熱も 20〜30 W)。",
+  "aol_db": 90.0,
+  "gbw": 5500000.0,
+  "sr": 8000000.0,
+  "vos": 0.001,
+  "vos_max": 0.015,
+  "ib": 2e-07,
+  "ib_max": 2e-06,
+  "iq": 0.07,
+  "iq_max": 0.1,
+  "rin": "1Meg",
+  "hu": 4.0,
+  "hl": 4.0,
+  "isc": 4.0,
+  "en": 2.1e-08,
+  "ro": 0.1,
+  "remarks": [
+    "the table (+-25 V, 25 C): the typ; en: 3 uVrms (CCIR) over 20 kHz",
+    "hu, hl: 25 W into 8 ohm at 1 % THD is 20 V peak at 2.5 A of the 25 V supply",
+    "rin, ro: not in the data sheet, assumed; the loss of stability under a gain of 10 is not in the model"
+  ]
+}

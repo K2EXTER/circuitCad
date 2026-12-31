@@ -1,0 +1,152 @@
+{
+  "name": "LM75BIM-5",
+  "category": "センサ",
+  "description": "I²C でつなぐ温度センサー (SOIC-8)。−55〜125 ℃、0.5 ℃ 刻み、±2 ℃ (−25〜100 ℃)。2 つの温度の間で切り替わる出力 O.S. (オープンドレイン、Low で動作) があり、I²C を使わずに 80 ℃ でオン・75 ℃ でオフのサーモスタットにもなる。アドレスは 0x48〜0x4F (A0〜A2 を GND か VS へ)。5 V で確かさが決めてある型番 (3.3 V で使うなら LM75BIM-3)。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm75b.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-8_P1.27",
+  "height": 1.75,
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "pins": [
+    {
+      "number": "2",
+      "name": "SCL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "1",
+      "name": "SDA",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "7",
+      "name": "A0",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "6",
+      "name": "A1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "A2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "O.S.",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "8",
+      "name": "VS",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 6.5,
+    "t_max": 150.0,
+    "rows": [
+      {
+        "name": "電源 VS",
+        "value": "3〜5.5 V (最大定格 6.5 V)"
+      },
+      {
+        "name": "温度の確かさ",
+        "value": "±2 ℃",
+        "condition": "−25〜100 ℃"
+      },
+      {
+        "name": "測る間隔",
+        "value": "100 ms (代表)"
+      },
+      {
+        "name": "O.S. に流せる電流",
+        "value": "3 mA で 0.4 V 以下"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVS",
+      "kind": "C",
+      "value": "100n",
+      "pin": "8",
+      "to": "GND",
+      "note": "電源のデカップリング。IC のすぐそばに"
+    },
+    {
+      "name": "ROS",
+      "kind": "R",
+      "value": "10k",
+      "pin": "3",
+      "to": "8",
+      "note": "O.S. の引き上げ (使うとき)"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "2",
+      "to": "8",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "1",
+      "to": "8",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "I2C_LM75B",
+    "text": ".subckt I2C_LM75B sda scl os gnd a2 a1 a0 vs\n* its side of the bus is the real chip's (avr-sim's c/i2c_sensors.c), which moves the sources and resistances here\nBq vs gnd I=0.25m*tanh(max(V(vs,gnd),0)/2)\n* O.S.: an open drain, on while Valert is 1 (0.4 V at 3 mA)\nValert al gnd DC 0\nBal os gnd I=V(os,gnd)*(limit(V(al,gnd),0,1)/133+1e-9)\nRa0 a0 gnd 100Meg\nRa1 a1 gnd 100Meg\nRa2 a2 gnd 100Meg\nRsda sda gnd 100Meg\nRscl scl gnd 100Meg\n.ends I2C_LM75B",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+      "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+      "温度は、試作のタブの「周りの温度」を読みます。マイコンが無いとき (ふつうの過渡解析と DC) は、O.S. は動きません。",
+      "TOS・THYST、比較と割り込みの 2 つの動き方、続けて超えた回数 (1〜6 回)、O.S. の向き、停止も動きます。",
+      "扱わないもの: 測定の誤差、自分の発熱。",
+      "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LM75B データシート (SNIS153D、2015-10)"
+    }
+  }
+}

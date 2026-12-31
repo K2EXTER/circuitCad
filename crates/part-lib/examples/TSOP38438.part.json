@@ -1,0 +1,125 @@
+{
+  "name": "TSOP38438",
+  "category": "センサ",
+  "description": "赤外線リモコンの受光モジュール 38 kHz (ピン 1=OUT 2=GND 3=VS、レンズの側から見て左から)。新しい設計向け (AGC4、照明などの雑音に強い)。38 kHz で点滅する赤外線が来ている間だけ、OUT が Low になる。受けた信号をそのままマイコンの足につなげて、IRremote などのライブラリで読む。電源 2.0〜5.5 V。IR ピン (シミュレーション専用) に、届く光の強さを電圧 (1 V = 1 W/m²) で与える。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.vishay.com/docs/82491/tsop382.pdf",
+  "prefix": "U",
+  "footprint_name": "TSOP38x_3P",
+  "height": 8.25,
+  "pins": [
+    {
+      "number": "L",
+      "name": "IR",
+      "side": "left",
+      "sim_only": true
+    },
+    {
+      "number": "1",
+      "name": "OUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "VS",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.54,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.7,
+        "h": 1.7,
+        "drill": 0.9
+      },
+      {
+        "pin": "2",
+        "x": 0.0,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.7,
+        "drill": 0.9
+      },
+      {
+        "pin": "3",
+        "x": 2.54,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.7,
+        "drill": 0.9
+      }
+    ]
+  },
+  "body": {
+    "shape": "rect",
+    "w": 5.0,
+    "h": 4.8,
+    "x": 0.0,
+    "y": -1.2
+  },
+  "ratings": {
+    "v_max": 5.5,
+    "i_max": 0.005,
+    "rows": [
+      {
+        "name": "電源 VS",
+        "value": "2.0〜5.5 V"
+      },
+      {
+        "name": "電源電流",
+        "value": "0.35 mA (代表)"
+      },
+      {
+        "name": "届く距離",
+        "value": "30 m (代表)",
+        "condition": "TSAL6200 に 50 mA"
+      },
+      {
+        "name": "いちばん弱い光",
+        "value": "0.12 mW/m² (代表、NEC の信号)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVS",
+      "kind": "C",
+      "value": "100n",
+      "pin": "3",
+      "to": "GND",
+      "note": "電源のバイパス (雑音が多いときは、100 Ω も直列に)"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "TSOP38438",
+    "text": ".subckt TSOP38438 out gnd vs ir\n* IR pin: the light at the receiver, 1 V = 1 W/m2 of 950 nm (as it comes, with its 38 kHz carrier)\nRir ir 0 100Meg\n* the steady light does not pass; what is stronger than 0.2 mW/m2 is limited (the real one turns its gain down)\nCin ir h 10n\nRin h 0 2k\n* a resonator at 38 kHz, a tenth of it wide\nBi 0 t I=0.0002*tanh(V(h)/0.0002)/10k\nRt t 0 10k\nCt t 0 4.188n\nLt t 0 4.188m\n* its size, smoothed over about two cycles\nBe env 0 V=abs(V(t))\nRe env e1 10k\nCe e1 0 5n\n* the output pulls down above the threshold, with some hysteresis; 30 kohm pull it up\nBth th 0 V=3.2e-05-1.2e-05*V(od)\nBq o 0 V=step(V(e1)-V(th),2e-06)*step(V(vs,gnd)-1.8,0.1)\nRo o od 1k\nCo od 0 100p\nBout out gnd I=V(out,gnd)*V(od)/100\nRpu vs out 30k\nBis vs gnd I=0.00035*tanh(max(V(vs,gnd),0))\n.ends TSOP38438",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "L"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 38 kHz の共振の回路 (幅は 1 割) と、点滅の大きさを取り出す回路で作ってあります。",
+      "IR ピンの波形は、点滅する搬送波のまま与えます (例: PULSE(0 1m 0 1u 1u 12u 26.3u))。0.1 mW/m² ほどから応答し、何周期か遅れて Low になります。",
+      "扱わないもの: 自動で感度を下げる働き (AGC。ずっと続く信号を無視する)、周りの明るさ、向き、周波数のずれた光を強く当てたときの細かい動き。過渡解析の刻みは 2 µs 以下にしてください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Vishay TSOP382.., TSOP384.. データシート (Document Number 82491, Rev. 2.1, 2025-05)"
+    }
+  }
+}

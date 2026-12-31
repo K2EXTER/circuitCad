@@ -1,0 +1,212 @@
+{
+  "name": "TCA9548APWR",
+  "category": "通信",
+  "description": "1 本の I²C を 8 本に切り替える IC (TSSOP-24)。アドレスを変えられない同じセンサーを何個も使うときの定番。0x70〜0x77 (A0〜A2) に 1 バイト書くと、1 のビットの線がつながる。8 本それぞれに引き上げの抵抗が要り、線ごとに違う電圧 (3.3 V と 5 V など) にもできる。RESET は引き上げておく。モデルなし (切り替えはシミュレーションできない)",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/tca9548a.pdf",
+  "prefix": "U",
+  "footprint_name": "TSSOP-24_P0.65",
+  "height": 1.2,
+  "package": {
+    "type": "dual",
+    "pins": 24,
+    "pitch": 0.65,
+    "row_spacing": 5.8,
+    "pad_len": 1.5,
+    "pad_width": 0.45
+  },
+  "pins": [
+    {
+      "number": "22",
+      "name": "SCL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "23",
+      "name": "SDA",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "3",
+      "name": "RESET",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "1",
+      "name": "A0",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "2",
+      "name": "A1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "21",
+      "name": "A2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "SD0",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "5",
+      "name": "SC0",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "6",
+      "name": "SD1",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "7",
+      "name": "SC1",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "8",
+      "name": "SD2",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "9",
+      "name": "SC2",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "10",
+      "name": "SD3",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "11",
+      "name": "SC3",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "13",
+      "name": "SD4",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "14",
+      "name": "SC4",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "15",
+      "name": "SD5",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "16",
+      "name": "SC5",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "17",
+      "name": "SD6",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "18",
+      "name": "SC6",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "19",
+      "name": "SD7",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "20",
+      "name": "SC7",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "24",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "12",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源 VCC",
+        "value": "1.65〜5.5 V (最大定格 7 V)"
+      },
+      {
+        "name": "アドレス",
+        "value": "0x70〜0x77"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "24",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RRST",
+      "kind": "R",
+      "value": "10k",
+      "pin": "3",
+      "to": "24",
+      "note": "RESET の引き上げ"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "22",
+      "to": "24",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "23",
+      "to": "24",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    }
+  ]
+}
