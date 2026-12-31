@@ -1,0 +1,130 @@
+{
+  "name": "MCP3202-CI/SN",
+  "category": "ADC",
+  "description": "SPI でつなぐ 12 ビット 2 本の ADC (SOIC-8、8 本足)。4096 段で読める (5 V で 1.2 mV 刻み)。基準の電圧は電源と兼ねているので、電源がきれいなほど正確に測れる。測れるのは 0〜VDD。2 本の差も測れる。4 本のものは MCP3204、8 本のものは MCP3208。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/21034F.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-8_P1.27",
+  "height": 1.75,
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "pins": [
+    {
+      "number": "2",
+      "name": "CH0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "CH1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "CLK",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "DOUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "DIN",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "1",
+      "name": "CS/SHDN",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "VDD/VREF",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "1u",
+      "pin": "8",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RCS",
+      "kind": "R",
+      "value": "10k",
+      "pin": "1",
+      "to": "8",
+      "note": "CS の引き上げ (マイコンが動き出すまで選ばれないように)"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "theta_ja": 149.5,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "2.7〜5.5 V (最大定格 7 V)"
+      },
+      {
+        "name": "速さ",
+        "value": "100 ksps (5 V)・50 ksps (2.7 V)"
+      },
+      {
+        "name": "電源電流",
+        "value": "375 µA (代表)",
+        "condition": "5 V"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "PIN_MCP3202",
+    "text": ".subckt PIN_MCP3202 cs ch0 ch1 vss din dout clk vdd\n* what it says on its wires is the real chip's side (avr-sim's c/pin_parts.c), which moves the sources here\nBq vdd vss I=375u*tanh(max(V(vdd,vss),0)/2)\nRcs cs vss 100Meg\nRch0 ch0 vss 100Meg\nRch1 ch1 vss 100Meg\nRdin din vss 100Meg\nRdout dout vss 100Meg\nRclk clk vss 100Meg\n.ends PIN_MCP3202",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "やりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチが行います。circuitCad の読み方のスケッチからは使えません。",
+      "応答するのは、電源があり、CS・CLK・DIN・DOUT がマイコンの足につながっているときです (間に 2.2 kΩ までの抵抗が 1 本あってもかまいません)。",
+      "測るのは、スケッチが読んだときの足の電圧です (回路とは 1 ms ごとに合わせます)。1 本ずつと、2 本の差のどちらも測れます。VREF はつないでください。",
+      "扱わないもの: 直線性の誤差、雑音、信号源の抵抗が大きいときの誤差 (中のコンデンサは 20 pF)。",
+      "通信の波形 (クロックとデータの High・Low) は回路の電圧には出ません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Microchip MCP3202 データシート (DS21034F、2011)"
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "name": "CD14538BM",
+  "category": "ロジックIC",
+  "description": "時間の正確なワンショット (単安定マルチバイブレータ) が 2 個 (SOIC-16、4000 シリーズ)。きっかけが来ると、T = RX × CX だけ Q が High になる (100 kΩ と 0.1 µF で 10 ms)。ボタンのチャタリングを消す・一定時間だけ動かすのに。きっかけは +TR の立ち上がり (−TR は VDD)、または −TR の立ち下がり (+TR は GND)。途中でまた来ると延びる。延びてほしくないときは QB を −TR へつなぐ。CX を CX と RXCX の間に、RX (4 kΩ 以上) を RXCX と VDD の間に付ける。RESET は Low で止まる (使わないときは VDD へ)。CD4538B と同じピン。4000 シリーズは 3〜18 V で動くので、9 V の電池や 12 V のままで使える。そのかわり 74HC より遅く、出力が弱い (5 V で 1 mA ほど)。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd14538b.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-16_P1.27",
+  "height": 1.75,
+  "pins": [
+    {
+      "number": "1",
+      "name": "1CX",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "1RXCX",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "1RESET",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "1+TR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "1-TR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "1Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "1QB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "2QB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "2Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "2-TR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "2+TR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "2RESET",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "2RXCX",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "15",
+      "name": "2CX",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "16",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 20.0,
+    "t_max": 125.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "3〜18 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±1 mA (代表)",
+        "condition": "5 V、出力が 0.4 V 下がる・上がるところ"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±2.6 mA (代表)",
+        "condition": "10 V、0.5 V"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "CD14538B",
+    "text": "* CD14538B: two retriggerable one-shots: the edge discharges CX, which charges through RX: T = RX CX, 300 ns from the trigger (SCHS093C, 5 V, 25 C typical)\n.subckt CD14538B p1cx p1rxcx p1reset p1+tr p1-tr p1q p1qb gnd p2qb p2q p2-tr p2+tr p2reset p2rxcx p2cx vcc\nYn1 inv na1 0 gnd vcc 400 0.5 0 0 0 p1-tr\nYt1 or t1 0 gnd vcc 400 0.5 0 0 0 na1 p1+tr\nRg1 p1cx gnd 1\n* one-shot 1: Rx Cx\nYp1 dff p1 np1 gnd vcc 400 0.5 0 0 0 vcc t1 0 e1\nYlo1 inv lo1 0 gnd vcc 400 0.03 0 0 0 p1rxcx\nYhi1 buf hi1 0 gnd vcc 400 0.6432 0 0 0 p1rxcx\nYrn1 inv rn1 0 gnd vcc 400 0.5 0 0 0 p1reset\nYe1 or e1 0 gnd vcc 400 0.5 0 0 0 lo1 rn1\nYk1 and k1 0 gnd vcc 400 0.5 0 0 0 hi1 np1\nYx1 or x1 0 gnd vcc 400 0.5 0 0 0 k1 rn1\nYq1 srlatch p1q p1qb gnd vcc 400 0.5 0 0 0 td=300n p1 x1 0 0\nBd1 p1rxcx gnd I=V(p1rxcx,gnd)*step(V(p1,gnd)-0.5*V(vcc,gnd),0.1)/10\nRl1 p1rxcx gnd 1e9\nYn2 inv na2 0 gnd vcc 400 0.5 0 0 0 p2-tr\nYt2 or t2 0 gnd vcc 400 0.5 0 0 0 na2 p2+tr\nRg2 p2cx gnd 1\n* one-shot 2: Rx Cx\nYp2 dff p2 np2 gnd vcc 400 0.5 0 0 0 vcc t2 0 e2\nYlo2 inv lo2 0 gnd vcc 400 0.03 0 0 0 p2rxcx\nYhi2 buf hi2 0 gnd vcc 400 0.6432 0 0 0 p2rxcx\nYrn2 inv rn2 0 gnd vcc 400 0.5 0 0 0 p2reset\nYe2 or e2 0 gnd vcc 400 0.5 0 0 0 lo2 rn2\nYk2 and k2 0 gnd vcc 400 0.5 0 0 0 hi2 np2\nYx2 or x2 0 gnd vcc 400 0.5 0 0 0 k2 rn2\nYq2 srlatch p2q p2qb gnd vcc 400 0.5 0 0 0 td=300n p2 x2 0 0\nBd2 p2rxcx gnd I=V(p2rxcx,gnd)*step(V(p2,gnd)-0.5*V(vcc,gnd),0.1)/10\nRl2 p2rxcx gnd 1e9\n.ends CD14538B",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分 (表は 30〜70 %)、出力は電源の 2 つのピンの間を振れます。",
+      "出力は 400 Ω を通してつながります (表の 5 V の代表値 1 mA で 0.4 V)。電源が高いほど強くなり、10 V では約 190 Ω ですが、ここでは一定です。5 V では LED を直接光らせるには弱すぎます。",
+      "パルスの幅は T = RX × CX (表の代表値、100 kΩ・0.1 µF で 9.97 ms) で、電源の電圧では変わりません。コンデンサは 10 Ω で放電します (目安)。遅れは 5 V の代表値 300 ns です。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD14538B データシート (SCHS093C、2003-10)"
+    }
+  }
+}

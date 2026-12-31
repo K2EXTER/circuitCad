@@ -1,0 +1,32 @@
+{
+  "kind": "can",
+  "part": "MCP2551-I-P_DIP-8",
+  "name": "MCP2551-I-P",
+  "read": "2026-12-31",
+  "source": "Microchip MCP2551 データシート (DS20001667G、2016)",
+  "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001667G.pdf",
+  "description": "5 V の CAN トランシーバ (DIP-8)。Arduino の CAN モジュールで、MCP2515 と組になっている定番。マイコンの CAN の TXD・RXD を 2 本の線 CANH・CANL につなぐ。RS は GND へつなぐと一番速く、抵抗 (10〜100 kΩ) で GND へつなぐと波形がゆるやかになり、VDD へつなぐと待機になる。線の両端に 120 Ω を入れる。5 V 専用で、新しい設計には後継の MCP2561 がすすめられている。データシート (Microchip) の表から作った動作モデル",
+  "vcc": 5.0,
+  "on_from": 4.0,
+  "pin5": "vref",
+  "mode_above": 0.5,
+  "load": 60,
+  "canh": 3.5,
+  "canl": 1.5,
+  "ios": 0.1,
+  "rin": 15000.0,
+  "c_bus": 2e-11,
+  "vth": 0.7,
+  "r_out": 100,
+  "txd_pull": 33000.0,
+  "mode_pull": 1250000.0,
+  "iq": [
+    0.000365,
+    0.01,
+    0.075
+  ],
+  "remarks": [
+    "the table gives only minima and maxima: the bus levels, the threshold and the input resistance are those of the TJA1051 (the same ISO 11898 levels); the supply currents are the maxima",
+    "RS as slope control is not in the model: low is normal, high standby"
+  ]
+}

@@ -39,6 +39,17 @@ pub enum Chip {
     Tmp102 = 11,
     /// An 18-bit ADC with a reference and a gain of its own. In: the volts from VIN+ to VIN-.
     Mcp3421 = 12,
+    /// The ADS1115 in twelve bits, and quicker. In and out as its.
+    Ads1015 = 13,
+    /// Precise temperature sensors with alerts. In: deg C. Out: 1 while ALERT is pulled low.
+    Tmp117 = 14,
+    Mcp9808 = 15,
+    /// Eight port pins: the first port of the MCP23017. In and out as its (GPB nothing, INT where INTA is).
+    Mcp23008 = 16,
+    /// Temperature and pressure. In as the BME280's.
+    Bmp280 = 17,
+    /// An ambient light sensor. In: lux.
+    Veml7700 = 18,
 }
 
 /// How many values `Avr::chip_out` tells.
@@ -89,6 +100,11 @@ pub enum PinPart {
     /// Two DACs of twelve bits (the MCP4921 has the first only). Wires: CS, SCK, SDI, LDAC (none: not on the chip). In: VREFA and VREFB (volts),
     /// LDAC and SHDN as 0 or 1. Out: for each its output as a share of its reference (0 to 2), and 1 while it is on.
     Mcp4922 = 11,
+    /// An ADC of twelve bits and two channels, its supply the reference. Wires: CS, CLK, DIN, DOUT. In: CH0, CH1 and VDD (volts).
+    Mcp3202 = 12,
+    /// A potentiometer of 129 taps (written only: its answers on the shared pin are not given). Wires: CS, SCK, SDI. Out: the tap (0 the B end,
+    /// 128 the A end), and the control register: bit 0 the B end connected, 1 the wiper, 2 the A end, 3 (0) shut down.
+    Mcp4131 = 13,
 }
 
 /// The wires a part has at most, and what `Avr::part_out` tells.

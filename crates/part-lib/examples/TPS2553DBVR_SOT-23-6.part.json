@@ -1,0 +1,175 @@
+{
+  "name": "TPS2553DBVR",
+  "category": "電源管理",
+  "description": "決めた電流で頭打ちにする電源スイッチ (SOT-23-6)。USB の 5 V を外へ出すときや、差し込んだ機器がショートしても元の電源が落ちないようにするのに。電流は ILIM と GND の間の抵抗で 75 mA〜1.7 A に決める (20 kΩ で 1.3 A、49.9 kΩ で 0.52 A)。EN は High で入る。頭打ちが 7.5 ms 続くと FAULT が Low になる (オープンドレイン、引き上げる)。入力は 2.5〜6.5 V。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/tps2553.pdf",
+  "prefix": "U",
+  "footprint_name": "SOT-23-6_DBV",
+  "height": 1.45,
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -1.3,
+        "y": 0.95,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "2",
+        "x": -1.3,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "3",
+        "x": -1.3,
+        "y": -0.95,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "4",
+        "x": 1.3,
+        "y": -0.95,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "5",
+        "x": 1.3,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "6",
+        "x": 1.3,
+        "y": 0.95,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      }
+    ]
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "IN",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "3",
+      "name": "EN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "ILIM",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "6",
+      "name": "OUT",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "4",
+      "name": "FAULT",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "2",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 6.5,
+    "i_max": 1.7,
+    "theta_ja": 182.6,
+    "rows": [
+      {
+        "name": "入力",
+        "value": "2.5〜6.5 V"
+      },
+      {
+        "name": "オン抵抗",
+        "value": "85 mΩ (代表)"
+      },
+      {
+        "name": "電流の頭打ち",
+        "value": "1295 mA (20 kΩ)・520 mA (49.9 kΩ)・130 mA (210 kΩ) (代表)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CIN",
+      "kind": "C",
+      "value": "100n",
+      "pin": "1",
+      "to": "GND",
+      "note": "入力のコンデンサ。すぐそばに"
+    },
+    {
+      "name": "COUT",
+      "kind": "C",
+      "value": "150u",
+      "pin": "6",
+      "to": "GND",
+      "note": "出力のコンデンサ (USB なら 120 µF 以上)"
+    },
+    {
+      "name": "RILIM",
+      "kind": "R",
+      "value": "20k",
+      "pin": "5",
+      "to": "GND",
+      "note": "電流の頭打ち (20 kΩ で 1.3 A)"
+    },
+    {
+      "name": "RF",
+      "kind": "R",
+      "value": "10k",
+      "pin": "4",
+      "to": "1",
+      "note": "FAULT の引き上げ"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "TPS2553",
+    "text": ".subckt TPS2553 in gnd en fault ilim out\n* TPS2553 from the data sheet's typical values (SLVS841G, 25 C)\n* on above 2.35 V of supply and 0.88 V at EN; the gate takes about 1 ms\nBon on gnd V=step(V(in,gnd)-2.35,0.025)*step(V(en,gnd)-0.88,0.1)\nRon on g 1Meg\nCg g gnd 0.4n\n* ILIM: the resistor is read by the current 1 V drives through it; the limit is 24.2 A / kohm^0.9776 (the table's four points), 75 mA with the pin at IN\nVi iv gnd DC 1\nVis iv ilx DC 0\nRix ilx ilim 1\nBl lim gnd V=if(I(Vis)>2e-06,limit(24.219*pwr(max(I(Vis),2e-06)*1000,0.9776),0.075,2.7),0.075)\nRl lim gnd 1Meg\n* the switch: 85 mohm, no more than the limit, nothing backwards\nBsw in out I=limit(max(V(in,out),0)/0.085,0,V(lim,gnd))*limit(V(g,gnd)*1.5,0,1)\nRlk out gnd 1e7\n* the fault flag: after 7.5 ms of limiting\nBov ov gnd V=V(on,gnd)*step(max(V(in,out),0)/0.085-V(lim,gnd),0.02)\nRov ov fl 1Meg\nCfl fl gnd 10.8n\nBf fault gnd I=V(fault,gnd)*(step(V(fl,gnd)-0.5,0.02)/180+1e-9)\nRen en gnd 1e7\nBq in gnd I=1e-07+0.00012*V(on,gnd)\n.ends TPS2553",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 頭打ちの電流は、表の 4 点 (15・20・49.9・210 kΩ) を通る式で決まります。オン抵抗 85 mΩ、FAULT は頭打ちが約 7.5 ms 続くと Low。",
+      "ILIM のピンの電圧 (1 V) は表に無いので置いた値です。入り切りは約 1 ms の滑らかな形にしてあります。",
+      "扱わないもの: 頭打ちまでの 2 µs、出力から入力への逆流を止めるまでの 5 ms (モデルはいつも逆流しません)、熱での停止。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI TPS2553 データシート (SLVS841G、2026-10)"
+    }
+  }
+}

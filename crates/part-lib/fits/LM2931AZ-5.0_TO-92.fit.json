@@ -1,0 +1,43 @@
+{
+  "kind": "regulator",
+  "part": "LM2931AZ-5.0_TO-92",
+  "name": "LM2931AZ-5.0",
+  "read": "2026-12-31",
+  "url": "https://www.onsemi.com/pdf/datasheet/lm2931-d.pdf",
+  "description": "LM2931AZ-5.0 車載用の低損失レギュレータ 5 V 100 mA (TO-92、ピン1=OUT 2=GND 3=IN。78L05 と同じ並び)。入力が出力より 0.2 V 高いだけで働き、電池を逆につないでも、60 V の一瞬の高い電圧でも壊れない。出力に 100 µF ほどの電解コンデンサが要る。データシート (onsemi) の表から作った等価モデル",
+  "source": "onsemi LM2931 データシート (LM2931/D Rev. 30、2024-01)",
+  "cite": "onsemi LM2931/D の電気的特性の表 (LM2931A-5.0、VIN = 14 V、IO = 10 mA)",
+  "from_figures": "電流制限は表に値が無いので、最大の出力 100 mA より上の 0.3 A と仮に置いた",
+  "vout": 5.0,
+  "vrange": [
+    4.81,
+    5.19
+  ],
+  "vin0": 14.0,
+  "line": 0.0002,
+  "rout": 0.1474,
+  "vdo0": 0.0,
+  "rdo": 1.6,
+  "iq": 0.0004,
+  "ilim": [
+    {
+      "diff": 5.0,
+      "amps": 0.3
+    },
+    {
+      "diff": 20.0,
+      "amps": 0.3
+    }
+  ],
+  "rr": 90.0,
+  "rr_f": 120.0,
+  "noise": {
+    "rms": 0.0007,
+    "f_low": 10.0,
+    "f_high": 100000.0
+  },
+  "remarks": [
+    "line 4 mV from 6 to 26 V, load 14 mV from 5 to 100 mA",
+    "iq: at 10 mA of load; the 5.8 mA at 100 mA are not in the model"
+  ]
+}

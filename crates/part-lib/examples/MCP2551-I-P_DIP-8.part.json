@@ -1,0 +1,139 @@
+{
+  "name": "MCP2551-I/P",
+  "category": "通信IC",
+  "description": "5 V の CAN トランシーバ (DIP-8)。Arduino の CAN モジュールで、MCP2515 と組になっている定番。マイコンの CAN の TXD・RXD を 2 本の線 CANH・CANL につなぐ。RS は GND へつなぐと一番速く、抵抗 (10〜100 kΩ) で GND へつなぐと波形がゆるやかになり、VDD へつなぐと待機になる。線の両端に 120 Ω を入れる。5 V 専用で、新しい設計には後継の MCP2561 がすすめられている。データシート (Microchip) の表から作った動作モデル",
+  "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001667G.pdf",
+  "prefix": "U",
+  "value": "TJA1051T",
+  "footprint_name": "DIP-8_W7.62",
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "TXD",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "RXD",
+      "side": "left",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "RS",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "CANH",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "6",
+      "name": "CANL",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "5",
+      "name": "VREF",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "4.5〜5.5 V (最大定格 7 V)"
+      },
+      {
+        "name": "速さ",
+        "value": "1 Mbit/s まで"
+      },
+      {
+        "name": "CANH・CANL",
+        "value": "±42 V まで (短絡しても壊れない)"
+      },
+      {
+        "name": "電源の電流",
+        "value": "75 mA (最大、ドミナント)・10 mA (最大、レセッシブ)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "3",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RT",
+      "kind": "R",
+      "value": "120",
+      "pin": "7",
+      "to": "6",
+      "note": "線の両端に 1 本ずつ"
+    },
+    {
+      "name": "RS",
+      "kind": "R",
+      "value": "0",
+      "pin": "8",
+      "to": "GND",
+      "note": "RS を GND へ (一番速い)。抵抗にすると波形がなまる"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "MCP2551-I-P",
+    "text": ".subckt MCP2551-I-P txd gnd vcc rxd vref canl canh s\n* powered\nBpw pw gnd V=step(V(vcc,gnd)-4,0.1)\nRpw pw gnd 1Meg\n* driving is on while the mode pin is low, and dominant while TXD is\nBon on gnd V=V(pw,gnd)*(1-step(V(s,gnd)-0.5*V(vcc,gnd),0.1))\nRon on gnd 1Meg\nBdom dm gnd V=V(on,gnd)*(1-step(V(txd,gnd)-0.5*V(vcc,gnd),0.1))\nRdm dm gnd 1Meg\n* the bus drivers, one way only: CANH up from VCC, CANL down to the ground, through what gives the table's levels into its load\nBch vcc canh I=V(dm,gnd)*limit(V(vcc,canh)/45,0,0.1)\nBcl canl gnd I=V(dm,gnd)*limit(V(canl,gnd)/45,0,0.1)\n* the input resistances hold the bus while it is recessive\nBbh canh gnd I=V(pw,gnd)*(V(canh,gnd)-0.5*V(vcc,gnd))/15000\nBbl canl gnd I=V(pw,gnd)*(V(canl,gnd)-0.5*V(vcc,gnd))/15000\nRbh canh gnd 10Meg\nRbl canl gnd 10Meg\nCbh canh gnd 2e-11\nCbl canl gnd 2e-11\n* RXD low while the bus is dominant\nBrx rxd gnd I=V(pw,gnd)*(V(rxd,gnd)-V(vcc,gnd)*(1-step(V(canh,canl)-0.7,0.05)))/100\nRrx rxd gnd 100Meg\n* TXD is pulled up inside, the mode pin down\nBtx vcc txd I=V(vcc,txd)/33000\nRs s gnd 1.25e+06\n* supply current: silent, recessive, dominant (the bus's own current is the driver's)\nBq vcc gnd I=V(pw,gnd)*(0.000365+0.009635*V(on,gnd)+0.0316667*V(dm,gnd))\nBvr vri gnd V=0.5*V(vcc,gnd)*V(pw,gnd)\nRvr vri vref 3k\n.ends MCP2551-I-P",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。ドミナント (TXD が Low): CANH 3.5 V・CANL 1.5 V (負荷 60 Ω)、短絡の電流 100 mA。レセシブ: VCC/2。受信: CANH − CANL が 0.7 V より上で RXD が Low。モードのピンが High で送信を止めます。電源の電流 (レセシブ 10 mA、ドミナント 75 mA)。",
+      "TXD を Low のままにしたときの時間切れ (TXD dominant time-out)、遅れ、傾きの制御、受信のヒステリシス、熱による停止は入っていません。",
+      "最終の確認は、メーカーの公式モデルで行ってください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Microchip MCP2551 データシート (DS20001667G、2016)"
+    }
+  }
+}

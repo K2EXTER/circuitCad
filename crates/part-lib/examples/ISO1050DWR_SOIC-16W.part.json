@@ -1,0 +1,190 @@
+{
+  "name": "ISO1050DWR",
+  "category": "アイソレータ",
+  "description": "絶縁の入った CAN トランシーバ (SOIC-16 ワイド)。マイコンの側 (1〜8 番) と CAN の線の側 (9〜16 番) で電源と GND を分けられるので、モーターや電池の機器のように GND の電位が違う相手とつないでも、マイコンに電流が回り込まない。VCC1 は 3〜5.5 V、VCC2 は 5 V (絶縁型の DC-DC などで作る)。線の両端に 120 Ω を入れる。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/iso1050.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-16W_P1.27",
+  "height": 2.65,
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 1.27,
+    "row_spacing": 9.3,
+    "pad_len": 2.0,
+    "pad_width": 0.6
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "VCC1",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "6",
+      "name": "TXD",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "RXD",
+      "side": "left",
+      "kind": "output"
+    },
+    {
+      "number": "2",
+      "name": "GND1",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "7",
+      "name": "GND1",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "GND1",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "5",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "16",
+      "name": "VCC2",
+      "side": "right",
+      "kind": "power_in"
+    },
+    {
+      "number": "13",
+      "name": "CANH",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "12",
+      "name": "CANL",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "9",
+      "name": "GND2",
+      "side": "right",
+      "kind": "power_in"
+    },
+    {
+      "number": "10",
+      "name": "GND2",
+      "side": "right",
+      "kind": "power_in"
+    },
+    {
+      "number": "15",
+      "name": "GND2",
+      "side": "right",
+      "kind": "power_in"
+    },
+    {
+      "number": "11",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "14",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    }
+  ],
+  "companions": [
+    {
+      "name": "CVCC1",
+      "kind": "C",
+      "value": "100n",
+      "pin": "1",
+      "to": "2",
+      "note": "VCC1 のバイパス。すぐそばに"
+    },
+    {
+      "name": "CVCC2",
+      "kind": "C",
+      "value": "100n",
+      "pin": "16",
+      "to": "9",
+      "note": "VCC2 のバイパス。すぐそばに"
+    },
+    {
+      "name": "RT",
+      "kind": "R",
+      "value": "120",
+      "pin": "13",
+      "to": "12",
+      "note": "線の両端に 1 本ずつ"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源",
+        "value": "VCC1 3〜5.5 V・VCC2 4.75〜5.25 V"
+      },
+      {
+        "name": "速さ",
+        "value": "1 Mbit/s"
+      },
+      {
+        "name": "電源の電流",
+        "value": "VCC1 1.8 mA・VCC2 52 mA (ドミナント、60 Ω)・8 mA (レセッシブ) (代表)"
+      },
+      {
+        "name": "往復の遅れ",
+        "value": "150 ns (代表)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "ISO1050",
+    "text": ".subckt ISO1050 vcc1 gnd1 rxd txd gnd1b gnd1c gnd2 gnd2b canl canh gnd2c vcc2\nRg1 gnd1 gnd1b 1m\nRg2 gnd1 gnd1c 1m\nRg3 gnd2 gnd2b 1m\nRg4 gnd2 gnd2c 1m\n* the barrier; the two sides' logic is carried over by sources\nRiso gnd1 gnd2 1e12\nCiso gnd1 gnd2 1p\nBp1 p1 gnd1 V=step(V(vcc1,gnd1)-2.5,0.1)\nRp1 p1 gnd1 1Meg\nBp2 p2 gnd2 V=step(V(vcc2,gnd2)-4,0.1)\nRp2 p2 gnd2 1Meg\n* dominant while TXD is low (it reads up to 5 V: high from 2 V, low to 0.8 V)\nBdm dm gnd2 V=V(p1,gnd1)*V(p2,gnd2)*(1-step(V(txd,gnd1)-1.4,0.1))\nRdm dm gnd2 1Meg\n* the bus: 3.5 V and 1.2 V into 60 ohm, one way each\nBch vcc2 canh I=V(dm,gnd2)*limit(V(vcc2,canh)/39,0,0.072)\nBcl canl gnd2 I=V(dm,gnd2)*limit(V(canl,gnd2)/31,0,0.071)\nBbh canh gnd2 I=V(p2,gnd2)*(V(canh,gnd2)-2.3)/30000\nBbl canl gnd2 I=V(p2,gnd2)*(V(canl,gnd2)-2.3)/30000\nRbh canh gnd2 10Meg\nRbl canl gnd2 10Meg\n* RXD low while the bus is dominant (0.7 V, between the table's 0.75 and 0.65); high without the bus's supply\nBrx rxd gnd1 I=V(p1,gnd1)*(V(rxd,gnd1)-V(vcc1,gnd1)*(1-V(p2,gnd2)*step(V(canh,canl)-0.7,0.05)))/50\nRrx rxd gnd1 100Meg\nRtx txd vcc1 1Meg\nBq1 vcc1 gnd1 I=0.0018*V(p1,gnd1)\nBq2 vcc2 gnd2 I=V(p2,gnd2)*(0.008+0.006*V(dm,gnd2))\n.ends ISO1050",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "12",
+      "13",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 ドミナントの CANH 3.5 V・CANL 1.2 V (60 Ω)、レセッシブ 2.3 V、受信のしきい値 0.7 V、電源の電流。",
+      "2 つの GND の間は 1 TΩ と 1 pF です。シミュレーションでは、どちらの側にも GND (0 V) への直流の通り道が要るので、離れた側は大きい抵抗 (10 MΩ) で GND につないでください。",
+      "扱わないもの: 往復の遅れ (150 ns)、ドミナントが続きすぎたときの切り離し、受信のヒステリシス、絶縁耐圧。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI ISO1050 データシート (SLLS983L、2023-10)"
+    }
+  }
+}

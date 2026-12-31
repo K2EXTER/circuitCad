@@ -1,0 +1,183 @@
+{
+  "name": "TMP117AIDRVR",
+  "category": "センサ",
+  "description": "I²C でつなぐ、とても正確な温度センサー (WSON-6、2 × 2 mm)。-20〜50 ℃ で ±0.1 ℃ 以内、0.0078 ℃ 刻みで、調整なしで体温計や基準の温度計になる。電源は 1.7〜5.5 V。決めた温度を超えると ALERT が Low になる。アドレスは ADD0 が GND で 0x48、V+ で 0x49、SDA で 0x4A、SCL で 0x4B。裏のパッドは、正確に測るためにはんだ付けしないのがメーカーの勧め。手ではんだ付けしにくいので、ブレッドボードではモジュールを使う。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/tmp117.pdf",
+  "prefix": "U",
+  "footprint_name": "WSON-6_2x2mm_P0.65mm_DRV",
+  "height": 0.8,
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -0.975,
+        "y": 0.65,
+        "shape": "rect",
+        "w": 0.45,
+        "h": 0.3
+      },
+      {
+        "pin": "2",
+        "x": -0.975,
+        "y": 0,
+        "shape": "rect",
+        "w": 0.45,
+        "h": 0.3
+      },
+      {
+        "pin": "3",
+        "x": -0.975,
+        "y": -0.65,
+        "shape": "rect",
+        "w": 0.45,
+        "h": 0.3
+      },
+      {
+        "pin": "4",
+        "x": 0.975,
+        "y": -0.65,
+        "shape": "rect",
+        "w": 0.45,
+        "h": 0.3
+      },
+      {
+        "pin": "5",
+        "x": 0.975,
+        "y": 0,
+        "shape": "rect",
+        "w": 0.45,
+        "h": 0.3
+      },
+      {
+        "pin": "6",
+        "x": 0.975,
+        "y": 0.65,
+        "shape": "rect",
+        "w": 0.45,
+        "h": 0.3
+      }
+    ]
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "SCL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "SDA",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "4",
+      "name": "ADD0",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "3",
+      "name": "ALERT",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "5",
+      "name": "V+",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "companions": [
+    {
+      "name": "CVP",
+      "kind": "C",
+      "value": "100n",
+      "pin": "5",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "1",
+      "to": "5",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "6",
+      "to": "5",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RAL",
+      "kind": "R",
+      "value": "10k",
+      "pin": "3",
+      "to": "5",
+      "note": "ALERT の引き上げ (使うとき)"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源 V+",
+        "value": "1.7〜5.5 V"
+      },
+      {
+        "name": "誤差",
+        "value": "±0.05 ℃ (代表)、±0.1 ℃ (最大)",
+        "condition": "25〜50 ℃"
+      },
+      {
+        "name": "刻み",
+        "value": "0.0078 ℃ (16 ビット)"
+      },
+      {
+        "name": "電源電流",
+        "value": "3.5 µA (代表)",
+        "condition": "毎秒 1 回、平均なし"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "I2C_TMP117",
+    "text": ".subckt I2C_TMP117 scl gnd alert add0 vp sda\n* its side of the bus is the real chip's (avr-sim's c/i2c_sensors.c), which moves the sources and resistances here\nBq vp gnd I=16u*tanh(max(V(vp,gnd),0)/1)\n* ALERT: an open drain, on while Valert is 1\nValert al gnd DC 0\nBal alert gnd I=V(alert,gnd)*(limit(V(al,gnd),0,1)/60+1e-9)\nRadd add0 gnd 100Meg\nRsda sda gnd 100Meg\nRscl scl gnd 100Meg\n.ends I2C_TMP117",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "limits": [
+      "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+      "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+      "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。",
+      "温度は、試作のタブの「周りの温度」を読みます。マイコンが無いとき (ふつうの過渡解析と DC) は、ALERT は動きません。",
+      "測る間隔・平均の回数・1 回だけの測定・停止・ずらし (オフセット)、上と下の温度の 2 つの動き方、終わりの合図 (Data_Ready) も動きます。",
+      "扱わないもの: 測定の誤差、自分の発熱、中の EEPROM (電源を入れたときの設定は工場のまま)、SMBus の警告への応答。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI TMP117 データシート (SNOSD82D、2022-09)"
+    }
+  }
+}

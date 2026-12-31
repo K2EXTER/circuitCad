@@ -1,0 +1,111 @@
+{
+  "name": "LM338T",
+  "category": "レギュレータ",
+  "description": "LM338T 5 A の可変レギュレータ (TO-220、ピン1=ADJ 2=OUT 3=IN。LM317 と同じ並び)。使い方は LM317 と同じで、抵抗 2 本で 1.2〜32 V を決め、3 倍の電流を出せる。自作の安定化電源の定番。入力は出力より 3 V ほど高く要り、差と電流のぶんが熱になるので放熱器が必ず要る。データシート (TI) の表と図から作った等価モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm338.pdf",
+  "prefix": "U",
+  "footprint_name": "TO-220-3",
+  "pins": [
+    {
+      "number": "3",
+      "name": "IN",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "OUT",
+      "side": "right"
+    },
+    {
+      "number": "1",
+      "name": "ADJ",
+      "side": "bottom"
+    }
+  ],
+  "package": {
+    "type": "single_row",
+    "pins": 3,
+    "pitch": 2.54,
+    "pad_d": 2.0,
+    "drill": 1.1
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "LM338T",
+    "text": ".subckt LM338T in adj out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa adj in adj 1\nRlf lfa lf 1.59Meg\nClf lf adj 100n\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz adj 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt adj DC 0\n* spread Vtol -0.05 0.05 vref (data sheet: 1.19 to 1.29 V)\nBtgt t0 adj V=1.24+-6.2e-05*(V(lf,adj)-6.25)+0.000124*(V(in,adj)-6.25)+V(vt,adj)\nEn tgt t0 nz adj 91.4154\n* the ceiling the input leaves (the dropout)\nBdo ind adj V=V(in,adj)-1.6-0.209752*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 adj tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 adj 1k\nEy1 y1 adj yh1 adj 0.001\nEc1 c1 adj tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u adj V=(V(c1,adj)-V(out,adj))/0.000248\nBlim cl adj V=limit(8+-0.325*(V(in,adj)-V(out,adj)-10),1.5,8)\nEx2 xh2 adj u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 adj 1k\nEy2 y2 adj yh2 adj 0.001\nEc2 uc adj u y2 1\nBc2 c2 adj V=V(out,adj)+0.000248*V(uc,adj)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o adj c2 adj 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.000248\nRsink out adj 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in adj I=max(I(Vs)-max(V(out,adj),0)/100000,0)\n* adjustment pin current (out of ADJ)\nIadj in adj DC 4.5e-05\n* spread Iadj 4.5e-05 0.0001 iadj (data sheet: typ 45 uA, max 100 uA; no min, so from typ)\n.model DREG D(IS=1e-12 N=1)\n.ends LM338T",
+    "pins": [
+      "3",
+      "1",
+      "2"
+    ],
+    "params": {
+      "vout": 1.24,
+      "dropout": 1.81
+    },
+    "limits": [
+      "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: TI SNVS771D の 5.5 節 (LM338)。データシートとの比べは docs/models/regulators.md。",
+      "再現しているもの: 基準 1.24 V (OUT − ADJ)、ADJ の電流 45 µA、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、電流制限 (入出力の差が大きいほど減る: 差 10 V で 8 A、30 V 以上で 1.5 A)、リップル除去 60 dB (120 Hz、出力 10 V の設定で。どの周波数でも同じとした)、出力雑音 372.186 nV/√Hz (平ら)。",
+      "データシートの表に無い値: ドロップアウトは図 5-5 (25 ℃) の 1 A・3 A・5 A (約 1.8・2.3・2.7 V) を直線につないだ。電流制限は表の 8 A (差 10 V 以下) と、図 5-2 の 30 V で約 1.5 A を直線につないだ。",
+      "部品ごとの違い (基準電圧 1.19〜1.29 V はデータシートの min と max、ADJ の電流 45〜100 µA は typ〜max。min は無い) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+      "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+      "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性、最小負荷電流 (3.5 mA)。",
+      "最終の確認は、メーカーの公式モデルで行ってください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LM138・LM338 データシート (SNVS771D、2025-05)"
+    }
+  },
+  "ratings": {
+    "v_max": 40,
+    "i_max": 5.0,
+    "rows": [
+      {
+        "name": "出力",
+        "value": "1.2〜32 V"
+      },
+      {
+        "name": "出力の電流",
+        "value": "5 A (一瞬なら 12 A)"
+      },
+      {
+        "name": "ドロップアウト",
+        "value": "2.7 V (5 A)・1.8 V (1 A) (図)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CIN",
+      "kind": "C",
+      "value": "100n",
+      "pin": "3",
+      "to": "GND",
+      "note": "入力のコンデンサ"
+    },
+    {
+      "name": "COUT",
+      "kind": "C",
+      "value": "1u",
+      "pin": "2",
+      "to": "GND",
+      "note": "出力のコンデンサ"
+    },
+    {
+      "name": "R1",
+      "kind": "R",
+      "value": "240",
+      "pin": "2",
+      "to": "1",
+      "note": "OUT と ADJ の間 (1.25 V がかかる)"
+    },
+    {
+      "name": "R2",
+      "kind": "R",
+      "value": "720",
+      "pin": "1",
+      "to": "GND",
+      "note": "出力 = 1.25 V × (1 + R2 ÷ R1)"
+    }
+  ]
+}

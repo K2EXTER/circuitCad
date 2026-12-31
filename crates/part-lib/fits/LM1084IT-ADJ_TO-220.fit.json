@@ -1,0 +1,45 @@
+{
+  "kind": "regulator",
+  "part": "LM1084IT-ADJ_TO-220",
+  "name": "LM1084IT-ADJ",
+  "read": "2026-12-31",
+  "url": "https://www.ti.com/lit/ds/symlink/lm1084.pdf",
+  "description": "LM1084IT-ADJ 5 A・低損失の可変レギュレータ (TO-220、ピン1=ADJ 2=OUT 3=IN)。LM338 と同じ使い方で、入力が出力より 1.3 V 高いだけで働く (LM338 は 3 V ほど)。5 V から 3.3 V のように差の小さいところで、大きい電流が要るときに。放熱器が要る。データシート (TI) の表から作った等価モデル",
+  "source": "TI LM1084 データシート (SNVS037H、2024-03)",
+  "vdo0": 1.0,
+  "rdo": 0.06,
+  "rr_f": 120.0,
+  "ilim": [
+    {
+      "diff": 5.0,
+      "amps": 8.0
+    },
+    {
+      "diff": 25.0,
+      "amps": 0.6
+    }
+  ],
+  "from_figures": "ドロップアウトは表の 1.3 V (5 A) から、電流 0 の側を 1.0 V と置いて直線にした",
+  "cite": "TI SNVS037H の 5.5 節 (LM1084-ADJ)",
+  "adjustable": true,
+  "vout": 1.25,
+  "vrange": [
+    1.238,
+    1.262
+  ],
+  "line": 1.389e-05,
+  "rout": 0.00025,
+  "iadj": 5.5e-05,
+  "iadj_max": 0.00012,
+  "min_load": 0.005,
+  "rr": 75.0,
+  "rr_vout": 1.25,
+  "noise": {
+    "rms": 3.75e-05,
+    "f_low": 10.0,
+    "f_high": 10000.0
+  },
+  "remarks": [
+    "the ripple rejection is the table's with 25 uF at ADJ, so at the reference"
+  ]
+}

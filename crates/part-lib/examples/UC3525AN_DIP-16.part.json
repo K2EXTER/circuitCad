@@ -1,0 +1,220 @@
+{
+  "name": "UC3525AN",
+  "category": "DC-DC",
+  "description": "プッシュプル・ハーフブリッジの電源を作る PWM 制御 IC (DIP-16。SG3525 と同じ品)。逆向きに順番に働く出力 2 本が、MOSFET のゲートを直接動かせる。DC-AC インバーターの自作の定番。周波数 = 1 ÷ (CT × (0.7 × RT + 3 × RD)) で、出力 1 本はその半分。RD (CT と DISCH の間) が 2 つの出力の間の休みを作る。SS のコンデンサでゆっくり立ち上がる。SHUTDOWN を High にすると止まる (使わないときは GND へ)。電源 8〜35 V。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/uc3525a.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "INV",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "NI",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "COMP",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "8",
+      "name": "SS",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "6",
+      "name": "RT",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "5",
+      "name": "CT",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "7",
+      "name": "DISCH",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "SYNC",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "SHUTDOWN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "16",
+      "name": "VREF",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "11",
+      "name": "OUTA",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "14",
+      "name": "OUTB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "4",
+      "name": "OSC",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "15",
+      "name": "VIN",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "13",
+      "name": "VC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "12",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 40.0,
+    "i_max": 0.5,
+    "theta_ja": 47.6,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "8〜35 V"
+      },
+      {
+        "name": "基準の電圧",
+        "value": "5.1 V (代表)、5.0〜5.2 V"
+      },
+      {
+        "name": "最大のデューティ",
+        "value": "49 % (代表、1 出力)"
+      },
+      {
+        "name": "発振の周波数",
+        "value": "120 Hz〜400 kHz"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVIN",
+      "kind": "C",
+      "value": "100n",
+      "pin": "15",
+      "to": "GND",
+      "note": "電源のバイパス"
+    },
+    {
+      "name": "CREF",
+      "kind": "C",
+      "value": "100n",
+      "pin": "16",
+      "to": "GND",
+      "note": "基準のバイパス"
+    },
+    {
+      "name": "RT",
+      "kind": "R",
+      "value": "3.6k",
+      "pin": "6",
+      "to": "GND",
+      "note": "周波数を決める"
+    },
+    {
+      "name": "CT",
+      "kind": "C",
+      "value": "10n",
+      "pin": "5",
+      "to": "GND",
+      "note": "周波数を決める (40 kHz)"
+    },
+    {
+      "name": "RD",
+      "kind": "R",
+      "value": "0",
+      "pin": "5",
+      "to": "7",
+      "note": "2 つの出力の間の休み"
+    },
+    {
+      "name": "CSS",
+      "kind": "C",
+      "value": "1u",
+      "pin": "8",
+      "to": "GND",
+      "note": "ゆっくり立ち上げる"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "UC3525",
+    "text": ".subckt UC3525 inv ni sync osc ct rt disch ss comp shdn outa gnd vc outb vin ref\n* UC3525A from the data sheet's typical values (SLUS191D, 25 C)\nVl vl gnd DC 5\nBon on gnd V=5*step(V(vin,gnd)-7,0.2)\nRon on gnd 1Meg\nBref gnd ref I=limit((1.02*V(on,gnd)-V(ref,gnd))/1,0,0.08)\nRref ref gnd 100k\n* the oscillator: RT sets the current into CT, 0.9 to 3.3 V; then DISCH empties it: 40 kHz with 3.6 kohm and 10 nF\nBrt r0 gnd V=3.43*V(on,gnd)/5\nRrt r0 rt 10\nBch gnd ct I=max(V(r0,rt),0)/10*limit(4.5-V(ct,gnd),0,1)*limit(V(cln,gnd)/5,0,1)\nBh h gnd V=5*limit(0.5+50*(V(ct,gnd)-3.3),0,1)\nBl l gnd V=5*limit(0.5+50*(0.92-V(ct,gnd)),0,1)\nRh h gnd 1Meg\nRl l gnd 1Meg\nYo srlatch cl cln gnd vl 60 0.5 0 0 0 h l 0 0\nRcl cl gnd 1Meg\nRcln cln gnd 1Meg\nBdi disch gnd I=V(disch,gnd)*(limit(V(cl,gnd)/5,0,1)*tanh(max(V(ct,gnd)-0.87,0)/0.04)/38+1e-9)\nRct ct gnd 1e9\nBosc osc gnd V=0.9*V(cl,gnd)*V(on,gnd)/5\nRsync sync gnd 2k\n* the error amplifier: 1.5 mS into COMP (75 dB, 2 MHz)\nVof ni nio DC 0.002\n* spread Vof -0.01 0.01 offset (data sheet: max 10 mV either way)\nBea gnd comp I=limit(0.0015*(V(nio,gnd)-V(inv,gnd)),-0.0002,0.0002)-0.01*(max(V(comp,gnd)-5.6,0)+min(V(comp,gnd)-0.2,0))\nRco comp gnd 3.75Meg\nCco comp gnd 100p\nRi1 inv gnd 1e8\nRi2 ni gnd 1e8\n* the soft start: 50 uA, emptied while SHUTDOWN is above 0.8 V; the lower of it and COMP sets the width\nBss gnd ss I=5e-05*limit(5-V(ss,gnd),0,1)*V(on,gnd)/5\nBsd ss gnd I=V(ss,gnd)*step(V(shdn,gnd)-0.8,0.1)/1000\nRss ss gnd 1e9\nRsh shdn gnd 5k\nBp p gnd V=5*limit(0.5+50*(min(V(comp,gnd),V(ss,gnd))-V(ct,gnd)),0,1)*(1-step(V(shdn,gnd)-0.8,0.1))\nRp p gnd 1Meg\n* one pulse a period, from the clock's end till CT passes; the outputs in turn\nYg and g 0 gnd vl 60 0.5 0 0 0 p cln on\nYf tff f nf gnd vl 60 0.5 0 0 0 vl cl 0 0\nYga and ga 0 gnd vl 60 0.5 0 0 0 g f\nYgb and gb 0 gnd vl 60 0.5 0 0 0 g nf\nRga ga gnd 1Meg\nRgb gb gnd 1Meg\nBah vc outa I=limit(max(V(vc,outa)-0.75,0)/12.5,0,0.5)*step(V(ga,gnd)-2.5,0.5)\nBal outa gnd I=limit(max(V(outa,gnd),0)/10,0,0.5)*(1-step(V(ga,gnd)-2.5,0.5))\nBbh vc outb I=limit(max(V(vc,outb)-0.75,0)/12.5,0,0.5)*step(V(gb,gnd)-2.5,0.5)\nBbl outb gnd I=limit(max(V(outb,gnd),0)/10,0,0.5)*(1-step(V(gb,gnd)-2.5,0.5))\nRoa outa gnd 100k\nRob outb gnd 100k\nDol1 gnd outa DOL\nDol2 gnd outb DOL\n.model DOL D(IS=1e-10 N=1 RS=0.5)\nBq vin gnd I=0.014*tanh(max(V(vin,gnd),0)/4)\n.ends UC3525",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 基準 5.1 V、発振、誤差アンプ (1.5 mS)、ソフトスタート 50 µA、出力 2 本 (交互)、7 V より低い電源で止まる動き。",
+      "周波数は表の 40 kHz (3.6 kΩ・10 nF・RD 0) に合わせました。放電の時間は、RD を大きくしたときデータシートの式 (3 × RD × CT) の半分ほどになります。SYNC の入力は入っていません。",
+      "時間刻みは 1 周期の 1/100 以下にしてください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI UC3525A データシート (SLUS191D、2017-07)"
+    }
+  }
+}

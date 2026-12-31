@@ -1,0 +1,92 @@
+{
+  "name": "LM385Z-2.5",
+  "category": "電圧基準",
+  "description": "とても少ない電流で働く 2.5 V の電圧基準 (TO-92、ピン1=− 2=+ 3=空き)。電源から抵抗で 20 µA〜20 mA を流すと、両端が 2.5 V になる。電池の回路で、基準のために電流を使いたくないときに。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm385-2.5-n.pdf",
+  "prefix": "U",
+  "footprint_name": "TO-92_inline",
+  "pins": [
+    {
+      "number": "2",
+      "name": "+",
+      "side": "top",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "1",
+      "name": "-",
+      "side": "bottom",
+      "kind": "passive"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.54,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "2",
+        "x": 0,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "3",
+        "x": 2.54,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      }
+    ]
+  },
+  "ratings": {
+    "i_max": 0.02,
+    "rows": [
+      {
+        "name": "電圧",
+        "value": "2.5 V (代表)、2.425〜2.575 V"
+      },
+      {
+        "name": "流す電流",
+        "value": "20 µA〜20 mA"
+      },
+      {
+        "name": "一番少ない電流",
+        "value": "13 µA (代表)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "LM385Z-2_5",
+    "text": ".subckt LM385Z-2_5 k a\n* LM385-2.5: 2.5 V, 10 mV more from 1 to 20 mA; it works from 13 uA (SNVS743E, 25 C typical)\nVtol tl a DC 0\n* spread Vtol -0.075 0.075 vref (data sheet: 2.425 to 2.575 V)\nBk k a I=max((V(k,a)-V(tl,a)-2.49994)/0.526,0)+1.3e-05*min(max(V(k,a),0)/2.5,1)\nDr a k DR\n.model DR D(IS=1e-12 N=1)\n.ends LM385Z-2_5",
+    "pins": [
+      "2",
+      "1"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 基準の電圧 2.5 V (0.1 mA)、傾きの抵抗 0.526 Ω。",
+      "部品ごとの違いは、ばらつき・最悪ケースの解析でだけ入ります。温度による変化・雑音・長い時間での変化は入っていません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LM385-2.5-N データシート (SNVS743E、2024-08)"
+    }
+  }
+}

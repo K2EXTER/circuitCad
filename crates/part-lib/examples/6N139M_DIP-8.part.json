@@ -1,0 +1,135 @@
+{
+  "name": "6N139M",
+  "category": "センサ",
+  "description": "少ない LED の電流で大きい電流を引けるフォトカプラ (DIP-8)。1=空き 2=アノード 3=カソード 4=空き 5=GND 6=出力 7=ベース 8=VCC。CTR 400 % 以上 (LED 0.5 mA)。マイコンの弱い出力でも直接動かせる。LED が光ると出力が Low になる (向きが逆)。中がダーリントンなのに、VCC を別にしてあるので出力の Low が 0.1 V まで下がる。出力はオープンコレクタなので、2.2 kΩ ほどで VCC へ引き上げる。ベース (7 番) は開放か、GND との間に抵抗を付けると切れるのが速くなる。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.onsemi.com/pdf/datasheet/hcpl2731m-d.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-8_W7.62",
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "pins": [
+    {
+      "number": "2",
+      "name": "A",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "K",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "1",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "4",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "6",
+      "name": "VO",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "7",
+      "name": "VB",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "8",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "5",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 18.0,
+    "i_max": 0.02,
+    "rows": [
+      {
+        "name": "CTR",
+        "value": "1600 % (代表)",
+        "condition": "LED 1.6 mA、出力 0.4 V"
+      },
+      {
+        "name": "LED の電圧",
+        "value": "1.30 V (代表)",
+        "condition": "1.6 mA"
+      },
+      {
+        "name": "出力の Low",
+        "value": "0.06 V (4.8 mA、代表)"
+      },
+      {
+        "name": "遅れ",
+        "value": "1〜7 µs (代表)"
+      },
+      {
+        "name": "絶縁耐圧",
+        "value": "5000 V AC、1 分"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "8",
+      "to": "5",
+      "note": "電源のバイパス。すぐそばに"
+    },
+    {
+      "name": "RL",
+      "kind": "R",
+      "value": "2.2k",
+      "pin": "6",
+      "to": "8",
+      "note": "出力の引き上げ"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "6N139M",
+    "text": ".subckt 6N139M a k gnd vo vb vcc\n* the high-gain couplers from the data sheet's typical values (HCPL2731M/D Rev. 2, 25 C): 1600 % of the LED's current, 12 ohm when it is more than asked for\nVsen a an DC 0\nDled an k DLED\n* the light's current with a time of 2.6 us (from the table's 7.3 us to let go at 1.6 mA and 2.2 kohm); a resistor at VB takes its share\nBg gnd g I=max(I(Vsen),0)\nRg g gnd 1000\nCg g gnd 2.6n\nBvb vb gnd V=0.7*step(V(g,gnd)-0.02,0.01)\nVsb vb vbx DC 0\nRvb vbx gnd 1e8\nBo vo gnd I=min(16*max(V(g,gnd)/1000-0.0005*max(-I(Vsb),0),0),max(V(vo,gnd),0)/12)*step(V(vcc,gnd)-2,0.2)+1e-9*V(vo,gnd)\nBq vcc gnd I=0.0004*limit(V(g,gnd),0,1)+3e-10*V(vcc,gnd)\n.model DLED D(IS=5.3e-17 N=1.6 RS=3 CJO=50p BV=19 IBV=1e-05)\n.ends 6N139M",
+    "pins": [
+      "2",
+      "3",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 CTR は 1600 % で一定、出力の Low は 12 Ω の抵抗の形です。切れるまでの時間は、LED 1.6 mA・2.2 kΩ で約 7 µs。",
+      "入るまでの時間は、実物 (1〜2.5 µs) より速く出ます。CTR の LED の電流による変化 (0.5 mA で 2000 %) と個体差 (最小 300 % と 400 %。設計はこちらで) は入っていません。ベースの抵抗の効き方は目安です。",
+      "扱わないもの: 温度による変化、入力と出力の間の容量、絶縁耐圧。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "onsemi 6N138M・6N139M データシート (HCPL2731M/D Rev. 2、2022-10)"
+    }
+  }
+}

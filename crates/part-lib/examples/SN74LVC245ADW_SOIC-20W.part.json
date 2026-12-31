@@ -1,0 +1,184 @@
+{
+  "name": "SN74LVC245ADW",
+  "category": "ロジックIC",
+  "description": "8 ビットの双方向バッファ (SOIC-20W、1.65〜3.6 V)。74HC245 と同じピンで、入力が電源より高い 5.5 V まで受けられる。5 V の機器の信号 8 本を、3.3 V のマイコンに合わせて落とすときの定番 (DIR を GND か VCC に固定する)。3.3 V から 5 V へ上げるのには使えない (出力は 3.3 V まで)。OE は Low で出力。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74lvc245a.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-20W_P1.27",
+  "pins": [
+    {
+      "number": "1",
+      "name": "DIR",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "A1",
+      "side": "left"
+    },
+    {
+      "number": "3",
+      "name": "A2",
+      "side": "left"
+    },
+    {
+      "number": "4",
+      "name": "A3",
+      "side": "left"
+    },
+    {
+      "number": "5",
+      "name": "A4",
+      "side": "left"
+    },
+    {
+      "number": "6",
+      "name": "A5",
+      "side": "left"
+    },
+    {
+      "number": "7",
+      "name": "A6",
+      "side": "left"
+    },
+    {
+      "number": "8",
+      "name": "A7",
+      "side": "left"
+    },
+    {
+      "number": "9",
+      "name": "A8",
+      "side": "left"
+    },
+    {
+      "number": "10",
+      "name": "GND",
+      "side": "bottom"
+    },
+    {
+      "number": "11",
+      "name": "B8",
+      "side": "right"
+    },
+    {
+      "number": "12",
+      "name": "B7",
+      "side": "right"
+    },
+    {
+      "number": "13",
+      "name": "B6",
+      "side": "right"
+    },
+    {
+      "number": "14",
+      "name": "B5",
+      "side": "right"
+    },
+    {
+      "number": "15",
+      "name": "B4",
+      "side": "right"
+    },
+    {
+      "number": "16",
+      "name": "B3",
+      "side": "right"
+    },
+    {
+      "number": "17",
+      "name": "B2",
+      "side": "right"
+    },
+    {
+      "number": "18",
+      "name": "B1",
+      "side": "right"
+    },
+    {
+      "number": "19",
+      "name": "OE",
+      "side": "left"
+    },
+    {
+      "number": "20",
+      "name": "VCC",
+      "side": "top"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 20,
+    "pitch": 1.27,
+    "row_spacing": 9.3,
+    "pad_len": 2.0,
+    "pad_width": 0.6
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "SN74LVC245A",
+    "text": "* SN74LVC245A: the 74HC245's cells for 3.3 V: 25 ohm, 3.8 ns, 4.4 ns to come on (SCAS218Y, 3.3 V, 25 C typical) and to let go\n.subckt SN74LVC245A dir a1 a2 a3 a4 a5 a6 a7 a8 gnd b8 b7 b6 b5 b4 b3 b2 b1 oe vcc\nYndir inv ndir 0 gnd vcc 25 0.5 0 0 0 dir\nYenab nor enab 0 gnd vcc 25 0.5 0 0 0 oe ndir\nYenba nor enba 0 gnd vcc 25 0.5 0 0 0 oe dir\nYab1 buf b1 0 gnd vcc 25 0.5 0 0 0 td=3.8n ten=4.4n tdis=4.4n oe=enab a1\nYba1 buf a1 0 gnd vcc 25 0.5 0 0 0 td=3.8n ten=4.4n tdis=4.4n oe=enba b1\nYab2 buf b2 0 gnd vcc 25 0.5 0 0 0 td=3.8n ten=4.4n tdis=4.4n oe=enab a2\nYba2 buf a2 0 gnd vcc 25 0.5 0 0 0 td=3.8n ten=4.4n tdis=4.4n oe=enba b2\nYab3 buf b3 0 gnd vcc 25 0.5 0 0 0 td=3.8n ten=4.4n tdis=4.4n oe=enab a3\nYba3 buf a3 0 gnd vcc 25 0.5 0 0 0 td=3.8n ten=4.4n tdis=4.4n oe=enba b3\nYab4 buf b4 0 gnd vcc 25 0.5 0 0 0 td=3.8n ten=4.4n tdis=4.4n oe=enab a4\nYba4 buf a4 0 gnd vcc 25 0.5 0 0 0 td=3.8n ten=4.4n tdis=4.4n oe=enba b4\nYab5 buf b5 0 gnd vcc 25 0.5 0 0 0 td=3.8n ten=4.4n tdis=4.4n oe=enab a5\nYba5 buf a5 0 gnd vcc 25 0.5 0 0 0 td=3.8n ten=4.4n tdis=4.4n oe=enba b5\nYab6 buf b6 0 gnd vcc 25 0.5 0 0 0 td=3.8n ten=4.4n tdis=4.4n oe=enab a6\nYba6 buf a6 0 gnd vcc 25 0.5 0 0 0 td=3.8n ten=4.4n tdis=4.4n oe=enba b6\nYab7 buf b7 0 gnd vcc 25 0.5 0 0 0 td=3.8n ten=4.4n tdis=4.4n oe=enab a7\nYba7 buf a7 0 gnd vcc 25 0.5 0 0 0 td=3.8n ten=4.4n tdis=4.4n oe=enba b7\nYab8 buf b8 0 gnd vcc 25 0.5 0 0 0 td=3.8n ten=4.4n tdis=4.4n oe=enab a8\nYba8 buf a8 0 gnd vcc 25 0.5 0 0 0 td=3.8n ten=4.4n tdis=4.4n oe=enba b8\n.ends SN74LVC245A",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20"
+    ],
+    "params": {},
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 25 Ω を通してつながります。",
+      "遅れは 3.3 V の代表値で、3.8 ns、出力が出るまで 4.4 ns です。手放すまでも同じとしました (目安)。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74LVC245A データシート (SCAS218Y、2026-12)"
+    }
+  },
+  "height": 2.65,
+  "ratings": {
+    "v_max": 3.6,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "1.65〜3.6 V"
+      },
+      {
+        "name": "入力の電圧",
+        "value": "電源によらず 5.5 V まで"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±24 mA (3 V)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "20",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    }
+  ]
+}

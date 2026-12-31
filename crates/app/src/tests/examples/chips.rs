@@ -505,3 +505,80 @@ fn write_counter_and_meter_examples() {
     c(&mut s, "1u", (100, 30), "5V", "GND");
     save(&s, "dac_adc_mcp4921.schjson", real(&u, DAC_ADC_SKETCH));
 }
+
+/// The sketch of the thermometer with a bar of LEDs (avr-sim's tests/firmware/thermo_bar.ino).
+pub const THERMO_BAR_SKETCH: &str = include_str!("../../../../avr-sim/tests/firmware/thermo_bar.ino");
+
+/// Samples of the third batch of 2026-12-31: the 723 as a 5 V supply that limits its current, a boost converter with the current-mode
+/// controller UC3843, and a thermometer (MCP9808) with a bar of eight LEDs (MCP23008) on a Nano's I2C.
+/// `cargo test -p app write_supply_and_thermometer_examples -- --ignored`
+#[test]
+#[ignore]
+fn write_supply_and_thermometer_examples() {
+    // the 723: 5 V from a part of its 7.15 V; 10 ohm for 65 mA; after 5 ms a second load asks for twice as much
+    let mut s = sch_core::Schematic::default();
+    v(&mut s, "12", (-60, 0), "VIN", "GND");
+    c(&mut s, "10u", (-60, 20), "VIN", "GND");
+    chip(&mut s, "LM723CN", (0, 0), &[("V+", "VIN"), ("VC", "VIN"), ("V-", "GND"), ("VREF", "REF"), ("IN+", "SET"), ("IN-", "FB"), ("COMP", "COMP"), ("VOUT", "DRV"), ("CL", "DRV"), ("CS", "OUT")]);
+    r(&mut s, "2.15k", (-30, 30), "REF", "SET");
+    r(&mut s, "4.99k", (-30, 42), "SET", "GND");
+    c(&mut s, "4.7u", (-30, 54), "REF", "GND");
+    c(&mut s, "100p", (5, 30), "COMP", "FB");
+    r(&mut s, "1.5k", (5, 42), "OUT", "FB");
+    r(&mut s, "10", (45, 0), "DRV", "OUT");
+    c(&mut s, "1u", (45, 15), "OUT", "GND");
+    for (value, at, to) in [("220", (45, 30), "GND"), ("47", (80, 0), "SW")] {
+        let load = r(&mut s, value, at, "OUT", to);
+        s.components[load].footprint = "R_1206".into();
+    }
+    chip(&mut s, "2N7000", (80, 20), &[("D", "SW"), ("G", "GATE"), ("S", "GND")]);
+    let g = v(&mut s, "PULSE(0 10 5m 10u 10u 5m 20m)", (80, 45), "GATE", "GND");
+    s.components[g].sim_only = true;
+    save(&s, "lm723_supply.schjson", tran("15m", "10u"));
+
+    // the boost converter: 12 V to 18 V, 0.5 A, 100 kHz
+    let mut s = sch_core::Schematic::default();
+    v(&mut s, "12", (-70, 0), "VIN", "GND");
+    c(&mut s, "100u", (-70, 20), "VIN", "GND");
+    chip(&mut s, "UC3843N", (-15, 0), &[("VCC", "VIN"), ("GND", "GND"), ("VREF", "REF"), ("RT/CT", "RTCT"), ("VFB", "FB"), ("COMP", "COMP"), ("ISENSE", "CS"), ("OUT", "DRV")]);
+    r(&mut s, "10k", (-40, 35), "REF", "RTCT");
+    c(&mut s, "1.8n", (-40, 47), "RTCT", "GND");
+    c(&mut s, "100n", (-40, 59), "REF", "GND");
+    r(&mut s, "47k", (0, 35), "COMP", "CZ");
+    c(&mut s, "10n", (0, 47), "CZ", "FB");
+    c(&mut s, "100n", (0, 59), "VIN", "GND");
+    two(&mut s, Kind::Inductor, "47u", (45, -25), ("1", "VIN"), ("2", "SW"));
+    r(&mut s, "10", (30, 5), "DRV", "GATE");
+    chip(&mut s, "IRF540N", (60, 5), &[("D", "SW"), ("G", "GATE"), ("S", "SRC")]);
+    let sense = r(&mut s, "0.33", (60, 25), "SRC", "GND");
+    s.components[sense].footprint = "R_2512".into();
+    r(&mut s, "1k", (40, 40), "SRC", "CS");
+    c(&mut s, "470p", (40, 52), "CS", "GND");
+    two(&mut s, Kind::Diode, "1N5822", (80, -25), ("A", "SW"), ("K", "OUT"));
+    c(&mut s, "47u ESR=0.05", (100, -5), "OUT", "GND");
+    r(&mut s, "62k", (100, 10), "OUT", "FB");
+    r(&mut s, "10k", (100, 22), "FB", "GND");
+    let load = two(&mut s, Kind::ISource, "0.5", (100, 40), ("+", "GND"), ("-", "OUT"));
+    s.components[load].sim_only = true;
+    save(&s, "uc3843_boost.schjson", tran("4m", "0.1u"));
+
+    // the thermometer
+    let mut s = sch_core::Schematic::default();
+    let u = chip(&mut s, "ARDUINO_NANO", (0, 0), &[("5V", "5V"), ("4", "GND"), ("29", "GND"), ("A4", "SDA"), ("A5", "SCL")]);
+    chip(&mut s, "MCP9808T-E/MS", (60, -25), &[("VDD", "5V"), ("GND", "GND"), ("SCL", "SCL"), ("SDA", "SDA"), ("A0", "GND"), ("A1", "GND"), ("A2", "GND")]);
+    let lamps = ["L0", "L1", "L2", "L3", "L4", "L5", "L6", "L7"];
+    let gp = ["GP0", "GP1", "GP2", "GP3", "GP4", "GP5", "GP6", "GP7"];
+    let mut pins = vec![("VDD", "5V"), ("VSS", "GND"), ("SCL", "SCL"), ("SDA", "SDA"), ("RESET", "5V"), ("A0", "GND"), ("A1", "GND"), ("A2", "GND")];
+    pins.extend(gp.iter().zip(&lamps).map(|(a, b)| (*a, *b)));
+    chip(&mut s, "MCP23008-E/P", (60, 20), &pins);
+    for (k, l) in lamps.iter().enumerate() {
+        let mid = format!("K{k}");
+        two(&mut s, Kind::Led, "", (100, -40 + 12 * k as i32), ("A", l), ("K", &mid));
+        r(&mut s, "1k", (130, -40 + 12 * k as i32), &mid, "GND");
+    }
+    r(&mut s, "4.7k", (0, 40), "5V", "SDA");
+    r(&mut s, "4.7k", (0, 50), "5V", "SCL");
+    c(&mut s, "100n", (60, 55), "5V", "GND");
+    c(&mut s, "100n", (60, 65), "5V", "GND");
+    save(&s, "thermo_bar_mcp9808.schjson", real(&u, THERMO_BAR_SKETCH));
+}

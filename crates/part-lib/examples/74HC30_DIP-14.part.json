@@ -1,0 +1,146 @@
+{
+  "name": "74HC30",
+  "category": "ロジックIC",
+  "description": "8 入力の NAND が 1 個 (DIP-14)。8 本の入力が全部 High のときだけ出力が Low。8 ビットの数やアドレスが決めた値になったのを見つけるときに。使わない入力は VCC へ。2〜6 V で動作。データシート (TI) の表から作った動作モデル (遅延 9 ns)",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd74hc30.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-14_W7.62",
+  "glyph": "gate_nand",
+  "pins": [
+    {
+      "number": "1",
+      "name": "A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "B",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "C",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "E",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "F",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "Y",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "9",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "10",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "11",
+      "name": "G",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "H",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "14",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 14,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC30",
+    "text": "* 74HC30: one 8-input NAND cell, 9 ns (SCHS121E, 4.5 V, 50 pF, 25 C typical)\n.subckt 74HC30 pa pb pc pd pe pf gnd py pg ph vcc\nY1 nand py 0 gnd vcc 60 0.5 0 0 0 td=9n pa pb pc pd pe pf pg ph\n.ends 74HC30",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "11",
+      "12",
+      "14"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 4.5 V・50 pF の代表値 9 ns で一定です。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD74HC30 データシート (SCHS121E、2021-04)"
+    }
+  }
+}

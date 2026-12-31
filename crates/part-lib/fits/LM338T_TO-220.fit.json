@@ -1,0 +1,45 @@
+{
+  "kind": "regulator",
+  "part": "LM338T_TO-220",
+  "name": "LM338T",
+  "read": "2026-12-31",
+  "url": "https://www.ti.com/lit/ds/symlink/lm338.pdf",
+  "description": "LM338T 5 A の可変レギュレータ (TO-220、ピン1=ADJ 2=OUT 3=IN。LM317 と同じ並び)。使い方は LM317 と同じで、抵抗 2 本で 1.2〜32 V を決め、3 倍の電流を出せる。自作の安定化電源の定番。入力は出力より 3 V ほど高く要り、差と電流のぶんが熱になるので放熱器が必ず要る。データシート (TI) の表と図から作った等価モデル",
+  "source": "TI LM138・LM338 データシート (SNVS771D、2025-05)",
+  "cite": "TI SNVS771D の 5.5 節 (LM338)",
+  "from_figures": "ドロップアウトは図 5-5 (25 ℃) の 1 A・3 A・5 A (約 1.8・2.3・2.7 V) を直線につないだ。電流制限は表の 8 A (差 10 V 以下) と、図 5-2 の 30 V で約 1.5 A を直線につないだ",
+  "adjustable": true,
+  "vout": 1.24,
+  "vrange": [
+    1.19,
+    1.29
+  ],
+  "line": 6.2e-05,
+  "rout": 0.000248,
+  "vdo0": 1.6,
+  "rdo": 0.21,
+  "iadj": 4.5e-05,
+  "iadj_max": 0.0001,
+  "min_load": 0.0035,
+  "ilim": [
+    {
+      "diff": 10.0,
+      "amps": 8.0
+    },
+    {
+      "diff": 30.0,
+      "amps": 1.5
+    }
+  ],
+  "rr": 60.0,
+  "rr_f": 120.0,
+  "rr_vout": 10.0,
+  "noise": {
+    "rms": 3.72e-05,
+    "f_low": 10.0,
+    "f_high": 10000.0
+  },
+  "remarks": [
+    "line 0.005 %/V, load 0.1 % from 10 mA to 5 A, noise 0.003 % of the output"
+  ]
+}

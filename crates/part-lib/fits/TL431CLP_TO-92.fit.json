@@ -1,0 +1,64 @@
+{
+  "kind": "shunt",
+  "part": "TL431CLP_TO-92",
+  "name": "TL431CLP",
+  "read": "2026-11-11",
+  "source": "TI TL431/TL432 データシート SLVS543S (2024-05 改訂) の 6.5 節 (TL431C)。25 °C",
+  "cite": "TI TL431/TL432 データシート SLVS543S (2024-05 改訂) の 6.5 節 (TL431C)",
+  "vref": 2.495,
+  "vref_min": 2.44,
+  "vref_max": 2.55,
+  "iref": 2e-06,
+  "iref_max": 4e-06,
+  "dvref_dvka": -0.0014,
+  "zka": 0.2,
+  "ioff": 1e-07,
+  "ioff_v": 36.0,
+  "imin": 0.0004,
+  "temp": {
+    "points": [
+      [
+        -55.0,
+        -0.0096
+      ],
+      [
+        -25.0,
+        -0.0032
+      ],
+      [
+        0.0,
+        -0.0008
+      ],
+      [
+        15.0,
+        0.0002
+      ],
+      [
+        25.0,
+        0.0
+      ],
+      [
+        50.0,
+        -0.0004
+      ],
+      [
+        75.0,
+        -0.0024
+      ],
+      [
+        100.0,
+        -0.0048
+      ],
+      [
+        125.0,
+        -0.008
+      ]
+    ],
+    "from": "TI TL431 の図 6-1 (Vref = 2495 mV の線) から読んだ点を直線でつないだ。表の VI(dev) は 0〜70 ℃ で 6 mV (TL431C)"
+  },
+  "url": "https://www.ti.com/lit/ds/symlink/tl431.pdf",
+  "description": "TL431 可変シャントレギュレータ (TO-92、ピン1=REF 2=ANODE 3=CATHODE)。REF の電圧が 2.495 V になるように、CATHODE から電流を引き込む。抵抗 2 本で 2.5〜36 V の基準の電圧を作れるほか、電源のフィードバックにも使う。0.4 mA 以上流して使う。面実装の TL431 と中身は同じ。データシートの typ から作った等価モデル",
+  "remarks": [
+    "the readings of TL431_SOT-23 (the same data sheet and die); the package and its pins are this part's"
+  ]
+}

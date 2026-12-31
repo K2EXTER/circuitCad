@@ -1,0 +1,30 @@
+{
+  "kind": "opamp",
+  "part": "OPA2340UA_SOIC-8",
+  "name": "OPA2340UA",
+  "read": "2026-12-31",
+  "url": "https://www.ti.com/lit/ds/symlink/opa2340.pdf",
+  "source": "TI OPA340・OPA2340 データシート (SBOS073C、2016-08)",
+  "cite": "TI SBOS073C の 6.7 節",
+  "about": "5 V までのアナログの定番のデュアルオペアンプ (SOIC-8、2 個入り)。入力も出力も電源いっぱいまで使え、オフセットは 150 µV、入力の電流は 0.2 pA と小さい。ADC の前に置くアンプによく使う。",
+  "aol_db": 120.0,
+  "gbw": 5500000.0,
+  "sr": 6000000.0,
+  "vos": 0.00015,
+  "vos_max": 0.0005,
+  "ib": 2e-13,
+  "ib_max": 1e-11,
+  "iq": 0.00075,
+  "iq_max": 0.00095,
+  "rin": "1e13",
+  "hu": 0.0025,
+  "hl": 0.0025,
+  "isc": 0.05,
+  "en": 2.5e-08,
+  "ro": 30.0,
+  "vos_drift": 2.5e-06,
+  "remarks": [
+    "6.7 (5 V, 25 C): the table's typ",
+    "hu, hl, ro: 10 mV at 10 kohm and 40 mV at 2 kohm from the rail"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "opamp",
+  "part": "LT1013CP_DIP-8",
+  "name": "LT1013CP",
+  "read": "2026-12-31",
+  "url": "https://www.ti.com/lit/ds/symlink/lt1013.pdf",
+  "source": "TI LT1013 データシート (SLOS018I、2016-07)",
+  "cite": "TI SLOS018I の 6.5 節と動作特性の表 (LT1013C、±15 V)",
+  "about": "ずれの小さいデュアルオペアンプ (DIP-8、2 個入り)。オフセットが 60 µV と LM358 の 50 分の 1 で、LM358 と同じように GND から測れて、ピンも同じ。シャント抵抗や熱電対のように小さい電圧を増やすのに。遅い (0.4 V/µs)。面実装の LT1013D (SOIC-8) は足の並びがまったく違うので、差し替えられない。",
+  "aol_db": 137.0,
+  "gbw": 700000.0,
+  "sr": 400000.0,
+  "vos": 6e-05,
+  "vos_max": 0.0003,
+  "ib": -1.5e-08,
+  "ib_max": 3e-08,
+  "iq": 0.00035,
+  "iq_max": 0.00055,
+  "rin": "300Meg",
+  "hu": 1.0,
+  "hl": 0.015,
+  "isc": 0.025,
+  "en": 2.2e-08,
+  "ro": 40.0,
+  "vos_drift": 4e-07,
+  "remarks": [
+    "6.5 (+-15 V, 25 C) and the operating characteristics (0.4 V/us; noise 24 nV at 10 Hz, 22 at 1 kHz)",
+    "gbw, isc: not in the tables, 0.7 MHz and 25 mA assumed (as the LM358's kind); hl: it reaches the ground on a single supply, the table's +-14 V is for +-15 V"
+  ]
+}

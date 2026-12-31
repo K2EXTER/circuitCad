@@ -1,0 +1,172 @@
+{
+  "name": "LM723CN",
+  "category": "レギュレータ",
+  "description": "昔から教科書に出てくる可変レギュレータ (DIP-14)。7.15 V の基準、誤差アンプ、出力のトランジスタ、電流制限のトランジスタが別々に外へ出ていて、組み合わせて 2〜37 V の電源を作る。電流制限を抵抗 1 本で決められる (0.65 V ÷ Rsc) のが特徴で、外にトランジスタを足せば大きい電流の安定化電源になる。7 V 以上は VREF を IN+ へ、出力を抵抗 2 本で分けて IN− へ。7 V 以下は VREF を分けて IN+ へ、出力をそのまま IN− へ。COMP と IN− の間に 100 pF (発振止め)。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm723.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-14_W7.62",
+  "pins": [
+    {
+      "number": "5",
+      "name": "IN+",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "IN-",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "VREF",
+      "side": "left",
+      "kind": "power_out"
+    },
+    {
+      "number": "2",
+      "name": "CL",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "CS",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "13",
+      "name": "COMP",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "10",
+      "name": "VOUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "9",
+      "name": "VZ",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "11",
+      "name": "VC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "12",
+      "name": "V+",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "7",
+      "name": "V-",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "1",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "8",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "14",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 14,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 40,
+    "i_max": 0.15,
+    "theta_ja": 105,
+    "p_max": 0.66,
+    "rows": [
+      {
+        "name": "入力",
+        "value": "9.5〜40 V"
+      },
+      {
+        "name": "出力",
+        "value": "2〜37 V"
+      },
+      {
+        "name": "出力の電流",
+        "value": "150 mA (外にトランジスタなし)"
+      },
+      {
+        "name": "基準の電圧",
+        "value": "7.15 V (代表)、6.80〜7.50 V"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CC",
+      "kind": "C",
+      "value": "100p",
+      "pin": "13",
+      "to": "4",
+      "note": "発振止め"
+    },
+    {
+      "name": "CREF",
+      "kind": "C",
+      "value": "4.7u",
+      "pin": "6",
+      "to": "GND",
+      "note": "基準の雑音を減らす"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "LM723",
+    "text": ".subckt LM723 cl cs inn inp vref vn vz out vc vp comp\n* the reference: 7.15 V, 15 mA at most, and it needs about 2.3 V above it\nVtol tl vn DC 0\n* spread Vtol -0.35 0.35 vref (data sheet: 6.80 to 7.50 V)\nBref vn vref I=limit((min(7.15+V(tl,vn),max(V(vp,vn)-2.3,0))-V(vref,vn))/1,0,0.015)\nRref vref vn 1Meg\n* the error amplifier: 0.2 mA into COMP either way, a gain of about 5000 there\nBea vn comp I=limit(0.002*(V(inp)-V(inn)),-0.0002,0.0002)*tanh(max(V(vp,vn),0)/3)\nRea comp vn 2.5Meg\nCea comp vn 5p\nDcl comp vp DCL\nDcn vn comp DCL\n* the output: two transistors, the second between VC and VOUT; the zener to VZ; the current limit's transistor\nQ1 vp comp b2 QN\nQ2 vc b2 out QO\nRbe b2 out 15k\nDz vz out DZ\nQcl comp cl cs QN\nBq vp vn I=0.0017*tanh(max(V(vp,vn),0)/3)\n.model QN NPN(IS=1e-14 BF=100 VAF=100)\n.model QO NPN(IS=1e-13 BF=100 VAF=100 RC=2)\n.model DZ D(IS=1e-14 BV=6.2 IBV=0.001)\n.model DCL D(IS=1e-14 N=1)\n.ends LM723",
+    "pins": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 中の回路の形 (基準・誤差アンプ・ダーリントンの出力・電流制限のトランジスタ) で作ってあるので、データシートのつなぎ方がそのまま試せます。電流制限は CL と CS の間が約 0.65 V のところで効きます。",
+      "誤差アンプの利得と COMP の電流は表に無いので、負荷による変化が表の 0.03 % くらいになるように置いた値です。リップル除去 (74 dB) と雑音は合わせていません。",
+      "扱わないもの: 温度による変化、発熱。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LM723 データシート (SNVS765C、2013-04)"
+    }
+  }
+}

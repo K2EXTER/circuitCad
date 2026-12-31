@@ -256,3 +256,168 @@ fn the_74hc_analog_switches_have_the_tables_resistance() {
         }
     }
 }
+
+/// The 74HC30, the 74HC85 (every pair of numbers, and its cascade), the 74HC147 and the single gates.
+#[test]
+fn the_wide_gate_the_comparator_and_the_encoder() {
+    let set = |c: &mut Circuit, pin: &str, high: bool, v: f64| source(c, &format!("V{pin}"), pin, &format!("{}", if high { v } else { 0.0 }));
+    for word in [0xffusize, 0xfe, 0x7f, 0xef, 0] {
+        let mut c = on("74HC30", 5.0);
+        for (k, p) in ["A", "B", "C", "D", "E", "F", "G", "H"].iter().enumerate() {
+            set(&mut c, p, word >> k & 1 == 1, 5.0);
+        }
+        load(&mut c, "Y");
+        assert_eq!(dc_op(&c).unwrap().voltage("p_Y").unwrap() > 2.5, word != 0xff, "{word:x}");
+    }
+    for (a, b, casc) in (0..16).flat_map(|a| [0usize, 5, 9, 15].map(|b| (a, b, 0b010))).chain((0..8).flat_map(|k| [(7, 7, k), (8, 7, k)])) {
+        let mut c = on("74HC85", 5.0);
+        for k in 0..4 {
+            set(&mut c, &format!("A{k}"), a >> k & 1 == 1, 5.0);
+            set(&mut c, &format!("B{k}"), b >> k & 1 == 1, 5.0);
+        }
+        // greater, equal, less of the stage before
+        for (k, p) in ["A>BIN", "A=BIN", "A<BIN"].iter().enumerate() {
+            set(&mut c, p, casc >> k & 1 == 1, 5.0);
+        }
+        ["A>B", "A=B", "A<B"].iter().for_each(|p| load(&mut c, p));
+        let op = dc_op(&c).unwrap();
+        let got = ["A>B", "A=B", "A<B"].map(|p| op.voltage(&format!("p_{p}")).unwrap() > 2.5);
+        let (g, e, l) = (casc & 1 == 1, casc & 2 == 2, casc & 4 == 4);
+        let want = if a == b { [!l && !e, e, !g && !e] } else { [a > b, false, a < b] };
+        assert_eq!(got, want, "{a} {b} {casc:03b}");
+    }
+    for (low, want) in [(0usize, 0usize), (1 << 1, 1), (1 << 9, 9), (1 << 3 | 1 << 7, 7), (1 << 8 | 1 << 1, 8)] {
+        let mut c = on("74HC147", 5.0);
+        (1..=9).for_each(|k| set(&mut c, &format!("I{k}"), low >> k & 1 == 0, 5.0));
+        let y = ["Y0", "Y1", "Y2", "Y3"];
+        y.iter().for_each(|p| load(&mut c, p));
+        let op = dc_op(&c).unwrap();
+        let n: usize = y.iter().enumerate().map(|(k, p)| usize::from(op.voltage(&format!("p_{p}")).unwrap() < 2.5) << k).sum();
+        assert_eq!(n, want, "{low:b}");
+    }
+    for (a, b) in [(0.0, 5.0), (5.0, 5.0)] {
+        let mut c = on("SN74LVC1G08DBVR", 3.3);
+        source(&mut c, "Va", "A", &format!("{a}"));
+        source(&mut c, "Vb", "B", &format!("{b}"));
+        load(&mut c, "Y");
+        let y = dc_op(&c).unwrap().voltage("p_Y").unwrap();
+        assert!((y - if a > 0.0 { 3.3 } else { 0.0 }).abs() < 0.01, "5 V in on 3.3 V: {y}");
+    }
+    let mut c = on("SN74LVC1G14DBVR", 3.0);
+    source(&mut c, "Va", "A", "PWL(0 0 1m 3 2m 0)");
+    load(&mut c, "Y");
+    let r = run(&c, 2e-3);
+    let x = &r.signal("V(p_Y)").unwrap().values;
+    let (f, u) = ((1..x.len()).find(|&k| x[k] < 1.5 && x[k - 1] >= 1.5).unwrap(), (1..x.len()).find(|&k| x[k] > 1.5 && x[k - 1] <= 1.5).unwrap());
+    assert!((3e3 * r.time[f] - 1.685).abs() < 0.03 && (6.0 - 3e3 * r.time[u] - 0.99).abs() < 0.03, "{} {}", r.time[f], r.time[u]);
+    // the wide buffer brings 5 V down to 3.3 V, B to A with DIR low
+    let mut c = on("SN74LVC245AN", 3.3);
+    for (p, v) in [("DIR", 0.0), ("OE", 0.0), ("B1", 5.0), ("B8", 0.0)] {
+        source(&mut c, &format!("V{p}"), p, &format!("{v}"));
+    }
+    ["A1", "A8"].iter().for_each(|p| load(&mut c, p));
+    let op = dc_op(&c).unwrap();
+    assert!((op.voltage("p_A1").unwrap() - 3.3).abs() < 0.01 && op.voltage("p_A8").unwrap() < 0.01);
+}
+
+/// The CD4029 up and down, in tens and sixteens, its preset and its carry.
+#[test]
+fn the_cd4029_counts_both_ways() {
+    let q = ["Q1", "Q2", "Q3", "Q4"];
+    for (binary, up, from) in [(true, true, 13usize), (false, true, 7), (true, false, 2), (false, false, 2)] {
+        let v = 9.0;
+        let mut c = on("CD4029B", v);
+        source(&mut c, "Vclk", "CLK", &format!("PULSE(0 {v} 2u 10n 10n 1u 2u)"));
+        source(&mut c, "Vpe", "PE", &format!("PWL(0 {v} 1u {v} 1.01u 0)"));
+        for (p, h) in [("B/D", binary), ("U/D", up), ("CI", false)] {
+            source(&mut c, &format!("V{p}"), p, &format!("{}", f64::from(u8::from(h)) * v));
+        }
+        for k in 0..4 {
+            source(&mut c, &format!("Vj{k}"), &format!("J{}", k + 1), &format!("{}", (from >> k & 1) as f64 * v));
+        }
+        q.iter().chain(&["CO"]).for_each(|p| load(&mut c, p));
+        let r = run(&c, 16e-6);
+        let m = if binary { 16 } else { 10 };
+        for k in 0..7usize {
+            let t = (1.9 + 2.0 * k as f64) * 1e-6;
+            let want = if up { (from + k) % m } else { (from + m - k % m) % m };
+            assert_eq!(number(&r, &q, t, v), want, "binary {binary} up {up} after {k}");
+            assert_eq!(at(&r, "CO", t) < v / 2.0, want == if up { m - 1 } else { 0 }, "carry at {want}");
+        }
+    }
+}
+
+/// The one-shots: 0.45 R C for the 74HC123 and R C for the CD14538B, longer when triggered again, cut short by the reset.
+#[test]
+fn the_one_shots_keep_their_time() {
+    for (name, trig, rest, reset, want) in [
+        ("74HC123", "1B", vec![("1A", 0.0), ("2A", 5.0), ("2B", 0.0), ("2R", 0.0)], "1R", 45e-6),
+        ("CD14538B", "1+TR", vec![("1-TR", 5.0), ("2+TR", 0.0), ("2-TR", 5.0), ("2RESET", 0.0)], "1RESET", 100e-6),
+    ] {
+        for (again, cut) in [(false, false), (true, false), (false, true)] {
+            let mut c = on(name, 5.0);
+            // again after 30 us; the reset after 20 us
+            source(&mut c, "Vt", trig, if again { "PWL(0 0 50u 0 50.05u 5 60u 5 60.05u 0 80u 0 80.05u 5)" } else { "PWL(0 0 50u 0 50.05u 5)" });
+            source(&mut c, "Vr", reset, if cut { "PWL(0 5 70u 5 70.05u 0)" } else { "5" });
+            for (p, v) in &rest {
+                source(&mut c, &format!("V{p}"), p, &format!("{v}"));
+            }
+            for u in ["1", "2"] {
+                let (rc, cx) = (node(&mut c, &format!("{u}RXCX")), node(&mut c, &format!("{u}CX")));
+                let top = node(&mut c, if name.starts_with('C') { "VDD" } else { "VCC" });
+                c.add(Element::Resistor { name: format!("Rx{u}"), a: top, b: rc, r: 10e3 });
+                c.add(Element::Capacitor { name: format!("Cx{u}"), a: rc, b: cx, c: 10e-9 });
+            }
+            ["1Q", "1QB", "2Q"].iter().for_each(|p| load(&mut c, p));
+            let r = transient(&c, &TranSettings { tstop: 260e-6, tstep: 0.2e-6, uic: false }).unwrap();
+            let x = &r.signal("V(p_1Q)").unwrap().values;
+            let up = (1..x.len()).find(|&k| x[k - 1] < 2.5 && x[k] >= 2.5).unwrap();
+            let down = (1..x.len()).rfind(|&k| x[k - 1] >= 2.5 && x[k] < 2.5).unwrap();
+            let (start, width) = (r.time[up], r.time[down] - r.time[up]);
+            let want = if cut { 20e-6 } else if again { want + 30e-6 } else { want };
+            assert!((start - 50e-6).abs() < 1e-6 && (width / want - 1.0).abs() < 0.03, "{name} again {again} cut {cut}: {start} {width}");
+            assert!(at(&r, "2Q", 200e-6) < 0.1 && at(&r, "1QB", 200e-6) > 4.9);
+        }
+    }
+}
+
+/// The isolated parts with the two grounds 100 V apart: each side's levels on its own supply.
+#[test]
+fn the_isolators_carry_the_levels_across() {
+    let lift = |c: &mut Circuit, v1: f64, v2: f64| {
+        for (g, s, v, at) in [("GND1", "VCC1", v1, 0.0), ("GND2", "VCC2", v2, 100.0)] {
+            let (g, s) = (node(c, g), node(c, s));
+            c.add(Element::vdc(&format!("Vg{s}"), g, 0, at));
+            c.add(Element::vdc(&format!("Vs{s}"), s, g, v));
+        }
+    };
+    let drive = |c: &mut Circuit, pin: &str, gnd: &str, v: f64| {
+        let (p, g) = (node(c, pin), node(c, gnd));
+        c.add(Element::vdc(&format!("V{pin}"), p, g, v));
+    };
+    for (a, b) in [(0.0, 3.3), (5.0, 0.0)] {
+        let mut c = Circuit::new();
+        place(&mut c, "ISO7721DR");
+        lift(&mut c, 3.3, 5.0);
+        drive(&mut c, "INA", "GND2", a);
+        drive(&mut c, "INB", "GND1", b);
+        let op = dc_op(&c).unwrap();
+        let v = |p: &str| op.voltage(&format!("p_{p}")).unwrap();
+        assert!((v("OUTA") - if a > 1.0 { 3.3 } else { 0.0 }).abs() < 0.05 && (v("OUTB") - 100.0 - if b > 1.0 { 5.0 } else { 0.0 }).abs() < 0.05, "{} {}", v("OUTA"), v("OUTB"));
+    }
+    for txd in [0.0, 5.0] {
+        let mut c = Circuit::new();
+        place(&mut c, "ISO1050DWR");
+        lift(&mut c, 5.0, 5.0);
+        drive(&mut c, "TXD", "GND1", txd);
+        let (h, l) = (node(&mut c, "CANH"), node(&mut c, "CANL"));
+        c.add(Element::Resistor { name: "Rt".into(), a: h, b: l, r: 60.0 });
+        let op = dc_op(&c).unwrap();
+        let v = |p: &str| op.voltage(&format!("p_{p}")).unwrap();
+        if txd < 1.0 {
+            assert!((v("CANH") - 103.5).abs() < 0.1 && (v("CANL") - 101.2).abs() < 0.1 && v("RXD") < 0.1, "{} {} {}", v("CANH"), v("CANL"), v("RXD"));
+        } else {
+            assert!((v("CANH") - 102.3).abs() < 0.05 && (v("CANH") - v("CANL")).abs() < 0.01 && v("RXD") > 4.9);
+        }
+    }
+}

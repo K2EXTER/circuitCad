@@ -1,0 +1,216 @@
+{
+  "name": "MCP23008-E/P",
+  "category": "ロジックIC",
+  "description": "I²C で 8 本の入出力を増やす IC (DIP-18)。MCP23017 の 8 本版。1 本ずつ入力か出力にでき、入力には中の引き上げ (約 67 kΩ) を入れられる。High も Low も 25 mA まで強く出せる。アドレスは 0x20〜0x27 (A0〜A2 を GND か VDD へ。浮かせない)。RESET は VDD へつなぐ (浮かせると動かない)。INT は入力が変わったことを知らせる。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/21919e.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-18_W7.62",
+  "package": {
+    "type": "dual",
+    "pins": 18,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "SCL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "SDA",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "6",
+      "name": "RESET",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "A0",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "4",
+      "name": "A1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "A2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "INT",
+      "side": "left",
+      "kind": "output",
+      "gap": 1
+    },
+    {
+      "number": "7",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "10",
+      "name": "GP0",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "11",
+      "name": "GP1",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "12",
+      "name": "GP2",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "13",
+      "name": "GP3",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "14",
+      "name": "GP4",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "15",
+      "name": "GP5",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "16",
+      "name": "GP6",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "17",
+      "name": "GP7",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "18",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "18",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "1",
+      "to": "18",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "2",
+      "to": "18",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RRST",
+      "kind": "R",
+      "value": "10k",
+      "pin": "6",
+      "to": "18",
+      "note": "RESET の引き上げ (VDD へ直接でもよい)"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "1.8〜5.5 V"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±25 mA (最大定格、1 本)"
+      },
+      {
+        "name": "引き上げの電流",
+        "value": "75 µA (代表)",
+        "condition": "5 V"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "I2C_MCP23008",
+    "text": ".subckt I2C_MCP23008 scl sda a2 a1 a0 reset int vss gp0 gp1 gp2 gp3 gp4 gp5 gp6 gp7 vdd\n* its side of the bus is the real chip's (avr-sim's c/i2c_chips.c), which moves the sources and resistances here\nRq vdd vss 5Meg\n* the port pins: Vp.. the level, Rp.. what is behind it (an input until the sketch says otherwise); the interrupt pin let go\nVpGP0 xGP0 vss DC 0\nRpGP0 xGP0 gp0 1e9\nVpGP1 xGP1 vss DC 0\nRpGP1 xGP1 gp1 1e9\nVpGP2 xGP2 vss DC 0\nRpGP2 xGP2 gp2 1e9\nVpGP3 xGP3 vss DC 0\nRpGP3 xGP3 gp3 1e9\nVpGP4 xGP4 vss DC 0\nRpGP4 xGP4 gp4 1e9\nVpGP5 xGP5 vss DC 0\nRpGP5 xGP5 gp5 1e9\nVpGP6 xGP6 vss DC 0\nRpGP6 xGP6 gp6 1e9\nVpGP7 xGP7 vss DC 0\nRpGP7 xGP7 gp7 1e9\nVpINT xINT vss DC 0\nRpINT xINT int 1e9\nRa0 a0 vss 100Meg\nRa1 a1 vss 100Meg\nRa2 a2 vss 100Meg\nRreset reset vss 100Meg\nRsda sda vss 100Meg\nRscl scl vss 100Meg\n.ends I2C_MCP23008",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18"
+    ],
+    "limits": [
+      "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+      "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+      "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。",
+      "入出力の足は、スケッチの指示どおりに回路を動かします (出力は Low 40 Ω・High 100 Ω、入力の引き上げは 67 kΩ と置きました)。足の読み取りと変化は、1 ms ごとに回路と合わせます。",
+      "割り込み (INT) と極性の反転も動きます。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Microchip MCP23008 データシート (DS21919E、2007)"
+    }
+  }
+}

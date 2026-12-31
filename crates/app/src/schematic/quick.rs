@@ -202,7 +202,9 @@ pub(super) fn quick_matches(query: &str, basic: &[Kind], library: &[PartDef], pr
                 None if d.category.is_empty() => "その他".to_string(),
                 None => d.category.clone(),
             };
-            scored.push((s + boost, order, QuickHit { target: QuickTarget::Lib(i), title: d.name.clone(), what, package: d.footprint_name().to_string(), tag }));
+            // equal otherwise, a series comes before a single part: "res" listed the digital potentiometers and no resistor
+            let series = u32::from(member.is_some() && !words.is_empty());
+            scored.push((s + boost + series, order, QuickHit { target: QuickTarget::Lib(i), title: d.name.clone(), what, package: d.footprint_name().to_string(), tag }));
         }
         order += 1;
     }

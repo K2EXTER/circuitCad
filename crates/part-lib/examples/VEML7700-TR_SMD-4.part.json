@@ -1,0 +1,156 @@
+{
+  "name": "VEML7700-TR",
+  "category": "センサ",
+  "description": "I²C でつなぐ明るさ (照度) のセンサー (横向きに光を受ける面実装、4 ピン)。0.0042〜14 万 lx と広く測れて、目の感じ方に近い。倍率 (1/8〜2 倍) と測る時間 (25〜800 ms) を選び、数 × 決まった細かさが lx になる (1 倍・100 ms で 0.0672 lx)。電源は 2.5〜3.6 V で、5 V につなぐと壊れる。アドレスは 0x10 で変えられない。明るさは、シミュレーション専用のピン LUX (基板には出ない) の電圧で与える: 1 V が 1000 lx。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://www.vishay.com/docs/84286/veml7700.pdf",
+  "prefix": "U",
+  "footprint_name": "VEML7700_SideView",
+  "height": 3.0,
+  "land_unverified": true,
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -1.905,
+        "y": 0,
+        "shape": "rect",
+        "w": 0.7,
+        "h": 1.4
+      },
+      {
+        "pin": "2",
+        "x": -0.635,
+        "y": 0,
+        "shape": "rect",
+        "w": 0.7,
+        "h": 1.4
+      },
+      {
+        "pin": "3",
+        "x": 0.635,
+        "y": 0,
+        "shape": "rect",
+        "w": 0.7,
+        "h": 1.4
+      },
+      {
+        "pin": "4",
+        "x": 1.905,
+        "y": 0,
+        "shape": "rect",
+        "w": 0.7,
+        "h": 1.4
+      }
+    ]
+  },
+  "body": {
+    "shape": "rect",
+    "w": 6.8,
+    "h": 2.35
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "SCL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "SDA",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "LUX",
+      "name": "LUX",
+      "side": "right",
+      "sim_only": true
+    },
+    {
+      "number": "2",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "3",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "2",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "1",
+      "to": "2",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "4",
+      "to": "2",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    }
+  ],
+  "ratings": {
+    "v_max": 3.6,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "2.5〜3.6 V (最大定格 4 V)"
+      },
+      {
+        "name": "測れる明るさ",
+        "value": "14 万 lx まで"
+      },
+      {
+        "name": "一番細かい刻み",
+        "value": "0.0042 lx",
+        "condition": "2 倍、800 ms"
+      },
+      {
+        "name": "電源電流",
+        "value": "45 µA (代表)・0.5 µA (停止)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "I2C_VEML7700",
+    "text": ".subckt I2C_VEML7700 scl vdd gnd sda lux\n* its side of the bus is the real chip's (avr-sim's c/i2c_sensors.c), which moves the sources and resistances here\nBq vdd gnd I=45u*tanh(max(V(vdd,gnd),0)/1)\nRlux lux gnd 100Meg\nRsda sda gnd 100Meg\nRscl scl gnd 100Meg\n.ends I2C_VEML7700",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "LUX"
+    ],
+    "limits": [
+      "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+      "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+      "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。",
+      "明るさは、シミュレーション専用ピン LUX (基板には出ません) の電圧で与えます (1 V が 1000 lx、0.1 V が 100 lx)。つながないと 0 lx です。",
+      "4 つの倍率、6 つの測る時間、省電力の休み、窓を外れた知らせ (レジスタで読む) も動きます。",
+      "扱わないもの: 明るいところでの直線からのずれ、光の色と向きによる違い、白のチャネル (同じ数を返します)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Vishay VEML7700 データシート (84286、Rev. 1.8、2024-11)"
+    }
+  }
+}

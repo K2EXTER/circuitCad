@@ -64,12 +64,15 @@
   - Arduino のボード (Nano・UNO・Mega) のモデルに 3V3 のピン (3.3 V・1 Ω、5V から流れる) を足した。3.3 V のセンサーをつなぐため。
   - 試験: `tests/sensors.rs` (`firmware/sensors.ino`)、回路と一緒は `live.rs` の `the_weather_sample_tells_the_room`・`the_ina219_sample_measures_its_load`・`the_pca9685_turns_its_servos` (サンプルのスケッチ `weather.ino`・`power_meter.ino`・`servo_board.ino`)。
   - TMP102・MCP3421 (2026-12-31): 同じ `i2c_sensors.c`。TMP102 は THIGH・TLOW・2 つの動き方・1 回だけの測定・13 ビット、MCP3421 は 12〜18 ビット・倍率・RDY。TMP102 も 5 V で壊れる側 (`vmax` 4 V)。MCP3421 の番地は 0x68 だけ (DS1307・DS3231 と同じ)。
-- **足につなぐ部品** (`c/pin_parts.c`、`PinPart`): MCP3008・MAX7219・25LC256・23LC1024・DS18B20・DHT22・WS2812B・HC-SR04・HX711。回路とは 1 ms ごとにしか合わせないので、マイクロ秒の波形はここだけで、AVR のサイクルで動かす。
+  - ADS1015・TMP117・MCP9808・MCP23008・BMP280・VEML7700 (2026-12-31 の 3 回目): ADS1015 は `i2c_chips.c` の ADS1115 と同じ関数で、結果を 16 の倍数に丸め、速さの表だけ違う。MCP23008 は MCP23017 の A の側だけ (番地 0〜10 を偶数のレジスタに読み替える。出力の並びも同じで、INT は INTA の所)。BMP280 は BME280 から湿度を除き、`ctrl_meas` を書いたらすぐ始まる (休みの表の終わりの 2 つも違う)。VEML7700 だけは下のバイトが先。TMP117 の EEPROM と MCP9808 の誤差は扱わない。
+- **足につなぐ部品** (`c/pin_parts.c`、`PinPart`): MCP3008・MAX7219・25LC256・23LC1024・DS18B20・DHT22・WS2812B・HC-SR04・HX711 (あとから MCP3202・3204・3208・4131・4921・4922)。回路とは 1 ms ごとにしか合わせないので、マイクロ秒の波形はここだけで、AVR のサイクルで動かす。
   - `line_t` が足 1 本: マイコンの DDR・PORT (`IOPORT_IRQ_DIRECTION_ALL`・`REG_PORT`)、部品の引き (−1・0・1)、回路の電圧 (`idle`) からレベルを決める。simavr は PORT・DDR を知らせたあとに自分で PIN を書き直すので、部品の値は 1 サイクル後のタイマー (`settle`) で入れる。1 本の線の部品は、マイコンが Low に引いた・放したことだけを聞く (部品どうしの Low を聞くと、返事をリセットと読み違える)。
   - SPI は 2 通り: `shiftOut` などで足が動けば 1 ビットずつ、SPI の回路なら simavr がバイトで知らせるので `pinparts_spi` が 8 ビットに分けて同じ関数を呼ぶ。部品は CLK の立ち上がりで読み、立ち下がりで出すので、モード 0 と 3 の両方で動く。
   - 部品の足は PWM として回路に渡さない (`Board::advance`)。クロックの速いパルスで回路の計算が止まらないように。
   - 回路とのつなぎは `app/breadboard/pin_parts.rs`: 通信の線は、2.2 kΩ までの抵抗 1 本を通して足を探す。WS2812B は DOUT → DIN をたどって 1 つの鎖、MAX7219 は DOUT で数珠つなぎ。**MAX7219 の走査は回路で解かない**: 1 秒に 800 回の切り替えを解くと実時間の 1000 倍、1 ms に 1 桁でも 40 倍かかった。SEG と DIG の間の LED (`Element::Diode`) を探し、平均の電流を `Live::currents` に直接入れ、合計だけを電源から引く。
   - MCP3204・3208 は MCP3008 と同じ読み方で 12 ビット (3204 は D2 を見ない)。MCP4921・4922 は 16 ビットを CS の立ち上がりで受け、LDAC が Low の間に出力へ移す。LDAC がマイコンにつながっていなければ、回路の電圧で決める (GND へつなぐのがふつう)。出力は `Vca`・`Vcb` (VREF の何倍か) と `Roa`・`Rob` (切ると 1 GΩ) で回路へ。
+  - MCP3202 (2026-12-31 の 3 回目) は始まりのあと SGL・ODD・MSBF の 3 ビットで、MSBF が 0 なら下のビットからもう一度出す。MCP4131 は 8 ビット (上げ下げ) と 16 ビット (書く) の命令を続けて受ける。SDI と SDO が同じ足なので、読み返しには答えない。端と動く足の切り離し (TCON) は `Va`・`Vw`・`Vb`、段は `Vn` で回路へ。
+  - 3 回目の 8 つの試験: `tests/third_parts.rs` (`firmware/third_parts.ino`)、回路と一緒は `live.rs` の `the_third_batch_meets_the_circuit` と `the_thermo_bar_follows_the_room` (サンプルのスケッチ `thermo_bar.ino`)。市販のライブラリではまだ確かめていない。
   - 試験: `tests/more_parts.rs` (`firmware/more_parts.ino`、TMP102 と MCP3421 も一緒)。市販のライブラリではまだ確かめていない。
   - 仮の値: WS2812B の 1 色 12 mA、HC-SR04 が何も聞こえないときの 38 ms (どちらもデータシートに無い)。DS18B20 の番号は部品番号から作る。
   - 試験: `tests/parts.rs` (`firmware/parts.ino`、9 種を 1 つのスケッチで)、回路と一緒は `live.rs` の `the_thermometer_shows_the_room` など 4 つ (サンプルのスケッチ)。

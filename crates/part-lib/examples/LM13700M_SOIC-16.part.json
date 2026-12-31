@@ -1,0 +1,170 @@
+{
+  "name": "LM13700M",
+  "category": "オペアンプ",
+  "description": "電流で倍率を変えられるアンプ (OTA) が 2 個 (SOIC-16)。出力が電圧でなく電流で、その強さが ABC ピンに流す電流に比例する。シンセサイザーの音量・フィルタ・発振を、電圧や電流で動かす回路の定番。倍率 gm = ABC の電流 ÷ 52 mV (500 µA で約 9.6 mS)。入力の差が 20 mV を超えるとひずむので、抵抗で小さく分けて入れるか、DB ピンに電流を流して直線を広げる。ABC には必ず抵抗を入れる (2 mA まで)。後ろに、電流を電圧に直したあとのバッファ (BIN・BOUT) も入っている。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm13700.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-16_P1.27",
+  "height": 1.75,
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "ABC1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "1IN+",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "1IN-",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "1DB",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "5",
+      "name": "1OUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "1BIN",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "1BOUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "16",
+      "name": "ABC2",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "14",
+      "name": "2IN+",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "2IN-",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "2DB",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "12",
+      "name": "2OUT",
+      "side": "right",
+      "kind": "output",
+      "gap": 1
+    },
+    {
+      "number": "10",
+      "name": "2BIN",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "2BOUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "V+",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "6",
+      "name": "V-",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 36,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "±5〜±15 V (±18 V 絶対最大)"
+      },
+      {
+        "name": "gm",
+        "value": "9.6 mS (代表)",
+        "condition": "ABC 500 µA"
+      },
+      {
+        "name": "出力の電流",
+        "value": "ABC の電流まで (500 µA)"
+      },
+      {
+        "name": "ABC の電流",
+        "value": "2 mA まで"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "LM13700",
+    "text": ".subckt LM13700 ab1 db1 ip1 in1 o1 vn bi1 bo1 bo2 bi2 vp o2 in2 ip2 db2 ab2\n* amplifier 1: the bias pin two junctions above V-; the output current is its current times tanh of the input over 2 VT\nVs1 ab1 m1 DC 0\nDa1 m1 n1 DB\nDc1 n1 vn DB\nVo1 ip1 i1 DC 0.0004\n* spread Vo1 -0.004 0.004 offset1 (data sheet: max 4 mV either way)\nBo1 vn o1 I=limit(I(Vs1),0,0.002)*tanh(V(i1,in1)/(2*8.617e-05*(temp+273.15)))*limit(if(V(i1,in1)>0,V(vp,o1)-0.6,V(o1,vn)-0.4)*5,0,1)\nRo1 o1 vn 1e9\nCo1 o1 vn 5p\nBp1 ip1 vn I=0.0008*limit(I(Vs1),0,0.002)\nBn1 in1 vn I=0.0008*limit(I(Vs1),0,0.002)\nRi1 ip1 in1 26k\nDp1 db1 ip1 DB\nDn1 db1 in1 DB\nRd1 db1 vn 1e9\nQ1a vp bi1 e1 QB\nQ1b vp e1 bo1 QB\nRe1 e1 bo1 100k\nRb1 bi1 vn 1e9\n* amplifier 2: the bias pin two junctions above V-; the output current is its current times tanh of the input over 2 VT\nVs2 ab2 m2 DC 0\nDa2 m2 n2 DB\nDc2 n2 vn DB\nVo2 ip2 i2 DC 0.0004\n* spread Vo2 -0.004 0.004 offset2 (data sheet: max 4 mV either way)\nBo2 vn o2 I=limit(I(Vs2),0,0.002)*tanh(V(i2,in2)/(2*8.617e-05*(temp+273.15)))*limit(if(V(i2,in2)>0,V(vp,o2)-0.6,V(o2,vn)-0.4)*5,0,1)\nRo2 o2 vn 1e9\nCo2 o2 vn 5p\nBp2 ip2 vn I=0.0008*limit(I(Vs2),0,0.002)\nBn2 in2 vn I=0.0008*limit(I(Vs2),0,0.002)\nRi2 ip2 in2 26k\nDp2 db2 ip2 DB\nDn2 db2 in2 DB\nRd2 db2 vn 1e9\nQ2a vp bi2 e2 QB\nQ2b vp e2 bo2 QB\nRe2 e2 bo2 100k\nRb2 bi2 vn 1e9\nBq vp vn I=0.0002*tanh(max(V(vp,vn),0))+2.4*(limit(I(Vs1),0,0.002)+limit(I(Vs2),0,0.002))\n.model DB D(IS=1e-15 N=1)\n.model QB NPN(IS=1e-15 BF=100 VAF=100)\n.ends LM13700",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 出力の電流 = ABC の電流 × tanh(入力の差 ÷ 2VT) で、ひずみ方も実物の形です。直線にするダイオード (DB) と、ダーリントンのバッファも入っています。",
+      "扱わないもの: 帯域 (2 MHz)、雑音、2 つの間の漏れ、ABC の電流が小さいときのずれ。バッファの出力の電流の限界も入っていません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LM13700 データシート (SNOSBW2F、2015-11)"
+    }
+  }
+}

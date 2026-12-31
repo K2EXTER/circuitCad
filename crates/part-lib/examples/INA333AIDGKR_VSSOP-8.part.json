@@ -1,0 +1,123 @@
+{
+  "name": "INA333AIDGKR",
+  "category": "オペアンプ",
+  "description": "低い電圧で動く計装アンプ (VSSOP-8)。1.8〜5.5 V・50 µA で動くので、3.3 V のマイコンでひずみゲージや熱電対、シャント抵抗の小さい差を読むのに。倍率は RG 1 本で決まる: 1 + 100 kΩ ÷ RG (1.01 kΩ で約 100 倍)。オフセットは最大 25 µV。単電源のときは REF を電源の半分 (オペアンプで作る) につなぐ。入力は GND と電源の 0.1 V 内側まで。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/ina333.pdf",
+  "prefix": "U",
+  "footprint_name": "VSSOP-8_P0.65",
+  "height": 1.1,
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 0.65,
+    "row_spacing": 4.4,
+    "pad_len": 1.4,
+    "pad_width": 0.45
+  },
+  "pins": [
+    {
+      "number": "3",
+      "name": "IN+",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "IN-",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "1",
+      "name": "RG1",
+      "side": "left",
+      "kind": "passive",
+      "gap": 1
+    },
+    {
+      "number": "8",
+      "name": "RG2",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "6",
+      "name": "OUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "REF",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "V+",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "V-",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "1.8〜5.5 V"
+      },
+      {
+        "name": "オフセット",
+        "value": "±10 µV ± 25 µV ÷ G (代表)"
+      },
+      {
+        "name": "CMRR",
+        "value": "90 dB (G = 1)・115 dB (G = 100) (代表)"
+      },
+      {
+        "name": "帯域",
+        "value": "150 kHz (G = 1)・3.5 kHz (G = 100)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVP",
+      "kind": "C",
+      "value": "100n",
+      "pin": "7",
+      "to": "GND",
+      "note": "電源のすぐそばに"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "INA333",
+    "text": ".subckt INA333 rg1 inn inp vn ref out vp rg2\n* INA333 from the data sheet's typical values (SBOS445C, 25 C, 5.5 V): three amplifiers, the gain set by the resistor between the RG pins\n* supply current 50 uA; bias currents 70 pA\nBiq vp vn I=5e-05*tanh(max(V(vp,vn),0)/2)\nIb1 inp vn DC 70p\nIb2 inn vn DC 70p\nRd inp inn 100G\n* offset, referred to the input: 10 uV and 25 uV over the gain\nVos1 inp ip DC 1e-05\n* spread Vos1 -2.5e-05 2.5e-05 offset (data sheet: max 25 uV at high gain)\nVos2 xoo xo DC 2.5e-05\n* spread Vos2 -7.5e-05 7.5e-05 offset-output (data sheet: max 75 uV over the gain)\n* the two input amplifiers: each moves its output until its RG pin is at its input (350 kHz of gain-bandwidth), 50 kohm of feedback each\nBg1 0 a1 I=limit(21.99u*(V(inn)-V(rg1)),-1m,1m)\nCa1 a1 0 10p\nRa1 a1 0 1e10\nBc1 a1 0 I=0.01*(max(V(a1)-V(vp)+0.02,0)+min(V(a1)-V(vn)-0.02,0))\nEb1 b1 0 a1 0 1\nRf1 b1 rg1 50k\nBg2 0 a2 I=limit(21.99u*(V(ip)-V(rg2)),-1m,1m)\nCa2 a2 0 10p\nRa2 a2 0 1e10\nBc2 a2 0 I=0.01*(max(V(a2)-V(vp)+0.02,0)+min(V(a2)-V(vn)-0.02,0))\nEb2 b2 0 a2 0 1\nRf2 b2 rg2 50k\nRrg rg1 rg2 1e12\n* the difference amplifier: 165 kHz, 0.16 V/us; the common mode 90 dB down at a gain of 1\nBd xo 0 V=V(b2)-V(b1)+V(ref)+1.58e-05*(V(inp)+V(inn)-V(vp)-V(vn))\nBs 0 o1 I=limit(1.037u*(V(xoo)-V(o1)),-0.16u,0.16u)\nCo1 o1 0 1p\nRo1 o1 0 1e12\n* the output: 20 mV from either supply, 5 mA out and 40 mA in at most\nBo vp out I=max(limit((limit(V(o1),V(vn)+0.02,V(vp)-0.02)-V(out))/10,-0.04,0.005),0)\nBo2 vn out I=min(limit((limit(V(o1),V(vn)+0.02,V(vp)-0.02)-V(out))/10,-0.04,0.005),0)\nRref ref 0 300k\n.ends INA333",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 中の 3 つのアンプの形で作ってあるので、RG の抵抗を変えると倍率と帯域が変わります。",
+      "表の値: 倍率 1 + 100 kΩ/RG、帯域 150 kHz (G = 1)・3.5 kHz (G = 100)、0.16 V/µs、短絡電流 +5/−40 mA、REF の入力 300 kΩ。",
+      "扱わないもの: 雑音 (50 nV/√Hz)、オフセットの温度による変化、倍率の誤差、CMRR の周波数による変化。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI INA333 データシート (SBOS445C、2015-12)"
+    }
+  }
+}

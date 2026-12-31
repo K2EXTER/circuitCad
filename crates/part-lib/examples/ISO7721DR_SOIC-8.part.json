@@ -1,0 +1,131 @@
+{
+  "name": "ISO7721DR",
+  "category": "アイソレータ",
+  "description": "デジタル信号を絶縁する IC (2 本、行きと帰りが 1 本ずつ、SOIC-8)。フォトカプラより速く (100 Mbit/s)、LED の抵抗も要らず、向きも逆にならない。シリアル (TX と RX) を絶縁するのにちょうどよい。左右で電源と GND を分ける: 1〜4 番が片側、5〜8 番がもう片側で、どちらも 2.25〜5.5 V。違う電圧でもよいので、3.3 V と 5 V の変換も兼ねる。入力の側の電源が切れると出力は High になる。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/iso7721.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-8_P1.27",
+  "height": 1.75,
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "VCC1",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "OUTA",
+      "side": "left",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "INB",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "GND1",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "VCC2",
+      "side": "right",
+      "kind": "power_in"
+    },
+    {
+      "number": "7",
+      "name": "INA",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "OUTB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "GND2",
+      "side": "right",
+      "kind": "power_in"
+    }
+  ],
+  "companions": [
+    {
+      "name": "CVCC1",
+      "kind": "C",
+      "value": "100n",
+      "pin": "1",
+      "to": "4",
+      "note": "VCC1 のバイパス。すぐそばに"
+    },
+    {
+      "name": "CVCC2",
+      "kind": "C",
+      "value": "100n",
+      "pin": "8",
+      "to": "5",
+      "note": "VCC2 のバイパス。すぐそばに"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源 VCC1・VCC2",
+        "value": "2.25〜5.5 V"
+      },
+      {
+        "name": "速さ",
+        "value": "100 Mbit/s"
+      },
+      {
+        "name": "遅れ",
+        "value": "11 ns (代表)、17 ns (最大)",
+        "condition": "5 V"
+      },
+      {
+        "name": "絶縁耐圧",
+        "value": "3000 V AC、1 分 (SOIC-8)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "ISO7721",
+    "text": ".subckt ISO7721 vcc1 outa inb gnd1 gnd2 outb ina vcc2\n* the barrier\nRiso gnd1 gnd2 1e12\nCiso gnd1 gnd2 1p\n* a: read on its own side (0.6 and 0.4 of the supply), carried over, given on the other; high while the input's side has no supply\nYsa schmitt sa 0 gnd2 vcc2 100 0.5 0.1 0 0 ina\nBxa xa gnd1 V=V(vcc1,gnd1)*max(step(V(sa,gnd2)-0.5*V(vcc2,gnd2),0.1),1-step(V(vcc2,gnd2)-1.7,0.1))\nRxa xa gnd1 1Meg\nYoa buf outa 0 gnd1 vcc1 50 0.5 0 0 0 td=11n xa\nRia ina vcc2 1Meg\n* b: read on its own side (0.6 and 0.4 of the supply), carried over, given on the other; high while the input's side has no supply\nYsb schmitt sb 0 gnd1 vcc1 100 0.5 0.1 0 0 inb\nBxb xb gnd2 V=V(vcc2,gnd2)*max(step(V(sb,gnd1)-0.5*V(vcc1,gnd1),0.1),1-step(V(vcc1,gnd1)-1.7,0.1))\nRxb xb gnd2 1Meg\nYob buf outb 0 gnd2 vcc2 50 0.5 0 0 0 td=11n xb\nRib inb vcc1 1Meg\nBq1 vcc1 gnd1 I=0.0017*tanh(max(V(vcc1,gnd1),0))\nBq2 vcc2 gnd2 I=0.0017*tanh(max(V(vcc2,gnd2),0))\n.ends ISO7721",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 入力のしきい値は入力の側の電源の 60 % と 40 %、遅れは 11 ns、出力は出力の側の電源まで振れます (約 50 Ω)。入力の側の電源が 1.7 V より下がると、出力は High です。",
+      "2 つの GND の間は 1 TΩ と 1 pF です。シミュレーションでは、どちらの側にも GND (0 V) への直流の通り道が要るので、離れた側は大きい抵抗 (10 MΩ) で GND につないでください。",
+      "扱わないもの: 速い電圧の変化 (コモンモード) への強さ、絶縁耐圧、速さによる電源電流の増え方。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI ISO7721 データシート (SLLSEP3G、2024-05)"
+    }
+  }
+}

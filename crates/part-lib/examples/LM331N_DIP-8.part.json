@@ -1,0 +1,159 @@
+{
+  "name": "LM331N",
+  "category": "タイマ",
+  "description": "電圧を周波数に変える IC (DIP-8、逆に周波数を電圧に変えることもできる)。入力の電圧に比例した数のパルスを出すので、マイコンのデジタル入力で数えるだけで電圧が測れ、長い線や絶縁の向こうへも送れる。周波数 = 入力 × RS ÷ (2.09 V × RL × RT × CT)。基本の形: RS (IREF から GND) 14 kΩ、RL 100 kΩ と CL 1 µF を IOUT と THR から GND へ、RT 6.8 kΩ を VS と RC の間、CT 0.01 µF を RC と GND の間に付けると、1 V で約 1 kHz。FOUT はオープンコレクタなので引き上げる。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm331.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-8_W7.62",
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "pins": [
+    {
+      "number": "7",
+      "name": "COMPIN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "THR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "RC",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "IREF",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "1",
+      "name": "IOUT",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "FOUT",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "8",
+      "name": "VS",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 40,
+    "theta_ja": 100,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "4〜40 V"
+      },
+      {
+        "name": "周波数",
+        "value": "1 Hz〜100 kHz"
+      },
+      {
+        "name": "換算の精度",
+        "value": "0.9〜1.1 kHz/V",
+        "condition": "データシートの回路"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "RS",
+      "kind": "R",
+      "value": "14k",
+      "pin": "2",
+      "to": "GND",
+      "note": "倍率を決める"
+    },
+    {
+      "name": "RT",
+      "kind": "R",
+      "value": "6.8k",
+      "pin": "5",
+      "to": "8",
+      "note": "パルスの長さを決める"
+    },
+    {
+      "name": "CT",
+      "kind": "C",
+      "value": "10n",
+      "pin": "5",
+      "to": "GND",
+      "note": "パルスの長さを決める (フィルムか C0G)"
+    },
+    {
+      "name": "RL",
+      "kind": "R",
+      "value": "100k",
+      "pin": "1",
+      "to": "GND",
+      "note": "IOUT と THR をつないだ点から"
+    },
+    {
+      "name": "CL",
+      "kind": "C",
+      "value": "1u",
+      "pin": "1",
+      "to": "GND",
+      "note": "IOUT と THR をつないだ点から"
+    },
+    {
+      "name": "RPU",
+      "kind": "R",
+      "value": "10k",
+      "pin": "3",
+      "to": "8",
+      "note": "FOUT の引き上げ"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "LM331",
+    "text": ".subckt LM331 iout iref fout gnd rc thr comp vs\n* LM331 from the data sheet's typical values (SNOSBI2C, 25 C): a comparator, a one-shot of 1.1 RT CT and a switched current of 1.9 V over RS\nVl vl gnd DC 5\nBon on gnd V=step(V(vs,gnd)-3,0.3)\nRon on gnd 1Meg\n* IREF is held at 1.9 V; its current goes to IOUT while the timer runs\nBref irs gnd V=1.9*V(on,gnd)\nVsr irs iref DC 0\nBio vs iout I=max(I(Vsr),0)*limit(V(q,gnd)/5,0,1)*limit((V(vs,iout)-0.5)*5,0,1)\nRio iout gnd 1e11\n* the comparator sets the latch, the timer at two thirds of the supply resets it unless the comparator still asks\nBs s gnd V=5*V(on,gnd)*limit(0.5+200*(V(comp,gnd)-V(thr,gnd)),0,1)\nRs s gnd 1Meg\nBt t gnd V=5*limit(0.5+50*(V(rc,gnd)-0.667*V(vs,gnd)),0,1)\nRt t gnd 1Meg\nYn inv ns 0 gnd vl 60 0.5 0 0 0 s\nYa and rs 0 gnd vl 60 0.5 0 0 0 t ns\nYl srlatch q qb gnd vl 60 0.5 0 0 0 td=200n s rs 0 0\nRq q gnd 1Meg\nRqb qb gnd 1Meg\n* the capacitor is held empty between the pulses; FOUT low during them (0.15 V at 5 mA)\nBd rc gnd I=V(rc,gnd)*(limit(V(qb,gnd)/5,0,1)/44+1e-9)\nBf fout gnd I=V(fout,gnd)*(limit(V(q,gnd)/5,0,1)/30+1e-9)\nRth thr gnd 1e9\nRco comp gnd 1e9\nBq vs gnd I=0.003*tanh(max(V(vs,gnd),0)/3)\n.ends LM331",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 IREF 1.9 V、タイマーのしきい値は電源の 2/3 (パルスの長さ 1.1 × RT × CT)、放電のスイッチ 0.22 V (5 mA)。",
+      "扱わないもの: 比較のオフセット (±3 mV) とバイアス電流、直線からのずれ、温度による変化。FOUT の Low の電圧と電源電流 (3 mA) は、表のこのページに無いので置いた目安です。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LM331 データシート (SNOSBI2C、2015-09)"
+    }
+  }
+}

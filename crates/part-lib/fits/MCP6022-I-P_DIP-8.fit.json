@@ -1,0 +1,37 @@
+{
+  "kind": "opamp",
+  "part": "MCP6022-I-P_DIP-8",
+  "name": "MCP6022-I-P",
+  "read": "2026-12-31",
+  "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001685E.pdf",
+  "source": "Microchip MCP6021・MCP6022 データシート (DS20001685E、2017)",
+  "cite": "Microchip DS20001685E の DC・AC の表",
+  "about": "5 V までで動く速めのデュアルオペアンプ (DIP-8、2 個入り)。入力も出力も電源いっぱいまで使え、10 MHz・7 V/µs、雑音は 8.7 nV/√Hz と小さい。音声や ADC の前に。LM358 と同じピンで差し替えられる。",
+  "aol_db": 110.0,
+  "gbw": 10000000.0,
+  "sr": 7000000.0,
+  "vos": 0.0001,
+  "vos_max": 0.0005,
+  "ib": 1e-12,
+  "ib_max": 1.5e-10,
+  "iq": 0.001,
+  "iq_max": 0.00135,
+  "rin": "1e13",
+  "hu": 0.01,
+  "hl": 0.005,
+  "isc": 0.022,
+  "en": 8.7e-09,
+  "noise_lf": {
+    "pp": 2.9e-06,
+    "from": "表の 0.1〜10 Hz の 2.9 µVpp"
+  },
+  "ro": 40.0,
+  "pm": 65.0,
+  "vos_drift": 3.5e-06,
+  "remarks": [
+    "the DC and AC tables (25 C): the typ",
+    "vos: the table gives +-500 uV as the limit and no typ, 100 uV taken",
+    "hu, hl, ro: 15 and 20 mV at 10 kohm (limits)",
+    "isc: 22 mA at 5.5 V as the table has it"
+  ]
+}

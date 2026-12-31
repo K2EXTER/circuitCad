@@ -1,0 +1,133 @@
+{
+  "name": "MCP4131-103E/P",
+  "category": "抵抗",
+  "description": "SPI で動かす電子ボリューム 10 kΩ (DIP-8)。129 段 (数 0 で P0B の側、128 で P0A の側。電源を入れたときは真ん中の 64)。1 段ずつ上げ下げする命令もあるので、ボタンの音量に向く。MCP41010 の新しい後継で、動く足の抵抗が 75 Ω と小さい。両端の電圧は GND〜VDD の間だけ。抵抗の値は ±20 % ばらつくので、分圧で使うほうが正確。足の並びは MCP41010 と同じだが、送る命令が違うので、スケッチは直しが要る。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/22060b.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-8_W7.62",
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "CS",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "SCK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "SDI/SDO",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "P0A",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "6",
+      "name": "P0W",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "7",
+      "name": "P0B",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "8",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "8",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RCS",
+      "kind": "R",
+      "value": "10k",
+      "pin": "1",
+      "to": "8",
+      "note": "CS の引き上げ (マイコンが動き出すまで選ばれないように)"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "i_max": 0.0025,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "2.7〜5.5 V"
+      },
+      {
+        "name": "両端の抵抗",
+        "value": "10 kΩ ±20 %"
+      },
+      {
+        "name": "動く足の抵抗",
+        "value": "75 Ω (代表)"
+      },
+      {
+        "name": "動く足の電流",
+        "value": "±2.5 mA まで"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "PIN_MCP4131",
+    "text": ".subckt PIN_MCP4131 cs sck si vss pa pw pb vdd\n* what it says on its wires is the real chip's side (avr-sim's c/pin_parts.c), which moves the sources here\n* 10 kohm in 128 steps; Vn the tap (64 until a sketch says otherwise), Va, Vw and Vb 1 while the ends and the wiper are connected\nVn n vss DC 64\nVa ca vss DC 1\nVw cw vss DC 1\nVb cb vss DC 1\nBa pa x I=V(pa,x)*(V(ca,vss)/(78.125*max(128-V(n,vss),0.001))+1e-10)\nBb x pb I=V(x,pb)*(V(cb,vss)/(78.125*max(V(n,vss),0.001))+1e-10)\nBw x pw I=V(x,pw)*(V(cw,vss)/75+1e-10)\nRx x vss 1e11\nRq vdd vss 2Meg\nCa pa vss 75p\nCb pb vss 75p\nCw pw vss 120p\nRcs cs vss 100Meg\nRsck sck vss 100Meg\nRsi si vss 100Meg\n.ends PIN_MCP4131",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "やりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチが行います。circuitCad の読み方のスケッチからは使えません。",
+      "測るのは、スケッチが読んだときの足の電圧です (回路とは 1 ms ごとに合わせます)。1 本ずつと、2 本の差のどちらも測れます。VREF はつないでください。",
+      "マイコンが無いとき (ふつうの過渡解析と DC) は、真ん中 (数 64) で止まった 10 kΩ の可変抵抗です。",
+      "数を書く・1 段ずつ上げ下げする・両端や動く足を切り離す命令が動きます。SDI と SDO が同じ足なので、数を読み返す命令には答えません。",
+      "扱わないもの: 段のばらつき、抵抗の温度による変化、両端の電圧が電源の外に出たとき、切り替えの雑音。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Microchip MCP413X/415X/423X/425X データシート (DS22060B、2008)"
+    }
+  }
+}

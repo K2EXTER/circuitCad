@@ -118,6 +118,12 @@ impl I2cKind {
             "I2C_PCA9685" => I2cKind::Chip(Chip::Pca9685),
             "I2C_TMP102" => I2cKind::Chip(Chip::Tmp102),
             "I2C_MCP3421" => I2cKind::Chip(Chip::Mcp3421),
+            "I2C_ADS1015" => I2cKind::Chip(Chip::Ads1015),
+            "I2C_TMP117" => I2cKind::Chip(Chip::Tmp117),
+            "I2C_MCP9808" => I2cKind::Chip(Chip::Mcp9808),
+            "I2C_MCP23008" => I2cKind::Chip(Chip::Mcp23008),
+            "I2C_BMP280" => I2cKind::Chip(Chip::Bmp280),
+            "I2C_VEML7700" => I2cKind::Chip(Chip::Veml7700),
             _ => return None,
         })
     }
@@ -129,19 +135,22 @@ impl I2cKind {
             I2cKind::Sht31 => &["VIN", "GND", "SCL", "SDA", "ADR"],
             I2cKind::Eeprom { .. } => &["VCC", "VSS", "SCL", "SDA", "A0", "A1", "A2", "WP"],
             I2cKind::Chip(Chip::Mcp4725) => &["VDD", "VSS", "SCL", "SDA", "A0"],
-            I2cKind::Chip(Chip::Ads1115) => &["VDD", "GND", "SCL", "SDA", "ADDR", "AIN0", "AIN1", "AIN2", "AIN3"],
+            I2cKind::Chip(Chip::Ads1115 | Chip::Ads1015) => &["VDD", "GND", "SCL", "SDA", "ADDR", "AIN0", "AIN1", "AIN2", "AIN3"],
             I2cKind::Chip(Chip::Mcp23017) => &[
                 "VDD", "VSS", "SCL", "SDA", "A0", "A1", "A2", "RESET", "GPA0", "GPA1", "GPA2", "GPA3", "GPA4", "GPA5", "GPA6", "GPA7", "GPB0", "GPB1",
                 "GPB2", "GPB3", "GPB4", "GPB5", "GPB6", "GPB7",
             ],
+            I2cKind::Chip(Chip::Mcp23008) => &["VDD", "VSS", "SCL", "SDA", "A0", "A1", "A2", "RESET", "GP0", "GP1", "GP2", "GP3", "GP4", "GP5", "GP6", "GP7"],
+            I2cKind::Chip(Chip::Mcp9808) => &["VDD", "GND", "SCL", "SDA", "A0", "A1", "A2"],
+            I2cKind::Chip(Chip::Veml7700) => &["VDD", "GND", "SCL", "SDA", "LUX"],
             I2cKind::Chip(Chip::Ds1307 | Chip::Ds3231) => &["VCC", "GND", "SCL", "SDA"],
             I2cKind::Chip(Chip::Ina219) => &["VS", "GND", "SCL", "SDA", "A0", "A1", "IN+", "IN-"],
             I2cKind::Chip(Chip::Ina226) => &["VS", "GND", "SCL", "SDA", "A0", "A1", "IN+", "IN-", "VBUS"],
             I2cKind::Chip(Chip::Lm75) => &["VS", "GND", "SCL", "SDA", "A0", "A1", "A2"],
-            I2cKind::Chip(Chip::Tmp102) => &["V+", "GND", "SCL", "SDA", "ADD0"],
+            I2cKind::Chip(Chip::Tmp102 | Chip::Tmp117) => &["V+", "GND", "SCL", "SDA", "ADD0"],
             I2cKind::Chip(Chip::Mcp3421) => &["VDD", "VSS", "SCL", "SDA", "VIN+", "VIN-"],
             I2cKind::Chip(Chip::Bh1750) => &["VCC", "GND", "SCL", "SDA", "ADDR", "DVI", "LUX"],
-            I2cKind::Chip(Chip::Bme280) => &["VDD", "GND", "SCL", "SDA", "SDO", "CSB", "VDDIO"],
+            I2cKind::Chip(Chip::Bme280 | Chip::Bmp280) => &["VDD", "GND", "SCL", "SDA", "SDO", "CSB", "VDDIO"],
             I2cKind::Chip(Chip::Pca9685) => &[
                 "VDD", "VSS", "SCL", "SDA", "A0", "A1", "A2", "A3", "A4", "A5", "OE", "LED0", "LED1", "LED2", "LED3", "LED4", "LED5", "LED6", "LED7", "LED8",
                 "LED9", "LED10", "LED11", "LED12", "LED13", "LED14", "LED15",
@@ -155,15 +164,17 @@ impl I2cKind {
             I2cKind::Sht31 => SHT_VMIN,
             I2cKind::Eeprom { vmin, .. } => vmin,
             I2cKind::Chip(Chip::Mcp4725) => 2.7,
-            I2cKind::Chip(Chip::Ads1115) => 2.0,
-            I2cKind::Chip(Chip::Mcp23017) => 1.8,
+            I2cKind::Chip(Chip::Ads1115 | Chip::Ads1015) => 2.0,
+            I2cKind::Chip(Chip::Mcp23017 | Chip::Mcp23008) => 1.8,
             I2cKind::Chip(Chip::Ds1307) => 4.5,
             I2cKind::Chip(Chip::Ds3231) => 2.3,
             I2cKind::Chip(Chip::Ina219 | Chip::Lm75) => 3.0,
-            I2cKind::Chip(Chip::Ina226 | Chip::Mcp3421) => 2.7,
+            I2cKind::Chip(Chip::Ina226 | Chip::Mcp3421 | Chip::Mcp9808) => 2.7,
             I2cKind::Chip(Chip::Tmp102) => 1.4,
+            I2cKind::Chip(Chip::Tmp117) => 1.7,
+            I2cKind::Chip(Chip::Veml7700) => 2.5,
             I2cKind::Chip(Chip::Bh1750) => 2.4,
-            I2cKind::Chip(Chip::Bme280) => 1.71,
+            I2cKind::Chip(Chip::Bme280 | Chip::Bmp280) => 1.71,
             I2cKind::Chip(Chip::Pca9685) => 2.3,
         }
     }
@@ -172,8 +183,8 @@ impl I2cKind {
     fn vmax(self) -> f64 {
         match self {
             I2cKind::Chip(Chip::Bh1750) => 4.5,
-            I2cKind::Chip(Chip::Tmp102) => 4.0,
-            I2cKind::Chip(Chip::Bme280) => 4.25,
+            I2cKind::Chip(Chip::Tmp102 | Chip::Veml7700) => 4.0,
+            I2cKind::Chip(Chip::Bme280 | Chip::Bmp280) => 4.25,
             _ => SHT_VMAX,
         }
     }
@@ -227,9 +238,9 @@ impl I2cSensor {
         // a pin that has to be tied high for the part to answer: the port expander's RESET, the light sensor's DVI, the BME280's CSB (I2C and
         // not SPI)
         let tied = match self.kind {
-            I2cKind::Chip(Chip::Mcp23017) => self.high(run, 7),
+            I2cKind::Chip(Chip::Mcp23017 | Chip::Mcp23008) => self.high(run, 7),
             I2cKind::Chip(Chip::Bh1750) => self.high(run, 5),
-            I2cKind::Chip(Chip::Bme280) => self.high(run, 5) && self.high(run, 6),
+            I2cKind::Chip(Chip::Bme280 | Chip::Bmp280) => self.high(run, 5) && self.high(run, 6),
             _ => true,
         };
         self.powered(run) && high(sda) && high(scl) && tied
@@ -240,15 +251,18 @@ impl I2cSensor {
         let gnd = net_volts(run, &self.nets[1]);
         let volts = |k: usize| net_volts(run, &self.nets[k]) - gnd;
         match chip {
-            Chip::Ads1115 => (5..9).map(|k| net_volts(run, &self.nets[k]) - gnd).chain([self.supply(run)]).collect(),
+            Chip::Ads1115 | Chip::Ads1015 => (5..9).map(|k| net_volts(run, &self.nets[k]) - gnd).chain([self.supply(run)]).collect(),
             Chip::Mcp23017 => (8..24).chain([7]).map(|k| f64::from(u8::from(self.high(run, k)))).collect(),
-            Chip::Ds3231 | Chip::Lm75 | Chip::Tmp102 => vec![room_c],
+            // (the second port, which it has not, low; then RESET)
+            Chip::Mcp23008 => (0..17).map(|k| if (8..16).contains(&k) { 0.0 } else { f64::from(u8::from(self.high(run, if k == 16 { 7 } else { 8 + k }))) }).collect(),
+            Chip::Ds3231 | Chip::Lm75 | Chip::Tmp102 | Chip::Tmp117 | Chip::Mcp9808 => vec![room_c],
             Chip::Mcp3421 => vec![volts(4) - volts(5)],
             // the INA219 measures the bus at IN-, the INA226 at a pin of its own
             Chip::Ina219 => vec![volts(6) - volts(7), volts(7)],
             Chip::Ina226 => vec![volts(6) - volts(7), volts(8)],
             Chip::Bh1750 => vec![volts(6) * 1000.0],
-            Chip::Bme280 => vec![room_c, humidity, PRESSURE],
+            Chip::Veml7700 => vec![volts(4) * 1000.0],
+            Chip::Bme280 | Chip::Bmp280 => vec![room_c, humidity, PRESSURE],
             Chip::Mcp4725 | Chip::Ds1307 | Chip::Pca9685 => vec![],
         }
     }
@@ -260,7 +274,7 @@ impl I2cSensor {
         if !self.powered(run) {
             // without its supply its pins let go
             out = [0.0; avr_sim::CHIP_OUT];
-            if chip == Chip::Mcp23017 {
+            if matches!(chip, Chip::Mcp23017 | Chip::Mcp23008) {
                 (out[16], out[17]) = (2.0, 2.0);
             } else if matches!(chip, Chip::Ds1307 | Chip::Ds3231) {
                 out[0] = 1.0;
@@ -281,10 +295,10 @@ impl I2cSensor {
                 run.set_resistance(&name("Rout"), if out[1] == 0.0 { 1.0 } else { 1e9 });
                 run.set_resistance(&name("Rpd"), [1e9, 1e3, 1e5, 5e5][out[1] as usize & 3]);
             }
-            Chip::Ads1115 | Chip::Ina226 | Chip::Lm75 | Chip::Tmp102 => {
+            Chip::Ads1115 | Chip::Ads1015 | Chip::Ina226 | Chip::Lm75 | Chip::Tmp102 | Chip::Tmp117 | Chip::Mcp9808 => {
                 run.set_source(&name("Valert"), Waveform::Dc(out[0]));
             }
-            Chip::Ina219 | Chip::Bh1750 | Chip::Bme280 | Chip::Mcp3421 => {}
+            Chip::Ina219 | Chip::Bh1750 | Chip::Bme280 | Chip::Bmp280 | Chip::Mcp3421 | Chip::Veml7700 => {}
             Chip::Pca9685 => {
                 // another frequency, or the drive turned round, sets them all again
                 let now = run.time();
@@ -296,9 +310,10 @@ impl I2cSensor {
                     run.set_resistance(&name(&format!("Rp{k}")), if out[17] == 1.0 || d < 1.0 { 30.0 } else { PIN_INPUT_OHM });
                 }
             }
-            Chip::Mcp23017 => {
-                for k in (0..18).filter(|k| was.is_none_or(|w| w[*k] != out[*k])) {
-                    let pin = if k < 16 { format!("GP{}{}", if k < 8 { 'A' } else { 'B' }, k % 8) } else { format!("INT{}", if k == 16 { 'A' } else { 'B' }) };
+            Chip::Mcp23017 | Chip::Mcp23008 => {
+                let small = chip == Chip::Mcp23008;
+                for k in (0..18).filter(|k| was.is_none_or(|w| w[*k] != out[*k])).filter(|k| !small || *k < 8 || *k == 16) {
+                    let pin = if small { if k < 8 { format!("GP{k}") } else { "INT".to_string() } } else if k < 16 { format!("GP{}{}", if k < 8 { 'A' } else { 'B' }, k % 8) } else { format!("INT{}", if k == 16 { 'A' } else { 'B' }) };
                     // the port pins: 0 an input, 1 pulled up, 2 low, 3 high; the interrupt pins: 0 low, 1 high, 2 let go
                     let (v, r) = match (k < 16, out[k] as u8) {
                         (true, 0) | (false, 2) => (0.0, PIN_INPUT_OHM),
@@ -349,15 +364,17 @@ impl I2cSensor {
             I2cKind::Eeprom { .. } => 0x50 + self.pins_of_address(run),
             I2cKind::Chip(Chip::Mcp4725) => 0x60 + u8::from(self.high(run, 4)),
             // ADDR on GND, VDD, SDA or SCL
-            I2cKind::Chip(Chip::Ads1115 | Chip::Tmp102) => 0x48 + self.four_ways(run, 4),
-            I2cKind::Chip(Chip::Mcp23017) => 0x20 + self.pins_of_address(run),
+            I2cKind::Chip(Chip::Ads1115 | Chip::Ads1015 | Chip::Tmp102 | Chip::Tmp117) => 0x48 + self.four_ways(run, 4),
+            I2cKind::Chip(Chip::Mcp23017 | Chip::Mcp23008) => 0x20 + self.pins_of_address(run),
             // (the MCP3421's as it is sold most; the address is made into the chip)
             I2cKind::Chip(Chip::Ds1307 | Chip::Ds3231 | Chip::Mcp3421) => 0x68,
             // each of A0 and A1 on GND, VS, SDA or SCL
             I2cKind::Chip(Chip::Ina219 | Chip::Ina226) => 0x40 | self.four_ways(run, 5) << 2 | self.four_ways(run, 4),
             I2cKind::Chip(Chip::Lm75) => 0x48 + self.pins_of_address(run),
+            I2cKind::Chip(Chip::Mcp9808) => 0x18 + self.pins_of_address(run),
+            I2cKind::Chip(Chip::Veml7700) => 0x10,
             I2cKind::Chip(Chip::Bh1750) => if self.high(run, 4) { 0x5C } else { 0x23 },
-            I2cKind::Chip(Chip::Bme280) => 0x76 + u8::from(self.high(run, 4)),
+            I2cKind::Chip(Chip::Bme280 | Chip::Bmp280) => 0x76 + u8::from(self.high(run, 4)),
             I2cKind::Chip(Chip::Pca9685) => 0x40 + (0..6).map(|k| u8::from(self.high(run, 4 + k)) << k).sum::<u8>(),
         }
     }
@@ -1588,11 +1605,101 @@ void loop() {{ delay(100); }}"));
         assert!(lo < 0.4 && hi > 4.6, "{lo} {hi}");
     }
 
+    /// The thermometer with a bar of LEDs: one at 20 deg C, one more for every two degrees, over the two wires of I2C.
+    #[test]
+    fn the_thermo_bar_follows_the_room() {
+        let mut live = with_program(&sample("thermo_bar_mcp9808.schjson"), include_bytes!("../../../avr-sim/tests/firmware/thermo_bar.elf"));
+        assert!(live.error.is_none(), "{:?}", live.error);
+        let shown = |live: &Live| (1..=8).filter(|k| live.current(&format!("D{k}")).unwrap_or(0.0) > 1e-3).count();
+        run_for(&mut live, 0.4);
+        assert_eq!((lines(&live)[0].as_str(), shown(&live)), ("25.00 C 3", 3));
+        live.room_c = 31.3;
+        run_for(&mut live, 0.6);
+        assert_eq!(shown(&live), 6, "{:?}", lines(&live));
+    }
+
+    /// The third batch's parts in one circuit (avr-sim's third_parts.ino): what they measure comes from the circuit, and what they do goes
+    /// back into it. The BMP280 and the VEML7700 on the Nano's 3.3 V.
+    #[test]
+    fn the_third_batch_meets_the_circuit() {
+        let mut e = sample("clock_ds1307.schjson");
+        let def = |n: &str| part_lib::EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<part_lib::PartDef>(t).unwrap()).find(|p| p.name == n).unwrap();
+        let nano = def("ARDUINO_NANO");
+        let of = |d: &part_lib::PartDef, name: &str| d.pins.iter().find(|p| p.name == name).unwrap_or_else(|| panic!("{} {name}", d.name)).number.clone();
+        let own = [("D9", "CSP"), ("D10", "CSA"), ("D11", "MOSI"), ("D12", "MISO"), ("D13", "SCK"), ("3V3", "3V3")];
+        let bus = [("SCL", "SCL"), ("SDA", "SDA")];
+        let parts: [(&str, &[(&str, &str)]); 8] = [
+            ("ADS1015IDGSR", &[("VDD", "5V"), ("GND", "GND"), ("ADDR", "GND"), ("AIN0", "X"), ("AIN1", "GND"), ("AIN2", "GND"), ("AIN3", "GND")]),
+            ("TMP117AIDRVR", &[("V+", "5V"), ("GND", "GND"), ("ADD0", "5V")]),
+            ("MCP9808T-E/MS", &[("VDD", "5V"), ("GND", "GND"), ("A0", "GND"), ("A1", "GND"), ("A2", "GND"), ("ALERT", "HOT")]),
+            ("MCP23008-E/P", &[("VDD", "5V"), ("VSS", "GND"), ("A0", "GND"), ("A1", "GND"), ("A2", "GND"), ("RESET", "5V"), ("GP0", "P0"), ("GP1", "P1"), ("GP4", "5V"), ("GP7", "P7")]),
+            ("BMP280", &[("VDD", "3V3"), ("VDDIO", "3V3"), ("CSB", "3V3"), ("SDO", "GND"), ("GND", "GND")]),
+            ("VEML7700-TR", &[("VDD", "3V3"), ("GND", "GND"), ("LUX", "LUX")]),
+            ("MCP3202-CI/P", &[("VDD/VREF", "5V"), ("VSS", "GND"), ("CS/SHDN", "CSA"), ("CLK", "SCK"), ("DIN", "MOSI"), ("DOUT", "MISO"), ("CH0", "X"), ("CH1", "GND")]),
+            ("MCP4131-103E/P", &[("VDD", "5V"), ("VSS", "GND"), ("CS", "CSP"), ("SCK", "SCK"), ("SDI/SDO", "MOSI"), ("P0A", "5V"), ("P0W", "WIPER"), ("P0B", "GND")]),
+        ];
+        let label = |s: &mut sch_core::Schematic, u: usize, n: &str, net: &str| {
+            let (_, at) = s.components[u].pins().into_iter().find(|(p, _)| p == n).unwrap();
+            s.labels.push(sch_core::Label { pos: at, text: net.into() });
+        };
+        let u1 = e.sch.components.iter().position(|c| c.refdes == "U1").unwrap();
+        for (pin, net) in own {
+            label(&mut e.sch, u1, &of(&nano, pin), net);
+        }
+        for (k, (name, pins)) in parts.iter().enumerate() {
+            let d = def(name);
+            let u = e.sch.add_custom(d.symbol(), &d.default_value(), &d.footprint_name(), (200 + 60 * k as i32, 0), 0);
+            for (pin, net) in pins.iter().chain(if k < 6 { &bus[..] } else { &[] }) {
+                label(&mut e.sch, u, &of(&d, pin), net);
+            }
+        }
+        for (k, (kind, value, a, b)) in [(sch_core::Kind::VSource, "1.25", "X", "GND"), (sch_core::Kind::VSource, "1", "LUX", "GND"), (sch_core::Kind::Resistor, "10k", "5V", "HOT")].into_iter().enumerate() {
+            let u = e.sch.add(kind, (200 + 60 * k as i32, 100), 0);
+            e.sch.components[u].value = value.into();
+            let pins: Vec<String> = e.sch.components[u].pins().into_iter().map(|p| p.0).collect();
+            label(&mut e.sch, u, &pins[0], a);
+            label(&mut e.sch, u, &pins[1], b);
+        }
+        let mut live = with_program(&e, include_bytes!("../../../avr-sim/tests/firmware/third_parts.elf"));
+        assert!(live.error.is_none(), "{:?}", live.error);
+        let on: Vec<u8> = live.sensors.iter().flat_map(|s| s.on.iter().map(|o| o.1)).collect();
+        assert_eq!(on, [0x68, 0x48, 0x49, 0x18, 0x20, 0x76, 0x10]);
+        // the wiper: the middle, then where each command put it
+        let mut wiper: Vec<i32> = vec![];
+        for _ in 0..80 {
+            live.advance(0.02);
+            let tap = (live.voltage("WIPER").unwrap() / 5.0 * 128.0).round() as i32;
+            if wiper.last() != Some(&tap) {
+                wiper.push(tap);
+            }
+        }
+        for tap in [32, 33, 31, 128, 0] {
+            assert!(wiper.contains(&tap), "{tap}: {wiper:?}");
+        }
+        let l = lines(&live);
+        for want in ["ads 0 1 625 0", "nine 84 1024 49552 3", "port 21 5 240 128", "light 0 14880 465 50305", "bmp 88 2500 10132 0", "end"] {
+            assert!(l.iter().any(|x| x == want), "{want}: {l:?}");
+        }
+        assert!(l[0].starts_with("adc2 10") && l[0].ends_with(" 0"), "{l:?}");
+        let v = |n: &str| live.voltage(n).unwrap();
+        assert!(v("P0") > 4.9 && v("P1") < 0.1 && v("P7") > 4.9 && v("HOT") < 0.1, "{} {} {} {}", v("P0"), v("P1"), v("P7"), v("HOT"));
+    }
+
     /// The parts are found by their models' names, and have the pins that are asked for.
     #[test]
     fn the_new_parts_have_the_pins_asked_for() {
         use avr_sim::Chip;
-        for (kind, name) in [(Chip::Tmp102, "TMP102AIDRLR"), (Chip::Mcp3421, "MCP3421A0T-E/CH")] {
+        let i2c = [
+            (Chip::Tmp102, "TMP102AIDRLR"),
+            (Chip::Mcp3421, "MCP3421A0T-E/CH"),
+            (Chip::Ads1015, "ADS1015IDGSR"),
+            (Chip::Tmp117, "TMP117AIDRVR"),
+            (Chip::Mcp9808, "MCP9808T-E/MS"),
+            (Chip::Mcp23008, "MCP23008-E/P"),
+            (Chip::Bmp280, "BMP280"),
+            (Chip::Veml7700, "VEML7700-TR"),
+        ];
+        for (kind, name) in i2c {
             let p = part_lib::EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<part_lib::PartDef>(t).unwrap()).find(|p| p.name == name).unwrap();
             assert_eq!(I2cKind::of(&p.sim.as_ref().unwrap().name), Some(I2cKind::Chip(kind)));
             // every pin asked for is there
@@ -1600,7 +1707,7 @@ void loop() {{ delay(100); }}"));
                 assert!(p.pins.iter().any(|q| q.name == *pin), "{name} {pin}");
             }
         }
-        for name in ["MCP3204-CI/P", "MCP3208-CI/P", "MCP4921-E/P", "MCP4922-E/P"] {
+        for name in ["MCP3204-CI/P", "MCP3208-CI/P", "MCP4921-E/P", "MCP4922-E/P", "MCP3202-CI/P", "MCP4131-103E/P"] {
             let p = part_lib::EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<part_lib::PartDef>(t).unwrap()).find(|p| p.name == name).unwrap();
             let kind = super::super::pin_parts::kind_of(&p.sim.as_ref().unwrap().name).unwrap();
             let missing: Vec<_> = super::super::pin_parts::pins(kind).iter().filter(|pin| !p.pins.iter().any(|q| q.name == **pin)).collect();

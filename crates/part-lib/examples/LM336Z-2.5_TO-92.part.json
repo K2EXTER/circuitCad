@@ -1,0 +1,94 @@
+{
+  "name": "LM336Z-2.5",
+  "category": "電圧基準",
+  "description": "2.5 V の電圧基準 (TO-92、ピン1=ADJ 2=+ 3=−)。ツェナーと同じ使い方で、電源から抵抗で 0.4〜10 mA を流すと両端が 2.49 V になる。ツェナーよりずっと正確で、温度でもほとんど変わらない。ADJ に可変抵抗をつなぐと電圧を合わせられる (使わないときは開放)。ADC の基準や、電圧の比べに。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm336-2.5-n.pdf",
+  "prefix": "U",
+  "footprint_name": "TO-92_inline",
+  "pins": [
+    {
+      "number": "2",
+      "name": "+",
+      "side": "top",
+      "kind": "passive"
+    },
+    {
+      "number": "1",
+      "name": "ADJ",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "-",
+      "side": "bottom",
+      "kind": "passive"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.54,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "2",
+        "x": 0,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "3",
+        "x": 2.54,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      }
+    ]
+  },
+  "ratings": {
+    "i_max": 0.015,
+    "rows": [
+      {
+        "name": "電圧",
+        "value": "2.490 V (代表)、2.390〜2.590 V",
+        "condition": "1 mA"
+      },
+      {
+        "name": "流す電流",
+        "value": "0.4〜10 mA"
+      },
+      {
+        "name": "温度による変化",
+        "value": "1.8 mV (代表、0〜70 ℃)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "LM336Z-2_5",
+    "text": ".subckt LM336Z-2_5 adj k a\n* LM336-2.5: 2.49 V at 1 mA, 2.6 mV more over 0.4 to 10 mA (SNVS749F, 25 C typical); ADJ left open\nVtol tl a DC 0\n* spread Vtol -0.1 0.1 vref (data sheet: 2.390 to 2.590 V)\nBk k a I=max((V(k,a)-V(tl,a)-2.48968)/0.27,0)+0.0002*min(max(V(k,a),0)/2.49,1)\nDr a k DR\n.model DR D(IS=1e-12 N=1)\nRadj adj a 100Meg\n.ends LM336Z-2_5",
+    "pins": [
+      "1",
+      "2",
+      "3"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 基準の電圧 2.49 V (1 mA)、傾きの抵抗 0.27 Ω。",
+      "部品ごとの違いは、ばらつき・最悪ケースの解析でだけ入ります。温度による変化・雑音・長い時間での変化は入っていません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LM336-2.5-N データシート (SNVS749F、2013-04)"
+    }
+  }
+}

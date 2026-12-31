@@ -175,6 +175,8 @@ mod tests_logic_more;
 #[cfg(test)]
 mod tests_bench_ics;
 #[cfg(test)]
+mod tests_bench_more;
+#[cfg(test)]
 mod tests_classic_ics;
 #[cfg(test)]
 mod tests_converters;

@@ -1,6 +1,6 @@
 // The parts wired to the chip's own pins and talked to by their levels and their timing, cycle by cycle (the circuit beside it is only looked
-// at each millisecond): on SPI, moved by the SPI unit or by the program itself (shiftOut), the ADCs MCP3008, MCP3204 and MCP3208, the DACs
-// MCP4921 and MCP4922, the display driver MAX7219, the EEPROM 25LC256 and the RAM 23LC1024; on one wire the thermometer DS18B20, the DHT22 and the chain of WS2812B; the distance meter HC-SR04 and
+// at each millisecond): on SPI, moved by the SPI unit or by the program itself (shiftOut), the ADCs MCP3008, MCP3202, MCP3204 and MCP3208, the
+// potentiometer MCP4131, the DACs MCP4921 and MCP4922, the display driver MAX7219, the EEPROM 25LC256 and the RAM 23LC1024; on one wire the thermometer DS18B20, the DHT22 and the chain of WS2812B; the distance meter HC-SR04 and
 // the load cell's ADC HX711.
 #ifndef CCAVR_PIN_PARTS_H
 #define CCAVR_PIN_PARTS_H
@@ -10,7 +10,8 @@
 #include "sim_irq.h"
 
 // (the numbers are `PinPart`'s in src/lib.rs, as is what each takes and gives)
-enum { PART_MCP3008, PART_MAX7219, PART_25LC256, PART_23LC1024, PART_DS18B20, PART_DHT22, PART_WS2812B, PART_HCSR04, PART_HX711, PART_MCP3208, PART_MCP3204, PART_MCP4922 };
+enum { PART_MCP3008, PART_MAX7219, PART_25LC256, PART_23LC1024, PART_DS18B20, PART_DHT22, PART_WS2812B, PART_HCSR04, PART_HX711, PART_MCP3208, PART_MCP3204, PART_MCP4922, PART_MCP3202,
+	PART_MCP4131 };
 
 #define PART_WIRES 4
 #define PART_IN 9

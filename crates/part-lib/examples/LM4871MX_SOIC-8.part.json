@@ -1,0 +1,153 @@
+{
+  "name": "LM4871MX",
+  "category": "オーディオアンプ",
+  "description": "5 V で 8 Ω に 1.2 W を出すスピーカーのアンプ (SOIC-8)。出力 2 本 (VO1・VO2) が逆向きに振れるつなぎ方 (BTL) なので、同じ 5 V でも LM386 の 4 倍の力が出て、出力の大きいコンデンサも要らない。スピーカーは VO1 と VO2 の間につなぐ (どちらも GND へつないではいけない)。倍率 = 2 × RF ÷ RI: RI を通して −IN へ、RF を VO1 と −IN の間に、+IN と BYPASS をつないで 1 µF で GND へ。SHUTDOWN は High で止まる (使わないときは GND へ)。電源は 2.0〜5.5 V。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm4871.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-8_P1.27",
+  "height": 1.75,
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "pins": [
+    {
+      "number": "4",
+      "name": "-IN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "+IN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "BYPASS",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "1",
+      "name": "SHUTDOWN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "VO1",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "VO2",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "7",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "i_max": 0.8,
+    "theta_ja": 140,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2.0〜5.5 V (最大定格 6 V)"
+      },
+      {
+        "name": "出力",
+        "value": "1.2 W (代表)",
+        "condition": "5 V、8 Ω、ひずみ 1 %"
+      },
+      {
+        "name": "電源の電流",
+        "value": "6.5 mA (代表、無音)・0.6 µA (停止)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CS",
+      "kind": "C",
+      "value": "1u",
+      "pin": "6",
+      "to": "GND",
+      "note": "電源のコンデンサ。すぐそばに"
+    },
+    {
+      "name": "CB",
+      "kind": "C",
+      "value": "1u",
+      "pin": "2",
+      "to": "GND",
+      "note": "半分の電圧の雑音止め"
+    },
+    {
+      "name": "RF",
+      "kind": "R",
+      "value": "20k",
+      "pin": "5",
+      "to": "4",
+      "note": "倍率 (2 × RF ÷ RI)"
+    },
+    {
+      "name": "RI",
+      "kind": "R",
+      "value": "20k",
+      "pin": "4",
+      "to": "net:AIN",
+      "note": "倍率"
+    },
+    {
+      "name": "CI",
+      "kind": "C",
+      "value": "390n",
+      "pin": "net:AIN",
+      "to": "net:AUDIO",
+      "note": "直流を切る"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "LM4871",
+    "text": ".subckt LM4871 sd byp inp inn o1 vdd gnd o2\n* LM4871 from the data sheet's typical values (SNAS002F, 5 V, 25 C): an amplifier and its inverter, 0.56 ohm to either rail (1.2 W into 8 ohm at 1 %)\nBon on gnd V=step(V(vdd,gnd)-1.8,0.1)*(1-step(V(sd,gnd)-0.5*V(vdd,gnd),0.1))\nRon on gnd 1Meg\n* the middle of the supply\nRb1 vdd bm 50k\nRb2 bm gnd 50k\nRb3 bm byp 25k\nRsd sd gnd 100Meg\n* the first amplifier: 2 MHz, 90 dB\nBg1 gnd a1 I=limit(1.2566m*(V(inp)-V(inn)),-0.2m,0.2m)*V(on,gnd)\nRa1 a1 gnd 25.2Meg\nCa1 a1 gnd 100p\nBc1 a1 gnd I=0.01*(max(V(a1,gnd)-V(vdd,gnd),0)+min(V(a1,gnd),0))+(1-V(on,gnd))*(V(a1,gnd)-V(bm,gnd))*1m\n* the second turns the first one over about the bypass voltage\nBo2 x2 gnd V=limit(2*V(byp,gnd)-V(o1,gnd),0,V(vdd,gnd))\nBs1 y1 gnd V=limit(V(a1,gnd),0,V(vdd,gnd))\nBi1 y1 o1 I=limit(V(y1,o1)*(V(on,gnd)/0.56+1e-5),-1.5,1.5)\nBi2 x2 o2 I=limit(V(x2,o2)*(V(on,gnd)/0.56+1e-5),-1.5,1.5)\nRin1 inp gnd 1e10\nRin2 inn gnd 1e10\n* what the outputs give comes from the supply; 6.5 mA beside it, 0.6 uA shut down\nBq vdd gnd I=6e-07+0.0065*V(on,gnd)+max(limit(V(y1,o1)*(V(on,gnd)/0.56),-1.5,1.5),0)+max(limit(V(x2,o2)*(V(on,gnd)/0.56),-1.5,1.5),0)\n.ends LM4871",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 2 つの出力が、半分の電圧を中心に逆向きに振れます。8 Ω に 1.2 W ほどで頭打ちになります。",
+      "帯域 (2 MHz)・利得 (90 dB)・電流の限界 (1.5 A)・半分の電圧を作る抵抗 (50 kΩ) は、表に無いので置いた目安です。",
+      "扱わないもの: ひずみ、雑音、熱での停止、電源を入れたときの音。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LM4871 データシート (SNAS002F、2013-05)"
+    }
+  }
+}

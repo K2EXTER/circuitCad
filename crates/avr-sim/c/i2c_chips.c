@@ -1,5 +1,6 @@
 // The register parts on the I2C bus: see i2c_chips.h. From the data sheets: Microchip MCP4725 (DS22039D, sections 5 and 6), TI ADS1115
-// (SBAS444E, section 8.1), Microchip MCP23017 (DS20001952C, section 3), Maxim DS1307 (the edition of 100101) and DS3231 (19-5170 Rev 8).
+// (SBAS444E, section 8.1), Microchip MCP23017 (DS20001952C, section 3), Maxim DS1307 (the edition of 100101) and DS3231 (19-5170 Rev 8),
+// TI ADS1015 (SBAS473F, section 8.1), Microchip MCP23008 (DS21919E, section 1.6).
 #include <string.h>
 #include "i2c_chips.h"
 
@@ -47,8 +48,8 @@ static uint8_t dac_read(chip_t * c, int k) {
 	}
 }
 
-// ---- ADS1115
-static const double SPS[8] = { 8, 16, 32, 64, 128, 250, 475, 860 };
+// ---- ADS1115, and the ADS1015: twelve bits at the top of the same sixteen, and quicker
+static const double SPS[2][8] = { { 8, 16, 32, 64, 128, 250, 475, 860 }, { 128, 250, 490, 920, 1600, 2400, 3300, 3300 } };
 static const double FSR[8] = { 6.144, 4.096, 2.048, 1.024, 0.512, 0.256, 0.256, 0.256 };
 
 static void adc_convert(chip_t * c) {
@@ -59,7 +60,9 @@ static void adc_convert(chip_t * c) {
 	// (the inputs' protection diodes: from 0.3 V below ground to 0.3 V above the supply)
 	for (int i = 0; i < 4; i++) v[i] = c->in[i] < -0.3 ? -0.3 : c->in[i] > c->in[4] + 0.3 ? c->in[4] + 0.3 : c->in[i];
 	double x = (v[P[mux]] - (N[mux] < 0 ? 0 : v[N[mux]])) / FSR[(cfg >> 9) & 7] * 32768.0;
-	x = x < -32768 ? -32768 : x > 32767 ? 32767 : x;
+	if (c->kind == CHIP_ADS1015) x = (x < 0 ? -(double)(long)(-x / 16 + 0.5) : (double)(long)(x / 16 + 0.5)) * 16;
+	double top = c->kind == CHIP_ADS1015 ? 32752 : 32767;
+	x = x < -32768 ? -32768 : x > top ? top : x;
 	int16_t r = (int16_t)(x < 0 ? x - 0.5 : x + 0.5);
 	c->w[0] = (uint16_t)r;
 	// the comparator (COMP_QUE = 11: off)
@@ -77,7 +80,7 @@ static void adc_run(chips_t * b, chip_t * c) {
 	if (!c->busy || b->avr->cycle < c->t) return;
 	adc_convert(c);
 	if (c->w[1] & 0x0100) { c->busy = 0; return; }
-	uint64_t per = secs(b, 1.0 / SPS[(c->w[1] >> 5) & 7]);
+	uint64_t per = secs(b, 1.0 / SPS[c->kind == CHIP_ADS1015][(c->w[1] >> 5) & 7]);
 	while (c->t <= b->avr->cycle) c->t += per;
 }
 
@@ -93,7 +96,7 @@ static void adc_write(chips_t * b, chip_t * c, uint8_t d) {
 	if ((single && (v & 0x8000) && !c->busy) || !single) {
 		c->busy = 1;
 		if ((c->w[3] & 0x8000) && !(c->w[2] & 0x8000)) c->alert = 0;
-		c->t = b->avr->cycle + secs(b, 25e-6 + 1.0 / SPS[(v >> 5) & 7]);
+		c->t = b->avr->cycle + secs(b, 25e-6 + 1.0 / SPS[c->kind == CHIP_ADS1015][(v >> 5) & 7]);
 	}
 }
 
@@ -104,7 +107,7 @@ static uint8_t adc_read(chip_t * c, int k) {
 	return k % 2 ? (uint8_t)v : (uint8_t)(v >> 8);
 }
 
-// ---- MCP23017: the registers in the order of BANK = 0 (port A even, port B odd)
+// ---- MCP23017: the registers in the order of BANK = 0 (port A even, port B odd); the MCP23008 has port A only, its eleven registers at 0 to 10
 enum { IODIR = 0, IPOL = 2, GPINTEN = 4, DEFVAL = 6, INTCON = 8, IOCON = 10, GPPU = 12, INTF = 14, INTCAP = 16, GPIO = 18, OLAT = 20 };
 
 static uint8_t port_pins(chip_t * c, int p) {
@@ -142,11 +145,16 @@ static void port_run(chip_t * c) {
 
 // the register at an address, for either order (IOCON.BANK); -1: none there
 static int port_reg(chip_t * c, uint8_t a) {
+	if (c->kind == CHIP_MCP23008) return a <= 0x0a ? 2 * a : -1;
 	if (!(c->reg[IOCON] & 0x80)) return a <= 0x15 ? a : -1;
 	return (a & 0x0f) <= 0x0a && a <= 0x1a ? (a & 0x0f) * 2 + (a >> 4) : -1;
 }
 
 static void port_next(chip_t * c) {
+	if (c->kind == CHIP_MCP23008) {
+		if (!(c->reg[IOCON] & 0x20)) c->ptr = c->ptr >= 0x0a ? 0 : c->ptr + 1;
+		return;
+	}
 	if (c->reg[IOCON] & 0x20) {
 		// byte mode: the pointer stays, or goes back and forth between the two ports' registers with BANK = 0
 		if (!(c->reg[IOCON] & 0x80)) c->ptr ^= 1;
@@ -165,7 +173,7 @@ static void port_write(chip_t * c, uint8_t d) {
 	int kind = r & ~1, p = r & 1;
 	switch (kind) {
 	case INTF: case INTCAP: return; // read only
-	case IOCON: c->reg[IOCON] = c->reg[IOCON + 1] = d & 0xfe; return;
+	case IOCON: c->reg[IOCON] = c->reg[IOCON + 1] = d & (c->kind == CHIP_MCP23008 ? 0x3e : 0xfe); return;
 	case GPIO: c->reg[OLAT + p] = d; break;
 	case GPPU:
 		// a pull-up just switched on lifts its pin at once: high until the circuit is next looked at (within a millisecond)
@@ -282,8 +290,8 @@ static uint8_t rtc_read(chip_t * c) {
 static void run(chips_t * b, chip_t * c) {
 	switch (c->kind) {
 	case CHIP_MCP4725: if (c->busy && b->avr->cycle >= c->t) c->busy = 0; break;
-	case CHIP_ADS1115: adc_run(b, c); break;
-	case CHIP_MCP23017: port_run(c); break;
+	case CHIP_ADS1115: case CHIP_ADS1015: adc_run(b, c); break;
+	case CHIP_MCP23017: case CHIP_MCP23008: port_run(c); break;
 	case CHIP_DS1307: case CHIP_DS3231: rtc_run(b, c); break;
 	default: sensors_run(b, c); break;
 	}
@@ -293,11 +301,11 @@ static void power_on(chips_t * b, chip_t * c) {
 	c->got = 0;
 	switch (c->kind) {
 	case CHIP_MCP4725: dac_reset(c); break;
-	case CHIP_ADS1115:
+	case CHIP_ADS1115: case CHIP_ADS1015:
 		c->w[0] = 0; c->w[1] = 0x8583; c->w[2] = 0x8000; c->w[3] = 0x7fff;
 		c->busy = c->hits = c->alert = 0;
 		break;
-	case CHIP_MCP23017: port_reset(c); break;
+	case CHIP_MCP23017: case CHIP_MCP23008: port_reset(c); break;
 	case CHIP_DS1307: case CHIP_DS3231: c->t = b->avr->cycle + b->avr->frequency; break; // (the battery keeps the registers)
 	default: sensors_reset(b, c); break;
 	}
@@ -339,14 +347,14 @@ void chips_out(chips_t * b, chip_t * c, double * out) {
 	uint8_t * m = c->mem;
 	switch (c->kind) {
 	case CHIP_MCP4725: out[0] = c->dac / 4096.0; out[1] = c->pd; break;
-	case CHIP_ADS1115: {
+	case CHIP_ADS1115: case CHIP_ADS1015: {
 		int off = (c->w[1] & 3) == 3, ready = (c->w[3] & 0x8000) && !(c->w[2] & 0x8000);
 		// active low (COMP_POL = 0): pulled down while asserted; active high: let go while asserted. As "ready" it is always active low
 		out[0] = !off && ((c->w[1] & 8) && !ready ? !c->alert : c->alert);
 		break;
 	}
-	case CHIP_MCP23017:
-		for (int i = 0; i < 16; i++) {
+	case CHIP_MCP23017: case CHIP_MCP23008:
+		for (int i = 0; i < (c->kind == CHIP_MCP23008 ? 8 : 16); i++) {
 			int p = i >> 3, bit = 1 << (i & 7);
 			out[i] = (c->reg[IODIR + p] & bit) ? ((c->reg[GPPU + p] & bit) ? 1 : 0) : ((c->reg[OLAT + p] & bit) ? 3 : 2);
 		}
@@ -406,8 +414,8 @@ int chips_twi(chips_t * b, avr_twi_msg_irq_t m) {
 		run(b, c);
 		switch (c->kind) {
 		case CHIP_MCP4725: dac_write(b, c, d); break;
-		case CHIP_ADS1115: adc_write(b, c, d); break;
-		case CHIP_MCP23017: port_write(c, d); break;
+		case CHIP_ADS1115: case CHIP_ADS1015: adc_write(b, c, d); break;
+		case CHIP_MCP23017: case CHIP_MCP23008: port_write(c, d); break;
 		case CHIP_DS1307: case CHIP_DS3231: rtc_write(b, c, d); break;
 		default: sensors_write(b, c, d); break;
 		}
@@ -417,8 +425,8 @@ int chips_twi(chips_t * b, avr_twi_msg_irq_t m) {
 		uint8_t v;
 		switch (c->kind) {
 		case CHIP_MCP4725: v = dac_read(c, c->got); break;
-		case CHIP_ADS1115: v = adc_read(c, c->got); break;
-		case CHIP_MCP23017: v = port_reads(c); break;
+		case CHIP_ADS1115: case CHIP_ADS1015: v = adc_read(c, c->got); break;
+		case CHIP_MCP23017: case CHIP_MCP23008: v = port_reads(c); break;
 		case CHIP_DS1307: case CHIP_DS3231: v = rtc_read(c); break;
 		default: v = sensors_read(c); break;
 		}

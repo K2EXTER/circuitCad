@@ -1,0 +1,79 @@
+{
+  "kind": "hbridge",
+  "part": "DRV8871DDAR_SOIC-8EP",
+  "name": "DRV8871DDAR",
+  "read": "2026-12-31",
+  "source": "TI DRV8871 データシート (SLVSCY9B、2016-07) の 6.5 節の typ と表 1",
+  "url": "https://www.ti.com/lit/ds/symlink/drv8871.pdf",
+  "cite": "TI DRV8871 データシート (SLVSCY9B)",
+  "description": "DC モーター 1 個のドライバ 3.6 A・6.5〜45 V (SOIC-8、裏に放熱パッド)。マイコンの 2 本の信号 (IN1・IN2) で、正転・逆転・ブレーキ・空転。L298N よりずっと電圧の落ちが小さく (MOSFET なので 1 A で 0.6 V)、放熱器も要らない。片方を PWM にすると速さが変わる。ILIM と GND の間の抵抗で、流れる電流の頭打ちを決める (64 kV ÷ 抵抗。モデルには入っていない)。裏の放熱パッドは GND へ。データシート (TI) の表と真理値表から作った動作モデル",
+  "pins": [
+    "gnd",
+    "in2",
+    "in1",
+    "ilim",
+    "vm",
+    "out1",
+    "gnd",
+    "out2",
+    "gnd"
+  ],
+  "vm": "vm",
+  "gnd": "gnd",
+  "iq": 0.003,
+  "i_off": 1e-06,
+  "uvlo": [
+    6.3,
+    6.1
+  ],
+  "threshold": 1.0,
+  "pulldown": 100000.0,
+  "bridges": [
+    {
+      "name": "a",
+      "out1": "out1",
+      "out2": "out2",
+      "inputs": {
+        "in1": "in1",
+        "in2": "in2"
+      }
+    }
+  ],
+  "logic": [
+    {
+      "when": {
+        "in1": 1,
+        "in2": 0
+      },
+      "out": "HL"
+    },
+    {
+      "when": {
+        "in1": 0,
+        "in2": 1
+      },
+      "out": "LH"
+    },
+    {
+      "when": {
+        "in1": 1,
+        "in2": 1
+      },
+      "out": "LL"
+    }
+  ],
+  "switches": {
+    "type": "mos",
+    "rds_hs": 0.307,
+    "rds_ls": 0.258,
+    "body": [
+      1.0,
+      0.8
+    ]
+  },
+  "remarks": [
+    "6.5: the typ (3 mA, 307 and 258 mohm at 1 A and 24 V, the body diodes 0.8 V at 1 A, 100 kohm pull-downs, UVLO 6.1 and 6.3 V)",
+    "the input threshold 1.0 V: between VIL 0.5 V max and VIH 1.5 V min",
+    "the current regulation (64 kV over RILIM) and the overcurrent trip (4.5 A) are not in the model; the sleep after 1 ms of both inputs low neither"
+  ]
+}

@@ -20,6 +20,8 @@ pub fn kind_of(model: &str) -> Option<PinPart> {
         "PIN_HX711" => PinPart::Hx711,
         "PIN_MCP3208" => PinPart::Mcp3208,
         "PIN_MCP3204" => PinPart::Mcp3204,
+        "PIN_MCP3202" => PinPart::Mcp3202,
+        "PIN_MCP4131" => PinPart::Mcp4131,
         "PIN_MCP4921" | "PIN_MCP4922" => PinPart::Mcp4922,
         _ => return None,
     })
@@ -28,8 +30,8 @@ pub fn kind_of(model: &str) -> Option<PinPart> {
 /// How many of `pins` after the supply and the ground are wires to the chip.
 fn wires(kind: PinPart) -> usize {
     match kind {
-        PinPart::Mcp3008 | PinPart::Mcp3208 | PinPart::Mcp3204 | PinPart::Mcp4922 | PinPart::Eeprom25lc256 | PinPart::Sram23lc1024 => 4,
-        PinPart::Max7219 => 3,
+        PinPart::Mcp3008 | PinPart::Mcp3208 | PinPart::Mcp3204 | PinPart::Mcp3202 | PinPart::Mcp4922 | PinPart::Eeprom25lc256 | PinPart::Sram23lc1024 => 4,
+        PinPart::Max7219 | PinPart::Mcp4131 => 3,
         PinPart::Ds18b20 | PinPart::Dht22 | PinPart::Ws2812b => 1,
         PinPart::HcSr04 | PinPart::Hx711 => 2,
     }
@@ -51,6 +53,8 @@ pub fn pins(kind: PinPart) -> &'static [&'static str] {
         PinPart::Ws2812b => &["VDD", "VSS", "DIN", "DOUT"],
         PinPart::HcSr04 => &["VCC", "GND", "TRIG", "ECHO", "DIST"],
         PinPart::Hx711 => &["DVDD", "AGND", "PD_SCK", "DOUT", "INA+", "INA-", "INB+", "INB-", "AVDD", "RATE"],
+        PinPart::Mcp3202 => &["VDD/VREF", "VSS", "CS/SHDN", "CLK", "DIN", "DOUT", "CH0", "CH1"],
+        PinPart::Mcp4131 => &["VDD", "VSS", "CS", "SCK", "SDI/SDO"],
         PinPart::Mcp4922 => &["VDD", "AVSS", "CS", "SCK", "SDI", "LDAC", "VREFA", "VREFB", "SHDN"],
     }
 }
@@ -58,7 +62,7 @@ pub fn pins(kind: PinPart) -> &'static [&'static str] {
 /// The lowest supply each runs on (V; the data sheets').
 fn vmin(kind: PinPart) -> f64 {
     match kind {
-        PinPart::Mcp3008 | PinPart::Mcp3208 | PinPart::Mcp3204 | PinPart::Mcp4922 => 2.7,
+        PinPart::Mcp3008 | PinPart::Mcp3208 | PinPart::Mcp3204 | PinPart::Mcp3202 | PinPart::Mcp4131 | PinPart::Mcp4922 => 2.7,
         PinPart::Max7219 => 4.0,
         PinPart::Eeprom25lc256 | PinPart::Sram23lc1024 => 2.5,
         PinPart::Ds18b20 => 3.0,
@@ -152,6 +156,7 @@ impl PinSensor {
         let v = |k| self.volts(run, k);
         match self.kind {
             PinPart::Mcp3008 | PinPart::Mcp3208 | PinPart::Mcp3204 => (6..15).map(v).collect(),
+            PinPart::Mcp3202 => vec![v(6), v(7), v(0)],
             // (the MCP4921 has no SHDN pin)
             PinPart::Mcp4922 => vec![v(6), v(7), f64::from(u8::from(v(5) > 0.5 * v(0))), f64::from(u8::from(self.nets[8].is_none() || v(8) > 0.5 * v(0)))],
             PinPart::Ds18b20 => vec![room_c, f64::from(u8::from(v(0) > vmin(self.kind)))],
@@ -206,6 +211,14 @@ impl PinSensor {
             }
             PinPart::HcSr04 => {
                 run.set_source(&name("Vecho".into()), Waveform::Dc(out[0]));
+            }
+            PinPart::Mcp4131 => {
+                // the tap; which of the ends and the wiper are connected (shut down: the A end off, the wiper at the B end)
+                let (on, tap) = (out[1] as u32, if self.did.is_some_and(|d| d[1] as u32 & 8 == 0) { 0.0 } else { out[0] });
+                run.set_source(&name("Vn".into()), Waveform::Dc(tap));
+                for (s, c) in [("Vb", on & 1 != 0), ("Vw", on & 2 != 0), ("Va", on & 4 != 0 && on & 8 != 0)] {
+                    run.set_source(&name(s.into()), Waveform::Dc(f64::from(u8::from(c))));
+                }
             }
             PinPart::Mcp4922 => {
                 for (k, s) in ["a", "b"].into_iter().enumerate().filter(|(k, _)| was.is_none_or(|w| w[2 * k..2 * k + 2] != out[2 * k..2 * k + 2])) {

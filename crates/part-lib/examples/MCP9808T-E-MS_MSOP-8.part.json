@@ -1,0 +1,152 @@
+{
+  "name": "MCP9808T-E/MS",
+  "category": "センサ",
+  "description": "I²C でつなぐ正確な温度センサー (MSOP-8)。-20〜100 ℃ で ±0.5 ℃ 以内 (代表 ±0.25 ℃)、0.0625 ℃ 刻み。電源は 2.7〜5.5 V なので、5 V の Arduino にもそのままつながる。A0〜A2 で 0x18〜0x1F の 8 つのアドレスを選べて、同じバスに 8 個まで置ける。決めた温度を外れると Alert が Low になる。よく売られているモジュールの中身。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/25095A.pdf",
+  "prefix": "U",
+  "footprint_name": "MSOP-8_P0.65",
+  "height": 1.1,
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 0.65,
+    "row_spacing": 4.4,
+    "pad_len": 1.4,
+    "pad_width": 0.45
+  },
+  "pins": [
+    {
+      "number": "2",
+      "name": "SCL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "1",
+      "name": "SDA",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "7",
+      "name": "A0",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "6",
+      "name": "A1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "A2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "ALERT",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "8",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "8",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "2",
+      "to": "8",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "1",
+      "to": "8",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RAL",
+      "kind": "R",
+      "value": "10k",
+      "pin": "3",
+      "to": "8",
+      "note": "Alert の引き上げ (使うとき)"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "theta_ja": 211,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "2.7〜5.5 V"
+      },
+      {
+        "name": "誤差",
+        "value": "±0.25 ℃ (代表)、±0.5 ℃ (最大)",
+        "condition": "-20〜100 ℃"
+      },
+      {
+        "name": "測る時間",
+        "value": "250 ms (0.0625 ℃ 刻み)・30 ms (0.5 ℃ 刻み)"
+      },
+      {
+        "name": "電源電流",
+        "value": "200 µA (代表)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "I2C_MCP9808",
+    "text": ".subckt I2C_MCP9808 sda scl alert gnd a2 a1 a0 vdd\n* its side of the bus is the real chip's (avr-sim's c/i2c_sensors.c), which moves the sources and resistances here\nBq vdd gnd I=200u*tanh(max(V(vdd,gnd),0)/1)\n* Alert: an open drain, on while Valert is 1\nValert al gnd DC 0\nBal alert gnd I=V(alert,gnd)*(limit(V(al,gnd),0,1)/60+1e-9)\nRa0 a0 gnd 100Meg\nRa1 a1 gnd 100Meg\nRa2 a2 gnd 100Meg\nRsda sda gnd 100Meg\nRscl scl gnd 100Meg\n.ends I2C_MCP9808",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+      "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+      "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。",
+      "温度は、試作のタブの「周りの温度」を読みます。マイコンが無いとき (ふつうの過渡解析と DC) は、Alert は動きません。",
+      "4 つの細かさと測る時間、上・下・危険の 3 つの温度と戻りの幅、比較と割り込みの 2 つの動き方、設定のロックも動きます。",
+      "扱わないもの: 測定の誤差、自分の発熱。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Microchip MCP9808 データシート (DS25095A、2011)"
+    }
+  }
+}

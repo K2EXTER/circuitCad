@@ -1,0 +1,217 @@
+{
+  "name": "BMP280",
+  "category": "センサ",
+  "description": "I²C (SPI でも) でつなぐ気圧と温度のセンサー (LGA-8、2.0 × 2.5 mm)。気圧から高さの変化 (1 m で約 0.12 hPa) を測るときや、天気の変わり目を見るのに。BME280 から湿度を除いたもので、安いモジュール (GY-BMP280) の中身。電源は 1.71〜3.6 V で、5 V につなぐと壊れる。I²C で使うときは CSB を VDDIO へ、アドレスは SDO が GND で 0x76、VDDIO で 0x77。足は上から見て時計回り (ふつうの IC と逆)。データシートの足の名前は SDA が SDI、SCL が SCK。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmp280-ds001.pdf",
+  "prefix": "U",
+  "footprint_name": "LGA-8_BMP280",
+  "height": 1.0,
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": 0.775,
+        "y": 0.975,
+        "shape": "rect",
+        "w": 0.5,
+        "h": 0.35
+      },
+      {
+        "pin": "2",
+        "x": 0.775,
+        "y": 0.325,
+        "shape": "rect",
+        "w": 0.5,
+        "h": 0.35
+      },
+      {
+        "pin": "3",
+        "x": 0.775,
+        "y": -0.325,
+        "shape": "rect",
+        "w": 0.5,
+        "h": 0.35
+      },
+      {
+        "pin": "4",
+        "x": 0.775,
+        "y": -0.975,
+        "shape": "rect",
+        "w": 0.5,
+        "h": 0.35
+      },
+      {
+        "pin": "5",
+        "x": -0.775,
+        "y": -0.975,
+        "shape": "rect",
+        "w": 0.5,
+        "h": 0.35
+      },
+      {
+        "pin": "6",
+        "x": -0.775,
+        "y": -0.325,
+        "shape": "rect",
+        "w": 0.5,
+        "h": 0.35
+      },
+      {
+        "pin": "7",
+        "x": -0.775,
+        "y": 0.325,
+        "shape": "rect",
+        "w": 0.5,
+        "h": 0.35
+      },
+      {
+        "pin": "8",
+        "x": -0.775,
+        "y": 0.975,
+        "shape": "rect",
+        "w": 0.5,
+        "h": 0.35
+      }
+    ]
+  },
+  "body": {
+    "shape": "rect",
+    "w": 2.0,
+    "h": 2.5
+  },
+  "pins": [
+    {
+      "number": "4",
+      "name": "SCL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "SDA",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "5",
+      "name": "SDO",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "2",
+      "name": "CSB",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "6",
+      "name": "VDDIO",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "1",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "7",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 3.6,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "1.71〜3.6 V (最大定格 4.25 V)"
+      },
+      {
+        "name": "測れる気圧",
+        "value": "300〜1100 hPa"
+      },
+      {
+        "name": "誤差",
+        "value": "±1 hPa (代表)、差は ±0.12 hPa (代表)"
+      },
+      {
+        "name": "電源電流",
+        "value": "2.7 µA (代表)",
+        "condition": "毎秒 1 回"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "8",
+      "to": "GND",
+      "note": "電源のデカップリング。IC のすぐそばに"
+    },
+    {
+      "name": "CVIO",
+      "kind": "C",
+      "value": "100n",
+      "pin": "6",
+      "to": "GND",
+      "note": "つなぐ側の電源のデカップリング"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "4",
+      "to": "6",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "3",
+      "to": "6",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "I2C_BMP280",
+    "text": ".subckt I2C_BMP280 gnd csb sda scl sdo vio gnd2 vdd\n* its side of the bus is the real chip's (avr-sim's c/i2c_sensors.c), which moves the sources and resistances here\nRq vdd gnd 10Meg\nRio vio gnd 100Meg\nRg gnd2 gnd 0.1\nRcs csb gnd 100Meg\nRsdo sdo gnd 100Meg\nRsda sda gnd 100Meg\nRscl scl gnd 100Meg\n.ends I2C_BMP280",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+      "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+      "温度は試作のタブの「周りの温度」、気圧は 1013.25 hPa (海面の標準) で決まっています。",
+      "1 回だけ・続けて測る、測る時間、中の補正の係数と生の値の計算も、データシートの式どおりに動きます (係数は 1 つの例)。",
+      "扱わないもの: SPI でのつなぎ方、フィルタ (IIR) の遅れ、自分の発熱、測る間の電流 (最大 0.7 mA ほど)、雑音。",
+      "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Bosch BMP280 データシート (BST-BMP280-DS001、Rev 1.26、2021-10)"
+    }
+  }
+}

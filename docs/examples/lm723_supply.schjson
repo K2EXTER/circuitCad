@@ -1,0 +1,1152 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "10u",
+    "tran_stop": "15m",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -60,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "12"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        -60,
+        20
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "10u"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CC",
+            "note": "発振止め",
+            "pin": "13",
+            "to": "4",
+            "value": "100p"
+          },
+          {
+            "kind": "C",
+            "name": "CREF",
+            "note": "基準の雑音を減らす",
+            "pin": "6",
+            "to": "GND",
+            "value": "4.7u"
+          }
+        ],
+        "name": "LM723CN",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "IN+",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "IN-",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "power_out",
+            "name": "VREF",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "CL",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "kind": "passive",
+            "name": "CS",
+            "number": "3",
+            "side": "right"
+          },
+          {
+            "kind": "passive",
+            "name": "COMP",
+            "number": "13",
+            "side": "right"
+          },
+          {
+            "kind": "output",
+            "name": "VOUT",
+            "number": "10",
+            "side": "right"
+          },
+          {
+            "kind": "passive",
+            "name": "VZ",
+            "number": "9",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VC",
+            "number": "11",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "V+",
+            "number": "12",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "V-",
+            "number": "7",
+            "side": "bottom"
+          },
+          {
+            "kind": "nc",
+            "name": "NC",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "kind": "nc",
+            "name": "NC",
+            "number": "8",
+            "side": "left"
+          },
+          {
+            "kind": "nc",
+            "name": "NC",
+            "number": "14",
+            "side": "left"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "i_max": 0.15,
+          "p_max": 0.66,
+          "rows": [
+            {
+              "name": "入力",
+              "value": "9.5〜40 V"
+            },
+            {
+              "name": "出力",
+              "value": "2〜37 V"
+            },
+            {
+              "name": "出力の電流",
+              "value": "150 mA (外にトランジスタなし)"
+            },
+            {
+              "name": "基準の電圧",
+              "value": "7.15 V (代表)、6.80〜7.50 V"
+            }
+          ],
+          "theta_ja": 105.0,
+          "v_max": 40.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 中の回路の形 (基準・誤差アンプ・ダーリントンの出力・電流制限のトランジスタ) で作ってあるので、データシートのつなぎ方がそのまま試せます。電流制限は CL と CS の間が約 0.65 V のところで効きます。",
+            "誤差アンプの利得と COMP の電流は表に無いので、負荷による変化が表の 0.03 % くらいになるように置いた値です。リップル除去 (74 dB) と雑音は合わせていません。",
+            "扱わないもの: 温度による変化、発熱。"
+          ],
+          "name": "LM723",
+          "origin": {
+            "kind": "equivalent",
+            "source": "TI LM723 データシート (SNVS765C、2013-04)"
+          },
+          "params": {},
+          "pins": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13"
+          ],
+          "text": ".subckt LM723 cl cs inn inp vref vn vz out vc vp comp\n* the reference: 7.15 V, 15 mA at most, and it needs about 2.3 V above it\nVtol tl vn DC 0\n* spread Vtol -0.35 0.35 vref (data sheet: 6.80 to 7.50 V)\nBref vn vref I=limit((min(7.15+V(tl,vn),max(V(vp,vn)-2.3,0))-V(vref,vn))/1,0,0.015)\nRref vref vn 1Meg\n* the error amplifier: 0.2 mA into COMP either way, a gain of about 5000 there\nBea vn comp I=limit(0.002*(V(inp)-V(inn)),-0.0002,0.0002)*tanh(max(V(vp,vn),0)/3)\nRea comp vn 2.5Meg\nCea comp vn 5p\nDcl comp vp DCL\nDcn vn comp DCL\n* the output: two transistors, the second between VC and VOUT; the zener to VZ; the current limit's transistor\nQ1 vp comp b2 QN\nQ2 vc b2 out QO\nRbe b2 out 15k\nDz vz out DZ\nQcl comp cl cs QN\nBq vp vn I=0.0017*tanh(max(V(vp,vn),0)/3)\n.model QN NPN(IS=1e-14 BF=100 VAF=100)\n.model QO NPN(IS=1e-13 BF=100 VAF=100 RC=2)\n.model DZ D(IS=1e-14 BV=6.2 IBV=0.001)\n.model DCL D(IS=1e-14 N=1)\n.ends LM723"
+        }
+      },
+      "footprint": "DIP-14_W7.62",
+      "kind": "Custom",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "LM723CN"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -30,
+        30
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "2.15k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -30,
+        42
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "4.99k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        -30,
+        54
+      ],
+      "refdes": "C2",
+      "rot": 0,
+      "value": "4.7u"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        5,
+        30
+      ],
+      "refdes": "C3",
+      "rot": 0,
+      "value": "100p"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        5,
+        42
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "value": "1.5k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        45,
+        0
+      ],
+      "refdes": "R4",
+      "rot": 0,
+      "value": "10"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        45,
+        15
+      ],
+      "refdes": "C4",
+      "rot": 0,
+      "value": "1u"
+    },
+    {
+      "custom": null,
+      "footprint": "R_1206",
+      "kind": "Resistor",
+      "pos": [
+        45,
+        30
+      ],
+      "refdes": "R5",
+      "rot": 0,
+      "value": "220"
+    },
+    {
+      "custom": null,
+      "footprint": "R_1206",
+      "kind": "Resistor",
+      "pos": [
+        80,
+        0
+      ],
+      "refdes": "R6",
+      "rot": 0,
+      "value": "47"
+    },
+    {
+      "custom": {
+        "glyph": "nmos",
+        "name": "2N7000",
+        "pins": [
+          {
+            "name": "G",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "name": "D",
+            "number": "3",
+            "side": "top"
+          },
+          {
+            "name": "S",
+            "number": "1",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "Q",
+        "ratings": {
+          "i_max": 0.2,
+          "p_max": 0.4,
+          "rows": [
+            {
+              "condition": "ID = 1mA",
+              "name": "しきい値電圧",
+              "value": "0.8〜3V"
+            },
+            {
+              "condition": "VGS = 10V, ID = 0.5A",
+              "name": "オン抵抗",
+              "value": "5Ω (最大)"
+            }
+          ],
+          "soa": {
+            "curves": [
+              {
+                "points": [
+                  [
+                    42.3,
+                    0.5
+                  ],
+                  [
+                    60.0,
+                    0.356
+                  ]
+                ],
+                "t": 0.0001
+              },
+              {
+                "points": [
+                  [
+                    20.1,
+                    0.5
+                  ],
+                  [
+                    60.0,
+                    0.171
+                  ]
+                ],
+                "t": 0.001
+              },
+              {
+                "points": [
+                  [
+                    9.5,
+                    0.5
+                  ],
+                  [
+                    60.0,
+                    0.078
+                  ]
+                ],
+                "t": 0.01
+              },
+              {
+                "points": [
+                  [
+                    5.3,
+                    0.5
+                  ],
+                  [
+                    60.0,
+                    0.0445
+                  ]
+                ],
+                "t": 0.1
+              },
+              {
+                "points": [
+                  [
+                    3.8,
+                    0.375
+                  ],
+                  [
+                    60.0,
+                    0.0237
+                  ]
+                ],
+                "t": 1.0
+              },
+              {
+                "points": [
+                  [
+                    2.56,
+                    0.257
+                  ],
+                  [
+                    60.0,
+                    0.0112
+                  ]
+                ],
+                "t": 10.0
+              },
+              {
+                "points": [
+                  [
+                    2.0,
+                    0.2
+                  ],
+                  [
+                    60.0,
+                    0.0067
+                  ]
+                ],
+                "t": 0.0
+              }
+            ],
+            "from": "データシートの図 13 (Ta = 25 °C) を目で読んだ値",
+            "tj": 150.0
+          },
+          "theta_ja": 312.5,
+          "v_max": 60.0
+        },
+        "sim": {
+          "element": "M",
+          "kind": "subckt",
+          "limits": [
+            "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi 2N7000/2N7002/NDS7002A データシート (NDS7002A/D Rev. 11, 2025-03)。データシートとの比べは docs/models/transistors.md。",
+            "レベル1 (2乗則) に直列抵抗 RD を足し、しきい値 VGS(th) と、ゲート電圧ごとのオン抵抗 RDS(on) (2 点) に合わせました。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+            "温度: Figure 3 (On-Resistance Variation with Temperature、VGS = 10 V、ID = 500 mA。PDF の曲線の線から読んだ) の 5 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00711/°C、TC2 = 8.75e-06/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+            "扱わないもの: ボディダイオード (ソースからドレインへの逆向きのダイオード)、出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。大電流の飽和領域では、2乗則なので実物より電流が大きく出ます。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "2N7000",
+          "origin": {
+            "kind": "equivalent",
+            "source": "onsemi 2N7000/2N7002/NDS7002A データシート (NDS7002A/D Rev. 11, 2025-03)"
+          },
+          "params": {},
+          "pins": [
+            "3",
+            "2",
+            "1"
+          ],
+          "text": ".subckt 2N7000 d g s\nRD1 d di 0.933 TC1=0.007106 TC2=8.755e-06\nM1 di g s s MCH\n.model MCH NMOS(VTO=2.035 KP=0.4742 CGS=1.6e-11 CGD=4e-12)\n.ends 2N7000"
+        }
+      },
+      "footprint": "TO-92_2N7000",
+      "kind": "Custom",
+      "pos": [
+        80,
+        20
+      ],
+      "refdes": "Q1",
+      "rot": 0,
+      "value": "2N7000"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        80,
+        45
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "sim_only": true,
+      "value": "PULSE(0 10 5m 10u 10u 5m 20m)"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        -60,
+        -5
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        -60,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -65,
+        20
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        -55,
+        20
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -7,
+        -5
+      ],
+      "text": "SET"
+    },
+    {
+      "pos": [
+        -7,
+        -3
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        -7,
+        -1
+      ],
+      "text": "REF"
+    },
+    {
+      "pos": [
+        7,
+        -4
+      ],
+      "text": "DRV"
+    },
+    {
+      "pos": [
+        7,
+        -2
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        7,
+        0
+      ],
+      "text": "COMP"
+    },
+    {
+      "pos": [
+        7,
+        2
+      ],
+      "text": "DRV"
+    },
+    {
+      "pos": [
+        -1,
+        -11
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        1,
+        -11
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        0,
+        11
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -35,
+        30
+      ],
+      "text": "REF"
+    },
+    {
+      "pos": [
+        -25,
+        30
+      ],
+      "text": "SET"
+    },
+    {
+      "pos": [
+        -35,
+        42
+      ],
+      "text": "SET"
+    },
+    {
+      "pos": [
+        -25,
+        42
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -35,
+        54
+      ],
+      "text": "REF"
+    },
+    {
+      "pos": [
+        -25,
+        54
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        0,
+        30
+      ],
+      "text": "COMP"
+    },
+    {
+      "pos": [
+        10,
+        30
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        0,
+        42
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        10,
+        42
+      ],
+      "text": "FB"
+    },
+    {
+      "pos": [
+        40,
+        0
+      ],
+      "text": "DRV"
+    },
+    {
+      "pos": [
+        50,
+        0
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        40,
+        15
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        50,
+        15
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        40,
+        30
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        50,
+        30
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        75,
+        0
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        85,
+        0
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        75,
+        20
+      ],
+      "text": "GATE"
+    },
+    {
+      "pos": [
+        80,
+        15
+      ],
+      "text": "SW"
+    },
+    {
+      "pos": [
+        80,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        80,
+        40
+      ],
+      "text": "GATE"
+    },
+    {
+      "pos": [
+        80,
+        50
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "no_connects": [
+    [
+      "U1",
+      "9"
+    ],
+    [
+      "U1",
+      "1"
+    ],
+    [
+      "U1",
+      "8"
+    ],
+    [
+      "U1",
+      "14"
+    ]
+  ],
+  "wires": [
+    {
+      "a": [
+        -60,
+        -2
+      ],
+      "b": [
+        -60,
+        -5
+      ]
+    },
+    {
+      "a": [
+        -60,
+        2
+      ],
+      "b": [
+        -60,
+        5
+      ]
+    },
+    {
+      "a": [
+        -62,
+        20
+      ],
+      "b": [
+        -65,
+        20
+      ]
+    },
+    {
+      "a": [
+        -58,
+        20
+      ],
+      "b": [
+        -55,
+        20
+      ]
+    },
+    {
+      "a": [
+        -4,
+        -5
+      ],
+      "b": [
+        -7,
+        -5
+      ]
+    },
+    {
+      "a": [
+        -4,
+        -3
+      ],
+      "b": [
+        -7,
+        -3
+      ]
+    },
+    {
+      "a": [
+        -4,
+        -1
+      ],
+      "b": [
+        -7,
+        -1
+      ]
+    },
+    {
+      "a": [
+        4,
+        -4
+      ],
+      "b": [
+        7,
+        -4
+      ]
+    },
+    {
+      "a": [
+        4,
+        -2
+      ],
+      "b": [
+        7,
+        -2
+      ]
+    },
+    {
+      "a": [
+        4,
+        0
+      ],
+      "b": [
+        7,
+        0
+      ]
+    },
+    {
+      "a": [
+        4,
+        2
+      ],
+      "b": [
+        7,
+        2
+      ]
+    },
+    {
+      "a": [
+        -1,
+        -8
+      ],
+      "b": [
+        -1,
+        -11
+      ]
+    },
+    {
+      "a": [
+        1,
+        -8
+      ],
+      "b": [
+        1,
+        -11
+      ]
+    },
+    {
+      "a": [
+        0,
+        8
+      ],
+      "b": [
+        0,
+        11
+      ]
+    },
+    {
+      "a": [
+        -32,
+        30
+      ],
+      "b": [
+        -35,
+        30
+      ]
+    },
+    {
+      "a": [
+        -28,
+        30
+      ],
+      "b": [
+        -25,
+        30
+      ]
+    },
+    {
+      "a": [
+        -32,
+        42
+      ],
+      "b": [
+        -35,
+        42
+      ]
+    },
+    {
+      "a": [
+        -28,
+        42
+      ],
+      "b": [
+        -25,
+        42
+      ]
+    },
+    {
+      "a": [
+        -32,
+        54
+      ],
+      "b": [
+        -35,
+        54
+      ]
+    },
+    {
+      "a": [
+        -28,
+        54
+      ],
+      "b": [
+        -25,
+        54
+      ]
+    },
+    {
+      "a": [
+        3,
+        30
+      ],
+      "b": [
+        0,
+        30
+      ]
+    },
+    {
+      "a": [
+        7,
+        30
+      ],
+      "b": [
+        10,
+        30
+      ]
+    },
+    {
+      "a": [
+        3,
+        42
+      ],
+      "b": [
+        0,
+        42
+      ]
+    },
+    {
+      "a": [
+        7,
+        42
+      ],
+      "b": [
+        10,
+        42
+      ]
+    },
+    {
+      "a": [
+        43,
+        0
+      ],
+      "b": [
+        40,
+        0
+      ]
+    },
+    {
+      "a": [
+        47,
+        0
+      ],
+      "b": [
+        50,
+        0
+      ]
+    },
+    {
+      "a": [
+        43,
+        15
+      ],
+      "b": [
+        40,
+        15
+      ]
+    },
+    {
+      "a": [
+        47,
+        15
+      ],
+      "b": [
+        50,
+        15
+      ]
+    },
+    {
+      "a": [
+        43,
+        30
+      ],
+      "b": [
+        40,
+        30
+      ]
+    },
+    {
+      "a": [
+        47,
+        30
+      ],
+      "b": [
+        50,
+        30
+      ]
+    },
+    {
+      "a": [
+        78,
+        0
+      ],
+      "b": [
+        75,
+        0
+      ]
+    },
+    {
+      "a": [
+        82,
+        0
+      ],
+      "b": [
+        85,
+        0
+      ]
+    },
+    {
+      "a": [
+        78,
+        20
+      ],
+      "b": [
+        75,
+        20
+      ]
+    },
+    {
+      "a": [
+        80,
+        18
+      ],
+      "b": [
+        80,
+        15
+      ]
+    },
+    {
+      "a": [
+        80,
+        22
+      ],
+      "b": [
+        80,
+        25
+      ]
+    },
+    {
+      "a": [
+        80,
+        43
+      ],
+      "b": [
+        80,
+        40
+      ]
+    },
+    {
+      "a": [
+        80,
+        47
+      ],
+      "b": [
+        80,
+        50
+      ]
+    }
+  ]
+}

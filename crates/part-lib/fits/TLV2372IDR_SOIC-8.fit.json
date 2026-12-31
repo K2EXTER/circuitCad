@@ -1,0 +1,32 @@
+{
+  "kind": "opamp",
+  "part": "TLV2372IDR_SOIC-8",
+  "name": "TLV2372IDR",
+  "read": "2026-12-31",
+  "url": "https://www.ti.com/lit/ds/symlink/tlv2372.pdf",
+  "source": "TI TLV2372 データシート (SLOS270F、2016-08)",
+  "cite": "TI SLOS270F の 7.9 節 (5 V)",
+  "about": "入力も出力も電源いっぱいまで使えるデュアルオペアンプ (SOIC-8、2 個入り)。2.7〜16 V と広い電源で動くので、3.3 V にも 12 V にも使える。入力の電流は 1 pA。LM358 と同じピンで差し替えられる。",
+  "aol_db": 110.0,
+  "gbw": 3000000.0,
+  "sr": 2400000.0,
+  "vos": 0.002,
+  "vos_max": 0.0045,
+  "ib": 1e-12,
+  "ib_max": 6e-11,
+  "iq": 0.00055,
+  "iq_max": 0.00066,
+  "rin": "1e12",
+  "hu": 0.01,
+  "hl": 0.0,
+  "isc": 0.02,
+  "en": 3.9e-08,
+  "ro": 58.0,
+  "pm": 65.0,
+  "vos_drift": 2e-06,
+  "remarks": [
+    "7.9 (5 V, 25 C): the table's typ",
+    "hu, hl, ro: 4.93 and 4.68 V, 0.05 and 0.28 V at 1 and 5 mA",
+    "isc: the table's 7 to 8 mA are at 0.5 V from the rail; 20 mA assumed for a short"
+  ]
+}

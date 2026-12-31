@@ -1,0 +1,172 @@
+{
+  "name": "CD4029B",
+  "category": "ロジックIC",
+  "description": "上げ下げできて、2 進と 10 進を選べる 4 ビットのカウンタ (DIP-16、4000 シリーズ)。CLK の立ち上がりで、U/D が High なら 1 増え、Low なら 1 減る。B/D が High なら 0〜15、Low なら 0〜9。PE を High にすると J1〜J4 の値がすぐ入る (使わないときは GND へ)。CI は Low で数える (使わないときは GND へ)。桁を増やすときは CO を次の段の CI へ、CLK は共通に。4000 シリーズは 3〜18 V で動くので、9 V の電池や 12 V のままで使える。そのかわり 74HC より遅く、出力が弱い (5 V で 1 mA ほど)。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd4029b.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "glyph": "counter",
+  "pins": [
+    {
+      "number": "1",
+      "name": "PE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "Q4",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "J4",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "J1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "CI",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "Q1",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "CO",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "B/D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "U/D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "Q2",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "12",
+      "name": "J2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "J3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "Q3",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "15",
+      "name": "CLK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "16",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 20.0,
+    "t_max": 125.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "3〜18 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±1 mA (代表)",
+        "condition": "5 V、出力が 0.4 V 下がる・上がるところ"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±2.6 mA (代表)",
+        "condition": "10 V、0.5 V"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "CD4029B",
+    "text": "* CD4029B: a synchronous up/down counter from two tables and four cells with a preset. Clock to Q 250 ns, to the carry 285 ns (figures 6 and 7); the clock at least 180 ns high and low (SCHS034C, 5 V, 25 C)\n.subckt CD4029B p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16\nYn lut 0 0 p8 p16 400 0.5 0 0 0 td=20n outs=d1,d2,d3,d4 table=9,0,1,2,3,4,5,6,7,8,9,a,b,c,d,e,f,0,1,2,3,4,5,6,7,8,9,a,b,c,d,e,1,2,3,4,5,6,7,8,9,0,0,0,0,0,0,0,1,2,3,4,5,6,7,8,9,a,b,c,d,e,f,0,0,1,2,3,4,5,6,7,8,9,a,b,c,d,e,f,0,1,2,3,4,5,6,7,8,9,a,b,c,d,e,f,0,1,2,3,4,5,6,7,8,9,a,b,c,d,e,f,0,1,2,3,4,5,6,7,8,9,a,b,c,d,e,f p6 p11 p14 p2 p9 p10 p5\nYc lut p7 0 p8 p16 400 0.5 0 0 0 td=35n table=0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1 p6 p11 p14 p2 p9 p10 p5\nYj1 inv j1 0 p8 p16 400 0.5 0 0 0 p4\nYs1 and s1 0 p8 p16 400 0.5 0 0 0 p1 p4\nYr1 and r1 0 p8 p16 400 0.5 0 0 0 p1 j1\nYF1 dff p6 0 p8 p16 400 0.5 0 0 0 td=250n tw=180n d1 p15 s1 r1\nYj2 inv j2 0 p8 p16 400 0.5 0 0 0 p12\nYs2 and s2 0 p8 p16 400 0.5 0 0 0 p1 p12\nYr2 and r2 0 p8 p16 400 0.5 0 0 0 p1 j2\nYF2 dff p11 0 p8 p16 400 0.5 0 0 0 td=250n tw=180n d2 p15 s2 r2\nYj3 inv j3 0 p8 p16 400 0.5 0 0 0 p13\nYs3 and s3 0 p8 p16 400 0.5 0 0 0 p1 p13\nYr3 and r3 0 p8 p16 400 0.5 0 0 0 p1 j3\nYF3 dff p14 0 p8 p16 400 0.5 0 0 0 td=250n tw=180n d3 p15 s3 r3\nYj4 inv j4 0 p8 p16 400 0.5 0 0 0 p3\nYs4 and s4 0 p8 p16 400 0.5 0 0 0 p1 p3\nYr4 and r4 0 p8 p16 400 0.5 0 0 0 p1 j4\nYF4 dff p2 0 p8 p16 400 0.5 0 0 0 td=250n tw=180n d4 p15 s4 r4\n.ends CD4029B",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分 (表は 30〜70 %)、出力は電源の 2 つのピンの間を振れます。",
+      "出力は 400 Ω を通してつながります (表の 5 V の代表値 1 mA で 0.4 V)。電源が高いほど強くなり、10 V では約 190 Ω ですが、ここでは一定です。5 V では LED を直接光らせるには弱すぎます。",
+      "遅れは 5 V・50 pF の図 6・7 を読んだ値 (Q 250 ns、CO 285 ns) で一定です。CLK の幅が 180 ns (5 V の最小) より短いと警告します。",
+      "10 進のとき、10〜15 の値からは、上げで 0 に、下げで 1 ずつ減ります (実物の動きはデータシートに書いていません)。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD4029B データシート (SCHS034C、2003-10)"
+    }
+  }
+}

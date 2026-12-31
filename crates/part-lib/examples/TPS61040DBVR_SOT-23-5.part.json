@@ -1,0 +1,175 @@
+{
+  "name": "TPS61040DBVR",
+  "category": "DC-DC",
+  "description": "小さい昇圧 DC-DC (SOT-23-5)。1.8〜6 V の電池から、28 V までの電圧を作る。LCD や OLED の電源、LED を何個も直列に光らせるのに。1 回ごとにコイルの電流が 400 mA になるまで流して切るだけの簡単な方式で、軽い負荷 (数〜数十 mA) 向き。出力 = 1.233 V × (1 + R1 ÷ R2)。コイル 10 µH とショットキーダイオードを外に付ける。EN は High で動く (浮かせない)。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/tps61040.pdf",
+  "prefix": "U",
+  "footprint_name": "SOT-23-5_P0.95",
+  "height": 1.45,
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -0.95,
+        "y": -1.3,
+        "shape": "rect",
+        "w": 0.6,
+        "h": 1.1
+      },
+      {
+        "pin": "2",
+        "x": 0.0,
+        "y": -1.3,
+        "shape": "rect",
+        "w": 0.6,
+        "h": 1.1
+      },
+      {
+        "pin": "3",
+        "x": 0.95,
+        "y": -1.3,
+        "shape": "rect",
+        "w": 0.6,
+        "h": 1.1
+      },
+      {
+        "pin": "4",
+        "x": 0.95,
+        "y": 1.3,
+        "shape": "rect",
+        "w": 0.6,
+        "h": 1.1
+      },
+      {
+        "pin": "5",
+        "x": -0.95,
+        "y": 1.3,
+        "shape": "rect",
+        "w": 0.6,
+        "h": 1.1
+      }
+    ]
+  },
+  "pins": [
+    {
+      "number": "5",
+      "name": "VIN",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "EN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "1",
+      "name": "SW",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "FB",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 6.0,
+    "i_max": 0.4,
+    "rows": [
+      {
+        "name": "入力",
+        "value": "1.8〜6 V"
+      },
+      {
+        "name": "出力",
+        "value": "28 V まで"
+      },
+      {
+        "name": "スイッチの電流",
+        "value": "400 mA (代表)"
+      },
+      {
+        "name": "FB",
+        "value": "1.233 V (代表)、1.208〜1.258 V"
+      },
+      {
+        "name": "自分で使う電流",
+        "value": "28 µA (代表)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CIN",
+      "kind": "C",
+      "value": "4.7u",
+      "pin": "5",
+      "to": "GND",
+      "note": "入力のコンデンサ。すぐそばに"
+    },
+    {
+      "name": "L1",
+      "kind": "L",
+      "value": "10u",
+      "pin": "5",
+      "to": "1",
+      "note": "0.5 A 以上流せるもの"
+    },
+    {
+      "name": "COUT",
+      "kind": "C",
+      "value": "1u",
+      "pin": "net:VOUT",
+      "to": "GND",
+      "note": "出力のコンデンサ (ショットキーダイオードの後ろ。SW から VOUT へダイオード)"
+    },
+    {
+      "name": "R1",
+      "kind": "R",
+      "value": "1Meg",
+      "pin": "net:VOUT",
+      "to": "3",
+      "note": "出力 = 1.233 V × (1 + R1 ÷ R2)"
+    },
+    {
+      "name": "R2",
+      "kind": "R",
+      "value": "100k",
+      "pin": "3",
+      "to": "GND",
+      "note": "FB の下側"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "TPS61040",
+    "text": ".subckt TPS61040 sw gnd fb en vin\n* TPS61040 from the data sheet's typical values (SLVS413L, 25 C): the switch stays on to 0.4 A (or 6 us), then off for 0.4 us at least, on again when FB is low\nVl vl gnd DC 5\nBon on gnd V=5*step(V(vin,gnd)-1.6,0.1)*step(V(en,gnd)-0.85,0.1)\nRon on gnd 1Meg\nVt tl gnd DC 0\n* spread Vt -0.025 0.025 vfb (data sheet: 1.208 to 1.258 V)\nBfb lo gnd V=5*limit(0.5+500*(1.233+V(tl,gnd)-V(fb,gnd)),0,1)\nRlo lo gnd 1Meg\n* the times: a ramp each for off and on, 1 V a microsecond, held at zero in the other state\nBt gnd tm I=1u*limit(6-V(tm,gnd),0,1)\nCt tm gnd 1p\nBto tm gnd I=V(tm,gnd)*limit(V(q,gnd)/5,0,1)*0.2m\nRt tm gnd 1e12\nBu gnd tu I=1u*limit(8-V(tu,gnd),0,1)\nCu tu gnd 1p\nBuo tu gnd I=V(tu,gnd)*limit(V(nq,gnd)/5,0,1)*0.2m\nRu tu gnd 1e12\nBtf tf gnd V=5*limit(0.5+50*(V(tm,gnd)-0.4),0,1)\nBtn tn gnd V=5*limit(0.5+50*(V(tu,gnd)-6),0,1)\nRtf tf gnd 1Meg\nRtn tn gnd 1Meg\nBi pk gnd V=5*limit(0.5+100*(I(Vsw)-0.4),0,1)\nRpk pk gnd 1Meg\nYs and s 0 gnd vl 60 0.5 0 0 0 lo tf on\nYno inv noff 0 gnd vl 60 0.5 0 0 0 on\nYr or rr 0 gnd vl 60 0.5 0 0 0 pk tn noff\nYq srlatch q nq gnd vl 60 0.5 0 0 0 s rr 0 0\nRq q gnd 1Meg\nRnq nq gnd 1Meg\nVsw sw d DC 0\nBsw d gnd I=min(max(V(d,gnd),0)/0.6,0.6)*limit(V(q,gnd)/5,0,1)\n* its capacitance with the losses that damp the ringing with the coil\nCsw sw gnd 10p\nCsx sw sx 50p\nRsw sx gnd 600\nDsw gnd sw DSW\nRfb fb gnd 100Meg\nRen en gnd 100Meg\nBq vin gnd I=1e-07+2.8e-05*V(on,gnd)/5\n.model DSW D(IS=1e-12 N=1 RS=0.5)\n.ends TPS61040",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 コイルの電流が 0.4 A になるか 6 µs たつと切り、0.4 µs 以上休んで、FB が 1.233 V より低ければまた入れます。オン抵抗 0.6 Ω。",
+      "扱わないもの: 切り替わりの損失、立ち上がりのときに電流を小さくする働き、熱での停止。",
+      "時間刻みは 50 ns 以下にしてください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI TPS61040 データシート (SLVS413L、2026-08)"
+    }
+  }
+}

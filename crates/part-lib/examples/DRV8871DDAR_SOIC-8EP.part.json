@@ -1,0 +1,216 @@
+{
+  "name": "DRV8871DDAR",
+  "category": "モータードライバ",
+  "description": "DC モーター 1 個のドライバ 3.6 A・6.5〜45 V (SOIC-8、裏に放熱パッド)。マイコンの 2 本の信号 (IN1・IN2) で、正転・逆転・ブレーキ・空転。L298N よりずっと電圧の落ちが小さく (MOSFET なので 1 A で 0.6 V)、放熱器も要らない。片方を PWM にすると速さが変わる。ILIM と GND の間の抵抗で、流れる電流の頭打ちを決める (64 kV ÷ 抵抗。モデルには入っていない)。裏の放熱パッドは GND へ。データシート (TI) の表と真理値表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/drv8871.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-8-1EP_DRV8871",
+  "height": 1.7,
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.7,
+        "y": 1.905,
+        "shape": "rect",
+        "w": 1.55,
+        "h": 0.6
+      },
+      {
+        "pin": "2",
+        "x": -2.7,
+        "y": 0.635,
+        "shape": "rect",
+        "w": 1.55,
+        "h": 0.6
+      },
+      {
+        "pin": "3",
+        "x": -2.7,
+        "y": -0.635,
+        "shape": "rect",
+        "w": 1.55,
+        "h": 0.6
+      },
+      {
+        "pin": "4",
+        "x": -2.7,
+        "y": -1.905,
+        "shape": "rect",
+        "w": 1.55,
+        "h": 0.6
+      },
+      {
+        "pin": "5",
+        "x": 2.7,
+        "y": -1.905,
+        "shape": "rect",
+        "w": 1.55,
+        "h": 0.6
+      },
+      {
+        "pin": "6",
+        "x": 2.7,
+        "y": -0.635,
+        "shape": "rect",
+        "w": 1.55,
+        "h": 0.6
+      },
+      {
+        "pin": "7",
+        "x": 2.7,
+        "y": 0.635,
+        "shape": "rect",
+        "w": 1.55,
+        "h": 0.6
+      },
+      {
+        "pin": "8",
+        "x": 2.7,
+        "y": 1.905,
+        "shape": "rect",
+        "w": 1.55,
+        "h": 0.6
+      },
+      {
+        "pin": "9",
+        "x": 0.0,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 2.71,
+        "h": 3.4
+      }
+    ]
+  },
+  "pins": [
+    {
+      "number": "3",
+      "name": "IN1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "IN2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "ILIM",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "6",
+      "name": "OUT1",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "OUT2",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "VM",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "1",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "7",
+      "name": "PGND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "PAD",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "ratings": {
+    "v_max": 45,
+    "i_max": 3.6,
+    "t_max": 150,
+    "rows": [
+      {
+        "name": "電源 VM",
+        "value": "6.5〜45 V"
+      },
+      {
+        "name": "出力の電流",
+        "value": "3.6 A (一瞬)"
+      },
+      {
+        "name": "オン抵抗",
+        "value": "307 mΩ + 258 mΩ (代表)"
+      },
+      {
+        "name": "入力",
+        "value": "3.3 V・5 V のマイコンで動く"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVM",
+      "kind": "C",
+      "value": "100n",
+      "pin": "5",
+      "to": "GND",
+      "note": "VM のバイパス。すぐそばに"
+    },
+    {
+      "name": "CBULK",
+      "kind": "C",
+      "value": "47u",
+      "pin": "5",
+      "to": "GND",
+      "note": "モーターの電源の大きいコンデンサ"
+    },
+    {
+      "name": "RLIM",
+      "kind": "R",
+      "value": "30k",
+      "pin": "4",
+      "to": "GND",
+      "note": "電流の頭打ち = 64 kV ÷ 抵抗 (30 kΩ で 2.1 A)"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "DRV8871DDAR",
+    "text": ".subckt DRV8871DDAR gnd in2 in1 ilim vm out1 gnd_2 out2 gnd_3\n* pins of the same name: one node\nRtie_gnd_2 gnd_2 gnd 1m\nRtie_gnd_3 gnd_3 gnd 1m\n* vm under-voltage lockout (6.3 V rising, 6.1 V falling)\nBuv uv gnd V=step(V(vm,gnd)-6.3,0.02)+(1-step(V(vm,gnd)-6.3,0.02))*step(V(vm,gnd)-6.1,0.02)*V(uvd,gnd)\nRuv uv uvd 1k\nCuv uvd gnd 10p\n* the logic inputs: high above 1 V, pulled down inside through 100 kΩ\nBl_in1 l_in1 gnd V=step(V(in1,gnd)-1,0.05)\nRin1 in1 gnd 100000\nBl_in2 l_in2 gnd V=step(V(in2,gnd)-1,0.05)\nRin2 in2 gnd 100000\nBon on gnd V=V(uv,gnd)\n* supply current: 3 mA running, 1 uA disabled\nBq vm gnd I=(1e-06+0.002999*V(on,gnd))*tanh(V(vm,gnd))\n* bridge a: out1 and out2\nBha0 ha0 gnd V=V(on,gnd)*min(V(l_in1)*(1-V(l_in2)),1)\nBwa0 wa0 gnd V=V(on,gnd)*min((1-V(l_in1))*V(l_in2)+V(l_in1)*V(l_in2),1)\nBha1 ha1 gnd V=V(on,gnd)*min((1-V(l_in1))*V(l_in2),1)\nBwa1 wa1 gnd V=V(on,gnd)*min(V(l_in1)*(1-V(l_in2))+V(l_in1)*V(l_in2),1)\nBgha0 gha0 gnd V=V(ha0,gnd)\nBgla0 gla0 gnd V=V(wa0,gnd)\nSha0 vm out1 gha0 gnd SWHS\nSla0 out1 gnd gla0 gnd SWLS\nDha0 out1 vm DBODY\nDla0 gnd out1 DBODY\nBgha1 gha1 gnd V=V(ha1,gnd)\nBgla1 gla1 gnd V=V(wa1,gnd)\nSha1 vm out2 gha1 gnd SWHS\nSla1 out2 gnd gla1 gnd SWLS\nDha1 out2 vm DBODY\nDla1 gnd out2 DBODY\nRnc_ilim ilim gnd 1G\n.model SWHS SW(RON=0.307 ROFF=1e10 VT=0.5 VW=0.1)\n.model SWLS SW(RON=0.258 ROFF=1e10 VT=0.5 VW=0.1)\n.model DBODY D(IS=3.16e-11 N=1.2 RS=0.05)\n.ends DRV8871DDAR",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "limits": [
+      "TI DRV8871 データシート (SLVSCY9B) の表の typ と真理値表から作った動作モデルです。入力の論理 (しきい値 1 V) で、出力ごとに上か下のスイッチを入れます (どの行にも無い組み合わせは両方とも切って Z)。スイッチは MOSFET (オン抵抗 上 0.307 Ω・下 0.258 Ω) とボディダイオード (1 A で 0.8 V)。",
+      "電源 VM が 6.1 V より下では止まります (戻るのは 6.3 V)。",
+      "扱わないもの: 入力から出力までの遅れとデッドタイム、切り替わりの時間と切り替え損失、過電流・過熱の保護 (電流は制限されません)、FAULT の出力、チャージポンプ、温度による変化。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI DRV8871 データシート (SLVSCY9B、2016-07) の 6.5 節の typ と表 1"
+    }
+  }
+}

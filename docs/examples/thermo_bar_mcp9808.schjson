@@ -1,0 +1,2129 @@
+{
+  "components": [
+    {
+      "custom": {
+        "name": "ARDUINO_NANO",
+        "pins": [
+          {
+            "kind": "bidir",
+            "name": "D1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D0",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "name": "RST",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D2",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D3",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D4",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D5",
+            "number": "8",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D6",
+            "number": "9",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D7",
+            "number": "10",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D8",
+            "number": "11",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D9",
+            "number": "12",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D10",
+            "number": "13",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D11",
+            "number": "14",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D12",
+            "number": "15",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D13",
+            "number": "16",
+            "side": "right"
+          },
+          {
+            "kind": "power_out",
+            "name": "3V3",
+            "number": "17",
+            "side": "right"
+          },
+          {
+            "name": "AREF",
+            "number": "18",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A0",
+            "number": "19",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A1",
+            "number": "20",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A2",
+            "number": "21",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A3",
+            "number": "22",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A4",
+            "number": "23",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A5",
+            "number": "24",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A6",
+            "number": "25",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A7",
+            "number": "26",
+            "side": "right"
+          },
+          {
+            "kind": "power_out",
+            "name": "5V",
+            "number": "27",
+            "side": "right"
+          },
+          {
+            "name": "RST",
+            "number": "28",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "29",
+            "side": "right"
+          },
+          {
+            "name": "VIN",
+            "number": "30",
+            "side": "right"
+          }
+        ],
+        "prefix": "U",
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "ピンごとに、スケッチが決める電源と抵抗を入れただけのモデルです。出力は 25Ω の向こうの 0 V か 5 V (analogWrite はパルス)、入力は 1 GΩ、INPUT_PULLUP は 35 kΩ で 5 V に引きます。",
+            "扱わないもの (circuitCad の読み方のとき): 命令にかかる時間 (delay の間以外は時間が進みません)、割り込み・タイマー・ライブラリ。「本物の命令で動かす」ならこれらも動きます。AREF・VIN・RST のピンと、ピンの電流の上限 (40 mA) の点検は、どちらでも扱いません。 3V3 のピンは 3.3 V を出しますが、流せる電流 (50 mA ほど) の点検はしません。"
+          ],
+          "name": "ARDUINO_NANO",
+          "origin": {
+            "kind": "generic",
+            "source": "Arduino Nano のピン配置と、ATmega328P の出力抵抗・プルアップの代表値"
+          },
+          "params": {},
+          "pins": [
+            "2",
+            "1",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "4",
+            "29",
+            "17"
+          ],
+          "text": ".subckt ARDUINO_NANO d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 a0 a1 a2 a3 a4 a5 a6 a7 v5 gnd gnd2 v33\n* Arduino Nano for the sketch beside the circuit: each of D0..D13 and A0..A7 is a source behind a resistor. The sketch sets them\n* (TranRun::set_source / set_resistance): an output 0 or 5 V behind 25 ohm, an input 1 Gohm, INPUT_PULLUP 5 V behind 35 kohm.\n* 5V is the USB supply behind 0.2 ohm; the chip itself takes about 20 mA.\nVpD0 sd0 gnd DC 0\nRpD0 sd0 d0 1G\nVpD1 sd1 gnd DC 0\nRpD1 sd1 d1 1G\nVpD2 sd2 gnd DC 0\nRpD2 sd2 d2 1G\nVpD3 sd3 gnd DC 0\nRpD3 sd3 d3 1G\nVpD4 sd4 gnd DC 0\nRpD4 sd4 d4 1G\nVpD5 sd5 gnd DC 0\nRpD5 sd5 d5 1G\nVpD6 sd6 gnd DC 0\nRpD6 sd6 d6 1G\nVpD7 sd7 gnd DC 0\nRpD7 sd7 d7 1G\nVpD8 sd8 gnd DC 0\nRpD8 sd8 d8 1G\nVpD9 sd9 gnd DC 0\nRpD9 sd9 d9 1G\nVpD10 sd10 gnd DC 0\nRpD10 sd10 d10 1G\nVpD11 sd11 gnd DC 0\nRpD11 sd11 d11 1G\nVpD12 sd12 gnd DC 0\nRpD12 sd12 d12 1G\nVpD13 sd13 gnd DC 0\nRpD13 sd13 d13 1G\nVpA0 sa0 gnd DC 0\nRpA0 sa0 a0 1G\nVpA1 sa1 gnd DC 0\nRpA1 sa1 a1 1G\nVpA2 sa2 gnd DC 0\nRpA2 sa2 a2 1G\nVpA3 sa3 gnd DC 0\nRpA3 sa3 a3 1G\nVpA4 sa4 gnd DC 0\nRpA4 sa4 a4 1G\nVpA5 sa5 gnd DC 0\nRpA5 sa5 a5 1G\nVpA6 sa6 gnd DC 0\nRpA6 sa6 a6 1G\nVpA7 sa7 gnd DC 0\nRpA7 sa7 a7 1G\nVusb usb gnd DC 5\nRusb usb v5 0.2\nRq v5 gnd 250\nRg gnd gnd2 0.01\n* 3V3: the board's regulator behind 1 ohm; what it gives is taken from 5V\nV33 r33 gnd DC 3.3\nR33 r33 v33 1\nB33 v5 gnd I=V(r33,v33)/1\n.ends ARDUINO_NANO"
+        }
+      },
+      "footprint": "ARDUINO_NANO_DIP30",
+      "kind": "Custom",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "ARDUINO_NANO"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CVDD",
+            "note": "電源のバイパス。IC のすぐそばに",
+            "pin": "8",
+            "to": "GND",
+            "value": "100n"
+          },
+          {
+            "kind": "R",
+            "name": "RSCL",
+            "note": "I²C の引き上げ (バスに 1 組だけ)",
+            "pin": "2",
+            "to": "8",
+            "value": "4.7k"
+          },
+          {
+            "kind": "R",
+            "name": "RSDA",
+            "note": "I²C の引き上げ (バスに 1 組だけ)",
+            "pin": "1",
+            "to": "8",
+            "value": "4.7k"
+          },
+          {
+            "kind": "R",
+            "name": "RAL",
+            "note": "Alert の引き上げ (使うとき)",
+            "pin": "3",
+            "to": "8",
+            "value": "10k"
+          }
+        ],
+        "name": "MCP9808T-E/MS",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "SCL",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "SDA",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "gap": 1,
+            "kind": "input",
+            "name": "A0",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "A1",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "A2",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "kind": "open_drain",
+            "name": "ALERT",
+            "number": "3",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VDD",
+            "number": "8",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "4",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "rows": [
+            {
+              "name": "電源 VDD",
+              "value": "2.7〜5.5 V"
+            },
+            {
+              "condition": "-20〜100 ℃",
+              "name": "誤差",
+              "value": "±0.25 ℃ (代表)、±0.5 ℃ (最大)"
+            },
+            {
+              "name": "測る時間",
+              "value": "250 ms (0.0625 ℃ 刻み)・30 ms (0.5 ℃ 刻み)"
+            },
+            {
+              "name": "電源電流",
+              "value": "200 µA (代表)"
+            }
+          ],
+          "theta_ja": 211.0,
+          "v_max": 5.5
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+            "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+            "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。",
+            "温度は、試作のタブの「周りの温度」を読みます。マイコンが無いとき (ふつうの過渡解析と DC) は、Alert は動きません。",
+            "4 つの細かさと測る時間、上・下・危険の 3 つの温度と戻りの幅、比較と割り込みの 2 つの動き方、設定のロックも動きます。",
+            "扱わないもの: 測定の誤差、自分の発熱。"
+          ],
+          "name": "I2C_MCP9808",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Microchip MCP9808 データシート (DS25095A、2011)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "text": ".subckt I2C_MCP9808 sda scl alert gnd a2 a1 a0 vdd\n* its side of the bus is the real chip's (avr-sim's c/i2c_sensors.c), which moves the sources and resistances here\nBq vdd gnd I=200u*tanh(max(V(vdd,gnd),0)/1)\n* Alert: an open drain, on while Valert is 1\nValert al gnd DC 0\nBal alert gnd I=V(alert,gnd)*(limit(V(al,gnd),0,1)/60+1e-9)\nRa0 a0 gnd 100Meg\nRa1 a1 gnd 100Meg\nRa2 a2 gnd 100Meg\nRsda sda gnd 100Meg\nRscl scl gnd 100Meg\n.ends I2C_MCP9808"
+        }
+      },
+      "footprint": "MSOP-8_P0.65",
+      "kind": "Custom",
+      "pos": [
+        60,
+        -25
+      ],
+      "refdes": "U2",
+      "rot": 0,
+      "value": "MCP9808T-E/MS"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CVDD",
+            "note": "電源のバイパス。IC のすぐそばに",
+            "pin": "18",
+            "to": "GND",
+            "value": "100n"
+          },
+          {
+            "kind": "R",
+            "name": "RSCL",
+            "note": "I²C の引き上げ (バスに 1 組だけ)",
+            "pin": "1",
+            "to": "18",
+            "value": "4.7k"
+          },
+          {
+            "kind": "R",
+            "name": "RSDA",
+            "note": "I²C の引き上げ (バスに 1 組だけ)",
+            "pin": "2",
+            "to": "18",
+            "value": "4.7k"
+          },
+          {
+            "kind": "R",
+            "name": "RRST",
+            "note": "RESET の引き上げ (VDD へ直接でもよい)",
+            "pin": "6",
+            "to": "18",
+            "value": "10k"
+          }
+        ],
+        "name": "MCP23008-E/P",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "SCL",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "SDA",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "RESET",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "gap": 1,
+            "kind": "input",
+            "name": "A0",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "A1",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "A2",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "gap": 1,
+            "kind": "output",
+            "name": "INT",
+            "number": "8",
+            "side": "left"
+          },
+          {
+            "kind": "nc",
+            "name": "NC",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "GP0",
+            "number": "10",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "GP1",
+            "number": "11",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "GP2",
+            "number": "12",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "GP3",
+            "number": "13",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "GP4",
+            "number": "14",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "GP5",
+            "number": "15",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "GP6",
+            "number": "16",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "GP7",
+            "number": "17",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VDD",
+            "number": "18",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "VSS",
+            "number": "9",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "rows": [
+            {
+              "name": "電源 VDD",
+              "value": "1.8〜5.5 V"
+            },
+            {
+              "name": "出力の電流",
+              "value": "±25 mA (最大定格、1 本)"
+            },
+            {
+              "condition": "5 V",
+              "name": "引き上げの電流",
+              "value": "75 µA (代表)"
+            }
+          ],
+          "v_max": 5.5
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+            "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+            "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。",
+            "入出力の足は、スケッチの指示どおりに回路を動かします (出力は Low 40 Ω・High 100 Ω、入力の引き上げは 67 kΩ と置きました)。足の読み取りと変化は、1 ms ごとに回路と合わせます。",
+            "割り込み (INT) と極性の反転も動きます。"
+          ],
+          "name": "I2C_MCP23008",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Microchip MCP23008 データシート (DS21919E、2007)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18"
+          ],
+          "text": ".subckt I2C_MCP23008 scl sda a2 a1 a0 reset int vss gp0 gp1 gp2 gp3 gp4 gp5 gp6 gp7 vdd\n* its side of the bus is the real chip's (avr-sim's c/i2c_chips.c), which moves the sources and resistances here\nRq vdd vss 5Meg\n* the port pins: Vp.. the level, Rp.. what is behind it (an input until the sketch says otherwise); the interrupt pin let go\nVpGP0 xGP0 vss DC 0\nRpGP0 xGP0 gp0 1e9\nVpGP1 xGP1 vss DC 0\nRpGP1 xGP1 gp1 1e9\nVpGP2 xGP2 vss DC 0\nRpGP2 xGP2 gp2 1e9\nVpGP3 xGP3 vss DC 0\nRpGP3 xGP3 gp3 1e9\nVpGP4 xGP4 vss DC 0\nRpGP4 xGP4 gp4 1e9\nVpGP5 xGP5 vss DC 0\nRpGP5 xGP5 gp5 1e9\nVpGP6 xGP6 vss DC 0\nRpGP6 xGP6 gp6 1e9\nVpGP7 xGP7 vss DC 0\nRpGP7 xGP7 gp7 1e9\nVpINT xINT vss DC 0\nRpINT xINT int 1e9\nRa0 a0 vss 100Meg\nRa1 a1 vss 100Meg\nRa2 a2 vss 100Meg\nRreset reset vss 100Meg\nRsda sda vss 100Meg\nRscl scl vss 100Meg\n.ends I2C_MCP23008"
+        }
+      },
+      "footprint": "DIP-18_W7.62",
+      "kind": "Custom",
+      "pos": [
+        60,
+        20
+      ],
+      "refdes": "U3",
+      "rot": 0,
+      "value": "MCP23008-E/P"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        100,
+        -40
+      ],
+      "refdes": "D1",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        130,
+        -40
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        100,
+        -28
+      ],
+      "refdes": "D2",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        130,
+        -28
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        100,
+        -16
+      ],
+      "refdes": "D3",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        130,
+        -16
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        100,
+        -4
+      ],
+      "refdes": "D4",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        130,
+        -4
+      ],
+      "refdes": "R4",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        100,
+        8
+      ],
+      "refdes": "D5",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        130,
+        8
+      ],
+      "refdes": "R5",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        100,
+        20
+      ],
+      "refdes": "D6",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        130,
+        20
+      ],
+      "refdes": "R6",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        100,
+        32
+      ],
+      "refdes": "D7",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        130,
+        32
+      ],
+      "refdes": "R7",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        100,
+        44
+      ],
+      "refdes": "D8",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        130,
+        44
+      ],
+      "refdes": "R8",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        0,
+        40
+      ],
+      "refdes": "R9",
+      "rot": 0,
+      "value": "4.7k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        0,
+        50
+      ],
+      "refdes": "R10",
+      "rot": 0,
+      "value": "4.7k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        60,
+        55
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "100n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        60,
+        65
+      ],
+      "refdes": "C2",
+      "rot": 0,
+      "value": "100n"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        -7,
+        -8
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        7,
+        0
+      ],
+      "text": "SDA"
+    },
+    {
+      "pos": [
+        7,
+        2
+      ],
+      "text": "SCL"
+    },
+    {
+      "pos": [
+        7,
+        8
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        7,
+        12
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        53,
+        -30
+      ],
+      "text": "SCL"
+    },
+    {
+      "pos": [
+        53,
+        -28
+      ],
+      "text": "SDA"
+    },
+    {
+      "pos": [
+        53,
+        -24
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        53,
+        -22
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        53,
+        -20
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        60,
+        -36
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        -14
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        53,
+        11
+      ],
+      "text": "SCL"
+    },
+    {
+      "pos": [
+        53,
+        13
+      ],
+      "text": "SDA"
+    },
+    {
+      "pos": [
+        53,
+        15
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        53,
+        19
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        53,
+        21
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        53,
+        23
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        67,
+        13
+      ],
+      "text": "L0"
+    },
+    {
+      "pos": [
+        67,
+        15
+      ],
+      "text": "L1"
+    },
+    {
+      "pos": [
+        67,
+        17
+      ],
+      "text": "L2"
+    },
+    {
+      "pos": [
+        67,
+        19
+      ],
+      "text": "L3"
+    },
+    {
+      "pos": [
+        67,
+        21
+      ],
+      "text": "L4"
+    },
+    {
+      "pos": [
+        67,
+        23
+      ],
+      "text": "L5"
+    },
+    {
+      "pos": [
+        67,
+        25
+      ],
+      "text": "L6"
+    },
+    {
+      "pos": [
+        67,
+        27
+      ],
+      "text": "L7"
+    },
+    {
+      "pos": [
+        60,
+        5
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        35
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        95,
+        -40
+      ],
+      "text": "L0"
+    },
+    {
+      "pos": [
+        105,
+        -40
+      ],
+      "text": "K0"
+    },
+    {
+      "pos": [
+        125,
+        -40
+      ],
+      "text": "K0"
+    },
+    {
+      "pos": [
+        135,
+        -40
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        95,
+        -28
+      ],
+      "text": "L1"
+    },
+    {
+      "pos": [
+        105,
+        -28
+      ],
+      "text": "K1"
+    },
+    {
+      "pos": [
+        125,
+        -28
+      ],
+      "text": "K1"
+    },
+    {
+      "pos": [
+        135,
+        -28
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        95,
+        -16
+      ],
+      "text": "L2"
+    },
+    {
+      "pos": [
+        105,
+        -16
+      ],
+      "text": "K2"
+    },
+    {
+      "pos": [
+        125,
+        -16
+      ],
+      "text": "K2"
+    },
+    {
+      "pos": [
+        135,
+        -16
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        95,
+        -4
+      ],
+      "text": "L3"
+    },
+    {
+      "pos": [
+        105,
+        -4
+      ],
+      "text": "K3"
+    },
+    {
+      "pos": [
+        125,
+        -4
+      ],
+      "text": "K3"
+    },
+    {
+      "pos": [
+        135,
+        -4
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        95,
+        8
+      ],
+      "text": "L4"
+    },
+    {
+      "pos": [
+        105,
+        8
+      ],
+      "text": "K4"
+    },
+    {
+      "pos": [
+        125,
+        8
+      ],
+      "text": "K4"
+    },
+    {
+      "pos": [
+        135,
+        8
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        95,
+        20
+      ],
+      "text": "L5"
+    },
+    {
+      "pos": [
+        105,
+        20
+      ],
+      "text": "K5"
+    },
+    {
+      "pos": [
+        125,
+        20
+      ],
+      "text": "K5"
+    },
+    {
+      "pos": [
+        135,
+        20
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        95,
+        32
+      ],
+      "text": "L6"
+    },
+    {
+      "pos": [
+        105,
+        32
+      ],
+      "text": "K6"
+    },
+    {
+      "pos": [
+        125,
+        32
+      ],
+      "text": "K6"
+    },
+    {
+      "pos": [
+        135,
+        32
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        95,
+        44
+      ],
+      "text": "L7"
+    },
+    {
+      "pos": [
+        105,
+        44
+      ],
+      "text": "K7"
+    },
+    {
+      "pos": [
+        125,
+        44
+      ],
+      "text": "K7"
+    },
+    {
+      "pos": [
+        135,
+        44
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -5,
+        40
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        5,
+        40
+      ],
+      "text": "SDA"
+    },
+    {
+      "pos": [
+        -5,
+        50
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        5,
+        50
+      ],
+      "text": "SCL"
+    },
+    {
+      "pos": [
+        55,
+        55
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        65,
+        55
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        55,
+        65
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        65,
+        65
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "no_connects": [
+    [
+      "U1",
+      "1"
+    ],
+    [
+      "U1",
+      "2"
+    ],
+    [
+      "U1",
+      "3"
+    ],
+    [
+      "U1",
+      "5"
+    ],
+    [
+      "U1",
+      "6"
+    ],
+    [
+      "U1",
+      "7"
+    ],
+    [
+      "U1",
+      "8"
+    ],
+    [
+      "U1",
+      "9"
+    ],
+    [
+      "U1",
+      "10"
+    ],
+    [
+      "U1",
+      "11"
+    ],
+    [
+      "U1",
+      "12"
+    ],
+    [
+      "U1",
+      "13"
+    ],
+    [
+      "U1",
+      "14"
+    ],
+    [
+      "U1",
+      "15"
+    ],
+    [
+      "U1",
+      "16"
+    ],
+    [
+      "U1",
+      "17"
+    ],
+    [
+      "U1",
+      "18"
+    ],
+    [
+      "U1",
+      "19"
+    ],
+    [
+      "U1",
+      "20"
+    ],
+    [
+      "U1",
+      "21"
+    ],
+    [
+      "U1",
+      "22"
+    ],
+    [
+      "U1",
+      "25"
+    ],
+    [
+      "U1",
+      "26"
+    ],
+    [
+      "U1",
+      "28"
+    ],
+    [
+      "U1",
+      "30"
+    ],
+    [
+      "U2",
+      "3"
+    ],
+    [
+      "U3",
+      "8"
+    ],
+    [
+      "U3",
+      "7"
+    ]
+  ],
+  "sketch_real": [
+    "U1"
+  ],
+  "sketches": {
+    "U1": "// A thermometer with a bar of eight LEDs: the MCP9808 measures, the MCP23008 lights one LED at 20 deg C and one more for every 2 degrees.\n// Both are on the same two wires, A4 (SDA) and A5 (SCL).\n#include <Wire.h>\n\nconst byte SENSOR = 0x18, PORT = 0x20;\n\nvoid setPort(byte reg, byte value) {\n  Wire.beginTransmission(PORT);\n  Wire.write(reg);\n  Wire.write(value);\n  Wire.endTransmission();\n}\n\nfloat readTemperature() {\n  Wire.beginTransmission(SENSOR);\n  Wire.write(5);                 // the register of the temperature\n  Wire.endTransmission(false);\n  Wire.requestFrom(SENSOR, (byte)2);\n  int v = (Wire.read() & 0x1F) << 8;\n  v |= Wire.read();\n  if (v & 0x1000) v -= 0x2000;   // below zero\n  return v / 16.0;\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  Wire.begin();\n  setPort(0x00, 0x00);           // IODIR: all eight are outputs\n  delay(300);                    // the first measurement takes 250 ms\n}\n\nvoid loop() {\n  float t = readTemperature();\n  int n = constrain((int)((t - 18) / 2), 0, 8);\n  setPort(0x09, (1 << n) - 1);   // GPIO: the lowest n are high\n  Serial.print(t, 2);\n  Serial.print(\" C \");\n  Serial.println(n);\n  delay(500);\n}\n"
+  },
+  "wires": [
+    {
+      "a": [
+        -4,
+        -8
+      ],
+      "b": [
+        -7,
+        -8
+      ]
+    },
+    {
+      "a": [
+        4,
+        0
+      ],
+      "b": [
+        7,
+        0
+      ]
+    },
+    {
+      "a": [
+        4,
+        2
+      ],
+      "b": [
+        7,
+        2
+      ]
+    },
+    {
+      "a": [
+        4,
+        8
+      ],
+      "b": [
+        7,
+        8
+      ]
+    },
+    {
+      "a": [
+        4,
+        12
+      ],
+      "b": [
+        7,
+        12
+      ]
+    },
+    {
+      "a": [
+        56,
+        -30
+      ],
+      "b": [
+        53,
+        -30
+      ]
+    },
+    {
+      "a": [
+        56,
+        -28
+      ],
+      "b": [
+        53,
+        -28
+      ]
+    },
+    {
+      "a": [
+        56,
+        -24
+      ],
+      "b": [
+        53,
+        -24
+      ]
+    },
+    {
+      "a": [
+        56,
+        -22
+      ],
+      "b": [
+        53,
+        -22
+      ]
+    },
+    {
+      "a": [
+        56,
+        -20
+      ],
+      "b": [
+        53,
+        -20
+      ]
+    },
+    {
+      "a": [
+        60,
+        -33
+      ],
+      "b": [
+        60,
+        -36
+      ]
+    },
+    {
+      "a": [
+        60,
+        -17
+      ],
+      "b": [
+        60,
+        -14
+      ]
+    },
+    {
+      "a": [
+        56,
+        11
+      ],
+      "b": [
+        53,
+        11
+      ]
+    },
+    {
+      "a": [
+        56,
+        13
+      ],
+      "b": [
+        53,
+        13
+      ]
+    },
+    {
+      "a": [
+        56,
+        15
+      ],
+      "b": [
+        53,
+        15
+      ]
+    },
+    {
+      "a": [
+        56,
+        19
+      ],
+      "b": [
+        53,
+        19
+      ]
+    },
+    {
+      "a": [
+        56,
+        21
+      ],
+      "b": [
+        53,
+        21
+      ]
+    },
+    {
+      "a": [
+        56,
+        23
+      ],
+      "b": [
+        53,
+        23
+      ]
+    },
+    {
+      "a": [
+        64,
+        13
+      ],
+      "b": [
+        67,
+        13
+      ]
+    },
+    {
+      "a": [
+        64,
+        15
+      ],
+      "b": [
+        67,
+        15
+      ]
+    },
+    {
+      "a": [
+        64,
+        17
+      ],
+      "b": [
+        67,
+        17
+      ]
+    },
+    {
+      "a": [
+        64,
+        19
+      ],
+      "b": [
+        67,
+        19
+      ]
+    },
+    {
+      "a": [
+        64,
+        21
+      ],
+      "b": [
+        67,
+        21
+      ]
+    },
+    {
+      "a": [
+        64,
+        23
+      ],
+      "b": [
+        67,
+        23
+      ]
+    },
+    {
+      "a": [
+        64,
+        25
+      ],
+      "b": [
+        67,
+        25
+      ]
+    },
+    {
+      "a": [
+        64,
+        27
+      ],
+      "b": [
+        67,
+        27
+      ]
+    },
+    {
+      "a": [
+        60,
+        8
+      ],
+      "b": [
+        60,
+        5
+      ]
+    },
+    {
+      "a": [
+        60,
+        32
+      ],
+      "b": [
+        60,
+        35
+      ]
+    },
+    {
+      "a": [
+        98,
+        -40
+      ],
+      "b": [
+        95,
+        -40
+      ]
+    },
+    {
+      "a": [
+        102,
+        -40
+      ],
+      "b": [
+        105,
+        -40
+      ]
+    },
+    {
+      "a": [
+        128,
+        -40
+      ],
+      "b": [
+        125,
+        -40
+      ]
+    },
+    {
+      "a": [
+        132,
+        -40
+      ],
+      "b": [
+        135,
+        -40
+      ]
+    },
+    {
+      "a": [
+        98,
+        -28
+      ],
+      "b": [
+        95,
+        -28
+      ]
+    },
+    {
+      "a": [
+        102,
+        -28
+      ],
+      "b": [
+        105,
+        -28
+      ]
+    },
+    {
+      "a": [
+        128,
+        -28
+      ],
+      "b": [
+        125,
+        -28
+      ]
+    },
+    {
+      "a": [
+        132,
+        -28
+      ],
+      "b": [
+        135,
+        -28
+      ]
+    },
+    {
+      "a": [
+        98,
+        -16
+      ],
+      "b": [
+        95,
+        -16
+      ]
+    },
+    {
+      "a": [
+        102,
+        -16
+      ],
+      "b": [
+        105,
+        -16
+      ]
+    },
+    {
+      "a": [
+        128,
+        -16
+      ],
+      "b": [
+        125,
+        -16
+      ]
+    },
+    {
+      "a": [
+        132,
+        -16
+      ],
+      "b": [
+        135,
+        -16
+      ]
+    },
+    {
+      "a": [
+        98,
+        -4
+      ],
+      "b": [
+        95,
+        -4
+      ]
+    },
+    {
+      "a": [
+        102,
+        -4
+      ],
+      "b": [
+        105,
+        -4
+      ]
+    },
+    {
+      "a": [
+        128,
+        -4
+      ],
+      "b": [
+        125,
+        -4
+      ]
+    },
+    {
+      "a": [
+        132,
+        -4
+      ],
+      "b": [
+        135,
+        -4
+      ]
+    },
+    {
+      "a": [
+        98,
+        8
+      ],
+      "b": [
+        95,
+        8
+      ]
+    },
+    {
+      "a": [
+        102,
+        8
+      ],
+      "b": [
+        105,
+        8
+      ]
+    },
+    {
+      "a": [
+        128,
+        8
+      ],
+      "b": [
+        125,
+        8
+      ]
+    },
+    {
+      "a": [
+        132,
+        8
+      ],
+      "b": [
+        135,
+        8
+      ]
+    },
+    {
+      "a": [
+        98,
+        20
+      ],
+      "b": [
+        95,
+        20
+      ]
+    },
+    {
+      "a": [
+        102,
+        20
+      ],
+      "b": [
+        105,
+        20
+      ]
+    },
+    {
+      "a": [
+        128,
+        20
+      ],
+      "b": [
+        125,
+        20
+      ]
+    },
+    {
+      "a": [
+        132,
+        20
+      ],
+      "b": [
+        135,
+        20
+      ]
+    },
+    {
+      "a": [
+        98,
+        32
+      ],
+      "b": [
+        95,
+        32
+      ]
+    },
+    {
+      "a": [
+        102,
+        32
+      ],
+      "b": [
+        105,
+        32
+      ]
+    },
+    {
+      "a": [
+        128,
+        32
+      ],
+      "b": [
+        125,
+        32
+      ]
+    },
+    {
+      "a": [
+        132,
+        32
+      ],
+      "b": [
+        135,
+        32
+      ]
+    },
+    {
+      "a": [
+        98,
+        44
+      ],
+      "b": [
+        95,
+        44
+      ]
+    },
+    {
+      "a": [
+        102,
+        44
+      ],
+      "b": [
+        105,
+        44
+      ]
+    },
+    {
+      "a": [
+        128,
+        44
+      ],
+      "b": [
+        125,
+        44
+      ]
+    },
+    {
+      "a": [
+        132,
+        44
+      ],
+      "b": [
+        135,
+        44
+      ]
+    },
+    {
+      "a": [
+        -2,
+        40
+      ],
+      "b": [
+        -5,
+        40
+      ]
+    },
+    {
+      "a": [
+        2,
+        40
+      ],
+      "b": [
+        5,
+        40
+      ]
+    },
+    {
+      "a": [
+        -2,
+        50
+      ],
+      "b": [
+        -5,
+        50
+      ]
+    },
+    {
+      "a": [
+        2,
+        50
+      ],
+      "b": [
+        5,
+        50
+      ]
+    },
+    {
+      "a": [
+        58,
+        55
+      ],
+      "b": [
+        55,
+        55
+      ]
+    },
+    {
+      "a": [
+        62,
+        55
+      ],
+      "b": [
+        65,
+        55
+      ]
+    },
+    {
+      "a": [
+        58,
+        65
+      ],
+      "b": [
+        55,
+        65
+      ]
+    },
+    {
+      "a": [
+        62,
+        65
+      ],
+      "b": [
+        65,
+        65
+      ]
+    }
+  ]
+}

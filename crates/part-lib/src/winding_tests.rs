@@ -21,8 +21,8 @@ fn small_outlines_are_numbered_counter_clockwise() {
     feet.extend(["SOT-23", "SOT-23-3", "SOT-23-5", "SOT-23-6", "SOT-223"].iter().map(|n| (format!("built-in {n}"), pcb_core::footprints::get(n).unwrap())));
     let mut wrong = vec![];
     let mut n = 0;
-    // (the BME280 is numbered clockwise: its data sheet says so, section 7.1)
-    for (name, f) in feet.iter().filter(|(_, f)| outline(&f.name) && f.name != "LGA-8_BME280") {
+    // (the BME280 and the BMP280 are numbered clockwise: their data sheets say so, section 7.1 and figure 19)
+    for (name, f) in feet.iter().filter(|(_, f)| outline(&f.name) && !["LGA-8_BME280", "LGA-8_BMP280"].contains(&f.name.as_str())) {
         // the built-in transistor names its pads by the leads: B, E, C are 1, 2, 3
         let num = |p: &str| match p { "B" => Some(1), "E" => Some(2), "C" => Some(3), _ => p.parse::<u32>().ok() };
         let mut pads: Vec<(u32, (f64, f64))> = vec![];

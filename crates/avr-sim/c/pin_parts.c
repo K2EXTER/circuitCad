@@ -1,5 +1,5 @@
 // The parts on the chip's pins: see pin_parts.h. From the data sheets: Microchip MCP3004/3008 (DS21295D, section 5), MCP3204/3208 (DS21298E,
-// sections 5 and 6), MCP4921/4922 (DS21897B, sections 4 and 5), 25AA256/25LC256 (DS20001822H,
+// sections 5 and 6), MCP4921/4922 (DS21897B, sections 4 and 5), MCP3202 (DS21034F, section 5), MCP4131 (DS22060B, sections 4, 6 and 7), 25AA256/25LC256 (DS20001822H,
 // section 2) and 23A1024/23LC1024 (DS20005142, section 2), Maxim MAX7219 (19-4452) and DS18B20, Aosong AM2303, Worldsemi WS2812B, ElecFreaks
 // HC-SR04, Avia HX711.
 #include <math.h>
@@ -279,6 +279,46 @@ static void spi_clock(pinparts_t * b, part_t * p, int level, int din) {
 			}
 		}
 		return;
+	case PART_MCP3202:
+		if (level) {
+			if (!p->st) { p->st = din; p->n = 0; p->sr = 0; return; }
+			if (++p->n <= 3) p->sr = p->sr << 1 | (uint32_t)din; // one channel or both, which, the highest bit first
+		} else if (p->st) {
+			if (p->n == 3) {
+				int ch = (p->sr >> 1) & 1;
+				double v = p->in[ch] - ((p->sr & 4) ? 0 : p->in[ch ^ 1]), full = p->in[2] > 0.01 ? p->in[2] : 0.01;
+				double c = floor(v / full * 4096);
+				p->code = c < 0 ? 0 : c > 4095 ? 4095 : (int64_t)c;
+				pull(p, 3, 0);
+			} else if (p->n > 3) {
+				// twelve bits; then zeros, or the same from the last one on
+				int k = p->n - 4;
+				pull(p, 3, k <= 11 ? (int)(p->code >> (11 - k)) & 1 : k <= 22 && !(p->sr & 1) ? (int)(p->code >> (k - 11)) & 1 : 0);
+			}
+		}
+		return;
+	case PART_MCP4131: {
+		// commands one after the other while it is selected: eight bits to step, sixteen to write; a wrong one, and it waits for the select
+		if (!level || p->st) return;
+		p->sr = p->sr << 1 | (uint32_t)din;
+		p->n++;
+		uint32_t c = p->n == 16 ? p->sr >> 8 : p->sr;
+		int at = (c >> 4) & 15, what = (c >> 2) & 3;
+		if (p->n == 8) {
+			if (what == 1 && at == 0) { if (p->reg[0] < 128) p->reg[0]++; }
+			else if (what == 2 && at == 0) { if (p->reg[0] > 0) p->reg[0]--; }
+			else if (what == 0 && (at == 0 || at == 4)) return; // its second byte is to come
+			else if (what == 3) return;
+			else p->st = 1;
+			p->n = 0; p->sr = 0;
+		} else if (p->n == 16) {
+			uint32_t v = p->sr & 0x1ff;
+			if (what == 0 && at == 0) p->reg[0] = (uint8_t)(v > 128 ? 128 : v);
+			else if (what == 0) p->reg[1] = (uint8_t)v;
+			p->n = 0; p->sr = 0;
+		}
+		return;
+	}
 	default:
 		if (level) mem_rise(b, p, din);
 		else mem_fall(b, p);
@@ -569,6 +609,7 @@ static void scale_time(pinparts_t * b, part_t * p) {
 static void edge(pinparts_t * b, part_t * p, int wire, int level) {
 	switch (p->kind) {
 	case PART_MCP3008: case PART_MAX7219: case PART_25LC256: case PART_23LC1024: case PART_MCP3208: case PART_MCP3204: case PART_MCP4922:
+	case PART_MCP3202: case PART_MCP4131:
 		if (wire == 0) spi_select(b, p, level);
 		else if (wire == 3 && p->kind == PART_MCP4922) dac_load(p);
 		else if (wire == 1 && spi_listens(p)) spi_clock(b, p, level, spi_din(b, p, p->w[2] ? p->w[2]->level : 0));
@@ -609,6 +650,7 @@ static void power(pinparts_t * b, part_t * p, int on) {
 	if (!on) return;
 	switch (p->kind) {
 	case PART_23LC1024: p->reg[0] = 0x40; break;
+	case PART_MCP4131: p->reg[0] = 64; p->reg[1] = 0xff; break;
 	case PART_DS18B20: {
 		// 85 degrees until the first conversion
 		static const uint8_t S[8] = { 0x50, 0x05, 0, 0, 0, 0xff, 0x0c, 0x10 };
@@ -650,7 +692,7 @@ int pinparts_add(pinparts_t * b, int kind, const uint8_t * ports, const uint8_t 
 	for (int k = 0; k < need; k++)
 		if (!p->w[k]) return -1;
 	int out = spi_kind(kind) ? 3 : kind >= PART_HCSR04 ? 1 : kind == PART_WS2812B ? -1 : 0;
-	if (kind == PART_MAX7219 || kind == PART_MCP4922) out = -1;
+	if (kind == PART_MAX7219 || kind == PART_MCP4922 || kind == PART_MCP4131) out = -1;
 	if (out >= 0 && p->w[out]) p->w[out]->drivable = 1;
 	uint32_t room = 0;
 	switch (kind) {
@@ -695,6 +737,7 @@ void pinparts_out(pinparts_t * b, int id, double * out) {
 	if (id < 0 || id >= b->n) return;
 	part_t * p = &b->part[id];
 	if (p->kind == PART_HCSR04) out[0] = p->pull[1] == 1;
+	if (p->kind == PART_MCP4131 && p->powered) { out[0] = p->reg[0]; out[1] = p->reg[1] & 15; }
 	if (p->kind == PART_MCP4922 && p->powered)
 		for (int k = 0; k < 2; k++) {
 			int hi = p->reg[4 + 2 * k];
