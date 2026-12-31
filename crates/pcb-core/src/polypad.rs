@@ -168,6 +168,24 @@ impl PolyPad {
             .fold(0.0, f64::max)
     }
 
+    /// How far from `p` (in the copper) the outline is in the direction `(c, s)`: the first time it is met.
+    pub fn reach(&self, p: Point, c: f64, s: f64) -> f64 {
+        let k = &self.0.points;
+        (0..k.len())
+            .filter_map(|i| {
+                let (a, b) = (k[i], k[(i + 1) % k.len()]);
+                let (a, b) = ((a.x - p.x, a.y - p.y), (b.x - p.x, b.y - p.y));
+                let (na, nb) = (c * a.1 - s * a.0, c * b.1 - s * b.0);
+                if (na > 0.0) == (nb > 0.0) {
+                    return None;
+                }
+                let t = na / (na - nb);
+                Some((c * a.0 + s * a.1) * (1.0 - t) + (c * b.0 + s * b.1) * t).filter(|d| *d >= -1e-9)
+            })
+            .fold(f64::MAX, f64::min)
+            .max(0.0)
+    }
+
     /// The point of the copper nearest to `p` that is `inset` mm in from the edge (less where the pad is not that wide): where a track
     /// that comes to `p` ends, with its width on the pad and not along its edge.
     pub fn nearest(&self, p: Point, inset: f64) -> Point {

@@ -591,7 +591,7 @@ fn holder(board: &Board, p: Point, side: Side, (ux, uy): (f64, f64)) -> Option<(
         let (w, h) = q.shape.size();
         if (q.drill.is_some() || q.side == side) && q.covers(p, 1e-6) {
             if matches!(q.shape, PadShape::Poly(_)) {
-                return None; // no face or round end to match: the track runs into the outline as it is
+                return None; // no face or round end to match: `pad_fillet` works from the outline
             }
             if !q.shape.is_rectangular() {
                 // a round end has no flat edge to match: the teardrop starts across the pad's middle (at the foot of the
@@ -620,6 +620,10 @@ fn holder(board: &Board, p: Point, side: Side, (ux, uy): (f64, f64)) -> Option<(
     board.vias.iter().find(|v| v.pos.dist(p) <= v.diameter / 2.0 + 1e-6).and_then(|v| (p.dist(v.pos) < 0.05).then_some((v.diameter, 0.0, true, 0.0)))
 }
 
+/// How far (mm) the teardrop of a round pad or via reaches beyond its edge at most: it is there to strengthen the joint, which a longer
+/// one does no better.
+const MAX_ROUND_TAIL: f64 = 1.0;
+
 /// Where a track ends on a pad or via that is wider than the track: from the edge of the pad, a short stretch that
 /// narrows from the width of that edge to the track's (a teardrop), so the track does not meet the pad in one jump.
 fn pad_taper(board: &Board, i: usize, is_a: bool) -> Option<Edit> {
@@ -643,12 +647,13 @@ fn pad_taper(board: &Board, i: usize, is_a: bool) -> Option<Edit> {
     // a track that runs into another pad at its far end shares its length with the teardrop there (half each: that also
     // keeps a second run from tapering the same end again). Otherwise the whole length but a little is free, and a
     // short track (such as the lead the router makes) gets a shorter, steeper teardrop rather than none.
-    let far_on_pad = holder(board, far, t.side, (-ux, -uy)).is_some();
+    let far_on_pad = holder(board, far, t.side, (-ux, -uy)).is_some() || exit_view(board, far, t.side, (-ux, -uy)).is_some();
     let limit = if far_on_pad { len / 2.0 } else { len - 0.05 };
     // on a round pad the ramp is measured from the middle of the pad (the foot of its centre): through the pad (`out`, where the
-    // track's line leaves the circle) and then at most half the pad's diameter beyond it, so a big pad does not get a long tail
+    // track's line leaves the circle) and then at most half the pad's diameter beyond it, and never more than
+    // `MAX_ROUND_TAIL`, so a big pad does not get a long tail
     let out = if round { ((top / 2.0).powi(2) - off * off).max(0.0).sqrt() } else { 0.0 };
-    let beyond = if round { dw.min(top * 0.5) } else { dw * 1.5 };
+    let beyond = if round { dw.min(top * 0.5).min(MAX_ROUND_TAIL) } else { dw * 1.5 };
     let full = out + beyond;
     let ramp = full.min(limit - exit);
     if exit + ramp > limit + 1e-9 || ramp - out < beyond.min((dw * 0.3).max(0.15)) || exit + ramp < 0.05 {
@@ -690,23 +695,6 @@ fn pad_taper(board: &Board, i: usize, is_a: bool) -> Option<Edit> {
         let f = Point::new(v.x + ux * exit, v.y + uy * exit);
         let pt = |x: f64, y: f64| Point::new(f.x + ux * x + nx * y, f.y + uy * x + ny * y);
         (vec![pt(0.0, off), pt(ax, ay), pt(qx, -qy), pt(qx, qy), pt(bx, by)], exit + lp)
-    } else if ux.abs() > 1e-6 && uy.abs() > 1e-6 {
-        // leaving a rectangular pad at a slant: a base across the track would poke out past the pad's edge with its corners. The
-        // teardrop is the hull of the pad and the track's two edges at the end of the ramp: its sides are the lines from there that
-        // just touch the pad, like on a round pad.
-        let pad = board.pads.iter().find(|q| (q.drill.is_some() || q.side == t.side) && q.shape.contains(v.x - q.pos.x, v.y - q.pos.y, -1e-6))?;
-        let s = exit + ramp + 0.02;
-        let (nx, ny) = (-uy, ux);
-        let h = t.width / 2.0;
-        // only the part of the pad's outline near where the track leaves it: the hull of a whole long pad would be a wide fan
-        let e = Point::new(v.x + ux * exit, v.y + uy * exit);
-        let reach = h + 0.6 * ramp;
-        let mut pts: Vec<Point> = pad_points(pad).into_iter().filter(|p| p.dist(e) <= reach).collect();
-        if pts.len() < 2 {
-            return None;
-        }
-        pts.extend([Point::new(v.x + ux * s - nx * h, v.y + uy * s - ny * h), Point::new(v.x + ux * s + nx * h, v.y + uy * s + ny * h)]);
-        (hull(pts), exit + ramp)
     } else {
         (band_off(v, (ux, uy), exit - 0.05, exit + ramp + 0.02, (exit, exit + ramp), (top, t.width), (off, 0.0)), exit + ramp)
     };
@@ -716,56 +704,6 @@ fn pad_taper(board: &Board, i: usize, is_a: bool) -> Option<Edit> {
         patch: Patch { side: t.side, outline, track: i },
     });
     Some(Edit { trims: vec![(i, is_a, at(exit + ramp))], pieces, patch: None, live, kind: Kind::Taper, touches: vec![i] })
-}
-
-/// The outline of a rectangular pad as points about 0.02 mm apart, its rounded corners as short runs of points (for [`hull`]).
-fn pad_points(q: &Pad) -> Vec<Point> {
-    let (w, h) = q.shape.size();
-    let r = q.shape.corner_radius().min(w / 2.0).min(h / 2.0);
-    let (cx, cy) = (w / 2.0 - r, h / 2.0 - r);
-    let mut out = vec![];
-    let corners = [(1.0, 1.0, 0.0), (-1.0, 1.0, 90.0), (-1.0, -1.0, 180.0), (1.0, -1.0, 270.0)];
-    for (n, &(sx, sy, a0)) in corners.iter().enumerate() {
-        for k in 0..=6 {
-            let a = (a0 + 15.0 * k as f64).to_radians();
-            out.push(Point::new(q.pos.x + sx * cx + r * a.cos(), q.pos.y + sy * cy + r * a.sin()));
-        }
-        // the flat side to the next corner
-        let from = *out.last().unwrap();
-        let (nx, ny, na) = corners[(n + 1) % 4];
-        let a = na.to_radians();
-        let to = Point::new(q.pos.x + nx * cx + r * a.cos(), q.pos.y + ny * cy + r * a.sin());
-        let steps = (from.dist(to) / 0.02).ceil() as usize;
-        out.extend((1..steps).map(|k| {
-            let f = k as f64 / steps as f64;
-            Point::new(from.x + (to.x - from.x) * f, from.y + (to.y - from.y) * f)
-        }));
-    }
-    out
-}
-
-/// The convex hull of the points, counter-clockwise (the monotone chain).
-fn hull(mut pts: Vec<Point>) -> Vec<Point> {
-    pts.sort_by(|a, b| a.x.total_cmp(&b.x).then(a.y.total_cmp(&b.y)));
-    let cross = |o: Point, a: Point, b: Point| (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-    let mut lower: Vec<Point> = vec![];
-    for &p in &pts {
-        while lower.len() >= 2 && cross(lower[lower.len() - 2], lower[lower.len() - 1], p) <= 1e-12 {
-            lower.pop();
-        }
-        lower.push(p);
-    }
-    let mut upper: Vec<Point> = vec![];
-    for &p in pts.iter().rev() {
-        while upper.len() >= 2 && cross(upper[upper.len() - 2], upper[upper.len() - 1], p) <= 1e-12 {
-            upper.pop();
-        }
-        upper.push(p);
-    }
-    lower.pop();
-    upper.pop();
-    lower.extend(upper);
-    lower
 }
 
 /// A track that comes straight into one face of a pad that is deeper than the track is wide (across the track) but shallower than half
@@ -839,8 +777,11 @@ fn pad_neck(board: &Board, i: usize, is_a: bool) -> Option<Edit> {
     let straight = pad.shape.is_rectangular() && (axis_x || uy.abs() > 0.9999);
     let short = match pad.shape {
         PadShape::Circle { d } => d - 2.0 * v.dist(pad.pos),
-        // twice the way to the outline
-        PadShape::Poly(p) => -2.0 * p.distance(Point::new(v.x - pad.pos.x, v.y - pad.pos.y)),
+        // across the track, to the outline on the nearer side (a track that ends just inside a long side has room, one beside a corner less)
+        PadShape::Poly(p) => {
+            let at = Point::new(v.x - pad.pos.x, v.y - pad.pos.y);
+            2.0 * p.reach(at, -uy, ux).min(p.reach(at, uy, -ux))
+        }
         _ if straight => 2.0 * if axis_x { h / 2.0 - dy } else { w / 2.0 - dx },
         _ => 2.0 * (w / 2.0 - dx).min(h / 2.0 - dy),
     };
@@ -962,45 +903,242 @@ fn trunk_blocks(board: &Board, conn: &crate::drc::Connectivity) -> Vec<(Vec<Poin
     out
 }
 
-/// The face of a rectangular pad that a track leaves straight out of (at a right angle): which pad, how far (mm) along the
-/// track from its end `p` the face is, and where the flat part of the face (between the rounded corners) ends to the sides of the track's line (`lo` < 0 <
-/// `hi` when the track leaves between them; measured to the left of the way out, `(-uy, ux)`).
-struct Face {
+/// The outline of a pad as a track that leaves it sees it (`exit_view`): along the track from its end `v` (s) and across it (t), and
+/// from where the track's middle line leaves the outline, the way along it to either side.
+struct ExitView {
     pad: usize,
+    /// Straight out of a side of a rectangle.
+    square: bool,
+    /// Where the middle line leaves the outline (s).
     exit: f64,
-    lo: f64,
-    hi: f64,
+    /// The last stretch (mm) of `left` and `right` that is rounded off (a rectangle's corner): no fillet there.
+    round: f64,
+    /// The points of the outline from there to the left, up to the first corner, or past one that sticks out to the next (t is positive at once: for the right side it is mirrored).
+    left: Vec<(f64, f64)>,
+    right: Vec<(f64, f64)>,
+    /// The whole outline (s, t), to see what a fillet would run into.
+    ring: Vec<(f64, f64)>,
 }
 
-fn flat_face(board: &Board, p: Point, side: Side, (ux, uy): (f64, f64)) -> Option<Face> {
-    for (n, q) in board.pads.iter().enumerate() {
-        let (w, h) = q.shape.size();
-        if (q.drill.is_some() || q.side == side) && q.covers(p, 1e-6) {
-            if !q.shape.is_rectangular() {
+/// A turn (degrees) of the outline that is a corner: the short lines an arc is made of turn less.
+const OUTLINE_CORNER: f64 = 25.0;
+
+/// The outline of a pad's shape round its position, and how much (mm) of each straight side is rounded off at its corners: those of a
+/// rectangle left straight out of a side (`square`) are left out of the outline (the fillets keep to the flat part of the side).
+fn outline_of(shape: PadShape, square: bool) -> (Vec<Point>, f64) {
+    match shape {
+        PadShape::Poly(o) => (o.points().to_vec(), 0.0),
+        PadShape::Rect { w, h } | PadShape::RoundRect { w, h, .. } if square || shape.corner_radius() < 1e-6 => {
+            let (x, y) = (w / 2.0, h / 2.0);
+            (vec![Point::new(-x, -y), Point::new(x, -y), Point::new(x, y), Point::new(-x, y)], shape.corner_radius())
+        }
+        _ => (crate::zonefill::pad_path(Point::default(), shape, 0.0).iter().map(|q| Point::new(q[0], q[1])).collect(), 0.0),
+    }
+}
+
+/// How the track that ends at `p` and goes in the direction `u` leaves the pad it ends on. `None`: no pad there, or one whose shape has
+/// a teardrop of its own (`pad_taper`: a circle).
+fn exit_view(board: &Board, p: Point, side: Side, (ux, uy): (f64, f64)) -> Option<ExitView> {
+    let (n, q) = board.pads.iter().enumerate().find(|(_, q)| (q.drill.is_some() || q.side == side) && q.covers(p, 1e-6))?;
+    let square = q.shape.is_rectangular() && (ux.abs() <= 1e-6 || uy.abs() <= 1e-6);
+    let ours = !matches!(q.shape, PadShape::Circle { .. });
+    #[cfg(test)]
+    let ours = ours || EVERY_SHAPE.load(std::sync::atomic::Ordering::Relaxed);
+    if !ours {
+        return None;
+    }
+    let (outline, round) = outline_of(q.shape, square);
+    let ring: Vec<(f64, f64)> = outline
+        .iter()
+        .map(|k| {
+            let (dx, dy) = (q.pos.x + k.x - p.x, q.pos.y + k.y - p.y);
+            (dx * ux + dy * uy, dy * ux - dx * uy)
+        })
+        .collect();
+    let m = ring.len();
+    // the first side the middle line crosses on the way out (it starts in the pad, or on its edge)
+    let (k, exit) = (0..m)
+        .filter_map(|k| {
+            let ((s0, t0), (s1, t1)) = (ring[k], ring[(k + 1) % m]);
+            if (t0 > 0.0) == (t1 > 0.0) {
                 return None;
             }
-            let exit = |half: f64, off: f64, u: f64| if u.abs() > 1e-9 { (half * u.signum() - off) / u } else { f64::INFINITY };
-            let (tx, ty) = (exit(w / 2.0, p.x - q.pos.x, ux), exit(h / 2.0, p.y - q.pos.y, uy));
-            let x_face = tx <= ty;
-            // only straight out of a face: along x through an end face, along y through a long face
-            if (x_face && uy.abs() > 1e-6) || (!x_face && ux.abs() > 1e-6) {
-                return None;
+            // (counter-clockwise: the outline goes to the left where the line leaves it, to the right where it enters)
+            let s = s0 + (s1 - s0) * t0 / (t0 - t1);
+            (t1 > t0 && s >= -1e-6).then_some((k, s.max(0.0)))
+        })
+        .min_by(|a, b| a.1.total_cmp(&b.1))?;
+    // from there to the next corner, on one side; `at(i)`: the i-th point that way
+    // (`before`: the point of the crossed side behind the middle line, for the way the first step goes)
+    let walk = |at: &dyn Fn(usize) -> (f64, f64), before: (f64, f64), mirror: f64| {
+        let mut out = vec![(exit, 0.0)];
+        let mut last = (before.0, before.1 * mirror);
+        let mut passed = square;
+        for i in 0..m {
+            let (prev, here, next) = (out[out.len() - 1], at(i), at(i + 1));
+            let here = (here.0, here.1 * mirror);
+            let (a, b) = ((here.0 - last.0, here.1 - last.1), (next.0 - here.0, next.1 * mirror - here.1));
+            last = here;
+            if (here.0 - prev.0).hypot(here.1 - prev.1) > 1e-9 {
+                out.push(here);
             }
-            let (a, b) = if x_face {
-                let x = q.pos.x + ux.signum() * w / 2.0;
-                (Point::new(x, q.pos.y - h / 2.0), Point::new(x, q.pos.y + h / 2.0))
-            } else {
-                let y = q.pos.y + uy.signum() * h / 2.0;
-                (Point::new(q.pos.x - w / 2.0, y), Point::new(q.pos.x + w / 2.0, y))
-            };
-            let (nx, ny) = (-uy, ux);
-            let (ta, tb) = ((a.x - p.x) * nx + (a.y - p.y) * ny, (b.x - p.x) * nx + (b.y - p.y) * ny);
-            // rounded corners: the face is flat only between them, and a fillet that ran on into a corner would stick out of the pad
-            let cr = q.shape.corner_radius();
-            return Some(Face { pad: n, exit: tx.min(ty).max(0.0), lo: ta.min(tb) + cr, hi: ta.max(tb) - cr });
+            // past one corner that sticks out (the pad is on the left of the way): where the track leaves close to it, the fillet
+            // runs into the side behind it, and the tip of the corner is not left as a thorn beside the track
+            let turn = (a.0 * b.1 - a.1 * b.0).atan2(a.0 * b.0 + a.1 * b.1).to_degrees();
+            if turn.abs() > OUTLINE_CORNER {
+                if turn < 0.0 || passed {
+                    break;
+                }
+                passed = true;
+            }
+        }
+        out
+    };
+    let left = walk(&|i| ring[(k + 1 + i) % m], ring[k], 1.0);
+    let right = walk(&|i| ring[(k + 2 * m - i) % m], ring[(k + 1) % m], -1.0);
+    Some(ExitView { pad: n, square, exit, round, left, right, ring })
+}
+
+/// Round pads and slanted ways out get the fillets too: only to draw both beside each other (`teardrops_before_and_after`, run alone).
+#[cfg(test)]
+pub(crate) static EVERY_SHAPE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Does the track's end leave an oval, or a rectangle at a slant (whose teardrop baked into the tracks is not the live one)?
+fn slanted_or_oval(board: &Board, i: usize, is_a: bool) -> bool {
+    let t = &board.tracks[i];
+    let (v, far) = if is_a { (t.a, t.b) } else { (t.b, t.a) };
+    let (ux, uy, _) = unit(v, far);
+    exit_view(board, v, t.side, (ux, uy)).is_some_and(|e| !e.square)
+}
+
+/// Cuts a way along an outline to `len` mm from its start.
+fn cut_way(way: &mut Vec<(f64, f64)>, len: f64) {
+    let mut left = len.max(0.0);
+    for i in 1..way.len() {
+        let (a, b) = (way[i - 1], way[i]);
+        let l = (b.0 - a.0).hypot(b.1 - a.1);
+        if l >= left {
+            let f = if l > 0.0 { left / l } else { 0.0 };
+            way[i] = (a.0 + (b.0 - a.0) * f, a.1 + (b.1 - a.1) * f);
+            way.truncate(i + 1);
+            return;
+        }
+        left -= l;
+    }
+}
+
+/// The part of a way along the outline beyond the track's edge (`t` = `h`), from the point on that edge. `None` when the way ends
+/// before it: the track reaches over the pad's corner there.
+fn beyond_edge(way: &[(f64, f64)], h: f64) -> Option<Vec<(f64, f64)>> {
+    let i = (1..way.len()).find(|&i| way[i].1 > h)?;
+    let (a, b) = (way[i - 1], way[i]);
+    let f = (h - a.1) / (b.1 - a.1);
+    let mut out = vec![(a.0 + (b.0 - a.0) * f, h)];
+    out.extend_from_slice(&way[i..]);
+    Some(out)
+}
+
+/// Under this angle (degrees) between a track's edge and the outline the notch is a sharp one.
+const SHARP_NOTCH: f64 = 75.0;
+
+/// A fillet on one side of a track: the arc's radius and centre (s, t) and where it touches the outline.
+struct Touch {
+    r: f64,
+    centre: (f64, f64),
+    on: (f64, f64),
+    /// The point of the run after which it touches it.
+    after: usize,
+}
+
+/// The circle of radius `r` that touches the track's edge (`t` = `h`) and the outline `run` (from the edge on) from outside, in the
+/// corner between them. `None` when it would touch only a corner of the run or its end, so that the arc would not run into the outline
+/// (`corners`: that will do).
+fn touching(run: &[(f64, f64)], h: f64, r: f64, corners: bool) -> Option<Touch> {
+    let t = h + r;
+    let mut best: Option<(f64, (f64, f64), bool, usize)> = None;
+    let mut take = |c: f64, on: (f64, f64), good: bool, after: usize| {
+        // (a side touched at its very end counts, before the corner there)
+        if best.is_none_or(|b| c > b.0 + 1e-9 || c > b.0 - 1e-9 && good && !b.2) {
+            best = Some((c, on, good, after));
+        }
+    };
+    for (i, w) in run.windows(2).enumerate() {
+        let (a, b) = (w[0], w[1]);
+        let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+        let l = dx.hypot(dy);
+        if l > 1e-9 && dy > 0.0 {
+            // the centre is `r` off the side, on the outer (+s) side of it
+            let (dx, dy) = (dx / l, dy / l);
+            let along = (t + dx * r - a.1) / dy;
+            if along >= -1e-9 && along <= l + 1e-9 {
+                take(a.0 + dx * along + dy * r, (a.0 + dx * along, a.1 + dy * along), true, i);
+            }
+        }
+        // a point between two sides (of an arc), or the end
+        let off = (b.1 - t).abs();
+        if off <= r {
+            take(b.0 + (r * r - off * off).sqrt(), b, run.get(i + 2).is_some_and(|c| turn_at(a, b, *c).abs() <= OUTLINE_CORNER), i);
         }
     }
-    None
+    best.filter(|b| b.2 || corners).map(|(c, on, _, after)| Touch { r, centre: (c, t), on, after })
+}
+
+/// How far (degrees) the way a-b-c turns at `b` (to the left positive).
+fn turn_at(a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> f64 {
+    let (p, q) = ((b.0 - a.0, b.1 - a.1), (c.0 - b.0, c.1 - b.1));
+    (p.0 * q.1 - p.1 * q.0).atan2(p.0 * q.0 + p.1 * q.1).to_degrees()
+}
+
+/// The biggest fillet up to `most` mm between the track's edge and the outline that stays within `room` along the track, or `None`.
+fn side_fillet(run: &[(f64, f64)], ring: &[Point], h: f64, most: f64, room: f64) -> Option<Touch> {
+    // the angle between the track's edge and the outline: nothing to fill in when they nearly go on in one line, and a needle when they
+    // nearly lie on each other
+    let (a, b) = (run.first()?, run.get(1)?);
+    let angle = (b.1 - a.1).atan2(b.0 - a.0).to_degrees();
+    if !(8.0..=160.0).contains(&angle) {
+        return None;
+    }
+    let fits = |r: f64, corners: bool| {
+        touching(run, h, r, corners).filter(|t| {
+            t.centre.0 <= room + 1e-9
+                // the free side of the arc is free: no other part of the pad (the far side of a notch) lies in the way
+                && !crate::geom::inside_polygon(ring, Point::new(t.centre.0, t.centre.1))
+                && arc(t, 8).iter().skip(1).take(7).all(|q| !crate::geom::inside_polygon(ring, Point::new(q.0 + (t.centre.0 - q.0) * 0.02, q.1 + (t.centre.1 - q.1) * 0.02)))
+        })
+    };
+    // from the biggest down: the sizes that fit need not be one range (a small one before a corner, a big one past it)
+    const TRIES: usize = 12;
+    let size = |k: usize| most + (MIN_FILLET - most) * k as f64 / TRIES as f64;
+    let smooth = (0..=TRIES).find_map(|k| fits(size(k), false).map(|t| (k, t))).map(|(k, mut best)| {
+        if k > 0 {
+            let (mut lo, mut hi) = (size(k), size(k - 1));
+            for _ in 0..40 {
+                let mid = (lo + hi) / 2.0;
+                match fits(mid, false) {
+                    Some(t) => (lo, best) = (mid, t),
+                    None => hi = mid,
+                }
+            }
+        }
+        best
+    });
+    // a sharp notch between the track and the side, with a corner too near for a fillet of a good size: the arc ends on the corner
+    if angle < SHARP_NOTCH && smooth.as_ref().is_none_or(|t| t.r < most / 2.0) {
+        return (0..=TRIES).find_map(|k| fits(size(k), true)).or(smooth);
+    }
+    smooth
+}
+
+/// The points of a fillet's arc, from the track's edge to the outline.
+fn arc(t: &Touch, steps: usize) -> Vec<(f64, f64)> {
+    let end = (t.on.1 - t.centre.1).atan2(t.on.0 - t.centre.0).rem_euclid(2.0 * std::f64::consts::PI);
+    let start = 1.5 * std::f64::consts::PI;
+    (0..=steps)
+        .map(|k| {
+            let a = start + (end - start) * k as f64 / steps as f64;
+            (t.centre.0 + t.r * a.cos(), t.centre.1 + t.r * a.sin())
+        })
+        .collect()
 }
 
 /// The biggest radius (mm) of the fillets where a track meets the edge of its pad.
@@ -1008,82 +1146,93 @@ pub(crate) const MAX_FILLET: f64 = 0.4;
 /// Smaller than this a fillet is not made.
 const MIN_FILLET: f64 = 0.1;
 
-/// Where a track leaves a rectangular pad straight out of a face: a fillet on each side, filling the sharp corner
-/// between the track's edge and the pad's edge with a concave arc (a teardrop with a flat base at the pad's edge and sides
-/// that run smoothly into the track). The radius is as big as there is room for: up to the pad's corner, up to half the gap
-/// to a track that leaves the same face beside it (the two fillets then make one round arch between the tracks), and up
-/// to `MAX_FILLET`. Only for the live finish: the track itself is not changed. `None` where there is nothing to do.
+/// Where a track leaves a pad: a fillet on each side, filling the sharp corner between the track's edge and the pad's outline with a
+/// concave arc that runs smoothly into both. It asks only for the outline near the way out, so it is the same for a face of a rectangle
+/// and for any side or arc of a polygon, at any angle, and each side is on its own (beside a corner there may be one on the other side
+/// only). The radius is as big as there is room for: up to the outline's next corner, up to half the way to a track that leaves the pad
+/// beside it (the two fillets then make one round arch between the tracks), and up to `MAX_FILLET`. Only for the live finish: the track
+/// itself is not changed. `None` where there is nothing to do.
 fn pad_fillet(board: &Board, i: usize, is_a: bool) -> Option<Edit> {
     let t = &board.tracks[i];
     let (v, far) = if is_a { (t.a, t.b) } else { (t.b, t.a) };
     let (ux, uy, len) = unit(v, far);
-    let face = flat_face(board, v, t.side, (ux, uy))?;
+    let mut view = exit_view(board, v, t.side, (ux, uy))?;
     let h = t.width / 2.0;
     let (nx, ny) = (-uy, ux);
-    // room beside the track on each side, up to the corner of the pad
-    let (mut left, mut right) = (face.hi - h, -face.lo - h);
-    // a track that leaves the same face in the same direction shares the gap with this one
+    if view.exit >= len {
+        return None;
+    }
+    // a track that leaves the same side of the outline shares the way to it with this one (from a rectangle, only one going the same way)
+    // how far along the outline each side may go
+    let mut free_way = [&view.left, &view.right].map(|w| w.windows(2).map(|s| (s[1].0 - s[0].0).hypot(s[1].1 - s[0].1)).sum::<f64>() - view.round);
     for u in board.tracks.iter().enumerate().filter(|(k, u)| *k != i && u.side == t.side).map(|(_, u)| u) {
         for (w0, w1) in [(u.a, u.b), (u.b, u.a)] {
             let (vx, vy, _) = unit(w0, w1);
-            if vx * ux + vy * uy < 0.9999 {
+            if view.square && vx * ux + vy * uy < 0.9999 {
                 continue;
             }
-            let Some(f2) = flat_face(board, w0, u.side, (vx, vy)) else { continue };
-            // the same face of the same pad: its plane is the same
-            let plane = |p: Point, f: &Face| (p.x + vx * f.exit) * ux + (p.y + vy * f.exit) * uy;
-            if f2.pad != face.pad || (plane(w0, &f2) - plane(v, &face)).abs() > 1e-6 {
-                continue;
-            }
-            let lateral = (w0.x - v.x) * nx + (w0.y - v.y) * ny;
-            let gap = lateral.abs() - h - u.width / 2.0;
-            if lateral > 0.0 {
-                left = left.min(gap / 2.0);
-            } else {
-                right = right.min(gap / 2.0);
+            let Some(other) = exit_view(board, w0, u.side, (vx, vy)).filter(|o| o.pad == view.pad) else { continue };
+            // where it leaves, as this track sees it
+            let (dx, dy) = (w0.x + vx * other.exit - v.x, w0.y + vy * other.exit - v.y);
+            let (s, l) = (dx * ux + dy * uy, dy * ux - dx * uy);
+            for (way, mirror, free) in [(&view.left, 1.0, 0), (&view.right, -1.0, 1)] {
+                let mut gone = 0.0;
+                for k in 1..way.len() {
+                    let (a, b) = (way[k - 1], way[k]);
+                    let (ex, ey) = (b.0 - a.0, b.1 - a.1);
+                    let side = ex.hypot(ey);
+                    let f = ((s - a.0) * ex + (l * mirror - a.1) * ey) / (side * side).max(1e-12);
+                    if (0.0..=1.0).contains(&f) && gone + side * f > 1e-6 && (a.0 + ex * f - s).hypot(a.1 + ey * f - l * mirror) < 1e-6 {
+                        // how much of the outline each of the two covers, from its middle line
+                        let cover = |width: f64, d: (f64, f64)| width / 2.0 / ((ex * d.1 - ey * d.0).abs() / side).max(0.2);
+                        let mine = cover(t.width, (1.0, 0.0));
+                        let theirs = cover(u.width, (vx * ux + vy * uy, (vy * ux - vx * uy) * mirror));
+                        free_way[free] = free_way[free].min(mine + (gone + side * f - mine - theirs) / 2.0);
+                        break;
+                    }
+                    gone += side;
+                }
             }
         }
     }
+    cut_way(&mut view.left, free_way[0]);
+    cut_way(&mut view.right, free_way[1]);
     // along the track: a track that runs into another pad shares its length with the fillets there
-    let far_on_pad = holder(board, far, t.side, (-ux, -uy)).is_some();
-    let room = if far_on_pad { (len - face.exit) / 2.0 } else { len - face.exit - 0.05 };
-    let radius = |free: f64| {
-        let r = free.min(MAX_FILLET).min(room);
-        if r >= MIN_FILLET { r } else { 0.0 }
-    };
-    let (rl, rr) = (radius(left), radius(right));
-    if rl == 0.0 && rr == 0.0 {
+    let far_on_pad = holder(board, far, t.side, (-ux, -uy)).is_some() || exit_view(board, far, t.side, (-ux, -uy)).is_some();
+    let room = view.exit + if far_on_pad { (len - view.exit) / 2.0 } else { len - view.exit - 0.05 };
+    let ring = |mirror: f64| view.ring.iter().map(|q| Point::new(q.0, q.1 * mirror)).collect::<Vec<_>>();
+    let one = |way: &[(f64, f64)], mirror: f64| beyond_edge(way, h).and_then(|run| side_fillet(&run, &ring(mirror), h, MAX_FILLET, room));
+    let (left, right) = (one(&view.left, 1.0), one(&view.right, -1.0));
+    if left.is_none() && right.is_none() {
         return None;
     }
-    // in the frame of the track: s along it from the end `v`, t to its left; the pad's edge is at s0
-    let s0 = face.exit;
+    // one side: the arc from the track's edge to the outline, then back along it to the track's edge, a hair inside the pad
     let eps = 0.02;
-    let mut pts: Vec<(f64, f64)> = vec![(s0 - eps, -h - rr)];
     const STEPS: usize = 10;
-    // the right side (t < 0): from the pad's edge, a concave arc to the track's edge
-    if rr > 0.0 {
-        pts.push((s0, -h - rr));
-        for k in 1..=STEPS {
-            // the circle's centre is at (s0 + rr, -h - rr); the angle goes from 180° to 90°
-            let a = std::f64::consts::PI * (1.0 - 0.5 * k as f64 / STEPS as f64);
-            pts.push((s0 + rr + rr * a.cos(), -h - rr + rr * a.sin()));
+    // `p` moved into the pad, away from the side a-b
+    let inside = |p: (f64, f64), a: (f64, f64), b: (f64, f64)| {
+        let l = (b.0 - a.0).hypot(b.1 - a.1).max(1e-12);
+        (p.0 - eps * (b.1 - a.1) / l, p.1 + eps * (b.0 - a.0) / l)
+    };
+    let side = |f: &Option<Touch>, way: &[(f64, f64)]| -> Vec<(f64, f64)> {
+        let run = beyond_edge(way, h);
+        match (f, run) {
+            (Some(f), Some(run)) => {
+                let mut pts = arc(f, STEPS);
+                pts.push(inside(f.on, run[f.after], run[f.after + 1]));
+                pts.extend((1..=f.after).rev().map(|k| inside(run[k], run[k - 1], run[k + 1])));
+                if f.after > 0 {
+                    pts.push(inside(run[0], run[0], run[1]));
+                }
+                pts
+            }
+            (_, Some(run)) => vec![run[0], inside(run[0], run[0], run[1])],
+            _ => vec![(view.exit, h), (view.exit - eps, h)],
         }
-    } else {
-        pts = vec![(s0 - eps, -h), (s0, -h)];
-    }
-    // the left side (t > 0), from the track's edge out to the pad's edge
-    if rl > 0.0 {
-        for k in 0..=STEPS {
-            // the centre is at (s0 + rl, h + rl); the angle goes from 270° to 180°
-            let a = std::f64::consts::PI * (1.5 - 0.5 * k as f64 / STEPS as f64);
-            pts.push((s0 + rl + rl * a.cos(), h + rl + rl * a.sin()));
-        }
-        pts.push((s0 - eps, h + rl));
-    } else {
-        pts.push((s0, h));
-        pts.push((s0 - eps, h));
-    }
-    let outline = pts.into_iter().map(|(s, l)| Point::new(v.x + ux * s + nx * l, v.y + uy * s + ny * l)).collect();
+    };
+    let (l, r) = (side(&left, &view.left), side(&right, &view.right));
+    let pts = r.into_iter().rev().map(|(s, t)| (s, -t)).chain(l);
+    let outline = pts.map(|(s, l)| Point::new(v.x + ux * s + nx * l, v.y + uy * s + ny * l)).collect();
     let patch = Patch { side: t.side, outline, track: i };
     Some(Edit { trims: vec![], pieces: vec![], patch: None, live: Some(Live { trims: vec![], pieces: vec![], patch }), kind: Kind::Fillet, touches: vec![i] })
 }
@@ -1214,6 +1363,8 @@ fn plan_one(board: &Board, opts: &SmoothOptions, only: Option<&[usize]>, live: b
             } else {
                 match pad_neck(board, i, is_a).or_else(fillet) {
                     Some(e) => vec![e],
+                    // (the live finish has the fillets for every shape but the circle; where they do not fit there is no other)
+                    None if live && slanted_or_oval(board, i, is_a) => vec![],
                     None => pad_taper(board, i, is_a).into_iter().collect(),
                 }
             }

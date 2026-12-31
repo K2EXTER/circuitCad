@@ -763,30 +763,52 @@ fn the_round_end_of_a_track_that_would_stick_out_of_its_pad_is_made_flat() {
     assert!(g.board.tracks.iter().any(|t| t.a == Point::new(10.0, 5.0) || t.b == Point::new(10.0, 5.0)));
 }
 
-/// A track that leaves a rectangular pad at a slant: the teardrop is the hull of the pad's edge near the exit and the track, so it is
-/// convex (a base across the track used to poke out past the pad's edge as two arrow points).
+/// The teardrop of a round pad reaches half its diameter beyond the edge, and 1 mm at most.
 #[test]
-fn a_teardrop_at_a_slant_from_a_rectangular_pad_is_convex() {
-    let mut b = Board::new("t", 40.0, 30.0);
-    let mut l = Pad::new(Point::new(25.0, 5.77), PadShape::RoundRect { w: 0.8, h: 2.8, r: 0.25 }, None, Side::Top);
-    l.net = "A".into();
-    b.pads.push(l);
-    let mut s = Pad::new(Point::new(21.0, 3.0), PadShape::Rect { w: 1.5, h: 1.5 }, None, Side::Top);
-    s.net = "A".into();
-    b.pads.push(s);
-    b.tracks.push(trk((21.0, 3.0), (25.0, 5.77), 0.7));
-    let f = finished(&b).unwrap();
-    assert!(f.patches.len() >= 2, "a teardrop at each pad: {}", f.patches.len());
-    for p in &f.patches {
-        let o = &p.outline;
-        let n = o.len();
-        let turns_left = (0..n).all(|k| {
-            let (a, b2, c) = (o[k], o[(k + 1) % n], o[(k + 2) % n]);
-            (b2.x - a.x) * (c.y - b2.y) - (b2.y - a.y) * (c.x - b2.x) >= -1e-9
-        });
-        assert!(turns_left, "not convex: {o:?}");
+fn the_teardrop_of_a_big_round_pad_ends_a_millimetre_from_its_edge() {
+    for (d, tail) in [(1.6, 0.8), (2.0, 1.0), (5.0, 1.0)] {
+        let mut b = Board::new("t", 40.0, 30.0);
+        let mut p = Pad::new(Point::new(10.0, 10.0), PadShape::Circle { d }, None, Side::Top);
+        p.net = "A".into();
+        b.pads.push(p);
+        b.tracks.push(trk((10.0, 10.0), (20.0, 10.0), 0.3));
+        let f = finished(&b).unwrap();
+        let end = f.patches[0].outline.iter().map(|q| q.x).fold(f64::MIN, f64::max) - 10.0 - d / 2.0;
+        assert!((end - tail).abs() < 0.03, "{d}: {end}");
     }
-    assert!(drc::check_final(&b).is_empty(), "{:?}", drc::check_final(&b));
+}
+
+/// A track that leaves a rectangular pad at a slant has a fillet on each side (it used to be a wedge out to the pad's corners). Close to
+/// a corner the fillet runs into the side behind it, or ends on it: no thorn of the corner is left beside the track.
+#[test]
+fn fillets_at_a_slant_from_a_rectangular_pad_leave_no_thorn_at_its_corner() {
+    for (to, w) in [((2.0, 2.0), 0.3), ((1.5, 2.1), 0.3), ((2.6, 1.3), 0.3), ((2.0, 2.0), 0.5), ((1.2, 2.8), 0.3)] {
+        for round in [0.0, 0.18] {
+            let mut b = Board::new("t", 40.0, 30.0);
+            let shape = if round > 0.0 { PadShape::RoundRect { w: 2.0, h: 1.4, r: round } } else { PadShape::Rect { w: 2.0, h: 1.4 } };
+            let mut p = Pad::new(Point::new(10.0, 10.0), shape, None, Side::Top);
+            p.net = "A".into();
+            b.pads.push(p);
+            b.tracks.push(trk((10.0, 10.0), (10.0 + to.0, 10.0 + to.1), w));
+            let f = finished(&b).unwrap();
+            assert_eq!(f.patches.len(), 1, "{to:?} {w} {round}");
+            let o = &f.patches[0].outline;
+            // small: near the pad, and no wider than two fillets
+            assert!(o.iter().all(|q| shape.contains(q.x - 10.0, q.y - 10.0, -0.9)) && crate::geom::signed_area(o).abs() < 0.6, "{to:?} {w} {round} {o:?}");
+            // no thorn: along the right edge of the track the copper goes from the pad to the track without a gap beside the corner
+            let copper = |x: f64, y: f64| {
+                let q = Point::new(10.0 + x, 10.0 + y);
+                shape.contains(x, y, 0.0) || crate::geom::inside_polygon(o, q) || drc::point_seg(q, b.tracks[0].a, b.tracks[0].b) <= w / 2.0
+            };
+            if round == 0.0 && to != (1.2, 2.8) {
+                let corner = Point::new(1.0, 0.7);
+                // the free side of the corner: never less than a right angle and a half of copper round it
+                let filled = (0..72).filter(|k| { let a = f64::from(*k) * std::f64::consts::TAU / 72.0; copper(corner.x + 0.03 * a.cos(), corner.y + 0.03 * a.sin()) }).count();
+                assert!(filled >= 28, "{to:?} {w}: copper {filled} of 72 round the corner");
+            }
+            assert!(drc::check_final(&b).is_empty());
+        }
+    }
 }
 
 /// The round end of a track that stops on a pad is made flat wherever a finish of its net is on, not only the tapers: with only the
@@ -895,4 +917,42 @@ fn a_tiny_stub_on_a_pad_does_not_keep_the_round_end_sticking_out() {
     let mut c = b.clone();
     c.tracks[1] = trk((6.65, 17.25), (6.6, 17.9), 1.1);
     assert_eq!(finished(&c).unwrap().board.tracks.iter().filter(|t| t.a == Point::new(6.6, 17.9) || t.b == Point::new(6.6, 17.9)).count(), 1);
+}
+
+/// Draws the teardrops of round pads and of slanted ways out: as they are, and with the circle's worked out from the outline too, one
+/// above the other (a PGM picture): `TEARDROPS=out.pgm cargo test -p pcb-core --lib teardrops_before_and_after -- --ignored`.
+#[test]
+#[ignore = "writes a picture; sets a switch the other tests see"]
+fn teardrops_before_and_after() {
+    use crate::gerber_view::{parse_gerber, rasterize, Frame};
+    let Ok(out) = std::env::var("TEARDROPS") else { return };
+    let mut b = Board::new("t", 44.0, 8.0);
+    let shapes = [
+        (PadShape::Circle { d: 1.6 }, (0.0, 3.0), 0.3),
+        (PadShape::Circle { d: 1.6 }, (0.0, 3.0), 0.8),
+        (PadShape::Oval { w: 1.6, h: 2.6 }, (0.0, 3.0), 0.3),
+        (PadShape::Oval { w: 2.6, h: 1.6 }, (2.0, 2.0), 0.3),
+        (PadShape::Rect { w: 2.0, h: 1.4 }, (2.0, 2.0), 0.3),
+        (PadShape::RoundRect { w: 2.0, h: 1.4, r: 0.18 }, (2.0, 2.0), 0.5),
+        (PadShape::Rect { w: 2.0, h: 1.4 }, (1.2, 2.8), 0.3),
+        (PadShape::Rect { w: 2.0, h: 1.4 }, (1.5, 2.1), 0.3),
+        (PadShape::Rect { w: 2.0, h: 1.4 }, (2.6, 1.3), 0.3),
+    ];
+    for (k, (shape, to, w)) in shapes.into_iter().enumerate() {
+        let at = Point::new(2.5 + 4.6 * k as f64, 2.5);
+        let mut p = Pad::new(at, shape, None, Side::Top);
+        p.net = format!("N{k}");
+        b.pads.push(p);
+        b.tracks.push(Track { side: Side::Top, a: at, b: Point::new(at.x + to.0, at.y + to.1), width: w });
+    }
+    let f = Frame { x0: 0.0, y1: 7.0, px: 50.0, w: 2160, h: 350 };
+    let mut picture = vec![];
+    for every in [false, true] {
+        crate::smooth::EVERY_SHAPE.store(every, std::sync::atomic::Ordering::Relaxed);
+        picture.extend(rasterize(&parse_gerber(&gerber::copper(&b, Side::Top)).unwrap(), &f));
+    }
+    crate::smooth::EVERY_SHAPE.store(false, std::sync::atomic::Ordering::Relaxed);
+    let mut file = format!("P5 {} {} 255\n", f.w, 2 * f.h).into_bytes();
+    file.extend(picture);
+    std::fs::write(out, file).unwrap();
 }

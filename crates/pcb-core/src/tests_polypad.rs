@@ -187,3 +187,69 @@ fn the_gerber_has_the_outline_and_reads_back_the_same() {
     let mask = area(&gerber::mask(&b, Side::Top));
     assert!((mask - u().grown(e).area()).abs() < 0.3 && (e == 0.0 || mask > u().area() + 0.1), "{mask} {e}");
 }
+
+/// The finish's polygons at the first pad (near it, as the other end of a track has its own).
+fn fillets(b: &Board) -> Vec<Vec<Point>> {
+    let f = smooth::finished(b).unwrap();
+    f.patches.into_iter().map(|q| q.outline).filter(|o| o.iter().any(|q| b.pads[0].covers(*q, 0.1))).collect()
+}
+
+/// A pad of the outline at (15, 10) with a track of width `w` from `from` to `to`, both from the pad's position.
+fn with_track(s: PadShape, from: Point, to: Point, w: f64) -> Board {
+    let mut b = board(vec![pad(p(15.0, 10.0), s, "A", "X1")]);
+    b.tracks.push(Track { side: Side::Top, a: p(15.0 + from.x, 10.0 + from.y), b: p(15.0 + to.x, 10.0 + to.y), width: w });
+    b
+}
+
+fn area(o: &[Point]) -> f64 {
+    geom::signed_area(o).abs()
+}
+
+#[test]
+fn a_track_out_of_any_side_gets_the_fillets_of_a_rectangle() {
+    // a 2 mm square as a rectangle, as a polygon, and as a polygon turned by 30° with its track: the same copper
+    let rect = fillets(&with_track(PadShape::Rect { w: 2.0, h: 2.0 }, p(0.0, 0.0), p(0.0, 5.0), 0.3));
+    let square = Shape::rect(-1.0, -1.0, 1.0, 1.0, 0.0);
+    let poly = |s: &Shape| PadShape::Poly(PolyPad::new(s).unwrap());
+    let same = fillets(&with_track(poly(&square), p(0.0, 0.0), p(0.0, 5.0), 0.3));
+    let (sin, cos) = 30f64.to_radians().sin_cos();
+    let turn = |q: Point| p(q.x * cos - q.y * sin, q.x * sin + q.y * cos);
+    let slanted = Shape::from_points(&square.flatten().into_iter().map(turn).collect::<Vec<_>>());
+    let turned = fillets(&with_track(poly(&slanted), p(0.0, 0.0), turn(p(0.0, 5.0)), 0.3));
+    assert_eq!((rect.len(), same.len(), turned.len()), (1, 1, 1));
+    assert!((area(&rect[0]) - area(&same[0])).abs() < 1e-6 && (area(&rect[0]) - area(&turned[0])).abs() < 1e-4, "{} {} {}", area(&rect[0]), area(&same[0]), area(&turned[0]));
+    // at a slant: both corners are filled, the arcs smooth into the track and the side (no point deeper in the pad than the overlap)
+    let b = with_track(poly(&square), p(0.0, 0.0), p(2.5, 5.0), 0.3);
+    let f = fillets(&b);
+    assert_eq!(f.len(), 1);
+    let PadShape::Poly(o) = b.pads[0].shape else { panic!() };
+    assert!(f[0].iter().all(|q| o.distance(p(q.x - 15.0, q.y - 10.0)) > -0.03), "{f:?}");
+    assert!(area(&f[0]) > 0.03 && drc::check_final(&b).is_empty());
+}
+
+#[test]
+fn a_fillet_keeps_to_its_own_side_of_a_corner_and_of_a_notch() {
+    // out of a round side: it touches the arc
+    let d = Shape { verts: vec![Vertex::line(p(-1.0, -1.5)), Vertex { p: p(0.0, -1.5), arc_mid: Some(p(1.5, 0.0)) }, Vertex::line(p(0.0, 1.5)), Vertex::line(p(-1.0, 1.5))] };
+    let b = with_track(PadShape::Poly(PolyPad::new(&d).unwrap()), p(0.0, 0.0), p(5.0, 0.0), 0.3);
+    let f = fillets(&b);
+    assert_eq!(f.len(), 1);
+    let (lo, hi) = f[0].iter().fold((f64::MAX, f64::MIN), |(l, h), q| (l.min(q.y), h.max(q.y)));
+    assert!((lo + hi - 20.0).abs() < 1e-3 && hi - lo > 0.6, "the same on both sides: {lo} {hi}");
+    // 0.05 mm of room to the corner above, plenty below: only below
+    let b = with_track(PadShape::Poly(PolyPad::new(&Shape::rect(-1.0, -1.0, 1.0, 1.0, 0.0)).unwrap()), p(0.0, 0.8), p(5.0, 0.8), 0.3);
+    let f = fillets(&b);
+    assert_eq!(f.len(), 1);
+    assert!(f[0].iter().all(|q| q.y <= 10.95 + 1e-6) && f[0].iter().any(|q| q.y < 10.3), "{f:?}");
+    // out of the bottom of the U's notch (1.4 mm high): in it, up to the arms at most, and a pad across the notch keeps its distance
+    let mut b = with_track(u(), p(0.0, 0.0), p(6.0, 0.0), 0.3);
+    let f = fillets(&b);
+    assert_eq!(f.len(), 1);
+    assert!(f[0].iter().all(|q| (q.y - 10.0).abs() <= 0.7 + 1e-6 && q.x < 17.0), "{f:?}");
+    b.pads.push(pad(p(16.2, 10.4), PadShape::Rect { w: 0.2, h: 0.2 }, "B", "X2"));
+    assert!(drc::check_final(&b).len() <= drc::check(&b).len());
+    // a wide track that ends just inside a long side is not made narrow
+    let b = with_track(u(), p(-0.3, 0.0), p(-6.0, 0.0), 1.0);
+    let done = smooth::finished(&b).unwrap();
+    assert!(done.board.tracks.iter().all(|t| t.width > 0.99), "{:?}", done.board.tracks);
+}
