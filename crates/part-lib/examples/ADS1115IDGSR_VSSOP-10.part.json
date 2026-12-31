@@ -1,0 +1,159 @@
+{
+  "name": "ADS1115IDGSR",
+  "category": "ADC",
+  "description": "I²C でつなぐ 16 ビットの ADC (VSSOP-10)。Arduino の 10 ビットでは足りない、細かい電圧を測るときの定番。入力 4 本 (差で測れば 2 組)、±0.256〜±6.144 V の範囲を選べ、1 秒に 8〜860 回。入力は GND〜VDD の間まで (範囲を 6.144 V にしても、VDD を超えてはいけない)。アドレスは ADDR のつなぎ先で決まる: GND 0x48、VDD 0x49、SDA 0x4A、SCL 0x4B。ALERT/RDY はオープンドレインで、使うなら引き上げる。足が細かいので、ブレッドボードではモジュールを使う。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/ads1115.pdf",
+  "prefix": "U",
+  "footprint_name": "VSSOP-10_P0.5",
+  "height": 1.1,
+  "pins": [
+    {
+      "number": "10",
+      "name": "SCL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "SDA",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "1",
+      "name": "ADDR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "ALERT/RDY",
+      "side": "left",
+      "kind": "open_drain"
+    },
+    {
+      "number": "4",
+      "name": "AIN0",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "AIN1",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "AIN2",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "AIN3",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "3",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 10,
+    "pitch": 0.5,
+    "row_spacing": 4.4,
+    "pad_len": 1.45,
+    "pad_width": 0.3
+  },
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "8",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "10",
+      "to": "8",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "9",
+      "to": "8",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "2.0〜5.5 V"
+      },
+      {
+        "name": "電源電流",
+        "value": "150 µA (続けて測るとき、代表)"
+      },
+      {
+        "name": "入力の電圧",
+        "value": "GND〜VDD"
+      },
+      {
+        "name": "1 LSB",
+        "value": "125 µV (±4.096 V)・62.5 µV (±2.048 V)"
+      },
+      {
+        "name": "速さ",
+        "value": "8〜860 回/秒 (初めは 128)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "I2C_ADS1115",
+    "text": ".subckt I2C_ADS1115 addr alert gnd ain0 ain1 ain2 ain3 vdd sda scl\n* its side of the bus is the real chip's (avr-sim's c/i2c_chips.c), which moves the sources and resistances here\nBq vdd gnd I=150u*tanh(max(V(vdd,gnd),0)/2)\n* the inputs: 6 Mohm to ground (the common-mode impedance at 2.048 V full scale)\nRI0 ain0 gnd 6Meg\nRI1 ain1 gnd 6Meg\nRI2 ain2 gnd 6Meg\nRI3 ain3 gnd 6Meg\n* ALERT/RDY: an open drain, on while Valert is 1\nValert al gnd DC 0\nBal alert gnd I=V(alert,gnd)*(limit(V(al,gnd),0,1)/50+1e-9)\nRad addr gnd 100Meg\nRsda sda gnd 100Meg\nRscl scl gnd 100Meg\n.ends I2C_ADS1115",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "limits": [
+      "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+      "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+      "測るのは、1 回の変換が終わったときの電圧です (実物は変換の間の平均)。範囲を超えた電圧は、実物と同じで端の値 (32767) になります。",
+      "コンパレータ (ALERT) と、変換が終わった合図 (RDY) も動きます。",
+      "扱わないもの: 雑音、ゲインとオフセットの誤差、範囲で変わる入力の抵抗 (6 MΩ で一定)。",
+      "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI ADS111x データシート (SBAS444E、2024-12)"
+    }
+  }
+}

@@ -55,6 +55,11 @@
   - 試験: `tests/sht3x.rs` (`firmware/sht3x.ino` → `sht3x.elf`、Wire だけで読む。早すぎる読みは 0 バイト、ステータス 0x10、温度と湿度、居ない・アドレス違い・電源なしは「no sensor」)。
 - **ATtiny85** (W5 ③、2026-11-26): simavr の `sim_tiny85.c`・`sim_tinyx5.*`・`iotn85.h` を写した (`vendor_simavr.py` の `CORES`)。ボードの表 `TINY85` (内蔵の 8 MHz・5 V、ピン 0〜5 = PB0〜PB5)。
 - **I²C の EEPROM** (2026-12-31、`c/i2c_parts.c` の `eeprom_t`): 24 シリーズ。アドレスは 256 バイトまで 1 バイト、それより大きいと 2 バイト。データはページの中で折り返し、STOP で書いて 5 ms 応答しない。WP が High なら受け取るだけで書かない (すぐ次に答える)。24LC02B は 0x50〜0x57 の全部に答える (`any`)。Rust は `add_eeprom`・`set_eeprom`・`eeprom` (中身と書いた回数)。アプリは `breadboard/live.rs` の `I2cKind` (モデルの名前 `EEPROM_24LC256` などから) で SHT31 と同じ道を通し、中身は `Breadboard.eeproms` に残して次に電源を入れたときに渡す。試験 `tests/eeprom.rs` (`firmware/eeprom.ino`)。
+- **I²C のレジスタの部品** (2026-12-31、`c/i2c_chips.c`): MCP4725・ADS1115・MCP23017・DS1307・DS3231。どれも「番地を書いてから読み書き」の形なので、1 つの `chip_t` に状態を持たせ、部品ごとの書く・読む・時間の関数だけ分けた。Rust は `add_chip`・`set_chip` (足が見る電圧や High/Low)・`chip_out` (足にすること)・`chip_mem` (電源なしで残るもの)。並びは `avr_sim::Chip` の説明。
+  - 回路とのつなぎは `app/breadboard/live.rs` の `I2cSensor::sees` と `act`: 1 ms ごとに足の電圧を渡し、変わったときだけモデル (`I2C_MCP23017` など) の電圧源 `Vp…` と抵抗 `Rp…` を書き換える。部品を足すときは、C の `kind`・`Chip`・`I2cKind::of` と `pins` と `address`・モデルの 4 か所。
+  - 引き上げ (GPPU) を入れた直後に足を読むと、回路がまだ追いついておらず Low に見える。入れた時点で High とし、次に回路を見たときの値で上書きする。
+  - 時計はスケッチが動いている間だけ進む。中身は EEPROM と同じ `Breadboard.eeproms` に残り、次に電源を入れたときに続きから。
+  - 試験 `tests/chips.rs` (`chips.ino`: 5 つを Wire だけで読み書き。うるう年・世紀・12 時間表示・目覚まし・割り込み)、`live.rs` の 4 つ (サンプル 3 つと、DAC の電圧を ADC で測る)。
 - **裸の ATmega328P** (2026-12-31): `sketch::Board::Mega328` (モデル `ATMEGA328P`)。チップとピン番号は UNO と同じで、電源は VCC・GND のピンから (ATtiny85 と同じ扱い)。
   - ADC のチャンネルが飛び飛び (ADC0〜3 = PB5・PB2・PB4・PB3) なので、`BoardDef::adc_of` にピンごとのチャンネルを持たせた (空なら今までどおり A0 から順)。
   - simavr の直し (`FIXES`): ATtiny85 のタイマー 1 は数えるだけ (NORMAL8) で、PWM1A (TCCR1)・PWM1B (GTCCR) の PWM が無く、ATTinyCore の `analogWrite(4, …)` (OC1B) が Low のままだった。PWM1A・PWM1B をモードのビットにして、どちらかで上限 255 の高速 PWM (ATTinyCore は OCR1C = 255 にする)。上流にはまだ報告していない。

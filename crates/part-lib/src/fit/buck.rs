@@ -52,6 +52,9 @@ pub struct LoopPoint {
     /// The phase margin the figure shows (degrees), for the notes.
     #[serde(default)]
     pub pm: Option<f64>,
+    /// The data sheet has no loop figure: the bandwidth is assumed (the notes say so).
+    #[serde(default)]
+    pub assumed: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -293,7 +296,9 @@ pub fn buck_model(p: &BuckSpec) -> String {
         }
         None => {
             l.push(format!("* internal soft start: the reference rises to {} V in {} ms", g(p.vref, 4), g(p.tss * 1e3, 3)));
-            l.push(format!("Bss gnd ssi I=1n*{}*V(on,gnd)*limit((3-V(ssi,gnd))*5,0,1)", g(p.vref / p.tss, 6)));
+            // (up to 3 V, or past a reference higher than that: a part with its output's divider inside)
+            let top = if p.vref > 2.5 { p.vref + 0.5 } else { 3.0 };
+            l.push(format!("Bss gnd ssi I=1n*{}*V(on,gnd)*limit(({}-V(ssi,gnd))*5,0,1)", g(p.vref / p.tss, 6), g(top, 4)));
             l.push("Cssi ssi gnd 1n".into());
             l.push("Bssd ssi gnd I=(1-V(on,gnd))*V(ssi,gnd)/1k".into());
             l.push("Rssl ssi gnd 1G".into());
@@ -442,6 +447,12 @@ pub fn buck_limits(p: &BuckSpec) -> Vec<String> {
         v.push(format!("表に無い値は図から: {}。", p.from_figures));
     }
     match (compensation(p), &p.loop_point) {
+        (Some(_), Some(lp)) if lp.assumed => v.push(format!(
+            "制御はピーク電流モードにしてあります。データシートにループの図が無いので、出力 {} V・出力容量 {} µF で帯域 {} と仮に置き、内部の補償をそれに合わせました。出力電圧とリップルと損失は実物に近く、負荷が急に変わったときの戻り方は目安です。",
+            g(lp.vout, 3),
+            g(lp.cout * 1e6, 3),
+            khz(lp.bw / 1e3)
+        )),
         (Some((rc, cc)), Some(lp)) => v.push(format!(
             "制御はピーク電流モードです。内部の補償 (誤差アンプ {} µA/V・{} と {}・電流の指令 {} A/V・スロープ補償 1 周期 {} A) はデータシートに無いので、データシートのループの図 (出力 {} V・実効の出力容量 {} µF で帯域 {}{}) に合わせて決めました。ほかの出力電圧やコンデンサでは、帯域は出力電圧と容量に反比例して変わります。",
             g(p.gm * 1e6, 3),

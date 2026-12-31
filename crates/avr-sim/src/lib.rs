@@ -7,6 +7,27 @@
 
 use std::ffi::{c_char, CString};
 
+/// The parts that are registers on the I2C bus (c/i2c_chips.c), with what `Avr::set_chip` gives them and `Avr::chip_out` tells.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(i32)]
+pub enum Chip {
+    /// A 12-bit DAC with an EEPROM. In: nothing. Out: the output as a share of VDD, the power-down bits (0 on; 1, 2, 3: 1, 100, 500 kohm to
+    /// ground).
+    Mcp4725 = 0,
+    /// A 16-bit ADC. In: AIN0..AIN3 and VDD (volts from GND). Out: 1 while ALERT/RDY is pulled low.
+    Ads1115 = 1,
+    /// Sixteen port pins. In: GPA0..GPA7, GPB0..GPB7 and RESET as 0 or 1. Out: for each port pin 0 an input, 1 an input pulled up, 2 low,
+    /// 3 high; then INTA and INTB: 0 low, 1 high, 2 let go.
+    Mcp23017 = 2,
+    /// Clocks. In: nothing, the DS3231 the temperature (deg C). Out: SQW let go (1) or low (0); its frequency while it is a square wave faster
+    /// than 1 Hz, else 0; the DS3231's 32 kHz output on.
+    Ds1307 = 3,
+    Ds3231 = 4,
+}
+
+/// How many values `Avr::chip_out` tells.
+pub const CHIP_OUT: usize = 18;
+
 #[repr(C)]
 struct CcAvr {
     _p: [u8; 0],
@@ -39,6 +60,10 @@ unsafe extern "C" {
     fn ccavr_eeprom_add(c: *mut CcAvr, addr: u8, any: i32, size: u32, page: u32) -> i32;
     fn ccavr_eeprom_set(c: *mut CcAvr, addr: u8, present: i32, wp: i32);
     fn ccavr_eeprom_mem(c: *mut CcAvr, addr: u8, size: *mut u32, writes: *mut u32) -> *mut u8;
+    fn ccavr_chip_add(c: *mut CcAvr, kind: i32, addr: u8) -> i32;
+    fn ccavr_chip_set(c: *mut CcAvr, addr: u8, powered: i32, present: i32, inputs: *const f64, n: i32);
+    fn ccavr_chip_out(c: *mut CcAvr, addr: u8, out: *mut f64) -> i32;
+    fn ccavr_chip_mem(c: *mut CcAvr, addr: u8, size: *mut u32, writes: *mut u32) -> *mut u8;
 }
 
 /// simavr's states of the core (`cpu_Done`, `cpu_Crashed`: it stopped).
@@ -198,6 +223,40 @@ impl Avr {
     pub fn eeprom(&self, addr: u8) -> Option<(&[u8], u32)> {
         let (mut n, mut w) = (0, 0);
         let mem = unsafe { ccavr_eeprom_mem(self.c, addr, &mut n, &mut w) };
+        (!mem.is_null()).then(|| (unsafe { std::slice::from_raw_parts(mem, n as usize) }, w))
+    }
+
+    /// A register part ([`Chip`]) on the chip's I2C bus at the 7-bit address, holding `bytes` (what `chip_mem` gave before; empty: as it
+    /// comes from the factory). False when there is no room.
+    pub fn add_chip(&mut self, kind: Chip, addr: u8, bytes: &[u8]) -> bool {
+        if unsafe { ccavr_chip_add(self.c, kind as i32, addr) } == 0 {
+            return false;
+        }
+        let (mut n, mut w) = (0, 0);
+        let mem = unsafe { ccavr_chip_mem(self.c, addr, &mut n, &mut w) };
+        if bytes.len() == n as usize && n > 0 {
+            unsafe { std::slice::from_raw_parts_mut(mem, n as usize) }.copy_from_slice(bytes);
+        }
+        true
+    }
+
+    /// What the part at `addr` sees now: whether it has its supply, whether it answers as well (its bus wired and pulled up), and its
+    /// pins ([`Chip`]).
+    pub fn set_chip(&mut self, addr: u8, powered: bool, present: bool, inputs: &[f64]) {
+        unsafe { ccavr_chip_set(self.c, addr, powered as i32, present as i32, inputs.as_ptr(), inputs.len() as i32) }
+    }
+
+    /// What the part at `addr` does to its pins now ([`Chip`]; None: no such part).
+    pub fn chip_out(&self, addr: u8) -> Option<[f64; CHIP_OUT]> {
+        let mut out = [0.0; CHIP_OUT];
+        (unsafe { ccavr_chip_out(self.c, addr, out.as_mut_ptr()) } != 0).then_some(out)
+    }
+
+    /// What the part at `addr` keeps without its supply, and how often it has changed (the DAC's EEPROM, a clock's registers with its
+    /// battery; nothing for the others).
+    pub fn chip_mem(&self, addr: u8) -> Option<(&[u8], u32)> {
+        let (mut n, mut w) = (0, 0);
+        let mem = unsafe { ccavr_chip_mem(self.c, addr, &mut n, &mut w) };
         (!mem.is_null()).then(|| (unsafe { std::slice::from_raw_parts(mem, n as usize) }, w))
     }
 

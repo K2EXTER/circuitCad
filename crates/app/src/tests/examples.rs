@@ -5356,6 +5356,147 @@ fn write_eeprom_boot_count_example() {
     std::fs::write(root.join("eeprom_boot_count.schjson"), serde_json::to_string_pretty(&v).unwrap()).unwrap();
 }
 
+/// The sketches of the samples with a part on the I2C bus (avr-sim's tests/firmware), and of the stepping motor.
+pub const IO_EXPANDER_SKETCH: &str = include_str!("../../../avr-sim/tests/firmware/io_expander.ino");
+pub const CLOCK_SKETCH: &str = include_str!("../../../avr-sim/tests/firmware/clock.ino");
+pub const STEPPER_SKETCH: &str = "// 28BYJ-48 (小さいステッピングモーター) を ULN2003A で回します。
+// D8〜D11 を順に High にすると、コイルに順に電流が流れて 1 歩ずつ回ります。A0 のボリュームで速さが変わります
+int pins[] = {8, 9, 10, 11};
+int stepNo = 0;
+
+// 8 つの段の表: どのコイルを入れるか (下の桁から D8、D9、D10、D11)
+int table[] = {1, 3, 2, 6, 4, 12, 8, 9};
+
+void setup() {
+  for (int i = 0; i < 4; i++) {
+    pinMode(pins[i], OUTPUT);
+  }
+}
+
+void loop() {
+  int coils = table[stepNo];
+  for (int i = 0; i < 4; i++) {
+    digitalWrite(pins[i], coils % 2);   // いちばん下の桁を見て
+    coils = coils / 2;                  // 1 桁ずらす
+  }
+  stepNo = stepNo + 1;
+  if (stepNo == 8) stepNo = 0;
+  delay(map(analogRead(A0), 0, 1023, 2, 200));
+}
+";
+
+/// The samples of the I2C parts and the stepping motor, each with an Arduino Nano: a port expander MCP23017 (four LEDs and a button on it), a
+/// clock DS1307 with its crystal and battery, and a 28BYJ-48 behind a ULN2003A; and the LM2577 boosting 5 V to 12 V.
+/// `cargo test -p app write_bus_part_examples -- --ignored`
+#[test]
+#[ignore]
+fn write_bus_part_examples() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let chip = |s: &mut sch_core::Schematic, p: &part_lib::PartDef, at: (i32, i32), pins: &[(&str, &str)]| {
+        let u = s.add_custom(p.symbol(), &p.default_value(), &p.footprint_name(), at, 0);
+        for (name, net) in pins {
+            let n = p.pins.iter().find(|q| q.name == *name || q.number == *name).unwrap_or_else(|| panic!("{} {name}", p.name)).number.clone();
+            label_ic(s, u, &n, net);
+        }
+        // the pins left open on purpose
+        for (n, _) in s.components[u].pins() {
+            if !pins.iter().any(|(q, _)| *q == n || p.pins.iter().any(|d| d.number == n && d.name == *q)) {
+                s.no_connects.push((s.components[u].refdes.clone(), n));
+            }
+        }
+        s.components[u].refdes.clone()
+    };
+    let two = |s: &mut sch_core::Schematic, kind: Kind, value: &str, at: (i32, i32), a: (&str, &str), b: (&str, &str)| {
+        let c = s.add(kind, at, 0);
+        if !value.is_empty() {
+            s.components[c].value = value.into();
+        }
+        label_pin(s, c, a.0, a.1);
+        label_pin(s, c, b.0, b.1);
+        c
+    };
+    let save = |s: &sch_core::Schematic, name: &str, settings: crate::schematic::SheetSettings| {
+        let mut v = serde_json::to_value(s).unwrap();
+        crate::schematic::with_settings(&mut v, &settings);
+        std::fs::write(root.join(name), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+    };
+    let sketch = |u: &str, text: &str, real: bool| crate::schematic::SheetSettings {
+        sketches: [(u.to_string(), text.to_string())].into_iter().collect(),
+        sketch_real: real.then(|| u.to_string()).into_iter().collect(),
+        ..Default::default()
+    };
+    let nano = library_part("ARDUINO_NANO");
+
+    // the port expander
+    let mut s = sch_core::Schematic::default();
+    let u = chip(&mut s, &nano, (0, 0), &[("5V", "5V"), ("4", "GND"), ("29", "GND"), ("A4", "SDA"), ("A5", "SCL")]);
+    chip(
+        &mut s,
+        &library_part("MCP23017-E/SP"),
+        (65, 0),
+        &[("VDD", "5V"), ("VSS", "GND"), ("SCL", "SCL"), ("SDA", "SDA"), ("RESET", "5V"), ("A0", "GND"), ("A1", "GND"), ("A2", "GND"), ("GPA0", "Q0"), ("GPA1", "Q1"), ("GPA2", "Q2"), ("GPA3", "Q3"), ("GPB0", "BTN")],
+    );
+    for k in 0..4 {
+        let y = -20 + 10 * k;
+        two(&mut s, Kind::Resistor, "330", (105, y), ("1", &format!("Q{k}")), ("2", &format!("L{k}")));
+        two(&mut s, Kind::Led, "", (130, y), ("A", &format!("L{k}")), ("K", "GND"));
+    }
+    chip(&mut s, &library_part("SW_PUSH"), (110, 25), &[("1", "BTN"), ("2", "GND")]);
+    two(&mut s, Kind::Resistor, "4.7k", (0, 40), ("1", "5V"), ("2", "SDA"));
+    two(&mut s, Kind::Resistor, "4.7k", (0, 50), ("1", "5V"), ("2", "SCL"));
+    two(&mut s, Kind::Capacitor, "100n", (65, 40), ("1", "5V"), ("2", "GND"));
+    save(&s, "io_expander_mcp23017.schjson", sketch(&u, IO_EXPANDER_SKETCH, true));
+
+    // the clock
+    let mut s = sch_core::Schematic::default();
+    let u = chip(&mut s, &nano, (0, 0), &[("5V", "5V"), ("4", "GND"), ("29", "GND"), ("A4", "SDA"), ("A5", "SCL"), ("D13", "OUT")]);
+    chip(&mut s, &library_part("DS1307"), (65, 0), &[("VCC", "5V"), ("GND", "GND"), ("SCL", "SCL"), ("SDA", "SDA"), ("X1", "X1"), ("X2", "X2"), ("VBAT", "BAT")]);
+    let x = part_lib::crystal::bundled_parts().iter().find(|p| p.name == "C-001R" || p.name.starts_with("C-001R 32.768")).unwrap_or_else(|| panic!("{:?}", part_lib::crystal::bundled_parts().iter().map(|p| &p.name).collect::<Vec<_>>()));
+    chip(&mut s, x, (65, 25), &[("1", "X1"), ("2", "X2")]);
+    chip(&mut s, &library_part("CR2032"), (100, 0), &[("+", "BAT"), ("-", "GND")]);
+    two(&mut s, Kind::Resistor, "330", (100, 25), ("1", "OUT"), ("2", "LEDA"));
+    two(&mut s, Kind::Led, "", (125, 25), ("A", "LEDA"), ("K", "GND"));
+    two(&mut s, Kind::Resistor, "4.7k", (0, 40), ("1", "5V"), ("2", "SDA"));
+    two(&mut s, Kind::Resistor, "4.7k", (0, 50), ("1", "5V"), ("2", "SCL"));
+    two(&mut s, Kind::Capacitor, "100n", (65, 40), ("1", "5V"), ("2", "GND"));
+    save(&s, "clock_ds1307.schjson", sketch(&u, CLOCK_SKETCH, true));
+
+    // the stepping motor
+    let mut s = sch_core::Schematic::default();
+    let u = chip(&mut s, &nano, (0, 0), &[("5V", "5V"), ("4", "GND"), ("29", "GND"), ("A0", "KNOB"), ("D8", "IN1"), ("D9", "IN2"), ("D10", "IN3"), ("D11", "IN4")]);
+    chip(
+        &mut s,
+        &library_part("ULN2003A"),
+        (60, 0),
+        &[("IN1", "IN1"), ("IN2", "IN2"), ("IN3", "IN3"), ("IN4", "IN4"), ("OUT1", "BLUE"), ("OUT2", "PINK"), ("OUT3", "YELLOW"), ("OUT4", "ORANGE"), ("E", "GND"), ("COM", "VM")],
+    );
+    chip(&mut s, &library_part("28BYJ-48"), (105, 0), &[("BLUE", "BLUE"), ("PINK", "PINK"), ("YELLOW", "YELLOW"), ("ORANGE", "ORANGE"), ("RED", "VM")]);
+    two(&mut s, Kind::VSource, "5", (105, 30), ("+", "VM"), ("-", "GND"));
+    two(&mut s, Kind::Capacitor, "100u", (60, 35), ("1", "VM"), ("2", "GND"));
+    let vr = s.add(Kind::Pot, (0, 45), 1);
+    s.components[vr].value = "10k POS=80".into();
+    label_pin(&mut s, vr, "1", "5V");
+    label_pin(&mut s, vr, "2", "KNOB");
+    label_pin(&mut s, vr, "3", "GND");
+    save(&s, "stepper_28byj48.schjson", sketch(&u, STEPPER_SKETCH, false));
+
+    // the boost converter: the data sheet's typical application (the start is quick with a smaller output capacitor)
+    let mut s = sch_core::Schematic::default();
+    two(&mut s, Kind::VSource, "5", (-50, 0), ("+", "VIN"), ("-", "GND"));
+    two(&mut s, Kind::Capacitor, "100u", (-50, 20), ("1", "VIN"), ("2", "GND"));
+    chip(&mut s, &library_part("LM2577T-ADJ"), (0, 0), &[("VIN", "VIN"), ("COMP", "COMP"), ("SWITCH", "SW"), ("FB", "FB"), ("GND", "GND")]);
+    two(&mut s, Kind::Inductor, "100u", (0, -25), ("1", "VIN"), ("2", "SW"));
+    chip(&mut s, &library_part("1N5822"), (35, -10), &[("A", "SW"), ("K", "VOUT")]);
+    two(&mut s, Kind::Resistor, "17.4k", (35, 10), ("1", "VOUT"), ("2", "FB"));
+    two(&mut s, Kind::Resistor, "2k", (35, 25), ("1", "FB"), ("2", "GND"));
+    two(&mut s, Kind::Resistor, "2.2k", (-10, 25), ("1", "COMP"), ("2", "CZ"));
+    two(&mut s, Kind::Capacitor, "33n", (-10, 40), ("1", "CZ"), ("2", "GND"));
+    two(&mut s, Kind::Capacitor, "220u", (70, 0), ("1", "VOUT"), ("2", "GND"));
+    let load = two(&mut s, Kind::Resistor, "150", (70, 20), ("1", "VOUT"), ("2", "GND"));
+    s.components[load].footprint = "R_2512".into();
+    save(&s, "boost_lm2577.schjson", crate::schematic::SheetSettings { tran_stop: "15m".into(), tran_step: "1u".into(), tran_uic: true, ..Default::default() });
+}
+
 /// The ATtiny85 sample (W5 ③): an ATtiny85 (DIP-8) on a 5 V bench supply, an LED on PB1 (330 ohm) blinking at the pace a
 /// potentiometer on A1 (PB2) sets. `cargo test -p app write_attiny85_example -- --ignored`
 #[test]

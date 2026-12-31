@@ -1,0 +1,1163 @@
+{
+  "components": [
+    {
+      "custom": {
+        "name": "ARDUINO_NANO",
+        "pins": [
+          {
+            "kind": "bidir",
+            "name": "D1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D0",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "name": "RST",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D2",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D3",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D4",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D5",
+            "number": "8",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D6",
+            "number": "9",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D7",
+            "number": "10",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D8",
+            "number": "11",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D9",
+            "number": "12",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D10",
+            "number": "13",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D11",
+            "number": "14",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D12",
+            "number": "15",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D13",
+            "number": "16",
+            "side": "right"
+          },
+          {
+            "kind": "power_out",
+            "name": "3V3",
+            "number": "17",
+            "side": "right"
+          },
+          {
+            "name": "AREF",
+            "number": "18",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A0",
+            "number": "19",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A1",
+            "number": "20",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A2",
+            "number": "21",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A3",
+            "number": "22",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A4",
+            "number": "23",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A5",
+            "number": "24",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A6",
+            "number": "25",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A7",
+            "number": "26",
+            "side": "right"
+          },
+          {
+            "kind": "power_out",
+            "name": "5V",
+            "number": "27",
+            "side": "right"
+          },
+          {
+            "name": "RST",
+            "number": "28",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "29",
+            "side": "right"
+          },
+          {
+            "name": "VIN",
+            "number": "30",
+            "side": "right"
+          }
+        ],
+        "prefix": "U",
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "ピンごとに、スケッチが決める電源と抵抗を入れただけのモデルです。出力は 25Ω の向こうの 0 V か 5 V (analogWrite はパルス)、入力は 1 GΩ、INPUT_PULLUP は 35 kΩ で 5 V に引きます。",
+            "扱わないもの (circuitCad の読み方のとき): 命令にかかる時間 (delay の間以外は時間が進みません)、割り込み・タイマー・ライブラリ。「本物の命令で動かす」ならこれらも動きます。3V3・AREF・VIN・RST のピンと、ピンの電流の上限 (40 mA) の点検は、どちらでも扱いません。"
+          ],
+          "name": "ARDUINO_NANO",
+          "origin": {
+            "kind": "generic",
+            "source": "Arduino Nano のピン配置と、ATmega328P の出力抵抗・プルアップの代表値"
+          },
+          "params": {},
+          "pins": [
+            "2",
+            "1",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "4",
+            "29"
+          ],
+          "text": ".subckt ARDUINO_NANO d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 a0 a1 a2 a3 a4 a5 a6 a7 v5 gnd gnd2\n* Arduino Nano for the sketch beside the circuit: each of D0..D13 and A0..A7 is a source behind a resistor. The sketch sets them\n* (TranRun::set_source / set_resistance): an output 0 or 5 V behind 25 ohm, an input 1 Gohm, INPUT_PULLUP 5 V behind 35 kohm.\n* 5V is the USB supply behind 0.2 ohm; the chip itself takes about 20 mA.\nVpD0 sd0 gnd DC 0\nRpD0 sd0 d0 1G\nVpD1 sd1 gnd DC 0\nRpD1 sd1 d1 1G\nVpD2 sd2 gnd DC 0\nRpD2 sd2 d2 1G\nVpD3 sd3 gnd DC 0\nRpD3 sd3 d3 1G\nVpD4 sd4 gnd DC 0\nRpD4 sd4 d4 1G\nVpD5 sd5 gnd DC 0\nRpD5 sd5 d5 1G\nVpD6 sd6 gnd DC 0\nRpD6 sd6 d6 1G\nVpD7 sd7 gnd DC 0\nRpD7 sd7 d7 1G\nVpD8 sd8 gnd DC 0\nRpD8 sd8 d8 1G\nVpD9 sd9 gnd DC 0\nRpD9 sd9 d9 1G\nVpD10 sd10 gnd DC 0\nRpD10 sd10 d10 1G\nVpD11 sd11 gnd DC 0\nRpD11 sd11 d11 1G\nVpD12 sd12 gnd DC 0\nRpD12 sd12 d12 1G\nVpD13 sd13 gnd DC 0\nRpD13 sd13 d13 1G\nVpA0 sa0 gnd DC 0\nRpA0 sa0 a0 1G\nVpA1 sa1 gnd DC 0\nRpA1 sa1 a1 1G\nVpA2 sa2 gnd DC 0\nRpA2 sa2 a2 1G\nVpA3 sa3 gnd DC 0\nRpA3 sa3 a3 1G\nVpA4 sa4 gnd DC 0\nRpA4 sa4 a4 1G\nVpA5 sa5 gnd DC 0\nRpA5 sa5 a5 1G\nVpA6 sa6 gnd DC 0\nRpA6 sa6 a6 1G\nVpA7 sa7 gnd DC 0\nRpA7 sa7 a7 1G\nVusb usb gnd DC 5\nRusb usb v5 0.2\nRq v5 gnd 250\nRg gnd gnd2 0.01\n.ends ARDUINO_NANO"
+        }
+      },
+      "footprint": "ARDUINO_NANO_DIP30",
+      "kind": "Custom",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "ARDUINO_NANO"
+    },
+    {
+      "custom": {
+        "name": "ULN2003A",
+        "pins": [
+          {
+            "name": "IN1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "IN2",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "name": "IN3",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "name": "IN4",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "name": "IN5",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "name": "IN6",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "name": "IN7",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "name": "OUT1",
+            "number": "16",
+            "side": "right"
+          },
+          {
+            "name": "OUT2",
+            "number": "15",
+            "side": "right"
+          },
+          {
+            "name": "OUT3",
+            "number": "14",
+            "side": "right"
+          },
+          {
+            "name": "OUT4",
+            "number": "13",
+            "side": "right"
+          },
+          {
+            "name": "OUT5",
+            "number": "12",
+            "side": "right"
+          },
+          {
+            "name": "OUT6",
+            "number": "11",
+            "side": "right"
+          },
+          {
+            "name": "OUT7",
+            "number": "10",
+            "side": "right"
+          },
+          {
+            "name": "E",
+            "number": "8",
+            "side": "bottom"
+          },
+          {
+            "name": "COM",
+            "number": "9",
+            "side": "top"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "i_max": 0.5,
+          "rows": [
+            {
+              "condition": "同時に何回路も流すと減る (図 5-4)",
+              "name": "出力の電流 (1 回路)",
+              "value": "500mA (最大)"
+            },
+            {
+              "condition": "VI",
+              "name": "入力の電圧",
+              "value": "30V (最大)"
+            },
+            {
+              "condition": "同時に流す回路の合計",
+              "name": "E の電流 (全部の回路の合計)",
+              "value": "2.5A (最大)"
+            },
+            {
+              "condition": "VR",
+              "name": "クランプの逆電圧",
+              "value": "50V (最大)"
+            }
+          ],
+          "t_max": 150.0,
+          "theta_ja": 66.7,
+          "v_max": 50.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: TI ULN2003A データシート (SLRS027T, 2025-03)。データシートとの比べは docs/models/transistors.md。",
+            "ダーリントン接続 (入力の抵抗 2700Ω、駆動の Q1、出力の Q2、内蔵の抵抗 7200Ω・3000Ω。データシートのブロック図の値) を 1 つの回路として解き、図 5-1 (入力電流 250・350・500 µA での VCE(sat)) と 図 5-6 (入力電流と入力電圧、出力は開放、25 °C) に、出力の Q2 の IS・BF・ISE・NE・IKF・BR・RB・RE・RC を当てはめました (hFE の図は無いので、増幅率は飽和の曲線が立ち上がる所から決まります)。駆動の Q1 は同じ作りで 10 分の 1 の大きさと仮定しました (データシートに無い)。",
+            "7 回路が 1 つのパッケージに入っています (入力 i1〜i7、出力 o1〜o7、共通のエミッタ E、COM)。どの回路も同じモデルです。各出力から COM へのクランプダイオード: 表の typ 1.7 V (IF = 350 mA) の 1 点しか無いので、IS と N を仮に置き、RS でその点に合わせました。入力と出力には E からの寄生ダイオードもあります。",
+            "容量: データシートに無いので入れていません。速さ: データシートに無いので TF は入れていません。Early 電圧 VAF 100 V は、データシートに出力の特性が無いので、仮に 100 V としました。コレクタとエミッタの間のダイオード: データシートに特性が無い寄生のダイオード (電流を流す用途には使わない、とデータシート)。TIP120 と同じ一般的な値を仮に置きました。",
+            "飽和電圧: 図 5-1 (入力電流 250・350・500 µA での VCE(sat)) の飽和している所 (1.6 V 未満) で、モデルはデータシートより -0.03〜+0.16 V です。入力電流が足りなくなって飽和が抜ける所 (曲線が急に立つ所) は、ゆるやかにしか上がりません (最大 -0.33 V)。入力電流に余裕を持たせて使ってください。",
+            "扱わないもの: 蓄積時間 (TR)、温度によるパラメータの変化はシミュレータの標準の式、二次降伏、耐圧・定格電流・許容損失を超えても壊れません。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "ULN2003A",
+          "origin": {
+            "kind": "equivalent",
+            "source": "TI ULN2003A データシート (SLRS027T, 2025-03)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "16",
+            "15",
+            "14",
+            "13",
+            "12",
+            "11",
+            "10",
+            "8",
+            "9"
+          ],
+          "text": ".subckt ULN2003A i1 i2 i3 i4 i5 i6 i7 o1 o2 o3 o4 o5 o6 o7 e com\nRB1 i1 b1 2700\nQA1 o1 b1 n1 QD\nQB1 o1 n1 e QP\nRX1 b1 n1 7200\nRY1 n1 e 3000\nDP1 e o1 DD\nDC1 o1 com DCL\nDI1 e i1 DD\nRB2 i2 b2 2700\nQA2 o2 b2 n2 QD\nQB2 o2 n2 e QP\nRX2 b2 n2 7200\nRY2 n2 e 3000\nDP2 e o2 DD\nDC2 o2 com DCL\nDI2 e i2 DD\nRB3 i3 b3 2700\nQA3 o3 b3 n3 QD\nQB3 o3 n3 e QP\nRX3 b3 n3 7200\nRY3 n3 e 3000\nDP3 e o3 DD\nDC3 o3 com DCL\nDI3 e i3 DD\nRB4 i4 b4 2700\nQA4 o4 b4 n4 QD\nQB4 o4 n4 e QP\nRX4 b4 n4 7200\nRY4 n4 e 3000\nDP4 e o4 DD\nDC4 o4 com DCL\nDI4 e i4 DD\nRB5 i5 b5 2700\nQA5 o5 b5 n5 QD\nQB5 o5 n5 e QP\nRX5 b5 n5 7200\nRY5 n5 e 3000\nDP5 e o5 DD\nDC5 o5 com DCL\nDI5 e i5 DD\nRB6 i6 b6 2700\nQA6 o6 b6 n6 QD\nQB6 o6 n6 e QP\nRX6 b6 n6 7200\nRY6 n6 e 3000\nDP6 e o6 DD\nDC6 o6 com DCL\nDI6 e i6 DD\nRB7 i7 b7 2700\nQA7 o7 b7 n7 QD\nQB7 o7 n7 e QP\nRX7 b7 n7 7200\nRY7 n7 e 3000\nDP7 e o7 DD\nDC7 o7 com DCL\nDI7 e i7 DD\n.model QD NPN(IS=3.572e-15 BF=82.7 VAF=100 IKF=0.09997 ISE=3.41e-09 NE=3.000 BR=1.833 RB=98.21 RE=1.151 RC=36.46)\n.model QP NPN(IS=3.572e-14 BF=82.7 VAF=100 IKF=0.9997 ISE=3.41e-08 NE=3.000 BR=1.833 RB=9.821 RE=0.1151 RC=3.646)\n.model DD D(IS=1e-09 N=1.5 RS=0.05)\n.model DCL D(IS=1e-10 N=1.8 RS=1.9)\n.ends ULN2003A"
+        }
+      },
+      "footprint": "DIP-16_W7.62",
+      "kind": "Custom",
+      "pos": [
+        60,
+        0
+      ],
+      "refdes": "U2",
+      "rot": 0,
+      "value": "ULN2003A"
+    },
+    {
+      "custom": {
+        "name": "28BYJ-48",
+        "pins": [
+          {
+            "name": "BLUE",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "PINK",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "name": "YELLOW",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "name": "ORANGE",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "name": "RED",
+            "number": "5",
+            "side": "top"
+          }
+        ],
+        "prefix": "M",
+        "ratings": {
+          "rows": [
+            {
+              "name": "定格電圧",
+              "value": "5 V"
+            },
+            {
+              "condition": "25 ℃",
+              "name": "巻線の抵抗 (1 相)",
+              "value": "50 Ω ±7 %"
+            },
+            {
+              "condition": "120 Hz",
+              "name": "引き込みトルク",
+              "value": "34.3 mN·m 以上"
+            },
+            {
+              "name": "歩く速さ (無負荷)",
+              "value": "起動 600 Hz・連続 1000 Hz まで"
+            },
+            {
+              "condition": "120 Hz",
+              "name": "温度の上昇",
+              "value": "40 K 未満"
+            }
+          ],
+          "v_max": 5.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "巻線の抵抗 (データシートの 50 Ω) とインダクタンスだけのモデルです。流れる電流、切ったときのはね返りの電圧、駆動の IC の損失が見られます。",
+            "インダクタンス 20 mH と、向かい合う巻線の結合 0.9 は、データシートに無いので仮の値です。",
+            "扱わないもの: 軸の回転、トルク、脱調 (歩き損ね)、回転による逆起電力。回る順かどうかは、4 本の波形の順で確かめてください (青 → 青桃 → 桃 → 桃黄 → 黄 → 黄橙 → 橙 → 橙青)。"
+          ],
+          "name": "BYJ48",
+          "origin": {
+            "kind": "equivalent",
+            "source": "28BYJ-48 データシート (MikroE の写し) の表"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "text": ".subckt BYJ48 blue pink yellow orange red\n* four half windings of 50 ohm (data sheet) to the red wire; the inductance is not in the data sheet: 20 mH assumed\nR1 blue a1 50\nL1 a1 red 20m\nR3 yellow a3 50\nL3 a3 red 20m\nR2 pink a2 50\nL2 a2 red 20m\nR4 orange a4 50\nL4 a4 red 20m\n* the halves of a winding are on one pole piece, the other way round\nK13 L1 L3 -0.9\nK24 L2 L4 -0.9\n.ends BYJ48"
+        }
+      },
+      "footprint": "28BYJ-48_XH5",
+      "kind": "Custom",
+      "pos": [
+        105,
+        0
+      ],
+      "refdes": "M1",
+      "rot": 0,
+      "value": "28BYJ-48"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        105,
+        30
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "5"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        60,
+        35
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "100u"
+    },
+    {
+      "custom": null,
+      "footprint": "Pot_1x3_P2.54",
+      "kind": "Pot",
+      "pos": [
+        0,
+        45
+      ],
+      "refdes": "VR1",
+      "rot": 1,
+      "value": "10k POS=80"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        7,
+        8
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        -7,
+        -8
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        7,
+        12
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        7,
+        -8
+      ],
+      "text": "KNOB"
+    },
+    {
+      "pos": [
+        -7,
+        6
+      ],
+      "text": "IN1"
+    },
+    {
+      "pos": [
+        -7,
+        8
+      ],
+      "text": "IN2"
+    },
+    {
+      "pos": [
+        -7,
+        10
+      ],
+      "text": "IN3"
+    },
+    {
+      "pos": [
+        -7,
+        12
+      ],
+      "text": "IN4"
+    },
+    {
+      "pos": [
+        53,
+        -6
+      ],
+      "text": "IN1"
+    },
+    {
+      "pos": [
+        53,
+        -4
+      ],
+      "text": "IN2"
+    },
+    {
+      "pos": [
+        53,
+        -2
+      ],
+      "text": "IN3"
+    },
+    {
+      "pos": [
+        53,
+        0
+      ],
+      "text": "IN4"
+    },
+    {
+      "pos": [
+        67,
+        -6
+      ],
+      "text": "BLUE"
+    },
+    {
+      "pos": [
+        67,
+        -4
+      ],
+      "text": "PINK"
+    },
+    {
+      "pos": [
+        67,
+        -2
+      ],
+      "text": "YELLOW"
+    },
+    {
+      "pos": [
+        67,
+        0
+      ],
+      "text": "ORANGE"
+    },
+    {
+      "pos": [
+        60,
+        12
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        60,
+        -12
+      ],
+      "text": "VM"
+    },
+    {
+      "pos": [
+        98,
+        -3
+      ],
+      "text": "BLUE"
+    },
+    {
+      "pos": [
+        98,
+        -1
+      ],
+      "text": "PINK"
+    },
+    {
+      "pos": [
+        98,
+        1
+      ],
+      "text": "YELLOW"
+    },
+    {
+      "pos": [
+        98,
+        3
+      ],
+      "text": "ORANGE"
+    },
+    {
+      "pos": [
+        105,
+        -9
+      ],
+      "text": "VM"
+    },
+    {
+      "pos": [
+        105,
+        25
+      ],
+      "text": "VM"
+    },
+    {
+      "pos": [
+        105,
+        35
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        55,
+        35
+      ],
+      "text": "VM"
+    },
+    {
+      "pos": [
+        65,
+        35
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        0,
+        40
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        5,
+        45
+      ],
+      "text": "KNOB"
+    },
+    {
+      "pos": [
+        0,
+        50
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "no_connects": [
+    [
+      "U1",
+      "1"
+    ],
+    [
+      "U1",
+      "2"
+    ],
+    [
+      "U1",
+      "3"
+    ],
+    [
+      "U1",
+      "5"
+    ],
+    [
+      "U1",
+      "6"
+    ],
+    [
+      "U1",
+      "7"
+    ],
+    [
+      "U1",
+      "8"
+    ],
+    [
+      "U1",
+      "9"
+    ],
+    [
+      "U1",
+      "10"
+    ],
+    [
+      "U1",
+      "15"
+    ],
+    [
+      "U1",
+      "16"
+    ],
+    [
+      "U1",
+      "17"
+    ],
+    [
+      "U1",
+      "18"
+    ],
+    [
+      "U1",
+      "20"
+    ],
+    [
+      "U1",
+      "21"
+    ],
+    [
+      "U1",
+      "22"
+    ],
+    [
+      "U1",
+      "23"
+    ],
+    [
+      "U1",
+      "24"
+    ],
+    [
+      "U1",
+      "25"
+    ],
+    [
+      "U1",
+      "26"
+    ],
+    [
+      "U1",
+      "28"
+    ],
+    [
+      "U1",
+      "30"
+    ],
+    [
+      "U2",
+      "5"
+    ],
+    [
+      "U2",
+      "6"
+    ],
+    [
+      "U2",
+      "7"
+    ],
+    [
+      "U2",
+      "12"
+    ],
+    [
+      "U2",
+      "11"
+    ],
+    [
+      "U2",
+      "10"
+    ]
+  ],
+  "sketches": {
+    "U1": "// 28BYJ-48 (小さいステッピングモーター) を ULN2003A で回します。\n// D8〜D11 を順に High にすると、コイルに順に電流が流れて 1 歩ずつ回ります。A0 のボリュームで速さが変わります\nint pins[] = {8, 9, 10, 11};\nint stepNo = 0;\n\n// 8 つの段の表: どのコイルを入れるか (下の桁から D8、D9、D10、D11)\nint table[] = {1, 3, 2, 6, 4, 12, 8, 9};\n\nvoid setup() {\n  for (int i = 0; i < 4; i++) {\n    pinMode(pins[i], OUTPUT);\n  }\n}\n\nvoid loop() {\n  int coils = table[stepNo];\n  for (int i = 0; i < 4; i++) {\n    digitalWrite(pins[i], coils % 2);   // いちばん下の桁を見て\n    coils = coils / 2;                  // 1 桁ずらす\n  }\n  stepNo = stepNo + 1;\n  if (stepNo == 8) stepNo = 0;\n  delay(map(analogRead(A0), 0, 1023, 2, 200));\n}\n"
+  },
+  "wires": [
+    {
+      "a": [
+        4,
+        8
+      ],
+      "b": [
+        7,
+        8
+      ]
+    },
+    {
+      "a": [
+        -4,
+        -8
+      ],
+      "b": [
+        -7,
+        -8
+      ]
+    },
+    {
+      "a": [
+        4,
+        12
+      ],
+      "b": [
+        7,
+        12
+      ]
+    },
+    {
+      "a": [
+        4,
+        -8
+      ],
+      "b": [
+        7,
+        -8
+      ]
+    },
+    {
+      "a": [
+        -4,
+        6
+      ],
+      "b": [
+        -7,
+        6
+      ]
+    },
+    {
+      "a": [
+        -4,
+        8
+      ],
+      "b": [
+        -7,
+        8
+      ]
+    },
+    {
+      "a": [
+        -4,
+        10
+      ],
+      "b": [
+        -7,
+        10
+      ]
+    },
+    {
+      "a": [
+        -4,
+        12
+      ],
+      "b": [
+        -7,
+        12
+      ]
+    },
+    {
+      "a": [
+        56,
+        -6
+      ],
+      "b": [
+        53,
+        -6
+      ]
+    },
+    {
+      "a": [
+        56,
+        -4
+      ],
+      "b": [
+        53,
+        -4
+      ]
+    },
+    {
+      "a": [
+        56,
+        -2
+      ],
+      "b": [
+        53,
+        -2
+      ]
+    },
+    {
+      "a": [
+        56,
+        0
+      ],
+      "b": [
+        53,
+        0
+      ]
+    },
+    {
+      "a": [
+        64,
+        -6
+      ],
+      "b": [
+        67,
+        -6
+      ]
+    },
+    {
+      "a": [
+        64,
+        -4
+      ],
+      "b": [
+        67,
+        -4
+      ]
+    },
+    {
+      "a": [
+        64,
+        -2
+      ],
+      "b": [
+        67,
+        -2
+      ]
+    },
+    {
+      "a": [
+        64,
+        0
+      ],
+      "b": [
+        67,
+        0
+      ]
+    },
+    {
+      "a": [
+        60,
+        9
+      ],
+      "b": [
+        60,
+        12
+      ]
+    },
+    {
+      "a": [
+        60,
+        -9
+      ],
+      "b": [
+        60,
+        -12
+      ]
+    },
+    {
+      "a": [
+        101,
+        -3
+      ],
+      "b": [
+        98,
+        -3
+      ]
+    },
+    {
+      "a": [
+        101,
+        -1
+      ],
+      "b": [
+        98,
+        -1
+      ]
+    },
+    {
+      "a": [
+        101,
+        1
+      ],
+      "b": [
+        98,
+        1
+      ]
+    },
+    {
+      "a": [
+        101,
+        3
+      ],
+      "b": [
+        98,
+        3
+      ]
+    },
+    {
+      "a": [
+        105,
+        -6
+      ],
+      "b": [
+        105,
+        -9
+      ]
+    },
+    {
+      "a": [
+        105,
+        28
+      ],
+      "b": [
+        105,
+        25
+      ]
+    },
+    {
+      "a": [
+        105,
+        32
+      ],
+      "b": [
+        105,
+        35
+      ]
+    },
+    {
+      "a": [
+        58,
+        35
+      ],
+      "b": [
+        55,
+        35
+      ]
+    },
+    {
+      "a": [
+        62,
+        35
+      ],
+      "b": [
+        65,
+        35
+      ]
+    },
+    {
+      "a": [
+        0,
+        43
+      ],
+      "b": [
+        0,
+        40
+      ]
+    },
+    {
+      "a": [
+        2,
+        45
+      ],
+      "b": [
+        5,
+        45
+      ]
+    },
+    {
+      "a": [
+        0,
+        47
+      ],
+      "b": [
+        0,
+        50
+      ]
+    }
+  ]
+}

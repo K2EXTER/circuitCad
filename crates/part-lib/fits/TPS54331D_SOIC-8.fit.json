@@ -1,0 +1,44 @@
+{
+  "kind": "buck",
+  "part": "TPS54331D_SOIC-8",
+  "name": "TPS54331D",
+  "read": "2026-12-31",
+  "description": "降圧 DC-DC コンバータ 3A・28V・570kHz (SOIC-8、ピン1=BOOT 2=VIN 3=EN 4=SS 5=VSENSE 6=COMP 7=GND 8=PH)。スイッチは上側だけで、外にショットキーダイオードが要ります。補償は COMP ピンに外付け。出力 = 0.8V × (1 + R1/R2)。軽い負荷ではパルスを飛ばして効率を保つ (Eco-mode)。データシートの typ から作った、スイッチを入り切りする動作モデル",
+  "source": "TI TPS54331 データシート SLVS839H (2023-10 改訂) の 6.5・6.6 節",
+  "url": "https://www.ti.com/lit/ds/symlink/tps54331.pdf",
+  "cite": "TI TPS54331 データシート SLVS839H の 6.5 節",
+  "from_figures": "UVLO は表に最大の 3.5 V しか無いので、3.5 V で入り 3.3 V で切れるとした。スロープ補償 1 周期 1 A と COMP の始まり 0.5 V は表に無いので仮の値。最大のデューティは本文の 91 % から。切り替わりの損失は図 8-2 の効率 (3.3 V 出力、入力 7・14・28 V。目で読んだ) から",
+  "vref": 0.8,
+  "iq": 0.00011,
+  "i_shdn": 1e-06,
+  "uvlo": [
+    3.5,
+    3.3
+  ],
+  "en": {
+    "rise": 1.25,
+    "fall": 1.24,
+    "ip": 1e-06,
+    "ih": 3e-06
+  },
+  "rds_hs": 0.08,
+  "ihs_limit": 5.8,
+  "catch_diode": true,
+  "comp_pin": true,
+  "ipeak_min": 0.16,
+  "iss": 2e-06,
+  "fsw": {
+    "open": 570.0
+  },
+  "ton_min": 1.3e-07,
+  "toff_min": 1.55e-07,
+  "gm": 9.2e-05,
+  "gcs": 12.0,
+  "comp_offset": 0.5,
+  "slope": 1.0,
+  "t_sw": 1.2e-08,
+  "remarks": [
+    "6.5: VREF 0.8 V (0.772 to 0.828 over temperature), RDS(on) 80 mohm (BOOT-PH 6 V), gm 92 umho, 12 A/V, Eco-mode threshold 160 mA, current limit 5.8 A typ (3.5 min), SS 2 uA, EN 1.25 V with -1 uA below and -4 uA above",
+    "6.6: 570 kHz, minimum on time 105 ns typ, 130 ns at 12 V taken"
+  ]
+}

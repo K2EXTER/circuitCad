@@ -1,0 +1,193 @@
+{
+  "name": "LM2577T-ADJ",
+  "category": "レギュレータ",
+  "description": "昇圧 DC-DC コンバータ 3A (スイッチの電流)・52kHz、出力を抵抗で決める ADJ 版 (足つきの TO-220-5。足のピッチは 1.7mm なのでブレッドボードには差せない、ピン1=COMP 2=FB 3=GND (タブも) 4=SWITCH 5=VIN)。3.5〜40V の入力から、それより高い電圧を作る (例: 5V → 12V・0.8A)。スイッチが中に入っていて、外にコイル (100µH) とショットキーダイオードと大きめの出力コンデンサ (680µF) が要ります。出力 = 1.23V × (1 + R1/R2)、60V まで。出力を短絡すると、コイルとダイオードを通ってそのまま電流が流れます (昇圧の回路はどれも同じ)。データシートの typ から作った、スイッチを入り切りする動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm2577.pdf",
+  "prefix": "U",
+  "footprint_name": "TO-220-5_Inline",
+  "height": 16.5,
+  "pins": [
+    {
+      "number": "5",
+      "name": "VIN",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "1",
+      "name": "COMP",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "4",
+      "name": "SWITCH",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "FB",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -3.4,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.45,
+        "h": 2.0,
+        "drill": 1.2
+      },
+      {
+        "pin": "2",
+        "x": -1.7,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.45,
+        "h": 2.0,
+        "drill": 1.2
+      },
+      {
+        "pin": "3",
+        "x": 0.0,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.45,
+        "h": 2.0,
+        "drill": 1.2
+      },
+      {
+        "pin": "4",
+        "x": 1.7,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.45,
+        "h": 2.0,
+        "drill": 1.2
+      },
+      {
+        "pin": "5",
+        "x": 3.4,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.45,
+        "h": 2.0,
+        "drill": 1.2
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "LM2577",
+    "text": "* LM2577-ADJ from the data sheet's typical values (SNOS658D, 25 C): a boost (or flyback) converter in current mode that switches\n.subckt LM2577 comp fb gnd sw vin\n* on above 2.9 V of supply\nBon on gnd V=step(V(vin,gnd)-2.9,0.05)\nRon on gnd 1Meg\n* supply current: 7.5 mA with the switch off, and its drive, 25 mA in all at 2 A\nBiq vin gnd I=0.0075*tanh(max(V(vin,gnd),0)/2)+0.00875*max(I(Vsw),0)*V(q,gnd)\n* the clock: a ramp from 0 to 1 in each cycle of 52 kHz\nBr r gnd V=time*52k-floor(time*52k)\n* the reference's difference from part to part (0 V; the variation analyses move it over the data sheet's range)\nVtol vt gnd DC 0\n* spread Vtol -0.016 0.016 vout (data sheet: 1.214 to 1.246 V)\n* the error amplifier: 3700 umho, gain 800, 200 uA either way; 5 uA of charge until the output first comes up (the soft start)\nBss gnd ss I=1m*(step(V(fb,gnd)-1.2,0.005)*V(on,gnd)*(1-V(ss,gnd))-(1-V(on,gnd))*V(ss,gnd))\nCss ss gnd 100p\nRss ss gnd 1G\nBea gnd comp I=V(on,gnd)*limit(0.0037*(1.23+V(vt,gnd)-V(fb,gnd))-(V(comp,gnd)-1)*4.625e-06,-0.0002,5e-06+0.000195*V(ss,gnd))\nBcl comp gnd I=0.01*(max(V(comp,gnd)-2.4,0)+min(V(comp,gnd),0))+(1-V(on,gnd))*V(comp,gnd)*1m\nRcomp comp gnd 1G\nRfb fb gnd 12.3Meg\n* the current asked for: 12.5 A per volt of COMP above 1 V, 4.3 A at most\nBic ic gnd V=limit(12.5*(V(comp,gnd)-1),0,4.3)\n* the switch goes on at the start of a cycle (never in the operating point) and off when its current (and the ramp, 1 A a cycle) reaches that, or at 95 % of the cycle\n* (0.5 A less once it starts to go off, so that it cannot rest half way)\nBset set gnd V=(1-step(V(r,gnd)-0.02,0.002))*V(on,gnd)*step(V(ic,gnd)-0.05,0.01)*limit(time*1e9,0,1)\nBrst rst gnd V=max(step(I(Vsw)+V(r,gnd)+0.5*(1-V(q,gnd))-V(ic,gnd),0.01)*step(V(r,gnd)-0.02,0.002),max(step(V(r,gnd)-0.95,0.002),1-V(on,gnd)))\nBq1 gnd q I=1m*(V(set,gnd)*(1-V(rst,gnd))*(1-V(q,gnd))-V(rst,gnd)*V(q,gnd)+limit(time*1e9,0,1)*(1-V(set,gnd))*(1-V(rst,gnd))*(step(V(q,gnd)-0.5,0.1)-V(q,gnd)))\nCq q gnd 5p\nRq q gnd 1G\n* the driver, 30 ns behind the latch: the latch is all the way over before the switch's current changes\nBg gd gnd V=V(q,gnd)\nRg gd g 1k\nCg g gnd 30p\n* the switch: 0.5 V at 2 A, 10 uA at 65 V when off\nVsw sw si DC 0\nSsw si gnd g gnd SWN\nDsub gnd sw DSUB\n.model SWN SW(RON=0.25 ROFF=6.5e6 VT=0.5 VW=0.4)\n.model DSUB D(IS=1e-12 N=1.2 RS=0.05)\n.ends LM2577",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LM1577/LM2577 データシート (SNOS658D、2013-04)"
+    },
+    "limits": [
+      "TI のデータシートの表の typ から作った、実際にスイッチを入り切りする動作モデルです (メーカーのモデルではありません)。入力電流、コイルとスイッチの電流、出力のリップルが波形に出ます。",
+      "表の値: 基準 1.23 V、52 kHz、誤差アンプ 3700 µA/V・利得 800、電流の指令 12.5 A/V、最大のデューティ 95 %、スイッチの電流制限 4.3 A、飽和電圧 0.5 V (2 A)、起動のとき COMP を充電する 5 µA。",
+      "仮の値: 電流の指令が始まる COMP の電圧 1 V と、スロープ補償 1 周期 1 A は表に無い。",
+      "COMP と GND の間に、抵抗 (2.2 kΩ 前後) とコンデンサ (0.22 µF 以上) を直列につないでください。無いと、起動が抑えられず、発振します。",
+      "扱わないもの: 過熱保護、スイッチの切り替わりの時間と損失、温度による変化。",
+      "時間刻みは 0.2 µs 以下にしてください。起動が落ち着くまで 30 ms ほどかかります。"
+    ]
+  },
+  "ratings": {
+    "v_max": 40,
+    "i_max": 3,
+    "t_max": 125,
+    "theta_ja": 65,
+    "rows": [
+      {
+        "name": "入力電圧",
+        "value": "3.5〜40V (最大定格 45V)"
+      },
+      {
+        "name": "スイッチの電圧",
+        "value": "60V まで (最大定格 65V)"
+      },
+      {
+        "name": "帰還電圧",
+        "value": "1.23V (1.214〜1.246V)"
+      },
+      {
+        "name": "スイッチング周波数",
+        "value": "52kHz (48〜56kHz)"
+      },
+      {
+        "name": "スイッチの電流制限",
+        "value": "4.3A (代表)、3.7A (最小)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CIN",
+      "kind": "C",
+      "value": "100n",
+      "pin": "5",
+      "to": "GND",
+      "note": "入力のすぐそばに"
+    },
+    {
+      "name": "RC",
+      "kind": "R",
+      "value": "2.2k",
+      "pin": "1",
+      "to": "net:COMPZ",
+      "note": "補償 (応用回路の値)"
+    },
+    {
+      "name": "CC",
+      "kind": "C",
+      "value": "330n",
+      "pin": "net:COMPZ",
+      "to": "GND",
+      "note": "補償と、ゆっくりした起動 (0.22µF 以上)"
+    },
+    {
+      "name": "COUT",
+      "kind": "C",
+      "value": "680u",
+      "pin": "net:VOUT",
+      "to": "GND",
+      "note": "応用回路は 680µF の電解"
+    },
+    {
+      "name": "R1",
+      "kind": "R",
+      "value": "17.4k",
+      "pin": "net:VOUT",
+      "to": "2",
+      "note": "出力 12V の分圧 (1.23V × (1 + 17.4k ÷ 2k))"
+    },
+    {
+      "name": "R2",
+      "kind": "R",
+      "value": "2k",
+      "pin": "2",
+      "to": "GND",
+      "note": ""
+    }
+  ]
+}

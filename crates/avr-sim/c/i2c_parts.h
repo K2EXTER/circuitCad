@@ -7,6 +7,9 @@
 
 typedef struct ccavr_i2c_t ccavr_i2c_t;
 
+// the register parts (i2c_chips.h) on this bus
+void * i2c_chips(ccavr_i2c_t * b);
+
 // listens on the chip's TWI (NULL when the chip has none)
 ccavr_i2c_t * i2c_parts_new(avr_t * avr);
 void i2c_parts_free(ccavr_i2c_t * b);

@@ -1,0 +1,32 @@
+{
+  "kind": "opamp",
+  "part": "NE5532P_DIP-8",
+  "name": "NE5532P",
+  "read": "2026-11-11",
+  "source": "TI SLOS075K(2025-12 改訂)",
+  "url": "https://www.ti.com/lit/ds/symlink/ne5532.pdf",
+  "cite": "TI SLOS075K の 5.5・5.6 節",
+  "about": "低雑音のデュアルオペアンプ (DIP-8、2 個入り)。音声の定番。入力の電流が 200 nA と大きいので、100 kΩ のような大きい抵抗とは合わない。±5〜±15 V の両電源で使う。",
+  "aol_db": 100.0,
+  "gbw": 12000000.0,
+  "sr": 5000000.0,
+  "vos": 0.0005,
+  "vos_max": 0.004,
+  "ib": 2e-07,
+  "ib_max": 8e-07,
+  "iq": 0.003,
+  "iq_max": 0.008,
+  "rin": "300k",
+  "hu": 2.0,
+  "hl": 2.0,
+  "isc": 0.038,
+  "en": 5e-09,
+  "noise_lf": {
+    "pp": 6.9e-07,
+    "from": "表に無いので、図 5-1 の 10 Hz の 16 nV/√Hz と表の 1 kHz の 5 nV/√Hz を 1/f の形でつないで出した値"
+  },
+  "ro": 50.0,
+  "remarks": [
+    "the readings of NE5532_SOIC-8 (the same data sheet and die); the package and its thermal resistance are this part's"
+  ]
+}

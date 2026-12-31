@@ -1,0 +1,166 @@
+{
+  "family": {
+    "maker": "Vishay",
+    "series": "S5A〜S5M",
+    "kind": "整流ダイオード (5 A)",
+    "size": "SMC",
+    "default": "S5M",
+    "drum": "逆電圧 VRRM",
+    "drum_tip": "VRRM は逆向きにかけてよい電圧の最大。回路の最大の電圧 (交流なら実効値の 1.41 倍 + 余裕) の 1.5〜2 倍ほどのものを選びます。迷ったら、いちばん高いものでも普通は困りません。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "VRRM (50〜1000 V)",
+    "search": "整流 ダイオード 面実装 S5M S5J 電源 逆接続 5A"
+  },
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-31",
+      "breakdown": {"note": "降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM ${V} V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)", "less_is": true},
+      "source": "Vishay S5A〜S5M データシート (Document Number 88931, Revision 21-May-2024)",
+      "url": "https://www.vishay.com/docs/88931/s5a.pdf",
+      "forward": {"at": "図 3 (順方向の代表特性) の 25 °C", "points": [[0.05, 0.7167], [0.2, 0.7768], [1, 0.8589], [3, 0.9347], [8, 1.0523], [20, 1.2624]]},
+      "capacitance": {"at": "図 5 (接合容量の代表特性)", "points": [[0.5, 6.21e-11], [1, 5.315e-11], [4, 3.823e-11], [10, 2.936e-11]]},
+      "remarks": ["forward and capacitance: ds read, Fig. 3 (25 C) and Fig. 5"],
+      "recovery": {"trr": 2.5e-06, "if": 0.5, "ir": 1.0, "note": "trr の代表値 2.5 µs (IF = 0.5 A、IR = 1 A、0.25 A まで)"}
+    },
+    "part": {
+      "category": "整流ダイオード",
+      "description": "面実装の整流ダイオード ${V} V 5 A (SMC、帯の側がカソード K)。S3 で電流が足りない電源の整流・逆接続の保護に。5 A を流すには、パッドにつながる銅箔を広く取る (端子が 100 ℃ まで)。データシート (Vishay) の代表特性から作った等価モデル",
+      "prefix": "D",
+      "footprint_name": "D_SMC",
+      "height": 2.62,
+      "glyph": "diode",
+      "pins": [{"number": "1", "name": "K", "side": "right"}, {"number": "2", "name": "A", "side": "left"}],
+      "package": {"type": "chip2", "pitch": 6.41, "pad_len": 1.72, "pad_width": 3.2},
+      "sim": {"kind": "model", "element": "D", "pins": ["2", "1"]},
+      "ratings": {"i_max": 5.0, "t_max": 175.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 50.0,
+      "label": "50 V",
+      "vars": {"V": "50"},
+      "fit": {"name": "S5A", "breakdown": {"v": 50.0, "i": 1e-05}},
+      "part": {
+        "ratings": {
+          "v_max": 50.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.15 V (最大)", "condition": "IF = 5 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 50 V、25 ℃ (125 ℃ では 250 µA)"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "10 ℃/W (代表)", "condition": "接合部からリードまで、8 mm 角の銅箔"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.15, "at": 5.0}, {"is": "ir", "max": 1e-05, "vr": 50.0}]
+    },
+    {
+      "key": 100.0,
+      "label": "100 V",
+      "vars": {"V": "100"},
+      "fit": {"name": "S5B", "breakdown": {"v": 100.0, "i": 1e-05}},
+      "part": {
+        "ratings": {
+          "v_max": 100.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.15 V (最大)", "condition": "IF = 5 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 100 V、25 ℃ (125 ℃ では 250 µA)"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "10 ℃/W (代表)", "condition": "接合部からリードまで、8 mm 角の銅箔"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.15, "at": 5.0}, {"is": "ir", "max": 1e-05, "vr": 100.0}]
+    },
+    {
+      "key": 200.0,
+      "label": "200 V",
+      "vars": {"V": "200"},
+      "fit": {"name": "S5D", "breakdown": {"v": 200.0, "i": 1e-05}},
+      "part": {
+        "ratings": {
+          "v_max": 200.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.15 V (最大)", "condition": "IF = 5 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 200 V、25 ℃ (125 ℃ では 250 µA)"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "10 ℃/W (代表)", "condition": "接合部からリードまで、8 mm 角の銅箔"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.15, "at": 5.0}, {"is": "ir", "max": 1e-05, "vr": 200.0}]
+    },
+    {
+      "key": 400.0,
+      "label": "400 V",
+      "vars": {"V": "400"},
+      "fit": {"name": "S5G", "breakdown": {"v": 400.0, "i": 1e-05}},
+      "part": {
+        "ratings": {
+          "v_max": 400.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.15 V (最大)", "condition": "IF = 5 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 400 V、25 ℃ (125 ℃ では 250 µA)"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "10 ℃/W (代表)", "condition": "接合部からリードまで、8 mm 角の銅箔"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.15, "at": 5.0}, {"is": "ir", "max": 1e-05, "vr": 400.0}]
+    },
+    {
+      "key": 600.0,
+      "label": "600 V",
+      "vars": {"V": "600"},
+      "fit": {"name": "S5J", "breakdown": {"v": 600.0, "i": 1e-05}},
+      "part": {
+        "ratings": {
+          "v_max": 600.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.15 V (最大)", "condition": "IF = 5 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 600 V、25 ℃ (125 ℃ では 250 µA)"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "10 ℃/W (代表)", "condition": "接合部からリードまで、8 mm 角の銅箔"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.15, "at": 5.0}, {"is": "ir", "max": 1e-05, "vr": 600.0}]
+    },
+    {
+      "key": 800.0,
+      "label": "800 V",
+      "vars": {"V": "800"},
+      "fit": {"name": "S5K", "breakdown": {"v": 800.0, "i": 1e-05}},
+      "part": {
+        "ratings": {
+          "v_max": 800.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.15 V (最大)", "condition": "IF = 5 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 800 V、25 ℃ (125 ℃ では 250 µA)"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "10 ℃/W (代表)", "condition": "接合部からリードまで、8 mm 角の銅箔"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.15, "at": 5.0}, {"is": "ir", "max": 1e-05, "vr": 800.0}]
+    },
+    {
+      "key": 1000.0,
+      "label": "1000 V",
+      "vars": {"V": "1000"},
+      "fit": {"name": "S5M", "breakdown": {"v": 1000.0, "i": 1e-05}},
+      "part": {
+        "ratings": {
+          "v_max": 1000.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.15 V (最大)", "condition": "IF = 5 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 1000 V、25 ℃ (125 ℃ では 250 µA)"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "10 ℃/W (代表)", "condition": "接合部からリードまで、8 mm 角の銅箔"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.15, "at": 5.0}, {"is": "ir", "max": 1e-05, "vr": 1000.0}]
+    }
+  ]
+}

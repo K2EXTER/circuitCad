@@ -1,0 +1,142 @@
+{
+  "name": "DS1307Z",
+  "category": "メモリ・時計",
+  "description": "I²C でつなぐ時計 (リアルタイムクロック、SOIC-8)。学習キットの時計のモジュールの定番。年月日・時分秒を数え続け、56 バイトの覚え書きもできる。アドレスは 0x68。32.768 kHz の水晶 (負荷容量 12.5 pF) を X1・X2 へ、3 V のコイン電池を VBAT へ (使わなければ VBAT は GND へ)。電源は 5 V だけ (3.3 V では動かない)。1 か月に 1 分ほどずれることがあり、正確さが要るなら DS3231。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://www.sparkfun.com/datasheets/Components/DS1307.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-8_P1.27",
+  "height": 1.75,
+  "pins": [
+    {
+      "number": "6",
+      "name": "SCL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "SDA",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "7",
+      "name": "SQW/OUT",
+      "side": "left",
+      "kind": "open_drain"
+    },
+    {
+      "number": "1",
+      "name": "X1",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "X2",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "VBAT",
+      "side": "right",
+      "kind": "passive",
+      "gap": 1
+    },
+    {
+      "number": "8",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "8",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "6",
+      "to": "8",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "5",
+      "to": "8",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源 VCC",
+        "value": "4.5〜5.5 V"
+      },
+      {
+        "name": "電池 VBAT",
+        "value": "2.0〜3.5 V"
+      },
+      {
+        "name": "電源電流",
+        "value": "1.5 mA (話している間、最大)・200 µA (待機、最大)"
+      },
+      {
+        "name": "I²C の速さ",
+        "value": "100 kHz まで"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "I2C_DS1307",
+    "text": ".subckt I2C_DS1307 x1 x2 vbat gnd sda scl sqw vcc\n* its side of the bus is the real chip's (avr-sim's c/i2c_chips.c), which moves the sources and resistances here\nBq vcc gnd I=200u*tanh(max(V(vcc,gnd),0)/2)\n* SQW: an open drain, on while Vsqw is 1\nVsqw s gnd DC 0\nBsq sqw gnd I=V(sqw,gnd)*(limit(V(s,gnd),0,1)/50+1e-9)\nRx1 x1 gnd 100Meg\nRx2 x2 gnd 100Meg\nRvb vbat gnd 100Meg\nRsda sda gnd 100Meg\nRscl scl gnd 100Meg\n.ends I2C_DS1307",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+      "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+      "年月日と時刻は、スケッチが動いている間だけ進みます (回路の時間どおり)。電源を入れ直しても続きから数えます (アプリを閉じると消えます)。実物は電池で、切っている間も進みます。",
+      "初めは止まっています (CH ビットが 1)。スケッチで時刻を書くと動き始めます。水晶と電池がつながっているかは見ていません。",
+      "SQW/OUT の 1 Hz〜32.768 kHz も出ます (引き上げの抵抗が要ります)。",
+      "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Maxim DS1307 データシート (100101、SparkFun の写し)"
+    }
+  }
+}

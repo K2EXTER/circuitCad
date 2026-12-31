@@ -5,6 +5,7 @@
 //! faster than the screen is slowed down by the speed setting; a frame that takes too long to solve leaves the run behind the
 //! clock rather than freezing the window.
 
+use avr_sim::Chip;
 use sim_core::{TranRun, TranSettings, Waveform};
 use std::collections::{BTreeMap, VecDeque};
 
@@ -89,6 +90,8 @@ pub enum I2cKind {
     Sht31,
     /// A 24-series EEPROM: its bytes, its page, whether it answers at all of 0x50..0x57, the lowest supply it runs on.
     Eeprom { size: u32, page: u32, any: bool, vmin: f64 },
+    /// A part that is registers on the bus: a DAC, an ADC, a port expander, a clock.
+    Chip(avr_sim::Chip),
 }
 
 impl I2cKind {
@@ -99,15 +102,41 @@ impl I2cKind {
             "EEPROM_24LC256" => I2cKind::Eeprom { size: 32768, page: 64, any: false, vmin: 2.5 },
             "EEPROM_CAT24C256" => I2cKind::Eeprom { size: 32768, page: 64, any: false, vmin: 1.8 },
             "EEPROM_24LC02B" => I2cKind::Eeprom { size: 256, page: 8, any: true, vmin: 2.5 },
+            "I2C_MCP4725" => I2cKind::Chip(Chip::Mcp4725),
+            "I2C_ADS1115" => I2cKind::Chip(Chip::Ads1115),
+            "I2C_MCP23017" => I2cKind::Chip(Chip::Mcp23017),
+            "I2C_DS1307" => I2cKind::Chip(Chip::Ds1307),
+            "I2C_DS3231" => I2cKind::Chip(Chip::Ds3231),
             _ => return None,
         })
     }
 
-    /// The names of its pins, in the order of `I2cSensor::nets`: supply, ground, SCL, SDA, then the address pins and WP.
+    /// The names of its pins, in the order of `I2cSensor::nets`: supply, ground, SCL, SDA, then the address pins and WP, or a register part's
+    /// other inputs.
     pub fn pins(self) -> &'static [&'static str] {
         match self {
             I2cKind::Sht31 => &["VIN", "GND", "SCL", "SDA", "ADR"],
             I2cKind::Eeprom { .. } => &["VCC", "VSS", "SCL", "SDA", "A0", "A1", "A2", "WP"],
+            I2cKind::Chip(Chip::Mcp4725) => &["VDD", "VSS", "SCL", "SDA", "A0"],
+            I2cKind::Chip(Chip::Ads1115) => &["VDD", "GND", "SCL", "SDA", "ADDR", "AIN0", "AIN1", "AIN2", "AIN3"],
+            I2cKind::Chip(Chip::Mcp23017) => &[
+                "VDD", "VSS", "SCL", "SDA", "A0", "A1", "A2", "RESET", "GPA0", "GPA1", "GPA2", "GPA3", "GPA4", "GPA5", "GPA6", "GPA7", "GPB0", "GPB1",
+                "GPB2", "GPB3", "GPB4", "GPB5", "GPB6", "GPB7",
+            ],
+            I2cKind::Chip(Chip::Ds1307 | Chip::Ds3231) => &["VCC", "GND", "SCL", "SDA"],
+        }
+    }
+
+    /// The lowest supply it runs on (V; the data sheets').
+    fn vmin(self) -> f64 {
+        match self {
+            I2cKind::Sht31 => SHT_VMIN,
+            I2cKind::Eeprom { vmin, .. } => vmin,
+            I2cKind::Chip(Chip::Mcp4725) => 2.7,
+            I2cKind::Chip(Chip::Ads1115) => 2.0,
+            I2cKind::Chip(Chip::Mcp23017) => 1.8,
+            I2cKind::Chip(Chip::Ds1307) => 4.5,
+            I2cKind::Chip(Chip::Ds3231) => 2.3,
         }
     }
 }
@@ -117,9 +146,12 @@ impl I2cKind {
 pub struct I2cSensor {
     pub refdes: String,
     pub kind: I2cKind,
-    /// An EEPROM's bytes as a chip last left them (empty: erased), and the count of its writes then.
+    /// What it keeps without its supply, as a chip last left it (an EEPROM's bytes, a clock's registers; empty: as new), and the count of
+    /// its changes then.
     pub bytes: Vec<u8>,
     writes: u32,
+    /// What a register part last did to its pins (`Avr::chip_out`), set on the circuit when it changes.
+    did: Option<[f64; avr_sim::CHIP_OUT]>,
     nets: Vec<Option<String>>,
     pub on: Vec<(String, u8)>,
 }
@@ -138,13 +170,86 @@ fn net_volts(run: &TranRun, net: &Option<String>) -> f64 {
 }
 
 impl I2cSensor {
+    /// Its supply now (V).
+    fn supply(&self, run: &TranRun) -> f64 {
+        net_volts(run, &self.nets[0]) - net_volts(run, &self.nets[1])
+    }
+
+    fn powered(&self, run: &TranRun) -> bool {
+        (self.kind.vmin()..=SHT_VMAX).contains(&self.supply(run))
+    }
+
     /// Whether it answers on its bus: powered, and SDA and SCL held high (pulled up) between the transfers.
     fn answers(&self, run: &TranRun) -> bool {
-        let (vin, gnd, scl, sda) = (&self.nets[0], &self.nets[1], &self.nets[2], &self.nets[3]);
-        let v = net_volts(run, vin) - net_volts(run, gnd);
+        let (gnd, scl, sda) = (&self.nets[1], &self.nets[2], &self.nets[3]);
+        let v = self.supply(run);
         let high = |n: &Option<String>| net_volts(run, n) - net_volts(run, gnd) > 0.7 * v;
-        let vmin = if let I2cKind::Eeprom { vmin, .. } = self.kind { vmin } else { SHT_VMIN };
-        (vmin..=SHT_VMAX).contains(&v) && high(sda) && high(scl)
+        // (a port expander held in reset is silent: its RESET pin has to be tied high)
+        self.powered(run) && high(sda) && high(scl) && (self.kind != I2cKind::Chip(Chip::Mcp23017) || self.high(run, 7))
+    }
+
+    /// What a register part's pins see of the circuit now (`Avr::set_chip`).
+    fn sees(&self, run: &TranRun, chip: Chip, room_c: f64) -> Vec<f64> {
+        let gnd = net_volts(run, &self.nets[1]);
+        match chip {
+            Chip::Ads1115 => (5..9).map(|k| net_volts(run, &self.nets[k]) - gnd).chain([self.supply(run)]).collect(),
+            Chip::Mcp23017 => (8..24).chain([7]).map(|k| f64::from(u8::from(self.high(run, k)))).collect(),
+            Chip::Ds3231 => vec![room_c],
+            Chip::Mcp4725 | Chip::Ds1307 => vec![],
+        }
+    }
+
+    /// What a register part does to its pins now, put on the sources and resistances of its model (`I2C_...`).
+    fn act(&mut self, run: &mut TranRun, chip: Chip, out: Option<[f64; avr_sim::CHIP_OUT]>) {
+        let Some(mut out) = out else { return };
+        let vdd = self.supply(run);
+        if !self.powered(run) {
+            // without its supply its pins let go
+            out = [0.0; avr_sim::CHIP_OUT];
+            if chip == Chip::Mcp23017 {
+                (out[16], out[17]) = (2.0, 2.0);
+            } else if matches!(chip, Chip::Ds1307 | Chip::Ds3231) {
+                out[0] = 1.0;
+            }
+        }
+        if self.did == Some(out) {
+            return;
+        }
+        let was = self.did.replace(out);
+        let name = |s: &str| format!("{}.{s}", self.refdes);
+        match chip {
+            Chip::Mcp4725 => {
+                run.set_source(&name("Vcode"), Waveform::Dc(out[0]));
+                // powered down: the amplifier lets go and a resistor to ground stays
+                run.set_resistance(&name("Rout"), if out[1] == 0.0 { 1.0 } else { 1e9 });
+                run.set_resistance(&name("Rpd"), [1e9, 1e3, 1e5, 5e5][out[1] as usize & 3]);
+            }
+            Chip::Ads1115 => {
+                run.set_source(&name("Valert"), Waveform::Dc(out[0]));
+            }
+            Chip::Mcp23017 => {
+                for k in (0..18).filter(|k| was.is_none_or(|w| w[*k] != out[*k])) {
+                    let pin = if k < 16 { format!("GP{}{}", if k < 8 { 'A' } else { 'B' }, k % 8) } else { format!("INT{}", if k == 16 { 'A' } else { 'B' }) };
+                    // the port pins: 0 an input, 1 pulled up, 2 low, 3 high; the interrupt pins: 0 low, 1 high, 2 let go
+                    let (v, r) = match (k < 16, out[k] as u8) {
+                        (true, 0) | (false, 2) => (0.0, PIN_INPUT_OHM),
+                        (true, 1) => (vdd, 67e3),
+                        (true, 2) | (false, 0) => (0.0, 40.0),
+                        _ => (vdd, 100.0),
+                    };
+                    run.set_source(&name(&format!("Vp{pin}")), Waveform::Dc(v));
+                    run.set_resistance(&name(&format!("Rp{pin}")), r);
+                }
+            }
+            Chip::Ds1307 | Chip::Ds3231 => {
+                // open drain: 1 pulls the pin down
+                let now = run.time();
+                run.set_source(&name("Vsqw"), if out[1] > 0.0 { pulses(now, 0.5, out[1], 1.0) } else { Waveform::Dc(1.0 - out[0]) });
+                if chip == Chip::Ds3231 {
+                    run.set_source(&name("V32k"), if out[2] > 0.0 { pulses(now, 0.5, 32768.0, 1.0) } else { Waveform::Dc(0.0) });
+                }
+            }
+        }
     }
 
     /// Whether its pin `k` (of `nets`) is high now.
@@ -153,12 +258,26 @@ impl I2cSensor {
         self.nets[k].is_some() && net_volts(run, &self.nets[k]) - g > 0.5 * (net_volts(run, &self.nets[0]) - g)
     }
 
-    /// The address it answers at: an SHT31's 0x45 with ADR high, else 0x44; an EEPROM's 0x50 and its A0..A2.
+    /// The number its pins A0, A1, A2 make.
+    fn pins_of_address(&self, run: &TranRun) -> u8 {
+        (0..3).map(|k| u8::from(self.high(run, 4 + k)) << k).sum()
+    }
+
+    /// The address it answers at: an SHT31's 0x45 with ADR high, else 0x44; an EEPROM's 0x50 and its A0..A2 ...
     fn address(&self, run: &TranRun) -> u8 {
         match self.kind {
             I2cKind::Sht31 => 0x44 + u8::from(self.high(run, 4)),
             I2cKind::Eeprom { any: true, .. } => 0x50,
-            I2cKind::Eeprom { .. } => 0x50 + (0..3).map(|k| u8::from(self.high(run, 4 + k)) << k).sum::<u8>(),
+            I2cKind::Eeprom { .. } => 0x50 + self.pins_of_address(run),
+            I2cKind::Chip(Chip::Mcp4725) => 0x60 + u8::from(self.high(run, 4)),
+            // ADDR on GND, VDD, SDA or SCL
+            I2cKind::Chip(Chip::Ads1115) => match &self.nets[4] {
+                n if n.is_some() && *n == self.nets[3] => 0x4A,
+                n if n.is_some() && *n == self.nets[2] => 0x4B,
+                _ => 0x48 + u8::from(self.high(run, 4)),
+            },
+            I2cKind::Chip(Chip::Mcp23017) => 0x20 + self.pins_of_address(run),
+            I2cKind::Chip(Chip::Ds1307 | Chip::Ds3231) => 0x68,
         }
     }
 }
@@ -325,7 +444,7 @@ impl Live {
     /// A part on the I2C bus and the nets of its pins (`I2cKind::pins`): a real chip whose SDA and SCL are on its SCL and SDA reads it
     /// (from when its program starts). `bytes`: what an EEPROM holds already.
     pub fn add_i2c(&mut self, refdes: String, kind: I2cKind, nets: Vec<Option<String>>, bytes: Vec<u8>) {
-        self.sensors.push(I2cSensor { refdes, kind, bytes, writes: 0, nets, on: vec![] });
+        self.sensors.push(I2cSensor { refdes, kind, bytes, writes: 0, did: None, nets, on: vec![] });
     }
 
     /// The program of a waiting board has been built: the chip starts now (from its reset). An image the chip cannot take leaves it
@@ -345,6 +464,7 @@ impl Live {
                     let added = match s.kind {
                         I2cKind::Sht31 => chip.avr.add_sht3x(addr),
                         I2cKind::Eeprom { size, page, any, .. } => chip.avr.add_eeprom(addr, any, size, page, &s.bytes),
+                        I2cKind::Chip(c) => chip.avr.add_chip(c, addr, &s.bytes),
                     };
                     if added {
                         s.on.push((m.refdes.clone(), addr));
@@ -411,6 +531,7 @@ impl Live {
                         match s.kind {
                             I2cKind::Sht31 => nano.avr.set_sht3x(*addr, s.answers(run), room, rh),
                             I2cKind::Eeprom { .. } => nano.avr.set_eeprom(*addr, s.answers(run), s.high(run, 7)),
+                            I2cKind::Chip(c) => nano.avr.set_chip(*addr, s.powered(run), s.answers(run), &s.sees(run, c, room)),
                         }
                     }
                 }
@@ -418,17 +539,6 @@ impl Live {
                 // the chip runs to now with the circuit's voltages as they are; what its pins did on the way drives the next step
                 let volts: Vec<f64> = (0..m.board.pins() as u8).map(|p| io.volts(p)).collect();
                 let outs = nano.advance(now - m.real_from, |p| volts[p as usize]);
-                // what an EEPROM was given stays in it
-                for s in sensors.iter_mut().filter(|s| s.kind != I2cKind::Sht31) {
-                    for (_, addr) in s.on.iter().filter(|(r, _)| *r == m.refdes) {
-                        if let Some((bytes, writes)) = nano.avr.eeprom(*addr)
-                            && writes != s.writes
-                        {
-                            s.writes = writes;
-                            s.bytes = bytes.to_vec();
-                        }
-                    }
-                }
                 for (pin, o) in outs.iter().enumerate() {
                     let d = match *o {
                         avr_sim::PinOut::Input => Drive::Input,
@@ -439,6 +549,21 @@ impl Live {
                     if m.drives[pin] != d {
                         m.drives[pin] = d;
                         io.drive(pin as u8, d);
+                    }
+                }
+                // what an EEPROM or a clock was given stays in it, and a register part moves its pins
+                for s in sensors.iter_mut().filter(|s| s.kind != I2cKind::Sht31) {
+                    let Some(addr) = s.on.iter().find(|(r, _)| *r == m.refdes).map(|(_, a)| *a) else { continue };
+                    let chip = if let I2cKind::Chip(c) = s.kind { Some(c) } else { None };
+                    let kept = if chip.is_some() { nano.avr.chip_mem(addr) } else { nano.avr.eeprom(addr) };
+                    if let Some((bytes, writes)) = kept
+                        && writes != s.writes
+                    {
+                        s.writes = writes;
+                        s.bytes = bytes.to_vec();
+                    }
+                    if let Some(c) = chip {
+                        s.act(run, c, nano.avr.chip_out(addr));
                     }
                 }
             }
@@ -984,7 +1109,7 @@ mod tests {
         let l = sch_core::breadboard::auto_layout(&e.sch);
         let nets = sch_core::breadboard::board_nets(&e.sch, &l);
         let leds: Vec<String> = e.sch.components.iter().filter(|c| c.kind == sch_core::Kind::Led).map(|c| c.refdes.clone()).collect();
-        let mut live = Live::start(e.board_circuit(&nets, None).unwrap(), &leds, vec![], &[]);
+        let mut live = Live::start(e.board_circuit(&nets, None).unwrap(), &leds, e.live_switches(), &[]);
         crate::breadboard::power::add_sensors(&mut live, &e.sch, &nets, held);
         let image = avr_sim::read_elf(elf).unwrap();
         for refdes in crate::breadboard::sketch_ui::boards(&e.sch) {
@@ -1155,6 +1280,107 @@ void loop() {{ delay(100); }}"));
             assert!(serial.contains(&format!("start {start}\r\n")), "{serial:?}");
             assert_eq!(blinks, start, "the LED");
             held.insert("U2".into(), live.sensors[0].bytes.clone());
+        }
+    }
+
+    /// The port expander sample: the sketch counts in binary on GPA0..GPA3, whose LEDs light by the pins the MCP23017 drives; the button on
+    /// GPB0, pulled up inside, turns the count round while it is held.
+    #[test]
+    fn the_mcp23017_drives_its_leds_and_reads_its_button() {
+        let e = sample("io_expander_mcp23017.schjson");
+        let mut live = with_program(&e, include_bytes!("../../../avr-sim/tests/firmware/io_expander.elf"));
+        assert_eq!(live.sensors[0].on, [("U1".to_string(), 0x20)]);
+        let shown = |live: &Live| (1..=4).map(|k| u32::from(live.current(&format!("D{k}")).unwrap_or(0.0) > 2e-3) << (k - 1)).sum::<u32>();
+        let (mut seen, mut last) = (vec![], 99);
+        for k in 0..100 {
+            if k == 60 {
+                live.press(0);
+            }
+            live.advance(0.02);
+            let now = shown(&live);
+            // (twice the same: not in the middle of a change)
+            if now == last && seen.last() != Some(&now) {
+                seen.push(now);
+            }
+            last = now;
+        }
+        // 1.2 s up, then 0.8 s down
+        let top = seen.iter().position(|n| n == seen.iter().max().unwrap()).unwrap();
+        assert!(seen[..=top].windows(2).all(|w| w[1] == w[0] + 1) && seen[top..].windows(2).all(|w| w[1] + 1 == w[0]), "{seen:?}");
+        assert!(top >= 4 && seen.len() - top >= 3, "{seen:?}");
+        // an LED has the port's 100 ohm in series with its 330
+        let i = (1..=4).filter_map(|k| live.current(&format!("D{k}"))).fold(0.0, f64::max);
+        assert!((4e-3..9e-3).contains(&i), "{i}");
+    }
+
+    /// The clock sample: a new DS1307 is set once and counts on; what it held goes into the next run, which does not set it again.
+    #[test]
+    fn the_ds1307_goes_on_from_where_it_was() {
+        let elf = include_bytes!("../../../avr-sim/tests/firmware/clock.elf");
+        let e = sample("clock_ds1307.schjson");
+        let mut live = with_program(&e, elf);
+        assert_eq!(live.sensors[0].on, [("U1".to_string(), 0x68)]);
+        run_for(&mut live, 3.3);
+        assert_eq!(live.mcus[0].real.as_ref().unwrap().serial.lines().map(str::trim).collect::<Vec<_>>(), ["12:59:57", "12:59:58", "12:59:59", "13:00:00"]);
+        let held = [("U2".to_string(), live.sensors[0].bytes.clone())].into_iter().collect();
+        let mut live = with_program_and(&e, elf, &held);
+        run_for(&mut live, 1.3);
+        assert_eq!(live.mcus[0].real.as_ref().unwrap().serial.lines().map(str::trim).collect::<Vec<_>>(), ["13:00:00", "13:00:01"]);
+    }
+
+    /// The DAC and the ADC on one bus (avr-sim's chips.ino): the MCP4725's output is a voltage in the circuit, and the ADS1115 measures
+    /// the circuit's.
+    #[test]
+    fn the_mcp4725_and_the_ads1115_meet_in_the_circuit() {
+        let mut e = sample("clock_ds1307.schjson");
+        let part = |n: &str| {
+            let p = part_lib::EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<part_lib::PartDef>(t).unwrap()).find(|p| p.name == n).unwrap();
+            (p.symbol(), p.default_value(), p.footprint_name(), p)
+        };
+        for (n, x, pins) in [
+            ("MCP4725A0T-E/CH", 200, &[("VDD", "5V"), ("VSS", "GND"), ("SCL", "SCL"), ("SDA", "SDA"), ("A0", "GND"), ("VOUT", "OUTA")][..]),
+            ("ADS1115IDGSR", 260, &[("VDD", "5V"), ("GND", "GND"), ("SCL", "SCL"), ("SDA", "SDA"), ("ADDR", "GND"), ("AIN0", "OUTA"), ("AIN1", "GND"), ("AIN2", "GND"), ("AIN3", "GND"), ("ALERT/RDY", "ALERT")][..]),
+        ] {
+            let (sym, value, fp, def) = part(n);
+            let u = e.sch.add_custom(sym, &value, &fp, (x, 0), 0);
+            for (name, net) in pins {
+                let number = &def.pins.iter().find(|p| p.name == *name).unwrap().number;
+                let (_, at) = e.sch.components[u].pins().into_iter().find(|(p, _)| p == number).unwrap();
+                e.sch.labels.push(sch_core::Label { pos: at, text: net.to_string() });
+            }
+        }
+        let mut live = with_program(&e, include_bytes!("../../../avr-sim/tests/firmware/chips.elf"));
+        assert!(live.error.is_none(), "{:?}", live.error);
+        run_for(&mut live, 0.2);
+        // the sketch leaves the DAC at three quarters of 5 V; the ADC's last reading, AIN0 - AIN1 at 2.048 V, is over its range
+        let v = live.voltage("OUTA").unwrap();
+        assert!((v - 3.75).abs() < 0.02, "{v}");
+        let text = live.mcus[0].real.as_ref().unwrap().serial.clone();
+        assert!(text.contains("diff 7F FF") && text.contains("ain1 0 0"), "{text}");
+    }
+
+    /// The stepping motor sample in circuitCad's reading: the ULN2003A pulls the four windings down one after the other, never more than two
+    /// at a time, about 80 mA each (5 V less the driver's 0.9 V over 50 ohm).
+    #[test]
+    fn the_stepping_motors_windings_take_their_turns() {
+        let e = sample("stepper_28byj48.schjson");
+        let mut live = with_sketch(&e);
+        assert!(live.error.is_none(), "{:?}", live.error);
+        assert!(live.mcus[0].machine.as_ref().is_some_and(|m| m.error.is_none()), "{:?}", live.mcus[0].machine.as_ref().and_then(|m| m.error.clone()));
+        let mut seen: Vec<u32> = vec![];
+        for _ in 0..240 {
+            live.advance(0.005);
+            let on = ["BLUE", "PINK", "YELLOW", "ORANGE"].iter().enumerate().map(|(k, n)| u32::from(live.voltage(n).unwrap() < 2.0) << k).sum();
+            if seen.last() != Some(&on) {
+                seen.push(on);
+            }
+        }
+        let table = [1, 3, 2, 6, 4, 12, 8, 9];
+        let full: Vec<u32> = seen.into_iter().filter(|n| *n != 0).collect();
+        assert!(full.len() >= 12, "{full:?}");
+        for w in full.windows(2) {
+            let k = table.iter().position(|t| *t == w[0]).unwrap_or_else(|| panic!("{full:?}"));
+            assert_eq!(w[1], table[(k + 1) % 8], "{full:?}");
         }
     }
 

@@ -245,6 +245,18 @@
 | マイコン | ATMEGA328P-PU | DIP-28 (幅 7.62 mm) | 試作のタブでスケッチ・本物の命令 | Arduino UNO のマイコン。VCC・AVCC・GND 2 本に電源が要る |
 | マイコン | PIC12F683-I/P・PIC12F1822-I/P・PIC16F1827-I/P | DIP-8 / DIP-18 | 形だけ | Microchip。命令は動かない |
 | ロジック (PLD) | ATF22V10C-15PU | DIP-24 | 形だけ | Microchip。書き込んだ論理は動かない |
+| オペアンプ | LM358P・LM324N・TL071CP・TL072CP・TL074CN・NE5532P | DIP-8 / DIP-14 | マクロモデル | TI。ブレッドボードに差せる形。読みは SOIC の LM358・LM324・TL072・NE5532 と同じ (同じデータシートと中身) |
+| コンパレータ | LM339N・LM393P | DIP-14 / DIP-8 | 等価モデル | TI。SOIC の LM339・LM393 と同じ読み |
+| レギュレータ (降圧) | TPS54331D・TPS5430DDA | SOIC-8 / 裏に放熱パッド | スイッチを入り切りする動作モデル | TI。3 A、外にショットキー。TPS54331 は 28 V・570 kHz・COMP の補償が外、TPS5430 は 36 V・500 kHz・補償が中 |
+| レギュレータ (降圧、同期整流) | TPS563201DDC・AP63200WU・AP63203WU・AP63205WU | SOT-23-6 / TSOT-26 | スイッチを入り切りする動作モデル | TI 17 V 3 A 580 kHz / Diodes 32 V 2 A (200 は可変 500 kHz、203・205 は 3.3 V・5 V 固定 1.1 MHz) |
+| レギュレータ (昇圧) | LM2577T-ADJ・LM2577S-ADJ | TO-220-5 / TO-263-5 | スイッチを入り切りする動作モデル | TI。3.5〜40 V の入力から 60 V まで、スイッチ 3 A・52 kHz |
+| ADC・DAC | MCP4725A0T-E/CH・ADS1115IDGSR | SOT-23-6 / VSSOP-10 | 試作のタブで、本物の命令のマイコンから I²C で。出力の電圧と入力の電圧は回路とつながる | Microchip の 12 ビット DAC、TI の 16 ビット ADC |
+| ロジックIC | MCP23017-E/SP・E/SO | DIP-28 / SOIC-28 | 同じ (16 本の足が回路を動かし、読む) | Microchip。I²C の入出力の増設 |
+| メモリ・時計 | DS1307・DS1307Z・DS3231SN | DIP-8 / SOIC-8 / SOIC-16 ワイド | 同じ (時刻・目覚まし・温度) | Maxim。電源を入れ直すと続きから |
+| ADC・センサ | MCP3008-I/P・I/SL、DS18B20 | DIP-16 / SOIC-16、TO-92 | 形だけ | SPI の 10 ビット 8 本、1-Wire の温度センサ |
+| ドライバ | MAX7219CNG・CWG、DRV8825PWP、A4988SETTR-T | DIP-24 / SOIC-24、HTSSOP-28、QFN-28 | 形だけ | LED 8 桁、ステッピングモーター (STEP と DIR) |
+| LED | SA56-11SRWA・CA56-12SRWA・CC56-12SRWA | 0.56 インチ、10 ピン / 12 ピン | LED の等価モデル | Kingbright。1 桁のアノードコモン、4 桁のアノードコモンとカソードコモン |
+| モーター | 28BYJ-48 | XH 5 ピンの穴 | 巻線の R と L | 5 V のステッピングモーター。ULN2003A と組。軸の回転は出ない |
 | | TLP785 | DIP-4 | フォトカプラ | 東芝。秋月の売れ筋 1 位級。PC817 と同じピン。GB ランク (CTR 100〜600%) で、モデルの CTR は 5 mA で約 230%、1 mA で約 100%(図とのずれは 15 % 以内) |
 | | PS817 | DIP-4 | フォトカプラ | OptoSupply。PC817 と同じピンの安価な品。CTR は表で 130〜400% (5 mA)、モデルは図の個体の約 120% |
 | | TLP621 | DIP-4 | フォトカプラ | Isocom (もとは東芝の品番)。PC817 と同じピン。CTR は表で 50〜600%、モデルは 5 mA で約 120% |
@@ -389,6 +401,11 @@ JLCPCB の基本部品と秋月の売れ筋から選んだ部品 (`docs/part-cov
 | NPN パワートランジスタ (6 A) | TIP41B 〜 TIP41C (2 個) | TO-220 | onsemi。VCEO (80〜100 V)。ピン1=B 2=C 3=E。 |
 | PNP パワートランジスタ (6 A) | TIP42A 〜 TIP42C (2 個) | TO-220 | onsemi。VCEO (60〜100 V)。ピン1=B 2=C 3=E。 |
 | LED (色ちがい、足つき) | WP710A10ID 〜 WP710A10QBC-D (4 個) | 3 mm (T-1) | Kingbright。色 (赤・黄・緑・青)。 |
+| 整流ダイオード (5 A) | S5A 〜 S5M (7 個) | SMC | Vishay。VRRM (50〜1000 V)。ピン1=K 2=A。 |
+| ショットキー | SS510 | SMC | 面実装のショットキーバリアダイオード 100 V 5 A。ピン1=K 2=A。 |
+| ブリッジダイオード (8 A、足つき) | GBU8A 〜 GBU8M (7 個) | GBU | Vishay。VRRM (50〜1000 V)。ピン1=+ 2=AC1 3=AC2 4=-。 |
+| トランジスタ | BCX5616Q | SOT-89 | 中くらいの電力の NPN トランジスタ 80 V 1 A、hFE 100〜250。ピン1=B 2=C 3=E。 |
+| トランジスタ | BCX5316Q | SOT-89 | 中くらいの電力の PNP トランジスタ −80 V −1 A、hFE 100〜250。ピン1=B 2=C 3=E。 |
 
 <!-- fitfam.rs: ここまで -->
 

@@ -1,0 +1,996 @@
+[
+  {
+    "name": "GBU8A",
+    "category": "整流ダイオード",
+    "description": "足が 1 列に並んだブリッジダイオード 50 V 8 A (GBU)。交流 (実効値 35 V まで) を直流にする全波整流が 1 個で済む。8 A は放熱器に付けたとき (ケース 60 ℃) で、基板に立てただけなら 3.9 A まで。角を落とした側の端が +、反対の端が −、中の 2 本が交流 (ピン 1 = +、2・3 = 交流、4 = −)。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88616/gbu8a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "4",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "GBU_P5.08",
+    "height": 18.8,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "GBU8A",
+      "text": ".subckt GBU8A ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=1e-07 N=1.898 RS=0.008419 BV=50 IBV=3e-07 CJO=1.304e-10 VJ=0.3 M=0.26)\n.ends GBU8A",
+      "pins": [
+        "2",
+        "3",
+        "1",
+        "4"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay GBU8A〜GBU8M データシート (Document Number 88616, Revision 10-Jul-2020)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 3 (1 素子の順方向の代表特性) の 25 °C を読んだ 8 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 0.1 µA に止めて N・RS を当てはめています。",
+        "接合容量: 図 5 (1 素子の接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 50 V に置いた (電流は図 4 の 25 ℃ の代表値。表の最大は 5 µA。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay GBU8A〜GBU8M データシート (Document Number 88616, Revision 10-Jul-2020)"
+      }
+    },
+    "ratings": {
+      "v_max": 50.0,
+      "i_max": 8.0,
+      "t_max": 150.0,
+      "theta_ja": 20.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.0 V (最大)",
+          "condition": "IF = 8 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "交流の入力 (実効値)",
+          "value": "35 V (最大)",
+          "condition": "VRMS"
+        },
+        {
+          "name": "出力電流 IF(AV)",
+          "value": "8 A (放熱器、ケース 60 ℃)・3.9 A (基板だけ、周囲 40 ℃)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "200 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "4 ℃/W",
+          "condition": "接合部からケースまで、放熱器に付けたとき"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  },
+  {
+    "name": "GBU8B",
+    "category": "整流ダイオード",
+    "description": "足が 1 列に並んだブリッジダイオード 100 V 8 A (GBU)。交流 (実効値 70 V まで) を直流にする全波整流が 1 個で済む。8 A は放熱器に付けたとき (ケース 60 ℃) で、基板に立てただけなら 3.9 A まで。角を落とした側の端が +、反対の端が −、中の 2 本が交流 (ピン 1 = +、2・3 = 交流、4 = −)。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88616/gbu8a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "4",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "GBU_P5.08",
+    "height": 18.8,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "GBU8B",
+      "text": ".subckt GBU8B ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=1e-07 N=1.898 RS=0.008419 BV=100 IBV=3e-07 CJO=1.304e-10 VJ=0.3 M=0.26)\n.ends GBU8B",
+      "pins": [
+        "2",
+        "3",
+        "1",
+        "4"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay GBU8A〜GBU8M データシート (Document Number 88616, Revision 10-Jul-2020)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 3 (1 素子の順方向の代表特性) の 25 °C を読んだ 8 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 0.1 µA に止めて N・RS を当てはめています。",
+        "接合容量: 図 5 (1 素子の接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 100 V に置いた (電流は図 4 の 25 ℃ の代表値。表の最大は 5 µA。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay GBU8A〜GBU8M データシート (Document Number 88616, Revision 10-Jul-2020)"
+      }
+    },
+    "ratings": {
+      "v_max": 100.0,
+      "i_max": 8.0,
+      "t_max": 150.0,
+      "theta_ja": 20.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.0 V (最大)",
+          "condition": "IF = 8 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "交流の入力 (実効値)",
+          "value": "70 V (最大)",
+          "condition": "VRMS"
+        },
+        {
+          "name": "出力電流 IF(AV)",
+          "value": "8 A (放熱器、ケース 60 ℃)・3.9 A (基板だけ、周囲 40 ℃)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "200 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "4 ℃/W",
+          "condition": "接合部からケースまで、放熱器に付けたとき"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  },
+  {
+    "name": "GBU8D",
+    "category": "整流ダイオード",
+    "description": "足が 1 列に並んだブリッジダイオード 200 V 8 A (GBU)。交流 (実効値 140 V まで) を直流にする全波整流が 1 個で済む。8 A は放熱器に付けたとき (ケース 60 ℃) で、基板に立てただけなら 3.9 A まで。角を落とした側の端が +、反対の端が −、中の 2 本が交流 (ピン 1 = +、2・3 = 交流、4 = −)。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88616/gbu8a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "4",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "GBU_P5.08",
+    "height": 18.8,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "GBU8D",
+      "text": ".subckt GBU8D ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=1e-07 N=1.898 RS=0.008419 BV=200 IBV=3e-07 CJO=1.304e-10 VJ=0.3 M=0.26)\n.ends GBU8D",
+      "pins": [
+        "2",
+        "3",
+        "1",
+        "4"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay GBU8A〜GBU8M データシート (Document Number 88616, Revision 10-Jul-2020)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 3 (1 素子の順方向の代表特性) の 25 °C を読んだ 8 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 0.1 µA に止めて N・RS を当てはめています。",
+        "接合容量: 図 5 (1 素子の接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 200 V に置いた (電流は図 4 の 25 ℃ の代表値。表の最大は 5 µA。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay GBU8A〜GBU8M データシート (Document Number 88616, Revision 10-Jul-2020)"
+      }
+    },
+    "ratings": {
+      "v_max": 200.0,
+      "i_max": 8.0,
+      "t_max": 150.0,
+      "theta_ja": 20.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.0 V (最大)",
+          "condition": "IF = 8 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "交流の入力 (実効値)",
+          "value": "140 V (最大)",
+          "condition": "VRMS"
+        },
+        {
+          "name": "出力電流 IF(AV)",
+          "value": "8 A (放熱器、ケース 60 ℃)・3.9 A (基板だけ、周囲 40 ℃)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "200 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "4 ℃/W",
+          "condition": "接合部からケースまで、放熱器に付けたとき"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  },
+  {
+    "name": "GBU8G",
+    "category": "整流ダイオード",
+    "description": "足が 1 列に並んだブリッジダイオード 400 V 8 A (GBU)。交流 (実効値 280 V まで) を直流にする全波整流が 1 個で済む。8 A は放熱器に付けたとき (ケース 60 ℃) で、基板に立てただけなら 3.9 A まで。角を落とした側の端が +、反対の端が −、中の 2 本が交流 (ピン 1 = +、2・3 = 交流、4 = −)。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88616/gbu8a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "4",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "GBU_P5.08",
+    "height": 18.8,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "GBU8G",
+      "text": ".subckt GBU8G ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=1e-07 N=1.898 RS=0.008419 BV=400 IBV=3e-07 CJO=1.304e-10 VJ=0.3 M=0.26)\n.ends GBU8G",
+      "pins": [
+        "2",
+        "3",
+        "1",
+        "4"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay GBU8A〜GBU8M データシート (Document Number 88616, Revision 10-Jul-2020)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 3 (1 素子の順方向の代表特性) の 25 °C を読んだ 8 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 0.1 µA に止めて N・RS を当てはめています。",
+        "接合容量: 図 5 (1 素子の接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 400 V に置いた (電流は図 4 の 25 ℃ の代表値。表の最大は 5 µA。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay GBU8A〜GBU8M データシート (Document Number 88616, Revision 10-Jul-2020)"
+      }
+    },
+    "ratings": {
+      "v_max": 400.0,
+      "i_max": 8.0,
+      "t_max": 150.0,
+      "theta_ja": 20.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.0 V (最大)",
+          "condition": "IF = 8 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "交流の入力 (実効値)",
+          "value": "280 V (最大)",
+          "condition": "VRMS"
+        },
+        {
+          "name": "出力電流 IF(AV)",
+          "value": "8 A (放熱器、ケース 60 ℃)・3.9 A (基板だけ、周囲 40 ℃)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "200 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "4 ℃/W",
+          "condition": "接合部からケースまで、放熱器に付けたとき"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  },
+  {
+    "name": "GBU8J",
+    "category": "整流ダイオード",
+    "description": "足が 1 列に並んだブリッジダイオード 600 V 8 A (GBU)。交流 (実効値 420 V まで) を直流にする全波整流が 1 個で済む。8 A は放熱器に付けたとき (ケース 60 ℃) で、基板に立てただけなら 3.9 A まで。角を落とした側の端が +、反対の端が −、中の 2 本が交流 (ピン 1 = +、2・3 = 交流、4 = −)。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88616/gbu8a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "4",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "GBU_P5.08",
+    "height": 18.8,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "GBU8J",
+      "text": ".subckt GBU8J ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=1e-07 N=1.898 RS=0.008419 BV=600 IBV=3e-07 CJO=1.304e-10 VJ=0.3 M=0.26)\n.ends GBU8J",
+      "pins": [
+        "2",
+        "3",
+        "1",
+        "4"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay GBU8A〜GBU8M データシート (Document Number 88616, Revision 10-Jul-2020)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 3 (1 素子の順方向の代表特性) の 25 °C を読んだ 8 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 0.1 µA に止めて N・RS を当てはめています。",
+        "接合容量: 図 5 (1 素子の接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 600 V に置いた (電流は図 4 の 25 ℃ の代表値。表の最大は 5 µA。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay GBU8A〜GBU8M データシート (Document Number 88616, Revision 10-Jul-2020)"
+      }
+    },
+    "ratings": {
+      "v_max": 600.0,
+      "i_max": 8.0,
+      "t_max": 150.0,
+      "theta_ja": 20.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.0 V (最大)",
+          "condition": "IF = 8 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "交流の入力 (実効値)",
+          "value": "420 V (最大)",
+          "condition": "VRMS"
+        },
+        {
+          "name": "出力電流 IF(AV)",
+          "value": "8 A (放熱器、ケース 60 ℃)・3.9 A (基板だけ、周囲 40 ℃)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "200 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "4 ℃/W",
+          "condition": "接合部からケースまで、放熱器に付けたとき"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  },
+  {
+    "name": "GBU8K",
+    "category": "整流ダイオード",
+    "description": "足が 1 列に並んだブリッジダイオード 800 V 8 A (GBU)。交流 (実効値 560 V まで) を直流にする全波整流が 1 個で済む。8 A は放熱器に付けたとき (ケース 60 ℃) で、基板に立てただけなら 3.9 A まで。角を落とした側の端が +、反対の端が −、中の 2 本が交流 (ピン 1 = +、2・3 = 交流、4 = −)。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88616/gbu8a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "4",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "GBU_P5.08",
+    "height": 18.8,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "GBU8K",
+      "text": ".subckt GBU8K ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=1e-07 N=1.898 RS=0.008419 BV=800 IBV=3e-07 CJO=1.304e-10 VJ=0.3 M=0.26)\n.ends GBU8K",
+      "pins": [
+        "2",
+        "3",
+        "1",
+        "4"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay GBU8A〜GBU8M データシート (Document Number 88616, Revision 10-Jul-2020)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 3 (1 素子の順方向の代表特性) の 25 °C を読んだ 8 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 0.1 µA に止めて N・RS を当てはめています。",
+        "接合容量: 図 5 (1 素子の接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 800 V に置いた (電流は図 4 の 25 ℃ の代表値。表の最大は 5 µA。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay GBU8A〜GBU8M データシート (Document Number 88616, Revision 10-Jul-2020)"
+      }
+    },
+    "ratings": {
+      "v_max": 800.0,
+      "i_max": 8.0,
+      "t_max": 150.0,
+      "theta_ja": 20.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.0 V (最大)",
+          "condition": "IF = 8 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "交流の入力 (実効値)",
+          "value": "560 V (最大)",
+          "condition": "VRMS"
+        },
+        {
+          "name": "出力電流 IF(AV)",
+          "value": "8 A (放熱器、ケース 60 ℃)・3.9 A (基板だけ、周囲 40 ℃)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "200 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "4 ℃/W",
+          "condition": "接合部からケースまで、放熱器に付けたとき"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  },
+  {
+    "name": "GBU8M",
+    "category": "整流ダイオード",
+    "description": "足が 1 列に並んだブリッジダイオード 1000 V 8 A (GBU)。交流 (実効値 700 V まで) を直流にする全波整流が 1 個で済む。8 A は放熱器に付けたとき (ケース 60 ℃) で、基板に立てただけなら 3.9 A まで。角を落とした側の端が +、反対の端が −、中の 2 本が交流 (ピン 1 = +、2・3 = 交流、4 = −)。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88616/gbu8a.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "4",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.8,
+          "h": 2.8,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.8,
+          "h": 0.0,
+          "drill": 1.6,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "GBU_P5.08",
+    "height": 18.8,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "GBU8M",
+      "text": ".subckt GBU8M ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=1e-07 N=1.898 RS=0.008419 BV=1000 IBV=3e-07 CJO=1.304e-10 VJ=0.3 M=0.26)\n.ends GBU8M",
+      "pins": [
+        "2",
+        "3",
+        "1",
+        "4"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay GBU8A〜GBU8M データシート (Document Number 88616, Revision 10-Jul-2020)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 3 (1 素子の順方向の代表特性) の 25 °C を読んだ 8 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 0.1 µA に止めて N・RS を当てはめています。",
+        "接合容量: 図 5 (1 素子の接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 1000 V に置いた (電流は図 4 の 25 ℃ の代表値。表の最大は 5 µA。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay GBU8A〜GBU8M データシート (Document Number 88616, Revision 10-Jul-2020)"
+      }
+    },
+    "ratings": {
+      "v_max": 1000.0,
+      "i_max": 8.0,
+      "t_max": 150.0,
+      "theta_ja": 20.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.0 V (最大)",
+          "condition": "IF = 8 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "交流の入力 (実効値)",
+          "value": "700 V (最大)",
+          "condition": "VRMS"
+        },
+        {
+          "name": "出力電流 IF(AV)",
+          "value": "8 A (放熱器、ケース 60 ℃)・3.9 A (基板だけ、周囲 40 ℃)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "200 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "4 ℃/W",
+          "condition": "接合部からケースまで、放熱器に付けたとき"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  }
+]

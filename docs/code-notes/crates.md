@@ -114,7 +114,7 @@ CLAUDE.md のクレートの表にあった、ファイルごとの説明。CLAU
 - リレーを表 `relays/*.relay.json` から作る `relay.rs`、水晶とセラロックを表 `crystals/*.xtal.json` から作る `crystal.rs`
 - チップの NTC を表 `ntcs/*.ntc.json` から作る `ntc.rs`、値の多いビーズのシリーズ `beads/MMZ1608.drums.json` (`bead.rs` の `drums`)
 - シャント形の電圧基準 LM4040 `shuntref.rs`、リセット IC MAX809 `supervisor.rs`
-- 書き換えられるメモリの素子 `CellKind::Ram` は `sim-core/dc/digital.rs`、I²C の EEPROM は `avr-sim/c/i2c_parts.c`
+- 書き換えられるメモリの素子 `CellKind::Ram` は `sim-core/dc/digital.rs`、I²C の EEPROM は `avr-sim/c/i2c_parts.c`、I²C の DAC・ADC・入出力の増設・時計は `avr-sim/c/i2c_chips.c`
 - 集合抵抗 `rarray.rs` (Bourns 4600X) と電気二重層コンデンサ `edlc.rs` (KEMET FT)
 - 積層セラミック (村田 GRM の E6、DC バイアスつき) を `mlccs/*.mlcc.json` から作る `mlcc.rs`(`ccad mlcc`)
 - 復帰形ヒューズ (PTC。Bel Fuse 0ZC□ の面実装 7 シリーズと村田 PRG18BC・PRG21AR・PRG21BC) を `ptcs/*.ptc.json` から作る `ptc.rs`

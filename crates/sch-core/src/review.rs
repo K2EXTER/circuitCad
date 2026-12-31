@@ -389,6 +389,11 @@ fn crystals(x: &Ctx) -> Vec<Problem> {
         if !(ic_on(na) || ic_on(nb)) {
             continue;
         }
+        // a clock IC with the load capacitors inside (its data sheet wants the bare crystal of its CL)
+        let inside = |n: usize| x.nets[n].pins.iter().any(|p| x.comp.get(p.refdes.as_str()).is_some_and(|o| o.value.starts_with("DS1307")));
+        if inside(na) || inside(nb) {
+            continue;
+        }
         let cap = |n: usize| -> f64 { x.gnd.map_or(0.0, |g| x.between('C', n, g).iter().filter_map(|q| si_value(&q.value)).sum::<f64>() * 1e12) };
         let (c1, c2) = (cap(na), cap(nb));
         let rec = e12(if cl > STRAY_PF { 2.0 * (cl - STRAY_PF) } else { cl });

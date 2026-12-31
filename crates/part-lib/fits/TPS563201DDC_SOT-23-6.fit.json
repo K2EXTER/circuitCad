@@ -1,0 +1,54 @@
+{
+  "kind": "buck",
+  "part": "TPS563201DDC_SOT-23-6",
+  "name": "TPS563201DDC",
+  "read": "2026-12-31",
+  "description": "同期整流の降圧 DC-DC コンバータ 3A・17V・580kHz (SOT-23-6、ピン1=GND 2=SW 3=VIN 4=VFB 5=EN 6=VBST)。スイッチが上下とも入っていてダイオードが要らず、外付けはコイルとコンデンサだけ。EN は VIN へ 10kΩ でつなぐ (浮かせると止まる)。出力 = 0.768V × (1 + R1/R2)。データシートの typ から作った、スイッチを入り切りする動作モデル",
+  "source": "TI TPS563201・TPS563208 データシート SLVSD90B (2024-09 改訂) の 5.5 節",
+  "url": "https://www.ti.com/lit/ds/symlink/tps563201.pdf",
+  "cite": "TI TPS563201 データシート SLVSD90B の 5.5 節",
+  "from_figures": "実物はオン時間を決める制御 (D-CAP2) で、周波数は条件で 580〜650 kHz に動きます。このモデルは 580 kHz に固定したピーク電流モードに置き換え、帯域は仮に 60 kHz としたので、負荷が急に変わったときの戻り方は実物と違います (実物のほうが速い)。EN のしきい値は表の 0.8 V と 1.6 V の間の 1.2 V に置いた。軽い負荷の最小のピーク電流 1.5 A は、1 回のオン時間でコイルに流れる電流から。スイッチの電流制限は表の 4.2 A (平均) にリップルの半分を足し引きした。切り替わりの損失は図 5-12・5-13 の効率 (3.3 V と 5 V 出力、入力 12 V。目で読んだ) から",
+  "vref": 0.768,
+  "vref_range": [
+    0.749,
+    0.787
+  ],
+  "iq": 0.00012,
+  "i_shdn": 8e-06,
+  "uvlo": [
+    3.8,
+    3.4
+  ],
+  "en": {
+    "rise": 1.2,
+    "fall": 1.1,
+    "ip": 0.0,
+    "ih": 0.0
+  },
+  "rds_hs": 0.095,
+  "rds_ls": 0.057,
+  "ihs_limit": 5.0,
+  "ils_limit": 3.65,
+  "ipeak_min": 1.5,
+  "tss": 0.001,
+  "fsw": {
+    "open": 580.0
+  },
+  "ton_min": 8e-08,
+  "toff_min": 2.2e-07,
+  "gm": 0.0003,
+  "gcs": 4.0,
+  "comp_offset": 0.5,
+  "slope": 2.0,
+  "loop_point": {
+    "vout": 3.3,
+    "cout": 4.4e-05,
+    "bw": 60000.0,
+    "assumed": true
+  },
+  "q_sw": 1.4e-08,
+  "t_sw": 2.2e-08,
+  "remarks": [
+    "5.5: VFB 0.768 V (0.749 to 0.787, continuous), IVIN 120 uA, shutdown 8 uA, UVLO 3.8 / 3.4 V, RDS(on) 95 and 57 mohm, Iocl 4.2 A (DC; 1.05 V, 1.5 uH), tOFF(MIN) 220 ns, soft start 1 ms, 580 kHz (12 V to 3.3 V, 1 A)"
+  ]
+}

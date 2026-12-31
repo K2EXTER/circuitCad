@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "i2c_parts.h"
+#include "i2c_chips.h"
 #include "sim_irq.h"
 #include "avr_twi.h"
 
@@ -55,6 +56,7 @@ struct ccavr_i2c_t {
 	sht3x_t sht[MAX_PARTS];
 	int n;
 	eeprom_t ee[MAX_PARTS];
+	chips_t chips;
 	int nee;
 	// the EEPROM the master addressed (-1: none)
 	int ee_sel;
@@ -210,7 +212,8 @@ static void on_twi(struct avr_irq_t * irq, uint32_t value, void * param) {
 	ccavr_i2c_t * b = param; (void)irq;
 	avr_twi_msg_irq_t m;
 	m.u.v = value;
-	if (ee_twi(b, m)) { b->selected = -1; return; }
+	if (ee_twi(b, m)) { b->selected = -1; b->chips.sel = -1; return; }
+	if (chips_twi(&b->chips, m)) { b->selected = -1; return; }
 	uint8_t msg = m.u.twi.msg, addr = m.u.twi.addr;
 	if (msg & TWI_COND_STOP) b->selected = -1;
 	if (msg & TWI_COND_START) {
@@ -260,6 +263,9 @@ ccavr_i2c_t * i2c_parts_new(avr_t * avr) {
 	b->in = in;
 	b->selected = -1;
 	b->ee_sel = -1;
+	b->chips.avr = avr;
+	b->chips.in = in;
+	b->chips.sel = -1;
 	avr_irq_register_notify(out, on_twi, b);
 	return b;
 }
@@ -269,6 +275,8 @@ void i2c_parts_free(ccavr_i2c_t * b) {
 	for (int i = 0; i < b->nee; i++) free(b->ee[i].mem);
 	free(b);
 }
+
+void * i2c_chips(ccavr_i2c_t * b) { return b ? &b->chips : NULL; }
 
 int i2c_eeprom_add(ccavr_i2c_t * b, uint8_t addr, int any, uint32_t size, uint32_t page) {
 	if (!b || b->nee >= MAX_PARTS || page == 0 || page > 128 || size < page) return 0;

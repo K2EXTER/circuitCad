@@ -1,0 +1,272 @@
+{
+  "name": "DS3231SN",
+  "category": "メモリ・時計",
+  "description": "I²C でつなぐ正確な時計 (リアルタイムクロック、SOIC-16 ワイド)。水晶が中に入っていて温度のずれも直すので、1 年に 2 分以内。アドレスは 0x68 で、時刻のレジスタの並びは DS1307 と同じ。目覚まし 2 つ (INT/SQW が Low になる) と、0.25 ℃ 刻みの温度計も付いている。3.3 V でも 5 V でも動く。VBAT に 3 V のコイン電池 (使わなければ GND へ)。5〜12 ピンは空きで、GND につなぐ。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://www.farnell.com/datasheets/1675711.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-16W_DS3231",
+  "height": 2.65,
+  "pins": [
+    {
+      "number": "16",
+      "name": "SCL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "SDA",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "3",
+      "name": "INT/SQW",
+      "side": "left",
+      "kind": "open_drain"
+    },
+    {
+      "number": "4",
+      "name": "RST",
+      "side": "left",
+      "kind": "open_drain"
+    },
+    {
+      "number": "1",
+      "name": "32KHZ",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "14",
+      "name": "VBAT",
+      "side": "right",
+      "kind": "passive",
+      "gap": 1
+    },
+    {
+      "number": "2",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "13",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -4.65,
+        "y": 4.445,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "2",
+        "x": -4.65,
+        "y": 3.175,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "3",
+        "x": -4.65,
+        "y": 1.905,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "4",
+        "x": -4.65,
+        "y": 0.635,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "13",
+        "x": -4.65,
+        "y": -0.635,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "13",
+        "x": -4.65,
+        "y": -1.905,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "13",
+        "x": -4.65,
+        "y": -3.175,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "13",
+        "x": -4.65,
+        "y": -4.445,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "13",
+        "x": 4.65,
+        "y": -4.445,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "13",
+        "x": 4.65,
+        "y": -3.175,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "13",
+        "x": 4.65,
+        "y": -1.905,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "13",
+        "x": 4.65,
+        "y": -0.635,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "13",
+        "x": 4.65,
+        "y": 0.635,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "14",
+        "x": 4.65,
+        "y": 1.905,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "15",
+        "x": 4.65,
+        "y": 3.175,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      },
+      {
+        "pin": "16",
+        "x": 4.65,
+        "y": 4.445,
+        "shape": "rect",
+        "w": 2.0,
+        "h": 0.6
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "2",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "16",
+      "to": "2",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "15",
+      "to": "2",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源 VCC",
+        "value": "2.3〜5.5 V"
+      },
+      {
+        "name": "電池 VBAT",
+        "value": "2.3〜5.5 V"
+      },
+      {
+        "name": "ずれ",
+        "value": "±2 分/年 (−40〜+85 ℃)"
+      },
+      {
+        "name": "温度計",
+        "value": "±3 ℃、0.25 ℃ 刻み"
+      },
+      {
+        "name": "待機の電流",
+        "value": "170 µA (5.5 V、最大)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "I2C_DS3231",
+    "text": ".subckt I2C_DS3231 k32 vcc sqw rst gnd vbat sda scl\n* its side of the bus is the real chip's (avr-sim's c/i2c_chips.c), which moves the sources and resistances here\nBq vcc gnd I=170u*tanh(max(V(vcc,gnd),0)/2)\n* SQW: an open drain, on while Vsqw is 1\nVsqw s gnd DC 0\nBsq sqw gnd I=V(sqw,gnd)*(limit(V(s,gnd),0,1)/50+1e-9)\n* the 32 kHz output: an open drain as well\nV32k s2 gnd DC 0\nB32 k32 gnd I=V(k32,gnd)*(limit(V(s2,gnd),0,1)/100+1e-9)\n* RST is pulled up inside\nRrst rst vcc 50k\nRvb vbat gnd 100Meg\nRsda sda gnd 100Meg\nRscl scl gnd 100Meg\n.ends I2C_DS3231",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+      "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+      "年月日と時刻は、スケッチが動いている間だけ進みます (回路の時間どおり)。電源を入れ直しても続きから数えます (アプリを閉じると消えます)。実物は電池で、切っている間も進みます。",
+      "初めは 2000 年 1 月 1 日 0 時 0 分から数えます。温度計は、試作のタブの「周りの温度」を読みます。",
+      "目覚まし 2 つと、INT/SQW・32KHZ の出力も動きます (引き上げの抵抗が要ります)。32KHZ は電源を入れると出ているので、使わないなら、つながないでください (計算が遅くなります)。",
+      "扱わないもの: RST の押しボタンと電源の見張り、時計のずれ。",
+      "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Maxim DS3231 データシート (19-5170 Rev 8、2010-07、Farnell の写し)"
+    }
+  }
+}

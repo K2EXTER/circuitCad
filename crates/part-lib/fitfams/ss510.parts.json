@@ -1,0 +1,83 @@
+[
+  {
+    "name": "SS510",
+    "category": "ショットキー",
+    "description": "面実装のショットキーバリアダイオード 100 V 5 A (SMC、帯の側がカソード K)。24〜48 V の降圧 DC-DC の還流や、逆接続の保護に。耐圧が高いぶん、順方向電圧は 40 V 品 (SS54) より高い。データシート (Rectron) の代表特性から作った等価モデル",
+    "datasheet": "https://www.rectron.com/public/product_datasheets/ss510.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "chip2",
+      "pitch": 6.41,
+      "pad_len": 1.72,
+      "pad_width": 3.2
+    },
+    "footprint_name": "D_SMC",
+    "height": 2.62,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "SS510",
+      "text": ".model SS510 D(IS=5e-05 N=2.196 RS=0.04134 BV=100 IBV=0.00015 CJO=3.338e-10 VJ=1.2 M=0.49)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Rectron SS510 データシート (REV O, 2016-08)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 6 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 50 µA に止めて N・RS を当てはめています。",
+        "接合容量: 図 4 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏は繰り返しの最大逆電圧 100 V に置いた (電流は表の IR の最大 0.2 mA。図 2 では約 115 V で降伏)。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Rectron SS510 データシート (REV O, 2016-08)"
+      }
+    },
+    "ratings": {
+      "v_max": 100.0,
+      "i_max": 5.0,
+      "t_max": 150.0,
+      "theta_ja": 50.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.85 V (最大)",
+          "condition": "IF = 5 A"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.2 mA (最大)",
+          "condition": "VR = 100 V、25 ℃ (100 ℃ では 2 mA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "150 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "13 ℃/W",
+          "condition": "接合部からリードまで"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  }
+]

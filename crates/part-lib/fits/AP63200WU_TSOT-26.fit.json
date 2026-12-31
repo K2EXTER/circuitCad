@@ -1,0 +1,55 @@
+{
+  "kind": "buck",
+  "part": "AP63200WU_TSOT-26",
+  "name": "AP63200WU",
+  "read": "2026-12-31",
+  "description": "同期整流の降圧 DC-DC コンバータ 2A・32V・500kHz (TSOT-26、ピン1=FB 2=EN 3=VIN 4=GND 5=SW 6=BST)。出力 = 0.8V × (1 + R1/R2)。スイッチが上下とも入っていてダイオードが要らず、小さい基板の 12・24V 電源に。EN は浮かせると動く。データシートの typ から作った、スイッチを入り切りする動作モデル",
+  "source": "Diodes Inc. AP63200/AP63201/AP63203/AP63205 データシート (DS41326 Rev. 3-2、2024-11)",
+  "url": "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf",
+  "cite": "Diodes Inc. AP6320x データシート DS41326 Rev. 3-2 の電気的特性の表",
+  "from_figures": "電流から COMP への変換 0.2 V/A は図 3 (中のブロック図) から。同じ図のスロープ補償 (1 周期 0.84 V) は、このモデルの電流制限の決め方に合わないので 1 A とした。誤差アンプの gm は書かれていないので、ループの帯域を仮に 40 kHz とした。周波数の拡散 (±6 %) は入れていない。軽い負荷の最小のピーク電流 0.5 A と切り替わりの損失は、図 4・5 の効率 (500 kHz の AP63200、出力 5 V、入力 12・24 V) から",
+  "vref": 0.8,
+  "vref_range": [
+    0.792,
+    0.808
+  ],
+  "iq": 2.2e-05,
+  "i_shdn": 1e-06,
+  "uvlo": [
+    3.5,
+    3.06
+  ],
+  "en": {
+    "rise": 1.18,
+    "fall": 1.1,
+    "ip": 1.5e-06,
+    "ih": 4e-06
+  },
+  "rds_hs": 0.125,
+  "rds_ls": 0.068,
+  "ihs_limit": 2.8,
+  "ils_limit": 3.2,
+  "ipeak_min": 0.5,
+  "tss": 0.004,
+  "fsw": {
+    "open": 500.0
+  },
+  "ton_min": 8e-08,
+  "toff_min": 1e-07,
+  "gm": 0.0003,
+  "gcs": 5.0,
+  "comp_offset": 0.5,
+  "slope": 1.0,
+  "loop_point": {
+    "vout": 5.0,
+    "cout": 4.4e-05,
+    "bw": 40000.0,
+    "assumed": true
+  },
+  "q_sw": 4e-09,
+  "t_sw": 2e-08,
+  "remarks": [
+    "the table: IQ 22 uA, shutdown 1 uA, UVLO 3.5 V rising with 440 mV, RDS(on) 125 and 68 mohm, HS peak limit 2.8 A, LS valley limit 3.2 A, tON 80 ns, soft start 4 ms, EN 1.18 / 1.10 V with 1.5 uA and 4 uA more when on",
+    "the minimum off time is not given: 100 ns assumed (at low input the real part skips to nearly 100 % duty)"
+  ]
+}

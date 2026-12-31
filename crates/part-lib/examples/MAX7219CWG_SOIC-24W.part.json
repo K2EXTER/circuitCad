@@ -1,0 +1,214 @@
+{
+  "name": "MAX7219CWG",
+  "category": "ドライバ",
+  "description": "7 セグメント 8 桁か、8×8 の LED マトリクスを、3 本の線で光らせる IC (SOIC-24)。桁を順に光らせる仕事を全部引き受ける。カソードコモンの表示器だけに使える。LED の抵抗は ISET の 1 本だけで、9.53 kΩ のとき 1 セグメント約 40 mA (LED の定格に合わせて大きくする)。電源は 4〜5.5 V で、信号の High は 3.5 V 以上が要る (3.3 V のマイコンからは直接つなげない)。GND は 4・9 ピンの両方をつなぐ。モデルなし (通信の中身はシミュレーションできない)",
+  "datasheet": "https://cdn-shop.adafruit.com/datasheets/MAX7219.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-24W_P1.27",
+  "height": 2.65,
+  "pins": [
+    {
+      "number": "1",
+      "name": "DIN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "CLK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "LOAD",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "24",
+      "name": "DOUT",
+      "side": "left",
+      "kind": "output"
+    },
+    {
+      "number": "18",
+      "name": "ISET",
+      "side": "left",
+      "kind": "passive",
+      "gap": 1
+    },
+    {
+      "number": "2",
+      "name": "DIG0",
+      "side": "left",
+      "kind": "output",
+      "gap": 1
+    },
+    {
+      "number": "11",
+      "name": "DIG1",
+      "side": "left",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "DIG2",
+      "side": "left",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "DIG3",
+      "side": "left",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "DIG4",
+      "side": "left",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "DIG5",
+      "side": "left",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "DIG6",
+      "side": "left",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "DIG7",
+      "side": "left",
+      "kind": "output"
+    },
+    {
+      "number": "14",
+      "name": "SEGA",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "16",
+      "name": "SEGB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "20",
+      "name": "SEGC",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "23",
+      "name": "SEGD",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "21",
+      "name": "SEGE",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "15",
+      "name": "SEGF",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "17",
+      "name": "SEGG",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "22",
+      "name": "SEGDP",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "19",
+      "name": "V+",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "4",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 24,
+    "pitch": 1.27,
+    "row_spacing": 9.3,
+    "pad_len": 2.0,
+    "pad_width": 0.6
+  },
+  "companions": [
+    {
+      "name": "CV1",
+      "kind": "C",
+      "value": "10u",
+      "pin": "19",
+      "to": "GND",
+      "note": "IC のすぐそばに (電流が大きく変わる)"
+    },
+    {
+      "name": "CV2",
+      "kind": "C",
+      "value": "100n",
+      "pin": "19",
+      "to": "GND",
+      "note": "IC のすぐそばに"
+    },
+    {
+      "name": "RSET",
+      "kind": "R",
+      "value": "9.53k",
+      "pin": "18",
+      "to": "19",
+      "note": "セグメントの電流を決める (約 40 mA。小さい LED なら 28k で約 20 mA ほど)"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "i_max": 0.5,
+    "rows": [
+      {
+        "name": "電源 V+",
+        "value": "4.0〜5.5 V (最大定格 6 V)"
+      },
+      {
+        "name": "セグメントの電流",
+        "value": "40 mA (代表)",
+        "condition": "RSET = 9.53 kΩ"
+      },
+      {
+        "name": "桁を回す速さ",
+        "value": "800 Hz (代表)"
+      },
+      {
+        "name": "信号の速さ",
+        "value": "10 MHz まで"
+      }
+    ]
+  }
+}

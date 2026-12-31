@@ -1,0 +1,52 @@
+{
+  "kind": "buck",
+  "part": "TPS5430DDA_SOIC-8EP",
+  "name": "TPS5430DDA",
+  "read": "2026-12-31",
+  "description": "降圧 DC-DC コンバータ 3A・36V・500kHz (SOIC-8 の裏に放熱パッド、ピン1=BOOT 4=VSENSE 5=ENA 6=GND (裏のパッドも) 7=VIN 8=PH、2・3 は空き)。補償とソフトスタートが中に入っていて、外付けが少ない。外にショットキーダイオードが要ります。出力 = 1.221V × (1 + R1/R2)。データシートの typ から作った、スイッチを入り切りする動作モデル",
+  "source": "TI TPS5430・TPS5431 データシート SLVS632L (2026-04 改訂) の 5.5 節",
+  "url": "https://www.ti.com/lit/ds/symlink/tps5430.pdf",
+  "cite": "TI TPS5430 データシート SLVS632L の 5.5 節",
+  "from_figures": "実物は入力の変化を打ち消す電圧モードで、補償は中にあります。このモデルはピーク電流モードに置き換え、設計例 (12 V → 5 V、15 µH・220 µF) のねらいの帯域 18 kHz に合わせたので、負荷が急に変わったときの戻り方は実物と違います。ENA のしきい値は表の範囲 (0.5〜1.3 V) とヒステリシス 0.325 V から 1.1 V と 0.775 V に置いた。最大のデューティ 89 % から最小オフ時間 220 ns。切り替わりの損失は図 7-2 の効率 (5 V 出力、入力 12・18 V。目で読んだ) から",
+  "vref": 1.221,
+  "vref_range": [
+    1.202,
+    1.239
+  ],
+  "iq": 0.002,
+  "i_shdn": 1.5e-05,
+  "uvlo": [
+    5.3,
+    4.95
+  ],
+  "en": {
+    "rise": 1.1,
+    "fall": 0.775,
+    "ip": 2e-06,
+    "ih": 0.0
+  },
+  "rds_hs": 0.1,
+  "ihs_limit": 5.0,
+  "catch_diode": true,
+  "tss": 0.008,
+  "fsw": {
+    "open": 500.0
+  },
+  "ton_min": 1.5e-07,
+  "toff_min": 2.2e-07,
+  "gm": 0.0003,
+  "gcs": 5.0,
+  "comp_offset": 0.5,
+  "slope": 1.0,
+  "loop_point": {
+    "vout": 5.0,
+    "cout": 0.00022,
+    "bw": 18000.0,
+    "assumed": true
+  },
+  "t_sw": 1.2e-08,
+  "remarks": [
+    "5.5: VFB 1.221 V (1.202 to 1.239 at 25 C), 500 kHz, IQ 2 mA, shutdown 15 uA, UVLO 5.3 V rising with 0.35 V, tON(min) 150 ns, DMAX 89 %, slow start 8 ms, IHS(OC) 5 A, RDS(on) 100 mohm",
+    "ENA: pulled up by 1.5 Mohm inside; 2 uA assumed"
+  ]
+}

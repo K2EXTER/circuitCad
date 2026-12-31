@@ -838,3 +838,48 @@
 | WP710A10SYD | VF 31.4 mV・CJ 0.0 % |
 | WP710A10SGD | VF 13.2 mV・CJ 0.0 % |
 | WP710A10QBC-D | VF 52.7 mV |
+
+## s5
+
+出典: Vishay S5A〜S5M データシート (Document Number 88931, Revision 21-May-2024)
+
+| 部品 | ずれの最大 |
+|---|---|
+| S5A | VF 2.0 mV・CJ 1.0 % |
+| S5B | VF 2.0 mV・CJ 1.0 % |
+| S5D | VF 2.0 mV・CJ 1.0 % |
+| S5G | VF 2.0 mV・CJ 1.0 % |
+| S5J | VF 2.0 mV・CJ 1.0 % |
+| S5K | VF 2.0 mV・CJ 1.0 % |
+| S5M | VF 2.0 mV・CJ 1.0 % |
+
+## ss510
+
+出典: Rectron SS510 データシート (REV O, 2016-08)
+
+| 部品 | ずれの最大 |
+|---|---|
+| SS510 | VF 26.4 mV・CJ 23.1 % |
+
+## gbu8
+
+出典: Vishay GBU8A〜GBU8M データシート (Document Number 88616, Revision 10-Jul-2020)
+
+| 部品 | ずれの最大 |
+|---|---|
+| GBU8A | VF 24.1 mV・CJ 0.8 % |
+| GBU8B | VF 24.1 mV・CJ 0.8 % |
+| GBU8D | VF 24.1 mV・CJ 0.8 % |
+| GBU8G | VF 24.1 mV・CJ 0.8 % |
+| GBU8J | VF 24.1 mV・CJ 0.8 % |
+| GBU8K | VF 24.1 mV・CJ 0.8 % |
+| GBU8M | VF 24.1 mV・CJ 0.8 % |
+
+## bcx5x
+
+出典: Diodes Inc. BCX5616Q データシート (DS37024 Rev. 4-2, 2026-03)
+
+| 部品 | ずれの最大 |
+|---|---|
+| BCX5616Q | hFE 5.4 %・VBE 4.6 mV・VBE(sat) 17.8 mV・VCE(sat) 6.3 mV・Cibo 0.5 %・Cobo 2.4 % |
+| BCX5316Q | hFE 2.3 %・VBE 7.1 mV・VBE(sat) 17.6 mV・VCE(sat) 6.9 mV・Cibo 0.9 %・Cobo 7.2 % |

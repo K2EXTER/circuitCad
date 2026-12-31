@@ -1,0 +1,202 @@
+{
+  "name": "AP63200WU",
+  "category": "レギュレータ",
+  "description": "同期整流の降圧 DC-DC コンバータ 2A・32V・500kHz (TSOT-26、ピン1=FB 2=EN 3=VIN 4=GND 5=SW 6=BST)。出力 = 0.8V × (1 + R1/R2)。スイッチが上下とも入っていてダイオードが要らず、小さい基板の 12・24V 電源に。EN は浮かせると動く。データシートの typ から作った、スイッチを入り切りする動作モデル",
+  "datasheet": "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf",
+  "prefix": "U",
+  "footprint_name": "TSOT-26",
+  "height": 1.0,
+  "pins": [
+    {
+      "number": "3",
+      "name": "VIN",
+      "side": "left",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "EN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "BST",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "5",
+      "name": "SW",
+      "side": "right",
+      "kind": "power_out"
+    },
+    {
+      "number": "1",
+      "name": "FB",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -1.1,
+        "y": 0.95,
+        "shape": "rect",
+        "w": 1.0,
+        "h": 0.7
+      },
+      {
+        "pin": "2",
+        "x": -1.1,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.0,
+        "h": 0.7
+      },
+      {
+        "pin": "3",
+        "x": -1.1,
+        "y": -0.95,
+        "shape": "rect",
+        "w": 1.0,
+        "h": 0.7
+      },
+      {
+        "pin": "4",
+        "x": 1.1,
+        "y": -0.95,
+        "shape": "rect",
+        "w": 1.0,
+        "h": 0.7
+      },
+      {
+        "pin": "5",
+        "x": 1.1,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.0,
+        "h": 0.7
+      },
+      {
+        "pin": "6",
+        "x": 1.1,
+        "y": 0.95,
+        "shape": "rect",
+        "w": 1.0,
+        "h": 0.7
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "AP63200WU",
+    "text": ".subckt AP63200WU vin gnd sw bst fb en\n* VIN under-voltage lockout (3.5 V rising, 3.06 V falling)\nBuv uv gnd V=step(V(vin,gnd)-3.5,0.02)+(1-step(V(vin,gnd)-3.5,0.02))*step(V(vin,gnd)-3.06,0.02)*V(uvd,gnd)\nRuv uv uvd 1k\nCuv uvd gnd 10p\n* EN: 1.18 V rising, 1.1 V falling; pulled up by 1.5 uA (and 4 uA more while on), so a floating EN turns the part on\nBeo eo gnd V=step(V(en,gnd)-1.18,0.005)+(1-step(V(en,gnd)-1.18,0.005))*step(V(en,gnd)-1.1,0.005)*V(eod,gnd)\nReo eo eod 1k\nCeo eod gnd 10p\nBen gnd en I=(1.5e-06+4e-06*V(eo,gnd))*limit((5-V(en,gnd))*2,0,1)*step(V(vin,gnd)-2,0.1)\nRen en gnd 1G\nBon on gnd V=V(uv,gnd)*V(eo,gnd)\n* supply current: 22 uA switching aside, 1 uA shut down (the gate drive's current is not counted)\nBq vin gnd I=(1e-06+2.1e-05*V(on,gnd))*tanh(V(vin,gnd))\n* internal 5 V (from VIN) charging the bootstrap capacitor through a diode while SW is low; the high side needs BST - SW > 2.5 V\nBvcc vc0 gnd V=limit(V(vin,gnd)-0.2,0,5)\nVvcc vc0 vcc DC 0\nBvm vin gnd I=I(Vvcc)*(1+V(on,gnd)*(4e-09+2e-08*V(ih,gnd))/5e-09)\nDbst vcc bst DBST\nRbst bst sw 1Meg\nBbok bok gnd V=step(V(bst,sw)-2.5,0.2)\n* switching losses, taken from VIN with each recharge of the bootstrap capacitor: 4 nC and 20 ns times the switch's current (V(ih): its mean while on) a cycle, set from the data sheet's efficiency\nBih gnd ih I=1m*V(q,gnd)*(I(Vhs)-V(ih,gnd))\nCih ih gnd 6e-09\nRih ih gnd 1G\n* the high side's gate (5 nC at 4.4 V): the driver joins it to BST (on) or to SW (off) through 2 Ohm; without a bootstrap capacitor BST does not ride up with SW and the gate cannot hold the switch on\nBqn qn gnd V=1-V(q,gnd)\nSgu bst gate q gnd SWDRV\nSgd gate sw qn gnd SWDRV\nCgate gate sw 1.13636e-09\nRgate gate sw 1Meg\n* fixed frequency 500 kHz\nBfs fs gnd V=500\n* the clock: a ramp from 0 to 1 over each cycle\nBr r gnd V=time*V(fs,gnd)*1e3-floor(time*V(fs,gnd)*1e3)\n* internal soft start: the reference rises to 0.8 V in 4 ms\nBss gnd ssi I=1n*200*V(on,gnd)*limit((3-V(ssi,gnd))*5,0,1)\nCssi ssi gnd 1n\nBssd ssi gnd I=(1-V(on,gnd))*V(ssi,gnd)/1k\nRssl ssi gnd 1G\n* the reference's difference from part to part (0 V; the variation analyses move it over the data sheet's range)\nVtol vt gnd DC 0\n* spread Vtol -0.008 0.008 vout (data sheet: FB 0.792 to 0.808 V)\nBref ref gnd V=min(0.8+V(vt,gnd),V(ssi,gnd))\n* error amplifier: 300 uA/V into COMP, the internal compensation 46.08 kΩ + 345 pF (set for the data sheet's loop: 40 kHz at Vout 5 V, Cout 44 uF)\nBea gnd comp I=limit(0.0003*(V(ref,gnd)-V(fb,gnd)),-100u,100u)\nRc comp cz 46076.7\nCc cz gnd 3.45413e-10\nRcl comp gnd 100Meg\nBcl comp gnd I=10*(max(V(comp,gnd)-1.36,0)+min(V(comp,gnd),0))+(1-V(on,gnd))*V(comp,gnd)*1m\nRfb fb gnd 100Meg\n* the peak current command: 5 A per volt of COMP above 0.5 V, from 0.5 A up to the high side's limit 2.8 A\nBic ic gnd V=limit((V(comp,gnd)-0.5)*5,0,2.8)\n* the high side: set at the start of each cycle (not while the low side's current is above its limit 3.2 A, nor while COMP asks for nothing: PFM), reset when its current plus the slope compensation (1 A a cycle) reaches the command, after the minimum on time 80 ns, or at the maximum duty (minimum off time 100 ns)\nBset set gnd V=(1-step(V(r,gnd)-max(8e-08*V(fs,gnd)*1e3,0.03),0.002))*V(on,gnd)*V(bok,gnd)*step(V(comp,gnd)-0.5,0.01)*step(3.2-I(Vls),0.05)\nBrst rst gnd V=max(step(I(Vhs)+1*V(r,gnd)-V(ic,gnd),0.01)*step(I(Vhs)-0.5,0.01)*step(V(r,gnd)-max(8e-08*V(fs,gnd)*1e3,0.03),0.01),max(step(V(r,gnd)-(1-1e-07*V(fs,gnd)*1e3),0.01),1-V(on,gnd)*V(bok,gnd)))\nBq1 gnd q I=1m*(V(set,gnd)*(1-V(rst,gnd))*(1-V(q,gnd))-V(rst,gnd)*V(q,gnd)+limit(time*1e9,0,1)*(1-V(set,gnd))*(1-V(rst,gnd))*(step(V(q,gnd)-0.5,0.1)-V(q,gnd)))\nCq q gnd 20p\nRq q gnd 1G\n* the low side: on while the high side is off, until its current reverses (armed again by the high side)\nBzc gnd zc I=1m*(V(q,gnd)*(1-V(zc,gnd))-(1-V(q,gnd))*step(-I(Vls)-0.02,0.01)*V(zc,gnd)+limit(time*1e9,0,1)*(1-V(q,gnd))*(1-step(-I(Vls)-0.02,0.01))*(step(V(zc,gnd)-0.5,0.1)-V(zc,gnd)))\nCzc zc gnd 20p\nRzc zc gnd 1G\n* (its gate waits for the high side's: no current straight through the two)\nBlg lg gnd V=V(on,gnd)*(1-V(q,gnd))*V(zc,gnd)*(1-step(V(gate,sw)-2,0.1))\n* the switches (0.125 Ω and 0.068 Ω) with their body diodes; Vhs and Vls carry the inductor's current\nVhs vin hsi DC 0\nShs hsi sw gate sw SWHS\nVls gnd lsi DC 0\nSls lsi sw lg gnd SWLS\nDhs sw vin DBODY\nDls gnd sw DBODY\n.model SWHS SW(RON=0.125 ROFF=1e7 VT=2.5 VW=0.5)\n.model SWDRV SW(RON=10 ROFF=1e9 VT=0.5 VW=0.1)\n.model SWLS SW(RON=0.068 ROFF=1e7 VT=0.5 VW=0.1)\n.model DBODY D(IS=1e-12 N=1.2 RS=0.05)\n.model DBST D(IS=1e-12 N=1 RS=2)\n.ends AP63200WU",
+    "pins": [
+      "3",
+      "4",
+      "5",
+      "6",
+      "1",
+      "2"
+    ],
+    "limits": [
+      "Diodes Inc. AP6320x データシート DS41326 Rev. 3-2 の電気的特性の表 の表の typ から作った、実際にスイッチを入り切りする動作モデルです (基準電圧 0.8 V、オン抵抗 0.125 Ω と 0.068 Ω、電流制限 ピーク 2.8 A・谷 3.2 A、最小オン時間 80 ns・最小オフ時間 100 ns)。デューティ比、コイルのリップル電流、出力のリップル、スイッチの導通損失が波形に出ます。",
+      "表に無い値は図から: 電流から COMP への変換 0.2 V/A は図 3 (中のブロック図) から。同じ図のスロープ補償 (1 周期 0.84 V) は、このモデルの電流制限の決め方に合わないので 1 A とした。誤差アンプの gm は書かれていないので、ループの帯域を仮に 40 kHz とした。周波数の拡散 (±6 %) は入れていない。軽い負荷の最小のピーク電流 0.5 A と切り替わりの損失は、図 4・5 の効率 (500 kHz の AP63200、出力 5 V、入力 12・24 V) から。",
+      "制御はピーク電流モードにしてあります。データシートにループの図が無いので、出力 5 V・出力容量 44 µF で帯域 40 kHz と仮に置き、内部の補償をそれに合わせました。出力電圧とリップルと損失は実物に近く、負荷が急に変わったときの戻り方は目安です。",
+      "軽い負荷では PFM (コイルの電流が逆になると下側のスイッチを切り、ピークは少なくとも 0.5 A、要らない周期は飛ばす) で、周波数が下がります。",
+      "上側のスイッチのゲートの電荷 (5 nC、データシートに無いので仮の値) を入るたびに BST から取り、内部の 5 V を通して VIN から補います。",
+      "切り替わりの損失は、1 周期ごとに 入力電圧 × (4 nC + 20 ns × スイッチの電流) を VIN から取る形で入れてあります。データシートの効率のグラフに合うように決めた値です。波形の縁の形は、この損失には合わせていません。",
+      "扱わないもの: スイッチの切り替わりの時間、デッドタイム、周波数の拡散 (spread spectrum)、最小オン時間・オフ時間での周波数の折り返し (その代わり、そこでデューティが止まります)、過熱保護、出力の短絡でのヒカップ、温度による変化。",
+      "BST と SW の間に 0.1 µF のコンデンサを付けないと、上側のスイッチが入らず出力が出ません (実物と同じ)。",
+      "時間刻みは 1 周期の 1/50 以下 (500 kHz なら 40 ns) にしてください。粗いと、スイッチの切り替わりの位置がずれて出力の平均がずれます。計算に時間がかかるので、見る時間はソフトスタートが終わるまで (数 ms) から始めましょう。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Diodes Inc. AP63200/AP63201/AP63203/AP63205 データシート (DS41326 Rev. 3-2、2024-11)"
+    }
+  },
+  "ratings": {
+    "v_max": 32,
+    "i_max": 2,
+    "t_max": 150,
+    "theta_ja": 89,
+    "rows": [
+      {
+        "name": "入力電圧",
+        "value": "3.8〜32V (最大定格 35V)"
+      },
+      {
+        "name": "帰還電圧",
+        "value": "0.8V (0.792〜0.808V)"
+      },
+      {
+        "name": "スイッチング周波数",
+        "value": "500kHz"
+      },
+      {
+        "name": "電流制限",
+        "value": "2.8A (代表)、2.5A (最小)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CIN",
+      "kind": "C",
+      "value": "10u",
+      "pin": "3",
+      "to": "GND",
+      "note": "入力のすぐそばに"
+    },
+    {
+      "name": "CBST",
+      "kind": "C",
+      "value": "100n",
+      "pin": "6",
+      "to": "5",
+      "note": "ブートストラップ (無いと上側のスイッチが入らない)"
+    },
+    {
+      "name": "L1",
+      "kind": "L",
+      "value": "6.8u",
+      "pin": "5",
+      "to": "net:VOUT",
+      "note": "5V の出力の値 (3.3V も同じ範囲)"
+    },
+    {
+      "name": "COUT",
+      "kind": "C",
+      "value": "44u",
+      "pin": "net:VOUT",
+      "to": "GND",
+      "note": "22µF × 2 のセラミック"
+    },
+    {
+      "name": "RFBT",
+      "kind": "R",
+      "value": "158k",
+      "pin": "net:VOUT",
+      "to": "1",
+      "note": "出力 5V の分圧 (0.8V × (1 + 158k ÷ 30k))"
+    },
+    {
+      "name": "RFBB",
+      "kind": "R",
+      "value": "30k",
+      "pin": "1",
+      "to": "GND",
+      "note": ""
+    }
+  ]
+}

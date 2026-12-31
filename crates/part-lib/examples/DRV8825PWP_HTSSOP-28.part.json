@@ -1,0 +1,492 @@
+{
+  "name": "DRV8825PWP",
+  "category": "モータードライバ",
+  "description": "バイポーラのステッピングモーターを、STEP と DIR の 2 本で回すドライバ (HTSSOP-28、裏の放熱パッドは GND)。8.2〜45 V、2.5 A まで (十分に冷やしたとき)。1/32 歩まで細かくできる。電流は VREF と検出の抵抗で決まる: 電流 = VREF ÷ (5 × RISENSE)。3D プリンタの小さい赤い基板 (DRV8825 モジュール) の中身。電源を入れたままモーターを抜き差しすると壊れる。モデルなし (歩く動きはシミュレーションできない)",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/drv8825.pdf",
+  "prefix": "U",
+  "footprint_name": "HTSSOP-28_PowerPAD",
+  "height": 1.2,
+  "pins": [
+    {
+      "number": "22",
+      "name": "STEP",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "20",
+      "name": "DIR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "21",
+      "name": "nENBL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "16",
+      "name": "nRESET",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "17",
+      "name": "nSLEEP",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "24",
+      "name": "MODE0",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "25",
+      "name": "MODE1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "26",
+      "name": "MODE2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "19",
+      "name": "DECAY",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "AVREF",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "13",
+      "name": "BVREF",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "AOUT1",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "AOUT2",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "ISENA",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "10",
+      "name": "BOUT1",
+      "side": "right",
+      "kind": "output",
+      "gap": 1
+    },
+    {
+      "number": "8",
+      "name": "BOUT2",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "9",
+      "name": "ISENB",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "18",
+      "name": "nFAULT",
+      "side": "right",
+      "kind": "open_drain",
+      "gap": 1
+    },
+    {
+      "number": "27",
+      "name": "nHOME",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "1",
+      "name": "CP1",
+      "side": "right",
+      "kind": "passive",
+      "gap": 1
+    },
+    {
+      "number": "2",
+      "name": "CP2",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "4",
+      "name": "VMA",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "11",
+      "name": "VMB",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "3",
+      "name": "VCP",
+      "side": "top",
+      "kind": "passive"
+    },
+    {
+      "number": "15",
+      "name": "V3P3OUT",
+      "side": "top",
+      "kind": "power_out"
+    },
+    {
+      "number": "14",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "28",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.9,
+        "y": 4.225,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "2",
+        "x": -2.9,
+        "y": 3.575,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "3",
+        "x": -2.9,
+        "y": 2.925,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "4",
+        "x": -2.9,
+        "y": 2.275,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "5",
+        "x": -2.9,
+        "y": 1.625,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "6",
+        "x": -2.9,
+        "y": 0.975,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "7",
+        "x": -2.9,
+        "y": 0.325,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "8",
+        "x": -2.9,
+        "y": -0.325,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "9",
+        "x": -2.9,
+        "y": -0.975,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "10",
+        "x": -2.9,
+        "y": -1.625,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "11",
+        "x": -2.9,
+        "y": -2.275,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "12",
+        "x": -2.9,
+        "y": -2.925,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "13",
+        "x": -2.9,
+        "y": -3.575,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "14",
+        "x": -2.9,
+        "y": -4.225,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "15",
+        "x": 2.9,
+        "y": -4.225,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "16",
+        "x": 2.9,
+        "y": -3.575,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "17",
+        "x": 2.9,
+        "y": -2.925,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "18",
+        "x": 2.9,
+        "y": -2.275,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "19",
+        "x": 2.9,
+        "y": -1.625,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "20",
+        "x": 2.9,
+        "y": -0.975,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "21",
+        "x": 2.9,
+        "y": -0.325,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "22",
+        "x": 2.9,
+        "y": 0.325,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "23",
+        "x": 2.9,
+        "y": 0.975,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "24",
+        "x": 2.9,
+        "y": 1.625,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "25",
+        "x": 2.9,
+        "y": 2.275,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "26",
+        "x": 2.9,
+        "y": 2.925,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "27",
+        "x": 2.9,
+        "y": 3.575,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "28",
+        "x": 2.9,
+        "y": 4.225,
+        "shape": "rect",
+        "w": 1.5,
+        "h": 0.45
+      },
+      {
+        "pin": "14",
+        "x": 0.0,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 3.1,
+        "h": 5.18
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVM1",
+      "kind": "C",
+      "value": "100n",
+      "pin": "4",
+      "to": "GND",
+      "note": "VMA のすぐそばに"
+    },
+    {
+      "name": "CVM2",
+      "kind": "C",
+      "value": "100n",
+      "pin": "11",
+      "to": "GND",
+      "note": "VMB のすぐそばに"
+    },
+    {
+      "name": "CBULK",
+      "kind": "C",
+      "value": "100u",
+      "pin": "4",
+      "to": "GND",
+      "note": "電解。モーターの電流が戻ってくるため"
+    },
+    {
+      "name": "CCP",
+      "kind": "C",
+      "value": "10n",
+      "pin": "1",
+      "to": "2",
+      "note": "チャージポンプ (50 V 品)"
+    },
+    {
+      "name": "CVCP",
+      "kind": "C",
+      "value": "100n",
+      "pin": "3",
+      "to": "4",
+      "note": "VCP と VM の間 (16 V 品)"
+    },
+    {
+      "name": "RVCP",
+      "kind": "R",
+      "value": "1Meg",
+      "pin": "3",
+      "to": "4",
+      "note": "VCP と VM の間"
+    },
+    {
+      "name": "C3V3",
+      "kind": "C",
+      "value": "470n",
+      "pin": "15",
+      "to": "GND",
+      "note": "中の 3.3 V (6.3 V 品)"
+    }
+  ],
+  "ratings": {
+    "v_max": 45,
+    "i_max": 2.5,
+    "rows": [
+      {
+        "name": "モーターの電源 VM",
+        "value": "8.2〜45 V (最大定格 47 V)"
+      },
+      {
+        "name": "出力の電流",
+        "value": "2.5 A まで",
+        "condition": "24 V、25 ℃、十分な放熱"
+      },
+      {
+        "name": "細かさ",
+        "value": "1〜1/32 歩 (MODE0〜2)"
+      }
+    ]
+  }
+}

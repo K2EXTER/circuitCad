@@ -1,0 +1,292 @@
+{
+  "name": "MCP23017-E/SO",
+  "category": "ロジックIC",
+  "description": "I²C で 16 本の入出力を増やす IC (SOIC-28)。マイコンの足が足りないときの定番。1 本ずつ入力か出力にでき、入力には中の引き上げ (約 67 kΩ) を入れられる。PCF8574 と違って High も強く出せる。アドレスは 0x20〜0x27 (A0〜A2 を GND か VDD へ。浮かせない)。RESET は VDD へつなぐ (浮かせると動かない)。INTA・INTB は入力が変わったことを知らせる。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001952c.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-28W_P1.27",
+  "height": 2.65,
+  "pins": [
+    {
+      "number": "12",
+      "name": "SCL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "SDA",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "18",
+      "name": "RESET",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "A0",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "16",
+      "name": "A1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "17",
+      "name": "A2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "20",
+      "name": "INTA",
+      "side": "left",
+      "kind": "output",
+      "gap": 1
+    },
+    {
+      "number": "19",
+      "name": "INTB",
+      "side": "left",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc",
+      "gap": 1
+    },
+    {
+      "number": "14",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "21",
+      "name": "GPA0",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "22",
+      "name": "GPA1",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "23",
+      "name": "GPA2",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "24",
+      "name": "GPA3",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "25",
+      "name": "GPA4",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "26",
+      "name": "GPA5",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "27",
+      "name": "GPA6",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "28",
+      "name": "GPA7",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "1",
+      "name": "GPB0",
+      "side": "right",
+      "kind": "bidir",
+      "gap": 1
+    },
+    {
+      "number": "2",
+      "name": "GPB1",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "3",
+      "name": "GPB2",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "4",
+      "name": "GPB3",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "5",
+      "name": "GPB4",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "6",
+      "name": "GPB5",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "7",
+      "name": "GPB6",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "8",
+      "name": "GPB7",
+      "side": "right",
+      "kind": "bidir"
+    },
+    {
+      "number": "9",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "10",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 28,
+    "pitch": 1.27,
+    "row_spacing": 9.3,
+    "pad_len": 2.0,
+    "pad_width": 0.6
+  },
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "9",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "12",
+      "to": "9",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "13",
+      "to": "9",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RRST",
+      "kind": "R",
+      "value": "10k",
+      "pin": "18",
+      "to": "9",
+      "note": "RESET の引き上げ (VDD へ直接でもよい)"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "1.8〜5.5 V"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±25 mA (最大定格、1 本)",
+        "condition": "合計は VDD 125 mA・VSS 150 mA まで"
+      },
+      {
+        "name": "出力の電圧",
+        "value": "Low 0.6 V 以下 (8 mA)、High VDD − 0.7 V 以上 (3 mA)"
+      },
+      {
+        "name": "引き上げの電流",
+        "value": "75 µA (代表)",
+        "condition": "5 V"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "I2C_MCP23017",
+    "text": ".subckt I2C_MCP23017 gpa0 gpa1 gpa2 gpa3 gpa4 gpa5 gpa6 gpa7 gpb0 gpb1 gpb2 gpb3 gpb4 gpb5 gpb6 gpb7 vdd vss scl sda a0 a1 a2 reset intb inta\n* its side of the bus is the real chip's (avr-sim's c/i2c_chips.c), which moves the sources and resistances here\nRq vdd vss 5Meg\n* the port pins: Vp.. the level, Rp.. what is behind it (an input until the sketch says otherwise)\nVpGPA0 xGPA0 vss DC 0\nRpGPA0 xGPA0 gpa0 1e9\nVpGPA1 xGPA1 vss DC 0\nRpGPA1 xGPA1 gpa1 1e9\nVpGPA2 xGPA2 vss DC 0\nRpGPA2 xGPA2 gpa2 1e9\nVpGPA3 xGPA3 vss DC 0\nRpGPA3 xGPA3 gpa3 1e9\nVpGPA4 xGPA4 vss DC 0\nRpGPA4 xGPA4 gpa4 1e9\nVpGPA5 xGPA5 vss DC 0\nRpGPA5 xGPA5 gpa5 1e9\nVpGPA6 xGPA6 vss DC 0\nRpGPA6 xGPA6 gpa6 1e9\nVpGPA7 xGPA7 vss DC 0\nRpGPA7 xGPA7 gpa7 1e9\nVpGPB0 xGPB0 vss DC 0\nRpGPB0 xGPB0 gpb0 1e9\nVpGPB1 xGPB1 vss DC 0\nRpGPB1 xGPB1 gpb1 1e9\nVpGPB2 xGPB2 vss DC 0\nRpGPB2 xGPB2 gpb2 1e9\nVpGPB3 xGPB3 vss DC 0\nRpGPB3 xGPB3 gpb3 1e9\nVpGPB4 xGPB4 vss DC 0\nRpGPB4 xGPB4 gpb4 1e9\nVpGPB5 xGPB5 vss DC 0\nRpGPB5 xGPB5 gpb5 1e9\nVpGPB6 xGPB6 vss DC 0\nRpGPB6 xGPB6 gpb6 1e9\nVpGPB7 xGPB7 vss DC 0\nRpGPB7 xGPB7 gpb7 1e9\n* the interrupt pins: let go until a sketch runs\nVpINTA xINTA vss DC 0\nRpINTA xINTA inta 1e9\nVpINTB xINTB vss DC 0\nRpINTB xINTB intb 1e9\nRa0 a0 vss 100Meg\nRa1 a1 vss 100Meg\nRa2 a2 vss 100Meg\nRreset reset vss 100Meg\nRsda sda vss 100Meg\nRscl scl vss 100Meg\n.ends I2C_MCP23017",
+    "pins": [
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "12",
+      "13",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20"
+    ],
+    "limits": [
+      "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+      "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+      "入出力の足は、スケッチの指示どおりに回路を動かします (出力は Low 40 Ω・High 100 Ω、入力の引き上げは 67 kΩ。表の代表と限界の値から)。足の読み取りと変化は、1 ms ごとに回路と合わせます。",
+      "割り込み (INTA・INTB)、2 つの並び (BANK)、極性の反転も動きます。",
+      "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Microchip MCP23017 データシート (DS20001952C、2016)"
+    }
+  }
+}

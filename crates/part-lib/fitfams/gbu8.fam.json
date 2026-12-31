@@ -1,0 +1,194 @@
+{
+  "family": {
+    "maker": "Vishay",
+    "series": "GBU8A〜GBU8M",
+    "kind": "ブリッジダイオード (8 A、足つき)",
+    "size": "GBU",
+    "default": "GBU8J",
+    "drum": "逆電圧 VRRM",
+    "drum_tip": "VRRM は逆向きにかけてよい電圧の最大。回路の最大の電圧 (交流なら実効値の 1.41 倍 + 余裕) の 1.5〜2 倍ほどのものを選びます。迷ったら、いちばん高いものでも普通は困りません。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "VRRM (50〜1000 V)",
+    "search": "ブリッジ 整流 全波 交流 直流 AC 電源 トランス 8A GBU GBU806 KBU 放熱"
+  },
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-31",
+      "bridge": true,
+      "is_max": 1e-07,
+      "source": "Vishay GBU8A〜GBU8M データシート (Document Number 88616, Revision 10-Jul-2020)",
+      "url": "https://www.vishay.com/docs/88616/gbu8a.pdf",
+      "forward": {
+        "at": "図 3 (1 素子の順方向の代表特性) の 25 °C",
+        "points": [[0.02, 0.5949], [0.05, 0.631], [0.1, 0.6586], [0.5, 0.7587], [1, 0.8018], [3, 0.8947], [8, 0.9782], [20, 1.0964]]
+      },
+      "breakdown": {"note": "降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM ${V} V に置いた (電流は図 4 の 25 ℃ の代表値。表の最大は 5 µA。実物は、ふつうこれより高い電圧で降伏します)", "less_is": true},
+      "capacitance": {"at": "図 5 (1 素子の接合容量の代表特性)", "points": [[0.5, 1.016e-10], [1, 8.96e-11], [4, 6.53e-11], [10, 5.16e-11], [40, 3.63e-11]]},
+      "no_recovery": "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+      "remarks": [
+        "the pin numbers (1 = +, 2 and 3 = AC, 4 = -) are ours: the data sheet only marks - ~ ~ + on the body",
+        "holes: 0.200 in pitch (0.190 to 0.210), leads 1.27 x 0.66 mm at most, so 1.6 mm holes"
+      ]
+    },
+    "part": {
+      "category": "整流ダイオード",
+      "description": "足が 1 列に並んだブリッジダイオード ${V} V 8 A (GBU)。交流 (実効値 ${AC} V まで) を直流にする全波整流が 1 個で済む。8 A は放熱器に付けたとき (ケース 60 ℃) で、基板に立てただけなら 3.9 A まで。角を落とした側の端が +、反対の端が −、中の 2 本が交流 (ピン 1 = +、2・3 = 交流、4 = −)。データシート (Vishay) の代表特性から作った等価モデル",
+      "prefix": "D",
+      "glyph": "bridge",
+      "footprint_name": "GBU_P5.08",
+      "height": 18.8,
+      "pins": [
+        {"number": "2", "name": "AC1", "side": "left"},
+        {"number": "3", "name": "AC2", "side": "right"},
+        {"number": "1", "name": "+", "side": "top"},
+        {"number": "4", "name": "-", "side": "bottom"}
+      ],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": 7.62, "y": 0.0, "shape": "rect", "w": 2.8, "h": 2.8, "drill": 1.6},
+          {"pin": "2", "x": 2.54, "y": 0.0, "shape": "circle", "w": 2.8, "drill": 1.6},
+          {"pin": "3", "x": -2.54, "y": 0.0, "shape": "circle", "w": 2.8, "drill": 1.6},
+          {"pin": "4", "x": -7.62, "y": 0.0, "shape": "circle", "w": 2.8, "drill": 1.6}
+        ]
+      },
+      "sim": {"kind": "subckt", "pins": ["2", "3", "1", "4"]},
+      "ratings": {"i_max": 8.0, "t_max": 150.0, "theta_ja": 20.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 50.0,
+      "label": "50 V",
+      "vars": {"V": "50", "AC": "35"},
+      "fit": {"name": "GBU8A", "breakdown": {"v": 50.0, "i": 4e-07}},
+      "part": {
+        "ratings": {
+          "v_max": 50.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 素子)", "value": "1.0 V (最大)", "condition": "IF = 8 A (整流の電流は 2 素子を通る)"},
+            {"name": "交流の入力 (実効値)", "value": "35 V (最大)", "condition": "VRMS"},
+            {"name": "出力電流 IF(AV)", "value": "8 A (放熱器、ケース 60 ℃)・3.9 A (基板だけ、周囲 40 ℃)"},
+            {"name": "サージ電流 IFSM", "value": "200 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJC", "value": "4 ℃/W", "condition": "接合部からケースまで、放熱器に付けたとき"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.0, "at": 8.0}, {"is": "ir", "max": 5e-06, "vr": 50.0}]
+    },
+    {
+      "key": 100.0,
+      "label": "100 V",
+      "vars": {"V": "100", "AC": "70"},
+      "fit": {"name": "GBU8B", "breakdown": {"v": 100.0, "i": 4e-07}},
+      "part": {
+        "ratings": {
+          "v_max": 100.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 素子)", "value": "1.0 V (最大)", "condition": "IF = 8 A (整流の電流は 2 素子を通る)"},
+            {"name": "交流の入力 (実効値)", "value": "70 V (最大)", "condition": "VRMS"},
+            {"name": "出力電流 IF(AV)", "value": "8 A (放熱器、ケース 60 ℃)・3.9 A (基板だけ、周囲 40 ℃)"},
+            {"name": "サージ電流 IFSM", "value": "200 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJC", "value": "4 ℃/W", "condition": "接合部からケースまで、放熱器に付けたとき"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.0, "at": 8.0}, {"is": "ir", "max": 5e-06, "vr": 100.0}]
+    },
+    {
+      "key": 200.0,
+      "label": "200 V",
+      "vars": {"V": "200", "AC": "140"},
+      "fit": {"name": "GBU8D", "breakdown": {"v": 200.0, "i": 4e-07}},
+      "part": {
+        "ratings": {
+          "v_max": 200.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 素子)", "value": "1.0 V (最大)", "condition": "IF = 8 A (整流の電流は 2 素子を通る)"},
+            {"name": "交流の入力 (実効値)", "value": "140 V (最大)", "condition": "VRMS"},
+            {"name": "出力電流 IF(AV)", "value": "8 A (放熱器、ケース 60 ℃)・3.9 A (基板だけ、周囲 40 ℃)"},
+            {"name": "サージ電流 IFSM", "value": "200 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJC", "value": "4 ℃/W", "condition": "接合部からケースまで、放熱器に付けたとき"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.0, "at": 8.0}, {"is": "ir", "max": 5e-06, "vr": 200.0}]
+    },
+    {
+      "key": 400.0,
+      "label": "400 V",
+      "vars": {"V": "400", "AC": "280"},
+      "fit": {"name": "GBU8G", "breakdown": {"v": 400.0, "i": 4e-07}},
+      "part": {
+        "ratings": {
+          "v_max": 400.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 素子)", "value": "1.0 V (最大)", "condition": "IF = 8 A (整流の電流は 2 素子を通る)"},
+            {"name": "交流の入力 (実効値)", "value": "280 V (最大)", "condition": "VRMS"},
+            {"name": "出力電流 IF(AV)", "value": "8 A (放熱器、ケース 60 ℃)・3.9 A (基板だけ、周囲 40 ℃)"},
+            {"name": "サージ電流 IFSM", "value": "200 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJC", "value": "4 ℃/W", "condition": "接合部からケースまで、放熱器に付けたとき"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.0, "at": 8.0}, {"is": "ir", "max": 5e-06, "vr": 400.0}]
+    },
+    {
+      "key": 600.0,
+      "label": "600 V",
+      "vars": {"V": "600", "AC": "420"},
+      "fit": {"name": "GBU8J", "breakdown": {"v": 600.0, "i": 4e-07}},
+      "part": {
+        "ratings": {
+          "v_max": 600.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 素子)", "value": "1.0 V (最大)", "condition": "IF = 8 A (整流の電流は 2 素子を通る)"},
+            {"name": "交流の入力 (実効値)", "value": "420 V (最大)", "condition": "VRMS"},
+            {"name": "出力電流 IF(AV)", "value": "8 A (放熱器、ケース 60 ℃)・3.9 A (基板だけ、周囲 40 ℃)"},
+            {"name": "サージ電流 IFSM", "value": "200 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJC", "value": "4 ℃/W", "condition": "接合部からケースまで、放熱器に付けたとき"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.0, "at": 8.0}, {"is": "ir", "max": 5e-06, "vr": 600.0}]
+    },
+    {
+      "key": 800.0,
+      "label": "800 V",
+      "vars": {"V": "800", "AC": "560"},
+      "fit": {"name": "GBU8K", "breakdown": {"v": 800.0, "i": 4e-07}},
+      "part": {
+        "ratings": {
+          "v_max": 800.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 素子)", "value": "1.0 V (最大)", "condition": "IF = 8 A (整流の電流は 2 素子を通る)"},
+            {"name": "交流の入力 (実効値)", "value": "560 V (最大)", "condition": "VRMS"},
+            {"name": "出力電流 IF(AV)", "value": "8 A (放熱器、ケース 60 ℃)・3.9 A (基板だけ、周囲 40 ℃)"},
+            {"name": "サージ電流 IFSM", "value": "200 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJC", "value": "4 ℃/W", "condition": "接合部からケースまで、放熱器に付けたとき"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.0, "at": 8.0}, {"is": "ir", "max": 5e-06, "vr": 800.0}]
+    },
+    {
+      "key": 1000.0,
+      "label": "1000 V",
+      "vars": {"V": "1000", "AC": "700"},
+      "fit": {"name": "GBU8M", "breakdown": {"v": 1000.0, "i": 4e-07}},
+      "part": {
+        "ratings": {
+          "v_max": 1000.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 素子)", "value": "1.0 V (最大)", "condition": "IF = 8 A (整流の電流は 2 素子を通る)"},
+            {"name": "交流の入力 (実効値)", "value": "700 V (最大)", "condition": "VRMS"},
+            {"name": "出力電流 IF(AV)", "value": "8 A (放熱器、ケース 60 ℃)・3.9 A (基板だけ、周囲 40 ℃)"},
+            {"name": "サージ電流 IFSM", "value": "200 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJC", "value": "4 ℃/W", "condition": "接合部からケースまで、放熱器に付けたとき"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.0, "at": 8.0}, {"is": "ir", "max": 5e-06, "vr": 1000.0}]
+    }
+  ]
+}

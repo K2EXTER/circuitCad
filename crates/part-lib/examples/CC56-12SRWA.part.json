@@ -1,0 +1,136 @@
+{
+  "name": "CC56-12SRWA",
+  "category": "LED",
+  "description": "7 セグメント LED 表示器 4 桁 (0.56 インチ、赤、カソードコモン)。同じ名前のセグメントが 4 桁とも中でつながり、桁ごとに共通のカソード (DIG1〜DIG4) が 1 本ある。1 桁ずつ短い時間 (2〜5ms) だけ光らせて順に回す (ダイナミック点灯) と、12 本の足で 4 桁が出る。光らせる桁の DIG を Low、セグメントを High に。抵抗はセグメントの側に 1 本ずつ。DIG には最大 8 セグメント分の電流が流れるので、マイコンの足では足りず、トランジスタで受ける。中央のコロンの点 (DP5・DP6) はこの型番ではつながっていない。ピン 1=e 2=d 3=dp 4=c 5=g 6=DIG4 7=b 8=DIG3 9=DIG2 10=f 11=a 12=DIG1。データシート (Kingbright) の代表特性から作った等価モデル",
+  "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/CC56-12SRWA.pdf",
+  "prefix": "DS",
+  "footprint_name": "SEG7x4_0.56_DIP12",
+  "height": 8.1,
+  "pins": [
+    {
+      "number": "11",
+      "name": "a",
+      "side": "left"
+    },
+    {
+      "number": "7",
+      "name": "b",
+      "side": "left"
+    },
+    {
+      "number": "4",
+      "name": "c",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "d",
+      "side": "left"
+    },
+    {
+      "number": "1",
+      "name": "e",
+      "side": "left"
+    },
+    {
+      "number": "10",
+      "name": "f",
+      "side": "left"
+    },
+    {
+      "number": "5",
+      "name": "g",
+      "side": "left"
+    },
+    {
+      "number": "3",
+      "name": "dp",
+      "side": "left"
+    },
+    {
+      "number": "12",
+      "name": "DIG1",
+      "side": "right"
+    },
+    {
+      "number": "9",
+      "name": "DIG2",
+      "side": "right"
+    },
+    {
+      "number": "8",
+      "name": "DIG3",
+      "side": "right"
+    },
+    {
+      "number": "6",
+      "name": "DIG4",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 12,
+    "pitch": 2.54,
+    "row_spacing": 15.24,
+    "pad_len": 1.7,
+    "pad_width": 1.7,
+    "drill": 1.0
+  },
+  "body": {
+    "shape": "rect",
+    "w": 50.3,
+    "h": 19.0,
+    "mark": "dot",
+    "mark_pin": "1"
+  },
+  "ratings": {
+    "v_max": 5.0,
+    "i_max": 0.03,
+    "p_max": 2.4,
+    "t_max": 115.0,
+    "rows": [
+      {
+        "name": "順方向電圧 (1 セグメント)",
+        "value": "1.8 V (代表)、2.3 V (最大)",
+        "condition": "IF = 10 mA"
+      },
+      {
+        "name": "電流 (1 セグメント)",
+        "value": "30 mA (連続)、155 mA (1/10 デューティ、0.1 ms)"
+      },
+      {
+        "name": "電力 (1 セグメント)",
+        "value": "75 mW"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "CC56_12SRWA",
+    "text": ".subckt CC56_12SRWA a b c d e f g dp d1 d2 d3 d4\n* four digits; the same segment of every digit is joined, each digit has its own common cathode\nDa1 a d1 DSEG\nDb1 b d1 DSEG\nDc1 c d1 DSEG\nDd1 d d1 DSEG\nDe1 e d1 DSEG\nDf1 f d1 DSEG\nDg1 g d1 DSEG\nDdp1 dp d1 DSEG\nDa2 a d2 DSEG\nDb2 b d2 DSEG\nDc2 c d2 DSEG\nDd2 d d2 DSEG\nDe2 e d2 DSEG\nDf2 f d2 DSEG\nDg2 g d2 DSEG\nDdp2 dp d2 DSEG\nDa3 a d3 DSEG\nDb3 b d3 DSEG\nDc3 c d3 DSEG\nDd3 d d3 DSEG\nDe3 e d3 DSEG\nDf3 f d3 DSEG\nDg3 g d3 DSEG\nDdp3 dp d3 DSEG\nDa4 a d4 DSEG\nDb4 b d4 DSEG\nDc4 c d4 DSEG\nDd4 d d4 DSEG\nDe4 e d4 DSEG\nDf4 f d4 DSEG\nDg4 g d4 DSEG\nDdp4 dp d4 DSEG\n.model DSEG D(IS=1.065e-16 N=2.158 RS=1.27 BV=5 IBV=1e-05 CJO=4.5e-11 EG=1.9 XTI=2)\n.ends CC56_12SRWA",
+    "pins": [
+      "11",
+      "7",
+      "4",
+      "2",
+      "1",
+      "10",
+      "5",
+      "3",
+      "12",
+      "9",
+      "8",
+      "6"
+    ],
+    "limits": [
+      "セグメントごとに、データシートの順方向の図 (0.5〜15 mA) に合わせた赤い LED を入れた等価モデルです (メーカーのモデルではありません)。図との差は 7 mV まで。",
+      "ダイナミック点灯の残像 (目に 4 桁とも見えること) は出ません。桁ごとの電流の波形を見てください。",
+      "扱わないもの: 光の明るさ (電流だけが出ます)、セグメントごとのばらつき、温度による変化。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Kingbright CC56-12SRWA データシート (DSAP4626 Rev V.2A、2020-02-26)"
+    }
+  }
+}

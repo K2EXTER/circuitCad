@@ -1,0 +1,1143 @@
+{
+  "components": [
+    {
+      "custom": {
+        "name": "ARDUINO_NANO",
+        "pins": [
+          {
+            "kind": "bidir",
+            "name": "D1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D0",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "name": "RST",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D2",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D3",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D4",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D5",
+            "number": "8",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D6",
+            "number": "9",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D7",
+            "number": "10",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D8",
+            "number": "11",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D9",
+            "number": "12",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D10",
+            "number": "13",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D11",
+            "number": "14",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D12",
+            "number": "15",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D13",
+            "number": "16",
+            "side": "right"
+          },
+          {
+            "kind": "power_out",
+            "name": "3V3",
+            "number": "17",
+            "side": "right"
+          },
+          {
+            "name": "AREF",
+            "number": "18",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A0",
+            "number": "19",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A1",
+            "number": "20",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A2",
+            "number": "21",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A3",
+            "number": "22",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A4",
+            "number": "23",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A5",
+            "number": "24",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A6",
+            "number": "25",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A7",
+            "number": "26",
+            "side": "right"
+          },
+          {
+            "kind": "power_out",
+            "name": "5V",
+            "number": "27",
+            "side": "right"
+          },
+          {
+            "name": "RST",
+            "number": "28",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "29",
+            "side": "right"
+          },
+          {
+            "name": "VIN",
+            "number": "30",
+            "side": "right"
+          }
+        ],
+        "prefix": "U",
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "ピンごとに、スケッチが決める電源と抵抗を入れただけのモデルです。出力は 25Ω の向こうの 0 V か 5 V (analogWrite はパルス)、入力は 1 GΩ、INPUT_PULLUP は 35 kΩ で 5 V に引きます。",
+            "扱わないもの (circuitCad の読み方のとき): 命令にかかる時間 (delay の間以外は時間が進みません)、割り込み・タイマー・ライブラリ。「本物の命令で動かす」ならこれらも動きます。3V3・AREF・VIN・RST のピンと、ピンの電流の上限 (40 mA) の点検は、どちらでも扱いません。"
+          ],
+          "name": "ARDUINO_NANO",
+          "origin": {
+            "kind": "generic",
+            "source": "Arduino Nano のピン配置と、ATmega328P の出力抵抗・プルアップの代表値"
+          },
+          "params": {},
+          "pins": [
+            "2",
+            "1",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "4",
+            "29"
+          ],
+          "text": ".subckt ARDUINO_NANO d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 a0 a1 a2 a3 a4 a5 a6 a7 v5 gnd gnd2\n* Arduino Nano for the sketch beside the circuit: each of D0..D13 and A0..A7 is a source behind a resistor. The sketch sets them\n* (TranRun::set_source / set_resistance): an output 0 or 5 V behind 25 ohm, an input 1 Gohm, INPUT_PULLUP 5 V behind 35 kohm.\n* 5V is the USB supply behind 0.2 ohm; the chip itself takes about 20 mA.\nVpD0 sd0 gnd DC 0\nRpD0 sd0 d0 1G\nVpD1 sd1 gnd DC 0\nRpD1 sd1 d1 1G\nVpD2 sd2 gnd DC 0\nRpD2 sd2 d2 1G\nVpD3 sd3 gnd DC 0\nRpD3 sd3 d3 1G\nVpD4 sd4 gnd DC 0\nRpD4 sd4 d4 1G\nVpD5 sd5 gnd DC 0\nRpD5 sd5 d5 1G\nVpD6 sd6 gnd DC 0\nRpD6 sd6 d6 1G\nVpD7 sd7 gnd DC 0\nRpD7 sd7 d7 1G\nVpD8 sd8 gnd DC 0\nRpD8 sd8 d8 1G\nVpD9 sd9 gnd DC 0\nRpD9 sd9 d9 1G\nVpD10 sd10 gnd DC 0\nRpD10 sd10 d10 1G\nVpD11 sd11 gnd DC 0\nRpD11 sd11 d11 1G\nVpD12 sd12 gnd DC 0\nRpD12 sd12 d12 1G\nVpD13 sd13 gnd DC 0\nRpD13 sd13 d13 1G\nVpA0 sa0 gnd DC 0\nRpA0 sa0 a0 1G\nVpA1 sa1 gnd DC 0\nRpA1 sa1 a1 1G\nVpA2 sa2 gnd DC 0\nRpA2 sa2 a2 1G\nVpA3 sa3 gnd DC 0\nRpA3 sa3 a3 1G\nVpA4 sa4 gnd DC 0\nRpA4 sa4 a4 1G\nVpA5 sa5 gnd DC 0\nRpA5 sa5 a5 1G\nVpA6 sa6 gnd DC 0\nRpA6 sa6 a6 1G\nVpA7 sa7 gnd DC 0\nRpA7 sa7 a7 1G\nVusb usb gnd DC 5\nRusb usb v5 0.2\nRq v5 gnd 250\nRg gnd gnd2 0.01\n.ends ARDUINO_NANO"
+        }
+      },
+      "footprint": "ARDUINO_NANO_DIP30",
+      "kind": "Custom",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "ARDUINO_NANO"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CVDD",
+            "note": "電源のバイパス。IC のすぐそばに",
+            "pin": "8",
+            "to": "GND",
+            "value": "100n"
+          },
+          {
+            "kind": "R",
+            "name": "RSCL",
+            "note": "I²C の引き上げ (バスに 1 組だけ)",
+            "pin": "6",
+            "to": "8",
+            "value": "4.7k"
+          },
+          {
+            "kind": "R",
+            "name": "RSDA",
+            "note": "I²C の引き上げ (バスに 1 組だけ)",
+            "pin": "5",
+            "to": "8",
+            "value": "4.7k"
+          }
+        ],
+        "name": "DS1307",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "SCL",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "SDA",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "kind": "open_drain",
+            "name": "SQW/OUT",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "X1",
+            "number": "1",
+            "side": "right"
+          },
+          {
+            "kind": "passive",
+            "name": "X2",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "gap": 1,
+            "kind": "passive",
+            "name": "VBAT",
+            "number": "3",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VCC",
+            "number": "8",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "4",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "rows": [
+            {
+              "name": "電源 VCC",
+              "value": "4.5〜5.5 V"
+            },
+            {
+              "name": "電池 VBAT",
+              "value": "2.0〜3.5 V"
+            },
+            {
+              "name": "電源電流",
+              "value": "1.5 mA (話している間、最大)・200 µA (待機、最大)"
+            },
+            {
+              "name": "I²C の速さ",
+              "value": "100 kHz まで"
+            }
+          ],
+          "v_max": 5.5
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+            "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+            "年月日と時刻は、スケッチが動いている間だけ進みます (回路の時間どおり)。電源を入れ直しても続きから数えます (アプリを閉じると消えます)。実物は電池で、切っている間も進みます。",
+            "初めは止まっています (CH ビットが 1)。スケッチで時刻を書くと動き始めます。水晶と電池がつながっているかは見ていません。",
+            "SQW/OUT の 1 Hz〜32.768 kHz も出ます (引き上げの抵抗が要ります)。",
+            "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。"
+          ],
+          "name": "I2C_DS1307",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Maxim DS1307 データシート (100101、SparkFun の写し)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "text": ".subckt I2C_DS1307 x1 x2 vbat gnd sda scl sqw vcc\n* its side of the bus is the real chip's (avr-sim's c/i2c_chips.c), which moves the sources and resistances here\nBq vcc gnd I=200u*tanh(max(V(vcc,gnd),0)/2)\n* SQW: an open drain, on while Vsqw is 1\nVsqw s gnd DC 0\nBsq sqw gnd I=V(sqw,gnd)*(limit(V(s,gnd),0,1)/50+1e-9)\nRx1 x1 gnd 100Meg\nRx2 x2 gnd 100Meg\nRvb vbat gnd 100Meg\nRsda sda gnd 100Meg\nRscl scl gnd 100Meg\n.ends I2C_DS1307"
+        }
+      },
+      "footprint": "DIP-8_W7.62",
+      "kind": "Custom",
+      "pos": [
+        65,
+        0
+      ],
+      "refdes": "U2",
+      "rot": 0,
+      "value": "DS1307"
+    },
+    {
+      "custom": {
+        "glyph": "crystal",
+        "name": "C-001R",
+        "pins": [
+          {
+            "name": "X1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "X2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "Y",
+        "ratings": {
+          "load_pf": 12.5,
+          "rows": [
+            {
+              "condition": "±20 ppm (25 ℃)。温度で −0.04 ppm/℃² (25 ℃ が頂点)",
+              "name": "周波数",
+              "value": "32.768 kHz"
+            },
+            {
+              "name": "負荷容量 CL",
+              "value": "12.5 pF"
+            },
+            {
+              "name": "直列抵抗 R1",
+              "value": "18 kΩ"
+            },
+            {
+              "name": "並列容量 C0",
+              "value": "0.9 pF"
+            },
+            {
+              "name": "使える温度",
+              "value": "−10〜+60 ℃"
+            },
+            {
+              "name": "駆動レベル",
+              "value": "1.0 µW (最大)。ふつうの発振回路では強すぎて壊れるので、32.768 kHz 用の発振回路で使う"
+            }
+          ]
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "等価回路 (Rm = 1.8e+04 Ω、Lm = 11.235kH、Cm = 2.1fF、C0 = 900fF、Q ≈ 128503) だけで、温度や駆動レベルによる周波数の変化は入っていません。負荷容量による引き込みは等価回路の式のとおりです。",
+            "R1・C1・C0 はデータシートの代表値です (R1 の最大は C-001R が 35 kΩ、ほかは 50 kΩ)。",
+            "マイコンの中の発振回路 (反転アンプ) はないので、このモデルだけでは発振しません。AC 解析で共振を見るか、発振回路と組んで使います。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "C_001R",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Epson C-TYPE データシート"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt C_001R a b\n* Rm 1.8e+04 ohm, Lm 11235.4 H, Cm 2.1e-15 F, at a 100000th of their impedance (the solver's leak at the nodes between them)\nE1 m b a b 1\nVs m n0 DC 0\nRm n0 n1 0.18\nLm n1 n2 0.11235416\nCm n2 b 2.1e-10\nF1 a b Vs 1e-05\nC0 a b 9e-13\n.ends C_001R"
+        }
+      },
+      "footprint": "Crystal_Cylinder_P2.54",
+      "kind": "Custom",
+      "pos": [
+        65,
+        25
+      ],
+      "refdes": "Y1",
+      "rot": 0,
+      "value": "32.768kHz"
+    },
+    {
+      "custom": {
+        "glyph": "battery",
+        "name": "CR2032",
+        "pins": [
+          {
+            "name": "+",
+            "number": "1",
+            "side": "right"
+          },
+          {
+            "name": "-",
+            "number": "2",
+            "side": "left"
+          }
+        ],
+        "prefix": "BT",
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "新品 (満充電) から始まる電池モデルです。容量 230 mAh、内部抵抗 15 Ω、開放電圧は残量でなだらかに変わり、終わり際に急に下がります。負荷電流で電池の残量が減り、内部抵抗で端子電圧が下がるのを再現します。",
+            "扱わないもの: 温度による容量と内部抵抗の変化、大電流での実効容量の低下 (大電流ほど取り出せる量が減ります)、使い込みによる劣化、自己放電、保護回路。数値は一般的な品の概算で、メーカー・品種で大きく違います。",
+            "電池の中身は、残量を蓄える巨大なコンデンサと、残量で電圧が決まる電圧源、内部抵抗の組み合わせです。DC解析や解析の開始点では、残量は満充電として扱います (時間 0 だけ残量を 1 に固定しています)。長い時間 (時間〜日単位) を過渡解析で見るときは、時間刻みを大きくしてください。"
+          ],
+          "name": "CR2032",
+          "origin": {
+            "kind": "generic",
+            "source": "一般的な品の概算"
+          },
+          "params": {
+            "capacity_mah": 230.0,
+            "rint": 15.0
+          },
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt CR2032 p n\nRs p pi 15\nBv pi n V=2.0+1.0*(0.1*limit(V(soc),0,1)+0.900*(1-exp(-10*limit(V(soc),0,1))))\nBi soc 0 I=if(V(soc)>0,-I(Bv),0)\nCsoc soc 0 828\nBpull soc 0 I=if(time<1u,1000*(V(soc)-1),0)\n.ends CR2032"
+        }
+      },
+      "footprint": "BatteryHolder_CR2032",
+      "kind": "Custom",
+      "pos": [
+        100,
+        0
+      ],
+      "refdes": "BT1",
+      "rot": 0,
+      "value": "CR2032"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        100,
+        25
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "330"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        125,
+        25
+      ],
+      "refdes": "D1",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        0,
+        40
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "4.7k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        0,
+        50
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "value": "4.7k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        65,
+        40
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "100n"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        7,
+        8
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        -7,
+        -8
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        7,
+        12
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        7,
+        0
+      ],
+      "text": "SDA"
+    },
+    {
+      "pos": [
+        7,
+        2
+      ],
+      "text": "SCL"
+    },
+    {
+      "pos": [
+        7,
+        -14
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        65,
+        -9
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        65,
+        9
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        58,
+        -2
+      ],
+      "text": "SCL"
+    },
+    {
+      "pos": [
+        58,
+        0
+      ],
+      "text": "SDA"
+    },
+    {
+      "pos": [
+        72,
+        -3
+      ],
+      "text": "X1"
+    },
+    {
+      "pos": [
+        72,
+        -1
+      ],
+      "text": "X2"
+    },
+    {
+      "pos": [
+        72,
+        3
+      ],
+      "text": "BAT"
+    },
+    {
+      "pos": [
+        60,
+        25
+      ],
+      "text": "X1"
+    },
+    {
+      "pos": [
+        70,
+        25
+      ],
+      "text": "X2"
+    },
+    {
+      "pos": [
+        105,
+        0
+      ],
+      "text": "BAT"
+    },
+    {
+      "pos": [
+        95,
+        0
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        95,
+        25
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        105,
+        25
+      ],
+      "text": "LEDA"
+    },
+    {
+      "pos": [
+        120,
+        25
+      ],
+      "text": "LEDA"
+    },
+    {
+      "pos": [
+        130,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -5,
+        40
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        5,
+        40
+      ],
+      "text": "SDA"
+    },
+    {
+      "pos": [
+        -5,
+        50
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        5,
+        50
+      ],
+      "text": "SCL"
+    },
+    {
+      "pos": [
+        60,
+        40
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        70,
+        40
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "no_connects": [
+    [
+      "U1",
+      "1"
+    ],
+    [
+      "U1",
+      "2"
+    ],
+    [
+      "U1",
+      "3"
+    ],
+    [
+      "U1",
+      "5"
+    ],
+    [
+      "U1",
+      "6"
+    ],
+    [
+      "U1",
+      "7"
+    ],
+    [
+      "U1",
+      "8"
+    ],
+    [
+      "U1",
+      "9"
+    ],
+    [
+      "U1",
+      "10"
+    ],
+    [
+      "U1",
+      "11"
+    ],
+    [
+      "U1",
+      "12"
+    ],
+    [
+      "U1",
+      "13"
+    ],
+    [
+      "U1",
+      "14"
+    ],
+    [
+      "U1",
+      "15"
+    ],
+    [
+      "U1",
+      "17"
+    ],
+    [
+      "U1",
+      "18"
+    ],
+    [
+      "U1",
+      "19"
+    ],
+    [
+      "U1",
+      "20"
+    ],
+    [
+      "U1",
+      "21"
+    ],
+    [
+      "U1",
+      "22"
+    ],
+    [
+      "U1",
+      "25"
+    ],
+    [
+      "U1",
+      "26"
+    ],
+    [
+      "U1",
+      "28"
+    ],
+    [
+      "U1",
+      "30"
+    ],
+    [
+      "U2",
+      "7"
+    ]
+  ],
+  "sketch_real": [
+    "U1"
+  ],
+  "sketches": {
+    "U1": "// DS1307 (I2C の時計、アドレス 0x68) の時刻を 1 秒ごとにシリアルモニタへ出します。\n// 新しい DS1307 は止まっているので、そのときだけ時刻を合わせます。D13 の LED は秒が偶数の間光ります\n#include <Wire.h>\n\nconst byte RTC = 0x68;\n\nbyte toBcd(byte v) { return v / 10 * 16 + v % 10; }     // 59 を 0x59 に\nbyte fromBcd(byte v) { return v / 16 * 10 + v % 16; }\n\nvoid setTime(byte h, byte m, byte s) {\n  Wire.beginTransmission(RTC);\n  Wire.write(0);            // 秒のレジスタから\n  Wire.write(toBcd(s));     // 秒の最上位のビット (CH) が 0 になり、時計が動き出す\n  Wire.write(toBcd(m));\n  Wire.write(toBcd(h));\n  Wire.endTransmission();\n}\n\nvoid setup() {\n  pinMode(LED_BUILTIN, OUTPUT);\n  Serial.begin(9600);\n  Wire.begin();\n  Wire.beginTransmission(RTC);\n  Wire.write(0);\n  Wire.endTransmission();\n  Wire.requestFrom(RTC, (byte)1);\n  if (Wire.read() & 0x80) setTime(12, 59, 57);          // CH が 1: 止まっている\n}\n\nbyte last = 255;\n\nvoid loop() {\n  Wire.beginTransmission(RTC);\n  Wire.write(0);\n  Wire.endTransmission();\n  Wire.requestFrom(RTC, (byte)3);\n  byte s = fromBcd(Wire.read() & 0x7F);\n  byte m = fromBcd(Wire.read());\n  byte h = fromBcd(Wire.read() & 0x3F);\n  if (s != last) {\n    last = s;\n    char text[9];\n    sprintf(text, \"%02d:%02d:%02d\", h, m, s);\n    Serial.println(text);\n    digitalWrite(LED_BUILTIN, s % 2 == 0);\n  }\n  delay(20);\n}\n"
+  },
+  "wires": [
+    {
+      "a": [
+        4,
+        8
+      ],
+      "b": [
+        7,
+        8
+      ]
+    },
+    {
+      "a": [
+        -4,
+        -8
+      ],
+      "b": [
+        -7,
+        -8
+      ]
+    },
+    {
+      "a": [
+        4,
+        12
+      ],
+      "b": [
+        7,
+        12
+      ]
+    },
+    {
+      "a": [
+        4,
+        0
+      ],
+      "b": [
+        7,
+        0
+      ]
+    },
+    {
+      "a": [
+        4,
+        2
+      ],
+      "b": [
+        7,
+        2
+      ]
+    },
+    {
+      "a": [
+        4,
+        -14
+      ],
+      "b": [
+        7,
+        -14
+      ]
+    },
+    {
+      "a": [
+        65,
+        -6
+      ],
+      "b": [
+        65,
+        -9
+      ]
+    },
+    {
+      "a": [
+        65,
+        6
+      ],
+      "b": [
+        65,
+        9
+      ]
+    },
+    {
+      "a": [
+        61,
+        -2
+      ],
+      "b": [
+        58,
+        -2
+      ]
+    },
+    {
+      "a": [
+        61,
+        0
+      ],
+      "b": [
+        58,
+        0
+      ]
+    },
+    {
+      "a": [
+        69,
+        -3
+      ],
+      "b": [
+        72,
+        -3
+      ]
+    },
+    {
+      "a": [
+        69,
+        -1
+      ],
+      "b": [
+        72,
+        -1
+      ]
+    },
+    {
+      "a": [
+        69,
+        3
+      ],
+      "b": [
+        72,
+        3
+      ]
+    },
+    {
+      "a": [
+        63,
+        25
+      ],
+      "b": [
+        60,
+        25
+      ]
+    },
+    {
+      "a": [
+        67,
+        25
+      ],
+      "b": [
+        70,
+        25
+      ]
+    },
+    {
+      "a": [
+        102,
+        0
+      ],
+      "b": [
+        105,
+        0
+      ]
+    },
+    {
+      "a": [
+        98,
+        0
+      ],
+      "b": [
+        95,
+        0
+      ]
+    },
+    {
+      "a": [
+        98,
+        25
+      ],
+      "b": [
+        95,
+        25
+      ]
+    },
+    {
+      "a": [
+        102,
+        25
+      ],
+      "b": [
+        105,
+        25
+      ]
+    },
+    {
+      "a": [
+        123,
+        25
+      ],
+      "b": [
+        120,
+        25
+      ]
+    },
+    {
+      "a": [
+        127,
+        25
+      ],
+      "b": [
+        130,
+        25
+      ]
+    },
+    {
+      "a": [
+        -2,
+        40
+      ],
+      "b": [
+        -5,
+        40
+      ]
+    },
+    {
+      "a": [
+        2,
+        40
+      ],
+      "b": [
+        5,
+        40
+      ]
+    },
+    {
+      "a": [
+        -2,
+        50
+      ],
+      "b": [
+        -5,
+        50
+      ]
+    },
+    {
+      "a": [
+        2,
+        50
+      ],
+      "b": [
+        5,
+        50
+      ]
+    },
+    {
+      "a": [
+        63,
+        40
+      ],
+      "b": [
+        60,
+        40
+      ]
+    },
+    {
+      "a": [
+        67,
+        40
+      ],
+      "b": [
+        70,
+        40
+      ]
+    }
+  ]
+}

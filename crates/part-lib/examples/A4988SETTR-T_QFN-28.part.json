@@ -1,0 +1,483 @@
+{
+  "name": "A4988SETTR-T",
+  "category": "モータードライバ",
+  "description": "バイポーラのステッピングモーターを、STEP と DIR の 2 本で回すドライバ (QFN-28、5×5 mm、裏の放熱パッドは GND)。8〜35 V、2 A まで (十分に冷やしたとき)。1/16 歩まで細かくできる。電流は REF と検出の抵抗で決まる: 電流 = REF ÷ (8 × RS)。3D プリンタの小さい基板 (A4988 モジュール) の中身。空きの足 (7・20・25) は GND へ。電源を入れたままモーターを抜き差しすると壊れる。モデルなし (歩く動きはシミュレーションできない)",
+  "datasheet": "https://www.pololu.com/file/0J450/a4988_DMOS_microstepping_driver_with_translator.pdf",
+  "prefix": "U",
+  "footprint_name": "QFN-28_5x5_P0.5_A4988",
+  "height": 0.9,
+  "pins": [
+    {
+      "number": "16",
+      "name": "STEP",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "19",
+      "name": "DIR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "ENABLE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "RESET",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "SLEEP",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "MS1",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "10",
+      "name": "MS2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "MS3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "17",
+      "name": "REF",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "13",
+      "name": "ROSC",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "24",
+      "name": "OUT1A",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "21",
+      "name": "OUT1B",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "23",
+      "name": "SENSE1",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "26",
+      "name": "OUT2A",
+      "side": "right",
+      "kind": "output",
+      "gap": 1
+    },
+    {
+      "number": "1",
+      "name": "OUT2B",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "27",
+      "name": "SENSE2",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "4",
+      "name": "CP1",
+      "side": "right",
+      "kind": "passive",
+      "gap": 1
+    },
+    {
+      "number": "5",
+      "name": "CP2",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "15",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "22",
+      "name": "VBB1",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "28",
+      "name": "VBB2",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "6",
+      "name": "VCP",
+      "side": "top",
+      "kind": "passive"
+    },
+    {
+      "number": "8",
+      "name": "VREG",
+      "side": "top",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "18",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.4,
+        "y": 1.5,
+        "shape": "rect",
+        "w": 1.15,
+        "h": 0.3
+      },
+      {
+        "pin": "2",
+        "x": -2.4,
+        "y": 1.0,
+        "shape": "rect",
+        "w": 1.15,
+        "h": 0.3
+      },
+      {
+        "pin": "3",
+        "x": -2.4,
+        "y": 0.5,
+        "shape": "rect",
+        "w": 1.15,
+        "h": 0.3
+      },
+      {
+        "pin": "4",
+        "x": -2.4,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.15,
+        "h": 0.3
+      },
+      {
+        "pin": "5",
+        "x": -2.4,
+        "y": -0.5,
+        "shape": "rect",
+        "w": 1.15,
+        "h": 0.3
+      },
+      {
+        "pin": "6",
+        "x": -2.4,
+        "y": -1.0,
+        "shape": "rect",
+        "w": 1.15,
+        "h": 0.3
+      },
+      {
+        "pin": "3",
+        "x": -2.4,
+        "y": -1.5,
+        "shape": "rect",
+        "w": 1.15,
+        "h": 0.3
+      },
+      {
+        "pin": "8",
+        "x": -1.5,
+        "y": -2.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 1.15
+      },
+      {
+        "pin": "9",
+        "x": -1.0,
+        "y": -2.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 1.15
+      },
+      {
+        "pin": "10",
+        "x": -0.5,
+        "y": -2.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 1.15
+      },
+      {
+        "pin": "11",
+        "x": 0.0,
+        "y": -2.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 1.15
+      },
+      {
+        "pin": "12",
+        "x": 0.5,
+        "y": -2.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 1.15
+      },
+      {
+        "pin": "13",
+        "x": 1.0,
+        "y": -2.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 1.15
+      },
+      {
+        "pin": "14",
+        "x": 1.5,
+        "y": -2.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 1.15
+      },
+      {
+        "pin": "15",
+        "x": 2.4,
+        "y": -1.5,
+        "shape": "rect",
+        "w": 1.15,
+        "h": 0.3
+      },
+      {
+        "pin": "16",
+        "x": 2.4,
+        "y": -1.0,
+        "shape": "rect",
+        "w": 1.15,
+        "h": 0.3
+      },
+      {
+        "pin": "17",
+        "x": 2.4,
+        "y": -0.5,
+        "shape": "rect",
+        "w": 1.15,
+        "h": 0.3
+      },
+      {
+        "pin": "18",
+        "x": 2.4,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.15,
+        "h": 0.3
+      },
+      {
+        "pin": "19",
+        "x": 2.4,
+        "y": 0.5,
+        "shape": "rect",
+        "w": 1.15,
+        "h": 0.3
+      },
+      {
+        "pin": "3",
+        "x": 2.4,
+        "y": 1.0,
+        "shape": "rect",
+        "w": 1.15,
+        "h": 0.3
+      },
+      {
+        "pin": "21",
+        "x": 2.4,
+        "y": 1.5,
+        "shape": "rect",
+        "w": 1.15,
+        "h": 0.3
+      },
+      {
+        "pin": "22",
+        "x": 1.5,
+        "y": 2.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 1.15
+      },
+      {
+        "pin": "23",
+        "x": 1.0,
+        "y": 2.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 1.15
+      },
+      {
+        "pin": "24",
+        "x": 0.5,
+        "y": 2.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 1.15
+      },
+      {
+        "pin": "3",
+        "x": 0.0,
+        "y": 2.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 1.15
+      },
+      {
+        "pin": "26",
+        "x": -0.5,
+        "y": 2.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 1.15
+      },
+      {
+        "pin": "27",
+        "x": -1.0,
+        "y": 2.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 1.15
+      },
+      {
+        "pin": "28",
+        "x": -1.5,
+        "y": 2.4,
+        "shape": "rect",
+        "w": 0.3,
+        "h": 1.15
+      },
+      {
+        "pin": "3",
+        "x": 0.0,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 3.15,
+        "h": 3.15
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "15",
+      "to": "GND",
+      "note": "VDD のすぐそばに"
+    },
+    {
+      "name": "CVBB1",
+      "kind": "C",
+      "value": "100n",
+      "pin": "22",
+      "to": "GND",
+      "note": "VBB1 のすぐそばに"
+    },
+    {
+      "name": "CVBB2",
+      "kind": "C",
+      "value": "100n",
+      "pin": "28",
+      "to": "GND",
+      "note": "VBB2 のすぐそばに"
+    },
+    {
+      "name": "CBULK",
+      "kind": "C",
+      "value": "100u",
+      "pin": "22",
+      "to": "GND",
+      "note": "電解。モーターの電流が戻ってくるため"
+    },
+    {
+      "name": "CCP",
+      "kind": "C",
+      "value": "100n",
+      "pin": "4",
+      "to": "5",
+      "note": "チャージポンプ"
+    },
+    {
+      "name": "CVCP",
+      "kind": "C",
+      "value": "100n",
+      "pin": "6",
+      "to": "22",
+      "note": "VCP と VBB の間"
+    },
+    {
+      "name": "CREG",
+      "kind": "C",
+      "value": "220n",
+      "pin": "8",
+      "to": "GND",
+      "note": "中の電源 VREG"
+    }
+  ],
+  "ratings": {
+    "v_max": 35,
+    "i_max": 2.0,
+    "rows": [
+      {
+        "name": "モーターの電源 VBB",
+        "value": "8〜35 V"
+      },
+      {
+        "name": "信号の電源 VDD",
+        "value": "3.0〜5.5 V"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±2 A まで",
+        "condition": "十分な放熱"
+      },
+      {
+        "name": "細かさ",
+        "value": "1〜1/16 歩 (MS1〜3)"
+      }
+    ]
+  }
+}

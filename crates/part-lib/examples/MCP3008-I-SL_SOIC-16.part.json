@@ -1,0 +1,152 @@
+{
+  "name": "MCP3008-I/SL",
+  "category": "ADC",
+  "description": "SPI でつなぐ 10 ビット 8 本の ADC (SOIC-16)。アナログ入力の無い Raspberry Pi に、可変抵抗やセンサーをつなぐときの定番。測れるのは 0〜VREF (ふつう VDD とつなぐ)。3.3 V で使うとき、入力も 3.3 V まで。モデルなし (通信の中身はシミュレーションできない)",
+  "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/21295d.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-16_P1.27",
+  "height": 1.75,
+  "pins": [
+    {
+      "number": "1",
+      "name": "CH0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "CH1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "CH2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "CH3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "CH4",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "CH5",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "CH6",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "CH7",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "CLK",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "DOUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "DIN",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "CS/SHDN",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "VREF",
+      "side": "right",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "16",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "14",
+      "name": "AGND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "DGND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "1u",
+      "pin": "16",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに (データシートは 1 µF)"
+    },
+    {
+      "name": "RCS",
+      "kind": "R",
+      "value": "10k",
+      "pin": "10",
+      "to": "16",
+      "note": "CS の引き上げ (マイコンが動き出すまで選ばれないように)"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "2.7〜5.5 V (最大定格 7 V)"
+      },
+      {
+        "name": "速さ",
+        "value": "200 ksps (5 V)・75 ksps (2.7 V)"
+      },
+      {
+        "name": "電源電流",
+        "value": "425 µA (代表)、550 µA (最大)",
+        "condition": "5 V"
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "base": {
+    "fit": {
+      "kind": "diode"
+    },
+    "part": {
+
+    }
+  },
+  "variants": [
+    {
+      "fit": {
+        "kind": "diode",
+        "read": "2026-12-31",
+        "source": "Rectron SS510 データシート (REV O, 2016-08)",
+        "url": "https://www.rectron.com/public/product_datasheets/ss510.pdf",
+        "breakdown": {"v": 100.0, "i": 0.0002, "note": "降伏は繰り返しの最大逆電圧 100 V に置いた (電流は表の IR の最大 0.2 mA。図 2 では約 115 V で降伏)", "less_is": true},
+        "no_recovery": "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "name": "SS510",
+        "is_max": 5e-05,
+        "forward": {"at": "図 3 (順方向の代表特性) の 25 °C", "points": [[0.2, 0.4529], [0.3, 0.4911], [1, 0.6196], [3, 0.766], [5, 0.8751], [10, 1.0937]]},
+        "capacitance": {"at": "図 4 (接合容量の代表特性)", "points": [[0.2, 2.515e-10], [1, 2.367e-10], [4, 1.945e-10], [10, 1.367e-10], [40, 6.34e-11], [90, 3.28e-11]]},
+        "remarks": ["Fig. 3 gives 0.875 V at 5 A, above the table's maximum of 0.85 V"]
+      },
+      "part": {
+        "category": "ショットキー",
+        "description": "面実装のショットキーバリアダイオード 100 V 5 A (SMC、帯の側がカソード K)。24〜48 V の降圧 DC-DC の還流や、逆接続の保護に。耐圧が高いぶん、順方向電圧は 40 V 品 (SS54) より高い。データシート (Rectron) の代表特性から作った等価モデル",
+        "prefix": "D",
+        "glyph": "schottky",
+        "footprint_name": "D_SMC",
+        "height": 2.62,
+        "pins": [{"number": "1", "name": "K", "side": "right"}, {"number": "2", "name": "A", "side": "left"}],
+        "package": {"type": "chip2", "pitch": 6.41, "pad_len": 1.72, "pad_width": 3.2},
+        "sim": {"kind": "model", "element": "D", "pins": ["2", "1"]},
+        "ratings": {
+          "v_max": 100.0,
+          "i_max": 5.0,
+          "t_max": 150.0,
+          "theta_ja": 50.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "0.85 V (最大)", "condition": "IF = 5 A"},
+            {"name": "逆電流 IR", "value": "0.2 mA (最大)", "condition": "VR = 100 V、25 ℃ (100 ℃ では 2 mA)"},
+            {"name": "サージ電流 IFSM", "value": "150 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "13 ℃/W", "condition": "接合部からリードまで"}
+          ]
+        }
+      },
+      "table": [
+        {"is": "vf", "max": 0.85, "at": 5.0, "allow": 0.9, "because": "図 3 の代表の曲線が 5 A で 0.875 V と、表の最大 0.85 V より高い"},
+        {"is": "ir", "max": 0.0002, "vr": 100.0}
+      ]
+    }
+  ]
+}

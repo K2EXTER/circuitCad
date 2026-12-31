@@ -1,0 +1,34 @@
+{
+  "kind": "opamp",
+  "part": "TL072CP_DIP-8",
+  "name": "TL072CP",
+  "read": "2026-11-11",
+  "source": "TI SLOS080W(2025-07 改訂)",
+  "url": "https://www.ti.com/lit/ds/symlink/tl074.pdf",
+  "cite": "TI SLOS080W の 5.8・5.9 節(TL07xC。短絡電流は C の表に無いので TL07xH の 5.7 節の値)",
+  "about": "JFET 入力のデュアルオペアンプ (DIP-8、2 個入り)。入力電流が pA と小さく、音声やギターの回路によく使う。入力は負の電源に近いところでは働かないので、±5〜±15 V の両電源で使う。",
+  "aol_db": 106.02,
+  "gbw": 5250000.0,
+  "sr": 20000000.0,
+  "vos": 0.003,
+  "vos_max": 0.01,
+  "ib": 6.5e-11,
+  "ib_max": 2e-10,
+  "iq": 0.0014,
+  "iq_max": 0.0025,
+  "rin": "1e12",
+  "hu": 1.4,
+  "hl": 1.4,
+  "isc": 0.026,
+  "en": 3.7e-08,
+  "noise_lf": {
+    "pp": 9.24e-06,
+    "from": "5.9 節の表の Input voltage noise 1.4 µVrms (0.1〜10 Hz、TL07xC) × 6.6。1 kHz の 37 nV/√Hz と両方に合わせたので、10 kHz では約 31 nV/√Hz になり、表の 21 nV/√Hz より大きい"
+  },
+  "ro": 100.0,
+  "pm": 56.0,
+  "vos_drift": 1.8e-05,
+  "remarks": [
+    "the readings of TL072_SOIC-8 (the same data sheet and die); the package and its thermal resistance are this part's"
+  ]
+}

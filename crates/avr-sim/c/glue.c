@@ -10,6 +10,7 @@
 #include "avr_eeprom.h"
 #include "avr_spi.h"
 #include "i2c_parts.h"
+#include "i2c_chips.h"
 
 // one change of a pin: the cycle, the port's letter, the bit, the level, and whether a timer's compare output set it (simavr marks
 // those with AVR_IOPORT_OUTPUT; a write of the port reaches the pin too, which the chip would not let through while the timer has it)
@@ -198,3 +199,29 @@ void ccavr_sht3x_set(ccavr_t * c, uint8_t addr, int present, double temp_c, doub
 int ccavr_eeprom_add(ccavr_t * c, uint8_t addr, int any, uint32_t size, uint32_t page) { return i2c_eeprom_add(c->i2c, addr, any, size, page); }
 void ccavr_eeprom_set(ccavr_t * c, uint8_t addr, int present, int wp) { i2c_eeprom_set(c->i2c, addr, present, wp); }
 uint8_t * ccavr_eeprom_mem(ccavr_t * c, uint8_t addr, uint32_t * size, uint32_t * writes) { return i2c_eeprom_mem(c->i2c, addr, size, writes); }
+
+// the register parts on the I2C bus (i2c_chips.h)
+static chip_t * chip_at(ccavr_t * c, uint8_t addr) {
+	chips_t * b = i2c_chips(c->i2c);
+	return b ? chips_at(b, addr) : NULL;
+}
+int ccavr_chip_add(ccavr_t * c, int kind, uint8_t addr) {
+	chips_t * b = i2c_chips(c->i2c);
+	return b ? chips_add(b, kind, addr) : 0;
+}
+void ccavr_chip_set(ccavr_t * c, uint8_t addr, int powered, int present, const double * in, int n) {
+	chip_t * p = chip_at(c, addr);
+	if (p) chips_set(i2c_chips(c->i2c), p, powered, present, in, n);
+}
+int ccavr_chip_out(ccavr_t * c, uint8_t addr, double * out) {
+	chip_t * p = chip_at(c, addr);
+	if (p) chips_out(i2c_chips(c->i2c), p, out);
+	return p != NULL;
+}
+uint8_t * ccavr_chip_mem(ccavr_t * c, uint8_t addr, uint32_t * size, uint32_t * writes) {
+	chip_t * p = chip_at(c, addr);
+	if (!p) return NULL;
+	*size = p->size;
+	*writes = p->writes;
+	return p->mem;
+}

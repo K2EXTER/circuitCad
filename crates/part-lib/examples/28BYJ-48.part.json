@@ -1,0 +1,131 @@
+{
+  "name": "28BYJ-48",
+  "category": "モーター",
+  "description": "小さいギヤ付きのステッピングモーター (5V、4 相ユニポーラ、減速比 1/64)。学習キットの定番で、ULN2003A の 4 つの出力につなぐ。赤 (COM) を 5V へ、青・桃・黄・橙を順に GND へ引くと、1 歩ずつ回る。1 歩は軸で 5.625°/64 (8 段の励磁、1 回転 4096 歩)。1 相 50Ω なので 5V で 0.1A、2 相いっしょなら 0.2A 流れる。マイコンの足には直接つながない。速さは無負荷で 1 秒 600 歩ほどまで。基板側は 5 ピンの XH コネクタ (B5B-XH-A) の穴: 1=青 2=桃 3=黄 4=橙 5=赤",
+  "datasheet": "https://download.mikroe.com/documents/datasheets/step-motor-5v-28byj48-datasheet.pdf",
+  "prefix": "M",
+  "footprint_name": "28BYJ-48_XH5",
+  "height": 7.0,
+  "pins": [
+    {
+      "number": "1",
+      "name": "BLUE",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "PINK",
+      "side": "left"
+    },
+    {
+      "number": "3",
+      "name": "YELLOW",
+      "side": "left"
+    },
+    {
+      "number": "4",
+      "name": "ORANGE",
+      "side": "left"
+    },
+    {
+      "number": "5",
+      "name": "RED",
+      "side": "top"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -5.0,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.75,
+        "h": 1.75,
+        "drill": 1.0
+      },
+      {
+        "pin": "2",
+        "x": -2.5,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.75,
+        "drill": 1.0
+      },
+      {
+        "pin": "3",
+        "x": 0.0,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.75,
+        "drill": 1.0
+      },
+      {
+        "pin": "4",
+        "x": 2.5,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.75,
+        "drill": 1.0
+      },
+      {
+        "pin": "5",
+        "x": 5.0,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.75,
+        "drill": 1.0
+      }
+    ]
+  },
+  "ratings": {
+    "v_max": 5.0,
+    "rows": [
+      {
+        "name": "定格電圧",
+        "value": "5 V"
+      },
+      {
+        "name": "巻線の抵抗 (1 相)",
+        "value": "50 Ω ±7 %",
+        "condition": "25 ℃"
+      },
+      {
+        "name": "引き込みトルク",
+        "value": "34.3 mN·m 以上",
+        "condition": "120 Hz"
+      },
+      {
+        "name": "歩く速さ (無負荷)",
+        "value": "起動 600 Hz・連続 1000 Hz まで"
+      },
+      {
+        "name": "温度の上昇",
+        "value": "40 K 未満",
+        "condition": "120 Hz"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "BYJ48",
+    "text": ".subckt BYJ48 blue pink yellow orange red\n* four half windings of 50 ohm (data sheet) to the red wire; the inductance is not in the data sheet: 20 mH assumed\nR1 blue a1 50\nL1 a1 red 20m\nR3 yellow a3 50\nL3 a3 red 20m\nR2 pink a2 50\nL2 a2 red 20m\nR4 orange a4 50\nL4 a4 red 20m\n* the halves of a winding are on one pole piece, the other way round\nK13 L1 L3 -0.9\nK24 L2 L4 -0.9\n.ends BYJ48",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "limits": [
+      "巻線の抵抗 (データシートの 50 Ω) とインダクタンスだけのモデルです。流れる電流、切ったときのはね返りの電圧、駆動の IC の損失が見られます。",
+      "インダクタンス 20 mH と、向かい合う巻線の結合 0.9 は、データシートに無いので仮の値です。",
+      "扱わないもの: 軸の回転、トルク、脱調 (歩き損ね)、回転による逆起電力。回る順かどうかは、4 本の波形の順で確かめてください (青 → 青桃 → 桃 → 桃黄 → 黄 → 黄橙 → 橙 → 橙青)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "28BYJ-48 データシート (MikroE の写し) の表"
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "name": "SA56-11SRWA",
+  "category": "LED",
+  "description": "7 セグメント LED 表示器 1 桁 (0.56 インチ、赤、アノードコモン)。a〜g と dp の 8 つの LED のアノードが COM (ピン 3 と 8、中でつながる) にまとまる。COM を電源の + につなぎ、光らせるセグメントのピンを、1 本ずつ抵抗 (5V なら 330Ω〜1kΩ) を通して Low にする。カソードコモン (SEG7_CC_0.56) とは High と Low が逆。ピン 1=e 2=d 3=COM 4=c 5=dp 6=b 7=a 8=COM 9=f 10=g。データシート (Kingbright) の代表特性から作った等価モデル",
+  "datasheet": "https://www.kingbrightusa.com/images/catalog/SPEC/SA56-11SRWA.pdf",
+  "prefix": "DS",
+  "footprint_name": "SEG7_0.56_DIP10_KB",
+  "glyph": "seg7",
+  "height": 8.0,
+  "pins": [
+    {
+      "number": "7",
+      "name": "a",
+      "side": "left"
+    },
+    {
+      "number": "6",
+      "name": "b",
+      "side": "left"
+    },
+    {
+      "number": "4",
+      "name": "c",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "d",
+      "side": "left"
+    },
+    {
+      "number": "1",
+      "name": "e",
+      "side": "left"
+    },
+    {
+      "number": "9",
+      "name": "f",
+      "side": "left"
+    },
+    {
+      "number": "10",
+      "name": "g",
+      "side": "left"
+    },
+    {
+      "number": "5",
+      "name": "dp",
+      "side": "left"
+    },
+    {
+      "number": "3",
+      "name": "COM",
+      "side": "right"
+    },
+    {
+      "number": "8",
+      "name": "COM",
+      "side": "right"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 10,
+    "pitch": 2.54,
+    "row_spacing": 15.24,
+    "pad_len": 1.7,
+    "pad_width": 1.7,
+    "drill": 1.0
+  },
+  "body": {
+    "shape": "rect",
+    "w": 12.7,
+    "h": 19.05,
+    "mark": "dot",
+    "mark_pin": "1"
+  },
+  "ratings": {
+    "v_max": 5.0,
+    "i_max": 0.03,
+    "p_max": 0.6,
+    "t_max": 115.0,
+    "rows": [
+      {
+        "name": "順方向電圧 (1 セグメント)",
+        "value": "1.8 V (代表)、2.3 V (最大)",
+        "condition": "IF = 10 mA"
+      },
+      {
+        "name": "電流 (1 セグメント)",
+        "value": "30 mA (連続)、155 mA (1/10 デューティ、0.1 ms)"
+      },
+      {
+        "name": "電力 (1 セグメント)",
+        "value": "75 mW"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "SA56_11SRWA",
+    "text": ".subckt SA56_11SRWA a b c d e f g dp com1 com2\n* one red LED per segment, from the common anode to its pin\nDa com1 a DSEG\nDb com1 b DSEG\nDc com1 c DSEG\nDd com1 d DSEG\nDe com1 e DSEG\nDf com1 f DSEG\nDg com1 g DSEG\nDdp com1 dp DSEG\n* the two COM pins are joined inside\nRcom com1 com2 0.01\n.model DSEG D(IS=1.065e-16 N=2.158 RS=1.27 BV=5 IBV=1e-05 CJO=4.5e-11 EG=1.9 XTI=2)\n.ends SA56_11SRWA",
+    "pins": [
+      "7",
+      "6",
+      "4",
+      "2",
+      "1",
+      "9",
+      "10",
+      "5",
+      "3",
+      "8"
+    ],
+    "limits": [
+      "セグメントごとに、データシートの順方向の図 (0.5〜15 mA) に合わせた赤い LED を入れた等価モデルです (メーカーのモデルではありません)。図との差は 7 mV まで。",
+      "扱わないもの: 光の明るさ (電流だけが出ます)、セグメントごとのばらつき、温度による変化。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Kingbright SA56-11SRWA データシート (DSAP8375 Rev V.1A、2020-03-10)"
+    }
+  }
+}

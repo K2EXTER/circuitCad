@@ -1,0 +1,99 @@
+{
+  "name": "DS18B20",
+  "category": "センサ",
+  "description": "1 本の信号線でつなぐデジタル温度センサ (TO-92、ピン 1=GND 2=DQ 3=VDD)。−55〜+125 ℃、−10〜+85 ℃ では ±0.5 ℃。同じ線に何個でもつなげる (番号が 1 個ずつ違う)。DQ は 4.7 kΩ で電源へ引き上げる。測るのに 12 ビットで 750 ms かかる。向きを逆に差すと、すぐ熱くなって壊れる。モデルなし (通信の中身はシミュレーションできない)",
+  "datasheet": "https://cdn.sparkfun.com/datasheets/Sensors/Temp/DS18B20.pdf",
+  "prefix": "U",
+  "footprint_name": "TO-92_Wide_DS18B20",
+  "height": 4.8,
+  "pins": [
+    {
+      "number": "2",
+      "name": "DQ",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "3",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "1",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.54,
+        "y": 0.0,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "2",
+        "x": 0.0,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "3",
+        "x": 2.54,
+        "y": 0.0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "RDQ",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "2",
+      "to": "3",
+      "note": "DQ の引き上げ (無いと動かない)"
+    },
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "3",
+      "to": "GND",
+      "note": "電源のバイパス"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "3.0〜5.5 V"
+      },
+      {
+        "name": "精度",
+        "value": "±0.5 ℃",
+        "condition": "−10〜+85 ℃"
+      },
+      {
+        "name": "測る時間",
+        "value": "750 ms (12 ビット、最大)・94 ms (9 ビット)"
+      },
+      {
+        "name": "電源電流",
+        "value": "1 mA (測っている間、代表)"
+      }
+    ]
+  }
+}
