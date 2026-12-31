@@ -2,15 +2,18 @@
 
 use crate::drc::{connectivity, Connectivity};
 use crate::model::*;
+use crate::polypad::PolyPad;
 use std::fmt::Write;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Ap {
     Circle(i64),
     Rect(i64, i64),
     Oval(i64, i64),
     /// Width, height and corner radius: the `RoundRect` macro.
     RoundRect(i64, i64, i64),
+    /// A polygon pad: an outline macro of its own.
+    Poly(PolyPad),
 }
 
 /// A rectangle with rounded corners as a macro aperture ($1 width, $2 height, $3 corner radius): two crossed rectangles and
@@ -22,7 +25,7 @@ fn nm(v: f64) -> i64 {
 }
 
 fn fmt_len(v: i64) -> String {
-    format!("{}.{:06}", v / 1_000_000, v % 1_000_000)
+    format!("{}{}.{:06}", if v < 0 { "-" } else { "" }, v.abs() / 1_000_000, v.abs() % 1_000_000)
 }
 
 /// Builds one Gerber layer file.
@@ -100,6 +103,7 @@ impl GerberLayer {
                 0 => Ap::Rect(nm(w), nm(h)),
                 r => Ap::RoundRect(nm(w), nm(h), r),
             },
+            PadShape::Poly(p) => Ap::Poly(p),
         };
         self.select(ap);
         let _ = writeln!(self.body, "{}D03*", Self::xy(p));
@@ -119,6 +123,18 @@ impl GerberLayer {
         if self.apertures.iter().any(|a| matches!(a, Ap::RoundRect(..))) {
             let _ = writeln!(s, "{ROUNDRECT_MACRO}");
         }
+        // a polygon is an outline macro (primitive 4: exposure, the number of sides, the points with the first one again, the
+        // turn), a point to a line as KiCad writes them, so no line grows long
+        for (i, ap) in self.apertures.iter().enumerate() {
+            if let Ap::Poly(p) = ap {
+                let pts = p.points();
+                let _ = writeln!(s, "%AMPoly{}*\n4,1,{},", i + 10, pts.len());
+                for q in pts.iter().chain(pts.first()) {
+                    let _ = writeln!(s, "{},{},", fmt_len(nm(q.x)), fmt_len(nm(q.y)));
+                }
+                let _ = writeln!(s, "0*%");
+            }
+        }
         for (i, ap) in self.apertures.iter().enumerate() {
             let n = i + 10;
             match *ap {
@@ -133,6 +149,9 @@ impl GerberLayer {
                 }
                 Ap::RoundRect(w, h, r) => {
                     let _ = writeln!(s, "%ADD{n}RoundRect,{}X{}X{}*%", fmt_len(w), fmt_len(h), fmt_len(r));
+                }
+                Ap::Poly(_) => {
+                    let _ = writeln!(s, "%ADD{n}Poly{n}*%");
                 }
             }
         }

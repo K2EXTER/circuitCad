@@ -117,8 +117,7 @@ impl Rng {
 /// Is the point `p` on a pad, a via or another track of the board (not counting track `skip`)?
 fn touches(board: &Board, p: Point, skip: usize) -> bool {
     board.pads.iter().any(|q| {
-        let (w, h) = q.shape.size();
-        (p.x - q.pos.x).abs() <= w / 2.0 + 1e-6 && (p.y - q.pos.y).abs() <= h / 2.0 + 1e-6
+        q.covers(p, 1e-6)
     }) || board.vias.iter().any(|v| v.pos.dist(p) <= v.diameter / 2.0 + 1e-6)
         || board.tracks.iter().enumerate().any(|(i, t)| i != skip && crate::drc::point_seg(p, t.a, t.b) < 1e-6)
 }

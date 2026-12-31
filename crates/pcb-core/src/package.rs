@@ -3,6 +3,8 @@
 
 use crate::footprints::{Footprint, FpHole, FpPad};
 use crate::model::{PadShape, Point};
+use crate::polypad::PolyPad;
+use crate::shape::{Shape, Vertex};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -49,13 +51,18 @@ fn is_zero(v: &f64) -> bool {
     *v == 0.0
 }
 
-/// A pad shape as the words of a [`PadSpec`]: (shape, w, h, r).
+/// A pad shape as the words of a [`PadSpec`]: (shape, w, h, r). A polygon's outline goes in `poly` besides (use
+/// [`PadSpec::from`], which writes all of it); its `w` and `h` are the size of the box round it.
 pub fn shape_words(s: PadShape) -> (&'static str, f64, f64, f64) {
     match s {
         PadShape::Circle { d } => ("circle", d, 0.0, 0.0),
         PadShape::Rect { w, h } => ("rect", w, h, 0.0),
         PadShape::Oval { w, h } => ("oval", w, h, 0.0),
         PadShape::RoundRect { w, h, r } => ("roundrect", w, h, r),
+        PadShape::Poly(p) => {
+            let (lo, hi) = p.bounds();
+            ("poly", hi.x - lo.x, hi.y - lo.y, 0.0)
+        }
     }
 }
 
@@ -65,9 +72,10 @@ pub struct PadSpec {
     pub x: f64,
     /// Up is positive.
     pub y: f64,
-    /// "rect" | "roundrect" | "circle" | "oval"
+    /// "rect" | "roundrect" | "circle" | "oval" | "poly"
     #[serde(default = "default_shape")]
     pub shape: String,
+    #[serde(default)]
     pub w: f64,
     /// Ignored for circles.
     #[serde(default)]
@@ -83,6 +91,17 @@ pub struct PadSpec {
     /// The slot runs along y instead of x.
     #[serde(default)]
     pub slot_v: bool,
+    /// "poly": the corners (and the arcs between them) relative to (`x`, `y`), which is a point inside. `w` and `h` are not read.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub poly: Vec<Vertex>,
+}
+
+impl From<&FpPad> for PadSpec {
+    fn from(p: &FpPad) -> PadSpec {
+        let (shape, w, h, r) = shape_words(p.shape);
+        let poly = if let PadShape::Poly(o) = p.shape { o.shape().verts.clone() } else { vec![] };
+        PadSpec { pin: p.pin.clone(), x: p.pos.x, y: p.pos.y, shape: shape.into(), w, h, r, drill: p.drill, slot: p.slot, slot_v: p.slot_v, poly }
+    }
 }
 
 impl PadSpec {
@@ -95,6 +114,8 @@ impl PadSpec {
             "roundrect" if self.r > 0.0 => PadShape::RoundRect { w: self.w, h, r: self.r.min(0.5) },
             "roundrect" => PadShape::default_round(self.w, h),
             "circle" => PadShape::Circle { d: self.w },
+            "poly" if self.drill.is_some() => return Err("多角形のパッドには、まだ穴を付けられません (穴のまわりの銅の幅を点検できないため)。穴のないパッドにするか、ほかの形にしてください".into()),
+            "poly" => PadShape::Poly(PolyPad::new(&Shape { verts: self.poly.clone() })?),
             other => return Err(format!("未知のパッド形状: {other}")),
         })
     }
@@ -239,8 +260,10 @@ impl PackageSpec {
                 }
                 let mut v = vec![];
                 for p in pads {
-                    positive("w", p.w)?;
-                    let shape = p.pad_shape()?;
+                    if p.shape != "poly" {
+                        positive("w", p.w)?;
+                    }
+                    let shape = p.pad_shape().map_err(|e| format!("ピン {}: {e}", p.pin))?;
                     // an explicit pad takes the corners of the built-in ones: a surface-mount "rect" rounded by the default (as the
                     // board's "パッドの角を丸める" does: 25 % of the shorter side, at most 0.25 mm), a through-hole square a little
                     // (a pin 1 mark); a "roundrect" keeps the radius it names

@@ -70,8 +70,7 @@ fn key(p: Point, side: Side) -> (i64, i64, Side) {
 fn covered(board: &Board, p: Point, side: Side) -> bool {
     const TOL: f64 = 0.01;
     let on_pad = board.pads.iter().any(|pad| {
-        let (w, h) = pad.shape.size();
-        (pad.drill.is_some() || pad.side == side) && (p.x - pad.pos.x).abs() <= w / 2.0 + TOL && (p.y - pad.pos.y).abs() <= h / 2.0 + TOL
+        (pad.drill.is_some() || pad.side == side) && pad.covers(p, TOL)
     });
     on_pad || board.vias.iter().any(|v| p.dist(v.pos) <= v.diameter / 2.0 + TOL)
 }

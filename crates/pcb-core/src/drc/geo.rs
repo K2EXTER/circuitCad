@@ -1,4 +1,5 @@
 use super::*;
+use crate::polypad::PolyPad;
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum Geo {
@@ -7,6 +8,67 @@ pub(crate) enum Geo {
     /// Axis-aligned rectangle (`hw`, `hh` its half sizes) swept by a disc of radius `r` (r > 0: a pad with rounded corners;
     /// the copper reaches `hw + r` from the centre).
     Rect { c: Point, hw: f64, hh: f64, r: f64 },
+    /// The outline of a polygon pad round `c` (counter-clockwise, relative to `c`).
+    Poly { c: Point, poly: PolyPad },
+}
+
+impl Geo {
+    /// The box round the shape: its low and high corner.
+    pub(crate) fn bounds(&self) -> (Point, Point) {
+        match *self {
+            Geo::Cap { a, b, r } => (Point::new(a.x.min(b.x) - r, a.y.min(b.y) - r), Point::new(a.x.max(b.x) + r, a.y.max(b.y) + r)),
+            Geo::Rect { c, hw, hh, r } => (Point::new(c.x - hw - r, c.y - hh - r), Point::new(c.x + hw + r, c.y + hh + r)),
+            Geo::Poly { c, poly } => {
+                let (lo, hi) = poly.bounds();
+                (Point::new(c.x + lo.x, c.y + lo.y), Point::new(c.x + hi.x, c.y + hi.y))
+            }
+        }
+    }
+
+    /// The radius of the disc the core is swept by.
+    pub(super) fn radius(&self) -> f64 {
+        match *self {
+            Geo::Cap { r, .. } | Geo::Rect { r, .. } => r,
+            Geo::Poly { .. } => 0.0,
+        }
+    }
+
+    /// The edges of the core (the segment, or the outline).
+    pub(crate) fn edges(&self) -> Vec<(Point, Point)> {
+        let ring = |k: &[Point]| (0..k.len()).map(|i| (k[i], k[(i + 1) % k.len()])).collect();
+        match *self {
+            Geo::Cap { a, b, .. } => vec![(a, b)],
+            Geo::Rect { c, hw, hh, .. } => ring(&[Point::new(c.x - hw, c.y - hh), Point::new(c.x + hw, c.y - hh), Point::new(c.x + hw, c.y + hh), Point::new(c.x - hw, c.y + hh)]),
+            Geo::Poly { c, poly } => ring(&poly.at(c)),
+        }
+    }
+
+    /// Is `p` in the core?
+    fn core_holds(&self, p: Point) -> bool {
+        match *self {
+            Geo::Cap { .. } => false,
+            Geo::Rect { c, hw, hh, .. } => point_rect(p, c, hw, hh) == 0.0,
+            Geo::Poly { c, poly } => inside_polygon(poly.points(), Point::new(p.x - c.x, p.y - c.y)),
+        }
+    }
+
+    /// The distance from `p` to the shape (0 inside).
+    pub(crate) fn dist_to(&self, p: Point) -> f64 {
+        match *self {
+            Geo::Cap { a, b, r } => (point_seg(p, a, b) - r).max(0.0),
+            Geo::Rect { c, hw, hh, r } => (point_rect(p, c, hw, hh) - r).max(0.0),
+            Geo::Poly { c, poly } => poly.distance(Point::new(p.x - c.x, p.y - c.y)).max(0.0),
+        }
+    }
+}
+
+/// The distance between two cores by their edges (a polygon is one of them): 0 when they cross or one holds the other.
+fn core_dist(x: &Geo, y: &Geo) -> f64 {
+    let (ex, ey) = (x.edges(), y.edges());
+    if ex.first().is_some_and(|e| y.core_holds(e.0)) || ey.first().is_some_and(|e| x.core_holds(e.0)) {
+        return 0.0;
+    }
+    ex.iter().flat_map(|&(a, b)| ey.iter().map(move |&(c, d)| seg_seg(a, b, c, d))).fold(f64::MAX, f64::min)
 }
 
 pub(super) fn cross(o: Point, a: Point, b: Point) -> f64 {
@@ -75,6 +137,7 @@ pub(crate) fn dist(x: &Geo, y: &Geo) -> f64 {
             let dy = ((c1.y - c2.y).abs() - h1 - h2).max(0.0);
             (dx.hypot(dy) - r1 - r2).max(0.0)
         }
+        (Geo::Poly { .. }, _) | (_, Geo::Poly { .. }) => (core_dist(x, y) - x.radius() - y.radius()).max(0.0),
     }
 }
 
@@ -97,6 +160,7 @@ pub(crate) fn shape_geo(pos: Point, shape: PadShape) -> Geo {
             };
             Geo::Cap { a: da, b: db, r }
         }
+        PadShape::Poly(poly) => Geo::Poly { c: pos, poly },
     }
 }
 
@@ -150,21 +214,33 @@ fn nearest_cores(x: &Geo, y: &Geo) -> (Point, Point) {
             let (y1, y2) = axis(c1.y, h1, c2.y, h2);
             (Point::new(x1, y1), Point::new(x2, y2))
         }
+        (Geo::Poly { .. }, _) | (_, Geo::Poly { .. }) => {
+            let (ex, ey) = (x.edges(), y.edges());
+            // one in the other: any point of the inner one
+            if let Some(e) = ex.first().filter(|e| y.core_holds(e.0)) {
+                return (e.0, e.0);
+            }
+            if let Some(e) = ey.first().filter(|e| x.core_holds(e.0)) {
+                return (e.0, e.0);
+            }
+            best(ex.iter().flat_map(|&(a, b)| {
+                ey.iter().flat_map(move |&(c, d)| {
+                    [(a, nearest_on_seg(a, c, d)), (b, nearest_on_seg(b, c, d)), (nearest_on_seg(c, a, b), c), (nearest_on_seg(d, a, b), d)]
+                })
+            }))
+        }
     }
 }
 
 /// The two points where the copper of `x` and of `y` come closest, the first on `x`'s edge (both the same point where they touch).
 pub(crate) fn closest_points(x: &Geo, y: &Geo) -> (Point, Point) {
     let (p, q) = nearest_cores(x, y);
-    let r = |g: &Geo| match *g {
-        Geo::Cap { r, .. } | Geo::Rect { r, .. } => r,
-    };
     let d = p.dist(q);
     if d < 1e-12 {
         return (p, p);
     }
     let (ux, uy) = ((q.x - p.x) / d, (q.y - p.y) / d);
-    let (r1, r2) = (r(x).min(d), r(y).min(d));
+    let (r1, r2) = (x.radius().min(d), y.radius().min(d));
     (Point::new(p.x + ux * r1, p.y + uy * r1), Point::new(q.x - ux * r2, q.y - uy * r2))
 }
 
@@ -172,16 +248,13 @@ pub(crate) fn closest_points(x: &Geo, y: &Geo) -> (Point, Point) {
 /// narrow spot and not between the shapes' centres, which for a long track can be far from it).
 pub(crate) fn gap_point(x: &Geo, y: &Geo) -> Point {
     let (p, q) = nearest_cores(x, y);
-    let r = |g: &Geo| match *g {
-        Geo::Cap { r, .. } | Geo::Rect { r, .. } => r,
-    };
     let d = p.dist(q);
     if d < 1e-12 {
         return p;
     }
     // from the cores out to the copper's edges (the discs round the segments)
     let (ux, uy) = ((q.x - p.x) / d, (q.y - p.y) / d);
-    let (r1, r2) = (r(x).min(d), r(y).min(d));
+    let (r1, r2) = (x.radius().min(d), y.radius().min(d));
     let e1 = Point::new(p.x + ux * r1, p.y + uy * r1);
     let e2 = Point::new(q.x - ux * r2, q.y - uy * r2);
     Point::new((e1.x + e2.x) / 2.0, (e1.y + e2.y) / 2.0)
@@ -190,7 +263,7 @@ pub(crate) fn gap_point(x: &Geo, y: &Geo) -> Point {
 pub(super) fn center(g: &Geo) -> Point {
     match *g {
         Geo::Cap { a, b, .. } => Point::new((a.x + b.x) / 2.0, (a.y + b.y) / 2.0),
-        Geo::Rect { c, .. } => c,
+        Geo::Rect { c, .. } | Geo::Poly { c, .. } => c,
     }
 }
 

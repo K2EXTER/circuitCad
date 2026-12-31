@@ -48,6 +48,7 @@ pub(super) fn net_glow(board: &Board, conn: &drc::Connectivity, net: &str, patch
                 let d = (h - w) / 2.0;
                 capsule(Point::new(p.pos.x, p.pos.y - d), Point::new(p.pos.x, p.pos.y + d), w / 2.0)
             }
+            PadShape::Poly(o) => o.at(p.pos),
             s @ PadShape::RoundRect { w, h, .. } => {
                 // a quarter circle of 6 steps at each corner
                 let r = s.corner_radius();

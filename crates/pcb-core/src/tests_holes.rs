@@ -15,6 +15,7 @@ fn usb_like() -> PackageSpec {
         drill: Some(drill),
         slot,
         slot_v,
+        poly: vec![],
     };
     PackageSpec::Explicit {
         pads: vec![pad("1", -1.0, 0.0, 0.9, 0.0, false), pad("SH", -6.0, -3.0, 0.8, 2.4, true)],
@@ -66,13 +67,13 @@ fn slots_are_written_with_g85_and_read_back() {
 #[test]
 fn bad_slots_and_holes_are_explained() {
     let bad = |slot: f64, drill: Option<f64>| PackageSpec::Explicit {
-        pads: vec![PadSpec { pin: "1".into(), x: 0.0, y: 0.0, shape: "oval".into(), w: 1.6, h: 2.0, r: 0.0, drill, slot, slot_v: false }],
+        pads: vec![PadSpec { pin: "1".into(), x: 0.0, y: 0.0, shape: "oval".into(), w: 1.6, h: 2.0, r: 0.0, drill, slot, slot_v: false, poly: vec![] }],
         holes: vec![],
     };
     assert!(bad(0.5, Some(0.8)).build("x").unwrap_err().contains("slot"));
     assert!(bad(2.0, None).build("x").unwrap_err().contains("drill"));
     let hole = PackageSpec::Explicit {
-        pads: vec![PadSpec { pin: "1".into(), x: 0.0, y: 0.0, shape: "circle".into(), w: 1.6, h: 0.0, r: 0.0, drill: Some(0.8), slot: 0.0, slot_v: false }],
+        pads: vec![PadSpec { pin: "1".into(), x: 0.0, y: 0.0, shape: "circle".into(), w: 1.6, h: 0.0, r: 0.0, drill: Some(0.8), slot: 0.0, slot_v: false, poly: vec![] }],
         holes: vec![HoleSpec { x: 0.0, y: 0.0, drill: 0.0, slot: 0.0, slot_v: false }],
     };
     assert!(hole.build("x").is_err());

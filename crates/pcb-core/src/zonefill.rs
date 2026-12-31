@@ -121,6 +121,7 @@ pub(crate) fn pad_path(pos: Point, shape: PadShape, c: f64) -> Path {
             let (a, b) = if w >= h { (Point::new(pos.x - off, pos.y), Point::new(pos.x + off, pos.y)) } else { (Point::new(pos.x, pos.y - off), Point::new(pos.x, pos.y + off)) };
             capsule(a, b, r + c)
         }
+        PadShape::Poly(p) => p.grown(c).unwrap_or(p).at(pos).iter().map(|q| [q.x, q.y]).collect(),
     }
 }
 
@@ -759,7 +760,7 @@ fn row_bridges(board: &Board, side: Side, c: f64, cut: impl Fn(usize) -> bool) -
         for (k, &i) in pads.iter().enumerate() {
             for &j in &pads[k + 1..] {
                 let (a, b) = (&board.pads[i], &board.pads[j]);
-                if a.shape != b.shape || !cut(i) || !cut(j) {
+                if a.shape != b.shape || matches!(a.shape, PadShape::Poly(_)) || !cut(i) || !cut(j) {
                     continue;
                 }
                 let (w, h) = a.shape.size();
@@ -908,6 +909,9 @@ pub fn geometry_key(board: &Board) -> u64 {
         f(&mut h, w);
         f(&mut h, hh);
         f(&mut h, p.shape.corner_radius());
+        if let PadShape::Poly(poly) = p.shape {
+            poly.points().iter().for_each(|q| pt(&mut h, *q));
+        }
         p.drill.map(f64::to_bits).hash(&mut h);
         p.side.hash(&mut h);
         p.net.hash(&mut h);

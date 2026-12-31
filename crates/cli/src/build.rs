@@ -296,7 +296,11 @@ impl Session {
             "pads": d.footprint().map(|f| f.pads.iter().map(|p| {
                 let (w, h) = p.shape.size();
                 let r = |v: f64| (v * 1e4).round() / 1e4;
-                json!({"pin": p.pin, "x": r(p.pos.x), "y": r(p.pos.y), "w": r(w), "h": r(h), "drill": p.drill})
+                let mut v = json!({"pin": p.pin, "x": r(p.pos.x), "y": r(p.pos.y), "w": r(w), "h": r(h), "drill": p.drill});
+                if let pcb_core::PadShape::Poly(o) = p.shape {
+                    v["poly"] = json!(o.points().iter().map(|q| [r(q.x), r(q.y)]).collect::<Vec<_>>());
+                }
+                v
             }).collect::<Vec<_>>()).unwrap_or_default(),
             "land": part_lib::lands::check(d).map(|(l, w)| json!({"package": l.package, "from": l.from, "differences": w, "pads": l.pads.iter().map(|(pin, x, y, w, h)| json!({"pin": pin, "x": x, "y": y, "w": w, "h": h})).collect::<Vec<_>>()})),
             "sim_limits": d.sim.as_ref().map(|s| s.limits.clone()).unwrap_or_default(),

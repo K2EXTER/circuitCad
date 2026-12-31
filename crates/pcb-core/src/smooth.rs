@@ -589,7 +589,10 @@ fn taper(board: &Board, v: Point, a: End, b: End) -> Option<Edit> {
 fn holder(board: &Board, p: Point, side: Side, (ux, uy): (f64, f64)) -> Option<(f64, f64, bool, f64)> {
     for q in &board.pads {
         let (w, h) = q.shape.size();
-        if (q.drill.is_some() || q.side == side) && (p.x - q.pos.x).abs() <= w / 2.0 + 1e-6 && (p.y - q.pos.y).abs() <= h / 2.0 + 1e-6 {
+        if (q.drill.is_some() || q.side == side) && q.covers(p, 1e-6) {
+            if matches!(q.shape, PadShape::Poly(_)) {
+                return None; // no face or round end to match: the track runs into the outline as it is
+            }
             if !q.shape.is_rectangular() {
                 // a round end has no flat edge to match: the teardrop starts across the pad's middle (at the foot of the
                 // centre on the track's line, `exit` along the track from its end; behind the end when the track starts past
@@ -778,8 +781,7 @@ fn pad_clip(board: &Board, i: usize, is_a: bool) -> Option<Edit> {
         return None;
     }
     let pad = board.pads.iter().find(|q| {
-        let (w, h) = q.shape.size();
-        q.shape.is_rectangular() && (q.drill.is_some() || q.side == t.side) && (v.x - q.pos.x).abs() <= w / 2.0 + 1e-6 && (v.y - q.pos.y).abs() <= h / 2.0 + 1e-6
+        q.shape.is_rectangular() && (q.drill.is_some() || q.side == t.side) && q.covers(v, 1e-6)
     })?;
     let (w, h) = pad.shape.size();
     // along the track (depth) and across it
@@ -825,8 +827,7 @@ fn pad_neck(board: &Board, i: usize, is_a: bool) -> Option<Edit> {
     let (ux, uy, len) = unit(v, far);
     // the pad the track's end is on
     let pad = board.pads.iter().find(|q| {
-        let (w, h) = q.shape.size();
-        (q.drill.is_some() || q.side == t.side) && (v.x - q.pos.x).abs() <= w / 2.0 + 1e-6 && (v.y - q.pos.y).abs() <= h / 2.0 + 1e-6
+        (q.drill.is_some() || q.side == t.side) && q.covers(v, 1e-6)
     })?;
     // the widest round end that still lies inside the pad at the place where the track ends (the pad's short side when the track ends at
     // its centre, less when it ends off centre: a track that comes in from the side may end at the pad's edge)
@@ -838,6 +839,8 @@ fn pad_neck(board: &Board, i: usize, is_a: bool) -> Option<Edit> {
     let straight = pad.shape.is_rectangular() && (axis_x || uy.abs() > 0.9999);
     let short = match pad.shape {
         PadShape::Circle { d } => d - 2.0 * v.dist(pad.pos),
+        // twice the way to the outline
+        PadShape::Poly(p) => -2.0 * p.distance(Point::new(v.x - pad.pos.x, v.y - pad.pos.y)),
         _ if straight => 2.0 * if axis_x { h / 2.0 - dy } else { w / 2.0 - dx },
         _ => 2.0 * (w / 2.0 - dx).min(h / 2.0 - dy),
     };
@@ -972,7 +975,7 @@ struct Face {
 fn flat_face(board: &Board, p: Point, side: Side, (ux, uy): (f64, f64)) -> Option<Face> {
     for (n, q) in board.pads.iter().enumerate() {
         let (w, h) = q.shape.size();
-        if (q.drill.is_some() || q.side == side) && (p.x - q.pos.x).abs() <= w / 2.0 + 1e-6 && (p.y - q.pos.y).abs() <= h / 2.0 + 1e-6 {
+        if (q.drill.is_some() || q.side == side) && q.covers(p, 1e-6) {
             if !q.shape.is_rectangular() {
                 return None;
             }

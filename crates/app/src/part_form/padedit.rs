@@ -3,7 +3,8 @@
 //! to move it on a grid, line the picked pads up or space them evenly, change their shape and size in the boxes below, add a pad
 //! next to it or take it away. The holes without plating are picked and moved the same way, and the silkscreen gets lines and
 //! closed shapes drawn by hand (`part_lib::SilkShape`: rectangles, circles, polygons) whose corners are edited the way a pour's are
-//! (`board_editor/zoneedit.rs`, on the same `pcb_core::shape::Shape`): drag a corner or an arc's middle, double click a side to put a
+//! (`board_editor/zoneedit.rs`, on the same `pcb_core::shape::Shape`). A pad can be a polygon too ("poly": drawn corner by corner, or
+//! made from a rectangle or a circle), with its corners edited the same way (`Piece`): drag a corner or an arc's middle, double click a side to put a
 //! corner there, Delete a corner, right click to make a side an arc or straight. The picture writes the dimensions of what is picked
 //! (`pcb_core::dimension::Dimension`: the pitch between pads, a pad's size, a silk shape's size, a hole's place). Ctrl+Z goes back. While this is on, the pads are this list
 //! (`PackageSpec::Explicit`) and the dimension boxes of the tab are not used.
@@ -11,6 +12,7 @@
 use super::*;
 use part_lib::SilkShape;
 use pcb_core::dimension::{DimDir, Dimension};
+use pcb_core::polypad::{anchor, PolyPad};
 use pcb_core::shape::Shape;
 use pcb_core::Point;
 
@@ -23,6 +25,7 @@ const SHAPES: &[(&str, &str, &str)] = &[
     ("rect", "四角", "四角。基板では、面実装は角丸と同じ既定の丸み、穴のあるパッドは角を 0.1 mm だけ丸めます (1 番ピンの印に)"),
     ("oval", "長円", "両端が丸い形。リード部品の穴のパッドに"),
     ("circle", "円", "丸いパッド。幅が直径です"),
+    ("poly", "多角形", "角と円弧で自由に描いた形 (放熱パッドの切り欠きや、4 端子の抵抗のランドに)。いまの形の角から始めて、絵の上で直します。穴のないパッドだけに使えます"),
 ];
 
 /// What a drag on the picture does.
@@ -36,11 +39,91 @@ pub enum PadTool {
     SilkCircle,
     /// Click the corners one by one; a double click (or a click on the first corner, or Enter) closes the shape.
     SilkPoly,
+    /// The same, closing into a pad.
+    PadPoly,
 }
 
-/// A corner of a picked silk piece, or the point its arc from that corner passes through: (piece, corner, the arc's middle).
+impl PadTool {
+    /// The tools that draw corner by corner.
+    fn by_corners(self) -> bool {
+        matches!(self, PadTool::SilkPoly | PadTool::PadPoly)
+    }
+}
+
+/// What has corners to edit: a silk piece, or a polygon pad (indices into `silk` and `pads`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Piece {
+    Silk(usize),
+    Pad(usize),
+}
+
+/// A corner of a picked piece, or the point its arc from that corner passes through: (piece, corner, the arc's middle).
 /// A line's two ends are corners 0 and 1.
-pub type Handle = (usize, usize, bool);
+pub type Handle = (Piece, usize, bool);
+
+/// The outline of a polygon pad where it is on the footprint; `None` for the other shapes.
+fn pad_outline(p: &PadSpec) -> Option<Shape> {
+    (p.shape == "poly").then(|| Shape { verts: p.poly.clone() }.moved(Point::new(p.x, p.y)))
+}
+
+/// Gives a polygon pad the outline `s` (where it is on the footprint). Its position (where tracks end) stays while it is well inside
+/// the copper; otherwise it goes to the middle of the widest part.
+fn set_pad_outline(p: &mut PadSpec, s: &Shape) {
+    let r6 = |v: f64| (v * 1e6).round() / 1e6;
+    let from = |at: Point| {
+        let m = s.moved(Point::new(-at.x, -at.y));
+        Shape { verts: m.verts.into_iter().map(|v| pcb_core::shape::Vertex { p: Point::new(r6(v.p.x), r6(v.p.y)), arc_mid: v.arc_mid.map(|q| Point::new(r6(q.x), r6(q.y))) }).collect() }
+    };
+    let good = |at: Point| PolyPad::new(&from(at)).is_ok_and(|o| o.distance(Point::default()) <= -0.05);
+    let mut at = Point::new(p.x, p.y);
+    if !good(at)
+        && let Some(a) = anchor(s)
+    {
+        // on round numbers where that is in the copper too
+        at = [0.05, 0.01, 0.001].iter().map(|g| Point::new(snap(a.x, *g), snap(a.y, *g))).find(|q| good(*q)).unwrap_or(a);
+    }
+    (p.x, p.y, p.poly) = (at.x, at.y, from(at).verts);
+    if let Some((lo, hi)) = s.bounds() {
+        (p.w, p.h) = (r6(hi.x - lo.x), r6(hi.y - lo.y));
+    }
+}
+
+/// The box round a pad's copper on the footprint: (x0, y0, x1, y1) mm.
+fn pad_box(p: &PadSpec) -> (f64, f64, f64, f64) {
+    if let Some((lo, hi)) = pad_outline(p).and_then(|s| s.bounds()) {
+        let r6 = |v: f64| (v * 1e6).round() / 1e6;
+        return (r6(lo.x), r6(lo.y), r6(hi.x), r6(hi.y));
+    }
+    let (w, h) = p.pad_shape().map(|s| s.size()).unwrap_or((p.w, p.h));
+    (p.x - w / 2.0, p.y - h / 2.0, p.x + w / 2.0, p.y + h / 2.0)
+}
+
+/// Changes a pad to the shape `key` (a word of `SHAPES`): to a polygon with the corners and arcs of the shape it has; from one to
+/// the box round it.
+fn set_pad_shape(p: &mut PadSpec, key: &str) {
+    if key == p.shape || key == "poly" && p.drill.is_some() {
+        return;
+    }
+    if key == "poly" {
+        let (x0, y0, x1, y1) = pad_box(p);
+        let r = match (p.shape.as_str(), p.pad_shape()) {
+            // (a plain rectangle: its four corners, without the small rounding the board gives it)
+            ("rect", _) | (_, Err(_)) => 0.0,
+            (_, Ok(s)) => s.corner_radius(),
+        };
+        let s = if p.shape == "circle" { Shape::circle(Point::new(p.x, p.y), (x1 - x0) / 2.0) } else { Shape::rect(x0, y0, x1, y1, r) };
+        p.shape = "poly".into();
+        set_pad_outline(p, &s);
+        return;
+    }
+    if p.shape == "poly" {
+        let r6 = |v: f64| (v * 1e6).round() / 1e6;
+        let (x0, y0, x1, y1) = pad_box(p);
+        (p.x, p.y, p.w, p.h) = (r6((x0 + x1) / 2.0), r6((y0 + y1) / 2.0), r6(x1 - x0), r6(y1 - y0));
+        p.poly.clear();
+    }
+    p.shape = key.into();
+}
 
 /// How the picked pads are lined up (`PadEdit::align`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -87,10 +170,10 @@ pub struct PadEdit {
     /// The silk line or circle picked (an index into `silk`).
     pub silk_sel: Option<usize>,
     pub tool: PadTool,
-    /// The corner of the picked silk shape picked (`Handle`), and whether it is being dragged.
+    /// The corner of the picked piece picked (`Handle`), and whether it is being dragged.
     pub vsel: Option<Handle>,
     vdrag: bool,
-    /// The corners of a polygon being drawn (`PadTool::SilkPoly`).
+    /// The corners of a polygon being drawn (`PadTool::SilkPoly`, `PadTool::PadPoly`).
     pub poly: Vec<(f64, f64)>,
     /// Write the dimensions of what is picked on the picture.
     pub dims: bool,
@@ -231,7 +314,46 @@ impl PadEdit {
         self.multi.retain(|&i| i < n && Some(i) != self.sel);
         self.hole = self.hole.filter(|&i| i < self.holes.len());
         self.silk_sel = self.silk_sel.filter(|&i| i < self.silk.len());
-        self.vsel = self.vsel.filter(|h| Some(h.0) == self.silk_sel && self.handle_point(*h).is_some());
+        self.vsel = self.vsel.filter(|h| Some(h.0) == self.piece() && self.handle_point(*h).is_some());
+    }
+
+    /// The picked piece whose corners are shown: the silk piece, or the polygon pad picked alone.
+    pub fn piece(&self) -> Option<Piece> {
+        if let Some(i) = self.silk_sel {
+            return Some(Piece::Silk(i));
+        }
+        self.sel.filter(|&i| self.multi.is_empty() && self.pads.get(i).is_some_and(|p| p.shape == "poly")).map(Piece::Pad)
+    }
+
+    /// The closed shape of a piece, where it is on the footprint (a silk line has none).
+    fn outline(&self, piece: Piece) -> Option<Shape> {
+        match piece {
+            Piece::Silk(i) => match self.silk.get(i)? {
+                SilkShape::Shape { shape } => Some(shape.clone()),
+                SilkShape::Line { .. } => None,
+            },
+            Piece::Pad(i) => pad_outline(self.pads.get(i)?),
+        }
+    }
+
+    fn set_outline(&mut self, piece: Piece, s: Shape) {
+        match piece {
+            Piece::Silk(i) => {
+                if let Some(SilkShape::Shape { shape }) = self.silk.get_mut(i) {
+                    *shape = s;
+                }
+            }
+            Piece::Pad(i) => {
+                if let Some(p) = self.pads.get_mut(i) {
+                    set_pad_outline(p, &s);
+                }
+            }
+        }
+    }
+
+    /// Is (x, y) on a side of the piece, within `reach` mm?
+    fn on_side(&self, piece: Piece, x: f64, y: f64, reach: f64) -> bool {
+        self.outline(piece).and_then(|s| s.nearest_edge(Point::new(x, y))).is_some_and(|e| e.2 <= reach)
     }
 
     /// Nothing picked.
@@ -337,7 +459,7 @@ impl PadEdit {
     pub fn add(&mut self) {
         self.checkpoint();
         let Some(i) = self.sel.or(self.pads.len().checked_sub(1)) else {
-            self.pads.push(PadSpec { pin: "1".into(), x: 0.0, y: 0.0, shape: "roundrect".into(), w: 1.0, h: 0.6, r: 0.0, drill: None, slot: 0.0, slot_v: false });
+            self.pads.push(PadSpec { pin: "1".into(), x: 0.0, y: 0.0, shape: "roundrect".into(), w: 1.0, h: 0.6, r: 0.0, drill: None, slot: 0.0, slot_v: false, poly: vec![] });
             self.clear_picks();
             self.sel = Some(0);
             return;
@@ -370,19 +492,22 @@ impl PadEdit {
         self.hole = Some(self.holes.len() - 1);
     }
 
-    /// Take the picked pads, hole and silk piece away; with a corner of a silk shape picked, only that corner (when the shape stays
+    /// Take the picked pads, hole and silk piece away; with a corner of a shape picked, only that corner (when the shape stays
     /// a shape).
     pub fn remove(&mut self) {
-        if let Some((i, v, false)) = self.vsel
-            && let Some(SilkShape::Shape { shape }) = self.silk.get(i)
-            && shape.clone().remove_vertex(v)
+        if let Some((piece, v, false)) = self.vsel
+            && let Some(mut shape) = self.outline(piece)
         {
-            self.checkpoint();
-            if let Some(SilkShape::Shape { shape }) = self.silk.get_mut(i) {
-                shape.remove_vertex(v);
+            // (a pad's last three corners stay: taking the whole pad away is a click on it and Delete)
+            if shape.remove_vertex(v) {
+                self.checkpoint();
+                self.set_outline(piece, shape);
+                self.vsel = None;
+                return;
             }
-            self.vsel = None;
-            return;
+            if matches!(piece, Piece::Pad(_)) {
+                return;
+            }
         }
         let pads = self.picked_pads();
         if pads.is_empty() && self.hole.is_none() && self.silk_sel.is_none() {
@@ -403,7 +528,16 @@ impl PadEdit {
 
     /// The pad under (x, y) mm, the one drawn last (on top) first.
     pub fn pad_at(&self, x: f64, y: f64) -> Option<usize> {
-        self.pads.iter().enumerate().rev().find(|(_, p)| p.pad_shape().is_ok_and(|s| s.contains(x - p.x, y - p.y, 0.0))).map(|(i, _)| i)
+        self.pads
+            .iter()
+            .enumerate()
+            .rev()
+            .find(|(_, p)| match pad_outline(p) {
+                // (also one that crosses itself for now)
+                Some(s) => pcb_core::geom::inside_polygon(&s.flatten(), Point::new(x, y)),
+                None => p.pad_shape().is_ok_and(|s| s.contains(x - p.x, y - p.y, 0.0)),
+            })
+            .map(|(i, _)| i)
     }
 
     /// The hole without plating under (x, y) mm (a slot counts as its round ends and the part between).
@@ -448,88 +582,93 @@ impl PadEdit {
         }
     }
 
-    /// The place of a corner or an arc's middle of a silk piece.
-    pub fn handle_point(&self, (i, v, mid): Handle) -> Option<(f64, f64)> {
-        match self.silk.get(i)? {
-            SilkShape::Line { a, b } if !mid => [a, b].get(v).map(|p| (p[0], p[1])),
-            SilkShape::Shape { shape } => {
-                let vx = shape.verts.get(v)?;
-                let p = if mid { vx.arc_mid? } else { vx.p };
-                Some((p.x, p.y))
-            }
-            _ => None,
+    /// The place of a corner or an arc's middle of a piece.
+    pub fn handle_point(&self, (piece, v, mid): Handle) -> Option<(f64, f64)> {
+        if let Piece::Silk(i) = piece
+            && let SilkShape::Line { a, b } = self.silk.get(i)?
+        {
+            return [a, b].get(v).filter(|_| !mid).map(|p| (p[0], p[1]));
         }
+        let vx = *self.outline(piece)?.verts.get(v)?;
+        let p = if mid { vx.arc_mid? } else { vx.p };
+        Some((p.x, p.y))
     }
 
-    /// Every corner and arc middle of the picked silk piece.
+    /// Every corner and arc middle of the picked piece.
     fn handles(&self) -> Vec<Handle> {
-        let Some(i) = self.silk_sel else { return vec![] };
-        match self.silk.get(i) {
-            Some(SilkShape::Line { .. }) => vec![(i, 0, false), (i, 1, false)],
-            Some(SilkShape::Shape { shape }) => shape.verts.iter().enumerate().flat_map(|(v, vx)| std::iter::once((i, v, false)).chain(vx.arc_mid.map(|_| (i, v, true)))).collect(),
-            None => vec![],
+        let Some(i) = self.piece() else { return vec![] };
+        match self.outline(i) {
+            Some(shape) => shape.verts.iter().enumerate().flat_map(|(v, vx)| std::iter::once((i, v, false)).chain(vx.arc_mid.map(|_| (i, v, true)))).collect(),
+            None => vec![(i, 0, false), (i, 1, false)],
         }
     }
 
-    /// The corner or arc middle of the picked silk piece within `reach` mm of (x, y).
+    /// The corner or arc middle of the picked piece within `reach` mm of (x, y).
     pub fn handle_at(&self, x: f64, y: f64, reach: f64) -> Option<Handle> {
         self.handles().into_iter().filter_map(|h| self.handle_point(h).map(|p| (h, (p.0 - x).hypot(p.1 - y)))).filter(|(_, d)| *d <= reach).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(h, _)| h)
     }
 
     /// Moves a corner or an arc's middle to (x, y) mm.
-    pub fn set_handle(&mut self, (i, v, mid): Handle, x: f64, y: f64) {
-        match self.silk.get_mut(i) {
-            Some(SilkShape::Line { a, b }) if !mid => {
-                if let Some(p) = [a, b].into_iter().nth(v) {
-                    *p = [x, y];
-                }
+    pub fn set_handle(&mut self, (piece, v, mid): Handle, x: f64, y: f64) {
+        if let Piece::Silk(i) = piece
+            && let Some(SilkShape::Line { a, b }) = self.silk.get_mut(i)
+        {
+            if let Some(p) = [a, b].into_iter().nth(v).filter(|_| !mid) {
+                *p = [x, y];
             }
-            Some(SilkShape::Shape { shape }) => {
-                if let Some(vx) = shape.verts.get_mut(v) {
-                    if mid {
-                        vx.arc_mid = Some(Point::new(x, y));
-                    } else {
-                        vx.p = Point::new(x, y);
-                    }
-                }
+            return;
+        }
+        let Some(mut shape) = self.outline(piece) else { return };
+        if let Some(vx) = shape.verts.get_mut(v) {
+            if mid {
+                vx.arc_mid = Some(Point::new(x, y));
+            } else {
+                vx.p = Point::new(x, y);
             }
-            _ => {}
+            self.set_outline(piece, shape);
         }
     }
 
-    /// Puts a corner on the side of silk shape `i` nearest to (x, y), and picks it. False when there is no shape there.
-    pub fn insert_corner(&mut self, i: usize, x: f64, y: f64) -> bool {
-        let Some(SilkShape::Shape { shape }) = self.silk.get(i) else { return false };
+    /// Puts a corner on the side of a piece nearest to (x, y), and picks it. False when there is no shape there.
+    pub fn insert_corner(&mut self, piece: Piece, x: f64, y: f64) -> bool {
+        let Some(mut shape) = self.outline(piece) else { return false };
         let Some((v, at, _)) = shape.nearest_edge(Point::new(x, y)) else { return false };
         self.checkpoint();
-        if let Some(SilkShape::Shape { shape }) = self.silk.get_mut(i) {
-            shape.insert_vertex(v, at);
-        }
-        self.vsel = Some((i, v + 1, false));
+        shape.insert_vertex(v, at);
+        self.set_outline(piece, shape);
+        self.vsel = Some((piece, v + 1, false));
         true
     }
 
-    /// Makes the side of silk shape `i` that starts at corner `v` an arc (`arc`) or a straight line.
-    pub fn set_side_arc(&mut self, i: usize, v: usize, arc: bool) {
+    /// Makes the side of a piece that starts at corner `v` an arc (`arc`) or a straight line.
+    pub fn set_side_arc(&mut self, piece: Piece, v: usize, arc: bool) {
+        let Some(mut shape) = self.outline(piece) else { return };
         self.checkpoint();
-        if let Some(SilkShape::Shape { shape }) = self.silk.get_mut(i) {
-            if arc {
-                shape.make_arc(v);
-            } else {
-                shape.make_line(v);
-            }
+        if arc {
+            shape.make_arc(v);
+        } else {
+            shape.make_line(v);
         }
+        self.set_outline(piece, shape);
     }
 
-    /// Closes the polygon being drawn into a silk shape (three corners or more), and picks it.
+    /// Closes the polygon being drawn into a silk shape or a pad, as the tool says (three corners or more), and picks it.
     pub fn close_poly(&mut self) {
         let pts = std::mem::take(&mut self.poly);
         if pts.len() < 3 {
             return;
         }
         self.checkpoint();
-        self.silk.push(SilkShape::Shape { shape: Shape::from_points(&pts.iter().map(|p| Point::new(p.0, p.1)).collect::<Vec<_>>()) });
+        let shape = Shape::from_points(&pts.iter().map(|p| Point::new(p.0, p.1)).collect::<Vec<_>>());
         self.clear_picks();
+        if self.tool == PadTool::PadPoly {
+            let mut p = PadSpec { pin: next_pin(&self.pads), x: pts[0].0, y: pts[0].1, shape: "poly".into(), w: 0.0, h: 0.0, r: 0.0, drill: None, slot: 0.0, slot_v: false, poly: vec![] };
+            set_pad_outline(&mut p, &shape);
+            self.pads.push(p);
+            self.sel = Some(self.pads.len() - 1);
+            return;
+        }
+        self.silk.push(SilkShape::Shape { shape });
         self.silk_sel = Some(self.silk.len() - 1);
     }
 
@@ -542,7 +681,6 @@ impl PadEdit {
             d.text_height = text;
             d
         };
-        let size = |p: &PadSpec| p.pad_shape().map(|s| s.size()).unwrap_or((p.w, p.h));
         // a box (x0, y0, x1, y1): its width above it and its height left of it
         let box_dims = |x0: f64, y0: f64, x1: f64, y1: f64| {
             let mut v = vec![];
@@ -559,22 +697,21 @@ impl PadEdit {
         if let Some(i) = self.sel.filter(|_| picked.len() >= 2) {
             let a = &self.pads[i];
             let Some(b) = picked.iter().filter(|&&j| j != i).map(|&j| &self.pads[j]).min_by(|p, q| (p.x - a.x).hypot(p.y - a.y).total_cmp(&(q.x - a.x).hypot(q.y - a.y))) else { return vec![] };
-            let (ha, hb) = (size(a).1 / 2.0, size(b).1 / 2.0);
-            let (wa, wb) = (size(a).0 / 2.0, size(b).0 / 2.0);
+            let (ba, bb) = (pad_box(a), pad_box(b));
             let mut v = vec![];
             if (b.x - a.x).abs() > 1e-9 {
-                let top = (a.y + ha).max(b.y + hb);
+                let top = ba.3.max(bb.3);
                 v.push(mk((a.x, a.y), (b.x, b.y), DimDir::Horizontal, top + gap - a.y));
             }
             if (b.y - a.y).abs() > 1e-9 {
-                let left = (a.x - wa).min(b.x - wb);
+                let left = ba.0.min(bb.0);
                 v.push(mk((a.x, a.y), (b.x, b.y), DimDir::Vertical, a.x - (left - gap)));
             }
             return v;
         }
         if let Some(p) = self.sel.and_then(|i| self.pads.get(i)) {
-            let (w, h) = size(p);
-            return box_dims(p.x - w / 2.0, p.y - h / 2.0, p.x + w / 2.0, p.y + h / 2.0);
+            let b = pad_box(p);
+            return box_dims(b.0, b.1, b.2, b.3);
         }
         if let Some(h) = self.hole.and_then(|i| self.holes.get(i)) {
             let mut v = vec![];
@@ -609,8 +746,8 @@ impl PadEdit {
             for p in &self.pads {
                 (x0, y0, x1, y1) = (x0.min(p.x), y0.min(p.y), x1.max(p.x), y1.max(p.y));
             }
-            let top = self.pads.iter().map(|p| p.y + size(p).1 / 2.0).fold(f64::MIN, f64::max);
-            let left = self.pads.iter().map(|p| p.x - size(p).0 / 2.0).fold(f64::MAX, f64::min);
+            let top = self.pads.iter().map(|p| pad_box(p).3).fold(f64::MIN, f64::max);
+            let left = self.pads.iter().map(|p| pad_box(p).0).fold(f64::MAX, f64::min);
             let mut v = vec![];
             if x1 - x0 > 1e-9 {
                 v.push(mk((x0, y1), (x1, y1), DimDir::Horizontal, top - y1 + gap));
@@ -627,9 +764,12 @@ impl PadEdit {
     /// land pattern gives from its centre lines. On the pad's outer sides,
     /// clear of the other pads; beyond the size's dimensions where those are (above and at the left).
     pub fn origin_dimensions(&self, text: f64, gap: f64) -> Vec<Dimension> {
-        let (x, y, hw, hh) = if let Some(p) = self.sel.and_then(|i| self.pads.get(i)) {
-            let (w, h) = p.pad_shape().map(|s| s.size()).unwrap_or((p.w, p.h));
-            (p.x, p.y, w / 2.0, h / 2.0)
+        let corner = self.vsel.filter(|h| matches!(h.0, Piece::Pad(_))).and_then(|h| self.handle_point(h));
+        let (x, y, hw, hh) = if let Some((x, y)) = corner {
+            (x, y, 0.0, 0.0)
+        } else if let Some(p) = self.sel.and_then(|i| self.pads.get(i)) {
+            let b = pad_box(p);
+            (p.x, p.y, (p.x - b.0).max(b.2 - p.x), (p.y - b.1).max(b.3 - p.y))
         } else if let Some(h) = self.hole.and_then(|i| self.holes.get(i)) {
             if self.dims {
                 // (`dimensions` writes a hole's place already)
@@ -663,8 +803,9 @@ impl PadEdit {
         let mut b = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
         let mut add = |x: f64, y: f64, hw: f64, hh: f64| b = (b.0.min(x - hw), b.1.min(y - hh), b.2.max(x + hw), b.3.max(y + hh));
         for p in &self.pads {
-            let (w, h) = p.pad_shape().map(|s| s.size()).unwrap_or((p.w, p.h));
-            add(p.x, p.y, w / 2.0, h / 2.0);
+            let b = pad_box(p);
+            add(b.0, b.1, 0.0, 0.0);
+            add(b.2, b.3, 0.0, 0.0);
         }
         for h in &self.holes {
             add(h.x, h.y, (h.drill.max(h.slot)) / 2.0, (h.drill.max(h.slot)) / 2.0);
@@ -747,10 +888,11 @@ fn length_text(mm: f64) -> String {
 /// The tools of the canvas.
 const TOOLS: &[(PadTool, crate::icons::Icon, &str, &str)] = &[
     (PadTool::Select, crate::icons::Icon::Select, "選ぶ", "パッド・穴・シルクの線をクリックで選び、ドラッグで動かします"),
+    (PadTool::PadPoly, crate::icons::Icon::PadSmd, "パッドを描く", "クリックで角を 1 つずつ置いて、好きな形のパッドを描きます。ダブルクリック (または最初の角をクリック・Enter) で閉じます。Esc でやめます。あとで角を動かす・足す・消す・辺を円弧にすることができます"),
     (PadTool::SilkLine, crate::icons::Icon::Silk, "シルクの線", "ドラッグでシルク (部品の印刷) の線を引きます。外形や向きの印を、データシートの絵のとおりに描くときに"),
     (PadTool::SilkRect, crate::icons::Icon::OutlineRect, "シルクの四角", "ドラッグで、角から角へシルクの四角を描きます (部品の外形に)。あとで角を動かす・足す・辺を円弧にすることができます"),
     (PadTool::SilkCircle, crate::icons::Icon::Hole, "シルクの円", "ドラッグで、中心から外へシルクの円を描きます (1 番ピンの印・丸い部品の外形に)"),
-    (PadTool::SilkPoly, crate::icons::Icon::OutlinePoly, "シルクの多角形", "クリックで角を 1 つずつ置きます。ダブルクリック (または最初の角をクリック・Enter) で閉じます。Esc でやめます"),
+    (PadTool::SilkPoly, crate::icons::Icon::OutlinePoly, "シルク多角形", "クリックで角を 1 つずつ置きます。ダブルクリック (または最初の角をクリック・Enter) で閉じます。Esc でやめます"),
 ];
 
 /// The bar of tools over the canvas, as over the board; under it what is added and taken away, undo, the whole view and the grid.
@@ -850,16 +992,24 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
     }
     let picked = e.picked_pads();
     for (i, p) in e.pads.iter().enumerate() {
-        let Ok(shape) = p.pad_shape() else { continue };
-        let (w, h) = shape.size();
         let ctr = to(p.x, p.y);
+        let Ok(shape) = p.pad_shape() else {
+            // a polygon whose sides cross for now: only its line, in the colour of a mistake (the box below says what is wrong)
+            if let Some(s) = pad_outline(p) {
+                painter.add(egui::Shape::closed_line(s.flatten().iter().map(|q| to(q.x, q.y)).collect(), Stroke::new(2.0, crate::theme::error())));
+            }
+            continue;
+        };
+        let b = pad_box(p);
+        let (w, h) = (b.2 - b.0, b.3 - b.1);
         let size = Vec2::new(w as f32 * view.scale, h as f32 * view.scale);
         let col = if p.pin == "1" { Color32::from_rgb(240, 120, 60) } else { crate::theme::error() };
-        let rect = Rect::from_center_size(ctr, size);
+        let rect = Rect::from_two_pos(to(b.0, b.1), to(b.2, b.3));
         match shape {
             pcb_core::PadShape::Circle { .. } => {
                 painter.circle_filled(ctr, size.x / 2.0, col);
             }
+            pcb_core::PadShape::Poly(o) => crate::board_editor::fill_poly_pad(&painter, o, |q| to(p.x + q.x, p.y + q.y), col),
             _ => {
                 painter.rect_filled(rect, shape.corner_radius() as f32 * view.scale, col);
             }
@@ -870,7 +1020,11 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
         }
         if picked.contains(&i) {
             let w = if e.sel == Some(i) { 2.0 } else { 1.5 };
-            painter.rect_stroke(rect.expand(3.0), 2.0, Stroke::new(w, picked_col), egui::StrokeKind::Outside);
+            if let pcb_core::PadShape::Poly(o) = shape {
+                painter.add(egui::Shape::closed_line(o.points().iter().map(|q| to(p.x + q.x, p.y + q.y)).collect(), Stroke::new(w, picked_col)));
+            } else {
+                painter.rect_stroke(rect.expand(3.0), 2.0, Stroke::new(w, picked_col), egui::StrokeKind::Outside);
+            }
         }
         painter.text(ctr, Align2::CENTER_CENTER, &p.pin, crate::theme::canvas_font(&painter, (size.min_elem() * 0.55).clamp(10.0, 26.0)), Color32::WHITE);
     }
@@ -888,7 +1042,7 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
     for (i, s) in e.silk.iter().enumerate() {
         draw_silk(s, if e.silk_sel == Some(i) { Stroke::new(2.5, picked_col) } else { Stroke::new(1.5, silk_col) });
     }
-    // the corners of the picked silk piece (squares) and the middles of its arcs (circles), as a pour's are drawn
+    // the corners of the picked piece (squares) and the middles of its arcs (circles), as a pour's are drawn
     for h in e.handles() {
         if let Some(p) = e.handle_point(h) {
             let at = to(p.0, p.1);
@@ -945,14 +1099,12 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
                 let reach = 6.0 / view.scale as f64;
                 let handle = e.handle_at(px, py, reach);
                 if resp.double_clicked() {
-                    // a corner on the side of the picked silk shape
-                    if let Some(i) = e.silk_sel.filter(|_| handle.is_none())
-                        && e.silk_at(px, py, reach) == Some(i)
-                    {
+                    // a corner on the side of the picked shape
+                    if let Some(i) = e.piece().filter(|&i| handle.is_none() && e.on_side(i, px, py, reach)) {
                         e.insert_corner(i, px, py);
                     }
                 } else if let Some(h) = handle.filter(|_| resp.drag_started() || resp.clicked()) {
-                    // a corner or an arc's middle of the picked silk piece: pick it, and drag it alone
+                    // a corner or an arc's middle of the picked piece: pick it, and drag it alone
                     e.vsel = Some(h);
                     if resp.drag_started() {
                         e.checkpoint();
@@ -961,7 +1113,9 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
                     }
                 } else if resp.drag_started() || resp.clicked() {
                     e.vsel = None;
-                    if let Some(i) = e.pad_at(px, py) {
+                    // (a little outside a side of the picked polygon pad is still the pad: the double click that puts a corner there starts so)
+                    let side = e.piece().and_then(|p| if let Piece::Pad(i) = p { Some(i).filter(|_| e.on_side(p, px, py, reach)) } else { None });
+                    if let Some(i) = side.or_else(|| e.pad_at(px, py)) {
                         if shift_down {
                             if resp.clicked() || !picked.contains(&i) {
                                 e.toggle_pad(i);
@@ -1013,7 +1167,7 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
                     }
                 }
             }
-            PadTool::SilkPoly => {
+            PadTool::SilkPoly | PadTool::PadPoly => {
                 let (sx, sy) = (snap(x, e.snap), snap(y, e.snap));
                 if resp.double_clicked() {
                     // (the first click of the two put a corner already)
@@ -1069,13 +1223,13 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
         e.frozen = None;
         e.vdrag = false;
     }
-    // the right click on the picked silk shape: its side as an arc or straight, a corner here, the corner away
+    // the right click on the picked shape: its side as an arc or straight, a corner here, the corner away
     if resp.secondary_clicked() {
         e.menu_at = resp.interact_pointer_pos().map(from);
     }
     let menu_target = e.menu_at.and_then(|(x, y)| {
-        let i = e.silk_sel?;
-        let SilkShape::Shape { shape } = e.silk.get(i)? else { return None };
+        let i = e.piece()?;
+        let shape = e.outline(i)?;
         let reach = 8.0 / view.scale as f64;
         if let Some(h) = e.handle_at(x, y, reach).filter(|h| !h.2) {
             return Some((i, Err(h.1)));
@@ -1103,7 +1257,7 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
                 }
             }
             None => {
-                ui.label(i18n::tr("シルクの図形を選んでから、辺や角を右クリックします"));
+                ui.label(i18n::tr("シルクの図形か多角形のパッドを選んでから、辺や角を右クリックします"));
             }
         }
     });
@@ -1119,7 +1273,7 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
             (i.consume_key(egui::Modifiers::COMMAND, egui::Key::Z), i.consume_key(egui::Modifiers::NONE, egui::Key::Delete))
         });
         let (enter, esc) = ui.input_mut(|i| (i.consume_key(egui::Modifiers::NONE, egui::Key::Enter), i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)));
-        if enter && e.tool == PadTool::SilkPoly {
+        if enter && e.tool.by_corners() {
             e.close_poly();
         }
         if esc {
@@ -1215,7 +1369,7 @@ fn fields(ui: &mut egui::Ui, e: &mut PadEdit) {
             }
             SilkShape::Shape { shape } => {
                 ui.label(i18n::trf!("シルクの図形 (角 {} 個)", shape.verts.len()));
-                match e.vsel.filter(|h| Some(h.0) == e.silk_sel) {
+                match e.vsel.filter(|h| matches!(h.0, Piece::Silk(i) if Some(i) == e.silk_sel)) {
                     Some((_, v, mid)) => {
                         if let Some(vx) = shape.verts.get_mut(v) {
                             let p = if mid { vx.arc_mid.get_or_insert(vx.p) } else { &mut vx.p };
@@ -1235,6 +1389,15 @@ fn fields(ui: &mut egui::Ui, e: &mut PadEdit) {
     } else if let Some(i) = e.sel.filter(|&i| i < e.pads.len()) {
         if pad_fields(ui, &mut e.pads[i], &track) {
             touched.set(true);
+        }
+        if e.pads[i].shape == "poly" {
+            let corner = e.vsel.filter(|h| h.0 == Piece::Pad(i));
+            if poly_fields(ui, &mut e.pads[i], corner, &track) {
+                touched.set(true);
+                e.vsel = None;
+            }
+        } else if e.vsel.is_some_and(|h| h.0 == Piece::Pad(i)) {
+            e.vsel = None;
         }
     } else {
         ui.small(i18n::tr("パッド・穴・シルクを選ぶと、ここで位置と大きさを数字で直せます"));
@@ -1260,18 +1423,24 @@ fn pad_fields(ui: &mut egui::Ui, p: &mut PadSpec, track: &dyn Fn(egui::Response)
         let shown = SHAPES.iter().find(|s| s.0 == p.shape).map_or(p.shape.clone(), |s| i18n::tr(s.1).to_string());
         egui::ComboBox::from_id_salt("pad_shape").selected_text(shown).show_ui(ui, |ui| {
             for (key, label, tip) in SHAPES {
-                if ui.selectable_label(p.shape == *key, i18n::tr(label)).on_hover_text(i18n::tr(tip)).clicked() && p.shape != *key {
+                let why = (*key == "poly" && p.drill.is_some()).then_some("穴のあるパッドは多角形にできません (穴のまわりの銅の幅を点検できないため)。先に「めっきの穴」を外します");
+                if crate::widgets::unless(ui, why, egui::Button::selectable(p.shape == *key, i18n::tr(label))).on_hover_text(i18n::tr(tip)).clicked() && p.shape != *key {
                     touched.set(true);
-                    p.shape = key.to_string();
+                    set_pad_shape(p, key);
                 }
             }
         });
+        let poly = p.shape == "poly";
         ui.end_row();
         ui.label("X");
-        track(ui.add(egui::DragValue::new(&mut p.x).speed(0.01).max_decimals(3).suffix(" mm"))).on_hover_text(i18n::tr("パッドの中心の横の位置。部品の中心から右が +"));
+        track(ui.add(egui::DragValue::new(&mut p.x).speed(0.01).max_decimals(3).suffix(" mm"))).on_hover_text(i18n::tr(if poly { "パッドの位置 (配線がつながる点) の横の座標。形ごと動きます。部品の中心から右が +" } else { "パッドの中心の横の位置。部品の中心から右が +" }));
         ui.label("Y");
-        track(ui.add(egui::DragValue::new(&mut p.y).speed(0.01).max_decimals(3).suffix(" mm"))).on_hover_text(i18n::tr("パッドの中心の縦の位置。部品の中心から上が +"));
+        track(ui.add(egui::DragValue::new(&mut p.y).speed(0.01).max_decimals(3).suffix(" mm"))).on_hover_text(i18n::tr(if poly { "パッドの位置 (配線がつながる点) の縦の座標。形ごと動きます。部品の中心から上が +" } else { "パッドの中心の縦の位置。部品の中心から上が +" }));
         ui.end_row();
+        if poly {
+            // (the size, the corners and the hole are not its boxes: `poly_fields`)
+            return;
+        }
         let circle = p.shape == "circle";
         ui.label(i18n::tr(if circle { "直径" } else { "幅" }));
         track(ui.add(egui::DragValue::new(&mut p.w).speed(0.01).range(0.05..=50.0).max_decimals(3).suffix(" mm"))).on_hover_text(i18n::tr("パッドの横の大きさ (円は直径)"));
@@ -1303,9 +1472,63 @@ fn pad_fields(ui: &mut egui::Ui, p: &mut PadSpec, track: &dyn Fn(egui::Response)
             track(ui.add(egui::DragValue::new(d).speed(0.01).range(0.1..=10.0).max_decimals(2).prefix(i18n::tr("穴径 ")).suffix(" mm"))).on_hover_text(i18n::tr("穴の直径。足の太さより 0.2〜0.4 mm 大きくします"));
         }
         ui.end_row();
+        if p.drill.is_none() {
+            ui.label("");
+            if ui.button(i18n::tr("多角形にする")).on_hover_text(i18n::tr("いまの形の角から、角を自由に動かせるパッドにします。絵の上で、角をドラッグ・辺をダブルクリックで角を足す・右クリックで辺を円弧に。「形」で四角などに戻せます")).clicked() {
+                touched.set(true);
+                set_pad_shape(p, "poly");
+            }
+            ui.end_row();
+        }
     });
     // (the shape box is a click, not a response to track)
     touched.get()
+}
+
+/// The boxes of a polygon pad: its size and area, the picked corner's place, a quarter turn, and what is wrong with it. True when
+/// the pad was changed by a button.
+fn poly_fields(ui: &mut egui::Ui, p: &mut PadSpec, corner: Option<Handle>, track: &dyn Fn(egui::Response) -> egui::Response) -> bool {
+    let mut touched = false;
+    match p.pad_shape() {
+        Ok(s) => {
+            ui.label(i18n::trf!("角 {} 個、全体 {:.2} × {:.2} mm、銅の面積 {:.2} mm²", p.poly.len(), p.w, p.h, s.area()));
+        }
+        Err(e) => {
+            ui.label(egui::RichText::new(i18n::tr_dyn(&e)).color(crate::theme::error()));
+        }
+    }
+    ui.horizontal_wrapped(|ui| {
+        let at = corner.and_then(|(_, v, mid)| {
+            let vx = pad_outline(p)?.verts.get(v).copied()?;
+            Some((v, mid, if mid { vx.arc_mid? } else { vx.p }))
+        });
+        if let Some((v, mid, mut q)) = at {
+            ui.label(i18n::tr(if mid { "円弧の中ほど" } else { "角" }));
+            let was = q;
+            for (name, c, tip) in [("X", &mut q.x, "選んだ点の横の位置"), ("Y", &mut q.y, "選んだ点の縦の位置 (上が +)")] {
+                ui.label(name);
+                track(ui.add(egui::DragValue::new(c).speed(0.01).max_decimals(3).suffix(" mm"))).on_hover_text(i18n::tr(tip));
+            }
+            if q != was
+                && let Some(mut s) = pad_outline(p)
+            {
+                if mid {
+                    s.verts[v].arc_mid = Some(q);
+                } else {
+                    s.verts[v].p = q;
+                }
+                set_pad_outline(p, &s);
+            }
+        } else {
+            ui.small(i18n::tr("角 (四角の印) をドラッグで動かす・辺をダブルクリックで角を足す・右クリックで辺を円弧に"));
+        }
+        if ui.button(i18n::tr("90° 回す")).on_hover_text(i18n::tr("パッドの形を、その位置のまわりに左回りで 90° 回します")).clicked() {
+            p.poly = Shape { verts: p.poly.clone() }.rotated90(Point::default()).verts;
+            (p.w, p.h) = (p.h, p.w);
+            touched = true;
+        }
+    });
+    touched
 }
 
 #[cfg(test)]
@@ -1326,7 +1549,7 @@ mod tests {
         assert_eq!(snap(0.1234, 0.05), 0.1);
         assert_eq!(snap(0.1 + 0.05, 0.05), 0.15);
         assert_eq!(snap(-1.27 * 1.4, 0.635), -1.905);
-        let pad = |pin: &str| PadSpec { pin: pin.into(), x: 0.0, y: 0.0, shape: "rect".into(), w: 1.0, h: 1.0, r: 0.0, drill: None, slot: 0.0, slot_v: false };
+        let pad = |pin: &str| PadSpec { pin: pin.into(), x: 0.0, y: 0.0, shape: "rect".into(), w: 1.0, h: 1.0, r: 0.0, drill: None, slot: 0.0, slot_v: false, poly: vec![] };
         assert_eq!(next_pin(&[pad("1"), pad("7"), pad("SH")]), "8");
         assert_eq!(next_pin(&[pad("SH")]), "1");
     }
@@ -1458,13 +1681,13 @@ mod tests {
         e.set_handle(h, 3.0, 1.0);
         assert_eq!(e.handle_point(h), Some((3.0, 1.0)));
         // a corner on the bottom side, then taken away again
-        assert!(e.insert_corner(0, 0.0, -1.0));
+        assert!(e.insert_corner(Piece::Silk(0), 0.0, -1.0));
         assert_eq!(e.handles().len(), 5);
         e.remove();
         assert_eq!(e.handles().len(), 4, "only the corner went");
         assert_eq!(e.silk.len(), 1);
         // a side made an arc gets a middle point to drag
-        e.set_side_arc(0, 0, true);
+        e.set_side_arc(Piece::Silk(0), 0, true);
         assert!(e.handles().iter().any(|h| h.2));
         e.undo();
         assert!(!e.handles().iter().any(|h| h.2));
@@ -1580,5 +1803,85 @@ mod tests {
         let (_, moved) = shown(&f);
         assert!((near.cx - moved.cx - (30.0 / near.scale) as f64).abs() < 1e-3, "{near:?} {moved:?}");
         assert_eq!(f.pad_edit.as_ref().unwrap().pads, pads);
+    }
+
+    fn area(e: &PadEdit, i: usize) -> f64 {
+        e.pads[i].pad_shape().unwrap().area()
+    }
+
+    #[test]
+    fn a_pad_becomes_a_polygon_and_its_corners_are_edited() {
+        let mut f = chip_form();
+        f.start_pad_edit();
+        let e = f.pad_edit.as_mut().expect("started");
+        (e.pads[0].shape, e.pads[0].x, e.pads[0].y, e.pads[0].w, e.pads[0].h) = ("rect".into(), 1.0, 0.0, 2.0, 1.0);
+        e.sel = Some(0);
+        assert!(e.handles().is_empty(), "a rectangle has no corners to drag");
+        set_pad_shape(&mut e.pads[0], "poly");
+        assert_eq!((e.piece(), e.handles().len()), (Some(Piece::Pad(0)), 4));
+        assert_eq!((e.pads[0].x, e.pads[0].y, e.pads[0].w, e.pads[0].h), (1.0, 0.0, 2.0, 1.0));
+        // a corner dragged out: the position stays (it is still well in the copper), the box follows
+        let h = e.handle_at(2.0, 0.5, 0.05).expect("the top right corner");
+        e.set_handle(h, 3.0, 0.5);
+        assert_eq!((e.pads[0].x, e.pads[0].w), (1.0, 3.0));
+        assert!((area(e, 0) - 2.5).abs() < 1e-9);
+        // a corner put on the bottom side and pushed in over the position: the position moves to where there is copper
+        assert!(e.insert_corner(Piece::Pad(0), 1.0, -0.5));
+        e.set_handle(e.vsel.unwrap(), 1.0, 0.3);
+        let p = e.pads[0].clone();
+        assert!((p.x, p.y) != (1.0, 0.0) && p.pad_shape().is_ok(), "{p:?}");
+        assert_eq!(pad_box(&p), (0.0, -0.5, 3.0, 0.5), "the copper did not move");
+        // that corner away again (Delete), a side round, and back
+        e.remove();
+        assert!((area(e, 0) - 2.5).abs() < 1e-9 && e.pads.len() == 2);
+        e.set_side_arc(Piece::Pad(0), 0, true);
+        assert!(area(e, 0) > 2.6);
+        e.undo();
+        assert!((area(e, 0) - 2.5).abs() < 1e-9);
+        // sides that cross are kept while they are drawn, but the part says what is wrong
+        let n = e.outline(Piece::Pad(0)).unwrap().verts.len();
+        let far = (0..n).map(|v| (Piece::Pad(0), v, false)).find(|h| e.handle_point(*h) == Some((3.0, 0.5))).unwrap();
+        e.set_handle(far, 0.5, -2.0);
+        assert!(e.pads[0].pad_shape().unwrap_err().contains("交わ"));
+        assert!(e.package().build("X").unwrap_err().contains("ピン 1"));
+        e.set_handle(far, 2.0, 0.5);
+        // back to a rectangle: the box
+        set_pad_shape(&mut e.pads[0], "rect");
+        assert_eq!((e.pads[0].x, e.pads[0].y, e.pads[0].w, e.pads[0].h, e.pads[0].poly.len()), (1.0, 0.0, 2.0, 1.0, 0));
+        // a circle keeps its arcs; a pad with a hole stays what it is
+        set_pad_shape(&mut e.pads[1], "circle");
+        let d = e.pads[1].w;
+        set_pad_shape(&mut e.pads[1], "poly");
+        assert!((area(e, 1) - std::f64::consts::PI * d * d / 4.0).abs() < 0.02 * d * d && e.pads[1].poly.iter().all(|v| v.arc_mid.is_some()));
+        e.pads[0].drill = Some(0.3);
+        set_pad_shape(&mut e.pads[0], "poly");
+        assert_eq!(e.pads[0].shape, "rect");
+    }
+
+    #[test]
+    fn a_pad_drawn_corner_by_corner_is_saved_with_the_part() {
+        let mut f = chip_form();
+        f.start_pad_edit();
+        let e = f.pad_edit.as_mut().expect("started");
+        e.tool = PadTool::PadPoly;
+        e.poly = vec![(3.0, -1.0), (7.0, -1.0), (7.0, 0.0), (4.0, 0.0), (4.0, 3.0), (3.0, 3.0)];
+        e.close_poly();
+        assert_eq!((e.sel, e.pads[2].pin.as_str(), e.silk.len()), (Some(2), "3", 0));
+        assert!((area(e, 2) - 7.0).abs() < 1e-9);
+        assert!(e.pad_at(6.5, -0.5) == Some(2) && e.pad_at(3.5, 2.5) == Some(2) && e.pad_at(5.5, 1.5).is_none(), "an L");
+        // moved as one, a copy beside it
+        e.shift_picked(1.0, 0.0);
+        assert_eq!(pad_box(&e.pads[2]), (4.0, -1.0, 8.0, 3.0));
+        e.remove();
+        assert_eq!(e.pads.len(), 2, "the whole pad: no corner is picked");
+        e.undo();
+        // through the part's file and back into the form
+        f.pins_text = "1 A\n2 K\n3 T".into();
+        let def = f.to_def().expect("a part");
+        let back: part_lib::PartDef = serde_json::from_str(&serde_json::to_string(&def).unwrap()).unwrap();
+        let fp = back.footprint().unwrap();
+        assert!(matches!(fp.pads[2].shape, pcb_core::PadShape::Poly(o) if (o.area() - 7.0).abs() < 1e-9));
+        let e = PadEdit::from_package(&back.package, "X").unwrap();
+        assert_eq!(e.pads[2].poly.len(), 6);
     }
 }

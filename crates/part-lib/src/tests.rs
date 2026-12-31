@@ -652,7 +652,7 @@ fn write_chip_examples() {
         // keep the footprint's pad shape and hole (a leaded part must stay through-hole)
         let shape = |p: &pcb_core::footprints::FpPad| {
             let (kind, w, h, r) = pcb_core::package::shape_words(p.shape);
-            PadSpec { pin: p.pin.clone(), x: p.pos.x, y: p.pos.y, shape: kind.into(), w, h, r, drill: p.drill, slot: p.slot, slot_v: p.slot_v }
+            PadSpec { pin: p.pin.clone(), x: p.pos.x, y: p.pos.y, shape: kind.into(), w, h, r, drill: p.drill, slot: p.slot, slot_v: p.slot_v, poly: vec![] }
         };
         let def = PartDef {
             silk: vec![],

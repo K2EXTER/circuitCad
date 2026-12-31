@@ -22,8 +22,8 @@ KiCad のシンボルライブラリ (.kicad_sym) ではありません	This is 
 KiCad の旧形式のシンボルライブラリ (.lib) ではありません	This is not an old-format KiCad symbol library (.lib)
 KiCad のフットプリント (.kicad_mod) ではありません	This is not a KiCad footprint (.kicad_mod)
 パッドが 1 つもありません。ファイルを確かめてください	There are no pads. Check the file
-台形・自由形状のパッドは四角に置き換えました。ランドの形をデータシートで確かめてください	Trapezoid and free-form pads were replaced with rectangles. Check the land shape in the datasheet
-斜めに回したパッドの角度は無視しました	The angles of pads turned at a slant were ignored
+穴のある台形・自由形状のパッドは四角に置き換えました。ランドの形をデータシートで確かめてください	Trapezoid and free-form pads with a hole were replaced with rectangles. Check the land shape in the datasheet
+穴のあるパッドの斜めの角度は無視しました	The slanted angles of pads with a hole were ignored
 {} ユニットの部品を 1 つの記号にまとめています。	A part with {} units is merged into one symbol.
 シンボルのピン {} ({}) に対応するパッドが、フットプリント {} にありません。組み合わせが違う可能性があります	The footprint {@3} has no pad for the symbol's pin {@1} ({@2}). They may not belong together
 フットプリントは仮のもの (2.54mm の 1 列) です。基板に使う前に、本物のフットプリントに替えてください。	The footprint is a placeholder (one row at 2.54mm). Replace it with the real footprint before using it on a board.

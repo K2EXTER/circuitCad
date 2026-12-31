@@ -80,6 +80,7 @@ fn polygon(p: &Prim) -> Path {
                 let (ax, ay) = if w >= h { (half, 0.0) } else { (0.0, half) };
                 stadium(Point::new(at.x - ax, at.y - ay), Point::new(at.x + ax, at.y + ay), d)
             }
+            Aperture::Poly(p) => p.at(*at).iter().map(|q| [q.x, q.y]).collect(),
         },
         Prim::Line { a, b, width, .. } => stadium(*a, *b, *width),
         Prim::Region { pts, .. } => pts.iter().map(|p| [p.x, p.y]).collect(),

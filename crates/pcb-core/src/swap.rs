@@ -48,8 +48,7 @@ pub struct SwapReport {
 }
 
 pub(crate) fn pad_has_copper(board: &Board, p: &Pad) -> bool {
-    let (w, h) = p.shape.size();
-    let on = |q: Point| (q.x - p.pos.x).abs() <= w / 2.0 + 1e-6 && (q.y - p.pos.y).abs() <= h / 2.0 + 1e-6;
+    let on = |q: Point| p.covers(q, 1e-6);
     board.tracks.iter().any(|t| (p.drill.is_some() || t.side == p.side) && (on(t.a) || on(t.b))) || board.vias.iter().any(|v| on(v.pos))
 }
 

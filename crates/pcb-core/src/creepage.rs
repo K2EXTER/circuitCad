@@ -233,10 +233,7 @@ fn boxes_apart(lo1: Point, hi1: Point, lo2: Point, hi2: Point, margin: f64) -> b
 }
 
 fn geo_box(g: &Geo) -> (Point, Point) {
-    match *g {
-        Geo::Cap { a, b, r } => (Point::new(a.x.min(b.x) - r, a.y.min(b.y) - r), Point::new(a.x.max(b.x) + r, a.y.max(b.y) + r)),
-        Geo::Rect { c, hw, hh, r } => (Point::new(c.x - hw - r, c.y - hh - r), Point::new(c.x + hw + r, c.y + hh + r)),
-    }
+    g.bounds()
 }
 
 /// The surface path from `p` to `q` round the widest hole or slot (at least `groove` wide) across the straight line: over the end of

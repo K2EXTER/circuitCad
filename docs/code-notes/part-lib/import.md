@@ -51,6 +51,14 @@ gspice` にあるときだけ実行され、無ければ何もせず通る)。�
 - データシートとの比べの表(`model_checks.rs`、`model_checks.json` を埋め込む): 部品の名前ごとに、測ったモデルの文の指紋(FNV-1a。行の前後の空白と空行は無視)・出典・行(項目・データシート・比べた相手 `target`・条件・モデル・差・`tested`)。書くのは cli のテスト `opamp_models.rs` `regulator_models.rs` の `write_*`(`tests/common/checks.rs`)。`for_model(name, text)` は指紋が合うときだけ返す。`bundled_origin(name, text)` は、出どころの欄が無い写し(回路図・ユーザーのライブラリ)に、同じモデルの同梱の部品の `sim.origin` を返す。出どころの記録が無い同梱の部品は `UNRECORDED` に並べる(テスト `every_bundled_model_says_where_it_comes_from_or_is_listed_as_unrecorded`)。モデルの出どころ `sim.origin` は sch-core の `ModelOrigin`(`OriginKind`)。部品作成フォームは、モデルの文が記録したときと同じ間だけ `origin` を残す(`PartForm::sim_origin`)。
 - 同梱部品の入れ替え(`lib.rs` の `install_examples`): `.bundled` に記録した部品は二度と上書きしない。例外は1回きりの段で、鍵を `.bundled` に残す(`+model`・`+limits`・`+ratings`・`+shops` など)。モデルを作り直した部品は `+model-<同梱のモデルの指紋>`(`rebuilt_key`。作り直すたびに1回ずつ。2026-11 の版は `+model2026-11` で記録していた): ユーザーのファイルのモデルの文が `legacy_models.json`(6 部品の前の版のモデルと説明文。git の履歴から集めた)のどれかと同じときだけ、`sim` を新しい版に替え、説明文は前の版と同じときだけ替え、データシートのリンクは空のときだけ入れる(`with_rebuilt_model`)。ほかの欄はユーザーのまま。テスト `op_amps_with_an_earlier_bundled_model_get_the_data_sheet_model`。モデルを作り直したら、コミットの前に `python tools/collect_legacy_models.py` を回す(HEAD とモデルが違う同梱の部品について、git の履歴の前の版のモデルと説明文をこのファイルに足す。`--since REV`・部品名の指定・`--check` もある)。名前の付け替えは追わない(git の付け替えの検出が、似た部品から写した新しい部品を同じファイルとみなすため。同梱の部品のファイルは一度も名前を変えていない)。
 
+## KiCad の自由な形のパッド (2027-01-01)
+
+- `kicad_pad.rs`: 穴のない `custom`・`trapezoid`・`chamfer` のある `roundrect`・90° 刻みでない角度の `rect`/`roundrect`/`oval` を、多角形のパッド (`polypad`) に。前は四角に置き換えるか、角度や角の落としを捨てていた。
+- `custom` は、つなぎの形 (`anchor`) と `primitives`(`gr_poly`・`gr_line`・`gr_arc`・`gr_circle`・`gr_rect`、線は太さごと)を `polypad::joined` で 1 つに合わせる。離れた塊は同じ番号のパッドを塊の数だけ。中の抜きは埋めて、`warnings` に書く。座標はファイルでは下が +、ここでは上が +。
+- `trapezoid` の `rect_delta` の 2 つの数字は x・y の順で、KiCad の `PAD_SHAPE::TRAPEZOID` の角の式のとおり。
+- 穴のあるパッドは前のとおり四角にして注意を書く。
+- 試験: `kicad_pad.rs` の中 (L 字と回転・太い線と円・離れた塊・輪・台形・角の落とし・45°)。
+
 ## KiCad のフットプリントだけから部品 (2026-12-16)
 
 - `kicad.rs` の `symbol_from_footprint(fp) -> (KicadSymbol, KicadFootprint)`: 記号の無い `.kicad_mod` から、パッドの番号ごとに 1 本のピン (名前も番号、自然な順で A9 の次に A10) の記号を作る。接頭字は名前から (USB・Conn・Header… は J、SW・Switch は SW、ほかは U)。先に `footprint_alone` が、同じ位置に重なったパッドを 1 つにする: 同じ番号なら 1 つ、違う番号 (KiCad の USB-C の A1 と B12) は最初に出てきた番号にまとめ (重なりが鎖になっても最初の番号へ)、ピンの名前は「A1/B12」。まとめた番号と「ピンに名前を付けて」は部品の説明 (`warnings`) に入る。

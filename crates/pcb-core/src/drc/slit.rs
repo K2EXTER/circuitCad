@@ -2,13 +2,7 @@ use super::*;
 
 /// The segments that make up the outline of a shape (its centre line for a capsule) and the radius it is swept by.
 fn segments(g: &Geo) -> (Vec<(Point, Point)>, f64) {
-    match *g {
-        Geo::Cap { a, b, r } => (vec![(a, b)], r),
-        Geo::Rect { c, hw, hh, r } => {
-            let (p0, p1, p2, p3) = (Point::new(c.x - hw, c.y - hh), Point::new(c.x + hw, c.y - hh), Point::new(c.x + hw, c.y + hh), Point::new(c.x - hw, c.y + hh));
-            (vec![(p0, p1), (p1, p2), (p2, p3), (p3, p0)], r)
-        }
-    }
+    (g.edges(), g.radius())
 }
 
 fn closest_on_segment(p: Point, a: Point, b: Point) -> Point {

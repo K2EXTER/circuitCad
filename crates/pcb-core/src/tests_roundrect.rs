@@ -100,7 +100,7 @@ fn built_in_and_explicit_smd_pads_are_rounded() {
     let hdr = footprints::get("PinHeader_1x3").unwrap();
     assert_eq!(hdr.pads[0].shape, PadShape::tht_round(1.7, 1.7));
     assert!((hdr.pads[0].shape.corner_radius() - THT_CORNER_RADIUS).abs() < 1e-12);
-    let pad = |shape: &str, r: f64| PadSpec { pin: "1".into(), x: 0.0, y: 0.0, shape: shape.into(), w: 1.0, h: 0.6, r, drill: None, slot: 0.0, slot_v: false };
+    let pad = |shape: &str, r: f64| PadSpec { pin: "1".into(), x: 0.0, y: 0.0, shape: shape.into(), w: 1.0, h: 0.6, r, drill: None, slot: 0.0, slot_v: false, poly: vec![] };
     let build = |p: PadSpec| PackageSpec::Explicit { pads: vec![p], holes: vec![] }.build("x").unwrap().pads[0].shape;
     // an explicit surface-mount "rect" is rounded like the built-in ones (no button to press on the board)
     assert_eq!(build(pad("rect", 0.0)), PadShape::default_round(1.0, 0.6));

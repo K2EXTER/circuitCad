@@ -10,7 +10,7 @@ use pcb_core::package::{PackageSpec, PadSpec};
 
 fn pad(pin: impl ToString, x: f64, y: f64, w: f64, h: f64) -> PadSpec {
     let round = |v: f64| (v * 1000.0).round() / 1000.0;
-    PadSpec { pin: pin.to_string(), x: round(x), y: round(y), shape: "rect".into(), w, h, r: 0.0, drill: None, slot: 0.0, slot_v: false }
+    PadSpec { pin: pin.to_string(), x: round(x), y: round(y), shape: "rect".into(), w, h, r: 0.0, drill: None, slot: 0.0, slot_v: false, poly: vec![] }
 }
 
 /// The pads of a land pattern with a tab or with unlike sides, numbered as the built-in outlines are; None for another. The leads of

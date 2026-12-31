@@ -30,8 +30,8 @@ impl BoardEditor {
         let mut h = pcb_core::zonefill::FastHasher::default();
         for p in &self.board.pads {
             (&p.refdes, p.pos.x.to_bits(), p.pos.y.to_bits()).hash(&mut h);
-            let (w, hh) = p.shape.size();
-            (w.to_bits(), hh.to_bits()).hash(&mut h);
+            let (lo, hi) = p.shape.bounds();
+            [lo.x, lo.y, hi.x, hi.y].map(f64::to_bits).hash(&mut h);
         }
         for s in self.board.silk.iter().filter(|s| !s.refdes.is_empty()) {
             (&s.refdes, s.a.x.to_bits(), s.a.y.to_bits(), s.b.x.to_bits(), s.b.y.to_bits()).hash(&mut h);
@@ -49,8 +49,9 @@ impl BoardEditor {
             e.1 = Point::new(e.1.x.max(p.x + mx), e.1.y.max(p.y + my));
         };
         for p in &self.board.pads {
-            let (w, hh) = p.shape.size();
-            grow(&p.refdes, p.pos, w / 2.0, hh / 2.0);
+            let (lo, hi) = p.shape.bounds();
+            grow(&p.refdes, Point::new(p.pos.x + lo.x, p.pos.y + lo.y), 0.0, 0.0);
+            grow(&p.refdes, Point::new(p.pos.x + hi.x, p.pos.y + hi.y), 0.0, 0.0);
         }
         for s in self.board.silk.iter().filter(|s| !s.refdes.is_empty()) {
             grow(&s.refdes, s.a, 0.0, 0.0);

@@ -50,8 +50,7 @@ fn away(m: &Track, o: &Track) -> (f64, f64) {
 /// Is a track end held in place by a pad or a via?
 pub(crate) fn pinned(board: &Board, p: Point, side: Side) -> bool {
     board.pads.iter().any(|q| {
-        let (w, h) = q.shape.size();
-        (q.drill.is_some() || q.side == side) && (p.x - q.pos.x).abs() <= w / 2.0 + 1e-6 && (p.y - q.pos.y).abs() <= h / 2.0 + 1e-6
+        (q.drill.is_some() || q.side == side) && q.covers(p, 1e-6)
     }) || board.vias.iter().any(|v| v.pos.dist(p) <= v.diameter / 2.0 + 1e-6)
 }
 

@@ -584,6 +584,7 @@ impl BenchTab {
                 PadShape::Circle { .. } => {
                     painter.circle_filled(p, size.x / 2.0, col);
                 }
+                PadShape::Poly(o) => crate::board_editor::fill_poly_pad(&painter, o, |q| to(Point::new(pad.pos.x + q.x, pad.pos.y + q.y)), col),
                 _ => {
                     painter.rect_filled(Rect::from_center_size(p, size), 1.0, col);
                 }

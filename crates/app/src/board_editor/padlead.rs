@@ -13,16 +13,14 @@ impl BoardEditor {
     /// The pad whose copper holds point `p` on the working layer.
     pub(super) fn pad_holding(&self, p: Point) -> Option<&Pad> {
         self.board.pads.iter().find(|q| {
-            let (w, h) = q.shape.size();
-            (q.drill.is_some() || q.side == self.side) && (p.x - q.pos.x).abs() <= w / 2.0 + 1e-6 && (p.y - q.pos.y).abs() <= h / 2.0 + 1e-6
+            (q.drill.is_some() || q.side == self.side) && q.covers(p, 1e-6)
         })
     }
 
     /// The number of the pad whose copper holds point `p` on the working layer.
     pub(super) fn pad_index_holding(&self, p: Point) -> Option<usize> {
         self.board.pads.iter().position(|q| {
-            let (w, h) = q.shape.size();
-            (q.drill.is_some() || q.side == self.side) && (p.x - q.pos.x).abs() <= w / 2.0 + 1e-6 && (p.y - q.pos.y).abs() <= h / 2.0 + 1e-6
+            (q.drill.is_some() || q.side == self.side) && q.covers(p, 1e-6)
         })
     }
 
@@ -80,7 +78,7 @@ impl BoardEditor {
         let leads = self.pad_lead && self.route_mode != RouteMode::Free;
         let mut out = vec![];
         for (n, q) in self.board.pads.iter().enumerate().filter(|(_, q)| q.drill.is_some() || q.side == self.side) {
-            if matches!(q.shape, PadShape::Circle { .. }) {
+            if !q.shape.has_sides() {
                 continue;
             }
             let (w, h) = q.shape.size();
@@ -113,7 +111,7 @@ impl BoardEditor {
         }
         let n = self.pad_index_holding(at)?;
         let q = &self.board.pads[n];
-        if matches!(q.shape, PadShape::Circle { .. }) {
+        if !q.shape.has_sides() {
             return None;
         }
         let (w, h) = q.shape.size();

@@ -39,6 +39,9 @@ fn pair(board: &Board, i: usize, j: usize, neck_width: f64) -> Result<(bool, f64
     if i == j {
         return Err("同じパッドが2回選ばれています。もう1つ、別のパッドを選んでください".into());
     }
+    if [i, j].iter().any(|k| matches!(board.pads[*k].shape, crate::model::PadShape::Poly(_))) {
+        return Err("多角形のパッドからは、太い幹の配線を出せません (まっすぐな辺がないため)。ベタか、ふつうの配線でつないでください".into());
+    }
     let (a, b) = (&board.pads[i], &board.pads[j]);
     if a.net.is_empty() || a.net != b.net {
         return Err(format!(

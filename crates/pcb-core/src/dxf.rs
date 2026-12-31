@@ -117,8 +117,7 @@ pub fn mechanical(board: &Board) -> String {
     for part in &board.parts {
         let mut bb: Option<(Point, Point)> = None;
         for p in board.pads.iter().filter(|p| p.refdes == part.refdes) {
-            let (w, h) = p.shape.size();
-            let (lo, hi) = (Point::new(p.pos.x - w / 2.0, p.pos.y - h / 2.0), Point::new(p.pos.x + w / 2.0, p.pos.y + h / 2.0));
+            let (lo, hi) = p.bounds();
             bb = Some(match bb {
                 None => (lo, hi),
                 Some((a, b)) => (Point::new(a.x.min(lo.x), a.y.min(lo.y)), Point::new(b.x.max(hi.x), b.y.max(hi.y))),

@@ -70,6 +70,7 @@ pub mod picture;
 pub mod quality;
 pub mod pinlabels;
 pub mod package;
+pub mod polypad;
 pub mod parts;
 pub mod ratsnest;
 pub(crate) mod replicas;
@@ -98,6 +99,8 @@ pub mod zonefill;
 mod tests_autoroute;
 #[cfg(test)]
 mod tests_roundrect;
+#[cfg(test)]
+mod tests_polypad;
 #[cfg(test)]
 mod tests_layers;
 #[cfg(test)]

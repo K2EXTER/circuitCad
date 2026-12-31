@@ -61,9 +61,7 @@ fn rip_up_part(board: &mut Board, refdes: &str) {
             continue;
         }
         if pours.contains(&p.net) {
-            let (w, h) = p.shape.size();
-            let (rx, ry) = (w / 2.0 + 0.06, h / 2.0 + 0.06);
-            let on_pad = |q: Point| (q.x - p.pos.x).abs() <= rx && (q.y - p.pos.y).abs() <= ry;
+            let on_pad = |q: Point| p.covers(q, 0.06);
             let mut gone_ends: Vec<Point> = vec![];
             board.tracks.retain(|t| {
                 if t.side == p.side && (on_pad(t.a) || on_pad(t.b)) {

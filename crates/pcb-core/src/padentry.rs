@@ -74,11 +74,9 @@ fn unit(from: Point, to: Point) -> (f64, f64, f64) {
 }
 
 fn pad_holds(q: &Pad, p: Point, side: Side) -> bool {
-    let (w, h) = q.shape.size();
-    !matches!(q.shape, PadShape::Circle { .. })
+    q.shape.has_sides()
         && (q.drill.is_some() || q.side == side)
-        && (p.x - q.pos.x).abs() <= w / 2.0 + 1e-6
-        && (p.y - q.pos.y).abs() <= h / 2.0 + 1e-6
+        && q.covers(p, 1e-6)
 }
 
 /// The unit direction out of the pad's edge for a track leaving `anchor` towards `far`.
@@ -452,7 +450,7 @@ pub fn align_entries(board: &mut Board, opts: &EntryOptions, only: Option<&[usiz
     let mut only: Option<Vec<usize>> = only.map(<[usize]>::to_vec);
     for pi in 0..board.pads.len() {
         let pad = board.pads[pi].clone();
-        if matches!(pad.shape, PadShape::Circle { .. }) {
+        if !pad.shape.has_sides() {
             continue;
         }
         // the track ends on this pad

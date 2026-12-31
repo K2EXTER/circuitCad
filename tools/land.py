@@ -52,7 +52,11 @@ def draw_part(j):
     d = ImageDraw.Draw(im)
     for p in pads:
         box = [(p["x"] - p["w"] / 2 - x0) * k, (y1 - p["y"] - p["h"] / 2) * k, (p["x"] + p["w"] / 2 - x0) * k, (y1 - p["y"] + p["h"] / 2) * k]
-        d.rectangle(box, fill="#f3c7a0", outline="#a04000", width=2)
+        if p.get("poly"):
+            # a polygon pad: its corners from the pad's position
+            d.polygon([((p["x"] + x - x0) * k, (y1 - p["y"] - y) * k) for x, y in p["poly"]], fill="#f3c7a0", outline="#a04000", width=2)
+        else:
+            d.rectangle(box, fill="#f3c7a0", outline="#a04000", width=2)
         if p.get("drill"):
             c, r = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), p["drill"] * k / 2
             d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill="white", outline="black")

@@ -22,7 +22,6 @@ impl BoardEditor {
     pub(super) fn draw_pad_dims(&self, painter: &egui::Painter, rect: Rect) {
         let Some((j, _)) = self.hover_pad else { return };
         let Some(pd) = self.board.pads.get(j) else { return };
-        let (w, h) = pd.shape.size();
         // the ways (on the screen) the tracks on this pad leave it: the lines of the dimensions keep off them
         let leaving: Vec<Vec2> = self
             .board
@@ -30,7 +29,7 @@ impl BoardEditor {
             .iter()
             .filter(|t| self.side_visible(t.side) && (pd.drill.is_some() || t.side == pd.side))
             .filter_map(|t| {
-                let on = |p: Point| (p.x - pd.pos.x).abs() <= w / 2.0 && (p.y - pd.pos.y).abs() <= h / 2.0;
+                let on = |p: Point| pd.covers(p, 0.0);
                 let other = if on(t.a) { t.b } else if on(t.b) { t.a } else { return None };
                 let v = Vec2::new((other.x - pd.pos.x) as f32, -(other.y - pd.pos.y) as f32);
                 (v.length() > 1e-6).then(|| v.normalized())
@@ -43,7 +42,10 @@ impl BoardEditor {
 /// The dimensions of a pad of `shape` (and its hole) drawn round its centre `c` on the screen, `z` px to the mm. `leaving`: the ways
 /// out of the pad (unit vectors on the screen) the leaders keep off (the tracks on it, the pads beside it).
 pub(crate) fn draw(painter: &egui::Painter, c: Pos2, z: f32, shape: &PadShape, drill: Option<f64>, leaving: &[Vec2]) {
-    let (w, h) = shape.size();
+    // (a polygon's position is not always the middle of its box, which is what is measured)
+    let (lo, hi) = shape.bounds();
+    let c = c + Vec2::new((lo.x + hi.x) as f32, -(lo.y + hi.y) as f32) * z / 2.0;
+    let (w, h) = (hi.x - lo.x, hi.y - lo.y);
     let (sw, sh) = (w as f32 * z, h as f32 * z);
     let stroke = Stroke::new(1.2, COL);
     // how clear a way out is of the tracks (the cosine of the nearest one's angle, less is clearer)

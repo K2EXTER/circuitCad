@@ -239,8 +239,7 @@ impl FillIndex {
 }
 
 fn pad_contains(p: &Pad, q: Point, slack: f64) -> bool {
-    let (w, h) = p.shape.size();
-    (q.x - p.pos.x).abs() <= w / 2.0 + slack && (q.y - p.pos.y).abs() <= h / 2.0 + slack
+    p.covers(q, slack)
 }
 
 fn in_polygon(poly: &[Point], q: Point) -> bool {

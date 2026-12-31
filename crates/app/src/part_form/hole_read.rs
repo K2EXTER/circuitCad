@@ -43,7 +43,7 @@ pub fn pads_from_holes(l: &HoleLayout) -> Vec<PadSpec> {
             let room = l.holes.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, o)| (h.x - o.x).hypot(h.y - o.y) - o.d / 2.0 - h.d / 2.0).fold(f64::MAX, f64::min);
             let ring = ((room - 0.4) / 2.0).clamp(0.15, 0.3);
             let w = ((h.d + 2.0 * ring) * 100.0).round() / 100.0;
-            PadSpec { pin: pins[i].clone(), x: h.x, y: h.y, shape: if pins[i] == "1" { "rect" } else { "circle" }.into(), w, h: 0.0, r: 0.0, drill: Some(h.d), slot: 0.0, slot_v: false }
+            PadSpec { pin: pins[i].clone(), x: h.x, y: h.y, shape: if pins[i] == "1" { "rect" } else { "circle" }.into(), w, h: 0.0, r: 0.0, drill: Some(h.d), slot: 0.0, slot_v: false, poly: vec![] }
         })
         .collect()
 }

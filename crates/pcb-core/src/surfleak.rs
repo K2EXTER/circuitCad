@@ -163,15 +163,8 @@ pub(crate) struct Shape {
     pub pad: Option<usize>,
 }
 
-fn bounds(g: &Geo) -> (Point, Point) {
-    match *g {
-        Geo::Cap { a, b, r } => (Point::new(a.x.min(b.x) - r, a.y.min(b.y) - r), Point::new(a.x.max(b.x) + r, a.y.max(b.y) + r)),
-        Geo::Rect { c, hw, hh, r } => (Point::new(c.x - hw - r, c.y - hh - r), Point::new(c.x + hw + r, c.y + hh + r)),
-    }
-}
-
 fn shape(geo: Geo, net: usize, pad: Option<usize>) -> Shape {
-    let (lo, hi) = bounds(&geo);
+    let (lo, hi) = geo.bounds();
     Shape { geo, net, lo, hi, pad }
 }
 /// The copper of the two outer faces by net, with the pours and the holes: what the surface between copper sees.
@@ -392,7 +385,7 @@ fn nearest(shapes: &[Vec<Shape>; 2], fills: &[Vec<(usize, crate::zonefill::FillS
 fn centre(g: &Geo) -> Point {
     match *g {
         Geo::Cap { a, b, .. } => Point::new((a.x + b.x) / 2.0, (a.y + b.y) / 2.0),
-        Geo::Rect { c, .. } => c,
+        Geo::Rect { c, .. } | Geo::Poly { c, .. } => c,
     }
 }
 
@@ -511,7 +504,7 @@ impl Grid {
             }
         }
         for g in holes {
-            let (lo, hi) = bounds(g);
+            let (lo, hi) = g.bounds();
             let (i0, i1, j0, j1) = span(lo, hi);
             for j in j0..j1 {
                 for i in i0..i1 {

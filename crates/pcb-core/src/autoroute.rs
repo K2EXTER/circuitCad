@@ -10,7 +10,7 @@
 //! routed by negotiation instead (`negotiate`). What cannot be placed is reported and stays as airwires for the user to
 //! finish by hand (or after moving parts).
 
-use crate::drc::{connectivity, point_rect, point_seg, shape_geo, violations_of_added, Geo};
+use crate::drc::{connectivity, shape_geo, violations_of_added, Geo};
 use crate::geom::inside_polygon;
 use crate::model::*;
 use crate::ratsnest::Airwire;
@@ -450,17 +450,12 @@ impl Grid {
 
 /// Distance from a point to the edge of a shape (0 inside).
 fn geo_dist(p: Point, g: &Geo) -> f64 {
-    match *g {
-        Geo::Cap { a, b, r } => (point_seg(p, a, b) - r).max(0.0),
-        Geo::Rect { c, hw, hh, r } => (point_rect(p, c, hw, hh) - r).max(0.0),
-    }
+    g.dist_to(p)
 }
 
 fn geo_bbox(g: &Geo) -> (f64, f64, f64, f64) {
-    match *g {
-        Geo::Cap { a, b, r } => (a.x.min(b.x) - r, a.y.min(b.y) - r, a.x.max(b.x) + r, a.y.max(b.y) + r),
-        Geo::Rect { c, hw, hh, r } => (c.x - hw - r, c.y - hh - r, c.x + hw + r, c.y + hh + r),
-    }
+    let (lo, hi) = g.bounds();
+    (lo.x, lo.y, hi.x, hi.y)
 }
 
 impl Grid {
@@ -745,7 +740,7 @@ struct EndCell {
 /// straight to the cell (`slide_width`: the track width; `None`: no sliding).
 fn end_cells(grid: &Grid, pad: &Pad, net: i32, lead: Option<f64>, slide_width: Option<f64>) -> Vec<EndCell> {
     if let Some(len) = lead
-        && !matches!(pad.shape, PadShape::Circle { .. })
+        && pad.shape.has_sides()
     {
         let (w, h) = pad.shape.size();
         let mut out = vec![];
@@ -805,6 +800,12 @@ fn end_cells(grid: &Grid, pad: &Pad, net: i32, lead: Option<f64>, slide_width: O
 /// 45° pair of pieces from the pad's centre. A cell inside the pad needs none. Returns where the first piece starts and
 /// the points it then goes through.
 fn tidy_entry(pad: &Pad, cell: Point) -> (Point, Vec<Point>) {
+    // a polygon: from the copper nearest to the cell (the way to its position may lead over a notch, and over what is in it)
+    if let PadShape::Poly(p) = pad.shape {
+        let q = p.nearest(Point::new(cell.x - pad.pos.x, cell.y - pad.pos.y), 0.15);
+        let foot = Point::new(pad.pos.x + q.x, pad.pos.y + q.y);
+        return (foot, if foot == cell { vec![] } else { vec![cell] });
+    }
     if on_pad(pad, cell) {
         return (cell, vec![]);
     }
@@ -825,10 +826,9 @@ fn tidy_entry(pad: &Pad, cell: Point) -> (Point, Vec<Point>) {
 
 /// Is `p` within the copper of `pad`?
 fn on_pad(pad: &Pad, p: Point) -> bool {
-    let (w, h) = pad.shape.size();
     match pad.shape {
         PadShape::Circle { d } => p.dist(pad.pos) <= d / 2.0,
-        _ => (p.x - pad.pos.x).abs() <= w / 2.0 && (p.y - pad.pos.y).abs() <= h / 2.0,
+        _ => pad.covers(p, 0.0),
     }
 }
 
@@ -1074,7 +1074,7 @@ fn find_route(board: &Board, w: &Airwire, opt: &RouteOptions, slide: bool, tidy:
         // no lead (no room for one): still only horizontal, vertical and 45° pieces when leads were asked for
         // (a first cell inside the pad's copper: the track starts there, with no bend out of the pad's centre)
         None => {
-            let (mut prev, pts) = if tidy { tidy_entry(pad_a, cells[0].1) } else { (pad_a.pos, vec![cells[0].1]) };
+            let (mut prev, pts) = if tidy || matches!(pad_a.shape, PadShape::Poly(_)) { tidy_entry(pad_a, cells[0].1) } else { (pad_a.pos, vec![cells[0].1]) };
             for p in pts {
                 emit(cells[0].0, prev, p);
                 prev = p;
@@ -1112,7 +1112,7 @@ fn find_route(board: &Board, w: &Airwire, opt: &RouteOptions, slide: bool, tidy:
             emit(last.0, q, foot);
         }
         None => {
-            let (mut prev, pts) = if tidy { tidy_entry(pad_b, last.1) } else { (pad_b.pos, vec![last.1]) };
+            let (mut prev, pts) = if tidy || matches!(pad_b.shape, PadShape::Poly(_)) { tidy_entry(pad_b, last.1) } else { (pad_b.pos, vec![last.1]) };
             for p in pts {
                 emit(last.0, prev, p);
                 prev = p;

@@ -557,7 +557,7 @@ mod tests {
         let (kept, gone) = merge_same_names(&rows);
         assert_eq!(kept.iter().map(|r| r.number.as_str()).collect::<Vec<_>>(), ["A1", "A6", "A9", "A8", "B8", "X", "Y"]);
         assert_eq!(gone, [("B6".to_string(), "A6".to_string()), ("B12".into(), "A1".into()), ("B1".into(), "A1".into())]);
-        let pad = |pin: &str, x: f64| pcb_core::package::PadSpec { pin: pin.into(), x, y: 0.0, shape: "rect".into(), w: 0.3, h: 1.0, r: 0.0, drill: None, slot: 0.0, slot_v: false };
+        let pad = |pin: &str, x: f64| pcb_core::package::PadSpec { pin: pin.into(), x, y: 0.0, shape: "rect".into(), w: 0.3, h: 1.0, r: 0.0, drill: None, slot: 0.0, slot_v: false, poly: vec![] };
         let mut pads = vec![pad("A1", -3.25), pad("B12", -3.25), pad("A6", -0.25), pad("B6", 0.25), pad("B1", 3.25), pad("A1", 3.25)];
         renumber_pads(&mut pads, &gone);
         assert_eq!(pads.iter().map(|p| (p.pin.as_str(), p.x)).collect::<Vec<_>>(), [("A1", -3.25), ("A6", -0.25), ("A6", 0.25), ("A1", 3.25)]);

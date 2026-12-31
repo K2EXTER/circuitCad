@@ -14,8 +14,7 @@ impl BoardEditor {
             }
         }
         for (i, pd) in self.board.pads.iter().enumerate().filter(|(_, pd)| (pd.drill.is_some() || self.side_visible(pd.side)) && (self.vis.parts || pd.refdes.is_empty())) {
-            let (w, h) = pd.shape.size();
-            if (p.x - pd.pos.x).abs() <= w / 2.0 + tol && (p.y - pd.pos.y).abs() <= h / 2.0 + tol {
+            if pd.covers(p, tol) {
                 if !pd.refdes.is_empty()
                     && let Some(k) = self.board.parts.iter().position(|b| b.refdes == pd.refdes) {
                         let part = &self.board.parts[k];
@@ -128,6 +127,10 @@ impl BoardEditor {
             let (rl, rh) = (Point::new(c.x - w / 2.0, c.y - h / 2.0), Point::new(c.x + w / 2.0, c.y + h / 2.0));
             if crossing { rects_overlap(lo, hi, rl, rh) } else { rect_contains(lo, hi, rl) && rect_contains(lo, hi, rh) }
         };
+        let pad_hit = |p: &Pad| {
+            let (l, h) = p.shape.bounds();
+            rect_hit(Point::new(p.pos.x + (l.x + h.x) / 2.0, p.pos.y + (l.y + h.y) / 2.0), h.x - l.x, h.y - l.y)
+        };
         let seg_hit = |p: Point, q: Point, width: f64| {
             if crossing {
                 let m = width / 2.0;
@@ -143,8 +146,7 @@ impl BoardEditor {
                 continue;
             }
             let hits = |p: &&Pad| {
-                let (w, h) = p.shape.size();
-                rect_hit(p.pos, w, h)
+                pad_hit(p)
             };
             let hit = if crossing { pads.iter().any(hits) } else { pads.iter().all(hits) };
             if hit {
@@ -152,8 +154,7 @@ impl BoardEditor {
             }
         }
         for (i, pd) in self.board.pads.iter().enumerate().filter(|(_, p)| p.refdes.is_empty() && (p.drill.is_some() || self.side_visible(p.side))) {
-            let (w, h) = pd.shape.size();
-            if rect_hit(pd.pos, w, h) {
+            if pad_hit(pd) {
                 out.push(Item::Pad(i));
             }
         }

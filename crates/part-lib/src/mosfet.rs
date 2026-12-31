@@ -195,6 +195,7 @@ fn package_spec(footprint: &str) -> Result<(String, Value), String> {
             .iter()
             .map(|p| {
                 let mut v = match p.shape {
+                    pcb_core::model::PadShape::Poly(o) => json!({"shape": "poly", "poly": o.shape().verts}),
                     pcb_core::model::PadShape::Rect { w, h } | pcb_core::model::PadShape::RoundRect { w, h, .. } | pcb_core::model::PadShape::Oval { w, h } => json!({"shape": "rect", "w": w, "h": h}),
                     pcb_core::model::PadShape::Circle { d } => json!({"shape": "circle", "w": d}),
                 };

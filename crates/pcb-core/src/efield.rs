@@ -158,6 +158,9 @@ pub fn efield_map(board: &Board, input: &EInput, spec: &NoiseSpec) -> Result<EFi
             for i in 0..nx {
                 for j in 0..ny {
                     let (dx, dy) = (-w / 2.0 + (i as f64 + 0.5) * w / nx as f64, -h / 2.0 + (j as f64 + 0.5) * h / ny as f64);
+                    if matches!(p.shape, PadShape::Poly(_)) && nx * ny > 1 && !p.shape.contains(dx, dy, 0.0) {
+                        continue;
+                    }
                     if let PadShape::Circle { d } = p.shape
                         && nx * ny > 1
                         && dx * dx + dy * dy > d * d / 4.0

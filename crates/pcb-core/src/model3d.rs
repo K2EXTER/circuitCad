@@ -464,7 +464,7 @@ fn data_sheet_body(part: &Part, pads: &[&Pad], body: &crate::body::BodySpec, h: 
         v.push(solid([bx0, by0, z0], [bx1, by1, top], color, if circle { BodyShape::Cylinder(2) } else { BodyShape::Box }));
     }
     if !circle && !chip {
-        for pad in pads {
+        for pad in pads.iter().filter(|p| !matches!(p.shape, PadShape::Poly(_))) {
             let (pw, ph) = pad.shape.size();
             let (px0, px1, py0, py1) = (pad.pos.x - pw / 2.0, pad.pos.x + pw / 2.0, pad.pos.y - ph / 2.0, pad.pos.y + ph / 2.0);
             if pad.drill.is_some() {
@@ -588,9 +588,9 @@ fn solids(board: &Board, part: &Part) -> Vec<Solid> {
     }
     let (mut lo, mut hi) = (Point::new(f64::MAX, f64::MAX), Point::new(f64::MIN, f64::MIN));
     for p in &pads {
-        let (w, h) = p.shape.size();
-        lo = Point::new(lo.x.min(p.pos.x - w / 2.0), lo.y.min(p.pos.y - h / 2.0));
-        hi = Point::new(hi.x.max(p.pos.x + w / 2.0), hi.y.max(p.pos.y + h / 2.0));
+        let (a, b) = p.bounds();
+        lo = Point::new(lo.x.min(a.x), lo.y.min(a.y));
+        hi = Point::new(hi.x.max(b.x), hi.y.max(b.y));
     }
     let (kind, (h, color)) = (part_kind(&part.refdes, &part.footprint), style_in(board, part));
     let fpl = part.footprint.to_ascii_lowercase();
@@ -723,6 +723,8 @@ fn solids(board: &Board, part: &Part) -> Vec<Solid> {
             let leg_h = 0.25;
             let mut v: Vec<Solid> = pads
                 .iter()
+                // (a polygon pad is copper of its own shape: a leg as big as its box would cover its notches)
+                .filter(|p| !matches!(p.shape, PadShape::Poly(_)))
                 .map(|p| {
                     let (w, hh) = p.shape.size();
                     solid([p.pos.x - w / 2.0, p.pos.y - hh / 2.0, 0.0], [p.pos.x + w / 2.0, p.pos.y + hh / 2.0, leg_h], SILVER, b)

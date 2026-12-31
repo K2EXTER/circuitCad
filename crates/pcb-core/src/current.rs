@@ -88,8 +88,7 @@ pub fn is_neck(board: &Board, conn: &Connectivity, i: usize) -> bool {
     }
     let on_pad = |p: Point| {
         board.pads.iter().any(|q| {
-            let (w, h) = q.shape.size();
-            (q.drill.is_some() || q.side == t.side) && (p.x - q.pos.x).abs() <= w / 2.0 + 1e-6 && (p.y - q.pos.y).abs() <= h / 2.0 + 1e-6
+            (q.drill.is_some() || q.side == t.side) && q.covers(p, 1e-6)
         })
     };
     // the end of the stub lies on a wider track of the net (on its copper, not only at its end: a trunk's round end covers the necks' ends)

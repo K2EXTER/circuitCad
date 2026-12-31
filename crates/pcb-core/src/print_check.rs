@@ -134,6 +134,10 @@ fn page(board: &Board, side: Side, part: bool) -> Result<String, String> {
                 let r = pad.shape.corner_radius();
                 let _ = write!(s, "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"#000\"/>", n(cx - pw / 2.0), n(cy - ph / 2.0), n(pw), n(ph), n(r));
             }
+            PadShape::Poly(p) => {
+                let pts: Vec<String> = p.at(pad.pos).into_iter().map(|q| { let (a, b) = to(q); format!("{},{}", n(a), n(b)) }).collect();
+                let _ = write!(s, "<polygon points=\"{}\" fill=\"#000\"/>", pts.join(" "));
+            }
         }
         if let Some(d) = pad.drill {
             let (sw, sh) = if pad.slot > 0.0 { if pad.slot_v { (d, pad.slot) } else { (pad.slot, d) } } else { (d, d) };

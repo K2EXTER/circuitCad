@@ -44,8 +44,7 @@ impl BoardEditor {
     pub(super) fn pad_under(&self, p: Point) -> Option<usize> {
         let tol = 3.0 / self.zoom as f64;
         self.board.pads.iter().position(|pd| {
-            let (w, h) = pd.shape.size();
-            (pd.drill.is_some() || self.side_visible(pd.side)) && (p.x - pd.pos.x).abs() <= w / 2.0 + tol && (p.y - pd.pos.y).abs() <= h / 2.0 + tol
+            (pd.drill.is_some() || self.side_visible(pd.side)) && pd.covers(p, tol)
         })
     }
 
@@ -131,6 +130,9 @@ impl BoardEditor {
             }
             for (j, p) in self.board.pads.iter().enumerate().filter(|(j, p)| conn.pad_net(*j) == Some(net) && (p.drill.is_some() || self.side_visible(p.side))) {
                 let _ = j;
+                if self.stroke_poly_pad(painter, rect, p, Stroke::new(4.0, col)) {
+                    continue;
+                }
                 let (w, h) = p.shape.size();
                 painter.rect_stroke(
                     Rect::from_center_size(self.to_screen(rect, p.pos), Vec2::new(w as f32 * z + 6.0, h as f32 * z + 6.0)),
@@ -182,8 +184,8 @@ impl BoardEditor {
     fn ring_part(&self, painter: &egui::Painter, rect: Rect, r: &str) {
         let mut bb: Option<(Point, Point)> = None;
         for p in self.board.pads.iter().filter(|p| p.refdes == r) {
-            let (w, h) = p.shape.size();
-            let (lo, hi) = (Point::new(p.pos.x - w / 2.0, p.pos.y - h / 2.0), Point::new(p.pos.x + w / 2.0, p.pos.y + h / 2.0));
+            let (lo, hi) = p.shape.bounds();
+            let (lo, hi) = (Point::new(p.pos.x + lo.x, p.pos.y + lo.y), Point::new(p.pos.x + hi.x, p.pos.y + hi.y));
             bb = Some(match bb {
                 None => (lo, hi),
                 Some((a, b)) => (Point::new(a.x.min(lo.x), a.y.min(lo.y)), Point::new(b.x.max(hi.x), b.y.max(hi.y))),

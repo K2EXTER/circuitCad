@@ -303,7 +303,7 @@ NTC サーミスタ	NTC thermistor
 ドラッグで、角から角へシルクの四角を描きます (部品の外形に)。あとで角を動かす・足す・辺を円弧にすることができます	Drag from corner to corner to draw a silkscreen rectangle (for the part outline). Later you can move or add corners and turn sides into arcs
 シルクの円	Silkscreen circle
 ドラッグで、中心から外へシルクの円を描きます (1 番ピンの印・丸い部品の外形に)	Drag outward from the center to draw a silkscreen circle (for a pin 1 mark or the outline of a round part)
-シルクの多角形	Silkscreen polygon
+シルク多角形	Silkscreen polygon
 クリックで角を 1 つずつ置きます。ダブルクリック (または最初の角をクリック・Enter) で閉じます。Esc でやめます	Click to place the corners one by one. Double-click (or click the first corner, or press Enter) to close it. Esc cancels
 ＋ パッド	+ Pad
 ＋ 穴	+ Hole
@@ -323,7 +323,7 @@ NTC サーミスタ	NTC thermistor
 辺を直線と円弧で入れ替えます。円弧は、真ん中の丸い印をドラッグしてふくらみを変えます	Switches the side between a straight line and an arc. Drag the round mark in the middle of an arc to change its bulge
 ここに角を足す	Add a corner here
 辺のこの場所に角を足します (ダブルクリックでも足せます)	Adds a corner at this place on the side (double-click works too)
-シルクの図形を選んでから、辺や角を右クリックします	Select a silkscreen shape, then right-click a side or corner
+シルクの図形か多角形のパッドを選んでから、辺や角を右クリックします	Select a silkscreen shape or a polygon pad, then right-click a side or corner
 クリック = 選ぶ (Shift で足す)、空いた所から = 囲む、ホイール = 拡大、中ボタン = 移動	Click = select (Shift adds), drag from an empty place = box select, wheel = zoom, middle button = pan
 ドラッグ = 描く (多角形はクリックで角)、ホイール = 拡大、中ボタン = 移動	Drag = draw (for a polygon, click the corners), wheel = zoom, middle button = pan
 {} 個のパッドを	{} pads:

@@ -1,11 +1,13 @@
 //! Reads the fabrication files back and draws them as a picture of the finished board.
 //!
 //! This is a deliberately small RS-274X reader: exactly what the writer in `gerber.rs` produces
-//! (round / rectangular / obround apertures, lines, flashes, regions, dark and clear polarity)
+//! (round / rectangular / obround / outline-macro apertures, lines, flashes, regions, dark and clear polarity)
 //! plus Excellon drill files. The point is the check: what the fab will see is rebuilt from the
 //! files themselves, not from the design in memory.
 
 use crate::model::Point;
+use crate::geom::inside_polygon;
+use crate::polypad::PolyPad;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Aperture {
@@ -14,6 +16,8 @@ pub enum Aperture {
     Oval(f64, f64),
     /// Width, height and corner radius (the writer's `RoundRect` macro).
     RoundRect(f64, f64, f64),
+    /// An outline macro (a polygon pad).
+    Poly(PolyPad),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -23,9 +27,30 @@ pub enum Prim {
     Region { pts: Vec<Point>, clear: bool },
 }
 
+/// The name and the polygon of an outline macro (`AMname*4,1,n,x,y,...,0*`); `None` for a macro of another kind.
+fn outline_macro(text: &str) -> Result<Option<(String, PolyPad)>, String> {
+    let bad = || "アパーチャマクロの書式を読めません".to_string();
+    let mut it = text.trim_start_matches("AM").split('*');
+    let (name, prim) = (it.next().ok_or_else(bad)?, it.next().ok_or_else(bad)?);
+    let nums: Vec<f64> = match prim.split(',').map(|v| v.trim().parse::<f64>()).collect::<Result<_, _>>() {
+        Ok(v) => v,
+        Err(_) => return Ok(None),
+    };
+    if nums.first() != Some(&4.0) || nums.len() < 3 {
+        return Ok(None);
+    }
+    let n = nums[2] as usize;
+    let xy = nums.get(3..3 + 2 * n).ok_or_else(bad)?;
+    let pts: Vec<Point> = xy.chunks(2).map(|c| Point::new(c[0], c[1])).collect();
+    Ok(Some((name.to_string(), PolyPad::new(&crate::shape::Shape::from_points(&pts))?)))
+}
+
 /// Parse a Gerber file into drawing primitives, in drawing order.
 pub fn parse_gerber(text: &str) -> Result<Vec<Prim>, String> {
     let mut aps: Vec<(u32, Aperture)> = vec![];
+    // the outline macros by name, and the text of a macro that is not closed yet (it may run over many lines)
+    let mut macros: Vec<(String, PolyPad)> = vec![];
+    let mut open: Option<String> = None;
     let mut cur: Option<Aperture> = None;
     let mut at = Point::default();
     let mut clear = false;
@@ -45,6 +70,18 @@ pub fn parse_gerber(text: &str) -> Result<Vec<Prim>, String> {
         if line.is_empty() {
             continue;
         }
+        if let Some(text) = open.as_mut() {
+            text.push_str(line);
+            if line.ends_with('%') {
+                let text = open.take().unwrap_or_default();
+                macros.extend(outline_macro(text.trim_matches('%'))?);
+            }
+            continue;
+        }
+        if line.starts_with("%AM") && !line.ends_with('%') {
+            open = Some(line.to_string());
+            continue;
+        }
         if let Some(body) = line.strip_prefix('%') {
             let body = body.trim_end_matches('%').trim_end_matches('*');
             if let Some(fs) = body.strip_prefix("FSLAX") {
@@ -53,6 +90,10 @@ pub fn parse_gerber(text: &str) -> Result<Vec<Prim>, String> {
             } else if let Some(ad) = body.strip_prefix("ADD") {
                 let (num, rest) = ad.split_at(ad.find(|c: char| !c.is_ascii_digit()).ok_or("ADD の書式が不正です")?);
                 let code: u32 = num.parse().map_err(|_| "アパーチャ番号が不正です")?;
+                if let Some((_, p)) = macros.iter().find(|(n, _)| n == rest) {
+                    aps.push((code, Aperture::Poly(*p)));
+                    continue;
+                }
                 let (kind, params) = if rest.starts_with("RoundRect,") { rest.split_at(9) } else { rest.split_at(1) };
                 let nums: Vec<f64> = params.trim_start_matches(',').split('X').map(|s| s.parse::<f64>().map_err(|_| format!("アパーチャの寸法が不正です: {s}"))).collect::<Result<_, _>>()?;
                 let ap = match (kind, nums.as_slice()) {
@@ -260,6 +301,11 @@ pub fn rasterize(prims: &[Prim], f: &Frame) -> Vec<u8> {
                         fill(&mut buf, f, Point::new(c.x - w / 2.0, c.y - h / 2.0), Point::new(c.x + w / 2.0, c.y + h / 2.0), *clear, &move |p| {
                             ((p.x - c.x).abs() - hw).max(0.0).hypot(((p.y - c.y).abs() - hh).max(0.0)) <= r
                         });
+                    }
+                    Aperture::Poly(p) => {
+                        let (lo, hi) = p.bounds();
+                        let pts = p.points();
+                        fill(&mut buf, f, Point::new(c.x + lo.x, c.y + lo.y), Point::new(c.x + hi.x, c.y + hi.y), *clear, &move |q| inside_polygon(pts, Point::new(q.x - c.x, q.y - c.y)));
                     }
                 }
             }

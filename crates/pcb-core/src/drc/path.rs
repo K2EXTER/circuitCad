@@ -231,10 +231,8 @@ impl CopperGraph {
             tgrid[tr.layer].insert(k as u32, tbox[k]);
         }
         let pad_box = |p: &Pad| -> Box4 {
-            let e = match p.shape {
-                PadShape::Circle { d } => d / 2.0,
-                PadShape::Rect { w, h } | PadShape::Oval { w, h } | PadShape::RoundRect { w, h, .. } => w.max(h) / 2.0,
-            };
+            let (w, h) = p.shape.size();
+            let e = w.max(h) / 2.0;
             (p.pos.x - e, p.pos.y - e, p.pos.x + e, p.pos.y + e)
         };
         let mut pgrid = Cells::new(lo, hi, 2.0);
@@ -856,8 +854,11 @@ pub fn ring_cover(index: &CopperIndex, board: &Board, pad: &PadRef, guard: &[Str
     for k in 0..steps {
         let a = 2.0 * std::f64::consts::PI * k as f64 / steps as f64;
         let (c, s) = (a.cos(), a.sin());
-        // where the ray leaves the pad's box
-        let edge = (w / 2.0 / c.abs().max(1e-9)).min(h / 2.0 / s.abs().max(1e-9));
+        // where the ray leaves the pad's box (or its outline)
+        let edge = match p.shape {
+            PadShape::Poly(o) => o.exit(c, s),
+            _ => (w / 2.0 / c.abs().max(1e-9)).min(h / 2.0 / s.abs().max(1e-9)),
+        };
         let mut t = edge + 0.05;
         let mut hit = false;
         while t <= edge + reach {

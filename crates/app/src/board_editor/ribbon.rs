@@ -340,6 +340,8 @@ impl Covers {
                         let d = (w.max(h) / 2.0 - r).max(0.0);
                         CoverShape::Capsule(if w >= h { (d, 0.0) } else { (0.0, d) }, r)
                     }
+                    // (not convex, maybe: nothing is taken as hidden under it)
+                    pcb_core::PadShape::Poly(_) => continue,
                 };
                 items.push(Cover { side: if q.drill.is_some() { None } else { Some(q.side) }, at: q.pos, shape });
             }
@@ -817,6 +819,25 @@ pub(super) fn add_rounded_rect(mesh: &mut Mesh, r: Rect, rad: f32, col: Color32)
     for i in 0..n {
         mesh.add_triangle(centre, centre + 1 + i, centre + 1 + (i + 1) % n);
     }
+}
+
+/// A polygon pad, filled; `to` puts a point relative to the pad's position on the screen.
+pub(crate) fn add_poly_pad(mesh: &mut Mesh, poly: pcb_core::polypad::PolyPad, to: impl Fn(Point) -> Pos2, col: Color32) {
+    for t in poly.triangles() {
+        let base = mesh.vertices.len() as u32;
+        for q in t {
+            mesh.colored_vertex(to(*q), col);
+        }
+        mesh.add_triangle(base, base + 1, base + 2);
+    }
+}
+
+/// The same drawn by itself, its edge smoothed by a thin line round it (where the picture is not multisampled).
+pub(crate) fn fill_poly_pad(painter: &eframe::egui::Painter, poly: pcb_core::polypad::PolyPad, to: impl Fn(Point) -> Pos2, col: Color32) {
+    let mut mesh = Mesh::default();
+    add_poly_pad(&mut mesh, poly, &to, col);
+    painter.add(eframe::egui::Shape::mesh(mesh));
+    painter.add(eframe::egui::Shape::closed_line(poly.points().iter().map(|q| to(*q)).collect(), eframe::egui::Stroke::new(1.0, col)));
 }
 
 /// A filled rectangle, two triangles.

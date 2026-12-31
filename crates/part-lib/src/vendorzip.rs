@@ -391,8 +391,7 @@ pub struct MadePart {
 }
 
 fn pad_spec(p: &pcb_core::footprints::FpPad) -> pcb_core::package::PadSpec {
-    let (shape, w, h, r) = pcb_core::package::shape_words(p.shape);
-    pcb_core::package::PadSpec { pin: p.pin.clone(), x: p.pos.x, y: p.pos.y, shape: shape.into(), w, h, r, drill: p.drill, slot: p.slot, slot_v: p.slot_v }
+    p.into()
 }
 
 impl VendorIndex {

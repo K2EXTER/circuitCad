@@ -203,6 +203,10 @@ pub fn assembly_svg(board: &Board, fitted: &[String]) -> Result<String, String> 
             PadShape::Circle { .. } => {
                 let _ = write!(body, "<circle cx=\"{}\" cy=\"{}\" r=\"{}\" fill=\"#b5b5b5\"/>", n(cx), n(cy), n(w / 2.0));
             }
+            PadShape::Poly(p) => {
+                let pts: Vec<String> = p.at(pad.pos).into_iter().map(|q| { let (a, b) = to(q); format!("{},{}", n(a), n(b)) }).collect();
+                let _ = write!(body, "<polygon points=\"{}\" fill=\"#b5b5b5\"/>", pts.join(" "));
+            }
             _ => {
                 let rx = pad.shape.corner_radius() * scale;
                 let _ = write!(body, "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"#b5b5b5\"/>", n(cx - w / 2.0), n(cy - h / 2.0), n(w), n(h), n(rx));
@@ -213,8 +217,8 @@ pub fn assembly_svg(board: &Board, fitted: &[String]) -> Result<String, String> 
     for part in board.parts.iter().filter(|p| order.iter().any(|f| f.refdes == p.refdes)) {
         let (mut plo, mut phi) = (Point::new(f64::MAX, f64::MAX), Point::new(f64::MIN, f64::MIN));
         for pad in board.pads.iter().filter(|p| p.refdes == part.refdes) {
-            let (w, h) = pad.shape.size();
-            (plo.x, plo.y, phi.x, phi.y) = (plo.x.min(pad.pos.x - w / 2.0), plo.y.min(pad.pos.y - h / 2.0), phi.x.max(pad.pos.x + w / 2.0), phi.y.max(pad.pos.y + h / 2.0));
+            let (a, b) = pad.bounds();
+            (plo.x, plo.y, phi.x, phi.y) = (plo.x.min(a.x), plo.y.min(a.y), phi.x.max(b.x), phi.y.max(b.y));
         }
         if let Some((a, b)) = crate::model3d::body_extent(board, part) {
             (plo.x, plo.y, phi.x, phi.y) = (plo.x.min(a.x), plo.y.min(a.y), phi.x.max(b.x), phi.y.max(b.y));

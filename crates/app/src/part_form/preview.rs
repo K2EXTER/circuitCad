@@ -137,11 +137,11 @@ fn footprint_preview_with(ui: &mut egui::Ui, fp: &pcb_core::footprints::Footprin
     painter.rect_filled(r, 2.0, Color32::from_rgb(18, 22, 18));
     let (mut x0, mut x1, mut y0, mut y1) = (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
     for p in &fp.pads {
-        let (w, h) = p.shape.size();
-        x0 = x0.min(p.pos.x - w / 2.0);
-        x1 = x1.max(p.pos.x + w / 2.0);
-        y0 = y0.min(p.pos.y - h / 2.0);
-        y1 = y1.max(p.pos.y + h / 2.0);
+        let (lo, hi) = p.shape.bounds();
+        x0 = x0.min(p.pos.x + lo.x);
+        x1 = x1.max(p.pos.x + hi.x);
+        y0 = y0.min(p.pos.y + lo.y);
+        y1 = y1.max(p.pos.y + hi.y);
     }
     for l in &fp.silk {
         for q in [l.a, l.b] {
@@ -170,6 +170,7 @@ fn footprint_preview_with(ui: &mut egui::Ui, fp: &pcb_core::footprints::Footprin
             pcb_core::PadShape::Circle { .. } => {
                 painter.circle_filled(ctr, size.x / 2.0, col);
             }
+            pcb_core::PadShape::Poly(o) => crate::board_editor::fill_poly_pad(&painter, o, |q| to(p.pos.x + q.x, p.pos.y + q.y), col),
             _ => {
                 painter.rect_filled(Rect::from_center_size(ctr, size), p.shape.corner_radius() as f32 * scale, col);
             }

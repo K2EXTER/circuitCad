@@ -440,6 +440,15 @@ impl BoardEditor {
                     ribbon::flush(painter, &mut shapes);
                     painter.rect_filled(Rect::from_center_size(c, sz), p.shape.corner_radius() as f32 * z, col);
                 }
+                PadShape::Poly(poly) => {
+                    let to = |q: Point| Pos2::new(c.x + q.x as f32 * z, c.y - q.y as f32 * z);
+                    if plain {
+                        ribbon::add_poly_pad(&mut shapes, poly, to, col);
+                    } else {
+                        ribbon::flush(painter, &mut shapes);
+                        ribbon::fill_poly_pad(painter, poly, to, col);
+                    }
+                }
             }
             if p.mask_open > 0.0 {
                 // a fiducial: the ring with no solder mask round the dot
@@ -538,6 +547,9 @@ impl BoardEditor {
         }
         for (j, p) in self.board.pads.iter().enumerate().filter(|(j, p)| conn.pad_group(*j) == g && (p.drill.is_some() || self.side_visible(p.side))) {
             let _ = j;
+            if self.stroke_poly_pad(painter, rect, p, Stroke::new(4.0, hl)) {
+                continue;
+            }
             let (w, h) = p.shape.size();
             painter.rect_stroke(
                 Rect::from_center_size(self.to_screen(rect, p.pos), Vec2::new(w as f32 * z + 6.0, h as f32 * z + 6.0)),
@@ -552,6 +564,13 @@ impl BoardEditor {
         }
         let net = conn.group_net(g).map(|n| format!("ネット {n}")).unwrap_or_else(|| "ネット未割り当て".into());
         self.status = format!("選択中の接続: {net}");
+    }
+
+    /// A line round a polygon pad; false for the other shapes (their box is drawn instead).
+    pub(super) fn stroke_poly_pad(&self, painter: &egui::Painter, rect: Rect, p: &Pad, stroke: Stroke) -> bool {
+        let PadShape::Poly(poly) = p.shape else { return false };
+        painter.add(egui::Shape::closed_line(poly.at(p.pos).into_iter().map(|q| self.to_screen(rect, q)).collect(), stroke));
+        true
     }
 
     pub(super) fn draw_overlays(&self, painter: &egui::Painter, rect: Rect) {

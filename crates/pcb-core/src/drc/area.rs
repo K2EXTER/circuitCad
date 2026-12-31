@@ -129,8 +129,7 @@ pub fn pad_via_count(board: &Board, r: &PadRef) -> Option<(usize, Point)> {
         .iter()
         .filter(|v| {
             pads.iter().any(|p| {
-                let (w, h) = p.shape.size();
-                (v.pos.x - p.pos.x).abs() <= w / 2.0 + 1e-6 && (v.pos.y - p.pos.y).abs() <= h / 2.0 + 1e-6
+                p.covers(v.pos, 1e-6)
             })
         })
         .count();

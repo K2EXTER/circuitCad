@@ -211,6 +211,7 @@ fn near_pad(pads: &[FpPad], p: Point) -> bool {
         let (w, h) = pad.shape.size();
         match pad.shape {
             PadShape::Circle { d } => p.dist(pad.pos) <= d / 2.0 + PAD_CLEARANCE,
+            PadShape::Poly(_) => pad.shape.contains(p.x - pad.pos.x, p.y - pad.pos.y, -PAD_CLEARANCE),
             _ => (p.x - pad.pos.x).abs() <= w / 2.0 + PAD_CLEARANCE && (p.y - pad.pos.y).abs() <= h / 2.0 + PAD_CLEARANCE,
         }
     })

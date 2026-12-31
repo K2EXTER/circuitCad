@@ -8,8 +8,7 @@ impl BoardEditor {
     pub(super) fn pad_at(&self, p: Point) -> Option<usize> {
         let tol = 4.0 / self.zoom as f64;
         self.board.pads.iter().enumerate().find_map(|(i, pd)| {
-            let (w, h) = pd.shape.size();
-            (pd.drill.is_none() && self.side_visible(pd.side) && (p.x - pd.pos.x).abs() <= w / 2.0 + tol && (p.y - pd.pos.y).abs() <= h / 2.0 + tol).then_some(i)
+            (pd.drill.is_none() && self.side_visible(pd.side) && pd.covers(p, tol)).then_some(i)
         })
     }
 

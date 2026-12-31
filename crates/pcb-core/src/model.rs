@@ -1,3 +1,4 @@
+use crate::polypad::PolyPad;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Default, Serialize, Deserialize)]
@@ -79,6 +80,8 @@ pub enum PadShape {
     Oval { w: f64, h: f64 },
     /// A rectangle with rounded corners; `r` is the corner radius as a fraction of the shorter side (0..=0.5, KiCad's default 0.25).
     RoundRect { w: f64, h: f64, r: f64 },
+    /// Any outline, relative to the pad's position (which is in the copper, not always in the middle).
+    Poly(PolyPad),
 }
 
 /// The corner ratio KiCad and IPC-7351 use by default for rounded-rectangle pads.
@@ -91,19 +94,39 @@ pub const ROUNDRECT_MAX_RADIUS: f64 = 0.25;
 pub const THT_CORNER_RADIUS: f64 = 0.1;
 
 impl PadShape {
-    /// Bounding box size (w, h).
+    /// Bounding box size (w, h) of a box centred on the pad's position. For a polygon, whose position is not always its middle,
+    /// that is the smallest such box that holds it (so nothing sticks out of it); [`PadShape::bounds`] is the tight one.
     pub fn size(&self) -> (f64, f64) {
         match *self {
             PadShape::Circle { d } => (d, d),
             PadShape::Rect { w, h } | PadShape::Oval { w, h } | PadShape::RoundRect { w, h, .. } => (w, h),
+            PadShape::Poly(p) => {
+                let (lo, hi) = p.bounds();
+                (2.0 * hi.x.max(-lo.x), 2.0 * hi.y.max(-lo.y))
+            }
         }
     }
 
-    /// The corner radius in mm: half the shorter side for a circle or an oval, 0 for a rectangle.
+    /// The box round the copper, relative to the pad's position: its low and high corner.
+    pub fn bounds(&self) -> (Point, Point) {
+        if let PadShape::Poly(p) = self {
+            return p.bounds();
+        }
+        let (w, h) = self.size();
+        (Point::new(-w / 2.0, -h / 2.0), Point::new(w / 2.0, h / 2.0))
+    }
+
+    /// Whether the pad has straight sides facing left, right, up and down that a track can leave at a right angle: not a round
+    /// pad, and not a polygon (a track goes to its position from wherever it comes).
+    pub fn has_sides(&self) -> bool {
+        !matches!(self, PadShape::Circle { .. } | PadShape::Poly(_))
+    }
+
+    /// The corner radius in mm: half the shorter side for a circle or an oval, 0 for a rectangle or a polygon.
     pub fn corner_radius(&self) -> f64 {
         match *self {
             PadShape::Circle { d } => d / 2.0,
-            PadShape::Rect { .. } => 0.0,
+            PadShape::Rect { .. } | PadShape::Poly(_) => 0.0,
             PadShape::Oval { w, h } => w.min(h) / 2.0,
             PadShape::RoundRect { w, h, r } => r.clamp(0.0, 0.5) * w.min(h),
         }
@@ -111,6 +134,9 @@ impl PadShape {
 
     /// The copper area in mm².
     pub fn area(&self) -> f64 {
+        if let PadShape::Poly(p) = self {
+            return p.area();
+        }
         let (w, h) = self.size();
         let r = self.corner_radius();
         w * h - (4.0 - std::f64::consts::PI) * r * r
@@ -118,6 +144,9 @@ impl PadShape {
 
     /// Whether the point `(dx, dy)` from the pad's centre is inside the pad shrunk by `margin` on every side.
     pub fn contains(&self, dx: f64, dy: f64, margin: f64) -> bool {
+        if let PadShape::Poly(p) = self {
+            return p.distance(Point::new(dx, dy)) <= -margin + 1e-12;
+        }
         let (w, h) = self.size();
         // the shrunk shape: corners of radius r - margin (sharp once that is used up) round a smaller core
         let r = (self.corner_radius() - margin).max(0.0);
@@ -168,7 +197,22 @@ impl PadShape {
             PadShape::Rect { w, h } => PadShape::Rect { w: h, h: w },
             PadShape::Oval { w, h } => PadShape::Oval { w: h, h: w },
             PadShape::RoundRect { w, h, r } => PadShape::RoundRect { w: h, h: w, r },
+            PadShape::Poly(p) => PadShape::Poly(p.rotated90()),
         }
+    }
+
+    /// The same shape as a part on the bottom has it: left and right swapped.
+    pub fn mirrored(&self) -> PadShape {
+        match *self {
+            PadShape::Poly(p) => PadShape::Poly(p.mirrored()),
+            s => s,
+        }
+    }
+
+    /// The shape of a footprint's pad once the part is placed: swapped left to right on the bottom, then `rot` quarter turns.
+    pub fn placed(&self, rot: u8, bottom: bool) -> PadShape {
+        let s = if bottom { self.mirrored() } else { *self };
+        (0..rot % 4).fold(s, |s, _| s.rotated90())
     }
 
     /// The same shape `d` larger on every side (a mask opening, a clearance), keeping the corners concentric.
@@ -183,6 +227,8 @@ impl PadShape {
                 let short = nw.min(nh);
                 PadShape::RoundRect { w: nw, h: nh, r: if short > 0.0 { (rad / short).min(0.5) } else { 0.0 } }
             }
+            // (shrunk to nothing: no copper)
+            PadShape::Poly(p) => p.grown(d).map_or(PadShape::Circle { d: 0.0 }, PadShape::Poly),
         }
     }
 }
@@ -225,6 +271,20 @@ pub struct Pad {
 impl Pad {
     pub fn new(pos: Point, shape: PadShape, drill: Option<f64>, side: Side) -> Self {
         Self { pos, shape, drill, slot: 0.0, slot_v: false, side, refdes: String::new(), pin: String::new(), net: String::new(), mask_open: 0.0 }
+    }
+
+    /// Whether `p` is on the pad, within `tol` mm of its edge. (The corners a round or rounded pad leaves out of its box count as
+    /// the pad: a track that ends there touches it with its width.) A polygon's own outline counts, notches and all.
+    pub fn covers(&self, p: Point, tol: f64) -> bool {
+        let (dx, dy) = (p.x - self.pos.x, p.y - self.pos.y);
+        let (w, h) = self.shape.size();
+        dx.abs() <= w / 2.0 + tol && dy.abs() <= h / 2.0 + tol && (!matches!(self.shape, PadShape::Poly(_)) || self.shape.contains(dx, dy, -tol))
+    }
+
+    /// The box round the pad's copper on the board: its low and high corner.
+    pub fn bounds(&self) -> (Point, Point) {
+        let (lo, hi) = self.shape.bounds();
+        (Point::new(self.pos.x + lo.x, self.pos.y + lo.y), Point::new(self.pos.x + hi.x, self.pos.y + hi.y))
     }
 
     /// The radius the copper keeps clear round the pad's centre, beyond the usual clearance: half the mask opening of a fiducial

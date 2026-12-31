@@ -80,7 +80,7 @@ pub(super) struct Dim {
 }
 
 fn rect(pin: &str, x: f64, y: f64, w: f64, h: f64) -> PadSpec {
-    PadSpec { pin: pin.into(), x, y, shape: "rect".into(), w, h, r: 0.0, drill: None, slot: 0.0, slot_v: false }
+    PadSpec { pin: pin.into(), x, y, shape: "rect".into(), w, h, r: 0.0, drill: None, slot: 0.0, slot_v: false, poly: vec![] }
 }
 
 impl PartForm {

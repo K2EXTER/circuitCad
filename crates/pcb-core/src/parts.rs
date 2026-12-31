@@ -59,12 +59,12 @@ impl Board {
             let local = if bottom { Point::new(-fpad.pos.x, fpad.pos.y) } else { fpad.pos };
             let r = rotate(local, part.rot);
             let pos = Point::new(part.pos.x + r.x, part.pos.y + r.y);
-            let shape = if part.rot % 2 == 1 { fpad.shape.rotated90() } else { fpad.shape };
-            let (w, h) = shape.size();
-            x0 = x0.min(pos.x - w / 2.0);
-            x1 = x1.max(pos.x + w / 2.0);
-            y0 = y0.min(pos.y - h / 2.0);
-            y1 = y1.max(pos.y + h / 2.0);
+            let shape = fpad.shape.placed(part.rot, bottom);
+            let (lo, hi) = shape.bounds();
+            x0 = x0.min(pos.x + lo.x);
+            x1 = x1.max(pos.x + hi.x);
+            y0 = y0.min(pos.y + lo.y);
+            y1 = y1.max(pos.y + hi.y);
             let mut pad = Pad::new(pos, shape, fpad.drill, part.side);
             pad.slot = fpad.slot;
             pad.slot_v = fpad.slot_v ^ (part.rot % 2 == 1);
@@ -198,10 +198,7 @@ impl Board {
         for t in &mut self.tracks {
             for end in [&mut t.a, &mut t.b] {
                 let Some(old) = old_pads.iter().find(|p| {
-                    let (w, h) = p.shape.size();
-                    (p.drill.is_some() || p.side == t.side)
-                        && (end.x - p.pos.x).abs() <= w / 2.0 + 1e-6
-                        && (end.y - p.pos.y).abs() <= h / 2.0 + 1e-6
+                    (p.drill.is_some() || p.side == t.side) && p.covers(*end, 1e-6)
                 }) else {
                     continue;
                 };

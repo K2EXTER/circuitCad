@@ -2,8 +2,9 @@
 //! The pins and pads are taken, and the symbol's drawing when our pin layout can put every pin where KiCad has it (`kicad_art`);
 //! otherwise the shape of the symbol is the usual box.
 
-use crate::{PartDef, PinDef};
+use crate::{kicad_pad, PartDef, PinDef};
 use pcb_core::package::{HoleSpec, PackageSpec, PadSpec};
+use pcb_core::shape::Shape;
 use sch_core::PinSide;
 
 // ---------------------------------------------------------------- S-expressions
@@ -585,6 +586,7 @@ pub fn parse_footprint(text: &str) -> Result<KicadFootprint, String> {
     };
     let mut odd_shape = false;
     let mut odd_angle = false;
+    let mut filled_hole = false;
     for pad in root.find_all("pad") {
         let number = pad.arg(0).unwrap_or("").to_string();
         let kind = pad.arg(1).unwrap_or("smd");
@@ -593,9 +595,6 @@ pub fn parse_footprint(text: &str) -> Result<KicadFootprint, String> {
         let (x, y) = (at.num(0).unwrap_or(0.0), -at.num(1).unwrap_or(0.0));
         let angle = at.num(2).unwrap_or(0.0).rem_euclid(360.0);
         let quarter = (angle - 90.0).abs() < 1e-6 || (angle - 270.0).abs() < 1e-6;
-        if !quarter && angle.abs() > 1e-6 && (angle - 180.0).abs() > 1e-6 {
-            odd_angle = true;
-        }
         let (mut w, mut h) = (size.num(0).unwrap_or(0.0), size.num(1).unwrap_or(0.0));
         if quarter {
             std::mem::swap(&mut w, &mut h);
@@ -624,6 +623,21 @@ pub fn parse_footprint(text: &str) -> Result<KicadFootprint, String> {
         if number.is_empty() || w <= 0.0 {
             continue; // paste / mask apertures and the like
         }
+        // a shape of its own: a polygon pad (one without a hole; the others get the nearest plain shape below)
+        if drill.is_none() && kicad_pad::needs_outline(pad, shape, angle) {
+            let (w, h) = if quarter { (h, w) } else { (w, h) };
+            if let Some(o) = kicad_pad::outlines(pad, shape, w, h, angle)
+                && let Some(all) = o.shapes.iter().map(kicad_pad::placed).collect::<Option<Vec<_>>>()
+            {
+                filled_hole |= o.filled_hole;
+                for (at, poly) in all {
+                    let (lo, hi) = Shape { verts: poly.clone() }.bounds().unwrap_or_default();
+                    fp.pads.push(PadSpec { pin: number.clone(), x: x + at.x, y: y + at.y, shape: "poly".into(), w: hi.x - lo.x, h: hi.y - lo.y, r: 0.0, drill: None, slot: 0.0, slot_v: false, poly });
+                }
+                continue;
+            }
+        }
+        odd_angle |= !quarter && shape != "circle" && angle.abs() > 1e-6 && (angle - 180.0).abs() > 1e-6;
         let (shape_name, ww, hh) = match shape {
             "rect" | "trapezoid" => ("rect", w, h),
             "roundrect" => ("roundrect", w, h),
@@ -639,16 +653,19 @@ pub fn parse_footprint(text: &str) -> Result<KicadFootprint, String> {
         if matches!(shape, "trapezoid" | "custom") {
             odd_shape = true;
         }
-        fp.pads.push(PadSpec { pin: number, x, y, shape: shape_name.into(), w: ww, h: hh, r, drill, slot, slot_v });
+        fp.pads.push(PadSpec { pin: number, x, y, shape: shape_name.into(), w: ww, h: hh, r, drill, slot, slot_v, poly: vec![] });
     }
     if fp.pads.is_empty() {
         return Err("パッドが 1 つもありません。ファイルを確かめてください".into());
     }
     if odd_shape {
-        fp.warnings.push("台形・自由形状のパッドは四角に置き換えました。ランドの形をデータシートで確かめてください".into());
+        fp.warnings.push("穴のある台形・自由形状のパッドは四角に置き換えました。ランドの形をデータシートで確かめてください".into());
+    }
+    if filled_hole {
+        fp.warnings.push("自由形状のパッドの中の抜き (穴) は埋めました。ランドの形をデータシートで確かめてください".into());
     }
     if odd_angle {
-        fp.warnings.push("斜めに回したパッドの角度は無視しました".into());
+        fp.warnings.push("穴のあるパッドの斜めの角度は無視しました".into());
     }
     Ok(fp)
 }
@@ -728,6 +745,7 @@ pub fn to_part(sym: &KicadSymbol, fp: Option<&KicadFootprint>) -> Result<PartDef
                     drill: Some(1.0),
                     slot: 0.0,
                     slot_v: false,
+                    poly: vec![],
                 })
                 .collect();
             (PackageSpec::Explicit { pads, holes: vec![] }, None)

@@ -226,7 +226,7 @@ fn find_pad<'a>(board: &'a Board, r: &crate::drc::PadRef, near: Option<Point>) -
     let mut all = board.pads.iter().filter(|p| p.refdes == r.refdes && p.pin == r.pin);
     let first = all.next()?;
     let Some(n) = near else { return Some(first) };
-    let holds = |p: &crate::model::Pad| { let (w, h) = p.shape.size(); (n.x - p.pos.x).abs() <= w / 2.0 + 1e-6 && (n.y - p.pos.y).abs() <= h / 2.0 + 1e-6 };
+    let holds = |p: &crate::model::Pad| p.covers(n, 1e-6);
     Some(std::iter::once(first).chain(all).find(|p| holds(p)).unwrap_or(first))
 }
 
@@ -369,7 +369,7 @@ pub fn measure_one(board: &Board, model: &crate::drc::CopperModel, m: &design_sp
             let (dx, dy) = (b.pos.x - a.pos.x, b.pos.y - a.pos.y);
             // the side that faces the partner pad: along x or along y
             let (ux, uy, half) = if dx.abs() > dy.abs() { (dx.signum(), 0.0, w / 2.0) } else { (0.0, dy.signum(), h / 2.0) };
-            let inside = |q: &Point| (q.x - a.pos.x).abs() <= w / 2.0 + 1e-6 && (q.y - a.pos.y).abs() <= h / 2.0 + 1e-6;
+            let inside = |q: &Point| a.covers(*q, 1e-6);
             // the point where the way leaves the pad: the last of its first points that lie on the pad's copper
             let tap = p.points.iter().map(|(_, q)| *q).take_while(inside).last().unwrap_or(a.pos);
             let depth = half - ((tap.x - a.pos.x) * ux + (tap.y - a.pos.y) * uy);

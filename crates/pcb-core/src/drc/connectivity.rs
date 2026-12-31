@@ -44,10 +44,8 @@ pub(super) fn find(parent: &mut [usize], i: usize) -> usize {
 
 /// The box (x0, x1, y0, y1) around a shape.
 pub(super) fn bbox(g: &Geo) -> (f64, f64, f64, f64) {
-    match *g {
-        Geo::Cap { a, b, r } => (a.x.min(b.x) - r, a.x.max(b.x) + r, a.y.min(b.y) - r, a.y.max(b.y) + r),
-        Geo::Rect { c, hw, hh, r } => (c.x - hw - r, c.x + hw + r, c.y - hh - r, c.y + hh + r),
-    }
+    let (lo, hi) = g.bounds();
+    (lo.x, hi.x, lo.y, hi.y)
 }
 
 /// Every pair of items whose boxes, each grown by `margin`, overlap (so the pairs that can be within `margin` of each
@@ -131,10 +129,8 @@ pub(super) fn poly_bbox(poly: &[Point]) -> (f64, f64, f64, f64) {
 }
 
 fn geo_box(g: &Geo) -> (f64, f64, f64, f64) {
-    match g {
-        Geo::Cap { a, b, r } => (a.x.min(b.x) - r, a.y.min(b.y) - r, a.x.max(b.x) + r, a.y.max(b.y) + r),
-        Geo::Rect { c, hw, hh, r } => (c.x - hw - r, c.y - hh - r, c.x + hw + r, c.y + hh + r),
-    }
+    let (lo, hi) = g.bounds();
+    (lo.x, lo.y, hi.x, hi.y)
 }
 
 /// [`anchors_inside`] with the polygon's box worked out once: an item whose box does not reach it is out without a test of
@@ -146,7 +142,7 @@ pub(super) fn anchors_inside_in(g: &Geo, poly: &[Point], pb: (f64, f64, f64, f64
     }
     let anchored = match g {
         Geo::Cap { a, b, .. } => inside_polygon(poly, *a) || inside_polygon(poly, *b),
-        Geo::Rect { c, .. } => inside_polygon(poly, *c),
+        Geo::Rect { c, .. } | Geo::Poly { c, .. } => inside_polygon(poly, *c),
     };
     anchored
         || (0..poly.len()).any(|i| {
@@ -164,7 +160,7 @@ pub(super) fn anchors_inside_in(g: &Geo, poly: &[Point], pb: (f64, f64, f64, f64
 fn in_a_hole(g: &Geo, holes: &[Vec<Point>]) -> bool {
     holes.iter().any(|h| match g {
         Geo::Cap { a, b, .. } => inside_polygon(h, *a) && inside_polygon(h, *b),
-        Geo::Rect { c, .. } => inside_polygon(h, *c),
+        Geo::Rect { c, .. } | Geo::Poly { c, .. } => inside_polygon(h, *c),
     })
 }
 

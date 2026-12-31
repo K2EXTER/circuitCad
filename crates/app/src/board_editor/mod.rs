@@ -785,6 +785,7 @@ pub fn set_multisampled(on: bool) {
 }
 
 pub(crate) use draw::capsule;
+pub(crate) use ribbon::fill_poly_pad;
 pub(crate) use view3d::gpu_init as view3d_gpu_init;
 pub(crate) use view3d::PartTemps;
 pub(crate) use width::copper_fingerprint;

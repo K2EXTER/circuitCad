@@ -53,6 +53,9 @@ pub fn bridge_pads(board: &mut Board) -> usize {
 /// The ends and width of the strap between pads `i` and `j`, if they are lined up and close enough.
 fn strap(board: &Board, i: usize, j: usize) -> Option<(Point, Point, f64)> {
     let (a, b) = (&board.pads[i], &board.pads[j]);
+    if [a, b].iter().any(|p| matches!(p.shape, crate::model::PadShape::Poly(_))) {
+        return None; // its box is not its copper: a strap as wide as the box could stick out
+    }
     let (wa, ha) = a.shape.size();
     let (wb, hb) = b.shape.size();
     let (dx, dy) = ((b.pos.x - a.pos.x).abs(), (b.pos.y - a.pos.y).abs());

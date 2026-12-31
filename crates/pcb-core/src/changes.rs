@@ -42,8 +42,7 @@ impl Change {
 fn tracks_on<'a>(board: &Board, pads: impl Iterator<Item = &'a Pad>) -> usize {
     let mut on: BTreeSet<usize> = BTreeSet::new();
     for p in pads {
-        let (w, h) = p.shape.size();
-        let inside = |q: Point| (q.x - p.pos.x).abs() <= w / 2.0 + 1e-6 && (q.y - p.pos.y).abs() <= h / 2.0 + 1e-6;
+        let inside = |q: Point| p.covers(q, 1e-6);
         on.extend(board.tracks.iter().enumerate().filter(|(_, t)| (p.drill.is_some() || t.side == p.side) && (inside(t.a) || inside(t.b))).map(|(i, _)| i));
     }
     on.len()
