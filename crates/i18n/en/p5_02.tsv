@@ -244,7 +244,7 @@ HIGH (5 V、成り立つ)・LOW (0 V)・変数を選びます	Pick HIGH (5 V, tr
 回路図のタブに移って、デジタル回路を動かしながら見ます。配線が High / Low の色になり、真理値表・ロジックアナライザ・フリップフロップの記憶・7 セグメントの表示・グリッチの印が出ます (ブレッドボードの絵より、信号の流れが追いやすい形)	Moves to the schematic tab to watch the digital circuit while it runs. Wires are colored High / Low, and a truth table, logic analyzer, flip-flop memory, 7-segment display and glitch marks are shown (easier to follow the signal flow than the breadboard picture)
 # crates/app/src/breadboard/power.rs
 周りの湿度	Ambient humidity
-湿度のセンサー (SHT31・BME280) が測る空気の湿度です。動かしたまま変えられます (温度は下の「周りの温度」)	The air humidity the humidity sensors (SHT31, BME280) measures. You can change it while running (temperature is "Ambient temperature" below)
+湿度のセンサー (SHT31・BME280・DHT22) が測る空気の湿度です。動かしたまま変えられます (温度は下の「周りの温度」)	The air humidity the humidity sensors (SHT31, BME280, DHT22) measure. You can change it while running (temperature is "Ambient temperature" below)
 {} (SHT31) は I²C で読むセンサーです。読むには、スケッチの欄で「本物の命令で動かす」を選んでください	{} (SHT31) is a sensor read over I²C. To read it, choose "Run the real chip's instructions" in the sketch section
 {} (SHT31) の SDA・SCL が、マイコンの SDA・SCL (Nano は A4・A5、Mega は D20・D21) につながっていません	SDA and SCL of {} (SHT31) are not connected to the microcontroller's SDA and SCL (A4, A5 on the Nano; D20, D21 on the Mega)
 電源なし	No supply

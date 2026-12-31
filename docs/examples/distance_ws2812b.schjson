@@ -1,0 +1,1533 @@
+{
+  "components": [
+    {
+      "custom": {
+        "name": "ARDUINO_NANO",
+        "pins": [
+          {
+            "kind": "bidir",
+            "name": "D1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D0",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "name": "RST",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D2",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D3",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D4",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D5",
+            "number": "8",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D6",
+            "number": "9",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D7",
+            "number": "10",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D8",
+            "number": "11",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D9",
+            "number": "12",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D10",
+            "number": "13",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D11",
+            "number": "14",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D12",
+            "number": "15",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D13",
+            "number": "16",
+            "side": "right"
+          },
+          {
+            "kind": "power_out",
+            "name": "3V3",
+            "number": "17",
+            "side": "right"
+          },
+          {
+            "name": "AREF",
+            "number": "18",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A0",
+            "number": "19",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A1",
+            "number": "20",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A2",
+            "number": "21",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A3",
+            "number": "22",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A4",
+            "number": "23",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A5",
+            "number": "24",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A6",
+            "number": "25",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A7",
+            "number": "26",
+            "side": "right"
+          },
+          {
+            "kind": "power_out",
+            "name": "5V",
+            "number": "27",
+            "side": "right"
+          },
+          {
+            "name": "RST",
+            "number": "28",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "29",
+            "side": "right"
+          },
+          {
+            "name": "VIN",
+            "number": "30",
+            "side": "right"
+          }
+        ],
+        "prefix": "U",
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "ピンごとに、スケッチが決める電源と抵抗を入れただけのモデルです。出力は 25Ω の向こうの 0 V か 5 V (analogWrite はパルス)、入力は 1 GΩ、INPUT_PULLUP は 35 kΩ で 5 V に引きます。",
+            "扱わないもの (circuitCad の読み方のとき): 命令にかかる時間 (delay の間以外は時間が進みません)、割り込み・タイマー・ライブラリ。「本物の命令で動かす」ならこれらも動きます。AREF・VIN・RST のピンと、ピンの電流の上限 (40 mA) の点検は、どちらでも扱いません。 3V3 のピンは 3.3 V を出しますが、流せる電流 (50 mA ほど) の点検はしません。"
+          ],
+          "name": "ARDUINO_NANO",
+          "origin": {
+            "kind": "generic",
+            "source": "Arduino Nano のピン配置と、ATmega328P の出力抵抗・プルアップの代表値"
+          },
+          "params": {},
+          "pins": [
+            "2",
+            "1",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "4",
+            "29",
+            "17"
+          ],
+          "text": ".subckt ARDUINO_NANO d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 a0 a1 a2 a3 a4 a5 a6 a7 v5 gnd gnd2 v33\n* Arduino Nano for the sketch beside the circuit: each of D0..D13 and A0..A7 is a source behind a resistor. The sketch sets them\n* (TranRun::set_source / set_resistance): an output 0 or 5 V behind 25 ohm, an input 1 Gohm, INPUT_PULLUP 5 V behind 35 kohm.\n* 5V is the USB supply behind 0.2 ohm; the chip itself takes about 20 mA.\nVpD0 sd0 gnd DC 0\nRpD0 sd0 d0 1G\nVpD1 sd1 gnd DC 0\nRpD1 sd1 d1 1G\nVpD2 sd2 gnd DC 0\nRpD2 sd2 d2 1G\nVpD3 sd3 gnd DC 0\nRpD3 sd3 d3 1G\nVpD4 sd4 gnd DC 0\nRpD4 sd4 d4 1G\nVpD5 sd5 gnd DC 0\nRpD5 sd5 d5 1G\nVpD6 sd6 gnd DC 0\nRpD6 sd6 d6 1G\nVpD7 sd7 gnd DC 0\nRpD7 sd7 d7 1G\nVpD8 sd8 gnd DC 0\nRpD8 sd8 d8 1G\nVpD9 sd9 gnd DC 0\nRpD9 sd9 d9 1G\nVpD10 sd10 gnd DC 0\nRpD10 sd10 d10 1G\nVpD11 sd11 gnd DC 0\nRpD11 sd11 d11 1G\nVpD12 sd12 gnd DC 0\nRpD12 sd12 d12 1G\nVpD13 sd13 gnd DC 0\nRpD13 sd13 d13 1G\nVpA0 sa0 gnd DC 0\nRpA0 sa0 a0 1G\nVpA1 sa1 gnd DC 0\nRpA1 sa1 a1 1G\nVpA2 sa2 gnd DC 0\nRpA2 sa2 a2 1G\nVpA3 sa3 gnd DC 0\nRpA3 sa3 a3 1G\nVpA4 sa4 gnd DC 0\nRpA4 sa4 a4 1G\nVpA5 sa5 gnd DC 0\nRpA5 sa5 a5 1G\nVpA6 sa6 gnd DC 0\nRpA6 sa6 a6 1G\nVpA7 sa7 gnd DC 0\nRpA7 sa7 a7 1G\nVusb usb gnd DC 5\nRusb usb v5 0.2\nRq v5 gnd 250\nRg gnd gnd2 0.01\n* 3V3: the board's regulator behind 1 ohm; what it gives is taken from 5V\nV33 r33 gnd DC 3.3\nR33 r33 v33 1\nB33 v5 gnd I=V(r33,v33)/1\n.ends ARDUINO_NANO"
+        }
+      },
+      "footprint": "ARDUINO_NANO_DIP30",
+      "kind": "Custom",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "ARDUINO_NANO"
+    },
+    {
+      "custom": {
+        "name": "HC-SR04",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "TRIG",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "kind": "output",
+            "name": "ECHO",
+            "number": "3",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VCC",
+            "number": "1",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "4",
+            "side": "bottom"
+          },
+          {
+            "gap": 1,
+            "name": "DIST",
+            "number": "DIST",
+            "side": "left",
+            "sim_only": true
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "rows": [
+            {
+              "name": "電源 VCC",
+              "value": "5 V"
+            },
+            {
+              "name": "電源の電流",
+              "value": "15 mA"
+            },
+            {
+              "name": "測れる距離",
+              "value": "2〜400 cm"
+            }
+          ]
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "やりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチが行います。circuitCad の読み方のスケッチからは使えません。",
+            "応答するのは、電源があり、TRIG・ECHO がマイコンの足につながっているときです (間に 2.2 kΩ までの抵抗が 1 本あってもかまいません)。",
+            "相手までの距離は、シミュレーション専用ピン DIST (基板には出ません) の電圧で与えます (1 V が 1 m)。4 m を超えると 38 ms の長いパルスになります (データシートに無いので、よくある値)。",
+            "扱わないもの: 気温による音の速さの違い (いつも 1 cm が 58 µs)、向き、柔らかい物で返ってこないとき。",
+            "通信の波形 (クロックとデータの High・Low) は回路の電圧には出ません。"
+          ],
+          "name": "PIN_HCSR04",
+          "origin": {
+            "kind": "equivalent",
+            "source": "ElecFreaks HC-SR04 データシート"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "DIST"
+          ],
+          "text": ".subckt PIN_HCSR04 vcc trig echo gnd dist\n* what it says on its wires is the real chip's side (avr-sim's c/pin_parts.c), which moves the sources here\nBq vcc gnd I=15m*tanh(max(V(vcc,gnd),0)/2)\nVecho e gnd DC 0\nBe eo gnd V=V(vcc,gnd)*V(e,gnd)\nRe eo echo 100\nRtrig trig gnd 100Meg\nRdist dist gnd 100Meg\n.ends PIN_HCSR04"
+        }
+      },
+      "footprint": "HC-SR04_1x04",
+      "kind": "Custom",
+      "pos": [
+        60,
+        -15
+      ],
+      "refdes": "U2",
+      "rot": 0,
+      "value": "HC-SR04"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        95,
+        -15
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "sim_only": true,
+      "value": "0.8"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        45,
+        15
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "330"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CVDD",
+            "note": "電源のバイパス。LED 1 個に 1 つ、すぐそばに",
+            "pin": "1",
+            "to": "GND",
+            "value": "100n"
+          }
+        ],
+        "name": "WS2812B",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "DIN",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "output",
+            "name": "DOUT",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VDD",
+            "number": "1",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "VSS",
+            "number": "3",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "D",
+        "ratings": {
+          "rows": [
+            {
+              "name": "電源 VDD",
+              "value": "3.5〜5.3 V"
+            },
+            {
+              "name": "信号の High",
+              "value": "0.7 × VDD 以上"
+            },
+            {
+              "name": "信号の速さ",
+              "value": "800 kb/s"
+            }
+          ],
+          "v_max": 5.3
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "やりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチが行います。circuitCad の読み方のスケッチからは使えません。",
+            "応答するのは、電源があり、最初の 1 個の DIN がマイコンの足につながっているときです (間に 2.2 kΩ までの抵抗が 1 本あってもかまいません)。",
+            "DOUT を次の DIN へつなぐと、順に色が送られます。色はブレッドボードの上に出ます。",
+            "電流は、データシートに無いので、1 色いっぱいで 12 mA (仮の値) としています。",
+            "扱わないもの: 1 秒に約 400 回の点滅 (明るさは平均の電流)、信号の電圧が足りないとき。",
+            "通信の波形 (クロックとデータの High・Low) は回路の電圧には出ません。"
+          ],
+          "name": "PIN_WS2812B",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Worldsemi WS2812B データシート"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "text": ".subckt PIN_WS2812B vdd dout vss din\n* what it says on its wires is the real chip's side (avr-sim's c/pin_parts.c), which moves the sources here\nBq vdd vss I=0.7m*tanh(max(V(vdd,vss),0)/2)\n* the three colours, 0 to 1\nVr r vss DC 0\nVg g vss DC 0\nVb b vss DC 0\nBl vdd vss I=12m*(V(r,vss)+V(g,vss)+V(b,vss))*limit(V(vdd,vss)-2.5,0,1)\nRdin din vss 100Meg\nRdout dout vss 100Meg\n.ends PIN_WS2812B"
+        }
+      },
+      "footprint": "WS2812B_5x5",
+      "kind": "Custom",
+      "pos": [
+        30,
+        40
+      ],
+      "refdes": "D1",
+      "rot": 0,
+      "value": "WS2812B"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        30,
+        60
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "100n"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CVDD",
+            "note": "電源のバイパス。LED 1 個に 1 つ、すぐそばに",
+            "pin": "1",
+            "to": "GND",
+            "value": "100n"
+          }
+        ],
+        "name": "WS2812B",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "DIN",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "output",
+            "name": "DOUT",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VDD",
+            "number": "1",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "VSS",
+            "number": "3",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "D",
+        "ratings": {
+          "rows": [
+            {
+              "name": "電源 VDD",
+              "value": "3.5〜5.3 V"
+            },
+            {
+              "name": "信号の High",
+              "value": "0.7 × VDD 以上"
+            },
+            {
+              "name": "信号の速さ",
+              "value": "800 kb/s"
+            }
+          ],
+          "v_max": 5.3
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "やりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチが行います。circuitCad の読み方のスケッチからは使えません。",
+            "応答するのは、電源があり、最初の 1 個の DIN がマイコンの足につながっているときです (間に 2.2 kΩ までの抵抗が 1 本あってもかまいません)。",
+            "DOUT を次の DIN へつなぐと、順に色が送られます。色はブレッドボードの上に出ます。",
+            "電流は、データシートに無いので、1 色いっぱいで 12 mA (仮の値) としています。",
+            "扱わないもの: 1 秒に約 400 回の点滅 (明るさは平均の電流)、信号の電圧が足りないとき。",
+            "通信の波形 (クロックとデータの High・Low) は回路の電圧には出ません。"
+          ],
+          "name": "PIN_WS2812B",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Worldsemi WS2812B データシート"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "text": ".subckt PIN_WS2812B vdd dout vss din\n* what it says on its wires is the real chip's side (avr-sim's c/pin_parts.c), which moves the sources here\nBq vdd vss I=0.7m*tanh(max(V(vdd,vss),0)/2)\n* the three colours, 0 to 1\nVr r vss DC 0\nVg g vss DC 0\nVb b vss DC 0\nBl vdd vss I=12m*(V(r,vss)+V(g,vss)+V(b,vss))*limit(V(vdd,vss)-2.5,0,1)\nRdin din vss 100Meg\nRdout dout vss 100Meg\n.ends PIN_WS2812B"
+        }
+      },
+      "footprint": "WS2812B_5x5",
+      "kind": "Custom",
+      "pos": [
+        60,
+        40
+      ],
+      "refdes": "D2",
+      "rot": 0,
+      "value": "WS2812B"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        60,
+        60
+      ],
+      "refdes": "C2",
+      "rot": 0,
+      "value": "100n"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CVDD",
+            "note": "電源のバイパス。LED 1 個に 1 つ、すぐそばに",
+            "pin": "1",
+            "to": "GND",
+            "value": "100n"
+          }
+        ],
+        "name": "WS2812B",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "DIN",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "output",
+            "name": "DOUT",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VDD",
+            "number": "1",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "VSS",
+            "number": "3",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "D",
+        "ratings": {
+          "rows": [
+            {
+              "name": "電源 VDD",
+              "value": "3.5〜5.3 V"
+            },
+            {
+              "name": "信号の High",
+              "value": "0.7 × VDD 以上"
+            },
+            {
+              "name": "信号の速さ",
+              "value": "800 kb/s"
+            }
+          ],
+          "v_max": 5.3
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "やりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチが行います。circuitCad の読み方のスケッチからは使えません。",
+            "応答するのは、電源があり、最初の 1 個の DIN がマイコンの足につながっているときです (間に 2.2 kΩ までの抵抗が 1 本あってもかまいません)。",
+            "DOUT を次の DIN へつなぐと、順に色が送られます。色はブレッドボードの上に出ます。",
+            "電流は、データシートに無いので、1 色いっぱいで 12 mA (仮の値) としています。",
+            "扱わないもの: 1 秒に約 400 回の点滅 (明るさは平均の電流)、信号の電圧が足りないとき。",
+            "通信の波形 (クロックとデータの High・Low) は回路の電圧には出ません。"
+          ],
+          "name": "PIN_WS2812B",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Worldsemi WS2812B データシート"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "text": ".subckt PIN_WS2812B vdd dout vss din\n* what it says on its wires is the real chip's side (avr-sim's c/pin_parts.c), which moves the sources here\nBq vdd vss I=0.7m*tanh(max(V(vdd,vss),0)/2)\n* the three colours, 0 to 1\nVr r vss DC 0\nVg g vss DC 0\nVb b vss DC 0\nBl vdd vss I=12m*(V(r,vss)+V(g,vss)+V(b,vss))*limit(V(vdd,vss)-2.5,0,1)\nRdin din vss 100Meg\nRdout dout vss 100Meg\n.ends PIN_WS2812B"
+        }
+      },
+      "footprint": "WS2812B_5x5",
+      "kind": "Custom",
+      "pos": [
+        90,
+        40
+      ],
+      "refdes": "D3",
+      "rot": 0,
+      "value": "WS2812B"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        90,
+        60
+      ],
+      "refdes": "C3",
+      "rot": 0,
+      "value": "100n"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CVDD",
+            "note": "電源のバイパス。LED 1 個に 1 つ、すぐそばに",
+            "pin": "1",
+            "to": "GND",
+            "value": "100n"
+          }
+        ],
+        "name": "WS2812B",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "DIN",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "output",
+            "name": "DOUT",
+            "number": "2",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VDD",
+            "number": "1",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "VSS",
+            "number": "3",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "D",
+        "ratings": {
+          "rows": [
+            {
+              "name": "電源 VDD",
+              "value": "3.5〜5.3 V"
+            },
+            {
+              "name": "信号の High",
+              "value": "0.7 × VDD 以上"
+            },
+            {
+              "name": "信号の速さ",
+              "value": "800 kb/s"
+            }
+          ],
+          "v_max": 5.3
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "やりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチが行います。circuitCad の読み方のスケッチからは使えません。",
+            "応答するのは、電源があり、最初の 1 個の DIN がマイコンの足につながっているときです (間に 2.2 kΩ までの抵抗が 1 本あってもかまいません)。",
+            "DOUT を次の DIN へつなぐと、順に色が送られます。色はブレッドボードの上に出ます。",
+            "電流は、データシートに無いので、1 色いっぱいで 12 mA (仮の値) としています。",
+            "扱わないもの: 1 秒に約 400 回の点滅 (明るさは平均の電流)、信号の電圧が足りないとき。",
+            "通信の波形 (クロックとデータの High・Low) は回路の電圧には出ません。"
+          ],
+          "name": "PIN_WS2812B",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Worldsemi WS2812B データシート"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "text": ".subckt PIN_WS2812B vdd dout vss din\n* what it says on its wires is the real chip's side (avr-sim's c/pin_parts.c), which moves the sources here\nBq vdd vss I=0.7m*tanh(max(V(vdd,vss),0)/2)\n* the three colours, 0 to 1\nVr r vss DC 0\nVg g vss DC 0\nVb b vss DC 0\nBl vdd vss I=12m*(V(r,vss)+V(g,vss)+V(b,vss))*limit(V(vdd,vss)-2.5,0,1)\nRdin din vss 100Meg\nRdout dout vss 100Meg\n.ends PIN_WS2812B"
+        }
+      },
+      "footprint": "WS2812B_5x5",
+      "kind": "Custom",
+      "pos": [
+        120,
+        40
+      ],
+      "refdes": "D4",
+      "rot": 0,
+      "value": "WS2812B"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        120,
+        60
+      ],
+      "refdes": "C4",
+      "rot": 0,
+      "value": "100n"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        -7,
+        -8
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -7,
+        -4
+      ],
+      "text": "TRIG"
+    },
+    {
+      "pos": [
+        -7,
+        -2
+      ],
+      "text": "ECHO"
+    },
+    {
+      "pos": [
+        -7,
+        2
+      ],
+      "text": "DATA"
+    },
+    {
+      "pos": [
+        7,
+        8
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        7,
+        12
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        53,
+        -17
+      ],
+      "text": "TRIG"
+    },
+    {
+      "pos": [
+        67,
+        -15
+      ],
+      "text": "ECHO"
+    },
+    {
+      "pos": [
+        60,
+        -23
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        -7
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        53,
+        -13
+      ],
+      "text": "DIST"
+    },
+    {
+      "pos": [
+        95,
+        -20
+      ],
+      "text": "DIST"
+    },
+    {
+      "pos": [
+        95,
+        -10
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        40,
+        15
+      ],
+      "text": "DATA"
+    },
+    {
+      "pos": [
+        50,
+        15
+      ],
+      "text": "L0"
+    },
+    {
+      "pos": [
+        23,
+        40
+      ],
+      "text": "L0"
+    },
+    {
+      "pos": [
+        37,
+        40
+      ],
+      "text": "L1"
+    },
+    {
+      "pos": [
+        30,
+        33
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        30,
+        47
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        25,
+        60
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        35,
+        60
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        53,
+        40
+      ],
+      "text": "L1"
+    },
+    {
+      "pos": [
+        67,
+        40
+      ],
+      "text": "L2"
+    },
+    {
+      "pos": [
+        60,
+        33
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        47
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        55,
+        60
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        65,
+        60
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        83,
+        40
+      ],
+      "text": "L2"
+    },
+    {
+      "pos": [
+        97,
+        40
+      ],
+      "text": "L3"
+    },
+    {
+      "pos": [
+        90,
+        33
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        90,
+        47
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        85,
+        60
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        95,
+        60
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        113,
+        40
+      ],
+      "text": "L3"
+    },
+    {
+      "pos": [
+        120,
+        33
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        120,
+        47
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        115,
+        60
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        125,
+        60
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "no_connects": [
+    [
+      "U1",
+      "1"
+    ],
+    [
+      "U1",
+      "2"
+    ],
+    [
+      "U1",
+      "3"
+    ],
+    [
+      "U1",
+      "5"
+    ],
+    [
+      "U1",
+      "8"
+    ],
+    [
+      "U1",
+      "10"
+    ],
+    [
+      "U1",
+      "11"
+    ],
+    [
+      "U1",
+      "12"
+    ],
+    [
+      "U1",
+      "13"
+    ],
+    [
+      "U1",
+      "14"
+    ],
+    [
+      "U1",
+      "15"
+    ],
+    [
+      "U1",
+      "16"
+    ],
+    [
+      "U1",
+      "17"
+    ],
+    [
+      "U1",
+      "18"
+    ],
+    [
+      "U1",
+      "19"
+    ],
+    [
+      "U1",
+      "20"
+    ],
+    [
+      "U1",
+      "21"
+    ],
+    [
+      "U1",
+      "22"
+    ],
+    [
+      "U1",
+      "23"
+    ],
+    [
+      "U1",
+      "24"
+    ],
+    [
+      "U1",
+      "25"
+    ],
+    [
+      "U1",
+      "26"
+    ],
+    [
+      "U1",
+      "28"
+    ],
+    [
+      "U1",
+      "30"
+    ],
+    [
+      "D4",
+      "2"
+    ]
+  ],
+  "sketch_real": [
+    "U1"
+  ],
+  "sketches": {
+    "U1": "// HC-SR04 で測った距離で、フルカラー LED (WS2812B) 4 個の光り方を変えます。\n// 近いほどたくさん光り、緑 → 黄 → 赤に変わります (車のバックのセンサーと同じしくみ)\nconst byte TRIG = 3, ECHO = 4;            // LED は D6 (下の PORTD の 6 番)\nconst byte LEDS = 4;\n\n// 1 バイトを上の桁から送る。0 は 0.4 µs、1 は 0.8 µs の High (デジタルの足の命令では間に合わないので、レジスタを直接書く)\nvoid sendByte(byte v) {\n  for (byte k = 0; k < 8; k++, v <<= 1) {\n    if (v & 0x80) {\n      PORTD |= _BV(6);\n      __builtin_avr_delay_cycles(11);\n      PORTD &= ~_BV(6);\n    } else {\n      PORTD |= _BV(6);\n      __builtin_avr_delay_cycles(4);\n      PORTD &= ~_BV(6);\n      __builtin_avr_delay_cycles(6);\n    }\n  }\n}\n\nvoid show(byte count, byte red, byte green) {\n  noInterrupts();                         // 途中で割り込まれると、色が崩れる\n  for (byte k = 0; k < LEDS; k++) {\n    sendByte(k < count ? green : 0);      // 緑・赤・青の順\n    sendByte(k < count ? red : 0);\n    sendByte(0);\n  }\n  interrupts();\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(TRIG, OUTPUT);\n  pinMode(6, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(TRIG, HIGH);               // 10 µs の High で測り始める\n  delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  unsigned long us = pulseIn(ECHO, HIGH, 40000);\n  int cm = us / 58;                       // 音が 1 cm を往復する時間\n  Serial.print(cm);\n  Serial.println(\" cm\");\n\n  if (cm > 200 || us == 0) show(0, 0, 0);\n  else if (cm > 100) show(1, 0, 60);\n  else if (cm > 50) show(2, 0, 60);\n  else if (cm > 20) show(3, 60, 40);\n  else show(4, 80, 0);\n  delay(100);\n}\n"
+  },
+  "wires": [
+    {
+      "a": [
+        -4,
+        -8
+      ],
+      "b": [
+        -7,
+        -8
+      ]
+    },
+    {
+      "a": [
+        -4,
+        -4
+      ],
+      "b": [
+        -7,
+        -4
+      ]
+    },
+    {
+      "a": [
+        -4,
+        -2
+      ],
+      "b": [
+        -7,
+        -2
+      ]
+    },
+    {
+      "a": [
+        -4,
+        2
+      ],
+      "b": [
+        -7,
+        2
+      ]
+    },
+    {
+      "a": [
+        4,
+        8
+      ],
+      "b": [
+        7,
+        8
+      ]
+    },
+    {
+      "a": [
+        4,
+        12
+      ],
+      "b": [
+        7,
+        12
+      ]
+    },
+    {
+      "a": [
+        56,
+        -17
+      ],
+      "b": [
+        53,
+        -17
+      ]
+    },
+    {
+      "a": [
+        64,
+        -15
+      ],
+      "b": [
+        67,
+        -15
+      ]
+    },
+    {
+      "a": [
+        60,
+        -20
+      ],
+      "b": [
+        60,
+        -23
+      ]
+    },
+    {
+      "a": [
+        60,
+        -10
+      ],
+      "b": [
+        60,
+        -7
+      ]
+    },
+    {
+      "a": [
+        56,
+        -13
+      ],
+      "b": [
+        53,
+        -13
+      ]
+    },
+    {
+      "a": [
+        95,
+        -17
+      ],
+      "b": [
+        95,
+        -20
+      ]
+    },
+    {
+      "a": [
+        95,
+        -13
+      ],
+      "b": [
+        95,
+        -10
+      ]
+    },
+    {
+      "a": [
+        43,
+        15
+      ],
+      "b": [
+        40,
+        15
+      ]
+    },
+    {
+      "a": [
+        47,
+        15
+      ],
+      "b": [
+        50,
+        15
+      ]
+    },
+    {
+      "a": [
+        26,
+        40
+      ],
+      "b": [
+        23,
+        40
+      ]
+    },
+    {
+      "a": [
+        34,
+        40
+      ],
+      "b": [
+        37,
+        40
+      ]
+    },
+    {
+      "a": [
+        30,
+        36
+      ],
+      "b": [
+        30,
+        33
+      ]
+    },
+    {
+      "a": [
+        30,
+        44
+      ],
+      "b": [
+        30,
+        47
+      ]
+    },
+    {
+      "a": [
+        28,
+        60
+      ],
+      "b": [
+        25,
+        60
+      ]
+    },
+    {
+      "a": [
+        32,
+        60
+      ],
+      "b": [
+        35,
+        60
+      ]
+    },
+    {
+      "a": [
+        56,
+        40
+      ],
+      "b": [
+        53,
+        40
+      ]
+    },
+    {
+      "a": [
+        64,
+        40
+      ],
+      "b": [
+        67,
+        40
+      ]
+    },
+    {
+      "a": [
+        60,
+        36
+      ],
+      "b": [
+        60,
+        33
+      ]
+    },
+    {
+      "a": [
+        60,
+        44
+      ],
+      "b": [
+        60,
+        47
+      ]
+    },
+    {
+      "a": [
+        58,
+        60
+      ],
+      "b": [
+        55,
+        60
+      ]
+    },
+    {
+      "a": [
+        62,
+        60
+      ],
+      "b": [
+        65,
+        60
+      ]
+    },
+    {
+      "a": [
+        86,
+        40
+      ],
+      "b": [
+        83,
+        40
+      ]
+    },
+    {
+      "a": [
+        94,
+        40
+      ],
+      "b": [
+        97,
+        40
+      ]
+    },
+    {
+      "a": [
+        90,
+        36
+      ],
+      "b": [
+        90,
+        33
+      ]
+    },
+    {
+      "a": [
+        90,
+        44
+      ],
+      "b": [
+        90,
+        47
+      ]
+    },
+    {
+      "a": [
+        88,
+        60
+      ],
+      "b": [
+        85,
+        60
+      ]
+    },
+    {
+      "a": [
+        92,
+        60
+      ],
+      "b": [
+        95,
+        60
+      ]
+    },
+    {
+      "a": [
+        116,
+        40
+      ],
+      "b": [
+        113,
+        40
+      ]
+    },
+    {
+      "a": [
+        120,
+        36
+      ],
+      "b": [
+        120,
+        33
+      ]
+    },
+    {
+      "a": [
+        120,
+        44
+      ],
+      "b": [
+        120,
+        47
+      ]
+    },
+    {
+      "a": [
+        118,
+        60
+      ],
+      "b": [
+        115,
+        60
+      ]
+    },
+    {
+      "a": [
+        122,
+        60
+      ],
+      "b": [
+        125,
+        60
+      ]
+    }
+  ]
+}

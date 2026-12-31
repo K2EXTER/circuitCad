@@ -1,7 +1,7 @@
 {
   "name": "23LC1024-I/P",
   "category": "メモリ・時計",
-  "description": "SPI でつなぐ 1 Mbit (128 KB) の SRAM 23LC1024-I/P (Microchip、DIP-8、2.5〜5.5 V)。マイコンの RAM が足りないとき、測ったデータや音をためる置き場所に。待ち時間なしで何度でも書けるが、電源を切ると消える。ふつうの SPI (4 本) なら SIO2 は開放か VCC へ、HOLD は VCC へ。20 MHz まで。モデルなし (通信の中身はシミュレーションできない)",
+  "description": "SPI でつなぐ 1 Mbit (128 KB) の SRAM 23LC1024-I/P (Microchip、DIP-8、2.5〜5.5 V)。マイコンの RAM が足りないとき、測ったデータや音をためる置き場所に。待ち時間なしで何度でも書けるが、電源を切ると消える。ふつうの SPI (4 本) なら SIO2 は開放か VCC へ、HOLD は VCC へ。20 MHz まで。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
   "datasheet": "https://ww1.microchip.com/downloads/aemDocuments/documents/MPD/ProductDocuments/DataSheets/23A1024-23LC1024-1-Mbit-SPI-Serial-SRAM-with-SDI-and-SQI-Interface-DS20005142.pdf",
   "prefix": "U",
   "value": "23LC1024-I/P",
@@ -103,5 +103,31 @@
         "value": "4 µA (代表)"
       }
     ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "PIN_23LC1024",
+    "text": ".subckt PIN_23LC1024 cs so wp vss si sck hold vcc\n* what it says on its wires is the real chip's side (avr-sim's c/pin_parts.c), which moves the sources here\nRq vcc vss 5Meg\nRcs cs vss 100Meg\nRso so vss 100Meg\nRwp wp vss 100Meg\nRsi si vss 100Meg\nRsck sck vss 100Meg\nRhold hold vss 100Meg\n.ends PIN_23LC1024",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "やりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチが行います。circuitCad の読み方のスケッチからは使えません。",
+      "応答するのは、電源があり、CS・SCK・SI・SO がマイコンの足につながっているときです (間に 2.2 kΩ までの抵抗が 1 本あってもかまいません)。",
+      "HOLD は電源へつないでください (Low だと応答しません)。",
+      "1 バイト・32 バイトのページ・続けて、の 3 つの動き方があります。電源を切ると中身は 0 になります。SDI・SQI (2 本・4 本の線) は扱いません。",
+      "通信の波形 (クロックとデータの High・Low) は回路の電圧には出ません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Microchip 23A1024/23LC1024 データシート (DS20005142)"
+    }
   }
 }

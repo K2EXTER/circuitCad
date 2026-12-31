@@ -241,7 +241,7 @@
 | DC-DC | TL494 | DIP-16 / SOIC-16 (TL494CD) | 動作モデル | TI。PWM の制御 IC。発振・基準・誤差アンプ 2 つ・出力 2 つ |
 | メモリ | AS6C62256-55PCN・AT28C256-15PU | DIP-28 (幅 15.24 mm) | 動作モデル (読み書きできる) | 32 K × 8 の SRAM と EEPROM。中身は消えた状態から。`table=` で決められる |
 | メモリ | 24LC256-I/P・24LC02B-I/P・24LC02B-I/SN | DIP-8 / SOIC-8 | 試作のタブで、本物の命令のマイコンから I²C で読み書き | Microchip。前からある 24LC256-I/SN・CAT24C256 も同じく動く |
-| メモリ | 25LC256-I/P・I/SN、23LC1024-I/P・I/SN | DIP-8 / SOIC-8 | 形だけ | Microchip。SPI の EEPROM と SRAM |
+| メモリ | 25LC256-I/P・I/SN、23LC1024-I/P・I/SN | DIP-8 / SOIC-8 | 試作のタブで、本物の命令のマイコンから | Microchip。SPI の EEPROM と SRAM |
 | マイコン | ATMEGA328P-PU | DIP-28 (幅 7.62 mm) | 試作のタブでスケッチ・本物の命令 | Arduino UNO のマイコン。VCC・AVCC・GND 2 本に電源が要る |
 | マイコン | PIC12F683-I/P・PIC12F1822-I/P・PIC16F1827-I/P | DIP-8 / DIP-18 | 形だけ | Microchip。命令は動かない |
 | ロジック (PLD) | ATF22V10C-15PU | DIP-24 | 形だけ | Microchip。書き込んだ論理は動かない |
@@ -253,8 +253,9 @@
 | ADC・DAC | MCP4725A0T-E/CH・ADS1115IDGSR | SOT-23-6 / VSSOP-10 | 試作のタブで、本物の命令のマイコンから I²C で。出力の電圧と入力の電圧は回路とつながる | Microchip の 12 ビット DAC、TI の 16 ビット ADC |
 | ロジックIC | MCP23017-E/SP・E/SO | DIP-28 / SOIC-28 | 同じ (16 本の足が回路を動かし、読む) | Microchip。I²C の入出力の増設 |
 | メモリ・時計 | DS1307・DS1307Z・DS3231SN | DIP-8 / SOIC-8 / SOIC-16 ワイド | 同じ (時刻・目覚まし・温度) | Maxim。電源を入れ直すと続きから |
-| ADC・センサ | MCP3008-I/P・I/SL、DS18B20 | DIP-16 / SOIC-16、TO-92 | 形だけ | SPI の 10 ビット 8 本、1-Wire の温度センサ |
-| ドライバ | MAX7219CNG・CWG、DRV8825PWP、A4988SETTR-T | DIP-24 / SOIC-24、HTSSOP-28、QFN-28 | 形だけ | LED 8 桁、ステッピングモーター (STEP と DIR) |
+| ADC・センサ | MCP3008-I/P・I/SL、DS18B20 | DIP-16 / SOIC-16、TO-92 | 試作のタブで、本物の命令のマイコンから | SPI の 10 ビット 8 本、1-Wire の温度センサ |
+| ドライバ | MAX7219CNG・CWG | DIP-24 / SOIC-24 | 試作のタブで、本物の命令のマイコンから (つないだ LED が光る) | LED 8 桁 |
+| ドライバ | DRV8825PWP、A4988SETTR-T | HTSSOP-28、QFN-28 | 形だけ | ステッピングモーター (STEP と DIR) |
 | LED | SA56-11SRWA・CA56-12SRWA・CC56-12SRWA | 0.56 インチ、10 ピン / 12 ピン | LED の等価モデル | Kingbright。1 桁のアノードコモン、4 桁のアノードコモンとカソードコモン |
 | モーター | 28BYJ-48 | XH 5 ピンの穴 | 巻線の R と L | 5 V のステッピングモーター。ULN2003A と組。軸の回転は出ない |
 | オペアンプ | TL081CP・TL082CP・TL084CN・LM833N・LM833M・OPA2134PA・OPA2134UA | DIP-8 / DIP-14 / SOIC-8 | 等価モデル | TI。FET 入力の定番と、音声用の低雑音 |
@@ -268,8 +269,9 @@
 | センサ | BME280・BH1750FVI-TR・LM75BIM-5・INA219AIDR・INA226AIDGSR | LGA-8 / WSOF6I / SOIC-8 / SOIC-8 / VSSOP-10 | 試作のタブで、本物の命令のマイコンから I²C で | 温度と湿度と気圧 (気圧は 1013.25 hPa で固定)、明るさ (ピン LUX の 1 V が 1000 lx)、温度と O.S.、電流と電力 |
 | PWM | PCA9685PW | TSSOP-28 | 同じ (16 本の出力が回路とサーボを動かす) | NXP。12 ビット、24〜1526 Hz |
 | マイコン | ESP32-WROOM-32E、PIC12F629-I/P・PIC12F675-I/P | モジュール / DIP-8 | 形だけ | Espressif、Microchip。プログラムと無線は動かない |
-| 通信・ADC・LED | MCP2515-I/P・I/SO、TCA9548APWR、HX711、WS2812B | DIP-18・SOIC-18 / TSSOP-24 / SOP-16 / 5050 | 形だけ | CAN のコントローラ、I²C の切り替え、はかりの ADC、信号 1 本のフルカラー LED |
-| センサのモジュール | HC-SR04、DHT22 (AM2303) | 2.54 mm の 1 列 | 形だけ | 超音波の距離、温度と湿度 |
+| ADC・LED | HX711、WS2812B | SOP-16 / 5050 | 試作のタブで、本物の命令のマイコンから | はかりの ADC、信号 1 本のフルカラー LED |
+| 通信 | MCP2515-I/P・I/SO、TCA9548APWR | DIP-18・SOIC-18 / TSSOP-24 | 形だけ | CAN のコントローラ、I²C の切り替え |
+| センサのモジュール | HC-SR04、DHT22 (AM2303) | 2.54 mm の 1 列 | 試作のタブで、本物の命令のマイコンから | 超音波の距離、温度と湿度 |
 | | TLP785 | DIP-4 | フォトカプラ | 東芝。秋月の売れ筋 1 位級。PC817 と同じピン。GB ランク (CTR 100〜600%) で、モデルの CTR は 5 mA で約 230%、1 mA で約 100%(図とのずれは 15 % 以内) |
 | | PS817 | DIP-4 | フォトカプラ | OptoSupply。PC817 と同じピンの安価な品。CTR は表で 130〜400% (5 mA)、モデルは図の個体の約 120% |
 | | TLP621 | DIP-4 | フォトカプラ | Isocom (もとは東芝の品番)。PC817 と同じピン。CTR は表で 50〜600%、モデルは 5 mA で約 120% |

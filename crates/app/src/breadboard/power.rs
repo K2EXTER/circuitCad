@@ -75,7 +75,8 @@ impl BreadboardView {
             let built = sch.board_circuit(&nets, self.temp_c).map(|c| self.broken.iter().fold(c, |c, (r, f)| sim_core::with_fault(&c, r, *f).unwrap_or(c)));
             match built {
                 Ok(c) => {
-                    let leds: Vec<String> = sch.sch.all_parts().filter(|c| c.kind == sch_core::Kind::Led).map(|c| c.refdes.clone()).collect();
+                    let mut leds: Vec<String> = sch.sch.all_parts().filter(|c| c.kind == sch_core::Kind::Led).map(|c| c.refdes.clone()).collect();
+                    leds.extend(sch.sch.all_parts().flat_map(|c| segments::leds(c).into_iter().flatten()));
                     // the knobs: the DC voltage sources off the board (a bench supply, the light or the signal on a sensor's input)
                     // and the potentiometers on the board
                     let kind_of = |r: &str| sch.sch.part(r).map(|c| c.kind);
@@ -140,9 +141,9 @@ impl BreadboardView {
         }
         lv.frame(ui.input(|i| i.time));
         // an EEPROM keeps its bytes when the supply is cut and the run starts again
-        for s in lv.sensors.iter().filter(|s| !s.bytes.is_empty()) {
-            if self.eeproms.get(&s.refdes).is_none_or(|b| *b != s.bytes) {
-                self.eeproms.insert(s.refdes.clone(), s.bytes.clone());
+        for (refdes, bytes) in lv.sensors.iter().map(|s| (&s.refdes, &s.bytes)).chain(lv.parts.iter().map(|p| (&p.refdes, &p.bytes))).filter(|(_, b)| !b.is_empty()) {
+            if self.eeproms.get(refdes).is_none_or(|b| b != bytes) {
+                self.eeproms.insert(refdes.clone(), bytes.clone());
             }
         }
         if let Some(w) = self.watch.as_mut() {
@@ -227,13 +228,13 @@ impl BreadboardView {
                 restart = r.drag_stopped() || !r.dragged();
             }
         });
-        if lv.sensors.iter().any(|s| matches!(s.kind, I2cKind::Sht31 | I2cKind::Chip(avr_sim::Chip::Bme280))) {
+        if pin_parts::humid(&lv.sensors, &lv.parts) {
             let mut rh = lv.humidity;
             ui.horizontal(|ui| {
                 ui.label(i18n::tr("周りの湿度"));
                 if ui
                     .add(egui::Slider::new(&mut rh, 0.0..=100.0).suffix(" %RH").max_decimals(0))
-                    .on_hover_text(i18n::tr("湿度のセンサー (SHT31・BME280) が測る空気の湿度です。動かしたまま変えられます (温度は下の「周りの温度」)"))
+                    .on_hover_text(i18n::tr("湿度のセンサー (SHT31・BME280・DHT22) が測る空気の湿度です。動かしたまま変えられます (温度は下の「周りの温度」)"))
                     .changed()
                 {
                     lv.humidity = rh;
@@ -255,6 +256,16 @@ impl BreadboardView {
                 };
                 ui.label(egui::RichText::new(why).color(crate::theme::warn()));
             }
+        }
+        for p in lv.parts.iter().filter(|p| p.on.is_none()) {
+            let why = if lv.mcus.iter().all(|m| m.real.is_none() && !m.waiting) {
+                i18n::trf!("{} はマイコンと細かいタイミングで話す部品です。使うには、スケッチの欄で「本物の命令で動かす」を選んでください", p.refdes)
+            } else if lv.mcus.iter().any(|m| m.waiting) {
+                continue;
+            } else {
+                i18n::trf!("{} の通信の線が、マイコンの足につながっていません (間に入れてよいのは 2.2 kΩ までの抵抗 1 本です)", p.refdes)
+            };
+            ui.label(egui::RichText::new(why).color(crate::theme::warn()));
         }
         if restart {
             self.restart = true;
@@ -329,6 +340,12 @@ pub(super) fn draw_running(painter: &egui::Painter, sch: &SchEditor, l: &Layout,
             };
             painter.text(body.right_center() + Vec2::new(pitch * 0.3, 0.0), egui::Align2::LEFT_CENTER, label, font.clone(), Color32::from_gray(40));
         }
+        if let Some(c) = lv.parts.iter().find(|x| x.refdes == p.refdes && x.kind == avr_sim::PinPart::Ws2812b) {
+            segments::draw_colour(painter, rect, c.colour, pitch);
+        }
+        if let Some(comp) = sch.sch.part(&p.refdes) {
+            segments::draw_digits(painter, rect, &segments::leds(comp), |n| lv.current(n).unwrap_or(0.0), pitch);
+        }
         if model.contains("BUZZER") && sounding.iter().any(|(r, v)| *r == p.refdes && sound::loudness(*v).is_some()) {
             // sound waves, pulsing
             let c = rect.center();
@@ -392,6 +409,9 @@ pub(crate) fn add_sensors(lv: &mut Live, sch: &sch_core::Schematic, nets: &Board
         };
         if let Some(kind) = c.custom.as_ref().and_then(|s| s.sim.as_ref()).and_then(|m| I2cKind::of(&m.name)) {
             lv.add_i2c(c.refdes.clone(), kind, kind.pins().iter().map(|n| pin(n)).collect(), eeproms.get(&c.refdes).cloned().unwrap_or_default());
+        } else if let Some(kind) = c.custom.as_ref().and_then(|s| s.sim.as_ref()).and_then(|m| pin_parts::kind_of(&m.name)) {
+            let nets = pin_parts::pins(kind).iter().map(|n| pin(n)).collect();
+            lv.parts.push(pin_parts::PinSensor::new(c.refdes.clone(), kind, nets, eeproms.get(&c.refdes).cloned().unwrap_or_default()));
         } else if is_servo(c) {
             // a servo's shaft follows the pulses on its SIG
             lv.add_servo(c.refdes.clone(), ["GND", "V+", "SIG"].map(pin));

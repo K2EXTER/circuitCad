@@ -19,6 +19,8 @@ use sch_core::breadboard::{auto_layout, board_nets, check, moved, unjoined, net_
 use std::collections::{BTreeMap, BTreeSet};
 
 mod live;
+mod pin_parts;
+mod segments;
 mod flow_dots;
 pub(crate) mod sketch_ui;
 mod code_edit;

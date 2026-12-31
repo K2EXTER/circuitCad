@@ -5654,6 +5654,132 @@ fn write_sensor_and_amp_examples() {
     save(&s, "audio_lm1875.schjson", crate::schematic::SheetSettings { tran_stop: "20m".into(), tran_step: "5u".into(), ..Default::default() });
 }
 
+/// The sketches of the samples whose parts speak on the chip's own pins (run by the live view's tests as well).
+pub const THERMOMETER_SKETCH: &str = include_str!("../../../avr-sim/tests/firmware/thermometer.ino");
+pub const DISTANCE_SKETCH: &str = include_str!("../../../avr-sim/tests/firmware/distance_light.ino");
+pub const SCALE_SKETCH: &str = include_str!("../../../avr-sim/tests/firmware/scale.ino");
+pub const SPI_LOGGER_SKETCH: &str = include_str!("../../../avr-sim/tests/firmware/spi_logger.ino");
+
+/// The samples of the parts on the Nano's own pins (avr-sim's c/pin_parts.c): a DS18B20's temperature on four digits behind a MAX7219, an
+/// HC-SR04's distance as the light of four WS2812B, a load cell read by an HX711, and an MCP3008, a 25LC256 and a DHT22 together.
+/// `cargo test -p app write_pin_part_examples -- --ignored`
+#[test]
+#[ignore]
+fn write_pin_part_examples() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let chip = |s: &mut sch_core::Schematic, name: &str, at: (i32, i32), pins: &[(&str, &str)]| {
+        let p = library_part(name);
+        let u = s.add_custom(p.symbol(), &p.default_value(), &p.footprint_name(), at, 0);
+        for q in &p.pins {
+            match pins.iter().find(|(n, _)| *n == q.name || *n == q.number) {
+                Some((_, net)) => label_ic(s, u, &q.number, net),
+                // left open on purpose
+                None => s.no_connects.push((s.components[u].refdes.clone(), q.number.clone())),
+            }
+        }
+        s.components[u].refdes.clone()
+    };
+    let two = |s: &mut sch_core::Schematic, kind: Kind, value: &str, at: (i32, i32), a: (&str, &str), b: (&str, &str)| {
+        let c = s.add(kind, at, 0);
+        s.components[c].value = value.into();
+        label_pin(s, c, a.0, a.1);
+        label_pin(s, c, b.0, b.1);
+        c
+    };
+    let r = |s: &mut sch_core::Schematic, value: &str, at: (i32, i32), a: &str, b: &str| two(s, Kind::Resistor, value, at, ("1", a), ("2", b));
+    let c = |s: &mut sch_core::Schematic, value: &str, at: (i32, i32), a: &str, b: &str| two(s, Kind::Capacitor, value, at, ("1", a), ("2", b));
+    let v = |s: &mut sch_core::Schematic, value: &str, at: (i32, i32), a: &str, b: &str| two(s, Kind::VSource, value, at, ("+", a), ("-", b));
+    let save = |s: &sch_core::Schematic, name: &str, u: &str, text: &str| {
+        let mut v = serde_json::to_value(s).unwrap();
+        let settings = crate::schematic::SheetSettings {
+            sketches: [(u.to_string(), text.to_string())].into_iter().collect(),
+            sketch_real: [u.to_string()].into_iter().collect(),
+            ..Default::default()
+        };
+        crate::schematic::with_settings(&mut v, &settings);
+        std::fs::write(root.join(name), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+    };
+    let nano = [("5V", "5V"), ("4", "GND"), ("29", "GND")];
+
+    // the thermometer
+    let mut s = sch_core::Schematic::default();
+    let u = chip(&mut s, "ARDUINO_NANO", (0, 0), &[&nano[..], &[("D2", "DQ"), ("D10", "LOAD"), ("D11", "DIN"), ("D13", "CLK")]].concat());
+    chip(&mut s, "DS18B20", (0, 45), &[("DQ", "DQ"), ("VDD", "5V"), ("GND", "GND")]);
+    let segs = ["A", "B", "C", "D", "E", "F", "G", "DP"].map(|x| (format!("SEG{x}"), format!("S{x}")));
+    let mut pins = vec![("DIN", "DIN"), ("CLK", "CLK"), ("LOAD", "LOAD"), ("ISET", "ISET"), ("V+", "5V"), ("GND", "GND"), ("DIG0", "K1"), ("DIG1", "K2"), ("DIG2", "K3"), ("DIG3", "K4")];
+    pins.extend(segs.iter().map(|(a, b)| (a.as_str(), b.as_str())));
+    chip(&mut s, "MAX7219CNG", (65, 0), &pins);
+    // the right-hand digit is the first
+    let mut pins = vec![("DIG4", "K1"), ("DIG3", "K2"), ("DIG2", "K3"), ("DIG1", "K4")];
+    pins.extend(["a", "b", "c", "d", "e", "f", "g", "dp"].into_iter().zip(segs.iter().map(|(_, b)| b.as_str())));
+    chip(&mut s, "CC56-12SRWA", (120, 0), &pins);
+    r(&mut s, "30k", (65, 50), "5V", "ISET");
+    r(&mut s, "4.7k", (0, 65), "5V", "DQ");
+    c(&mut s, "100n", (65, 60), "5V", "GND");
+    let big = c(&mut s, "10u", (65, 70), "5V", "GND");
+    s.components[big].footprint = "CP_Radial_D5_P2.0".into();
+    save(&s, "thermometer_max7219.schjson", &u, THERMOMETER_SKETCH);
+
+    // the distance light
+    let mut s = sch_core::Schematic::default();
+    let u = chip(&mut s, "ARDUINO_NANO", (0, 0), &[&nano[..], &[("D3", "TRIG"), ("D4", "ECHO"), ("D6", "DATA")]].concat());
+    chip(&mut s, "HC-SR04", (60, -15), &[("VCC", "5V"), ("GND", "GND"), ("TRIG", "TRIG"), ("ECHO", "ECHO"), ("DIST", "DIST")]);
+    let far = v(&mut s, "0.8", (95, -15), "DIST", "GND");
+    s.components[far].sim_only = true;
+    r(&mut s, "330", (45, 15), "DATA", "L0");
+    for k in 0..4 {
+        let (din, dout) = (format!("L{k}"), format!("L{}", k + 1));
+        let mut pins = vec![("VDD", "5V"), ("VSS", "GND"), ("DIN", din.as_str())];
+        if k < 3 {
+            pins.push(("DOUT", &dout));
+        }
+        chip(&mut s, "WS2812B", (30 + 30 * k, 40), &pins);
+        c(&mut s, "100n", (30 + 30 * k, 60), "5V", "GND");
+    }
+    save(&s, "distance_ws2812b.schjson", &u, DISTANCE_SKETCH);
+
+    // the scale: a load cell's bridge of 350 ohm; V1 is the load (1 V a kilogram), as the bridge's own small voltage
+    let mut s = sch_core::Schematic::default();
+    let u = chip(&mut s, "ARDUINO_NANO", (0, 0), &[&nano[..], &[("D2", "SCK"), ("D3", "DOUT")]].concat());
+    chip(
+        &mut s,
+        "HX711",
+        (60, 0),
+        &[("PD_SCK", "SCK"), ("DOUT", "DOUT"), ("INA+", "SP"), ("INA-", "SN"), ("INB+", "GND"), ("INB-", "GND"), ("VSUP", "5V"), ("AVDD", "5V"), ("DVDD", "5V"), ("AGND", "GND"), ("VFB", "GND"), ("VBG", "VBG"), ("RATE", "GND"), ("XI", "GND")],
+    );
+    c(&mut s, "100n", (60, 40), "VBG", "GND");
+    c(&mut s, "100n", (60, 50), "5V", "GND");
+    let big = c(&mut s, "10u", (60, 60), "5V", "GND");
+    s.components[big].footprint = "CP_Radial_D5_P2.0".into();
+    r(&mut s, "350", (110, -20), "5V", "SP");
+    r(&mut s, "350", (110, -5), "SP", "GND");
+    r(&mut s, "350", (110, 10), "5V", "SN");
+    r(&mut s, "350", (110, 25), "SN", "GND");
+    let load = v(&mut s, "0.3", (150, 0), "LOAD", "GND");
+    let push = r(&mut s, "175k", (150, 25), "LOAD", "SP");
+    s.components[load].sim_only = true;
+    s.components[push].sim_only = true;
+    save(&s, "scale_hx711.schjson", &u, SCALE_SKETCH);
+
+    // three on their wires
+    let mut s = sch_core::Schematic::default();
+    let u = chip(&mut s, "ARDUINO_NANO", (0, 0), &[&nano[..], &[("D2", "DATA"), ("D9", "CSM"), ("D10", "CSA"), ("D11", "MOSI"), ("D12", "MISO"), ("D13", "SCK")]].concat());
+    let mut pins = vec![("VDD", "5V"), ("VREF", "5V"), ("AGND", "GND"), ("DGND", "GND"), ("CS/SHDN", "CSA"), ("CLK", "SCK"), ("DIN", "MOSI"), ("DOUT", "MISO"), ("CH0", "KNOB")];
+    pins.extend(["CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7"].map(|n| (n, "GND")));
+    chip(&mut s, "MCP3008-I/P", (60, 0), &pins);
+    chip(&mut s, "25LC256-I/P", (60, 45), &[("VCC", "5V"), ("VSS", "GND"), ("CS", "CSM"), ("SCK", "SCK"), ("SI", "MOSI"), ("SO", "MISO"), ("WP", "5V"), ("HOLD", "5V")]);
+    chip(&mut s, "DHT22 (AM2303)", (0, 45), &[("VDD", "5V"), ("GND", "GND"), ("DATA", "DATA")]);
+    r(&mut s, "10k", (0, 65), "5V", "DATA");
+    let vr = s.add(Kind::Pot, (105, 0), 1);
+    s.components[vr].value = "10k POS=30".into();
+    label_pin(&mut s, vr, "1", "5V");
+    label_pin(&mut s, vr, "2", "KNOB");
+    label_pin(&mut s, vr, "3", "GND");
+    c(&mut s, "100n", (105, 40), "5V", "GND");
+    c(&mut s, "1u", (105, 50), "5V", "GND");
+    save(&s, "spi_logger_mcp3008.schjson", &u, SPI_LOGGER_SKETCH);
+}
+
 /// The ATtiny85 sample (W5 ③): an ATtiny85 (DIP-8) on a 5 V bench supply, an LED on PB1 (330 ohm) blinking at the pace a
 /// potentiometer on A1 (PB2) sets. `cargo test -p app write_attiny85_example -- --ignored`
 #[test]

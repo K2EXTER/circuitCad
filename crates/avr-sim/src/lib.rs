@@ -55,6 +55,36 @@ struct CcEvent {
     timer: u8,
 }
 
+/// The parts on the chip's own pins (c/pin_parts.c): SPI, one wire, and timing of their own. The wires in the order of `Avr::add_part`, what
+/// `Avr::set_part` gives, what `Avr::part_out` tells and what `Avr::part_mem` holds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(i32)]
+pub enum PinPart {
+    /// A 10-bit ADC. Wires: CS, CLK, DIN, DOUT. In: CH0..CH7 and VREF (volts from its ground).
+    Mcp3008 = 0,
+    /// A display driver. Wires: LOAD, CLK, DIN; `num`: the number + 1 of the one before it in a chain (0: none). Out: the segments of each
+    /// digit (bit 6 a … bit 0 g, bit 7 the point), how many digits are scanned (0: shut down), the share of a digit's time it is lit.
+    Max7219 = 1,
+    /// An EEPROM of 32 KB. Wires: CS, SCK, SI, SO. Memory: its bytes.
+    Eeprom25lc256 = 2,
+    /// A RAM of 128 KB. Wires as the EEPROM's.
+    Sram23lc1024 = 3,
+    /// A thermometer. Wire: DQ. In: deg C, 1 when it has a supply of its own. `num`: its serial number. Memory: TH, TL, configuration.
+    Ds18b20 = 4,
+    /// A thermometer and hygrometer. Wire: DATA. In: deg C, %RH.
+    Dht22 = 5,
+    /// A chain of `num` colour LEDs. Wire: DIN of the first. Memory: green, red and blue of each, as shown.
+    Ws2812b = 6,
+    /// A distance meter. Wires: TRIG, ECHO. In: metres. Out: ECHO.
+    HcSr04 = 7,
+    /// A load cell's ADC. Wires: PD_SCK, DOUT. In: INA+, INA-, INB+, INB-, AVDD (volts), RATE (0 or 1).
+    Hx711 = 8,
+}
+
+/// The wires a part has at most, and what `Avr::part_out` tells.
+pub const PART_WIRES: usize = 4;
+pub const PART_OUT: usize = 10;
+
 unsafe extern "C" {
     fn ccavr_new(mcu: *const c_char, freq: u32, vcc_mv: u32) -> *mut CcAvr;
     fn ccavr_free(c: *mut CcAvr);
@@ -76,6 +106,11 @@ unsafe extern "C" {
     fn ccavr_chip_set(c: *mut CcAvr, addr: u8, powered: i32, present: i32, inputs: *const f64, n: i32);
     fn ccavr_chip_out(c: *mut CcAvr, addr: u8, out: *mut f64) -> i32;
     fn ccavr_chip_mem(c: *mut CcAvr, addr: u8, size: *mut u32, writes: *mut u32) -> *mut u8;
+    fn ccavr_part_add(c: *mut CcAvr, kind: i32, ports: *const u8, bits: *const u8, num: u32) -> i32;
+    fn ccavr_part_set(c: *mut CcAvr, id: i32, powered: i32, inputs: *const f64, n: i32);
+    fn ccavr_part_out(c: *mut CcAvr, id: i32, out: *mut f64);
+    fn ccavr_part_mem(c: *mut CcAvr, id: i32, size: *mut u32, writes: *mut u32) -> *mut u8;
+    fn ccavr_part_on(c: *mut CcAvr, port: u8, bit: u8) -> i32;
 }
 
 /// simavr's states of the core (`cpu_Done`, `cpu_Crashed`: it stopped).
@@ -270,6 +305,49 @@ impl Avr {
         let (mut n, mut w) = (0, 0);
         let mem = unsafe { ccavr_chip_mem(self.c, addr, &mut n, &mut w) };
         (!mem.is_null()).then(|| (unsafe { std::slice::from_raw_parts(mem, n as usize) }, w))
+    }
+
+    /// A part on the chip's pins ([`PinPart`]; `wires`: the port and bit each of its wires goes to), holding `bytes` (what `part_mem` gave
+    /// before; empty: as new). Its number, or None when a wire it needs goes nowhere or there is no room.
+    pub fn add_part(&mut self, kind: PinPart, wires: &[Option<(char, u8)>], num: u32, bytes: &[u8]) -> Option<usize> {
+        let (mut ports, mut bits) = ([0u8; PART_WIRES], [0u8; PART_WIRES]);
+        for (k, w) in wires.iter().take(PART_WIRES).enumerate() {
+            if let Some((p, b)) = w {
+                (ports[k], bits[k]) = (*p as u8, *b);
+            }
+        }
+        let id = unsafe { ccavr_part_add(self.c, kind as i32, ports.as_ptr(), bits.as_ptr(), num) };
+        let id = usize::try_from(id).ok()?;
+        let (mut n, mut w) = (0, 0);
+        let mem = unsafe { ccavr_part_mem(self.c, id as i32, &mut n, &mut w) };
+        if !mem.is_null() && bytes.len() == n as usize {
+            unsafe { std::slice::from_raw_parts_mut(mem, n as usize) }.copy_from_slice(bytes);
+        }
+        Some(id)
+    }
+
+    /// Whether a part has its supply, and what it measures now ([`PinPart`]).
+    pub fn set_part(&mut self, id: usize, powered: bool, inputs: &[f64]) {
+        unsafe { ccavr_part_set(self.c, id as i32, powered as i32, inputs.as_ptr(), inputs.len() as i32) }
+    }
+
+    /// What a part does now ([`PinPart`]).
+    pub fn part_out(&self, id: usize) -> [f64; PART_OUT] {
+        let mut out = [0.0; PART_OUT];
+        unsafe { ccavr_part_out(self.c, id as i32, out.as_mut_ptr()) };
+        out
+    }
+
+    /// What a part holds, and how often that has changed (nothing: None).
+    pub fn part_mem(&self, id: usize) -> Option<(&[u8], u32)> {
+        let (mut n, mut w) = (0, 0);
+        let mem = unsafe { ccavr_part_mem(self.c, id as i32, &mut n, &mut w) };
+        (!mem.is_null()).then(|| (unsafe { std::slice::from_raw_parts(mem, n as usize) }, w))
+    }
+
+    /// Whether a part's wire is on this pin.
+    fn part_on(&self, port: char, bit: u8) -> bool {
+        unsafe { ccavr_part_on(self.c, port as u8, bit) != 0 }
     }
 
     /// The pin changes since the last call, oldest first.
@@ -658,8 +736,8 @@ impl Board {
             *o = if after.output(p, b) {
                 let last = edges.rise.max(edges.fall).unwrap_or(0);
                 match edges.pwm {
-                    // still switching: the last edge within one and a half periods
-                    Some((duty, hz)) if pulses(duty, hz) && ((end - last) as f64) < 1.5 * self.avr.freq as f64 / hz => {
+                    // still switching: the last edge within one and a half periods (a part's clock and data are not for the circuit)
+                    Some((duty, hz)) if !self.avr.part_on(p, b) && pulses(duty, hz) && ((end - last) as f64) < 1.5 * self.avr.freq as f64 / hz => {
                         PinOut::Pwm { duty: (duty * 1000.0).round() / 1000.0, hz: hz.round() }
                     }
                     _ => PinOut::Out(after.high(p, b) as u8 as f64),

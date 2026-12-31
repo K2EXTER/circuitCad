@@ -5,6 +5,7 @@
 //! faster than the screen is slowed down by the speed setting; a frame that takes too long to solve leaves the run behind the
 //! clock rather than freezing the window.
 
+use super::pin_parts::{self, PinSensor};
 use avr_sim::Chip;
 use sim_core::{TranRun, TranSettings, Waveform};
 use std::collections::{BTreeMap, VecDeque};
@@ -74,6 +75,8 @@ pub struct Live {
     pub mcus: Vec<Mcu>,
     /// The sensors a real chip reads over I2C (W5 ⑤): what they measure is the room's temperature and `humidity`.
     pub sensors: Vec<I2cSensor>,
+    /// The parts it speaks to on its other pins (`pin_parts`).
+    pub parts: Vec<PinSensor>,
     pub room_c: f64,
     pub humidity: f64,
     /// Supplies given before their board is added (`set_supply`).
@@ -192,7 +195,7 @@ const SHT_VMAX: f64 = 6.0;
 const PRESSURE: f64 = 101_325.0;
 
 /// A net's voltage now (ground 0 V, a pin on no net 0 V).
-fn net_volts(run: &TranRun, net: &Option<String>) -> f64 {
+pub(super) fn net_volts(run: &TranRun, net: &Option<String>) -> f64 {
     match net.as_deref() {
         Some(n) if is_ground(n) => 0.0,
         Some(n) => run.voltage(n).unwrap_or(0.0),
@@ -364,7 +367,7 @@ pub struct Mcu {
     /// Which board (Nano, Mega): its pins' numbers and names, the chip the real instructions run on.
     pub board: sim_core::sketch::Board,
     pub machine: Option<sim_core::sketch::Machine>,
-    nets: Vec<Option<String>>,
+    pub(super) nets: Vec<Option<String>>,
     pub real: Option<avr_sim::Board>,
     /// The real chip is waiting for its program (being built); the pins are inputs meanwhile.
     pub waiting: bool,
@@ -474,6 +477,7 @@ impl Live {
             trace: VecDeque::new(),
             mcus: vec![],
             sensors: vec![],
+            parts: vec![],
             room_c: 25.0,
             humidity: 50.0,
             pending_supply: BTreeMap::new(),
@@ -546,6 +550,7 @@ impl Live {
                 }
             }
         }
+        pin_parts::attach(&mut self.parts, m, &mut chip, &self.circuit);
         m.real = Some(chip);
         m.real_from = now;
         self.run_mcus();
@@ -557,7 +562,7 @@ impl Live {
     fn run_mcus(&mut self) {
         let Some(run) = self.run.as_mut() else { return };
         let now = run.time();
-        let (sensors, room, rh) = (&mut self.sensors, self.room_c, self.humidity);
+        let (sensors, parts, room, rh) = (&mut self.sensors, &mut self.parts, self.room_c, self.humidity);
         for m in &mut self.mcus {
             // a chip without its supply stands still, its pins let go (its time stops: it goes on from there when powered)
             if let Some([vcc, gnd]) = &m.supply
@@ -609,6 +614,7 @@ impl Live {
                         }
                     }
                 }
+                pin_parts::give(parts, &m.refdes, nano, run, room, rh);
                 let mut io = RunIo { run, refdes: &m.refdes, board: m.board, nets: &m.nets };
                 // the chip runs to now with the circuit's voltages as they are; what its pins did on the way drives the next step
                 let volts: Vec<f64> = (0..m.board.pins() as u8).map(|p| io.volts(p)).collect();
@@ -625,6 +631,7 @@ impl Live {
                         io.drive(pin as u8, d);
                     }
                 }
+                pin_parts::take(parts, &m.refdes, nano, run);
                 // what an EEPROM or a clock was given stays in it, and a register part moves its pins
                 for s in sensors.iter_mut().filter(|s| s.kind != I2cKind::Sht31) {
                     let Some(addr) = s.on.iter().find(|(r, _)| *r == m.refdes).map(|(_, a)| *a) else { continue };
@@ -828,6 +835,10 @@ impl Live {
             if let (Some(name), Some(v)) = (s.name.strip_prefix("I(").and_then(|n| n.strip_suffix(')')), mean(&s.values)) {
                 self.currents.insert(name.to_string(), v);
             }
+        }
+        // the LEDs a display driver scans, worked out beside the circuit
+        for (name, i) in self.parts.iter().flat_map(|p| &p.lights) {
+            self.currents.insert(name.clone(), *i);
         }
         self.volts = run.voltages().into_iter().collect();
         for s in &got.signals {
@@ -1189,7 +1200,9 @@ mod tests {
         let l = sch_core::breadboard::auto_layout(&e.sch);
         let nets = sch_core::breadboard::board_nets(&e.sch, &l);
         let leds: Vec<String> = e.sch.components.iter().filter(|c| c.kind == sch_core::Kind::Led).map(|c| c.refdes.clone()).collect();
-        let mut live = Live::start(e.board_circuit(&nets, None).unwrap(), &leds, e.live_switches(), &[]);
+        let leds: Vec<String> = leds.into_iter().chain(e.sch.components.iter().flat_map(crate::breadboard::segments::leds).flatten()).collect();
+        let knobs: Vec<String> = e.sch.components.iter().filter(|c| c.kind == sch_core::Kind::VSource).map(|c| c.refdes.clone()).collect();
+        let mut live = Live::start(e.board_circuit(&nets, None).unwrap(), &leds, e.live_switches(), &knobs);
         crate::breadboard::power::add_sensors(&mut live, &e.sch, &nets, held);
         let image = avr_sim::read_elf(elf).unwrap();
         for refdes in crate::breadboard::sketch_ui::boards(&e.sch) {
@@ -1432,6 +1445,8 @@ void loop() {{ delay(100); }}"));
         let mut live = with_program(&e, include_bytes!("../../../avr-sim/tests/firmware/chips.elf"));
         assert!(live.error.is_none(), "{:?}", live.error);
         run_for(&mut live, 0.2);
+        // (the voltage told is the mean of the last call's time: one long call would hold the start as well)
+        run_for(&mut live, 0.01);
         // the sketch leaves the DAC at three quarters of 5 V; the ADC's last reading, AIN0 - AIN1 at 2.048 V, is over its range
         let v = live.voltage("OUTA").unwrap();
         assert!((v - 3.75).abs() < 0.02, "{v}");
@@ -1479,6 +1494,74 @@ void loop() {{ delay(100); }}"));
         run_for(&mut live, 0.9);
         let (a, b) = at(&live);
         assert!((a - 150.0).abs() < 1.5 && (b - 30.0).abs() < 1.5, "{a} {b}");
+    }
+
+    /// The thermometer sample: the DS18B20 tells the room's temperature and the MAX7219 lights the digits; the light of a segment is its
+    /// share of the scan.
+    #[test]
+    fn the_thermometer_shows_the_room() {
+        let mut live = with_program(&sample("thermometer_max7219.schjson"), include_bytes!("../../../avr-sim/tests/firmware/thermometer.elf"));
+        assert!(live.error.is_none(), "{:?}", live.error);
+        assert!(live.parts.iter().all(|p| p.on.is_some()), "{:?}", live.parts.iter().map(|p| (&p.refdes, &p.on)).collect::<Vec<_>>());
+        live.room_c = 23.5;
+        run_for(&mut live, 0.9);
+        assert_eq!(lines(&live), ["23.5"]);
+        // from the left: dark, 2, 3., 5
+        let on = |live: &Live, seg: &str| live.current(&format!("DS1.D{seg}")).unwrap_or(-1.0);
+        let shown: Vec<String> = (1..=4).map(|d| ["a", "b", "c", "d", "e", "f", "g", "dp"].iter().filter(|s| on(&live, &format!("{s}{d}")) > 0.4e-3).copied().collect()).collect();
+        assert_eq!(shown, ["", "abdeg", "abcdgdp", "acdfg"], "{:?}", live.current("DS1.Da2"));
+        // 20 mA a segment (30 kohm) for 17/32 of a quarter of the time
+        let i = on(&live, "a2");
+        assert!((1.8e-3..3.4e-3).contains(&i), "{i}");
+    }
+
+    /// The distance light: 80 cm away two green LEDs, 10 cm four red ones; the chain hears its first DIN through 330 ohm.
+    #[test]
+    fn the_ws2812b_follow_the_distance() {
+        let mut live = with_program(&sample("distance_ws2812b.schjson"), include_bytes!("../../../avr-sim/tests/firmware/distance_light.elf"));
+        assert!(live.parts.iter().all(|p| p.on.is_some()), "{:?}", live.parts.iter().map(|p| (&p.refdes, &p.on)).collect::<Vec<_>>());
+        let colours = |live: &Live| live.parts.iter().filter(|p| p.kind == avr_sim::PinPart::Ws2812b).map(|p| p.colour).collect::<Vec<_>>();
+        run_for(&mut live, 0.2);
+        assert_eq!(colours(&live), [[0, 60, 0], [0, 60, 0], [0, 0, 0], [0, 0, 0]], "{:?}", lines(&live));
+        let k = live.knob_index("V1").unwrap();
+        live.set_knob(k, 0.1);
+        run_for(&mut live, 0.4);
+        assert_eq!(colours(&live), [[80, 0, 0]; 4], "{:?}", lines(&live));
+    }
+
+    /// The scale: the bridge's 0 is taken at the start, then what is put on it is told.
+    #[test]
+    fn the_hx711_weighs_its_load() {
+        let e = sample("scale_hx711.schjson");
+        let mut live = with_program(&e, include_bytes!("../../../avr-sim/tests/firmware/scale.elf"));
+        let k = live.knob_index("V1").unwrap();
+        live.set_knob(k, 0.0);
+        run_for(&mut live, 0.55);
+        live.set_knob(k, 1.0);
+        run_for(&mut live, 1.0);
+        let l = lines(&live);
+        assert_eq!(l[..2], ["ready", "0.0 g"]);
+        let g: f64 = l.last().unwrap().split(' ').next().unwrap().parse().unwrap();
+        assert!((g - 1000.0).abs() < 5.0, "{l:?}");
+    }
+
+    /// The MCP3008, the 25LC256 and the DHT22 together: what the EEPROM was given is there after the supply was cut.
+    #[test]
+    fn the_spi_logger_goes_on_where_it_was() {
+        let elf = include_bytes!("../../../avr-sim/tests/firmware/spi_logger.elf");
+        let e = sample("spi_logger_mcp3008.schjson");
+        let mut live = with_program(&e, elf);
+        (live.room_c, live.humidity) = (-3.0, 41.5);
+        run_for(&mut live, 1.4);
+        let l = lines(&live);
+        assert_eq!(l[0], "0 records");
+        assert!(l[1].ends_with(" V  -3.0 C  41.5 %"), "{l:?}");
+        let mem = live.parts.iter().find(|p| p.kind == avr_sim::PinPart::Eeprom25lc256).unwrap();
+        assert_eq!(mem.bytes[0], 1);
+        let held = [(mem.refdes.clone(), mem.bytes.clone())].into_iter().collect();
+        let mut live = with_program_and(&e, elf, &held);
+        run_for(&mut live, 0.1);
+        assert_eq!(lines(&live), ["1 records"]);
     }
 
     /// The stepping motor sample in circuitCad's reading: the ULN2003A pulls the four windings down one after the other, never more than two

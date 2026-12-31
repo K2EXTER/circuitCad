@@ -1,0 +1,1295 @@
+{
+  "components": [
+    {
+      "custom": {
+        "name": "ARDUINO_NANO",
+        "pins": [
+          {
+            "kind": "bidir",
+            "name": "D1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D0",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "name": "RST",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D2",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D3",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D4",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D5",
+            "number": "8",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D6",
+            "number": "9",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D7",
+            "number": "10",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D8",
+            "number": "11",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D9",
+            "number": "12",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D10",
+            "number": "13",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D11",
+            "number": "14",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D12",
+            "number": "15",
+            "side": "left"
+          },
+          {
+            "kind": "bidir",
+            "name": "D13",
+            "number": "16",
+            "side": "right"
+          },
+          {
+            "kind": "power_out",
+            "name": "3V3",
+            "number": "17",
+            "side": "right"
+          },
+          {
+            "name": "AREF",
+            "number": "18",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A0",
+            "number": "19",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A1",
+            "number": "20",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A2",
+            "number": "21",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A3",
+            "number": "22",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A4",
+            "number": "23",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A5",
+            "number": "24",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A6",
+            "number": "25",
+            "side": "right"
+          },
+          {
+            "kind": "bidir",
+            "name": "A7",
+            "number": "26",
+            "side": "right"
+          },
+          {
+            "kind": "power_out",
+            "name": "5V",
+            "number": "27",
+            "side": "right"
+          },
+          {
+            "name": "RST",
+            "number": "28",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "29",
+            "side": "right"
+          },
+          {
+            "name": "VIN",
+            "number": "30",
+            "side": "right"
+          }
+        ],
+        "prefix": "U",
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "ピンごとに、スケッチが決める電源と抵抗を入れただけのモデルです。出力は 25Ω の向こうの 0 V か 5 V (analogWrite はパルス)、入力は 1 GΩ、INPUT_PULLUP は 35 kΩ で 5 V に引きます。",
+            "扱わないもの (circuitCad の読み方のとき): 命令にかかる時間 (delay の間以外は時間が進みません)、割り込み・タイマー・ライブラリ。「本物の命令で動かす」ならこれらも動きます。AREF・VIN・RST のピンと、ピンの電流の上限 (40 mA) の点検は、どちらでも扱いません。 3V3 のピンは 3.3 V を出しますが、流せる電流 (50 mA ほど) の点検はしません。"
+          ],
+          "name": "ARDUINO_NANO",
+          "origin": {
+            "kind": "generic",
+            "source": "Arduino Nano のピン配置と、ATmega328P の出力抵抗・プルアップの代表値"
+          },
+          "params": {},
+          "pins": [
+            "2",
+            "1",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "4",
+            "29",
+            "17"
+          ],
+          "text": ".subckt ARDUINO_NANO d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 a0 a1 a2 a3 a4 a5 a6 a7 v5 gnd gnd2 v33\n* Arduino Nano for the sketch beside the circuit: each of D0..D13 and A0..A7 is a source behind a resistor. The sketch sets them\n* (TranRun::set_source / set_resistance): an output 0 or 5 V behind 25 ohm, an input 1 Gohm, INPUT_PULLUP 5 V behind 35 kohm.\n* 5V is the USB supply behind 0.2 ohm; the chip itself takes about 20 mA.\nVpD0 sd0 gnd DC 0\nRpD0 sd0 d0 1G\nVpD1 sd1 gnd DC 0\nRpD1 sd1 d1 1G\nVpD2 sd2 gnd DC 0\nRpD2 sd2 d2 1G\nVpD3 sd3 gnd DC 0\nRpD3 sd3 d3 1G\nVpD4 sd4 gnd DC 0\nRpD4 sd4 d4 1G\nVpD5 sd5 gnd DC 0\nRpD5 sd5 d5 1G\nVpD6 sd6 gnd DC 0\nRpD6 sd6 d6 1G\nVpD7 sd7 gnd DC 0\nRpD7 sd7 d7 1G\nVpD8 sd8 gnd DC 0\nRpD8 sd8 d8 1G\nVpD9 sd9 gnd DC 0\nRpD9 sd9 d9 1G\nVpD10 sd10 gnd DC 0\nRpD10 sd10 d10 1G\nVpD11 sd11 gnd DC 0\nRpD11 sd11 d11 1G\nVpD12 sd12 gnd DC 0\nRpD12 sd12 d12 1G\nVpD13 sd13 gnd DC 0\nRpD13 sd13 d13 1G\nVpA0 sa0 gnd DC 0\nRpA0 sa0 a0 1G\nVpA1 sa1 gnd DC 0\nRpA1 sa1 a1 1G\nVpA2 sa2 gnd DC 0\nRpA2 sa2 a2 1G\nVpA3 sa3 gnd DC 0\nRpA3 sa3 a3 1G\nVpA4 sa4 gnd DC 0\nRpA4 sa4 a4 1G\nVpA5 sa5 gnd DC 0\nRpA5 sa5 a5 1G\nVpA6 sa6 gnd DC 0\nRpA6 sa6 a6 1G\nVpA7 sa7 gnd DC 0\nRpA7 sa7 a7 1G\nVusb usb gnd DC 5\nRusb usb v5 0.2\nRq v5 gnd 250\nRg gnd gnd2 0.01\n* 3V3: the board's regulator behind 1 ohm; what it gives is taken from 5V\nV33 r33 gnd DC 3.3\nR33 r33 v33 1\nB33 v5 gnd I=V(r33,v33)/1\n.ends ARDUINO_NANO"
+        }
+      },
+      "footprint": "ARDUINO_NANO_DIP30",
+      "kind": "Custom",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "ARDUINO_NANO"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CDVDD",
+            "note": "電源のバイパス",
+            "pin": "16",
+            "to": "GND",
+            "value": "100n"
+          },
+          {
+            "kind": "C",
+            "name": "CAVDD",
+            "note": "アナログの電源のコンデンサ",
+            "pin": "3",
+            "to": "GND",
+            "value": "10u"
+          },
+          {
+            "kind": "C",
+            "name": "CVBG",
+            "note": "基準の電圧のコンデンサ",
+            "pin": "6",
+            "to": "GND",
+            "value": "100n"
+          }
+        ],
+        "name": "HX711",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "INA+",
+            "number": "8",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "INA-",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "INB+",
+            "number": "10",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "INB-",
+            "number": "9",
+            "side": "left"
+          },
+          {
+            "gap": 1,
+            "kind": "passive",
+            "name": "VBG",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "output",
+            "name": "BASE",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "kind": "input",
+            "name": "VFB",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "output",
+            "name": "DOUT",
+            "number": "12",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "PD_SCK",
+            "number": "11",
+            "side": "right"
+          },
+          {
+            "gap": 1,
+            "kind": "input",
+            "name": "RATE",
+            "number": "15",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "XI",
+            "number": "14",
+            "side": "right"
+          },
+          {
+            "kind": "passive",
+            "name": "XO",
+            "number": "13",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VSUP",
+            "number": "1",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "AVDD",
+            "number": "3",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "DVDD",
+            "number": "16",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "AGND",
+            "number": "5",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "rows": [
+            {
+              "name": "電源 AVDD・DVDD",
+              "value": "2.6〜5.5 V"
+            },
+            {
+              "name": "電源 VSUP",
+              "value": "2.7〜5.5 V"
+            },
+            {
+              "condition": "128 倍、AVDD 5 V",
+              "name": "入力の範囲",
+              "value": "±20 mV"
+            }
+          ],
+          "v_max": 5.5
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "やりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチが行います。circuitCad の読み方のスケッチからは使えません。",
+            "応答するのは、電源があり、PD_SCK・DOUT がマイコンの足につながっているときです (間に 2.2 kΩ までの抵抗が 1 本あってもかまいません)。",
+            "INA+ と INA− (または INB+ と INB−) の差を、AVDD を基準に 24 ビットで測ります。倍率 128・64・32 の切り替え、1 秒に 10 回と 80 回、止めてから起こしたときの待ち時間も動きます。XI は GND へつなぐ (中の発振器を使う) ものとしています。",
+            "扱わないもの: 雑音 (実物は下の数桁がいつも揺れます)、ずれと温度による変化、レギュレータ (BASE・VFB)。",
+            "通信の波形 (クロックとデータの High・Low) は回路の電圧には出ません。"
+          ],
+          "name": "PIN_HX711",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Avia HX711 データシート"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16"
+          ],
+          "text": ".subckt PIN_HX711 vsup base avdd vfb agnd vbg inan inap inbn inbp sck dout xo xi rate dvdd\n* what it says on its wires is the real chip's side (avr-sim's c/pin_parts.c), which moves the sources here\nBqa avdd agnd I=1.4m*tanh(max(V(avdd,agnd),0)/2)\nBqd dvdd agnd I=0.1m*tanh(max(V(dvdd,agnd),0)/2)\nVbg bg agnd DC 1.25\nRbg bg vbg 10k\nRvsup vsup agnd 100Meg\nRbase base agnd 100Meg\nRvfb vfb agnd 100Meg\nRinan inan agnd 100Meg\nRinap inap agnd 100Meg\nRinbn inbn agnd 100Meg\nRinbp inbp agnd 100Meg\nRsck sck agnd 100Meg\nRdout dout agnd 100Meg\nRxo xo agnd 100Meg\nRxi xi agnd 100Meg\nRrate rate agnd 100Meg\n.ends PIN_HX711"
+        }
+      },
+      "footprint": "SOIC-16_P1.27",
+      "kind": "Custom",
+      "pos": [
+        60,
+        0
+      ],
+      "refdes": "U2",
+      "rot": 0,
+      "value": "HX711"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        60,
+        40
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "100n"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        60,
+        50
+      ],
+      "refdes": "C2",
+      "rot": 0,
+      "value": "100n"
+    },
+    {
+      "custom": null,
+      "footprint": "CP_Radial_D5_P2.0",
+      "kind": "Capacitor",
+      "pos": [
+        60,
+        60
+      ],
+      "refdes": "C3",
+      "rot": 0,
+      "value": "10u"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        110,
+        -20
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "350"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        110,
+        -5
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "350"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        110,
+        10
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "value": "350"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        110,
+        25
+      ],
+      "refdes": "R4",
+      "rot": 0,
+      "value": "350"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        150,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "sim_only": true,
+      "value": "0.3"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        150,
+        25
+      ],
+      "refdes": "R5",
+      "rot": 0,
+      "sim_only": true,
+      "value": "175k"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        -7,
+        -8
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -7,
+        -6
+      ],
+      "text": "SCK"
+    },
+    {
+      "pos": [
+        -7,
+        -4
+      ],
+      "text": "DOUT"
+    },
+    {
+      "pos": [
+        7,
+        8
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        7,
+        12
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        52,
+        -7
+      ],
+      "text": "SP"
+    },
+    {
+      "pos": [
+        52,
+        -5
+      ],
+      "text": "SN"
+    },
+    {
+      "pos": [
+        52,
+        -3
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        52,
+        -1
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        52,
+        3
+      ],
+      "text": "VBG"
+    },
+    {
+      "pos": [
+        52,
+        7
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        68,
+        -5
+      ],
+      "text": "DOUT"
+    },
+    {
+      "pos": [
+        68,
+        -3
+      ],
+      "text": "SCK"
+    },
+    {
+      "pos": [
+        68,
+        1
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        68,
+        3
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        58,
+        -13
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        -13
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        62,
+        -13
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        13
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        55,
+        40
+      ],
+      "text": "VBG"
+    },
+    {
+      "pos": [
+        65,
+        40
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        55,
+        50
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        65,
+        50
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        55,
+        60
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        65,
+        60
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        105,
+        -20
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        115,
+        -20
+      ],
+      "text": "SP"
+    },
+    {
+      "pos": [
+        105,
+        -5
+      ],
+      "text": "SP"
+    },
+    {
+      "pos": [
+        115,
+        -5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        105,
+        10
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        115,
+        10
+      ],
+      "text": "SN"
+    },
+    {
+      "pos": [
+        105,
+        25
+      ],
+      "text": "SN"
+    },
+    {
+      "pos": [
+        115,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        150,
+        -5
+      ],
+      "text": "LOAD"
+    },
+    {
+      "pos": [
+        150,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        145,
+        25
+      ],
+      "text": "LOAD"
+    },
+    {
+      "pos": [
+        155,
+        25
+      ],
+      "text": "SP"
+    }
+  ],
+  "layout_version": 1,
+  "no_connects": [
+    [
+      "U1",
+      "1"
+    ],
+    [
+      "U1",
+      "2"
+    ],
+    [
+      "U1",
+      "3"
+    ],
+    [
+      "U1",
+      "7"
+    ],
+    [
+      "U1",
+      "8"
+    ],
+    [
+      "U1",
+      "9"
+    ],
+    [
+      "U1",
+      "10"
+    ],
+    [
+      "U1",
+      "11"
+    ],
+    [
+      "U1",
+      "12"
+    ],
+    [
+      "U1",
+      "13"
+    ],
+    [
+      "U1",
+      "14"
+    ],
+    [
+      "U1",
+      "15"
+    ],
+    [
+      "U1",
+      "16"
+    ],
+    [
+      "U1",
+      "17"
+    ],
+    [
+      "U1",
+      "18"
+    ],
+    [
+      "U1",
+      "19"
+    ],
+    [
+      "U1",
+      "20"
+    ],
+    [
+      "U1",
+      "21"
+    ],
+    [
+      "U1",
+      "22"
+    ],
+    [
+      "U1",
+      "23"
+    ],
+    [
+      "U1",
+      "24"
+    ],
+    [
+      "U1",
+      "25"
+    ],
+    [
+      "U1",
+      "26"
+    ],
+    [
+      "U1",
+      "28"
+    ],
+    [
+      "U1",
+      "30"
+    ],
+    [
+      "U2",
+      "2"
+    ],
+    [
+      "U2",
+      "13"
+    ]
+  ],
+  "sketch_real": [
+    "U1"
+  ],
+  "sketches": {
+    "U1": "// HX711 でロードセル (ひずみゲージのブリッジ) を読み、重さをシリアルモニタへ出します。\n// 起動したときを 0 とします (風袋引き)\nconst byte SCK_PIN = 2, DOUT = 3;\nconst float PER_GRAM = 429.67;            // 1 g あたりの数。分かっている重りを載せて決める\n\nlong readRaw() {\n  while (digitalRead(DOUT)) {}            // Low になったら、測り終わっている\n  long v = 0;\n  for (byte k = 0; k < 24; k++) {\n    digitalWrite(SCK_PIN, HIGH);\n    v = v << 1 | digitalRead(DOUT);\n    digitalWrite(SCK_PIN, LOW);\n  }\n  digitalWrite(SCK_PIN, HIGH);            // 25 回目: 次も A の側を 128 倍で\n  digitalWrite(SCK_PIN, LOW);\n  return v << 8 >> 8;                     // 24 ビットの符号を広げる\n}\n\nlong zero;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(SCK_PIN, OUTPUT);\n  zero = readRaw();\n  Serial.println(\"ready\");\n}\n\nvoid loop() {\n  long raw = readRaw();\n  Serial.print((raw - zero) / PER_GRAM, 1);\n  Serial.println(\" g\");\n  delay(400);\n}\n"
+  },
+  "wires": [
+    {
+      "a": [
+        -4,
+        -8
+      ],
+      "b": [
+        -7,
+        -8
+      ]
+    },
+    {
+      "a": [
+        -4,
+        -6
+      ],
+      "b": [
+        -7,
+        -6
+      ]
+    },
+    {
+      "a": [
+        -4,
+        -4
+      ],
+      "b": [
+        -7,
+        -4
+      ]
+    },
+    {
+      "a": [
+        4,
+        8
+      ],
+      "b": [
+        7,
+        8
+      ]
+    },
+    {
+      "a": [
+        4,
+        12
+      ],
+      "b": [
+        7,
+        12
+      ]
+    },
+    {
+      "a": [
+        55,
+        -7
+      ],
+      "b": [
+        52,
+        -7
+      ]
+    },
+    {
+      "a": [
+        55,
+        -5
+      ],
+      "b": [
+        52,
+        -5
+      ]
+    },
+    {
+      "a": [
+        55,
+        -3
+      ],
+      "b": [
+        52,
+        -3
+      ]
+    },
+    {
+      "a": [
+        55,
+        -1
+      ],
+      "b": [
+        52,
+        -1
+      ]
+    },
+    {
+      "a": [
+        55,
+        3
+      ],
+      "b": [
+        52,
+        3
+      ]
+    },
+    {
+      "a": [
+        55,
+        7
+      ],
+      "b": [
+        52,
+        7
+      ]
+    },
+    {
+      "a": [
+        65,
+        -5
+      ],
+      "b": [
+        68,
+        -5
+      ]
+    },
+    {
+      "a": [
+        65,
+        -3
+      ],
+      "b": [
+        68,
+        -3
+      ]
+    },
+    {
+      "a": [
+        65,
+        1
+      ],
+      "b": [
+        68,
+        1
+      ]
+    },
+    {
+      "a": [
+        65,
+        3
+      ],
+      "b": [
+        68,
+        3
+      ]
+    },
+    {
+      "a": [
+        58,
+        -10
+      ],
+      "b": [
+        58,
+        -13
+      ]
+    },
+    {
+      "a": [
+        60,
+        -10
+      ],
+      "b": [
+        60,
+        -13
+      ]
+    },
+    {
+      "a": [
+        62,
+        -10
+      ],
+      "b": [
+        62,
+        -13
+      ]
+    },
+    {
+      "a": [
+        60,
+        10
+      ],
+      "b": [
+        60,
+        13
+      ]
+    },
+    {
+      "a": [
+        58,
+        40
+      ],
+      "b": [
+        55,
+        40
+      ]
+    },
+    {
+      "a": [
+        62,
+        40
+      ],
+      "b": [
+        65,
+        40
+      ]
+    },
+    {
+      "a": [
+        58,
+        50
+      ],
+      "b": [
+        55,
+        50
+      ]
+    },
+    {
+      "a": [
+        62,
+        50
+      ],
+      "b": [
+        65,
+        50
+      ]
+    },
+    {
+      "a": [
+        58,
+        60
+      ],
+      "b": [
+        55,
+        60
+      ]
+    },
+    {
+      "a": [
+        62,
+        60
+      ],
+      "b": [
+        65,
+        60
+      ]
+    },
+    {
+      "a": [
+        108,
+        -20
+      ],
+      "b": [
+        105,
+        -20
+      ]
+    },
+    {
+      "a": [
+        112,
+        -20
+      ],
+      "b": [
+        115,
+        -20
+      ]
+    },
+    {
+      "a": [
+        108,
+        -5
+      ],
+      "b": [
+        105,
+        -5
+      ]
+    },
+    {
+      "a": [
+        112,
+        -5
+      ],
+      "b": [
+        115,
+        -5
+      ]
+    },
+    {
+      "a": [
+        108,
+        10
+      ],
+      "b": [
+        105,
+        10
+      ]
+    },
+    {
+      "a": [
+        112,
+        10
+      ],
+      "b": [
+        115,
+        10
+      ]
+    },
+    {
+      "a": [
+        108,
+        25
+      ],
+      "b": [
+        105,
+        25
+      ]
+    },
+    {
+      "a": [
+        112,
+        25
+      ],
+      "b": [
+        115,
+        25
+      ]
+    },
+    {
+      "a": [
+        150,
+        -2
+      ],
+      "b": [
+        150,
+        -5
+      ]
+    },
+    {
+      "a": [
+        150,
+        2
+      ],
+      "b": [
+        150,
+        5
+      ]
+    },
+    {
+      "a": [
+        148,
+        25
+      ],
+      "b": [
+        145,
+        25
+      ]
+    },
+    {
+      "a": [
+        152,
+        25
+      ],
+      "b": [
+        155,
+        25
+      ]
+    }
+  ]
+}

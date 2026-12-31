@@ -63,6 +63,13 @@
   - PCA9685 の出力は `pulses` の電圧源と 30 Ω。`Live::pulses_on` が出力のネットを見るので、サーボも回る。ON の値 (始まりのずれ) は幅だけに効く。オープンドレインの PWM の High は VDD まで上がる (実物と違う)。
   - Arduino のボード (Nano・UNO・Mega) のモデルに 3V3 のピン (3.3 V・1 Ω、5V から流れる) を足した。3.3 V のセンサーをつなぐため。
   - 試験: `tests/sensors.rs` (`firmware/sensors.ino`)、回路と一緒は `live.rs` の `the_weather_sample_tells_the_room`・`the_ina219_sample_measures_its_load`・`the_pca9685_turns_its_servos` (サンプルのスケッチ `weather.ino`・`power_meter.ino`・`servo_board.ino`)。
+- **足につなぐ部品** (`c/pin_parts.c`、`PinPart`): MCP3008・MAX7219・25LC256・23LC1024・DS18B20・DHT22・WS2812B・HC-SR04・HX711。回路とは 1 ms ごとにしか合わせないので、マイクロ秒の波形はここだけで、AVR のサイクルで動かす。
+  - `line_t` が足 1 本: マイコンの DDR・PORT (`IOPORT_IRQ_DIRECTION_ALL`・`REG_PORT`)、部品の引き (−1・0・1)、回路の電圧 (`idle`) からレベルを決める。simavr は PORT・DDR を知らせたあとに自分で PIN を書き直すので、部品の値は 1 サイクル後のタイマー (`settle`) で入れる。1 本の線の部品は、マイコンが Low に引いた・放したことだけを聞く (部品どうしの Low を聞くと、返事をリセットと読み違える)。
+  - SPI は 2 通り: `shiftOut` などで足が動けば 1 ビットずつ、SPI の回路なら simavr がバイトで知らせるので `pinparts_spi` が 8 ビットに分けて同じ関数を呼ぶ。部品は CLK の立ち上がりで読み、立ち下がりで出すので、モード 0 と 3 の両方で動く。
+  - 部品の足は PWM として回路に渡さない (`Board::advance`)。クロックの速いパルスで回路の計算が止まらないように。
+  - 回路とのつなぎは `app/breadboard/pin_parts.rs`: 通信の線は、2.2 kΩ までの抵抗 1 本を通して足を探す。WS2812B は DOUT → DIN をたどって 1 つの鎖、MAX7219 は DOUT で数珠つなぎ。**MAX7219 の走査は回路で解かない**: 1 秒に 800 回の切り替えを解くと実時間の 1000 倍、1 ms に 1 桁でも 40 倍かかった。SEG と DIG の間の LED (`Element::Diode`) を探し、平均の電流を `Live::currents` に直接入れ、合計だけを電源から引く。
+  - 仮の値: WS2812B の 1 色 12 mA、HC-SR04 が何も聞こえないときの 38 ms (どちらもデータシートに無い)。DS18B20 の番号は部品番号から作る。
+  - 試験: `tests/parts.rs` (`firmware/parts.ino`、9 種を 1 つのスケッチで)、回路と一緒は `live.rs` の `the_thermometer_shows_the_room` など 4 つ (サンプルのスケッチ)。
   - 引き上げ (GPPU) を入れた直後に足を読むと、回路がまだ追いついておらず Low に見える。入れた時点で High とし、次に回路を見たときの値で上書きする。
   - 時計はスケッチが動いている間だけ進む。中身は EEPROM と同じ `Breadboard.eeproms` に残り、次に電源を入れたときに続きから。
   - 試験 `tests/chips.rs` (`chips.ino`: 5 つを Wire だけで読み書き。うるう年・世紀・12 時間表示・目覚まし・割り込み)、`live.rs` の 4 つ (サンプル 3 つと、DAC の電圧を ADC で測る)。

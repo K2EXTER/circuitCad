@@ -1,7 +1,7 @@
 {
   "name": "DHT22 (AM2303)",
   "category": "センサ",
-  "description": "温度と湿度のセンサー (足は 2.54 mm の 1 列、4 本)。学習キットの DHT11 の、より細かく測れる版で、足の並びも同じ。1 本の線 DATA で読む専用のやりかた (I²C ではない)。−40〜125 ℃ ±0.2 ℃、0〜100 % ±2 % (代表)。2 秒に 1 回まで。DATA は 4.7〜10 kΩ で電源へ引き上げる。3 番の足は使わない。モデルなし (測定と通信はシミュレーションできない。スケッチで試すなら SHT31 か BME280)",
+  "description": "温度と湿度のセンサー (足は 2.54 mm の 1 列、4 本)。学習キットの DHT11 の、より細かく測れる版で、足の並びも同じ。1 本の線 DATA で読む専用のやりかた (I²C ではない)。−40〜125 ℃ ±0.2 ℃、0〜100 % ±2 % (代表)。2 秒に 1 回まで。DATA は 4.7〜10 kΩ で電源へ引き上げる。3 番の足は使わない。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
   "datasheet": "https://cdn-shop.adafruit.com/datasheets/DHT22.pdf",
   "prefix": "U",
   "footprint_name": "DHT22_SIP-4",
@@ -82,5 +82,28 @@
       "to": "GND",
       "note": "電源のバイパス"
     }
-  ]
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "PIN_DHT22",
+    "text": ".subckt PIN_DHT22 vdd data nc gnd\n* what it says on its wires is the real chip's side (avr-sim's c/pin_parts.c), which moves the sources here\nBq vdd gnd I=1.1m*tanh(max(V(vdd,gnd),0)/2)\nRdata data gnd 100Meg\nRnc nc gnd 100Meg\n.ends PIN_DHT22",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "limits": [
+      "やりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチが行います。circuitCad の読み方のスケッチからは使えません。",
+      "応答するのは、電源があり、DATA がマイコンの足につながっているときです (間に 2.2 kΩ までの抵抗が 1 本あってもかまいません)。",
+      "DATA は引き上げてください (外の 10 kΩ か、スケッチの INPUT_PULLUP)。",
+      "温度は「周りの温度」、湿度は湿度のつまみを読みます。電源を入れて 1 秒は答えず、2 秒より早く聞くと前の値を返します。",
+      "扱わないもの: 測定の誤差、値が落ち着くまでの遅れ。",
+      "通信の波形 (クロックとデータの High・Low) は回路の電圧には出ません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Aosong AM2303 データシート"
+    }
+  }
 }

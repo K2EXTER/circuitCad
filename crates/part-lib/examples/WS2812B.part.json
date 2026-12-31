@@ -1,7 +1,7 @@
 {
   "name": "WS2812B",
   "category": "LED",
-  "description": "信号 1 本で色を変えられるフルカラー LED (5 × 5 mm の面実装)。NeoPixel と呼ばれるテープや輪の中身。DOUT を次の DIN へつないで何個でも並べられる。電源は 3.5〜5.3 V で (数が多いときは、マイコンとは別の電源から)。5 V で使うと信号の High は 3.5 V 以上要るので、3.3 V のマイコンからはレベル変換 (74AHCT125 など) を入れる。最初の 1 個の DIN に 330 Ω ほどの抵抗を入れる。モデルなし (色の信号はシミュレーションできない)",
+  "description": "信号 1 本で色を変えられるフルカラー LED (5 × 5 mm の面実装)。NeoPixel と呼ばれるテープや輪の中身。DOUT を次の DIN へつないで何個でも並べられる。電源は 3.5〜5.3 V (数が多いときは、マイコンとは別の電源から)。5 V で使うと信号の High は 3.5 V 以上要るので、3.3 V のマイコンからはレベル変換 (74AHCT125 など) を入れる。最初の 1 個の DIN に 330 Ω ほどの抵抗を入れる。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
   "datasheet": "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf",
   "prefix": "D",
   "footprint_name": "WS2812B_5x5",
@@ -99,5 +99,28 @@
       "to": "GND",
       "note": "電源のバイパス。LED 1 個に 1 つ、すぐそばに"
     }
-  ]
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "PIN_WS2812B",
+    "text": ".subckt PIN_WS2812B vdd dout vss din\n* what it says on its wires is the real chip's side (avr-sim's c/pin_parts.c), which moves the sources here\nBq vdd vss I=0.7m*tanh(max(V(vdd,vss),0)/2)\n* the three colours, 0 to 1\nVr r vss DC 0\nVg g vss DC 0\nVb b vss DC 0\nBl vdd vss I=12m*(V(r,vss)+V(g,vss)+V(b,vss))*limit(V(vdd,vss)-2.5,0,1)\nRdin din vss 100Meg\nRdout dout vss 100Meg\n.ends PIN_WS2812B",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "limits": [
+      "やりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチが行います。circuitCad の読み方のスケッチからは使えません。",
+      "応答するのは、電源があり、最初の 1 個の DIN がマイコンの足につながっているときです (間に 2.2 kΩ までの抵抗が 1 本あってもかまいません)。",
+      "DOUT を次の DIN へつなぐと、順に色が送られます。色はブレッドボードの上に出ます。",
+      "電流は、データシートに無いので、1 色いっぱいで 12 mA (仮の値) としています。",
+      "扱わないもの: 1 秒に約 400 回の点滅 (明るさは平均の電流)、信号の電圧が足りないとき。",
+      "通信の波形 (クロックとデータの High・Low) は回路の電圧には出ません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Worldsemi WS2812B データシート"
+    }
+  }
 }

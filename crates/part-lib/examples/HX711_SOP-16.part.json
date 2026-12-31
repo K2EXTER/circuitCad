@@ -1,7 +1,7 @@
 {
   "name": "HX711",
   "category": "ADC",
-  "description": "はかり (ロードセル) の電圧を読む 24 ビットの ADC (SOP-16)。電子ばかりの工作の定番。ロードセルのブリッジを INA+・INA− へつなぐと 128 倍か 64 倍に増やして測る (B の側は 32 倍)。1 秒に 10 回か 80 回 (RATE が Low か High)。マイコンとは DOUT と PD_SCK の 2 本でつなぐ (I²C ではない)。中の発振器を使うなら XI は GND へ、使わないレギュレータの VFB は AGND へ。モデルなし (測るところと通信はシミュレーションできない)",
+  "description": "はかり (ロードセル) の電圧を読む 24 ビットの ADC (SOP-16)。電子ばかりの工作の定番。ロードセルのブリッジを INA+・INA− へつなぐと 128 倍か 64 倍に増やして測る (B の側は 32 倍)。1 秒に 10 回か 80 回 (RATE が Low か High)。マイコンとは DOUT と PD_SCK の 2 本でつなぐ (I²C ではない)。中の発振器を使うなら XI は GND へ、使わないレギュレータの VFB は AGND へ。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
   "datasheet": "https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf",
   "prefix": "U",
   "footprint_name": "SOIC-16_P1.27",
@@ -157,5 +157,39 @@
       "to": "GND",
       "note": "基準の電圧のコンデンサ"
     }
-  ]
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "PIN_HX711",
+    "text": ".subckt PIN_HX711 vsup base avdd vfb agnd vbg inan inap inbn inbp sck dout xo xi rate dvdd\n* what it says on its wires is the real chip's side (avr-sim's c/pin_parts.c), which moves the sources here\nBqa avdd agnd I=1.4m*tanh(max(V(avdd,agnd),0)/2)\nBqd dvdd agnd I=0.1m*tanh(max(V(dvdd,agnd),0)/2)\nVbg bg agnd DC 1.25\nRbg bg vbg 10k\nRvsup vsup agnd 100Meg\nRbase base agnd 100Meg\nRvfb vfb agnd 100Meg\nRinan inan agnd 100Meg\nRinap inap agnd 100Meg\nRinbn inbn agnd 100Meg\nRinbp inbp agnd 100Meg\nRsck sck agnd 100Meg\nRdout dout agnd 100Meg\nRxo xo agnd 100Meg\nRxi xi agnd 100Meg\nRrate rate agnd 100Meg\n.ends PIN_HX711",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "やりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチが行います。circuitCad の読み方のスケッチからは使えません。",
+      "応答するのは、電源があり、PD_SCK・DOUT がマイコンの足につながっているときです (間に 2.2 kΩ までの抵抗が 1 本あってもかまいません)。",
+      "INA+ と INA− (または INB+ と INB−) の差を、AVDD を基準に 24 ビットで測ります。倍率 128・64・32 の切り替え、1 秒に 10 回と 80 回、止めてから起こしたときの待ち時間も動きます。XI は GND へつなぐ (中の発振器を使う) ものとしています。",
+      "扱わないもの: 雑音 (実物は下の数桁がいつも揺れます)、ずれと温度による変化、レギュレータ (BASE・VFB)。",
+      "通信の波形 (クロックとデータの High・Low) は回路の電圧には出ません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Avia HX711 データシート"
+    }
+  }
 }
