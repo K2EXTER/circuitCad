@@ -1,0 +1,172 @@
+{
+  "out": "1n53xxb",
+  "pdf": "1N5333B-D.PDF",
+  "page": [2, 3],
+  "row": "1N53{c}B 1N53{_}B {lo} {nom} {hi} {izt} {zzt} {zzk} {izk} {ir} {vr} {surge} {dvz} {izm}",
+  "family": {
+    "maker": "onsemi",
+    "series": "1N5333B〜1N5388B",
+    "kind": "ツェナーダイオード (5 W、足つき)",
+    "size": "リード (CASE 017AA)",
+    "default": "1N5349B",
+    "drum": "ツェナー電圧 VZ",
+    "drum_tip": "逆向きに電流を流したとき、両端に出る電圧です。守る線の普段の電圧より少し高いものを選びます。5 W を捨てるには、足を短く切って広い銅箔につなぎます。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "VZ (3.3〜200 V)",
+    "search": "ツェナー 定電圧 保護 クランプ 足つき リード 5W 大電力 1N53 1N5349 1N5352 zener"
+  },
+  "base": {
+    "fit": {
+      "kind": "zener",
+      "read": "2026-12-31",
+      "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)",
+      "url": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+      "vf": [
+        1.2,
+        1.0
+      ]
+    },
+    "part": {
+      "category": "ツェナー",
+      "description": "足つきの大きなツェナーダイオード ${V} V (${LO}〜${HI} V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに ${I} mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+      "prefix": "D",
+      "footprint_name": "D_017AA_P15.24",
+      "height": 3.7,
+      "glyph": "zener",
+      "pins": [
+        {
+          "number": "K",
+          "name": "K",
+          "side": "right"
+        },
+        {
+          "number": "A",
+          "name": "A",
+          "side": "left"
+        }
+      ],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {
+            "pin": "K",
+            "x": -7.62,
+            "y": 0.0,
+            "shape": "rect",
+            "w": 2.6,
+            "h": 2.6,
+            "drill": 1.4
+          },
+          {
+            "pin": "A",
+            "x": 7.62,
+            "y": 0.0,
+            "shape": "circle",
+            "w": 2.6,
+            "h": 2.6,
+            "drill": 1.4
+          }
+        ]
+      },
+      "sim": {
+        "kind": "subckt",
+        "pins": [
+          "A",
+          "K"
+        ]
+      },
+      "ratings": {
+        "p_max": 5.0,
+        "t_max": 150.0
+      }
+    }
+  },
+  "variant": {
+    "key": "=nom",
+    "label": "{nom} V",
+    "vars": {
+      "V": "{nom}",
+      "LO": "{lo}",
+      "HI": "{hi}",
+      "I": "{izt}"
+    },
+    "fit": {
+      "name": "1N53{c}B",
+      "vz": "=nom",
+      "izt": "=izt / 1000",
+      "zzt": "=zzt",
+      "zzk": [
+        "=zzk",
+        "=izk / 1000"
+      ],
+      "ir": [
+        "=ir * 1e-6",
+        "=vr"
+      ]
+    },
+    "part": {
+      "ratings": {
+        "i_max": "=izm / 1000",
+        "rows": [
+          {
+            "name": "ツェナー電圧 VZ",
+            "value": "{lo!r}〜{hi!r} V (中心 {nom} V)",
+            "condition": "IZT = {izt} mA"
+          },
+          {
+            "name": "動抵抗 ZZT",
+            "value": "{zzt!r} Ω (最大)",
+            "condition": "IZT = {izt} mA"
+          },
+          {
+            "name": "膝の動抵抗 ZZK",
+            "value": "{zzk!r} Ω (最大)",
+            "condition": "IZK = 1 mA"
+          },
+          {
+            "name": "漏れ電流 IR",
+            "value": "{ir!r} µA (最大)",
+            "condition": "VR = {vr!r} V"
+          },
+          {
+            "name": "最大の直流電流 IZM",
+            "value": "{izm!r} mA",
+            "condition": "足の先が 25 ℃"
+          },
+          {
+            "name": "サージ電流 Ir",
+            "value": "{surge!r} A",
+            "condition": "8.3 ms の四角い波を 1 回"
+          },
+          {
+            "name": "許容損失 PD",
+            "value": "5 W",
+            "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+          },
+          {
+            "name": "熱抵抗 θJL",
+            "value": "25 ℃/W",
+            "condition": "接合部から足まで (足の長さ 9.5 mm)"
+          }
+        ]
+      }
+    },
+    "table": [
+      {
+        "is": "vz",
+        "min": "=lo",
+        "max": "=hi",
+        "at": "=izt / 1000"
+      },
+      {
+        "is": "ir",
+        "max": "=ir * 1e-6",
+        "vr": "=vr"
+      },
+      {
+        "is": "vf",
+        "max": 1.2,
+        "at": 1.0
+      }
+    ]
+  }
+}

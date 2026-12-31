@@ -455,6 +455,67 @@ fn table_ptcs_hold_their_hold_current_and_trip_over_their_trip_current() {
     }
 }
 
+/// The fuses that blow once (`part_lib::fuse`): each kind carries its rated current, melts at two and ten times it when its data sheet's
+/// curve says (within a fifth), and stays open; a short pulse under its I²t leaves the slow one whole and opens the fast one.
+#[test]
+fn table_fuses_melt_where_their_curves_say() {
+    let run = |name: &str, wave: Waveform, tstop: f64| {
+        let def = part_lib::fuse::bundled_parts().iter().find(|p| p.name == name).unwrap_or_else(|| panic!("no {name}"));
+        let mut c = Circuit::new();
+        let (s, a) = (c.node("s"), c.node("a"));
+        // 100 ohm in front of the fuse sets the current
+        c.elements.push(Element::VSource { name: "V1".into(), p: s, n: 0, wave, ac: None });
+        c.elements.push(Element::Resistor { name: "R1".into(), a: s, b: a, r: 100.0 });
+        place(&mut c, def, "F1", &[("1", "a"), ("2", "0")]);
+        let t = transient(&c, &TranSettings { tstop, tstep: tstop / 1000.0, uic: false }).unwrap();
+        let (vs, va) = (t.signal("V(s)").unwrap().values.clone(), t.signal("V(a)").unwrap().values.clone());
+        // open: the whole voltage is across it
+        let open = (0..va.len()).find(|&k| vs[k] > 0.0 && va[k] > 0.5 * vs[k]).map(|k| t.time[k]);
+        (open, va[va.len() - 1] > 0.5 * vs[vs.len() - 1])
+    };
+    let all = part_lib::fuse::Series::bundled();
+    for name in ["SF-1206F100-2", "SF-1206S200-2", "SF-0603S150M-2", "5SF500-R", "5ST63-R", "5ST10-R"] {
+        let row = all.iter().flat_map(|s| &s.rows).find(|r| r.part == name).unwrap();
+        let stages = part_lib::fuse::stages(row).unwrap();
+        assert_eq!(run(name, Waveform::Dc((100.0 + row.ohms) * row.amps), 1000.0).0, None, "{name} at its rated current");
+        for k in [2.5, 10.0] {
+            let want = part_lib::fuse::melts_in(&stages, k * row.amps).unwrap();
+            let (got, stays) = run(name, Waveform::Dc((100.0 + row.ohms) * k * row.amps), 3.0 * want);
+            let got = got.unwrap_or_else(|| panic!("{name} at {k} times: never ({want} s)"));
+            assert!(stays && (got / want - 1.0).abs() < 0.2, "{name} at {k} times: {got} s, the curve {want} s");
+        }
+    }
+    // 15 A for 5 ms: 1.1 A2s, over the 1 A fast chip's 0.034 A2s and under the time-lag tube's 2.4 A2s
+    let pulse = || Waveform::Pulse { v1: 0.0, v2: 1500.0, td: 1e-3, tr: 1e-6, tf: 1e-6, pw: 5e-3, per: 1.0 };
+    assert!(run("SF-1206F100-2", pulse(), 0.02).0.is_some());
+    assert!(run("5ST1-R", pulse(), 0.02).0.is_none());
+}
+
+/// The coils of the tables (`part_lib::coil`): the leaded ones resonate at their self-resonant frequency and lose a tenth of their
+/// inductance at Isat, the radio frequency ones have the table's Q at its frequency.
+#[test]
+fn table_coils_have_their_tables_resonance_and_q() {
+    for name in ["RLB0608-101KL", "RLB0914-101KL", "RLB1314-103KL", "LQW15AN10NJ00D", "LQW18ANR10J00D"] {
+        let def = part_lib::coil::bundled_parts().iter().find(|p| p.name == name).unwrap_or_else(|| panic!("no {name}"));
+        let row = part_lib::coil::Series::for_part(name).unwrap().row(name).unwrap().clone();
+        let mut c = Circuit::new();
+        let a = c.node("a");
+        c.elements.push(Element::ISource { name: "I1".into(), from: 0, to: a, wave: Waveform::Dc(0.0), ac: Some((1.0, 0.0)) });
+        place(&mut c, def, "L1", &[("1", "a"), ("2", "0")]);
+        let z = |f: f64| {
+            let r = ac_analysis(&c, &AcSettings { fstart: f, fstop: f, sweep: AcSweep::Decade(1) }).unwrap();
+            let s = r.signal("V(a)").unwrap();
+            (s.re[0], s.im[0])
+        };
+        let (f0, q, fq) = (row.srf_hz.unwrap(), row.q.unwrap(), row.q_hz.unwrap());
+        // at the resonance the reactance is gone
+        let x = z(f0);
+        assert!(x.1.abs() < 0.05 * x.0, "{name}: {x:?} at {f0} Hz");
+        let x = z(fq);
+        assert!((x.1 / x.0 / q - 1.0).abs() < 0.05, "{name}: Q {} at {fq} Hz, the table {q}", x.1 / x.0);
+    }
+}
+
 /// The fusible resistors (Vishay NFR25, `part_lib::series` with `fusing`): a 10 ohm one at a constant voltage, as the data
 /// sheet measures, is a 10 ohm resistor at its rated power and opens at an overload within its graph's band (and near the
 /// formula laid on it); a 1 kohm NFR25H too, on its own graph.

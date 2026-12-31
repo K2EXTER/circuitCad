@@ -1,0 +1,1104 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "0.5m",
+    "tran_stop": "1",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -60,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "PWL(0 0 1m 0 1.01m 12)"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -60,
+        15
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "sim_only": true,
+      "value": "0.05"
+    },
+    {
+      "custom": {
+        "glyph": "resistor",
+        "name": "SF-1206F200-2",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "F",
+        "ratings": {
+          "i_max": 2.0,
+          "rows": [
+            {
+              "condition": "25 ℃",
+              "name": "定格電流",
+              "value": "2 A"
+            },
+            {
+              "condition": "直流",
+              "name": "定格電圧",
+              "value": "63 V"
+            },
+            {
+              "condition": "63 V。これより大きい電流は安全に切れない",
+              "name": "遮断容量",
+              "value": "50 A"
+            },
+            {
+              "condition": "代表、±25 %",
+              "name": "抵抗",
+              "value": "40.5 mΩ"
+            },
+            {
+              "condition": "定格の 10 倍の電流",
+              "name": "溶断の I²t",
+              "value": "0.181 A²s (代表)"
+            },
+            {
+              "condition": "定格電流に対する割合",
+              "name": "溶断時間",
+              "value": "200 % で 60 秒以内"
+            },
+            {
+              "condition": "暑い所では流せる電流が減る",
+              "name": "使用温度",
+              "value": "−20〜+105 ℃"
+            }
+          ],
+          "v_max": 63.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの表と曲線から作った等価モデルです (メーカーのモデルではありません)。出典: データシート sf-1206f.pdf (SF-1206F Series、REV. J 04/21)。",
+            "素子の熱を 7 段の熱抵抗と熱容量で表し、時間 - 電流の平均の曲線 (12 点、0.000452 s〜90 s) に合わせました。3.301 A より小さい電流では切れません。実物の切れる時間は平均の前後に広く散らばります (同じ電流で半分〜2 倍ほど)。",
+            "電源を入れた瞬間 (DC の動作点) は冷えているものとし、熱は時刻 0 から溜まります。DC 解析では切れません。切れるかどうかは過渡解析で見ます。",
+            "切れたら元に戻りません (過渡解析をやり直すと、新しいヒューズから始まります)。切れるときのアークは入っていないので、定格電圧や遮断容量を超えても切れてしまいます。実物では切れずに燃えることがあります。",
+            "抵抗は冷えているときの値のままです (実物は温まると上がり、定格電流では電圧降下が 1.5〜3 倍になります)。周囲の温度による切れやすさの変化も入っていません。"
+          ],
+          "name": "SF_1206F200_2",
+          "origin": {
+            "kind": "equivalent",
+            "source": "データシート sf-1206f.pdf (SF-1206F Series、REV. J 04/21) (SF-1206F200-2 の行と時間 - 電流の曲線)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt SF_1206F200_2 a b\n* the element's heat x1 (volts) is built up by the current squared through a chain of heat stages, fitted to the data sheet's\n* time-current curve: it melts at x1 = 1 (never below 3.301 A), and a latch then keeps it open\nVs a m DC 0\nRf m n 0.0405\nS1 n b whole 0 SWF\n.model SWF SW(RON=10u ROFF=1G VT=0.5 VW=0.2)\nVh hi 0 1\nBs s 0 V=0.75+(V(x1)-1)\n* set by the melting, reset only at the start (a feedback on x1 itself would be a balance the integrator can stand on)\nBr r 0 V=1-min(time*1e6,1)\nYlat srlatch q whole 0 hi 60 0.75 0 0 0 s r hi 0 0\n* cold at the start (the DC operating point is the moment the power comes on): the heat counts from time 0\nBq 0 x1 I=I(Vs)*I(Vs)*min(time*1e6,1)\nR1 x1 x2 0.004194\nC1 x1 x2 0.2701\nR2 x2 x3 0.01604\nC2 x2 x3 0.354\nR3 x3 x4 0.007188\nC3 x3 x4 19.84\nR4 x4 x5 0.006983\nC4 x4 x5 102.4\nR5 x5 x6 0.0142\nC5 x5 x6 252.3\nR6 x6 x7 0.002541\nC6 x6 x7 7065\nR7 x7 0 0.04065\nC7 x7 0 2214\n.ends SF_1206F200_2"
+        }
+      },
+      "footprint": "Fuse_1206_Bourns_SF-1206F",
+      "kind": "Custom",
+      "pos": [
+        0,
+        0
+      ],
+      "refdes": "F1",
+      "rot": 0,
+      "value": "2A"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        40,
+        -10
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "1000u ESR=0.05"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        40,
+        2
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "sim_only": true,
+      "value": "12"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        80,
+        -10
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "sim_only": true,
+      "value": "1.2"
+    },
+    {
+      "custom": {
+        "glyph": "nmos",
+        "name": "IRLZ34N",
+        "pins": [
+          {
+            "name": "G",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "D",
+            "number": "2",
+            "side": "top"
+          },
+          {
+            "name": "S",
+            "number": "3",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "Q",
+        "ratings": {
+          "i_max": 30.0,
+          "p_max": 68.0,
+          "rows": [
+            {
+              "condition": "ID = 250 µA",
+              "name": "しきい値電圧 VGS(th)",
+              "value": "1〜2 V"
+            },
+            {
+              "condition": "VGS = 10 V、ID = 16 A",
+              "name": "オン抵抗 RDS(on)",
+              "value": "35 mΩ (最大)"
+            },
+            {
+              "condition": "VGS = 5 V、ID = 16 A",
+              "name": "オン抵抗 RDS(on)",
+              "value": "46 mΩ (最大)"
+            },
+            {
+              "condition": "VGS = 4 V、ID = 14 A",
+              "name": "オン抵抗 RDS(on)",
+              "value": "60 mΩ (最大)"
+            },
+            {
+              "name": "ゲート・ソース間電圧",
+              "value": "±16 V (最大)"
+            },
+            {
+              "condition": "接合部の温度の上限まで",
+              "name": "パルスのドレイン電流 IDM",
+              "value": "110 A"
+            },
+            {
+              "condition": "IS = 16 A",
+              "name": "ボディダイオードの順方向電圧",
+              "value": "1.3 V (最大)"
+            },
+            {
+              "name": "ボディダイオードの逆回復時間 trr",
+              "value": "76 ns (代表)"
+            },
+            {
+              "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)",
+              "name": "許容損失 PD",
+              "value": "68 W"
+            }
+          ],
+          "soa": {
+            "curves": [
+              {
+                "points": [
+                  [
+                    8.4,
+                    111.0
+                  ],
+                  [
+                    55.0,
+                    17.0
+                  ]
+                ],
+                "t": 0.0001
+              },
+              {
+                "points": [
+                  [
+                    3.0,
+                    86.3
+                  ],
+                  [
+                    55.0,
+                    4.67
+                  ]
+                ],
+                "t": 0.001
+              },
+              {
+                "points": [
+                  [
+                    1.82,
+                    50.9
+                  ],
+                  [
+                    55.0,
+                    1.66
+                  ]
+                ],
+                "t": 0.01
+              }
+            ],
+            "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値",
+            "tj": 175.0
+          },
+          "t_max": 175.0,
+          "theta_ja": 62.0,
+          "theta_jc": 2.2,
+          "v_max": 55.0
+        },
+        "sim": {
+          "element": "M",
+          "kind": "subckt",
+          "limits": [
+            "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Infineon IRLZ34NPbF データシート (Rev. 2.1, 2026-08-19)。データシートとの比べは docs/models/fitted_families.md。",
+            "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = 25 V) の 25 °C (6 点) とオン抵抗 RDS(on) (3 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+            "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 4 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+            "温度: 図 4 (オン抵抗の温度変化、VGS = 10 V、ID = 27 A) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00475/°C、TC2 = 2.5e-05/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+            "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "IRLZ34N",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Infineon IRLZ34NPbF データシート (Rev. 2.1, 2026-08-19)"
+          },
+          "params": {},
+          "pins": [
+            "2",
+            "1",
+            "3"
+          ],
+          "text": ".subckt IRLZ34N d g s\nRD1 d di 0.00377 TC1=0.004748 TC2=2.498e-05\nRS1 si s 0.02043 TC1=0.004748 TC2=2.498e-05\nM1 di g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=2.217 KP=27.27 CGS=7.86e-10 CGD=9.4e-11)\n.model DBODY D(IS=1.25e-10 N=1.252 RS=0.008997)\n.ends IRLZ34N"
+        }
+      },
+      "footprint": "TO-220-3",
+      "kind": "Custom",
+      "pos": [
+        80,
+        12
+      ],
+      "refdes": "Q1",
+      "rot": 0,
+      "value": "IRLZ34N"
+    },
+    {
+      "custom": {
+        "glyph": "resistor",
+        "name": "5ST2-R",
+        "pins": [
+          {
+            "name": "1",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "2",
+            "number": "2",
+            "side": "right"
+          }
+        ],
+        "prefix": "F",
+        "ratings": {
+          "i_max": 2.0,
+          "rows": [
+            {
+              "condition": "25 ℃",
+              "name": "定格電流",
+              "value": "2 A"
+            },
+            {
+              "condition": "交流",
+              "name": "定格電圧",
+              "value": "250 V"
+            },
+            {
+              "condition": "250 V。これより大きい電流は安全に切れない",
+              "name": "遮断容量",
+              "value": "35 A"
+            },
+            {
+              "condition": "冷えているとき、代表",
+              "name": "抵抗",
+              "value": "28 mΩ"
+            },
+            {
+              "condition": "10 ms より短い時間",
+              "name": "溶断の I²t",
+              "value": "12 A²s (代表)"
+            },
+            {
+              "condition": "定格電流に対する割合",
+              "name": "溶断時間",
+              "value": "150 % で 1 時間以上、210 % で 2 分以内、275 % で 0.6〜10 秒、400 % で 150 ms〜3 秒"
+            },
+            {
+              "condition": "定格電流",
+              "name": "電圧降下",
+              "value": "0.08 V (最大)"
+            },
+            {
+              "condition": "暑い所では流せる電流が減る",
+              "name": "使用温度",
+              "value": "−55〜+125 ℃"
+            }
+          ],
+          "v_max": 250.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの表と曲線から作った等価モデルです (メーカーのモデルではありません)。出典: データシート ds-cp-5st-5stp-series.pdf (Type 5ST / 5STP、Rev. Apr2023)。",
+            "素子の熱を 10 段の熱抵抗と熱容量で表し、時間 - 電流の平均の曲線 (12 点、0.002 s〜9000 s) に合わせました。2.83 A より小さい電流では切れません。実物の切れる時間は平均の前後に広く散らばります (同じ電流で半分〜2 倍ほど)。",
+            "電源を入れた瞬間 (DC の動作点) は冷えているものとし、熱は時刻 0 から溜まります。DC 解析では切れません。切れるかどうかは過渡解析で見ます。",
+            "切れたら元に戻りません (過渡解析をやり直すと、新しいヒューズから始まります)。切れるときのアークは入っていないので、定格電圧や遮断容量を超えても切れてしまいます。実物では切れずに燃えることがあります。",
+            "抵抗は冷えているときの値のままです (実物は温まると上がり、定格電流では電圧降下が 1.5〜3 倍になります)。周囲の温度による切れやすさの変化も入っていません。"
+          ],
+          "name": "5ST2_R",
+          "origin": {
+            "kind": "equivalent",
+            "source": "データシート ds-cp-5st-5stp-series.pdf (Type 5ST / 5STP、Rev. Apr2023) (5ST2-R の行と時間 - 電流の曲線)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2"
+          ],
+          "text": ".subckt 5ST2_R a b\n* the element's heat x1 (volts) is built up by the current squared through a chain of heat stages, fitted to the data sheet's\n* time-current curve: it melts at x1 = 1 (never below 2.83 A), and a latch then keeps it open\nVs a m DC 0\nRf m n 0.028\nS1 n b whole 0 SWF\n.model SWF SW(RON=10u ROFF=1G VT=0.5 VW=0.2)\nVh hi 0 1\nBs s 0 V=0.75+(V(x1)-1)\n* set by the melting, reset only at the start (a feedback on x1 itself would be a balance the integrator can stand on)\nBr r 0 V=1-min(time*1e6,1)\nYlat srlatch q whole 0 hi 60 0.75 0 0 0 s r hi 0 0\n* cold at the start (the DC operating point is the moment the power comes on): the heat counts from time 0\nBq 0 x1 I=I(Vs)*I(Vs)*min(time*1e6,1)\nR1 x1 x2 0.00001096\nC1 x1 x2 91.24\nR2 x2 x3 0.0001731\nC2 x2 x3 142.1\nR3 x3 x4 0.005251\nC3 x3 x4 23.23\nR4 x4 x5 0.01041\nC4 x4 x5 58.11\nR5 x5 x6 0.03352\nC5 x5 x6 89.5\nR6 x6 x7 0.00399\nC6 x6 x7 3728\nR7 x7 x8 0.02923\nC7 x7 x8 2524\nR8 x8 x9 0.007677\nC8 x8 x9 47666\nR9 x9 x10 0.007683\nC9 x9 x10 236218\nR10 x10 0 0.02692\nC10 x10 0 334335\n.ends 5ST2_R"
+        }
+      },
+      "footprint": "Fuse_5x20_P22.5",
+      "kind": "Custom",
+      "pos": [
+        0,
+        50
+      ],
+      "refdes": "F2",
+      "rot": 0,
+      "value": "2A"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        40,
+        40
+      ],
+      "refdes": "C2",
+      "rot": 0,
+      "value": "1000u ESR=0.05"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        40,
+        52
+      ],
+      "refdes": "R4",
+      "rot": 0,
+      "sim_only": true,
+      "value": "12"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        80,
+        40
+      ],
+      "refdes": "R5",
+      "rot": 0,
+      "sim_only": true,
+      "value": "1.2"
+    },
+    {
+      "custom": {
+        "glyph": "nmos",
+        "name": "IRLZ34N",
+        "pins": [
+          {
+            "name": "G",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "D",
+            "number": "2",
+            "side": "top"
+          },
+          {
+            "name": "S",
+            "number": "3",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "Q",
+        "ratings": {
+          "i_max": 30.0,
+          "p_max": 68.0,
+          "rows": [
+            {
+              "condition": "ID = 250 µA",
+              "name": "しきい値電圧 VGS(th)",
+              "value": "1〜2 V"
+            },
+            {
+              "condition": "VGS = 10 V、ID = 16 A",
+              "name": "オン抵抗 RDS(on)",
+              "value": "35 mΩ (最大)"
+            },
+            {
+              "condition": "VGS = 5 V、ID = 16 A",
+              "name": "オン抵抗 RDS(on)",
+              "value": "46 mΩ (最大)"
+            },
+            {
+              "condition": "VGS = 4 V、ID = 14 A",
+              "name": "オン抵抗 RDS(on)",
+              "value": "60 mΩ (最大)"
+            },
+            {
+              "name": "ゲート・ソース間電圧",
+              "value": "±16 V (最大)"
+            },
+            {
+              "condition": "接合部の温度の上限まで",
+              "name": "パルスのドレイン電流 IDM",
+              "value": "110 A"
+            },
+            {
+              "condition": "IS = 16 A",
+              "name": "ボディダイオードの順方向電圧",
+              "value": "1.3 V (最大)"
+            },
+            {
+              "name": "ボディダイオードの逆回復時間 trr",
+              "value": "76 ns (代表)"
+            },
+            {
+              "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)",
+              "name": "許容損失 PD",
+              "value": "68 W"
+            }
+          ],
+          "soa": {
+            "curves": [
+              {
+                "points": [
+                  [
+                    8.4,
+                    111.0
+                  ],
+                  [
+                    55.0,
+                    17.0
+                  ]
+                ],
+                "t": 0.0001
+              },
+              {
+                "points": [
+                  [
+                    3.0,
+                    86.3
+                  ],
+                  [
+                    55.0,
+                    4.67
+                  ]
+                ],
+                "t": 0.001
+              },
+              {
+                "points": [
+                  [
+                    1.82,
+                    50.9
+                  ],
+                  [
+                    55.0,
+                    1.66
+                  ]
+                ],
+                "t": 0.01
+              }
+            ],
+            "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値",
+            "tj": 175.0
+          },
+          "t_max": 175.0,
+          "theta_ja": 62.0,
+          "theta_jc": 2.2,
+          "v_max": 55.0
+        },
+        "sim": {
+          "element": "M",
+          "kind": "subckt",
+          "limits": [
+            "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Infineon IRLZ34NPbF データシート (Rev. 2.1, 2026-08-19)。データシートとの比べは docs/models/fitted_families.md。",
+            "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = 25 V) の 25 °C (6 点) とオン抵抗 RDS(on) (3 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+            "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 4 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+            "温度: 図 4 (オン抵抗の温度変化、VGS = 10 V、ID = 27 A) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00475/°C、TC2 = 2.5e-05/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+            "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "IRLZ34N",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Infineon IRLZ34NPbF データシート (Rev. 2.1, 2026-08-19)"
+          },
+          "params": {},
+          "pins": [
+            "2",
+            "1",
+            "3"
+          ],
+          "text": ".subckt IRLZ34N d g s\nRD1 d di 0.00377 TC1=0.004748 TC2=2.498e-05\nRS1 si s 0.02043 TC1=0.004748 TC2=2.498e-05\nM1 di g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=2.217 KP=27.27 CGS=7.86e-10 CGD=9.4e-11)\n.model DBODY D(IS=1.25e-10 N=1.252 RS=0.008997)\n.ends IRLZ34N"
+        }
+      },
+      "footprint": "TO-220-3",
+      "kind": "Custom",
+      "pos": [
+        80,
+        62
+      ],
+      "refdes": "Q2",
+      "rot": 0,
+      "value": "IRLZ34N"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -60,
+        40
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "sim_only": true,
+      "value": "PULSE(0 5 0.2 1u 1u 10 20)"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        -60,
+        -5
+      ],
+      "text": "IN"
+    },
+    {
+      "pos": [
+        -60,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -65,
+        15
+      ],
+      "text": "IN"
+    },
+    {
+      "pos": [
+        -55,
+        15
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        -5,
+        0
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        5,
+        0
+      ],
+      "text": "OUT1"
+    },
+    {
+      "pos": [
+        35,
+        -10
+      ],
+      "text": "OUT1"
+    },
+    {
+      "pos": [
+        45,
+        -10
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        35,
+        2
+      ],
+      "text": "OUT1"
+    },
+    {
+      "pos": [
+        45,
+        2
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        75,
+        -10
+      ],
+      "text": "OUT1"
+    },
+    {
+      "pos": [
+        85,
+        -10
+      ],
+      "text": "SW1"
+    },
+    {
+      "pos": [
+        75,
+        12
+      ],
+      "text": "OVER"
+    },
+    {
+      "pos": [
+        80,
+        7
+      ],
+      "text": "SW1"
+    },
+    {
+      "pos": [
+        80,
+        17
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -5,
+        50
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        5,
+        50
+      ],
+      "text": "OUT2"
+    },
+    {
+      "pos": [
+        35,
+        40
+      ],
+      "text": "OUT2"
+    },
+    {
+      "pos": [
+        45,
+        40
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        35,
+        52
+      ],
+      "text": "OUT2"
+    },
+    {
+      "pos": [
+        45,
+        52
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        75,
+        40
+      ],
+      "text": "OUT2"
+    },
+    {
+      "pos": [
+        85,
+        40
+      ],
+      "text": "SW2"
+    },
+    {
+      "pos": [
+        75,
+        62
+      ],
+      "text": "OVER"
+    },
+    {
+      "pos": [
+        80,
+        57
+      ],
+      "text": "SW2"
+    },
+    {
+      "pos": [
+        80,
+        67
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -60,
+        35
+      ],
+      "text": "OVER"
+    },
+    {
+      "pos": [
+        -60,
+        45
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        -60,
+        -2
+      ],
+      "b": [
+        -60,
+        -5
+      ]
+    },
+    {
+      "a": [
+        -60,
+        2
+      ],
+      "b": [
+        -60,
+        5
+      ]
+    },
+    {
+      "a": [
+        -62,
+        15
+      ],
+      "b": [
+        -65,
+        15
+      ]
+    },
+    {
+      "a": [
+        -58,
+        15
+      ],
+      "b": [
+        -55,
+        15
+      ]
+    },
+    {
+      "a": [
+        -2,
+        0
+      ],
+      "b": [
+        -5,
+        0
+      ]
+    },
+    {
+      "a": [
+        2,
+        0
+      ],
+      "b": [
+        5,
+        0
+      ]
+    },
+    {
+      "a": [
+        38,
+        -10
+      ],
+      "b": [
+        35,
+        -10
+      ]
+    },
+    {
+      "a": [
+        42,
+        -10
+      ],
+      "b": [
+        45,
+        -10
+      ]
+    },
+    {
+      "a": [
+        38,
+        2
+      ],
+      "b": [
+        35,
+        2
+      ]
+    },
+    {
+      "a": [
+        42,
+        2
+      ],
+      "b": [
+        45,
+        2
+      ]
+    },
+    {
+      "a": [
+        78,
+        -10
+      ],
+      "b": [
+        75,
+        -10
+      ]
+    },
+    {
+      "a": [
+        82,
+        -10
+      ],
+      "b": [
+        85,
+        -10
+      ]
+    },
+    {
+      "a": [
+        78,
+        12
+      ],
+      "b": [
+        75,
+        12
+      ]
+    },
+    {
+      "a": [
+        80,
+        10
+      ],
+      "b": [
+        80,
+        7
+      ]
+    },
+    {
+      "a": [
+        80,
+        14
+      ],
+      "b": [
+        80,
+        17
+      ]
+    },
+    {
+      "a": [
+        -2,
+        50
+      ],
+      "b": [
+        -5,
+        50
+      ]
+    },
+    {
+      "a": [
+        2,
+        50
+      ],
+      "b": [
+        5,
+        50
+      ]
+    },
+    {
+      "a": [
+        38,
+        40
+      ],
+      "b": [
+        35,
+        40
+      ]
+    },
+    {
+      "a": [
+        42,
+        40
+      ],
+      "b": [
+        45,
+        40
+      ]
+    },
+    {
+      "a": [
+        38,
+        52
+      ],
+      "b": [
+        35,
+        52
+      ]
+    },
+    {
+      "a": [
+        42,
+        52
+      ],
+      "b": [
+        45,
+        52
+      ]
+    },
+    {
+      "a": [
+        78,
+        40
+      ],
+      "b": [
+        75,
+        40
+      ]
+    },
+    {
+      "a": [
+        82,
+        40
+      ],
+      "b": [
+        85,
+        40
+      ]
+    },
+    {
+      "a": [
+        78,
+        62
+      ],
+      "b": [
+        75,
+        62
+      ]
+    },
+    {
+      "a": [
+        80,
+        60
+      ],
+      "b": [
+        80,
+        57
+      ]
+    },
+    {
+      "a": [
+        80,
+        64
+      ],
+      "b": [
+        80,
+        67
+      ]
+    },
+    {
+      "a": [
+        -60,
+        38
+      ],
+      "b": [
+        -60,
+        35
+      ]
+    },
+    {
+      "a": [
+        -60,
+        42
+      ],
+      "b": [
+        -60,
+        45
+      ]
+    }
+  ]
+}

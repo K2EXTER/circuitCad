@@ -1,0 +1,33 @@
+{
+  "out": "crates/part-lib/coils/RLB9012.coil.json",
+  "pdf": "rlb9012.pdf",
+  "page": "1-2",
+  "row": "RLB9012-{c:3}{t:1}L {l:#} ± {tol:#} % {q:#} {f:#} {srf:#} {r:#} {i:#}",
+  "let": {
+    "v": "float(c.replace('R', '.')) if 'R' in str(c) else code(c)"
+  },
+  "check": [
+    "near(l, v, 0.1)",
+    "tol == {'M': 20, 'K': 10}[t]",
+    "2 * 3.1416 * f * 1e6 * l * 1e-6 / q < 1e4"
+  ],
+  "all": [
+    "count == 51",
+    "steps(l) < 1.6"
+  ],
+  "sort": [
+    "l"
+  ],
+  "item": {
+    "part": "RLB9012-{c!s}{t}L",
+    "l_uh": "=l",
+    "tol_pct": "=tol",
+    "dcr_ohm": "=r",
+    "dcr_max": "=1 == 1",
+    "i_rms": "=i",
+    "i_sat": "=i",
+    "srf_hz": "=round(srf * 1e6)",
+    "q": "=q",
+    "q_hz": "=round(f * 1e6)"
+  }
+}

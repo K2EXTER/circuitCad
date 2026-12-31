@@ -1,0 +1,36 @@
+{
+  "out": "crates/part-lib/coils/LQW15AN.coil.json",
+  "pdf": "JELF243A-0050_PDF_INDUCTOR.pdf",
+  "page": "2-6",
+  "row": [
+    "LQW15AN{c:3}{t:1}00D {l:#} {t}: ±{_:#} nH {q:#} {r:#} {srf:#} {i:#}",
+    "LQW15AN{c:3}{t:1}00D {l:#} {t}: ±{_:#}% {q:#} {r:#} {srf:#} {i:#}"
+  ],
+  "note": "one part for a value: J (5 %), below 6.8 nH C (0.2 nH); the others differ in the tolerance alone",
+  "skip": "t not in ('J', 'C')",
+  "let": {
+    "v": "float(c[1:]) * 10 if c[0] == 'R' else float(c.replace('N', '.'))",
+    "tol": "{'C': 0.2, 'D': 0.5}[t] / l * 100 if t in ('C', 'D') else {'J': 5}[t]"
+  },
+  "check": [
+    "near(l, v, 0.1)"
+  ],
+  "all": [
+    "count >= 40",
+    "steps(l) < 1.3"
+  ],
+  "sort": [
+    "l"
+  ],
+  "item": {
+    "part": "LQW15AN{c!s}{t}00D",
+    "l_uh": "=round(l / 1000, 6)",
+    "tol_pct": "=round(tol, 2)",
+    "dcr_ohm": "=r",
+    "dcr_max": "=1 == 1",
+    "i_rms": "=round(i / 1000, 4)",
+    "srf_hz": "=round(srf * 1e9)",
+    "q": "=q",
+    "q_hz": "=250e6 if l <= 43 else 200e6 if l <= 68 else 150e6"
+  }
+}

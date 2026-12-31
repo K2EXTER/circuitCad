@@ -1,0 +1,50 @@
+{
+  "maker": "Bourns",
+  "series": "RLB1314",
+  "kind": "足つきコイル",
+  "feature": "縦形、フェライトのドラムコアに巻いた線、シールドなし",
+  "datasheet": "https://www.bourns.com/docs/product-datasheets/rlb.pdf",
+  "source": "データシート rlb.pdf (RLB Series、REV. 02/26)",
+  "checked": "2026-12-31",
+  "temp": [
+    -40,
+    125
+  ],
+  "sat_drop": 0,
+  "rise_c": 20,
+  "body_w": 11.7,
+  "body_d": 11.7,
+  "height": 12.0,
+  "lead": [
+    7.0,
+    0.8
+  ],
+  "srf_min": true,
+  "size": "φ11.7 × 高さ 12 mm、足の間隔 7 mm",
+  "order_note": "型番の値の記号は 101 = 100 µH、1R0 = 1.0 µH で、次の K は ±10 %、M は ±20 %。",
+  "rows": [
+    {"part": "RLB1314-3R3ML", "l_uh": 3.3, "tol_pct": 20, "dcr_ohm": 0.008, "dcr_max": true, "i_rms": 5.6, "lead": [9, 0.8], "srf_hz": 59000000, "q": 90, "q_hz": 7960000},
+    {"part": "RLB1314-4R7ML", "l_uh": 4.7, "tol_pct": 20, "dcr_ohm": 0.009, "dcr_max": true, "i_rms": 4.7, "lead": [9, 0.8], "srf_hz": 45000000, "q": 100, "q_hz": 7960000},
+    {"part": "RLB1314-6R8ML", "l_uh": 6.8, "tol_pct": 20, "dcr_ohm": 0.012, "dcr_max": true, "i_rms": 3.9, "lead": [9, 0.7], "srf_hz": 34000000, "q": 80, "q_hz": 7960000},
+    {"part": "RLB1314-100ML", "l_uh": 10, "tol_pct": 20, "dcr_ohm": 0.015, "dcr_max": true, "i_rms": 3.2, "lead": [9, 0.7], "srf_hz": 26000000, "q": 140, "q_hz": 2520000},
+    {"part": "RLB1314-150ML", "l_uh": 15, "tol_pct": 20, "dcr_ohm": 0.019, "dcr_max": true, "i_rms": 2.6, "lead": [9, 0.7], "srf_hz": 19000000, "q": 120, "q_hz": 2520000},
+    {"part": "RLB1314-220KL", "l_uh": 22, "tol_pct": 10, "dcr_ohm": 0.026, "dcr_max": true, "i_rms": 2.2, "lead": [9, 0.7], "srf_hz": 14000000, "q": 110, "q_hz": 2520000},
+    {"part": "RLB1314-330KL", "l_uh": 33, "tol_pct": 10, "dcr_ohm": 0.045, "dcr_max": true, "i_rms": 1.8, "lead": [9, 0.6], "srf_hz": 10000000, "q": 100, "q_hz": 2520000},
+    {"part": "RLB1314-470KL", "l_uh": 47, "tol_pct": 10, "dcr_ohm": 0.056, "dcr_max": true, "i_rms": 1.5, "lead": [9, 0.6], "srf_hz": 8300000, "q": 90, "q_hz": 2520000},
+    {"part": "RLB1314-680KL", "l_uh": 68, "tol_pct": 10, "dcr_ohm": 0.092, "dcr_max": true, "i_rms": 1.2, "lead": [7, 0.8], "srf_hz": 6700000, "q": 80, "q_hz": 2520000},
+    {"part": "RLB1314-101KL", "l_uh": 100, "tol_pct": 10, "dcr_ohm": 0.12, "dcr_max": true, "i_rms": 1, "lead": [7, 0.8], "srf_hz": 5400000, "q": 70, "q_hz": 796000},
+    {"part": "RLB1314-151KL", "l_uh": 150, "tol_pct": 10, "dcr_ohm": 0.2, "dcr_max": true, "i_rms": 0.82, "lead": [7, 0.8], "srf_hz": 4300000, "q": 70, "q_hz": 796000},
+    {"part": "RLB1314-221KL", "l_uh": 220, "tol_pct": 10, "dcr_ohm": 0.25, "dcr_max": true, "i_rms": 0.68, "lead": [7, 0.8], "srf_hz": 3400000, "q": 40, "q_hz": 796000},
+    {"part": "RLB1314-331KL", "l_uh": 330, "tol_pct": 10, "dcr_ohm": 0.42, "dcr_max": true, "i_rms": 0.55, "lead": [7, 0.8], "srf_hz": 2700000, "q": 40, "q_hz": 796000},
+    {"part": "RLB1314-471KL", "l_uh": 470, "tol_pct": 10, "dcr_ohm": 0.51, "dcr_max": true, "i_rms": 0.46, "lead": [7, 0.8], "srf_hz": 2300000, "q": 30, "q_hz": 796000},
+    {"part": "RLB1314-681KL", "l_uh": 680, "tol_pct": 10, "dcr_ohm": 0.79, "dcr_max": true, "i_rms": 0.38, "lead": [7, 0.8], "srf_hz": 1900000, "q": 30, "q_hz": 796000},
+    {"part": "RLB1314-102KL", "l_uh": 1000, "tol_pct": 10, "dcr_ohm": 1.3, "dcr_max": true, "i_rms": 0.31, "lead": [7, 0.8], "srf_hz": 1600000, "q": 40, "q_hz": 252000},
+    {"part": "RLB1314-152KL", "l_uh": 1500, "tol_pct": 10, "dcr_ohm": 1.7, "dcr_max": true, "i_rms": 0.25, "lead": [7, 0.8], "srf_hz": 1300000, "q": 30, "q_hz": 252000},
+    {"part": "RLB1314-222KL", "l_uh": 2200, "tol_pct": 10, "dcr_ohm": 2.9, "dcr_max": true, "i_rms": 0.21, "lead": [7, 0.8], "srf_hz": 1100000, "q": 60, "q_hz": 252000},
+    {"part": "RLB1314-332KL", "l_uh": 3300, "tol_pct": 10, "dcr_ohm": 3.7, "dcr_max": true, "i_rms": 0.17, "lead": [7, 0.8], "srf_hz": 900000, "q": 50, "q_hz": 252000},
+    {"part": "RLB1314-472KL", "l_uh": 4700, "tol_pct": 10, "dcr_ohm": 5.6, "dcr_max": true, "i_rms": 0.14, "lead": [7, 0.8], "srf_hz": 760000, "q": 50, "q_hz": 252000},
+    {"part": "RLB1314-682KL", "l_uh": 6800, "tol_pct": 10, "dcr_ohm": 9.4, "dcr_max": true, "i_rms": 0.12, "lead": [7, 0.8], "srf_hz": 650000, "q": 60, "q_hz": 252000},
+    {"part": "RLB1314-103KL", "l_uh": 10000, "tol_pct": 10, "dcr_ohm": 12, "dcr_max": true, "i_rms": 0.1, "lead": [7, 0.8], "srf_hz": 530000, "q": 80, "q_hz": 79600},
+    {"part": "RLB1314-153KL", "l_uh": 15000, "tol_pct": 10, "dcr_ohm": 15, "dcr_max": true, "i_rms": 0.082, "lead": [7, 0.8], "srf_hz": 410000, "q": 70, "q_hz": 79600}
+  ]
+}

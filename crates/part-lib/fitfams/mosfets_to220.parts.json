@@ -1,0 +1,2250 @@
+[
+  {
+    "name": "IRF530N",
+    "category": "MOSFET",
+    "description": "N チャネル パワーMOSFET 100 V 17 A (TO-220、ピン1=G 2=D 3=S)。ゲートに 10 V が要る (10 V で 90 mΩ 以下)。IRF520 と IRF540N の間の大きさ。モーター・ヒーターのスイッチに。データシート (Infineon) の代表特性から作った等価モデル",
+    "datasheet": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf530n-datasheet-en.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "IRF530N",
+      "text": ".subckt IRF530N d g s\nRD1 d di 0.0177 TC1=0.008564 TC2=2.665e-05\nRS1 si s 0.05328 TC1=0.008564 TC2=2.665e-05\nM1 di g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=3.83 KP=1e+04 CGS=9.01e-10 CGD=1.9e-11)\n.model DBODY D(IS=4.517e-13 N=1.011 RS=0.01032)\n.ends IRF530N",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Infineon IRF530NPbF データシート (Rev. 2.1, 2026-07-17)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = 50 V) の 25 °C (5 点) とオン抵抗 RDS(on) (1 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 5 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "温度: 図 4 (オン抵抗の温度変化、VGS = 10 V、ID = 15 A) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00856/°C、TC2 = 2.66e-05/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Infineon IRF530NPbF データシート (Rev. 2.1, 2026-07-17)"
+      }
+    },
+    "ratings": {
+      "v_max": 100.0,
+      "i_max": 17.0,
+      "p_max": 70.0,
+      "t_max": 175.0,
+      "theta_jc": 2.15,
+      "theta_ja": 62.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "2〜4 V",
+          "condition": "ID = 250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "90 mΩ (最大)",
+          "condition": "VGS = 10 V、ID = 9 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±20 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "60 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "1.3 V (最大)",
+          "condition": "IS = 9 A"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "93 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "70 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                12.0,
+                57.2
+              ],
+              [
+                100.0,
+                7.76
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                4.18,
+                47.8
+              ],
+              [
+                100.0,
+                1.42
+              ]
+            ]
+          },
+          {
+            "t": 0.01,
+            "points": [
+              [
+                2.5,
+                28.8
+              ],
+              [
+                100.0,
+                0.31
+              ]
+            ]
+          }
+        ],
+        "tj": 175.0,
+        "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "nmos"
+  },
+  {
+    "name": "IRF640N",
+    "category": "MOSFET",
+    "description": "N チャネル パワーMOSFET 200 V 18 A (TO-220、ピン1=G 2=D 3=S)。ゲートに 10 V が要る (10 V で 150 mΩ 以下)。電圧に余裕の要る所 (48 V の電源・モーターの逆起電力が高い回路) に。データシート (Infineon) の代表特性から作った等価モデル",
+    "datasheet": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf640n-datasheet-en.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "IRF640N",
+      "text": ".subckt IRF640N d g s\nRD1 d di 0.08007 TC1=0.009488 TC2=3.077e-05\nRS1 si s 0.01339 TC1=0.009488 TC2=3.077e-05\nM1 di g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=4.166 KP=12.75 CGS=1.107e-09 CGD=5.3e-11)\n.model DBODY D(IS=5.742e-11 N=1.193 RS=0.007441)\n.ends IRF640N",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Infineon IRF640N/S/LPbF データシート (Rev. 2.1, 2026-07-27)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = 50 V) の 25 °C (7 点) とオン抵抗 RDS(on) (1 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 5 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "温度: 図 4 (オン抵抗の温度変化、VGS = 10 V、ID = 18 A) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00949/°C、TC2 = 3.08e-05/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Infineon IRF640N/S/LPbF データシート (Rev. 2.1, 2026-07-27)"
+      }
+    },
+    "ratings": {
+      "v_max": 200.0,
+      "i_max": 18.0,
+      "p_max": 150.0,
+      "t_max": 175.0,
+      "theta_jc": 1.0,
+      "theta_ja": 62.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "2〜4 V",
+          "condition": "ID = 250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "150 mΩ (最大)",
+          "condition": "VGS = 10 V、ID = 11 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±20 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "72 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "1.3 V (最大)",
+          "condition": "IS = 11 A"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "167 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "150 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                29.3,
+                72.3
+              ],
+              [
+                200.0,
+                10.0
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                8.93,
+                59.3
+              ],
+              [
+                200.0,
+                2.8
+              ]
+            ]
+          },
+          {
+            "t": 0.01,
+            "points": [
+              [
+                5.52,
+                35.7
+              ],
+              [
+                200.0,
+                0.986
+              ]
+            ]
+          }
+        ],
+        "tj": 175.0,
+        "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "nmos"
+  },
+  {
+    "name": "IRF3710",
+    "category": "MOSFET",
+    "description": "N チャネル パワーMOSFET 100 V 57 A (TO-220、ピン1=G 2=D 3=S)。ゲートに 10 V が要る (10 V で 23 mΩ 以下)。IRF540N で電流が足りないときに。データシート (Infineon) の代表特性から作った等価モデル",
+    "datasheet": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf3710-datasheet-en.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "IRF3710",
+      "text": ".subckt IRF3710 d g s\nRD1 d di 0.01112 TC1=0.008052 TC2=2.47e-05\nRS1 si s 0.00813 TC1=0.008052 TC2=2.47e-05\nM1 di g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=3.712 KP=92.33 CGS=3.058e-09 CGD=7.2e-11)\n.model DBODY D(IS=3.901e-12 N=1.053 RS=0.005083)\n.ends IRF3710",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Infineon IRF3710PbF データシート (Rev. 2.1, 2026-07-22)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = 50 V) の 25 °C (5 点) とオン抵抗 RDS(on) (1 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 6 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "温度: 図 4 (オン抵抗の温度変化、VGS = 10 V、ID = 57 A) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00805/°C、TC2 = 2.47e-05/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Infineon IRF3710PbF データシート (Rev. 2.1, 2026-07-22)"
+      }
+    },
+    "ratings": {
+      "v_max": 100.0,
+      "i_max": 57.0,
+      "p_max": 200.0,
+      "t_max": 175.0,
+      "theta_jc": 0.75,
+      "theta_ja": 62.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "2〜4 V",
+          "condition": "ID = 250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "23 mΩ (最大)",
+          "condition": "VGS = 10 V、ID = 28 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±20 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "180 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "1.2 V (最大)",
+          "condition": "IS = 28 A"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "140 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                13.2,
+                173.0
+              ],
+              [
+                100.0,
+                23.0
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                3.76,
+                163.0
+              ],
+              [
+                100.0,
+                5.99
+              ]
+            ]
+          },
+          {
+            "t": 0.01,
+            "points": [
+              [
+                2.42,
+                96.4
+              ],
+              [
+                100.0,
+                0.978
+              ]
+            ]
+          }
+        ],
+        "tj": 175.0,
+        "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "nmos"
+  },
+  {
+    "name": "IRF1404",
+    "category": "MOSFET",
+    "description": "N チャネル パワーMOSFET 40 V 202 A (TO-220、ピン1=G 2=D 3=S)。ゲートに 10 V が要る (10 V で 4 mΩ 以下)。12 V・24 V の大電流のスイッチに (実際に流せる電流は、足と基板の銅箔・放熱で決まる)。データシート (Infineon) の代表特性から作った等価モデル",
+    "datasheet": "https://www.infineon.com/dgdl/irf1404.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "IRF1404",
+      "text": ".subckt IRF1404 d g s\nRS1 si s 0.002406 TC1=0.00485 TC2=1.625e-05\nM1 d g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=3.897 KP=140.6 CGS=5.446e-09 CGD=2.23e-10)\n.model DBODY D(IS=2.103e-10 N=1.163 RS=0.00506)\n.ends IRF1404",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Infineon IRF1404PbF データシート (Rev. 2.1, 2026-07-20)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = 25 V) の 25 °C (5 点) とオン抵抗 RDS(on) (1 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 5 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "温度: 図 4 (オン抵抗の温度変化、VGS = 10 V、ID = 202 A) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00485/°C、TC2 = 1.62e-05/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Infineon IRF1404PbF データシート (Rev. 2.1, 2026-07-20)"
+      }
+    },
+    "ratings": {
+      "v_max": 40.0,
+      "i_max": 202.0,
+      "p_max": 333.0,
+      "t_max": 175.0,
+      "theta_jc": 0.45,
+      "theta_ja": 62.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "2〜4 V",
+          "condition": "ID = 250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "4 mΩ (最大)",
+          "condition": "VGS = 10 V、ID = 121 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±20 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "808 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "1.5 V (最大)",
+          "condition": "IS = 121 A"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "78 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "333 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                4.36,
+                807.0
+              ],
+              [
+                40.0,
+                97.2
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                1.8,
+                455.0
+              ],
+              [
+                40.0,
+                20.7
+              ]
+            ]
+          },
+          {
+            "t": 0.01,
+            "points": [
+              [
+                1.14,
+                297.0
+              ],
+              [
+                40.0,
+                9.31
+              ]
+            ]
+          }
+        ],
+        "tj": 175.0,
+        "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "nmos"
+  },
+  {
+    "name": "IRFB4110",
+    "category": "MOSFET",
+    "description": "N チャネル パワーMOSFET 100 V 120 A (TO-220、ピン1=G 2=D 3=S)。ゲートに 10 V が要る (10 V で 4.5 mΩ 以下)。電動の乗り物・インバーターのような 48〜72 V の大電流に。ゲートの容量が約 10 nF と大きいので、ゲートドライバを付ける。データシート (Infineon) の代表特性から作った等価モデル",
+    "datasheet": "https://www.infineon.com/dgdl/irfb4110pbf.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "IRFB4110",
+      "text": ".subckt IRFB4110 d g s\nRD1 d di 0.003063 TC1=0.007259 TC2=2.387e-05\nRS1 si s 0.0003126 TC1=0.007259 TC2=2.387e-05\nM1 di g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=3.761 KP=497.4 CGS=9.37e-09 CGD=2.5e-10)\n.model DBODY D(IS=7.813e-09 N=1.253 RS=0.001357)\n.ends IRFB4110",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Infineon IRFB4110PbF データシート (Rev. 2.1, 2026-07-31)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = 25 V) の 25 °C (3 点) とオン抵抗 RDS(on) (1 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 5 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "温度: 図 4 (オン抵抗の温度変化、VGS = 10 V、ID = 75 A) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00726/°C、TC2 = 2.39e-05/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Infineon IRFB4110PbF データシート (Rev. 2.1, 2026-07-31)"
+      }
+    },
+    "ratings": {
+      "v_max": 100.0,
+      "i_max": 120.0,
+      "p_max": 370.0,
+      "t_max": 175.0,
+      "theta_jc": 0.402,
+      "theta_ja": 62.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "2〜4 V",
+          "condition": "ID = 250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "4.5 mΩ (最大)",
+          "condition": "VGS = 10 V、ID = 75 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±20 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "670 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "1.3 V (最大)",
+          "condition": "IS = 75 A"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "50 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "370 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                3.34,
+                681.0
+              ],
+              [
+                100.0,
+                25.4
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                1.86,
+                394.0
+              ],
+              [
+                51.8,
+                18.3
+              ],
+              [
+                100.0,
+                1.32
+              ]
+            ]
+          },
+          {
+            "t": 0.01,
+            "points": [
+              [
+                1.44,
+                268.0
+              ],
+              [
+                21.5,
+                22.8
+              ],
+              [
+                100.0,
+                0.125
+              ]
+            ]
+          }
+        ],
+        "tj": 175.0,
+        "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "nmos"
+  },
+  {
+    "name": "IRL540N",
+    "category": "MOSFET",
+    "description": "N チャネル パワーMOSFET 100 V 36 A (TO-220、ピン1=G 2=D 3=S)。ゲート 4 V で 63 mΩ 以下。IRF540N のロジックレベル版。5 V のマイコンから直接動かせる。データシート (Infineon) の代表特性から作った等価モデル",
+    "datasheet": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irl540n-datasheet-en.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "IRL540N",
+      "text": ".subckt IRL540N d g s\nRD1 d di 0.0128 TC1=0.00705 TC2=1.52e-05\nRS1 si s 0.02511 TC1=0.00705 TC2=1.52e-05\nM1 di g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=1.924 KP=60.88 CGS=1.63e-09 CGD=1.7e-10)\n.model DBODY D(IS=1.623e-09 N=1.349 RS=0.004873)\n.ends IRL540N",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Infineon IRL540NPbF データシート (Rev. 2.1, 2026-08-18)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = 50 V) の 25 °C (5 点) とオン抵抗 RDS(on) (3 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 5 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "温度: 図 4 (オン抵抗の温度変化、VGS = 10 V、ID = 30 A) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00705/°C、TC2 = 1.52e-05/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Infineon IRL540NPbF データシート (Rev. 2.1, 2026-08-18)"
+      }
+    },
+    "ratings": {
+      "v_max": 100.0,
+      "i_max": 36.0,
+      "p_max": 140.0,
+      "t_max": 175.0,
+      "theta_jc": 1.1,
+      "theta_ja": 62.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "1〜2 V",
+          "condition": "ID = 250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "44 mΩ (最大)",
+          "condition": "VGS = 10 V、ID = 18 A"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "53 mΩ (最大)",
+          "condition": "VGS = 5 V、ID = 18 A"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "63 mΩ (最大)",
+          "condition": "VGS = 4 V、ID = 15 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±16 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "120 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "1.3 V (最大)",
+          "condition": "IS = 18 A"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "190 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "140 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                16.3,
+                121.0
+              ],
+              [
+                100.0,
+                21.4
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                5.04,
+                114.0
+              ],
+              [
+                100.0,
+                6.02
+              ]
+            ]
+          },
+          {
+            "t": 0.01,
+            "points": [
+              [
+                2.98,
+                68.4
+              ],
+              [
+                100.0,
+                2.05
+              ]
+            ]
+          }
+        ],
+        "tj": 175.0,
+        "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "nmos"
+  },
+  {
+    "name": "IRLZ34N",
+    "category": "MOSFET",
+    "description": "N チャネル パワーMOSFET 55 V 30 A (TO-220、ピン1=G 2=D 3=S)。ゲート 4 V で 60 mΩ 以下。5 V のマイコンから直接動かせる。IRLZ44N より小さく安い。データシート (Infineon) の代表特性から作った等価モデル",
+    "datasheet": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz34n-datasheet-en.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "IRLZ34N",
+      "text": ".subckt IRLZ34N d g s\nRD1 d di 0.00377 TC1=0.004748 TC2=2.498e-05\nRS1 si s 0.02043 TC1=0.004748 TC2=2.498e-05\nM1 di g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=2.217 KP=27.27 CGS=7.86e-10 CGD=9.4e-11)\n.model DBODY D(IS=1.25e-10 N=1.252 RS=0.008997)\n.ends IRLZ34N",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Infineon IRLZ34NPbF データシート (Rev. 2.1, 2026-08-19)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = 25 V) の 25 °C (6 点) とオン抵抗 RDS(on) (3 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 4 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "温度: 図 4 (オン抵抗の温度変化、VGS = 10 V、ID = 27 A) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00475/°C、TC2 = 2.5e-05/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Infineon IRLZ34NPbF データシート (Rev. 2.1, 2026-08-19)"
+      }
+    },
+    "ratings": {
+      "v_max": 55.0,
+      "i_max": 30.0,
+      "p_max": 68.0,
+      "t_max": 175.0,
+      "theta_jc": 2.2,
+      "theta_ja": 62.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "1〜2 V",
+          "condition": "ID = 250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "35 mΩ (最大)",
+          "condition": "VGS = 10 V、ID = 16 A"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "46 mΩ (最大)",
+          "condition": "VGS = 5 V、ID = 16 A"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "60 mΩ (最大)",
+          "condition": "VGS = 4 V、ID = 14 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±16 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "110 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "1.3 V (最大)",
+          "condition": "IS = 16 A"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "76 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "68 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                8.4,
+                111.0
+              ],
+              [
+                55.0,
+                17.0
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                3.0,
+                86.3
+              ],
+              [
+                55.0,
+                4.67
+              ]
+            ]
+          },
+          {
+            "t": 0.01,
+            "points": [
+              [
+                1.82,
+                50.9
+              ],
+              [
+                55.0,
+                1.66
+              ]
+            ]
+          }
+        ],
+        "tj": 175.0,
+        "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "nmos"
+  },
+  {
+    "name": "IRLB3034",
+    "category": "MOSFET",
+    "description": "N チャネル パワーMOSFET 40 V 195 A (TO-220、ピン1=G 2=D 3=S)。ゲート 4.5 V で 2 mΩ 以下。ゲート 4.5 V で 1.6 mΩ。電池の線のスイッチ・大きなモーターに (実際に流せる電流は、足と基板の銅箔・放熱で決まる)。データシート (Infineon) の代表特性から作った等価モデル",
+    "datasheet": "https://www.infineon.com/dgdl/irlb3034pbf.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "IRLB3034",
+      "text": ".subckt IRLB3034 d g s\nRS1 si s 0.001308 TC1=0.004392 TC2=9.462e-06\nM1 d g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=2.338 KP=3545 CGS=9.385e-09 CGD=9.35e-10)\n.model DBODY D(IS=1.575e-07 N=1.257 RS=0.001157)\n.ends IRLB3034",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: International Rectifier (Infineon) IRLB3034PbF データシート (97363, 2009-01-14)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = 25 V) の 25 °C (5 点) とオン抵抗 RDS(on) (2 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 6 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "温度: 図 4 (オン抵抗の温度変化、VGS = 10 V、ID = 195 A) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00439/°C、TC2 = 9.46e-06/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "International Rectifier (Infineon) IRLB3034PbF データシート (97363, 2009-01-14)"
+      }
+    },
+    "ratings": {
+      "v_max": 40.0,
+      "i_max": 195.0,
+      "p_max": 375.0,
+      "t_max": 175.0,
+      "theta_jc": 0.4,
+      "theta_ja": 62.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "1〜2.5 V",
+          "condition": "ID = 250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "1.7 mΩ (最大)",
+          "condition": "VGS = 10 V、ID = 195 A"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "2 mΩ (最大)",
+          "condition": "VGS = 4.5 V、ID = 172 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±20 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "1372 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "1.3 V (最大)",
+          "condition": "IS = 195 A"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "39 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "375 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                2.26,
+                1280.0
+              ],
+              [
+                40.0,
+                73.8
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                1.39,
+                687.0
+              ],
+              [
+                21.0,
+                45.2
+              ],
+              [
+                40.0,
+                2.17
+              ]
+            ]
+          },
+          {
+            "t": 0.01,
+            "points": [
+              [
+                0.982,
+                503.0
+              ],
+              [
+                8.43,
+                51.7
+              ],
+              [
+                40.0,
+                0.233
+              ]
+            ]
+          }
+        ],
+        "tj": 175.0,
+        "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "nmos"
+  },
+  {
+    "name": "IRLB8743",
+    "category": "MOSFET",
+    "description": "N チャネル パワーMOSFET 30 V 78 A (TO-220、ピン1=G 2=D 3=S)。ゲート 4.5 V で 4.2 mΩ 以下。IRLB8721 より抵抗が小さい。3.3 V・5 V のマイコンから LED テープやモーターを動かすのに。データシート (Infineon) の代表特性から作った等価モデル",
+    "datasheet": "https://www.infineon.com/dgdl/irlb8743pbf.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "IRLB8743",
+      "text": ".subckt IRLB8743 d g s\nRD1 d di 0.0002057 TC1=0.004095 TC2=6.11e-06\nRS1 si s 0.001828 TC1=0.004095 TC2=6.11e-06\nM1 di g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=2.598 KP=341.6 CGS=4.67e-09 CGD=4.4e-10)\n.model DBODY D(IS=3.097e-09 N=1.157 RS=0.00249)\n.ends IRLB8743",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: International Rectifier (Infineon) IRLB8743PbF データシート (2009-04-22)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = 15 V) の 25 °C (5 点) とオン抵抗 RDS(on) (2 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 5 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "温度: 図 4 (オン抵抗の温度変化、VGS = 10 V、ID = 78 A) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.0041/°C、TC2 = 6.11e-06/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "International Rectifier (Infineon) IRLB8743PbF データシート (2009-04-22)"
+      }
+    },
+    "ratings": {
+      "v_max": 30.0,
+      "i_max": 78.0,
+      "p_max": 140.0,
+      "t_max": 175.0,
+      "theta_jc": 1.11,
+      "theta_ja": 62.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "1.35〜2.35 V (代表 1.8 V)",
+          "condition": "ID = 100 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "3.2 mΩ (最大)",
+          "condition": "VGS = 10 V、ID = 40 A"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "4.2 mΩ (最大)",
+          "condition": "VGS = 4.5 V、ID = 32 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±20 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "620 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "1 V (最大)",
+          "condition": "IS = 32 A"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "29 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "140 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                3.77,
+                626.0
+              ],
+              [
+                30.0,
+                69.8
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                1.15,
+                365.0
+              ],
+              [
+                12.6,
+                34.0
+              ],
+              [
+                15.2,
+                5.62
+              ],
+              [
+                30.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "t": 0.01,
+            "points": [
+              [
+                0.693,
+                221.0
+              ],
+              [
+                4.8,
+                31.6
+              ],
+              [
+                30.0,
+                1.0
+              ]
+            ]
+          }
+        ],
+        "tj": 175.0,
+        "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "nmos"
+  },
+  {
+    "name": "IRF740",
+    "category": "MOSFET",
+    "description": "N チャネル パワーMOSFET 400 V 10 A (TO-220、ピン1=G 2=D 3=S)。ゲートに 10 V が要る (10 V で 550 mΩ 以下)。100 V の交流を整流した電圧 (約 140 V) の回路に。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/91054/91054.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "IRF740",
+      "text": ".subckt IRF740 d g s\nRD1 d di 0.4271 TC1=0.008444 TC2=2.927e-05\nRS1 si s 0.01035 TC1=0.008444 TC2=2.927e-05\nM1 di g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=3.967 KP=6.639 CGS=1.28e-09 CGD=1.2e-10)\n.model DBODY D(IS=1.707e-08 N=1.558 RS=0.01096)\n.ends IRF740",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay IRF740 データシート (Document Number 91054, Rev. D, 2021-08-16)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = 50 V) の 25 °C (5 点) とオン抵抗 RDS(on) (2 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 5 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "温度: 図 4 (オン抵抗の温度変化、VGS = 10 V、ID = 10 A) の 5 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00844/°C、TC2 = 2.93e-05/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay IRF740 データシート (Document Number 91054, Rev. D, 2021-08-16)"
+      }
+    },
+    "ratings": {
+      "v_max": 400.0,
+      "i_max": 10.0,
+      "p_max": 125.0,
+      "t_max": 150.0,
+      "theta_jc": 1.0,
+      "theta_ja": 62.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "2〜4 V",
+          "condition": "ID = 250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "550 mΩ (最大)",
+          "condition": "VGS = 10 V、ID = 6 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±20 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "40 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "2 V (最大)",
+          "condition": "IS = 10 A"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "370 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "125 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                97.2,
+                40.0
+              ],
+              [
+                400.0,
+                8.74
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                23.6,
+                40.0
+              ],
+              [
+                400.0,
+                2.29
+              ]
+            ]
+          },
+          {
+            "t": 0.01,
+            "points": [
+              [
+                12.8,
+                30.6
+              ],
+              [
+                400.0,
+                0.855
+              ]
+            ]
+          }
+        ],
+        "tj": 150.0,
+        "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "nmos"
+  },
+  {
+    "name": "IRF840",
+    "category": "MOSFET",
+    "description": "N チャネル パワーMOSFET 500 V 8 A (TO-220、ピン1=G 2=D 3=S)。ゲートに 10 V が要る (10 V で 850 mΩ 以下)。200 V の交流を整流した電圧 (約 280 V) のスイッチング電源に。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/91070/91070.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "top"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "IRF840",
+      "text": ".subckt IRF840 d g s\nRD1 d di 0.6431 TC1=0.008382 TC2=1.721e-05\nRS1 si s 0.01696 TC1=0.008382 TC2=1.721e-05\nM1 di g si si MCH\nDbody s d DBODY\n.model MCH NMOS(VTO=3.795 KP=7.631 CGS=1.18e-09 CGD=1.2e-10)\n.model DBODY D(IS=4.006e-09 N=1.464 RS=0.01095)\n.ends IRF840",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay IRF840 データシート (Document Number 91070, Rev. E, 2021-08-30)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = 50 V) の 25 °C (5 点) とオン抵抗 RDS(on) (2 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 4 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "温度: 図 4 (オン抵抗の温度変化、VGS = 10 V、ID = 8 A) の 4 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00838/°C、TC2 = 1.72e-05/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay IRF840 データシート (Document Number 91070, Rev. E, 2021-08-30)"
+      }
+    },
+    "ratings": {
+      "v_max": 500.0,
+      "i_max": 8.0,
+      "p_max": 125.0,
+      "t_max": 150.0,
+      "theta_jc": 1.0,
+      "theta_ja": 62.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "2〜4 V",
+          "condition": "ID = 250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "850 mΩ (最大)",
+          "condition": "VGS = 10 V、ID = 4.8 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±20 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "32 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "2 V (最大)",
+          "condition": "IS = 8 A"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "460 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "125 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                102.0,
+                33.1
+              ],
+              [
+                500.0,
+                7.56
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                29.4,
+                33.1
+              ],
+              [
+                500.0,
+                2.04
+              ]
+            ]
+          },
+          {
+            "t": 0.01,
+            "points": [
+              [
+                18.3,
+                20.0
+              ],
+              [
+                500.0,
+                0.748
+              ]
+            ]
+          }
+        ],
+        "tj": 150.0,
+        "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "nmos"
+  },
+  {
+    "name": "IRF5305",
+    "category": "MOSFET",
+    "description": "P チャネル パワーMOSFET −55 V −31 A (TO-220、ピン1=G 2=D 3=S)。ゲートに −10 V が要る (10 V で 60 mΩ 以下)。12 V・24 V の電源側 (ハイサイド) のスイッチ・逆接続の保護に。データシート (Infineon) の代表特性から作った等価モデル",
+    "datasheet": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf5305-datasheet-en.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "top"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "IRF5305",
+      "text": ".subckt IRF5305 d g s\nRD1 d di 0.003065 TC1=0.004687 TC2=3.944e-06\nRS1 si s 0.02936 TC1=0.004687 TC2=3.944e-06\nM1 di g si si MCH\nDbody d s DBODY\n.model MCH PMOS(VTO=-3.484 KP=11.87 CGS=9.5e-10 CGD=2.5e-10)\n.model DBODY D(IS=2.181e-06 N=2.016 RS=0.008703)\n.ends IRF5305",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Infineon IRF5305PbF データシート (Rev. 2.1, 2026-07-24)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = −25 V) の 25 °C (6 点) とオン抵抗 RDS(on) (3 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 4 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "温度: 図 4 (オン抵抗の温度変化、VGS = −10 V、ID = −27 A) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00469/°C、TC2 = 3.94e-06/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Infineon IRF5305PbF データシート (Rev. 2.1, 2026-07-24)"
+      }
+    },
+    "ratings": {
+      "v_max": 55.0,
+      "i_max": 31.0,
+      "p_max": 110.0,
+      "t_max": 175.0,
+      "theta_jc": 1.4,
+      "theta_ja": 62.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "−2〜−4 V",
+          "condition": "ID = −250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "60 mΩ (最大)",
+          "condition": "VGS = −10 V、ID = −16 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±20 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "−110 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "−1.3 V (最大)",
+          "condition": "IS = −16 A"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "71 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "110 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                13.9,
+                108.0
+              ],
+              [
+                55.0,
+                27.8
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                5.11,
+                87.2
+              ],
+              [
+                55.0,
+                8.12
+              ]
+            ]
+          },
+          {
+            "t": 0.01,
+            "points": [
+              [
+                3.05,
+                52.0
+              ],
+              [
+                55.0,
+                2.88
+              ]
+            ]
+          }
+        ],
+        "tj": 175.0,
+        "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "pmos"
+  },
+  {
+    "name": "IRF4905",
+    "category": "MOSFET",
+    "description": "P チャネル パワーMOSFET −55 V −74 A (TO-220、ピン1=G 2=D 3=S)。ゲートに −10 V が要る (10 V で 20 mΩ 以下)。大きな電流のハイサイドのスイッチ・電池の逆接続の保護に。データシート (Infineon) の代表特性から作った等価モデル",
+    "datasheet": "https://www.infineon.com/dgdl/irf4905.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "top"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "IRF4905",
+      "text": ".subckt IRF4905 d g s\nRS1 si s 0.01149 TC1=0.00497 TC2=3.849e-07\nM1 d g si si MCH\nDbody d s DBODY\n.model MCH PMOS(VTO=-3.586 KP=34.31 CGS=2.76e-09 CGD=6.4e-10)\n.model DBODY D(IS=6.527e-12 N=1.043 RS=0.003749)\n.ends IRF4905",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Infineon IRF4905PbF データシート (Rev. 2.2, 2026-07-23)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = −25 V) の 25 °C (6 点) とオン抵抗 RDS(on) (3 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 5 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "温度: 図 4 (オン抵抗の温度変化、VGS = −10 V、ID = −64 A) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00497/°C、TC2 = 3.85e-07/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Infineon IRF4905PbF データシート (Rev. 2.2, 2026-07-23)"
+      }
+    },
+    "ratings": {
+      "v_max": 55.0,
+      "i_max": 74.0,
+      "p_max": 200.0,
+      "t_max": 175.0,
+      "theta_jc": 0.75,
+      "theta_ja": 62.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "−2〜−4 V",
+          "condition": "ID = −250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "20 mΩ (最大)",
+          "condition": "VGS = −10 V、ID = −38 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±20 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "−260 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "−1.6 V (最大)",
+          "condition": "IS = −38 A"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "89 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "200 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                14.2,
+                258.0
+              ],
+              [
+                55.0,
+                63.6
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                4.45,
+                227.0
+              ],
+              [
+                55.0,
+                20.2
+              ]
+            ]
+          },
+          {
+            "t": 0.01,
+            "points": [
+              [
+                2.63,
+                135.0
+              ],
+              [
+                55.0,
+                6.41
+              ]
+            ]
+          }
+        ],
+        "tj": 175.0,
+        "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "pmos"
+  },
+  {
+    "name": "IRF9530N",
+    "category": "MOSFET",
+    "description": "P チャネル パワーMOSFET −100 V −14 A (TO-220、ピン1=G 2=D 3=S)。ゲートに −10 V が要る (10 V で 200 mΩ 以下)。IRF530N の相手 (ハーフブリッジの上側・アンプの出力段) に。データシート (Infineon) の代表特性から作った等価モデル",
+    "datasheet": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf9530n-datasheet-en.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "top"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "IRF9530N",
+      "text": ".subckt IRF9530N d g s\nRD1 d di 0.06068 TC1=0.006067 TC2=-1.928e-07\nRS1 si s 0.1019 TC1=0.006067 TC2=-1.928e-07\nM1 di g si si MCH\nDbody d s DBODY\n.model MCH PMOS(VTO=-3.837 KP=6.606 CGS=5.9e-10 CGD=1.7e-10)\n.model DBODY D(IS=1.24e-10 N=1.281 RS=0.01453)\n.ends IRF9530N",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Infineon IRF9530NPbF データシート (Rev. 2.1, 2026-07-27)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = −50 V) の 25 °C (6 点) とオン抵抗 RDS(on) (2 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 5 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "温度: 図 4 (オン抵抗の温度変化、VGS = −10 V、ID = −14 A) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00607/°C、TC2 = -1.93e-07/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Infineon IRF9530NPbF データシート (Rev. 2.1, 2026-07-27)"
+      }
+    },
+    "ratings": {
+      "v_max": 100.0,
+      "i_max": 14.0,
+      "p_max": 79.0,
+      "t_max": 175.0,
+      "theta_jc": 1.9,
+      "theta_ja": 62.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "−2〜−4 V",
+          "condition": "ID = −250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "200 mΩ (最大)",
+          "condition": "VGS = −10 V、ID = −8.4 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±20 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "−56 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "−1.6 V (最大)",
+          "condition": "IS = −8.4 A"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "130 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "79 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                22.5,
+                55.4
+              ],
+              [
+                100.0,
+                13.2
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                9.06,
+                39.5
+              ],
+              [
+                100.0,
+                3.55
+              ]
+            ]
+          },
+          {
+            "t": 0.01,
+            "points": [
+              [
+                4.9,
+                25.9
+              ],
+              [
+                100.0,
+                1.18
+              ]
+            ]
+          }
+        ],
+        "tj": 175.0,
+        "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "pmos"
+  },
+  {
+    "name": "IRF9Z34N",
+    "category": "MOSFET",
+    "description": "P チャネル パワーMOSFET −55 V −19 A (TO-220、ピン1=G 2=D 3=S)。ゲートに −10 V が要る (10 V で 100 mΩ 以下)。小さめのハイサイドのスイッチに。データシート (Infineon) の代表特性から作った等価モデル",
+    "datasheet": "https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf9z34n-datasheet-en.pdf",
+    "prefix": "Q",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "G",
+        "side": "left"
+      },
+      {
+        "number": "2",
+        "name": "D",
+        "side": "bottom"
+      },
+      {
+        "number": "3",
+        "name": "S",
+        "side": "top"
+      }
+    ],
+    "package": {
+      "type": "single_row",
+      "pins": 3,
+      "pitch": 2.54,
+      "pad_d": 2.0,
+      "drill": 1.1
+    },
+    "footprint_name": "TO-220-3",
+    "sim": {
+      "kind": "subckt",
+      "element": "M",
+      "name": "IRF9Z34N",
+      "text": ".subckt IRF9Z34N d g s\nRS1 si s 0.05176 TC1=0.004654 TC2=5.549e-07\nM1 d g si si MCH\nDbody d s DBODY\n.model MCH PMOS(VTO=-3.432 KP=5.299 CGS=4.8e-10 CGD=1.4e-10)\n.model DBODY D(IS=6.268e-09 N=1.512 RS=0.0101)\n.ends IRF9Z34N",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Infineon IRF9Z34NPbF データシート (Rev. 2.1, 2026-07-28)。データシートとの比べは docs/models/fitted_families.md。",
+        "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = −25 V) の 25 °C (6 点) とオン抵抗 RDS(on) (3 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+        "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 5 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+        "温度: 図 4 (オン抵抗の温度変化、VGS = −10 V、ID = −17 A) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00465/°C、TC2 = 5.55e-07/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+        "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Infineon IRF9Z34NPbF データシート (Rev. 2.1, 2026-07-28)"
+      }
+    },
+    "ratings": {
+      "v_max": 55.0,
+      "i_max": 19.0,
+      "p_max": 68.0,
+      "t_max": 175.0,
+      "theta_jc": 2.2,
+      "theta_ja": 62.0,
+      "rows": [
+        {
+          "name": "しきい値電圧 VGS(th)",
+          "value": "−2〜−4 V",
+          "condition": "ID = −250 µA"
+        },
+        {
+          "name": "オン抵抗 RDS(on)",
+          "value": "100 mΩ (最大)",
+          "condition": "VGS = −10 V、ID = −10 A"
+        },
+        {
+          "name": "ゲート・ソース間電圧",
+          "value": "±20 V (最大)"
+        },
+        {
+          "name": "パルスのドレイン電流 IDM",
+          "value": "−68 A",
+          "condition": "接合部の温度の上限まで"
+        },
+        {
+          "name": "ボディダイオードの順方向電圧",
+          "value": "−1.6 V (最大)",
+          "condition": "IS = −10 A"
+        },
+        {
+          "name": "ボディダイオードの逆回復時間 trr",
+          "value": "54 ns (代表)"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "68 W",
+          "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)"
+        }
+      ],
+      "soa": {
+        "curves": [
+          {
+            "t": 0.0001,
+            "points": [
+              [
+                12.7,
+                68.3
+              ],
+              [
+                55.0,
+                15.9
+              ]
+            ]
+          },
+          {
+            "t": 0.001,
+            "points": [
+              [
+                4.97,
+                50.0
+              ],
+              [
+                55.0,
+                4.57
+              ]
+            ]
+          },
+          {
+            "t": 0.01,
+            "points": [
+              [
+                2.94,
+                29.7
+              ],
+              [
+                55.0,
+                1.58
+              ]
+            ]
+          }
+        ],
+        "tj": 175.0,
+        "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値"
+      }
+    },
+    "glyph": "pmos"
+  }
+]

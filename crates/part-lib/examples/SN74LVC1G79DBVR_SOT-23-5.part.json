@@ -1,0 +1,137 @@
+{
+  "name": "SN74LVC1G79DBVR",
+  "category": "ロジックIC",
+  "description": "D フリップフロップが 1 個だけの小さい IC (SOT-23-5)。1.65〜5.5 V で動き、入力は電源より高い 5.5 V まで受けられる。CLK が Low から High になった瞬間の D を Q に覚え、次の立ち上がりまで保つ。信号を時計に合わせる・1 回の合図を覚えるのに。Q を NOT に通して D へ戻すと、CLK の 2 回に 1 回ずつ切り替わる (2 分周)。電源を入れた直後の Q は決まっていない。データシート (TI) の表から作った動作モデル (遅延 2.5 ns、3.3 V)",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74lvc1g79.pdf",
+  "prefix": "U",
+  "footprint_name": "SOT-23-5_P0.95",
+  "height": 1.45,
+  "pins": [
+    {
+      "number": "1",
+      "name": "D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "CLK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "3",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -0.95,
+        "y": -1.3,
+        "shape": "rect",
+        "w": 0.6,
+        "h": 1.1
+      },
+      {
+        "pin": "2",
+        "x": 0.0,
+        "y": -1.3,
+        "shape": "rect",
+        "w": 0.6,
+        "h": 1.1
+      },
+      {
+        "pin": "3",
+        "x": 0.95,
+        "y": -1.3,
+        "shape": "rect",
+        "w": 0.6,
+        "h": 1.1
+      },
+      {
+        "pin": "4",
+        "x": 0.95,
+        "y": 1.3,
+        "shape": "rect",
+        "w": 0.6,
+        "h": 1.1
+      },
+      {
+        "pin": "5",
+        "x": -0.95,
+        "y": 1.3,
+        "shape": "rect",
+        "w": 0.6,
+        "h": 1.1
+      }
+    ]
+  },
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "1.65〜5.5 V"
+      },
+      {
+        "name": "入力の電圧",
+        "value": "電源によらず 5.5 V まで"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±24 mA (3 V)・±32 mA (4.5 V)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "5",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "SN74LVC1G79DBVR",
+    "text": "* SN74LVC1G79DBVR: a D flip-flop cell, 2.5 ns from the clock: the middle of the table; the clock at least 2.5 ns high and low, D 1.3 ns before and 1 ns after the edge (SCES220V, 3.3 V, 25 C)\n.subckt SN74LVC1G79DBVR d clk gnd q vcc\nY1 dff q 0 gnd vcc 25 0.5 0 0 0 td=2.5n tw=2.5n tsu=1.3n th=1n d clk 0 0\n.ends SN74LVC1G79DBVR",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 25 Ω を通してつながります。",
+      "データシートに代表値が無いので、遅れは 3.3 V の表の最小 1 ns と最大 4 ns の真ん中ほどの 2.5 ns としました (目安)。",
+      "CLK の幅 2.5 ns・D の準備 1.3 ns と保ち 1 ns (3.3 V の最小) を守っていないと警告します。最初の Q は Low としています (実物では決まりません)。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74LVC1G79 データシート (SCES220V、2026-08)"
+    }
+  },
+  "glyph": "ff_d"
+}

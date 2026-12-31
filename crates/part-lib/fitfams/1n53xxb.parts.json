@@ -1,0 +1,6190 @@
+[
+  {
+    "name": "1N5333B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 3.3 V (3.14〜3.47 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 380 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5333B",
+      "text": ".subckt 1N5333B a k\nD1 a k 1N5333B_D\n.model 1N5333B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=3.0612 IBV=0.38 NBV=11.16)\n.ends 1N5333B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.3 V を IZT = 380 mA で、降伏の傾き NBV = 11.2、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 1.44,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "3.14〜3.47 V (中心 3.3 V)",
+          "condition": "IZT = 380 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "3 Ω (最大)",
+          "condition": "IZT = 380 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "400 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "300 µA (最大)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "1440 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "20 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5334B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 3.6 V (3.42〜3.78 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 350 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5334B",
+      "text": ".subckt 1N5334B a k\nD1 a k 1N5334B_D\n.model 1N5334B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=3.38 IBV=0.35 NBV=11.87)\n.ends 1N5334B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.6 V を IZT = 350 mA で、降伏の傾き NBV = 11.9、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 1.32,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "3.42〜3.78 V (中心 3.6 V)",
+          "condition": "IZT = 350 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "2.5 Ω (最大)",
+          "condition": "IZT = 350 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "150 µA (最大)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "1320 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "18.7 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5335B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 3.9 V (3.71〜4.1 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 320 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5335B",
+      "text": ".subckt 1N5335B a k\nD1 a k 1N5335B_D\n.model 1N5335B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=3.6989 IBV=0.32 NBV=11.91)\n.ends 1N5335B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 3.9 V を IZT = 320 mA で、降伏の傾き NBV = 11.9、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 1.22,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "3.71〜4.10 V (中心 3.9 V)",
+          "condition": "IZT = 320 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "2 Ω (最大)",
+          "condition": "IZT = 320 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "50 µA (最大)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "1220 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "17.6 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5336B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 4.3 V (4.09〜4.52 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 290 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5336B",
+      "text": ".subckt 1N5336B a k\nD1 a k 1N5336B_D\n.model 1N5336B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=4.1177 IBV=0.29 NBV=11.74)\n.ends 1N5336B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 4.3 V を IZT = 290 mA で、降伏の傾き NBV = 11.7、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 1.1,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "4.09〜4.52 V (中心 4.3 V)",
+          "condition": "IZT = 290 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "2 Ω (最大)",
+          "condition": "IZT = 290 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "10 µA (最大)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "1100 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "16.4 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5337B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 4.7 V (4.47〜4.94 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 260 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5337B",
+      "text": ".subckt 1N5337B a k\nD1 a k 1N5337B_D\n.model 1N5337B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=4.5366 IBV=0.26 NBV=12.6)\n.ends 1N5337B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 4.7 V を IZT = 260 mA で、降伏の傾き NBV = 12.6、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 1.01,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "4.47〜4.94 V (中心 4.7 V)",
+          "condition": "IZT = 260 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "2 Ω (最大)",
+          "condition": "IZT = 260 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "450 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "1010 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "15.3 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5338B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 5.1 V (4.85〜5.36 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 240 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5338B",
+      "text": ".subckt 1N5338B a k\nD1 a k 1N5338B_D\n.model 1N5338B_D D(IS=1e-12 N=1.496 RS=0.1316 BV=5.0684 IBV=0.24 NBV=12.7)\n.ends 1N5338B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 5.1 V を IZT = 240 mA で、降伏の傾き NBV = 12.7、直列抵抗 0.132 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.93,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "4.85〜5.36 V (中心 5.1 V)",
+          "condition": "IZT = 240 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "1.5 Ω (最大)",
+          "condition": "IZT = 240 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "400 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 1 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "930 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "14.4 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5339B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 5.6 V (5.32〜5.88 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 220 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5339B",
+      "text": ".subckt 1N5339B a k\nD1 a k 1N5339B_D\n.model 1N5339B_D D(IS=1e-12 N=1.68 RS=0 BV=5.6 IBV=0.22 NBV=8.51)\n.ends 1N5339B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 5.6 V を IZT = 220 mA で、降伏の傾き NBV = 8.51、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.865,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "5.32〜5.88 V (中心 5.6 V)",
+          "condition": "IZT = 220 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "1 Ω (最大)",
+          "condition": "IZT = 220 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "400 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 2 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "865 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "13.4 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5340B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 6 V (5.7〜6.3 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 200 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5340B",
+      "text": ".subckt 1N5340B a k\nD1 a k 1N5340B_D\n.model 1N5340B_D D(IS=1e-12 N=1.68 RS=0 BV=6 IBV=0.2 NBV=7.736)\n.ends 1N5340B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 6 V を IZT = 200 mA で、降伏の傾き NBV = 7.74、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.79,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "5.70〜6.30 V (中心 6 V)",
+          "condition": "IZT = 200 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "1 Ω (最大)",
+          "condition": "IZT = 200 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "300 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 3 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "790 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "12.7 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5341B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 6.2 V (5.89〜6.51 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 200 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5341B",
+      "text": ".subckt 1N5341B a k\nD1 a k 1N5341B_D\n.model 1N5341B_D D(IS=1e-12 N=1.68 RS=0 BV=6.2 IBV=0.2 NBV=7.736)\n.ends 1N5341B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 6.2 V を IZT = 200 mA で、降伏の傾き NBV = 7.74、直列抵抗 0 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.765,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "5.89〜6.51 V (中心 6.2 V)",
+          "condition": "IZT = 200 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "1 Ω (最大)",
+          "condition": "IZT = 200 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "200 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 3 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "765 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "12.4 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5342B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 6.8 V (6.46〜7.14 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 175 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5342B",
+      "text": ".subckt 1N5342B a k\nD1 a k 1N5342B_D\n.model 1N5342B_D D(IS=1e-12 N=1.58 RS=0.07151 BV=6.7875 IBV=0.175 NBV=6.285)\n.ends 1N5342B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 6.8 V を IZT = 175 mA で、降伏の傾き NBV = 6.29、直列抵抗 0.0715 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.7,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "6.46〜7.14 V (中心 6.8 V)",
+          "condition": "IZT = 175 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "1 Ω (最大)",
+          "condition": "IZT = 175 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "200 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "10 µA (最大)",
+          "condition": "VR = 5.2 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "700 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "11.5 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5343B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 7.5 V (7.13〜7.88 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 175 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5343B",
+      "text": ".subckt 1N5343B a k\nD1 a k 1N5343B_D\n.model 1N5343B_D D(IS=1e-12 N=0.9825 RS=0.4982 BV=7.4128 IBV=0.175 NBV=6.781)\n.ends 1N5343B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 7.5 V を IZT = 175 mA で、降伏の傾き NBV = 6.78、直列抵抗 0.498 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.63,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "7.13〜7.88 V (中心 7.5 V)",
+          "condition": "IZT = 175 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "1.5 Ω (最大)",
+          "condition": "IZT = 175 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "200 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "10 µA (最大)",
+          "condition": "VR = 5.7 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "630 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "10.7 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5344B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 8.2 V (7.79〜8.61 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 150 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5344B",
+      "text": ".subckt 1N5344B a k\nD1 a k 1N5344B_D\n.model 1N5344B_D D(IS=1e-12 N=1.445 RS=0.1678 BV=8.1748 IBV=0.15 NBV=7.73)\n.ends 1N5344B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 8.2 V を IZT = 150 mA で、降伏の傾き NBV = 7.73、直列抵抗 0.168 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.58,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "7.79〜8.61 V (中心 8.2 V)",
+          "condition": "IZT = 150 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "1.5 Ω (最大)",
+          "condition": "IZT = 150 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "200 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "10 µA (最大)",
+          "condition": "VR = 6.2 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "580 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "10 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5345B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 8.7 V (8.27〜9.14 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 150 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5345B",
+      "text": ".subckt 1N5345B a k\nD1 a k 1N5345B_D\n.model 1N5345B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=8.6057 IBV=0.15 NBV=7.958)\n.ends 1N5345B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 8.7 V を IZT = 150 mA で、降伏の傾き NBV = 7.96、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.545,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "8.27〜9.14 V (中心 8.7 V)",
+          "condition": "IZT = 150 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "2 Ω (最大)",
+          "condition": "IZT = 150 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "200 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "10 µA (最大)",
+          "condition": "VR = 6.6 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "545 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "9.5 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5346B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 9.1 V (8.65〜9.56 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 150 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5346B",
+      "text": ".subckt 1N5346B a k\nD1 a k 1N5346B_D\n.model 1N5346B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=9.0057 IBV=0.15 NBV=7.958)\n.ends 1N5346B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 9.1 V を IZT = 150 mA で、降伏の傾き NBV = 7.96、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.52,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "8.65〜9.56 V (中心 9.1 V)",
+          "condition": "IZT = 150 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "2 Ω (最大)",
+          "condition": "IZT = 150 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "150 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "7.5 µA (最大)",
+          "condition": "VR = 6.9 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "520 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "9.2 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5347B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 10 V (9.5〜10.5 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 125 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5347B",
+      "text": ".subckt 1N5347B a k\nD1 a k 1N5347B_D\n.model 1N5347B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=9.9214 IBV=0.125 NBV=6.631)\n.ends 1N5347B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 10 V を IZT = 125 mA で、降伏の傾き NBV = 6.63、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.475,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "9.50〜10.5 V (中心 10 V)",
+          "condition": "IZT = 125 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "2 Ω (最大)",
+          "condition": "IZT = 125 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "125 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 7.6 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "475 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "8.6 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5348B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 11 V (10.45〜11.55 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 125 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5348B",
+      "text": ".subckt 1N5348B a k\nD1 a k 1N5348B_D\n.model 1N5348B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=10.921 IBV=0.125 NBV=9.049)\n.ends 1N5348B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 11 V を IZT = 125 mA で、降伏の傾き NBV = 9.05、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.43,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "10.45〜11.55 V (中心 11 V)",
+          "condition": "IZT = 125 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "2.5 Ω (最大)",
+          "condition": "IZT = 125 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "125 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 8.4 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "430 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "8.0 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5349B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 12 V (11.4〜12.6 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 100 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5349B",
+      "text": ".subckt 1N5349B a k\nD1 a k 1N5349B_D\n.model 1N5349B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=11.937 IBV=0.1 NBV=7.239)\n.ends 1N5349B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 12 V を IZT = 100 mA で、降伏の傾き NBV = 7.24、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.395,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "11.4〜12.6 V (中心 12 V)",
+          "condition": "IZT = 100 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "2.5 Ω (最大)",
+          "condition": "IZT = 100 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "125 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "2 µA (最大)",
+          "condition": "VR = 9.1 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "395 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "7.5 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5350B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 13 V (12.35〜13.65 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 100 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5350B",
+      "text": ".subckt 1N5350B a k\nD1 a k 1N5350B_D\n.model 1N5350B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=12.937 IBV=0.1 NBV=7.239)\n.ends 1N5350B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 13 V を IZT = 100 mA で、降伏の傾き NBV = 7.24、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.365,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "12.35〜13.65 V (中心 13 V)",
+          "condition": "IZT = 100 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "2.5 Ω (最大)",
+          "condition": "IZT = 100 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "100 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 9.9 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "365 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "7.0 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5351B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 14 V (13.3〜14.7 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 100 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5351B",
+      "text": ".subckt 1N5351B a k\nD1 a k 1N5351B_D\n.model 1N5351B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=13.937 IBV=0.1 NBV=7.239)\n.ends 1N5351B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 14 V を IZT = 100 mA で、降伏の傾き NBV = 7.24、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.34,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "13.3〜14.7 V (中心 14 V)",
+          "condition": "IZT = 100 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "2.5 Ω (最大)",
+          "condition": "IZT = 100 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "75 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 10.6 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "340 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "6.7 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5352B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 15 V (14.25〜15.75 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 75 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5352B",
+      "text": ".subckt 1N5352B a k\nD1 a k 1N5352B_D\n.model 1N5352B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=14.953 IBV=0.075 NBV=5.429)\n.ends 1N5352B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 15 V を IZT = 75 mA で、降伏の傾き NBV = 5.43、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.315,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "14.25〜15.75 V (中心 15 V)",
+          "condition": "IZT = 75 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "2.5 Ω (最大)",
+          "condition": "IZT = 75 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "75 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 11.5 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "315 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "6.3 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5353B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 16 V (15.2〜16.8 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 75 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5353B",
+      "text": ".subckt 1N5353B a k\nD1 a k 1N5353B_D\n.model 1N5353B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=15.953 IBV=0.075 NBV=5.429)\n.ends 1N5353B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 16 V を IZT = 75 mA で、降伏の傾き NBV = 5.43、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.295,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "15.2〜16.8 V (中心 16 V)",
+          "condition": "IZT = 75 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "2.5 Ω (最大)",
+          "condition": "IZT = 75 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "75 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "1 µA (最大)",
+          "condition": "VR = 12.2 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "295 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "6.0 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5354B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 17 V (16.15〜17.85 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 70 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5354B",
+      "text": ".subckt 1N5354B a k\nD1 a k 1N5354B_D\n.model 1N5354B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=16.956 IBV=0.07 NBV=5.067)\n.ends 1N5354B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 17 V を IZT = 70 mA で、降伏の傾き NBV = 5.07、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.28,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "16.15〜17.85 V (中心 17 V)",
+          "condition": "IZT = 70 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "2.5 Ω (最大)",
+          "condition": "IZT = 70 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "75 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 12.9 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "280 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "5.8 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5355B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 18 V (17.1〜18.9 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 65 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5355B",
+      "text": ".subckt 1N5355B a k\nD1 a k 1N5355B_D\n.model 1N5355B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=17.959 IBV=0.065 NBV=4.705)\n.ends 1N5355B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 18 V を IZT = 65 mA で、降伏の傾き NBV = 4.71、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.264,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "17.1〜18.9 V (中心 18 V)",
+          "condition": "IZT = 65 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "2.5 Ω (最大)",
+          "condition": "IZT = 65 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "75 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 13.7 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "264 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "5.5 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5356B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 19 V (18.05〜19.95 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 65 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5356B",
+      "text": ".subckt 1N5356B a k\nD1 a k 1N5356B_D\n.model 1N5356B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=18.959 IBV=0.065 NBV=5.963)\n.ends 1N5356B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 19 V を IZT = 65 mA で、降伏の傾き NBV = 5.96、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.25,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "18.05〜19.95 V (中心 19 V)",
+          "condition": "IZT = 65 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "3 Ω (最大)",
+          "condition": "IZT = 65 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "75 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 14.4 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "250 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "5.3 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5357B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 20 V (19〜21 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 65 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5357B",
+      "text": ".subckt 1N5357B a k\nD1 a k 1N5357B_D\n.model 1N5357B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=19.959 IBV=0.065 NBV=5.963)\n.ends 1N5357B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 20 V を IZT = 65 mA で、降伏の傾き NBV = 5.96、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.237,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "19〜21 V (中心 20 V)",
+          "condition": "IZT = 65 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "3 Ω (最大)",
+          "condition": "IZT = 65 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "75 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 15.2 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "237 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "5.1 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5358B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 22 V (20.9〜23.1 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 50 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5358B",
+      "text": ".subckt 1N5358B a k\nD1 a k 1N5358B_D\n.model 1N5358B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=21.969 IBV=0.05 NBV=5.554)\n.ends 1N5358B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 22 V を IZT = 50 mA で、降伏の傾き NBV = 5.55、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.216,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "20.9〜23.1 V (中心 22 V)",
+          "condition": "IZT = 50 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "3.5 Ω (最大)",
+          "condition": "IZT = 50 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "75 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 16.7 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "216 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "4.7 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5359B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 24 V (22.8〜25.2 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 50 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5359B",
+      "text": ".subckt 1N5359B a k\nD1 a k 1N5359B_D\n.model 1N5359B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=23.969 IBV=0.05 NBV=5.554)\n.ends 1N5359B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 24 V を IZT = 50 mA で、降伏の傾き NBV = 5.55、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.198,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "22.8〜25.2 V (中心 24 V)",
+          "condition": "IZT = 50 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "3.5 Ω (最大)",
+          "condition": "IZT = 50 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "100 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 18.2 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "198 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "4.4 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5360B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 25 V (23.75〜26.25 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 50 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5360B",
+      "text": ".subckt 1N5360B a k\nD1 a k 1N5360B_D\n.model 1N5360B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=24.969 IBV=0.05 NBV=6.521)\n.ends 1N5360B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 25 V を IZT = 50 mA で、降伏の傾き NBV = 6.52、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.19,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "23.75〜26.25 V (中心 25 V)",
+          "condition": "IZT = 50 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "4 Ω (最大)",
+          "condition": "IZT = 50 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "110 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 19 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "190 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "4.3 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5361B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 27 V (25.65〜28.35 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 50 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5361B",
+      "text": ".subckt 1N5361B a k\nD1 a k 1N5361B_D\n.model 1N5361B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=26.969 IBV=0.05 NBV=8.455)\n.ends 1N5361B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 27 V を IZT = 50 mA で、降伏の傾き NBV = 8.45、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.176,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "25.65〜28.35 V (中心 27 V)",
+          "condition": "IZT = 50 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "5 Ω (最大)",
+          "condition": "IZT = 50 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "120 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 20.6 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "176 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "4.1 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5362B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 28 V (26.6〜29.4 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 50 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5362B",
+      "text": ".subckt 1N5362B a k\nD1 a k 1N5362B_D\n.model 1N5362B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=27.969 IBV=0.05 NBV=10.39)\n.ends 1N5362B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 28 V を IZT = 50 mA で、降伏の傾き NBV = 10.4、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.17,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "26.6〜29.4 V (中心 28 V)",
+          "condition": "IZT = 50 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "6 Ω (最大)",
+          "condition": "IZT = 50 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "130 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 21.2 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "170 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "3.9 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5363B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 30 V (28.5〜31.5 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 40 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5363B",
+      "text": ".subckt 1N5363B a k\nD1 a k 1N5363B_D\n.model 1N5363B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=29.975 IBV=0.04 NBV=11.41)\n.ends 1N5363B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 30 V を IZT = 40 mA で、降伏の傾き NBV = 11.4、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.158,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "28.5〜31.5 V (中心 30 V)",
+          "condition": "IZT = 40 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "8 Ω (最大)",
+          "condition": "IZT = 40 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "140 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 22.8 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "158 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "3.7 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5364B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 33 V (31.35〜34.65 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 40 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5364B",
+      "text": ".subckt 1N5364B a k\nD1 a k 1N5364B_D\n.model 1N5364B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=32.975 IBV=0.04 NBV=14.5)\n.ends 1N5364B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 33 V を IZT = 40 mA で、降伏の傾き NBV = 14.5、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.144,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "31.35〜34.65 V (中心 33 V)",
+          "condition": "IZT = 40 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "10 Ω (最大)",
+          "condition": "IZT = 40 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "150 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 25.1 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "144 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "3.5 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5365B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 36 V (34.2〜37.8 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 30 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5365B",
+      "text": ".subckt 1N5365B a k\nD1 a k 1N5365B_D\n.model 1N5365B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=35.981 IBV=0.03 NBV=12.04)\n.ends 1N5365B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 36 V を IZT = 30 mA で、降伏の傾き NBV = 12、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.132,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "34.2〜37.8 V (中心 36 V)",
+          "condition": "IZT = 30 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "11 Ω (最大)",
+          "condition": "IZT = 30 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "160 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 27.4 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "132 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "3.5 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5366B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 39 V (37.05〜40.95 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 30 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5366B",
+      "text": ".subckt 1N5366B a k\nD1 a k 1N5366B_D\n.model 1N5366B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=38.981 IBV=0.03 NBV=15.52)\n.ends 1N5366B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 39 V を IZT = 30 mA で、降伏の傾き NBV = 15.5、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.122,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "37.05〜40.95 V (中心 39 V)",
+          "condition": "IZT = 30 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "14 Ω (最大)",
+          "condition": "IZT = 30 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "170 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 29.7 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "122 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "3.1 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5367B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 43 V (40.85〜45.15 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 30 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5367B",
+      "text": ".subckt 1N5367B a k\nD1 a k 1N5367B_D\n.model 1N5367B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=42.981 IBV=0.03 NBV=22.48)\n.ends 1N5367B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 43 V を IZT = 30 mA で、降伏の傾き NBV = 22.5、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.11,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "40.85〜45.15 V (中心 43 V)",
+          "condition": "IZT = 30 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "20 Ω (最大)",
+          "condition": "IZT = 30 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "190 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 32.7 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "110 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "2.8 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5368B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 47 V (44.65〜49.35 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 25 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5368B",
+      "text": ".subckt 1N5368B a k\nD1 a k 1N5368B_D\n.model 1N5368B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=46.984 IBV=0.025 NBV=23.57)\n.ends 1N5368B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 47 V を IZT = 25 mA で、降伏の傾き NBV = 23.6、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.1,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "44.65〜49.35 V (中心 47 V)",
+          "condition": "IZT = 25 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "25 Ω (最大)",
+          "condition": "IZT = 25 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "210 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 35.8 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "100 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "2.7 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5369B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 51 V (48.45〜53.55 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 25 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5369B",
+      "text": ".subckt 1N5369B a k\nD1 a k 1N5369B_D\n.model 1N5369B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=50.984 IBV=0.025 NBV=25.5)\n.ends 1N5369B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 51 V を IZT = 25 mA で、降伏の傾き NBV = 25.5、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.093,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "48.45〜53.55 V (中心 51 V)",
+          "condition": "IZT = 25 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "27 Ω (最大)",
+          "condition": "IZT = 25 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "230 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 38.8 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "93 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "2.5 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5370B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 56 V (53.2〜58.8 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 20 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5370B",
+      "text": ".subckt 1N5370B a k\nD1 a k 1N5370B_D\n.model 1N5370B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=55.987 IBV=0.02 NBV=26.59)\n.ends 1N5370B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 56 V を IZT = 20 mA で、降伏の傾き NBV = 26.6、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.086,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "53.2〜58.8 V (中心 56 V)",
+          "condition": "IZT = 20 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "35 Ω (最大)",
+          "condition": "IZT = 20 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "280 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 42.6 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "86 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "2.3 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5371B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 60 V (57〜63 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 20 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5371B",
+      "text": ".subckt 1N5371B a k\nD1 a k 1N5371B_D\n.model 1N5371B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=59.987 IBV=0.02 NBV=30.46)\n.ends 1N5371B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 60 V を IZT = 20 mA で、降伏の傾き NBV = 30.5、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.079,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "57〜63 V (中心 60 V)",
+          "condition": "IZT = 20 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "40 Ω (最大)",
+          "condition": "IZT = 20 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "350 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 45.5 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "79 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "2.2 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5372B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 62 V (58.9〜65.1 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 20 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5372B",
+      "text": ".subckt 1N5372B a k\nD1 a k 1N5372B_D\n.model 1N5372B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=61.987 IBV=0.02 NBV=32.01)\n.ends 1N5372B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 62 V を IZT = 20 mA で、降伏の傾き NBV = 32、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.076,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "58.9〜65.1 V (中心 62 V)",
+          "condition": "IZT = 20 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "42 Ω (最大)",
+          "condition": "IZT = 20 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "400 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 47.1 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "76 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "2.1 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5373B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 68 V (64.6〜71.4 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 20 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5373B",
+      "text": ".subckt 1N5373B a k\nD1 a k 1N5373B_D\n.model 1N5373B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=67.987 IBV=0.02 NBV=33.55)\n.ends 1N5373B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 68 V を IZT = 20 mA で、降伏の傾き NBV = 33.6、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.07,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "64.6〜71.4 V (中心 68 V)",
+          "condition": "IZT = 20 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "44 Ω (最大)",
+          "condition": "IZT = 20 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "500 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 51.7 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "70 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "2.0 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5374B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 75 V (71.25〜78.75 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 20 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5374B",
+      "text": ".subckt 1N5374B a k\nD1 a k 1N5374B_D\n.model 1N5374B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=74.987 IBV=0.02 NBV=34.33)\n.ends 1N5374B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 75 V を IZT = 20 mA で、降伏の傾き NBV = 34.3、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.063,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "71.25〜78.75 V (中心 75 V)",
+          "condition": "IZT = 20 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "45 Ω (最大)",
+          "condition": "IZT = 20 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "620 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 56 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "63 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "1.9 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5375B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 82 V (77.9〜86.1 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 15 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5375B",
+      "text": ".subckt 1N5375B a k\nD1 a k 1N5375B_D\n.model 1N5375B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=81.991 IBV=0.015 NBV=37.35)\n.ends 1N5375B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 82 V を IZT = 15 mA で、降伏の傾き NBV = 37.3、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.058,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "77.9〜86.1 V (中心 82 V)",
+          "condition": "IZT = 15 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "65 Ω (最大)",
+          "condition": "IZT = 15 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "720 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 62.2 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "58 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "1.8 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5377B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 91 V (86.45〜95.55 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 15 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5377B",
+      "text": ".subckt 1N5377B a k\nD1 a k 1N5377B_D\n.model 1N5377B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=90.991 IBV=0.015 NBV=43.15)\n.ends 1N5377B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 91 V を IZT = 15 mA で、降伏の傾き NBV = 43.2、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0525,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "86.45〜95.55 V (中心 91 V)",
+          "condition": "IZT = 15 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "75 Ω (最大)",
+          "condition": "IZT = 15 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "760 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 69.2 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "52.5 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "1.6 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5378B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 100 V (95〜105 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 12 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5378B",
+      "text": ".subckt 1N5378B a k\nD1 a k 1N5378B_D\n.model 1N5378B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=99.992 IBV=0.012 NBV=41.48)\n.ends 1N5378B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 100 V を IZT = 12 mA で、降伏の傾き NBV = 41.5、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0475,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "95〜105 V (中心 100 V)",
+          "condition": "IZT = 12 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "90 Ω (最大)",
+          "condition": "IZT = 12 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "800 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 76 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "47.5 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "1.5 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5380B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 120 V (114〜126 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 10 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5380B",
+      "text": ".subckt 1N5380B a k\nD1 a k 1N5380B_D\n.model 1N5380B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=119.99 IBV=0.01 NBV=65.52)\n.ends 1N5380B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 120 V を IZT = 10 mA で、降伏の傾き NBV = 65.5、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0395,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "114〜126 V (中心 120 V)",
+          "condition": "IZT = 10 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "170 Ω (最大)",
+          "condition": "IZT = 10 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1150 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 91.2 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "39.5 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "1.3 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5381B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 130 V (123.5〜136.5 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 10 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5381B",
+      "text": ".subckt 1N5381B a k\nD1 a k 1N5381B_D\n.model 1N5381B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=129.99 IBV=0.01 NBV=73.25)\n.ends 1N5381B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 130 V を IZT = 10 mA で、降伏の傾き NBV = 73.3、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0366,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "123.5〜136.5 V (中心 130 V)",
+          "condition": "IZT = 10 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "190 Ω (最大)",
+          "condition": "IZT = 10 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1250 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 98.8 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "36.6 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "1.2 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5383B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 150 V (142.5〜157.5 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 8 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5383B",
+      "text": ".subckt 1N5383B a k\nD1 a k 1N5383B_D\n.model 1N5383B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=149.99 IBV=0.008 NBV=101.9)\n.ends 1N5383B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 150 V を IZT = 8 mA で、降伏の傾き NBV = 102、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0316,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "142.5〜157.5 V (中心 150 V)",
+          "condition": "IZT = 8 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "330 Ω (最大)",
+          "condition": "IZT = 8 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1500 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 114 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "31.6 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "1.1 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5384B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 160 V (152〜168 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 8 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5384B",
+      "text": ".subckt 1N5384B a k\nD1 a k 1N5384B_D\n.model 1N5384B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=159.99 IBV=0.008 NBV=108.1)\n.ends 1N5384B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 160 V を IZT = 8 mA で、降伏の傾き NBV = 108、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0294,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "152〜168 V (中心 160 V)",
+          "condition": "IZT = 8 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "350 Ω (最大)",
+          "condition": "IZT = 8 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1650 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 122 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "29.4 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "1.1 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5386B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 180 V (171〜189 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5386B",
+      "text": ".subckt 1N5386B a k\nD1 a k 1N5386B_D\n.model 1N5386B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=180 IBV=0.005 NBV=83.04)\n.ends 1N5386B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 180 V を IZT = 5 mA で、降伏の傾き NBV = 83、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0264,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "171〜189 V (中心 180 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "430 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1750 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 137 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "26.4 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "1.0 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5387B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 190 V (180.5〜199.5 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5387B",
+      "text": ".subckt 1N5387B a k\nD1 a k 1N5387B_D\n.model 1N5387B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=190 IBV=0.005 NBV=86.91)\n.ends 1N5387B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 190 V を IZT = 5 mA で、降伏の傾き NBV = 86.9、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.025,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "180.5〜199.5 V (中心 190 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "450 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1850 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 144 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "25 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "0.9 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  },
+  {
+    "name": "1N5388B",
+    "category": "ツェナー",
+    "description": "足つきの大きなツェナーダイオード 200 V (190〜210 V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに 5 mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -7.62,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 7.62,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.6,
+          "h": 2.6,
+          "drill": 1.4,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_017AA_P15.24",
+    "height": 3.7,
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "1N5388B",
+      "text": ".subckt 1N5388B a k\nD1 a k 1N5388B_D\n.model 1N5388B_D D(IS=1e-12 N=0.8 RS=0.6285 BV=200 IBV=0.005 NBV=92.71)\n.ends 1N5388B",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "表の値だけから作ったツェナーダイオードのモデルです (VZ = 200 V を IZT = 5 mA で、降伏の傾き NBV = 92.7、直列抵抗 0.629 Ω)。",
+        "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+        "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)"
+      }
+    },
+    "ratings": {
+      "i_max": 0.0236,
+      "p_max": 5.0,
+      "t_max": 150.0,
+      "rows": [
+        {
+          "name": "ツェナー電圧 VZ",
+          "value": "190〜210 V (中心 200 V)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "動抵抗 ZZT",
+          "value": "480 Ω (最大)",
+          "condition": "IZT = 5 mA"
+        },
+        {
+          "name": "膝の動抵抗 ZZK",
+          "value": "1850 Ω (最大)",
+          "condition": "IZK = 1 mA"
+        },
+        {
+          "name": "漏れ電流 IR",
+          "value": "0.5 µA (最大)",
+          "condition": "VR = 152 V"
+        },
+        {
+          "name": "最大の直流電流 IZM",
+          "value": "23.6 mA",
+          "condition": "足の先が 25 ℃"
+        },
+        {
+          "name": "サージ電流 Ir",
+          "value": "0.9 A",
+          "condition": "8.3 ms の四角い波を 1 回"
+        },
+        {
+          "name": "許容損失 PD",
+          "value": "5 W",
+          "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"
+        },
+        {
+          "name": "熱抵抗 θJL",
+          "value": "25 ℃/W",
+          "condition": "接合部から足まで (足の長さ 9.5 mm)"
+        }
+      ]
+    },
+    "glyph": "zener"
+  }
+]

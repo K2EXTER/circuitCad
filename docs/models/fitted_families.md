@@ -912,3 +912,100 @@
 | 部品 | ずれの最大 |
 |---|---|
 | TSAL6200 | VF 3.7 mV・CJ 0.0 % |
+
+## mosfets_to220
+
+出典: Infineon IRF530NPbF データシート (Rev. 2.1, 2026-07-17)
+
+| 部品 | ずれの最大 |
+|---|---|
+| IRF530N | ID 3.9 %・RDS(on) 0.0 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.5 %・VSD 1.5 mV |
+| IRF640N | ID 8.5 %・RDS(on) 0.0 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.6 %・VSD 2.6 mV |
+| IRF3710 | ID 2.6 %・RDS(on) 0.0 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.9 %・VSD 2.2 mV |
+| IRF1404 | ID 10.4 %・RDS(on) 4.2 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.4 %・VSD 5.6 mV |
+| IRFB4110 | ID 0.0 %・RDS(on) 0.0 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.5 %・VSD 8.5 mV |
+| IRL540N | ID 14.3 %・RDS(on) 7.2 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.5 %・VSD 2.1 mV |
+| IRLZ34N | ID 6.8 %・RDS(on) 2.7 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.4 %・VSD 0.3 mV |
+| IRLB3034 | ID 4.3 %・RDS(on) 9.1 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.1 %・VSD 6.3 mV |
+| IRLB8743 | ID 16.4 %・RDS(on) 4.1 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.1 %・VSD 1.4 mV |
+| IRF740 | ID 2.1 %・RDS(on) 3.3 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.5 %・VSD 6.3 mV |
+| IRF840 | ID 4.5 %・RDS(on) 0.4 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.8 %・VSD 0.3 mV |
+| IRF5305 | ID 2.7 %・RDS(on) 4.3 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.5 %・VSD 0.2 mV |
+| IRF4905 | ID 3.9 %・RDS(on) 2.1 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.3 %・VSD 2.4 mV |
+| IRF9530N | ID 2.3 %・RDS(on) 0.9 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.5 %・VSD 5.9 mV |
+| IRF9Z34N | ID 5.2 %・RDS(on) 3.1 %・Ciss 0.0 %・Crss 0.0 %・RDS(on) の温度 0.5 %・VSD 4.2 mV |
+
+## uf540x
+
+出典: Vishay UF5400〜UF5408 データシート (Document Number 88756, Revision 31-Mar-2022)
+
+| 部品 | ずれの最大 |
+|---|---|
+| UF5400 | VF 7.5 mV・CJ 0.5 % |
+| UF5401 | VF 7.5 mV・CJ 0.5 % |
+| UF5402 | VF 7.5 mV・CJ 0.5 % |
+| UF5403 | VF 7.5 mV・CJ 0.5 % |
+| UF5404 | VF 7.5 mV・CJ 0.5 % |
+| UF5405 | VF 31.1 mV・CJ 1.0 % |
+| UF5406 | VF 31.1 mV・CJ 1.0 % |
+| UF5407 | VF 31.1 mV・CJ 1.0 % |
+| UF5408 | VF 31.1 mV・CJ 1.0 % |
+
+## 1n53xxb
+
+出典: onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)
+
+| 部品 | ずれの最大 |
+|---|---|
+| 1N5333B | VZ 0.0 %・ZZT 53.7 %・ZZK 27.7 %・VF 0.0 mV |
+| 1N5334B | VZ 0.0 %・ZZT 39.8 %・ZZK 38.5 %・VF 0.0 mV |
+| 1N5335B | VZ 0.0 %・ZZT 20.5 %・ZZK 38.3 %・VF 0.0 mV |
+| 1N5336B | VZ 0.0 %・ZZT 16.3 %・ZZK 39.2 %・VF 0.0 mV |
+| 1N5337B | VZ 0.0 %・ZZT 5.9 %・ZZK 27.5 %・VF 0.0 mV |
+| 1N5338B | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| 1N5339B | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| 1N5340B | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| 1N5341B | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| 1N5342B | VZ 0.0 %・ZZT 0.0 %・VF 0.0 mV |
+| 1N5343B | VZ 0.0 %・ZZT 0.0 %・ZZK 12.1 %・VF 0.0 mV |
+| 1N5344B | VZ 0.0 %・ZZT 0.0 %・ZZK 0.0 %・VF 0.0 mV |
+| 1N5345B | VZ 0.0 %・ZZT 0.0 %・ZZK 3.2 %・VF 0.0 mV |
+| 1N5346B | VZ 0.0 %・ZZT 0.0 %・ZZK 37.6 %・VF 0.0 mV |
+| 1N5347B | VZ 0.0 %・ZZT 0.0 %・ZZK 37.6 %・VF 0.0 mV |
+| 1N5348B | VZ 0.0 %・ZZT 0.0 %・ZZK 87.6 %・VF 0.0 mV |
+| 1N5349B | VZ 0.0 %・ZZT 0.0 %・ZZK 50.2 %・VF 0.0 mV |
+| 1N5350B | VZ 0.0 %・ZZT 0.0 %・ZZK 87.8 %・VF 0.0 mV |
+| 1N5351B | VZ 0.0 %・ZZT 0.0 %・ZZK 150.4 %・VF 0.0 mV |
+| 1N5352B | VZ 0.0 %・ZZT 0.0 %・ZZK 88.0 %・VF 0.0 mV |
+| 1N5353B | VZ 0.0 %・ZZT 0.0 %・ZZK 88.0 %・VF 0.0 mV |
+| 1N5354B | VZ 0.0 %・ZZT 0.0 %・ZZK 75.5 %・VF 0.0 mV |
+| 1N5355B | VZ 0.0 %・ZZT 0.0 %・ZZK 63.0 %・VF 0.0 mV |
+| 1N5356B | VZ 0.0 %・ZZT 0.0 %・ZZK 106.4 %・VF 0.0 mV |
+| 1N5357B | VZ 0.0 %・ZZT 0.0 %・ZZK 106.4 %・VF 0.0 mV |
+| 1N5358B | VZ 0.0 %・ZZT 0.0 %・ZZK 92.3 %・VF 0.0 mV |
+| 1N5359B | VZ 0.0 %・ZZT 0.0 %・ZZK 44.2 %・VF 0.0 mV |
+| 1N5360B | VZ 0.0 %・ZZT 0.0 %・ZZK 53.8 %・VF 0.0 mV |
+| 1N5361B | VZ 0.0 %・ZZT 0.0 %・ZZK 82.7 %・VF 0.0 mV |
+| 1N5362B | VZ 0.0 %・ZZT 0.0 %・ZZK 107.1 %・VF 0.0 mV |
+| 1N5363B | VZ 0.0 %・ZZT 0.0 %・ZZK 111.1 %・VF 0.0 mV |
+| 1N5364B | VZ 0.0 %・ZZT 0.0 %・ZZK 150.3 %・VF 0.0 mV |
+| 1N5365B | VZ 0.0 %・ZZT 0.0 %・ZZK 94.9 %・VF 0.0 mV |
+| 1N5366B | VZ 0.0 %・ZZT 0.0 %・ZZK 136.3 %・VF 0.0 mV |
+| 1N5367B | VZ 0.0 %・ZZT 0.0 %・ZZK 206.2 %・VF 0.0 mV |
+| 1N5368B | VZ 0.0 %・ZZT 0.0 %・ZZK 190.4 %・VF 0.0 mV |
+| 1N5369B | VZ 0.0 %・ZZT 0.0 %・ZZK 186.9 %・VF 0.0 mV |
+| 1N5370B | VZ 0.0 %・ZZT 0.0 %・ZZK 145.7 %・VF 0.0 mV |
+| 1N5371B | VZ 0.0 %・ZZT 0.0 %・ZZK 125.2 %・VF 0.0 mV |
+| 1N5372B | VZ 0.0 %・ZZT 0.0 %・ZZK 107.0 %・VF 0.0 mV |
+| 1N5373B | VZ 0.0 %・ZZT 0.0 %・ZZK 73.6 %・VF 0.0 mV |
+| 1N5374B | VZ 0.0 %・ZZT 0.0 %・ZZK 43.2 %・VF 0.0 mV |
+| 1N5375B | VZ 0.0 %・ZZT 0.0 %・ZZK 34.2 %・VF 0.0 mV |
+| 1N5377B | VZ 0.0 %・ZZT 0.0 %・ZZK 46.9 %・VF 0.0 mV |
+| 1N5378B | VZ 0.0 %・ZZT 0.0 %・ZZK 34.1 %・VF 0.0 mV |
+| 1N5380B | VZ 0.0 %・ZZT 0.0 %・ZZK 47.3 %・VF 0.0 mV |
+| 1N5381B | VZ 0.0 %・ZZT 0.0 %・ZZK 51.5 %・VF 0.0 mV |
+| 1N5383B | VZ 0.0 %・ZZT 0.0 %・ZZK 75.7 %・VF 0.0 mV |
+| 1N5384B | VZ 0.0 %・ZZT 0.0 %・ZZK 69.4 %・VF 0.0 mV |
+| 1N5386B | VZ 0.0 %・ZZT 0.0 %・ZZK 22.7 %・VF 0.0 mV |
+| 1N5387B | VZ 0.0 %・ZZT 0.0 %・ZZK 21.5 %・VF 0.0 mV |
+| 1N5388B | VZ 0.0 %・ZZT 0.0 %・ZZK 29.6 %・VF 0.0 mV |

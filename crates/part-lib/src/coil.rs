@@ -4,8 +4,13 @@
 //! once in a `*.coil.json` (`crates/part-lib/coils/`). The model is the chip part's inductor (`passive`): DCR in
 //! series, the saturation as L / (1 + (I / i0)²) through Isat, the winding's capacitance from the SRF. The rated
 //! currents go into `ratings.coil`, which a transient run checks (`sim_core::ripple_reports`).
+//!
+//! Series whose whole table is kept in their file (`DRUMS`: Bourns' radial leaded RLB coils, Murata's wire-wound LQW coils for radio
+//! frequencies; the rows are read by `tools/table.py`) are one row of the parts list with a drum of the values: their parts are made
+//! when the library is read and are not files.
 
 use crate::PartDef;
+use crate::drumfam::{Family, Member};
 use crate::passive::{self, PassiveKind, PassiveTemplate};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -20,6 +25,12 @@ pub struct Series {
     pub series: String,
     /// What the series is, in the part's description ("半シールド").
     pub feature: String,
+    /// What the part is called ("足つきコイル"); empty: "パワーインダクタ".
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub kind: String,
+    /// The size in the parts list ("0402 (1005)"), for a series with a drum.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub size: String,
     pub datasheet: String,
     /// The data sheet as named in the part.
     pub source: String,
@@ -28,7 +39,7 @@ pub struct Series {
     pub temp: [f64; 2],
     /// How far the inductance has fallen at Isat (0.3 = 30 %).
     pub sat_drop: f64,
-    /// The temperature rise at the rated rms current (°C).
+    /// The temperature rise at the rated rms current (°C); 0: the data sheet does not say.
     pub rise_c: f64,
     /// Body (mm): width across the pads, depth along them, height.
     pub body_w: f64,
@@ -38,6 +49,13 @@ pub struct Series {
     pub pad_w: f64,
     pub pad_l: f64,
     pub pad_pitch: f64,
+    /// A coil with leads: the distance between them and their diameter (mm). The body is then round (`body_w` across) and the pads
+    /// are holes; `pad_w`, `pad_l` and `pad_pitch` are not used.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lead: Option<[f64; 2]>,
+    /// The table's self-resonant frequencies are minima.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub srf_min: bool,
     /// How the part number is ordered, in the description.
     pub order_note: String,
     /// The part numbers bundled with the program.
@@ -68,6 +86,62 @@ pub struct Row {
     /// The table's Q and the frequency it is measured at (Hz): the core's loss (P5).
     pub q: Option<f64>,
     pub q_hz: Option<f64>,
+    /// The leads where they are not the series' (pitch, diameter, mm).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lead: Option<[f64; 2]>,
+}
+
+/// The series with a drum (`DRUMS`), read once.
+pub fn drums() -> &'static [Series] {
+    static ALL: std::sync::OnceLock<Vec<Series>> = std::sync::OnceLock::new();
+    ALL.get_or_init(|| DRUMS.iter().filter_map(|t| serde_json::from_str(t).ok()).collect())
+}
+
+/// Every part of the series with a drum (made once).
+pub fn bundled_parts() -> &'static [PartDef] {
+    static PARTS: std::sync::OnceLock<Vec<PartDef>> = std::sync::OnceLock::new();
+    PARTS.get_or_init(|| drums().iter().flat_map(|s| s.rows.iter().filter_map(move |r| make(s, r).ok())).collect())
+}
+
+/// The series with a drum as families of the parts list: one drum of the values, with the rated current.
+pub fn families() -> Vec<Family> {
+    drums()
+        .iter()
+        .map(|s| {
+            let row = |r: &Row| (Member { name: r.part.clone(), key: r.l_uh, label: format!("{} ({})", henry(r.l_uh), amps(r.i_rms.unwrap_or(0.0))) }, r.part.clone());
+            let (members, middle) = crate::drumfam::order(s.rows.iter().map(row).collect());
+            // the value looked for first: 100 µH of the leaded ones, 10 nH of the radio frequency ones
+            let usual = if s.lead.is_some() { 100.0 } else { 0.01 };
+            let ends = [members.first(), members.last()].map(|m| m.map_or(String::new(), |m| henry(m.key)));
+            Family {
+                maker: if s.maker == "Murata" { "村田製作所".into() } else { s.maker.clone() },
+                series: s.series.clone(),
+                kind: format!("{} ({})", s.kind, s.feature),
+                size: s.size.clone(),
+                default: members.iter().find(|m| m.key == usual).map_or(middle, |m| m.name.clone()),
+                range: format!("インダクタンス ({}〜{})", ends[0], ends[1]),
+                members,
+                drum: "インダクタンス (定格電流)",
+                drum_tip: "コイルの値と、かっこ内は流し続けてよい電流。同じ大きさなら、値が大きいほど線が細く長くなり、抵抗が増えて流せる電流が減ります。ホイール・上下のドラッグ・上下の行のクリックで回します",
+                search: if s.lead.is_some() { "コイル インダクタ inductor リード 足つき ラジアル DIP ブレッドボード チョーク" } else { "コイル インダクタ inductor RF 高周波 アンテナ 整合 マッチング 無線 チップ" },
+            }
+        })
+        .collect()
+}
+
+/// An inductance as a drum and a description show it: "10 nH", "100 µH", "4.7 mH".
+fn henry(uh: f64) -> String {
+    let (v, unit) = if uh < 0.5 { (uh * 1e3, "nH") } else if uh < 1000.0 { (uh, "µH") } else { (uh / 1e3, "mH") };
+    format!("{} {unit}", g(v))
+}
+
+fn amps(a: f64) -> String {
+    if a >= 1.0 { format!("{} A", g(a)) } else { format!("{} mA", g(a * 1e3)) }
+}
+
+/// A winding's resistance: "58.6 mΩ", "24 Ω" (a leaded coil of many turns).
+fn ohms(r: f64) -> String {
+    if r >= 10.0 { format!("{} Ω", g(r)) } else { format!("{} mΩ", g(r * 1000.0)) }
 }
 
 impl Series {
@@ -79,11 +153,11 @@ impl Series {
     /// The bundled series whose name the part number starts with ("SRN6045-100M").
     pub fn for_part(part: &str) -> Option<Series> {
         let up = part.to_ascii_uppercase();
-        Series::bundled().into_iter().find(|s| !s.series.is_empty() && up.starts_with(&s.series.to_ascii_uppercase()))
+        Series::bundled().into_iter().chain(drums().iter().cloned()).find(|s| !s.series.is_empty() && up.starts_with(&s.series.to_ascii_uppercase()))
     }
 
     pub fn named(name: &str) -> Option<Series> {
-        Series::bundled().into_iter().find(|s| s.series.eq_ignore_ascii_case(name.trim()))
+        Series::bundled().into_iter().chain(drums().iter().cloned()).find(|s| s.series.eq_ignore_ascii_case(name.trim()))
     }
 
     /// The tolerance a part number's letter says: the letter after the value's code ("100M", "1R0N", "R82Y").
@@ -125,7 +199,8 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
     if r.l_uh.is_nan() || r.l_uh <= 0.0 {
         return Err(err("インダクタンスが読めていません"));
     }
-    if !(s.body_w > 0.0 && s.pad_w > 0.0 && s.pad_l > 0.0 && s.pad_pitch > 0.0) {
+    let lead = r.lead.or(s.lead);
+    if lead.is_none() && !(s.body_w > 0.0 && s.pad_w > 0.0 && s.pad_l > 0.0 && s.pad_pitch > 0.0) {
         return Err(err("シリーズの表に本体の大きさと推奨のランド (pad_w・pad_l・pad_pitch) がありません"));
     }
     let l = r.l_uh * 1e-6;
@@ -145,24 +220,31 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
     let made = t.generate(&r.part)?;
     let value = passive::eng(l);
     let drop_pct = t.ldrop * 100.0;
-    let mut desc = format!("{} {} パワーインダクタ ({}) {} µH", s.maker, s.series, s.feature, g(r.l_uh));
+    let kind = if s.kind.is_empty() { "パワーインダクタ" } else { &s.kind };
+    let mut desc = format!("{} {} {kind} ({}) {}", s.maker, s.series, s.feature, henry(r.l_uh));
+    // (a series that is ours to say nothing of the rise: Bourns RLB9012 names only the inductance's fall)
+    let rise = if s.rise_c > 0.0 { format!("温度上昇 {} ℃", g(s.rise_c)) } else { "データシートの最大".into() };
+    let srf_word = if s.srf_min { " 以上" } else { "" };
     if let Some(tol) = r.tol_pct {
         desc += &format!(" ±{} %", g(tol));
     }
     desc += "。";
     if let Some(dcr) = r.dcr_ohm {
-        desc += &format!("DCR {} mΩ{}", g(dcr * 1000.0), if r.dcr_max { " 以下" } else { " (typ)" });
+        desc += &format!("DCR {}{}", ohms(dcr), if r.dcr_max { " 以下" } else { " (typ)" });
     }
     if let Some(i) = r.i_rms {
-        desc += &format!("、定格電流 {} A (温度上昇 {} ℃)", g(i), g(s.rise_c));
+        desc += &format!("、定格電流 {} A ({rise})", g(i));
     }
     if let Some(i) = r.i_sat {
         desc += &format!("、飽和電流 {} A (インダクタンスが {:.0} % 下がる電流)", g(i), drop_pct);
     }
     if let Some(f) = r.srf_hz {
-        desc += &format!("、自己共振周波数 {} MHz", g(f / 1e6));
+        desc += &format!("、自己共振周波数 {} MHz{srf_word}", g(f / 1e6));
     }
-    desc += &format!(
+    if let Some([pitch, wire]) = lead {
+        desc += &format!("。本体 φ{} × 高さ {} mm、足の間隔 {} mm (足の太さ {} mm)。{}{} で確かめた ({})", g(s.body_w), g(s.height), g(pitch), g(wire), s.order_note, s.source, s.checked);
+    } else {
+        desc += &format!(
         "。本体 {} × {} × 高さ {} mm、パッドはデータシートの推奨ランド ({} × {} mm、中心の間隔 {} mm)。{}{} で確かめた ({})",
         g(s.body_w),
         g(s.body_d),
@@ -174,29 +256,58 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
         s.source,
         s.checked
     );
+    }
     let mut limits = made.limits.clone();
+    if kind.starts_with("高周波") {
+        // no magnetic core to saturate or to lose power in: the resistance across the part stands for the wire's skin effect
+        for l in &mut limits {
+            if l.starts_with("コアの損失は") {
+                *l = format!(
+                    "Q は、データシートの最小値 ({} MHz) になるように、両端の間に抵抗を入れて表します (実物では線の表皮効果による損失)。それより低い周波数では実物より Q が高めに出て、実物の Q は表の最小値より大きいのがふつうです。",
+                    g(r.q_hz.unwrap_or(0.0) / 1e6)
+                );
+            } else if l.starts_with("電流が大きいと起こる磁気飽和") {
+                *l = "電流によるインダクタンスの変化は扱いません (定格電流で ±10 % 以内)。".into();
+            }
+        }
+    }
+    if s.srf_min && r.srf_hz.is_some() {
+        limits.push("自己共振周波数はデータシートの最小値です。並列容量は、実物では計算より小さいことが多いです。".into());
+    }
     if r.dcr_max {
         limits.push("DCR はデータシートの最大値です。実物はこれより少し小さいことが多いです。".into());
     }
     limits.push(tolerance_note(r.tol_pct, t.rp.is_none()));
     let mut rows = vec![];
     if let Some(dcr) = r.dcr_ohm {
-        rows.push(json!({"name": "DCR", "value": format!("{} mΩ{}", g(dcr * 1000.0), if r.dcr_max { " 以下" } else { "" }), "condition": if r.dcr_max { "最大" } else { "typ" }}));
+        rows.push(json!({"name": "DCR", "value": format!("{}{}", ohms(dcr), if r.dcr_max { " 以下" } else { "" }), "condition": if r.dcr_max { "最大" } else { "typ" }}));
     }
     if let Some(i) = r.i_rms {
-        rows.push(json!({"name": "定格電流 (Irms)", "value": format!("{} A", g(i)), "condition": format!("温度上昇 {} ℃", g(s.rise_c))}));
+        rows.push(json!({"name": "定格電流 (Irms)", "value": format!("{} A", g(i)), "condition": rise}));
     }
     if let Some(i) = r.i_sat {
         rows.push(json!({"name": "飽和電流 (Isat)", "value": format!("{} A", g(i)), "condition": format!("インダクタンスが {drop_pct:.0} % 下がる")}));
     }
     if let Some(f) = r.srf_hz {
-        rows.push(json!({"name": "自己共振周波数", "value": format!("{} MHz", g(f / 1e6)), "condition": "typ"}));
+        rows.push(json!({"name": "自己共振周波数", "value": format!("{} MHz{srf_word}", g(f / 1e6)), "condition": if s.srf_min { "最小" } else { "typ" }}));
     }
     if let (Some(q), Some(f), Some(rp)) = (r.q, r.q_hz, t.rp) {
         rows.push(json!({"name": "Q", "value": g(q), "condition": format!("{} MHz (コアの損失 {}Ω を並列に)", g(f / 1e6), passive::eng(rp))}));
     }
     rows.push(json!({"name": "使える温度", "value": format!("{}〜{} ℃", g(s.temp[0]).replace('-', "−"), g(s.temp[1])), "condition": "自分の温度上昇を含めて"}));
-    let x = s.pad_pitch / 2.0;
+    let up = |v: f64| (v * 10.0 - 1e-9).ceil() / 10.0;
+    let pad = |pin: &str, side: f64| match lead {
+        Some([pitch, wire]) => {
+            let drill = up(wire + crate::thru_hole::HOLE_CLEARANCE);
+            let ring = up(drill + 2.0 * crate::thru_hole::ANNULAR_RING);
+            json!({"pin": pin, "x": side * pitch / 2.0, "y": 0.0, "shape": "circle", "w": ring, "h": ring, "drill": drill, "slot": 0.0, "slot_v": false})
+        }
+        None => json!({"pin": pin, "x": side * s.pad_pitch / 2.0, "y": 0.0, "shape": "rect", "w": s.pad_w, "h": s.pad_l, "drill": null, "slot": 0.0, "slot_v": false}),
+    };
+    let footprint = match r.lead {
+        Some([pitch, wire]) => format!("L_{}_{}_P{}_D{}", s.maker, s.series, g(pitch), g(wire)),
+        None => format!("L_{}_{}", s.maker, s.series),
+    };
     let part = json!({
         "name": r.part,
         "category": "コイル",
@@ -206,12 +317,12 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
         "value": value,
         "pins": [{"number": "1", "name": "1", "side": "left"}, {"number": "2", "name": "2", "side": "right"}],
         "package": {"type": "explicit", "pads": [
-            {"pin": "1", "x": -x, "y": 0.0, "shape": "rect", "w": s.pad_w, "h": s.pad_l, "drill": null, "slot": 0.0, "slot_v": false},
-            {"pin": "2", "x": x, "y": 0.0, "shape": "rect", "w": s.pad_w, "h": s.pad_l, "drill": null, "slot": 0.0, "slot_v": false}
+            pad("1", -1.0),
+            pad("2", 1.0)
         ], "holes": []},
-        "footprint_name": format!("L_{}_{}", s.maker, s.series),
+        "footprint_name": footprint,
         "height": s.height,
-        "body": {"shape": "rect", "w": s.body_w, "h": s.body_d, "x": 0.0, "y": 0.0, "mark": "none", "mark_pin": ""},
+        "body": {"shape": if lead.is_some() { "circle" } else { "rect" }, "w": s.body_w, "h": s.body_d, "x": 0.0, "y": 0.0, "mark": "none", "mark_pin": ""},
         "sim": {
             "kind": "subckt",
             "element": "",
@@ -246,6 +357,20 @@ pub fn tolerance_note(tol_pct: Option<f64>, no_core_loss: bool) -> String {
     format!("{tol}{core}定格電流と飽和電流は、過渡解析のあと「部品の定格」で電流と比べます。")
 }
 
+/// The series with a drum: their tables whole.
+const DRUMS: &[&str] = &[
+    include_str!("../coils/RLB0608.coil.json"),
+    include_str!("../coils/RLB0712.coil.json"),
+    include_str!("../coils/RLB0812.coil.json"),
+    include_str!("../coils/RLB0912.coil.json"),
+    include_str!("../coils/RLB0914.coil.json"),
+    include_str!("../coils/RLB9012.coil.json"),
+    include_str!("../coils/RLB1014.coil.json"),
+    include_str!("../coils/RLB1314.coil.json"),
+    include_str!("../coils/LQW15AN.coil.json"),
+    include_str!("../coils/LQW18AN.coil.json"),
+];
+
 /// The part's file text, as the bundled parts are written (pretty JSON and a newline).
 pub fn to_text(p: &PartDef) -> String {
     serde_json::to_string_pretty(p).unwrap_or_default() + "\n"
@@ -265,7 +390,7 @@ mod tests {
     use super::*;
 
     fn row() -> Row {
-        Row { part: "SRN6045-100M".into(), l_uh: 10.0, tol_pct: Some(20.0), dcr_ohm: Some(0.0586), dcr_max: true, i_rms: Some(2.5), i_sat: Some(3.0), srf_hz: Some(15e6), q: Some(17.0), q_hz: Some(2.52e6) }
+        Row { part: "SRN6045-100M".into(), l_uh: 10.0, tol_pct: Some(20.0), dcr_ohm: Some(0.0586), dcr_max: true, i_rms: Some(2.5), i_sat: Some(3.0), srf_hz: Some(15e6), q: Some(17.0), q_hz: Some(2.52e6), ..Default::default() }
     }
 
     /// Rewrites the bundled power inductors' models in place with the tolerance's spread (`spread_text`, `tolerance_note`),
@@ -315,8 +440,8 @@ mod tests {
     #[test]
     fn the_smaller_and_bigger_series_are_made_from_their_rows() {
         let rows = [
-            Row { part: "SRN4018-4R7M".into(), l_uh: 4.7, tol_pct: Some(20.0), dcr_ohm: Some(0.084), dcr_max: true, i_rms: Some(1.9), i_sat: Some(2.0), srf_hz: Some(35e6), q: Some(12.0), q_hz: Some(7.96e6) },
-            Row { part: "SRR1260-100M".into(), l_uh: 10.0, tol_pct: Some(20.0), dcr_ohm: Some(0.020), dcr_max: true, i_rms: Some(5.5), i_sat: Some(5.5), srf_hz: Some(21e6), q: Some(32.0), q_hz: Some(2.52e6) },
+            Row { part: "SRN4018-4R7M".into(), l_uh: 4.7, tol_pct: Some(20.0), dcr_ohm: Some(0.084), dcr_max: true, i_rms: Some(1.9), i_sat: Some(2.0), srf_hz: Some(35e6), q: Some(12.0), q_hz: Some(7.96e6), ..Default::default() },
+            Row { part: "SRR1260-100M".into(), l_uh: 10.0, tol_pct: Some(20.0), dcr_ohm: Some(0.020), dcr_max: true, i_rms: Some(5.5), i_sat: Some(5.5), srf_hz: Some(21e6), q: Some(32.0), q_hz: Some(2.52e6), ..Default::default() },
             // TDK: no tolerance column (the letter N of the part number: ±30 %), no SRF; the max. currents
             Row { part: "VLS5045EX-1R0N".into(), l_uh: 1.0, dcr_ohm: Some(0.015), i_rms: Some(5.1), i_sat: Some(8.9), q_hz: Some(100e3), ..Default::default() },
             Row { part: "VLS3015CX-100M-1".into(), l_uh: 10.0, dcr_ohm: Some(0.287), dcr_max: true, i_rms: Some(1.17), i_sat: Some(0.92), q_hz: Some(1e6), ..Default::default() },
@@ -361,6 +486,27 @@ mod tests {
                 std::fs::write(dir.join(format!("{}.part.json", r.part)), to_text(&make(&s, r).unwrap())).unwrap();
             }
         }
+    }
+
+    /// The series with a drum: every row of every table makes a part without a fault, with holes for a leaded one.
+    #[test]
+    fn every_row_of_the_drums_makes_a_part() {
+        let rows: usize = drums().iter().map(|s| s.rows.len()).sum();
+        assert_eq!((drums().len(), rows, bundled_parts().len()), (10, 377, 377));
+        for p in bundled_parts() {
+            assert!(!p.has_errors(), "{}: {:?}", p.name, p.validate());
+        }
+        let part = |n: &str| bundled_parts().iter().find(|p| p.name == n).unwrap();
+        let p = part("RLB0914-101KL");
+        let text = &p.sim.as_ref().unwrap().text;
+        assert!(text.contains("Rdcr 1 n_dcr 280m") && text.contains("ISAT=2.1000e0 LDROP=0.100"), "{text}");
+        assert!(p.description.contains("足つきコイル") && p.description.contains("足の間隔 5 mm"), "{}", p.description);
+        assert!(part("RLB1014-103KL").description.contains("10 mH ±10 %。DCR 32 Ω 以下"), "{}", part("RLB1014-103KL").description);
+        // the RLB1314's leads: 9 mm apart up to 47 µH, 7 mm above
+        assert_ne!(part("RLB1314-470KL").footprint_name, part("RLB1314-680KL").footprint_name);
+        let rf = part("LQW15AN10NJ00D");
+        assert!(rf.description.contains("高周波用チップコイル (巻線) 10 nH ±5 %") && !rf.sim.as_ref().unwrap().limits.join("").contains("コアの損失は、"), "{}", rf.description);
+        assert_eq!(Series::for_part("RLB9012-101KL").map(|s| s.series), Some("RLB9012".into()));
     }
 
     #[test]

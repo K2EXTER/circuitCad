@@ -582,3 +582,47 @@ fn write_supply_and_thermometer_examples() {
     c(&mut s, "100n", (60, 65), "5V", "GND");
     save(&s, "thermo_bar_mcp9808.schjson", real(&u, THERMO_BAR_SKETCH));
 }
+
+/// Samples of the leaded and chip series of 2026-12-31: a fast chip fuse beside a time-lag glass tube in front of the same large capacitor
+/// (the inrush opens the fast one, the overload at 0.2 s the slow one), and a 24 V motor switched on the high side by an IRF4905.
+/// `cargo test -p app write_fuse_and_high_side_examples -- --ignored`
+#[test]
+#[ignore]
+fn write_fuse_and_high_side_examples() {
+    let mut s = sch_core::Schematic::default();
+    v(&mut s, "PWL(0 0 1m 0 1.01m 12)", (-60, 0), "IN", "GND");
+    let src = r(&mut s, "0.05", (-60, 15), "IN", "VIN");
+    s.components[src].sim_only = true;
+    for (k, fuse) in ["SF-1206F200-2", "5ST2-R"].iter().enumerate() {
+        let y = 50 * k as i32;
+        let (out, sw, gate) = (format!("OUT{}", k + 1), format!("SW{}", k + 1), "OVER");
+        chip(&mut s, fuse, (0, y), &[("1", "VIN"), ("2", &out)]);
+        c(&mut s, "1000u ESR=0.05", (40, y - 10), &out, "GND");
+        let load = r(&mut s, "12", (40, y + 2), &out, "GND");
+        s.components[load].sim_only = true;
+        // the overload: 1.2 ohm from 0.2 s
+        let over = r(&mut s, "1.2", (80, y - 10), &out, &sw);
+        s.components[over].sim_only = true;
+        chip(&mut s, "IRLZ34N", (80, y + 12), &[("D", &sw), ("G", gate), ("S", "GND")]);
+    }
+    let g = v(&mut s, "PULSE(0 5 0.2 1u 1u 10 20)", (-60, 40), "OVER", "GND");
+    s.components[g].sim_only = true;
+    save(&s, "fuse_fast_slow.schjson", tran("1", "0.5m"));
+
+    let mut s = sch_core::Schematic::default();
+    v(&mut s, "24", (-70, 0), "VIN", "GND");
+    c(&mut s, "470u ESR=0.05", (-70, 20), "VIN", "GND");
+    chip(&mut s, "IRF4905", (20, 0), &[("S", "VIN"), ("G", "GATE"), ("D", "OUT")]);
+    chip(&mut s, "BZX55C12", (-20, -20), &[("K", "VIN"), ("A", "GATE")]);
+    r(&mut s, "2.2k", (-20, 0), "VIN", "GATE");
+    r(&mut s, "1k", (-20, 15), "GATE", "PULL");
+    chip(&mut s, "2N7000", (-20, 40), &[("D", "PULL"), ("G", "PWM"), ("S", "GND")]);
+    v(&mut s, "PULSE(0 5 0.1m 50n 50n 0.5m 1m)", (-70, 45), "PWM", "GND");
+    chip(&mut s, "UF5402", (60, 30), &[("K", "OUT"), ("A", "GND")]);
+    // the motor: its winding
+    let l = two(&mut s, Kind::Inductor, "5m", (60, -10), ("1", "OUT"), ("2", "M"));
+    let w = r(&mut s, "6", (60, 5), "M", "GND");
+    s.components[l].sim_only = true;
+    s.components[w].sim_only = true;
+    save(&s, "highside_irf4905.schjson", tran("8m", "2u"));
+}

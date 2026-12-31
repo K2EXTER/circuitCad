@@ -114,5 +114,22 @@ JLCPCB の基本部品と秋月の売れ筋から選んだ部品 (`docs/part-cov
 | トランジスタ | MJ2955 | TO-3 | 金属の缶の大きいパワートランジスタ PNP −60 V −15 A。ピン1=B 2=E 3=C。 |
 | MOSFET | BS170P | TO-92 | N チャネル MOSFET 60 V 270 mA。ピン1=S 2=G 3=D。 |
 | LED | TSAL6200 | LED | 赤外線の LED 5 mm TSAL6200。 |
+| MOSFET | IRF530N | TO-220-3 | N チャネル パワーMOSFET 100 V 17 A。ピン1=G 2=D 3=S。 |
+| MOSFET | IRF640N | TO-220-3 | N チャネル パワーMOSFET 200 V 18 A。ピン1=G 2=D 3=S。 |
+| MOSFET | IRF3710 | TO-220-3 | N チャネル パワーMOSFET 100 V 57 A。ピン1=G 2=D 3=S。 |
+| MOSFET | IRF1404 | TO-220-3 | N チャネル パワーMOSFET 40 V 202 A。ピン1=G 2=D 3=S。 |
+| MOSFET | IRFB4110 | TO-220-3 | N チャネル パワーMOSFET 100 V 120 A。ピン1=G 2=D 3=S。 |
+| MOSFET | IRL540N | TO-220-3 | N チャネル パワーMOSFET 100 V 36 A。ピン1=G 2=D 3=S。 |
+| MOSFET | IRLZ34N | TO-220-3 | N チャネル パワーMOSFET 55 V 30 A。ピン1=G 2=D 3=S。 |
+| MOSFET | IRLB3034 | TO-220-3 | N チャネル パワーMOSFET 40 V 195 A。ピン1=G 2=D 3=S。 |
+| MOSFET | IRLB8743 | TO-220-3 | N チャネル パワーMOSFET 30 V 78 A。ピン1=G 2=D 3=S。 |
+| MOSFET | IRF740 | TO-220-3 | N チャネル パワーMOSFET 400 V 10 A。ピン1=G 2=D 3=S。 |
+| MOSFET | IRF840 | TO-220-3 | N チャネル パワーMOSFET 500 V 8 A。ピン1=G 2=D 3=S。 |
+| MOSFET | IRF5305 | TO-220-3 | P チャネル パワーMOSFET −55 V −31 A。ピン1=G 2=D 3=S。 |
+| MOSFET | IRF4905 | TO-220-3 | P チャネル パワーMOSFET −55 V −74 A。ピン1=G 2=D 3=S。 |
+| MOSFET | IRF9530N | TO-220-3 | P チャネル パワーMOSFET −100 V −14 A。ピン1=G 2=D 3=S。 |
+| MOSFET | IRF9Z34N | TO-220-3 | P チャネル パワーMOSFET −55 V −19 A。ピン1=G 2=D 3=S。 |
+| 超高速の整流ダイオード (3 A、足つき) | UF5400 〜 UF5408 (9 個) | DO-201AD | Vishay。VRRM (50〜1000 V)。 |
+| ツェナーダイオード (5 W、足つき) | 1N5333B 〜 1N5388B (52 個) | リード (CASE 017AA) | onsemi。VZ (3.3〜200 V)。 |
 
 <!-- fitfam.rs: ここまで -->

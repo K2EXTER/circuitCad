@@ -1,0 +1,46 @@
+{
+  "maker": "Bourns",
+  "series": "RLB0912",
+  "kind": "足つきコイル",
+  "feature": "縦形、フェライトのドラムコアに巻いた線、シールドなし",
+  "datasheet": "https://www.bourns.com/docs/product-datasheets/rlb.pdf",
+  "source": "データシート rlb.pdf (RLB Series、REV. 02/26)",
+  "checked": "2026-12-31",
+  "temp": [
+    -40,
+    125
+  ],
+  "sat_drop": 0.1,
+  "rise_c": 40,
+  "body_w": 8.7,
+  "body_d": 8.7,
+  "height": 10.0,
+  "lead": [
+    5.0,
+    0.65
+  ],
+  "srf_min": true,
+  "size": "φ8.7 × 高さ 10 mm、足の間隔 5 mm",
+  "order_note": "型番の値の記号は 101 = 100 µH、1R0 = 1.0 µH で、次の K は ±10 %、M は ±20 %。",
+  "rows": [
+    {"part": "RLB0912-1R0ML", "l_uh": 1, "tol_pct": 20, "dcr_ohm": 0.01, "dcr_max": true, "i_rms": 6, "i_sat": 8.1, "srf_hz": 88000000, "q": 30, "q_hz": 7960000},
+    {"part": "RLB0912-1R5ML", "l_uh": 1.5, "tol_pct": 20, "dcr_ohm": 0.008, "dcr_max": true, "i_rms": 6, "i_sat": 8, "srf_hz": 78000000, "q": 30, "q_hz": 7960000},
+    {"part": "RLB0912-2R2ML", "l_uh": 2.2, "tol_pct": 20, "dcr_ohm": 0.01, "dcr_max": true, "i_rms": 5.3, "i_sat": 7.5, "srf_hz": 63000000, "q": 30, "q_hz": 7960000},
+    {"part": "RLB0912-3R3ML", "l_uh": 3.3, "tol_pct": 20, "dcr_ohm": 0.018, "dcr_max": true, "i_rms": 4.5, "i_sat": 6.5, "srf_hz": 50000000, "q": 30, "q_hz": 7960000},
+    {"part": "RLB0912-4R7ML", "l_uh": 4.7, "tol_pct": 20, "dcr_ohm": 0.022, "dcr_max": true, "i_rms": 4, "i_sat": 5, "srf_hz": 41000000, "q": 30, "q_hz": 7960000},
+    {"part": "RLB0912-6R8ML", "l_uh": 6.8, "tol_pct": 20, "dcr_ohm": 0.028, "dcr_max": true, "i_rms": 3.7, "i_sat": 4.3, "srf_hz": 33000000, "q": 30, "q_hz": 7960000},
+    {"part": "RLB0912-100KL", "l_uh": 10, "tol_pct": 10, "dcr_ohm": 0.043, "dcr_max": true, "i_rms": 2.5, "i_sat": 3.6, "srf_hz": 27000000, "q": 60, "q_hz": 2520000},
+    {"part": "RLB0912-150KL", "l_uh": 15, "tol_pct": 10, "dcr_ohm": 0.056, "dcr_max": true, "i_rms": 2.3, "i_sat": 3, "srf_hz": 21000000, "q": 50, "q_hz": 2520000},
+    {"part": "RLB0912-220KL", "l_uh": 22, "tol_pct": 10, "dcr_ohm": 0.086, "dcr_max": true, "i_rms": 2.1, "i_sat": 2.5, "srf_hz": 17000000, "q": 50, "q_hz": 2520000},
+    {"part": "RLB0912-330KL", "l_uh": 33, "tol_pct": 10, "dcr_ohm": 0.14, "dcr_max": true, "i_rms": 1.7, "i_sat": 2, "srf_hz": 13000000, "q": 45, "q_hz": 2520000},
+    {"part": "RLB0912-470KL", "l_uh": 47, "tol_pct": 10, "dcr_ohm": 0.17, "dcr_max": true, "i_rms": 1.5, "i_sat": 1.7, "srf_hz": 11000000, "q": 40, "q_hz": 2520000},
+    {"part": "RLB0912-680KL", "l_uh": 68, "tol_pct": 10, "dcr_ohm": 0.28, "dcr_max": true, "i_rms": 1.35, "i_sat": 1.5, "srf_hz": 9000000, "q": 35, "q_hz": 2520000},
+    {"part": "RLB0912-101KL", "l_uh": 100, "tol_pct": 10, "dcr_ohm": 0.33, "dcr_max": true, "i_rms": 1, "i_sat": 1.2, "srf_hz": 7200000, "q": 55, "q_hz": 796000},
+    {"part": "RLB0912-151KL", "l_uh": 150, "tol_pct": 10, "dcr_ohm": 0.56, "dcr_max": true, "i_rms": 0.92, "i_sat": 1, "srf_hz": 5700000, "q": 40, "q_hz": 796000},
+    {"part": "RLB0912-221KL", "l_uh": 220, "tol_pct": 10, "dcr_ohm": 0.72, "dcr_max": true, "i_rms": 0.8, "i_sat": 0.8, "srf_hz": 4500000, "q": 30, "q_hz": 796000},
+    {"part": "RLB0912-331KL", "l_uh": 330, "tol_pct": 10, "dcr_ohm": 1.1, "dcr_max": true, "i_rms": 0.7, "i_sat": 0.62, "srf_hz": 3600000, "q": 25, "q_hz": 796000},
+    {"part": "RLB0912-471KL", "l_uh": 470, "tol_pct": 10, "dcr_ohm": 1.7, "dcr_max": true, "i_rms": 0.6, "i_sat": 0.52, "srf_hz": 2900000, "q": 25, "q_hz": 796000},
+    {"part": "RLB0912-681KL", "l_uh": 680, "tol_pct": 10, "dcr_ohm": 2.3, "dcr_max": true, "i_rms": 0.5, "i_sat": 0.42, "srf_hz": 2300000, "q": 25, "q_hz": 796000},
+    {"part": "RLB0912-102KL", "l_uh": 1000, "tol_pct": 10, "dcr_ohm": 4.3, "dcr_max": true, "i_rms": 0.4, "i_sat": 0.35, "srf_hz": 1900000, "q": 55, "q_hz": 252000}
+  ]
+}

@@ -320,6 +320,69 @@ fn the_wide_gate_the_comparator_and_the_encoder() {
     assert!((op.voltage("p_A1").unwrap() - 3.3).abs() < 0.01 && op.voltage("p_A8").unwrap() < 0.01);
 }
 
+/// The single gates in SOT-23-5: their truth tables on 3.3 V with 5 V at the inputs, the open drain pulled up to another supply, the
+/// 3-state buffer let go, the Schmitt trigger's two thresholds, and the flip-flop dividing by two.
+#[test]
+fn the_single_gates_do_what_their_names_say() {
+    let set = |c: &mut Circuit, p: &str, on: bool, v: f64| source(c, &format!("V{p}"), p, &format!("{}", if on { v } else { 0.0 }));
+    let high = |c: &Circuit, p: &str| dc_op(c).unwrap().voltage(&format!("p_{p}")).unwrap();
+    let truth: [(&str, fn(bool, bool) -> bool); 5] = [("00", |a, b| !(a && b)), ("02", |a, b| !(a || b)), ("08", |a, b| a && b), ("32", |a, b| a || b), ("86", |a, b| a != b)];
+    for (k, f) in truth {
+        for (a, b) in [(false, false), (true, false), (false, true), (true, true)] {
+            let mut c = on(&format!("SN74LVC1G{k}DBVR"), 3.3);
+            set(&mut c, "A", a, 5.0);
+            set(&mut c, "B", b, 5.0);
+            load(&mut c, "Y");
+            let y = high(&c, "Y");
+            assert!((y - if f(a, b) { 3.3 } else { 0.0 }).abs() < 0.01, "1G{k} {a} {b}: {y}");
+        }
+    }
+    for (k, invert) in [("04", true), ("14", true), ("17", false)] {
+        for a in [false, true] {
+            let mut c = on(&format!("SN74LVC1G{k}DBVR"), 3.3);
+            set(&mut c, "A", a, 5.0);
+            load(&mut c, "Y");
+            assert_eq!(high(&c, "Y") > 1.65, a != invert, "1G{k} {a}");
+        }
+    }
+    // the open drain on 3.3 V with its output pulled up to 5 V
+    for a in [false, true] {
+        let mut c = on("SN74LVC1G07DBVR", 3.3);
+        set(&mut c, "A", a, 3.3);
+        source(&mut c, "Vp", "UP", "5");
+        let (u, y) = (node(&mut c, "UP"), node(&mut c, "Y"));
+        c.add(Element::Resistor { name: "Rp".into(), a: u, b: y, r: 4700.0 });
+        let v = high(&c, "Y");
+        assert!((v - if a { 5.0 } else { 0.0 }).abs() < 0.05, "1G07 {a}: {v}");
+    }
+    // OE high: the output is where a divider puts it
+    for (oe, want) in [(false, 3.3), (true, 1.65)] {
+        let mut c = on("SN74LVC1G125DBVR", 3.3);
+        set(&mut c, "OE", oe, 3.3);
+        set(&mut c, "A", true, 3.3);
+        let (v, y) = (node(&mut c, "VCC"), node(&mut c, "Y"));
+        c.add(Element::Resistor { name: "Ra".into(), a: v, b: y, r: 1e4 });
+        c.add(Element::Resistor { name: "Rb".into(), a: y, b: 0, r: 1e4 });
+        let got = high(&c, "Y");
+        assert!((got - want).abs() < 0.02, "1G125 OE {oe}: {got}");
+    }
+    let mut c = on("SN74LVC1G17DBVR", 3.0);
+    source(&mut c, "Va", "A", "PWL(0 0 1m 3 2m 0)");
+    load(&mut c, "Y");
+    let r = run(&c, 2e-3);
+    let x = &r.signal("V(p_Y)").unwrap().values;
+    let (u, f) = ((1..x.len()).find(|&k| x[k] > 1.5 && x[k - 1] <= 1.5).unwrap(), (1..x.len()).find(|&k| x[k] < 1.5 && x[k - 1] >= 1.5).unwrap());
+    assert!((3e3 * r.time[u] - 1.70).abs() < 0.03 && (6.0 - 3e3 * r.time[f] - 1.045).abs() < 0.03, "{} {}", r.time[u], r.time[f]);
+    // Q through the inverter back to D: half the clock's frequency
+    let mut c = on("SN74LVC1G79DBVR", 3.3);
+    source(&mut c, "Vc", "CLK", "PULSE(0 3.3 1u 5n 5n 0.5u 1u)");
+    load(&mut c, "Q");
+    crate::test_kit::place(&mut c, &crate::test_kit::part("SN74LVC1G04DBVR"), "U2", &[("2", "p_Q"), ("3", "GND"), ("4", "p_D"), ("5", "p_VCC")]);
+    let r = run(&c, 8.5e-6);
+    let x = &r.signal("V(p_Q)").unwrap().values;
+    assert_eq!((1..x.len()).filter(|&k| x[k] > 1.65 && x[k - 1] <= 1.65).count(), 4, "four rises in eight clocks");
+}
+
 /// The CD4029 up and down, in tens and sixteens, its preset and its carry.
 #[test]
 fn the_cd4029_counts_both_ways() {

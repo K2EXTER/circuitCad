@@ -216,6 +216,8 @@ pub fn check_ratings(sch: &Schematic, dc: &DcResult) -> Vec<RatingIssue> {
             }
         }
         match c.kind {
+            // a resistor of the simulation only stands for a load (a motor, a lamp): it has no body to burn
+            Kind::Resistor if c.sim_only => {}
             Kind::Resistor | Kind::Npn | Kind::Custom | Kind::Diode => {
                 // the data sheet's maximum power when the part has one, else the usual limit of its package
                 let from_sheet = c.custom.as_ref().and_then(|s| s.ratings.as_ref()).and_then(|r| r.p_max);

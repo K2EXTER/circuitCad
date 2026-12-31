@@ -1,0 +1,280 @@
+{
+  "family": {
+    "maker": "Vishay",
+    "series": "UF5400〜UF5408",
+    "kind": "超高速の整流ダイオード (3 A、足つき)",
+    "size": "DO-201AD",
+    "default": "UF5408",
+    "drum": "逆電圧 VRRM (逆回復 trr)",
+    "drum_tip": "VRRM は逆向きにかけてよい電圧の最大。回路の最大の電圧 (交流なら実効値の 1.41 倍 + 余裕) の 1.5〜2 倍ほどのものを選びます。迷ったら、いちばん高いものでも普通は困りません。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "VRRM (50〜1000 V)",
+    "search": "高速 整流 ダイオード ファストリカバリ FRD UF5408 UF5402 1N5408 の高速版 足つき スナバ フライバック 還流 3A"
+  },
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-31",
+      "breakdown": {"note": "降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM ${V} V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)", "less_is": true},
+      "source": "Vishay UF5400〜UF5408 データシート (Document Number 88756, Revision 31-Mar-2022)",
+      "url": "https://www.vishay.com/docs/88756/uf5400.pdf",
+      "remarks": [
+        "forward and capacitance: ds read, Fig. 4 (rows) and Fig. 6; the solid curve is UF5400 to UF5404",
+        "UF5405 to UF5408: the curve rises more than N = 2 with a series resistance can follow; is_max holds the leakage under the table's 10 uA"
+      ]
+    },
+    "part": {
+      "category": "整流ダイオード",
+      "description": "足つきの超高速整流ダイオード ${V} V 3 A、逆回復 ${T} ns 以下 (DO-201AD、帯の側がカソード K)。1N5400〜1N5408 と同じ大きさで、スイッチング電源・モーターやコイルの還流のように速く切り替わる所に。順方向電圧は 3 A で ${F} V 以下。データシート (Vishay) の代表特性から作った等価モデル",
+      "prefix": "D",
+      "footprint_name": "D_DO-201AD_P15.24",
+      "height": 5.3,
+      "glyph": "diode",
+      "pins": [{"number": "K", "name": "K", "side": "right"}, {"number": "A", "name": "A", "side": "left"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "K", "x": -7.62, "y": 0.0, "shape": "rect", "w": 2.8, "h": 2.8, "drill": 1.5},
+          {"pin": "A", "x": 7.62, "y": 0.0, "shape": "circle", "w": 2.8, "h": 2.8, "drill": 1.5}
+        ]
+      },
+      "sim": {"kind": "model", "element": "D", "pins": ["A", "K"]},
+      "ratings": {"i_max": 3.0, "t_max": 150.0, "theta_ja": 20.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 50.0,
+      "label": "50 V (trr 50 ns)",
+      "vars": {"V": "50", "T": "50", "F": "1"},
+      "fit": {
+        "name": "UF5400",
+        "breakdown": {"v": 50.0, "i": 1e-05},
+        "is_max": null,
+        "forward": {"at": "図 4 (順方向の代表特性、25 °C) の UF5400〜UF5404 の曲線", "points": [[0.05, 0.6298], [0.2, 0.7081], [1, 0.8112], [3, 0.8995], [6, 0.988], [20, 1.2213]]},
+        "capacitance": {"at": "図 6 (接合容量の代表特性) の UF5400〜UF5404 の曲線", "points": [[0.5, 7.624e-11], [1, 6.558e-11], [4, 4.724e-11], [10, 3.74e-11]]},
+        "recovery": {"trr": 5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 50 ns (UF5400〜UF5404。IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 50.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1 V (最大)", "condition": "IF = 3 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 50 V、25 ℃ (100 ℃ では 75 µA)"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "150 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "8.5 ℃/W (代表)", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.0, "at": 3.0}, {"is": "ir", "max": 1e-05, "vr": 50.0}]
+    },
+    {
+      "key": 100.0,
+      "label": "100 V (trr 50 ns)",
+      "vars": {"V": "100", "T": "50", "F": "1"},
+      "fit": {
+        "name": "UF5401",
+        "breakdown": {"v": 100.0, "i": 1e-05},
+        "is_max": null,
+        "forward": {"at": "図 4 (順方向の代表特性、25 °C) の UF5400〜UF5404 の曲線", "points": [[0.05, 0.6298], [0.2, 0.7081], [1, 0.8112], [3, 0.8995], [6, 0.988], [20, 1.2213]]},
+        "capacitance": {"at": "図 6 (接合容量の代表特性) の UF5400〜UF5404 の曲線", "points": [[0.5, 7.624e-11], [1, 6.558e-11], [4, 4.724e-11], [10, 3.74e-11]]},
+        "recovery": {"trr": 5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 50 ns (UF5400〜UF5404。IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 100.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1 V (最大)", "condition": "IF = 3 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 100 V、25 ℃ (100 ℃ では 75 µA)"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "150 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "8.5 ℃/W (代表)", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.0, "at": 3.0}, {"is": "ir", "max": 1e-05, "vr": 100.0}]
+    },
+    {
+      "key": 200.0,
+      "label": "200 V (trr 50 ns)",
+      "vars": {"V": "200", "T": "50", "F": "1"},
+      "fit": {
+        "name": "UF5402",
+        "breakdown": {"v": 200.0, "i": 1e-05},
+        "is_max": null,
+        "forward": {"at": "図 4 (順方向の代表特性、25 °C) の UF5400〜UF5404 の曲線", "points": [[0.05, 0.6298], [0.2, 0.7081], [1, 0.8112], [3, 0.8995], [6, 0.988], [20, 1.2213]]},
+        "capacitance": {"at": "図 6 (接合容量の代表特性) の UF5400〜UF5404 の曲線", "points": [[0.5, 7.624e-11], [1, 6.558e-11], [4, 4.724e-11], [10, 3.74e-11]]},
+        "recovery": {"trr": 5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 50 ns (UF5400〜UF5404。IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 200.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1 V (最大)", "condition": "IF = 3 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 200 V、25 ℃ (100 ℃ では 75 µA)"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "150 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "8.5 ℃/W (代表)", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.0, "at": 3.0}, {"is": "ir", "max": 1e-05, "vr": 200.0}]
+    },
+    {
+      "key": 300.0,
+      "label": "300 V (trr 50 ns)",
+      "vars": {"V": "300", "T": "50", "F": "1"},
+      "fit": {
+        "name": "UF5403",
+        "breakdown": {"v": 300.0, "i": 1e-05},
+        "is_max": null,
+        "forward": {"at": "図 4 (順方向の代表特性、25 °C) の UF5400〜UF5404 の曲線", "points": [[0.05, 0.6298], [0.2, 0.7081], [1, 0.8112], [3, 0.8995], [6, 0.988], [20, 1.2213]]},
+        "capacitance": {"at": "図 6 (接合容量の代表特性) の UF5400〜UF5404 の曲線", "points": [[0.5, 7.624e-11], [1, 6.558e-11], [4, 4.724e-11], [10, 3.74e-11]]},
+        "recovery": {"trr": 5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 50 ns (UF5400〜UF5404。IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 300.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1 V (最大)", "condition": "IF = 3 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 300 V、25 ℃ (100 ℃ では 75 µA)"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "150 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "8.5 ℃/W (代表)", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.0, "at": 3.0}, {"is": "ir", "max": 1e-05, "vr": 300.0}]
+    },
+    {
+      "key": 400.0,
+      "label": "400 V (trr 50 ns)",
+      "vars": {"V": "400", "T": "50", "F": "1"},
+      "fit": {
+        "name": "UF5404",
+        "breakdown": {"v": 400.0, "i": 1e-05},
+        "is_max": null,
+        "forward": {"at": "図 4 (順方向の代表特性、25 °C) の UF5400〜UF5404 の曲線", "points": [[0.05, 0.6298], [0.2, 0.7081], [1, 0.8112], [3, 0.8995], [6, 0.988], [20, 1.2213]]},
+        "capacitance": {"at": "図 6 (接合容量の代表特性) の UF5400〜UF5404 の曲線", "points": [[0.5, 7.624e-11], [1, 6.558e-11], [4, 4.724e-11], [10, 3.74e-11]]},
+        "recovery": {"trr": 5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 50 ns (UF5400〜UF5404。IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 400.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1 V (最大)", "condition": "IF = 3 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 400 V、25 ℃ (100 ℃ では 75 µA)"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "150 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "8.5 ℃/W (代表)", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.0, "at": 3.0}, {"is": "ir", "max": 1e-05, "vr": 400.0}]
+    },
+    {
+      "key": 500.0,
+      "label": "500 V (trr 75 ns)",
+      "vars": {"V": "500", "T": "75", "F": "1.7"},
+      "fit": {
+        "name": "UF5405",
+        "breakdown": {"v": 500.0, "i": 1e-05},
+        "is_max": 8e-06,
+        "forward": {"at": "図 4 (順方向の代表特性、25 °C) の UF5405〜UF5408 の曲線", "points": [[0.05, 0.7266], [0.2, 0.8858], [1, 1.1416], [3, 1.4094]]},
+        "capacitance": {"at": "図 6 (接合容量の代表特性) の UF5405〜UF5408 の曲線", "points": [[0.5, 6.404e-11], [1, 5.388e-11], [4, 3.654e-11], [10, 2.712e-11]]},
+        "recovery": {"trr": 7.5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 75 ns (UF5405〜UF5408。IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 500.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.7 V (最大)", "condition": "IF = 3 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 500 V、25 ℃ (100 ℃ では 200 µA)"},
+            {"name": "逆回復時間 trr", "value": "75 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "150 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "8.5 ℃/W (代表)", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.7, "at": 3.0}, {"is": "ir", "max": 1e-05, "vr": 500.0}]
+    },
+    {
+      "key": 600.0,
+      "label": "600 V (trr 75 ns)",
+      "vars": {"V": "600", "T": "75", "F": "1.7"},
+      "fit": {
+        "name": "UF5406",
+        "breakdown": {"v": 600.0, "i": 1e-05},
+        "is_max": 8e-06,
+        "forward": {"at": "図 4 (順方向の代表特性、25 °C) の UF5405〜UF5408 の曲線", "points": [[0.05, 0.7266], [0.2, 0.8858], [1, 1.1416], [3, 1.4094]]},
+        "capacitance": {"at": "図 6 (接合容量の代表特性) の UF5405〜UF5408 の曲線", "points": [[0.5, 6.404e-11], [1, 5.388e-11], [4, 3.654e-11], [10, 2.712e-11]]},
+        "recovery": {"trr": 7.5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 75 ns (UF5405〜UF5408。IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 600.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.7 V (最大)", "condition": "IF = 3 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 600 V、25 ℃ (100 ℃ では 200 µA)"},
+            {"name": "逆回復時間 trr", "value": "75 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "150 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "8.5 ℃/W (代表)", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.7, "at": 3.0}, {"is": "ir", "max": 1e-05, "vr": 600.0}]
+    },
+    {
+      "key": 800.0,
+      "label": "800 V (trr 75 ns)",
+      "vars": {"V": "800", "T": "75", "F": "1.7"},
+      "fit": {
+        "name": "UF5407",
+        "breakdown": {"v": 800.0, "i": 1e-05},
+        "is_max": 8e-06,
+        "forward": {"at": "図 4 (順方向の代表特性、25 °C) の UF5405〜UF5408 の曲線", "points": [[0.05, 0.7266], [0.2, 0.8858], [1, 1.1416], [3, 1.4094]]},
+        "capacitance": {"at": "図 6 (接合容量の代表特性) の UF5405〜UF5408 の曲線", "points": [[0.5, 6.404e-11], [1, 5.388e-11], [4, 3.654e-11], [10, 2.712e-11]]},
+        "recovery": {"trr": 7.5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 75 ns (UF5405〜UF5408。IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 800.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.7 V (最大)", "condition": "IF = 3 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 800 V、25 ℃ (100 ℃ では 200 µA)"},
+            {"name": "逆回復時間 trr", "value": "75 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "150 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "8.5 ℃/W (代表)", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.7, "at": 3.0}, {"is": "ir", "max": 1e-05, "vr": 800.0}]
+    },
+    {
+      "key": 1000.0,
+      "label": "1000 V (trr 75 ns)",
+      "vars": {"V": "1000", "T": "75", "F": "1.7"},
+      "fit": {
+        "name": "UF5408",
+        "breakdown": {"v": 1000.0, "i": 1e-05},
+        "is_max": 8e-06,
+        "forward": {"at": "図 4 (順方向の代表特性、25 °C) の UF5405〜UF5408 の曲線", "points": [[0.05, 0.7266], [0.2, 0.8858], [1, 1.1416], [3, 1.4094]]},
+        "capacitance": {"at": "図 6 (接合容量の代表特性) の UF5405〜UF5408 の曲線", "points": [[0.5, 6.404e-11], [1, 5.388e-11], [4, 3.654e-11], [10, 2.712e-11]]},
+        "recovery": {"trr": 7.5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 75 ns (UF5405〜UF5408。IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 1000.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.7 V (最大)", "condition": "IF = 3 A"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 1000 V、25 ℃ (100 ℃ では 200 µA)"},
+            {"name": "逆回復時間 trr", "value": "75 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "150 A", "condition": "8.3 ms の半波 1 回"},
+            {"name": "熱抵抗 θJL", "value": "8.5 ℃/W (代表)", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.7, "at": 3.0}, {"is": "ir", "max": 1e-05, "vr": 1000.0}]
+    }
+  ]
+}

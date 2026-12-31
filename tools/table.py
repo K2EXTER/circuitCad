@@ -86,7 +86,7 @@ def code(x):
     return float(int(s[:-1]) * 10 ** int(s[-1]))
 
 
-FUNCS = {"near": near, "code": code, "round": round, "min": min, "max": max, "sqrt": math.sqrt, "log": math.log, "abs": abs, "str": str, "int": int}
+FUNCS = {"near": near, "code": code, "round": round, "min": min, "max": max, "sqrt": math.sqrt, "log": math.log, "abs": abs, "str": str, "int": int, "float": float}
 
 
 def value(w):

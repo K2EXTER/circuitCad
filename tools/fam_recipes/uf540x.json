@@ -1,0 +1,209 @@
+{
+  "out": "uf540x",
+  "each": [
+    {
+      "c": 0,
+      "v": 50
+    },
+    {
+      "c": 1,
+      "v": 100
+    },
+    {
+      "c": 2,
+      "v": 200
+    },
+    {
+      "c": 3,
+      "v": 300
+    },
+    {
+      "c": 4,
+      "v": 400
+    },
+    {
+      "c": 5,
+      "v": 500
+    },
+    {
+      "c": 6,
+      "v": 600
+    },
+    {
+      "c": 7,
+      "v": 800
+    },
+    {
+      "c": 8,
+      "v": 1000
+    }
+  ],
+  "family": {
+    "maker": "Vishay",
+    "series": "UF5400〜UF5408",
+    "kind": "超高速の整流ダイオード (3 A、足つき)",
+    "size": "DO-201AD",
+    "default": "UF5408",
+    "drum": "逆電圧 VRRM (逆回復 trr)",
+    "drum_tip": "VRRM は逆向きにかけてよい電圧の最大。回路の最大の電圧 (交流なら実効値の 1.41 倍 + 余裕) の 1.5〜2 倍ほどのものを選びます。迷ったら、いちばん高いものでも普通は困りません。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "VRRM (50〜1000 V)",
+    "search": "高速 整流 ダイオード ファストリカバリ FRD UF5408 UF5402 1N5408 の高速版 足つき スナバ フライバック 還流 3A"
+  },
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-31",
+      "breakdown": {
+        "note": "降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM ${V} V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)",
+        "less_is": true
+      },
+      "source": "Vishay UF5400〜UF5408 データシート (Document Number 88756, Revision 31-Mar-2022)",
+      "url": "https://www.vishay.com/docs/88756/uf5400.pdf",
+      "remarks": [
+        "forward and capacitance: ds read, Fig. 4 (rows) and Fig. 6; the solid curve is UF5400 to UF5404",
+        "UF5405 to UF5408: the curve rises more than N = 2 with a series resistance can follow; is_max holds the leakage under the table's 10 uA"
+      ]
+    },
+    "part": {
+      "category": "整流ダイオード",
+      "description": "足つきの超高速整流ダイオード ${V} V 3 A、逆回復 ${T} ns 以下 (DO-201AD、帯の側がカソード K)。1N5400〜1N5408 と同じ大きさで、スイッチング電源・モーターやコイルの還流のように速く切り替わる所に。順方向電圧は 3 A で ${F} V 以下。データシート (Vishay) の代表特性から作った等価モデル",
+      "prefix": "D",
+      "footprint_name": "D_DO-201AD_P15.24",
+      "height": 5.3,
+      "glyph": "diode",
+      "pins": [
+        {
+          "number": "K",
+          "name": "K",
+          "side": "right"
+        },
+        {
+          "number": "A",
+          "name": "A",
+          "side": "left"
+        }
+      ],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {
+            "pin": "K",
+            "x": -7.62,
+            "y": 0.0,
+            "shape": "rect",
+            "w": 2.8,
+            "h": 2.8,
+            "drill": 1.5
+          },
+          {
+            "pin": "A",
+            "x": 7.62,
+            "y": 0.0,
+            "shape": "circle",
+            "w": 2.8,
+            "h": 2.8,
+            "drill": 1.5
+          }
+        ]
+      },
+      "sim": {
+        "kind": "model",
+        "element": "D",
+        "pins": [
+          "A",
+          "K"
+        ]
+      },
+      "ratings": {
+        "i_max": 3.0,
+        "t_max": 150.0,
+        "theta_ja": 20.0
+      }
+    }
+  },
+  "variant": {
+    "key": "=v",
+    "label": "{v} V (trr {trr} ns)",
+    "vars": {
+      "V": "{v}",
+      "T": "{trr}",
+      "F": "{vf}"
+    },
+    "fit": {
+      "name": "UF540{c}",
+      "breakdown": {
+        "v": "=v",
+        "i": 1e-05
+      },
+      "is_max": "=ismax",
+      "forward": {
+        "at": "図 4 (順方向の代表特性、25 °C) の {who} の曲線",
+        "points": "=fwd"
+      },
+      "capacitance": {
+        "at": "図 6 (接合容量の代表特性) の {who} の曲線",
+        "points": "=cap"
+      },
+      "recovery": {
+        "trr": "=trr * 1e-9",
+        "if": 0.5,
+        "ir": 1.0,
+        "note": "表の trr の最大 {trr} ns ({who}。IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"
+      }
+    },
+    "part": {
+      "ratings": {
+        "v_max": "=v",
+        "rows": [
+          {
+            "name": "順方向電圧 VF",
+            "value": "{vf} V (最大)",
+            "condition": "IF = 3 A"
+          },
+          {
+            "name": "逆電流 IR",
+            "value": "10 µA (最大)",
+            "condition": "VR = {v} V、25 ℃ (100 ℃ では {hot} µA)"
+          },
+          {
+            "name": "逆回復時間 trr",
+            "value": "{trr} ns (最大)",
+            "condition": "IF = 0.5 A、IR = 1 A"
+          },
+          {
+            "name": "サージ電流 IFSM",
+            "value": "150 A",
+            "condition": "8.3 ms の半波 1 回"
+          },
+          {
+            "name": "熱抵抗 θJL",
+            "value": "8.5 ℃/W (代表)",
+            "condition": "接合部から足まで (足の長さ 9.5 mm)"
+          }
+        ]
+      }
+    },
+    "table": [
+      {
+        "is": "vf",
+        "max": "=vf",
+        "at": 3.0
+      },
+      {
+        "is": "ir",
+        "max": 1e-05,
+        "vr": "=v"
+      }
+    ]
+  },
+  "let": {
+    "lo": "c < 5",
+    "trr": "50 if lo else 75",
+    "vf": "1.0 if lo else 1.7",
+    "hot": "75 if lo else 200",
+    "fwd": "[[0.05, 0.6298], [0.2, 0.7081], [1, 0.8112], [3, 0.8995], [6, 0.988], [20, 1.2213]] if lo else [[0.05, 0.7266], [0.2, 0.8858], [1, 1.1416], [3, 1.4094]]",
+    "cap": "[[0.5, 7.624e-11], [1, 6.558e-11], [4, 4.724e-11], [10, 3.74e-11]] if lo else [[0.5, 6.404e-11], [1, 5.388e-11], [4, 3.654e-11], [10, 2.712e-11]]",
+    "who": "'UF5400〜UF5404' if lo else 'UF5405〜UF5408'",
+    "ismax": "None if lo else 8e-06"
+  }
+}

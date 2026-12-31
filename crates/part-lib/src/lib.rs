@@ -1058,6 +1058,15 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("CD4029B_SOIC-16", include_str!("../examples/CD4029B_SOIC-16.part.json")),
     ("SN74LVC1G14DBVR_SOT-23-5", include_str!("../examples/SN74LVC1G14DBVR_SOT-23-5.part.json")),
     ("SN74LVC1G08DBVR_SOT-23-5", include_str!("../examples/SN74LVC1G08DBVR_SOT-23-5.part.json")),
+    ("SN74LVC1G00DBVR_SOT-23-5", include_str!("../examples/SN74LVC1G00DBVR_SOT-23-5.part.json")),
+    ("SN74LVC1G02DBVR_SOT-23-5", include_str!("../examples/SN74LVC1G02DBVR_SOT-23-5.part.json")),
+    ("SN74LVC1G04DBVR_SOT-23-5", include_str!("../examples/SN74LVC1G04DBVR_SOT-23-5.part.json")),
+    ("SN74LVC1G07DBVR_SOT-23-5", include_str!("../examples/SN74LVC1G07DBVR_SOT-23-5.part.json")),
+    ("SN74LVC1G17DBVR_SOT-23-5", include_str!("../examples/SN74LVC1G17DBVR_SOT-23-5.part.json")),
+    ("SN74LVC1G32DBVR_SOT-23-5", include_str!("../examples/SN74LVC1G32DBVR_SOT-23-5.part.json")),
+    ("SN74LVC1G79DBVR_SOT-23-5", include_str!("../examples/SN74LVC1G79DBVR_SOT-23-5.part.json")),
+    ("SN74LVC1G86DBVR_SOT-23-5", include_str!("../examples/SN74LVC1G86DBVR_SOT-23-5.part.json")),
+    ("SN74LVC1G125DBVR_SOT-23-5", include_str!("../examples/SN74LVC1G125DBVR_SOT-23-5.part.json")),
     ("SN74LVC245AN_DIP-20", include_str!("../examples/SN74LVC245AN_DIP-20.part.json")),
     ("SN74LVC245ADW_SOIC-20W", include_str!("../examples/SN74LVC245ADW_SOIC-20W.part.json")),
     ("ISO7721DR_SOIC-8", include_str!("../examples/ISO7721DR_SOIC-8.part.json")),
@@ -1989,6 +1998,7 @@ pub mod schottky;
 pub mod mosfet;
 pub mod digitr;
 pub mod fitfam;
+pub mod fuse;
 pub mod headers;
 pub mod shop_parts;
 pub mod jst;

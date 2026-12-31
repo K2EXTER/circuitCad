@@ -1,0 +1,38 @@
+{
+  "out": "crates/part-lib/coils/RLB1314.coil.json",
+  "pdf": "rlb.pdf",
+  "page": "7",
+  "row": [
+    "RLB1314-{c:3}{t:1}L {l:#} ± {tol:#} % {q:#} 1 K {k:#} {u:1} {srf:#} {r:#} {i:#}",
+    "RLB1314- {c:3}{t:1}L {l:#} ± {tol:#} % {q:#} 1 K {k:#} {u:1} {srf:#} {r:#} {i:#}"
+  ],
+  "let": {
+    "f": "k / (1000 if u == 'K' else 1)",
+    "v": "float(c.replace('R', '.')) if 'R' in str(c) else code(c)"
+  },
+  "check": [
+    "near(l, v, 0.1)",
+    "tol == {'M': 20, 'K': 10}[t]",
+    "2 * 3.1416 * f * 1e6 * l * 1e-6 / q < 1e4"
+  ],
+  "all": [
+    "count == 23",
+    "steps(l) < 1.6"
+  ],
+  "sort": [
+    "l"
+  ],
+  "item": {
+    "part": "RLB1314-{c!s}{t}L",
+    "l_uh": "=l",
+    "tol_pct": "=tol",
+    "dcr_ohm": "=r",
+    "dcr_max": "=1 == 1",
+    "i_rms": "=i",
+    "lead": "=[9, 0.8 if l < 5 else 0.7 if l < 30 else 0.6] if l < 50 else [7, 0.8]",
+    "srf_hz": "=round(srf * 1e6)",
+    "q": "=q",
+    "q_hz": "=round(f * 1e6)"
+  },
+  "note": "lead: the table's own columns W (0.8 at 3.3 and 4.7, 0.7 up to 22, 0.6 at 33 and 47 uH, 0.8 above) and F (9.0 up to 47 uH, 7.0 above)"
+}

@@ -1488,6 +1488,8 @@ thermal link=Q1:RS1:150[,A:B:K/W...]   (a heat resistance between two parts thro
         let mut notes = vec![];
         for c in &self.sch.components {
             match c.kind {
+                // (one of the simulation only stands for a load)
+                Kind::Resistor if c.sim_only => {}
                 Kind::Resistor => {
                     let (Some(i), Some(ohm), Some(limit)) = (signal(format!("I({})", c.refdes)), sim_core::parse_value(&c.value), sim_core::package_power_limit(&c.footprint_name())) else { continue };
                     let p = tmean(&|k| i[k] * i[k]) * ohm;

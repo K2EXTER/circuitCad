@@ -1,0 +1,135 @@
+{
+  "name": "SN74LVC1G04DBVR",
+  "category": "ロジックIC",
+  "description": "NOT (インバータ) が 1 個だけの小さい IC (SOT-23-5)。1.65〜5.5 V で動き、入力は電源より高い 5.5 V まで受けられるので、5 V の信号を 3.3 V に落として受けるのにも使える。High と Low を逆にする。ゆっくり変わる信号にはシュミットトリガの SN74LVC1G14 を使う。データシート (TI) の表から作った動作モデル (遅延 3 ns、3.3 V)",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74lvc1g04.pdf",
+  "prefix": "U",
+  "footprint_name": "SOT-23-5_P0.95",
+  "height": 1.45,
+  "pins": [
+    {
+      "number": "2",
+      "name": "A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "1",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "4",
+      "name": "Y",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "3",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -0.95,
+        "y": -1.3,
+        "shape": "rect",
+        "w": 0.6,
+        "h": 1.1
+      },
+      {
+        "pin": "2",
+        "x": 0.0,
+        "y": -1.3,
+        "shape": "rect",
+        "w": 0.6,
+        "h": 1.1
+      },
+      {
+        "pin": "3",
+        "x": 0.95,
+        "y": -1.3,
+        "shape": "rect",
+        "w": 0.6,
+        "h": 1.1
+      },
+      {
+        "pin": "4",
+        "x": 0.95,
+        "y": 1.3,
+        "shape": "rect",
+        "w": 0.6,
+        "h": 1.1
+      },
+      {
+        "pin": "5",
+        "x": -0.95,
+        "y": 1.3,
+        "shape": "rect",
+        "w": 0.6,
+        "h": 1.1
+      }
+    ]
+  },
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "1.65〜5.5 V"
+      },
+      {
+        "name": "入力の電圧",
+        "value": "電源によらず 5.5 V まで"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±24 mA (3 V)・±32 mA (4.5 V)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "5",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "SN74LVC1G04DBVR",
+    "text": "* SN74LVC1G04DBVR: an inverter, 3 ns (SCES214AF, 3.3 V, 25 C)\n.subckt SN74LVC1G04DBVR a gnd y vcc\nY1 inv y 0 gnd vcc 25 0.5 0 0 0 td=3n a\n.ends SN74LVC1G04DBVR",
+    "pins": [
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 25 Ω を通してつながります。",
+      "遅れは 3.3 V の図 5-2 の 3 ns で一定です (5 V で 2.5 ns、1.8 V で 7 ns)。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74LVC1G04 データシート (SCES214AF、2025-10)"
+    }
+  },
+  "glyph": "gate_not"
+}

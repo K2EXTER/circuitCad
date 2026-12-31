@@ -438,6 +438,8 @@ fn fit_transfer(p: &MosSpec, tr: &Transfer) -> Result<(Out, Chan), String> {
         let (kp, rd, vto, rs) = (e(x[0]), e(x[1]), x[2], e(x[3]));
         let mut r: Vec<f64> = p.rds.iter().map(|[vgs, i, r]| (rds_rs(kp, vto, rd, rs, *vgs, *i) / r).ln()).collect();
         r.extend(tr.points.iter().map(|[vgs, i]| (isat(kp, vto, rs, *vgs).max(1e-12) / i).ln()));
+        // a straight transfer curve is RS alone, and any KP large enough serves (IRF530N: 5e11): no more than 1e4, which the solver takes
+        r.push((x[0] - 4.0).max(0.0));
         r
     };
     // start: the square law through the two lowest points (no RS), RD a third of the smallest on resistance

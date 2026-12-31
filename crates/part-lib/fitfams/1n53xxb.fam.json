@@ -1,0 +1,1186 @@
+{
+  "family": {
+    "maker": "onsemi",
+    "series": "1N5333B〜1N5388B",
+    "kind": "ツェナーダイオード (5 W、足つき)",
+    "size": "リード (CASE 017AA)",
+    "default": "1N5349B",
+    "drum": "ツェナー電圧 VZ",
+    "drum_tip": "逆向きに電流を流したとき、両端に出る電圧です。守る線の普段の電圧より少し高いものを選びます。5 W を捨てるには、足を短く切って広い銅箔につなぎます。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "VZ (3.3〜200 V)",
+    "search": "ツェナー 定電圧 保護 クランプ 足つき リード 5W 大電力 1N53 1N5349 1N5352 zener"
+  },
+  "base": {
+    "fit": {
+      "kind": "zener",
+      "read": "2026-12-31",
+      "source": "onsemi 1N53 Series データシート (1N5333B/D Rev. 19, 2024-07)",
+      "url": "https://www.onsemi.com/pdf/datasheet/1n5333b-d.pdf",
+      "vf": [1.2, 1.0]
+    },
+    "part": {
+      "category": "ツェナー",
+      "description": "足つきの大きなツェナーダイオード ${V} V (${LO}〜${HI} V) 5 W (帯の側がカソード K)。1 W の 1N47xxA では熱くなる所 (電源の線の過電圧の吸収・大きめの電流の定電圧) に。逆向きに ${I} mA ほど流すと、両端がほぼ一定の電圧になる。5 W は足の先が 25 ℃ のときの値なので、ふつうの基板では 2〜3 W までで考える。データシート (onsemi) の表の値から作った等価モデル",
+      "prefix": "D",
+      "footprint_name": "D_017AA_P15.24",
+      "height": 3.7,
+      "glyph": "zener",
+      "pins": [{"number": "K", "name": "K", "side": "right"}, {"number": "A", "name": "A", "side": "left"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "K", "x": -7.62, "y": 0.0, "shape": "rect", "w": 2.6, "h": 2.6, "drill": 1.4},
+          {"pin": "A", "x": 7.62, "y": 0.0, "shape": "circle", "w": 2.6, "h": 2.6, "drill": 1.4}
+        ]
+      },
+      "sim": {"kind": "subckt", "pins": ["A", "K"]},
+      "ratings": {"p_max": 5.0, "t_max": 150.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 3.3,
+      "label": "3.3 V",
+      "vars": {"V": "3.3", "LO": "3.14", "HI": "3.47", "I": "380"},
+      "fit": {"name": "1N5333B", "vz": 3.3, "izt": 0.38, "zzt": 3.0, "zzk": [400.0, 0.001], "ir": [0.0003, 1.0]},
+      "part": {
+        "ratings": {
+          "i_max": 1.44,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "3.14〜3.47 V (中心 3.3 V)", "condition": "IZT = 380 mA"},
+            {"name": "動抵抗 ZZT", "value": "3 Ω (最大)", "condition": "IZT = 380 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "400 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "300 µA (最大)", "condition": "VR = 1 V"},
+            {"name": "最大の直流電流 IZM", "value": "1440 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "20 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 3.14, "max": 3.47, "at": 0.38}, {"is": "ir", "max": 0.0003, "vr": 1.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 3.6,
+      "label": "3.6 V",
+      "vars": {"V": "3.6", "LO": "3.42", "HI": "3.78", "I": "350"},
+      "fit": {"name": "1N5334B", "vz": 3.6, "izt": 0.35, "zzt": 2.5, "zzk": [500.0, 0.001], "ir": [0.00015, 1.0]},
+      "part": {
+        "ratings": {
+          "i_max": 1.32,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "3.42〜3.78 V (中心 3.6 V)", "condition": "IZT = 350 mA"},
+            {"name": "動抵抗 ZZT", "value": "2.5 Ω (最大)", "condition": "IZT = 350 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "500 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "150 µA (最大)", "condition": "VR = 1 V"},
+            {"name": "最大の直流電流 IZM", "value": "1320 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "18.7 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 3.42, "max": 3.78, "at": 0.35}, {"is": "ir", "max": 0.00015, "vr": 1.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 3.9,
+      "label": "3.9 V",
+      "vars": {"V": "3.9", "LO": "3.71", "HI": "4.1", "I": "320"},
+      "fit": {"name": "1N5335B", "vz": 3.9, "izt": 0.32, "zzt": 2.0, "zzk": [500.0, 0.001], "ir": [5e-05, 1.0]},
+      "part": {
+        "ratings": {
+          "i_max": 1.22,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "3.71〜4.10 V (中心 3.9 V)", "condition": "IZT = 320 mA"},
+            {"name": "動抵抗 ZZT", "value": "2 Ω (最大)", "condition": "IZT = 320 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "500 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "50 µA (最大)", "condition": "VR = 1 V"},
+            {"name": "最大の直流電流 IZM", "value": "1220 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "17.6 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 3.71, "max": 4.1, "at": 0.32}, {"is": "ir", "max": 5e-05, "vr": 1.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 4.3,
+      "label": "4.3 V",
+      "vars": {"V": "4.3", "LO": "4.09", "HI": "4.52", "I": "290"},
+      "fit": {"name": "1N5336B", "vz": 4.3, "izt": 0.29, "zzt": 2.0, "zzk": [500.0, 0.001], "ir": [1e-05, 1.0]},
+      "part": {
+        "ratings": {
+          "i_max": 1.1,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "4.09〜4.52 V (中心 4.3 V)", "condition": "IZT = 290 mA"},
+            {"name": "動抵抗 ZZT", "value": "2 Ω (最大)", "condition": "IZT = 290 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "500 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "10 µA (最大)", "condition": "VR = 1 V"},
+            {"name": "最大の直流電流 IZM", "value": "1100 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "16.4 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 4.09, "max": 4.52, "at": 0.29}, {"is": "ir", "max": 1e-05, "vr": 1.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 4.7,
+      "label": "4.7 V",
+      "vars": {"V": "4.7", "LO": "4.47", "HI": "4.94", "I": "260"},
+      "fit": {"name": "1N5337B", "vz": 4.7, "izt": 0.26, "zzt": 2.0, "zzk": [450.0, 0.001], "ir": [5e-06, 1.0]},
+      "part": {
+        "ratings": {
+          "i_max": 1.01,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "4.47〜4.94 V (中心 4.7 V)", "condition": "IZT = 260 mA"},
+            {"name": "動抵抗 ZZT", "value": "2 Ω (最大)", "condition": "IZT = 260 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "450 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "5 µA (最大)", "condition": "VR = 1 V"},
+            {"name": "最大の直流電流 IZM", "value": "1010 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "15.3 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 4.47, "max": 4.94, "at": 0.26}, {"is": "ir", "max": 5e-06, "vr": 1.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 5.1,
+      "label": "5.1 V",
+      "vars": {"V": "5.1", "LO": "4.85", "HI": "5.36", "I": "240"},
+      "fit": {"name": "1N5338B", "vz": 5.1, "izt": 0.24, "zzt": 1.5, "zzk": [400.0, 0.001], "ir": [1e-06, 1.0]},
+      "part": {
+        "ratings": {
+          "i_max": 0.93,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "4.85〜5.36 V (中心 5.1 V)", "condition": "IZT = 240 mA"},
+            {"name": "動抵抗 ZZT", "value": "1.5 Ω (最大)", "condition": "IZT = 240 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "400 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "1 µA (最大)", "condition": "VR = 1 V"},
+            {"name": "最大の直流電流 IZM", "value": "930 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "14.4 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 4.85, "max": 5.36, "at": 0.24}, {"is": "ir", "max": 1e-06, "vr": 1.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 5.6,
+      "label": "5.6 V",
+      "vars": {"V": "5.6", "LO": "5.32", "HI": "5.88", "I": "220"},
+      "fit": {"name": "1N5339B", "vz": 5.6, "izt": 0.22, "zzt": 1.0, "zzk": [400.0, 0.001], "ir": [1e-06, 2.0]},
+      "part": {
+        "ratings": {
+          "i_max": 0.865,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "5.32〜5.88 V (中心 5.6 V)", "condition": "IZT = 220 mA"},
+            {"name": "動抵抗 ZZT", "value": "1 Ω (最大)", "condition": "IZT = 220 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "400 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "1 µA (最大)", "condition": "VR = 2 V"},
+            {"name": "最大の直流電流 IZM", "value": "865 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "13.4 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 5.32, "max": 5.88, "at": 0.22}, {"is": "ir", "max": 1e-06, "vr": 2.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 6.0,
+      "label": "6 V",
+      "vars": {"V": "6", "LO": "5.7", "HI": "6.3", "I": "200"},
+      "fit": {"name": "1N5340B", "vz": 6.0, "izt": 0.2, "zzt": 1.0, "zzk": [300.0, 0.001], "ir": [1e-06, 3.0]},
+      "part": {
+        "ratings": {
+          "i_max": 0.79,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "5.70〜6.30 V (中心 6 V)", "condition": "IZT = 200 mA"},
+            {"name": "動抵抗 ZZT", "value": "1 Ω (最大)", "condition": "IZT = 200 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "300 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "1 µA (最大)", "condition": "VR = 3 V"},
+            {"name": "最大の直流電流 IZM", "value": "790 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "12.7 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 5.7, "max": 6.3, "at": 0.2}, {"is": "ir", "max": 1e-06, "vr": 3.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 6.2,
+      "label": "6.2 V",
+      "vars": {"V": "6.2", "LO": "5.89", "HI": "6.51", "I": "200"},
+      "fit": {"name": "1N5341B", "vz": 6.2, "izt": 0.2, "zzt": 1.0, "zzk": [200.0, 0.001], "ir": [1e-06, 3.0]},
+      "part": {
+        "ratings": {
+          "i_max": 0.765,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "5.89〜6.51 V (中心 6.2 V)", "condition": "IZT = 200 mA"},
+            {"name": "動抵抗 ZZT", "value": "1 Ω (最大)", "condition": "IZT = 200 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "200 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "1 µA (最大)", "condition": "VR = 3 V"},
+            {"name": "最大の直流電流 IZM", "value": "765 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "12.4 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 5.89, "max": 6.51, "at": 0.2}, {"is": "ir", "max": 1e-06, "vr": 3.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 6.8,
+      "label": "6.8 V",
+      "vars": {"V": "6.8", "LO": "6.46", "HI": "7.14", "I": "175"},
+      "fit": {"name": "1N5342B", "vz": 6.8, "izt": 0.175, "zzt": 1.0, "zzk": [200.0, 0.001], "ir": [1e-05, 5.2]},
+      "part": {
+        "ratings": {
+          "i_max": 0.7,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "6.46〜7.14 V (中心 6.8 V)", "condition": "IZT = 175 mA"},
+            {"name": "動抵抗 ZZT", "value": "1 Ω (最大)", "condition": "IZT = 175 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "200 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "10 µA (最大)", "condition": "VR = 5.2 V"},
+            {"name": "最大の直流電流 IZM", "value": "700 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "11.5 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 6.46, "max": 7.14, "at": 0.175}, {"is": "ir", "max": 1e-05, "vr": 5.2}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 7.5,
+      "label": "7.5 V",
+      "vars": {"V": "7.5", "LO": "7.13", "HI": "7.88", "I": "175"},
+      "fit": {"name": "1N5343B", "vz": 7.5, "izt": 0.175, "zzt": 1.5, "zzk": [200.0, 0.001], "ir": [1e-05, 5.7]},
+      "part": {
+        "ratings": {
+          "i_max": 0.63,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "7.13〜7.88 V (中心 7.5 V)", "condition": "IZT = 175 mA"},
+            {"name": "動抵抗 ZZT", "value": "1.5 Ω (最大)", "condition": "IZT = 175 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "200 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "10 µA (最大)", "condition": "VR = 5.7 V"},
+            {"name": "最大の直流電流 IZM", "value": "630 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "10.7 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 7.13, "max": 7.88, "at": 0.175}, {"is": "ir", "max": 1e-05, "vr": 5.7}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 8.2,
+      "label": "8.2 V",
+      "vars": {"V": "8.2", "LO": "7.79", "HI": "8.61", "I": "150"},
+      "fit": {"name": "1N5344B", "vz": 8.2, "izt": 0.15, "zzt": 1.5, "zzk": [200.0, 0.001], "ir": [1e-05, 6.2]},
+      "part": {
+        "ratings": {
+          "i_max": 0.58,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "7.79〜8.61 V (中心 8.2 V)", "condition": "IZT = 150 mA"},
+            {"name": "動抵抗 ZZT", "value": "1.5 Ω (最大)", "condition": "IZT = 150 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "200 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "10 µA (最大)", "condition": "VR = 6.2 V"},
+            {"name": "最大の直流電流 IZM", "value": "580 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "10 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 7.79, "max": 8.61, "at": 0.15}, {"is": "ir", "max": 1e-05, "vr": 6.2}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 8.7,
+      "label": "8.7 V",
+      "vars": {"V": "8.7", "LO": "8.27", "HI": "9.14", "I": "150"},
+      "fit": {"name": "1N5345B", "vz": 8.7, "izt": 0.15, "zzt": 2.0, "zzk": [200.0, 0.001], "ir": [1e-05, 6.6]},
+      "part": {
+        "ratings": {
+          "i_max": 0.545,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "8.27〜9.14 V (中心 8.7 V)", "condition": "IZT = 150 mA"},
+            {"name": "動抵抗 ZZT", "value": "2 Ω (最大)", "condition": "IZT = 150 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "200 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "10 µA (最大)", "condition": "VR = 6.6 V"},
+            {"name": "最大の直流電流 IZM", "value": "545 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "9.5 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 8.27, "max": 9.14, "at": 0.15}, {"is": "ir", "max": 1e-05, "vr": 6.6}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 9.1,
+      "label": "9.1 V",
+      "vars": {"V": "9.1", "LO": "8.65", "HI": "9.56", "I": "150"},
+      "fit": {"name": "1N5346B", "vz": 9.1, "izt": 0.15, "zzt": 2.0, "zzk": [150.0, 0.001], "ir": [7.5e-06, 6.9]},
+      "part": {
+        "ratings": {
+          "i_max": 0.52,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "8.65〜9.56 V (中心 9.1 V)", "condition": "IZT = 150 mA"},
+            {"name": "動抵抗 ZZT", "value": "2 Ω (最大)", "condition": "IZT = 150 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "150 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "7.5 µA (最大)", "condition": "VR = 6.9 V"},
+            {"name": "最大の直流電流 IZM", "value": "520 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "9.2 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 8.65, "max": 9.56, "at": 0.15}, {"is": "ir", "max": 7.5e-06, "vr": 6.9}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 10.0,
+      "label": "10 V",
+      "vars": {"V": "10", "LO": "9.5", "HI": "10.5", "I": "125"},
+      "fit": {"name": "1N5347B", "vz": 10.0, "izt": 0.125, "zzt": 2.0, "zzk": [125.0, 0.001], "ir": [5e-06, 7.6]},
+      "part": {
+        "ratings": {
+          "i_max": 0.475,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "9.50〜10.5 V (中心 10 V)", "condition": "IZT = 125 mA"},
+            {"name": "動抵抗 ZZT", "value": "2 Ω (最大)", "condition": "IZT = 125 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "125 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "5 µA (最大)", "condition": "VR = 7.6 V"},
+            {"name": "最大の直流電流 IZM", "value": "475 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "8.6 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 9.5, "max": 10.5, "at": 0.125}, {"is": "ir", "max": 5e-06, "vr": 7.6}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 11.0,
+      "label": "11 V",
+      "vars": {"V": "11", "LO": "10.45", "HI": "11.55", "I": "125"},
+      "fit": {"name": "1N5348B", "vz": 11.0, "izt": 0.125, "zzt": 2.5, "zzk": [125.0, 0.001], "ir": [5e-06, 8.4]},
+      "part": {
+        "ratings": {
+          "i_max": 0.43,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "10.45〜11.55 V (中心 11 V)", "condition": "IZT = 125 mA"},
+            {"name": "動抵抗 ZZT", "value": "2.5 Ω (最大)", "condition": "IZT = 125 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "125 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "5 µA (最大)", "condition": "VR = 8.4 V"},
+            {"name": "最大の直流電流 IZM", "value": "430 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "8.0 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 10.45, "max": 11.55, "at": 0.125}, {"is": "ir", "max": 5e-06, "vr": 8.4}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 12.0,
+      "label": "12 V",
+      "vars": {"V": "12", "LO": "11.4", "HI": "12.6", "I": "100"},
+      "fit": {"name": "1N5349B", "vz": 12.0, "izt": 0.1, "zzt": 2.5, "zzk": [125.0, 0.001], "ir": [2e-06, 9.1]},
+      "part": {
+        "ratings": {
+          "i_max": 0.395,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "11.4〜12.6 V (中心 12 V)", "condition": "IZT = 100 mA"},
+            {"name": "動抵抗 ZZT", "value": "2.5 Ω (最大)", "condition": "IZT = 100 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "125 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "2 µA (最大)", "condition": "VR = 9.1 V"},
+            {"name": "最大の直流電流 IZM", "value": "395 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "7.5 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 11.4, "max": 12.6, "at": 0.1}, {"is": "ir", "max": 2e-06, "vr": 9.1}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 13.0,
+      "label": "13 V",
+      "vars": {"V": "13", "LO": "12.35", "HI": "13.65", "I": "100"},
+      "fit": {"name": "1N5350B", "vz": 13.0, "izt": 0.1, "zzt": 2.5, "zzk": [100.0, 0.001], "ir": [1e-06, 9.9]},
+      "part": {
+        "ratings": {
+          "i_max": 0.365,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "12.35〜13.65 V (中心 13 V)", "condition": "IZT = 100 mA"},
+            {"name": "動抵抗 ZZT", "value": "2.5 Ω (最大)", "condition": "IZT = 100 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "100 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "1 µA (最大)", "condition": "VR = 9.9 V"},
+            {"name": "最大の直流電流 IZM", "value": "365 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "7.0 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 12.35, "max": 13.65, "at": 0.1}, {"is": "ir", "max": 1e-06, "vr": 9.9}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 14.0,
+      "label": "14 V",
+      "vars": {"V": "14", "LO": "13.3", "HI": "14.7", "I": "100"},
+      "fit": {"name": "1N5351B", "vz": 14.0, "izt": 0.1, "zzt": 2.5, "zzk": [75.0, 0.001], "ir": [1e-06, 10.6]},
+      "part": {
+        "ratings": {
+          "i_max": 0.34,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "13.3〜14.7 V (中心 14 V)", "condition": "IZT = 100 mA"},
+            {"name": "動抵抗 ZZT", "value": "2.5 Ω (最大)", "condition": "IZT = 100 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "75 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "1 µA (最大)", "condition": "VR = 10.6 V"},
+            {"name": "最大の直流電流 IZM", "value": "340 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "6.7 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 13.3, "max": 14.7, "at": 0.1}, {"is": "ir", "max": 1e-06, "vr": 10.6}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 15.0,
+      "label": "15 V",
+      "vars": {"V": "15", "LO": "14.25", "HI": "15.75", "I": "75"},
+      "fit": {"name": "1N5352B", "vz": 15.0, "izt": 0.075, "zzt": 2.5, "zzk": [75.0, 0.001], "ir": [1e-06, 11.5]},
+      "part": {
+        "ratings": {
+          "i_max": 0.315,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "14.25〜15.75 V (中心 15 V)", "condition": "IZT = 75 mA"},
+            {"name": "動抵抗 ZZT", "value": "2.5 Ω (最大)", "condition": "IZT = 75 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "75 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "1 µA (最大)", "condition": "VR = 11.5 V"},
+            {"name": "最大の直流電流 IZM", "value": "315 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "6.3 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 14.25, "max": 15.75, "at": 0.075}, {"is": "ir", "max": 1e-06, "vr": 11.5}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 16.0,
+      "label": "16 V",
+      "vars": {"V": "16", "LO": "15.2", "HI": "16.8", "I": "75"},
+      "fit": {"name": "1N5353B", "vz": 16.0, "izt": 0.075, "zzt": 2.5, "zzk": [75.0, 0.001], "ir": [1e-06, 12.2]},
+      "part": {
+        "ratings": {
+          "i_max": 0.295,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "15.2〜16.8 V (中心 16 V)", "condition": "IZT = 75 mA"},
+            {"name": "動抵抗 ZZT", "value": "2.5 Ω (最大)", "condition": "IZT = 75 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "75 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "1 µA (最大)", "condition": "VR = 12.2 V"},
+            {"name": "最大の直流電流 IZM", "value": "295 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "6.0 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 15.2, "max": 16.8, "at": 0.075}, {"is": "ir", "max": 1e-06, "vr": 12.2}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 17.0,
+      "label": "17 V",
+      "vars": {"V": "17", "LO": "16.15", "HI": "17.85", "I": "70"},
+      "fit": {"name": "1N5354B", "vz": 17.0, "izt": 0.07, "zzt": 2.5, "zzk": [75.0, 0.001], "ir": [5e-07, 12.9]},
+      "part": {
+        "ratings": {
+          "i_max": 0.28,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "16.15〜17.85 V (中心 17 V)", "condition": "IZT = 70 mA"},
+            {"name": "動抵抗 ZZT", "value": "2.5 Ω (最大)", "condition": "IZT = 70 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "75 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 12.9 V"},
+            {"name": "最大の直流電流 IZM", "value": "280 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "5.8 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 16.15, "max": 17.85, "at": 0.07}, {"is": "ir", "max": 5e-07, "vr": 12.9}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 18.0,
+      "label": "18 V",
+      "vars": {"V": "18", "LO": "17.1", "HI": "18.9", "I": "65"},
+      "fit": {"name": "1N5355B", "vz": 18.0, "izt": 0.065, "zzt": 2.5, "zzk": [75.0, 0.001], "ir": [5e-07, 13.7]},
+      "part": {
+        "ratings": {
+          "i_max": 0.264,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "17.1〜18.9 V (中心 18 V)", "condition": "IZT = 65 mA"},
+            {"name": "動抵抗 ZZT", "value": "2.5 Ω (最大)", "condition": "IZT = 65 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "75 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 13.7 V"},
+            {"name": "最大の直流電流 IZM", "value": "264 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "5.5 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 17.1, "max": 18.9, "at": 0.065}, {"is": "ir", "max": 5e-07, "vr": 13.7}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 19.0,
+      "label": "19 V",
+      "vars": {"V": "19", "LO": "18.05", "HI": "19.95", "I": "65"},
+      "fit": {"name": "1N5356B", "vz": 19.0, "izt": 0.065, "zzt": 3.0, "zzk": [75.0, 0.001], "ir": [5e-07, 14.4]},
+      "part": {
+        "ratings": {
+          "i_max": 0.25,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "18.05〜19.95 V (中心 19 V)", "condition": "IZT = 65 mA"},
+            {"name": "動抵抗 ZZT", "value": "3 Ω (最大)", "condition": "IZT = 65 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "75 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 14.4 V"},
+            {"name": "最大の直流電流 IZM", "value": "250 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "5.3 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 18.05, "max": 19.95, "at": 0.065}, {"is": "ir", "max": 5e-07, "vr": 14.4}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 20.0,
+      "label": "20 V",
+      "vars": {"V": "20", "LO": "19", "HI": "21", "I": "65"},
+      "fit": {"name": "1N5357B", "vz": 20.0, "izt": 0.065, "zzt": 3.0, "zzk": [75.0, 0.001], "ir": [5e-07, 15.2]},
+      "part": {
+        "ratings": {
+          "i_max": 0.237,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "19〜21 V (中心 20 V)", "condition": "IZT = 65 mA"},
+            {"name": "動抵抗 ZZT", "value": "3 Ω (最大)", "condition": "IZT = 65 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "75 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 15.2 V"},
+            {"name": "最大の直流電流 IZM", "value": "237 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "5.1 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 19.0, "max": 21.0, "at": 0.065}, {"is": "ir", "max": 5e-07, "vr": 15.2}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 22.0,
+      "label": "22 V",
+      "vars": {"V": "22", "LO": "20.9", "HI": "23.1", "I": "50"},
+      "fit": {"name": "1N5358B", "vz": 22.0, "izt": 0.05, "zzt": 3.5, "zzk": [75.0, 0.001], "ir": [5e-07, 16.7]},
+      "part": {
+        "ratings": {
+          "i_max": 0.216,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "20.9〜23.1 V (中心 22 V)", "condition": "IZT = 50 mA"},
+            {"name": "動抵抗 ZZT", "value": "3.5 Ω (最大)", "condition": "IZT = 50 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "75 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 16.7 V"},
+            {"name": "最大の直流電流 IZM", "value": "216 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "4.7 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 20.9, "max": 23.1, "at": 0.05}, {"is": "ir", "max": 5e-07, "vr": 16.7}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 24.0,
+      "label": "24 V",
+      "vars": {"V": "24", "LO": "22.8", "HI": "25.2", "I": "50"},
+      "fit": {"name": "1N5359B", "vz": 24.0, "izt": 0.05, "zzt": 3.5, "zzk": [100.0, 0.001], "ir": [5e-07, 18.2]},
+      "part": {
+        "ratings": {
+          "i_max": 0.198,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "22.8〜25.2 V (中心 24 V)", "condition": "IZT = 50 mA"},
+            {"name": "動抵抗 ZZT", "value": "3.5 Ω (最大)", "condition": "IZT = 50 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "100 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 18.2 V"},
+            {"name": "最大の直流電流 IZM", "value": "198 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "4.4 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 22.8, "max": 25.2, "at": 0.05}, {"is": "ir", "max": 5e-07, "vr": 18.2}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 25.0,
+      "label": "25 V",
+      "vars": {"V": "25", "LO": "23.75", "HI": "26.25", "I": "50"},
+      "fit": {"name": "1N5360B", "vz": 25.0, "izt": 0.05, "zzt": 4.0, "zzk": [110.0, 0.001], "ir": [5e-07, 19.0]},
+      "part": {
+        "ratings": {
+          "i_max": 0.19,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "23.75〜26.25 V (中心 25 V)", "condition": "IZT = 50 mA"},
+            {"name": "動抵抗 ZZT", "value": "4 Ω (最大)", "condition": "IZT = 50 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "110 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 19 V"},
+            {"name": "最大の直流電流 IZM", "value": "190 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "4.3 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 23.75, "max": 26.25, "at": 0.05}, {"is": "ir", "max": 5e-07, "vr": 19.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 27.0,
+      "label": "27 V",
+      "vars": {"V": "27", "LO": "25.65", "HI": "28.35", "I": "50"},
+      "fit": {"name": "1N5361B", "vz": 27.0, "izt": 0.05, "zzt": 5.0, "zzk": [120.0, 0.001], "ir": [5e-07, 20.6]},
+      "part": {
+        "ratings": {
+          "i_max": 0.176,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "25.65〜28.35 V (中心 27 V)", "condition": "IZT = 50 mA"},
+            {"name": "動抵抗 ZZT", "value": "5 Ω (最大)", "condition": "IZT = 50 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "120 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 20.6 V"},
+            {"name": "最大の直流電流 IZM", "value": "176 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "4.1 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 25.65, "max": 28.35, "at": 0.05}, {"is": "ir", "max": 5e-07, "vr": 20.6}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 28.0,
+      "label": "28 V",
+      "vars": {"V": "28", "LO": "26.6", "HI": "29.4", "I": "50"},
+      "fit": {"name": "1N5362B", "vz": 28.0, "izt": 0.05, "zzt": 6.0, "zzk": [130.0, 0.001], "ir": [5e-07, 21.2]},
+      "part": {
+        "ratings": {
+          "i_max": 0.17,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "26.6〜29.4 V (中心 28 V)", "condition": "IZT = 50 mA"},
+            {"name": "動抵抗 ZZT", "value": "6 Ω (最大)", "condition": "IZT = 50 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "130 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 21.2 V"},
+            {"name": "最大の直流電流 IZM", "value": "170 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "3.9 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 26.6, "max": 29.4, "at": 0.05}, {"is": "ir", "max": 5e-07, "vr": 21.2}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 30.0,
+      "label": "30 V",
+      "vars": {"V": "30", "LO": "28.5", "HI": "31.5", "I": "40"},
+      "fit": {"name": "1N5363B", "vz": 30.0, "izt": 0.04, "zzt": 8.0, "zzk": [140.0, 0.001], "ir": [5e-07, 22.8]},
+      "part": {
+        "ratings": {
+          "i_max": 0.158,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "28.5〜31.5 V (中心 30 V)", "condition": "IZT = 40 mA"},
+            {"name": "動抵抗 ZZT", "value": "8 Ω (最大)", "condition": "IZT = 40 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "140 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 22.8 V"},
+            {"name": "最大の直流電流 IZM", "value": "158 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "3.7 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 28.5, "max": 31.5, "at": 0.04}, {"is": "ir", "max": 5e-07, "vr": 22.8}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 33.0,
+      "label": "33 V",
+      "vars": {"V": "33", "LO": "31.35", "HI": "34.65", "I": "40"},
+      "fit": {"name": "1N5364B", "vz": 33.0, "izt": 0.04, "zzt": 10.0, "zzk": [150.0, 0.001], "ir": [5e-07, 25.1]},
+      "part": {
+        "ratings": {
+          "i_max": 0.144,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "31.35〜34.65 V (中心 33 V)", "condition": "IZT = 40 mA"},
+            {"name": "動抵抗 ZZT", "value": "10 Ω (最大)", "condition": "IZT = 40 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "150 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 25.1 V"},
+            {"name": "最大の直流電流 IZM", "value": "144 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "3.5 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 31.35, "max": 34.65, "at": 0.04}, {"is": "ir", "max": 5e-07, "vr": 25.1}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 36.0,
+      "label": "36 V",
+      "vars": {"V": "36", "LO": "34.2", "HI": "37.8", "I": "30"},
+      "fit": {"name": "1N5365B", "vz": 36.0, "izt": 0.03, "zzt": 11.0, "zzk": [160.0, 0.001], "ir": [5e-07, 27.4]},
+      "part": {
+        "ratings": {
+          "i_max": 0.132,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "34.2〜37.8 V (中心 36 V)", "condition": "IZT = 30 mA"},
+            {"name": "動抵抗 ZZT", "value": "11 Ω (最大)", "condition": "IZT = 30 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "160 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 27.4 V"},
+            {"name": "最大の直流電流 IZM", "value": "132 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "3.5 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 34.2, "max": 37.8, "at": 0.03}, {"is": "ir", "max": 5e-07, "vr": 27.4}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 39.0,
+      "label": "39 V",
+      "vars": {"V": "39", "LO": "37.05", "HI": "40.95", "I": "30"},
+      "fit": {"name": "1N5366B", "vz": 39.0, "izt": 0.03, "zzt": 14.0, "zzk": [170.0, 0.001], "ir": [5e-07, 29.7]},
+      "part": {
+        "ratings": {
+          "i_max": 0.122,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "37.05〜40.95 V (中心 39 V)", "condition": "IZT = 30 mA"},
+            {"name": "動抵抗 ZZT", "value": "14 Ω (最大)", "condition": "IZT = 30 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "170 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 29.7 V"},
+            {"name": "最大の直流電流 IZM", "value": "122 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "3.1 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 37.05, "max": 40.95, "at": 0.03}, {"is": "ir", "max": 5e-07, "vr": 29.7}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 43.0,
+      "label": "43 V",
+      "vars": {"V": "43", "LO": "40.85", "HI": "45.15", "I": "30"},
+      "fit": {"name": "1N5367B", "vz": 43.0, "izt": 0.03, "zzt": 20.0, "zzk": [190.0, 0.001], "ir": [5e-07, 32.7]},
+      "part": {
+        "ratings": {
+          "i_max": 0.11,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "40.85〜45.15 V (中心 43 V)", "condition": "IZT = 30 mA"},
+            {"name": "動抵抗 ZZT", "value": "20 Ω (最大)", "condition": "IZT = 30 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "190 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 32.7 V"},
+            {"name": "最大の直流電流 IZM", "value": "110 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "2.8 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 40.85, "max": 45.15, "at": 0.03}, {"is": "ir", "max": 5e-07, "vr": 32.7}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 47.0,
+      "label": "47 V",
+      "vars": {"V": "47", "LO": "44.65", "HI": "49.35", "I": "25"},
+      "fit": {"name": "1N5368B", "vz": 47.0, "izt": 0.025, "zzt": 25.0, "zzk": [210.0, 0.001], "ir": [5e-07, 35.8]},
+      "part": {
+        "ratings": {
+          "i_max": 0.1,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "44.65〜49.35 V (中心 47 V)", "condition": "IZT = 25 mA"},
+            {"name": "動抵抗 ZZT", "value": "25 Ω (最大)", "condition": "IZT = 25 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "210 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 35.8 V"},
+            {"name": "最大の直流電流 IZM", "value": "100 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "2.7 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 44.65, "max": 49.35, "at": 0.025}, {"is": "ir", "max": 5e-07, "vr": 35.8}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 51.0,
+      "label": "51 V",
+      "vars": {"V": "51", "LO": "48.45", "HI": "53.55", "I": "25"},
+      "fit": {"name": "1N5369B", "vz": 51.0, "izt": 0.025, "zzt": 27.0, "zzk": [230.0, 0.001], "ir": [5e-07, 38.8]},
+      "part": {
+        "ratings": {
+          "i_max": 0.093,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "48.45〜53.55 V (中心 51 V)", "condition": "IZT = 25 mA"},
+            {"name": "動抵抗 ZZT", "value": "27 Ω (最大)", "condition": "IZT = 25 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "230 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 38.8 V"},
+            {"name": "最大の直流電流 IZM", "value": "93 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "2.5 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 48.45, "max": 53.55, "at": 0.025}, {"is": "ir", "max": 5e-07, "vr": 38.8}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 56.0,
+      "label": "56 V",
+      "vars": {"V": "56", "LO": "53.2", "HI": "58.8", "I": "20"},
+      "fit": {"name": "1N5370B", "vz": 56.0, "izt": 0.02, "zzt": 35.0, "zzk": [280.0, 0.001], "ir": [5e-07, 42.6]},
+      "part": {
+        "ratings": {
+          "i_max": 0.086,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "53.2〜58.8 V (中心 56 V)", "condition": "IZT = 20 mA"},
+            {"name": "動抵抗 ZZT", "value": "35 Ω (最大)", "condition": "IZT = 20 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "280 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 42.6 V"},
+            {"name": "最大の直流電流 IZM", "value": "86 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "2.3 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 53.2, "max": 58.8, "at": 0.02}, {"is": "ir", "max": 5e-07, "vr": 42.6}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 60.0,
+      "label": "60 V",
+      "vars": {"V": "60", "LO": "57", "HI": "63", "I": "20"},
+      "fit": {"name": "1N5371B", "vz": 60.0, "izt": 0.02, "zzt": 40.0, "zzk": [350.0, 0.001], "ir": [5e-07, 45.5]},
+      "part": {
+        "ratings": {
+          "i_max": 0.079,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "57〜63 V (中心 60 V)", "condition": "IZT = 20 mA"},
+            {"name": "動抵抗 ZZT", "value": "40 Ω (最大)", "condition": "IZT = 20 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "350 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 45.5 V"},
+            {"name": "最大の直流電流 IZM", "value": "79 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "2.2 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 57.0, "max": 63.0, "at": 0.02}, {"is": "ir", "max": 5e-07, "vr": 45.5}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 62.0,
+      "label": "62 V",
+      "vars": {"V": "62", "LO": "58.9", "HI": "65.1", "I": "20"},
+      "fit": {"name": "1N5372B", "vz": 62.0, "izt": 0.02, "zzt": 42.0, "zzk": [400.0, 0.001], "ir": [5e-07, 47.1]},
+      "part": {
+        "ratings": {
+          "i_max": 0.076,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "58.9〜65.1 V (中心 62 V)", "condition": "IZT = 20 mA"},
+            {"name": "動抵抗 ZZT", "value": "42 Ω (最大)", "condition": "IZT = 20 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "400 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 47.1 V"},
+            {"name": "最大の直流電流 IZM", "value": "76 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "2.1 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 58.9, "max": 65.1, "at": 0.02}, {"is": "ir", "max": 5e-07, "vr": 47.1}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 68.0,
+      "label": "68 V",
+      "vars": {"V": "68", "LO": "64.6", "HI": "71.4", "I": "20"},
+      "fit": {"name": "1N5373B", "vz": 68.0, "izt": 0.02, "zzt": 44.0, "zzk": [500.0, 0.001], "ir": [5e-07, 51.7]},
+      "part": {
+        "ratings": {
+          "i_max": 0.07,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "64.6〜71.4 V (中心 68 V)", "condition": "IZT = 20 mA"},
+            {"name": "動抵抗 ZZT", "value": "44 Ω (最大)", "condition": "IZT = 20 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "500 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 51.7 V"},
+            {"name": "最大の直流電流 IZM", "value": "70 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "2.0 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 64.6, "max": 71.4, "at": 0.02}, {"is": "ir", "max": 5e-07, "vr": 51.7}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 75.0,
+      "label": "75 V",
+      "vars": {"V": "75", "LO": "71.25", "HI": "78.75", "I": "20"},
+      "fit": {"name": "1N5374B", "vz": 75.0, "izt": 0.02, "zzt": 45.0, "zzk": [620.0, 0.001], "ir": [5e-07, 56.0]},
+      "part": {
+        "ratings": {
+          "i_max": 0.063,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "71.25〜78.75 V (中心 75 V)", "condition": "IZT = 20 mA"},
+            {"name": "動抵抗 ZZT", "value": "45 Ω (最大)", "condition": "IZT = 20 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "620 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 56 V"},
+            {"name": "最大の直流電流 IZM", "value": "63 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "1.9 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 71.25, "max": 78.75, "at": 0.02}, {"is": "ir", "max": 5e-07, "vr": 56.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 82.0,
+      "label": "82 V",
+      "vars": {"V": "82", "LO": "77.9", "HI": "86.1", "I": "15"},
+      "fit": {"name": "1N5375B", "vz": 82.0, "izt": 0.015, "zzt": 65.0, "zzk": [720.0, 0.001], "ir": [5e-07, 62.2]},
+      "part": {
+        "ratings": {
+          "i_max": 0.058,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "77.9〜86.1 V (中心 82 V)", "condition": "IZT = 15 mA"},
+            {"name": "動抵抗 ZZT", "value": "65 Ω (最大)", "condition": "IZT = 15 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "720 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 62.2 V"},
+            {"name": "最大の直流電流 IZM", "value": "58 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "1.8 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 77.9, "max": 86.1, "at": 0.015}, {"is": "ir", "max": 5e-07, "vr": 62.2}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 91.0,
+      "label": "91 V",
+      "vars": {"V": "91", "LO": "86.45", "HI": "95.55", "I": "15"},
+      "fit": {"name": "1N5377B", "vz": 91.0, "izt": 0.015, "zzt": 75.0, "zzk": [760.0, 0.001], "ir": [5e-07, 69.2]},
+      "part": {
+        "ratings": {
+          "i_max": 0.0525,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "86.45〜95.55 V (中心 91 V)", "condition": "IZT = 15 mA"},
+            {"name": "動抵抗 ZZT", "value": "75 Ω (最大)", "condition": "IZT = 15 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "760 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 69.2 V"},
+            {"name": "最大の直流電流 IZM", "value": "52.5 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "1.6 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 86.45, "max": 95.55, "at": 0.015}, {"is": "ir", "max": 5e-07, "vr": 69.2}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 100.0,
+      "label": "100 V",
+      "vars": {"V": "100", "LO": "95", "HI": "105", "I": "12"},
+      "fit": {"name": "1N5378B", "vz": 100.0, "izt": 0.012, "zzt": 90.0, "zzk": [800.0, 0.001], "ir": [5e-07, 76.0]},
+      "part": {
+        "ratings": {
+          "i_max": 0.0475,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "95〜105 V (中心 100 V)", "condition": "IZT = 12 mA"},
+            {"name": "動抵抗 ZZT", "value": "90 Ω (最大)", "condition": "IZT = 12 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "800 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 76 V"},
+            {"name": "最大の直流電流 IZM", "value": "47.5 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "1.5 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 95.0, "max": 105.0, "at": 0.012}, {"is": "ir", "max": 5e-07, "vr": 76.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 120.0,
+      "label": "120 V",
+      "vars": {"V": "120", "LO": "114", "HI": "126", "I": "10"},
+      "fit": {"name": "1N5380B", "vz": 120.0, "izt": 0.01, "zzt": 170.0, "zzk": [1150.0, 0.001], "ir": [5e-07, 91.2]},
+      "part": {
+        "ratings": {
+          "i_max": 0.0395,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "114〜126 V (中心 120 V)", "condition": "IZT = 10 mA"},
+            {"name": "動抵抗 ZZT", "value": "170 Ω (最大)", "condition": "IZT = 10 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "1150 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 91.2 V"},
+            {"name": "最大の直流電流 IZM", "value": "39.5 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "1.3 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 114.0, "max": 126.0, "at": 0.01}, {"is": "ir", "max": 5e-07, "vr": 91.2}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 130.0,
+      "label": "130 V",
+      "vars": {"V": "130", "LO": "123.5", "HI": "136.5", "I": "10"},
+      "fit": {"name": "1N5381B", "vz": 130.0, "izt": 0.01, "zzt": 190.0, "zzk": [1250.0, 0.001], "ir": [5e-07, 98.8]},
+      "part": {
+        "ratings": {
+          "i_max": 0.0366,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "123.5〜136.5 V (中心 130 V)", "condition": "IZT = 10 mA"},
+            {"name": "動抵抗 ZZT", "value": "190 Ω (最大)", "condition": "IZT = 10 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "1250 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 98.8 V"},
+            {"name": "最大の直流電流 IZM", "value": "36.6 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "1.2 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 123.5, "max": 136.5, "at": 0.01}, {"is": "ir", "max": 5e-07, "vr": 98.8}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 150.0,
+      "label": "150 V",
+      "vars": {"V": "150", "LO": "142.5", "HI": "157.5", "I": "8"},
+      "fit": {"name": "1N5383B", "vz": 150.0, "izt": 0.008, "zzt": 330.0, "zzk": [1500.0, 0.001], "ir": [5e-07, 114.0]},
+      "part": {
+        "ratings": {
+          "i_max": 0.0316,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "142.5〜157.5 V (中心 150 V)", "condition": "IZT = 8 mA"},
+            {"name": "動抵抗 ZZT", "value": "330 Ω (最大)", "condition": "IZT = 8 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "1500 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 114 V"},
+            {"name": "最大の直流電流 IZM", "value": "31.6 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "1.1 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 142.5, "max": 157.5, "at": 0.008}, {"is": "ir", "max": 5e-07, "vr": 114.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 160.0,
+      "label": "160 V",
+      "vars": {"V": "160", "LO": "152", "HI": "168", "I": "8"},
+      "fit": {"name": "1N5384B", "vz": 160.0, "izt": 0.008, "zzt": 350.0, "zzk": [1650.0, 0.001], "ir": [5e-07, 122.0]},
+      "part": {
+        "ratings": {
+          "i_max": 0.0294,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "152〜168 V (中心 160 V)", "condition": "IZT = 8 mA"},
+            {"name": "動抵抗 ZZT", "value": "350 Ω (最大)", "condition": "IZT = 8 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "1650 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 122 V"},
+            {"name": "最大の直流電流 IZM", "value": "29.4 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "1.1 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 152.0, "max": 168.0, "at": 0.008}, {"is": "ir", "max": 5e-07, "vr": 122.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 180.0,
+      "label": "180 V",
+      "vars": {"V": "180", "LO": "171", "HI": "189", "I": "5"},
+      "fit": {"name": "1N5386B", "vz": 180.0, "izt": 0.005, "zzt": 430.0, "zzk": [1750.0, 0.001], "ir": [5e-07, 137.0]},
+      "part": {
+        "ratings": {
+          "i_max": 0.0264,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "171〜189 V (中心 180 V)", "condition": "IZT = 5 mA"},
+            {"name": "動抵抗 ZZT", "value": "430 Ω (最大)", "condition": "IZT = 5 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "1750 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 137 V"},
+            {"name": "最大の直流電流 IZM", "value": "26.4 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "1.0 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 171.0, "max": 189.0, "at": 0.005}, {"is": "ir", "max": 5e-07, "vr": 137.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 190.0,
+      "label": "190 V",
+      "vars": {"V": "190", "LO": "180.5", "HI": "199.5", "I": "5"},
+      "fit": {"name": "1N5387B", "vz": 190.0, "izt": 0.005, "zzt": 450.0, "zzk": [1850.0, 0.001], "ir": [5e-07, 144.0]},
+      "part": {
+        "ratings": {
+          "i_max": 0.025,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "180.5〜199.5 V (中心 190 V)", "condition": "IZT = 5 mA"},
+            {"name": "動抵抗 ZZT", "value": "450 Ω (最大)", "condition": "IZT = 5 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "1850 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 144 V"},
+            {"name": "最大の直流電流 IZM", "value": "25 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "0.9 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 180.5, "max": 199.5, "at": 0.005}, {"is": "ir", "max": 5e-07, "vr": 144.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    },
+    {
+      "key": 200.0,
+      "label": "200 V",
+      "vars": {"V": "200", "LO": "190", "HI": "210", "I": "5"},
+      "fit": {"name": "1N5388B", "vz": 200.0, "izt": 0.005, "zzt": 480.0, "zzk": [1850.0, 0.001], "ir": [5e-07, 152.0]},
+      "part": {
+        "ratings": {
+          "i_max": 0.0236,
+          "rows": [
+            {"name": "ツェナー電圧 VZ", "value": "190〜210 V (中心 200 V)", "condition": "IZT = 5 mA"},
+            {"name": "動抵抗 ZZT", "value": "480 Ω (最大)", "condition": "IZT = 5 mA"},
+            {"name": "膝の動抵抗 ZZK", "value": "1850 Ω (最大)", "condition": "IZK = 1 mA"},
+            {"name": "漏れ電流 IR", "value": "0.5 µA (最大)", "condition": "VR = 152 V"},
+            {"name": "最大の直流電流 IZM", "value": "23.6 mA", "condition": "足の先が 25 ℃"},
+            {"name": "サージ電流 Ir", "value": "0.9 A", "condition": "8.3 ms の四角い波を 1 回"},
+            {"name": "許容損失 PD", "value": "5 W", "condition": "本体から 9.5 mm の足の温度が 25 ℃ (25 ℃ から上は 40 mW/℃ ずつ下げる)"},
+            {"name": "熱抵抗 θJL", "value": "25 ℃/W", "condition": "接合部から足まで (足の長さ 9.5 mm)"}
+          ]
+        }
+      },
+      "table": [{"is": "vz", "min": 190.0, "max": 210.0, "at": 0.005}, {"is": "ir", "max": 5e-07, "vr": 152.0}, {"is": "vf", "max": 1.2, "at": 1.0}]
+    }
+  ]
+}

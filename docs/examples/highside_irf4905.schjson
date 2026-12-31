@@ -1,0 +1,998 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "2u",
+    "tran_stop": "8m",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -70,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "24"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        -70,
+        20
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "470u ESR=0.05"
+    },
+    {
+      "custom": {
+        "glyph": "pmos",
+        "name": "IRF4905",
+        "pins": [
+          {
+            "name": "G",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "D",
+            "number": "2",
+            "side": "bottom"
+          },
+          {
+            "name": "S",
+            "number": "3",
+            "side": "top"
+          }
+        ],
+        "prefix": "Q",
+        "ratings": {
+          "i_max": 74.0,
+          "p_max": 200.0,
+          "rows": [
+            {
+              "condition": "ID = −250 µA",
+              "name": "しきい値電圧 VGS(th)",
+              "value": "−2〜−4 V"
+            },
+            {
+              "condition": "VGS = −10 V、ID = −38 A",
+              "name": "オン抵抗 RDS(on)",
+              "value": "20 mΩ (最大)"
+            },
+            {
+              "name": "ゲート・ソース間電圧",
+              "value": "±20 V (最大)"
+            },
+            {
+              "condition": "接合部の温度の上限まで",
+              "name": "パルスのドレイン電流 IDM",
+              "value": "−260 A"
+            },
+            {
+              "condition": "IS = −38 A",
+              "name": "ボディダイオードの順方向電圧",
+              "value": "−1.6 V (最大)"
+            },
+            {
+              "name": "ボディダイオードの逆回復時間 trr",
+              "value": "89 ns (代表)"
+            },
+            {
+              "condition": "ケースが 25 ℃ (放熱器なしでは 2 W ほどまで)",
+              "name": "許容損失 PD",
+              "value": "200 W"
+            }
+          ],
+          "soa": {
+            "curves": [
+              {
+                "points": [
+                  [
+                    14.2,
+                    258.0
+                  ],
+                  [
+                    55.0,
+                    63.6
+                  ]
+                ],
+                "t": 0.0001
+              },
+              {
+                "points": [
+                  [
+                    4.45,
+                    227.0
+                  ],
+                  [
+                    55.0,
+                    20.2
+                  ]
+                ],
+                "t": 0.001
+              },
+              {
+                "points": [
+                  [
+                    2.63,
+                    135.0
+                  ],
+                  [
+                    55.0,
+                    6.41
+                  ]
+                ],
+                "t": 0.01
+              }
+            ],
+            "from": "データシートの図 8 (Tc = 25 °C) を目で読んだ値",
+            "tj": 175.0
+          },
+          "t_max": 175.0,
+          "theta_ja": 62.0,
+          "theta_jc": 0.75,
+          "v_max": 55.0
+        },
+        "sim": {
+          "element": "M",
+          "kind": "subckt",
+          "limits": [
+            "データシートの代表特性と typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Infineon IRF4905PbF データシート (Rev. 2.2, 2026-07-23)。データシートとの比べは docs/models/fitted_families.md。",
+            "レベル1 (2乗則) にドレインとソースの直列抵抗 RD・RS を足し、図 3 (伝達特性の代表特性、VDS = −25 V) の 25 °C (6 点) とオン抵抗 RDS(on) (3 点) に合わせました (データシートに VGS(th) の typ が無いので、しきい値も伝達特性から決めました)。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+            "ボディダイオード: 図 7 (ソース・ドレイン間ダイオードの順方向の代表特性) の 25 °C の 5 点に IS・N・RS を当てはめました (逆回復は扱いません)。",
+            "温度: 図 4 (オン抵抗の温度変化、VGS = −10 V、ID = −64 A) の 6 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00497/°C、TC2 = 3.85e-07/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+            "扱わないもの: 出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。しきい値のすぐ上の小さい電流は、2乗則なので実物と違います。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "IRF4905",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Infineon IRF4905PbF データシート (Rev. 2.2, 2026-07-23)"
+          },
+          "params": {},
+          "pins": [
+            "2",
+            "1",
+            "3"
+          ],
+          "text": ".subckt IRF4905 d g s\nRS1 si s 0.01149 TC1=0.00497 TC2=3.849e-07\nM1 d g si si MCH\nDbody d s DBODY\n.model MCH PMOS(VTO=-3.586 KP=34.31 CGS=2.76e-09 CGD=6.4e-10)\n.model DBODY D(IS=6.527e-12 N=1.043 RS=0.003749)\n.ends IRF4905"
+        }
+      },
+      "footprint": "TO-220-3",
+      "kind": "Custom",
+      "pos": [
+        20,
+        0
+      ],
+      "refdes": "Q1",
+      "rot": 0,
+      "value": "IRF4905"
+    },
+    {
+      "custom": {
+        "glyph": "zener",
+        "name": "BZX55C12",
+        "pins": [
+          {
+            "name": "K",
+            "number": "K",
+            "side": "right"
+          },
+          {
+            "name": "A",
+            "number": "A",
+            "side": "left"
+          }
+        ],
+        "prefix": "D",
+        "ratings": {
+          "i_max": 0.0394,
+          "p_max": 0.5,
+          "rows": [
+            {
+              "condition": "IZT = 5 mA",
+              "name": "ツェナー電圧 VZ",
+              "value": "11.4〜12.7 V (中心 12 V)"
+            },
+            {
+              "condition": "IZT = 5 mA、1 kHz",
+              "name": "動抵抗 ZZT",
+              "value": "20 Ω (最大)"
+            },
+            {
+              "condition": "IZK = 1 mA",
+              "name": "膝の動抵抗 ZZK",
+              "value": "90 Ω (最大)"
+            },
+            {
+              "condition": "VR = 9.1 V、25 ℃ (150 ℃ では 2 µA)",
+              "name": "漏れ電流 IR",
+              "value": "0.1 µA (最大)"
+            },
+            {
+              "name": "温度係数",
+              "value": "0.03〜0.11 %/℃"
+            },
+            {
+              "condition": "リードの本体から 4 mm の所が 25 ℃",
+              "name": "許容損失 PD",
+              "value": "500 mW"
+            }
+          ],
+          "t_max": 175.0,
+          "theta_ja": 300.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "表の値だけから作ったツェナーダイオードのモデルです (VZ = 12 V を IZT = 5 mA で、降伏の傾き NBV = 3.38、直列抵抗 2.5 Ω)。",
+            "動抵抗 ZZT・ZZK は表の最大値なので、実物はもっと電圧が安定していることがあります。代表特性のグラフがあるなら、グラフの点から作るほうが近くなります。",
+            "ツェナー電圧の温度による変化 (温度係数) と、許容損失を超えたときの故障は入っていません。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "BZX55C12",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Vishay BZX55-Series データシート (Document Number 85604, Rev. 2.0, 2024-11)"
+          },
+          "params": {},
+          "pins": [
+            "A",
+            "K"
+          ],
+          "text": ".subckt BZX55C12 a k\nD1 a k BZX55C12_D\n.model BZX55C12_D D(IS=1e-12 N=1.487 RS=2.5 BV=11.988 IBV=0.005 NBV=3.385)\n.ends BZX55C12"
+        }
+      },
+      "footprint": "D_DO-35_P7.62",
+      "kind": "Custom",
+      "pos": [
+        -20,
+        -20
+      ],
+      "refdes": "D1",
+      "rot": 0,
+      "value": "BZX55C12"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -20,
+        0
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "2.2k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -20,
+        15
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": {
+        "glyph": "nmos",
+        "name": "2N7000",
+        "pins": [
+          {
+            "name": "G",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "name": "D",
+            "number": "3",
+            "side": "top"
+          },
+          {
+            "name": "S",
+            "number": "1",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "Q",
+        "ratings": {
+          "i_max": 0.2,
+          "p_max": 0.4,
+          "rows": [
+            {
+              "condition": "ID = 1mA",
+              "name": "しきい値電圧",
+              "value": "0.8〜3V"
+            },
+            {
+              "condition": "VGS = 10V, ID = 0.5A",
+              "name": "オン抵抗",
+              "value": "5Ω (最大)"
+            }
+          ],
+          "soa": {
+            "curves": [
+              {
+                "points": [
+                  [
+                    42.3,
+                    0.5
+                  ],
+                  [
+                    60.0,
+                    0.356
+                  ]
+                ],
+                "t": 0.0001
+              },
+              {
+                "points": [
+                  [
+                    20.1,
+                    0.5
+                  ],
+                  [
+                    60.0,
+                    0.171
+                  ]
+                ],
+                "t": 0.001
+              },
+              {
+                "points": [
+                  [
+                    9.5,
+                    0.5
+                  ],
+                  [
+                    60.0,
+                    0.078
+                  ]
+                ],
+                "t": 0.01
+              },
+              {
+                "points": [
+                  [
+                    5.3,
+                    0.5
+                  ],
+                  [
+                    60.0,
+                    0.0445
+                  ]
+                ],
+                "t": 0.1
+              },
+              {
+                "points": [
+                  [
+                    3.8,
+                    0.375
+                  ],
+                  [
+                    60.0,
+                    0.0237
+                  ]
+                ],
+                "t": 1.0
+              },
+              {
+                "points": [
+                  [
+                    2.56,
+                    0.257
+                  ],
+                  [
+                    60.0,
+                    0.0112
+                  ]
+                ],
+                "t": 10.0
+              },
+              {
+                "points": [
+                  [
+                    2.0,
+                    0.2
+                  ],
+                  [
+                    60.0,
+                    0.0067
+                  ]
+                ],
+                "t": 0.0
+              }
+            ],
+            "from": "データシートの図 13 (Ta = 25 °C) を目で読んだ値",
+            "tj": 150.0
+          },
+          "theta_ja": 312.5,
+          "v_max": 60.0
+        },
+        "sim": {
+          "element": "M",
+          "kind": "subckt",
+          "limits": [
+            "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi 2N7000/2N7002/NDS7002A データシート (NDS7002A/D Rev. 11, 2025-03)。データシートとの比べは docs/models/transistors.md。",
+            "レベル1 (2乗則) に直列抵抗 RD を足し、しきい値 VGS(th) と、ゲート電圧ごとのオン抵抗 RDS(on) (2 点) に合わせました。ゲートの容量は Ciss・Crss の typ (CGS = Ciss − Crss、CGD = Crss) の一定の値です。",
+            "温度: Figure 3 (On-Resistance Variation with Temperature、VGS = 10 V、ID = 500 mA。PDF の曲線の線から読んだ) の 5 点に、直列抵抗 RD・RS の温度係数 (TC1 = 0.00711/°C、TC2 = 8.75e-06/°C²) を合わせました (チャネルの移動度 KP ∝ T^-1.5 と、しきい値の −2 mV/°C は、シミュレータが温度から決めます)。",
+            "扱わないもの: ボディダイオード (ソースからドレインへの逆向きのダイオード)、出力容量 Coss のうちドレイン・ソース間の分、容量の電圧による変化、チャネル長変調 (LAMBDA。飽和領域の電流は VDS によらない)、耐圧・定格電流を超えたときの破壊。大電流の飽和領域では、2乗則なので実物より電流が大きく出ます。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "2N7000",
+          "origin": {
+            "kind": "equivalent",
+            "source": "onsemi 2N7000/2N7002/NDS7002A データシート (NDS7002A/D Rev. 11, 2025-03)"
+          },
+          "params": {},
+          "pins": [
+            "3",
+            "2",
+            "1"
+          ],
+          "text": ".subckt 2N7000 d g s\nRD1 d di 0.933 TC1=0.007106 TC2=8.755e-06\nM1 di g s s MCH\n.model MCH NMOS(VTO=2.035 KP=0.4742 CGS=1.6e-11 CGD=4e-12)\n.ends 2N7000"
+        }
+      },
+      "footprint": "TO-92_2N7000",
+      "kind": "Custom",
+      "pos": [
+        -20,
+        40
+      ],
+      "refdes": "Q2",
+      "rot": 0,
+      "value": "2N7000"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -70,
+        45
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "value": "PULSE(0 5 0.1m 50n 50n 0.5m 1m)"
+    },
+    {
+      "custom": {
+        "glyph": "diode",
+        "name": "UF5402",
+        "pins": [
+          {
+            "name": "K",
+            "number": "K",
+            "side": "right"
+          },
+          {
+            "name": "A",
+            "number": "A",
+            "side": "left"
+          }
+        ],
+        "prefix": "D",
+        "ratings": {
+          "i_max": 3.0,
+          "rows": [
+            {
+              "condition": "IF = 3 A",
+              "name": "順方向電圧 VF",
+              "value": "1 V (最大)"
+            },
+            {
+              "condition": "VR = 200 V、25 ℃ (100 ℃ では 75 µA)",
+              "name": "逆電流 IR",
+              "value": "10 µA (最大)"
+            },
+            {
+              "condition": "IF = 0.5 A、IR = 1 A",
+              "name": "逆回復時間 trr",
+              "value": "50 ns (最大)"
+            },
+            {
+              "condition": "8.3 ms の半波 1 回",
+              "name": "サージ電流 IFSM",
+              "value": "150 A"
+            },
+            {
+              "condition": "接合部から足まで (足の長さ 9.5 mm)",
+              "name": "熱抵抗 θJL",
+              "value": "8.5 ℃/W (代表)"
+            }
+          ],
+          "t_max": 150.0,
+          "theta_ja": 20.0,
+          "v_max": 200.0
+        },
+        "sim": {
+          "element": "D",
+          "kind": "model",
+          "limits": [
+            "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay UF5400〜UF5408 データシート (Document Number 88756, Revision 31-Mar-2022)。データシートとの比べは docs/models/fitted_families.md。",
+            "順方向: 図 4 (順方向の代表特性、25 °C) の UF5400〜UF5404 の曲線 を読んだ 6 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+            "接合容量: 図 6 (接合容量の代表特性) の UF5400〜UF5404 の曲線。逆電圧で小さくなります。",
+            "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 200 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+            "逆回復: 表の trr の最大 50 ns (UF5400〜UF5404。IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+            "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "UF5402",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Vishay UF5400〜UF5408 データシート (Document Number 88756, Revision 31-Mar-2022)"
+          },
+          "params": {},
+          "pins": [
+            "A",
+            "K"
+          ],
+          "text": ".model UF5402 D(IS=1.131e-06 N=2.264 RS=0.01227 BV=200 IBV=8.869e-06 CJO=1.192e-10 VJ=0.1 M=0.25 TT=1.233e-07)"
+        }
+      },
+      "footprint": "D_DO-201AD_P15.24",
+      "kind": "Custom",
+      "pos": [
+        60,
+        30
+      ],
+      "refdes": "D2",
+      "rot": 0,
+      "value": "UF5402"
+    },
+    {
+      "custom": null,
+      "footprint": "L_0805",
+      "kind": "Inductor",
+      "pos": [
+        60,
+        -10
+      ],
+      "refdes": "L1",
+      "rot": 0,
+      "sim_only": true,
+      "value": "5m"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        60,
+        5
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "sim_only": true,
+      "value": "6"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        -70,
+        -5
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        -70,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -75,
+        20
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        -65,
+        20
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        15,
+        0
+      ],
+      "text": "GATE"
+    },
+    {
+      "pos": [
+        20,
+        5
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        20,
+        -5
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        -15,
+        -20
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        -25,
+        -20
+      ],
+      "text": "GATE"
+    },
+    {
+      "pos": [
+        -25,
+        0
+      ],
+      "text": "VIN"
+    },
+    {
+      "pos": [
+        -15,
+        0
+      ],
+      "text": "GATE"
+    },
+    {
+      "pos": [
+        -25,
+        15
+      ],
+      "text": "GATE"
+    },
+    {
+      "pos": [
+        -15,
+        15
+      ],
+      "text": "PULL"
+    },
+    {
+      "pos": [
+        -25,
+        40
+      ],
+      "text": "PWM"
+    },
+    {
+      "pos": [
+        -20,
+        35
+      ],
+      "text": "PULL"
+    },
+    {
+      "pos": [
+        -20,
+        45
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -70,
+        40
+      ],
+      "text": "PWM"
+    },
+    {
+      "pos": [
+        -70,
+        50
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        65,
+        30
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        55,
+        30
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        55,
+        -10
+      ],
+      "text": "OUT"
+    },
+    {
+      "pos": [
+        65,
+        -10
+      ],
+      "text": "M"
+    },
+    {
+      "pos": [
+        55,
+        5
+      ],
+      "text": "M"
+    },
+    {
+      "pos": [
+        65,
+        5
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        -70,
+        -2
+      ],
+      "b": [
+        -70,
+        -5
+      ]
+    },
+    {
+      "a": [
+        -70,
+        2
+      ],
+      "b": [
+        -70,
+        5
+      ]
+    },
+    {
+      "a": [
+        -72,
+        20
+      ],
+      "b": [
+        -75,
+        20
+      ]
+    },
+    {
+      "a": [
+        -68,
+        20
+      ],
+      "b": [
+        -65,
+        20
+      ]
+    },
+    {
+      "a": [
+        18,
+        0
+      ],
+      "b": [
+        15,
+        0
+      ]
+    },
+    {
+      "a": [
+        20,
+        2
+      ],
+      "b": [
+        20,
+        5
+      ]
+    },
+    {
+      "a": [
+        20,
+        -2
+      ],
+      "b": [
+        20,
+        -5
+      ]
+    },
+    {
+      "a": [
+        -18,
+        -20
+      ],
+      "b": [
+        -15,
+        -20
+      ]
+    },
+    {
+      "a": [
+        -22,
+        -20
+      ],
+      "b": [
+        -25,
+        -20
+      ]
+    },
+    {
+      "a": [
+        -22,
+        0
+      ],
+      "b": [
+        -25,
+        0
+      ]
+    },
+    {
+      "a": [
+        -18,
+        0
+      ],
+      "b": [
+        -15,
+        0
+      ]
+    },
+    {
+      "a": [
+        -22,
+        15
+      ],
+      "b": [
+        -25,
+        15
+      ]
+    },
+    {
+      "a": [
+        -18,
+        15
+      ],
+      "b": [
+        -15,
+        15
+      ]
+    },
+    {
+      "a": [
+        -22,
+        40
+      ],
+      "b": [
+        -25,
+        40
+      ]
+    },
+    {
+      "a": [
+        -20,
+        38
+      ],
+      "b": [
+        -20,
+        35
+      ]
+    },
+    {
+      "a": [
+        -20,
+        42
+      ],
+      "b": [
+        -20,
+        45
+      ]
+    },
+    {
+      "a": [
+        -70,
+        43
+      ],
+      "b": [
+        -70,
+        40
+      ]
+    },
+    {
+      "a": [
+        -70,
+        47
+      ],
+      "b": [
+        -70,
+        50
+      ]
+    },
+    {
+      "a": [
+        62,
+        30
+      ],
+      "b": [
+        65,
+        30
+      ]
+    },
+    {
+      "a": [
+        58,
+        30
+      ],
+      "b": [
+        55,
+        30
+      ]
+    },
+    {
+      "a": [
+        58,
+        -10
+      ],
+      "b": [
+        55,
+        -10
+      ]
+    },
+    {
+      "a": [
+        62,
+        -10
+      ],
+      "b": [
+        65,
+        -10
+      ]
+    },
+    {
+      "a": [
+        58,
+        5
+      ],
+      "b": [
+        55,
+        5
+      ]
+    },
+    {
+      "a": [
+        62,
+        5
+      ],
+      "b": [
+        65,
+        5
+      ]
+    }
+  ]
+}
