@@ -62,6 +62,14 @@
 4. `cargo test -p part-lib write_fitted_families -- --ignored`: 読みが変わったファイルだけ当てはめ直し (`fitfams/fitted.tsv` に読みのハッシュ。当てはめのコードが変わったときと `FITFAM_ALL=1` は全部、30 秒)、`docs/models/fitted_families.md`・`docs/library/smd-bestsellers.md` の表・`docs/features.md` の数を書く。書き忘れは `the_parts_and_the_docs_are_up_to_date` が落ちる。
 5. 足とランド: `python tools/land.py 部品 … -o OUT.png [--pdf FILE.pdf ページ x0,y0,x1,y1]`。部品のパッド (橙) に、メーカーの推奨ランド (青い線) を**寸法の数字から**描いて重ね、違いを文字でも出す。PDF は寸法を読むために横に並べるだけ。
 
+**読みの点検** (2026-12-31、`fit/doubts.rs`): 当てはめの前に、読んだ値を物理と表で確かめる。ダイオードの傾きが N < 0.95 (接合ではありえない。MUR120 を間違った枠で読んだときは 0.83)、高温の曲線が 25 ℃ より高い、VF が表の最大の 65 % 未満か最大より上、容量・hFE・オン抵抗が表と合わない、のどれかなら知らせる。出る所: `write_fitted_families` の「★」、`ccad fit` の `doubts`、部品作成フォームのダイオードの「⚠」。同梱の全部の読みを試験 `the_readings_of_the_bundled_parts_are_plausible` が見る。
+
+**漏れの上限** (`fitfam.rs` の `hold_leak`): 当てはめた IS が表の IR の最大を超えたら、0.8 倍で止めて当てはめ直す (ブリッジは 4 素子の分を見て 0.75 倍から)。`is_max` を書いてあればそれを使う。
+
+**1 個ずつの部品** (2026-12-31): `examples/` にファイルを置けば同梱になる (`build.rs` が並べる。前からの順は `examples.order`、書いてないものは後ろに名前の順。書き足さなくてよい)。同じ表から何個も作るときは `fam.py make` のレシピに `"fits": "BTA16.family.fit.json"` と `"package": "TO-220"` を書く (見本 `tools/fam_recipes/bta16.json`): `fits/` の読み・`examples/` の部品・`part_tables.json` の表を書き、`ccad fit` でモデルを入れるまで 1 回で済む。
+
+**全部の部品の点検** (2026-12-31): 記号のあるはずの部品が四角で描かれないか (`symbol_check.rs`。ダイオード・トランジスタ・FET・トライアック・サイリスタ)、点いたままになる部品が 0.2 秒後も点いているか (`sim-core/tests_parts_power.rs` の `everything_that_latches_stays_latched`)。
+
 - **1 行 1 型番の表のシリーズ** (`films/`・`varistors/`・`ptcs/` など、当てはめの要らないもの) は `tools/table.py` (2026-12-30): レシピ `tools/table_recipes/*.json` に、行の形 (`row`)・別の表との突き合わせ (`join`)・計算 (`let`)・点検 (`check` は行ごと、`all` は表全体)・ファイルの 1 行 (`item`) を書く。`table.py lines FILE.pdf PAGE` で行を見て、`make` で書き、`check` で今のファイルと比べる (PDF が手元にあるときだけ)。点検は「メーカーが 2 か所に書いた数」を比べる: 型番と値、かけ算とその答え、2 つの表。1 つでも合わなければ何も書かない。R76・MKS2・MKP-X2・MKP-Y2・MOV-10D・MOV-14D・MF-R の 911 行が、手で写した今の表と同じになる。R76 は同じ品番 (R76MW4220…30) が 2 つの大きさで載っている (データシートの誤りらしい) のもこれで分かった。
 - 行がばらけて見えたら `ds text` を使う: 文字の高さが少しずれた欄も、2.5 pt 以内なら 1 行にまとめて左から並べる (2026-12-30 まで、高さの順のまま出していて、欄が行の終わりへ飛んだ)。
 - **新しい種類の部品** (`src/<名前>.rs` に `bundled_parts()` と、ドラムの行なら `families()`) は `sources.rs` の `SOURCES` に 1 行足すだけ。ライブラリ・部品一覧・全部の部品のテストが、そこから取る。足し忘れると `every_module_that_makes_parts_is_entered` が落ちる。

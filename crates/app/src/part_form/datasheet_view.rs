@@ -1289,7 +1289,7 @@ impl Opened {
             Ok((self.page, ask.area.filter(|_| g.page == self.page).unwrap_or(Rect { x0: 0.0, y0: 0.0, x1: w, y1: h })))
         } else {
             let figures = self.figures.get_or_insert_with(|| self.ds.figures());
-            datasheet::plot_read::figure(figures, &ask.fig).map(|f| (f.page, f.area)).ok_or_else(|| i18n::trf!("「Figure {}.」の見出しが見つかりません。図の番号を確かめてください (見出しが文字でない PDF では、ページを出して番号を空にします)", ask.fig))
+            datasheet::plot_read::figure(figures, &ask.fig).map(|f| (f.page, self.ds.whole_figure(f).area)).ok_or_else(|| i18n::trf!("「Figure {}.」の見出しが見つかりません。図の番号を確かめてください (見出しが文字でない PDF では、ページを出して番号を空にします)", ask.fig))
         };
         let answer = found.and_then(|(page, area)| {
             let (img, k) = self.snap_page(page).ok_or_else(|| i18n::tr("ページを描けませんでした").to_string())?;

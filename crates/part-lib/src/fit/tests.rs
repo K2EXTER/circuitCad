@@ -151,7 +151,8 @@ fn the_templates_give_the_bundled_op_amps_and_regulators_exactly() {
         let back = edit::edit_part(part, f).unwrap();
         assert!(same_but_the_last_digit(&back, part), "{}: writing the model back changes the file", f.part);
     }
-    assert_eq!(n, 175, "since 2026-12-31 the triacs BT137 to 139 and BTA16 (9) and the thyristors BT151 and BT169D; the LT1013, TLV2372 (2), OPA2340, MCP602 (2) and MCP6022 (2), the TL431 in TO-92, the LM338T, LM1084 (3), LM2931 and the DRV8871; the LMV358 and LMV321, the TLC272, LF353, LF356 and NE5534 (2 each), the LM2940T, LP2950CZ and MCP1702 (2 each) and the SN754410; the TL081, 082, 084, LM833 (2), OPA2134 (2), LM1875 and the XL1509 (4), the UA741 (2), the op amps in DIP (6) and the bucks TPS54331, TPS5430, TPS563201 and AP63200, 03, 05 (6); since 2026-12-30 the LM2576 (6), the LD1117V, the TLP3062, the other MOC30xxM (6), the other voltages of the MC79xx (6), the HT73xx-A (7), the XC6206 (2), the REF50xx (6) and the LM2596 (3), the NJM4559 and the NJM4580; the MC34063A, the ICL7660, the LM386, 9 op amps (ADA4522-1 since 2026-11-23, LM2904 and NJM4558 since 2026-12-06), 39 regulators (LM317L, XC6206P332MR, HT7333-A, the negative MC7905 and LM337; the 26 ADI ADP7142, ADP7118, ADP7102 and ADP7104 since 2026-12-15), the TL431, the REF5025, the LT3045, the bucks TPS62933 (P6), LM2596-ADJ and MP1584EN, the motor drivers DRV8833, L298N, TB6612FNG and L293D, the BT136-600E and the MOC3021M");
+    // (the files are found by themselves; a floor, so that none is passed over)
+    assert!(n >= 175, "{n}");
 }
 
 /// The transistors one data sheet gives with only their voltage different (TIP121, TIP122 … BD137) have no fit of their own: their

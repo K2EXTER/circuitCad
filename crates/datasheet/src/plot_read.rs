@@ -50,7 +50,98 @@ fn longest_run(img: &PageImage, at: i64, from: i64, to: i64, across: bool) -> (i
 /// of its frame, inside `area`) is passed over: the frame is the highest between two of the lines that has its sides.
 pub fn plot_frame(img: &PageImage, px_per_pt: f32, area: Rect) -> Option<Rect> {
     let size = |r: &Rect| (r.x1 - r.x0) * (r.y1 - r.y0);
-    area_frames(img, px_per_pt, area).into_iter().max_by(|a, b| size(a).total_cmp(&size(b)))
+    let all = area_frames(img, px_per_pt, area);
+    let best = all.iter().max_by(|a, b| size(a).total_cmp(&size(b))).copied()?;
+    // of two graphs side by side over one caption (TIP120's NPN and PNP) the left one, as the axes are taken (`axes::read`)
+    all.into_iter().filter(|f| (size(f) / size(&best) - 1.0).abs() < 0.03 && (f.y0 - best.y0).abs() < 4.0 && f.x1 < best.x0).min_by(|a, b| a.x0.total_cmp(&b.x0)).or(Some(best))
+}
+
+/// `area` made taller where it cuts through the plot in it: the lines down both sides of the frame found go on past the area's top or
+/// bottom without a break, to a line across at the same place. (A caption's area reaches 230 points: onsemi's MUR graphs are 370
+/// high, and the frame ended at a line of the grid, with the axis's values on the wrong lines.) None when the area holds the plot.
+pub fn uncut_area(img: &PageImage, px_per_pt: f32, area: Rect) -> Option<Rect> {
+    let k = px_per_pt;
+    let f = plot_frame(img, k, area)?;
+    let h = img.height as i64 - 1;
+    let (top, bottom, mid) = ((f.y0 * k) as i64, (f.y1 * k) as i64, ((f.y0 + f.y1) / 2.0 * k) as i64);
+    // the whole line down a side: the run through the frame's middle
+    let side = |x: f32| (-2..=2).flat_map(|d| runs(img, (x * k) as i64 + d, 0, h, false)).filter(|r| r.0 <= mid && r.1 >= mid).max_by_key(|r| r.1 - r.0);
+    let (l, r) = (side(f.x0)?, side(f.x1)?);
+    let (x0, x1) = ((f.x0 * k) as i64, (f.x1 * k) as i64);
+    let across = |y: i64| (-3..=3).any(|d| {
+        let r = longest_run(img, y + d, x0 - 4, x1 + 4, true);
+        (r.1 - r.0) as f32 >= 0.9 * (x1 - x0) as f32
+    });
+    let level = |a: i64, b: i64| (a - b).abs() as f32 <= 2.0 * k;
+    let mut out = area;
+    if (l.0 as f32) < area.y0 * k && (r.0 as f32) < area.y0 * k && top - l.0 > (4.0 * k) as i64 && level(l.0, r.0) && across(l.0) {
+        out.y0 = l.0 as f32 / k - 12.0;
+    }
+    if (l.1 as f32) > area.y1 * k && (r.1 as f32) > area.y1 * k && l.1 - bottom > (4.0 * k) as i64 && level(l.1, r.1) && across(l.1) {
+        out.y1 = l.1 as f32 / k + 26.0;
+    }
+    (out != area).then_some(out)
+}
+
+/// The ticks of a log axis from `lo` to `hi` (the frame's edges) at the lines a graph draws: 1 to 9 of each decade, with or without
+/// 1.5 and 15. When there are as many lines as such values, each is taken where it is drawn, however uneven (MBR20100CT: a decade of 72
+/// points and then a fifth of it less than it should be). None when the numbers differ, or a line is more than 0.15 of a decade from
+/// where an even axis has it.
+pub fn log_lines(lines: &[(f32, f32)], lo: f64, hi: f64, vertical: bool) -> Option<Vec<Tick>> {
+    if !(lo > 0.0 && hi > lo) {
+        return None;
+    }
+    let mut at: Vec<f32> = lines.iter().map(|l| l.0).collect();
+    at.sort_by(|a, b| a.total_cmp(b));
+    if !vertical {
+        at.reverse();
+    }
+    let (d0, d1) = (lo.log10().floor() as i32, hi.log10().ceil() as i32);
+    let digits: [&[f64]; 2] = [&[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0], &[1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]];
+    let (first, last) = (*at.first()?, *at.last()?);
+    digits.into_iter().find_map(|ds| {
+        let values: Vec<f64> = (d0..=d1).flat_map(|d| ds.iter().map(move |v| v * 10f64.powi(d))).filter(|v| *v >= lo * (1.0 - 1e-6) && *v <= hi * (1.0 + 1e-6)).collect();
+        let even = |v: f64| first + (last - first) * ((v / lo).log10() / (hi / lo).log10()) as f32;
+        let decade = (last - first).abs() / (hi / lo).log10() as f32;
+        (values.len() == at.len() && values.len() > 4 && values.iter().zip(&at).all(|(v, a)| (even(*v) - a).abs() <= 0.15 * decade)).then(|| {
+            // two lines closer than 2 points make no two ticks (`graph::Axis::problem`): the decades and the ends stay
+            let all: Vec<Tick> = values.iter().zip(&at).map(|(v, a)| Tick { at: *a, value: *v }).collect();
+            let first = |i: usize| i == 0 || i + 1 == all.len() || (values[i].log10() - values[i].log10().round()).abs() < 1e-9;
+            let mut kept: Vec<usize> = (0..all.len()).filter(|&i| first(i)).collect();
+            for i in 0..all.len() {
+                if !first(i) && kept.iter().all(|&k| (all[k].at - all[i].at).abs() >= 2.0) {
+                    kept.push(i);
+                }
+            }
+            kept.sort();
+            kept.into_iter().map(|i| all[i].clone()).collect()
+        })
+    })
+}
+
+/// The lines of a log axis with its values ([`log_lines`] between the values `ticks`, the labels on the grid, give the outer lines),
+/// when they are drawn 2 points or more off their logarithm, or the labels stand at the lines next to theirs (MUR860's 1, 10 and 100
+/// at the lines of 0.9, 9 and 90); None for an even axis with its labels in place, or lines that cannot be told.
+pub fn uneven_lines(ticks: &[Tick], lines: &[(f32, f32)], vertical: bool) -> Option<Vec<Tick>> {
+    let axis = crate::graph::Axis { log: true, ticks: ticks.to_vec() };
+    let ends = [lines.iter().map(|l| l.0).fold(f32::MAX, f32::min), lines.iter().map(|l| l.0).fold(f32::MIN, f32::max)];
+    // the outer lines' values: the nearest 1, 1.5, 2 … 9 times a power of ten
+    let round = |at: f32| {
+        let v = axis.value(at)?;
+        let d = 10f64.powf(v.log10().floor());
+        [1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0].into_iter().map(|m| m * d).min_by(|a, b| (a / v).ln().abs().total_cmp(&(b / v).ln().abs())).filter(|r| (r / v).log10().abs() < 0.1)
+    };
+    let (a, b) = (round(ends[0])?, round(ends[1])?);
+    let t = log_lines(lines, a.min(b), a.max(b), vertical)?;
+    let beside = ticks.iter().any(|k| t.iter().any(|d| (d.value / k.value - 1.0).abs() < 1e-6 && (d.at - k.at).abs() >= 1.0));
+    (unevenness(&t) >= 2.0 || beside).then_some(t)
+}
+
+/// How far (points) the farthest of `ticks` is drawn from where an even axis between the outer two has it.
+pub fn unevenness(ticks: &[Tick]) -> f32 {
+    let (Some(a), Some(b)) = (ticks.first(), ticks.last()) else { return 0.0 };
+    let f = |v: f64| ((v / a.value).log10() / (b.value / a.value).log10()) as f32;
+    ticks.iter().map(|t| (a.at + (b.at - a.at) * f(t.value) - t.at).abs()).fold(0.0, f32::max)
 }
 
 /// Every frame of a page (page points) as wide as an eighth of it or more, from top to bottom and left to right: plots, tables and
@@ -257,6 +348,9 @@ pub fn grid_ticks(lines: &[(f32, f32)], spec: &str, log: bool, vertical: bool) -
                 return Ok(vec![Tick { at: at[0].0, value: lo }, Tick { at: at[m - 1].0, value: hi }]);
             }
             let k = (hi / lo).log10();
+            if let Some(t) = log_lines(&at, lo, hi, vertical).filter(|t| unevenness(t) >= 2.0 || (k - k.round()).abs() > 1e-6) {
+                return Ok(t);
+            }
             if lo <= 0.0 || k < 1.0 - 1e-9 || (k - k.round()).abs() > 1e-6 {
                 return Err(format!("{spec}: 対数の範囲は桁から桁へ (10..1M のように 10 倍の何乗か離れた 2 つ) で書きます"));
             }
@@ -530,6 +624,39 @@ fn legend_crossings_keep(img: &PageImage, px_per_pt: f32, x: f32, y: f32, entrie
 
 #[cfg(test)]
 mod tests {
+
+    /// MBR20100CT's forward graph: 0.4 to 50 A, its top part shorter than a logarithm has it.
+    #[test]
+    fn an_unevenly_drawn_log_axis_takes_each_value_at_its_line() {
+        let ys = [60.0, 66.0, 73.0, 82.1, 91.6, 103.4, 106.1, 109.8, 114.1, 119.4, 124.9, 132.5, 141.2, 154.0, 163.4, 175.5, 178.4, 182.1, 186.8, 192.2, 197.8, 204.1];
+        let lines: Vec<(f32, f32)> = ys.iter().map(|y| (*y, 0.5)).collect();
+        let t = grid_ticks(&lines, "0.4..50", true, false).unwrap();
+        assert!(unevenness(&t) > 4.0);
+        let axis = crate::graph::Axis { log: true, ticks: t };
+        assert!((axis.value(103.4).unwrap() / 10.0 - 1.0).abs() < 1e-3 && (axis.value(175.5).unwrap() - 1.0).abs() < 1e-3);
+        // a line missing: no guess
+        assert!(log_lines(&lines[1..], 0.4, 50.0, false).is_none());
+    }
+
+    /// A plot 370 points high in an area that reaches 230 above its caption: the area grows to the whole frame.
+    #[test]
+    fn an_area_that_cuts_a_tall_plot_grows_to_it() {
+        let (w, h) = (300usize, 520usize);
+        let mut img = PageImage { width: w, height: h, rgba: vec![255; w * h * 4] };
+        let mut dot = |x: usize, y: usize| img.rgba[(y * w + x) * 4..(y * w + x) * 4 + 3].fill(0);
+        for i in 0..=10 {
+            (60..=260).for_each(|x| dot(x, 80 + 37 * i));
+        }
+        for x in [60, 110, 160, 210, 260] {
+            (80..=450).for_each(|y| dot(x, y));
+        }
+        let area = Rect { x0: 20.0, y0: 235.0, x1: 290.0, y1: 470.0 };
+        assert!(plot_frame(&img, 1.0, area).unwrap().y0 > 235.0, "cut at a line of the grid");
+        let whole = uncut_area(&img, 1.0, area).unwrap();
+        let f = plot_frame(&img, 1.0, whole).unwrap();
+        assert!((f.y0 - 80.0).abs() < 2.0 && (f.y1 - 450.0).abs() < 2.0, "{f:?}");
+        assert!(uncut_area(&img, 1.0, whole).is_none());
+    }
 
     #[test]
     fn a_figure_number_is_read_with_or_without_a_space() {

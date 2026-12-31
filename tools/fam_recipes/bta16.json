@@ -1,0 +1,229 @@
+{
+  "fits": "BTA16.family.fit.json",
+  "package": "TO-220",
+  "title": "ST BTA16 (絶縁形の TO-220)",
+  "each": [
+    {
+      "s": "600B",
+      "v": 600,
+      "igt": 50,
+      "q4": 100,
+      "ih": 50,
+      "il": 60
+    },
+    {
+      "s": "800B",
+      "v": 800,
+      "igt": 50,
+      "q4": 100,
+      "ih": 50,
+      "il": 60
+    },
+    {
+      "s": "600C",
+      "v": 600,
+      "igt": 25,
+      "q4": 50,
+      "ih": 25,
+      "il": 40
+    },
+    {
+      "s": "600SW",
+      "v": 600,
+      "igt": 10,
+      "q4": 0,
+      "ih": 15,
+      "il": 25
+    },
+    {
+      "s": "800SW",
+      "v": 800,
+      "igt": 10,
+      "q4": 0,
+      "ih": 15,
+      "il": 25
+    },
+    {
+      "s": "600CW",
+      "v": 600,
+      "igt": 35,
+      "q4": 0,
+      "ih": 35,
+      "il": 50
+    },
+    {
+      "s": "800CW",
+      "v": 800,
+      "igt": 35,
+      "q4": 0,
+      "ih": 35,
+      "il": 50
+    },
+    {
+      "s": "600BW",
+      "v": 600,
+      "igt": 50,
+      "q4": 0,
+      "ih": 50,
+      "il": 70
+    },
+    {
+      "s": "800BW",
+      "v": 800,
+      "igt": 50,
+      "q4": 0,
+      "ih": 50,
+      "il": 70
+    }
+  ],
+  "let": {
+    "kind": "'4 つの象限すべてで点く標準品 (T2− で G+ の象限だけ ' + str(int(q4)) + 'mA)' if q4 else 'スナバの部品なしで使えるスナバレス品 (T2− で G+ の象限では点かないので、マイナスの電流か、MT2 から抵抗で引いて点ける)'",
+    "last": "'、T2−G+ だけ ' + str(int(q4)) + 'mA' if q4 else ''"
+  },
+  "base": {
+    "fit": {
+      "kind": "triac",
+      "read": "2026-12-31",
+      "source": "STMicroelectronics BTA16 データシート (DS2114 Rev 11, 2018-05) の表 2〜4 と図 6",
+      "url": "https://www.st.com/resource/en/datasheet/bta16.pdf",
+      "cite": "ST BTA16 データシート (DS2114 Rev 11)",
+      "basis": "表の max (代表値は載っていない) ",
+      "description": "トライアック ${VD}V・16A (絶縁形の TO-220AB、ピン1=A1 (MT1) 2=A2 (MT2) 3=G)。放熱板が中で絶縁されている (2500V) ので、放熱器に交流がかかりません。大きいヒーター・モーター・調光に。${TYPE}。ゲートには ${IGT}mA より多く流します。データシートに代表値が無いので、表の max (いちばん鈍い品) から作った動作モデル",
+      "from_figures": "オンの電圧の 5 A の点は図 6 の 25 °C (最大) の曲線",
+      "pins": [
+        "mt1",
+        "mt2",
+        "g"
+      ],
+      "mt1": "mt1",
+      "mt2": "mt2",
+      "on_state": [
+        [
+          5.0,
+          1.258
+        ],
+        [
+          22.5,
+          1.55
+        ]
+      ],
+      "remarks": [
+        "table 2: VT max 1.55 V at 22.5 A (380 us), IDRM max 5 uA at 25 C; the curve of figure 6 reads 1.565 V there",
+        "IL: quadrant I (the table's II is higher)",
+        "the C types' IGT: table 3 says 25 mA, the product selector 35 mA; the table is used"
+      ]
+    },
+    "part": {
+      "category": "トライアック",
+      "prefix": "Q",
+      "glyph": "triac",
+      "footprint_name": "TO-220-3",
+      "pins": [
+        {
+          "number": "2",
+          "name": "MT2",
+          "side": "top",
+          "kind": "passive"
+        },
+        {
+          "number": "3",
+          "name": "G",
+          "side": "left",
+          "kind": "input"
+        },
+        {
+          "number": "1",
+          "name": "MT1",
+          "side": "bottom",
+          "kind": "passive"
+        }
+      ],
+      "package": {
+        "type": "single_row",
+        "pins": 3,
+        "pitch": 2.54,
+        "pad_d": 2.0,
+        "drill": 1.1
+      },
+      "sim": {
+        "pins": [
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      "ratings": {
+        "i_max": 16,
+        "t_max": 125.0,
+        "theta_jc": 2.1,
+        "theta_ja": 60.0
+      }
+    }
+  },
+  "variant": {
+    "vars": {
+      "VD": "{v}",
+      "TYPE": "{kind}",
+      "IGT": "{igt}"
+    },
+    "fit": {
+      "name": "BTA16-{s}",
+      "vdrm": "=v",
+      "idrm": [
+        "=v",
+        5e-06
+      ],
+      "ih": "=ih / 1000",
+      "il": "=il / 1000",
+      "gate": {
+        "pin": "g",
+        "igt": [
+          "=igt / 1000",
+          "=igt / 1000",
+          "=igt / 1000",
+          "=q4 / 1000"
+        ],
+        "vgt": 1.3
+      }
+    },
+    "part": {
+      "ratings": {
+        "v_max": "=v",
+        "rows": [
+          {
+            "name": "繰り返しピークのオフ電圧 VDRM",
+            "value": "{v}V"
+          },
+          {
+            "name": "実効のオン電流 IT(RMS)",
+            "value": "16A",
+            "condition": "全波、ケース 86 °C 以下"
+          },
+          {
+            "name": "ゲートトリガ電流 IGT",
+            "value": "{igt}mA (最大){last}",
+            "condition": "T2+G+・T2+G−・T2−G−"
+          },
+          {
+            "name": "保持電流 IH",
+            "value": "{ih}mA (最大)"
+          },
+          {
+            "name": "オン電圧 VT",
+            "value": "1.55V (最大)",
+            "condition": "IT = 22.5A"
+          },
+          {
+            "name": "熱抵抗 Rth(j-c)",
+            "value": "2.1℃/W (最大)"
+          },
+          {
+            "name": "絶縁",
+            "value": "2500V",
+            "condition": "端子と放熱板の間、実効値"
+          }
+        ]
+      }
+    }
+  }
+}

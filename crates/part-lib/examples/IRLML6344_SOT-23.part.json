@@ -3,6 +3,7 @@
   "category": "MOSFET",
   "description": "N チャネル MOSFET 30V 5A (SOT-23, ピン1=G 2=S 3=D)。ロジックレベル駆動 (2.5V でオン)。データシート (Infineon) の代表特性から作った等価モデル (レベル1 + 直列抵抗、ボディダイオードつき)",
   "prefix": "Q",
+  "glyph": "nmos",
   "footprint_name": "SOT-23_MOS",
   "pins": [
     {

@@ -3,6 +3,7 @@
   "category": "MOSFET",
   "description": "P チャネル MOSFET −12V −4.3A (SOT-23, ピン1=G 2=S 3=D)。ロジックレベル駆動 (−1.8V でオン)。データシート (Infineon) の代表特性から作った等価モデル (レベル1 + 直列抵抗、ボディダイオードつき)",
   "prefix": "Q",
+  "glyph": "pmos",
   "footprint_name": "SOT-23_MOS",
   "pins": [
     {

@@ -3,6 +3,7 @@
   "category": "MOSFET",
   "description": "N チャネル パワーMOSFET 30V 62A (TO-220, ピン1=G 2=D 3=S)。ロジックレベル駆動 (4.5V でオン)。データシート (IR) の代表特性から作った等価モデル (レベル1 + 直列抵抗、ボディダイオードつき)",
   "prefix": "Q",
+  "glyph": "nmos",
   "footprint_name": "TO-220-3",
   "pins": [
     {

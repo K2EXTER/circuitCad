@@ -35,6 +35,45 @@ pub struct ReadAxes {
     pub y: ReadAxis,
 }
 
+impl ReadAxes {
+    /// The labels stand along the plot's `frame`, not along the graph beside it or below it.
+    pub fn around(&self, frame: Rect) -> bool {
+        const OFF: f32 = 8.0;
+        self.x.ticks.iter().all(|t| t.0 > frame.x0 - OFF && t.0 < frame.x1 + OFF) && self.y.ticks.iter().all(|t| t.0 > frame.y0 - OFF && t.0 < frame.y1 + OFF)
+    }
+}
+
+impl ReadAxes {
+    /// The labels along one of the axes are all past an end of the plot's `frame`: another graph's.
+    pub fn beside(&self, frame: Rect) -> bool {
+        let off = |t: &[(f32, String)], a: f32, b: f32| t.iter().all(|t| t.0 < a) || t.iter().all(|t| t.0 > b);
+        off(&self.x.ticks, frame.x0, frame.x1) || off(&self.y.ticks, frame.y0, frame.y1)
+    }
+}
+
+impl ReadAxis {
+    /// The labels of a vertical axis that a wide gap parts from the rest (40, 30 and 20 far above a decade of close ones: taken for
+    /// another graph's): those in the same column beside the plot's `frame`, when all together the values go one way.
+    pub fn add_split_labels(&mut self, words: &[Word], frame: Rect) {
+        let beside = Rect { x0: frame.x0 - 45.0, y0: frame.y0 - 6.0, x1: frame.x0 + 1.0, y1: frame.y1 + 6.0 };
+        let all: Vec<Label> = labels(words, beside).into_iter().filter(|l| l.x1 <= beside.x1).collect();
+        let is = |l: &Label, t: &(f32, String)| (l.y - t.0).abs() < 0.6 && l.text == t.1;
+        let known: Vec<&Label> = all.iter().filter(|l| self.ticks.iter().any(|t| is(l, t))).collect();
+        if known.len() < 2 || known.len() < self.ticks.len() {
+            return;
+        }
+        let mut more: Vec<&Label> = all.iter().filter(|l| known.iter().any(|k| (k.x1 - l.x1).abs() < 2.0 || (k.cx() - l.cx()).abs() < 2.0)).collect();
+        if more.len() == known.len() {
+            return;
+        }
+        more.sort_by(|a, b| a.y.total_cmp(&b.y));
+        let one_way = more.windows(2).all(|w| w[1].value < w[0].value) || more.windows(2).all(|w| w[1].value > w[0].value);
+        if one_way && (!self.log || more.iter().all(|l| l.value > 0.0)) {
+            self.ticks = more.iter().map(|l| (l.y, l.text.clone())).collect();
+        }
+    }
+}
+
 /// The tick labels inside `area`: numbers (with an SI letter), and "10" with a raised exponent ("10" "2" read as 100,
 /// the way Vishay writes a log axis).
 fn labels(words: &[Word], area: Rect) -> Vec<Label> {

@@ -54,6 +54,12 @@ impl crate::session::Session {
             .collect();
         let worst = f.rows.iter().filter(|r| !r.compare_only).map(|r| r.error_pct().abs()).fold(0.0, f64::max);
         let mut out = json!({"part": f.part, "model": f.text, "worst_error_pct": (worst * 10.0).round() / 10.0, "rows": rows, "notes": f.notes, "limits": f.limits});
+        // readings that cannot be right (a graph read on the wrong lines), by physics and by the data sheet's table when the part has one
+        let table = part_lib::tables::all().into_iter().find(|t| t.0 == spec.common().name).map(|t| t.1).unwrap_or_default();
+        let doubts = fit::doubts::doubts(spec, &table);
+        if !doubts.is_empty() {
+            out["doubts"] = json!(doubts);
+        }
         if let Some(dir) = write {
             let path = fit::write_part(dir, &f)?;
             if *dir == self.lib_dir

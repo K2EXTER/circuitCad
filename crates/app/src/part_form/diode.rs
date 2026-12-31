@@ -336,6 +336,11 @@ impl PartForm {
             Some(Ok(f)) => {
                 ui.monospace(&f.text);
                 super::mosfet::fit_table(ui, "dio_rows", f);
+                // a graph read on the wrong lines gives a smooth curve too: the slope tells
+                let points: Vec<[f64; 2]> = f.rows.iter().filter(|r| r.item == "VF").filter_map(|r| Some([part_lib::fit::doubts::amps_of(&r.at)?, r.datasheet])).collect();
+                if let Some(d) = part_lib::fit::doubts::forward_doubt(&points) {
+                    ui.colored_label(crate::theme::warn(), format!("⚠ {}", i18n::tr_dyn(&d)));
+                }
             }
             Some(Err(e)) => {
                 ui.colored_label(crate::theme::error(), i18n::tr_dyn(e));

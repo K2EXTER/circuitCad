@@ -3,6 +3,7 @@
   "category": "トランジスタ",
   "description": "NPN 汎用トランジスタ 50V 150mA、K ランク (hFE 300〜600) (TO-92, ピン1=E 2=C 3=B)。秋月の定番 (2SC945L-K-T92)。2SA733 とコンプリメンタリ。ピン配置は 2SC1815 と同じで、2N3904・BC547 とは違う。データシート (UTC) の表と代表特性から作った等価モデル",
   "prefix": "Q",
+  "glyph": "npn",
   "footprint_name": "TO-92_inline",
   "pins": [
     {

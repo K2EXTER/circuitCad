@@ -54,11 +54,11 @@
     }
   },
   "ratings": {
-    "v_max": 600,
     "i_max": 16,
     "t_max": 125.0,
     "theta_jc": 2.1,
     "theta_ja": 60.0,
+    "v_max": 600.0,
     "rows": [
       {
         "name": "繰り返しピークのオフ電圧 VDRM",

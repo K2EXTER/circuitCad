@@ -66,14 +66,14 @@ fn the_figure(ds: &Datasheet, args: &[String]) -> Result<Option<(datasheet::figu
     let Some(n) = arg(args, "fig") else { return Ok(None) };
     let figs = ds.figures();
     if let Some(f) = datasheet::plot_read::figure(&figs, n) {
-        return Ok(Some((f.clone(), None)));
+        return Ok(Some((ds.whole_figure(f), None)));
     }
     let words: Vec<String> = n.to_lowercase().split_whitespace().map(str::to_string).collect();
     let is = |t: &str| {
         let t = t.to_lowercase();
         !words.is_empty() && words.iter().all(|w| t.contains(w.as_str()))
     };
-    let mut hits: Vec<(datasheet::figures::Figure, Option<Rect>)> = figs.iter().filter(|f| is(&f.caption)).map(|f| (f.clone(), None)).collect();
+    let mut hits: Vec<(datasheet::figures::Figure, Option<Rect>)> = figs.iter().filter(|f| is(&f.caption)).map(|f| (ds.whole_figure(f), None)).collect();
     if hits.is_empty() && n.chars().any(char::is_alphabetic) {
         let pages = page.map_or(0..ds.page_count(), |p| p - 1..p);
         hits = pages.flat_map(|p| ds.page_plots(p)).filter(|(f, _)| is(&f.caption)).map(|(f, r)| (f, Some(r))).collect();
@@ -894,6 +894,14 @@ fn main() -> Result<(), String> {
             let edges = |key: &str, a: f32, b: f32| -> Option<datasheet::axes::ReadAxis> {
                 let (lo, hi) = arg(&args, key)?.split_once("..")?;
                 let (lo, hi) = (lo.parse::<f64>().ok()?, hi.parse::<f64>().ok()?);
+                let log = args.iter().any(|a| *a == format!("{key}log"));
+                if log && let Some(t) = datasheet::plot_read::log_lines(&frame_lines(&img, k, frame, key == "x"), lo, hi, key == "x") {
+                    let off = datasheet::plot_read::unevenness(&t);
+                    if off > 2.0 {
+                        println!("# the {key} axis is drawn unevenly (a line {off:.1} pt from its logarithm): every value is taken at its own line");
+                    }
+                    return Some(datasheet::axes::ReadAxis { ticks: t.iter().map(|t| (t.at, format!("{}", (t.value * 1e9).round() / 1e9))).collect(), log, prefix: 1.0 });
+                }
                 Some(datasheet::axes::ReadAxis { ticks: vec![(a, format!("{lo}")), (b, format!("{hi}"))], log: args.iter().any(|a| *a == format!("{key}log")), prefix: 1.0 })
             };
             let (axes, moved) = match (edges("x", frame.x0, frame.x1), edges("y", frame.y1, frame.y0)) {

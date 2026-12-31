@@ -174,12 +174,36 @@ pub fn read(text: &str) -> Result<(Option<Head>, Vec<Variant>), String> {
     Ok((head, variants))
 }
 
+/// The file's name and each of its variants, of every file.
+#[cfg(test)]
+pub(crate) fn every_variant() -> Vec<(&'static str, Variant)> {
+    FILES.iter().flat_map(|(f, t, _)| read(t).unwrap_or_else(|e| panic!("{f}: {e}")).1.into_iter().map(move |v| (*f, v))).collect()
+}
+
+/// A diode whose forward curve is flatter than a junction's is fitted with a saturation current that leaks past the table's reverse
+/// current: then it is held at 0.8 of the table's, and N and RS follow (`is_max`, as a readings file may say itself).
+fn hold_leak(spec: &mut fit::Spec, table: &[Check]) -> Result<(), String> {
+    let fit::Spec::Diode(d) = spec else { return Ok(()) };
+    let max = table.iter().filter_map(|c| match c.limit { crate::tables::Limit::Ir { max, .. } => Some(c.allow.unwrap_or(max)), _ => None }).fold(f64::MAX, f64::min);
+    if d.is_max.is_some() || d.zener.is_some() || max == f64::MAX {
+        return Ok(());
+    }
+    // (a bridge's pins also see the leak of the two diodes in series on the other way round)
+    let share = if d.bridge { 0.75 } else { 1.0 };
+    let f = fit::fit(&fit::Spec::Diode(d.clone()))?;
+    if f.saturation_current().is_some_and(|is| is > share * max) {
+        d.is_max = Some(0.8 * share * max);
+    }
+    Ok(())
+}
+
 /// The model fitted to a variant's readings, its card put into the two-diode package when it is one.
 pub fn fitted(v: &Variant) -> Result<fit::Fitted, String> {
     let name = v.fit["name"].as_str().unwrap_or("?").to_string();
     let mut spec = v.fit.clone();
     spec["part"] = json!(name);
-    let spec: fit::Spec = serde_json::from_value(spec).map_err(|e| format!("{name}: {e}"))?;
+    let mut spec: fit::Spec = serde_json::from_value(spec).map_err(|e| format!("{name}: {e}"))?;
+    hold_leak(&mut spec, &v.table)?;
     let mut f = fit::fit(&spec).map_err(|e| format!("{name}: {e}"))?;
     for l in &mut f.limits {
         // the comparison of these parts is in one table of its own
@@ -326,6 +350,13 @@ mod tests {
                 md += &format!("| {} | {} |\n", p.name, worst(f));
                 for n in &f.notes {
                     println!("{}: {n}", p.name);
+                }
+            }
+            for v in &variants {
+                let mut s = v.fit.clone();
+                s["part"] = s["name"].clone();
+                for d in fit::doubts::doubts(&serde_json::from_value(s).unwrap(), &v.table) {
+                    println!("★ {}: {d}", v.fit["name"].as_str().unwrap());
                 }
             }
         }

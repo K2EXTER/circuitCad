@@ -135,6 +135,7 @@ impl crate::Datasheet {
     /// places, no values). Err when no frame is found.
     /// `picture`: the curves read off the picture even where the page draws them as lines (to measure that reading).
     pub fn read_figure_plot(&self, f: &crate::figures::Figure, colour: Colour, noaxes: bool, picture: bool) -> Result<(PageImage, f32, PlotCurves), String> {
+        let f = &self.whole_figure(f);
         let img = self.render(f.page, 4.0)?;
         let k = img.width as f32 / self.page_size(f.page).map_or(1.0, |s| s.0);
         let frame = crate::plot_read::plot_frame(&img, k, f.area).ok_or("グラフの枠が見つかりません (図の枠線が無いか、ほかの線と重なっています)")?;

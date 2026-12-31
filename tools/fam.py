@@ -15,6 +15,10 @@ A recipe (`tools/fam_recipes/`; mm3z.json is the worked example) is the file to 
      "family": {...}, "base": {...},                              copied as they are
      "variant": {"key": "=nom", "label": "{nom} V", ...}}         one for each row: "=..." a value worked out, "{name}" a value in a text
 
+A recipe with "fits" instead of "out" (bta16.json is the worked example) makes parts with a file of their own: `fits/<fits>` (a family file,
+or the readings of the one part) and an `examples/<part>.part.json` each, whose model `ccad fit` then writes; a variant's "table" goes into
+part_tables.json. "package" is what stands after the name in the files' names. Nothing else is to be edited: the library lists the folder.
+
 Words of a row that are numbers are numbers (a typographic minus too); in a text they come as short as they go (5.0 is "5"), and
 {name!r} is the word as printed. Then: `cargo test -p part-lib write_fitted_families -- --ignored` fits what changed and writes
 the tables of the docs.
@@ -92,7 +96,7 @@ def fill(t, words):
         return [fill(v, words) for v in t]
     if isinstance(t, str) and t.startswith("="):
         names = {k: w.value if isinstance(w, Word) else w for k, w in words.items()}
-        return short(eval(t[1:], {"__builtins__": {}}, {**names, "round": round, "min": min, "max": max, "sqrt": math.sqrt, "log": math.log}))
+        return short(eval(t[1:], {"__builtins__": {}}, {**names, "round": round, "int": int, "str": str, "min": min, "max": max, "sqrt": math.sqrt, "log": math.log}))
     if isinstance(t, str):
         # ${V} is the file's own, filled when it is read
         keep = t.replace("${", "\0")
@@ -140,6 +144,8 @@ def make(recipe_path, pdf=None):
             sys.exit(f"{name}: two rows of the table give it")
         names.add(name)
         variants.append(v)
+    if "fits" in r:
+        return singles(r, variants)
     out = {k: r[k] for k in ("family", "base") if k in r}
     if "table" not in out.get("base", {}) and any("table" not in v for v in variants):
         print("note: no `table` (the data sheet's limits): the parts will not be measured against it, and a test asks for it")
@@ -152,6 +158,54 @@ def make(recipe_path, pdf=None):
         parts.write_text("[]\n", encoding="utf-8", newline="\n")
         print(f'new: add ("{r["out"]}", ...) to FILES in crates/part-lib/src/fitfam.rs')
     print(f"{f.relative_to(ROOT)}: {len(variants)} parts, {'as before' if was == text else 'changed'}: {variants[0]['fit']['name']} .. {variants[-1]['fit']['name']}")
+
+
+def merged(a, b):
+    """`b` laid over `a`, objects field by field (as `fit::family_specs` does)."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return {**a, **{k: merged(a[k], v) if k in a else v for k, v in b.items()}}
+    return b
+
+
+def write_json(path, o):
+    text = json.dumps(o, ensure_ascii=False, indent=2) + "\n"
+    was = path.read_text(encoding="utf-8") if path.exists() else None
+    path.write_text(text, encoding="utf-8", newline="\n")
+    return was == text
+
+
+def singles(r, variants):
+    """The parts with files of their own: their readings, their part files and their tables."""
+    import subprocess
+    base, lib = r.get("base", {}), ROOT / "crates/part-lib"
+    named = [(v, v["fit"]["name"], v["fit"]["name"].replace("/", "-") + "_" + r["package"]) for v in variants]
+    head = {**({"family": r["title"]} if "title" in r else {})}
+    if len(named) == 1:
+        v, name, part = named[0]
+        spec = {"part": part, **merged(base["fit"], v["fit"])}
+    else:
+        spec = {**head, "base": base["fit"], "variants": [{"part": p, "name": n, **({"vars": v["vars"]} if "vars" in v else {}), **{k: x for k, x in v["fit"].items() if k != "name"}} for v, n, p in named]}
+    write_json(lib / "fits" / r["fits"], spec)
+    tables = json.loads((lib / "part_tables.json").read_text(encoding="utf-8"))
+    for v, name, part in named:
+        p = merged(base.get("part", {}), v.get("part", {}))
+        pins = p["sim"]["pins"]
+        p["sim"] = {"kind": "subckt", "name": name, "text": f".subckt {name} {' '.join('p' + n for n in pins)}\n.ends {name}", **p["sim"]}
+        write_json(lib / "examples" / f"{part}.part.json", {"name": name, "category": p.pop("category"), "description": "", **p, "datasheet": merged(base["fit"], v["fit"]).get("url", "")})
+        if "table" in v and tables.get(name) != {"table": v["table"]}:
+            tables[name] = {"table": v["table"]}
+            text = "{\n" + ",\n".join(f'  {json.dumps(k, ensure_ascii=False)}: {{\n    "table": {json.dumps(t["table"], ensure_ascii=False)}\n  }}' for k, t in tables.items()) + "\n}\n"
+            (lib / "part_tables.json").write_text(text, encoding="utf-8", newline="\n")
+    # the models, by the program's own fit
+    cmd = f'fit crates/part-lib/fits/{r["fits"]} dir=crates/part-lib/examples write'
+    done = subprocess.run(["cargo", "run", "-q", "-p", "cli", "--", "-c", cmd], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+    answer = json.loads(done.stdout.strip().split("\n")[-1]) if done.stdout.strip() else {"ok": False, "error": done.stderr[-600:]}
+    if not answer.get("ok"):
+        sys.exit(f"ccad fit: {answer.get('error')}")
+    for a in answer.get("parts", [answer]):
+        for d in a.get("doubts", []):
+            print(f"★ {a['part']}: {d}")
+    print(f"fits/{r['fits']}: {len(named)} parts in examples/: {named[0][2]} .. {named[-1][2]}")
 
 
 def rows(pdf, n, start=None):

@@ -3,6 +3,7 @@
   "category": "トランジスタ",
   "description": "NPN 汎用トランジスタ (SOT-23, ピン1=B 2=E 3=C)。2N3904 の面実装版。データシート (onsemi) の表と代表特性から作った等価モデル",
   "prefix": "Q",
+  "glyph": "npn",
   "footprint_name": "SOT-23",
   "pins": [
     {

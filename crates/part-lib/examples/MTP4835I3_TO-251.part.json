@@ -3,6 +3,7 @@
   "category": "MOSFET",
   "description": "P チャネル パワーMOSFET -30V -40A (TO-251、ピン1=G 2=D 3=S)。オン抵抗が 17 mΩ と小さく、4.5 V で駆動できる。5 V・12 V のハイサイドスイッチや電源の逆接続の保護に。秋月で買える足つきの品。データシート (CYStech) の代表特性から作った等価モデル (レベル1 + 直列抵抗、ボディダイオードつき)",
   "prefix": "Q",
+  "glyph": "pmos",
   "footprint_name": "TO-251-3",
   "pins": [
     {

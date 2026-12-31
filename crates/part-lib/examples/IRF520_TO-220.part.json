@@ -3,6 +3,7 @@
   "category": "MOSFET",
   "description": "N チャネル パワーMOSFET 100V 9.2A (TO-220, ピン1=G 2=D 3=S)。Arduino 公式のスターターキットの MOSFET。10V 駆動 (5V ではオン抵抗が大きい)。データシート (Vishay) の代表特性から作った等価モデル (レベル1 + 直列抵抗、ボディダイオードつき)",
   "prefix": "Q",
+  "glyph": "nmos",
   "footprint_name": "TO-220-3",
   "pins": [
     {

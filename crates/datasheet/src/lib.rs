@@ -594,11 +594,51 @@ impl Datasheet {
         plots.into_iter().zip(inner).filter(|(_, i)| *i).map(|(p, _)| p).collect()
     }
 
+    /// The figure with its whole plot in its area, when the plot is taller than a caption's area reaches (`plot_read::uncut_area`).
+    pub fn whole_figure(&self, f: &figures::Figure) -> figures::Figure {
+        self.figure_frame(f).0
+    }
+
+    /// [`whole_figure`](Self::whole_figure) with its plot's frame, when one is found.
+    fn figure_frame(&self, f: &figures::Figure) -> (figures::Figure, Option<Rect>) {
+        let mut whole = f.clone();
+        let (Ok(img), Some((pw, _))) = (self.render(f.page, 4.0), self.page_size(f.page)) else { return (whole, None) };
+        let k = img.width as f32 / pw;
+        if let Some(area) = plot_read::uncut_area(&img, k, f.area) {
+            whole.area = area;
+        }
+        let frame = plot_read::plot_frame(&img, k, whole.area);
+        (whole, frame)
+    }
+
     /// The axes of a figure's graph read from its tick labels (`axes::read`).
     /// When the tick labels are drawn as lines rather than letters, they are read off the drawn graph by the OCR
     /// (`ocr`, Windows only), and the axis titles turned up the page off the picture turned a quarter.
     pub fn figure_axes(&self, f: &figures::Figure) -> Option<axes::ReadAxes> {
-        axes::read(self.words(f.page), f.area, f.rect).or_else(|| self.figure_axes_by_ocr(f))
+        let (f, frame) = self.figure_frame(f);
+        let words = self.words(f.page);
+        let read = axes::read(words, f.area, f.rect);
+        // the numbers of the graph beside it (its labels nearer the caption's middle): those around this plot's own frame instead
+        if let (Some(r), Some(a)) = (frame, &read)
+            && !a.around(r)
+        {
+            let own = figures::Figure::of_frame(f.page, r, words);
+            let near: Vec<Word> = words.iter().filter(|w| w.rect.x0 > r.x0 - 75.0 && w.rect.x1 < r.x1 + 16.0 && w.rect.y0 > r.y0 - 12.0 && w.rect.y1 < r.y1 + 50.0).cloned().collect();
+            match axes::read(&near, own.area, own.rect).filter(|b| b.around(r)) {
+                Some(b) => return Some(b),
+                // none rather than the axes of a graph that lies beside this one altogether, each with a frame of its own (not a legend's
+                // box or a part of a grid taken for the frame)
+                None if a.beside(r) => {
+                    let plots = self.page_plots(f.page);
+                    let same = |o: &Rect| (o.x0 - r.x0).abs() < 4.0 && (o.x1 - r.x1).abs() < 4.0 && (o.y0 - r.y0).abs() < 4.0 && (o.y1 - r.y1).abs() < 4.0;
+                    if plots.iter().any(|(_, o)| a.around(*o)) && plots.iter().any(|(_, o)| same(o)) {
+                        return None;
+                    }
+                }
+                None => {}
+            }
+        }
+        read.or_else(|| self.figure_axes_by_ocr(&f))
     }
 
     /// A figure's axes as read off its tick labels, each tick moved onto its line of the grid (`plot_read::snap_ticks`), and how far
@@ -608,12 +648,27 @@ impl Datasheet {
         let Some((pw, _)) = self.page_size(f.page) else { return (a, 0.0) };
         let Ok(img) = self.render(f.page, 4.0) else { return (a, 0.0) };
         let k = img.width as f32 / pw;
-        let Some(frame) = plot_read::plot_frame(&img, k, f.area) else { return (a, 0.0) };
+        let area = plot_read::uncut_area(&img, k, f.area).unwrap_or(f.area);
+        let Some(frame) = plot_read::plot_frame(&img, k, area) else { return (a, 0.0) };
         let mut moved = 0.0f32;
         for (axis, across) in [(&mut a.x, true), (&mut a.y, false)] {
+            if !across {
+                axis.add_split_labels(self.words(f.page), frame);
+            }
             let labels: Vec<(f64, f32)> = axis.ticks.iter().filter_map(|(at, t)| graph::tick_value(t).map(|v| (v, *at))).collect();
             let lines = plot_read::frame_lines(&img, k, frame, across);
-            let Ok(on) = plot_read::snap_ticks(&labels, &lines, axis.log) else { continue };
+            let on = plot_read::snap_ticks(&labels, &lines, axis.log);
+            // a log axis whose lines are not where a logarithm has them: each value at its own line
+            let near: Vec<graph::Tick> = on.clone().unwrap_or_else(|_| labels.iter().map(|&(value, at)| graph::Tick { at, value }).collect());
+            // (with every label along this frame: not on a box inside the plot taken for it)
+            let (lo, hi) = if across { (frame.x0, frame.x1) } else { (frame.y0, frame.y1) };
+            let along = labels.iter().all(|l| l.1 > lo - 8.0 && l.1 < hi + 8.0);
+            if axis.log && along && let Some(drawn) = plot_read::uneven_lines(&near, &lines, across) {
+                axis.ticks = drawn.iter().map(|t| (t.at, format!("{}", (t.value * 1e9).round() / 1e9))).collect();
+                moved = moved.max(plot_read::unevenness(&drawn));
+                continue;
+            }
+            let Ok(on) = on else { continue };
             // the labels as printed, at their lines; one on no line found (the frame's, a line a label box hides) where the others put it
             let scale = graph::Axis { log: axis.log, ticks: on.clone() };
             let ticks: Vec<(f32, String)> = axis

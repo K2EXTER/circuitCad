@@ -3,6 +3,7 @@
   "category": "トランジスタ",
   "description": "NPN 汎用トランジスタ 50V 150mA、GR ランク (hFE 200〜400) (TO-92, ピン1=E 2=C 3=B)。日本の入門書・キットの定番で、2SA1015 とコンプリメンタリ。2N3904・BC337 とピン配置が違うので注意。データシート (東芝) の表と代表特性から作った等価モデル",
   "prefix": "Q",
+  "glyph": "npn",
   "footprint_name": "TO-92_inline",
   "pins": [
     {

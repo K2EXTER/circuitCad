@@ -14,6 +14,7 @@ pub mod buck_vm;
 pub mod comparator;
 mod darlington;
 mod diode;
+pub mod doubts;
 mod edit;
 pub mod emi;
 pub mod chargepump;
@@ -340,7 +341,13 @@ pub struct Fitted {
     pub params: Vec<(String, f64)>,
 }
 
-/// Fits the model to the readings.
+impl Fitted {
+    /// IS of the model's first card (a diode's).
+    pub fn saturation_current(&self) -> Option<f64> {
+        card_params(&self.text, None)?.get("IS").copied()
+    }
+}
+
 /// The values of a `.model` card in `text` (the first, or the one named `name`): `IS=1e-14` → ("IS", 1e-14).
 pub(crate) fn card_params(text: &str, name: Option<&str>) -> Option<std::collections::BTreeMap<String, f64>> {
     let card = text.lines().map(str::trim).filter(|l| l.starts_with(".model")).find(|l| name.is_none_or(|n| l.split_whitespace().nth(1) == Some(n)))?;
@@ -360,6 +367,7 @@ pub fn objective(spec: &Spec, text: &str) -> Option<f64> {
     }
 }
 
+/// Fits the model to the readings.
 pub fn fit(spec: &Spec) -> Result<Fitted, String> {
     let c = spec.common();
     let (text, limits, rows, notes) = match spec {

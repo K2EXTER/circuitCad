@@ -3,6 +3,7 @@
   "category": "トランジスタ",
   "description": "PNP 汎用トランジスタ BC556B (TO-92, ピン1=C 2=B 3=E)。BC557B と同じ特性で耐圧が 65 V。2N3906 とピン配置が違うので注意。データシート (onsemi) の表と代表特性から作った等価モデル",
   "prefix": "Q",
+  "glyph": "pnp",
   "footprint_name": "TO-92_inline",
   "pins": [
     {

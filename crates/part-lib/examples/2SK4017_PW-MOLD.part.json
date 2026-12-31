@@ -3,6 +3,7 @@
   "category": "MOSFET",
   "description": "Nチャネル パワー MOSFET 60V 5A (PW-Mold のリード品、ピン1=G 2=D 3=S、放熱板は D)。4 V で駆動でき、マイコンからリレー・モーター・LED を入れ切りする秋月の定番。データシート (東芝) の代表特性から作った等価モデル",
   "prefix": "Q",
+  "glyph": "nmos",
   "footprint_name": "PW-Mold_2SK4017",
   "pins": [
     {

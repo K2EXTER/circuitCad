@@ -3,6 +3,7 @@
   "category": "トランジスタ",
   "description": "PNP 低雑音トランジスタ -120V -50mA、F ランク (hFE 300〜600) (TO-92、ピン1=E 2=C 3=B)。耐圧が高く、オーディオの差動増幅・プリアンプの定番 (2SA992 の置き換え)。ピン配置は 2SC1815・2SC945 と同じで、2N3906・BC557 とは違う。データシート (onsemi) の表と代表特性から作った等価モデル",
   "prefix": "Q",
+  "glyph": "pnp",
   "footprint_name": "TO-92_inline",
   "pins": [
     {

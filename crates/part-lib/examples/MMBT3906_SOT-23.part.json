@@ -3,6 +3,7 @@
   "category": "トランジスタ",
   "description": "PNP 汎用トランジスタ (SOT-23, ピン1=B 2=E 3=C)。2N3906 の面実装版で、MMBT3904 と対になる PNP。データシート (onsemi) の表と代表特性から作った等価モデル",
   "prefix": "Q",
+  "glyph": "pnp",
   "footprint_name": "SOT-23",
   "pins": [
     {

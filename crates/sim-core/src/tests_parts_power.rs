@@ -1131,6 +1131,45 @@ fn the_triac_fires_on_its_coupler_and_holds_until_the_zero_crossing() {
     assert!(held[1].abs() < 1e-5, "let go: {}", held[1]);
 }
 
+/// Every bundled triac, thyristor and phototriac coupler, whatever its data sheet: a 1 ms trigger on DC turns it on, and it still
+/// conducts 0.2 s later (their latch once leaked away in 20 ms); a load below the holding current lets it go.
+#[test]
+fn everything_that_latches_stays_latched() {
+    let latching: Vec<PartDef> = part_lib::EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<PartDef>(t).unwrap()).filter(|p| ["トライアック", "サイリスタ"].contains(&p.category.as_str())).collect();
+    assert!(latching.len() >= 23, "{}", latching.len());
+    let got = par_map(&latching, |p| {
+        let pin = |names: &[&str]| p.pins.iter().find(|q| names.contains(&q.name.as_str())).map(|q| q.number.clone());
+        let coupler = pin(&["A"]).is_some() && pin(&["MT2"]).is_some();
+        let (a, k) = if pin(&["MT2"]).is_some() { (pin(&["MT2"]).unwrap(), pin(&["MT1"]).unwrap()) } else { (pin(&["A"]).unwrap(), pin(&["K"]).unwrap()) };
+        // (a zero-cross type triggers near zero volts only)
+        let supply = if coupler { 10.0 } else { 12.0 };
+        let run = |load: f64| {
+            let mut c = Circuit::new();
+            vs(&mut c, "V1", "v", "0", supply);
+            let gp = c.node("gp");
+            c.add(Element::VSource { name: "VG".into(), p: gp, n: 0, wave: Waveform::Pulse { v1: 0.0, v2: 20.0, td: 1e-3, tr: 1e-6, tf: 1e-6, pw: 1e-3, per: 1.0 }, ac: None });
+            res(&mut c, "RL", "v", "a", load);
+            let (ka, kk) = (k.clone(), pin(&["K"]).unwrap_or_default());
+            let gate = if coupler { pin(&["A"]).unwrap() } else { pin(&["G"]).unwrap() };
+            res(&mut c, "RG", "gp", "g", if coupler { 500.0 } else { 150.0 });
+            let mut pins: Vec<(&str, &str)> = vec![(&a, "a"), (&ka, "0"), (&gate, "g")];
+            if coupler {
+                pins.push((&kk, "0"));
+            }
+            let open: Vec<(String, String)> = p.pins.iter().filter(|q| !pins.iter().any(|(n, _)| *n == q.number)).map(|q| (q.number.clone(), format!("nc{}", q.number))).collect();
+            pins.extend(open.iter().map(|(n, net)| (n.as_str(), net.as_str())));
+            place(&mut c, p, "Q1", &pins);
+            let t = transient(&c, &TranSettings { tstop: 0.2, tstep: 1e-4, uic: true }).unwrap();
+            *t.signal("I(RL)").unwrap().values.last().unwrap()
+        };
+        (run(if coupler { 100.0 } else { 50.0 }), run(10e6))
+    });
+    for (p, (held, dropped)) in latching.iter().zip(got) {
+        assert!(held > 0.07, "{}: {held} A after 0.2 s", p.name);
+        assert!(dropped.abs() < 1e-7 + 12.0 / 10e6 * 0.2, "{}: {dropped} A below its holding current", p.name);
+    }
+}
+
 /// The thyristors: a 1 ms gate pulse at 1 ms turns each on for good on 12 V DC, a negative one or a negative supply does not; on AC the
 /// BT151 with its gate held passes the positive half waves only. A BTA16-600BW (three quadrants) stays off with a positive gate
 /// current while MT2 is negative, and the standard BTA16-600B lights there.

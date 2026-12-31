@@ -5,7 +5,7 @@
 ## データシートの束ごと
 
 - **78xx・MCP1700・ショットキー・MUR・ブリッジ・トライアックとサイリスタ** (2026-12-31、82 個): `fitfams/` の `sb1x0`・`mbr10`・`mbr20ct`・`mur1`・`mur4`・`mur8`・`mur16ct`・`bridge_26mb`・`bridge_36mb`・`mc78xx`・`mcp1700`・`mcp1700_to92`・`mcp1702_to92` (67 個、レシピは `tools/fam_recipes/`)、`examples/` に 1N5818・トライアック 12・サイリスタ 2。
-  - onsemi の MUR・MBR の縦長の図は `ds read fig=N` だと隣の図まで枠に入れて、電圧を 0.15 V ほど低く読む。`ds plots` で枠を見て、`ds read FILE PAGE plot=N x=LO..HI y=LO..HI ylog` で読む。MBR20100CT の図 1 の 10 A より上と、MUR460 の図 10 は、描いてある目盛りが対数の間隔でないので、`ds grid` の線の位置で直した。
+  - onsemi の MUR・MBR の縦長の図は `ds read fig=N` だと枠が途中で切れて、電圧を 0.15 V ほど低く読んだ (このあと直した。`docs/datasheet-viewer-design.md` の段階59)。MBR20100CT の図 1 の 10 A より上と、MUR460 の図 10 は、描いてある目盛りが対数の間隔でないので、`ds grid` の線の位置で直した。
   - MUR840・MUR860・MUR1640CT・MUR1660CT は図の傾きが寝ていて、そのまま合わせると漏れが表の 45〜200 倍になる。`is_max` で漏れを表の最大の 0.8 倍に止めた (引き換えに順方向電圧が最大 90 mV ずれる)。
   - MC7806 は、今のデータシート (Rev. 29) に電気的特性の表が無いので入れていない。Vishay の 2KBP (2 A) と KBPC1・KBPC6 (3・6 A) は、順方向電圧が最大の 1 点だけで図が無いので入れていない。
   - 26MB・36MB は放熱器にねじ止めで平型端子なので、フットプリントは線の穴 4 つ (`Bridge_Wire_1x4_P10.16`)。
