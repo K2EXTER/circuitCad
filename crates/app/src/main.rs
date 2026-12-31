@@ -950,6 +950,11 @@ impl App {
                         self.sch.open_wizard(0);
                         ui.close();
                     }
+                    if ui.button(i18n::tr("条件から部品を選ぶ…")).on_hover_text(i18n::tr("かかる電圧・流す電流・欲しい値を入れると、合う部品を、ちょうどよいものから順に並べます。コイル・コンデンサ・ヒューズ・MOSFET・トランジスタ・ダイオード・ツェナー・サージ保護・レギュレータ")).clicked() {
+                        self.mode = Mode::Schematic;
+                        self.sch.open_choose(None);
+                        ui.close();
+                    }
                     ui.separator();
                     ui.menu_button(i18n::tr("基板のレッスン"), |ui| {
                         let board_mark = if self.progress.is_done("board") { "✔ " } else { "　 " };
@@ -1074,6 +1079,7 @@ impl App {
         }
         self.cat_frame(ui.ctx());
         self.sch.wizard_window(ui.ctx());
+        self.sch.choose_window(ui.ctx());
         self.sch.requirements_window(ui.ctx());
         self.sch.title_block_window(ui.ctx());
         self.report_window(ui.ctx());

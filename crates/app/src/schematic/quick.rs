@@ -26,7 +26,12 @@ pub(super) struct QuickHit {
 pub(super) struct QuickAdd {
     pub query: String,
     pub sel: usize,
+    /// The hits of the query they were found for and the library's reload count and length: going through thousands of parts takes some
+    /// 60 ms, too long for every frame.
+    found: Option<QuickFound>,
 }
+
+type QuickFound = (String, (u64, usize), std::rc::Rc<Vec<QuickHit>>);
 
 const MAX_HITS: usize = 10;
 /// The box and its rows.
@@ -119,6 +124,58 @@ fn field_score(text: &str, word: &str, weight: u32) -> u32 {
     }
 }
 
+/// A value as people type it: "2 A 63V" is found by "2a" and "63v", "100 µH (1.1 A)" by "100uh".
+fn typed_values(label: &str) -> String {
+    let mut out = label.to_string();
+    let words: Vec<&str> = label.split(|c: char| c.is_whitespace() || "()、・".contains(c)).filter(|w| !w.is_empty()).collect();
+    for (k, w) in words.iter().enumerate() {
+        let unit = words.get(k + 1).filter(|u| w.ends_with(|c: char| c.is_ascii_digit()) && u.starts_with(char::is_alphabetic));
+        let v = format!("{w}{}", unit.unwrap_or(&""));
+        if v.starts_with(|c: char| c.is_ascii_digit()) {
+            out += &format!(" {v} {}", v.replace('µ', "u"));
+        }
+    }
+    out
+}
+
+/// The capacitor family or the series with a drum a part is one value of: a key of its own, its words, the value, and whether it is the
+/// one the parts list shows.
+struct OneOf {
+    key: (u8, &'static str),
+    /// (apart from the words, and worth less: "fuse" is in the name of a maker of other things)
+    maker: &'static str,
+    words: String,
+    value: String,
+    default: bool,
+}
+
+/// The series whose values are part files of their own (the power inductors of `coils/`, the 1N47xx zeners): the part's name → its series and
+/// maker, and whether it is the one shown.
+fn filed_series() -> &'static std::collections::HashMap<String, (String, String, bool)> {
+    static S: std::sync::OnceLock<std::collections::HashMap<String, (String, String, bool)>> = std::sync::OnceLock::new();
+    S.get_or_init(|| {
+        let coils = part_lib::coil::Series::bundled().into_iter().map(|s| (s.series, s.maker, s.bundle));
+        let zeners = part_lib::zener::Series::bundled().into_iter().map(|s| (s.series, s.maker, s.bundle));
+        // the 10 uH of the coils ("100M", "100MJR"), else the one in the middle
+        let shown = |b: &[String]| b.iter().position(|n| n.contains("-100M") || n.contains("100MJ")).unwrap_or(b.len() / 2);
+        coils.chain(zeners).flat_map(|(series, maker, bundle)| { let d = shown(&bundle); bundle.into_iter().enumerate().map(move |(k, n)| (n, (series.clone(), maker.clone(), k == d))) }).collect()
+    })
+}
+
+fn one_of(part: &PartDef) -> Option<OneOf> {
+    let name = part.name.as_str();
+    if let Some((series, maker, default)) = filed_series().get(name) {
+        let value = part.value.as_ref().map(|v| format!("{}H", v.replace('u', "µ"))).or_else(|| part.ratings.as_ref()?.rows.first().map(|r| r.value.clone()));
+        return Some(OneOf { key: (2, series), maker, words: series.clone(), value: value.unwrap_or_default(), default: *default });
+    }
+    use part_lib::capfamily::{cap_text, volt_text};
+    if let Some((f, m)) = part_lib::drumfam::member(name) {
+        return Some(OneOf { key: (0, &f.series), maker: &f.maker, words: format!("{} {} {} {}", f.series, f.kind, f.size, f.search), value: m.label.clone(), default: f.default == name });
+    }
+    let (f, m) = part_lib::capfamily::member(name)?;
+    Some(OneOf { key: (1, &f.series), maker: &f.maker, words: format!("{} {} {}", f.series, f.kind, f.feature), value: format!("{} {} {}", volt_text(m.volts), cap_text(m.cap_uf), m.size), default: f.default.eq_ignore_ascii_case(name) })
+}
+
 /// Results for `query`, best first. An empty query lists favorites, then recent parts, then the basic parts.
 pub(super) fn quick_matches(query: &str, basic: &[Kind], library: &[PartDef], prefs: &LibPrefs) -> Vec<QuickHit> {
     let words: Vec<String> = query.split_whitespace().map(|w| w.to_lowercase()).collect();
@@ -126,6 +183,8 @@ pub(super) fn quick_matches(query: &str, basic: &[Kind], library: &[PartDef], pr
     let recent_pos = |name: &str| prefs.recent.iter().position(|n| n == name);
     let mut scored: Vec<(u32, usize, QuickHit)> = vec![];
     let mut order = 0usize;
+    // of each family the member that matches best (its place in `scored`, whether it is the family's default)
+    let mut best_of: std::collections::HashMap<(u8, &'static str), (usize, bool)> = Default::default();
     for &k in basic {
         let label = k.label();
         let score = score_all(&words, &[(&label, 100), (aliases(k), 70)]);
@@ -155,9 +214,26 @@ pub(super) fn quick_matches(query: &str, basic: &[Kind], library: &[PartDef], pr
         // a library part in the category of a basic part ("抵抗", "コンデンサ", "トランジスタ"...) is found by that part's words too:
         // "res" found the basic resistor but not the library ones, whose category is only in Japanese
         let kind_words = basic.iter().filter(|k| d.category.contains(k.label().as_str())).map(|k| aliases(*k)).chain([category_aliases(&d.category)]).collect::<Vec<_>>().join(" ");
+        let family = if member.is_none() { one_of(d) } else { None };
+        // (a family's other values are not searched by their descriptions: thousands of them say the same)
+        if words.is_empty() && fav_pos(&d.name).is_none() && recent_pos(&d.name).is_none() {
+            order += 1;
+            continue;
+        }
+        let family_value = family.as_ref().map(|f| typed_values(&f.value)).unwrap_or_default();
         let series_words = member.map(|(s, v)| format!("{} {} {}", s.series, s.maker, part_lib::series::ohms_text(v))).unwrap_or_default();
         let footprint = d.footprint_name();
-        let fields = [(d.name.as_str(), 100), (d.category.as_str(), 40), (kind_words.as_str(), 40), (footprint.as_str(), 30), (series_words.as_str(), 90)];
+        let family_words = family.as_ref().map_or("", |f| f.words.as_str());
+        let fields = [
+            (d.name.as_str(), 100),
+            (d.category.as_str(), 40),
+            (kind_words.as_str(), 40),
+            (footprint.as_str(), 30),
+            (series_words.as_str(), 90),
+            (family_words, 60),
+            (family.as_ref().map_or("", |f| f.maker), 30),
+            (family_value.as_str(), 90),
+        ];
         // a series part has already matched the value typed for it ("4k7" is its 4.7k): the other words decide
         let own: Vec<String> = match member {
             Some((_, v)) => words.iter().filter(|w| part_lib::series::parse_ohms(w).is_none_or(|t| (t / v - 1.0).abs() >= 5e-4)).cloned().collect(),
@@ -167,6 +243,9 @@ pub(super) fn quick_matches(query: &str, basic: &[Kind], library: &[PartDef], pr
         // pin names count only when one is typed in full, and the description only at the start of its words: "res" listed every
         // chip with a RESET pin (an ADC, the microcontrollers, the 555) and nothing about resistors
         let score = score_all(&own, &fields).or_else(|| {
+            if family.as_ref().is_some_and(|f| !f.default) {
+                return None;
+            }
             let mut text = d.description.to_lowercase();
             if !i18n::is_ja() {
                 text = format!("{text}\n{}", i18n::tr_text(&d.description).to_lowercase());
@@ -199,12 +278,28 @@ pub(super) fn quick_matches(query: &str, basic: &[Kind], library: &[PartDef], pr
             // (a series' part says its value: the number in "ERJ-3EKF5602V" is not read at a glance)
             let what = match member {
                 Some((_, v)) => format!("{} {}Ω", i18n::tr_dyn(&d.category), format_value(v)),
+                None if family.is_some() => format!("{} {}", i18n::tr_dyn(&d.category), family.as_ref().map_or("", |f| &f.value)),
                 None if d.category.is_empty() => "その他".to_string(),
                 None => d.category.clone(),
             };
             // equal otherwise, a series comes before a single part: "res" listed the digital potentiometers and no resistor
             let series = u32::from(member.is_some() && !words.is_empty());
-            scored.push((s + boost + series, order, QuickHit { target: QuickTarget::Lib(i), title: d.name.clone(), what, package: d.footprint_name().to_string(), tag }));
+            let hit = (s + boost + series, order, QuickHit { target: QuickTarget::Lib(i), title: d.name.clone(), what, package: d.footprint_name().to_string(), tag });
+            // a family shows one part: "fuse" listed the values of the first series and none of the others
+            match family.filter(|_| boost == 0) {
+                Some(f) => match best_of.get(&f.key).copied() {
+                    Some((k, default)) if scored[k].0 > hit.0 || (scored[k].0 == hit.0 && (default || !f.default)) => {}
+                    Some((k, _)) => {
+                        scored[k] = hit;
+                        best_of.insert(f.key, (k, f.default));
+                    }
+                    None => {
+                        best_of.insert(f.key, (scored.len(), f.default));
+                        scored.push(hit);
+                    }
+                },
+                None => scored.push(hit),
+            }
         }
         order += 1;
     }
@@ -232,7 +327,7 @@ impl SchEditor {
 
     /// Open the box with `text` typed in (startup flag `--quick`).
     pub fn open_quick_add_with(&mut self, text: &str) {
-        self.quick = Some(QuickAdd { query: text.to_string(), sel: 0 });
+        self.quick = Some(QuickAdd { query: text.to_string(), ..Default::default() });
     }
 
     fn pick_quick(&mut self, t: QuickTarget) {
@@ -291,7 +386,15 @@ impl SchEditor {
     pub(super) fn quick_add_ui(&mut self, ui: &mut egui::Ui) {
         let Some(mut q) = self.quick.take() else { return };
         let ctx = ui.ctx().clone();
-        let hits = quick_matches(&q.query, Kind::PALETTE, &self.library, &self.lib.prefs);
+        let key = (self.lib_rev, self.library.len());
+        let hits = match &q.found {
+            Some((query, k, hits)) if *query == q.query && *k == key => hits.clone(),
+            _ => {
+                let hits = std::rc::Rc::new(quick_matches(&q.query, Kind::PALETTE, &self.library, &self.lib.prefs));
+                q.found = Some((q.query.clone(), key, hits.clone()));
+                hits
+            }
+        };
         let (down, up, enter, esc) = ctx.input_mut(|i| {
             (
                 i.consume_key(egui::Modifiers::NONE, egui::Key::ArrowDown),
@@ -394,7 +497,7 @@ mod tests {
         let l = lib();
         let first = |q: &str| quick_matches(q, Kind::PALETTE, &l, &p).into_iter().next().map(|h| h.what).unwrap_or_default();
         for (q, what) in [("op", "オペアンプ"), ("opamp", "オペアンプ"), ("mosfet", "MOSFET"), ("zener", "ツェナー"), ("ldo", "レギュレータ"), ("relay", "リレー")] {
-            assert_eq!(first(q), what, "{q}");
+            assert!(first(q).starts_with(what), "{q}: {}", first(q));
         }
         assert!(titles("0603", &p).iter().any(|t| t == "C_100n_0603"), "found through its package");
         assert!(titles("zzzz-no-such", &p).is_empty());
@@ -421,6 +524,31 @@ mod tests {
         let found: Vec<String> = res.iter().filter_map(series_of).collect();
         assert!(!found.is_empty());
         assert_eq!(found.len(), found.iter().collect::<std::collections::HashSet<_>>().len(), "{res:?}");
+    }
+
+    /// A family with a drum (fuses, coils, zeners) and a capacitor family show one part each: the value typed, else the one of the
+    /// parts list; a part number typed in full is that part.
+    #[test]
+    fn a_family_shows_one_part_the_value_typed_or_its_default() {
+        let p = LibPrefs::default();
+        let mut l = lib();
+        l.extend(part_lib::sources::SOURCES.iter().filter(|s| s.name != "series").flat_map(|s| (s.parts)().iter().cloned()));
+        let hits = |q: &str| quick_matches(q, Kind::PALETTE, &l, &p);
+        let titles = |q: &str| hits(q).into_iter().map(|h| h.title).collect::<Vec<_>>();
+        for q in ["fuse", "ヒューズ", "coil", "zener", "tvs", "電解"] {
+            let keys: Vec<_> = titles(q).iter().filter_map(|t| one_of(l.iter().find(|d| d.name == *t)?)).map(|f| f.key).collect();
+            assert_eq!(keys.len(), keys.iter().collect::<std::collections::HashSet<_>>().len(), "{q}: {keys:?}");
+        }
+        assert!(titles("fuse")[1..].iter().take(5).all(|t| t.starts_with("SF-") || t.starts_with("5S")), "real fuses before Bel Fuse's PTCs: {:?}", titles("fuse"));
+        let fuse = hits("fuse 2a");
+        let sf = fuse.iter().find(|h| h.title.starts_with("SF-1206F")).unwrap_or_else(|| panic!("{:?}", titles("fuse 2a")));
+        assert_eq!((sf.title.as_str(), sf.what.as_str()), ("SF-1206F200-2", "保護 2 A 63V"));
+        assert!(titles("rlb 100uh").contains(&"RLB0914-101KL".to_string()), "{:?}", titles("rlb 100uh"));
+        assert_eq!(titles("0zcj0110")[0], "0ZCJ0110FF2E");
+        // the series kept as files too, by their value
+        assert!(titles("srn6045").contains(&"SRN6045-100M".to_string()) && titles("srn6045 47uh")[0] == "SRN6045-470M", "{:?}", titles("srn6045 47uh"));
+        assert_eq!(titles("srn6045").len(), 1);
+        assert_eq!(typed_values("100 µH (1.1 A)"), "100 µH (1.1 A) 100µH 100uH 1.1A 1.1A");
     }
 
     #[test]

@@ -186,6 +186,10 @@ impl App {
                 self.mode = Mode::Schematic;
                 self.sch.open_wizard(0);
             }
+            Act::Choose => {
+                self.mode = Mode::Schematic;
+                self.sch.open_choose(None);
+            }
             _ => {
                 let place = actions::action(act).place;
                 let on_sch = match place {

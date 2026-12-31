@@ -111,6 +111,10 @@ pub(super) fn windows(app: &mut App, a: &Args) {
     if a.has("--lib-search") {
         app.sch.set_library_search(a.after("--lib-search").unwrap_or(""));
     }
+    // --choose [coil|cap|fuse|mosfet|...]: "条件から部品を選ぶ" at a kind of part
+    if a.has("--choose") {
+        app.sch.open_choose(a.after("--choose"));
+    }
     if let Some(w) = a.val("--guide-search") {
         app.help.search(w);
     }

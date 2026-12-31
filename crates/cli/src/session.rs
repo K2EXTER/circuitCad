@@ -13,6 +13,10 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
   new                                   empty schematic
   open FILE.schjson / save FILE.schjson
   parts [WORDS]                         search the part library (name, category, description)
+  choose [KIND key=value ... [pick=N] [mount=smd|tht] [top=10] [all=1]]
+                                        library parts that meet a need, the closest fit first, one of each series (all=1: all): coil l=100u i=1,
+                                        cap c=100u v=12, fuse i=1.5 v=12 surge=0.5 over=10, mosfet v=24 i=3 gate=3.3, transistor, diode, zener,
+                                        tvs, regulator vin=12 vout=5 i=0.5. Without a kind it lists the kinds and their fields
   part NAME                             pins (number + name) of a library part or a basic type (R C L D LED V I NPN)
   part print NAME FILE.svg              its pads at 1:1 with the pin numbers and a 50 mm scale, to print and lay the real part on
   part import FILE [name=NAME] [subckt=SUB] [pins=A,B,..] [map=1,2,..] [package=PART]
@@ -485,6 +489,7 @@ impl Session {
                 Ok(obj(json!({"file": f})))
             }
             "parts" => Ok(self.parts(args)),
+            "choose" => self.choose(args),
             "part" if args.first().is_some_and(|a| a.eq_ignore_ascii_case("import")) => self.part_import(&args[1..]),
             "part" => self.part(args),
             "lib" => self.lib_cmd(args),

@@ -2,6 +2,8 @@
 # 引数は crates/app/src/args/ と同じ。ファイルはリポジトリの根からの道 (docs/examples/...)。足したら画面の「再読込」で出る (ビルドは要らない)。
 # 説明: docs/code-notes/app/dev-catalog.md
 回路図	白紙	何も開いていない回路図
+回路図	条件から部品を選ぶ (MOSFET)	電圧・電流・ゲートの電圧から。Digi-Key 風の絞り込みと並べ替え	--choose mosfet
+回路図	条件から部品を選ぶ (ヒューズ)	ふだんの電流・突入・過電流から	--choose fuse
 回路図	DC の色	直列レギュレータの動作点と電圧の色	docs/examples/series_regulator.schjson --dc
 回路図	解析のパネル	動作点の結果と左の解析パネル	docs/examples/series_regulator.schjson --dc --analyze
 回路図	設計の要件	降圧コンバータの要件の窓	docs/examples/buck_converter.schjson --requirements

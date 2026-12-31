@@ -1953,6 +1953,7 @@ pub fn install_examples(dir: &Path) -> std::io::Result<()> {
 pub mod bundle;
 pub mod capfamily;
 pub mod mlcc;
+pub mod choose;
 pub mod coil;
 pub mod diode;
 pub mod drumfam;

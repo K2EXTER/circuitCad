@@ -42,6 +42,7 @@ mod wire_join;
 pub mod symbol_shapes;
 pub mod symbol_art;
 pub mod glyphs;
+pub mod package_power;
 pub mod zth;
 pub mod soa;
 pub use backannotate::BackAnnotation;

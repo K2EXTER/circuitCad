@@ -179,6 +179,8 @@ pub(crate) struct LibUi {
     pub(super) delete: Option<String>,
     /// The window that makes or changes a series of one's own.
     pub(super) series_form: Option<series_form::SeriesForm>,
+    /// "条件から部品を選ぶ" (`choose_ui.rs`).
+    pub(super) choose: choose_ui::ChooseUi,
 }
 
 impl LibUi {
@@ -194,6 +196,7 @@ impl LibUi {
             index: None,
             delete: None,
             series_form: None,
+            choose: Default::default(),
         }
     }
 }

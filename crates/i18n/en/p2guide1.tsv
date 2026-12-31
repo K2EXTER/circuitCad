@@ -8,7 +8,7 @@
 描いている配線を確定します	Finish the wire you are drawing
 右クリック (何も描いていないとき)	Right click (when not drawing)
 選択ツールに戻ります。選択ツールでは部品の上で右クリックすると、その部品の設定の小窓が開きます	Go back to the select tool. With the select tool, right-clicking a part opens a small window with its settings
-クイック追加: 部品の名前 (抵抗、LM358、0603 など) を打って探し、↑↓ と Enter で置く部品にします。Esc でやめます	Quick add: type a part name (resistor, LM358, 0603, etc.) to search, then pick the part to place with ↑↓ and Enter. Esc cancels
+クイック追加: 部品の名前 (抵抗、LM358、0603 など) を打って探し、↑↓ と Enter で置く部品にします。「fuse 2a」のように値も打てます。型番が分からないときは、部品一覧の「条件から選ぶ…」。Esc でやめます	Quick add: type a part name (resistor, LM358, 0603, etc.) to search, then pick the part to place with ↑↓ and Enter. Esc cancels You can type a value too ("fuse 2a"). When you do not know the part number, use "Choose by need…" in the parts list
 置く前・選んだ部品を 90° 回転します	Rotate the part 90° (before placing, or when selected)
 選んだものを消します	Delete the selection
 選んだ部品・線・ラベルのコピー / 切り取り / 貼り付け。貼ったものは近くの空いた所に置かれ、部品番号は新しくなります (部品のピンについたネットラベルも一緒に動きます)	Copy / cut / paste the selected parts, lines and labels. Pasted items go to a free spot nearby and get new reference designators (net labels on the part's pins move with it)

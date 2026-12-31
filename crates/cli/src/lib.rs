@@ -19,6 +19,7 @@ mod models;
 mod poweroncmd;
 mod batterycmd;
 mod budgetcmd;
+mod choosecmd;
 mod inrushcmd;
 mod leakcmd;
 mod varycmd;

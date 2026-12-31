@@ -45,6 +45,7 @@ pub enum Act {
     PowerOn,
     Settings,
     Calc,
+    Choose,
     Tidy,
     ToSheet,
     FlowDots,
@@ -108,6 +109,7 @@ pub const ACTIONS: &[Action] = &[
     a(Act::Meter, "meter", "計器から読む", "DMM などの計器 (SCPI・自作の DMM) の値を読み、実機のタブの「実測」に入れる設定", "実機", "", S),
     a(Act::PowerOn, "power_on", "最初の電源投入のガイド", "組んだ基板の電流制限の値と、正常なら流れる電流の範囲", "学ぶ", "", S),
     a(Act::Calc, "calc", "値の決め方 (計算ツール)", "LED の抵抗・分圧・フィルタなどの値を計算", "学ぶ", "", S),
+    a(Act::Choose, "choose", "条件から部品を選ぶ", "電圧・電流・値を入れると、合う部品をちょうどよい順に並べる (コイル・ヒューズ・MOSFET など)", "ツール", "", S),
 ];
 
 pub fn action(act: Act) -> &'static Action {

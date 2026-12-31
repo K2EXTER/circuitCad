@@ -156,6 +156,7 @@ impl SchEditor {
         let below_id = egui::Id::new("lib_list_below");
         let below = ui.data(|d| d.get_temp::<f32>(below_id)).unwrap_or(215.0);
         let mut list_end: Option<f32> = None;
+        let mut open_choose = false;
         let (_, library_clicked) = crate::widgets::band_header(ui, "library", library_title, self.lib.open, true, |ui| {
             // everything inside the library group sits in one sunken well joined to the band; the indent line is not needed there
             crate::widgets::well(ui, |ui| {
@@ -179,6 +180,9 @@ impl SchEditor {
                     }).response.on_hover_text(i18n::tr("ライブラリ部品の分類。選んだ分類だけを一覧に出します"));
                 ui.checkbox(&mut self.lib.sim_only, i18n::tr("◎のみ")).on_hover_text(i18n::tr("◎ は、シミュレーションモデルのある部品の印です。入れると、◎ の部品だけを表示します (◎ のない部品は、基板づくり用です)"));
             });
+            if ui.add_sized([ui.available_width(), 26.0], egui::Button::new(i18n::tr("条件から選ぶ…"))).on_hover_text(i18n::tr("型番を知らなくても、かかる電圧・流す電流・欲しい値から、合う部品を探せます (コイル・コンデンサ・ヒューズ・MOSFET・ダイオード・レギュレータなど)")).clicked() {
+                open_choose = true;
+            }
             let f = self.lib.filter.to_lowercase();
             let filtering = !f.is_empty() || !self.lib.cat.is_empty() || self.lib.sim_only;
             // which parts pass the search / category / simulation filters
@@ -236,11 +240,20 @@ impl SchEditor {
                     let color = if selected { ui.visuals().selection.stroke.color } else { ui.visuals().text_color() };
                     super::symbols::paint_lines_preview(ui.painter(), rect, &super::symbol_lines(&d.symbol()), color);
                     // a series' row: its name and the value now chosen; the value is changed on the card below
+                    // the value stays readable: a row too long for the panel leaves the size (or kind) out
+                    let fits = |long: String, short: String| {
+                        let font = egui::TextStyle::Button.resolve(ui.style());
+                        let room = ui.available_width() - 2.0 * ui.spacing().button_padding.x;
+                        if ui.painter().layout_no_wrap(long.clone(), font, Color32::WHITE).size().x <= room { long } else { short }
+                    };
                     let (label, hover) = match (part_lib::series::member(&d.name), part_lib::capfamily::member(&d.name)) {
                         (Some((s, v)), _) => (format!("{} {} … {}{mark}", s.series, s.size, part_lib::series::ohms_text(v)).replace("  ", " "), series_hover(s)),
-                        (None, Some((f, m))) => (format!("{} {} … {} {}{mark}", f.series, f.kind, part_lib::capfamily::volt_text(m.volts), part_lib::capfamily::cap_text(m.cap_uf)), family_hover(f)),
+                        (None, Some((f, m))) => {
+                            let value = format!("{} {}{mark}", part_lib::capfamily::volt_text(m.volts), part_lib::capfamily::cap_text(m.cap_uf));
+                            (fits(format!("{} {} … {value}", f.series, f.kind), format!("{} … {value}", f.series)), family_hover(f))
+                        }
                         (None, None) => match part_lib::drumfam::member(&d.name) {
-                            Some((f, m)) => (format!("{} {} … {}{mark}", f.series, f.size, m.label), drum_hover(f)),
+                            Some((f, m)) => (fits(format!("{} {} … {}{mark}", f.series, f.size, m.label), format!("{} … {}{mark}", f.series, m.label)), drum_hover(f)),
                             None => (format!("{}{mark}", d.name), lib_hover(d)),
                         },
                     };
@@ -460,6 +473,9 @@ impl SchEditor {
             }
             });
         });
+        if open_choose {
+            self.open_choose(None);
+        }
         if library_clicked {
             self.lib.open = !self.lib.open;
             if self.lib.open {
