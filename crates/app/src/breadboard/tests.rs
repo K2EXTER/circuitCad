@@ -1486,3 +1486,98 @@ fn the_code_lesson_wants_code_and_a_led_that_toggles() {
     }
     assert_eq!(steps_done(&app), 1);
 }
+
+/// Puts a program already built into the tab for the lesson's sketch (no arduino-cli needed), and switches the power on.
+fn power_with(app: &mut App, run: &mut impl FnMut(&mut App), elf: &[u8]) {
+    let refdes = sketch_ui::boards(&app.sch.sch)[0].clone();
+    let key = sketch_ui::text_key(&sketch_ui::sketch_of(&app.sch, &refdes), sketch_ui::board_of(&app.sch.sch, &refdes));
+    let built = Some(Ok(avr_sim::read_elf(elf).unwrap()));
+    app.breadboard.real_builds.insert(key, std::sync::Arc::new(std::sync::Mutex::new(built)));
+    app.breadboard.powered = true;
+    frames(app, run);
+}
+
+fn turn(app: &mut App, knob: &str, v: f64) {
+    let lv = app.breadboard.live.as_mut().unwrap();
+    let k = lv.knob_index(knob).unwrap();
+    lv.set_knob(k, v);
+}
+
+/// The lesson's step `i` on the state now, with the sketch's text changed (what the changed program would say is given too: it is not built
+/// here).
+fn step_on(app: &mut App, i: usize, change: (&str, &str), serial: &str, colours: Option<[u8; 3]>) -> bool {
+    let mut s = app.breadboard.lesson_state(&app.sch);
+    let before = s.sketch.clone().unwrap();
+    assert!(before.contains(change.0), "the sketch has no {}", change.0);
+    s.sketch = Some(before.replace(change.0, change.1));
+    s.serial = serial.into();
+    if let Some(c) = colours {
+        s.colours = vec![c; 4];
+    }
+    (app.proto.as_ref().unwrap().lesson().steps[i].done)(&s, &mut Default::default())
+}
+
+#[test]
+fn the_i2c_lesson_reads_two_parts_and_misses_a_wrong_address() {
+    let (mut app, mut run) = proto_app("proto_i2c");
+    power_with(&mut app, &mut run, include_bytes!("../../../avr-sim/tests/firmware/weather.elf"));
+    run_for(&mut app, &mut run, 0.4);
+    assert_eq!(steps_done(&app), 1);
+    turn(&mut app, "V1", 0.8);
+    run_for(&mut app, &mut run, 1.3);
+    assert_eq!(steps_done(&app), 2);
+    assert!(step_on(&mut app, 2, ("BME = 0x76", "BME = 0x77"), "BME280 ?\n", None));
+    assert!(step_on(&mut app, 3, ("BME = 0x76", "BME = 0x76"), "25.0 C  50.0 %  1013.2 hPa  800 lx\n", None));
+}
+
+#[test]
+fn the_spi_lesson_keeps_its_count_over_the_power() {
+    let elf = include_bytes!("../../../avr-sim/tests/firmware/spi_logger.elf");
+    let (mut app, mut run) = proto_app("proto_spi");
+    power_with(&mut app, &mut run, elf);
+    run_for(&mut app, &mut run, 1.5);
+    assert_eq!(steps_done(&app), 1, "{}", app.breadboard.lesson_state(&app.sch).serial);
+    turn(&mut app, "VR1", 0.95);
+    run_for(&mut app, &mut run, 2.2);
+    if steps_done(&app) < 2 {
+        // (the other end of the knob is the high one)
+        turn(&mut app, "VR1", 0.05);
+        run_for(&mut app, &mut run, 2.2);
+    }
+    assert_eq!(steps_done(&app), 2, "{}", app.breadboard.lesson_state(&app.sch).serial);
+    app.breadboard.powered = false;
+    frames(&mut app, &mut run);
+    app.breadboard.powered = true;
+    run_for(&mut app, &mut run, 0.3);
+    assert_eq!(steps_done(&app), 3, "{}", app.breadboard.lesson_state(&app.sch).serial);
+    assert!(app.progress.is_done("proto_spi"));
+}
+
+#[test]
+fn the_one_wire_lesson_follows_the_room() {
+    let elf = include_bytes!("../../../avr-sim/tests/firmware/thermometer.elf");
+    let (mut app, mut run) = proto_app("proto_onewire");
+    power_with(&mut app, &mut run, elf);
+    run_for(&mut app, &mut run, 1.0);
+    assert_eq!(steps_done(&app), 1);
+    app.breadboard.temp_c = Some(40.0);
+    app.breadboard.restart = true;
+    run_for(&mut app, &mut run, 1.0);
+    assert_eq!(steps_done(&app), 2, "{}", app.breadboard.lesson_state(&app.sch).serial);
+    assert!(step_on(&mut app, 2, ("display(0x0A, 8)", "display(0x0A, 15)"), "40.0\n", None));
+}
+
+#[test]
+fn the_timing_lesson_colours_the_distance() {
+    let (mut app, mut run) = proto_app("proto_timing");
+    power_with(&mut app, &mut run, include_bytes!("../../../avr-sim/tests/firmware/distance_light.elf"));
+    run_for(&mut app, &mut run, 0.3);
+    assert_eq!(steps_done(&app), 1);
+    turn(&mut app, "V1", 0.1);
+    run_for(&mut app, &mut run, 0.5);
+    assert_eq!(steps_done(&app), 2);
+    turn(&mut app, "V1", 2.5);
+    run_for(&mut app, &mut run, 0.6);
+    assert_eq!(steps_done(&app), 3);
+    assert!(step_on(&mut app, 3, ("cm > 20)", "cm > 40)"), "30 cm\n", Some([80, 0, 0])));
+}

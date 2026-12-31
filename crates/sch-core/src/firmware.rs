@@ -178,12 +178,7 @@ pub fn compile_sketch(text: &str, fqbn: &str) -> Result<Vec<u8>, String> {
     if let Some(c) = ide_config() {
         cmd.arg("--config-file").arg(c);
     }
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        // no console window flashing up while it builds
-        cmd.creation_flags(0x0800_0000);
-    }
+    quiet(&mut cmd);
     let done = cmd.output().map_err(|e| format!("arduino-cli が動きません: {e}"))?;
     if done.status.success()
         && let Ok(b) = std::fs::read(&elf)
@@ -300,6 +295,91 @@ pub fn missing(steps: &[Step]) -> Vec<(String, &'static str)> {
         }
     }
     out
+}
+
+/// The Arduino libraries met most, by the header a sketch includes: the name the library manager knows each by.
+const LIBRARIES: &[(&str, &str)] = &[
+    ("OneWire.h", "OneWire"),
+    ("DallasTemperature.h", "DallasTemperature"),
+    ("DHT.h", "DHT sensor library"),
+    ("Adafruit_Sensor.h", "Adafruit Unified Sensor"),
+    ("Adafruit_NeoPixel.h", "Adafruit NeoPixel"),
+    ("FastLED.h", "FastLED"),
+    ("LedControl.h", "LedControl"),
+    ("MD_MAX72xx.h", "MD_MAX72XX"),
+    ("MD_Parola.h", "MD_Parola"),
+    ("HX711.h", "HX711 Arduino Library"),
+    ("NewPing.h", "NewPing"),
+    ("Adafruit_MCP3008.h", "Adafruit MCP3008"),
+    ("Adafruit_BusIO_Register.h", "Adafruit BusIO"),
+    ("Adafruit_I2CDevice.h", "Adafruit BusIO"),
+    ("Adafruit_SPIDevice.h", "Adafruit BusIO"),
+    ("Adafruit_BME280.h", "Adafruit BME280 Library"),
+    ("BH1750.h", "BH1750"),
+    ("Adafruit_INA219.h", "Adafruit INA219"),
+    ("INA226.h", "INA226"),
+    ("Adafruit_PWMServoDriver.h", "Adafruit PWM Servo Driver Library"),
+    ("RTClib.h", "RTClib"),
+    ("LiquidCrystal_I2C.h", "LiquidCrystal I2C"),
+    ("LiquidCrystal.h", "LiquidCrystal"),
+    ("Servo.h", "Servo"),
+    ("Stepper.h", "Stepper"),
+    ("AccelStepper.h", "AccelStepper"),
+    ("Keypad.h", "Keypad"),
+    ("Adafruit_GFX.h", "Adafruit GFX Library"),
+    ("Adafruit_SSD1306.h", "Adafruit SSD1306"),
+    ("Adafruit_ADS1X15.h", "Adafruit ADS1X15"),
+    ("Adafruit_MCP4725.h", "Adafruit MCP4725"),
+    ("Adafruit_MCP23X17.h", "Adafruit MCP23017 Arduino Library"),
+    ("Adafruit_SHT31.h", "Adafruit SHT31 Library"),
+    ("SensirionI2cSht3x.h", "Sensirion I2C SHT3x"),
+    ("IRremote.hpp", "IRremote"),
+    ("IRremote.h", "IRremote"),
+];
+
+/// A header a sketch includes that the build did not find, and the library it is in when that is known.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MissingLibrary {
+    pub header: String,
+    pub library: Option<&'static str>,
+}
+
+/// The header missing in what the compiler said ("fatal error: DHT.h: No such file or directory").
+pub fn missing_library(said: &str) -> Option<MissingLibrary> {
+    let header = said.lines().filter(|l| l.contains("No such file or directory")).find_map(|l| {
+        let name = l.split("No such file or directory").next()?.trim_end_matches([':', ' ']).rsplit([' ', ':']).next()?;
+        (name.ends_with(".h") || name.ends_with(".hpp")).then(|| name.to_string())
+    })?;
+    let library = LIBRARIES.iter().find(|(h, _)| *h == header).map(|(_, n)| *n);
+    Some(MissingLibrary { header, library })
+}
+
+/// Has arduino-cli install a library (and those it needs) where the Arduino IDE keeps them; it waits for the download.
+pub fn install_library(name: &str) -> Result<(), String> {
+    let tool = find_tool("arduino-cli").ok_or_else(|| format!("arduino-cli が見つかりません。{}", install_hint("arduino-cli")))?;
+    let mut cmd = Command::new(&tool);
+    cmd.args(["lib", "install", name]);
+    if let Some(c) = ide_config() {
+        cmd.arg("--config-file").arg(c);
+    }
+    quiet(&mut cmd);
+    let done = cmd.output().map_err(|e| format!("arduino-cli が動きません: {e}"))?;
+    if done.status.success() {
+        return Ok(());
+    }
+    let said = String::from_utf8_lossy(&done.stderr);
+    Err(format!("ライブラリ「{name}」を入れられませんでした。インターネットにつながっているか確かめるか、Arduino IDE の「ライブラリを管理」から入れてください\n{}", said.trim()))
+}
+
+/// No console window flashing up while a tool runs (Windows).
+fn quiet(cmd: &mut Command) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    #[cfg(not(windows))]
+    let _ = cmd;
 }
 
 /// A line of a tool's output said in the app's words, for the errors met most (None: nothing to add).
@@ -493,6 +573,15 @@ mod tests {
 
     /// A user's commands run by the shell in the folder: the output comes back line by line, and a failing command stops the run with
     /// its exit code; a tool that is not there stops before anything runs, saying how to get it.
+    #[test]
+    fn a_missing_header_names_its_library() {
+        let known = missing_library("スケッチ:2:10: fatal error: DHT.h: No such file or directory\ncompilation terminated.").unwrap();
+        assert_eq!((known.header.as_str(), known.library), ("DHT.h", Some("DHT sensor library")));
+        let own = missing_library("C:\\x\\sketch.ino:1:10: fatal error: my parts/Thing.hpp: No such file or directory").unwrap();
+        assert_eq!(own.library, None);
+        assert_eq!(missing_library("スケッチ:3:1: error: 'foo' was not declared in this scope"), None);
+    }
+
     #[test]
     fn commands_run_and_say_why_they_stop() {
         let base = std::env::temp_dir();

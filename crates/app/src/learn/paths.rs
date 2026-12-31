@@ -68,7 +68,7 @@ pub(super) const fn proto(id: &'static str, title: &'static str, about: &'static
 pub(super) const PROTO_PATH: LearningPath = LearningPath {
     id: "proto",
     title: "試作の道: ブレッドボードと Arduino",
-    goal: "試作のタブで、ブレッドボードに部品を差して電源を入れ、テスターとオシロで測る練習をします。そのあと、Arduino のスケッチを回路と一緒に動かし、ボタン・ボリューム・PWM を、ブロックとコードの両方で書きます。最後は、ブロックを使わずにコードだけで書く課題です",
+    goal: "試作のタブで、ブレッドボードに部品を差して電源を入れ、テスターとオシロで測る練習をします。そのあと、Arduino のスケッチを回路と一緒に動かし、ボタン・ボリューム・PWM を、ブロックとコードの両方で書きます。センサーや表示の IC とも話します。最後は、ブロックを使わずにコードだけで書く課題です",
     stages: &[
         Stage {
             name: "1. ブレッドボードとテスター",
@@ -96,7 +96,17 @@ pub(super) const PROTO_PATH: LearningPath = LearningPath {
             ],
         },
         Stage {
-            name: "4. 自分で書く",
+            name: "4. 部品と話す",
+            about: "センサーや表示の IC と、I²C・SPI・1 本の線・時間の長さで話します (arduino-cli が要ります)",
+            items: &[
+                Item { requires: Some(&["proto_pot"]), ..proto("proto_i2c", "I²C: 2 本の線に部品をいくつもつなぐ (アドレス)", "BME280 と BH1750 を同じ 2 本の線で読む。アドレスを間違えると返事が無い", Some("同じ部品のモジュールを Arduino の 3.3V・A4・A5 につなぎ、アドレスを探すスケッチ (I2C スキャナ) で 0x76 と 0x23 を見つけます")) },
+                Item { requires: Some(&["proto_i2c"]), ..proto("proto_spi", "SPI: 話す相手を CS で選ぶ (ADC とメモリ)", "MCP3008 と 25LC256 が 3 本の線を共有。電源を切っても残る数", Some("同じ回路をブレッドボードに組み、電源を抜き差しして、残した数の続きから始まるのを見ます")) },
+                Item { requires: Some(&["proto_i2c"]), ..proto("proto_onewire", "1 本の線で話す温度計 (DS18B20 と 7 セグメント)", "1 と 0 は Low に引く時間の長さ。MAX7219 が 4 桁を光らせる", Some("DS18B20 を指で温めて、数字が上がるのを見ます")) },
+                Item { requires: Some(&["proto_i2c"]), ..proto("proto_timing", "時間の長さで話す部品 (距離センサーとフルカラー LED)", "HC-SR04 の ECHO の長さは音の往復の時間。WS2812B は 0.4 µs と 0.8 µs で 0 と 1", Some("HC-SR04 の前に本を置き、定規で測った距離と比べます")) },
+            ],
+        },
+        Stage {
+            name: "5. 自分で書く",
             about: "ブロックを使わず、コードだけで書きます (ブロックで覚えたことは、自動ではコードに移りません)",
             items: &[Item { requires: Some(&["proto_button"]), ..proto("proto_code", "仕上げ: コードだけで書く (押すたびに LED を入れ替える)", "前の読みを覚える変数で「押された瞬間」を見つけ、LED の状態を入れ替える (トグル)", Some("同じスケッチを実物の Arduino に書き込み、ボタンのチャタリングで 2 回入れ替わることがないか試します")) }],
         },

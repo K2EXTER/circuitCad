@@ -70,6 +70,7 @@
   - 回路とのつなぎは `app/breadboard/pin_parts.rs`: 通信の線は、2.2 kΩ までの抵抗 1 本を通して足を探す。WS2812B は DOUT → DIN をたどって 1 つの鎖、MAX7219 は DOUT で数珠つなぎ。**MAX7219 の走査は回路で解かない**: 1 秒に 800 回の切り替えを解くと実時間の 1000 倍、1 ms に 1 桁でも 40 倍かかった。SEG と DIG の間の LED (`Element::Diode`) を探し、平均の電流を `Live::currents` に直接入れ、合計だけを電源から引く。
   - 仮の値: WS2812B の 1 色 12 mA、HC-SR04 が何も聞こえないときの 38 ms (どちらもデータシートに無い)。DS18B20 の番号は部品番号から作る。
   - 試験: `tests/parts.rs` (`firmware/parts.ino`、9 種を 1 つのスケッチで)、回路と一緒は `live.rs` の `the_thermometer_shows_the_room` など 4 つ (サンプルのスケッチ)。
+- **市販のライブラリでの確認** (2026-12-31、`tests/user_libs.rs`、ふだんは `ignored`): OneWire 2.3.8・DallasTemperature 4.1.0・DHT sensor library 1.4.7・Adafruit NeoPixel 1.16.0・LedControl 1.0.6・HX711 0.7.5・NewPing 1.9.7・Adafruit MCP3008 1.3.3・Adafruit BME280 2.3.0・BH1750 1.3.0・Adafruit PWM Servo Driver 3.0.3・RTClib 2.1.4 (DS3231) で、値が全部合った。部品の側の直しは要らなかった。NewPing は 1 cm を 57 µs と数えるので、データシートの 58 µs より 2 % 大きく読む。ライブラリの中身を含む ELF はリポジトリに入れない (作り方は試験の頭)。23LC1024・25LC256・INA219 と DS1307 は、ライブラリでは試していない。
   - 引き上げ (GPPU) を入れた直後に足を読むと、回路がまだ追いついておらず Low に見える。入れた時点で High とし、次に回路を見たときの値で上書きする。
   - 時計はスケッチが動いている間だけ進む。中身は EEPROM と同じ `Breadboard.eeproms` に残り、次に電源を入れたときに続きから。
   - 試験 `tests/chips.rs` (`chips.ino`: 5 つを Wire だけで読み書き。うるう年・世紀・12 時間表示・目覚まし・割り込み)、`live.rs` の 4 つ (サンプル 3 つと、DAC の電圧を ADC で測る)。

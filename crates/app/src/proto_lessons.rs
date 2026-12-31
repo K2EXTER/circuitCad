@@ -185,6 +185,32 @@ fn probes_on(s: &LessonState, a: &str, b: &str) -> bool {
     (r.eq_ignore_ascii_case(a) && k.eq_ignore_ascii_case(b)) || (r.eq_ignore_ascii_case(b) && k.eq_ignore_ascii_case(a))
 }
 
+/// The last whole line of the serial monitor.
+fn last_line(s: &LessonState) -> String {
+    let whole = s.serial.rfind('\n').map_or("", |k| &s.serial[..k]);
+    whole.lines().rev().map(str::trim).find(|l| !l.is_empty()).unwrap_or("").to_string()
+}
+
+/// The numbers among a line's words.
+fn numbers(line: &str) -> Vec<f64> {
+    line.split_whitespace().filter_map(|w| w.parse().ok()).collect()
+}
+
+/// The sketch has this text, however it is spaced.
+fn sketch_has(s: &LessonState, text: &str) -> bool {
+    s.sketch.as_ref().is_some_and(|t| t.split_whitespace().collect::<String>().contains(text))
+}
+
+/// The distance the sketch told last (cm).
+fn distance(s: &LessonState) -> Option<f64> {
+    last_line(s).strip_suffix("cm").and_then(|n| n.trim().parse().ok())
+}
+
+/// Every colour LED is red.
+fn all_red(s: &LessonState) -> bool {
+    !s.colours.is_empty() && s.colours.iter().all(|c| c[0] > 0 && c[1] == 0)
+}
+
 /// What happens over time: D1 seen lit and dark (a blink), the knob at both ends, and the LED's state after a button is let go.
 fn note(s: &LessonState, m: &mut Memo) {
     if lit(s, "D1") {
@@ -218,7 +244,7 @@ fn note(s: &LessonState, m: &mut Memo) {
 
 // ------------------------------------------------------------------ the lessons
 
-pub const LESSONS: &[ProtoLesson] = &[BREADBOARD, METER, BLINK, SCOPE, BUTTON, POT, CODE];
+pub const LESSONS: &[ProtoLesson] = &[BREADBOARD, METER, BLINK, SCOPE, BUTTON, POT, CODE, I2C, SPI, ONEWIRE, TIMING];
 
 const BREADBOARD: ProtoLesson = ProtoLesson {
     id: "proto_breadboard",
@@ -399,6 +425,120 @@ const CODE: ProtoLesson = ProtoLesson {
             title: "押すたびに LED が入れ替わるように書き換えて、確かめる",
             detail: "loop() の中を書き換え、電源を入れて SW1 を押して放します。LED が点いたままになり、もう 1 回押して放すと消えれば、できています。",
             done: |s, m| !s.blocks && m.saw("on_after_release") && m.saw("off_after_release"),
+        },
+    ],
+};
+
+const I2C: ProtoLesson = ProtoLesson {
+    id: "proto_i2c",
+    title: "I²C: 2 本の線に部品をいくつもつなぐ (アドレス)",
+    goal: "温度・湿度・気圧の BME280 と、明るさの BH1750 を、同じ 2 本の線 (SDA と SCL) で読みます。相手を選ぶのは「アドレス」という番号だと、わざと間違えて確かめます",
+    about: "I²C (アイ・スクエア・シー) は、データの SDA と、拍子を取る SCL の 2 本だけで、たくさんの部品と話す決まりです。マイコンははじめに番号 (アドレス) を言い、その番号の部品だけが返事をします。BME280 は 0x76、BH1750 は 0x23 です。同じ番号の部品は 2 つ並べられません (足のつなぎ方で番号を変えられる部品もあります)。\n\nどの部品も、線を Low に引くか放すかしかしません。放したときに High へ戻すのが、R2 と R3 の「引き上げ (プルアップ) 抵抗」です。無いと、だれも返事ができません。",
+    safety: "安全: BME280 と BH1750 は 5V につなぐと壊れます。電源も引き上げの抵抗も 3.3V (Nano の 3V3) からです。このレッスンは「本物の命令で動かす」で動くので、arduino-cli (Arduino IDE に入っています) が要ります。初めてのコンパイルは数十秒かかります。",
+    sample: include_str!("../../../docs/examples/weather_bme280.schjson"),
+    steps: &[
+        ProtoStep {
+            title: "電源を入れて、値が出るのを見る",
+            detail: "「電源」を「入」にします。コンパイルが終わると、シリアルモニタに、温度・湿度・気圧・明るさが 1 秒ごとに出ます。",
+            done: |s, _| s.powered && last_line(s).contains("hPa"),
+        },
+        ProtoStep {
+            title: "部屋を明るくする",
+            detail: "つまみの V1 を 0.6V より上にします (1V が 1000 lx)。シリアルモニタの明るさ (lx) が増えます。",
+            done: |s, _| s.powered && numbers(&last_line(s)).last().is_some_and(|lx| *lx >= 550.0) && last_line(s).contains("lx"),
+        },
+        ProtoStep {
+            title: "わざとアドレスを間違える",
+            detail: "スケッチの「BME = 0x76」を「BME = 0x77」に変えます。0x77 の部品はいないので、だれも返事をせず、「BME280 ?」と出ます。実物でも、センサーが見つからないときは、まずアドレスを疑います。",
+            done: |s, _| s.powered && sketch_has(s, "BME=0x77") && s.serial.contains("BME280 ?"),
+        },
+        ProtoStep {
+            title: "元のアドレスに戻す",
+            detail: "「0x76」に戻すと、また値が出ます。",
+            done: |s, _| s.powered && sketch_has(s, "BME=0x76") && last_line(s).contains("hPa"),
+        },
+    ],
+};
+
+const SPI: ProtoLesson = ProtoLesson {
+    id: "proto_spi",
+    title: "SPI: 話す相手を CS で選ぶ (ADC とメモリ)",
+    goal: "3 本の線を、電圧を測る MCP3008 と、電源を切っても消えないメモリ 25LC256 が一緒に使います。相手を選ぶのは番号ではなく、1 本ずつの CS の線です",
+    about: "SPI (エス・ピー・アイ) は、拍子の SCK、マイコンから部品への MOSI、部品からマイコンへの MISO の 3 本を共有し、部品ごとに CS (チップセレクト) を 1 本ずつ引きます。CS を Low にされた部品だけが話します。\n\nI²C と比べると、速い (数 MHz〜) かわりに、部品が増えるほど足が要ります。引き上げの抵抗は要りません。\n\nこの回路の DHT22 は SPI ではなく、1 本の線で温度と湿度を送る部品です。",
+    safety: "このレッスンは「本物の命令で動かす」で動くので、arduino-cli (Arduino IDE に入っています) が要ります。初めてのコンパイルは数十秒かかります。",
+    sample: include_str!("../../../docs/examples/spi_logger_mcp3008.schjson"),
+    steps: &[
+        ProtoStep {
+            title: "電源を入れて、測った値を見る",
+            detail: "「電源」を「入」にします。はじめに、メモリに残っている数 (「0 records」) が出て、そのあと 2 秒ごとに、電圧と温度と湿度が出ます。",
+            done: |s, _| s.powered && last_line(s).contains(" V "),
+        },
+        ProtoStep {
+            title: "ボリュームを回して、電圧を変える",
+            detail: "ブレッドボードのボリューム VR1 を、4.5V より上になるまで回します。MCP3008 が測った電圧が、次の行から変わります。",
+            done: |s, _| s.powered && last_line(s).contains(" V ") && numbers(&last_line(s)).first().is_some_and(|v| *v >= 4.5),
+        },
+        ProtoStep {
+            title: "電源を切って、もう一度入れる",
+            detail: "「電源」を「切」にしてから「入」にします。はじめの行の数が、前に残した分だけ増えています。Arduino の中の変数は消えますが、25LC256 に書いた数は残ります。",
+            done: |s, _| s.powered && s.serial.lines().next().is_some_and(|l| l.contains("records") && numbers(l).first().is_some_and(|n| *n >= 1.0)),
+        },
+    ],
+};
+
+const ONEWIRE: ProtoLesson = ProtoLesson {
+    id: "proto_onewire",
+    title: "1 本の線で話す温度計 (DS18B20 と 7 セグメント)",
+    goal: "電源のほかに 1 本の線だけで話す DS18B20 の温度を、4 桁の 7 セグメントに出します。1 と 0 を、線を Low に引く時間の長さで送ることを、スケッチで見ます",
+    about: "DS18B20 の「1-Wire」には、拍子を取る線がありません。マイコンが線を短く (15 µs より短く) Low に引けば 1、長く (60 µs) 引けば 0 です。読むときは、マイコンが一瞬だけ引き、センサーが引き続ければ 0、放せば 1 です。時間が決まりなので、送っている間は割り込みを止めます (noInterrupts)。\n\n部品には 1 個ずつ違う番号が入っていて、1 本の線に何個でもつなげます。R2 (4.7kΩ) は I²C と同じ引き上げの抵抗です。\n\n表示のほうは、MAX7219 に 16 ビットを送ると、4 桁を順に速く光らせ続けてくれます。マイコンの足は 3 本で済みます。",
+    safety: "このレッスンは「本物の命令で動かす」で動くので、arduino-cli (Arduino IDE に入っています) が要ります。初めてのコンパイルは数十秒かかります。",
+    sample: include_str!("../../../docs/examples/thermometer_max7219.schjson"),
+    steps: &[
+        ProtoStep {
+            title: "電源を入れて、数字が光るのを見る",
+            detail: "「電源」を「入」にします。1 秒ほどで、ブレッドボードの上の表示に「周りの温度」が出ます (はじめの測定に 0.75 秒かかります)。",
+            done: |s, _| s.powered && !numbers(&last_line(s)).is_empty(),
+        },
+        ProtoStep {
+            title: "部屋を暑くする",
+            detail: "「周りの温度」のつまみを 35℃ より上にします。回路がはじめから動き直し、表示も変わります。",
+            done: |s, _| s.powered && s.room_c >= 35.0 && numbers(&last_line(s)).first().is_some_and(|t| *t >= 34.0),
+        },
+        ProtoStep {
+            title: "表示を明るくする",
+            detail: "スケッチの「display(0x0A, 8)」の 8 を 15 に変えます (0〜15)。MAX7219 は、1 桁を光らせる時間の割合で明るさを変えています。",
+            done: |s, _| s.powered && sketch_has(s, "display(0x0A,15)") && !numbers(&last_line(s)).is_empty(),
+        },
+    ],
+};
+
+const TIMING: ProtoLesson = ProtoLesson {
+    id: "proto_timing",
+    title: "時間の長さで話す部品 (距離センサーとフルカラー LED)",
+    goal: "HC-SR04 は、音が返るまでの時間を High の長さで教えます。WS2812B は、1 µs より短い High の長さで色を受け取ります。どちらも「時間」が言葉です",
+    about: "HC-SR04 の TRIG に 10 µs の High を入れると、超音波が出て、ECHO が「音が行って帰る時間」だけ High になります。音は 1 秒に約 340 m 進むので、1 cm の往復は約 58 µs です。スケッチは pulseIn で長さを測り、58 で割って cm にします。\n\nWS2812B は、1 個に 24 ビット (緑・赤・青が 8 ビットずつ) を受け取り、残りを次の LED へ流します。だから 1 本の線で何個でも並びます。0 と 1 は、High が 0.4 µs か 0.8 µs かの違いだけで、digitalWrite (1 回に数 µs) では間に合いません。スケッチは足のレジスタ (PORTD) を直接書いています。ふだんは Adafruit NeoPixel などのライブラリに任せます。",
+    safety: "このレッスンは「本物の命令で動かす」で動くので、arduino-cli (Arduino IDE に入っています) が要ります。初めてのコンパイルは数十秒かかります。",
+    sample: include_str!("../../../docs/examples/distance_ws2812b.schjson"),
+    steps: &[
+        ProtoStep {
+            title: "電源を入れて、距離と光を見る",
+            detail: "「電源」を「入」にします。80cm なので、LED が 2 つ緑に光り、シリアルモニタに距離が出ます。",
+            done: |s, _| s.powered && last_line(s).ends_with("cm") && s.colours.iter().any(|c| c[1] > 0),
+        },
+        ProtoStep {
+            title: "近づける",
+            detail: "つまみの V1 を 0.2V より下にします (1V が 1m)。4 つとも赤になります。",
+            done: |s, _| s.powered && all_red(s),
+        },
+        ProtoStep {
+            title: "遠ざける",
+            detail: "V1 を 2V より上にします。遠いので、全部消えます。",
+            done: |s, _| s.powered && distance(s).is_some_and(|cm| cm > 200.0) && s.colours.iter().all(|c| *c == [0; 3]),
+        },
+        ProtoStep {
+            title: "赤になる距離を変える",
+            detail: "スケッチの「cm > 20」を「cm > 40」に変え、V1 を 0.3V にします。30cm でも、4 つとも赤になります。",
+            done: |s, _| s.powered && all_red(s) && distance(s).is_some_and(|cm| (22.0..40.0).contains(&cm)),
         },
     ],
 };

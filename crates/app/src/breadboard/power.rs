@@ -242,12 +242,16 @@ impl BreadboardView {
                 }
             });
         }
+        // the real chip is chosen, but its sketch did not compile: the sketch box says why
+        let unbuilt = lv.mcus.iter().any(|m| m.real.is_none() && !m.waiting && sch.sketch_real.contains(&m.refdes));
         if !lv.sensors.is_empty() {
             // a part only the real chip reads: say so where it is not read
             let read: Vec<&str> = lv.sensors.iter().filter(|s| !s.on.is_empty()).map(|s| s.refdes.as_str()).collect();
             let waiting = lv.mcus.iter().any(|m| m.waiting);
             for s in lv.sensors.iter().filter(|s| !read.contains(&s.refdes.as_str())) {
-                let why = if lv.mcus.iter().all(|m| m.real.is_none() && !m.waiting) {
+                let why = if unbuilt {
+                    continue;
+                } else if lv.mcus.iter().all(|m| m.real.is_none() && !m.waiting) {
                     i18n::trf!("{} は I²C でマイコンと話す部品です。使うには、スケッチの欄で「本物の命令で動かす」を選んでください", s.refdes)
                 } else if waiting {
                     continue;
@@ -258,7 +262,9 @@ impl BreadboardView {
             }
         }
         for p in lv.parts.iter().filter(|p| p.on.is_none()) {
-            let why = if lv.mcus.iter().all(|m| m.real.is_none() && !m.waiting) {
+            let why = if unbuilt {
+                continue;
+            } else if lv.mcus.iter().all(|m| m.real.is_none() && !m.waiting) {
                 i18n::trf!("{} はマイコンと細かいタイミングで話す部品です。使うには、スケッチの欄で「本物の命令で動かす」を選んでください", p.refdes)
             } else if lv.mcus.iter().any(|m| m.waiting) {
                 continue;

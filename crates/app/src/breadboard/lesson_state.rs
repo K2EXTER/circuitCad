@@ -52,6 +52,10 @@ pub struct LessonState {
     pub blocks: bool,
     /// The text of the first microcontroller's sketch.
     pub sketch: Option<String>,
+    /// The room's temperature the parts take (deg C).
+    pub room_c: f64,
+    /// The colour each WS2812B shows (red, green, blue).
+    pub colours: Vec<[u8; 3]>,
 }
 
 impl BreadboardView {
@@ -83,6 +87,8 @@ impl BreadboardView {
                 .unwrap_or_default(),
             blocks,
             sketch,
+            room_c: self.temp_c.unwrap_or_else(|| sch.board_temp()),
+            colours: live.map(|lv| lv.parts.iter().filter(|p| p.kind == avr_sim::PinPart::Ws2812b).map(|p| p.colour).collect()).unwrap_or_default(),
         }
     }
 }

@@ -67,6 +67,7 @@
 - 読まれないセンサーには理由を出す: スケッチが今の読み方 (Wire が無い) なら「本物のマイコンの命令で動かす」を、本物でつながっていなければ「SDA・SCL がつながっていません」。
 - サンプル `arduino_sht31` (28 ℃ 以上で D13 の LED)。試験 `the_real_chip_reads_the_sht31_on_its_bus` (avr-sim の `sht3x.elf` で読む・湿度を変える・SDA を外すと応答なし)。サンプルのスケッチそのものは arduino-cli が要るので試験にせず、手で 27 ℃ で消え 30 ℃ で点く (8.6 mA) のを確かめた。
 - arduino-cli には Arduino IDE 2 の設定ファイル (`~/.arduinoIDE/arduino-cli.yaml`) を `--config-file` で渡す (`firmware::ide_config`)。渡さないと、arduino-cli は OneDrive が動かした「ドキュメント」の下を探し、IDE で入れたライブラリが見つからなかった。
+- **足りないライブラリ** (`firmware::missing_library`): コンパイラの「DHT.h: No such file or directory」から見出しの名前を取り、表 `LIBRARIES` でライブラリの名前にする。スケッチの欄 (`library_ui`) に名前と「ライブラリを入れる」を出す。押したときだけ `arduino-cli lib install` を別のスレッドで動かし (IDE と同じフォルダ)、終わったら失敗したビルドを忘れてやり直す。表に無い見出しは、綴りとライブラリマネージャの案内だけ。
 
 ## Arduino Mega (W5 ③、2026-11-26)
 

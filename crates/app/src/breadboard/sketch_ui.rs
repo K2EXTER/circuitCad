@@ -86,6 +86,9 @@ const SKETCH_UNDO_MAX: usize = 100;
 /// A sketch being built by arduino-cli for the real chip on another thread: the chip's program when it is done (or why not).
 pub type RealBuild = std::sync::Arc<std::sync::Mutex<Option<Result<avr_sim::Image, String>>>>;
 
+/// A library being installed on another thread: None while it goes on.
+pub type InstallRun = std::sync::Arc<std::sync::Mutex<Option<Result<(), String>>>>;
+
 /// A number for a sketch's text and its board (the builds are kept by it).
 pub fn text_key(text: &str, board: sim_core::sketch::Board) -> u64 {
     use std::hash::{Hash, Hasher};
@@ -343,9 +346,12 @@ impl BreadboardView {
                 Some(Some(Ok(img))) => {
                     ui.colored_label(crate::theme::ok(), i18n::trf!("✔ コンパイルできました (プログラム {} バイト)。電源を入れると動きます", img.flash.len()));
                 }
-                Some(Some(Err(e))) => {
-                    ui.colored_label(crate::theme::error(), i18n::tr_dyn(&e));
-                }
+                Some(Some(Err(e))) => match sch_core::firmware::missing_library(&e) {
+                    Some(m) => self.library_ui(ui, &m, text, board),
+                    None => {
+                        ui.colored_label(crate::theme::error(), i18n::tr_dyn(&e));
+                    }
+                },
             }
         } else {
             match sim_core::sketch::compile(text, board) {
@@ -355,6 +361,50 @@ impl BreadboardView {
                 Err(e) => {
                     ui.colored_label(crate::theme::error(), i18n::trf!("{} 行目: {}", e.line, i18n::tr_dyn(&e.message)));
                 }
+            }
+        }
+    }
+
+    /// A sketch that needs a library that is not there: which one, and a button that installs it and builds again.
+    fn library_ui(&mut self, ui: &mut egui::Ui, m: &sch_core::firmware::MissingLibrary, text: &str, board: sim_core::sketch::Board) {
+        let Some(name) = m.library else {
+            ui.colored_label(crate::theme::error(), i18n::trf!("「{}」が見つかりません", m.header));
+            ui.label(i18n::tr("綴り (大文字と小文字も) を確かめてください。合っていれば、これを含むライブラリが入っていません。Arduino IDE の「ツール → ライブラリを管理」で、この名前を探して入れてください"));
+            return;
+        };
+        ui.colored_label(crate::theme::error(), i18n::trf!("スケッチが使う「{}」が見つかりません。ライブラリ「{}」に入っています", m.header, name));
+        let state = self.library.as_ref().filter(|(n, _)| *n == name).map(|(_, slot)| slot.lock().unwrap().clone());
+        match state {
+            Some(None) => {
+                ui.spinner();
+                ui.label(i18n::tr("ライブラリを入れています…"));
+                ui.ctx().request_repaint_after(std::time::Duration::from_millis(250));
+            }
+            Some(Some(Ok(()))) => {
+                // there now: the build that failed is forgotten, and goes again
+                self.library = None;
+                self.real_builds.retain(|_, b| !matches!(&*b.lock().unwrap(), Some(Err(_))));
+                self.real_build(text, board);
+                self.restart = true;
+            }
+            other => {
+                if let Some(Some(Err(e))) = other {
+                    ui.colored_label(crate::theme::error(), i18n::tr_dyn(&e));
+                }
+                if ui
+                    .button(i18n::tr("ライブラリを入れる"))
+                    .on_hover_text(i18n::tr("arduino-cli が、Arduino のサイトからライブラリと、それが使うほかのライブラリをダウンロードして、Arduino IDE と同じフォルダに入れます。終わると、もう一度コンパイルします"))
+                    .clicked()
+                {
+                    let slot = InstallRun::default();
+                    let to = slot.clone();
+                    self.library = Some((name, slot));
+                    std::thread::spawn(move || {
+                        let r = sch_core::firmware::install_library(name);
+                        *to.lock().unwrap() = Some(r);
+                    });
+                }
+                ui.label(egui::RichText::new(i18n::trf!("自分で入れるなら、Arduino IDE の「ツール → ライブラリを管理」で「{}」を探します", name)).small().color(NOTE));
             }
         }
     }

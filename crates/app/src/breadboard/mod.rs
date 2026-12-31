@@ -149,6 +149,8 @@ pub struct BreadboardView {
     sketch_key: u64,
     /// The sketches built by arduino-cli for the real chip (W5 (b)), by their text (`sketch_ui::text_key`): None while it builds.
     real_builds: std::collections::HashMap<u64, sketch_ui::RealBuild>,
+    /// The Arduino library being installed (its name), or the last one that failed.
+    library: Option<(&'static str, sketch_ui::InstallRun)>,
     /// The line being typed in each board's serial monitor (sent to the real chip with Enter or 送る).
     serial_input: std::collections::HashMap<String, String>,
     /// The board whose sketch is open in its own window (a bigger editor with line numbers), if any.

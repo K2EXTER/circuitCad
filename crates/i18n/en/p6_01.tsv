@@ -197,7 +197,7 @@ LED に流れる電流が狙いどおりか (明るさと寿命)	Whether the LED
 コンデンサの電圧は遅れて出る (位相)。リアクタンス Xc = 1 ÷ (2π f C)、R と合わせたインピーダンス Z = √(R² + Xc²)	A capacitor's voltage lags behind (phase). Reactance Xc = 1 ÷ (2π f C), and together with R, impedance Z = √(R² + Xc²)
 2 チャンネルのオシロで、RC の入力とコンデンサの電圧の山の高さと時刻の差を読み、周波数を変えて比べます	With a 2-channel oscilloscope, read the peak heights and the time difference between the RC's input and the capacitor voltage, and compare at different frequencies
 試作の道: ブレッドボードと Arduino	The prototype path: breadboard and Arduino
-試作のタブで、ブレッドボードに部品を差して電源を入れ、テスターとオシロで測る練習をします。そのあと、Arduino のスケッチを回路と一緒に動かし、ボタン・ボリューム・PWM を、ブロックとコードの両方で書きます。最後は、ブロックを使わずにコードだけで書く課題です	In the prototype tab, practice plugging parts into a breadboard, turning on the power, and measuring with a multimeter and an oscilloscope. Then run Arduino sketches together with the circuit, and write button, potentiometer and PWM programs in both blocks and code. The last task is to write one in code only, without blocks
+試作のタブで、ブレッドボードに部品を差して電源を入れ、テスターとオシロで測る練習をします。そのあと、Arduino のスケッチを回路と一緒に動かし、ボタン・ボリューム・PWM を、ブロックとコードの両方で書きます。センサーや表示の IC とも話します。最後は、ブロックを使わずにコードだけで書く課題です	In the prototype tab, practice plugging parts into a breadboard, turning on the power, and measuring with a multimeter and an oscilloscope. Then run Arduino sketches together with the circuit, and write button, potentiometer and PWM programs in both blocks and code. You also talk to sensor and display chips. The last task is to write one in code only, without blocks
 1. ブレッドボードとテスター	1. Breadboard and multimeter
 穴のつながり方と、テスターのレンジ (電圧は並列・電流は直列・抵抗は電源を切って)	How the holes are connected, and the multimeter's ranges (voltage in parallel, current in series, resistance with the power off)
 縦の 5 つの穴と電源の列。足を違う列に差すと動かない。回路図との照合の赤い丸	The 5 holes in a column, and the power rails. With a leg in the wrong column it doesn't work. The red circles of the check against the schematic
@@ -216,7 +216,7 @@ INPUT_PULLUP で押していない間は HIGH、押すと LOW。押した回数�
 ボリュームの電圧を数として読み、PWM で LED の明るさを変えます	Read a potentiometer's voltage as a number, and change an LED's brightness with PWM
 analogRead は 0〜1023、analogWrite (PWM) は 0〜255 の割合。つまみで明るさが変わる	analogRead gives 0–1023; analogWrite (PWM) takes a ratio of 0–255. The knob changes the brightness
 ボリュームを回しながら、A0 の電圧をテスターで、シリアルモニタの数と比べます	While turning the potentiometer, compare the voltage of A0 on a multimeter with the number in the serial monitor
-4. 自分で書く	4. Writing it yourself
+5. 自分で書く	5. Writing it yourself
 ブロックを使わず、コードだけで書きます (ブロックで覚えたことは、自動ではコードに移りません)	Write in code only, without blocks (what you learned with blocks does not carry over to code by itself)
 前の読みを覚える変数で「押された瞬間」を見つけ、LED の状態を入れ替える (トグル)	Find "the moment it is pressed" with a variable that remembers the last reading, and flip the LED's state (toggle)
 同じスケッチを実物の Arduino に書き込み、ボタンのチャタリングで 2 回入れ替わることがないか試します	Upload the same sketch to a real Arduino, and see whether button bounce ever flips it twice
