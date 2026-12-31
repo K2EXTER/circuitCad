@@ -1,0 +1,233 @@
+{
+  "family": {
+    "maker": "Microchip",
+    "drum": "出力電圧",
+    "drum_tip": "出力の電圧です。つなぐ相手 (マイコンやセンサ) の電源電圧に合わせます。入力は、これにドロップアウト電圧を足したより高くします。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "series": "MCP1700 (SOT-23)",
+    "kind": "低消費の LDO (250 mA、面実装)",
+    "size": "SOT-23",
+    "default": "MCP1700T-3002E/TT",
+    "range": "出力 (1.2〜5 V)",
+    "search": "低消費 LDO 低ドロップアウト レギュレータ 電池 乾電池 リチウム 省電力 スリープ マイコン 電源 MCP1700T SOT-23",
+    "also": [{"name": "MCP1700-3302", "key": 3.3, "label": "3.3 V"}]
+  },
+  "base": {
+    "fit": {
+      "kind": "regulator",
+      "read": "2026-12-31",
+      "source": "Microchip MCP1700 データシート (DS20001826E, 2018)",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Low-Quiescent-Current-LDO-20001826E.pdf",
+      "from_figures": "電流制限は表の短絡電流 408 mA を、入出力の差によらず一定にした。周波数によるリップル除去は図 2-14 (VR = 1.2 V) の点 (50 kHz より上の山は表さない)",
+      "iq": 1.6e-06,
+      "ilim": [{"diff": 1.0, "amps": 0.408}, {"diff": 5.0, "amps": 0.408}],
+      "noise": {"density": 3e-06},
+      "rr": 44.0,
+      "rr_f": 100.0,
+      "rr_curve": [[100.0, 44.0], [300.0, 35.0], [1000.0, 27.0], [3000.0, 19.0], [10000.0, 12.5], [30000.0, 5.0], [50000.0, 3.0]]
+    },
+    "part": {
+      "category": "レギュレータ",
+      "prefix": "U",
+      "description": "MCP1700 とても消費の少ないレギュレータ ${V} V ${I} mA (SOT-23、ピン1=GND 2=VOUT 3=VIN)。自分で使う電流が 1.6 µA だけなので、電池で何か月も動かす回路に。入力は 2.3〜6 V (リチウム電池・乾電池 3 本)。出力に 1 µF のコンデンサを付ける。データシート (Microchip) の表から作った等価モデル",
+      "footprint_name": "SOT-23",
+      "height": 1.1,
+      "pins": [{"number": "3", "name": "VIN", "side": "left"}, {"number": "2", "name": "VOUT", "side": "right"}, {"number": "1", "name": "GND", "side": "bottom"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": -0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+          {"pin": "2", "x": 0.95, "y": -0.95, "shape": "rect", "w": 0.9, "h": 0.8},
+          {"pin": "3", "x": 0.0, "y": 0.95, "shape": "rect", "w": 0.9, "h": 0.8}
+        ]
+      },
+      "sim": {"kind": "subckt", "pins": ["3", "1", "2"]},
+      "companions": [
+        {"name": "CIN", "kind": "C", "value": "1u", "pin": "3", "to": "GND"},
+        {"name": "COUT", "kind": "C", "value": "1u", "pin": "2", "to": "GND", "note": "セラミック 1µF 以上"}
+      ],
+      "ratings": {"v_max": 6.0, "t_max": 125.0, "theta_ja": 212.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 1.2,
+      "label": "1.2 V",
+      "vars": {"V": "1.2", "I": "200"},
+      "fit": {
+        "name": "MCP1700T-1202E/TT",
+        "cite": "Microchip MCP1700 データシート の DC CHARACTERISTICS (1.2 V)",
+        "vout": 1.2,
+        "vrange": [1.176, 1.224],
+        "vin0": 2.3,
+        "line": 0.009,
+        "rout": 0.06003,
+        "vdo0": 0.0,
+        "rdo": 0.75,
+        "remarks": ["line 0.75 %/V and load 1 %: the table's typ, whose signs it leaves open; dropout 0.150 V at 200 mA"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 1.2, "dropout": 0.15}},
+        "ratings": {
+          "i_max": 0.2,
+          "rows": [
+            {"name": "出力電圧", "value": "1.2 V ±2 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "0.15 V (代表)、0.35 V (最大。200 mA)"},
+            {"name": "出力の電流", "value": "200 mA"},
+            {"name": "自分で使う電流", "value": "1.6 µA (代表)、4 µA (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vout", "min": 1.176, "max": 1.224, "vin": 2.3, "io": 0.0001}, {"is": "iq", "max": 4e-06}]
+    },
+    {
+      "key": 1.8,
+      "label": "1.8 V",
+      "vars": {"V": "1.8", "I": "200"},
+      "fit": {
+        "name": "MCP1700T-1802E/TT",
+        "cite": "Microchip MCP1700 データシート の DC CHARACTERISTICS (1.8 V)",
+        "vout": 1.8,
+        "vrange": [1.764, 1.836],
+        "vin0": 2.8,
+        "line": 0.0135,
+        "rout": 0.090045,
+        "vdo0": 0.0,
+        "rdo": 0.75,
+        "remarks": ["line 0.75 %/V and load 1 %: the table's typ, whose signs it leaves open; dropout 0.150 V at 200 mA"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 1.8, "dropout": 0.15}},
+        "ratings": {
+          "i_max": 0.2,
+          "rows": [
+            {"name": "出力電圧", "value": "1.8 V ±2 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "0.15 V (代表)、0.35 V (最大。200 mA)"},
+            {"name": "出力の電流", "value": "200 mA"},
+            {"name": "自分で使う電流", "value": "1.6 µA (代表)、4 µA (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vout", "min": 1.764, "max": 1.836, "vin": 2.8, "io": 0.0001}, {"is": "dropout", "max": 0.35, "io": 0.2}, {"is": "iq", "max": 4e-06}]
+    },
+    {
+      "key": 2.5,
+      "label": "2.5 V",
+      "vars": {"V": "2.5", "I": "250"},
+      "fit": {
+        "name": "MCP1700T-2502E/TT",
+        "cite": "Microchip MCP1700 データシート の DC CHARACTERISTICS (2.5 V)",
+        "vout": 2.5,
+        "vrange": [2.45, 2.55],
+        "vin0": 3.5,
+        "line": 0.01875,
+        "rout": 0.10004,
+        "vdo0": 0.0,
+        "rdo": 0.712,
+        "remarks": ["line 0.75 %/V and load 1 %: the table's typ, whose signs it leaves open; dropout 0.178 V at 250 mA"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 2.5, "dropout": 0.178}},
+        "ratings": {
+          "i_max": 0.25,
+          "rows": [
+            {"name": "出力電圧", "value": "2.5 V ±2 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "0.178 V (代表)、0.35 V (最大。250 mA)"},
+            {"name": "出力の電流", "value": "250 mA"},
+            {"name": "自分で使う電流", "value": "1.6 µA (代表)、4 µA (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vout", "min": 2.45, "max": 2.55, "vin": 3.5, "io": 0.0001}, {"is": "dropout", "max": 0.35, "io": 0.25}, {"is": "iq", "max": 4e-06}]
+    },
+    {
+      "key": 2.8,
+      "label": "2.8 V",
+      "vars": {"V": "2.8", "I": "250"},
+      "fit": {
+        "name": "MCP1700T-2802E/TT",
+        "cite": "Microchip MCP1700 データシート の DC CHARACTERISTICS (2.8 V)",
+        "vout": 2.8,
+        "vrange": [2.744, 2.856],
+        "vin0": 3.8,
+        "line": 0.021,
+        "rout": 0.112045,
+        "vdo0": 0.0,
+        "rdo": 0.712,
+        "remarks": ["line 0.75 %/V and load 1 %: the table's typ, whose signs it leaves open; dropout 0.178 V at 250 mA"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 2.8, "dropout": 0.178}},
+        "ratings": {
+          "i_max": 0.25,
+          "rows": [
+            {"name": "出力電圧", "value": "2.8 V ±2 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "0.178 V (代表)、0.35 V (最大。250 mA)"},
+            {"name": "出力の電流", "value": "250 mA"},
+            {"name": "自分で使う電流", "value": "1.6 µA (代表)、4 µA (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vout", "min": 2.744, "max": 2.856, "vin": 3.8, "io": 0.0001}, {"is": "dropout", "max": 0.35, "io": 0.25}, {"is": "iq", "max": 4e-06}]
+    },
+    {
+      "key": 3.0,
+      "label": "3 V",
+      "vars": {"V": "3", "I": "250"},
+      "fit": {
+        "name": "MCP1700T-3002E/TT",
+        "cite": "Microchip MCP1700 データシート の DC CHARACTERISTICS (3 V)",
+        "vout": 3.0,
+        "vrange": [2.94, 3.06],
+        "vin0": 4.0,
+        "line": 0.0225,
+        "rout": 0.120048,
+        "vdo0": 0.0,
+        "rdo": 0.712,
+        "remarks": ["line 0.75 %/V and load 1 %: the table's typ, whose signs it leaves open; dropout 0.178 V at 250 mA"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 3.0, "dropout": 0.178}},
+        "ratings": {
+          "i_max": 0.25,
+          "rows": [
+            {"name": "出力電圧", "value": "3 V ±2 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "0.178 V (代表)、0.35 V (最大。250 mA)"},
+            {"name": "出力の電流", "value": "250 mA"},
+            {"name": "自分で使う電流", "value": "1.6 µA (代表)、4 µA (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vout", "min": 2.94, "max": 3.06, "vin": 4.0, "io": 0.0001}, {"is": "dropout", "max": 0.35, "io": 0.25}, {"is": "iq", "max": 4e-06}]
+    },
+    {
+      "key": 5.0,
+      "label": "5 V",
+      "vars": {"V": "5", "I": "250"},
+      "fit": {
+        "name": "MCP1700T-5002E/TT",
+        "cite": "Microchip MCP1700 データシート の DC CHARACTERISTICS (5 V)",
+        "vout": 5.0,
+        "vrange": [4.9, 5.1],
+        "vin0": 6.0,
+        "line": 0.0375,
+        "rout": 0.20008,
+        "vdo0": 0.0,
+        "rdo": 0.712,
+        "remarks": ["line 0.75 %/V and load 1 %: the table's typ, whose signs it leaves open; dropout 0.178 V at 250 mA"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 5.0, "dropout": 0.178}},
+        "ratings": {
+          "i_max": 0.25,
+          "rows": [
+            {"name": "出力電圧", "value": "5 V ±2 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "0.178 V (代表)、0.35 V (最大。250 mA)"},
+            {"name": "出力の電流", "value": "250 mA"},
+            {"name": "自分で使う電流", "value": "1.6 µA (代表)、4 µA (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vout", "min": 4.9, "max": 5.1, "vin": 6.0, "io": 0.0001}, {"is": "dropout", "max": 0.35, "io": 0.25}, {"is": "iq", "max": 4e-06}]
+    }
+  ]
+}

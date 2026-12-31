@@ -1,0 +1,177 @@
+{
+  "family": {
+    "maker": "Vishay",
+    "series": "VS-36MB",
+    "kind": "ブリッジダイオード (35 A、放熱器にねじ止め)",
+    "size": "D-34 (28.5 mm 角)",
+    "default": "36MB80A",
+    "drum": "逆電圧 VRRM",
+    "drum_tip": "VRRM は逆向きにかけてよい電圧の最大。回路の最大の電圧 (交流なら実効値の 1.41 倍 + 余裕) の 1.5〜2 倍ほどのものを選びます。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "VRRM (200〜1200 V)",
+    "search": "ブリッジ 整流 全波 交流 直流 AC 電源 トランス 大電流 35A 平型端子 ファストン KBPC3510 KBPC GBPC 放熱"
+  },
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-31",
+      "bridge": true,
+      "is_max": 1e-06,
+      "source": "Vishay VS-MB シリーズ データシート (Document Number 93563, Revision 15-Jan-2019)",
+      "url": "https://www.vishay.com/docs/93563/vs-mb.pdf",
+      "forward": {"at": "図 7 (1 素子の順方向の特性) の 25 °C", "points": [[1.5, 0.7224], [2, 0.7453], [5, 0.8236], [10, 0.8909], [20, 0.9711], [55, 1.144], [100, 1.3104]]},
+      "breakdown": {"note": "降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM ${V} V に置いた (電流は 1 素子 7 µA: ほかの素子の漏れを合わせて、表の IRRM の最大 10 µA に収まる値。実物は、ふつうこれより高い電圧で降伏します)", "less_is": true},
+      "capacitance": {"at": "データシートに容量の値もグラフも無いので、入れていません", "points": []},
+      "no_recovery": "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+      "remarks": [
+        "the pin numbers are ours: the case only marks + - ~ ~ at its tabs",
+        "the footprint: four holes for wires (the part is screwed onto a heat sink and has 6.35 mm push-on tabs), 10.16 mm apart"
+      ]
+    },
+    "part": {
+      "category": "整流ダイオード",
+      "prefix": "D",
+      "glyph": "bridge",
+      "footprint_name": "Bridge_Wire_1x4_P10.16",
+      "description": "放熱器にねじで付けるブリッジダイオード ${V} V 35 A (28.5 mm 角、6.35 mm の平型端子 4 本、中央にねじの穴)。大きいトランスの整流・バッテリー充電器・モーターの電源に。35 A はケースを 60 ℃ 以下に保ったとき。基板には載らないので、フットプリントは線をはんだ付けする穴 4 つ (ピン 1 = +、2・3 = 交流、4 = −)。端子の並びは本体の刻印で確かめる。データシート (Vishay) の特性の図から作った等価モデル",
+      "pins": [
+        {"number": "2", "name": "AC1", "side": "left"},
+        {"number": "3", "name": "AC2", "side": "right"},
+        {"number": "1", "name": "+", "side": "top"},
+        {"number": "4", "name": "-", "side": "bottom"}
+      ],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": -15.24, "y": 0.0, "shape": "rect", "w": 5.6, "h": 5.6, "drill": 2.6},
+          {"pin": "2", "x": -5.08, "y": 0.0, "shape": "circle", "w": 5.6, "h": 5.6, "drill": 2.6},
+          {"pin": "3", "x": 5.08, "y": 0.0, "shape": "circle", "w": 5.6, "h": 5.6, "drill": 2.6},
+          {"pin": "4", "x": 15.24, "y": 0.0, "shape": "circle", "w": 5.6, "h": 5.6, "drill": 2.6}
+        ]
+      },
+      "sim": {"kind": "subckt", "pins": ["2", "3", "1", "4"]},
+      "ratings": {"i_max": 35.0, "t_max": 150.0, "theta_jc": 1.2}
+    }
+  },
+  "variants": [
+    {
+      "key": 200.0,
+      "label": "200 V",
+      "vars": {"V": "200"},
+      "fit": {"name": "36MB20A", "breakdown": {"v": 200.0, "i": 7e-06}},
+      "part": {
+        "ratings": {
+          "v_max": 200.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 素子)", "value": "1.14 V (最大)", "condition": "IF = 55 A (整流の電流は 2 素子を通る)"},
+            {"name": "出力電流", "value": "35 A", "condition": "ケース 60 ℃、抵抗・コイルの負荷"},
+            {"name": "サージ電流 IFSM", "value": "475 A", "condition": "10 ms の半波 1 回"},
+            {"name": "I²t", "value": "1130 A²s", "condition": "10 ms (ヒューズ選びに)"},
+            {"name": "熱抵抗 θJC", "value": "1.2 ℃/W (最大)", "condition": "接合部からケースまで (全体)"},
+            {"name": "絶縁", "value": "2700 V", "condition": "端子と底面の間、50 Hz 1 秒"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.14, "at": 55.0, "allow": 1.15, "because": "図の 25 °C の曲線が、表の最大とほぼ同じ高さ"}, {"is": "ir", "max": 1e-05, "vr": 200.0}]
+    },
+    {
+      "key": 400.0,
+      "label": "400 V",
+      "vars": {"V": "400"},
+      "fit": {"name": "36MB40A", "breakdown": {"v": 400.0, "i": 7e-06}},
+      "part": {
+        "ratings": {
+          "v_max": 400.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 素子)", "value": "1.14 V (最大)", "condition": "IF = 55 A (整流の電流は 2 素子を通る)"},
+            {"name": "出力電流", "value": "35 A", "condition": "ケース 60 ℃、抵抗・コイルの負荷"},
+            {"name": "サージ電流 IFSM", "value": "475 A", "condition": "10 ms の半波 1 回"},
+            {"name": "I²t", "value": "1130 A²s", "condition": "10 ms (ヒューズ選びに)"},
+            {"name": "熱抵抗 θJC", "value": "1.2 ℃/W (最大)", "condition": "接合部からケースまで (全体)"},
+            {"name": "絶縁", "value": "2700 V", "condition": "端子と底面の間、50 Hz 1 秒"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.14, "at": 55.0, "allow": 1.15, "because": "図の 25 °C の曲線が、表の最大とほぼ同じ高さ"}, {"is": "ir", "max": 1e-05, "vr": 400.0}]
+    },
+    {
+      "key": 600.0,
+      "label": "600 V",
+      "vars": {"V": "600"},
+      "fit": {"name": "36MB60A", "breakdown": {"v": 600.0, "i": 7e-06}},
+      "part": {
+        "ratings": {
+          "v_max": 600.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 素子)", "value": "1.14 V (最大)", "condition": "IF = 55 A (整流の電流は 2 素子を通る)"},
+            {"name": "出力電流", "value": "35 A", "condition": "ケース 60 ℃、抵抗・コイルの負荷"},
+            {"name": "サージ電流 IFSM", "value": "475 A", "condition": "10 ms の半波 1 回"},
+            {"name": "I²t", "value": "1130 A²s", "condition": "10 ms (ヒューズ選びに)"},
+            {"name": "熱抵抗 θJC", "value": "1.2 ℃/W (最大)", "condition": "接合部からケースまで (全体)"},
+            {"name": "絶縁", "value": "2700 V", "condition": "端子と底面の間、50 Hz 1 秒"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.14, "at": 55.0, "allow": 1.15, "because": "図の 25 °C の曲線が、表の最大とほぼ同じ高さ"}, {"is": "ir", "max": 1e-05, "vr": 600.0}]
+    },
+    {
+      "key": 800.0,
+      "label": "800 V",
+      "vars": {"V": "800"},
+      "fit": {"name": "36MB80A", "breakdown": {"v": 800.0, "i": 7e-06}},
+      "part": {
+        "ratings": {
+          "v_max": 800.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 素子)", "value": "1.14 V (最大)", "condition": "IF = 55 A (整流の電流は 2 素子を通る)"},
+            {"name": "出力電流", "value": "35 A", "condition": "ケース 60 ℃、抵抗・コイルの負荷"},
+            {"name": "サージ電流 IFSM", "value": "475 A", "condition": "10 ms の半波 1 回"},
+            {"name": "I²t", "value": "1130 A²s", "condition": "10 ms (ヒューズ選びに)"},
+            {"name": "熱抵抗 θJC", "value": "1.2 ℃/W (最大)", "condition": "接合部からケースまで (全体)"},
+            {"name": "絶縁", "value": "2700 V", "condition": "端子と底面の間、50 Hz 1 秒"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.14, "at": 55.0, "allow": 1.15, "because": "図の 25 °C の曲線が、表の最大とほぼ同じ高さ"}, {"is": "ir", "max": 1e-05, "vr": 800.0}]
+    },
+    {
+      "key": 1000.0,
+      "label": "1000 V",
+      "vars": {"V": "1000"},
+      "fit": {"name": "36MB100A", "breakdown": {"v": 1000.0, "i": 7e-06}},
+      "part": {
+        "ratings": {
+          "v_max": 1000.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 素子)", "value": "1.14 V (最大)", "condition": "IF = 55 A (整流の電流は 2 素子を通る)"},
+            {"name": "出力電流", "value": "35 A", "condition": "ケース 60 ℃、抵抗・コイルの負荷"},
+            {"name": "サージ電流 IFSM", "value": "475 A", "condition": "10 ms の半波 1 回"},
+            {"name": "I²t", "value": "1130 A²s", "condition": "10 ms (ヒューズ選びに)"},
+            {"name": "熱抵抗 θJC", "value": "1.2 ℃/W (最大)", "condition": "接合部からケースまで (全体)"},
+            {"name": "絶縁", "value": "2700 V", "condition": "端子と底面の間、50 Hz 1 秒"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.14, "at": 55.0, "allow": 1.15, "because": "図の 25 °C の曲線が、表の最大とほぼ同じ高さ"}, {"is": "ir", "max": 1e-05, "vr": 1000.0}]
+    },
+    {
+      "key": 1200.0,
+      "label": "1200 V",
+      "vars": {"V": "1200"},
+      "fit": {"name": "36MB120A", "breakdown": {"v": 1200.0, "i": 7e-06}},
+      "part": {
+        "ratings": {
+          "v_max": 1200.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 素子)", "value": "1.14 V (最大)", "condition": "IF = 55 A (整流の電流は 2 素子を通る)"},
+            {"name": "出力電流", "value": "35 A", "condition": "ケース 60 ℃、抵抗・コイルの負荷"},
+            {"name": "サージ電流 IFSM", "value": "475 A", "condition": "10 ms の半波 1 回"},
+            {"name": "I²t", "value": "1130 A²s", "condition": "10 ms (ヒューズ選びに)"},
+            {"name": "熱抵抗 θJC", "value": "1.2 ℃/W (最大)", "condition": "接合部からケースまで (全体)"},
+            {"name": "絶縁", "value": "2700 V", "condition": "端子と底面の間、50 Hz 1 秒"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.14, "at": 55.0, "allow": 1.15, "because": "図の 25 °C の曲線が、表の最大とほぼ同じ高さ"}, {"is": "ir", "max": 1e-05, "vr": 1200.0}]
+    }
+  ]
+}

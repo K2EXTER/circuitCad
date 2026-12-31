@@ -1,0 +1,267 @@
+{
+  "family": {
+    "maker": "Microchip",
+    "drum": "出力電圧",
+    "drum_tip": "出力の電圧です。つなぐ相手 (マイコンやセンサ) の電源電圧に合わせます。入力は、これにドロップアウト電圧を足したより高くします。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "series": "MCP1702 (TO-92)",
+    "kind": "低消費の LDO (250 mA、入力 13.2 V まで、足つき)",
+    "size": "TO-92",
+    "default": "MCP1702-3302E/TO",
+    "range": "出力 (1.2〜5 V)",
+    "search": "低消費 LDO 低ドロップアウト レギュレータ 電池 乾電池 リチウム 省電力 スリープ マイコン 電源 9V 006P 足つき ブレッドボード TO-92",
+    "also": [{"name": "MCP1702-3302E/TO", "key": 3.3, "label": "3.3 V"}, {"name": "MCP1702-5002E/TO", "key": 5.0, "label": "5 V"}]
+  },
+  "base": {
+    "fit": {
+      "kind": "regulator",
+      "read": "2026-12-31",
+      "source": "Microchip MCP1702 データシート (DS22008E, 2010)",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/22008E.pdf",
+      "from_figures": "電流制限は表の短絡電流 400 mA を、入出力の差によらず一定にした。リップル除去は表の 44 dB (100 Hz、VR = 1.2 V の品)",
+      "iq": 2e-06,
+      "ilim": [{"diff": 1.0, "amps": 0.4}, {"diff": 5.0, "amps": 0.4}],
+      "noise": {"density": 8e-06},
+      "rr": 44.0,
+      "rr_f": 100.0
+    },
+    "part": {
+      "category": "レギュレータ",
+      "prefix": "U",
+      "description": "MCP1702 とても消費の少ないレギュレータ ${V} V ${I} mA (TO-92、ピン1=GND 2=VIN 3=VOUT)。自分で使う電流が 2 µA だけなので、電池で何か月も動かす回路に。入力は 2.7〜13.2 V (9 V の電池で使える)。出力に 1 µF のコンデンサを付ける。ピンの並びは 78L05 と違う。データシート (Microchip) の表から作った等価モデル",
+      "footprint_name": "TO-92_inline",
+      "pins": [{"number": "2", "name": "VIN", "side": "left"}, {"number": "3", "name": "VOUT", "side": "right"}, {"number": "1", "name": "GND", "side": "bottom"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": -2.54, "y": 0, "shape": "rect", "w": 1.6, "h": 1.6, "drill": 0.8},
+          {"pin": "2", "x": 0, "y": 0, "shape": "circle", "w": 1.6, "drill": 0.8},
+          {"pin": "3", "x": 2.54, "y": 0, "shape": "circle", "w": 1.6, "drill": 0.8}
+        ]
+      },
+      "companions": [
+        {"name": "CIN", "kind": "C", "value": "1u", "pin": "2", "to": "GND", "note": "入力のコンデンサ"},
+        {"name": "COUT", "kind": "C", "value": "1u", "pin": "3", "to": "GND", "note": "出力のコンデンサ (1〜22 µF)"}
+      ],
+      "sim": {"kind": "subckt", "pins": ["2", "1", "3"]},
+      "ratings": {"v_max": 13.2, "t_max": 125.0, "theta_ja": 131.9}
+    }
+  },
+  "variants": [
+    {
+      "key": 1.2,
+      "label": "1.2 V",
+      "vars": {"V": "1.2", "I": "200"},
+      "fit": {
+        "name": "MCP1702-1202E/TO",
+        "cite": "Microchip MCP1702 データシート の DC CHARACTERISTICS (1.2 V)",
+        "vout": 1.2,
+        "vrange": [1.176, 1.224],
+        "vin0": 3.45,
+        "line": 0.0012,
+        "rout": 0.0603015,
+        "vdo0": 1.0,
+        "rdo": 5.0,
+        "remarks": [
+          "below 2.5 V the table gives the output current at an input instead of a dropout (typ 100 mA at 2.7 V to 250 mA at 3.45 V): the line through these two"
+        ]
+      },
+      "part": {
+        "sim": {"params": {"vout": 1.2, "dropout": 2.0}},
+        "ratings": {
+          "i_max": 0.2,
+          "rows": [
+            {"name": "出力電圧", "value": "1.2 V ±2 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "入力 2.7 V で 100 mA、3.45 V で 250 mA まで (代表)"},
+            {"name": "出力の電流", "value": "200 mA"},
+            {"name": "自分で使う電流", "value": "2 µA (代表)、5 µA (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vout", "min": 1.176, "max": 1.224, "vin": 3.45, "io": 0.0001}, {"is": "iq", "max": 5e-06}]
+    },
+    {
+      "key": 1.5,
+      "label": "1.5 V",
+      "vars": {"V": "1.5", "I": "200"},
+      "fit": {
+        "name": "MCP1702-1502E/TO",
+        "cite": "Microchip MCP1702 データシート の DC CHARACTERISTICS (1.5 V)",
+        "vout": 1.5,
+        "vrange": [1.47, 1.53],
+        "vin0": 3.45,
+        "line": 0.0015,
+        "rout": 0.0753769,
+        "vdo0": 0.7,
+        "rdo": 5.0,
+        "remarks": [
+          "below 2.5 V the table gives the output current at an input instead of a dropout (typ 100 mA at 2.7 V to 250 mA at 3.45 V): the line through these two"
+        ]
+      },
+      "part": {
+        "sim": {"params": {"vout": 1.5, "dropout": 1.7}},
+        "ratings": {
+          "i_max": 0.2,
+          "rows": [
+            {"name": "出力電圧", "value": "1.5 V ±2 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "入力 2.7 V で 100 mA、3.45 V で 250 mA まで (代表)"},
+            {"name": "出力の電流", "value": "200 mA"},
+            {"name": "自分で使う電流", "value": "2 µA (代表)、5 µA (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vout", "min": 1.47, "max": 1.53, "vin": 3.45, "io": 0.0001}, {"is": "iq", "max": 5e-06}]
+    },
+    {
+      "key": 1.8,
+      "label": "1.8 V",
+      "vars": {"V": "1.8", "I": "200"},
+      "fit": {
+        "name": "MCP1702-1802E/TO",
+        "cite": "Microchip MCP1702 データシート の DC CHARACTERISTICS (1.8 V)",
+        "vout": 1.8,
+        "vrange": [1.764, 1.836],
+        "vin0": 3.45,
+        "line": 0.0018,
+        "rout": 0.0904523,
+        "vdo0": 0.4,
+        "rdo": 5.0,
+        "remarks": [
+          "below 2.5 V the table gives the output current at an input instead of a dropout (typ 100 mA at 2.7 V to 250 mA at 3.45 V): the line through these two"
+        ]
+      },
+      "part": {
+        "sim": {"params": {"vout": 1.8, "dropout": 1.4}},
+        "ratings": {
+          "i_max": 0.2,
+          "rows": [
+            {"name": "出力電圧", "value": "1.8 V ±2 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "入力 2.7 V で 100 mA、3.45 V で 250 mA まで (代表)"},
+            {"name": "出力の電流", "value": "200 mA"},
+            {"name": "自分で使う電流", "value": "2 µA (代表)、5 µA (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vout", "min": 1.764, "max": 1.836, "vin": 3.45, "io": 0.0001}, {"is": "iq", "max": 5e-06}]
+    },
+    {
+      "key": 2.5,
+      "label": "2.5 V",
+      "vars": {"V": "2.5", "I": "250"},
+      "fit": {
+        "name": "MCP1702-2502E/TO",
+        "cite": "Microchip MCP1702 データシート の DC CHARACTERISTICS (2.5 V)",
+        "vout": 2.5,
+        "vrange": [2.45, 2.55],
+        "vin0": 3.65,
+        "line": 0.0025,
+        "rout": 0.100402,
+        "vdo0": 0.0,
+        "rdo": 3.0,
+        "remarks": ["dropout 0.75 V at 250 mA (typ)"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 2.5, "dropout": 0.75}},
+        "ratings": {
+          "i_max": 0.25,
+          "rows": [
+            {"name": "出力電圧", "value": "2.5 V ±2 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "0.75 V (代表)、1.1 V (最大。250 mA)"},
+            {"name": "出力の電流", "value": "250 mA"},
+            {"name": "自分で使う電流", "value": "2 µA (代表)、5 µA (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vout", "min": 2.45, "max": 2.55, "vin": 3.65, "io": 0.0001}, {"is": "dropout", "max": 1.1, "io": 0.25}, {"is": "iq", "max": 5e-06}]
+    },
+    {
+      "key": 2.8,
+      "label": "2.8 V",
+      "vars": {"V": "2.8", "I": "250"},
+      "fit": {
+        "name": "MCP1702-2802E/TO",
+        "cite": "Microchip MCP1702 データシート の DC CHARACTERISTICS (2.8 V)",
+        "vout": 2.8,
+        "vrange": [2.744, 2.856],
+        "vin0": 3.831,
+        "line": 0.0028,
+        "rout": 0.11245,
+        "vdo0": 0.0,
+        "rdo": 2.5,
+        "remarks": ["dropout 0.625 V at 250 mA (typ)"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 2.8, "dropout": 0.625}},
+        "ratings": {
+          "i_max": 0.25,
+          "rows": [
+            {"name": "出力電圧", "value": "2.8 V ±2 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "0.625 V (代表)、0.975 V (最大。250 mA)"},
+            {"name": "出力の電流", "value": "250 mA"},
+            {"name": "自分で使う電流", "value": "2 µA (代表)、5 µA (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vout", "min": 2.744, "max": 2.856, "vin": 3.831, "io": 0.0001}, {"is": "dropout", "max": 0.975, "io": 0.25}, {"is": "iq", "max": 5e-06}]
+    },
+    {
+      "key": 3.0,
+      "label": "3 V",
+      "vars": {"V": "3", "I": "250"},
+      "fit": {
+        "name": "MCP1702-3002E/TO",
+        "cite": "Microchip MCP1702 データシート の DC CHARACTERISTICS (3 V)",
+        "vout": 3.0,
+        "vrange": [2.94, 3.06],
+        "vin0": 4.035,
+        "line": 0.003,
+        "rout": 0.120482,
+        "vdo0": 0.0,
+        "rdo": 2.5,
+        "remarks": ["dropout 0.625 V at 250 mA (typ)"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 3.0, "dropout": 0.625}},
+        "ratings": {
+          "i_max": 0.25,
+          "rows": [
+            {"name": "出力電圧", "value": "3 V ±2 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "0.625 V (代表)、0.975 V (最大。250 mA)"},
+            {"name": "出力の電流", "value": "250 mA"},
+            {"name": "自分で使う電流", "value": "2 µA (代表)、5 µA (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vout", "min": 2.94, "max": 3.06, "vin": 4.035, "io": 0.0001}, {"is": "dropout", "max": 0.975, "io": 0.25}, {"is": "iq", "max": 5e-06}]
+    },
+    {
+      "key": 4.0,
+      "label": "4 V",
+      "vars": {"V": "4", "I": "250"},
+      "fit": {
+        "name": "MCP1702-4002E/TO",
+        "cite": "Microchip MCP1702 データシート の DC CHARACTERISTICS (4 V)",
+        "vout": 4.0,
+        "vrange": [3.92, 4.08],
+        "vin0": 4.805,
+        "line": 0.004,
+        "rout": 0.160643,
+        "vdo0": 0.0,
+        "rdo": 2.1,
+        "remarks": ["dropout 0.525 V at 250 mA (typ)"]
+      },
+      "part": {
+        "sim": {"params": {"vout": 4.0, "dropout": 0.525}},
+        "ratings": {
+          "i_max": 0.25,
+          "rows": [
+            {"name": "出力電圧", "value": "4 V ±2 %", "condition": "25 ℃"},
+            {"name": "ドロップアウト電圧", "value": "0.525 V (代表)、0.725 V (最大。250 mA)"},
+            {"name": "出力の電流", "value": "250 mA"},
+            {"name": "自分で使う電流", "value": "2 µA (代表)、5 µA (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vout", "min": 3.92, "max": 4.08, "vin": 4.805, "io": 0.0001}, {"is": "dropout", "max": 0.725, "io": 0.25}, {"is": "iq", "max": 5e-06}]
+    }
+  ]
+}

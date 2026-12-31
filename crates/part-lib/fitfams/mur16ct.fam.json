@@ -1,0 +1,127 @@
+{
+  "family": {
+    "maker": "onsemi",
+    "drum": "逆電圧 VRRM (逆回復 trr)",
+    "drum_tip": "VRRM は逆向きにかけてよい電圧の最大。回路の最大の電圧 (交流なら実効値の 1.41 倍 + 余裕) の 1.5〜2 倍ほどのものを選びます。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "series": "MUR1620CT〜MUR1660CT",
+    "kind": "超高速の整流ダイオード 2 個入り (8 A × 2、TO-220)",
+    "size": "TO-220AB",
+    "default": "MUR1660CT",
+    "range": "VRRM (200〜600 V)",
+    "search": "高速 整流 ダイオード ファストリカバリ FRD ウルトラファスト スナバ フライバック 還流 デュアル 2個入り カソードコモン 16A TO-220 MUR1620 MUR1660"
+  },
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-31",
+      "source": "onsemi MUR1620CT シリーズ データシート (MUR1620CT/D Rev. 9, 2025-01)",
+      "url": "https://www.onsemi.com/pdf/datasheet/mur1620ct-d.pdf",
+      "breakdown": {"note": "降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM ${V} V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)", "less_is": true}
+    },
+    "part": {
+      "category": "整流ダイオード",
+      "prefix": "D",
+      "footprint_name": "TO-220-3",
+      "pins": [{"number": "1", "name": "A1", "side": "left"}, {"number": "3", "name": "A2", "side": "left"}, {"number": "2", "name": "K", "side": "right"}],
+      "package": {"type": "single_row", "pins": 3, "pitch": 2.54, "pad_d": 2.0, "drill": 1.1},
+      "sim": {"kind": "subckt", "pins": ["1", "3", "2"]},
+      "description": "超高速整流ダイオード 2 個、カソード共通 ${V} V 8 A × 2、逆回復 ${T} ns 以下 (TO-220、ピン1・3=A 2=K、金属の面も K)。スイッチング電源のセンタータップの整流・2 つの還流をまとめる所に。電流は放熱器に付けたとき。順方向電圧は 8 A で ${F} V 以下。データシート (onsemi) の代表特性から作った等価モデル",
+      "ratings": {"i_max": 8.0, "t_max": 175.0, "theta_ja": 60.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 200.0,
+      "label": "200 V (trr 25 ns)",
+      "vars": {"V": "200", "T": "25", "F": "0.975"},
+      "fit": {
+        "name": "MUR1620CT",
+        "is_max": 4e-06,
+        "breakdown": {"v": 200.0, "i": 5e-06},
+        "forward": {
+          "at": "図 1・図 6・図 11 (1 個あたりの順方向の代表特性) の 25 °C",
+          "points": [[0.2, 0.6702], [0.5, 0.7212], [1, 0.7574], [2, 0.799], [5, 0.8595], [8, 0.9004], [15, 0.9801]]
+        },
+        "capacitance": {"at": "図 17 (1 個あたりの容量の代表特性)", "points": [[1.5, 2.467e-10], [2, 2.287e-10], [5, 1.672e-10], [10, 1.289e-10], [20, 9.52e-11], [50, 6.38e-11]]},
+        "recovery": {"trr": 2.5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 25 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 200.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "0.975 V (最大)", "condition": "IF = 8 A、25 ℃"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 200 V、25 ℃ (150 ℃ では 250 µA)"},
+            {"name": "逆回復時間 trr", "value": "25 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "平均電流", "value": "8 A (1 個)、16 A (全体)", "condition": "放熱器に付けたとき"},
+            {"name": "サージ電流 IFSM (1 個)", "value": "100 A", "condition": "60 Hz の半波 1 回"},
+            {"name": "熱抵抗 θJC (1 個)", "value": "3 ℃/W (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 0.975, "at": 8.0}, {"is": "ir", "max": 5e-06, "vr": 200.0}],
+      "wrap": "common_cathode"
+    },
+    {
+      "key": 400.0,
+      "label": "400 V (trr 50 ns)",
+      "vars": {"V": "400", "T": "50", "F": "1.3"},
+      "fit": {
+        "name": "MUR1640CT",
+        "is_max": 8e-06,
+        "breakdown": {"v": 400.0, "i": 1e-05},
+        "forward": {
+          "at": "図 1・図 6・図 11 (1 個あたりの順方向の代表特性) の 25 °C",
+          "points": [[0.2, 0.7119], [0.5, 0.813], [1, 0.902], [2, 1.013], [5, 1.1868], [8, 1.2812], [15, 1.4824]]
+        },
+        "capacitance": {"at": "図 17 (1 個あたりの容量の代表特性)", "points": [[1.5, 2.467e-10], [2, 2.287e-10], [5, 1.672e-10], [10, 1.289e-10], [20, 9.52e-11], [50, 6.38e-11]]},
+        "recovery": {"trr": 5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 50 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 400.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.3 V (最大)", "condition": "IF = 8 A、25 ℃"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 400 V、25 ℃ (150 ℃ では 500 µA)"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "平均電流", "value": "8 A (1 個)、16 A (全体)", "condition": "放熱器に付けたとき"},
+            {"name": "サージ電流 IFSM (1 個)", "value": "100 A", "condition": "60 Hz の半波 1 回"},
+            {"name": "熱抵抗 θJC (1 個)", "value": "2 ℃/W (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.3, "at": 8.0}, {"is": "ir", "max": 1e-05, "vr": 400.0}],
+      "wrap": "common_cathode"
+    },
+    {
+      "key": 600.0,
+      "label": "600 V (trr 50 ns)",
+      "vars": {"V": "600", "T": "50", "F": "1.5"},
+      "fit": {
+        "name": "MUR1660CT",
+        "is_max": 8e-06,
+        "breakdown": {"v": 600.0, "i": 1e-05},
+        "forward": {
+          "at": "図 1・図 6・図 11 (1 個あたりの順方向の代表特性) の 25 °C",
+          "points": [[0.2, 0.7059], [0.5, 0.8411], [1, 0.9441], [2, 1.0673], [5, 1.2584], [8, 1.3593], [15, 1.5384]]
+        },
+        "capacitance": {"at": "図 17 (1 個あたりの容量の代表特性)", "points": [[1.5, 2.467e-10], [2, 2.287e-10], [5, 1.672e-10], [10, 1.289e-10], [20, 9.52e-11], [50, 6.38e-11]]},
+        "recovery": {"trr": 5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 50 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 600.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.5 V (最大)", "condition": "IF = 8 A、25 ℃"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 600 V、25 ℃ (150 ℃ では 500 µA)"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "平均電流", "value": "8 A (1 個)、16 A (全体)", "condition": "放熱器に付けたとき"},
+            {"name": "サージ電流 IFSM (1 個)", "value": "100 A", "condition": "60 Hz の半波 1 回"},
+            {"name": "熱抵抗 θJC (1 個)", "value": "2 ℃/W (最大)"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.5, "at": 8.0}, {"is": "ir", "max": 1e-05, "vr": 600.0}],
+      "wrap": "common_cathode"
+    }
+  ]
+}

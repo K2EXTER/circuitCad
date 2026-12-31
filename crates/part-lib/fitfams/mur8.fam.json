@@ -1,0 +1,171 @@
+{
+  "family": {
+    "maker": "onsemi",
+    "drum": "逆電圧 VRRM (逆回復 trr)",
+    "drum_tip": "VRRM は逆向きにかけてよい電圧の最大。回路の最大の電圧 (交流なら実効値の 1.41 倍 + 余裕) の 1.5〜2 倍ほどのものを選びます。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "series": "MUR810〜MUR860",
+    "kind": "超高速の整流ダイオード (8 A、TO-220)",
+    "size": "TO-220AC",
+    "default": "MUR860",
+    "range": "VRRM (100〜600 V)",
+    "search": "高速 整流 ダイオード ファストリカバリ FRD ウルトラファスト スナバ フライバック 還流 8A 放熱器 TO-220AC MUR860 MUR820 インバータ PFC"
+  },
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-31",
+      "source": "onsemi MUR820 シリーズ データシート (MUR820/D Rev. 14, 2025-01)",
+      "url": "https://www.onsemi.com/pdf/datasheet/mur820-d.pdf",
+      "breakdown": {"note": "降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM ${V} V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)", "less_is": true}
+    },
+    "part": {
+      "category": "整流ダイオード",
+      "prefix": "D",
+      "glyph": "diode",
+      "footprint_name": "TO-220-2",
+      "pins": [{"number": "1", "name": "K", "side": "right"}, {"number": "3", "name": "A", "side": "left"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "1", "x": -2.54, "y": 0.0, "shape": "rect", "w": 2.2, "h": 2.2, "drill": 1.2},
+          {"pin": "3", "x": 2.54, "y": 0.0, "shape": "circle", "w": 2.2, "drill": 1.2}
+        ]
+      },
+      "sim": {"kind": "model", "element": "D", "pins": ["3", "1"]},
+      "description": "放熱器に付けられる超高速整流ダイオード ${V} V 8 A、逆回復 ${T} ns 以下 (2 本足の TO-220AC、ピン1=K 3=A、金属の面も K)。スイッチング電源の整流・モーターのインバータの還流に。8 A は放熱器に付けたとき。順方向電圧は 8 A で ${F} V 以下。データシート (onsemi) の代表特性から作った等価モデル",
+      "ratings": {"i_max": 8.0, "t_max": 175.0, "theta_ja": 73.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 100.0,
+      "label": "100 V (trr 25 ns)",
+      "vars": {"V": "100", "T": "25", "F": "0.975"},
+      "fit": {
+        "name": "MUR810",
+        "is_max": 4e-06,
+        "breakdown": {"v": 100.0, "i": 5e-06},
+        "forward": {"at": "図 1・図 6・図 11 (順方向の代表特性) の 25 °C", "points": [[0.2, 0.6602], [0.5, 0.7072], [1, 0.7506], [2, 0.7939], [5, 0.8576], [8, 0.8959], [15, 0.9754]]},
+        "capacitance": {"at": "図 20 (容量の代表特性)", "points": [[1.5, 3.348e-10], [2, 3.008e-10], [5, 2.044e-10], [10, 1.557e-10], [20, 1.192e-10], [50, 8.62e-11]]},
+        "recovery": {"trr": 2.5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 25 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 100.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "0.975 V (最大)", "condition": "IF = 8 A、25 ℃"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 100 V、25 ℃ (150 ℃ では 250 µA)"},
+            {"name": "逆回復時間 trr", "value": "25 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "60 Hz の半波 1 回"},
+            {"name": "熱抵抗 θJC", "value": "3 ℃/W (最大)", "condition": "接合部からケースまで"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 0.975, "at": 8.0}, {"is": "ir", "max": 5e-06, "vr": 100.0}]
+    },
+    {
+      "key": 150.0,
+      "label": "150 V (trr 25 ns)",
+      "vars": {"V": "150", "T": "25", "F": "0.975"},
+      "fit": {
+        "name": "MUR815",
+        "is_max": 4e-06,
+        "breakdown": {"v": 150.0, "i": 5e-06},
+        "forward": {"at": "図 1・図 6・図 11 (順方向の代表特性) の 25 °C", "points": [[0.2, 0.6602], [0.5, 0.7072], [1, 0.7506], [2, 0.7939], [5, 0.8576], [8, 0.8959], [15, 0.9754]]},
+        "capacitance": {"at": "図 20 (容量の代表特性)", "points": [[1.5, 3.348e-10], [2, 3.008e-10], [5, 2.044e-10], [10, 1.557e-10], [20, 1.192e-10], [50, 8.62e-11]]},
+        "recovery": {"trr": 2.5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 25 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 150.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "0.975 V (最大)", "condition": "IF = 8 A、25 ℃"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 150 V、25 ℃ (150 ℃ では 250 µA)"},
+            {"name": "逆回復時間 trr", "value": "25 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "60 Hz の半波 1 回"},
+            {"name": "熱抵抗 θJC", "value": "3 ℃/W (最大)", "condition": "接合部からケースまで"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 0.975, "at": 8.0}, {"is": "ir", "max": 5e-06, "vr": 150.0}]
+    },
+    {
+      "key": 200.0,
+      "label": "200 V (trr 25 ns)",
+      "vars": {"V": "200", "T": "25", "F": "0.975"},
+      "fit": {
+        "name": "MUR820",
+        "is_max": 4e-06,
+        "breakdown": {"v": 200.0, "i": 5e-06},
+        "forward": {"at": "図 1・図 6・図 11 (順方向の代表特性) の 25 °C", "points": [[0.2, 0.6602], [0.5, 0.7072], [1, 0.7506], [2, 0.7939], [5, 0.8576], [8, 0.8959], [15, 0.9754]]},
+        "capacitance": {"at": "図 20 (容量の代表特性)", "points": [[1.5, 3.348e-10], [2, 3.008e-10], [5, 2.044e-10], [10, 1.557e-10], [20, 1.192e-10], [50, 8.62e-11]]},
+        "recovery": {"trr": 2.5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 25 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 200.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "0.975 V (最大)", "condition": "IF = 8 A、25 ℃"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 200 V、25 ℃ (150 ℃ では 250 µA)"},
+            {"name": "逆回復時間 trr", "value": "25 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "60 Hz の半波 1 回"},
+            {"name": "熱抵抗 θJC", "value": "3 ℃/W (最大)", "condition": "接合部からケースまで"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 0.975, "at": 8.0}, {"is": "ir", "max": 5e-06, "vr": 200.0}]
+    },
+    {
+      "key": 400.0,
+      "label": "400 V (trr 50 ns)",
+      "vars": {"V": "400", "T": "50", "F": "1.3"},
+      "fit": {
+        "name": "MUR840",
+        "is_max": 8e-06,
+        "breakdown": {"v": 400.0, "i": 1e-05},
+        "forward": {"at": "図 1・図 6・図 11 (順方向の代表特性) の 25 °C", "points": [[0.2, 0.7129], [0.5, 0.8132], [1, 0.9051], [2, 1.0074], [5, 1.1765], [8, 1.2783], [15, 1.4823]]},
+        "capacitance": {"at": "図 20 (容量の代表特性)", "points": [[1.5, 3.348e-10], [2, 3.008e-10], [5, 2.044e-10], [10, 1.557e-10], [20, 1.192e-10], [50, 8.62e-11]]},
+        "recovery": {"trr": 5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 50 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 400.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.3 V (最大)", "condition": "IF = 8 A、25 ℃"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 400 V、25 ℃ (150 ℃ では 500 µA)"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "60 Hz の半波 1 回"},
+            {"name": "熱抵抗 θJC", "value": "2 ℃/W (最大)", "condition": "接合部からケースまで"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.3, "at": 8.0}, {"is": "ir", "max": 1e-05, "vr": 400.0}]
+    },
+    {
+      "key": 600.0,
+      "label": "600 V (trr 50 ns)",
+      "vars": {"V": "600", "T": "50", "F": "1.5"},
+      "fit": {
+        "name": "MUR860",
+        "is_max": 8e-06,
+        "breakdown": {"v": 600.0, "i": 1e-05},
+        "forward": {"at": "図 1・図 6・図 11 (順方向の代表特性) の 25 °C", "points": [[0.2, 0.706], [0.5, 0.8339], [1, 0.9382], [2, 1.0636], [5, 1.2481], [8, 1.353], [15, 1.5582]]},
+        "capacitance": {"at": "図 20 (容量の代表特性)", "points": [[1.5, 3.348e-10], [2, 3.008e-10], [5, 2.044e-10], [10, 1.557e-10], [20, 1.192e-10], [50, 8.62e-11]]},
+        "recovery": {"trr": 5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 50 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 600.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.5 V (最大)", "condition": "IF = 8 A、25 ℃"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 600 V、25 ℃ (150 ℃ では 500 µA)"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "100 A", "condition": "60 Hz の半波 1 回"},
+            {"name": "熱抵抗 θJC", "value": "2 ℃/W (最大)", "condition": "接合部からケースまで"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.5, "at": 8.0}, {"is": "ir", "max": 1e-05, "vr": 600.0}]
+    }
+  ]
+}

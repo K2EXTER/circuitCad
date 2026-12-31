@@ -1,0 +1,414 @@
+[
+  {
+    "name": "MBR1045",
+    "category": "ショットキー",
+    "description": "放熱器に付けられるショットキーバリアダイオード 45 V 10 A (2 本足の TO-220AC、ピン1=K 2=A、金属の面も K)。スイッチング電源の整流・降圧 DC-DC の還流・太陽電池の逆流防止に。10 A は放熱器に付けたとき。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88669/mbr10xx.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.2,
+          "h": 2.2,
+          "drill": 1.2,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.2,
+          "h": 0.0,
+          "drill": 1.2,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-220-2",
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "MBR1045",
+      "text": ".model MBR1045 D(IS=7.674e-06 N=1.165 RS=0.0127 BV=45 IBV=9.233e-05 EG=0.55 XTI=2 CJO=1.198e-09 VJ=1.2 M=0.53)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay MBR10xx データシート (Document Number 88669, Revision 01-Apr-2026)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏は繰り返しの最大逆電圧 VRRM 45 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 150 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.6〜1.1 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay MBR10xx データシート (Document Number 88669, Revision 01-Apr-2026)"
+      }
+    },
+    "ratings": {
+      "v_max": 45.0,
+      "i_max": 10.0,
+      "t_max": 150.0,
+      "theta_jc": 2.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.84 V (最大、20 A)",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.1 mA (最大)",
+          "condition": "VR = 45 V、25 ℃ (125 ℃ では 15 mA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "150 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "2.0 ℃/W (代表)",
+          "condition": "接合部からケースまで"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  },
+  {
+    "name": "MBR1060",
+    "category": "ショットキー",
+    "description": "放熱器に付けられるショットキーバリアダイオード 60 V 10 A (2 本足の TO-220AC、ピン1=K 2=A、金属の面も K)。スイッチング電源の整流・降圧 DC-DC の還流・太陽電池の逆流防止に。10 A は放熱器に付けたとき。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/88669/mbr10xx.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.2,
+          "h": 2.2,
+          "drill": 1.2,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.2,
+          "h": 0.0,
+          "drill": 1.2,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-220-2",
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "MBR1060",
+      "text": ".model MBR1060 D(IS=2.963e-05 N=1.507 RS=0.01741 BV=60 IBV=7.037e-05 EG=0.625 XTI=2 CJO=1.014e-09 VJ=1.2 M=0.57)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay MBR10xx データシート (Document Number 88669, Revision 01-Apr-2026)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏は繰り返しの最大逆電圧 VRRM 60 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 150 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 0.6〜1.2 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay MBR10xx データシート (Document Number 88669, Revision 01-Apr-2026)"
+      }
+    },
+    "ratings": {
+      "v_max": 60.0,
+      "i_max": 10.0,
+      "t_max": 150.0,
+      "theta_jc": 2.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.80 V (最大、10 A)",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.1 mA (最大)",
+          "condition": "VR = 60 V、25 ℃ (125 ℃ では 15 mA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "150 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "2.0 ℃/W (代表)",
+          "condition": "接合部からケースまで"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  },
+  {
+    "name": "MBR1090",
+    "category": "ショットキー",
+    "description": "放熱器に付けられるショットキーバリアダイオード 90 V 10 A (2 本足の TO-220AC、ピン1=K 2=A、金属の面も K)。スイッチング電源の整流・降圧 DC-DC の還流・太陽電池の逆流防止に。10 A は放熱器に付けたとき。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/89193/mbr10100.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.2,
+          "h": 2.2,
+          "drill": 1.2,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.2,
+          "h": 0.0,
+          "drill": 1.2,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-220-2",
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "MBR1090",
+      "text": ".model MBR1090 D(IS=2.972e-06 N=1.143 RS=0.02449 BV=90 IBV=9.703e-05 EG=0.694 XTI=2 CJO=9.006e-09 VJ=0.1 M=0.7)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay MBR1090・MBR10100 データシート (Document Number 89193, Revision 21-May-2019)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 10 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏は繰り返しの最大逆電圧 VRRM 90 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.0〜1.5 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay MBR1090・MBR10100 データシート (Document Number 89193, Revision 21-May-2019)"
+      }
+    },
+    "ratings": {
+      "v_max": 90.0,
+      "i_max": 10.0,
+      "t_max": 150.0,
+      "theta_jc": 2.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.80 V (最大、10 A)",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.1 mA (最大)",
+          "condition": "VR = 90 V、25 ℃ (100 ℃ では 6 mA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "150 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "2.0 ℃/W (代表)",
+          "condition": "接合部からケースまで"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  },
+  {
+    "name": "MBR10100",
+    "category": "ショットキー",
+    "description": "放熱器に付けられるショットキーバリアダイオード 100 V 10 A (2 本足の TO-220AC、ピン1=K 2=A、金属の面も K)。スイッチング電源の整流・降圧 DC-DC の還流・太陽電池の逆流防止に。10 A は放熱器に付けたとき。データシート (Vishay) の代表特性から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/89193/mbr10100.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "2",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.2,
+          "h": 2.2,
+          "drill": 1.2,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.2,
+          "h": 0.0,
+          "drill": 1.2,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-220-2",
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "MBR10100",
+      "text": ".model MBR10100 D(IS=2.972e-06 N=1.143 RS=0.02449 BV=100 IBV=9.703e-05 EG=0.694 XTI=2 CJO=9.006e-09 VJ=0.1 M=0.7)",
+      "pins": [
+        "2",
+        "1"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay MBR1090・MBR10100 データシート (Document Number 89193, Revision 21-May-2019)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 3 (順方向の代表特性) の 25 °C を読んだ 10 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5 (接合容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏は繰り返しの最大逆電圧 VRRM 100 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "温度: 同じ図の 125 °C の曲線に、バンドギャップ EG を当てはめました (XTI = 2)。順方向電圧は、1 °C あたり約 1.0〜1.5 mV 下がります。",
+        "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。",
+        "扱わないもの: 逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay MBR1090・MBR10100 データシート (Document Number 89193, Revision 21-May-2019)"
+      }
+    },
+    "ratings": {
+      "v_max": 100.0,
+      "i_max": 10.0,
+      "t_max": 150.0,
+      "theta_jc": 2.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.80 V (最大、10 A)",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "0.1 mA (最大)",
+          "condition": "VR = 100 V、25 ℃ (100 ℃ では 6 mA)"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "150 A",
+          "condition": "8.3 ms の半波 1 回"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "2.0 ℃/W (代表)",
+          "condition": "接合部からケースまで"
+        }
+      ]
+    },
+    "glyph": "schottky"
+  }
+]

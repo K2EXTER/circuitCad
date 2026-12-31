@@ -1131,6 +1131,50 @@ fn the_triac_fires_on_its_coupler_and_holds_until_the_zero_crossing() {
     assert!(held[1].abs() < 1e-5, "let go: {}", held[1]);
 }
 
+/// The thyristors: a 1 ms gate pulse at 1 ms turns each on for good on 12 V DC, a negative one or a negative supply does not; on AC the
+/// BT151 with its gate held passes the positive half waves only. A BTA16-600BW (three quadrants) stays off with a positive gate
+/// current while MT2 is negative, and the standard BTA16-600B lights there.
+#[test]
+fn the_thyristors_latch_one_way_and_the_snubberless_triac_leaves_its_fourth_quadrant() {
+    // (part, its pins A / K / G, supply, gate pulse, load) → the load's current at 60 ms (held, without the gate, for longer than the model's 20 ms leak)
+    let runs: [(&str, [&str; 3], f64, f64, f64, f64); 9] = [
+        ("BT151-500R", ["2", "1", "3"], 12.0, 5.0, 10.0, 1.1),
+        ("BT151-500R", ["2", "1", "3"], 12.0, -5.0, 10.0, 0.0),
+        ("BT151-500R", ["2", "1", "3"], -12.0, 5.0, 10.0, 0.0),
+        ("BT169D", ["1", "3", "2"], 12.0, 5.0, 100.0, 0.11),
+        ("BT169D", ["1", "3", "2"], -12.0, 5.0, 100.0, 0.0),
+        ("BTA16-600B", ["2", "1", "3"], 12.0, 20.0, 10.0, 1.08),
+        ("BTA16-600B", ["2", "1", "3"], -12.0, 20.0, 10.0, -1.08),
+        ("BTA16-600BW", ["2", "1", "3"], 12.0, 20.0, 10.0, 1.08),
+        ("BTA16-600BW", ["2", "1", "3"], -12.0, 20.0, 10.0, 0.0),
+    ];
+    let got = par_map(&runs, |&(name, [a, k, g], supply, pulse, load, _)| {
+        let p = part(name);
+        let mut c = Circuit::new();
+        vs(&mut c, "V1", "v", "0", supply);
+        let gp = c.node("gp");
+        c.add(Element::VSource { name: "VG".into(), p: gp, n: 0, wave: Waveform::Pulse { v1: 0.0, v2: pulse, td: 1e-3, tr: 1e-6, tf: 1e-6, pw: 1e-3, per: 1.0 }, ac: None });
+        res(&mut c, "RG", "gp", "g", if name.starts_with("BTA") { 100.0 } else { 330.0 });
+        res(&mut c, "RL", "v", "a", load);
+        place(&mut c, &p, "Q1", &[(a, "a"), (k, "0"), (g, "g")]);
+        let t = transient(&c, &TranSettings { tstop: 60e-3, tstep: 10e-6, uic: true }).unwrap();
+        *t.signal("I(RL)").unwrap().values.last().unwrap()
+    });
+    for (r, i) in runs.iter().zip(&got) {
+        assert!((i - r.5).abs() < 0.03, "{} on {} V with a {} V pulse: {i} A", r.0, r.2, r.3);
+    }
+    let mut c = Circuit::new();
+    let ac = c.node("ac");
+    c.add(Element::VSource { name: "VAC".into(), p: ac, n: 0, wave: Waveform::Sin { vo: 0.0, va: 34.0, freq: 50.0, td: 0.0, theta: 0.0, phase: 0.0 }, ac: None });
+    vs(&mut c, "VG", "gp", "0", 5.0);
+    res(&mut c, "RG", "gp", "g", 330.0);
+    res(&mut c, "RL", "ac", "a", 10.0);
+    place(&mut c, &part("BT151-500R"), "Q1", &[("2", "a"), ("1", "0"), ("3", "g")]);
+    let t = transient(&c, &TranSettings { tstop: 40e-3, tstep: 20e-6, uic: true }).unwrap();
+    let i = &t.signal("I(RL)").unwrap().values;
+    assert!(i.iter().copied().fold(f64::MIN, f64::max) > 3.2 && i.iter().copied().fold(f64::MAX, f64::min) > -1e-3, "half waves only");
+}
+
 /// The TDK CGA NP0 capacitors in an AC analysis (1 A of AC into the part: the voltage is |Z|) against the |Z| of TDK's product
 /// pages (the "Download data as CSV" of the Impedance graph, 2026-11): a tenth of the self-resonance, the CSV's lowest point and
 /// twice it (the 10 pF's CSV ends at 1.5 times). The models' ESR and ESL were fitted to the curve up to three times the

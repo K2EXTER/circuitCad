@@ -1,0 +1,884 @@
+[
+  {
+    "name": "36MB20A",
+    "category": "整流ダイオード",
+    "description": "放熱器にねじで付けるブリッジダイオード 200 V 35 A (28.5 mm 角、6.35 mm の平型端子 4 本、中央にねじの穴)。大きいトランスの整流・バッテリー充電器・モーターの電源に。35 A はケースを 60 ℃ 以下に保ったとき。基板には載らないので、フットプリントは線をはんだ付けする穴 4 つ (ピン 1 = +、2・3 = 交流、4 = −)。端子の並びは本体の刻印で確かめる。データシート (Vishay) の特性の図から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/93563/vs-mb.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "4",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -15.24,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -5.08,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 5.08,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": 15.24,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "Bridge_Wire_1x4_P10.16",
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "36MB20A",
+      "text": ".subckt 36MB20A ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=1e-06 N=2.017 RS=0.003628 BV=200 IBV=6e-06)\n.ends 36MB20A",
+      "pins": [
+        "2",
+        "3",
+        "1",
+        "4"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay VS-MB シリーズ データシート (Document Number 93563, Revision 15-Jan-2019)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 7 (1 素子の順方向の特性) の 25 °C を読んだ 7 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 1 µA に止めて N・RS を当てはめています。",
+        "接合容量: データシートに容量の値もグラフも無いので、入れていません。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 200 V に置いた (電流は 1 素子 7 µA: ほかの素子の漏れを合わせて、表の IRRM の最大 10 µA に収まる値。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay VS-MB シリーズ データシート (Document Number 93563, Revision 15-Jan-2019)"
+      }
+    },
+    "ratings": {
+      "v_max": 200.0,
+      "i_max": 35.0,
+      "t_max": 150.0,
+      "theta_jc": 1.2,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.14 V (最大)",
+          "condition": "IF = 55 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "出力電流",
+          "value": "35 A",
+          "condition": "ケース 60 ℃、抵抗・コイルの負荷"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "475 A",
+          "condition": "10 ms の半波 1 回"
+        },
+        {
+          "name": "I²t",
+          "value": "1130 A²s",
+          "condition": "10 ms (ヒューズ選びに)"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "1.2 ℃/W (最大)",
+          "condition": "接合部からケースまで (全体)"
+        },
+        {
+          "name": "絶縁",
+          "value": "2700 V",
+          "condition": "端子と底面の間、50 Hz 1 秒"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  },
+  {
+    "name": "36MB40A",
+    "category": "整流ダイオード",
+    "description": "放熱器にねじで付けるブリッジダイオード 400 V 35 A (28.5 mm 角、6.35 mm の平型端子 4 本、中央にねじの穴)。大きいトランスの整流・バッテリー充電器・モーターの電源に。35 A はケースを 60 ℃ 以下に保ったとき。基板には載らないので、フットプリントは線をはんだ付けする穴 4 つ (ピン 1 = +、2・3 = 交流、4 = −)。端子の並びは本体の刻印で確かめる。データシート (Vishay) の特性の図から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/93563/vs-mb.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "4",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -15.24,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -5.08,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 5.08,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": 15.24,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "Bridge_Wire_1x4_P10.16",
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "36MB40A",
+      "text": ".subckt 36MB40A ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=1e-06 N=2.017 RS=0.003628 BV=400 IBV=6e-06)\n.ends 36MB40A",
+      "pins": [
+        "2",
+        "3",
+        "1",
+        "4"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay VS-MB シリーズ データシート (Document Number 93563, Revision 15-Jan-2019)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 7 (1 素子の順方向の特性) の 25 °C を読んだ 7 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 1 µA に止めて N・RS を当てはめています。",
+        "接合容量: データシートに容量の値もグラフも無いので、入れていません。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 400 V に置いた (電流は 1 素子 7 µA: ほかの素子の漏れを合わせて、表の IRRM の最大 10 µA に収まる値。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay VS-MB シリーズ データシート (Document Number 93563, Revision 15-Jan-2019)"
+      }
+    },
+    "ratings": {
+      "v_max": 400.0,
+      "i_max": 35.0,
+      "t_max": 150.0,
+      "theta_jc": 1.2,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.14 V (最大)",
+          "condition": "IF = 55 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "出力電流",
+          "value": "35 A",
+          "condition": "ケース 60 ℃、抵抗・コイルの負荷"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "475 A",
+          "condition": "10 ms の半波 1 回"
+        },
+        {
+          "name": "I²t",
+          "value": "1130 A²s",
+          "condition": "10 ms (ヒューズ選びに)"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "1.2 ℃/W (最大)",
+          "condition": "接合部からケースまで (全体)"
+        },
+        {
+          "name": "絶縁",
+          "value": "2700 V",
+          "condition": "端子と底面の間、50 Hz 1 秒"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  },
+  {
+    "name": "36MB60A",
+    "category": "整流ダイオード",
+    "description": "放熱器にねじで付けるブリッジダイオード 600 V 35 A (28.5 mm 角、6.35 mm の平型端子 4 本、中央にねじの穴)。大きいトランスの整流・バッテリー充電器・モーターの電源に。35 A はケースを 60 ℃ 以下に保ったとき。基板には載らないので、フットプリントは線をはんだ付けする穴 4 つ (ピン 1 = +、2・3 = 交流、4 = −)。端子の並びは本体の刻印で確かめる。データシート (Vishay) の特性の図から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/93563/vs-mb.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "4",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -15.24,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -5.08,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 5.08,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": 15.24,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "Bridge_Wire_1x4_P10.16",
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "36MB60A",
+      "text": ".subckt 36MB60A ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=1e-06 N=2.017 RS=0.003628 BV=600 IBV=6e-06)\n.ends 36MB60A",
+      "pins": [
+        "2",
+        "3",
+        "1",
+        "4"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay VS-MB シリーズ データシート (Document Number 93563, Revision 15-Jan-2019)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 7 (1 素子の順方向の特性) の 25 °C を読んだ 7 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 1 µA に止めて N・RS を当てはめています。",
+        "接合容量: データシートに容量の値もグラフも無いので、入れていません。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 600 V に置いた (電流は 1 素子 7 µA: ほかの素子の漏れを合わせて、表の IRRM の最大 10 µA に収まる値。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay VS-MB シリーズ データシート (Document Number 93563, Revision 15-Jan-2019)"
+      }
+    },
+    "ratings": {
+      "v_max": 600.0,
+      "i_max": 35.0,
+      "t_max": 150.0,
+      "theta_jc": 1.2,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.14 V (最大)",
+          "condition": "IF = 55 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "出力電流",
+          "value": "35 A",
+          "condition": "ケース 60 ℃、抵抗・コイルの負荷"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "475 A",
+          "condition": "10 ms の半波 1 回"
+        },
+        {
+          "name": "I²t",
+          "value": "1130 A²s",
+          "condition": "10 ms (ヒューズ選びに)"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "1.2 ℃/W (最大)",
+          "condition": "接合部からケースまで (全体)"
+        },
+        {
+          "name": "絶縁",
+          "value": "2700 V",
+          "condition": "端子と底面の間、50 Hz 1 秒"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  },
+  {
+    "name": "36MB80A",
+    "category": "整流ダイオード",
+    "description": "放熱器にねじで付けるブリッジダイオード 800 V 35 A (28.5 mm 角、6.35 mm の平型端子 4 本、中央にねじの穴)。大きいトランスの整流・バッテリー充電器・モーターの電源に。35 A はケースを 60 ℃ 以下に保ったとき。基板には載らないので、フットプリントは線をはんだ付けする穴 4 つ (ピン 1 = +、2・3 = 交流、4 = −)。端子の並びは本体の刻印で確かめる。データシート (Vishay) の特性の図から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/93563/vs-mb.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "4",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -15.24,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -5.08,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 5.08,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": 15.24,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "Bridge_Wire_1x4_P10.16",
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "36MB80A",
+      "text": ".subckt 36MB80A ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=1e-06 N=2.017 RS=0.003628 BV=800 IBV=6e-06)\n.ends 36MB80A",
+      "pins": [
+        "2",
+        "3",
+        "1",
+        "4"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay VS-MB シリーズ データシート (Document Number 93563, Revision 15-Jan-2019)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 7 (1 素子の順方向の特性) の 25 °C を読んだ 7 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 1 µA に止めて N・RS を当てはめています。",
+        "接合容量: データシートに容量の値もグラフも無いので、入れていません。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 800 V に置いた (電流は 1 素子 7 µA: ほかの素子の漏れを合わせて、表の IRRM の最大 10 µA に収まる値。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay VS-MB シリーズ データシート (Document Number 93563, Revision 15-Jan-2019)"
+      }
+    },
+    "ratings": {
+      "v_max": 800.0,
+      "i_max": 35.0,
+      "t_max": 150.0,
+      "theta_jc": 1.2,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.14 V (最大)",
+          "condition": "IF = 55 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "出力電流",
+          "value": "35 A",
+          "condition": "ケース 60 ℃、抵抗・コイルの負荷"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "475 A",
+          "condition": "10 ms の半波 1 回"
+        },
+        {
+          "name": "I²t",
+          "value": "1130 A²s",
+          "condition": "10 ms (ヒューズ選びに)"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "1.2 ℃/W (最大)",
+          "condition": "接合部からケースまで (全体)"
+        },
+        {
+          "name": "絶縁",
+          "value": "2700 V",
+          "condition": "端子と底面の間、50 Hz 1 秒"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  },
+  {
+    "name": "36MB100A",
+    "category": "整流ダイオード",
+    "description": "放熱器にねじで付けるブリッジダイオード 1000 V 35 A (28.5 mm 角、6.35 mm の平型端子 4 本、中央にねじの穴)。大きいトランスの整流・バッテリー充電器・モーターの電源に。35 A はケースを 60 ℃ 以下に保ったとき。基板には載らないので、フットプリントは線をはんだ付けする穴 4 つ (ピン 1 = +、2・3 = 交流、4 = −)。端子の並びは本体の刻印で確かめる。データシート (Vishay) の特性の図から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/93563/vs-mb.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "4",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -15.24,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -5.08,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 5.08,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": 15.24,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "Bridge_Wire_1x4_P10.16",
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "36MB100A",
+      "text": ".subckt 36MB100A ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=1e-06 N=2.017 RS=0.003628 BV=1000 IBV=6e-06)\n.ends 36MB100A",
+      "pins": [
+        "2",
+        "3",
+        "1",
+        "4"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay VS-MB シリーズ データシート (Document Number 93563, Revision 15-Jan-2019)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 7 (1 素子の順方向の特性) の 25 °C を読んだ 7 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 1 µA に止めて N・RS を当てはめています。",
+        "接合容量: データシートに容量の値もグラフも無いので、入れていません。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 1000 V に置いた (電流は 1 素子 7 µA: ほかの素子の漏れを合わせて、表の IRRM の最大 10 µA に収まる値。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay VS-MB シリーズ データシート (Document Number 93563, Revision 15-Jan-2019)"
+      }
+    },
+    "ratings": {
+      "v_max": 1000.0,
+      "i_max": 35.0,
+      "t_max": 150.0,
+      "theta_jc": 1.2,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.14 V (最大)",
+          "condition": "IF = 55 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "出力電流",
+          "value": "35 A",
+          "condition": "ケース 60 ℃、抵抗・コイルの負荷"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "475 A",
+          "condition": "10 ms の半波 1 回"
+        },
+        {
+          "name": "I²t",
+          "value": "1130 A²s",
+          "condition": "10 ms (ヒューズ選びに)"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "1.2 ℃/W (最大)",
+          "condition": "接合部からケースまで (全体)"
+        },
+        {
+          "name": "絶縁",
+          "value": "2700 V",
+          "condition": "端子と底面の間、50 Hz 1 秒"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  },
+  {
+    "name": "36MB120A",
+    "category": "整流ダイオード",
+    "description": "放熱器にねじで付けるブリッジダイオード 1200 V 35 A (28.5 mm 角、6.35 mm の平型端子 4 本、中央にねじの穴)。大きいトランスの整流・バッテリー充電器・モーターの電源に。35 A はケースを 60 ℃ 以下に保ったとき。基板には載らないので、フットプリントは線をはんだ付けする穴 4 つ (ピン 1 = +、2・3 = 交流、4 = −)。端子の並びは本体の刻印で確かめる。データシート (Vishay) の特性の図から作った等価モデル",
+    "datasheet": "https://www.vishay.com/docs/93563/vs-mb.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "AC1",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "AC2",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "+",
+        "side": "top"
+      },
+      {
+        "number": "4",
+        "name": "-",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -15.24,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": -5.08,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 5.08,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "4",
+          "x": 15.24,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 5.6,
+          "h": 5.6,
+          "drill": 2.6,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "Bridge_Wire_1x4_P10.16",
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "36MB120A",
+      "text": ".subckt 36MB120A ac1 ac2 p n\nD1 ac1 p DE\nD2 ac2 p DE\nD3 n ac1 DE\nD4 n ac2 DE\n.model DE D(IS=1e-06 N=2.017 RS=0.003628 BV=1200 IBV=6e-06)\n.ends 36MB120A",
+      "pins": [
+        "2",
+        "3",
+        "1",
+        "4"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Vishay VS-MB シリーズ データシート (Document Number 93563, Revision 15-Jan-2019)。データシートとの比べは docs/models/fitted_families.md。",
+        "ブリッジ: 同じダイオード 4 個 (AC1・AC2 から + へ 2 個、- から AC1・AC2 へ 2 個) です。データシートの値は 1 素子あたりなので、整流した電流は 2 個を通り、電圧の落ちは VF の 2 倍になります。4 個の個体差は入っていません。",
+        "順方向: 図 7 (1 素子の順方向の特性) の 25 °C を読んだ 7 点に合わせました。図のとおりの傾きでは逆方向の漏れが表の最大を超えるので、IS を 1 µA に止めて N・RS を当てはめています。",
+        "接合容量: データシートに容量の値もグラフも無いので、入れていません。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 1200 V に置いた (電流は 1 素子 7 µA: ほかの素子の漏れを合わせて、表の IRRM の最大 10 µA に収まる値。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復時間は扱いません (データシートに trr が無い。標準の整流用で、数 µs ほど逆向きに流れます)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Vishay VS-MB シリーズ データシート (Document Number 93563, Revision 15-Jan-2019)"
+      }
+    },
+    "ratings": {
+      "v_max": 1200.0,
+      "i_max": 35.0,
+      "t_max": 150.0,
+      "theta_jc": 1.2,
+      "rows": [
+        {
+          "name": "順方向電圧 VF (1 素子)",
+          "value": "1.14 V (最大)",
+          "condition": "IF = 55 A (整流の電流は 2 素子を通る)"
+        },
+        {
+          "name": "出力電流",
+          "value": "35 A",
+          "condition": "ケース 60 ℃、抵抗・コイルの負荷"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "475 A",
+          "condition": "10 ms の半波 1 回"
+        },
+        {
+          "name": "I²t",
+          "value": "1130 A²s",
+          "condition": "10 ms (ヒューズ選びに)"
+        },
+        {
+          "name": "熱抵抗 θJC",
+          "value": "1.2 ℃/W (最大)",
+          "condition": "接合部からケースまで (全体)"
+        },
+        {
+          "name": "絶縁",
+          "value": "2700 V",
+          "condition": "端子と底面の間、50 Hz 1 秒"
+        }
+      ]
+    },
+    "glyph": "bridge"
+  }
+]

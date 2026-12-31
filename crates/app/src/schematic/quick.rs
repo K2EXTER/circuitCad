@@ -68,7 +68,7 @@ fn category_aliases(category: &str) -> &'static str {
         "電池" => "battery",
         "トランス" => "transformer",
         "ADC" => "adc converter",
-        "トライアック" => "triac",
+        "トライアック" => "triac thyristor scr",
         "モーター" => "motor",
         "水晶" => "crystal xtal",
         "ブザー" => "buzzer",

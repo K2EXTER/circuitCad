@@ -1,4 +1,4 @@
-(code)	aa77e037fb04237d
+(code)	5fc6549330d838d5
 bzt52c	277118ec0796c6ac
 rectifiers_s1	0b3aea5ba8132e66
 rectifiers_us1	4a700b6dd197294c
@@ -62,3 +62,16 @@ ir_led	2c358c8e8528a78e
 mosfets_to220	eaeaaed5c64f57c0
 uf540x	a9226ef60c6a3257
 1n53xxb	34251722ac1648eb
+sb1x0	93a6674785828bd1
+mbr10	62fa14095dc66d6c
+mbr20ct	e74e3b48edd536e7
+mur1	18a53dfbbb3c51c3
+mur4	e02c9c49d0bf7be5
+mur8	f7dc6abfde9baaf8
+mur16ct	c0e7c2a3bbbb32bb
+bridge_26mb	ddc46cf553924972
+bridge_36mb	1bb664aa8a5264d0
+mc78xx	88cca9d3fc6502a2
+mcp1700	89f789c4abd09d6f
+mcp1700_to92	f2ffd7637c841228
+mcp1702_to92	21d88c8eda0a3c14

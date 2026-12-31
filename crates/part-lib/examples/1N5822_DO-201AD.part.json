@@ -3,6 +3,7 @@
   "category": "ショットキー",
   "description": "ショットキーバリアダイオード 40V 3A (DO-201AD, 帯の側がカソード K)。順方向電圧が低く、電源の整流・逆流防止に。データシート (Vishay) の代表特性から作った等価モデル",
   "prefix": "D",
+  "glyph": "schottky",
   "footprint_name": "D_DO-201AD_P15.24",
   "pins": [
     {

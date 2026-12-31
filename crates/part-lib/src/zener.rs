@@ -158,6 +158,7 @@ pub fn make(s: &Series, r: &Row) -> Result<PartDef, String> {
         "category": "ツェナー",
         "description": desc,
         "prefix": "D",
+        "glyph": "zener",
         "footprint_name": s.footprint,
         "pins": [{"number": "K", "name": "K", "side": "right"}, {"number": "A", "name": "A", "side": "left"}],
         "package": {"type": "explicit", "pads": [

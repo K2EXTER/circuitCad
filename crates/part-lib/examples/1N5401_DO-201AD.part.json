@@ -3,6 +3,7 @@
   "category": "整流ダイオード",
   "description": "整流ダイオード 100V 3A (DO-201AD, 帯の側がカソード K)。商用電源の整流に。データシート (Vishay) の代表特性から作った等価モデル",
   "prefix": "D",
+  "glyph": "diode",
   "footprint_name": "D_DO-201AD_P15.24",
   "pins": [
     {

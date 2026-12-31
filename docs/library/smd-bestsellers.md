@@ -131,5 +131,18 @@ JLCPCB の基本部品と秋月の売れ筋から選んだ部品 (`docs/part-cov
 | MOSFET | IRF9Z34N | TO-220-3 | P チャネル パワーMOSFET −55 V −19 A。ピン1=G 2=D 3=S。 |
 | 超高速の整流ダイオード (3 A、足つき) | UF5400 〜 UF5408 (9 個) | DO-201AD | Vishay。VRRM (50〜1000 V)。 |
 | ツェナーダイオード (5 W、足つき) | 1N5333B 〜 1N5388B (52 個) | リード (CASE 017AA) | onsemi。VZ (3.3〜200 V)。 |
+| ショットキーバリアダイオード (1 A、足つき) | SB110 〜 SB160 (6 個) | DO-41 | Vishay。VRRM (10〜60 V)。 |
+| ショットキーバリアダイオード (10 A、TO-220) | MBR1045 〜 MBR10100 (4 個) | TO-220AC | Vishay。VRRM (45〜100 V)。ピン1=K 2=A。 |
+| ショットキー 2 個入り (10 A × 2、TO-220) | MBR2045CT 〜 MBR20100CT (4 個) | TO-220AB | onsemi。VRRM (45〜100 V)。ピン1=A1 2=K 3=A2。 |
+| 超高速の整流ダイオード (1 A、足つき) | MUR110 〜 MUR160 (4 個) | DO-41 | onsemi。VRRM (100〜600 V)。 |
+| 超高速の整流ダイオード (4 A、足つき) | MUR410 〜 MUR460 (5 個) | DO-201AD | onsemi。VRRM (100〜600 V)。 |
+| 超高速の整流ダイオード (8 A、TO-220) | MUR810 〜 MUR860 (5 個) | TO-220AC | onsemi。VRRM (100〜600 V)。ピン1=K 3=A。 |
+| 超高速の整流ダイオード 2 個入り (8 A × 2、TO-220) | MUR1620CT 〜 MUR1660CT (3 個) | TO-220AB | onsemi。VRRM (200〜600 V)。ピン1=A1 2=K 3=A2。 |
+| ブリッジダイオード (25 A、放熱器にねじ止め) | 26MB20A 〜 26MB120A (6 個) | D-34 (28.5 mm 角) | Vishay。VRRM (200〜1200 V)。ピン1=+ 2=AC1 3=AC2 4=-。 |
+| ブリッジダイオード (35 A、放熱器にねじ止め) | 36MB20A 〜 36MB120A (6 個) | D-34 (28.5 mm 角) | Vishay。VRRM (200〜1200 V)。ピン1=+ 2=AC1 3=AC2 4=-。 |
+| 三端子レギュレータ (1.5 A、TO-220) | MC7808 〜 MC7824 (4 個) | TO-220 | onsemi。出力 (5〜24 V)。LM7805・LM7809・LM7812 も同じドラム。ピン1=IN 2=GND 3=OUT。 |
+| 低消費の LDO (250 mA、面実装) | MCP1700T-1202E/TT 〜 MCP1700T-5002E/TT (6 個) | SOT-23 | Microchip。出力 (1.2〜5 V)。MCP1700-3302 も同じドラム。ピン1=GND 2=VOUT 3=VIN。 |
+| 低消費の LDO (250 mA、足つき) | MCP1700-1202E/TO 〜 MCP1700-5002E/TO (7 個) | TO-92 | Microchip。出力 (1.2〜5 V)。ピン1=GND 2=VIN 3=VOUT。 |
+| 低消費の LDO (250 mA、入力 13.2 V まで、足つき) | MCP1702-1202E/TO 〜 MCP1702-4002E/TO (7 個) | TO-92 | Microchip。出力 (1.2〜5 V)。MCP1702-3302E/TO・MCP1702-5002E/TO も同じドラム。ピン1=GND 2=VIN 3=VOUT。 |
 
 <!-- fitfam.rs: ここまで -->

@@ -193,10 +193,10 @@ pub enum IssueAt {
 }
 
 /// Glyphs that draw a standard body (diode, transistor ...) inside the box; the pins keep their box positions.
-pub const BODY_GLYPHS: [&str; 44] = [
+pub const BODY_GLYPHS: [&str; 45] = [
     "diode", "zener", "schottky", "tvs", "tvs_bi", "led", "npn", "pnp", "nmos", "pmos", "njf", "pjf", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "ac3p", "crystal", "comparator", "motor", "buzzer", "regulator",
     "gate_and", "gate_or", "gate_not", "gate_nand", "gate_nor", "gate_xor", "gate_schmitt", "gate_buffer", "ff_d", "counter", "shift_reg",
-    "switch_push", "switch_spdt", "switch_dpdt", "switch_4pdt", "seg7", "bridge", "cmchoke", "triac",
+    "switch_push", "switch_spdt", "switch_dpdt", "switch_4pdt", "seg7", "bridge", "cmchoke", "triac", "scr",
     // "box" = the plain box with the pin names, whatever the name and pins suggest
     "box",
 ];
@@ -799,6 +799,7 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("BC557_TO-92", include_str!("../examples/BC557_TO-92.part.json")),
     ("BC556B_TO-92", include_str!("../examples/BC556B_TO-92.part.json")),
     ("1N4001_DO-41", include_str!("../examples/1N4001_DO-41.part.json")),
+    ("1N5818_DO-41", include_str!("../examples/1N5818_DO-41.part.json")),
     ("1N5819_DO-41", include_str!("../examples/1N5819_DO-41.part.json")),
     ("1N4733A_DO-41", include_str!("../examples/1N4733A_DO-41.part.json")),
     ("1N4730A_DO-41", include_str!("../examples/1N4730A_DO-41.part.json")),
@@ -1327,6 +1328,20 @@ pub const EXAMPLES: &[(&str, &str)] = &[
     ("LM337_TO-220", include_str!("../examples/LM337_TO-220.part.json")),
     ("L298N_Multiwatt15", include_str!("../examples/L298N_Multiwatt15.part.json")),
     ("BT136-600E_TO-220", include_str!("../examples/BT136-600E_TO-220.part.json")),
+    ("BT137-600E_TO-220", include_str!("../examples/BT137-600E_TO-220.part.json")),
+    ("BT138-600E_TO-220", include_str!("../examples/BT138-600E_TO-220.part.json")),
+    ("BT139-600E_TO-220", include_str!("../examples/BT139-600E_TO-220.part.json")),
+    ("BTA16-600B_TO-220", include_str!("../examples/BTA16-600B_TO-220.part.json")),
+    ("BTA16-800B_TO-220", include_str!("../examples/BTA16-800B_TO-220.part.json")),
+    ("BTA16-600C_TO-220", include_str!("../examples/BTA16-600C_TO-220.part.json")),
+    ("BTA16-600SW_TO-220", include_str!("../examples/BTA16-600SW_TO-220.part.json")),
+    ("BTA16-800SW_TO-220", include_str!("../examples/BTA16-800SW_TO-220.part.json")),
+    ("BTA16-600CW_TO-220", include_str!("../examples/BTA16-600CW_TO-220.part.json")),
+    ("BTA16-800CW_TO-220", include_str!("../examples/BTA16-800CW_TO-220.part.json")),
+    ("BTA16-600BW_TO-220", include_str!("../examples/BTA16-600BW_TO-220.part.json")),
+    ("BTA16-800BW_TO-220", include_str!("../examples/BTA16-800BW_TO-220.part.json")),
+    ("BT151-500R_TO-220", include_str!("../examples/BT151-500R_TO-220.part.json")),
+    ("BT169D_TO-92", include_str!("../examples/BT169D_TO-92.part.json")),
     ("MOC3021M_DIP-6", include_str!("../examples/MOC3021M_DIP-6.part.json")),
     ("MOC3010M_DIP-6", include_str!("../examples/MOC3010M_DIP-6.part.json")),
     ("MOC3011M_DIP-6", include_str!("../examples/MOC3011M_DIP-6.part.json")),

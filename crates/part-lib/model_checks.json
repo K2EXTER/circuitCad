@@ -10640,9 +10640,9 @@
     ]
   },
   "BT136-600E": {
-    "fingerprint": "69b45f6bcc17e618",
+    "fingerprint": "ec157aa1bd7d2a45",
     "source": "WeEn BT136-600E データシート (2018-03-14) の表 6 (Tj = 25 °C の typ) と図 10",
-    "date": "2026-12-06",
+    "date": "2026-12-31",
     "rows": [
       {
         "item": "オンの電圧 VT",
@@ -10669,6 +10669,183 @@
         "condition": "IG = IGT 2.5 mA (表 6)",
         "model": "0.700 V",
         "diff": "+0.1 %",
+        "tested": true
+      }
+    ]
+  },
+  "BT137-600E": {
+    "fingerprint": "d9da2e0a11cf4feb",
+    "source": "WeEn BT137-600E データシート (Rev.01, 2018-03-15) の表 7 (Tj = 25 °C の typ) と図 10",
+    "date": "2026-12-31",
+    "rows": [
+      {
+        "item": "オンの電圧 VT",
+        "datasheet": "1.300 V",
+        "target": "1.300 V",
+        "condition": "IT = 10 A (表 7)",
+        "model": "1.311 V",
+        "diff": "+0.8 %",
+        "tested": true
+      },
+      {
+        "item": "オンの電圧 VT",
+        "datasheet": "1.049 V",
+        "target": "1.049 V",
+        "condition": "IT = 3 A (図 10 の 25 °C max から)",
+        "model": "1.052 V",
+        "diff": "+0.2 %",
+        "tested": true
+      }
+    ]
+  },
+  "BT138-600E": {
+    "fingerprint": "ec4cc2968a024b92",
+    "source": "WeEn BT138-600E データシート (Rev.02, 2024-09-25) の表 7 (Tj = 25 °C の typ) と図 10",
+    "date": "2026-12-31",
+    "rows": [
+      {
+        "item": "オンの電圧 VT",
+        "datasheet": "1.400 V",
+        "target": "1.400 V",
+        "condition": "IT = 15 A (表 7)",
+        "model": "1.416 V",
+        "diff": "+1.1 %",
+        "tested": true
+      },
+      {
+        "item": "オンの電圧 VT",
+        "datasheet": "1.195 V",
+        "target": "1.195 V",
+        "condition": "IT = 4 A (図 10 の 25 °C max から)",
+        "model": "1.200 V",
+        "diff": "+0.4 %",
+        "tested": true
+      }
+    ]
+  },
+  "BT139-600E": {
+    "fingerprint": "e01f56200d94a073",
+    "source": "WeEn BT139-600E データシート (Rev.02, 2024-09-11) の表 7 (Tj = 25 °C の typ) と図 10",
+    "date": "2026-12-31",
+    "rows": [
+      {
+        "item": "オンの電圧 VT",
+        "datasheet": "1.200 V",
+        "target": "1.200 V",
+        "condition": "IT = 20 A (表 7)",
+        "model": "1.221 V",
+        "diff": "+1.7 %",
+        "tested": true
+      },
+      {
+        "item": "オンの電圧 VT",
+        "datasheet": "0.964 V",
+        "target": "0.964 V",
+        "condition": "IT = 5 A (図 10 の 25 °C max から)",
+        "model": "0.970 V",
+        "diff": "+0.6 %",
+        "tested": true
+      }
+    ]
+  },
+  "BT151-500R": {
+    "fingerprint": "b394d77f7c77f29d",
+    "source": "WeEn BT151-500R データシート (2018-02-22) の表 6 (Tj = 25 °C の typ) と図 10",
+    "date": "2026-12-31",
+    "rows": [
+      {
+        "item": "オンの電圧 VT",
+        "datasheet": "1.400 V",
+        "target": "1.400 V",
+        "condition": "IT = 23 A (表 6)",
+        "model": "1.423 V",
+        "diff": "+1.7 %",
+        "tested": true
+      },
+      {
+        "item": "オンの電圧 VT",
+        "datasheet": "0.937 V",
+        "target": "0.937 V",
+        "condition": "IT = 5 A (図 10 の 25 °C max から)",
+        "model": "0.942 V",
+        "diff": "+0.6 %",
+        "tested": true
+      },
+      {
+        "item": "ゲートトリガ電圧 VGT",
+        "datasheet": "0.600 V",
+        "target": "0.600 V",
+        "condition": "IG = IGT 2 mA (表 6)",
+        "model": "0.600 V",
+        "diff": "+0.1 %",
+        "tested": true
+      }
+    ]
+  },
+  "BT169D": {
+    "fingerprint": "012e0501b24f44df",
+    "source": "WeEn BT169D データシート (Rev.04, 2025-09-16) の表 7 (Tj = 25 °C) と図 10",
+    "date": "2026-12-31",
+    "rows": [
+      {
+        "item": "オンの電圧 VT",
+        "datasheet": "1.250 V",
+        "target": "1.250 V",
+        "condition": "IT = 1.2 A (表 7)",
+        "model": "1.252 V",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "オンの電圧 VT",
+        "datasheet": "0.963 V",
+        "target": "0.963 V",
+        "condition": "IT = 0.3 A (図 10 の 25 °C max から)",
+        "model": "0.964 V",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "ゲートトリガ電圧 VGT",
+        "datasheet": "0.500 V",
+        "target": "0.500 V",
+        "condition": "IG = 0.2 mA (表 7)",
+        "model": "0.500 V",
+        "diff": "+0.1 %",
+        "tested": true
+      }
+    ]
+  },
+  "BTA16-600B": {
+    "fingerprint": "ec5b572bc6ffad57",
+    "source": "STMicroelectronics BTA16 データシート (DS2114 Rev 11, 2018-05) の表 2〜4 と図 6",
+    "date": "2026-12-31",
+    "rows": [
+      {
+        "item": "オンの電圧 VT (最大)",
+        "datasheet": "1.550 V",
+        "target": "1.550 V",
+        "condition": "IT = 22.5 A (表 2)",
+        "model": "1.573 V",
+        "diff": "+1.5 %",
+        "tested": true
+      },
+      {
+        "item": "オンの電圧 VT (最大)",
+        "datasheet": "1.344 V",
+        "target": "1.344 V",
+        "condition": "IT = 10 A (図 6)",
+        "model": "1.359 V",
+        "diff": "+1.1 %",
+        "tested": true
+      },
+      {
+        "item": "オンの電圧 VT (最大)",
+        "datasheet": "1.258 V",
+        "target": "1.258 V",
+        "condition": "IT = 5 A (図 6)",
+        "model": "1.264 V",
+        "diff": "+0.5 %",
         "tested": true
       }
     ]
@@ -15405,10 +15582,110 @@
       }
     ]
   },
-  "MOC3021M": {
-    "fingerprint": "0f4ba907e049d6e9",
+  "MOC3010M": {
+    "fingerprint": "7901523238ebc42a",
     "source": "onsemi MOC3010M〜MOC3023M データシート MOC3023M/D の電気的特性の表 (TA = 25 °C の typ) と図 2・図 3",
-    "date": "2026-12-06",
+    "date": "2026-12-31",
+    "rows": [
+      {
+        "item": "オンの電圧 VTM",
+        "datasheet": "1.800 V",
+        "target": "1.800 V",
+        "condition": "ITM = 100 mA、IF = IFT の max (表)",
+        "model": "1.801 V",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "LED の順電圧 VF",
+        "datasheet": "1.200 V",
+        "target": "1.200 V",
+        "condition": "IF = 10 mA (図 2)",
+        "model": "1.201 V",
+        "diff": "+0.1 %",
+        "tested": true
+      }
+    ]
+  },
+  "MOC3011M": {
+    "fingerprint": "26a8742e8d77fbf0",
+    "source": "onsemi MOC3010M〜MOC3023M データシート MOC3023M/D の電気的特性の表 (TA = 25 °C の typ) と図 2・図 3",
+    "date": "2026-12-31",
+    "rows": [
+      {
+        "item": "オンの電圧 VTM",
+        "datasheet": "1.800 V",
+        "target": "1.800 V",
+        "condition": "ITM = 100 mA、IF = IFT の max (表)",
+        "model": "1.801 V",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "LED の順電圧 VF",
+        "datasheet": "1.200 V",
+        "target": "1.200 V",
+        "condition": "IF = 10 mA (図 2)",
+        "model": "1.201 V",
+        "diff": "+0.1 %",
+        "tested": true
+      }
+    ]
+  },
+  "MOC3012M": {
+    "fingerprint": "a7f728e5d3e0e28d",
+    "source": "onsemi MOC3010M〜MOC3023M データシート MOC3023M/D の電気的特性の表 (TA = 25 °C の typ) と図 2・図 3",
+    "date": "2026-12-31",
+    "rows": [
+      {
+        "item": "オンの電圧 VTM",
+        "datasheet": "1.800 V",
+        "target": "1.800 V",
+        "condition": "ITM = 100 mA、IF = IFT の max (表)",
+        "model": "1.801 V",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "LED の順電圧 VF",
+        "datasheet": "1.200 V",
+        "target": "1.200 V",
+        "condition": "IF = 10 mA (図 2)",
+        "model": "1.201 V",
+        "diff": "+0.1 %",
+        "tested": true
+      }
+    ]
+  },
+  "MOC3020M": {
+    "fingerprint": "e398b8ca9b27ac16",
+    "source": "onsemi MOC3010M〜MOC3023M データシート MOC3023M/D の電気的特性の表 (TA = 25 °C の typ) と図 2・図 3",
+    "date": "2026-12-31",
+    "rows": [
+      {
+        "item": "オンの電圧 VTM",
+        "datasheet": "1.800 V",
+        "target": "1.800 V",
+        "condition": "ITM = 100 mA、IF = IFT の max (表)",
+        "model": "1.801 V",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "LED の順電圧 VF",
+        "datasheet": "1.200 V",
+        "target": "1.200 V",
+        "condition": "IF = 10 mA (図 2)",
+        "model": "1.201 V",
+        "diff": "+0.1 %",
+        "tested": true
+      }
+    ]
+  },
+  "MOC3021M": {
+    "fingerprint": "9de6a75f30e8f960",
+    "source": "onsemi MOC3010M〜MOC3023M データシート MOC3023M/D の電気的特性の表 (TA = 25 °C の typ) と図 2・図 3",
+    "date": "2026-12-31",
     "rows": [
       {
         "item": "オンの電圧 VTM",
@@ -15461,6 +15738,56 @@
         "target": "1.590 V",
         "condition": "IF = 100 mA (図 2)",
         "model": "1.591 V",
+        "diff": "+0.1 %",
+        "tested": true
+      }
+    ]
+  },
+  "MOC3022M": {
+    "fingerprint": "7b103822d9c7bf8c",
+    "source": "onsemi MOC3010M〜MOC3023M データシート MOC3023M/D の電気的特性の表 (TA = 25 °C の typ) と図 2・図 3",
+    "date": "2026-12-31",
+    "rows": [
+      {
+        "item": "オンの電圧 VTM",
+        "datasheet": "1.800 V",
+        "target": "1.800 V",
+        "condition": "ITM = 100 mA、IF = IFT の max (表)",
+        "model": "1.801 V",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "LED の順電圧 VF",
+        "datasheet": "1.200 V",
+        "target": "1.200 V",
+        "condition": "IF = 10 mA (図 2)",
+        "model": "1.201 V",
+        "diff": "+0.1 %",
+        "tested": true
+      }
+    ]
+  },
+  "MOC3023M": {
+    "fingerprint": "2c509c7463649889",
+    "source": "onsemi MOC3010M〜MOC3023M データシート MOC3023M/D の電気的特性の表 (TA = 25 °C の typ) と図 2・図 3",
+    "date": "2026-12-31",
+    "rows": [
+      {
+        "item": "オンの電圧 VTM",
+        "datasheet": "1.800 V",
+        "target": "1.800 V",
+        "condition": "ITM = 100 mA、IF = IFT の max (表)",
+        "model": "1.801 V",
+        "diff": "+0.1 %",
+        "tested": true
+      },
+      {
+        "item": "LED の順電圧 VF",
+        "datasheet": "1.200 V",
+        "target": "1.200 V",
+        "condition": "IF = 10 mA (図 2)",
+        "model": "1.201 V",
         "diff": "+0.1 %",
         "tested": true
       }
@@ -16971,7 +17298,7 @@
     ]
   },
   "TLP3062": {
-    "fingerprint": "885ccffd82849144",
+    "fingerprint": "7ca93bd5e77ef58b",
     "source": "東芝 TLP3061(S)・TLP3062(S)・TLP3063(S) データシート (2010-10-01)",
     "date": "2026-12-30",
     "rows": [

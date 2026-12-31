@@ -1,0 +1,954 @@
+[
+  {
+    "name": "MCP1700-1202E/TO",
+    "category": "レギュレータ",
+    "description": "MCP1700 とても消費の少ないレギュレータ 1.2 V 200 mA (TO-92、ピン1=GND 2=VIN 3=VOUT。78L05 と並びが違う)。自分で使う電流が 1.6 µA だけなので、電池で何か月も動かす回路に。入力は 2.3〜6 V (リチウム電池・乾電池 3 本)。出力に 1 µF のコンデンサを付ける。データシート (Microchip) の表から作った等価モデル",
+    "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Low-Quiescent-Current-LDO-20001826E.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "VIN",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "VOUT",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_inline",
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MCP1700-1202E/TO",
+      "text": ".subckt MCP1700-1202E/TO in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input, fitted to the data sheet's ripple rejection graph\nErh rhi 0 in gnd 1\nCrh0 rhi rh0 7.62576e-08\nRrh0 rh0 0 1k\nCrh1 rhi rh1 4.00362e-09\nRrh1 rh1 0 1k\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.024 0.024 vout (data sheet: 1.176 to 1.224 V)\nBtgt t0 gnd V=1.2+0.00567701*(V(lf,gnd)-2.3)+0.00332299*(V(in,gnd)-2.3)+V(vt,gnd)+0.066117*V(rh0)+0.838891*V(rh1)\nEn tgt t0 nz gnd 736.852\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-0-0.68997*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.06003\nBlim cl gnd V=limit(0.408+0*(V(in,gnd)-V(out,gnd)-1),0.408,0.408)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.06003*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.06003\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=1.6e-06*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends MCP1700-1202E/TO",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {
+        "dropout": 0.15,
+        "vout": 1.2
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Microchip MCP1700 データシート の DC CHARACTERISTICS (1.2 V)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 1.2 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 0.0016 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 44 dB (100 Hz。高い周波数では、データシートのグラフに合わせて下がる: 1 kHz で 26 dB、10 kHz で 12 dB)、出力雑音 3000 nV/√Hz (平ら)。",
+        "データシートの表に無い値: 電流制限は表の短絡電流 408 mA を、入出力の差によらず一定にした。周波数によるリップル除去は図 2-14 (VR = 1.2 V) の点 (50 kHz より上の山は表さない)。",
+        "出力電圧の部品ごとの違い (1.176〜1.224 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Microchip MCP1700 データシート (DS20001826E, 2018)"
+      }
+    },
+    "ratings": {
+      "v_max": 6.0,
+      "i_max": 0.2,
+      "t_max": 125.0,
+      "theta_ja": 92.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "1.2 V ±2 %",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "0.15 V (代表)、0.35 V (最大。200 mA)"
+        },
+        {
+          "name": "出力の電流",
+          "value": "200 mA"
+        },
+        {
+          "name": "自分で使う電流",
+          "value": "1.6 µA (代表)、4 µA (最大)"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "1u",
+        "pin": "2",
+        "to": "GND",
+        "note": "入力のコンデンサ"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "1u",
+        "pin": "3",
+        "to": "GND",
+        "note": "出力のコンデンサ (1〜22 µF)"
+      }
+    ]
+  },
+  {
+    "name": "MCP1700-1802E/TO",
+    "category": "レギュレータ",
+    "description": "MCP1700 とても消費の少ないレギュレータ 1.8 V 200 mA (TO-92、ピン1=GND 2=VIN 3=VOUT。78L05 と並びが違う)。自分で使う電流が 1.6 µA だけなので、電池で何か月も動かす回路に。入力は 2.3〜6 V (リチウム電池・乾電池 3 本)。出力に 1 µF のコンデンサを付ける。データシート (Microchip) の表から作った等価モデル",
+    "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Low-Quiescent-Current-LDO-20001826E.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "VIN",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "VOUT",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_inline",
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MCP1700-1802E/TO",
+      "text": ".subckt MCP1700-1802E/TO in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input, fitted to the data sheet's ripple rejection graph\nErh rhi 0 in gnd 1\nCrh0 rhi rh0 7.62576e-08\nRrh0 rh0 0 1k\nCrh1 rhi rh1 4.00362e-09\nRrh1 rh1 0 1k\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.036 0.036 vout (data sheet: 1.764 to 1.836 V)\nBtgt t0 gnd V=1.8+0.010177*(V(lf,gnd)-2.8)+0.00332299*(V(in,gnd)-2.8)+V(vt,gnd)+0.066117*V(rh0)+0.838891*V(rh1)\nEn tgt t0 nz gnd 736.852\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-0-0.659955*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.090045\nBlim cl gnd V=limit(0.408+0*(V(in,gnd)-V(out,gnd)-1),0.408,0.408)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.090045*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.090045\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=1.6e-06*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends MCP1700-1802E/TO",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {
+        "dropout": 0.15,
+        "vout": 1.8
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Microchip MCP1700 データシート の DC CHARACTERISTICS (1.8 V)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 1.8 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 0.0016 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 44 dB (100 Hz。高い周波数では、データシートのグラフに合わせて下がる: 1 kHz で 26 dB、10 kHz で 12 dB)、出力雑音 3000 nV/√Hz (平ら)。",
+        "データシートの表に無い値: 電流制限は表の短絡電流 408 mA を、入出力の差によらず一定にした。周波数によるリップル除去は図 2-14 (VR = 1.2 V) の点 (50 kHz より上の山は表さない)。",
+        "出力電圧の部品ごとの違い (1.764〜1.836 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Microchip MCP1700 データシート (DS20001826E, 2018)"
+      }
+    },
+    "ratings": {
+      "v_max": 6.0,
+      "i_max": 0.2,
+      "t_max": 125.0,
+      "theta_ja": 92.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "1.8 V ±2 %",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "0.15 V (代表)、0.35 V (最大。200 mA)"
+        },
+        {
+          "name": "出力の電流",
+          "value": "200 mA"
+        },
+        {
+          "name": "自分で使う電流",
+          "value": "1.6 µA (代表)、4 µA (最大)"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "1u",
+        "pin": "2",
+        "to": "GND",
+        "note": "入力のコンデンサ"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "1u",
+        "pin": "3",
+        "to": "GND",
+        "note": "出力のコンデンサ (1〜22 µF)"
+      }
+    ]
+  },
+  {
+    "name": "MCP1700-2502E/TO",
+    "category": "レギュレータ",
+    "description": "MCP1700 とても消費の少ないレギュレータ 2.5 V 250 mA (TO-92、ピン1=GND 2=VIN 3=VOUT。78L05 と並びが違う)。自分で使う電流が 1.6 µA だけなので、電池で何か月も動かす回路に。入力は 2.3〜6 V (リチウム電池・乾電池 3 本)。出力に 1 µF のコンデンサを付ける。データシート (Microchip) の表から作った等価モデル",
+    "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Low-Quiescent-Current-LDO-20001826E.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "VIN",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "VOUT",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_inline",
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MCP1700-2502E/TO",
+      "text": ".subckt MCP1700-2502E/TO in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input, fitted to the data sheet's ripple rejection graph\nErh rhi 0 in gnd 1\nCrh0 rhi rh0 7.62576e-08\nRrh0 rh0 0 1k\nCrh1 rhi rh1 4.00362e-09\nRrh1 rh1 0 1k\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.05 0.05 vout (data sheet: 2.45 to 2.55 V)\nBtgt t0 gnd V=2.5+0.015427*(V(lf,gnd)-3.5)+0.00332299*(V(in,gnd)-3.5)+V(vt,gnd)+0.066117*V(rh0)+0.838891*V(rh1)\nEn tgt t0 nz gnd 736.852\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-0-0.61196*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.10004\nBlim cl gnd V=limit(0.408+0*(V(in,gnd)-V(out,gnd)-1),0.408,0.408)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.10004*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.10004\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=1.6e-06*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends MCP1700-2502E/TO",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {
+        "dropout": 0.178,
+        "vout": 2.5
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Microchip MCP1700 データシート の DC CHARACTERISTICS (2.5 V)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 2.5 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 0.0016 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 44 dB (100 Hz。高い周波数では、データシートのグラフに合わせて下がる: 1 kHz で 26 dB、10 kHz で 12 dB)、出力雑音 3000 nV/√Hz (平ら)。",
+        "データシートの表に無い値: 電流制限は表の短絡電流 408 mA を、入出力の差によらず一定にした。周波数によるリップル除去は図 2-14 (VR = 1.2 V) の点 (50 kHz より上の山は表さない)。",
+        "出力電圧の部品ごとの違い (2.45〜2.55 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Microchip MCP1700 データシート (DS20001826E, 2018)"
+      }
+    },
+    "ratings": {
+      "v_max": 6.0,
+      "i_max": 0.25,
+      "t_max": 125.0,
+      "theta_ja": 92.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "2.5 V ±2 %",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "0.178 V (代表)、0.35 V (最大。250 mA)"
+        },
+        {
+          "name": "出力の電流",
+          "value": "250 mA"
+        },
+        {
+          "name": "自分で使う電流",
+          "value": "1.6 µA (代表)、4 µA (最大)"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "1u",
+        "pin": "2",
+        "to": "GND",
+        "note": "入力のコンデンサ"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "1u",
+        "pin": "3",
+        "to": "GND",
+        "note": "出力のコンデンサ (1〜22 µF)"
+      }
+    ]
+  },
+  {
+    "name": "MCP1700-2802E/TO",
+    "category": "レギュレータ",
+    "description": "MCP1700 とても消費の少ないレギュレータ 2.8 V 250 mA (TO-92、ピン1=GND 2=VIN 3=VOUT。78L05 と並びが違う)。自分で使う電流が 1.6 µA だけなので、電池で何か月も動かす回路に。入力は 2.3〜6 V (リチウム電池・乾電池 3 本)。出力に 1 µF のコンデンサを付ける。データシート (Microchip) の表から作った等価モデル",
+    "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Low-Quiescent-Current-LDO-20001826E.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "VIN",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "VOUT",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_inline",
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MCP1700-2802E/TO",
+      "text": ".subckt MCP1700-2802E/TO in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input, fitted to the data sheet's ripple rejection graph\nErh rhi 0 in gnd 1\nCrh0 rhi rh0 7.62576e-08\nRrh0 rh0 0 1k\nCrh1 rhi rh1 4.00362e-09\nRrh1 rh1 0 1k\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.056 0.056 vout (data sheet: 2.744 to 2.856 V)\nBtgt t0 gnd V=2.8+0.017677*(V(lf,gnd)-3.8)+0.00332299*(V(in,gnd)-3.8)+V(vt,gnd)+0.066117*V(rh0)+0.838891*V(rh1)\nEn tgt t0 nz gnd 736.852\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-0-0.599955*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.112045\nBlim cl gnd V=limit(0.408+0*(V(in,gnd)-V(out,gnd)-1),0.408,0.408)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.112045*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.112045\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=1.6e-06*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends MCP1700-2802E/TO",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {
+        "dropout": 0.178,
+        "vout": 2.8
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Microchip MCP1700 データシート の DC CHARACTERISTICS (2.8 V)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 2.8 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 0.0016 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 44 dB (100 Hz。高い周波数では、データシートのグラフに合わせて下がる: 1 kHz で 26 dB、10 kHz で 12 dB)、出力雑音 3000 nV/√Hz (平ら)。",
+        "データシートの表に無い値: 電流制限は表の短絡電流 408 mA を、入出力の差によらず一定にした。周波数によるリップル除去は図 2-14 (VR = 1.2 V) の点 (50 kHz より上の山は表さない)。",
+        "出力電圧の部品ごとの違い (2.744〜2.856 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Microchip MCP1700 データシート (DS20001826E, 2018)"
+      }
+    },
+    "ratings": {
+      "v_max": 6.0,
+      "i_max": 0.25,
+      "t_max": 125.0,
+      "theta_ja": 92.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "2.8 V ±2 %",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "0.178 V (代表)、0.35 V (最大。250 mA)"
+        },
+        {
+          "name": "出力の電流",
+          "value": "250 mA"
+        },
+        {
+          "name": "自分で使う電流",
+          "value": "1.6 µA (代表)、4 µA (最大)"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "1u",
+        "pin": "2",
+        "to": "GND",
+        "note": "入力のコンデンサ"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "1u",
+        "pin": "3",
+        "to": "GND",
+        "note": "出力のコンデンサ (1〜22 µF)"
+      }
+    ]
+  },
+  {
+    "name": "MCP1700-3002E/TO",
+    "category": "レギュレータ",
+    "description": "MCP1700 とても消費の少ないレギュレータ 3 V 250 mA (TO-92、ピン1=GND 2=VIN 3=VOUT。78L05 と並びが違う)。自分で使う電流が 1.6 µA だけなので、電池で何か月も動かす回路に。入力は 2.3〜6 V (リチウム電池・乾電池 3 本)。出力に 1 µF のコンデンサを付ける。データシート (Microchip) の表から作った等価モデル",
+    "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Low-Quiescent-Current-LDO-20001826E.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "VIN",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "VOUT",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_inline",
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MCP1700-3002E/TO",
+      "text": ".subckt MCP1700-3002E/TO in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input, fitted to the data sheet's ripple rejection graph\nErh rhi 0 in gnd 1\nCrh0 rhi rh0 7.62576e-08\nRrh0 rh0 0 1k\nCrh1 rhi rh1 4.00362e-09\nRrh1 rh1 0 1k\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.06 0.06 vout (data sheet: 2.94 to 3.06 V)\nBtgt t0 gnd V=3+0.019177*(V(lf,gnd)-4)+0.00332299*(V(in,gnd)-4)+V(vt,gnd)+0.066117*V(rh0)+0.838891*V(rh1)\nEn tgt t0 nz gnd 736.852\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-0-0.591952*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.120048\nBlim cl gnd V=limit(0.408+0*(V(in,gnd)-V(out,gnd)-1),0.408,0.408)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.120048*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.120048\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=1.6e-06*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends MCP1700-3002E/TO",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {
+        "dropout": 0.178,
+        "vout": 3.0
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Microchip MCP1700 データシート の DC CHARACTERISTICS (3 V)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 3.0 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 0.0016 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 44 dB (100 Hz。高い周波数では、データシートのグラフに合わせて下がる: 1 kHz で 26 dB、10 kHz で 12 dB)、出力雑音 3000 nV/√Hz (平ら)。",
+        "データシートの表に無い値: 電流制限は表の短絡電流 408 mA を、入出力の差によらず一定にした。周波数によるリップル除去は図 2-14 (VR = 1.2 V) の点 (50 kHz より上の山は表さない)。",
+        "出力電圧の部品ごとの違い (2.94〜3.06 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Microchip MCP1700 データシート (DS20001826E, 2018)"
+      }
+    },
+    "ratings": {
+      "v_max": 6.0,
+      "i_max": 0.25,
+      "t_max": 125.0,
+      "theta_ja": 92.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "3 V ±2 %",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "0.178 V (代表)、0.35 V (最大。250 mA)"
+        },
+        {
+          "name": "出力の電流",
+          "value": "250 mA"
+        },
+        {
+          "name": "自分で使う電流",
+          "value": "1.6 µA (代表)、4 µA (最大)"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "1u",
+        "pin": "2",
+        "to": "GND",
+        "note": "入力のコンデンサ"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "1u",
+        "pin": "3",
+        "to": "GND",
+        "note": "出力のコンデンサ (1〜22 µF)"
+      }
+    ]
+  },
+  {
+    "name": "MCP1700-3302E/TO",
+    "category": "レギュレータ",
+    "description": "MCP1700 とても消費の少ないレギュレータ 3.3 V 250 mA (TO-92、ピン1=GND 2=VIN 3=VOUT。78L05 と並びが違う)。自分で使う電流が 1.6 µA だけなので、電池で何か月も動かす回路に。入力は 2.3〜6 V (リチウム電池・乾電池 3 本)。出力に 1 µF のコンデンサを付ける。データシート (Microchip) の表から作った等価モデル",
+    "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Low-Quiescent-Current-LDO-20001826E.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "VIN",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "VOUT",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_inline",
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MCP1700-3302E/TO",
+      "text": ".subckt MCP1700-3302E/TO in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input, fitted to the data sheet's ripple rejection graph\nErh rhi 0 in gnd 1\nCrh0 rhi rh0 7.62576e-08\nRrh0 rh0 0 1k\nCrh1 rhi rh1 4.00362e-09\nRrh1 rh1 0 1k\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.066 0.066 vout (data sheet: 3.234 to 3.366 V)\nBtgt t0 gnd V=3.3+0.021427*(V(lf,gnd)-4.3)+0.00332299*(V(in,gnd)-4.3)+V(vt,gnd)+0.066117*V(rh0)+0.838891*V(rh1)\nEn tgt t0 nz gnd 736.852\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-0-0.579947*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.132053\nBlim cl gnd V=limit(0.408+0*(V(in,gnd)-V(out,gnd)-1),0.408,0.408)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.132053*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.132053\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=1.6e-06*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends MCP1700-3302E/TO",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {
+        "dropout": 0.178,
+        "vout": 3.3
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Microchip MCP1700 データシート の DC CHARACTERISTICS (3.3 V)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 3.3 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 0.0016 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 44 dB (100 Hz。高い周波数では、データシートのグラフに合わせて下がる: 1 kHz で 26 dB、10 kHz で 12 dB)、出力雑音 3000 nV/√Hz (平ら)。",
+        "データシートの表に無い値: 電流制限は表の短絡電流 408 mA を、入出力の差によらず一定にした。周波数によるリップル除去は図 2-14 (VR = 1.2 V) の点 (50 kHz より上の山は表さない)。",
+        "出力電圧の部品ごとの違い (3.234〜3.366 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Microchip MCP1700 データシート (DS20001826E, 2018)"
+      }
+    },
+    "ratings": {
+      "v_max": 6.0,
+      "i_max": 0.25,
+      "t_max": 125.0,
+      "theta_ja": 92.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "3.3 V ±2 %",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "0.178 V (代表)、0.35 V (最大。250 mA)"
+        },
+        {
+          "name": "出力の電流",
+          "value": "250 mA"
+        },
+        {
+          "name": "自分で使う電流",
+          "value": "1.6 µA (代表)、4 µA (最大)"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "1u",
+        "pin": "2",
+        "to": "GND",
+        "note": "入力のコンデンサ"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "1u",
+        "pin": "3",
+        "to": "GND",
+        "note": "出力のコンデンサ (1〜22 µF)"
+      }
+    ]
+  },
+  {
+    "name": "MCP1700-5002E/TO",
+    "category": "レギュレータ",
+    "description": "MCP1700 とても消費の少ないレギュレータ 5 V 250 mA (TO-92、ピン1=GND 2=VIN 3=VOUT。78L05 と並びが違う)。自分で使う電流が 1.6 µA だけなので、電池で何か月も動かす回路に。入力は 2.3〜6 V (リチウム電池・乾電池 3 本)。出力に 1 µF のコンデンサを付ける。データシート (Microchip) の表から作った等価モデル",
+    "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Low-Quiescent-Current-LDO-20001826E.pdf",
+    "prefix": "U",
+    "value": null,
+    "pins": [
+      {
+        "number": "2",
+        "name": "VIN",
+        "side": "left"
+      },
+      {
+        "number": "3",
+        "name": "VOUT",
+        "side": "right"
+      },
+      {
+        "number": "1",
+        "name": "GND",
+        "side": "bottom"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "1",
+          "x": -2.54,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 1.6,
+          "h": 1.6,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "2",
+          "x": 0.0,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "3",
+          "x": 2.54,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 1.6,
+          "h": 0.0,
+          "drill": 0.8,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "TO-92_inline",
+    "sim": {
+      "kind": "subckt",
+      "element": "",
+      "name": "MCP1700-5002E/TO",
+      "text": ".subckt MCP1700-5002E/TO in gnd out\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input, fitted to the data sheet's ripple rejection graph\nErh rhi 0 in gnd 1\nCrh0 rhi rh0 7.62576e-08\nRrh0 rh0 0 1k\nCrh1 rhi rh1 4.00362e-09\nRrh1 rh1 0 1k\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.1 0.1 vout (data sheet: 4.9 to 5.1 V)\nBtgt t0 gnd V=5+0.034177*(V(lf,gnd)-6)+0.00332299*(V(in,gnd)-6)+V(vt,gnd)+0.066117*V(rh0)+0.838891*V(rh1)\nEn tgt t0 nz gnd 736.852\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-0-0.51192*I(Vs)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd tgt ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd tgt y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.20008\nBlim cl gnd V=limit(0.408+0*(V(in,gnd)-V(out,gnd)-1),0.408,0.408)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.20008*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.20008\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground (quiescent) current: flat above a few volts, like a resistor near 0 V\nBq in gnd I=1.6e-06*tanh(V(in,gnd)/2)\n.model DREG D(IS=1e-12 N=1)\n.ends MCP1700-5002E/TO",
+      "pins": [
+        "2",
+        "1",
+        "3"
+      ],
+      "params": {
+        "dropout": 0.178,
+        "vout": 5.0
+      },
+      "limits": [
+        "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: Microchip MCP1700 データシート の DC CHARACTERISTICS (5 V)。データシートとの比べは docs/models/fitted_families.md。",
+        "再現しているもの: 出力 5.0 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 0.0016 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 44 dB (100 Hz。高い周波数では、データシートのグラフに合わせて下がる: 1 kHz で 26 dB、10 kHz で 12 dB)、出力雑音 3000 nV/√Hz (平ら)。",
+        "データシートの表に無い値: 電流制限は表の短絡電流 408 mA を、入出力の差によらず一定にした。周波数によるリップル除去は図 2-14 (VR = 1.2 V) の点 (50 kHz より上の山は表さない)。",
+        "出力電圧の部品ごとの違い (4.9〜5.1 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+        "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+        "扱わないもの: 温度による変化と熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+        "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "Microchip MCP1700 データシート (DS20001826E, 2018)"
+      }
+    },
+    "ratings": {
+      "v_max": 6.0,
+      "i_max": 0.25,
+      "t_max": 125.0,
+      "theta_ja": 92.0,
+      "rows": [
+        {
+          "name": "出力電圧",
+          "value": "5 V ±2 %",
+          "condition": "25 ℃"
+        },
+        {
+          "name": "ドロップアウト電圧",
+          "value": "0.178 V (代表)、0.35 V (最大。250 mA)"
+        },
+        {
+          "name": "出力の電流",
+          "value": "250 mA"
+        },
+        {
+          "name": "自分で使う電流",
+          "value": "1.6 µA (代表)、4 µA (最大)"
+        }
+      ]
+    },
+    "companions": [
+      {
+        "name": "CIN",
+        "kind": "C",
+        "value": "1u",
+        "pin": "2",
+        "to": "GND",
+        "note": "入力のコンデンサ"
+      },
+      {
+        "name": "COUT",
+        "kind": "C",
+        "value": "1u",
+        "pin": "3",
+        "to": "GND",
+        "note": "出力のコンデンサ (1〜22 µF)"
+      }
+    ]
+  }
+]

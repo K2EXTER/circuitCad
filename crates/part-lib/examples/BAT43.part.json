@@ -3,6 +3,7 @@
   "category": "ショットキー",
   "description": "小信号ショットキーダイオード 30V 200mA (DO-35、帯の側がカソード K)。順方向電圧が低いので、逆流の防止・クランプ・検波に。データシート (Vishay) の代表特性から作った等価モデル",
   "prefix": "D",
+  "glyph": "schottky",
   "footprint_name": "D_DO-35_P7.62",
   "pins": [
     {

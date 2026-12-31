@@ -1009,3 +1009,161 @@
 | 1N5386B | VZ 0.0 %・ZZT 0.0 %・ZZK 22.7 %・VF 0.0 mV |
 | 1N5387B | VZ 0.0 %・ZZT 0.0 %・ZZK 21.5 %・VF 0.0 mV |
 | 1N5388B | VZ 0.0 %・ZZT 0.0 %・ZZK 29.6 %・VF 0.0 mV |
+
+## sb1x0
+
+出典: Vishay SB110〜SB160 データシート (Document Number 88715, Revision 05-May-17)
+
+| 部品 | ずれの最大 |
+|---|---|
+| SB110 | VF 15.9 mV・CJ 4.6 % |
+| SB120 | VF 15.9 mV・CJ 4.6 % |
+| SB130 | VF 15.9 mV・CJ 4.6 % |
+| SB140 | VF 15.9 mV・CJ 4.6 % |
+| SB150 | VF 15.4 mV・CJ 2.0 % |
+| SB160 | VF 15.4 mV・CJ 2.0 % |
+
+## mbr10
+
+出典: Vishay MBR10xx データシート (Document Number 88669, Revision 01-Apr-2026)
+
+| 部品 | ずれの最大 |
+|---|---|
+| MBR1045 | VF 27.4 mV・CJ 6.3 % |
+| MBR1060 | VF 24.8 mV・CJ 8.5 % |
+| MBR1090 | VF 42.3 mV・CJ 19.1 % |
+| MBR10100 | VF 42.3 mV・CJ 19.1 % |
+
+## mbr20ct
+
+出典: onsemi MBR2045CT データシート (MBR2045CT/D Rev. 13, 2020-07)
+
+| 部品 | ずれの最大 |
+|---|---|
+| MBR2045CT | VF 27.8 mV・CJ 3.6 % |
+| MBR2080CT | VF 38.7 mV |
+| MBR2090CT | VF 38.7 mV |
+| MBR20100CT | VF 38.7 mV |
+
+## mur1
+
+出典: onsemi MUR120 シリーズ データシート (MUR120/D Rev. 13, 2025-09)
+
+| 部品 | ずれの最大 |
+|---|---|
+| MUR110 | VF 7.4 mV・CJ 5.4 % |
+| MUR120 | VF 7.4 mV・CJ 5.4 % |
+| MUR140 | VF 11.0 mV・CJ 8.2 % |
+| MUR160 | VF 11.0 mV・CJ 8.2 % |
+
+## mur4
+
+出典: onsemi MUR420 シリーズ データシート (MUR420/D Rev. 17, 2025-10)
+
+| 部品 | ずれの最大 |
+|---|---|
+| MUR410 | VF 2.4 mV・CJ 2.2 % |
+| MUR415 | VF 2.4 mV・CJ 2.2 % |
+| MUR420 | VF 2.4 mV・CJ 2.2 % |
+| MUR440 | VF 7.0 mV・CJ 6.7 % |
+| MUR460 | VF 7.0 mV・CJ 6.7 % |
+
+## mur8
+
+出典: onsemi MUR820 シリーズ データシート (MUR820/D Rev. 14, 2025-01)
+
+| 部品 | ずれの最大 |
+|---|---|
+| MUR810 | VF 3.7 mV・CJ 3.0 % |
+| MUR815 | VF 3.7 mV・CJ 3.0 % |
+| MUR820 | VF 3.7 mV・CJ 3.0 % |
+| MUR840 | VF 47.2 mV・CJ 3.0 % |
+| MUR860 | VF 80.4 mV・CJ 3.0 % |
+
+## mur16ct
+
+出典: onsemi MUR1620CT シリーズ データシート (MUR1620CT/D Rev. 9, 2025-01)
+
+| 部品 | ずれの最大 |
+|---|---|
+| MUR1620CT | VF 2.7 mV・CJ 0.6 % |
+| MUR1640CT | VF 50.0 mV・CJ 0.6 % |
+| MUR1660CT | VF 87.9 mV・CJ 0.6 % |
+
+## bridge_26mb
+
+出典: Vishay VS-MB シリーズ データシート (Document Number 93563, Revision 15-Jan-2019)
+
+| 部品 | ずれの最大 |
+|---|---|
+| 26MB20A | VF 6.9 mV |
+| 26MB40A | VF 6.9 mV |
+| 26MB60A | VF 6.9 mV |
+| 26MB80A | VF 6.9 mV |
+| 26MB100A | VF 6.9 mV |
+| 26MB120A | VF 6.9 mV |
+
+## bridge_36mb
+
+出典: Vishay VS-MB シリーズ データシート (Document Number 93563, Revision 15-Jan-2019)
+
+| 部品 | ずれの最大 |
+|---|---|
+| 36MB20A | VF 24.8 mV |
+| 36MB40A | VF 24.8 mV |
+| 36MB60A | VF 24.8 mV |
+| 36MB80A | VF 24.8 mV |
+| 36MB100A | VF 24.8 mV |
+| 36MB120A | VF 24.8 mV |
+
+## mc78xx
+
+出典: onsemi MC7800 シリーズ データシート (MC7800/D Rev. 29, 2021-11) の MC78xxC の表。25 °C
+
+| 部品 | ずれの最大 |
+|---|---|
+| MC7808 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MC7815 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MC7818 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MC7824 | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+
+## mcp1700
+
+出典: Microchip MCP1700 データシート (DS20001826E, 2018)
+
+| 部品 | ずれの最大 |
+|---|---|
+| MCP1700T-1202E/TT | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1700T-1802E/TT | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1700T-2502E/TT | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1700T-2802E/TT | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1700T-3002E/TT | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1700T-5002E/TT | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+
+## mcp1700_to92
+
+出典: Microchip MCP1700 データシート (DS20001826E, 2018)
+
+| 部品 | ずれの最大 |
+|---|---|
+| MCP1700-1202E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1700-1802E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1700-2502E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1700-2802E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1700-3002E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1700-3302E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1700-5002E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+
+## mcp1702_to92
+
+出典: Microchip MCP1702 データシート (DS22008E, 2010)
+
+| 部品 | ずれの最大 |
+|---|---|
+| MCP1702-1202E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1702-1502E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1702-1802E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1702-2502E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1702-2802E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1702-3002E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |
+| MCP1702-4002E/TO | 表の代表値そのもの (`sim-core/tests_fitfam.rs` が確かめる) |

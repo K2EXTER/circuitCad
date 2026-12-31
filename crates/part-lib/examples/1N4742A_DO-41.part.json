@@ -3,6 +3,7 @@
   "category": "ツェナー",
   "description": "1N4742A ツェナーダイオード 12V 1W (DO-41、帯の側がカソード K)。逆方向で定電圧を作る。データシート (onsemi・Vishay) の代表特性から作った等価モデル",
   "prefix": "D",
+  "glyph": "zener",
   "footprint_name": "D_DO-41_P10.16",
   "pins": [
     {

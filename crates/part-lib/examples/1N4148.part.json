@@ -3,6 +3,7 @@
   "category": "スイッチングダイオード",
   "description": "小信号スイッチングダイオード (DO-35)。データシート (Vishay) の代表特性から作った等価モデル",
   "prefix": "D",
+  "glyph": "diode",
   "footprint_name": "D_DO-35_P7.62",
   "pins": [
     {

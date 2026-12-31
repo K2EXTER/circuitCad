@@ -1,0 +1,121 @@
+{
+  "name": "BT169D",
+  "category": "サイリスタ",
+  "description": "小さいサイリスタ (SCR) 400V・0.8A (TO-92、ピン1=A 2=G 3=K)。ゲートに 0.2mA 流すだけで点くので、マイコンやセンサーから直接動かせます。点いたら電流が止まるまでそのまま: 警報の保持・タイマー・過電圧保護の実験に。感度が高いので、ゲートと K の間に 1kΩ を入れて誤って点くのを防ぎます。データシートの表から作った動作モデル",
+  "prefix": "Q",
+  "glyph": "scr",
+  "footprint_name": "TO-92_inline",
+  "pins": [
+    {
+      "number": "1",
+      "name": "A",
+      "side": "top",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "G",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "K",
+      "side": "bottom",
+      "kind": "passive"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.54,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "2",
+        "x": 0,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "3",
+        "x": 2.54,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "BT169D",
+    "text": ".subckt BT169D a g k\n* main terminals: a switch (off: 1e+09 ohm) and the on-state diode, anode to cathode\nVt a ta DC 0\nSt ta tb s k SWT\nDp tb k DON\n* the gate: 0.5 V at IGT; triggers past IGT 0.2 mA with the anode positive\nVg g gx DC 0\nDg1 gx k DG\nBtr tr k V=min(step(V(a,k),0.1)*(step(I(Vg)-0.0002,1e-05)),1)\n* on while triggered; off when the current falls below IH 5 mA (below IL 6 mA until it has once passed IL)\nBrs rs k V=min(step(0.005-abs(I(Vt)),0.0005)+(1-V(lt,k))*step(0.006-abs(I(Vt)),0.0006),1)\nBs k s I=1m*(min(V(tr,k)+V(lt,k)*(1-V(rs,k)),1)*(1-V(s,k))-(1-V(tr,k))*V(rs,k)*V(s,k))\nCs s k 20p\nRs s k 1G\nBl k lt I=1m*(V(s,k)*step(abs(I(Vt))-0.006,0.0006)*(1-V(lt,k))-(1-V(s,k))*V(lt,k))\nCl lt k 20p\nRl lt k 1G\n.model SWT SW(RON=0.001 ROFF=1e+09 VT=0.5 VW=0.1)\n.model DON D(IS=5.067e-16 N=1 RS=0.279071)\n.model DG D(IS=7.957e-13 N=1)\n.ends BT169D",
+    "pins": [
+      "1",
+      "2",
+      "3"
+    ],
+    "limits": [
+      "WeEn BT169D データシートの表 7 の表の値 (オンの電圧とゲートの電圧は typ、IGT・IL・IH は max) から作ったサイリスタの動作モデルです。アノード A とカソード K の間はスイッチと、A から K の向きのダイオード (逆向きには流れない)で、オンの電圧は 0.963 V (0.3 A)・1.25 V (1.2 A) を通ります。",
+      "表に無い値: オンの電圧の 0.3 A の点は、図 10 の 25 °C max の曲線の 1.2 A と 0.3 A の差 0.287 V を、表の typ 1.25 V から引いた。25 °C の漏れ電流は表に無い (125 °C で 0.1 mA) ので、オフのときは 1 GΩ とした。IGT・IL・IH は表に max しか無いので、その値にした (実物はもっと小さいゲート電流で点き、もっと小さい電流まで点いたまま)。",
+      "アノードがカソードより高いときに、ゲートへ IGT 0.2 mA より多く流し込むと点きます。ゲートとカソードの間は 1 つのダイオード (IGT で 0.5 V)。",
+      "点いたあとは、トリガーを外しても電流が保持電流 IH 5 mA より大きい間はオンのまま (直流では電源を切るまで、交流では逆向きになるところで消えます)。点いてすぐは、電流が一度ラッチング電流 IL 6 mA を越えるまで、トリガーを外すと消えます。",
+      "扱わないもの: 耐圧 400 V を越えたときのブレークオーバー、dV/dt や転流での誤点弧、点くまでの遅れと切り替わりの時間、温度による変化。誘導性の負荷にはスナバ (抵抗とコンデンサ) を付けてください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "WeEn BT169D データシート (Rev.04, 2025-09-16) の表 7 (Tj = 25 °C) と図 10"
+    }
+  },
+  "ratings": {
+    "v_max": 400,
+    "i_max": 0.8,
+    "t_max": 125.0,
+    "theta_ja": 150.0,
+    "rows": [
+      {
+        "name": "繰り返しピークのオフ電圧 VDRM",
+        "value": "400V"
+      },
+      {
+        "name": "実効のオン電流 IT(RMS)",
+        "value": "0.8A",
+        "condition": "半波、足 83 °C 以下"
+      },
+      {
+        "name": "ゲートトリガ電流 IGT",
+        "value": "200µA (最大)",
+        "condition": "VD = 12V"
+      },
+      {
+        "name": "保持電流 IH",
+        "value": "5mA (最大)"
+      },
+      {
+        "name": "オン電圧 VT",
+        "value": "1.25V (代表)、1.7V (最大)",
+        "condition": "IT = 1.2A"
+      },
+      {
+        "name": "熱抵抗 Rth(j-a)",
+        "value": "150K/W",
+        "condition": "基板、足の長さ 4mm"
+      },
+      {
+        "name": "サージ電流 ITSM",
+        "value": "8A",
+        "condition": "10ms の半波 1 回"
+      }
+    ]
+  },
+  "datasheet": "https://www.ween-semi.com/datasheet/BT169D.pdf"
+}

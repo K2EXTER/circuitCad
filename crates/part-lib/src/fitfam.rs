@@ -151,6 +151,19 @@ const FILES: &[(&str, &str, &str)] = &[
     ("mosfets_to220", include_str!("../fitfams/mosfets_to220.fam.json"), include_str!("../fitfams/mosfets_to220.parts.json")),
     ("uf540x", include_str!("../fitfams/uf540x.fam.json"), include_str!("../fitfams/uf540x.parts.json")),
     ("1n53xxb", include_str!("../fitfams/1n53xxb.fam.json"), include_str!("../fitfams/1n53xxb.parts.json")),
+    ("sb1x0", include_str!("../fitfams/sb1x0.fam.json"), include_str!("../fitfams/sb1x0.parts.json")),
+    ("mbr10", include_str!("../fitfams/mbr10.fam.json"), include_str!("../fitfams/mbr10.parts.json")),
+    ("mbr20ct", include_str!("../fitfams/mbr20ct.fam.json"), include_str!("../fitfams/mbr20ct.parts.json")),
+    ("mur1", include_str!("../fitfams/mur1.fam.json"), include_str!("../fitfams/mur1.parts.json")),
+    ("mur4", include_str!("../fitfams/mur4.fam.json"), include_str!("../fitfams/mur4.parts.json")),
+    ("mur8", include_str!("../fitfams/mur8.fam.json"), include_str!("../fitfams/mur8.parts.json")),
+    ("mur16ct", include_str!("../fitfams/mur16ct.fam.json"), include_str!("../fitfams/mur16ct.parts.json")),
+    ("bridge_26mb", include_str!("../fitfams/bridge_26mb.fam.json"), include_str!("../fitfams/bridge_26mb.parts.json")),
+    ("bridge_36mb", include_str!("../fitfams/bridge_36mb.fam.json"), include_str!("../fitfams/bridge_36mb.parts.json")),
+    ("mc78xx", include_str!("../fitfams/mc78xx.fam.json"), include_str!("../fitfams/mc78xx.parts.json")),
+    ("mcp1700", include_str!("../fitfams/mcp1700.fam.json"), include_str!("../fitfams/mcp1700.parts.json")),
+    ("mcp1700_to92", include_str!("../fitfams/mcp1700_to92.fam.json"), include_str!("../fitfams/mcp1700_to92.parts.json")),
+    ("mcp1702_to92", include_str!("../fitfams/mcp1702_to92.fam.json"), include_str!("../fitfams/mcp1702_to92.parts.json")),
 ];
 
 /// The variants of a readings file, and its family's row.

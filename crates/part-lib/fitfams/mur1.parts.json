@@ -1,0 +1,414 @@
+[
+  {
+    "name": "MUR110",
+    "category": "整流ダイオード",
+    "description": "足つきの超高速整流ダイオード 100 V 1 A、逆回復 25 ns 以下 (DO-41、帯の側がカソード K)。UF400x と同じ大きさ。スイッチング電源の整流・スナバ・コイルの還流に。順方向電圧は 1 A で 0.875 V 以下。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mur120-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -5.08,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 2.0,
+          "drill": 1.0,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 5.08,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.0,
+          "h": 2.0,
+          "drill": 1.0,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-41_P10.16",
+    "height": 2.7,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "MUR110",
+      "text": ".model MUR110 D(IS=1.324e-07 N=1.890 RS=0.02731 BV=100 IBV=1.868e-06 CJO=5.355e-11 VJ=1.2 M=0.51 TT=6.166e-08)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MUR120 シリーズ データシート (MUR120/D Rev. 13, 2025-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 1・図 6 (順方向の代表特性) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5・図 10 (容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 100 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復: 表の trr の最大 25 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MUR120 シリーズ データシート (MUR120/D Rev. 13, 2025-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 100.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 65.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.875 V (最大)",
+          "condition": "IF = 1 A、25 ℃"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "2 µA (最大)",
+          "condition": "VR = 100 V、25 ℃ (150 ℃ では 50 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "25 ns (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "35 A",
+          "condition": "60 Hz の半波 1 回"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "MUR120",
+    "category": "整流ダイオード",
+    "description": "足つきの超高速整流ダイオード 200 V 1 A、逆回復 25 ns 以下 (DO-41、帯の側がカソード K)。UF400x と同じ大きさ。スイッチング電源の整流・スナバ・コイルの還流に。順方向電圧は 1 A で 0.875 V 以下。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mur120-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -5.08,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 2.0,
+          "drill": 1.0,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 5.08,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.0,
+          "h": 2.0,
+          "drill": 1.0,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-41_P10.16",
+    "height": 2.7,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "MUR120",
+      "text": ".model MUR120 D(IS=1.324e-07 N=1.890 RS=0.02731 BV=200 IBV=1.868e-06 CJO=5.355e-11 VJ=1.2 M=0.51 TT=6.166e-08)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MUR120 シリーズ データシート (MUR120/D Rev. 13, 2025-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 1・図 6 (順方向の代表特性) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5・図 10 (容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 200 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復: 表の trr の最大 25 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MUR120 シリーズ データシート (MUR120/D Rev. 13, 2025-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 200.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 65.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "0.875 V (最大)",
+          "condition": "IF = 1 A、25 ℃"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "2 µA (最大)",
+          "condition": "VR = 200 V、25 ℃ (150 ℃ では 50 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "25 ns (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "35 A",
+          "condition": "60 Hz の半波 1 回"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "MUR140",
+    "category": "整流ダイオード",
+    "description": "足つきの超高速整流ダイオード 400 V 1 A、逆回復 50 ns 以下 (DO-41、帯の側がカソード K)。UF400x と同じ大きさ。スイッチング電源の整流・スナバ・コイルの還流に。順方向電圧は 1 A で 1.25 V 以下。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mur120-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -5.08,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 2.0,
+          "drill": 1.0,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 5.08,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.0,
+          "h": 2.0,
+          "drill": 1.0,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-41_P10.16",
+    "height": 2.7,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "MUR140",
+      "text": ".model MUR140 D(IS=1.763e-06 N=2.798 RS=0.06143 BV=400 IBV=3.237e-06 CJO=2.198e-11 VJ=1.2 M=0.63 TT=1.233e-07)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MUR120 シリーズ データシート (MUR120/D Rev. 13, 2025-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 1・図 6 (順方向の代表特性) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5・図 10 (容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 400 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復: 表の trr の最大 50 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MUR120 シリーズ データシート (MUR120/D Rev. 13, 2025-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 400.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 65.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.25 V (最大)",
+          "condition": "IF = 1 A、25 ℃"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 400 V、25 ℃ (150 ℃ では 150 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "50 ns (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "35 A",
+          "condition": "60 Hz の半波 1 回"
+        }
+      ]
+    },
+    "glyph": "diode"
+  },
+  {
+    "name": "MUR160",
+    "category": "整流ダイオード",
+    "description": "足つきの超高速整流ダイオード 600 V 1 A、逆回復 50 ns 以下 (DO-41、帯の側がカソード K)。UF400x と同じ大きさ。スイッチング電源の整流・スナバ・コイルの還流に。順方向電圧は 1 A で 1.25 V 以下。データシート (onsemi) の代表特性から作った等価モデル",
+    "datasheet": "https://www.onsemi.com/pdf/datasheet/mur120-d.pdf",
+    "prefix": "D",
+    "value": null,
+    "pins": [
+      {
+        "number": "K",
+        "name": "K",
+        "side": "right"
+      },
+      {
+        "number": "A",
+        "name": "A",
+        "side": "left"
+      }
+    ],
+    "package": {
+      "type": "explicit",
+      "pads": [
+        {
+          "pin": "K",
+          "x": -5.08,
+          "y": 0.0,
+          "shape": "rect",
+          "w": 2.0,
+          "h": 2.0,
+          "drill": 1.0,
+          "slot": 0.0,
+          "slot_v": false
+        },
+        {
+          "pin": "A",
+          "x": 5.08,
+          "y": 0.0,
+          "shape": "circle",
+          "w": 2.0,
+          "h": 2.0,
+          "drill": 1.0,
+          "slot": 0.0,
+          "slot_v": false
+        }
+      ],
+      "holes": []
+    },
+    "footprint_name": "D_DO-41_P10.16",
+    "height": 2.7,
+    "sim": {
+      "kind": "model",
+      "element": "D",
+      "name": "MUR160",
+      "text": ".model MUR160 D(IS=1.763e-06 N=2.798 RS=0.06143 BV=600 IBV=3.237e-06 CJO=2.198e-11 VJ=1.2 M=0.63 TT=1.233e-07)",
+      "pins": [
+        "A",
+        "K"
+      ],
+      "params": {},
+      "limits": [
+        "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: onsemi MUR120 シリーズ データシート (MUR120/D Rev. 13, 2025-09)。データシートとの比べは docs/models/fitted_families.md。",
+        "順方向: 図 1・図 6 (順方向の代表特性) の 25 °C を読んだ 9 点に、IS・N・RS を当てはめました (部品作成フォームのダイオードと同じ計算)。",
+        "接合容量: 図 5・図 10 (容量の代表特性)。逆電圧で小さくなります。",
+        "降伏: 降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM 600 V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)。",
+        "逆回復: 表の trr の最大 50 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで) から、蓄積時間 TT を決めました (max の値なので、実物はふつう、これより速く戻ります)。",
+        "扱わないもの: 温度による順方向電圧の変化はシミュレータの標準の式 (1 °C あたり約 −2 mV)、逆方向の漏れ電流 (IS の分だけ。実物は電圧と温度で増えます)、自己発熱。耐圧や定格電流を超えても壊れません。",
+        "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+      ],
+      "origin": {
+        "kind": "equivalent",
+        "source": "onsemi MUR120 シリーズ データシート (MUR120/D Rev. 13, 2025-09)"
+      }
+    },
+    "ratings": {
+      "v_max": 600.0,
+      "i_max": 1.0,
+      "t_max": 175.0,
+      "theta_ja": 65.0,
+      "rows": [
+        {
+          "name": "順方向電圧 VF",
+          "value": "1.25 V (最大)",
+          "condition": "IF = 1 A、25 ℃"
+        },
+        {
+          "name": "逆電流 IR",
+          "value": "5 µA (最大)",
+          "condition": "VR = 600 V、25 ℃ (150 ℃ では 150 µA)"
+        },
+        {
+          "name": "逆回復時間 trr",
+          "value": "50 ns (最大)",
+          "condition": "IF = 0.5 A、IR = 1 A"
+        },
+        {
+          "name": "サージ電流 IFSM",
+          "value": "35 A",
+          "condition": "60 Hz の半波 1 回"
+        }
+      ]
+    },
+    "glyph": "diode"
+  }
+]

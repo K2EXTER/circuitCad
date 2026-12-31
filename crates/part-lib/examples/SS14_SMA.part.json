@@ -3,6 +3,7 @@
   "category": "ショットキー",
   "description": "SS14 ショットキーバリアダイオード 40V 1A (SMA/DO-214AC、帯の側がカソード K)。データシート (Vishay) の代表特性から作った等価モデル",
   "prefix": "D",
+  "glyph": "schottky",
   "footprint_name": "D_SMA",
   "pins": [
     {

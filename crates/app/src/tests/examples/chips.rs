@@ -583,6 +583,38 @@ fn write_supply_and_thermometer_examples() {
     save(&s, "thermo_bar_mcp9808.schjson", real(&u, THERMO_BAR_SKETCH));
 }
 
+/// Samples of the thyristors: a crowbar (BT151, a zener and a fuse) and an alarm that stays on (BT169D).
+/// `cargo test -p app write_thyristor_examples -- --ignored`
+#[test]
+#[ignore]
+fn write_thyristor_examples() {
+    // a crowbar: the 5 V rail's regulator fails at 20 ms and lets 12 V through; the zener's current fires the thyristor, which shorts the
+    // rail until the fuse has blown
+    let mut s = sch_core::Schematic::default();
+    v(&mut s, "PWL(0 0 1m 5 20m 5 20.1m 12)", (-70, 0), "SRC", "GND");
+    let src = r(&mut s, "0.3", (-70, 18), "SRC", "IN");
+    s.components[src].sim_only = true;
+    chip(&mut s, "5SF2-R", (-35, 0), &[("1", "IN"), ("2", "OUT")]);
+    chip(&mut s, "1N4734A", (-5, -8), &[("K", "OUT"), ("A", "GATE")]);
+    r(&mut s, "100", (-5, 12), "GATE", "GND");
+    chip(&mut s, "BT151-500R", (25, 0), &[("A", "OUT"), ("G", "GATE"), ("K", "GND")]);
+    let load = r(&mut s, "10", (55, 0), "OUT", "GND");
+    s.components[load].sim_only = true;
+    save(&s, "crowbar_bt151.schjson", tran("60m", "20u"));
+
+    // an alarm that stays on: a 1 ms pulse of the sensor fires the BT169D, the lamp (an LED) stays lit until the supply is cut
+    let mut s = sch_core::Schematic::default();
+    v(&mut s, "PWL(0 5 60m 5 61m 0 70m 0 71m 5)", (-60, 0), "VCC", "GND");
+    let sensor = v(&mut s, "PULSE(0 3.3 10m 10u 10u 1m 1)", (-60, 25), "SENSOR", "GND");
+    s.components[sensor].sim_only = true;
+    r(&mut s, "2.2k", (-25, 25), "SENSOR", "GATE");
+    r(&mut s, "1k", (-25, 40), "GATE", "GND");
+    r(&mut s, "220", (0, -10), "VCC", "LAMP");
+    two(&mut s, Kind::Led, "", (20, -10), ("A", "LAMP"), ("K", "LATCH"));
+    chip(&mut s, "BT169D", (20, 20), &[("A", "LATCH"), ("G", "GATE"), ("K", "GND")]);
+    save(&s, "alarm_latch_bt169.schjson", tran("100m", "50u"));
+}
+
 /// Samples of the leaded and chip series of 2026-12-31: a fast chip fuse beside a time-lag glass tube in front of the same large capacitor
 /// (the inrush opens the fast one, the overload at 0.2 s the slow one), and a 24 V motor switched on the high side by an IRF4905.
 /// `cargo test -p app write_fuse_and_high_side_examples -- --ignored`

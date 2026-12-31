@@ -3,6 +3,7 @@
   "category": "整流ダイオード",
   "description": "整流ダイオード 1000V 1A (DO-41、帯の側がカソード K)。データシート (onsemi) の代表特性から作った等価モデル",
   "prefix": "D",
+  "glyph": "diode",
   "footprint_name": "D_DO-41_P10.16",
   "pins": [
     {

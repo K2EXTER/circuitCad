@@ -1,0 +1,270 @@
+{
+  "out": "mc78xx",
+  "each": [
+    {
+      "cc": "08",
+      "v": 8,
+      "vin": 14,
+      "lo": 7.7,
+      "hi": 8.3,
+      "ln": 6.0,
+      "dv": 14.5,
+      "ld": 1.4,
+      "iq": 3.3,
+      "iqm": 8.0,
+      "rr": 62,
+      "tc": -0.4,
+      "vm": 35
+    },
+    {
+      "cc": "15",
+      "v": 15,
+      "vin": 23,
+      "lo": 14.4,
+      "hi": 15.6,
+      "ln": 8.5,
+      "dv": 12.1,
+      "ld": 1.8,
+      "iq": 3.5,
+      "iqm": 6.5,
+      "rr": 58,
+      "tc": -1.0,
+      "vm": 35
+    },
+    {
+      "cc": "18",
+      "v": 18,
+      "vin": 27,
+      "lo": 17.3,
+      "hi": 18.7,
+      "ln": 9.5,
+      "dv": 12.0,
+      "ld": 2.0,
+      "iq": 3.5,
+      "iqm": 6.5,
+      "rr": 57,
+      "tc": -1.5,
+      "vm": 35
+    },
+    {
+      "cc": "24",
+      "v": 24,
+      "vin": 33,
+      "lo": 23.0,
+      "hi": 25.0,
+      "ln": 2.7,
+      "dv": 11.0,
+      "ld": 4.4,
+      "iq": 3.6,
+      "iqm": 6.5,
+      "rr": 54,
+      "tc": -2.0,
+      "vm": 40
+    }
+  ],
+  "family": {
+    "maker": "onsemi",
+    "series": "MC7800 (78xx)",
+    "kind": "三端子レギュレータ (1.5 A、TO-220)",
+    "size": "TO-220",
+    "default": "MC7815",
+    "drum": "出力電圧",
+    "drum_tip": "出力の電圧です。つなぐ相手 (マイコンやセンサ) の電源電圧に合わせます。入力は、これにドロップアウト電圧を足したより高くします。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "出力 (5〜24 V)",
+    "search": "三端子 レギュレータ 78xx 7805 7808 7809 7812 7815 7818 7824 L7815 LM7815 LM7824 降圧 電源 放熱器",
+    "also": [
+      {
+        "name": "LM7805",
+        "key": 5.0,
+        "label": "5 V"
+      },
+      {
+        "name": "LM7809",
+        "key": 9.0,
+        "label": "9 V"
+      },
+      {
+        "name": "LM7812",
+        "key": 12.0,
+        "label": "12 V"
+      }
+    ]
+  },
+  "base": {
+    "fit": {
+      "kind": "regulator",
+      "read": "2026-12-31",
+      "source": "onsemi MC7800 シリーズ データシート (MC7800/D Rev. 29, 2021-11) の MC78xxC の表。25 °C",
+      "url": "https://www.onsemi.com/pdf/datasheet/mc7800-d.pdf",
+      "from_figures": "ドロップアウトは、表の 2.0 V (1 A) と図 14 (25 °C、負荷電流ごとの曲線) から 1.6 V + 0.4 Ω × 電流 とした。電流制限は、表の「ピーク電流 2.2 A」と「入力 35 V の短絡電流 0.2 A」を、入出力の差 10 V と 35 V で直線につないだ",
+      "vdo0": 1.6,
+      "rdo": 0.4,
+      "ilim": [
+        {
+          "diff": 10.0,
+          "amps": 2.2
+        },
+        {
+          "diff": 35.0,
+          "amps": 0.2
+        }
+      ],
+      "rr_f": 120.0
+    },
+    "part": {
+      "category": "レギュレータ",
+      "prefix": "U",
+      "description": "MC78xx 三端子レギュレータ ${V} V 1.5 A (TO-220、ピン1=IN 2=GND (金属の面も) 3=OUT)。7805 の仲間の ${V} V 品。入力は出力より 2 V 以上高く、${M} V まで。(入力 − 出力) × 電流がそのまま熱になるので、放熱器を付ける。データシート (onsemi) の表の値から作った等価モデル",
+      "footprint_name": "TO-220-3",
+      "pins": [
+        {
+          "number": "1",
+          "name": "IN",
+          "side": "left"
+        },
+        {
+          "number": "3",
+          "name": "OUT",
+          "side": "right"
+        },
+        {
+          "number": "2",
+          "name": "GND",
+          "side": "bottom"
+        }
+      ],
+      "package": {
+        "type": "single_row",
+        "pins": 3,
+        "pitch": 2.54,
+        "pad_d": 2.0,
+        "drill": 1.1
+      },
+      "sim": {
+        "kind": "subckt",
+        "pins": [
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      "companions": [
+        {
+          "name": "CI",
+          "kind": "C",
+          "value": "330n",
+          "pin": "1",
+          "to": "GND",
+          "note": "レギュレータが電源のフィルタから離れているとき"
+        },
+        {
+          "name": "CO",
+          "kind": "C",
+          "value": "100n",
+          "pin": "3",
+          "to": "GND"
+        }
+      ],
+      "ratings": {
+        "i_max": 1.5,
+        "t_max": 150.0,
+        "theta_ja": 65.0,
+        "theta_jc": 5.0
+      }
+    }
+  },
+  "variant": {
+    "key": "=v",
+    "label": "{v} V",
+    "vars": {
+      "V": "{v}",
+      "M": "{vm}"
+    },
+    "fit": {
+      "name": "MC78{cc}",
+      "cite": "onsemi MC7800 シリーズ データシート (MC7800/D Rev. 29) の MC78{cc}C の表",
+      "vout": "=v",
+      "vrange": [
+        "=lo",
+        "=hi"
+      ],
+      "vin0": "=vin",
+      "line": "=ln * 1e-3 / dv",
+      "rout": "=ld * 1e-3 / 1.495",
+      "iq": "=iq * 1e-3",
+      "rr": "=rr",
+      "noise": {
+        "rms": "=1e-5 * v",
+        "f_low": 10.0,
+        "f_high": 100000.0
+      },
+      "temp": {
+        "points": [
+          [
+            0.0,
+            "=-25 * tc * 1e-3 / v"
+          ],
+          [
+            125.0,
+            "=100 * tc * 1e-3 / v"
+          ]
+        ],
+        "from": "onsemi MC7800/D の表の TCVO {tc} mV/℃ (出力電圧の平均の温度係数、0〜125 ℃) を直線に"
+      },
+      "remarks": [
+        "line = {ln} mV over {dv} V",
+        "rout = {ld} mV / 1.495 A"
+      ]
+    },
+    "part": {
+      "sim": {
+        "params": {
+          "vout": "=v",
+          "dropout": 2.0
+        }
+      },
+      "ratings": {
+        "v_max": "=vm",
+        "rows": [
+          {
+            "name": "出力電圧",
+            "value": "{lo}〜{hi} V",
+            "condition": "25 ℃"
+          },
+          {
+            "name": "ドロップアウト電圧",
+            "value": "2.0 V (代表)",
+            "condition": "IO = 1 A"
+          },
+          {
+            "name": "ロード・レギュレーション",
+            "value": "{ld} mV (代表)",
+            "condition": "5 mA〜1.5 A"
+          },
+          {
+            "name": "入力のバイアス電流",
+            "value": "{iq} mA (代表)、{iqm} mA (最大)"
+          },
+          {
+            "name": "リップル除去",
+            "value": "{rr} dB (代表)",
+            "condition": "120 Hz"
+          }
+        ]
+      }
+    },
+    "table": [
+      {
+        "is": "vout",
+        "min": "=lo",
+        "max": "=hi",
+        "vin": "=vin",
+        "io": 0.5
+      },
+      {
+        "is": "iq",
+        "max": "=iqm * 1e-3"
+      }
+    ]
+  }
+}

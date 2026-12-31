@@ -12,9 +12,9 @@ type P = (f32, f32);
 /// Which body a part gets: the `glyph` of the part when it names one, else a guess from the part
 /// name and pin names (so parts installed before the glyphs existed look right too).
 pub fn body_glyph(sym: &CustomSymbol) -> Option<&'static str> {
-    const KNOWN: [&str; 30] = [
+    const KNOWN: [&str; 31] = [
         "diode", "zener", "schottky", "npn", "pnp", "nmos", "pmos", "njf", "pjf", "opamp", "transformer", "battery", "ldr", "photodiode", "shunt_reg", "led", "tvs", "tvs_bi", "ac3p", "crystal", "comparator", "motor", "buzzer",
-        "switch_push", "switch_spdt", "switch_dpdt", "switch_4pdt", "bridge", "cmchoke", "triac",
+        "switch_push", "switch_spdt", "switch_dpdt", "switch_4pdt", "bridge", "cmchoke", "triac", "scr",
     ];
     // a part with its own drawing has no standard body
     if sym.has_art() {
@@ -455,6 +455,21 @@ fn body_full(glyph: &str, l: &SymLayout) -> Option<Vec<Sh>> {
                 L(gt.0, gt.1, -1.2, gt.1),
                 L(-1.2, gt.1, -1.2, 1.0),
                 L(-1.2, 1.0, -0.6, 0.6),
+            ])
+        }
+        "scr" => {
+            // a thyristor: a diode from the anode (top) to the cathode's bar (bottom), the gate from the left into the bar's end
+            let (a, gt, k) = (pt(find(l, &["A", "ANODE"])?), pt(find(l, &["G", "GATE"])?), pt(find(l, &["K", "CATHODE"])?));
+            Some(vec![
+                L(a.0, a.1, 0.0, -0.6),
+                L(k.0, k.1, 0.0, 0.6),
+                L(-0.6, -0.6, 0.6, -0.6),
+                L(-0.6, -0.6, 0.0, 0.6),
+                L(0.6, -0.6, 0.0, 0.6),
+                L(-0.6, 0.6, 0.6, 0.6),
+                L(gt.0, gt.1, -1.2, gt.1),
+                L(-1.2, gt.1, -1.2, 1.0),
+                L(-1.2, 1.0, -0.4, 0.6),
             ])
         }
         "transformer" => {

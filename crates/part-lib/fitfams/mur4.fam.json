@@ -1,0 +1,173 @@
+{
+  "family": {
+    "maker": "onsemi",
+    "drum": "逆電圧 VRRM (逆回復 trr)",
+    "drum_tip": "VRRM は逆向きにかけてよい電圧の最大。回路の最大の電圧 (交流なら実効値の 1.41 倍 + 余裕) の 1.5〜2 倍ほどのものを選びます。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "series": "MUR410〜MUR460",
+    "kind": "超高速の整流ダイオード (4 A、足つき)",
+    "size": "DO-201AD",
+    "default": "MUR460",
+    "range": "VRRM (100〜600 V)",
+    "search": "高速 整流 ダイオード ファストリカバリ FRD ウルトラファスト スナバ フライバック 還流 4A 3A 足つき MUR460 MUR420 UF5408"
+  },
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-31",
+      "source": "onsemi MUR420 シリーズ データシート (MUR420/D Rev. 17, 2025-10)",
+      "url": "https://www.onsemi.com/pdf/datasheet/mur420-d.pdf",
+      "breakdown": {"note": "降伏はデータシートに無いので、繰り返しの最大逆電圧 VRRM ${V} V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)", "less_is": true}
+    },
+    "part": {
+      "category": "整流ダイオード",
+      "prefix": "D",
+      "glyph": "diode",
+      "footprint_name": "D_DO-201AD_P15.24",
+      "height": 5.3,
+      "pins": [{"number": "K", "name": "K", "side": "right"}, {"number": "A", "name": "A", "side": "left"}],
+      "package": {
+        "type": "explicit",
+        "pads": [
+          {"pin": "K", "x": -7.62, "y": 0.0, "shape": "rect", "w": 2.8, "h": 2.8, "drill": 1.5},
+          {"pin": "A", "x": 7.62, "y": 0.0, "shape": "circle", "w": 2.8, "h": 2.8, "drill": 1.5}
+        ]
+      },
+      "sim": {"kind": "model", "element": "D", "pins": ["A", "K"]},
+      "description": "足つきの超高速整流ダイオード ${V} V 4 A、逆回復 ${T} ns 以下 (DO-201AD、帯の側がカソード K)。UF540x と同じ大きさ。スイッチング電源の整流・モーターやコイルの還流に。4 A は足のそばに広い銅を付けたとき。順方向電圧は 4 A で ${F} V 以下。データシート (onsemi) の代表特性から作った等価モデル",
+      "ratings": {"i_max": 4.0, "t_max": 175.0, "theta_ja": 51.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 100.0,
+      "label": "100 V (trr 25 ns)",
+      "vars": {"V": "100", "T": "25", "F": "0.89"},
+      "fit": {
+        "name": "MUR410",
+        "is_max": 4e-06,
+        "breakdown": {"v": 100.0, "i": 5e-06},
+        "forward": {"at": "図 1・図 6 (順方向の代表特性) の 25 °C", "points": [[0.2, 0.6775], [0.5, 0.7187], [1, 0.7513], [2, 0.7842], [4, 0.8262], [10, 0.9121], [20, 1.0105]]},
+        "capacitance": {"at": "図 5・図 10 (容量の代表特性)", "points": [[2, 9.4e-11], [5, 6.97e-11], [10, 5.55e-11], [20, 4.38e-11], [40, 3.62e-11]]},
+        "recovery": {"trr": 2.5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 25 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 100.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "0.89 V (最大)", "condition": "IF = 4 A、25 ℃"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 100 V、25 ℃ (150 ℃ では 150 µA)"},
+            {"name": "逆回復時間 trr", "value": "25 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "125 A", "condition": "60 Hz の半波 1 回"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 0.89, "at": 4.0}, {"is": "ir", "max": 5e-06, "vr": 100.0}]
+    },
+    {
+      "key": 150.0,
+      "label": "150 V (trr 25 ns)",
+      "vars": {"V": "150", "T": "25", "F": "0.89"},
+      "fit": {
+        "name": "MUR415",
+        "is_max": 4e-06,
+        "breakdown": {"v": 150.0, "i": 5e-06},
+        "forward": {"at": "図 1・図 6 (順方向の代表特性) の 25 °C", "points": [[0.2, 0.6775], [0.5, 0.7187], [1, 0.7513], [2, 0.7842], [4, 0.8262], [10, 0.9121], [20, 1.0105]]},
+        "capacitance": {"at": "図 5・図 10 (容量の代表特性)", "points": [[2, 9.4e-11], [5, 6.97e-11], [10, 5.55e-11], [20, 4.38e-11], [40, 3.62e-11]]},
+        "recovery": {"trr": 2.5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 25 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 150.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "0.89 V (最大)", "condition": "IF = 4 A、25 ℃"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 150 V、25 ℃ (150 ℃ では 150 µA)"},
+            {"name": "逆回復時間 trr", "value": "25 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "125 A", "condition": "60 Hz の半波 1 回"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 0.89, "at": 4.0}, {"is": "ir", "max": 5e-06, "vr": 150.0}]
+    },
+    {
+      "key": 200.0,
+      "label": "200 V (trr 25 ns)",
+      "vars": {"V": "200", "T": "25", "F": "0.89"},
+      "fit": {
+        "name": "MUR420",
+        "is_max": 4e-06,
+        "breakdown": {"v": 200.0, "i": 5e-06},
+        "forward": {"at": "図 1・図 6 (順方向の代表特性) の 25 °C", "points": [[0.2, 0.6775], [0.5, 0.7187], [1, 0.7513], [2, 0.7842], [4, 0.8262], [10, 0.9121], [20, 1.0105]]},
+        "capacitance": {"at": "図 5・図 10 (容量の代表特性)", "points": [[2, 9.4e-11], [5, 6.97e-11], [10, 5.55e-11], [20, 4.38e-11], [40, 3.62e-11]]},
+        "recovery": {"trr": 2.5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 25 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 200.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "0.89 V (最大)", "condition": "IF = 4 A、25 ℃"},
+            {"name": "逆電流 IR", "value": "5 µA (最大)", "condition": "VR = 200 V、25 ℃ (150 ℃ では 150 µA)"},
+            {"name": "逆回復時間 trr", "value": "25 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "125 A", "condition": "60 Hz の半波 1 回"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 0.89, "at": 4.0}, {"is": "ir", "max": 5e-06, "vr": 200.0}]
+    },
+    {
+      "key": 400.0,
+      "label": "400 V (trr 50 ns)",
+      "vars": {"V": "400", "T": "50", "F": "1.28"},
+      "fit": {
+        "name": "MUR440",
+        "is_max": 8e-06,
+        "breakdown": {"v": 400.0, "i": 1e-05},
+        "forward": {
+          "at": "図 1・図 6 (順方向の代表特性) の 25 °C",
+          "points": [[0.05, 0.705], [0.1, 0.7585], [0.2, 0.8106], [0.5, 0.8841], [1, 0.9462], [2, 1.0362], [4, 1.1341], [10, 1.3395]]
+        },
+        "capacitance": {"at": "図 5・図 10 (容量の代表特性)", "points": [[1, 3.673e-11], [2, 3.052e-11], [5, 2.271e-11], [10, 1.602e-11], [20, 9.93e-12], [40, 7.08e-12]]},
+        "recovery": {"trr": 5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 50 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 400.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.28 V (最大)", "condition": "IF = 4 A、25 ℃"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 400 V、25 ℃ (150 ℃ では 250 µA)"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "110 A", "condition": "60 Hz の半波 1 回"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.28, "at": 4.0}, {"is": "ir", "max": 1e-05, "vr": 400.0}]
+    },
+    {
+      "key": 600.0,
+      "label": "600 V (trr 50 ns)",
+      "vars": {"V": "600", "T": "50", "F": "1.28"},
+      "fit": {
+        "name": "MUR460",
+        "is_max": 8e-06,
+        "breakdown": {"v": 600.0, "i": 1e-05},
+        "forward": {
+          "at": "図 1・図 6 (順方向の代表特性) の 25 °C",
+          "points": [[0.05, 0.705], [0.1, 0.7585], [0.2, 0.8106], [0.5, 0.8841], [1, 0.9462], [2, 1.0362], [4, 1.1341], [10, 1.3395]]
+        },
+        "capacitance": {"at": "図 5・図 10 (容量の代表特性)", "points": [[1, 3.673e-11], [2, 3.052e-11], [5, 2.271e-11], [10, 1.602e-11], [20, 9.93e-12], [40, 7.08e-12]]},
+        "recovery": {"trr": 5e-08, "if": 0.5, "ir": 1.0, "note": "表の trr の最大 50 ns (IF = 0.5 A、IR = 1.0 A、Irr = 0.25 A まで)"}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 600.0,
+          "rows": [
+            {"name": "順方向電圧 VF", "value": "1.28 V (最大)", "condition": "IF = 4 A、25 ℃"},
+            {"name": "逆電流 IR", "value": "10 µA (最大)", "condition": "VR = 600 V、25 ℃ (150 ℃ では 250 µA)"},
+            {"name": "逆回復時間 trr", "value": "50 ns (最大)", "condition": "IF = 0.5 A、IR = 1 A"},
+            {"name": "サージ電流 IFSM", "value": "110 A", "condition": "60 Hz の半波 1 回"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 1.28, "at": 4.0}, {"is": "ir", "max": 1e-05, "vr": 600.0}]
+    }
+  ]
+}

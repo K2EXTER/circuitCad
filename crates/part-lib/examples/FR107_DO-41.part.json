@@ -3,6 +3,7 @@
   "category": "整流ダイオード",
   "description": "ファストリカバリ整流ダイオード 1000V 1A (DO-41, 帯の側がカソード K)。高い電圧のスイッチング電源の整流・スナバに (逆回復 max 500ns)。データシート (EIC) の代表特性から作った等価モデル",
   "prefix": "D",
+  "glyph": "diode",
   "footprint_name": "D_DO-41_P10.16",
   "pins": [
     {

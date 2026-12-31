@@ -1,0 +1,445 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "50u",
+    "tran_stop": "100m",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -60,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "PWL(0 5 60m 5 61m 0 70m 0 71m 5)"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -60,
+        25
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "sim_only": true,
+      "value": "PULSE(0 3.3 10m 10u 10u 1m 1)"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -25,
+        25
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "2.2k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -25,
+        40
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        0,
+        -10
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "value": "220"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        20,
+        -10
+      ],
+      "refdes": "D1",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": {
+        "glyph": "scr",
+        "name": "BT169D",
+        "pins": [
+          {
+            "kind": "passive",
+            "name": "A",
+            "number": "1",
+            "side": "top"
+          },
+          {
+            "kind": "input",
+            "name": "G",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "K",
+            "number": "3",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "Q",
+        "ratings": {
+          "i_max": 0.8,
+          "rows": [
+            {
+              "name": "繰り返しピークのオフ電圧 VDRM",
+              "value": "400V"
+            },
+            {
+              "condition": "半波、足 83 °C 以下",
+              "name": "実効のオン電流 IT(RMS)",
+              "value": "0.8A"
+            },
+            {
+              "condition": "VD = 12V",
+              "name": "ゲートトリガ電流 IGT",
+              "value": "200µA (最大)"
+            },
+            {
+              "name": "保持電流 IH",
+              "value": "5mA (最大)"
+            },
+            {
+              "condition": "IT = 1.2A",
+              "name": "オン電圧 VT",
+              "value": "1.25V (代表)、1.7V (最大)"
+            },
+            {
+              "condition": "基板、足の長さ 4mm",
+              "name": "熱抵抗 Rth(j-a)",
+              "value": "150K/W"
+            },
+            {
+              "condition": "10ms の半波 1 回",
+              "name": "サージ電流 ITSM",
+              "value": "8A"
+            }
+          ],
+          "t_max": 125.0,
+          "theta_ja": 150.0,
+          "v_max": 400.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "WeEn BT169D データシートの表 7 の表の値 (オンの電圧とゲートの電圧は typ、IGT・IL・IH は max) から作ったサイリスタの動作モデルです。アノード A とカソード K の間はスイッチと、A から K の向きのダイオード (逆向きには流れない)で、オンの電圧は 0.963 V (0.3 A)・1.25 V (1.2 A) を通ります。",
+            "表に無い値: オンの電圧の 0.3 A の点は、図 10 の 25 °C max の曲線の 1.2 A と 0.3 A の差 0.287 V を、表の typ 1.25 V から引いた。25 °C の漏れ電流は表に無い (125 °C で 0.1 mA) ので、オフのときは 1 GΩ とした。IGT・IL・IH は表に max しか無いので、その値にした (実物はもっと小さいゲート電流で点き、もっと小さい電流まで点いたまま)。",
+            "アノードがカソードより高いときに、ゲートへ IGT 0.2 mA より多く流し込むと点きます。ゲートとカソードの間は 1 つのダイオード (IGT で 0.5 V)。",
+            "点いたあとは、トリガーを外しても電流が保持電流 IH 5 mA より大きい間はオンのまま (直流では電源を切るまで、交流では逆向きになるところで消えます)。点いてすぐは、電流が一度ラッチング電流 IL 6 mA を越えるまで、トリガーを外すと消えます。",
+            "扱わないもの: 耐圧 400 V を越えたときのブレークオーバー、dV/dt や転流での誤点弧、点くまでの遅れと切り替わりの時間、温度による変化。誘導性の負荷にはスナバ (抵抗とコンデンサ) を付けてください。"
+          ],
+          "name": "BT169D",
+          "origin": {
+            "kind": "equivalent",
+            "source": "WeEn BT169D データシート (Rev.04, 2025-09-16) の表 7 (Tj = 25 °C) と図 10"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3"
+          ],
+          "text": ".subckt BT169D a g k\n* main terminals: a switch (off: 1e+09 ohm) and the on-state diode, anode to cathode\nVt a ta DC 0\nSt ta tb s k SWT\nDp tb k DON\n* the gate: 0.5 V at IGT; triggers past IGT 0.2 mA with the anode positive\nVg g gx DC 0\nDg1 gx k DG\nBtr tr k V=min(step(V(a,k),0.1)*(step(I(Vg)-0.0002,1e-05)),1)\n* on while triggered; off when the current falls below IH 5 mA (below IL 6 mA until it has once passed IL)\nBrs rs k V=min(step(0.005-abs(I(Vt)),0.0005)+(1-V(lt,k))*step(0.006-abs(I(Vt)),0.0006),1)\nBs k s I=1m*(min(V(tr,k)+V(lt,k)*(1-V(rs,k)),1)*(1-V(s,k))-(1-V(tr,k))*V(rs,k)*V(s,k))\nCs s k 20p\nRs s k 1G\nBl k lt I=1m*(V(s,k)*step(abs(I(Vt))-0.006,0.0006)*(1-V(lt,k))-(1-V(s,k))*V(lt,k))\nCl lt k 20p\nRl lt k 1G\n.model SWT SW(RON=0.001 ROFF=1e+09 VT=0.5 VW=0.1)\n.model DON D(IS=5.067e-16 N=1 RS=0.279071)\n.model DG D(IS=7.957e-13 N=1)\n.ends BT169D"
+        }
+      },
+      "footprint": "TO-92_inline",
+      "kind": "Custom",
+      "pos": [
+        20,
+        20
+      ],
+      "refdes": "Q1",
+      "rot": 0,
+      "value": "BT169D"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        -60,
+        -5
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        -60,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -60,
+        20
+      ],
+      "text": "SENSOR"
+    },
+    {
+      "pos": [
+        -60,
+        30
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -30,
+        25
+      ],
+      "text": "SENSOR"
+    },
+    {
+      "pos": [
+        -20,
+        25
+      ],
+      "text": "GATE"
+    },
+    {
+      "pos": [
+        -30,
+        40
+      ],
+      "text": "GATE"
+    },
+    {
+      "pos": [
+        -20,
+        40
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -5,
+        -10
+      ],
+      "text": "VCC"
+    },
+    {
+      "pos": [
+        5,
+        -10
+      ],
+      "text": "LAMP"
+    },
+    {
+      "pos": [
+        15,
+        -10
+      ],
+      "text": "LAMP"
+    },
+    {
+      "pos": [
+        25,
+        -10
+      ],
+      "text": "LATCH"
+    },
+    {
+      "pos": [
+        20,
+        13
+      ],
+      "text": "LATCH"
+    },
+    {
+      "pos": [
+        13,
+        20
+      ],
+      "text": "GATE"
+    },
+    {
+      "pos": [
+        20,
+        27
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        -60,
+        -2
+      ],
+      "b": [
+        -60,
+        -5
+      ]
+    },
+    {
+      "a": [
+        -60,
+        2
+      ],
+      "b": [
+        -60,
+        5
+      ]
+    },
+    {
+      "a": [
+        -60,
+        23
+      ],
+      "b": [
+        -60,
+        20
+      ]
+    },
+    {
+      "a": [
+        -60,
+        27
+      ],
+      "b": [
+        -60,
+        30
+      ]
+    },
+    {
+      "a": [
+        -27,
+        25
+      ],
+      "b": [
+        -30,
+        25
+      ]
+    },
+    {
+      "a": [
+        -23,
+        25
+      ],
+      "b": [
+        -20,
+        25
+      ]
+    },
+    {
+      "a": [
+        -27,
+        40
+      ],
+      "b": [
+        -30,
+        40
+      ]
+    },
+    {
+      "a": [
+        -23,
+        40
+      ],
+      "b": [
+        -20,
+        40
+      ]
+    },
+    {
+      "a": [
+        -2,
+        -10
+      ],
+      "b": [
+        -5,
+        -10
+      ]
+    },
+    {
+      "a": [
+        2,
+        -10
+      ],
+      "b": [
+        5,
+        -10
+      ]
+    },
+    {
+      "a": [
+        18,
+        -10
+      ],
+      "b": [
+        15,
+        -10
+      ]
+    },
+    {
+      "a": [
+        22,
+        -10
+      ],
+      "b": [
+        25,
+        -10
+      ]
+    },
+    {
+      "a": [
+        20,
+        16
+      ],
+      "b": [
+        20,
+        13
+      ]
+    },
+    {
+      "a": [
+        16,
+        20
+      ],
+      "b": [
+        13,
+        20
+      ]
+    },
+    {
+      "a": [
+        20,
+        24
+      ],
+      "b": [
+        20,
+        27
+      ]
+    }
+  ]
+}

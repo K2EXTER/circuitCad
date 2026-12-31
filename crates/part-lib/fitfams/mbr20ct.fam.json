@@ -1,0 +1,160 @@
+{
+  "family": {
+    "maker": "onsemi",
+    "series": "MBR2045CT〜MBR20100CT",
+    "kind": "ショットキー 2 個入り (10 A × 2、TO-220)",
+    "size": "TO-220AB",
+    "default": "MBR20100CT",
+    "drum": "逆電圧 VRRM",
+    "drum_tip": "VRRM は逆向きにかけてよい電圧の最大。センタータップの整流では、片側の巻線のピーク電圧の 2 倍がかかるので、その 1.5 倍ほどのものを選びます。ホイール・上下のドラッグ・上下の行のクリックで回します",
+    "range": "VRRM (45〜100 V)",
+    "search": "ショットキー 整流 ダイオード デュアル 2個入り センタータップ カソードコモン スイッチング電源 20A MBR20100 MBR2045"
+  },
+  "base": {
+    "fit": {
+      "kind": "diode",
+      "read": "2026-12-31",
+      "breakdown": {"note": "降伏は繰り返しの最大逆電圧 VRRM ${V} V に置いた (電流は表の IR の最大。実物は、ふつうこれより高い電圧で降伏します)", "less_is": true},
+      "no_recovery": "逆回復は扱いません (ショットキーは多数キャリアで動き、蓄積する電荷がほとんど無い)。"
+    },
+    "part": {
+      "category": "ショットキー",
+      "prefix": "D",
+      "footprint_name": "TO-220-3",
+      "pins": [{"number": "1", "name": "A1", "side": "left"}, {"number": "3", "name": "A2", "side": "left"}, {"number": "2", "name": "K", "side": "right"}],
+      "package": {"type": "single_row", "pins": 3, "pitch": 2.54, "pad_d": 2.0, "drill": 1.1},
+      "sim": {"kind": "subckt", "pins": ["1", "3", "2"]},
+      "description": "ショットキーダイオード 2 個、カソード共通 ${V} V 10 A × 2 (TO-220、ピン1・3=A 2=K、金属の面も K)。スイッチング電源のセンタータップの整流に。2 個を並べれば 20 A。電流は放熱器に付けたとき。データシート (onsemi) の代表特性から作った等価モデル",
+      "ratings": {"i_max": 10.0, "t_max": 175.0, "theta_ja": 60.0, "theta_jc": 2.0}
+    }
+  },
+  "variants": [
+    {
+      "key": 45.0,
+      "label": "45 V",
+      "vars": {"V": "45"},
+      "wrap": "common_cathode",
+      "fit": {
+        "name": "MBR2045CT",
+        "is_max": null,
+        "source": "onsemi MBR2045CT データシート (MBR2045CT/D Rev. 13, 2020-07)",
+        "url": "https://www.onsemi.com/pdf/datasheet/mbr2045ct-d.pdf",
+        "forward": {
+          "at": "図 1 (1 個あたりの順方向の代表特性) の 25 °C",
+          "points": [[0.2, 0.3553], [0.5, 0.3849], [1, 0.414], [2, 0.4452], [3, 0.465], [5, 0.5003], [10, 0.5823], [20, 0.7343]]
+        },
+        "hot": {"temp": 125.0, "points": [[0.2, 0.2108], [0.5, 0.266], [1, 0.3111], [2, 0.3573], [5, 0.4219], [10, 0.5034]]},
+        "capacitance": {
+          "at": "図 12 (容量の代表特性)",
+          "points": [[0.5, 7.392e-10], [1, 5.798e-10], [2, 4.368e-10], [5, 2.823e-10], [10, 2.108e-10], [20, 1.526e-10], [40, 1.209e-10]]
+        },
+        "breakdown": {"v": 45.0, "i": 0.0001}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 45.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 個)", "value": "0.71 V (代表)、0.84 V (最大)", "condition": "IF = 20 A、25 ℃"},
+            {"name": "平均電流", "value": "10 A (1 個)、20 A (全体)", "condition": "放熱器に付けたとき"},
+            {"name": "逆電流 IR (1 個)", "value": "0.1 mA (最大)", "condition": "VR = 45 V、25 ℃ (125 ℃ では 15 mA)"},
+            {"name": "サージ電流 IFSM (1 個)", "value": "150 A", "condition": "60 Hz の半波 1 回"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 0.84, "at": 20.0}, {"is": "ir", "max": 0.0001, "vr": 45.0}]
+    },
+    {
+      "key": 80.0,
+      "label": "80 V",
+      "vars": {"V": "80"},
+      "wrap": "common_cathode",
+      "fit": {
+        "name": "MBR2080CT",
+        "is_max": 5e-05,
+        "source": "onsemi MBR20100CT データシート (MBR20100CT/D Rev. 1, 2015-01)",
+        "url": "https://www.onsemi.com/pdf/datasheet/mbr20100ct-d.pdf",
+        "forward": {
+          "at": "図 1 (1 個あたりの順方向の代表特性) の 25 °C",
+          "points": [[0.495, 0.4023], [0.957, 0.462], [1.855, 0.5279], [2.73, 0.5674], [4.45, 0.6218], [8.6, 0.7031], [16.3, 0.7998]]
+        },
+        "hot": {"temp": 125.0, "points": [[0.495, 0.2527], [0.957, 0.3024], [1.855, 0.3581], [4.45, 0.4482], [8.6, 0.5289]]},
+        "capacitance": {"at": "データシートに容量の値もグラフも無いので、入れていません (実物にはあり、高い周波数で効きます)", "points": []},
+        "breakdown": {"v": 80.0, "i": 0.0001}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 80.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 個)", "value": "0.95 V (最大)", "condition": "IF = 20 A、25 ℃"},
+            {"name": "平均電流", "value": "10 A (1 個)、20 A (全体)", "condition": "放熱器に付けたとき"},
+            {"name": "逆電流 IR (1 個)", "value": "0.1 mA (最大)", "condition": "VR = 80 V、25 ℃ (125 ℃ では 6 mA)"},
+            {"name": "サージ電流 IFSM (1 個)", "value": "150 A", "condition": "60 Hz の半波 1 回"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 0.95, "at": 20.0}, {"is": "ir", "max": 0.0001, "vr": 80.0}]
+    },
+    {
+      "key": 90.0,
+      "label": "90 V",
+      "vars": {"V": "90"},
+      "wrap": "common_cathode",
+      "fit": {
+        "name": "MBR2090CT",
+        "is_max": 5e-05,
+        "source": "onsemi MBR20100CT データシート (MBR20100CT/D Rev. 1, 2015-01)",
+        "url": "https://www.onsemi.com/pdf/datasheet/mbr20100ct-d.pdf",
+        "forward": {
+          "at": "図 1 (1 個あたりの順方向の代表特性) の 25 °C",
+          "points": [[0.495, 0.4023], [0.957, 0.462], [1.855, 0.5279], [2.73, 0.5674], [4.45, 0.6218], [8.6, 0.7031], [16.3, 0.7998]]
+        },
+        "hot": {"temp": 125.0, "points": [[0.495, 0.2527], [0.957, 0.3024], [1.855, 0.3581], [4.45, 0.4482], [8.6, 0.5289]]},
+        "capacitance": {"at": "データシートに容量の値もグラフも無いので、入れていません (実物にはあり、高い周波数で効きます)", "points": []},
+        "breakdown": {"v": 90.0, "i": 0.0001}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 90.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 個)", "value": "0.95 V (最大)", "condition": "IF = 20 A、25 ℃"},
+            {"name": "平均電流", "value": "10 A (1 個)、20 A (全体)", "condition": "放熱器に付けたとき"},
+            {"name": "逆電流 IR (1 個)", "value": "0.1 mA (最大)", "condition": "VR = 90 V、25 ℃ (125 ℃ では 6 mA)"},
+            {"name": "サージ電流 IFSM (1 個)", "value": "150 A", "condition": "60 Hz の半波 1 回"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 0.95, "at": 20.0}, {"is": "ir", "max": 0.0001, "vr": 90.0}]
+    },
+    {
+      "key": 100.0,
+      "label": "100 V",
+      "vars": {"V": "100"},
+      "wrap": "common_cathode",
+      "fit": {
+        "name": "MBR20100CT",
+        "is_max": 5e-05,
+        "source": "onsemi MBR20100CT データシート (MBR20100CT/D Rev. 1, 2015-01)",
+        "url": "https://www.onsemi.com/pdf/datasheet/mbr20100ct-d.pdf",
+        "forward": {
+          "at": "図 1 (1 個あたりの順方向の代表特性) の 25 °C",
+          "points": [[0.495, 0.4023], [0.957, 0.462], [1.855, 0.5279], [2.73, 0.5674], [4.45, 0.6218], [8.6, 0.7031], [16.3, 0.7998]]
+        },
+        "hot": {"temp": 125.0, "points": [[0.495, 0.2527], [0.957, 0.3024], [1.855, 0.3581], [4.45, 0.4482], [8.6, 0.5289]]},
+        "capacitance": {"at": "データシートに容量の値もグラフも無いので、入れていません (実物にはあり、高い周波数で効きます)", "points": []},
+        "breakdown": {"v": 100.0, "i": 0.0001}
+      },
+      "part": {
+        "ratings": {
+          "v_max": 100.0,
+          "rows": [
+            {"name": "順方向電圧 VF (1 個)", "value": "0.95 V (最大)", "condition": "IF = 20 A、25 ℃"},
+            {"name": "平均電流", "value": "10 A (1 個)、20 A (全体)", "condition": "放熱器に付けたとき"},
+            {"name": "逆電流 IR (1 個)", "value": "0.1 mA (最大)", "condition": "VR = 100 V、25 ℃ (125 ℃ では 6 mA)"},
+            {"name": "サージ電流 IFSM (1 個)", "value": "150 A", "condition": "60 Hz の半波 1 回"}
+          ]
+        }
+      },
+      "table": [{"is": "vf", "max": 0.95, "at": 20.0}, {"is": "ir", "max": 0.0001, "vr": 100.0}]
+    }
+  ]
+}

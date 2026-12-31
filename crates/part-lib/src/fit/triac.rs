@@ -1,4 +1,4 @@
-//! Triacs and phototriac couplers (BT136, MOC3021): a switch between MT2 and MT1 in series with two antiparallel diodes (the
+//! Triacs, thyristors (SCRs: `scr`, one direction) and phototriac couplers (BT136, BT151, MOC3021): a switch between MT2 and MT1 in series with two antiparallel diodes (the
 //! on-state voltage through the data sheet's points), turned on by the gate current past IGT in its quadrant (or by the LED's
 //! current past IFT) and held on while the current stays above IH (and, until it has once passed IL, above IL). Built from the
 //! data sheet's typ values (not fitted, but the on-state and the LED's diodes go through their points).
@@ -31,6 +31,13 @@ pub struct TriacSpec {
     #[serde(flatten)]
     pub common: super::Common,
     pub cite: String,
+    /// What the values are, when they are not all the table's typ ("表の max").
+    #[serde(default)]
+    pub basis: Option<String>,
+    /// A thyristor (SCR): it conducts from `mt2` (the anode) to `mt1` (the cathode) only, and only a current into the gate triggers it
+    /// (`igt`'s first value).
+    #[serde(default)]
+    pub scr: bool,
     #[serde(default)]
     pub from_figures: String,
     /// The subcircuit's pins in the part's order (lowercase names; a pin the model does not use is held by 1 GΩ).
@@ -104,21 +111,29 @@ pub fn triac_model(p: &TriacSpec) -> String {
     let mut l = vec![format!(".subckt {n} {}", p.pins.join(" "))];
     let roff = p.idrm.map_or(1e9, |[v, i]| v / i);
     let il = p.il.unwrap_or(p.ih);
-    l.push(format!("* main terminals: a switch (off: {} ohm) and the on-state diodes both ways", g(roff, 3)));
+    l.push(format!("* main terminals: a switch (off: {} ohm) and the on-state {}", g(roff, 3), if p.scr { "diode, anode to cathode" } else { "diodes both ways" }));
     l.push(format!("Vt {m2} ta DC 0"));
     l.push(format!("St ta tb s {m1} SWT"));
     l.push(format!("Dp tb {m1} DON"));
-    l.push(format!("Dn {m1} tb DON"));
+    if !p.scr {
+        l.push(format!("Dn {m1} tb DON"));
+    }
     // what triggers it
     let trig = if let Some(gt) = &p.gate {
-        l.push(format!(
-            "* the gate: {} V at IGT; triggers past IGT in its quadrant ({} mA in T2+ G+, T2+ G-, T2- G-, T2- G+)",
-            g(gt.vgt, 3),
-            gt.igt.map(|i| if i > 0.0 { g(i * 1e3, 3) } else { "-".into() }).join(", ")
-        ));
+        if p.scr {
+            l.push(format!("* the gate: {} V at IGT; triggers past IGT {} mA with the anode positive", g(gt.vgt, 3), g(gt.igt[0] * 1e3, 3)));
+        } else {
+            l.push(format!(
+                "* the gate: {} V at IGT; triggers past IGT in its quadrant ({} mA in T2+ G+, T2+ G-, T2- G-, T2- G+)",
+                g(gt.vgt, 3),
+                gt.igt.map(|i| if i > 0.0 { g(i * 1e3, 3) } else { "-".into() }).join(", ")
+            ));
+        }
         l.push(format!("Vg {} gx DC 0", gt.pin));
         l.push(format!("Dg1 gx {m1} DG"));
-        l.push(format!("Dg2 {m1} gx DG"));
+        if !p.scr {
+            l.push(format!("Dg2 {m1} gx DG"));
+        }
         let q = |k: usize, sign: &str| {
             let i = gt.igt[k];
             (i > 0.0).then(|| format!("step({sign}I(Vg)-{},{})", g(i, 6), g(0.05 * i, 6)))
@@ -156,7 +171,9 @@ pub fn triac_model(p: &TriacSpec) -> String {
         il = g(il, 6),
         wl = g(0.1 * il, 6)
     ));
-    l.push(format!("Bs {m1} s I=1m*(V(tr,{m1})*(1-V(s,{m1}))-(1-V(tr,{m1}))*V(rs,{m1})*V(s,{m1}))"));
+    // set by the trigger, and by its own current once that has passed IL and while it stays above IH: without the second the state leaked
+    // away over 1 G and 20 pF (20 ms) on DC, and a trigger that went with the voltage it had just pulled down left it half on
+    l.push(format!("Bs {m1} s I=1m*(min(V(tr,{m1})+V(lt,{m1})*(1-V(rs,{m1})),1)*(1-V(s,{m1}))-(1-V(tr,{m1}))*V(rs,{m1})*V(s,{m1}))"));
     l.extend([format!("Cs s {m1} 20p"), format!("Rs s {m1} 1G")]);
     l.push(format!("Bl {m1} lt I=1m*(V(s,{m1})*step(abs(I(Vt))-{il},{wl})*(1-V(lt,{m1}))-(1-V(s,{m1}))*V(lt,{m1}))", il = g(il, 6), wl = g(0.1 * il, 6)));
     l.extend([format!("Cl lt {m1} 20p"), format!("Rl lt {m1} 1G")]);
@@ -187,15 +204,19 @@ pub fn triac_model(p: &TriacSpec) -> String {
 
 pub fn triac_limits(p: &TriacSpec) -> Vec<String> {
     let on = p.on_state.iter().map(|[i, v]| format!("{} V ({} A)", g(*v, 3), g(*i, 3))).collect::<Vec<_>>().join("・");
-    let what = if p.led.is_some() { "フォトトライアック" } else { "トライアック" };
+    let what = if p.led.is_some() { "フォトトライアック" } else if p.scr { "サイリスタ" } else { "トライアック" };
+    let between = if p.scr { "アノード A とカソード K の間はスイッチと、A から K の向きのダイオード (逆向きには流れない)" } else { "MT2 と MT1 の間はスイッチと両向きのダイオード" };
     let mut v = vec![format!(
-        "{} の表の typ から作った{what}の動作モデルです。MT2 と MT1 の間はスイッチと両向きのダイオードで、オンの電圧は {on} を通ります。",
-        p.cite
+        "{} の{}から作った{what}の動作モデルです。{between}で、オンの電圧は {on} を通ります。",
+        p.cite,
+        p.basis.as_deref().unwrap_or("表の typ ")
     )];
     if !p.from_figures.is_empty() {
         v.push(format!("表に無い値: {}。", p.from_figures));
     }
-    if let Some(gt) = &p.gate {
+    if let (Some(gt), true) = (&p.gate, p.scr) {
+        v.push(format!("アノードがカソードより高いときに、ゲートへ IGT {} mA より多く流し込むと点きます。ゲートとカソードの間は 1 つのダイオード (IGT で {} V)。", g(gt.igt[0] * 1e3, 3), g(gt.vgt, 3)));
+    } else if let Some(gt) = &p.gate {
         let q = ["T2+ G+", "T2+ G−", "T2− G−", "T2− G+"];
         let list: Vec<String> = q.iter().zip(gt.igt).map(|(q, i)| if i > 0.0 { format!("{q} {} mA", g(i * 1e3, 3)) } else { format!("{q} は点かない") }).collect();
         v.push(format!("ゲートの電流が象限ごとの IGT ({}) を越えると点きます。ゲートは MT1 との間の両向きのダイオード (IGT で {} V)。", list.join("・"), g(gt.vgt, 3)));
@@ -208,8 +229,9 @@ pub fn triac_limits(p: &TriacSpec) -> Vec<String> {
     }
     let il = p.il.unwrap_or(p.ih);
     v.push(format!(
-        "点いたあとは、トリガーを外しても電流が保持電流 IH {} mA より大きい間はオンのまま (交流ではゼロを横切るところで消えます)。点いてすぐは、電流が一度ラッチング電流 IL {} mA を越えるまで、トリガーを外すと消えます。",
+        "点いたあとは、トリガーを外しても電流が保持電流 IH {} mA より大きい間はオンのまま ({}ところで消えます)。点いてすぐは、電流が一度ラッチング電流 IL {} mA を越えるまで、トリガーを外すと消えます。",
         g(p.ih * 1e3, 3),
+        if p.scr { "直流では電源を切るまで、交流では逆向きになる" } else { "交流ではゼロを横切る" },
         g(il * 1e3, 3)
     ));
     v.push(format!(
@@ -228,6 +250,9 @@ pub fn check_triac(p: &TriacSpec) -> Result<(), String> {
     }
     if p.gate.is_some() == p.led.is_some() {
         return Err("ゲート (gate) か LED (led) のどちらか 1 つを入れてください".into());
+    }
+    if p.scr && p.gate.as_ref().is_none_or(|gt| gt.igt[0] <= 0.0 || gt.igt[1..].iter().any(|&i| i > 0.0)) {
+        return Err("サイリスタ (scr) は、ゲートの IGT の 1 つめだけに値を入れてください (残りは 0)".into());
     }
     if !(p.ih > 0.0) {
         return Err("保持電流 IH は 0 より大きくしてください".into());

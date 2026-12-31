@@ -1,0 +1,98 @@
+{
+  "name": "BTA16-800BW",
+  "category": "トライアック",
+  "description": "トライアック 800V・16A (絶縁形の TO-220AB、ピン1=A1 (MT1) 2=A2 (MT2) 3=G)。放熱板が中で絶縁されている (2500V) ので、放熱器に交流がかかりません。大きいヒーター・モーター・調光に。スナバの部品なしで使えるスナバレス品 (T2− で G+ の象限では点かないので、マイナスの電流か、MT2 から抵抗で引いて点ける)。ゲートには 50mA より多く流します。データシートに代表値が無いので、表の max (いちばん鈍い品) から作った動作モデル",
+  "prefix": "Q",
+  "glyph": "triac",
+  "footprint_name": "TO-220-3",
+  "pins": [
+    {
+      "number": "2",
+      "name": "MT2",
+      "side": "top",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "G",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "1",
+      "name": "MT1",
+      "side": "bottom",
+      "kind": "passive"
+    }
+  ],
+  "package": {
+    "type": "single_row",
+    "pins": 3,
+    "pitch": 2.54,
+    "pad_d": 2.0,
+    "drill": 1.1
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "BTA16-800BW",
+    "text": ".subckt BTA16-800BW mt1 mt2 g\n* main terminals: a switch (off: 1.6e+08 ohm) and the on-state diodes both ways\nVt mt2 ta DC 0\nSt ta tb s mt1 SWT\nDp tb mt1 DON\nDn mt1 tb DON\n* the gate: 1.3 V at IGT; triggers past IGT in its quadrant (50, 50, 50, - mA in T2+ G+, T2+ G-, T2- G-, T2- G+)\nVg g gx DC 0\nDg1 gx mt1 DG\nDg2 mt1 gx DG\nBtr tr mt1 V=min(step(V(mt2,mt1),0.1)*(step(I(Vg)-0.05,0.0025)+step(-I(Vg)-0.05,0.0025))+step(-V(mt2,mt1),0.1)*(step(-I(Vg)-0.05,0.0025)),1)\n* on while triggered; off when the current falls below IH 50 mA (below IL 70 mA until it has once passed IL)\nBrs rs mt1 V=min(step(0.05-abs(I(Vt)),0.005)+(1-V(lt,mt1))*step(0.07-abs(I(Vt)),0.007),1)\nBs mt1 s I=1m*(min(V(tr,mt1)+V(lt,mt1)*(1-V(rs,mt1)),1)*(1-V(s,mt1))-(1-V(tr,mt1))*V(rs,mt1)*V(s,mt1))\nCs s mt1 20p\nRs s mt1 1G\nBl mt1 lt I=1m*(V(s,mt1)*step(abs(I(Vt))-0.07,0.007)*(1-V(lt,mt1))-(1-V(s,mt1))*V(lt,mt1))\nCl lt mt1 20p\nRl lt mt1 1G\n.model SWT SW(RON=0.001 ROFF=1.6e+08 VT=0.5 VW=0.1)\n.model DON D(IS=6.01e-20 N=1 RS=0.014464)\n.model DG D(IS=7.215e-24 N=1)\n.ends BTA16-800BW",
+    "pins": [
+      "1",
+      "2",
+      "3"
+    ],
+    "limits": [
+      "ST BTA16 データシート (DS2114 Rev 11) の表の max (代表値は載っていない) から作ったトライアックの動作モデルです。MT2 と MT1 の間はスイッチと両向きのダイオードで、オンの電圧は 1.26 V (5 A)・1.55 V (22.5 A) を通ります。",
+      "表に無い値: オンの電圧の 5 A の点は図 6 の 25 °C (最大) の曲線。",
+      "ゲートの電流が象限ごとの IGT (T2+ G+ 50 mA・T2+ G− 50 mA・T2− G− 50 mA・T2− G+ は点かない) を越えると点きます。ゲートは MT1 との間の両向きのダイオード (IGT で 1.3 V)。",
+      "点いたあとは、トリガーを外しても電流が保持電流 IH 50 mA より大きい間はオンのまま (交流ではゼロを横切るところで消えます)。点いてすぐは、電流が一度ラッチング電流 IL 70 mA を越えるまで、トリガーを外すと消えます。",
+      "扱わないもの: 耐圧 800 V を越えたときのブレークオーバー、dV/dt や転流での誤点弧、点くまでの遅れと切り替わりの時間、温度による変化。誘導性の負荷にはスナバ (抵抗とコンデンサ) を付けてください。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "STMicroelectronics BTA16 データシート (DS2114 Rev 11, 2018-05) の表 2〜4 と図 6"
+    }
+  },
+  "ratings": {
+    "v_max": 800,
+    "i_max": 16,
+    "t_max": 125.0,
+    "theta_jc": 2.1,
+    "theta_ja": 60.0,
+    "rows": [
+      {
+        "name": "繰り返しピークのオフ電圧 VDRM",
+        "value": "800V"
+      },
+      {
+        "name": "実効のオン電流 IT(RMS)",
+        "value": "16A",
+        "condition": "全波、ケース 86 °C 以下"
+      },
+      {
+        "name": "ゲートトリガ電流 IGT",
+        "value": "50mA (最大)",
+        "condition": "T2+G+・T2+G−・T2−G−"
+      },
+      {
+        "name": "保持電流 IH",
+        "value": "50mA (最大)"
+      },
+      {
+        "name": "オン電圧 VT",
+        "value": "1.55V (最大)",
+        "condition": "IT = 22.5A"
+      },
+      {
+        "name": "熱抵抗 Rth(j-c)",
+        "value": "2.1℃/W (最大)"
+      },
+      {
+        "name": "絶縁",
+        "value": "2500V",
+        "condition": "端子と放熱板の間、実効値"
+      }
+    ]
+  },
+  "datasheet": "https://www.st.com/resource/en/datasheet/bta16.pdf"
+}
