@@ -5,7 +5,7 @@
 //! the line regulation through a slow path and the ripple through a shelf and a high-pass of some order fitted to the
 //! PSRR graph; the output sources from the input (no higher than the dropout allows) and sinks to ground through the
 //! load regulation's resistances, each up to its short-circuit current; the TEMP pin is a voltage through its source
-//! resistance. Details: `docs/code-notes/part-lib.md`.
+//! resistance. Details: `docs/code-notes/part-lib/fit-ics.md`.
 
 use super::num::g;
 use super::opamp::K4T;

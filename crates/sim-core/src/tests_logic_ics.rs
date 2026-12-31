@@ -1,11 +1,8 @@
 //! The counters, decoders and selectors added after the first logic ICs (74HC161, 74HC138, 74HC151).
 
+use crate::test_kit::part;
 use crate::*;
-use part_lib::{PartDef, EXAMPLES};
-
-fn part(name: &str) -> PartDef {
-    EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<PartDef>(t).unwrap()).find(|p| p.name == name).unwrap_or_else(|| panic!("no bundled part {name}"))
-}
+use part_lib::PartDef;
 
 /// `U1` of `name` with the pins wired to nets named after the pins.
 pub(crate) fn place(c: &mut Circuit, name: &str) -> PartDef {

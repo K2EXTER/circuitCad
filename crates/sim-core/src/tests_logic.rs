@@ -1,5 +1,6 @@
 //! The 74HC logic ICs: switch-level models of CMOS gates.
 
+use crate::test_kit::at;
 use crate::*;
 
 fn part_text(ic: &str) -> String {
@@ -162,11 +163,6 @@ fn dff_run() -> TranResult {
     pwl("Vclr", n[0], "PWL(0 0 0.5 0 0.51 5 7 5)");
     pwl("Vpre", n[3], "PWL(0 5 5.6 5 5.61 0 5.9 0 5.91 5 7 5)");
     transient(&c, &TranSettings { tstop: 6.5, tstep: 5e-3, uic: false }).unwrap()
-}
-
-fn at(r: &TranResult, name: &str, t: f64) -> f64 {
-    let k = r.time.iter().position(|x| *x >= t).unwrap();
-    r.signal(name).unwrap().values[k]
 }
 
 #[test]

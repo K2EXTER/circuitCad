@@ -16,7 +16,7 @@
 | `icons.rs` | ツールのアイコンと「アイコン+文字/アイコンのみ」切替 |
 | `toolbar.rs` | メニューの行の右の道具の列: 保存・元に戻す・やり直し (絵だけ)・全体・右端の ▶ 計算 (F5 と同じ、最後に動かした解析)。描く道具は左のパネルに残す (役割: 上 = 全体に対する操作、左 = 置く物といじる物。`docs/ui-comparison.md` 7.) |
 | `args/` / `files.rs` / `autosave.rs` / `session.rs` / `screenshot.rs` / `startup.rs` / `tips.rs` | 起動引数 / 保存・読込・未保存の確認 / 自動保存と復旧(1分ごと) / 前回のファイルとタブを開き直す (Z10) / 画面保存 / クラッシュログ・フォント / 豆知識 `TIPS` |
-| `tests/` | 統合テスト `flow.rs` と、サンプル回路の生成 `examples.rs` の `write_*` (`--ignored` で実行) |
+| `tests/` | 統合テスト `flow.rs` と、サンプル回路の生成 `examples/` の `write_*` (`--ignored` で実行) |
 | `plot.rs` | 波形描画 (`scale_bar`・`draw_group`・測定カーソル)。`plot/xy.rs` は平面の図 (`draw_xy`: ナイキスト・ニコルス・根軌跡。`docs/code-notes/app/schematic.md`) |
 | `logic_plot.rs` | 過渡解析のデジタル表示 (High/Low の帯・バスの値。`docs/code-notes/app/analysis.md` の「デジタル表示」) |
 | `part_form/` | 部品作成フォーム (`parse` 入力→`PartDef` / `kind` 種類 / `tabs` 各タブ / `chip` チップ部品 / `template` 充電IC / `step3d` STEPの3Dの形 / `preview` / `checklist` / `datasheet_view` データシート(PDF)の窓 / `graph_reader` グラフから点を読む小窓 (1 点ずつ・「曲線をたどる」で 1 本まるごと。`docs/datasheet-viewer-design.md` の段階7) / `mosfet` MOSFET のかんたん作成 (表の typ → `part_lib::fit` → ずれの表 `fit_table`。段階8)) |

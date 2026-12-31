@@ -2,11 +2,10 @@
 //! shifters, the infrared receiver and reflective sensor, against their data sheets.
 
 use crate::*;
-use part_lib::{EXAMPLES, PartDef};
 
 /// The part with its pins on the nets named (by pin name; the pins left out hang on a net of their own).
 fn place(c: &mut Circuit, inst: &str, name: &str, nets: &[(&str, &str)]) {
-    let d: PartDef = EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<PartDef>(t).unwrap()).find(|p| p.name == name).unwrap_or_else(|| panic!("{name}"));
+    let d = crate::test_kit::part(name);
     let sim = d.sim.as_ref().unwrap();
     for (n, _) in nets {
         assert!(d.pins.iter().any(|p| p.name == *n), "{name} has no pin {n}");

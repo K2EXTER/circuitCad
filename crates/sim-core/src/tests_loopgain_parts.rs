@@ -11,7 +11,8 @@
 use crate::ac::{AcSettings, AcSweep, C64, ac_analysis};
 use crate::circuit::{Circuit, Element};
 use crate::loopgain::{BreakDirection, loop_gain};
-use crate::tests_parts::{part, place, res, vs};
+use crate::test_kit::{part, place, vs};
+use crate::tests_parts::res;
 use crate::waveform::Waveform;
 use std::f64::consts::PI;
 

@@ -5,7 +5,7 @@
 //! `crates/part-lib/fits/`); `ccad fit FILE` runs it from the command line. Op amps, linear regulators and shunt
 //! references are not fitted but built from the data sheet's typ values with a template (`opamp`, `regulator`; M3), and so
 //! are series references (`reference`) and SET-pin LDOs (`setldo`, P6).
-//! Details: `docs/code-notes/part-lib.md`.
+//! Details: `docs/code-notes/part-lib/fit.md`.
 
 pub mod audioamp;
 mod bjt;

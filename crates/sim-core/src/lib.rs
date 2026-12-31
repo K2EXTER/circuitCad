@@ -169,6 +169,8 @@ mod tests_logic;
 #[cfg(test)]
 mod tests_logic_ics;
 #[cfg(test)]
+mod test_kit;
+#[cfg(test)]
 mod tests_logic_more;
 #[cfg(test)]
 mod tests_bench_ics;

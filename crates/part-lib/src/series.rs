@@ -1,7 +1,7 @@
 //! A maker's series of parts that differ only by their value (a chip resistor in every E24 / E96 value), written once as a
 //! `*.series.json` file and expanded into one library part per value. The library list shows the series as one row with a
 //! value field; the schematic, the board and the CLI see ordinary parts named by their maker's part number.
-//! Format and the series bundled so far: docs/part-format.md, docs/code-notes/part-lib.md.
+//! Format and the series bundled so far: docs/part-format.md, docs/code-notes/part-lib/series.md.
 
 use crate::PartDef;
 use pcb_core::package::PackageSpec;

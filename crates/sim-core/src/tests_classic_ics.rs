@@ -2,10 +2,10 @@
 //! and the memories that can be written.
 
 use crate::*;
-use part_lib::{EXAMPLES, PartDef};
+use part_lib::PartDef;
 
 fn place(c: &mut Circuit, file: &str) -> PartDef {
-    let def: PartDef = serde_json::from_str(EXAMPLES.iter().find(|(n, _)| *n == file).unwrap().1).unwrap();
+    let def = crate::test_kit::part_file(file);
     let sim = def.sim.as_ref().unwrap();
     let nodes: Vec<usize> = sim.pins.iter().map(|n| if def.pins.iter().any(|p| &p.number == n && p.name == "GND") { 0 } else { c.node(&format!("p{n}")) }).collect();
     add_subckt_instance(c, "U1", &sim.name, &sim.text, &nodes).unwrap_or_else(|e| panic!("{file}: {e}"));

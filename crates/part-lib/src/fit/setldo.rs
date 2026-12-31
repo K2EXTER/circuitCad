@@ -5,7 +5,7 @@
 //! through a shelf and high-passes fitted to the PSRR table); the pass device from IN to OUT, a transconductance (the load
 //! regulation) no more than the dropout allows and the internal current limit (with its foldback), cut back when the ILIM
 //! pin (which sources the output current / ratio) reaches its threshold; EN/UV; PG pulled low while PGFB is below its
-//! threshold, and the fast start-up current into SET meanwhile. Details: `docs/code-notes/part-lib.md`.
+//! threshold, and the fast start-up current into SET meanwhile. Details: `docs/code-notes/part-lib/fit-ics.md`.
 
 use super::num::g;
 use super::opamp::K4T;

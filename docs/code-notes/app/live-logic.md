@@ -34,7 +34,7 @@
 - `SW_PUSH`(タクトスイッチ 6 mm、ピン 1・2、足は 4 本)と `SW_SLIDE`(1 回路 2 接点、ピン 1 = A・2 = COM・3 = B、2.54 mm)。`part-lib/examples/`。モデルは `S` 素子 + 位置を持つ電源。ふつうの解析では離した / A 側のまま。2 回路のスライドスイッチ `MFS201N-*`(ピン 1 = A1・2 = COM1・3 = B1・4 = A2・5 = COM2・6 = B2、1 つの `Vpos` で 4 つの `S` 素子が一緒に切り替わる。動かしながら見るときのレバーは 2→1/3 と 5→4/6 の 2 本)・4 回路の `MFS401N-2-Z`(同じ並びで 12 ピン、COM は 2・5・8・11。レバーは 8→7/9・11→10/12 も描く)・1 回路の `MFS101D-*`(`SW_SLIDE` と同じピン名)。記号は `glyphs.rs` の `switch_push`・`switch_spdt`・`switch_dpdt`・`switch_4pdt`(2 つ (4 つ) の切り替え接点を点線で結ぶ。COM2 は `gap` で下げて、極ごとに A・COM・B が並ぶ。`part_lib::BODY_GLYPHS` と部品作成フォームの記号の選択肢 `part_form/glyph_pick.rs` にもある)。
 - `SEG7_CC_0.56`(7 セグメント 1 桁、0.56 インチ、赤、カソードコモン。DIP 10 ピン・列の間 15.24 mm、ピンは 5161AS 形: 1=e 2=d 3=COM 4=c 5=dp 6=b 7=a 8=COM 9=f 10=g)。モデルはセグメントごとに赤色 LED(WP7113ID の値)を COM へ、COM の 2 本は中で 0.01 Ω。記号は箱の中に 8 の字(`seg7`、重ねる記号 `overlay_glyph`)。
 
-## サンプル(`tests/examples.rs` の `write_live_logic_examples` で作る。`seg7_counter` は `write_seg7_counter_example`、`shift_register`・`traffic_light` は `write_live_logic_more_examples`)
+## サンプル(`tests/examples/live_logic.rs` の `write_live_logic_examples` で作る。`seg7_counter` は `write_seg7_counter_example`、`shift_register`・`traffic_light` は `write_live_logic_more_examples`)
 - `shift_register`: SW1(スライド)で DATA、VCK → 74HC164(B・CLR は VCC)、QA〜QH に LED(間隔 16。9 だと抵抗の線が隣とつながった)。テスト `the_shift_register_moves_its_pattern_one_place_per_clock`。
 - `traffic_light`: VCK → 74HC4017(CE・MR は GND)、Q0〜Q3 をダイオードで GREEN、Q4 は黄、Q5〜Q9 をダイオードで RED、それぞれ 330 Ω + LED。テスト `the_traffic_light_goes_green_yellow_red`(4・1・5 クロック)。
 - 9 → 0 のグリッチのテスト `the_asynchronous_clear_is_seen_as_a_glitch`(`seg7_counter`、CLR_N の Low のパルス、競合なし)。

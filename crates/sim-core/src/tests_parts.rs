@@ -1,38 +1,8 @@
 //! The bundled library parts, simulated through their own models.
 
+use crate::test_kit::{part, place, vs};
 use crate::*;
 use part_lib::{PartDef, EXAMPLES};
-use sch_core::SimKind;
-
-pub(crate) fn part(name: &str) -> PartDef {
-    EXAMPLES
-        .iter()
-        .map(|(_, t)| serde_json::from_str::<PartDef>(t).unwrap())
-        .find(|p| p.name == name)
-        .unwrap_or_else(|| panic!("no bundled part {name}"))
-}
-
-/// Instantiate a library part with its simulation pins wired to the given nets.
-pub(crate) fn place(c: &mut Circuit, def: &PartDef, inst: &str, nets: &[(&str, &str)]) {
-    let sim = def.sim.as_ref().unwrap_or_else(|| panic!("{} has no model", def.name));
-    let nodes: Vec<usize> = sim
-        .pins
-        .iter()
-        .map(|p| {
-            let net = nets.iter().find(|(n, _)| n == p).unwrap_or_else(|| panic!("pin {p} of {} is not wired", def.name)).1;
-            c.node(net)
-        })
-        .collect();
-    match sim.kind {
-        SimKind::Model => add_model_instance(c, inst, &sim.element, &sim.name, &sim.text, &nodes).unwrap(),
-        SimKind::Subckt => add_subckt_instance(c, inst, &sim.name, &sim.text, &nodes).unwrap(),
-    }
-}
-
-pub(crate) fn vs(c: &mut Circuit, name: &str, p: &str, n: &str, dc: f64) {
-    let (p, n) = (c.node(p), c.node(n));
-    c.add(Element::vdc(name, p, n, dc));
-}
 
 pub(crate) fn res(c: &mut Circuit, name: &str, a: &str, b: &str, ohms: f64) {
     let (a, b) = (c.node(a), c.node(b));

@@ -1,13 +1,13 @@
 //! The fitted series (`part_lib::fitfam`) in the simulator against their data sheets' tables: the tables' limits, not the curves the
 //! models were fitted to, so a slip in a graph's axis or a swapped pin shows here.
 
+use crate::test_kit::place;
 use crate::*;
 use crate::ac::{AcSettings, AcSweep};
 use crate::circuit::Element;
 use crate::waveform::Waveform;
 use part_lib::PartDef;
 use part_lib::tables::{Check, Limit};
-use sch_core::SimKind;
 
 /// The pins of a transistor by name, wired: collector to "c", base to "b", emitter to ground.
 fn cbe(p: &PartDef) -> Vec<(&str, &str)> {
@@ -22,22 +22,6 @@ fn part(name: &str) -> &'static PartDef {
 fn parts() -> &'static [PartDef] {
     static PARTS: std::sync::OnceLock<Vec<PartDef>> = std::sync::OnceLock::new();
     PARTS.get_or_init(part_lib::tables::modelled_parts)
-}
-
-fn place(c: &mut Circuit, def: &PartDef, inst: &str, nets: &[(&str, &str)]) {
-    let sim = def.sim.as_ref().unwrap_or_else(|| panic!("{} has no model", def.name));
-    let nodes: Vec<usize> = sim
-        .pins
-        .iter()
-        .map(|p| {
-            let net = nets.iter().find(|(n, _)| n == p).unwrap_or_else(|| panic!("pin {p} of {} is not wired", def.name)).1;
-            c.node(net)
-        })
-        .collect();
-    match sim.kind {
-        SimKind::Model => add_model_instance(c, inst, &sim.element, &sim.name, &sim.text, &nodes).unwrap(),
-        SimKind::Subckt => add_subckt_instance(c, inst, &sim.name, &sim.text, &nodes).unwrap(),
-    }
 }
 
 fn vs(c: &mut Circuit, name: &str, p: &str, volts: f64) {

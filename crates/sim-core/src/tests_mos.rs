@@ -1,12 +1,8 @@
+use crate::test_kit::vs;
 use crate::spice_in::Model;
 use crate::*;
 
 use crate::dc::VT;
-
-fn vs(c: &mut Circuit, name: &str, p: &str, n: &str, dc: f64) {
-    let (p, n) = (c.node(p), c.node(n));
-    c.add(Element::vdc(name, p, n, dc));
-}
 
 fn res(c: &mut Circuit, name: &str, a: &str, b: &str, ohms: f64) {
     let (a, b) = (c.node(a), c.node(b));

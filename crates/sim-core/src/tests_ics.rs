@@ -1,15 +1,11 @@
 //! The bundled interface chips (RS-485, CAN, RS-232) and analog multiplexers in the simulator against their data sheets' tables: the
 //! levels into the tables' loads, the receivers' thresholds, the enables and the supply currents. Pins are wired by name.
 
+use crate::test_kit::part_file as part;
 use crate::circuit::Element;
 use crate::waveform::Waveform;
 use crate::*;
 use part_lib::PartDef;
-
-fn part(file: &str) -> PartDef {
-    let text = part_lib::EXAMPLES.iter().find(|(n, _)| *n == file).unwrap_or_else(|| panic!("no {file}")).1;
-    serde_json::from_str(text).unwrap()
-}
 
 /// `p` alone, its pins on nets of their names, with voltages and resistors: the operating point.
 fn op(p: &PartDef, volts: &[(&str, f64)], loads: &[(&str, &str, f64)]) -> DcResult {

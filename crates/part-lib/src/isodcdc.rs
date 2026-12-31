@@ -13,7 +13,7 @@
 //! frequency into the output (in proportion to its current) across an assumed 1 uF of the module's own, sized to give the
 //! row's typ across the data sheet's test circuit, and one drawn from the input at the series' reflected ripple. The
 //! barrier is the data sheet's 4 pF and 1 GΩ. Details:
-//! `docs/code-notes/part-lib.md`.
+//! `docs/code-notes/part-lib/tables.md`.
 
 use crate::PartDef;
 use serde::Deserialize;

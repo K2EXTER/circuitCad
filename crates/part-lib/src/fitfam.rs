@@ -9,7 +9,7 @@
 //!
 //! Fitting a transistor takes seconds in a debug build, so the parts are not fitted when the library is read: the ignored test
 //! `write_fitted_families` fits the variants whose readings changed and writes the parts, `docs/models/fitted_families.md` and the lists
-//! in `docs/library.md` and `docs/features.md`; tests keep them in step
+//! in `docs/library/smd-bestsellers.md` and `docs/features.md`; tests keep them in step
 //! (each model card is still the one its readings give).
 
 use crate::PartDef;
@@ -323,7 +323,7 @@ mod tests {
     const BEGIN: &str = "<!-- fitfam.rs: ここから write_fitted_families が書く -->";
     const END: &str = "<!-- fitfam.rs: ここまで -->";
 
-    /// The lists of these parts in the docs as they should read: docs/library.md's table and docs/features.md's count.
+    /// The lists of these parts in the docs as they should read: docs/library/smd-bestsellers.md's table and docs/features.md's count.
     fn docs() -> Vec<(PathBuf, String)> {
         let root = dir().join("../../docs");
         let load = |f: &str| std::fs::read_to_string(root.join(f)).unwrap();
@@ -365,17 +365,17 @@ mod tests {
                 }
             }
         }
-        let lib = load("library.md");
+        let lib = load("library/smd-bestsellers.md");
         let nl = if lib.contains("\r\n") { "\r\n" } else { "\n" };
-        let (a, rest) = lib.split_once(BEGIN).expect("docs/library.md lost its fitfam.rs mark");
-        let (_, b) = rest.split_once(END).expect("docs/library.md lost its second fitfam.rs mark");
+        let (a, rest) = lib.split_once(BEGIN).expect("docs/library/smd-bestsellers.md lost its fitfam.rs mark");
+        let (_, b) = rest.split_once(END).expect("docs/library/smd-bestsellers.md lost its second fitfam.rs mark");
         let lib = format!("{a}{BEGIN}{nl}{nl}{}{nl}{END}{b}", t.replace('\n', nl));
         // "(403 個。データシートの曲線と表から"
         let features = load("features.md");
         let at = features.find(" 個。データシートの曲線と表から").expect("docs/features.md lost its count of the fitted parts");
         let from = features[..at].rfind('(').unwrap() + 1;
         let features = format!("{}{count}{}", &features[..from], &features[at..]);
-        vec![(root.join("library.md"), lib), (root.join("features.md"), features)]
+        vec![(root.join("library/smd-bestsellers.md"), lib), (root.join("features.md"), features)]
     }
 
     /// The docs' lists and counts are the files', and every file was fitted since its readings changed (the transistors too, which the

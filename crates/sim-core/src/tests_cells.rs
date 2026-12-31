@@ -1,5 +1,6 @@
 //! Digital cells (`Y` lines, `Element::Cell`): gates and flip-flops evaluated outside the circuit equations.
 
+use crate::test_kit::at;
 use crate::*;
 
 /// A subcircuit `CELLS` with the ports `vcc gnd` plus `ports`, whose body is `body`, placed as `U1` on nodes named like the ports.
@@ -9,11 +10,6 @@ fn place(c: &mut Circuit, ports: &str, body: &str) -> Vec<usize> {
     let nodes: Vec<usize> = names.iter().map(|n| c.node(n)).collect();
     add_subckt_instance(c, "U1", "CELLS", &text, &nodes).unwrap_or_else(|e| panic!("{e}"));
     nodes
-}
-
-fn at(r: &TranResult, name: &str, t: f64) -> f64 {
-    let k = r.time.iter().position(|x| *x >= t).unwrap();
-    r.signal(name).unwrap().values[k]
 }
 
 /// NAND with an analog load: the output swings between the supply pins (a floating supply too), behind its output resistance.

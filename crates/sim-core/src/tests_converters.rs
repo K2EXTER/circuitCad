@@ -1,17 +1,13 @@
 //! The switching converters (TPS54331, TPS5430, TPS563201, AP6320x and the boost LM2577), each in its data sheet's circuit: the output
 //! voltage and the efficiency its figures show.
 
+use crate::test_kit::part;
 use crate::settle::{SettleReading, SettleSettings, settle};
 use crate::*;
-use part_lib::{EXAMPLES, PartDef};
-
-fn def(name: &str) -> PartDef {
-    EXAMPLES.iter().map(|(_, t)| serde_json::from_str::<PartDef>(t).unwrap()).find(|p| p.name == name).unwrap_or_else(|| panic!("{name}"))
-}
 
 /// The part with its pins on nets of their names in lower case (GND is ground); the soft start inside made `quick` (ms), so as not to wait for it.
 fn place(c: &mut Circuit, name: &str, quick: Option<(&str, &str)>) {
-    let d = def(name);
+    let d = part(name);
     let sim = d.sim.as_ref().unwrap();
     let nodes: Vec<usize> = sim
         .pins
@@ -37,7 +33,7 @@ fn place(c: &mut Circuit, name: &str, quick: Option<(&str, &str)>) {
 }
 
 fn diode(c: &mut Circuit, k: &str, a: &str) {
-    let d = def("1N5822");
+    let d = part("1N5822");
     let sim = d.sim.unwrap();
     let nodes: Vec<usize> = sim.pins.iter().map(|n| c.node(if d.pins.iter().find(|p| &p.number == n).unwrap().name == "K" { k } else { a })).collect();
     if sim.kind == sch_core::SimKind::Model {
@@ -159,7 +155,7 @@ fn lm2577(cout: f64) -> Circuit {
     let mut c = Circuit::new();
     let vin = c.node("vin");
     c.add(Element::vdc("V1", vin, 0, 5.0));
-    let d = def("LM2577T-ADJ");
+    let d = part("LM2577T-ADJ");
     let sim = d.sim.as_ref().unwrap();
     let nodes: Vec<usize> = ["comp", "fb", "0", "sw", "vin"].iter().map(|n| c.node(n)).collect();
     assert_eq!(sim.pins, ["1", "2", "3", "4", "5"]);

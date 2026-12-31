@@ -1,6 +1,7 @@
 //! `TranRun`: a transient run kept open and solved on in pieces (the live logic view of the schematic), with sources changed
 //! between the pieces. Solved in pieces, it must give what the run solved at once gives.
 
+use crate::test_kit::at;
 use crate::*;
 
 /// A two-bit ripple counter of D flip-flops (each fed back from its inverted output, 14 ns from clock to Q) on a 1 kHz clock,
@@ -18,12 +19,6 @@ fn counter() -> Circuit {
     c.add(Element::VSource { name: "Vclk".into(), p: nodes[2], n: 0, wave, ac: None });
     c.add(Element::Resistor { name: "Rl".into(), a: nodes[3], b: 0, r: 1e3 });
     c
-}
-
-/// The value of `name` at the first point at or after `t`.
-fn at(r: &TranResult, name: &str, t: f64) -> f64 {
-    let k = r.time.iter().position(|x| *x >= t).unwrap();
-    r.signal(name).unwrap().values[k]
 }
 
 /// Appends the points of a piece to the points before it.

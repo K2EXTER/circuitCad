@@ -241,7 +241,7 @@ KiCad 9/10・EasyEDA Pro・Altium・Fusion(旧 EAGLE)・LTspice・Quadcept の�
 
 ## P. 部品の拡充: 実在の型番をシリーズで入れる(2026-11-12)
 
-入っているシリーズは `docs/library.md` の「実在の型番のシリーズ」「面実装の売れ筋」と `docs/part-coverage.md`。ここは残りだけ。**データは記憶で書かない**: データシートと店のページで確かめた値だけ入れ、`origin` に出どころを残す(A2・`docs/model-policy.md` と同じ)。順は P1 → P2 → P3 → P4。
+入っているシリーズは `docs/library/series.md`・`docs/library/smd-bestsellers.md`と `docs/part-coverage.md`。ここは残りだけ。**データは記憶で書かない**: データシートと店のページで確かめた値だけ入れ、`origin` に出どころを残す(A2・`docs/model-policy.md` と同じ)。順は P1 → P2 → P3 → P4。
 
 | # | 内容 | 規模 | 理由 |
 |---|---|---|---|

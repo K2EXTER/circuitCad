@@ -29,7 +29,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 | `sim-core` | GUI非依存のシミュレータ。`from_schematic.rs` で回路図→`Circuit` |
 | `design-spec` | 設計の要件の表の型(`DesignSpec`)。回路図 `Schematic.requirements` と基板 `Board.place_groups`/`keep_apart` が共有 |
 | `pcb-core` | 基板モデル `model.rs`、DRC、ラッツネスト、自動配線、Gerber/Excellon/BOM出力 |
-| `part-lib` | 部品JSON(`*.part.json`、`examples/` が同梱部品)、シリーズと型番違いの展開 (`series.rs`・`variants.rs`・使う人のシリーズ `own_series.rs`)、メーカーの表から作る部品 (電解 `elcap.rs`・コイル `coil.rs`・スライドスイッチ `slide.rs`・ツェナー `zener.rs`・ビーズ `bead.rs`・タンタル `tantalum.rs`・セラミック `mlcc.rs`・フィルム `film.rs`・PTC `ptc.rs`・バリスタ `varistor.rs`・定電流ダイオード `crd.rs`・リレー `relay.rs`・水晶とセラロック `crystal.rs`・チップの NTC `ntc.rs`・シャント形の電圧基準 `shuntref.rs`・リセット IC `supervisor.rs`・集合抵抗 `rarray.rs`・電気二重層 `edlc.rs`・TVS `tvs.rs`・USB の ESD アレイ `esdarray.rs`・ショットキー `schottky.rs`・600 V の MOSFET `mosfet.rs`・ROHM のデジタルトランジスタ `digitr.rs`・JST のヘッダ `jst.rs`・ピンヘッダと端子台と半固定 `headers.rs`・ソケットやジャックや LCD や電池ホルダー `shop_parts.rs`・当てはめ済みの面実装の売れ筋 `fitfam.rs`・絶縁型 DC-DC `isodcdc.rs`、表から作る部品の登録 `sources.rs` (新しい種類はここに 1 行)、シリーズの家族 `capfamily.rs`、ドラム 1 つのシリーズの共通の形 `drumfam.rs`)、部品の表の最小・最大 `tables.rs`・メーカーのランドの寸法と比べる `lands.rs`、取り込み (KiCad `kicad*.rs`・LTspice `ltspice*.rs`)、データシートの読みから等価モデル `fit/`(`ccad fit`。フォトリレー・ゲートドライバ・ダーリントン出力のカプラは `optoout.rs`)、同じ部品を探す `similar.rs`・置いた部品を今の版に `placed.rs`(`ccad libsync`)、1 ファイルで渡す `bundle.rs`。一覧は `docs/code-notes/part-lib.md` と `crates.md` の「ファイルの地図」 |
+| `part-lib` | 部品JSON(`*.part.json`、`examples/` が同梱部品)、シリーズと型番違いの展開 (`series.rs`・`variants.rs`・使う人のシリーズ `own_series.rs`)、メーカーの表から作る部品 (電解 `elcap.rs`・コイル `coil.rs`・スライドスイッチ `slide.rs`・ツェナー `zener.rs`・ビーズ `bead.rs`・タンタル `tantalum.rs`・セラミック `mlcc.rs`・フィルム `film.rs`・PTC `ptc.rs`・バリスタ `varistor.rs`・定電流ダイオード `crd.rs`・リレー `relay.rs`・水晶とセラロック `crystal.rs`・チップの NTC `ntc.rs`・シャント形の電圧基準 `shuntref.rs`・リセット IC `supervisor.rs`・集合抵抗 `rarray.rs`・電気二重層 `edlc.rs`・TVS `tvs.rs`・USB の ESD アレイ `esdarray.rs`・ショットキー `schottky.rs`・600 V の MOSFET `mosfet.rs`・ROHM のデジタルトランジスタ `digitr.rs`・JST のヘッダ `jst.rs`・ピンヘッダと端子台と半固定 `headers.rs`・ソケットやジャックや LCD や電池ホルダー `shop_parts.rs`・当てはめ済みの面実装の売れ筋 `fitfam.rs`・絶縁型 DC-DC `isodcdc.rs`、表から作る部品の登録 `sources.rs` (新しい種類はここに 1 行)、シリーズの家族 `capfamily.rs`、ドラム 1 つのシリーズの共通の形 `drumfam.rs`)、部品の表の最小・最大 `tables.rs`・メーカーのランドの寸法と比べる `lands.rs`、取り込み (KiCad `kicad*.rs`・LTspice `ltspice*.rs`)、データシートの読みから等価モデル `fit/`(`ccad fit`。フォトリレー・ゲートドライバ・ダーリントン出力のカプラは `optoout.rs`)、同じ部品を探す `similar.rs`・置いた部品を今の版に `placed.rs`(`ccad libsync`)、1 ファイルで渡す `bundle.rs`。一覧は `docs/code-notes/part-lib.md` (目次) と `crates.md` の「ファイルの地図」 |
 | `datasheet` | データシート(PDF)の表示・検索と読み取り: 丸ごとの下書き `draft.rs`、ピン (`pin_diagram.rs`・`lead_pins.rs`)、ランド (`land.rs`・描かれたパッドから `land_drawn.rs`・4 辺とタブ `land_sides.rs`・`case_land.rs`)・穴の図 `holes.rs`、定格と表 (`absmax.rs`・`spec_table.rs`・`thermal.rs`・低減曲線 `derating.rs`・NTC の抵抗-温度表 `rt_table.rs`・`lineup.rs`・`revision.rs`・`companions.rs`)、グラフ (`graph/` (軸・インク・1 回のクリック `trace.rs`・両端の指定 `between.rs`・合わせる `fit.rs`)・破線 `dashes.rs`・全部の曲線 `curves.rs`・曲線の名前をラベルと引き出し線と矢じりから `curve_names.rs`・格子を取り除く `gridmask.rs`・図を丸ごと読む `plot_curves.rs`・PDF の線と比べて精度を測る `accuracy.rs`・`figures.rs`・`axes.rs`・`pick.rs`・`plot_read.rs`・`svg.rs`・`zf_chart.rs`)、OCR (`ocr.rs`・`glyphs.rs`)、メーカー別 (`murata.rs`・`taiyo.rs`・`tdk.rs`)、コマンドライン `examples/ds.rs`。設計は `docs/datasheet-viewer-design.md`、一覧は `crates.md` の「ファイルの地図」 |
 | `avr-sim` | 本物の AVR マイコンの命令 (W5 (b))。simavr (`simavr/`、GPL。写すのは `tools/vendor_simavr.py`) を包み、arduino-cli の ELF を回路と一緒に動かす `Board::advance` (ボードの表 `NANO`・`MEGA`・`TINY85`)。I²C の相手の部品は `c/i2c_parts.c` (SHT3x・EEPROM)・`c/i2c_chips.c` (DAC・ADC・入出力の増設・時計)・`c/i2c_sensors.c` (センサーと 16 本の PWM)、SPI・1 本線・タイミングの部品は `c/pin_parts.c` (回路とのつなぎは `app/breadboard/pin_parts.rs`)。試作のタブの「本物のマイコンの命令で動かす」。`docs/code-notes/avr-sim.md` |
 | `bench-io` | 実機とケーブルで話す: シリアルポートの一覧と接続・LAN の SCPI・行から計器の値を読む (N4)。画面は `app/bench_io.rs` (シリアルモニタ・計器から読む)。`docs/code-notes/app/bench-tab.md` |
@@ -49,7 +49,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 - 音: `audio.rs`(波形を WAV に・WAV を電源の波形 `WAV(…)` に。画面は過渡解析の表のタブ「音で聴く」`schematic/audio_ui.rs`)
 - 作ったオペアンプ・レギュレータ・電圧基準・SET ピンの LDO・降圧のモデルを試験の回路で測る `model_meas/` (画面は `part_form/measure_model.rs`、値のある PDF のページは `sheet_page.rs`、ロジック IC は `logic/measure.rs`)
 - `designcalc.rs` 値の計算(足すときは `schematic/wizard.rs` の `CALCS` と `cli/src/design.rs` の `CALCS` にも)/ `filterdesign.rs` アクティブフィルタの段と部品(回路図に置くのは `schematic/filter_place.rs`)
-- `tests_*.rs` は機能別
+- `tests_*.rs` は機能別。同梱の部品を置く共通の道具は `test_kit.rs`
 
 ## pcb-core (`crates/pcb-core/src`) — 詳細: `docs/code-notes/pcb-core.md`(目次。ファイル一覧は `pcb-core/output.md` の末尾)
 - モデル `model.rs`(層は `Side`、`NetClass`、`Rules`)/ フットプリント `footprints.rs` `package.rs` `parts.rs` `land.rs`(寸法表からガルウィングのランド) / 回路図取込 `netlist.rs`・取り込む前の変更の一覧 `changes.rs`
@@ -82,7 +82,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 | `style/` | 見た目の表 `assets/ui.css` (CSS に似た形、`sheet.rs`) を保存で画面に反映・影の DOM (`dom::scope` で範囲に印、親子のセレクタ)・F12 の調査の窓 (`inspect.rs`、値を変えると表に書き戻す・文言の変更 `text.rs` → `tools/apply_ui_text.py`・余白と読みにくい色 `aids.rs`)。前後の比べは `tools/style_compare.py`。`docs/code-notes/app/dev-catalog.md` |
 | `canvas_theme.rs` `actions.rs` `app_actions.rs` | 回路図のキャンバスの色の役の表 (暗い地 / 紙・使う人の色) / 操作とキーの表と Ctrl+K のパレット / 窓全体のキーとパレットの中身 |
 | `samples.rs` `source_form.rs` `link.rs` `xcheck*.rs` | サンプル一覧(`docs/examples`)/ 電源値フォーム / 回路図・基板・3D の連動 / ngspice との検算 |
-| `tests/` | 統合テスト `flow.rs` と、サンプル生成 `examples.rs` の `write_*`(`--ignored`) |
+| `tests/` | 統合テスト `flow.rs` と、サンプル生成 `examples/` の `write_*`(`--ignored`。話題ごとのファイルと、共通の道具 `mod.rs`) |
 
 エディタは1つの型を複数ファイルの `impl` に分割している(子モジュールから親の非公開フィールドが見える)。
 
@@ -100,12 +100,12 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 - ヒント文 → `schematic/hint.rs`, `board_editor/panel.rs` の `hint` / 豆知識 → `tips.rs` の `TIPS` / 操作の説明 → `help.rs`
 
 ## ドキュメント・サンプル
-- `docs/code-notes/` コードの詳細メモ。`sim-core.md` `pcb-core.md` `app.md` は目次で、話題ごとのファイル(`sim-core/` `pcb-core/` `app/`)に分けてある。ほかに `samples.md` `cli.md` `part-lib.md` `crates.md`
+- `docs/code-notes/` コードの詳細メモ。`sim-core.md` `pcb-core.md` `app.md` `part-lib.md` は目次で、話題ごとのファイル(`sim-core/` `pcb-core/` `app/` `part-lib/`)に分けてある。ほかに `samples.md` `cli.md` `crates.md`
 - `docs/features.md` 実装済みの機能の一覧(使う人から見た「何ができるか・どこから使うか」、タブの順。候補を選ぶ前に「もうあるか」をここで確かめる)
 - `docs/part-coverage.md` 同梱部品の過不足(初学者の定番と突き合わせ、足りない部品と優先度。足したら行を消す)
 - `docs/candidates.md` 機能の候補と優先順位(次に何を作るかの一覧。着手したら該当行を消す)
 - `docs/competitor-comparison.md` 他の電気CADとの機能比較 / `docs/quality-bench.md` 配置・配線の質を前後で比べる道具(配置・自動配線を変えたら、前後で回して `problems` が 0 のままか確かめる) / `tools/ds_compare.py` データシートのグラフの読みを前後で比べる道具(graph・curves・curve_names などを変えたら `snapshot` を前後で取り `compare`。`accuracy` で PDF の線を正解に精度も) / `tools/sim_compare.py` シミュレータの答え・波形・速さを前後で比べる道具(sim-core を変えたら前後で回す。`.claude/skills/sim-compare`)
-- `docs/routing-guidelines.md` 配線の考え方 / `docs/learning-path.md` 学習パス / `docs/board-editor.md` 基板の使い方 / `docs/library.md` 部品ライブラリ / `docs/part-format.md` 部品JSON形式
+- `docs/routing-guidelines.md` 配線の考え方 / `docs/learning-path.md` 学習パス / `docs/board-editor.md` 基板の使い方 / `docs/library.md` 部品ライブラリ (目次。部品の表は種類ごとに `docs/library/`) / `docs/part-format.md` 部品JSON形式
 - `docs/integration-policy.md` 外部のソフト(FPGA・ファーム・ngspice など)との連携の方針: 何を自分で持ち何を任せるか、ファイルでつなぐ・無くても困らない・正本は回路図
 - `docs/model-policy.md` 同梱する部品のモデルの作り方(等価モデル・使ってよい情報・LTspice の許諾)・表示・誤差の表 / `docs/shop-api-design.md` 部品店の API(在庫・候補、J5)の計画
 - `docs/examples/*.schjson` サンプル回路 (説明と生成テストは `docs/code-notes/samples.md`)
