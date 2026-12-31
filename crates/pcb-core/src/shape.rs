@@ -21,6 +21,15 @@ impl Vertex {
     }
 }
 
+/// What [`Shape::soften`] makes of a corner.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Soften {
+    /// An arc of the radius given.
+    Round,
+    /// A straight cut, the length given along each side.
+    Cut,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Shape {
     pub verts: Vec<Vertex>,
@@ -160,6 +169,70 @@ impl Shape {
         }
     }
 
+    /// Softens corner `which` (every corner with `None`) between two straight sides: an arc of radius `size` that both sides run into
+    /// smoothly, or a cut `size` along each side. Where the sides are too short it is made smaller: two corners softened at the ends
+    /// of one side get half of it each. Corners beside an arc, and those that are no real bend, stay. Returns how many corners were
+    /// softened and the smallest size used; `None` (and nothing changed) when there were none.
+    pub fn soften(&mut self, which: Option<usize>, size: f64, how: Soften) -> Option<(usize, f64)> {
+        let n = self.verts.len();
+        if n < 3 || !size.is_finite() || size <= 0.0 {
+            return None;
+        }
+        let side = |i: usize| self.verts[i].p.dist(self.verts[(i + 1) % n].p);
+        // how far along its sides a corner of size 1 reaches (`None`: not a corner to soften)
+        let reach: Vec<Option<f64>> = (0..n)
+            .map(|i| {
+                let before = (i + n - 1) % n;
+                if which.is_some_and(|w| w != i) || self.verts[i].arc_mid.is_some() || self.verts[before].arc_mid.is_some() || side(i) < 1e-9 || side(before) < 1e-9 {
+                    return None;
+                }
+                let (p, a, b) = (self.verts[i].p, self.verts[before].p, self.verts[(i + 1) % n].p);
+                let cos = (((a.x - p.x) * (b.x - p.x) + (a.y - p.y) * (b.y - p.y)) / (side(before) * side(i))).clamp(-1.0, 1.0);
+                let half = cos.acos() / 2.0;
+                if half < 0.01 || std::f64::consts::FRAC_PI_2 - half < 0.01 {
+                    return None;
+                }
+                Some(if how == Soften::Round { 1.0 / half.tan() } else { 1.0 })
+            })
+            .collect();
+        let (mut out, mut count, mut least) = (vec![], 0, f64::MAX);
+        for i in 0..n {
+            let (before, after) = ((i + n - 1) % n, (i + 1) % n);
+            let Some(k) = reach[i] else {
+                out.push(self.verts[i]);
+                continue;
+            };
+            let room = |s: usize, other: usize| if reach[other].is_some() { side(s) / 2.0 } else { side(s) };
+            let t = (size * k).min(room(before, before)).min(room(i, after));
+            let p = self.verts[i].p;
+            let along = |q: Point, d: f64| {
+                let l = p.dist(q);
+                Point::new(p.x + (q.x - p.x) / l * d, p.y + (q.y - p.y) / l * d)
+            };
+            let (a, b) = (along(self.verts[before].p, t), along(self.verts[after].p, t));
+            let used = t / k;
+            let mid = (how == Soften::Round).then(|| {
+                // on the line from the corner to the arc's centre, `used` short of the centre
+                let m = Point::new((a.x + b.x) / 2.0, (a.y + b.y) / 2.0);
+                let centre = used.hypot(t);
+                along(m, centre - used)
+            });
+            out.push(Vertex { p: a, arc_mid: mid });
+            out.push(Vertex::line(b));
+            count += 1;
+            least = least.min(used);
+        }
+        if count == 0 {
+            return None;
+        }
+        // a side used up whole leaves a straight piece of no length
+        let m = out.len();
+        let keep: Vec<bool> = (0..m).map(|i| out[i].arc_mid.is_some() || out[i].p.dist(out[(i + 1) % m].p) > 1e-6).collect();
+        let r6 = |p: Point| Point::new((p.x * 1e6).round() / 1e6, (p.y * 1e6).round() / 1e6);
+        self.verts = out.into_iter().zip(keep).filter(|(_, k)| *k).map(|(v, _)| Vertex { p: r6(v.p), arc_mid: v.arc_mid.map(r6) }).collect();
+        Some((count, least))
+    }
+
     /// The same shape with every corner moved by `d`.
     pub fn moved(&self, d: Point) -> Shape {
         Shape { verts: self.verts.iter().map(|v| Vertex { p: Point::new(v.p.x + d.x, v.p.y + d.y), arc_mid: v.arc_mid.map(|m| Point::new(m.x + d.x, m.y + d.y)) }).collect() }
@@ -205,6 +278,54 @@ fn polyline_middle(chain: &[Point]) -> Point {
 mod tests {
     use super::*;
     use crate::geom::signed_area;
+
+    #[test]
+    fn corners_are_rounded_and_cut_as_far_as_the_sides_let_them() {
+        let area = |s: &Shape| signed_area(&s.flatten());
+        let rect = || Shape::rect(0.0, 0.0, 4.0, 2.0, 0.0);
+        let lost = 1.0 - std::f64::consts::FRAC_PI_4; // of the square on the radius, at each corner
+        // one corner: the arc runs into both sides at the radius from the corner
+        let mut s = rect();
+        assert_eq!(s.soften(Some(2), 0.5, Soften::Round), Some((1, 0.5)));
+        assert_eq!(s.verts.len(), 5);
+        assert!((area(&s) - (8.0 - 0.25 * lost)).abs() < 5e-3, "{}", area(&s));
+        // all of them, and cut instead
+        let mut s = rect();
+        assert_eq!(s.soften(None, 0.5, Soften::Round), Some((4, 0.5)));
+        assert!((area(&s) - (8.0 - lost)).abs() < 1e-2, "{}", area(&s));
+        // (they are arcs now: nothing is left to soften)
+        assert_eq!(s.soften(None, 0.2, Soften::Round), None);
+        let mut s = rect();
+        assert_eq!(s.soften(None, 0.5, Soften::Cut), Some((4, 0.5)));
+        assert!((area(&s) - 7.5).abs() < 1e-9 && s.verts.len() == 8);
+        // too big: half of the short side each, and the sides used up are gone
+        let mut s = rect();
+        assert!(s.soften(None, 9.0, Soften::Round).is_some_and(|(n, r)| n == 4 && (r - 1.0).abs() < 1e-9));
+        assert_eq!(s.verts.len(), 6);
+        assert!((area(&s) - (4.0 + std::f64::consts::PI)).abs() < 0.03, "{}", area(&s));
+        // a single one may use its whole side
+        let mut s = rect();
+        assert_eq!(s.soften(Some(0), 9.0, Soften::Cut), Some((1, 2.0)));
+        assert!((area(&s) - 6.0).abs() < 1e-9 && s.verts.len() == 4);
+        // an inner corner is filled, one of 45° keeps the radius asked for, a bend that is none stays; either way round
+        let l = [(0.0, 0.0), (4.0, 0.0), (4.0, 1.0), (1.0, 1.0), (1.0, 4.0), (0.0, 4.0)].map(|(x, y)| Point::new(x, y));
+        for turned in [false, true] {
+            let mut pts = l.to_vec();
+            if turned {
+                pts.reverse();
+            }
+            let inner = pts.iter().position(|p| *p == Point::new(1.0, 1.0)).unwrap();
+            let mut s = Shape::from_points(&pts);
+            s.soften(Some(inner), 0.5, Soften::Round).unwrap();
+            assert!((area(&s).abs() - (7.0 + 0.25 * lost)).abs() < 5e-3, "{}", area(&s));
+        }
+        let mut s = Shape::from_points(&[(0.0, 0.0), (2.0, 0.0), (4.0, 0.0), (4.0, 4.0)].map(|(x, y)| Point::new(x, y)));
+        assert_eq!(s.clone().soften(Some(1), 0.5, Soften::Round), None);
+        s.soften(Some(0), 0.5, Soften::Round).unwrap();
+        let (a, m, b) = (s.verts[0].p, s.verts[0].arc_mid.unwrap(), s.verts[1].p);
+        let c = Point::new(a.x.max(b.x), 0.5);
+        assert!([a, m, b].iter().all(|q| (q.dist(c) - 0.5).abs() < 1e-5), "{a:?} {m:?} {b:?}");
+    }
 
     #[test]
     fn a_polygon_shape_flattens_to_its_corners() {

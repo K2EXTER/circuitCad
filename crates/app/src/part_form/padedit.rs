@@ -652,6 +652,16 @@ impl PadEdit {
         self.set_outline(piece, shape);
     }
 
+    /// Rounds or cuts the corners of a piece (`corner`: the one it is for, when not all).
+    pub fn soften(&mut self, piece: Piece, corner: Option<usize>, ask: crate::corners::Ask) {
+        let Some(mut shape) = self.outline(piece) else { return };
+        if ask.apply(&mut shape, corner) {
+            self.checkpoint();
+            self.set_outline(piece, shape);
+            self.vsel = None;
+        }
+    }
+
     /// Closes the polygon being drawn into a silk shape or a pad, as the tool says (three corners or more), and picks it.
     pub fn close_poly(&mut self) {
         let pts = std::mem::take(&mut self.poly);
@@ -1245,6 +1255,11 @@ fn canvas(ui: &mut egui::Ui, e: &mut PadEdit, body_silk: &[pcb_core::footprints:
                     e.remove();
                     ui.close();
                 }
+                if let Some(s) = e.outline(i)
+                    && let Some(ask) = crate::corners::menu(ui, &s, v)
+                {
+                    e.soften(i, Some(v), ask);
+                }
             }
             Some((i, Ok((v, arc, x, y)))) => {
                 if ui.button(i18n::tr(if arc { "この辺を直線にする" } else { "この辺を円弧にする" })).on_hover_text(i18n::tr("辺を直線と円弧で入れ替えます。円弧は、真ん中の丸い印をドラッグしてふくらみを変えます")).clicked() {
@@ -1401,6 +1416,16 @@ fn fields(ui: &mut egui::Ui, e: &mut PadEdit) {
         }
     } else {
         ui.small(i18n::tr("パッド・穴・シルクを選ぶと、ここで位置と大きさを数字で直せます"));
+    }
+    // the corners of the picked shape rounded or cut (one step of undo of its own)
+    if let Some(piece) = e.piece()
+        && let Some(s) = e.outline(piece)
+    {
+        let corner = e.vsel.filter(|h| h.0 == piece && !h.2).map(|h| h.1);
+        if let Some(ask) = crate::corners::row(ui, &[&s], corner.map(|c| (&s, c))) {
+            e.soften(piece, corner, ask);
+            return;
+        }
     }
     if touched.get() {
         // the state before this change goes on the stack once, when the change starts
@@ -1848,6 +1873,18 @@ mod tests {
         // back to a rectangle: the box
         set_pad_shape(&mut e.pads[0], "rect");
         assert_eq!((e.pads[0].x, e.pads[0].y, e.pads[0].w, e.pads[0].h, e.pads[0].poly.len()), (1.0, 0.0, 2.0, 1.0, 0));
+        // corners rounded: one, then what is left of them, each a step of undo; the pad's position stays
+        set_pad_shape(&mut e.pads[0], "poly");
+        let ask = |all: bool| crate::corners::Ask { all, how: pcb_core::shape::Soften::Round, size: 0.25 };
+        let lost = 0.0625 * (1.0 - std::f64::consts::FRAC_PI_4);
+        e.soften(Piece::Pad(0), Some(0), ask(false));
+        assert!((area(e, 0) - (2.0 - lost)).abs() < 2e-3 && e.pads[0].poly.len() == 5);
+        e.soften(Piece::Pad(0), None, ask(true));
+        assert!((area(e, 0) - (2.0 - 4.0 * lost)).abs() < 5e-3 && e.pads[0].x == 1.0, "{}", area(e, 0));
+        e.undo();
+        e.undo();
+        assert_eq!((area(e, 0), e.pads[0].poly.len()), (2.0, 4));
+        set_pad_shape(&mut e.pads[0], "rect");
         // a circle keeps its arcs; a pad with a hole stays what it is
         set_pad_shape(&mut e.pads[1], "circle");
         let d = e.pads[1].w;

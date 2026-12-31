@@ -357,6 +357,16 @@ fn the_corners_of_the_selected_pour_can_be_dragged_added_and_taken_away() {
     e.drag_vertex(p(5.0, -4.0));
     e.vdrag = None;
     assert_eq!(e.board.zones[0].shapes[0].shape.verts[0].arc_mid, Some(p(5.0, -4.0)));
+    // a corner cut, then every corner that is left between straight sides rounded, each undone in one step
+    let before = e.board.zones[0].shapes[0].shape.clone();
+    let ask = |all: bool, how| crate::corners::Ask { all, how, size: 1.0 };
+    e.soften_zone(0, Some((0, 2)), ask(false, pcb_core::shape::Soften::Cut));
+    assert_eq!(e.board.zones[0].shapes[0].shape.verts.len(), before.verts.len() + 1);
+    e.undo();
+    e.soften_zone(0, None, ask(true, pcb_core::shape::Soften::Round));
+    assert!(e.board.zones[0].shapes[0].shape.verts.iter().filter(|v| v.arc_mid.is_some()).count() == 3, "two corners beside the arc stay");
+    e.undo();
+    assert_eq!(e.board.zones[0].shapes[0].shape, before);
     // nothing of this works when the pour is not the selected one
     e.selected = None;
     assert!(e.zone_handle_at(p(10.0, 0.0)).is_none() && e.zone_edge_at(p(5.0, 0.0)).is_none());

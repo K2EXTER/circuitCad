@@ -22,6 +22,7 @@ mod ds_reading;
 mod bench_tab;
 mod bench_io;
 mod cat;
+mod corners;
 mod catalog;
 mod ui_svg;
 mod report;

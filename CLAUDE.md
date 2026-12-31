@@ -68,6 +68,7 @@ cargo run -p app              # 起動 (引数で .schjson / .pcbjson / .ccproj 
 | `main.rs` / `toolbar.rs` / `prefs.rs` / `settings_window.rs` / `icons.rs` | `App`・メニュー / 上の列 (保存・元に戻す・全体・▶ 計算) / 設定の保存 / 設定の窓 / ツールのアイコン |
 | `args/` `files.rs` `autosave.rs` `session.rs` `screenshot.rs` `startup.rs` `tips.rs` | 起動引数 / 保存・未保存の確認 / 自動保存と復旧 / 前回のファイルとタブを開き直す / 画面保存 / クラッシュログ・フォント / 豆知識 `TIPS` |
 | `plot.rs` `logic_plot.rs` / `part_form/` | 波形描画・デジタル表示 (High/Low の帯とバス) / 部品作成フォーム(`parse` 入力→部品、種類ごとの入力 `tabs` `kind` `chip` `template` `thru` `diode`、ピンとパッド `pintable` `padtable` `pin_import` `symedit` `symdraw` `padedit` `hole_read`、データシートの窓 `datasheet_view` `pdf_*`・グラフ `graph_reader`、表やグラフから作る `mosfet` `bjt` `darlington` `opto` `table_fill` `reg_fill` `linear` `refldo` `buck_form` `logic` `elcap_lineup` `coil_lineup` `emi_form`、似た部品を元に `base_on`、寸法の欄と絵の寸法線 `pkg_dims`、値の出どころの印 `origin`、作りかけを残す `keep`、写した表を貼る `pin_paste`、点検の札 `card`、試す回路 `try_circuit`、描いた等価回路をモデルに `drawn_model`、下書き `draft` `drawing_pick`、定格 `checklist` `ratings`、ほか `step3d` `trial` `vendor` `zchart` `preview`。ファイルごとの説明は `docs/code-notes/app/files.md` の「部品作成フォーム」、詳しくは `app/partform.md`) |
+| `corners.rs` | 図形の角を丸める・落とす欄とメニュー (多角形のパッド・シルク・ベタで共有。計算は `pcb-core/shape.rs` の `soften`) |
 | `glossary.rs` | 用語集(`TERMS` に語を足す) |
 | `notes_ui.rs` | 付箋 (レビューのコメント、U6): 図の上の番号の印と一覧・返事・解決済みの窓。回路図と基板が共有 (`design_spec::Note`) |
 | `multiboard.rs` | 複数の基板 (E5): プロジェクトの基板の切り替え・足す・外す、「基板どうしのつなぎ」の窓(`project.rs` の `System`、形式 2) |

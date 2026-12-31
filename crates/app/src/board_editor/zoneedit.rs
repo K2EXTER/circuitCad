@@ -95,6 +95,23 @@ impl BoardEditor {
         }
     }
 
+    /// Round or cut corners of a pour: corner (shape, corner) of it, or all of all its shapes.
+    pub(super) fn soften_zone(&mut self, zone: usize, corner: Option<(usize, usize)>, ask: crate::corners::Ask) {
+        let Some(z) = self.board.zones.get(zone) else { return };
+        let mut shapes = z.shapes.clone();
+        let mut changed = false;
+        for (k, zs) in shapes.iter_mut().enumerate() {
+            let mine = corner.filter(|c| c.0 == k).map(|c| c.1);
+            changed |= ask.apply(&mut zs.shape, mine);
+        }
+        if changed {
+            self.checkpoint();
+            self.board.zones[zone].shapes = shapes;
+            self.vsel = None;
+            self.status = i18n::tr("ベタの角を変えました (Ctrl+Z で戻せます)").into();
+        }
+    }
+
     /// Take the picked corner away.
     pub(super) fn delete_picked_vertex(&mut self) -> bool {
         let Some(h) = self.vsel.filter(|h| !h.mid) else { return false };
@@ -150,6 +167,13 @@ impl BoardEditor {
             self.vsel = Some(h);
             self.delete_picked_vertex();
             ui.close();
+        }
+        if let EditTarget::Corner(h) = target
+            && !h.mid
+            && let Some(ask) = crate::corners::menu(ui, &self.board.zones[zone].shapes[shape].shape, vert)
+        {
+            self.soften_zone(zone, Some((shape, vert)), ask);
+            return;
         }
         let label = if is_arc { "この辺(この頂点から次の頂点まで)を直線にする" } else { "この辺(この頂点から次の頂点まで)を円弧にする" };
         if ui.button(label).on_hover_text(i18n::tr("この辺のつなぎ方を、直線と曲線で入れ替えます")).clicked() {

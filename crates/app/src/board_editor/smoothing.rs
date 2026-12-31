@@ -165,6 +165,13 @@ impl BoardEditor {
         self.selected = match what.split_once(':') {
             Some(("text", n)) => index(n).filter(|&i| pcb_core::silkedit::is_free_text(&self.board, i)).map(Item::Text),
             Some(("silk", n)) => index(n).filter(|&i| i < self.board.silk.len()).map(Item::Silk),
+            // (zone:N/C: the pour with corner C of its first shape picked)
+            Some(("zone", n)) => {
+                let (z, c) = n.split_once('/').map_or((n, None), |(z, c)| (z, index(c)));
+                let zone = index(z).filter(|&i| i < self.board.zones.len());
+                self.vsel = zone.zip(c).map(|(zone, vert)| VertexRef { zone, shape: 0, vert, mid: false });
+                zone.map(Item::Zone)
+            }
             Some(("label", r)) => self.board.texts.iter().position(|t| t.refdes == r).map(Item::Label),
             _ => self.board.parts.iter().position(|p| p.refdes == what).map(Item::Part),
         };

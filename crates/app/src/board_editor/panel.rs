@@ -806,6 +806,15 @@ impl BoardEditor {
                         }
                     });
                 }
+                let ask = {
+                    let shapes: Vec<_> = self.board.zones[i].shapes.iter().map(|zs| &zs.shape).collect();
+                    let picked = self.vsel.filter(|h| h.zone == i && !h.mid).map(|h| (h.shape, h.vert)).filter(|h| shapes.get(h.0).is_some_and(|s| h.1 < s.verts.len()));
+                    crate::corners::row(ui, &shapes, picked.map(|(s, v)| (shapes[s], v))).map(|a| (a, picked))
+                };
+                if let Some((ask, picked)) = ask {
+                    self.soften_zone(i, picked, ask);
+                    return;
+                }
                 if ui.button(i18n::tr("頂点に確定")).on_hover_text(i18n::tr("ベタの面 (足す図形の和から、引く図形の和を引いたもの) を、最終の頂点の列 (直線だけ) に変換します。円弧は短い直線になり、図形は面ごと・穴ごとの 1 つずつになります。あとで円弧として直すことはできなくなります")).clicked() {
                     bake = true;
                 }

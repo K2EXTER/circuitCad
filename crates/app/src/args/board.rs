@@ -73,7 +73,7 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     if a.has("--stackup") {
         app.board_ed.open_stackup_section();
     }
-    // --select-board text:N | label:R1 | silk:N | R1 | R1,R2,R3: something on the board picked (its settings in the panel), or several
+    // --select-board text:N | label:R1 | silk:N | zone:N[/corner] | R1 | R1,R2,R3: something on the board picked (its settings in the panel), or several
     // parts (the align buttons)
     if let Some(w) = a.val("--select-board") {
         app.board_ed.select_named(w);
