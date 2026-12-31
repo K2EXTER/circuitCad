@@ -407,6 +407,13 @@ pub fn rr_shape(p: &RegulatorSpec) -> Option<RippleShape> {
         // out, the model is the same everywhere. (ADP7118's first, 4e-4 of the low-frequency gain, stays.)
         let floor = 1e-5 * s.k_lo;
         s.terms.retain(|t| t.0 > floor);
+        // two that ended at one corner are one: how its gain is shared between them means nothing and differs between systems as well
+        // (LP2950: 0.0079 and 0.9916 on Windows, 0.0016 and 0.9979 on Linux)
+        if let [a, b] = s.terms[..]
+            && (a.1 / b.1 - 1.0).abs() < 1e-3
+        {
+            s.terms = vec![(a.0 + b.0, if a.0 > b.0 { a.1 } else { b.1 })];
+        }
         s
     })
 }
