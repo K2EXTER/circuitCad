@@ -1,4 +1,5 @@
-// The parts on the chip's pins: see pin_parts.h. From the data sheets: Microchip MCP3004/3008 (DS21295D, section 5), 25AA256/25LC256 (DS20001822H,
+// The parts on the chip's pins: see pin_parts.h. From the data sheets: Microchip MCP3004/3008 (DS21295D, section 5), MCP3204/3208 (DS21298E,
+// sections 5 and 6), MCP4921/4922 (DS21897B, sections 4 and 5), 25AA256/25LC256 (DS20001822H,
 // section 2) and 23A1024/23LC1024 (DS20005142, section 2), Maxim MAX7219 (19-4452) and DS18B20, Aosong AM2303, Worldsemi WS2812B, ElecFreaks
 // HC-SR04, Avia HX711.
 #include <math.h>
@@ -148,11 +149,29 @@ static pinparts_t * owner(part_t * p) {
 
 // ---- SPI: 0 the select, 1 the clock, 2 data in, 3 data out. A part takes DIN as the clock rises and gives DOUT as it falls, so that modes 0
 // and 3 both do
+static int ldac_low(part_t * p) { return p->w[3] ? !p->w[3]->level : p->in[2] < 0.5; }
+
+// a MCP4922's input registers (reg 0..3) go to its outputs (reg 4..7) while LDAC is low
+static void dac_load(part_t * p) {
+	if (ldac_low(p)) memcpy(p->reg + 4, p->reg, 4);
+}
+
 static void spi_select(pinparts_t * b, part_t * p, int level) {
 	switch (p->kind) {
 	case PART_MAX7219:
 		// LOAD rises: the last sixteen bits go into their register
 		if (level && ((p->sr >> 8) & 15) != 0) p->reg[(p->sr >> 8) & 15] = (uint8_t)p->sr;
+		return;
+	case PART_MCP4922:
+		// the select rises: the word goes into its DAC's input register, if all sixteen bits have come (those after them were not heard); the
+		// outputs take it over while LDAC is low
+		if (level && p->n >= 16) {
+			int ch = (p->sr >> 15) & 1;
+			p->reg[2 * ch] = (uint8_t)(p->sr >> 8);
+			p->reg[2 * ch + 1] = (uint8_t)p->sr;
+			dac_load(p);
+		}
+		p->n = 0; p->sr = 0;
 		return;
 	case PART_25LC256:
 		if (!level) break;
@@ -238,22 +257,25 @@ static void spi_clock(pinparts_t * b, part_t * p, int level, int din) {
 		if (level) p->sr = (p->sr << 1 | (uint32_t)din) & 0x1ffff;
 		else p->bit_out = (p->sr >> 15) & 1;
 		return;
-	case PART_MCP3008:
+	case PART_MCP4922:
+		if (level && p->n < 16) { p->sr = p->sr << 1 | (uint32_t)din; p->n++; }
+		return;
+	case PART_MCP3008: case PART_MCP3208: case PART_MCP3204:
 		if (level) {
 			if (!p->st) { p->st = din; p->n = 0; p->sr = 0; return; }
 			if (++p->n <= 4) p->sr = p->sr << 1 | (uint32_t)din;
 		} else if (p->st) {
 			if (p->n == 5) {
 				// the sample is taken: one channel, or a pair of them
-				int ch = (int)(p->sr & 7);
+				int ch = (int)(p->sr & (p->kind == PART_MCP3204 ? 3 : 7)), top = p->kind == PART_MCP3008 ? 1024 : 4096;
 				double v = p->in[ch] - ((p->sr & 8) ? 0 : p->in[ch ^ 1]), full = p->in[8] > 0.01 ? p->in[8] : 0.01;
-				double c = floor(v / full * 1024);
-				p->code = c < 0 ? 0 : c > 1023 ? 1023 : (int64_t)c;
+				double c = floor(v / full * top);
+				p->code = c < 0 ? 0 : c > top - 1 ? top - 1 : (int64_t)c;
 				pull(p, 3, 0);
 			} else if (p->n > 5) {
-				// ten bits, then the same from the last one on
-				int k = p->n - 6;
-				pull(p, 3, k < 10 ? (int)(p->code >> (9 - k)) & 1 : k < 19 ? (int)(p->code >> (k - 9)) & 1 : 0);
+				// ten bits (or twelve), then the same from the last one on
+				int k = p->n - 6, last = p->kind == PART_MCP3008 ? 9 : 11;
+				pull(p, 3, k <= last ? (int)(p->code >> (last - k)) & 1 : k <= 2 * last ? (int)(p->code >> (k - last)) & 1 : 0);
 			}
 		}
 		return;
@@ -269,7 +291,7 @@ static int spi_din(pinparts_t * b, part_t * p, int pin) {
 	return pin;
 }
 
-static int spi_kind(int kind) { return kind <= PART_23LC1024; }
+static int spi_kind(int kind) { return kind <= PART_23LC1024 || kind >= PART_MCP3208; }
 static int spi_listens(part_t * p) { return p->kind == PART_MAX7219 || (p->w[0] && !p->w[0]->level); }
 
 int pinparts_spi(pinparts_t * b, uint8_t byte, int lsb_first, uint8_t sck, uint8_t mosi, uint8_t miso) {
@@ -546,8 +568,9 @@ static void scale_time(pinparts_t * b, part_t * p) {
 // ---- all of them
 static void edge(pinparts_t * b, part_t * p, int wire, int level) {
 	switch (p->kind) {
-	case PART_MCP3008: case PART_MAX7219: case PART_25LC256: case PART_23LC1024:
+	case PART_MCP3008: case PART_MAX7219: case PART_25LC256: case PART_23LC1024: case PART_MCP3208: case PART_MCP3204: case PART_MCP4922:
 		if (wire == 0) spi_select(b, p, level);
+		else if (wire == 3 && p->kind == PART_MCP4922) dac_load(p);
 		else if (wire == 1 && spi_listens(p)) spi_clock(b, p, level, spi_din(b, p, p->w[2] ? p->w[2]->level : 0));
 		break;
 	case PART_WS2812B: led_edge(b, p, level); break;
@@ -627,7 +650,7 @@ int pinparts_add(pinparts_t * b, int kind, const uint8_t * ports, const uint8_t 
 	for (int k = 0; k < need; k++)
 		if (!p->w[k]) return -1;
 	int out = spi_kind(kind) ? 3 : kind >= PART_HCSR04 ? 1 : kind == PART_WS2812B ? -1 : 0;
-	if (kind == PART_MAX7219) out = -1;
+	if (kind == PART_MAX7219 || kind == PART_MCP4922) out = -1;
 	if (out >= 0 && p->w[out]) p->w[out]->drivable = 1;
 	uint32_t room = 0;
 	switch (kind) {
@@ -651,6 +674,11 @@ void pinparts_set(pinparts_t * b, int id, int powered, const double * in, int n)
 	part_t * p = &b->part[id];
 	for (int i = 0; i < n && i < PART_IN; i++) p->in[i] = in[i];
 	if (!!powered != p->powered) power(b, p, !!powered);
+	if (p->powered && p->kind == PART_MCP4922) {
+		dac_load(p);
+		// SHDN held low takes the "on" bits away, until the next word
+		if (p->in[3] < 0.5) for (int k = 0; k < 8; k += 2) p->reg[k] &= (uint8_t)~0x10;
+	}
 	if (p->powered && p->kind == PART_WS2812B) led_latch(b, p);
 	if (p->powered && p->kind == PART_DS18B20) ow_run(b, p);
 }
@@ -667,6 +695,12 @@ void pinparts_out(pinparts_t * b, int id, double * out) {
 	if (id < 0 || id >= b->n) return;
 	part_t * p = &b->part[id];
 	if (p->kind == PART_HCSR04) out[0] = p->pull[1] == 1;
+	if (p->kind == PART_MCP4922 && p->powered)
+		for (int k = 0; k < 2; k++) {
+			int hi = p->reg[4 + 2 * k];
+			out[2 * k] = ((hi & 15) << 8 | p->reg[5 + 2 * k]) / 4096.0 * ((hi & 0x20) ? 1 : 2);
+			out[2 * k + 1] = (hi >> 4) & 1;
+		}
 	if (p->kind != PART_MAX7219 || !p->powered) return;
 	int test = p->reg[15] & 1, digits = test ? 8 : (p->reg[11] & 7) + 1;
 	if (!test && !(p->reg[12] & 1)) return; // shut down

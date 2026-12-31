@@ -1,7 +1,7 @@
 {
   "name": "BME280",
   "category": "センサ",
-  "description": "I²C (SPI でも) でつなぐ温度・湿度・気圧のセンサー (LGA-8、2.5 × 2.5 mm)。気象計や、気圧から高さを測るときの定番。電源は 1.71〜3.6 V で、5 V につなぐと壊れる (5 V で使えるのは、レギュレータの付いた基板のモジュール)。I²C で使うときは CSB を VDDIO へ、アドレスは SDO が GND で 0x76、VDDIO で 0x77。似た名前の BMP280 は湿度を測れない。足は上から見て時計回り (ふつうの IC と逆)。データシートの足の名前は SDA が SDI、SCL が SCK。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "description": "I²C (SPI でも) でつなぐ温度・湿度・気圧のセンサー (LGA-8、2.5 × 2.5 mm)。気象計や、気圧から高さを測るときの定番。電源は 1.71〜3.6 V で、5 V につなぐと壊れる (5 V で使えるのは、レギュレータの付いた基板のモジュール)。I²C で使うときは CSB を VDDIO へ、アドレスは SDO が GND で 0x76、VDDIO で 0x77。似た名前の BMP280 は湿度を測れない。足は上から見て時計回り (ふつうの IC と逆)。データシートの足の名前は SDA が SDI、SCL が SCK。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
   "datasheet": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
   "prefix": "U",
   "footprint_name": "LGA-8_BME280",

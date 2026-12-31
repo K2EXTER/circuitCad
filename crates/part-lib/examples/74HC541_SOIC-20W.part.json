@@ -1,0 +1,183 @@
+{
+  "name": "74HC541D",
+  "category": "ロジックIC",
+  "description": "8 回路のバッファ (3 ステート出力、SOIC-20W)。入力 A の値をそのまま Y に出す。OE1 と OE2 が両方 Low のときだけ出力し、どちらかが High なら何も出さない (Hi-Z)。入力が片側、出力が反対側に並んでいるので、74HC244 より基板の線が引きやすい。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74hc541.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-20W_P1.27",
+  "height": 2.65,
+  "glyph": "gate_buffer",
+  "pins": [
+    {
+      "number": "1",
+      "name": "OE1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "A1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "A2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "A3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "A4",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "A5",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "A6",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "A7",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "A8",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "11",
+      "name": "Y8",
+      "side": "right"
+    },
+    {
+      "number": "12",
+      "name": "Y7",
+      "side": "right"
+    },
+    {
+      "number": "13",
+      "name": "Y6",
+      "side": "right"
+    },
+    {
+      "number": "14",
+      "name": "Y5",
+      "side": "right"
+    },
+    {
+      "number": "15",
+      "name": "Y4",
+      "side": "right"
+    },
+    {
+      "number": "16",
+      "name": "Y3",
+      "side": "right"
+    },
+    {
+      "number": "17",
+      "name": "Y2",
+      "side": "right"
+    },
+    {
+      "number": "18",
+      "name": "Y1",
+      "side": "right"
+    },
+    {
+      "number": "19",
+      "name": "OE2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "20",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 20,
+    "pitch": 1.27,
+    "row_spacing": 9.3,
+    "pad_len": 2.0,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC541",
+    "text": "* 74HC541: eight buffer cells with 3-state outputs, on when both OE are low. A to Y 12 ns, 17 ns to come on and 18 ns to let go (SCLS305E, 4.5 V, 25 C typical)\n.subckt 74HC541 poe1 pa1 pa2 pa3 pa4 pa5 pa6 pa7 pa8 gnd py8 py7 py6 py5 py4 py3 py2 py1 poe2 vcc\nYoe nor en 0 gnd vcc 60 0.5 0 0 0 poe1 poe2\nY1 buf py1 0 gnd vcc 60 0.5 0 0 0 td=12n ten=17n tdis=18n oe=en pa1\nY2 buf py2 0 gnd vcc 60 0.5 0 0 0 td=12n ten=17n tdis=18n oe=en pa2\nY3 buf py3 0 gnd vcc 60 0.5 0 0 0 td=12n ten=17n tdis=18n oe=en pa3\nY4 buf py4 0 gnd vcc 60 0.5 0 0 0 td=12n ten=17n tdis=18n oe=en pa4\nY5 buf py5 0 gnd vcc 60 0.5 0 0 0 td=12n ten=17n tdis=18n oe=en pa5\nY6 buf py6 0 gnd vcc 60 0.5 0 0 0 td=12n ten=17n tdis=18n oe=en pa6\nY7 buf py7 0 gnd vcc 60 0.5 0 0 0 td=12n ten=17n tdis=18n oe=en pa7\nY8 buf py8 0 gnd vcc 60 0.5 0 0 0 td=12n ten=17n tdis=18n oe=en pa8\n.ends 74HC541",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 4.5 V の代表値で、A → Y 12 ns、出力が出るまで 17 ns、手放すまで 18 ns です。出力を Hi-Z にしたまま誰も駆動しないネットは、前の値のままにして警告を出します。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74HC541 データシート (SCLS305E、2022-05)"
+    }
+  }
+}

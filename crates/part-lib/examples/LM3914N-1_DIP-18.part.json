@@ -1,0 +1,205 @@
+{
+  "name": "LM3914N-1",
+  "category": "表示",
+  "description": "電圧を 10 個の LED の長さで見せる IC (DIP-18、レベルメーター)。SIG の電圧が RLO〜RHI のどこにあるかで LED が増える。電池の残りや温度、明るさの表示に。MODE を V+ へつなぐと棒、開けておくと点。LED に抵抗は要らず、REFOUT から流す電流の 10 倍が LED に流れる: REFOUT と RHI をつなぎ、REFADJ と RLO を GND へ、REFOUT から GND へ 1.2 kΩ で、0.13 V ごとに 1 個、約 11 mA。1 目盛りの電圧は (RHI − RLO) ÷ 10。電源は 3〜25 V。棒で全部光らせると熱くなるので、LED の電源は低め (5 V くらい) に。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm3914.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-18_W7.62",
+  "pins": [
+    {
+      "number": "5",
+      "name": "SIG",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "RHI",
+      "side": "left",
+      "kind": "passive",
+      "gap": 1
+    },
+    {
+      "number": "4",
+      "name": "RLO",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "7",
+      "name": "REFOUT",
+      "side": "left",
+      "kind": "power_out",
+      "gap": 1
+    },
+    {
+      "number": "8",
+      "name": "REFADJ",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "9",
+      "name": "MODE",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "10",
+      "name": "LED10",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "11",
+      "name": "LED9",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "12",
+      "name": "LED8",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "13",
+      "name": "LED7",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "14",
+      "name": "LED6",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "15",
+      "name": "LED5",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "16",
+      "name": "LED4",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "17",
+      "name": "LED3",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "18",
+      "name": "LED2",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "1",
+      "name": "LED1",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "3",
+      "name": "V+",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "V-",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 18,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 25,
+    "t_max": 100,
+    "theta_ja": 55,
+    "p_max": 1.365,
+    "rows": [
+      {
+        "name": "電源 V+",
+        "value": "3〜25 V"
+      },
+      {
+        "name": "入力",
+        "value": "±35 V まで壊れない"
+      },
+      {
+        "name": "LED の電流",
+        "value": "2〜30 mA (REFOUT の電流の 10 倍)"
+      },
+      {
+        "name": "基準の電圧",
+        "value": "1.28 V (代表)、1.2〜1.34 V"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CV",
+      "kind": "C",
+      "value": "2.2u",
+      "pin": "3",
+      "to": "GND",
+      "note": "電源のコンデンサ (LED の線が長いと発振する)"
+    },
+    {
+      "name": "RREF",
+      "kind": "R",
+      "value": "1.2k",
+      "pin": "7",
+      "to": "GND",
+      "note": "LED の明るさを決める (約 11 mA)"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "LM3914",
+    "text": ".subckt LM3914 l1 vn vp rlo sig rhi ref adj mode l10 l9 l8 l7 l6 l5 l4 l3 l2\n* LM3914 from the data sheet's typical values (SNVS761B, 25 C)\n* the reference: 1.28 V from ADJ to OUT, 75 uA out of ADJ; its load current sets the LEDs' (ten times)\nBon on vn V=step(V(vp,vn)-2.5,0.3)\nRon on vn 1Meg\nBref ro vn V=V(on,vn)*min(V(adj,vn)+1.28,max(V(vp,vn)-1.2,0))\nVsr ro r1 DC 0\nRref r1 ref 1.3\nBiad vp adj I=7.5e-05*V(on,vn)\nRadj adj vn 1e8\n* the divider: ten resistors, 12 kohm in all\nRd1 rlo t1 1.2k\nRd2 t1 t2 1.2k\nRd3 t2 t3 1.2k\nRd4 t3 t4 1.2k\nRd5 t4 t5 1.2k\nRd6 t5 t6 1.2k\nRd7 t6 t7 1.2k\nRd8 t7 t8 1.2k\nRd9 t8 t9 1.2k\nRd10 t9 rhi 1.2k\nRlo rlo vn 1e9\n* the input's buffer: 20 kohm, 25 nA out of the pin\nRs sig b 20k\nRb b vn 1e9\nBib vn sig I=2.5e-08\n* bar with MODE within 20 mV of V+ (here 0.1 V), a dot otherwise\nBbar bar vn V=V(on,vn)*step(V(mode,vp)+0.1,0.02)\nRbar bar vn 1Meg\nRmode mode vp 100k\nRmg mode vn 100k\nBc1 c1 vn V=V(on,vn)*limit(0.5+800*V(b,t1),0,1)\nRc1 c1 vn 1Meg\nBc2 c2 vn V=V(on,vn)*limit(0.5+800*V(b,t2),0,1)\nRc2 c2 vn 1Meg\nBc3 c3 vn V=V(on,vn)*limit(0.5+800*V(b,t3),0,1)\nRc3 c3 vn 1Meg\nBc4 c4 vn V=V(on,vn)*limit(0.5+800*V(b,t4),0,1)\nRc4 c4 vn 1Meg\nBc5 c5 vn V=V(on,vn)*limit(0.5+800*V(b,t5),0,1)\nRc5 c5 vn 1Meg\nBc6 c6 vn V=V(on,vn)*limit(0.5+800*V(b,t6),0,1)\nRc6 c6 vn 1Meg\nBc7 c7 vn V=V(on,vn)*limit(0.5+800*V(b,t7),0,1)\nRc7 c7 vn 1Meg\nBc8 c8 vn V=V(on,vn)*limit(0.5+800*V(b,t8),0,1)\nRc8 c8 vn 1Meg\nBc9 c9 vn V=V(on,vn)*limit(0.5+800*V(b,t9),0,1)\nRc9 c9 vn 1Meg\nBc10 c10 vn V=V(on,vn)*limit(0.5+800*V(b,rhi),0,1)\nRc10 c10 vn 1Meg\nBl1 l1 vn I=10*limit(I(Vsr),0,0.004)*V(c1,vn)*(1-(1-V(bar,vn))*V(c2,vn))*tanh(max(V(l1,vn),0)/0.25)+1e-9*V(l1,vn)\nBl2 l2 vn I=10*limit(I(Vsr),0,0.004)*V(c2,vn)*(1-(1-V(bar,vn))*V(c3,vn))*tanh(max(V(l2,vn),0)/0.25)+1e-9*V(l2,vn)\nBl3 l3 vn I=10*limit(I(Vsr),0,0.004)*V(c3,vn)*(1-(1-V(bar,vn))*V(c4,vn))*tanh(max(V(l3,vn),0)/0.25)+1e-9*V(l3,vn)\nBl4 l4 vn I=10*limit(I(Vsr),0,0.004)*V(c4,vn)*(1-(1-V(bar,vn))*V(c5,vn))*tanh(max(V(l4,vn),0)/0.25)+1e-9*V(l4,vn)\nBl5 l5 vn I=10*limit(I(Vsr),0,0.004)*V(c5,vn)*(1-(1-V(bar,vn))*V(c6,vn))*tanh(max(V(l5,vn),0)/0.25)+1e-9*V(l5,vn)\nBl6 l6 vn I=10*limit(I(Vsr),0,0.004)*V(c6,vn)*(1-(1-V(bar,vn))*V(c7,vn))*tanh(max(V(l6,vn),0)/0.25)+1e-9*V(l6,vn)\nBl7 l7 vn I=10*limit(I(Vsr),0,0.004)*V(c7,vn)*(1-(1-V(bar,vn))*V(c8,vn))*tanh(max(V(l7,vn),0)/0.25)+1e-9*V(l7,vn)\nBl8 l8 vn I=10*limit(I(Vsr),0,0.004)*V(c8,vn)*(1-(1-V(bar,vn))*V(c9,vn))*tanh(max(V(l8,vn),0)/0.25)+1e-9*V(l8,vn)\nBl9 l9 vn I=10*limit(I(Vsr),0,0.004)*V(c9,vn)*(1-(1-V(bar,vn))*V(c10,vn))*tanh(max(V(l9,vn),0)/0.25)+1e-9*V(l9,vn)\nBl10 l10 vn I=10*limit(I(Vsr),0,0.004)*V(c10,vn)*1*tanh(max(V(l10,vn),0)/0.25)+1e-9*V(l10,vn)\n* the supply: 2.4 mA with 0.2 mA of reference load, 5.6 mA with 1 mA (5 V)\nBq vp vn I=0.0016*tanh(max(V(vp,vn),0))+4*V(on,vn)*limit(I(Vsr),0,0.004)\nRq vn 0 1e12\n.ends LM3914",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 基準 1.28 V、中の抵抗 12 kΩ、LED の電流は REFOUT の電流の 10 倍 (LED のピンが 0.5 V より低いと減ります)。LED は約 1.3 mV の幅で点きます。",
+      "MODE は V+ から 0.1 V 以内で棒、それ以外は点です。LM3914 を何個もつなぐときの、MODE と LED9 のつなぎ方は扱いません。オフセット (代表 3 mV)、中の抵抗のずれ (代表 0.5 %)、点のときにとなりの LED が少し重なること、熱での停止は入っていません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LM3914 データシート (SNVS761B、2013-03)"
+    }
+  }
+}

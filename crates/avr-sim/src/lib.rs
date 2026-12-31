@@ -35,6 +35,10 @@ pub enum Chip {
     /// Sixteen PWM outputs. Out: the share of the time each is high, their frequency (Hz), and 1 while they drive high as well (else open
     /// drain).
     Pca9685 = 10,
+    /// A temperature sensor of twelve bits for a 3.3 V bus, with a thermostat. In: deg C. Out: 1 while ALERT is pulled low.
+    Tmp102 = 11,
+    /// An 18-bit ADC with a reference and a gain of its own. In: the volts from VIN+ to VIN-.
+    Mcp3421 = 12,
 }
 
 /// How many values `Avr::chip_out` tells.
@@ -79,6 +83,12 @@ pub enum PinPart {
     HcSr04 = 7,
     /// A load cell's ADC. Wires: PD_SCK, DOUT. In: INA+, INA-, INB+, INB-, AVDD (volts), RATE (0 or 1).
     Hx711 = 8,
+    /// ADCs of twelve bits, of eight channels and of four. Wires and in as the MCP3008's.
+    Mcp3208 = 9,
+    Mcp3204 = 10,
+    /// Two DACs of twelve bits (the MCP4921 has the first only). Wires: CS, SCK, SDI, LDAC (none: not on the chip). In: VREFA and VREFB (volts),
+    /// LDAC and SHDN as 0 or 1. Out: for each its output as a share of its reference (0 to 2), and 1 while it is on.
+    Mcp4922 = 11,
 }
 
 /// The wires a part has at most, and what `Avr::part_out` tells.

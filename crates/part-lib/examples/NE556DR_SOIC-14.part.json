@@ -1,0 +1,181 @@
+{
+  "name": "NE556DR",
+  "category": "タイマ",
+  "description": "タイマー 555 が 2 個入り (SOIC-14)。1 個目で鳴る長さ、2 個目で音の高さ、のように組み合わせるサイレンや、パルスを 2 段つなぐ回路に。電源と GND は共通で、しきい値 (CONT) は別々。使わない側は、RESET を GND へ、TRIG を VCC へ。電源は 4.5〜16 V。中身は NE555 と同じ簡易モデルが 2 つ",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/ne556.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-14_P1.27",
+  "height": 1.75,
+  "pins": [
+    {
+      "number": "6",
+      "name": "1TRIG",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "1THRES",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "1CONT",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "4",
+      "name": "1RESET",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "1OUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "1",
+      "name": "1DISCH",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "8",
+      "name": "2TRIG",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "12",
+      "name": "2THRES",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "2CONT",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "10",
+      "name": "2RESET",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "2OUT",
+      "side": "right",
+      "kind": "output",
+      "gap": 1
+    },
+    {
+      "number": "13",
+      "name": "2DISCH",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "14",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "7",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 14,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 16,
+    "i_max": 0.2,
+    "t_max": 150,
+    "theta_ja": 91.4,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "4.5〜16 V"
+      },
+      {
+        "name": "出力電流",
+        "value": "200 mA (最大)"
+      },
+      {
+        "name": "電源電流",
+        "value": "6 mA (代表)",
+        "condition": "5 V、2 個分、出力 Low"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "14",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "CCV1",
+      "kind": "C",
+      "value": "10n",
+      "pin": "3",
+      "to": "GND",
+      "note": "しきい値の雑音止め"
+    },
+    {
+      "name": "CCV2",
+      "kind": "C",
+      "value": "10n",
+      "pin": "11",
+      "to": "GND",
+      "note": "しきい値の雑音止め"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "NE556",
+    "text": ".subckt NE556 disch1 thres1 ctl1 rst1 out1 trig1 gnd trig2 out2 rst2 ctl2 thres2 disch2 vcc\n* NE556: two of the NE555's behavioural models (divider, two comparators, a latch and an output stage) on one supply\n* timer 1\nRd1_1 vcc ctl1 5k\nRd2_1 ctl1 low1 5k\nRd3_1 low1 gnd 5k\nRh1_1 vcc hv1 100k\nRh2_1 hv1 gnd 100k\nRcp_1 rcmp1 gnd 10k\nScr_1 vcc rcmp1 thres1 ctl1 SWC\nRsp_1 scmp1 gnd 10k\nScs_1 vcc scmp1 low1 trig1 SWC\nRq_1 vcc q1 10k\nSq1_1 q1 gnd rcmp1 hv1 SWL\nSq2_1 q1 gnd qb1 hv1 SWL\nSq3_1 q1 gnd hv1 rst1 SWL\nRqb_1 vcc qb1 10k\nSb1_1 qb1 gnd scmp1 hv1 SWL\nSb2_1 qb1 gnd q1 hv1 SWL\nVdrop_1 vcc oh1 DC 1.7\nSoh_1 oh1 out1 q1 hv1 SWH\nSol_1 out1 gnd hv1 q1 SWS\nSd_1 disch1 gnd hv1 q1 SWD\nRiq_1 vcc gnd 1.7k\n* timer 2\nRd1_2 vcc ctl2 5k\nRd2_2 ctl2 low2 5k\nRd3_2 low2 gnd 5k\nRh1_2 vcc hv2 100k\nRh2_2 hv2 gnd 100k\nRcp_2 rcmp2 gnd 10k\nScr_2 vcc rcmp2 thres2 ctl2 SWC\nRsp_2 scmp2 gnd 10k\nScs_2 vcc scmp2 low2 trig2 SWC\nRq_2 vcc q2 10k\nSq1_2 q2 gnd rcmp2 hv2 SWL\nSq2_2 q2 gnd qb2 hv2 SWL\nSq3_2 q2 gnd hv2 rst2 SWL\nRqb_2 vcc qb2 10k\nSb1_2 qb2 gnd scmp2 hv2 SWL\nSb2_2 qb2 gnd q2 hv2 SWL\nVdrop_2 vcc oh2 DC 1.7\nSoh_2 oh2 out2 q2 hv2 SWH\nSol_2 out2 gnd hv2 q2 SWS\nSd_2 disch2 gnd hv2 q2 SWD\nRiq_2 vcc gnd 1.7k\n.model SWC SW(RON=100 ROFF=1G VT=0 VW=0.005)\n.model SWL SW(RON=100 ROFF=1G VT=0 VW=0.1)\n.model SWH SW(RON=15 ROFF=1G VT=0 VW=0.1)\n.model SWS SW(RON=12 ROFF=1G VT=0 VW=0.1)\n.model SWD SW(RON=10 ROFF=1G VT=0 VW=0.1)\n.ends NE556",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "limits": [
+      "NE555 の簡易モデルが 2 つ入ったものです。しきい値 (電源の 2/3 と 1/3) と出力 (High は電源 −1.7 V) を再現します。電源電流は 5 V で約 6 mA (2 個分)。",
+      "温度や個体によるしきい値のずれ、出力が切り替わるときの電源のスパイク電流は扱いません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI NE556 データシート (SLFS023I、2025-03)"
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "name": "MCP3421A0T-E/CH",
+  "category": "ADC",
+  "description": "I²C でつなぐ 18 ビットの ADC (SOT-23-6、差動 1 本)。基準の電圧 2.048 V と 1〜8 倍のアンプが中に入っていて、VIN+ と VIN− の差を最小 15.6 µV 刻み (8 倍で 2 µV) で読む。ひずみゲージ・熱電対・電流のシャントのように小さい電圧をゆっくり測るのに。測れる差は ±2.048 V ÷ 倍率で、どちらの入力も GND〜VDD の間。12 ビットで毎秒 240 回、18 ビットで 3.75 回。アドレスは 0x68 で変えられず、時計の DS1307・DS3231 と同じなので一緒には使えない (別のアドレスの品もある)。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/22003e.pdf",
+  "prefix": "U",
+  "footprint_name": "SOT-23-6_CH",
+  "height": 1.45,
+  "land_unverified": true,
+  "pins": [
+    {
+      "number": "3",
+      "name": "SCL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "SDA",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "1",
+      "name": "VIN+",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "VIN-",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -1.35,
+        "y": 0.95,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "2",
+        "x": -1.35,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "3",
+        "x": -1.35,
+        "y": -0.95,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "4",
+        "x": 1.35,
+        "y": -0.95,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "5",
+        "x": 1.35,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      },
+      {
+        "pin": "6",
+        "x": 1.35,
+        "y": 0.95,
+        "shape": "rect",
+        "w": 1.1,
+        "h": 0.6
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "5",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "3",
+      "to": "5",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "4",
+      "to": "5",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "2.7〜5.5 V"
+      },
+      {
+        "name": "測れる差",
+        "value": "±2.048 V ÷ 倍率 (1・2・4・8)"
+      },
+      {
+        "name": "電源電流",
+        "value": "155 µA (代表)",
+        "condition": "5 V、測り続けるとき"
+      },
+      {
+        "name": "ずれ",
+        "value": "15 µV (代表)、40 µV (最大)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "I2C_MCP3421",
+    "text": ".subckt I2C_MCP3421 vinp vss scl sda vdd vinn\n* its side of the bus is the real chip's (avr-sim's c/i2c_sensors.c)\nBq vdd vss I=155u*tanh(max(V(vdd,vss),0)/2)\n* the inputs: 2.25 Mohm between them, 25 Mohm to the ground (at a gain of 1)\nRd vinp vinn 2.25Meg\nRp vinp vss 25Meg\nRn vinn vss 25Meg\nRsda sda vss 100Meg\nRscl scl vss 100Meg\n.ends I2C_MCP3421",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "limits": [
+      "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+      "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+      "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。",
+      "分解能 (12〜18 ビット)・倍率・1 回だけの変換と続ける変換・RDY のビットと、変換にかかる時間が動きます。",
+      "扱わないもの: ずれと雑音、倍率の誤差、倍率による入力の抵抗の変化、入力が GND〜VDD の外に出たとき。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Microchip MCP3421 データシート (DS22003E、2009)"
+    }
+  }
+}

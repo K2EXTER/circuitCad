@@ -1,0 +1,32 @@
+{
+  "kind": "opamp",
+  "part": "LMV321IDBVR_SOT-23-5",
+  "name": "LMV321IDBVR",
+  "read": "2026-12-31",
+  "url": "https://www.ti.com/lit/ds/symlink/lmv358.pdf",
+  "source": "TI LMV358・LMV321・LMV324 データシート (SLOS263Y、2023-08)",
+  "cite": "TI SLOS263Y の 6.8 節 (5 V)",
+  "about": "低い電圧で動くオペアンプ (SOT-23-5、1 個入り)。LMV358 の 1 個版。2.7〜5.5 V だけで動き、出力が電源いっぱい近くまで振れる。ピンの並びは MCP6001 (SOT-23-5) と違う (1 が IN+、2 が GND、3 が IN−、4 が OUT)。",
+  "aol_db": 100.0,
+  "gbw": 1000000.0,
+  "sr": 1000000.0,
+  "vos": 0.0017,
+  "vos_max": 0.007,
+  "ib": 1.5e-08,
+  "ib_max": 2.5e-07,
+  "iq": 0.00013,
+  "iq_max": 0.00025,
+  "rin": "10Meg",
+  "hu": 0.002,
+  "hl": 0.056,
+  "isc": 0.04,
+  "en": 3.9e-08,
+  "ro": 35.0,
+  "pm": 60.0,
+  "vos_drift": 5e-06,
+  "remarks": [
+    "6.8 (5 V, 25 C): the table's typ; the supply current 210 uA for both",
+    "hu, hl, ro: the output swing 10 / 65 mV at 10 kohm and 40 / 120 mV at 2 kohm, both ways through one resistance",
+    "rin: not in the table, 10 Mohm assumed"
+  ]
+}

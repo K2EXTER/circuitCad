@@ -1,0 +1,163 @@
+{
+  "name": "CD4094B",
+  "category": "ロジックIC",
+  "description": "8 ビットのシフトレジスタ (ラッチと 3 ステート出力つき、DIP-16、4000 シリーズ)。マイコンの 3 本の線で 8 本の出力を作る。DATA を CLOCK の立ち上がりで 1 つずつ送り、STROBE を High にすると Q1〜Q8 に出る (Low にするとその値のまま)。74HC595 と似ているが、STROBE は High の間ずっと通す。OE は High で出力 (74HC595 と逆)。QS を次の IC の DATA へつなぐと桁を増やせる。4000 シリーズは 3〜18 V で動くので、9 V の電池や 12 V のままで使える。そのかわり 74HC より遅く、出力が弱い (5 V で 1 mA ほど)。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd4094b.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "glyph": "shift_reg",
+  "pins": [
+    {
+      "number": "1",
+      "name": "STROBE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "DATA",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "CLOCK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "Q1",
+      "side": "right"
+    },
+    {
+      "number": "5",
+      "name": "Q2",
+      "side": "right"
+    },
+    {
+      "number": "6",
+      "name": "Q3",
+      "side": "right"
+    },
+    {
+      "number": "7",
+      "name": "Q4",
+      "side": "right"
+    },
+    {
+      "number": "8",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "QS",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "QS'",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "Q8",
+      "side": "right"
+    },
+    {
+      "number": "12",
+      "name": "Q7",
+      "side": "right"
+    },
+    {
+      "number": "13",
+      "name": "Q6",
+      "side": "right"
+    },
+    {
+      "number": "14",
+      "name": "Q5",
+      "side": "right"
+    },
+    {
+      "number": "15",
+      "name": "OE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "16",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 20.0,
+    "t_max": 125.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "3〜18 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±1 mA (代表)",
+        "condition": "5 V、出力が 0.4 V 下がる・上がるところ"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±2.6 mA (代表)",
+        "condition": "10 V、0.5 V"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "CD4094B",
+    "text": "* CD4094B: eight shift cells, a transparent latch each, 3-state outputs. Clock to QS 300 ns, to QS' 230 ns (falling edge), to Q 420 ns, strobe to Q 290 ns, OE 140 ns; the clock at least 200 ns high and low, DATA 125 ns before the edge (SCHS063B, 5 V, 25 C)\n.subckt CD4094B pstrobe pdata pclock pq1 pq2 pq3 pq4 gnd pqs pqsx pq8 pq7 pq6 pq5 poe vcc\nYs1 dff s1 0 gnd vcc 400 0.5 0 0 0 td=130n tw=200n tsu=125n pdata pclock 0 0\nYs2 dff s2 0 gnd vcc 400 0.5 0 0 0 td=130n tw=200n s1 pclock 0 0\nYs3 dff s3 0 gnd vcc 400 0.5 0 0 0 td=130n tw=200n s2 pclock 0 0\nYs4 dff s4 0 gnd vcc 400 0.5 0 0 0 td=130n tw=200n s3 pclock 0 0\nYs5 dff s5 0 gnd vcc 400 0.5 0 0 0 td=130n tw=200n s4 pclock 0 0\nYs6 dff s6 0 gnd vcc 400 0.5 0 0 0 td=130n tw=200n s5 pclock 0 0\nYs7 dff s7 0 gnd vcc 400 0.5 0 0 0 td=130n tw=200n s6 pclock 0 0\nYs8 dff s8 0 gnd vcc 400 0.5 0 0 0 td=130n tw=200n s7 pclock 0 0\nYl1 dlatch pq1 0 gnd vcc 400 0.5 0 0 0 td=290n ten=140n tdis=140n oe=poe s1 pstrobe 0 0\nYl2 dlatch pq2 0 gnd vcc 400 0.5 0 0 0 td=290n ten=140n tdis=140n oe=poe s2 pstrobe 0 0\nYl3 dlatch pq3 0 gnd vcc 400 0.5 0 0 0 td=290n ten=140n tdis=140n oe=poe s3 pstrobe 0 0\nYl4 dlatch pq4 0 gnd vcc 400 0.5 0 0 0 td=290n ten=140n tdis=140n oe=poe s4 pstrobe 0 0\nYl5 dlatch pq5 0 gnd vcc 400 0.5 0 0 0 td=290n ten=140n tdis=140n oe=poe s5 pstrobe 0 0\nYl6 dlatch pq6 0 gnd vcc 400 0.5 0 0 0 td=290n ten=140n tdis=140n oe=poe s6 pstrobe 0 0\nYl7 dlatch pq7 0 gnd vcc 400 0.5 0 0 0 td=290n ten=140n tdis=140n oe=poe s7 pstrobe 0 0\nYl8 dlatch pq8 0 gnd vcc 400 0.5 0 0 0 td=290n ten=140n tdis=140n oe=poe s8 pstrobe 0 0\nYqs buf pqs 0 gnd vcc 400 0.5 0 0 0 td=170n s8\nYnc inv nc 0 gnd vcc 400 0.5 0 0 0 pclock\nYqx dff pqsx 0 gnd vcc 400 0.5 0 0 0 td=230n s8 nc 0 0\n.ends CD4094B",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分 (表は 30〜70 %)、出力は電源の 2 つのピンの間を振れます。",
+      "出力は 400 Ω を通してつながります (表の 5 V の代表値 1 mA で 0.4 V)。電源が高いほど強くなり、10 V では約 190 Ω ですが、ここでは一定です。5 V では LED を直接光らせるには弱すぎます。",
+      "遅れは 5 V の代表値で一定です (10 V では約 2.2 分の 1)。CLOCK の幅 200 ns と DATA のセットアップ時間 125 ns (5 V の最小) より短いと警告します。5 V では 1.25 MHz まで。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD4094B データシート (SCHS063B、2003-07)"
+    }
+  }
+}

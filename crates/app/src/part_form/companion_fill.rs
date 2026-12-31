@@ -182,7 +182,8 @@ impl PartForm {
         let name = |no: &str| if no.starts_with("net:") { no.to_string() } else { pins.iter().find(|p| p.number == no).map_or(no.to_string(), |p| p.name.clone()) };
         list.iter()
             .map(|c| {
-                let to = if c.to == "GND" { c.to.clone() } else { name(&c.to) };
+                // a pin that is called GND keeps its number: the word means the net (the ground of a coupler's output side is another one)
+                let to = if c.to == "GND" || name(&c.to).eq_ignore_ascii_case("GND") { c.to.clone() } else { name(&c.to) };
                 let line = format!("{} | {} | {} | {} | {to}", c.name, c.kind, c.value, name(&c.pin));
                 if c.note.is_empty() { line } else { format!("{line} | {}", c.note) }
             })

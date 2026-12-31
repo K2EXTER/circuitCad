@@ -1,0 +1,62 @@
+{
+  "kind": "regulator",
+  "part": "LP2950CZ-3.3_TO-92",
+  "name": "LP2950CZ-3.3",
+  "read": "2026-12-31",
+  "url": "https://www.ti.com/lit/ds/symlink/lp2950-n.pdf",
+  "description": "LP2950CZ-3.3 低損失・低消費の三端子レギュレータ 3.3V 100mA (TO-92、ピン1=OUT 2=GND 3=IN。78L05 と同じ並び)。入力が出力より 0.4 V 高いだけで働き (78L05 は 1.7 V)、自分で使う電流も 75 µA と少ないので、電池の回路に向く。出力に 1 µF 以上のコンデンサが無いと発振する。データシート (TI) の表から作った等価モデル",
+  "source": "TI LP2950-N・LP2951-N データシート (SNVS764R、2026-12)",
+  "cite": "TI SNVS764R の 6.6 節 (LP2950C、3.3 V)",
+  "vout": 3.3,
+  "vrange": [
+    3.267,
+    3.333
+  ],
+  "vin0": 4.3,
+  "line": 5.136e-05,
+  "rout": 0.03303,
+  "vdo0": 0.05,
+  "rdo": 3.3,
+  "iq": 7.5e-05,
+  "ilim": [
+    {
+      "diff": 5.0,
+      "amps": 0.16
+    },
+    {
+      "diff": 25.0,
+      "amps": 0.16
+    }
+  ],
+  "rr": 65.0,
+  "rr_f": 120.0,
+  "rr_curve": [
+    [
+      100.0,
+      65.0
+    ],
+    [
+      1000.0,
+      64.0
+    ],
+    [
+      10000.0,
+      30.0
+    ],
+    [
+      100000.0,
+      13.0
+    ]
+  ],
+  "noise": {
+    "rms": 0.000284,
+    "f_low": 10.0,
+    "f_high": 100000.0
+  },
+  "from_figures": "リップル除去は表に無いので、図 6-22 (IL = 100 mA、CL = 1 µF、5 V) を目で読んだ。雑音は表の 5 V の値 (430 µV) を出力電圧の比で下げた",
+  "remarks": [
+    "the dropout: a line through the typ 50 mV at 100 uA and 380 mV at 100 mA",
+    "line 0.04 % from VOUT + 1 V to 30 V, load 0.1 % from 100 uA to 100 mA (LP2950C)",
+    "iq: 75 uA at 100 uA of load; the table's 8 mA at 100 mA is not in the model"
+  ]
+}

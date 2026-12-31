@@ -1,0 +1,198 @@
+{
+  "name": "CD4070B",
+  "category": "ロジックIC",
+  "description": "2 入力 XOR (排他的論理和) が 4 個 (DIP-14、4000 シリーズ)。2 つの入力が違うときだけ出力が High。比べる・足し算の回路・片方の入力で反転を切り替えるのに。4000 シリーズは 3〜18 V で動くので、9 V の電池や 12 V のままで使える。そのかわり 74HC より遅く、出力が弱い (5 V で 1 mA ほど)。ピンの並びは CD4011B と同じで、74HC の 2 入力ゲートとは違う。データシート (TI) の表から作った動作モデル (遅延 140 ns、5 V)",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd4070b.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-14_W7.62",
+  "glyph": "gate_xor",
+  "swap": {
+    "gates": [
+      [
+        "1",
+        "2",
+        "3"
+      ],
+      [
+        "5",
+        "6",
+        "4"
+      ],
+      [
+        "8",
+        "9",
+        "10"
+      ],
+      [
+        "12",
+        "13",
+        "11"
+      ]
+    ],
+    "inputs": [
+      0,
+      1
+    ]
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "1A",
+      "side": "left",
+      "kind": "input",
+      "unit": 0
+    },
+    {
+      "number": "2",
+      "name": "1B",
+      "side": "left",
+      "kind": "input",
+      "unit": 0
+    },
+    {
+      "number": "3",
+      "name": "1Y",
+      "side": "right",
+      "kind": "output",
+      "unit": 0
+    },
+    {
+      "number": "4",
+      "name": "2Y",
+      "side": "right",
+      "kind": "output",
+      "unit": 1
+    },
+    {
+      "number": "5",
+      "name": "2A",
+      "side": "left",
+      "kind": "input",
+      "unit": 1
+    },
+    {
+      "number": "6",
+      "name": "2B",
+      "side": "left",
+      "kind": "input",
+      "unit": 1
+    },
+    {
+      "number": "7",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "3A",
+      "side": "left",
+      "kind": "input",
+      "unit": 2
+    },
+    {
+      "number": "9",
+      "name": "3B",
+      "side": "left",
+      "kind": "input",
+      "unit": 2
+    },
+    {
+      "number": "10",
+      "name": "3Y",
+      "side": "right",
+      "kind": "output",
+      "unit": 2
+    },
+    {
+      "number": "11",
+      "name": "4Y",
+      "side": "right",
+      "kind": "output",
+      "unit": 3
+    },
+    {
+      "number": "12",
+      "name": "4A",
+      "side": "left",
+      "kind": "input",
+      "unit": 3
+    },
+    {
+      "number": "13",
+      "name": "4B",
+      "side": "left",
+      "kind": "input",
+      "unit": 3
+    },
+    {
+      "number": "14",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 14,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 20.0,
+    "t_max": 125.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "3〜18 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±1 mA (代表)",
+        "condition": "5 V、出力が 0.4 V 下がる・上がるところ"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±2.6 mA (代表)",
+        "condition": "10 V、0.5 V"
+      }
+    ],
+    "theta_ja": 80.0
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "CD4070B",
+    "text": "* CD4070B: four XOR cells, 140 ns (SCHS055E, 5 V, 50 pF, 25 C typical); 400 ohm = 0.4 V at the typical 1 mA (5 V)\n.subckt CD4070B p1a p1b p1y p2y p2a p2b gnd p3a p3b p3y p4y p4a p4b vcc\nY1 xor p1y 0 gnd vcc 400 0.5 0 0 0 td=140n p1a p1b\nY2 xor p2y 0 gnd vcc 400 0.5 0 0 0 td=140n p2a p2b\nY3 xor p3y 0 gnd vcc 400 0.5 0 0 0 td=140n p3a p3b\nY4 xor p4y 0 gnd vcc 400 0.5 0 0 0 td=140n p4a p4b\n.ends CD4070B",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分 (表は 30〜70 %)、出力は電源の 2 つのピンの間を振れます。",
+      "出力は 400 Ω を通してつながります (表の 5 V の代表値 1 mA で 0.4 V)。電源が高いほど強くなり、10 V では約 190 Ω ですが、ここでは一定です。5 V では LED を直接光らせるには弱すぎます。",
+      "遅れは 5 V・50 pF の代表値 140 ns で一定です (実物は 10 V で 65 ns)。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD4070B データシート (SCHS055E、2003-09)"
+    }
+  }
+}

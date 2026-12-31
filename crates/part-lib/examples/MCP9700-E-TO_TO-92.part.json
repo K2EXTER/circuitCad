@@ -1,0 +1,113 @@
+{
+  "name": "MCP9700-E/TO",
+  "category": "センサ",
+  "description": "電圧で出る温度センサー (TO-92、ピン1=VDD 2=VOUT 3=GND)。0 ℃ で 0.5 V、1 ℃ ごとに 10 mV 増える (25 ℃ で 0.75 V)。TMP36 と同じ出方で、6 µA しか使わず、2.3 V から動く。マイコンのアナログ入力へそのままつなげる。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001942G.pdf",
+  "prefix": "U",
+  "footprint_name": "TO-92_inline",
+  "pins": [
+    {
+      "number": "1",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "VOUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.54,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "2",
+        "x": 0,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "3",
+        "x": 2.54,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      }
+    ]
+  },
+  "ratings": {
+    "v_max": 5.5,
+    "theta_ja": 146,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "2.3〜5.5 V"
+      },
+      {
+        "name": "出力",
+        "value": "0.5 V + 10 mV/℃"
+      },
+      {
+        "name": "精度",
+        "value": "±1 ℃ (代表)、±4 ℃ (最大)",
+        "condition": "0〜70 ℃"
+      },
+      {
+        "name": "電源電流",
+        "value": "6 µA (代表)"
+      },
+      {
+        "name": "測れる温度",
+        "value": "-40〜125 ℃"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "1",
+      "to": "GND",
+      "note": "電源のバイパス。すぐそばに"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "MCP9700",
+    "text": ".subckt MCP9700 vdd out gnd\n* MCP9700 from the data sheet's typical values (DS20001942G): 500 mV at 0 C, 10 mV per degree, 6 uA, 20 ohm\nBq vdd gnd I=6u*tanh(max(V(vdd,gnd),0)/2)\nVtol tl gnd DC 0\n* spread Vtol -0.04 0.04 vout (data sheet: max 4 C either way, 0 to 70 C)\nBt t gnd V=max(min(0.5+0.01*temp+V(tl,gnd),V(vdd,gnd)-0.1),0)*step(V(vdd,gnd)-2,0.2)\nRo t out 20\n.ends MCP9700",
+    "pins": [
+      "1",
+      "2",
+      "3"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 出力 0.5 V + 10 mV/℃、出力の抵抗 20 Ω、電源電流 6 µA。温度は解析タブの温度設定・温度スイープで変えます。",
+      "個体のずれ (±4 ℃、最大) は、ばらつき・最悪ケースの解析でだけ入ります。まっすぐでない分 (図 2-16)・自己発熱・応答の遅れ (TO-92 で 1.65 秒) は入っていません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Microchip MCP9700 データシート (DS20001942G、2016)"
+    }
+  }
+}

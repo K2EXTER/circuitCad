@@ -1,7 +1,7 @@
 {
   "name": "MCP4725A0T-E/CH",
   "category": "ADC",
-  "description": "I²C でつなぐ 12 ビットの DAC (SOT-23-6)。0〜4095 の数を送ると、VDD × 数 ÷ 4096 の電圧が出る。PWM と違ってきれいな直流になり、値を中の EEPROM に残せる (電源を入れたときの電圧になる。初めは半分)。アドレスは A0 が GND で 0x60、VDD で 0x61 (売っているモジュールは 0x62 のことが多い)。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "description": "I²C でつなぐ 12 ビットの DAC (SOT-23-6)。0〜4095 の数を送ると、VDD × 数 ÷ 4096 の電圧が出る。PWM と違ってきれいな直流になり、値を中の EEPROM に残せる (電源を入れたときの電圧になる。初めは半分)。アドレスは A0 が GND で 0x60、VDD で 0x61 (売っているモジュールは 0x62 のことが多い)。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
   "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/22039d.pdf",
   "prefix": "U",
   "footprint_name": "SOT-23-6_CH",

@@ -1,6 +1,7 @@
 // The measuring parts among the register parts of i2c_chips.h, and the sixteen-channel PWM. From the data sheets: TI INA219 (SBOS448G,
 // section 8.6) and INA226 (SBOS547C, section 7), TI LM75B (SNIS153D, section 7.6), ROHM BH1750FVI (11046EDT01), Bosch BME280 (BST-BME280-DS002
-// 1.24, sections 4 and 5), NXP PCA9685 (Rev. 4, section 7.3).
+// 1.24, sections 4 and 5), NXP PCA9685 (Rev. 4, section 7.3), TI TMP102 (SBOS397I, sections 6.4 and 6.5), Microchip MCP3421
+// (DS22003E, sections 4 and 5).
 #include <math.h>
 #include <string.h>
 #include "i2c_chips.h"
@@ -309,6 +310,98 @@ static uint8_t pca_read(chip_t * c) {
 	return a >= 0xfa && a <= 0xfd ? 0 : c->r8[a];
 }
 
+// ---- TMP102: w16 0 temperature, 1 configuration (without OS and AL), 2 TLOW, 3 THIGH; irq[0] past THIGH (what AL tells), `alert` the pin
+static int16_t tmp_count(uint16_t v, int wide) { return (int16_t)((int16_t)(v & (wide ? 0xfff8 : 0xfff0)) >> (wide ? 3 : 4)); }
+
+static double tmp_period(chip_t * c) {
+	static const double S[4] = { 4, 1, 0.25, 0.125 };
+	return S[(c->w16[1] >> 6) & 3];
+}
+
+static void tmp_run(chips_t * b, chip_t * c) {
+	static const int FAULTS[4] = { 1, 2, 4, 6 };
+	if (!c->busy || b->avr->cycle < c->t) return;
+	int wide = c->w16[1] & 0x10;
+	double t = floor(c->in[0] * 16 + 0.5), top = wide ? 2400 : 2047;
+	t = t > top ? top : t < -880 ? -880 : t; // (128 degrees are too many for twelve bits; 150 and -55 are where it stops working)
+	int now = (int)t;
+	c->w16[0] = wide ? (uint16_t)(now * 8 | 1) : (uint16_t)(now * 16);
+	int cross = c->irq[0] ? now < tmp_count(c->w16[2], wide) : now >= tmp_count(c->w16[3], wide);
+	c->hits = cross ? c->hits + 1 : 0;
+	if (c->hits >= FAULTS[(c->w16[1] >> 11) & 3]) {
+		c->hits = 0;
+		c->irq[0] = !c->irq[0];
+		c->alert = (c->w16[1] & 0x0200) ? 1 : c->irq[0];
+	}
+	if (c->w16[1] & 0x0100) { c->busy = 0; return; } // shut down once it is through
+	uint64_t per = secs(b, tmp_period(c));
+	while (c->t <= b->avr->cycle) c->t += per;
+}
+
+static void tmp_write(chips_t * b, chip_t * c, uint8_t d) {
+	if (c->got == 0) { c->ptr = d & 3; return; }
+	if (c->got > 2 || c->ptr == 0) return;
+	// byte by byte
+	uint16_t was = c->w16[c->ptr];
+	uint16_t v = c->got == 1 ? (uint16_t)(d << 8 | (was & 0xff)) : (uint16_t)((was & 0xff00) | d);
+	if (c->ptr > 1) { c->w16[c->ptr] = v; return; }
+	int once = c->got == 1 && (d & 0x80);
+	c->w16[1] = (uint16_t)((v & 0x1fd0) | 0x6000);
+	if ((v & 0x0100) && (c->w16[1] & 0x0200)) c->alert = 0;
+	if (v & 0x0100) {
+		if (once && !c->busy) { c->busy = 1; c->t = b->avr->cycle + secs(b, 0.010); }
+	} else if (!c->busy) {
+		c->busy = 1;
+		c->t = b->avr->cycle + secs(b, 0.010);
+	} else if ((was ^ v) & 0x00c0) c->t = b->avr->cycle + secs(b, tmp_period(c));
+}
+
+static uint8_t tmp_read(chip_t * c, int k) {
+	if (c->w16[1] & 0x0200) c->alert = 0;
+	if (c->ptr != 1) return word_read(c->w16[c->ptr], k);
+	// OS reads 1 while it is shut down and through; AL follows the comparator, the way POL turns it
+	int off = (c->w16[1] & 0x0100) && !c->busy, al = (c->w16[1] & 0x0400) ? c->irq[0] : !c->irq[0];
+	return word_read((uint16_t)(c->w16[1] | (off ? 0x8000 : 0) | (al ? 0x20 : 0)), k);
+}
+
+// ---- MCP3421: reg[0] the configuration (without RDY), w16 0 and 1 the result's 32 bits, `ready` a result not read yet
+static double delta_time(chip_t * c) {
+	static const double S[4] = { 1 / 240.0, 1 / 60.0, 1 / 15.0, 1 / 3.75 };
+	return S[(c->reg[0] >> 2) & 3];
+}
+
+static void delta_run(chips_t * b, chip_t * c) {
+	if (!c->busy || b->avr->cycle < c->t) return;
+	int bits = 12 + 2 * ((c->reg[0] >> 2) & 3), top = 1 << (bits - 1);
+	double x = floor(c->in[0] * (1 << (c->reg[0] & 3)) / 2.048 * top + 0.5);
+	int32_t v = x > top - 1 ? top - 1 : x < -top ? -top : (int32_t)x;
+	c->w16[0] = (uint16_t)((uint32_t)v >> 16);
+	c->w16[1] = (uint16_t)v;
+	c->ready = 1;
+	if (!(c->reg[0] & 0x10)) { c->busy = 0; return; } // once
+	uint64_t per = secs(b, delta_time(c)) + 1;
+	while (c->t <= b->avr->cycle) c->t += per;
+}
+
+static void delta_write(chips_t * b, chip_t * c, uint8_t d) {
+	c->reg[0] = d & 0x7f;
+	// a conversion begins anew; one at a time only when RDY is written
+	c->busy = (d & 0x10) || (d & 0x80);
+	if (c->busy) { c->ready = 0; c->t = b->avr->cycle + secs(b, delta_time(c)); }
+}
+
+static uint8_t delta_read(chip_t * c, int k) {
+	int n = ((c->reg[0] >> 2) & 3) == 3 ? 3 : 2;
+	if (k >= n) {
+		// the configuration, again and again: the result is new (0) until it has been read
+		uint8_t v = (uint8_t)(c->reg[0] | (c->ready ? 0 : 0x80));
+		c->ready = 0;
+		return v;
+	}
+	uint32_t v = (uint32_t)c->w16[0] << 16 | c->w16[1];
+	return (uint8_t)(v >> (8 * (n - 1 - k)));
+}
+
 // ---- all of them
 void sensors_reset(chips_t * b, chip_t * c) {
 	c->ptr = 0;
@@ -318,6 +411,11 @@ void sensors_reset(chips_t * b, chip_t * c) {
 	case CHIP_INA219: c->w16[0] = 0x399f; ina_start(b, c); break;
 	case CHIP_INA226: c->w16[0] = 0x4127; ina_start(b, c); break;
 	case CHIP_LM75: c->reg[0] = 0; c->w16[2] = 75 << 8; c->w16[3] = 80 << 8; c->t = b->avr->cycle + secs(b, 0.1); break;
+	case CHIP_TMP102:
+		c->w16[1] = 0x6080; c->w16[2] = 75 << 8; c->w16[3] = 80 << 8;
+		c->irq[0] = 0; c->busy = 1; c->t = b->avr->cycle + secs(b, 0.010);
+		break;
+	case CHIP_MCP3421: c->reg[0] = 0x10; c->busy = 1; c->t = b->avr->cycle + secs(b, delta_time(c)); break;
 	case CHIP_BH1750: c->reg[0] = 69; c->reg[1] = c->reg[2] = 0; break;
 	case CHIP_BME280: bme_reset(c); break;
 	case CHIP_PCA9685:
@@ -332,6 +430,8 @@ void sensors_run(chips_t * b, chip_t * c) {
 	switch (c->kind) {
 	case CHIP_INA219: case CHIP_INA226: ina_run(b, c); break;
 	case CHIP_LM75: lm75_run(b, c); break;
+	case CHIP_TMP102: tmp_run(b, c); break;
+	case CHIP_MCP3421: delta_run(b, c); break;
 	case CHIP_BH1750: bh_run(b, c); break;
 	case CHIP_BME280: bme_run(b, c); break;
 	}
@@ -341,6 +441,8 @@ void sensors_write(chips_t * b, chip_t * c, uint8_t d) {
 	switch (c->kind) {
 	case CHIP_INA219: case CHIP_INA226: ina_write(b, c, d); break;
 	case CHIP_LM75: lm75_write(c, d); break;
+	case CHIP_TMP102: tmp_write(b, c, d); break;
+	case CHIP_MCP3421: delta_write(b, c, d); break;
 	case CHIP_BH1750: bh_write(b, c, d); break;
 	case CHIP_BME280: bme_write(b, c, d); break;
 	case CHIP_PCA9685: pca_write(c, d); break;
@@ -351,6 +453,8 @@ uint8_t sensors_read(chip_t * c) {
 	switch (c->kind) {
 	case CHIP_INA219: case CHIP_INA226: return ina_read(c, c->got);
 	case CHIP_LM75: return lm75_read(c, c->got);
+	case CHIP_TMP102: return tmp_read(c, c->got);
+	case CHIP_MCP3421: return delta_read(c, c->got);
 	case CHIP_BH1750: return word_read(c->w16[0], c->got);
 	case CHIP_BME280: return c->r8[c->ptr++];
 	default: return pca_read(c);
@@ -361,6 +465,7 @@ void sensors_out(chip_t * c, double * out) {
 	switch (c->kind) {
 	case CHIP_INA226: out[0] = (c->w16[6] & 2) ? !c->alert : c->alert; break; // APOL
 	case CHIP_LM75: out[0] = (c->reg[0] & 4) ? !c->alert : c->alert; break;
+	case CHIP_TMP102: out[0] = (c->w16[1] & 0x0400) ? !c->alert : c->alert; break;
 	case CHIP_PCA9685:
 		for (int k = 0; k < 16; k++) {
 			const uint8_t * r = c->r8 + 6 + 4 * k;

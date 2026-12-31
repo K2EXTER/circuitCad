@@ -1,0 +1,191 @@
+{
+  "name": "MCP3208-CI/P",
+  "category": "ADC",
+  "description": "SPI でつなぐ 12 ビット 8 本の ADC (DIP-16)。MCP3008 の 12 ビット版で、4096 段で読める (5 V で 1.2 mV 刻み)。測れるのは 0〜VREF (ふつう VDD とつなぐ)。ピンの並びは MCP3008 と同じだが、送る命令の並びが違うので、ライブラリは MCP3208 用のものを使う。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/21298e.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "CH0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "CH1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "CH2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "CH3",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "CH4",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "CH5",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "CH6",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "CH7",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "CLK",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "DOUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "DIN",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "CS/SHDN",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "VREF",
+      "side": "right",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "16",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "14",
+      "name": "AGND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "DGND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "1u",
+      "pin": "16",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RCS",
+      "kind": "R",
+      "value": "10k",
+      "pin": "10",
+      "to": "16",
+      "note": "CS の引き上げ (マイコンが動き出すまで選ばれないように)"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "theta_ja": 70,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "2.7〜5.5 V (最大定格 7 V)"
+      },
+      {
+        "name": "速さ",
+        "value": "100 ksps (5 V)・50 ksps (2.7 V)"
+      },
+      {
+        "name": "クロック",
+        "value": "2 MHz まで (5 V)"
+      },
+      {
+        "name": "電源電流",
+        "value": "320 µA (代表)、400 µA (最大)",
+        "condition": "5 V"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "PIN_MCP3208",
+    "text": ".subckt PIN_MCP3208 ch0 ch1 ch2 ch3 ch4 ch5 ch6 ch7 dgnd cs din dout clk agnd vref vdd\n* what it says on its wires is the real chip's side (avr-sim's c/pin_parts.c), which moves the sources here\nBq vdd dgnd I=320u*tanh(max(V(vdd,dgnd),0)/2)\nRg agnd dgnd 100Meg\nRref vref dgnd 50k\nRch0 ch0 dgnd 100Meg\nRch1 ch1 dgnd 100Meg\nRch2 ch2 dgnd 100Meg\nRch3 ch3 dgnd 100Meg\nRch4 ch4 dgnd 100Meg\nRch5 ch5 dgnd 100Meg\nRch6 ch6 dgnd 100Meg\nRch7 ch7 dgnd 100Meg\nRcs cs dgnd 100Meg\nRdin din dgnd 100Meg\nRdout dout dgnd 100Meg\nRclk clk dgnd 100Meg\n.ends PIN_MCP3208",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "やりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチが行います。circuitCad の読み方のスケッチからは使えません。",
+      "応答するのは、電源があり、CS・CLK・DIN・DOUT がマイコンの足につながっているときです (間に 2.2 kΩ までの抵抗が 1 本あってもかまいません)。",
+      "測るのは、スケッチが読んだときの足の電圧です (回路とは 1 ms ごとに合わせます)。1 本ずつと、2 本の差のどちらも測れます。VREF はつないでください。",
+      "扱わないもの: 直線性の誤差、雑音、信号源の抵抗が大きいときの誤差 (中のコンデンサは 20 pF)。",
+      "通信の波形 (クロックとデータの High・Low) は回路の電圧には出ません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Microchip MCP3204・MCP3208 データシート (DS21298E、2008)"
+    }
+  }
+}

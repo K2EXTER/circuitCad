@@ -1,0 +1,770 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "10n",
+    "tran_stop": "10u",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -55,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "PULSE(0 5 1u 5n 5n 1u 2u)"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        90,
+        0
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "value": "5"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -25,
+        -15
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "330"
+    },
+    {
+      "custom": {
+        "name": "PC817",
+        "pins": [
+          {
+            "name": "A",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "name": "K",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "name": "E",
+            "number": "3",
+            "side": "right"
+          },
+          {
+            "name": "C",
+            "number": "4",
+            "side": "right"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "i_max": 0.05,
+          "p_max": 0.15,
+          "rows": [
+            {
+              "condition": "IF = 5mA, VCE = 5V",
+              "name": "電流伝達率 CTR",
+              "value": "50〜600%"
+            },
+            {
+              "condition": "IF = 20mA",
+              "name": "順方向電圧 VF",
+              "value": "1.2V (代表)"
+            },
+            {
+              "name": "コレクタ-エミッタ間電圧 VCEO",
+              "value": "80V (最大)"
+            }
+          ],
+          "v_max": 35.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの代表特性から作った等価モデルです (メーカーのモデルではありません)。出典: Sharp PC817X シリーズ データシート (Sheet No. D2-A03101EN)。データシートとの比べは docs/models/transistors.md。",
+            "入力の LED: 図 7 (順方向電流と電圧) の 25 °C を読んだ 6 点に、IS・N・RS を当てはめました。端子間容量 30pF。",
+            "出力: LED の電流に応じた電流をトランジスタのベースに流します。図 8 (コレクタ電流と VCE、25 °C) の IF = 5・10・20 mA の線の平らな所 (VCE 3〜7 V) に大きさと Early 電圧 VAF (33.3 V) を合わせ、電流伝達率 CTR は IF = 5mA・VCE = 5V で約 106% です。内部のトランジスタの hFE は外から見えないので BF = 200 と置きました (仮の値。外から見えるのは CTR = K × BF だけ)。",
+            "CTR の IF による変化: ベースの電流を K × IF ÷ (1 + I1/IF + IF/I2) とし、出力の図の IF ごとの電流に合わせました (K = 0.008295、I1 = 3.428 mA、I2 = 56.66 mA)。VCE = 5V で、1mA では約 42%、5mA では約 106%、20mA では約 123%。読んだ範囲は 5 mA〜20 mA で、その外は式を延ばした値です。",
+            "CTR の個体差: 表の IC は IF = 5 mA・VCE = 5 V で 2.5〜30 mA (CTR 50〜600%)。ランク (A〜D など) で分けて売られます。実物は表の 50〜600% のどこかで、このモデルは 1 つの値です。図 6 (CTR と IF、VCE = 5 V) の CTR は別の個体 (高いランク) の曲線で、比べるだけにしました。",
+            "飽和: 表の VCE(sat) 0.1 V に、逆方向の電流増幅率 BR を合わせました。応答: 表のカットオフ周波数 (VCE = 5 V、IC = 2 mA、RL = 100 Ω) の 80 kHz から、通過時間 TF を決めました (立ち上がり・立ち下がりは数 µs)。",
+            "扱わないもの: 暗電流 (表の ICEO は max 100 nA)、温度による CTR の変化 (図 9。25 °C から 75 °C で約 30% 下がる)、入力と出力の間の容量 (表の Cf 0.6 pF)、絶縁耐圧 (5 kV)。入力と出力の絶縁は、回路図では GND を分けることで表します。",
+            "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。"
+          ],
+          "name": "PC817",
+          "origin": {
+            "kind": "equivalent",
+            "source": "Sharp PC817X シリーズ データシート (Sheet No. D2-A03101EN)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "text": ".subckt PC817 a k e c\n* input LED; the output transistor's base gets K x I / (1 + I1/I + I/I2) of the LED current I (the CTR peaks at sqrt(I1 x I2))\nVsen a an DC 0\nDled an k DLED\nBb e b I=0.008295*max(I(Vsen),0)*max(I(Vsen),0)/(max(I(Vsen),0)+0.003428+max(I(Vsen),0)*max(I(Vsen),0)/0.05666)\nQo c b e QPT\n.model DLED D(IS=2.727e-22 N=0.9592 RS=5.895 BV=6 IBV=1e-05 CJO=3e-11 VJ=0.7 M=0.5)\n.model QPT NPN(IS=1e-14 BF=200 BR=0.2286 VAF=33.31 TF=9.947e-09)\n.ends PC817"
+        }
+      },
+      "footprint": "DIP-4_W7.62",
+      "kind": "Custom",
+      "pos": [
+        10,
+        -15
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "PC817"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        45,
+        -15
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -25,
+        20
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "value": "330"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CVCC",
+            "note": "必ず要る。VCC と GND のすぐそばに",
+            "pin": "8",
+            "to": "5",
+            "value": "100n"
+          },
+          {
+            "kind": "R",
+            "name": "RL",
+            "note": "出力の引き上げ (350 Ω〜4 kΩ)",
+            "pin": "6",
+            "to": "8",
+            "value": "350"
+          }
+        ],
+        "name": "6N137M",
+        "pins": [
+          {
+            "kind": "passive",
+            "name": "A",
+            "number": "2",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "K",
+            "number": "3",
+            "side": "left"
+          },
+          {
+            "kind": "nc",
+            "name": "NC",
+            "number": "1",
+            "side": "left"
+          },
+          {
+            "kind": "nc",
+            "name": "NC",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "kind": "open_drain",
+            "name": "VO",
+            "number": "6",
+            "side": "right"
+          },
+          {
+            "kind": "input",
+            "name": "VE",
+            "number": "7",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "VCC",
+            "number": "8",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "GND",
+            "number": "5",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "i_max": 0.05,
+          "rows": [
+            {
+              "name": "電源 VCC",
+              "value": "4.5〜5.5 V"
+            },
+            {
+              "condition": "しきい値は 3 mA (代表)、5 mA (最大)",
+              "name": "LED の電流",
+              "value": "5〜15 mA (出力が Low)"
+            },
+            {
+              "name": "出力の電流",
+              "value": "13 mA (0.4 V、代表)"
+            },
+            {
+              "name": "遅れ",
+              "value": "40 ns (代表)、75 ns (最大)"
+            },
+            {
+              "name": "絶縁耐圧",
+              "value": "5000 V AC、1 分"
+            }
+          ],
+          "v_max": 7.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 LED の電流が 3 mA を超えると出力が Low (0.4 V、13 mA) になり、遅れは両方向とも 40 ns です。VE は 1.4 V より低いと出力を切ります。",
+            "扱わないもの: しきい値の個体差 (最大 5 mA。設計は 6.3 mA 以上で)、温度による変化、入力と出力の間の容量 (1 pF) と速い電圧の変化への強さ、絶縁耐圧。LED の細かい曲線は表の 1 点 (1.45 V、10 mA) に合わせた目安です。"
+          ],
+          "name": "O6N137",
+          "origin": {
+            "kind": "equivalent",
+            "source": "onsemi 6N137M データシート (HCPL2631M/D Rev. 3、2024-10)"
+          },
+          "params": {},
+          "pins": [
+            "2",
+            "3",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "text": ".subckt O6N137 a k gnd vo ve vcc\n* 6N137M from the data sheet's typical values (HCPL2631M/D Rev. 3, 5 V, 25 C): 3 mA of LED current pulls the output low, 40 ns either way\nVsen a an DC 0\nDled an k DLED\nBa c gnd V=V(vcc,gnd)*limit(I(Vsen)/0.006,0,1)\nRc c gnd 1Meg\nYc schmitt s 0 gnd vcc 60 0.5 0.02 0 0 c\n* the enable: 1.4 V, about 0.6 mA out of the pin when it is low\nBe e gnd V=V(vcc,gnd)*step(V(ve,gnd)-1.4,0.1)\nRe e gnd 1Meg\nRve vcc ve 7.5k\nYo and on 0 gnd vcc 60 0.5 0 0 0 td=40n s e\nRon on gnd 1Meg\nBo vo gnd I=min(max(V(vo,gnd),0)/30,0.05)*step(V(on,gnd)-0.5*V(vcc,gnd),0.2)*step(V(vcc,gnd)-3.5,0.2)+1e-8*V(vo,gnd)\nBq vcc gnd I=0.006*tanh(max(V(vcc,gnd),0))+0.002*V(on,gnd)/max(V(vcc,gnd),1)\n.model DLED D(IS=9.4e-17 N=1.7 RS=3 CJO=60p BV=6 IBV=1e-05)\n.ends O6N137"
+        }
+      },
+      "footprint": "DIP-8_W7.62",
+      "kind": "Custom",
+      "pos": [
+        10,
+        20
+      ],
+      "refdes": "U2",
+      "rot": 0,
+      "value": "6N137M"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        45,
+        10
+      ],
+      "refdes": "R4",
+      "rot": 0,
+      "value": "1k"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        45,
+        25
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "100n"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -25,
+        40
+      ],
+      "refdes": "R5",
+      "rot": 0,
+      "value": "10Meg"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        -55,
+        -5
+      ],
+      "text": "IN"
+    },
+    {
+      "pos": [
+        -55,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        90,
+        -5
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        90,
+        5
+      ],
+      "text": "GND2"
+    },
+    {
+      "pos": [
+        -30,
+        -15
+      ],
+      "text": "IN"
+    },
+    {
+      "pos": [
+        -20,
+        -15
+      ],
+      "text": "A1"
+    },
+    {
+      "pos": [
+        3,
+        -16
+      ],
+      "text": "A1"
+    },
+    {
+      "pos": [
+        3,
+        -14
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        17,
+        -16
+      ],
+      "text": "GND2"
+    },
+    {
+      "pos": [
+        17,
+        -14
+      ],
+      "text": "SLOW"
+    },
+    {
+      "pos": [
+        40,
+        -15
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        50,
+        -15
+      ],
+      "text": "SLOW"
+    },
+    {
+      "pos": [
+        -30,
+        20
+      ],
+      "text": "IN"
+    },
+    {
+      "pos": [
+        -20,
+        20
+      ],
+      "text": "A2"
+    },
+    {
+      "pos": [
+        3,
+        17
+      ],
+      "text": "A2"
+    },
+    {
+      "pos": [
+        3,
+        19
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        17,
+        19
+      ],
+      "text": "FAST"
+    },
+    {
+      "pos": [
+        10,
+        11
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        10,
+        29
+      ],
+      "text": "GND2"
+    },
+    {
+      "pos": [
+        40,
+        10
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        50,
+        10
+      ],
+      "text": "FAST"
+    },
+    {
+      "pos": [
+        40,
+        25
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        50,
+        25
+      ],
+      "text": "GND2"
+    },
+    {
+      "pos": [
+        -30,
+        40
+      ],
+      "text": "GND2"
+    },
+    {
+      "pos": [
+        -20,
+        40
+      ],
+      "text": "GND"
+    }
+  ],
+  "layout_version": 1,
+  "no_connects": [
+    [
+      "U2",
+      "1"
+    ],
+    [
+      "U2",
+      "4"
+    ],
+    [
+      "U2",
+      "7"
+    ]
+  ],
+  "wires": [
+    {
+      "a": [
+        -55,
+        -2
+      ],
+      "b": [
+        -55,
+        -5
+      ]
+    },
+    {
+      "a": [
+        -55,
+        2
+      ],
+      "b": [
+        -55,
+        5
+      ]
+    },
+    {
+      "a": [
+        90,
+        -2
+      ],
+      "b": [
+        90,
+        -5
+      ]
+    },
+    {
+      "a": [
+        90,
+        2
+      ],
+      "b": [
+        90,
+        5
+      ]
+    },
+    {
+      "a": [
+        -27,
+        -15
+      ],
+      "b": [
+        -30,
+        -15
+      ]
+    },
+    {
+      "a": [
+        -23,
+        -15
+      ],
+      "b": [
+        -20,
+        -15
+      ]
+    },
+    {
+      "a": [
+        6,
+        -16
+      ],
+      "b": [
+        3,
+        -16
+      ]
+    },
+    {
+      "a": [
+        6,
+        -14
+      ],
+      "b": [
+        3,
+        -14
+      ]
+    },
+    {
+      "a": [
+        14,
+        -16
+      ],
+      "b": [
+        17,
+        -16
+      ]
+    },
+    {
+      "a": [
+        14,
+        -14
+      ],
+      "b": [
+        17,
+        -14
+      ]
+    },
+    {
+      "a": [
+        43,
+        -15
+      ],
+      "b": [
+        40,
+        -15
+      ]
+    },
+    {
+      "a": [
+        47,
+        -15
+      ],
+      "b": [
+        50,
+        -15
+      ]
+    },
+    {
+      "a": [
+        -27,
+        20
+      ],
+      "b": [
+        -30,
+        20
+      ]
+    },
+    {
+      "a": [
+        -23,
+        20
+      ],
+      "b": [
+        -20,
+        20
+      ]
+    },
+    {
+      "a": [
+        6,
+        17
+      ],
+      "b": [
+        3,
+        17
+      ]
+    },
+    {
+      "a": [
+        6,
+        19
+      ],
+      "b": [
+        3,
+        19
+      ]
+    },
+    {
+      "a": [
+        14,
+        19
+      ],
+      "b": [
+        17,
+        19
+      ]
+    },
+    {
+      "a": [
+        10,
+        14
+      ],
+      "b": [
+        10,
+        11
+      ]
+    },
+    {
+      "a": [
+        10,
+        26
+      ],
+      "b": [
+        10,
+        29
+      ]
+    },
+    {
+      "a": [
+        43,
+        10
+      ],
+      "b": [
+        40,
+        10
+      ]
+    },
+    {
+      "a": [
+        47,
+        10
+      ],
+      "b": [
+        50,
+        10
+      ]
+    },
+    {
+      "a": [
+        43,
+        25
+      ],
+      "b": [
+        40,
+        25
+      ]
+    },
+    {
+      "a": [
+        47,
+        25
+      ],
+      "b": [
+        50,
+        25
+      ]
+    },
+    {
+      "a": [
+        -27,
+        40
+      ],
+      "b": [
+        -30,
+        40
+      ]
+    },
+    {
+      "a": [
+        -23,
+        40
+      ],
+      "b": [
+        -20,
+        40
+      ]
+    }
+  ]
+}

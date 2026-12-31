@@ -1,0 +1,29 @@
+{
+  "kind": "opamp",
+  "part": "NE5534DR_SOIC-8",
+  "name": "NE5534DR",
+  "read": "2026-12-31",
+  "url": "https://www.ti.com/lit/ds/symlink/ne5534.pdf",
+  "source": "TI NE5534 データシート (SLOS070D、2014-11)",
+  "cite": "TI SLOS070D の 7.5・7.6 節 (CC = 22 pF)",
+  "about": "低雑音のオペアンプ (SOIC-8、1 個入り)。NE5532 の 1 個版で、雑音はさらに小さい (4 nV/√Hz)。3 倍以上に増やすときはそのままで使えるが、3 倍より小さい倍率 (ボルテージフォロワなど) では、COMP (5) と BAL/COMP (8) の間に 22 pF を付けないと発振する。モデルは 22 pF を付けたときの速さで作ってあるので、付け忘れの発振は見えない。1 と 8 はオフセットの調整にも使う。",
+  "aol_db": 100.0,
+  "gbw": 10000000.0,
+  "sr": 6000000.0,
+  "vos": 0.0005,
+  "vos_max": 0.004,
+  "ib": 5e-07,
+  "ib_max": 1.5e-06,
+  "iq": 0.004,
+  "iq_max": 0.008,
+  "rin": "100k",
+  "hu": 1.0,
+  "hl": 1.0,
+  "isc": 0.038,
+  "en": 4e-09,
+  "ro": 45.0,
+  "remarks": [
+    "7.5 and 7.6 (+-15 V, 25 C), with CC = 22 pF between pins 5 and 8 (without it 13 V/us and 6 V/mV at 10 kHz, stable from a gain of 3)",
+    "hu, hl, ro: 26 V peak to peak at 600 ohm: 2 V short of either supply at 22 mA; the split between the two is assumed"
+  ]
+}

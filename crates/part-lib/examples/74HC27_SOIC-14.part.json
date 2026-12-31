@@ -1,0 +1,188 @@
+{
+  "name": "74HC27D",
+  "category": "ロジックIC",
+  "description": "3 入力 NOR が 3 個 (SOIC-14)。3 本の入力が全部 Low のときだけ出力が High。2〜6 V で動作。データシート (TI) の表から作った動作モデル (遅延 10 ns)",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74hc27.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-14_P1.27",
+  "height": 1.75,
+  "glyph": "gate_nor",
+  "swap": {
+    "gates": [
+      [
+        "1",
+        "2",
+        "13",
+        "12"
+      ],
+      [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      [
+        "9",
+        "10",
+        "11",
+        "8"
+      ]
+    ],
+    "inputs": [
+      0,
+      1,
+      2
+    ]
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "1A",
+      "side": "left",
+      "kind": "input",
+      "unit": 0
+    },
+    {
+      "number": "2",
+      "name": "1B",
+      "side": "left",
+      "kind": "input",
+      "unit": 0
+    },
+    {
+      "number": "3",
+      "name": "2A",
+      "side": "left",
+      "kind": "input",
+      "unit": 1
+    },
+    {
+      "number": "4",
+      "name": "2B",
+      "side": "left",
+      "kind": "input",
+      "unit": 1
+    },
+    {
+      "number": "5",
+      "name": "2C",
+      "side": "left",
+      "kind": "input",
+      "unit": 1
+    },
+    {
+      "number": "6",
+      "name": "2Y",
+      "side": "right",
+      "kind": "output",
+      "unit": 1
+    },
+    {
+      "number": "7",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "3Y",
+      "side": "right",
+      "kind": "output",
+      "unit": 2
+    },
+    {
+      "number": "9",
+      "name": "3A",
+      "side": "left",
+      "kind": "input",
+      "unit": 2
+    },
+    {
+      "number": "10",
+      "name": "3B",
+      "side": "left",
+      "kind": "input",
+      "unit": 2
+    },
+    {
+      "number": "11",
+      "name": "3C",
+      "side": "left",
+      "kind": "input",
+      "unit": 2
+    },
+    {
+      "number": "12",
+      "name": "1Y",
+      "side": "right",
+      "kind": "output",
+      "unit": 0
+    },
+    {
+      "number": "13",
+      "name": "1C",
+      "side": "left",
+      "kind": "input",
+      "unit": 0
+    },
+    {
+      "number": "14",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 14,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC27",
+    "text": "* 74HC27: three 3-input NOR cells, 10 ns (SCLS088E, 4.5 V, 50 pF, 25 C typical)\n.subckt 74HC27 p1a p1b p2a p2b p2c p2y gnd p3y p3a p3b p3c p1y p1c vcc\nY1 nor p1y 0 gnd vcc 60 0.5 0 0 0 td=10n p1a p1b p1c\nY2 nor p2y 0 gnd vcc 60 0.5 0 0 0 td=10n p2a p2b p2c\nY3 nor p3y 0 gnd vcc 60 0.5 0 0 0 td=10n p3a p3b p3c\n.ends 74HC27",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 4.5 V・50 pF の代表値 10 ns で一定です。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74HC27 データシート (SCLS088E、2021-06)"
+    }
+  }
+}

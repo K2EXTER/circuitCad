@@ -1,0 +1,120 @@
+{
+  "name": "H11L1M",
+  "category": "センサ",
+  "description": "出力がシュミットトリガのフォトカプラ (DIP-6、1 Mbit/s)。1=アノード 2=カソード 3=空き 4=出力 5=GND 6=VCC。LED に 1.6 mA 以上流すと出力が Low になる (向きが逆)。ゆっくり変わる入力でも出力がきれいに切り替わるので、MIDI の入力や、AC の周期を読む回路の定番。3〜15 V で動き、3.3 V のマイコンにも使える。出力はオープンコレクタなので、270 Ω〜数 kΩ で VCC へ引き上げる。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.onsemi.com/pdf/datasheet/h11l3m-d.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-6_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "A",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "K",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "4",
+      "name": "VO",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "6",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "5",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 6,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 15.0,
+    "i_max": 0.03,
+    "rows": [
+      {
+        "name": "電源 VCC",
+        "value": "3〜15 V"
+      },
+      {
+        "name": "LED の電流 (出力が Low)",
+        "value": "1.6 mA 以上"
+      },
+      {
+        "name": "出力の Low",
+        "value": "0.2 V (代表)、0.4 V (最大)",
+        "condition": "16 mA"
+      },
+      {
+        "name": "切り替わる時間",
+        "value": "1.0 µs・1.2 µs (代表)"
+      },
+      {
+        "name": "絶縁耐圧",
+        "value": "4170 V AC、1 分"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "6",
+      "to": "5",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RL",
+      "kind": "R",
+      "value": "270",
+      "pin": "4",
+      "to": "6",
+      "note": "出力の引き上げ (5 V で 270 Ω から)"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "H11L1M",
+    "text": ".subckt H11L1M a k vo gnd vcc\n* H11L1M from the data sheet's typical values (H11L3M/D Rev. 4, 5 V, 25 C): on at 1 mA of LED current, off at 0.75 mA\nVsen a an DC 0\nDled an k DLED\nBa c gnd V=V(vcc,gnd)*limit(I(Vsen)/0.00175,0,1)\nRc c gnd 1Meg\nYc schmitt on 0 gnd vcc 60 0.5 0.0714 0 0 tplh=1u tphl=1.2u c\nRon on gnd 1Meg\nBo vo gnd I=min(max(V(vo,gnd),0)/12.5,0.05)*step(V(on,gnd)-0.5*V(vcc,gnd),0.2)*step(V(vcc,gnd)-2.5,0.2)+1e-8*V(vo,gnd)\nBq vcc gnd I=0.0016*tanh(max(V(vcc,gnd),0))\n.model DLED D(IS=1.13e-12 N=1.99 RS=2 CJO=50p BV=6 IBV=1e-05)\n.ends H11L1M",
+    "pins": [
+      "1",
+      "2",
+      "4",
+      "5",
+      "6"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 LED の電流が 1 mA を超えると出力が Low、0.75 mA より減ると切れます (図 1)。遅れは 1.0 µs と 1.2 µs。出力の Low は 16 mA で 0.2 V。",
+      "扱わないもの: しきい値の個体差 (1.6 mA まで。設計はその 1.1 倍以上で) と、温度・電源による変化 (図 2・3)、入力と出力の間の容量 (0.4 pF)、絶縁耐圧。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "onsemi H11L1M データシート (H11L3M/D Rev. 4、2024-09)"
+    }
+  }
+}

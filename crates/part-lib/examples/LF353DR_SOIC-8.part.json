@@ -1,0 +1,117 @@
+{
+  "name": "LF353DR",
+  "category": "オペアンプ",
+  "description": "JFET 入力のデュアルオペアンプ (SOIC-8、2 個入り)。TL072・TL082 と同じ使い方の定番で、同じピンで差し替えられる。入力電流が pA と小さい。±5〜±15 V の両電源で使い、入力は負の電源の 3 V 上までしか働かない。開ループ利得 100 dB、GBW 3 MHz、スルーレート 13 V/µs、電源電流 1.8 mA/回路。データシートから作った等価モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lf353.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-8_P1.27",
+  "glyph": "opamp",
+  "height": 1.75,
+  "pins": [
+    {
+      "number": "3",
+      "name": "IN+",
+      "side": "left"
+    },
+    {
+      "number": "2",
+      "name": "IN-",
+      "side": "left"
+    },
+    {
+      "number": "1",
+      "name": "OUT",
+      "side": "right"
+    },
+    {
+      "number": "8",
+      "name": "V+",
+      "side": "top"
+    },
+    {
+      "number": "4",
+      "name": "V-",
+      "side": "bottom"
+    },
+    {
+      "number": "5",
+      "name": "IN+",
+      "side": "left",
+      "unit": 1
+    },
+    {
+      "number": "6",
+      "name": "IN-",
+      "side": "left",
+      "unit": 1
+    },
+    {
+      "number": "7",
+      "name": "OUT",
+      "side": "right",
+      "unit": 1
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "LF353DR",
+    "text": ".subckt LF353DR inp inn out vp vn\n* input: offset (data sheet typ), voltage noise, bias currents (+ = into the pin), resistance\nVos inp i1 DC 0.005\n* spread Vos -0.01 0.01 offset (data sheet: max 10 mV either way)\n* the offset's drift with temperature, on the noise source (0 V/degree as made; the variation analyses move it\n* between the data sheet's typ either way): V(dr) volts per degree away from 27 C\nBen i1 i2 V=4.42111*V(nz)+V(dr)*(temp-27)\nVdr dr 0 DC 0\n* spread Vdr -1e-05 1e-05 offset-drift (data sheet: typ 10 uV/C either way)\nRnz nz 0 1k\nIbp inp vn DC 5e-11\nIbn inn vn DC 5e-11\n* spread Ibp 5e-11 2e-10 ib+ (data sheet: typ 50 pA, max 200 pA; no min, so from typ)\n* spread Ibn 5e-11 2e-10 ib- (data sheet: typ 50 pA, max 200 pA; no min, so from typ)\nRin inp inn 1e12\n* gain stage: gm into Cp || Rp; the current is limited to SR * Cp (slew rate)\nBgm 0 n0 I=limit(0.0188496*V(i2,inn),-0.013,0.013)\nRp n0 0 5.30516e+06\nCp n0 0 1e-09\n* output swing: clamped hu below vp and hl above vn\nEu u 0 vp 0 1\nVhu u uh DC 1.4\nEx1 x1 0 n0 uh 1000\nD1 x1 y1 DLIM\nRy1 y1 0 1k\nEy1 y1k 0 y1 0 0.001\nEc1 n1 0 n0 y1k 1\nEl l 0 vn 0 1\nVtop u ut DC -0.5\nDtop n0 ut DLIM\nVbot l lb DC 0.5\nDbot lb n0 DLIM\nVhl lh l DC 1.4\nEx2 x2 0 lh n1 1000\nD2 x2 y2 DLIM\nRy2 y2 0 1k\nEy2 y2k 0 0 y2 0.001\nEc2 n 0 n1 y2k 1\n* output: ro, current limited to the short-circuit current, taken from vp (source) and returned to vn (sink)\nBsrc vp out I=limit((V(n)-V(out))/60,-0.025,0.025)*step(limit((V(n)-V(out))/60,-0.025,0.025),1u)\nBsnk out vn I=-limit((V(n)-V(out))/60,-0.025,0.025)*step(-limit((V(n)-V(out))/60,-0.025,0.025),1u)\n* quiescent current of one amplifier\nIq vp vn DC 0.0018\n* spread Iq 0.0018 0.00325 iq (data sheet: typ 1.8 mA, max 3.25 mA; no min, so from typ)\n.model DLIM D(IS=1e-12 N=1)\n.ends LF353DR",
+    "pins": [
+      "3",
+      "2",
+      "1",
+      "8",
+      "4"
+    ],
+    "limits": [
+      "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: TI SLOS012C の 6.5・6.6 節。データシートとの比べは docs/models/opamps.md。",
+      "再現しているもの: 開ループ利得 100 dB、GBW 3 MHz、スルーレート 13 V/µs、電源電流 1.8 mA/回路、入力オフセット 5 mV、入力バイアス電流 50 pA、出力の振れ幅 (電源から 1.4 V / 1.4 V)、出力の短絡電流 25 mA、1 kHz の入力換算雑音 18 nV/√Hz。部品ごとの違い (オフセット ±10 mV、バイアス電流 50 pA〜200 pA (入力ごと)、電源電流 1.8 mA〜3.25 mA。データシートの max、min が無いものは typ から) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+      "入力オフセットの温度ドリフト (データシートの typ ±10 µV/℃): 向きが部品ごとに違うので、ふだんの解析では 0 です。ばらつき・最悪ケースの解析で ±10 µV/℃ の間で動き、温度を 27 ℃ から変えたときに効きます。",
+      "扱わないもの: 入力できる電圧の範囲 (超えたときの動き)、CMRR と PSRR、1/f 雑音 (低い周波数でも 1 kHz と同じ雑音)、オフセット以外の温度による変化、電源電圧による GBW の変化、チャネルどうしの影響 (デュアル・クワッドは、同じモデルをチャネル (ユニット) ごとに置きます)。",
+      "最終の確認は、メーカーの公式モデルで行ってください (公開されていれば「部品の取り込み」で読めます)。",
+      "電源ピンをつながないと、出力は 0V に張り付きます。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LF353 データシート (SLOS012C、2016-03)"
+    },
+    "units": [
+      [
+        "3",
+        "2",
+        "1",
+        "8",
+        "4"
+      ],
+      [
+        "5",
+        "6",
+        "7",
+        "8",
+        "4"
+      ]
+    ]
+  },
+  "ratings": {
+    "v_max": 36,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "±15 V (±18 V 絶対最大)"
+      },
+      {
+        "name": "入力の電流",
+        "value": "50 pA (代表)"
+      }
+    ],
+    "theta_ja": 106.6
+  }
+}

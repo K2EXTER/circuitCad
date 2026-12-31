@@ -1,0 +1,163 @@
+{
+  "name": "74HC175",
+  "category": "ロジックIC",
+  "description": "D フリップフロップが 4 個 (DIP-16)。CLK の立ち上がりで D1〜D4 をまとめて覚える。Q とその逆 (QB) の両方が出る。CLR を Low にすると全部 0 に戻る。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74hc175.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "glyph": "ff_d",
+  "pins": [
+    {
+      "number": "1",
+      "name": "CLR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "1Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "1QB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "4",
+      "name": "1D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "2D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "2QB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "2Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "CLK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "3Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "11",
+      "name": "3QB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "12",
+      "name": "3D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "4D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "4QB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "15",
+      "name": "4Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "16",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC175",
+    "text": "* 74HC175: four D flip-flop cells with one clock and one clear (active low). Clock to Q 16 ns, the clock at least 16 ns high and low, D 20 ns before the edge (SCLS299F, 4.5 V, 25 C)\n.subckt 74HC175 pclr p1q p1qb p1d p2d p2qb p2q gnd pclk p3q p3qb p3d p4d p4qb p4q vcc\nY1 dff p1q p1qb gnd vcc 60 0.5 0 0 1 td=16n tw=16n tsu=20n p1d pclk 0 pclr\nY2 dff p2q p2qb gnd vcc 60 0.5 0 0 1 td=16n tw=16n tsu=20n p2d pclk 0 pclr\nY3 dff p3q p3qb gnd vcc 60 0.5 0 0 1 td=16n tw=16n tsu=20n p3d pclk 0 pclr\nY4 dff p4q p4qb gnd vcc 60 0.5 0 0 1 td=16n tw=16n tsu=20n p4d pclk 0 pclr\n.ends 74HC175",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 4.5 V の代表値 16 ns です (CLR → Q も同じとしました。表は 15 ns)。CLK の幅 16 ns と、D のセットアップ時間 20 ns より短いと警告します。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74HC175 データシート (SCLS299F、2022-06)"
+    }
+  }
+}

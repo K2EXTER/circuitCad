@@ -1,0 +1,44 @@
+{
+  "kind": "regulator",
+  "part": "LM2940T-12.0_TO-220",
+  "name": "LM2940T-12.0",
+  "read": "2026-12-31",
+  "url": "https://www.ti.com/lit/ds/symlink/lm2940-n.pdf",
+  "description": "LM2940T-12.0 低損失の三端子レギュレータ 12V 1A (TO-220、ピン1=IN 2=GND 3=OUT。LM7812 と同じ並び)。入力が出力より 0.5 V 高いだけで働く (7812 は 2 V)。車の 12 V のように、出力とあまり変わらない電源から 12 V を作るのに。78 シリーズと違い、出力に 22 µF 以上の電解コンデンサが無いと発振する。逆接続にも耐える。データシート (TI) の表から作った等価モデル",
+  "source": "TI LM2940-N・LM2940C データシート (SNVS769J、2014-12)",
+  "cite": "TI SNVS769J の 6.7 節 (12 V、VIN = VOUT + 5 V)",
+  "vout": 12.0,
+  "vrange": [
+    11.64,
+    12.36
+  ],
+  "vin0": 17.0,
+  "line": 0.0016667,
+  "rout": 0.05789,
+  "vdo0": 0.0667,
+  "rdo": 0.4333,
+  "iq": 0.01,
+  "ilim": [
+    {
+      "diff": 5.0,
+      "amps": 1.9
+    },
+    {
+      "diff": 15.0,
+      "amps": 1.9
+    }
+  ],
+  "rr": 66.0,
+  "rr_f": 120.0,
+  "noise": {
+    "rms": 0.00036,
+    "f_low": 10.0,
+    "f_high": 100000.0
+  },
+  "remarks": [
+    "line: 20 mV over VOUT + 2 V to 26 V; rout: 55 mV over 50 mA to 1 A",
+    "the dropout: a line through the typ 110 mV at 0.1 A and 0.5 V at 1 A",
+    "the current limit: the table's short-circuit current 1.9 A typ, the same at every difference",
+    "iq: 10 mA at 5 mA of load; the table's 30 mA at 1 A is not in the model"
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "name": "74HC4051",
+  "category": "ロジックIC",
+  "description": "8 チャネルのアナログの切り替え (マルチプレクサ、DIP-16)。S0・S1・S2 の 3 本で CH0〜CH7 の 1 つを選んで COM とつなぐ。Arduino のアナログ入力を 8 つに増やすのによく使う。どちらの向きにも通る。E を High にすると全部切れる (使わないときは GND へ)。VEE は、信号が 0 V〜VCC なら GND へ、マイナスも通すなら負の電源へ。CD4051B と同じピンで、オン抵抗が 70 Ω (4.5 V) と小さい。電源は 2〜6 V。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd74hc4051.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "pins": [
+    {
+      "number": "1",
+      "name": "CH4",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "2",
+      "name": "CH6",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "COM",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "4",
+      "name": "CH7",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "5",
+      "name": "CH5",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "6",
+      "name": "E",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "7",
+      "name": "VEE",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "S2",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "S1",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "S0",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "CH3",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "13",
+      "name": "CH0",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "14",
+      "name": "CH1",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "15",
+      "name": "CH2",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "16",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源 VCC",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "VCC － VEE",
+        "value": "2〜10 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "オン抵抗",
+        "value": "70 Ω (代表)、160 Ω (最大)",
+        "condition": "VCC－VEE 4.5 V、25 ℃"
+      },
+      {
+        "name": "流せる電流",
+        "value": "±25 mA (絶対最大)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC4051",
+    "text": "* 74HC4051: a one-of-eight switch (SCHS122O, 25 C typical); the select inputs' threshold at half the supply\n.subckt 74HC4051 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16\nBth th p8 V=0.5*V(p16,p8)\nRth th p8 1Meg\nBen en p8 V=step(V(p16,p8)-1.5,0.1)*(1-step(V(p6,th),0.05))\nRen en p8 1Meg\nBs9 s9 p8 V=step(V(p9,th),0.05)\nRs9 s9 p8 1Meg\nBs10 s10 p8 V=step(V(p10,th),0.05)\nRs10 s10 p8 1Meg\nBs11 s11 p8 V=step(V(p11,th),0.05)\nRs11 s11 p8 1Meg\n* the on resistance: the table's 70, 60 and 40 ohm at 4.5, 6 and 9 V between VCC and VEE lie on a line; below 4.5 V steeper (a guess)\nBro ro p8 V=max(100-6.6667*V(p16,p7),35)+60*max(4.5-V(p16,p7),0)\nRro ro p8 1Meg\nBsw0 p13 p3 I=V(p13,p3)*(V(en,p8)*(1-V(s11,p8))*(1-V(s10,p8))*(1-V(s9,p8))/V(ro,p8)+1e-11)\nCi0 p13 p8 5p\nRl0 p13 p8 1e11\nBsw1 p14 p3 I=V(p14,p3)*(V(en,p8)*V(s11,p8)*(1-V(s10,p8))*(1-V(s9,p8))/V(ro,p8)+1e-11)\nCi1 p14 p8 5p\nRl1 p14 p8 1e11\nBsw2 p15 p3 I=V(p15,p3)*(V(en,p8)*(1-V(s11,p8))*V(s10,p8)*(1-V(s9,p8))/V(ro,p8)+1e-11)\nCi2 p15 p8 5p\nRl2 p15 p8 1e11\nBsw3 p12 p3 I=V(p12,p3)*(V(en,p8)*V(s11,p8)*V(s10,p8)*(1-V(s9,p8))/V(ro,p8)+1e-11)\nCi3 p12 p8 5p\nRl3 p12 p8 1e11\nBsw4 p1 p3 I=V(p1,p3)*(V(en,p8)*(1-V(s11,p8))*(1-V(s10,p8))*V(s9,p8)/V(ro,p8)+1e-11)\nCi4 p1 p8 5p\nRl4 p1 p8 1e11\nBsw5 p5 p3 I=V(p5,p3)*(V(en,p8)*V(s11,p8)*(1-V(s10,p8))*V(s9,p8)/V(ro,p8)+1e-11)\nCi5 p5 p8 5p\nRl5 p5 p8 1e11\nBsw6 p2 p3 I=V(p2,p3)*(V(en,p8)*(1-V(s11,p8))*V(s10,p8)*V(s9,p8)/V(ro,p8)+1e-11)\nCi6 p2 p8 5p\nRl6 p2 p8 1e11\nBsw7 p4 p3 I=V(p4,p3)*(V(en,p8)*V(s11,p8)*V(s10,p8)*V(s9,p8)/V(ro,p8)+1e-11)\nCi7 p4 p8 5p\nRl7 p4 p8 1e11\nCc p3 p8 25p\nRc p3 p8 1e11\nRi6 p6 p8 1e8\nRi9 p9 p8 1e8\nRi10 p10 p8 1e8\nRi11 p11 p8 1e8\nRe p7 p8 1e9\nRv p16 p8 1e8\n.ends 74HC4051",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。オン抵抗は電源で変わります (VCC－VEE が 4.5 V で 70 Ω・6 V で 60 Ω・9 V で 40 Ω)。4.5 V より低いところの値は表に無く、大きくなるように置いた見積もりです。",
+      "オン抵抗は信号の電圧で変わらないものとしています (実物は変わり、ひずみのもとになります)。端子の容量は見積もりです。切り替えの時間 (5 V で代表 19 ns) と、切り替えの雑音は入っていません。信号が VEE〜VCC の外に出ても、モデルはそのまま通します (実物は壊れることがあります)。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD74HC4051 データシート (SCHS122O、2026-01)"
+    }
+  }
+}

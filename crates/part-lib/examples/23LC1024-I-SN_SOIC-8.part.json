@@ -1,7 +1,7 @@
 {
   "name": "23LC1024-I/SN",
   "category": "メモリ・時計",
-  "description": "SPI でつなぐ 1 Mbit (128 KB) の SRAM 23LC1024-I/SN (Microchip、SOIC-8、2.5〜5.5 V)。マイコンの RAM が足りないとき、測ったデータや音をためる置き場所に。待ち時間なしで何度でも書けるが、電源を切ると消える。ふつうの SPI (4 本) なら SIO2 は開放か VCC へ、HOLD は VCC へ。20 MHz まで。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "description": "SPI でつなぐ 1 Mbit (128 KB) の SRAM 23LC1024-I/SN (Microchip、SOIC-8、2.5〜5.5 V)。マイコンの RAM が足りないとき、測ったデータや音をためる置き場所に。待ち時間なしで何度でも書けるが、電源を切ると消える。ふつうの SPI (4 本) なら SIO2 は開放か VCC へ、HOLD は VCC へ。20 MHz まで。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
   "datasheet": "https://ww1.microchip.com/downloads/aemDocuments/documents/MPD/ProductDocuments/DataSheets/23A1024-23LC1024-1-Mbit-SPI-Serial-SRAM-with-SDI-and-SQI-Interface-DS20005142.pdf",
   "prefix": "U",
   "value": "23LC1024-I/SN",

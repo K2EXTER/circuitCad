@@ -1,7 +1,7 @@
 {
   "name": "PCA9685PW",
   "category": "ロジックIC",
-  "description": "I²C で動かす 16 本の PWM (TSSOP-28)。ホビー用サーボを 16 個まで動かす基板や、たくさんの LED の明るさを変える基板の中身。4096 段、24〜1526 Hz (16 本とも同じ)。1 本に 25 mA まで。アドレスは 0x40〜0x7F (A0〜A5。全部 GND で 0x40)。OE は GND へ (High で全部消える)。使わない EXTCLK も GND へ。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "description": "I²C で動かす 16 本の PWM (TSSOP-28)。ホビー用サーボを 16 個まで動かす基板や、たくさんの LED の明るさを変える基板の中身。4096 段、24〜1526 Hz (16 本とも同じ)。1 本に 25 mA まで。アドレスは 0x40〜0x7F (A0〜A5。全部 GND で 0x40)。OE は GND へ (High で全部消える)。使わない EXTCLK も GND へ。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
   "datasheet": "https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf",
   "prefix": "U",
   "footprint_name": "TSSOP-28_P0.65",

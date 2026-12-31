@@ -1,0 +1,208 @@
+{
+  "name": "TPIC6B595DW",
+  "category": "ロジックIC",
+  "description": "大きい電流を引ける 8 ビットのシフトレジスタ (SOIC-20W)。74HC595 と同じ 3 本の線 (SERIN・SRCK・RCK) で動かし、出力はトランジスタが GND へ引く形 (オープンドレイン、1 本 150 mA・50 V まで)。12 V の大きい 7 セグメントや、リレー・LED テープを直接動かせる。出力を High にしたビットだけが電流を引く。G は Low で働く (使わないときは GND へ)、SRCLR は Low で消える (使わないときは VCC へ)。ピンの並びは 74HC595 と違う。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/tpic6b595.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-20W_P1.27",
+  "height": 2.65,
+  "glyph": "shift_reg",
+  "pins": [
+    {
+      "number": "3",
+      "name": "SERIN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "SRCK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "RCK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "G",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "SRCLR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "DRAIN0",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "5",
+      "name": "DRAIN1",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "6",
+      "name": "DRAIN2",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "7",
+      "name": "DRAIN3",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "14",
+      "name": "DRAIN4",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "15",
+      "name": "DRAIN5",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "16",
+      "name": "DRAIN6",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "17",
+      "name": "DRAIN7",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "18",
+      "name": "SEROUT",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "2",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "10",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "11",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "19",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "1",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "20",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 20,
+    "pitch": 1.27,
+    "row_spacing": 9.3,
+    "pad_len": 2.0,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 50,
+    "i_max": 0.15,
+    "t_max": 150,
+    "theta_ja": 75.3,
+    "rows": [
+      {
+        "name": "電源 VCC",
+        "value": "4.5〜5.5 V"
+      },
+      {
+        "name": "出力の電圧",
+        "value": "50 V まで"
+      },
+      {
+        "name": "出力の電流",
+        "value": "150 mA (連続、1 本)・500 mA (電流制限、代表)"
+      },
+      {
+        "name": "オン抵抗",
+        "value": "4.2 Ω (100 mA)・5.5 Ω (350 mA) (代表)"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "2",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "TPIC6B595",
+    "text": ".subckt TPIC6B595 vcc serin d0 d1 d2 d3 srclr g gnd gnd2 rck srck d4 d5 d6 d7 serout gnd3\n* TPIC6B595: shift and storage cells and eight open-drain switches: 4.2 ohm at 100 mA, about 5.2 at 350 mA, 0.5 A at most (SLIS032D, 25 C)\nRg1 gnd gnd2 1m\nRg2 gnd gnd3 1m\nYS0 dff s0 0 gnd vcc 75 0.5 0 0 1 td=30n tw=40n tsu=20n serin srck 0 srclr\nYT0 dff q0 0 gnd vcc 75 0.5 0 0 0 tw=40n s0 rck 0 0\nYG0 and g0 0 gnd vcc 75 0.5 0 0 0 tplh=90n tphl=150n q0 ng\nBD0 d0 gnd I=0.5*tanh(V(d0,gnd)/2.1)*step(V(g0,gnd)-0.5*V(vcc,gnd),0.5)+1e-7*tanh(V(d0,gnd))\nDz0 gnd d0 DZ\nYS1 dff s1 0 gnd vcc 75 0.5 0 0 1 td=30n tw=40n tsu=20n s0 srck 0 srclr\nYT1 dff q1 0 gnd vcc 75 0.5 0 0 0 tw=40n s1 rck 0 0\nYG1 and g1 0 gnd vcc 75 0.5 0 0 0 tplh=90n tphl=150n q1 ng\nBD1 d1 gnd I=0.5*tanh(V(d1,gnd)/2.1)*step(V(g1,gnd)-0.5*V(vcc,gnd),0.5)+1e-7*tanh(V(d1,gnd))\nDz1 gnd d1 DZ\nYS2 dff s2 0 gnd vcc 75 0.5 0 0 1 td=30n tw=40n tsu=20n s1 srck 0 srclr\nYT2 dff q2 0 gnd vcc 75 0.5 0 0 0 tw=40n s2 rck 0 0\nYG2 and g2 0 gnd vcc 75 0.5 0 0 0 tplh=90n tphl=150n q2 ng\nBD2 d2 gnd I=0.5*tanh(V(d2,gnd)/2.1)*step(V(g2,gnd)-0.5*V(vcc,gnd),0.5)+1e-7*tanh(V(d2,gnd))\nDz2 gnd d2 DZ\nYS3 dff s3 0 gnd vcc 75 0.5 0 0 1 td=30n tw=40n tsu=20n s2 srck 0 srclr\nYT3 dff q3 0 gnd vcc 75 0.5 0 0 0 tw=40n s3 rck 0 0\nYG3 and g3 0 gnd vcc 75 0.5 0 0 0 tplh=90n tphl=150n q3 ng\nBD3 d3 gnd I=0.5*tanh(V(d3,gnd)/2.1)*step(V(g3,gnd)-0.5*V(vcc,gnd),0.5)+1e-7*tanh(V(d3,gnd))\nDz3 gnd d3 DZ\nYS4 dff s4 0 gnd vcc 75 0.5 0 0 1 td=30n tw=40n tsu=20n s3 srck 0 srclr\nYT4 dff q4 0 gnd vcc 75 0.5 0 0 0 tw=40n s4 rck 0 0\nYG4 and g4 0 gnd vcc 75 0.5 0 0 0 tplh=90n tphl=150n q4 ng\nBD4 d4 gnd I=0.5*tanh(V(d4,gnd)/2.1)*step(V(g4,gnd)-0.5*V(vcc,gnd),0.5)+1e-7*tanh(V(d4,gnd))\nDz4 gnd d4 DZ\nYS5 dff s5 0 gnd vcc 75 0.5 0 0 1 td=30n tw=40n tsu=20n s4 srck 0 srclr\nYT5 dff q5 0 gnd vcc 75 0.5 0 0 0 tw=40n s5 rck 0 0\nYG5 and g5 0 gnd vcc 75 0.5 0 0 0 tplh=90n tphl=150n q5 ng\nBD5 d5 gnd I=0.5*tanh(V(d5,gnd)/2.1)*step(V(g5,gnd)-0.5*V(vcc,gnd),0.5)+1e-7*tanh(V(d5,gnd))\nDz5 gnd d5 DZ\nYS6 dff s6 0 gnd vcc 75 0.5 0 0 1 td=30n tw=40n tsu=20n s5 srck 0 srclr\nYT6 dff q6 0 gnd vcc 75 0.5 0 0 0 tw=40n s6 rck 0 0\nYG6 and g6 0 gnd vcc 75 0.5 0 0 0 tplh=90n tphl=150n q6 ng\nBD6 d6 gnd I=0.5*tanh(V(d6,gnd)/2.1)*step(V(g6,gnd)-0.5*V(vcc,gnd),0.5)+1e-7*tanh(V(d6,gnd))\nDz6 gnd d6 DZ\nYS7 dff serout 0 gnd vcc 75 0.5 0 0 1 td=30n tw=40n tsu=20n s6 srck 0 srclr\nYT7 dff q7 0 gnd vcc 75 0.5 0 0 0 tw=40n serout rck 0 0\nYG7 and g7 0 gnd vcc 75 0.5 0 0 0 tplh=90n tphl=150n q7 ng\nBD7 d7 gnd I=0.5*tanh(V(d7,gnd)/2.1)*step(V(g7,gnd)-0.5*V(vcc,gnd),0.5)+1e-7*tanh(V(d7,gnd))\nDz7 gnd d7 DZ\nYng inv ng 0 gnd vcc 75 0.5 0 0 0 g\nBq vcc gnd I=2e-05*tanh(max(V(vcc,gnd),0))\n.model DZ D(IS=1e-11 N=1.45 RS=0.1 BV=50 IBV=0.001)\n.ends TPIC6B595",
+    "pins": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 出力はオン抵抗 4.2 Ω (100 mA) で、0.5 A で頭打ちになります。G から出力が切れるまで 150 ns、入るまで 90 ns。50 V を超えると中のダイオードが止めます。",
+      "クロックの幅 (40 ns) とセットアップ時間 (20 ns) がデータシートの最小より短いと警告します。SEROUT の遅れ (30 ns) は表に無いので置いた目安です。オン抵抗の温度による増え方 (125 ℃ で 6.8 Ω)、熱くなったときの電流制限の下がり方は入っていません。",
+      "使わない入力は、GND か VCC につないでください (つながないと Low として扱い、SRCLR は消したままになります)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI TPIC6B595 データシート (SLIS032D、2025-04)"
+    }
+  }
+}

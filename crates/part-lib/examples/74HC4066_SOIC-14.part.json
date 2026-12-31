@@ -1,0 +1,167 @@
+{
+  "name": "74HC4066D",
+  "category": "アナログスイッチ",
+  "description": "電気で入り切りするスイッチが 4 個 (SOIC-14)。E を High にすると Y と Z がつながり、Low で切れる。音声やセンサーの信号の切り替えに。どちらの向きにも通る。信号は GND〜VCC の間だけ。CD4066B と同じピンで、オン抵抗が 25 Ω (4.5 V) と小さい。電源は 2〜10 V。使わない E は GND へ。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd74hc4066.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-14_P1.27",
+  "height": 1.75,
+  "pins": [
+    {
+      "number": "1",
+      "name": "1Y",
+      "side": "left",
+      "kind": "passive",
+      "unit": 0
+    },
+    {
+      "number": "2",
+      "name": "1Z",
+      "side": "right",
+      "kind": "passive",
+      "unit": 0
+    },
+    {
+      "number": "3",
+      "name": "2Z",
+      "side": "right",
+      "kind": "passive",
+      "unit": 1
+    },
+    {
+      "number": "4",
+      "name": "2Y",
+      "side": "left",
+      "kind": "passive",
+      "unit": 1
+    },
+    {
+      "number": "5",
+      "name": "2E",
+      "side": "left",
+      "kind": "input",
+      "unit": 1
+    },
+    {
+      "number": "6",
+      "name": "3E",
+      "side": "left",
+      "kind": "input",
+      "unit": 2
+    },
+    {
+      "number": "7",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "3Y",
+      "side": "left",
+      "kind": "passive",
+      "unit": 2
+    },
+    {
+      "number": "9",
+      "name": "3Z",
+      "side": "right",
+      "kind": "passive",
+      "unit": 2
+    },
+    {
+      "number": "10",
+      "name": "4Z",
+      "side": "right",
+      "kind": "passive",
+      "unit": 3
+    },
+    {
+      "number": "11",
+      "name": "4Y",
+      "side": "left",
+      "kind": "passive",
+      "unit": 3
+    },
+    {
+      "number": "12",
+      "name": "4E",
+      "side": "left",
+      "kind": "input",
+      "unit": 3
+    },
+    {
+      "number": "13",
+      "name": "1E",
+      "side": "left",
+      "kind": "input",
+      "unit": 0
+    },
+    {
+      "number": "14",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 14,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 10.5,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜10 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "オン抵抗",
+        "value": "25 Ω (代表)、80 Ω (最大)",
+        "condition": "4.5 V、25 ℃"
+      },
+      {
+        "name": "オン抵抗",
+        "value": "15 Ω (代表)、60 Ω (最大)",
+        "condition": "9 V、25 ℃"
+      }
+    ],
+    "theta_ja": 108.4
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC4066",
+    "text": "* 74HC4066: four switches (SCHS208E, 25 C typical); the control's threshold at half the supply\n.subckt 74HC4066 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14\n* the on resistance through the table's 25, 20 and 15 ohm at 4.5, 6 and 9 V\nBro ro p7 V=5+90/max(V(p14,p7),1)\nRro ro p7 1Meg\nBs1 p1 p2 I=V(p1,p2)*(step(V(p13,p7)-0.5*V(p14,p7),0.1)*step(V(p14,p7)-1.5,0.1)/V(ro,p7)+1e-11)\nCi1 p1 p7 5p\nCo1 p2 p7 5p\nRi1 p1 p7 1e11\nRo1 p2 p7 1e11\nRc1 p13 p7 1e9\nBs2 p4 p3 I=V(p4,p3)*(step(V(p5,p7)-0.5*V(p14,p7),0.1)*step(V(p14,p7)-1.5,0.1)/V(ro,p7)+1e-11)\nCi2 p4 p7 5p\nCo2 p3 p7 5p\nRi2 p4 p7 1e11\nRo2 p3 p7 1e11\nRc2 p5 p7 1e9\nBs3 p8 p9 I=V(p8,p9)*(step(V(p6,p7)-0.5*V(p14,p7),0.1)*step(V(p14,p7)-1.5,0.1)/V(ro,p7)+1e-11)\nCi3 p8 p7 5p\nCo3 p9 p7 5p\nRi3 p8 p7 1e11\nRo3 p9 p7 1e11\nRc3 p6 p7 1e9\nBs4 p11 p10 I=V(p11,p10)*(step(V(p12,p7)-0.5*V(p14,p7),0.1)*step(V(p14,p7)-1.5,0.1)/V(ro,p7)+1e-11)\nCi4 p11 p7 5p\nCo4 p10 p7 5p\nRi4 p11 p7 1e11\nRo4 p10 p7 1e11\nRc4 p12 p7 1e9\n.ends 74HC4066",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。オン抵抗は電源で変わります (4.5 V で 25 Ω・6 V で 20 Ω・9 V で 15 Ω)。信号の電圧では変わらないものとしています (実物は電源の真ん中あたりで 35 Ω ほどに上がります)。",
+      "端子の容量は見積もりです。切り替えの時間、制御の信号の漏れこみ、漏れの温度による増え方は入っていません。信号が電源の外に出ても、モデルはそのまま通します (実物は壊れることがあります)。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD74HC4066 データシート (SCHS208E、2024-07)"
+    }
+  }
+}

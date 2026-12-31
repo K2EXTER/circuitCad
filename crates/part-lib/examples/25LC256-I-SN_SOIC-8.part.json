@@ -1,7 +1,7 @@
 {
   "name": "25LC256-I/SN",
   "category": "メモリ・時計",
-  "description": "SPI でつなぐ 256 Kbit (32 KB) の EEPROM 25LC256-I/SN (Microchip、SOIC-8、2.5〜5.5 V)。電源を切っても残る記録の置き場所に。I²C の 24LC256 より速い (10 MHz)。CS を Low にして話しかける。WP と HOLD は、使わなければ VCC へ。1 回に書けるのは 64 バイトまでで、書いたあと 5 ms 待つ。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "description": "SPI でつなぐ 256 Kbit (32 KB) の EEPROM 25LC256-I/SN (Microchip、SOIC-8、2.5〜5.5 V)。電源を切っても残る記録の置き場所に。I²C の 24LC256 より速い (10 MHz)。CS を Low にして話しかける。WP と HOLD は、使わなければ VCC へ。1 回に書けるのは 64 バイトまでで、書いたあと 5 ms 待つ。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
   "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/25AA256-25LC256-256K-SPI-Bus-Serial-EEPROM-20001822H.pdf",
   "prefix": "U",
   "value": "25LC256-I/SN",

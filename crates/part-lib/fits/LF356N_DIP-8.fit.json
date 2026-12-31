@@ -1,0 +1,31 @@
+{
+  "kind": "opamp",
+  "part": "LF356N_DIP-8",
+  "name": "LF356N",
+  "read": "2026-12-31",
+  "url": "https://www.ti.com/lit/ds/symlink/lf356.pdf",
+  "source": "TI LF155・LF156・LF356・LF357 データシート (SNOSBH0D、2015-11)",
+  "cite": "TI SNOSBH0D の 6.5〜6.7 節 (LF356)",
+  "about": "JFET 入力の速めのオペアンプ (DIP-8、1 個入り)。入力電流が 30 pA と小さく、12 V/µs と速い。サンプルホールドや計測の回路の本によく出てくる。±5〜±15 V の両電源で使う。オフセット調整の足 (1・5) は記号に出していない。",
+  "aol_db": 106.0,
+  "gbw": 5000000.0,
+  "sr": 12000000.0,
+  "vos": 0.003,
+  "vos_max": 0.01,
+  "ib": 3e-11,
+  "ib_max": 2e-10,
+  "iq": 0.005,
+  "iq_max": 0.01,
+  "rin": "1e12",
+  "hu": 1.8,
+  "hl": 1.8,
+  "isc": 0.025,
+  "en": 1.2e-08,
+  "ro": 150.0,
+  "vos_drift": 5e-06,
+  "remarks": [
+    "6.5 to 6.7 (+-15 V, 25 C): the LF356's typ",
+    "hu, hl, ro: +-13 V at 10 kohm and +-12 V at 2 kohm",
+    "isc: not in the table, 25 mA assumed"
+  ]
+}

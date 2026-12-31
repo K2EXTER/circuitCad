@@ -1,7 +1,7 @@
 {
   "name": "MCP3008-I/SL",
   "category": "ADC",
-  "description": "SPI でつなぐ 10 ビット 8 本の ADC (SOIC-16)。アナログ入力の無い Raspberry Pi に、可変抵抗やセンサーをつなぐときの定番。測れるのは 0〜VREF (ふつう VDD とつなぐ)。3.3 V で使うとき、入力も 3.3 V まで。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "description": "SPI でつなぐ 10 ビット 8 本の ADC (SOIC-16)。アナログ入力の無い Raspberry Pi に、可変抵抗やセンサーをつなぐときの定番。測れるのは 0〜VREF (ふつう VDD とつなぐ)。3.3 V で使うとき、入力も 3.3 V まで。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
   "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/21295d.pdf",
   "prefix": "U",
   "footprint_name": "SOIC-16_P1.27",

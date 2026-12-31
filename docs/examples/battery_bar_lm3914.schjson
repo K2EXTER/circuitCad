@@ -1,0 +1,1264 @@
+{
+  "analysis": {
+    "ac_ppd": "20",
+    "ac_start": "10",
+    "ac_stop": "1Meg",
+    "tran_step": "1m",
+    "tran_stop": "1",
+    "tran_uic": false
+  },
+  "components": [
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -55,
+        0
+      ],
+      "refdes": "V1",
+      "rot": 0,
+      "value": "PWL(0 9 1 15)"
+    },
+    {
+      "custom": null,
+      "footprint": "PinHeader_1x2_PM",
+      "kind": "VSource",
+      "pos": [
+        -55,
+        30
+      ],
+      "refdes": "V2",
+      "rot": 0,
+      "value": "5"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -25,
+        -10
+      ],
+      "refdes": "R1",
+      "rot": 0,
+      "value": "100k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -25,
+        5
+      ],
+      "refdes": "R2",
+      "rot": 0,
+      "value": "9.31k"
+    },
+    {
+      "custom": null,
+      "footprint": "R_0805",
+      "kind": "Resistor",
+      "pos": [
+        -25,
+        25
+      ],
+      "refdes": "R3",
+      "rot": 0,
+      "value": "1.2k"
+    },
+    {
+      "custom": {
+        "companions": [
+          {
+            "kind": "C",
+            "name": "CV",
+            "note": "電源のコンデンサ (LED の線が長いと発振する)",
+            "pin": "3",
+            "to": "GND",
+            "value": "2.2u"
+          },
+          {
+            "kind": "R",
+            "name": "RREF",
+            "note": "LED の明るさを決める (約 11 mA)",
+            "pin": "7",
+            "to": "GND",
+            "value": "1.2k"
+          }
+        ],
+        "name": "LM3914N-1",
+        "pins": [
+          {
+            "kind": "input",
+            "name": "SIG",
+            "number": "5",
+            "side": "left"
+          },
+          {
+            "gap": 1,
+            "kind": "passive",
+            "name": "RHI",
+            "number": "6",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "RLO",
+            "number": "4",
+            "side": "left"
+          },
+          {
+            "gap": 1,
+            "kind": "power_out",
+            "name": "REFOUT",
+            "number": "7",
+            "side": "left"
+          },
+          {
+            "kind": "passive",
+            "name": "REFADJ",
+            "number": "8",
+            "side": "left"
+          },
+          {
+            "gap": 1,
+            "kind": "input",
+            "name": "MODE",
+            "number": "9",
+            "side": "left"
+          },
+          {
+            "kind": "open_drain",
+            "name": "LED10",
+            "number": "10",
+            "side": "right"
+          },
+          {
+            "kind": "open_drain",
+            "name": "LED9",
+            "number": "11",
+            "side": "right"
+          },
+          {
+            "kind": "open_drain",
+            "name": "LED8",
+            "number": "12",
+            "side": "right"
+          },
+          {
+            "kind": "open_drain",
+            "name": "LED7",
+            "number": "13",
+            "side": "right"
+          },
+          {
+            "kind": "open_drain",
+            "name": "LED6",
+            "number": "14",
+            "side": "right"
+          },
+          {
+            "kind": "open_drain",
+            "name": "LED5",
+            "number": "15",
+            "side": "right"
+          },
+          {
+            "kind": "open_drain",
+            "name": "LED4",
+            "number": "16",
+            "side": "right"
+          },
+          {
+            "kind": "open_drain",
+            "name": "LED3",
+            "number": "17",
+            "side": "right"
+          },
+          {
+            "kind": "open_drain",
+            "name": "LED2",
+            "number": "18",
+            "side": "right"
+          },
+          {
+            "kind": "open_drain",
+            "name": "LED1",
+            "number": "1",
+            "side": "right"
+          },
+          {
+            "kind": "power_in",
+            "name": "V+",
+            "number": "3",
+            "side": "top"
+          },
+          {
+            "kind": "power_in",
+            "name": "V-",
+            "number": "2",
+            "side": "bottom"
+          }
+        ],
+        "prefix": "U",
+        "ratings": {
+          "p_max": 1.365,
+          "rows": [
+            {
+              "name": "電源 V+",
+              "value": "3〜25 V"
+            },
+            {
+              "name": "入力",
+              "value": "±35 V まで壊れない"
+            },
+            {
+              "name": "LED の電流",
+              "value": "2〜30 mA (REFOUT の電流の 10 倍)"
+            },
+            {
+              "name": "基準の電圧",
+              "value": "1.28 V (代表)、1.2〜1.34 V"
+            }
+          ],
+          "t_max": 100.0,
+          "theta_ja": 55.0,
+          "v_max": 25.0
+        },
+        "sim": {
+          "element": "",
+          "kind": "subckt",
+          "limits": [
+            "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 基準 1.28 V、中の抵抗 12 kΩ、LED の電流は REFOUT の電流の 10 倍 (LED のピンが 0.5 V より低いと減ります)。LED は約 1.3 mV の幅で点きます。",
+            "MODE は V+ から 0.1 V 以内で棒、それ以外は点です。LM3914 を何個もつなぐときの、MODE と LED9 のつなぎ方は扱いません。オフセット (代表 3 mV)、中の抵抗のずれ (代表 0.5 %)、点のときにとなりの LED が少し重なること、熱での停止は入っていません。"
+          ],
+          "name": "LM3914",
+          "origin": {
+            "kind": "equivalent",
+            "source": "TI LM3914 データシート (SNVS761B、2013-03)"
+          },
+          "params": {},
+          "pins": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18"
+          ],
+          "text": ".subckt LM3914 l1 vn vp rlo sig rhi ref adj mode l10 l9 l8 l7 l6 l5 l4 l3 l2\n* LM3914 from the data sheet's typical values (SNVS761B, 25 C)\n* the reference: 1.28 V from ADJ to OUT, 75 uA out of ADJ; its load current sets the LEDs' (ten times)\nBon on vn V=step(V(vp,vn)-2.5,0.3)\nRon on vn 1Meg\nBref ro vn V=V(on,vn)*min(V(adj,vn)+1.28,max(V(vp,vn)-1.2,0))\nVsr ro r1 DC 0\nRref r1 ref 1.3\nBiad vp adj I=7.5e-05*V(on,vn)\nRadj adj vn 1e8\n* the divider: ten resistors, 12 kohm in all\nRd1 rlo t1 1.2k\nRd2 t1 t2 1.2k\nRd3 t2 t3 1.2k\nRd4 t3 t4 1.2k\nRd5 t4 t5 1.2k\nRd6 t5 t6 1.2k\nRd7 t6 t7 1.2k\nRd8 t7 t8 1.2k\nRd9 t8 t9 1.2k\nRd10 t9 rhi 1.2k\nRlo rlo vn 1e9\n* the input's buffer: 20 kohm, 25 nA out of the pin\nRs sig b 20k\nRb b vn 1e9\nBib vn sig I=2.5e-08\n* bar with MODE within 20 mV of V+ (here 0.1 V), a dot otherwise\nBbar bar vn V=V(on,vn)*step(V(mode,vp)+0.1,0.02)\nRbar bar vn 1Meg\nRmode mode vp 100k\nRmg mode vn 100k\nBc1 c1 vn V=V(on,vn)*limit(0.5+800*V(b,t1),0,1)\nRc1 c1 vn 1Meg\nBc2 c2 vn V=V(on,vn)*limit(0.5+800*V(b,t2),0,1)\nRc2 c2 vn 1Meg\nBc3 c3 vn V=V(on,vn)*limit(0.5+800*V(b,t3),0,1)\nRc3 c3 vn 1Meg\nBc4 c4 vn V=V(on,vn)*limit(0.5+800*V(b,t4),0,1)\nRc4 c4 vn 1Meg\nBc5 c5 vn V=V(on,vn)*limit(0.5+800*V(b,t5),0,1)\nRc5 c5 vn 1Meg\nBc6 c6 vn V=V(on,vn)*limit(0.5+800*V(b,t6),0,1)\nRc6 c6 vn 1Meg\nBc7 c7 vn V=V(on,vn)*limit(0.5+800*V(b,t7),0,1)\nRc7 c7 vn 1Meg\nBc8 c8 vn V=V(on,vn)*limit(0.5+800*V(b,t8),0,1)\nRc8 c8 vn 1Meg\nBc9 c9 vn V=V(on,vn)*limit(0.5+800*V(b,t9),0,1)\nRc9 c9 vn 1Meg\nBc10 c10 vn V=V(on,vn)*limit(0.5+800*V(b,rhi),0,1)\nRc10 c10 vn 1Meg\nBl1 l1 vn I=10*limit(I(Vsr),0,0.004)*V(c1,vn)*(1-(1-V(bar,vn))*V(c2,vn))*tanh(max(V(l1,vn),0)/0.25)+1e-9*V(l1,vn)\nBl2 l2 vn I=10*limit(I(Vsr),0,0.004)*V(c2,vn)*(1-(1-V(bar,vn))*V(c3,vn))*tanh(max(V(l2,vn),0)/0.25)+1e-9*V(l2,vn)\nBl3 l3 vn I=10*limit(I(Vsr),0,0.004)*V(c3,vn)*(1-(1-V(bar,vn))*V(c4,vn))*tanh(max(V(l3,vn),0)/0.25)+1e-9*V(l3,vn)\nBl4 l4 vn I=10*limit(I(Vsr),0,0.004)*V(c4,vn)*(1-(1-V(bar,vn))*V(c5,vn))*tanh(max(V(l4,vn),0)/0.25)+1e-9*V(l4,vn)\nBl5 l5 vn I=10*limit(I(Vsr),0,0.004)*V(c5,vn)*(1-(1-V(bar,vn))*V(c6,vn))*tanh(max(V(l5,vn),0)/0.25)+1e-9*V(l5,vn)\nBl6 l6 vn I=10*limit(I(Vsr),0,0.004)*V(c6,vn)*(1-(1-V(bar,vn))*V(c7,vn))*tanh(max(V(l6,vn),0)/0.25)+1e-9*V(l6,vn)\nBl7 l7 vn I=10*limit(I(Vsr),0,0.004)*V(c7,vn)*(1-(1-V(bar,vn))*V(c8,vn))*tanh(max(V(l7,vn),0)/0.25)+1e-9*V(l7,vn)\nBl8 l8 vn I=10*limit(I(Vsr),0,0.004)*V(c8,vn)*(1-(1-V(bar,vn))*V(c9,vn))*tanh(max(V(l8,vn),0)/0.25)+1e-9*V(l8,vn)\nBl9 l9 vn I=10*limit(I(Vsr),0,0.004)*V(c9,vn)*(1-(1-V(bar,vn))*V(c10,vn))*tanh(max(V(l9,vn),0)/0.25)+1e-9*V(l9,vn)\nBl10 l10 vn I=10*limit(I(Vsr),0,0.004)*V(c10,vn)*1*tanh(max(V(l10,vn),0)/0.25)+1e-9*V(l10,vn)\n* the supply: 2.4 mA with 0.2 mA of reference load, 5.6 mA with 1 mA (5 V)\nBq vp vn I=0.0016*tanh(max(V(vp,vn),0))+4*V(on,vn)*limit(I(Vsr),0,0.004)\nRq vn 0 1e12\n.ends LM3914"
+        }
+      },
+      "footprint": "DIP-18_W7.62",
+      "kind": "Custom",
+      "pos": [
+        15,
+        0
+      ],
+      "refdes": "U1",
+      "rot": 0,
+      "value": "LM3914N-1"
+    },
+    {
+      "custom": null,
+      "footprint": "C_0805",
+      "kind": "Capacitor",
+      "pos": [
+        -25,
+        40
+      ],
+      "refdes": "C1",
+      "rot": 0,
+      "value": "2.2u"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        55,
+        -45
+      ],
+      "refdes": "D1",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        55,
+        -35
+      ],
+      "refdes": "D2",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        55,
+        -25
+      ],
+      "refdes": "D3",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        55,
+        -15
+      ],
+      "refdes": "D4",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        55,
+        -5
+      ],
+      "refdes": "D5",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        55,
+        5
+      ],
+      "refdes": "D6",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        55,
+        15
+      ],
+      "refdes": "D7",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        55,
+        25
+      ],
+      "refdes": "D8",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        55,
+        35
+      ],
+      "refdes": "D9",
+      "rot": 0,
+      "value": "LED"
+    },
+    {
+      "custom": null,
+      "footprint": "LED_0805",
+      "kind": "Led",
+      "pos": [
+        55,
+        45
+      ],
+      "refdes": "D10",
+      "rot": 0,
+      "value": "LED"
+    }
+  ],
+  "labels": [
+    {
+      "pos": [
+        -55,
+        -5
+      ],
+      "text": "BAT"
+    },
+    {
+      "pos": [
+        -55,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -55,
+        25
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        -55,
+        35
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -30,
+        -10
+      ],
+      "text": "BAT"
+    },
+    {
+      "pos": [
+        -20,
+        -10
+      ],
+      "text": "SIG"
+    },
+    {
+      "pos": [
+        -30,
+        5
+      ],
+      "text": "SIG"
+    },
+    {
+      "pos": [
+        -20,
+        5
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -30,
+        25
+      ],
+      "text": "REF"
+    },
+    {
+      "pos": [
+        -20,
+        25
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        8,
+        -8
+      ],
+      "text": "SIG"
+    },
+    {
+      "pos": [
+        8,
+        -4
+      ],
+      "text": "REF"
+    },
+    {
+      "pos": [
+        8,
+        -2
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        8,
+        2
+      ],
+      "text": "REF"
+    },
+    {
+      "pos": [
+        8,
+        4
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        8,
+        8
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        22,
+        -9
+      ],
+      "text": "L10"
+    },
+    {
+      "pos": [
+        22,
+        -7
+      ],
+      "text": "L9"
+    },
+    {
+      "pos": [
+        22,
+        -5
+      ],
+      "text": "L8"
+    },
+    {
+      "pos": [
+        22,
+        -3
+      ],
+      "text": "L7"
+    },
+    {
+      "pos": [
+        22,
+        -1
+      ],
+      "text": "L6"
+    },
+    {
+      "pos": [
+        22,
+        1
+      ],
+      "text": "L5"
+    },
+    {
+      "pos": [
+        22,
+        3
+      ],
+      "text": "L4"
+    },
+    {
+      "pos": [
+        22,
+        5
+      ],
+      "text": "L3"
+    },
+    {
+      "pos": [
+        22,
+        7
+      ],
+      "text": "L2"
+    },
+    {
+      "pos": [
+        22,
+        9
+      ],
+      "text": "L1"
+    },
+    {
+      "pos": [
+        15,
+        -15
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        15,
+        15
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        -30,
+        40
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        -20,
+        40
+      ],
+      "text": "GND"
+    },
+    {
+      "pos": [
+        50,
+        -45
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        -45
+      ],
+      "text": "L10"
+    },
+    {
+      "pos": [
+        50,
+        -35
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        -35
+      ],
+      "text": "L9"
+    },
+    {
+      "pos": [
+        50,
+        -25
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        -25
+      ],
+      "text": "L8"
+    },
+    {
+      "pos": [
+        50,
+        -15
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        -15
+      ],
+      "text": "L7"
+    },
+    {
+      "pos": [
+        50,
+        -5
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        -5
+      ],
+      "text": "L6"
+    },
+    {
+      "pos": [
+        50,
+        5
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        5
+      ],
+      "text": "L5"
+    },
+    {
+      "pos": [
+        50,
+        15
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        15
+      ],
+      "text": "L4"
+    },
+    {
+      "pos": [
+        50,
+        25
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        25
+      ],
+      "text": "L3"
+    },
+    {
+      "pos": [
+        50,
+        35
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        35
+      ],
+      "text": "L2"
+    },
+    {
+      "pos": [
+        50,
+        45
+      ],
+      "text": "5V"
+    },
+    {
+      "pos": [
+        60,
+        45
+      ],
+      "text": "L1"
+    }
+  ],
+  "layout_version": 1,
+  "wires": [
+    {
+      "a": [
+        -55,
+        -2
+      ],
+      "b": [
+        -55,
+        -5
+      ]
+    },
+    {
+      "a": [
+        -55,
+        2
+      ],
+      "b": [
+        -55,
+        5
+      ]
+    },
+    {
+      "a": [
+        -55,
+        28
+      ],
+      "b": [
+        -55,
+        25
+      ]
+    },
+    {
+      "a": [
+        -55,
+        32
+      ],
+      "b": [
+        -55,
+        35
+      ]
+    },
+    {
+      "a": [
+        -27,
+        -10
+      ],
+      "b": [
+        -30,
+        -10
+      ]
+    },
+    {
+      "a": [
+        -23,
+        -10
+      ],
+      "b": [
+        -20,
+        -10
+      ]
+    },
+    {
+      "a": [
+        -27,
+        5
+      ],
+      "b": [
+        -30,
+        5
+      ]
+    },
+    {
+      "a": [
+        -23,
+        5
+      ],
+      "b": [
+        -20,
+        5
+      ]
+    },
+    {
+      "a": [
+        -27,
+        25
+      ],
+      "b": [
+        -30,
+        25
+      ]
+    },
+    {
+      "a": [
+        -23,
+        25
+      ],
+      "b": [
+        -20,
+        25
+      ]
+    },
+    {
+      "a": [
+        11,
+        -8
+      ],
+      "b": [
+        8,
+        -8
+      ]
+    },
+    {
+      "a": [
+        11,
+        -4
+      ],
+      "b": [
+        8,
+        -4
+      ]
+    },
+    {
+      "a": [
+        11,
+        -2
+      ],
+      "b": [
+        8,
+        -2
+      ]
+    },
+    {
+      "a": [
+        11,
+        2
+      ],
+      "b": [
+        8,
+        2
+      ]
+    },
+    {
+      "a": [
+        11,
+        4
+      ],
+      "b": [
+        8,
+        4
+      ]
+    },
+    {
+      "a": [
+        11,
+        8
+      ],
+      "b": [
+        8,
+        8
+      ]
+    },
+    {
+      "a": [
+        19,
+        -9
+      ],
+      "b": [
+        22,
+        -9
+      ]
+    },
+    {
+      "a": [
+        19,
+        -7
+      ],
+      "b": [
+        22,
+        -7
+      ]
+    },
+    {
+      "a": [
+        19,
+        -5
+      ],
+      "b": [
+        22,
+        -5
+      ]
+    },
+    {
+      "a": [
+        19,
+        -3
+      ],
+      "b": [
+        22,
+        -3
+      ]
+    },
+    {
+      "a": [
+        19,
+        -1
+      ],
+      "b": [
+        22,
+        -1
+      ]
+    },
+    {
+      "a": [
+        19,
+        1
+      ],
+      "b": [
+        22,
+        1
+      ]
+    },
+    {
+      "a": [
+        19,
+        3
+      ],
+      "b": [
+        22,
+        3
+      ]
+    },
+    {
+      "a": [
+        19,
+        5
+      ],
+      "b": [
+        22,
+        5
+      ]
+    },
+    {
+      "a": [
+        19,
+        7
+      ],
+      "b": [
+        22,
+        7
+      ]
+    },
+    {
+      "a": [
+        19,
+        9
+      ],
+      "b": [
+        22,
+        9
+      ]
+    },
+    {
+      "a": [
+        15,
+        -12
+      ],
+      "b": [
+        15,
+        -15
+      ]
+    },
+    {
+      "a": [
+        15,
+        12
+      ],
+      "b": [
+        15,
+        15
+      ]
+    },
+    {
+      "a": [
+        -27,
+        40
+      ],
+      "b": [
+        -30,
+        40
+      ]
+    },
+    {
+      "a": [
+        -23,
+        40
+      ],
+      "b": [
+        -20,
+        40
+      ]
+    },
+    {
+      "a": [
+        53,
+        -45
+      ],
+      "b": [
+        50,
+        -45
+      ]
+    },
+    {
+      "a": [
+        57,
+        -45
+      ],
+      "b": [
+        60,
+        -45
+      ]
+    },
+    {
+      "a": [
+        53,
+        -35
+      ],
+      "b": [
+        50,
+        -35
+      ]
+    },
+    {
+      "a": [
+        57,
+        -35
+      ],
+      "b": [
+        60,
+        -35
+      ]
+    },
+    {
+      "a": [
+        53,
+        -25
+      ],
+      "b": [
+        50,
+        -25
+      ]
+    },
+    {
+      "a": [
+        57,
+        -25
+      ],
+      "b": [
+        60,
+        -25
+      ]
+    },
+    {
+      "a": [
+        53,
+        -15
+      ],
+      "b": [
+        50,
+        -15
+      ]
+    },
+    {
+      "a": [
+        57,
+        -15
+      ],
+      "b": [
+        60,
+        -15
+      ]
+    },
+    {
+      "a": [
+        53,
+        -5
+      ],
+      "b": [
+        50,
+        -5
+      ]
+    },
+    {
+      "a": [
+        57,
+        -5
+      ],
+      "b": [
+        60,
+        -5
+      ]
+    },
+    {
+      "a": [
+        53,
+        5
+      ],
+      "b": [
+        50,
+        5
+      ]
+    },
+    {
+      "a": [
+        57,
+        5
+      ],
+      "b": [
+        60,
+        5
+      ]
+    },
+    {
+      "a": [
+        53,
+        15
+      ],
+      "b": [
+        50,
+        15
+      ]
+    },
+    {
+      "a": [
+        57,
+        15
+      ],
+      "b": [
+        60,
+        15
+      ]
+    },
+    {
+      "a": [
+        53,
+        25
+      ],
+      "b": [
+        50,
+        25
+      ]
+    },
+    {
+      "a": [
+        57,
+        25
+      ],
+      "b": [
+        60,
+        25
+      ]
+    },
+    {
+      "a": [
+        53,
+        35
+      ],
+      "b": [
+        50,
+        35
+      ]
+    },
+    {
+      "a": [
+        57,
+        35
+      ],
+      "b": [
+        60,
+        35
+      ]
+    },
+    {
+      "a": [
+        53,
+        45
+      ],
+      "b": [
+        50,
+        45
+      ]
+    },
+    {
+      "a": [
+        57,
+        45
+      ],
+      "b": [
+        60,
+        45
+      ]
+    }
+  ]
+}

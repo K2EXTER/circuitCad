@@ -1,0 +1,181 @@
+{
+  "name": "74HC20",
+  "category": "ロジックIC",
+  "description": "4 入力 NAND が 2 個 (DIP-14)。4 本の入力が全部 High のときだけ出力が Low。カウンタが決めた数になったのを見つけるときなどに。3・11 番はどこにもつながっていない。2〜6 V で動作。データシート (TI) の表から作った動作モデル (遅延 14 ns)",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74hc20.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-14_W7.62",
+  "glyph": "gate_nand",
+  "swap": {
+    "gates": [
+      [
+        "1",
+        "2",
+        "4",
+        "5",
+        "6"
+      ],
+      [
+        "9",
+        "10",
+        "12",
+        "13",
+        "8"
+      ]
+    ],
+    "inputs": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "1A",
+      "side": "left",
+      "kind": "input",
+      "unit": 0
+    },
+    {
+      "number": "2",
+      "name": "1B",
+      "side": "left",
+      "kind": "input",
+      "unit": 0
+    },
+    {
+      "number": "3",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "4",
+      "name": "1C",
+      "side": "left",
+      "kind": "input",
+      "unit": 0
+    },
+    {
+      "number": "5",
+      "name": "1D",
+      "side": "left",
+      "kind": "input",
+      "unit": 0
+    },
+    {
+      "number": "6",
+      "name": "1Y",
+      "side": "right",
+      "kind": "output",
+      "unit": 0
+    },
+    {
+      "number": "7",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "2Y",
+      "side": "right",
+      "kind": "output",
+      "unit": 1
+    },
+    {
+      "number": "9",
+      "name": "2A",
+      "side": "left",
+      "kind": "input",
+      "unit": 1
+    },
+    {
+      "number": "10",
+      "name": "2B",
+      "side": "left",
+      "kind": "input",
+      "unit": 1
+    },
+    {
+      "number": "11",
+      "name": "NC",
+      "side": "right",
+      "kind": "nc"
+    },
+    {
+      "number": "12",
+      "name": "2C",
+      "side": "left",
+      "kind": "input",
+      "unit": 1
+    },
+    {
+      "number": "13",
+      "name": "2D",
+      "side": "left",
+      "kind": "input",
+      "unit": 1
+    },
+    {
+      "number": "14",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 14,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC20",
+    "text": "* 74HC20: two 4-input NAND cells, 14 ns (SCLS086G, 4.5 V, 50 pF, 25 C typical)\n.subckt 74HC20 p1a p1b p1c p1d p1y gnd p2y p2a p2b p2c p2d vcc\nY1 nand p1y 0 gnd vcc 60 0.5 0 0 0 td=14n p1a p1b p1c p1d\nY2 nand p2y 0 gnd vcc 60 0.5 0 0 0 td=14n p2a p2b p2c p2d\n.ends 74HC20",
+    "pins": [
+      "1",
+      "2",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "12",
+      "13",
+      "14"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 4.5 V・50 pF の代表値 14 ns で一定です。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74HC20 データシート (SCLS086G、2021-04)"
+    }
+  }
+}

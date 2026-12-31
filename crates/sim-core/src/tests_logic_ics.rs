@@ -8,7 +8,7 @@ fn part(name: &str) -> PartDef {
 }
 
 /// `U1` of `name` with the pins wired to nets named after the pins.
-fn place(c: &mut Circuit, name: &str) -> PartDef {
+pub(crate) fn place(c: &mut Circuit, name: &str) -> PartDef {
     let def = part(name);
     let sim = def.sim.as_ref().unwrap();
     let nodes: Vec<usize> = sim.pins.iter().map(|n| c.node(&format!("p_{}", def.pins.iter().find(|p| &p.number == n).unwrap().name))).collect();
@@ -16,28 +16,28 @@ fn place(c: &mut Circuit, name: &str) -> PartDef {
     def
 }
 
-fn node(c: &mut Circuit, pin: &str) -> usize {
+pub(crate) fn node(c: &mut Circuit, pin: &str) -> usize {
     c.node(&format!("p_{pin}"))
 }
 
-fn source(c: &mut Circuit, name: &str, pin: &str, text: &str) {
+pub(crate) fn source(c: &mut Circuit, name: &str, pin: &str, text: &str) {
     let n = node(c, pin);
     let s = parse_source_full(text).unwrap();
     c.add(Element::VSource { name: name.into(), p: n, n: 0, wave: s.wave, ac: s.ac });
 }
 
-fn supply(c: &mut Circuit, vcc: f64) {
+pub(crate) fn supply(c: &mut Circuit, vcc: f64) {
     let (v, g) = (node(c, "VCC"), node(c, "GND"));
     c.add(Element::vdc("Vcc", v, 0, vcc));
     c.add(Element::Resistor { name: "Rg".into(), a: g, b: 0, r: 1e-3 });
 }
 
-fn load(c: &mut Circuit, pin: &str) {
+pub(crate) fn load(c: &mut Circuit, pin: &str) {
     let n = node(c, pin);
     c.add(Element::Resistor { name: format!("RL_{pin}"), a: n, b: 0, r: 100e3 });
 }
 
-fn at(r: &TranResult, pin: &str, t: f64) -> f64 {
+pub(crate) fn at(r: &TranResult, pin: &str, t: f64) -> f64 {
     let k = r.time.iter().position(|x| *x >= t).unwrap();
     r.signal(&format!("V(p_{pin})")).unwrap().values[k]
 }

@@ -1,0 +1,133 @@
+{
+  "name": "6N137M",
+  "category": "センサ",
+  "description": "速いフォトカプラ (DIP-8、10 Mbit/s)。1=空き 2=アノード 3=カソード 4=空き 5=GND 6=出力 7=イネーブル 8=VCC。LED に 5〜15 mA を流すと出力が Low になる (向きが逆)。PC817 では間に合わない速い信号 (シリアル・SPI・PWM) を絶縁するのに。出力はオープンコレクタなので、350 Ω〜1 kΩ ほどで VCC へ引き上げる。VCC は 5 V (4.5〜5.5 V)。VE は開けておくか High で働き、Low で出力が切れる。VCC と GND のすぐそばに 0.1 µF が必ず要る。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.onsemi.com/pdf/datasheet/hcpl2631m-d.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-8_W7.62",
+  "pins": [
+    {
+      "number": "2",
+      "name": "A",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "K",
+      "side": "left",
+      "kind": "passive"
+    },
+    {
+      "number": "1",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "4",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "6",
+      "name": "VO",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "7",
+      "name": "VE",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "5",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 8,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "i_max": 0.05,
+    "rows": [
+      {
+        "name": "電源 VCC",
+        "value": "4.5〜5.5 V"
+      },
+      {
+        "name": "LED の電流",
+        "value": "5〜15 mA (出力が Low)",
+        "condition": "しきい値は 3 mA (代表)、5 mA (最大)"
+      },
+      {
+        "name": "出力の電流",
+        "value": "13 mA (0.4 V、代表)"
+      },
+      {
+        "name": "遅れ",
+        "value": "40 ns (代表)、75 ns (最大)"
+      },
+      {
+        "name": "絶縁耐圧",
+        "value": "5000 V AC、1 分"
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVCC",
+      "kind": "C",
+      "value": "100n",
+      "pin": "8",
+      "to": "5",
+      "note": "必ず要る。VCC と GND のすぐそばに"
+    },
+    {
+      "name": "RL",
+      "kind": "R",
+      "value": "350",
+      "pin": "6",
+      "to": "8",
+      "note": "出力の引き上げ (350 Ω〜4 kΩ)"
+    }
+  ],
+  "sim": {
+    "kind": "subckt",
+    "name": "O6N137",
+    "text": ".subckt O6N137 a k gnd vo ve vcc\n* 6N137M from the data sheet's typical values (HCPL2631M/D Rev. 3, 5 V, 25 C): 3 mA of LED current pulls the output low, 40 ns either way\nVsen a an DC 0\nDled an k DLED\nBa c gnd V=V(vcc,gnd)*limit(I(Vsen)/0.006,0,1)\nRc c gnd 1Meg\nYc schmitt s 0 gnd vcc 60 0.5 0.02 0 0 c\n* the enable: 1.4 V, about 0.6 mA out of the pin when it is low\nBe e gnd V=V(vcc,gnd)*step(V(ve,gnd)-1.4,0.1)\nRe e gnd 1Meg\nRve vcc ve 7.5k\nYo and on 0 gnd vcc 60 0.5 0 0 0 td=40n s e\nRon on gnd 1Meg\nBo vo gnd I=min(max(V(vo,gnd),0)/30,0.05)*step(V(on,gnd)-0.5*V(vcc,gnd),0.2)*step(V(vcc,gnd)-3.5,0.2)+1e-8*V(vo,gnd)\nBq vcc gnd I=0.006*tanh(max(V(vcc,gnd),0))+0.002*V(on,gnd)/max(V(vcc,gnd),1)\n.model DLED D(IS=9.4e-17 N=1.7 RS=3 CJO=60p BV=6 IBV=1e-05)\n.ends O6N137",
+    "pins": [
+      "2",
+      "3",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 LED の電流が 3 mA を超えると出力が Low (0.4 V、13 mA) になり、遅れは両方向とも 40 ns です。VE は 1.4 V より低いと出力を切ります。",
+      "扱わないもの: しきい値の個体差 (最大 5 mA。設計は 6.3 mA 以上で)、温度による変化、入力と出力の間の容量 (1 pF) と速い電圧の変化への強さ、絶縁耐圧。LED の細かい曲線は表の 1 点 (1.45 V、10 mA) に合わせた目安です。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "onsemi 6N137M データシート (HCPL2631M/D Rev. 3、2024-10)"
+    }
+  }
+}

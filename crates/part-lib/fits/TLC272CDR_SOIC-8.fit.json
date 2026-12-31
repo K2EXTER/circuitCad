@@ -1,0 +1,32 @@
+{
+  "kind": "opamp",
+  "part": "TLC272CDR_SOIC-8",
+  "name": "TLC272CDR",
+  "read": "2026-12-31",
+  "url": "https://www.ti.com/lit/ds/symlink/tlc272.pdf",
+  "source": "TI TLC272・TLC277 データシート (SLOS091F、2026-01)",
+  "cite": "TI SLOS091F の 4.3 節と 4.7 節 (TLC272C、5 V)",
+  "about": "CMOS のデュアルオペアンプ (SOIC-8、2 個入り)。入力の電流が 10 pA ととても小さく、5 V だけで動いて GND から測れる。フォトダイオードや pH センサーのように抵抗の大きい信号を増やすのに。LM358 と同じピンで差し替えられる。電源は 3〜16 V。",
+  "aol_db": 120.0,
+  "gbw": 4500000.0,
+  "sr": 21000000.0,
+  "vos": 0.00012,
+  "vos_max": 0.01,
+  "ib": 1e-11,
+  "ib_max": 6e-11,
+  "iq": 0.00056,
+  "iq_max": 0.0016,
+  "rin": "1e12",
+  "hu": 0.035,
+  "hl": 0.005,
+  "isc": 0.02,
+  "en": 1.08e-08,
+  "ro": 30.0,
+  "pm": 60.0,
+  "vos_drift": 3e-07,
+  "remarks": [
+    "4.3 and 4.7 (5 V, 25 C): the typ of the present chip (it is faster and quieter than the TLC272 of older editions: 25 nV, 1.1 mV)",
+    "sr: 21 V/us with a 1 V step; the table's 0.5 V/us is for 100 mV steps",
+    "hu, ro: 4.95 V at 10 kohm; isc, rin: not in the table, 20 mA and 1 Tohm assumed"
+  ]
+}

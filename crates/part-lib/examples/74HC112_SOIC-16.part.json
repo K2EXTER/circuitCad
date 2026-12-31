@@ -1,0 +1,163 @@
+{
+  "name": "74HC112D",
+  "category": "ロジックIC",
+  "description": "JK フリップフロップが 2 個 (SOIC-16)。CLK の立ち下がりで、J だけ High ならセット、K だけ High ならリセット、両方 High なら反転、両方 Low ならそのまま。J と K を両方 High にすると、2 分の 1 の分周になる。PRE と CLR は Low で効くので、使わないときは電源へ。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74hc112.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-16_P1.27",
+  "height": 1.75,
+  "pins": [
+    {
+      "number": "1",
+      "name": "1CLK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "1K",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "1J",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "1PRE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "1Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "1QB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "2QB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "2Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "2PRE",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "2J",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "2K",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "13",
+      "name": "2CLK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "2CLR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "1CLR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "16",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 1.27,
+    "row_spacing": 5.4,
+    "pad_len": 1.55,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC112",
+    "text": "* 74HC112: two JK flip-flop cells on the falling edge; set and clear are active low. Clock to Q 16 ns, the clock at least 20 ns high and low, J and K 20 ns before the edge (SCLS099I, 4.5 V, 25 C)\n.subckt 74HC112 p1clk p1k p1j p1pre p1q p1qb p2qb gnd p2q p2pre p2j p2k p2clk p2clr p1clr vcc\nYn1 inv nc1 0 gnd vcc 60 0.5 0 0 0 p1clk\nY1 jkff p1q p1qb gnd vcc 60 0.5 0 1 1 td=16n tw=20n tsu=20n p1j p1k nc1 p1pre p1clr\nYn2 inv nc2 0 gnd vcc 60 0.5 0 0 0 p2clk\nY2 jkff p2q p2qb gnd vcc 60 0.5 0 1 1 td=16n tw=20n tsu=20n p2j p2k nc2 p2pre p2clr\n.ends 74HC112",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 4.5 V の代表値 16 ns です。CLK の幅 20 ns と、J・K のセットアップ時間 20 ns (4.5 V の最小) より短いと警告します。",
+      "PRE と CLR を同時に Low にすると、実物は Q も QB も High ですが、モデルは前の値のままです。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74HC112 データシート (SCLS099I、2024-09)"
+    }
+  }
+}

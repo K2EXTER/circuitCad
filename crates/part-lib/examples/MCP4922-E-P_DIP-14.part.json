@@ -1,0 +1,174 @@
+{
+  "name": "MCP4922-E/P",
+  "category": "ADC",
+  "description": "SPI でつなぐ 12 ビットの DAC (2 回路、DIP-14)。0〜4095 の数を送ると、VREF × 数 ÷ 4096 の電圧が出る (2 倍にもできる)。PWM と違ってきれいな直流や、なめらかな波形が作れる。CS と SCK と SDI の 3 本でつなぎ、LDAC は GND へ (送ったらすぐ出る)。VREF には VDD か、もっと正確な基準の電圧をつなぐ。2 つを同時に変えたいときは LDAC をマイコンへつなぐ。SHDN は使わないとき VDD へ。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/21897b.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-14_W7.62",
+  "pins": [
+    {
+      "number": "3",
+      "name": "CS",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "SCK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "SDI",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "LDAC",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "9",
+      "name": "SHDN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "6",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "7",
+      "name": "NC",
+      "side": "left",
+      "kind": "nc"
+    },
+    {
+      "number": "14",
+      "name": "VOUTA",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "13",
+      "name": "VREFA",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "VOUTB",
+      "side": "right",
+      "kind": "output",
+      "gap": 1
+    },
+    {
+      "number": "11",
+      "name": "VREFB",
+      "side": "right",
+      "kind": "input"
+    },
+    {
+      "number": "1",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "12",
+      "name": "AVSS",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 14,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "companions": [
+    {
+      "name": "CVDD",
+      "kind": "C",
+      "value": "100n",
+      "pin": "1",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "CVDD2",
+      "kind": "C",
+      "value": "10u",
+      "pin": "1",
+      "to": "GND",
+      "note": "電源のコンデンサ"
+    }
+  ],
+  "ratings": {
+    "v_max": 5.5,
+    "rows": [
+      {
+        "name": "電源 VDD",
+        "value": "2.7〜5.5 V (最大定格 6.5 V)"
+      },
+      {
+        "name": "VREF",
+        "value": "0〜VDD"
+      },
+      {
+        "name": "落ち着くまで",
+        "value": "4.5 µs (代表)"
+      },
+      {
+        "name": "電源電流",
+        "value": "700 µA (代表)",
+        "condition": "5 V"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "PIN_MCP4922",
+    "text": ".subckt PIN_MCP4922 vdd cs sck sdi ldac shdn voutb vrefb avss vrefa vouta\n* what it says on its wires is the real chip's side (avr-sim's c/pin_parts.c), which moves the sources here\nBq vdd avss I=700u*tanh(max(V(vdd,avss),0)/2)\n* each output: the share of its reference the word asks for (up to twice), 1 ohm; shut down, 500 kohm to ground\nVca ca avss DC 0\nBoa oa avss V=min(max(V(vrefa,avss),0)*V(ca,avss),max(V(vdd,avss)-0.04,0))\nRoa oa vouta 1e9\nRfa vouta avss 500k\nRra vrefa avss 165k\nVcb cb avss DC 0\nBob ob avss V=min(max(V(vrefb,avss),0)*V(cb,avss),max(V(vdd,avss)-0.04,0))\nRob ob voutb 1e9\nRfb voutb avss 500k\nRrb vrefb avss 165k\nRcs cs avss 100Meg\nRsck sck avss 100Meg\nRsdi sdi avss 100Meg\nRldac ldac avss 100Meg\nRshdn shdn avss 100Meg\n.ends PIN_MCP4922",
+    "pins": [
+      "1",
+      "3",
+      "4",
+      "5",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "limits": [
+      "やりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチが行います。circuitCad の読み方のスケッチからは使えません。",
+      "測るのは、スケッチが読んだときの足の電圧です (回路とは 1 ms ごとに合わせます)。1 本ずつと、2 本の差のどちらも測れます。VREF はつないでください。",
+      "出る電圧は VREF × 数 ÷ 4096 (GA のビットを 0 にするとその 2 倍) で、VDD の 40 mV 下で頭打ちです。出力の抵抗は 1 Ω と置きました。マイコンが無いとき (ふつうの過渡解析と DC) と、電源を入れてから最初の命令までは、出力は切れています (GND へ 500 kΩ)。",
+      "LDAC が Low の間、送った値がすぐ出ます。マイコンのピンにつなげば、そのピンを Low にしたときに出ます。",
+      "扱わないもの: 落ち着くまでの時間 (4.5 µs)、直線性の誤差、出力の電流の限界 (短絡で 15 mA ほど)、BUF のビットの違い、クロックの速さの上限の点検。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "Microchip MCP4921・MCP4922 データシート (DS21897B、2007)"
+    }
+  }
+}

@@ -18,6 +18,9 @@ pub fn kind_of(model: &str) -> Option<PinPart> {
         "PIN_WS2812B" => PinPart::Ws2812b,
         "PIN_HCSR04" => PinPart::HcSr04,
         "PIN_HX711" => PinPart::Hx711,
+        "PIN_MCP3208" => PinPart::Mcp3208,
+        "PIN_MCP3204" => PinPart::Mcp3204,
+        "PIN_MCP4921" | "PIN_MCP4922" => PinPart::Mcp4922,
         _ => return None,
     })
 }
@@ -25,7 +28,7 @@ pub fn kind_of(model: &str) -> Option<PinPart> {
 /// How many of `pins` after the supply and the ground are wires to the chip.
 fn wires(kind: PinPart) -> usize {
     match kind {
-        PinPart::Mcp3008 | PinPart::Eeprom25lc256 | PinPart::Sram23lc1024 => 4,
+        PinPart::Mcp3008 | PinPart::Mcp3208 | PinPart::Mcp3204 | PinPart::Mcp4922 | PinPart::Eeprom25lc256 | PinPart::Sram23lc1024 => 4,
         PinPart::Max7219 => 3,
         PinPart::Ds18b20 | PinPart::Dht22 | PinPart::Ws2812b => 1,
         PinPart::HcSr04 | PinPart::Hx711 => 2,
@@ -36,7 +39,7 @@ fn wires(kind: PinPart) -> usize {
 /// it measures, its DOUT for the next in a chain, or a pin that has to be high.
 pub fn pins(kind: PinPart) -> &'static [&'static str] {
     match kind {
-        PinPart::Mcp3008 => &["VDD", "DGND", "CS/SHDN", "CLK", "DIN", "DOUT", "CH0", "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "VREF"],
+        PinPart::Mcp3008 | PinPart::Mcp3208 | PinPart::Mcp3204 => &["VDD", "DGND", "CS/SHDN", "CLK", "DIN", "DOUT", "CH0", "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "VREF"],
         PinPart::Max7219 => &[
             "V+", "GND", "LOAD", "CLK", "DIN", "DOUT", "SEGG", "SEGF", "SEGE", "SEGD", "SEGC", "SEGB", "SEGA", "SEGDP", "DIG0", "DIG1", "DIG2", "DIG3", "DIG4", "DIG5", "DIG6",
             "DIG7",
@@ -48,13 +51,14 @@ pub fn pins(kind: PinPart) -> &'static [&'static str] {
         PinPart::Ws2812b => &["VDD", "VSS", "DIN", "DOUT"],
         PinPart::HcSr04 => &["VCC", "GND", "TRIG", "ECHO", "DIST"],
         PinPart::Hx711 => &["DVDD", "AGND", "PD_SCK", "DOUT", "INA+", "INA-", "INB+", "INB-", "AVDD", "RATE"],
+        PinPart::Mcp4922 => &["VDD", "AVSS", "CS", "SCK", "SDI", "LDAC", "VREFA", "VREFB", "SHDN"],
     }
 }
 
 /// The lowest supply each runs on (V; the data sheets').
 fn vmin(kind: PinPart) -> f64 {
     match kind {
-        PinPart::Mcp3008 => 2.7,
+        PinPart::Mcp3008 | PinPart::Mcp3208 | PinPart::Mcp3204 | PinPart::Mcp4922 => 2.7,
         PinPart::Max7219 => 4.0,
         PinPart::Eeprom25lc256 | PinPart::Sram23lc1024 => 2.5,
         PinPart::Ds18b20 => 3.0,
@@ -147,7 +151,9 @@ impl PinSensor {
     fn sees(&self, run: &TranRun, room_c: f64, humidity: f64) -> Vec<f64> {
         let v = |k| self.volts(run, k);
         match self.kind {
-            PinPart::Mcp3008 => (6..15).map(v).collect(),
+            PinPart::Mcp3008 | PinPart::Mcp3208 | PinPart::Mcp3204 => (6..15).map(v).collect(),
+            // (the MCP4921 has no SHDN pin)
+            PinPart::Mcp4922 => vec![v(6), v(7), f64::from(u8::from(v(5) > 0.5 * v(0))), f64::from(u8::from(self.nets[8].is_none() || v(8) > 0.5 * v(0)))],
             PinPart::Ds18b20 => vec![room_c, f64::from(u8::from(v(0) > vmin(self.kind)))],
             PinPart::Dht22 => vec![room_c, humidity],
             PinPart::HcSr04 => vec![v(4)],
@@ -201,6 +207,13 @@ impl PinSensor {
             PinPart::HcSr04 => {
                 run.set_source(&name("Vecho".into()), Waveform::Dc(out[0]));
             }
+            PinPart::Mcp4922 => {
+                for (k, s) in ["a", "b"].into_iter().enumerate().filter(|(k, _)| was.is_none_or(|w| w[2 * k..2 * k + 2] != out[2 * k..2 * k + 2])) {
+                    run.set_source(&name(format!("Vc{s}")), Waveform::Dc(out[2 * k]));
+                    // shut down, only the feedback's 500 kohm to ground stays
+                    run.set_resistance(&name(format!("Ro{s}")), if out[2 * k + 1] == 1.0 { 1.0 } else { 1e9 });
+                }
+            }
             _ => {}
         }
     }
@@ -222,7 +235,7 @@ pub fn attach(parts: &mut [PinSensor], m: &Mcu, chip: &mut avr_sim::Board, circu
         }
         let w: Vec<_> = parts[i].nets[2..2 + wires(kind)].iter().map(pin).collect();
         // every wire but a data line that is not used has to be there; the first is a must for all
-        if w.iter().any(Option::is_none) && !(matches!(kind, PinPart::Mcp3008 | PinPart::Eeprom25lc256 | PinPart::Sram23lc1024) && w[..3].iter().all(Option::is_some)) {
+        if w.iter().any(Option::is_none) && !(wires(kind) == 4 && w[..3].iter().all(Option::is_some)) {
             continue;
         }
         let serial = parts[i].refdes.bytes().fold(0x5EED_u32, |h, b| h.wrapping_mul(31).wrapping_add(b as u32));

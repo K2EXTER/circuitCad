@@ -1,0 +1,258 @@
+//! The 74HC and 4000 parts of 2026-12-31's second batch: gates, flip-flops, counters, a shift register and the analog switches.
+
+use crate::tests_logic_ics::{at, load, node, place, source, supply};
+use crate::*;
+
+/// `name` on `v` volts, whichever way its supply pins are called.
+fn on(name: &str, v: f64) -> Circuit {
+    let mut c = Circuit::new();
+    let def = place(&mut c, name);
+    if def.pins.iter().any(|p| p.name == "VCC") {
+        supply(&mut c, v);
+    } else {
+        let (d, s) = (node(&mut c, "VDD"), node(&mut c, "VSS"));
+        c.add(Element::vdc("Vdd", d, 0, v));
+        c.add(Element::Resistor { name: "Rg".into(), a: s, b: 0, r: 1e-3 });
+    }
+    c
+}
+
+fn run(c: &Circuit, tstop: f64) -> TranResult {
+    transient(c, &TranSettings { tstop, tstep: tstop / 400.0, uic: false }).unwrap()
+}
+
+/// The number on `pins` (bit 0 first) at `t`, on a supply of `v`.
+fn number(r: &TranResult, pins: &[&str], t: f64, v: f64) -> usize {
+    pins.iter().enumerate().map(|(k, p)| usize::from(at(r, p, t) > v / 2.0) << k).sum()
+}
+
+#[test]
+fn the_new_gates_follow_their_tables() {
+    type Rule = fn(&[bool]) -> bool;
+    let nand: Rule = |i| !i.iter().all(|b| *b);
+    let nor: Rule = |i| !i.iter().any(|b| *b);
+    let cases: [(&str, usize, usize, f64, Rule); 8] = [
+        ("74HC10", 3, 3, 4.5, nand),
+        ("74HC20", 2, 4, 4.5, nand),
+        ("74HC27", 3, 3, 4.5, nor),
+        ("74HC132", 4, 2, 4.5, nand),
+        ("CD4001B", 4, 2, 9.0, nor),
+        ("CD4071B", 4, 2, 9.0, |i| i[0] || i[1]),
+        ("CD4081B", 4, 2, 9.0, |i| i[0] && i[1]),
+        ("CD4070B", 4, 2, 9.0, |i| i[0] != i[1]),
+    ];
+    for (name, units, k, v, rule) in cases {
+        for word in 0..1usize << k {
+            // a different word on every gate, so that no gate can answer for another
+            let mut c = on(name, v);
+            let of = |u: usize| -> Vec<bool> { (0..k).map(|b| (word + u) >> b & 1 == 1).collect() };
+            for u in 0..units {
+                for (b, high) in of(u).iter().enumerate() {
+                    let pin = format!("{}{}", u + 1, ["A", "B", "C", "D"][b]);
+                    source(&mut c, &format!("V{pin}"), &pin, &format!("{}", f64::from(u8::from(*high)) * v));
+                }
+                load(&mut c, &format!("{}Y", u + 1));
+            }
+            let op = dc_op(&c).unwrap();
+            for u in 0..units {
+                assert_eq!(op.voltage(&format!("p_{}Y", u + 1)).unwrap() > v / 2.0, rule(&of(u)), "{name} gate {} {:?}", u + 1, of(u));
+            }
+        }
+    }
+}
+
+#[test]
+fn the_new_flip_flops_and_the_buffer() {
+    // the 74HC112: J = K = 1 halves the clock at the falling edges (1.5, 3.5, ... us)
+    let mut c = on("74HC112", 5.0);
+    source(&mut c, "Vclk", "1CLK", "PULSE(0 5 1u 5n 5n 1u 2u)");
+    for (p, v) in [("1J", "5"), ("1K", "5"), ("1PRE", "5"), ("2PRE", "5"), ("2J", "0"), ("2K", "0"), ("2CLK", "0"), ("2CLR", "0")] {
+        source(&mut c, &format!("V{p}"), p, v);
+    }
+    source(&mut c, "Vclr", "1CLR", "PWL(0 0 0.4u 0 0.41u 5)");
+    for p in ["1Q", "1QB", "2Q"] {
+        load(&mut c, p);
+    }
+    let r = run(&c, 10e-6);
+    for (t, n) in [(1.8e-6, 2), (2.5e-6, 1), (3.8e-6, 1), (4.5e-6, 2), (6.5e-6, 1)] {
+        assert_eq!(number(&r, &["1Q", "1QB"], t, 5.0), n, "at {t}");
+    }
+    // the 74HC175 and the 74HC273 take the word at the rising edge and lose it with CLR
+    for (name, n) in [("74HC175", 4), ("74HC273", 8)] {
+        let mut c = on(name, 5.0);
+        source(&mut c, "Vclk", "CLK", "PULSE(0 5 1u 5n 5n 1u 20u)");
+        source(&mut c, "Vclr", "CLR", "PWL(0 5 3u 5 3.01u 0)");
+        for k in 1..=n {
+            source(&mut c, &format!("Vd{k}"), &format!("{k}D"), if k % 3 == 1 { "PWL(0 5 1.5u 5 1.51u 0)" } else { "0" });
+            load(&mut c, &format!("{k}Q"));
+        }
+        let r = run(&c, 4e-6);
+        for k in 1..=n {
+            let q = |t: f64| at(&r, &format!("{k}Q"), t) > 2.5;
+            assert_eq!((q(0.9e-6), q(1.3e-6), q(2.8e-6), q(3.5e-6)), (false, k % 3 == 1, k % 3 == 1, false), "{name} {k}");
+        }
+    }
+    // the 74HC541: A to Y with both OE low, and let go of when one is high
+    for (oe1, oe2) in [(0, 0), (5, 0), (0, 5)] {
+        let mut c = on("74HC541", 5.0);
+        source(&mut c, "V1", "OE1", &format!("{oe1}"));
+        source(&mut c, "V2", "OE2", &format!("{oe2}"));
+        let half = c.node("half");
+        c.add(Element::vdc("Vh", half, 0, 2.0));
+        for k in 1..=8 {
+            source(&mut c, &format!("Va{k}"), &format!("A{k}"), if k % 2 == 1 { "5" } else { "0" });
+            let y = node(&mut c, &format!("Y{k}"));
+            c.add(Element::Resistor { name: format!("R{k}"), a: y, b: half, r: 10e3 });
+        }
+        let op = dc_op(&c).unwrap();
+        for k in 1..=8 {
+            let want = if oe1 + oe2 > 0 { 2.0 } else if k % 2 == 1 { 5.0 } else { 0.0 };
+            assert!((op.voltage(&format!("p_Y{k}")).unwrap() - want).abs() < 0.05, "Y{k} with {oe1} {oe2}");
+        }
+    }
+}
+
+#[test]
+fn the_74hc193_goes_up_and_down() {
+    let q = ["QA", "QB", "QC", "QD"];
+    let mut c = on("74HC193", 5.0);
+    // clear, load 13, five up (13, 14, 15, 0, 1, 2), then four down (1, 0, 15, 14)
+    source(&mut c, "Vclr", "CLR", "PWL(0 5 0.5u 5 0.51u 0)");
+    source(&mut c, "Vload", "LOAD", "PWL(0 5 1u 5 1.01u 0 1.5u 0 1.51u 5)");
+    for (p, v) in [("A", "5"), ("B", "0"), ("C", "5"), ("D", "5")] {
+        source(&mut c, &format!("V{p}"), p, v);
+    }
+    let pulses = |t0: f64, n: usize| -> String {
+        let mut s = "PWL(0 5".to_string();
+        for k in 0..n {
+            let t = t0 + k as f64;
+            s += &format!(" {t}u 5 {}u 0 {}u 0 {}u 5", t + 0.01, t + 0.5, t + 0.51);
+        }
+        s + ")"
+    };
+    source(&mut c, "Vup", "UP", &pulses(2.0, 5));
+    source(&mut c, "Vdn", "DOWN", &pulses(8.0, 4));
+    for p in q.iter().chain(&["CO", "BO"]) {
+        load(&mut c, p);
+    }
+    let r = transient(&c, &TranSettings { tstop: 13e-6, tstep: 20e-9, uic: false }).unwrap();
+    let n = |t: f64| number(&r, &q, t * 1e-6, 5.0);
+    assert_eq!(n(0.8), 0);
+    assert_eq!(n(1.8), 13);
+    assert_eq!([n(2.4), n(2.9), n(3.9), n(4.9), n(5.9), n(6.9)], [13, 14, 15, 0, 1, 2]);
+    assert_eq!([n(8.9), n(9.9), n(10.9), n(11.9)], [1, 0, 15, 14]);
+    // the carry follows UP low at 15, the borrow DOWN low at 0
+    let low = |p: &str, t: f64| at(&r, p, t * 1e-6) < 2.5;
+    assert_eq!([low("CO", 3.3), low("CO", 4.3), low("CO", 4.8)], [false, true, false]);
+    assert_eq!([low("BO", 9.3), low("BO", 10.3), low("BO", 10.8)], [false, true, false]);
+}
+
+#[test]
+fn the_new_4000_counters_and_the_shift_register() {
+    for v in [5.0, 12.0] {
+        // the 4020: Q1 halves, Q4 is the 16th part, at the falling edges
+        let mut c = on("CD4020B", v);
+        source(&mut c, "Vclk", "CLK", &format!("PULSE(0 {v} 1u 10n 10n 0.5u 1u)"));
+        source(&mut c, "Vr", "RESET", "0");
+        for p in ["Q1", "Q4", "Q14"] {
+            load(&mut c, p);
+        }
+        let r = run(&c, 20e-6);
+        for (t, n) in [(1.4e-6, 0), (1.9e-6, 1), (2.9e-6, 0), (9.4e-6, 2), (16.4e-6, 3), (17.45e-6, 0)] {
+            assert_eq!(number(&r, &["Q1", "Q4"], t, v), n, "at {t} on {v} V");
+        }
+        // the 4518 counts ten and the 4520 sixteen: A by CLK, B by the falling edge of EN from A's Q4
+        for (name, m) in [("CD4518B", 10), ("CD4520B", 16)] {
+            let mut c = on(name, v);
+            source(&mut c, "Vclk", "CLKA", &format!("PULSE(0 {v} 1u 10n 10n 0.5u 1u)"));
+            source(&mut c, "Ven", "ENA", &format!("{v}"));
+            for p in ["RESETA", "RESETB", "CLKB"] {
+                source(&mut c, &format!("V{p}"), p, "0");
+            }
+            let (a, b) = (node(&mut c, "Q4A"), node(&mut c, "ENB"));
+            c.add(Element::Resistor { name: "Rc".into(), a, b, r: 1.0 });
+            let (qa, qb) = (["Q1A", "Q2A", "Q3A", "Q4A"], ["Q1B", "Q2B", "Q3B", "Q4B"]);
+            qa.iter().chain(&qb).for_each(|p| load(&mut c, p));
+            let r = run(&c, 36e-6);
+            for k in 0..35usize {
+                let t = (k as f64 + 0.9) * 1e-6;
+                assert_eq!((number(&r, &qa, t, v), number(&r, &qb, t, v)), (k % m, k / m), "{name} after {k} on {v} V");
+            }
+        }
+        // the 4026 draws the ten digits, its carry falls at 5 and rises at 10
+        let mut c = on("CD4026B", v);
+        source(&mut c, "Vclk", "CLOCK", &format!("PULSE(0 {v} 1u 10n 10n 0.5u 1u)"));
+        source(&mut c, "Vdei", "DEI", &format!("PWL(0 {v} 12u {v} 12.01u 0)"));
+        for p in ["INH", "RESET"] {
+            source(&mut c, &format!("V{p}"), p, "0");
+        }
+        let segs = ["a", "b", "c", "d", "e", "f", "g"];
+        segs.iter().chain(&["CO", "DEO", "UCS"]).for_each(|p| load(&mut c, p));
+        let r = run(&c, 14e-6);
+        let shapes = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f];
+        for k in 0..12usize {
+            let t = (k as f64 + 0.95) * 1e-6;
+            assert_eq!(number(&r, &segs, t, v), shapes[k % 10], "digit {k} on {v} V");
+            assert_eq!(at(&r, "CO", t) > v / 2.0, k % 10 < 5, "carry at {k}");
+        }
+        assert_eq!(number(&r, &segs, 12.9e-6, v), 0, "dark without DEI");
+        assert!(at(&r, "UCS", 13.9e-6) > v / 2.0, "the c segment that DEI does not switch");
+        // the 4094: eight bits in, first bit at Q8; the strobe lets them out
+        let word = [true, false, true, true, false, false, true, false];
+        let mut c = on("CD4094B", v);
+        source(&mut c, "Vclk", "CLOCK", &format!("PULSE(0 {v} 1.5u 10n 10n 1u 2u)"));
+        let mut d = "PWL(0 0".to_string();
+        for (k, b) in word.iter().enumerate() {
+            let (t, x) = (0.5 + 2.0 * k as f64, f64::from(u8::from(*b)) * v);
+            d += &format!(" {}u {x} {}u {x}", t + 0.02, t + 2.0);
+        }
+        source(&mut c, "Vd", "DATA", &(d + ")"));
+        source(&mut c, "Vs", "STROBE", &format!("PWL(0 {v} 0.2u {v} 0.21u 0 16.2u 0 16.21u {v} 17u {v} 17.01u 0)"));
+        source(&mut c, "Voe", "OE", &format!("{v}"));
+        let q = ["Q8", "Q7", "Q6", "Q5", "Q4", "Q3", "Q2", "Q1"];
+        q.iter().chain(&["QS", "QS'"]).for_each(|p| load(&mut c, p));
+        let r = transient(&c, &TranSettings { tstop: 19e-6, tstep: 40e-9, uic: false }).unwrap();
+        let want: usize = word.iter().enumerate().map(|(k, b)| usize::from(*b) << k).sum();
+        assert_eq!(number(&r, &q, 16.1e-6, v), 0, "nothing before the strobe");
+        assert_eq!(number(&r, &q, 16.9e-6, v), want);
+        assert_eq!(number(&r, &q, 18.9e-6, v), want, "held after the strobe, whatever the clock does");
+        // the eighth stage has the first bit after the eighth edge (15.5 us), QS' only from the falling edge (16.5 us)
+        assert_eq!([at(&r, "QS", 16.3e-6) > v / 2.0, at(&r, "QS'", 16.3e-6) > v / 2.0, at(&r, "QS'", 16.9e-6) > v / 2.0], [true, false, true]);
+    }
+}
+
+/// The on resistances of the tables at 4.5, 6 and 9 V, and nothing through the channels not selected.
+#[test]
+fn the_74hc_analog_switches_have_the_tables_resistance() {
+    let through = |c: &mut Circuit, a: &str, b: &str| -> f64 {
+        source(c, "Vs", a, "1");
+        let n = node(c, b);
+        c.add(Element::Resistor { name: "Rl".into(), a: n, b: 0, r: 1e3 });
+        let v = dc_op(c).unwrap().voltage(&format!("p_{b}")).unwrap();
+        1e3 * (1.0 / v - 1.0)
+    };
+    for (v, vee, want) in [(4.5, 0.0, 70.0), (6.0, 0.0, 60.0), (4.5, -4.5, 40.0)] {
+        for sel in [0usize, 5, 6] {
+            for ch in [sel, (sel + 1) % 8] {
+                let mut c = on("74HC4051", v);
+                source(&mut c, "Vee", "VEE", &format!("{vee}"));
+                source(&mut c, "Ve", "E", "0");
+                for k in 0..3 {
+                    source(&mut c, &format!("Vs{k}"), &format!("S{k}"), &format!("{}", (sel >> k & 1) as f64 * v));
+                }
+                let r = through(&mut c, &format!("CH{ch}"), "COM");
+                assert!(if ch == sel { (r / want - 1.0).abs() < 0.02 } else { r > 1e8 }, "{v} {vee} CH{ch} with {sel}: {r}");
+            }
+        }
+    }
+    for (v, want) in [(4.5, 25.0), (6.0, 20.0), (9.0, 15.0)] {
+        for u in 1..=4 {
+            for e in [0.0, v] {
+                let mut c = on("74HC4066D", v);
+                source(&mut c, "Ve", &format!("{u}E"), &format!("{e}"));
+                let r = through(&mut c, &format!("{u}Z"), &format!("{u}Y"));
+                assert!(if e > 0.0 { (r / want - 1.0).abs() < 0.02 } else { r > 1e8 }, "{v} switch {u}: {r}");
+            }
+        }
+    }
+}

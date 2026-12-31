@@ -1,0 +1,191 @@
+{
+  "name": "74HC273D",
+  "category": "ロジックIC",
+  "description": "8 ビットの D フリップフロップ (SOIC-20W)。CLK の立ち上がりで 8 本の D をまとめて覚え、次の立ち上がりまで出し続ける。CLR を Low にすると全部 0 に戻る。マイコンのバスから 8 本の出力を作るのに。3 ステート出力が要るときは 74HC574 を。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74hc273.pdf",
+  "prefix": "U",
+  "footprint_name": "SOIC-20W_P1.27",
+  "height": 2.65,
+  "glyph": "ff_d",
+  "pins": [
+    {
+      "number": "1",
+      "name": "CLR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "1Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "1D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "4",
+      "name": "2D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "2Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "3Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "3D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "4D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "9",
+      "name": "4Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "11",
+      "name": "CLK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "5Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "13",
+      "name": "5D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "14",
+      "name": "6D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "6Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "16",
+      "name": "7Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "17",
+      "name": "7D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "18",
+      "name": "8D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "19",
+      "name": "8Q",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "20",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 20,
+    "pitch": 1.27,
+    "row_spacing": 9.3,
+    "pad_len": 2.0,
+    "pad_width": 0.6
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC273",
+    "text": "* 74HC273: eight D flip-flop cells with one clock and one clear (active low). Clock and clear to Q 15 ns, the clock at least 16 ns high and low, D 20 ns before the edge (SCLS136F, 4.5 V, 25 C)\n.subckt 74HC273 pclr p1q p1d p2d p2q p3q p3d p4d p4q gnd pclk p5q p5d p6d p6q p7q p7d p8d p8q vcc\nY1 dff p1q 0 gnd vcc 60 0.5 0 0 1 td=15n tw=16n tsu=20n p1d pclk 0 pclr\nY2 dff p2q 0 gnd vcc 60 0.5 0 0 1 td=15n tw=16n tsu=20n p2d pclk 0 pclr\nY3 dff p3q 0 gnd vcc 60 0.5 0 0 1 td=15n tw=16n tsu=20n p3d pclk 0 pclr\nY4 dff p4q 0 gnd vcc 60 0.5 0 0 1 td=15n tw=16n tsu=20n p4d pclk 0 pclr\nY5 dff p5q 0 gnd vcc 60 0.5 0 0 1 td=15n tw=16n tsu=20n p5d pclk 0 pclr\nY6 dff p6q 0 gnd vcc 60 0.5 0 0 1 td=15n tw=16n tsu=20n p6d pclk 0 pclr\nY7 dff p7q 0 gnd vcc 60 0.5 0 0 1 td=15n tw=16n tsu=20n p7d pclk 0 pclr\nY8 dff p8q 0 gnd vcc 60 0.5 0 0 1 td=15n tw=16n tsu=20n p8d pclk 0 pclr\n.ends 74HC273",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 4.5 V の代表値 15 ns です。CLK の幅 16 ns と、D のセットアップ時間 20 ns より短いと警告します。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74HC273 データシート (SCLS136F、2022-04)"
+    }
+  }
+}

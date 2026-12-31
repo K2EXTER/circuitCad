@@ -1,0 +1,190 @@
+{
+  "name": "74HC132",
+  "category": "ロジックIC",
+  "description": "2 入力 NAND が 4 個、入力がシュミットトリガ (DIP-14)。ゆっくり変わる電圧やノイズのある信号でも、きれいに切り替わる。抵抗とコンデンサを 1 つずつ足すだけで発振器になり、もう 1 本の入力で止められる。ピンの並びは 74HC00 と同じ。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74hc132.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-14_W7.62",
+  "glyph": "gate_schmitt",
+  "swap": {
+    "gates": [
+      [
+        "1",
+        "2",
+        "3"
+      ],
+      [
+        "4",
+        "5",
+        "6"
+      ],
+      [
+        "9",
+        "10",
+        "8"
+      ],
+      [
+        "12",
+        "13",
+        "11"
+      ]
+    ],
+    "inputs": [
+      0,
+      1
+    ]
+  },
+  "pins": [
+    {
+      "number": "1",
+      "name": "1A",
+      "side": "left",
+      "kind": "input",
+      "unit": 0
+    },
+    {
+      "number": "2",
+      "name": "1B",
+      "side": "left",
+      "kind": "input",
+      "unit": 0
+    },
+    {
+      "number": "3",
+      "name": "1Y",
+      "side": "right",
+      "kind": "output",
+      "unit": 0
+    },
+    {
+      "number": "4",
+      "name": "2A",
+      "side": "left",
+      "kind": "input",
+      "unit": 1
+    },
+    {
+      "number": "5",
+      "name": "2B",
+      "side": "left",
+      "kind": "input",
+      "unit": 1
+    },
+    {
+      "number": "6",
+      "name": "2Y",
+      "side": "right",
+      "kind": "output",
+      "unit": 1
+    },
+    {
+      "number": "7",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "8",
+      "name": "3Y",
+      "side": "right",
+      "kind": "output",
+      "unit": 2
+    },
+    {
+      "number": "9",
+      "name": "3A",
+      "side": "left",
+      "kind": "input",
+      "unit": 2
+    },
+    {
+      "number": "10",
+      "name": "3B",
+      "side": "left",
+      "kind": "input",
+      "unit": 2
+    },
+    {
+      "number": "11",
+      "name": "4Y",
+      "side": "right",
+      "kind": "output",
+      "unit": 3
+    },
+    {
+      "number": "12",
+      "name": "4A",
+      "side": "left",
+      "kind": "input",
+      "unit": 3
+    },
+    {
+      "number": "13",
+      "name": "4B",
+      "side": "left",
+      "kind": "input",
+      "unit": 3
+    },
+    {
+      "number": "14",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 14,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC132",
+    "text": "* 74HC132: a Schmitt trigger at each input, then NAND, 18 ns. VT+ 2.5 V and VT- 1.6 V at 4.5 V (SCLS034H, 25 C typical): 0.556 and 0.356 of the supply\n.subckt 74HC132 p1a p1b p1y p2a p2b p2y gnd p3y p3a p3b p4y p4a p4b vcc\nYsp1a schmitt sp1a 0 gnd vcc 60 0.456 0.1 0 0 p1a\nYsp1b schmitt sp1b 0 gnd vcc 60 0.456 0.1 0 0 p1b\nY1 nand p1y 0 gnd vcc 60 0.5 0 0 0 td=18n sp1a sp1b\nYsp2a schmitt sp2a 0 gnd vcc 60 0.456 0.1 0 0 p2a\nYsp2b schmitt sp2b 0 gnd vcc 60 0.456 0.1 0 0 p2b\nY2 nand p2y 0 gnd vcc 60 0.5 0 0 0 td=18n sp2a sp2b\nYsp3a schmitt sp3a 0 gnd vcc 60 0.456 0.1 0 0 p3a\nYsp3b schmitt sp3b 0 gnd vcc 60 0.456 0.1 0 0 p3b\nY3 nand p3y 0 gnd vcc 60 0.5 0 0 0 td=18n sp3a sp3b\nYsp4a schmitt sp4a 0 gnd vcc 60 0.456 0.1 0 0 p4a\nYsp4b schmitt sp4b 0 gnd vcc 60 0.456 0.1 0 0 p4b\nY4 nand p4y 0 gnd vcc 60 0.5 0 0 0 td=18n sp4a sp4b\n.ends 74HC132",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "入力が切り替わる電圧は、上がるとき電源の 56 %、下がるとき 36 % です (4.5 V の代表値 2.5 V と 1.6 V)。実物は個体で大きく違う (4.5 V で 1.55〜3.15 V と 0.9〜2.45 V) ので、これで作った発振器の周期もその分ばらつきます。",
+      "遅れは 4.5 V・50 pF の代表値 18 ns で一定です。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74HC132 データシート (SCLS034H、2021-01)"
+    }
+  }
+}

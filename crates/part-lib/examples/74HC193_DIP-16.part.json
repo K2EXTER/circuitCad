@@ -1,0 +1,164 @@
+{
+  "name": "74HC193",
+  "category": "ロジックIC",
+  "description": "上げ下げできる 4 ビットのカウンタ (0〜15、DIP-16)。UP の立ち上がりで 1 増え、DOWN の立ち上がりで 1 減る (使わない側は High のままにする)。LOAD を Low にすると A〜D の値がすぐ入り、CLR を High にするとすぐ 0 に戻る。CO と BO を次の段の UP と DOWN へつなぐと、桁を増やせる。2〜6 V で動作。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "glyph": "counter",
+  "pins": [
+    {
+      "number": "1",
+      "name": "B",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "QB",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "QA",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "4",
+      "name": "DOWN",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "5",
+      "name": "UP",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "QC",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "QD",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "D",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "C",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "LOAD",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "CO",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "13",
+      "name": "BO",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "14",
+      "name": "CLR",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "15",
+      "name": "A",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "16",
+      "name": "VCC",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 7.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "2〜6 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±4 mA (4.5 V)・±5.2 mA (6 V)"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "74HC193",
+    "text": "* 74HC193: four toggle cells stepped at the end of a low pulse on UP or DOWN; load and clear act at once. UP or DOWN to Q 40 ns, to CO and BO 24 ns, the clocks at least 24 ns high and low (SCLS122D, 4.5 V, 25 C)\n.subckt 74HC193 pb pqb pqa pdown pup pqc pqd gnd pd pc pload pco pbo pclr pa vcc\nYnu inv nu 0 gnd vcc 60 0.5 0 0 0 pup\nYnd inv nd 0 gnd vcc 60 0.5 0 0 0 pdown\nYnl inv nl 0 gnd vcc 60 0.5 0 0 0 pload\nYua and ua 0 gnd vcc 60 0.5 0 0 0 nu\nYwa and wa 0 gnd vcc 60 0.5 0 0 0 nd\nYca nor ca 0 gnd vcc 60 0.5 0 0 0 ua wa\nYia inv ia 0 gnd vcc 60 0.5 0 0 0 pa\nYsa and sa 0 gnd vcc 60 0.5 0 0 0 nl pa nclr\nYza and za 0 gnd vcc 60 0.5 0 0 0 nl ia\nYra or ra 0 gnd vcc 60 0.5 0 0 0 pclr za\nYFa tff pqa npqa gnd vcc 60 0.5 0 0 0 td=40n tw=24n vcc ca sa ra\nYub and ub 0 gnd vcc 60 0.5 0 0 0 nu pqa\nYwb and wb 0 gnd vcc 60 0.5 0 0 0 nd npqa\nYcb nor cb 0 gnd vcc 60 0.5 0 0 0 ub wb\nYib inv ib 0 gnd vcc 60 0.5 0 0 0 pb\nYsb and sb 0 gnd vcc 60 0.5 0 0 0 nl pb nclr\nYzb and zb 0 gnd vcc 60 0.5 0 0 0 nl ib\nYrb or rb 0 gnd vcc 60 0.5 0 0 0 pclr zb\nYFb tff pqb npqb gnd vcc 60 0.5 0 0 0 td=40n vcc cb sb rb\nYuc and uc 0 gnd vcc 60 0.5 0 0 0 nu pqa pqb\nYwc and wc 0 gnd vcc 60 0.5 0 0 0 nd npqa npqb\nYcc nor cc 0 gnd vcc 60 0.5 0 0 0 uc wc\nYic inv ic 0 gnd vcc 60 0.5 0 0 0 pc\nYsc and sc 0 gnd vcc 60 0.5 0 0 0 nl pc nclr\nYzc and zc 0 gnd vcc 60 0.5 0 0 0 nl ic\nYrc or rc 0 gnd vcc 60 0.5 0 0 0 pclr zc\nYFc tff pqc npqc gnd vcc 60 0.5 0 0 0 td=40n vcc cc sc rc\nYud and ud 0 gnd vcc 60 0.5 0 0 0 nu pqa pqb pqc\nYwd and wd 0 gnd vcc 60 0.5 0 0 0 nd npqa npqb npqc\nYcd nor cd 0 gnd vcc 60 0.5 0 0 0 ud wd\nYid inv id 0 gnd vcc 60 0.5 0 0 0 pd\nYsd and sd 0 gnd vcc 60 0.5 0 0 0 nl pd nclr\nYzd and zd 0 gnd vcc 60 0.5 0 0 0 nl id\nYrd or rd 0 gnd vcc 60 0.5 0 0 0 pclr zd\nYFd tff pqd npqd gnd vcc 60 0.5 0 0 0 td=40n vcc cd sd rd\nYnclr inv nclr 0 gnd vcc 60 0.5 0 0 0 pclr\nYco nand pco 0 gnd vcc 60 0.5 0 0 0 td=24n nu pqa pqb pqc pqd\nYbo nand pbo 0 gnd vcc 60 0.5 0 0 0 td=24n nd npqa npqb npqc npqd\n.ends 74HC193",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分、出力は電源の 2 つのピンの間を振れ、約 60 Ω を通してつながります。",
+      "遅れは 4.5 V の代表値で、UP・DOWN → Q 40 ns、CO・BO 24 ns です (LOAD → Q も 40 ns、CLR → Q は表の 36 ns を 40 ns としました)。UP・DOWN の幅が 24 ns (4.5 V の最小) より短いと警告します。",
+      "UP と DOWN を同時に Low にする使い方は、データシートが決めていないので、確かめに使わないでください。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI SN74HC193 データシート (SCLS122D、2003-10)"
+    }
+  }
+}

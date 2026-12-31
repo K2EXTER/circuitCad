@@ -1,0 +1,171 @@
+{
+  "name": "CD4020B",
+  "category": "ロジックIC",
+  "description": "14 段のバイナリカウンタ (DIP-16、4000 シリーズ)。CLK の立ち下がりごとに 1 進み、周波数を 2 (Q1)〜16384 (Q14) で割った信号を出す。長い時間のタイマや、水晶の周波数を下げるのに。RESET は High で 0 に戻る (使わないときは GND へ)。Q2 と Q3 の出力は無い。発振回路も入ったものは CD4060B。4000 シリーズは 3〜18 V で動くので、9 V の電池や 12 V のままで使える。そのかわり 74HC より遅く、出力が弱い (5 V で 1 mA ほど)。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd4020b.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "glyph": "counter",
+  "pins": [
+    {
+      "number": "1",
+      "name": "Q12",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "2",
+      "name": "Q13",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "3",
+      "name": "Q14",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "4",
+      "name": "Q6",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "Q5",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "Q7",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "Q4",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "8",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "Q1",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "10",
+      "name": "CLK",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "RESET",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "12",
+      "name": "Q9",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "13",
+      "name": "Q8",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "14",
+      "name": "Q10",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "15",
+      "name": "Q11",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "16",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 20.0,
+    "t_max": 125.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "3〜18 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±1 mA (代表)",
+        "condition": "5 V、出力が 0.4 V 下がる・上がるところ"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±2.6 mA (代表)",
+        "condition": "10 V、0.5 V"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "CD4020B",
+    "text": "* CD4020B: 14 ripple stages on the falling edge, a Schmitt trigger at the input. Clock to Q1 180 ns, one stage to the next 100 ns; the clock at least 140 ns high and low (SCHS030D, 5 V, 25 C)\n.subckt CD4020B pq12 pq13 pq14 pq6 pq5 pq7 pq4 gnd pq1 pclk preset pq9 pq8 pq10 pq11 vcc\nYsc schmitt sc 0 gnd vcc 400 0.5 0.1 0 0 pclk\nYnc inv nck 0 gnd vcc 400 0.5 0 0 0 sc\nYT1 tff pq1 n1 gnd vcc 400 0.5 0 0 0 td=180n tw=140n vcc nck 0 preset\nYT2 tff q2 n2 gnd vcc 400 0.5 0 0 0 td=100n vcc n1 0 preset\nYT3 tff q3 n3 gnd vcc 400 0.5 0 0 0 td=100n vcc n2 0 preset\nYT4 tff pq4 n4 gnd vcc 400 0.5 0 0 0 td=100n vcc n3 0 preset\nYT5 tff pq5 n5 gnd vcc 400 0.5 0 0 0 td=100n vcc n4 0 preset\nYT6 tff pq6 n6 gnd vcc 400 0.5 0 0 0 td=100n vcc n5 0 preset\nYT7 tff pq7 n7 gnd vcc 400 0.5 0 0 0 td=100n vcc n6 0 preset\nYT8 tff pq8 n8 gnd vcc 400 0.5 0 0 0 td=100n vcc n7 0 preset\nYT9 tff pq9 n9 gnd vcc 400 0.5 0 0 0 td=100n vcc n8 0 preset\nYT10 tff pq10 n10 gnd vcc 400 0.5 0 0 0 td=100n vcc n9 0 preset\nYT11 tff pq11 n11 gnd vcc 400 0.5 0 0 0 td=100n vcc n10 0 preset\nYT12 tff pq12 n12 gnd vcc 400 0.5 0 0 0 td=100n vcc n11 0 preset\nYT13 tff pq13 n13 gnd vcc 400 0.5 0 0 0 td=100n vcc n12 0 preset\nYT14 tff pq14 n14 gnd vcc 400 0.5 0 0 0 td=100n vcc n13 0 preset\n.ends CD4020B",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分 (表は 30〜70 %)、出力は電源の 2 つのピンの間を振れます。",
+      "出力は 400 Ω を通してつながります (表の 5 V の代表値 1 mA で 0.4 V)。電源が高いほど強くなり、10 V では約 190 Ω ですが、ここでは一定です。5 V では LED を直接光らせるには弱すぎます。",
+      "遅れは 5 V の代表値 (CLK → Q1 180 ns、1 段ごとに 100 ns) で一定です (10 V で 80 ns・40 ns)。CLK の幅が 140 ns (5 V の最小) より短いと警告します。段の遅れが足されるので、Q14 は CLK から 1.5 µs ほど遅れます。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD4020B データシート (SCHS030D、2003-12)"
+    }
+  }
+}

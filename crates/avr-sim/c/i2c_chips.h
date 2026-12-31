@@ -6,7 +6,7 @@
 #include "sim_avr.h"
 #include "avr_twi.h"
 
-enum { CHIP_MCP4725 = 0, CHIP_ADS1115, CHIP_MCP23017, CHIP_DS1307, CHIP_DS3231, CHIP_INA219, CHIP_INA226, CHIP_LM75, CHIP_BH1750, CHIP_BME280, CHIP_PCA9685 };
+enum { CHIP_MCP4725 = 0, CHIP_ADS1115, CHIP_MCP23017, CHIP_DS1307, CHIP_DS3231, CHIP_INA219, CHIP_INA226, CHIP_LM75, CHIP_BH1750, CHIP_BME280, CHIP_PCA9685, CHIP_TMP102, CHIP_MCP3421 };
 
 #define CHIP_IN 17
 #define CHIP_OUT 18
@@ -58,7 +58,7 @@ void chips_set(chips_t * b, chip_t * c, int powered, int present, const double *
 void chips_out(chips_t * b, chip_t * c, double * out);
 
 // i2c_sensors.c. `in`: INA219 and INA226 the volts from IN+ to IN- and of the bus; LM75 the temperature; BH1750 the light in lux; BME280 the
-// temperature, the humidity in percent and the pressure in pascals; PCA9685 none. `out`: INA226 and LM75 the alert (O.S.) pin pulled low;
+// temperature, the humidity in percent and the pressure in pascals; PCA9685 none; TMP102 the temperature; MCP3421 the volts from VIN+ to VIN-. `out`: INA226, LM75 and TMP102 the alert (O.S.) pin pulled low;
 // PCA9685 the share of the time each of the sixteen is high, their frequency, and whether they drive high as well (else open drain)
 void sensors_reset(chips_t * b, chip_t * c);
 void sensors_run(chips_t * b, chip_t * c);

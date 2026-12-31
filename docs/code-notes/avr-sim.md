@@ -63,11 +63,14 @@
   - PCA9685 の出力は `pulses` の電圧源と 30 Ω。`Live::pulses_on` が出力のネットを見るので、サーボも回る。ON の値 (始まりのずれ) は幅だけに効く。オープンドレインの PWM の High は VDD まで上がる (実物と違う)。
   - Arduino のボード (Nano・UNO・Mega) のモデルに 3V3 のピン (3.3 V・1 Ω、5V から流れる) を足した。3.3 V のセンサーをつなぐため。
   - 試験: `tests/sensors.rs` (`firmware/sensors.ino`)、回路と一緒は `live.rs` の `the_weather_sample_tells_the_room`・`the_ina219_sample_measures_its_load`・`the_pca9685_turns_its_servos` (サンプルのスケッチ `weather.ino`・`power_meter.ino`・`servo_board.ino`)。
+  - TMP102・MCP3421 (2026-12-31): 同じ `i2c_sensors.c`。TMP102 は THIGH・TLOW・2 つの動き方・1 回だけの測定・13 ビット、MCP3421 は 12〜18 ビット・倍率・RDY。TMP102 も 5 V で壊れる側 (`vmax` 4 V)。MCP3421 の番地は 0x68 だけ (DS1307・DS3231 と同じ)。
 - **足につなぐ部品** (`c/pin_parts.c`、`PinPart`): MCP3008・MAX7219・25LC256・23LC1024・DS18B20・DHT22・WS2812B・HC-SR04・HX711。回路とは 1 ms ごとにしか合わせないので、マイクロ秒の波形はここだけで、AVR のサイクルで動かす。
   - `line_t` が足 1 本: マイコンの DDR・PORT (`IOPORT_IRQ_DIRECTION_ALL`・`REG_PORT`)、部品の引き (−1・0・1)、回路の電圧 (`idle`) からレベルを決める。simavr は PORT・DDR を知らせたあとに自分で PIN を書き直すので、部品の値は 1 サイクル後のタイマー (`settle`) で入れる。1 本の線の部品は、マイコンが Low に引いた・放したことだけを聞く (部品どうしの Low を聞くと、返事をリセットと読み違える)。
   - SPI は 2 通り: `shiftOut` などで足が動けば 1 ビットずつ、SPI の回路なら simavr がバイトで知らせるので `pinparts_spi` が 8 ビットに分けて同じ関数を呼ぶ。部品は CLK の立ち上がりで読み、立ち下がりで出すので、モード 0 と 3 の両方で動く。
   - 部品の足は PWM として回路に渡さない (`Board::advance`)。クロックの速いパルスで回路の計算が止まらないように。
   - 回路とのつなぎは `app/breadboard/pin_parts.rs`: 通信の線は、2.2 kΩ までの抵抗 1 本を通して足を探す。WS2812B は DOUT → DIN をたどって 1 つの鎖、MAX7219 は DOUT で数珠つなぎ。**MAX7219 の走査は回路で解かない**: 1 秒に 800 回の切り替えを解くと実時間の 1000 倍、1 ms に 1 桁でも 40 倍かかった。SEG と DIG の間の LED (`Element::Diode`) を探し、平均の電流を `Live::currents` に直接入れ、合計だけを電源から引く。
+  - MCP3204・3208 は MCP3008 と同じ読み方で 12 ビット (3204 は D2 を見ない)。MCP4921・4922 は 16 ビットを CS の立ち上がりで受け、LDAC が Low の間に出力へ移す。LDAC がマイコンにつながっていなければ、回路の電圧で決める (GND へつなぐのがふつう)。出力は `Vca`・`Vcb` (VREF の何倍か) と `Roa`・`Rob` (切ると 1 GΩ) で回路へ。
+  - 試験: `tests/more_parts.rs` (`firmware/more_parts.ino`、TMP102 と MCP3421 も一緒)。市販のライブラリではまだ確かめていない。
   - 仮の値: WS2812B の 1 色 12 mA、HC-SR04 が何も聞こえないときの 38 ms (どちらもデータシートに無い)。DS18B20 の番号は部品番号から作る。
   - 試験: `tests/parts.rs` (`firmware/parts.ino`、9 種を 1 つのスケッチで)、回路と一緒は `live.rs` の `the_thermometer_shows_the_room` など 4 つ (サンプルのスケッチ)。
 - **市販のライブラリでの確認** (2026-12-31、`tests/user_libs.rs`、ふだんは `ignored`): OneWire 2.3.8・DallasTemperature 4.1.0・DHT sensor library 1.4.7・Adafruit NeoPixel 1.16.0・LedControl 1.0.6・HX711 0.7.5・NewPing 1.9.7・Adafruit MCP3008 1.3.3・Adafruit BME280 2.3.0・BH1750 1.3.0・Adafruit PWM Servo Driver 3.0.3・RTClib 2.1.4 (DS3231) で、値が全部合った。部品の側の直しは要らなかった。NewPing は 1 cm を 57 µs と数えるので、データシートの 58 µs より 2 % 大きく読む。ライブラリの中身を含む ELF はリポジトリに入れない (作り方は試験の頭)。23LC1024・25LC256・INA219 と DS1307 は、ライブラリでは試していない。

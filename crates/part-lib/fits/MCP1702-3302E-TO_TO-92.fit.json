@@ -1,0 +1,41 @@
+{
+  "kind": "regulator",
+  "part": "MCP1702-3302E-TO_TO-92",
+  "name": "MCP1702-3302E/TO",
+  "read": "2026-12-31",
+  "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/22008E.pdf",
+  "description": "MCP1702-3302 とても消費の少ないレギュレータ 3.3V 250mA (TO-92、ピン1=GND 2=VIN 3=VOUT)。自分で使う電流が 2 µA だけなので、電池で何か月も動かす回路に。入力は 13.2 V まで (9 V の電池で使える)。出力に 1 µF のコンデンサを付ける。ピンの並びは 78L05 と違う。データシート (Microchip) の表から作った等価モデル",
+  "source": "Microchip MCP1702 データシート (DS22008E、2010)",
+  "cite": "Microchip DS22008E の DC CHARACTERISTICS (3.3 V)",
+  "vout": 3.3,
+  "vrange": [
+    3.234,
+    3.366
+  ],
+  "vin0": 4.3,
+  "line": 0.0033,
+  "rout": 0.13253,
+  "vdo0": 0.0,
+  "rdo": 2.1,
+  "iq": 2e-06,
+  "ilim": [
+    {
+      "diff": 1.0,
+      "amps": 0.4
+    },
+    {
+      "diff": 8.0,
+      "amps": 0.4
+    }
+  ],
+  "rr": 44.0,
+  "rr_f": 100.0,
+  "noise": {
+    "density": 8e-06
+  },
+  "remarks": [
+    "line 0.1 %/V, load 1 % from 1 to 250 mA: the table's typ, whose sign it leaves open",
+    "the current limit: the table's short-circuit current 400 mA",
+    "the ripple rejection 44 dB at 100 Hz is the table's, measured on the 1.2 V part"
+  ]
+}

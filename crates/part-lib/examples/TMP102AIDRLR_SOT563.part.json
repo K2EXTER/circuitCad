@@ -1,0 +1,184 @@
+{
+  "name": "TMP102AIDRLR",
+  "category": "センサ",
+  "description": "I²C でつなぐ温度センサー (SOT563)。-40〜125 ℃、0.0625 ℃ 刻み、±0.5 ℃ (代表)。小さいモジュールでよく売られている。電源は 1.4〜3.6 V で、5 V をつなぐと壊れる: 5 V の Arduino では、電源と I²C の引き上げを 3.3 V にする。決めた温度を超えると ALERT が Low になる。アドレスは ADD0 が GND で 0x48、V+ で 0x49、SDA で 0x4A、SCL で 0x4B。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/tmp102.pdf",
+  "prefix": "U",
+  "footprint_name": "SOT-563_1.6x1.6mm_P0.5mm",
+  "height": 0.6,
+  "pins": [
+    {
+      "number": "1",
+      "name": "SCL",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "6",
+      "name": "SDA",
+      "side": "left",
+      "kind": "bidir"
+    },
+    {
+      "number": "4",
+      "name": "ADD0",
+      "side": "left",
+      "kind": "input",
+      "gap": 1
+    },
+    {
+      "number": "3",
+      "name": "ALERT",
+      "side": "right",
+      "kind": "open_drain"
+    },
+    {
+      "number": "5",
+      "name": "V+",
+      "side": "top",
+      "kind": "power_in"
+    },
+    {
+      "number": "2",
+      "name": "GND",
+      "side": "bottom",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -0.74,
+        "y": 0.5,
+        "shape": "rect",
+        "w": 0.67,
+        "h": 0.3
+      },
+      {
+        "pin": "2",
+        "x": -0.74,
+        "y": 0,
+        "shape": "rect",
+        "w": 0.67,
+        "h": 0.3
+      },
+      {
+        "pin": "3",
+        "x": -0.74,
+        "y": -0.5,
+        "shape": "rect",
+        "w": 0.67,
+        "h": 0.3
+      },
+      {
+        "pin": "4",
+        "x": 0.74,
+        "y": -0.5,
+        "shape": "rect",
+        "w": 0.67,
+        "h": 0.3
+      },
+      {
+        "pin": "5",
+        "x": 0.74,
+        "y": 0,
+        "shape": "rect",
+        "w": 0.67,
+        "h": 0.3
+      },
+      {
+        "pin": "6",
+        "x": 0.74,
+        "y": 0.5,
+        "shape": "rect",
+        "w": 0.67,
+        "h": 0.3
+      }
+    ]
+  },
+  "companions": [
+    {
+      "name": "CVP",
+      "kind": "C",
+      "value": "100n",
+      "pin": "5",
+      "to": "GND",
+      "note": "電源のバイパス。IC のすぐそばに"
+    },
+    {
+      "name": "RSCL",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "1",
+      "to": "5",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RSDA",
+      "kind": "R",
+      "value": "4.7k",
+      "pin": "6",
+      "to": "5",
+      "note": "I²C の引き上げ (バスに 1 組だけ)"
+    },
+    {
+      "name": "RAL",
+      "kind": "R",
+      "value": "10k",
+      "pin": "3",
+      "to": "5",
+      "note": "ALERT の引き上げ (使うとき)"
+    }
+  ],
+  "ratings": {
+    "v_max": 3.6,
+    "theta_ja": 240.2,
+    "rows": [
+      {
+        "name": "電源 V+",
+        "value": "1.4〜3.6 V (最大定格 4 V)"
+      },
+      {
+        "name": "誤差",
+        "value": "±0.5 ℃ (代表)、±2 ℃ (最大)",
+        "condition": "-25〜85 ℃"
+      },
+      {
+        "name": "測る回数",
+        "value": "毎秒 4 回 (初め。0.25・1・4・8 回)"
+      },
+      {
+        "name": "電源電流",
+        "value": "4.8 µA (代表)",
+        "condition": "毎秒 4 回"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "I2C_TMP102",
+    "text": ".subckt I2C_TMP102 scl gnd alert add0 vp sda\n* its side of the bus is the real chip's (avr-sim's c/i2c_sensors.c), which moves the sources and resistances here\nBq vp gnd I=4.8u*tanh(max(V(vp,gnd),0)/1)\n* ALERT: an open drain, on while Valert is 1\nValert al gnd DC 0\nBal alert gnd I=V(alert,gnd)*(limit(V(al,gnd),0,1)/67+1e-9)\nRadd add0 gnd 100Meg\nRsda sda gnd 100Meg\nRscl scl gnd 100Meg\n.ends I2C_TMP102",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "limits": [
+      "I²C でのやりとりは回路の計算ではなく、試作のタブで「本物の命令で動かす」を選んだマイコンのスケッチ (Wire とそのライブラリ) が行います。circuitCad の読み方のスケッチ (Wire が無い) からは使えません。",
+      "応答するのは、電源があり、SDA・SCL がマイコンの SDA・SCL (UNO・Nano・ATmega328P は A4・A5、Mega は D20・D21) につながって、引き上げられているときです。",
+      "波形としての SDA・SCL の動き、クロックの速さの上限の点検は扱いません。",
+      "温度は、試作のタブの「周りの温度」を読みます。マイコンが無いとき (ふつうの過渡解析と DC) は、ALERT は動きません。",
+      "上と下の温度 (THIGH・TLOW)、比較と割り込みの 2 つの動き方、続けて超えた回数、ALERT の向き、測る回数、停止と 1 回だけの測定、13 ビットの読み方も動きます。",
+      "扱わないもの: 測定の誤差、自分の発熱、SMBus の警告への応答。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI TMP102 データシート (SBOS397I、2024-06)"
+    }
+  }
+}

@@ -5780,6 +5780,116 @@ fn write_pin_part_examples() {
     save(&s, "spi_logger_mcp3008.schjson", &u, SPI_LOGGER_SKETCH);
 }
 
+/// The sketch of the DAC and ADC sample (avr-sim's tests/firmware/dac_adc.ino).
+pub const DAC_ADC_SKETCH: &str = include_str!("../../../avr-sim/tests/firmware/dac_adc.ino");
+
+/// Samples of the classic ICs added on 2026-12-31: a counter that drives a digit by itself (CD4026B), a bar of LEDs that measures a battery
+/// (LM3914), a fast pulse through two couplers (PC817 and 6N137), and a DAC read back by an ADC (MCP4921 and MCP3208 on a Nano).
+/// `cargo test -p app write_counter_and_meter_examples -- --ignored`
+#[test]
+#[ignore]
+fn write_counter_and_meter_examples() {
+    use crate::schematic::SheetSettings;
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/examples");
+    let chip = |s: &mut sch_core::Schematic, name: &str, at: (i32, i32), pins: &[(&str, &str)]| {
+        let p = library_part(name);
+        let u = s.add_custom(p.symbol(), &p.default_value(), &p.footprint_name(), at, 0);
+        for q in &p.pins {
+            match pins.iter().find(|(n, _)| *n == q.name || *n == q.number) {
+                Some((_, net)) => label_ic(s, u, &q.number, net),
+                // left open on purpose
+                None => s.no_connects.push((s.components[u].refdes.clone(), q.number.clone())),
+            }
+        }
+        s.components[u].refdes.clone()
+    };
+    let two = |s: &mut sch_core::Schematic, kind: Kind, value: &str, at: (i32, i32), a: (&str, &str), b: (&str, &str)| {
+        let c = s.add(kind, at, 0);
+        if !value.is_empty() {
+            s.components[c].value = value.into();
+        }
+        label_pin(s, c, a.0, a.1);
+        label_pin(s, c, b.0, b.1);
+    };
+    let r = |s: &mut sch_core::Schematic, value: &str, at: (i32, i32), a: &str, b: &str| two(s, Kind::Resistor, value, at, ("1", a), ("2", b));
+    let c = |s: &mut sch_core::Schematic, value: &str, at: (i32, i32), a: &str, b: &str| two(s, Kind::Capacitor, value, at, ("1", a), ("2", b));
+    let v = |s: &mut sch_core::Schematic, value: &str, at: (i32, i32), a: &str, b: &str| two(s, Kind::VSource, value, at, ("+", a), ("-", b));
+    let save = |s: &sch_core::Schematic, name: &str, settings: SheetSettings| {
+        let mut v = serde_json::to_value(s).unwrap();
+        crate::schematic::with_settings(&mut v, &settings);
+        std::fs::write(root.join(name), serde_json::to_string_pretty(&v).unwrap()).unwrap();
+    };
+    let tran = |stop: &str, step: &str| SheetSettings { tran_stop: stop.into(), tran_step: step.into(), ..Default::default() };
+
+    // the counter: about 10 Hz, a digit without a decoder
+    let mut s = sch_core::Schematic::default();
+    v(&mut s, "9", (-50, 0), "9V", "GND");
+    chip(&mut s, "LMC555", (-10, 0), &[("8", "9V"), ("4", "9V"), ("1", "GND"), ("5", "CONT"), ("7", "DIS"), ("6", "CAP"), ("2", "CAP"), ("3", "CLK")]);
+    r(&mut s, "10k", (-15, 30), "9V", "DIS");
+    r(&mut s, "68k", (15, 30), "DIS", "CAP");
+    c(&mut s, "1u", (-15, 45), "CAP", "GND");
+    c(&mut s, "10n", (15, 45), "CONT", "GND");
+    let segs = ["a", "b", "c", "d", "e", "f", "g"];
+    let (from, to) = (segs.map(|x| format!("Q{x}")), segs.map(|x| format!("S{x}")));
+    let mut pins = vec![("CLOCK", "CLK"), ("INH", "GND"), ("RESET", "RST"), ("DEI", "9V"), ("CO", "CARRY"), ("VDD", "9V"), ("VSS", "GND")];
+    pins.extend(segs.iter().zip(&from).map(|(a, b)| (*a, b.as_str())));
+    chip(&mut s, "CD4026B", (45, 0), &pins);
+    c(&mut s, "100n", (45, 40), "9V", "RST");
+    r(&mut s, "100k", (45, 55), "RST", "GND");
+    for (k, (a, b)) in from.iter().zip(&to).enumerate() {
+        r(&mut s, "1k", (85, -25 + 9 * k as i32), a, b);
+    }
+    let mut pins = vec![("COM", "GND")];
+    pins.extend(segs.iter().zip(&to).map(|(a, b)| (*a, b.as_str())));
+    chip(&mut s, "SEG7_CC_0.56", (120, 0), &pins);
+    save(&s, "counter_4026.schjson", tran("1.6", "0.5m"));
+
+    // the battery's meter: 10 to 15 V as 0.64 to 0.96 V, the bar's ten steps between half and all of the reference's 1.28 V
+    let mut s = sch_core::Schematic::default();
+    v(&mut s, "PWL(0 9 1 15)", (-55, 0), "BAT", "GND");
+    v(&mut s, "5", (-55, 30), "5V", "GND");
+    r(&mut s, "100k", (-25, -10), "BAT", "SIG");
+    r(&mut s, "9.31k", (-25, 5), "SIG", "GND");
+    r(&mut s, "1.2k", (-25, 25), "REF", "GND");
+    chip(&mut s, "LM3914N-1", (15, 0), &[("SIG", "SIG"), ("RHI", "REF"), ("RLO", "GND"), ("REFOUT", "REF"), ("REFADJ", "GND"), ("MODE", "5V"), ("V+", "5V"), ("V-", "GND")]
+        .into_iter()
+        .chain([("LED1", "L1"), ("LED2", "L2"), ("LED3", "L3"), ("LED4", "L4"), ("LED5", "L5"), ("LED6", "L6"), ("LED7", "L7"), ("LED8", "L8"), ("LED9", "L9"), ("LED10", "L10")])
+        .collect::<Vec<_>>());
+    c(&mut s, "2.2u", (-25, 40), "5V", "GND");
+    for k in 0..10 {
+        two(&mut s, Kind::Led, "", (55, -45 + 10 * k), ("A", "5V"), ("K", &format!("L{}", 10 - k)));
+    }
+    save(&s, "battery_bar_lm3914.schjson", tran("1", "1m"));
+
+    // two couplers and one pulse train of 500 kHz
+    let mut s = sch_core::Schematic::default();
+    v(&mut s, "PULSE(0 5 1u 5n 5n 1u 2u)", (-55, 0), "IN", "GND");
+    v(&mut s, "5", (90, 0), "5V", "GND2");
+    r(&mut s, "330", (-25, -15), "IN", "A1");
+    chip(&mut s, "PC817", (10, -15), &[("A", "A1"), ("K", "GND"), ("C", "SLOW"), ("E", "GND2")]);
+    r(&mut s, "1k", (45, -15), "5V", "SLOW");
+    r(&mut s, "330", (-25, 20), "IN", "A2");
+    chip(&mut s, "6N137M", (10, 20), &[("A", "A2"), ("K", "GND"), ("VO", "FAST"), ("VCC", "5V"), ("GND", "GND2")]);
+    r(&mut s, "1k", (45, 10), "5V", "FAST");
+    c(&mut s, "100n", (45, 25), "5V", "GND2");
+    r(&mut s, "10Meg", (-25, 40), "GND2", "GND");
+    save(&s, "fast_coupler_6n137.schjson", tran("10u", "10n"));
+
+    // the DAC and the ADC on the same three wires
+    let mut s = sch_core::Schematic::default();
+    let u = chip(&mut s, "ARDUINO_NANO", (0, 0), &[("5V", "5V"), ("4", "GND"), ("29", "GND"), ("D9", "CSD"), ("D10", "CSA"), ("D11", "MOSI"), ("D12", "MISO"), ("D13", "SCK")]);
+    chip(&mut s, "MCP4921-E/P", (60, -20), &[("VDD", "5V"), ("AVSS", "GND"), ("CS", "CSD"), ("SCK", "SCK"), ("SDI", "MOSI"), ("LDAC", "GND"), ("VREFA", "5V"), ("VOUTA", "DAC")]);
+    let mut pins = vec![("VDD", "5V"), ("VREF", "5V"), ("AGND", "GND"), ("DGND", "GND"), ("CS/SHDN", "CSA"), ("CLK", "SCK"), ("DIN", "MOSI"), ("DOUT", "MISO"), ("CH0", "OUT")];
+    pins.extend(["CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7"].map(|n| (n, "GND")));
+    chip(&mut s, "MCP3208-CI/P", (60, 25), &pins);
+    r(&mut s, "1k", (100, -20), "DAC", "OUT");
+    c(&mut s, "100n", (100, -5), "OUT", "GND");
+    c(&mut s, "100n", (100, 15), "5V", "GND");
+    c(&mut s, "1u", (100, 30), "5V", "GND");
+    let settings = SheetSettings { sketches: [(u.clone(), DAC_ADC_SKETCH.to_string())].into_iter().collect(), sketch_real: [u].into_iter().collect(), ..Default::default() };
+    save(&s, "dac_adc_mcp4921.schjson", settings);
+}
+
 /// The ATtiny85 sample (W5 ③): an ATtiny85 (DIP-8) on a 5 V bench supply, an LED on PB1 (330 ohm) blinking at the pace a
 /// potentiometer on A1 (PB2) sets. `cargo test -p app write_attiny85_example -- --ignored`
 #[test]

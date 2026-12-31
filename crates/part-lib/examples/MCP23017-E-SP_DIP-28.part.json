@@ -1,7 +1,7 @@
 {
   "name": "MCP23017-E/SP",
   "category": "ロジックIC",
-  "description": "I²C で 16 本の入出力を増やす IC (DIP-28、幅 7.62mm)。マイコンの足が足りないときの定番。1 本ずつ入力か出力にでき、入力には中の引き上げ (約 67 kΩ) を入れられる。PCF8574 と違って High も強く出せる。アドレスは 0x20〜0x27 (A0〜A2 を GND か VDD へ。浮かせない)。RESET は VDD へつなぐ (浮かせると動かない)。INTA・INTB は入力が変わったことを知らせる。 試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
+  "description": "I²C で 16 本の入出力を増やす IC (DIP-28、幅 7.62mm)。マイコンの足が足りないときの定番。1 本ずつ入力か出力にでき、入力には中の引き上げ (約 67 kΩ) を入れられる。PCF8574 と違って High も強く出せる。アドレスは 0x20〜0x27 (A0〜A2 を GND か VDD へ。浮かせない)。RESET は VDD へつなぐ (浮かせると動かない)。INTA・INTB は入力が変わったことを知らせる。試作のタブで「本物の命令で動かす」にすると、スケッチから使える",
   "datasheet": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001952c.pdf",
   "prefix": "U",
   "footprint_name": "DIP-28_W7.62",

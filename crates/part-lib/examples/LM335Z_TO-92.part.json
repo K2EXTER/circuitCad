@@ -1,0 +1,100 @@
+{
+  "name": "LM335Z",
+  "category": "センサ",
+  "description": "温度センサー (TO-92、ピン1=ADJ 2=+ 3=−)。ツェナーのように使い、電源から抵抗で 1 mA ほど流すと、両端が絶対温度 × 10 mV になる (25 ℃ で 2.98 V、0 ℃ で 2.73 V)。抵抗は (電源 − 3 V) ÷ 1 mA で、5 V なら 2 kΩ ほど。0.4 mA より少ないと電圧が決まらない。ADJ に可変抵抗をつなぐと、ずれを直せる (使わないときは開放)。データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm335.pdf",
+  "prefix": "U",
+  "footprint_name": "TO-92_inline",
+  "pins": [
+    {
+      "number": "2",
+      "name": "+",
+      "side": "top",
+      "kind": "passive"
+    },
+    {
+      "number": "1",
+      "name": "ADJ",
+      "side": "right",
+      "kind": "passive"
+    },
+    {
+      "number": "3",
+      "name": "-",
+      "side": "bottom",
+      "kind": "passive"
+    }
+  ],
+  "package": {
+    "type": "explicit",
+    "pads": [
+      {
+        "pin": "1",
+        "x": -2.54,
+        "y": 0,
+        "shape": "rect",
+        "w": 1.6,
+        "h": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "2",
+        "x": 0,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      },
+      {
+        "pin": "3",
+        "x": 2.54,
+        "y": 0,
+        "shape": "circle",
+        "w": 1.6,
+        "drill": 0.8
+      }
+    ]
+  },
+  "ratings": {
+    "i_max": 0.015,
+    "t_max": 100.0,
+    "theta_ja": 202,
+    "rows": [
+      {
+        "name": "電圧",
+        "value": "2.98 V (代表)、2.92〜3.04 V",
+        "condition": "25 ℃、1 mA"
+      },
+      {
+        "name": "傾き",
+        "value": "10 mV/℃"
+      },
+      {
+        "name": "流す電流",
+        "value": "0.4〜5 mA"
+      },
+      {
+        "name": "測れる温度",
+        "value": "-40〜100 ℃"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "LM335",
+    "text": ".subckt LM335 adj p n\n* LM335 from the data sheet's typical values (SNIS160E): 10 mV per kelvin at 1 mA, a dynamic impedance of 0.6 ohm\nVtol t0 n DC 0\n* spread Vtol -0.06 0.06 vout (data sheet: 2.92 to 3.04 V at 25 C)\nBz p n I=max(V(p,n)-V(t0,n)-0.0006-0.01*(temp+273.15),-0.0006)/0.6+0.001\n* below its voltage it takes a little only; the wrong way round it is a diode\nRlk p n 1Meg\nDr n p DR\nRadj adj n 100Meg\n.model DR D(IS=1e-12 N=1)\n.ends LM335",
+    "pins": [
+      "1",
+      "2",
+      "3"
+    ],
+    "limits": [
+      "データシートの表の typ から作った動作モデルです (メーカーのモデルではありません)。 両端は絶対温度 × 10 mV、傾きの抵抗 0.6 Ω (1 mA)。温度は解析タブの温度設定・温度スイープで変えます。",
+      "ADJ での調整は入っていません (開放として扱います)。個体のずれ (25 ℃ で ±0.06 V、6 ℃ 分) は、ばらつき・最悪ケースの解析でだけ入ります。自己発熱 (1 mA で 3 mW、約 0.6 ℃) と、応答の遅れも入っていません。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI LM335 データシート (SNIS160E、2015-02)"
+    }
+  }
+}

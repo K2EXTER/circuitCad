@@ -1,0 +1,172 @@
+{
+  "name": "CD4518B",
+  "category": "ロジックIC",
+  "description": "4 ビットの10 進 (0〜9 の BCD)のカウンタが 2 個 (DIP-16、4000 シリーズ)。EN を High にして CLK の立ち上がりで数えるか、CLK を Low にして EN の立ち下がりで数える。桁をつなぐときは、Q4 を次の段の EN へつなぎ、次の段の CLK は GND へ。RESET は High で 0 に戻る (使わないときは GND へ)。CD4511B と組んで 7 セグメントの 2 桁の数字を出せる。10 進でないほうは CD4520B。4000 シリーズは 3〜18 V で動くので、9 V の電池や 12 V のままで使える。そのかわり 74HC より遅く、出力が弱い (5 V で 1 mA ほど)。データシート (TI) の表から作った動作モデル",
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd4518b.pdf",
+  "prefix": "U",
+  "footprint_name": "DIP-16_W7.62",
+  "glyph": "counter",
+  "pins": [
+    {
+      "number": "1",
+      "name": "CLKA",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "2",
+      "name": "ENA",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "3",
+      "name": "Q1A",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "4",
+      "name": "Q2A",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "5",
+      "name": "Q3A",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "6",
+      "name": "Q4A",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "7",
+      "name": "RESETA",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "8",
+      "name": "VSS",
+      "side": "bottom",
+      "kind": "power_in"
+    },
+    {
+      "number": "9",
+      "name": "CLKB",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "10",
+      "name": "ENB",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "11",
+      "name": "Q1B",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "12",
+      "name": "Q2B",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "13",
+      "name": "Q3B",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "14",
+      "name": "Q4B",
+      "side": "right",
+      "kind": "output"
+    },
+    {
+      "number": "15",
+      "name": "RESETB",
+      "side": "left",
+      "kind": "input"
+    },
+    {
+      "number": "16",
+      "name": "VDD",
+      "side": "top",
+      "kind": "power_in"
+    }
+  ],
+  "package": {
+    "type": "dual",
+    "pins": 16,
+    "pitch": 2.54,
+    "row_spacing": 7.62,
+    "pad_len": 1.6,
+    "pad_width": 1.6,
+    "drill": 0.8
+  },
+  "ratings": {
+    "v_max": 20.0,
+    "t_max": 125.0,
+    "rows": [
+      {
+        "name": "電源電圧",
+        "value": "3〜18 V",
+        "condition": "推奨"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±1 mA (代表)",
+        "condition": "5 V、出力が 0.4 V 下がる・上がるところ"
+      },
+      {
+        "name": "出力の電流",
+        "value": "±2.6 mA (代表)",
+        "condition": "10 V、0.5 V"
+      }
+    ]
+  },
+  "sim": {
+    "kind": "subckt",
+    "name": "CD4518B",
+    "text": "* CD4518B: two synchronous counters of 10; they step when CLK rises with EN high, or EN falls with CLK low. To Q 280 ns; the clock at least 200 ns high and low (SCHS076D, 5 V, 25 C)\n.subckt CD4518B pclka pena pq1a pq2a pq3a pq4a preseta gnd pclkb penb pq1b pq2b pq3b pq4b presetb vcc\nYna inv nea 0 gnd vcc 400 0.5 0 0 0 pena\nYca or ca 0 gnd vcc 400 0.5 0 0 0 pclka nea\nYla lut 0 0 gnd vcc 400 0.5 0 0 0 td=20n outs=d1a,d2a,d3a,d4a table=1,2,3,4,5,6,7,8,9,0,0,0,0,0,0,0 pq1a pq2a pq3a pq4a\nYF1a dff pq1a 0 gnd vcc 400 0.5 0 0 0 td=280n tw=200n d1a ca 0 preseta\nYF2a dff pq2a 0 gnd vcc 400 0.5 0 0 0 td=280n tw=200n d2a ca 0 preseta\nYF3a dff pq3a 0 gnd vcc 400 0.5 0 0 0 td=280n tw=200n d3a ca 0 preseta\nYF4a dff pq4a 0 gnd vcc 400 0.5 0 0 0 td=280n tw=200n d4a ca 0 preseta\nYnb inv neb 0 gnd vcc 400 0.5 0 0 0 penb\nYcb or cb 0 gnd vcc 400 0.5 0 0 0 pclkb neb\nYlb lut 0 0 gnd vcc 400 0.5 0 0 0 td=20n outs=d1b,d2b,d3b,d4b table=1,2,3,4,5,6,7,8,9,0,0,0,0,0,0,0 pq1b pq2b pq3b pq4b\nYF1b dff pq1b 0 gnd vcc 400 0.5 0 0 0 td=280n tw=200n d1b cb 0 presetb\nYF2b dff pq2b 0 gnd vcc 400 0.5 0 0 0 td=280n tw=200n d2b cb 0 presetb\nYF3b dff pq3b 0 gnd vcc 400 0.5 0 0 0 td=280n tw=200n d3b cb 0 presetb\nYF4b dff pq4b 0 gnd vcc 400 0.5 0 0 0 td=280n tw=200n d4b cb 0 presetb\n.ends CD4518B",
+    "pins": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
+    "limits": [
+      "TI のデータシートの表から作った動作モデルです (デジタルセル: 行列の外で計算する素子)。入力のしきい値は電源の半分 (表は 30〜70 %)、出力は電源の 2 つのピンの間を振れます。",
+      "出力は 400 Ω を通してつながります (表の 5 V の代表値 1 mA で 0.4 V)。電源が高いほど強くなり、10 V では約 190 Ω ですが、ここでは一定です。5 V では LED を直接光らせるには弱すぎます。",
+      "遅れは 5 V の代表値 280 ns で一定です (10 V で 115 ns)。CLK の幅が 200 ns (5 V の最小) より短いと警告します。EN で数えるときの最小の幅は 400 ns ですが、200 ns で点検しています。",
+      "10〜15 の値になることは、このモデルではありません (実物は電源を入れたときになることがあり、数えるうちに戻ります)。",
+      "扱わないもの: 入力容量、電源電流。",
+      "使わない入力は、GND か電源につないでください (つながないと Low として扱います)。"
+    ],
+    "origin": {
+      "kind": "equivalent",
+      "source": "TI CD4518B・CD4520B データシート (SCHS076D、2004-03)"
+    }
+  }
+}
