@@ -38,7 +38,7 @@ impl Session {
                 }
                 {
                 let (need, spare) = (l.qty * boards.max(1), if spare_on { l.spare(boards) } else { 0 });
-                json!({"value": l.value, "footprint": l.footprint, "refdes": l.refdes, "qty": need, "spare": spare, "buy": need + spare, "shops": shops})
+                json!({"value": l.value, "footprint": l.footprint, "refdes": l.refdes, "qty": need, "spare": spare, "buy": need + spare, "maker": l.mpn.maker, "mpn": l.mpn.number, "shops": shops})
             }
             })
             .collect();
@@ -231,6 +231,32 @@ impl Session {
         let names: Vec<&str> = solids.iter().map(|s| s.name.as_str()).collect();
         std::fs::write(f, pcb_core::step_out::write(board)).map_err(|e| format!("{f}: {e}"))?;
         Ok(obj(json!({"file": f, "solids": solids.len(), "faces": solids.iter().map(|s| s.faces.len()).sum::<usize>(), "names": names})))
+    }
+
+    /// The solder paste stencil: its numbers, the parts left without paste, and the openings it comes to.
+    pub(super) fn board_paste(&mut self, rest: &[String]) -> Res {
+        let usage = "board paste [shrink=0.05] [cover=65] [thick=0.12] [off=J1,J2] [on=J1]   (shrink: mm off each side of an opening; cover: percent of a heat pad, as small windows, 100 = all of it; thick: the steel, for the check of too small openings; off/on: parts whose pads get no paste / get it again)";
+        let (pos, kv) = options(rest);
+        if let Some(w) = pos.first() {
+            return Err(format!("{w}?   {usage}"));
+        }
+        let within = |k: &str, lo: f64, hi: f64| opt(&kv, k).map(|s| sim_core::parse_value(s).filter(|x| (lo..=hi).contains(x)).ok_or_else(|| format!("{k}={s}: a number from {lo} to {hi} is needed"))).transpose();
+        let (shrink, cover, thick) = (within("shrink", 0.0, 0.3)?, within("cover", 30.0, 100.0)?, within("thick", 0.05, 0.3)?);
+        let board = self.board_mut()?;
+        let names = |k: &str| -> Result<Vec<String>, String> {
+            let v: Vec<String> = opt(&kv, k).unwrap_or("").split(',').map(|r| r.trim().to_string()).filter(|r| !r.is_empty()).collect();
+            v.into_iter().map(|r| board.parts.iter().find(|p| p.refdes.eq_ignore_ascii_case(&r)).map(|p| p.refdes.clone()).ok_or_else(|| format!("部品 {r} は基板にありません"))).collect()
+        };
+        let (off, on) = (names("off")?, names("on")?);
+        let r = &mut board.rules;
+        r.paste_shrink = shrink.unwrap_or(r.paste_shrink);
+        r.paste_cover = cover.unwrap_or(r.paste_cover);
+        r.stencil_thickness = thick.unwrap_or(r.stencil_thickness);
+        board.no_paste.retain(|x| !on.contains(x) && !off.contains(x));
+        board.no_paste.extend(off);
+        let count = |s| pcb_core::paste::openings(board, s).len();
+        let small: Vec<Value> = pcb_core::paste::too_small(board).iter().map(|o| json!({"part": board.pads[o.pad].refdes, "pin": board.pads[o.pad].pin, "area_ratio": (o.area_ratio(board.rules.stencil_thickness) * 100.0).round() / 100.0})).collect();
+        Ok(obj(json!({"shrink_mm": board.rules.paste_shrink, "cover_percent": board.rules.paste_cover, "thick_mm": board.rules.stencil_thickness, "no_paste": board.no_paste, "unfitted": board.unfitted, "openings": {"top": count(pcb_core::Side::Top), "bottom": count(pcb_core::Side::Bottom)}, "too_small": small})))
     }
 
     pub(super) fn board_fab(&mut self, rest: &[String]) -> Res {

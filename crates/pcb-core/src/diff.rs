@@ -33,6 +33,10 @@ pub enum What {
     PartRemoved { value: String, footprint: String },
     Value { from: String, to: String },
     Footprint { from: String, to: String },
+    /// Left off now (true), or fitted again.
+    Unfitted(bool),
+    /// The maker or the maker's part number.
+    Mpn { from: String, to: String },
     /// The same footprint by name, with other pads.
     Pads,
     /// How far it went (mm), how it was turned (degrees) and whether it changed its face.
@@ -106,6 +110,9 @@ impl Change {
             What::PartRemoved { value, footprint } => format!("{r} ({} {footprint}) を消した", or_none(value)),
             What::Value { from, to } => format!("{r} の値 {} → {}", or_none(from), or_none(to)),
             What::Footprint { from, to } => format!("{r} のフットプリント {} → {}", or_none(from), or_none(to)),
+            What::Unfitted(true) => format!("{r} を「実装しない」にした"),
+            What::Unfitted(false) => format!("{r} を実装することにした"),
+            What::Mpn { from, to } => format!("{r} のメーカーの型番 {} → {}", or_none(from), or_none(to)),
             What::Pads => format!("{r} のパッドの形が変わった (フットプリントの名前は同じ)"),
             What::Moved { by, turned, flipped } => {
                 let mut v = vec![];
@@ -203,6 +210,13 @@ pub fn diff(old: &Board, new: &Board) -> Vec<Change> {
             add(What::Footprint { from: p.footprint.clone(), to: q.footprint.clone() });
         } else if own_pads(old, p) != own_pads(new, q) {
             add(What::Pads);
+        }
+        if old.is_unfitted(&p.refdes) != new.is_unfitted(&q.refdes) {
+            add(What::Unfitted(new.is_unfitted(&q.refdes)));
+        }
+        let mpn = |b: &Board| b.part_mpn.get(&q.refdes).map(|m| format!("{} {}", m.maker, m.number).trim().to_string()).unwrap_or_default();
+        if mpn(old) != mpn(new) {
+            add(What::Mpn { from: mpn(old), to: mpn(new) });
         }
         let (by, turned, flipped) = (p.pos.dist(q.pos), (q.rot as i32 - p.rot as i32).rem_euclid(4) * 90, p.side != q.side);
         if by > SAME || turned != 0 || flipped {

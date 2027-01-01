@@ -24,7 +24,7 @@ pub fn decoupling_checks(board: &Board) -> Vec<Violation> {
             let on_net: Vec<&&Pad> = pads.iter().filter(|p| p.net == net).collect();
             // the capacitors that bridge this supply net and a ground net: the pair (IC pad, capacitor pad) that is closest
             let mut nearest: Option<(f64, &Pad)> = None;
-            for c in board.parts.iter().filter(|c| c.refdes.starts_with('C')) {
+            for c in board.parts.iter().filter(|c| c.refdes.starts_with('C') && !board.is_unfitted(&c.refdes)) {
                 let cp: Vec<&Pad> = board.pads.iter().filter(|p| p.refdes == c.refdes).collect();
                 // the other side of the capacitor is the return: a ground, or another supply (a single-supply IC whose 0 V is the negative rail
                 // has its capacitor between VCC and that rail)

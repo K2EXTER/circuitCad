@@ -887,6 +887,18 @@ impl BoardEditor {
                         self.status = if on { i18n::trf!("{r} をピンソケットに差します") } else { i18n::trf!("{r} をじかにはんだ付けします") };
                     }
                 }
+                if self.board.is_unfitted(&r) {
+                    ui.colored_label(crate::theme::warn(), i18n::tr("実装しない部品")).on_hover_text(i18n::tr("パッドだけ残して、部品は付けません。部品表・配置データ・はんだペーストに出ません。回路図の部品の設定で変えて、「回路図から取り込み」を押すと、ここに反映されます"));
+                } else if self.board.pads.iter().any(|p| p.refdes == r && p.drill.is_none()) {
+                    let mut on = !self.board.no_paste.contains(&r);
+                    if ui.checkbox(&mut on, i18n::tr("はんだペーストを塗る")).on_hover_text(i18n::tr("この部品のパッドに、ステンシル (はんだペーストを塗る型) の穴をあけます。あとから手ではんだ付けする部品や、差し込む端子のように、はんだを付けたくないパッドでは外します。基板ファイルに保存されます")).changed() {
+                        self.checkpoint();
+                        self.board.no_paste.retain(|x| x != &r);
+                        if !on {
+                            self.board.no_paste.push(r.clone());
+                        }
+                    }
+                }
                 let mut show = !self.board.hidden_labels.contains(&r);
                 if ui.checkbox(&mut show, i18n::tr("部品番号を印刷する")).on_hover_text(i18n::tr("この部品の部品番号 (R1 など) をシルクに印刷します。部品が密集して置き場がないときは外せます (組み立てるときは、部品表と位置のファイルで場所が分かります)")).changed() {
                     self.checkpoint();

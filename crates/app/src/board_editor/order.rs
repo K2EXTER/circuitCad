@@ -39,11 +39,13 @@ pub(super) struct OrderState {
     /// The shopping list: how many boards to buy parts for, and whether chip parts get spares.
     pub(super) boards: usize,
     pub(super) spare: bool,
+    /// The picture starts with the solder paste shown (`--order-paste`).
+    pub(super) show_paste: bool,
 }
 
 impl Default for OrderState {
     fn default() -> Self {
-        Self { open: false, tab: OrderTab::Check, shown: None, checked_rev: 0, looked: false, fab_id: "standard".into(), checks: vec![], ran: false, preview: None, exported_to: None, sync: None, boards: 1, spare: true }
+        Self { open: false, tab: OrderTab::Check, shown: None, checked_rev: 0, looked: false, fab_id: "standard".into(), checks: vec![], ran: false, preview: None, exported_to: None, sync: None, boards: 1, spare: true, show_paste: false }
     }
 }
 
@@ -55,6 +57,7 @@ pub(super) struct PreviewView {
     pub(super) bottom: bool,
     pub(super) mask: bool,
     pub(super) silk: bool,
+    pub(super) paste: bool,
     pub(super) zoom: f32,
 }
 
@@ -66,6 +69,8 @@ const FILE_KINDS: &[(&str, &str)] = &[
     (".GBS", "裏面のソルダーマスク"),
     (".GTO", "表面のシルク (白い文字)"),
     (".GBO", "裏面のシルク"),
+    (".GTP", "表面のはんだペースト (ステンシルの穴。表面実装の部品があるときだけ)"),
+    (".GBP", "裏面のはんだペースト (裏に表面実装の部品があるときだけ)"),
     (".GKO", "基板の外形"),
     ("-PTH.DRL", "メッキ穴 (部品の足・ビア)"),
     ("-NPTH.DRL", "メッキなしの穴 (取付穴)"),
@@ -113,6 +118,10 @@ impl BoardEditor {
         self.order.ran = true;
     }
 
+    pub(crate) fn show_order_paste(&mut self, on: bool) {
+        self.order.show_paste = on;
+    }
+
     /// Opens the window at one of its tabs (`--order 2`).
     pub(crate) fn open_order_at(&mut self, tab: OrderTab) {
         self.open_order();
@@ -135,8 +144,8 @@ impl BoardEditor {
         let pv = Preview::from_files(&files, 1100)?;
         let img = egui::ColorImage::from_rgba_unmultiplied([pv.frame.w, pv.frame.h], &pv.render(false, true, true).iter().flatten().copied().collect::<Vec<u8>>());
         let texture = ctx.load_texture("order_preview", img, egui::TextureOptions::LINEAR);
-        let (bottom, mask, silk, zoom) = self.order.preview.as_ref().map_or((false, true, true, 1.0), |p| (p.bottom, p.mask, p.silk, p.zoom));
-        self.order.preview = Some(PreviewView { texture, size_px: [pv.frame.w, pv.frame.h], drills: pv.drills.clone(), size_mm: pv.size_mm, bottom, mask, silk, zoom });
+        let (bottom, mask, silk, paste, zoom) = self.order.preview.as_ref().map_or((false, true, true, self.order.show_paste, 1.0), |p| (p.bottom, p.mask, p.silk, p.paste, p.zoom));
+        self.order.preview = Some(PreviewView { texture, size_px: [pv.frame.w, pv.frame.h], drills: pv.drills.clone(), size_mm: pv.size_mm, bottom, mask, silk, paste, zoom });
         self.order_preview_src = Some(pv);
         self.repaint_preview(ctx);
         Ok(())
@@ -144,9 +153,44 @@ impl BoardEditor {
 
     pub(super) fn repaint_preview(&mut self, ctx: &egui::Context) {
         let (Some(pv), Some(view)) = (self.order_preview_src.as_ref(), self.order.preview.as_mut()) else { return };
-        let rgba: Vec<u8> = pv.render(view.bottom, view.mask, view.silk).iter().flatten().copied().collect();
+        let rgba: Vec<u8> = pv.render_with(view.bottom, view.mask, view.silk, view.paste).iter().flatten().copied().collect();
         let img = egui::ColorImage::from_rgba_unmultiplied(view.size_px, &rgba);
         view.texture = ctx.load_texture("order_preview", img, egui::TextureOptions::LINEAR);
+    }
+
+    /// The numbers of the solder paste stencil, under the button that writes the files.
+    fn stencil_settings(&mut self, ui: &mut egui::Ui) {
+        crate::widgets::section_heading(ui, i18n::tr("はんだペースト (ステンシル)"));
+        let count = |s| pcb_core::paste::openings(&self.board, s).len();
+        let (top, bottom) = (count(Side::Top), count(Side::Bottom));
+        if top + bottom == 0 {
+            ui.label(i18n::tr("ペーストを塗る表面実装のパッドがないので、ペーストのファイルは作りません"));
+            return;
+        }
+        ui.horizontal(|ui| {
+            ui.label(i18n::trf!("穴の数: 表 {top}・裏 {bottom}"));
+            crate::icons::help(ui, "はんだペーストを塗って、オーブンやホットプレートで一度にはんだ付けするときに使う、薄い鉄板 (ステンシル) のデータです。基板と一緒に注文できます。手ではんだ付けするだけなら、何もしなくて構いません。「② 出来上がり」の「ペースト」で、塗る所を見られます");
+        });
+        let mut r = self.board.rules.clone();
+        let changed = egui::Grid::new("stencil_grid").num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+            let mut c = vec![];
+            ui.label(i18n::tr("穴を縮める量"));
+            c.push(ui.add(egui::DragValue::new(&mut r.paste_shrink).speed(0.005).range(0.0..=0.3).max_decimals(3).suffix(" mm")).on_hover_text(i18n::tr("パッドの各辺から、この分だけ穴を小さくします。多くの発注先は、受け取ったあとで自分の機械に合わせて直すので、ふつうは 0 のままです。はんだが多くてブリッジするときに、0.02〜0.05 mm にします")));
+            ui.end_row();
+            ui.label(i18n::tr("放熱パッドを塗る割合"));
+            c.push(ui.add(egui::DragValue::new(&mut r.paste_cover).speed(1.0).range(30.0..=100.0).max_decimals(0).suffix(" %")).on_hover_text(i18n::tr("大きな放熱パッドは、小さな窓に分けて、面積のこの割合だけ塗ります。全部塗ると、はんだが多すぎて部品が浮き、足が付かなくなることがあります。50〜80 % がよく使われます。データシートに穴の図があれば、それに合わせます。100 % にすると、分けずに全部塗ります")));
+            ui.end_row();
+            ui.label(i18n::tr("ステンシルの厚さ"));
+            c.push(ui.add(egui::DragValue::new(&mut r.stencil_thickness).speed(0.005).range(0.05..=0.3).max_decimals(3).suffix(" mm")).on_hover_text(i18n::tr("注文する鉄板の厚さ。穴が小さすぎてペーストが抜けない所を、「① チェック」で知らせるために使います (ファイルには入りません)。0.10〜0.15 mm がよく使われます")));
+            ui.end_row();
+            c
+        }).inner;
+        if changed.iter().any(|r| r.drag_started() || r.gained_focus()) {
+            self.checkpoint();
+        }
+        if changed.iter().any(|r| r.changed()) {
+            self.board.rules = r;
+        }
     }
 
     /// The tab "購入リスト": what to buy for the board, with the shops' links; a few spares of the tiny parts; a CSV to keep.
@@ -164,8 +208,11 @@ impl BoardEditor {
             return;
         }
         egui::ScrollArea::horizontal().id_salt("shopping_scroll").show(ui, |ui| egui::Grid::new("shopping_grid").striped(true).show(ui, |ui| {
-            for h in ["値", "形", "買う数", "店", "番号"] {
-                ui.strong(i18n::tr(h));
+            let with_mpn = lines.iter().any(|l| !l.mpn.number.is_empty() || !l.mpn.maker.is_empty());
+            for h in ["値", "形", "買う数", "メーカー型番", "店", "番号"] {
+                if with_mpn || h != "メーカー型番" {
+                    ui.strong(i18n::tr(h));
+                }
             }
             ui.end_row();
             for l in &lines {
@@ -175,6 +222,9 @@ impl BoardEditor {
                 let count = ui.strong((need + extra).to_string());
                 if extra > 0 {
                     count.on_hover_text(i18n::trf!("必要 {need} 個 + 予備 {extra} 個"));
+                }
+                if with_mpn {
+                    ui.label(&l.mpn.number).on_hover_text(if l.mpn.maker.is_empty() { i18n::tr("メーカーの型番 (回路図の部品の設定で入れたもの)") } else { &l.mpn.maker });
                 }
                 ui.horizontal(|ui| {
                     for (shop, s) in pcb_core::shops::SHOPS.iter().zip(&l.sources) {
@@ -362,6 +412,7 @@ impl BoardEditor {
                             repaint |= ui.selectable_value(&mut pv.bottom, true, i18n::tr("裏面から")).on_hover_text(i18n::tr("基板を裏返して、裏面から見た絵にします")).changed();
                             repaint |= ui.checkbox(&mut pv.mask, i18n::tr("ソルダーマスク")).on_hover_text(i18n::tr("緑のレジスト。オフにすると、銅の配線だけが見えます")).changed();
                             repaint |= ui.checkbox(&mut pv.silk, i18n::tr("シルク")).on_hover_text(i18n::tr("シルク (白い印刷の文字と枠) の表示を切り替えます")).changed();
+                            repaint |= ui.checkbox(&mut pv.paste, i18n::tr("ペースト")).on_hover_text(i18n::tr("はんだペーストを塗る所 (ステンシルの穴) を灰色で重ねます。大きな放熱パッドは、小さな窓に分かれます")).changed();
                             ui.add(egui::Slider::new(&mut pv.zoom, 0.5..=3.0).text(i18n::tr("拡大"))).on_hover_text(i18n::tr("プレビューの拡大率です"));
                         });
                         let w = (ui.available_width() - 8.0).max(200.0) * pv.zoom;
@@ -371,6 +422,9 @@ impl BoardEditor {
                             ui.add(egui::Image::new(egui::load::SizedTexture::new(pv.texture.id(), size)));
                         });
                         ui.small(i18n::trf!("基板 {:.1} × {:.1} mm。金色 = むき出しの銅 (はんだが付く所)、緑 = マスクをかぶった配線、黒 = 穴、白 = シルク", pv.size_mm.0, pv.size_mm.1));
+                        if pv.paste {
+                            ui.small(i18n::tr("灰色 = はんだペーストを塗る所。大きな放熱パッドは小さな窓に分かれ、「実装しない」部品には塗りません"));
+                        }
                         egui::CollapsingHeader::new(i18n::tr("穴の一覧")).show(ui, |ui| {
                             egui::Grid::new("drill_grid").striped(true).show(ui, |ui| {
                                 ui.small(i18n::tr("直径"));
@@ -401,6 +455,7 @@ impl BoardEditor {
                         });
                         crate::icons::help(ui, "ガーバーは、基板の工場に渡す設計図のデータです (銅の層・シルク・外形・穴が、層ごとのファイルになります)。まとめて zip にします");
                     });
+                    self.stencil_settings(ui);
                     if let Some(dir) = &self.order.exported_to {
                         ui.colored_label(crate::theme::ok(), i18n::trf!("書き出しました: {}", dir.display()));
                         ui.colored_label(crate::theme::ok(), i18n::trf!("発注先に渡すのは「{}_gerber.zip」の1つです (部品の実装も頼むときは、BOM と CPL の csv も)", self.board.name));

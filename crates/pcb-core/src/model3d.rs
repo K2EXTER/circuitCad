@@ -1048,7 +1048,7 @@ fn shell_mouth(lo: [f64; 2], hi: [f64; 2], z: [f64; 2], c: [f64; 2], (blo, bhi):
 pub fn part_boxes(board: &Board) -> Vec<PartBox> {
     let mut out = vec![];
     for (i, part) in board.parts.iter().enumerate() {
-        if crate::assembly::is_bare_copper(&part.footprint) {
+        if !crate::assembly::is_mounted(board, part) {
             continue;
         }
         let bottom = part.side == Side::Bottom;
@@ -1204,7 +1204,7 @@ pub struct PartMesh {
 /// is on the bottom (mirrored left to right, hanging below the board).
 pub fn part_meshes(board: &Board) -> Vec<PartMesh> {
     let mut out = vec![];
-    for (i, part) in board.parts.iter().enumerate() {
+    for (i, part) in board.parts.iter().enumerate().filter(|(_, p)| !board.is_unfitted(&p.refdes)) {
         let Some(m) = board.models3d.get(&part.footprint) else { continue };
         let bottom = part.side == Side::Bottom;
         let mut mesh = m.clone();

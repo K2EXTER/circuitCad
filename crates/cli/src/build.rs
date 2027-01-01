@@ -475,6 +475,55 @@ impl Session {
         Ok(obj(json!({"ref": c.refdes, "sim_only": on})))
     }
 
+    /// The placements of the named parts ("R1,R2"), every unit of each.
+    fn placements(&self, names: &str) -> Result<Vec<usize>, String> {
+        let mut out = vec![];
+        for r in names.split(',').map(str::trim).filter(|r| !r.is_empty()) {
+            let n = out.len();
+            out.extend(self.sch.components.iter().enumerate().filter(|(_, c)| !c.kind.is_power_symbol() && c.refdes.eq_ignore_ascii_case(r)).map(|(i, _)| i));
+            if out.len() == n {
+                return Err(format!("no part {r}"));
+            }
+        }
+        Ok(out)
+    }
+
+    /// `dnp REF[,REF] [off]`: the part is not fitted: its pads stay on the board, nothing is bought, placed or pasted, and the simulation
+    /// leaves it out. Alone it lists the parts.
+    pub fn dnp(&mut self, args: &[String]) -> Res {
+        let usage = "dnp REF[,REF ...] [off]   (`dnp` alone lists the parts that are not fitted)";
+        if let Some((names, rest)) = args.split_first() {
+            let on = match rest.first().map(|s| s.to_ascii_lowercase()).as_deref() {
+                None | Some("on") => true,
+                Some("off") => false,
+                Some(_) => return Err(usage.into()),
+            };
+            for i in self.placements(names)? {
+                self.sch.components[i].dnp = on;
+            }
+        }
+        Ok(obj(json!({"dnp": self.sch.unfitted()})))
+    }
+
+    /// `mpn REF[,REF] [NUMBER] [maker=NAME]` / `mpn REF -`: the maker's part number and the maker.
+    pub fn mpn(&mut self, args: &[String]) -> Res {
+        let usage = "mpn REF[,REF ...] [NUMBER] [maker=NAME]   (`mpn REF -` clears them). Write only numbers you read in a data sheet or on a shop's page.";
+        let (names, rest) = args.split_first().ok_or(usage)?;
+        let at = self.placements(names)?;
+        for a in rest {
+            for &i in &at {
+                let c = &mut self.sch.components[i];
+                match a.strip_prefix("maker=") {
+                    Some(m) => c.maker = m.trim().to_string(),
+                    None if a == "-" => (c.maker, c.mpn) = Default::default(),
+                    None => c.mpn = a.trim().to_string(),
+                }
+            }
+        }
+        let list: Vec<Value> = at.iter().map(|&i| &self.sch.components[i]).map(|c| json!({"ref": c.refdes, "maker": c.maker, "mpn": c.mpn})).collect();
+        Ok(obj(json!({"parts": list})))
+    }
+
     /// `contact REF [at=1m] [release=6m] [bounces=4] [span=1m]` / `contact REF off`: how a switch's contact moves in a transient run
     /// (`sch_core::contact`). Without keys it shows (or starts from the default of) the motion.
     pub fn contact(&mut self, args: &[String]) -> Res {
@@ -993,6 +1042,12 @@ thermal link=Q1:RS1:150[,A:B:K/W...]   (a heat resistance between two parts thro
                 let mut part = json!({"ref": c.refdes, "type": type_name, "value": c.value, "footprint": c.footprint_name(), "pins": pins});
                 if c.sim_only {
                     part["sim_only"] = json!(true);
+                }
+                if c.dnp {
+                    part["dnp"] = json!(true);
+                }
+                if !c.mpn.is_empty() || !c.maker.is_empty() {
+                    part["mpn"] = json!({"maker": c.maker, "number": c.mpn});
                 }
                 part
             })

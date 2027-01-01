@@ -111,6 +111,8 @@ pub(super) fn apply(app: &mut App, a: &Args) {
     if a.has("--order") {
         // `--order N`: its tab, from 1 (the check, the picture, the files, the shopping list)
         let tab = a.num::<usize>("--order").and_then(|n| crate::board_editor::OrderTab::ALL.get(n.wrapping_sub(1)).copied()).unwrap_or_default();
+        // `--order-paste`: the picture with the solder paste on it
+        app.board_ed.show_order_paste(a.has("--order-paste"));
         app.board_ed.open_order_at(tab);
     }
     // --nets: the window with the table of the nets

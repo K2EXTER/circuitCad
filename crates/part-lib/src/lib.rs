@@ -564,6 +564,15 @@ pub fn remove(dir: &Path, name: &str) -> std::io::Result<usize> {
     Ok(n)
 }
 
+/// The library part a component stands for: the one of that name with that footprint (many parts share a footprint's name, and each
+/// has its own pin numbers on its pads), else any part with the footprint (a circuit saved before the part got its name back).
+pub fn part_for<'a>(library: &'a [PartDef], name: Option<&str>, footprint: &str) -> Option<&'a PartDef> {
+    library
+        .iter()
+        .find(|d| Some(d.name.as_str()) == name && d.footprint_name() == footprint)
+        .or_else(|| library.iter().find(|d| d.footprint_name() == footprint))
+}
+
 /// The pin-trading rules of the part named `name` (the symbol's name in the schematic): the library's own, else the built-in ones of
 /// the 74HC gates (a copy in the user's library from before the rules were written has none; "74HC32D" is the 74HC32 in a SOIC).
 pub fn swap_for(name: &str, lib: &[PartDef]) -> Option<pcb_core::swap::SwapSpec> {

@@ -21,6 +21,10 @@ pub enum What {
     Footprint { from: String, to: String },
     /// Another kind of part, or another library symbol or model.
     Model,
+    /// Left off now (true), or fitted again.
+    Unfitted(bool),
+    /// The maker or the maker's part number.
+    Mpn { from: String, to: String },
     /// Something else of the part: its heat data, whether it is only for the simulation, the shops' numbers.
     Settings,
     Moved,
@@ -70,6 +74,9 @@ impl Change {
             What::Value { from, to } => format!("{r} の値 {} → {}", or_none(from), or_none(to)),
             What::Footprint { from, to } => format!("{r} のフットプリント {} → {}", or_none(from), or_none(to)),
             What::Model => format!("{r} の部品の種類かモデルが変わった"),
+            What::Unfitted(true) => format!("{r} を「実装しない」にした"),
+            What::Unfitted(false) => format!("{r} を実装することにした"),
+            What::Mpn { from, to } => format!("{r} のメーカーの型番 {} → {}", or_none(from), or_none(to)),
             What::Settings => format!("{r} の設定 (熱・店の番号など) が変わった"),
             What::Moved => format!("{r} を動かした"),
             What::Pin { pin, from, to } => format!("{r} の {pin} ピンのつながり: {from} → {to}"),
@@ -163,11 +170,19 @@ pub fn diff(old: &Schematic, new: &Schematic) -> Vec<Change> {
         if a.kind != b.kind || a.custom != b.custom || a.pin_names != b.pin_names || a.sub != b.sub {
             add(What::Model);
         }
+        if a.dnp != b.dnp {
+            add(What::Unfitted(b.dnp));
+        }
+        let mpn = |c: &Component| format!("{} {}", c.maker, c.mpn).trim().to_string();
+        if mpn(a) != mpn(b) {
+            add(What::Mpn { from: mpn(a), to: mpn(b) });
+        }
         // the rest: the part as it was, with what is looked at above and its place taken from the newer one
         let mut rest = a.clone();
         (rest.refdes, rest.value, rest.footprint) = (b.refdes.clone(), b.value.clone(), b.footprint.clone());
         (rest.kind, rest.custom, rest.pin_names, rest.sub) = (b.kind, b.custom.clone(), b.pin_names.clone(), b.sub.clone());
         (rest.pos, rest.rot) = (b.pos, b.rot);
+        (rest.dnp, rest.maker, rest.mpn) = (b.dnp, b.maker.clone(), b.mpn.clone());
         if serde_json::to_value(&rest).ok() != serde_json::to_value(b).ok() {
             add(What::Settings);
         }

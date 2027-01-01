@@ -698,11 +698,17 @@ impl Session {
             None => None,
         };
         let (parts, nets) = self.netlist_of();
+        let (unfitted, mpn) = (self.sch.unfitted(), self.sch.maker_numbers());
         let board = self.board_mut()?;
         let mut checks = pcb_core::fab::preflight(board, fab);
         // a board that no longer matches the schematic (nothing to compare before the first import or without a schematic)
         if !board.parts.is_empty() && !parts.is_empty() {
-            let d = pcb_core::netlist::diff(board, &parts, &nets);
+            let mut d = pcb_core::netlist::diff(board, &parts, &nets);
+            for r in pcb_core::netlist::build_changes(board, &unfitted, &mpn) {
+                if !d.changed.contains(&r) {
+                    d.changed.push(r);
+                }
+            }
             if !d.is_empty() {
                 checks.insert(0, pcb_core::fab::schematic_sync_check(&d.summary(), d.blocking()));
             }

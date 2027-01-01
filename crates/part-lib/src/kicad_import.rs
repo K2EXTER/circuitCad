@@ -226,9 +226,13 @@ pub fn import(k: &KicadSch) -> Imported {
             }
         }
         if p.dnp {
-            c.sim_only = true;
-            notes.push(format!("{refdes} は KiCad で「実装しない」になっています。シミュレーション専用の部品として取り込みました (基板と部品表には出ません)。"));
+            c.dnp = true;
+            notes.push(format!("{refdes} は KiCad で「実装しない」になっています。ここでも「実装しない」にしました (パッドは基板に残り、部品表とシミュレーションには入りません)。"));
         }
+        // the names people give these fields in KiCad differ
+        let field = |names: &[&str]| p.fields.iter().find(|(k, _)| names.iter().any(|n| k.trim().eq_ignore_ascii_case(n))).map(|(_, v)| v.trim().to_string()).unwrap_or_default();
+        c.maker = field(&["Manufacturer", "Manufacturer_Name", "MFR", "Mfr."]);
+        c.mpn = field(&["MPN", "Manufacturer Part Number", "Manufacturer_Part_Number", "Mfr. Part", "Mfr. Part #", "MFR_PN", "Part Number"]);
         let have: Vec<String> = c.pins().into_iter().map(|(n, _)| n).collect();
         for pin in &p.pins {
             let ours = match kind {

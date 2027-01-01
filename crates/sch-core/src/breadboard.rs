@@ -172,9 +172,10 @@ fn is_off_board(c: &Component) -> bool {
 
 /// A simulation-only part that is not a source: it stands in for what the board is joined to (the thing measured, a resistor on a
 /// sub-board). It is not built, so the prototype layouts give it no place and no wire; when the board runs, its pins join the
-/// board's nets of the same names (as a simulation-only pin does), so it sits on the board's terminals (L8).
+/// board's nets of the same names (as a simulation-only pin does), so it sits on the board's terminals (L8). A part that is not
+/// fitted (`dnp`) has no place either, and no element in the simulation.
 pub fn stands_in(c: &Component) -> bool {
-    c.sim_only && !is_off_board(c) && !matches!(c.kind, Kind::Ground | Kind::Power)
+    (c.sim_only || c.dnp) && !is_off_board(c) && !matches!(c.kind, Kind::Ground | Kind::Power)
 }
 
 /// The pins that are not leads on the board but keep the schematic's net when it runs: a library part's simulation-only pins (a

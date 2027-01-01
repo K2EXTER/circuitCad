@@ -466,6 +466,19 @@ impl BoardEditor {
             }
         }
         ribbon::flush(painter, &mut shapes);
+        // a cross over the place of a part that is not fitted
+        for part in self.board.parts.iter().filter(|p| self.board.is_unfitted(&p.refdes) && self.side_visible(p.side)) {
+            let (mut lo, mut hi) = (Point::new(f64::MAX, f64::MAX), Point::new(f64::MIN, f64::MIN));
+            for q in self.board.pads.iter().filter(|q| q.refdes == part.refdes) {
+                let (a, b) = q.bounds();
+                (lo, hi) = (Point::new(lo.x.min(a.x), lo.y.min(a.y)), Point::new(hi.x.max(b.x), hi.y.max(b.y)));
+            }
+            if lo.x < hi.x {
+                let s = Stroke::new(1.6, Color32::from_rgb(250, 200, 70));
+                painter.line_segment([self.to_screen(rect, lo), self.to_screen(rect, hi)], s);
+                painter.line_segment([self.to_screen(rect, Point::new(lo.x, hi.y)), self.to_screen(rect, Point::new(hi.x, lo.y))], s);
+            }
+        }
         // a small padlock at the corner of every fixed part
         for part in self.board.parts.iter().filter(|p| self.board.is_locked(&p.refdes) && self.side_visible(p.side)) {
             let pads: Vec<&pcb_core::Pad> = self.board.pads.iter().filter(|q| q.refdes == part.refdes).collect();

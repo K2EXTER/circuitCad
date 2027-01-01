@@ -244,7 +244,7 @@ fn noise_pins(x: &Ctx) -> Vec<Problem> {
             }
             let at = Ctx::pin_at(c, &p.number).or(Some(c.pos));
             let where_ = format!("{} の {}", c.refdes, p.name);
-            let caps: Vec<&Component> = x.s.components.iter().filter(|q| role(q) == Some('C') && x.ends(q).is_some_and(|(a, b)| a == n || b == n)).collect();
+            let caps: Vec<&Component> = x.s.components.iter().filter(|q| !q.dnp && role(q) == Some('C') && x.ends(q).is_some_and(|(a, b)| a == n || b == n)).collect();
             if caps.is_empty() {
                 out.push(Problem::new(
                     Severity::Info,
@@ -322,7 +322,7 @@ fn companions(x: &Ctx) -> Vec<Problem> {
             }
             let present = match t {
                 Some(t) => x.between(k, p, t),
-                None if to_net.is_some() => x.s.components.iter().filter(|q| role(q) == Some(k)).filter(|q| x.ends(q).is_some_and(|(a, b)| (a == p) != (b == p))).collect(),
+                None if to_net.is_some() => x.s.components.iter().filter(|q| !q.dnp && role(q) == Some(k)).filter(|q| x.ends(q).is_some_and(|(a, b)| (a == p) != (b == p))).collect(),
                 None => vec![],
             };
             let pin_name = x.lib_pin(&c.refdes, pin).map_or(String::new(), |(n, _)| format!(" ({n})"));

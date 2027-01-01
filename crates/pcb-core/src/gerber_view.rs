@@ -353,6 +353,7 @@ pub struct Preview {
     copper: [Vec<u8>; 2],
     mask: [Vec<u8>; 2],
     silk: [Vec<u8>; 2],
+    paste: [Option<Vec<u8>>; 2],
     board: Vec<u8>,
     holes: Vec<u8>,
     /// `(diameter, count, plated)` for the drill summary.
@@ -418,6 +419,8 @@ impl Preview {
             copper: [layer(".GTL")?, layer(".GBL")?],
             mask: [layer(".GTS")?, layer(".GBS")?],
             silk: [layer(".GTO")?, layer(".GBO")?],
+            // (only the sides with paste have the file)
+            paste: [layer(".GTP").ok(), layer(".GBP").ok()],
             board,
             holes,
             drills,
@@ -428,6 +431,11 @@ impl Preview {
     /// RGBA pixels, row by row. `bottom` looks at the board from the back (mirrored). Each pixel is the
     /// average of `SUPERSAMPLE` x `SUPERSAMPLE` samples, so the edges of tracks, pads and the outline are smooth.
     pub fn render(&self, bottom: bool, show_mask: bool, show_silk: bool) -> Vec<[u8; 4]> {
+        self.render_with(bottom, show_mask, show_silk, false)
+    }
+
+    /// `render`, with the solder paste on the pads (grey) when it is asked for.
+    pub fn render_with(&self, bottom: bool, show_mask: bool, show_silk: bool, show_paste: bool) -> Vec<[u8; 4]> {
         let (w, h) = (self.frame.w, self.frame.h);
         let fw = self.fine.w;
         let side = bottom as usize;
@@ -450,6 +458,9 @@ impl Preview {
                         }
                         if show_silk && self.silk[side][src] != 0 {
                             c = [238, 238, 232];
+                        }
+                        if show_paste && self.paste[side].as_ref().is_some_and(|p| p[src] != 0) {
+                            c = [176, 182, 190];
                         }
                         if self.holes[src] != 0 {
                             c = [22, 22, 22];

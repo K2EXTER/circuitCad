@@ -67,6 +67,7 @@ pub mod nettable;
 pub mod outline;
 pub mod padentry;
 pub mod par;
+pub mod paste;
 pub mod picture;
 pub mod quality;
 pub mod pinlabels;

@@ -7,10 +7,15 @@ pub const HEAT_PAD_AREA: f64 = 4.0;
 /// The heat pads of the board: (index into `board.pads`, area in mm²). A pad counts when it is surface-mount,
 /// at least `HEAT_PAD_AREA`, on a part with three or more pads, and more than twice as big as any other pad of it.
 pub fn heat_pads(board: &Board) -> Vec<(usize, f64)> {
+    pads_standing_out(board, HEAT_PAD_AREA)
+}
+
+/// The same for pads from `least` mm² on (the solder paste asks for smaller ones too).
+pub fn pads_standing_out(board: &Board, least: f64) -> Vec<(usize, f64)> {
     let area = |p: &Pad| p.shape.area();
     let mut out = vec![];
     for (i, p) in board.pads.iter().enumerate() {
-        if p.drill.is_some() || p.refdes.is_empty() || area(p) < HEAT_PAD_AREA {
+        if p.drill.is_some() || p.refdes.is_empty() || area(p) < least {
             continue;
         }
         let others: Vec<f64> = board.pads.iter().enumerate().filter(|(j, q)| *j != i && q.refdes == p.refdes).map(|(_, q)| area(q)).collect();

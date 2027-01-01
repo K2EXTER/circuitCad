@@ -297,6 +297,15 @@ pub struct Component {
     /// capacitor (which has no library part to carry one); it wins over the numbers of the library part. See `shop_numbers`.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub shops: std::collections::BTreeMap<String, String>,
+    /// Who makes the part that is bought, and the maker's own part number: for the bill of materials and the shopping list.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub maker: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub mpn: String,
+    /// Not fitted ("DNP"): its place is on the board, but nothing is bought, pasted or soldered there. The simulation leaves it out
+    /// as well, so that it runs the board as it is built.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub dnp: bool,
     /// How this part goes onto a board built by hand (a stripboard, a perfboard, a breadboard), chosen by the person; None: from its
     /// footprint (`mount::mount_of`). See `mount::mount_for`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -312,6 +321,19 @@ pub struct Component {
     /// How a switch's contact moves in a transient run (closes, opens, bounces): `contact.rs`. `None`: it stays at rest.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub contact: Option<contact::ContactMotion>,
+}
+
+impl Schematic {
+    /// The parts that are not fitted (`Component::dnp`), of every sheet.
+    pub fn unfitted(&self) -> Vec<String> {
+        self.flat().components.iter().filter(|c| c.dnp).map(|c| c.refdes.clone()).collect()
+    }
+
+    /// The maker and the maker's part number of the parts that have one: (reference designator, maker, number).
+    pub fn maker_numbers(&self) -> Vec<(String, String, String)> {
+        let set = |c: &&Component| !c.maker.trim().is_empty() || !c.mpn.trim().is_empty();
+        self.flat().components.iter().filter(set).map(|c| (c.refdes.clone(), c.maker.trim().to_string(), c.mpn.trim().to_string())).collect()
+    }
 }
 
 impl Component {
@@ -725,7 +747,7 @@ impl Schematic {
             theta_jc: 0.0,
             heatsink: 0.0,
             sub: None,
-            shops: Default::default(),
+            shops: Default::default(), maker: String::new(), mpn: String::new(), dnp: false,
             mount: None,
             adapter: None,
             two_columns: false,
@@ -777,6 +799,7 @@ impl Schematic {
             c.refdes = src.refdes.clone();
             c.value = src.value.clone();
             c.footprint = src.footprint.clone();
+            (c.maker, c.mpn, c.dnp) = (src.maker.clone(), src.mpn.clone(), src.dnp);
             let mut s = sym.clone();
             s.unit = unit;
             c.custom = Some(s);
@@ -848,7 +871,7 @@ impl Schematic {
             theta_jc: 0.0,
             heatsink: 0.0,
             sub: None,
-            shops: Default::default(),
+            shops: Default::default(), maker: String::new(), mpn: String::new(), dnp: false,
             mount: None,
             adapter: None,
             two_columns: false,

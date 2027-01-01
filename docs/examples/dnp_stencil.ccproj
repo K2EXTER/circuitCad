@@ -1,0 +1,2916 @@
+{
+ "version": 1,
+ "schematic": {
+  "components": [
+   {
+    "custom": null,
+    "footprint": "PinHeader_1x2",
+    "kind": {
+     "Header": 2
+    },
+    "pos": [
+     8,
+     12
+    ],
+    "refdes": "J1",
+    "rot": 0,
+    "value": "Conn"
+   },
+   {
+    "custom": null,
+    "footprint": "PinHeader_1x2",
+    "kind": {
+     "Header": 2
+    },
+    "pos": [
+     8,
+     20
+    ],
+    "refdes": "J2",
+    "rot": 0,
+    "value": "Conn"
+   },
+   {
+    "custom": {
+     "companions": [
+      {
+       "kind": "C",
+       "name": "CIN",
+       "note": "入力のセラミック",
+       "pin": "7",
+       "to": "GND",
+       "value": "2.2u"
+      },
+      {
+       "kind": "C",
+       "name": "COUT",
+       "note": "出力のセラミック 2.2 µF 以上 (ESR 0.001〜0.3 Ω)",
+       "pin": "1",
+       "to": "GND",
+       "value": "2.2u"
+      }
+     ],
+     "name": "ADP7118ARDZ",
+     "pins": [
+      {
+       "kind": "power_in",
+       "name": "VIN",
+       "number": "7",
+       "side": "left"
+      },
+      {
+       "kind": "input",
+       "name": "EN",
+       "number": "5",
+       "side": "left"
+      },
+      {
+       "kind": "passive",
+       "name": "SS",
+       "number": "6",
+       "side": "left"
+      },
+      {
+       "kind": "power_out",
+       "name": "VOUT",
+       "number": "1",
+       "side": "right"
+      },
+      {
+       "kind": "input",
+       "name": "ADJ",
+       "number": "3",
+       "side": "right"
+      },
+      {
+       "kind": "power_in",
+       "name": "GND",
+       "number": "4",
+       "side": "bottom"
+      }
+     ],
+     "prefix": "U",
+     "ratings": {
+      "i_max": 0.2,
+      "rows": [
+       {
+        "name": "出力電圧",
+        "value": "ADJ 1.2 V (1.1904〜1.2096 V)、出力 = 1.2 V × (1 + R1/R2)"
+       },
+       {
+        "name": "入力電圧",
+        "value": "2.7〜20 V"
+       },
+       {
+        "name": "出力電流",
+        "value": "200 mA まで"
+       },
+       {
+        "condition": "IO = 200 mA",
+        "name": "ドロップアウト電圧",
+        "value": "200 mV (代表)"
+       },
+       {
+        "name": "電流制限",
+        "value": "360 mA (代表)"
+       }
+      ],
+      "v_max": 20.0
+     },
+     "sim": {
+      "element": "",
+      "kind": "subckt",
+      "limits": [
+       "データシートの typ の値から作った等価モデルです (メーカーのモデルではありません)。出典: ADI ADP7118 データシート Rev. H の表 1 と応用の情報 (EN・ソフトスタート)。データシートとの比べは docs/models/regulators.md。",
+       "再現しているもの: 出力 1.2 V、ライン・レギュレーション、ロード・レギュレーション、ドロップアウト、グラウンド電流 0.05 mA (入力が数 V 以上で)、電流制限 (入出力の差で変わる)、リップル除去 88 dB (10000 Hz。周波数による違いはデータシートのグラフに合わせた: 1 kHz で 92 dB、10 kHz で 88 dB、100 kHz で 70 dB)、出力雑音 29.4 nV/√Hz (データシートの雑音の密度の図の形に合わせた: 4467 Hz より下で 1/f に上がり、422 kHz の辺りから下がる (2 次、Q 0.6)。高さは表の rms に合わせた)。",
+       "SENSE/ADJ ピンを 1.2 V に保ちます: OUT につなぐと出力 1.2 V、OUT と GND の間の分圧 (R1・R2) を通すと出力 = 1.2 V × (1 + R1/R2)。SENSE をつながないと出力は上がりきるので、必ず OUT か分圧につないでください (SENSE に流れ込む電流 0.01 µA)。入力が 2.69 V (UVLO) を超え、EN が 1.22 V を超えると動きます (しきい値のヒステリシスは入れていない。EN は使わなければ VIN へ)。起動: EN から出力の 90 % まで 380 µs (SS ピンを開放のとき)。SS ピンと GND の間の CSS で 0.6 V × CSS ÷ 1.15 µA だけ長くなります (SS を GND につながないこと)。グラウンド電流は出力電流 1 A あたり 0.65 mA 増え、停止中は 1.8 µA。",
+       "データシートの表に無い値: ライン・レギュレーションは表に ±0.015 %/V (min・max) だけで typ が無いので 0 とした。PSRR の 100 Hz・1 kHz は図 31 (VOUT = 5 V、ヘッドルーム 2 V) から読んだ (10 kHz 以上は表の VIN = 7 V・VOUT = 5 V の値で、ほかの電圧の品にも同じ値を使った)。",
+       "出力電圧の部品ごとの違い (1.1904〜1.2096 V、データシートの min と max) は、ばらつき・最悪ケースの解析でだけ入ります (ふだんの解析は typ)。",
+       "温度による出力電圧の変化 (ADP7142 の図 16 (VOUT = 3.3 V)。25 ℃ からの割合、IOUT 10 mA 付近の曲線): -40〜125 ℃ で 25 ℃ から -0.32〜+0.00 %。温度を設定した解析・温度スイープ・自己発熱で効きます (27 ℃ でデータシートの 25 ℃ の値)。",
+       "出力は電流を出すだけで吸い込みません (実物と同じ)。外から電流を押し込まれると、出力は 100 kΩ (帰還の抵抗と漏れの代わり) を通して上がります。出力から入力へは、出力の素子の寄生ダイオードがあり、入力が出力より下がる (電源を切る・逆につなぐ) と出力の電流が入力へ流れます。",
+       "扱わないもの: 出力電圧以外の温度による変化、熱による停止、負荷や入力が急に変わったときの応答、出力の容量による安定性。",
+       "最終の確認は、メーカーの公式モデルで行ってください。"
+      ],
+      "name": "ADP7118ARDZ",
+      "origin": {
+       "kind": "equivalent",
+       "source": "ADI ADP7118 データシート Rev. H の表 1 (SPECIFICATIONS)。VIN = 2.7 V、IOUT = 10 mA、25 °C"
+      },
+      "params": {
+       "dropout": 0.915789474,
+       "vout": 1.2
+      },
+      "pins": [
+       "7",
+       "4",
+       "1",
+       "3",
+       "5",
+       "6"
+      ],
+      "text": ".subckt ADP7118ARDZ in gnd out sense en ss\n* line regulation through a slow path (the data sheet's DC figure) and the ripple from the input (flat, the ripple rejection)\nElf lfa gnd in gnd 1\nRlf lfa lf 1.59Meg\nClf lf gnd 100n\n* the ripple rising with frequency: high-passes of a copy of the input, fitted to the data sheet's ripple rejection graph\nErh rhi 0 in gnd 1\nCrh0 rhi rh0 1.59155e-05\nRrh0 rh0 0 1k\nCrh1 rhi rh1 2.42025e-12\nRrh1 rh1 0 1k\n* output noise (taken as flat over the data sheet's band): a 1 k resistor's noise, scaled\nRnz nz gnd 1k\n* its shape, fitted to the data sheet's noise density graph: rising as 1/f below a corner, falling above the loop's bandwidth\n* flicker Rnz 4467\nEnf nf1 gnd nz gnd 1\nBnf nf1 nf2 I=V(nf1,nf2)/629.026\nLnf nf2 nf3 0.000142443\nCnf nf3 gnd 1e-09\n* the output's difference from part to part (0 V; the variation analyses move it between the data sheet's min and max)\nVtol vt gnd DC 0\n* spread Vtol -0.0096 0.0096 vout (data sheet: 1.1904 to 1.2096 V)\nBtgt t0 gnd V=1.2+-2.40751e-05*(V(lf,gnd)-2.7)+2.40751e-05*(V(in,gnd)-2.7)+V(vt,gnd)+1.2*(6.57143e-05*(min(temp,-5)--40)+2e-05*(limit(temp,-5,25)--5)+-2e-05*(limit(temp,25,85)-25)+-5e-05*(max(temp,85)-85)+-0.00286)+1.06227e-08*V(rh0)+0.215386*V(rh1)\nEn tgt t0 nf3 gnd 7.23242\n* the ceiling the input leaves (the dropout)\nBdo ind gnd V=V(in,gnd)-0.0210526-0.870737*I(Vs)\n* on: the input above its undervoltage lockout and EN above its threshold\nBon on gnd V=step(V(in,gnd)-2.69,0.05)*step(V(en,gnd)-1.22,0.01)\nRen en gnd 100Meg\n* soft start: 1.15 uA into 728.333 pF and the SS pin's CSS (90 % of the output at 0.6 V); discharged while off\nBss gnd ss I=V(on,gnd)*1.15e-06*limit((1-V(ss,gnd))/0.05,0,1)\nCss ss gnd 7.28333e-10\nRssl ss gnd 1G\nBsd ss gnd I=(1-V(on,gnd))*V(ss,gnd)/1k\n* SENSE/ADJ held at the target: wired to OUT a fixed output, through a divider a higher one\nRsen sense gnd 1.2e+08\nBfb fb gnd V=V(tgt,gnd)*limit(V(ss,gnd)/0.666667,0,1)+V(out,gnd)-V(sense,gnd)\n* the target, no higher than the dropout's ceiling\nEx1 xh1 gnd fb ind 1000\nD1 xh1 yh1 DREG\nRy1 yh1 gnd 1k\nEy1 y1 gnd yh1 gnd 0.001\nEc1 c1 gnd fb y1 1\n* the current limit: the current the target asks for (amps as volts), no more than the limit\nBu u gnd V=(V(c1,gnd)-V(out,gnd))/0.024\nBlim cl gnd V=limit(0.36+0*(V(in,gnd)-V(out,gnd)-1),0.36,0.36)\nEx2 xh2 gnd u cl 1000\nD2 xh2 yh2 DREG\nRy2 yh2 gnd 1k\nEy2 y2 gnd yh2 gnd 0.001\nEc2 uc gnd u y2 1\nBc2 c2 gnd V=V(out,gnd)+0.024*V(uc,gnd)\n* output through the load regulation's resistance, one way only: the pass element sources the output's current from the\n* input but cannot sink it (a current pushed into the output raises it, through 100 kohm to the reference: the\n* feedback's and the pass element's leakage); the diode below carries a dead or reversed input\nEo o gnd c2 gnd 1\nVs o os DC 0\nBro os out I=max(V(os,out),0)/0.024\nRsink out gnd 100000\n* the pass element's parasitic diode from the output back to the input: a dead or reversed input pulls the output down\nDback out in DREG\nBin in gnd I=max(I(Vs)-max(V(out,gnd),0)/100000,0)\n* ground current: on (growing with the output current) or in shutdown, flat above a few volts\nBq in gnd I=(5e-05*V(on,gnd)+1.8e-06*(1-V(on,gnd)))*tanh(V(in,gnd)/2)+0.00065*I(Vs)\n.model DREG D(IS=1e-12 N=1)\n.ends ADP7118ARDZ"
+     }
+    },
+    "footprint": "SOIC-8-1EP",
+    "kind": "Custom",
+    "maker": "Analog Devices",
+    "mpn": "ADP7118ARDZ",
+    "pos": [
+     38,
+     21
+    ],
+    "refdes": "U1",
+    "rot": 0,
+    "value": "ADP7118ARDZ"
+   },
+   {
+    "custom": null,
+    "footprint": "C_0805",
+    "kind": "Capacitor",
+    "pos": [
+     8,
+     29
+    ],
+    "refdes": "C1",
+    "rot": 1,
+    "value": "2.2u"
+   },
+   {
+    "custom": null,
+    "footprint": "C_0805",
+    "kind": "Capacitor",
+    "pos": [
+     13,
+     25
+    ],
+    "refdes": "C2",
+    "rot": 1,
+    "value": "2.2u"
+   },
+   {
+    "custom": null,
+    "footprint": "C_0805",
+    "kind": "Capacitor",
+    "pos": [
+     28,
+     28
+    ],
+    "refdes": "C3",
+    "rot": 1,
+    "value": "1n"
+   },
+   {
+    "custom": null,
+    "footprint": "R_0805",
+    "kind": "Resistor",
+    "maker": "YAGEO",
+    "mpn": "RC0805FR-0721KL",
+    "pos": [
+     38,
+     14
+    ],
+    "refdes": "R1",
+    "rot": 0,
+    "value": "21k"
+   },
+   {
+    "custom": null,
+    "footprint": "R_0805",
+    "kind": "Resistor",
+    "maker": "YAGEO",
+    "mpn": "RC0805FR-0712KL",
+    "pos": [
+     45,
+     27
+    ],
+    "refdes": "R2",
+    "rot": 1,
+    "value": "12k"
+   },
+   {
+    "custom": null,
+    "dnp": true,
+    "footprint": "R_0805",
+    "kind": "Resistor",
+    "maker": "YAGEO",
+    "mpn": "RC0805FR-0715KL",
+    "pos": [
+     50,
+     27
+    ],
+    "refdes": "R3",
+    "rot": 1,
+    "value": "15k"
+   },
+   {
+    "custom": null,
+    "footprint": "PinHeader_1x2_PM",
+    "kind": "VSource",
+    "pos": [
+     8,
+     40
+    ],
+    "refdes": "V1",
+    "rot": 0,
+    "sim_only": true,
+    "value": "12"
+   },
+   {
+    "custom": null,
+    "footprint": "R_0805",
+    "kind": "Resistor",
+    "pos": [
+     18,
+     25
+    ],
+    "refdes": "RL1",
+    "rot": 1,
+    "sim_only": true,
+    "value": "330"
+   },
+   {
+    "custom": null,
+    "footprint": "",
+    "kind": "Power",
+    "pos": [
+     10,
+     12
+    ],
+    "refdes": "#PWR01",
+    "rot": 0,
+    "value": "VIN"
+   },
+   {
+    "custom": null,
+    "footprint": "",
+    "kind": "Ground",
+    "pos": [
+     10,
+     14
+    ],
+    "refdes": "#PWR02",
+    "rot": 0,
+    "value": "GND"
+   },
+   {
+    "custom": null,
+    "footprint": "",
+    "kind": "Ground",
+    "pos": [
+     10,
+     22
+    ],
+    "refdes": "#PWR03",
+    "rot": 0,
+    "value": "GND"
+   },
+   {
+    "custom": null,
+    "footprint": "",
+    "kind": "Power",
+    "pos": [
+     34,
+     19
+    ],
+    "refdes": "#PWR04",
+    "rot": 0,
+    "value": "VIN"
+   },
+   {
+    "custom": null,
+    "footprint": "",
+    "kind": "Ground",
+    "pos": [
+     38,
+     26
+    ],
+    "refdes": "#PWR05",
+    "rot": 0,
+    "value": "GND"
+   },
+   {
+    "custom": null,
+    "footprint": "",
+    "kind": "Power",
+    "pos": [
+     8,
+     27
+    ],
+    "refdes": "#PWR06",
+    "rot": 0,
+    "value": "VIN"
+   },
+   {
+    "custom": null,
+    "footprint": "",
+    "kind": "Ground",
+    "pos": [
+     8,
+     31
+    ],
+    "refdes": "#PWR07",
+    "rot": 0,
+    "value": "GND"
+   },
+   {
+    "custom": null,
+    "footprint": "",
+    "kind": "Ground",
+    "pos": [
+     13,
+     27
+    ],
+    "refdes": "#PWR08",
+    "rot": 0,
+    "value": "GND"
+   },
+   {
+    "custom": null,
+    "footprint": "",
+    "kind": "Ground",
+    "pos": [
+     28,
+     30
+    ],
+    "refdes": "#PWR09",
+    "rot": 0,
+    "value": "GND"
+   },
+   {
+    "custom": null,
+    "footprint": "",
+    "kind": "Ground",
+    "pos": [
+     45,
+     29
+    ],
+    "refdes": "#PWR10",
+    "rot": 0,
+    "value": "GND"
+   },
+   {
+    "custom": null,
+    "footprint": "",
+    "kind": "Ground",
+    "pos": [
+     50,
+     29
+    ],
+    "refdes": "#PWR11",
+    "rot": 0,
+    "value": "GND"
+   },
+   {
+    "custom": null,
+    "footprint": "",
+    "kind": "Power",
+    "pos": [
+     8,
+     38
+    ],
+    "refdes": "#PWR12",
+    "rot": 0,
+    "value": "VIN"
+   },
+   {
+    "custom": null,
+    "footprint": "",
+    "kind": "Ground",
+    "pos": [
+     8,
+     42
+    ],
+    "refdes": "#PWR13",
+    "rot": 0,
+    "value": "GND"
+   },
+   {
+    "custom": null,
+    "footprint": "",
+    "kind": "Ground",
+    "pos": [
+     18,
+     27
+    ],
+    "refdes": "#PWR14",
+    "rot": 0,
+    "value": "GND"
+   }
+  ],
+  "labels": [
+   {
+    "pos": [
+     32,
+     23
+    ],
+    "text": "SS"
+   },
+   {
+    "pos": [
+     46,
+     25
+    ],
+    "text": "FB"
+   },
+   {
+    "pos": [
+     28,
+     14
+    ],
+    "text": "VOUT"
+   },
+   {
+    "pos": [
+     34,
+     21
+    ],
+    "text": "VIN"
+   }
+  ],
+  "layout_version": 1,
+  "wires": [
+   {
+    "a": [
+     28,
+     26
+    ],
+    "b": [
+     31,
+     26
+    ]
+   },
+   {
+    "a": [
+     31,
+     26
+    ],
+    "b": [
+     31,
+     23
+    ]
+   },
+   {
+    "a": [
+     31,
+     23
+    ],
+    "b": [
+     32,
+     23
+    ]
+   },
+   {
+    "a": [
+     32,
+     23
+    ],
+    "b": [
+     34,
+     23
+    ]
+   },
+   {
+    "a": [
+     40,
+     14
+    ],
+    "b": [
+     43,
+     14
+    ]
+   },
+   {
+    "a": [
+     43,
+     25
+    ],
+    "b": [
+     45,
+     25
+    ]
+   },
+   {
+    "a": [
+     43,
+     14
+    ],
+    "b": [
+     43,
+     22
+    ]
+   },
+   {
+    "a": [
+     43,
+     22
+    ],
+    "b": [
+     43,
+     25
+    ]
+   },
+   {
+    "a": [
+     42,
+     22
+    ],
+    "b": [
+     43,
+     22
+    ]
+   },
+   {
+    "a": [
+     45,
+     25
+    ],
+    "b": [
+     46,
+     25
+    ]
+   },
+   {
+    "a": [
+     46,
+     25
+    ],
+    "b": [
+     50,
+     25
+    ]
+   },
+   {
+    "a": [
+     10,
+     20
+    ],
+    "b": [
+     11,
+     20
+    ]
+   },
+   {
+    "a": [
+     11,
+     20
+    ],
+    "b": [
+     11,
+     23
+    ]
+   },
+   {
+    "a": [
+     11,
+     23
+    ],
+    "b": [
+     13,
+     23
+    ]
+   },
+   {
+    "a": [
+     13,
+     23
+    ],
+    "b": [
+     18,
+     23
+    ]
+   },
+   {
+    "a": [
+     18,
+     23
+    ],
+    "b": [
+     27,
+     23
+    ]
+   },
+   {
+    "a": [
+     27,
+     23
+    ],
+    "b": [
+     27,
+     14
+    ]
+   },
+   {
+    "a": [
+     36,
+     14
+    ],
+    "b": [
+     36,
+     17
+    ]
+   },
+   {
+    "a": [
+     36,
+     17
+    ],
+    "b": [
+     42,
+     17
+    ]
+   },
+   {
+    "a": [
+     42,
+     17
+    ],
+    "b": [
+     42,
+     20
+    ]
+   },
+   {
+    "a": [
+     27,
+     14
+    ],
+    "b": [
+     28,
+     14
+    ]
+   },
+   {
+    "a": [
+     28,
+     14
+    ],
+    "b": [
+     36,
+     14
+    ]
+   }
+  ]
+ },
+ "board": {
+  "name": "board",
+  "outline": [
+   {
+    "x": 0.0,
+    "y": 0.0
+   },
+   {
+    "x": 26.0,
+    "y": 0.0
+   },
+   {
+    "x": 26.0,
+    "y": 24.0
+   },
+   {
+    "x": 0.0,
+    "y": 24.0
+   }
+  ],
+  "tracks": [
+   {
+    "side": "Top",
+    "a": {
+     "x": 16.2,
+     "y": 13.905
+    },
+    "b": {
+     "x": 16.2,
+     "y": 14.8
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 16.2,
+     "y": 14.8
+    },
+    "b": {
+     "x": 16.0,
+     "y": 14.8
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 16.0,
+     "y": 14.8
+    },
+    "b": {
+     "x": 16.0,
+     "y": 16.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 16.2,
+     "y": 10.095
+    },
+    "b": {
+     "x": 16.2,
+     "y": 9.200000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 16.2,
+     "y": 9.200000000000001
+    },
+    "b": {
+     "x": 16.0,
+     "y": 9.4
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 16.0,
+     "y": 9.4
+    },
+    "b": {
+     "x": 16.0,
+     "y": 8.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 10.8,
+     "y": 13.905
+    },
+    "b": {
+     "x": 10.8,
+     "y": 14.8
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 10.8,
+     "y": 14.8
+    },
+    "b": {
+     "x": 11.0,
+     "y": 14.600000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 11.0,
+     "y": 14.600000000000001
+    },
+    "b": {
+     "x": 11.0,
+     "y": 16.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 8.0,
+     "y": 11.0875
+    },
+    "b": {
+     "x": 8.0,
+     "y": 8.9125
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 16.2,
+     "y": 10.0
+    },
+    "b": {
+     "x": 17.6,
+     "y": 10.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 17.6,
+     "y": 10.0
+    },
+    "b": {
+     "x": 17.6,
+     "y": 12.600000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 17.6,
+     "y": 12.600000000000001
+    },
+    "b": {
+     "x": 16.2,
+     "y": 12.600000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 11.0,
+     "y": 16.0
+    },
+    "b": {
+     "x": 11.0,
+     "y": 17.400000000000002
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 11.0,
+     "y": 17.400000000000002
+    },
+    "b": {
+     "x": 10.0,
+     "y": 17.400000000000002
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 10.0,
+     "y": 17.400000000000002
+    },
+    "b": {
+     "x": 10.0,
+     "y": 18.5
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 10.8,
+     "y": 11.4
+    },
+    "b": {
+     "x": 9.600000000000001,
+     "y": 11.4
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.600000000000001,
+     "y": 11.4
+    },
+    "b": {
+     "x": 9.200000000000001,
+     "y": 11.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.200000000000001,
+     "y": 11.0
+    },
+    "b": {
+     "x": 8.0,
+     "y": 11.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 10.8,
+     "y": 12.600000000000001
+    },
+    "b": {
+     "x": 9.600000000000001,
+     "y": 12.600000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.600000000000001,
+     "y": 12.600000000000001
+    },
+    "b": {
+     "x": 9.200000000000001,
+     "y": 13.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.200000000000001,
+     "y": 13.0
+    },
+    "b": {
+     "x": 8.0,
+     "y": 13.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 16.2,
+     "y": 11.365
+    },
+    "b": {
+     "x": 15.765,
+     "y": 11.365
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 15.765,
+     "y": 11.365
+    },
+    "b": {
+     "x": 15.4,
+     "y": 11.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 15.4,
+     "y": 11.0
+    },
+    "b": {
+     "x": 15.200000000000001,
+     "y": 10.8
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Bottom",
+    "a": {
+     "x": 15.200000000000001,
+     "y": 10.8
+    },
+    "b": {
+     "x": 15.600000000000001,
+     "y": 10.4
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Bottom",
+    "a": {
+     "x": 15.600000000000001,
+     "y": 10.4
+    },
+    "b": {
+     "x": 18.400000000000002,
+     "y": 10.4
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 18.400000000000002,
+     "y": 10.4
+    },
+    "b": {
+     "x": 19.0,
+     "y": 10.4
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 19.0,
+     "y": 10.4
+    },
+    "b": {
+     "x": 19.0,
+     "y": 11.5
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 8.0,
+     "y": 9.0
+    },
+    "b": {
+     "x": 5.0,
+     "y": 9.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 8.0,
+     "y": 7.0
+    },
+    "b": {
+     "x": 5.0,
+     "y": 7.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 10.8,
+     "y": 10.095
+    },
+    "b": {
+     "x": 10.8,
+     "y": 8.6
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 10.8,
+     "y": 8.6
+    },
+    "b": {
+     "x": 9.200000000000001,
+     "y": 7.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.200000000000001,
+     "y": 7.0
+    },
+    "b": {
+     "x": 8.0,
+     "y": 7.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 21.0,
+     "y": 11.5
+    },
+    "b": {
+     "x": 21.0,
+     "y": 10.4
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 21.0,
+     "y": 10.4
+    },
+    "b": {
+     "x": 19.200000000000003,
+     "y": 8.6
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 18.54,
+     "y": 8.6
+    },
+    "b": {
+     "x": 19.200000000000003,
+     "y": 8.6
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 8.8,
+     "y": 16.0
+    },
+    "b": {
+     "x": 8.8,
+     "y": 16.8
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 8.8,
+     "y": 16.8
+    },
+    "b": {
+     "x": 8.8,
+     "y": 19.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 8.8,
+     "y": 19.0
+    },
+    "b": {
+     "x": 9.4,
+     "y": 19.6
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.4,
+     "y": 19.6
+    },
+    "b": {
+     "x": 12.0,
+     "y": 19.6
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 12.0,
+     "y": 19.6
+    },
+    "b": {
+     "x": 12.0,
+     "y": 18.5
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 18.0,
+     "y": 16.0
+    },
+    "b": {
+     "x": 18.0,
+     "y": 14.8
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 18.0,
+     "y": 14.8
+    },
+    "b": {
+     "x": 20.200000000000003,
+     "y": 12.600000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 20.200000000000003,
+     "y": 12.600000000000001
+    },
+    "b": {
+     "x": 21.0,
+     "y": 12.600000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 21.0,
+     "y": 12.600000000000001
+    },
+    "b": {
+     "x": 21.0,
+     "y": 11.5
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 13.600000000000001,
+     "y": 12.0
+    },
+    "b": {
+     "x": 13.600000000000001,
+     "y": 15.4
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 13.600000000000001,
+     "y": 15.4
+    },
+    "b": {
+     "x": 15.4,
+     "y": 17.2
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 15.4,
+     "y": 17.2
+    },
+    "b": {
+     "x": 16.6,
+     "y": 17.2
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 16.6,
+     "y": 17.2
+    },
+    "b": {
+     "x": 17.0,
+     "y": 16.8
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 17.0,
+     "y": 16.8
+    },
+    "b": {
+     "x": 17.0,
+     "y": 16.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 17.0,
+     "y": 16.0
+    },
+    "b": {
+     "x": 17.9125,
+     "y": 16.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 10.8,
+     "y": 10.0
+    },
+    "b": {
+     "x": 9.600000000000001,
+     "y": 10.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.600000000000001,
+     "y": 10.0
+    },
+    "b": {
+     "x": 9.600000000000001,
+     "y": 10.200000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Bottom",
+    "a": {
+     "x": 9.600000000000001,
+     "y": 10.200000000000001
+    },
+    "b": {
+     "x": 8.6,
+     "y": 11.200000000000001
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Bottom",
+    "a": {
+     "x": 8.6,
+     "y": 11.200000000000001
+    },
+    "b": {
+     "x": 8.6,
+     "y": 16.0
+    },
+    "width": 0.25
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.9,
+     "y": 10.200000000000001
+    },
+    "b": {
+     "x": 10.000000000000002,
+     "y": 10.200000000000001
+    },
+    "width": 0.21999999999999922
+   }
+  ],
+  "pads": [
+   {
+    "pos": {
+     "x": 10.8,
+     "y": 13.905
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.6,
+      "h": 0.61,
+      "r": 0.25
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "U1",
+    "pin": "1",
+    "net": "VOUT"
+   },
+   {
+    "pos": {
+     "x": 10.8,
+     "y": 12.635
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.6,
+      "h": 0.61,
+      "r": 0.25
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "U1",
+    "pin": "1",
+    "net": "VOUT"
+   },
+   {
+    "pos": {
+     "x": 10.8,
+     "y": 11.365
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.6,
+      "h": 0.61,
+      "r": 0.25
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "U1",
+    "pin": "3",
+    "net": "FB"
+   },
+   {
+    "pos": {
+     "x": 10.8,
+     "y": 10.095
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.6,
+      "h": 0.61,
+      "r": 0.25
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "U1",
+    "pin": "4",
+    "net": "GND"
+   },
+   {
+    "pos": {
+     "x": 16.2,
+     "y": 10.095
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.6,
+      "h": 0.61,
+      "r": 0.25
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "U1",
+    "pin": "5",
+    "net": "VIN"
+   },
+   {
+    "pos": {
+     "x": 16.2,
+     "y": 11.365
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.6,
+      "h": 0.61,
+      "r": 0.25
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "U1",
+    "pin": "6",
+    "net": "SS"
+   },
+   {
+    "pos": {
+     "x": 16.2,
+     "y": 12.635
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.6,
+      "h": 0.61,
+      "r": 0.25
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "U1",
+    "pin": "7",
+    "net": "VIN"
+   },
+   {
+    "pos": {
+     "x": 16.2,
+     "y": 13.905
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.6,
+      "h": 0.61,
+      "r": 0.25
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "U1",
+    "pin": "7",
+    "net": "VIN"
+   },
+   {
+    "pos": {
+     "x": 13.5,
+     "y": 12.0
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 2.41,
+      "h": 3.1,
+      "r": 0.10373443983402489
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "U1",
+    "pin": "4",
+    "net": "GND"
+   },
+   {
+    "pos": {
+     "x": 8.0,
+     "y": 12.9125
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.4,
+      "h": 1.025,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": true,
+    "side": "Top",
+    "refdes": "R1",
+    "pin": "1",
+    "net": "VOUT"
+   },
+   {
+    "pos": {
+     "x": 8.0,
+     "y": 11.0875
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.4,
+      "h": 1.025,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": true,
+    "side": "Top",
+    "refdes": "R1",
+    "pin": "2",
+    "net": "FB"
+   },
+   {
+    "pos": {
+     "x": 16.0,
+     "y": 8.0
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.7,
+      "h": 1.7,
+      "r": 0.05882352941176471
+     }
+    },
+    "drill": 1.0,
+    "slot": 0.0,
+    "slot_v": true,
+    "side": "Top",
+    "refdes": "J1",
+    "pin": "1",
+    "net": "VIN"
+   },
+   {
+    "pos": {
+     "x": 18.54,
+     "y": 8.0
+    },
+    "shape": {
+     "Circle": {
+      "d": 1.7
+     }
+    },
+    "drill": 1.0,
+    "slot": 0.0,
+    "slot_v": true,
+    "side": "Top",
+    "refdes": "J1",
+    "pin": "2",
+    "net": "GND"
+   },
+   {
+    "pos": {
+     "x": 11.0,
+     "y": 16.0
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.7,
+      "h": 1.7,
+      "r": 0.05882352941176471
+     }
+    },
+    "drill": 1.0,
+    "slot": 0.0,
+    "slot_v": true,
+    "side": "Top",
+    "refdes": "J2",
+    "pin": "1",
+    "net": "VOUT"
+   },
+   {
+    "pos": {
+     "x": 8.46,
+     "y": 16.0
+    },
+    "shape": {
+     "Circle": {
+      "d": 1.7
+     }
+    },
+    "drill": 1.0,
+    "slot": 0.0,
+    "slot_v": true,
+    "side": "Top",
+    "refdes": "J2",
+    "pin": "2",
+    "net": "GND"
+   },
+   {
+    "pos": {
+     "x": 16.0875,
+     "y": 16.0
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.025,
+      "h": 1.4,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "C1",
+    "pin": "1",
+    "net": "VIN"
+   },
+   {
+    "pos": {
+     "x": 17.9125,
+     "y": 16.0
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.025,
+      "h": 1.4,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "C1",
+    "pin": "2",
+    "net": "GND"
+   },
+   {
+    "pos": {
+     "x": 10.0875,
+     "y": 18.5
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.025,
+      "h": 1.4,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "C2",
+    "pin": "1",
+    "net": "VOUT"
+   },
+   {
+    "pos": {
+     "x": 11.9125,
+     "y": 18.5
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.025,
+      "h": 1.4,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "C2",
+    "pin": "2",
+    "net": "GND"
+   },
+   {
+    "pos": {
+     "x": 19.0875,
+     "y": 11.5
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.025,
+      "h": 1.4,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "C3",
+    "pin": "1",
+    "net": "SS"
+   },
+   {
+    "pos": {
+     "x": 20.9125,
+     "y": 11.5
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.025,
+      "h": 1.4,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": false,
+    "side": "Top",
+    "refdes": "C3",
+    "pin": "2",
+    "net": "GND"
+   },
+   {
+    "pos": {
+     "x": 8.0,
+     "y": 8.9125
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.4,
+      "h": 1.025,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": true,
+    "side": "Top",
+    "refdes": "R2",
+    "pin": "1",
+    "net": "FB"
+   },
+   {
+    "pos": {
+     "x": 8.0,
+     "y": 7.0875
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.4,
+      "h": 1.025,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": true,
+    "side": "Top",
+    "refdes": "R2",
+    "pin": "2",
+    "net": "GND"
+   },
+   {
+    "pos": {
+     "x": 5.0,
+     "y": 8.9125
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.4,
+      "h": 1.025,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": true,
+    "side": "Top",
+    "refdes": "R3",
+    "pin": "1",
+    "net": "FB"
+   },
+   {
+    "pos": {
+     "x": 5.0,
+     "y": 7.0875
+    },
+    "shape": {
+     "RoundRect": {
+      "w": 1.4,
+      "h": 1.025,
+      "r": 0.24390243902439027
+     }
+    },
+    "drill": null,
+    "slot": 0.0,
+    "slot_v": true,
+    "side": "Top",
+    "refdes": "R3",
+    "pin": "2",
+    "net": "GND"
+   }
+  ],
+  "vias": [
+   {
+    "pos": {
+     "x": 15.200000000000001,
+     "y": 10.8
+    },
+    "diameter": 0.6,
+    "drill": 0.3
+   },
+   {
+    "pos": {
+     "x": 18.400000000000002,
+     "y": 10.4
+    },
+    "diameter": 0.6,
+    "drill": 0.3
+   },
+   {
+    "pos": {
+     "x": 9.600000000000001,
+     "y": 10.200000000000001
+    },
+    "diameter": 0.6,
+    "drill": 0.3
+   },
+   {
+    "pos": {
+     "x": 12.695,
+     "y": 12.0
+    },
+    "diameter": 0.6,
+    "drill": 0.3
+   },
+   {
+    "pos": {
+     "x": 14.305,
+     "y": 12.0
+    },
+    "diameter": 0.6,
+    "drill": 0.3
+   }
+  ],
+  "holes": [],
+  "silk": [
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.7,
+     "y": 9.49
+    },
+    "b": {
+     "x": 17.3,
+     "y": 9.49
+    },
+    "width": 0.15,
+    "refdes": "U1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 17.3,
+     "y": 9.49
+    },
+    "b": {
+     "x": 17.3,
+     "y": 14.51
+    },
+    "width": 0.15,
+    "refdes": "U1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 17.3,
+     "y": 14.51
+    },
+    "b": {
+     "x": 9.7,
+     "y": 14.51
+    },
+    "width": 0.15,
+    "refdes": "U1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.7,
+     "y": 14.51
+    },
+    "b": {
+     "x": 9.7,
+     "y": 9.49
+    },
+    "width": 0.15,
+    "refdes": "U1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 7.0,
+     "y": 10.275
+    },
+    "b": {
+     "x": 9.0,
+     "y": 10.275
+    },
+    "width": 0.15,
+    "refdes": "R1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.0,
+     "y": 10.275
+    },
+    "b": {
+     "x": 9.0,
+     "y": 13.725
+    },
+    "width": 0.15,
+    "refdes": "R1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.0,
+     "y": 13.725
+    },
+    "b": {
+     "x": 7.0,
+     "y": 13.725
+    },
+    "width": 0.15,
+    "refdes": "R1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 7.0,
+     "y": 13.725
+    },
+    "b": {
+     "x": 7.0,
+     "y": 10.275
+    },
+    "width": 0.15,
+    "refdes": "R1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 14.85,
+     "y": 6.8500000000000005
+    },
+    "b": {
+     "x": 19.69,
+     "y": 6.8500000000000005
+    },
+    "width": 0.15,
+    "refdes": "J1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 19.69,
+     "y": 6.8500000000000005
+    },
+    "b": {
+     "x": 19.69,
+     "y": 9.15
+    },
+    "width": 0.15,
+    "refdes": "J1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 19.69,
+     "y": 9.15
+    },
+    "b": {
+     "x": 14.85,
+     "y": 9.15
+    },
+    "width": 0.15,
+    "refdes": "J1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 14.85,
+     "y": 9.15
+    },
+    "b": {
+     "x": 14.85,
+     "y": 6.8500000000000005
+    },
+    "width": 0.15,
+    "refdes": "J1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 7.310000000000001,
+     "y": 14.85
+    },
+    "b": {
+     "x": 12.15,
+     "y": 14.85
+    },
+    "width": 0.15,
+    "refdes": "J2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 12.15,
+     "y": 14.85
+    },
+    "b": {
+     "x": 12.15,
+     "y": 17.150000000000002
+    },
+    "width": 0.15,
+    "refdes": "J2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 12.15,
+     "y": 17.150000000000002
+    },
+    "b": {
+     "x": 7.310000000000001,
+     "y": 17.150000000000002
+    },
+    "width": 0.15,
+    "refdes": "J2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 7.310000000000001,
+     "y": 17.150000000000002
+    },
+    "b": {
+     "x": 7.310000000000001,
+     "y": 14.85
+    },
+    "width": 0.15,
+    "refdes": "J2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 15.274999999999999,
+     "y": 15.0
+    },
+    "b": {
+     "x": 18.725,
+     "y": 15.0
+    },
+    "width": 0.15,
+    "refdes": "C1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 18.725,
+     "y": 15.0
+    },
+    "b": {
+     "x": 18.725,
+     "y": 17.0
+    },
+    "width": 0.15,
+    "refdes": "C1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 18.725,
+     "y": 17.0
+    },
+    "b": {
+     "x": 15.274999999999999,
+     "y": 17.0
+    },
+    "width": 0.15,
+    "refdes": "C1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 15.274999999999999,
+     "y": 17.0
+    },
+    "b": {
+     "x": 15.274999999999999,
+     "y": 15.0
+    },
+    "width": 0.15,
+    "refdes": "C1"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.275,
+     "y": 17.5
+    },
+    "b": {
+     "x": 12.725,
+     "y": 17.5
+    },
+    "width": 0.15,
+    "refdes": "C2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 12.725,
+     "y": 17.5
+    },
+    "b": {
+     "x": 12.725,
+     "y": 19.5
+    },
+    "width": 0.15,
+    "refdes": "C2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 12.725,
+     "y": 19.5
+    },
+    "b": {
+     "x": 9.275,
+     "y": 19.5
+    },
+    "width": 0.15,
+    "refdes": "C2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.275,
+     "y": 19.5
+    },
+    "b": {
+     "x": 9.275,
+     "y": 17.5
+    },
+    "width": 0.15,
+    "refdes": "C2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 18.275,
+     "y": 10.5
+    },
+    "b": {
+     "x": 21.725,
+     "y": 10.5
+    },
+    "width": 0.15,
+    "refdes": "C3"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 21.725,
+     "y": 10.5
+    },
+    "b": {
+     "x": 21.725,
+     "y": 12.5
+    },
+    "width": 0.15,
+    "refdes": "C3"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 21.725,
+     "y": 12.5
+    },
+    "b": {
+     "x": 18.275,
+     "y": 12.5
+    },
+    "width": 0.15,
+    "refdes": "C3"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 18.275,
+     "y": 12.5
+    },
+    "b": {
+     "x": 18.275,
+     "y": 10.5
+    },
+    "width": 0.15,
+    "refdes": "C3"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 7.0,
+     "y": 6.275
+    },
+    "b": {
+     "x": 9.0,
+     "y": 6.275
+    },
+    "width": 0.15,
+    "refdes": "R2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.0,
+     "y": 6.275
+    },
+    "b": {
+     "x": 9.0,
+     "y": 9.725
+    },
+    "width": 0.15,
+    "refdes": "R2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 9.0,
+     "y": 9.725
+    },
+    "b": {
+     "x": 7.0,
+     "y": 9.725
+    },
+    "width": 0.15,
+    "refdes": "R2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 7.0,
+     "y": 9.725
+    },
+    "b": {
+     "x": 7.0,
+     "y": 6.275
+    },
+    "width": 0.15,
+    "refdes": "R2"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 4.0,
+     "y": 6.275
+    },
+    "b": {
+     "x": 6.0,
+     "y": 6.275
+    },
+    "width": 0.15,
+    "refdes": "R3"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 6.0,
+     "y": 6.275
+    },
+    "b": {
+     "x": 6.0,
+     "y": 9.725
+    },
+    "width": 0.15,
+    "refdes": "R3"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 6.0,
+     "y": 9.725
+    },
+    "b": {
+     "x": 4.0,
+     "y": 9.725
+    },
+    "width": 0.15,
+    "refdes": "R3"
+   },
+   {
+    "side": "Top",
+    "a": {
+     "x": 4.0,
+     "y": 9.725
+    },
+    "b": {
+     "x": 4.0,
+     "y": 6.275
+    },
+    "width": 0.15,
+    "refdes": "R3"
+   }
+  ],
+  "parts": [
+   {
+    "refdes": "J1",
+    "value": "Conn",
+    "footprint": "PinHeader_1x2",
+    "pos": {
+     "x": 16.0,
+     "y": 8.0
+    },
+    "rot": 1,
+    "side": "Top"
+   },
+   {
+    "refdes": "J2",
+    "value": "Conn",
+    "footprint": "PinHeader_1x2",
+    "pos": {
+     "x": 11.0,
+     "y": 16.0
+    },
+    "rot": 3,
+    "side": "Top"
+   },
+   {
+    "refdes": "U1",
+    "value": "ADP7118ARDZ",
+    "footprint": "SOIC-8-1EP",
+    "pos": {
+     "x": 13.5,
+     "y": 12.0
+    },
+    "rot": 0,
+    "side": "Top"
+   },
+   {
+    "refdes": "C1",
+    "value": "2.2u",
+    "footprint": "C_0805",
+    "pos": {
+     "x": 17.0,
+     "y": 16.0
+    },
+    "rot": 0,
+    "side": "Top"
+   },
+   {
+    "refdes": "C2",
+    "value": "2.2u",
+    "footprint": "C_0805",
+    "pos": {
+     "x": 11.0,
+     "y": 18.5
+    },
+    "rot": 0,
+    "side": "Top"
+   },
+   {
+    "refdes": "C3",
+    "value": "1n",
+    "footprint": "C_0805",
+    "pos": {
+     "x": 20.0,
+     "y": 11.5
+    },
+    "rot": 0,
+    "side": "Top"
+   },
+   {
+    "refdes": "R1",
+    "value": "21k",
+    "footprint": "R_0805",
+    "pos": {
+     "x": 8.0,
+     "y": 12.0
+    },
+    "rot": 3,
+    "side": "Top"
+   },
+   {
+    "refdes": "R2",
+    "value": "12k",
+    "footprint": "R_0805",
+    "pos": {
+     "x": 8.0,
+     "y": 8.0
+    },
+    "rot": 3,
+    "side": "Top"
+   },
+   {
+    "refdes": "R3",
+    "value": "15k",
+    "footprint": "R_0805",
+    "pos": {
+     "x": 5.0,
+     "y": 8.0
+    },
+    "rot": 3,
+    "side": "Top"
+   }
+  ],
+  "texts": [
+   {
+    "side": "Top",
+    "pos": {
+     "x": 13.5,
+     "y": 15.209999999999999
+    },
+    "height": 1.0,
+    "text": "U1",
+    "refdes": "U1",
+    "rot": 0
+   },
+   {
+    "side": "Top",
+    "pos": {
+     "x": 8.0,
+     "y": 14.424999999999999
+    },
+    "height": 1.0,
+    "text": "R1",
+    "refdes": "R1",
+    "rot": 0
+   },
+   {
+    "side": "Top",
+    "pos": {
+     "x": 17.27,
+     "y": 9.85
+    },
+    "height": 1.0,
+    "text": "J1",
+    "refdes": "J1",
+    "rot": 0
+   },
+   {
+    "side": "Top",
+    "pos": {
+     "x": 9.73,
+     "y": 17.85
+    },
+    "height": 1.0,
+    "text": "J2",
+    "refdes": "J2",
+    "rot": 0
+   },
+   {
+    "side": "Top",
+    "pos": {
+     "x": 17.0,
+     "y": 17.7
+    },
+    "height": 1.0,
+    "text": "C1",
+    "refdes": "C1",
+    "rot": 0
+   },
+   {
+    "side": "Top",
+    "pos": {
+     "x": 11.0,
+     "y": 20.2
+    },
+    "height": 1.0,
+    "text": "C2",
+    "refdes": "C2",
+    "rot": 0
+   },
+   {
+    "side": "Top",
+    "pos": {
+     "x": 20.0,
+     "y": 13.2
+    },
+    "height": 1.0,
+    "text": "C3",
+    "refdes": "C3",
+    "rot": 0
+   },
+   {
+    "side": "Top",
+    "pos": {
+     "x": 8.0,
+     "y": 10.424999999999999
+    },
+    "height": 1.0,
+    "text": "R2",
+    "refdes": "R2",
+    "rot": 0
+   },
+   {
+    "side": "Top",
+    "pos": {
+     "x": 5.0,
+     "y": 10.424999999999999
+    },
+    "height": 1.0,
+    "text": "R3",
+    "refdes": "R3",
+    "rot": 0
+   }
+  ],
+  "zones": [
+   {
+    "net": "GND",
+    "side": "Bottom",
+    "shapes": [
+     {
+      "shape": {
+       "verts": [
+        {
+         "p": {
+          "x": 0.5,
+          "y": 0.5
+         }
+        },
+        {
+         "p": {
+          "x": 25.5,
+          "y": 0.5
+         }
+        },
+        {
+         "p": {
+          "x": 25.5,
+          "y": 23.5
+         }
+        },
+        {
+         "p": {
+          "x": 0.5,
+          "y": 23.5
+         }
+        }
+       ]
+      },
+      "op": "Add"
+     }
+    ],
+    "clearance": 0.3,
+    "thermal": true,
+    "thermal_gap": 0.3,
+    "spoke_width": 0.3,
+    "remove_islands": true
+   },
+   {
+    "net": "GND",
+    "side": "Top",
+    "shapes": [
+     {
+      "shape": {
+       "verts": [
+        {
+         "p": {
+          "x": 0.5,
+          "y": 0.5
+         }
+        },
+        {
+         "p": {
+          "x": 25.5,
+          "y": 0.5
+         }
+        },
+        {
+         "p": {
+          "x": 25.5,
+          "y": 23.5
+         }
+        },
+        {
+         "p": {
+          "x": 0.5,
+          "y": 23.5
+         }
+        }
+       ]
+      },
+      "op": "Add"
+     }
+    ],
+    "clearance": 0.3,
+    "thermal": true,
+    "thermal_gap": 0.3,
+    "spoke_width": 0.3,
+    "remove_islands": true
+   }
+  ],
+  "footprints": [
+   {
+    "name": "SOIC-8-1EP",
+    "pads": [
+     {
+      "pin": "1",
+      "pos": {
+       "x": -2.7,
+       "y": 1.905
+      },
+      "shape": {
+       "RoundRect": {
+        "w": 1.6,
+        "h": 0.61,
+        "r": 0.25
+       }
+      },
+      "drill": null,
+      "slot": 0.0,
+      "slot_v": false
+     },
+     {
+      "pin": "1",
+      "pos": {
+       "x": -2.7,
+       "y": 0.635
+      },
+      "shape": {
+       "RoundRect": {
+        "w": 1.6,
+        "h": 0.61,
+        "r": 0.25
+       }
+      },
+      "drill": null,
+      "slot": 0.0,
+      "slot_v": false
+     },
+     {
+      "pin": "3",
+      "pos": {
+       "x": -2.7,
+       "y": -0.635
+      },
+      "shape": {
+       "RoundRect": {
+        "w": 1.6,
+        "h": 0.61,
+        "r": 0.25
+       }
+      },
+      "drill": null,
+      "slot": 0.0,
+      "slot_v": false
+     },
+     {
+      "pin": "4",
+      "pos": {
+       "x": -2.7,
+       "y": -1.905
+      },
+      "shape": {
+       "RoundRect": {
+        "w": 1.6,
+        "h": 0.61,
+        "r": 0.25
+       }
+      },
+      "drill": null,
+      "slot": 0.0,
+      "slot_v": false
+     },
+     {
+      "pin": "5",
+      "pos": {
+       "x": 2.7,
+       "y": -1.905
+      },
+      "shape": {
+       "RoundRect": {
+        "w": 1.6,
+        "h": 0.61,
+        "r": 0.25
+       }
+      },
+      "drill": null,
+      "slot": 0.0,
+      "slot_v": false
+     },
+     {
+      "pin": "6",
+      "pos": {
+       "x": 2.7,
+       "y": -0.635
+      },
+      "shape": {
+       "RoundRect": {
+        "w": 1.6,
+        "h": 0.61,
+        "r": 0.25
+       }
+      },
+      "drill": null,
+      "slot": 0.0,
+      "slot_v": false
+     },
+     {
+      "pin": "7",
+      "pos": {
+       "x": 2.7,
+       "y": 0.635
+      },
+      "shape": {
+       "RoundRect": {
+        "w": 1.6,
+        "h": 0.61,
+        "r": 0.25
+       }
+      },
+      "drill": null,
+      "slot": 0.0,
+      "slot_v": false
+     },
+     {
+      "pin": "7",
+      "pos": {
+       "x": 2.7,
+       "y": 1.905
+      },
+      "shape": {
+       "RoundRect": {
+        "w": 1.6,
+        "h": 0.61,
+        "r": 0.25
+       }
+      },
+      "drill": null,
+      "slot": 0.0,
+      "slot_v": false
+     },
+     {
+      "pin": "4",
+      "pos": {
+       "x": 0.0,
+       "y": 0.0
+      },
+      "shape": {
+       "RoundRect": {
+        "w": 2.41,
+        "h": 3.1,
+        "r": 0.10373443983402489
+       }
+      },
+      "drill": null,
+      "slot": 0.0,
+      "slot_v": false
+     }
+    ],
+    "holes": [],
+    "height": 1.65
+   }
+  ],
+  "land_unverified": {
+   "SOIC-8-1EP": "ADP7118ARDZ"
+  },
+  "net_currents": {
+   "FB": 9.998973547162843e-05,
+   "GND": 0.010155309145187348,
+   "VIN": 0.010155304671965848,
+   "VOUT": 0.010098599738580186
+  },
+  "locked_parts": [],
+  "inner_layers": 0,
+  "diff_pairs": [],
+  "finish": {
+   "corners": true,
+   "radius": 0.5,
+   "tapers": true,
+   "forks": true,
+   "slots": false
+  },
+  "part_mpn": {
+   "R1": {
+    "maker": "YAGEO",
+    "number": "RC0805FR-0721KL"
+   },
+   "R2": {
+    "maker": "YAGEO",
+    "number": "RC0805FR-0712KL"
+   },
+   "R3": {
+    "maker": "YAGEO",
+    "number": "RC0805FR-0715KL"
+   },
+   "U1": {
+    "maker": "Analog Devices",
+    "number": "ADP7118ARDZ"
+   }
+  },
+  "unfitted": [
+   "R3"
+  ],
+  "rules": {
+   "min_track_width": 0.15,
+   "min_clearance": 0.15,
+   "edge_clearance": 0.3,
+   "min_drill": 0.3,
+   "min_annular_ring": 0.13,
+   "mask_expansion": 0.05,
+   "outline_width": 0.1,
+   "min_silk_width": 0.15,
+   "min_silk_text": 0.8,
+   "paste_shrink": 0.0,
+   "paste_cover": 65.0,
+   "stencil_thickness": 0.12
+  }
+ }
+}

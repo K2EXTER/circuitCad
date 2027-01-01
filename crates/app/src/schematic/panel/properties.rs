@@ -14,7 +14,7 @@ impl SchEditor {
         let mut place_companions: Option<usize> = None;
         // a part of several units (Q6): what this placement was before the panel, to carry an edit to its other units
         let before = match self.selected {
-            Some(Sel::Comp(i)) => self.sch.components.get(i).filter(|c| c.unit().1 > 1).map(|c| (i, c.refdes.clone(), c.value.clone(), c.footprint.clone())),
+            Some(Sel::Comp(i)) => self.sch.components.get(i).filter(|c| c.unit().1 > 1).map(|c| (i, c.refdes.clone(), c.value.clone(), c.footprint.clone(), (c.dnp, c.maker.clone(), c.mpn.clone()))),
             _ => None,
         };
         let mut next_unit: Option<usize> = None;
@@ -296,6 +296,8 @@ impl SchEditor {
                         });
                         ui.checkbox(&mut c.sim_only, i18n::tr("シミュレーション専用 (基板に載せない)"))
                             .on_hover_text(i18n::tr("試験用の電源や、測る相手の代わりに置いた抵抗など、実物の基板には要らない部品に付けます。付けると、基板の取り込み・部品表・購入リストに出ません (シミュレーションには使われます)"));
+                        ui.checkbox(&mut c.dnp, i18n::tr("実装しない (パッドだけ残す)"))
+                            .on_hover_text(i18n::tr("基板にパッドは残しますが、部品は付けません (DNP)。あとで付けるかもしれない部品や、付けるか付けないかで設定を変える抵抗などに使います。部品表・購入リスト・配置データ・はんだペーストから外れ、シミュレーションでも付いていないものとして計算します。回路図では × が付きます"));
                         // (the way on a board built by hand is chosen in the prototype tab, beside the part's holes: mount_choice_ui)
                     });
                 }
@@ -369,8 +371,16 @@ impl SchEditor {
                 }
                 // where to buy this very part: reaches the shopping list and the BOM of the board
                 if !c.kind.is_power_symbol() && c.sub.is_none() && !c.sim_only && c.kind != Kind::Ground {
-                    part_group(ui, "shops", "買える店の型番", "店のページで確かめた型番だけ入れます。購入リストと部品表に出ます (空欄なら、検索リンクになります)。抵抗やコンデンサのように、ライブラリ部品ではない部品に、買う型番を付けられます。ライブラリ部品が型番を持っているときは、ここに書いた型番が優先されます。間違った型番より、空欄のほうがよいです", |ui| {
+                    part_group(ui, "shops", "買う部品の型番", "メーカーの型番と、店の型番です。店のページで確かめた型番だけ入れます。購入リストと部品表に出ます (空欄なら、検索リンクになります)。抵抗やコンデンサのように、ライブラリ部品ではない部品に、買う型番を付けられます。ライブラリ部品が型番を持っているときは、ここに書いた型番が優先されます。間違った型番より、空欄のほうがよいです", |ui| {
                         egui::Grid::new(("shops", i)).num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+                            for (v, label, hint, tip) in [
+                                (&mut c.maker, "メーカー", "例: YAGEO", "部品を作っている会社の名前。部品表に出ます"),
+                                (&mut c.mpn, "メーカー型番", "例: RC0805FR-0710KL", "メーカーが付けた、注文に使う型番 (MPN)。部品表に出て、購入リストの検索リンクもこの型番で探します。データシートか店のページで確かめたものだけ入れます"),
+                            ] {
+                                ui.label(i18n::tr_dyn(label));
+                                ui.add(egui::TextEdit::singleline(v).hint_text(i18n::tr_dyn(hint)).desired_width(f32::INFINITY)).on_hover_text(i18n::tr_dyn(tip));
+                                ui.end_row();
+                            }
                             for (id, label, hint) in [("akizuki", "秋月", "秋月電子通商の商品コード (例: 100941)"), ("digikey", "DigiKey", "DigiKey で検索できる型番 (例: RC0805FR-071KL)"), ("lcsc", "LCSC", "LCSC の部品番号 (C + 数字。例: C25804)")] {
                                 let mut v = c.shops.get(id).cloned().unwrap_or_default();
                                 ui.label(label);
@@ -399,9 +409,9 @@ impl SchEditor {
             self.enter_sheet(k, via.as_deref());
         }
         // an edit of a unit's number, value or footprint: the same in the part's other units
-        if let Some((i, refdes, value, footprint)) = before
+        if let Some((i, refdes, value, footprint, build)) = before
             && let Some(c) = self.sch.components.get(i)
-            && (c.refdes != refdes || c.value != value || c.footprint != footprint)
+            && (c.refdes != refdes || c.value != value || c.footprint != footprint || (c.dnp, c.maker.clone(), c.mpn.clone()) != build)
         {
             self.sch.sync_units(i, &refdes);
         }

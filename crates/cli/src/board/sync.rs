@@ -61,7 +61,7 @@ impl Session {
             if let Some(spec) = c.custom.as_ref().and_then(|sym| part_lib::swap_for(&sym.name, &self.lib)) {
                 swaps.push((c.refdes.clone(), spec));
             }
-            if let Some(def) = self.lib.iter().find(|d| d.footprint_name() == c.footprint)
+            if let Some(def) = part_lib::part_for(&self.lib, c.custom.as_ref().map(|s| s.name.as_str()), &c.footprint)
                 && let Ok(fp) = def.footprint()
             {
                 board.add_footprint(fp);
@@ -78,6 +78,7 @@ impl Session {
         }
         let rep = pcb_core::changes::import_but(board, &parts, &nets, &left);
         netlist::import_shops(board, &shops_of(&self.sch));
+        netlist::import_build(board, &self.sch.unfitted(), &self.sch.maker_numbers());
         netlist::import_swaps(board, &swaps);
         let sheets: Vec<(String, String)> = self.sch.flat().components.iter().filter(|c| !c.kind.is_power_symbol() && !c.sim_only).map(|c| (c.refdes.clone(), self.sch.sheet_name(sch_core::sheet_of(c.pos).0))).collect();
         netlist::import_sheets(board, &sheets);

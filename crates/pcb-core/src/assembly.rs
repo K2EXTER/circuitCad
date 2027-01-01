@@ -51,7 +51,7 @@ pub fn socket_rows(footprint: &str) -> Option<usize> {
 /// part ("ピンソケット 1x20", `PinSocket_1x20`, "U1-S1" and "U1-S2").
 pub fn socket_items(board: &Board) -> Vec<(String, String, String)> {
     let mut out = vec![];
-    for p in board.parts.iter().filter(|p| board.socketed.contains(&p.refdes)) {
+    for p in board.parts.iter().filter(|p| board.socketed.contains(&p.refdes) && !board.is_unfitted(&p.refdes)) {
         if let Some(n) = socket_rows(&p.footprint) {
             for k in 1..=2 {
                 out.push((format!("ピンソケット 1x{n}"), format!("PinSocket_1x{n}"), format!("{}-S{k}", p.refdes)));
@@ -67,25 +67,37 @@ pub fn is_bare_copper(footprint: &str) -> bool {
     footprint.starts_with("TestPoint_")
 }
 
-/// One row per distinct (value, footprint), designators listed together.
+/// Whether the part is bought and mounted: not a test point of bare copper, and not left out (`Board::unfitted`).
+pub fn is_mounted(board: &Board, p: &Part) -> bool {
+    !is_bare_copper(&p.footprint) && !board.is_unfitted(&p.refdes)
+}
+
+/// One row per distinct (value, footprint), designators listed together. The maker and the maker's part number have columns of their
+/// own when a part has one.
 pub fn bom_csv(board: &Board) -> String {
     // parts with another LCSC number stay on their own row
-    let mut groups: BTreeMap<(String, String, String), Vec<String>> = BTreeMap::new();
-    for p in board.parts.iter().filter(|p| !is_bare_copper(&p.footprint)) {
+    let mut groups: BTreeMap<(String, String, String, MakerPart), Vec<String>> = BTreeMap::new();
+    for p in board.parts.iter().filter(|p| is_mounted(board, p)) {
         let lcsc = board.part_shops.get(&p.refdes).and_then(|s| s.get("lcsc")).map(|c| c.trim().to_string()).unwrap_or_default();
-        groups.entry((bom_value_of(&p.value, &p.footprint), p.footprint.clone(), lcsc)).or_default().push(p.refdes.clone());
+        groups.entry((bom_value_of(&p.value, &p.footprint), p.footprint.clone(), lcsc, board.part_mpn.get(&p.refdes).cloned().unwrap_or_default())).or_default().push(p.refdes.clone());
     }
     for (value, footprint, refdes) in socket_items(board) {
-        groups.entry((value, footprint, String::new())).or_default().push(refdes);
+        groups.entry((value, footprint, String::new(), MakerPart::default())).or_default().push(refdes);
     }
-    let mut rows: Vec<(String, String, String, Vec<String>)> = groups.into_iter().map(|((v, f, l), mut r)| {
+    let mut rows: Vec<_> = groups.into_iter().map(|(k, mut r)| {
         r.sort_by_key(|x| natural_key(x));
-        (v, f, l, r)
+        (k, r)
     }).collect();
-    rows.sort_by_key(|(_, _, _, r)| natural_key(&r[0]));
-    let mut out = String::from("Comment,Designator,Footprint,LCSC Part #\n");
-    for (value, footprint, lcsc, refs) in rows {
-        out.push_str(&format!("{},{},{},{}\n", csv(&value), csv(&refs.join(",")), csv(&footprint), csv(&lcsc)));
+    rows.sort_by_key(|(_, r)| natural_key(&r[0]));
+    let with_mpn = rows.iter().any(|(k, _)| k.3 != MakerPart::default());
+    let mut out = String::from("Comment,Designator,Footprint,LCSC Part #");
+    out.push_str(if with_mpn { ",Manufacturer,MPN\n" } else { "\n" });
+    for ((value, footprint, lcsc, m), refs) in rows {
+        out.push_str(&format!("{},{},{},{}", csv(&value), csv(&refs.join(",")), csv(&footprint), csv(&lcsc)));
+        if with_mpn {
+            out.push_str(&format!(",{},{}", csv(&m.maker), csv(&m.number)));
+        }
+        out.push('\n');
     }
     out
 }
@@ -96,7 +108,7 @@ pub fn cpl_csv(board: &Board) -> String {
     let mut parts: Vec<&Part> = board
         .parts
         .iter()
-        .filter(|p| !is_bare_copper(&p.footprint))
+        .filter(|p| is_mounted(board, p))
         .filter(|p| board.pads.iter().filter(|pad| pad.refdes == p.refdes).all(|pad| pad.drill.is_none()))
         .collect();
     parts.sort_by_key(|p| natural_key(&p.refdes));
@@ -188,6 +200,25 @@ mod tests {
         assert!(!bom_csv(&b).contains("TP1"));
         assert!(!cpl_csv(&b).contains("TP1"));
         assert!(!crate::shops::purchase_csv(&b, 1, false).contains("TP1"));
+    }
+
+    #[test]
+    fn a_part_that_is_not_fitted_is_in_no_list_and_a_makers_number_has_its_column() {
+        let mut b = board();
+        b.unfitted.push("R2".into());
+        let sheet = crate::assembly_sheet::assembly_svg(&b, &[]).unwrap();
+        let (list, left_out) = sheet.split_once("実装しない部品").unwrap();
+        for text in [bom_csv(&b), cpl_csv(&b), crate::shops::purchase_csv(&b, 1, false), list.to_string()] {
+            assert!(text.contains("C1") && !text.contains("R2"), "{text}");
+        }
+        assert!(left_out.contains("R2"));
+        assert!(!crate::model3d::part_boxes(&b).iter().any(|x| x.refdes == "R2"));
+        b.part_mpn.insert("R10".into(), MakerPart { maker: "YAGEO".into(), number: "RC0805FR-0710KL".into() });
+        assert!(bom_csv(&b).starts_with("Comment,Designator,Footprint,LCSC Part #,Manufacturer,MPN\n"));
+        assert!(bom_csv(&b).contains("10k,R10,R_0805,,YAGEO,RC0805FR-0710KL\n"));
+        let l = crate::shops::lines(&b).into_iter().find(|l| l.value == "10k").unwrap();
+        assert_eq!(l.mpn.number, "RC0805FR-0710KL");
+        assert!(l.sources[1].url().ends_with("RC0805FR-0710KL"), "the shops are searched for the maker's number");
     }
 
     #[test]

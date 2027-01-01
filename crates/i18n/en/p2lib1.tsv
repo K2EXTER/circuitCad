@@ -39,7 +39,7 @@ zip として読めませんでした: {e}。ダウンロードした zip をそ
 {}: 記号を作れませんでした ({e})。	{}: could not make the symbol ({e}).
 {} は参照名が決まっていない (または重なっている) ので、{} にしました。	{} had no reference designator (or a duplicate one), so it became {}.
 {refdes}: フットプリント「{fp}」はこのソフトにありません。基板に取り込む前に選び直してください。	{refdes}: this software has no footprint "{fp}". Choose another before importing to the board.
-{refdes} は KiCad で「実装しない」になっています。シミュレーション専用の部品として取り込みました (基板と部品表には出ません)。	{refdes} is set to "Do not populate" in KiCad. It was imported as a simulation-only part (it won't appear on the board or the BOM).
+{refdes} は KiCad で「実装しない」になっています。ここでも「実装しない」にしました (パッドは基板に残り、部品表とシミュレーションには入りません)。	{refdes} is set to "Do not populate" in KiCad. It was imported as a simulation-only part (it won't appear on the board or the BOM).
 {refdes}: ピン {} ({}) は対応する場所がなく、つなぎませんでした。	{refdes}: pin {} ({}) has no matching place, so it was not connected.
 {refdes} は極性のあるコンデンサです。このソフトのコンデンサは極性を記号に出さないので、ピン1が + 側 (KiCad と同じ) であることを覚えておいてください。ESR などは値の欄に書けます。	{refdes} is a polarized capacitor. This software's capacitor symbol does not show polarity, so remember that pin 1 is the + side (same as KiCad). ESR and such can be written in the value field.
 「GND」という名前のネットがありません。シミュレーションするには、0 V の基準にするネットの名前を GND にしてください。	There is no net named "GND". To simulate, name the 0 V reference net GND.

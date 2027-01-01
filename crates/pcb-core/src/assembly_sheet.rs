@@ -112,13 +112,13 @@ fn height_of(board: &Board, part: &Part, boxes: &[crate::model3d::PartBox]) -> f
 }
 
 /// The parts of the board, lowest body first; the same height in designator order (R2 before R10). Bare-copper test points are
-/// left out (nothing is soldered there).
+/// left out (nothing is soldered there), and so are the parts that are not fitted.
 pub fn fitting_order(board: &Board) -> Vec<FitItem> {
     let boxes = crate::model3d::part_boxes(board);
     let mut out: Vec<FitItem> = board
         .parts
         .iter()
-        .filter(|p| !crate::assembly::is_bare_copper(&p.footprint))
+        .filter(|p| crate::assembly::is_mounted(board, p))
         .map(|p| FitItem {
             refdes: p.refdes.clone(),
             value: p.value.clone(),
@@ -273,6 +273,17 @@ pub fn assembly_svg(board: &Board, fitted: &[String]) -> Result<String, String> 
         for (x, text, red) in cells {
             let colour = if red { format!(" fill=\"{RED}\"") } else { String::new() };
             let _ = write!(body, "<text x=\"{}\" y=\"{}\" font-size=\"3\"{colour}>{}</text>", n(x), n(base), esc(&text));
+        }
+    }
+    if !board.unfitted.is_empty() {
+        let mut names: Vec<&str> = board.unfitted.iter().map(String::as_str).collect();
+        names.sort_by_key(|r| crate::assembly::natural_key(r));
+        y += ROW;
+        // (a line holds about this many names of the usual length)
+        for (k, some) in names.chunks(24).enumerate() {
+            let head = if k == 0 { "実装しない部品 (何も付けずに空けておく): " } else { "" };
+            let _ = write!(body, "<text x=\"{}\" y=\"{}\" font-size=\"3\">{}</text>", n(MARGIN), n(y), esc(&format!("{head}{}", some.join(", "))));
+            y += 4.4;
         }
     }
     y += MARGIN;

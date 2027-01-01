@@ -103,6 +103,8 @@ pub struct Line {
     pub refdes: Vec<String>,
     /// Pieces for one board.
     pub qty: usize,
+    /// The maker and the maker's part number (empty when the schematic has none).
+    pub mpn: MakerPart,
     /// One entry per shop of `SHOPS`, in the same order.
     pub sources: Vec<Source>,
 }
@@ -123,22 +125,23 @@ impl Line {
     }
 }
 
-/// One line per distinct (value, footprint, shop numbers).
+/// One line per distinct (value, footprint, maker's number, shop numbers).
 pub fn lines(board: &Board) -> Vec<Line> {
-    type Key = (String, String, BTreeMap<String, String>);
+    type Key = (String, String, BTreeMap<String, String>, MakerPart);
     let mut groups: BTreeMap<Key, Vec<String>> = BTreeMap::new();
-    for p in board.parts.iter().filter(|p| !crate::assembly::is_bare_copper(&p.footprint)) {
+    for p in board.parts.iter().filter(|p| crate::assembly::is_mounted(board, p)) {
         let codes = board.part_shops.get(&p.refdes).cloned().unwrap_or_default();
-        groups.entry((crate::assembly::bom_value_of(&p.value, &p.footprint), p.footprint.clone(), codes)).or_default().push(p.refdes.clone());
+        groups.entry((crate::assembly::bom_value_of(&p.value, &p.footprint), p.footprint.clone(), codes, board.part_mpn.get(&p.refdes).cloned().unwrap_or_default())).or_default().push(p.refdes.clone());
     }
     for (value, footprint, refdes) in crate::assembly::socket_items(board) {
-        groups.entry((value, footprint, BTreeMap::new())).or_default().push(refdes);
+        groups.entry((value, footprint, BTreeMap::new(), MakerPart::default())).or_default().push(refdes);
     }
     let mut out: Vec<Line> = groups
         .into_iter()
-        .map(|((value, footprint, codes), mut refdes)| {
+        .map(|((value, footprint, codes, mpn), mut refdes)| {
             refdes.sort_by_key(|r| crate::assembly::natural_key(r));
-            let keyword = encode(&search_keyword(&value, &footprint));
+            // the maker's own number finds the very part
+            let keyword = encode(&if mpn.number.is_empty() { search_keyword(&value, &footprint) } else { mpn.number.clone() });
             let sources = SHOPS
                 .iter()
                 .map(|s| match codes.get(s.id).map(|c| c.trim()).filter(|c| !c.is_empty()) {
@@ -146,7 +149,7 @@ pub fn lines(board: &Board) -> Vec<Line> {
                     None => Source::Search { url: (s.search)(&keyword) },
                 })
                 .collect();
-            Line { qty: refdes.len(), value, footprint, refdes, sources }
+            Line { qty: refdes.len(), value, footprint, refdes, mpn, sources }
         })
         .collect();
     out.sort_by_key(|l| crate::assembly::natural_key(&l.refdes[0]));
@@ -165,12 +168,17 @@ pub fn purchase_csv(board: &Board, boards: usize, spare: bool) -> String {
     for s in SHOPS {
         out.push_str(&format!(",{0} Part #,{0} Link", s.id));
     }
-    out.push('\n');
-    for l in lines(board) {
+    let lines = lines(board);
+    let with_mpn = lines.iter().any(|l| l.mpn != MakerPart::default());
+    out.push_str(if with_mpn { ",Manufacturer,MPN\n" } else { "\n" });
+    for l in lines {
         let (need, extra) = (l.qty * boards, if spare { l.spare(boards) } else { 0 });
         out.push_str(&format!("{},{},{},{},{},{}", csv(&l.value), csv(&l.footprint), csv(&l.refdes.join(" ")), need, extra, need + extra));
         for s in &l.sources {
             out.push_str(&format!(",{},{}", csv(s.number()), csv(s.url())));
+        }
+        if with_mpn {
+            out.push_str(&format!(",{},{}", csv(&l.mpn.maker), csv(&l.mpn.number)));
         }
         out.push('\n');
     }

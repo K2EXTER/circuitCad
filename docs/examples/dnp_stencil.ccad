@@ -1,0 +1,48 @@
+# 「実装しない」・メーカー型番・はんだペーストのサンプル: 抵抗 1 本を付けるかどうかで、出力を 3.3 V か 5 V に選ぶ LDO の基板
+#  R3 なし (この版): 1.2 V × (1 + 21k / 12k) = 3.30 V。R3 を付けると 12k と 15k の並列になり 4.98 V
+# Build: cargo run -p cli -- docs/examples/dnp_stencil.ccad, then put the two files it saves in target/ into one project
+# (docs/code-notes/samples.md)
+new
+add HEADER2 as=J1
+add HEADER2 as=J2
+add ADP7118ARDZ as=U1
+add C 2.2u as=C1
+add C 2.2u as=C2
+add C 1n as=C3
+add R 21k as=R1
+add R 12k as=R2
+add R 15k as=R3
+add V 12 as=V1
+add R 330 as=RL1
+simonly V1
+simonly RL1
+net VIN J1.1 U1.VIN U1.EN C1.1 V1.+
+net VOUT U1.VOUT C2.1 R1.1 J2.1 RL1.1
+net FB U1.ADJ R1.2 R2.1 R3.1
+net SS U1.SS C3.1
+net GND J1.2 J2.2 U1.GND C1.2 C2.2 C3.2 R2.2 R3.2 V1.- RL1.2
+dnp R3
+mpn U1 ADP7118ARDZ "maker=Analog Devices"
+mpn R1 RC0805FR-0721KL maker=YAGEO
+mpn R2 RC0805FR-0712KL maker=YAGEO
+mpn R3 RC0805FR-0715KL maker=YAGEO
+tidy
+erc
+dc probe=V(VOUT),V(FB)
+dnp R3 off
+dc probe=V(VOUT)
+dnp R3
+board new 36 22
+board import
+board autoplace
+board currents
+board route
+board pour net=GND layer=bottom
+board thermal
+board drc
+board paste
+board check
+board shopping
+board fab target/dnp_fab
+save target/dnp_stencil.schjson
+board save target/dnp_stencil.pcbjson

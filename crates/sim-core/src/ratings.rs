@@ -129,7 +129,7 @@ fn dissipation(dc: &DcResult, c: &Component) -> Option<f64> {
 
 pub fn check_ratings(sch: &Schematic, dc: &DcResult) -> Vec<RatingIssue> {
     let mut out = vec![];
-    for c in &sch.components {
+    for c in sch.components.iter().filter(|c| !c.dnp) {
         let fp = c.footprint_name();
         let mut push = |level: RatingLevel, message: String, hint: &str| {
             out.push(RatingIssue { refdes: c.refdes.clone(), level, message, hint: hint.to_string() });

@@ -19,6 +19,12 @@ pub fn fab_files(board: &Board) -> Vec<(String, String)> {
         (format!("{n}-PTH.DRL"), excellon::plated(board)),
         (format!("{n}-NPTH.DRL"), excellon::non_plated(board)),
     ];
+    // the solder paste, for a stencil (only the sides that have any)
+    for (ext, side) in [("GTP", Side::Top), ("GBP", Side::Bottom)] {
+        if let Some(text) = gerber::paste(board, side) {
+            files.push((format!("{n}.{ext}"), text));
+        }
+    }
     // inner copper layers: .G1, .G2 ... (the Protel convention)
     for k in 1..=board.inner_layers {
         files.insert(1 + k as usize, (format!("{n}.G{k}"), gerber::copper(board, Side::Inner(k))));

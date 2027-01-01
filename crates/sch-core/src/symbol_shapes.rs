@@ -420,7 +420,7 @@ mod tests {
     /// A click picks a part on its lines, inside its body and near them, not in the empty corners of its extent.
     #[test]
     fn a_part_is_picked_on_its_drawing_not_its_whole_extent() {
-        let mut c = Component { refdes: "R1".into(), kind: Kind::Resistor, value: "1k".into(), pos: (10, 10), rot: 0, footprint: String::new(), custom: None, sim_only: false, pin_names: vec![], theta: 0.0, tc_ppm: 0.0, cth: 0.0, t_max: 0.0, zth: vec![], theta_jc: 0.0, heatsink: 0.0, sub: None, shops: Default::default(), mount: None, adapter: None, two_columns: false, contact: None };
+        let mut c = Component { refdes: "R1".into(), kind: Kind::Resistor, value: "1k".into(), pos: (10, 10), rot: 0, footprint: String::new(), custom: None, sim_only: false, pin_names: vec![], theta: 0.0, tc_ppm: 0.0, cth: 0.0, t_max: 0.0, zth: vec![], theta_jc: 0.0, heatsink: 0.0, sub: None, shops: Default::default(), maker: String::new(), mpn: String::new(), dnp: false, mount: None, adapter: None, two_columns: false, contact: None };
         let hit = |c: &Component, p| shapes_hit(c, p, PICK_MARGIN);
         assert!(hit(&c, (0.0, 0.0)), "inside the body");
         assert!(hit(&c, (-1.8, 0.2)), "on a lead");
@@ -440,7 +440,7 @@ mod tests {
     #[test]
     fn every_basic_part_is_drawn_up_to_its_pins() {
         for kind in Kind::PALETTE.iter().copied() {
-            let c = Component { refdes: "X1".into(), kind, value: "5".into(), pos: (0, 0), rot: 0, footprint: String::new(), custom: None, sim_only: false, pin_names: vec![], theta: 0.0, tc_ppm: 0.0, cth: 0.0, t_max: 0.0, zth: vec![], theta_jc: 0.0, heatsink: 0.0, sub: None, shops: Default::default(), mount: None, adapter: None, two_columns: false, contact: None};
+            let c = Component { refdes: "X1".into(), kind, value: "5".into(), pos: (0, 0), rot: 0, footprint: String::new(), custom: None, sim_only: false, pin_names: vec![], theta: 0.0, tc_ppm: 0.0, cth: 0.0, t_max: 0.0, zth: vec![], theta_jc: 0.0, heatsink: 0.0, sub: None, shops: Default::default(), maker: String::new(), mpn: String::new(), dnp: false, mount: None, adapter: None, two_columns: false, contact: None};
             let shapes = component_shapes(&c);
             assert!(!shapes.is_empty(), "{kind:?}");
             for (pin, at) in kind.pins() {

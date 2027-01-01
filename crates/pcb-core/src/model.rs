@@ -791,6 +791,11 @@ pub struct Rules {
     pub min_silk_width: f64,
     /// The smallest silk text the fab prints legibly (mm, the height of the letters).
     pub min_silk_text: f64,
+    /// The stencil for the solder paste (`paste.rs`): how much smaller than the copper its openings are (mm on each side), how much
+    /// of a heat pad is covered (%), and how thick the steel is (mm).
+    pub paste_shrink: f64,
+    pub paste_cover: f64,
+    pub stencil_thickness: f64,
 }
 
 impl Default for Rules {
@@ -806,8 +811,20 @@ impl Default for Rules {
             outline_width: 0.1,
             min_silk_width: crate::drc::MIN_SILK_WIDTH,
             min_silk_text: crate::drc::MIN_SILK_TEXT_HEIGHT,
+            paste_shrink: 0.0,
+            paste_cover: 65.0,
+            stencil_thickness: 0.12,
         }
     }
+}
+
+/// Who makes a part, and the maker's own number for it.
+#[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub struct MakerPart {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub maker: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub number: String,
 }
 
 /// A polygon of finished copper (see [`Board::pour_cuts`]) and its net.
@@ -903,6 +920,16 @@ pub struct Board {
     /// Shop part numbers of library parts (reference designator -> shop id -> number), taken from the schematic on import.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub part_shops: std::collections::BTreeMap<String, std::collections::BTreeMap<String, String>>,
+    /// The maker and the maker's part number of the parts that have one, taken from the schematic on import.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub part_mpn: std::collections::BTreeMap<String, MakerPart>,
+    /// Parts that are not fitted (the schematic's `dnp`, taken on import): their pads are on the board, but they are in no list of
+    /// things to buy or to place, get no solder paste and have no body in the 3D view.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unfitted: Vec<String>,
+    /// Parts whose pads get no solder paste though they are fitted (soldered by hand afterwards, a card edge).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub no_paste: Vec<String>,
     /// The schematic sheet each part was drawn on (reference designator -> sheet name), taken on import; empty for a one-sheet circuit.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub part_sheets: std::collections::BTreeMap<String, String>,
@@ -978,6 +1005,11 @@ impl Board {
     /// How many pads [`Board::round_smd_pads`] with the default would change.
     pub fn pads_to_round(&self) -> usize {
         self.pads.iter().filter(|p| rounded(p, None).is_some()).count()
+    }
+
+    /// Whether the part's place is left empty when the board is built (`unfitted`).
+    pub fn is_unfitted(&self, refdes: &str) -> bool {
+        self.unfitted.iter().any(|r| r == refdes)
     }
 
     /// All copper layers from the top face to the bottom face.
@@ -1103,6 +1135,9 @@ impl Board {
             finish: Default::default(),
             finish_exclude: vec![],
             part_shops: Default::default(),
+            part_mpn: Default::default(),
+            unfitted: vec![],
+            no_paste: vec![],
             swap_specs: Default::default(),
             part_sheets: Default::default(),
             pin_map: Default::default(),

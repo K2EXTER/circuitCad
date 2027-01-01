@@ -224,11 +224,15 @@ impl SchEditor {
     fn report_parts(&self) -> Option<String> {
         let rows = sch_core::system::system_bom(&[("", &self.sch)], &[1]);
         let shops = rows.iter().any(|r| !r.shops.is_empty());
+        let mpn = rows.iter().any(|r| !r.maker.is_empty() || !r.mpn.is_empty());
         let cells: Vec<Vec<String>> = rows
             .iter()
             .map(|r| {
                 let refs: Vec<&str> = r.per_board.iter().flat_map(|(_, v)| v.iter().map(String::as_str)).collect();
                 let mut v = vec![escape(&refs.join(", ")), escape(&i18n::tr_dyn(&r.part)), escape(&r.value), escape(&r.footprint), r.total.to_string()];
+                if mpn {
+                    v.push(escape(format!("{} {}", r.maker, r.mpn).trim()));
+                }
                 if shops {
                     v.push(escape(&r.shops.iter().map(|(s, n)| format!("{s}: {n}")).collect::<Vec<_>>().join(", ")));
                 }
@@ -236,6 +240,9 @@ impl SchEditor {
             })
             .collect();
         let mut head = vec![i18n::tr("部品番号"), i18n::tr("部品"), i18n::tr("値"), i18n::tr("フットプリント"), i18n::tr("数")];
+        if mpn {
+            head.push(i18n::tr("メーカー型番"));
+        }
         if shops {
             head.push(i18n::tr("店の型番"));
         }

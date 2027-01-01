@@ -3670,3 +3670,28 @@ fn an_import_can_be_looked_at_and_taken_in_part() {
     assert_eq!(a.iter().find(|v| v["dry"] == true).unwrap()["changes"].as_array().unwrap().len(), 2, "both are to be added");
     assert!(!ok && a.last().unwrap()["error"].as_str().unwrap().contains("R9"), "{a:?}");
 }
+
+/// A part that is not fitted: the simulation leaves it out, the board keeps its pads, the lists and the paste do not have it. The
+/// maker's number reaches the shopping list. (U1's footprint name is shared by parts with other pin numbers on its pads.)
+#[test]
+fn a_part_that_is_not_fitted_is_left_out_everywhere_but_on_the_copper() {
+    let build = "new\nadd V 10 as=V1\nsimonly V1\nadd R 1k as=R1\nadd R 1k as=R2\nadd R 1k as=R3\nadd ADP7118ARDZ as=U1\nnet IN V1.+ R1.1\nnet OUT R1.2 R2.1 R3.1\nnet GND V1.- R2.2 R3.2 U1.GND\n";
+    let (a, ok) = run(&format!("{build}dnp R3\nmpn R1,R2 RC0805FR-071KL maker=YAGEO\ndc probe=V(OUT)\nboard import\nboard check\nboard paste off=R2\nboard shopping\ndnp R3 off\ndc probe=V(OUT)\nboard check\n"));
+    assert!(ok, "{a:?}");
+    let all = |cmd: &str| a.iter().filter(|v| v["cmd"] == cmd).collect::<Vec<_>>();
+    let dc = all("dc");
+    assert!((dc[0]["probes"]["V(OUT)"].as_f64().unwrap() - 5.0).abs() < 1e-3, "{}", dc[0]);
+    assert!((dc[1]["probes"]["V(OUT)"].as_f64().unwrap() - 10.0 / 3.0).abs() < 1e-3, "{}", dc[1]);
+    let board = all("board");
+    assert_eq!(board[0]["warnings"], serde_json::json!([]), "every pin of U1 finds its pad");
+    let text = |v: &Value| v["list"].as_array().unwrap().iter().map(|c| c["title"].as_str().unwrap().to_string()).collect::<Vec<_>>().join("\n");
+    assert!(text(board[1]).contains("実装しない部品が 1 個あります: R3") && !text(board[1]).contains("回路図と基板が合っていません"), "{}", board[1]);
+    // R1 (2 openings) and U1 (8 and the windows of its heat pad)
+    assert_eq!((board[2]["no_paste"].clone(), board[2]["unfitted"].clone(), board[2]["openings"]["top"].as_u64()), (serde_json::json!(["R2"]), serde_json::json!(["R3"]), Some(2 + 8 + 4)));
+    let line = board[3]["lines"].as_array().unwrap().iter().find(|l| l["footprint"] == "R_0805").unwrap();
+    assert_eq!((line["refdes"].clone(), line["mpn"].as_str()), (serde_json::json!(["R1", "R2"]), Some("RC0805FR-071KL")));
+    // put back on the schematic only: the check tells that the board does not know yet
+    assert!(text(board[4]).contains("回路図と基板が合っていません"), "{}", board[4]);
+    let (a, ok) = run("new\nadd R 1k as=R1\ndnp R9\n");
+    assert!(!ok && a.last().unwrap()["error"].as_str().unwrap().contains("R9"));
+}

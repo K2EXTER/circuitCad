@@ -43,6 +43,10 @@ pub fn model_coverage(s: &Schematic) -> ModelCoverage {
         }
         out.total += 1;
         let note = |notes: Vec<String>| PartNote { refdes: c.refdes.clone(), value: c.value.clone(), notes };
+        if c.dnp {
+            out.ignored.push(note(vec!["「実装しない」にした部品です。実物の基板に合わせて、計算でも付いていないものとして扱います".into()]));
+            continue;
+        }
         if c.sim_only {
             out.test_sources.push(note(vec!["シミュレーション専用です (基板には載りません)。実物では、この部品のかわりに測る相手や電源につながります".into()]));
         }

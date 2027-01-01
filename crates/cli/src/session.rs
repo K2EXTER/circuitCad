@@ -32,6 +32,8 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
   nc REF.PIN [REF.PIN ...] [remove=1]    pins left unconnected on purpose (an unused output, a pin the data sheet says to leave open): ERC does not ask about them; no pins = the list
   pinnames REF NAME1,NAME2,...          the names of the pins of a pin header (F+,F-,SA,SB,GND): written beside its symbol and, with `board pinlabels`, on the silk (`-` clears)
   simonly REF [off]                     the part is only for the simulation (a test source, a stand-in for the device under test): it is left off the board and the bill of materials
+  dnp REF[,REF ...] [off]               not fitted: the pads stay on the board, but the part is not bought, placed or pasted, and the simulation leaves it out (`dnp` alone lists them)
+  mpn REF[,REF ...] [NUMBER] [maker=NAME] | mpn REF -   the maker's part number (and the maker) for the bill of materials and the shops' search links; only numbers you have checked
   contact REF [at=1m] [release=6m] [bounces=4] [span=1m] | contact REF off
                                         a push button's or slide switch's contact moves in `tran`: closes at `at`, opens at `release` (0 = stays),
                                         bouncing `bounces` times within `span` each time (chatter); `tran` then lists the moments a part goes past
@@ -275,7 +277,8 @@ Commands (one per line, '#' starts a comment; every answer is one JSON line)
   board shopping [boards=N] [spare=0] [file=PATH]  what to buy: per value and footprint the quantity (qty), spares of chip R/C/L/LED (spare, 2 or a tenth; spare=0 off), their sum (buy) and, for each shop (akizuki, digikey, lcsc), the part number if the library part has one, else a search link
   board assembly [F.svg]  the order of hand soldering (lowest body first) with the orientation marks (pin 1, cathode K, + of an electrolytic); with a file, the printable assembly sheet (the drawing and a list with a box to tick)
   board printcheck F.svg [side=top|bottom]  the pads and holes at full size on white with a 50 mm scale, to print at 100 % and lay the real parts on (does each footprint fit its part?)
-  board fab DIR                         Gerber, drill, BOM, placement and the zip
+  board paste [shrink=0.05] [cover=65] [thick=0.12] [off=J1,J2] [on=J1]   the solder paste stencil: its numbers, the parts without paste, how many openings, the ones too small for the steel
+  board fab DIR                         Gerber (with the solder paste), drill, BOM, placement and the zip
 ";
 
 /// The keys of a `.schjson` that belong to the app, not to the circuit (`specs`: the spec table, `bench`: measured curves,
@@ -503,6 +506,8 @@ impl Session {
             "add" => self.add(args),
             "value" => self.set_value(args),
             "simonly" => self.sim_only(args),
+            "dnp" => self.dnp(args),
+            "mpn" => self.mpn(args),
             "contact" => self.contact(args),
             "shop" => self.shop(args),
             "footprint" => self.footprint(args),

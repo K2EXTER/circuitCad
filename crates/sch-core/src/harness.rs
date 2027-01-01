@@ -281,6 +281,8 @@ pub fn harness_bom(hs: &[Harness]) -> Vec<BomRow> {
             value,
             footprint: String::new(),
             shops: BTreeMap::new(),
+            maker: String::new(),
+            mpn: String::new(),
             per_board: vec![],
             total,
             note: if mm > 0.0 { format!("合計 {mm:.0} mm (切る長さ。むく分と余裕を足して買う)") } else { String::new() },

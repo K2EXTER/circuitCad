@@ -497,6 +497,32 @@ pub fn preflight(board: &Board, fab: Option<&FabPreset>) -> Vec<Check> {
         out.push(check(Level::Warn, format!("値が空の部品があります: {}", blank.iter().take(5).copied().collect::<Vec<_>>().join(", ")), "部品表 (BOM) の「値」が空になります。回路図で部品の値を入れましょう", None));
     }
 
+    if !board.unfitted.is_empty() {
+        let mut names = board.unfitted.clone();
+        names.sort_by_key(|r| crate::assembly::natural_key(r));
+        out.push(check(
+            Level::Info,
+            format!("実装しない部品が {} 個あります: {}{}", names.len(), names.iter().take(5).cloned().collect::<Vec<_>>().join(", "), if names.len() > 5 { " ほか" } else { "" }),
+            "パッドは基板に残りますが、部品表・購入リスト・配置データ・はんだペーストには出ません。付けるつもりの部品なら、回路図の部品の設定で「実装しない」を外して、もう一度取り込みます",
+            board.parts.iter().find(|p| p.refdes == names[0]).map(|p| p.pos),
+        ));
+    }
+
+    // the stencil: openings the paste does not come out of
+    let small = crate::paste::too_small(board);
+    if let Some(first) = small.first() {
+        let p = &board.pads[first.pad];
+        out.push(check(
+            Level::Info,
+            format!("ステンシルを使うなら、小さすぎる穴が {} 個あります", small.len()),
+            format!(
+                "例: {} の {} ピン。板の厚さ {:.2} mm に対して穴が小さく、はんだペーストが抜けずに残りやすい大きさです (穴の面積 ÷ 壁の面積 = {:.2}、目安は {:.2} 以上)。ステンシルを薄く (0.10 mm など) 注文するか、穴を縮める量を小さくします。手はんだだけなら関係ありません",
+                p.refdes, p.pin, board.rules.stencil_thickness, first.area_ratio(board.rules.stencil_thickness), crate::paste::MIN_AREA_RATIO
+            ),
+            Some(first.at),
+        ).with_also(small.iter().map(|o| o.at)));
+    }
+
     // land patterns that are an estimate
     let guessed: Vec<String> = board.parts.iter().filter_map(|p| board.land_unverified.get(&p.footprint).map(|n| format!("{} ({n})", p.refdes))).collect();
     if !guessed.is_empty() {

@@ -242,7 +242,7 @@ impl BoardEditor {
         // a library part edited after it was imported (a body outline, pads, a 3D shape) keeps its footprint name, so the
         // netlist alone does not see it
         let names: Vec<(String, Option<String>)> = sch.flat().components.iter().map(|c| (c.refdes.clone(), c.custom.as_ref().map(|s| s.name.clone()))).collect();
-        for r in library_changes(&self.board, &parts, &names, library) {
+        for r in library_changes(&self.board, &parts, &names, library).into_iter().chain(netlist::build_changes(&self.board, &sch.unfitted(), &sch.maker_numbers())) {
             if !diff.changed.contains(&r) {
                 diff.changed.push(r);
             }
@@ -305,7 +305,7 @@ impl BoardEditor {
         for c in sch.components.iter().filter(|c| c.custom.is_some()) {
             // the part the component stands for: many library parts share a footprint name, and each has its own outline and shape
             let want = c.custom.as_ref().map(|s| s.name.as_str());
-            let pick = |lib: &'_ [part_lib::PartDef]| library_part(lib, want, &c.footprint).cloned();
+            let pick = |lib: &'_ [part_lib::PartDef]| part_lib::part_for(lib, want, &c.footprint).cloned();
             let found = match pick(&sch_ed.library) {
                 Some(d) => Some(d),
                 None => pick(on_disk.get_or_insert_with(|| part_lib::load_library(&part_lib::default_dir()).0)),
@@ -350,6 +350,7 @@ impl BoardEditor {
         let rep = pcb_core::changes::import_but(&mut self.board, &parts, &nets, leave);
         let shops: Vec<_> = sch.components.iter().map(|c| (c.refdes.clone(), c.shop_numbers())).collect();
         netlist::import_shops(&mut self.board, &shops);
+        netlist::import_build(&mut self.board, &sch.unfitted(), &sch.maker_numbers());
         netlist::import_swaps(&mut self.board, &swaps);
         let sheets: Vec<(String, String)> = sch.components.iter().filter(|c| !c.kind.is_power_symbol() && !c.sim_only).map(|c| (c.refdes.clone(), sch_ed.sch.sheet_name(sch_core::sheet_of(c.pos).0))).collect();
         netlist::import_sheets(&mut self.board, &sheets);
@@ -377,22 +378,13 @@ impl BoardEditor {
     }
 }
 
-/// The library part a component stands for: the one of that name with that footprint, else any part with the footprint (a circuit
-/// saved before the part got its name back).
-fn library_part<'a>(library: &'a [part_lib::PartDef], name: Option<&str>, footprint: &str) -> Option<&'a part_lib::PartDef> {
-    library
-        .iter()
-        .find(|d| Some(d.name.as_str()) == name && d.footprint_name() == footprint)
-        .or_else(|| library.iter().find(|d| d.footprint_name() == footprint))
-}
-
 /// The parts of the board whose library part has another footprint (pads, silkscreen, holes) or another 3D shape than the board
 /// holds. Only footprints the board stores itself count (a built-in one cannot change under it).
 pub(super) fn library_changes(board: &pcb_core::Board, parts: &[NetlistPart], names: &[(String, Option<String>)], library: &[part_lib::PartDef]) -> Vec<String> {
     let mut out = vec![];
     for p in parts {
         let want = names.iter().find(|(r, _)| *r == p.refdes).and_then(|(_, n)| n.as_deref());
-        let Some(def) = library_part(library, want, &p.footprint) else { continue };
+        let Some(def) = part_lib::part_for(library, want, &p.footprint) else { continue };
         let Some(stored) = board.footprints.iter().find(|f| f.name == p.footprint) else { continue };
         let fp_differs = def.footprint().ok().is_some_and(|fp| match (serde_json::to_value(&fp), serde_json::to_value(stored)) {
             (Ok(a), Ok(b)) => !same_shape(&a, &b),

@@ -76,6 +76,10 @@ pub(crate) fn body(s: &Schematic, nd: &dyn Fn(&str, &str) -> String) -> Body {
     let (mut model_text, mut subckts) = (String::new(), String::new());
     for (ci, c) in s.components.iter().enumerate() {
         let r = &c.refdes;
+        if c.dnp {
+            let _ = writeln!(out, "* {r}: not fitted");
+            continue;
+        }
         match c.kind {
             Kind::Resistor | Kind::Capacitor | Kind::Inductor => {
                 // "100n ESR=20m ESL=5n" / "10u DCR=0.1": expand the parasitics into series elements

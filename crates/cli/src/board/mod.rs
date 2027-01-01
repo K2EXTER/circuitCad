@@ -40,6 +40,7 @@ impl Session {
             "lock" => self.board_lock(rest, true),
             "unlock" => self.board_lock(rest, false),
             "socket" => self.board_socket(rest),
+            "paste" => self.board_paste(rest),
             "pour" => self.board_pour(rest),
             "stitch" => self.board_stitch(rest),
             "fiducials" => self.board_fiducials(rest),

@@ -207,6 +207,10 @@ fn build(s: &Schematic, fault: Option<&PinFaultSpec>, wiring: &[WiringR], coupli
     let mut errors = vec![];
     for (ci, comp) in s.components.iter().enumerate() {
         let r = comp.refdes.as_str();
+        // not fitted: the board is built without it (its nets stay, by the names they have on the schematic)
+        if comp.dnp {
+            continue;
+        }
         match comp.kind {
             Kind::Resistor | Kind::Capacitor | Kind::Inductor => {
                 let (x, extra) = match parse_part_value(&comp.value) {

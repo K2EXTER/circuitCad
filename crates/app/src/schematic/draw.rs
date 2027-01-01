@@ -191,6 +191,20 @@ impl SchEditor {
                     crate::canvas_theme::col(crate::canvas_theme::Role::Part),
                 );
             }
+            // not fitted: a cross over the whole symbol
+            if c.dnp {
+                let (mut lo, mut hi) = (egui::pos2(f32::MAX, f32::MAX), egui::pos2(f32::MIN, f32::MIN));
+                for (_, p) in c.pins() {
+                    let at = self.to_screen(rect, (p.0 as f32, p.1 as f32));
+                    (lo, hi) = (lo.min(at), hi.max(at));
+                }
+                // (a part with its pins in a line has no height of its own)
+                let least = self.zoom * 2.4;
+                let r = Rect::from_center_size(lo + (hi - lo) / 2.0, (hi - lo).max(Vec2::splat(least)));
+                let s = Stroke::new(1.6, crate::canvas_theme::col(crate::canvas_theme::Role::NoConnect));
+                painter.line_segment([r.left_top(), r.right_bottom()], s);
+                painter.line_segment([r.left_bottom(), r.right_top()], s);
+            }
             // the pins left open on purpose: a cross over the pin
             for (pin, p) in c.pins() {
                 if self.sch.is_no_connect(&c.refdes, &pin) {

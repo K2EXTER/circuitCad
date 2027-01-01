@@ -260,6 +260,19 @@ pub fn mask(board: &Board, side: Side) -> String {
     g.finish("pcb-core")
 }
 
+/// The openings of the solder paste stencil (`paste.rs`); None when the side has none.
+pub fn paste(board: &Board, side: Side) -> Option<String> {
+    let holes = crate::paste::openings(board, side);
+    if holes.is_empty() {
+        return None;
+    }
+    let mut g = GerberLayer::new(if side == Side::Top { "Paste,Top" } else { "Paste,Bot" });
+    for o in holes {
+        g.flash(o.at, o.shape, 0.0);
+    }
+    Some(g.finish("pcb-core"))
+}
+
 pub fn silk(board: &Board, side: Side) -> String {
     let func = match side {
         Side::Top => "Legend,Top",

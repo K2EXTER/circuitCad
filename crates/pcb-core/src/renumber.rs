@@ -88,7 +88,10 @@ impl Board {
         self.locked_parts.iter_mut().for_each(r);
         self.hidden_labels.iter_mut().for_each(r);
         self.socketed.iter_mut().for_each(r);
+        self.unfitted.iter_mut().for_each(r);
+        self.no_paste.iter_mut().for_each(r);
         rename_keys(&mut self.part_shops, &map);
+        rename_keys(&mut self.part_mpn, &map);
         rename_keys(&mut self.part_sheets, &map);
         rename_keys(&mut self.pin_map, &map);
         rename_keys(&mut self.label_offsets, &map);

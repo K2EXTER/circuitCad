@@ -84,9 +84,10 @@ Altium の分類ごとに、circuitCad で近いものを挙げる。「なし�
 | 配線: Routing Topology(最短・デイジーチェーン・スター など) | なし(ネットは最短でつなぐ) |
 | 配線: Routing Priority・Routing Layers・Routing Via Style | 順番 `order`・使う層 `layers`・ビアの径とドリルと可否 |
 | 配線: Routing Corners・Fanout Control・Differential Pairs Routing | 仕上げ(角丸め・涙型。`smooth.rs`)・出口の線 `breakout.rs`・差動ペア `diffpair.rs` |
-| 電気: Clearance | 基板全体の最小間隔とクラスごとの間隔。2つのクラスの間は、大きいほう(`clearance_between`)。条件式で「AとBの間だけ」とは書けない |
+| 電気: Clearance | 基板全体の最小間隔とクラスごとの間隔。2つのクラスの組ごとの間隔も決められる(2027-01-01)。条件式では書けない |
 | 電気: Short-Circuit・Un-Routed Net・Un-Connected Pin | DRC のショート・ラッツネスト(未配線)・ERC の未接続 |
-| 電気: Creepage Distance・Z-Axis Clearance・Modified Polygon | なし |
+| 電気: Creepage Distance | 沿面距離の点検 `creepage.rs`(IEC 60664-1 の距離) |
+| 電気: Z-Axis Clearance・Modified Polygon | なし |
 | 製造: Hole Size・Minimum Annular Ring・Board Outline Clearance・Acute Angle・Silk To Silk | 最小ドリル・アニュラリング・基板端・鋭角 `acute.rs`・シルクの点検あり。Net Antennae・Layer Pairs はなし |
 | 高速信号: Length・Matched Lengths | 長さの上限と蛇行、差動ペアの長さ合わせ |
 | 高速信号: Maximum Via Count | ビア数の上限 `max_vias`(2026-11-05) |
